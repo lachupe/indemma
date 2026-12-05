@@ -66,7 +66,7 @@ from PIL import Image, ImageDraw, ImageFilter  # noqa: E402
 Image.MAX_IMAGE_PIXELS = None
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [p for p in (os.path.dirname(HERE), HERE) if p not in sys.path]  # the project (the package bake), then tools/
-from bake import house_solve, paths as store_paths, surface_resume  # noqa: E402
+from bake import house_solve, map_seed, paths as store_paths, surface_resume  # noqa: E402
 from bake.common import (COMPASS, env, ENCLOSED, ENCLOSED_TERRAIN, OUTDOOR, PROJECT, WATERY, f16_at_least, f16_at_most,  # noqa: E402,F401
                          log, sha1_of, sha256_of, write_deflated)
 from bake.fineio import read_fine, write_fine  # noqa: E402,F401
@@ -1190,9 +1190,8 @@ def write_stage(ctx):
         "made": datetime.date.today().isoformat(),
         "tool": "tools/world_bake.py",
         "recipe": "data/world/bake.json",
-        # The map by sha256 too (FEAT.47): tools/store.sh pull places the store's map of this sha256, run.sh warns on another.
-        "map": {"file": os.path.basename(args.map), "rooms": len(rooms), "sha1": sha1_of(args.map), "sha256": sha256_of(args.map),
-                "bytes": os.path.getsize(args.map)},
+        "map": {"file": map_seed.file_name(args.map), "rooms": len(rooms), "sha1": sha1_of(args.map), "sha256": sha256_of(args.map),
+                "bytes": map_seed.file_size(args.map)},
         # Where the spaces and moves the land was baked under came from: found.json's header (the map's sha256, the
         # rules' hash, the layers' hashes and the bake's stamp) so that a stale land shows; else a file (--spaces).
         "found": spaces_source.get("found"),

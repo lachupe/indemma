@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const SeedMaps = preload("res://tests/seed_maps.gd")
+
 # The way kit linked up (TODO FEAT.12; assets/props/meshy-ways/README.md): the opening a way up climbs through, where
 # it goes over the side of its room to a raised room beside and that side is a wall of the cave kit, stands where the
 # way does, with a piece of the kit in it. The user, 2026-10-07: "the opening, the stair and the arrows do not line
@@ -299,14 +301,11 @@ func check_pieces() -> void:
 # --- Built ---------------------------------------------------------------------------------------
 
 static func room_xml(id: String, name: String, cell: Vector3i, terrain: String, description: String, exits: Dictionary, hidden: Array = []) -> String:
-	var text: String = '<room id="%s" name="%s"><coord x="%d" y="%d" z="%d"/><terrain>%s</terrain><description>%s</description>' % [
-		id, name, cell.x, cell.y, cell.z, terrain, description]
+	var ways: Dictionary = {}
 	for direction: String in exits:
-		if direction in hidden:
-			text += '<exit dir="%s" doorname="rocks"><to>%s</to><exitflag>EXIT</exitflag><exitflag>DOOR</exitflag><doorflag>HIDDEN</doorflag></exit>' % [direction, exits[direction]]
-		else:
-			text += '<exit dir="%s"><to>%s</to></exit>' % [direction, exits[direction]]
-	return text + "</room>"
+		ways[direction] = {"to": exits[direction], "door_name": "rocks", "flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"]} \
+			if direction in hidden else exits[direction]
+	return SeedMaps.room(id, "", name, cell, terrain, ways, [["description", description]])
 
 ## Pairs of cave rooms side by side, each far from the next. The lower room first; the cell of the higher says the side.
 static func made_up_map() -> String:
@@ -337,16 +336,14 @@ static func made_up_map() -> String:
 		room_xml("390", "Smooth Slope", Vector3i(90, 0, 0), "CAVERN", "A smooth slope leads up.", {"up": "391"}),
 		room_xml("391", "Over the Slope", Vector3i(90, 0, 1), "CAVERN", cave, {"down": "390"}),
 	]
-	return '<map type="mmapper2xml" version="1.0.0">' + "".join(rooms) + "</map>"
+	return SeedMaps.join(rooms)
 
 static func climb(rise: float, kind: String, lay: String) -> Dictionary:
 	return {"climb": {"rise": rise, "kind": kind, "lay": lay, "origin": "hand", "evidence": "tests/way_kit_smoke.gd"}}
 
 func laid_out() -> Array:
 	var xml_path: String = test_path(XML)
-	var file := FileAccess.open(xml_path, FileAccess.WRITE)
-	file.store_string(made_up_map())
-	file.close()
+	SeedMaps.write(xml_path, made_up_map())
 	var storey: float = Grid.LEVEL_HEIGHT
 	var rooms: Dictionary = {
 		"300": climb(2.3, "stairs", "flank"), "310": climb(storey, "stairs", "flank"), "320": climb(storey, "path", "face"),
@@ -359,7 +356,7 @@ func laid_out() -> Array:
 	var overlay_path: String = test_path(OVERLAY)
 	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(patch)) == OK, "The made-up overlay is written")
 	var map := MapCatalogue.new()
-	check(map.load_xml(xml_path), map.error)
+	check(map.load_map(xml_path), map.error)
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, OverlayIO.stack(overlay_path), map), "The overlay loads: " + overlay.error)
 	# Every cave room says where it stands in its space, at the cell the map gives it (CAVE_ROOMS' cells).

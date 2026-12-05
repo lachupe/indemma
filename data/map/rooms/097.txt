@@ -1,0 +1,4911 @@
+room mume:7113095
+id 97003
+name The East Road
+fingerprint 2cd247d1f93c
+area the Shire
+sundeath SUNDEATH
+terrain ROAD
+coord 160 -79 0
+exit north
+  to 2420
+  exitflag ROAD
+exit south
+  to 97006
+  exitflag ROAD
+exit east
+  to 2353
+  exitflag ROAD
+exit west
+  to 97004
+description
+|The road bends softly here. The air here is fresh and clean, and many pretty
+|flowers grow by the wayside. This road is often used, as the many cart wheel
+|tracks and hoof prints would indicate.
+|
+contents
+|A smiling hobbit child is playing around here.
+|
+
+room mume:5214193
+id 97004
+name A Large Hay Field
+fingerprint 69cbd23bdf2a
+area the Shire
+sundeath SUNDEATH
+terrain FIELD
+coord 159 -79 0
+exit north
+  to 2419
+exit south
+  to 97005
+exit east
+  to 97003
+exit west
+  to 2416
+description
+|Around you are many acres of hay fields, however, they seem to have been
+|harvested some time in the recent past. The rolls of hay are piled relatively
+|neatly in the south-west corner of the fields. A small flower garden lies to the
+|west; to the north you can see a small path running behind a line of trees.
+|
+
+room mume:7818270
+id 97005
+name The East Road
+fingerprint d40d5a01a441
+area the Shire
+sundeath SUNDEATH
+terrain ROAD
+coord 159 -80 0
+exit north
+  to 97004
+exit south
+  to 97007
+  exitflag ROAD
+exit east
+  to 97006
+  exitflag ROAD
+exit west
+  to 2415
+description
+|The road here continues through the heartland of the Shire. Small forests and
+|plains dot the horizon. Somewhere to the south-west is the village of Waymeet,
+|and farther past that Michel Delving. Eastwards lies the largest town in the
+|Shire, Hobbiton.
+|
+
+room mume:7208710
+id 97006
+name The East Road
+fingerprint ea5ef4bcf310
+area the Shire
+sundeath SUNDEATH
+terrain ROAD
+coord 160 -80 0
+exit north
+  to 97003
+  exitflag ROAD
+exit south
+  to 97008
+exit east
+  to 2870
+exit west
+  to 97005
+  exitflag ROAD
+description
+|The road makes a bend here in its long way. Rows of trees on the sides make your
+|walk comfortable as you go exploring the land known as the Shire. Forward to the
+|south-west is Waymeet. Beyond it is the sea, somewhere in the distance.
+|
+
+room mume:1511997
+id 97007
+name The East Road
+fingerprint d958a4bf2546
+area the Shire
+sundeath SUNDEATH
+terrain ROAD
+coord 159 -81 0
+exit north
+  to 97005
+  exitflag ROAD
+exit south
+  to 2347
+exit east
+  to 97008
+exit west
+  to 2348
+  exitflag ROAD
+description
+|The road continues, leading as always to mysterious places where an adventurer
+|can find a meaning to his life. Around you, the land seems to be very quiet and
+|peaceful. This is the nature of the hobbits. They just like to stay away from
+|troubles.
+|
+
+room mume:6425478
+id 97008
+name Cultivated Landscape
+fingerprint ff3873c5acc1
+area the Shire
+sundeath SUNDEATH
+terrain FIELD
+coord 160 -81 0
+exit north
+  to 97006
+exit south
+  to 2876
+exit east
+  to 2872
+exit west
+  to 97007
+description
+|The hills here have been a ploughed and excavated until the area is almost
+|level. A yoke and plough are lying in the northeast corner of the fields, and
+|there are a few cart and oxen tracks leading to the south. The grass is starting
+|to grow back in some areas and the fields look ready for planting. To the east,
+|you can see a small orchard.
+|
+
+room mume:7436309
+id 97016
+name Grassy Fields
+fingerprint 824522520015
+area the Lhun Valley
+ridable RIDABLE
+terrain FIELD
+coord 50 -72 0
+exit north
+  to 415
+exit south
+  to 97017
+exit west
+  to 142
+description
+|You are in a grassy field that seems to stretch out to the east. North of you
+|someone is growing some kind of plant in straight rows. To the west a trail can
+|be seen going south and westward. Small bushes make homes for several kinds of
+|birds here and holes in the ground give shelter to other animals.
+|
+
+room mume:16420449
+id 97017
+name A Dusty Trail
+fingerprint 3571a7ab4d0c
+area the Grey Havens
+ridable RIDABLE
+terrain FIELD
+coord 50 -73 0
+exit north
+  to 97016
+exit south
+  to 145
+  exitflag ROAD
+exit west
+  to 143
+  exitflag ROAD
+description
+|The trail makes an abrupt turn from the south to west here. To the north you see
+|an immense field stretching out, and beyond that you can see the southern peaks
+|of Ered Luin. To the southwest you can see a fast flowing river making its way
+|to the Gulf of Lhun. Down the trail to the south you can make out Mithlond.
+|
+
+room mume:2992597
+id 97059
+name Entrance Hall
+fingerprint d85c792ee3fe
+area Rivendell
+ridable NOT_RIDABLE
+terrain CITY
+coord 389 -24 0
+exit north
+  to 97061
+exit south
+  to 97060
+  exitflag DOOR
+exit west
+  to 8044
+  exitflag DOOR
+description
+|The walls are clad in tapestries, telling stories about Durin's folk and how
+|they conquered Khazad-dum but finally got defeated themselves, about battles of
+|ancient times and about treasures lost forever. The well crafted hallway leads
+|to a council chamber north of here, and ends in a sturdy stone door south of
+|here.
+|
+contents
+|A doorwarden stands here ready to obey his master's wishes.
+|
+
+room mume:2316980
+id 97060
+name Nain's Chamber
+fingerprint 3754a71c8ed2
+area Rivendell
+ridable NOT_RIDABLE
+terrain CITY
+coord 389 -25 0
+exit north
+  to 97059
+  exitflag DOOR
+description
+|A small, warm chamber without any decorations. At the southern wall a small bed
+|is placed, and the walls are hung with blue and purple tapestries.
+|
+contents
+|A sturdy bed made from solid oak lies here, covered in warm blankets.
+|A large stone fireplace with a roaring fire warms the room.
+|A young dwarven servant is standing here, smiling pleasantly.
+|
+
+room mume:11655391
+id 97061
+name Dwarven Council
+fingerprint 3057140ef818
+area Rivendell
+ridable NOT_RIDABLE
+terrain CITY
+coord 389 -23 0
+exit south
+  to 97059
+description
+|A circular council chamber, warmed by a large forge-like fireplace. In the
+|centre of the room a majestic, octagonal table is placed, circled by mahogany
+|chairs. Gem-inlaid lamps light the room from far above.
+|
+contents
+|A water barrel has been left here.
+|A small oaken table has been set here.
+|A large stone fireplace with a roaring fire warms the room.
+|A mother eagle is sleeping here.
+|
+
+room mume:2147740
+id 97154
+name Inside a Fallen Tree
+fingerprint c026c77831d7
+area Fangorn
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 384 -209 -1
+loadflag TREASURE
+loadflag ARMOUR
+mobflag AGGRESSIVE_MOB
+exit south
+  doorname rottingwood
+  to 21052
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|This once massive tree has been subject to an age of decay. Insects and grubs
+|have hollowed out the trunk sufficiently to allow enough height for a man to
+|stand up straight. The stench of the dank rotting wood is oppressive and the
+|flakes of old mouldy wood crumble from the remains when touched. The hollow
+|extends about six yards along the length of the trunk and is at most three yards
+|wide.
+|
+contents
+|On the ground, there are two small piles of coins.
+|A skeleton of some humanoid lies in the dust.
+|A small termite is running around making strange sounds.
+|A small termite is running around making strange sounds.
+|A hateful wraith glares at you and groans in torment.
+|A small termite is running around making strange sounds.
+|
+
+room mume:6717878
+id 97155
+name Ancient Forest
+fingerprint a0f928a3e375
+area Fangorn
+light LIT
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain FOREST
+coord 377 -208 0
+exit north
+  to 21080
+exit south
+  to 21102
+exit west
+  to 21092
+description
+|The dim forest is silent save for the occasional creaking as the ancient trees
+|are bent in the wind. The forest floor here has lain undisturbed for years, a
+|thick layer of slimy, decaying plant matter covers the ground. Oak trees
+|dominate the forest as far as can be seen in all directions.
+|
+contents
+|A tall birch is here, watching over the landscape.
+|A tall birch is here, watching over the landscape.
+|
+
+room mume:10621910
+id 97156
+name Dark, Humid Forest
+fingerprint 56cc3fde91f0
+area Fangorn
+light LIT
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain FOREST
+coord 378 -208 0
+loadflag FOOD
+exit north
+  to 21081
+exit south
+  to 21109
+exit east
+  to 21089
+description
+|Even when the sun reaches its zenith only a few beams of light would enter here.
+|As a result, moss is one of the few species of woodland plant to have taken hold
+|here. Around the base of every tree a thick blanket of damp, green moss can be
+|seen. Occasionally a lone mushroom sprouts from the ground, however, it is
+|difficult to recognise what variety they are and they are probably best left
+|well alone.
+|
+contents
+|A small mushroom grows nearby.
+|
+
+room mume:794924
+id 97157
+name Path to the Mountains
+fingerprint 4df410a6e55e
+area the Ettenmoors
+sundeath SUNDEATH
+terrain FIELD
+coord 394 -72 0
+exit north
+  to 7122
+  exitflag ROAD
+exit south
+  to 7124
+  exitflag ROAD
+description
+|You are walking on a long, winding road heading north-south. It is really more
+|of a path than a road, consisting of hard-packed dirt and a few stones here and
+|there.
+|
+
+room mume:11845588
+id 97210
+name Hall of the Valarauko
+fingerprint 58f95527016f
+area Moria
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 125 -225 0
+exit north
+  to 97211
+exit south
+  to 96689
+  exitflag DOOR
+exit east
+  to 97216
+exit west
+  to 97224
+description
+|The walls that enclose you are of a strange rock: either born black, or
+|blackened from the darkness that fills the room. On the walls are strange
+|carvings, perverted from their original intent of the glory and splendour of the
+|Dwarven empire. South is a great obsidian door, and the chamber extends into
+|more inky blackness to the north and west.
+|
+
+room mume:11294342
+id 97211
+name Hall of the Valarauko
+fingerprint cd916812a7c4
+area Moria
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 125 -224 0
+exit north
+  to 97215
+  exitflag DOOR
+exit south
+  to 97210
+exit west
+  to 97212
+description
+|The dark air that fills this high-ceiling chamber is tainted by a disturbing,
+|somewhat metallic smell. At the north wall, in gloomy alcoves, strange
+|terror-stricken statues of dwarves stare into the centre of this hall. Also,
+|between two alcoves, a stout iron portal solemnly seals this chamber from
+|whatever lies beyond it.
+|
+
+room mume:1537326
+id 97212
+name Hall of the Valarauko
+fingerprint 5a76241bf44f
+area Moria
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 124 -224 0
+exit north
+  to 97214
+  exitflag DOOR
+exit south
+  to 97224
+exit east
+  to 97211
+exit west
+  to 97213
+  exitflag DOOR
+description
+|The walls curve around you to the north and south, and in the middle of the
+|floor a great mound has been raised. Nine studs of a silvery material jut out of
+|the dais at regular intervals. Along the north wall, broken statues of dwarves,
+|charred by some unknown fire, stand in alcoves. A marble door also stands in the
+|north wall, and the west wall has a dark crystal door set in it.
+|
+
+room mume:8487189
+id 97213
+name Bejewelled Alcove
+fingerprint e20173bfd87d
+area Moria
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 123 -224 0
+loadflag TREASURE
+exit east
+  to 97212
+  exitflag DOOR
+description
+|Momentarily blinded by a rainbow of scintillating lights, you struggle to focus
+|your eyes on the contents of this alcove. In it are chests and pedestals, of
+|marble and onyx, all covered filled with jewellery and gems beyond your paltry
+|mind's count. A collage of colours leaves you disoriented and bewildered, and
+|finally your eyes wander to the centre of the room. Around a stone podium hangs
+|a crystal phial, beaming light out to all directions to be reflected and
+|coloured by the contents of the room.
+|
+contents
+|A box made from dark wood is on the ground.
+|A wooden box, made from rich wood, rests on the ground.
+|An elegant marble chest sits against the wall.
+|
+
+room mume:5426901
+id 97214
+name Glittering Chamber
+fingerprint efc5d383fa68
+area Moria
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 124 -223 0
+loadflag TREASURE
+exit south
+  to 97212
+  exitflag DOOR
+description
+|Carefully designed by the elders of the Dwarven race, this chamber is small
+|perhaps in dimensions, but every wall and every angle fills you with a
+|vastness... perhaps the vastness of the riches that were once held here. Now,
+|once again, there are riches beyond most mortals' comprehensions, however they
+|are dark and foul things, hoarded by the evil spirit that inhabits these
+|caverns.
+|
+contents
+|There are three bars of gold here.
+|There are three small piles of copper pennies here.
+|A large stone chest is here.
+|A few gold coins lie on the ground.
+|
+
+room mm:97215
+id 97215
+name Iron Chamber
+fingerprint ee85b0d4fbb3
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 125 -223 0
+exit south
+  to 97211
+  exitflag DOOR
+description
+|Far from ornamented, this chamber is bleak and oppressive. The walls are smooth
+|and unbroken iron, wrought it seems from a single sheet. The smell of iron or
+|blood -- they are so alike -- fills this chamber, and with horror you look down
+|to your feet. A pile of ghastly skulls, covered in some silvery metal, sits
+|importantly in the centre of the chamber.
+|
+
+room mume:10160058
+id 97216
+name Darkened Corridor
+fingerprint 3ed010fb6c10
+area Moria
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 126 -225 0
+exit east
+  to 97217
+exit west
+  to 97210
+description
+|Although it has receded, the horror is still present, gnawing at your mind and
+|clutching your heart. A strange and unreal silence is here, and instead of
+|inducing calm it plays with your mind, amplifying your fear and terror. Almost
+|peaceful, the corridor stretches to an evil blackness to the west, and a numbing
+|cold eastward.
+|
+
+room mume:8267093
+id 97217
+name Black Hold
+fingerprint 97ba3ad2016f
+area Moria
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 127 -225 0
+exit north
+  to 97218
+exit south
+  to 96692
+  exitflag DOOR
+exit east
+  to 97223
+exit west
+  to 97216
+description
+|A somber blackness fills this hall. No evil or maliciousness fills the air, no
+|feeling of horror grips your heart. The black walls that stretch away to the
+|north and east bear dark runes, and the black floor has grey flourishes embedded
+|in it. The rest of the hall is to the north-east.
+|
+
+room mume:9718936
+id 97218
+name Black Hold
+fingerprint 4c195a1075d4
+area Moria
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 127 -224 0
+exit north
+  to 97219
+  exitflag DOOR
+exit south
+  to 97217
+exit east
+  to 97220
+description
+|The darkness grows heavier, and any sound seems harsh and alien. In the northern
+|wall, a black stone door has been set. Along the arch above it writing has been
+|deeply chiselled. Several long arms of the pattern on the floor stretch out and
+|leave the mesh; they travel to the door and spread out before it.
+|
+
+room mume:109021
+id 97219
+name Obsidian Chamber
+fingerprint 7ce028f65bb8
+area Moria
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 127 -223 0
+loadflag ARMOUR
+exit south
+  to 97218
+  exitflag DOOR
+description
+|Any light brought into this room chases little darkness away -- in fact, the
+|walls of the chamber seem to absorb the light, and its only remnants reflect and
+|dance within the obsidian walls of this niche. This chamber is taller than the
+|others, allowing even the tallest humans to stand without hinderance.
+|
+contents
+|An ancient shield lies on the ground (glows blue).
+|A breastplate, seemingly of pure silver, lies here (glows blue).
+|
+
+room mume:2892012
+id 97220
+name Black Hold
+fingerprint bcd02a933184
+area Moria
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 128 -224 0
+exit north
+  to 119805
+  exitflag DOOR
+exit south
+  to 97223
+exit east
+  to 119821
+  exitflag DOOR
+exit west
+  to 97218
+description
+|Although the room is dark, a soft light reflects off of the doors to the east
+|and north. The air is infused with an ancient presence, and the silence is
+|sovereign. A strange, morbid peace fills your heart. The flowing patterns on the
+|floor divide into two arms, one reaching to each of the doors.
+|
+
+room mume:11930882
+id 97223
+name Black Hold
+fingerprint 2a9980b01cf0
+area Moria
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 128 -225 0
+exit north
+  to 97220
+exit south
+  to 96971
+  exitflag DOOR
+exit west
+  to 97217
+description
+|The wall to your east is black and monotonous; only some barely detectable runes
+|interrupt its stone surface. A large iron door breaks the runes on the southern
+|wall. The ceiling cannot be seen, but the chamber feels smothering and close. To
+|the northwest, the hall widens. A sad quiet fills the air.
+|
+
+room mume:10095016
+id 97224
+name Hall of the Valarauko
+fingerprint 0563fef6abf5
+area Moria
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 124 -225 0
+exit north
+  to 97212
+exit south
+  to 96970
+  exitflag DOOR
+exit east
+  to 97210
+description
+|A cold and terrible evil draws the heat from your body. The walls of the
+|chamber, black perhaps naturally or from charring, curve around you. Although
+|the floor is unadorned, and the ceiling is lost in the darkness, the walls have
+|bronze and onyx perversions of a once glorious battle. The air grows blacker to
+|the northeast.
+|
+
+room mume:16449462
+id 97225
+name Spacious Cavern
+fingerprint 7fc4ffdeeb0c
+area Dunland
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 337 -220 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 97226
+  exitflag DOOR
+exit south
+  to 14181
+exit east
+  to 14184
+exit west
+  to 14179
+description
+|This cavern has been only recently extended and carved, just like the tunnels
+|that lead south and west. The ceiling is black with soot, from the constant
+|cooking fires. Iron bars guard the way north, while to the west and south are
+|badly dug tunnels, barely supported on wooden beams.
+|
+contents
+|An orkish soldier of the Urughash is here.
+|An orkish soldier of the Urughash is here.
+|An orkish soldier of the Urughash is here.
+|
+
+room mume:972793
+id 97226
+name The Slave Pen
+fingerprint 55eb1ee7b07d
+area Dunland
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 337 -219 0
+loadflag WATER
+exit south
+  to 97225
+  exitflag DOOR
+description
+|Iron bars have been erected to isolate this part of the cavern. Chains and
+|shackles are riveted to the walls, some of them holding only bones. These are
+|the living areas of the slaves, both captured human prisoners and occasionally
+|orcs of other tribes. Their labour is used to carve new caverns, and to mine the
+|poor lodes of iron. Not a single piece of furniture eases their life here, where
+|they have to watch the rats feeding on the bodies of their dead fellows.
+|
+contents
+|Water drips slowly into a grey, still pool.
+|A small vicious black rat squeaks at you for disturbing it.
+|A prisoner is standing here.
+|A weary woman stands here, looking miserable.
+|
+
+room mm:97252
+id 97252
+name Sleeping Cave
+fingerprint fc547aba3724
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 99 -168 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 97253
+exit east
+  to 37346
+  exitflag DOOR
+description
+|Black-rocked and cold, with small, dark niches hewn crudely along each rough
+|stone wall, this cavern has clearly been chosen as a resting place for the
+|trolls. The gravelly floor is strewn with all manner of litter, and through a
+|jagged opening to the north, a strong smell wafts into the room.
+|
+contents
+|A nasty troll female crouches here, with a feral look in her eyes.
+|A nasty troll female crouches here, with a feral look in her eyes.
+|A nasty troll female crouches here, with a feral look in her eyes.
+|A large mean-looking troll is here.
+|
+
+room mm:97253
+id 97253
+name Garbage Pit
+fingerprint 01ed7554b3f7
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 99 -167 0
+exit south
+  to 97252
+description
+|A huge pit, reeking with rotting matter of all types, lies just to the north.
+|Deep and dark, smooth-sided and sheer, anything dropped here will probably be
+|gone for good. The air is heavy with with decay and filled with the high-
+|pitched chatter of rodents.
+|
+
+room mm:97255
+id 97255
+name A Shadowy Lair
+fingerprint 497c5f617518
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 493 -65 -1
+mobflag AGGRESSIVE_MOB
+exit east
+  to 9668
+  exitflag DOOR
+description
+|This dim cave with black, deep shadows lies hidden in the bowels of the hill.
+|However, there are evident signs of animal life in it: hair shreds hanging from
+|the rocky projections, some of them at a suspiciously excessive height;
+|unidentifiable remains of food; an abnormally high temperature; and also the
+|unmistakable smell of living beings in an enclosed place. Undoubtedly, this
+|gloomy cavern constitutes the lair of some great beast.
+|
+contents
+|A big cavebear is padding around here.
+|A big cavebear is padding around here.
+|
+
+room mume:4608170
+id 97256
+name Dark Hill
+fingerprint 3ff173f78254
+area the Ettenmoors
+light DARK
+terrain HILLS
+coord 403 -66 0
+exit north
+  to 7401
+exit south
+  to 7399
+exit east
+  to 7406
+description
+|The dense vegetation of dark trees covers hills to the north and east. To the
+|south and southwest there is a large dark forest. To the west are the only flats
+|in this area. Northwest rolling hills makes the landscape smoother.
+|
+
+room mume:15983337
+id 97257
+name Flats
+fingerprint 37ac0bc71d9c
+area the Ettenmoors
+sundeath SUNDEATH
+terrain FIELD
+coord 402 -66 0
+exit north
+  to 7391
+exit south
+  to 7394
+exit east
+  to 97256
+description
+|This flatland borders the verdant forest to the south. Few trees grow here, only
+|a few hardy birches. It does however give you a good view, allowing you to spot
+|potential enemies a mile away, or they you.
+|
+contents
+|A ferocious warg is here, snarling angrily.
+|
+
+room mume:2915007
+id 97258
+name Treacherous Swamps
+fingerprint adf982247194
+area the Ancient Broken Road
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain SHALLOW
+coord 380 -93 0
+exit north
+  to 97260
+exit south
+  to 97259
+exit east
+  to 15717
+exit west
+  to 15731
+description
+|The mud sucks at you, trying to drag you down. A short pause to get your breath
+|and bearings back almost made you a permanent resident of the swamps. Vicious,
+|buzzing insects fly all around you, trying to get as close as possible. Small
+|itches start to ache all over your body, even in places you did not think
+|possible.
+|
+
+room mume:3352598
+id 97259
+name Treacherous Swamp
+fingerprint 7330cf840155
+area the Ancient Broken Road
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain SHALLOW
+coord 380 -94 0
+exit north
+  to 97258
+exit south
+  to 15656
+exit east
+  to 15716
+exit west
+  to 15714
+description
+|Close to where the river and swamplands meet, a lot of ground is under several
+|inches of water. The few remaining turfs of grass that still grow above water
+|seem unstable, yielding unsure footing. Underfoot the ground is not at all firm,
+|but rather spongy and clinging. It sucks at your feet, trying to drag you down.
+|Endless clouds of buzzing insects surround you, feasting on your blood.
+|
+contents
+|A small leech is here, floating in the water (hidden).
+|A swarm of mosquitoes is here, humming around you.
+|The enchanting will-of-the-wisp beckons you with a blurred light.
+|A swarm of mosquitoes is here, humming around you.
+|A small leech is here, floating in the water.
+|
+
+room mume:5211854
+id 97260
+name Marshy Plains
+fingerprint dd832bcf2719
+area the Ancient Broken Road
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain FIELD
+coord 380 -92 0
+exit north
+  to 15728
+exit south
+  to 97258
+exit east
+  to 97261
+exit west
+  to 15732
+description
+|Perhaps in some time past this was once part of an immense floodplain of the
+|Bruinen before its course altered to take it far west of here. The southern end
+|seems to lead deep into swampland. In fact, this seems like a bridge of land
+|between the swamps and a large fen of stagnant water to the north.
+|
+
+room mume:1295412
+id 97261
+name Marshy Plains
+fingerprint da0f8c535c89
+area the Ancient Broken Road
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain FIELD
+coord 381 -92 0
+exit north
+  to 15719
+exit south
+  to 15717
+exit east
+  to 97262
+exit west
+  to 97260
+description
+|The ground underfoot is unstable, making it difficult for one to stand still in
+|one place. A thick mud covers the surface, drawing anything heavier than a
+|feather into it. A variety of mosquitoes and the occasional duck inhabit the
+|area, but even a duck does not stand still very long in this muck. Towards the
+|south the water overtakes the ground and a large swamp dominates the view.
+|
+contents
+|The enchanting will-of-the-wisp beckons you with a blurred light.
+|
+
+room mume:2942372
+id 97262
+name Alluvial Bog
+fingerprint 038da30c257b
+area the Ancient Broken Road
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain SHALLOW
+coord 382 -92 0
+exit north
+  to 15649
+exit south
+  to 15651
+exit west
+  to 97261
+description
+|Waters from the surroundings gather here. Silt and gravel are deposited here by
+|rainwater that flows down from the foothills to the east, and the fens farther
+|north. This bog is easily travelled on foot but the going is slow. A set of
+|hills lies further to the south, where the terrain is more easily travelled.
+|
+
+room mume:9790312
+id 97263
+name Above a Ledge
+fingerprint c77e30a6f2fd
+area the Ancient Broken Road
+ridable NOT_RIDABLE
+terrain HILLS
+coord 374 -88 0
+exit south
+  to 15691
+  exitflag CLIMB
+exit east
+  to 15556
+  exitflag CLIMB
+exit west
+  to 15696
+  exitflag DOOR
+description
+|It might be possible to reach the ledge below, but the straight course could
+|well prove to be fatal. There is a magnificent view from this landmark and many
+|paths that may reach firmer ground can be spotted. Some routes may prove to be
+|dead-ends or passages through which there is no return, so a traveller in these
+|lands should be wary and careful before setting out on a journey.
+|
+
+room mume:5910686
+id 97271
+name Cave
+fingerprint 8421ab628fe1
+area the Trollshaws
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 364 -70 -1
+mobflag AGGRESSIVE_MOB
+exit up
+  doorname stonedoor
+  to 6620
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|This is a dry cave apparently beneath the hill. The stench of rotting flesh is
+|is all around. Some here might even feel the urge to vomit. Putting the stench
+|aside one can very quickly notice the cramped quarters.
+|
+contents
+|A young cave troll is here, staying close to his mother.
+|A young cave troll is here, staying close to his mother.
+|The ugly troll mother is roaming the cave, taking care of her loved ones.
+|An old, strong cave troll is standing here.
+|
+
+room mume:11916088
+id 97309
+name Dum Khazdul
+fingerprint 442d6a8a7502
+area the Blue Mountains
+terrain CITY
+coord 24 -41 0
+exit north
+  to 97310
+exit west
+  to 50
+description
+|The hall bends sharply here, curving north and west. All around you are
+|entrances into simple homes, carved into the chamber's walls. Each wooden door
+|fits snugly into its stone frame, with straight sides and a curved top, and the
+|name of the home's owner carved proudly in the centre.
+|
+
+room mume:667641
+id 97310
+name Dum Khazdul
+fingerprint 1d24595f515a
+area the Blue Mountains
+terrain CITY
+coord 24 -40 0
+exit south
+  to 97309
+exit west
+  to 97311
+description
+|Here the hall bends sharply to the south and west. Along most of the way are
+|Dwarven-homes dug into the walls. To the north, though, there is no wall, only
+|an opening into an enormous cavern.
+|
+
+room mume:5102650
+id 97311
+name Dum Khazdul
+fingerprint c4a5d555402a
+area the Blue Mountains
+terrain CITY
+coord 23 -40 0
+exit east
+  to 97310
+exit west
+  to 48
+description
+|Various Dwarven homes fill the southern wall of this passage, and around many
+|doorsteps stand small groups of Dwarves, engaged in conversation and greeting
+|passersby. There is no wall to the north, only an opening into a large cavern.
+|
+
+room mume:11304743
+id 97313
+name Dum Khazdul
+fingerprint bc8628d9c89b
+area the Blue Mountains
+terrain CITY
+coord 22 -41 0
+exit south
+  to 51
+exit east
+  to 50
+exit west
+  to 97325
+description
+|The hall descends slightly as it continues to the west, and the simple homes
+|seem to become a bit more prosperous. Many Dwarves amble along here, as in the
+|rest of this hall, but you see almost no children. The people of Mahal are
+|strong and hardy, but still, as the long years pass, they diminish.
+|
+
+room mume:9861733
+id 97325
+name Dum Khazdul
+fingerprint f522b55cbfbc
+area the Blue Mountains
+terrain CITY
+coord 21 -41 0
+exit north
+  to 97327
+exit east
+  to 97313
+exit west
+  to 97326
+description
+|This is a large, grand hall with a curved ceiling rising far above your head.
+|All along the walls extend hundreds of Dwarven apartments, built into the living
+|rock, rising into the darkness. All along these living quarters, balconies
+|extend, and Dwarves walk around on them, or from apartment to apartment, or
+|along the floor where you stand. This seems to be a prosperous area, dotted with
+|marble pillars and elegant statuary. The cavern extends to the west and north.
+|
+contents
+|A dwarven child wanders around.
+|A dwarven female is here walking around.
+|
+
+room mume:1476025
+id 97326
+name Dum Khazdul
+fingerprint 555285c42057
+area the Blue Mountains
+terrain CITY
+coord 20 -41 0
+exit north
+  to 97328
+exit east
+  to 97325
+exit west
+  to 17260
+  exitflag DOOR
+description
+|This is a large, grand hall with a curved ceiling rising far above your head.
+|All along the walls extend hundreds of Dwarven apartments, built into the living
+|rock, rising into the darkness. All along these living quarters, balconies
+|extend, and Dwarves walk around on them, or from apartment to apartment, or
+|along the floor where you stand. This seems to be a prosperous area, dotted with
+|marble pillars and elegant statuary. The cavern extends to the east and north.
+|
+
+room mume:13780027
+id 97327
+name Dum Khazdul
+fingerprint b11a98d1e8aa
+area the Blue Mountains
+terrain CITY
+coord 21 -40 0
+exit south
+  to 97325
+exit west
+  to 97328
+description
+|This is a large, grand hall with a curved ceiling rising far above your head.
+|All along the walls extend hundreds of Dwarven apartments, built into the living
+|rock, rising into the darkness. All along these living quarters, balconies
+|extend, and Dwarves walk around on them, or from apartment to apartment, or
+|along the floor where you stand. This seems to be a prosperous area, dotted with
+|marble pillars and elegant statuary. The cavern extends to the west and south.
+|
+
+room mume:4864247
+id 97328
+name Dum Khazdul
+fingerprint ea1f21ebdd07
+area the Blue Mountains
+terrain CITY
+coord 20 -40 0
+exit north
+  to 97368
+exit south
+  to 97326
+exit east
+  to 97327
+description
+|This is a large, grand hall with a curved ceiling rising far above your head.
+|All along the walls extend hundreds of Dwarven apartments, built into the living
+|rock, rising into the darkness. All along these living quarters, balconies
+|extend, and Dwarves walk around on them, or from apartment to apartment, or
+|along the floor where you stand. This seems to be a prosperous area, dotted with
+|marble pillars and elegant statuary. The cavern extends east and south.
+|
+
+room mume:1290001
+id 97368
+name Dum Khazdul
+fingerprint 02fbd58971fc
+area the Blue Mountains
+terrain CITY
+coord 20 -38 0
+exit south
+  to 97328
+exit east
+  to 60
+exit west
+  to 97369
+description
+|There is a small stretch of apartments here, in a passage between two large
+|caverns. To the west the rows of Dwarven doorways abruptly ends where a new
+|tunnel is being delved.
+|
+contents
+|A dwarven cityguard is patrolling the streets.
+|A dwarven cityguard is patrolling the streets.
+|
+
+room mume:12545603
+id 97369
+name Kizdin-Zirak
+fingerprint 7525a7f5302c
+area the Blue Mountains
+terrain CITY
+coord 19 -38 0
+exit east
+  to 97368
+exit west
+  to 97395
+description
+|This rocky tunnel is still being excavated, but already a few hardy Dwarves are
+|claiming it for their homes. There is a small vein of silver running through the
+|mountains here, and the Dwarves mine it carefully. Carts of iron ore are also
+|frequently wheeled away to the blast furnace.
+|
+contents
+|A dwarven miner is here, digging the hard rock with his pick.
+|A dwarven miner is here, digging the hard rock with his pick.
+|
+
+room mume:11249554
+id 97395
+name A Marble Hall
+fingerprint 1ad6860b89cb
+area the Blue Mountains
+terrain CITY
+coord 18 -38 0
+exit south
+  to 113425
+  exitflag DOOR
+exit east
+  to 97369
+exit west
+  to 97396
+description
+|Starting from the mouth of a tunnel to the east, it appears that many dwarves
+|have already chosen this place to make their homes. A marble hall, though its
+|construction is kept very simple, glimmers brightly when answering the
+|reflection of the burning flame from the torches that are hung on the walls.
+|
+
+room mume:2920292
+id 97396
+name A Marble Hall
+fingerprint a4bac828d9f8
+area the Blue Mountains
+terrain CITY
+coord 17 -38 0
+exit north
+  to 97397
+exit east
+  to 97395
+description
+|The marble hall takes a turn northwards, as it leads to the dwarven homes that
+|are built deep inside the mountain. Torches line the way, their light flickering
+|and dancing on the walls. Most times, the faint sounds of mining and falling
+|rocks can be heard echoing off the walls.
+|
+
+room mume:3033689
+id 97397
+name A Marble Hall
+fingerprint e2ad27d3391e
+area the Blue Mountains
+terrain CITY
+coord 17 -37 0
+exit south
+  to 97396
+exit west
+  to 97398
+description
+|The marble walkway takes yet another turn, leading deeper into the stone-laid
+|dwarven tunnels. The polished marble glitters in return to any light source that
+|passes, and echoes hollowly upon every step taken. Most times sounds of further
+|digging echo off the walls. It seems as if the dwarves here seldom rest.
+|
+
+room mume:12539478
+id 97398
+name A Marble Hall
+fingerprint 66eecb3382af
+area the Blue Mountains
+terrain CITY
+coord 16 -37 0
+exit north
+  to 97399
+exit south
+  to 97406
+  exitflag DOOR
+exit east
+  to 97397
+exit west
+  to 97405
+description
+|The marble tunnel comes to a stop at an intersection of excavations. To all
+|directions but east lie sites for new dwarven homes, carefully channeled into
+|the stone by the busy dwarven builders of the Blue Mountains. A few piles of
+|flint and rocks litter the floor of the hall, indicating that the construction
+|here is at the final stage.
+|
+
+room mume:384921
+id 97399
+name Khazad-Gundu
+fingerprint 995c7753e885
+area the Blue Mountains
+terrain CITY
+coord 16 -36 0
+exit north
+  to 97401
+exit south
+  to 97398
+exit east
+  to 113426
+  exitflag DOOR
+exit west
+  to 97400
+description
+|A grand hall connects the marble corridor which connects a network of dwarven
+|homes. The polished finish of the stone bears witness to the grand craftsmanship
+|of the dwarves, showing off their strength and will when molding the stone to
+|their liking. To the north stands an archway, leading to a dwarven home site.
+|
+
+room mume:16726495
+id 97400
+name Khazad-Gundu
+fingerprint ff3337d5f407
+area the Blue Mountains
+terrain CITY
+coord 15 -36 0
+exit east
+  to 97399
+exit west
+  to 97402
+description
+|This enormous underground hall leads to the east and west, connecting several
+|dwarven homes and home sites. The grey and black stone walls are partly tiled
+|with marble, though it seems that some parts of these tunnels are still under
+|construction. A cart with a load of ore has been left to stand in one corner,
+|evidence of further building.
+|
+
+room mume:12295510
+id 97401
+name An Excavated Landing
+fingerprint 306c904573b0
+area the Blue Mountains
+terrain CITY
+coord 16 -35 0
+exit south
+  to 97399
+description
+|A rocky landing marks an entrance to a Dwarven home. The construction is not
+|finalised, lots of larger rocks and piles of flint circle the site. However, it
+|seems that the basic building has been finished, providing a perfect spot for
+|any eager dwarf to build a cosy and luxurious home here.
+|
+
+room mume:14523411
+id 97402
+name Khazad-Gundu
+fingerprint 1b9aa191a4b9
+area the Blue Mountains
+terrain CITY
+coord 14 -36 0
+exit north
+  to 97403
+exit south
+  to 97404
+exit east
+  to 97400
+description
+|The partly tiled hall comes to an end here as it reaches the western part of
+|this housing section. Slates of rock are piled against the western wall, a
+|result of digging the large halls that will be inhabited to north and south.
+|Eastwards the mixed corridors of marble and stone take one closer to the inner
+|heart of the Blue Mountains.
+|
+
+room mume:6039312
+id 97403
+name An Excavation
+fingerprint 0fd7b8f84670
+area the Blue Mountains
+terrain CITY
+coord 14 -35 0
+exit north
+  to 119452
+  exitflag DOOR
+exit south
+  to 97402
+description
+|The walls of the tunnel are still coarse from the large excavation tools. Rocky
+|pebbles can be felt rolling underfoot. This opening however, looks perfectly
+|suitable for building a home. Most of the needed alterations have already been
+|made. A few mining carts stand at the northern end of the landing, probably left
+|here to aid the homeowner in further construction.
+|
+
+room mume:3366589
+id 97404
+name An Excavated Landing
+fingerprint c59fd98d3869
+area the Blue Mountains
+terrain CITY
+coord 14 -37 0
+exit north
+  to 97402
+exit south
+  to 113424
+  exitflag DOOR
+exit west
+  to 119451
+  exitflag DOOR
+description
+|This rocky landing has a smooth stony floor. It looks as if the dwarven builders
+|have started to work on this vacant lot in order to make it more suitable for a
+|comfortable home. Some spots on the wall have been reinforced with polished
+|stone plates. The rest lies bare, waiting for the touches of its new habitant.
+|
+
+room mume:1007607
+id 97405
+name An Excavated Landing
+fingerprint 60f873749c59
+area the Blue Mountains
+terrain CITY
+coord 15 -37 0
+exit east
+  to 97398
+description
+|The landing rises up from the marble hall, a set of stone stairs carved in
+|between, probably for easier access. The landing has been cleaned up, apart from
+|a lone mine-cart that stands in the corner, half-filled with rubble and stones.
+|It looks as this arched stone tunnel could be easily arranged to fit to a
+|dwarfs' liking, providing them with a comfortable home.
+|
+
+room mume:7260918
+id 97406
+name Gabildum of the Miniatures
+fingerprint 378b4a556cfc
+area the Blue Mountains
+terrain CITY
+coord 16 -39 0
+exit north
+  to 97398
+  exitflag DOOR
+exit south
+  to 97407
+exit east
+  to 97408
+  exitflag DOOR
+description
+|The large hall is filled with large tables with all sort of miniature mining
+|equipment placed on them. On one of the tables small carts are placed on some
+|sort of railway, while miniatures of dwarves are equipped with small picks,
+|hammers and tongs.
+|
+
+room mm:97407
+id 97407
+name Kibilgundu
+fingerprint 99a3bfdfcb75
+area the Blue Mountains
+terrain INDOORS
+coord 16 -40 0
+exit north
+  to 97406
+description
+|In the rough cut walls small sparkles of silver reflect the light comming from
+|the large hall to the north. A huge wooden desk, with a silver plated top, is
+|placed in the center of the hall. An unfinished picture of mining equipment is
+|placed on the desk. Cabinets and racks with bound sheets of paper are placed
+|along the walls.
+|
+
+room mume:10828467
+id 97408
+name Francis' Gundu
+fingerprint 96d740875269
+area the Blue Mountains
+terrain INDOORS
+coord 17 -39 0
+exit west
+  to 97406
+  exitflag DOOR
+description
+|This small oval shaped hall has rich decorated walls; gems, each with a label
+|attached are placed on one of the shelves at the left wall, while several maps,
+|with marks of dwarf mining activity are attached to the opposite wall. At the
+|far end of the hall you notice a bed made of solid granite and a couple of
+|chests. One of them has dirty clothes hanging out of it.
+|
+contents
+|A humble man stands here, ready to help you with your things.
+|
+
+room mume:605959
+id 97410
+name The Entrance of the Emissary of Durin's House
+fingerprint ebc469579cb1
+area the Blue Mountains
+terrain INDOORS
+coord 34 -32 0
+exit north
+  to 97411
+exit south
+  to 33
+  exitflag DOOR
+exit west
+  to 97412
+description
+|To the west one can see a small wooden structure, where the guards loyal to the
+|Emissary of Durin's House can take turns to rest. The well-worn stone floor
+|leads to a roomy hall to the north. To the south the bulky metal-plated wooden
+|gate protects the entrance.
+|
+contents
+|A doorwarden stands here ready to obey his master's wishes.
+|
+
+room mm:97411
+id 97411
+name The Great Hall
+fingerprint 56255a5e0eb9
+area the Blue Mountains
+terrain INDOORS
+coord 34 -31 0
+exit south
+  to 97410
+description
+|This hall is one of the greatest achievements of modern masonry, perhaps not
+|comparable to the great works of Khazad-dum, but still magnificent. In the
+|center an old table with 24 chairs around it waits to host the next feast. Shiny
+|metal in the ceiling together with the numerous torches create the illusion of
+|stars in the sky.
+|
+
+room mume:12596740
+id 97412
+name The Emissary's Retreat
+fingerprint 260e3db961b2
+area the Blue Mountains
+terrain INDOORS
+coord 33 -32 0
+exit east
+  to 97410
+description
+|This looks like a fine place to end the hard day of a military leader and start
+|a well deserved rest. A door is complemented with woolen cloth to make it
+|soundproof. A simple but comfortable bed waits for its master.
+|
+contents
+|A clear spring babbles as cool water trickles out of the ground.
+|A humble man stands here, ready to help you with your things.
+|
+
+room mume:11976926
+id 97413
+name Ippo's Barrack
+fingerprint 64c5fe548199
+area the Blue Mountains
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 29 -46 0
+exit south
+  to 84
+  exitflag DOOR
+description
+|Following the small stream that flows from the pond, a traveller would find
+|themselves in the entrance of this large cave. Several torches sit in a metal
+|bracket on the wall, drenched in oil and producing a blazing fire. Dominating
+|the scene is a rack which stands beside the wall with several pegs hanging upon
+|it. This arrangement is home to a great many various type of weapons and armour.
+|
+contents
+|A humble man stands here, ready to help you with your things.
+|
+
+room mm:97414
+id 97414
+name A Small Bedchamber
+fingerprint cd6ba2c3cf3b
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 27 -49 0
+exit east
+  to 17656
+description
+|This small room looks more like a tiny cave. There are no distinctive walls or a
+|ceiling. A small, seldom used firepit with a spit over it is cut into the floor
+|in the middle of the room. A small pile of trash has accumulated beside the
+|firepit. There is a small pallet in the corner where one might sleep. The room
+|is lit by a solitary torch that hangs aside the firepit, casting a dim glow
+|throughout the room.
+|
+
+room mm:97415
+id 97415
+name Smithy
+fingerprint a7bb7236ab6f
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 28 -50 0
+exit north
+  to 17656
+description
+|This crude room is filled with the ringing of hammer and anvil. Waves of heat
+|spread from the furnace cut into the western face of the room. A small cart
+|filled with bars of iron rests in the corner.
+|
+contents
+|A dwarven smithy stands here surveying his latest works.
+|
+
+room mm:97416
+id 97416
+name Small, Cramped Library
+fingerprint f59e9a2af48f
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 27 -50 0
+exit south
+  doorname oakdoor
+  to 119414
+  doorflag HIDDEN
+  exitflag DOOR
+exit down
+  to 17653
+  exitflag DOOR
+description
+|Here, bookshelves adorn every inch of wall except for the oakdoor leading to the
+|south. Books lie open and lay about everywhere gathering dust. A small windowed
+|hole in the ceiling provides a hint of what lies outside in the mountainous land
+|of the Blue Mountains.
+|
+contents
+|A heavy desk, made of solid oak, stands here.
+|
+
+room mume:3009214
+id 97447
+name Golden Road
+fingerprint a70809dc6374
+area Moria
+light DARK
+sundeath NO_SUNDEATH
+terrain ROAD
+coord 131 -162 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 37303
+  exitflag ROAD
+exit west
+  to 37280
+  exitflag ROAD
+exit down
+  to 97448
+description
+|The golden vein ends here. A large hall opens up to the north paved with granite
+|stone and looking very martial. A small set of stairs heads down to a lower
+|level.
+|
+
+room mume:8664165
+id 97448
+name Ore Stairs
+fingerprint 4ed7ddcc3f06
+area Moria
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 131 -163 0
+exit up
+  to 97447
+exit down
+  to 97451
+description
+|These stairs, connecting the magnificent Golden Road with the fifth level of
+|Moria, are made of a combination of gold and naurond. The two materials
+|intertwine each other and spiral around the stairs adding to the majestic
+|atmosphere of the level above you.
+|
+
+room mume:981980
+id 97451
+name At the Base of a Staircase
+fingerprint 62ec6710d8e7
+area Moria
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 116 -169 0
+exit north
+  to 37787
+  exitflag DOOR
+exit east
+  to 37782
+  exitflag DOOR
+exit west
+  to 111035
+  exitflag DOOR
+exit up
+  to 97448
+description
+|An exquisite black and gold staircase spirals down from above, terminating in
+|the cool black basalt of the floor. This chamber is fairly large, with a huge
+|domed ceiling rising above to merge with the tube from whence the staircase
+|descends. A pair of huge stone doors is set in the wall to the east, both doors
+|propped open with grisly pyramids of heads torn from the necks of unlucky orcs.
+|Passages to the north and west have been almost sealed off with crude ramparts
+|built of loose stone.
+|
+
+room mume:6598539
+id 97452
+name Broken Hills
+fingerprint 6bd50aa6354b
+area the Ettenmoors
+sundeath SUNDEATH
+terrain HILLS
+coord 383 -81 0
+exit north
+  to 6963
+exit east
+  to 6961
+exit west
+  to 6959
+description
+|A ridge of hills stretches eastward for miles, like a series of deep folds in
+|the land. The ground is often broken, providing shelter for the grass and small
+|bushes in fissures and hollows, while elsewhere heather prevails. To the south a
+|deep valley opens suddenly at your feet. Many hundreds of feet deep, it is wide
+|and open - no mere gorge. Woods cover its flanks, and water runs at the bottom.
+|
+contents
+|A small and tough weed grows here.
+|
+
+room mume:8580523
+id 97453
+name Valley Side
+fingerprint f0447792183d
+area the Ettenmoors
+sundeath SUNDEATH
+terrain FIELD
+coord 383 -82 0
+exit east
+  to 6949
+exit west
+  to 6951
+description
+|A few scattered trees dot this green meadow, between the brook and the sheer
+|wall of rock to the north. The cliff, noticeably marked with undulating stripes
+|of darker stone, shields the valley against the harsh wind of the north. It is
+|high and impassable here, but to the east it lowers and breaks. No track you can
+|see crosses this uninhabited country.
+|
+
+room mume:4393520
+id 97460
+name Telessar's Lounge
+fingerprint 06c58d8155ed
+area Rivendell
+terrain INDOORS
+coord 400 -24 0
+exit south
+  to 114395
+  exitflag DOOR
+description
+|This magnificent and spacious room has the air of a meticulously maintained
+|museum. To the right there are intricate paintings of fair Beleriand that now
+|lies under the sea. To the left are paintings of the realm of Hithlum. Hanging
+|on the remaining walls are the weapons of Telessars' fallen enemies, gathered
+|from battles he has fought for as long as he can remember.
+|
+contents
+|A small white fountain is here.
+|A large bookshelf sits against the wall.
+|A sturdy bed made from solid oak lies here, covered in warm blankets.
+|A humble man stands here, ready to help you with your things.
+|A tall and strong guard is here.
+|A tall and strong guard is here.
+|
+
+room mume:5124896
+id 97461
+name Forest Edge
+fingerprint f796af412327
+area Fangorn
+light DARK
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain MOUNTAINS
+coord 357 -218 0
+exit south
+  to 20357
+exit east
+  to 97462
+description
+|Deciduous trees rise up into the sky from the moist, sandstone covered ground.
+|Their roots creep around the solid boulders and dig into the soil that harbours
+|yellow and green grasses. The view north and west is dominated by solid walls of
+|nearly vertical dark stone. Towards the south, the trees disperse, and the
+|ground starts to rise.
+|
+
+room mume:3576032
+id 97462
+name Forest by the Entwash
+fingerprint 9658e8315cea
+area Fangorn
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain FOREST
+coord 358 -218 0
+exit north
+  to 20472
+exit south
+  to 20360
+exit east
+  to 97463
+exit west
+  to 97461
+description
+|Medium sized trees rise from the ground, barely reaching above the height of
+|three men. The trees are not nearly as dense as others towards the north or
+|east, but the foliage grows significantly better due to the amount of light
+|available. The ground is covered with hard yellow sandstone, limiting growth of
+|the trees and allowing an abundance of foliage that sits in the comfort of the
+|shade.
+|
+
+room mume:5760175
+id 97463
+name Forest by the Entwash
+fingerprint c29406b8109a
+area Fangorn
+light LIT
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain FOREST
+coord 359 -218 0
+loadflag ATTENTION
+mobflag PASSIVE_MOB
+exit north
+  to 20702
+exit south
+  to 20364
+exit east
+  to 20362
+exit west
+  to 97462
+description
+|The trees make a giant transition here. To the west they begin to disperse, yet
+|here they grow with more vigour. Giant roots strangle the earth with their grip,
+|pulverizing the limestone that shows up in certain locations. Small types of
+|flora grow on the forest ground in many shades of brilliant purples, giving some
+|colour to the blandness of the grey trees and misty air.
+|
+contents
+|The remains of a clump of roots lie here in a heap of rotting compost.
+|
+
+room mume:6584598
+id 97464
+name Bald Hills
+fingerprint e1e8eac14b51
+area the Old East Road
+sundeath SUNDEATH
+terrain HILLS
+coord 340 -80 0
+exit south
+  to 5896
+exit east
+  to 5911
+description
+|Wooded hills roll the landscape, their tops bald silhouettes against the
+|skyline. The hillsides are mainly covered by moss and young pines and spruce. To
+|the west a magnificent, sheer rockface flanks a very tall hill. A cliff to the
+|north obstructs passage in that direction. To the east the range of wooded hills
+|continues and south of here the Old East Road can be seen, like a brown ribbon
+|in the landscape.
+|
+
+room mume:11102087
+id 97465
+name Dusty Plateau
+fingerprint 4036a6d9afe9
+area the Old East Road
+sundeath SUNDEATH
+terrain HILLS
+coord 340 -79 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 5893
+exit east
+  to 5928
+description
+|A flat, broad elevated area looms above the hills to the south. The floor of
+|this plateau is covered by sand and twigs, rubble and dust. Sloping downwards a
+|tad, this flat area stretches further on to the east. Climbing the cliff to
+|reach the hills south of here would be impossible. Some hills with flat tops lie
+|to the north and a tall hill rises off the ground west of here; reaching its top
+|from here is unfeasible unless flying.
+|
+contents
+|A huge warg is here, moving in for the kill.
+|A huge warg is here, moving in for the kill.
+|A huge warg is here, moving in for the kill.
+|
+
+room mume:6643098
+id 97466
+name Thorny Brush
+fingerprint 94036531dde2
+area the Old East Road
+ridable RIDABLE
+sundeath SUNDEATH
+terrain BRUSH
+coord 281 -77 0
+exit north
+  to 97467
+  doorflag DELAYED
+  exitflag DOOR
+  exitflag DAMAGE
+exit south
+  to 5227
+exit east
+  to 5237
+exit west
+  to 5225
+  doorflag DELAYED
+  exitflag DOOR
+  exitflag DAMAGE
+description
+|You find yourself amid a stand of thorny bushes which tear your clothes and skin
+|as you try to wade through it. It is at times so thick and dense that you wonder
+|whether you will become stuck in it. But, fortunately, your constant pain pays
+|off as your limbs move you, albeit slow and painfully, through this sea of
+|thorns. `Where has the road gone?', you ask yourself as you scan the brush for
+|any sign of the road, but unless your eyes decieve you, you find no sign of the
+|road. It is as if the Old East Road never was.
+|
+
+room mume:26509
+id 97467
+name Old East Road
+fingerprint 0a50876e92fe
+area the Old East Road
+ridable RIDABLE
+sundeath SUNDEATH
+terrain ROAD
+coord 281 -76 0
+exit north
+  to 5159
+  exitflag ROAD
+exit south
+  to 97466
+exit east
+  to 5161
+  exitflag ROAD
+exit west
+  to 5213
+description
+|Always hugging the old road that you follow, hoping it will not lead you astray
+|to either the east or the north in which directions it flows. But, the mute pain
+|and stillness of these dark plains are starting to get under skin. You think you
+|see things where nothing is there, and you begin to hear things from places
+|where nothing stirs. You want to leave this place. Suddenly, you spot a dark
+|shadow moving through the brush on the side of the road to the west! You wonder
+|if this is what had been tracking you all through this place or is it merely
+|your imagination again?
+|
+
+room mume:14133864
+id 97468
+name Below a Spur of Hills
+fingerprint 2d5b006e931b
+area Rohan
+sundeath SUNDEATH
+terrain FIELD
+coord 337 -237 0
+exit north
+  to 18387
+  exitflag CLIMB
+exit south
+  to 97469
+exit west
+  to 18385
+description
+|From the Misty Mountains runs a spur of hills for some miles, creating a steep
+|climb up to the top of Dol Baran in the north. Eastwards, the land drops into a
+|sudden brush-covered dale, accessible from its southern side, but not from here.
+|Here, the land is much like that to the south, although it is sloping and with
+|frequent patches of rocky boulders that have fallen from above.
+|
+contents
+|A beautiful and docile horse is standing here.
+|
+
+room mume:15077252
+id 97469
+name Grassy Plains
+fingerprint ace824a28db1
+area Rohan
+sundeath SUNDEATH
+terrain FIELD
+coord 337 -238 0
+exit north
+  to 97468
+exit south
+  to 18413
+exit east
+  to 18399
+exit west
+  to 18389
+description
+|The ground here is soft and rich, allowing many varieties of grass to grow in
+|the plains. Thin and short, green grass slowly gives way to the taller, waving
+|stalks of brown. A small trail of trampled grass leads to the north, where a
+|spur of hills runs off from the southern Misty Mountains.
+|
+contents
+|A young colt is frolicking playfully.
+|A sturdy pack horse is standing here.
+|
+
+room mm:97471
+id 97471
+name Wet Cave behind the Waterfall
+fingerprint 352ce1dd97f7
+ridable NOT_RIDABLE
+terrain CAVERN
+coord 342 -226 0
+exit south
+  to 18518
+exit unknown
+  to 18518
+description
+|The waterfall dominates the entire cave, with its constantly moving water as a
+|thick curtain to the south. The other walls are in contrast with their hard
+|black rock. Everything is covered with water; the humid air deposits drops
+|everywhere. The wall of water to the south whispers a never-ending murmur,
+|blocking out all sounds from the outside, making room for an unreal silence.
+|
+contents
+|A rock lizard is here, motionless as it observes you.
+|
+
+room mume:12750399
+id 97472
+name A Wild Meadow
+fingerprint 3da78ef681cd
+area the Redhorn Pass
+ridable RIDABLE
+sundeath SUNDEATH
+terrain HILLS
+coord 389 -154 0
+loadflag HERB
+exit north
+  to 16348
+exit east
+  to 16291
+exit west
+  to 16434
+description
+|Multi-coloured wildflowers accent the lush green grass as the meadow flows to
+|the north and east. The rich earth, in which the field flourishes, is soft and
+|yielding to any pressure, and offers a suitable environment in which a few small
+|bushes and shrubs can thrive.
+|
+contents
+|A shrub with maple-like leaves is growing here.
+|A fat rabbit is here, chewing on some grass.
+|
+note
+|Herb: blackcurrant
+|
+
+room mume:10534618
+id 97480
+name Aiddar's Bedchamber
+fingerprint 1a7fa1962dca
+area Rivendell
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 395 -10 0
+exit east
+  to 8056
+  exitflag DOOR
+description
+|Located off to the side of the Hall of Fire, this residence is simply but
+|comfortably furnished in typical elven fashion. Placed flush with the northern
+|wall is a single bed, next to which is a desk that is nearly buried in various
+|maps of Arda. Along the western wall, multiple bookshelves stand, containing all
+|types of books and writing equipment. Against the southern wall a lone cushioned
+|chair sits, worn down over the years until almost threadbare.
+|
+contents
+|A large bookshelf sits against the wall.
+|A wooden chest stands in the corner.
+|A humble man stands here, ready to help you with your things.
+|
+
+room mume:10934753
+id 97481
+name Ankor's Bower
+fingerprint 59175519344a
+area Rivendell
+ridable NOT_RIDABLE
+terrain CITY
+coord 396 -9 0
+exit south
+  to 8056
+  exitflag DOOR
+description
+|Most noticeable in this small suite are the intricate carvings upon the marble
+|walls. Upon close inspection they seem to tell the history of the Noldor. Tales
+|of the Kinslaying, the Helcaraxe, and the story of the Silmarils each have their
+|own place of honour. Glory, defeat, joy, tears - all are depicted here.
+|
+contents
+|A humble man stands here, ready to help you with your things.
+|
+
+room mume:10435278
+id 97482
+name Hall of the Sunrise
+fingerprint 2d222a72a82e
+area Rivendell
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 399 -15 0
+exit east
+  to 18146
+  exitflag DOOR
+description
+|The high, arched ceiling of the room is covered with carvings depicting many of
+|the great battles of ages long forgotten. Light entering from several windows
+|illuminate the room with the colours of blood and war. The resident of the room
+|seems to be haunted by sacrifices that his people have made through the ages.
+|
+contents
+|A heavy desk, made of solid oak, stands here.
+|A sturdy bed made from solid oak lies here, covered in warm blankets.
+|A large stone fireplace with a roaring fire warms the room.
+|A humble man stands here, ready to help you with your things.
+|A tall and strong guard is here.
+|A tall and strong guard is here.
+|
+
+room mume:3710130
+id 97483
+name Orodreth's Private Bedroom
+fingerprint ffacb36f039b
+area Rivendell
+terrain CITY
+coord 398 -14 0
+exit north
+  to 8053
+  exitflag DOOR
+description
+|You find yourself standing inside a well lit study of some sort, books and
+|assorted tomes of information are neatly placed on oaken bookshelving which
+|adorns the walls. There is a bed in the corner, as well as a solid desk with
+|various writing utensils. Polished wooden framed windows overlook the activity
+|in the courtyard below.
+|
+contents
+|A large bookshelf sits against the wall.
+|A doorkeep stands here ready to obey his master's wishes.
+|A humble man stands here, ready to help you with your things.
+|
+
+room mume:13083742
+id 97484
+name A Simple Livingroom
+fingerprint 70710ad305c6
+area Rivendell
+ridable NOT_RIDABLE
+terrain CITY
+coord 397 -17 0
+exit north
+  to 8048
+  exitflag DOOR
+exit south
+  to 97485
+exit east
+  to 97486
+description
+|This dwelling is sparse with the functional kind of furniture of a person who
+|does not pay much attention to art or wealth. The ceiling is arched and high and
+|the walls still exhibit the familiar colour of the wood that was used to build
+|the Last Homely Home. A rather large tile stove for heating purposes is placed
+|in the southwest corner of the room, between the small doorways that lead into
+|the bedchamber to the east, and the balcony to the south. A door is between the
+|room and the Mage guild to the north.
+|
+
+room mume:4135931
+id 97485
+name Balcony Overlooking the Bruinen
+fingerprint 5f351107efd2
+area Rivendell
+ridable NOT_RIDABLE
+terrain CITY
+coord 397 -18 0
+exit north
+  to 97484
+description
+|With its good location to the south and delicately ornated iron railing, this
+|balcony should be a relaxing place to sit and watch as the calm waters of the
+|river Bruinen passes by. Farmland and patches of green meadow dominates the
+|landscape and the forested sides of the valley confines the view. A light, warm
+|breeze smelling of burning wood comes from a small doorway to the west. A thin
+|but sturdy table stands here, in front of a small and simple wooden chair.
+|
+
+room mume:2623410
+id 97486
+name Tindomerel's Bedchamber
+fingerprint a512e85de83c
+area Rivendell
+ridable NOT_RIDABLE
+terrain CITY
+coord 398 -17 0
+exit west
+  to 97484
+description
+|A thin curtain separates the bedchamber from the living room. Like in the rest
+|of this modest dwelling, it is high up in the arched ceiling and the walls have
+|no paint. The floor is covered in a light blue colour and there is a colourful
+|rag carpet that looks a bit misplaced here, maybe a gift from a close friend. A
+|well-used oil lamp can be seen on a black bedside table and the bed itself
+|stands along a short side of the room.
+|
+contents
+|A large bookshelf sits against the wall.
+|A sturdy bed made from solid oak lies here, covered in warm blankets.
+|The Housekeeper looks fed up with her job. She scowls at you unhappily.
+|
+
+room mume:15658521
+id 97487
+name Dome-shaped Passage
+fingerprint 50de66a2c672
+area Rivendell
+ridable NOT_RIDABLE
+terrain CITY
+coord 396 -18 0
+exit north
+  to 8047
+  exitflag DOOR
+exit south
+  to 97488
+description
+|This passage is made of bright wood as well as being brightly lit by several
+|bronze lanterns. The walls left and right are made of parallel planks raised one
+|upon the other and made from teak and fir. The planks extend from the floor to
+|the ceiling where they form a dome. Several different shaped bricks form from
+|teak, fir, oak and pine creates an intricate pattern across the dome ceiling.
+|Looking closer you can recognise the shapes as various incarnations of Eru.
+|Southward the passage widens into a large hall. To the north lies the Cleric
+|Guild, where Rivendell's old priest teaches his art.
+|
+
+room mume:4637877
+id 97488
+name Bright Oakhall
+fingerprint 56edd1719a39
+area Rivendell
+ridable NOT_RIDABLE
+terrain CITY
+coord 396 -19 0
+exit north
+  to 97487
+exit east
+  to 97489
+  exitflag DOOR
+description
+|Candles and lanterns light this huge hall which is built of dark oak. The whole
+|eastern wall has a strip form of bright pine and centred below the strip is an
+|oilpainting of Elestir. Under the painting is a cosy fireplace and a comfortable
+|chair. Besides the fireplace a dark door can be seen. From the midst of the
+|southern wall an able teaken table stretches to the centre of the room, and
+|along the table wooden chairs are found. Swords and shields of different origin
+|are carefully hung on the western wall. To the north a long passage can be seen.
+|
+
+room mume:10290455
+id 97489
+name Elestir's Prayroom
+fingerprint 954cc7ab6f0d
+area Rivendell
+ridable NOT_RIDABLE
+terrain CITY
+coord 397 -19 0
+exit west
+  to 97488
+  exitflag DOOR
+description
+|This room centers around a very dark wooden altar. The altar seems to be made of
+|one teak block, there being no lines or cracks indicating the use multiple
+|blocks. On the altar several books are scattered around, all which are about
+|ancient magical items. Some notes have also been left here, none of which make
+|any sense. Even though the altar dominates the room, some other items can be
+|seen scattered about. Along the northern wall stands a small bed with a nicely
+|carved bedtable beside it. The bookshelf over the bed is filled with books, some
+|of them old and dusty others new and bound in leather. A dark door can be found
+|in western wall.
+|
+contents
+|An Elven steward stands here, watching over the household.
+|
+
+room mume:16575902
+id 97491
+name Dry Plains
+fingerprint af2aec2c3a14
+area the Swanfleet
+sundeath SUNDEATH
+terrain FIELD
+coord 251 -178 0
+exit south
+  to 11766
+exit east
+  to 11744
+exit west
+  to 11776
+description
+|Little rain has apparently fallen here lately, and the grass grows on the dry
+|soil in stiff brown clumps, nibbled short by grazing animals. A road can be seen
+|to the east, in the distance; and a couple miles to the north can be seen a
+|building of some kind. A muddy slough just north of here makes it hard to go in
+|that direction.
+|
+contents
+|A large eagle soars above you.
+|
+
+room mume:11523193
+id 97492
+name Old South Road
+fingerprint 778a7716147c
+area the Swanfleet
+sundeath SUNDEATH
+terrain ROAD
+coord 251 -177 0
+exit north
+  to 11741
+  exitflag ROAD
+exit south
+  to 97493
+exit east
+  to 11743
+  exitflag ROAD
+exit west
+  to 11775
+description
+|The road makes another bend here,leaving you with the options of following the
+|road north or east. West there are some plains. To the south you can see
+|something that looks like a high tower of some kind.
+|
+
+room mume:4028412
+id 97493
+name Outpost
+fingerprint 5f4396ce79e8
+area the Swanfleet
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 249 -178 -1
+exit north
+  to 97492
+description
+|You find yourself inside a small outpost with a single door in the north wall.
+|There are some shelves and tables here. On the table there are a few plates with
+|some disgusting leftovers. The floor is not dusty so there has to be someone who
+|goes here regularly.
+|
+contents
+|A small oaken table has been set here.
+|
+
+room mm:97495
+id 97495
+name Forest Byway
+fingerprint d89ef6c84d92
+terrain FOREST
+coord 55 -56 0
+exit north
+  to 111023
+exit east
+  to 111021
+description
+|Here the small footpath continues through the trees, now more visible and clear
+|with only a few leaves and twigs fallen upon its path. It is strange however,
+|that you can faintly make out numerous footprints leading north, but none return
+|from that direction.
+|
+contents
+|A colourful butterfly is fluttering around here.
+|
+
+room mume:16147900
+id 97498
+name Well-farmed Field
+fingerprint 43f949d4a424
+area the Shire
+sundeath SUNDEATH
+terrain FIELD
+coord 163 -82 0
+exit north
+  to 2874
+exit east
+  to 2880
+exit west
+  to 97499
+description
+|This small, well maintained field is one of many to be found on the plain of the
+|Shire. As all well maintained fields are, this one is covered by cultivated
+|plants. Amidst this peaceful land there are some towns to the north and a nearby
+|woody hill nearby to the south.
+|
+
+room mume:7396922
+id 97499
+name Rolling Pasture-Land
+fingerprint 4bfee88cfbca
+area the Shire
+sundeath SUNDEATH
+terrain FIELD
+coord 162 -82 0
+mobflag MILKABLE
+exit north
+  to 2873
+exit south
+  to 2885
+exit east
+  to 97498
+exit west
+  to 2877
+description
+|You are surrounded by rolling hills, all covered in lush green grass. This
+|entire area is perfect for grazing livestock, and that is exactly what it is
+|being used for. You can see a few odd brown spots where the livestock has eaten
+|the grass through to the soil. To the north the rolling hills continue; in all
+|the other directions the terrain appears to be more level.
+|
+contents
+|A well-fed cow stands here chewing her cud listlessly.
+|
+
+room mume:14135707
+id 97501
+name East of the Bridge
+fingerprint aef7cc1bbc17
+area the Shire
+sundeath SUNDEATH
+terrain ROAD
+coord 189 -78 0
+exit north
+  to 2683
+exit south
+  to 3088
+  exitflag DOOR
+  exitflag ROAD
+exit east
+  to 2679
+  exitflag ROAD
+exit west
+  to 3184
+  exitflag ROAD
+exit down
+  exitflag NO_MATCH
+  exitflag UNMAPPED
+description
+|You are standing on the Old East Road, just east of the Brandywine bridge. A
+|dusty road leads to a gate in a tall hedgerow to the south - the High Hay. It
+|was grown to protect Buckland from the old forest many years ago, and is thick
+|and nearly impenetrable.
+|
+contents
+|A hobbit is here walking around.
+|
+
+room mume:7413073
+id 97503
+name The Great River Anduin
+fingerprint 5b4deae2fac6
+area the Lorien Surroundings
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain WATER
+coord 453 -151 0
+exit north
+  to 97519
+exit south
+  to 98496
+  exitflag FLOW
+exit east
+  to 98500
+  exitflag CLIMB
+exit west
+  to 96242
+description
+|The great river flows gently through a wide stretch in the riverbed. Grassy
+|banks turn into steep cliffs in the southeast, where the water seems to gain
+|speed again. At the eastern bank, several rocks have fallen off an escarpment
+|making it possible to climb out of the river. Long, green weeds sway in the
+|current near the banks, but disappear to the south where the force of the water
+|seems greater.
+|
+
+room mume:14019063
+id 97505
+name Grasslands Close to the River
+fingerprint f9e6a716739d
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 452 -150 0
+exit north
+  to 97506
+exit south
+  to 96242
+exit east
+  to 97519
+exit west
+  to 96243
+description
+|The pale blue-green gleam of the Great River of Anduin can be seen just east of
+|here as it passes by the grasslands. The ground slightly descends down towards
+|the river. Being closer to the water, the ground is more fertile than in the
+|high ground to the north and the west of here, and the grass grows almost
+|waist-high, mixed with some small birches and a few patches of hazel that thrive
+|in the moist soil on the riverbanks.
+|
+
+room mume:12804574
+id 97506
+name Grassy Trail
+fingerprint 5033afa86a87
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 452 -149 0
+exit north
+  to 97507
+exit south
+  to 97505
+exit east
+  to 98502
+  exitflag ROAD
+exit west
+  to 96280
+  exitflag ROAD
+description
+|The small, faint trail here is nothing more than a slight depression in the
+|grassland that stretches out over these fields. At a few places, some small
+|stone mounds have been erected alongside the trail which makes it easier to
+|follow the right path. The trail continues its way in an east-west direction.
+|Some parts of the trail look washed away, indicating that water has once
+|streamed across the trail on its way to the south.
+|
+
+room mume:12316875
+id 97507
+name Grassy Fields
+fingerprint 444b8dec2e10
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 452 -148 0
+exit north
+  to 97508
+exit south
+  to 97506
+exit east
+  to 97517
+exit west
+  to 96281
+description
+|The landscape here is dominated by lush green grass, which reaches a few feet
+|above the surface below. Only some patches of weed and a few colourful flowers
+|interrupt this otherwise monotone grassland. The soft, brown earth seems to be
+|fertile enough to support a variety of plants and flowers. Just to the south of
+|here, the form of a weak trail is barely visible in the thick grass.
+|
+contents
+|A large rabbit looks peacefully at you, ready to dart away.
+|
+
+room mume:6698546
+id 97508
+name Grass-covered Plains
+fingerprint b6776dcc6b3d
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 452 -147 0
+exit north
+  to 97509
+exit south
+  to 97507
+exit east
+  to 97516
+exit west
+  to 96282
+description
+|The green grass unfolds in the every direction across the flat plains and the
+|low, undulating hills. The land lacks distinguishing features, apart from some
+|occasional low bushes that interrupt the dominating vegetation. The soil is
+|quite soft, and tracks from several different kinds of animals are easily
+|distinguishable between green tufts of grass. Some freshly dug holes indicate
+|that moles and other small animals seem to live in this area.
+|
+
+room mume:13588234
+id 97509
+name Green Plains
+fingerprint 27d3b4121a70
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 452 -146 0
+exit south
+  to 97508
+exit east
+  to 97510
+exit west
+  to 96274
+description
+|The ground in this area is covered with lush green grass that has found enough
+|moisture and fertility in the poor soil to be able to sustain a healthy growth.
+|Scattered all over the surrounding area, there is a multitude of small holes,
+|dug by some smaller animals that thrive in the protection given by the
+|vegetation. Just to the east of here, a low hill is easily discernible against
+|the green fields. Endlessly undulating landscape continues all the way to the
+|north, until it fades in the distance.
+|
+
+room mume:5796975
+id 97510
+name A Grassy Hillock in the Plains
+fingerprint dc1585f18410
+area the Lorien Surroundings
+ridable RIDABLE
+sundeath SUNDEATH
+terrain FIELD
+coord 453 -146 0
+exit south
+  to 97516
+exit east
+  to 98671
+exit west
+  to 97509
+description
+|Being slightly higher than the surrounding plains, this round hillock is easily
+|noticeable even farther from the fields. Only low, almost indiscernible plants
+|grow inside the soft green grass covering the ground here. Tall flowers rise
+|above the grass on the southern slopes, while on the northern, steeper side of
+|the hillock, several small animal burrows can be seen.
+|
+
+room mume:11430584
+id 97514
+name A Bend in the River Anduin
+fingerprint 2c2719a4d4fd
+area the Lorien Surroundings
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain WATER
+coord 455 -147 0
+exit north
+  to 98680
+exit south
+  to 97521
+  exitflag FLOW
+exit east
+  to 98494
+exit west
+  to 97515
+description
+|The river changes suddenly and considerably here. While at the northern part it
+|is still rocky and clear, the southern part is muddy and the riversides are full
+|of reeds, which grow even higher and thicker farther to the south. Amidst the
+|roots of the weeds, some fishes have dropped their hard roe; clusters of tiny,
+|translucent spheres can be seen in the water near the banks.
+|
+
+room mume:2907408
+id 97515
+name Plains by the River
+fingerprint 54fae90394ed
+area the Lorien Surroundings
+ridable RIDABLE
+sundeath SUNDEATH
+terrain FIELD
+coord 454 -147 0
+exit north
+  to 98671
+exit south
+  to 97520
+exit east
+  to 97514
+exit west
+  to 97516
+description
+|Owing to their good location beside the river, these plains are full of
+|greenery. Only a narrow line of white sand on the riverbank is different from
+|the general view. Being very nutritious, the bright green grass here has been
+|chewed away at many spots, perhaps by wandering herds and cattle.
+|
+
+room mume:14498335
+id 97516
+name Grassy Fields
+fingerprint 685abba62f76
+area the Lorien Surroundings
+ridable RIDABLE
+sundeath SUNDEATH
+terrain FIELD
+coord 453 -147 0
+exit north
+  to 97510
+exit south
+  to 97517
+exit east
+  to 97515
+exit west
+  to 97508
+description
+|Smooth green grass and some bushes cover these fields. A few of the bushes seem
+|to have small red berries growing in them, but they do not seem very nutritious.
+|The ground is slightly ascending to the north, where a small hillock is visible.
+|The lush grass, small bushes, and a few grass-covered rocks add some bright
+|colours to the landscape, while occasional trees shade the undergrowth with
+|their hanging branches.
+|
+
+room mume:13052154
+id 97517
+name Plains by a Trail
+fingerprint 738f9b6b1127
+area the Lorien Surroundings
+ridable RIDABLE
+sundeath SUNDEATH
+terrain FIELD
+coord 453 -148 0
+exit north
+  to 97516
+exit south
+  to 98502
+exit east
+  to 97520
+exit west
+  to 97507
+description
+|Vast fields of grass and small bushes, continuing far to the northwest, meet the
+|edge of a lush meadow here. Many small holes of animal burrows are visible in
+|the soft ground amidst sparkling dandelions and other colourful flowers. The
+|thick carpet of grass grows even mightier in the north, as the ground ascends,
+|while the valley to the east is considerably lower than the plains here. The
+|sloping landscape is marked by occasional tall trees, and a faint trail can be
+|seen travelling through the lands in the south.
+|
+
+room mume:15917760
+id 97519
+name A Bend in the Anduin
+fingerprint e0f740c4dd7a
+area the Lorien Surroundings
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain WATER
+coord 453 -150 0
+exit north
+  to 98502
+exit south
+  to 97503
+  exitflag FLOW
+exit east
+  to 98501
+exit west
+  to 97505
+description
+|The wide river, constantly flowing, continues to turn more and more to the south
+|as it runs past undulating grasslands. The bottom of the riverbed is flat,
+|covered with sand and seldom rocks. Strange green weeds float here, swaying in
+|the current. In the west, miles of grasslands lay, and northward, the outline of
+|a small trail can be seen at the top of the rugged bank.
+|
+
+room mume:2468936
+id 97520
+name River Valley
+fingerprint b91f74447d7b
+area the Lorien Surroundings
+ridable RIDABLE
+sundeath SUNDEATH
+terrain FIELD
+coord 454 -148 0
+exit north
+  to 97515
+exit south
+  to 98495
+exit east
+  to 97521
+exit west
+  to 97517
+description
+|Being slightly higher than the valley across the river, this one seems to remain
+|dry even at high-water periods. Yet, the ground here is a bit lower than the
+|grassy plains and meadows to the west and north. The valley itself is covered
+|with bright green grass and seldom higher plants, including a few sunflowers
+|flattering bees and other insects. High walls of reeds block any direct view to
+|the river.
+|
+contents
+|A bee flies around here, collecting nectar from the flowers.
+|A buck runs swiftly from place to place, looking about warily as it grazes.
+|A buck runs swiftly from place to place, looking about warily as it grazes.
+|
+
+room mume:12183173
+id 97521
+name The Muddy Anduin
+fingerprint b69fdaf6d86c
+area the Lorien Surroundings
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain WATER
+coord 455 -148 0
+exit north
+  to 97514
+exit south
+  to 97522
+  exitflag FLOW
+exit east
+  to 98399
+exit west
+  to 97520
+description
+|Flowing southwards the current slightly weakens, as the Anduin reaches a wider
+|and deeper part of the riverbed. At some spots the water is practically
+|impenetrable, full of dirt, rotten logs and mud. The high walls of reeds
+|continue on both riverbanks and in the shallow water. Small water plants with
+|white flowers grow amidst the reeds.
+|
+
+room mume:1969267
+id 97522
+name Reeds in the Anduin
+fingerprint 7b108e7b5fc4
+area the Lorien Surroundings
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain WATER
+coord 455 -149 0
+loadflag ATTENTION
+exit north
+  to 97521
+exit south
+  to 98497
+exit east
+  to 98398
+exit west
+  to 98495
+  exitflag FLOW
+description
+|Like a tunnel through a mountain, the Anduin river flows through high walls of
+|reeds. Since the bottom of the riverbed is muddy, the water here is quite
+|blurred. Near the eastern banks, a hammer-shaped cliff reaches out from the
+|water. A tiny sprout, barely even clinging to the rock, is attempting to grow on
+|the cliff.
+|
+
+room mume:6703532
+id 97539
+name Forest between River and Plain
+fingerprint 7e3d5b81678e
+area the Lorien Surroundings
+ridable RIDABLE
+sundeath SUNDEATH
+terrain FOREST
+coord 452 -166 0
+exit north
+  to 97544
+exit south
+  to 97540
+exit east
+  to 97573
+exit west
+  to 16613
+description
+|This part of the forest is populated by tall pine trees. There is little
+|vegetation at ground level, but areas of rocky outcrops prevent easy travel in
+|any direction, often making it necessary for a traveller to retrace his trail to
+|make progress. At high points one can see a barren plain stretch out to the
+|east. The forest continues to the west where it is perched on the cliffs. To
+|your southwest and below you can hear the distant roar of river rapids.
+|
+contents
+|A squirrel scampers around here, looking for nuts from the trees.
+|
+
+room mume:4214710
+id 97540
+name Bright Woods
+fingerprint 8988ad2311f2
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FOREST
+coord 452 -167 0
+exit north
+  to 97539
+exit south
+  to 97541
+exit east
+  to 97575
+exit west
+  to 16750
+description
+|Here a wood of mixed trees clings to the eastern bank of the river Anduin. Here
+|and there you can see some structures high in the trees. Judging by the manner
+|of their construction they might well be elven, although there is no sight or
+|sound of those people. The forest continues in all directions except to the
+|west, although to the east the trees seem to thin out.
+|
+contents
+|A large elk is standing here, chewing grass and leaves.
+|
+
+room mume:778854
+id 97541
+name Thick Woods by the River
+fingerprint d8b1f582c186
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FOREST
+coord 452 -168 0
+exit north
+  to 97540
+exit south
+  to 97542
+exit east
+  to 97576
+description
+|The trees in these woods by the river stand close together. Their thick foliage
+|prevents you from seeing far in any direction, but you can hear the river rapids
+|some distance to the southwest. The ground rises steeply to the south and
+|gradually to the east. Some of the trees seem to be in blossom. The ground is
+|covered with fragrant herbs.
+|
+contents
+|A swift and agile forest cat moves silently through the vegetation.
+|
+
+room mume:8112176
+id 97542
+name Trees upon the Riverbank
+fingerprint 39d16a872e50
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FOREST
+coord 452 -169 0
+exit north
+  to 97541
+exit east
+  to 97543
+description
+|Rising atop the sheer cliff that forms the east bank of the great river, a line
+|of grey, sparsely clad trees marks the river's edge. The noise of the river
+|tumbling over rapids comes from the west. The sound fades to the south as the
+|river's flow becomes calmer after the turn. To the east the forest stretches out
+|for some distance, thick with undergrowth.
+|
+contents
+|A large elk is standing here, chewing grass and leaves.
+|
+
+room mume:764355
+id 97543
+name Dense Forest
+fingerprint cb5f26478a58
+area the Lorien Surroundings
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 453 -169 0
+mobflag PASSIVE_MOB
+exit north
+  to 97576
+exit south
+  to 97577
+exit east
+  to 97578
+exit west
+  to 97542
+description
+|The tree trunks in the forest are large in girth and towering out of the ground
+|closely together. Along the base of the trees the undergrowth is thick and very
+|tangled. A few large vines have climbed the old trees so far above, that they
+|seem to disappear into the leafy branches. The leaves of the trees are dark
+|green, and the bark protecting each trunk mainly dark grey or deep brown.
+|
+contents
+|Some roots lie here waiting to ensnare weary travellers.
+|
+
+room mume:2193153
+id 97544
+name A Spur of Forest
+fingerprint 5cf0ac84eb91
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FOREST
+coord 452 -165 0
+exit north
+  to 97545
+exit south
+  to 97539
+exit east
+  to 97572
+exit west
+  to 21746
+description
+|The trees here are tall and tightly-packed, in sharp contrast to the well-spaced
+|woodlands which extend westwards. Grassy fields lie to the north and east,
+|sculpting from the vast forests a wooded peninsula jutting out into a sea of
+|rolling plains.
+|
+contents
+|A fallow deer is grazing peacefully here.
+|
+
+room mume:15757711
+id 97545
+name Meadow Bordering the Woodland
+fingerprint c9025f146604
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 452 -164 0
+exit north
+  to 97546
+exit south
+  to 97544
+exit east
+  to 97571
+exit west
+  to 21747
+description
+|A flat, grassy meadow is here, bordered to the south and west by woodlands and
+|to the north by a stretch of brush-filled plains. Small flowers dot the lawn,
+|their triangle-shaped petals discarded seasonally and blown about by the winds.
+|Farther to the west, the ground rises into a densely forested ridge of land
+|which can be seen extending on a northerly plain.
+|
+
+room mume:4762972
+id 97546
+name Red-berried Bushes
+fingerprint 556d409d12b8
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain BRUSH
+coord 452 -163 0
+exit north
+  to 97547
+exit south
+  to 97545
+exit east
+  to 97570
+exit west
+  to 21755
+description
+|In contrast to the seemingly never-ending grasslands that extend away to the
+|north and west, this sloping terrain is covered by patches of dense brush. Small
+|red berries growing in clusters give a polka-dot appearance to these bushes,
+|which rise to a height of three to five feet. In the west and south, a serene
+|meadow rests under the boughs of tall oak-trees.
+|
+contents
+|An erect shrub with green pinnate leaves is growing here.
+|Inside the shrub, there are two piles of crimson raspberries.
+|
+
+room mume:12781084
+id 97547
+name Windblown Plains
+fingerprint 73746df2ed19
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 452 -162 0
+exit north
+  to 97548
+exit south
+  to 97546
+exit east
+  to 97569
+exit west
+  to 21756
+description
+|These plains are generally flat and covered by a thick layer of grass which has
+|been matted down by countless years of sporadic windstorms. The grass blades are
+|tangled and intertwined, creating difficult footing for land-roving creatures.
+|Short brush grows to the south, beyond which a forest can be seen rising from
+|the horizon. To the west, the grass appears less trampled.
+|
+contents
+|A furry, striped raccoon is here, nosing around for some berries or roots.
+|
+
+room mume:9448380
+id 97548
+name Grass-covered Plains
+fingerprint 5e786a2f6fa9
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 452 -161 0
+exit north
+  to 97549
+exit south
+  to 97547
+exit east
+  to 97568
+exit west
+  to 21765
+description
+|Travellers on foot must wade through tall, thick grass in order to traverse
+|these plains. The footing is somewhat tricky, as downward visibility is poor and
+|exposed roots form lumpy knots of dirt and vegetation. The terrain looks similar
+|in all directions, if slightly more hilly to the north.
+|
+contents
+|A roe deer is standing here, watching the terrain while chewing the vegetation.
+|A small black bird with red markings on its beak is here.
+|
+
+room mume:12710512
+id 97549
+name Open Grassland
+fingerprint 3056db6b4d53
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 452 -160 0
+exit north
+  to 97550
+exit south
+  to 97548
+exit east
+  to 97567
+exit west
+  to 21766
+description
+|Grassy plains stretch away for miles in every direction, swaying rhythmically
+|with the movement of air across these open lands. The soil beneath this sea of
+|plant life is coarse and rocky, which probably accounts for the struggling,
+|faded appearance of the vegetation.
+|
+
+room mume:14561208
+id 97550
+name Grassy Threshold
+fingerprint e4acd7d2aa28
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 452 -159 0
+exit north
+  to 97551
+exit south
+  to 97549
+exit east
+  to 97566
+exit west
+  to 21775
+description
+|You are in a land of transition, between verdant fields and forests to the west
+|and brown, empty plains to the east. The colours of the landscape fade from
+|bright green to a sun-bleached yellow as your eyes follow the landscape along
+|this vector. Farther to the west, a thick forest of golden hue rises up to meet
+|the faint outline of tall, snow-capped mountains.
+|
+
+room mume:5044240
+id 97551
+name Rolling Grassland
+fingerprint 35442a5a6e50
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 452 -158 0
+loadflag HERB
+exit north
+  to 97552
+exit south
+  to 97550
+exit east
+  to 97565
+exit west
+  to 21776
+description
+|Grasses and flowers of all varieties sprout abundantly from the soft soil. The
+|gently rolling slopes of this green land look like swells in a deep, calm ocean.
+|This rich meadow is but a narrow corridor, however, between the rising trees in
+|the west and the harsh, brown expanse spreading into the east. Far to the west,
+|a forest of tall, thick trees rises proudly from the horizon.
+|
+contents
+|A small cluster of clover grows here.
+|
+note
+|Herb: clover
+|
+
+room mume:15119942
+id 97552
+name Woodside Meadow
+fingerprint ae2dc83187b7
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 452 -157 0
+exit north
+  to 97553
+exit south
+  to 97551
+exit east
+  to 97564
+exit west
+  to 21777
+description
+|A carpet of lush grass spreads before you, rich with wildlife. The vegetation
+|here must thrive on the same soil that supports the majestic mallorn-trees of
+|Lorien, whose golden crowns can be seen rising above the banks of a great river
+|several miles to the west. Looking southeast, the colours fade from green to
+|brown, as a vast, barren plain extends as far as the eye can see.
+|
+
+room mume:1059156
+id 97553
+name Western Edge of the Plains
+fingerprint 4779262277a0
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 452 -156 0
+exit north
+  to 97554
+exit south
+  to 97552
+exit east
+  to 97563
+exit west
+  to 21735
+description
+|You are upon a threshold. To the west, thick, green grasses sway softly in the
+|breeze, mingling with slender trees and colourful flowers. Farther in that
+|direction, the forest becomes dense and verdant. The powerful song of a great
+|river caresses your ears. These lands seem to exude health, providing a sharp
+|contrast to those hard, brown plains that extend lifelessly into the east.
+|
+contents
+|A small black bird with red markings on its beak is here.
+|A roe deer is standing here, watching the terrain while chewing the vegetation.
+|A nightingale is here, chirping a sweet melody.
+|
+
+room mume:16591503
+id 97554
+name Damp Plains
+fingerprint fc0bb1fca442
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 452 -155 0
+exit north
+  to 97555
+exit south
+  to 97553
+exit east
+  to 97562
+exit west
+  to 96414
+description
+|A cover of thick green grass interrupted by occasional bushes and colourful
+|flowers dominates the area. The rich vegetation is clearly influenced by the
+|close proximity of the river Anduin, which can be seen in the distance to the
+|north-west. Just to the west of here, a dark green forest contrasts sharply
+|against the open plains in all other directions.
+|
+
+room mume:16324516
+id 97555
+name Trail along the Great River
+fingerprint f051eea0cc0c
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 452 -154 0
+exit north
+  to 97556
+  exitflag ROAD
+exit south
+  to 97554
+exit east
+  to 97560
+exit west
+  to 96418
+  exitflag ROAD
+description
+|Twisting back and forth between small pine trees and some occasional moss-
+|covered blocks of stone, the trail heads to the north and the west of here,
+|following the southern riverbank of the wide river that divides the land. The
+|trail is wide and easy to follow in the sparse woods bordering the river. To the
+|west of here, the trail heads down closer to the riverbank.
+|
+contents
+|A trained horse (Rood) is standing here, ridden by you.
+|
+
+room mume:2197553
+id 97556
+name Trail Following the Riverbanks
+fingerprint 38812bbd7fd5
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 452 -153 0
+exit north
+  to 97558
+exit south
+  to 97555
+  exitflag ROAD
+exit east
+  to 97559
+  exitflag ROAD
+exit west
+  to 96419
+  exitflag CLIMB
+description
+|The green landscape mostly consists of grassland, only interrupted by scattered
+|pine trees that thrive on the slopes of the riverbanks to the north and the west
+|of here. Between the trees, the pale blue and green water of the river can be
+|seen from here. The small trail gently follows the changes in the landscape as
+|if it was planned with greatest consideration to nature. At some places, where
+|the earth seems to be softer, some carefully crafted paving stones have been
+|laid out to form a solid walkway.
+|
+contents
+|A swarm of mosquitoes is here, humming around you.
+|A trained horse (Rood) is standing here, ridden by you.
+|
+
+room mume:16715200
+id 97558
+name The Rushing Anduin
+fingerprint e3449635e7ad
+area the Lorien Surroundings
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain WATER
+coord 452 -152 0
+exit north
+  to 96242
+exit south
+  to 97556
+exit east
+  to 98496
+exit west
+  to 96407
+  exitflag FLOW
+description
+|The river is narrower here, causing the water to be even more turbulent as it is
+|forced to flow between the steep riverbanks. The water is dark and agitated, and
+|the bottom of the river cannot be seen, only some rocks right below the water
+|surface can be felt as the rushing water reveals their existence. Some twisted,
+|low trees and small brushwood grow along the sides of the river, but the
+|majority of the vegetation there is strong, tall grass.
+|
+
+room mume:10684146
+id 97559
+name Trail along the Anduin
+fingerprint 6a0d20dca677
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 453 -153 0
+exit north
+  to 98496
+  exitflag CLIMB
+exit south
+  to 97560
+exit east
+  to 97561
+  exitflag ROAD
+exit west
+  to 97556
+  exitflag ROAD
+description
+|A narrow and rocky trail following the course of the river leads through a copse
+|of birches here. Soon after passing the steep cliffs overlooking the river, it
+|starts twisting as it enters a forested area in the east. Many of the younger
+|birches have had their bark gnawed off near the ground, hinting at some small
+|rodents living amidst the undergrowth.
+|
+
+room mume:3774757
+id 97560
+name Campsite Overlooking the Trail
+fingerprint 0bf6817c8b73
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain BRUSH
+coord 453 -154 0
+exit north
+  to 97559
+exit south
+  to 97562
+exit east
+  to 97612
+exit west
+  to 97555
+description
+|A circle of sooty stones lies here in a small depression situated on the top of
+|a hillock. Several yards away, a length of wood is tied between two trees over a
+|smelly hole in the ground, indicating that this spot is used for camping
+|regularly. From here, a trail can be seen in the north, while the thick bushes
+|surrounding the campsite keep it hidden from anyone in that direction. Setting a
+|large fire here, however, could be noticed even on the other bank of the Anduin.
+|
+
+room mume:1847208
+id 97561
+name A Bend in the Trail
+fingerprint d668e8bf1143
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 454 -153 0
+exit north
+  to 98455
+  exitflag ROAD
+exit south
+  to 97612
+exit east
+  to 98458
+exit west
+  to 97559
+  exitflag ROAD
+description
+|The trail bends northwards as it passes through a group of tall birches. Threads
+|of spider's web glisten among the trees, and more can be seen gathering some dew
+|near the ground. High and yellowed grass covers the ground from here to the
+|heathlands in the south, where some junipers stand on a low hillock.
+|
+contents
+|A forest spider is here crawling around.
+|
+
+room mume:3057041
+id 97562
+name Wet Plains
+fingerprint fdbe3f5a9321
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 453 -155 0
+exit north
+  to 97560
+exit south
+  to 97563
+exit east
+  to 97611
+exit west
+  to 97554
+description
+|No paths can be found leading past the puddles of muddy water sprinkled among
+|patches of cotton-grass and hay here. It seems that travellers have avoided this
+|part of the plains and passed through the heathlands in the north instead. The
+|ground gets harder in the east, where one can see bushes and taller plants.
+|Here, only the slender stems ending in a tuft of cotton rise above tussocks of
+|grass.
+|
+
+room mume:16123084
+id 97563
+name Between Wet and Dry Plains
+fingerprint b9c7bfd9bcc9
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 453 -156 0
+exit north
+  to 97562
+exit south
+  to 97564
+exit east
+  to 97610
+exit west
+  to 97553
+description
+|At this part of the plains, the brown and barren land from the west meets with
+|muddy earth from the north. There are only some wilting plants, while elsewhere
+|rich ferns, bushes and even a few smaller trees grow. A second look around the
+|brown plants reveals hard rock below a fine layer of unfertile earth. The water
+|from rain cannot be stored in that rock, thus making it hard for the vegetation
+|to conquer all of this land.
+|
+
+room mume:539563
+id 97564
+name Thin Grass
+fingerprint 55e11ec9b81f
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 453 -157 0
+exit north
+  to 97563
+exit south
+  to 97565
+exit east
+  to 97609
+exit west
+  to 97552
+description
+|The most remarkable feature of this plain is the brown belt of hard soil which
+|runs from the north to the south. Dense rocks beneath a thin layer of earth
+|prevent any larger plants from taking root. Even while some tracks of smaller
+|animals and an occasional bear can be seen, this plain seems to be desolate.
+|Small rocks lie scattered in the dust and between clusters of brown grass. To
+|the east, where the sun rises in the morning, the thin grass gets greener and
+|greener, until it finally meets the first smaller bushes. From there, it grows
+|into a high meadow.
+|
+contents
+|A snake slithers towards you.
+|
+
+room mume:9776833
+id 97565
+name A Scorched Plain
+fingerprint 6582745f97bc
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 453 -158 0
+exit north
+  to 97564
+exit south
+  to 97566
+exit east
+  to 97608
+exit west
+  to 97551
+description
+|This hard soil has seen a big fire not long ago. The formerly dry grass has
+|burned down as well as the few bushes from which only a few blackened and
+|crumbled remains stick out of the soil. To the east, the plain becomes greener
+|and moist, so the fire was forced to stop there. The remains of an old campfire
+|lie in the middle of the ash-covered plain. At the borders of the great burning,
+|nature is just starting to reclaim what was lost, but to the north, the south
+|and the west, the ground does not seem to be fertile enough for fast
+|regeneration.
+|
+
+room mume:9296593
+id 97566
+name A Girdle of Stone
+fingerprint 857b983a3538
+area the Lorien Surroundings
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain FIELD
+coord 453 -159 0
+exit north
+  to 97565
+exit south
+  to 97567
+exit east
+  to 97607
+exit west
+  to 97550
+description
+|In the northern part, the plain is scorched and black, and only some grass has
+|just started to grow again. Obviously, the burning stopped when it reached a
+|broad girdle of stone and rock where only a few thistles could take root - not
+|enough for a fire to spread further. Behind that girdle to the south, the plain
+|becomes covered with medium high, yellow and green grass which hides many little
+|holes dug by gophers, rabbits or similar creatures. Little piles of loose rocks,
+|maybe of the size of a halfling's fist, are scattered over on this plain. With
+|all these rocks and holes around, any rider is forced to dismount.
+|
+contents
+|A brown furry gopher is here, ready to dive back underground.
+|
+
+room mume:5284518
+id 97567
+name Many Meadows in the Plains
+fingerprint bbc1228003bb
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 453 -160 0
+exit north
+  to 97566
+exit south
+  to 97568
+exit east
+  to 97606
+exit west
+  to 97549
+description
+|All sorts of grass cover the plain here and form much more than only one meadow.
+|At some spots, the grass is thin, yet high, while elsewhere, it grows low with
+|broad leaves and a thick, healthy green colour. Where two or more of these
+|meadows meet, they mix and form an area which seems nearly colourful, yet it
+|only contains many shades of green. Only very low bushes peek out of the sea of
+|grass, and some of them are nearly overgrown by patches of particularly high
+|grass.
+|
+contents
+|A dense carpet of blue flowers dip their heads in the breeze.
+|
+
+room mume:11502766
+id 97568
+name Wheat Field
+fingerprint 0b7df42ca5e6
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 453 -161 0
+loadflag FOOD
+exit north
+  to 97567
+exit south
+  to 97569
+exit east
+  to 97603
+exit west
+  to 97548
+description
+|Swaying and bowing in the rhythm of occasional breezes, a large, obviously wild
+|wheat field fills the plains, surrounded by a large green meadow, stretching
+|only to the south. A few rowans and cherry trees grow in it, offering shadow
+|during hot summer days. A few tiny furrows running through the ground create
+|waves in the wheat, making it look like a yellow sea.
+|
+contents
+|A large shrub grows here, its branches loosely spreading.
+|Some cereals that look like wheat are lying here.
+|
+
+room mume:846854
+id 97569
+name Briars Leading to a Field
+fingerprint d08b688d142e
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain BRUSH
+coord 453 -162 0
+exit north
+  to 97568
+exit south
+  doorname briarwall
+  to 97570
+  doorflag HIDDEN
+  doorflag DELAYED
+  exitflag DOOR
+  exitflag DAMAGE
+exit west
+  to 97547
+exit down
+  to 97599
+  exitflag CLIMB
+description
+|Northwards, a solid looking wall of briars and pines slowly and smoothly blends
+|into a field of golden wheat that is enclosed by green grass to the west. Dog
+|roses arise amidst the wheat, growing in a few spread clusters, while bluebells
+|and coltsfoot can be seen in abundance among it.
+|
+
+room mume:11206727
+id 97570
+name Briars and Bushes
+fingerprint 2115fd2f582b
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain BRUSH
+coord 453 -163 0
+exit north
+  doorname briarwall
+  to 97569
+  doorflag HIDDEN
+  doorflag DELAYED
+  exitflag DOOR
+  exitflag DAMAGE
+exit south
+  to 97571
+exit west
+  to 97546
+exit down
+  to 97584
+  exitflag CLIMB
+description
+|A field of high grass mixed with thorny weeds turns into a tangled wood of
+|briars more and more to the north, building a living wall of thorns. Small,
+|crouched pine trees are visible among the briars, making the thicket even harder
+|to pass. Small scarlet bushes with large clusters of red berries grow in small
+|patches, adding bright dots in the colour of the landscape.
+|
+contents
+|A tall pine tree grows here.
+|
+
+room mume:15167000
+id 97571
+name Flowery Meadows
+fingerprint 5a784d478344
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 453 -164 0
+exit north
+  to 97570
+exit south
+  to 97572
+exit east
+  to 97583
+exit west
+  to 97545
+description
+|Manifold flowers grow among high green grass, filling the meadows with different
+|colours during the course of the seasons, apart from winter. A single, high
+|willow tree overlooks the field, its branches reaching out wide and low down to
+|the grass. To the north, the vegetation becomes denser, and thorny shrubs take
+|over the place of the flowers.
+|
+contents
+|A cluster of white star-shaped forget-me-nots flourish here in reminiscence.
+|A roe deer is standing here, watching the terrain while chewing the vegetation.
+|
+
+room mume:9966212
+id 97572
+name Plains Meeting the Forest Outskirts
+fingerprint 21cf17af7aeb
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 453 -165 0
+exit north
+  to 97571
+exit east
+  to 97582
+exit west
+  to 97544
+description
+|Lush green grass inhabits the fields, crowded with wildflowers of manifold sizes
+|and colours. The plains expand far into the forests to the south and the west,
+|creating deep grassy pockets in the woods. Close to the borderline where the
+|forests and the plains meet, bushes and smaller trees have claimed their share
+|of the ground, and ferns are rather common in the eastern parts.
+|
+contents
+|A hollow tree is growing upright here.
+|The rabid rabbit is here, frothing at the mouth.
+|
+
+room mume:3512840
+id 97573
+name Forest Transition
+fingerprint bf85439bbce9
+area the Lorien Surroundings
+ridable RIDABLE
+sundeath SUNDEATH
+terrain FOREST
+coord 453 -166 0
+exit north
+  to 97574
+  exitflag DOOR
+exit south
+  to 97575
+exit east
+  to 97581
+exit west
+  to 97539
+description
+|The transition of the forest, from the meadow to the east, takes place here.
+|There are numerous saplings which have sprouted from the earth. Each sapling has
+|a light-coloured brown bark at the base where it meets the ground. Developing
+|branches on the saplings are still quite green though. The trees along the outer
+|edge of the forest are small in comparison to the ones that are deeper within.
+|There are a few pine trees growing within the forest transition, their needles
+|being soft green in colour. Eastward, there is a meadow filled with different
+|lengths of grass. A forest cabin stands to the north.
+|
+
+room mume:11646226
+id 97574
+name Inside a Cabin
+fingerprint 322a81fa16f4
+area the Lorien Surroundings
+light DARK
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 453 -164 1
+exit south
+  to 97573
+  exitflag DOOR
+description
+|The walls of the cabin were made from some red stained wood, probably from the
+|trees of the surrounding forest. Decorations of leaves and drying floral
+|arrangements adorn the high timber ceiling and sturdy walls. A polished oaken
+|table stands in the centre of the room, beside an empty bed. The bed has a
+|wooden frame, ornamented with elegant embellishments. A soft rug, made of animal
+|fur, lies on the smooth floorboards in front of the fireplace. The cabin seems
+|uninhabited but frequently visited, perhaps providing shelter during long
+|hunting trips.
+|
+contents
+|A large stone fireplace with a roaring fire warms the room.
+|
+
+room mume:1608231
+id 97575
+name Light Forest
+fingerprint 17fc890fa32f
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FOREST
+coord 453 -167 0
+exit north
+  to 97573
+exit south
+  to 97576
+exit east
+  to 97580
+exit west
+  to 97540
+description
+|The forest is not heavily wooded here at all. The trees reach to a tall height
+|above, the sky being visible still due to the spacing between the trees. Each
+|tree has a slightly different shape to it. Some of the trees are wide, their
+|branches being very full of leaves. Other trees are more slender in appearance,
+|as the branches are very thin and do not bear many leaves. The bark that
+|protects the trunks of these trees displays an assortment of colours. A few of
+|the trees have bark of a light-coloured grey and leaves in the shape of a
+|diamond. The leaves are soft green and appear as though they were made of silk.
+|Other trees in this forest have different tones of brown on their trunks and
+|leaves of dark green.
+|
+contents
+|A dense carpet of blue flowers dip their heads in the breeze.
+|
+
+room mume:9138618
+id 97576
+name In the Forest
+fingerprint c2c852c9eee5
+area the Lorien Surroundings
+light DARK
+terrain FOREST
+coord 453 -168 0
+exit north
+  to 97575
+exit south
+  to 97543
+exit east
+  to 97579
+exit west
+  to 97541
+description
+|This area of the forest becomes closely wooded as it continues to the west, then
+|begins to slope gently downhill. In the east, the trees begin to thin out as
+|they meet the edge of a brushwood. To the south the trees are cluttered together
+|and the undergrowth surrounding them seems almost impassable. There are tiny
+|vines of ivy attempting to scale the trunks of many of the trees here. In the
+|centre of every ivy leaf, there is a soft white stripe. There are a few fallen
+|branches upon the ground, surrounded by a thin bed of grass.
+|
+contents
+|A forest spider is here crawling around.
+|
+
+room mume:1131015
+id 97577
+name Forest along a Riverbank
+fingerprint 6b25ff63676c
+area the Lorien Surroundings
+light DARK
+terrain FOREST
+coord 453 -170 0
+loadflag BOAT
+exit north
+  to 97543
+exit south
+  to 98128
+exit west
+  to 98600
+description
+|The dense forest surrounds the riverbank here. Massive trees are looming above,
+|with their uplifted roots making it difficult to travel. Some of these roots are
+|even cluttering the riverbank as they take a dip into the rushing water of the
+|Great River. The only passable way from here would be to attempt to cross the
+|swift waters of the river to the south, or take a chance of surviving the dark
+|journey under the trees of the forest.
+|
+contents
+|There are two light boats of reeds here.
+|
+
+room mume:2420083
+id 97578
+name Dense Thicket
+fingerprint cca3d287120d
+area the Lorien Surroundings
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain FOREST
+coord 454 -169 0
+exit north
+  to 97579
+exit east
+  to 97959
+exit west
+  to 97543
+description
+|The trunks of the trees in the thicket are slender and have a silvery tone to
+|their bark. A majority of the trees are short in height in comparison to the
+|trees looming above to the west. Each leaf on the trees is light green on the
+|top, and underneath they are white. Several blades of grass have grown in the
+|thicket as well, quite refined and a soft colour of green. On the east side of
+|the thicket, a large tree has fallen to the ground and is starting to rot.
+|Looking above the trees of the thicket, a tower of some kind can be seen
+|standing in the distant south.
+|
+
+room mume:8022932
+id 97579
+name In the Brushwood
+fingerprint e2a0139dbd25
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain BRUSH
+coord 454 -168 0
+exit north
+  to 97580
+exit south
+  to 97578
+exit east
+  to 97958
+exit west
+  to 97576
+description
+|There are a lot of bushes and shrubs growing in the brushwood. Debris from the
+|forest lies in pieces of various sizes on the ground. Some small trees are
+|growing in the thicket to the south of the brushwood. A few brown shrubs with an
+|abundance of thorns growing from their short branches are spread out among the
+|brush here. Only a few blades of dried-up grass can be noticed, with the rest of
+|the ground being composed of dry and bare soil.
+|
+
+room mume:1717696
+id 97580
+name Meadow of Sage
+fingerprint e5de129099a5
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 454 -167 0
+loadflag HERB
+exit north
+  to 97581
+exit south
+  to 97579
+exit east
+  to 97957
+exit west
+  to 97575
+description
+|Many sage plants are growing here in the meadow. The plants have a two-toned
+|colour of grey and green, blending in well with the light-coloured grey bark of
+|the forest to the west. Encircling the sage plants in the meadow are blades of
+|grass that appear closely grown together in bundles. Most of these blades are a
+|lighter shade of green.
+|
+contents
+|A waist-high evergreen shrub grows here, with thick, reaching branches.
+|
+note
+|Herb: sage
+|
+
+room mume:5692414
+id 97581
+name In the Meadow
+fingerprint f2331e68881a
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 454 -166 0
+exit north
+  to 97582
+exit south
+  to 97580
+exit east
+  to 97956
+exit west
+  to 97573
+description
+|The meadow expands in all directions other than west, where a forest can be
+|vaguely seen. Grass consumes most of the meadow, along with a few weeds. Most of
+|the weeds are long, slender and brown in colour, some of them have dried flowers
+|at their tips. Several tree saplings have sprung up from within the earth as
+|well. These saplings are extremely young since their bark is still a light shade
+|of green. The grass displays a different shade of green, along with a few
+|patches that are golden brown.
+|
+
+room mume:12248487
+id 97582
+name Waterfall in the Plains
+fingerprint d2d28ddf3ceb
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 454 -165 0
+loadflag HERB
+exit north
+  to 97583
+exit south
+  to 97581
+exit east
+  to 97961
+exit west
+  to 97572
+exit up
+  to 97955
+  exitflag CLIMB
+description
+|A river coming from the east leads to a waterfall, tumbling down over a couple
+|of rocky patios resulting in spray and myriads of tiny water drops filling the
+|air. With a thundering noise, most of it finally disappears somewhere behind the
+|spumy curtain, while some of the water flows over the patios and forms a tiny
+|lake below the waterfall. Ferns and moss prosper everywhere near it, while lush
+|green grass, rarely interrupted by a small sapling, dominates the surrounding
+|meadows.
+|
+contents
+|A small cluster of clover grows here.
+|
+note
+|Herb: clover
+|
+
+room mume:13049674
+id 97583
+name Strange Rock Formation
+fingerprint 544e0c5244cf
+area the Lorien Surroundings
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain FIELD
+coord 454 -164 0
+exit north
+  doorname largeboulder
+  to 97584
+  doorflag HIDDEN
+  exitflag DOOR
+exit south
+  to 97582
+exit east
+  to 97588
+exit west
+  to 97571
+description
+|Perched in a weird formation by forces of nature, large red blocks of sandstone
+|solemnly rest atop a small pedestal of rock. It is likely that their order is a
+|result of common winds laden with dust, eroding a tower of sandstone over
+|centuries. The stones are encircled by thick, green grass, and the air smells
+|fresh, sometimes carrying a faint scent of water from the south and resin from
+|the north when appropriate winds carry it along.
+|
+
+room mume:6614257
+id 97584
+name Hollow Forest
+fingerprint 8bce27ddffa6
+area the Lorien Surroundings
+terrain FOREST
+coord 454 -163 0
+exit north
+  to 97599
+  exitflag DOOR
+exit south
+  doorname largeboulder
+  to 97583
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|Embedded in a wide valley with overhanging walls, long and high ferns thrive
+|below large firs and spruces. Encompassed by the ferns, moss nearly completely
+|disguises rocks, and broad, intertwined briars form a dense, thorny thicket,
+|forcing even the most skilled rider to lead his mount. A dark, hollow pathway,
+|shielded by the treetops against the sun, leads through this wilderness.
+|
+
+room mume:14306870
+id 97588
+name Stream Passing Rocks
+fingerprint 916d7170bf8d
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 455 -164 0
+exit north
+  to 97954
+exit south
+  to 97955
+exit east
+  to 98059
+exit west
+  to 97583
+description
+|Hissing and tumbling, water rushes along a river, filling the air with its sound
+|and smell. Lush grass flourishes on its banks, interrupted by hibiscus bushes
+|and dandelions, and inclined trees hang their branches wide over the stream,
+|casting shady places on it. The surrounding plains are clad in gold and green,
+|their colours coming from the high grass populating them.
+|
+
+room mume:8480461
+id 97599
+name Forested Valley
+fingerprint e6306d4e45fc
+area the Lorien Surroundings
+terrain FOREST
+coord 454 -162 0
+exit south
+  to 97584
+  exitflag DOOR
+exit up
+  to 97603
+  exitflag CLIMB
+description
+|A wide basin with high and overhanging walls lies embedded in the nearby plains,
+|about a mile in radius. High firs inhabit it, and among them, a subspecies with
+|hard, spiky and triangular warts instead of needles makes travelling in this
+|forest painful for a careless wanderer. The air seems somewhat hotter and wetter
+|than one would guess, further aggravating travel conditions, and often loud,
+|sharp noises of animals can be heard. A tree much higher than all others grows
+|close to the northern wall.
+|
+contents
+|A round tangle with waxy leaves and white berries grows on a branch nearby.
+|A rabid rabbit is here, frothing at the mouth.
+|
+
+room mume:14537957
+id 97603
+name At a Cliff
+fingerprint b0a2a9c5816e
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 454 -161 0
+exit north
+  to 97606
+exit east
+  to 97950
+exit west
+  to 97568
+exit up
+  to 97983
+  exitflag CLIMB
+exit down
+  to 97599
+  exitflag CLIMB
+description
+|A steep rock spike with a flat plateau, seemingly polished by the forces of
+|centuries of wind, looms here over the bed of grass surrounding it. Myriads of
+|dandelions and daisy chains sprout among the high, green grass. Near the base of
+|the rock spike, a spring gurgles forth from a large crack into a small basin of
+|granite.
+|
+
+room mume:4866236
+id 97606
+name Below a Steep Cliff
+fingerprint 38a1cdddda1c
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 454 -160 0
+exit south
+  to 97603
+exit east
+  to 97951
+exit west
+  to 97567
+description
+|A few trees have taken root in the plain. High grass grows near their base,
+|thick tendrils have chosen their trunks as place to grow closer to the light by
+|climbing up their brown bark. The sounds of things living here can be heard all
+|around. Unseen insects and vermin create a constant humming and rustling in the
+|background. To the south, a steep cliff arises from the nearly flat plain and
+|casts a huge shadow, which only disappears completely in the darkest and
+|moonless nights. Like a guardian of the northern parts, a huge and ancient row
+|of bushes blocks sight and way in that direction.
+|
+
+room mume:14708860
+id 97607
+name An Overgrown Plain
+fingerprint 459dc45bcec4
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 454 -159 0
+exit north
+  to 97608
+exit west
+  to 97566
+description
+|Grass and a few low bushes cover the northern plain while, the vegetation to the
+|east and the south gets much denser. Travelling here is not hindered, but it
+|does not seem to be possible to pass through the high row of bushes which
+|stretches from the northeast to the southwest. All around there, are signs of
+|animal life to be recognised, as nests and droppings of birds or the rustling of
+|rabbits and other beasts, too small to be spotted among the high and bent grass.
+|
+contents
+|A small animal, all covered in spines, snuffles amongst the undergrowth.
+|A small animal, all covered in spines, snuffles amongst the undergrowth.
+|A snake slithers towards you.
+|A sparrow is flapping around on the ground.
+|
+
+room mume:10140778
+id 97608
+name Dense Bushes
+fingerprint 49b9c9250ba4
+area the Lorien Surroundings
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain BRUSH
+coord 454 -158 0
+exit north
+  to 97609
+exit south
+  to 97607
+exit east
+  to 97613
+exit west
+  to 97565
+exit down
+  doorname rockpile
+  to 98621
+  doorflag HIDDEN
+  doorflag NO_PICK
+  doorflag DELAYED
+  exitflag DOOR
+description
+|Groups of large bushes, high grass and the occasional cluster of ferns cover
+|this plain. There are a lot of rocks and stones here hidden by the leaves and
+|the grass coloured in all of the many shades of green and yellow. It is
+|impossible to cross this place while riding, as any mount could break a leg here
+|among the rocks too easily. To the south, a white pile of rocks rises from the
+|plain, while the ground has less vegetation. The soil there seems to be drier
+|than in the surrounding areas. Many small cracks run through it and vanish down
+|into the soil.
+|
+
+room mume:1410722
+id 97609
+name A Pond in the Overgrown Plain
+fingerprint 5bc25b757a09
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain BRUSH
+coord 454 -157 0
+exit north
+  to 97610
+exit south
+  to 97608
+exit east
+  to 97614
+exit west
+  to 97564
+description
+|Many trails have been trampled into the rich ferns and the high grass, leading
+|through and around bushes to a small, nearly completely overgrown pond. In the
+|soft mud, many imprints of various animals can be seen. Next to the pond, there
+|lie three big rocks, all half sunk into the soil, as if some giant had placed
+|them here for the weary traveller to rest on.
+|
+
+room mume:682052
+id 97610
+name Fern Covered Plains
+fingerprint bb3e27384d93
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain BRUSH
+coord 454 -156 0
+exit north
+  to 97611
+exit south
+  to 97609
+exit east
+  to 98467
+exit west
+  to 97563
+description
+|Dense ferns cover the plains, hiding every part of the soft soil. The light
+|green of the fern is only broken by the round stems of trees, which stretch
+|their branches six to twenty feet above the ground. A few paths created by all
+|kinds of animals appear here and there in the thick green, meander through the
+|underbrush before disappearing out of sight.
+|
+
+room mume:12111884
+id 97611
+name Plains Bordering the Forest
+fingerprint 4c04bc7504fa
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 454 -155 0
+exit north
+  to 97612
+exit south
+  to 97610
+exit east
+  to 98465
+exit west
+  to 97562
+description
+|Grassy fields and thick ferns cover this end of the plains. In the east, tall
+|trees rise above a tangled shrubbery, marking the outskirts of a forest. The
+|ground slopes gently towards a heath in the north. Some dry stalks of tall
+|plants stand in the grass, spreading their seeds to the wind.
+|
+
+room mume:2389437
+id 97612
+name A Small Stand of Junipers
+fingerprint deddf6e4f216
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 454 -154 0
+loadflag HERB
+exit north
+  to 97561
+exit south
+  to 97611
+exit east
+  to 98463
+exit west
+  to 97560
+description
+|Several juniper trees cover a low hillock in the heath, adding greenery to the
+|otherwise barren landscape. Some juniper branches have been cut off with a sharp
+|object; someone passed through here, but the markings are more than a few days
+|old. In the east, the heath turns into a field of weeds, and in the north, a
+|trail is winding through a group of tall trees.
+|
+contents
+|A short evergreen plant, with slightly bluish needles, grows here.
+|On the plant, there are two clusters of hard, round, black berries.
+|
+note
+|Herb: juniper
+|
+
+room mume:1160075
+id 97613
+name At a Row of Bushes
+fingerprint 98c92169c0fc
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 455 -158 0
+exit north
+  to 97614
+exit east
+  to 98061
+exit west
+  to 97608
+description
+|Clusters of smaller trees stand scattered to the north, while to the south, a
+|dense row of bushes grows. Between these, there is not much diversion for the
+|eye, since only high grass grows there. The trees themselves are young oaks with
+|dark brown trunks, while the bushes are partly thorny but mostly thick and old
+|so that they even block the path to the south.
+|
+contents
+|A large beautiful rose bush is blooming here.
+|
+
+room mume:10609582
+id 97614
+name A Withering Oak Forest
+fingerprint aa7005289071
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FOREST
+coord 455 -157 0
+exit north
+  to 98536
+exit south
+  to 97613
+exit east
+  to 98507
+exit west
+  to 97609
+description
+|Layers of dried leaves cover the floor of this oak forest with a swathe of
+|dulled red and greyish orange. The trees here have seen numerous autumns and
+|springs, but now their time seems to have come to an end. The trees stand still,
+|tall and unbowed. Yet, their successors can already be seen: Young birches grow
+|scattered all over this part of the forest and wait for their time to come. One
+|day, a forest of birches is likely to grow in this place.
+|
+contents
+|A pile of dry, brown leaves lies here.
+|A sparrow is flapping around on the ground.
+|
+
+room mume:9473718
+id 97950
+name Magnolia-filled Plains
+fingerprint 18b744109d75
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain BRUSH
+coord 455 -161 0
+exit north
+  to 97951
+exit south
+  to 97953
+exit east
+  to 98067
+exit west
+  to 97603
+description
+|Clustered tightly with the rare exception of a few small, narrow pine trees
+|spotted amidst them, large magnolia bushes fill the plains, drowning them in a
+|sea of blooms during spring. Bright green grass fills the gaps between and under
+|the magnolias, and a few clusters of wildflowers protrude at places where the
+|grass is lower. Many obvious traces of activities of small animals are visible,
+|and occasionally some of their noises can be heard.
+|
+
+room mume:15481026
+id 97951
+name A Felled Orchard
+fingerprint d9f380e4519d
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 455 -160 0
+exit north
+  to 97952
+exit south
+  to 97950
+exit east
+  to 98066
+exit west
+  to 97606
+description
+|Not long ago, this plain has been a wild orchard of apple trees. Since then,
+|most of the trees, some of them being quite old, have been felled. A great fire
+|has burned here, and the gnawed remains of many animals lie around scattered.
+|Many of the trees seem to have been felled for no reason, since they have been
+|left here to decay.
+|
+
+room mume:14592291
+id 97952
+name Wild Apple Trees
+fingerprint 1cb7f7630013
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 455 -159 0
+loadflag FOOD
+exit south
+  to 97951
+exit east
+  to 98060
+description
+|Wild apple trees grow here. Each of them has its own area of influence where its
+|wide branches throw their shadows. The trees spread as far as the eye can see on
+|this plain. A huge row of dense bushes grows from the north to the west, and
+|probably this row has caused just the right circumstances for this wild orchard
+|to prosper. Low, yet very thick grass covers the soil and forms a soft carpet.
+|
+contents
+|There is a red, delicious-looking apple here.
+|An apple tree with bright green leaves grows here.
+|On the tree's branches are two apples.
+|A dove is standing here.
+|
+
+room mume:7480921
+id 97953
+name Spiral-shaped Dunes
+fingerprint 51ddf3f05b85
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 455 -162 0
+exit north
+  to 97950
+exit south
+  to 97954
+exit east
+  to 98068
+exit down
+  to 97599
+  exitflag CLIMB
+description
+|Spirals of earth, formed by numerous eddies over many years, interconnect and
+|weave upon the plains into a strange, twirled pattern. The vegetation, mostly
+|long, soft, golden grass, has adapted to the shape of the ground below. It shows
+|the same circular constellations as it, shimmering like glowing runes when
+|sunlit.
+|
+
+room mume:2091478
+id 97954
+name Cataracts in a Small Stream
+fingerprint bf7e20e73b51
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 455 -163 0
+exit north
+  to 97953
+exit south
+  to 97588
+exit east
+  to 98069
+exit down
+  to 97584
+  exitflag CLIMB
+description
+|A small river in the plains coming from the east passes a few narrows on its way
+|to the south-west. They are created by some boulders in the streambed, making
+|the river rush rapidly past them, foaming and gurgling. Birches and willows seam
+|the flanks of the water, highlighting them and dipping their branches deeply in
+|it, and in spring, their pollen creates yellow cords on the surface of the
+|current. Beyond the trees, high green and golden grass flourishes, spreading
+|over the plains and overflowing the ground.
+|
+contents
+|A tall, stately, dome-topped tree grows here.
+|
+
+room mume:1222803
+id 97955
+name Bend in a Small River
+fingerprint 5802c6747ad9
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 455 -165 0
+exit north
+  to 97588
+exit south
+  to 97956
+exit east
+  to 98058
+exit down
+  to 97582
+  exitflag CLIMB
+description
+|A small bubbling stream coming from the north slowly changes its course and
+|turns westward in a long curve, as if an invisible barrier forced it to bend.
+|The vegetation of the plains, mostly grass, is rich and lively nearby, growing
+|untamed and high. Animals passing by have left their signs, as here and there a
+|patch of grass is pressed down. A constant sound like muffled thunder is carried
+|along when the wind blows from the west.
+|
+
+room mume:9343571
+id 97956
+name Meadow North of a Plateau
+fingerprint eba73b812a3b
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 455 -166 0
+exit north
+  to 97955
+exit south
+  to 97957
+exit east
+  to 98057
+exit west
+  to 97581
+description
+|This area of the meadow is directly north of a wide, grassy plateau. At the base
+|of the plateau, there are long blades of grass, stretching up high towards the
+|sky above. There are small patches of weeds mixed among the green grass. Most of
+|the weeds are prickly, with fine spikes extending from their leaves. The leaves
+|on the weeds are shaped like spearheads and rather small in size. The meadow
+|continues to expand to the east.
+|
+contents
+|A grey wolf is here, salivating profusely.
+|
+
+room mume:3870008
+id 97957
+name Grassy Plateau
+fingerprint bbafcd6d407b
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 455 -167 0
+exit north
+  to 97956
+exit south
+  to 97958
+exit east
+  to 98056
+exit west
+  to 97580
+description
+|Atop the plateau, much of the surroundings is visible. A brushwood begins to
+|fade to the south, where a lot of debris can be noticed on the ground. There is
+|a meadow to the north of the plateau, filled with long green grass. The footing
+|here appears to be stable. Being covered by grass, it is easy to notice how the
+|ground is truly flat on the plateau. The grass is of a soft colour and shorter
+|in length than the grass that arises around the slopes of the plateau.
+|
+contents
+|A black crow flies low to the ground here, looking for carrion to eat.
+|A grey wolf is here, salivating profusely.
+|A grey wolf is here, thin from starvation.
+|
+
+room mume:3099569
+id 97958
+name Diminishing Brushwood
+fingerprint dd818f626cb5
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain BRUSH
+coord 455 -168 0
+exit north
+  to 97957
+exit south
+  to 97959
+exit east
+  to 98055
+exit west
+  to 97579
+description
+|The brushwood diminishes from the larger portion of it to the west. Shrubs that
+|are of different sizes and colours are in growth. Many broken tree branches lie
+|scattered around on the ground. Some of the branches are skinny, others are
+|truly bulky. Stuck in some of the brush are dried-up leaves that must have
+|drifted in from the forest. To the east there is a meadow filled with grass, and
+|a grassy plateau arises just north of the brushwood.
+|
+
+room mume:9726928
+id 97959
+name Meadow nearing a Forest
+fingerprint 65623cd0e090
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 455 -169 0
+exit north
+  to 97958
+exit south
+  to 119771
+exit east
+  to 98054
+exit west
+  to 97578
+exit down
+  doorname hole
+  to 119800
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|The grass of the meadow is lengthy, each blade being slender and green. To the
+|south, where the forest stands, the undergrowth is very noticeable. The plants
+|become tangled right along the eastern edge where the open meadow begins. Many
+|weeds are growing all over, though some of the grass is much higher, causing a
+|large majority of the weeds to be overlooked. Together they seem to conceal much
+|of the slightly rocky ground.
+|
+contents
+|A grey wolf fur is here lying on the ground.
+|The butchered corpse of a rabid, grey wolf is lying here.
+|A small campfire burns here, its low flames giving off only a little light.
+|
+
+room mume:9154341
+id 97961
+name The Underground Lake
+fingerprint 18a76e841a52
+area the Lorien Surroundings
+terrain WATER
+coord 469 -165 0
+exit east
+  to 97962
+exit west
+  to 97963
+description
+|This underground lake measures nearly twelve yards from one wall to the other.
+|It is nearly perfectly round, and a cascade of shimmering water falls from above
+|and splashes into the lake. The water is pretty clear in the upper part of the
+|lake, but around two, three yards below the surface, it gets darker and dirtier,
+|making it impossible to see the bottom. A small, crystal clear stream rushes out
+|of a narrow tunnel to the east and flows on through a lower, but broader one to
+|the west.
+|
+
+room mume:11451368
+id 97962
+name A Small Underground Stream
+fingerprint 91e1dee1990a
+area the Lorien Surroundings
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 470 -165 0
+exit south
+  doorname wall
+  to 98631
+  doorflag HIDDEN
+  doorflag NEED_KEY
+  doorflag NO_BLOCK
+  doorflag NO_BREAK
+  doorflag NO_PICK
+  doorflag DELAYED
+  exitflag DOOR
+  exitflag SPECIAL
+exit west
+  to 97961
+description
+|The narrow tunnel becomes wider to the west, and the water rushes to that
+|direction. It is just some two feet deep and so clear that it nearly emits its
+|own, light blue light. The ground is smooth and mostly flat, whereas moisture
+|makes the walls shimmer slightly. To the east, the tunnel seems to have caved in
+|years ago, and to the south someone created carvings in the stone.
+|
+
+room mume:2872958
+id 97963
+name A Stream in a Low Tunnel
+fingerprint acbfe171c1a9
+area the Lorien Surroundings
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 468 -165 0
+exit east
+  to 97961
+exit west
+  to 97964
+description
+|The tunnel is quite low while the walls, ceiling and floor have been polished by
+|the rushing water. From the ceiling, dark green algae hang into the water and
+|soft moss grows in spots at the upper part of the walls. Further west, the
+|tunnel gets even lower and finally, the rock touches the ripples and the fast
+|flowing stream continues underwater.
+|
+
+room mume:2726910
+id 97964
+name An Underground Stream
+fingerprint d1d5558fd855
+area the Lorien Surroundings
+terrain UNDERWATER
+coord 467 -165 0
+exit south
+  to 97965
+  exitflag FLOW
+exit east
+  to 97963
+description
+|The rock is smoothly polished by the permanent current. Some low plants, growing
+|on the bottom of this stream, move their tendrils in the flow of the water, and
+|little, yellow dots shimmer on their long, flexible leaves. The tunnel gets
+|narrower but also much higher in the southern part.
+|
+contents
+|A black catfish is here, lurking in the mud.
+|An albino fish is swimming here, looking for some food.
+|
+
+room mume:1634211
+id 97965
+name A Narrow and Deep Underground Stream
+fingerprint a00c549d9164
+area the Lorien Surroundings
+terrain UNDERWATER
+coord 467 -166 0
+exit north
+  to 97964
+exit west
+  to 97966
+  exitflag FLOW
+description
+|While the walls on the sides could be touched by stretching the arms, the bottom
+|and ceiling of this stream are barely visible in the dark. Yet, it can be made
+|out that the floor seems to be covered with dark soil and an occasional plant
+|with large, nearly perfectly round leaves.
+|
+
+room mume:10562996
+id 97966
+name A Rushing Underground Stream
+fingerprint 8500582c4693
+area the Lorien Surroundings
+terrain UNDERWATER
+coord 466 -166 0
+exit south
+  to 16750
+  exitflag FLOW
+exit east
+  to 97965
+description
+|As the underground stream becomes narrow and very low, the current is very
+|strong in this place. In this current, it is hard to figure out where bottom,
+|ceiling or side are. The walls, however, are slick and napless, and only very
+|few, thin algae are able to grow on the bare rock. In the far end of the sight,
+|the tunnel gets even narrower, and the stream rushes into a black hole to the
+|south.
+|
+contents
+|An albino fish is swimming here, looking for some food.
+|An albino fish is swimming here, looking for some food.
+|
+
+room mume:85188
+id 97983
+name On a Flat Plateau
+fingerprint bab7772534cc
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain MOUNTAINS
+coord 454 -160 1
+loadflag TOWER
+exit down
+  to 97603
+  exitflag CLIMB
+description
+|The surface on the top of this cliff is nearly flat and offers a good stand. A
+|few big rocks and protrusions offer shelter against strong winds, while the view
+|over the mostly flat landscape around is reached only by few places.
+|

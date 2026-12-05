@@ -139,7 +139,7 @@ for name in "${want[@]}"; do
 done
 (( land )) && edges=0 sides=0 play=0     # the whole trial bake includes them
 
-[[ -f "$map" ]] || { echo "preview_bake.sh: no map at $map (--map=)" >&2; exit 2; }
+[[ -f "$map/map.txt" ]] || { echo "preview_bake.sh: no map at $map (--map=)" >&2; exit 2; }
 
 if [[ -n "$area" ]]; then
   # the area's rooms (bake/mapxml.py, the one reader of the map)

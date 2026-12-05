@@ -105,7 +105,7 @@ for argument in "$@"; do
 done
 [[ "$from" =~ ^([1238]|9|10|11)$ ]] || { echo "release.sh: --from=N takes 1, 2, 3, 8, 9, 10 or 11 (--help)" >&2; exit 5; }
 (( probe && ! dry )) && run=1
-(( run == 0 )) || [[ -f "$map" ]] || { echo "release.sh: no map at $map (map.conf, --map)" >&2; exit 5; }
+(( run == 0 )) || [[ -f "$map/map.txt" ]] || { echo "release.sh: no map at $map (map.conf, --map)" >&2; exit 5; }
 trial=0
 if [[ -n "$out" && "$(realpath -m "$out")" != "$(realpath -m data/world)" ]]; then trial=1 found=0 push=0; fi
 (( verify || trial )) || { echo "release.sh: --no-verify is for a trial (--out=DIR); a release always verifies" >&2; exit 5; }

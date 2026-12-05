@@ -1,0 +1,2969 @@
+room mume:9055211
+id 103000
+name Fountain Court
+fingerprint d9b30711889b
+area Angmar
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 444 -124 0
+exit north
+  to 103005
+exit south
+  to 103001
+exit west
+  to 102838
+  exitflag DOOR
+description
+|A large stone-laid courtyard extends here. To the north stands a guard post
+|surveying the court and its travellers. A passage in the south part of the court
+|leads further into the castle. A fountain has been placed in the centre of the
+|huge open space. The fountain has been completely constructed out of bone -
+|human bone. The liquid that comes dripping out of a number of different empty
+|eye sockets and gaping yaws is not water.
+|
+
+room mume:3597226
+id 103001
+name Passage
+fingerprint 2243435a2ba8
+area Angmar
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 444 -125 0
+exit north
+  to 103000
+exit south
+  to 103002
+description
+|A tight passage leads away from the courtyard to the north further into the
+|Angmarian castle. No natural light source gives guidance in between the tall
+|iron-clad walls. They are no more than six feet apart from each other. The
+|well-worn floor is composed of large flat stones laid in a straight pattern, the
+|work of someone very skilled as no joints are visible in between the stones.
+|
+
+room mume:11022379
+id 103002
+name Passage
+fingerprint 374e9d24a9c9
+area Angmar
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 444 -126 0
+exit north
+  to 103001
+exit west
+  to 103003
+description
+|The passage twists and turns as it goes deeper into the castle, always with a
+|small incline. It is quite narrow here: only a few feet separate the high walls
+|from each other. Along the walls, there hang mighty iron shields, dark and
+|threatening. There is a slight draft in the dry air, moving the warmth upwards
+|and dragging with it the smell of decomposition and death.
+|
+
+room mume:16363840
+id 103003
+name Ascending Stairs
+fingerprint e3f446f0fd1d
+area Angmar
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 443 -126 0
+exit east
+  to 103002
+exit up
+  to 103004
+description
+|The hallway comes to an abrupt end, while a steep stairway continues upwards.
+|The walls and roof lean inward, creating a narrow tunnel where a man would have
+|to bend slightly to be able to proceed. The steps are worn out, making the
+|ascent hazardous. A slight draft moves the dry, reeking, warm air upwards.
+|
+contents
+|A pile of coins is here.
+|A dagger lies on the ground.
+|A pile of coins is here.
+|A handaxe has been left on the ground.
+|
+
+room mume:10755525
+id 103004
+name Descending Stairs
+fingerprint a3a197ada287
+area Angmar
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 447 -126 0
+exit north
+  to 103008
+exit west
+  to 103006
+exit down
+  to 103003
+description
+|The tunnel, narrow and quite steep, ends here. Glancing down the tunnel, one can
+|perceive a steep descent, where slippery steps have been worn out by the
+|constant stomping of metal-clad shoes. The hallway continues north and west,
+|arrow loops facing into the passage glare along both sides of it. Its owners,
+|apparently, were more afraid of things inside the castle rather than outside.
+|
+contents
+|A pile of coins is here.
+|A handaxe has been left on the ground.
+|A pile of coins is here.
+|A falchion lies on the ground.
+|A pile of coins is here.
+|A broadsword made of a dark metal lies here.
+|An Angmarian patrol-guard, wielding a warhammer, is here, fighting Greed.
+|Greed the Dwarf, wielding a battle axe, is here, fighting an Angmarian patrol-guard (glowing).
+|Sigurdur the Dwarf, wielding a blackened dwarven axe, is here, fighting an Angmarian patrol-guard.
+|Tanide the Elf, wielding a great warsword, is standing here.
+|Eornhan, wielding an engraved broadsword, is here, fighting an Angmarian patrol-guard.
+|
+
+room mm:103005
+id 103005
+name Guard Chamber
+fingerprint 677eb5f23360
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 444 -123 0
+exit south
+  to 103000
+description
+|This chamber can host a small force which could defend the courtyard south of
+|here. Solid walls contain a set of hard beds and a few places to sit at.
+|Otherwise, there is no interior furniture or decoration except for a hanging on
+|the northern wall. It depicts a grand man riding a fell beast commanding a large
+|force in battle. A silent whisper floats around, chilling the bones and
+|instilling fear in one's heart.
+|
+
+room mume:1355847
+id 103006
+name Passage
+fingerprint f589db9b2851
+area Angmar
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 446 -126 0
+mobflag AGGRESSIVE_MOB
+exit north
+  doorname tapestry
+  to 103015
+  doorflag HIDDEN
+  exitflag DOOR
+exit east
+  to 103004
+exit west
+  to 103007
+description
+|Imbued with age, menace, dread, and oppressing magnificence, lavish tapestries
+|of days past hang along the sides of the hallway. While their opulence is
+|seemingly misplaced in this castle of walking horrors, its content matter would
+|augment well its owner's ambition: Morgoth sitting stoutly on his subterranean
+|throne in Angband, a vision of terror clad in black armour, iron-crowned, and
+|casting a shadow like a storm cloud.
+|
+
+room mm:103007
+id 103007
+name Guard Chambers
+fingerprint 42299699fff3
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 445 -126 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 103006
+description
+|Trajectories of dull afterglow slash across the middle of the room from torches
+|that have burned here in a different time and different age. These ghostly
+|reminders hang at the edge of one's vision, illuminating the lack of furnish in
+|this room. Where the walls meet the floor, rusty stains line the perimeter where
+|weapons and arrow racks were once bolted. An arched doorway, its scrollwork
+|intact, leads out into the passage to the east.
+|
+
+room mume:3709532
+id 103008
+name Passage
+fingerprint 92a40bcd3999
+area Angmar
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 447 -125 0
+exit north
+  to 103009
+exit south
+  to 103004
+description
+|The austere interior of the castle is just a perforation in the dark stone of
+|Carn Dum. Its walls are barely worked, while its floor is polished smooth - more
+|so by the foot traffic, than by whatever craftsmen built this place eons ago.
+|Strange odours linger in the corners of the passage, a mixture of death and the
+|dampness permeating the walls.
+|
+
+room mume:5083129
+id 103009
+name Passage
+fingerprint ec441c999587
+area Angmar
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 447 -124 0
+exit north
+  to 103010
+exit south
+  to 103008
+description
+|The glum atmosphere of the castle seems to seep out the walls themselves here.
+|Their irregular surfaces accommodate a pair of rudimentary square alcoves,
+|carved opposite one another. Solidified remains of candle wax drip,
+|stalactite-like, toward the floor. The corridor is quite wide here, but its
+|walls narrow quickly above, where they come together at an angle that is
+|unnatural to anything man-built.
+|
+
+room mume:5745735
+id 103010
+name Passage
+fingerprint 699d6ccd9e1a
+area Angmar
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 447 -123 0
+exit north
+  to 103011
+exit south
+  to 103009
+description
+|Uneven, the walls of the passage present their unfriendly empty faces to the
+|interior. This appears to be a natural fissure that narrows at the top. The
+|walls must join somewhere above, but the merge exists too far up for it to be
+|distinguishable with any regular illumination. Fading arrow marks are painted
+|red on the walls, pointing north.
+|
+
+room mume:10330232
+id 103011
+name Passage
+fingerprint 6c74ce672511
+area Angmar
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 447 -122 0
+exit south
+  to 103010
+exit west
+  to 103014
+description
+|This wide low crevasse in the dark stone forms a bend in the passage deep in the
+|keep of Angmar. The castle is perched next to a grand mountain range, and its
+|back rests against it, and, in some cases like this, resides within it. Among
+|the ceiling, the walls, and the floor, only the latter is carved, so that it may
+|be smooth enough for visitors and residents to walk upon without stumbling in
+|the eternal ethereal murkiness of the castle's passages.
+|
+
+room mume:11581473
+id 103013
+name Guard Chambers
+fingerprint 357798924f06
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 445 -122 0
+exit east
+  to 103014
+description
+|Fresh air, at a premium in the stagnant bowels of this loathsome tower, filters
+|through a small square window in the northern wall. It tapers slightly to the
+|top, so its perfectly square iron cover does not fit tightly, allowing for a
+|robust draft. A stone bench, as much a part of the rock of the citadel as the
+|table in front of it, sits across from it. Blood streaks the bench, the table,
+|and the stone floor, but wither it came from one can no longer tell.
+|
+
+room mume:3302781
+id 103014
+name Passage
+fingerprint 3ca6d907886c
+area Angmar
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 446 -122 0
+exit south
+  doorname tapestry
+  to 103017
+  doorflag HIDDEN
+  exitflag DOOR
+exit east
+  to 103011
+exit west
+  to 103013
+description
+|Cavernous corridors in the heart of the Angmar's dread-castle abruptly come to
+|an end, turning into a small guard chamber to the west. A small, crudely painted
+|window to the north lights up the hallway sufficiently to make out a grand
+|tapestry on the opposite wall. The tapestry depicts the treacherous ice of
+|Helcaraxe, and Morgoth's crossing of it with his hideous companion, Ungoliant
+|the Gloomweaver. Its blood-red background is made of no regular paint, and the
+|fabric itself still seethes of malice from the evils that it took to create it
+|and its subject matter.
+|
+
+room mume:4051639
+id 103015
+name Passage
+fingerprint 4bafcfd3ed82
+area Angmar
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 446 -125 0
+exit north
+  to 103016
+exit south
+  to 103006
+  exitflag DOOR
+description
+|Human skulls in clay insets stud the low part of the walls, serving as
+|candle-holders. The dark porous stone of the walls seems to seep darkness, with
+|which the vile blue candles cannot keep up. A red tapestry takes the entire
+|southern wall. In its centre, Ungoliant consuming the two White Trees is
+|depicted; a dreadful visage made more so by the background colouring around it,
+|that is soaked in what is distinctly blood.
+|
+
+room mume:12796311
+id 103016
+name Checkpoint
+fingerprint 3ba526b76a7c
+area Angmar
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 446 -124 0
+exit north
+  to 103017
+exit south
+  to 103015
+exit west
+  to 103018
+description
+|Heavy walls of black cold stone lean in over the passage, almost as if they
+|would collapse at any moment. White grinning skulls adorn the walls, their eye
+|sockets softly glowing with crimson red light. The ground has been trodden for
+|many centuries, its surface worn down by countless iron-shod feet. Two huge
+|pillars stand on each side of the exit leading westwards, with small dragons of
+|marble slithering up and down the massive colonnades.
+|
+contents
+|A woodman's axe lies here.
+|A shortsword is on the ground.
+|A shortsword is on the ground.
+|A broadsword made of a dark metal lies here.
+|
+
+room mume:12584767
+id 103017
+name Passage
+fingerprint 270d9942c2f5
+area Angmar
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 446 -123 0
+exit north
+  to 103014
+  exitflag DOOR
+exit south
+  to 103016
+description
+|Decorative animal skulls, mouths open, are sitting here in clay insets a few
+|hand-spans above the floor. Short stubby candles, flaring on and off with
+|ghost-flames, are standing in their screaming throats. They illuminate little,
+|for the black stone walls are so opaque, they seem to consume any light that
+|touches them. A blood-red tapestry hangs along the northern wall, into which
+|pictorials of human and elven famine and pestilence are woven around the scene
+|of Morgoth killing Finwe with rather gory details.
+|
+
+room mume:9627321
+id 103018
+name Ornate Stairs
+fingerprint 0ecc95618eaf
+area Angmar
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 445 -124 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 103019
+exit south
+  to 103020
+exit east
+  to 103016
+exit up
+  to 103021
+  exitflag DOOR
+description
+|The chamber is square and dark, plain and unadorned except for the great stair
+|that ascends into the darkness high above, wide and sweeping as it climbs toward
+|the higher reaches of the keep. The railings of the black stone stair are carved
+|and shaped, making the pillars resemble twisted and crippled men, crying in
+|agony and pain, as they carry the weight of the steps.
+|
+contents
+|A pile of coins is here.
+|A mace is on the ground.
+|A pile of coins is here.
+|A rapier is on the ground.
+|A pile of coins is here.
+|A two-handed sword is on the ground.
+|An Angmarian Gatekeeper stands here, fierce and powerful.
+|An Angmarian patrol-guard, wielding a handaxe, is here, fighting Greed.
+|Greed the Dwarf, wielding a battle axe, is here, fighting an Angmarian patrol-guard.
+|Sigurdur the Dwarf, wielding a blackened dwarven axe, is here, fighting an Angmarian patrol-guard.
+|Tanide the Elf, wielding a great warsword, is standing here.
+|Eornhan, wielding an engraved broadsword, is here, fighting an Angmarian patrol-guard.
+|
+
+room mume:12068219
+id 103019
+name Guard Chambers
+fingerprint 88902763f565
+area Angmar
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 445 -123 0
+loadflag ARMOUR
+exit south
+  to 103018
+description
+|Dark cold stone walls rise some yards up, where a murky wooden roof shields the
+|inhabitants of the castle from the forces of nature. Six beds protrude from the
+|western wall. They are constructed out of the same dark stone as the walls, but
+|no hint remains if they were ever in use. In the middle of the room, there
+|stands a low table carved of one large piece of stone placed on top of two
+|smaller stones. Around the table stand four wooden chairs. The air is dry and
+|chilly. Where there once was a wooden door in the southern wall, there is now
+|only a dark gaping man-sized hole.
+|
+contents
+|A large bookshelf sits against the wall.
+|
+note
+|black and blue scroll
+|
+
+room mm:103020
+id 103020
+name Guard Chambers
+fingerprint caa46f0971cc
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 445 -125 0
+exit north
+  to 103018
+description
+|Small and dark, this triangular chamber is more like an alcove in which a few
+|guards can stand, ever vigilant. Blackened stone walls loom above, leaning out
+|towards the stairs, meeting high above. They almost seem to physically push down
+|on the room, the cold stones seemingly moving inexorably to crush whatever or
+|whoever that comes unaware in its path.
+|
+
+room mume:14777264
+id 103021
+name Before the Dragon Head
+fingerprint 25b5dd3787c9
+area Angmar
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 445 -120 0
+exit east
+  to 103022
+exit down
+  to 103018
+  exitflag DOOR
+description
+|A small chamber, not quite circular, is irregular in a way that is slightly
+|unsettling. Unadorned and dark, the room seems to focus all attention at the
+|portal in the eastern wall, shaped like the great gaping maw of one of the
+|ancient dragons. Beyond the opening lies a black chamber, whose deep darkness
+|cannot be pierced by mortal eyes. Only a faint, rustling sound can be heard,
+|almost like slow, deep breaths.
+|
+contents
+|A ragged, dark cloak lies discarded on the ground.
+|A pile of coins is here.
+|A scimitar has been left here.
+|
+
+room mume:9253826
+id 103022
+name The Black Throne
+fingerprint c71b2afe121a
+area Angmar
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 446 -120 0
+mobflag AGGRESSIVE_MOB
+exit west
+  to 103021
+description
+|Shrouded in shadows, the room is dominated by a large black throne, looming high
+|above the floor on a polished black stone dais. Before the dais is a large open
+|area without any kind of ornaments or structures, just cold, dark and unyielding
+|stone.
+|
+contents
+|The corpse of *an Elf* is lying here.
+|The corpse of *a Dwarf* is lying here.
+|A pile of coins is here.
+|A spear, nearly two yards long, is lying on the ground.
+|The corpse of *a Dwarf* is lying here.
+|A pile of coins is here.
+|A mace is on the ground.
+|A pile of coins is here.
+|A rapier is on the ground.
+|A pile of coins is here.
+|A dagger lies on the ground.
+|A pile of coins is here.
+|A warhammer is on the ground.
+|The Witch-King of Angmar stands here, shrouded in a veil of shadows (glowing).
+|Eornhan, wielding an engraved broadsword, is here, fighting an Angmarian patrol-guard.
+|An Angmarian patrol-guard, wielding a mace, is here, fighting Eornhan.
+|An Angmarian patrol-guard, wielding a handaxe, is lying here, mortally wounded.
+|An Angmarian wraith-guard is on patrol here, ever vigilant.
+|The shadow of *a Dwarf* is floating here.
+|
+
+room mume:459639
+id 103023
+name Kazadoe's Praying Room
+fingerprint a2e839179d0e
+area Rivendell
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 386 -18 0
+exit south
+  to 101329
+  exitflag DOOR
+description
+|This is a small yet simple abode, with a white marble altar placed at the
+|northern corner of the room. A grey, indistinct carpet covers the stone floor,
+|marking the walkway from the entrance of this chamber to the altar itself. A few
+|lanterns have been set in small niches alongside the walls, providing a
+|permanent light source, yet otherwise the walls are grey and bare.
+|
+contents
+|An Elven steward stands here, watching over the household.
+|
+
+room mume:14690794
+id 103024
+name Mendez' Hall of Healing
+fingerprint b783832c8d5d
+area Rivendell
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 387 -18 0
+exit south
+  to 101330
+  exitflag DOOR
+description
+|A great white altar catches the eye of those entering the hall, yet it is
+|littered with several burnt-out candles. A grey carpet covers most of the wooden
+|floor, with a few chairs placed in the south-eastern corner, surrounding a small
+|table. A few lanterns have been placed inside several small niches in the walls,
+|providing ample light.
+|
+contents
+|An Elven steward stands here, watching over the household.
+|
+
+room mume:8428022
+id 103025
+name A Pavilion
+fingerprint 591156df818b
+area Rivendell
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 388 -18 0
+loadflag WATER
+exit south
+  to 101331
+  exitflag DOOR
+description
+|An elegant pavilion has been build on the top of a majestic tree amongst its
+|numerous leafy branches with the shape of the floor moulding along with the
+|shape of the tree. The ceiling is made with multi-coloured glass depicting the
+|city of Rivendell. A brightly coloured deck can be seen protruding to the east
+|with its rails blooming with flowering vines.
+|
+contents
+|An Elven steward stands here, watching over the household.
+|
+
+room mume:10471146
+id 103026
+name Maverick's Sanctuary
+fingerprint 867bb7ce079d
+area Rivendell
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 389 -18 0
+exit south
+  to 101332
+  exitflag DOOR
+description
+|Light coloured planks of pinewood form a small home, although it is crowded with
+|many bookshelves and closets. One closet is wide open, showing a wide array of
+|dress robes of every colour imaginable. The bookshelves are crammed with various
+|books as well, with every here and there an open spot, as those books have been
+|laid open upon a small table in the centre of the room. In the northeastern
+|corner, a small bed has been erected, a cushion of soft leaves upon it.
+|
+contents
+|An Elven steward stands here, watching over the household.
+|
+
+room mume:3781777
+id 103027
+name A White Chamber
+fingerprint c736a0e67a60
+area Rivendell
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 392 -18 0
+exit south
+  to 101335
+  exitflag DOOR
+description
+|A rather messy room smelling faintly of lavender opens up from gates made of an
+|unnaturally strong ivy. An air of power pulsates from a vanity along the eastern
+|wall. In front of it sits a white marble bench, which seems to be the only clean
+|item in this entire room. The owner of this house is obviously very fond of
+|herself, judging by the fourteen portraits covering the remaining wall space. A
+|small bed sits in the corner, covered in clothes and shoes.
+|
+contents
+|An Elven steward stands here, watching over the household.
+|
+
+room mume:8008506
+id 103028
+name Silglin's Laboratory
+fingerprint 1aad37e5aa27
+area Rivendell
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 385 -18 0
+exit south
+  to 101336
+  exitflag DOOR
+description
+|You find yourself in a secluded part of the clearing. Silglin, the Alchemist
+|from Lothlorien, was granted this area by Elrond to complete his studies and
+|experiments. Various items - most of them magical - are stored in chests, pegs,
+|racks, cabinets and two big desks, which are magically shielded from being
+|opened by anyone but Silglin himself.
+|
+contents
+|An Elven steward stands here, watching over the household.
+|
+
+room mm:103030
+id 103030
+name A Dirt Path
+fingerprint 9326efd53f83
+terrain FIELD
+coord 158 -94 0
+exit east
+  to 2896
+exit west
+  to 103031
+  exitflag DOOR
+description
+|Wild flowers accompany a small dirt path that leads east to the Market Square of
+|Tuckborough and north towards several smials. Verdant grass grows all around, in
+|some places beginning to invade the path, although it is generally well
+|maintained. A few young trees have been planted alongside the path, their
+|branches neatly trimmed.
+|
+contents
+|A hobbit is here walking around.
+|
+
+room mm:103031
+id 103031
+name A Hobbit Garden
+fingerprint a5ef13ecf576
+terrain FIELD
+coord 157 -94 0
+loadflag WATER
+exit east
+  to 103030
+  exitflag DOOR
+exit down
+  to 103032
+  exitflag DOOR
+description
+|A small stone wall surrounds this small piece of earth which someone skilled in
+|gardening turned into a small but beautiful garden. On both sides of a small
+|gravelled path are beds of beautiful flowers and tasty vegetables. The path
+|leads to green door which is round as hobbit home doors have to be. On the right
+|side of the door is a small well full of clear water.
+|
+contents
+|A circular stone well has been built here.
+|A stocky mountain mule is here, waiting to serve.
+|A stocky mountain mule is here, waiting to serve.
+|
+
+room mm:103032
+id 103032
+name Blancho's Smial
+fingerprint f98dffd8cdf3
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 157 -95 0
+exit up
+  to 103031
+  exitflag DOOR
+description
+|This smial is a typical hobbit home with tunnel-like corridors and small,
+|comfortable rooms. It is a comfortable home of a successful hobbit, filled with
+|every luxury available. The hobbit living here seems not to be the typical
+|hobbit as the walls are decorated with strange things from strange countries far
+|away, like saddles from Rohan, bear furs from Anduin and even a mummified
+|troll's head from the Troll Warrens. The smial has every feature a hobbit needs,
+|including a very large kitchen full of stores. It seems the owner of this smial
+|loves cooking and eating.
+|
+contents
+|A Hobbit valet stands here faithfully, keeping the home in order.
+|
+
+room mm:103074
+id 103074
+name Inside a Dim Hobbit Hole
+fingerprint 894e14082c68
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 171 -73 0
+exit north
+  to 103075
+exit south
+  to 114594
+  exitflag DOOR
+description
+|Scattered about this poorly lit room are various articles of clothing, small
+|knives and broken up pieces of old food. It appears that the owner of this cozy
+|hole is either always in a great hurry or just lazy. An open window in the
+|corner looks as if its been opened recently, judging by the footprints on the
+|dusty windowsill. A makeshift alarm of pots and pans has been strung across the
+|entryway of the bedroom to the north to alert the owner of the home of any
+|would-be intruders.
+|
+
+room mm:103075
+id 103075
+name A Simple Bedroom
+fingerprint 0a918dfcb28f
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 171 -72 0
+exit south
+  to 103074
+exit down
+  to 103076
+  exitflag DOOR
+description
+|Dark coloured carpeting serves the purpose of hiding the numerous stains which
+|have resulted from many a party here in this master chamber. An unmade bed sits
+|in the corner, tilted higher on one side than the other. Several small notches
+|have been made into the side of the oaken headboard. A large closet takes up a
+|lot of the space on the south side of the room, spilling its contents all over
+|the floor.
+|
+contents
+|A Hobbit maid stands here straightening up the room.
+|
+
+room mm:103076
+id 103076
+name A Secret Shelter
+fingerprint 16e6078f1e56
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 172 -72 0
+exit up
+  to 103075
+  exitflag DOOR
+description
+|Away from the clutter of the rooms above, this metal lined shelter is spotless
+|and immaculate. Weapons line the walls, shining in their exuberance while kept
+|away from the climate so as not to rust. Newly bound books of medicine and
+|herblore fill a modest sized bookshelf along the wall. The top of the shelf has
+|been modified to hold an assortment of herbal ingredients and concoctions. There
+|are no doors or windows here beneath the hole, only a solid metal ladder which
+|leads up and out.
+|
+
+room mume:8824930
+id 103077
+name Path to Stock
+fingerprint d7f6913220b6
+area the Shire
+terrain ROAD
+coord 182 -82 0
+exit north
+  to 3018
+exit east
+  to 3023
+exit west
+  to 103078
+  exitflag ROAD
+description
+|The path traverses in an almost straight line through the peaceful landscape,
+|widening a little to the east, where the village of Stock can be glimpsed. North
+|of here a large field opens up, and to the west the path goes on.
+|
+contents
+|A pretty hobbit maiden is walking around here.
+|
+
+room mume:14455357
+id 103078
+name Path to Stock
+fingerprint d286aa7d2c74
+area the Shire
+terrain ROAD
+coord 181 -82 0
+exit north
+  to 3066
+exit east
+  to 103077
+  exitflag ROAD
+exit west
+  to 103079
+  exitflag ROAD
+description
+|Passing through the open fields, the path and the surrounding environment
+|harmoniously converge. A few small boulders line the trail, seemingly organized
+|by a caring hand. To the north the fields open up even more, looking profoundly
+|tranquil.
+|
+contents
+|A pretty hobbit maiden is walking around here.
+|
+
+room mume:16387899
+id 103079
+name Path to Stock
+fingerprint a9c12c535b4b
+area the Shire
+terrain ROAD
+coord 180 -82 0
+exit north
+  to 3065
+exit east
+  to 103078
+  exitflag ROAD
+exit west
+  to 2828
+  exitflag ROAD
+description
+|Leading through a vast field, the path goes in east-west direction. Here and
+|there the trail zig-zags a little, going around larger boulders or the
+|occasional grove of trees.
+|
+contents
+|A hobbit is here walking around.
+|
+
+room mume:12848592
+id 103080
+name Road to the Grey Havens
+fingerprint d36bb49266d0
+area the Road to Grey Havens
+sundeath SUNDEATH
+terrain ROAD
+coord 128 -87 0
+exit south
+  to 1873
+  exitflag ROAD
+exit east
+  to 1875
+  exitflag ROAD
+description
+|A small hill presents itself to the north so small that it looks like a parody
+|of some of the mightier hills further to the north. What forces of nature made
+|one hill small and another so grand is hard to guess. Surely each hill's role
+|was decided before the dawn of men and will remain long after the time of the
+|mortals living today has passed.
+|
+
+room mume:10000064
+id 103097
+name Thicket
+fingerprint 93bb9b5b8a4a
+area the Lhun Valley
+terrain BRUSH
+coord 65 -72 0
+exit north
+  to 103364
+exit east
+  to 103098
+  exitflag DOOR
+description
+|The little hairs on the back of your neck curl as your look to the east and see
+|that the thicket becomes dark and foreboding. A nagging feeling of being watched
+|doesn't help you to feel any safer, yet curiousity provokes you to travel on
+|further.
+|
+contents
+|There is a lot of water on the ground.
+|
+
+room mume:2587560
+id 103098
+name Dense Thicket
+fingerprint 89b031aa1d11
+area the Lhun Valley
+terrain FOREST
+coord 66 -72 0
+exit north
+  to 1139
+exit east
+  doorname secret
+  to 1142
+  doorflag HIDDEN
+  exitflag DOOR
+exit west
+  to 103097
+  exitflag DOOR
+description
+|The darkness and eerie quietness of this area suddenly both calms your fears and
+|tightens the grip on your weapon. You no longer hear the carefree chirping of
+|birds, and you sense a lurking danger nearby.
+|
+contents
+|There is a lot of water on the ground.
+|
+
+room mume:2325752
+id 103124
+name Bramble Tunnel
+fingerprint 134f7c7d02f0
+area the Ancient Broken Road
+light LIT
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain FIELD
+coord 365 -90 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 15810
+  exitflag DOOR
+exit south
+  to 103125
+description
+|The tunnel runs south through this large field of brambles, which is miles in
+|width. The brambles grow over three feet high in most places. This tunnel is
+|made up of a natural ravine several feet below the surrounding ground with the
+|brambles directly above the tunnel growing in a foot thick arch over it. The
+|thin layer of brambles is not enough to prevent weather and light from reaching
+|through. At the north end of the tunnel stretches a bramble wall in which is a
+|slightly discoloured, circular patch.
+|
+
+room mume:2436253
+id 103125
+name Dugout Room in the Brambles
+fingerprint 3f708f3e6fce
+area the Ancient Broken Road
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 365 -91 0
+exit north
+  to 103124
+description
+|This room is partly above ground and partly dug out of the earth. From the hard
+|packed earth floor to the bramble roof is about ten feet with several of them
+|above the fields ground level. The bramble roof and upper walls have been
+|plugged by leaves and dirt to prevent light coming in or out of this hidden
+|room, except though special spy holes with views of the surrounding lands.
+|
+
+room mm:103153
+id 103153
+name A Veranda by the Gardens
+fingerprint 27013cc6a1a8
+terrain FIELD
+coord 509 -67 0
+exit north
+  to 9706
+  exitflag DOOR
+exit south
+  to 9709
+description
+|This extensive porch, propped on wooden posts made of single tree-trunks, faces
+|south. Big, wooden, comfortable-looking benches allow you to sit and enjoy the
+|sight of the gardens, especially under the warmth of the westering sun, when the
+|last golden rays fall slanting on the flowers. A few broad steps descend into
+|the garden, where a small path seems to detour the house on its western flank,
+|and then it heads northwards.
+|
+contents
+|A thumb-long bee buzzes loudly as it flutters among the flowers.
+|A well-groomed horse examines you with intelligent-looking eyes.
+|
+
+room mume:4403180
+id 103154
+name Forest by the Temple Wall
+fingerprint 076bb1647880
+area the Old East Road
+sundeath SUNDEATH
+terrain FOREST
+coord 324 -74 0
+exit north
+  to 5700
+exit south
+  to 5702
+exit east
+  to 103155
+  exitflag DOOR
+exit west
+  to 5698
+description
+|Dark pines and firs climb up the steep slope to the wall of the ancient
+|half-ruined temple on the hill to the east. A tower of the temple looms almost
+|precisely above you, and the dark openings of its windows stare into the forest
+|as if keeping watch. The old stone wall, which is facing you, looks as if it
+|could collapse under its own weight at any moment, but in the wall there is an
+|iron door, which has a much fresher look, as if it was recently replaced.
+|
+contents
+|A dirty bandit waits here looking for an easy mark.
+|Klaees (thedon), wielding a great warsword, is standing here.
+|Drazud (freshmeat), wielding a great warsword, is standing here.
+|
+
+room mume:2321585
+id 103155
+name The Guardroom
+fingerprint 1d8138c5f23f
+area the Old East Road
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 328 -67 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 103161
+exit west
+  to 103154
+  exitflag DOOR
+exit down
+  exitflag NO_MATCH
+  exitflag UNMAPPED
+description
+|What had once been a storage room of the temple is now used as a guardroom by a
+|band of orcs. A few torches flare in the brackets on the walls, and in the dim
+|torchlight you can see the mess of garbage, bones, and rags lying on the floor.
+|There used to be a door in the eastern wall, but it was broken off the hinges,
+|and beyond the doorway there is only darkness. An iron door in the western wall
+|seems to have survived the destruction - maybe because the orcs still have some
+|use for it?
+|
+
+room mume:1543841
+id 103161
+name Domed Chamber
+fingerprint 07effe9f7d68
+area the Old East Road
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 329 -67 0
+exit east
+  to 5621
+exit west
+  to 103155
+description
+|The chamber is greater in width than in height and is covered with a low
+|ornamented dome. There is a circle in the middle of the dome, and many lines
+|lead from it to the border of the dome like rays from the sun. Two intertwining
+|stone ribbons or parchments run around the border of the dome; the ends of the
+|ribbons come down winding on both sides of the arch that opens in the eastern
+|wall. There once was an iron door in the western wall, but it had been broken
+|off the hinges.
+|
+
+room mume:13705442
+id 103162
+name Angie's Dwelling Place
+fingerprint ebe0300e2a7b
+area Rivendell
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 391 -18 0
+exit south
+  to 101334
+  exitflag DOOR
+description
+|The sweet aroma of jasmine after the rain fills this round pavilion with a
+|serene atmosphere. Huge, masterfully cut granite slabs alternate between
+|pale-white and slate-black as they cover the perfectly circle floor. In the
+|centre sits a majestic fountain of an indescribably beautiful priestess pouring
+|blessings of peace and love from her hands.
+|
+contents
+|An Elven steward stands here, watching over the household.
+|
+
+room mume:4980680
+id 103174
+name Private Hallway
+fingerprint 27a9c987f3b7
+area Rivendell
+ridable NOT_RIDABLE
+terrain CITY
+coord 394 -10 0
+exit north
+  to 103175
+  exitflag DOOR
+exit south
+  to 103176
+  exitflag DOOR
+exit down
+  to 8060
+description
+|This is a beautiful short hallway that allows access to the suites where Elrond
+|and Arwen live. A faint sweet aroma tinges the air from the fragrant woods that
+|panel the walls. On the east wall is a large window that is often left open,
+|weather permitting. Ornately carved oak doors lie to the north and south.
+|
+contents
+|An elven guard is standing here at his post.
+|An elven guard is standing here at his post.
+|
+
+room mume:6986691
+id 103175
+name Arwen's Suite
+fingerprint 479ff213eacb
+area Rivendell
+terrain CITY
+coord 394 -9 0
+exit south
+  to 103174
+  exitflag DOOR
+description
+|You stand in a beautifully decorated room, with arched windows on every wall and
+|many comfortable chairs. A rainbow of colourful flowers grow from ornate
+|planters, filling the air with a fresh, pleasant scent. Glancing around, you do
+|not notice any valuable jewellery or money.
+|
+contents
+|A sturdy bed made from solid oak lies here, covered in warm blankets.
+|
+
+room mm:103176
+id 103176
+name Elrond's Suite
+fingerprint 3acafbed5ef0
+terrain CITY
+coord 394 -11 0
+exit north
+  to 103174
+  exitflag DOOR
+description
+|The room is tastefully decorated with long curtains and art objects of elvish
+|make, which are much too heavy to carry out of the room. You see much fine
+|furniture including a huge desk with many drawers. A lovely fireplace,
+|generously piled with firewood, is built into the south wall.
+|
+contents
+|A sturdy bed made from solid oak lies here, covered in warm blankets.
+|
+
+room mume:8858911
+id 103260
+name Babai's Sleeping Chamber
+fingerprint e5fa945c02ec
+area Fornost
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 217 1 0
+exit south
+  to 102573
+  exitflag DOOR
+description
+|A musty odour fills the grey quarters, which are nothing more but a small room
+|with few furniture. A small bed, covered with prickly straw, has been placed in
+|the centre, some of the straw littering the grey stone floor, forming a partial
+|carpet leading towards the door. The door has a window on each side, not
+|offering a view yet allowing the light of day to enter. The walls are as bare
+|and cold as the floor, yet save for the musty odour, the place is relatively
+|clean and well-maintained. A few niches are set in the walls, each set with a
+|lantern.
+|
+contents
+|The Housekeeper looks fed up with her job. She scowls at you unhappily.
+|A sturdy pack horse is standing here.
+|
+
+room mume:7731901
+id 103261
+name Cluttered Back Room
+fingerprint feead766fc6c
+area Fornost
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 214 -8 0
+exit east
+  to 3906
+  exitflag DOOR
+description
+|Dark shelves made from hard, polished beech line the walls of this musty and
+|very much cluttered room. A rough, wooden desk divides the room into two
+|partitions, one for the customers and one for the shopkeeper. A single,
+|spluttering oil lamp hangs down from the ceiling, providing some scant lighting
+|to this windowless room. In the corners, huge rolls of tarred rope serve as
+|chairs for idle customers to sit on, and crates full of dubious-looking
+|merchandise have been haphazardy placed all over the creaky, unswept floor.
+|
+contents
+|A crooked man, dressed in dark ragged clothes, is standing behind a long desk.
+|
+
+room mume:15160643
+id 103262
+name Inside a Cell
+fingerprint daee7bd59a5a
+area the Misty Mountains
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 452 -35 0
+mobflag QUEST_MOB
+exit west
+  to 8617
+  exitflag DOOR
+description
+|The air here is warm and dry, leaving those who breathe it with a parched
+|throat. A heavy stench of decomposing flesh originates from the remains of
+|half-eaten small animals and torn-off limbs hanging from chains that are nailed
+|to the walls. The ground and the cavern walls are unusually jagged, and there
+|seems to be no spot for a comfortable rest.
+|
+contents
+|The corpse of a proud man is lying here.
+|
+
+room mume:16624242
+id 103304
+name A Cramped Storage
+fingerprint f4de9a742ccf
+area the Northern Anduin Vale
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 516 -62 0
+mobflag SHOP
+exit west
+  to 9552
+description
+|This room is rather large but completely cramped with crates, sacks and loose
+|supplies, ranging from materials for the smith's work to items for everyday use.
+|Everything is ordered nicely and every crate or item seems to have its place.
+|Near the southern window lie a lot of tools and items that obviously are used to
+|fix worn out cloths, leathers, and other tools next to a cushion.
+|
+contents
+|A blonde girl is here, fixing the shaft of an old, broken shovel.
+|A cockroach is scuttling across the floor carrying some debris.
+|A little girl runs around underfoot.
+|
+
+room mume:116319
+id 103306
+name Fantasy's Xanadu
+fingerprint 0219ff5e64e3
+area Rivendell
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 384 -19 0
+exit east
+  to 101336
+  exitflag DOOR
+description
+|Built in a blue-gray stone, the walls to the north are filled with windows
+|looking out at the mountains. There is a tiny balcony to the north, with a chair
+|and table on it. Along the south edge of the room, a set of rice paper screens
+|partially obscure a bed covered in purple velvet. Easels stand around the room
+|displaying paintings, one of which is clearly unfinished. To the left of the
+|entrance is a small alcove with its own door and window, where horses can be
+|stabled temporarily. A writing desk adorns the south wall, with several pieces
+|of half-finished poetry and letters upon it.
+|
+contents
+|An Elven steward stands here, watching over the household.
+|
+
+room mume:5670034
+id 103307
+name Tanmh's Study of Solitude
+fingerprint 6f39c4767916
+area Rivendell
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 385 -20 0
+exit north
+  to 101336
+  exitflag DOOR
+description
+|This secluded study is decorated with deep oaken accents; shelves, desks and
+|chairs are arranged to provide all guests all manner of comfort. A multitude of
+|scrolls, journals, books and various other forms of writing instruments are
+|neatly organised throughout the library. One can feel the arcane energy that
+|resides in this arcane accomodation.
+|
+contents
+|An Elven steward stands here, watching over the household.
+|A sturdy pack horse is standing here.
+|A sturdy pack horse is standing here.
+|Tanmh the Sinda (TT), wielding an engraved broadsword, is standing here.
+|
+
+room mume:3362824
+id 103341
+name Thin Forest
+fingerprint 6e1ac80ca913
+terrain FOREST
+coord 155 -90 0
+exit north
+  to 2314
+exit west
+  to 2312
+description
+|You are walking through a range of low, sloping hills. Sparse trees cover the
+|land. Wild flowers are in bloom. To the south and east, the forest gets much
+|thicker.
+|
+contents
+|A sparrow is flapping around on the ground.
+|The garden snake slithers harmlessly here.
+|
+
+room mume:8660824
+id 103342
+name Short Tunnel
+fingerprint aa17b0c03597
+area the Road to Grey Havens
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 125 -95 0
+exit south
+  to 2156
+exit west
+  to 2154
+  exitflag DOOR
+description
+|This is a very short tunnel, only about fifty feet long from end to end. A few
+|torches line the way, throwing flickering light upon the walls which are overed
+|in scrawls and pictures. To the south, the passage ends in darkness, and an old
+|rickety door terminates it to the west.
+|
+contents
+|The corpse of a small bat is lying here.
+|
+
+room mume:11622118
+id 103343
+name Entrance to the Old Tomb
+fingerprint ec13df773baa
+area the Road to Grey Havens
+light DARK
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 81 -93 0
+exit south
+  to 103344
+exit up
+  to 1514
+  exitflag DOOR
+description
+|The musty smell of a room long sealed from the outside greets anyone entering
+|this tunnel. Fine white stonework lines either wall of the tunnel, and the
+|stairs that lead down from above appear to have been hewn with care from white
+|stone. Southwards the tunnel vanishes in the darkness.
+|
+
+room mume:8497530
+id 103344
+name Tomb of the Dwarven Warriors
+fingerprint 99bb93076359
+area the Road to Grey Havens
+light DARK
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 81 -94 0
+exit north
+  to 103343
+exit south
+  doorname runes
+  to 103345
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|Ancient Dwarven runes cover the walls of this large chamber. Five stone coffins,
+|also covered in Dwarven inscriptions, stand in line across the room. This tomb
+|must be the resting place of some very noble Dwarves. The coffins seem to have
+|been sealed by some forgotten Dwarven method, there appears to be no way into
+|them. The dark tunnel in the northern wall of the chamber seems to be the only
+|way out.
+|
+contents
+|A giant rat patters against you, squeaking maliciously.
+|
+
+room mume:1670764
+id 103345
+name Golden Tomb
+fingerprint d318ec3e5ff2
+area the Road to Grey Havens
+light DARK
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 81 -95 0
+loadflag ARMOUR
+exit north
+  to 103344
+  exitflag DOOR
+description
+|Golden lettering and pictures that sparkle in the light cover the walls of this
+|small tomb. This must be the resting place of someone very important. On closer
+|inspection, the lettering is not quite a true golden colour, but the initial
+|effect was stunning. The now familiar Dwarven runes, written in gold, cover most
+|of the stonework in the room.
+|
+contents
+|A stone sarcophagus lies on the floor.
+|A tall stag is here, grazing peacefully.
+|
+
+room mume:12784714
+id 103346
+name Cliff in the Tower Hills
+fingerprint 75850e5a24eb
+area the Road to Grey Havens
+ridable NOT_RIDABLE
+terrain MOUNTAINS
+coord 91 -91 0
+exit south
+  to 1510
+exit west
+  to 1470
+description
+|From the cliff it is possible to get a superb view over the plain that lies
+|north-east of the Tower Hills. The grassy plain stretches north until it reaches
+|the road to the Grey Havens. The cliff itself goes suddenly steep down several
+|hundred feet with no way to climb down.
+|
+
+room mume:12543614
+id 103363
+name A Big Clearing
+fingerprint 346133d17e70
+area the Lhun Valley
+terrain FIELD
+coord 65 -45 0
+exit north
+  to 815
+description
+|You find yourself in the middle of a big clearing. There is an old fireplace
+|here which shows signs of a recent fire that was burning in it. You can see far
+|away in all directions here. To the west you can see large boulders and small
+|hilltops. It must be a pain to walk there. To the east and south you can see a
+|more low hilltops and even spot a few clumps of trees around. To your immediate
+|north, there is an old house or inn perhaps.
+|
+contents
+|A tall and strong hunter is standing here.
+|
+
+room mume:9579908
+id 103364
+name Thicket
+fingerprint c5b8cdc3ee32
+area the Lhun Valley
+terrain BRUSH
+coord 65 -71 0
+exit north
+  to 1135
+exit south
+  to 103097
+description
+|You stop suddenly as you look around you and wonder in amazement at how you got
+|so far into such an unpleasant area. Your body has grown weary of the branches
+|and small bushes in your way. This might be a good place to rest before going
+|further.
+|
+
+room mume:16338049
+id 103384
+name The River Glanduin
+fingerprint 7464fa844849
+area Dunland
+sundeath SUNDEATH
+terrain WATER
+coord 326 -185 0
+exit north
+  to 13441
+exit south
+  to 13443
+exit east
+  to 13458
+description
+|The calm river proceeds for a while along a small cliff to the west. Further
+|downstream the river turns to the west and out of sight behind the cliff. Under
+|the cliff runs a narrow and barren riverbank; on that narrow stretch of land
+|landing might be possible, but making a safe climb over the cliff could very
+|well prove impossible. Whereas the western bank is dreary and rocky there is
+|more comfort on the other side of the river. Bracken grows vigorously in the
+|moist soil, and behind them open fields stretch far into the horizon.
+|
+
+room mume:7907300
+id 103385
+name Flooded Tunnel
+fingerprint afb5cda67748
+area Dunland
+terrain WATER
+coord 336 -189 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 13443
+  exitflag DOOR
+exit west
+  to 103386
+description
+|Old tiles that once supported the wall of this earthen tunnel have all but a few
+|loosened their grips and dratted into the water that now fills the tunnel. There
+|is little room to manoeuvre between the roots that penetrate the ceiling and the
+|water surface. The water is dark and cold, and besides a slight stir among the
+|vegetation that grows dense to the east, the water is stagnant. The tunnel
+|appears to be moving upwards to the west and slowly more room becomes available.
+|
+contents
+|A grey snake slides along the water.
+|A water moccasin slithers out of sight just below the surface of the water.
+|
+
+room mume:4026387
+id 103386
+name Wet Tunnel
+fingerprint b59d0647e29d
+area Dunland
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 335 -189 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 103385
+exit west
+  to 103387
+description
+|The tunnel runs east-west. While the water is steadily getting deeper to the
+|east, dry ground would most likely be found to the west where the condition of
+|the tunnel improves. Here the tiles in the walls are missing in some places and
+|the woodwork that supports the ceiling looks ready to collapse, rotten as it is.
+|Many different fungi have found the moist conditions suitable, and in places the
+|walls are covered from top to bottom by spores.
+|
+contents
+|A giant, strange looking green fungus is here, ready to devour you in seconds.
+|A pack horse (mine) is standing here.
+|
+
+room mume:4257243
+id 103387
+name Murky Tunnel
+fingerprint 59a2b434e0ed
+area Dunland
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 334 -189 0
+exit north
+  to 103388
+  exitflag DOOR
+exit east
+  to 103386
+description
+|Old walls of big stones laid as bricks form this dark tunnel. A ceiling of
+|wooden beams and planks appears reasonably intact apart from a few scratches and
+|imperfections near the northern wall. The air inside the tunnel is damp and
+|unpleasant to the throat, mainly due to spores originating from fungi that grow
+|frequently on the lower sections of the walls. Puddles of water on the floor lie
+|deceptively awaiting the next uncareful foot to wet.
+|
+contents
+|A bright red mushroom is growing here.
+|
+
+room mume:2950447
+id 103388
+name Old Wine Cellar
+fingerprint 5fb2ca5feca5
+area Dunland
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 334 -188 0
+exit south
+  to 103387
+  exitflag DOOR
+exit up
+  to 103414
+  exitflag DOOR
+description
+|A fusty and moist smell fills the old cellar. The once fine stone walls have
+|felt the mark of time, and many cracks are visible as a result of damage by
+|frost. Thick oaken beams support a ceiling of half-rotten planks which have
+|collapsed in some places, resulting in fallen dirt. The previously spotless
+|paved stone floor is now a soggy mix of mud, dirt and puddles of water. The
+|remains of a system of wooden shelves, that once hosted a large collection of
+|wine, hang despondently from the iron nails that once fixed them to the walls. A
+|crumbling staircase, laid with bricks, stand against the northern wall.
+|
+contents
+|A small oaken table has been set here.
+|A large cockroach is crawling over the floor.
+|A tiny spider is here, eating a tiny bug.
+|
+
+room mume:11030594
+id 103414
+name Ruins on a Cliff
+fingerprint 92b8c378fb5d
+area Dunland
+sundeath SUNDEATH
+terrain FIELD
+coord 334 -187 0
+exit west
+  to 13431
+exit down
+  doorname turf
+  to 103388
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|On a cliff overlooking the river Glanduin to the east lie the ruins of the once
+|busy village of Cillien. Bricks and stones from the decaying masonry litter the
+|grass-covered ground between ruined stonewalls. Through time the stonework has
+|experienced such exposure to the elements, that it's no longer possible to
+|determine which walls were once part of the same structure. The remaining
+|stonework is partially covered in lichen and long vines that grow over the
+|cliffside down towards the river.
+|
+
+room mume:16026752
+id 103415
+name Bend in the Old East Road
+fingerprint 398aec50d8fe
+area the Old East Road
+sundeath SUNDEATH
+terrain ROAD
+coord 350 -80 0
+exit north
+  to 5950
+  exitflag ROAD
+exit east
+  doorname thornyhedge
+  to 6175
+  doorflag HIDDEN
+  exitflag DOOR
+exit west
+  to 5948
+  exitflag ROAD
+description
+|The Road runs alongside a hawthorn hedge, curving in unison with it from north
+|to west. The hedge is dense and bristling with small sharp thorns, but would
+|appear to have grown naturally as opposed to have been cultivated.
+|
+
+room mume:4502482
+id 103416
+name Path to Dwaling
+fingerprint b7fbac4204ff
+area the Shire
+terrain FIELD
+coord 185 -65 0
+exit north
+  to 108519
+  exitflag ROAD
+exit west
+  to 100047
+  exitflag ROAD
+description
+|You are on the only path to Dwaling, which makes a turn to the north and west
+|here around the hills. The path is not too wide, but old criss-cross tracks of
+|wheels and hooves suggest it is well-used. A little further north, you can see
+|that the path makes another turn to the east, but the high hill on this side
+|prevents you from seeing beyond that.
+|
+contents
+|A hardened ranger is walking around, looking for tracks.
+|
+
+room mume:14542810
+id 103417
+name The Vestibule
+fingerprint 3168fece7064
+area Rivendell
+ridable NOT_RIDABLE
+terrain CITY
+coord 403 -28 0
+exit north
+  to 8034
+  exitflag DOOR
+exit south
+  to 103418
+description
+|This is a nature-like hallway decorated with purple and yellow flowers. At the
+|end of the hallway there is a small opening leading into a square, which seems
+|to reflect all the colours of the rainbow. You also notice a big sign nailed to
+|the northern door made of oak.
+|
+
+room mume:16513986
+id 103418
+name Crystal Garden
+fingerprint 178a5a05ebe9
+area Rivendell
+ridable NOT_RIDABLE
+terrain CITY
+coord 403 -29 0
+loadflag WATER
+exit north
+  to 103417
+exit down
+  to 103419
+description
+|You are in a garden made of crystal. If you look long enough at the crystals you
+|can see all the colours play softly; for some, this gives the sensation of peace
+|and righteousness. There is also a cosy bed made of leaves for meditation and
+|rest among the crystals.
+|
+contents
+|A well-crafted white fountain is here, water pouring forth from it.
+|
+
+room mume:5116942
+id 103419
+name Chamber of Eternal Sleep
+fingerprint aa9ec1c64f0c
+area Rivendell
+ridable NOT_RIDABLE
+terrain CITY
+coord 402 -29 0
+loadflag CLOCK
+exit up
+  to 103418
+description
+|The walls of this chamber look old and grey. There is a huge bed placed against
+|the western wall and a fresh scent of baked bread fills the air. You also notice
+|a table and a chair placed on the other side of the chamber.
+|
+contents
+|A huge clock is standing here.
+|A humble man stands here, ready to help you with your things.
+|
+
+room mm:103420
+id 103420
+name Large Smooth Cavern
+fingerprint 5ffd52653467
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 403 -30 0
+exit west
+  to 8030
+  exitflag DOOR
+exit down
+  to 103421
+description
+|As you pass through the mist a large cavern is revealed. The walls are smooth
+|and flat from being worn away by the elements for countless years. As you walk
+|further into the room it grows dark, the sounds of the roaring waterfall seem to
+|be left behind you. Further ahead you see lights illuminating a staircase
+|descending into the depths.
+|
+
+room mm:103421
+id 103421
+name Descending Staircase
+fingerprint 31008ee238e9
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 404 -30 0
+exit east
+  to 103422
+exit up
+  to 103420
+description
+|The staircase is lit with torches burning along the walls which provide enough
+|light to proceed. As you continue further down the steps you notice that the
+|staircase was carved into the rock. The steps twist and turn further down into
+|the earth. You see a faint glow around the bend.
+|
+
+room mm:103422
+id 103422
+name Jerle's Chamber
+fingerprint 26e075b7b0a4
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 405 -30 0
+exit west
+  to 103421
+description
+|As you finally reach the end of the staircase you walk into a decorated chamber
+|fit for a king. A large bed rests along the far wall accompanied by a small
+|table where a candle burns. Around the chamber you see large chests filled with
+|jewels and gold casting a faint glow upon the walls.
+|
+contents
+|A humble man stands here, ready to help you with your things.
+|
+
+room mm:103423
+id 103423
+name Watery Path among the Trees
+fingerprint dccf022baca4
+ridable NOT_RIDABLE
+terrain SHALLOW
+coord 398 -31 0
+exit north
+  to 8030
+  exitflag DOOR
+exit south
+  to 103424
+  exitflag GUARDED
+description
+|Right after passing the waterfall, begins a flowing water path surrounded by
+|trees of the most various types. The air is thick and short rays of light can
+|barely be seen penetrating through the dense foliage of the highest trees.
+|Following the path, some soft and light music seems to float along through the
+|vegetation, carried by the smooth wind that blows from the south end of the path
+|towards the north. To the south, the line of plants growing in the border of the
+|path leads inside a home; without a doubt, the home of a wood elf.
+|
+contents
+|A doorwarden stands here ready to obey his master's wishes.
+|A tall and strong guard is here.
+|A tall and strong guard is here.
+|
+
+room mm:103424
+id 103424
+name The Oak Hall
+fingerprint f6d034636a11
+ridable NOT_RIDABLE
+terrain CITY
+coord 398 -32 0
+exit north
+  to 103423
+  exitflag GUARDED
+exit up
+  to 103425
+  exitflag DOOR
+  exitflag GUARDED
+description
+|Perfectly carved branches of wood make the walls of this hall. Comfortable
+|furniture, made of the finest oak wood, like only elves could build, seems very
+|inviting for a rest around a large fireplace. If it wasn't for the sound of the
+|rushing water of the Bruinen, one could imagine being inside a camp house of a
+|wood elf in the middle of the wilderness. Everything is kept perfectly
+|organised, most of the things looking untouched. The master of this house is
+|surely a good traveller, who comes here between one adventure or another to
+|rest, and maybe meet his friends for everlasting nights of stories. Twisted
+|wooden stairs lead upward into a calm room.
+|
+contents
+|A heavy desk, made of solid oak, stands here.
+|A large bookshelf sits against the wall.
+|Ralangil the Elf is standing here.
+|
+
+room mm:103425
+id 103425
+name Eolo's Tree House
+fingerprint b0bb53971387
+ridable NOT_RIDABLE
+terrain CITY
+coord 399 -32 0
+exit down
+  to 103424
+  exitflag DOOR
+description
+|Eolo's house is incredibly comfortable, the way it has to be for someone who
+|comes home exclusively to rest. His bed, large and smooth, stays in the corner
+|of the room, which has the floor covered with a large green carpet of leaves. A
+|large tree is carved out and full of warm water, ready for someone to take a
+|long and relaxing bath. A strong wind flows through the large window, when it is
+|left open for fresh air. Keeping the window closed, the tree house remains quiet
+|enough for the sound of a beetle climbing up the walls to be heard.
+|
+contents
+|A sturdy bed made from solid oak lies here, covered in warm blankets.
+|A humble man stands here, ready to help you with your things.
+|
+
+room mume:14088939
+id 103448
+name Entrance to the Castle Keep
+fingerprint 06f0f7ad69f0
+area the Old East Road
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 265 -84 0
+exit north
+  to 5086
+exit south
+  to 5089
+  exitflag DOOR
+exit east
+  to 5091
+exit west
+  to 5087
+description
+|There are a few tapestries hanging from the walls in this room, their worn
+|pictures indistinct as they have faded so much. Many more tapestries lie on the
+|ground below them seeming to act as an entrance mat. Two large suits of armour
+|stand near the entrance of a room towards the west, their metal dull and rusted.
+|A cloakroom lies to the south, while halls lead off east and west.
+|
+contents
+|A dirty ruffian draped in rags advances towards you.
+|
+
+room mume:8268949
+id 103449
+name A Shelter Cluttered with Goods
+fingerprint 867943b1fbbd
+area the Road to Grey Havens
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 66 -79 0
+mobflag SHOP
+exit north
+  to 114524
+  exitflag DOOR
+description
+|There is little space in this room but the wooden walls and solid roof shelter
+|this place from the elements. The southern section is blocked off by a thick
+|log, which forms some sort counter. The entire room before, behind, and on that
+|counter is cluttered with goods. Baskets stand on crates along the walls, while
+|sacks are stapled or hanged wherever they fit. The western wall is covered with
+|massive boards which again bear countless items of day-to-day use.
+|
+contents
+|A rather large, a bit rusty sign can be seen on the wall.
+|A neat straw pallet is lying here.
+|An old, deaf shopkeeper attends to his shop.
+|
+
+room mume:176228
+id 103479
+name Grasslands
+fingerprint 61f05ffd58e6
+area the Road to Grey Havens
+terrain FIELD
+coord 96 -92 0
+exit north
+  to 1565
+exit east
+  to 1551
+exit west
+  to 103480
+description
+|The grasslands stretch far to the north and south. In the west, you can see a
+|cliff made out of sandstone which rises a little above the ground. Far in the
+|west, you can see the tower hills. Towards the east, you can see a quite large
+|area where the grass grows much taller than here. Beyond the grass, in the east,
+|you can barely see a dense grove of trees which stretch for long near the
+|horizon.
+|
+
+room mume:9439519
+id 103480
+name Sandstone Hill
+fingerprint 2c0de1296dc9
+area the Road to Grey Havens
+terrain HILLS
+coord 95 -92 0
+exit north
+  to 1549
+exit east
+  to 103479
+exit west
+  to 103481
+exit down
+  doorname niche
+  to 103501
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|In the midst of the grass plains, a solid sandstone rock is rising up in the
+|sky. The western parts of the sandstone hillock are corroded and rocks have
+|fallen down which makes it impossible to climb up the hillock. The top of the
+|hillock also looks broken up and rocks are lying around. Small strips of brown
+|bear fur hang from a sharp edge of a rock.
+|
+contents
+|A beautiful and docile horse is standing here.
+|
+
+room mume:1198037
+id 103481
+name Grasslands
+fingerprint c195f724456b
+area the Road to Grey Havens
+terrain FIELD
+coord 94 -92 0
+exit north
+  to 1536
+exit east
+  to 103480
+description
+|You are walking through an endless grassland which stretches into all
+|directions. You have the feeling of being hopelessly lost. Head high bushes and
+|trees block your view and you just can't figure out where you are. Besides being
+|lost, you begin to like the grassland. The rich vegetation and the many animals
+|make the grassland a superb hunting ground. But maybe some others have
+|discovered this too ...
+|
+
+room mm:103485
+id 103485
+name Grasslands
+fingerprint 61f05ffd58e6
+terrain FIELD
+coord 97 -91 0
+exit north
+  to 1565
+exit east
+  to 1551
+exit west
+  to 103480
+description
+|The grasslands stretch far to the north and south. In the west, you can see a
+|cliff made out of sandstone which rises a little above the ground. Far in the
+|west, you can see the tower hills. Towards the east, you can see a quite large
+|area where the grass grows much taller than here. Beyond the grass, in the east,
+|you can barely see a dense grove of trees which stretch for long near the
+|horizon.
+|
+
+room mume:10692489
+id 103501
+name Under a Ledge
+fingerprint 9b45216c76a3
+area the Road to Grey Havens
+light DARK
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 95 -93 0
+mobflag AGGRESSIVE_MOB
+exit up
+  to 103480
+  exitflag DOOR
+description
+|The entrance of this small niche is partly covered with rocks. The niche is well
+|sheltered from the weather. Bones and furs of smaller animals like rabbits are
+|lying around and in the back of the niche a set of antlers which once belonged
+|to a young, male elk are resting.
+|
+contents
+|A brown bear is sleeping here.
+|A brown bear is sleeping here.
+|
+
+room mume:2150623
+id 103727
+name Istari Council Room
+fingerprint 67b9077c47eb
+area Rivendell
+ridable NOT_RIDABLE
+terrain CITY
+coord 399 -12 0
+exit down
+  to 8053
+description
+|Modelled after the council chamber, this room contains a long table with many
+|comfortable chairs surrounding it. Here the Istari meet informally to discuss
+|matters that concern them.
+|
+contents
+|A large bulletin board, entitled "Istari Chronicles", is mounted here.
+|
+
+room mume:2189341
+id 103759
+name Sjivi's Royal Bedchamber
+fingerprint 0bd775e11ba1
+area Rivendell
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 390 -18 0
+loadflag WATER
+exit south
+  to 101333
+  exitflag DOOR
+description
+|This bedchamber is richly decorated. The stone walls have several paintings
+|hanging on them, each depicting the same person. The ground is entirely covered
+|with a thick, purple carpet. Lavishly decorated chairs are lined up around a
+|table, a dark red sheet covering it. A wooden bed has been set up in the eastern
+|corner of the bedchamber, filled with dried leaves.
+|
+contents
+|A small oaken table has been set here.
+|A sturdy bed made from solid oak lies here, covered in warm blankets.
+|A well-crafted white fountain is here, water pouring forth from it.
+|An Elven steward stands here, watching over the household.
+|A tall and strong guard is here.
+|A tall and strong guard is here.
+|
+
+room mume:10319008
+id 103760
+name Naron's Mansion
+fingerprint 298a7f8fd9be
+area Rivendell
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 389 -20 0
+exit north
+  to 101332
+  exitflag DOOR
+description
+|Grey walls outline the hall, partially covered with bookshelves littered with
+|books on the western wall and small paintings of various landscapes on the
+|opposite side. A few niches have been embedded in the wall with lanterns in
+|them, lighting the room. A small table stands in a corner, with various
+|instruments upon it.
+|
+contents
+|An Elven steward stands here, watching over the household.
+|
+
+room mume:6274207
+id 103761
+name Wabbly's Wizard Keep
+fingerprint 55d36396fc70
+area Rivendell
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 388 -20 0
+exit north
+  to 101331
+  exitflag DOOR
+description
+|Several torches hang all along the walls, lighting a room full of ancient books,
+|scrolls, maps and unrecognisable, strangely interesting items. The many
+|bookshelves are filled to the brim, with an occasional book lying on the grey
+|carpet below. One table stands in the middle, entirely covered with a myriad of
+|different books and papers, on which illegible scribbles have been written down,
+|surrounded by many ink smudges.
+|
+contents
+|An Elven steward stands here, watching over the household.
+|A sturdy trained horse is standing here.
+|
+
+room mume:2584259
+id 103763
+name The Bedroom
+fingerprint 769808d56974
+area Rivendell
+ridable NOT_RIDABLE
+terrain CITY
+coord 403 -32 0
+exit south
+  to 99002
+description
+|This room seems like every woman's dream. The bed is huge and very comfortable.
+|To the left there is a window with a beautiful view of the valley. Directly
+|opposite the entrance is a mirror. There is the distinct feeling that the mirror
+|shows only what the mistress wishes to see.
+|
+contents
+|A sturdy bed made from solid oak lies here, covered in warm blankets.
+|A humble man stands here, ready to help you with your things.
+|
+
+room mume:9077211
+id 103764
+name A Lonely Hill
+fingerprint bd81cb446a1d
+area the Northern Anduin Vale
+sundeath SUNDEATH
+terrain HILLS
+coord 497 -59 0
+exit north
+  to 9741
+exit south
+  to 9692
+exit east
+  to 9690
+exit west
+  to 9618
+exit down
+  doorname looserocks
+  to 22608
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|Although this small hillock rises only a few yards above the plains, and its
+|hillsides are long and gentle, it still stands lonely out of the great, green,
+|and drearily flat meadow. Its southern face appears to be slightly steeper, and,
+|surprisingly, the stones are numerous and the soil is rocky and hard, but the
+|grass still grows everywhere, and sometimes it even seems to sprout out of the
+|very rocks.
+|
+
+room mume:10994859
+id 103765
+name Dark Trees
+fingerprint 628798720bc7
+area the Northern Anduin Vale
+light DARK
+terrain FOREST
+coord 511 -32 0
+exit north
+  to 9857
+  exitflag RANDOM
+exit south
+  to 9855
+  exitflag RANDOM
+exit east
+  to 9811
+  exitflag RANDOM
+exit west
+  to 103766
+  exitflag RANDOM
+description
+|Large trees here take on gruesome shapes as they entwine together with their
+|boughs and branches. Strings of grey moss entangle the branches, which only adds
+|to their strange appearance. To the east the dark forest continues, while in the
+|west, south, and north the forest becomes even darker.
+|
+contents
+|A large torch lies here among the dust.
+|The remains of a giant green fungus lie here in a heap of rotting compost.
+|A giant, strange looking green fungus is here, ready to devour you in seconds.
+|
+
+room mume:6702682
+id 103766
+name Dark Trees
+fingerprint f00468a2141d
+area the Northern Anduin Vale
+light DARK
+terrain FOREST
+coord 510 -32 0
+exit north
+  exitflag NO_EXIT
+  exitflag RANDOM
+exit south
+  to 9868
+  exitflag RANDOM
+exit east
+  to 103765
+  exitflag RANDOM
+exit west
+  to 9911
+  exitflag RANDOM
+description
+|The forest grows in an orderly fashion here. The dark trees here look as if
+|someone planted them long ago. However, there is also a lack of decay on these
+|trees. There are no signs of rot here, and no trees are fallen over. The forest
+|floor is devoid of typical life such as mushrooms. The canopy overhead is a mass
+|of huge branches intertwining together to choke out the sky. No sound can be
+|heard in this area, but a pale light can be seen dancing near to the north.
+|
+contents
+|The remains of a dark oak lie here in a heap of rotting compost.
+|A tremendous black oak looms here.
+|
+
+room mume:5786698
+id 103768
+name Dark Trees
+fingerprint 46dae2046ace
+area the Northern Anduin Vale
+light DARK
+terrain FOREST
+coord 509 -31 0
+exit north
+  to 9913
+  exitflag RANDOM
+exit south
+  to 9911
+  exitflag RANDOM
+exit east
+  to 103769
+  exitflag RANDOM
+exit west
+  to 9921
+  exitflag RANDOM
+description
+|Huge black trees grow here almost in a certain chaotic arrangement. Twisted
+|boughs intertwine with one another to block out the sun and sky. The weather is
+|oppressive here, as no breeze can reach this part of the forest. Silence hangs
+|here, as no forest creature settle in these branches. A pale unnatural light can
+|be seen to the east.
+|
+contents
+|A huge black fungus is here, exuding a foul stench.
+|Black roots shift uneasily all around you.
+|A tremendous black oak looms here.
+|
+
+room mume:329608
+id 103769
+name Glade of Darkness
+fingerprint ce49fbe425b3
+area the Northern Anduin Vale
+light DARK
+terrain FOREST
+coord 510 -31 0
+mobflag SUPER_MOB
+exit north
+  to 9865
+  to 103769
+  exitflag SPECIAL
+exit south
+  to 103778
+exit east
+  to 9857
+  to 103769
+  exitflag SPECIAL
+exit west
+  to 103768
+  to 103769
+  exitflag SPECIAL
+description
+|A pale eldritch light shines in this area, its source unknown. The trees which
+|surround this area form a circle here. The huge boughs form a canopy so tight
+|nothing of the sky can be seen. The silence which has been so prevalent in the
+|nearby areas is broken here by soft murmuring from under the forest floor. Some
+|large stones mark this area. There are also some large footprints, which means
+|some immense creature lives here.
+|
+contents
+|The corpse of Eblees is lying here.
+|A small campfire burns here, its low flames giving off only a little light.
+|The shadow of Eblees is floating here.
+|
+
+room mume:16696619
+id 103778
+name A Dark Forest Chapel
+fingerprint 99bdf59e06af
+area the Northern Anduin Vale
+light DARK
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 513 -32 0
+exit north
+  to 103769
+exit east
+  to 103779
+  exitflag NO_MATCH
+description
+|This room seems composed of roots and dirt specifically shaped and molded to fit
+|whomever designed it. The roots have even been shaped to a throne of sorts. The
+|ceiling is composed of roots that have formed the beams of this room. If its
+|creators had intended to mock the dignity of a temple, they have succeeded.
+|
+contents
+|A small campfire burns here, its low flames giving off only a little light.
+|
+
+room mume:10944620
+id 103779
+name The Cloister
+fingerprint 954afb6d7169
+area the Northern Anduin Vale
+light DARK
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 514 -32 0
+loadflag TREASURE
+loadflag ARMOUR
+loadflag WEAPON
+exit west
+  to 103778
+description
+|This is the room in which Eblees presumably sleeps. The roots and tendrils have
+|shaped the room according to the forest priest's wishes. A bed of tendrils and
+|humus lays at one side of the room while a table of roots with strangely shaped
+|chairs sits at another. A stone chest has been set against the foot of the bed.
+|
+contents
+|A broadsword made of a dark metal lies here.
+|A round shield, encrusted with jewels, lies here.
+|A harness, made from leather, lies here.
+|A pair of black padded boots lie on the ground here.
+|A chain mail coif lies here.
+|A short, broad stabbing blade lies here.
+|A fine metal breastplate is on the ground.
+|A two-handed sword is on the ground.
+|A shiny gold ring has been abandoned here.
+|A large piece of plain cloth is on the ground.
+|A soft pouch, made from leather, has been left here.
+|A plain pair of pants are on the ground.
+|A plain leather belt is lying here.
+|There is a water skin lying on the ground.
+|A pair of smooth boots lie on the ground.
+|A plain hood lies on the ground.
+|A sturdy pair of soft leather boots are on the ground.
+|A sturdy pair of rigid leather boots are on the ground.
+|A large sack is on the ground.
+|A sturdy leather backpack has been left here.
+|A weapon sheath has been dropped on the ground here.
+|A leather baldric lies on the ground.
+|A short spear is lying on the ground.
+|A chain mail hauberk is on the ground.
+|A metal helmet is on the ground.
+|A huge, crudely-made spear has been left here.
+|A lovely silver ring has been left here.
+|
+
+room mume:11129825
+id 103780
+name Dark Trees
+fingerprint 4f03c653d55b
+area the Northern Anduin Vale
+light DARK
+terrain FOREST
+coord 511 -30 0
+exit north
+  to 9859
+  exitflag RANDOM
+exit south
+  to 9857
+  exitflag RANDOM
+exit east
+  to 9809
+  exitflag RANDOM
+exit west
+  to 9865
+  exitflag RANDOM
+description
+|The forest here looks ordered, in its darkness. There is only the faintest smell
+|of rot here, and there is a lack of bones and other such forest litter which
+|seems common in the other parts of this forest. The canopy seems to be comprised
+|of only large branches that hang far up overhead.
+|
+contents
+|The remains of a black fungus lie here in a heap of rotting compost.
+|The remains of a black fungus lie here in a heap of rotting compost.
+|
+
+room mume:1953597
+id 103781
+name Dark Trees
+fingerprint 3f7070ae67a1
+area the Northern Anduin Vale
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 510 -34 0
+exit north
+  to 9868
+  exitflag RANDOM
+exit south
+  to 9870
+  exitflag RANDOM
+exit east
+  to 9854
+  exitflag RANDOM
+exit west
+  to 9909
+  exitflag RANDOM
+exit up
+  to 103782
+  exitflag CLIMB
+description
+|Thick strange looking trees of all shapes twist upwards to the darkness of the
+|canopy overhead. One large tree grows here that stands straight and tall in
+|sharp contrast to the chaotic forest that surrounds it. This one tree is also
+|remarkable because it has a much wider base than the other trees here. Gloomy
+|darkness is all that can be seen here.
+|
+
+room mm:103782
+id 103782
+name Within the Forest Canopy
+fingerprint 755bf6fc9422
+terrain FOREST
+coord 513 -34 0
+exit up
+  to 103783
+  exitflag CLIMB
+exit down
+  to 103781
+  exitflag CLIMB
+description
+|The air here is stifling as so many thick branches close in around this tree.
+|Many branches twist and tangle making a tunnel going up and down. Looking down
+|there is darkness of the forest, a musty fetid odour of the forest floor reeks
+|in this direction. In the treetop above, some skylight can be seen.
+|
+
+room mm:103783
+id 103783
+name The Top of a Large Tree
+fingerprint 68f033ae7650
+terrain FOREST
+coord 513 -35 0
+exit down
+  to 103782
+  exitflag CLIMB
+description
+|The forest canopy of Mirkwood opens up into the sky here. It is a sharp contrast
+|of sky and open air, compared to the darkness and shadowed canopy below. Birds,
+|butterflies and clouds can be seen floating in the sky overhead. A breeze
+|catches the other treetops and creates waves with the leaves as if this were
+|only a meadow.
+|
+
+room mume:541274
+id 103784
+name A Deep Hole
+fingerprint a3479a12d980
+area the Northern Anduin Vale
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 513 -40 -1
+mobflag AGGRESSIVE_MOB
+exit up
+  to 9831
+  exitflag DOOR
+description
+|Quickly dug, this hole is much deeper than one can expect from above. The walls
+|below the edge have been carved in, to make the base wider than the entrance.
+|Piles of dirt and rocks have caved in and lie scattered across the uneven floor.
+|Twigs and branches have tumbled down from above, as someone or something crashed
+|through the foliage that once covered this hole and created a blocking layer of
+|dense debris that almost block out all light.
+|
+contents
+|The corpse of a shadowed man is lying here.
+|A black shadow is here, cloaked in malice and dread (glowing).
+|A shadowed man, wielding a scimitar, is here, fighting Jeru.
+|Rawr the Dwarf, wielding an engraved warhammer, is here, fighting a shadowed man.
+|Hildifons the Hobbit (HH), wielding a black runed dagger, is standing here.
+|Jeru the Dwarf, wielding an ornate, steel-shafted warhammer, is here, fighting a shadowed man.
+|Alcion the Elf, wielding a Dunadan blade, is standing here trying to concentrate.
+|Gelmir the Elf, wielding a black runed dagger, is here, fighting a shadowed man.
+|Fantasy the Half-Elf, wielding an engraved broadsword, is here, fighting a shadowed man.
+|
+
+room mume:10389618
+id 103785
+name Very Dense and Dark Forest
+fingerprint 1b3274e8f032
+area the Northern Anduin Vale
+light DARK
+terrain FOREST
+coord 511 -51 0
+loadflag ATTENTION
+mobflag AGGRESSIVE_MOB
+exit north
+  to 9838
+  exitflag RANDOM
+exit south
+  to 9836
+  exitflag RANDOM
+exit east
+  to 9821
+  exitflag RANDOM
+exit west
+  to 9886
+  exitflag RANDOM
+description
+|Darkness prevails here, from the dark leaves on the trees to the blackness of
+|their bark. Even the lighter coloured vegetation looks dark and dreary because
+|it is covered in shadows. The vegetation is still thin enough here to allow a
+|small group to pass. To the east it becomes much more dense and may be
+|impossible to traverse.
+|
+contents
+|Black roots shift uneasily all around you.
+|A tremendous black oak looms here.
+|A large warhorse is standing here, clad in mail.
+|
+
+room mume:11520537
+id 103965
+name An Underground Beach
+fingerprint 623a1f6593fb
+area Eregion
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 358 -164 0
+exit north
+  to 14976
+  exitflag DOOR
+exit west
+  to 103966
+description
+|The crack to the north is quite a squeeze and it leads out into the river
+|Sirannon. The water here is quiet and still, it leads up to a rocky beach. The
+|beach is generally narrow, but in the west end it leads to a deep cavern.
+|
+
+room mume:6317953
+id 103966
+name A Deep Cavern
+fingerprint b0a945ce6b56
+area Eregion
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 357 -164 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 103965
+description
+|The cave ventures deep into the mountainside. Your light cannot fill the whole
+|cavern and there are always dark patches that may hide some danger.
+|
+contents
+|A strange bat-like creature is flitting around.
+|A strange bat-like creature is flitting around.
+|A strange bat-like creature is flitting around.
+|A strange bat-like creature is flitting around.
+|A strange bat-like creature is flitting around.
+|A strange bat-like creature is flitting around.
+|A strange bat-like creature is flitting around.
+|
+
+room mume:9419050
+id 103967
+name Rolling Hills
+fingerprint 681b75e9446d
+area Eregion
+terrain HILLS
+coord 344 -159 0
+exit north
+  to 14880
+exit south
+  to 116175
+exit east
+  to 14878
+exit west
+  to 14852
+description
+|These softly rolling hills provide a good view of the surrounding landscape. To
+|the west, jagged hills dominate the view. Fertile hills, crowned with trees, can
+|be seen to the south. The woods grow more dense to the east, where the trees
+|entirely cover the multitude of hillocks.
+|
+
+room mume:13079868
+id 103968
+name Rising Hill
+fingerprint c30780f776a3
+area Eregion
+sundeath SUNDEATH
+terrain HILLS
+coord 331 -182 0
+exit north
+  to 13222
+exit south
+  to 13076
+exit east
+  to 13079
+exit west
+  to 13081
+description
+|A lazy upward slant continues to the south and east with the tip of the hill
+|some five or six miles away. An apple tree marks the landscape to the west and a
+|burned out hut is north of here. The land appears to be tranquil and signs of
+|elks are clearly visible.
+|
+
+room mume:12187448
+id 103969
+name Underwater in the Festering Lake
+fingerprint 4edf48a95955
+area Eregion
+light DARK
+sundeath NO_SUNDEATH
+terrain UNDERWATER
+coord 360 -161 0
+mobflag SUPER_MOB
+exit south
+  to 103988
+  exitflag GUARDED
+exit up
+  to 14741
+description
+|As you slide below the surface of the murky pool, your vision decreases to the
+|point of barely detecting your hand in front of your face. Light filters in from
+|the surface however, just enough to see a piece of ripped flesh go floating in
+|front of your eyes. Mixtures of animal excrement and decaying organic matter is
+|what gives the pool its murkiness. The water is cool, having just passed through
+|underground rivers, and there is an air of evil here. Long dim shapes sway
+|ominously a few feet away.
+|
+contents
+|The corpse of the kraken is lying here.
+|The corpse of *a Dwarf* is lying here.
+|The remains of a tentacle lie here.
+|The remains of a tentacle lie here.
+|The remains of a tentacle lie here.
+|The remains of a tentacle lie here.
+|The remains of a tentacle lie here.
+|The remains of a tentacle lie here.
+|
+
+room mume:11753316
+id 103988
+name Dark Tranquility
+fingerprint 43c3d5199e6d
+area Eregion
+sundeath NO_SUNDEATH
+terrain UNDERWATER
+coord 360 -162 0
+exit north
+  to 103969
+exit down
+  to 103989
+description
+|The last tremulous gleam reflected by the surface of the lake momentarily dances
+|on the walls of the opening before the darkness swallows everything. The filth
+|that has for long poured inside the mountain has shaped this drifting tunnel.
+|Filled with a calmness, it slithers wide into the mountain. The sharp
+|foundation, which is surrounded by a cold, murky water, emerges each time the
+|tunnel narrows. The silence is unbroken with the exception of softly vibrating
+|debris that briefly stir the viscous excrement at the bottom.
+|
+
+room mume:5230579
+id 103989
+name Turbulent Sludge
+fingerprint d5279ca7e2ba
+area Eregion
+terrain UNDERWATER
+coord 363 -165 0
+exit north
+  exitflag UNMAPPED
+exit south
+  exitflag UNMAPPED
+exit east
+  exitflag UNMAPPED
+exit west
+  exitflag UNMAPPED
+exit up
+  to 103988
+exit down
+  exitflag UNMAPPED
+description
+|The dark subterranean passage contains a liquid as cold and viscous as if it has
+|poured through the mountain since the day it was carved out from the filthy
+|earth. The distinctive currents breaking through the cracked foundation agitate
+|an unnumbered amount of particles that struggle to fit between the sharp and
+|sedimented walls of the cavity. Embedded in a bleary breadth of view, the sludge
+|is accompanied by the constant sound of splattering, making it extremely
+|difficult to perceive the surroundings.
+|
+contents
+|A copper penny lies on the ground.
+|A copper penny lies on the ground.
+|A copper penny lies on the ground.
+|A copper penny lies on the ground.
+|A copper penny lies on the ground.
+|A copper penny lies on the ground.
+|
+
+room mm:103990
+id 103990
+fingerprint 0d9f915e4a54
+terrain UNDERWATER
+coord 361 -168 0
+exit north
+  exitflag UNMAPPED
+exit south
+  exitflag UNMAPPED
+exit east
+  exitflag UNMAPPED
+exit west
+  exitflag UNMAPPED
+exit up
+  exitflag UNMAPPED
+exit down
+  exitflag UNMAPPED
+
+room mm:103992
+id 103992
+fingerprint 0d9f915e4a54
+terrain UNDERWATER
+coord 365 -168 0
+exit north
+  exitflag UNMAPPED
+exit south
+  exitflag UNMAPPED
+exit east
+  exitflag UNMAPPED
+exit west
+  exitflag UNMAPPED
+exit up
+  exitflag UNMAPPED
+exit down
+  exitflag UNMAPPED
+
+room mm:103993
+id 103993
+fingerprint 0d9f915e4a54
+terrain UNDERWATER
+coord 363 -171 0
+exit north
+  exitflag UNMAPPED
+exit south
+  exitflag UNMAPPED
+exit east
+  exitflag UNMAPPED
+exit west
+  exitflag UNMAPPED
+exit up
+  exitflag UNMAPPED
+exit down
+  exitflag UNMAPPED
+
+room mm:103994
+id 103994
+fingerprint 0d9f915e4a54
+terrain UNDERWATER
+coord 363 -168 0
+exit north
+  exitflag UNMAPPED
+exit south
+  exitflag UNMAPPED
+exit east
+  exitflag UNMAPPED
+exit west
+  exitflag UNMAPPED
+exit up
+  exitflag UNMAPPED
+exit down
+  exitflag UNMAPPED
+
+room mm:103995
+id 103995
+fingerprint 0d9f915e4a54
+terrain UNDERWATER
+coord 361 -171 0
+exit north
+  exitflag UNMAPPED
+exit south
+  exitflag UNMAPPED
+exit east
+  exitflag UNMAPPED
+exit west
+  exitflag UNMAPPED
+exit up
+  exitflag UNMAPPED
+exit down
+  exitflag UNMAPPED
+
+room mm:103996
+id 103996
+fingerprint 0d9f915e4a54
+terrain UNDERWATER
+coord 361 -165 0
+exit north
+  exitflag UNMAPPED
+exit south
+  exitflag UNMAPPED
+exit east
+  exitflag UNMAPPED
+exit west
+  exitflag UNMAPPED
+exit up
+  exitflag UNMAPPED
+exit down
+  exitflag UNMAPPED
+
+room mm:103997
+id 103997
+fingerprint 0d9f915e4a54
+terrain UNDERWATER
+coord 365 -171 0
+exit north
+  exitflag UNMAPPED
+exit south
+  exitflag UNMAPPED
+exit east
+  exitflag UNMAPPED
+exit west
+  exitflag UNMAPPED
+exit up
+  exitflag UNMAPPED
+exit down
+  exitflag UNMAPPED

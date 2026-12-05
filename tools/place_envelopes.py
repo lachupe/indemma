@@ -142,11 +142,6 @@ HAND = {
     },
 }
 
-COORD_RE = re.compile(r'<coord x="(-?\d+)" y="(-?\d+)" z="(-?\d+)"')
-EXIT_RE = re.compile(r'<exit dir="(\w+)">(.*?)</exit>', re.S)
-ROOM_RE = re.compile(r'<room id="(\d+)"([^>]*)>(.*?)</room>', re.S)
-SERVER_RE = re.compile(r'server_id="(\d+)"')
-DESC_RE = re.compile(r'<description>(.*?)</description>', re.S)
 
 
 def fold(text):
@@ -156,22 +151,19 @@ def fold(text):
 def load_map(path, wanted=None):
     """{map id: {"key": overlay key or "", "text": the room's words folded, "cell": (x, y, z), "exits": {direction:
     (to, door)}}} for the rooms wanted (all when None)."""
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from bake import mapxml
     rooms = {}
-    with open(path, encoding='utf-8') as handle:
-        data = handle.read()
-    for match in ROOM_RE.finditer(data):
-        id = int(match.group(1))
+    for r in mapxml.rooms_of(path):
+        id = int(r.id)
         if wanted is not None and id not in wanted:
             continue
-        server = SERVER_RE.search(match.group(2))
-        desc = DESC_RE.search(match.group(3))
-        coord = COORD_RE.search(match.group(3))
         exits = {}
-        for way in EXIT_RE.finditer(match.group(3)):
-            to = re.search(r'<to>(\d+)</to>', way.group(2))
-            exits[way.group(1)] = (int(to.group(1)) if to else None, 'DOOR' in way.group(2))
-        rooms[id] = {'key': 'mume:%s' % server.group(1) if server else '', 'text': fold(desc.group(1)) if desc else '',
-                     'cell': tuple(int(v) for v in coord.groups()) if coord else None, 'exits': exits}
+        for way in r.exits:
+            to = next((t for t in way.to if t.isdigit()), None)
+            exits[way.dir] = (int(to) if to else None, 'DOOR' in way.flags or 'DOOR' in way.doorflags)
+        rooms[id] = {'key': 'mume:%s' % r.server if r.server else '', 'text': fold(r.desc) if r.desc else '',
+                     'cell': (r.x, r.y, r.z), 'exits': exits}
     return rooms
 
 

@@ -1,47 +1,6 @@
 class_name LayoutPipeline
 extends RefCounted
 
-# One map laid out in the game's order, from any thread (docs/current/architecture.md, "Core services"). The order is
-# MapExplorer.begin_load()'s loader thread, step for step: the map read; the overlay's stack; the land (a
-# WorldSurface, read once and kept for the next map); the bridges set at their banks (MapLayout.find_decks()) and the
-# rooms stood on the land where it fits the map; the local spaces (SpaceRulesLoad.for_load(): found.json's or
-# SpaceRulesLoad.derive()'s, then MapLayout.apply_spaces());
-# the rooms of the spaces' frames raised off their level (SpaceElevation.solve(): the world's own frame stands on the grid, GroundHeight); the exits drawn as paths (PathRules.find_all()); the water's way (WaterFlow.field()); the hand's changes checked; then the
-# ground's input where the caller asks for it (Options.ground_prep: GroundModel.prepare(), the roads' offsets of level
-# 0 and the level's table, LayoutResult.ground), which a relayout's caller asks for only where the ground kept would be
-# made whole again. The game
-# kept five copies of that order in src/, seven in tools/ and more in the tests, and they had drifted apart (the
-# editor's relayouts set no decks, map_report stands no room on the land and raises none): they move onto this one in
-# packages 1.4b to 1.4d, and until then this file is additive and has no callers but its test.
-#
-# load() and relayout() touch no Node and no static but the caches their callees already guard, so they run on the
-# loader thread. With Options.parallel (package 1.11) they hand the independent parts to WorkerThreadPool and wait for
-# them before the stage after: so the thread running them blocks, which is the loader's in the game and the main thread
-# only in tests and tools. The workers take what they read as it stands and touch no Node, no resolve(), no
-# side_facts() and no static (MapCatalogue.read_chunks(), MapElevation's Solver.read_all(), _prepare_ground()).
-# The ground layer sits above this one, so this file names none of it: the ground's input is made by the caller's
-# Options.ground_prep and kept here as a plain RefCounted (LayoutResult.ground), as the overlay's seeding is given.
-# commit() is the one step that must run on the main thread, since MapLayout.seat_vertical() moves the spaces of the
-# layout the window draws. Where the ways up and down stand, which it asks RoomWays, load() works out ahead when asked
-# (Options.prepare_vertical, package 1.12b), on its own thread after the pool's work: the caches that fills are kept by
-# map behind locks, and the rule files and RegExes are made beforehand by warm(), on the thread that starts the
-# loader. relayout() does the same for its new layout (package 1.12c), which is not the catalogue's while it runs: the
-# ways are asked of that layout by name (MapLayout.prepare_vertical()'s `on`), never of catalogue.layout. fingerprint() says in one string where every room and space stands, so
-# that a tool, a test or a bisect can tell two layouts apart without a scene.
-#
-# Where this departs from the plan's interface, and why:
-# - `Options.surface` and `LayoutResult.surface` are typed by WorldSurface's script (WorldSurfaceScript): it has no
-#   class_name. The result carries the surface load() used, read or kept, since the caller keeps it for the next map
-#   as begin_load()'s result does ("surface").
-# - `LayoutResult.rules` holds the SpaceRules the spaces were laid out from: map_report prints their source.
-# - `Options.progress` is a StartupMonitor, the API as it is (begin, count, end, skip, fail), with the loader's stage
-#   ids, until core/progress.gd exists. load() does not call its start_run(), which belongs to the main thread.
-# - `overlay_paths` empty means MapOverlay.stack(opts.edited_path), the loader's own stack; the last layer is the
-#   edited one only when `edited_path` is set, as begin_load() passes `not visual_path.is_empty()`.
-# - relayout() lays out on a new MapLayout of the catalogue, as take_overlay_laid_out() and the editor's worker do,
-#   sharing the caches, the counts of changes and the land of `share_from` (the catalogue's layout when null); it
-#   reads no WorldSurface. commit() makes that layout the catalogue's before seating the vertical spaces, which
-#   seat_vertical() refuses on any other layout; after load() the two are one already.
 
 const MapElevationScript = preload("res://src/shared/map/height/map_elevation.gd")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
@@ -92,11 +51,6 @@ class Options:
 	## Whether the hand's spaces and positions are laid over the rules' spaces; without them the rules alone are laid
 	## out (find_spaces --rules).
 	var hand_spaces: bool = true
-	## Whether the independent parts run on WorkerThreadPool's threads, joined before the stage after them (package
-	## 1.11): the map read in chunks (MapCatalogue.read_chunks()), the land read beside it, the words of the raised
-	## pairs (MapElevation's Solver.read_all()), and load()'s ground's input beside the water and the hand's checks. The
-	## result is the same either way (tests/layout_pipeline_smoke.gd); off, everything runs on the calling thread, for
-	## that check and for debugging. Serial anyway where the caller is itself a pool task (FanOut.may_fan_out()).
 	var parallel: bool = true
 	## What makes the ground's input (LayoutResult.ground) from a laid-out result: func(LayoutResult) -> RefCounted,
 	## the caller's to give -- GroundModel.prepare, which this layer may not name --; empty, no ground's input is made
@@ -197,7 +151,7 @@ static func load(map_path: String, overlay_paths: Array[String], opts: Options =
 	var counter: Callable = Callable()
 	if progress != null:
 		counter = func(read: int) -> void: progress.count("map", read)
-	var read: bool = true if parsed != null else catalogue.load_xml(map_path, counter, parallel)
+	var read: bool = true if parsed != null else catalogue.load_map(map_path, counter, parallel)
 	# The map laid out as the game lays it: its ways up and down are the bake's records (WayRecords.applies()).
 	WayRecords.mark_laid(catalogue)
 	if read and parsed == null and shared_parse():

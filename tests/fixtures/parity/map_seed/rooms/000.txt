@@ -1,0 +1,47 @@
+room mume:8494939
+id 3
+name Vig's "Shop" & Forge
+fingerprint e714b6ccaf4e
+area the Blue Mountains
+align NEUTRAL
+terrain CITY
+coord 25 -35 0
+mobflag SHOP
+mobflag QUEST_MOB
+exit north
+  doorname stone panel
+  to 4
+  doorflag HIDDEN
+  doorflag NO_PICK
+  exitflag DOOR
+  exitflag DAMAGE
+  door_kept FIX.927: the brush lets you in, not out (made up)
+exit east
+  to 1004
+  to 4
+exit west
+  exitflag NO_EXIT
+exit up
+exit unknown
+  to 4
+description
+|This dim tunnel is <unfinished>,
+|  indented here,
+|
+|and after an empty line.
+|
+contents
+|A notice.
+|
+note drink water -> dream
+
+room mm:4
+id 4
+name
+terrain FIELD
+coord 26 -35 -1
+sundeath NO_SUNDEATH
+exit south
+  to 3
+  exitflag DOOR
+description One line, no break

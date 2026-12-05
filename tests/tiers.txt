@@ -737,6 +737,7 @@ way_openings_smoke fast
 hand_parity_smoke fast
 way_object_smoke fast
 sky_parity_smoke fast
+map_seed_smoke fast
 folk_sizes_smoke fast
 way_sides_smoke fast
 building_front_row_smoke fast

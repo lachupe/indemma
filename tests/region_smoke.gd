@@ -22,7 +22,7 @@ func run() -> void:
 		return
 
 	var catalogue := MapCatalogue.new()
-	if not catalogue.load_xml(map_path):
+	if not catalogue.load_map(map_path):
 		check(false, catalogue.error)
 		end_test(1)
 		return

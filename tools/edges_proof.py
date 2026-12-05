@@ -25,7 +25,6 @@ import shutil
 import subprocess
 import sys
 import time
-from xml.sax.saxutils import escape
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -128,25 +127,26 @@ def report(moved, limit=40):
 
 
 def edited_map(src, dst, edit):
-    with open(src, encoding="utf-8") as handle:
-        text = handle.read()
-    new = edit(text)
-    if new == text:
+    from bake import map_seed
+    seed = map_seed.read(src)
+    if not edit(seed):
         raise SystemExit("edges_proof: the edit changed nothing in %s" % src)
-    with open(dst, "w", encoding="utf-8") as handle:
-        handle.write(new)
+    map_seed.write(dst, seed)
     return dst
 
 
-def room_block(text, room):
-    start = text.index('<room id="%s"' % room)
-    return start, text.index("</room>", start)
+def _set(room, tag, fn):
+    for n, (t, v) in enumerate(room.items):
+        if t == tag:
+            new = fn(v)
+            room.items[n] = (t, new)
+            return new != v
+    return False
 
 
-def move_north(text):
-    start, end = room_block(text, MOVED)
-    block = re.sub(r'(<coord x="-?\d+" y=")(-?\d+)', lambda m: m.group(1) + str(int(m.group(2)) + 1), text[start:end], count=1)
-    return text[:start] + block + text[end:]
+def move_north(seed):
+    room = seed.by_id()[int(MOVED)]
+    return _set(room, "coord", lambda c: "%s %d %s" % (c.split(" ")[0], int(c.split(" ")[1]) + 1, c.split(" ")[2]))
 
 
 def word_doors(table):
@@ -159,13 +159,8 @@ def word_doors(table):
 
 
 def drop_sentence(room, sentence):
-    def edit(text):
-        start, end = room_block(text, room)
-        block = text[start:end]
-        for form in (sentence, escape(sentence), escape(sentence, {'"': "&quot;", "'": "&apos;"})):
-            if form in block:
-                return text[:start] + block.replace(form, "", 1) + text[end:]
-        return text
+    def edit(seed):
+        return _set(seed.by_id()[int(room)], "description", lambda text: text.replace(sentence, "", 1))
     return edit
 
 
@@ -199,7 +194,7 @@ def main(argv=None):
             say("PROOF cold: the step failed (exit %d)" % code)
             return 1
 
-    moved_map = edited_map(base_map, os.path.join(work, "moved.xml"), move_north) if wanted & {"2", "4"} else None
+    moved_map = edited_map(base_map, os.path.join(work, "moved"), move_north) if wanted & {"2", "4"} else None
     if "2" in wanted:
         moved_emit = emit(work, "moved", moved_map, a.reuse)
         inc_store = os.path.join(work, "inc-moved.sqlite")
@@ -215,7 +210,7 @@ def main(argv=None):
         base_table = json.loads(edge_pieces.ungz(read(base_export)))
         tries = 0
         for face, room, sentence in word_doors(base_table):
-            words_map = edited_map(base_map, os.path.join(work, "words.xml"), drop_sentence(room, sentence))
+            words_map = edited_map(base_map, os.path.join(work, "words"), drop_sentence(room, sentence))
             words_emit = emit(work, "words", words_map, a.reuse and tries == 0)
             new_door = json.loads(edge_pieces.ungz(read(words_emit)))["doors"].get(face)
             if new_door != base_table["doors"][face]:

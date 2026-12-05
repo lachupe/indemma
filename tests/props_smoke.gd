@@ -2227,7 +2227,7 @@ func check_boat_placement() -> void:
 ## The whole map: coverage, restraint, and the rooms the rules were written against.
 func check_real_map(map_path: String) -> void:
 	var catalogue := MapCatalogue.new()
-	if not catalogue.load_xml(map_path):
+	if not catalogue.load_map(map_path):
 		check(false, catalogue.error)
 		return
 	# The land, as the game stands the map on it, where it was made for this map: a boat afloat may lie on the world's

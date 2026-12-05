@@ -228,14 +228,14 @@ func say(line: String) -> void:
 ## once a tool (a refresh's run, bake-input and status share the parse): a later call for the same file takes a sibling
 ## of that catalogue (MapCatalogue.sibling(), a layout of its own over the same rooms), the layers read again.
 func load_map(map_path: String) -> String:
-	if map_path.is_empty() or not FileAccess.file_exists(map_path):
+	if map_path.is_empty() or not MapSeed.is_seed(map_path):
 		return "found needs --map=<the MMapper XML map>%s" % ("" if map_path.is_empty() else "; not found: " + map_path)
 	if _parsed != null and _parsed_path == map_path:
 		catalogue = _parsed.sibling()
 	else:
 		var started: int = Time.get_ticks_msec()
 		catalogue = MapCatalogue.new()
-		if not catalogue.load_xml(map_path):
+		if not catalogue.load_map(map_path):
 			return catalogue.error
 		_parsed = catalogue
 		_parsed_path = map_path
@@ -1141,7 +1141,7 @@ func decide(verb: String, words: PackedStringArray, options: Dictionary) -> Dict
 ## `land`: see the header. The placement answers searched on the bake folder's land from found.json's spaces and moves, checked
 ## against their stored form, written as found_land.json into that folder. found.json is read, never written.
 func land(map_path: String) -> Dictionary:
-	if map_path.is_empty() or not FileAccess.file_exists(map_path):
+	if map_path.is_empty() or not MapSeed.is_seed(map_path):
 		return failure("found land needs --map=<the MMapper XML map>%s" % ("" if map_path.is_empty() else "; not found: " + map_path))
 	var errors: Array[String] = []
 	var stored: Dictionary = FoundLayer.read(found_path, errors)
@@ -1241,7 +1241,7 @@ func bake_layout(map_path: String) -> LayoutPipeline.LayoutResult:
 
 ## `bake-input`: see the header. The answer's text is the file's bytes when --out is given.
 func bake_input(map_path: String, out: String, facts: String = "", census_file: String = "") -> Dictionary:
-	if map_path.is_empty() or not FileAccess.file_exists(map_path):
+	if map_path.is_empty() or not MapSeed.is_seed(map_path):
 		return failure("found bake-input needs --map=<the MMapper XML map>%s" % ("" if map_path.is_empty() else "; not found: " + map_path))
 	var errors: Array[String] = []
 	var stored: Dictionary = FoundLayer.read(found_path, errors)

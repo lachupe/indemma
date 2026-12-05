@@ -51,7 +51,7 @@ func run() -> void:
 	schema_kinds.sort()
 	check(kinds == schema_kinds, "RoomLamps draws every kind the schema allows: %s vs %s" % [kinds, schema_kinds])
 	var map := MapCatalogue.new()
-	check(map.load_xml(map_path), map.error)
+	check(map.load_map(map_path), map.error)
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, MapOverlay.DEFAULTS, map), "The overlay loads: " + overlay.error)
 	map.layout.apply_spaces(overlay.spaces())

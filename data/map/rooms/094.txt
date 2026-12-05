@@ -1,0 +1,30 @@
+room mume:16373578
+id 94997
+name Durin's Chimney
+fingerprint 7ca4a849b25b
+area Moria
+light DARK
+sundeath NO_SUNDEATH
+terrain ROAD
+coord 104 -236 0
+exit north
+  doorname stairway
+  to 38003
+  doorflag HIDDEN
+  exitflag DOOR
+exit south
+  to 37896
+  exitflag ROAD
+exit west
+  to 37895
+  exitflag ROAD
+description
+|A narrow ledge, flanking the smooth, almost vertical, eastern wall of a
+|seemingly endless abyss, suddenly enlarges as it reaches its northern end.
+|Though the ledge was undoubtedly carved by the Dwarves to connect Hwain's Way to
+|another eastbound tunnel originating here, its purpose has not been fulfilled
+|for many and many years: either an earthquake or the destructiveness of Moria's
+|Goblins caused the eastern tunnel to collapse after a few meters. The bridge
+|connecting the collapsed tunnel to the other side of Durin's Chimney, on the
+|other hand, still stands in its place.
+|
