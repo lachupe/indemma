@@ -355,6 +355,32 @@ Slice w7a (Cities worker, 2026-12-05, wide7/cities-ways): KitFace.way_piece() th
   PortalIcon's own arch, legend_house (no doorway segment). Runtime walls still take the family's pack and are dressed (walls, not ways).
 - Needs the edge bake (kit_face.gd) for the void doorways; an edge file baked before it gives a void way no doorway (kit_edge() then lays none).
 
+Slice r8a (Cities worker, 2026-12-05, wide8/cities-ways): the Fable review's follow-ups 1, 2, 3, 8 (storage/coordinator/FABLE-REVIEW-fixes-1205.md §1).
+- (1) KitFace.doorway() decides the doorless arch alone: a doorway prop with no door is a bare gap first (before a mouth and an open archway, the
+  order the bake laid through doorless()); bake/side_kits.py doorless() returns the edge's doorway as it is (no arch branch, no fallback for old
+  edge files). tests: test_side_kit_t2.py DoorlessReadsTheEdge (every case), edge_kinds_smoke.gd doorway_owner() (the decisions).
+- (2) The game reads the baked annotation: EdgeWay.from_dict() keeps KitFace.ANNOTATED (`kit_facts`, `doorway` above all); KitFace.side_record()
+  reads it as it is. A record made live (overlay stamp moved by a hand edit or a find; a made map with no table) is annotated once per edge object
+  (its facts must follow the live overlay; memo on the object). MapRoomView.side_record() keeps it per side for the build; way_answer() and
+  open_arch_kit() are deleted (were up to 3 full two-face evaluations a side, uncached).
+- (3) One chooser of the piece: build_cave_boundary() stands the edge's doorway (MapRoomView.side_doorway()); CaveKit.segments(opening, piece, wide)
+  only lays the side out round it; a way that climbs through a kit wall takes KitFace.climb_doorway() (doorway() as a mouth with no door or prop);
+  doorway() returns `of` (the piece whose file it is) and a file for "client". The room's own kit sides now stand what the bake stands (an open way
+  through an elven kit: its archway, as the bake has; no more RoomArches.elven_open() gate in the room's builder). WayOpenings.choose() stays: it
+  picks the way kit's piece (way_arch, way_mouth...) for a wall with NO kit, a different fact. door_mesh() chose the look's face again (cave,
+  building first) where way_piece() took face a: deleted; way_piece() orders faces by cause (KitFace.by_cause()).
+- (8) One pack rule: KitFace.face_pack(); annotate() writes each face's `pack`; way_piece() asks face_pack(); side_kits.own_module() reads the face's
+  `pack`, else the kit's base pack (the kit's stand-in for a slot it lacks), else NoKit.
+- Forbids by shape in facts.json wall.wears only (OTHER_COPIES deleted from the test: one list, tests/test_fact_owners.py holds it), each code-only
+  (`^[^#]*`): KitFace/CaveKit .way_piece/.doorway/.mouth_piece( outside kit_face.gd, a gate file built (`%s/gate`, `+ "/gate"`, WAY_FILES[),
+  ResourceLoader.exists(CaveRule.ROOT, CaveRule.FAMILIES[ / .get(, `return ... PACKS[family]`, `.update(piece=`, a doorway written after the edge
+  bake (known: bake/gem_fronts.py blanks a gem-fronted way's doorway: a follow-up moves that rule into doorway()), sk.use(.
+- Needs the edge bake: an edges file baked before r8a has no face `pack` (own_module() stops on a pack-less worked face with no kit) and no
+  doorway `of` (the room's kit sides then stand no arch).
+- Left (ticket-worthy): KitFace.doorway() stands the kit's arch in every open way through an elven kit (S4b B11b) while DoorLook.elven_open() (the
+  user's Q3 rule: none over water, where the words say "open to", on a wide street, outside a city only an exit's) decides edge.arch: two rules
+  on whether an elven open way has its archway.
+
 ## Decisions
 
 - 2026-12-04, the Coordinator, under the standing rule "two storeys keep their own walls": where two rooms stand on one rectangle a storey
