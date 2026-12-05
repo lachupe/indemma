@@ -3,7 +3,7 @@
 FORBIDS the unnamed way: a `_process` / `_physics_process` whose body opens no
 `FrameBudget.begin(` scope. Unnamed main-thread time shows up as one lump
 ("nodes.other") in the long-frame log (PERF.53). No allowlist: every file in
-src/runtime can open a scope. (src/shared is out of scope: layer rules.)
+src/runtime but the two in EXEMPT opens one. (src/shared is out of scope: layer rules.)
 """
 import re
 import unittest
@@ -12,7 +12,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 # The launcher is its own tiny export (launcher.pck, tests/test_launcher_export.py): FrameBudget would drag its whole
 # class chain into it, and the launcher window draws no game frame, so it is the one file left unscoped.
-EXEMPT = {"src/runtime/launcher/launcher_window.gd"}
+# FrameMarks are the nodes phase's bounds themselves: the first one starts the frame (FrameBudget.mark_nodes_begin() rolls
+# it), so a scope round it would open in one frame and close in the next.
+EXEMPT = {"src/runtime/launcher/launcher_window.gd", "src/runtime/core/frame_marks.gd"}
 HEAD = re.compile(r"^func (_process|_physics_process)\(")
 
 
