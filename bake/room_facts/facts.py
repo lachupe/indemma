@@ -29,10 +29,6 @@ def exit_of(w, rid, direction, entry):
     targets = c.targets(rid, direction)
     return {
         "visible": p.visible_exit(entry),
-        "secret": p.secret_door(entry),
-        "seamless": p.seamless_door(entry),
-        "delayed": p.delayed_door(entry),
-        "label": p.door_label(w, rid, direction, entry),
         "door_name": p.door_name(w, rid, direction),
         "target": target,
         "tied": p.step_tied(w, rid, direction),

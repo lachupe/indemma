@@ -49,7 +49,6 @@ EXIT_FLAG_WORDS = (("CLIMB", "climb"), ("RANDOM", "random"), ("SPECIAL", "specia
 DOOR_FLAG_WORDS = (("HIDDEN", "hidden"), ("NEED_KEY", "needkey"), ("NO_BLOCK", "noblock"), ("NO_BREAK", "nobreak"), ("NO_PICK", "nopick"),
                    ("NO_BASH", "nobash"), ("DELAYED", "delayed"), ("ACTION", "action"), ("CALLABLE", "callable"), ("KNOCKABLE", "knockable"),
                    ("MAGIC", "magic"))
-SEAMLESS_DOOR = ("NO_BLOCK", "NO_BREAK", "NO_PICK")
 
 
 def terrain(w, rid, fallback=""):
@@ -674,13 +673,6 @@ def exit_manner(entry):
     return "climb" if climb else ""
 
 
-def seamless_door(entry):
-    flags = entry.get("flags_both", entry.get("door_flags", []))
-    return all(flag in flags for flag in SEAMLESS_DOOR)
-
-
-def delayed_door(entry):
-    return "DELAYED" in entry.get("flags_both", entry.get("door_flags", []))
 
 
 def door_name(w, rid, direction):
@@ -697,12 +689,6 @@ def door_name(w, rid, direction):
             return str(reverse["door_name"])
     return ""
 
-
-def door_label(w, rid, direction, entry):
-    name = str(entry.get("door_name", "")) or door_name(w, rid, direction)
-    if not name or not secret_door(entry):
-        return name
-    return "◇ " + name
 
 
 def one_way(w, rid, direction, target):
