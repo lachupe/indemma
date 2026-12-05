@@ -1449,7 +1449,13 @@ func progress() -> Dictionary:
 		"piece": _piece, "piece_ms": Time.get_ticks_msec() - _wait_since_ms if waiting else 0, "capped": capped,
 		"counted": false, "pipelines": pipelines_all(), "cold": cold or _cold_so_far(), "holding": holding_view()}
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"render.shader_warmup")
+	process_frame_work(_delta)
+	FrameBudget.end(&"render.shader_warmup")
+
+func process_frame_work(_delta: float) -> void:
 	var began: int = Time.get_ticks_usec()
 	var frame_ms: float = (began - _last_usec) / 1000.0
 	_last_usec = began

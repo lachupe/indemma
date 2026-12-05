@@ -227,7 +227,13 @@ func pump() -> void:
 		raise(spec, fighting)
 	pending = kept
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"world.social_director")
+	process_frame_work(delta)
+	FrameBudget.end(&"world.social_director")
+
+func process_frame_work(delta: float) -> void:
 	advance(delta)
 
 ## Moves the clock on and raises what may be raised now.

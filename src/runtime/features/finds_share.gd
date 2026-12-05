@@ -435,7 +435,13 @@ func pictures() -> Array[String]:
 	files.sort()
 	return files
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"features.finds_share")
+	process_frame_work(delta)
+	FrameBudget.end(&"features.finds_share")
+
+func process_frame_work(delta: float) -> void:
 	offer_when_quiet()
 	if not enabled or not busy.is_empty():
 		return

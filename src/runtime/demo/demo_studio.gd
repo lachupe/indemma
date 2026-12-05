@@ -113,7 +113,13 @@ func go_to(id: String) -> bool:
 	app.flash(str(DemoStage.kind_of(id).get("label", id)))
 	return true
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"demo.demo_studio")
+	process_frame_work(_delta)
+	FrameBudget.end(&"demo.demo_studio")
+
+func process_frame_work(_delta: float) -> void:
 	# The Overlay menu's "Default overlay" points the explorer at the game's file; the studio never edits it.
 	if app.catalogue != null and not app.loading and str(app.overlay_path) == OverlaySchema.GAME_OVERLAY:
 		app.flash("The studio keeps its props in its own file; back to " + overlay)

@@ -136,7 +136,13 @@ func default_spot(keyword: String) -> Variant:
 		return null
 	return camera.unproject_position(head)
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"hud.group_asks")
+	process_frame_work(_delta)
+	FrameBudget.end(&"hud.group_asks")
+
+func process_frame_work(_delta: float) -> void:
 	place()
 
 ## Lays both out for this frame.

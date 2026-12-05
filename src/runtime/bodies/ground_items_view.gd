@@ -417,7 +417,13 @@ func place_icons(row_node: Node3D, picked: Array[Dictionary]) -> void:
 		row_node.add_child(icon)
 	row_node.visible = not picked.is_empty()
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"bodies.ground_items_view")
+	process_frame_work(_delta)
+	FrameBudget.end(&"bodies.ground_items_view")
+
+func process_frame_work(_delta: float) -> void:
 	settle()
 	var camera: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
 	if camera == null:

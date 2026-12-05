@@ -16,6 +16,7 @@ extends "res://tests/test_support.gd"
 #         A mirrored wall look keeps its front faces, built in code with no index or a model (FIX.516).
 #   inside  (MAPEDIT.971) a kit edge the header lists `inside_only` (a building model's kit wall) shows only while the body stands in one of
 #         its building's rooms, built or followed on a room change, and never fades while hidden.
+#   worker  (PERF.14) a worker poses a tile (SideDraw.pose_tile()) exactly as the main thread does, from the main thread's job.
 #
 #   ./run.sh --headless --script tests/side_draw_smoke.gd
 
@@ -135,6 +136,7 @@ func run() -> void:
 			inside = inside and pose.origin.is_finite() and pose.origin.x >= -1.0 and pose.origin.x <= SidePieces.TILE + 1.0 \
 				and pose.origin.z <= 1.0 and pose.origin.z >= -SidePieces.TILE - 1.0 and pose.basis.get_scale().is_finite() and pose.basis.get_scale().y > 0.0
 	check(inside, "every pose is finite and stands in its tile")
+	check_worker_pose(draw, SideDraw.key_of(best))
 	draw.free()
 	# Discovery: a piece shows only where one of its edge's rooms is drawn; discovering a room rebuilds only the tiles it changes.
 	var pick: int = -1
@@ -199,6 +201,28 @@ func run() -> void:
 ## same record set as a fresh full recompute, does not replace an unrelated tile, and ignores sight revisions while Discovery mode is off.
 ## FIX.505: what the bake keeps far is never hidden at a distance: every such small piece of the tile stands in a layer with no visibility range,
 ## and no layer key a closing piece can take has a hide distance.
+## PERF.14: a worker poses a tile as the main thread does (SideDraw.pose_tile() on the tile's job, SideDraw.tile_job()): the same layers,
+## parts, instance buffers and far-level bias; a built tile's job misses no facts (SideDraw.learn()).
+func check_worker_pose(draw: SideDraw, tile: Vector4i) -> void:
+	var job: Dictionary = draw.tile_job(tile)
+	var here: Dictionary = SideDraw.pose_tile(job)
+	check((here["missing"] as PackedStringArray).is_empty(), "a built tile's job misses no mesh facts (%s)" % [here["missing"]])
+	var there: Array = [{}]
+	var task: int = WorkerThreadPool.add_task(func() -> void: there[0] = SideDraw.pose_tile(job))
+	WorkerThreadPool.wait_for_task_completion(task)
+	var theirs: Dictionary = there[0]
+	var same: bool = theirs.has("layers") and (theirs["layers"] as Dictionary).keys() == (here["layers"] as Dictionary).keys()
+	if same:
+		for key: String in here["layers"]:
+			var mine: Dictionary = here["layers"][key]["parts"]
+			var other: Dictionary = theirs["layers"][key]["parts"]
+			same = same and mine.keys() == other.keys()
+			for part: Vector2i in mine:
+				same = same and other.has(part) and mine[part][0] == other[part][0] and int(mine[part][1]) == int(other[part][1]) \
+					and is_equal_approx(float(mine[part][2]), float(other[part][2]))
+	same = same and theirs["bank"] == here["bank"]
+	check(same and not (here["layers"] as Dictionary).is_empty(), "a worker poses the tile, its bank too, as the main thread does (%d layers)" % (here["layers"] as Dictionary).size())
+
 func check_closing_unhidden(node: Node3D, closing: int) -> void:
 	for mesh_name: String in SideDraw.SMALL:
 		check(SideDraw.range_of(mesh_name + SideDraw.CLOSING) == 0.0, "a closing %s has no hide distance" % mesh_name)

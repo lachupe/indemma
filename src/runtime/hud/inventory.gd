@@ -1299,7 +1299,13 @@ func refresh_status() -> void:
 	elif window.status.text == OBSERVING or window.status.text == OFFLINE:
 		window.say("")
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"hud.inventory")
+	process_frame_work(_delta)
+	FrameBudget.end(&"hud.inventory")
+
+func process_frame_work(_delta: float) -> void:
 	if ctx == null:
 		return
 	window.show_operation(operations.active, maxi(0, operations.steps_total - operations.steps_done - 1))

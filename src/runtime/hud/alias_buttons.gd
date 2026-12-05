@@ -106,7 +106,13 @@ func _init() -> void:
 	menu.id_pressed.connect(choose)
 	add_child(menu)
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"hud.alias_buttons")
+	process_frame_work(_delta)
+	FrameBudget.end(&"hud.alias_buttons")
+
+func process_frame_work(_delta: float) -> void:
 	refresh()
 
 ## The buttons as the profiles say now; rebuilt only when they changed.
