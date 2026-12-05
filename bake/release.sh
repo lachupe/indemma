@@ -26,8 +26,9 @@
 #               bake against the planner's file, which went with that folder)
 #
 # The piece store (FEAT.517): every release runs on the checkout's bake store (bake/store.py store_path(), MUME_BAKE_STORE): each step's
-# files put as pieces (bake/bake_store_driver.py), the tiled steps, the side keys and the solves' stored states computed again only where
-# what they read changed (world_bake --tile-pieces). BAKE_STORE_WRAP=0 bakes without the store (every tile solved, cold solves).
+# files put as pieces (bake/bake_store_driver.py), the tiled steps and the side keys computed again only where what they read changed
+# (world_bake --tile-pieces). Every global solve starts clean (the user: "we always start clean, from clean inputs"; never --solve-states).
+# BAKE_STORE_WRAP=0 bakes without the store (every tile solved).
 #
 # The incremental start (FEAT.163 step 2). Where DIR (data/world) holds a bake whose manifest key a keep folder names, the run
 # continues in that folder: steps 2-3 run again (a minute) and their outputs are held by content; bake/stale.py plan compares
@@ -351,7 +352,7 @@ bake_command() {  # bake_command TIER [extra recipe.py options]: the bake's argv
     ${readings[0]:+"--readings=${readings[0]}"} "--resume=$work/surface" "$@")
 }
 # FEAT.517 (the reshaping's final merge): under the store (on unless BAKE_STORE_WRAP=0) the tiled steps are pieces (bake/tile_keep.py --tile-pieces): the
-# surface's tiles and passes, both stages' planes and paint tiles, the side pieces' keys and the solves' stored states are computed again
+# surface's tiles and passes, both stages' planes and paint tiles and the side pieces' keys are computed again
 # only where what they read changed; without the store every tile is solved (the FEAT.163 keep folders, touched area and seal are gone)
 # (bake-speed 12-03: stage 1 reads the desolation record of the folder stage 2 bakes into, --world: one record, the same ridges in both stages,
 # so that --surface-resume hits; before, stage 1 read none and stage 2 the release's, and every release solved the surface twice)
