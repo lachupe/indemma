@@ -62,6 +62,12 @@ static func targets(entry: Dictionary, rooms: Dictionary) -> Array[String]:
 			result.append(str(target))
 	return result
 
+## The rooms exit `direction` of room `id` leads to (targets() of its entry): what MapCatalogue.targets() and MapLayout.targets() answered,
+## asked of the owner itself. `rooms`: a catalogue's or a layout's rooms.
+static func of_room(rooms: Dictionary, id: String, direction: String) -> Array[String]:
+	var exits: Dictionary = (rooms[id] as Dictionary).get("exits", {})
+	return targets(exits.get(direction, {}), rooms)
+
 ## Whether a side is a door from its two faces (FIX.928): `near_flags` and `far_flags` the faces' flags, `near_leads`/`far_leads`
 ## whether that face's exit leads to the other room. Two-way: both faces flag DOOR. One-way: the face that leads.
 static func side_door(near_flags: Array, near_leads: bool, far_flags: Array, far_leads: bool) -> bool:

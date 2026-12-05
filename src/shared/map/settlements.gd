@@ -316,7 +316,7 @@ static func in_place_rooms(catalogue: MapCatalogue, overlay: MapOverlay, room: S
 	while not queue.is_empty():
 		var at: String = queue.pop_back()
 		for direction: Variant in TypedRead.dict(catalogue.rooms[at], "exits"):
-			for next: String in catalogue.targets(at, str(direction)):
+			for next: String in ExitRule.of_room(catalogue.rooms, at, str(direction)):
 				if found.has(next):
 					continue
 				if str(TypedRead.dict(overlay.resolve(catalogue, next), "house_in_place").get("with", "")) == building:
@@ -459,7 +459,7 @@ static func nearest_named(catalogue: MapCatalogue, rooms: Array, reading: Callab
 		var next: Array[String] = []
 		for room: String in ring:
 			for direction: String in catalogue.exits_of(room):
-				for target: String in catalogue.targets(room, direction):
+				for target: String in ExitRule.of_room(catalogue.rooms, room, direction):
 					if not seen.has(target):
 						seen[target] = true
 						next.append(target)

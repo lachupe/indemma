@@ -46,7 +46,7 @@ func run() -> void:
 			check_eq(MapPresentation.visible_exit(entry), bool(row["exit"]), "Whether %s is an exit" % key)
 			check_eq(ExitRule.unlisted(flags), bool(row["unlisted"]), "Whether MUME's exits line leaves %s out" % key)
 			var targets: Array = []
-			for target: String in map.targets(id, direction):
+			for target: String in ExitRule.of_room(map.rooms, id, direction):
 				targets.append(target)
 			check_eq(targets, row["targets"] as Array, "The rooms %s leads to" % key)
 			check_eq(ExitRule.door_face(map.rooms, id, direction), bool(row["door"]), "Whether %s is a door (FIX.928)" % key)

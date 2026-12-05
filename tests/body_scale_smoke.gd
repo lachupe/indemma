@@ -682,9 +682,9 @@ func jump_into_miniature(layout: MapLayout) -> Array[String]:
 			continue
 		for member: String in SpaceNesting.members_of(layout, space):
 			for direction: String in MapLayout.HORIZONTAL + MapLayout.VERTICAL:
-				for target: Variant in app.catalogue.targets(member, direction):
+				for target: Variant in ExitRule.of_room(app.catalogue.rooms, member, direction):
 					var outside: String = str(target)
-					if not app.catalogue.rooms.has(outside) or layout.space_of(outside) != MapLayout.WORLD or not member in app.catalogue.targets(outside, MapPresentation.opposite(direction)):
+					if not app.catalogue.rooms.has(outside) or layout.space_of(outside) != MapLayout.WORLD or not member in ExitRule.of_room(app.catalogue.rooms, outside, MapPresentation.opposite(direction)):
 						continue
 					if app.walker.step_way(outside, member).is_empty() and app.navigator.glides(outside, member, false):
 						return [outside, member]

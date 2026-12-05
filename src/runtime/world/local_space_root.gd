@@ -114,7 +114,7 @@ static func way_leads_in(map: MapCatalogue, record: Dictionary) -> bool:
 	var room: String = str(front.get("room", ""))
 	if way.is_empty() or not map.rooms.has(room):
 		return true
-	for target: String in map.targets(room, way):
+	for target: String in ExitRule.of_room(map.rooms, room, way):
 		var holder: StringName = map.layout.space_of(target)
 		while holder != MapLayout.WORLD and not str(holder).is_empty():
 			if holder == id:

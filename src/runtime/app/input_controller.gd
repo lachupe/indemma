@@ -389,7 +389,7 @@ func escape_towards(picked: String) -> void:
 ## where it is drawn.
 func direction_towards(here: String, there: String) -> String:
 	for direction: String in ports.map.catalogue().exits_of(here):
-		if there in ports.map.catalogue().targets(here, direction):
+		if there in ExitRule.of_room(ports.map.catalogue().rooms, here, direction):
 			return direction
 	var delta: Vector3 = ports.map.window().center(there) - ports.map.window().center(here)
 	if absf(delta.x) > absf(delta.z):

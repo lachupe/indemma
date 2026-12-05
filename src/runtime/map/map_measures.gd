@@ -227,7 +227,7 @@ static func jumps(catalogue: MapCatalogue, layout: MapLayout, area_of: Dictionar
 			if side < 0 and direction != "up" and direction != "down":
 				continue
 			var flags: Array = TypedRead.arr(TypedRead.dict_of(exits[direction]), "flags")
-			for target: String in catalogue.targets(id, direction):
+			for target: String in ExitRule.of_room(catalogue.rooms, id, direction):
 				if target == id or layout.deathtrap(target) or layout.frame_of(target) != frame:
 					continue
 				if side >= 0:
@@ -296,7 +296,7 @@ static func beside_any(layout: MapLayout, id: String, other: String) -> bool:
 ## Whether an exit of `from`, in any of the six directions, leads to `to`.
 static func leads(catalogue: MapCatalogue, from: String, to: String) -> bool:
 	for direction: String in DIRECTIONS:
-		if to in catalogue.targets(from, direction):
+		if to in ExitRule.of_room(catalogue.rooms, from, direction):
 			return true
 	return false
 
@@ -322,7 +322,7 @@ static func far_rooms(catalogue: MapCatalogue, layout: MapLayout, area_of: Dicti
 	var incoming: Dictionary[String, Array] = {}
 	for id: String in catalogue.rooms:
 		for direction: String in DIRECTIONS:
-			for target: String in catalogue.targets(id, direction):
+			for target: String in ExitRule.of_room(catalogue.rooms, id, direction):
 				if not incoming.has(target):
 					incoming[target] = []
 				(incoming[target] as Array).append(id)
@@ -334,7 +334,7 @@ static func far_rooms(catalogue: MapCatalogue, layout: MapLayout, area_of: Dicti
 		var joined: Array[String] = []
 		var candidates: Array = []
 		for direction: String in DIRECTIONS:
-			candidates.append_array(catalogue.targets(id, direction))
+			candidates.append_array(ExitRule.of_room(catalogue.rooms, id, direction))
 		candidates.append_array(TypedRead.arr_of(incoming.get(id, [])))
 		for other: Variant in candidates:
 			var room: String = str(other)
@@ -390,7 +390,7 @@ static func split_places(catalogue: MapCatalogue, layout: MapLayout, space_area:
 		var joined: int = 0
 		for room: String in owner:
 			for direction: String in DIRECTIONS:
-				for target: String in catalogue.targets(room, direction):
+				for target: String in ExitRule.of_room(catalogue.rooms, room, direction):
 					if owner.has(target) and owner[target] != owner[room]:
 						joined += 1
 		var nested: bool = false

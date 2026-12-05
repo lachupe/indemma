@@ -465,7 +465,7 @@ func leaves_of(direction: String) -> Array[Array]:
 				found.append([built(candidate), OPPOSITE[direction], false])
 				break
 	elif OPPOSITE.has(direction):
-		for target: String in catalogue.targets(local, direction):
+		for target: String in ExitRule.of_room(catalogue.rooms, local, direction):
 			if built(target) != null and target != local:
 				found.append([built(target), OPPOSITE[direction], false])
 	return found

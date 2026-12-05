@@ -169,7 +169,7 @@ func shortest_way(from: String, to: String) -> PackedStringArray:
 		var here: String = queue[head]
 		head += 1
 		for direction: String in DIRECTIONS:
-			for target: String in app.catalogue.targets(here, direction):
+			for target: String in ExitRule.of_room(app.catalogue.rooms, here, direction):
 				if came.has(target) or MapPresentation.is_deathtrap(app.catalogue, target) or not here in way_targets(target):
 					continue
 				came[target] = here
@@ -188,7 +188,7 @@ func next_room(here: String, visits: Dictionary[String, int]) -> String:
 	var best: String = ""
 	var least: int = 1 << 30
 	for direction: String in DIRECTIONS:
-		for target: String in app.catalogue.targets(here, direction):
+		for target: String in ExitRule.of_room(app.catalogue.rooms, here, direction):
 			if MapPresentation.is_deathtrap(app.catalogue, target) or not here in way_targets(target):
 				continue
 			var count: int = int(visits.get(target, 0))

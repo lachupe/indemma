@@ -133,7 +133,7 @@ func check_under(id: String) -> void:
 	check(look in ObjectBridges.PLACEHOLDERS or modelled, "%s %s is drawn by its stand-in or its own model: '%s'" % [id, name, look])
 	var to_deck: Transform3D = deck.global_transform.affine_inverse()
 	var below: Array[String] = []
-	for target: String in app.catalogue.targets(id, "down"):
+	for target: String in ExitRule.of_room(app.catalogue.rooms, id, "down"):
 		if app.window.view_of(target) != null:
 			below.append(target)
 	var hanging: Array[String] = []

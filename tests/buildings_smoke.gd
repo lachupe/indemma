@@ -317,7 +317,7 @@ func run() -> void:
 				var street: bool = false
 				for id: String in world_index.building(key)["rooms"]:
 					for direction: String in world.rooms[id]["exits"]:
-						for other: String in world.targets(id, direction):
+						for other: String in ExitRule.of_room(world.rooms, id, direction):
 							if world.rooms.has(other) and RoomSky.look_sky_of(world, visuals, other) == RoomSky.OPEN:
 								street = true
 				if not street and world_index.under_rock(world_index.building(key)["rooms"]): sealed_in.append(key)
