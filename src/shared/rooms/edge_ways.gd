@@ -61,6 +61,17 @@ var _lock := Mutex.new()
 ## The sides with no way across them (sides()), kept once; the baked table (use_baked()) and the stamp it was taken under.
 var _closed: Array[EdgeWay] = []
 var _closed_made: bool = false
+## The face each closed record was made from (_make_closed(): "room:direction"), for rank_of().
+var _made_from: Dictionary[String, String] = {}
+## sides_of() made the closed records of some faces only: sides() would miss the rest (it refuses).
+var _closed_part: bool = false
+## {room: the rooms whose ways lead into it} (_sources_of(), for rank_of()).
+var _sources: Dictionary = {}
+## {face: the key of the way's record record() first gave it}: what all() reads, kept when _make_closed() later lays a closed record on
+## the face (rank_of()).
+var _way_keys: Dictionary[String, String] = {}
+## The rooms sides_of() decided every face of (its `ids` and the rooms their closed pairing reaches).
+var sides_rooms: Array[String] = []
 var _baked: Dictionary[String, EdgeWay] = {}
 var _baked_stamp: PackedInt64Array = []
 var _baked_doors: Dictionary = {}
@@ -224,10 +235,14 @@ func record(id: String, direction: String) -> EdgeWay:
 	if first == null:
 		first = made
 		_records[made.a + ":" + made.dir_a] = made
+		_way_keys[made.a + ":" + made.dir_a] = made.key
 		if not made.b.is_empty():
 			_records[made.b + ":" + made.dir_b] = made
+			_way_keys[made.b + ":" + made.dir_b] = made.key
 	if not _records.has(face):
 		_records[face] = first
+	if not _way_keys.has(face):
+		_way_keys[face] = first.key
 	_lock.unlock()
 	return first
 
@@ -294,6 +309,10 @@ func _check_stamp() -> void:
 		_looks.clear()
 		_closed.clear()
 		_closed_made = false
+		_made_from.clear()
+		_closed_part = false
+		_sources.clear()
+		_way_keys.clear()
 		_stamp = stamp
 	_lock.unlock()
 
@@ -681,6 +700,9 @@ func sides() -> Array[EdgeWay]:
 				seen_keys[baked_edge.key] = true
 				held.append(baked_edge)
 		return held
+	if _closed_part:
+		push_error("EdgeWays.sides(): sides_of() made part of the closed records; a whole table needs a fresh EdgeWays")
+		return []
 	var found: Array[EdgeWay] = all()
 	if not _closed_made:
 		_closed.clear()
@@ -694,7 +716,10 @@ func sides() -> Array[EdgeWay]:
 			found.append(closed)
 	return found
 
-func _make_closed() -> void:
+## The closed records (sides()): every room in id order, each face no way's record holds paired with the first room drawn across whose
+## face is still free. `only` {"room:direction": true} (sides_of()): those faces alone, in the same order; the pairing of a face depends only
+## on the faces it can reach across the sides drawn beside (closed_reach()), so a set closed under that reach is paired as the whole map pairs it.
+func _make_closed(only: Dictionary = {}) -> void:
 	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
 	var layout: MapLayout = _layout.get_ref() as MapLayout
 	var ids: Array = catalogue.rooms.keys()
@@ -703,11 +728,13 @@ func _make_closed() -> void:
 		var id: String = str(room)
 		var exits: Dictionary = catalogue.exits_of(id)
 		for direction: String in SIDE_DIRS + VERTICAL:
+			if not only.is_empty() and not only.has(id + ":" + direction):
+				continue
 			if _has_face(id, direction):
 				continue
 			var entry: Dictionary = exits.get(direction, {})
 			if MapPresentation.visible_exit(entry):
-				_keep(_single(id, direction, true))
+				_keep(_single(id, direction, true), id + ":" + direction)
 				continue
 			var side: int = SIDE_DIRS.find(direction)
 			if side < 0:
@@ -729,16 +756,167 @@ func _make_closed() -> void:
 			var edge: EdgeWay = _pair(id, direction, partner)
 			if partner.is_empty():
 				edge.beside = touching
-			_keep(edge)
+			_keep(edge, id + ":" + direction)
+
+## The records of every face of rooms `ids` and of the rooms their closed pairing reaches, each once, exactly as sides() decides them on
+## the whole map (FEAT.517, the edge step's `--only`, bake/steps/bake_edges.gd): a way's record is record()'s, which reads the whole map for
+## one face alone (_faces(), _pairs(), _claimer()); the closed records are _make_closed()'s over the faces closed_reach() finds. The rooms
+## grow until every face of every room is decided here (a chain of narrow rooms against a wide side pairs as one): `sides_rooms` lists them
+## afterwards, the rooms whose every record and door the caller holds. Their order: rank_of(). Once called, sides() refuses.
+func sides_of(ids: Array) -> Array[EdgeWay]:
+	_check_stamp()
+	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
+	if _closed_made or _closed_part:
+		push_error("EdgeWays.sides_of(): call it once, on a fresh EdgeWays")
+		return []
+	var into: Dictionary = _tried_by()
+	var rooms: Dictionary[String, bool] = {}
+	for room: Variant in ids:
+		if catalogue.rooms.has(str(room)):
+			rooms[str(room)] = true
+	var reach: Dictionary = {}
+	while true:
+		reach = closed_reach(rooms.keys(), into)
+		var grew: bool = false
+		for face: Variant in reach:
+			var room: String = str(face).rsplit(":", true, 1)[0]
+			if not rooms.has(room):
+				rooms[room] = true
+				grew = true
+		if not grew:
+			break
+	_closed_part = true
+	if not reach.is_empty():
+		_make_closed(reach)
+	var found: Array[EdgeWay] = []
+	var seen: Dictionary[String, bool] = {}
+	sides_rooms.clear()
+	for room: String in rooms:
+		sides_rooms.append(room)
+		for direction: String in SIDE_DIRS + VERTICAL:
+			var held: EdgeWay = record(room, direction)
+			if held != null and not seen.has(held.key):
+				seen[held.key] = true
+				found.append(held)
+	return found
+
+## {face: the faces that try it as their partner} (_make_closed(): a face with no way out tries the faces of the rooms drawn beside it).
+func _tried_by() -> Dictionary:
+	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
+	var layout: MapLayout = _layout.get_ref() as MapLayout
+	var into: Dictionary = {}
+	for room: Variant in catalogue.rooms:
+		var id: String = str(room)
+		var exits: Dictionary = catalogue.exits_of(id)
+		for side: int in range(SIDE_DIRS.size()):
+			if MapPresentation.visible_exit(exits.get(SIDE_DIRS[side], {})):
+				continue
+			var back: String = MapPresentation.opposite(SIDE_DIRS[side])
+			for neighbour: Variant in layout.beside(id, side):
+				if str(neighbour) == id:
+					continue
+				var face: String = str(neighbour) + ":" + back
+				if not into.has(face):
+					into[face] = []
+				(into[face] as Array).append(id + ":" + SIDE_DIRS[side])
+	return into
+
+## The faces whose closed pairing can bear on a face of rooms `ids` (sides_of()): from each such face no way's record holds, across the
+## side to the faces of the rooms drawn beside it (layout.beside(), the candidates _make_closed() tries) and back to the faces that try it
+## (`into`, _tried_by()), until no new face. A face a way's record holds is never paired, so the reach stops there. {"room:direction": true}.
+func closed_reach(ids: Array, into: Dictionary) -> Dictionary:
+	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
+	var layout: MapLayout = _layout.get_ref() as MapLayout
+	var reach: Dictionary = {}
+	var todo: Array[String] = []
+	for room: Variant in ids:
+		for direction: String in SIDE_DIRS + VERTICAL:
+			todo.append(str(room) + ":" + direction)
+	while not todo.is_empty():
+		var face: String = todo.pop_back()
+		if reach.has(face):
+			continue
+		var parts: PackedStringArray = face.rsplit(":", true, 1)
+		var id: String = parts[0]
+		var direction: String = parts[1]
+		if not catalogue.rooms.has(id) or _has_face(id, direction):
+			continue
+		reach[face] = true
+		var side: int = SIDE_DIRS.find(direction)
+		if side < 0:
+			continue
+		if not MapPresentation.visible_exit(catalogue.exits_of(id).get(direction, {})):
+			var back: String = MapPresentation.opposite(direction)
+			for neighbour: Variant in layout.beside(id, side):
+				if str(neighbour) != id and catalogue.rooms.has(str(neighbour)):
+					todo.append(str(neighbour) + ":" + back)
+		for chooser: Variant in into.get(face, []):
+			todo.append(str(chooser))
+	return reach
+
+## The record's place in sides()' order, [phase, room, direction index] (FEAT.517: the edge step's `--only` keeps the table's order without
+## the whole map; bake/transform_edges.py sorts by it and checks the whole table's order against it every whole run). Phase 1, a closed
+## record (a void way's too, which record() could not make): the face _make_closed() made it from (rooms in id order). Phase 0, a way's
+## record: the first face all() meets it from (the way's record record() gave the face before any closed one, _way_keys), the catalogue's
+## order of rooms, then SIDE_DIRS + VERTICAL. record() may hand a face the
+## record of another room's way (a way with no room across, held by the way that leads in: _faces()), so the faces looked at are every
+## way out of the record's rooms, the rooms its way leads to (b, far, also) and the rooms whose ways lead into those. [] for neither.
+func rank_of(edge: EdgeWay, order: Dictionary) -> Array:
+	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
+	var dirs: Array[String] = SIDE_DIRS + VERTICAL
+	var made: String = _made_from.get(edge.key, "")
+	if not made.is_empty():
+		var parts: PackedStringArray = made.rsplit(":", true, 1)
+		return [1, parts[0], dirs.find(parts[1])]
+	var rooms: Dictionary[String, bool] = {}
+	for room: String in [edge.a, edge.b, edge.far] + Array(edge.also):
+		if not room.is_empty():
+			rooms[room] = true
+			for source: String in _sources_of(room):
+				rooms[source] = true
+	var best: Array = []
+	for room: String in rooms:
+		if not catalogue.rooms.has(room):
+			continue
+		var exits: Dictionary = catalogue.exits_of(room)
+		for direction: String in dirs:
+			if not (exits.has(direction) and MapPresentation.visible_exit(exits[direction])):
+				continue
+			var face: String = room + ":" + direction
+			if not _way_keys.has(face):
+				record(room, direction)
+			if str(_way_keys.get(face, "")) != edge.key:
+				continue
+			if best.is_empty() or int(order[room]) < int(order[str(best[1])]) or (room == str(best[1]) and dirs.find(direction) < int(best[2])):
+				best = [0, room, dirs.find(direction)]
+	return best
+
+## The rooms whose visible ways lead into room `id` (any direction), from one index over the map's exits made at the first call.
+func _sources_of(id: String) -> Array:
+	if _sources.is_empty():
+		var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
+		_sources[""] = []
+		for room: Variant in catalogue.rooms:
+			var exits: Dictionary = catalogue.exits_of(str(room))
+			for direction: Variant in exits:
+				if not MapPresentation.visible_exit(exits[direction]):
+					continue
+				for target: Variant in (exits[direction] as Dictionary).get("outgoing", []):
+					if not _sources.has(str(target)):
+						_sources[str(target)] = []
+					if not str(room) in (_sources[str(target)] as Array):
+						(_sources[str(target)] as Array).append(str(room))
+	return _sources.get(id, [])
 
 ## Whether the face is one of its record's own (record() may hand a face the record of the room across whose way leads here).
 func _has_face(id: String, direction: String) -> bool:
 	var held: EdgeWay = record(id, direction)
 	return held != null and ((held.a == id and held.dir_a == direction) or (held.b == id and held.dir_b == direction))
 
-func _keep(edge: EdgeWay) -> void:
+func _keep(edge: EdgeWay, made_from: String) -> void:
 	_lock.lock()
 	_closed.append(edge)
+	_made_from[edge.key] = made_from
 	_records[edge.a + ":" + edge.dir_a] = edge
 	if not edge.b.is_empty():
 		_records[edge.b + ":" + edge.dir_b] = edge

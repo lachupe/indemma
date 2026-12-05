@@ -27,7 +27,7 @@ touched_faces()) for the hand door re-bake and the preview's `--rooms`, laid int
 reach breaking on run order and on untracked inputs; FIX.924-928 are about to change pairing and doors.
 
 ## Decision (D1-D11: Fable decides)
-- **D1 Whole-map compute, per-piece compare.** Godot computes the whole table as today; the step splits it into pieces and puts them
+- **D1 Whole-map compute, per-piece compare.** (Superseded for the compute by FEAT.517 C, 2026-12-05, the user: "Transformers shall be allowed to read inputs they need and write outputs they deem as changed": the step computes the rooms its changed inputs wake, bake/transform_edges.py; D4's prepare() hook went with it.) Godot computes the whole table as today; the step splits it into pieces and puts them
   read-on-write, so the journal names exactly the edges, doors, side rows, frames that changed (what later slices wake on).
 - **D2** No stdin/stdout Godot worker in this slice (one request a run; a dormant second path). Slice 2b, with its preconditions.
 - **D3** Godot reads and writes no piece and no SQLite: it loads the map and overlays as before and writes the table to a scratch file

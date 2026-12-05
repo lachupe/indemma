@@ -13,13 +13,21 @@ const SCHEMA: int = 1
 
 ## The table of `owner`'s layout: every side once (EdgeWays.sides()), and the door of every face.
 static func build(owner: EdgeWays, catalogue: MapCatalogue) -> Dictionary:
+	return build_of(owner, catalogue, owner.sides(), catalogue.rooms.keys())
+
+## The table of the records `made` (EdgeWays.sides(), or EdgeWays.sides_of() for the edge step's --only: the faces of some rooms) and the
+## door of every face of rooms `rooms`.
+static func build_of(owner: EdgeWays, catalogue: MapCatalogue, made: Array[EdgeWay], rooms: Array) -> Dictionary:
 	var edges: Array = []
 	var counts: Dictionary = {}
-	for edge: EdgeWay in owner.sides():
+	for edge: EdgeWay in made:
 		edges.append(record_of(owner, edge))
 		counts[edge.kind] = int(counts.get(edge.kind, 0)) + 1
 	var doors: Dictionary = {}
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = []
+	for id: Variant in rooms:
+		if catalogue.rooms.has(str(id)):
+			ids.append(str(id))
 	ids.sort_custom(func(x: Variant, y: Variant) -> bool: return str(x).naturalnocasecmp_to(str(y)) < 0)
 	for id: Variant in ids:
 		for direction: String in FACE_DIRS:

@@ -14,8 +14,8 @@ A transformer T (a module) declares:
     compute(calls, tx, got)              {(kind, key): value} of the outputs of `calls`; all of them, and only theirs
     makers(kind, key, value)             the calls that make an output (the outputs index lists it under each)
     export(tx, got, out)                 the file the bake reads, from the pieces
-    prepare(map_path, project, options, say)   optional (D4 of slice 2, ADR 0257): work done BEFORE the transaction, outside the store's
-                                         lock (the edge step's Godot producer, minutes); its result is `got.prepared` for compute()
+The edge step (bake/transform_edges.py) is no transformer of this driver: its Godot producer runs outside the lock on the rooms its
+dirty set wakes (bake/dirty.py).
 """
 from __future__ import annotations
 
@@ -31,16 +31,13 @@ PER_CALL = "per call"
 WHOLE_MAP = "whole map"     # the reading facts (ADR 0256: FABLE-REVIEW-S1 F1/F2, the step's old view and its data tables are not pieces)
 
 
-def run(T, store, map_path, out, readings_dir=None, project=None, say=print, options=None, ingest=True):
-    """One run of transformer T: returns its counts (rooms, woken, computed, outputs changed, the export's own result). `options`: what
-    T.prepare() takes besides the map (the edge step's --people, --report)."""
+def run(T, store, map_path, out, readings_dir=None, project=None, say=print, ingest=True):
+    """One run of transformer T: returns its counts (rooms, woken, computed, outputs changed, the export's own result)."""
     from bake.common import PROJECT
     project = project or PROJECT
     t0 = time.time()
-    prepared = T.prepare(map_path, project, options or {}, say) if hasattr(T, "prepare") else None
     with store.tx() as tx:
         got = ingest_mod.ingest(tx, map_path, readings_dir, project, say=say, sync=ingest)
-        got.prepared = prepared
         state, code = tx.step(T.NAME), T.code()
         if state["code"] != code or T.REACH == WHOLE_MAP:
             calls = set(T.all_calls(got)) | {r[0] for r in tx.db.execute("SELECT DISTINCT call FROM made WHERE step=?", (T.NAME,))}
