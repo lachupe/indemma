@@ -103,8 +103,7 @@ def answered(table, answers):
     counts = {}
     for record in out["edges"]:
         counts[record["kind"]] = counts.get(record["kind"], 0) + 1
-    out["counts"] = counts
-    out["sides"] = dict(table["sides"], rows=rows)
+    out.update(counts=counts, sides=dict(table["sides"], rows=rows))
     out.pop("land_if", None)
     return out, changed
 
