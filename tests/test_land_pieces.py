@@ -5,6 +5,7 @@
   passes have steps of their own (land_pieces.step_of()).
 
     python3 -m unittest tests.test_land_pieces"""
+import json
 import math
 import os
 import random
@@ -130,3 +131,43 @@ class PassSteps(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WindowSheetsShared(unittest.TestCase):
+    """water_verdict.WindowSheets: a window's sheet worked out once a run and kept by its water's hash; the same bytes as sheet_window()."""
+
+    def test_is_parted_is_isin(self):
+        labels, doc, _land = river()
+        doc["steps"][1]["named"], doc["steps"][1]["drop"] = True, 5.0       # a fall: one pair parted
+        model = V.SheetModel(doc)
+        rng = np.random.default_rng(1)
+        lab, q = rng.integers(0, model.count, (50, 50)), rng.integers(0, model.count, (50, 50))
+        key = np.minimum(lab, q) * model.count + np.maximum(lab, q)
+        self.assertTrue(np.array_equal(model.is_parted(key), np.isin(key, model.parted)))
+        want = (q > 0) & ((q == lab) | ((model.group[lab] == model.group[q]) & ~np.isin(key, model.parted)))
+        self.assertTrue(np.array_equal(model.joined_with(lab, q), want))
+
+    def test_grid_by_kept_windows_equals_plain_after_an_edit(self):
+        labels, doc, _land = river(columns=700, reaches=8)
+        plain = V.sheet_grid(labels, doc)
+        with tempfile.TemporaryDirectory() as folder:
+            def grid(path, d):
+                store = Store(path)
+                try:
+                    sheets = V.WindowSheets(land_pieces.StepPieces("verify.sheet", store))
+                    g = V.sheet_grid(labels, d, sheets)
+                    sheets.done()
+                    return g, sheets.counts
+                finally:
+                    store.close()
+            cold, counts = grid(os.path.join(folder, "a.sqlite"), doc)
+            self.assertEqual(cold.tobytes(), plain.tobytes())
+            back, counts = grid(os.path.join(folder, "a.sqlite"), doc)
+            self.assertEqual((back.tobytes(), counts["worked"]), (plain.tobytes(), 0))
+            edited = json.loads(json.dumps(doc))
+            edited["reaches"][6]["level"] -= 0.2
+            inc, counts = grid(os.path.join(folder, "a.sqlite"), edited)
+            fresh, _ = grid(os.path.join(folder, "b.sqlite"), edited)
+            self.assertEqual(inc.tobytes(), fresh.tobytes())
+            self.assertEqual(inc.tobytes(), V.sheet_grid(labels, edited).tobytes())
+            self.assertGreater(counts["read"], 0)

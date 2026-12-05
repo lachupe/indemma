@@ -107,6 +107,7 @@ class _World:
 VERDICT = "verify_verdict"
 OUTSIDE = "~outside"
 STEP = "verify"
+SHEET_STEP = "verify.sheet"     # the water sheet's windows (water_verdict.WindowSheets) the held and water rules' checks share
 _REC = []                   # the recordings of the checks running now (one: they run one after another)
 _IGNORED = (".py", ".pyc", ".pyi", ".so")
 _HOOKED = []
@@ -518,12 +519,17 @@ def _verify_fine(folder, ledges_file, pieces):
     run("surface_floors", surface_floors)
     run("ledges_parity", ledges_parity)
     run("pits", lambda: verify_pits(folder, w.fine(), expect))
+    # the water's sheet by window, worked out once for held's two step sets and the water rules, and with the verdicts' store kept there
+    # by its water's hash (water_verdict.WindowSheets, FEAT.517 R2 G)
+    from bake.land_pieces import StepPieces
+    from bake.water_verdict import WindowSheets
+    sheets = WindowSheets(StepPieces(SHEET_STEP, store=pieces.d.store) if pieces is not None else None)
     if w.world().get("surface"):
-        run("held", lambda: verify_held(folder, w.fine(), expect))
+        run("held", lambda: verify_held(folder, w.fine(), expect, sheets))
         run("straight_faces", lambda: verify_straight_faces(folder, w.fine(), expect))
         run("open_sides", lambda: verify_open_sides(folder, w.fine(), w.world(), expect))
         run("mouth_land", lambda: verify_mouth_land(folder, w.fine(), w.world(), expect))
-        run("water_verdict", lambda: verify_water_verdict(folder, expect))
+        run("water_verdict", lambda: verify_water_verdict(folder, expect, sheets))
     run("planes_tiles", lambda: verify_planes_tiles(folder, expect))
     run("canyon_exits", lambda: verify_canyon_exits(folder, expect))
     run("ground", lambda: verify_ground(folder, expect))
@@ -535,6 +541,9 @@ def _verify_fine(folder, ledges_file, pieces):
     run("house_faults", lambda: verify_house_faults(folder, expect))
     run("gem_rims", lambda: verify_gem_rims(folder, expect))
     run("landmarks", lambda: verify_landmarks(folder, expect))
+    if pieces is not None and sheets.counts["asked"]:
+        # the windows no check asked for go only when every check that asks ran (a reused check asked for none of its windows)
+        sheets.done(say, prune=all(name in pieces.ran for name in ("held", "water_verdict")))
     return records
 
 
@@ -797,13 +806,13 @@ def verify_canyon_exits(folder, expect):
         canyons.get("crossing", 0), canyons.get("notches", 0), canyons.get("bodies", 0)), "canyon_exits")
 
 
-def verify_water_verdict(folder, expect):
+def verify_water_verdict(folder, expect, sheets=None):
     """The water's rules on the shipped final land (bake/water_verdict.py R1-R8), as notes only in this stage (water track S1): the counts
     are the ratchet's (tests/test_water_verdict_ratchet.py), a report and no threshold; a later stage turns each rule into an `expect`."""
     from bake import water_verdict
     if not all(os.path.exists(os.path.join(folder, name)) for name in ("water.json", "water.bin", "surface.json", "heights.json")):
         return
-    found = water_verdict.faults(folder)
+    found = water_verdict.faults(folder, sheets)
     say("note: water rules on the final land: " + ", ".join("%s %d" % kv for kv in water_verdict.counts(found).items()))
     runs, corners = found["R3"]["runs"], found["R3"]["corners"]
     expect(not runs and not corners, "water outlines: %d straight runs on cell lines, %d square corners %s" % (len(runs), len(corners), (runs[:4], corners[:4])), "water_outlines")
@@ -865,7 +874,7 @@ def verify_open_sides(folder, fine, world, expect):
                 checks.get("sea_reaches", 0), len(off), off[:6]), "sea_rooms")
 
 
-def verify_held(folder, fine, expect):
+def verify_held(folder, fine, expect, sheets=None):
     """--verify's numbers of the room graph held over the land solved apart (bake/held_over_drops.py; FIX.266, FIX.267): no built floor
     plate a cell's width over the land beside it, no room of water drawn a storey under its level by another water body's sheet. The
     nearer cases are listed for the hand."""
@@ -874,7 +883,7 @@ def verify_held(folder, fine, expect):
         world = json.load(handle)
     with open(os.path.join(folder, world["surface"]["document"])) as handle:
         plates = json.load(handle)["plates"]
-    a, b, bad_a, bad_b = hod.faults(folder, fine, world["box"], plates)
+    a, b, bad_a, bad_b = hod.faults(folder, fine, world["box"], plates, sheets)
     for r in a[:12]:
         say("      floor plate %s at %.2f over the land beside it (w/e/s/n) %s" % (r["room"], r["f"], r["drops"]))
     for r in b[:12]:
