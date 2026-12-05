@@ -6,6 +6,32 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-05 — Graphics settings have a "Dim when unused" row: a game window out of use draws 10 frames a second by default, 30, or every frame (Off).
+
+## 2026-12-05 — Doors inside miniatures (towns and buildings drawn at a smaller scale) now show their leaves and secret covers instead of empty arches.
+
+## 2026-12-05 — A moor side whose exit is one-way no longer shows the neighbouring room's way into Rivendell (7487 east, 7488 south; 43 such sides).
+
+## 2026-12-05 — An exit to several rooms is drawn to the room whose way leads back (Sinister-looking Cave 6919 up to 119854; 12 such exits).
+
+## 2026-12-05 — Arrows of ways up and down in caves stand in the cave's hollow, not in the rock past it.
+
+## 2026-12-05 — A way up in a cave is never seated past its own room's wall; the storey under it meets it.
+
+## 2026-12-05 — A house model now faces the same way in the game and the bake, so a house no longer shows two doors on one way (118096).
+
+## 2026-12-05 — A fresh overlay compile with unplaced keys no longer stops on a script error.
+
+## 2026-12-05 — The first view of the world opens faster: the land's pictures of the mountains and their rock are made while the game loads.
+
+## 2026-12-05 — One exit rule, ExitRule, decides what a map exit is in the game and in the bake
+
+## 2026-12-05 — FIX.925's record carries the first slice's hand-off
+
+## 2026-12-05 — Every bake step and tool asks one exit rule whether a map exit is an exit
+
+## 2026-12-05 — The bake reads a way the map flags NO_MATCH as an exit, as the game draws it: sides crossed by such a way are no longer cliffs
+
 ## 2026-12-05 — The broken-looking barmaid townsfolk model is gone from the game.
 
 ## 2026-12-05 — Seven tickets for spell, skill and command effects (study in indemma-knowledge)
@@ -271,29 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-04 — The Zaugurz crack is checked as a room inside the Outpost, as the user placed it (FIX.706)
 
 ## 2026-12-04 — Lamps set along the walls of a cave tunnel hang on its rock, never inside it (FIX.667)
-
-## 2026-12-04 — Hold Keypad Enter (or press and hold OB · DB · PB) to see MUME's stat in the lower right, with the effect icons beside each effect; it stays at least 3 seconds and goes when you let go.
-
-## 2026-12-04 — Bree's West Gate has its two watchtowers again
-
-## 2026-12-04 — Town spaces no longer stand closed box houses where a room was only moved (Tharbad); an instance's way-out ground lies on its entrance's storey only; town smokes assert rules instead of room counts.
-
-## 2026-12-04 — Hold Keypad Enter (or press and hold OB · DB · PB) to see MUME's stat in the lower right, with the effect icons beside each effect; it stays at least 3 seconds and goes when you let go.
-
-## 2026-12-04 — Houses in Bree's villages and other small places no longer stand on pale square plates; their ground is the land around them, as for every other house.
-
-## 2026-12-04 — A hidden way down shows only its cover until you find it; capture views can aim at a room's way up or down
-
-## 2026-12-04 — Ways down with a door get a trapdoor that opens and shuts, and ropes hang straight from their opening instead of becoming ramps
-
-## 2026-12-04 — Ways down on small plates in natural rooms become a small dark hole with a rope; in built rooms a trapdoor
-
-## 2026-12-04 — Ways down on small plates become trapdoors instead of hanging off the land; a door over a way down covers its whole opening, and a hidden one shows a cover until found
-
-## 2026-12-04 — Ladders, climbs and ropes up and down now stand against a wall, cliff, model, tree or a bridge's side; a bridge's way down is a ladder beside its deck on the bank; a climb with nothing to lean on becomes stairs or a slope.
-
-## 2026-12-04 — Each bake now writes which hand height lines it applied, moved or left to another stage, with the reason, instead of silently skipping some.
-
-## 2026-12-04 — A way's end in a cave or on natural ground is an irregular dark opening with stones round it, a rope or ladder over its rim and an arrow on the floor pointing at it
-
-## 2026-12-04 — A way's end in a cave or on natural ground is an irregular dark opening with stones round it, a rope or ladder over its rim and an arrow on the floor pointing at it
