@@ -995,7 +995,7 @@ static func elven_piece(view: RoomObjectView, piece: String, at: Vector3, turn: 
 	var path: String = ELVEN_PIECE % piece
 	if not ResourceLoader.exists(path):
 		return false
-	var node: Node3D = ModelTextures.load_scene(path).instantiate()
+	var node: Node3D = KitLoad.scene(path).instantiate()
 	node.name = "Elven" + piece
 	node.position = at
 	node.rotation.y = turn

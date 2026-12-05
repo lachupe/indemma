@@ -53,3 +53,20 @@ Blockers / unverified: the tour (PERF.1)
 
 Part of PERF.50 (one frame budget, a long-frame breaker, a ratchet); the C++ client engine is on hold, so this is the route. Priority raised to P1. 
 The user, 2026-12-04 ~19:50: "About the C++ engine, lets no push this right now. Points: * transcript stays an issue * keybinds are ugly * networking is in c++ already, client directly should not have any issues, i guess? * engine in C++ will requre a rewrite in case we manage to go web, right? webassembly wont work, right? So, we got to focus on frame time, async processing and similar things. Frame time may be high, but blocked frame time must be below 15ms or so. If we will not manage to get that - then we need C++ engine etc. Write everything down in tickets (update PERF tickets), align with laptop and second agent on arch. Push for stabilization, but we shall place this topic higher on priority list." Earlier: "Player keypresses MUST be processed instantly."
+
+### Slice 1 (2026-12-04, branch perf/no-file-waits-2; PERF.50 slice (d) 2)
+
+Done: KitWarmer.ready_for() lost both time-outs (WAIT_MSEC 1.5 s, WAIT_READING_MSEC 6 s): a room ahead (the window's and
+ReachPreload's rooms built out of sight) is built only once its props' files are in, its files go to the front of the reads,
+a missing file holds no room, one held past 10 s is said once (no cap). The old time-outs were where a room was built on a
+file in flight and KitLoad.scene() then sat in load_threaded_get() (the 1-5 s kit.load frames). KitLoad moved to
+src/runtime/render; every model file the world reads goes through KitLoad.scene() (PERF.11). Rule test: kit_load_smoke's
+warmer_holds() (a room held for a file not in, past the old time-outs, ready once it is in; a missing file holds none);
+architecture_smoke's model_read kind forbids a model read past KitLoad (ratchet to 0).
+Not done (the acceptance is not met): the body's own room is still built at once, so entering an area nobody read waits for
+its files in the frame (MapWindow.warm_first_pending(): `id == current`), and a room's "likely" files (wall kits, ways,
+feature pieces) are not waited for. Step 2 (build without the file, the room rebuilt when it is in) is a visible change held
+by the Coordinator; the study found a null piece would be cached for good as a fallback in TerrainDressing.mesh_for(),
+WallPieces (MaterialLibrary.shapes().built()), RoomWaysBuilder and NatureKit.clump(), so it needs one cache guard
+(KitLoad.misses()) and a forbid check first: <storage>/houses-sides-1202/perf3/PLAN.md. Measurement: no tour run (arch's
+slots held by the landing package); before/after numbers still owed.

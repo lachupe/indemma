@@ -22,7 +22,7 @@ from bake import abrupt_face, canyon_planes, core_claims, crest_planes, doorways
 from bake import shape_checks as sc
 from bake import noise, rect_points, surface_math, surface_plates, surface_recipe, surface_window
 from bake.common import env
-from bake.ctx import cell_of, pt_of
+from bake.ctx import point_cell, pt_of
 from bake.spaces import cells_mask
 
 
@@ -836,7 +836,7 @@ def ledges_step(ctx):
     ledge_t = np.zeros((H, W))
     ledge_mask = np.zeros((H, W), bool)
     ledges = []
-    ex_c, ny_c = cell_of(II.astype(np.float64), JJ.astype(np.float64))
+    ex_c, ny_c = point_cell(II.astype(np.float64), JJ.astype(np.float64))
     for i in reg_ids:
         lg = words[i][4]["ledge"]
         if not lg or lg[0] != "above":
@@ -1224,7 +1224,7 @@ def held_points_step(ctx):
         dm = dd.min(-1) * pf.UNIT
         # from the deck's end (the bridge's rect: the deck the client draws) onto the bank, not under the deck
         bw_, bs_, bww_, bhh_ = rooms[a]["rect"]
-        exb, nyb = cell_of((Xb + i0).astype(np.float64), (Yb + j0).astype(np.float64))
+        exb, nyb = point_cell((Xb + i0).astype(np.float64), (Yb + j0).astype(np.float64))
         under_deck = (exb >= bw_) & (exb <= bw_ + bww_) & (nyb >= bs_) & (nyb <= bs_ + bhh_)
         # ... and a point under the deck's end (within ABUT_UNDER of the bank's rect), so the land read at the deck's edge is the abutment's
         qw, qs, qww, qhh = rooms[b]["rect"]

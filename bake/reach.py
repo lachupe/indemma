@@ -123,8 +123,8 @@ def number(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
-def rect_of(entry):
-    """The cell rectangle [x0, y0, x1, y1] an entry's own position covers (None without one): "at" [x, y] with "radius" (or whole + reach
+def entry_box(entry):
+    """The cell box [x0, y0, x1, y1] a hand layer entry's own position covers (not a room's rectangle: rect_points.rect_of() is that) (None without one): "at" [x, y] with "radius" (or whole + reach
     for a rock spot), or the box of "points" widened by "width"."""
     if not isinstance(entry, dict):
         return None
@@ -156,7 +156,7 @@ def hand_reach(rel, old, new, space_rooms):
         for version in (before.get(key), after.get(key)):
             if version is not None:
                 refs(version, here)
-        boxes = {tuple(b) for b in (rect_of(before.get(key)), rect_of(after.get(key))) if b}
+        boxes = {tuple(b) for b in (entry_box(before.get(key)), entry_box(after.get(key))) if b}
         if not here and not boxes:
             unbounded.append("%s#%s" % (rel, ".".join(str(k) for k in key)))
         rooms |= here

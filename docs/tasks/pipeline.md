@@ -4,7 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 80, gate 17, package 0, baking 0, shots 81, live 0, user 16 (194 in flight).
+Counts: fixing 80, gate 17, package 0, baking 0, shots 87, live 0, user 16 (200 in flight).
 
 ## fixing (80) — a worker is on it
 
@@ -117,7 +117,7 @@ none
 
 none
 
-## shots (81) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (87) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
 - [FEAT.468](../../docs/tasks/backlog/features/FEAT.468.md) The verification feed, slice 1: tied edits feed themselves from the p… (needs-verification, P0) — feat/tied-feed-1 — landed 2026-12-03, test-only: python3 tools/verify_tickets.py prove FEAT.468 (no pictures)
 - [FIX.818](../../docs/tasks/backlog/fixes/FIX.818.md) Crash (signal 11) in EquipmentDoll.place_cells on opening the invento… (needs-verification, P0) — fix/doll-crash-818 — test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FIX.818 on a main checkout with a Godot slot
@@ -156,6 +156,9 @@ none
 - [FIX.902](../../docs/tasks/backlog/fixes/FIX.902.md) Random exits: fog at the exit (the user: "open side, arrow and random… (needs-verification, P1) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.904](../../docs/tasks/backlog/fixes/FIX.904.md) A mouth under a bridge or behind water: a dark opening in the abutmen… (needs-verification, P1) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.905](../../docs/tasks/backlog/fixes/FIX.905.md) Cave shell cuts a way's opening off the game's spot in rooms larger t… (needs-verification, P1) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.912](../../docs/tasks/backlog/fixes/FIX.912.md) Shipped bindings refuse a bare Alt on macOS (Godot names it Option):… (needs-verification, P1) — fix/headless-load-hang — landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.913](../../docs/tasks/backlog/fixes/FIX.913.md) A headless start never finishes loading (hud_capture --sheet after Bu… (needs-verification, P1) — fix/headless-load-hang — landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.914](../../docs/tasks/backlog/fixes/FIX.914.md) found.json carries an echo of the previous bake's land: levels offset… (needs-verification, P1) — no branch — landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1356](../../docs/tasks/backlog/mapedits/MAPEDIT.1356.md) riding a horse does not work. i am riding this pack horse (needs-verification, P1) — no branch — needs a live ride (money or the user)
 - [FEAT.462](../../docs/tasks/backlog/features/FEAT.462.md) Collector modes Disabled, Developer, Careful (shunned after a fight),… (needs-verification, P2) — no branch — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.463](../../docs/tasks/backlog/features/FEAT.463.md) Report button in the top bar runs #createticket; a wizard page explai… (needs-verification, P2) — feat/report-button-463 — flag passes live; the map-requests page still to be seen
@@ -198,8 +201,11 @@ none
 - [FIX.868](../../docs/tasks/backlog/fixes/FIX.868.md) After ZBLAM the player's figure stays behind on the ground while the… (needs-verification, P2) — fix/remount-868 — test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FIX.868 on a main checkout with a Godot slot
 - [FIX.874](../../docs/tasks/backlog/fixes/FIX.874.md) A keeper's last fallback spot skips the floor rule and may stand in a… (needs-verification, P2) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.878](../../docs/tasks/backlog/fixes/FIX.878.md) A built town room loses half its flat core to a neighbour's overlappi… (needs-verification, P2) — fix/town-core-878 — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.879](../../docs/tasks/backlog/fixes/FIX.879.md) Ways trial 6 weak views: pale square on a deck (pair-down), eyes insi… (needs-verification, P2) — no branch — landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.890](../../docs/tasks/backlog/fixes/FIX.890.md) Quarter-cell town rooms share a core point with their neighbour, so t… (needs-verification, P2) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.893](../../docs/tasks/backlog/fixes/FIX.893.md) A flat blue hole in the land beside the Prancing Pony (117079): the i… (needs-verification, P2) — no branch — landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.909](../../docs/tasks/backlog/fixes/FIX.909.md) layout_pipeline_smoke red since way-records-795: the test's reference… (needs-verification, P2) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.911](../../docs/tasks/backlog/fixes/FIX.911.md) The deck over the body seen through: a room of a storey drawn over th… (needs-verification, P2) — no branch — landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 
 ## live (0) — waiting for verification in the live game
 

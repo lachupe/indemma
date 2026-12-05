@@ -215,8 +215,9 @@ The C++ band body (`BandBodies`, "fast rooms", on by default) runs without the l
 **Data ahead of the build:**
 
 - `KitWarmer` reads every `NatureKit` piece in the background once a map is drawn. It scans the rooms pending and
-  ahead for their props' files. A room other than the body's waits for its files (`ready_for()`), at most
-  `WAIT_MSEC` = 1.5 s. It is off headless unless `INDEMMA_KIT_WARM=1`.
+  ahead for their props' files. A room other than the body's waits for its files (`ready_for()`), with no time-out
+  (PERF.3: a frame never waits for a file); its files go to the front of the reads, and one held past
+  `HELD_WARN_MSEC` = 10 s is said once in the log. It is off headless unless `INDEMMA_KIT_WARM=1`.
 - `RoomDataCache` memoises `relief_of()`, `boundary()`, `is_indoor()` and `by_cell()` for one layout. It is
   forgotten whole when the layout's counts, the overlay or the Discovery revision move, or past `MOST` = 16,384
   answers. `MapOverlay.resolve()` is deliberately not served (it keeps its own memo). It is switched by
