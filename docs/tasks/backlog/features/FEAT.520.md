@@ -72,8 +72,22 @@ Dependencies: none (MMapper unchanged). Blocks FEAT.521, FEAT.523.
 ## Handoff / resume
 
 Updated: 2026-12-05 CET
-Commit: none yet (record only)
-Implemented: nothing; ticket written from the study.
-Validation: none yet
-Next action: pick up when its dependencies allow.
-Blockers / unverified: none
+Commit: feat/fx-520 (laptop bring-up after the arch worker's WIP 3a89cabe3)
+Implemented: FxPlayer (child `fx` of CombatDirector), pooled FxShow, shaders fx_glow / fx_ring / fx_beam,
+  data/fx/effects.json, the wiring in on_cast / release / strike / on_affect / clang, Settings > Comfort > Spell effects,
+  facts row fx.event_look, ADR 0264; fx kinds merged into data/render/warm_kinds.json from a narrow record run (Bree).
+Validation:
+  - `./run.sh --headless --script tests/fx_player_smoke.gd`: cues name a known look, a school and a level; a carrier
+    arrives at the answer's impact time; one finish burst per cast in either order; the gather goes with the ring
+    (timeout included); fizzle and backfire; level alone scales; off / reduced; the budget keeps the player's own;
+    every look is under two seconds; every kind a show draws is in the shipped warm-up list.
+  - Recording the fx kinds: `XDG_DATA_HOME=<scratch>/warm-record ./run.sh --headless --script tools/long_frames_probe.gd
+    -- --map=$(tools/store_paths.py map) --live --warm-record --places=bree --approach=3 --inside=3`; `--warm-record`
+    (and `--fx` alone) plays every effect once on the player's figure (FxPlayer.play_every()). Merge only the new
+    kinds into data/render/warm_kinds.json.
+  - Pictures: `tools/godot_slot.sh tools/headless_gpu_run.sh --gpu=auto --out=DIR --method=mobile --timeout=600 --
+    --script res://tools/fx_capture.gd -- --out=DIR [--only=fireball,heal] [--mode=full|reduced]`: two figures on a
+    plain floor, each effect frozen at a telling moment on the fx clock, DIR/fx-<shot>.png.
+Next action: the user's look at the pictures (<storage>/fx520/pictures on the test machine), then the perf tour on
+  Mobile (follow-up, not this branch).
+Blockers / unverified: see the hand-over report of the bring-up.
