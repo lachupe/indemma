@@ -1,13 +1,13 @@
 {
  "code": {
-  "census": "f3e3929fec68a8d9e9c61f1d37b74f75057fc72b6c06f9803f06b1bccfa5a494",
-  "edges": "8b360c3de0a23c6879040caf14705429a480ba1fc81498fe9eaf996969d45f0d",
+  "census": "2e4c06cc95df0e3ca594af79d63b5840c97ff6fdffd23b711654ca260dba5198",
+  "edges": "9d4a4d4e2369ce2e4209e8921efd67a1afd61df23a3e1636020f111b4cc129fb",
   "facts": "37ee798259ebf6e9763d68279116e8b9070d230d3469c3a0c3e285fa3962b030",
-  "ledges": "fbe3963060fc833afd86d64c9478a6a5d868c6edc3c6ffc1a6854805ad6b8313",
+  "ledges": "4b7bde577201df208131a259d6ceae6445a6cc80dc8f2d2ccd16cf25c885289f",
   "people": "d87577b9b2eacab8e1fa29cb8c7272404824952fd7b5bf45b736c5a6e8764a3b",
   "planes": "d1defe27fedf998850ae4226d8fe80c35153c85622024af87020a72bb8df4d5c",
-  "settle": "f3e3929fec68a8d9e9c61f1d37b74f75057fc72b6c06f9803f06b1bccfa5a494",
-  "ways": "a6623e36ba14039684282544074940b2c95e43c154a1c2d6affaca5753822837",
+  "settle": "2e4c06cc95df0e3ca594af79d63b5840c97ff6fdffd23b711654ca260dba5198",
+  "ways": "1dcc16fe3440c6037ddd53ada7a446ff0292801f2566e15750cafe5b0f4c450f",
   "world": "b9a53c9f16a6b5279aea10f11a83c9fe7502d7e08bf4319cc006c5c059113485"
  },
  "code_files": {
@@ -147,7 +147,7 @@
    "data/vocab/space_kinds.json": "af91a61822414f2d1b539498fc54a1f327ac67d77d510805d9c834d968d3ac9b",
    "data/vocab/step_words.json": "679b7f2dc858f8a394a337fd71d331d53d58e1c0413b494ee736df05c838234d",
    "data/vocab/terrain_kinds.json": "e1eef71763594b2236b2b24fef6f4c143a1d6a0b035e99e02cc5f38b0f483ae1",
-   "project.godot": "d201e8092cd46e5358924745e9dc6735d448a3de1386e250cd6fe1ce116002f6",
+   "project.godot": "0df4433e7dedee8170d124b43f782eeaebd85f0988b67111d1ba90244971383f",
    "src/shared/core/atomic_file.gd": "d31c701bf322304889b34497e21f83b30e13065fa035aced2a21f80bd65eec80",
    "src/shared/core/build_clock.gd": "62d59a382e8639b26b02b0f36009f949eecadc86a7acb353d20fab2dd6624b4c",
    "src/shared/core/fan_out.gd": "9001ad02dcf22b021c97df924b21a8699d1414a36ea06f58c14a5876b72c7d3c",
@@ -417,7 +417,7 @@
    "data/vocab/space_kinds.json": "af91a61822414f2d1b539498fc54a1f327ac67d77d510805d9c834d968d3ac9b",
    "data/vocab/step_words.json": "679b7f2dc858f8a394a337fd71d331d53d58e1c0413b494ee736df05c838234d",
    "data/vocab/terrain_kinds.json": "e1eef71763594b2236b2b24fef6f4c143a1d6a0b035e99e02cc5f38b0f483ae1",
-   "project.godot": "d201e8092cd46e5358924745e9dc6735d448a3de1386e250cd6fe1ce116002f6",
+   "project.godot": "0df4433e7dedee8170d124b43f782eeaebd85f0988b67111d1ba90244971383f",
    "src/shared/core/atomic_file.gd": "d31c701bf322304889b34497e21f83b30e13065fa035aced2a21f80bd65eec80",
    "src/shared/core/build_clock.gd": "62d59a382e8639b26b02b0f36009f949eecadc86a7acb353d20fab2dd6624b4c",
    "src/shared/core/fan_out.gd": "9001ad02dcf22b021c97df924b21a8699d1414a36ea06f58c14a5876b72c7d3c",
@@ -732,7 +732,7 @@
    "data/vocab/space_kinds.json": "af91a61822414f2d1b539498fc54a1f327ac67d77d510805d9c834d968d3ac9b",
    "data/vocab/step_words.json": "679b7f2dc858f8a394a337fd71d331d53d58e1c0413b494ee736df05c838234d",
    "data/vocab/terrain_kinds.json": "e1eef71763594b2236b2b24fef6f4c143a1d6a0b035e99e02cc5f38b0f483ae1",
-   "project.godot": "d201e8092cd46e5358924745e9dc6735d448a3de1386e250cd6fe1ce116002f6",
+   "project.godot": "0df4433e7dedee8170d124b43f782eeaebd85f0988b67111d1ba90244971383f",
    "src/shared/core/atomic_file.gd": "d31c701bf322304889b34497e21f83b30e13065fa035aced2a21f80bd65eec80",
    "src/shared/core/build_clock.gd": "62d59a382e8639b26b02b0f36009f949eecadc86a7acb353d20fab2dd6624b4c",
    "src/shared/core/fan_out.gd": "9001ad02dcf22b021c97df924b21a8699d1414a36ea06f58c14a5876b72c7d3c",
@@ -1278,7 +1278,7 @@
    "data/vocab/space_kinds.json": "af91a61822414f2d1b539498fc54a1f327ac67d77d510805d9c834d968d3ac9b",
    "data/vocab/step_words.json": "679b7f2dc858f8a394a337fd71d331d53d58e1c0413b494ee736df05c838234d",
    "data/vocab/terrain_kinds.json": "e1eef71763594b2236b2b24fef6f4c143a1d6a0b035e99e02cc5f38b0f483ae1",
-   "project.godot": "d201e8092cd46e5358924745e9dc6735d448a3de1386e250cd6fe1ce116002f6",
+   "project.godot": "0df4433e7dedee8170d124b43f782eeaebd85f0988b67111d1ba90244971383f",
    "src/shared/core/atomic_file.gd": "d31c701bf322304889b34497e21f83b30e13065fa035aced2a21f80bd65eec80",
    "src/shared/core/build_clock.gd": "62d59a382e8639b26b02b0f36009f949eecadc86a7acb353d20fab2dd6624b4c",
    "src/shared/core/fan_out.gd": "9001ad02dcf22b021c97df924b21a8699d1414a36ea06f58c14a5876b72c7d3c",
@@ -1544,7 +1544,7 @@
    "data/vocab/space_kinds.json": "af91a61822414f2d1b539498fc54a1f327ac67d77d510805d9c834d968d3ac9b",
    "data/vocab/step_words.json": "679b7f2dc858f8a394a337fd71d331d53d58e1c0413b494ee736df05c838234d",
    "data/vocab/terrain_kinds.json": "e1eef71763594b2236b2b24fef6f4c143a1d6a0b035e99e02cc5f38b0f483ae1",
-   "project.godot": "d201e8092cd46e5358924745e9dc6735d448a3de1386e250cd6fe1ce116002f6",
+   "project.godot": "0df4433e7dedee8170d124b43f782eeaebd85f0988b67111d1ba90244971383f",
    "src/shared/core/atomic_file.gd": "d31c701bf322304889b34497e21f83b30e13065fa035aced2a21f80bd65eec80",
    "src/shared/core/build_clock.gd": "62d59a382e8639b26b02b0f36009f949eecadc86a7acb353d20fab2dd6624b4c",
    "src/shared/core/fan_out.gd": "9001ad02dcf22b021c97df924b21a8699d1414a36ea06f58c14a5876b72c7d3c",
@@ -2196,7 +2196,7 @@
   "arg:people": "bd593a05f08b7ef5c5a53f3495fc19d8df3bc68908a6167dc54878acfe6ccb4e",
   "arg:readings": "c4b9686826e67377dbb7f5220505694dc7066d128e64cbd2e1e6f3bbe631c3b4",
   "arg:recipe": "83174f47f379dbfe1fec557d5196879df7870406dfbeee2fa131cfd8710f736c",
-  "arg:settle": "2b73bea8cf321ea6e02f971fe560966676b1c3a1668fa9eea9c636ce4f9a8618",
+  "arg:settle": "076e7618190630bce8874562e7bf59a5e0211b4888776e04546bb6f4c194dcb4",
   "arg:statements": "d2f4bdc02a9f8e6defa6cf5db1330cdd02b4a0c1e2e2178112ffc8f811746912",
   "arg:ways": "69e58b96346541252b3378ac50db85fd39fa8665364b096bf0ac98d47b039597",
   "data/cave_shell_pilot.json": "086d7efc8eb59463f639a6474e6a1211fd0f575d9129567b981419222fd7b3ea",
@@ -2246,7 +2246,7 @@
   "data/world/terrain_facts.json": "3ca58b542e4d4e9996088d90a4bc42c271e9e53d9da4f8b5df5197324e730e81",
   "data/world/terrain_facts_hand.json": "1c27246f44134fb62cd51d29dd0e23168dc16f6b228d947ecd67d3ee0436788b"
  },
- "key": "3a5154f4d2d4a1f25442232bec6556f86f6e6576c2a58f06b5b50164b9e8e961",
+ "key": "7b5f48d1da683262861d5bbce7d19899f87c99c1de018ce1a560e0f25adfe391",
  "knobs": {
   "PYTHONHASHSEED": "0"
  },
@@ -2290,7 +2290,7 @@
   },
   "found_land.json": {
    "bytes": 181385,
-   "sha256": "55c7ee157bd40297da339efecfb7b1088f046dbebc2f4da5e2dfc18b0e4de276"
+   "sha256": "cacc31f914c831813ac2f3863e4652274fc3ec43527510abe29f97f86004d29c"
   },
   "frame_land.bin": {
    "bytes": 129384,
@@ -2353,8 +2353,8 @@
    "sha256": "bd593a05f08b7ef5c5a53f3495fc19d8df3bc68908a6167dc54878acfe6ccb4e"
   },
   "planes_faces.json": {
-   "bytes": 642961,
-   "sha256": "53ed31895ac20e1b6bacd843037c9bec4bb563b30d7ef2970c37de7ff4706134"
+   "bytes": 642962,
+   "sha256": "c75d8a3a16e9fa236b48f2cbe8d9e204b2191b0d3119bc723d6628db2b3bcf6f"
   },
   "play_zones.json": {
    "bytes": 1098582,
@@ -2374,7 +2374,7 @@
   },
   "room_land.json.gz": {
    "bytes": 1248346,
-   "sha256": "b25849ae027d57792115434a6aeb635d63c6cf6e42924fe61338d2726bdc27a4"
+   "sha256": "d285803761ff0b2dec3c8660ff4c7904af36f1e662b1732c3e596e82308c921d"
   },
   "sea_mask.bin": {
    "bytes": 10376,
@@ -2402,7 +2402,7 @@
   },
   "side_ways.json.gz": {
    "bytes": 440364,
-   "sha256": "3f713fcdd8dc0a1992dbce2ebcc2fcbadd98d51aed97e4b41e04a087fa95267e"
+   "sha256": "d3f5b00757c5df44d861558593a1385bf7e0817b61eb9973db278314d3329ee8"
   },
   "sides.json": {
    "bytes": 11326610,
@@ -2418,7 +2418,7 @@
   },
   "surface.json": {
    "bytes": 9551092,
-   "sha256": "aeedba3aeaf0bdb4741c56c37e4a0c98a7bbdc3a3af066bf8eaeafe68ff4c640"
+   "sha256": "b49eaa3f7991632c705ab1e61b2112c0dc0cde4b78459a9e476c1b9609ef2941"
   },
   "surface_mask.bin": {
    "bytes": 3090,
@@ -2442,11 +2442,11 @@
   },
   "ways.json.gz": {
    "bytes": 2989852,
-   "sha256": "faa75757ecf6c308feb5d2a5eef9906c20b58d8d726412bbe44cc65ffcfbb832"
+   "sha256": "a4385261cd7feada34932d9ee6fd0b50e9910c17ee7128b3d37b346bd877bf55"
   },
   "world.json": {
-   "bytes": 2913533,
-   "sha256": "dce4d7569ac6be691dc208e2fea81c89cb49d80d9dd09e30c600a3d4c0870116"
+   "bytes": 2913534,
+   "sha256": "2b59f852914d6000dd7e04fbbfcefd39e912eabcd500d078c2d0e67800d41c6e"
   }
  },
  "schema": 1,
