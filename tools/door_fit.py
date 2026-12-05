@@ -82,7 +82,7 @@ def aspect(model, width, height, pair, may_pair=True):
 
 
 # An arched model leaf stretched out of its shape in an arch, where no arched leaf model of that shape exists yet: the form is right (an arch
-# gets an arched leaf, never a board) and the shape waits on the model request named here (docs/model-requests.md, FIX.922 waits on it).
+# gets an arched leaf, never a board) and the shape waits on the model request named here (a row of docs/model-requests.md; FIX.922 waits on it).
 # report() shows them as WAITS_MODEL, never silently; misfits() does not count them. An entry goes when its model lands and the chooser
 # (WayOpening.fitted_leaf()) takes it.
 WAITS_MODEL = {PLAIN_LEAF: "module:door-leaf-arched-narrow", "wallkits/mannish/gate-leaf-iron": "module:iron-gate-leaf-arched-wide"}
