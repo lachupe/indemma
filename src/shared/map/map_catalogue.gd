@@ -165,7 +165,7 @@ func _make_city_streets() -> Dictionary:
 		if field(id, "terrain", "") != "CITY":
 			continue
 		for direction: Variant in (rooms[id].get("exits", {}) as Dictionary):
-			for target: String in targets(id, str(direction)):
+			for target: String in ExitRule.of_room(rooms, id, str(direction)):
 				if target != id and rooms.has(target) and field(target, "terrain", "") == "CITY":
 					if not near.has(id): near[id] = {}
 					if not near.has(target): near[target] = {}
@@ -927,6 +927,3 @@ func forget_fingerprints() -> void:
 	_by_fingerprint_for = -1
 	_fingerprint_lock.unlock()
 
-## The rooms an exit leads to (ExitRule.targets()).
-func targets(id: String, direction: String) -> Array[String]:
-	return ExitRule.targets(rooms[id]["exits"].get(direction, {}), rooms)

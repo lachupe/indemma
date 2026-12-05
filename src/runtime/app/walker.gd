@@ -227,7 +227,7 @@ func step_way(from: String, to: String) -> String:
 		if TypedRead.flag(crossing, "jump"):
 			return ""
 		for direction: String in ports.map.catalogue().rooms[from]["exits"]:
-			if not to in ports.map.catalogue().targets(from, direction):
+			if not to in ExitRule.of_room(ports.map.catalogue().rooms, from, direction):
 				continue
 			var flags: Array = ports.map.catalogue().rooms[from]["exits"][direction]["flags"]
 			if "SPECIAL" in flags or "RANDOM" in flags or "FALL" in flags:
@@ -236,14 +236,14 @@ func step_way(from: String, to: String) -> String:
 		return ""
 	for side: int in range(4):
 		var direction: String = Grid.SIDES[side]
-		if to in ports.map.catalogue().targets(from, direction) and can_animate(from, to):
+		if to in ExitRule.of_room(ports.map.catalogue().rooms, from, direction) and can_animate(from, to):
 			return direction
 	# Along a trodden path (MapLayout.paths_drawn): walked over its course (walk_path()).
 	var along: String = path_way(from, to)
 	if not along.is_empty():
 		return along
 	for direction: String in ["up", "down"]:
-		if not to in ports.map.catalogue().targets(from, direction):
+		if not to in ExitRule.of_room(ports.map.catalogue().rooms, from, direction):
 			continue
 		var flags: Array = ports.map.catalogue().rooms[from]["exits"][direction]["flags"]
 		if not ("SPECIAL" in flags or "RANDOM" in flags or "FALL" in flags) or paired_special(from, direction, to):
@@ -260,7 +260,7 @@ func paired_special(from: String, direction: String, to: String) -> bool:
 	var back: String = "down" if direction == "up" else "up"
 	var exits_to: Dictionary = ports.map.catalogue().rooms[to]["exits"]
 	var entry: Dictionary = TypedRead.dict(exits_to, back)
-	return from in ports.map.catalogue().targets(to, back) and not "RANDOM" in entry.get("flags", []) \
+	return from in ExitRule.of_room(ports.map.catalogue().rooms, to, back) and not "RANDOM" in entry.get("flags", []) \
 		and not "FALL" in entry.get("flags", [])
 
 ## The compass way from `from` to `to` where the two stand inside one place and do not touch (FarWays): a passage
@@ -270,7 +270,7 @@ func passage_way(from: String, to: String) -> String:
 	if not ports.map.catalogue().rooms.has(to) or not FarWays.inside(ports.map.catalogue().layout, from, to):
 		return ""
 	for direction: String in Grid.SIDES:
-		if not to in ports.map.catalogue().targets(from, direction):
+		if not to in ExitRule.of_room(ports.map.catalogue().rooms, from, direction):
 			continue
 		var flags: Array = ports.map.catalogue().rooms[from]["exits"][direction]["flags"]
 		if not ("SPECIAL" in flags or "RANDOM" in flags or "FALL" in flags):
@@ -970,7 +970,7 @@ func come_out_of_way(figure: EntityView, id: String, direction: String, goal: Ve
 func can_animate(from: String, to: String) -> bool:
 	for side: int in range(4):
 		var direction: String = Grid.SIDES[side]
-		if not to in ports.map.catalogue().targets(from, direction): continue
+		if not to in ExitRule.of_room(ports.map.catalogue().rooms, from, direction): continue
 		var flags: Array = ports.map.catalogue().rooms[from]["exits"][direction]["flags"]
 		if "SPECIAL" in flags or "RANDOM" in flags or "FALL" in flags: return false
 		if RectIndex.adjacent(ports.map.catalogue().layout, from, to, side):
@@ -1021,7 +1021,7 @@ func path_way(from: String, to: String) -> String:
 	if layout.frame_of(from) != MapLayout.WORLD or ports.map.window().active_frame != MapLayout.WORLD:
 		return ""
 	for direction: String in PATH_WAYS:
-		if not to in ports.map.catalogue().targets(from, direction):
+		if not to in ExitRule.of_room(ports.map.catalogue().rooms, from, direction):
 			continue
 		var flags: Array = ports.map.catalogue().rooms[from]["exits"][direction]["flags"]
 		if "SPECIAL" in flags or "RANDOM" in flags or "FALL" in flags:

@@ -897,7 +897,7 @@ static func beside_one(catalogue: MapCatalogue, id: String, side: int) -> String
 		return led
 	# A way one way only, from the room beside into this one.
 	for other: Variant in beyond:
-		if id in catalogue.targets(str(other), MapPresentation.SIDES[(side + 2) % 4]):
+		if id in ExitRule.of_room(catalogue.rooms, str(other), MapPresentation.SIDES[(side + 2) % 4]):
 			return str(other)
 	var best: String = str(beyond[0])
 	var most: float = -INF

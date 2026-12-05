@@ -613,7 +613,7 @@ static func place_room(catalogue: MapCatalogue, overlay: MapOverlay, id: String)
 			if not overlay.region_of(catalogue, room).is_empty():
 				return room
 			for direction: Variant in (catalogue.rooms[room]["exits"] as Dictionary).keys():
-				for target: String in catalogue.targets(room, str(direction)):
+				for target: String in ExitRule.of_room(catalogue.rooms, room, str(direction)):
 					if not seen.has(target):
 						seen[target] = true
 						next.append(target)
@@ -837,7 +837,7 @@ static func inside_landing(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 			continue
 		if side < 0:
 			side = at
-		for target: String in catalogue.targets(id, SIDES[at]):
+		for target: String in ExitRule.of_room(catalogue.rooms, id, SIDES[at]):
 			if catalogue.field(target, "terrain", "") in WATERY:
 				return {"side": at, "deck": str(front.get("deck", "planks"))}
 	return {} if side < 0 else {"side": side, "deck": str(front.get("deck", "planks"))}
@@ -1269,7 +1269,7 @@ static func opposite(direction: String) -> String:
 	return {"west": "east", "east": "west", "north": "south", "south": "north", "up": "down", "down": "up"}.get(direction, "")
 
 static func one_way(catalogue: MapCatalogue, id: String, direction: String, target: String) -> bool:
-	return not id in catalogue.targets(target, opposite(direction))
+	return not id in ExitRule.of_room(catalogue.rooms, target, opposite(direction))
 
 ## one_way() as the character may know it: with Discovery mode on only for a room it has entered, and
 ## by the ways back it knows, so that a room not yet entered says nothing of itself.
@@ -1289,7 +1289,7 @@ static func back_unmapped(catalogue: MapCatalogue, direction: String, target: St
 	var back: String = opposite(direction)
 	if back.is_empty() or not catalogue.rooms.has(target):
 		return false
-	return visible_exit(catalogue.rooms[target]["exits"].get(back, {})) and catalogue.targets(target, back).is_empty()
+	return visible_exit(catalogue.rooms[target]["exits"].get(back, {})) and ExitRule.of_room(catalogue.rooms, target, back).is_empty()
 
 ## Whether the way `direction` out of `id` to `target` is SAID to be one way -- the warning on the floor
 ## (exit_warning()), the room panel's "oneway" (exit_flag_words()), the menu's "one way" and the minimap's stroke
@@ -1311,7 +1311,7 @@ static func says_one_way(catalogue: MapCatalogue, id: String, direction: String,
 ## more than one room; this settles 45 of them, and the other 17 -- mazes of rooms alike -- keep the
 ## map's order.
 static func ranked_targets(catalogue: MapCatalogue, id: String, direction: String) -> Array[String]:
-	var ranked: Array[String] = catalogue.targets(id, direction)
+	var ranked: Array[String] = ExitRule.of_room(catalogue.rooms, id, direction)
 	if ranked.size() < 2:
 		return ranked
 	var ranks: Dictionary[String, int] = {}
@@ -1385,7 +1385,7 @@ static func exit_signs_known(catalogue: MapCatalogue, id: String, direction: Str
 ## of a maze's room beside; death is said everywhere, in a maze too.
 static func exit_warning(catalogue: MapCatalogue, id: String, direction: String) -> String:
 	if catalogue.discovery.secret_unknown(catalogue, id, direction): return ""
-	for target: String in catalogue.targets(id, direction):
+	for target: String in ExitRule.of_room(catalogue.rooms, id, direction):
 		if is_deathtrap(catalogue, target) and (catalogue.mapped(target) or catalogue.discovery.deathtrap_warned(id)): return "DEATH"
 	var entry: Dictionary = catalogue.exits_of(id).get(direction, {})
 	# One way where the room a step goes to has no way back: a stray destination beside the true one
@@ -1397,7 +1397,7 @@ static func exit_warning(catalogue: MapCatalogue, id: String, direction: String)
 	# -- 348 exits of adra.xml, among them the way down beside the Brandywine Bridge.
 	if taken.is_empty() and visible_exit(entry): return "NOT MAPPED"
 	var side: int = SIDES.find(direction)
-	if side >= 0 and catalogue.targets(id, direction).is_empty():
+	if side >= 0 and ExitRule.of_room(catalogue.rooms, id, direction).is_empty():
 		var back: String = opposite(direction)
 		for neighbor: String in catalogue.layout.beside(id, side):
 			if catalogue.mapped(neighbor) and id in catalogue.known_targets(neighbor, back) \
@@ -1431,7 +1431,7 @@ static func mark_rooms(catalogue: MapCatalogue, id: String) -> Dictionary[String
 	found[id] = true
 	var layout: MapLayout = catalogue.layout
 	for direction: String in catalogue.rooms[id]["exits"]:
-		for to: String in catalogue.targets(id, direction):
+		for to: String in ExitRule.of_room(catalogue.rooms, id, direction):
 			found[to] = true
 	for side: int in range(4):
 		for other: String in layout.beside(id, side):
@@ -1468,7 +1468,7 @@ static func exit_flag_words(catalogue: MapCatalogue, id: String, direction: Stri
 		for flag: String in DOOR_FLAG_WORDS:
 			if flag in entry.get("door_flags", []):
 				words.append(DOOR_FLAG_WORDS[flag])
-	var targets: Array[String] = catalogue.targets(id, direction)
+	var targets: Array[String] = ExitRule.of_room(catalogue.rooms, id, direction)
 	if targets.is_empty():
 		# A way MUME lists that nobody has walked, flagged or not.
 		if visible_exit(entry) and not "unmapped" in words:

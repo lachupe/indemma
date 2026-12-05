@@ -51,3 +51,9 @@ static func targets(entry: Dictionary, rooms: Dictionary) -> Array[String]:
 		if rooms.has(str(target)):
 			result.append(str(target))
 	return result
+
+## The rooms exit `direction` of room `id` leads to (targets() of its entry): what MapCatalogue.targets() and MapLayout.targets() answered,
+## asked of the owner itself. `rooms`: a catalogue's or a layout's rooms.
+static func of_room(rooms: Dictionary, id: String, direction: String) -> Array[String]:
+	var exits: Dictionary = (rooms[id] as Dictionary).get("exits", {})
+	return targets(exits.get(direction, {}), rooms)

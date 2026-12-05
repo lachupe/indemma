@@ -102,7 +102,7 @@ class Settling:
         return room_id in self.deathtraps
 
     def targets(self, room_id, direction):
-        """MapLayout.targets(): the rooms an exit leads to, where it has the EXIT flag."""
+        """ExitRule.of_room(): the rooms an exit leads to, where it has the EXIT flag."""
         key = (room_id, direction)
         if key not in self._targets:
             # The catalogue gives every exit the EXIT flag but those MMapper marks NO_EXIT (MapCatalogue.finish_exit()), and

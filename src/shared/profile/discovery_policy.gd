@@ -218,7 +218,7 @@ func exits(map: MapCatalogue, id: String) -> Dictionary:
 func known_targets(map: MapCatalogue, id: String, direction: String) -> Array[String]:
 	if secret_unknown(map, id, direction):
 		return []
-	return map.targets(id, direction)
+	return ExitRule.of_room(map.rooms, id, direction)
 
 ## A conservative portal traversal: straight, adjacent sight lines only, never round corners, across
 ## local-space transforms, through unknown secrets or through doors not seen open. The camera frustum
@@ -235,7 +235,7 @@ func look(map: MapCatalogue, body: String, fps: bool, open_door: Callable) -> bo
 					break
 				if "DOOR" in entry.get("flags", []) and not TypedRead.flag_of(open_door.call(at, direction)):
 					break
-				var targets: Array[String] = map.targets(at, direction)
+				var targets: Array[String] = ExitRule.of_room(map.rooms, at, direction)
 				if targets.size() != 1:
 					break
 				var target: String = targets[0]
@@ -269,7 +269,7 @@ func way_in_known(map: MapCatalogue, space: StringName) -> bool:
 	if direction.is_empty():
 		return false
 	var to: String = str(front["to"])
-	if to in map.targets(from, direction):
+	if to in ExitRule.of_room(map.rooms, from, direction):
 		return not secret_unknown(map, from, direction)
 	return visited.has(to)
 

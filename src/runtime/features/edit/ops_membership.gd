@@ -218,7 +218,7 @@ static func way_in(ops: GeometryOps, held: Dictionary[String, bool], sel: Geomet
 	var best_rank: int = -1
 	for room: String in rooms:
 		for direction: String in MapLayout.HORIZONTAL + MapLayout.VERTICAL:
-			for target: String in ops.layout.targets(room, direction):
+			for target: String in ExitRule.of_room(ops.layout.rooms, room, direction):
 				if not held.has(target):
 					continue
 				var rank: int = 0
@@ -245,7 +245,7 @@ static func front_of(ops: GeometryOps, way: Array, held: Dictionary = {}, base: 
 		var ordered: Array = held.keys()
 		ordered.sort_custom(func(a: String, b: String) -> bool: return int(a) < int(b))
 		var cell_of: Callable = func(room: String) -> Variant: return ops.layout.mmapper_cell(room) if ops.layout.rooms.has(room) else null
-		if SpaceIds.way_into(ops.layout.targets(str(way[0]), str(way[1])), held, ordered, base, cell_of) != str(way[2]):
+		if SpaceIds.way_into(ExitRule.of_room(ops.layout.rooms, str(way[0]), str(way[1])), held, ordered, base, cell_of) != str(way[2]):
 			front["into"] = SpaceNesting.key_of(ops.layout, str(way[2]))
 	return front
 
@@ -714,7 +714,7 @@ static func squash_into(ops: GeometryOps, group: Array[String], given: String, s
 	var side: int = -1
 	var entrance: String = ""
 	for direction: String in MapLayout.HORIZONTAL:
-		for target: String in ops.catalogue.targets(host, direction):
+		for target: String in ExitRule.of_room(ops.catalogue.rooms, host, direction):
 			if side < 0 and target in rest:
 				side = MapLayout.HORIZONTAL.find(direction)
 				entrance = target

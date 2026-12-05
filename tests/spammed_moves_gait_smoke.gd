@@ -173,7 +173,7 @@ static func east_line(catalogue: MapCatalogue) -> Array[String]:
 		while line.size() < 4:
 			var name: String = str(catalogue.rooms[line[-1]].get("name", ""))
 			street = street and ("Street" in name or "Road" in name or "Lane" in name)
-			var targets: Array[String] = catalogue.targets(line[-1], "east")
+			var targets: Array[String] = ExitRule.of_room(catalogue.rooms, line[-1], "east")
 			if targets.size() != 1 or targets[0] in line:
 				break
 			line.append(targets[0])

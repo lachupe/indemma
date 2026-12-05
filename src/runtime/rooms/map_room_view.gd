@@ -507,7 +507,7 @@ func build_vessel_rails(catalogue: MapCatalogue) -> void:
 	if str(deck_front.get("kind", "")) != MapPresentation.VESSEL or miniature or not RoomFacts.unit_room(catalogue.layout, id):
 		return
 	for side: int in range(4):
-		if not Grid.SIDES[side] in deck_front.get("water_sides", []) or not catalogue.targets(id, Grid.SIDES[side]).is_empty():
+		if not Grid.SIDES[side] in deck_front.get("water_sides", []) or not ExitRule.of_room(catalogue.rooms, id, Grid.SIDES[side]).is_empty():
 			continue
 		var rail := RoomObjectView.new()
 		rail.name = "Bulwark_" + Grid.SIDES[side]

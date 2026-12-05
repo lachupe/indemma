@@ -107,7 +107,7 @@ static func way_between(catalogue: MapCatalogue, id: String, step: Dictionary) -
 	var hidden: int = 0
 	for pair: Array in [[id, other], [other, id]]:
 		for direction: String in ["up", "down"]:
-			if str(pair[1]) in catalogue.targets(str(pair[0]), direction):
+			if str(pair[1]) in ExitRule.of_room(catalogue.rooms, str(pair[0]), direction):
 				joining += 1
 				if catalogue.discovery != null and catalogue.discovery.secret_unknown(catalogue, str(pair[0]), direction):
 					hidden += 1

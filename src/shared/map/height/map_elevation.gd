@@ -142,7 +142,7 @@ static func _across_body(catalogue: MapCatalogue, id: String, side: int, on: Map
 	# Whether a way up or down, either way, joins the two: the way climbs the face between them.
 	var climb: bool = false
 	for direction: String in ["up", "down"]:
-		climb = climb or other in catalogue.targets(id, direction) or id in catalogue.targets(other, direction)
+		climb = climb or other in ExitRule.of_room(catalogue.rooms, id, direction) or id in ExitRule.of_room(catalogue.rooms, other, direction)
 	# A bridge over the river run under it lays no ground of its own (MapTerrain.build()): across a side with no way
 	# over it lies open air over the water, not a face down from the deck; the river meets the water beside it.
 	var open_air: bool = not joined and not LayoutLand.river_under(layout, id).is_empty()
@@ -243,15 +243,15 @@ static func squeezed(catalogue: MapCatalogue, id: String, other: String, on: Map
 	if holds_level(layout, id) or holds_level(layout, other) or ledge_between(layout, id, other):
 		return false
 	for direction: String in ["up", "down"]:
-		if other in catalogue.targets(id, direction) or id in catalogue.targets(other, direction):
+		if other in ExitRule.of_room(catalogue.rooms, id, direction) or id in ExitRule.of_room(catalogue.rooms, other, direction):
 			return false
 	return true
 
 ## Whether an exit across `side` of a room leads to `other`, or one of `other`'s leads back across
 ## the same side: the opening MapPresentation.boundary() draws there.
 static func joined_across(catalogue: MapCatalogue, id: String, side: int, other: String) -> bool:
-	return other in catalogue.targets(id, Grid.SIDES[side]) \
-		or id in catalogue.targets(other, Grid.SIDES[(side + 2) % 4])
+	return other in ExitRule.of_room(catalogue.rooms, id, Grid.SIDES[side]) \
+		or id in ExitRule.of_room(catalogue.rooms, other, Grid.SIDES[(side + 2) % 4])
 
 ## Whether the ground runs on from a room across `side` into `other`: joined there, or raised alike
 ## and near enough in height (CLIFF) for a slope between them.
