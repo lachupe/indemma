@@ -12,6 +12,7 @@ import sys
 
 import numpy as np
 
+from bake import exit_rule
 from bake import area_solve, gem_nodes, hand_layers, hand_receipts, landform_field, sea_cliffs, solver, vocab
 from bake import paths as store_paths
 from bake.common import PROJECT, TOOLS, WATERY
@@ -350,7 +351,7 @@ def story_squeeze(rooms, world, storeys, dropped):
     def compass(i):
         found = collections.Counter()
         for direction, targets, flags in rooms[i]["exits"]:
-            if direction in opposite and "NO_EXIT" not in flags:
+            if direction in opposite and exit_rule.is_exit(flags):
                 found[direction] += len(targets)
         return found
 

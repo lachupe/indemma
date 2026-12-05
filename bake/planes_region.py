@@ -17,6 +17,7 @@ import time
 
 import numpy as np
 
+from bake import exit_rule
 from bake import planes_faces as pf
 from bake import abrupt_face, canyon_planes, core_claims, crest_planes, doorways, face_line, side_angle
 from bake import shape_checks as sc
@@ -298,7 +299,7 @@ def planes_step(ctx):
         return out
     for (a, b), pr in pairs.items():
         ex = exits_between(a, b)
-        walked = [e for e in ex if e[0] in ("north", "east", "south", "west") and "NO_EXIT" not in e[1]]
+        walked = [e for e in ex if e[0] in ("north", "east", "south", "west") and exit_rule.is_exit(e[1])]
         pr["walked"] = bool(walked)
         pr["random"] = doorways.no_walk(walked)       # (only RANDOM/SPECIAL ways: no doorway, bake/doorways.py)
         pr["climb"] = any("CLIMB" in e[1] for e in ex)

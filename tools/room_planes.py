@@ -35,6 +35,7 @@ import numpy as np
 
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
+from bake import exit_rule
 from bake import planes_faces as pf
 from bake import surface_bake as sb
 from bake import landform_field as lf
@@ -363,7 +364,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
         return out
     for (a, b), pr in pairs.items():
         ex = exits_between(a, b)
-        walked = [e for e in ex if e[0] in ("north", "east", "south", "west") and "NO_EXIT" not in e[1]]
+        walked = [e for e in ex if e[0] in ("north", "east", "south", "west") and exit_rule.is_exit(e[1])]
         pr["walked"] = bool(walked)
         pr["climb"] = any("CLIMB" in e[1] for e in ex)
         pr["plain_walk"] = any("CLIMB" not in e[1] for e in walked)   # a walk that is no climb (a set_in's face takes a climbed side)
@@ -381,7 +382,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
     met, way_ins = set(), []
     for a in ids:
         for d, ts, fl in rooms[a]["exits"]:
-            if d not in WAY_IN_SIDES or "NO_EXIT" in fl:
+            if d not in WAY_IN_SIDES or not exit_rule.is_exit(fl):
                 continue
             for t_ in ts:
                 if (t_ not in plates or t_ == a or (a, t_) in pairs or (t_, a) in pairs or bool(rooms[a].get("land_room")) == bool(rooms[t_].get("land_room"))

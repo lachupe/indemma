@@ -28,6 +28,7 @@ import json
 import os
 
 import readings_dryrun_common as c
+from bake import exit_rule  # noqa: E402  (readings_dryrun_common put the project on the path)
 import vocab_directions as ways
 
 UNITS = {'++': 4.6, '+': 1.5, '=': 0.0, '-': -1.5, '--': -4.6}
@@ -72,7 +73,7 @@ def main():
             if side == '*':
                 continue
             targets = [t for t in room['exs'].get(d, []) if t in w.mm] if d else []
-            if not targets or 'NO_EXIT' in room['xf'].get(d, ()):
+            if not targets or not exit_rule.is_exit(room['xf'].get(d, ())):
                 if basis in ('stated', 'implied') and grade != '=':
                     cues.append([i, w.mm[i]['name'], side, 'high' if grade.startswith('+') else 'low',
                                  'steep' if len(grade) == 2 else '', basis, ev[:70]])

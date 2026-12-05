@@ -17,6 +17,7 @@ import hashlib
 import json
 import os
 
+from bake import exit_rule
 from bake import vocab
 
 LETTER = {letter: letter.upper() for letter in vocab.names()}
@@ -41,7 +42,7 @@ def file_hash(path, kind):
 def fingerprint_text(mm, i, extended=False):
     """MapCatalogue.fingerprint_text(): name, description, terrain, exit letters, the neighbours' names."""
     room = mm[i]
-    letters = sorted(LETTER[d] for d in room['exs'] if d in LETTER and 'NO_EXIT' not in room['xf'].get(d, ()))
+    letters = sorted(LETTER[d] for d in room['exs'] if d in LETTER and exit_rule.is_exit(room['xf'].get(d, ())))
     back = {v: k for k, v in LETTER.items()}
     names, descs = [], []
     for letter in letters:

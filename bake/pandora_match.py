@@ -68,6 +68,7 @@ import re
 import statistics
 import sys
 
+from bake import exit_rule  # noqa: E402
 from bake.pandora_survey import load_mmapper, load_pandora, key as text_key  # noqa: E402
 
 from bake import paths as store_paths  # noqa: E402
@@ -103,7 +104,7 @@ class Side:
             self.terr[i] = TERRAIN.get(room.get('terrain', ''), room.get('terrain', ''))
             if 'exs' in room:
                 flags = room.get('xf', {})
-                self.dirs[i] = frozenset(d for d in room['exs'] if d in SIX and 'NO_EXIT' not in flags.get(d, ()))
+                self.dirs[i] = frozenset(d for d in room['exs'] if d in SIX and exit_rule.is_exit(flags.get(d, ())))
                 self.vx[i] = {d: t[0] for d, t in room['exs'].items()
                               if d in self.dirs[i] and len(t) == 1 and 'RANDOM' not in flags.get(d, ())
                               and t[0] in rooms and t[0] != i}
