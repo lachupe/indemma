@@ -10,47 +10,23 @@
  "areas": {},
  "regions": {},
  "rooms": {
-  "mm:97253": {
-   "boundaries": {
-    "north": "rock"
-   },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north rock from north chasm (stated) \"Deep and dark, smooth-sided and sheer\""
-  },
-  "mm:17671": {
-   "boundaries": {
-    "south": "rock"
-   },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): south rock from south cliff (stated) \"relief drop a pit in the floor near the south wall: A hole in the flat floor\""
-  },
-  "mm:114138": {
-   "boundaries": {
-    "north": "hedge"
-   },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north hedge from north forest (implied) \"forest seems impassable to other direction\"",
-   "side_kinds": {
-    "north": {
-     "evidence": "forest (implied) \"forest seems impassable to other direction\"",
-     "kind": "wood_edge"
-    }
-   }
-  },
   "mm:101454": {
    "boundaries": {
     "south": "rock"
    },
    "note": "reading (tools/readings_sides.py, Y.2, Y.10): south rock from south chasm (stated) \"abruptly ends with a chasm\""
   },
-  "mm:1764": {
+  "mm:11136": {
    "boundaries": {
-    "west": "rock"
+    "north": "rock"
    },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): west rock from west cliff (stated) \"relief cliff west, falling to the ocean: gurgles over a steep cliff\"",
-   "side_kinds": {
-    "west": {
-     "evidence": "cliff (stated) \"relief cliff west, falling to the ocean: gurgles over a steep cliff\"",
-     "kind": "cliff"
-    }
-   }
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north rock from north rubble (stated) \"heap of boulders making\""
+  },
+  "mm:112314": {
+   "boundaries": {
+    "east": "rock"
+   },
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): east rock from east cliff (stated) \"relief drop giant crack in the east floor: giant crack in the floor is covered\""
   },
   "mm:113418": {
    "boundaries": {
@@ -64,36 +40,6 @@
      "kind": "fence"
     }
    }
-  },
-  "mm:600": {
-   "boundaries": {
-    "south": "rock"
-   },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): south rock from south cliff (stated) \"cliff wall to the\"",
-   "side_kinds": {
-    "south": {
-     "evidence": "cliff (stated) \"cliff wall to the\"",
-     "kind": "cliff"
-    }
-   }
-  },
-  "mm:113421": {
-   "boundaries": {
-    "north": "hedge"
-   },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north hedge from north wall (stated) \"palisade still prevents people\"",
-   "side_kinds": {
-    "north": {
-     "evidence": "wall (stated) \"palisade still prevents people\"",
-     "kind": "fence"
-    }
-   }
-  },
-  "mm:112314": {
-   "boundaries": {
-    "east": "rock"
-   },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): east rock from east cliff (stated) \"relief drop giant crack in the east floor: giant crack in the floor is covered\""
   },
   "mm:113419": {
    "boundaries": {
@@ -110,17 +56,42 @@
     }
    }
   },
-  "mm:599": {
+  "mm:113421": {
    "boundaries": {
-    "south": "rock"
+    "north": "hedge"
    },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): south rock from south cliff (implied) \"A masked face is depicted\"",
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north hedge from north wall (stated) \"palisade still prevents people\"",
    "side_kinds": {
-    "south": {
-     "evidence": "cliff (implied) \"A masked face is depicted\"",
-     "kind": "cliff"
+    "north": {
+     "evidence": "wall (stated) \"palisade still prevents people\"",
+     "kind": "fence"
     }
    }
+  },
+  "mm:113423": {
+   "boundaries": {
+    "south": "stone",
+    "west": "stone"
+   },
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): south stone from south wall (stated) \"west and south lie\" | west stone from west wall (stated) \"to the west and south lie\""
+  },
+  "mm:114138": {
+   "boundaries": {
+    "north": "hedge"
+   },
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north hedge from north forest (implied) \"forest seems impassable to other direction\"",
+   "side_kinds": {
+    "north": {
+     "evidence": "forest (implied) \"forest seems impassable to other direction\"",
+     "kind": "wood_edge"
+    }
+   }
+  },
+  "mm:123209": {
+   "boundaries": {
+    "north": "stone"
+   },
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north stone from north wall (stated) \"another building to the north\""
   },
   "mm:16000": {
    "boundaries": {
@@ -134,12 +105,29 @@
     }
    }
   },
-  "mm:113423": {
+  "mm:1764": {
    "boundaries": {
-    "south": "stone",
-    "west": "stone"
+    "west": "rock"
    },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): south stone from south wall (stated) \"west and south lie\" | west stone from west wall (stated) \"to the west and south lie\""
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): west rock from west cliff (stated) \"relief cliff west, falling to the ocean: gurgles over a steep cliff\"",
+   "side_kinds": {
+    "west": {
+     "evidence": "cliff (stated) \"relief cliff west, falling to the ocean: gurgles over a steep cliff\"",
+     "kind": "cliff"
+    }
+   }
+  },
+  "mm:17671": {
+   "boundaries": {
+    "south": "rock"
+   },
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): south rock from south cliff (stated) \"relief drop a pit in the floor near the south wall: A hole in the flat floor\""
+  },
+  "mm:18159": {
+   "boundaries": {
+    "north": "rock"
+   },
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north rock from north rubble (stated) \"heavy pile of rocks and boulders\""
   },
   "mm:2528": {
    "boundaries": {
@@ -153,23 +141,11 @@
     }
    }
   },
-  "mm:96183": {
+  "mm:37549": {
    "boundaries": {
-    "north": "rock"
+    "west": "rock"
    },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north rock from north cliff (implied) \"relief cliff north: pillar to the north is somewhat cracked\""
-  },
-  "mm:11136": {
-   "boundaries": {
-    "north": "rock"
-   },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north rock from north rubble (stated) \"heap of boulders making\""
-  },
-  "mm:18159": {
-   "boundaries": {
-    "north": "rock"
-   },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north rock from north rubble (stated) \"heavy pile of rocks and boulders\""
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): west rock from west rubble (stated) \"area to the west apparently\""
   },
   "mm:37557": {
    "boundaries": {
@@ -177,11 +153,11 @@
    },
    "note": "reading (tools/readings_sides.py, Y.2, Y.10): west rock from west rubble (stated) \"nothing lies in that direction\""
   },
-  "mm:37549": {
+  "mm:38195": {
    "boundaries": {
-    "west": "rock"
+    "east": "rock"
    },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): west rock from west rubble (stated) \"area to the west apparently\""
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): east rock from east rubble (stated) \"a severe cave-in to the east\""
   },
   "mm:38945": {
    "boundaries": {
@@ -190,17 +166,41 @@
    },
    "note": "reading (tools/readings_sides.py, Y.2, Y.10): east rock from east rubble (stated) \"filled with rubble\" | south rock from south rubble (stated) \"filled with rubble\""
   },
-  "mm:123209": {
+  "mm:599": {
    "boundaries": {
-    "north": "stone"
+    "south": "rock"
    },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north stone from north wall (stated) \"another building to the north\""
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): south rock from south cliff (implied) \"A masked face is depicted\"",
+   "side_kinds": {
+    "south": {
+     "evidence": "cliff (implied) \"A masked face is depicted\"",
+     "kind": "cliff"
+    }
+   }
   },
-  "mm:38195": {
+  "mm:600": {
    "boundaries": {
-    "east": "rock"
+    "south": "rock"
    },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): east rock from east rubble (stated) \"a severe cave-in to the east\""
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): south rock from south cliff (stated) \"cliff wall to the\"",
+   "side_kinds": {
+    "south": {
+     "evidence": "cliff (stated) \"cliff wall to the\"",
+     "kind": "cliff"
+    }
+   }
+  },
+  "mm:96183": {
+   "boundaries": {
+    "north": "rock"
+   },
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north rock from north cliff (implied) \"relief cliff north: pillar to the north is somewhat cracked\""
+  },
+  "mm:97253": {
+   "boundaries": {
+    "north": "rock"
+   },
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north rock from north chasm (stated) \"Deep and dark, smooth-sided and sheer\""
   },
   "mume:10003630": {
    "boundaries": {
