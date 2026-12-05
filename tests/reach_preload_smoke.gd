@@ -127,7 +127,7 @@ func line_from(from: String, direction: String, count: int) -> Array[String]:
 	var at: String = from
 	for index: int in range(count):
 		var next: String = ""
-		for target: String in app.catalogue.targets(at, direction):
+		for target: String in ExitRule.of_room(app.catalogue.rooms, at, direction):
 			if not MapPresentation.is_deathtrap(app.catalogue, target):
 				next = target
 				break
@@ -236,7 +236,7 @@ func search() -> void:
 		stepwise = stepwise and from_nearer
 		if at < 40:
 			for direction: String in Reach.DIRECTIONS:
-				for target: String in catalogue.targets(id, direction):
+				for target: String in ExitRule.of_room(catalogue.rooms, id, direction):
 					if layout.deathtrap(target):
 						traps += int(not reach.depth.has(target))
 						whole = whole and not reach.depth.has(target)
@@ -255,7 +255,7 @@ func search() -> void:
 	for id: String in rooms:
 		for direction: String in Reach.DIRECTIONS:
 			var exit: Dictionary = catalogue.rooms[id]["exits"].get(direction, {})
-			for target: String in catalogue.targets(id, direction):
+			for target: String in ExitRule.of_room(catalogue.rooms, id, direction):
 				if target == id or layout.deathtrap(target):
 					continue
 				if one_way.is_empty() and not id in reach.next_of(target):
@@ -279,7 +279,7 @@ func search() -> void:
 			for direction: String in Reach.DIRECTIONS:
 				var exit: Dictionary = catalogue.rooms[id]["exits"].get(direction, {})
 				if door.is_empty() and "DOOR" in (exit.get("flags", []) as Array):
-					for target: String in catalogue.targets(id, direction):
+					for target: String in ExitRule.of_room(catalogue.rooms, id, direction):
 						if not layout.deathtrap(target) and target != id:
 							door = [id, target]
 	check(door.size() == 2, "the map has a door: %s" % [door])
@@ -885,7 +885,7 @@ func crossing() -> void:
 			break
 		for direction: String in Reach.DIRECTIONS:
 			if "DOOR" in (catalogue.rooms[id]["exits"].get(direction, {}).get("flags", []) as Array):
-				for target: String in catalogue.targets(id, direction):
+				for target: String in ExitRule.of_room(catalogue.rooms, id, direction):
 					if not layout.deathtrap(target) and catalogue.drawn(target):
 						doors += 1
 						open += int(stands(target))
@@ -901,9 +901,9 @@ func crossing() -> void:
 			if not pair.is_empty() or layout.frame_of(id) != space or not catalogue.drawn(id):
 				continue
 			for direction: String in ["up", "down"]:
-				for other: String in catalogue.targets(id, direction):
+				for other: String in ExitRule.of_room(catalogue.rooms, id, direction):
 					if pair.is_empty() and catalogue.rooms.has(other) and layout.frame_of(other) == space and catalogue.drawn(other) \
-							and window.key_storey(other) != window.key_storey(id) and id in catalogue.targets(other, "down" if direction == "up" else "up"):
+							and window.key_storey(other) != window.key_storey(id) and id in ExitRule.of_room(catalogue.rooms, other, "down" if direction == "up" else "up"):
 						pair = [id, other]
 	check(pair.size() == 2, "the map has a way between two storeys of one frame: %s" % [pair])
 	if pair.size() != 2:

@@ -280,7 +280,7 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 				covered.append(cell)
 		if catalogue != null:
 			for room: String in rooms:
-				for over: String in catalogue.targets(room, "up") if catalogue.rooms.has(room) else []:
+				for over: String in ExitRule.of_room(catalogue.rooms, room, "up") if catalogue.rooms.has(room) else []:
 					if not over in rooms and not over in capped_by:
 						capped_by.append(over)
 		set_meta(CAPPED_BY, capped_by)
@@ -587,7 +587,7 @@ func entrance(catalogue: MapCatalogue, covered: Array[Vector3i], present: Dictio
 			if not catalogue.rooms.has(room):
 				continue
 			for way: String in ["up", "down"]:
-				for target: String in catalogue.targets(room, way):
+				for target: String in ExitRule.of_room(catalogue.rooms, room, way):
 					if not target in rooms:
 						return []
 	for cell: Vector3i in covered:
@@ -611,7 +611,7 @@ func ways_out(catalogue: MapCatalogue, covered: Array[Vector3i], present: Dictio
 			if not MapPresentation.visible_exit(entry) or present.has(cells[i] + Grid.OFFSETS[side]):
 				continue
 			var outward: String = ""
-			for target: String in catalogue.targets(rooms[i], MapPresentation.SIDES[side]):
+			for target: String in ExitRule.of_room(catalogue.rooms, rooms[i], MapPresentation.SIDES[side]):
 				if not target in rooms:
 					outward = target
 			if not outward.is_empty():

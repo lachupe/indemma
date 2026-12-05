@@ -146,7 +146,7 @@ func check_sea_edges(map: MapCatalogue, overlay: MapOverlay) -> void:
 		if not map.rooms.has(id):
 			continue
 		for side: int in range(4):
-			if not map.targets(id, Grid.SIDES[side]).is_empty():
+			if not ExitRule.of_room(map.rooms, id, Grid.SIDES[side]).is_empty():
 				continue
 			var edge: Dictionary = MapPresentation.boundary(map, overlay, id, side)
 			if str(edge["kind"]) != "none" or not bool(edge.get("sea", false)):

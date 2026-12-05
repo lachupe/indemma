@@ -323,7 +323,7 @@ func way_to(from: String, to: String) -> Array[String]:
 		var here: String = queue[head]
 		head += 1
 		for direction: String in DIRECTIONS:
-			for target: String in catalogue.targets(here, direction):
+			for target: String in ExitRule.of_room(catalogue.rooms, here, direction):
 				if not came.has(target) and not MapPresentation.is_deathtrap(catalogue, target):
 					came[target] = here
 					queue.append(target)
@@ -353,7 +353,7 @@ func far_room(anchor: String, steps: int, space: StringName) -> String:
 		if depth[here] >= steps:
 			return here
 		for direction: String in ["north", "east", "south", "west"]:
-			for target: String in catalogue.targets(here, direction):
+			for target: String in ExitRule.of_room(catalogue.rooms, here, direction):
 				if depth.has(target) or MapPresentation.is_deathtrap(catalogue, target) or layout.frame_of(target) != MapLayout.WORLD \
 						or layout.space_of(target) == space or not here in way_targets(target):
 					continue
@@ -365,7 +365,7 @@ func far_room(anchor: String, steps: int, space: StringName) -> String:
 func way_targets(id: String) -> Array[String]:
 	var result: Array[String] = []
 	for direction: String in DIRECTIONS:
-		result.append_array(app.catalogue.targets(id, direction))
+		result.append_array(ExitRule.of_room(app.catalogue.rooms, id, direction))
 	return result
 
 ## Up to the place, in, round it, out and away again.
@@ -539,7 +539,7 @@ func choose_inside(here: String, visits: Dictionary[String, int], space: StringN
 	var best: String = ""
 	var least: int = 1 << 30
 	for direction: String in DIRECTIONS:
-		for target: String in catalogue.targets(here, direction):
+		for target: String in ExitRule.of_room(catalogue.rooms, here, direction):
 			if MapPresentation.is_deathtrap(catalogue, target) or not here in way_targets(target):
 				continue
 			# In the place, or in a space of it (a house of the town).

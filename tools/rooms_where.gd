@@ -69,7 +69,7 @@ func _initialize() -> void:
 			var targets: Array = []
 			var flags: Array = catalogue.rooms[id]["exits"].get(direction, {}).get("flags", [])
 			var plain: bool = "EXIT" in flags and not "RANDOM" in flags and not "SPECIAL" in flags
-			for target: String in layout.targets(id, direction):
+			for target: String in ExitRule.of_room(layout.rooms, id, direction):
 				var way: Dictionary = {"to": target, "name": str(catalogue.rooms.get(target, {}).get("name", "")),
 					"space": str(layout.space_of(target)), "jump": plain and ExitLines.jump(layout, id, direction, target),
 					"door": "DOOR" in flags}

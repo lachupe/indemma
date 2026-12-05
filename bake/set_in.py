@@ -3,6 +3,7 @@ by the statement's height, as `above` rows story_begin() solves and heights.json
 back). The face and the land beyond stay the side facts' (bake/side_facts.py set_in_facts(), tools/room_planes.py)."""
 from __future__ import annotations
 
+from bake import exit_rule
 from bake import hand_layers
 from bake.grid import rect_overlaps
 from bake.rect_points import rect_of
@@ -37,7 +38,7 @@ def set_in_across(rooms, room, side, rects=None):
         along, gap, ahead = (ox, oy, (by - cy) * vy) if vy else (oy, ox, (bx - cx) * vx)
         if along < SET_IN_LEAST or abs(gap) > 1e-6 or ahead <= 0.0:
             continue
-        walked = any(direction in SET_IN_VEC and "NO_EXIT" not in flags and "CLIMB" not in flags and other in targets
+        walked = any(direction in SET_IN_VEC and exit_rule.is_exit(flags) and "CLIMB" not in flags and other in targets
                      for one, other in ((room, j), (j, room)) for direction, targets, flags in rooms[one].get("exits") or ())
         if not walked:
             out.append(j)

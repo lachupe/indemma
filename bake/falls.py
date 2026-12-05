@@ -19,6 +19,7 @@ import json
 import os
 import re
 
+from bake import exit_rule
 from bake import lexicon, words
 
 COMPASS = {"north": (0, 1), "east": (1, 0), "south": (0, -1), "west": (-1, 0)}
@@ -61,7 +62,7 @@ def walk_kind(flags, targets, deathtrap):
     """What an exit is: None (no way: NO_EXIT, no target), "death" (into a deathtrap: never a walk, whatever its flags), "climb"
     (CLIMB), else "walk". `deathtrap(id)` says whether a target is one."""
     flags = [f for f in (flags or ()) if f]
-    if "NO_EXIT" in flags or not targets or str(targets[0]) == "-1":
+    if not exit_rule.is_exit(flags) or not targets or str(targets[0]) == "-1":
         return None
     if any(deathtrap(str(t)) for t in targets):
         return "death"

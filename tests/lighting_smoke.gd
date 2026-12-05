@@ -194,7 +194,7 @@ func run() -> void:
 				var ground: int = 0
 				var seen: Dictionary[String, bool] = {id: true}
 				for direction: String in ["north", "east", "south", "west", "up", "down"]:
-					for other: String in world.targets(id, direction):
+					for other: String in ExitRule.of_room(world.rooms, id, direction):
 						if seen.has(other): continue
 						seen[other] = true
 						if RoomSky.rock_of(world, other): rock += 1
@@ -565,7 +565,7 @@ func world_pocket_checks(world: MapCatalogue, world_overlay: MapOverlay) -> void
 		var ways: int = 0
 		var to_rock: int = 0
 		for direction: String in ["north", "east", "south", "west", "up", "down"]:
-			for other: String in world.targets(id, direction):
+			for other: String in ExitRule.of_room(world.rooms, id, direction):
 				if not world.rooms.has(other): continue
 				ways += 1
 				if sky[other] == RoomSky.UNDERGROUND: to_rock += 1
@@ -582,7 +582,7 @@ func world_pocket_checks(world: MapCatalogue, world_overlay: MapOverlay) -> void
 		while sealed and not queue.is_empty():
 			var at: String = queue.pop_front()
 			for direction: String in ["north", "east", "south", "west", "up", "down"]:
-				for other: String in world.targets(at, direction):
+				for other: String in ExitRule.of_room(world.rooms, at, direction):
 					if not world.rooms.has(other) or seen.has(other): continue
 					seen[other] = true
 					if sky[other] == RoomSky.UNDERGROUND:

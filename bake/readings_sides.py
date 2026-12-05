@@ -70,6 +70,7 @@ import os
 import re
 import sys
 
+from bake import exit_rule  # noqa: E402
 from bake import drawn_rooms as rd, room_reading as rr  # noqa: E402
 from bake import landform_facts as lf  # noqa: E402  (relief cliff rows as blocked sides)
 from bake import overlay_layer  # noqa: E402
@@ -323,7 +324,7 @@ def closed_ways(mm):
     ways = set()
     for i, room in mm.items():
         for d, targets in room['exs'].items():
-            if d not in STEP or 'NO_EXIT' in room['xf'].get(d, ()):
+            if d not in STEP or not exit_rule.is_exit(room['xf'].get(d, ())):
                 continue
             ways.add((i, d))
             for t in targets:
@@ -622,7 +623,7 @@ def gate_sides(mm, keys, at_index, hand, rooms, census):
         if i not in keys or not open_country(mm, at_index, i):
             continue
         for d, targets in sorted(room['exs'].items()):
-            if d not in STEP or 'DOOR' not in room['xf'].get(d, ()) or 'NO_EXIT' in room['xf'].get(d, ()):
+            if d not in STEP or 'DOOR' not in room['xf'].get(d, ()) or not exit_rule.is_exit(room['xf'].get(d, ())):
                 continue
             side = SIDE_NAME[d]
             x, y, z = room['at']

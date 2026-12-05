@@ -513,7 +513,7 @@ static func mouth_share(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 	if own > 0:
 		return minf(MOUTH_SHARE + (own - 1) * 0.1, 0.6)
 	for direction: String in _WAYS:
-		for other: String in catalogue.targets(id, direction):
+		for other: String in ExitRule.of_room(catalogue.rooms, id, direction):
 			if catalogue.rooms.has(other) and other != id and open_mouths(catalogue, overlay, other) > 0:
 				return NEAR_MOUTH_SHARE
 	return 0.0
@@ -528,7 +528,7 @@ static func sees_outside(wanted: String, share: float, looks_out: bool, catalogu
 	if wanted != RoomSky.ROOFED or catalogue == null or not catalogue.rooms.has(id):
 		return false
 	for direction: String in _WAYS:
-		for other: String in catalogue.targets(id, direction):
+		for other: String in ExitRule.of_room(catalogue.rooms, id, direction):
 			if other != id and catalogue.rooms.has(other) and RoomSky.look_sky_of(catalogue, overlay, other) == RoomSky.OPEN:
 				return true
 	return false

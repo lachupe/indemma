@@ -84,8 +84,8 @@ static func doorless_wall(catalogue_data: MapCatalogue, overlay_data: MapOverlay
 	if not catalogue_data.rooms.has(id) or not catalogue_data.rooms.has(other):
 		return ""
 	# The way must join these two: another room in the same cell may be the one it leads to.
-	if not other in catalogue_data.targets(id, MapPresentation.SIDES[side]) \
-			and not id in catalogue_data.targets(other, MapPresentation.SIDES[(side + 2) % 4]):
+	if not other in ExitRule.of_room(catalogue_data.rooms, id, MapPresentation.SIDES[side]) \
+			and not id in ExitRule.of_room(catalogue_data.rooms, other, MapPresentation.SIDES[(side + 2) % 4]):
 		return ""
 	var mine: bool = encloses(catalogue_data, overlay_data, id, layout)
 	var theirs: bool = encloses(catalogue_data, overlay_data, other, layout)
@@ -239,7 +239,7 @@ func key_of(id: String) -> String:
 		var room: String = queue.pop_front()
 		found.append(room)
 		for direction: String in catalogue.exits_of(room):
-			for target: String in catalogue.targets(room, direction):
+			for target: String in ExitRule.of_room(catalogue.rooms, room, direction):
 				if not catalogue.drawn(target):
 					continue
 				if seen.has(target):
@@ -289,7 +289,7 @@ func by_height(group: Array[String]) -> Array[Array]:
 		joined[room] = []
 	for room: String in group:
 		for direction: String in catalogue.exits_of(room):
-			for target: String in catalogue.targets(room, direction):
+			for target: String in ExitRule.of_room(catalogue.rooms, room, direction):
 				if joined.has(target):
 					joined[room].append(target)
 					joined[target].append(room)
@@ -359,7 +359,7 @@ func under_rock(group: Array[String]) -> bool:
 		var room: String = queue.pop_front()
 		flooded.append(room)
 		for direction: String in catalogue.exits_of(room):
-			for target: String in catalogue.targets(room, direction):
+			for target: String in ExitRule.of_room(catalogue.rooms, room, direction):
 				if not catalogue.drawn(target) or seen.has(target) or not catalogue.rooms.has(target):
 					continue
 				seen[target] = true
@@ -418,7 +418,7 @@ func streets(group: Array[String]) -> bool:
 			var room: String = queue.pop_front()
 			count += 1
 			for direction: String in catalogue.exits_of(room):
-				for target: String in catalogue.targets(room, direction):
+				for target: String in ExitRule.of_room(catalogue.rooms, room, direction):
 					if ways.has(target) and not seen.has(target):
 						seen[target] = true
 						queue.append(target)
@@ -443,7 +443,7 @@ func off_streets(group: Array[String]) -> Array:
 			continue
 		var ways: Dictionary[String, bool] = {}
 		for direction: String in catalogue.exits_of(room):
-			for target: String in catalogue.targets(room, direction):
+			for target: String in ExitRule.of_room(catalogue.rooms, room, direction):
 				if members.has(target) and open_way(catalogue, target):
 					ways[target] = true
 		if ways.size() < 2:
@@ -460,7 +460,7 @@ func off_streets(group: Array[String]) -> Array:
 			var room: String = queue.pop_front()
 			building.append(room)
 			for direction: String in catalogue.exits_of(room):
-				for target: String in catalogue.targets(room, direction):
+				for target: String in ExitRule.of_room(catalogue.rooms, room, direction):
 					if rooms.has(target) and not seen.has(target):
 						seen[target] = true
 						queue.append(target)

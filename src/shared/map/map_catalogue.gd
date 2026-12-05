@@ -165,7 +165,7 @@ func _make_city_streets() -> Dictionary:
 		if field(id, "terrain", "") != "CITY":
 			continue
 		for direction: Variant in (rooms[id].get("exits", {}) as Dictionary):
-			for target: String in targets(id, str(direction)):
+			for target: String in ExitRule.of_room(rooms, id, str(direction)):
 				if target != id and rooms.has(target) and field(target, "terrain", "") == "CITY":
 					if not near.has(id): near[id] = {}
 					if not near.has(target): near[target] = {}
@@ -636,11 +636,9 @@ static func append_field(fields: Dictionary, key: String, value: String) -> void
 		fields[key] = []
 	fields[key].append(value)
 
+## Files an exit read from the map under its room: whether it is an exit is ExitRule's (FIX.925).
 static func finish_exit(room: Dictionary, direction: String, entry: Dictionary) -> void:
-	if entry["flags"].has("NO_EXIT"):
-		entry["flags"].erase("NO_EXIT")
-	else:
-		entry["flags"].append("EXIT")
+	ExitRule.finish_flags(entry["flags"])
 	room["exits"][direction] = entry
 
 func coordinate(id: String) -> Vector3i:
@@ -934,12 +932,3 @@ func forget_fingerprints() -> void:
 	_by_fingerprint_for = -1
 	_fingerprint_lock.unlock()
 
-func targets(id: String, direction: String) -> Array[String]:
-	var result: Array[String] = []
-	var entry: Dictionary = rooms[id]["exits"].get(direction, {})
-	if not entry.get("flags", []).has("EXIT"):
-		return result
-	for target: String in entry["outgoing"]:
-		if rooms.has(target):
-			result.append(target)
-	return result

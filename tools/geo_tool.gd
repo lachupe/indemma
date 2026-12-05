@@ -364,7 +364,7 @@ func exits_of(room: String) -> Array:
 	var layout: MapLayout = catalogue.layout
 	var found: Array = []
 	for direction: String in MapMeasures.DIRECTIONS:
-		for other: String in catalogue.targets(room, direction):
+		for other: String in ExitRule.of_room(catalogue.rooms, room, direction):
 			var exit: Dictionary = {"dir": direction, "to": SpaceNesting.key_of(layout, other), "to_at": cell_json(layout.cell_of(other)), "beside": false, "jump": 0}
 			var cell: Vector3i = layout.cell_of(room)
 			var there: Vector3i = layout.cell_of(other)
@@ -635,7 +635,7 @@ func jumps_among(layout: MapLayout, members: Array[String]) -> int:
 			var side: int = Grid.SIDES.find(direction)
 			if side < 0 and direction != "up" and direction != "down":
 				continue
-			for target: String in catalogue.targets(id, direction):
+			for target: String in ExitRule.of_room(catalogue.rooms, id, direction):
 				if target == id or not inside.has(target) or layout.deathtrap(target) or layout.frame_of(target) != layout.frame_of(id):
 					continue
 				if side >= 0:

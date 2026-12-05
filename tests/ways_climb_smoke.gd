@@ -50,7 +50,7 @@ func run() -> void:
 		for direction: String in ["up", "down"]:
 			if not exits.has(direction):
 				continue
-			for other: String in catalogue.targets(id, direction):
+			for other: String in ExitRule.of_room(catalogue.rooms, id, direction):
 				if other == id or not catalogue.rooms.has(other):
 					continue
 				if layout.frame_of(other) != layout.frame_of(id):

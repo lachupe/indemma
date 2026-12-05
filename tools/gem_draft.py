@@ -26,6 +26,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))  # the project, for the package bake
+from bake import exit_rule  # noqa: E402
 from bake import mapxml  # noqa: E402
 from bake import gem_layout  # noqa: E402
 from bake.socket_fit import arriving_side  # noqa: E402
@@ -63,7 +64,7 @@ def draft(rooms, members, place="atop", cells=None, gem="room_model", server=Non
     ways, exits = {}, []
     for room in sorted(rooms, key=int):
         for direction, targets, flags, doorflags, doorname in rooms[room]:
-            if "NO_EXIT" in flags:
+            if not exit_rule.is_exit(flags):
                 continue
             for target in targets:
                 if place == "away":

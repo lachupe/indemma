@@ -402,7 +402,7 @@ static func expected(window: MapWindow, lines: Node) -> Dictionary:
 			var flags: Array = catalogue.rooms[id]["exits"][direction]["flags"]
 			if "RANDOM" in flags or "SPECIAL" in flags:
 				continue
-			for to: String in catalogue.targets(id, direction):
+			for to: String in ExitRule.of_room(catalogue.rooms, id, direction):
 				if to == id or layout.frame_of(to) != layout.frame_of(id) or not leaps(layout, id, direction, to):
 					continue
 				# Inside a place no exit is a line since 2026-10-02 (a stair or a doorway and its words, FarWays),
@@ -419,7 +419,7 @@ static func expected(window: MapWindow, lines: Node) -> Dictionary:
 						continue
 				var back: String = MapPresentation.opposite(direction)
 				var back_flags: Array = (catalogue.rooms[to]["exits"].get(back, {}) as Dictionary).get("flags", [])
-				var two_way: bool = not "FALL" in flags and id in catalogue.targets(to, back) \
+				var two_way: bool = not "FALL" in flags and id in ExitRule.of_room(catalogue.rooms, to, back) \
 					and not ("FALL" in back_flags or "RANDOM" in back_flags or "SPECIAL" in back_flags)
 				found[key_of(id, direction, to, two_way)] = true
 	return found
@@ -604,7 +604,7 @@ func real_map(map_path: String) -> void:
 		for direction: String in app.catalogue.rooms[id]["exits"]:
 			if not ExitLines.OPPOSITE.has(direction):
 				continue
-			for to: String in app.catalogue.targets(id, direction):
+			for to: String in ExitRule.of_room(app.catalogue.rooms, id, direction):
 				if to != id and MapPresentation.is_deathtrap(app.catalogue, to) and layout.frame_of(to) == layout.frame_of(id) \
 						and ExitLines.jump(layout, id, direction, to):
 					deadly += 1

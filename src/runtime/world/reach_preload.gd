@@ -241,7 +241,7 @@ func note_step(from: String, to: String, now_msec: int) -> void:
 		else:
 			var leads: bool = false
 			for direction: String in Reach.DIRECTIONS:
-				leads = leads or _line[0] in catalogue.targets(to, direction)
+				leads = leads or _line[0] in ExitRule.of_room(catalogue.rooms, to, direction)
 			if not leads:
 				_line = _line.slice(0, 0)
 				_plan_stale = true

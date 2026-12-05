@@ -34,6 +34,7 @@ import zlib
 
 import numpy as np
 
+from bake import exit_rule
 from bake import bed_outline
 from bake import curtain_walls, gem_layout
 from bake import hand_layers
@@ -169,7 +170,7 @@ def room_for(s, rooms, share):
             if place not in ("on", "atop") or i not in rooms:
                 continue
             for direction, targets, flags in rooms[i]["exits"]:
-                if direction in ("east", "west", "north", "south") and "NO_EXIT" not in flags and any(t not in s["rooms"] for t in targets):
+                if direction in ("east", "west", "north", "south") and exit_rule.is_exit(flags) and any(t not in s["rooms"] for t in targets):
                     walked.add(direction)
         if walked & {"east", "west"}:
             rx -= 2.0 * WAY_CLEAR
@@ -470,7 +471,7 @@ def floor_row(row, id_of, pieces, map_rooms):
         return out
     room = next(iter(out["rooms"]))
     m = map_rooms[room]
-    walked = [(d, flags) for d, targets, flags in m["exits"] if d in socket_fit.BEARING and targets and "NO_EXIT" not in flags]
+    walked = [(d, flags) for d, targets, flags in m["exits"] if d in socket_fit.BEARING and targets and exit_rule.is_exit(flags)]
     told = row.get("told") if row.get("told") is not None else (gem or {}).get("told")
     k = float(row["scale"]) if _number(row.get("scale")) else (float(told) / max(size) if told else 1.0)
     turn = floor_turn(gem or {}, [d for d, _f in walked]) if row.get("turn") == "auto" else float(row.get("turn", 0.0))

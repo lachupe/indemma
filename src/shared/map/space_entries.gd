@@ -522,7 +522,7 @@ static func resolve_entry(layout: MapLayout, id: StringName, entry: Dictionary, 
 	var hand_front: bool = entry.get("front") is String and not str(entry["front"]).is_empty()
 	var found_front: String = str(found["front"]) if found.get("front") is String else ""
 	var found_targets: Callable = func(room: String, direction: String) -> Array:
-		return layout.targets(room, direction) if layout.rooms.has(room) else []
+		return ExitRule.of_room(layout.rooms, room, direction) if layout.rooms.has(room) else []
 	# What the rules' records say the space is entered at: the room inside their front, or the room that stands for a
 	# space they enter from nowhere.
 	var found_inside: String = "" if found.is_empty() else SpaceIds.room_inside(found, found_targets, cell_of)
@@ -555,7 +555,7 @@ static func resolve_entry(layout: MapLayout, id: StringName, entry: Dictionary, 
 			else:
 				directions.assign(MapLayout.HORIZONTAL + MapLayout.VERTICAL)
 			for direction: String in directions:
-				var targets: Array[String] = layout.targets(main_room, direction)
+				var targets: Array[String] = ExitRule.of_room(layout.rooms, main_room, direction)
 				# A record that names no room inside (schema 4's front, SpaceSchema): the one the way leads to on the frame's
 				# base cell, else the member there (a way out only), else the first (SpaceIds.way_into(), as found.json's).
 				if base != null and entrance.is_empty() and not inside_said and (side >= 0 or not way.is_empty()):
@@ -571,25 +571,25 @@ static func resolve_entry(layout: MapLayout, id: StringName, entry: Dictionary, 
 			# A said way the front room has no exit for is a way out only: the room inside is the member whose way back
 			# leads to the front room (FIX.593: Dol Guldur's Tunnel Opening 115837 south to Naked Hillside 116022, which
 			# has no way north; the broken road's Terminal Moraine 119323 down to Mountain Pass 119099, no way up).
-			if entrance.is_empty() and not inside_said and not said_side.is_empty() and layout.targets(main_room, said_side).is_empty():
+			if entrance.is_empty() and not inside_said and not said_side.is_empty() and ExitRule.of_room(layout.rooms, main_room, said_side).is_empty():
 				var back: String = MapPresentation.opposite(said_side)
 				var ordered: Array = claimed.keys()
 				ordered.sort_custom(func(a: String, b: String) -> bool: return int(a) < int(b))
 				for room: String in ordered:
-					if main_room in layout.targets(room, back):
+					if main_room in ExitRule.of_room(layout.rooms, room, back):
 						entrance = room
 						way_out_only = true
 						break
 		if side < 0 and way.is_empty():
 			for direction: String in MapLayout.HORIZONTAL + MapLayout.VERTICAL:
-				if entrance in layout.targets(main_room, direction):
+				if entrance in ExitRule.of_room(layout.rooms, main_room, direction):
 					side = MapLayout.HORIZONTAL.find(direction)
 					way = direction if direction in MapLayout.VERTICAL else ""
 					break
 		if side < 0 and way.is_empty() and not entrance.is_empty():
 			# Only a way out of the space leads to the front room: the front room stands across its opposite.
 			for direction: String in MapLayout.HORIZONTAL + MapLayout.VERTICAL:
-				if main_room in layout.targets(entrance, direction):
+				if main_room in ExitRule.of_room(layout.rooms, entrance, direction):
 					var back: String = MapPresentation.opposite(direction)
 					side = MapLayout.HORIZONTAL.find(back)
 					way = back if back in MapLayout.VERTICAL else ""
@@ -724,7 +724,7 @@ static func way_in_of(layout: MapLayout, claimed: Dictionary[String, bool]) -> A
 	for directions: Array in [MapLayout.HORIZONTAL, MapLayout.VERTICAL]:
 		for room: String in rooms:
 			for direction: String in directions:
-				for target: String in layout.targets(room, direction):
+				for target: String in ExitRule.of_room(layout.rooms, room, direction):
 					if claimed.has(target):
 						return [room, direction, target]
 	return []
@@ -750,7 +750,7 @@ static func displaced_patch(layout: MapLayout, seed: String, cut: int = -1) -> A
 			for direction: String in layout.rooms[room]["exits"]:
 				if not direction in MapLayout.HORIZONTAL and not direction in MapLayout.VERTICAL:
 					continue
-				for other: String in layout.targets(room, direction):
+				for other: String in ExitRule.of_room(layout.rooms, room, direction):
 					if seen.has(other):
 						continue
 					var there: Vector3i = layout.mmapper_cell(other)
@@ -794,7 +794,7 @@ static func sources_near(layout: MapLayout, found: Dictionary[String, bool], cut
 						if not direction in MapLayout.HORIZONTAL and not direction in MapLayout.VERTICAL:
 							continue
 						var leads: bool = false
-						for target: String in layout.targets(source, direction):
+						for target: String in ExitRule.of_room(layout.rooms, source, direction):
 							var there: Vector3i = layout.mmapper_cell(target)
 							if found.has(target) and absi(there.x - x) + absi(there.y - y) + absi(there.z - z) < cut:
 								leads = true

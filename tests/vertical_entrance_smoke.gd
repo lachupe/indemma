@@ -169,7 +169,7 @@ func map_checks() -> void:
 	for id: StringName in SpaceNesting.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		if SpaceEntries.front_stair(record) in MapLayout.VERTICAL and catalogue.rooms.has(SpaceEntries.front_room(record)) \
-				and SpaceEntries.front_room(record) in catalogue.targets(SpaceEntries.front_into(record), "down" if SpaceEntries.front_stair(record) == "up" else "up"):
+				and SpaceEntries.front_room(record) in ExitRule.of_room(catalogue.rooms, SpaceEntries.front_into(record), "down" if SpaceEntries.front_stair(record) == "up" else "up"):
 			ids.append(id)
 	# The explorer seated them as it took the map up (finish_load()).
 	var first_ms: float = layout.seat_ms

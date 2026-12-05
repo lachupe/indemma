@@ -451,7 +451,7 @@ func party_walls() -> void:
 				if layout.scale_of(other) <= mine + 0.001 or app.window.buildings.key_of(other).is_empty():
 					continue
 				sides += 1
-				if Grid.SIDES.any(func(way: String) -> bool: return other in map.targets(id, way) or id in map.targets(other, way)):
+				if Grid.SIDES.any(func(way: String) -> bool: return other in ExitRule.of_room(map.rooms, id, way) or id in ExitRule.of_room(map.rooms, other, way)):
 					joined += 1
 				elif app.window.shows_over(id, other):
 					low.append("%s under %s" % [id, other])

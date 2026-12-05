@@ -74,6 +74,7 @@ import os
 import re
 import sys
 
+from bake import exit_rule  # noqa: E402
 from bake import pandora_match as pm  # noqa: E402
 from bake import mapxml, vocab  # noqa: E402
 
@@ -171,7 +172,7 @@ def load(path):
 
 
 def exit_dirs(room):
-    return [d for d in 'neswud' if d in room['exs'] and 'NO_EXIT' not in room['xf'].get(d, ())]
+    return [d for d in 'neswud' if d in room['exs'] and exit_rule.is_exit(room['xf'].get(d, ()))]
 
 
 def text_hash(mm, i):

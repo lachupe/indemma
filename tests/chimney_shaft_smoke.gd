@@ -114,7 +114,7 @@ func check_layout() -> void:
 	var apart: Array[String] = []
 	for id: String in ids:
 		for direction: String in ["north", "east", "south", "west"]:
-			for to: String in app.catalogue.targets(id, direction):
+			for to: String in ExitRule.of_room(app.catalogue.rooms, id, direction):
 				if to in ids and ExitLines.jump(layout, id, direction, to):
 					apart.append("%s %s %s" % [id, direction, to])
 	check(apart.is_empty(), "Every compass exit among the Chimney's rooms and the stair's doors meets: %s" % [apart])

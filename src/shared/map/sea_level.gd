@@ -53,7 +53,7 @@ static func open_water(catalogue: MapCatalogue, id: String, sky: String = "", ov
 	if overlay == null:
 		return false
 	for side: String in SIDES:
-		for other: String in catalogue.targets(id, side):
+		for other: String in ExitRule.of_room(catalogue.rooms, id, side):
 			if catalogue.rooms.has(other) and not sea_sides(overlay.resolve(catalogue, other)).is_empty():
 				return true
 	return false

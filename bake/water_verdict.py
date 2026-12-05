@@ -33,6 +33,7 @@ import numpy as np
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from bake import exit_rule  # noqa: E402
 from bake import land_codecs, side_record, vocab, water_model  # noqa: E402
 from bake.common import UnionFind, f16_down, is_deck  # noqa: E402
 from bake.grid import FINE, STEP_MAX, UNIT, east_cells, north_cells  # noqa: E402
@@ -523,7 +524,7 @@ def shut_sides(rooms, open_sides):
         r = rooms.get(str(rid))
         if r is None:
             continue
-        wanted = list(sides) if sides else [d for d in OS.SIDES if not any(e[0] == d and "NO_EXIT" not in e[2] for e in r["exits"])]
+        wanted = list(sides) if sides else [d for d in OS.SIDES if not any(e[0] == d and exit_rule.is_exit(e[2]) for e in r["exits"])]
         out.extend((str(rid), side) for side in wanted)
     return out
 
@@ -546,7 +547,7 @@ def closed_sides(water, sea, bridges, docks, shut, ends=None):
             continue
         r = water[rid]
         rect = tuple(r["rect"])
-        ways = {d for d, targets, flags in r.get("exits") or () if targets and "NO_EXIT" not in flags}
+        ways = {d for d, targets, flags in r.get("exits") or () if targets and exit_rule.is_exit(flags)}
         near = [water[j]["rect"] for j in index.near(r["cx"], r["cy"], 2) if j != rid]
         for side in OS.SIDES:
             if side in ways or (rid, side) in shut:
