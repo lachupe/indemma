@@ -537,7 +537,7 @@ func _compute(id: String, direction: String) -> EdgeWay:
 	var terrain_a: String = catalogue.field(edge.a, "terrain", "")
 	var terrain_b: String = catalogue.field(edge.b, "terrain", "")
 	if side_a < 0:
-		_vertical(edge, evidence); _portal(edge, evidence)      # a way up or down into a place carries its portal too (piece, in_piece; kind stays vertical)
+		_vertical(edge, evidence); _portal(edge, evidence, own.is_empty())      # a way up or down into a place carries its portal too (piece, in_piece; kind stays vertical)
 	else:
 		edge.closure_a = _closure(edge.a, side_a)
 		edge.closure_b = _closure(edge.b, side_b)
@@ -560,7 +560,7 @@ func _compute(id: String, direction: String) -> EdgeWay:
 			evidence["door"] = "EdgeWays.door(): MapPresentation.door_entry() of face %s; EdgeRules.door_called(); MapPresentation.door_look() of the name \"%s\", once (DoorLook.door_named())" % [
 				edge.door["face"], edge.door["named"]]
 		_doorway(edge, evidence)
-		_portal(edge, evidence)
+		_portal(edge, evidence, own.is_empty())
 		if unmodelled(edge):
 			# FIX.434 (the user, 2026-11-10): a way in whose entrance model a hand turned off is the room's own door or opening in its own side,
 			# laid like any way, never a Portal's way in with nothing drawn at it.
@@ -957,10 +957,13 @@ func _doorway(edge: EdgeWay, evidence: Dictionary) -> void:
 		evidence["doorway_prop"] = "MapOverlay.opening_on() of %s (%s)" % [room, str(opening.get("origin", ""))]
 		return
 
-func _portal(edge: EdgeWay, evidence: Dictionary) -> void:
+## FIX.924: `paired` false for a one-face record (BENT or LOOP, kept as face a's own, _own_face()): face b is another exit's, so its
+## Portal is not this edge's (7487 east and 7488 south, moor to moor, drew the far moor room's way into Rivendell).
+func _portal(edge: EdgeWay, evidence: Dictionary, paired: bool) -> void:
 	var layout: MapLayout = _layout.get_ref() as MapLayout
 	var entries: Array = []
-	for pair: Array in [["a", edge.a, edge.dir_a], ["b", edge.b, edge.dir_b]]:
+	var faces: Array = [["a", edge.a, edge.dir_a], ["b", edge.b, edge.dir_b]] if paired else [["a", edge.a, edge.dir_a]]
+	for pair: Array in faces:
 		for found: Dictionary in layout.portals_from(str(pair[1])):
 			if str(found.get("dir", "")) == str(pair[2]):  # with a hand's place and size of its drawn front (SpaceEntries.hand_front()) for the bake's building front
 				entries.append({"face": str(pair[0]), "space": str(found.get("space", found.get("id", ""))), "look": str(found.get("look", "")),

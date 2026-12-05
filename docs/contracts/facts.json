@@ -603,6 +603,24 @@
    "state": "settled"
   },
   {
+   "id": "edge.portal_faces",
+   "sees": "which faces give a side its way into a place (its Portal and passage `into-space`): only the edge's own faces' exits. A one-face record (bent or loop: the far room's face across is another exit's) takes its own face's Portal alone; EdgeRules.portal_way() looks across to the far room's Portal only where that face's exit leads back (or it has none). FIX.924: 43 bent records held face b's Portal (25 drawn) and portal_way() drew 8 more as ways in; 7487 east and 7488 south, moor to moor, drew Rivendell's way in (MAPEDIT.1363)",
+   "stage": "4 edges",
+   "owner": "src/shared/rooms/edge_ways.gd:_portal",
+   "record": "data/world/edges.json.gz#edges",
+   "readers": [
+    "src/shared/rooms/edge_rules.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_exit_rule.py"
+   ],
+   "drawn_check": "tests/test_exit_rule.py MapDoors.test_a_one_face_record_takes_no_portal_of_another_face() (on the shipped data/world/edges.json.gz: no record with b empty holds face b's Portal; skipped NEEDS BAKE while 7488:south| still does)",
+   "ticket": "FIX.924",
+   "state": "settled"
+  },
+  {
    "id": "exit.record",
    "sees": "every exit of the map is exactly one way record naming its far room: a mirrored pair one record, a bent exit (its far room's face across is not its mirror), a loop and an exit with several rooms their own one-face record (far, bent, loop, also), a VOID only for an exit to no room of the map (unmapped)",
    "stage": "4 edges",

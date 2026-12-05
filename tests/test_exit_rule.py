@@ -166,6 +166,20 @@ class MapDoors(unittest.TestCase):
             self.skipTest("the world was baked before FIX.926: %d exits paired on their first target (NEEDS BAKE)" % len(found))
         self.assertEqual(found[:12], [], "an exit paired with a target that does not lead back")
 
+    def test_a_one_face_record_takes_no_portal_of_another_face(self):
+        """The drawn check (docs/contracts/facts.json `edge.portal_faces`, FIX.924): a one-face record (bent or loop: `b` empty, the far
+        room's face across is another exit's) holds a Portal only of its own face a, never face b's (7487:east| and 7488:south|, moor to
+        moor, drew 7488's and 7491's ways into Rivendell, MAPEDIT.1363). Skipped as NEEDS BAKE while 7488:south| still does."""
+        path = os.path.join(ROOT, "data", "world", "edges.json.gz")
+        if not os.path.exists(path):
+            self.skipTest("no baked world")
+        with gzip.open(path) as handle:
+            edges = json.load(handle).get("edges") or []
+        found = [e["key"] for e in edges if not e.get("b") and (e.get("portal") or {}).get("face") == "b"]
+        if "7488:south|" in found:
+            self.skipTest("the world was baked before FIX.924: %d one-face records with face b's portal (NEEDS BAKE)" % len(found))
+        self.assertEqual(found[:12], [], "a one-face record drawn with the far room's way in")
+
 
 if __name__ == "__main__":
     unittest.main()
