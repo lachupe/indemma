@@ -486,6 +486,52 @@
    "state": "settled"
   },
   {
+   "id": "exit.is_exit",
+   "sees": "whether a face of the map is an exit and which rooms it leads to: every <exit> MMapper does not flag NO_EXIT, NO_MATCH (MUME's exits line leaves the way out: a hint) one like any other (FIX.925; the user: \"in general the game supports \\\"no exits\\\" movement ... usually i just did not map the connection\"); its rooms the <to> rooms of the map in the file's order. The side letters of heights.json, the edges, the client's ways and every bake and tool reader ask it; the door of a side from its two faces (FIX.928) sits beside it",
+   "stage": "shared rule",
+   "owner": "src/shared/map/exit_rule.gd:is_exit",
+   "record": "",
+   "readers": [
+    "src/shared/map/map_catalogue.gd",
+    "src/shared/map/map_presentation.gd",
+    "src/shared/map/map_layout.gd",
+    "src/shared/map/room_ways.gd",
+    "bake/side_record.py",
+    "bake/closed_sides.py",
+    "bake/doorways.py",
+    "bake/settle.py",
+    "bake/keys.py",
+    "bake/pandora_match.py",
+    "bake/room_reading.py"
+   ],
+   "mirrors": [
+    {
+     "file": "bake/exit_rule.py",
+     "of": "src/shared/map/exit_rule.gd",
+     "parity": "tests/test_exit_rule.py"
+    }
+   ],
+   "forbid": [
+    {
+     "pattern": "[\"']NO_(EXIT|MATCH)[\"']",
+     "allow": [
+      "src/shared/map/exit_rule.gd",
+      "bake/exit_rule.py",
+      "tools/mm2_xml.py"
+     ],
+     "known": [],
+     "removed_by": "FIX.925"
+    }
+   ],
+   "guards": [
+    "tests/exit_rule_smoke.gd",
+    "tests/test_exit_rule.py"
+   ],
+   "drawn_check": "tests/test_side_record.py test_letters_keep_the_exits_rule() (on the shipped heights.json and map: every side a walked exit crosses by the rule, NO_MATCH ways too, is no C and no L letter, a climb exit's side is L; side_record.exit_kind() asks exit_rule)",
+   "ticket": "FIX.925",
+   "state": "settled"
+  },
+  {
    "id": "exit.record",
    "sees": "every exit of the map is exactly one way record naming its far room: a mirrored pair one record, a bent exit (its far room's face across is not its mirror), a loop and an exit with several rooms their own one-face record (far, bent, loop, also), a VOID only for an exit to no room of the map (unmapped)",
    "stage": "4 edges",

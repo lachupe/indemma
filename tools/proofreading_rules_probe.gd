@@ -81,7 +81,7 @@ func _initialize() -> void:
 		var ways: Dictionary = {}
 		for direction: String in WAYS:
 			var targets: Array = []
-			for target: String in catalogue.targets(id, direction):
+			for target: String in ExitRule.of_room(catalogue.rooms, id, direction):
 				if catalogue.rooms.has(target):
 					targets.append([target, str(layout.frame_of(target)), snappedf(layout.ground.room_floor(target), 0.01), layout.storey_of(target)])
 			if not targets.is_empty():

@@ -109,5 +109,5 @@ static func mark_fronts(layout: MapLayout, frames: Dictionary) -> void:
 		if room.is_empty() or not frames.has(str(space)) or not layout.rooms.has(room):
 			continue
 		var direction: String = str(way.get("dir", ""))
-		var leads: bool = str(way.get("to", "")) in layout.targets(room, direction)
+		var leads: bool = str(way.get("to", "")) in ExitRule.of_room(layout.rooms, room, direction)
 		(frames[str(space)] as Dictionary)["front"] = {"room": room, "dir": direction, "in": leads}

@@ -5,14 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Blue Mountains (worker)"
+stage: "gate"
+branch: "fix/exit-predicate-925"
 ---
 
 # FIX.925 — One exit predicate for both languages: NO_MATCH is no exit in Python (side_record.py) and an exit in GDScript
 Area: exit reading (`bake/side_record.py` exit_targets() ~:40; GDScript MapCatalogue/MapPresentation.visible_exit())
 Depends on: none
-Owner: unassigned
-Branch / worktree: records/exits-1205 (this record only)
+Owner: Blue Mountains (worker)
+Branch / worktree: fix/exit-predicate-925 (records/exits-1205 filed it)
 
 ## Goal and scope
 
@@ -42,3 +44,23 @@ Implemented: nothing
 Validation: none
 Next action: list every reader that decides 'exit or not' (FABLE-REVIEW.md: finish_exit(), mapxml.read_map(), room_reading.load(), side_record.exit_targets(), pandora_match.Index, RoomWays.far_end()), then the owner and parity test
 Blockers / unverified: none
+
+### Slice 1 (2026-12-05, Blue Mountains (worker), fix/exit-predicate-925)
+
+Implemented: the owner `ExitRule.is_exit()` (src/shared/map/exit_rule.gd: is_exit, finish_flags, exit_of, unlisted, targets; a door
+rule of two faces, FIX.928, sits beside it), the mirror bake/exit_rule.py, the parity map tests/fixtures/parity/exit_rule.xml (+ .json:
+every exit flag MMapper writes, several targets, a target off the map, NO_EXIT with a target, NO_MATCH + NO_EXIT, a NO_MATCH hidden
+door) held by tests/test_exit_rule.py and tests/exit_rule_smoke.gd. Readers changed: MapCatalogue.finish_exit() / targets(),
+MapLayout.targets(), MapPresentation.visible_exit() / concealed_exit(), RoomWays.far_end() (now asks the rule: first target of the
+rule's), side_record.exit_targets() (NOT_AN_EXIT deleted: NO_MATCH is an exit), room_reading, pandora_match.Index, keys, settle and
+44 more `"NO_EXIT" in flags` filters in bake/ and tools/. facts.json row `exit.is_exit` forbids a NO_EXIT/NO_MATCH literal outside the
+rule (allow tools/mm2_xml.py, the XML writer). Not the predicate, left: mapxml.read_map() dropping door flags/names and its
+either-face `hidden`, room_reading's `unknown` -> `?`, pandora_match's several-target drop, far_end()'s first target (F9); ~15
+GDScript `has("EXIT")` reads of the catalogue's flag (they read ExitRule's written answer; one forbid could route them through
+visible_exit() later).
+Effect (storage houses-sides-1202/exits/FIX925.md): 587 NO_MATCH exits travel in the bake now (459 plain, 103 SPECIAL ...), 567
+room sides change exit kind; heights.json letters by apply_exits alone: C->T 4982 E, 111275 E and W, 112273 N; C->L 115167 W;
+closed_sides' verdicts may move more. NEEDS BAKE: tests/test_side_record.py test_letters_keep_the_exits_rule is red on these 5
+until the landing bake (it is the row's drawn check).
+Validation: python tests of every touched module green (test_exit_rule, test_side_record, test_room_keys, test_fact_owners,
+test_code_stages, ... 29 suites); facts.py check clean; Godot smoke: see the hand-over.

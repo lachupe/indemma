@@ -164,7 +164,7 @@ static func face_taken(layout: MapLayout, front_room: String, side: int, at: Vec
 	var climbed: bool = false
 	for room: Variant in layout.rooms_at(layout.frame_of(front_room), across):
 		var id: String = str(room)
-		if id != front_room and (id in layout.targets(front_room, "up") or front_room in layout.targets(id, "down")):
+		if id != front_room and (id in ExitRule.of_room(layout.rooms, front_room, "up") or front_room in ExitRule.of_room(layout.rooms, id, "down")):
 			climbed = true
 	if not climbed:
 		return false
@@ -911,7 +911,7 @@ static func place(layout: MapLayout, record: Dictionary) -> void:
 	# The entrance's side that faces the front room: its own way back, else the side towards it.
 	var door: int = (side + 2) % 4
 	for direction: String in MapLayout.HORIZONTAL:
-		if front_room in layout.targets(entrance, direction):
+		if front_room in ExitRule.of_room(layout.rooms, entrance, direction):
 			door = MapLayout.HORIZONTAL.find(direction)
 			break
 	set_door(layout, record, door)
@@ -1369,7 +1369,7 @@ static func stands_in_world(layout: MapLayout, record: Dictionary, holder: Dicti
 		# rules stand over or under its way (RoomPositions.place_detached(), place_cellars(); the user, 2026-10-27: "the loft
 		# stacked over its way as the world's cellar rule places it").
 		for side: int in range(4):
-			for target: Variant in layout.targets(room, MapLayout.HORIZONTAL[side]):
+			for target: Variant in ExitRule.of_room(layout.rooms, room, MapLayout.HORIZONTAL[side]):
 				if mine.has(str(target)) and layout.mmapper_cell(str(target)) != cell + Grid.OFFSETS[side]:
 					return false
 	# Drawn at full size by place(): the cells round its ground rooms are free of other rooms, so the fit holds it at 1; a place
@@ -1380,7 +1380,7 @@ static func stands_in_world(layout: MapLayout, record: Dictionary, holder: Dicti
 	while not reach.is_empty():
 		var at: String = reach.pop_back()
 		for direction: String in MapLayout.HORIZONTAL:
-			for target: Variant in layout.targets(at, direction):
+			for target: Variant in ExitRule.of_room(layout.rooms, at, direction):
 				if mine.has(str(target)) and not ground.has(str(target)):
 					ground[str(target)] = true
 					reach.append(str(target))

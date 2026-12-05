@@ -464,7 +464,7 @@ func menu_checks(hud: Hud) -> void:
 	var exits: PopupMenu = hud.menu.popup_of("Minimap/Map/Go through")
 	var wanted: int = 0
 	for direction: String in app.catalogue.rooms["1"]["exits"]:
-		wanted += app.catalogue.targets("1", direction).size()
+		wanted += ExitRule.of_room(app.catalogue.rooms, "1", direction).size()
 	check(exits.item_count == wanted, "the minimap's Go through lists every way out of the room: %d of %d" % [exits.item_count, wanted])
 
 func vitals_checks(hud: Hud, link: OfflineLink) -> void:

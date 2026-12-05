@@ -440,7 +440,7 @@ func walk(app: Node3D, start: String, count: int) -> Dictionary:
 			ways.append(way)
 		ways.append_array(MapLayout.HORIZONTAL)
 		for direction: String in ways:
-			for target: String in app.catalogue.targets(here, direction):
+			for target: String in ExitRule.of_room(app.catalogue.rooms, here, direction):
 				if not visited.has(target) and app.catalogue.drawn(target) and app.catalogue.mapped(target) \
 						and layout.frame_of(target) == layout.frame_of(start) and layout.space_of(target) == layout.space_of(start) \
 						and app.walker.step_way(here, target) == direction and not MapPresentation.is_deathtrap(app.catalogue, target):

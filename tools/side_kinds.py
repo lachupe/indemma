@@ -43,6 +43,7 @@ import sys
 
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]  # the project (the package bake), then tools/
 import barrier_words as bw  # noqa: E402
+from bake import exit_rule  # noqa: E402
 from bake import readings_sides as rs  # noqa: E402
 from bake import drawn_rooms as rd, room_reading as rr, side_small as sm  # noqa: E402
 from bake import paths as store_paths  # noqa: E402
@@ -580,7 +581,7 @@ def parapet_lines(mm, hand, bridges):
                 continue
             if str(i) not in bridges:
                 continue
-            dirs = {rs.SIDE_NAME[k] for k in mm[i]['exs'] if k in rs.STEP and 'NO_EXIT' not in mm[i]['xf'].get(k, ())}
+            dirs = {rs.SIDE_NAME[k] for k in mm[i]['exs'] if k in rs.STEP and exit_rule.is_exit(mm[i]['xf'].get(k, ()))}
             if rs.SIDE_NAME[d] in sm.parapet_sides(dirs):
                 out.append((name, text))
     return out

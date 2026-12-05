@@ -227,7 +227,7 @@ class Solver:
 			if not entry is Dictionary or not catalogue.rooms.has(id):
 				continue
 			var upper: String = ""
-			for target: String in catalogue.targets(id, "up"):
+			for target: String in ExitRule.of_room(catalogue.rooms, id, "up"):
 				if catalogue.rooms.has(target) and target != id:
 					upper = target
 					break
@@ -268,7 +268,7 @@ class Solver:
 		var upper: String = pair["upper"]
 		var rise: float = layout.ground.ground_under(upper) + float(heights.get(upper, 0.0)) - layout.ground.ground_under(lower) - float(heights.get(lower, 0.0))
 		var side: int = side_between(lower, upper)
-		if rise <= SAME or side < 0 or upper in catalogue.targets(lower, Grid.SIDES[side]) or lower in catalogue.targets(upper, Grid.SIDES[(side + 2) % 4]):
+		if rise <= SAME or side < 0 or upper in ExitRule.of_room(catalogue.rooms, lower, Grid.SIDES[side]) or lower in ExitRule.of_room(catalogue.rooms, upper, Grid.SIDES[(side + 2) % 4]):
 			return
 		pair["ledge_shape"] = ledge_shape(pair, side, snappedf(rise, 0.01), heights)
 
@@ -422,7 +422,7 @@ class Solver:
 			var next: Array[String] = []
 			for room: String in ring:
 				for direction: String in Grid.SIDES:
-					for other: String in catalogue.targets(room, direction):
+					for other: String in ExitRule.of_room(catalogue.rooms, room, direction):
 						if other == upper:
 							return false
 						if seen.has(other) or not catalogue.rooms.has(other) or layout.frame_of(other) != frame:
@@ -489,10 +489,10 @@ class Solver:
 	func along_ground(a: String, b: String) -> Array[String]:
 		var found: Array[String] = []
 		for direction: String in Grid.SIDES:
-			if b in catalogue.targets(a, direction) and not direction in found:
+			if b in ExitRule.of_room(catalogue.rooms, a, direction) and not direction in found:
 				found.append(direction)
 			var back: String = MapPresentation.opposite(direction)
-			if a in catalogue.targets(b, direction) and not back in found:
+			if a in ExitRule.of_room(catalogue.rooms, b, direction) and not back in found:
 				found.append(back)
 		return found
 
@@ -845,7 +845,7 @@ class Solver:
 			paired[str(pair["a"]) + "|" + str(pair["b"])] = true
 		for room: String in rooms:
 			for direction: String in Grid.SIDES:
-				for other: String in catalogue.targets(room, direction):
+				for other: String in ExitRule.of_room(catalogue.rooms, room, direction):
 					if not index.has(other) or other == room:
 						continue
 					var low: String = room if int(room) < int(other) else other
@@ -864,7 +864,7 @@ class Solver:
 		var touching: Array[String] = []
 		for room: String in rooms:
 			for direction: String in Grid.SIDES:
-				for other: String in catalogue.targets(room, direction):
+				for other: String in ExitRule.of_room(catalogue.rooms, room, direction):
 					if not index.has(other) and layout.frame_of(other) == layout.frame_of(room) and not room in touching:
 						touching.append(room)
 		var ground: Array[String] = []
@@ -1085,7 +1085,7 @@ class Solver:
 			while not queue.is_empty() and ridge.size() < RIDGE_CAP:
 				var at: String = queue.pop_back()
 				for direction: String in Grid.SIDES:
-					for other: String in catalogue.targets(at, direction):
+					for other: String in ExitRule.of_room(catalogue.rooms, at, direction):
 						if ridge.size() >= RIDGE_CAP:
 							break
 						if other in rooms or other in ridge or member_of.has(other) or heights.has(other) or name_of(other) != name:
@@ -1132,7 +1132,7 @@ class Solver:
 						if seen.has(other) or layout.frame_of(other) != layout.frame_of(room) \
 								or layout.cell_of(other).z != layout.cell_of(room).z:
 							continue
-						if other in catalogue.targets(room, direction) or room in catalogue.targets(other, back):
+						if other in ExitRule.of_room(catalogue.rooms, room, direction) or room in ExitRule.of_room(catalogue.rooms, other, back):
 							seen[other] = true
 							chain.append(other)
 			if chain.size() < 2:
@@ -1261,8 +1261,8 @@ class Solver:
 				if side < 0:
 					continue
 				var border: Dictionary = {"side": side, "to": to, "rise": snappedf(rise, 0.01),
-					"joined": to in catalogue.targets(from, Grid.SIDES[side]) \
-						or from in catalogue.targets(to, Grid.SIDES[(side + 2) % 4])}
+					"joined": to in ExitRule.of_room(catalogue.rooms, from, Grid.SIDES[side]) \
+						or from in ExitRule.of_room(catalogue.rooms, to, Grid.SIDES[(side + 2) % 4])}
 				# A ledge (docs/current/ground-and-ways.md, "Spaces: raised rooms and mild miniatures"): both ends carry where it runs, worked out once for the pair from
 				# its lower room, so that the two rooms place it alike. Not where an exit along the ground joins the
 				# two as well: the ground runs on there, and the way stands beside it as it always did.

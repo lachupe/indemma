@@ -85,7 +85,7 @@ func run() -> void:
 	check(MapPresentation.exit_warning(map, "4", "east") == "ONE WAY", "Directed connection warns at departure")
 	check(MapPresentation.exit_warning(map, "5", "west") == "NO RETURN", "Incoming-only opening warns against reverse movement")
 	check(MapPresentation.boundary(map, overlay, "5", 0)["kind"] == "none", "One-way opening is physically shared")
-	check(map.targets("5", "west").is_empty(), "Visual opening does not invent a reverse exit")
+	check(ExitRule.of_room(map.rooms, "5", "west").is_empty(), "Visual opening does not invent a reverse exit")
 	add_room(map, "10", Vector3i(3, 2, 0))
 	link(map, "8", "east", "10")
 	link(map, "10", "west", "8")

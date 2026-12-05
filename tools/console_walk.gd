@@ -139,7 +139,7 @@ func way_between(from: String, to: String) -> Array[String]:
 		if int(depth[room]) >= LONGEST_WAY:
 			continue
 		for direction: String in app.catalogue.exits_of(room):
-			for target: String in app.catalogue.targets(room, direction):
+			for target: String in ExitRule.of_room(app.catalogue.rooms, room, direction):
 				if not came.has(target) and app.catalogue.rooms.has(target):
 					came[target] = room
 					depth[target] = int(depth[room]) + 1
@@ -166,7 +166,7 @@ func nearest_outside(from: String) -> String:
 		if int(seen[room]) >= LONGEST_WAY:
 			continue
 		for direction: String in app.catalogue.exits_of(room):
-			for target: String in app.catalogue.targets(room, direction):
+			for target: String in ExitRule.of_room(app.catalogue.rooms, room, direction):
 				if not seen.has(target) and app.catalogue.rooms.has(target):
 					seen[target] = int(seen[room]) + 1
 					queue.append(target)
@@ -182,9 +182,9 @@ static func world_stair(catalogue: MapCatalogue) -> Array:
 		var id: String = str(key)
 		if layout.frame_of(id) != MapLayout.WORLD or layout.storey_of(id) != 0 or not catalogue.exits_of(id).has("up"):
 			continue
-		for upper: String in catalogue.targets(id, "up"):
+		for upper: String in ExitRule.of_room(catalogue.rooms, id, "up"):
 			if catalogue.rooms.has(upper) and layout.frame_of(upper) == MapLayout.WORLD and layout.storey_of(upper) == 1 \
-					and id in catalogue.targets(upper, "down"):
+					and id in ExitRule.of_room(catalogue.rooms, upper, "down"):
 				return [id, upper, id]
 	return []
 

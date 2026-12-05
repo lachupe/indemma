@@ -85,7 +85,7 @@ func row(map: MapCatalogue, layout: MapLayout, view: MapRoomView) -> String:
 	var parts: PackedStringArray = []
 	for side_name: String in ["north", "east", "south", "west"]:
 		var side: int = SIDES.find(side_name)
-		var exit: bool = not layout.targets(id, side_name).is_empty()
+		var exit: bool = not ExitRule.of_room(layout.rooms, id, side_name).is_empty()
 		var step: Dictionary = view.side_steps[side] if view.side_steps.size() > side else {}
 		var across: float = NAN
 		var other: String = str(step.get("room", ""))

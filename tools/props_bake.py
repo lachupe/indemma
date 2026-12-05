@@ -45,6 +45,7 @@ import re
 import sys
 
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]  # the project (the package bake), then tools/
+from bake import exit_rule  # noqa: E402
 from bake import folk  # noqa: E402
 from bake import room_reading as rr  # noqa: E402
 from bake import sky as room_sky  # noqa: E402
@@ -438,7 +439,7 @@ def hut_frontage(p, room, mm, reading, region, cells=None, kind='hut', key='', r
         return {'skip': 'seen far off, not beside the room'}
     several = bool(SEVERAL.search(said))
     exits = {d: [mm[t].get('name', '') for t in ts if t in mm] for d, ts in (room.get('exs') or {}).items()
-             if 'NO_EXIT' not in (room.get('xf') or {}).get(d, ())}
+             if exit_rule.is_exit((room.get('xf') or {}).get(d, ()))}
     suffix, how = where_of(p.get('where', ''), False)
     if not suffix:
         suffix, how2 = where_of(p.get('e', ''), False)

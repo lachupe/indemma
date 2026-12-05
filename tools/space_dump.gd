@@ -103,7 +103,7 @@ func _initialize() -> void:
 			var targets: Array = []
 			var flags: Array = catalogue.rooms[id]["exits"].get(direction, {}).get("flags", [])
 			var plain: bool = "EXIT" in flags and not "RANDOM" in flags and not "SPECIAL" in flags
-			for target: String in layout.targets(id, direction):
+			for target: String in ExitRule.of_room(layout.rooms, id, direction):
 				if target == id or layout.space_of(target) != space:
 					continue
 				var jump: bool = plain and ExitLines.jump(layout, id, direction, target)
@@ -331,7 +331,7 @@ func fixture_walk(catalogue: MapCatalogue) -> int:
 			var directions: Array = (catalogue.rooms[at]["exits"] as Dictionary).keys()
 			directions.sort()
 			for direction: String in directions:
-				for target: String in catalogue.targets(at, direction):
+				for target: String in ExitRule.of_room(catalogue.rooms, at, direction):
 					if catalogue.rooms.has(target):
 						ways.append([direction, target])
 			if ways.is_empty():
@@ -356,7 +356,7 @@ func walker_fixture(catalogue: MapCatalogue) -> Dictionary:
 					continue
 				var side: int = -1
 				for direction: String in MapLayout.HORIZONTAL:
-					if str(step[1]) in layout.targets(str(step[0]), direction):
+					if str(step[1]) in ExitRule.of_room(layout.rooms, str(step[0]), direction):
 						side = MapLayout.HORIZONTAL.find(direction)
 						break
 				crossings[key] = {"crossing": told(RectIndex.crossing(layout, str(step[0]), str(step[1]))),
