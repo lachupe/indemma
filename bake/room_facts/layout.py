@@ -5,7 +5,11 @@ centre [x, y] and size [w, h] (the rect in its frame, in cells), scale, realised
 [4][rooms], around [8][rooms] (the cells round it in its frame, rows south to north, west to east, the room's own left out), side_door
 [4] and inner_footprint [4] (bool), door_only [4] and outer_portal [4] (a space id or ""), side_models [sides], incoming [rooms], steps
 {direction: {target: {adjacent, rise}}}, paths [{from, to, pivot, dir, kind, river, enter_side, crossings [[x, y, side, offset]]}],
-under [rooms] (taken under its rect a storey down), level [[room, floor]] (taken beside it on its storey)."""
+under [rooms] (taken under its rect a storey down), level [[room, floor]] (taken beside it on its storey); the land the layout decided:
+deck_over (the river a deck or bridge stands over), under_bridge (the bridge over this river room), river_under (the river under this
+bridge), deck_banks [2] (a deck's banks), flow [x, y] (the water's flow through the room, WaterFlow); by_cell (its floor follows the
+world's cells), cell_rooms [9] (the room on each ground cell round it, rows south to north... as GroundEdges.cell_room(): south -1..1
+outer, east -1..1 inner, the room itself in the middle, "" for none)."""
 from __future__ import annotations
 
 WORLD = "world"
@@ -102,6 +106,20 @@ class Layout:
 
     def level(self, rid):
         return [tuple(pair) for pair in self.of(rid).get("level", ())]
+
+    def land(self, rid):
+        view = self.of(rid)
+        return {"deck_over": view.get("deck_over", ""), "under_bridge": view.get("under_bridge", ""), "river_under": view.get("river_under", ""),
+                "deck_banks": list(view.get("deck_banks", ())), "flow": list(view.get("flow", (0.0, 0.0)))}
+
+    def by_cell(self, rid):
+        return bool(self.of(rid).get("by_cell", False))
+
+    def cell_rooms(self, rid):
+        return list(self.of(rid).get("cell_rooms", ()))
+
+    def under_bridge(self, rid):
+        return str(self.of(rid).get("under_bridge", ""))
 
     def parents(self, rid):
         return list(self.of(rid).get("parents", ()))

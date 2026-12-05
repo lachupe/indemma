@@ -1,7 +1,7 @@
 """One room's record, the `room_fact` piece (RoomFactRules.room_of): everything about the room, its four sides and its exits."""
 from __future__ import annotations
 
-from bake.room_facts import look, presentation as p, words
+from bake.room_facts import look, presentation as p, water, ways, words
 
 DIRECTIONS = ("west", "north", "east", "south", "up", "down")
 SPIRAL_NAMES = ("The Endless Stair",)
@@ -46,6 +46,8 @@ def exit_of(w, rid, direction, entry):
         "back_unmapped": {t: p.back_unmapped(w, direction, t) for t in targets},
         "said": {t: p.says_one_way(w, rid, direction, t) for t in targets},
         "shifting": p.shifting_exit(entry),
+        "way": ways.way_of(w, rid, direction) if direction in ("up", "down") else {},
+        "derived_kind": str(ways.derived_way(w, rid, direction).get("kind", "stairs")) if direction in ("up", "down") else "",
     }
 
 
@@ -136,6 +138,9 @@ def room_of(w, rid):
         "mark_rooms": p.mark_rooms(w, rid),
         "path_rooms": p.path_rooms(w, rid),
         "roads": p.roads(w, rid),
+        "course_kinds": water.course_kinds(w, rid),
+        "waded": water.waded(w, rid),
+        "pool": water.pool_shape(w, rid),
         "maze": w.maze.is_maze(rid),
         "shire": p.region_around(w, [rid]) in p.SMIAL_REGIONS,
         "watery": terrain in p.WATERY,
@@ -164,4 +169,5 @@ def room_of(w, rid):
         "climb": [p.climb_side(w, rid, s) for s in range(4)],
         "inlaid": [p.inlaid_door(patch, s) for s in range(4)],
     }
+    facts.update(w.layout.land(rid))
     return facts

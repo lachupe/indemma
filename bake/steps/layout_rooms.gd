@@ -93,7 +93,14 @@ static func room_of(catalogue: MapCatalogue, layout: MapLayout, id: String) -> D
 	var level: Array = []
 	for other: String in layout.taken_by(in_space, space, cell.z, [id]):
 		level.append([other, layout.ground.room_floor(other)])
-	return {"frame": str(frame), "space": str(space), "family": layout.family_of(space), "walls": str((layout.space(space).get("entry", {}) as Dictionary).get("walls", "")), "parents": parents, "group": str(layout.group_of(id)),
+	var flow: Vector2 = WaterFlow.flow(catalogue, id)
+	var cell_rooms: Array = []
+	for south: int in range(-1, 2):
+		for east: int in range(-1, 2):
+			cell_rooms.append(id if east == 0 and south == 0 else GroundEdges.cell_room(layout, id, east, south))
+	return {"deck_over": LayoutLand.deck_over(layout, id), "under_bridge": LandRead.under_bridge(layout, id),
+		"river_under": MapLayout.river_under(layout, id), "deck_banks": LandRead.deck_banks(layout, id), "flow": [flow.x, flow.y], "by_cell": ElevationRead.by_cell(layout, id), "cell_rooms": cell_rooms,
+		"frame": str(frame), "space": str(space), "family": layout.family_of(space), "walls": str((layout.space(space).get("entry", {}) as Dictionary).get("walls", "")), "parents": parents, "group": str(layout.group_of(id)),
 		"cell": [cell.x, cell.y, cell.z], "centre": [rect.get_center().x, rect.get_center().y], "size": [rect.size.x, rect.size.y],
 		"scale": layout.scale_of(id), "realised": layout.realised(id), "floor": layout.ground.room_floor(id), "beside": beside,
 		"around": around, "side_door": side_doors, "door_only": door_only, "outer_portal": outer, "inner_footprint": inner,
