@@ -1308,13 +1308,25 @@ static func house_record(catalogue: MapCatalogue, overlay: MapOverlay, plan: Dic
 			return {"rooms": plan["rooms"], "model": model, "front": plan.get("front", [])}
 	return {}
 
-## The building model that stands over `room`, "" for none (fact house.model_stands, FIX.934): its model (building_model()) only where the
-## run time stands a lid over it (`buildings`.stands(): MapBuildings, the one stand test). The edge step's model rooms
-## (EdgeTable.building_models()) and a way's house (EdgeWays.house_stands(): a legend home's house, no read arch before a house) read it.
-static func standing_model(catalogue: MapCatalogue, overlay: MapOverlay, room: String, buildings: MapBuildings) -> String:
+## The house record (house_record()) of the house `room` is a room of, {} where no model stands over it (fact house.model_stands,
+## FIX.934): only where the run time stands a lid over it (`buildings`.stands(): MapBuildings, the one stand test); its building's plan
+## (key_of(), MapBuildings.building()), or the room alone where it stands with no building of its own (a legend home standing as the
+## town's house, LegendHouse). The edge step's records (EdgeTable.house_records(), and its `models` from them) and a way's house
+## (standing_model()) read it.
+static func room_house(catalogue: MapCatalogue, overlay: MapOverlay, room: String, buildings: MapBuildings) -> Dictionary:
 	if buildings == null or not buildings.stands(room):
-		return ""
-	return building_model(catalogue, overlay, room)
+		return {}
+	var key: String = buildings.key_of(room)
+	if not key.is_empty():
+		return house_record(catalogue, overlay, buildings.building(key).get("house", {}))
+	return house_record(catalogue, overlay, MapBuildings.house_plan(catalogue, [room], [Vector3i.ZERO]))
+
+## The building model that stands over `room`, "" for none: its house record's (room_house()), the model of the whole house, so a room of
+## it with no model of its own stands under it too (FIX.934 slice 3: 13764 under Dunland_Chiefs_Hall, 17237 under Hobbit_Stone_Cottage
+## asked their own building_model() and were left out of the edges' `models`). A way's house (EdgeWays.house_stands(): a legend home's
+## house, no read arch before a house) reads it.
+static func standing_model(catalogue: MapCatalogue, overlay: MapOverlay, room: String, buildings: MapBuildings) -> String:
+	return str(room_house(catalogue, overlay, room, buildings).get("model", ""))
 
 ## The model of the building drawn in place that `room` is part of (its `house_in_place` `said`, FIX.797 step 3b): the one chooser's
 ## (in_place_model()) for the words and region of all its rooms (Settlements.in_place_rooms()), seeded by the building's `with`, so every

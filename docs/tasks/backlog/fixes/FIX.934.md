@@ -183,3 +183,37 @@ Slice 2 (Cities worker, 2026-12-05, branch wide13/house-front-934 from fb9ee4008
   EdgeTable.house_records(). Same record as before, so the trial's edges stand. Smokes scripts_compile, architecture, buildings,
   building_fronts, legend_home, house_door pass (the worker's run: way_sides, entrance_models pass too); Python test_door_fit,
   test_edge_pieces, test_fact_owners, test_code_stages, test_vocab_parity pass; facts check ok.
+
+Slice 3 (Cities worker, 2026-12-05, branch wide14/house-copies-934 from 3794fb09f; the house record is the one grouping):
+- Deleted copies: bake/house_pads.py groups() (house_floor rooms of one model path joined by an exit) and door_sides() (every best-ranked
+  side out); bake/side_small.py building_of(over, edges) (a union of model rooms over the edges' exits, a copy of MapBuildings.key_of()) and
+  _room_order(). building_of(houses) keys each room of a house record by its first room; table_buildings() reads the table's `houses`.
+  house_pads.lay(rooms, plates, houses, floors) pads each record over its rooms on the land (settle house_floors), turned to the record's
+  front (no front: both turns); bake/surface_io.py edge_houses() hands the edges' `houses` to the surface (edges is a fine_field input).
+- One source for `models`: EdgeTable.building_models(houses) lists every room of every record under the record's model. The class behind
+  13764 and 17237: building_models() asked each room's own DoorLook.building_model(), the record stands the first room's model over all
+  its rooms, so a record room with no model of its own (no house_model, house_in_place or hut words) was left out (MAPEDIT.878's hand
+  house_model on 17239 was a per-case fix of the same class). DoorLook.room_house() is a room's record (stands(), key_of()'s plan or a
+  legend home alone); standing_model() reads it, so EdgeWays.house_stands() asks the record too; EdgeTable.house_records() uses it.
+- Model-less buildings: neither building_of() nor the pads serve them (building_of() covers model rooms only, the pads house_floor rooms
+  under a model), so no second path. A model the game never stands has no record and now no pad.
+- Facts: building.rooms folded into house.front (readers, guards, drawn_check, the union_rooms forbid); forbids (removed_by FIX.934 slice
+  3): building_of() not of houses and _room_order() in bake, groups()/door_sides() in house_pads.py, and (house.model_stands)
+  building_models() not of the records.
+- World copy (storage tmp w14/t1 from w13/t1; edge step, side stage --stamp, census, door_fit): edges: only `models` changed, +13764
+  (Dunland_Chiefs_Hall), +17237 (Hobbit_Stone_Cottage), none lost; houses, edges, way rows identical (0 changed rows). Side pieces' bytes
+  identical; header inside_only changed on 29 keys: 13764's and 17237's walls (east/north/south, east/north/west) are now their houses'
+  kit walls seen from inside only (before: shown round the standing model), their house's lists gain them; 2219 and 13233/13234 leave
+  their neighbour's lists (two lids and two models in the game, joined by a way in the old union). Census: double 0, end_meet 169 -> 168,
+  inside_apart 212 -> 213 (the same pair 13764:east|13767:east, now an inside wall), rest identical; T0-T10 0; door_fit misfits 2 (101674,
+  9083, unowned), model-drawn 290.
+- Pads (offline from the slice-2 surface rows with the new records, the same rects; no bake): 6 rows go: 1020, 9188 (Ruined_Stone_Cottage),
+  113746 (House_Ruined), 3029 (Farmhouse), 119764 (Elven_House) have no record (the game stands no model there: a pad under nothing), and
+  the merged 2217+2219+110143 becomes [2217,110143] and [2219] (two models in the game); 707 and 11905 held both turns, now the record's
+  front west: half 6.442 x 6.442 -> 5.264 x 6.442. Every other laid pad identical. 29 -> 25 laid.
+- Findings, not fixed: MapLayout.house_floor() does not ask whether the model stands, so the five unstood rooms above still lose their
+  floor plate and take the land's terrain with no model drawn (FEAT.271's ruins among them).
+- Validation (slice 3): model_door_check --seat-only on the world copy: 2 ways, 2 PASS (707:west, 7298:north), 0 wait, 0 fail; one leaf:
+  14 ways WayObject draws in a model wall, 0 with the model's leaves too. Python test_side_* (33 modules), test_door_fit, test_house_pads,
+  test_building_rooms, test_fact_owners, test_code_stages, test_vocab_parity, test_edge_pieces pass; facts check ok; Godot scripts_compile,
+  architecture, way_sides, buildings, entrance_models, legend_home, house_door, building_fronts smokes pass.

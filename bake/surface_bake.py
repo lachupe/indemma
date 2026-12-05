@@ -265,7 +265,8 @@ def build_constraints(inputs, workers, say, caller=None):
     C.sockets = socket_bed.lay(rooms, plate_by_id, inputs.get("sockets") or [], [rv["points"] for rv in inputs.get("rivers") or []], socket_undo,
                                C.beds, pt_of)
     # FIX.668: a house model's pad, the land levelled under its drawn footprint in the land's own surface (bake/house_pads.py)
-    C.house_pads = house_pads.lay(rooms, plate_by_id, {i: m["house_model"] for i, m in inputs["map"].items() if m.get("house_model")})
+    C.house_pads = house_pads.lay(rooms, plate_by_id, inputs.get("houses") or (),      # the edge table's house records (FIX.934 slice 3)
+                                  {i for i, m in inputs["map"].items() if m.get("house_model")})
     timing["plates"] = round(time.time() - t, 1)
     laps.lap("plates")
     # the gorges under the bridges first (the canyon bodies with no members, bake/canyon_gorge.py: the bridge plates leave them free,

@@ -11,8 +11,10 @@ The rule, one place for it:
     bake/steps/bake_facts.gd as settle `house_floors`) changes the land's HEIGHT only: its plate becomes a flat pad at the room's floor
     (a "socket" plate, held flat by the planes as a gem's bed: planes_faces.classify(), tools/room_planes.py), and the surface eases the
     land round its rim as round any plate. Nothing of the house's own is drawn under the model (MapRoof: no turf apron, no floor plate);
+  - a house is the edge table's house record (edges.json.gz `houses`, fact house.front: its rooms, model and front, the window's own; FIX.934
+    slice 3 deleted the pads' own grouping and front ranking);
   - the pad follows the model's DRAWN footprint (footprint(): MapRoof.build_turf_model()'s fit, the rooms' union grown by WALL_OUT and the
-    model scaled alike every way to cover it, no taller than HOUSE_TALLEST, its front to the way out it is entered by) and MARGIN round it,
+    model scaled alike every way to cover it, no taller than HOUSE_TALLEST, its front to the record's front) and MARGIN round it,
     corners rounded (socket_bed.socket_sd()), never the room's square: a small model on a big cell levels a model-sized pad, and on a small
     hill the levelled land is no wider than the model and its margin, the hill's slopes eased down from it (no plate can hang off it: the
     land is the only ground there);
@@ -50,49 +52,11 @@ def land_terrain(room_id, rooms):
     return land if counts.get(land, 0) else "FIELD"
 
 
-def groups(models, rooms):
-    """The houses: lists of rooms of one model path a way joins (MapBuildings.key_of(), MapRoof's lid), sorted by their least id."""
-    mine = sorted((i for i in models if i in rooms), key=int)
-    parent = {i: i for i in mine}
-
-    def find(i):
-        while parent[i] != i:
-            parent[i] = parent[parent[i]]
-            i = parent[i]
-        return i
-
-    for i in mine:
-        for _d, targets, _f in rooms[i]["exits"]:
-            for t in targets:
-                if t in parent and models[t] == models[i]:
-                    parent[find(i)] = find(t)
-    out = {}
-    for i in mine:
-        out.setdefault(find(i), []).append(i)
-    return sorted(out.values(), key=lambda g: int(g[0]))
-
-
-def door_sides(members, rooms):
-    """The sides the model's front may face (MapRoof.entrance()): those of the ways out of the house to rooms not in it, the ways through a
-    door first; () where none leads out (both orientations are then taken)."""
-    inside = set(members)
-    ranked = {}
-    for i in members:
-        for direction, targets, flags in rooms[i]["exits"]:
-            if direction in SIDES and any(t not in inside for t in targets):
-                rank = 2 if any("DOOR" in str(f) for f in flags) else 1
-                ranked[direction] = max(ranked.get(direction, 0), rank)
-    if not ranked:
-        return ()
-    best = max(ranked.values())
-    return tuple(sorted(d for d, r in ranked.items() if r == best))
-
-
 def footprint(rects, size, sides=()):
     """The model's drawn footprint over rooms `rects` [(west, south, east, north) cells]: (centre x, centre y) in cells and (half east, half
     north) in units, as MapRoof.build_turf_model() stands it (the rooms' union grown by WALL_OUT; scaled alike every way to cover it, no
-    taller than HOUSE_TALLEST; its front, +Z of the file, to the way out). Where the front may face more than one way (`sides`, door_sides()),
-    or none is known, the box holds every one of them."""
+    taller than HOUSE_TALLEST; its front, +Z of the file, to the way out: `sides`, the house record's front). Where no front is known (a
+    house no way leads out of on a side), the box holds both turns."""
     w = min(r[0] for r in rects) * CELL - side_small.WALL_OUT
     s = min(r[1] for r in rects) * CELL - side_small.WALL_OUT
     e = max(r[2] for r in rects) * CELL + side_small.WALL_OUT
@@ -115,13 +79,19 @@ def rect_cells(room):
     return (w, s, w + ww, s + hh)
 
 
-def lay(rooms, plate_by_id, models, size_of=side_small.model_size):
+def lay(rooms, plate_by_id, houses, floors, size_of=side_small.model_size):
     """Lays each house's pad into its rooms' plates (in place) and returns a row per house for surface.json `house_pads`: {rooms, model,
-    centre, half, levels, laid, why}. `rooms` the surface's rooms, `plate_by_id` their plates, `models` {room: model path} (settle
-    `house_floors`). A house whose model cannot be measured, or whose rooms have no plate, keeps its plates (`laid` false, `why`)."""
+    centre, half, levels, laid, why}. `rooms` the surface's rooms, `plate_by_id` their plates, `floors` the rooms on the land a hand
+    stands a building model over (settle `house_floors`, MapLayout.house_floor(): a room's `house_model`), `houses` the edge table's house records
+    (edges.json.gz `houses`, EdgeTable.house_records(): fact house.front, the one grouping of a house's rooms, its model and the way out its
+    front faces). A house is padded over its rooms among `floors`; a model the game never stands has no record and no pad. A
+    house whose model cannot be measured, or whose rooms have no plate, keeps its plates (`laid` false, `why`)."""
     out = []
-    for members in groups(models, rooms):
-        path = models[members[0]]
+    for house in houses or ():
+        members = [str(i) for i in house["rooms"] if str(i) in floors and str(i) in rooms]
+        if not members:
+            continue
+        path = house["model"]
         row = {"rooms": members, "model": path, "laid": False}
         out.append(row)
         size = size_of(path)
@@ -137,7 +107,8 @@ def lay(rooms, plate_by_id, models, size_of=side_small.model_size):
         if not plated:
             row["why"] = "none of its rooms has a plate of its own"
             continue
-        (cx, cy), (hx, hy) = footprint([rect_cells(rooms[i]) for i in members], size, door_sides(members, rooms))
+        front = (house.get("front") or {}).get("dir")
+        (cx, cy), (hx, hy) = footprint([rect_cells(rooms[i]) for i in members], size, (front,) if front else ())
         half = (round(hx + MARGIN, 3), round(hy + MARGIN, 3))
         for i in plated:
             p = plate_by_id[i]

@@ -551,12 +551,10 @@ class InsideOnly(unittest.TestCase):
     def test_a_kit_wall_is_listed_with_its_whole_buildings_rooms(self):
         # FIX.653 (the user, 2026-11-25, in A Dusty Hallway 6165 of a house miniature: "Miniature draws rooms only for the room the char is
         # standing in"): the model is off from any room of the building, so each of its walls shows from every room of it, never by the
-        # room the body is in; a room under another model, or none, is not joined (FIX.768: the building is side_small.building_of()'s)
-        over = {"w": "building", "e": "building", "up": "storey", "hut": "building"}
+        # room the body is in; a room under another model, or none, is not joined (FIX.768: the building is the house record's, side_small.building_of())
         inside = {"w:west|": ["w"], "e:east|": ["e"], "up:north|": ["up"], "hut:north|": ["hut"], "w:east|e:west": ["e", "w"]}
-        edges = [{"a": "w", "b": "e", "exit_a": True}, {"a": "e", "b": "up", "exit_b": True}, {"a": "hut", "b": "yard", "exit_a": True},
-                 {"a": "w", "b": "field", "exit_a": True}]
-        whole = sm.whole_buildings(inside, sm.building_of(over, edges))
+        houses = [{"rooms": ["e", "up", "w"], "model": "h.glb"}, {"rooms": ["hut"], "model": "t.glb"}]      # edges.json.gz `houses`
+        whole = sm.whole_buildings(inside, sm.building_of(houses))
         for key in ("w:west|", "e:east|", "up:north|", "w:east|e:west"):
             self.assertEqual(whole[key], ["e", "up", "w"], key)
         self.assertEqual(whole["hut:north|"], ["hut"])

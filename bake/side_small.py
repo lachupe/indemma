@@ -302,41 +302,19 @@ def seen_inside(world, inside, laid):
     return {k: [r for r in v if not chk.open_air((rooms.get(r) or {}).get("terrain", ""))] if k in laid else v for k, v in inside.items()}
 
 
-BUILT_KINDS = ("building", "storey", "inside")      # model_rooms() kinds a building model stands over (a way-in model's "portal" room is its own)
-
-
-def building_of(over, edges):
-    """{room: its building's id} of every room a building model stands over (model_rooms() `over`: "building", "storey", "inside"): the one
-    instance of the model, MapBuildings.key_of()'s cluster that DoorLook.house_record() stands one model over: rooms joined by a WAY of
-    `edges` (an exit, a stair up to a storey), keyed by the lowest room id (MapBuildings.register()). A wall with no exit never joins two houses,
-    nor does a list naming two rooms (FIX.768: the party wall between 110566 and 110630 made one building of two houses). The one owner of fact
-    building.rooms; a room no model stands over has no building (None from .get())."""
-    parent = {r: r for r, kind in over.items() if kind in BUILT_KINDS}
-
-    def find(room):
-        while parent[room] != room:
-            parent[room] = parent[parent[room]]
-            room = parent[room]
-        return room
-
-    for e in edges:
-        a, b = e.get("a"), e.get("b")
-        if a in parent and b in parent and (e.get("exit_a") or e.get("exit_b")):
-            ra, rb = find(a), find(b)
-            if ra != rb:
-                parent[max(ra, rb, key=_room_order)] = min(ra, rb, key=_room_order)
-    return {r: find(r) for r in parent}
-
-
-def _room_order(room):
-    """A room id's order: by number (the map's ids), a name after (synthetic tests)."""
-    return (0, int(room), "") if str(room).isdigit() else (1, 0, str(room))
+def building_of(houses):
+    """{room: its building's id} of every room of every house record (`houses`, the edge table's: EdgeTable.house_records(), DoorLook.house_record()
+    over MapBuildings.key_of()'s building, its rooms in id order): the one instance of the model, keyed by its first (lowest) room. A wall with
+    no exit never joins two houses, nor does a list naming two rooms (FIX.768: the party wall between 110566 and 110630 made one building of two
+    houses). A room no model stands over has no building (None from .get()). FIX.934 slice 3: the record is the one grouping; the union of
+    model rooms over the edges' exits that stood here was a copy of key_of() (fact house.front)."""
+    return {str(r): str(h["rooms"][0]) for h in houses or () for r in h["rooms"]}
 
 
 def table_buildings(table):
-    """building_of() of a whole edge table (table_over() and every edge): set beside `over` wherever a pass lays a building's kit walls, so a
-    storey's or a frame's part lists its whole building though its own edges miss the stair (FIX.768)."""
-    return building_of(table_over(table), table.get("edges") or ())
+    """building_of() of a whole edge table (its `houses`): set beside `over` wherever a pass lays a building's kit walls, so a storey's or a
+    frame's part lists its whole building though its own edges miss the stair (FIX.768)."""
+    return building_of(table.get("houses"))
 
 
 def union_rooms(inside, building_of):

@@ -102,25 +102,23 @@ static func door_of(owner: EdgeWays, id: String, direction: String) -> Dictionar
 	door.merge(owner.look_of_face(id, direction), true)
 	return door
 
-## {room: model path} of every room drawn as a building model (DoorLook.building_model()): the side bake lays no wall or course of its
-## own on such a room (bake/side_small.py model_rooms(); the user, 2026-11-11: "Why are the huts always surrounded by walls?").
-## A model stands over a room only where the run time stands a lid over it (fact house.model_stands, FIX.934 slice 1c): MapBuildings.stands(),
-## the one stand test.
-static func building_models(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
+## {room: model path} of every room drawn as a building model: every room of every house record (`houses`, house_records()) under its
+## record's model, the one source (FIX.934 slice 3: a room of a house with no model of its own, 13764 under Dunland_Chiefs_Hall, was
+## missing and the side stage laid its walls under the model). The side bake lays no wall or course of its own on such a room
+## (bake/side_small.py model_rooms(); the user, 2026-11-11: "Why are the huts always surrounded by walls?").
+static func building_models(houses: Array) -> Dictionary:
 	var out: Dictionary = {}
-	var buildings := MapBuildings.new()
-	buildings.configure(catalogue, overlay)
-	for room: String in catalogue.rooms:
-		var path: String = DoorLook.standing_model(catalogue, overlay, room, buildings)
-		if not path.is_empty():
-			out[room] = path
+	for house: Dictionary in houses:
+		for room: Variant in house["rooms"]:
+			out[str(room)] = house["model"]
 	return out
 
 ## FIX.934 slice 2 (fact house.front): every house record (DoorLook.house_record(): the building's rooms, the model standing over
 ## them, the way out its front faces) as the file holds it, once a house, sorted by its first room: {"rooms", "model", "front": {"room",
 ## "dir", "to", "door"}} ("front" left out where no way leads out on a side). A legend home standing as the town's house (LegendHouse)
-## is a house of its way in alone. The side stage reads it (bake/model_doors.py Faces): the model's face a way meets and whether its own
-## leaf is that way's door follow the very front the window turns the model to (MapRoof.entrance()).
+## is a house of its way in alone (DoorLook.room_house()). The side stage reads it (bake/model_doors.py Faces: the model's face a way
+## meets and whether its own leaf is that way's door follow the very front the window turns the model to, MapRoof.entrance(); the
+## rooms' buildings, side_small.building_of(); the pads, bake/house_pads.py), and building_models() lists its rooms.
 static func house_records(catalogue: MapCatalogue, overlay: MapOverlay) -> Array:
 	var buildings := MapBuildings.new()
 	buildings.configure(catalogue, overlay)
@@ -131,14 +129,11 @@ static func house_records(catalogue: MapCatalogue, overlay: MapOverlay) -> Array
 	for id: Variant in ids:
 		var room: String = str(id)
 		var key: String = buildings.key_of(room)
-		var house: Dictionary = {}
 		if not key.is_empty():
 			if seen.has(key):
 				continue
 			seen[key] = true
-			house = DoorLook.house_record(catalogue, overlay, buildings.building(key).get("house", {}))
-		elif buildings.stands(room):
-			house = DoorLook.house_record(catalogue, overlay, MapBuildings.house_plan(catalogue, [room], [Vector3i.ZERO]))
+		var house: Dictionary = DoorLook.room_house(catalogue, overlay, room, buildings)
 		if house.is_empty():
 			continue
 		var record: Dictionary = {"rooms": house["rooms"], "model": house["model"]}

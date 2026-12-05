@@ -226,6 +226,18 @@ def write_paint(folder, paint):
     return entry
 
 
+def edge_houses(path):
+    """The edge table's house records (edges.json.gz `houses`, EdgeTable.house_records(): fact house.front), [] without the file: the one
+    grouping of a house's rooms, its model and front, which bake/house_pads.py pads."""
+    import gzip
+    import json
+    import os
+    if not path or not os.path.exists(path):
+        return []
+    with gzip.open(path, "rt", encoding="utf-8") as handle:
+        return json.load(handle).get("houses") or []
+
+
 def surface_stage(solved, rooms, specs, info, fixed, deathtraps, realised, in_spaces, coarse, water, box, texels, fine, detail):
     """The solved surface (tools/surface_bake.py): replaces the stamped grid. `solved`: {"mode", "workers", "dump", "land_extras", "summits", "rivers", "open_sides"}."""
     from bake import surface_bake
@@ -243,6 +255,7 @@ def surface_stage(solved, rooms, specs, info, fixed, deathtraps, realised, in_sp
     if solved.get("sea_level") is not None:
         extras["sea_level"] = float(solved["sea_level"])
     extras["land_rooms"] = solved.get("land_rooms") or {}
+    extras["houses"] = edge_houses(solved.get("edges"))      # FIX.934 slice 3: the house records the pads stand on (bake/house_pads.py)
     extras["way_down_reach"] = float(solved.get("way_down_reach") or 0.0)     # FIX.731: the settle input's (WayRules.small_plate_reach())
     # FEAT.287: the special places (gems_hand.json) whose beds the surface lays (bake/socket_bed.py), their rooms by the bake's ids
     from bake import hand_layers

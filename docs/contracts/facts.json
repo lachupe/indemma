@@ -838,37 +838,6 @@
    "state": "settled"
   },
   {
-   "id": "building.rooms",
-   "sees": "which rooms are one building under one model instance: the rooms a building model's kit walls show from with the model taken off (the header's `inside_only`); a party wall shows from both houses, every other wall from its own house only, never a neighbour's walls round its standing model",
-   "stage": "bake: side pieces",
-   "owner": "bake/side_small.py:building_of",
-   "record": "data/world/side_pieces.bin (header inside_only)",
-   "readers": [
-    "bake/side_small.py",
-    "bake/side_pieces.py",
-    "bake/side_frames.py",
-    "bake/side_compose.py",
-    "src/runtime/rooms/side_pieces.gd",
-    "src/runtime/rooms/inside_only.gd"
-   ],
-   "mirrors": [],
-   "forbid": [
-    {
-     "pattern": "union_rooms\\((?!.*building_of)",
-     "allow": [],
-     "known": [],
-     "removed_by": "FIX.768: whole_buildings()' edge join and side_frames.inside_only()'s second join deleted; union_rooms() takes building_of"
-    }
-   ],
-   "guards": [
-    "tests/test_building_rooms.py",
-    "tests/test_side_small.py"
-   ],
-   "drawn_check": "tests/test_building_rooms.py Shipped (the baked header's inside_only lists read against the edge table's buildings: none reaches into another building)",
-   "ticket": "FIX.768",
-   "state": "settled"
-  },
-  {
    "id": "door.look",
    "sees": "how a door looks (ADR 0042; the game decides only open or shut)",
    "stage": "4 bake Godot steps",
@@ -2933,7 +2902,7 @@
    "sees": "the model a building drawn where it stands takes (its rooms under one model): the census's or a hand's line, else the one chooser's; the bake's Godot step runs the owner and ships it, the game still calls the owner live (FIX.849: the game reads the record)",
    "stage": "4 bake Godot steps",
    "owner": "src/shared/rooms/door_look.gd:building_model",
-   "record": "the settle file's house_floors (bake/steps/bake_facts.gd), read by bake/fine.py attach_house_floors for bake/house_pads.py",
+   "record": "the settle file's house_floors (bake/steps/bake_facts.gd), read by bake/fine.py attach_house_floors for bake/house_pads.py (which rooms stand on the land; the pad's model and front are the house record's, fact house.front)",
    "readers": [
     "src/runtime/rooms/map_roof.gd",
     "src/shared/rooms/edge_table.gd",
@@ -4409,7 +4378,7 @@
    "sees": "whether a building model (DoorLook.building_model(): a hand's house_model, a building in place, a hut) stands over a room at all: only where the run time stands a lid over it (FIX.934 slice 1c; the bake gave the ways of a ruined cottage, 2227, and an open camp, 15690, to models the game never stood; the user: \"I esp. did not like the conclusion, that we do the same things at multiple plaes and only fix one when something breaks\")",
    "stage": "shared rule (the edge step and the window read it alike)",
    "owner": "src/shared/map/map_buildings.gd:stands",
-   "record": "data/world/edges.json.gz#models (EdgeTable.building_models(): DoorLook.standing_model(), DoorLook.building_model() where MapBuildings.stands(): key_of(), or a legend's home's house; EdgeWays.house_stands() asks the same for a legend home's house and a read arch before a house), read by the side stage (bake/side_small.py model_rooms(), bake/model_doors.py Faces) and bake/house_pads.py",
+   "record": "data/world/edges.json.gz#models (EdgeTable.building_models(): every room of every house record, DoorLook.room_house() where MapBuildings.stands(): key_of()'s building, or a legend's home's house, fact house.front; FIX.934 slice 3: no room asks its own model; EdgeWays.house_stands() asks the same for a legend home's house and a read arch before a house), read by the side stage (bake/side_small.py model_rooms(), bake/model_doors.py Faces) and bake/house_pads.py",
    "readers": [
     "src/shared/rooms/edge_table.gd",
     "src/runtime/world/window_roofs.gd",
@@ -4434,6 +4403,12 @@
      "allow": [],
      "known": [],
      "removed_by": "FIX.934 slice 1d"
+    },
+    {
+     "pattern": "func building_models\\((?!houses: Array\\))",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.934 slice 3 (EdgeTable.building_models() asked each room's own model and left out a house's rooms with none, 13764 and 17237: it lists the house records' rooms)"
     }
    ],
    "guards": [
@@ -4445,15 +4420,25 @@
   },
   {
    "id": "house.front",
-   "sees": "which model stands over a house's rooms and which way out it faces: the way whose door the model's own leaves are (HouseDoor), every other way of the house a wall of the model with WayObject's leaf; one record a house, read alike by the window and the bake (FIX.934 slice 2: at 118096 north, the Log Collection Area, the bake gave the leaf to WayObject and the window hung the model's leaves on the same way, a double door; the user: \"refactor, not per-case fixes\")",
+   "sees": "which model stands over a house's rooms and which way out it faces: the way whose door the model's own leaves are (HouseDoor), every other way of the house a wall of the model with WayObject's leaf; one record a house, read alike by the window and the bake (FIX.934 slice 2: at 118096 north, the Log Collection Area, the bake gave the leaf to WayObject and the window hung the model's leaves on the same way, a double door; the user: \"refactor, not per-case fixes\") The record's rooms are the one building under one model instance (folded from building.rooms, FIX.934 slice 3): every room of it stands under the model (edges.json.gz#models, EdgeTable.building_models()), a kit wall under it shows from its own building's rooms with the model taken off (side_small.building_of(), the header's `inside_only`: a party wall from both houses, never a neighbour's walls round its standing model, FIX.768), and the land is levelled under it as one pad turned to its front (bake/house_pads.py)",
    "stage": "shared rule (the edge step and the window read it alike)",
    "owner": "src/shared/rooms/door_look.gd:house_record",
-   "record": "data/world/edges.json.gz#houses ({rooms, model, front {room, dir, to, door}}: EdgeTable.house_records(), every building's DoorLook.house_record() of its MapBuildings.house_plan() (rooms and front over all its rooms and storeys), its rooms in id order), read by bake/model_doors.py Faces (the model face a way meets, and so its drawer, bake/way_records.py set_walls()); the window's and a miniature's lids carry the same plan (MapBuildings.on_level()) and complete it alike and MapRoof.entrance() turns the model to its front",
+   "record": "data/world/edges.json.gz#houses ({rooms, model, front {room, dir, to, door}}: EdgeTable.house_records(), every building's DoorLook.house_record() of its MapBuildings.house_plan() (rooms and front over all its rooms and storeys), its rooms in id order), read by bake/model_doors.py Faces (the model face a way meets, and so its drawer, bake/way_records.py set_walls()); the window's and a miniature's lids carry the same plan (MapBuildings.on_level()) and complete it alike and MapRoof.entrance() turns the model to its front; every room of every record is in edges.json.gz#models (EdgeTable.building_models()); bake/side_small.py building_of() keys each room by its record's first room (data/world/side_pieces.bin header inside_only); bake/surface_io.py edge_houses() hands the records to bake/house_pads.py lay() (surface.json house_pads)",
    "readers": [
     "src/shared/map/map_buildings.gd",
     "src/runtime/rooms/map_roof.gd",
     "src/shared/rooms/edge_table.gd",
-    "bake/model_doors.py"
+    "bake/model_doors.py",
+    "bake/side_small.py",
+    "bake/side_pieces.py",
+    "bake/side_frames.py",
+    "bake/side_compose.py",
+    "src/runtime/rooms/side_pieces.gd",
+    "src/runtime/rooms/inside_only.gd",
+    "bake/house_pads.py",
+    "bake/surface_io.py",
+    "bake/surface_bake.py",
+    "bake/steps/bake_edges.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -4473,13 +4458,40 @@
      ],
      "known": [],
      "removed_by": "FIX.934 slice 2 (MapRoof.ways_out() and named_house_model() deleted: MapBuildings.ways_out(), house_plan(), DoorLook.house_record())"
+    },
+    {
+     "pattern": "union_rooms\\((?!.*building_of)",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.768: whole_buildings()' edge join and side_frames.inside_only()'s second join deleted; union_rooms() takes building_of"
+    },
+    {
+     "pattern": "\\bdef building_of\\((?!houses\\))|\\bdef _room_order\\(",
+     "paths": [
+      "bake/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.934 slice 3 (side_small.building_of()'s union of model rooms over the edges' exits, a copy of MapBuildings.key_of(): it reads the house records)"
+    },
+    {
+     "pattern": "\\bdef (groups|door_sides)\\(",
+     "paths": [
+      "bake/house_pads.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.934 slice 3 (house_pads.groups(), a third grouping of a house's rooms, and door_sides(), a copy of the front's ranking: the pads read the house records)"
     }
    ],
    "guards": [
     "tests/test_door_fit.py",
-    "tests/buildings_smoke.gd"
+    "tests/buildings_smoke.gd",
+    "tests/test_building_rooms.py",
+    "tests/test_side_small.py",
+    "tests/test_house_pads.py"
    ],
-   "drawn_check": "tools/model_door_check.gd (one leaf: a leaf way WayObject draws in a model's wall has none of the model's own leaves on it, from either face's room)",
+   "drawn_check": "tools/model_door_check.gd (one leaf: a leaf way WayObject draws in a model's wall has none of the model's own leaves on it, from either face's room); tests/test_building_rooms.py Shipped (the baked header's inside_only lists read against the edge table's buildings: none reaches into another building)",
    "ticket": "FIX.934",
    "state": "settled"
   },
