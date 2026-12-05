@@ -6,7 +6,7 @@
 "Sides per kind: growth 647, bank 265, cliff 194, rock 172, thorns 135, mountain 112, wall 88, chasm 71, hedge 59, fence 48, rock_slope 48, marsh 34, water 29, ruin 10, mist 8, ice 2."
 ],
 "rooms": {
-"fp:0b50450cef8e": {
+"mm:114138": {
 "east": {
 "dense": true,
 "evidence": "The dark forest seems impassable to other direction except to the south.",
@@ -32,7 +32,7 @@
 ]
 }
 },
-"fp:1733da095d1d": {
+"mm:101339": {
 "east": {
 "evidence": "In the eastern wall there is a completely collapsed and blocked passage, while behind a rusted grate on the northern wall, a narrow shaft winds upwards into the darkness.",
 "kind": "wall",
@@ -41,7 +41,7 @@
 ]
 }
 },
-"fp:5948a4b8ac92": {
+"mm:113421": {
 "north": {
 "evidence": "North of here the burnt but partly intact palisade still prevents people from leaving or entering the village that way.",
 "kind": "fence",
@@ -50,7 +50,7 @@
 ]
 }
 },
-"fp:6156b6a0e901": {
+"mm:706": {
 "east": {
 "evidence": "A thick green hedge, presumably to keep the local herbivores out, surrounds the garden and prohibits travel anywhere but back the way you came.",
 "kind": "hedge",
@@ -73,7 +73,7 @@
 ]
 }
 },
-"fp:827c546ec473": {
+"mm:96181": {
 "south": {
 "evidence": "Further passage to the west and south are blocked by heavy boulders and natural limestone formations.",
 "kind": "rock",
@@ -89,7 +89,7 @@
 ]
 }
 },
-"fp:82f8ad5a8fe1": {
+"mm:113419": {
 "east": {
 "evidence": "The wooden palisade is still solid enough to block all travel to the south and east.",
 "kind": "fence",
@@ -105,7 +105,7 @@
 ]
 }
 },
-"fp:99105dc6192e": {
+"mm:16000": {
 "south": {
 "evidence": "An unforgiving wall of granite stands before you to the south, blocking the way completely.",
 "kind": "rock",
@@ -114,7 +114,7 @@
 ]
 }
 },
-"fp:b962271decb5": {
+"mm:18913": {
 "east": {
 "evidence": "A sturdy weapons rack laden with axes of various shapes and sizes stands in the corner surrounded on all sides by bright banners, fine armour and jewelled weapons which adorn the walls.",
 "kind": "wall",
@@ -137,7 +137,7 @@
 ]
 }
 },
-"fp:c3b7bddb713c": {
+"mm:11136": {
 "north": {
 "evidence": "The shaft seems to have collapsed here, with a large heap of boulders making passage further to the north impossible.",
 "kind": "rock",
@@ -146,7 +146,7 @@
 ]
 }
 },
-"fp:f2f2ba4880b2": {
+"mm:113420": {
 "east": {
 "evidence": "A charred palisade runs beside the barn to the north and east and it still blocks any exit.",
 "kind": "fence",
@@ -162,7 +162,7 @@
 ]
 }
 },
-"fp:f77b87ae4528": {
+"mm:123209": {
 "north": {
 "evidence": "A shelter, smelling of sheep, to the east and another building to the north block these directions.",
 "kind": "wall",
@@ -171,7 +171,7 @@
 ]
 }
 },
-"fp:fee49a939dcf": {
+"mm:96186": {
 "west": {
 "evidence": "A great pillar rises to the cavern wall off to the west.",
 "height": "high",

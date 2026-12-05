@@ -830,12 +830,11 @@ static func bridges_among(catalogue: MapCatalogue, overlay: MapOverlay) -> Array
 	return found
 
 ## The rooms bank_pairs() would give, as found.json keeps them (`rooms.<key>.found.banks`, R.4 landing 5), bound to
-## `catalogue`'s map ids and in its order; null where found.json does not hold them for this map
-## (RoomPositions.found_holds()), and the search runs. The banks are MMapper's map alone, so they hold wherever the
-## map is the one found.json was made from.
+## `catalogue`'s map ids and in its order; null where found.json does not hold them (RoomPositions.found_holds()), and
+## the search runs. Keyed by stable room keys, they apply to any map those keys bind in (no map hash, ADR 0255).
 static func stored_banks(catalogue: MapCatalogue, overlay: MapOverlay) -> Variant:
 	var found: Dictionary = overlay.found if overlay != null else {}
-	if not str(RoomPositions.found_holds(found, catalogue).get("state", "")).is_empty():
+	if not str(RoomPositions.found_holds(found).get("state", "")).is_empty():
 		return null
 	var bound: Dictionary = {}
 	var rooms: Dictionary = found.get("rooms", {})

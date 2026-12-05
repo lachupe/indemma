@@ -71,7 +71,8 @@ class NoBytes(unittest.TestCase):
     # what a file of the keys' graphs may take from the two modules: records and read-backs of the bake, never a value a byte is made of
     ALLOWED = {"bake.verify": {"verify_fine", "statement_faults", "STATEMENT_SHORT"},
                "manifest": {"ARGUMENT_INPUTS", "input_sums", "write", "NO_BYTES", "code_files", "code_key", "source_bytes",
-                            "INPUTS", "knobs", "PROJECT", "_file_sha", "_kernels"},   # the last five: what bake/story_cache.py's key holds
+                            "INPUTS", "knobs", "PROJECT", "_file_sha", "_kernels",   # the last five: what bake/story_cache.py's key holds
+                            "CODE_STOP"},    # the piece store's step code keys (ADR 0256, D8): which modules a key holds, no byte
                # FIX.680: the snapshot runs' folder and their retention (bake/snapshots.py takes these and is itself counted)
                "snapshot_retention": {"STATE_FILES", "keep_count", "resumable", "named_runs", "needed_runs", "parents", "prune", "runs", "runs_root"}}
 
@@ -268,8 +269,7 @@ class Declaration(unittest.TestCase):
             write(path, json.dumps(bake))
             self.assertEqual(stale.status(out, project=project)["changed"], ["data/overlays/found.json"])
             # world.json's `found` (found_bake()'s record) carries no land stamp
-            with mock.patch("bake.spaces.sha256_of", return_value="m"):
-                _bake, said = found_bake("map.xml", path)
+            _bake, said = found_bake("map.xml", path)
             self.assertNotIn("land", said["layers"])
             self.assertEqual(said["layers"]["bake"], "L")
 

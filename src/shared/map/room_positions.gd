@@ -545,15 +545,13 @@ static func detached_group(layout: MapLayout, start: String, anchor: String, mos
 const DETACHED_RULE: String = "L-4"
 const UNDER_RULE: String = "L-2b"
 
-## Whether found.json holds the rule's moves for `catalogue` at all: made from this map (FoundLayer.check(); made by
+## Whether found.json holds the rule's moves at all: a found layer (FoundLayer.check(); made by
 ## other rules, it holds, as the spaces do, with their warning) and by a run that took step 5. {"state": ""} where it
 ## does; else {"state": "computed", "why", "warn"}, `warn` where a load should say so aloud.
-static func found_holds(found: Dictionary, catalogue: MapCatalogue) -> Dictionary:
-	var check: Dictionary = FoundLayer.check(found, catalogue)
+static func found_holds(found: Dictionary) -> Dictionary:
+	var check: Dictionary = FoundLayer.check(found)
 	if check["state"] == "missing":
 		return {"state": "computed", "why": "no found.json", "warn": false}
-	if check["state"] == "other map":
-		return {"state": "computed", "why": str(check["why"]), "warn": true}
 	var steps: String = str((found["found"] as Dictionary).get("steps", ""))
 	var last: String = steps.get_slice("-", steps.get_slice_count("-") - 1)
 	if not last.is_valid_int() or int(last) < 5:
@@ -588,13 +586,13 @@ static func inputs_fingerprint(data: Dictionary) -> String:
 ##               still checked against the layout by its `from` (stored_detached_holds()), one space at a time;
 ##   "live"      with `live_edits` (the editor's relayout), the edited layer states positions, sizes or spaces otherwise,
 ##               or a hand's sky moved the spaces (a live area): the rule works the moves out, for the whole map;
-##   "computed"  found.json does not hold them (none, another map, no step 5, the spaces not its own, an incomplete
+##   "computed"  found.json does not hold them (none, no step 5, the spaces not its own, an incomplete
 ##               record): the rule works them out, said aloud where `warn`.
 ## Exact by construction: what the rule reads (the map, which rooms stand in the world, where the hand stood them) is
 ## then what it read when found.json was made.
 static func stored_moves(catalogue: MapCatalogue, overlay: MapOverlay, rules: SpaceRules, live_edits: bool = false) -> Dictionary:
 	var found: Dictionary = overlay.found if overlay != null else {}
-	var held: Dictionary = found_holds(found, catalogue)
+	var held: Dictionary = found_holds(found)
 	if not str(held["state"]).is_empty():
 		return held
 	var spaces_state: String = str(rules.found_state.get("state", "")) if rules != null else ""

@@ -144,10 +144,9 @@ static func quick_patch(overlay: MapOverlay, path: String, group: String, key: S
 		var server: String = str(catalogue.rooms[key].get("server_id", ""))
 		if not server.is_empty():
 			keys.append(OverlayKeys.SERVER_PREFIX + server)
-		var stored: String = catalogue.fingerprint_key(key)
-		if not stored.is_empty():
+		var stored: String = catalogue.stable_key(key)
+		if not stored.is_empty() and not stored in keys:
 			keys.append(stored)
-		keys.append(MapCatalogue.LOCAL_PREFIX + catalogue.source_hash + ":" + key)
 	var found: Dictionary = {}
 	for name: String in keys:
 		var needle: String = JSON.stringify(name)

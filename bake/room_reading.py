@@ -754,7 +754,7 @@ def cut(ids, size):
 
 
 def by_key(mm):
-    keys = pm.overlay_keys(mm, 'reading')
+    keys = pm.overlay_keys(mm)
     return keys, {k: i for i, k in keys.items()}
 
 

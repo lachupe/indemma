@@ -1959,7 +1959,7 @@ def load(args):
     if file_hash(args.map, 'sha1') != match['map']['sha1']:
         raise SystemExit('%s is not the map %s was matched on: run tools/pandora_match.py again' % (args.map, args.match))
     mm = load_mmapper(args.map)
-    keys = overlay_keys(mm, file_hash(args.map, 'sha256'))
+    keys = overlay_keys(mm)
     return match, configs, mm, keys
 
 

@@ -2,14 +2,14 @@
  "prompt": "pr-1",
  "place": "inside-a-dim-hobbit-hole-8789654",
  "space": "space:inside-a-dim-hobbit-hole",
- "bundle_hash": "5fb42afd9757",
+ "bundle_hash": "ab3925c1341e",
  "reader": "claude-opus-5-5, a cloud session, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A small, messy hobbit-hole entered by a door north from an old ant-hill in a grassy field: a dim front room, a bedroom to the north, and under the bedroom a hidden metal-lined shelter reached by a ladder through a door in the floor.",
  "kind": "hobbit-hole",
  "rooms": [
   {
-   "key": "fp:894e14082c68",
+   "key": "mm:103074",
    "name": "Inside a Dim Hobbit Hole",
    "setting": "under_rock",
    "made": "hewn",
@@ -18,7 +18,7 @@
    "quote": "Inside a Dim Hobbit Hole"
   },
   {
-   "key": "fp:0a918dfcb28f",
+   "key": "mm:103075",
    "name": "A Simple Bedroom",
    "setting": "under_rock",
    "made": "hewn",
@@ -27,7 +27,7 @@
    "quote": "near:Inside a Dim Hobbit Hole"
   },
   {
-   "key": "fp:16e6078f1e56",
+   "key": "mm:103076",
    "name": "A Secret Shelter",
    "setting": "under_rock",
    "made": "built",
@@ -38,9 +38,9 @@
  ],
  "ways": [
   {
-   "from": "fp:16e6078f1e56",
+   "from": "mm:103076",
    "exit": "up",
-   "to": "fp:0a918dfcb28f",
+   "to": "mm:103075",
    "run": "over",
    "bearing": "",
    "bearing_by": "",
@@ -59,7 +59,7 @@
  },
  "openings": [
   {
-   "room": "fp:894e14082c68",
+   "room": "mm:103074",
    "exit": "south",
    "to": "An Ant-hill",
    "what": "a door into the hole from the field by the old ant-hill"

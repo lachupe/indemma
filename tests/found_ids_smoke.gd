@@ -13,7 +13,8 @@ extends "res://tests/test_support.gd"
 #
 # The format: a file written and read back is the same, a space to a line; a bad field is refused; OverlayIO reads a
 # found file apart (MapOverlay.found), never into `data`, with its rooms bound to the map's ids; SpaceRulesLoad.as_rules()
-# gives SpaceRules' shape; FoundLayer.check() tells this map from another.
+# gives SpaceRules' shape; FoundLayer.check() never tells this map from another (ADR 0255): the stored answers hold on an edited
+# map, by their keys.
 #
 #   ./run.sh --headless --script tests/found_ids_smoke.gd
 
@@ -176,9 +177,9 @@ func format_checks() -> void:
 	dir = test_path("found_ids_smoke")
 	DirAccess.make_dir_recursive_absolute(dir)
 	var map: MapCatalogue = make_map()
-	var cellar: String = map.fingerprint_key("4")
-	check(cellar.begins_with("fp:"), "the cellar is keyed by its fingerprint: %s" % cellar)
-	var file: Dictionary = FoundLayer.empty(FoundLayer.header(map, {"tool": 1, "rules": "abc", "steps": "1-4"}))
+	var cellar: String = map.stable_key("4")
+	check(cellar == "mm:4", "the cellar, with no MUME id, is keyed by its map id (FIX.915): %s" % cellar)
+	var file: Dictionary = FoundLayer.empty(FoundLayer.header({"tool": 1, "rules": "abc", "steps": "1-4"}))
 	file["spaces"] = {
 		"keep:mume:101": {"origin": "rule", "rule": "keep", "rule_id": "S-7", "rules": ["keep"], "rooms": ["mume:102", "mume:103", cellar],
 			"front": "mume:101 north", "parent": "", "name": "The Keep", "kind": "keep",
@@ -256,12 +257,17 @@ func format_checks() -> void:
 	check(rules.dropped.size() == 1 and int(rules.dropped[0]["rooms"]) == 1 and (rules.census["found"] as Dictionary).get("keep house") == 1,
 		"a space with no room here is dropped, and counted: %s %s" % [rules.dropped, rules.census])
 
-	# The header against the map.
-	check(FoundLayer.check(found, map)["state"] == "fresh", "made from this map: fresh")
-	check(FoundLayer.check(found, map, "xyz")["state"] == "rules changed", "other rules: rules changed")
+	# The header: no map in it (ADR 0255, the user: "We should never reference the map hash").
+	check(not (file["found"] as Dictionary).has("map"), "the header names no map: %s" % [file["found"]])
+	check(FoundLayer.check(found)["state"] == "fresh", "a found layer: fresh")
+	check(FoundLayer.check(found, "xyz")["state"] == "rules changed", "other rules: rules changed")
+	check(FoundLayer.check({})["state"] == "missing", "no found layer: missing")
+	# An edited map (another file: its hash differs) keeps every stored answer: the same spaces, by their keys.
 	var other: MapCatalogue = make_map()
 	other.source_hash = "e".repeat(64)
-	check(FoundLayer.check(found, other)["state"] == "other map", "another export: other map")
-	check(FoundLayer.check({}, map)["state"] == "missing", "no found layer: missing")
+	check(FoundLayer.check(found)["state"] == "fresh", "an edited map: still fresh")
+	var again: SpaceRules = SpaceRulesLoad.as_rules(found, other)
+	check(again.entries.keys() == rules.entries.keys() and OverlayIO.same(again.entries, rules.entries),
+		"an edited map: every stored space applies as on the map it was made on: %s" % [again.entries.keys()])
 	DirAccess.remove_absolute(path)
 	DirAccess.remove_absolute(plain)
