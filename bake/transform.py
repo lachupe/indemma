@@ -20,6 +20,8 @@ A transformer T (a module) declares:
 from __future__ import annotations
 
 import argparse
+import os
+import sys
 import time
 
 from bake import ingest as ingest_mod
@@ -29,7 +31,7 @@ PER_CALL = "per call"
 WHOLE_MAP = "whole map"     # the reading facts (ADR 0256: FABLE-REVIEW-S1 F1/F2, the step's old view and its data tables are not pieces)
 
 
-def run(T, store, map_path, out, readings_dir=None, project=None, say=print, options=None):
+def run(T, store, map_path, out, readings_dir=None, project=None, say=print, options=None, ingest=True):
     """One run of transformer T: returns its counts (rooms, woken, computed, outputs changed, the export's own result). `options`: what
     T.prepare() takes besides the map (the edge step's --people, --report)."""
     from bake.common import PROJECT
@@ -37,7 +39,7 @@ def run(T, store, map_path, out, readings_dir=None, project=None, say=print, opt
     t0 = time.time()
     prepared = T.prepare(map_path, project, options or {}, say) if hasattr(T, "prepare") else None
     with store.tx() as tx:
-        got = ingest_mod.ingest(tx, map_path, readings_dir, project, say=say)
+        got = ingest_mod.ingest(tx, map_path, readings_dir, project, say=say, sync=ingest)
         got.prepared = prepared
         state, code = tx.step(T.NAME), T.code()
         if state["code"] != code or T.REACH == WHOLE_MAP:
@@ -73,15 +75,21 @@ def arguments(description, default_out):
     parser.add_argument("--out", default=default_out)
     parser.add_argument("--store", default=None, help="the piece store (default: store_path(), MUME_BAKE_STORE)")
     parser.add_argument("--readings", default=None, help="the stored room readings (default data/world/readings)")
+    parser.add_argument("--no-ingest", action="store_true", help="read the inputs, put none: the bake's driver ingested them at its start "
+                        "(bake/bake_store_driver.py begin; FEAT.517 F3: one ingest a bake)")
     return parser
 
 
 def main(T, description, default_out, argv=None):
+    if argv is None and os.environ.get("PYTHONHASHSEED") != "0":
+        # F7 (FEAT.517): a step's set iteration order must not change between runs: started from a shell, it starts itself again with the
+        # seed pinned (as world_bake.py does); sys.orig_argv keeps `-m module`
+        os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], dict(os.environ, PYTHONHASHSEED="0"))
     a = arguments(description, default_out).parse_args(argv)
     from bake import paths
     store = Store(a.store or store_path())
     try:
-        run(T, store, a.map or paths.map_path(), a.out, a.readings)
+        run(T, store, a.map or paths.map_path(), a.out, a.readings, ingest=not a.no_ingest)
     finally:
         store.close()
     return 0

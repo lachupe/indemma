@@ -317,6 +317,8 @@ if (( found )); then step 1 "found pass 1" tools/found_refresh.sh "--map=$map"; 
 number=2
 while IFS=$'\t' read -r title line; do
   eval "words=($line)"
+  # FEAT.517 F3: under the store's driver its `begin` was the bake's one ingest; the transformer steps read the inputs and put none
+  if [[ -n "${BAKE_STORE_WRAP:-}" && ( "$title" == "people"* || "$title" == "reading facts"* ) ]]; then words+=(--no-ingest); fi
   if [[ "$title" == "people"* ]]; then log_tag=2p step 2 "$title" "${words[@]}"; continue; fi
   step "$number" "$title" "${words[@]}"
   number=$(( number + 1 ))

@@ -79,9 +79,10 @@ def _sync(tx, kind, values, got, by=BY):
     got.counts[kind] = (len(values), n)
 
 
-def ingest(tx, map_path, readings_dir=None, project=PROJECT, say=print):
+def ingest(tx, map_path, readings_dir=None, project=PROJECT, say=print, sync=True):
     """Every input into pieces (the module's kinds), in transaction `tx`. Returns an Ingested; its `changed` [(kind, key)] are the
-    pieces whose bytes moved. Prints the counts per kind (pieces, changed)."""
+    pieces whose bytes moved. Prints the counts per kind (pieces, changed). `sync` False (a step under the bake's driver, whose one
+    ingest at the bake's start put the pieces, FEAT.517 F3): the inputs are read for the step, no piece is put."""
     from bake import keys as keys_mod, pandora_match as pm, room_reading
     from bake.readings import load_readings
     readings_dir = readings_dir or os.path.join(project, "data", "world", "readings")
@@ -90,6 +91,9 @@ def ingest(tx, map_path, readings_dir=None, project=PROJECT, say=print):
     keys = keys_mod.overlay_keys(mm_rr)
     readings = load_readings(mm_pm, readings_dir)
     got = Ingested(mm_rr, mm_pm, keys, readings, project)
+    if not sync:
+        say("ingest: read only (the bake's ingest ran at its start)")
+        return got
     from bake import mapxml
     raw, raw_exits = mapxml.raw_rooms(map_path)
     rooms, exits, cells = {}, {}, collections.defaultdict(list)

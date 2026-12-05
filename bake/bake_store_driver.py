@@ -16,7 +16,7 @@ store). The journal since `begin` is the change log (`end`).
     roundtrip PATH...                          Proof 0: join(split(f)) == f for every file (folders: their files)
     compare A_WORK A_OUT B_WORK B_OUT          Proof 1: two bakes file by file, in bake order; the files that differ
 
-Not wrapped (Fable F11): found pass 1, the manifest written again, the verify, the store push. The step folders that are a step's private
+Not wrapped: the edge step (a transformer of its own, FEAT.516: its edge kinds own work/edges.json.gz); (Fable F11) found pass 1, the manifest written again, the verify, the store push. The step folders that are a step's private
 scratch (runs/ snapshots, surface/ resume state, planes and surface tile keeps) are not pieces: hidden channels, listed in PRIVATE.
 """
 from __future__ import annotations
@@ -39,7 +39,7 @@ STEPS = (
     ("reading facts", "facts"),
     ("people", "people"),
     ("bake facts", "bake_facts"),
-    ("edges", "edges"),
+    ("edges", None),            # the edge step is a transformer (bake/transform_edges.py, FEAT.516): its kinds own edges.json.gz
     ("land bake", "land"),
     ("ledge courses", "ledges"),
     ("the cave shell's rooms", "shell_rooms"),

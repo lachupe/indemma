@@ -50,17 +50,21 @@ proof bakes in storage bake-model/all (Proof 1). State: storage bake-model/ALL-S
   scalars stays one piece; a list of records is keyed by index (an insertion renames later members: Wave 2's order piece).
 - worker decides: a .gz keeps its header and the deflate level that remakes it; with none found the writer's container stays and
   equality is on the decompressed bytes (slice 2 D9).
-- worker decides: the ingest runs once at the bake's start (`begin`); the people and facts steps still ingest inside transform.run
-  (bake/transform.py is slice 2's this day); `end` warns when any of their ingests changed a piece (an input edited mid-bake, F3).
-  The --no-ingest saving comes with the merge of slice 2.
-- worker decides: PYTHONHASHSEED=0 is exported by release.sh for every step (F7); transform.main() pins it after the merge.
+- worker decides: the ingest runs once at the bake's start (`begin`); under the driver release.sh passes `--no-ingest` to the people
+  and facts steps (transform.run reads the inputs, puts none). The edge step still ingests in its own transform.run (no flag yet);
+  `end` warns when any ingest after `begin` changed a piece (an input edited mid-bake, F3).
+- worker decides: PYTHONHASHSEED=0 is exported by release.sh for every step and pinned by transform.main() (re-exec, F7).
+- After merging slice 2 (0c03fee66, Fable's review section 5): the edge step is not wrapped (its edge kinds own work/edges.json.gz;
+  else a second writer and 90 MB twice); the new bake modules are named in tests/test_code_stages.py; the piece table is a rowid
+  table (WITHOUT ROWID left 176 of 412 MB unused; an older store keeps its table).
+- Commit slip: fb080e886 (bake/piece_formats.py, the helper's) says "FEAT.516 Wave 0" in its subject; it belongs to FEAT.517.
 - Hidden channels named, not pieces (driver PRIVATE): runs/ snapshots, surface/ resume state, planes/tiles keeps.
 
 ## Handoff / resume
 
 Updated: 2026-12-05
 Commit: (this branch, feat/piece-store-all)
-Implemented: Wave 0
+Implemented: Wave 0, the Wave 1 wiring, slice 2 merged
 Validation: Proof 0 0 of 90 files differ (3 Python-gzip files: content equal, container level not found)
 Next action: Wave 1 proof bakes (Proof 1)
 Blockers / unverified: the bakes wait for the coordinator's window
