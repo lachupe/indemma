@@ -38,6 +38,7 @@ import pickle
 
 import numpy as np
 
+from bake import piece_runner
 from bake.dirty import ALL, Dirty
 
 VIEW, FIRST, PLAN, LAID = "side_view", "side_first", "side_plan", "side_laid"
@@ -255,6 +256,50 @@ def cells_near(index, box, pad):
     return out
 
 
+# ------------------------------------------------------------------------------------------------------------------------ laid alone
+class _Written(dict):
+    """side_kits.PROPS while one key is laid alone: a copy that remembers the names written."""
+
+    def __init__(self, base):
+        super().__init__(base)
+        self.written = set()
+
+    def __setitem__(self, name, value):
+        self.written.add(name)
+        super().__setitem__(name, value)
+
+
+def isolated(fn):
+    """fn() (a key's candidates, a storey) as if laid alone in a fresh process: (its value, its kit looks in order of first use, the prop
+    depths it set {model: depth}, the model sizes it asked for {"boxes", "sizes"}, cached or not). The process's LOOKS and PROPS are left as
+    they were (register() and renumber_looks() put a value's in, in key order): so the bytes of a key's piece do not depend on which keys the
+    same process laid before it, and a pool's worker (bake/piece_runner.py) gives the bytes one process gives."""
+    from bake import side_kits as sk, side_small as sm
+    saved, props, outer = list(sk.LOOKS), sk.PROPS, sk.READ
+    sk.LOOKS[:] = []
+    sk.PROPS, sk.READ = _Written(props), set()
+    try:
+        value = fn()
+        looks, written, read = list(sk.LOOKS), sk.PROPS, sk.READ
+    finally:
+        sk.LOOKS[:] = saved
+        sk.PROPS, sk.READ = props, outer
+    if outer is not None:
+        outer |= read
+    added = {f: written[f] for f in sorted(written.written)}
+    models = {"boxes": {f: sk._BOXES[f] for kind, f in sorted(read) if kind == "box" and f in sk._BOXES},
+              "sizes": {f: sm._BOUNDS[f] for kind, f in sorted(read) if kind == "size" and f in sm._BOUNDS}}
+    return value, looks, added, models
+
+
+def register(props, models):
+    """A laid-alone value's prop depths and model sizes into this process (side_kits.PROPS, the caches finish() puts)."""
+    from bake import side_kits as sk, side_small as sm
+    sk.PROPS.update(props)
+    sk._BOXES.update(models.get("boxes") or {})
+    sm._BOUNDS.update(models.get("sizes") or {})
+
+
 # ----------------------------------------------------------------------------------------------------------------------------- the memo
 class Memo:
     """The four steps over one store (bake/dirty.py's Dirty each). One Memo a stage() run: view() after prepare() and plan_ring(),
@@ -329,25 +374,17 @@ class Memo:
     # ...................................................................................................... compute one
     @staticmethod
     def _compute(sp, c, key, given=()):
-        """candidates(c, key, given) against a look list of its own: its output pickled as it returned, that list, and the prop depths it
-        registered (side_kits.PROPS: a house row's and a ring's models, side_houses.houses(), set while laying and read by the header)."""
-        from bake import side_kits as sk
-        saved, props = list(sk.LOOKS), dict(sk.PROPS)
-        sk.LOOKS[:] = []
-        try:
-            out = sp.candidates(c, key, given)
-            looks = list(sk.LOOKS)
-        finally:
-            sk.LOOKS[:] = saved
-        added = {f: d for f, d in sk.PROPS.items() if props.get(f, None) != d}
-        return pack(pickle.dumps((out, looks, added), protocol=PICKLE))
+        """candidates(c, key, given) laid alone (isolated()): its output pickled as it returned, its look list, the prop depths it set and the
+        model sizes it read (side_kits.PROPS, side_kits.box(), side_small.model_size()): the same bytes in any process, after any other key."""
+        return pack(pickle.dumps(isolated(lambda: sp.candidates(c, key, given)), protocol=PICKLE))
 
     @staticmethod
     def _use(data):
-        """A stored output, its kit looks renumbered into the process's list (side_frames.renumber_looks()), its prop depths registered."""
-        from bake import side_frames as sf, side_kits as sk
-        out, looks, props = pickle.loads(unpack(data))
-        sk.PROPS.update(props)
+        """A stored output, its kit looks renumbered into the process's list (side_frames.renumber_looks()), its prop depths and model sizes
+        registered (what finish() puts)."""
+        from bake import side_frames as sf
+        out, looks, props, models = pickle.loads(unpack(data))
+        register(props, models)
         return sf.renumber_looks(out, looks)
 
     # .......................................................................................................... side_first
@@ -358,10 +395,12 @@ class Memo:
             dirty = self._dirty(d, keys)
             kept = d.all_bytes(K_FIRST)
             out = {}
+            # the dirty keys in the bake's one pool (bake/piece_runner.py): computed in forked workers, put here in key order
+            fresh = piece_runner.compute(FIRST, [k for k in keys if k in dirty or kept.get(k) is None], lambda k: self._compute(sp, c, k))
             for k in keys:
                 data = kept.get(k) if k not in dirty else None
                 if data is None:
-                    data = self._compute(sp, c, k)
+                    data = fresh[k]
                     d.put(K_FIRST, k, data)
                     self.report["computed_first"] += 1
                 else:
@@ -395,10 +434,12 @@ class Memo:
             dirty = self._dirty(d, sorted(given)) | (set(given) if moved is ALL else set(moved))
             kept = d.all_bytes(K_LAID)
             out = {}
+            fresh = piece_runner.compute(LAID, [k for k in sorted(given) if k in dirty or kept.get(k) is None],
+                                         lambda k: self._compute(sp, c, k, given[k]))
             for k in sorted(given):
                 data = kept.get(k) if k not in dirty else None
                 if data is None:
-                    data = self._compute(sp, c, k, given[k])
+                    data = fresh[k]
                     d.put(K_LAID, k, data)
                     self.report["computed_laid"] += 1
                 else:
@@ -439,7 +480,7 @@ class Memo:
             if compute_many is not None:
                 fresh = compute_many(todo) if todo else {}
             else:
-                fresh = {k: compute(k) for k in todo}
+                fresh = piece_runner.compute(step, todo, compute)      # the bake's one pool: forked workers, put here in key order
             out = {}
             for k in sorted(views):
                 if k in fresh:

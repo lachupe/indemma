@@ -12,6 +12,8 @@ A transformer T (a module) declares:
     all_calls(got)                       every call on the map now
     wakes(changed, tx, got)              (PER_CALL only) the calls `changed` [(kind, key)] wake
     compute(calls, tx, got)              {(kind, key): value} of the outputs of `calls`; all of them, and only theirs
+    POOLED                               optional, True: compute() reads `got` only (tx is None) and a call's outputs are its own: the calls run
+                                         in forked workers, a part each (bake/piece_runner.py), the parent alone puts
     makers(kind, key, value)             the calls that make an output (the outputs index lists it under each)
     export(tx, got, out)                 the file the bake reads, from the pieces
     SKIPPABLE                            optional, True: a WHOLE_MAP step none of whose INPUTS kinds changed since its cursor, with an equal code
@@ -27,7 +29,7 @@ import os
 import sys
 import time
 
-from bake import ingest as ingest_mod
+from bake import ingest as ingest_mod, piece_runner
 from bake.store import Store, store_path
 
 PER_CALL = "per call"
@@ -50,7 +52,7 @@ def run(T, store, map_path, out, readings_dir=None, project=None, say=print, ing
         else:
             calls = set(T.wakes(tx.changed(T.INPUTS, state["seen"]), tx, got))
             why = "woken"
-        produced = T.compute(calls, tx, got) if calls or not why.startswith("none") else {}     # a skipped step computes nothing
+        produced = compute(T, calls, tx, got) if calls or not why.startswith("none") else {}     # a skipped step computes nothing
         before = dict(tx.puts)
         old = set()
         for call in calls:
@@ -69,6 +71,18 @@ def run(T, store, map_path, out, readings_dir=None, project=None, say=print, ing
     say("%s: %d rooms in, %d calls %s, %d outputs computed, %d changed -> %s (%.1fs)" % (
         T.NAME, counts["rooms"], counts["woken"], why, counts["computed"], counts["changed"], out, time.time() - t0))
     return dict(counts, export=result)
+
+
+def compute(T, calls, tx, got):
+    """T.compute() of `calls`: for a transformer that declares POOLED (its compute reads `got` only, never the store, and a call's outputs
+    depend on that call alone: PER_CALL), in the bake's one pool (bake/piece_runner.py parts(): forked workers, one part of the sorted calls
+    each); the parent puts the outputs, sorted, as before."""
+    if not getattr(T, "POOLED", False) or len(calls) < piece_runner.MIN_KEYS:
+        return T.compute(calls, tx, got)
+    out = {}
+    for _, made in piece_runner.parts(T.NAME, calls, lambda part: T.compute(set(part), None, got)):
+        out.update(made)
+    return out
 
 
 def arguments(description, default_out):

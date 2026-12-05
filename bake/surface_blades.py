@@ -9,7 +9,7 @@ import time
 import numpy as np
 
 from bake import ctx, native, surface_pieces
-from bake.ctx import _pool
+from bake import piece_runner
 from bake.grid import FINE
 from bake.mountain import value_noise
 from bake.noise import smoothstep
@@ -125,7 +125,7 @@ def held_points(C, workers):
             cy0, cx0 = ty * ctx.CORE, tx * ctx.CORE
             keep[cy0:cy0 + held.shape[0], cx0:cx0 + held.shape[1]] = held
     if left:
-        with _pool(workers) as pool:
+        with piece_runner.pooled(workers, "surface_keep", isolate=True) as pool:     # the bake's one fork pool
             for cy0, cy1, cx0, cx1, held in pool.imap(_keep_job, left, chunksize=4):
                 keep[cy0:cy1, cx0:cx1] = held
     return keep
