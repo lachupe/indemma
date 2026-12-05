@@ -378,7 +378,7 @@ def listen(silent, height, neighbours, prior, weight_of_prior, lift_of, limit_of
 
 
 def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None, readings=None, land=None, stand_in=None, way_in=None,
-                 stored_first=None, changed=()):
+                 stored_first=None, changed=(), clock=None):
     """Every room's height on level 0. The main body's: the heightmap's shape, lifted where MUME
     has hills and mountains, stepped where its words and exits say the ground rises, and limited to
     steps a player walks without trouble. A patch drawn away from the body takes the land's height
@@ -397,7 +397,8 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
     `way_in` (bake/spaces.py way_in_of()): a room every exit of which leads into a space is heard through the spaces' front rooms (cut_off_ways()).
     `stored_first` ({room: height}, the solve's "first_solve" of an earlier bake) and `changed` (rooms whose inputs are known to have moved):
     the incremental first solve (solver.local_solve()); None: the cold one. The returned solve holds "first_solve" (on the grid) and
-    "first_solve_local" (the window's report, or None)."""
+    "first_solve_local" (the window's report, or None). `clock` (bake/common.py Clock, or None): each part lapped on it (print only)."""
+    lap = clock.lap if clock is not None else (lambda name: None)
     ids = [i for i, r in rooms.items() if r["z"] == 0 and i in body and i not in absent]
     members = set(ids)
     prior = {i: prior_of(*drawn_cell(rooms[i])) for i in ids}      # FIX.798 step 4: where the room is drawn, not its authored cell
@@ -507,6 +508,7 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
             named[room_id] = lifted[room_id]
     weight_of_prior = settings["prior_weight"]
     height = dict(prior)
+    lap("wires")
     # The first solve: cold, the whole map from the prior with fixed sweeps (one function of the inputs); or, with `stored_first` (the last
     # bake's first solve, on the grid), only a window round what changed (solver.local_solve(), ADR 0260). Either leaves it on the grid.
     anchors = {i: (weight_of_prior, prior[i]) for i in ids}
@@ -517,6 +519,7 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
         local = solver.local_solve(ids, height, heard, anchors, stored_first, changed=changed)
     solver.on_grid(height)
     first_solve = dict(height)
+    lap("first_solve")
     limits = []
     limit_of = {}
     for (a, b), e in edges.items():
@@ -541,6 +544,7 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
         held = set(channel)
         reading_report, reading_orders = reading_pass(rooms, ids, members, edges, wire_d, limit_of, held, named, channel,
                                                       height, weight_of_prior, prior, readings, set(silent))
+    lap("readings")
     profile, fall_left = river_fall(flows, [limit_of[(up, down) if up < down else (down, up)] for up, down in flows], height)
     moved_by = {i: profile[i] - height[i] for i in sorted(channel, key=int)}
     profile_moved = sorted((abs(v) for v in moved_by.values()), reverse=True)
@@ -557,10 +561,12 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
                            "solve": [round(min(height[i] for i in stretch), 2), round(max(height[i] for i in stretch), 2)],
                            "now": [round(min(profile[i] for i in stretch), 2), round(max(profile[i] for i in stretch), 2)]})
     reach_rows.sort(key=lambda row: (-max(row["raised_by"], row["let_down_by"]), row["x"], row["y"]))
+    lap("river_profile")
     spread = river_spread(ids, rooms, neighbours, moved_by, settings.get("river_follow_leak", 0.03), silent)
     land_moved = sorted((abs(spread[i]) for i in ids if i not in channel), reverse=True)
     for i in ids:
         height[i] = profile[i] if i in channel else height[i] + spread[i]
+    lap("river_spread")
     if reading_report is not None:
         reading_report["orders"]["after_the_rivers"] = order_states(reading_orders, height, members)
     # The solve before the names' lifts, the clamps and the water: what an area's own solve starts from and holds the rooms round it at.
@@ -584,6 +590,7 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
         solver.clamp_steps(height, [(a, b, limit, ha and a not in hill_lift, hb and b not in hill_lift) for a, b, limit, ha, hb in clamps], passes=CLAMP_PASSES)
     if reading_report is not None:
         reading_report["orders"]["after_the_lifts_and_the_clamps"] = order_states(reading_orders, height, members)
+    lap("faces_and_clamps")
     # Water lies below the dry ground round it: a river or a lake never stands over its banks. Each
     # water room is let down to stand `water_below` under the lowest dry ground beside it on the grid:
     # a dry room's height, or the land's where no room of the map stands at all.
@@ -608,6 +615,7 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
     cut = sorted(before_the_cut[i] - height[i] for i in channel if before_the_cut[i] - height[i] > 1e-9)
     if reading_report is not None:
         reading_report["orders"]["after_the_water"] = order_states(reading_orders, height, members)
+    lap("water")
     def place(i):
         return {"room": i, "name": rooms[i]["name"], "at": [rooms[i]["x"], rooms[i]["y"]]}
 
@@ -643,6 +651,7 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
             {"room": str(entry.get("room")), "skipped": "not a room of the main body on level 0"}
             for entry in settings["lifts"] for i in [str(entry.get("room"))]]
     # The knowledge layer's surface areas, each solved again from its facts with the rooms round it held.
+    lap("river_report")
     first = None
     area_reports = {}
     if solved is not None:
@@ -653,6 +662,7 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
         for area in layer["surface"]:
             extra = area_reading_facts(area, readings, rooms)
             area_reports[area["name"]] = solve_area(dict(area, facts=area["facts"] + extra) if extra else area, graph)
+    lap("areas")
     if silent:
         # The silent rooms last, from the rooms round them as every step above left them.
         window = listen(silent, height, neighbours, prior, weight_of_prior, lambda i: 0.0 if i in channel else named.get(i, 0.0), limit_of)
@@ -663,7 +673,9 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
                 row["placed"] = [{"room": i, "name": rooms[i]["name"], "height": round(height[i], 2),
                                   "hears": len(neighbours[i]), "limits": [round(v, 2) if abs(v) < float("inf") else None for v in window[i]]}
                                  for i in row["rooms"] if i in silent]
+    lap("silent")
     canyons = landform_field.room_canyons(height, land, ids, {i: rooms[i]["terrain"] in WATERY for i in ids}, neighbours, limits, held, channel | set(raised_pair), lambda c: solver.clamp_steps(height, c, passes=CLAMP_PASSES), first)    # FEAT.227: last, after every re-solve (the Redhorn area stood 15252 back up)
+    lap("canyons")
     short = landform_field.faces_short(height, land, members=ids)     # a face a walk elsewhere pulled under a storey: counted, never hidden
     for i, room in rooms.items():
         if room["z"] == 0 and i not in members and i not in absent:
@@ -709,10 +721,12 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
                                "outside: the same without the rooms of the surface areas solved from the knowledge layer",
                        "rooms": len(ids), "md5": table.hexdigest(), "outside": {"rooms": count, "md5": outside.hexdigest()}}
     forms = {i: {"landform": form, "hill_lift": round(hill_lift.get(i, 0.0), 3)} for i, form in landform_field.side_forms(land).items() if i in height}
-    return height, neighbours, report, {"landform": forms, "hills": {"bodies": len(land.hills), "rooms": len(forms), "lifted": len(hill_lift), "faces_short": len(short), "short": short, "faces_beyond": len(beyond), "beyond": beyond}, "canyons": landform_field.canyon_census(canyons, height, land, ids, channel), "first": first, "first_solve": first_solve, "first_solve_local": local, "areas": area_reports, "limits": limits, "flows": flows, "flagged": flagged,
+    result = (height, neighbours, report, {"landform": forms, "hills": {"bodies": len(land.hills), "rooms": len(forms), "lifted": len(hill_lift), "faces_short": len(short), "short": short, "faces_beyond": len(beyond), "beyond": beyond}, "canyons": landform_field.canyon_census(canyons, height, land, ids, channel), "first": first, "first_solve": first_solve, "first_solve_local": local, "areas": area_reports, "limits": limits, "flows": flows, "flagged": flagged,
                                         "owner": graph.owner if first is not None else {}, "silent": silent, "faces": landform_field.face_pairs(land, set(ids)), "canyon_faces": landform_field.canyon_pairs(land, set(ids)),
                                         "drops_across": drops_across(layer["surface"] if layer else (), rooms, set(ids)),
-                                        "faces_across": side_hand.faces_across(side_hand.face_lines(hand_layers.OVERLAYS)[0], rooms, set(ids))}
+                                        "faces_across": side_hand.faces_across(side_hand.face_lines(hand_layers.OVERLAYS)[0], rooms, set(ids))})
+    lap("report")
+    return result
 
 
 # How far a footprint's level may stand off the land the rooms shape without it before it is seated on that land instead

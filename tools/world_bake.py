@@ -523,6 +523,7 @@ def solve_stage(ctx):
      mark) = (
         ctx.args, ctx.started, ctx.story_shifts, ctx.recipe, ctx.dem_path, ctx.gis_root, ctx.rooms, ctx.spaces, ctx.spaces_source,
         ctx.paths, ctx.moved, ctx.shaped, ctx.arda, ctx.box, ctx.grid, ctx.mark)
+    clock, story_solves = stage_clocks.Laps(), []   # the stage's parts, and room_heights()'s and story_enforce()'s below (print only)
     log("drawing Arda")
     heights = recipe["heights"]
     sea = heights["sea_value"]
@@ -547,6 +548,7 @@ def solve_stage(ctx):
 
     body, groups = main_body(rooms, heights["displaced_cut"])
     log("  the map's main body: %d of %d rooms; %d patches drawn away from it" % (len(body), len(rooms), groups - 1))
+    clock.lap("main_body")
     if spaces is None:
         sys.exit("cannot read the spaces of %s (--spaces FILE)" % args.spaces)
     left_out = set()
@@ -576,6 +578,7 @@ def solve_stage(ctx):
     left_out |= layer["absent"]; house_rooms, solve_spaces, solve_out = house_solve.held(spaces, left_out, layer["absent"], rooms=rooms, ids=(keys_of := overlay_ids(rooms, args.map))); all_spaces, spaces, left_out = spaces, solve_spaces, solve_out     # FEAT.271: a house's rooms are the land's until the join
     way_in = way_in_of(spaces)     # a space's front room stands for it to a room the spaces cut off (bake/spaces.py cut_off_ways())
     story, (bed_nodes, stand_in, solve_body) = None, gem_nodes.enter(rooms, spaces, body, left_out, log)     # the AWAY gems' beds: nodes (bake/gem_nodes.py)
+    clock.lap("layer")
     id_of_key = None
     if not args.no_story:
         id_of_key = keys_of
@@ -611,6 +614,7 @@ def solve_stage(ctx):
     log("  the knowledge layer: %s%s" % (", ".join("%s (%s%s)" % (area["name"], area["kind"], ", a draft" if area["draft"] else "")
                                                    for area in layer["areas"]) or "no area applied",
                                          "; not applied: " + ", ".join(sorted(layer["report"]["not_applied"])) if layer["report"]["not_applied"] else ""))
+    clock.lap("story_begin")
     overrides = {}
     for item in args.readings_set:
         key, _, value = item.partition("=")
@@ -634,12 +638,16 @@ def solve_stage(ctx):
     # FEAT.517/518: the first solve starts clean (the user: "we always start clean, from clean inputs"); only the trial mode --solve-states
     # (with --tile-pieces, never a release) starts the real pass's first solve from the last such run's (bake/solve_pieces.py) and relaxes
     # only round what changed (solver.local_solve(), ADR 0260)
+    clock.lap("readings_load")
     from bake import solve_pieces
     solver.TRIAL = bool(getattr(args, "solve_states", False))     # the bands and the story's fine wake only in the trial mode (ADR 0260)
     pieces_first = bool(getattr(args, "tile_pieces", None)) and getattr(args, "solve_states", False) and not args.story_shifts_only
     stored_first = solve_pieces.load_first() if pieces_first else None
+    rh_clock = stage_clocks.Laps()
     height, neighbours, height_report, solve = room_heights(rooms, heights, prior_of, solve_body - solve_out, layer["absent"], layer, readings, landform_field.load(args.out), stand_in, way_in,
-                                                            stored_first=stored_first)
+                                                            stored_first=stored_first, clock=rh_clock)
+    clock.lap("room_heights")
+    log(rh_clock.line("room_heights"))
     if pieces_first:
         solve_pieces.put_first(solve["first_solve"])
     if solve["first_solve_local"] is not None:
@@ -652,11 +660,17 @@ def solve_stage(ctx):
                 r["exits"]["wires_changed"], r["orders"]["taken"], r["orders"]["made_edges"], r["orders"]["after_the_solve"],
                 r["orders"]["at_the_end"], r["moved"]["rooms"], r["moved"]["p90"], r["moved"]["max"], r["moved"]["at_the_cap"]))
     height_report["groups"] = groups; height_report["hills"] = solve["hills"]; height_report["canyons"] = solve["canyons"]  # the landform field's census (bake/landform_field.py)
-    solve["sea_cliffs"] = (side_hand.sea_cliffs(args.map), float(heights["height_curve"][0][1])); story_solved = story_enforce(story, rooms, height, neighbours, solve, solve_spaces, body, solve_out, story_shifts) if story is not None else None  # noqa: E702
+    story_clock = stage_clocks.Laps()
+    solve["sea_cliffs"] = (side_hand.sea_cliffs(args.map), float(heights["height_curve"][0][1])); story_solved = story_enforce(story, rooms, height, neighbours, solve, solve_spaces, body, solve_out, story_shifts, clock=story_clock, solves=story_solves) if story is not None else None  # noqa: E702
+    clock.lap("story_enforce")
     solver.on_grid(height)      # every height that leaves the stage on the grid, the land's copy too (ADR 0260)
     if solve.get("first") is not None:
         solver.on_grid(solve["first"])
     solve["beds"] = gem_nodes.strip(bed_nodes, rooms, height, neighbours, solve, story); solve["house_rooms"], solve["house_spaces"] = house_rooms, all_spaces     # the nodes out again; the houses' rooms stay
+    clock.lap("strip")
+    if story is not None:
+        log(story_clock.line("story_enforce") + "; story_solve calls (sweeps, rounds): %s" % story_solves)
+    log(clock.line("solve stage"))
     if story is not None:
         log("  the story's solve: %d inequalities, %d unions, %d rooms moved 0.05 or more (median %.2f, p90 %.2f, max %.2f), %d sweeps in %d rounds; "
             "steps over their limit %s; kernel %s%s" % (story_solved["inequalities"], story_solved["unions"], story_solved["moved"], story_solved["median_move"],

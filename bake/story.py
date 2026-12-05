@@ -922,13 +922,16 @@ def story_listen(silent, story, height, neighbours, moved, before, limits, shift
     return rows
 
 
-def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_out, shifts=None, weight=STORY_WEIGHT):
+def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_out, shifts=None, weight=STORY_WEIGHT, clock=None, solves=None):
     """The first solve's last step: the rooms' heights moved so that every up and down is up and down (SPEC section 4).
     `height` (and the first solve's copy in `solve["first"]`, which the land outside the knowledge layer's areas is made of)
     change in place. Held rooms stand: the river's channel and any water room, a built group's rooms (flat_clusters(): one
     level), the front Portal's outside room of each space a hand stood on its floor. The hand's silent rooms
     (solve["silent"], heights.silent) are in no room's solve: each is placed after it from the rooms round it (story_listen()).
-    Returns a report with `held` (room -> why)."""
+    Returns a report with `held` (room -> why). `clock` (bake/common.py Clock, or None): each part lapped on it; `solves` (a list, or None):
+    each story_solve()'s (sweeps, rounds) appended (print only)."""
+    lap = clock.lap if clock is not None else (lambda name: None)
+    note = solves.append if solves is not None else (lambda row: None)
     flows = solve.get("flows") or []
     channel = {i for pair in flows for i in pair}
     clusters = flat_clusters(rooms, height, body, left_out)
@@ -982,7 +985,10 @@ def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_ou
     for row in story.get("statements") or ():
         if row.get("kind") == "level" and row.get("union") and row.get("anchor") in base:
             held.setdefault(row["anchor"], "anchor")
+    lap("setup")
     moved, report = story_solve(base, springs, 0.22, set(held), inequalities, unions, shifts, weight=weight, free=free)
+    note((report["sweeps"], report["rounds"]))
+    lap("story_solve")
     # A step the first solve kept within its limit stays within it (round 1, item 4): the ups push neighbours apart, and the
     # solve above has only springs for the walked steps. Each step that was within its limit before and is over it now becomes
     # a pair of inequalities (neither room more than the limit over the other), and the solve is made again, a few rounds.
@@ -1005,6 +1011,8 @@ def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_ou
             inequalities.append((a, b, -limit, 0.3))
             inequalities.append((b, a, -limit, 0.3))
         moved, report = story_solve(base, springs, 0.22, set(held), inequalities, unions, shifts, weight=weight, free=free)
+        note((report["sweeps"], report["rounds"]))
+    lap("step_rounds")
     report["step_limit_inequalities"] = 2 * len(held_steps)
     report["near_ties"] = {"band": solver.STEP_BAND, "steps": len(near_ties), "first": near_ties[:50]}     # the change log's near ties (ADR 0260)
     # room.floor's read-back (Fable's review 2026-12-03): every bound this solve gives, by kind, so that bake/verify.py
@@ -1013,9 +1021,12 @@ def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_ou
     story["guarantees"] = [[kind, u, l, round(float(need), 3)] for kind, rows_ in sorted(bounds.items()) for u, l, need, *_ in rows_] + \
                           [["kept_step", a, b, round(float(limit), 3)] for a, b, limit in kept_steps]
     report["steps_held"] = story_hold_steps(moved, sh_all, kept_steps, inequalities, held, unions, base, free)
+    lap("hold_steps")
     report["dips_filled"] = story_dips(rooms, moved, limits, held, inequalities) if WALK_FLOOR_RULES else 0
+    lap("dips")
     if silent:
         report["silent"] = story_listen(silent, story, height, neighbours, moved, before, limits, shifts, decks)
+        lap("listen")
     first = solve.get("first")
     moves = []
     for i, value in moved.items():
@@ -1039,6 +1050,7 @@ def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_ou
     story["held_why"] = held
     story["solved"] = dict(after)
     story["cluster_of"] = cluster_of
+    lap("report")
     return report
 
 
