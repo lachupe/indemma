@@ -295,7 +295,7 @@ def run_step(store, map_path, out, options=None, readings=None, ingest=True, pro
     if set(order) != set(new["edge"]):
         raise FaceHole("edges: %d records with no rank, %d ranks of no record" % (len(set(new["edge"]) - set(order)), len(set(order) - set(new["edge"]))))
     new[edge_pieces.TABLE] = dict({part: made[edge_pieces.TABLE][part] for part in TABLE_PARTS}, order=order)
-    faces_checked(new["edge"], done if done is not None else set(keys.values()))
+    faces_checked(new["edge"], set(keys.values()) if done is None else done & set(keys.values()))
     new[VIEW] = views
     changed = removed = 0
     for kind in KINDS:
