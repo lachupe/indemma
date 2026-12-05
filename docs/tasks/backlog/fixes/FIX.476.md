@@ -13,7 +13,7 @@ owner: "unassigned"
 
 The user, 2026-11-13 (via New Coordinator): inside 108349 Abandoned Mine Shaft the walls are "so squared": "dwarven walls" panels with sconces and a blocky low-res patch, where the words say "the walls of this cave do not appear any more than a reddish hardened clay". The inside kit is chosen by culture over the words. Rule (the user's, 2026-11-13): words decide the look.
 
-Owned paths: src/shared/map/material_rule.gd (masonry_of, FAMILY_OF_WALLS), src/shared/map/map_overlay.gd resolve() (the cut kit), src/shared/map/wall_kit_rule.gd (kit_for, UNCUT_WALLS).
+Owned paths: bake/rooms/material_rule.gd (masonry_of, FAMILY_OF_WALLS), src/shared/map/map_overlay.gd resolve() (the cut kit), bake/rooms/wall_kit_rule.gd (kit_for, UNCUT_WALLS).
 
 ## Acceptance
 

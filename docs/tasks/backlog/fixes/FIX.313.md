@@ -74,7 +74,7 @@ A combined trial bake with `--verify`; great_gates_smoke and the map tier on it.
 
 Updated: 2026-10-29 CET
 Commit: fix/batch-2026-10-28 (ef3b8314f the fix; merged with origin/main 566140aca)
-Implemented: GroundWays.model_axis() and model_ends() on it (src/shared/map/height/ground_ways.gd); great_gates_smoke square_to_edge()
+Implemented: GroundWays.model_axis() and model_ends() on it (bake/ground/ground_ways.gd); great_gates_smoke square_to_edge()
 Validation: great_gates_smoke red before, green after on storage/tmp/batch-1028/trial; map tier 138/143 there, the five reds
 main's (entrances_smoke one more instance, Fornost 3373, of the same FIX.308 class)
 Next action: the integrator lands the batch with a release bake (found step included: found_fresh)

@@ -13,7 +13,7 @@ extends RefCounted
 # the catalogue and layout it is handed. So it holds no cache and has no reset, and it may be asked from any
 # thread that may read that catalogue and layout (MapElevation's Solver asks relief_of() on the layout worker).
 
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 ## Where a relief keeps which cells round the room are open land (relief_of(), land_cells_round()), after the origin
 ## and the hills' nine; and where its nine heights for a raised room's ground start, after that.

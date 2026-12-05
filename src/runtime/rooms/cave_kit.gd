@@ -13,7 +13,7 @@ extends RefCounted
 # Source: Kenney Modular Cave Kit, CC0. See assets/cavekit/License.txt and
 # data/asset-provenance.json.
 
-## Two families of the same shapes, natural rock and worked stone (CaveRule, src/shared/map/cave_rule.gd, holds the rule
+## Two families of the same shapes, natural rock and worked stone (CaveRule, bake/rooms/cave_rule.gd, holds the rule
 ## half: which rooms are caves, which family, whether the pack is there; these names stay for the room code).
 const FAMILIES: Dictionary = CaveRule.FAMILIES
 const DEFAULT_FAMILY: String = CaveRule.DEFAULT_FAMILY

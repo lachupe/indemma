@@ -115,7 +115,7 @@ Status / next action / blockers: needs-verification (the user's look in the game
 
 Branch `miniature-land` (worktree `.claude/worktrees/agent-ae2991484d204b4c0`), on origin/main e34f821eb; the SHA is the
 branch head that carries this record. Files: `src/map/layout_land.gd` (`edge_caps()`, `capped_height()`,
-`ROOM_CAP_DROP`, `CAP_WANDER`), `src/shared/map/settled_land.gd` (`_caps`, `shown_height()`), `tests/miniature_ground_smoke.gd`
+`ROOM_CAP_DROP`, `CAP_WANDER`), `bake/layout/settled_land.gd` (`_caps`, `shown_height()`), `tests/miniature_ground_smoke.gd`
 (`drawn_over()`, `capped()`, `KNOWN_OVER`), `tests/world_surface_smoke.gd` (the narrowed contract), this record,
 MAPEDIT.27's, `docs/visual-checks.md` J-MAPEDIT.30.
 Quick gate (`--map=adra.xml`, named miniature_ground, world_surface, ground_edges, ledge, cliff_face, land_signatures,

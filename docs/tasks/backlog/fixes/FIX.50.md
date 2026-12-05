@@ -38,7 +38,7 @@ and key_of(), shipped layers). The Grey Havens' buildings are roofed and lidded 
   off-screen-pub.png, the Lighthouse Pub walled and roofed (seen from inside, the lid cut away for the camera);
   off-screen-study.png, from the bridge 1764: the study beyond it stands as an open box, no lid.
 - **Done in the second pass below: the Book Lined Study (1765) and the Crystal Chamber (17836) have walls but no lid.** Cause:
-  MapBuildings.key_of() (src/shared/map/map_buildings.gd, the `street` test) gives a group a lid only when one of its ways
+  MapBuildings.key_of() (bake/rooms/map_buildings.gd, the `street` test) gives a group a lid only when one of its ways
   leads to a room under the open sky. The two stand in the hand stack stack:map:1765 (tools/place_by_hand/grey_havens.json),
   whose only way out is north to A Small Bridged Stream (1764), which the town roofs made roofed (A1, one of the six
   doubts above), so the group reads as "the middle of something larger". Map-wide only 7 lidless groups are of this
@@ -101,7 +101,7 @@ The following is dated source material; the triage above and current decisions/c
 ### Source lines 2302–2336
 
 - **FIX.50 The Grey Havens' buildings drawn wide open, no walls, no roof (the Bakery, 1638, and most others)** (F H · U H · I M · C S) *the user,
-  2026-10-03*. The cause: it is CITY terrain with no sun flag at all, and `SkyRule.indoor()` (`src/shared/map/sky_rule.gd:199`)
+  2026-10-03*. The cause: it is CITY terrain with no sun flag at all, and `SkyRule.indoor()` (`bake/rooms/sky_rule.gd:199`)
   roofs a CITY room only when MMapper says NO_SUNDEATH, so it falls to the open sky. Yet it is plainly a building: its
   words speak of a counter and the biggest bakery in Harlond, and it has the FOOD_SHOP mob flag. This is the
   proofreading's accepted class A1 (CITY rooms with no sun flag, shops, offices, bedrooms, become roofed rooms; 597

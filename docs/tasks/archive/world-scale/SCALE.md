@@ -27,7 +27,7 @@ natural-separators worktree (main + study docs). Raw outputs beside this file: `
 
 **Scale differences today: none upward.** Spaces (Instances) lay rooms on the same 16-unit cell
 (local_space_root.gd:297, instance_surround.gd:54). The only factors shrink: `room_scale()` clamps to 0.01-1.0
-(src/shared/map/room_facts.gd:215), mild miniatures 0.70-1.0 (src/shared/map/relief_scale.gd:38-39); a room may be a rectangle of up
+(bake/rooms/room_facts.gd:215), mild miniatures 0.70-1.0 (bake/layout/relief_scale.gd:38-39); a room may be a rectangle of up
 to 6 cells (src/shared/map/map_layout.gd:151). The one place a second scale already exists is the outside of a space:
 TownModel and the entrance models are drawn "at the scale of the map".
 

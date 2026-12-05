@@ -85,7 +85,7 @@ Ranked main-thread costs, with the change each would need:
    (RoomPlans.defer_band()).
 4. **The facts before the ground**, the `facts` phase, 3.6 ms a room without the clock, inside room.build. The
    sampled callers name two sources:
-   - SkyRule (src/shared/map/sky_rule.gd, reached by `RoomSky.look_sky_of()`, map_room_view.gd:216, and again for each room
+   - SkyRule (bake/rooms/sky_rule.gd, reached by `RoomSky.look_sky_of()`, map_room_view.gd:216, and again for each room
      beside at :703). `sundeath()`/`sunlit()` and `flanked_by_rock()` → `beside()` are asked again and again for the
      same rooms: about 260k `catalogue.field` and about 94k `layout.beside` sampled calls on the walk. Change: a
      per-room memo of `sunlit` and `flanked_by_rock` on the sky rule's map (it keeps rock pockets already), cleared
@@ -94,10 +94,10 @@ Ranked main-thread costs, with the change each would need:
      the key, `PlaceFloor.terrain_of()`, `region_of()` and `derived_variant()`, at each call: 121k + 119k
      `catalogue.field` calls from those two lines. Change: memo the key's parts by room, forgotten with
      `forget_resolved()` and the layout's versions, so that FIX.126's rule (the memo knows its patches) stands.
-   - `GroundEdges.cell_grounds()` (src/shared/ground/ground_edges.gd:581): 0.65 ms a room, once a room. That is no repeated
+   - `GroundEdges.cell_grounds()` (bake/ground/ground_edges.gd:581): 0.65 ms a room, once a room. That is no repeated
      work within a room; it is a worker candidate.
 5. **MapPresentation.boundary() with arguments**: `RoomDataCache` serves only the default arguments
-   (src/shared/map/map_presentation.gd:292). The calls with a piece's rooms (`RoomSides.build_segments()`,
+   (bake/rooms/map_presentation.gd:292). The calls with a piece's rooms (`RoomSides.build_segments()`,
    src/runtime/rooms/room_sides.gd:65/71), `RoomWays.wall_depths()` and `RoomBands.band_closed()` (room_bands.gd:443, `[]`) go
    to the body: 2224 calls at 0.43 ms. The memoised calls (`mv.boundary`, 3424 sides) cost 0.15 ms each: the cache's
    deep copy. Change: key the memo by (id, side, across, own_way), and hand out a shallow copy, since callers set only

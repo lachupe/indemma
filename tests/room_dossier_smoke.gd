@@ -2,7 +2,7 @@
 extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 # The room details window's data (FEAT.26, src/runtime/features/room_dossier.gd), on a small map made here: that a room's
 # dossier has the General sections (Room, Nature, Features & services, Exits, Note, Description, Where) and the

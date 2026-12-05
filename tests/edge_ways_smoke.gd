@@ -16,7 +16,7 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/edge_ways_smoke.gd
 
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 const PropsLayerFixture = preload("res://tests/props_layer_fixture.gd")
 
 var failed: bool = false

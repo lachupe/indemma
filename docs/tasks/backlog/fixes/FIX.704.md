@@ -11,7 +11,7 @@ owner: "unassigned"
 # FIX.704 — Kits outside: legend_home ways into homes get kit doorways (137 of 158; 50 with the room outside on open land or water), against ADR 0134 no kit walls outside
 ## Goal and scope
 
-A legend home is a space whose display is `legendhome` (src/shared/map/layout_placement.gd ~700-733; its way-in icon
+A legend home is a space whose display is `legendhome` (bake/layout/layout_placement.gd ~700-733; its way-in icon
 `LEGEND_DOOR = "legend_home"`). Outside the home only a door in the side of each entering room is drawn
 (src/runtime/rooms/space_entries.gd ~57-71 `add_door_only`; room_sides.gd ~231-234 and `home_door()` ~879-887). That door
 is a kit doorway module laid by the bake (bake/side_kits.py `way_in()`, ~210-223) and drawn by

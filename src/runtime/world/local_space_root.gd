@@ -75,7 +75,7 @@ const STAIRWELL_ICONS: Array[String] = ["stair", "shaft"]
 const STAIRWELL_ROOM: float = 1.3
 const STAIRWELL_LEAST: float = 3.0
 
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 ## The model standing at the stairwell of the room a space entered by a way up or down is entered
 ## from: the head of a stair over a flight, a winding stair or a slope, and the rim of a shaft over

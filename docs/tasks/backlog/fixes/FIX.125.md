@@ -68,7 +68,7 @@ The small categories, read tonight:
   Sacrifice Hall 17481 up to On the Top of the Hill 17391 (-4.60, patch:mume:15856662); and too flat: 37868 up to
   37866 and 38016 up to 38017 (1.60, patch:mume:1399634), Blue Mountains 543 up to Above a Mine Entrance 744
   (-0.72, the world), 102491 up to 98502 (0.09, the world). The patches' storeys come from Storeys.storey_level()
-  (src/shared/map/storeys.gd:274): its bounds keep a way up from landing under the room it leaves for the first way, but a
+  (bake/layout/storeys.gd:274): its bounds keep a way up from landing under the room it leaves for the first way, but a
   storey reached by several ways votes, and these probably lost the vote (not traced tonight). Changing it moves whole storeys and needs a found refresh.
 - far: 8020 -> 101335 (11 cells), 113256 -> 112516 (8), 113306 -> 113229 and 113241 -> 113236 (4), 11580 -> 11584 (6):
   rooms of one frame far apart on one level, a placement (FIX.52-like) question.

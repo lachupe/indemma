@@ -16,7 +16,7 @@ The user, 2026-10-21, at 8197 River (Misty Mountains, the flume of 8195-8198, ne
 over the banks, with the figure standing on one like a pyramid (the "water bumps" reported before).
 
 Owned paths: `src/shared/map/water_sheet.gd`, `src/runtime/world/water_reaches.gd`, `src/shared/map/world_surface.gd` (`water_sheet_at()`),
-`src/shared/map/height/ground_height.gd` (`swum_level()`, `water_sheet()`), `tools/water_bake.py` (`sheet_beds()`), `tools/water_spikes.py`,
+`bake/ground/ground_height.gd` (`swum_level()`, `water_sheet()`), `tools/water_bake.py` (`sheet_beds()`), `tools/water_spikes.py`,
 `tests/water_flume_smoke.gd`, `tests/test_water_spikes.py`. Related: FIX.246 section 1 (the water model this goes toward).
 
 ## Acceptance

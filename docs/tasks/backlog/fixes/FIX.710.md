@@ -61,7 +61,7 @@ Blockers / unverified: the captures.
 
 Evidence: tests/lid_height_map_smoke.gd (map tier, ratchet 0) on main 859f3b20c with the shipped bake: "lids: 1133; rooms drawn lower
 than full size under them: 272; floating over a room's walls: 0" (log <storage>/wide-1203/l5b-measure/lid_height_map_smoke.log).
-The cause and fix are the 2026-11-29 ones above (MapBuildings.by_height(), src/shared/map/map_buildings.gd), landed. No code change in
+The cause and fix are the 2026-11-29 ones above (MapBuildings.by_height(), bake/rooms/map_buildings.gd), landed. No code change in
 this slice; map_roof.gd eave_height()/fit() untouched. Blue Mountains (FIX.797 size slices) said no overlap. Pictures still owed: the
 views named above (2217, 1776, 13234 `orbit:30:35:34`) for the verifier.
 

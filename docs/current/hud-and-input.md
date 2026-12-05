@@ -42,7 +42,7 @@ rather than copying them. What a player sees and presses is in [the player guide
 | `src/runtime/app/main_menu.gd` | Registers the game's own menu entries; lays the key layers for whoever is played |
 | `src/runtime/app/room_menu.gd` | The room menu (map, eyes, minimap) and the minimap's View/Map sections |
 | `src/runtime/app/start_controller.gd`, `log_off_controller.gd`, `profiles_controller.gd`, `discovery_controller.gd` | Start/login flow, Log off, who plays, Discovery evidence |
-| `src/shared/profile/discovery_policy.gd`, `src/runtime/profile/discovery_options.gd` | What may be drawn in Discovery mode; its per-profile options |
+| `src/runtime/profile/discovery_policy.gd`, `src/runtime/profile/discovery_options.gd` | What may be drawn in Discovery mode; its per-profile options |
 | `src/runtime/profile/profile_store.gd`, `profile_knowledge.gd`, `profile_group_frames.gd`, `profile_xp_floors.gd` | Profile folders, map progress, group-frame choices, experience floors |
 | `data/keys/classes/*.json`, `data/keys/characters/*.json` | Shipped class and character key layers (seeds) |
 | `data/ui/smart_panel.json`, `data/ui/skills.json` | Quick-action ranking; skill preference order |

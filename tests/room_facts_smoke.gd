@@ -1,7 +1,7 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-# RoomFacts (src/shared/map/room_facts.gd, docs/current/architecture.md, "Layers") holds the room facts that were static
+# RoomFacts (bake/rooms/room_facts.gd, docs/current/architecture.md, "Layers") holds the room facts that were static
 # functions of MapRoomView, which keeps one-line forwarders for one round. This checks that the move changed nothing:
 #
 # - without a map: MapRoomView's grid constants are Grid's; side_span() of a few rectangles is the interval along

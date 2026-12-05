@@ -20,7 +20,7 @@ const SeedMaps = preload("res://tests/seed_maps.gd")
 # - none of the four rooms, all of the world, hangs a soil skirt in its Ground (a miniature's rooms do).
 # The lower-ground rule of the hut's walls went with the game's own wall builders: its walls are the bake's (FEAT.67).
 
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 var failed: bool = false
 var scratch: Array[String] = []

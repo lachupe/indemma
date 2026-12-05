@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The bake's knowledge layer: facts about the heights of rooms (docs/current/map-knowledge.md, "Terrain facts").
-Not the TerrainFacts class of src/shared/map/height/terrain_facts.gd.
+Not the TerrainFacts class of bake/ground/terrain_facts.gd.
 
 An AREA is a parameter: one entry of data/world/pandora_areas.json, matched by tools/pandora_match.py into
 data/world/pandora_match.json (the mask only: Pandora seeds positions, it gives no fact; the user, 2026-11-01).

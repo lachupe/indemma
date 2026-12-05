@@ -417,7 +417,7 @@ goldens of section 5 again.
 
 This branch contains that branch up to `bc2f7c18`, so the merge brings only what it built since.
 
-- **Its own files** (`src/runtime/rooms/map_room_view.gd`, `src/map/terrain_facts.gd`, `src/shared/ground/ground_edges.gd`,
+- **Its own files** (`src/runtime/rooms/map_room_view.gd`, `src/map/terrain_facts.gd`, `bake/ground/ground_edges.gd`,
   `src/world/shaders/*`, `src/runtime/rooms/map_props.gd`, `src/runtime/rooms/nature_kit.gd`, `tools/face_report.gd`,
   `tests/cliff_face_smoke.gd`, `tests/ground_edges_smoke.gd`, `docs/relief-reading.md`, `docs/relief/`): this branch
   never edited one of them; they are as the merges brought them, and the cliff branch's head wins.

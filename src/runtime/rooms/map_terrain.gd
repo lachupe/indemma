@@ -8,7 +8,7 @@ const CLIFF_GROUND_SHADER: Shader = preload("res://src/runtime/world/shaders/ter
 ## The floor of a room of land, terrain_type 0 to 3 (lay_floor()): GROUND_SHADER without a river's or shallows' own water,
 ## half its instructions and none of its register spills on an Intel GPU, the same picture (TODO P.16).
 const LAND_GROUND_SHADER: Shader = preload("res://src/runtime/world/shaders/terrain_land.gdshader")
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 ## How much of the height a raised room stands at, beside its hills, shades its ground as a top:
 ## enough that a scarp's edge reads a shade drier than its foot from above, and no more.
 const LIFT_SHADE: float = 0.35

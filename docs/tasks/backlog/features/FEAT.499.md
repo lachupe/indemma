@@ -18,7 +18,7 @@ aimed at its opening: RoomWays.hatch()'s centre in the way's frame (facts.json w
 finds only FarWays' way out to another storey, so the 2026-12-03 ways retakes could not aim at a way's opening (22 of 46 failed with
 "no look down in room N"). Owned path: tools/lib/capture_console.gd (way_spot()). Tool only; nothing the game runs.
 
-Fact and owner: way.lid (src/shared/map/room_ways.gd:hatch), read only.
+Fact and owner: way.lid (bake/ways/room_ways.gd:hatch), read only.
 
 ## Acceptance
 

@@ -17,7 +17,7 @@ extends "res://tests/test_support.gd"
 # No map is needed. The fixture is under user://, removed at the end.
 
 ## The drawing script whose edits once made found.json stale: the rules must not name it, and it is not hashed.
-const DRAWING: String = "res://src/shared/map/map_buildings.gd"
+const DRAWING: String = "res://bake/rooms/map_buildings.gd"
 ## The scripts that hold the hash and load the result (the cache, found.json's reading, the ids adopted): not rules, so
 ## not hashed, and the rules name neither.
 const LOADING: Array[String] = ["res://bake/layout/rules_hash.gd", "res://bake/layout/space_rules_load.gd"]

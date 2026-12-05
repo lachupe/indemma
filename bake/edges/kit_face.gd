@@ -18,7 +18,7 @@ extends RefCounted
 ## 1619) has its facts since S4b B6 left every side of a city but its outer walls, gates and entrances to the bake: the rock kit's face
 ## (cave_masonry(), MAPEDIT.37), the wall FrameGeometry.wall_of() already names ("k"); its outer sides stay the city's (side_city.own_keys()).
 
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 ## FIX.441 (the user's FIX.71 rule): the height of the one low course the bake lays instead of the kit's room-high wall, over the floor: a city
 ## wall top's waist-high parapet (MapPresentation.wall_top(), under 2.0) and the green earth wall's crest (earth_wall_top(), under 1.5).

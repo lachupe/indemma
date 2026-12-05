@@ -460,7 +460,7 @@ people and mobs stand only there:
   is independent. The area is the measured top, however small; no FEAT.268 zone scale. Two guards: a top under about
   4 x 4 units fails the fit (pick another model or scale), and when more people stand there than fit, they stand
   closer together (a crowding rule, to build with S7).
-- `RoomGround.holds()` exists (`src/shared/ground/room_ground.gd:42`) but works on a plate; a room area that is a
+- `RoomGround.holds()` exists (`bake/ground/room_ground.gd:42`) but works on a plate; a room area that is a
   polygon on a model is new work.
 - **Great Causeway**: works today as a span (deck rooms atop, 4 rooms under, `bridges_under.py`). It is a reference for
   the area rule, and it is **not moved** into gem rows now (the user, 2026-11-15).

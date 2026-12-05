@@ -33,7 +33,7 @@ extends WindowHook
 #
 # No class_name: MapWindow preloads it, as it does the place cover.
 
-const SettledLandScript = preload("res://src/shared/map/settled_land.gd")
+const SettledLandScript = preload("res://bake/layout/settled_land.gd")
 
 ## By the Graphics dialog's small-prop detail: the band, the share of pieces kept, how far from the player chunks are
 ## built and drawn, the most pieces of a kind.

@@ -18,7 +18,7 @@ extends RefCounted
 #
 # Main thread and loader threads alike: statics over a catalogue and an overlay, no state of its own.
 
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 const NONE: StringName = &""
 const CLOSED: StringName = &"closed"

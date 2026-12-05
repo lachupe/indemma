@@ -23,7 +23,7 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/layout_order_smoke.gd
 
-const MapElevationScript = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevationScript = preload("res://bake/ground/map_elevation.gd")
 const SpaceFixture = preload("res://tests/space_fixture.gd")
 
 var failed: bool = false
@@ -392,9 +392,9 @@ func check_skies() -> void:
 func check_rules_key() -> void:
 	var code: String = RulesHash.stamp()
 	check(code.length() == 32, "The rules' stamp comes to one hash: %s" % code)
-	for path: String in ["res://bake/layout/space_rules.gd", "res://src/shared/map/sky_rule.gd"]:
+	for path: String in ["res://bake/layout/space_rules.gd", "res://bake/rooms/sky_rule.gd"]:
 		check(path in RulesHash.SOURCES, "The rules' ledger holds the code of %s" % path)
-	check(not "res://src/shared/map/map_buildings.gd" in RulesHash.SOURCES, "and not the drawing's (ARCH.16, tests/rules_hash_smoke.gd)")
+	check(not "res://bake/rooms/map_buildings.gd" in RulesHash.SOURCES, "and not the drawing's (ARCH.16, tests/rules_hash_smoke.gd)")
 	var constants: String = RulesHash.rules_constants()
 	check(RuleSettings.new().digest() in constants and str(SkyRule.POCKET_ROOMS) in constants
 		and RoomSky.POCKET_ROOMS == SkyRule.POCKET_ROOMS,

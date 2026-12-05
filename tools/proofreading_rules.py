@@ -58,7 +58,7 @@ SAMPLES = 5
 
 # Where each rule answer is produced (main at 8a4d57af, 2026-10-03).
 SKY_FILE = {
-    'stated': 'sky_rule.gd:121 (the overlay states the sky; src/shared/map/sky_rule.gd:396 stated())',
+    'stated': 'sky_rule.gd:121 (the overlay states the sky; bake/rooms/sky_rule.gd:396 stated())',
     'deathtrap': 'sky_rule.gd:124 (deathtrap_sky, :146)',
     'cave_terrain': 'sky_rule.gd:126 (TUNNEL/CAVERN terrain)',
     'town_under_rock': 'sky_rule.gd:129 (under_rock(): rule_settings under_rock_words, or flanked by cave terrain, :172)',

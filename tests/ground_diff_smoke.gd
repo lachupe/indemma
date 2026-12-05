@@ -1,7 +1,7 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-# GroundDiff.changed_level0() (src/shared/ground/ground_diff.gd, docs/current/world-streaming.md, "Level 0 residency"): the rooms of the
+# GroundDiff.changed_level0() (bake/ground/ground_diff.gd, docs/current/world-streaming.md, "Level 0 residency"): the rooms of the
 # world's level 0 whose ground may differ between two layouts and overlays of one map.
 #
 #   ./run.sh --headless --script tests/ground_diff_smoke.gd [-- --map=/path/to/arda.xml] [--rounds=6] [--seed=5]

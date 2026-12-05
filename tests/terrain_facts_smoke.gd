@@ -1,7 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# TerrainFacts (src/shared/map/height/terrain_facts.gd): the facts about a room's ground the map's model reads, checked one
+# TerrainFacts (bake/ground/terrain_facts.gd): the facts about a room's ground the map's model reads, checked one
 # function at a time on small made-up maps, and with --map on rooms of adra.xml whose values were worked out by hand
 # from the export. The review of 2026-10-01 found no test for the class (archive: reviews/2026-10-01-tests-and-process.md (git tag docs-archive-2026-10-21),
 # section 3); terrain_smoke and floors_smoke reach it only through MapTerrain's forwarders, in whole built rooms.
@@ -45,7 +45,7 @@ extends "res://tests/test_support.gd"
 #   ./run.sh --headless --script tests/terrain_facts_smoke.gd -- --map=/path/to/adra.xml
 
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 const HILL: float = 3.4
 const PEAK: float = 4.6
@@ -152,7 +152,7 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String = "
 ## called each other). What needs both is FaceDepth. A ratchet at 0.
 func check_ground_cycle() -> void:
 	var rx := RegEx.create_from_string("(?m)^[^#\\n]*\\bTerrainFacts\\b")
-	check(rx.search(FileAccess.get_file_as_string("res://src/shared/map/height/map_elevation.gd")) == null, "MapElevation names no TerrainFacts in code")
+	check(rx.search(FileAccess.get_file_as_string("res://bake/ground/map_elevation.gd")) == null, "MapElevation names no TerrainFacts in code")
 
 # --- whole_cells() -----------------------------------------------------------------------------------------------
 

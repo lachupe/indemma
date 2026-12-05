@@ -22,7 +22,7 @@ extends RefCounted
 # No scene nodes: it is made on the loader thread with the catalogue, and the spaces are laid out
 # there as well, once the overlay has been read.
 
-const MapElevationScript = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevationScript = preload("res://bake/ground/map_elevation.gd")
 
 ## The world frame: MMapper's grid as it is.
 const WORLD: StringName = &""
@@ -587,7 +587,7 @@ func share_caches(other: MapLayout) -> void:
 	surface_version = other.surface_version
 	elevation_version = other.elevation_version
 
-## The tables a room's place is read from, and the spaces', for GroundDiff (src/shared/ground/ground_diff.gd), which tells
+## The tables a room's place is read from, and the spaces', for GroundDiff (bake/ground/ground_diff.gd), which tells
 ## two layouts of one map apart by them: a room not in any of the room tables stands in its MMapper cell, a cell wide,
 ## in the world. The dictionaries are the layout's own: read them, never change them. Any thread, once the layout is
 ## laid out (nothing here is worked out lazily).

@@ -26,7 +26,7 @@ this tool's:
 An item's `target` (a string or a list; or an item named in the catalogue's `assign`, which is a kind target) is where the
 model is used: a rules.json kind, `kind` or `kind:appearance` (an object {"kind", "appearance", "culture": [...], "state": [...]}
 also tags the model's entry in the piece's `any` list: PropLooks.matching_models()), or {"front": note} (a building front, picked
-in bake/building_fronts.py), {"kit": note} (a wall kit, src/shared/map/wall_kit_rule.gd), {"hand": note, "rooms": [ids]} (a hand
+in bake/building_fronts.py), {"kit": note} (a wall kit, bake/rooms/wall_kit_rule.gd), {"hand": note, "rooms": [ids]} (a hand
 line in data/overlays/layout_hand.json), or {"none": reason} (kept for a named later use; the reason is mandatory). Kinds are
 written as before; for front, kit and hand the run prints a checklist of what the integrating session must still do (the tool
 edits none of those files). An item's `class` (else the catalogue's; prop, module, building, tree, compound, gem) names its triangle cap; a `gem` names its
@@ -64,7 +64,7 @@ CAP_SLACK = 1.25
 GEM_TARGETS = {'rock': 14000, 'compound': 20000, 'big_compound': 24000}
 FREE_TARGETS = ('front', 'kit', 'hand')
 CHECKLIST = {'front': 'pick it as a building front in bake/building_fronts.py',
-             'kit': 'add it as a wall kit in src/shared/map/wall_kit_rule.gd',
+             'kit': 'add it as a wall kit in bake/rooms/wall_kit_rule.gd',
              'hand': 'add a hand line in data/overlays/layout_hand.json'}
 
 

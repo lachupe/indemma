@@ -180,7 +180,7 @@ func run() -> void:
 	if not is_equal_approx(Vocab.step_default("elevation"), float(steps["default"])):
 		failed = true
 		printerr("FAIL Vocab.step_default %s != file %s" % [Vocab.step_default("elevation"), steps["default"]])
-	var sources: Array[String] = ["res://src/shared/map/height/map_elevation.gd", "res://src/runtime/rooms/room_borders.gd", "res://src/runtime/rooms/face_dressing.gd", "res://src/runtime/rooms/soil_skirt.gd"]
+	var sources: Array[String] = ["res://bake/ground/map_elevation.gd", "res://src/runtime/rooms/room_borders.gd", "res://src/runtime/rooms/face_dressing.gd", "res://src/runtime/rooms/soil_skirt.gd"]
 	for path: String in sources:
 		var text: String = FileAccess.get_file_as_string(path)
 		for kind: String in ["water_and_under", "open_water", "natural"]:

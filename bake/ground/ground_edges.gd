@@ -20,7 +20,7 @@ extends RefCounted
 # Threads: pure statics over the catalogue, the overlay and the layout; marshiness() reads the bake's heights.json through the
 # locked JsonFile.cache, so any thread may ask.
 
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 ## The ground shader's terrain types (terrain.gdshader's terrain_type), by terrain. Hills are grassland that rises
 ## (their slopes show bare earth where they are steep), so they are drawn as grass rather than as rocky ground;

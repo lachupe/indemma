@@ -16,7 +16,7 @@ extends RefCounted
 # (WallFade.fade_all()): it stands beside them, not over them. Drawn through the palette (Palette.shade()), in
 # the bridge's own stone, or dark rock under a bridge of wood or metal (colour_for()).
 
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 ## How far into the bridge's cell an abutment reaches from the bank's side, and how far along the side either way
 ## from its middle: within the deck's width, so that it stands under the deck and never out past its sides into the

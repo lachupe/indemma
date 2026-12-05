@@ -43,7 +43,7 @@ culture and direction; openings for the exits; exits down from bridges (a ladder
 and connectors from up to down; terrain handling; new connector types, rendered and applied. Exit markers (black
 oval, circle, square) must fit the opening and not be plain black.
 
-Today: kinds are chosen in the client (src/shared/map/room_ways.gd, data/props/ways.json), built in
+Today: kinds are chosen in the client (bake/ways/room_ways.gd, data/props/ways.json), built in
 src/runtime/rooms/room_ways_builder.gd; the dark openings are flat (hole lining, cave_mouth.gd, portal_icon.gd), only cave
 mouths have a shaded dark (src/runtime/world/shaders/mouth_dark.gdshader). Models exist for stairs, winding stairs and
 scree only; the choice never uses culture or age. ADR 0098 (one narrow stair in the lower room) needs superseding; no ADR

@@ -33,7 +33,7 @@ const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const GeoTool = preload("res://tools/geo_tool.gd")
 const MazeMist = preload("res://src/runtime/world/maze_mist.gd")
 
-## Where in src/shared/map/sky_rule.gd each branch of SkyRule.sky() returns (checked 2026-10-03 after the B1 fix: the
+## Where in bake/rooms/sky_rule.gd each branch of SkyRule.sky() returns (checked 2026-10-03 after the B1 fix: the
 ## sun flag's branch).
 const SKY_LINE: Dictionary = {"stated": 151, "sundeath": 154, "deathtrap": 157, "cave_terrain": 159, "town_under_rock": 162,
 	"town_enclosed_by_rock": 162, "town_roofed_words": 166, "indoor": 168, "sealed_by_rock": 170,

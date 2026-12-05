@@ -6,7 +6,7 @@ extends SceneTree
 #   MUME_WORLD_FINE=DIR MUME_SURFACE=off|data|all ./run.sh --headless --script res://tools/surface_owns_probe.gd -- --map=$(tools/store_paths.py map) [--rooms=8186,8569] [--dump=retired.json]  (the cells of the rooms that retire their plate, for tools/see_through.py --retired)
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 const PLACES: String = "8186,7625,7623,8083,8551,8569,8490,8256,15251,15274,118738,8207,8088"
 
 func _initialize() -> void:

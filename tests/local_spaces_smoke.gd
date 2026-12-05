@@ -32,7 +32,7 @@ const MapSource = preload("res://tests/map_source.gd")
 ## data/world_overlay.json on 2026-10-01 and frozen. The live file is never read (tests/map_source.gd). Since
 ## 2026-10-02 the shipped layers hold the same entries (data/overlays/spaces.json), so the fixture changes nothing.
 const HAND: String = "res://data/fixtures/hobbiton_hand.json"
-const MapElevationScript = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevationScript = preload("res://bake/ground/map_elevation.gd")
 ## The made-up maps (tests/local_spaces_maps.gd), for tools/geo_tool.gd's checks (check_tool_on_made_up_map()).
 const Maps = preload("res://tests/local_spaces_maps.gd")
 const GeoTool = preload("res://tools/geo_tool.gd")

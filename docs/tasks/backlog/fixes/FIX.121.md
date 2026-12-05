@@ -120,7 +120,7 @@ The following is dated source material; the triage above and current decisions/c
 Too big for a night slot and a design question: the trial is still behind `INDEMMA_TALL_FALLS=1`
 (src/map/terrain_facts.gd:1017, off by default), and what it needs next (joined slopes over a storey, rooms beside a
 footprint, the cliff mesh's own pass, the 427 neither-joined-nor-faced sides) all sits in the ground and cliff code
-(src/shared/ground/ground_edges.gd, the bake) where mume-da works on FIX.178 tonight. **The user must first judge the round-2
+(bake/ground/ground_edges.gd, the bake) where mume-da works on FIX.178 tonight. **The user must first judge the round-2
 pictures** (captures-2026-10-08/tall-falls/round2/) and say whether the trial's direction is wanted. FIX.115's ruled
 edge (Redhorn Pass 15258/15263, 3.19 apart, no way between) is this record's item (5). No code changed.
 

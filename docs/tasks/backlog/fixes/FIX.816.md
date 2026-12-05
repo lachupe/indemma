@@ -28,7 +28,7 @@ MasonryRule.of() (FIX.803, ADR 0218) answers {masonry, hewn, cut_kit} for every 
   two walls on each side, a tan inner wall and a grey outer rim. The room's own view holds no wall mesh
   (tools/room_nodes_probe.gd --room=35), so both come from window-level layers. Which two draw it is the first step.
 
-Fact and owner: room.masonry (src/shared/map/masonry_rule.gd:of). The cave shell (bake/cave_shell/, CaveRoomField) and the
+Fact and owner: room.masonry (bake/rooms/masonry_rule.gd:of). The cave shell (bake/cave_shell/, CaveRoomField) and the
 side pieces read it; neither may decide hewn again.
 
 ## Acceptance

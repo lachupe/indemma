@@ -24,7 +24,7 @@ What the overlay's sections mean is in `docs/current/map-layout.md`.
 | `src/runtime/app/overlay_document.gd` | `OverlayDocument`: load, save, watch on disk, adopt a laid-out overlay; the Overlay menu's actions |
 | `src/runtime/app/navigator.gd` | `#goto ID` (was `mgoto`) |
 | `src/shared/map/map_overlay.gd` | `dead_positions()` |
-| `src/shared/map/room_positions.gd` | Why a hand position is not applied (`frame_reason()`, `stale_entry()`) |
+| `bake/layout/room_positions.gd` | Why a hand position is not applied (`frame_reason()`, `stale_entry()`) |
 | `tools/geo.gd`, `tools/geo_tool.gd` | The headless tool: its door, and its logic (`main()`, `run()`) |
 | `tools/spaces.gd`, `tools/elevation.gd` | Retired doors: each prints the geo command to use and edits nothing |
 | `tools/rekey_overlay.gd` | Deprecated wrapper kept for its command line |

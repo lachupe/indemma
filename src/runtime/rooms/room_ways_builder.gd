@@ -3,7 +3,7 @@ extends RefCounted
 
 # How a way up or down is built: its meshes, its materials and the climb played on a figure that
 # takes it. What a way is, where it stands and the route along it are rules, and stay in RoomWays
-# (src/shared/map/room_ways.gd), which the model reads; this half takes the room's view, the cave kit
+# (bake/ways/room_ways.gd), which the model reads; this half takes the room's view, the cave kit
 # and the figures, so that the rules no longer reach the builders
 # (docs/current/architecture.md, "Split files"). Moved as it was; RoomWays keeps one-line forwarders for one round.
 

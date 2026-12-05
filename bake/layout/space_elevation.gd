@@ -2,7 +2,7 @@ class_name SpaceElevation
 extends RefCounted
 
 
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 const NEAR = MapElevation.NEAR
 const STOREY = MapElevation.STOREY

@@ -16,7 +16,7 @@ const SpaceFixture = preload("res://tests/space_fixture.gd")
 const PositionCensus = preload("res://tools/entrance_position_census.gd")
 const DRAWING: Array[String] = ["res://src/runtime/world/local_space_root.gd", "res://src/runtime/rooms/portal_icon.gd",
 	"res://src/runtime/world/model_footing.gd", "res://src/runtime/rooms/entrance_models.gd", "res://src/runtime/rooms/map_room_view.gd",
-	"res://src/runtime/rooms/room_ways_builder.gd", "res://src/shared/ground/ground_edges.gd"]
+	"res://src/runtime/rooms/room_ways_builder.gd", "res://bake/ground/ground_edges.gd"]
 ## The old reads: a space record's anchor, entrance or way, and the side doors' own records.
 const OLD_READS: String = "\\b(?:record|root\\.record)(?:\\.get\\(\\s*\"(?:anchor|entrance|way|side)\"|\\[\\s*\"(?:anchor|entrance|way|side)\"\\s*\\])" \
 	+ "|\\.side_door\\(|\\bside_doors_of\\(|\\bsized_side_doors\\(|\\bconfigure_side_door\\("

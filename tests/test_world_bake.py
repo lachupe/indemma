@@ -1070,8 +1070,8 @@ class BakeConstantsOnce(unittest.TestCase):
         def constant(path, name):
             with open(os.path.join(ROOT, path), encoding="utf-8") as handle:
                 return float(re.search(r"^const %s: float = ([0-9.]+)" % name, handle.read(), re.M).group(1))
-        self.assertEqual(constant("src/shared/map/height/map_elevation.gd", "GRID_WALK"), grid.STEP_MAX)
-        self.assertEqual(constant("src/shared/map/height/map_elevation.gd", "GRID_STEEP"), grid.CLIMB_MAX)
+        self.assertEqual(constant("bake/ground/map_elevation.gd", "GRID_WALK"), grid.STEP_MAX)
+        self.assertEqual(constant("bake/ground/map_elevation.gd", "GRID_STEEP"), grid.CLIMB_MAX)
         self.assertEqual(constant("src/shared/core/grid.gd", "LEVEL_HEIGHT"), grid.STEEP_MIN)
         # FIX.800 step 4: the bake's one home of a storey and a cell, every Python copy imports them
         self.assertEqual(constant("src/shared/core/grid.gd", "LEVEL_HEIGHT"), grid.LEVEL_HEIGHT)
@@ -1080,7 +1080,7 @@ class BakeConstantsOnce(unittest.TestCase):
         self.assertEqual(constant("src/runtime/rooms/map_roof.gd", "EAVE"), grid.ROOF_EAVE)
         self.assertEqual(constant("src/runtime/rooms/palisade_ring.gd", "SINK"), grid.RING_SINK)
         # FIX.366: how far a miniature's room may stand off its ground and still be on it, the game's and the bake's one number
-        self.assertEqual(constant("src/shared/map/height/ground_height.gd", "LIFT_OFF_LAND"), grid.LIFT_OFF_LAND)
+        self.assertEqual(constant("bake/ground/ground_height.gd", "LIFT_OFF_LAND"), grid.LIFT_OFF_LAND)
 
     def test_no_copies_of_the_constants(self):
         """The bake's Python holds none of the numbers bake/grid.py owns, nor a second `shift`, union-find `root` or water-terrain table."""

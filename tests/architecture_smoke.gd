@@ -47,7 +47,7 @@ const ArchText = preload("res://tests/architecture_text.gd")
 #                   derived_ahead, ahead_usec, the `_ahead_` memos of MapOverlay (_ahead_lock/_done/_asked/_queue/_task/_catalogue),
 #                   `_derived_lock` and `_derived_generation`. The client draws the props layer and decides nothing. Allowlist 0.
 #                   (reach_preload's and session_controller's `_ahead_at` are rooms ahead, not this.)
-#   props_derive    `RoomProps.derive(` outside src/shared/map/room_props.gd and tools/lib/props_dump.gd (the props bake's word dump):
+#   props_derive    `RoomProps.derive(` outside bake/rooms/room_props.gd and tools/lib/props_dump.gd (the props bake's word dump):
 #                   the word rules are an input of the bake, never read at run time. src/ and tools/ only. Allowlist 0.
 #   props_old_layer `readings_props`, the layer props.json.gz replaced (data/overlays/props.json.gz), anywhere in src/ or tools/. Allowlist 0.
 #   props_derived   a `.derived(` call on a MapOverlay, which read the word rules per room. Allowlist 0.
@@ -229,7 +229,7 @@ const OWNERS: Dictionary[String, String] = {
 	"thread_id": "res://src/shared/core/threads.gd",
 	"placement_y": "res://src/runtime/ground/placement.gd",
 	"json_read": "res://src/shared/core/json_file.gd",
-	"props_derive": "res://src/shared/map/room_props.gd",
+	"props_derive": "res://bake/rooms/room_props.gd",
 	"json_write": "res://src/shared/core/json_file.gd",
 	"file_write": "res://src/shared/core/atomic_file.gd",
 	"profile_write": "res://src/runtime/profile/profile_store.gd",
@@ -280,10 +280,10 @@ const TEST_KINDS: Array[String] = ["fake_link"]
 ## file rule, not src/ground as a directory: a sibling there (road_facts, ground_edges ...) is counted like any caller, its
 ## count kept in the allowlist with a reason (ARCH.18 settled the directory: src/ground is the ground layer alone).
 const HEIGHT_IMPL: Array = [
-	"res://src/shared/map/height/ground_height.gd", "res://src/shared/map/height/terrain_facts.gd", "res://src/shared/map/height/room_relief.gd",
-	"res://src/runtime/ground/land_height.gd", "res://src/shared/map/height/near_window.gd", "res://src/shared/map/height/relief_height.gd",
-	"res://src/runtime/rooms/ground_field.gd", "res://src/shared/map/height/map_elevation.gd", "res://bake/layout/space_elevation.gd",
-	"res://src/shared/map/height/layout_land.gd",
+	"res://bake/ground/ground_height.gd", "res://bake/ground/terrain_facts.gd", "res://bake/ground/room_relief.gd",
+	"res://src/runtime/ground/land_height.gd", "res://bake/ground/near_window.gd", "res://bake/ground/relief_height.gd",
+	"res://src/runtime/rooms/ground_field.gd", "res://bake/ground/map_elevation.gd", "res://bake/layout/space_elevation.gd",
+	"res://bake/ground/layout_land.gd",
 	"res://src/runtime/world/figure_walk.gd",
 ]
 ## The directories a kind belongs in, whose files are not counted for it: the layout's heights are read freely where

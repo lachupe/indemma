@@ -25,7 +25,7 @@ Owned paths (expected): `src/shared/map/overlay_schema.gd` (space `footing` "sea
 `bake/surface_io.py` (seats passed with the entrances), `bake/surface_plates.py` (the seat as the room's plate, a terrace like
 `miniature_terraces()`), side pieces (seats skipped as town edges are), `src/runtime/world/model_footing.gd` (a SEATED footing),
 `src/runtime/world/local_space_root.gd` (a group or one-room space whose model stays standing with the body inside),
-`src/shared/ground/ground_edges.gd` (`cuts_land()` under the drum only).
+`bake/ground/ground_edges.gd` (`cuts_land()` under the drum only).
 
 ## Acceptance
 

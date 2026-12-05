@@ -20,7 +20,7 @@ extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
 const Waterfalls = preload("res://src/runtime/world/waterfalls.gd")
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 ## How far the made-up map's lower rooms stand under their neighbours, in units.
 const DROP: float = 4.0

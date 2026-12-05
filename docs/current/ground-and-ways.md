@@ -13,23 +13,23 @@ down over the ground, and exits drawn as trodden paths. This is the runtime half
 | Path | Role |
 |---|---|
 | `src/shared/map/world_surface.gd` | `WorldSurface`: reads `data/world/world.json` and the baked files on the loader thread; `fits()`, `owns()`, ledges, water, sea mask, textures |
-| `src/shared/map/height/ground_height.gd` | `GroundHeight`: the one ground-height function (`at()`), room floors (`room_floor()`, `stand_height()`), edge points, the near texture |
+| `bake/ground/ground_height.gd` | `GroundHeight`: the one ground-height function (`at()`), room floors (`room_floor()`, `stand_height()`), edge points, the near texture |
 | `src/runtime/rooms/ground_field.gd` | `GroundField`: the one surface query (`surface()`, `stand_y()`): ground y, water y, kind, room |
 | `src/runtime/ground/land_height.gd` | `LandHeight`: the CPU copy of the land shader's height, for the walker over free cells |
-| `src/shared/ground/room_ground.gd` | `RoomGround`: a room's stand area, the bake's plate from `surface.json` |
-| `src/shared/map/height/room_relief.gd` | `RoomRelief`: the grid a built floor's mesh was laid on, kept and read back |
-| `src/shared/ground/ground_edges.gd` | `GroundEdges`: how a room's floor, a footprint's ground and the land meet (`join()`), colours and kinds |
-| `src/shared/ground/ground_model.gd`, `ground_raster.gd`, `ground_takeup.gd` | The level-0 ground table, its raster for the land's shader, the take-up on the main thread |
-| `src/shared/map/height/layout_land.gd` | `LayoutLand`: the land sampler, decks, rivers under bridges, raised rooms applied, `ray_floor()` |
-| `src/shared/map/height/map_elevation.gd` | The spaces' solve: raised rooms of instances, patches and miniatures (none of the world's frame) |
-| `src/shared/map/settled_land.gd` | `SettledLand`: the layout's classes (forest band, miniatures' footprints, Discovery) over the surface |
-| `src/shared/map/height/ground_ways.gd` | `GroundWays`: a way up or down between two rooms side by side, planned on the ground's profile |
+| `bake/ground/room_ground.gd` | `RoomGround`: a room's stand area, the bake's plate from `surface.json` |
+| `bake/ground/room_relief.gd` | `RoomRelief`: the grid a built floor's mesh was laid on, kept and read back |
+| `bake/ground/ground_edges.gd` | `GroundEdges`: how a room's floor, a footprint's ground and the land meet (`join()`), colours and kinds |
+| `bake/ground/ground_model.gd`, `ground_raster.gd`, `ground_takeup.gd` | The level-0 ground table, its raster for the land's shader, the take-up on the main thread |
+| `bake/ground/layout_land.gd` | `LayoutLand`: the land sampler, decks, rivers under bridges, raised rooms applied, `ray_floor()` |
+| `bake/ground/map_elevation.gd` | The spaces' solve: raised rooms of instances, patches and miniatures (none of the world's frame) |
+| `bake/layout/settled_land.gd` | `SettledLand`: the layout's classes (forest band, miniatures' footprints, Discovery) over the surface |
+| `bake/ground/ground_ways.gd` | `GroundWays`: a way up or down between two rooms side by side, planned on the ground's profile |
 | `src/runtime/rooms/ground_way_builder.gd` | `GroundWayBuilder`: builds a way's piece (stones, treads, ladder, rope, ledge) |
-| `src/shared/map/room_ways.gd` | `RoomWays`: what a way up or down is (kind from the words, `data/props/ways.json`), where it stands in a room |
+| `bake/ways/room_ways.gd` | `RoomWays`: what a way up or down is (kind from the words, `data/props/ways.json`), where it stands in a room |
 | `src/runtime/rooms/room_ways_builder.gd` | `RoomWaysBuilder`: the meshes of a way through a floor and the climb played on a figure |
-| `src/shared/map/path_rules.gd`, `src/shared/map/path_record.gd` | `PathRules.find_all()`: exits drawn as trodden paths; `PathRecord` |
+| `bake/ways/path_rules.gd`, `src/shared/map/path_record.gd` | `PathRules.find_all()`: exits drawn as trodden paths; `PathRecord` |
 | `src/runtime/rooms/path_climbs.gd` | `PathClimbs`: the climbing piece of a steep path |
-| `src/shared/map/relief_scale.gd` | `ReliefScale`: the mild miniature (`relief_scale` overlay field) |
+| `bake/layout/relief_scale.gd` | `ReliefScale`: the mild miniature (`relief_scale` overlay field) |
 | `src/runtime/world/world_terrain.gd`, `src/runtime/world/shaders/world_terrain.gdshader` | `WorldTerrain`: the land drawn as a clipmap round the camera |
 | `src/runtime/map/land_paint.gd` | `LandPaint`: the surface's paint (plates, paths, wear, wetness) for the land's shader |
 | `bake/road_surfaces.py`, `data/vocab/road_words.json` | Each road room's surface and condition (FEAT.248), into `cover.bin`'s region texel |

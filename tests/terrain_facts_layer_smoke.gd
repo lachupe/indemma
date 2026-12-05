@@ -2,7 +2,7 @@
 extends "res://tests/test_support.gd"
 
 # The bake's knowledge layer (docs/current/map-knowledge.md, "Terrain facts"; tools/terrain_facts.py),
-# NOT the TerrainFacts class (src/shared/map/height/terrain_facts.gd, tests/terrain_facts_smoke.gd). Reads the two shipped files, no map:
+# NOT the TerrainFacts class (bake/ground/terrain_facts.gd, tests/terrain_facts_smoke.gd). Reads the two shipped files, no map:
 # - data/world/terrain_facts.json: schema 1, an `areas` table, every fact with all its fields, a valid kind and source, a
 #   key that looks like an overlay key, evidence, a sigma that is positive, a unique id, an area the table knows;
 #   one room for peak/valley/river, two for rise and storey; the area counts agree with the facts;

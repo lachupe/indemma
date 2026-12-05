@@ -21,7 +21,7 @@ branch: "fix/way-openings-795-ab"
 
 A way up or down is decided by two programs that only partly agree, and measured by a third.
 
-1. **The game places the way.** `src/shared/map/room_layout.gd` `placed_own()` (lines 243-403) picks one of eleven branches, in a fixed
+1. **The game places the way.** `bake/layout/room_layout.gd` `placed_own()` (lines 243-403) picks one of eleven branches, in a fixed
    order: a way over the ground (`GroundWays.plan()`), a ladder off a deck (`off_deck_way()`), the bake's cave spot
    (`CaveShellFile.way_spot()`, only when the kinds match), `linked()`, described / toward / default corner, `inside_stand()` /
    `shorter_walk()`, the bake's plate spot (`RoomGround.opening_spot()`), the turn toward the far room, a hand's `exit:<dir>`, `arrange()`.

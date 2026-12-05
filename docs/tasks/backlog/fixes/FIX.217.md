@@ -20,7 +20,7 @@ door are drawn at all; the Shallow Gulf (110683)'s plain way down showed no arro
 
 The Shallow Gulf (110683) belongs to MAPEDIT.6 (worker "wreck"), not to this record.
 
-Owned paths: src/shared/map/room_ways.gd (`wall_depths()`), src/world/map_elevation.gd (`face_depth()`,
+Owned paths: bake/ways/room_ways.gd (`wall_depths()`), src/world/map_elevation.gd (`face_depth()`,
 the cliff's reach constants), src/map/terrain_facts.gd (`land_face_depth()`), src/runtime/rooms/map_room_view.gd (the constants it now takes from
 MapElevation), data/overlays/spaces.json (`mume:9049025`), data/props/rules.json (`ice_mound`).
 

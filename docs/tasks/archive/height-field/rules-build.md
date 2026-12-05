@@ -6,7 +6,7 @@ the numbers below are on that data. Test: `tests/rules_build_smoke.gd` (the coun
 
 ## Decisions
 
-1. **One settlement test** (`src/shared/map/settlement.gd`): a cell is in a settlement where it is CITY, or two CITY rooms are within 2 cells, or a town/village footprint (icon town or village)
+1. **One settlement test** (`bake/rooms/settlement.gd`): a cell is in a settlement where it is CITY, or two CITY rooms are within 2 cells, or a town/village footprint (icon town or village)
    is within 2 cells. Everything that stands for a building asks it.
 2. **R1** `SpaceNesting.holes()`: in the world frame a vacated cell is a house only inside a settlement; else land.
 3. **R2** `src/runtime/world/model_footing.gd`, called at the end of `LocalSpaceRoot.configure()`, `configure_side_door()` and the way-head branch: the lowest ground under the model's real bounds

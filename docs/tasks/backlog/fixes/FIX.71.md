@@ -28,7 +28,7 @@ stone walls of full height on all four sides, a row of stakes for its barricade,
 with nothing under its floor.
 
 Cause, in the code: 1710 is CITY, open sky (no sun flag, no hand entry), with one way, down. Each side with no way
-out gets MapPresentation.local_boundary()'s closed kind for a CITY room, "stone" (src/shared/map/map_presentation.gd, the
+out gets MapPresentation.local_boundary()'s closed kind for a CITY room, "stone" (bake/rooms/map_presentation.gd, the
 `elif not opening:` branch), built full height by RoomSides. Nothing states a lower piece: the coarse kinds are stone,
 rock, hedge, none (OverlaySchema.BOUNDARY_KINDS) and the finer side kinds (SIDE_KINDS) have no parapet (ruin_wall low
 would draw a broken ruin). RoomPlinths.terrace_gap() puts a slab under an open room only where a building stands
@@ -46,7 +46,7 @@ Options:
   barricade's "holes the elves could aim through" as its crenels) in SIDE_KINDS, drawn by RoomBands over stone, and
   a rule giving it to the closed sides of an open CITY room that stands a storey over an open room of its frame
   (the four rooms above); its floor carried down to the street by the wall's own masonry (RoomPlinths' slab, extended
-  from "a building under it" to "a wall-top room": the stone mass of the wall). Code in src/shared/map/map_presentation.gd,
+  from "a building under it" to "a wall-top room": the stone mass of the wall). Code in bake/rooms/map_presentation.gd,
   src/shared/map/overlay_schema.gd, src/runtime/rooms/room_bands.gd and room_plinths.gd; tested in upper_storey_town_smoke.
 - (b) hand entries only: `boundaries` "none" on 1710's open sides would make a bare platform with no parapet (worse
   than the box: a drop on three sides); not recommended.
@@ -75,7 +75,7 @@ builds a straight row of the piece instead of the room-high wall. The floor is c
   job storage/meshy/wall-city-parapet; meshy_finish.py --smooth --texture 1024, fit_box.py, bisect_mirror.py.
   Provenance: data/asset-provenance.json pack meshy-low-walls-2026-10-15. No corner piece: the rows meet square (a
   north or south row runs the whole side, a west or east row stops a wall's depth short of each corner).
-- The rule, src/shared/map/map_presentation.gd wall_top(): an open CITY room (not indoor, not walled in by a building of its
+- The rule, bake/rooms/map_presentation.gd wall_top(): an open CITY room (not indoor, not walled in by a building of its
   own) whose words name the wall as whole words (WALL_TOP_WORDS: city or town wall, battlements, rampart, parapet, wall
   walk), standing over a drawn room of its frame (a storey under it, or lower in its own storey's stack:
   wall_top_under(); Wall Street 3879, with "the battlements above you" and a room stacked over it, is none).

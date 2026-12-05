@@ -209,7 +209,7 @@ var soil_near: Variant = null
 ## Whether something of the room is still to be laid from its plan (RoomPlans.finish()): it is built hidden meanwhile.
 var plan_pending: bool = false
 
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 const CeilingScript = preload("res://src/runtime/rooms/room_ceiling.gd")
 ## A face between a raised room and its neighbour: the rock of the banks, or the leaves under a platform up a tree.
 const FACE_ROCK := Color(0.64, 0.62, 0.57)

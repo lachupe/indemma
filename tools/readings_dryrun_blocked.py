@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Dry run, a proposal of docs/current/map-knowledge.md, "The generated layers": the readings' blocked sides and cliffs as the per-room
-`boundaries` override (MapPresentation.boundary(), src/shared/map/map_presentation.gd), in one area. Nothing is written
+`boundaries` override (MapPresentation.boundary(), bake/rooms/map_presentation.gd), in one area. Nothing is written
 but the table.
 
 For every quoted `["blocked", side, by, basis, quote]` row on a compass side (north, east, south, west):

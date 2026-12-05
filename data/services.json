@@ -1,5 +1,5 @@
 {
-  "_comment": "The project's web services, one place (the Coordinator and the user, 2026-12-02, after the Cloudflare subdomain moved from mume3d to indemma). Read by src/shared/core/service_addresses.gd (the game), tools/service_addresses.py (tools and build.sh). A rename changes this file only. docs/contracts/facts.json row service.addresses.",
+  "_comment": "The project's web services, one place (the Coordinator and the user, 2026-12-02, after the Cloudflare subdomain moved from mume3d to indemma). Read by src/runtime/core/service_addresses.gd (the game), tools/service_addresses.py (tools and build.sh). A rename changes this file only. docs/contracts/facts.json row service.addresses.",
   "uploads": "https://uploads.indemma.workers.dev",
   "releases": "https://releases.indemma.workers.dev",
   "releases_repository": "lachupe/indemma"

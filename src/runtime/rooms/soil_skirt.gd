@@ -1,7 +1,7 @@
 class_name SoilSkirt
 extends RefCounted
 
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 ## The soil skirt under a floor's edge (R.3 P3, docs/current/ground-and-ways.md, "Plates, edges and skirts").
 ##
 ## A floor is a sheet one-sided and open underneath, and the land is cut away under it: wherever its edge stands over

@@ -34,4 +34,4 @@ Refines FIX.530's mechanism (its intent stays: no street side stands empty witho
 smaller than their cell (Cobblestone Street 110560), and Hobbiton (space:north-farthing-lane), which keep what they have.
 
 ## Sources
-FEAT.271 "Plan 2026-11-25" step 1b; bake/side_houses.py; src/shared/rooms/kit_face.gd.
+FEAT.271 "Plan 2026-11-25" step 1b; bake/side_houses.py; bake/edges/kit_face.gd.

@@ -94,7 +94,7 @@ used stair flanking the Chimney of Durin"). Linked: MAPEDIT.22.
   frame, three cells south of the Endless Stair's column; probed as the only point near the levels' old ones half a cell
   clear of every room on all nine levels); the pockets and holes follow it. Inside the Endless Stair's shaft the Chimney
   is not drawn. The model's stacked sections are kept (the approved look).
-- **The stair.** `SpiralStair` (src/shared/map/spiral_stair.gd), a rule: a room whose name calls it a stair, whose words say it
+- **The stair.** `SpiralStair` (bake/ways/spiral_stair.gd), a rule: a room whose name calls it a stair, whose words say it
   spirals or winds, with a way up and down and at most one along the ground, is its share of one spiral, half a turn a
   storey (the 2026-10-15 answer), counterclockwise going up, fixed by its storey so that each room begins where the one
   under it ends. `SpiralStairSteps` (src/runtime/rooms/spiral_stair_steps.gd) builds it in the room's view in place of the floor:
@@ -116,7 +116,7 @@ used stair flanking the Chimney of Durin"). Linked: MAPEDIT.22.
   under ends, 38930 built as steps (no pieces, no walls, the body on the steps), the Chimney hidden from the stair.
 - **Pictures** (off screen, xvfb, Forward+): /home/aza/mume/storage/tmp/endless-stair/before/ and after/:
   38933, 38932, 38934 each `-side`, `-side90`, `-above`, `-play`.
-- **Undo.** Revert the branch's commits (src/shared/map/spiral_stair.gd, src/runtime/rooms/spiral_stair_steps.gd, the hooks in
+- **Undo.** Revert the branch's commits (bake/ways/spiral_stair.gd, src/runtime/rooms/spiral_stair_steps.gd, the hooks in
   map_room_view.gd / room_layout.gd / chimney_shaft.gd, the axis in chimney_levels.gd; restore endless_stair.gd).
 
 ### 2026-10-25 round 2: the Chimney not alone in the dark (with MAPEDIT.22)

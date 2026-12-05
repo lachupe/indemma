@@ -5,7 +5,7 @@ extends RefCounted
 # TerrainFacts (ARCH.13 part 4): TerrainFacts reads MapElevation, so MapElevation names no TerrainFacts (the smoke holds
 # it); this file reads both and neither reads it.
 
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 ## How far into the room `id` the rock of the face at `side` reaches (FIX.217; the user at Ice Mound, 60221, 2026-10-15:
 ## "Whats up with the exit down?"): its way down stood in the north-west corner under the foot of the cliff up to the

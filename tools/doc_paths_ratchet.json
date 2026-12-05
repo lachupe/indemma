@@ -256,7 +256,7 @@
   "src/runtime/world/shaders/world_terrain.gdshader": 2,
   "src/runtime/world/surround_mesh.gd": 1,
   "src/shared/core/json_file.gd": 1,
-  "src/shared/map/map_presentation.gd": 1,
+  "bake/rooms/map_presentation.gd": 1,
   "src/shared/rooms/edge_way.gd": 3,
   "tests/account_screen_smoke.gd": 1,
   "tests/clashes_smoke.gd": 1,

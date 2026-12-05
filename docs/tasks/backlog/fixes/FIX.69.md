@@ -69,7 +69,7 @@ The following is dated source material; the triage above and current decisions/c
   the surround's wandering line. GroundField.surface() answers kind "open" there. For every shore instance. Unseen: how
   it looks.
   **One sea level (Map soil, branch soil-sealevel, 2026-10-04):** sea_level() and its word rules live in SeaLevel
-  (src/shared/map/sea_level.gd, map layer; InstanceSurround forwards its old names), and FIX.73's decks in an instance
+  (bake/ground/sea_level.gd, map layer; InstanceSurround forwards its old names), and FIX.73's decks in an instance
   (MapTerrain.waterfront_drop() with the overlay) lay their water at that level, never less than 0.6 under the deck, so
   deck water and surround sea meet. SeaLevel counts FIX.74's moored ships as fronts (Map Editing's rule, moved with it).
   The sea stops at a nested space's footprint as at a room: the Watery Cave's instance (FIX.70) has the sea beyond Near

@@ -275,7 +275,7 @@
   "src/runtime/world/world_terrain.gd": {
    "max-line-length": 1
   },
-  "src/shared/ground/ground_model.gd": {
+  "bake/ground/ground_model.gd": {
    "max-line-length": 1
   },
   "src/shared/map/cover_codecs.gd": {
@@ -284,13 +284,13 @@
   "src/shared/map/found_layer.gd": {
    "unused-argument": 1
   },
-  "src/shared/map/height/ground_height.gd": {
+  "bake/ground/ground_height.gd": {
    "max-line-length": 1
   },
-  "src/shared/map/height/ground_ways.gd": {
+  "bake/ground/ground_ways.gd": {
    "unused-argument": 1
   },
-  "src/shared/map/height/map_elevation.gd": {
+  "bake/ground/map_elevation.gd": {
    "unused-argument": 2
   },
   "src/shared/map/height_story.gd": {
@@ -299,29 +299,29 @@
   "bake/layout/layout_pipeline.gd": {
    "max-line-length": 2
   },
-  "src/shared/map/layout_placement.gd": {
+  "bake/layout/layout_placement.gd": {
    "max-line-length": 3
   },
   "src/shared/map/map_overlay.gd": {
    "max-line-length": 2
   },
-  "src/shared/map/map_presentation.gd": {
+  "bake/rooms/map_presentation.gd": {
    "max-line-length": 5,
    "unused-argument": 1
   },
   "src/shared/map/overlay_schema.gd": {
    "max-line-length": 3
   },
-  "src/shared/map/place_floor.gd": {
+  "bake/rooms/place_floor.gd": {
    "max-line-length": 1
   },
-  "src/shared/map/room_facts.gd": {
+  "bake/rooms/room_facts.gd": {
    "max-line-length": 1
   },
-  "src/shared/map/room_layout.gd": {
+  "bake/layout/room_layout.gd": {
    "unused-argument": 3
   },
-  "src/shared/map/room_ways.gd": {
+  "bake/ways/room_ways.gd": {
    "max-line-length": 1
   },
   "src/shared/map/rule_settings.gd": {
@@ -336,7 +336,7 @@
   "bake/layout/space_rules_load.gd": {
    "max-line-length": 1
   },
-  "src/shared/map/wall_kit_rule.gd": {
+  "bake/rooms/wall_kit_rule.gd": {
    "max-line-length": 2
   },
   "bake/edges/door_look.gd": {
@@ -346,7 +346,7 @@
   "bake/edges/edge_ways.gd": {
    "max-line-length": 1
   },
-  "src/shared/rooms/kit_face.gd": {
+  "bake/edges/kit_face.gd": {
    "max-line-length": 1
   },
   "tests/action_bar_smoke.gd": {

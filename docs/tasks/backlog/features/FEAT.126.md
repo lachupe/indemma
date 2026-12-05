@@ -24,7 +24,7 @@ to the immersion and quality of the map."
 - Material, shape and size are only in the free text: 3,347 `what`s (16 %) name a material word at all; 76 of 120
   archway props name none.
 - Props come from two sources, in this order:
-  1. The word rules (`data/props/rules.json`, 148 kinds, `src/shared/map/room_props.gd`).
+  1. The word rules (`data/props/rules.json`, 148 kinds, `bake/rooms/room_props.gd`).
   2. The reading layer (`tools/readings_props.py` → `data/overlays/readings_props.json`). It adds 4,848 props in 4,380
      rooms, and only in kinds the client has, where the word rules do not already place that kind, one a kind, at most 6
      a room.

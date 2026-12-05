@@ -35,7 +35,7 @@ extends SceneTree
 # Run it with a scratch XDG_DATA_HOME: it loads the world as the game does.
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 const FaceMeasure = preload("res://tools/face_measure.gd")
 
 ## The heights the counts are binned by: a small rise, a storey, two, the land's own face (MapElevation.LAND_FACE),
@@ -262,7 +262,7 @@ func measure_meshes(catalogue: MapCatalogue, box: Array[int], dump: PackedString
 	var planes: Dictionary = {}
 	var planted: Dictionary = {"placements": 0, "in the cut": 0, "under the foot": 0, "rooms": 0}
 	var planted_rows: Array[Dictionary] = []
-	var edges_script: Script = load("res://src/shared/ground/ground_edges.gd")
+	var edges_script: Script = load("res://bake/ground/ground_edges.gd")
 	var has_cliffs: bool = false
 	var has_clear: bool = false
 	for method: Dictionary in edges_script.get_script_method_list():

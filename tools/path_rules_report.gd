@@ -1,6 +1,6 @@
 extends SceneTree
 
-# What the path rules (src/shared/map/path_rules.gd, docs/current/ground-and-ways.md, "Trodden paths") make of a map's exit lines: of the exit ends the
+# What the path rules (bake/ways/path_rules.gd, docs/current/ground-and-ways.md, "Trodden paths") make of a map's exit lines: of the exit ends the
 # client draws as lines today (ExitLines.jumps_of(), the world's frame and every other, inside places off, Discovery
 # off), how many are paths of each kind (X, W, K, UNDER), how many are steep (a course that fails only the height limits,
 # PathRecord.steep: drawn as a path that climbs since package P8), how many lead into a deathtrap (the death mark only), and how

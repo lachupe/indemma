@@ -12,7 +12,7 @@ owner: "unassigned"
 ## Goal and scope
 
 The chests of 707 and 21923 (FEAT.397's chest models) do not show in off-screen pictures. They are run-time props: RoomProps
-(src/shared/map/room_props.gd) reads the room's words including the contents lines, MapProps.build()
+(bake/rooms/room_props.gd) reads the room's words including the contents lines, MapProps.build()
 (src/runtime/rooms/map_props.gd ~35) places them, rule `chest` in data/props/rules.json (~1088) picks the model from the
 line's words; both lines are fixture/chest in data/items/room_objects.json. A picture alone cannot judge them, so this ticket
 asks for an in-game check.

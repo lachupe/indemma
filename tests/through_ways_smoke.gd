@@ -12,7 +12,7 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/through_ways_smoke.gd
 
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 const NATURAL: Array[String] = ["FIELD", "FOREST", "BRUSH", "HILLS", "MOUNTAINS", "ROAD", "WATER", "SHALLOW", "RAPIDS"]
 
 var failed: bool = false

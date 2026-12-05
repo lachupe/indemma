@@ -3,7 +3,7 @@ extends "res://tests/test_support.gd"
 
 const CaptureDir = preload("res://tests/capture_dir.gd")
 const MapSource = preload("res://tests/map_source.gd")
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 const WorldTerrain = preload("res://src/runtime/world/world_terrain.gd")
 const WorldSurface = preload("res://src/shared/map/world_surface.gd")
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")

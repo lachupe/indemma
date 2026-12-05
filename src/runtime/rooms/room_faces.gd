@@ -6,7 +6,7 @@ extends RefCounted
 ## MapRoomView as a group (the optimisation plan's R2); each function takes the room it builds in as `view`, which keeps
 ## the state; callers call it here (no forwarders).
 
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 ## The face where this room and the one across a side stand at different heights with no way along
 ## the ground between them (MapElevation): a wall of the rock the banks are made of, from the lower

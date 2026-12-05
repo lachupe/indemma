@@ -23,7 +23,7 @@ extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 ## The rooms the windows are built round: Azaghal's Way west of the Chimney at three places, A Sloping Tunnel, the
 ## Great Stairway inside Durin's Gate, Hwain's Way.

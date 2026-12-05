@@ -49,7 +49,7 @@ z 3.3..8.0, 4.4 tall. Seen from the default camera (yaw 0, from the south, pitch
 
 **Why it is there (cause):**
 1. `MapRoomView` (src/runtime/rooms/map_room_view.gd:349-350) gives a CITY room under the sky frontage when
-   `MapPresentation.street_like()` (src/shared/map/map_presentation.gd:1593, STREET_NAME at :1565) matches its name: the
+   `MapPresentation.street_like()` (bake/rooms/map_presentation.gd:1593, STREET_NAME at :1565) matches its name: the
    word list includes "entrance", so "Armazac's Entrance" (an elven mage's marble door, an elven guard) is a street.
 2. `build_frontage()` (map_room_view.gd:3417) chooses the set by **region only**, `TownKit.frontage_for(region)`
    (src/runtime/rooms/town_kit.gd:214), which gives none in the elven regions. 1761 has no area in the map, so its region is
@@ -78,7 +78,7 @@ builders are elven (`culture` "elven", from its readings), as for the elven regi
 (src/runtime/rooms/map_room_view.gd:3418) passes the room's `culture` (the builders, so a defiled elven room gets none
 either). Armazac's Entrance (1761) builds no `Frontage` building now.
 
-**"entrance" in STREET_NAME (src/shared/map/map_presentation.gd:1587): kept.** 19 CITY rooms are street-like by "entrance" alone;
+**"entrance" in STREET_NAME (bake/rooms/map_presentation.gd:1587): kept.** 19 CITY rooms are street-like by "entrance" alone;
 the indoor ones (Entrance Hall 77, 3932, 97059, 116181, the Library 3917) are already kept out by the sky/roof checks
 before street_like() is asked, and the open ones are entrances out of doors where frontage is right (Entrance to the
 Village 5428, Entrance to a Village 13228, Entrance to the Westhill 117667, Entrance to the Ruins 120599). Dropping

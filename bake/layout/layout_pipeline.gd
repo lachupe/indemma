@@ -2,7 +2,7 @@ class_name LayoutPipeline
 extends RefCounted
 
 
-const MapElevationScript = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevationScript = preload("res://bake/ground/map_elevation.gd")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 
 class Options:

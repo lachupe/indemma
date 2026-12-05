@@ -9,7 +9,7 @@ const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 ## a piece on the lie of the land. Each function takes the room it dresses as `room`; the ground itself (lay_floor(), the
 ## relief, the roads) stays MapTerrain's, its rules in GroundEdges and TerrainFacts.
 
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 ## How many looks each terrain has. A room keeps the same one for as long as its identity
 ## does, so walking back into a wood finds the same wood.

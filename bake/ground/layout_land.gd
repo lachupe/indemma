@@ -2,7 +2,7 @@ class_name LayoutLand
 extends RefCounted
 
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
-const SettledLandScript = preload("res://src/shared/map/settled_land.gd")
+const SettledLandScript = preload("res://bake/layout/settled_land.gd")
 
 # The land under the rooms, the bridges and the raised rooms of the spaces, moved out of MapLayout
 # (docs/current/architecture.md, "Split files"): the raised rooms applied, the land's sampler taken, the decks found,

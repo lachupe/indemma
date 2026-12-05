@@ -142,7 +142,7 @@ freezes them (bake/steps/found_tool.gd:322-340; stamp src/shared/map/found_layer
 vertically have no opening.
 - A `PortalIcon` is drawn only for the record's own way (local_space_root.gd:119-155), and `space_head` suppresses only
   that way (room_ways_builder.gd:348).
-- Cap openings come only from the boundary's `mouth` or from doors (src/shared/map/map_presentation.gd:316, 381, 446).
+- Cap openings come only from the boundary's `mouth` or from doors (bake/rooms/map_presentation.gd:316, 381, 446).
 
 **C9. Nothing checks the eye (R3).** Symptoms: A Small Crossing 8483 and A Narrow Trail 8484 (slabs, an arch over the
 eye); floating rocks.

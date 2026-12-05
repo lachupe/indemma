@@ -21,7 +21,7 @@ extends SceneTree
 # its height in units, `found` the words matched, `where` which text they were in. Exit 1 when the map cannot be read.
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 func _initialize() -> void:
 	var map_path: String = ""

@@ -16,8 +16,8 @@ Stump, Inside the Tree Trunk, a Mossy Den, Under the Wagon, a hornets' nest), ba
 drawing (built floor, dressed steps, kit walls, the house census), so they were drawn as houses. Batch D job D5, decision 6 of the
 batch D plan (decided by Fable, 2026-11-26); links FEAT.216 (miniatures seated, not fenced). ADR 0144.
 
-Owned paths: src/shared/map/found_family.gd (the one function), space_rules.gd (a find's family), found_layer.gd (the matcher),
-space_rules_load.gd (adopted ids), bake/steps/found_tool.gd (the find's `family_read`, never stored), src/shared/rooms/kit_face.gd
+Owned paths: bake/rooms/found_family.gd (the one function), space_rules.gd (a find's family), found_layer.gd (the matcher),
+space_rules_load.gd (adopted ids), bake/steps/found_tool.gd (the find's `family_read`, never stored), bake/edges/kit_face.gd
 (a den's rooms take no kit face), rules_hash.gd (RULES_VERSION 12).
 
 ## Acceptance

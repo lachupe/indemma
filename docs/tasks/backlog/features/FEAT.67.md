@@ -113,7 +113,7 @@ Review: /home/aza/mume/storage/height-field/knots/review-2026-10-18.md (points 1
     where one side is a building or a cave (B2); Q3 bake-drawn cave and house walls between the camera and the player fade as room walls do;
     Q4 kit facts through the edge bake, no found.json (a landing needs a bake, no found refresh); Q5 bake-seeded variants and shades are fine.
     - B1 (feat/67-p22-s33b1, NOT landed; needs the landing's bake): the cave kit's rock walls on the land are the bake's.
-      src/shared/rooms/kit_face.gd (KitFace.of(): a face's cave kit facts, as build_side reads them: family, hewn, plain, built, palette) is
+      bake/edges/kit_face.gd (KitFace.of(): a face's cave kit facts, as build_side reads them: family, hewn, plain, built, palette) is
       written by bake/steps/bake_edges.gd as `kit_a`/`kit_b` on closed and void edges; bake/side_kits.py: rock_wall() lays where every face is
       on the land and plain (else `kit_client`: no piece, the room's kit draws it alone, B2), in side_compose's chain loop (neighbours' courses
       unchanged) and under coarse bodies; four back-to-back wall segments, broken wall 35 %, mirror 50 % as a ":m" mesh, natural lean and

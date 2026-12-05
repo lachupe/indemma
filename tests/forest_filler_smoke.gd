@@ -1,7 +1,7 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-# The forest band past the forest rooms (TODO 2.13, the filler's first slice): ForestBand (src/shared/map/forest_band.gd) is the
+# The forest band past the forest rooms (TODO 2.13, the filler's first slice): ForestBand (bake/ground/forest_band.gd) is the
 # rule, MapFiller (src/runtime/world/map_filler.gd) draws it, SettledLand.set_forest() lays its ground.
 #
 #   ./run.sh --headless --script tests/forest_filler_smoke.gd [-- --map=$(tools/store_paths.py map)]
@@ -26,7 +26,7 @@ extends "res://tests/test_support.gd"
 const MapFillerScript = preload("res://src/runtime/world/map_filler.gd")
 const MapSource = preload("res://tests/map_source.gd")
 const LandSignatures = preload("res://tools/land_signatures.gd")
-const SettledLandScript = preload("res://src/shared/map/settled_land.gd")
+const SettledLandScript = preload("res://bake/layout/settled_land.gd")
 
 ## The design note's census, cells within 3 of a seed (storage/designs/forest-band-2026-10-11.md), printed beside the
 ## band's; and the band's. They differ: the note's census sat every room on MMapper's

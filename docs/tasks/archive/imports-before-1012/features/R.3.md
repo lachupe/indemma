@@ -107,7 +107,7 @@ The following is dated source material; the triage above and current decisions/c
       lone room's floor itself be moved onto its parent's height (a layout change)? Unseen: the group cliffs, the lone
       rooms' slopes (up to 31.6 over half a cell each side at 8223 Mountain Peak), ways and ledges at the land's scale.
   - P1b done (2026-10-04, branch soil-land): the land follows the settled floors. The layout's land sampler is a
-    `SettledLand` (src/shared/map/settled_land.gd); `LayoutLand.settled_heights()` stamps the floors settle_surface() moved
+    `SettledLand` (bake/layout/settled_land.gd); `LayoutLand.settled_heights()` stamps the floors settle_surface() moved
     off the baked land (rivers under bridges and their course's dip, banks lifted, town plates; not caves, tunnels,
     the water's bottom or a bridge's deck) into a copy of the baked heights, under the room and one texel round it;
     `height_at()` stays the baked land settle_surface() reads; WorldTerrain shows the stamped copy as the surface's

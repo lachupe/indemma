@@ -23,7 +23,7 @@ extends "res://tests/test_support.gd"
 #   ./run.sh --headless --script tests/elevation_frames_smoke.gd
 #   ./run.sh --headless --script tests/elevation_frames_smoke.gd -- --map=/path/to/arda.xml
 
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 const MapSource = preload("res://tests/map_source.gd")
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 

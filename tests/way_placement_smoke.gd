@@ -33,7 +33,7 @@ extends "res://tests/test_support.gd"
 #   synthetic rooms and over the whole map.
 
 const MapSource = preload("res://tests/map_source.gd")
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 var failed: bool = false
 

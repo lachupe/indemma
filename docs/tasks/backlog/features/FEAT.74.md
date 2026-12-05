@@ -47,7 +47,7 @@ Why it read soft (main 1e1ef118c, release bake 968d9904):
    - Corner pairs: the upper room's two sides toward the lower; where both are walked (7040 over 7038, walked to 7041 and 7039),
      the lower room's sides toward the upper instead, under the room across (7039's south side over 7038).
    - A pair inside a massif is the massif's: massifs.walked() no longer counts up/down as a walk, so MS.1 cuts its up/down sides too.
-3. **The stair** stays the client's GroundWays (src/shared/map/height/ground_ways.gd): one way, drawn by the lower room, an arrow in the
+3. **The stair** stays the client's GroundWays (bake/ground/ground_ways.gd): one way, drawn by the lower room, an arrow in the
    upper. It reads the land's profile (GroundHeight.at() sees the cut), so the face makes it a ladder (or a ledge path where the
    bake's ledges.json has one) against the face. No client change.
 4. **The measure** (tools/updown_steps.py, any world): every such pair's rise against the table's step and the cut's coverage of

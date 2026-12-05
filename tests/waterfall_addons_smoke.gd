@@ -12,7 +12,7 @@ extends "res://tests/test_support.gd"
 #   ./run.sh --headless --script tests/waterfall_addons_smoke.gd
 
 const Waterfalls = preload("res://src/runtime/world/waterfalls.gd")
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const DROP: float = 4.0
 

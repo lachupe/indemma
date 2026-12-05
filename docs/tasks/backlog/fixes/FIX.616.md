@@ -15,8 +15,8 @@ The user, 2026-11-22: "Main ticket for miniatures missing walls complained becau
 Key tickets: MAPEDIT.953, 970-976, 900, 857, 822, 1143-1145, 603 (most show walls on main 4b17906d8 by earlier landings). The rule
 (docs/decisions, memories "building and city walls", "special room owns its sides"): every building room's side with no exit carries
 its own wall; a door or arch only where an exit is; a city wall is an extra ring; a special model room owns its sides. Make it true
-everywhere, not only at the reported rooms. Owned: src/shared/map/settlements.gd (roofless_building(), walled_building()), map_presentation.gd (boundary(), closed_kind()),
-src/shared/rooms/kit_face.gd (outdoors(), roofed_side(), of()'s eased rule), tools/place_walls_census.py --buildings.
+everywhere, not only at the reported rooms. Owned: bake/rooms/settlements.gd (roofless_building(), walled_building()), map_presentation.gd (boundary(), closed_kind()),
+bake/edges/kit_face.gd (outdoors(), roofed_side(), of()'s eased rule), tools/place_walls_census.py --buildings.
 
 ## Acceptance
 

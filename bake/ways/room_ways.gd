@@ -29,7 +29,7 @@ extends RefCounted
 # it; a way down goes one storey down through a hole in the floor lined all round, with a dark
 # floor at the bottom, so that looking into it never shows the void where no room is drawn.
 
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 const RULES_PATH: String = "res://data/props/ways.json"
 

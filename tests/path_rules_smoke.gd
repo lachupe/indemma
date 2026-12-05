@@ -1,7 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The path rules' classifier (src/shared/map/path_rules.gd, docs/current/ground-and-ways.md, "Trodden paths", package P1): which exit ends of the world are
+# The path rules' classifier (bake/ways/path_rules.gd, docs/current/ground-and-ways.md, "Trodden paths", package P1): which exit ends of the world are
 # drawn as trodden paths instead of lines. A made-up map, no map file, the fast tier. Each case stands in a strip of
 # its own, 20 cells apart, and is checked for its kind, its cells, its pivot, the side it enters by and its crossings:
 #   X (over two free cells round the corner, and through an open room beyond the free cell), K (a quarter turn at an

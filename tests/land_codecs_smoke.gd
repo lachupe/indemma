@@ -9,7 +9,7 @@ extends "res://tests/test_support.gd"
 #   ./run.sh --headless --script tests/land_codecs_smoke.gd
 
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
-const SettledLandScript = preload("res://src/shared/map/settled_land.gd")
+const SettledLandScript = preload("res://bake/layout/settled_land.gd")
 
 var failed: bool = false
 

@@ -1,6 +1,6 @@
 """A room's masonry and who draws it, in Python: the one accessor (FIX.816 step 2, registry row `room.masonry`).
 
-The owner is MasonryRule (src/shared/map/masonry_rule.gd:of()). Python cannot ask it, so it reads what the found run recorded of it:
+The owner is MasonryRule (bake/rooms/masonry_rule.gd:of()). Python cannot ask it, so it reads what the found run recorded of it:
 data/overlays/found.json `facts.masonry`, by room key, for every room the shell draws (its `drawer` "shell"); a room it does not list
 is drawn by its builder (its kit, its look). Each answer: {"drawer": "shell", "masonry": "natural" | "worked", "hewn": bool,
 "cut_kit": the kit for cut rock or "", "finish": "natural" | "rough" | "finished"}. Every bake stage that asks "does the cave shell draw this room, and in what form" asks

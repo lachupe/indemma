@@ -21,7 +21,7 @@ const RECORD: int = 21
 const CLOSES_BIT: int = 0x80
 const ROLE_MASK: int = 0x7f
 const TILE: float = 64.0
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")    # drawer_of(): a climb left as a slope is an opening (as MapRoomView)
+const MapElevation = preload("res://bake/ground/map_elevation.gd")    # drawer_of(): a climb left as a slope is an opening (as MapRoomView)
 
 var loaded: bool = false
 var meshes: PackedStringArray = []

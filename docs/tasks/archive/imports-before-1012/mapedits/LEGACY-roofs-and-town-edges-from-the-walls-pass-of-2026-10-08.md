@@ -54,7 +54,7 @@ The following is dated source material; the triage above and current decisions/c
 ### 2026-10-15 build-mapedits (batch build-mapedits)
 
 Status then: needs-verification. Branch `worktree-agent-a0cd8211bbff406ad`.
-- (roofs, option b) Built as a rule in src/shared/map/map_buildings.gd key_of(): every roofed group has its lid whatever its
+- (roofs, option b) Built as a rule in bake/rooms/map_buildings.gd key_of(): every roofed group has its lid whatever its
   size (`house_max_rooms` no longer caps a lid; it still caps a house for the space rules) and whether or not it has a
   way of its own under the open sky; MapWindow.update_roofs() already takes the lid of the group the character is in
   off. Two exemptions, so that no lid lies in rock (a cave never qualifies): under_rock(): the roofed rooms joined to
@@ -78,7 +78,7 @@ Status then: needs-verification. Branch `worktree-agent-a0cd8211bbff406ad`.
 - Possible follow-up (not measured): src/runtime/rooms/room_sides.gd raise_walls() lifts every wall of a building's storey to
   its highest room's ceiling; in a big group one tall hall now lifts every corridor's walls on its storey. Not seen in
   the pictures; the adviser suggests raising only the outer sides for groups over 8 if it shows.
-- Undo: revert src/shared/map/map_buildings.gd and tests/buildings_smoke.gd.
+- Undo: revert bake/rooms/map_buildings.gd and tests/buildings_smoke.gd.
 - Look at: the four views above, and any keep you know from outside and inside.
 - found.json: no refresh needed (no layer changed).
 
@@ -86,7 +86,7 @@ Status then: needs-verification. Branch `worktree-agent-a0cd8211bbff406ad`.
 
 The user (2026-10-15, through the coordinator, item 19): the Black Square (102795 and its group) stays OPEN on top,
 like the rock halls, not one huge roof with the rock mound through it; a rule if a sensible one covers it.
-Built on branch `build2` as a rule, MapBuildings.streets() (src/shared/map/map_buildings.gd): a group past
+Built on branch `build2` as a rule, MapBuildings.streets() (bake/rooms/map_buildings.gd): a group past
 `house_max_rooms` (8) most of whose rooms are open ways (open_way(): ROAD terrain, or a name such as road, square,
 street) is a walled town's streets and has no lid. The sky rule reads such streets roofed where MUME gives no sun
 (CITY, NO_SUNDEATH). Map-wide this rule takes the lid off one group only, the guard keep of Angmar's square and Dark

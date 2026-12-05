@@ -5,7 +5,7 @@ extends RefCounted
 # rule of "waded". Moved word for word out of MapTerrain (ARCH.22b L2) so that the bake's facts do not reach the room
 # builders; pure statics over the catalogue, the overlay and the layout.
 
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 ## A river's course (terrain.gdshader's `course`): a room of open water on the course of a river rather than in a lake,
 ## the sea or a wide river. It filled its whole cell with water to within two units of the land, "the river does not

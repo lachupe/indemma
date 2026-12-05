@@ -43,7 +43,7 @@ mass (MapWindow.build_mass(), "VacatedMass_322_-72_-1"), the closed house with a
 frame left on MMapper's grid (SpaceNesting.holes()). Rule R1 (2026-10-17) let it stand only inside a settlement, but only in the
 world frame; in a space any hole flanked by two INDOORS/CITY rooms was a house. The fortress's tunnels are INDOORS, so the cell
 (322,-72) on storey -1 among Damp Tunnel 5593, Tunnel 5598 and the Sloping Tunnel stood as a house whose lid rose through the
-land over it, seen from the Storage Room 5591. Fix at the source (src/shared/map/space_nesting.gd holes()): R1 holds in every
+land over it, seen from the Storage Room 5591. Fix at the source (bake/layout/space_nesting.gd holes()): R1 holds in every
 frame (Settlement.settled()), and no hole under its frame's ground (under_ground(): under storey 0 in the world, under
 `front_level` in a space) is a house. Census on the shipped layers: 44 holes of places no settlement go (forts, castles, caves, towers, dungeons, farms, lone houses)
 (the fortress's 4, one under the land); the towns keep theirs (Bree 17, Tharbad 9, Fornost 7, the Grey Havens 7, the Blue

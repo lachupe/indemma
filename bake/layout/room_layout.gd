@@ -1,7 +1,7 @@
 class_name RoomLayout
 extends RefCounted
 
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 # The places in a room that are not props but still stand somewhere: the up and down exits,
 # the spots where the player, the mobs and the group stand and where a guildmaster or a

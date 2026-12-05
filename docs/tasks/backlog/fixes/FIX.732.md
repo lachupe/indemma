@@ -80,7 +80,7 @@ floating_piece_edges (59) is the second class, untouched here.
 
 Updated: 2026-11-30
 Commit: branch caves/b5-floating-pieces
-Implemented: the hole rule (src/shared/map/space_nesting.gd), census rule and band, ADR 0187
+Implemented: the hole rule (bake/layout/space_nesting.gd), census rule and band, ADR 0187
 Validation: tests/moved_room_no_trace_smoke.gd (fails on the old rule, passes now); tests/test_side_closers_census.py
 (Floating.test_a_room_drawn_elsewhere_leaves_no_box); census --floating 0 boxes; quick_gate
 Next action: coordinator picture check of 110560 eyes 180 after landing (no bake needed: client only); floating_piece_edges

@@ -47,8 +47,8 @@ ladder's look beside a deck (the drawn rope ladder's rungs follow its frame, FIX
 ADR supersedes 0098.
 
 ## Sources
-FIX.795 step 4, FEAT.272 S4, MAPEDIT.1296, REQ-13; src/shared/map/way_rules.gd (lean(), climb_at_side()), src/shared/map/height/ground_ways.gd
-(deck_ladder()), src/shared/map/room_ways.gd (deck_mode()).
+FIX.795 step 4, FEAT.272 S4, MAPEDIT.1296, REQ-13; bake/ways/way_rules.gd (lean(), climb_at_side()), bake/ground/ground_ways.gd
+(deck_ladder()), bake/ways/room_ways.gd (deck_mode()).
 
 ## Amended by the user, 2026-12-04
 A way down from a tree deck takes the bridge's rule. Asked whether ADR 0228's rule (a bridge deck's way down is a ladder beside the deck)

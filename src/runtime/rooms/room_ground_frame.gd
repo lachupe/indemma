@@ -6,7 +6,7 @@ extends RefCounted
 ## of MapRoomView as a group (the optimisation plan's R2); each function takes the room it builds in as `view`, which
 ## keeps the state; callers call it here (no forwarders).
 
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 ## Ground height at a point of the side being built: where it stands in the room (`segment`).
 static func ground_here(view: MapRoomView, point: Vector3) -> float:

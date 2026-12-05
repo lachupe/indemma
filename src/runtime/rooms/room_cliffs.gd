@@ -6,7 +6,7 @@ extends RefCounted
 ## optimisation plan's R2), with the face and cliff constants; each function takes the room it builds in as `view`, which
 ## keeps the state; callers call it here (no forwarders).
 
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 ## How far a face is broken in and out of the line between the two rooms, at its foot.
 const FACE_BREAK: float = 0.22

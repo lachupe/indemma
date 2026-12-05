@@ -1,6 +1,6 @@
 """Kit modules on the sides of the world's land (FEAT.67 P2.2 S3.3: B1 the cave kit's rock, B2 buildings and dressed stone).
 
-A closed side whose faces the room's own builders wall with a kit (src/shared/rooms/kit_face.gd, written by the edge bake as `kit_a` and `kit_b` on
+A closed side whose faces the room's own builders wall with a kit (bake/edges/kit_face.gd, written by the edge bake as `kit_a` and `kit_b` on
 data/world/edges.json.gz, the wall kits' files as its `kit_table`) gets the kit's modules from the bake, laid as MapRoomView.build_cave_boundary()
 lays them and RoomMaterials.dress_walls() dresses them: four wall segments a side, back to back on the side's line (one carved towards each room),
 now and then the broken wall in place of one, mirrored end to end half the time, a spur of rock against a natural wall's joins (soften_seams()),
@@ -612,7 +612,7 @@ def ways_hit(P, g, ps, ground, index, apart=None):
     return out
 
 
-# The kits' wall panels with a window (src/shared/map/wall_kit_rule.gd: the house wall's window variant, the ruined house's empty window). A face
+# The kits' wall panels with a window (bake/rooms/wall_kit_rule.gd: the house wall's window variant, the ruined house's empty window). A face
 # looking into a room under the rock never takes one (block B2 rule c, decided by Fable 2026-11-28; MAPEDIT.1289, 13399 Hall of Celebration): it
 # takes its kit's solid wall panel instead (solid_under_rock()), the kit and the room's owner unchanged.
 WINDOW_PANELS = frozenset(("elven_house/wall", "elven_house_ruined/wall-window-empty"))

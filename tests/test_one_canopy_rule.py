@@ -1,4 +1,4 @@
-"""One rule says who draws the leaves round a room up a tree (FIX.411): RoomFacts.canopy_of() (src/shared/map/room_facts.gd).
+"""One rule says who draws the leaves round a room up a tree (FIX.411): RoomFacts.canopy_of() (bake/rooms/room_facts.gd).
 The found export (bake/steps/bake_answer.gd, found.json `bake.aloft`) and the client (SidePieces.drawer_of()) both read it.
 
 The bug it removes: the export listed the tree rooms whose *space* was the world (`space_of()`), the client drew by the

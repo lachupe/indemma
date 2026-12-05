@@ -41,7 +41,7 @@ const Audit = preload("res://tools/terrain_faults_probe.gd")
 const FiguresProbe = preload("res://tools/figures_ground_probe.gd")
 const PassProbe = preload("res://tools/pass_ground_probe.gd")
 const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 ## The dome's room and the floating boulder's (MAPEDIT.9, MAPEDIT.10).
 ## How much a way's bed may add, off the bed itself, to a step the grounds of the two rooms of a side had along it

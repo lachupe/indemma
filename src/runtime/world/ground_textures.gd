@@ -29,7 +29,7 @@ extends RefCounted
 # Main thread only.
 
 const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 const MASK_TEXELS: int = GroundRaster.MASK_TEXELS
 
 ## The land this works for, whose members it reads and whose counters it adds to; and the land's take-up, whose base

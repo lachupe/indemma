@@ -19,7 +19,7 @@ shit ... This wall is the only wall in this room, to the west. I don't get it."
 
 A general rule, not a Blue Mountains case: an area the overlay calls a complex (`data/overlays/regions.json` `areas`: `complex: true`
 beside its `culture`) dresses every walled room in ONE of two looks, its people's wall kit or the mountain's natural rock, and a
-room is natural only on strong evidence in its own words or its type. Owned paths: `src/shared/map/complex_rule.gd` (the rule),
+room is natural only on strong evidence in its own words or its type. Owned paths: `bake/rooms/complex_rule.gd` (the rule),
 `MapOverlay._resolve_body()` (where it is laid), `data/vocab/room_words.json` (`complex_rule.*`), `tools/dressing_census.gd`,
 `tests/complex_rule_smoke.gd`, `tests/dressing_ratchet_smoke.gd` + `tests/dressing_ratchet.json`.
 

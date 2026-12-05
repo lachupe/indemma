@@ -23,7 +23,7 @@ extends "res://tests/test_support.gd"
 
 const LandSignatures = preload("res://tools/land_signatures.gd")
 const MapSource = preload("res://tests/map_source.gd")
-const SettledLand = preload("res://src/shared/map/settled_land.gd")
+const SettledLand = preload("res://bake/layout/settled_land.gd")
 
 ## A room of the space (Inside the Gate), which finds it (space_holding()).
 const A015_ROOM: String = "13789"

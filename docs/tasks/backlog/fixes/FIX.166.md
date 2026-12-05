@@ -68,7 +68,7 @@ Closed 2026-10-25 by test: ground_edges_smoke (no seam between open grounds, led
 ## Handoff / resume
 
 Updated: 2026-10-14 Europe/Berlin
-Commit: fb5f5daa0 on mume-da/reds-ground (src/shared/ground/ground_edges.gd, tests/ground_edges_smoke.gd)
+Commit: fb5f5daa0 on mume-da/reds-ground (bake/ground/ground_edges.gd, tests/ground_edges_smoke.gd)
 Implemented: cliff_side() asks MapElevation.across() of both rooms; ground_edges_smoke leaves ledges' faces out of
 the seam count, citing c3f282dda / 6d6ecf326 / 423026b05.
 Validation: ground_edges_smoke red before (seams room|room 6, 875 east unpaired), green after (rc 0; 0 seams, 6

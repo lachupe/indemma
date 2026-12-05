@@ -14,13 +14,13 @@ reported. The client invents detail inside a state, never a state.
 |---|---|
 | `src/runtime/world/water_reaches.gd` | `WaterReaches`: the baked reaches' sheets and falls on the land, in chunks round the focus |
 | `src/shared/map/water_sheet.gd` | `WaterSheet`: pure maths for one sloping sheet per group of joined reaches, and which steps are falls |
-| `src/shared/map/water_flow.gd` | `WaterFlow`: which way and how fast each room of water runs, from FLOW exits, neighbours and the land |
+| `bake/ground/water_flow.gd` | `WaterFlow`: which way and how fast each room of water runs, from FLOW exits, neighbours and the land |
 | `src/runtime/world/waterfalls.gd` | the falls a room's overlay `waterfall` names, drawn for the window's rooms |
 | `src/runtime/rooms/map_terrain.gd` | a room's own water floor; `build_water_over()` for a room under water; `waded()`, `SEA_COLOUR` |
-| `src/shared/map/sea_level.gd` | `SeaLevel`: what water is the sea's, the instance sea's level, the two sea colours |
+| `bake/ground/sea_level.gd` | `SeaLevel`: what water is the sea's, the instance sea's level, the two sea colours |
 | `src/shared/map/world_surface.gd` | reads `water.json`, `water.bin`, `sea_mask.bin` and `sea_mask.json` (the world-streaming doc lists every bake file) |
-| `src/shared/map/sky_rule.gd` | `SkyRule`: the one rule for open, roofed or underground |
-| `src/shared/map/room_sky.gd` | `RoomSky`: the rule read for one map and overlay, cached by layout, any thread |
+| `bake/rooms/sky_rule.gd` | `SkyRule`: the one rule for open, roofed or underground |
+| `bake/rooms/room_sky.gd` | `RoomSky`: the rule read for one map and overlay, cached by layout, any thread |
 | `src/runtime/render/map_lighting.gd` | `MapLighting`: the three skies' light, eased; fog, lamps, lantern, flashes; the Compatibility warm-up |
 | `src/runtime/render/sky_model.gd` | `SkyModel`: the open sky's light for an hour, a moon and a weather |
 | `src/runtime/render/sky_dome.gd` | `SkyDome`: the dome over open ground: sun, moon, stars, clouds, the Darkness |

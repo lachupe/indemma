@@ -13,7 +13,7 @@ extends SceneTree
 # T9: every two rooms under water sharing a side, the flow the sheet over each draws along that side.
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 const FiguresProbe = preload("res://tools/figures_ground_probe.gd")
 
 var app: Node3D

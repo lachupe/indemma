@@ -6,7 +6,7 @@ extends RefCounted
 ## and fills what MapRoomView holds while its sides are built (`segment`, `_piece`, the per-side lists); the wall kinds
 ## themselves (build_face(), build_cave_boundary(), build_doorway() and the rest) stay in MapRoomView.
 
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 const CeilingScript = preload("res://src/runtime/rooms/room_ceiling.gd")
 
 ## A side built a piece at a time (plan_side()): each piece is the side of a room of one cell standing

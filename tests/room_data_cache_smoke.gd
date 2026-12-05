@@ -17,7 +17,7 @@ extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
 const RoomFingerprint = preload("res://tools/room_fingerprint.gd")
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 const VIEWS: Array[String] = ["local:117089", "local:3162"]
 const ROOMS: int = 15
 

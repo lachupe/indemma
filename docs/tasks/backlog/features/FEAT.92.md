@@ -17,7 +17,7 @@ Miniature (its front Portal a window, its rooms drawn scaled in the parent, walk
 cell, otherwise as an Instance; a hand's `display` always wins. Until now the layout kept "today's rule": a miniature
 wherever the fit found free cells holding the space at 0.25 or more, whatever its size.
 
-Code: `LayoutPlacement.rooms_rule()` (src/shared/map/layout_placement.gd), called from `place()` and, for spaces entered up
+Code: `LayoutPlacement.rooms_rule()` (bake/layout/layout_placement.gd), called from `place()` and, for spaces entered up
 or down, `Storeys.place_vertical()`. Switch: `LayoutPlacement.DISPLAY_BY_ROOMS` (false); the environment's
 `MUME3D_DISPLAY_RULE=rooms|fit` overrides it for the census and the captures. Every space keeps what the rule would say
 (`rooms_rule`, `rooms_rule_by`), also where a hand settles it. Census: `tools/display_rule_census.gd` + `.py`.
@@ -130,7 +130,7 @@ Open questions for the user (the look decides them):
 - The user, 2026-10-24: "not realizable. There is no hard rule. We already had most covered and I was manually assigning things. This is it." The display is the hand's `display` where set, else the fit as before; the rule's switch and census go with FEAT.105's cleanup.
 - 2026-10-24, FEAT.105 cleanup (branch feat105/no-old-way): the switch and the census are gone: DISPLAY_BY_ROOMS,
   DISPLAY_RULE_ENV (MUME3D_DISPLAY_RULE), rooms_rule(), `rooms_rule`/`rooms_rule_by`, MINIATURE_ROOMS, NESTED_WELL_SCALE and
-  the BY_ROOMS_* words (src/shared/map/layout_placement.gd, storeys.gd), tools/display_rule_census.gd/.py and the synthetic test's
+  the BY_ROOMS_* words (bake/layout/layout_placement.gd, storeys.gd), tools/display_rule_census.gd/.py and the synthetic test's
   check of the rule. The display is the hand's `display` where set, else the fit, exactly as with the switch off (the
   dumps equal). The hand round's lines and the two zones stay as data.
 

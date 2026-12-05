@@ -44,7 +44,7 @@ The following is dated source material; the triage above and current decisions/c
 
 **Cause:** MMapper drew the Treetop Enclave (110653) at 54,-93, a cell south of the Dense Grove of Trees (110643,
 54,-92) it is up from; no rule or hand stacked it. It stood aloft only because `RoomFacts.raised_up_a_tree()`
-(src/shared/map/room_facts.gd:49) read it as raised beside the grove, so `RoomTrees.build_tree()` (src/runtime/rooms/room_trees.gd:142)
+(bake/rooms/room_facts.gd:49) read it as raised beside the grove, so `RoomTrees.build_tree()` (src/runtime/rooms/room_trees.gd:142)
 built it a ground of its own (`build_tree_ground()`, the `TreeGround` patch: the flat green rectangle at its foot).
 
 **Fix (hand entries):** tools/place_by_hand/treetop_enclave.json, applied to data/overlays/spaces.json: 110653 at

@@ -52,7 +52,7 @@ const SeedMaps = preload("res://tests/seed_maps.gd")
 #   against the LAND stands on the floor's wandering edge again, with its shelf (round 7 had put it on the cell's line);
 # - the holder is still "Face" with `face_rise`, as elevation_smoke, terrain_smoke and ledge_smoke read it.
 
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 const FaceMeasure = preload("res://tools/face_measure.gd")
 const FaceReport = preload("res://tools/face_report.gd")
 

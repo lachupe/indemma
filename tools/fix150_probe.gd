@@ -10,7 +10,7 @@ extends SceneTree
 #       --map=$(tools/store_paths.py map) --room=33
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
-const RoomSky = preload("res://src/shared/map/room_sky.gd")
+const RoomSky = preload("res://bake/rooms/room_sky.gd")
 
 ## name, yaw in degrees (0 north, positive to the west), the view, and what to hide.
 const SHOTS: Array[Dictionary] = [

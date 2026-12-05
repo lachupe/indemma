@@ -206,8 +206,8 @@ spread_distant, minimap, after_commit, mark)`, through `Contexts.EditorContext`)
 | `Protocol` | `src/runtime/session/protocol.gd` | Package names as String constants, `MumeLink`'s subscriptions, `room_id_of()` |
 | `MaterialLibrary` | `src/runtime/render/material_library.gd` | `standard()`, `shaded()`, `shaded_with()`, `see_through()`: one shared material per look; `keep()`/`pin()` for those warmed |
 | `RenderLayers` | `src/runtime/render/layers.gd` | The visual layer bits and node groups light and rock read |
-| `FastRooms` | `src/shared/core/fast_rooms.gd` | One switch for the native band body, the plan workers and the room data cache; on unless `--no-fast-rooms` or `INDEMMA_FAST_ROOMS=0` |
-| `QuitClock`, `QuitExit` | `src/shared/core/quit_clock.gd`, `src/runtime/core/quit_exit.gd` | Times each quit step; after the tree has left, `save_at_exit()` everything and end the process without freeing |
+| `FastRooms` | `src/runtime/core/fast_rooms.gd` | One switch for the native band body, the plan workers and the room data cache; on unless `--no-fast-rooms` or `INDEMMA_FAST_ROOMS=0` |
+| `QuitClock`, `QuitExit` | `src/runtime/core/quit_clock.gd`, `src/runtime/core/quit_exit.gd` | Times each quit step; after the tree has left, `save_at_exit()` everything and end the process without freeing |
 | `script_keeper.gd` | `src/shared/core/` and `src/runtime/core/` | Holds every loaded script to engine exit, so the exit clears them all; preloaded first by `tests/test_support.gd` |
 
 ## Native extensions and their twins
@@ -315,7 +315,7 @@ own their state and are called by name, with no forwarders. The ratchet counts i
 object's `receiver._name`, property proxies `get: return takeup._x` included) and kind `forwarder` (functions and
 one-line property proxies) per file in `tests/architecture_allowlist.json`, which may only fall. The explorer's work lives in the `src/runtime/app/` controllers.
 `MapLayout`'s groups live in `src/shared/map/` and `src/runtime/map/` (`rect_index`, `room_positions`, `space_nesting`, `space_entries`,
-`layout_placement`, `storeys`) and `src/shared/map/height/layout_land.gd`. `MapOverlay`'s live in `src/map/overlay_{io,keys,schema}.gd`
+`layout_placement`, `storeys`) and `bake/ground/layout_land.gd`. `MapOverlay`'s live in `src/map/overlay_{io,keys,schema}.gd`
 and `src/runtime/rooms/room_seeding.gd`. `SpaceRules`' live in `src/map/space_rules_{map,frames,finds}.gd`, and
 `GeometryOps`' in `src/features/edit/ops_*.gd`. The room view's builders live in `src/shared/rooms/` and `src/runtime/rooms/` and the terrain's
 helpers in `src/shared/ground/` and `src/runtime/ground/`, `src/shared/map/height/` and `src/world/ground_*.gd`. File sizes are reported by `tools/project_audit.py`; they are

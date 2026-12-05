@@ -59,7 +59,7 @@ KNOWN_LOCAL_PROFILE = {
     "src/runtime/core/imported_source.gd",
     "src/runtime/profile/profile_knowledge.gd",
     "src/shared/map/room_key.gd",
-    "src/shared/profile/discovery_policy.gd",
+    "src/runtime/profile/discovery_policy.gd",
     "tools/bake_probe.gd",
     "tools/band_body_probe.gd",
     "tools/batch_probe.gd",

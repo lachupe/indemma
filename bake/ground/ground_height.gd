@@ -19,7 +19,7 @@ extends RefCounted
 # rectangle holds the point on the storey asked, or NAN where there is none.
 
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 enum Source { NONE, SAMPLER, FINE }
 

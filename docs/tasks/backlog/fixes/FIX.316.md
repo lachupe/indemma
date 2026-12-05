@@ -49,7 +49,7 @@ A second sweep read the code the mapper branch `db/frontend-protocol-impl` (3626
 | BC-2 | `bake/story.py:283-288` | a hand `above` with storey true reads the lower room's storey before the later rules set it, and is reported held anyway | confirmed |
 | BC-3 | `tools/world_bake.py:296-308` | BAKE_STOP_AFTER=story crashes a bake with --story-passes > 1, and is ignored with --no-story | confirmed |
 | NB-1 | `src/runtime/rooms/band_bodies.gd:103-106` | No version handshake between libband_body.so and the GDScript twins; version() is only printed | confirmed |
-| NB-2 | `src/shared/core/fast_rooms.gd:31-37` | FastRooms.explicit() reads any value but "1"/"on"/"true" (case-sensitive) as an explicit OFF | confirmed |
+| NB-2 | `src/runtime/core/fast_rooms.gd:31-37` | FastRooms.explicit() reads any value but "1"/"on"/"true" (case-sensitive) as an explicit OFF | confirmed |
 | PS-2 | `tools/planes_faces_stage.py:44-52` | tiles_of() drops the block's east column X1 and south row Y0 when the span is a multiple of the tile size | confirmed |
 | PS-5 | `tools/planes_faces.py:1782-1784` | a tile's blend weight never falls to 0: dist_points(ins, BLEND) caps at BLEND, so every margin point beyond the ring takes 1/9 of the tile's new land | confirmed |
 | SS-1 | `bake/surface_math.py:248-261` | nearest_value pairs a distance with a different source (numpy view aliasing between the four moves) | confirmed |

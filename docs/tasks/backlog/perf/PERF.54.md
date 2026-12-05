@@ -15,7 +15,7 @@ The user's start on Windows (v0.0.1, 2026-12-05): one frame of 7.5 s, "room.buil
 Reproduced on the test machine (long_frames_probe, every start, any place): the first room the window builds, the
 character's own, takes 3.9-4.7 s, and every room after it under 0.4 s. Timed inside it: EdgeWays.of() 4973 ms (the
 bake's edge table, edges.json.gz, gunzipped and parsed whole on the main thread, +1.1 GB), SidePieces.of() 656 ms.
-Owned paths: src/shared/map/layout_pipeline.gd (the load's stages), src/shared/core/startup_monitor.gd (the step),
+Owned paths: src/shared/map/layout_pipeline.gd (the load's stages), src/runtime/core/startup_monitor.gd (the step),
 src/runtime/app/startup_watch.gd (the game's load options).
 
 Fact and owner: none new (when the edge table is read, not what it says: EdgeWays stays its one reader).

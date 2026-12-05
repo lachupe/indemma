@@ -31,7 +31,7 @@ const SeedMaps = preload("res://tests/seed_maps.gd")
 #
 #   ./run.sh --headless --script tests/layout_pipeline_smoke.gd -- --map=/path/to/arda.xml
 
-const MapElevationScript = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevationScript = preload("res://bake/ground/map_elevation.gd")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const SAMPLE: int = 50
 const SEED: int = 1404

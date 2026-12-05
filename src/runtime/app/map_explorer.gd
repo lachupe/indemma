@@ -76,7 +76,7 @@ var fps := FirstPersonView.new()
 const CarriedLight = preload("res://src/runtime/bodies/carried_light.gd")
 const HorizonViewScript = preload("res://src/runtime/world/horizon_view.gd") # horizon
 ## Raised rooms, solved with the spaces at every load (docs/current/map-layout.md, "The layout of one map").
-const MapElevationScript = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevationScript = preload("res://bake/ground/map_elevation.gd")
 var horizon_view: HorizonViewScript = HorizonViewScript.new() # horizon
 ## The land and the sea between and around the rooms, and the heights the distant map and the
 ## horizon stand on (docs/current/ground-and-ways.md, "The land on screen"). The surface does not depend on the map: it is read

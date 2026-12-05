@@ -20,7 +20,7 @@ ComplexRule.lay, the hewn step) and tests/readings_places_smoke.gd recomputed it
 (FIX.746): readings_places (Escape Route 18094, 17658: a place reading's `hewn` overwritten by the complex's worked masonry) and
 dressing_ratchet (the Blue Mountains' share 0.1304 over a 0.105 ceiling, 12 of its 15 natural rooms stated natural by hand).
 
-Fact and owner: `room.masonry`, owner src/shared/map/masonry_rule.gd:of (new row in docs/contracts/facts.json).
+Fact and owner: `room.masonry`, owner bake/rooms/masonry_rule.gd:of (new row in docs/contracts/facts.json).
 
 ## Acceptance
 

@@ -21,7 +21,7 @@ extends "res://tests/test_support.gd"
 
 const LandSignatures = preload("res://tools/land_signatures.gd")
 const MapSource = preload("res://tests/map_source.gd")
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 ## The cells of level 0 the test signs: x 542 to 553, y -86 to -68.
 const CELLS := Rect2i(542, -86, 12, 19)

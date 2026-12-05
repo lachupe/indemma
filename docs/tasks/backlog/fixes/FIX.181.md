@@ -19,7 +19,7 @@ ERROR: Parse JSON failed. Error at line 0: Expected 'EOF'
 FAILED: the land loaded and drawn: no engine error (1: Parse JSON failed. Error at line 0: Expected 'EOF')
 ```
 
-Rerun alone it is green. The error comes from `StartupMonitor.typical_ms()` (src/shared/core/startup_monitor.gd, the
+Rerun alone it is green. The error comes from `StartupMonitor.typical_ms()` (src/runtime/core/startup_monitor.gd, the
 `JSON.parse_string(line)` loop over `user://logs/startup.jsonl`): every test Godot run through `run.sh` shares one
 test `user://` (`~/.local/share/mume3d-tests`), so a test reads the log while another Godot is appending to it and
 meets a half-written or run-together line. The same ERROR line is in a dozen of that run's other map-test logs
@@ -47,7 +47,7 @@ Found by mume-da, 2026-10-14, filed with the map tier reds (mume-da/tier-reds).
 
 Updated: 2026-10-14 Europe/Berlin
 Commit: 7532f272e on mume-da/reds-expect (from origin/main 64dd9ba9b)
-Implemented: src/shared/core/startup_monitor.gd typical_ms(); tests/startup_monitor_smoke.gd check_typical()
+Implemented: src/runtime/core/startup_monitor.gd typical_ms(); tests/startup_monitor_smoke.gd check_typical()
 Validation: startup_monitor_smoke ok (1610 checks; red with the old typical_ms()); exit_teardown_smoke ok alone (11 checks), adra.xml; not rerun in a --jobs=6 tier; `GODOT_SLOT_STAGGER=0 nice -n 19 ./run.sh --headless --script tests/exit_teardown_smoke.gd -- --map=/home/aza/mume/adra.xml`; tools/quick_gate.sh at handoff (the branch's report)
 Next action: none; the integrator lands mume-da/reds-expect
 Blockers / unverified: the map here is /home/aza/mume/adra.xml (md5 879e3bd8...), not the ThinkPad's
