@@ -1,13 +1,15 @@
 ---
 id: "FEAT.510"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "1e3efec05ebc 2026-12-05"
+stage: "shots"
 branch: "feat/launcher-wipe"
+stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.510 — Launcher: wipe local settings for a fresh start

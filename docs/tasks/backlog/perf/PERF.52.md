@@ -1,13 +1,15 @@
 ---
 id: "PERF.52"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "08f3d3ace770 2026-12-05"
+stage: "shots"
 branch: "perf/warm-figures-1205"
+stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.52 — Profile editor: shader compilation blocks the rendering on Windows (the figure preview compiles on demand)
