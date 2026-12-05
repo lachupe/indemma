@@ -266,8 +266,8 @@ static func load(map_path: String, overlay_paths: Array[String], opts: Options =
 	# result.layout for this catalogue and overlay, which are the ones the window asks it with (Options.edges_read).
 	if opts.edges_read.is_valid():
 		at = _begin(progress, "edges")
-		var read: bool = bool(opts.edges_read.call(catalogue, result.layout, overlay))
-		_end(result, progress, "edges", "edges_ms", at, {"note": "" if read else "no baked edge table"})
+		var edges_held: bool = bool(opts.edges_read.call(catalogue, result.layout, overlay))
+		_end(result, progress, "edges", "edges_ms", at, {"note": "" if edges_held else "no baked edge table"})
 	result.timings["total_ms"] = _ms_since(started)
 	return result
 
