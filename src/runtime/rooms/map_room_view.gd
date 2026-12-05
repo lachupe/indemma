@@ -423,9 +423,11 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	# An exit along the ground (north, east, south, west) gets no stairs, ladder or piece of its own: the land itself is the way
 	# (the user, 2026-10-18: "stairs everywhere are a bit confusing"); only a hand's way stays. Pieces belong to up and down.
 	if phases != null: phases.lap(RoomPhases.WAYS)
-	# The ways through its sides: one WayObject per face of each "sides" row it has (FIX.794), the one drawer of their leaf and cover.
-	if not miniature:
-		WayObject.hang_all(self, id, catalogue, overlay)
+	# The ways through its sides: one WayObject per face of each "sides" row it has (FIX.794), the one drawer of their leaf and cover,
+	# in a miniature's room too (FIX.922): the miniature owns its rooms' doors (the user: "the miniatore or instance should always
+	# take ownership"), and a room built without them showed an empty arch where its door stands (105224 N, the way into the Chamber
+	# of Lightning). Its leaves are in the room's frame, so they come at the miniature's scale with it.
+	WayObject.hang_all(self, id, catalogue, overlay)
 	sides_known = []
 	soil = {}
 	_catalogue = null
