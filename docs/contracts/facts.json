@@ -1824,7 +1824,7 @@
    "owner": "data/floor_kinds.json",
    "record": "data/floor_kinds.json",
    "readers": [
-    "src/shared/map/material_rule.gd",
+    "src/runtime/rooms/room_materials.gd",
     "bake/room_floors.py"
    ],
    "mirrors": [],
