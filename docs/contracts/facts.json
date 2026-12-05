@@ -4966,6 +4966,41 @@
    "state": "open"
   },
   {
+   "id": "shell.way_clear",
+   "sees": "which ways of a cave's rooms the shell keeps its rock off and how: every way up or down of a shell room (the ways its rock's rule placed and every other, hidden too, linked ones under the way up they are seen from), its footprint, and the hollow reaching its arrow far enough that neither the rock nor its rim stands over it",
+   "stage": "3 bake Python",
+   "owner": "bake/way_records.py:shell_spots",
+   "record": "the way records' `shell_cut` and seated `at`; the shell's tiles",
+   "readers": [
+    "bake/cave_shell/rooms.py",
+    "bake/cave_shell/ways.py",
+    "bake/cave_shell/field.py",
+    "bake/cave_shell/mesh.py",
+    "bake/cave_shell/step.py",
+    "tools/vertical_ways_census.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\barrow_reach\\b|\\bARROW_PARTS\\b|\\bARROW_CLEAR\\b",
+     "paths": [
+      "bake/*.py",
+      "bake/*/*.py",
+      "tools/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.931 slice 6 (a way's arrow had two lists: the hollow's, and a cut of the rim and top over ways down the shell cut, which left notches; ways up and the ways other rules placed kept the rim over their arrow)"
+    }
+   ],
+   "guards": [
+    "tests/test_cave_shell_ways.py"
+   ],
+   "drawn_check": "tools/vertical_ways_census.py arrow_buried over the baked world (tests/way_plate_ratchet.json): no way's arrow under the shell's ground, rim or cap",
+   "ticket": "FIX.931 slice 6",
+   "state": "settled"
+  },
+  {
    "id": "sight.deck_over_body",
    "sees": "what stands over the body's room and is seen through while the body is there: the bridge over the river it runs under or a deck in its cell well over its floor (LayoutLand.deck_over()), and every room of a storey drawn over the body's (MapWindow.shown_storey(), read only) whose rectangle shares area with the body's room: the deck over the Greyflood (11530 over 11595, Under the Bridge), drawn from the water with the town over both banks (FIX.908 R6); seen through at DECK_OPACITY, solid again once the body leaves",
    "stage": "game runtime",
