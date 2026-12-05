@@ -59,6 +59,27 @@ def arrow_boxes(place, storey):
     return out
 
 
+# FIX.931 slice 5: the hollow reaches every way's arrow. The arrow stands at the way's mouth (its record's `arrow_off` past its spot); where
+# the way stood at the hollow's edge its arrow fell past it, in the rock (floor_field > 0: up 3160, 99388, 8595, 104828, 108048, 116782,
+# 117166, 117169, 119374, down 111037, 118674; the census's arrow_buried, tools/vertical_ways_census.py). The rim cut (arrow_boxes()) only
+# took the rock over a way down's arrow, never the rock it stood in. StoreyField keeps ARROW_HOLLOW round each arrow hollow.
+ARROW_HOLLOW = 1.0      # units round a way's arrow kept in the hollow (a box's half side)
+
+
+def arrow_reach(place, storey):
+    """[(room id, (x0, y0, x1, y1))] in plan units: ARROW_HOLLOW round the arrow of every way up or down of the shell rooms on `storey` that
+    shows (its record's `arrow_off` at its spot, way_records.arrow_spot()); a hidden way's stays rock until its patch cuts it."""
+    from bake import way_records
+    out = []
+    for (k, direction), anchor in place.way_spots.items():
+        room = place.rooms[k]
+        if room.storey != storey or anchor.get("hidden"):
+            continue
+        x, y = way_records.arrow_spot(anchor, room.way_frame)
+        out.append((k, (x - ARROW_HOLLOW, y - ARROW_HOLLOW, x + ARROW_HOLLOW, y + ARROW_HOLLOW)))
+    return out
+
+
 CEILING_PARTS = ("ceiling", "dark", "cap")      # what a way up is cut through (ADR 0185): the rock's ceiling, its dark sheet and its top, the lid
 
 

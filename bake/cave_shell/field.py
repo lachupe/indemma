@@ -307,6 +307,9 @@ class StoreyField:
         ways = self.stubs + self.cuts
         self.openings = [s for s in (into_built(place, r.id, o) for r, _d, _w, o in ways) if s is not None]
         self.way_ends = [way_end(r, d) for r, d, _w, o in ways if into_built(place, r.id, o) is None and not self.beside_shell(r, o)]
+        # FIX.931 slice 5: hollow round every shown way's arrow (ways.arrow_reach()), so that no arrow stands in the rock past the hollow
+        from bake.cave_shell import ways as way_cuts
+        self.arrows = [box for _k, box in way_cuts.arrow_reach(place, storey)] if hasattr(place, "way_spots") else []
 
     def beside_shell(self, r, other):
         o = self.place.rooms.get(other)
@@ -487,6 +490,8 @@ class StoreyField:
             d = np.minimum(d, self.path_hollow(px, py, ra, rb, path))
         for x0, y0, x1, y1 in self.guarded():
             d = np.minimum(d, segment(px, py, x0, y0, x1, y1) - WALK_CLEAR)
+        for x0, y0, x1, y1 in self.arrows:
+            d = np.minimum(d, outline_rect(px, py, x0, y0, x1, y1))
         # Last, a built room is rock to the shell, whatever way runs into it: the hollow of a way stops at its side, where its own door
         # stands (5591 Storage Room in the Last Bridge Fortress: the walking lines from the tunnels beside it carved the cave's floor, walls
         # and ceiling through its middle, the user, 2026-11-25).
