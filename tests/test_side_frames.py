@@ -180,7 +180,7 @@ class Frames(unittest.TestCase):
         table, facts = frame_table(walls={"s0r1": "-k--"}, scale={"s0r4": 0.5})
         for e in table["edges"]:
             if e["key"] == "s0r1:north|":
-                e["kit_a"] = {"cause": "building", "family": "worked", "built": True, "walls": "dungeon"}      # the kit's facts (FIX.793 S2b: a stated dungeon's): a letter k with none is the course (sf.kit_less())
+                e["kit_a"] = {"cause": "building", "family": "worked", "built": True, "walls": "dungeon", "pack": sk.DUNGEON_PACK}      # the kit's facts (FIX.793 S2b: a stated dungeon's): a letter k with none is the course (sf.kit_less())
         keys = {k for f in laid(table, facts) for k in f["result"]["course"]}
         self.assertNotIn("s0r1:north|", keys)          # north is the second letter (Grid.SIDES: west, north, east, south)
         self.assertIn("s0r1:south|", keys)
@@ -813,7 +813,7 @@ class Ways(unittest.TestCase):
         self.assertNotIn("w:west|h0r0:east", head["edges"])                     # the world's face is not this frame's
         self.assertEqual(head["entrances"][key][2:4], ["door", ""])
         look = head["entrances"][key][4]                                         # FEAT.217: set flush, the leaf filling the plain wall's gap
-        self.assertEqual((look["frame"], look["leaf_size"]), ("flush", [2.0 * sf.PLANK_GAP, sf.PLANK_OVER]))
+        self.assertEqual((look["frame"], look["opening"]), ("flush", [round(2.0 * sf.PLANK_GAP, 3), round(sf.PLANK_OVER, 3)]))
         facts_of = head["kits"]["meshes"][ps[0].mesh]
         self.assertTrue(facts_of[sk.BOX] and facts_of["depth"] == sf.PLANK_WALL[0])
         self.assertNotIn(key, laid(*plank_frame(secret=True))[0]["result"]["pieces"])     # a secret is never framed (D4)
@@ -829,6 +829,7 @@ class Ways(unittest.TestCase):
         table, facts = plank_frame()
         bare = tk.stone("building", roofed=True)
         bare.pop("walls")
+        bare.pop("pack")        # no stated dungeon: no pack either (KitFace.face_pack())
         table["edges"][-1]["kit_b"] = bare
         with self.assertRaises(sk.NoKit):
             laid(table, facts)

@@ -13,7 +13,7 @@ The pass, in the design's order, on the edge table (data/world/edges.json.gz, ba
   4. enclose  an OPENING or DRAWN edge gets an enclosure kind (words, closure, the neighbouring courses, terrain) that runs the whole side to
               both corners, and joins the closed courses beside it; exactly one gap, the entrance
   5. enter    one entrance: plan point, width, type, profile, state (what hangs: closed, locked, secret, none), ornament, given from both faces
-              (the same world point); and its look (FEAT.217): frame, leaf, material, leaf_size, from the edge bake's door (side_frame.entrance_look())
+              (the same world point); and its look (FEAT.217): frame, leaf, material, opening, from the edge bake's door (side_frame.entrance_look())
 
 Everything is a function of its inputs and the edge key; no room, count or id is named. Deterministic: crc32 of the key, never random.
 A closed edge with no composition carries a reason code (REASONS); T5 of the design.
@@ -1209,7 +1209,7 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
 
 
 def with_look(e, rec, opening=None):
-    """`rec` with its entrance's look (FEAT.217): frame, leaf, material, leaf_size (and `opening`, a secret's found_leaf), from the edge bake's door
+    """`rec` with its entrance's look (FEAT.217): frame, leaf, material (and `opening`, a secret's found_leaf), from the edge bake's door
     of way `e` (DoorLook): side_kits.kit_look() for a way through a kit wall (`opening` a kept one: a refit, side_refit.py), side_frame.entrance_look()
     for the land's; a tree room's canopy gap frames nothing."""
     ent = rec.get("entrance")

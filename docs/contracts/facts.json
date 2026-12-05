@@ -480,7 +480,7 @@
   },
   {
    "id": "side.stretch_owner",
-   "sees": "which one key lays a stretch of a side's line where two or more keys stand on it (twins on one rectangle, two lone faces back to back, a room drawn inside another's rectangle, a frame's rest beside an edge, a town's ring on a side): one course a stretch, decided before laying on the keys' candidate stones (option (A), ADR 0234); a miniature or an instance (a space or place, with its logo or entrance front) behind a stretch always owns it, the room's wall kit, city_ring, a cave mouth or any other key yields to it; nothing laid is taken away",
+   "sees": "which one key lays a stretch of a side's line where two or more keys stand on it (twins on one rectangle, two lone faces back to back, a room drawn inside another's rectangle, a frame's rest beside an edge, a town's ring on a side): one course a stretch, decided before laying on the keys' candidate stones (option (A), ADR 0234); a miniature or an instance (a space or place, with its logo or entrance front) behind a stretch always owns it, the room's wall kit, city_ring, a cave mouth or any other key yields to it; a drawer outside the pass (a way-in or building model, an instance's icon, a gem: its held key, plan()'s `outside`) owns its stretch the same way; nothing laid is taken away",
    "stage": "3 bake Python",
    "owner": "bake/side_stretches.py:plan",
    "record": "data/world/side_pieces.bin#held",
@@ -590,7 +590,7 @@
   },
   {
    "id": "wall.wears",
-   "sees": "what a room's walls are built of: its kit, its look, whether a roof is over it, or a stated dungeon (FIX.793); and the piece in a way through them (KitFace.way_piece(), T2)",
+   "sees": "what a room's walls are built of: its kit, its look, whether a roof is over it, or a stated dungeon (FIX.793); the pack a face falls to where its kit has no piece (KitFace.face_pack(), the face's `pack`); and what stands in a way through them, piece and file (KitFace.doorway(), its file way_piece()'s: the edge's `doorway`, which the side stage and the room's own builders read as it is, r8a)",
    "stage": "4 bake Godot steps",
    "owner": "src/shared/rooms/kit_face.gd:room_kit",
    "record": "data/world/edges.json.gz",
@@ -601,49 +601,36 @@
     "src/runtime/rooms/map_room_view.gd",
     "src/runtime/rooms/room_materials.gd",
     "src/runtime/rooms/way_openings.gd",
-    "src/runtime/world/kit_warmer.gd"
+    "src/runtime/world/kit_warmer.gd",
+    "src/shared/rooms/edge_way.gd"
    ],
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "return \"%s/%s\" % \\(PACKS\\[family\\], module\\)",
-     "paths": [
-      "bake/*.py"
-     ],
-     "allow": [],
-     "known": [],
-     "removed_by": "FIX.793 S2b"
-    },
-    {
-     "pattern": "\"%s/gate\" % PACKS\\[",
-     "paths": [
-      "bake/*.py"
-     ],
-     "allow": [],
-     "known": [],
-     "removed_by": "FIX.793 T2: a way's doorway file is KitFace.way_piece()'s (the edge's doorway `file` and `arch`)"
-    },
-    {
-     "pattern": "\"%s/%s\" % \\[str\\(CaveRule\\.FAMILIES",
-     "paths": [
-      "src/shared/rooms/*.gd"
-     ],
-     "allow": [],
-     "known": [],
-     "removed_by": "FIX.793 T2: KitFace.doorway()'s family pack default"
-    },
-    {
-     "pattern": "CaveKit\\.mouth_piece\\(",
+     "pattern": "^[^#]*\\b(KitFace|CaveKit)\\.(way_piece|doorway|mouth_piece)\\(",
      "paths": [
       "src/*.gd",
       "bake/*.gd"
      ],
      "allow": [],
      "known": [],
-     "removed_by": "w7a (FIX.793): a mouth's piece is KitFace.mouth_piece(), its file KitFace.way_piece()'s"
+     "removed_by": "r8a (FIX.793): the piece in a way and its file are chosen by KitFace.doorway() alone; the room's builders read the edge's doorway (MapRoomView.side_doorway(), KitFace.climb_doorway()), never ask the chooser for a piece of their own"
     },
     {
-     "pattern": "\\\"gate_rock\\\" if ResourceLoader\\.exists",
+     "pattern": "^[^#]*(%s/gate|\\+ *[\\\"']/gate|WAY_FILES\\[)",
+     "paths": [
+      "bake/*.py",
+      "src/*.gd",
+      "bake/*.gd"
+     ],
+     "allow": [
+      "src/shared/rooms/kit_face.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.793 T2 / w7a / r8a: a way piece's file made outside KitFace.way_piece() (a pack's gate, a look's gate chosen by the reader: side_kits.door_mesh())"
+    },
+    {
+     "pattern": "^[^#]*ResourceLoader\\.exists\\(CaveRule\\.ROOT",
      "paths": [
       "src/*.gd",
       "bake/*.gd"
@@ -652,28 +639,54 @@
       "src/shared/rooms/kit_face.gd"
      ],
      "known": [],
-     "removed_by": "w7a (FIX.793): the mouth rule (the rock's hole where the family's pack has one) is KitFace.mouth_piece() alone"
+     "removed_by": "w7a (FIX.793): the mouth rule and a pack's way piece (the family's pack has the file) are KitFace's alone"
     },
     {
-     "pattern": "side_kits\\[side\\] if \\(door",
+     "pattern": "^[^#]*CaveRule\\.FAMILIES(\\[|\\.get\\()",
      "paths": [
-      "src/*.gd"
+      "src/*.gd",
+      "bake/*.gd"
      ],
-     "allow": [],
+     "allow": [
+      "src/shared/rooms/kit_face.gd"
+     ],
      "known": [],
-     "removed_by": "w7a (FIX.793): the room's own kit doorway took the side's kit and the family's pack; it reads KitFace.way_piece() (CaveKit.way_source())"
+     "removed_by": "FIX.793 T2 / r8a: a pack picked by family outside KitFace (face_pack(), mouth_piece(), way_piece())"
     },
     {
-     "pattern": "way\\[\\\"doorway\\\"\\] = \\{",
+     "pattern": "^[^#]*return .*PACKS\\[(fam|family)\\b",
      "paths": [
       "bake/*.py"
      ],
      "allow": [],
      "known": [],
-     "removed_by": "w7a (FIX.793): side_compose.void_way() made up a void way's doorway with no arch; KitFace.annotate() decides it"
+     "removed_by": "FIX.793 S2b / r8a: a face's module from the side's family's pack; own_module() reads the face's `pack` (KitFace.face_pack())"
     },
     {
-     "pattern": "\\bsk\\.use\\(|side_kits\\.use\\(",
+     "pattern": "^[^#]*(\\.update\\(piece=|\\[[\\\"']piece[\\\"']\\] *= *[\\\"']gate)",
+     "paths": [
+      "bake/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "r8a (FIX.793): side_kits.doorless() set the doorway's piece again in another order than KitFace.doorway()"
+    },
+    {
+     "pattern": "^[^#]*\\[[\\\"']doorway[\\\"']\\] *= *(\\{|dict\\()",
+     "paths": [
+      "bake/*.py",
+      "src/*.gd"
+     ],
+     "allow": [
+      "src/shared/rooms/kit_face.gd"
+     ],
+     "known": [
+      "bake/gem_fronts.py"
+     ],
+     "removed_by": "w7a / r8a (FIX.793): a doorway written after the edge bake (side_compose.void_way() made one up; gem_fronts.fronted() still blanks a gem-fronted way's: a follow-up moves that rule into KitFace.doorway())"
+    },
+    {
+     "pattern": "^[^#]*\\bsk\\.use\\(|side_kits\\.use\\(",
      "paths": [
       "bake/*.py"
      ],
@@ -682,15 +695,6 @@
      ],
      "known": [],
      "removed_by": "w7a (FIX.793): the kit table is kept by the one edge loader (coarse_bodies.read_edges()), never by a stage after the plan"
-    },
-    {
-     "pattern": "not way\\[\\\"file\\\"\\]\\.startswith\\(WALLKITS\\)",
-     "paths": [
-      "bake/*.py"
-     ],
-     "allow": [],
-     "known": [],
-     "removed_by": "w7a (FIX.793): side_kits.door_mesh() chose a look over the doorway's file; the look is KitFace.way_piece()'s answer"
     }
    ],
    "guards": [
@@ -2073,27 +2077,27 @@
    "state": "settled"
   },
   {
-  "id": "figure.model",
-  "sees": "which model a mob or notable is drawn with: the model made for it where data/mobs/made_for.json binds it (before any hand model, notable model, name match, archetype pool or zone model; the generic body with one warning when the file does not load), else the hand's, the notable's or the catalogue's choice (FEAT.507)",
-  "stage": "game runtime",
-  "owner": "src/runtime/data/made_for.gd:bind",
-  "record": "data/mobs/made_for.json (bindings, waiting); data/mobs/mobs.json and data/mobs/notables.json name no model for a bound key",
-  "readers": [
-   "src/runtime/session/mob_database.gd",
-   "src/runtime/features/notable_mobs.gd",
-   "src/runtime/world/room_occupants_bodies.gd",
-   "tools/model_coverage.gd"
-  ],
-  "mirrors": [],
-  "forbid": [],
-  "guards": [
-   "tests/made_for_smoke.gd",
-   "tests/test_made_for.py"
-  ],
-  "drawn_check": "tests/made_for_smoke.gd (each bound mob and notable built through RoomOccupantsBodies.appearance_for(), the game's own path, is drawn with exactly its bound model; a missing file gives the generic body)",
-  "ticket": "FEAT.507",
-  "state": "settled"
- },
+   "id": "figure.model",
+   "sees": "which model a mob or notable is drawn with: the model made for it where data/mobs/made_for.json binds it (before any hand model, notable model, name match, archetype pool or zone model; the generic body with one warning when the file does not load), else the hand's, the notable's or the catalogue's choice (FEAT.507)",
+   "stage": "game runtime",
+   "owner": "src/runtime/data/made_for.gd:bind",
+   "record": "data/mobs/made_for.json (bindings, waiting); data/mobs/mobs.json and data/mobs/notables.json name no model for a bound key",
+   "readers": [
+    "src/runtime/session/mob_database.gd",
+    "src/runtime/features/notable_mobs.gd",
+    "src/runtime/world/room_occupants_bodies.gd",
+    "tools/model_coverage.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/made_for_smoke.gd",
+    "tests/test_made_for.py"
+   ],
+   "drawn_check": "tests/made_for_smoke.gd (each bound mob and notable built through RoomOccupantsBodies.appearance_for(), the game's own path, is drawn with exactly its bound model; a missing file gives the generic body)",
+   "ticket": "FEAT.507",
+   "state": "settled"
+  },
   {
    "id": "room.water",
    "sees": "whether a room is water, and which kind: still, deep, wadeable, under (S3)",
@@ -4100,6 +4104,95 @@
    "drawn_check": "tests/bank_storey_smoke.gd (in the game: from every room of open water its banks are in window_rooms() and drawn, the distant map at the banks' level)",
    "ticket": "FIX.908",
    "state": "settled"
+  },
+  {
+   "id": "way.side_opening",
+   "sees": "the opening a way's doorway piece cuts in a side (its width, its height, arched, square or open to the top), and the way's window, its leaf's size and its leaf's shape, which are fitted to it: the door fits the opening (a way with no doorway piece: the cut the side stage made, its gap's width and its frame's or its wall's height; FIX.922; MAPEDIT.1358, the player: \"the door does not quite fit the opening\")",
+   "stage": "4 bake Godot steps",
+   "owner": "src/shared/rooms/way_opening.gd:of",
+   "record": "data/world/edges.json.gz (edges[].doorway.opening, written by KitFace.doorway() beside a doorway piece, measured in data/doorway_openings.json by tools/doorway_openings.py); data/world/ways.json.gz#sides rows' `opening`, window and leaf.size: WaySides.row() from the edge's, or for a way with no piece bake/side_pieces.py:cut_of() (the side stage's cut, its entrance row) written by bake/way_records.py:set_walls; the owner for a way with no doorway piece is bake/side_pieces.py:cut_of() (a disjoint domain: only where the edge has no opening; accepted in the 2026-12-05 Fable review, F7)",
+   "readers": [
+    "bake/side_kits.py",
+    "bake/side_pieces.py",
+    "bake/steps/bake_edges.gd",
+    "bake/way_records.py",
+    "src/runtime/rooms/door_arch.gd",
+    "src/runtime/rooms/portal_icon.gd",
+    "src/runtime/rooms/wall_pieces.gd",
+    "src/runtime/rooms/way_looks/way_looks.gd",
+    "src/runtime/rooms/way_openings.gd",
+    "src/shared/rooms/kit_face.gd",
+    "src/shared/rooms/way_sides.gd",
+    "tools/door_fit.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^[^#]*\\b(GATE_CLEAR|ROCK_CLEAR)\\s*=",
+     "paths": [
+      "bake/*.py",
+      "tools/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.922: bake/side_kits.py sized a kit leaf from its own copy of CaveKit's clear numbers; it reads the edge's doorway.opening"
+    },
+    {
+     "pattern": "^[^#]*\\bdoor_window\\(",
+     "paths": [
+      "src/**/*.gd",
+      "bake/**/*.gd"
+     ],
+     "allow": [
+      "src/shared/rooms/way_sides.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.922: the folk's door sizes a window only where no doorway piece cuts one (WaySides.row())"
+    },
+    {
+     "pattern": "^[^#]*(WallKitRule\\.gate_clear\\(|CaveKit\\.clear_of\\(|CaveKit\\.(ROCK_)?GATE_(CLEAR_HALF|CLEAR_TOP|HALF_DEPTH|LEAF_TOP)|\"gate_clear\")",
+     "paths": [
+      "src/**/*.gd",
+      "tests/*.gd",
+      "tools/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.922 slice 2: the named clear numbers (CaveKit's, the kits' gate_clear) are gone; a leaf's clear is WayOpening's (the row's opening, DoorArch.attach() by the piece's file) or the piece's own measured opening (WayLid.shut_clear())"
+    },
+    {
+     "pattern": "^[^#]*[\"']leaf_size[\"']",
+     "paths": [
+      "bake/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.922 slice 2: the side stage's own leaf size in the entrances header (side_frame.fitted(), LEAF_SIDES/LEAF_UNDER), read by no drawer; the header carries the cut (`opening`), the way's opening"
+    },
+    {
+     "pattern": "^[^#]*(\"gate\"\\s*:\\s*\"[^\"]*wallkits/|\"[a-z_]+\"\\s*:\\s*\"[^\"]*wallkits/[a-z_]+/gate\")",
+     "paths": [
+      "src/**/*.gd",
+      "bake/**/*.gd",
+      "bake/*.py",
+      "tools/*.py"
+     ],
+     "allow": [
+      "src/shared/rooms/way_opening.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.922 review F1: WallPieces.MODELS kept its own list of the looks whose doorway is a model and went out of step with WayOpening.LOOK_MODELS (the Cloak Room's rough gate sized as the built one); WayOpening.LOOK_MODELS is the one list, WallPieces.model() reads WayOpening.look_gate()"
+    }
+   ],
+   "guards": [
+    "tests/test_door_fit.py",
+    "tests/way_sides_smoke.gd",
+    "tests/test_side_kits.py",
+    "tests/doorway_openings_smoke.gd"
+   ],
+   "drawn_check": "tests/test_door_fit.py Ratchet: tools/door_fit.py misfits() on the shipped rows (each drawn leaf's size and shape against its edge's doorway.opening), under tests/door_fit_ratchet.json (only falls)",
+   "ticket": "FIX.922 (slice 1: the owner, the doorway pieces; slice 2: a way with no piece, the side's cut; the named clear numbers and the header's leaf_size deleted)",
+   "state": "open"
   },
   {
    "id": "light.cave_dark",

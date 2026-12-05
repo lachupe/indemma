@@ -88,6 +88,11 @@ var bent: bool = false
 var loop: bool = false
 var unmapped: bool = false
 var also: PackedStringArray = []
+## r8a (FIX.793): the kit facts KitFace.annotate() gave the edge (KitFace.ANNOTATED: its faces' `kit_a`/`kit_b`, its `side_kit`, the `doorway`
+## that stands in its way through), and whether they are given (`annotated`): a baked file's edge carries the edge bake's (from_dict()); a
+## record made live gets them once from KitFace.side_record(). Read by KitFace.side_record() alone, never decided again.
+var kit_facts: Dictionary = {}
+var annotated: bool = false
 
 ## -- The kind (borders design §1, slice P1.1) --------------------------------------------------------------------------------
 ## The one function that says what a side is, in the design's order, the first that holds winning. Pure: it reads a plain
@@ -179,6 +184,11 @@ static func from_dict(data: Dictionary) -> EdgeWay:
 	edge.loop = bool(data.get("loop", false))
 	edge.unmapped = bool(data.get("unmapped", false))
 	edge.also = PackedStringArray(data.get("also", []))
+	# The edge bake annotated every edge it wrote (bake/steps/bake_edges.gd, a patch's too): its kit facts are the record's, read as they are.
+	for field: String in KitFace.ANNOTATED:
+		if data.has(field):
+			edge.kit_facts[field] = data[field]
+	edge.annotated = true
 	return edge
 
 ## The room face `id`'s exit on this record leads to ("" for none): `b` of a pair whose face a is `id` and leads there, `a` of one whose face b

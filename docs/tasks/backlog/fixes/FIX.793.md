@@ -318,6 +318,27 @@ Slice T2-doorway (worker, 2026-12-04, fix/stretch-table-793): no fallback kit in
   side_compose never calls sk.use() (record() l.299 `ruined in TABLE` is empty in the plan too); void_way() gives a void way's
   doorway no `arch` (it stays a gap); the game's own kit doorways (map_room_view.gd, cave_kit.gd mouth_piece()) for kit_client sides.
 
+Slice r7 (worker, 2026-12-05, wide7/cities-stretch): drawers outside the pass own their stretch in plan().
+- r6's finding re-measured (tools/place_walls_census.py --stretches, new held_shared()/shared_holds(): keys held for a drawer outside the
+  pass whose stretch another key's closing pieces stand on, drawn together): not doubles. All 29 `miniature` cases were the in-place
+  miniature's OWN sides laying its land side's line (105495 S held for the miniature, 105510/105511 north its own rooms: the hold's taker in
+  the pass; two pass keys on one line are two_key_census()'s). All 11 `model` cases were two decks apart (6563 deck 2 over 6561 deck 1,
+  96013 over 15690, 101674|101675 vs 101676): two storeys keep their own walls. With the bake's drawn_together(): 0.
+- The source all the same: held keys never entered plan(), so nothing made the owner rule hold for them. side_stretches.plan() takes
+  `outside` (side_pieces.OUTSIDE_HELD: a way-in or building model, an instance's icon, a gem; and the city's own lines, CITY_DRAWN /
+  CITY_LINES, closed/void/opening, never a drawn portal into a space): they own their whole stretch before any key of the pass;
+  outside_of() names the drawer. owners_before() feeds them; a key that ceded its whole line to one is held with the drawer's reason (or
+  listed in the header's `city`), result `handed` {key: drawer}, proven by the drawer's row (unproven_holds()); spans an outside drawer
+  owns leave the pass's T0 unclosed(); a way keeps its own opening's stretch (its frame, its leaf's seat: FIX.907; first trial put
+  113317 north's leaf seat unlaid, T8 1, fixed).
+- Measured (side stage on a world copy, storage scratch w7b, before = b77202eee): two-key census unchanged (9013 positions, double 0,
+  one_floor 9); held_shared 0 -> 0 (land frame); 5 kit sides now handed to the city's own lines (113253 E, 119394 W, 119462 N, 119463 W,
+  119755 S: kit_wall 19626 -> 19621, unchecked by eye); T0-T10 0, failures 0, holds unproven 4 -> 4, leaf seats unseated 0 -> 0.
+- Tests: tests/test_side_stretches.py Outside (made rooms: an outside drawer owns before a kit wall, only its own stretch, rooms apart keep
+  theirs, shared_holds() finds a course on an outside drawer's stretch and hands a miniature's land side to the pass).
+- Not done: the remaining deciders as views (prepare()'s `seated`/`interface`/`city` skips, run()'s inline `land` set, side_frames'
+  drop_keys()/`beside`, side_kits.lay()'s over/twin ways); held_shared reads the land frame only (frames' stones are in their own rooms).
+
 Slice w7a (Cities worker, 2026-12-05, wide7/cities-ways): KitFace.way_piece() the only chooser of a way's doorway/mouth file.
 - The game's own kit doorways (kit_client sides): MapRoomView.build_cave_boundary()'s arch/mouth, open_arch_kit() and WayOpenings.doorway_piece()/
   plan() read way_piece() on the side's annotated edge record (KitFace.side_record(): the EdgeWays record, annotate()d as the edge bake does)
@@ -333,6 +354,44 @@ Slice w7a (Cities worker, 2026-12-05, wide7/cities-ways): KitFace.way_piece() th
 - Not copies (left): RoomArches' words' arch (edge.arch; CaveKit.mesh(piece, "worked", "") is the dungeon gate for a kit-less stated arch),
   PortalIcon's own arch, legend_house (no doorway segment). Runtime walls still take the family's pack and are dressed (walls, not ways).
 - Needs the edge bake (kit_face.gd) for the void doorways; an edge file baked before it gives a void way no doorway (kit_edge() then lays none).
+
+Slice r8a (Cities worker, 2026-12-05, wide8/cities-ways): the Fable review's follow-ups 1, 2, 3, 8 (storage/coordinator/FABLE-REVIEW-fixes-1205.md §1).
+- (1) KitFace.doorway() decides the doorless arch alone: a doorway prop with no door is a bare gap first (before a mouth and an open archway, the
+  order the bake laid through doorless()); bake/side_kits.py doorless() returns the edge's doorway as it is (no arch branch, no fallback for old
+  edge files). tests: test_side_kit_t2.py DoorlessReadsTheEdge (every case), edge_kinds_smoke.gd doorway_owner() (the decisions).
+- (2) The game reads the baked annotation: EdgeWay.from_dict() keeps KitFace.ANNOTATED (`kit_facts`, `doorway` above all); KitFace.side_record()
+  reads it as it is. A record made live (overlay stamp moved by a hand edit or a find; a made map with no table) is annotated once per edge object
+  (its facts must follow the live overlay; memo on the object). MapRoomView.side_record() keeps it per side for the build; way_answer() and
+  open_arch_kit() are deleted (were up to 3 full two-face evaluations a side, uncached).
+- (3) One chooser of the piece: build_cave_boundary() stands the edge's doorway (MapRoomView.side_doorway()); CaveKit.segments(opening, piece, wide)
+  only lays the side out round it; a way that climbs through a kit wall takes KitFace.climb_doorway() (doorway() as a mouth with no door or prop);
+  doorway() returns `of` (the piece whose file it is) and a file for "client". The room's own kit sides now stand what the bake stands (an open way
+  through an elven kit: its archway, as the bake has; no more RoomArches.elven_open() gate in the room's builder). WayOpenings.choose() stays: it
+  picks the way kit's piece (way_arch, way_mouth...) for a wall with NO kit, a different fact. door_mesh() chose the look's face again (cave,
+  building first) where way_piece() took face a: deleted; way_piece() orders faces by cause (KitFace.by_cause()).
+- (8) One pack rule: KitFace.face_pack(); annotate() writes each face's `pack`; way_piece() asks face_pack(); side_kits.own_module() reads the face's
+  `pack`, else the kit's base pack (the kit's stand-in for a slot it lacks), else NoKit.
+- Forbids by shape in facts.json wall.wears only (OTHER_COPIES deleted from the test: one list, tests/test_fact_owners.py holds it), each code-only
+  (`^[^#]*`): KitFace/CaveKit .way_piece/.doorway/.mouth_piece( outside kit_face.gd, a gate file built (`%s/gate`, `+ "/gate"`, WAY_FILES[),
+  ResourceLoader.exists(CaveRule.ROOT, CaveRule.FAMILIES[ / .get(, `return ... PACKS[family]`, `.update(piece=`, a doorway written after the edge
+  bake (known: bake/gem_fronts.py blanks a gem-fronted way's doorway: a follow-up moves that rule into doorway()), sk.use(.
+- Needs the edge bake: an edges file baked before r8a has no face `pack` (own_module() stops on a pack-less worked face with no kit) and no
+  doorway `of` (the room's kit sides then stand no arch).
+- Left (ticket-worthy): KitFace.doorway() stands the kit's arch in every open way through an elven kit (S4b B11b) while DoorLook.elven_open() (the
+  user's Q3 rule: none over water, where the words say "open to", on a wide street, outside a city only an exit's) decides edge.arch: two rules
+  on whether an elven open way has its archway.
+- r8b (same branch): the elven archway has one decider, the user's rule. KitFace.doorway() stands an open way's `gate_open` only where the edge's
+  `arch` is "elven_open" (EdgeWays.lay_looks(): DoorLook.elven_open(), with its exceptions: water, words that say the side is open, a wide
+  street, outside a city a way that is no exit's); elsewhere a kit whose doorway stands open leaves a bare gap (no B11b arch). The edge's arch
+  and its doorway agree by construction (edge_kinds_smoke.gd elven_arch_owner(): each exception, no arch). Look change: elven open ways the
+  rule excludes lose the archway the bake stood there. room_arches.gd's stale open_arch_kit() comment fixed.
+- r8b, not done: gem_fronts.fronted()'s doorway blanking cannot move into doorway() as asked without a stage change. The edge bake (GD,
+  bake_edges.gd) runs before the surface stage; which ways a gem fronts comes from the hand gem rows resolved in Python (socket_bed.resolve():
+  rooms on the map, the piece's gem block) and is undone after the fit check (gem_fronts.after_fit()/restore(), FAILED_KEEPS_OLD), both after
+  the edge bake. Options for a design call: (a) a GD reader of the resolved gem rows in the edge bake (a mirror of resolve(), plus a
+  fit-check flag the edge bake cannot know); (b) doorway() reads a `portal.gem` mark and the Python stage only marks, but then the doorway in
+  the file is stale until a reader asks again (readers decide again); (c) keep gem_fronts as the one post-bake writer, documented as the
+  doorway's second stage (its known copy in wall.wears stays).
 
 ## Decisions
 
