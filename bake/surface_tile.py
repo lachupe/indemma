@@ -15,6 +15,7 @@ from bake.surface_blades import unblade
 from bake.surface_recipe import BLADE_DROP
 from bake.surface_math import blur, circle_extreme, nearest_value
 from bake.surface_recipe import COVER_OVER_COR, COVER_RISE, COVER_RISE_COR, SADDLE_BLUR, SADDLE_REACH, SADDLE_T, SADDLE_W
+from bake.surface_pieces import unwrap
 from bake.surface_solve import quick_solve, release_solve
 from bake.surface_window import raster_areas, raster_corridors, raster_cuts, raster_plates, raster_summits, tension_window, window_B
 
@@ -67,7 +68,7 @@ def tile_digest(C, win, idx, B, mode, wet=None, T=None):
 
 def tile_job(job):
     """job: (ty, tx, (y0, y1, x0, x1) window, {kind: [indices]}, mode). Returns (ty, tx, window, h float32, ch, cv, stats).
-    With C.kept_tiles ({key: piece bytes}, surface_bake.tile_pieces()) a release tile's stats carry its inputs' `digest` and `cached`."""
+    With C.kept_tiles ({key: piece bytes}, surface_bake.solve_all()) a release tile's stats carry its inputs' `digest` and `cached`."""
     C = ctx.fork_context()                  # a pool job: the context its forked process inherited
     ty, tx, win, idx, mode = job
     y0, y1, x0, x1 = win
@@ -80,13 +81,13 @@ def tile_job(job):
     kept = getattr(C, "kept_tiles", None)
     if kept is not None and mode == "release":
         # FEAT.517 B1: the tile is a piece of the store (kind surface_tile, key "ty/tx"), stamped with the hash of everything it reads
-        # (tile_digest()); a tile whose inputs hash the same is read back, any other is solved. A piece hash, never a tolerance or an area.
+        # (tile_digest(), bake/surface_pieces.py); a tile whose inputs hash the same is read back, any other is solved. A piece hash, never a tolerance or an area.
         digest = tile_digest(C, win, idx, B, mode, wet, T)
-        data = kept.get(tile_key(ty, tx))
+        data = unwrap(kept.get(tile_key(ty, tx)), digest)
         if data is not None:
             got = decode_tile(data)
-            if got is not None and got[0] == digest and got[1] == tuple(win) and got[2].shape == (H, W):
-                return ty, tx, win, got[2], got[3], got[4], {"tile": [ty, tx], "points": H * W, "cached": True, "digest": digest,
+            if got[0] == tuple(win) and got[1].shape == (H, W):
+                return ty, tx, win, got[1], got[2], got[3], {"tile": [ty, tx], "points": H * W, "cached": True, "digest": digest,
                                                              "seconds": round(time.time() - t_start, 2)}
     if getattr(C, "cache_dir", None) and mode == "quick":
         digest = tile_digest(C, win, idx, B, mode, wet, T)
@@ -224,39 +225,28 @@ def tile_job(job):
 
 
 # =============================================================================================================================
-# The tile as a piece (FEAT.517 B1): the store's kind surface_tile, owned by the step surface_tiles
+# The tile as a piece (FEAT.517 B1, bake/surface_pieces.py): kind TILE, key "ty/tx", wrapped with tile_digest()
 # =============================================================================================================================
-KIND = "surface_tile"
-STEP = "surface_tiles"
-_MAGIC = b"surface-tile-1\0"
-
-
 def tile_key(ty, tx):
     return "%d/%d" % (ty, tx)
 
 
-def encode_tile(digest, win, h, ch, cv):
-    """A solved tile's piece bytes: the hash of its inputs (64 hex), its window, then h (float32), ch and cv (bool) raw, little-endian.
-    The same tile is the same bytes (no zip, no time)."""
+def encode_tile(win, h, ch, cv):
+    """A solved tile's result bytes: its window, then h (float32), ch and cv (bool) raw, little-endian; the same tile is the same bytes."""
     y0, y1, x0, x1 = (int(v) for v in win)
     head = np.array([y0, y1, x0, x1, ch.shape[0], ch.shape[1], cv.shape[0], cv.shape[1]], "<i8").tobytes()
-    return b"".join((_MAGIC, digest.encode("ascii"), head, np.ascontiguousarray(h, "<f4").tobytes(),
-                     np.ascontiguousarray(ch, bool).tobytes(), np.ascontiguousarray(cv, bool).tobytes()))
+    return b"".join((head, np.ascontiguousarray(h, "<f4").tobytes(), np.ascontiguousarray(ch, bool).tobytes(),
+                     np.ascontiguousarray(cv, bool).tobytes()))
 
 
 def decode_tile(data):
-    """(digest, window, h, ch, cv) of encode_tile()'s bytes; None for other bytes."""
-    if not data.startswith(_MAGIC):
-        return None
-    at = len(_MAGIC)
-    digest = data[at:at + 64].decode("ascii")
-    at += 64
-    y0, y1, x0, x1, chr_, chc, cvr, cvc = (int(v) for v in np.frombuffer(data, "<i8", 8, at))
-    at += 64
+    """(window, h, ch, cv) of encode_tile()'s bytes."""
+    y0, y1, x0, x1, chr_, chc, cvr, cvc = (int(v) for v in np.frombuffer(data, "<i8", 8, 0))
+    at = 64
     H, W = y1 - y0, x1 - x0
     h = np.frombuffer(data, "<f4", H * W, at).reshape(H, W).astype(np.float32)
     at += 4 * H * W
     ch = np.frombuffer(data, bool, chr_ * chc, at).reshape(chr_, chc).copy()
     at += chr_ * chc
     cv = np.frombuffer(data, bool, cvr * cvc, at).reshape(cvr, cvc).copy()
-    return digest, (y0, y1, x0, x1), h, ch, cv
+    return (y0, y1, x0, x1), h, ch, cv

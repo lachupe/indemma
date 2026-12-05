@@ -72,7 +72,8 @@ from bake.surface_blades import (BLADE_BANK, BLADE_PLATE_SKIRT, BLADE_WALK_SKIRT
                                  GLOBAL_BLADE_WIDTH, NOTCH_BACK, NOTCH_FLAT, NOTCH_OUT, NOTCH_SIDE, NOTCH_UNDER,
                                  NOTCH_WALL, WATER_FIN_DROP, _keep_job, blade_skirt, crag_all, held_points, notch_ledges, unblade,
                                  unblade_all)
-from bake.surface_tile import KIND as TILE_KIND, STEP as TILE_STEP, VERSION, encode_tile, tile_digest, tile_job, tile_key  # noqa: E402,F401
+from bake.surface_tile import VERSION, encode_tile, tile_digest, tile_job, tile_key  # noqa: E402,F401
+from bake import surface_pieces  # noqa: E402
 from bake.surface_rivers import _drain_bump, drain_flows, finish_rivers, held_skirt  # noqa: E402,F401
 from bake.surface_borders import (BORDER_BED, BORDER_CLEAR, BORDER_CODES, BORDER_HW_MAX, BORDER_HW_MIN, BORDER_KIND,  # noqa: E402,F401
                                   BORDER_OFF_LINE, BORDER_RAMP, BORDER_RANK, BORDER_WANDER, BORDER_WATER_BERTH, BORDER_WET,
@@ -402,8 +403,9 @@ def build_constraints(inputs, workers, say, caller=None):
     return C
 
 
-def solve_all(C, inputs, mode, workers, say, tiles=None):
-    """Runs the tiles and blends them; returns (h float32 rows x columns, cut bits uint8, stats)."""
+def solve_all(C, inputs, mode, workers, say, tiles=None, pieces=None):
+    """Runs the tiles and blends them; returns (h float32 rows x columns, cut bits uint8, stats). `pieces` (surface_pieces.Pieces, release):
+    a tile whose inputs hash is its piece's is read back, every other is solved and put (FEAT.517 B1)."""
     old = inputs["fine_old"]
     acc = np.zeros((C.rows, C.columns), np.float32)
     wsum = np.zeros((C.rows, C.columns), np.float32)
@@ -416,12 +418,14 @@ def solve_all(C, inputs, mode, workers, say, tiles=None):
     stats = []
     t = time.time()
     done = 0
-    solved = {} if getattr(C, "kept_tiles", None) is not None else None
+    C.kept_tiles = pieces.kept(surface_pieces.TILE) if pieces is not None and mode == "release" else None    # (read before the pool forks)
+    solved = 0
     with _pool(workers) as pool:
         for ty, tx, win, h, ch, cv, st in pool.imap(tile_job, jobs, chunksize=1):
             digest = st.pop("digest", None)
-            if solved is not None and digest is not None and not st.get("cached"):
-                solved[tile_key(ty, tx)] = encode_tile(digest, win, h, ch, cv)
+            if C.kept_tiles is not None and digest is not None:
+                solved += 0 if st.get("cached") else 1
+                pieces.put(surface_pieces.TILE, tile_key(ty, tx), surface_pieces.wrap(digest, encode_tile(win, h, ch, cv)))
             y0, y1, x0, x1 = win
             w = tile_weight(C, win, ty, tx).astype(np.float32)
             acc[y0:y1, x0:x1] += w * h
@@ -442,39 +446,16 @@ def solve_all(C, inputs, mode, workers, say, tiles=None):
     out = np.where(wsum >= 1.0 - 1e-6, acc / np.maximum(wsum, 1e-9), acc + (1.0 - wsum) * old.astype(np.float32))
     out = np.where(touched, out, old.astype(np.float32))
     cut_fractions(C, cutbits)
-    C.solved_tiles = solved
+    if C.kept_tiles is not None:
+        say("  surface: %d of %d tiles solved, %d read back as pieces" % (solved, len(jobs), len(jobs) - solved))
+    C.kept_tiles = None                     # (the surface's resume state keeps no pieces)
     return out.astype(np.float32), cutbits, stats
-
-
-def tile_pieces(C, store=None):
-    """FEAT.517 B1: the release tiles as pieces of the store (bake/dirty.py; kind surface_tile, key "ty/tx", owned by the step surface_tiles).
-    Reads every kept tile into C.kept_tiles before the pool forks (tile_job() compares a piece's inputs hash with its own). Returns the Dirty
-    that put_tile_pieces() ends."""
-    from bake.dirty import Dirty
-    d = Dirty(TILE_STEP, [], store=store)
-    C.kept_tiles = d.all_bytes(TILE_KIND)
-    return d
-
-
-def put_tile_pieces(C, d, say):
-    """The tiles solved this time put as pieces, the pieces of tiles no longer active removed, in one transaction; C's piece fields
-    cleared (the surface's resume state keeps no tiles)."""
-    active = {tile_key(ty, tx) for ty, tx in C.active}
-    for key, data in sorted((C.solved_tiles or {}).items()):
-        d.put(TILE_KIND, key, data)
-    for key in sorted(set(C.kept_tiles) - active):
-        d.remove(TILE_KIND, key)
-    counts = d.done()
-    d.close()
-    say("  surface: %d of %d tiles solved, %d read back as pieces (store: %d changed, %d same, %d removed)" % (
-        len(C.solved_tiles or {}), len(C.active), len(C.active) - len(C.solved_tiles or {}), counts["changed"], counts["same"], counts["removed"]))
-    C.kept_tiles, C.solved_tiles = None, None
 
 
 def keep_tiles(C, inputs, keep, say):
     """FEAT.163 step 3: `keep` = {"dir": where this bake's rooms.json is kept, "from": the previous bake's (or None), "bake": the previous
     bake folder (heights.json, water.json), "touched"}. Writes the area the hand's height edit touched (bake/touched.py) for the planes stage.
-    Which surface tiles are solved is no longer this area's: each tile is a piece read back when its inputs hash the same (tile_pieces())."""
+    Which surface tiles are solved is no longer this area's: each tile is a piece read back when its inputs hash the same (surface_pieces)."""
     import json
     # the rooms as this surface reads them (floor, core: the room-heights solve's, before the planes stage moves them), kept for the next
     # bake to tell the touched rooms by: like against like, never against the planes' final floors (heights.json)
@@ -542,18 +523,16 @@ def before_notch(inputs, mode, workers, say, tiles, cache, keep=None):
     if keep:
         keep_tiles(C, inputs, keep, say)
         if mode == "release":
-            pieces = tile_pieces(C)
+            pieces = surface_pieces.Pieces(keep.get("store"))       # (a test names its store; a bake the checkout's)
     timing = dict(C.timing)
     timing["keep_tiles"] = round(time.time() - t_keep, 1)
     laps.lap("keep_tiles")
     t = time.time()
-    h, cutbits, stats = solve_all(C, inputs, mode, workers, say, tiles)
-    if pieces is not None:
-        put_tile_pieces(C, pieces, say)
+    h, cutbits, stats = solve_all(C, inputs, mode, workers, say, tiles, pieces)
     timing["solve"] = round(time.time() - t, 1)
     laps.lap("solve")
     trace(say, "solve", h)
-    borders = border_relief(C, h, cutbits, pairs, workers, say)
+    borders = border_relief(C, h, cutbits, pairs, workers, say, pieces)
     trace(say, "borders", h)
     timing["borders"] = borders["seconds"]
     laps.lap("borders")
@@ -582,9 +561,11 @@ def before_notch(inputs, mode, workers, say, tiles, cache, keep=None):
         for r_ in doc_w.get("reaches", []):
             levels_arr[r_["id"]] = r_["level"]
     held = held_points(C, workers)
-    crag_all(C, h, water.get("label"), cutbits, held, say)
+    crag_all(C, h, water.get("label"), cutbits, held, say, pieces)
     trace(say, "crags", h)
-    unblade_all(C, h, water.get("label"), levels_arr, workers, say, keep=held)
+    unblade_all(C, h, water.get("label"), levels_arr, workers, say, keep=held, pieces=pieces)
+    if pieces is not None:
+        pieces.done(say)
     timing["crags, unblade"] = round(time.time() - t, 1)
     laps.lap("crags, unblade")
     return {"cpu": laps.cpu, "h": h, "cutbits": cutbits, "stats": stats, "pairs": pairs, "borders": borders, "rivers_report": rivers_report,
