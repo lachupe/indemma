@@ -326,24 +326,24 @@ static func warm() -> float:
 	var sum: float = 0.0
 	var flat := PackedFloat32Array()
 	var hills := PackedFloat32Array()
-	hills.resize(TerrainFacts.LIFT_AT + 10)
+	hills.resize(ReliefMaths.LIFT_AT + 10)
 	for index: int in range(hills.size()):
 		hills[index] = 0.3 + 0.05 * float(index & 7)
-	hills[TerrainFacts.LAND_AT] = 0.0
+	hills[ReliefMaths.LAND_AT] = 0.0
 	var low: PackedFloat32Array = hills.slice(0, 11)
 	var water: PackedFloat32Array = hills.duplicate()
 	water[2] = -1.0
 	var edge := PackedFloat32Array()
-	edge.resize(TerrainFacts.EDGE_SIZE)
+	edge.resize(ReliefMaths.EDGE_SIZE)
 	for index: int in range(edge.size()):
 		edge[index] = 0.1 * float(index & 3)
-	edge[TerrainFacts.EDGE_BITS] = 0.0
-	edge[TerrainFacts.EDGE_MASK] = 0.0
+	edge[ReliefMaths.EDGE_BITS] = 0.0
+	edge[ReliefMaths.EDGE_MASK] = 0.0
 	var marked: PackedFloat32Array = edge.duplicate()
-	marked[TerrainFacts.EDGE_BITS] = 511.0
-	marked[TerrainFacts.EDGE_MASK] = 16.0
+	marked[ReliefMaths.EDGE_BITS] = 511.0
+	marked[ReliefMaths.EDGE_MASK] = 16.0
 	var grid := PackedFloat32Array()
-	grid.resize(TerrainFacts.GRID_SIZE)
+	grid.resize(ReliefMaths.GRID_SIZE)
 	for index: int in range(grid.size()):
 		grid[index] = 0.1 * float(index & 3)
 	for relief: PackedFloat32Array in [flat, low, hills, water]:

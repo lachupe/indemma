@@ -15,7 +15,7 @@ static func face_depth(catalogue: MapCatalogue, id: String, side: int, on: MapLa
 			or bool(step.get("aloft", false)) or str(step.get("kind", "")) == "tree":
 		return 0.0
 	var ground: float = float(step.get("ground", step.get("rise", 0.0)))
-	if absf(ground) <= TerrainFacts.CLIFF_LEAST:
+	if absf(ground) <= ReliefMaths.CLIFF_LEAST:
 		return 0.0
 	return (MapElevation.CLIFF_REACH.z if ground > 0.0 else clampf(0.6 + 0.25 * absf(ground), MapElevation.CLIFF_SHOULDER.x, MapElevation.CLIFF_SHOULDER.y)) + MapElevation.FACE_CLEAR
 
@@ -32,6 +32,6 @@ static func land_face_depth(layout: MapLayout, id: String, side: int) -> float:
 	var edge: float = land if not is_nan(footprint) else land * 0.5
 	var faced: bool = absf(own) > MapElevation.SAME or (is_nan(footprint) and not MapElevation.water_level(layout, id) and absf(edge) > MapElevation.CLIFF)
 	var ground: float = edge - own
-	if not faced or absf(ground) <= TerrainFacts.CLIFF_LEAST:
+	if not faced or absf(ground) <= ReliefMaths.CLIFF_LEAST:
 		return 0.0
-	return (TerrainFacts.CLIFF_TOE.y if ground > 0.0 else TerrainFacts.CLIFF_WANDER) + MapElevation.FACE_CLEAR
+	return (ReliefMaths.CLIFF_TOE.y if ground > 0.0 else ReliefMaths.CLIFF_WANDER) + MapElevation.FACE_CLEAR

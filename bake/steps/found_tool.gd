@@ -709,6 +709,7 @@ func land_holder() -> MapLayout:
 			sampler = _surface.height_at
 	if sampler.is_valid():
 		_holder = MapLayout.new(catalogue)
+		GroundChoice.take(_holder)
 		LayoutLand.set_land(_holder, sampler)
 	return _holder
 
@@ -1195,6 +1196,7 @@ func write_layout(map_path: String) -> String:
 	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, false)
 	if not laid.error.is_empty():
 		return "found land could not lay the map out as the game draws it: " + laid.error
+	laid.catalogue.layout.grounds = (laid.catalogue.layout.ground as GroundChoice).records()
 	var text: String = JSON.stringify(BakedLayout.state_of(laid.catalogue), "", true, true)
 	if AtomicFile.write_text(BakedLayout.path_in(land_dir), text) != OK:
 		return "Could not write " + BakedLayout.path_in(land_dir)

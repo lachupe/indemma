@@ -75,6 +75,7 @@ static func load(map_path: String, overlay_paths: Array[String], opts: Options =
 	if not read:
 		return _failed(result, progress, "map", catalogue.error)
 	result.layout = catalogue.layout
+	GroundChoice.take(result.layout)
 	result.layout.plan_ledges = opts.plan_ledges
 	_end(result, progress, "map", "parse_ms", at, {"done": catalogue.rooms.size()})
 	var layers: Array[String] = overlay_paths if not overlay_paths.is_empty() else OverlayIO.stack(opts.edited_path)
@@ -173,6 +174,7 @@ static func relayout(catalogue: MapCatalogue, overlay: MapOverlay, opts: Options
 	catalogue.house_floors = overlay.house_models(catalogue)
 	catalogue.rock_floors = overlay.rock_floors()
 	result.layout = MapLayout.new(catalogue)
+	GroundChoice.take(result.layout)
 	result.layout.plan_ledges = opts.plan_ledges
 	result.surface = opts.surface
 	result.layout.share_caches(old)
@@ -287,7 +289,7 @@ static func _lay_out(result: LayoutResult, opts: Options) -> void:
 			"note": "" if rules.found_state.is_empty() else "%s%s" % [rules.found_state["state"],
 				"" if str(rules.found_state["why"]).is_empty() else ": " + str(rules.found_state["why"])]})
 	at = _begin(progress, "elevation")
-	GroundHeight.write_elevation(layout, SpaceElevation.solve(catalogue, overlay, layout, parallel))
+	GroundChoice.write_elevation(layout, SpaceElevation.solve(catalogue, overlay, layout, parallel))
 	_end(result, progress, "elevation", "elevation_ms", at, {})
 	at = Time.get_ticks_usec()
 	PathRules.find_all(layout, catalogue, overlay, result.surface)

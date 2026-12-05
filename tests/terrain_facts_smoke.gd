@@ -164,11 +164,11 @@ func check_cells() -> void:
 	check(same_nine(TerrainFacts.relief_of(map, "twin_hill"), [4.6, 2.3, 2.3, 2.3, 2.3, 1.15, 1.15, 1.15, 1.15])
 		and TerrainFacts.relief_of(map, "pair_hill").is_empty(),
 		"Hills sharing their cell with mountains rise as the mountains do; sharing it with water they are level: %s" % [nine(TerrainFacts.relief_of(map, "twin_hill"))])
-	check(near(TerrainFacts.shared_rise([HILL, HILL] as Array[float]), HILL) and near(TerrainFacts.shared_rise([HILL, 0.0] as Array[float]), 1.7)
-		and near(TerrainFacts.shared_rise([HILL, PEAK] as Array[float]), 4.0), "A side stands at the mean of the two rooms across it")
-	check(near(TerrainFacts.shared_rise([HILL, PEAK, 0.0, 0.0] as Array[float]), 2.0) and near(TerrainFacts.shared_rise([PEAK] as Array[float]), PEAK),
+	check(near(ReliefMaths.shared_rise([HILL, HILL] as Array[float]), HILL) and near(ReliefMaths.shared_rise([HILL, 0.0] as Array[float]), 1.7)
+		and near(ReliefMaths.shared_rise([HILL, PEAK] as Array[float]), 4.0), "A side stands at the mean of the two rooms across it")
+	check(near(ReliefMaths.shared_rise([HILL, PEAK, 0.0, 0.0] as Array[float]), 2.0) and near(ReliefMaths.shared_rise([PEAK] as Array[float]), PEAK),
 		"a corner at the mean of the four round it")
-	check(TerrainFacts.shared_rise([HILL, -1.0] as Array[float]) == 0.0 and TerrainFacts.shared_rise([-1.0, PEAK, PEAK, PEAK] as Array[float]) == 0.0,
+	check(ReliefMaths.shared_rise([HILL, -1.0] as Array[float]) == 0.0 and ReliefMaths.shared_rise([-1.0, PEAK, PEAK, PEAK] as Array[float]) == 0.0,
 		"and at nothing where any of them stays level")
 
 
@@ -210,7 +210,7 @@ func check_relief_of() -> void:
 	check(lone.size() == 12 and lone[0] == 3.0 * Grid.SIZE and lone[1] == 2.0 * Grid.SIZE,
 		"A relief is twelve numbers without a lift, the first two the room's map origin, x east and z south: %s" % [lone])
 	check(same_nine(lone, LONE), "A hill with no neighbours: its middle whole, its sides half, its corners a quarter: %s" % [nine(lone)])
-	check(lone[TerrainFacts.LAND_AT] == 0.0 and TerrainFacts.LAND_AT == 11 and TerrainFacts.LIFT_AT == 12,
+	check(lone[ReliefMaths.LAND_AT] == 0.0 and ReliefMaths.LAND_AT == 11 and ReliefMaths.LIFT_AT == 12,
 		"then the open land round it, none without the land (LAND_AT)")
 	check(TerrainFacts.relief_of(map, "plain").is_empty(), "A field with no hills near it has no relief")
 	check(TerrainFacts.relief_of(map, "lone", false).is_empty(), "nor has a hill asked without its hills (under a roof), where nobody is raised")
@@ -257,13 +257,13 @@ func check_relief_of() -> void:
 	known_bug(seam.x < 0.001, "two hills 0.75 wide whose middles round to one cell stand %.2f apart along the side they share (0 is right)" % seam.x)
 	LayoutLand.apply_elevation(layout, {"heights": {"up": 4.0, "up_field": 2.0}})
 	var raised: PackedFloat32Array = TerrainFacts.relief_of(map, "up")
-	check(raised.size() == TerrainFacts.LIFT_AT + 10 and same_nine(raised, [3.4, 1.7, 1.7, 3.4, 1.7, 0.85, 1.7, 1.7, 0.85])
-		and raised[TerrainFacts.LIFT_AT + 9] == 4.0,
+	check(raised.size() == ReliefMaths.LIFT_AT + 10 and same_nine(raised, [3.4, 1.7, 1.7, 3.4, 1.7, 0.85, 1.7, 1.7, 0.85])
+		and raised[ReliefMaths.LIFT_AT + 9] == 4.0,
 		"A raised hill keeps its hills, then nine heights for its ground and the height it stands at: %s" % [raised])
 	var field: PackedFloat32Array = TerrainFacts.relief_of(map, "up_field")
-	check(field.size() == TerrainFacts.LIFT_AT + 10 and same_nine(field, [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
-		and field[TerrainFacts.LIFT_AT + 9] == 2.0, "A raised field has a relief though it has no hills: %s" % [field])
-	check(TerrainFacts.relief_of(map, "up", false).size() == TerrainFacts.LIFT_AT + 10 and TerrainFacts.relief_of(map, "up", false)[2] == 0.0,
+	check(field.size() == ReliefMaths.LIFT_AT + 10 and same_nine(field, [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+		and field[ReliefMaths.LIFT_AT + 9] == 2.0, "A raised field has a relief though it has no hills: %s" % [field])
+	check(TerrainFacts.relief_of(map, "up", false).size() == ReliefMaths.LIFT_AT + 10 and TerrainFacts.relief_of(map, "up", false)[2] == 0.0,
 		"and a raised hill asked without its hills keeps the lift alone")
 	check(TerrainFacts.relief_of(map, "up_e").size() == 12 and same_nine(TerrainFacts.relief_of(map, "lone"), LONE),
 		"The hill beside a raised one across a cliff, and a hill far off, are as they were: %s" % [TerrainFacts.relief_of(map, "up_e")])
@@ -300,19 +300,19 @@ func check_land() -> void:
 		"The sea is not open land: the three cells east of the shore are out (bits 2, 5, 8): %d" % TerrainFacts.land_cells_round(layout, "shore"))
 	check(TerrainFacts.land_cells_round(layout, "sized") == 0 and MapElevation.whole_cells(layout, "sized"),
 		"A room of two cells has none, whole cells though it is")
-	var sides: int = TerrainFacts.side_bit(0) | TerrainFacts.side_bit(1) | TerrainFacts.side_bit(2) | TerrainFacts.side_bit(3)
+	var sides: int = ReliefMaths.side_bit(0) | ReliefMaths.side_bit(1) | ReliefMaths.side_bit(2) | ReliefMaths.side_bit(3)
 	check(TerrainFacts.land_sides_round(layout, "sized") == sides and TerrainFacts.land_sides_round(layout, "lone") == 0
-		and int(TerrainFacts.relief_of(map, "sized")[TerrainFacts.LAND_AT]) & TerrainFacts.LAND_MASK == sides,
+		and int(TerrainFacts.relief_of(map, "sized")[ReliefMaths.LAND_AT]) & ReliefMaths.LAND_MASK == sides,
 		"A room of two cells fades its hills along its four sides on the land: %d, its relief's %d" % [
-			TerrainFacts.land_sides_round(layout, "sized"), int(TerrainFacts.relief_of(map, "sized")[TerrainFacts.LAND_AT]) & TerrainFacts.LAND_MASK])
+			TerrainFacts.land_sides_round(layout, "sized"), int(TerrainFacts.relief_of(map, "sized")[ReliefMaths.LAND_AT]) & ReliefMaths.LAND_MASK])
 	check(TerrainFacts.land_cells_round(layout, "town") == 495, "A town on the land has its cells too (its floor is not shaped by them)")
 	var h: PackedFloat32Array = TerrainFacts.relief_of(map, "h")
-	check(h.size() == TerrainFacts.LIFT_AT + 10 and int(h[TerrainFacts.LAND_AT]) == 495 - 32 - 128 and h[TerrainFacts.LIFT_AT + 9] == 0.0,
+	check(h.size() == ReliefMaths.LIFT_AT + 10 and int(h[ReliefMaths.LAND_AT]) == 495 - 32 - 128 and h[ReliefMaths.LIFT_AT + 9] == 0.0,
 		"A hill on sloping land: its hills, its open land, nine heights for its ground and the height it is raised by, 0: %s" % [h])
 	check(same_nine(h, [3.4, 1.7, 4.0, 3.4, 1.7, 2.0, 2.85, 1.7, 0.85]), "its hills as without the land: %s" % [nine(h)])
 	var a: PackedFloat32Array = TerrainFacts.relief_of(map, "a")
-	check(a.size() == TerrainFacts.LIFT_AT + 10 and same_nine(a, [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
-		and near(a[TerrainFacts.LIFT_AT + 3], 0.25) and a[TerrainFacts.LIFT_AT + 1] == 0.0 and a[TerrainFacts.LIFT_AT] == 0.0,
+	check(a.size() == ReliefMaths.LIFT_AT + 10 and same_nine(a, [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+		and near(a[ReliefMaths.LIFT_AT + 3], 0.25) and a[ReliefMaths.LIFT_AT + 1] == 0.0 and a[ReliefMaths.LIFT_AT] == 0.0,
 		"A field on land rising half a unit a cell runs up a quarter to its east side and stays level to its west: %s" % [a])
 	check(near(GroundHeight.room_lift_at(a, Vector2(8.0, 0.0)), 0.25) and near(GroundHeight.room_lift_at(a, Vector2(-8.0, 0.0)), 0.0)
 		and GroundHeight.room_lift_at(a, Vector2.ZERO) == 0.0 and GroundHeight.room_hills_at(a, Vector2(8.0, 0.0)) == 0.0
@@ -336,18 +336,18 @@ func check_land() -> void:
 	check(along == 0.0, "A lone hill on the land has no hills along the sides its floor gives way to the land by: %.3f" % along)
 	check(inside > 0.0, "and keeps some further in: up to %.3f" % inside)
 	var water: PackedFloat32Array = TerrainFacts.relief_of(map, "w1")
-	check(water.size() == TerrainFacts.LIFT_AT + 10 and water[2] == -1.0 and same_nine(water, [-1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]),
+	check(water.size() == ReliefMaths.LIFT_AT + 10 and water[2] == -1.0 and same_nine(water, [-1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]),
 		"Water on the land, the river running down west of it, marks its hills' middle -1: %s" % [water])
-	check(int(water[TerrainFacts.LAND_AT]) == 495 - 8 - 128, "with the river west and its bank north out of its open land: %d" % int(water[TerrainFacts.LAND_AT]))
-	check(near(water[TerrainFacts.LIFT_AT + 1], -0.25) and water[TerrainFacts.LIFT_AT + 3] == 0.0 and water[TerrainFacts.LIFT_AT + 2] == 0.0,
-		"It runs down a quarter to the water west and climbs neither the land east nor its bank north: %s" % [water.slice(TerrainFacts.LIFT_AT, TerrainFacts.LIFT_AT + 9)])
+	check(int(water[ReliefMaths.LAND_AT]) == 495 - 8 - 128, "with the river west and its bank north out of its open land: %d" % int(water[ReliefMaths.LAND_AT]))
+	check(near(water[ReliefMaths.LIFT_AT + 1], -0.25) and water[ReliefMaths.LIFT_AT + 3] == 0.0 and water[ReliefMaths.LIFT_AT + 2] == 0.0,
+		"It runs down a quarter to the water west and climbs neither the land east nor its bank north: %s" % [water.slice(ReliefMaths.LIFT_AT, ReliefMaths.LIFT_AT + 9)])
 	var highest: float = 0.0
 	for k: int in range(81):
 		highest = maxf(highest, absf(GroundHeight.room_hills_at(water, Vector2(-8.0 + (k % 9) * 2.0, -8.0 + (k / 9) * 2.0))))
 	check(highest == 0.0, "It has no hills anywhere")
 	check(GroundHeight.room_lift_at(water, Vector2.ZERO) == 0.0 and near(GroundHeight.room_lift_at(water, Vector2(-4.0, 3.0)), 0.0)
 		and near(GroundHeight.room_lift_at(water, Vector2(-8.0, 0.0)), -0.25),
-		"and its ground is level inside the middle (MapElevation.LEVEL_MIDDLE) and at its side's height at the side: %.3f, %.3f, %.3f" % [
+		"and its ground is level inside the middle (ReliefMaths.LEVEL_MIDDLE) and at its side's height at the side: %.3f, %.3f, %.3f" % [
 			GroundHeight.room_lift_at(water, Vector2.ZERO), GroundHeight.room_lift_at(water, Vector2(-4.0, 3.0)), GroundHeight.room_lift_at(water, Vector2(-8.0, 0.0))])
 	check(east_gap(map, "w0", "w1").x < 0.001, "The two rooms of the river meet along their side: %s" % east_gap(map, "w0", "w1"))
 
@@ -369,11 +369,11 @@ func check_heights() -> void:
 			var height: float = GroundHeight.room_hills_at(whole, local)
 			highest = maxf(highest, height)
 			lowest = minf(lowest, height)
-			if local.length() <= TerrainFacts.RELIEF_FLAT:
+			if local.length() <= ReliefMaths.RELIEF_FLAT:
 				in_disc = maxf(in_disc, absf(height))
 	check(in_disc == 0.0, "No hill stands inside RELIEF_FLAT (4.4) of the room's middle: %.4f" % in_disc)
 	check(highest > 0.3 and lowest == 0.0, "Outside it the hills stand, never below the floor: up to %.3f, down to %.3f" % [highest, lowest])
-	check(highest <= HILL * (0.2 + TerrainFacts.KNOLL_HEIGHT.y) + 0.001, "and no higher than the country's height times 1.4: %.3f" % highest)
+	check(highest <= HILL * (0.2 + ReliefMaths.KNOLL_HEIGHT.y) + 0.001, "and no higher than the country's height times 1.4: %.3f" % highest)
 	check(GroundHeight.room_relief_at(whole, Vector2(7.5, -6.0)) == GroundHeight.room_hills_at(whole, Vector2(7.5, -6.0)),
 		"relief_height() is the hills where there is no lift")
 	var marked := PackedFloat32Array([0, 0, -1.0, 3.4, 3.4, 3.4, 3.4, 3.4, 3.4, 3.4, 3.4, 0])
@@ -394,19 +394,19 @@ func check_heights() -> void:
 		if not is_equal_approx(GroundHeight.room_hills_at(whole, local), GroundHeight.room_hills_at(moved, local)):
 			differ += 1
 	check(differ > 0, "The hills are read at the map's point: the same nine ten cells east stand otherwise (%d of 16 points)" % differ)
-	check(TerrainFacts.land_fade(whole, Vector2(8.0, 0.0), Vector2(8.0, 0.0)) == 1.0 and TerrainFacts.land_fade(PackedFloat32Array(), Vector2.ZERO, Vector2.ZERO) == 1.0,
+	check(ReliefMaths.land_fade(whole, Vector2(8.0, 0.0), Vector2(8.0, 0.0)) == 1.0 and ReliefMaths.land_fade(PackedFloat32Array(), Vector2.ZERO, Vector2.ZERO) == 1.0,
 		"With no open land round the room the hills are kept whole")
 	var facing := PackedFloat32Array(whole)
-	facing[TerrainFacts.LAND_AT] = float(1 << 5)
+	facing[ReliefMaths.LAND_AT] = float(1 << 5)
 	var at_line: float = 0.0
 	var kept: float = 1.0
 	var between: int = 0
 	for k: int in range(33):
 		var z: float = -8.0 + k * 0.5
-		at_line = maxf(at_line, TerrainFacts.land_fade(facing, Vector2(8.0, z), Vector2(8.0, z)))
-		kept = minf(kept, TerrainFacts.land_fade(facing, Vector2(1.4, z), Vector2(1.4, z)))
-		kept = minf(kept, TerrainFacts.land_fade(facing, Vector2(-8.0, z), Vector2(-8.0, z)))
-		var mid: float = TerrainFacts.land_fade(facing, Vector2(4.0, z), Vector2(4.0, z))
+		at_line = maxf(at_line, ReliefMaths.land_fade(facing, Vector2(8.0, z), Vector2(8.0, z)))
+		kept = minf(kept, ReliefMaths.land_fade(facing, Vector2(1.4, z), Vector2(1.4, z)))
+		kept = minf(kept, ReliefMaths.land_fade(facing, Vector2(-8.0, z), Vector2(-8.0, z)))
+		var mid: float = ReliefMaths.land_fade(facing, Vector2(4.0, z), Vector2(4.0, z))
 		between += 1 if mid >= 0.0 and mid <= 1.0 else 0
 	check(at_line == 0.0, "With the land east, nothing of the hills is kept on the east side: %.3f" % at_line)
 	check(kept == 1.0, "all of them from EDGE_WANDER + RELIEF_STEP + LAND_FADE (6.6) further in, and on the far side")
@@ -414,10 +414,10 @@ func check_heights() -> void:
 	check(GroundHeight.room_hills_at(facing, Vector2(8.0, 3.0)) == 0.0 and GroundHeight.room_hills_at(facing, Vector2(-8.0, 3.0)) == GroundHeight.room_hills_at(whole, Vector2(-8.0, 3.0)),
 		"hill_height() takes the fade in")
 	var diagonal := PackedFloat32Array(whole)
-	diagonal[TerrainFacts.LAND_AT] = float(1 << 8)
-	check(TerrainFacts.land_fade(diagonal, Vector2(8.0, -8.0), Vector2(8.0, -8.0)) == 0.0
-		and TerrainFacts.land_fade(diagonal, Vector2(8.0, 0.0), Vector2(8.0, 0.0)) == 1.0
-		and TerrainFacts.land_fade(diagonal, Vector2(8.0, 8.0), Vector2(8.0, 8.0)) == 1.0,
+	diagonal[ReliefMaths.LAND_AT] = float(1 << 8)
+	check(ReliefMaths.land_fade(diagonal, Vector2(8.0, -8.0), Vector2(8.0, -8.0)) == 0.0
+		and ReliefMaths.land_fade(diagonal, Vector2(8.0, 0.0), Vector2(8.0, 0.0)) == 1.0
+		and ReliefMaths.land_fade(diagonal, Vector2(8.0, 8.0), Vector2(8.0, 8.0)) == 1.0,
 		"Land past the north-east corner alone takes the hills off that corner and leaves the sides' middles")
 
 
@@ -429,20 +429,20 @@ func check_hashes() -> void:
 		if roundi(ValueHash.cell(cell.x, cell.y) * 16777215.0) != int(hashes[cell]):
 			wrong.append(cell)
 	check(wrong.is_empty(), "edge_hash() is the shader's hash to the bit at seven lattice points, negative ones too: wrong at %s" % [wrong])
-	check(TerrainFacts.edge_noise(Vector2(1.0, 0.0)) == ValueHash.cell(1, 0) and TerrainFacts.edge_noise(Vector2(-1.0, -1.0)) == ValueHash.cell(-1, -1),
+	check(ReliefMaths.edge_noise(Vector2(1.0, 0.0)) == ValueHash.cell(1, 0) and ReliefMaths.edge_noise(Vector2(-1.0, -1.0)) == ValueHash.cell(-1, -1),
 		"edge_noise() is the hash at a lattice point")
-	var mid: float = TerrainFacts.edge_noise(Vector2(0.5, 0.0))
+	var mid: float = ReliefMaths.edge_noise(Vector2(0.5, 0.0))
 	check(near(mid, (ValueHash.cell(0, 0) + ValueHash.cell(1, 0)) * 0.5, 0.00001), "and halfway between two is their mean: %.5f" % mid)
 	var low: float = INF
 	var high: float = -INF
 	for i: int in range(-40, 40):
 		for j: int in range(-40, 40):
-			var reach: float = TerrainFacts.edge_reach(Vector2(i * 3.7, j * 2.3))
+			var reach: float = ReliefMaths.edge_reach(Vector2(i * 3.7, j * 2.3))
 			low = minf(low, reach)
 			high = maxf(high, reach)
-	check(low >= 0.0 and high <= TerrainFacts.EDGE_WANDER and low < 0.2 and high > 3.4,
+	check(low >= 0.0 and high <= ReliefMaths.EDGE_WANDER and low < 0.2 and high > 3.4,
 		"edge_reach() wanders between 0 and EDGE_WANDER (3.6), and reaches both: %.3f to %.3f" % [low, high])
-	check(TerrainFacts.edge_reach(Vector2(100.0, 40.0)) == TerrainFacts.edge_reach(Vector2(100.0, 40.0)), "and is the same asked twice")
+	check(ReliefMaths.edge_reach(Vector2(100.0, 40.0)) == ReliefMaths.edge_reach(Vector2(100.0, 40.0)), "and is the same asked twice")
 
 
 func check_knolls_and_noise() -> void:
@@ -451,22 +451,22 @@ func check_knolls_and_noise() -> void:
 	var same: bool = true
 	for i: int in range(-30, 30):
 		for j: int in range(-30, 30):
-			var value: float = TerrainFacts.lattice(i * 1.0, j * 1.0)
+			var value: float = ReliefMaths.lattice(i * 1.0, j * 1.0)
 			low = minf(low, value)
 			high = maxf(high, value)
-			same = same and value == TerrainFacts.lattice(i * 1.0, j * 1.0)
+			same = same and value == ReliefMaths.lattice(i * 1.0, j * 1.0)
 	check(low >= 0.0 and high < 1.0 and low < 0.01 and high > 0.99 and same, "lattice() is in 0 to 1 and the same asked twice: %.4f to %.4f" % [low, high])
-	check(TerrainFacts.relief_noise(Vector2(3.0, 7.0)) == TerrainFacts.lattice(3.0, 7.0) and TerrainFacts.relief_noise(Vector2(-4.0, 2.0)) == TerrainFacts.lattice(-4.0, 2.0),
+	check(ReliefMaths.relief_noise(Vector2(3.0, 7.0)) == ReliefMaths.lattice(3.0, 7.0) and ReliefMaths.relief_noise(Vector2(-4.0, 2.0)) == ReliefMaths.lattice(-4.0, 2.0),
 		"relief_noise() is the lattice's value at a lattice point")
 	var noise_low: float = INF
 	var noise_high: float = -INF
 	var jump: float = 0.0
 	for i: int in range(400):
 		var p := Vector2(-20.0 + i * 0.1, i * 0.037)
-		var value: float = TerrainFacts.relief_noise(p)
+		var value: float = ReliefMaths.relief_noise(p)
 		noise_low = minf(noise_low, value)
 		noise_high = maxf(noise_high, value)
-		jump = maxf(jump, absf(value - TerrainFacts.relief_noise(p + Vector2(0.01, 0.01))))
+		jump = maxf(jump, absf(value - ReliefMaths.relief_noise(p + Vector2(0.01, 0.01))))
 	check(noise_low >= 0.0 and noise_high <= 1.0 and jump < 0.05, "and runs smoothly between, in 0 to 1: %.3f to %.3f, the most a hundredth changes it %.4f" % [noise_low, noise_high, jump])
 	var top: float = 0.0
 	var bottom: float = 0.0
@@ -474,23 +474,23 @@ func check_knolls_and_noise() -> void:
 	var points: int = 0
 	for i: int in range(-96, 96):
 		for j: int in range(-96, 96):
-			var value: float = TerrainFacts.knolls(Vector2(i, j))
+			var value: float = ReliefMaths.knolls(Vector2(i, j))
 			top = maxf(top, value)
 			bottom = minf(bottom, value)
 			points += 1
 			with += 1 if value > 0.0 else 0
-	check(bottom == 0.0 and top > 0.4 and top <= TerrainFacts.KNOLL_HEIGHT.y,
+	check(bottom == 0.0 and top > 0.4 and top <= ReliefMaths.KNOLL_HEIGHT.y,
 		"knolls() is between 0 and KNOLL_HEIGHT.y (1.2): up to %.3f over twelve cells each way" % top)
 	check(with > points / 20 and with < points / 2, "Knolls cover some of the country, not most: %d of %d points" % [with, points])
-	check(TerrainFacts.knolls(Vector2(26.0, -11.0)) == TerrainFacts.knolls(Vector2(26.0, -11.0)), "A place keeps its knolls")
+	check(ReliefMaths.knolls(Vector2(26.0, -11.0)) == ReliefMaths.knolls(Vector2(26.0, -11.0)), "A place keeps its knolls")
 	var in_disc: float = 0.0
 	for cx: int in range(-8, 9):
 		for cy: int in range(-8, 9):
 			var middle := Vector2(cx, cy) * Grid.SIZE
 			for k: int in range(16):
 				var way := Vector2.from_angle(k * TAU / 16.0)
-				for radius: float in [0.0, 2.0, 4.0, TerrainFacts.RELIEF_FLAT]:
-					in_disc = maxf(in_disc, TerrainFacts.knolls(middle + way * radius))
+				for radius: float in [0.0, 2.0, 4.0, ReliefMaths.RELIEF_FLAT]:
+					in_disc = maxf(in_disc, ReliefMaths.knolls(middle + way * radius))
 	check(in_disc == 0.0, "No knoll's foot reaches into the level disc (RELIEF_FLAT) round any of 289 rooms' middles: %.4f" % in_disc)
 
 

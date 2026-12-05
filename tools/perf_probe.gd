@@ -105,7 +105,7 @@ func lay_out(path: String, visual_path: String) -> Dictionary:
 	LayoutSpaces.apply_spaces(map_data.layout, visuals.spaces(), rules, visuals.room_positions())
 	perf("apply_spaces_ms", ms_since(started))
 	started = Time.get_ticks_usec()
-	GroundHeight.write_elevation(map_data.layout, SpaceElevation.solve(map_data, visuals))
+	GroundChoice.write_elevation(map_data.layout, SpaceElevation.solve(map_data, visuals))
 	perf("elevation_ms", ms_since(started))
 	started = Time.get_ticks_usec()
 	WaterFlow.field(map_data)

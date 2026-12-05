@@ -18,7 +18,7 @@ const FACE_CREST: float = 0.8
 
 const FACE_CREST_BACK: Vector2 = Vector2(0.3, 0.75)
 
-const CLIFF_LOOK_LEAST: float = TerrainFacts.CLIFF_LEAST
+const CLIFF_LOOK_LEAST: float = ReliefMaths.CLIFF_LEAST
 
 const CLIFF_ROW: float = 2.3
 
@@ -110,7 +110,7 @@ static func build_corner_lips(view: MapRoomView, side: int) -> void:
 			for step: int in range(15):
 				reach = step * 0.3
 				var p: Vector3 = corner + way * reach
-				if RoomFaces.face_to_land(spans, Vector2(p.x, p.z)) >= TerrainFacts.edge_reach(origin + Vector2(p.x, p.z)) - 0.001:
+				if RoomFaces.face_to_land(spans, Vector2(p.x, p.z)) >= ReliefMaths.edge_reach(origin + Vector2(p.x, p.z)) - 0.001:
 					break
 			if k == 0 or k == 6:
 				var broken: float = RoomFaces.face_break(view, spans, Vector2(corner.x, corner.z), corner, way, along_other if k == 0 else along_side)
@@ -215,7 +215,7 @@ static func build_corner_masses(view: MapRoomView) -> void:
 		var out_x: Vector3 = view.normals[side_x]
 		var out_y: Vector3 = view.normals[side_y]
 		var world := Vector2(cell.x * Grid.SIZE + at2.x, -cell.y * Grid.SIZE + at2.y)
-		var reach: float = TerrainFacts.toe_reach(world, GroundEdges.LAND_PAST)
+		var reach: float = ReliefMaths.toe_reach(world, GroundEdges.LAND_PAST)
 		var rng := RandomNumberGenerator.new()
 		rng.seed = ("corner-mass:%d:%d" % [roundi(world.x), roundi(world.y)]).hash()
 		var swell: float = rng.randf_range(0.05, 0.3)
@@ -416,7 +416,7 @@ static func build_cliff(view: MapRoomView, surface: Node3D, side: int, plane: Ve
 		var closed: float = 1.0 if runs_on[end_of] > 0.5 else smoothstep(0.0, 1.0, from_end / end_width)
 		if cliffed:
 			var along_side: float = line_at.z if side % 2 == 0 else line_at.x
-			closed = smoothstep(0.0, TerrainFacts.CLIFF_CLOSE, minf(along_side - foot.x, foot.y - along_side))
+			closed = smoothstep(0.0, ReliefMaths.CLIFF_CLOSE, minf(along_side - foot.x, foot.y - along_side))
 		var full: float = clampf(gap / CLIFF_LOOK_LEAST, 0.0, 1.0) * closed
 		var buttress: float = 0.55 + 0.3 * sin(on_line * 0.55 + phases[0]) + 0.15 * sin(on_line * 1.3 + phases[1])
 		var crested: bool = not (land and theirs > own)
@@ -447,8 +447,8 @@ static func build_cliff(view: MapRoomView, surface: Node3D, side: int, plane: Ve
 				if end_kinds[end] == GroundEdges.END_MEETS:
 					var along_here: float = line_at.z if side % 2 == 0 else line_at.x
 					var cell_here: Vector3i = view.cell()
-					toe_out = lerpf(minf(toe_out, TerrainFacts.edge_reach(Vector2(cell_here.x * Grid.SIZE + line_at.x, -cell_here.y * Grid.SIZE + line_at.z))), toe_out,
-						smoothstep(0.0, TerrainFacts.CLIFF_TAPER, (along_here + Grid.SIZE / 2.0) if end == 0 else (Grid.SIZE / 2.0 - along_here)))
+					toe_out = lerpf(minf(toe_out, ReliefMaths.edge_reach(Vector2(cell_here.x * Grid.SIZE + line_at.x, -cell_here.y * Grid.SIZE + line_at.z))), toe_out,
+						smoothstep(0.0, ReliefMaths.CLIFF_TAPER, (along_here + Grid.SIZE / 2.0) if end == 0 else (Grid.SIZE / 2.0 - along_here)))
 			toe_out = minf(toe_out, maxf(RoomFaces.CLIFF_STEEP.x * gap - maxf((line_at - at).dot(toward), 0.0), RoomFaces.CLIFF_STEEP.y))
 			var toe_point: Vector3 = line_at + toward * toe_out * clampf(gap / CLIFF_LOOK_LEAST, 0.0, 1.0)
 			var to_toe := Vector3(toe_point.x - at.x, 0.0, toe_point.z - at.z)
@@ -755,7 +755,7 @@ static func build_cliff(view: MapRoomView, surface: Node3D, side: int, plane: Ve
 static func cliff_toe(view: MapRoomView, side: int, line_at: Vector3, foot: Vector2) -> float:
 	var cell: Vector3i = view.cell()
 	var along: float = line_at.z if side % 2 == 0 else line_at.x
-	return TerrainFacts.toe_reach(Vector2(cell.x * Grid.SIZE + line_at.x, -cell.y * Grid.SIZE + line_at.z), minf(along - foot.x, foot.y - along))
+	return ReliefMaths.toe_reach(Vector2(cell.x * Grid.SIZE + line_at.x, -cell.y * Grid.SIZE + line_at.z), minf(along - foot.x, foot.y - along))
 
 static func cliff_clear(view: MapRoomView, local: Vector2, radius: float) -> bool:
 	var facts: Array = cliff_kept(view)
@@ -785,7 +785,7 @@ static func cliff_taken(view: MapRoomView) -> Array[Vector3]:
 	for corner: int in range(4):
 		if (facts[2] as Vector4)[corner] > 0.5:
 			var at: Vector2 = GroundEdges.CORNER_POINTS[corner]
-			var reach: float = TerrainFacts.CLIFF_TOE.y + GroundEdges.CLIFF_KEEP
+			var reach: float = ReliefMaths.CLIFF_TOE.y + GroundEdges.CLIFF_KEEP
 			for share: float in [0.3, 0.75]:
 				var middle: Vector2 = at - at.sign() * reach * share * 0.7
 				taken.append(Vector3(middle.x, middle.y, reach * 0.5))
@@ -805,7 +805,7 @@ static func cliff_taken(view: MapRoomView) -> Array[Vector3]:
 				var there: Vector2 = world + Vector2(tangent.x, tangent.z) * off
 				for back: float in [0.0, 1.5, 3.0, 4.5]:
 					var at: Vector2 = there - Vector2(normal.x, normal.z) * back
-					deep = maxf(deep, TerrainFacts.cut_reach(at, inside + absf(off)) if sides[side] > 0.0 else TerrainFacts.toe_reach(there, inside + absf(off)))
+					deep = maxf(deep, ReliefMaths.cut_reach(at, inside + absf(off)) if sides[side] > 0.0 else ReliefMaths.toe_reach(there, inside + absf(off)))
 			if deep < 0.2:
 				continue
 			deep += GroundEdges.CLIFF_KEEP

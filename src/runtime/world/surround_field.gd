@@ -156,7 +156,7 @@ func _init(holes: Array[Dictionary], look: Dictionary, noise_seed: int) -> void:
 			pressed.append_array(recess as PackedVector2Array)
 		recesses.append(pressed)
 		var relief: Variant = hole.get("relief")
-		if relief is PackedFloat32Array and (relief as PackedFloat32Array).size() >= TerrainFacts.LIFT_AT + 9:
+		if relief is PackedFloat32Array and (relief as PackedFloat32Array).size() >= ReliefMaths.LIFT_AT + 9:
 			reliefs.append(relief as PackedFloat32Array)
 			has_tilt = true
 		else:

@@ -369,7 +369,7 @@ static func raise_walls(view: MapRoomView, catalogue: MapCatalogue, overlay: Map
 					theirs = float(across["tops"][(side + 2) % 4]) * scale
 		mine = maxf(mine, house)
 		var target: float = maxf(mine, theirs)
-		var sloped: bool = relief.size() >= TerrainFacts.LIFT_AT + 9
+		var sloped: bool = relief.size() >= ReliefMaths.LIFT_AT + 9
 		if target < usual + 0.2 and not sloped:
 			continue
 		var normal: Vector3 = view.normals[side]

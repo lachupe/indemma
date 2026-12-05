@@ -55,10 +55,10 @@ static func relief_lines(holes: Array[Rect2]) -> Array:
 			cuts.append(hole)
 	var xs := PackedFloat32Array()
 	var zs := PackedFloat32Array()
-	var count: int = int(round(Grid.SIZE / TerrainFacts.RELIEF_STEP)) + 1
+	var count: int = int(round(Grid.SIZE / ReliefMaths.RELIEF_STEP)) + 1
 	for i: int in range(count):
-		xs.append(-8.0 + i * TerrainFacts.RELIEF_STEP)
-		zs.append(-8.0 + i * TerrainFacts.RELIEF_STEP)
+		xs.append(-8.0 + i * ReliefMaths.RELIEF_STEP)
+		zs.append(-8.0 + i * ReliefMaths.RELIEF_STEP)
 	for hole: Rect2 in cuts:
 		for edge: float in [hole.position.x, hole.end.x]:
 			if absf(edge) < 7.99 and not xs.has(edge):

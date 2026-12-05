@@ -131,7 +131,7 @@ func zone_at(point: Vector2) -> int:
 ## (edge_wander.gdshaderinc) at 0.6 of the point, up to WANDER / 2 each way.
 const WANDER: float = 0.9
 static func wander(point: Vector2) -> Vector2:
-	var shift := Vector2(TerrainFacts.edge_noise(point * 0.6), TerrainFacts.edge_noise(point * 0.6 + Vector2(31.0, 7.0))) - Vector2(0.5, 0.5)
+	var shift := Vector2(ReliefMaths.edge_noise(point * 0.6), ReliefMaths.edge_noise(point * 0.6 + Vector2(31.0, 7.0))) - Vector2(0.5, 0.5)
 	return point + shift * WANDER
 
 ## The map as an image for the land, one R8 texel a cell.

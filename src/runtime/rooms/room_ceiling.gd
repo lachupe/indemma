@@ -201,11 +201,11 @@ static func aligned(rect: Rect2, other: Rect2, side: int) -> bool:
 	return along.y - along.x >= (rect.size.y if side % 2 == 0 else rect.size.x) - 0.01
 
 static func lifted(mesh: ArrayMesh, relief: PackedFloat32Array, turn: int, scale: float = 1.0) -> ArrayMesh:
-	if relief.size() < TerrainFacts.LIFT_AT + 9 or mesh == null:
+	if relief.size() < ReliefMaths.LIFT_AT + 9 or mesh == null:
 		return mesh
 	var rises: bool = false
 	for k: int in range(9):
-		rises = rises or absf(relief[TerrainFacts.LIFT_AT + k]) > 0.005
+		rises = rises or absf(relief[ReliefMaths.LIFT_AT + k]) > 0.005
 	if not rises:
 		return mesh
 	var basis := Basis(Vector3.UP, float(turn) * PI / 2.0)

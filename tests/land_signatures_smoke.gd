@@ -53,9 +53,9 @@ func run() -> void:
 	for id: String in ids:
 		for side: int in range(4):
 			var meets: int = TerrainFacts.land_side(catalogue, id, side)
-			if meets == TerrainFacts.FACED:
+			if meets == ReliefMaths.FACED:
 				faced_sides += 1
-			elif meets != TerrainFacts.NONE:
+			elif meets != ReliefMaths.NONE:
 				merged_sides += 1
 	print("Land signatures: %d sides FACED, %d MERGED by TerrainFacts.land_side()" % [faced_sides, merged_sides])
 	var path: String = test_path("land_signatures_smoke.tsv")

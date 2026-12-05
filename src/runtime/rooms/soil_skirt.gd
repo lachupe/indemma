@@ -182,7 +182,7 @@ static func edge_sample(ctx: Dictionary, line: Vector2, sides: Array[int]) -> Di
 		if cutting & (1 << side):
 			inward -= normals[side]
 	inward = inward.normalized() if inward != Vector2.ZERO else -line.normalized()
-	var most: float = minf(MARCH_MOST, line.length() - TerrainFacts.PLAY_RADIUS)
+	var most: float = minf(MARCH_MOST, line.length() - ReliefMaths.PLAY_RADIUS)
 	var t: float = 0.0
 	var last_cut: int = cut
 	while t < most:
@@ -218,7 +218,7 @@ static func cut_mask(ctx: Dictionary, q: Vector2, all: bool) -> int:
 	var from_side: Array[float] = [q.x + 8.0, q.y + 8.0, 8.0 - q.x, 8.0 - q.y]
 	if bool(ctx["land_any"]):
 		var spans: Array = ctx["spans"]
-		var reach: float = TerrainFacts.edge_reach(p)
+		var reach: float = ReliefMaths.edge_reach(p)
 		for side: int in range(4):
 			var stretches: Array = spans[side]
 			if stretches.is_empty():
@@ -247,7 +247,7 @@ static func cut_mask(ctx: Dictionary, q: Vector2, all: bool) -> int:
 			var along: float = q.y if side % 2 == 0 else q.x
 			var away: float = Vector2(from_side[side], maxf(maxf(span.x - along, along - span.y), 0.0)).length()
 			var inside: float = minf(along - span.x, span.y - along)
-			if away < TerrainFacts.cut_reach(p, inside):
+			if away < ReliefMaths.cut_reach(p, inside):
 				mask |= 1 << side
 				what = BY_CLIFF if what == DRAWN else what
 				if not all:
@@ -261,7 +261,7 @@ static func own_height(ctx: Dictionary, q: Vector2) -> float:
 	return drawn(relief, ctx["edge"], ctx["heights"], q)
 
 static func drawn(relief: PackedFloat32Array, edge: PackedFloat32Array, cache: Dictionary, at: Vector2) -> float:
-	var step: float = TerrainFacts.RELIEF_STEP
+	var step: float = ReliefMaths.RELIEF_STEP
 	var i0: int = floori((at.x + 8.0) / step)
 	var j0: int = floori((at.y + 8.0) / step)
 	var fx: float = (at.x + 8.0) / step - i0
@@ -278,7 +278,7 @@ static func corner(relief: PackedFloat32Array, edge: PackedFloat32Array, cache: 
 	var key := Vector2i(i, j)
 	if cache.has(key):
 		return cache[key]
-	var step: float = TerrainFacts.RELIEF_STEP
+	var step: float = ReliefMaths.RELIEF_STEP
 	var height: float = GroundHeight.room_ground_at(relief, edge, Vector2(-8.0 + i * step, -8.0 + j * step))
 	cache[key] = height
 	return height
@@ -348,7 +348,7 @@ static func ground_at(ctx: Dictionary, out: Vector2, near_y: float) -> float:
 	return land if is_nan(footprint) else minf(land, footprint)
 
 static func land_at(ctx: Dictionary, spot: Vector2) -> float:
-	return TerrainFacts.land_drawn(ctx["layout"], Vector2(spot.x, -spot.y) / Grid.SIZE) - TerrainFacts.LAND_UNDER
+	return TerrainFacts.land_drawn(ctx["layout"], Vector2(spot.x, -spot.y) / Grid.SIZE) - ReliefMaths.LAND_UNDER
 
 static func room_ground(ctx: Dictionary, other: String, spot: Vector3) -> float:
 	var known: Dictionary = ctx["near"]

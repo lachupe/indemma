@@ -1076,7 +1076,7 @@ static func seat_of(layout: MapLayout, placed: Transform3D, level: float) -> flo
 	return TerrainFacts.land_between(layout, middle) - LAND_UNDER - level
 
 const GROUND_DROP: float = -0.03
-const LAND_UNDER: float = TerrainFacts.LAND_UNDER
+const LAND_UNDER: float = ReliefMaths.LAND_UNDER
 const RIM_REACH: float = 7.6
 const RIM_EASE: float = 6.0
 const GROUND_EASE: float = 5.0

@@ -150,7 +150,7 @@ static func face_facts(view: MapRoomView, catalogue: MapCatalogue, overlay: MapO
 			var beside: Vector3i = view.cell() + Grid.OFFSETS[side]
 			var land_there: bool = readable and MapElevation.across(catalogue, view.id, side).is_empty() and is_nan(layout.footprint_level(beside))
 			if step.is_empty():
-				if land_there and face_side_cut(own_spans, side) and TerrainFacts.land_side(catalogue, view.id, side) != TerrainFacts.FACED:
+				if land_there and face_side_cut(own_spans, side) and TerrainFacts.land_side(catalogue, view.id, side) != ReliefMaths.FACED:
 					result[side] = {"room": "", "rise": 0.0, "ground": 0.0, "joined": false, "face": false, "climb": false, "kind": "",
 						"relief": PackedFloat32Array(), "lip": true, "least": RoomCliffs.CLIFF_LOOK_LEAST if watery else RoomCliffs.LIP_LEAST,
 						"sampled": true, "spans_own": own_spans, "runs_on": face_runs_on(catalogue, view.id, side, "", 0.0)}
@@ -433,10 +433,10 @@ static func face_cut(view: MapRoomView, spans: Array, local: Vector2, point: Vec
 	if spans.size() < 4 or view._catalogue == null:
 		return false
 	var to_land: float = face_to_land(spans, local)
-	if to_land >= TerrainFacts.EDGE_WANDER:
+	if to_land >= ReliefMaths.EDGE_WANDER:
 		return false
 	var cell: Vector3i = view.cell()
-	return to_land < TerrainFacts.edge_reach(Vector2(cell.x * Grid.SIZE + point.x, -cell.y * Grid.SIZE + point.z))
+	return to_land < ReliefMaths.edge_reach(Vector2(cell.x * Grid.SIZE + point.x, -cell.y * Grid.SIZE + point.z))
 
 static func face_land(view: MapRoomView, point: Vector3) -> float:
 	var layout: MapLayout = view._catalogue.layout
@@ -444,13 +444,13 @@ static func face_land(view: MapRoomView, point: Vector3) -> float:
 		return 0.0
 	var cell: Vector3i = view.cell()
 	return TerrainFacts.land_drawn(layout, Vector2(cell.x + point.x / Grid.SIZE, cell.y - point.z / Grid.SIZE)) \
-		- TerrainFacts.LAND_UNDER - layout.ground.room_floor(view.id)
+		- ReliefMaths.LAND_UNDER - layout.ground.room_floor(view.id)
 
 static func land_read(view: MapRoomView) -> bool:
 	return view._catalogue != null and view._catalogue.layout.frame_of(view.id) == MapLayout.WORLD and view._catalogue.layout.has_land()
 
 static func face_gone(view: MapRoomView, spans: Array, local: Vector2, point: Vector3, inward: Vector3) -> bool:
-	if spans.size() < 4 or face_to_land(spans, local) >= TerrainFacts.EDGE_WANDER + RoomCliffs.FACE_BEHIND.z:
+	if spans.size() < 4 or face_to_land(spans, local) >= ReliefMaths.EDGE_WANDER + RoomCliffs.FACE_BEHIND.z:
 		return false
 	var gone: int = 0
 	for k: int in range(3):

@@ -371,7 +371,7 @@ func check_river_banks() -> void:
 					var normal: Vector3 = (arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array)[index]
 					var gradient := Vector2(-normal.x / normal.y, -normal.z / normal.y)
 					slope = -gradient.dot(outward)
-					shade = (arrays[Mesh.ARRAY_TEX_UV2] as PackedVector2Array)[index].x if relief.size() >= TerrainFacts.LIFT_AT + 9 \
+					shade = (arrays[Mesh.ARRAY_TEX_UV2] as PackedVector2Array)[index].x if relief.size() >= ReliefMaths.LIFT_AT + 9 \
 						else (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array)[index].y
 				var given_slope: float = (profile["slopes"] as Array)[k][side]
 				var given_shade: float = (profile["shades"] as Array)[k][side]
@@ -537,13 +537,13 @@ func check_rivers_package() -> void:
 	var off_plane: float = 0.0
 	for step: int in range(81):
 		var at := Vector2(-9.0 + (step % 9) * 2.25, -9.0 + (step / 9) * 2.25)
-		off_plane = maxf(off_plane, absf(MapElevation.lift_at(plane, 0, at) - (at.x * 0.25 + at.y * 0.1)))
+		off_plane = maxf(off_plane, absf(ReliefMaths.lift_at(plane, 0, at) - (at.x * 0.25 + at.y * 0.1)))
 	check(off_plane < 0.0001, "Land sloping evenly is one even slope across a room: %.5f off it" % off_plane)
 	var bank := PackedFloat32Array([0.0, -1.5, 0.0, 0.0, 0.0, -1.5, 0.0, 0.0, -1.5])
 	var lowest: float = 0.0
 	var highest: float = -1.0
 	for step: int in range(17):
-		var ground: float = MapElevation.lift_at(bank, 0, Vector2(-8.0 + step, 0.0))
+		var ground: float = ReliefMaths.lift_at(bank, 0, Vector2(-8.0 + step, 0.0))
 		lowest = minf(lowest, ground)
 		highest = maxf(highest, ground)
 	check(lowest >= -1.5001 and highest <= 0.0001, "Beside a bank the ground neither dips below it nor humps: %.3f to %.3f" % [lowest, highest])

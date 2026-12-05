@@ -31,7 +31,7 @@ func run() -> void:
 	quit(0)
 
 static func edge_reach(p: Vector2) -> float:
-	var n: float = TerrainFacts.edge_noise(p * 0.19) * 0.7 + TerrainFacts.edge_noise(p * 0.71 + Vector2(17.0, 5.0)) * 0.3
+	var n: float = ReliefMaths.edge_noise(p * 0.19) * 0.7 + ReliefMaths.edge_noise(p * 0.71 + Vector2(17.0, 5.0)) * 0.3
 	return 3.6 * smoothstep(0.18, 0.82, n)
 
 static func land_height(surface: Object, cell: Vector2) -> float:
@@ -80,8 +80,8 @@ static func t3(app: Node, fade: bool) -> Dictionary:
 		if relief.size() < 11 or relief[2] < 0.0 or rises <= 0.0:
 			view.free()
 			continue
-		if not fade and relief.size() > TerrainFacts.LAND_AT:
-			relief[TerrainFacts.LAND_AT] = 0.0
+		if not fade and relief.size() > ReliefMaths.LAND_AT:
+			relief[ReliefMaths.LAND_AT] = 0.0
 		var spans: Array = view.land_spans_of(catalogue, GroundEdges.ground_type(catalogue, id))
 		view.free()
 		var cell: Vector3i = layout.cell_of(id)
@@ -101,7 +101,7 @@ static func t3(app: Node, fade: bool) -> Dictionary:
 					var on_side: Vector2 = [Vector2(-8.0, along), Vector2(along, -8.0), Vector2(8.0, along), Vector2(along, 8.0)][side]
 					var inward: Vector2 = [Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0), Vector2(0, -1)][side]
 					var local: Vector2 = on_side
-					while (local - on_side).length() < TerrainFacts.edge_reach(Vector2(cell.x, -cell.y) * Grid.SIZE + local):
+					while (local - on_side).length() < ReliefMaths.edge_reach(Vector2(cell.x, -cell.y) * Grid.SIZE + local):
 						local += inward * 0.05
 					var ground: float = floor_height + GroundHeight.room_relief_at(relief, local)
 					var land: float = land_height(surface, Vector2(cell.x + local.x / 16.0, cell.y - local.y / 16.0))
@@ -156,10 +156,10 @@ func probe_hill_volume() -> void:
 		if layout.frame_of(id) != MapLayout.WORLD or not catalogue.field(id, "terrain", "") in ["HILLS", "MOUNTAINS"]:
 			continue
 		var relief: PackedFloat32Array = TerrainFacts.relief_of(catalogue, id, true)
-		if relief.size() <= TerrainFacts.LAND_AT:
+		if relief.size() <= ReliefMaths.LAND_AT:
 			continue
 		var bare: PackedFloat32Array = relief.duplicate()
-		bare[TerrainFacts.LAND_AT] = 0.0
+		bare[ReliefMaths.LAND_AT] = 0.0
 		var a: float = 0.0
 		var b: float = 0.0
 		for step: int in range(289):
@@ -695,7 +695,7 @@ static func audit_edges(audit: Audit, catalogue: MapCatalogue, index: Dictionary
 				for span: Vector2 in (cliff[1] as Array)[side]:
 					if along >= span.x - 0.001 and along <= span.y + 0.001:
 						var inside: float = minf(along - span.x, span.y - along)
-						inner = on_line - outward * (TerrainFacts.cut_reach(map_origin + Vector2(on_line.x, on_line.z), inside) + 0.05)
+						inner = on_line - outward * (ReliefMaths.cut_reach(map_origin + Vector2(on_line.x, on_line.z), inside) + 0.05)
 			var p_in: Vector3 = frame.to_global(inner)
 			var p_out: Vector3 = frame.to_global(outer)
 			var own_h: float = floor_height(index, view, Vector2(p_in.x, p_in.z))
@@ -822,8 +822,8 @@ static func audit_land(audit: Audit, catalogue: MapCatalogue, index: Dictionary,
 				continue
 			var p := Vector2(p3.x, p3.z)
 			var cells := Vector2(p.x / Grid.SIZE + land.origin.x, -p.y / Grid.SIZE + land.origin.y)
-			var rooms_drawn: float = TerrainFacts.land_drawn(layout, cells) - TerrainFacts.LAND_UNDER
-			var rooms_between: float = TerrainFacts.land_between(layout, cells) - TerrainFacts.LAND_UNDER
+			var rooms_drawn: float = TerrainFacts.land_drawn(layout, cells) - ReliefMaths.LAND_UNDER
+			var rooms_between: float = TerrainFacts.land_between(layout, cells) - ReliefMaths.LAND_UNDER
 			var finest: float = land_mesh(land, p, LandHeight.FINEST)
 			var pairs: Array = [["land_drawn vs the finest ring (4)", rooms_drawn - finest],
 				["land_between vs the finest ring (4)", rooms_between - finest],
@@ -1141,7 +1141,7 @@ static func scaled_cliff_rooms(app: Node3D, audit: Audit) -> void:
 		for side: int in range(4):
 			var step: Dictionary = MapElevation.across(catalogue, id, side)
 			var rise: float = absf(float(step.get("ground", step.get("rise", 0.0))))
-			if bool(step.get("face", false)) and rise >= TerrainFacts.CLIFF_LEAST:
+			if bool(step.get("face", false)) and rise >= ReliefMaths.CLIFF_LEAST:
 				var text: String = "s%d %.1f to %s" % [side, rise, step.get("room", "")]
 				if bool(step.get("ledge", false)) or bool(step.get("climb", false)) or not str(step.get("held", "")).is_empty():
 					kept.append(text)

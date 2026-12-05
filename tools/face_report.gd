@@ -132,9 +132,9 @@ func ground_at(catalogue: MapCatalogue, id: String, view: MapRoomView, local: Ve
 	var layout: MapLayout = catalogue.layout
 	var cell: Vector3i = layout.cell_of(id)
 	var land: float = TerrainFacts.land_between(layout, Vector2(cell.x + local.x / Grid.SIZE, cell.y - local.y / Grid.SIZE)) \
-		- TerrainFacts.LAND_UNDER - layout.ground.room_floor(id)
+		- ReliefMaths.LAND_UNDER - layout.ground.room_floor(id)
 	if absf(local.x) <= 8.0 and absf(local.y) <= 8.0:
-		if to_land(cut, local) < TerrainFacts.edge_reach(Vector2(cell.x * Grid.SIZE + local.x, -cell.y * Grid.SIZE + local.y)):
+		if to_land(cut, local) < ReliefMaths.edge_reach(Vector2(cell.x * Grid.SIZE + local.x, -cell.y * Grid.SIZE + local.y)):
 			return land
 		return GroundHeight.in_room(view, Vector3(local.x, 0.0, local.y))
 	var there := Vector3i(cell.x + floori((local.x + 8.0) / Grid.SIZE), cell.y - floori((local.y + 8.0) / Grid.SIZE), 0)
@@ -149,7 +149,7 @@ func ground_at(catalogue: MapCatalogue, id: String, view: MapRoomView, local: Ve
 		if not spans_of.has(other):
 			spans_of[other] = GroundEdges.land_spans(catalogue, other, GroundEdges.ground_type(catalogue, other),
 				GroundEdges.lies_open(catalogue, app.overlay, other), app.overlay) if MapLayout.unit_room(layout, other) else []
-		if to_land(spans_of[other], in_other) < TerrainFacts.edge_reach(Vector2(cell.x * Grid.SIZE + local.x, -cell.y * Grid.SIZE + local.y)):
+		if to_land(spans_of[other], in_other) < ReliefMaths.edge_reach(Vector2(cell.x * Grid.SIZE + local.x, -cell.y * Grid.SIZE + local.y)):
 			return land
 		return layout.ground.room_floor(other) - layout.ground.room_floor(id) + GroundHeight.room_drawn_at(reliefs[other][0], reliefs[other][1], in_other)
 	if not is_nan(layout.footprint_level(there)) or layout.covered(MapLayout.WORLD, there):

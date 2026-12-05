@@ -416,7 +416,7 @@ static func band_line(ctx: Dictionary, along: float) -> float:
 	else:
 		var share: float = wander
 		if bool(line["land"]):
-			share = lerpf(wander, TerrainFacts.edge_reach(spot) / TerrainFacts.EDGE_WANDER, BAND_LINE_LAND)
+			share = lerpf(wander, ReliefMaths.edge_reach(spot) / ReliefMaths.EDGE_WANDER, BAND_LINE_LAND)
 		off = share * (float(line["plus"]) - float(line["minus"]))
 	var near: float = INF
 	for gap: Vector2 in ctx.get("openings", []):
@@ -435,7 +435,7 @@ static func band_line(ctx: Dictionary, along: float) -> float:
 	return off
 
 static func line_wander(spot: Vector2) -> float:
-	return smoothstep(0.3, 0.7, TerrainFacts.cliff_noise(spot * 0.5 + Vector2(-63.0, 29.0)))
+	return smoothstep(0.3, 0.7, ReliefMaths.cliff_noise(spot * 0.5 + Vector2(-63.0, 29.0)))
 
 static func band_limits(ctx: Dictionary, along: float) -> Vector2:
 	var off: float = band_line(ctx, along)

@@ -463,13 +463,13 @@ static func lay_floor(room: MapRoomView, catalogue: MapCatalogue, tint: Color, t
 		if "down" in room.vertical_exits:
 			holes.append(RoomExits.stair_hole(room))
 		var edge: PackedFloat32Array = room.ground_facts.land_edge
-		shaped.mesh = relief_mesh(relief, holes, 0.0, raise_controls(catalogue, room.id) if relief.size() >= TerrainFacts.LIFT_AT + 9 else PackedFloat32Array(),
+		shaped.mesh = relief_mesh(relief, holes, 0.0, raise_controls(catalogue, room.id) if relief.size() >= ReliefMaths.LIFT_AT + 9 else PackedFloat32Array(),
 			edge, plans)
 		room.set_meta("floor_mesh", shaped.mesh)
 		if not MapElevation.whole_cells(catalogue.layout, room.id):
 			var sized: Vector2 = catalogue.layout.dims_of(room.id)
 			shaped.scale = Vector3(1.0 + FLOOR_SKIRT / (8.0 * maxf(sized.x, 0.01)), 1.0, 1.0 + FLOOR_SKIRT / (8.0 * maxf(sized.y, 0.01)))
-		material.set_shader_parameter("relief_in_uv2", relief.size() >= TerrainFacts.LIFT_AT + 9 or not edge.is_empty())
+		material.set_shader_parameter("relief_in_uv2", relief.size() >= ReliefMaths.LIFT_AT + 9 or not edge.is_empty())
 		shaped.material_override = material
 		DrawReach.none(shaped)
 		shaped.visible = not hidden_water and not room.has_meta(CaveRoomField.META)
@@ -553,23 +553,23 @@ static func bank_profile(catalogue: MapCatalogue, id: String, cells: PackedColor
 		var along: Vector2 = Vector2(0.0, 1.0) if side % 2 == 0 else Vector2(1.0, 0.0)
 		if relief.is_empty() and GroundHeight.room_on_grid(layout, other):
 			var grid: PackedFloat32Array = TerrainFacts.land_edge(catalogue, other)
-			if grid.size() == TerrainFacts.GRID_SIZE:
+			if grid.size() == ReliefMaths.GRID_SIZE:
 				for k: int in range(3):
 					var at: Vector2 = outward * Grid.SIZE * 0.5 + along * [0.0, -8.0, 8.0][k]
-					slopes[k][side] = (GroundHeight.grid_edge_at(grid, at - outward * TerrainFacts.RELIEF_STEP)
-						- GroundHeight.grid_edge_at(grid, at + outward * TerrainFacts.RELIEF_STEP)) / (2.0 * TerrainFacts.RELIEF_STEP)
+					slopes[k][side] = (GroundHeight.grid_edge_at(grid, at - outward * ReliefMaths.RELIEF_STEP)
+						- GroundHeight.grid_edge_at(grid, at + outward * ReliefMaths.RELIEF_STEP)) / (2.0 * ReliefMaths.RELIEF_STEP)
 					shades[k][side] = GroundHeight.grid_edge_at(grid, at)
 			continue
 		if relief.is_empty():
 			continue
-		var lifted: bool = relief.size() >= TerrainFacts.LIFT_AT + 9
-		var standing: float = relief[TerrainFacts.LIFT_AT + 9] if relief.size() > TerrainFacts.LIFT_AT + 9 else 0.0
+		var lifted: bool = relief.size() >= ReliefMaths.LIFT_AT + 9
+		var standing: float = relief[ReliefMaths.LIFT_AT + 9] if relief.size() > ReliefMaths.LIFT_AT + 9 else 0.0
 		var raises: PackedFloat32Array = raise_controls(catalogue, other) if lifted else PackedFloat32Array()
 		for k: int in range(3):
 			var at: Vector2 = outward * Grid.SIZE * 0.5 + along * [0.0, -8.0, 8.0][k]
-			var inside: float = GroundHeight.room_relief_at(relief, at - outward * TerrainFacts.RELIEF_STEP)
-			var beyond: float = GroundHeight.room_relief_at(relief, at + outward * TerrainFacts.RELIEF_STEP)
-			slopes[k][side] = (inside - beyond) / (2.0 * TerrainFacts.RELIEF_STEP)
+			var inside: float = GroundHeight.room_relief_at(relief, at - outward * ReliefMaths.RELIEF_STEP)
+			var beyond: float = GroundHeight.room_relief_at(relief, at + outward * ReliefMaths.RELIEF_STEP)
+			slopes[k][side] = (inside - beyond) / (2.0 * ReliefMaths.RELIEF_STEP)
 			var height: float = GroundHeight.room_relief_at(relief, at)
 			if lifted:
 				height = height - GroundHeight.room_lift_at(relief, at) + raise_shade(standing, raises, at)
@@ -918,10 +918,10 @@ static func relief_arrays(relief: PackedFloat32Array, holes: Array[Rect2], drop:
 	var cut: bool = not cuts.is_empty()
 	var xs: PackedFloat32Array = lines[0]
 	var zs: PackedFloat32Array = lines[1]
-	var count: int = int(round(Grid.SIZE / TerrainFacts.RELIEF_STEP)) + 1
-	var lifted: bool = relief.size() >= TerrainFacts.LIFT_AT + 9
+	var count: int = int(round(Grid.SIZE / ReliefMaths.RELIEF_STEP)) + 1
+	var lifted: bool = relief.size() >= ReliefMaths.LIFT_AT + 9
 	var eased: bool = not land_edge.is_empty()
-	var standing: float = relief[TerrainFacts.LIFT_AT + 9] if relief.size() > TerrainFacts.LIFT_AT + 9 else 0.0
+	var standing: float = relief[ReliefMaths.LIFT_AT + 9] if relief.size() > ReliefMaths.LIFT_AT + 9 else 0.0
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var shades := PackedVector2Array()
@@ -933,7 +933,7 @@ static func relief_arrays(relief: PackedFloat32Array, holes: Array[Rect2], drop:
 		for row: int in range(ring):
 			for column: int in range(ring):
 				heights[row * ring + column] = GroundHeight.room_ground_at(relief, land_edge,
-					Vector2(-8.0 + (column - 1) * TerrainFacts.RELIEF_STEP, -8.0 + (row - 1) * TerrainFacts.RELIEF_STEP))
+					Vector2(-8.0 + (column - 1) * ReliefMaths.RELIEF_STEP, -8.0 + (row - 1) * ReliefMaths.RELIEF_STEP))
 	for row: int in range(zs.size()):
 		for column: int in range(xs.size()):
 			var point := Vector2(xs[column], zs[row])
@@ -941,14 +941,14 @@ static func relief_arrays(relief: PackedFloat32Array, holes: Array[Rect2], drop:
 			if not cut:
 				var at: int = (row + 1) * ring + column + 1
 				height = heights[at]
-				normals.append(Vector3(heights[at - 1] - heights[at + 1], 2.0 * TerrainFacts.RELIEF_STEP,
+				normals.append(Vector3(heights[at - 1] - heights[at + 1], 2.0 * ReliefMaths.RELIEF_STEP,
 					heights[at - ring] - heights[at + ring]).normalized())
 			else:
 				height = GroundHeight.room_ground_at(relief, land_edge, point)
-				normals.append(Vector3(GroundHeight.room_ground_at(relief, land_edge, point - Vector2(TerrainFacts.RELIEF_STEP, 0.0))
-					- GroundHeight.room_ground_at(relief, land_edge, point + Vector2(TerrainFacts.RELIEF_STEP, 0.0)), 2.0 * TerrainFacts.RELIEF_STEP,
-					GroundHeight.room_ground_at(relief, land_edge, point - Vector2(0.0, TerrainFacts.RELIEF_STEP))
-					- GroundHeight.room_ground_at(relief, land_edge, point + Vector2(0.0, TerrainFacts.RELIEF_STEP))).normalized())
+				normals.append(Vector3(GroundHeight.room_ground_at(relief, land_edge, point - Vector2(ReliefMaths.RELIEF_STEP, 0.0))
+					- GroundHeight.room_ground_at(relief, land_edge, point + Vector2(ReliefMaths.RELIEF_STEP, 0.0)), 2.0 * ReliefMaths.RELIEF_STEP,
+					GroundHeight.room_ground_at(relief, land_edge, point - Vector2(0.0, ReliefMaths.RELIEF_STEP))
+					- GroundHeight.room_ground_at(relief, land_edge, point + Vector2(0.0, ReliefMaths.RELIEF_STEP))).normalized())
 			vertices.append(Vector3(point.x, height, point.y))
 			if lifted:
 				shades.append(Vector2(height - GroundHeight.room_lift_at(relief, point) + raise_shade(standing, raises, point), 0.0))

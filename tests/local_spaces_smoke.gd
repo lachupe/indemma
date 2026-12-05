@@ -827,7 +827,7 @@ func picks_agree(place: String) -> void:
 				if absf(ray.y) < 0.00001:
 					check(picked.is_empty(), "At %s a ray along the floor picks nothing" % place)
 					continue
-				var hit: Vector3 = LayoutLand.ray_floor(layout, window.active_frame, ray_origin, ray, window.origin, app.body_view.current)
+				var hit: Vector3 = GroundHeight.floor_ray(layout, window.active_frame, ray_origin, ray, window.origin, app.body_view.current)
 				var drawn: Dictionary = app.room_menu.ground_hit(ray_origin, ray)
 				if not drawn.is_empty():
 					hit = drawn["point"]

@@ -79,7 +79,7 @@ func map_wide(catalogue: MapCatalogue) -> void:
 			bucket(moved, 0.0, [0.05, 0.3, 1.0, 2.0, 4.0])
 			continue
 		var bare: PackedFloat32Array = relief.duplicate()
-		bare[TerrainFacts.LAND_AT] = float(int(relief[TerrainFacts.LAND_AT]) & ~(TerrainFacts.WAY_MASK << TerrainFacts.WAY_AT))
+		bare[ReliefMaths.LAND_AT] = float(int(relief[ReliefMaths.LAND_AT]) & ~(ReliefMaths.WAY_MASK << ReliefMaths.WAY_AT))
 		var terrain: String = catalogue.field(id, "terrain", "FIELD")
 		by_terrain[terrain] = int(by_terrain.get(terrain, 0)) + 1
 		rooms += 1
@@ -216,13 +216,13 @@ func room_report(id: String) -> void:
 		catalogue.field(id, "terrain", "FIELD"), cell.x, cell.y, floor_of, layout.ground.ground_under(id), layout.ground.raise_of(id)])
 	var relief: PackedFloat32Array = view.ground_facts.relief
 	var edge: PackedFloat32Array = view.ground_facts.land_edge
-	if relief.size() >= TerrainFacts.LIFT_AT + 9:
-		print("ROOM   hills (centre W N E S NW NE SE SW): %s; bits %d" % [relief.slice(2, 11), int(relief[TerrainFacts.LAND_AT])])
-		print("ROOM   lift  (centre W N E S NW NE SE SW): %s" % [relief.slice(TerrainFacts.LIFT_AT, TerrainFacts.LIFT_AT + 9)])
+	if relief.size() >= ReliefMaths.LIFT_AT + 9:
+		print("ROOM   hills (centre W N E S NW NE SE SW): %s; bits %d" % [relief.slice(2, 11), int(relief[ReliefMaths.LAND_AT])])
+		print("ROOM   lift  (centre W N E S NW NE SE SW): %s" % [relief.slice(ReliefMaths.LIFT_AT, ReliefMaths.LIFT_AT + 9)])
 	else:
 		print("ROOM   relief: %s" % [relief])
-	print("ROOM   eased edge: %s, ways %d" % ["none" if edge.is_empty() else "bits %d mask %d" % [int(edge[TerrainFacts.EDGE_BITS]),
-		int(edge[TerrainFacts.EDGE_MASK])], TerrainFacts.way_sides(catalogue, id)])
+	print("ROOM   eased edge: %s, ways %d" % ["none" if edge.is_empty() else "bits %d mask %d" % [int(edge[ReliefMaths.EDGE_BITS]),
+		int(edge[ReliefMaths.EDGE_MASK])], TerrainFacts.way_sides(catalogue, id)])
 	var base: float = view.global_position.y
 	var height_at := func(at: Vector2) -> float: return GroundHeight.in_room(view, Vector3(at.x, 0.0, at.y))
 	var low: float = INF

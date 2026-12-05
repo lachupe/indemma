@@ -404,10 +404,10 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 							apart = apart or absf(layout.ground.raise_of(str(other)) - own) > 0.02
 			if apart:
 				var relief: PackedFloat32Array = TerrainFacts.relief_of(catalogue, id, false)
-				if relief.size() >= TerrainFacts.LIFT_AT + 9:
+				if relief.size() >= ReliefMaths.LIFT_AT + 9:
 					var tilted: bool = false
 					for k: int in range(9):
-						tilted = tilted or absf(relief[TerrainFacts.LIFT_AT + k]) > 0.02
+						tilted = tilted or absf(relief[ReliefMaths.LIFT_AT + k]) > 0.02
 					if tilted:
 						hole["relief"] = relief
 			if not bool(state["land"]) and SeaLevel.open_water(catalogue, id, sky):

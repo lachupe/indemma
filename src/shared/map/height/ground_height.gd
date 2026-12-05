@@ -3,7 +3,6 @@ extends RefCounted
 
 
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
-const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 enum Source { NONE, SAMPLER, FINE }
 
@@ -85,39 +84,24 @@ func massif_style(room_id: String) -> String:
 const PLATE_TERRAINS: Array[String] = ["INDOORS", "TUNNEL", "CAVERN", "UNDERWATER"]
 
 static func built_floor(map: MapLayout, id: String) -> bool:
-	if map.hand_built_floor(id):
-		return true
-	if map.house_floor(id):
-		return false
-	var terrain: String = map.terrain_of(id)
-	if not terrain in PLATE_TERRAINS:
-		return false
-	if not map.natural_terrain(id).is_empty():
-		return false
-	return true
+	return map.ground.built(id)
+
+func built(id: String) -> bool:
+	return bool(_record(id).get("w", false))
 
 static func building(map: MapLayout, id: String) -> bool:
 	return built_floor(map, id) or map.house_floor(id)
 
 func land_holds(id: String) -> bool:
-	var map: MapLayout = layout()
-	if map == null or not owns_any() or not map.rooms.has(id) or map.frame_of(id) != MapLayout.WORLD or map.storey_of(id) != 0:
-		return false
-	return surface_answer(map.version, "r" + id, func() -> bool:
-		var cell: Vector3i = map.cell_of(id)
-		if baked_land_room(id):
-			return owns(Vector2i(cell.x, cell.y)) and not built_floor(map, id)
-		if map.realised(id) and not LayoutLand.miniature_on_land(map, map.space_of(id)):
-			return false
-		if lifted_off_land(map, id):
-			return false
-		return owns(Vector2i(cell.x, cell.y)) and not is_fixed(id) and not built_floor(map, id))
+	return bool(_record(id).get("h", false))
 
 const LIFT_OFF_LAND: float = 0.25
 
 static func lifted_off_land(map: MapLayout, id: String) -> bool:
-	return map.realised(id) and absf(float(map.lifted.lifts.get(id, 0.0))) > LIFT_OFF_LAND \
-		and LayoutLand.miniature_on_land(map, map.space_of(id)) and (map.ground == null or not map.ground.baked_land_room(id))
+	return map.ground.off_land(id)
+
+func off_land(id: String) -> bool:
+	return bool(_record(id).get("x", false))
 
 func baked_land_room(id: String) -> bool:
 	if surface == null or source != Source.FINE:
@@ -248,14 +232,15 @@ static func room_relief_at(relief: PackedFloat32Array, local: Vector2) -> float:
 static func room_lift_at(relief: PackedFloat32Array, local: Vector2) -> float: return ReliefHeight.lift_height(relief, local)
 static func room_hills_at(relief: PackedFloat32Array, local: Vector2) -> float: return ReliefHeight.hill_height(relief, local)
 static func room_deferred_at(inputs: Array, at: Vector2) -> float: return RoomRelief.deferred_height(inputs, at)
-static func room_on_grid(layout: MapLayout, id: String) -> bool: return TerrainFacts.grid_floor(layout, id)
-static func grid_edge_at(edge: PackedFloat32Array, at: Vector2) -> float: return TerrainFacts.grid_height(edge, at)
-static func raised_lift_at(raises: PackedFloat32Array, local: Vector2) -> float: return MapElevation.lift_at(raises, 0, local)
+static func room_on_grid(layout: MapLayout, id: String) -> bool:
+	return layout.ground.on_grid(id)
+
+func on_grid(id: String) -> bool:
+	return bool(_record(id).get("q", false))
+static func grid_edge_at(edge: PackedFloat32Array, at: Vector2) -> float: return ReliefMaths.grid_height(edge, at)
+static func raised_lift_at(raises: PackedFloat32Array, local: Vector2) -> float: return ReliefMaths.lift_at(raises, 0, local)
 static func surface_cell(surface: WorldSurfaceScript, x: int, y: int) -> float: return surface.height_at(x, y)
 static func surface_stamp(surface: WorldSurfaceScript) -> int: return surface.baked_heights().get_instance_id()
-static func write_elevation(layout: MapLayout, solved: Dictionary) -> void: LayoutLand.apply_elevation(layout, solved)
-static func drop_elevation(layout: MapLayout) -> void: LayoutLand.clear_elevation(layout)
-static func floor_ray(layout: MapLayout, active: StringName, start: Vector3, direction: Vector3, origin: Vector3i, room: String) -> Vector3: return LayoutLand.ray_floor(layout, active, start, direction, origin, room)
 
 static func triangle_height(h00: float, h10: float, h01: float, h11: float, f: Vector2, even: bool) -> float:
 	if even:
@@ -679,9 +664,9 @@ func _floor_at(x: float, z: float, frame: StringName, storey: int) -> float:
 	if map == null:
 		return NAN
 	var point := Vector2(x / Grid.SIZE, -z / Grid.SIZE)
-	for id: String in SpaceNesting.members_of(map, frame):
-		if map.frame_of(id) == frame and map.storey_of(id) == storey and map.rect_of(id).has_point(point):
-			return room_floor(id)
+	for id: Variant in map.space(frame).get("members", []):
+		if map.frame_of(str(id)) == frame and map.storey_of(str(id)) == storey and map.rect_of(str(id)).has_point(point):
+			return room_floor(str(id))
 	return NAN
 
 
@@ -741,26 +726,15 @@ func land_under(id: String) -> float:
 	var middle: Vector2 = map.rect_of(id).get_center()
 	return at(middle.x * Grid.SIZE, -middle.y * Grid.SIZE)
 
-func ground_under(id: String) -> float:
-	var drawn: float = fine_floor(id)
-	if not is_nan(drawn):
-		return drawn
-	var stood: float = SpaceGround.seated_floor(self, LayoutLand.baked_floor(self, id), id)
-	return land_under(id) if is_nan(stood) else stood - raise_of(id)
 
-func room_floor(id: String) -> float:
-	var drawn: float = fine_floor(id)
-	if not is_nan(drawn):
-		return drawn
-	var map: MapLayout = layout()
-	if map == null:
-		return 0.0
-	var stood: float = SpaceGround.seated_floor(self, LayoutLand.baked_floor(self, id), id)
-	return land_under(id) + raise_of(id) if is_nan(stood) else stood
 
 func stand_height(id: String) -> float:
 	var map: MapLayout = layout()
+func ground_under(id: String) -> float:
+	return float(_record(id).get("g", 0.0))
 	return room_floor(id) + (map.storey_of(id) * Grid.LEVEL_HEIGHT if map != null else 0.0)
+func room_floor(id: String) -> float:
+	return float(_record(id).get("f", 0.0))
 
 func floor_gap(a: String, b: String) -> float:
 	return room_floor(a) - room_floor(b)
@@ -797,20 +771,12 @@ func open_lift(id: String) -> float:
 		return 0.0
 	return band_lift(id)
 
-func entrance_lift(id: String) -> float:
-	var map: MapLayout = layout()
-	if map == null:
-		return 0.0
-	var space: StringName = map.space_of(id)
-	if space == MapLayout.WORLD or not map.frames.spaces.has(space) \
-			or not (bool(map.frames.spaces[space].get("open", false)) or map.miniature_space(space)):
-		return 0.0
-	var in_town: bool = map.drawn_frame(map.frames.spaces[space]["parent"]) != MapLayout.WORLD
-	return relative_elevation(map, id, in_town) - relative_elevation(map, SpaceEntries.front_into(map.frames.spaces[space]), in_town)
 
 func relative_elevation(map: MapLayout, id: String, in_town: bool) -> float:
 	if in_town and str(map.elevation_record(id).get("origin", "")) == "hand":
 		return 0.0
+func entrance_lift(id: String) -> float:
+	return float(_record(id).get("e", 0.0))
 	return float(map.land.elevation.get(id, 0.0))
 
 const EDGE_INSET: float = 3.0
@@ -944,3 +910,39 @@ func water_sheet(x: float, z: float, id: String) -> float:
 		return NAN
 	var at: Vector2 = quad_index(x, z)
 	return surface.water_sheet_at(at.x, at.y, reach)
+
+var _unbaked_told: bool = false
+
+func _record(id: String) -> Dictionary:
+	var map: MapLayout = layout()
+	if map == null:
+		return {}
+	var record: Variant = map.grounds.get(id)
+	if record is Dictionary:
+		return record
+	if map.grounds.is_empty() and not _unbaked_told and not map.rooms.is_empty():
+		_unbaked_told = true
+		push_error("GroundHeight: the layout holds no baked ground records (layout.json `grounds`): run the bake")
+	return {}
+
+static func floor_ray(layout: MapLayout, active: StringName, start: Vector3, direction: Vector3, origin: Vector3i, room: String) -> Vector3:
+	if absf(direction.y) < 0.00001 or not layout.rooms.has(room):
+		return Vector3.INF
+	var on_land: bool = layout.has_land() and active == MapLayout.WORLD
+	var ground: String = room
+	var level: float = RectIndex.room_transform(layout, ground, active, origin).origin.y
+	var raised: float = layout.ground.raise_of(ground)
+	var offset: float = level - (layout.ground.at_cell(layout.cell_of(ground)) + raised if on_land else 0.0)
+	var hit := Vector3.INF
+	for attempt: int in range(6 if on_land else 1):
+		var distance: float = (level - start.y) / direction.y
+		if distance < 0.0:
+			return hit
+		hit = start + direction * distance
+		if not on_land:
+			break
+		var next: float = offset + layout.ground.at_local(Vector2(hit.x, hit.z), origin)
+		if absf(next - level) < 0.05:
+			break
+		level = next
+	return hit

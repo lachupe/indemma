@@ -14,7 +14,7 @@ static func apply_spaces(layout: MapLayout, section: Dictionary, rules: SpaceRul
 	layout.doors.reset()
 	layout.land.under.clear()
 	layout.frames.order.clear()
-	GroundHeight.drop_elevation(layout)
+	GroundChoice.drop_elevation(layout)
 	layout._world_cells = layout.cells
 	layout.warnings.clear()
 	layout.superseded.clear()

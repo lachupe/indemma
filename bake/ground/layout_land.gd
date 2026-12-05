@@ -646,28 +646,6 @@ static func land_across(layout: MapLayout, id: String, direction: String) -> Str
 			return other
 	return ""
 
-static func ray_floor(layout: MapLayout, active: StringName, start: Vector3, direction: Vector3, origin: Vector3i, room: String) -> Vector3:
-	if absf(direction.y) < 0.00001 or not layout.rooms.has(room):
-		return Vector3.INF
-	var on_land: bool = layout.has_land() and active == MapLayout.WORLD
-	var ground: String = room
-	var level: float = RectIndex.room_transform(layout, ground, active, origin).origin.y
-	var raised: float = layout.ground.raise_of(ground)
-	var offset: float = level - (layout.ground.at_cell(layout.cell_of(ground)) + raised if on_land else 0.0)
-	var hit := Vector3.INF
-	for attempt: int in range(6 if on_land else 1):
-		var distance: float = (level - start.y) / direction.y
-		if distance < 0.0:
-			return hit
-		hit = start + direction * distance
-		if not on_land:
-			break
-		var next: float = offset + layout.ground.at_local(Vector2(hit.x, hit.z), origin)
-		if absf(next - level) < 0.05:
-			break
-		level = next
-	return hit
-
 static func has_ledge(layout: MapLayout, id: String) -> bool:
 	return layout.land.ledge_rooms.has(id)
 

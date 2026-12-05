@@ -286,7 +286,7 @@ static func river_margin(inputs: Dictionary, q: Vector2, p: Vector2) -> float:
 	var water_edges: Vector4 = inputs.get("water_edges", Vector4.ZERO)
 	var wander: float = 0.0
 	if land_sides != Vector4.ZERO:
-		wander = footprint_reach(p) if float(inputs.get("land_round", 0.0)) > 0.0 else TerrainFacts.edge_reach(p)
+		wander = footprint_reach(p) if float(inputs.get("land_round", 0.0)) > 0.0 else ReliefMaths.edge_reach(p)
 	var from_side := Vector4(q.x + 8.0, q.y + 8.0, 8.0 - q.x, 8.0 - q.y)
 	for side: int in range(4):
 		var beyond: Vector2 = side_middle(side) / 8.0
@@ -590,15 +590,15 @@ static func marsh_near(grounds: PackedColorArray, q: Vector2) -> float:
 		total += w
 	return share / total if total > 0.0 else 0.0
 
-## ground_warp(): the grounds' lines' bend at the map's point (road_noise() is TerrainFacts.edge_noise()).
+## ground_warp(): the grounds' lines' bend at the map's point (road_noise() is ReliefMaths.edge_noise()).
 static func ground_warp(p: Vector2) -> Vector2:
-	return (Vector2(TerrainFacts.edge_noise(p * 0.07 + Vector2(3.1, 7.7)), TerrainFacts.edge_noise(p * 0.07 + Vector2(11.3, 1.9))) - Vector2(0.5, 0.5)) * 5.0 \
-		+ (Vector2(TerrainFacts.edge_noise(p * 0.23 + Vector2(5.2, 0.4)), TerrainFacts.edge_noise(p * 0.23 + Vector2(17.8, 9.6))) - Vector2(0.5, 0.5)) * 5.0 \
-		+ (Vector2(TerrainFacts.edge_noise(p * 0.8 + Vector2(1.7, 4.4)), TerrainFacts.edge_noise(p * 0.8 + Vector2(8.3, 2.6))) - Vector2(0.5, 0.5)) * 1.6
+	return (Vector2(ReliefMaths.edge_noise(p * 0.07 + Vector2(3.1, 7.7)), ReliefMaths.edge_noise(p * 0.07 + Vector2(11.3, 1.9))) - Vector2(0.5, 0.5)) * 5.0 \
+		+ (Vector2(ReliefMaths.edge_noise(p * 0.23 + Vector2(5.2, 0.4)), ReliefMaths.edge_noise(p * 0.23 + Vector2(17.8, 9.6))) - Vector2(0.5, 0.5)) * 5.0 \
+		+ (Vector2(ReliefMaths.edge_noise(p * 0.8 + Vector2(1.7, 4.4)), ReliefMaths.edge_noise(p * 0.8 + Vector2(8.3, 2.6))) - Vector2(0.5, 0.5)) * 1.6
 
 ## footprint_reach() (edge_wander.gdshaderinc).
 static func footprint_reach(p: Vector2) -> float:
-	return TerrainFacts.edge_reach(p) + FOOTPRINT_SWEEP * smoothstep(0.2, 0.8, TerrainFacts.edge_noise(p * 0.025 + Vector2(-31.0, 11.0)))
+	return ReliefMaths.edge_reach(p) + FOOTPRINT_SWEEP * smoothstep(0.2, 0.8, ReliefMaths.edge_noise(p * 0.025 + Vector2(-31.0, 11.0)))
 
 ## land_past(): how far along the side `side` the point lies past the nearest stretch of it the land lies across.
 static func land_past(inputs: Dictionary, side: int, local: Vector2) -> float:

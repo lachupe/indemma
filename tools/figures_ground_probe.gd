@@ -288,7 +288,7 @@ static func diagnose(room: MapRoomView, feet: Vector3, row: Dictionary, field: G
 	row["floor"] = room.global_position.y
 	row["hill"] = GroundHeight.room_hills_at(relief, at) if relief.size() >= 11 else 0.0
 	row["lift"] = GroundHeight.room_lift_at(relief, at) if relief.size() >= 11 else 0.0
-	row["ease"] = TerrainFacts.ease_weight(edge, at) if edge.size() >= TerrainFacts.EDGE_SIZE else 0.0
+	row["ease"] = ReliefMaths.ease_weight(edge, at) if edge.size() >= ReliefMaths.EDGE_SIZE else 0.0
 	row["plinth"] = room.find_child("Plinth", true, false) != null
 
 ## Every figure in the body's room, and the player: its feet against the drawn ground, and what the ground is made of

@@ -9,6 +9,12 @@ from bake import manifest
 ROOT = manifest.PROJECT
 
 SHARED = {
+    "src/shared/map/height/ground_height.gd": "reader: heights of the baked land at a point and the baked per-room ground records (layout.json grounds); the bake's GroundChoice decides them",
+    "src/shared/map/height/near_window.gd": "reader: the window of fine land heights around the camera",
+    "src/shared/map/height/relief_height.gd": "maths: heights inside a room from its relief and edge arrays",
+    "src/shared/map/height/relief_maths.gd": "maths: the relief array's layout, its noise and lift curves",
+    "src/shared/map/height/room_ground_facts.gd": "holder: a drawn room's relief, edge and spans as read",
+    "src/shared/map/height/room_relief.gd": "maths: a floor mesh's height grid",
     "src/shared/core/atomic_file.gd": "utility: the one atomic file writer",
     "src/shared/core/build_clock.gd": "utility: timing laps",
     "src/shared/core/quit_clock.gd": "utility: the close request's clock",

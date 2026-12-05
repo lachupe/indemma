@@ -1,0 +1,96 @@
+class_name GroundChoice
+extends GroundHeight
+
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
+
+
+static func take(map: MapLayout) -> void:
+	map.ground = GroundChoice.new(map)
+
+func records() -> Dictionary:
+	var map: MapLayout = layout()
+	var result: Dictionary = {}
+	for key: Variant in map.rooms:
+		var id: String = str(key)
+		var record: Dictionary = {"f": room_floor(id)}
+		var under: float = ground_under(id)
+		if under != record["f"]:
+			record["g"] = under
+		var lift: float = entrance_lift(id)
+		if lift != 0.0:
+			record["e"] = lift
+		for flag: Array in [["h", land_holds(id)], ["x", off_land(id)], ["w", built(id)], ["q", on_grid(id)]]:
+			if flag[1]:
+				record[flag[0]] = true
+		result[id] = record
+	return result
+
+func built(id: String) -> bool:
+	var map: MapLayout = layout()
+	return map != null and built_by_rule(map, id)
+
+static func built_by_rule(map: MapLayout, id: String) -> bool:
+	if map.hand_built_floor(id):
+		return true
+	if map.house_floor(id):
+		return false
+	var terrain: String = map.terrain_of(id)
+	if not terrain in PLATE_TERRAINS:
+		return false
+	if not map.natural_terrain(id).is_empty():
+		return false
+	return true
+
+func off_land(id: String) -> bool:
+	var map: MapLayout = layout()
+	return map != null and map.realised(id) and absf(float(map.lifted.lifts.get(id, 0.0))) > LIFT_OFF_LAND \
+		and LayoutLand.miniature_on_land(map, map.space_of(id)) and not baked_land_room(id)
+
+func on_grid(id: String) -> bool:
+	return TerrainFacts.grid_floor(layout(), id)
+
+func land_holds(id: String) -> bool:
+	var map: MapLayout = layout()
+	if map == null or not owns_any() or not map.rooms.has(id) or map.frame_of(id) != MapLayout.WORLD or map.storey_of(id) != 0:
+		return false
+	return surface_answer(map.version, "r" + id, func() -> bool:
+		var cell: Vector3i = map.cell_of(id)
+		if baked_land_room(id):
+			return owns(Vector2i(cell.x, cell.y)) and not built(id)
+		if map.realised(id) and not LayoutLand.miniature_on_land(map, map.space_of(id)):
+			return false
+		if off_land(id):
+			return false
+		return owns(Vector2i(cell.x, cell.y)) and not is_fixed(id) and not built(id))
+
+func ground_under(id: String) -> float:
+	var drawn: float = fine_floor(id)
+	if not is_nan(drawn):
+		return drawn
+	var stood: float = SpaceGround.seated_floor(self, LayoutLand.baked_floor(self, id), id)
+	return land_under(id) if is_nan(stood) else stood - raise_of(id)
+
+func room_floor(id: String) -> float:
+	var drawn: float = fine_floor(id)
+	if not is_nan(drawn):
+		return drawn
+	var map: MapLayout = layout()
+	if map == null:
+		return 0.0
+	var stood: float = SpaceGround.seated_floor(self, LayoutLand.baked_floor(self, id), id)
+	return land_under(id) + raise_of(id) if is_nan(stood) else stood
+
+func entrance_lift(id: String) -> float:
+	var map: MapLayout = layout()
+	if map == null:
+		return 0.0
+	var space: StringName = map.space_of(id)
+	if space == MapLayout.WORLD or not map.frames.spaces.has(space) \
+			or not (bool(map.frames.spaces[space].get("open", false)) or map.miniature_space(space)):
+		return 0.0
+	var in_town: bool = map.drawn_frame(map.frames.spaces[space]["parent"]) != MapLayout.WORLD
+	return relative_elevation(map, id, in_town) - relative_elevation(map, SpaceEntries.front_into(map.frames.spaces[space]), in_town)
+
+static func write_elevation(layout: MapLayout, solved: Dictionary) -> void: LayoutLand.apply_elevation(layout, solved)
+
+static func drop_elevation(layout: MapLayout) -> void: LayoutLand.clear_elevation(layout)

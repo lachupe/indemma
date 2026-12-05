@@ -111,9 +111,9 @@ func check_rule() -> void:
 		"Along a row the rock is lighter and darker on a broad wave and in streaks: %.3f to %.3f" % [lights.min(), lights.max()])
 	check(is_equal_approx(RoomCliffs.row_light(37.0, 0.4, "h:3:0:streak"), lights[37]), "the same at the same place, whoever asks")
 	var noise_at := Vector2(7003.5, -1108.25)
-	check(is_equal_approx(TerrainFacts.cliff_noise(noise_at), TerrainFacts.edge_noise(noise_at * 0.045) * 0.35 + TerrainFacts.edge_noise(noise_at * 0.27 + Vector2(-11.0, 23.0)) * 0.40
-		+ TerrainFacts.edge_noise(noise_at * 0.55 + Vector2(5.0, -17.0)) * 0.25) and is_equal_approx(TerrainFacts.cut_reach(noise_at, 0.0), TerrainFacts.edge_reach(noise_at))
-		and is_equal_approx(TerrainFacts.cut_reach(noise_at, 100.0), TerrainFacts.cliff_reach(noise_at)) and is_zero_approx(TerrainFacts.toe_reach(noise_at, 0.0)),
+	check(is_equal_approx(ReliefMaths.cliff_noise(noise_at), ReliefMaths.edge_noise(noise_at * 0.045) * 0.35 + ReliefMaths.edge_noise(noise_at * 0.27 + Vector2(-11.0, 23.0)) * 0.40
+		+ ReliefMaths.edge_noise(noise_at * 0.55 + Vector2(5.0, -17.0)) * 0.25) and is_equal_approx(ReliefMaths.cut_reach(noise_at, 0.0), ReliefMaths.edge_reach(noise_at))
+		and is_equal_approx(ReliefMaths.cut_reach(noise_at, 100.0), ReliefMaths.cliff_reach(noise_at)) and is_zero_approx(ReliefMaths.toe_reach(noise_at, 0.0)),
 		"At an end of its stretch the cut is the land's own reach and the toe is on the line; away from it they are the cliff's")
 	var flat_cut: int = 0
 	var flat_toe: int = 0
@@ -121,15 +121,15 @@ func check_rule() -> void:
 	var toe_range := Vector2(INF, -INF)
 	for step: int in range(4000):
 		var along := Vector2(6400.0 + step * 0.5, -872.0)
-		var cut: float = TerrainFacts.cliff_reach(along)
-		var toe: float = TerrainFacts.toe_reach(along, 100.0)
+		var cut: float = ReliefMaths.cliff_reach(along)
+		var toe: float = ReliefMaths.toe_reach(along, 100.0)
 		cut_range = Vector2(minf(cut_range.x, cut), maxf(cut_range.y, cut))
 		toe_range = Vector2(minf(toe_range.x, toe), maxf(toe_range.y, toe))
-		flat_cut += 1 if cut <= 0.001 or cut >= TerrainFacts.CLIFF_WANDER - 0.001 else 0
-		flat_toe += 1 if toe <= TerrainFacts.CLIFF_TOE.x + 0.001 or toe >= TerrainFacts.CLIFF_TOE.y - 0.001 else 0
-	check(cut_range.x >= 0.0 and cut_range.y <= TerrainFacts.CLIFF_WANDER and cut_range.y - cut_range.x > 3.0 and flat_cut < 200,
+		flat_cut += 1 if cut <= 0.001 or cut >= ReliefMaths.CLIFF_WANDER - 0.001 else 0
+		flat_toe += 1 if toe <= ReliefMaths.CLIFF_TOE.x + 0.001 or toe >= ReliefMaths.CLIFF_TOE.y - 0.001 else 0
+	check(cut_range.x >= 0.0 and cut_range.y <= ReliefMaths.CLIFF_WANDER and cut_range.y - cut_range.x > 3.0 and flat_cut < 200,
 		"Along 2000 units the cut wanders from %.2f to %.2f and lies at its least or most at %d of 4000 points" % [cut_range.x, cut_range.y, flat_cut])
-	check(toe_range.x >= TerrainFacts.CLIFF_TOE.x and toe_range.y <= TerrainFacts.CLIFF_TOE.y and toe_range.y - toe_range.x > 2.4 and flat_toe < 200,
+	check(toe_range.x >= ReliefMaths.CLIFF_TOE.x and toe_range.y <= ReliefMaths.CLIFF_TOE.y and toe_range.y - toe_range.x > 2.4 and flat_toe < 200,
 		"and the toe from %.2f to %.2f out, at its least or most at %d" % [toe_range.x, toe_range.y, flat_toe])
 
 static func points_of(face: MeshInstance3D) -> PackedStringArray:
@@ -289,7 +289,7 @@ func check_built(xml_path: String, overlay_path: String) -> void:
 			if point.z > 7.99:
 				at_joint = maxf(at_joint, -point.x)
 		depth[name] = out
-		check(out > 0.8 and out <= TerrainFacts.CLIFF_TOE.y + 0.01, "Its foot stands out towards the lower room, no further than people stand: %.2f" % out)
+		check(out > 0.8 and out <= ReliefMaths.CLIFF_TOE.y + 0.01, "Its foot stands out towards the lower room, no further than people stand: %.2f" % out)
 		var area: float = 0.0
 		var on_plane: float = 0.0
 		for i: int in range(0, points.size() - 2, 3):

@@ -151,7 +151,7 @@ func falls_and_gates(map: MapCatalogue) -> void:
 	for along: float in [-6.0, -3.0, 0.0, 3.0, 6.0]:
 		var at := Vector3(along, 0.0, -7.9)
 		var here: Vector3i = layout.cell_of("15254")
-		var land: float = TerrainFacts.land_drawn(layout, Vector2(here.x + at.x / Grid.SIZE, here.y - at.z / Grid.SIZE)) - TerrainFacts.LAND_UNDER - layout.ground.room_floor("15254")
+		var land: float = TerrainFacts.land_drawn(layout, Vector2(here.x + at.x / Grid.SIZE, here.y - at.z / Grid.SIZE)) - ReliefMaths.LAND_UNDER - layout.ground.room_floor("15254")
 		dive = maxf(dive, -RoomGroundFrame.ground_here(south_of, at))
 		apart = maxf(apart, absf(RoomGroundFrame.ground_here(south_of, at) - land))
 	check(apart <= 2.0, "15254's ground meets the land drawn in the fall's cell along its north side: %.1f apart at the most (4.0 before 2026-10-08); %.1f under its floor at the most (not held)" % [apart, dive])
@@ -245,7 +245,7 @@ func ways(map: MapCatalogue) -> void:
 			for k: int in range(1, 17):
 				var at: Vector2 = out * 0.5 * k
 				hill = maxf(hill, GroundHeight.room_hills_at(relief, at))
-				if 0.5 * k >= TerrainFacts.WAY_START:
+				if 0.5 * k >= ReliefMaths.WAY_START:
 					tilt = maxf(tilt, absf(GroundHeight.room_ground_at(relief, edge, at + across * 1.5) - GroundHeight.room_ground_at(relief, edge, at - across * 1.5)))
 			if hill > 0.001:
 				hilly.append("%s %s %.2f" % [id, Grid.SIDES[side], hill])
@@ -300,8 +300,8 @@ func ways(map: MapCatalogue) -> void:
 
 static func without_ways(relief: PackedFloat32Array) -> PackedFloat32Array:
 	var bare: PackedFloat32Array = relief.duplicate()
-	if bare.size() > TerrainFacts.LAND_AT:
-		bare[TerrainFacts.LAND_AT] = float(int(bare[TerrainFacts.LAND_AT]) & ~(TerrainFacts.WAY_MASK << TerrainFacts.WAY_AT))
+	if bare.size() > ReliefMaths.LAND_AT:
+		bare[ReliefMaths.LAND_AT] = float(int(bare[ReliefMaths.LAND_AT]) & ~(ReliefMaths.WAY_MASK << ReliefMaths.WAY_AT))
 	return bare
 
 func country(map: MapCatalogue) -> void:

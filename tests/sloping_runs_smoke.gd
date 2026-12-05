@@ -92,9 +92,9 @@ const SURROUND_OFF: float = 2.0
 
 func check_field() -> void:
 	var sloping := PackedFloat32Array()
-	sloping.resize(TerrainFacts.LIFT_AT + 9)
+	sloping.resize(ReliefMaths.LIFT_AT + 9)
 	for entry: Array in [[1, -0.5], [3, 0.5], [5, -0.5], [6, 0.5], [7, 0.5], [8, -0.5]]:
-		sloping[TerrainFacts.LIFT_AT + int(entry[0])] = float(entry[1])
+		sloping[ReliefMaths.LIFT_AT + int(entry[0])] = float(entry[1])
 	var holes: Array[Dictionary] = [
 		{"rect": Rect2(0.0, 0.0, 16.0, 16.0), "floor": 0.0, "sky": RoomSky.UNDERGROUND},
 		{"rect": Rect2(0.0, 32.0, 16.0, 16.0), "floor": 12.0, "sky": RoomSky.UNDERGROUND},

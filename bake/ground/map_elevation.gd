@@ -14,7 +14,6 @@ static func whole_cells(layout: MapLayout, id: String) -> bool:
 		if absf(value - roundf(value)) > 0.001:
 			return false
 	return true
-const LEVEL_MIDDLE: float = 4.4
 const HAND_REACH: float = 2.0 * Grid.LEVEL_HEIGHT
 const KINDS: Dictionary = {
 	"terrain": {"title": "outdoor terrain step", "raised": true},
@@ -181,13 +180,12 @@ static func controls(catalogue: MapCatalogue, id: String) -> PackedFloat32Array:
 		var index: int = [3, 7, 5, 1][side]
 		if abutment(catalogue, id, side, around[index], watery):
 			var ends: Array[float] = [corners[[0, 0, 1, 3][side]], corners[[3, 1, 2, 2][side]]]
-			result.append_array(PackedFloat32Array([side + ABUTMENT_CODE, -8.0, -ABUTMENT_HALF, 0.0, ends[0], edges[side],
-				side + ABUTMENT_CODE, -ABUTMENT_HALF, ABUTMENT_HALF, 0.0, edges[side], edges[side],
-				side + ABUTMENT_CODE, ABUTMENT_HALF, 8.0, 0.0, edges[side], ends[1]]))
+			result.append_array(PackedFloat32Array([side + ReliefMaths.ABUTMENT_CODE, -8.0, -ABUTMENT_HALF, 0.0, ends[0], edges[side],
+				side + ReliefMaths.ABUTMENT_CODE, -ABUTMENT_HALF, ABUTMENT_HALF, 0.0, edges[side], edges[side],
+				side + ReliefMaths.ABUTMENT_CODE, ABUTMENT_HALF, 8.0, 0.0, edges[side], ends[1]]))
 	return kept_controls(result, raised)
 
 const ABUTMENT_HALF: float = WayShape.DECK_WIDTH / 2.0 + 0.3
-const ABUTMENT_CODE: int = 4
 
 static func abutment(catalogue: MapCatalogue, id: String, side: int, other: String, watery: bool) -> bool:
 	if watery or other.is_empty():
@@ -365,7 +363,7 @@ static func controls_by_point(catalogue: MapCatalogue, id: String, ground_of: Di
 			here.append([float(run[0]), float(run[1]), height, knot_height(catalogue, id, side, line, float(run[0]), knots, ground_of),
 				knot_height(catalogue, id, side, line, float(run[1]), knots, ground_of)])
 		stretches.append(here)
-		middles.append(stretch_height(here, (span.x + span.y) * 0.5))
+		middles.append(ReliefMaths.stretch_height(here, (span.x + span.y) * 0.5))
 	if not any:
 		return PackedFloat32Array()
 	var west: Array = stretches[0]
@@ -388,30 +386,6 @@ static func controls_by_point(catalogue: MapCatalogue, id: String, ground_of: Di
 				heights.reverse()
 			result.append_array(PackedFloat32Array([side, ends[0], ends[1], float(stretch[2]), heights[0], heights[1]]))
 	return kept_controls(result, layout.ground.raise_of(id))
-
-static func stretch_height(stretches: Array, along: float) -> float:
-	for stretch: Array in stretches:
-		if along >= float(stretch[0]) - MapLayout.RECT_EPSILON and along <= float(stretch[1]) + MapLayout.RECT_EPSILON:
-			return piece_height(float(stretch[0]), float(stretch[1]), float(stretch[2]), float(stretch[3]), float(stretch[4]), along)
-	return 0.0
-
-static func piece_height(from: float, to: float, middle: float, at_from: float, at_to: float, along: float) -> float:
-	var centre: float = (from + to) * 0.5
-	var half: float = maxf((to - from) * 0.5, 0.0001)
-	var t: float = absf(along - centre) / half
-	var outward: float = 1.0 if along >= centre else -1.0
-	var end: float = at_to if along >= centre else at_from
-	return hermite(middle, end, limited_slope(middle - at_from, at_to - middle) * outward, end - middle, t)
-
-static func hermite(v0: float, v1: float, m0: float, m1: float, t: float) -> float:
-	var t2: float = t * t
-	var t3: float = t2 * t
-	return v0 * (1.0 - 3.0 * t2 + 2.0 * t3) + v1 * (3.0 * t2 - 2.0 * t3) + m0 * (t - 2.0 * t2 + t3) + m1 * (t3 - t2)
-
-static func limited_slope(before: float, after: float) -> float:
-	if before * after <= 0.0:
-		return 0.0
-	return 2.0 * before * after / (before + after)
 
 static func knot_height(catalogue: MapCatalogue, id: String, side: int, line: float, along: float, knots: Dictionary,
 		ground_of: Dictionary) -> float:
@@ -448,85 +422,6 @@ static func level_floor(layout: MapLayout, id: String) -> bool:
 
 static func holds_level(layout: MapLayout, id: String) -> bool:
 	return level_floor(layout, id) or layout.realised(id)
-
-static func lift_at(relief: PackedFloat32Array, base: int, local: Vector2, level_middle: bool = false) -> float:
-	if relief.size() < base + 9:
-		return 0.0
-	if level_middle:
-		var share_x: float = smoothstep(LEVEL_MIDDLE, Grid.SIZE * 0.5, absf(local.x))
-		var share_z: float = smoothstep(LEVEL_MIDDLE, Grid.SIZE * 0.5, absf(local.y))
-		var keep: float = 1.0 - (1.0 - share_x * share_x * share_x) * (1.0 - share_z * share_z * share_z)
-		return relief[base] + (lift_at(relief, base, local) - relief[base]) * keep
-	var east: bool = local.x >= 0.0
-	var south: bool = local.y >= 0.0
-	var tx: float = absf(local.x) / (Grid.SIZE * 0.5)
-	var ty: float = absf(local.y) / (Grid.SIZE * 0.5)
-	var centre: float = relief[base]
-	var across_x: float = relief[base + (3 if east else 1)]
-	var opposite_x: float = relief[base + (1 if east else 3)]
-	var across_z: float = relief[base + (4 if south else 2)]
-	var opposite_z: float = relief[base + (2 if south else 4)]
-	var corner: float = relief[base + ((7 if south else 6) if east else (8 if south else 5))]
-	var corner_along_x: float = relief[base + ((6 if south else 7) if east else (5 if south else 8))]
-	var corner_along_z: float = relief[base + ((8 if south else 5) if east else (7 if south else 6))]
-	var middle_x: float = limited_slope(centre - opposite_x, across_x - centre)
-	var middle_z: float = limited_slope(centre - opposite_z, across_z - centre)
-	if relief.size() > base + 10:
-		var held: bool = false
-		for side: int in range(4):
-			held = held or held_side(relief, base, side)
-		var start: float = LEVEL_MIDDLE / (Grid.SIZE * 0.5) if held else 0.0
-		var u: float = smoothstep(start, 1.0, tx)
-		var v: float = smoothstep(start, 1.0, ty)
-		if held:
-			u *= u
-			v *= v
-		var line_x: float = hermite(centre, across_x, middle_x, across_x - centre, tx)
-		var line_z: float = hermite(centre, across_z, middle_z, across_z - centre, ty)
-		var along_x: float = side_lift(relief, base, 2 if east else 0, local.y)
-		var along_z: float = side_lift(relief, base, 3 if south else 1, local.x)
-		return (1.0 - u) * line_z + u * along_x + (1.0 - v) * line_x + v * along_z \
-			- (centre * (1.0 - u) * (1.0 - v) + across_x * u * (1.0 - v) + across_z * (1.0 - u) * v + corner * u * v)
-	var ax: Array[float] = [1.0 - 3.0 * tx * tx + 2.0 * tx * tx * tx, 3.0 * tx * tx - 2.0 * tx * tx * tx]
-	var bx: Array[float] = [tx - 2.0 * tx * tx + tx * tx * tx, tx * tx * tx - tx * tx]
-	var az: Array[float] = [1.0 - 3.0 * ty * ty + 2.0 * ty * ty * ty, 3.0 * ty * ty - 2.0 * ty * ty * ty]
-	var bz: Array[float] = [ty - 2.0 * ty * ty + ty * ty * ty, ty * ty * ty - ty * ty]
-	var points: Array = [
-		[centre, middle_x, middle_z],
-		[across_x, across_x - centre, limited_slope(across_x - corner_along_x, corner - across_x)],
-		[across_z, limited_slope(across_z - corner_along_z, corner - across_z), across_z - centre],
-		[corner, corner - across_z, corner - across_x],
-	]
-	var total: float = 0.0
-	for k: int in range(4):
-		var i: int = k % 2
-		var j: int = k / 2
-		var point: Array = points[k]
-		total += float(point[0]) * ax[i] * az[j] + float(point[1]) * bx[i] * az[j] + float(point[2]) * ax[i] * bz[j]
-	return total
-
-static func held_side(relief: PackedFloat32Array, base: int, side: int) -> bool:
-	var k: int = base + 10
-	while k + 5 < relief.size():
-		if int(relief[k]) == side + ABUTMENT_CODE:
-			return true
-		k += 6
-	return false
-
-static func side_lift(relief: PackedFloat32Array, base: int, side: int, along: float) -> float:
-	var half: float = Grid.SIZE * 0.5
-	var at: float = clampf(along, -half, half)
-	var k: int = base + 10
-	while k + 5 < relief.size():
-		var coded: int = int(relief[k])
-		if coded % ABUTMENT_CODE == side and at >= relief[k + 1] - 0.001 and at <= relief[k + 2] + 0.001:
-			if coded >= ABUTMENT_CODE:
-				var t: float = clampf((at - relief[k + 1]) / maxf(relief[k + 2] - relief[k + 1], 0.0001), 0.0, 1.0)
-				return lerpf(relief[k + 4], relief[k + 5], smoothstep(0.0, 1.0, t))
-			return piece_height(relief[k + 1], relief[k + 2], relief[k + 3], relief[k + 4], relief[k + 5], along)
-		k += 6
-	var ends: Array = [[5, 8], [5, 6], [6, 7], [8, 7]]
-	return piece_height(-half, half, relief[base + 1 + side], relief[base + int(ends[side][0])], relief[base + int(ends[side][1])], along)
 
 static func title_of(kind: String) -> String:
 	return str((KINDS.get(kind, {}) as Dictionary).get("title", kind))

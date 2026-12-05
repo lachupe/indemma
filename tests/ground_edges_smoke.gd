@@ -56,19 +56,19 @@ func made_up() -> void:
 	# across its north side and FACED across its west one -- the land 3 under the floor everywhere, the north cell
 	# eased towards, the west one faded out near. All of the land's height on the north line, none along the west side.
 	var edge := PackedFloat32Array([0.0, 0.0])
-	for _i: int in range(TerrainFacts.EDGE_LATTICE * TerrainFacts.EDGE_LATTICE):
+	for _i: int in range(ReliefMaths.EDGE_LATTICE * ReliefMaths.EDGE_LATTICE):
 		edge.append(-3.0)
-	edge.append(float(TerrainFacts.side_bit(1)))
-	edge.append(float(TerrainFacts.side_bit(0)))
-	check(TerrainFacts.side_bit(0) == 1 << 3 and TerrainFacts.side_bit(1) == 1 << 7 and TerrainFacts.side_bit(2) == 1 << 5
-		and TerrainFacts.side_bit(3) == 1 << 1, "A side's bit is its cell's among the nine")
-	check(is_equal_approx(TerrainFacts.ease_weight(edge, Vector2(0.0, -8.0)), 1.0), "The merged side eases: all of it on the north line")
+	edge.append(float(ReliefMaths.side_bit(1)))
+	edge.append(float(ReliefMaths.side_bit(0)))
+	check(ReliefMaths.side_bit(0) == 1 << 3 and ReliefMaths.side_bit(1) == 1 << 7 and ReliefMaths.side_bit(2) == 1 << 5
+		and ReliefMaths.side_bit(3) == 1 << 1, "A side's bit is its cell's among the nine")
+	check(is_equal_approx(ReliefMaths.ease_weight(edge, Vector2(0.0, -8.0)), 1.0), "The merged side eases: all of it on the north line")
 	check(is_equal_approx(GroundHeight.room_ground_at(PackedFloat32Array(), edge, Vector2(2.0, -8.0)), -3.0), "... down to the land there")
 	var along_faced: float = 0.0
 	for step: int in range(17):
-		along_faced = maxf(along_faced, TerrainFacts.ease_weight(edge, Vector2(-8.0, -8.0 + step)))
+		along_faced = maxf(along_faced, ReliefMaths.ease_weight(edge, Vector2(-8.0, -8.0 + step)))
 	check(along_faced == 0.0, "The faced side does not ease: %.3f along the west line" % along_faced)
-	check(TerrainFacts.ease_weight(edge, Vector2(-6.5, -8.0)) < 0.5 and TerrainFacts.ease_weight(edge, Vector2(-3.5, -8.0)) > 0.99,
+	check(ReliefMaths.ease_weight(edge, Vector2(-6.5, -8.0)) < 0.5 and ReliefMaths.ease_weight(edge, Vector2(-3.5, -8.0)) > 0.99,
 		"The merged side's easing fades out over EASE_TAPER from the faced one")
 	made_up_foot()
 
@@ -372,7 +372,7 @@ func check_eased_edges(catalogue: MapCatalogue) -> void:
 		us += Time.get_ticks_usec() - at_start
 		asked += 1
 		# The eased edge alone (land_edge() is it, or a grid edge where the floor is the grid's).
-		var edge: PackedFloat32Array = whole.slice(0, TerrainFacts.EDGE_SIZE) if not TerrainFacts.eased_edge(catalogue, id).is_empty() else PackedFloat32Array()
+		var edge: PackedFloat32Array = whole.slice(0, ReliefMaths.EDGE_SIZE) if not TerrainFacts.eased_edge(catalogue, id).is_empty() else PackedFloat32Array()
 		if edge.is_empty():
 			continue
 		edges[id] = edge
@@ -392,7 +392,7 @@ func check_eased_edges(catalogue: MapCatalogue) -> void:
 	for id: String in edges:
 		var cell: Vector3i = layout.cell_of(id)
 		var floor: float = layout.ground.room_floor(id)
-		var bits: int = int(edges[id][TerrainFacts.EDGE_BITS])
+		var bits: int = int(edges[id][ReliefMaths.EDGE_BITS])
 		var faced: bool = not TerrainFacts.eases_whole(catalogue, id)
 		alone += 1 if faced else 0
 		for side: int in range(4):
@@ -404,10 +404,10 @@ func check_eased_edges(catalogue: MapCatalogue) -> void:
 				var meets: int = TerrainFacts.land_side(catalogue, id, side)
 				var weight: float = 0.0
 				for s: int in range(17):
-					weight = maxf(weight, TerrainFacts.ease_weight(edges[id], normal * 8.0 + along * (-8.0 + s)))
-				if (meets == TerrainFacts.MERGED) != (bits & (1 << k) != 0) and layout.ground.at_cell(cell + Grid.OFFSETS[side]) > 0.5:
+					weight = maxf(weight, ReliefMaths.ease_weight(edges[id], normal * 8.0 + along * (-8.0 + s)))
+				if (meets == ReliefMaths.MERGED) != (bits & (1 << k) != 0) and layout.ground.at_cell(cell + Grid.OFFSETS[side]) > 0.5:
 					alone_wrong.append("%s %s: eased towards %s, the side %d" % [id, Grid.SIDES[side], bits & (1 << k) != 0, meets])
-				if weight > 0.0 and (meets == TerrainFacts.FACED or not layout.rooms_at(MapLayout.WORLD, cell + Grid.OFFSETS[side]).is_empty()):
+				if weight > 0.0 and (meets == ReliefMaths.FACED or not layout.rooms_at(MapLayout.WORLD, cell + Grid.OFFSETS[side]).is_empty()):
 					alone_wrong.append("%s %s: %.3f of the land's height along a faced side or a room's" % [id, Grid.SIDES[side], weight])
 			if bits & (1 << k):
 				# Along the line: the point of the side's normal where the land's reach is (a fixed point of edge_reach()).
@@ -415,15 +415,15 @@ func check_eased_edges(catalogue: MapCatalogue) -> void:
 					var d: float = 0.0
 					for _i: int in range(6):
 						var local: Vector2 = normal * (8.0 - d) + along * a
-						d = TerrainFacts.edge_reach(Vector2(edges[id][0] + local.x, edges[id][1] + local.y))
+						d = ReliefMaths.edge_reach(Vector2(edges[id][0] + local.x, edges[id][1] + local.y))
 					var at: Vector2 = normal * (8.0 - d) + along * a
 					# Where a side that does not ease is near, the easing fades out (EASE_TAPER): not on the land there.
-					if TerrainFacts.ease_weight(edges[id], at) < 0.999:
+					if ReliefMaths.ease_weight(edges[id], at) < 0.999:
 						continue
 					var ground: float = floor + GroundHeight.room_ground_at(reliefs[id], edges[id], at)
 					var land: float = TerrainFacts.land_between(layout, Vector2(cell.x + at.x / Grid.SIZE, cell.y - at.y / Grid.SIZE)) \
-						- TerrainFacts.LAND_UNDER
-					worst_line = maxf(worst_line, absf(ground - land - TerrainFacts.EASE_LIFT))
+						- ReliefMaths.LAND_UNDER
+					worst_line = maxf(worst_line, absf(ground - land - ReliefMaths.EASE_LIFT))
 					lines += 1
 					alone_lines += 1 if faced else 0
 			# A side shared with another room that eases: one height along it.

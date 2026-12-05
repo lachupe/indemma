@@ -147,7 +147,7 @@ static func cliff_clear(sides: Vector4, spans: Array, local: Vector2, world: Vec
 	var from_side: Array[float] = [local.x + 8.0, local.y + 8.0, 8.0 - local.x, 8.0 - local.y]
 	if corners != Vector4.ZERO:
 		for corner: int in range(4):
-			if corners[corner] > 0.5 and local.distance_to(CORNER_POINTS[corner]) < TerrainFacts.CLIFF_TOE.y + radius + CLIFF_KEEP:
+			if corners[corner] > 0.5 and local.distance_to(CORNER_POINTS[corner]) < ReliefMaths.CLIFF_TOE.y + radius + CLIFF_KEEP:
 				return false
 	for side: int in range(4):
 		if sides[side] == 0.0 or (spans[side] as Array).is_empty():
@@ -156,17 +156,17 @@ static func cliff_clear(sides: Vector4, spans: Array, local: Vector2, world: Vec
 		var along: float = local.y if side % 2 == 0 else local.x
 		var away: float = Vector2(from_side[side], maxf(maxf(stretch.x - along, along - stretch.y), 0.0)).length()
 		var inside: float = minf(along - stretch.x, stretch.y - along)
-		var reach: float = TerrainFacts.cut_reach(world, inside)
+		var reach: float = ReliefMaths.cut_reach(world, inside)
 		if sides[side] < 0.0:
 			var on_line: Vector2 = world + Vector2(Grid.OFFSETS[side].x, -Grid.OFFSETS[side].y) * from_side[side]
-			reach = TerrainFacts.toe_reach(on_line, inside)
+			reach = ReliefMaths.toe_reach(on_line, inside)
 		if away < reach + radius + CLIFF_KEEP:
 			return false
 	return true
 
 const CLIFF_KEEP: float = 0.4
 
-const CLIFF_SHORT: float = TerrainFacts.EDGE_WANDER
+const CLIFF_SHORT: float = ReliefMaths.EDGE_WANDER
 
 static func span_covers(stretches: Array, at: float) -> bool:
 	for stretch: Vector2 in stretches:
@@ -191,19 +191,19 @@ static func floor_gap(spans: Array, local: Vector2, world: Vector2) -> float:
 		for stretch: Vector2 in spans[side]:
 			var past: float = maxf(maxf(stretch.x - along, along - stretch.y), 0.0)
 			to_land = minf(to_land, Vector2(from_side[side], past).length())
-	if to_land < TerrainFacts.EDGE_WANDER:
-		nearest = to_land - TerrainFacts.edge_reach(world)
+	if to_land < ReliefMaths.EDGE_WANDER:
+		nearest = to_land - ReliefMaths.edge_reach(world)
 	elif to_land < INF:
-		nearest = to_land - TerrainFacts.EDGE_WANDER
+		nearest = to_land - ReliefMaths.EDGE_WANDER
 	for side: int in range(4, mini(8, spans.size())):
 		var along: float = local.y if side % 2 == 0 else local.x
 		for stretch: Vector2 in spans[side]:
 			var past: float = maxf(maxf(stretch.x - along, along - stretch.y), 0.0)
 			var away: float = Vector2(from_side[side - 4], past).length()
-			if away < TerrainFacts.CLIFF_WANDER:
-				nearest = minf(nearest, away - TerrainFacts.cut_reach(world, minf(along - stretch.x, stretch.y - along)))
+			if away < ReliefMaths.CLIFF_WANDER:
+				nearest = minf(nearest, away - ReliefMaths.cut_reach(world, minf(along - stretch.x, stretch.y - along)))
 			else:
-				nearest = minf(nearest, away - TerrainFacts.CLIFF_WANDER)
+				nearest = minf(nearest, away - ReliefMaths.CLIFF_WANDER)
 	return nearest
 
 static func open_city_sides(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Array[bool]:
@@ -525,7 +525,7 @@ static func under_land(layout: MapLayout, space: StringName, cells: Array) -> bo
 		for j: int in range(5):
 			for i: int in range(5):
 				var land: float = layout.ground.land_at_point((cell.x - 0.5 + i * 0.25) * Grid.SIZE, -(cell.y - 0.5 + j * 0.25) * Grid.SIZE)
-				if land - TerrainFacts.LAND_UNDER - floor_y > Grid.LEVEL_HEIGHT:
+				if land - ReliefMaths.LAND_UNDER - floor_y > Grid.LEVEL_HEIGHT:
 					return true
 	return false
 
