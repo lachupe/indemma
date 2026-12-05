@@ -11,10 +11,10 @@
 		"bytes": 29888471
 	},
 	"found": {
-		"rules": "28364828eaa552cdf3ab152dab79acdf",
+		"rules": "e65163506d073bc3a4ac3f69ab6028c9",
 		"layers": {
 			"layout_inputs": "df5452a8fcdb",
-			"placements": "47908678702c",
+			"placements": "68e649494e58",
 			"rule_inputs": "801015515e5a",
 			"bake": "df5452a8fcdb"
 		}
@@ -80,7 +80,7 @@
 		"units": "world units above the sea",
 		"min": -14.891,
 		"max": 312.75,
-		"sha256": "21c5cf8e2990421481eeed5df99ac26a40e74e441d852847646afa811adc834f",
+		"sha256": "e323f0e7a1dba51998d106fa98ae3062a2a7fc2fd96b7332c21f347dff2294d4",
 		"bytes": 52448117
 	},
 	"doors": {
@@ -3397,7 +3397,7 @@
 				"space": "space:gates-of-a-ruined-farm",
 				"room": "117006",
 				"side": "south",
-				"icon": "village",
+				"icon": "gate",
 				"x": 362.0,
 				"y": -121.5,
 				"cx": 362.0,
@@ -7396,7 +7396,7 @@
 		"held": {
 			"doors": 508,
 			"held": 439,
-			"points_moved": 6507,
+			"points_moved": 6491,
 			"most": 43.87
 		}
 	},
@@ -7451,7 +7451,7 @@
 				607,
 				-14
 			],
-			"seconds": 9.1,
+			"seconds": 11.5,
 			"classes": {
 				"file": "paint_classes.bin",
 				"width": 1160,
@@ -7499,20 +7499,20 @@
 		"document": "surface.json",
 		"corridors": "corridors.bin",
 		"timing": {
-			"cuts: side cuts": 0.7,
+			"cuts: side cuts": 0.8,
 			"cuts: cut_cover": 0.2,
 			"cuts: cut_joins": 0.1,
-			"cuts: lip_cuts": 1.1,
+			"cuts: lip_cuts": 1.4,
 			"tile_index": 0.1,
-			"read_back": 2.7,
+			"read_back": 2.8,
 			"blades": 0.0,
 			"notch": 0.0,
-			"outputs": 0.6,
-			"paint": 0.6,
-			"total": 4.0,
+			"outputs": 1.0,
+			"paint": 1.6,
+			"total": 5.7,
 			"tiles": 283,
 			"tiles_cached": 0,
-			"tile_seconds_sum": 226.2,
+			"tile_seconds_sum": 239.2,
 			"cg_iterations_mean": 511.7,
 			"cg_residual_max": 3.6499315664695734e-06
 		},
