@@ -127,7 +127,7 @@ class AllocatorTest(unittest.TestCase):
             git(origin, "checkout", "-q", "-b", "side")
             (origin / "docs/tasks/backlog/perf/PERF.9.md").write_text("x")
             (origin / "docs/adr").mkdir(parents=True)
-            (origin / "docs/adr/0300-side.md").write_text("x")
+            (origin / "docs/adr" / f"{300:04d}-side.md").write_text("x")
             git(origin, "add", ".")
             git(origin, "commit", "-qm", "y")
             git(origin, "checkout", "-q", "main")
