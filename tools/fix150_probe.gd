@@ -2,7 +2,6 @@ extends SceneTree
 
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
-const RoomSky = preload("res://bake/rooms/room_sky.gd")
 
 const SHOTS: Array[Dictionary] = [
 	{"name": "fpv-west", "yaw": 90.0, "view": "fpv"},
@@ -64,8 +63,8 @@ func report(when: String) -> void:
 	say("[%s] window: radius %d eyes %s ceilings %s storey_reach %d reach_for %d views %d pending %d" % [when,
 		window.radius, str(window.view_regime()), str(window.roofing.ceilings), window.storey_reach(home),
 		window.reach_for(home), window.views.size(), window.pending.size()])
-	say("[%s] sky of %s: %s / look %s" % [when, home, RoomSky.sky_of(catalogue, app.overlay, home),
-		RoomSky.look_sky_of(catalogue, app.overlay, home)])
+	say("[%s] sky of %s: %s / look %s" % [when, home, SkyRule.on(catalogue, app.overlay).sky(home),
+		SkyRule.on(catalogue, app.overlay).look_sky(home)])
 	var shown: Dictionary = app.lighting.shown
 	for key: String in ["background", "exposure", "darkness", "fog", "fog_color", "ambient", "lantern", "mist"]:
 		if shown.has(key): say("[%s] shown[%s] = %s" % [when, key, str(shown[key])])

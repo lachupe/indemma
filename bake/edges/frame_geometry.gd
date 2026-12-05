@@ -17,7 +17,7 @@ const COURSE: String = "course"
 ## height, storey, floor, scale, walls, sky, terrain, water, opens]}, "models": models_of()}}. west/south/width/height the room's rectangle in cells of the frame (MapLayout.rect_of()), floor in
 ## units off the storey's level, walls one letter per side in Grid.SIDES order ("-" course, "k" a kit's, "a" up a tree, "r" a palisade ring:
 ## wall_of()), the sides bake/side_frames.py lays only where the letter is "-". FEAT.231 A, what bake/frame_land.py lays a frame's land and
-## water from: sky RoomSky.sky_of() (open, roofed, underground: an underground room stays in the surround's rock), terrain the map's, water
+## water from: sky SkyRule.on().sky() (open, roofed, underground: an underground room stays in the surround's rock), terrain the map's, water
 ## "" for a room that is not water (Vocab "water": WATER, RAPIDS, SHALLOW), else its kind by its words alone (water_words(): river, lake,
 ## sea; the edge bake marks it WaterRooms.POOL, WaterRooms.mark_pools(), where the room's own floor draws it as a lone pool or creek's run:
 ## no body of the frame's land, MAPEDIT.799), and opens "<dir>:<room>" the world's room of water it opens on (world_water()), "" none: the side pass gives the body
@@ -42,7 +42,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 			walls += LETTER.get(wall_of(catalogue, overlay, id, side), "k")
 		(out[key]["rooms"] as Dictionary)[id] = [snappedf(rect.position.x, 0.001), snappedf(rect.position.y, 0.001), snappedf(rect.size.x, 0.001),
 			snappedf(rect.size.y, 0.001), layout.storey_of(id), snappedf(layout.ground.room_floor(id), 0.001), snappedf(layout.scale_of(id), 0.001), walls,
-			RoomSky.sky_of(catalogue, overlay, id), str(catalogue.field(id, "terrain", "")), water_kind(catalogue, id), world_water(catalogue, id)]
+			SkyRule.on(catalogue, overlay).sky(id), str(catalogue.field(id, "terrain", "")), water_kind(catalogue, id), world_water(catalogue, id)]
 	for key: String in out:
 		out[key]["models"] = models_of(layout, (out[key]["rooms"] as Dictionary).keys())
 		var ring_rows: Array = rings_of(catalogue, overlay, StringName(key), out[key]["rooms"])

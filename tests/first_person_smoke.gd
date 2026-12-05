@@ -179,9 +179,9 @@ func run() -> void:
 	var roofed: MapRoomView = null
 	var open: MapRoomView = null
 	for view: MapRoomView in app.window.views.values():
-		if view.sky != RoomSky.OPEN and roofed == null:
+		if view.sky != SkyRule.OPEN and roofed == null:
 			roofed = view
-		if view.sky == RoomSky.OPEN and open == null:
+		if view.sky == SkyRule.OPEN and open == null:
 			open = view
 	check(roofed != null and roofed.ceiling != null and roofed.ceiling.visible, "a roofed or underground room has a ceiling")
 	check(open == null or open.ceiling == null, "a room under the open sky has none")

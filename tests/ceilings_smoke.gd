@@ -31,8 +31,8 @@ func room(id: String, terrain: String, description: String, sundeath: String, po
 
 func run() -> void:
 	# The rules on their own.
-	check(RoomCeiling.kind_of(RoomSky.UNDERGROUND, "natural", "", "") == RoomCeiling.ROCK, "A cave has rock over it")
-	check(RoomCeiling.kind_of(RoomSky.UNDERGROUND, "worked", "worked", "") == RoomCeiling.HEWN, "A hall cut into the rock has a hewn vault")
+	check(RoomCeiling.kind_of(SkyRule.UNDERGROUND, "natural", "", "") == RoomCeiling.ROCK, "A cave has rock over it")
+	check(RoomCeiling.kind_of(SkyRule.UNDERGROUND, "worked", "worked", "") == RoomCeiling.HEWN, "A hall cut into the rock has a hewn vault")
 	# Under a wall kit with colours of its own the vault is the stone its walls come out in, not the base family's
 	# dressed blocks (TODO FEAT.3 (6), FEAT.5); without a kit it keeps the family's texture.
 	var kit_view := MapRoomView.new()
@@ -69,15 +69,15 @@ func run() -> void:
 	check(is_equal_approx(RoomCeiling.rock_height(rock_plan, 8.0, 3.0), RoomCeiling.rock_height(cut_plan, 8.0, 3.0)),
 		"and stands where a cave's rock does at the room's edge: %.2f, %.2f" % [RoomCeiling.rock_height(cut_plan, 8.0, 3.0), RoomCeiling.rock_height(rock_plan, 8.0, 3.0)])
 	# What the roof is built of is the readings' tool's (`materials.roof`, ARCH.26): kind_of() reads no words.
-	check(RoomCeiling.kind_of(RoomSky.ROOFED, "worked", "") == RoomCeiling.TIMBER, "A house nothing speaks for has timber over it")
-	check(RoomCeiling.kind_of(RoomSky.ROOFED, "worked", "", RoomCeiling.TIMBER, true) == RoomCeiling.TIMBER, "A roof said to be beams is timber")
-	check(RoomCeiling.kind_of(RoomSky.ROOFED, "worked", "", RoomCeiling.VAULT, true) == RoomCeiling.VAULT, "A roof said to be vaulted is stone")
-	check(RoomCeiling.kind_of(RoomSky.ROOFED, "worked", "worked") == RoomCeiling.VAULT, "A region of stone builds its roofs in stone")
-	check(RoomCeiling.kind_of(RoomSky.ROOFED, "worked", "worked", RoomCeiling.TIMBER, true) == RoomCeiling.TIMBER, "but a roof said to be timber stays timber in it")
-	check(RoomCeiling.kind_of(RoomSky.ROOFED, "worked", "worked", RoomCeiling.TIMBER, false) == RoomCeiling.VAULT,
+	check(RoomCeiling.kind_of(SkyRule.ROOFED, "worked", "") == RoomCeiling.TIMBER, "A house nothing speaks for has timber over it")
+	check(RoomCeiling.kind_of(SkyRule.ROOFED, "worked", "", RoomCeiling.TIMBER, true) == RoomCeiling.TIMBER, "A roof said to be beams is timber")
+	check(RoomCeiling.kind_of(SkyRule.ROOFED, "worked", "", RoomCeiling.VAULT, true) == RoomCeiling.VAULT, "A roof said to be vaulted is stone")
+	check(RoomCeiling.kind_of(SkyRule.ROOFED, "worked", "worked") == RoomCeiling.VAULT, "A region of stone builds its roofs in stone")
+	check(RoomCeiling.kind_of(SkyRule.ROOFED, "worked", "worked", RoomCeiling.TIMBER, true) == RoomCeiling.TIMBER, "but a roof said to be timber stays timber in it")
+	check(RoomCeiling.kind_of(SkyRule.ROOFED, "worked", "worked", RoomCeiling.TIMBER, false) == RoomCeiling.VAULT,
 		"while a building merely of wood there does not (its roof is not said)")
-	check(RoomCeiling.kind_of(RoomSky.ROOFED, "natural", "natural", RoomCeiling.TIMBER, true) == RoomCeiling.ROCK, "A natural cave under a roof has rock over it (FIX.482)")
-	check(RoomCeiling.kind_of(RoomSky.OPEN, "worked", "") == "", "The open sky has no ceiling")
+	check(RoomCeiling.kind_of(SkyRule.ROOFED, "natural", "natural", RoomCeiling.TIMBER, true) == RoomCeiling.ROCK, "A natural cave under a roof has rock over it (FIX.482)")
+	check(RoomCeiling.kind_of(SkyRule.OPEN, "worked", "") == "", "The open sky has no ceiling")
 	check(RoomCeiling.roof_of({"roof": "stone", "how": {"roof": "desc"}}) == [RoomCeiling.VAULT, true]
 		and RoomCeiling.roof_of({"roof": "timber", "how": {"roof": "building"}}) == [RoomCeiling.TIMBER, false]
 		and RoomCeiling.roof_of(null) == ["", false], "roof_of() reads `materials.roof` and whether it is said of the roof")
@@ -267,23 +267,23 @@ func run() -> void:
 		# Roofed rooms whose roof nothing says of itself, by what the building round them decided (the tool, ARCH.26).
 		var silent: Dictionary = {}
 		for id: String in world.rooms:
-			var sky: String = RoomSky.sky_of(world, visuals, id)
-			if sky == RoomSky.OPEN:
+			var sky: String = SkyRule.on(world, visuals).sky(id)
+			if sky == SkyRule.OPEN:
 				continue
 			var terrain: String = world.field(id, "terrain", "")
 			var kind: String = RoomCeiling.ceiling_kind(world, visuals, id)
 			counts[kind] = int(counts.get(kind, 0)) + 1
-			if sky == RoomSky.ROOFED and not bool(RoomCeiling.roof_of(visuals.resolve(world, id).get("materials"))[1]):
+			if sky == SkyRule.ROOFED and not bool(RoomCeiling.roof_of(visuals.resolve(world, id).get("materials"))[1]):
 				silent[kind] = int(silent.get(kind, 0)) + 1
-			if CaveRule.applies_to(terrain) and sky == RoomSky.UNDERGROUND:
-				# A ceiling is read over the sky the room is DRAWN under (RoomCeiling.ceiling_kind(), RoomSky.look_sky_of()). The look-only sky of
+			if CaveRule.applies_to(terrain) and sky == SkyRule.UNDERGROUND:
+				# A ceiling is read over the sky the room is DRAWN under (RoomCeiling.ceiling_kind(), SkyRule.on().look_sky()). The look-only sky of
 				# 2026-10-10 (package 3b, commit 8788bee0, the user's "Look-only sky") drew P3's stopped lines as their reading says for the look
 				# alone, so a cave room a reading calls a built place carries the built ceiling its words give it: the Cluster of Cocoons (109236) of
 				# the spider place inside-a-dark-trunk, whose P3 sky line was stopped (it took rooms out of a hand or Pandora frame) and landed as
 				# `look_sky: "roofed"`, drawn roofed under its cocoon webs over the tunnel's rock. A room the look leaves under rock still takes no
 				# built ceiling.
-				var drawn_under: String = RoomSky.look_sky_of(world, visuals, id)
-				check(kind != RoomCeiling.TIMBER and kind != RoomCeiling.VAULT or drawn_under != RoomSky.UNDERGROUND,
+				var drawn_under: String = SkyRule.on(world, visuals).look_sky(id)
+				check(kind != RoomCeiling.TIMBER and kind != RoomCeiling.VAULT or drawn_under != SkyRule.UNDERGROUND,
 					"Cave %s has a built ceiling" % id)
 		print("Ceilings over the map: %s; roofs the words say nothing of: %s" % [counts, silent])
 		for kind: String in [RoomCeiling.ROCK, RoomCeiling.HEWN, RoomCeiling.VAULT, RoomCeiling.TIMBER]:
@@ -547,7 +547,7 @@ func run() -> void:
 func buildings_and_neighbours() -> void:
 	# What its building says: the tool's `materials.roof` with how it was said (tests/test_readings_materials.py's Roofs
 	# pins how it is worked out); the client takes it as it stands.
-	check(RoomCeiling.kind_of(RoomSky.ROOFED, "worked", "", RoomCeiling.VAULT, false) == RoomCeiling.VAULT,
+	check(RoomCeiling.kind_of(SkyRule.ROOFED, "worked", "", RoomCeiling.VAULT, false) == RoomCeiling.VAULT,
 		"A silent room takes what its building says")
 	var map := MapCatalogue.new()
 	# What a building is built of, where its words say nothing of the roof.

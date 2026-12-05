@@ -132,7 +132,7 @@ func setup(stage: Node3D) -> void:
 	var lighting := MapLighting.new()
 	lighting.warm_materials = WarmMaterials.all
 	stage.add_child(lighting)
-	lighting.snap(RoomSky.OPEN)
+	lighting.snap(SkyRule.OPEN)
 
 	for index: int in range(BODIES.size()):
 		var figure := RetargetedBody.new()

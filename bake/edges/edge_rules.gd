@@ -264,7 +264,7 @@ static func open_wide(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapL
 	for room: Variant in rooms:
 		if not catalogue.rooms.has(str(room)):
 			continue
-		if MapPresentation.is_indoor(catalogue, overlay, str(room)) or RoomSky.look_sky_of(catalogue, overlay, str(room)) != RoomSky.OPEN:
+		if MapPresentation.is_indoor(catalogue, overlay, str(room)) or SkyRule.on(catalogue, overlay).look_sky(str(room)) != SkyRule.OPEN:
 			return false
 	return true
 

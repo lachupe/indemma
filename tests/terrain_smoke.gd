@@ -1139,7 +1139,7 @@ func check_land_cover() -> void:
 			land_columns[Vector2i(at.x, at.y)] = true
 	for id: String in ids:
 		var view: MapRoomView = app.window.views[id]
-		if view == null or view.sky != RoomSky.OPEN:
+		if view == null or view.sky != SkyRule.OPEN:
 			continue
 		counts[0] += 1
 		counts[1] += 1 if cover.land_holds(id) else 0

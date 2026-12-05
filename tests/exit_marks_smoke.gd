@@ -194,7 +194,7 @@ func run() -> void:
 	rule.adopt(null)
 	check(rule.kept() == before, "The same overlay again forgets nothing")
 	var rocky := MapOverlay.new()
-	rocky.set_room_entry("W0", {"sky": RoomSky.UNDERGROUND})
+	rocky.set_room_entry("W0", {"sky": SkyRule.UNDERGROUND})
 	rule.adopt(rocky)
 	check(rule.kept() == 0, "Another overlay forgets it all: %d" % rule.kept())
 	check(mazes_of(map, "W").is_empty() and ExitSigns.warning(map, "W0", "north") == "ONE WAY",

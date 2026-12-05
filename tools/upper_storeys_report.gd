@@ -57,7 +57,7 @@ func run() -> void:
 		var id: String = str(key)
 		if layout.realised(id) or layout.deathtrap(id) or not catalogue.drawn(id):
 			continue
-		if RoomSky.sky_of(catalogue, overlay, id) == RoomSky.UNDERGROUND:
+		if SkyRule.on(catalogue, overlay).sky(id) == SkyRule.UNDERGROUND:
 			continue
 		var under: Array[String] = streets_under(catalogue, overlay, layout, id)
 		if under.is_empty():
@@ -106,6 +106,6 @@ static func streets_under(catalogue: MapCatalogue, overlay: MapOverlay, layout: 
 	var found: Array[String] = []
 	for other: String in RectIndex.near_point(layout, layout.centre_of(id), OVER_CELLS, layout.frame_of(id), layout.storey_of(id) - 1):
 		if not layout.realised(other) and Storeys.street(catalogue, layout, other) \
-				and RoomSky.sky_of(catalogue, overlay, other) == RoomSky.OPEN:
+				and SkyRule.on(catalogue, overlay).sky(other) == SkyRule.OPEN:
 			found.append(other)
 	return found

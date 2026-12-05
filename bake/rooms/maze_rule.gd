@@ -97,7 +97,7 @@ func _heart(map: MapCatalogue, id: String) -> bool:
 				if _seeded(map, other):
 					seeded = true
 			if out_of_order >= 2:
-				found = seeded or RoomSky.sky_of(map, _overlay.get_ref() if _overlay != null else null, id) == RoomSky.OPEN
+				found = seeded or SkyRule.on(map, _overlay.get_ref() if _overlay != null else null).sky(id) == SkyRule.OPEN
 	_core[id] = found
 	return found
 

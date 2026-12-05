@@ -93,16 +93,16 @@ func build(degrees: float) -> void:
 	environment.background_mode = Environment.BG_COLOR
 	environment.background_color = Color(0.1, 0.1, 0.1)
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = MapLighting.SKIES[RoomSky.OPEN]["ambient_color"]
-	environment.ambient_light_energy = float(MapLighting.SKIES[RoomSky.OPEN]["ambient"])
+	environment.ambient_light_color = MapLighting.SKIES[SkyRule.OPEN]["ambient_color"]
+	environment.ambient_light_energy = float(MapLighting.SKIES[SkyRule.OPEN]["ambient"])
 	environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	var world := WorldEnvironment.new()
 	world.environment = environment
 	root.add_child(world)
 	sun = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-58, -28, 0)
-	sun.light_color = MapLighting.SKIES[RoomSky.OPEN]["sun_color"]
-	sun.light_energy = float(MapLighting.SKIES[RoomSky.OPEN]["sun"]) * RenderPath.sun_gain()
+	sun.light_color = MapLighting.SKIES[SkyRule.OPEN]["sun_color"]
+	sun.light_energy = float(MapLighting.SKIES[SkyRule.OPEN]["sun"]) * RenderPath.sun_gain()
 	sun.shadow_enabled = false
 	root.add_child(sun)
 	camera = Camera3D.new()

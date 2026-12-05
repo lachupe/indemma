@@ -286,7 +286,7 @@ func check_skies() -> void:
 	var wrong: Array[String] = []
 	var unsunned: Array[String] = []
 	for id: String in map.rooms:
-		var light: String = RoomSky.sky_of(map, overlay, id)
+		var light: String = SkyRule.on(map, overlay).sky(id)
 		var ruled: String = rules.sky_name(id)
 		var raised: String = solver.sky_of(id)
 		if light != watered.sky_name(id) and light == raised and map.field(id, "sundeath", "") == "SUNDEATH":
@@ -306,7 +306,7 @@ func check_skies() -> void:
 		"and the rules without their water step differ at the lake under the rock alone, which is open sky to them: %s" % [dry])
 	check(wrong.is_empty(), "and it is the sky each room is under: %s" % [wrong])
 	check(MapPresentation.is_indoor(map, overlay, "161") and not MapPresentation.is_indoor(map, overlay, "101")
-		and RoomSky.under_rock(map, "105") and MapPresentation.roofed_city(map, "106") and RoomSky.flanked_by_rock(map, "111"),
+		and SkyRule.on(map, overlay).under_rock("105") and MapPresentation.roofed_city(map, "106") and SkyRule.on(map, overlay).flanked_by_rock("111"),
 		"MapPresentation's questions are the rule's")
 
 func check_rules_key() -> void:
@@ -317,7 +317,7 @@ func check_rules_key() -> void:
 	check(not "res://bake/rooms/map_buildings.gd" in RulesHash.SOURCES, "and not the drawing's (ARCH.16, tests/rules_hash_smoke.gd)")
 	var constants: String = RulesHash.rules_constants()
 	check(RuleSettings.new().digest() in constants and str(SkyRule.POCKET_ROOMS) in constants
-		and RoomSky.POCKET_ROOMS == SkyRule.POCKET_ROOMS,
+		and SkyRule.POCKET_ROOMS == SkyRule.POCKET_ROOMS,
 		"and the values of the settings and constants it reads from other scripts: %s" % constants.left(80))
 	var map: MapCatalogue = sky_map()
 	var rules: SpaceRules = SpaceRulesLoad.derive(map, sky_overlay(), false)

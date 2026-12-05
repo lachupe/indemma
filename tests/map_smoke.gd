@@ -174,7 +174,7 @@ func run() -> void:
 	var drawn_before: Dictionary = app.hud.minimap.look("90")
 	app.document.cycle_environment()
 	check(app.window.views["90"].indoor != old_indoor, "Room visual override applied")
-	check(app.lighting.sky == RoomSky.sky_of(app.catalogue, app.overlay, "90") and app.lighting.sky != old_sky,
+	check(app.lighting.sky == SkyRule.on(app.catalogue, app.overlay).sky("90") and app.lighting.sky != old_sky,
 		"The light follows the room indoors or out at once, not at the next step: %s, was %s" % [app.lighting.sky, old_sky])
 	# invalidate() redraws the tiles in sight at once, which may work the room out again: what counts is that
 	# the record drawn before is not kept.

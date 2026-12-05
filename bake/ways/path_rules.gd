@@ -352,7 +352,7 @@ static func under_cover(ctx: Context, id: String) -> bool:
 	if ctx.covered.has(id):
 		return ctx.covered[id]
 	var found: bool = ctx.layout.terrain_of(id) == "UNDERWATER" \
-		or RoomSky.sky_of(ctx.catalogue, ctx.overlay, id, ctx.layout) != RoomSky.OPEN
+		or SkyRule.on(ctx.catalogue, ctx.overlay, ctx.layout).sky(id) != SkyRule.OPEN
 	ctx.covered[id] = found
 	return found
 

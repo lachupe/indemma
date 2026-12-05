@@ -72,7 +72,7 @@ static func t3(app: Node, fade: bool) -> Dictionary:
 		var view := MapRoomView.new()
 		view.id = id
 		view.indoor = MapPresentation.is_indoor(catalogue, app.overlay, id)
-		view.sky = RoomSky.sky_of(catalogue, app.overlay, id)
+		view.sky = SkyRule.on(catalogue, app.overlay).sky(id)
 		var relief: PackedFloat32Array = TerrainFacts.relief_of(catalogue, id, not view.indoor)
 		var rises: float = 0.0
 		for k: int in range(2, mini(relief.size(), 11)):

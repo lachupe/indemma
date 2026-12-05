@@ -467,7 +467,7 @@ static func deck_mode(catalogue: MapCatalogue, overlay: MapOverlay, river: Strin
 static func finish_of_room(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> String:
 	var patch: Dictionary = overlay.resolve(catalogue, id) if overlay != null else {}
 	var terrain: String = PlaceFloor.terrain_of(catalogue, id)
-	var in_rock: bool = terrain in ["TUNNEL", "CAVERN"] or RoomSky.look_sky_of(catalogue, overlay, id) == RoomSky.UNDERGROUND
+	var in_rock: bool = terrain in ["TUNNEL", "CAVERN"] or SkyRule.on(catalogue, overlay).look_sky(id) == SkyRule.UNDERGROUND
 	return WayShape.finish(bool(patch.get("hewn", false)), str(patch.get("masonry", CaveRule.default_family(terrain))), in_rock,
 		natural_ground(catalogue, id, terrain))
 

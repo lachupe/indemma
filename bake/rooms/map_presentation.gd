@@ -22,7 +22,7 @@ static func is_indoor(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 	return result
 
 static func _is_indoor_body(catalogue: MapCatalogue, overlay: MapOverlay, id: String, layout: MapLayout = null) -> bool:
-	return RoomSky.indoor(catalogue, overlay, id, layout)
+	return SkyRule.on(catalogue, overlay, layout).indoor(id)
 
 static func cave_masonry(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, across: Variant = null,
 		layout: MapLayout = null) -> String:
@@ -420,7 +420,7 @@ static func watch_platform(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 	var text: String = room_text(catalogue, id).to_lower()
 	if not names_word(text, WATCH_WORDS) or not names_word(text, WATCH_TIMBER) or names_word(text, WATCH_CLOSED):
 		return false
-	return RoomSky.look_sky_of(catalogue, overlay, id) == RoomSky.OPEN and not is_deathtrap(catalogue, id)
+	return SkyRule.on(catalogue, overlay).look_sky(id) == SkyRule.OPEN and not is_deathtrap(catalogue, id)
 
 static func names_word(text: String, words: Array[String]) -> bool:
 	for word: String in words:
@@ -591,7 +591,7 @@ static func named_wall(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 	var built: bool = false
 	var inside: bool = false
 	for room: String in rooms:
-		inside = inside or is_indoor(catalogue, overlay, room, laid) or RoomSky.look_sky_of(catalogue, overlay, room, laid) != RoomSky.OPEN
+		inside = inside or is_indoor(catalogue, overlay, room, laid) or SkyRule.on(catalogue, overlay, laid).look_sky(room) != SkyRule.OPEN
 		built = built or built_room(catalogue, overlay, room, laid)
 	var kind: String = ""
 	for i: int in range(rooms.size()):
@@ -662,12 +662,12 @@ static func cave_mouth(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		caves = caves or CaveRule.applies_to(catalogue.field(other, "terrain", ""))
 	if not caves:
 		return false
-	var sky: String = RoomSky.look_sky_of(catalogue, overlay, id, layout)
+	var sky: String = SkyRule.on(catalogue, overlay, layout).look_sky(id)
 	for other: String in others:
-		var theirs: String = RoomSky.look_sky_of(catalogue, overlay, other, layout)
-		if mine and sky == RoomSky.UNDERGROUND and theirs == RoomSky.OPEN:
+		var theirs: String = SkyRule.on(catalogue, overlay, layout).look_sky(other)
+		if mine and sky == SkyRule.UNDERGROUND and theirs == SkyRule.OPEN:
 			return true
-		if sky == RoomSky.OPEN and theirs == RoomSky.UNDERGROUND \
+		if sky == SkyRule.OPEN and theirs == SkyRule.UNDERGROUND \
 				and CaveRule.applies_to(catalogue.field(other, "terrain", "")):
 			return true
 	return false
@@ -1232,7 +1232,7 @@ const BUILT_DOOR_WORDS: Array[String] = ["gate", "door", "portcullis", "fence", 
 
 static func outdoor_edge(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, layout: MapLayout = null) -> String:
 	var laid: MapLayout = on(catalogue, layout)
-	if RoomSky.look_sky_of(catalogue, overlay, id, laid) != RoomSky.OPEN or is_indoor(catalogue, overlay, id, laid):
+	if SkyRule.on(catalogue, overlay, laid).look_sky(id) != SkyRule.OPEN or is_indoor(catalogue, overlay, id, laid):
 		return ""
 	for neighbor: String in laid.beside(id, side):
 		if not catalogue.rooms.has(neighbor):
@@ -1241,7 +1241,7 @@ static func outdoor_edge(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 		var theirs: Dictionary = catalogue.exits_of(neighbor).get(SIDES[(side + 2) % 4], {})
 		if not (neighbor in ours.get("outgoing", []) or id in theirs.get("outgoing", [])):
 			continue
-		if RoomSky.look_sky_of(catalogue, overlay, neighbor, laid) == RoomSky.OPEN and not is_indoor(catalogue, overlay, neighbor, laid):
+		if SkyRule.on(catalogue, overlay, laid).look_sky(neighbor) == SkyRule.OPEN and not is_indoor(catalogue, overlay, neighbor, laid):
 			return neighbor
 	return ""
 
@@ -1341,7 +1341,7 @@ static func room_text(catalogue: MapCatalogue, id: String) -> String:
 	return RoomWords.joined(catalogue, id)
 
 static func roofed_city(catalogue: MapCatalogue, id: String) -> bool:
-	return RoomSky.roofed_words(catalogue, id)
+	return SkyRule.on(catalogue, null).roofed_words(id)
 
 static func street_like(catalogue: MapCatalogue, id: String) -> bool:
 	return WordLists.rx("map_presentation.STREET_NAME").search(RoomWords.name_of(catalogue, id)) != null or many_buildings(catalogue, id)

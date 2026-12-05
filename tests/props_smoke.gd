@@ -1411,10 +1411,10 @@ func check_hang_data(kinds: Dictionary) -> void:
 	# A kind with an `indoor` entry is that entry under a roof or rock, and itself under the sky and in a look of its
 	# own that the entry lacks (the elven lamp).
 	var lamp: Dictionary = kinds["lamp"]
-	check(PropSlots.under_roof(lamp, RoomSky.OPEN) == lamp and str(PropSlots.under_roof(lamp, RoomSky.ROOFED)["place"]) == "wall"
-		and PropSlots.hangs(PropSlots.under_roof(lamp, RoomSky.UNDERGROUND)) and not PropSlots.hangs(lamp)
-		and PropSlots.under_roof(lamp, RoomSky.ROOFED, "elven") == lamp
-		and PropSlots.hangs(PropSlots.under_roof(lamp, RoomSky.ROOFED, "orcish")),
+	check(PropSlots.under_roof(lamp, SkyRule.OPEN) == lamp and str(PropSlots.under_roof(lamp, SkyRule.ROOFED)["place"]) == "wall"
+		and PropSlots.hangs(PropSlots.under_roof(lamp, SkyRule.UNDERGROUND)) and not PropSlots.hangs(lamp)
+		and PropSlots.under_roof(lamp, SkyRule.ROOFED, "elven") == lamp
+		and PropSlots.hangs(PropSlots.under_roof(lamp, SkyRule.ROOFED, "orcish")),
 		"A lamp is a post under the sky and in an elven house, a hung lantern under any other roof and under rock")
 
 ## The kit-trees trial (TODO A.15, data/props/tree_trial.json): it ships off and then changes nothing; switched on for
@@ -1712,7 +1712,7 @@ func check_hung_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 				continue
 			if not asked:
 				asked = true
-				sky = RoomSky.sky_of(catalogue, overlay, id)
+				sky = SkyRule.on(catalogue, overlay).sky(id)
 				culture = PlacePeople.kit_culture(catalogue, id)
 			var said: String = PropNames.appearance_of(name)
 			var spec: Dictionary = PropNames.kinds()[kind]
@@ -1725,7 +1725,7 @@ func check_hung_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 						label = "lanterns of the orcs' kit" if look in ["orcish", "trollish"] else "lanterns"
 					else:
 						posts += 1
-						elven_inside += int(sky != RoomSky.OPEN)
+						elven_inside += int(sky != SkyRule.OPEN)
 				"torch":
 					if look == "brazier":
 						label = "braziers and fire baskets"
@@ -1954,12 +1954,12 @@ func check_columns_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 				"corners": fits = fits and absf(at.x) > 5.5 and absf(at.z) > 5.5
 				"ring": fits = fits and Vector2(at.x, at.z).length() > 3.5 and Vector2(at.x, at.z).length() < 5.5
 				"centre": fits = fits and Vector2(at.x, at.z).length() < 0.5
-			if view.sky != RoomSky.OPEN:
+			if view.sky != SkyRule.OPEN:
 				var top: float = (column.get_meta("extent") as AABB).end.y * column.scale.y + column.position.y
 				var over: float = RoomCeilingScript.height_over(view, catalogue, overlay, Vector3(at.x, 0.0, at.z))
 				# In a house under a roof a column is not grown: the house's lid lies under the room's own ceiling
 				# (MapProps.reach_ceiling(); buildings_smoke holds that nothing stands through the lid).
-				if view.sky == RoomSky.ROOFED and MapBuildings.encloses(catalogue, overlay, id):
+				if view.sky == SkyRule.ROOFED and MapBuildings.encloses(catalogue, overlay, id):
 					ceiling = ceiling and top < over + 0.4
 				else:
 					ceiling = ceiling and absf(top - over) < 0.4
@@ -2052,7 +2052,7 @@ func of_dungeon_kit(mesh: Mesh) -> bool:
 ## lanterns of a room with a way out on every side.
 func check_hung_placement() -> void:
 	var cellar: MapRoomView = app.window.views.get("91")
-	check(cellar != null and cellar.has_node("Props") and cellar.sky != RoomSky.OPEN, "The cellar is built under its roof: built %s, sky %s" % [cellar != null, cellar.sky if cellar != null else "-"])
+	check(cellar != null and cellar.has_node("Props") and cellar.sky != SkyRule.OPEN, "The cellar is built under its roof: built %s, sky %s" % [cellar != null, cellar.sky if cellar != null else "-"])
 	if cellar == null or not cellar.has_node("Props"):
 		return
 	check((cellar.get_node("Props").get_meta("unplaced", []) as Array).is_empty(), "Everything the cellar's words name found a place: " + str(cellar.get_node("Props").get_meta("unplaced", [])))

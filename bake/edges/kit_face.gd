@@ -80,7 +80,7 @@ static func roofed_side(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 
 static func room_kit(catalogue: MapCatalogue, overlay: MapOverlay, id: String, patch: Dictionary, family: String) -> Dictionary:
 	var terrain: String = str(catalogue.field(id, "terrain", "FIELD"))
-	var roofed: bool = WallKitRule.roofed(terrain, patch) or RoomSky.look_sky_of(catalogue, overlay, id) != RoomSky.OPEN
+	var roofed: bool = WallKitRule.roofed(terrain, patch) or SkyRule.on(catalogue, overlay).look_sky(id) != SkyRule.OPEN
 	var kit: String = str(patch.get("wall_kit", ""))
 	if roofed:
 		kit = WallKits.under_roof(kit)

@@ -7,7 +7,7 @@ const SIDES: Array[String] = ["north", "east", "south", "west"]
 static func open_water(catalogue: MapCatalogue, id: String, sky: String = "", overlay: MapOverlay = null) -> bool:
 	if not catalogue.rooms.has(id) or not str(catalogue.field(id, "terrain", "")) in Vocab.terrain("water_still"):
 		return false
-	if (sky if not sky.is_empty() else RoomSky.sky_of(catalogue, overlay, id)) != RoomSky.OPEN:
+	if (sky if not sky.is_empty() else SkyRule.on(catalogue, overlay).sky(id)) != SkyRule.OPEN:
 		return false
 	var verdict: int = sea_words(str((catalogue.rooms[id] as Dictionary).get("name", "")), str(catalogue.field(id, "description", "")))
 	if verdict != 0:
@@ -57,7 +57,7 @@ static func sea_level(catalogue: MapCatalogue, space: StringName, storey: int, o
 		if open_water(catalogue, id, "", overlay):
 			water.append(floor_y)
 		elif overlay != null and not GroundKinds.sea_sides(overlay.resolve(catalogue, id)).is_empty() \
-				and RoomSky.sky_of(catalogue, overlay, id) == RoomSky.OPEN:
+				and SkyRule.on(catalogue, overlay).sky(id) == SkyRule.OPEN:
 			fronts.append(floor_y)
 	for ship: StringName in ship_children(layout, space):
 		var anchor: String = str(layout.front_way(ship).get("room", ""))

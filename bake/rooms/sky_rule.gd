@@ -21,6 +21,18 @@ const WAYS: Array[String] = ["north", "east", "south", "west", "up", "down"]
 const POCKET_ROOMS: int = 6
 const WATER_ROOMS: int = 80
 
+const KEPT: StringName = &"sky"
+
+static func on(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout = null) -> OnLayout:
+	var key := Vector2i(overlay.get_instance_id() if overlay != null else 0, layout.get_instance_id() if layout != null else 0)
+	var kept: Variant = catalogue.derived_get(KEPT, key)
+	if kept == null:
+		kept = catalogue.derived_keep(KEPT, key, OnLayout.new(catalogue, overlay, layout))
+	return kept
+
+static func forget(catalogue: MapCatalogue) -> void:
+	catalogue.derived_drop(KEPT)
+
 const OUTSIDE: int = 0
 const POCKET: int = 1
 const ROCK: int = 2
@@ -314,7 +326,12 @@ func says_sunless(room: Variant) -> bool:
 
 
 class OnLayout extends SkyRule:
-	var catalogue: MapCatalogue
+	var _map: WeakRef = null
+	var catalogue: MapCatalogue:
+		get:
+			return _map.get_ref() if _map != null else null
+		set(value):
+			_map = weakref(value) if value != null else null
 	var overlay: MapOverlay
 	var layout: MapLayout
 	var known_exits: bool = false

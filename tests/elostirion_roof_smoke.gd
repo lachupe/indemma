@@ -50,7 +50,7 @@ func run() -> void:
 	var catalogue: MapCatalogue = app.catalogue
 	var overlay: MapOverlay = app.overlay
 	var layout: MapLayout = catalogue.layout
-	check(RoomSky.sky_of(catalogue, overlay, ROOF) == RoomSky.OPEN and not MapPresentation.is_indoor(catalogue, overlay, ROOF, layout),
+	check(SkyRule.on(catalogue, overlay).sky(ROOF) == SkyRule.OPEN and not MapPresentation.is_indoor(catalogue, overlay, ROOF, layout),
 		"The roof is open to the sky")
 	# Up from the land at the tower's foot, as a player comes: the world's level kept, which the view past the wall shows.
 	await view_at(SpaceSchema.front_room(layout.space(layout.frame_of(ROOF))))

@@ -12,7 +12,7 @@ var failed: bool = false
 ## open light, the murk takes nothing of them (0.02) and at most 0.10 anywhere in their room, its colour is no darker
 ## than 0.15; in first person it takes at most 0.15 in the room. The wood still reads: a greener, darker fill.
 func run() -> void:
-	var noon: Dictionary = MapLighting.SKIES[RoomSky.OPEN]
+	var noon: Dictionary = MapLighting.SKIES[SkyRule.OPEN]
 	var room: float = Grid.SIZE * 0.5 * sqrt(2.0)
 	for amount: float in [0.25, 0.5, 0.85, 1.0]:
 		var wood: Dictionary = DarkWood.under_trees(noon, amount, false)

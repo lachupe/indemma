@@ -219,10 +219,10 @@ func check_storeys_build_the_town(layout: MapLayout, map: MapCatalogue, visuals:
 		var index: Dictionary = layout.index_of(frame)
 		for cell: Vector3i in index:
 			for room: String in index[cell]:
-				if layout.realised(room) or layout.deathtrap(room) or RoomSky.sky_of(map, visuals, room, layout) == RoomSky.UNDERGROUND:
+				if layout.realised(room) or layout.deathtrap(room) or SkyRule.on(map, visuals, layout).sky(room) == SkyRule.UNDERGROUND:
 					continue
 				(rooms.get_or_add(cell.z, []) as Array).append(room)
-				if Storeys.street(map, layout, room) and RoomSky.sky_of(map, visuals, room, layout) == RoomSky.OPEN:
+				if Storeys.street(map, layout, room) and SkyRule.on(map, visuals, layout).sky(room) == SkyRule.OPEN:
 					streets[cell.z] = int(streets.get(cell.z, 0)) + 1
 		var ground: int = 1000000
 		var most: int = 0

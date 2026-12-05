@@ -156,7 +156,7 @@ func geometry_checks() -> void:
 	for id: String in ids:
 		var view: MapRoomView = window.views[id]
 		var found: Array = view.find_children(MapRoomView.WAY_FILL + "*", "SpotLight3D", false, false)
-		var dark: bool = view.sky == RoomSky.UNDERGROUND
+		var dark: bool = view.sky == SkyRule.UNDERGROUND
 		fills["dark" if dark else "lit"] += found.size()
 		for direction: String in view.vertical_exits:
 			var frame: Node3D = view.stair_frames.get(direction)

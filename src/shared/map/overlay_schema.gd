@@ -182,7 +182,7 @@ const FIELDS: Dictionary = {
 	# dwarven delving from a cellar, so a reader may say which. See MapLighting.
 	"sky": "sky",
 	# The sky a room is DRAWN under, for the look alone (the user, 2026-10-10, TODO B.6 P3b: "Look-only sky"): the
-	# light from above, a roof or a ceiling, the dark of rock. It wins over `sky` for the look (RoomSky.look_sky_of(),
+	# light from above, a roof or a ceiling, the dark of rock. It wins over `sky` for the look (SkyRule.on().look_sky(),
 	# SkyRule.look_sky()) and is read by nothing that decides spaces, frames or the layout, which keep reading `sky`.
 	# MUME's sun flag still wins: a SUNDEATH room stays under the open sky, a NO_SUNDEATH room is never drawn open by
 	# it. A room's own entry only; its `note` keeps the reading's quote as provenance.

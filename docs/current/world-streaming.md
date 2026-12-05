@@ -230,7 +230,7 @@ The C++ band body (`BandBodies`, "fast rooms", on by default) runs without the l
 ## The instance surround
 
 `InstanceSurround` stands round an instance's storey in place of the hidden world. It is built from each room's sky
-(`RoomSky`): open ground from the anchor's land, rock round underground rooms, and the sea beside open water
+(`SkyRule`): open ground from the anchor's land, rock round underground rooms, and the sea beside open water
 (`SeaLevel`). The sky and sea rules are in `water-sky-weather.md`. The mesh is tiles a room across, fine near rooms
 and coarse far out, with a skirt to `SKIRT` = 3,000 units.
 
