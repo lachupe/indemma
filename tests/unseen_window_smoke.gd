@@ -140,10 +140,10 @@ func run() -> void:
 	rate = await frames_a_second(1.5)
 	timing_check(rate >= 20.0 and rate <= 40.0, "dimmed, a cap of 30: %.0f frames a second (about 30)" % rate)
 	Engine.max_fps = cap_before
-	window._on_pointer(true)
+	window.pointer_in(true)
 	check(not window.dimmed() and RenderingServer.render_loop_enabled and OS.low_processor_usage_mode == low_before,
 		"the pointer in the window: every frame drawn again at once, as before")
-	window._on_pointer(false)
+	window.pointer_in(false)
 	check(window.dimmed() and OS.low_processor_usage_mode, "the pointer out again: dimmed")
 	window.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
 	check(not window.dimmed() and RenderingServer.render_loop_enabled and OS.low_processor_usage_mode == low_before,

@@ -88,8 +88,8 @@ func _ready() -> void:
 	RenderingServer.frame_pre_draw.connect(_on_pre_draw)
 	RenderingServer.frame_post_draw.connect(_on_post_draw)
 	get_tree().process_frame.connect(_on_frame)
-	window.mouse_entered.connect(_on_pointer.bind(true))
-	window.mouse_exited.connect(_on_pointer.bind(false))
+	window.mouse_entered.connect(pointer_in.bind(true))
+	window.mouse_exited.connect(pointer_in.bind(false))
 
 
 func _exit_tree() -> void:
@@ -121,7 +121,8 @@ func _input(event: InputEvent) -> void:
 		seen("a key or the pointer")
 
 
-func _on_pointer(inside: bool) -> void:
+## The pointer entered (`inside`) or left the window.
+func pointer_in(inside: bool) -> void:
 	pointer_inside = inside
 	if inside:
 		seen("the pointer entered")
