@@ -61,7 +61,8 @@ const OVER: float = 0.25
 const NEAR_BODY: float = 1.5
 const STEP: float = 0.5
 ## Built things and models a line may cross: they fade or are cut away (walls, roofs, a portal's model, a bridge, the
-## mist of a maze, the dark in a cave's mouth), as part of a mesh's path. Pieces with no name of their own (the kits'
+## mist of a maze, the dark in a cave's mouth), as part of a mesh's path; and whatever fades with a side of its room, by construction
+## (fades_with_side(): a way's leaf or cover, WayObject, under no name of these since FIX.794). Pieces with no name of their own (the kits'
 ## walls and props, "@MeshInstance3D@...") are counted with them.
 ## "/Way/Timber" is the plain steps of a built way up or down (RoomWaysBuilder): since the height field's step 2b the rooms of the
 ## Grey and Misty Mountains' climbs (7647, 7648, 7649, 8223, 8227) have such steps where the second solver gave them ledges of
@@ -329,6 +330,8 @@ func crossed(from: Vector3, to: Vector3) -> Dictionary:
 func kind_of(mesh: GeometryInstance3D) -> String:
 	if mesh.is_in_group(SightLand.GROUP):
 		return "rock"
+	if fades_with_side(mesh):
+		return "built"
 	var path: String = str(mesh.get_path())
 	if unnamed.search(str(mesh.name)) != null:
 		return "built"
@@ -336,6 +339,23 @@ func kind_of(mesh: GeometryInstance3D) -> String:
 		if path.contains(part):
 			return "built"
 	return "unknown"
+
+## Whether `mesh` fades with a side of the room it stands in, whatever its name: a piece of the side's wall group or one that follows it
+## (Chamber.wall_meshes(), Chamber.fade_with_side(): a way's leaf, cover and frame, WayObject; a side's bands).
+func fades_with_side(mesh: GeometryInstance3D) -> bool:
+	var node: Node = mesh.get_parent()
+	while node != null and not node is Chamber:
+		node = node.get_parent()
+	var room := node as Chamber
+	if room == null:
+		return false
+	for side: int in room.side_followers:
+		if (room.side_followers[side] as Array).has(mesh):
+			return true
+	for group: Node3D in room.wall_groups:
+		if Chamber.wall_meshes(group).has(mesh):
+			return true
+	return false
 
 ## The rock and the unknown meshes the line from `eye` to `body` crosses from NEAR_BODY off the body on, those over the
 ## body's own head left out (a lid): {"rock": how many, "unknown": how many, "built": how many, "names": what}.
