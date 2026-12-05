@@ -450,7 +450,7 @@ func in_shire(record: Dictionary) -> bool:
 	var outside: String = outside_room()
 	if catalogue == null or overlay == null or not catalogue.rooms.has(outside):
 		return false
-	return Settlements.region_around(catalogue, overlay, [outside]) in Smial.SMIAL_REGIONS
+	return BakedRooms.flag(catalogue, outside, "shire")
 
 ## Whether the house a space is, is a hobbit's hole in a hill (Settlements.is_smial()), by its rooms, which
 ## the space root this model stands in knows the map of: the rooms `smial_rooms` names where it names

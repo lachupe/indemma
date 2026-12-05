@@ -66,10 +66,6 @@ const BARE := Color(0.86, 0.78, 0.64)
 # a hall, a tower, a smithy; a shed or a store room (17240 Fish Farm, "a small shed has been built on the River itself",
 # "some sort of storage shed": a hill was drawn over the river, FIX.596).
 # (the list: data/vocab/room_words.json, "smial.HOUSE_WORDS")
-## The regions where a house is ever a hole in a hill, and the most rooms a house the words say nothing of may have and still be taken
-## for a hole: Settlements' (is_smial() moved there, batch D4b: the edge bake asks it of a legend's home's house).
-const SMIAL_REGIONS: Array[String] = Settlements.SMIAL_REGIONS
-const SMALL_HOUSE: int = Settlements.SMALL_HOUSE
 
 # Words in a room's name that make it a hobbit's home wherever it stands (is_home()): a hobbit hole, a smial. Not a
 # burrow, which outside the Shire is a troll's or an animal's, nor a hole.

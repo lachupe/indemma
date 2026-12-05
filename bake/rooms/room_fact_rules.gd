@@ -77,6 +77,7 @@ static func room_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) ->
 		"pool": four(WaterRooms.pool_shape(catalogue, overlay, id)),
 		"roads": MapPresentation.roads(catalogue, overlay, id),
 		"maze": MapPresentation.maze_room(catalogue, id),
+		"shire": Settlements.region_around(catalogue, overlay, [id]) in Settlements.SMIAL_REGIONS,
 		"watery": catalogue.field(id, "terrain", "") in MapPresentation.WATERY,
 		"wall_look": MaterialRule.wall_look(patch.get("materials")),
 		"wall_tint": colour(MaterialRule.wall_tint(patch.get("materials"), "")),
