@@ -192,7 +192,7 @@ static func spaced_spots(id: String, catalogue: MapCatalogue, overlay: MapOverla
 	var taken: Array[Vector3] = []
 	var sides: Array[Dictionary] = []
 	var key: String = ""
-	var sky: String = RoomSky.look_sky_of(catalogue, overlay, id)
+	var sky: String = BakedRooms.look_sky(catalogue, id)
 	for fixed: bool in [true, false]:
 		for item: Dictionary in mine:
 			if item.has("at") != fixed:
@@ -532,7 +532,7 @@ static func clear_of_opening(room: MapRoomView, sides: Array[Dictionary], slot: 
 ## (place, footprint, pieces, appearances: whatever the entry says). Not where the room's look is one only the kind
 ## under the sky has (`appearance`: the elven lamp stays the elven lamp in an elven house).
 static func under_roof(spec: Dictionary, sky: String, appearance: String = "") -> Dictionary:
-	if sky == RoomSky.OPEN or not spec.get("indoor") is Dictionary:
+	if sky == BakedRooms.OPEN or not spec.get("indoor") is Dictionary:
 		return spec
 	var inside: Dictionary = spec["indoor"]
 	if not appearance.is_empty() and (spec.get("appearances", {}) as Dictionary).has(appearance) \

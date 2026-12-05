@@ -953,8 +953,8 @@ func look(id: String) -> Dictionary:
 		"edges": edges(id),
 		"one_way": one_ways(id),
 		"links": source.links(id),
-		"up": MapPresentation.visible_exit(source.exits_of(id).get("up", {})),
-		"down": MapPresentation.visible_exit(source.exits_of(id).get("down", {})),
+		"up": source.exit_shown(id, "up"),
+		"down": source.exit_shown(id, "down"),
 	}
 	for link: Dictionary in record["links"]:
 		if not _lines_into.has(link["to"]):
@@ -978,13 +978,13 @@ func edges(id: String) -> Array[int]:
 		if source.secret_unknown(id, MapPresentation.SIDES[side]):
 			result.append(EDGE_WALL)
 			continue
-		var open: bool = MapPresentation.visible_exit(entry)
+		var open: bool = source.exit_shown(id, MapPresentation.SIDES[side])
 		var door: bool = open and "DOOR" in entry.get("flags", [])
 		var back: String = MapPresentation.SIDES[(side + 2) % 4]
 		for neighbour: String in source.rooms_at(cell + MapPresentation.OFFSETS[side]):
 			if not shows(neighbour): continue
 			var other: Dictionary = source.exits_of(neighbour).get(back, {})
-			if MapPresentation.visible_exit(other) and id in other.get("outgoing", []):
+			if source.exit_shown(neighbour, back) and id in other.get("outgoing", []):
 				open = true
 				door = door or "DOOR" in other.get("flags", [])
 		result.append(EDGE_DOOR if door else (EDGE_OPEN if open else EDGE_WALL))

@@ -685,7 +685,7 @@ func room_indoors() -> bool:
 	var here: String = ports.body_view.body_room
 	if ports.map.catalogue() == null or ports.map.loading() or not ports.map.catalogue().rooms.has(here):
 		return false
-	return MapPresentation.is_indoor(ports.map.catalogue(), ports.map.overlay(), here)
+	return BakedRooms.indoor(ports.map.catalogue(), here)
 
 func room_keys() -> PackedStringArray:
 	var here: String = ports.body_view.body_room

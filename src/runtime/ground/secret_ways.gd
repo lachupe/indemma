@@ -118,8 +118,7 @@ static func secret_rooms_near(catalogue: MapCatalogue, id: String) -> PackedStri
 			continue
 		var exits: Dictionary = catalogue.rooms[room]["exits"]
 		for direction: String in exits:
-			var way: Dictionary = exits[direction]
-			if MapPresentation.secret_door(way):
+			if BakedRooms.secret(catalogue, room, direction):
 				near.append(room)
 				break
 	return near

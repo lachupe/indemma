@@ -44,7 +44,7 @@ static func close_to_frame(view: MapRoomView, catalogue: MapCatalogue, overlay: 
 static func open_to_footprint(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, side: int, cell: Vector3i, boundary: Dictionary) -> void:
 	if view.indoor or str(boundary["kind"]) == "none" or bool(boundary["opening"]) or bool(boundary["door"]):
 		return
-	if MapPresentation.built_room(catalogue, overlay, view.id, catalogue.layout):
+	if BakedRooms.built(catalogue, view.id):
 		return
 	var layout: MapLayout = catalogue.layout
 	var claim: Variant = SpaceNesting.footprints(layout, layout.frame_of(view.id)).get(cell)

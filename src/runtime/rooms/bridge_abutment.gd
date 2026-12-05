@@ -111,7 +111,7 @@ static func bank_across(catalogue: MapCatalogue, id: String, side: int) -> Strin
 ## over UNDER_DECK under the deck's top.
 static func bank_edge(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, bank: String) -> PackedFloat32Array:
 	var layout: MapLayout = catalogue.layout
-	var indoor: bool = MapPresentation.is_indoor(catalogue, overlay, bank)
+	var indoor: bool = BakedRooms.indoor(catalogue, bank)
 	var relief: PackedFloat32Array = TerrainFacts.relief_of(catalogue, bank, not indoor)
 	# The bank's ground as its floor is drawn, its eased edge included (MapTerrain.build(); R.3 P1: relief_height() left
 	# it out).

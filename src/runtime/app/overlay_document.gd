@@ -394,7 +394,7 @@ func cycle_environment() -> void:
 	var patch: Dictionary = before.duplicate(true)
 	# A room of an open space (a perch) has no view of its own in the window: its miniature draws it.
 	var indoor_now: bool = ports.map.window().views[ports.body_view.current].indoor if ports.map.window().views.has(ports.body_view.current) \
-		else MapPresentation.is_indoor(ports.map.catalogue(), ports.map.overlay(), ports.body_view.current)
+		else BakedRooms.indoor(ports.map.catalogue(), ports.body_view.current)
 	patch["environment"] = "outdoor" if indoor_now else "interior"
 	var server: String = str(ports.map.catalogue().rooms[ports.body_view.current]["server_id"])
 	if not server.is_empty():
@@ -443,7 +443,7 @@ func room_changed(id: String) -> void:
 		# when its sky did, though: an edit that leaves it under the same sky -- a prop nudged, a
 		# word changed -- leaves the light alone, and a blend under way, through a door or into
 		# the weather, runs on.
-		if RoomSky.look_sky_of(ports.map.catalogue(), ports.map.overlay(), id) != ports.ui.lighting.sky:
+		if BakedRooms.look_sky(ports.map.catalogue(), id) != ports.ui.lighting.sky:
 			ports.ui.lighting.enter(ports.map.catalogue(), ports.map.overlay(), id, true)
 		ports.ui.update_room_details()
 	ports.ui.update_status()

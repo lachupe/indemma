@@ -235,7 +235,7 @@ func soak(delta: float) -> void:
 		_stale = true
 	_weather_previewed = previewed
 	var raining: float = 0.0
-	if lighting != null and weather != null and weather.known and weather.exposed and lighting.sky == RoomSky.OPEN:
+	if lighting != null and weather != null and weather.known and weather.exposed and lighting.sky == BakedRooms.OPEN:
 		raining = float(lighting.mix.get("rain", 0.0)) * (1.0 - float(lighting.mix.get("blizzard", 0.0)))
 	var soaked: Dictionary = {}
 	if raining > 0.05 and catalogue != null and catalogue.rooms.has(body_room) and window != null:
@@ -273,10 +273,10 @@ func reckon() -> void:
 	var high := -low
 	for id: String in window.views:
 		var view: MapRoomView = window.views[id]
-		if view == null or not view.sky in [RoomSky.OPEN, RoomSky.ROOFED]:
+		if view == null or not view.sky in [BakedRooms.OPEN, BakedRooms.ROOFED]:
 			continue
 		var cell: Vector3i = catalogue.layout.cell_of(id)
-		if view.sky == RoomSky.OPEN:
+		if view.sky == BakedRooms.OPEN:
 			open[id] = cell
 		else:
 			roofed[id] = cell
@@ -399,7 +399,7 @@ var _climate: Dictionary = {}
 ## How hard snow is falling where the body is, 0 to 1: MapLighting's mix, under the open sky and while the weather is
 ## known.
 func falling_snow() -> float:
-	if lighting == null or weather == null or not weather.known or not weather.exposed or lighting.sky != RoomSky.OPEN:
+	if lighting == null or weather == null or not weather.known or not weather.exposed or lighting.sky != BakedRooms.OPEN:
 		return 0.0
 	return clampf(maxf(float(lighting.mix.get("snow", 0.0)), float(lighting.mix.get("blizzard", 0.0))), 0.0, 1.0)
 

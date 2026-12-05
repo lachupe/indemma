@@ -70,6 +70,9 @@ func secret_unknown(id: String, side: String) -> bool:
 func space_shown(space: StringName, everything: bool = false) -> bool:
 	return everything or _seed.discovery.space_drawn(_seed, space)
 
+func exit_shown(id: String, side: String) -> bool:
+	return has(id) and BakedRooms.shown(_seed, id, side)
+
 ## The exits of room `id` as the minimap draws them, by direction.
 func exits_of(id: String) -> Dictionary:
 	if not has(id):
@@ -147,7 +150,7 @@ func links(id: String) -> Array[Dictionary]:
 	var here: Vector3i = cell(id)
 	var exits: Dictionary = exits_of(id)
 	for side: String in STEPS:
-		if not MapPresentation.visible_exit(exits.get(side, {})):
+		if not exit_shown(id, side):
 			continue
 		var target: String = step_target(id, side)
 		if target.is_empty() or not has(target):
@@ -158,7 +161,7 @@ func links(id: String) -> Array[Dictionary]:
 		var back: String = MapPresentation.opposite(side)
 		var returning: Dictionary = exits_of(target).get(back, {})
 		result.append({"side": side, "to": target, "back": back,
-			"two_way": MapPresentation.visible_exit(returning) and id in returning.get("outgoing", []),
+			"two_way": exit_shown(target, back) and id in returning.get("outgoing", []),
 			"one_way": one_way(id, side, target), "level": there.z != here.z})
 	return result
 

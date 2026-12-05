@@ -691,7 +691,7 @@ func update_room_details(away_first: bool = false) -> void:
 			# An exit MUME has that nobody has mapped: MMapper saw it on the exits line and never went
 			# through it (UNMAPPED), so no room is known at its end. It is drawn -- an opening, a way up or
 			# down -- and so it is listed, with nowhere to go to in the Exits menu.
-			if MapPresentation.visible_exit(entry) and direction in order:
+			if BakedRooms.visible(catalogue, body_view.current, direction) and direction in order:
 				exits.append({"direction": direction, "door": "DOOR" in entry["flags"],
 					"door_name": str(entry.get("door_name", "")), "flags": flags, "open": false})
 			continue
@@ -707,13 +707,13 @@ func update_room_details(away_first: bool = false) -> void:
 					flash("That room has not been discovered. Travel there in MUME to discover it.")])
 		for target: String in known:
 			var suffix: String = ""
-			if MapPresentation.is_deathtrap(catalogue, target):
+			if BakedRooms.deathtrap(catalogue, target):
 				suffix = " · DEATHTRAP — blocked"
 			elif MapPresentation.says_one_way(catalogue, body_view.current, direction, target):
 				suffix = " · one way"
 			var road: Dictionary = MapPresentation.road(catalogue, overlay, body_view.current, direction)
 			suffix += " · " + str(road["classification"]) if not road.is_empty() else ""
-			if MapPresentation.secret_door(entry):
+			if BakedRooms.secret(catalogue, body_view.current, direction):
 				suffix += " · hidden door"
 			var destination: String = target
 			var way: String = direction

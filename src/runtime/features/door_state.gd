@@ -529,7 +529,7 @@ func update_openings() -> void:
 	if not local.is_empty() and catalogue.rooms.has(local):
 		for direction: String in listed:
 			var side: int = Grid.SIDES.find(direction)
-			if side < 0 or MapPresentation.visible_exit(catalogue.rooms[local]["exits"].get(direction, {})):
+			if side < 0 or BakedRooms.visible(catalogue, local, direction):
 				continue
 			if bool(BakedEdges.closure_on(catalogue, local, side)["opening"]):
 				continue

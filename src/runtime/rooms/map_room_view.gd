@@ -108,7 +108,7 @@ var aloft: bool = false
 var frontage: int = 0
 ## What is over this room -- open sky, a roof, or rock. Decides the light in it; see
 ## MapLighting.
-var sky: String = RoomSky.OPEN
+var sky: String = BakedRooms.OPEN
 ## The ceiling over a roofed or underground room, for the first-person view; built the first time
 ## it is wanted. See set_ceiling().
 var ceiling: MeshInstance3D
@@ -220,7 +220,7 @@ const FACE_HORN: float = 0.6
 
 ## GroundEdges.land_spans() with the view's own flags for whether the room stands open on the land.
 func land_spans_of(catalogue: MapCatalogue, terrain_type: int) -> Array:
-	return GroundEdges.land_spans(catalogue, id, terrain_type, not miniature and not has_meta("aloft") and not indoor and sky == RoomSky.OPEN, _overlay)
+	return GroundEdges.land_spans(catalogue, id, terrain_type, not miniature and not has_meta("aloft") and not indoor and sky == BakedRooms.OPEN, _overlay)
 
 ## `ways_cache` is RoomLayout.placed_ways()'s, shared by the rooms a window builds in one go.
 func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String,
@@ -239,14 +239,14 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	# A natural place (PlaceFloor: sunlit, named for no built thing, the land round it) is its land's terrain, laid and
 	# dressed as the rooms round it are, not the paving and furniture of the INDOORS the map calls it.
 	terrain = PlaceFloor.terrain_of(catalogue, id)
-	indoor = MapPresentation.is_indoor(catalogue, overlay, id)
+	indoor = BakedRooms.indoor(catalogue, id)
 	# A natural place (PlaceFloor: INDOORS under rock or sheltered, out of any settlement) is the surface's even under its shelter.
 	# So is a room a building model stands over (MapLayout.house_floor(), FIX.668): the land, levelled under the model, is its floor.
 	surfaced = (not indoor or not PlaceFloor.natural_terrain(catalogue, id).is_empty() or catalogue.layout.house_floor(id)) \
 		and catalogue.layout.ground.land_holds(id)
 	if surfaced:
 		Placement.keep_land(self, catalogue.layout)
-	sky = RoomSky.look_sky_of(catalogue, overlay, id)
+	sky = BakedRooms.look_sky(catalogue, id)
 	lidded = index != null and not index.key_of(id).is_empty()
 	biome_density = MapPresentation.biome_density(catalogue, id, terrain)
 	region = overlay.region_of(catalogue, id)
@@ -262,7 +262,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	hewn = bool(patch.get("hewn", false))
 	# Under a roof or rock by the sky rule too (a shop the map calls CITY): the roofed kit of its builders, else their indoor wall, as the
 	# bake's faces wear it (KitFace.room_kit(), the one owner: its wall rock and its doorways the same kit as its walls).
-	var wears: Dictionary = KitFace.room_kit(catalogue, overlay, id, patch, masonry)
+	var wears: Dictionary = BakedRooms.kit(catalogue, id)
 	walls_roofed = bool(wears["roofed"])
 	wall_kit = str(wears["kit"])
 	culture = PlacePeople.kit_culture(catalogue, id)
@@ -272,11 +272,10 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 		and culture != "trollish" else culture
 	stone.append(make_material(Color(0.39, 0.42, 0.43)))
 	trim = make_material(Color(0.52, 0.51, 0.46))
-	var exits: Dictionary = catalogue.exits_of(id)
 	road_data = MapPresentation.roads(catalogue, overlay, id)
 	paths.assign(road_data.keys())
 	for direction: String in ["up", "down"]:
-		if MapPresentation.visible_exit(exits.get(direction, {})): vertical_exits.append(direction)
+		if BakedRooms.shown(catalogue, id, direction): vertical_exits.append(direction)
 	anchors = RoomLayout.resolve(catalogue, overlay, id, vertical_exits, ways_cache)
 	# A way the bake has no record of (an exit a hand's overlay added after the bake: it shows after the next, FIX.795) is not built.
 	for direction: String in vertical_exits.duplicate():
@@ -453,8 +452,8 @@ const LAMP_RANGE: float = 11.0
 ## Warm, because somebody lit it. Only the roofed entry is used; the underground one is kept
 ## for anything still looking it up, with no energy.
 const LAMPS: Dictionary = {
-	RoomSky.ROOFED: {"energy": 1.45, "color": Color(1.0, 0.80, 0.52)},
-	RoomSky.UNDERGROUND: {"energy": 0.0, "color": Color(0.86, 0.84, 0.78)},
+	BakedRooms.ROOFED: {"energy": 1.45, "color": Color(1.0, 0.80, 0.52)},
+	BakedRooms.UNDERGROUND: {"energy": 0.0, "color": Color(0.86, 0.84, 0.78)},
 }
 
 ## A quay's stone edge along each of its open water sides (MapPresentation.quay_sides(), TODO FIX.73: "quays as a stone
@@ -562,7 +561,7 @@ func build_lamp() -> void:
 	var lamp := OmniLight3D.new()
 	lamp.name = "RoomLamp"
 	var at: Vector3 = settings["position"]
-	if lamp_source != null and sky != RoomSky.ROOFED:
+	if lamp_source != null and sky != BakedRooms.ROOFED:
 		at.y += GroundHeight.in_room(self, at)
 	lamp.position = at
 	lamp.light_color = settings["color"]
@@ -594,7 +593,7 @@ const MOUTH_LIGHT_HEIGHT: float = 3.1
 const MOUTH_LIGHT_INSET: float = 1.2
 
 func build_mouth_lights(scale_by: float = 1.0) -> void:
-	if sky != RoomSky.UNDERGROUND:
+	if sky != BakedRooms.UNDERGROUND:
 		return
 	for side: int in range(mouth_sides.size()):
 		if not mouth_sides[side] or Grid.SIDES[side] in doors or has_node("MouthLight%d" % side):
@@ -691,7 +690,7 @@ const VAULT_FILL_FROM: float = 1.5
 const VAULT_FILL_ANGLE: float = 70.0
 
 func build_vault_fill(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
-	if miniature or aloft or sky == RoomSky.OPEN or catalogue == null or overlay == null or not catalogue.rooms.has(id) \
+	if miniature or aloft or sky == BakedRooms.OPEN or catalogue == null or overlay == null or not catalogue.rooms.has(id) \
 			or has_node(VAULT_FILL):
 		return
 	var outline: Dictionary = CeilingScript.outline_of(catalogue, overlay, id)
@@ -723,7 +722,7 @@ func build_vault_fill(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 ## sun keeps its strength for the world outside and leaves the cave to the rock's own light. Called
 ## once the room is built with its props; its ceiling, built later, is put there as it is built.
 func mark_rock() -> void:
-	if sky == RoomSky.UNDERGROUND:
+	if sky == BakedRooms.UNDERGROUND:
 		RenderLayers.set_rock(self, true)
 
 ## Whether the cell beyond a side holds the inside of a building.
@@ -757,12 +756,12 @@ func open_wide(catalogue: MapCatalogue, overlay: MapOverlay, boundary: Dictionar
 		return false
 	if envelope_joined(catalogue, overlay, across):
 		return true
-	if indoor or sky != RoomSky.OPEN:
+	if indoor or sky != BakedRooms.OPEN:
 		return false
 	for other: Variant in across:
 		if str(other) == id or not catalogue.drawn(str(other)):
 			continue
-		if MapPresentation.is_indoor(catalogue, overlay, str(other)) or RoomSky.look_sky_of(catalogue, overlay, str(other)) != RoomSky.OPEN:
+		if BakedRooms.indoor(catalogue, str(other)) or BakedRooms.look_sky(catalogue, str(other)) != BakedRooms.OPEN:
 			return false
 	return true
 
@@ -850,7 +849,7 @@ func steps_across(catalogue: MapCatalogue, overlay: MapOverlay) -> Array[Diction
 		var higher: String = other if float(step.get("ground", step["rise"])) > 0.0 else id
 		step["kind"] = str(catalogue.layout.elevation_record(higher).get("kind", ""))
 		if bool(step["face"]):
-			step["relief"] = TerrainFacts.relief_of(catalogue, other, not MapPresentation.is_indoor(catalogue, overlay, other))
+			step["relief"] = TerrainFacts.relief_of(catalogue, other, not BakedRooms.indoor(catalogue, other))
 		result[side] = step
 	# A great gate standing against a side (a hand-sized outside of the room or the footprint across,
 	# LocalSpaceRoot.side_door_stand()) is the face there: its own rock and façade (gate_hold(), FaceDressing.held_back()).
@@ -1357,7 +1356,7 @@ func wall_rock_material(mesh: Mesh, surface: int, family: String) -> ShaderMater
 ## Whether the walls round this room are the cave kit's rock or stone with rock over it: where a stair and a ledge are
 ## cut from the same rock as the walls (wall_rock()).
 func in_rock() -> bool:
-	return terrain in ["TUNNEL", "CAVERN"] or sky == RoomSky.UNDERGROUND
+	return terrain in ["TUNNEL", "CAVERN"] or sky == BakedRooms.UNDERGROUND
 
 func build_boundary(side: int, opening: bool, door: bool) -> void:
 	var shell := Node3D.new()
@@ -1518,7 +1517,7 @@ const CEILING_HEIGHT: float = 3.3
 ## there the rooms stay open-topped. Only a room somebody built over or one cut into rock has a
 ## ceiling to show; under the open sky there is nothing to hang one from.
 func set_ceiling(on: bool) -> void:
-	if sky == RoomSky.OPEN or CaveRoomField.takes_ceiling(self):
+	if sky == BakedRooms.OPEN or CaveRoomField.takes_ceiling(self):
 		return
 	if on and model_walled.is_valid() and bool(model_walled.call(id)): on = false   # whoever asks: boards on beams stood out of the Mayor's model as a dark bar (FEAT.271)
 	# Over the body's head in a space that shows what lies below (`overhead`): no ceiling, which from under the room
@@ -1541,7 +1540,7 @@ func set_ceiling(on: bool) -> void:
 		var visuals: MapOverlay = holder.get("overlay") as MapOverlay if holder != null else null
 		ceiling = RoomCeiling.build(self, map, visuals)
 		# Its layer before it is in the tree (RenderLayers.UNDRAWN_LAYER says why).
-		if sky == RoomSky.UNDERGROUND:
+		if sky == BakedRooms.UNDERGROUND:
 			RenderLayers.set_rock(ceiling, true)
 		add_child(ceiling)
 	ceiling.visible = on

@@ -179,7 +179,7 @@ static func words(catalogue: MapCatalogue, from: String, direction: String, to: 
 	var policy: DiscoveryPolicy = catalogue.discovery
 	if policy.enabled and (not policy.visited.has(from) or not policy.visited.has(to) or policy.secret_unknown(catalogue, from, direction)):
 		return ""
-	if MapPresentation.is_deathtrap(catalogue, to):
+	if BakedRooms.deathtrap(catalogue, to):
 		return ""
 	var text: String = "%s: %s" % [direction, str(catalogue.rooms[to].get("name", "?"))]
 	var storeys: int = catalogue.layout.storey_of(to) - catalogue.layout.storey_of(from)

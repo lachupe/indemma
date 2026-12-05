@@ -45,6 +45,7 @@ SUFFIX = ".var"
 TWINNED = (
     "world.json", "heights.json", "ledges.json", "massifs.json", "sea_mask.json", "surface.json", "water.json",
     "edges.json.gz", "ways.json.gz", "people.json", "play_zones.json", "room_floors.json", "mouth_seats.json", "front_stairs.json",
+    "rooms.json.gz",
 )
 # Not twinned: found_land.json (the found tool, a Godot step, writes it after the bake and a local found refresh writes it again: a
 # twin would go stale between; 0.2 MB). The hand's and the play's files beside the bake's (exits.json, features.json.gz,

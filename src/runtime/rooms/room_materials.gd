@@ -69,8 +69,7 @@ static func wearing_of(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Arra
 		if found.is_empty() and patch.get("materials") is Dictionary:
 			found = (patch["materials"] as Dictionary).duplicate()
 		# What it wears and whether it is roofed, as the room's own view reads it (KitFace.room_kit(), the one owner).
-		var wears: Dictionary = KitFace.room_kit(catalogue, overlay, id, patch,
-			str(patch.get("masonry", CaveRule.default_family(str(catalogue.field(id, "terrain", "FIELD"))))))
+		var wears: Dictionary = BakedRooms.kit(catalogue, id)
 		var covered: bool = bool(wears["roofed"])
 		if kit.is_empty():
 			kit = str(wears["kit"])
@@ -144,7 +143,7 @@ static func closed_sides(catalogue: MapCatalogue, id: String) -> Vector4:
 ## floor's is set (dress_floor()). Returns the kind set, 0 where none was.
 static func dress_street(view: MapRoomView, floor: String) -> int:
 	var kind: int = MaterialRule.texture_kind(floor)
-	if kind == 0 or view.sky != RoomSky.OPEN or view.terrain != "CITY":
+	if kind == 0 or view.sky != BakedRooms.OPEN or view.terrain != "CITY":
 		return 0
 	var surface: MeshInstance3D = view.get_node_or_null(FLOOR_NODE) as MeshInstance3D
 	var material: ShaderMaterial = surface.material_override as ShaderMaterial if surface != null else null

@@ -448,9 +448,9 @@ static func stand_in_tiers(view: MapRoomView, surface: Node3D, step: Dictionary,
 	if doored:
 		return lower_here
 	var other: String = str(step.get("room", ""))
-	var here_built: bool = view._catalogue == null or MapPresentation.built_room(view._catalogue, view._overlay, view.id)
+	var here_built: bool = view._catalogue == null or BakedRooms.built(view._catalogue, view.id)
 	var there_built: bool = view._catalogue != null and not other.is_empty() and view._catalogue.rooms.has(other) \
-		and MapPresentation.built_room(view._catalogue, view._overlay, other)
+		and BakedRooms.built(view._catalogue, other)
 	var want_lower: bool = here_built if lower_here else there_built
 	var want_upper: bool = (there_built if lower_here else here_built) or not want_lower
 	# The lower wall's share of its height: all of it under a drop taller than it is.
@@ -835,7 +835,7 @@ static func plain_of(piece: MeshInstance3D) -> Mesh:
 static func lone_door(view: MapRoomView, side: int, opening: bool, door: bool, kind: String, face: bool) -> bool:
 	if view.terrain in ["CITY", "INDOORS"]:
 		return false
-	return door and opening and view.sky == RoomSky.OPEN and not view.indoor and kind in ["stone", "hedge", "rock"] \
+	return door and opening and view.sky == BakedRooms.OPEN and not view.indoor and kind in ["stone", "hedge", "rock"] \
 		and (side >= view.cave_sides.size() or view.cave_sides[side].is_empty()) and not face \
 		and not (side < view.building_sides.size() and view.building_sides[side]) \
 		and side < view.doors_away.size() and view.doors_away[side]

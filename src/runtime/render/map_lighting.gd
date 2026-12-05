@@ -67,7 +67,7 @@ signal settings_changed
 ## and they are the backdrop's. Their dark parts read from CaveLight (FIX.796): under a roof and under rock the backdrop, the dome's colours and the haze are
 ## CaveLight.BACKDROP, derived from the darkest rock under the fill, never a number of their own.
 const SKIES: Dictionary = {
-	RoomSky.OPEN: {
+	BakedRooms.OPEN: {
 		"sun": 0.74, "sun_color": Color(0.99, 0.95, 0.85),
 		"ambient": 0.62, "ambient_color": Color(0.60, 0.64, 0.70),
 		"background": Color(0.19, 0.23, 0.25), "fog": 0.0, "fog_color": Color(0.22, 0.26, 0.28),
@@ -77,7 +77,7 @@ const SKIES: Dictionary = {
 	# A shop or a hall: daylight through a door and a window, and a hearth for the rest.
 	# Dimmer than outside and warmer, not dark -- somebody lives here. Behind it the same dark as under rock: a roof is
 	# no lighter behind than rock (in an instance the open sky's colours past its doors, target()).
-	RoomSky.ROOFED: {
+	BakedRooms.ROOFED: {
 		"sun": 0.18, "sun_color": Color(0.99, 0.95, 0.85),
 		"ambient": 0.38, "ambient_color": Color(0.54, 0.51, 0.46),
 		"background": CaveLight.BACKDROP, "fog": 0.005, "fog_color": CaveLight.BACKDROP,
@@ -89,7 +89,7 @@ const SKIES: Dictionary = {
 	# (CaveLight.LANTERN) warms the middle. Whatever is behind the rooms -- the backdrop, and the haze
 	# the far walls fade into -- is CaveLight.BACKDROP, under the darkest lit rock, so the far
 	# end of a hall only ever goes darker (MAPEDIT.1251, REQ-64).
-	RoomSky.UNDERGROUND: {
+	BakedRooms.UNDERGROUND: {
 		"sun": 0.0, "sun_color": Color(0.99, 0.95, 0.85),
 		"ambient": CaveLight.FILL, "ambient_color": CaveLight.FILL_COLOR,
 		"background": CaveLight.BACKDROP, "fog": 0.006, "fog_color": CaveLight.BACKDROP,
@@ -250,7 +250,7 @@ var lantern_spot := SpotLight3D.new()
 ## Measured on Compatibility (now the OpenGL fallback's and the web's); harmless on Forward+.
 const IDLE_ENERGY: float = 0.0001
 ## The sky the character is under now. The light is on its way to this, not necessarily at it.
-var sky: String = RoomSky.OPEN
+var sky: String = BakedRooms.OPEN
 ## How much of the open sky reaches the room under rock the character is in through a cave's mouth
 ## (mouth_share()): MOUTH_SHARE at the mouth, NEAR_MOUTH_SHARE one room further in, and 0 deeper.
 var mouth: float = 0.0
@@ -417,7 +417,7 @@ func _ready() -> void:
 	warm_up.call_deferred()
 
 ## The ways out a mouth's daylight is looked along (mouth_share()).
-const _WAYS: Array[String] = SkyRule.WAYS
+const _WAYS: Array[String] = ["north", "east", "south", "west", "up", "down"]
 
 ## The hour and the weather to light the open sky by. Either may be null.
 ## Game > Graphics…, Shadows: the sun casts shadows, or none, from now on (the cave's rock light and the lantern
@@ -485,16 +485,16 @@ func on_weather_event(event: Dictionary) -> void:
 ## fade would only be the map admitting it had been somewhere else.
 func enter(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool = false) -> void:
 	stepped()
-	var wanted: String = RoomSky.OPEN if Settlements.house_inside(catalogue, overlay, [id]) else RoomSky.look_sky_of(catalogue, overlay, id)   # in its own house model (ADR 0093): the day through its openings
+	var wanted: String = BakedRooms.OPEN if BakedRooms.house_inside(catalogue, [id]) else BakedRooms.look_sky(catalogue, id)   # in its own house model (ADR 0093): the day through its openings
 	in_instance = catalogue.layout != null and catalogue.rooms.has(id) and catalogue.layout.frame_of(id) != MapLayout.WORLD
-	mouth = mouth_share(catalogue, overlay, id) if wanted == RoomSky.UNDERGROUND else 0.0
+	mouth = mouth_share(catalogue, overlay, id) if wanted == BakedRooms.UNDERGROUND else 0.0
 	looking_out = in_instance and overlay != null and overlay.resolve(catalogue, id).get("looks_out", null) is Dictionary
 	outside_seen = sees_outside(wanted, mouth, looking_out, catalogue, overlay, id)
 	# Over a void too on a storey of Durin's Chimney (ChimneyLevels, MAPEDIT.22): its shaft is open under the level.
 	over_void = in_instance and (Storeys.below_shown(catalogue.layout, catalogue.layout.frame_of(id))
 		or not ChimneyLevels.on_storey(catalogue, catalogue.layout.frame_of(id), catalogue.layout.storey_of(id)).is_empty())
 	void_floor = catalogue.layout.ground.stand_height(id) if over_void else 0.0
-	gloom = gloom_of(catalogue, overlay, id) if wanted == RoomSky.OPEN else 0.0
+	gloom = gloom_of(catalogue, overlay, id) if wanted == BakedRooms.OPEN else 0.0
 	if jump:
 		snap(wanted)
 		return
@@ -523,13 +523,13 @@ static func mouth_share(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 ## under the open sky (a house's door). Deep under rock, nothing (FIX.796: the hall's far end was sunlit, "as if there would be sun
 ## coming in", MAPEDIT.1251 at 97368, REQ-64 at 61).
 static func sees_outside(wanted: String, share: float, looks_out: bool, catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
-	if wanted == RoomSky.OPEN or share > 0.0 or looks_out:
+	if wanted == BakedRooms.OPEN or share > 0.0 or looks_out:
 		return true
-	if wanted != RoomSky.ROOFED or catalogue == null or not catalogue.rooms.has(id):
+	if wanted != BakedRooms.ROOFED or catalogue == null or not catalogue.rooms.has(id):
 		return false
 	for direction: String in _WAYS:
 		for other: String in catalogue.targets(id, direction):
-			if other != id and catalogue.rooms.has(other) and RoomSky.look_sky_of(catalogue, overlay, other) == RoomSky.OPEN:
+			if other != id and catalogue.rooms.has(other) and BakedRooms.look_sky(catalogue, other) == BakedRooms.OPEN:
 				return true
 	return false
 
@@ -551,7 +551,7 @@ func stepped() -> void:
 ## Puts the light where it is meant to be at once, for a relocation or the first room.
 func snap(wanted: String) -> void:
 	sky = wanted
-	_under = 0.0 if sky == RoomSky.OPEN else 1.0
+	_under = 0.0 if sky == BakedRooms.OPEN else 1.0
 	current = target(sky, outdoor()).duplicate()
 	_outside_sun = outside_sun(outdoor(), current)
 	_outside_share = 1.0 if outside_seen else 0.0
@@ -566,8 +566,8 @@ func informed() -> bool:
 ## The open sky's light now.
 func outdoor() -> Dictionary:
 	if not informed():
-		return SKIES[RoomSky.OPEN]
-	return SkyModel.outdoor(SKIES[RoomSky.OPEN], {
+		return SKIES[BakedRooms.OPEN]
+	return SkyModel.outdoor(SKIES[BakedRooms.OPEN], {
 		"daylight": hours["daylight"], "warmth": hours["warmth"], "moon": hours["moon"],
 		"cloud": mix["cloud"], "snow": mix["snow"], "storm": mix["storm"], "fog": mix["fog"],
 		"blizzard": mix["blizzard"], "darkness": mix["darkness"], "lantern_need": lantern_need(),
@@ -577,7 +577,7 @@ func outdoor() -> Dictionary:
 ## daylight through a door, nothing under rock.
 func target(name: String, open_now: Dictionary) -> Dictionary:
 	match name:
-		RoomSky.OPEN:
+		BakedRooms.OPEN:
 			var open: Dictionary = DarkWood.under_trees(open_now, gloom, first_person)
 			if in_instance:
 				open = open.duplicate()
@@ -585,7 +585,7 @@ func target(name: String, open_now: Dictionary) -> Dictionary:
 				# The surround's ground fades into the sky's own horizon, so no band stands between them.
 				open["fog_color"] = open["horizon"]
 			return open
-		RoomSky.UNDERGROUND:
+		BakedRooms.UNDERGROUND:
 			var lit: Dictionary = through_mouth(open_now, MOUTH_SHARE if looking_out else mouth)
 			if looking_out:
 				# A look-out: the sky beyond its opening is the open sky's, whole.
@@ -607,9 +607,9 @@ func target(name: String, open_now: Dictionary) -> Dictionary:
 				for key: String in ["background", "zenith", "horizon", "fog_color"]:
 					lit[key] = CaveLight.VOID
 			return lit
-		RoomSky.ROOFED:
-			var roof: Dictionary = (SKIES[RoomSky.ROOFED] as Dictionary).duplicate()
-			var outside: float = clampf(float(open_now["sun"]) / float(SKIES[RoomSky.OPEN]["sun"]), 0.0, 1.0)
+		BakedRooms.ROOFED:
+			var roof: Dictionary = (SKIES[BakedRooms.ROOFED] as Dictionary).duplicate()
+			var outside: float = clampf(float(open_now["sun"]) / float(SKIES[BakedRooms.OPEN]["sun"]), 0.0, 1.0)
 			roof["sun"] = float(roof["sun"]) * outside
 			roof["ambient"] = float(roof["ambient"]) * lerpf(0.8, 1.0, outside)
 			roof["sun_color"] = open_now["sun_color"]
@@ -630,7 +630,7 @@ func target(name: String, open_now: Dictionary) -> Dictionary:
 				# The roof's haze, in the sky's lighter colour, washed the room out: a lighter one.
 				roof["fog"] = minf(float(roof["fog"]), INSTANCE_HAZE)
 			return roof
-	return SKIES[RoomSky.UNDERGROUND]
+	return SKIES[BakedRooms.UNDERGROUND]
 
 ## How dark it is under the trees where the character stands, 0 to 1: a dark wood's `gloom`
 ## (Mirkwood 0.85, Dol Guldur 0.95; data/overlays/regions.json). Only under the open sky; a house or a
@@ -641,7 +641,7 @@ var first_person: bool = false
 
 ## A room's gloom: its overlay's `gloom` or its crowns' (GroundCanopy.gloom()), the more, under the open sky only.
 static func gloom_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> float:
-	if RoomSky.look_sky_of(catalogue, overlay, id) != RoomSky.OPEN:
+	if BakedRooms.look_sky(catalogue, id) != BakedRooms.OPEN:
 		return 0.0
 	return clampf(maxf(float(overlay.resolve(catalogue, id).get("gloom", 0.0)), GroundCanopy.gloom(catalogue, overlay, id)), 0.0, 1.0)
 
@@ -652,7 +652,7 @@ static func gloom_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -
 ## out; what comes in at the mouth is the daylight MapRoomView.build_mouth_lights() stands there. It
 ## follows the hour and the weather as the open sky does, so a mouth at night lets in the night.
 static func through_mouth(open_now: Dictionary, share: float) -> Dictionary:
-	var rock: Dictionary = SKIES[RoomSky.UNDERGROUND]
+	var rock: Dictionary = SKIES[BakedRooms.UNDERGROUND]
 	if share <= 0.0:
 		return rock
 	var lit: Dictionary = rock.duplicate()
@@ -673,7 +673,7 @@ static func through_mouth(open_now: Dictionary, share: float) -> Dictionary:
 ## sun `open_now`; anywhere else the sky's own, `wanted`. Deep in a cave nothing outside is in sight,
 ## and the sun stays out as it always has, with no shadow pass over the whole window for it.
 func outside_sun(open_now: Dictionary, wanted: Dictionary) -> float:
-	if sky == RoomSky.UNDERGROUND and mouth > 0.0:
+	if sky == BakedRooms.UNDERGROUND and mouth > 0.0:
 		return float(open_now["sun"])
 	return float(wanted["sun"])
 
@@ -709,9 +709,9 @@ func advance(delta: float) -> void:
 	var wanted: Dictionary = skies[1]
 	var weight: float = clampf(1.0 - exp(-RESPONSE * delta), 0.0, 1.0)
 	_daylight = clampf((float(open_now["sun"]) + float(open_now["ambient"]) * 0.5)
-		/ (float(SKIES[RoomSky.OPEN]["sun"]) + float(SKIES[RoomSky.OPEN]["ambient"]) * 0.5), 0.0, 1.0)
+		/ (float(SKIES[BakedRooms.OPEN]["sun"]) + float(SKIES[BakedRooms.OPEN]["ambient"]) * 0.5), 0.0, 1.0)
 	_daylight_color = (open_now["sun_color"] as Color).lerp(open_now["ambient_color"] as Color, 0.35)
-	_under = lerpf(_under, 0.0 if sky == RoomSky.OPEN else 1.0, weight)
+	_under = lerpf(_under, 0.0 if sky == BakedRooms.OPEN else 1.0, weight)
 	_outside_sun = lerpf(_outside_sun, outside_sun(open_now, wanted), weight)
 	_outside_share = lerpf(_outside_share, 1.0 if outside_seen else 0.0, weight)
 	for key: String in wanted:
@@ -1123,7 +1123,7 @@ func follow_flash(delta: float) -> void:
 		_second_flash -= delta
 		if _second_flash < 0.0:
 			flash = maxf(flash, 0.55 * flash_scale())
-	var stormy: bool = float(mix["storm"]) > 0.5 and sky == RoomSky.OPEN and (weather == null or weather.exposed)
+	var stormy: bool = float(mix["storm"]) > 0.5 and sky == BakedRooms.OPEN and (weather == null or weather.exposed)
 	if not stormy:
 		_next_strike = maxf(_next_strike, STRIKE_INTERVAL.x)
 		return
@@ -1442,7 +1442,7 @@ func apply() -> void:
 	var rock: float = float(shown["sun"])
 	var split: bool = absf(outside - rock) > 0.02
 	sun.light_energy = ((outside if split else rock) + FLASH_SUN * burst) * RenderPath.sun_gain()
-	sun.light_color = (shown.get("sun_color", SKIES[RoomSky.OPEN]["sun_color"]) as Color).lerp(SkyModel.FLASH_COLOR, clampf(burst, 0.0, 1.0))
+	sun.light_color = (shown.get("sun_color", SKIES[BakedRooms.OPEN]["sun_color"]) as Color).lerp(SkyModel.FLASH_COLOR, clampf(burst, 0.0, 1.0))
 	# While the warm-up draws (warm_up()), as at a cave's mouth: its pieces on the rock's layer are drawn without the sun.
 	var apart: bool = split or _warm_view != null
 	if sun.light_cull_mask != (RenderLayers.EVERY_LAYER & ~RenderLayers.ROCK_LAYER if apart else RenderLayers.EVERY_LAYER):
@@ -1490,7 +1490,7 @@ func apply_water_sky() -> void:
 	var sky: Color = horizon.lerp(zenith, 0.3).srgb_to_linear()
 	# How much of a clear noon's sun shines on the water (water_reach.gdshader's `water_sun`, FEAT.376): the shallow beds'
 	# caustics go with the night and under rock. The sun's own strength without the renderer's gain and a flash's share.
-	var noon: float = float(SKIES[RoomSky.OPEN]["sun"])
+	var noon: float = float(SKIES[BakedRooms.OPEN]["sun"])
 	var sun_now: float = sun.light_energy / maxf(RenderPath.sun_gain(), 0.001)
 	var sun_share: float = snappedf(clampf(sun_now / noon, 0.0, 1.0), 0.01)
 	if not is_equal_approx(sun_share, _water_sun):
@@ -1500,7 +1500,7 @@ func apply_water_sky() -> void:
 	# (water_surface.gdshader's caps and the light coming down through it) are multiplied by, so under rock they are no lighter
 	# than the dark round them. Sent only when it changes by a hundredth.
 	var light_share: float = snappedf(CaveLight.light_share(sun_now, sun.light_color, environment.ambient_light_energy,
-		environment.ambient_light_color, SKIES[RoomSky.OPEN]), 0.01)
+		environment.ambient_light_color, SKIES[BakedRooms.OPEN]), 0.01)
 	if not is_equal_approx(light_share, _water_light):
 		_water_light = light_share
 		RenderingServer.global_shader_parameter_set("water_light", light_share)
@@ -1595,16 +1595,16 @@ func apply_fog() -> void:
 		# of a hall stands as a band against it. The dome shows through it outside. It begins past what the camera
 		# looks at, so it stands where it stood at every zoom.
 		environment.fog_mode = Environment.FOG_MODE_DEPTH
-		var deep: bool = over_void and sky == RoomSky.UNDERGROUND and not looking_out
+		var deep: bool = over_void and sky == BakedRooms.UNDERGROUND and not looking_out
 		environment.fog_depth_begin = eye_distance + Grid.SIZE * (LOOKOUT_FOG_BEGIN if looking_out else (VOID_FOG_BEGIN if deep else INSTANCE_FOG_BEGIN))
 		environment.fog_depth_end = environment.fog_depth_begin + Grid.SIZE * (LOOKOUT_FOG_DEPTH if looking_out else (VOID_FOG_DEPTH if deep else INSTANCE_FOG_DEPTH))
 		environment.fog_depth_curve = 1.4
 		environment.fog_density = clampf(density / INSTANCE_HAZE, 0.0, 1.0) if density > 0.0005 else 0.0
 		environment.fog_height = void_floor - VOID_FOG_UNDER if deep else -1024.0
 		environment.fog_height_density = VOID_FOG_HEIGHT if deep else 0.0
-		environment.fog_sky_affect = 1.0 if sky == RoomSky.UNDERGROUND and not looking_out else 0.0
+		environment.fog_sky_affect = 1.0 if sky == BakedRooms.UNDERGROUND and not looking_out else 0.0
 		return
-	var murk: Vector3 = Vector3.ZERO if sky != RoomSky.OPEN else DarkWood.murk(float(shown.get("murk", 0.0)), first_person, eye_distance)
+	var murk: Vector3 = Vector3.ZERO if sky != BakedRooms.OPEN else DarkWood.murk(float(shown.get("murk", 0.0)), first_person, eye_distance)
 	if murk.z > 0.002:
 		# A dark wood's murk begins past the body (FIX.300): the character and their room stand clear of it.
 		environment.fog_mode = Environment.FOG_MODE_DEPTH

@@ -661,7 +661,7 @@ func jumps_of(id: String) -> Array:
 				continue
 			if not inside_places and inside_place(layout, id, to):
 				continue
-			if mazes.is_maze(id) or mazes.is_maze(to) or MapPresentation.is_deathtrap(_catalogue, to):
+			if mazes.is_maze(id) or mazes.is_maze(to) or BakedRooms.deathtrap(_catalogue, to):
 				continue
 			# A way drawn as a trodden path (PathRules), with use_paths: the path says where it goes, a steep one with its
 			# climb (package P8).

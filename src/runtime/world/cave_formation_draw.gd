@@ -96,10 +96,9 @@ func read(rooms: Variant, key: String, window: MapWindow) -> void:
 ## The floor a room's ways up and down take, in its own frame.
 static func ways_of(id: String, window: MapWindow) -> Array[Rect2]:
 	var out: Array[Rect2] = []
-	var exits: Dictionary = window.catalogue.exits_of(id)
 	var vertical: Array[String] = []
 	for direction: String in ["up", "down"]:
-		if MapPresentation.visible_exit(exits.get(direction, {})):
+		if BakedRooms.shown(window.catalogue, id, direction):
 			vertical.append(direction)
 	if vertical.is_empty():
 		return out

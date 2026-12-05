@@ -296,9 +296,9 @@ static func layout_of(sources: Sources) -> MapLayout:
 
 static func sky_word(sky: String) -> String:
 	match sky:
-		RoomSky.OPEN: return "open sky"
-		RoomSky.ROOFED: return "roofed"
-		RoomSky.UNDERGROUND: return "underground (rock)"
+		BakedRooms.OPEN: return "open sky"
+		BakedRooms.ROOFED: return "roofed"
+		BakedRooms.UNDERGROUND: return "underground (rock)"
 	return sky
 
 # --- General ----------------------------------------------------------------------------------------------------------
@@ -322,7 +322,7 @@ static func nature(sources: Sources, id: String) -> Dictionary:
 	var terrain: String = catalogue.field(id, "terrain")
 	add(found, "Terrain", terrain.capitalize(), "MMapper", "terrain " + terrain if not terrain.is_empty() else "")
 	if sources.overlay != null:
-		var sky: String = RoomSky.look_sky_of(catalogue, sources.overlay, id)
+		var sky: String = BakedRooms.look_sky(catalogue, id)
 		add(found, "Sky", sky_word(sky), "SkyRule")
 	for field: String in NATURE_WORDS:
 		var flag: String = catalogue.field(id, field)
@@ -360,7 +360,7 @@ static func exits(sources: Sources, id: String) -> Dictionary:
 		return (ORDER.find(a) if a in ORDER else 99) < (ORDER.find(b) if b in ORDER else 99))
 	for direction: String in directions:
 		var entry: Dictionary = shown[direction]
-		if not MapPresentation.visible_exit(entry) and catalogue.targets(id, direction).is_empty():
+		if not BakedRooms.visible(catalogue, id, direction) and catalogue.targets(id, direction).is_empty():
 			continue
 		var parts: PackedStringArray = []
 		var whys: PackedStringArray = []
@@ -620,8 +620,8 @@ static func look(sources: Sources, id: String) -> Dictionary:
 		if value is Dictionary:
 			why = str((value as Dictionary).get("evidence", ""))
 		add(found, field.capitalize(), value, "overlay " + field, why)
-	var sky: String = RoomSky.sky_of(catalogue, overlay, id)
-	var look_sky: String = RoomSky.look_sky_of(catalogue, overlay, id)
+	var sky: String = BakedRooms.sky(catalogue, id)
+	var look_sky: String = BakedRooms.look_sky(catalogue, id)
 	var rule: String = "overlay look_sky" if patch.has("look_sky") else "overlay sky" if patch.has("sky") else "SkyRule"
 	add(found, "Sky", sky_word(sky) + (" (drawn %s)" % sky_word(look_sky) if look_sky != sky else ""), rule)
 	var gloom: float = MapLighting.gloom_of(catalogue, overlay, id)
@@ -634,7 +634,7 @@ static func look(sources: Sources, id: String) -> Dictionary:
 		elif MapPresentation.sea_edge(catalogue, overlay, id, side):
 			edges.append(MapPresentation.SIDES[side] + " sea")
 	add(found, "Sea sides", ", ".join(edges), "hand sea list")
-	add(found, "Indoor", MapPresentation.is_indoor(catalogue, overlay, id), "MapPresentation.is_indoor")
+	add(found, "Indoor", BakedRooms.indoor(catalogue, id), "MapPresentation.is_indoor")
 	var view: MapRoomView = sources.window.view_of(id) if sources.window != null else null
 	if view != null and is_instance_valid(view):
 		var caves: PackedStringArray = []
@@ -680,7 +680,7 @@ static func ways(sources: Sources, id: String) -> Dictionary:
 	var room_exits: Dictionary = catalogue.rooms[id].get("exits", {})
 	if sources.overlay != null:
 		for direction: String in ["up", "down"]:
-			if not room_exits.has(direction) or not MapPresentation.visible_exit(room_exits[direction]):
+			if not room_exits.has(direction) or not BakedRooms.visible(catalogue, id, direction):
 				continue
 			var way: Dictionary = RoomWays.way_of(catalogue, sources.overlay, id, direction)
 			add(found, "Way " + direction, "%s (%s)" % [str(way.get("kind", "")), str(way.get("material", ""))],

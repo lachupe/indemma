@@ -636,7 +636,7 @@ const ART_OVERLAP: float = 0.1
 
 ## How high the ceiling meets a side's wall (RoomCeiling.height_over() just inside it), 0 where it is not known.
 static func art_wall_height(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, normal: Vector3) -> float:
-	if catalogue == null or room == null or room.sky == RoomSky.OPEN:
+	if catalogue == null or room == null or room.sky == BakedRooms.OPEN:
 		return 0.0
 	return RoomCeiling.height_over(room, catalogue, overlay, normal * (Grid.SIZE / 2.0 - 1.0))
 

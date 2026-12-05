@@ -212,7 +212,7 @@ static func band_reach(view: MapRoomView, side: int, kind: String, opening: bool
 	if far_ok and not other_unit and layout != null:
 		var other: String = str(beside[0])
 		far_ok = beside.size() == 1 and band_clear_room(view, other) and not view.room_build.catalogue.field(other, "terrain", "FIELD") in RoomHedges.HEDGE_WET \
-			and not MapPresentation.is_indoor(view.room_build.catalogue, view.room_build.overlay, other)
+			and not BakedRooms.indoor(view.room_build.catalogue, other)
 	# A rock side of water with nobody across (a pool, a river through open land) is a rocky shore on the water's own
 	# bank, BAND_SHORE deep, rather than a row of stones along the square edge of its cell.
 	var shore_only: bool = not near_ok and not far_ok and band_shore(view, view.id, beside, kind)
@@ -252,7 +252,7 @@ static func side_style(view: MapRoomView, side: int, kind: String) -> Dictionary
 ## Whether a room's side is open country a band may stand on in place of a wall (RoomSides.build_side(): a ruined wall,
 ## TODO Y.10): under the open sky, not a town's, a building's or a cave's, not indoors, no cave's rock on the side.
 static func open_country(view: MapRoomView, side: int) -> bool:
-	return view.sky == RoomSky.OPEN and not view.indoor and not view.terrain in ["CITY", "INDOORS", "TUNNEL", "CAVERN"] \
+	return view.sky == BakedRooms.OPEN and not view.indoor and not view.terrain in ["CITY", "INDOORS", "TUNNEL", "CAVERN"] \
 		and (side >= view.cave_sides.size() or view.cave_sides[side].is_empty()) and NatureKit.available()
 
 ## What a band's body reads of its room, kept in ctx (build_band()), so that the body (band_body()) is a function of ctx
@@ -283,9 +283,8 @@ static func band_site(view: MapRoomView, ctx: Dictionary, across: Dictionary) ->
 	var theirs: bool = true
 	var other: String = str(ctx.get("across_room", ""))
 	if view.room_build != null and not other.is_empty():
-		var exits: Dictionary = view.room_build.catalogue.exits_of(other)
 		for direction: String in ["up", "down"]:
-			theirs = theirs and not MapPresentation.visible_exit(exits.get(direction, {}))
+			theirs = theirs and not BakedRooms.shown(view.room_build.catalogue, other, direction)
 	elif other.is_empty():
 		theirs = false
 	ctx["hill_theirs"] = theirs
@@ -460,7 +459,7 @@ static func band_closed(view: MapRoomView, layout: MapLayout, frame: StringName,
 	if here.size() == 1 and there.is_empty() or here.is_empty() and there.size() == 1:
 		var room: String = str(here[0]) if not here.is_empty() else str(there[0])
 		var facing: int = side if not here.is_empty() else (side + 2) % 4
-		if not band_shore(view, room, [], kind) or MapPresentation.is_indoor(view.room_build.catalogue, view.room_build.overlay, room):
+		if not band_shore(view, room, [], kind) or BakedRooms.indoor(view.room_build.catalogue, room):
 			return false
 		var bound: Dictionary = BakedEdges.run_closure_on(view.room_build.catalogue, room, facing, [], true)
 		return str(bound["kind"]) == kind and not bool(bound["opening"]) and not bool(bound["door"])
@@ -470,7 +469,7 @@ static func band_closed(view: MapRoomView, layout: MapLayout, frame: StringName,
 	for pair: Array in [[str(here[0]), side, str(there[0])], [str(there[0]), (side + 2) % 4, str(here[0])]]:
 		var room: String = pair[0]
 		wet += 1 if view.room_build.catalogue.field(room, "terrain", "FIELD") in RoomHedges.HEDGE_WET else 0
-		if wet == 2 or MapPresentation.is_indoor(view.room_build.catalogue, view.room_build.overlay, room):
+		if wet == 2 or BakedRooms.indoor(view.room_build.catalogue, room):
 			return false
 		if not RoomFacts.unit_room(layout, room) and not band_clear_room(view, room):
 			return false
@@ -533,9 +532,8 @@ static func band_line_setup(view: MapRoomView, ctx: Dictionary, into: float, bes
 	var theirs: bool = false
 	var other: String = str(ctx.get("across_room", ""))
 	if view.room_build != null and not other.is_empty():
-		var exits: Dictionary = view.room_build.catalogue.exits_of(other)
 		for direction: String in ["up", "down"]:
-			theirs = theirs or MapPresentation.visible_exit(exits.get(direction, {}))
+			theirs = theirs or BakedRooms.shown(view.room_build.catalogue, other, direction)
 	# The rooms on the across axis's plus and minus sides.
 	var plus_ok: bool = near_ok if into > 0.0 else far_ok
 	var minus_ok: bool = far_ok if into > 0.0 else near_ok
@@ -655,9 +653,8 @@ static func band_at(ctx: Dictionary, along: float, across: float) -> Vector3:
 static func band_clear_room(view: MapRoomView, room: String) -> bool:
 	if view.room_build == null:
 		return false
-	var exits: Dictionary = view.room_build.catalogue.exits_of(room)
 	for direction: String in ["up", "down"]:
-		if MapPresentation.visible_exit(exits.get(direction, {})):
+		if BakedRooms.shown(view.room_build.catalogue, room, direction):
 			return false
 	for facing: int in range(4):
 		if not SpaceNesting.inner_footprint(view.room_build.layout, room, facing).is_empty():
@@ -734,7 +731,7 @@ static func band_across(view: MapRoomView, side: int) -> Dictionary:
 	for prop: String in view.room_build.overlay.room_props(view.room_build.catalogue, other):
 		if MapOverlay.is_span(RoomProps.kind_of(prop)):
 			return {}
-	var indoors: bool = MapPresentation.is_indoor(view.room_build.catalogue, view.room_build.overlay, other)
+	var indoors: bool = BakedRooms.indoor(view.room_build.catalogue, other)
 	# A miniature's room drawn in the frame round it (MapLayout.realised()) is built level (MapTerrain, MapWindow): read
 	# so. Left out, the room beside it carried its own ground over the edge where the realised room's copy of the band
 	# stood on level ground, and the two copies differed (15819 and 15820 beside the realised 103124).
@@ -755,10 +752,9 @@ static func band_foreign(view: MapRoomView, side: int, other: String, rects: Arr
 	if view.room_build == null:
 		return
 	var shift: Vector2 = Vector2(view.normals[side].x, view.normals[side].z) * Grid.SIZE
-	var exits: Dictionary = view.room_build.catalogue.exits_of(other)
 	var ways: Array[String] = []
 	for direction: String in ["up", "down"]:
-		if MapPresentation.visible_exit(exits.get(direction, {})):
+		if BakedRooms.shown(view.room_build.catalogue, other, direction):
 			ways.append(direction)
 	if not ways.is_empty():
 		var theirs: Dictionary = RoomLayout.resolve(view.room_build.catalogue, view.room_build.overlay, other, ways)

@@ -439,7 +439,7 @@ func configure_portal(map: MapCatalogue, visuals: MapOverlay, way: Dictionary, i
 				height = 0.0
 	elif inside:
 		# On the room's ground as its floor is drawn, eased edge included (R.3 P1; relief_height() left it out).
-		var indoor: bool = MapPresentation.is_indoor(map, visuals, room)
+		var indoor: bool = BakedRooms.indoor(map, room)
 		var relief: PackedFloat32Array = TerrainFacts.relief_of(map, room, not indoor)
 		height = ModelFooting.on_bank(layout, room, way, at, facing, GroundHeight.room_drawn_at(relief, PackedFloat32Array() if indoor else TerrainFacts.land_edge(map, room), Vector2(at.x, -at.y)), outer)
 	var placement := Transform3D(Basis(Vector3.UP, -deg_to_rad(facing)), Vector3(at.x, height, -at.y))
@@ -465,7 +465,7 @@ func architecture_of(current: String) -> bool:
 func under_rock() -> bool:
 	var rock: int = 0
 	for id: String in wanted:
-		if RoomSky.sky_of(catalogue, overlay, id) == RoomSky.UNDERGROUND:
+		if BakedRooms.sky(catalogue, id) == BakedRooms.UNDERGROUND:
 			rock += 1
 	return rock * 2 > wanted.size()
 

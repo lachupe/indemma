@@ -259,6 +259,8 @@ def bake(argv, made):
                         "(`python3 -m bake.transform_people`, O1, ADR 0256) wrote: who built each room, shipped as OUT/people.json")
     parser.add_argument("--front-stairs", default=None, metavar="FILE", help="what the edge step wrote with no land: the placed ways of every space's "
                         "front room and entrance entered up or down, shipped as OUT/front_stairs.json (default: beside --edges)")
+    parser.add_argument("--rooms", default=None, metavar="FILE", help="what the rooms step (`python3 -m bake.transform_rooms`) wrote: every "
+                        "room's facts, shipped as OUT/rooms.json.gz with its twin rooms.var")
     parser.add_argument("--ledges", default=None, metavar="FILE", help="what `bake/steps/ledge_input.gd` wrote: the ledges' courses, for the notch the "
                         "surface cuts under each lane (surface_bake.notch_ledges())")
     parser.add_argument("--ways", default=None, metavar="FILE", help="what `bake/steps/bake_ways.gd` wrote: the way records (FIX.795), fitted on the "
@@ -339,6 +341,7 @@ def bake(argv, made):
     if not args.story_shifts_only:
         hold_people(args)
         hold_front_stairs(args)
+        hold_rooms(args)
     if args.from_stage:
         return bake_from(args, argv, made)
     if args.story_passes > 1 and not args.no_story:
@@ -383,6 +386,18 @@ def hold_people(args):
     if os.path.realpath(args.people) != os.path.realpath(os.path.join(args.out, folk.PEOPLE_FILE)):
         shutil.copyfile(args.people, os.path.join(args.out, folk.PEOPLE_FILE))
     log("  people: %d rooms, the people step's (%s)" % (len(people.get("people") or {}), args.people))
+
+
+def hold_rooms(args):
+    """The rooms step's facts copied into OUT as they are, its twin beside them. None given: OUT keeps what it holds."""
+    if not args.rooms:
+        return
+    shipped = os.path.join(args.out, "rooms.json.gz")
+    if os.path.realpath(args.rooms) == os.path.realpath(shipped):
+        return
+    shutil.copyfile(args.rooms, shipped)
+    shutil.copyfile(godot_variant.twin_path(args.rooms), godot_variant.twin_path(shipped))
+    log("  rooms: %s" % args.rooms)
 
 
 def hold_front_stairs(args):

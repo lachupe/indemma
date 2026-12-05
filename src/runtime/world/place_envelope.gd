@@ -412,9 +412,8 @@ static func gather(catalogue: MapCatalogue, overlay: MapOverlay, entries: Dictio
 				edges[side] = str((entry as Dictionary).get("edge", "")) if entry is Dictionary else ""
 			# The ways out by a side (to any room), for the trodden track.
 			var ways := PackedInt32Array()
-			var exits: Dictionary = catalogue.exits_of(id)
 			for side: int in range(4):
-				if MapPresentation.visible_exit(exits.get(Grid.SIDES[side], {})):
+				if BakedRooms.shown(catalogue, id, Grid.SIDES[side]):
 					ways.append(side)
 			# The sides the room keeps its wall on (kept_side()), for the rock over them.
 			var kept := PackedInt32Array()
@@ -425,7 +424,7 @@ static func gather(catalogue: MapCatalogue, overlay: MapOverlay, entries: Dictio
 				"colour": InstanceSurround.room_ground(catalogue, overlay, id), "dressing": (envelope.get("dressing", []) as Array).duplicate(),
 				"pitch": float(envelope.get("pitch", 8.0)), "reaches": side_reaches(envelope, float(envelope["reach"])),
 				"edges": edges, "recesses": recesses_of(window_rect, envelope), "ways": ways, "kept": kept})
-			under = under and RoomSky.look_sky_of(catalogue, overlay, id) == RoomSky.UNDERGROUND
+			under = under and BakedRooms.look_sky(catalogue, id) == BakedRooms.UNDERGROUND
 			unseen = unseen and overlay.resolve(catalogue, id).get("ceiling_unseen") == true
 			mist = mist or bool(envelope.get("mist", false))
 			# At most one light a place: the first room's glow (the rooms by id).

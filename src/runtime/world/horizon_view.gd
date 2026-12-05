@@ -220,7 +220,7 @@ func follow(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, id:
 	if catalogue == null or window == null or not catalogue.rooms.has(id):
 		return
 	var cell: Vector3i = catalogue.coordinate(id)
-	step(cell, RoomSky.look_sky_of(catalogue, overlay, id) == RoomSky.OPEN, window.origin, window.radius)
+	step(cell, BakedRooms.look_sky(catalogue, id) == BakedRooms.OPEN, window.origin, window.radius)
 
 func step(cell: Vector3i, open_sky: bool, origin: Vector3i, radius: int) -> void:
 	position = Vector3(-origin.x * ROOM, -origin.z * Grid.LEVEL_HEIGHT, origin.y * ROOM)

@@ -68,7 +68,7 @@ from bake.snapshot_retention import resumable  # noqa: E402  (no numpy: the plan
 WORLD = ("read", "fit", "solve", "land", "fine_field", "write", "planes")   # snapshots.ORDER (that module needs numpy)
 ORDER = ("facts", "godot") + WORLD
 # a code step -> the stage it runs as (manifest.CODE, GODOT_CODE)
-CODE_STAGE = {"facts": "facts", "people": "facts", "world": "read", "planes": "planes", "settle": "godot", "census": "godot", "edges": "godot", "ledges": "ledges", "ways": "ledges", "edge_land": "ledges"}
+CODE_STAGE = {"facts": "facts", "people": "facts", "world": "read", "planes": "planes", "settle": "godot", "census": "godot", "edges": "godot", "rooms": "godot", "ledges": "ledges", "ways": "ledges", "edge_land": "ledges"}
 # The knobs that change how a bake runs, not what it makes (manifest.RUN_KNOBS, not recorded since BAKE.17; an older manifest's are
 # skipped here). PYTHONHASHSEED is pinned to 0 by every entry (world_bake.py, surface_bake.py, planes_faces_stage.py).
 RUN_KNOBS = manifest.RUN_KNOBS + ("PYTHONHASHSEED",)
@@ -623,7 +623,7 @@ def plan(world, keep, arguments, stage=1, environ=None, project=None, state_path
 
 # Every output a Godot step of the bake writes (manifest.CODE's godot steps): a probe that leaves one out lets a change of that step's
 # code land with no bake (FIX.428: the edge step's door looks landed unbaked, 2026-11-09). tests/test_bake_stale.py holds the two lists equal.
-PROBED = (("settle", "settle_input.json"), ("census", "census_storyoff.json"), ("edges", "edges.json.gz"), ("ledges", "ledges.json"),
+PROBED = (("settle", "settle_input.json"), ("census", "census_storyoff.json"), ("edges", "edges.json.gz"), ("rooms", "rooms.json.gz"), ("ledges", "ledges.json"),
           ("ways", "ways.json.gz"), ("edge_land", "edges_land.json.gz"))
 
 

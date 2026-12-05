@@ -139,5 +139,5 @@ static func holes_for(catalogue: MapCatalogue, space: StringName, storey: int, o
 			seen[cell] = true
 			var at := Vector3i(cell.x, cell.y, storey)
 			holes.append({"rect": Rect2((cell.x - 0.5 - origin.x) * Grid.SIZE, -(cell.y + 0.5 - origin.y) * Grid.SIZE, Grid.SIZE, Grid.SIZE),
-				"floor": RectIndex.units(at - origin).y, "sky": RoomSky.UNDERGROUND, "dark": true, "void": true})
+				"floor": RectIndex.units(at - origin).y, "sky": BakedRooms.UNDERGROUND, "dark": true, "void": true})
 	return holes

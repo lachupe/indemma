@@ -211,7 +211,7 @@ static func context(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOver
 
 ## The ground's tint at the skirt's top: the room's own ground colour, earth for water and anything dug or under rock.
 static func skirt_tint(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> Color:
-	if view.terrain in Vocab.terrain("water_and_under") or view.sky == RoomSky.UNDERGROUND:
+	if view.terrain in Vocab.terrain("water_and_under") or view.sky == BakedRooms.UNDERGROUND:
 		return EARTH
 	return GroundEdges.ground_colour(catalogue, overlay, view.id)
 
@@ -522,7 +522,7 @@ static func room_facts(ctx: Dictionary, other: String, place: Transform3D) -> Di
 	if layout.frame_of(other) != ctx["frame"] and layout.storey_of(other) != 0:
 		return {"none": true}
 	var realised: bool = layout.realised(other)
-	var indoors: bool = MapPresentation.is_indoor(catalogue, overlay, other)
+	var indoors: bool = BakedRooms.indoor(catalogue, other)
 	var relief: PackedFloat32Array = PackedFloat32Array() if realised else TerrainFacts.relief_of(catalogue, other, not indoors)
 	var edge: PackedFloat32Array = PackedFloat32Array() if realised or indoors else TerrainFacts.land_edge(catalogue, other)
 	if relief.is_empty() and not edge.is_empty():

@@ -128,7 +128,7 @@ static func walled_against_deck(w: EdgeContext, land: MapRoomView, side: int) ->
 	if side >= land.open_sides.size() or side >= land.boundary_styles.size():
 		return false
 	return not bool(land.open_sides[side]) and str(land.boundary_styles[side]) != "none" \
-		and MapPresentation.built_room(w.catalogue, w.overlay, land.id)
+		and BakedRooms.built(w.catalogue, land.id)
 
 ## `key`'s builder gives it up to the room now building it (taken() said so): its node goes, the claims stay for the new one.
 func hand_over(key: String) -> Array:

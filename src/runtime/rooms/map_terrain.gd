@@ -455,7 +455,7 @@ static func lay_floor(room: MapRoomView, catalogue: MapCatalogue, tint: Color, t
 	# so nothing round a room laid here reads another ground for it. Its height is not this function's: the room stands
 	# level on its storey as its frame has it (GroundHeight.room_floor()).
 	if height == 0.0 and roads and terrain_type < GroundEdges.TYPES["WATER"] and terrain_type != GroundEdges.TYPES["CAVERN"] \
-			and room.sky == SkyRule.UNDERGROUND and SpaceFloor.cave(catalogue.layout, room.id):
+			and room.sky == BakedRooms.UNDERGROUND and SpaceFloor.cave(catalogue.layout, room.id):
 		terrain_type = GroundEdges.TYPES["CAVERN"]
 		if tint.is_equal_approx(Color(str(GroundModel.COLOURS.get(room.terrain, GroundModel.COLOUR_NONE)))):
 			tint = Color(str(GroundModel.COLOURS["CAVERN"]))
@@ -926,7 +926,7 @@ static func set_water(material: ShaderMaterial, room: MapRoomView, catalogue: Ma
 	if GroundEdges.TYPES.get(room.terrain, 0) in GroundEdges.WATER_TYPES:
 		material.set_shader_parameter("quay_corners", quay_corners(catalogue, room))
 		set_sea(material, room, catalogue)
-	material.set_shader_parameter("caustics", 1.0 if room.sky == RoomSky.OPEN else 0.25)
+	material.set_shader_parameter("caustics", 1.0 if room.sky == BakedRooms.OPEN else 0.25)
 
 ## One sea (TODO FIX.112): a room of open water that is the sea's (sea_look()) is drawn with the world's sea's colour,
 ## mottle and grain (terrain.gdshader's open_sea), so it runs on into the world's sea beyond its open sides as one
@@ -982,7 +982,7 @@ static func sea_look(catalogue: MapCatalogue, id: String, overlay: MapOverlay, s
 	var layout: MapLayout = catalogue.layout
 	if layout.frame_of(id) != MapLayout.WORLD:
 		return FrameLandFile.sea_room(layout, id) if FrameLandFile.has(layout.frame_of(id)) else SeaLevel.open_water(catalogue, id, sky, overlay)
-	if (sky if not sky.is_empty() else RoomSky.sky_of(catalogue, overlay, id)) != RoomSky.OPEN:
+	if (sky if not sky.is_empty() else BakedRooms.sky(catalogue, id)) != BakedRooms.OPEN:
 		return false
 	if LandClasses.is_sea(LayoutLand.land_kind(layout, layout.cell_of(id))) \
 			and SeaLevel.sea_words(str((catalogue.rooms[id] as Dictionary).get("name", "")), str(catalogue.field(id, "description", ""))) >= 0:

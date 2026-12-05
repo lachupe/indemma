@@ -513,7 +513,7 @@ static func arrange(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, o
 	# Under a roof or rock, or in a town's street: what a river's, a field's or a road's words call pillars are a
 	# bridge's piers, a ruin's stumps or rocks, and keep the one piece the rules gave them.
 	if not bool(plan["named"]) or room.terrain in Vocab.terrain("water_and_under") \
-			or (room.sky == RoomSky.OPEN and not room.terrain in ["CITY", "INDOORS"]):
+			or (room.sky == BakedRooms.OPEN and not room.terrain in ["CITY", "INDOORS"]):
 		return -1
 	var walled: Array[bool] = []
 	var open: Array[bool] = []
@@ -579,7 +579,7 @@ static func arrange_along(group: Node3D, room: MapRoomView, catalogue: MapCatalo
 		set_of: Dictionary, plan: Dictionary, name: String, item: Dictionary, index: int, taken: Array[Vector3], firm: Array[Vector3],
 		records: Array[Dictionary]) -> int:
 	if not bool(plan["named"]) or not bool(plan["plural"]) or str(plan["kind"]) != "walls" \
-			or (room.sky == RoomSky.OPEN and not room.terrain in ["CITY", "INDOORS"]):
+			or (room.sky == BakedRooms.OPEN and not room.terrain in ["CITY", "INDOORS"]):
 		return -1
 	var rect: Vector2 = RectIndex.authored_rect(catalogue.layout, room.id).size
 	var small: bool = minf(rect.x, rect.y) < PropArrangement.SMALL or room.scale.x < PropArrangement.SMALL
@@ -743,7 +743,7 @@ static func stand_parts(holder: Node3D, room: MapRoomView, parts: Array[Mesh], h
 ## ceilings rise since 2026-10-08 (FEAT.15), and a column of the old height ended in the air under a risen hall.
 ## A pillar in three parts (own_pillar()) is stood again at that height, its shaft repeated, and not stretched.
 static func reach_ceiling(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
-	if room == null or catalogue == null or overlay == null or room.sky == RoomSky.OPEN or room.aloft:
+	if room == null or catalogue == null or overlay == null or room.sky == BakedRooms.OPEN or room.aloft:
 		return
 	var extent: AABB = holder.get_meta("extent", AABB())
 	if extent.size.y <= 0.0:
@@ -756,7 +756,7 @@ static func reach_ceiling(holder: Node3D, room: MapRoomView, catalogue: MapCatal
 		parts.assign(holder.get_meta("pillar_parts"))
 		var tall: float = (top + CEILING_INTO) / holder.scale.y
 		# Not taller in a house under a roof (below): its lid lies lower than the room's own ceiling rises.
-		if room.sky == RoomSky.ROOFED and MapBuildings.encloses(catalogue, overlay, room.id):
+		if room.sky == BakedRooms.ROOFED and MapBuildings.encloses(catalogue, overlay, room.id):
 			tall = minf(tall, extent.end.y)
 		stand_parts(holder, room, parts, tall)
 		return
@@ -765,7 +765,7 @@ static func reach_ceiling(holder: Node3D, room: MapRoomView, catalogue: MapCatal
 	# rises, and a column grown to that ceiling stood through the lid (buildings_smoke, building 120745: four columns
 	# 1.93 into it). Under rock there is no lid and it grows to the vault.
 	# So is a cellar: a room under the ground that a layer states a room of its building (a place reading's cellar).
-	if room.sky != RoomSky.OPEN and MapBuildings.encloses(catalogue, overlay, room.id):
+	if room.sky != BakedRooms.OPEN and MapBuildings.encloses(catalogue, overlay, room.id):
 		ratio = minf(ratio, 1.0)
 	holder.scale = Vector3(holder.scale.x, holder.scale.y * ratio, holder.scale.z)
 

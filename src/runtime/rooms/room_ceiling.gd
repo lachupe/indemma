@@ -941,7 +941,7 @@ static func ceiling_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 		return str(_outlines[key]["kind"])
 	var patch: Dictionary = overlay.resolve(catalogue, id)
 	var terrain: String = catalogue.field(id, "terrain", "")
-	var sky: String = RoomSky.look_sky_of(catalogue, overlay, id)
+	var sky: String = BakedRooms.look_sky(catalogue, id)
 	var stated: String = str(patch.get("masonry", ""))
 	var roof: Array = roof_of(patch.get("materials"))
 	var kind: String = kind_of(sky, str(patch.get("masonry", CaveRule.default_family(terrain))), stated, str(roof[0]), bool(roof[1]))
@@ -977,9 +977,9 @@ static func freshen(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 ## VAULT or "", roof_of()), `said` whether it says so of the roof itself: then it wins over a stone masonry; else a
 ## stated stone masonry vaults the room, then `roof`, then timber, the house of boards on beams; a stated natural one, rock.
 static func kind_of(sky: String, masonry: String, stated_masonry: String, roof: String = "", said: bool = false) -> String:
-	if sky == RoomSky.UNDERGROUND:
+	if sky == BakedRooms.UNDERGROUND:
 		return HEWN if masonry == "worked" else ROCK   # cut stone underground is a hall somebody made; natural rock is a cave
-	if sky != RoomSky.ROOFED:
+	if sky != BakedRooms.ROOFED:
 		return ""
 	if stated_masonry == "natural": return ROCK   # a natural cave the map calls INDOORS (FIX.482, readings_materials.natural_cave())
 	if said and roof == TIMBER:

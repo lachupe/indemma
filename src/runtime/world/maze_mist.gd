@@ -220,7 +220,7 @@ static func mist_of(map: MapCatalogue, overlay: MapOverlay, id: String) -> Dicti
 	var mist: Variant = overlay.resolve(map, id).get("mist")
 	if not mist is Dictionary or float((mist as Dictionary).get("density", 0.0)) <= 0.0:
 		return {}
-	if RoomSky.look_sky_of(map, overlay, id) != RoomSky.OPEN:
+	if BakedRooms.look_sky(map, id) != BakedRooms.OPEN:
 		return {}
 	return mist
 

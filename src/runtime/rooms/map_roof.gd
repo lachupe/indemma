@@ -248,7 +248,7 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 	named_model = named_house_model(catalogue, overlay)
 	if not named_model.is_empty():
 		covering = "turf"
-		house_inside = Settlements.house_inside(catalogue, overlay, rooms)
+		house_inside = BakedRooms.house_inside(catalogue, rooms)
 	# Everything is placed relative to the anchor room's cell, because that is the cell the
 	# window puts this node at.
 	var index: int = (cluster["rooms"] as Array).find(str(cluster["anchor"]))
@@ -605,10 +605,8 @@ func ways_out(catalogue: MapCatalogue, covered: Array[Vector3i], present: Dictio
 	for i: int in range(rooms.size()):
 		if i >= cells.size() or not covered.has(cells[i]) or not catalogue.rooms.has(rooms[i]):
 			continue
-		var exits: Dictionary = catalogue.exits_of(rooms[i])
 		for side: int in range(4):
-			var entry: Dictionary = exits.get(MapPresentation.SIDES[side], {})
-			if not MapPresentation.visible_exit(entry) or present.has(cells[i] + Grid.OFFSETS[side]):
+			if not BakedRooms.shown(catalogue, rooms[i], MapPresentation.SIDES[side]) or present.has(cells[i] + Grid.OFFSETS[side]):
 				continue
 			var outward: String = ""
 			for target: String in catalogue.targets(rooms[i], MapPresentation.SIDES[side]):

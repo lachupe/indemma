@@ -36,7 +36,7 @@ STORY_OFF = {"INDEMMA_HEIGHTS": "off"}
 
 def command(tier, map, out, *, arda=None, settle=None, census=None, edges=None, readings=None, resume=None, ledges=None,
             snapshots=False, label=None, snapshot_run=None, workers=None, dump=None, from_stage=None,
-            ways=None, world=None, people=None, front_stairs=None):
+            ways=None, world=None, people=None, front_stairs=None, rooms=None):
     """The argv of one world_bake.py run of `tier` (module doc) into `out`. Paths are written as given; the flags a tier
     does not take are ignored (`workers` and `dump` are the baseline's, `resume` the release's). `world` (release-land): the folder stage 2 bakes
     into, whose desolation record stage 1 reads too (--desolation-of), so that both stages plan one land before the notch."""
@@ -53,6 +53,7 @@ def command(tier, map, out, *, arda=None, settle=None, census=None, edges=None, 
     argv += ["--settle", settle, "--census", census, "--story-passes", STORY_PASSES]
     argv += ["--edges", edges] if edges else []
     argv += ["--front-stairs", front_stairs] if front_stairs else []
+    argv += ["--rooms", rooms] if rooms else []
     argv += ["--people", people] if people else []     # O1: the people step's record (bake/folk.py), held and shipped as data/world/people.json
     if tier == "quick":
         argv += ["--arda", arda, "--surface", "quick", "--planes-faces=all"]
@@ -82,6 +83,10 @@ def people_file(work):
     return os.path.join(work, "people.json")
 
 
+def rooms_file(work):
+    return os.path.join(work, "rooms.json.gz")
+
+
 def front_stairs_file(work):
     return os.path.join(work, "no_land", "front_stairs.json")
 
@@ -106,8 +111,10 @@ def inputs(map, work, facts_out=None):
     edges = ["tools/edges_bake.sh", "--map=%s" % map, "--out=%s" % os.path.join(work, "edges.json.gz"), "--people=%s" % people_file(work),
              "--front-stairs=%s" % front_stairs_file(work)]
     people = [PYTHON, "-m", "bake.transform_people", "--map=%s" % map, "--out=%s" % people_file(work)]
+    rooms = [PYTHON, "-m", "bake.transform_rooms", "--map=%s" % map, "--out=%s" % rooms_file(work), "--people=%s" % people_file(work)]
     return [("reading facts", facts), ("people: who built each room (bake/folk.py)", people),
-            ("edges: every side one edge with its kind", edges), ("bake facts: settle input and census (story off)", godot)]
+            ("edges: every side one edge with its kind", edges), ("rooms: every room's facts (bake/transform_rooms.py)", rooms),
+            ("bake facts: settle input and census (story off)", godot)]
 
 
 def ledges(map, land, out):
@@ -125,7 +132,7 @@ def main(argv=None):
     one = sub.add_parser("command")
     one.add_argument("tier", choices=TIERS)
     for name in ("map", "out", "arda", "settle", "census", "edges", "readings", "resume", "ledges", "label", "snapshot-run", "workers", "dump",
-                 "from-stage", "ways", "world", "people", "front-stairs"):
+                 "from-stage", "ways", "world", "people", "front-stairs", "rooms"):
         one.add_argument("--" + name)
     one.add_argument("--snapshots", action="store_true")
     two = sub.add_parser("inputs")
@@ -142,7 +149,7 @@ def main(argv=None):
         lines = command(a.tier, a.map, a.out, arda=a.arda, settle=a.settle, census=a.census, edges=a.edges, readings=a.readings, resume=a.resume,
                         ledges=a.ledges, snapshots=a.snapshots, label=a.label, snapshot_run=a.snapshot_run, workers=a.workers, dump=a.dump,
                         from_stage=a.from_stage, ways=a.ways, world=a.world, front_stairs=a.front_stairs,
-                        people=a.people)
+                        people=a.people, rooms=a.rooms)
         print("\n".join(lines))
     elif a.what == "inputs":
         for name, line in inputs(a.map, a.work, a.facts_out):

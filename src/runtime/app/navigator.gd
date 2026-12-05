@@ -58,7 +58,7 @@ func request_room(id: String, relocate: bool = false) -> bool:
 	if not ports.map.catalogue().mapped(id):
 		ports.ui.flash("That room has not been discovered. Travel there in MUME to discover it.")
 		return false
-	if MapPresentation.is_deathtrap(ports.map.catalogue(), id):
+	if BakedRooms.deathtrap(ports.map.catalogue(), id):
 		ports.ui.flash("DEATHTRAP — entry blocked: " + str(ports.map.catalogue().rooms[id]["name"]))
 		return false
 	if id != ports.body_view.body_room and not ports.body_view.body_how.is_empty():
@@ -108,7 +108,7 @@ func goto_command(args: String) -> String:
 	var area: String = map.field(id, "area", "")
 	if not area.is_empty():
 		label += " (%s)" % area
-	if MapPresentation.is_deathtrap(map, id):
+	if BakedRooms.deathtrap(map, id):
 		return "#goto %s: %s is a deathtrap, not entered." % [asked, label]
 	var live: bool = not free_travel()
 	end_peek()
@@ -271,7 +271,7 @@ func view_room(id: String, relocate: bool) -> void:
 	FrameBudget.begin(&"step.light")
 	ports.ui.lighting.enter(ports.map.catalogue(), ports.map.overlay(), id, relocate)
 	FrameBudget.end()
-	ports.body.set_underfoot_rock(ports.ui.lighting.sky == RoomSky.UNDERGROUND)
+	ports.body.set_underfoot_rock(ports.ui.lighting.sky == BakedRooms.UNDERGROUND)
 	# The frames on the body's way out are kept while the eyes are elsewhere, as those on the way out of the room
 	# looked at are (MapWindow.pin_way_out()).
 	ports.map.window().body_pin = ports.body_view.body_room
@@ -443,7 +443,7 @@ func ghost_step(direction: String) -> void:
 	if not ports.map.catalogue().mapped(target):
 		ports.ui.flash("A ghost goes only where the character has been.")
 		return
-	if MapPresentation.is_deathtrap(ports.map.catalogue(), target):
+	if BakedRooms.deathtrap(ports.map.catalogue(), target):
 		ports.ui.flash("DEATHTRAP — even a ghost is kept out of " + str(ports.map.catalogue().rooms[target]["name"]))
 		return
 	var from: String = ports.body_view.current

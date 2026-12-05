@@ -214,8 +214,8 @@ func start_room_menu(id: String) -> void:
 	popup.clear()
 	var catalogue: MapCatalogue = ports.map.catalogue()
 	popup.add_separator(str(catalogue.rooms[id]["name"]).left(70))
-	popup.add_item("DEATHTRAP — entry blocked" if MapPresentation.is_deathtrap(catalogue, id) else "Go to this room", 0)
-	popup.set_item_disabled(1, MapPresentation.is_deathtrap(catalogue, id))
+	popup.add_item("DEATHTRAP — entry blocked" if BakedRooms.deathtrap(catalogue, id) else "Go to this room", 0)
+	popup.set_item_disabled(1, BakedRooms.deathtrap(catalogue, id))
 
 ## Shows the room menu at a point of the window.
 func pop_room_menu(point: Vector2) -> void:

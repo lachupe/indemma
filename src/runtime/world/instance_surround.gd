@@ -154,9 +154,9 @@ const CACHE_MOST: int = 16
 ## The surround's jobs in its JobQueue.
 const JOB_OWNER: StringName = &"surround"
 
-const OPEN: String = RoomSky.OPEN
-const ROOFED: String = RoomSky.ROOFED
-const UNDERGROUND: String = RoomSky.UNDERGROUND
+const OPEN: String = BakedRooms.OPEN
+const ROOFED: String = BakedRooms.ROOFED
+const UNDERGROUND: String = BakedRooms.UNDERGROUND
 
 ## Whether the mesh is made on a worker thread; false makes it at once (the tests).
 static var threaded: bool = true
@@ -546,7 +546,7 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 		var id: String = rooms[at]
 		at += 1
 		if catalogue.drawn(id):
-			var sky: String = RoomSky.look_sky_of(catalogue, overlay, id)
+			var sky: String = BakedRooms.look_sky(catalogue, id)
 			kinds[id] = sky
 			counts[sky] = counts.get(sky, 0) + 1
 			if sky == UNDERGROUND:
@@ -785,7 +785,7 @@ static func way_out(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWin
 		for hole: Dictionary in holes:
 			if (hole["rect"] as Rect2).grow(-0.01).intersects(there):
 				return {}
-		var sky: String = RoomSky.look_sky_of(catalogue, overlay, front_room)
+		var sky: String = BakedRooms.look_sky(catalogue, front_room)
 		return {"rect": there, "floor": RectIndex.room_transform(layout, entrance, space, window.origin).origin.y,
 			"sky": OPEN if sky == UNDERGROUND else sky, "virtual": true}
 	return {}

@@ -94,7 +94,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	sheet.material_override = MaterialLibrary.shaded(LavaShader)
 	DrawReach.none(sheet)
 	# Its layer before it is in the tree (RenderLayers.UNDRAWN_LAYER says why).
-	if view.sky == RoomSky.UNDERGROUND:
+	if view.sky == BakedRooms.UNDERGROUND:
 		sheet.layers = RenderLayers.ROCK_LAYER
 	RoomGroundFrame.ground_node(view).add_child(sheet)
 	if not view.has_node(GLOW):

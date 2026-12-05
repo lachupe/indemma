@@ -64,6 +64,7 @@
 #   2. people (bake.transform_people)             the scratch folder's people.json: who built each room (O1 place.people), from stage 0-2
 #                                                 inputs, before any Godot step; the edge bake and the world bake (--people) read it
 #   3. edges (Godot, no land)                     the edge table, and the front stairs into the folder step 4 reads as its bake folder
+#   3. rooms (bake.transform_rooms, Godot, no land) every room's facts the game reads: rooms.json.gz and its twin rooms.var
 #   4. bake facts (story off, Godot)              ONE Godot start (found.gd bake-input, BakeFacts): the layout's settle finds and its rect census,
 #                                                 the bake's --settle and --census, on the front stairs and no land
 #   5. land bake (stage 1)                        the land before any notch, into the scratch folder (--snapshots, --surface-resume)
@@ -174,16 +175,17 @@ if (( probe )); then
   (( run )) && trap 'rm -rf "$probed"' EXIT
   pstart=$(date +%s)
   declare -a ptimes=()
-  pedges=() ppeople=()
+  pedges=() ppeople=() prooms=()
   while IFS=$'\t' read -r title line; do
-    [[ "$title" == "people"* || "$title" == "bake facts"* || "$title" == "edges"* ]] || continue
+    [[ "$title" == "people"* || "$title" == "bake facts"* || "$title" == "edges"* || "$title" == "rooms"* ]] || continue
     eval "words=($line)"
-    pstep=4; [[ "$title" == "edges"* ]] && pstep=3; [[ "$title" == "people"* ]] && pstep=2
+    pstep=4; [[ "$title" == "edges"* ]] && pstep=3; [[ "$title" == "rooms"* ]] && pstep=3r; [[ "$title" == "people"* ]] && pstep=2
     echo "[$pstep] probe: $title"; printf '    nice -n %s %q' "$NICE" "${words[0]}"; printf ' %q' "${words[@]:1}"; echo
     (( run )) || continue
     t=$(date +%s); nice -n "$NICE" "${words[@]}" > "$probed/step$pstep.log" 2>&1 \
       || { echo "    FAILED; the end of its log:" >&2; tail -n 25 "$probed/step$pstep.log" | sed 's/^/      /' >&2; exit 1; }
     if [[ "$title" == "edges"* ]]; then ptimes+=("edges: $(( $(date +%s) - t )) s"); pedges=("edges=$probed/edges.json.gz")
+    elif [[ "$title" == "rooms"* ]]; then ptimes+=("rooms: $(( $(date +%s) - t )) s"); prooms=("rooms=$probed/rooms.json.gz")
     elif [[ "$title" == "people"* ]]; then ppeople=("people=$probed/people.json")
     else ptimes+=("settle + census: $(( $(date +%s) - t )) s"); fi
   done < <(python3 bake/recipe.py inputs "--map=$map" "--work=$probed")
@@ -212,7 +214,7 @@ if (( probe )); then
   preadings="data/world/reading_facts.json"; (( trial )) && preadings="$pk/reading_facts.json"
   [[ -f "$preadings" ]] && preadings=("readings=$preadings") || preadings=()
   python3 bake/stale.py probe "$world" --keep "$pk" --state "$pk/state.json" "map=$map" "arda=$arda" "settle=$probed/settle_input.json" \
-    "census=$probed/census_storyoff.json" "${pedges[@]}" "${ppeople[@]}" "${preadings[@]}" "${pledges[@]}" | tee "$probed/verdict.txt"
+    "census=$probed/census_storyoff.json" "${pedges[@]}" "${prooms[@]}" "${ppeople[@]}" "${preadings[@]}" "${pledges[@]}" | tee "$probed/verdict.txt"
   code=${PIPESTATUS[0]}
   echo "probe: $(( $(date +%s) - pstart )) s ($(IFS=,; echo "${ptimes[*]}"))"
   (( code == 0 )) && exit 0 || exit 3
@@ -314,7 +316,7 @@ plan() {
   local stage="$1"; shift
   if [[ -z "$kept" ]] || (( ! run )); then echo "full - $( [[ -n "$kept" ]] && echo "decided after step 3" || echo "no kept release (--full, a trial without --keep, or none for $world's bake)")"; return; fi
   python3 bake/stale.py plan "$world" --keep "$work" --state "$work/state.json.running" --stage "$stage" "map=$map" "arda=$arda" "settle=$settle" "census=$census" "edges=$edges_file" \
-    "people=$people" "readings=$readings_file" "front_stairs=$work/no_land/front_stairs.json" "$@" | awk '/^stage/ { s = $2; r = $3 } /^why / { sub(/^why /, ""); w = $0 } END { print s, r, w }'
+    "people=$people" "readings=$readings_file" "front_stairs=$work/no_land/front_stairs.json" "rooms=$work/rooms.json.gz" "$@" | awk '/^stage/ { s = $2; r = $3 } /^why / { sub(/^why /, ""); w = $0 } END { print s, r, w }'
 }
 # the run folder a bake's log names (`  snapshot NAME: RUN (Ns)`, any stage)
 run_of() { sed -n 's/^  snapshot [a-z_]*: \(.*\) ([0-9]*s)$/\1/p' "$1" | tail -n 1; }
@@ -333,8 +335,9 @@ number=2
 while IFS=$'\t' read -r title line; do
   eval "words=($line)"
   # FEAT.517 F3: under the store's driver its `begin` was the bake's one ingest; the transformer steps read the inputs and put none
-  if [[ "$title" == "people"* || "$title" == "reading facts"* ]]; then words+=(--no-ingest); fi
+  if [[ "$title" == "people"* || "$title" == "reading facts"* || "$title" == "rooms"* ]]; then words+=(--no-ingest); fi
   if [[ "$title" == "people"* ]]; then log_tag=2p step 2 "$title" "${words[@]}"; continue; fi
+  if [[ "$title" == "rooms"* ]]; then log_tag=3r step 3 "$title" "${words[@]}"; continue; fi
   step "$number" "$title" "${words[@]}"
   number=$(( number + 1 ))
 done < <(python3 bake/recipe.py inputs "--map=$map" "--work=$work" "${facts[@]}")
@@ -350,7 +353,7 @@ runs=("MUME_BAKE_RUNS=$work/runs")
 world_snaps=(); (( keep )) && world_snaps=(--snapshots)
 bake_command() {  # bake_command TIER [extra recipe.py options]: the bake's argv, one word per line, as recipe.py has it
   local tier="$1"; shift
-  mapfile -t command < <(python3 bake/recipe.py command "$tier" "--map=$map" "--settle=$settle" "--census=$census" "--edges=$edges_file" "--people=$people" "--arda=$arda" "--front-stairs=$work/no_land/front_stairs.json" \
+  mapfile -t command < <(python3 bake/recipe.py command "$tier" "--map=$map" "--settle=$settle" "--census=$census" "--edges=$edges_file" "--people=$people" "--arda=$arda" "--front-stairs=$work/no_land/front_stairs.json" "--rooms=$work/rooms.json.gz" \
     ${readings[0]:+"--readings=${readings[0]}"} "--resume=$work/surface" "$@")
 }
 # FEAT.517: the tiled steps are pieces of the store (bake/tile_keep.py --tile-pieces, passed by bake/recipe.py on both release stages): the

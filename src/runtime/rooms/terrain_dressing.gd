@@ -59,7 +59,7 @@ static func build_cave_details(room: MapRoomView, catalogue: MapCatalogue) -> vo
 			var tops: PackedFloat32Array = []
 			for index: int in range(placed.size()):
 				var top: float = pillars.get_aabb().end.y
-				if room._overlay != null and room.sky != RoomSky.OPEN:
+				if room._overlay != null and room.sky != BakedRooms.OPEN:
 					var over: float = RoomCeiling.height_over(room, catalogue, room._overlay, placed[index].origin) + 0.15
 					if over > 1.5:
 						top = over
@@ -120,10 +120,9 @@ static func build_cave_details(room: MapRoomView, catalogue: MapCatalogue) -> vo
 ## Only a hall gets them. The map says how many ways lead out of a room, and a stretch of
 ## tunnel with two ends is not somewhere anyone would raise a colonnade.
 static func colonnade(room: MapRoomView, catalogue: MapCatalogue) -> Array[Transform3D]:
-	var exits: Dictionary = catalogue.exits_of(room.id)
 	var ways: int = 0
 	for direction: String in Grid.SIDES:
-		if MapPresentation.visible_exit(exits.get(direction, {})):
+		if BakedRooms.shown(catalogue, room.id, direction):
 			ways += 1
 	var placed: Array[Transform3D] = []
 	if ways < 3:
@@ -431,18 +430,15 @@ const LEAN_LEAST: float = 0.6
 
 ## Which of a room's sides (west, north, east, south) a way leaves by.
 static func open_sides_of(catalogue: MapCatalogue, id: String) -> Array:
-	var exits: Dictionary = catalogue.exits_of(id) if catalogue != null else {}
 	var out: Array = []
 	for name: String in MapPresentation.SIDES:
-		var entry: Variant = exits.get(name, {})
-		out.append(entry is Dictionary and not (entry as Dictionary).is_empty() and MapPresentation.visible_exit(entry as Dictionary))
+		out.append(catalogue != null and BakedRooms.shown(catalogue, id, name))
 	# A way up or down over the ground to a room beside (GroundWays) leaves by the side toward it, as a level exit does: its gap is
 	# kept (review 2026-10-18 E17, 8739 Broad Ridge's wall at its way down).
 	var layout: MapLayout = catalogue.layout if catalogue != null else null
 	if layout != null:
 		for direction: String in MapLayout.VERTICAL:
-			var entry: Variant = exits.get(direction, {})
-			if not (entry is Dictionary) or (entry as Dictionary).is_empty() or not MapPresentation.visible_exit(entry as Dictionary):
+			if not BakedRooms.shown(catalogue, id, direction):
 				continue
 			var far: String = RoomWays.far_end(catalogue, id, direction)
 			if GroundWays.applies(layout, id, far):
@@ -639,7 +635,7 @@ static func dress_deep_forest(groups: Dictionary[String, Array], room: MapRoomVi
 static func dark_wood(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
 	if not str(catalogue.field(id, "terrain", "")) in DEEP_TERRAINS or catalogue.layout.frame_of(id) != MapLayout.WORLD:
 		return false
-	if float(overlay.resolve(catalogue, id).get("canopy", 0.0)) <= 0.0 or MapPresentation.is_indoor(catalogue, overlay, id):
+	if float(overlay.resolve(catalogue, id).get("canopy", 0.0)) <= 0.0 or BakedRooms.indoor(catalogue, id):
 		return false
 	return not (catalogue.layout.ground.raise_of(id) > MapElevation.SAME \
 		and str(catalogue.layout.elevation_record(id).get("kind", "")) == "tree")

@@ -311,7 +311,7 @@ static func sign_kinds(catalogue: MapCatalogue, id: String, direction: String, m
 	if manner.is_empty():
 		manner = MapPresentation.exit_manner(entry)
 	var taken: String = MapPresentation.step_target(catalogue, id, direction)
-	var onward: bool = not taken.is_empty() and not MapPresentation.is_deathtrap(catalogue, taken)
+	var onward: bool = not taken.is_empty() and not BakedRooms.deathtrap(catalogue, taken)
 	if manner.begins_with("climb") and Grid.SIDES.has(direction):
 		signs.append(SIGN_CLIMB)
 	if "FALL" in flags:
@@ -502,7 +502,7 @@ static func in_piece(catalogue: MapCatalogue, overlay: MapOverlay, id: String, d
 ## baked record's `described`, BakedEdges). A found one is drawn as before (lid_material(): its found look).
 static func hidden_hatch(view: MapRoomView, entry: Dictionary, direction: String) -> bool:
 	var catalogue: MapCatalogue = view.room_build.catalogue if view.room_build != null else null
-	if catalogue == null or not MapPresentation.secret_door(entry):
+	if catalogue == null or not BakedRooms.secret(catalogue, view.id, direction):
 		return false
 	if catalogue.discovery != null and catalogue.discovery.secret_found(view.id, direction):
 		return false
@@ -542,11 +542,11 @@ static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction:
 	# with it, as a door on a side's is (build_doorway()).
 	if anchor.has("border"):
 		# Named once, at the way up, where the two ends of the climb nearly meet.
-		var text: String = MapPresentation.door_label(entry) if direction == "up" else ""
+		var text: String = BakedRooms.label(view.room_build.catalogue, view.id, direction) if direction == "up" else ""
 		if not text.is_empty():
 			var top: Vector3 = RoomWays.in_room(direction, anchor, RoomWays.mouth(anchor)) \
 				+ Vector3.UP * (maxf(float(anchor.get("rise", 0.0)), 0.0) + 0.9)
-			marker_label(view, text, top, Color("aad6d5") if MapPresentation.secret_door(entry) else Color("d0c9ae"), hatch)
+			marker_label(view, text, top, Color("aad6d5") if BakedRooms.secret(view.room_build.catalogue, view.id, direction) else Color("d0c9ae"), hatch)
 		return
 	if anchor.has("ground_way"):
 		# A way over the ground (GroundWays): its door lies at this room's end of the way, the way's mouth here, turned along it; not
@@ -564,7 +564,7 @@ static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction:
 		# boulder floating?").
 		var lid: Vector3 = place["center"]
 		Placement.lay_point(hatch, Vector3(lid.x, 0.0, lid.z), func(at: Vector3) -> float: return GroundHeight.in_room(view, at * Vector3(1, 0, 1)))
-	var secret: bool = MapPresentation.secret_door(entry)
+	var secret: bool = BakedRooms.secret(view.room_build.catalogue, view.id, direction)
 	var material: StandardMaterial3D = view.trim
 	var center: Vector3 = place["center"]
 	var opening: Vector2 = place["size"]
@@ -576,7 +576,7 @@ static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction:
 		return
 	# A way closed by what its name says -- roots, a boulder, a coffin, a carpet -- has that for a lid and no rails.
 	# One nobody can block, break or pick (MapPresentation.seamless_door()) is a slab of stone with no rails either.
-	var seamless: bool = MapPresentation.seamless_door(entry)
+	var seamless: bool = BakedRooms.seamless(view.room_build.catalogue, view.id, direction)
 	var door_lid: Dictionary = WayLid.lid_of(view, direction) if found_lid.is_empty() else found_lid
 	if str(door_lid.get("leaf", "")).is_empty():
 		WayLid.count(view, WayLid.UNBAKED)
@@ -589,9 +589,9 @@ static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction:
 		leaf.name = "DoorLeaf"
 		WayLid.hang_leaf(view, leaf, Transform3D.IDENTITY, Vector3.FORWARD, center + Vector3(opening.x / 2.0, 0.08, 0.0), Vector3.ONE,
 			Transform3D(Basis(), Vector3(-opening.x / 2.0, 0.05, 0.0)), HATCH_SWING)
-	if MapPresentation.delayed_door(entry):
+	if BakedRooms.delayed(view.room_build.catalogue, view.id, direction):
 		WayLid.slow_leaves([hatch])
-	var text: String = MapPresentation.door_label(entry)
+	var text: String = BakedRooms.label(view.room_build.catalogue, view.id, direction)
 	if not text.is_empty():
 		marker_label(view, text, center + Vector3.UP * 0.6, Color("aad6d5") if secret else Color("d0c9ae"), hatch)
 
@@ -607,7 +607,7 @@ static func cover_until_found(view: MapRoomView, hatch: Node3D, entry: Dictionar
 	# stair of 12926 showed no cover, its cover under the top steps.
 	var sink: float = float(view.get_meta(RoomWaysBuilder.WAY_SINK + direction, 0.0))
 	var cover := view.box(hatch, center + Vector3.UP * (0.01 - sink), Vector3(opening.x, 0.04, opening.y),
-		lid_material(view, lid, direction, MapPresentation.seamless_door(entry)))
+		lid_material(view, lid, direction, BakedRooms.seamless(view.room_build.catalogue, view.id, direction)))
 	cover.name = COVER_NODE
 	var catalogue: MapCatalogue = view.room_build.catalogue if view.room_build != null else null
 	if catalogue == null or catalogue.discovery == null:

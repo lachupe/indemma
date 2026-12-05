@@ -408,7 +408,7 @@ func under_cover() -> bool:
 	var here: String = ports.body_view.current
 	if window == null or ports.map.catalogue() == null or not ports.map.catalogue().rooms.has(here):
 		return false
-	return TravelZoom.instance_place(window, here) or MapPresentation.is_indoor(ports.map.catalogue(), ports.map.overlay(), here)
+	return TravelZoom.instance_place(window, here) or BakedRooms.indoor(ports.map.catalogue(), here)
 
 ## Each frame the map camera is shown: under a roof or in an instance third person stands at the high view's pose and
 ## the player's tilt keeps the old floor (OrbitRig.PITCH_LEAST_COVERED); out again it is itself, as it was left. A tilt

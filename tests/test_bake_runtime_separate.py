@@ -4,6 +4,7 @@ code keys use (bake/manifest.py gd_files()): no script of src/runtime reaches a 
 script of src/runtime; no script of src/shared names a class defined under bake/. Ratchet 0, no allowlist."""
 from __future__ import annotations
 
+import json
 import os
 import re
 import unittest
@@ -11,6 +12,8 @@ import unittest
 from bake import manifest
 
 ROOT = manifest.PROJECT
+DECIDERS = ("MapPresentation", "RoomSky", "SkyRule", "Settlements", "MaterialRule", "MapBuildings", "WaterRooms", "RoomWays", "KitFace")
+RATCHET = os.path.join(ROOT, "tests", "room_facts_ratchet.json")
 
 
 def _scripts(folder):
@@ -53,6 +56,19 @@ def chain(parent, rel):
     return " <- ".join(out)
 
 
+def decider_calls():
+    """{"Class.member": count} of the runtime's references to the deciders' members, comments left out."""
+    found = {}
+    pattern = re.compile(r"\b(%s)\.([A-Za-z_]\w*)" % "|".join(DECIDERS))
+    for rel in _scripts("src/runtime"):
+        with open(os.path.join(ROOT, rel), encoding="utf-8", errors="replace") as handle:
+            code = manifest._gd_strip(handle.read(), False)
+        for match in pattern.finditer(code):
+            name = "%s.%s" % match.groups()
+            found[name] = found.get(name, 0) + 1
+    return found
+
+
 class BakeRuntimeSeparate(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -79,6 +95,14 @@ class BakeRuntimeSeparate(unittest.TestCase):
             words = sorted(set(re.findall(r"\b[A-Za-z_]\w+\b", code)) & bake)
             found += ["%s names %s" % (rel, word) for word in words]
         self.assertEqual([], found)
+
+
+    def test_the_game_asks_no_decider_more_than_the_ratchet(self):
+        with open(RATCHET, encoding="utf-8") as handle:
+            ceiling = json.load(handle)
+        over = ["%s: %d calls, ratchet %d" % (name, count, ceiling.get(name, 0))
+                for name, count in sorted(decider_calls().items()) if count > ceiling.get(name, 0)]
+        self.assertEqual([], over)
 
 
 if __name__ == "__main__":

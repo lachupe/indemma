@@ -116,7 +116,7 @@ static func part_cells(part: Dictionary, catalogue: MapCatalogue, overlay: MapOv
 			var room: String = str(catalogue.cells[Vector3i(x, y, level)][0])
 			if not terrains.is_empty() and not catalogue.field(room, "terrain", "") in terrains:
 				continue
-			if outdoor and RoomSky.look_sky_of(catalogue, overlay, room) != RoomSky.OPEN:
+			if outdoor and BakedRooms.look_sky(catalogue, room) != BakedRooms.OPEN:
 				continue
 			result.append(Vector2(x, y))
 	return result

@@ -307,9 +307,8 @@ func places(id: String) -> Dictionary:
 	if view != null:
 		return view.anchors
 	var ways: Array[String] = []
-	var exits: Dictionary = catalogue.exits_of(id) if catalogue.rooms.has(id) else {}
 	for direction: String in ["up", "down"]:
-		if MapPresentation.visible_exit(exits.get(direction, {})):
+		if catalogue.rooms.has(id) and BakedRooms.shown(catalogue, id, direction):
 			ways.append(direction)
 	return RoomLayout.resolve(catalogue, overlay, id, ways)
 
@@ -399,7 +398,7 @@ func refresh(id: String) -> void:
 	if roofing.ceilings and Storeys.below_shown(layout, layout.frame_of(id)):
 		for shown: String in views:
 			var view: MapRoomView = views[shown]
-			if view != null and is_instance_valid(view) and view.sky != RoomSky.OPEN:
+			if view != null and is_instance_valid(view) and view.sky != BakedRooms.OPEN:
 				view.overhead = over_head(shown)
 				view.set_ceiling(true)
 	pin_way_out()
@@ -1588,7 +1587,7 @@ func show_frame(entry: FrameCache.Entry, wanted: Dictionary[String, bool]) -> bo
 		# Its ceiling as the first-person view now wants it, which may have been toggled while it was hidden.
 		if view.ceiling != null:
 			view.set_ceiling(roofing.ceilings)
-		elif roofing.ceilings and view.sky != RoomSky.OPEN:
+		elif roofing.ceilings and view.sky != BakedRooms.OPEN:
 			roofing.ceilings_pending.append(view.id)
 	for roof: MapRoof in roofing.roofs.values():
 		roof.visible = true
@@ -1783,7 +1782,7 @@ func floor_storey(id: String) -> int:
 		return storey
 	if Storeys.below_shown(catalogue.layout, catalogue.layout.frame_of(id)):
 		return base
-	if RoomSky.look_sky_of(catalogue, overlay, id) == RoomSky.UNDERGROUND:
+	if BakedRooms.look_sky(catalogue, id) == BakedRooms.UNDERGROUND:
 		return storey
 	return base
 
@@ -1815,7 +1814,7 @@ func reach_for(id: String) -> int:
 		return radius
 	if regime != ViewRegime.EYES:
 		return maxi(radius, storey_reach(id))
-	var inside: bool = RoomSky.look_sky_of(catalogue, overlay, id) != RoomSky.OPEN
+	var inside: bool = BakedRooms.look_sky(catalogue, id) != BakedRooms.OPEN
 	return mini(radius, EYES_REACH_INSIDE if inside else EYES_REACH)
 
 ## How far round a room of an instance the window reaches to hold every room of its storey, in cells, where the

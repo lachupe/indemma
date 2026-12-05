@@ -360,7 +360,7 @@ func likely(id: String, patch: Dictionary) -> void:
 		want(file, true)
 	var family: String = str(patch.get("masonry", CaveRule.default_family(terrain)))
 	# The kit its walls wear (KitFace.room_kit(), the one owner): its builders' indoor kit too, where it says none.
-	var kit: String = str(KitFace.room_kit(_catalogue, _overlay, id, patch, family)["kit"])
+	var kit: String = str(BakedRooms.kit(_catalogue, id)["kit"])
 	if not kit.is_empty() or CaveRule.applies_to(terrain):
 		var key: String = kit + "|" + family
 		if not _wall_files.has(key):

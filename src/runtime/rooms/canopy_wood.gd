@@ -179,10 +179,9 @@ static func close(room: MapRoomView, rng: RandomNumberGenerator, catalogue: MapC
 
 ## The sides (0 west, 1 north, 2 east, 3 south) with no way out to see.
 static func closed_sides(room: MapRoomView, catalogue: MapCatalogue) -> Array[int]:
-	var exits: Dictionary = catalogue.exits_of(room.id)
 	var sides: Array[int] = []
 	for side: int in range(4):
-		if not MapPresentation.visible_exit(exits.get(MapPresentation.SIDES[side], {})):
+		if not BakedRooms.shown(catalogue, room.id, BakedRooms.SIDES[side]):
 			sides.append(side)
 	return sides
 

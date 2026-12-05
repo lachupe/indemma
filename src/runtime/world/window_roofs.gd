@@ -244,7 +244,7 @@ func set_ceilings(on: bool, lazily: bool = false) -> void:
 		var view: MapRoomView = window.views[id]
 		view.overhead = window.over_head(id)
 		if on and lazily and view.ceiling == null and not near.has(id):
-			if view.sky != RoomSky.OPEN:
+			if view.sky != BakedRooms.OPEN:
 				ceilings_pending.append(id)
 			continue
 		view.set_ceiling(on and not window.turf_walled(id))   # none under a house model while the body is outside (show_ceilings())

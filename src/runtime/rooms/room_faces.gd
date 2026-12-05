@@ -243,7 +243,7 @@ static func face_facts(view: MapRoomView, catalogue: MapCatalogue, overlay: MapO
 			continue
 		if not (bool(step.get("face", false)) or bool(step.get("plinth", false))):
 			continue
-		step["edge"] = PackedFloat32Array() if open or layout.realised(other) or MapPresentation.is_indoor(catalogue, overlay, other) \
+		step["edge"] = PackedFloat32Array() if open or layout.realised(other) or BakedRooms.indoor(catalogue, other) \
 			else TerrainFacts.land_edge(catalogue, other)
 		step["runs_on"] = face_runs_on(catalogue, view.id, side, other, float(step.get("ground", step["rise"])))
 		step["spans_own"] = own_spans
