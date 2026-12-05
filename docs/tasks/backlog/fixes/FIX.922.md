@@ -289,3 +289,14 @@ pair leaf (PAIR_LEAF, a kit's own leaf modelled as one of a pair) as a kit leaf:
 PAIR_WIDTH) elsewhere. No row leaves the chooser as "pair"; WayObject's two-block pair drawer and WayLooks' "pair" case are deleted.
 tests/way_sides_smoke.gd door_form(): pair cases and a sweep that no choice is "pair". BOARDS no longer lists "pair".
 FIX.934 slice 1 on the same branch: trial door_fit misfits 6 -> 5 (15689|15690 drawn by its model's measured leaf).
+
+Slice 8 (Cities, 2026-12-05, wide15/miniature-leaves-922; development pictures new-1205b, 105224 N: an elven gate arch standing empty):
+the cause is a class, not the room. MapRoomView.build_map_room() hung no WayObject in a room drawn inside a miniature (`if not miniature`,
+since FIX.794 slice 2), and LocalSpaceRoot.welcome() relights such a room when the body comes in but never added its ways: every leaf and
+every secret's cover in a miniature's rooms was missing (probe: view 105224 miniature=true, no WayObject holder; door_fit counted the
+row fitted, because the row is right and only the drawing skipped it). The guard is gone: every room view hangs its ways, a miniature's at
+its scale (the leaves are in the room's frame). The owner rule (the user): "the miniatore or instance should always take ownership". The
+door state reaches them as any room's: DoorState follows every MapRoomView the window adds (child_entered_tree -> WayObject.follow_doors()),
+a miniature's included (MapWindow.make_room() adds each view to the window).
+101637 W (Ruin_Doorway_Mannish and its leaf not seen, a dark bar across the path): open. The leaf is drawn upright, 1.3 x 3.55, on its view's
+ground; the lead is drawn land standing over the room's ground there (the doorway's lintel the bar). One capture after wide15bake lands.
