@@ -390,6 +390,33 @@ def bank_levels(reaches, reach_of, links, banks, floor=None, held=None):
                 todo.append(n)
 
 
+## A reach's key (FEAT.517 water): made of rooms, never of a position in a list, so that one more rapid or one merge renumbers nothing
+## stored. The dense number the client reads (water.bin's label, water.json `id`) is number_reaches()'s, at the document step only.
+def roomed_key(members):
+    """The key of a reach holding rooms of water: "r" and its lowest room id."""
+    return "r%s" % min(members, key=int)
+
+
+def rapid_key(a, b, m):
+    """The key of the m-th rapid (counted from the higher end) on the line between nodes a and b (rooms, or bridge nodes "b<id>")."""
+    return "s%s-%s.%d" % (a, b, m)
+
+
+def course_key(course, n):
+    """The key of the n-th stretch of a course (a hand course, a gorge's or a step's river) that is no room's reach."""
+    return "c%s.%d" % (course, n)
+
+
+def key_order(key):
+    """The sort order of reach keys: by their text, the numbers in it as numbers (r9 before r10)."""
+    return tuple(int(t) if n % 2 else t for n, t in enumerate(re.split(r"(\d+)", key)))
+
+
+def number_reaches(keys):
+    """The one owner of the reaches' dense numbers (water.bin's label, water.json `id`): {key: number from 1}, by key_order()."""
+    return {k: n + 1 for n, k in enumerate(sorted(set(keys), key=key_order))}
+
+
 def room_reaches(rooms, floor, links, hand, falls, banks=None, sea=None, drops=None, held=None):
     """The reaches of the rooms of water by their floors (one rule for the bake's floors, water_levels(), and the water stage, plan()): every
     lake body (lake_bodies()) one reach at its lowest floor; a river's rooms side by side whose floors all lie within SAME_LEVEL one reach at
@@ -400,7 +427,7 @@ def room_reaches(rooms, floor, links, hand, falls, banks=None, sea=None, drops=N
     reaches, reach_of = [], {}
     for m, kind in lake_bodies(rooms, floor, links, hand, held):
         reaches.append({"level": float(f16(min(floor[i] for i in m))), "rooms": m, "kind": "shallow_lake" if kind == "shallow" else "lake",
-                        "course": None, "flow": np.zeros(2)})
+                        "course": None, "flow": np.zeros(2), "key": roomed_key(m)})
         for i in m:
             reach_of[i] = len(reaches) - 1
     river = [i for i in ids if i not in reach_of]
@@ -431,7 +458,8 @@ def room_reaches(rooms, floor, links, hand, falls, banks=None, sea=None, drops=N
     for root in sorted(groups, key=int):
         m = sorted(groups[root], key=int)
         kind = "shallow" if all(rooms[i]["terrain"] == "SHALLOW" for i in m) else "river"
-        reaches.append({"level": float(f16(min(floor[i] for i in m))), "rooms": m, "kind": kind, "course": None, "flow": np.zeros(2)})
+        reaches.append({"level": float(f16(min(floor[i] for i in m))), "rooms": m, "kind": kind, "course": None, "flow": np.zeros(2),
+                        "key": roomed_key(m)})
         for i in m:
             reach_of[i] = len(reaches) - 1
     hand_fall_levels(river_falls, reaches, reach_of, links, floor, drops, held=held)
@@ -512,6 +540,12 @@ def water_levels(rooms, floor, bridges, hand, falls, land=None, sea=None, sea_ou
     return {i: reaches[k]["level"] for i, k in reach_of.items()}
 
 
+def _node_order(n):
+    """A line's node (a room of water's id, or a bridge node "b<bridge id>") as a sort key: rooms by id, then bridges by id."""
+    n = str(n)
+    return (1, int(n[1:])) if n.startswith("b") else (0, int(n))
+
+
 def plan(C, h, say):
     """The water's bodies: the reaches, the rivers' line samples (x, y points, half width units, reach), the lakes' bodies (rects, reach),
     the docks (room -> reach, rect, floor) and the hand courses' reports."""
@@ -519,10 +553,6 @@ def plan(C, h, say):
     ids = sorted(rooms, key=int)
     floor = {i: float(C.plate_by_id[i]["f"]) for i in ids}
     links, bridge_links, bridge_nodes = water_links(rooms, C.bridges)
-    nbrs = collections.defaultdict(set)
-    for a, b in links:
-        nbrs[a].add(b)
-        nbrs[b].add(a)
     hand = set()
     for lk in C.lakes.values():
         hand.update(m for m in lk.get("rooms", []) if m in rooms)
@@ -567,7 +597,9 @@ def plan(C, h, say):
     for i in river:
         nb = line_nbrs[i]
         if len(nb) == 2 and all(q in base for q in nb):
-            d = base[nb[1]] - base[nb[0]]
+            # the side from the pair sorted by id (rooms, then bridge nodes "b<id>"), never from the order the links came in
+            lo_, hi_ = sorted(nb, key=_node_order)
+            d = base[hi_] - base[lo_]
             L = float(np.hypot(*d))
             if L > 1e-6:
                 side = np.array([-d[1], d[0]]) / L
@@ -632,7 +664,7 @@ def plan(C, h, say):
                     k = lo_k
                 else:
                     reaches.append({"level": float(f16(level)), "rooms": [], "kind": reaches[hi_k]["kind"] if reaches[hi_k]["kind"] != "lake" else reaches[lo_k]["kind"],
-                                    "course": None, "flow": way.copy()})
+                                    "course": None, "flow": way.copy(), "key": rapid_key(a, b, m)})
                     k = len(reaches) - 1
                 k_of[from_hi >= at] = k
             for k in (hi_k, lo_k):
@@ -666,14 +698,14 @@ def plan(C, h, say):
         way = (path[-1] - path[0]) * np.array([1.0, -1.0])
         way = way / max(float(np.hypot(*way)), 1e-6)
         made = []
-        for a, b, lv in cuts:
+        for n_cut, (a, b, lv) in enumerate(cuts):
             k = None
             if a == 0 and start_room is not None and abs(lv - reaches[reach_of[start_room]]["level"]) <= SAME_LEVEL:
                 k = reach_of[start_room]
             elif b == len(W) and end_room is not None and abs(lv - reaches[reach_of[end_room]]["level"]) <= SAME_LEVEL:
                 k = reach_of[end_room]
             if k is None:
-                reaches.append({"level": lv, "rooms": [], "kind": "course", "course": rv["id"], "flow": way.copy()})
+                reaches.append({"level": lv, "rooms": [], "kind": "course", "course": rv["id"], "flow": way.copy(), "key": course_key(rv["id"], n_cut)})
                 k = len(reaches) - 1
             made.append(k)
             for n in range(a, b, 2):
@@ -716,6 +748,9 @@ def plan(C, h, say):
         b["bbox"] = (min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts))
     say("  water: %d rooms of water, %d links, %d lake bodies (%d rooms), %d river rooms, %d lines, %d docks, %d reaches, %d samples" % (
         len(ids), len(links), len([b for b in bodies if b["rooms"]]), len(lake_rooms), len(river), profiles, len(docks), len(reaches), len(xs)))
+    keys = [r["key"] for r in reaches]
+    if len(set(keys)) != len(keys):
+        raise ValueError("water: two reaches with one key: %s" % sorted(k for k, n in collections.Counter(keys).items() if n > 1)[:10])
     seeds = {"x": np.array(xs, np.float64), "y": np.array(ys, np.float64), "hw": np.array(hw, np.float64), "reach": np.array(rk, np.int64)}
     under = sorted(set(bridge_links.values()) | set(bridge_nodes), key=int)
     opens = open_zones(C, rooms, reach_of, reaches)
@@ -1427,7 +1462,10 @@ def _pairs(a, dy, dx):
 
 
 def merge_levels(final, reaches, reach_of, levels):
-    """Reaches side by side at one level are one (two sheets at one height would be drawn over each other): renumbered 1..n."""
+    """Reaches side by side at one level are one (two sheets at one height would be drawn over each other). `final` holds this run's
+    working handles (index + 1 into `reaches`); the merged reach takes its members' least key (key_order()), and its number is
+    number_reaches()'s: nothing here or after reads a handle's place as a number. Returns (final in numbers, reaches in number order, reach_of
+    {room: number - 1}, levels, mapping handle -> number)."""
     rows, columns = final.shape
     union = UnionFind()
     for j0, j1, r0 in _bands(rows):
@@ -1441,18 +1479,18 @@ def merge_levels(final, reaches, reach_of, levels):
                 if levels[u - 1] == levels[v - 1]:
                     union.join(u, v)
     n = len(reaches)
-    root = np.array([union.find(k + 1) for k in range(n)], np.int64)
-    roots = sorted(set(root.tolist()))
-    new_id = {r: i + 1 for i, r in enumerate(roots)}
-    mapping = np.zeros(n + 1, np.int32)
     members = collections.defaultdict(list)
     for k in range(n):
-        mapping[k + 1] = new_id[int(root[k])]
-        members[int(root[k])].append(k)
+        members[union.find(k + 1)].append(k)
+    groups = [sorted(ms, key=lambda k: key_order(reaches[k]["key"])) for ms in members.values()]
+    number = number_reaches(reaches[ms[0]]["key"] for ms in groups)
+    groups.sort(key=lambda ms: number[reaches[ms[0]]["key"]])
+    mapping = np.zeros(n + 1, np.int32)
     out = []
-    for r in roots:
-        ms = members[r]
-        e = dict(reaches[r - 1])
+    for ms in groups:
+        e = dict(reaches[ms[0]])
+        for k in ms:
+            mapping[k + 1] = number[e["key"]]
         e["rooms"] = sorted({m for k in ms for m in reaches[k]["rooms"]}, key=int)
         e["flow"] = sum((np.asarray(reaches[k]["flow"], float) for k in ms), np.zeros(2))
         kinds = [reaches[k]["kind"] for k in ms]
@@ -1461,6 +1499,7 @@ def merge_levels(final, reaches, reach_of, levels):
             e["sea"] = True
         courses = [reaches[k]["course"] for k in ms if reaches[k]["course"]]
         e["course"] = courses[0] if courses else None
+        e["merged"] = [reaches[k]["key"] for k in ms[1:]]
         out.append(e)
     final = mapping[final]
     reach_of = {rid: int(mapping[k + 1]) - 1 for rid, k in reach_of.items()}
@@ -1499,7 +1538,7 @@ def documents(C, h, final, reaches, reach_of, levels, course_reports, stats, say
     count = np.bincount(k, minlength=len(reaches))
     out_reaches = []
     for n, r in enumerate(reaches):
-        e = {"id": n + 1, "level": round(float(r["level"]), 4), "kind": r["kind"], "points": int(count[n])}
+        e = {"id": n + 1, "key": r["key"], "level": round(float(r["level"]), 4), "kind": r["kind"], "points": int(count[n])}
         if r["rooms"]:
             e["rooms"] = r["rooms"]
             if marsh.is_marsh([C.rooms.get(q) or {} for q in r["rooms"]]):

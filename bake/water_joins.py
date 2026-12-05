@@ -46,7 +46,8 @@ def water_links(rooms, bridges):
     the grid), a room of water BRIDGE_GAP off the bridge's side still beside it (FIX.271: A Bridge over the Tributary 875, its rooms of water
     104453 and 104347 each 5 units off its cell; the user: "the river actually does connect under the bridge ... So we just need a river
     connection under the bridge"); with no water across the deck the river's line runs under its middle to the rooms of water beside it (or
-    on its diagonals)."""
+    on its diagonals). `links` is a list sorted by the two rooms' ids (as numbers): its order never follows the hash seed (FEAT.517 water:
+    a set's order set each river room's meander side, so two runs of one map differed over the whole map)."""
     index = RectIndex(rooms)
     links = set()
     for i in sorted(rooms, key=int):
@@ -84,7 +85,7 @@ def water_links(rooms, bridges):
             if a != b:
                 links.add(tuple(sorted((a, b), key=int)))
                 bridge_links[tuple(sorted((a, b), key=int))] = bid
-    return links, bridge_links, bridge_nodes
+    return sorted(links, key=lambda ab: (int(ab[0]), int(ab[1]))), bridge_links, bridge_nodes
 
 
 def fall_links(falls, levels):
