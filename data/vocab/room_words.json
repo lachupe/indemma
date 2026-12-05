@@ -54,6 +54,8 @@
 	"layout_placement.TRUNK_WORDS": "\\b(?:fallen (?:tree|trunk|log|oak|beech)s?|tree trunks?|fallen,? (?:\\w+ )?trunks?)\\b",
 	"layout_placement.WEB_WORDS": "\\b(?:cobwebs?|webs?|webbed|spiders?)\\b",
 	"layout_placement.WILLOW_WORDS": "\\bwillows?\\b",
+	"space_kind.TOWN_NAMES": "\\b(?:town|city)\\b",
+	"space_kind.VILLAGE_NAMES": "\\b(?:village|hamlet)s?\\b",
 	"local_space_root.ROCK_NAME": "\\b(?:caves?|caverns?|mines?|tunnels?|delvings?|grottos?|grottoes|crypts?|catacombs?|barrows?|burrows?|underhill|cliffs?|rocks?|hills?|mountains?|chasms?|shafts?)\\b",
 	"local_space_root.ROCK_TEXT": "\\b(?:(?:under|beneath|into|inside|within|deep in) (?:the |a |this )?(?:solid )?(?:hill|rock|mountain|cliff|earth)s?|(?:carved|cut|hewn|dug) (?:out of |from |into )?(?:the |a )?(?:solid |living |bare )?(?:rock|stone|hill|earth))\\b",
 	"map_presentation.BARS_WAY_WORDS": "\\b(?:iron bars|bars|grates?|grating|grille)\\b",

@@ -255,19 +255,20 @@ func add_icon(shown: Dictionary) -> void:
 
 ## A door standing free on the land, no rock face behind it (ModelFooting.face_behind()), is no slab of wall with a door in it but a
 ## hut (review 2026-10-18 point 11: the way into 17788 west of 8344 End of the Path stood as "a wall slab sticking out of a pale square
-## patch"): its model is built again as a hut, which then stands LEVEL (ModelFooting.seat()). A barrow keeps its mound.
+## patch"): its model is built again as a hut, which then stands LEVEL (ModelFooting.seat()). A barrow keeps its mound. The hut is what
+## the way in SHOWS (a copy for PortalIcon, as configure_portal()'s `shown`), a look of the portal: the space's own icon stays SpaceKind's.
 func free_door_as_hut(origin: Vector3i) -> void:
 	if icon == null or icon.kind != "door" or str(record.get("kind", "")) == "barrow" or str(record.get("model", "")) != "" \
 			or not ModelFooting.applies(self) or ModelFooting.face_behind(self, origin):
 		return
-	record = record.duplicate()
-	record["icon"] = "hut"
-	record["model"] = EntranceModels.BUILT
+	var shown: Dictionary = record.duplicate()
+	shown["icon"] = "hut"
+	shown["model"] = EntranceModels.BUILT
 	remove_child(icon)
 	icon.free()
 	icon = PortalIcon.new()
 	add_child(icon)
-	icon.build(record, look())
+	icon.build(shown, look())
 
 ## How far over (or under) its footprint's ground a ship's waterline stands, in the parent's units (FIX.74): the
 ## parent frame's sea level on the storey of the room it is boarded from (its main way's, MapLayout.front_way();

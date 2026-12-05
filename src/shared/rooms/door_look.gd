@@ -1023,16 +1023,25 @@ static func pool_pick(pool: Array[String], key: String) -> String:
 ## than one storey"; REQ-51's five-storey house on the one-storey Bee-keeper's Abode): those of no more storeys than the place (a piece's
 ## `entrance.storeys` in imported_pieces.json, piece_storeys()); where none is that low, the lowest of them, so a hand-made look never draws
 ## nothing (ADR 0216) and the portal names the fallback (portal_of()). `storeys` 0: the place's storeys are not known, the whole pool.
-## bake/model_pool.py fitting() is its mirror (facts.json building.pool_pick).
+## bake/model_pool.py fitting() is its mirror, the filter of the bake's own picks (building_fronts: towers, gates, ruined and burned houses;
+## facts.json building.pool_pick); both are held to tests/fixtures/pool_fitting.json through fit_by().
 static func fitting(pool: Array[String], storeys: int) -> Array[String]:
+	var heights: Dictionary = {}
+	for piece: String in pool:
+		heights[piece] = piece_storeys(piece)
+	return fit_by(pool, storeys, heights)
+
+## fitting() of `pool` with each piece's storeys given (`heights` {piece: storeys}; a piece not in it stands 1): the rule itself, read of no
+## catalogue, so the mirror's rows (tests/fixtures/pool_fitting.json) hold it and model_pool.fitting() alike. Pure.
+static func fit_by(pool: Array[String], storeys: int, heights: Dictionary) -> Array[String]:
 	if storeys <= 0 or pool.is_empty():
 		return pool
 	var least: int = 1 << 30
 	for piece: String in pool:
-		least = mini(least, piece_storeys(piece))
+		least = mini(least, maxi(1, int(heights.get(piece, 1))))
 	var fit: Array[String] = []
 	for piece: String in pool:
-		if piece_storeys(piece) <= maxi(storeys, least):
+		if maxi(1, int(heights.get(piece, 1))) <= maxi(storeys, least):
 			fit.append(piece)
 	return fit
 

@@ -1462,12 +1462,12 @@
   },
   {
    "id": "space.kind",
-   "sees": "what a space's way in is drawn as (its icon: a village, a town, a house, a tower, a cave ...): a hand's icon, a hand's settlement family, its name's settlement noun over a house or a hut, the rules' icon, the rooms' guess",
+   "sees": "what a space's way in is drawn as (its icon: a village, a town, a house, a tower, a cave, a thicket, a path ...): a legend's home's door, a hand's path, a hand's icon, a hand's settlement family, the rules' icon (their name rule inside), the rooms' guess (the same name rule), a forest's way in over a house, a cave, a door, a gate or a hut drawn as a portal",
    "stage": "1 layout (GDScript)",
    "owner": "src/shared/map/space_kind.gd:of",
-   "record": "MapLayout space record icon, icon_by, icon_rung",
+   "record": "MapLayout space record icon, icon_by, icon_rung, kind, icon_rooms (written by LayoutPlacement.take_kind() alone); found.json spaces icon (the rules' rung, SpaceRules.kind_of() asking SpaceKind.named_over() and settlement_icon())",
    "readers": [
-    "src/shared/map/layout_placement.gd:describe",
+    "src/shared/map/layout_placement.gd:take_kind",
     "src/shared/map/space_rules.gd:kind_of",
     "tools/place_by_hand.py:kind_disagreements"
    ],
@@ -1482,14 +1482,39 @@
      "allow": [],
      "known": [],
      "removed_by": "FIX.797 step 4: one kind for a place, SpaceKind"
+    },
+    {
+     "pattern": "\\b(?:record|space|rec)\\[\"icon\"\\]\\s*=[^=]",
+     "paths": [
+      "src/**/*.gd",
+      "bake/**/*.gd",
+      "tools/**/*.gd"
+     ],
+     "allow": [
+      "src/shared/map/layout_placement.gd",
+      "src/shared/map/space_rules.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.797 follow-up (Fable review 2026-12-05, new paths 1): a space record's icon is written by LayoutPlacement.take_kind() (SpaceKind.of()'s one caller) and the rules' stored icon by SpaceRules.kind_of(); describe()'s path, legend-home and thicket overwrites and forest_portal_only() became of()'s rungs, LocalSpaceRoot.free_door_as_hut() and PlaceFronts.icon_record() draw from a `shown` copy (a portal's look)"
+    },
+    {
+     "pattern": "(?:village|town)_names",
+     "paths": [
+      "src/**/*.gd",
+      "data/world/rule_settings.json"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.797 follow-up (Fable review 2026-12-05, new paths 2): one name rule, SpaceKind.named_icon() over room_words.json space_kind.VILLAGE_NAMES / TOWN_NAMES; RuleSettings' village and town words are deleted"
     }
    ],
    "guards": [
     "tests/space_kind_smoke.gd",
     "tests/test_place_by_hand.py",
-    "tests/local_spaces_smoke.gd"
+    "tests/local_spaces_smoke.gd",
+    "tests/forest_portal_smoke.gd"
    ],
-   "drawn_check": "tests/portal_icons_smoke.gd entrances() (no space a hand family or its name calls a village or a town is drawn as a house or a hut, save tests/space_kind_ratchet.json's unsettled hand lines)",
+   "drawn_check": "tests/portal_icons_smoke.gd entrances() (no space a hand family or its name calls a village or a town is drawn as a house or a hut; a hand icon wins over its family, SpaceKind.of()'s hand rung)",
    "ticket": "FIX.797 step 4",
    "state": "open"
   },
@@ -2946,7 +2971,7 @@
   },
   {
    "id": "building.pool_pick",
-   "sees": "which installed model of a look a place gets (one of the look's pool, the same at a place every bake: the user's \"variety stable per place\"); a way in's piece is picked once, in the edge bake (DoorLook.pick_piece(), the portal's entrance_piece), which the bake reads; of the pieces that fit the place's storeys (DoorLook.fitting(), its mirror model_pool.fitting(): no piece of more storeys than the place, else the look's lowest, named on the portal as entrance_fallback; FIX.797 step 3)",
+   "sees": "which installed model of a look a place gets (one of the look's pool, the same at a place every bake: the user's \"variety stable per place\"); a way in's piece is picked once, in the edge bake (DoorLook.pick_piece(), the portal's entrance_piece), which the bake reads; of the pieces that fit the place's storeys (one rule for every pick of the pool: DoorLook.fitting() for the way in, model_pool.fitting() inside model_pool.pick() for the bake's towers, gates, ruined and burned houses by the place's storeys, entrance_fronts.levels(); no piece of more storeys than the place, else the look's lowest, named on the portal as entrance_fallback and in the bake's census as storeys_fallback; both held to tests/fixtures/pool_fitting.json; FIX.797 step 3). A piece's storeys (imported_pieces.json entrance.storeys) agree with its box where its door is measured (building_size.storeys_over_door(), tests/test_entrance_fronts.py). Not yet filtered: DoorLook.in_place_model() (a building drawn where it stands has no layout storeys at hand)",
    "stage": "3 bake Python",
    "owner": "bake/model_pool.py:pool_pick",
    "record": "data/world/mouth_seats.json#buildings.model",
@@ -2988,6 +3013,19 @@
      "allow": [],
      "known": [],
      "removed_by": "FIX.797 step 3d: the bake picks no way-in piece and reads no stored number; the edge bake's entrance_piece is the pick"
+    },
+    {
+     "pattern": "model_pool\\.pick\\((?!\\))(?!.*storeys)",
+     "paths": [
+      "bake/building_*.py",
+      "bake/entrance_fronts.py",
+      "bake/side_houses.py",
+      "bake/town_houses.py",
+      "tools/props_bake.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.797 step 3 follow-up (Fable review 2026-12-05): a bake pick of a look's pool passes the place's storeys, so it filters by the rule DoorLook.fitting() picks the way in by"
     }
    ],
    "guards": [

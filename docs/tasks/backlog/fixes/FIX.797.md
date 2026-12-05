@@ -434,3 +434,41 @@ Open P1 fixes that are cases of this ticket (each carries `covered_by: "FIX.797"
 - FIX.702: Houses: 5 house fronts draw no model (release verify 'houses on the land, no_model'): 18265 W, 21446 E, 5284 N
 - FIX.736: Layout hand house models never take the newer model house_waves gives (24 rooms)
 - FIX.785: A house with no seat gets no model: the bake drops a hand-named house model silently (7 rows: 21446 the elven 
+
+Slice 5 (2026-12-05, branch wide5/bm-followup): the hand's icon wins, as a rule. The user, via the Coordinator, on the six hand villages
+whose hand icon (house, hut) disagreed with their family (village): "Keep mine, i guess." Decision: SpaceKind.of()'s top rung is the
+hand's icon, over the hand's family (the same "hand wins" order as hand models, ADR 0216). tests/space_kind_ratchet.json is deleted (no
+exceptions list): tests/portal_icons_smoke.gd skips a space whose icon came from the hand's own icon; tools/place_by_hand.py check --kinds
+lists a family/icon disagreement as "HAND ICON WINS" and passes. portal_icons_smoke was green on the wide bake (dab6a89ba).
+
+Slice 6 (2026-12-05, Worker W1, branch wide5/bm-followup; Fable review 2026-12-05 section 2, new paths 1 and 2): SpaceKind.of() is the one
+writer of a space's icon. Its rungs are now legend's home, hand's path, hand icon, hand settlement family, rules' icon, rooms' guess, and a
+forest's way in (over a rule's or the rooms' house/hut/cave/door/gate, drawn as a portal). LayoutPlacement.take_kind() is its one caller
+and the only line that writes a layout record's icon (describe() before place(), again after place() for the display); describe()'s path,
+LEGEND_DOOR and thicket overwrites and forest_portal_only() are deleted (rungs now). LocalSpaceRoot.free_door_as_hut() and
+PlaceFronts.icon_record() draw from a `shown` copy (a portal's look) and no longer rewrite the space record. One name rule:
+SpaceKind.named_icon()/named_over() over data/vocab/room_words.json space_kind.VILLAGE_NAMES / TOWN_NAMES (plain nouns); settlement_icon()
+uses it and RuleSettings' village_names/town_names are deleted (code and rule_settings.json). SpaceRules.kind_of() stores
+named_over(name, icon), so found.json's icon is what the layout draws and the old "words" rung over the rules' icon is gone. RulesHash:
+space_kind.gd hashed, the two lists in RULE_WORDS, RULES_VERSION 13: found.json is stale until `tools/found.gd run` + accept (NEEDS BAKE).
+facts.json space.kind forbids `record/space/rec["icon"] =` outside layout_placement.gd and space_rules.gd, and `(village|town)_names`.
+Drawn changes (a scratch probe of the old decision against the new, 1419 spaces; <storage>/houses-sides-1202/wide5/W1-icon.md): on the stored found.json one, Elven Village (space:elven-village-2)
+village -> house until found.json is refreshed (the old words rung corrected the rules' house); `tools/found.gd run` proposes 4 changes:
+Inside a Small Village, Elven Village, In a Hidden Village house -> village (drawn village already) and Gates of a Ruined Farm
+village -> gate (farm is no settlement noun; the one real change once accepted).
+
+Slice 7 (2026-12-05, branch wide5/bm-followup; Fable review 2026-12-05 section 2): one storeys rule for every pick of a look's pool.
+Decision: filter, not delete. The bake knows a place's storeys (entrance_fronts.levels() of the edge table's frames: the count the edge
+bake writes as the portal's `storeys`), so building_fronts stamps each front's `storeys` by its space and every bake pick (towers, city
+gates, ruined and burned houses) goes through model_pool.pick(storeys=) -> model_pool.fitting(), the rule DoorLook.fitting() picks the way
+in by. One rule, held by shared rows: tests/fixtures/pool_fitting.json, run by tests/test_entrance_fronts.py (model_pool.fitting()) and
+tests/entrance_models_smoke.gd (DoorLook.fit_by(), the pure core DoorLook.fitting() now calls). facts.json building.pool_pick forbids a
+bake `model_pool.pick(` without storeys. The census line gains `storeys_fallback` (counted, never silent). No front's pick changes today:
+every piece of the looks building_fronts names carries no storeys (stands 1). Storeys against the box: tests/test_entrance_fronts.py checks
+entrance.storeys == building_size.storeys_over_door() wherever the catalogue measures the door (27 of 31); houses_elven_cottage disagrees
+(stored 1, door ratio 4.08 reads 2) and is held as a hand reading in the test, a question for the Coordinator (kept as slice 4 drew it).
+Not done: DoorLook.in_place_model() by storeys (no layout storeys where building_model() runs); p1_house_ruined says no storeys.
+
+Decision (2026-12-05, the Coordinator, a single model, no user question): houses_elven_cottage stays 1 storey, hand-read
+(tests/test_entrance_fronts.py HAND_READ, with the reason), the elven house's low piece; no hash between the elven pieces. bake/building_size.py's
+comment no longer calls every elven house two storeys (78b494474).

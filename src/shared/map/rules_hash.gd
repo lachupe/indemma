@@ -10,7 +10,7 @@ extends RefCounted
 const SOURCES: Array[String] = ["res://src/shared/map/space_rules.gd", "res://src/shared/map/space_rules_map.gd",
 	"res://src/shared/map/space_rules_frames.gd", "res://src/shared/map/space_rules_finds.gd", "res://src/shared/map/sky_rule.gd",
 	"res://src/shared/map/room_words.gd", "res://src/shared/map/space_ids.gd", "res://src/shared/map/room_key.gd",
-	"res://src/shared/map/found_family.gd"]
+	"res://src/shared/map/found_family.gd", "res://src/shared/map/space_kind.gd"]
 
 ## Every other class the rule modules name in code, and how the key covers it (tests/rules_hash_smoke.gd fails on one not
 ## here): "input" keyed apart (map hash, fingerprint(), layout_inputs, digest), "value" in rules_constants() (with RULE_WORDS,
@@ -19,17 +19,18 @@ const RULE_READS: Dictionary[String, String] = {"MapCatalogue": "input", "MapOve
 	"RuleSettings": "input", "Grid": "value", "WordLists": "value", "Vocab": "value"}
 
 const RULE_WORDS: Array[String] = ["space_rules_map.DEATH_FIRE", "space_rules_map.DEATH_WATER", "space_rules_map.DEATH_FALL",
-	"found_family.PERCH_WORDS", "found_family.CAVE_WORDS", "found_family.DEN_WORDS", "found_family.PATCH_WORDS", "found_family.BUILDING_WORDS"]
+	"found_family.PERCH_WORDS", "found_family.CAVE_WORDS", "found_family.DEN_WORDS", "found_family.PATCH_WORDS", "found_family.BUILDING_WORDS",
+	"space_kind.VILLAGE_NAMES", "space_kind.TOWN_NAMES"]
 
 ## Raised by hand when a rule's output changes (what the rules find on a map, or what the stored spaces hold). Part of
 ## found.json's stamp and of the rules' cache key. RULES_CODE below only reminds: tests/rules_hash_smoke.gd fails when the
 ## rule code is not the ledger, and found_fresh_smoke fails when the output moved with this number as stored.
-const RULES_VERSION: int = 12
+const RULES_VERSION: int = 13
 
 ## The ledger: code_ledger() of SOURCES as last committed. An edit of rule code that leaves RULES_CODE as it is fails
 ## tests/rules_hash_smoke.gd, which says the new value; a comment, rename or refactor then only updates this line, and a
 ## change of output also raises RULES_VERSION. No script is read at run time: an export and the editor agree by construction.
-const RULES_CODE: String = "ca9c22bce3c663f4802a82b08b6ef2bd"
+const RULES_CODE: String = "0a9780d70c2df2c596d4200ae8fdb9b7"
 
 ## found.json's "rules" stamp: RULES_VERSION and the values the rules read from elsewhere (rules_constants()). It is no
 ## hash of source files, so an edit that changes no output leaves found.json as it is.
