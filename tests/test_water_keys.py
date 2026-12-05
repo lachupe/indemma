@@ -161,3 +161,37 @@ class WindowPieces(unittest.TestCase):
             self.assertTrue(any("r17" in ln or "r16" in ln for ln in s3["lines"]), s3["lines"])
             a.close()
             b.close()
+
+
+class FlipCensus(unittest.TestCase):
+    """The flip census as a rule (FABLE-WATER.md P3): a room's floor moved one grid step (1/1024) changes no reach whose every rule's
+    slack exceeds the step; a reach that does change names a near tie in its slacks."""
+
+    def test_one_grid_step_flips_only_near_ties(self):
+        from bake import surface_bake as sb
+        from bake.water_joins import water_links
+        C = sb.constraints(made_up(), 1, lambda m: None, "surface")
+        rooms = wb.water_rooms(C)
+        floor = {i: float(C.plate_by_id[i]["f"]) for i in rooms}
+        links, _, _ = water_links(rooms, C.bridges)
+        banks = wb.bank_floors(rooms, wb.land_beside(C.rooms, rooms))
+
+        def run(fl):
+            R, of = wb.room_reaches(rooms, fl, links, set(), [], banks, None, None, set())
+            wb.reach_slacks(R, of, rooms, fl, links, set(), [], banks, None, set())
+            return {r["key"]: r for r in R}
+        base = run(floor)
+        self.assertIn("same_level", base["r1"]["slack"], "a river reach records its SAME_LEVEL slack")
+        self.assertTrue(base["r1"]["cause"], "and the cause of its level")
+        step = 1.0 / 1024
+        for i in sorted(rooms, key=int):
+            for sign in (-1, 1):
+                fl = dict(floor)
+                fl[i] += sign * step
+                moved = run(fl)
+                for key, r in base.items():
+                    m = moved.get(key)
+                    same = m is not None and m["rooms"] == r["rooms"] and abs(m["level"] - r["level"]) <= 2 * step
+                    if not same:
+                        self.assertLessEqual(min(r["slack"].values(), default=0.0), 2 * step,
+                                             "reach %s changed under one step on %s with no near tie: %s" % (key, i, r["slack"]))

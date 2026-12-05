@@ -59,6 +59,8 @@ class WindowInputs:
     def __init__(self, C, P, reaches, levels, bed_most, rooms, marsh_shares, pid, pi, pj, sd_line, core_line, reach, rect_rooms, other_rects,
                  rimmed_rects, columns, margin, blend, pt_of):
         self.C, self.P, self.columns, self.margin = C, P, columns, margin
+        from bake import manifest
+        self.code = manifest.code_key("bake.water_bake", stop=manifest.NO_BYTES)     # every module the window runs
         self.key_of = [r["key"] for r in reaches]
         self.handle_of = {k: n for n, k in enumerate(self.key_of)}
         self.levels, self.bed_most = np.asarray(levels, np.float32), np.asarray(bed_most, np.float32)
@@ -85,6 +87,7 @@ class WindowInputs:
         return keys, np.array([lut.get(int(k), -1) for k in handles], np.int64)
 
     def digest(self, ty, tx, win, h, protected):
+        """The window's inputs hash; `protected` the hash of what its protected points read (water_bake.protected_digest())."""
         y0, y1, x0, x1 = win
         m = self.margin
         d = hashlib.sha256()
@@ -144,7 +147,7 @@ class WindowInputs:
         add(keys, self.levels[hs] if hs else np.zeros(0, np.float32), self.bed_most[hs] if hs else np.zeros(0, np.float32))
         _, seed_local = self._local(seed_handles)
         add(seed_local)
-        add(*[np.asarray(p) for p in protected])
+        add(protected, self.code)
         return d.hexdigest()
 
     def handles(self, lab_local, keys):
@@ -282,3 +285,39 @@ def put_water_pieces(C, d, records, windows, say):
         len(C.solved_water or {}), len(windows), counts["changed"], counts["same"], counts["removed"], len(lines)))
     C.kept_water, C.solved_water, C.kept_reaches = None, None, None
     return lines
+
+
+# =============================================================================================================================
+# The equality rule (the user, 2026-12-05: "I'd soften the rule to 'same holding given threshold and deviations margin'")
+# =============================================================================================================================
+THRESHOLD = 1.0 / 1024          # TODO(feat/pc-grid): the height grid's THRESHOLD from bake/solver.py once that branch is in (one owner)
+DEVIATION_MARGIN = 0.0          # TODO(feat/pc-grid): DEVIATION_MARGIN from bake/solver.py; the water's own drift measured 0 (pieces by hash)
+
+
+def water_equal(cold, inc, h_cold=None, h_inc=None, label=None):
+    """Incremental equals cold for the water (FABLE-WATER.md section 2): every reach key in both; each level within one float16 step;
+    each rule's outcome the same, or its slack within THRESHOLD + DEVIATION_MARGIN in both (a near tie, listed); h after the water within
+    THRESHOLD + DEVIATION_MARGIN outside the listed reaches' points (`label` the reach keys' points: {key: bool mask}, optional).
+    `cold`, `inc` {key: record}. Returns (equal, report dict)."""
+    from bake import water_verdict
+    tol = THRESHOLD + DEVIATION_MARGIN
+    report = {"only_cold": sorted(set(cold) - set(inc), key=_order), "only_inc": sorted(set(inc) - set(cold), key=_order),
+              "levels": [], "near_ties": [], "other": []}
+    for key in sorted(set(cold) & set(inc), key=_order):
+        a, b = cold[key], inc[key]
+        if abs(a["level"] - b["level"]) > float(water_verdict.step_of([a["level"]])[0]) + 1e-6:
+            near = [k for k in set(a.get("slack") or {}) & set(b.get("slack") or {}) if a["slack"][k] <= tol and b["slack"][k] <= tol]
+            (report["near_ties"] if near else report["levels"]).append([key, a["level"], b["level"], sorted(near)])
+        elif any(a.get(f) != b.get(f) for f in ("rooms", "kind", "course", "sea")):
+            report["other"].append(key)
+    if h_cold is not None:
+        d = np.abs(h_cold.astype(np.float64) - h_inc.astype(np.float64))
+        if label is not None:
+            for key, *_ in report["near_ties"]:
+                if key in label:
+                    d = np.where(label[key], 0.0, d)
+        report["h_over_tolerance"] = int((d > tol).sum())
+        report["h_max"] = float(d.max())
+        report["h_bytes_equal"] = bool(np.array_equal(h_cold, h_inc))
+    ok = not (report["only_cold"] or report["only_inc"] or report["levels"] or report["other"] or report.get("h_over_tolerance"))
+    return ok, report

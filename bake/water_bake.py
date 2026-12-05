@@ -1150,6 +1150,48 @@ def protected_window(C, win, rooms, docks):
     return prot, cor, stand, walk, tol
 
 
+def protected_digest(C, win, rooms, docks):
+    """A hash of everything protected_window() reads (FEAT.517 water: a window's piece is stamped with it, so that a window read back
+    needs no raster): the window, its land B and wet (window_B()), the whole of each plate, corridor and cut object near it, the river
+    courses near it (raster_plates()), and per plate and corridor end what decides its part (a room of water, a dock, a bridge, afloat,
+    a named fall)."""
+    import hashlib
+    from bake.surface_tile import _value_bytes
+    idx = S.objects_for_window(C, win)
+    B, wet, _ = S.window_B(C, *win)
+    y0, y1, x0, x1 = win
+    d = hashlib.sha256()
+
+    def put(chunk):
+        d.update(b"%d\0" % len(chunk))
+        d.update(chunk)
+    put(repr(tuple(int(v) for v in win)).encode())
+    for array in (B, wet):
+        put(b"none" if array is None else array.dtype.str.encode() + repr(array.shape).encode() + np.ascontiguousarray(array).tobytes())
+    for kind in ("plates", "corridors", "cuts"):
+        objects = getattr(C, kind)
+        put(kind.encode())
+        for k in idx[kind]:
+            put(_value_bytes(objects[k]))
+    flags = []
+    for k in idx["plates"]:
+        p = C.plates[k]
+        flags.append((p["id"], p["id"] in rooms, p["id"] in docks, p["id"] in C.bridges, bool(afloat(C, p, rooms))))
+    for k in idx["corridors"]:
+        c = C.corridors[k]
+        a, b = c["a"], c["b"]
+        flags.append((a, b, a in rooms, b in rooms, a in docks, b in docks, a in C.bridges, b in C.bridges,
+                      bool(_named_fall(rooms, a, b)) if a in rooms and b in rooms else False,
+                      bool(afloat(C, C.plate_by_id[a], rooms)) if a in C.plate_by_id else False,
+                      bool(afloat(C, C.plate_by_id[b], rooms)) if b in C.plate_by_id else False))
+    put(repr(flags).encode())
+    if idx["plates"]:
+        rivers = [rv for rv in (getattr(C, "rivers", None) or ())
+                  if not (rv["bbox"][2] < x0 - 4 or rv["bbox"][0] > x1 + 3 or rv["bbox"][3] < y0 - 4 or rv["bbox"][1] > y1 + 3)]
+        put(_value_bytes(rivers))
+    return d.hexdigest()
+
+
 def _protected_of(C, shared, win):  # (ctx.pmap_shared)
     return protected_window(C, win, shared["rooms"], shared["docks"])
 
@@ -1252,8 +1294,12 @@ def water_reaches(C, h, say=print):
     wins = {(ty, tx): (max(ty * WIN - MARGIN, 0), min((ty + 1) * WIN + MARGIN, rows), max(tx * WIN - MARGIN, 0), min((tx + 1) * WIN + MARGIN, columns))
             for ty, tx in sorted(occupied)}
     # (protected_window() reads no array of this stage: every window's ahead, over the workers)
-    protected = dict(zip(wins.values(), S.ctx.pmap_shared(_protected_of, wins.values(), S.ctx.machine_workers(), {"rooms": rooms, "docks": docks})))
     kept = getattr(C, "kept_water", None)       # FEAT.517: {window key: piece bytes} (water_pieces()); None: every window solved, no pieces
+    if kept:
+        # with pieces, a window's protected points are hashed by what they read (protected_digest()) and rastered only where it is solved
+        protected = {}
+    else:
+        protected = dict(zip(wins.values(), S.ctx.pmap_shared(_protected_of, wins.values(), S.ctx.machine_workers(), {"rooms": rooms, "docks": docks})))
     C.solved_water = {} if kept is not None else None
     inputs_of = WindowInputs(C, P, reaches, levels, bed_most, rooms, marsh_shares, pid, pi, pj, sd_line, core_line, reach, rect_rooms, other_rects,
                              rimmed_rects, columns, MARGIN, marsh.BLEND, S.pt_of) if kept is not None else None
@@ -1500,18 +1546,20 @@ def water_reaches(C, h, say=print):
         return land[a0:a1, b0:b1].copy(), lab[a0:a1, b0:b1].copy(), open_apron[a0:a1, b0:b1].copy()
 
     for (ty, tx), win in wins.items():
-        digest = inputs_of.digest(ty, tx, win, h, protected[win]) if kept is not None else None
+        digest = inputs_of.digest(ty, tx, win, h, protected_digest(C, win, rooms, docks)) if kept is not None else None
         if digest is not None:
             got = decode_window(kept.get(window_key(ty, tx)), digest, win)
             if got is not None:
                 out, st, ms = got[0], got[1], got[2]
                 if out is not None:
                     out = (out[0], inputs_of.handles(out[1], out[3]), out[2])
-                protected.pop(win)
+                protected.pop(win, None)
                 read_back += 1
         if digest is None or got is None:
             before = collections.Counter(stats)
             ms = collections.defaultdict(collections.Counter)
+            if win not in protected:
+                protected[win] = protected_window(C, win, rooms, docks)
             out = solve_window(ty, tx, win, ms)
             st = {k: v - before.get(k, 0) for k, v in stats.items() if v != before.get(k, 0)}
             if digest is not None:
