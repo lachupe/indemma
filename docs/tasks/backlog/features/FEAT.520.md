@@ -112,6 +112,7 @@ Validation:
     plain floor, each effect frozen at a telling moment on the fx clock, DIR/fx-<shot>.png.
 Next action: the user's look at the round-3 pictures (<storage>/fx520/pictures-r3 on the test machine: mobile,
   gl_compatibility, forward_plus), then the perf tour on Mobile (follow-up, not this branch).
-Blockers / unverified: the effects are seen only in close pictures on a plain floor (fx_capture), not in a fight in
+Blockers / unverified: quick_gate on 7644aa51f passed its five tests; test_quick_gate and test_bake_stale time out
+  at 300 s on the laptop. The effects are seen only in close pictures on a plain floor (fx_capture), not in a fight in
   the game; no perf tour; the record run met the fx kinds in Bree only. Round 2 (the user's decisions above) is in the branch; its pictures are
   in <storage>/fx520/pictures-r2 on the test machine.
