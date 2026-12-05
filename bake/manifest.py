@@ -162,7 +162,7 @@ GODOT_CODE = {
     # into pieces of the store and data/world/edges.json.gz exported by bake/transform_edges.py from them (edge_pieces.py the layout, store.py
     # the pieces' bytes); + every way through a side (FIX.793 S3)
     "edges": ("bake/steps/bake_edges.gd", "src/shared/rooms/way_sides.gd", "src/shared/core/folk_size.gd",
-              "bake/transform_edges.py", "bake/edge_pieces.py", "bake/store.py"),
+              "bake/transform_edges.py", "bake/edge_pieces.py", "bake/store.py", "bake/dirty.py"),
     # the way bake (FIX.795): every way up or down placed by the rules on stage 1's land; stage 2 fits and seats them (--ways); FIX.794:
     # every way through a side (WaySides) of the edge table
     "ways": ("bake/steps/bake_ways.gd", "src/shared/map/way_rules.gd", "src/shared/map/way_records.gd"),

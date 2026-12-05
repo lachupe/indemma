@@ -188,6 +188,7 @@ class RealGraph(unittest.TestCase):
         "ground_census.py": "the verify's ground censuses (NO_BYTES with it) and tools/ground_spikes.py's, shapes no byte",
         "transform_edges.py": "the edge step's Python half (FEAT.516): a Godot step for stale.py, keyed by file in manifest.GODOT_CODE['edges']",
         "edge_pieces.py": "the edge table's layout in the store (FEAT.516): keyed by file in manifest.GODOT_CODE['edges']",
+        "dirty.py": "the dirty-set contract (FEAT.517) the edge step runs on: keyed by file in manifest.GODOT_CODE['edges']",
         # FEAT.517: the store's wrapper around the steps (release.sh BAKE_STORE_WRAP=1): it exports each file's own bytes back, shapes none
         "bake_store_driver.py": "the store's wrapper (FEAT.517): splits each step's files into pieces and writes the same bytes back",
         "file_pieces.py": "the wrapper's table over piece_formats.py (FEAT.517), shapes no byte",
