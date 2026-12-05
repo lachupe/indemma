@@ -70,6 +70,7 @@ var _sources: Dictionary = {}
 ## {face: the key of the way's record record() first gave it}: what all() reads, kept when _make_closed() later lays a closed record on
 ## the face (rank_of()).
 var _way_keys: Dictionary[String, String] = {}
+var land_questions: Dictionary = {}
 ## The rooms sides_of() decided every face of (its `ids` and the rooms their closed pairing reaches).
 var sides_rooms: Array[String] = []
 var _baked: Dictionary[String, EdgeWay] = {}
@@ -221,7 +222,9 @@ func record(id: String, direction: String) -> EdgeWay:
 		return kept
 	if not _baked.is_empty() and _baked_stamp == _stamp and _baked.has(face):
 		return _baked[face]
+	LandAsk.begin()
 	var made: EdgeWay = _compute(id, direction)
+	note_questions(made.key if made != null else "", LandAsk.end())
 	if made == null:
 		return null
 	_lock.lock()
@@ -740,7 +743,10 @@ func _make_closed(only: Dictionary = {}) -> void:
 				continue
 			var entry: Dictionary = exits.get(direction, {})
 			if MapPresentation.visible_exit(entry):
-				_keep(_single(id, direction, true), id + ":" + direction)
+				LandAsk.begin()
+				var void_edge: EdgeWay = _single(id, direction, true)
+				note_questions(void_edge.key, LandAsk.end())
+				_keep(void_edge, id + ":" + direction)
 				continue
 			var side: int = SIDE_DIRS.find(direction)
 			if side < 0:
@@ -759,7 +765,9 @@ func _make_closed(only: Dictionary = {}) -> void:
 					break
 				if touching.is_empty():
 					touching = other
+			LandAsk.begin()
 			var edge: EdgeWay = _pair(id, direction, partner)
+			note_questions(edge.key, LandAsk.end())
 			if partner.is_empty():
 				edge.beside = touching
 			_keep(edge, id + ":" + direction)
@@ -914,6 +922,33 @@ func _sources_of(id: String) -> Array:
 						(_sources[str(target)] as Array).append(str(room))
 	return _sources.get(id, [])
 
+func note_questions(key: String, questions: Array) -> void:
+	if key.is_empty() or questions.is_empty():
+		return
+	_lock.lock()
+	var held: Array = land_questions.get(key, [])
+	for question: Variant in questions:
+		if not question in held:
+			held.append(question)
+	held.sort()
+	land_questions[key] = held
+	_lock.unlock()
+
+func remake(edge: EdgeWay) -> EdgeWay:
+	var made_from: String = _made_from.get(edge.key, "")
+	if made_from.is_empty():
+		var made: EdgeWay = _compute(edge.a, edge.dir_a)
+		if made != null:
+			_carry_looks(made)
+		return made
+	var parts: PackedStringArray = made_from.rsplit(":", true, 1)
+	if edge.b.is_empty() and edge.unmapped:
+		return _single(parts[0], parts[1], true)
+	var other: String = edge.b if edge.a == parts[0] else edge.a
+	var again: EdgeWay = _pair(parts[0], parts[1], other)
+	again.beside = edge.beside
+	return again
+
 ## Whether the face is one of its record's own (record() may hand a face the record of the room across whose way leads here).
 func _has_face(id: String, direction: String) -> bool:
 	var held: EdgeWay = record(id, direction)
@@ -1039,12 +1074,9 @@ func _closure(id: String, side: int) -> Dictionary:
 		closure["named_opening"] = named
 	if said.has("open_by"):
 		closure["open_by"] = str(said["open_by"])   # FIX.530: why a side with no way out that nothing closes is open (EdgeTable.problems())
-	# The land's border dresses a natural side of an outdoor room the land holds (openings_census.gd's test): its accent.
 	var terrain: String = PlaceFloor.terrain_of(catalogue, id)
 	var outdoor: bool = not MapPresentation.is_indoor(catalogue, overlay, id) or not PlaceFloor.natural_terrain(catalogue, id).is_empty()
 	var place: String = EdgeRules.border_place_of(terrain)
-	var land: bool = layout.ground != null and layout.ground.land_holds(id)
-	closure["path"] = "land" if outdoor and not place.is_empty() and land else "bands"
 	if outdoor and not place.is_empty() and kind in ["rock", "hedge"]:
 		var beside: Array = layout.beside(id, side)
 		var accent: String = EdgeRules.accent_at(catalogue, overlay, id, side, kind, place, false, edge_key(id, side), beside)

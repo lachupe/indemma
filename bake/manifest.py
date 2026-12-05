@@ -129,6 +129,7 @@ NOT_READ = ("data/overlays/readings_sides.json",) + tuple(os.path.relpath(_hand_
 # the release's scratch files (the readings' facts, the Godot steps' settle and census, the ledges' plan, which stage 2 changes:
 # it counts from fine_field on), and the arguments that may move an INPUTS file elsewhere (their defaults are INPUTS' files).
 ARGUMENT_INPUTS = {"map": "read", "arda": "fit", "readings": "solve", "settle": "read", "census": "write", "edges": "fine_field", "ledges": "fine_field", "ways": "planes",
+                   "front_stairs": "planes",
                    "people": "read",       # O1: the people step's record (bake/folk.py), held before any stage and read by the land's fronts
                    "recipe": "read", "found": "read", "spaces": "read", "statements": "solve", "facts": "solve", "facts_hand": "solve",
                    "pandora_areas": "solve", "pandora_match": "solve", "relief": "solve",
@@ -153,16 +154,15 @@ NO_BYTES = ("bake.manifest", "bake.verify", "bake.snapshot_retention")
 CODE_STOP = {"world": ("planes_faces_stage", "bake.stale") + NO_BYTES, "facts": ("bake.stale",) + NO_BYTES, "planes": ("bake.stale",) + NO_BYTES,
              "people": ("bake.stale",) + NO_BYTES, "edges": ("bake.stale",) + NO_BYTES}
 GODOT_CODE = {
-    # one Godot start writes both (found.gd bake-input, BAKE.7): the tool that lays the map out and BakeFacts, which says what is written
     "settle": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
     "census": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
-    # the planner's own code beside the step (GroundLedges.ledge_course()): the step loads through BakeLoad and names no GroundWays
-    "ledges": ("bake/steps/ledge_input.gd", "src/shared/map/height/ground_ledges.gd", "src/shared/map/height/ground_ways.gd"),
+    "ledges": ("bake/steps/ledge_input.gd", "bake/steps/bake_ways.gd", "src/shared/map/height/ground_ledges.gd", "src/shared/map/height/ground_ways.gd"),
     # the edge step (tools/edges_bake.sh, borders P1.1; FEAT.516, ADR 0257): EdgeWays run headless on the map (the producer), its table split
     # into pieces of the store and data/world/edges.json.gz exported by bake/transform_edges.py from them (edge_pieces.py the layout, store.py
     # the pieces' bytes); + every way through a side (FIX.793 S3)
     "edges": ("bake/steps/bake_edges.gd", "src/shared/rooms/way_sides.gd", "src/shared/core/folk_size.gd",
               "bake/transform_edges.py", "bake/edge_pieces.py", "bake/store.py", "bake/dirty.py"),
+    "edge_land": ("bake/steps/edge_land.gd", "bake/transform_edge_land.py", "bake/edge_pieces.py", "bake/store.py", "bake/dirty.py"),
     # the way bake (FIX.795): every way up or down placed by the rules on stage 1's land; stage 2 fits and seats them (--ways); FIX.794:
     # every way through a side (WaySides) of the edge table
     "ways": ("bake/steps/bake_ways.gd", "src/shared/map/way_rules.gd", "src/shared/map/way_records.gd"),
@@ -199,6 +199,7 @@ OUTPUTS = {
     "height_fine.bin": ("world", True),         # a file of the world pack since the world branch (store_check.py, FIX.327)
     "heights.json": ("world", True),
     "ledges.json": ("world", True),
+    "front_stairs.json": ("git", True),
     "ways.json.gz": ("world", True),             # the way records (FIX.795): bake_ways.gd's, fitted and seated (bake/way_records.py); WayRecords
     "paint.bin": ("world", True),
     "paint_classes.bin": ("world", False),      # the planes stage's and the crags' own (rock footprints, gravel bars); the game reads the cover

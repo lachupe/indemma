@@ -1,24 +1,5 @@
 extends SceneTree
 
-# The edge step's producer (borders design §1 and §7, slice P1.1; FEAT.516, ADR 0257): EdgeWays run once, headless, on the whole map
-# laid out as the game lays it (BakeLoad), every side of every room one EdgeWay with its `kind` (EdgeWay), the table written to the
-# scratch file `--emit` names. bake/transform_edges.py (tools/edges_bake.sh) starts it, puts the table into the piece store as pieces and
-# exports data/world/edges.json.gz from them; the client's EdgeWays reads that file (use_baked()). It reads no piece and no store, writes
-# no file but the emit and the report, and has no default output (D3). Needs the map and the overlays alone: no land bytes. The checker
-# (EdgeTable.problems(), T10) stops it on a failure: nothing is emitted.
-#
-#   ./run.sh --headless --script bake/steps/bake_edges.gd -- --map=MAP.xml --emit=FILE [--report=FILE] [--people=FILE] [--overlay=FILE]
-#
-# --only=FILE (FEAT.517, a per-change run; bake/transform_edges.py names it): {"rooms": [map ids]}: the records of those rooms' faces only
-# (EdgeWays.sides_of(): as the whole map decides them), their doors, kit facts and side rows; the whole-map sections (frames with pools and
-# fronts, world, models, kit_table, unplaced) as always. The emit has the table's sections; its `edges` are those records, `counts` theirs.
-# --view=FILE: the producer's view of the map for the step (written in both modes): {"rooms": the catalogue's ids in its order, "sorted":
-# the ids in id order, "ranks": {edge key: EdgeWays.rank_of()}, "views": {id: the hash of what the room's records read of the layout
-# (view_of())}, "done": with --only, the rooms whose every record and door the emit holds (EdgeWays.sides_rooms)}: the step orders the
-# pieces by the ranks and wakes the rooms whose view moved.
-# --overlay: a hand overlay laid over the shipped layers. Prints the report (edges by kind and by rule, the through-ways, T0 as a report: closed sides that read open
-# today) and the parts' times. Exit 0 written, 1 the map would not load, a problem was found, or the file could not be written, 2 usage.
-
 func _initialize() -> void:
 	call_deferred("run")
 
@@ -33,7 +14,12 @@ func run() -> void:
 		push_error("bake_edges: --emit=FILE is required (bake/transform_edges.py, tools/edges_bake.sh)")
 		quit(2)
 		return
-	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, false, BakeLoad.argument("overlay"))
+	if BakeFolder.story_on() or FileAccess.file_exists(BakeFolder.named(BakeFolder.WORLD)) or BakeFolder.trial().is_empty():
+		push_error("bake_edges: reads no land: run it with MUME_WORLD_FINE=<an empty folder> INDEMMA_HEIGHTS=off (bake/transform_edges.py)")
+		quit(2)
+		return
+	LandAsk.asking({})
+	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, false, false, BakeLoad.argument("overlay"))
 	if not laid.error.is_empty():
 		push_error(laid.error)
 		quit(1)
@@ -60,7 +46,9 @@ func run() -> void:
 	Prof.begin("bake.edge_facts")
 	# Each face's kit facts on a closed side (KitFace, FEAT.67 P2.2 S3.3): what bake/side_kits.py lays kit modules from.
 	for record: Dictionary in table["edges"]:
+		LandAsk.begin()
 		KitFace.annotate(laid.catalogue, laid.overlay, record)
+		owner.note_questions(str(record["key"]), LandAsk.end())
 	table["kit_table"] = KitFace.table()
 	# Each local frame's rooms in the frame's own coordinates (FrameGeometry, FEAT.67 P2.2 S3.4 B): what bake/side_frames.py lays their sides from.
 	table["frames"] = FrameGeometry.of(laid.catalogue, laid.overlay)
@@ -74,7 +62,22 @@ func run() -> void:
 	table["models_inside"] = EdgeTable.inside_models(laid.catalogue, laid.overlay, table["models"])   # ... and those whose model is their inside (ADR 0093)
 	# Every way through a side, decided once (WaySides, FIX.794 / FIX.793 S3): the windows the side plans of both stages keep open, read from
 	# here; bake/steps/bake_ways.gd carries the same rows into ways.json.gz for the game.
-	table["sides"] = {"schema": WaySides.SCHEMA, "rows": WaySides.rows(laid.catalogue.layout, table["edges"], {}, laid.catalogue)}
+	var rows: Dictionary = {}
+	for record: Dictionary in table["edges"]:
+		LandAsk.begin()
+		var row: Dictionary = WaySides.row(laid.catalogue.layout, record, laid.catalogue)
+		owner.note_questions(str(record["key"]), LandAsk.end())
+		if not row.is_empty():
+			rows[str(record["key"])] = row
+	table["sides"] = {"schema": WaySides.SCHEMA, "rows": rows}
+	var land_from: int = Time.get_ticks_msec()
+	var asked: Dictionary = land_if(owner, laid, made, table)
+	if asked.has("error"):
+		push_error("bake_edges: %s" % asked["error"])
+		quit(1)
+		return
+	table["land_if"] = asked
+	times["land_if"] = (Time.get_ticks_msec() - land_from) / 1000.0
 	Prof.end("bake.edge_facts")
 	times["facts"] = (Time.get_ticks_msec() - facts_from) / 1000.0
 	var checks_from: int = Time.get_ticks_msec()
@@ -101,7 +104,7 @@ func run() -> void:
 	written.store_buffer(EdgeTable.encode(table))
 	written.close()
 	var view_file: String = BakeLoad.argument("view")
-	if not view_file.is_empty() and not write_view(view_file, owner, laid.catalogue, made, owner.sides_rooms if not only_file.is_empty() else []):
+	if not view_file.is_empty() and not write_view(view_file, owner, laid.catalogue, laid.overlay, made, owner.sides_rooms if not only_file.is_empty() else []):
 		quit(1)
 		return
 	var text: String = EdgeTable.report(edges, table.get("unplaced", []))
@@ -115,9 +118,9 @@ func run() -> void:
 	times["checks"] = (Time.get_ticks_msec() - checks_from) / 1000.0
 	# The clock of the step's parts (SLICE2-PLAN section 9 (3)): load and layout, the table (sides(), record_of), the facts (KitFace,
 	# FrameGeometry, WaySides), the checks and the write.
-	print("bake_edges: %d edges, %d doors -> %s (%.1f s; load %.1f, table %.1f, facts %.1f, checks %.1f)" % [edges.size(),
-		(table["doors"] as Dictionary).size(), out, (Time.get_ticks_msec() - started) / 1000.0, times["load"], times["table"],
-		times["facts"], times["checks"]])
+	print("bake_edges: %d edges, %d doors, %d asking the land -> %s (%.1f s; load %.1f, table %.1f, facts %.1f (land_if %.1f), checks %.1f)" % [
+		edges.size(), (table["doors"] as Dictionary).size(), (table["land_if"] as Dictionary).size(), out, (Time.get_ticks_msec() - started) / 1000.0,
+		times["load"], times["table"], times["facts"], times["land_if"], times["checks"]])
 	quit(0)
 
 ## Each space's main way (MapLayout.front_way()) onto its frame's row as `front` {"room", "dir", "in"}: `in` false where the way does
@@ -134,8 +137,7 @@ static func mark_fronts(layout: MapLayout, frames: Dictionary) -> void:
 		var leads: bool = str(way.get("to", "")) in layout.targets(room, direction)
 		(frames[str(space)] as Dictionary)["front"] = {"room": room, "dir": direction, "in": leads}
 
-## The view file (--view): the catalogue's order and the id order of the rooms, each record's rank (EdgeWays.rank_of()), each room's view.
-static func write_view(path: String, owner: EdgeWays, catalogue: MapCatalogue, made: Array[EdgeWay], done: Array) -> bool:
+static func write_view(path: String, owner: EdgeWays, catalogue: MapCatalogue, overlay: MapOverlay, made: Array[EdgeWay], done: Array) -> bool:
 	var rooms: Array = []
 	var order: Dictionary = {}
 	for id: Variant in catalogue.rooms:
@@ -157,22 +159,90 @@ static func write_view(path: String, owner: EdgeWays, catalogue: MapCatalogue, m
 	if file == null:
 		push_error("bake_edges: cannot write %s" % path)
 		return false
-	file.store_string(JSON.stringify({"rooms": rooms, "sorted": by_id, "ranks": ranks, "views": views, "done": done}, "", true))
+	file.store_string(JSON.stringify({"rooms": rooms, "sorted": by_id, "ranks": ranks, "views": views, "done": done,
+		"front_stairs": FrontStairs.made(catalogue, overlay)}, "", true))
 	file.close()
 	return true
 
-## What a room's records read of the layout and of the last bake's land beyond its own room and exits (FEAT.517 C), as a hash: its
-## rectangle, storey (heights.json's story), frame, group and scale, the rooms drawn beside each side, its ledge and its border way up
-## (MapElevation.eased_between()), whether the land holds it (GroundHeight.land_holds(): a face's closure `path`) and its river banks
-## (WorldSurface.banks, surface.json: MapPresentation.river_bank(), a face's closure `bank`, `open_by` and `kind`). The step wakes a room
-## whose view moved, whatever moved it: a release that changes the land wakes exactly the rooms whose land facts moved.
 static func view_of(layout: MapLayout, id: String) -> String:
 	var beside: Array = []
 	for side: int in range(EdgeWays.SIDE_DIRS.size()):
 		beside.append(layout.beside(id, side))
-	var holds: bool = layout.ground != null and layout.ground.land_holds(id)
-	var banks: Variant = null
-	if layout.ground != null and layout.ground.surface != null:
-		banks = layout.ground.surface.banks.get(id)
-	return var_to_str([layout.rect_of(id), layout.storey_of(id), layout.frame_of(id), layout.group_of(id), layout.scale_of(id), beside,
-		LayoutLand.has_ledge(layout, id), LayoutLand.border_way(layout, id, "up"), holds, banks]).md5_text()
+	return var_to_str([layout.rect_of(id), layout.storey_of(id), layout.frame_of(id), layout.group_of(id), layout.scale_of(id), beside]).md5_text()
+
+static func answers_of(question: String) -> Array:
+	return LandAsk.answers_of(question)
+
+static func land_if(owner: EdgeWays, laid: LayoutPipeline.LayoutResult, made: Array[EdgeWay], table: Dictionary) -> Dictionary:
+	var records: Dictionary = {}
+	for record: Dictionary in table["edges"]:
+		records[str(record["key"])] = record
+	var rows: Dictionary = table["sides"]["rows"]
+	var out: Dictionary = {}
+	for edge: EdgeWay in made:
+		var questions: Array = owner.land_questions.get(edge.key, [])
+		if questions.is_empty():
+			continue
+		var alternatives: Array = []
+		while true:
+			var grown: Array = land_alternatives(owner, laid, edge, questions, records[edge.key], rows.get(edge.key, {}))
+			if grown.size() == 1:
+				return {"error": str(grown[0])}
+			if grown[0] is Array:
+				if (grown[0] as Array).size() > MAX_QUESTIONS:
+					return {"error": "%s asks %d land questions" % [edge.key, (grown[0] as Array).size()]}
+				questions = grown[0]
+				continue
+			alternatives = grown[1]
+			break
+		if not alternatives.is_empty():
+			out[edge.key] = {"questions": questions, "if": alternatives}
+	LandAsk.asking({})
+	return out
+
+const MAX_QUESTIONS: int = 10
+
+static func land_alternatives(owner: EdgeWays, laid: LayoutPipeline.LayoutResult, edge: EdgeWay, questions: Array, record: Dictionary,
+		row: Dictionary) -> Array:
+	var combos: Array = [{}]
+	for question: String in questions:
+		var grown: Array = []
+		for combo: Dictionary in combos:
+			for answer: Variant in answers_of(question):
+				grown.append(combo.merged({question: answer}))
+		combos = grown
+	var alternatives: Array = []
+	for combo: Dictionary in combos:
+		var hypothesis: Dictionary = {}
+		for question: String in combo:
+			if combo[question] != answers_of(question)[0]:
+				hypothesis[question] = combo[question]
+		var again: Array = made_under(owner, laid, edge, hypothesis)
+		if again.is_empty():
+			return ["%s could not be made again" % edge.key]
+		var more: Array = (again[2] as Array).filter(func(q: Variant) -> bool: return not q in questions)
+		if not more.is_empty():
+			var all: Array = questions + more
+			all.sort()
+			return [all, null]
+		if hypothesis.is_empty():
+			if again[0] != record or again[1] != row:
+				return ["%s made again under no land differs from the table's (EdgeWays.remake())" % edge.key]
+			continue
+		if again[0] != record or again[1] != row:
+			alternatives.append({"answers": hypothesis, "record": again[0], "row": again[1]})
+	return [null, alternatives]
+
+static func made_under(owner: EdgeWays, laid: LayoutPipeline.LayoutResult, edge: EdgeWay, hypothesis: Dictionary) -> Array:
+	LandAsk.asking(hypothesis)
+	LandAsk.begin()
+	var again: EdgeWay = owner.remake(edge)
+	var record: Dictionary = {}
+	var row: Dictionary = {}
+	if again != null:
+		record = EdgeTable.record_of(owner, again)
+		KitFace.annotate(laid.catalogue, laid.overlay, record)
+		row = WaySides.row(laid.catalogue.layout, record, laid.catalogue)
+	var asked: Array = LandAsk.end()
+	LandAsk.asking({})
+	return [] if again == null else [record, row, asked]

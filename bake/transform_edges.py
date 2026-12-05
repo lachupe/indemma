@@ -10,10 +10,10 @@ One run (bake/dirty.py, worker D's contract): the inputs (room, exit, cell, entr
 rooms (woken()): each changed room, the rooms on the cells around it (x, y, z +-1) and around every changed cell, its exits' targets and
 sources, and the rooms that share a record with it. The producer (bake/steps/bake_edges.gd, Godot, outside the store's lock) is run with
 `--only` those rooms: their records and doors exactly as the whole map decides them (EdgeWays.sides_of()), grown to the rooms whose closed
-pairing reaches them (the view file's `done`); the whole-map sections (frames, world, models, kit_table, unplaced) every run, put per
+pairing reaches them (the view file's `done`), with no land (no_land()); the whole-map sections (frames, world, models, kit_table, unplaced) every run, put per
 piece. A new store or a changed code key (code(): this module's Python, the producer's Godot reach, the data files it reads that no piece
-holds) runs the whole map. The producer's view of every room (the layout its records read: rectangle, storey, frame, rooms beside, ledge;
-the story and the land reach the records only through it) is a piece too: a room whose view moved and that the run did not decide wakes a
+holds) runs the whole map. The producer's view of every room (the layout its records read: rectangle, storey, frame, rooms beside) is
+a piece too: a room whose view moved and that the run did not decide wakes a
 second run with it (at most TRIES, then the whole map). The table's order is the records' ranks (EdgeWays.rank_of(), a piece each).
 Checks every run, the step stops on any: the whole emit split and joined gives back its own bytes (NotTheEmit) and its ranks its order;
 no face in two records, every side of every decided room in one (FaceHole). Nothing is put before every check passed; the export is
@@ -34,19 +34,17 @@ from bake.common import PROJECT
 
 NAME = "edges"
 INPUTS = ("room", "exit", "cell", "entry", "people")
-RANK, VIEW = "edge_rank", "edge_view"
-KINDS = edge_pieces.KINDS + (RANK, VIEW)
-BY_ROOM = ("edge", "door", "side_row", RANK)        # a decided room's pieces are replaced
-WHOLE = ("frame", "world_moved", "model")           # made for the whole map every run, put per piece
+RANK, VIEW, STAIR = "edge_rank", "edge_view", "front_stair"
+KINDS = edge_pieces.KINDS + (RANK, VIEW, STAIR)
+BY_ROOM = ("edge", "door", "side_row", edge_pieces.LAND, RANK)
+WHOLE = ("frame", "world_moved", "model", STAIR)
 TABLE_PARTS = ("kit_table", "models_inside", "unplaced", "meta")
 SIDES = ("west", "north", "east", "south")
 TRIES = 3
 OUT = os.path.join(PROJECT, "data", "world", "edges.json.gz")
+STAIRS = "front_stairs.json"
+STAIRS_SCHEMA = 1
 PRODUCER = "bake/steps/bake_edges.gd"
-# The files the producer reads (an open() trace of a whole run, FEAT.517 C) that neither an input piece nor the Godot reach's res://data
-# literals (manifest.gd_files()) hold: their bytes are in the code key, a change runs the whole map. The bake's own files it reads
-# (data/world: heights.json's story, ways.json.gz, ledges.json, the land: world.json, height_fine.bin, cover, water, found_land.json)
-# reach the records through the layout: the rooms' views (bake_edges.gd view_of()) catch what moves there.
 DATA_READS = ("data/world/rule_settings.json", "data/world/map_lineage.json", "data/overlays/props.json.gz", "data/overlays/readings_sides.json")
 
 
@@ -96,9 +94,22 @@ def scratch(name):
     return os.path.join(folder, "%d.%s" % (os.getpid(), name))
 
 
+def no_land():
+    """An empty folder the producer's bake folder points at (MUME_WORLD_FINE): it reads no world, heights, ledges, way records, cave shell
+    or found answers of any bake (the user, 2026-12-05: "Lets try to break it and make the map reproducible")."""
+    from bake import paths
+    folder = os.path.join(paths.scratch(), "edge_no_land")
+    os.makedirs(folder, exist_ok=True)
+    if os.listdir(folder):
+        raise ProducerFailed(2)
+    return folder
+
+
 def producer(map_path, emit, options):
-    """The producer's command (run from the checkout): the edge step's Godot script, through a Godot slot."""
-    cmd = ["tools/godot_slot.sh", "./run.sh", "--headless", "--script", PRODUCER, "--", "--map=%s" % map_path, "--emit=%s" % emit]
+    """The producer's command (run from the checkout): the edge step's Godot script, through a Godot slot, with no land (no_land(), the
+    story off)."""
+    cmd = ["env", "MUME_WORLD_FINE=%s" % no_land(), "INDEMMA_HEIGHTS=off",
+           "tools/godot_slot.sh", "./run.sh", "--headless", "--script", PRODUCER, "--", "--map=%s" % map_path, "--emit=%s" % emit]
     for name in ("people", "report", "overlay", "view", "only"):
         if options.get(name):
             cmd.append("--%s=%s" % (name, options[name]))
@@ -246,8 +257,9 @@ def run_step(store, map_path, out, options=None, readings=None, ingest=True, pro
     d = Dirty(NAME, INPUTS, store=store, code=code())
     raw = {kind: d.all_bytes(kind) for kind in KINDS}
     held = {kind: {k: _load(v) for k, v in raw[kind].items()} for kind in KINDS if kind != VIEW}
+    stairs = options.get("front_stairs") or os.path.join(os.path.dirname(os.path.abspath(out)), STAIRS)
     if d.skip and raw["edge"] and raw[RANK]:
-        export(held, keys, out)
+        export(held, keys, out, stairs)
         say("edges: no input changed, code key equal: %d pieces exported -> %s (%.1fs)" % (sum(map(len, held.values())), out, time.time() - t0))
         return {"rooms": len(keys), "woken": 0, "decided": 0, "changed": 0, "removed": 0}
     wake = woken(d, set(held["edge"])) if raw["edge"] and raw[RANK] and raw[VIEW] else None
@@ -281,6 +293,9 @@ def run_step(store, map_path, out, options=None, readings=None, ingest=True, pro
     for (kind, key), value in pieces.items():
         made[kind][key] = value
     made[RANK] = {file_keys[f]: [r[0], keys[str(r[1])], r[2]] for f, r in view["ranks"].items()}
+    if view["front_stairs"]["schema"] != STAIRS_SCHEMA:
+        raise NotTheEmit("edges: front stairs of schema %r, expected %d" % (view["front_stairs"]["schema"], STAIRS_SCHEMA))
+    made[STAIR] = {keys[str(room)]: ends for room, ends in view["front_stairs"]["rooms"].items()}
     new = {}
     for kind in BY_ROOM:
         kept = {} if done is None else {k: v for k, v in held[kind].items() if not done.intersection(rooms_of(kind, k))}
@@ -308,7 +323,7 @@ def run_step(store, map_path, out, options=None, readings=None, ingest=True, pro
             d.remove(kind, key)
             removed += 1
     d.done()
-    export(new, keys, out)
+    export(new, keys, out, stairs)
     counts = {"rooms": len(keys), "woken": len(keys) if wake is None else len(wake), "decided": len(keys) if done is None else len(done),
               "changed": changed, "removed": removed}
     say("edges: %d rooms in, %s, %d decided, %d pieces put, %d removed -> %s (%.1fs)" % (
@@ -333,10 +348,17 @@ def write(data, out):
     os.replace(temporary, out)
 
 
-def export(new, keys, out):
-    """The file from the step's pieces `new` {kind: {key: value}} (the table's kinds): join + gz."""
+def stairs_text(stairs, keys):
+    ids = {k: str(i) for i, k in keys.items()}
+    rooms = {ids[key]: ends for key, ends in stairs.items()}
+    return json.dumps({"schema": STAIRS_SCHEMA, "rooms": rooms}, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
+def export(new, keys, out, stairs):
+    """The files from the step's pieces `new` {kind: {key: value}}: the table's kinds joined into `out` (gz), the front stairs into `stairs`."""
     pieces = {(kind, key): value for kind in edge_pieces.KINDS for key, value in new[kind].items()}
     write(edge_pieces.gz(edge_pieces.join(pieces, keys)), out)
+    write(stairs_text(new.get(STAIR, {}), keys), stairs)
     return len(pieces)
 
 
@@ -344,6 +366,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="The edge table (every side of every room one edge) on the piece store: edges.json.gz.")
     parser.add_argument("--map", default=None)
     parser.add_argument("--out", default=OUT)
+    parser.add_argument("--front-stairs", default=None, help="the placed ways of every space's front room and entrance entered up or down, "
+                        "with no land (default: front_stairs.json beside --out)")
     parser.add_argument("--people", default=None, help="the people step's record (default: the producer's, data/world/people.json)")
     parser.add_argument("--report", default=None, help="the producer's report file")
     parser.add_argument("--store", default=None, help="the piece store (default: store_path(), MUME_BAKE_STORE)")
@@ -355,7 +379,7 @@ def main(argv=None):
     map_path = a.map or paths.map_path()
     store = Store(a.store or store_path())
     try:
-        run_step(store, map_path, a.out, options={"people": a.people, "report": a.report}, readings=a.readings, ingest=not a.no_ingest)
+        run_step(store, map_path, a.out, options={"people": a.people, "report": a.report, "front_stairs": a.front_stairs}, readings=a.readings, ingest=not a.no_ingest)
     except ProducerFailed as failed:
         print("edges: %s; nothing put, no file written" % failed, file=sys.stderr)
         return failed.code

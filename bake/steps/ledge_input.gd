@@ -24,16 +24,18 @@ func _initialize() -> void:
 		push_error(laid.error)
 		quit(1)
 		return
-	var ledges: Array = courses(laid.catalogue, laid.overlay)
+	quit(0 if write(laid.catalogue, laid.overlay, map_path, out) else 1)
+
+static func write(catalogue: MapCatalogue, overlay: MapOverlay, map_path: String, out: String) -> bool:
+	var ledges: Array = courses(catalogue, overlay)
 	var file := FileAccess.open(out, FileAccess.WRITE)
 	if file == null:
 		push_error("ledge_input: cannot write %s" % out)
-		quit(1)
-		return
+		return false
 	file.store_string(JSON.stringify({"schema": 1, "tool": "bake/steps/ledge_input.gd", "map": map_path, "ledges": ledges}, "", false))
 	file.close()
 	print("ledge_input: %d ledges written to %s" % [ledges.size(), out])
-	quit(0)
+	return true
 
 ## Every ledge's [{"rooms": [a, b], "course": [[x, y, z], ...]}], each pair once, in the rooms' order.
 static func courses(catalogue: MapCatalogue, overlay: MapOverlay) -> Array:

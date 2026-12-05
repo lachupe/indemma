@@ -257,6 +257,8 @@ def bake(argv, made):
     parser.add_argument("--edges", default=os.path.join(PROJECT, "data", "world", "edges.json.gz"), metavar="FILE", help="what `tools/edges_bake.sh` wrote: the edge table the coarse bodies read (bake/coarse_bodies.py)")
     parser.add_argument("--people", default=os.path.join(PROJECT, "data", "world", "people.json"), metavar="FILE", help="what the release's people step "
                         "(`python3 -m bake.transform_people`, O1, ADR 0256) wrote: who built each room, shipped as OUT/people.json")
+    parser.add_argument("--front-stairs", default=None, metavar="FILE", help="what the edge step wrote with no land: the placed ways of every space's "
+                        "front room and entrance entered up or down, shipped as OUT/front_stairs.json (default: beside --edges)")
     parser.add_argument("--ledges", default=None, metavar="FILE", help="what `bake/steps/ledge_input.gd` wrote: the ledges' courses, for the notch the "
                         "surface cuts under each lane (surface_bake.notch_ledges())")
     parser.add_argument("--ways", default=None, metavar="FILE", help="what `bake/steps/bake_ways.gd` wrote: the way records (FIX.795), fitted on the "
@@ -319,6 +321,7 @@ def bake(argv, made):
     parser.add_argument("--status", nargs="?", const=os.path.join(PROJECT, "data", "world"), default=None, metavar="DIR",
                         help="only say whether DIR's bake (default data/world) is fresh (bake/stale.py; --map holds the map too). Exit 0 fresh, 1 stale")
     args = parser.parse_args(argv)
+    args.front_stairs = args.front_stairs or os.path.join(os.path.dirname(os.path.abspath(args.edges)), "front_stairs.json")
     if args.status:
         result = stale.status(args.status, {"map": args.map} if "--map" in (sys.argv[1:] if argv is None else argv) else None)
         print("bake %s: %s" % (args.status, result["reason"]))
@@ -339,6 +342,7 @@ def bake(argv, made):
     if not args.story_shifts_only: log("  land objects: %s" % land_compile.compile_into(args.map, args.out, args.settle, args.spaces, args.found, args.allow_stale_bake))   # FEAT.226: for bake/landform_field.py
     if not args.story_shifts_only:
         hold_people(args)
+        hold_front_stairs(args)
     if args.from_stage:
         return bake_from(args, argv, made)
     if args.story_passes > 1 and not args.no_story:
@@ -383,6 +387,20 @@ def hold_people(args):
     if os.path.realpath(args.people) != os.path.realpath(os.path.join(args.out, folk.PEOPLE_FILE)):
         shutil.copyfile(args.people, os.path.join(args.out, folk.PEOPLE_FILE))
     log("  people: %d rooms, the people step's (%s)" % (len(people.get("people") or {}), args.people))
+
+
+def hold_front_stairs(args):
+    """The edge step's front stairs (FrontStairs, no land) copied into OUT as they are: every load with land there seats a space entered
+    up or down and draws its stair from them. None given: OUT holds none."""
+    shipped = os.path.join(args.out, "front_stairs.json")
+    if os.path.realpath(args.front_stairs) == os.path.realpath(shipped):
+        return
+    if os.path.exists(args.front_stairs):
+        shutil.copyfile(args.front_stairs, shipped)
+        log("  front stairs: %s" % args.front_stairs)
+    elif os.path.exists(shipped):
+        os.remove(shipped)
+        log("  front stairs: none at %s; OUT holds none" % args.front_stairs)
 
 
 def manifest_arguments(args):
