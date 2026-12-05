@@ -33,7 +33,19 @@ class NoRoomKey(ValueError):
     """A map id of the table that has no room key on the map (D5: the step stops, never a bare-id key)."""
 
 
+def one_room_a_key(keys):
+    """Two map ids on one room key (a server id twice on a map) would make the export write one room's ids for the other's pieces: stop."""
+    if len(set(keys.values())) != len(keys):
+        seen, twice = {}, []
+        for i, k in sorted(keys.items(), key=lambda kv: str(kv[0])):
+            if k in seen:
+                twice.append("%s (%s, %s)" % (k, seen[k], i))
+            seen[k] = i
+        raise NoRoomKey("edge table: %d room keys name two map ids: %s" % (len(twice), ", ".join(twice[:5])))
+
+
 def _key_of(keys):
+    one_room_a_key(keys)
     by_id = {str(i): k for i, k in keys.items()}
 
     def K(room):
@@ -98,6 +110,7 @@ def split(table, keys):
 
 def table_of(pieces, keys):
     """The table (a dict) from its pieces: the inverse of split()."""
+    one_room_a_key(keys)
     ids = {k: str(i) for i, k in keys.items()}
 
     def room_of(key):

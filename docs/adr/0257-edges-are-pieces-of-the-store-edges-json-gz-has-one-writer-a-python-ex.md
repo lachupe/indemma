@@ -35,7 +35,7 @@ reach breaking on run order and on untracked inputs; FIX.924-928 are about to ch
 - **D6** The kit facts stay inside the edge record (no kind of their own yet).
 - **D7** The edges' order is one piece (`edge_table/order`), not a number in each edge (one insertion would change every later edge).
 - **D8** The door patch is a difference of two tables, not a reach: tools/door_rebake.sh runs the producer whole with the hand
-  overlay, bake/edge_patch.py gives every face whose edge or door differs from the kept file (coarse marks ignored). Exact by
+  overlay, bake/edge_patch.py marks the emit as the land bake marks the kept file (the gem fronts, bake/gem_fronts.py apply(); Fable's review of slice 2, F1) and gives every face whose edge or door differs from the kept file (the coarse marks ignored, coarse_bodies.MARKS). Exact by
   construction, also when a room moved. It does not touch the store. The patch's `base` (sha256 of the kept file) stays: it is the
   client's check, not a map hash (FIX.936 later). Kept, not deleted: the props editor's save still calls it (DoorRebake from
   OverlayDocument); only the geometry editor was retired (FEAT.364). Cost: about 4 minutes instead of 2.3.
@@ -60,7 +60,8 @@ runs changes (slice 1's F1). The per-piece compare still gives the exact change 
 the sides() pass are separated (the producer now prints its parts' times) and space ids are stable.
 
 ## Consequences
-- The step's output is byte-equal to the producer's own file (tools/edges_proof.py, proof 1); each bake pays the ingest and the put
+- The step's output is byte-equal to the producer's own file (tools/edges_proof.py, proof 1 at commit B) and checks it every run:
+  join(split(emit)) must be the emit's bytes, else the step stops. Two map ids on one room key stop it too; each bake pays the ingest and the put
   of about 125,000 pieces (about 45 s cold, less when few change) and the store grows by the table (about 0.5 GB a checkout).
 - The door re-bake takes the whole edge step (about 4 minutes instead of 2.3) and is exact where a room moved.
 - A preview of an edge change runs the whole step (no `--rooms`).

@@ -56,6 +56,11 @@ one slot, 4 runs at B, 3 at C). Then the whole Python suite vs origin/main; quic
 - worker decides: the forbid allows bake/coarse_bodies.py as a whole (extras() and carry() share one writer, write_marked()).
 - worker decides: preview_bake.sh `--area` keeps naming the capture's rooms; `--rooms` is refused with one line.
 - worker decides: the producer prints its parts' times on its last line (load, table, facts, checks): plan section 9 (3).
+- Fable's review of slice 2 (storage bake-model/FABLE-REVIEW-S2.md): F1 the door patch treated the land bake's gem marks as
+  differences (42 faces, 21 gem ways on every patch against the kept file): edge_patch now marks the emit with gem_fronts.apply()
+  (the owner) and ignores coarse_bodies.MARKS only (imported, no copy); `--map` is required. S1 tools/edges_proof.py has no proof 1
+  (the old --out is gone; default 2,3,4). S2 two map ids on one room key stop split/join. S3 the step checks join(split(emit)) ==
+  the emit's bytes every run (NotTheEmit, exit 1).
 - Evidence: storage bake-model/SLICE2-STATE.md (proof output, SHAs).
 
 ## Handoff / resume
@@ -70,5 +75,7 @@ Validation: tools/edges_proof.py (storage bake-model/edges-proof, edges-proof-C)
   with a door_sizes overlay: exit 0, patch empty (8186 has no door: its edges equal the base, as the emit with that overlay).
   tests/door_rebake_smoke.gd green (23 checks); whole Python suite 515 modules, 0 failed.
 Next action: the coordinator's quick_gate (NEEDS BAKE expected: manifest GODOT_CODE["edges"] changed) and landing bake
-Blockers / unverified: the door re-bake on a room with a door, on the real map, was not run (one more Godot run); covered by
-  door_rebake_smoke and tests/test_edge_patch.py on made-up tables.
+Review fixes (F1, S1-S3): tools/door_rebake.sh against the KEPT data/world/edges.json.gz: a no-op overlay -> empty patch (0 faces;
+  before F1 the same compare gave 42 faces, 21 gem ways); door_sizes east 0.6 on 1003 -> faces 1003:east and 1004:west only, both
+  doors 0.6, one edge (storage bake-model/edges-proof-F1). Touched Python modules green.
+Blockers / unverified: none

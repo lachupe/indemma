@@ -147,6 +147,13 @@ class EdgePiecesTest(unittest.TestCase):
         with self.assertRaises(ep.NoRoomKey):
             ep.split(table, KEYS)
 
+    def test_two_map_ids_on_one_room_key_stop(self):
+        keys = {**KEYS, 6: "mume:101"}                  # a server id twice on a map
+        with self.assertRaises(ep.NoRoomKey):
+            ep.split(base_table(), keys)
+        with self.assertRaises(ep.NoRoomKey):
+            ep.join(ep.split(base_table(), KEYS), keys)
+
     def test_not_the_steps_table_stops(self):
         table = base_table()
         del table["models_inside"]

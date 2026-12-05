@@ -85,14 +85,19 @@ def prepare(map_path, project, options, say=print):
     return emit
 
 
-def read_emit(path):
-    with open(path, "rb") as handle:
-        return json.loads(edge_pieces.ungz(handle.read()))
+class NotTheEmit(ValueError):
+    """join(split(emit)) is not the emit's bytes: the pieces would not give back what the producer made (the step stops)."""
 
 
 def compute(calls, tx, got):
-    """The table's pieces (edge_pieces.split()); an id with no room key raises edge_pieces.NoRoomKey (D5: the step stops)."""
-    return edge_pieces.split(read_emit(got.prepared), got.keys)
+    """The table's pieces (edge_pieces.split()); an id with no room key raises edge_pieces.NoRoomKey (D5: the step stops). The export
+    checks itself every run (FABLE-REVIEW-S2 S3): the pieces joined again must be the emit's JSON bytes, else NotTheEmit."""
+    with open(got.prepared, "rb") as handle:
+        data = edge_pieces.ungz(handle.read())
+    pieces = edge_pieces.split(json.loads(data), got.keys)
+    if edge_pieces.join(pieces, got.keys) != data:
+        raise NotTheEmit("edges: join(split(emit)) differs from the producer's emit %s" % got.prepared)
+    return pieces
 
 
 def pieces(tx):
@@ -139,7 +144,7 @@ def main(argv=None):
     except ProducerFailed as failed:
         print("edges: %s; nothing put, no file written" % failed, file=sys.stderr)
         return failed.code
-    except edge_pieces.NoRoomKey as error:
+    except (edge_pieces.NoRoomKey, NotTheEmit) as error:
         print("edges: %s; nothing put, no file written" % error, file=sys.stderr)
         return 1
     finally:

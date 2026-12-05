@@ -2,10 +2,11 @@
 """The real-map proof of the edge step on the piece store (FEAT.516, ADR 0257; SLICE2-PLAN section 6). Not a unit test: Godot runs of
 the whole map (one at a time, through the slot) and real data. Prints PROOF lines; exit 1 on any difference.
 
-    python3 tools/edges_proof.py [--work=DIR] [--proofs=1,2,3,4] [--reuse] [--map=MAP]
+    python3 tools/edges_proof.py [--work=DIR] [--proofs=2,3,4] [--reuse] [--map=MAP]
 
-1. cold == today: the producer's own file (bake_edges.gd --out, while it exists) and the step into an empty store; equal on the
-   decompressed bytes, the .gz compared and reported (D9).
+Every run starts with the step itself into an empty store (the bake's command, its producer included). Proof 1 (cold == the producer's
+own --out, byte for byte) ran at FEAT.516's commit B, while that writer existed; the step now checks it every run itself
+(transform_edges.compute(): join(split(emit)) == the emit's bytes, else the step stops).
 2. moved room: room 11998 one cell north (coord y + 1). Incremental on a copy of the cold store == a cold store of the edited map == the
    edited map's own emit. The journal's changed pieces are reported, never asserted.
 3. words edit: the first door whose growth comes from its room's words; that sentence removed from the room's description. The emit must
@@ -171,7 +172,7 @@ def drop_sentence(room, sentence):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--work", default=os.path.join(paths.storage(), "bake-model", "edges-proof"))
-    parser.add_argument("--proofs", default="1,2,3,4")
+    parser.add_argument("--proofs", default="2,3,4")
     parser.add_argument("--reuse", action="store_true")
     parser.add_argument("--map", default=None)
     a = parser.parse_args(argv)
@@ -197,16 +198,6 @@ def main(argv=None):
         if code != 0:
             say("PROOF cold: the step failed (exit %d)" % code)
             return 1
-
-    if "1" in wanted:
-        old = os.path.join(work, "old-base.json.gz")
-        if not (a.reuse and os.path.isfile(old)):
-            code = godot(["tools/godot_slot.sh", "./run.sh", "--headless", "--script", transform_edges.PRODUCER, "--",
-                          "--map=" + base_map, "--out=" + old], os.path.join(work, "old-base.log"))
-            if code != 0:
-                say("PROOF 1: the old writer failed (exit %s)" % code)
-                return 1
-        compare("1 cold == today's full run", old, base_export, "bake_edges.gd --out vs the step into an empty store")
 
     moved_map = edited_map(base_map, os.path.join(work, "moved.xml"), move_north) if wanted & {"2", "4"} else None
     if "2" in wanted:

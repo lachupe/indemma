@@ -10,6 +10,7 @@ stops the step and a producer exit 1 or 75 stops it before the store: nothing pu
 """
 import ast
 import glob
+import json
 import os
 import re
 import shutil
@@ -129,6 +130,22 @@ class TransformEdges(unittest.TestCase):
         table["edges"].append(made.edge(9, "east", kind="closed"))
         with self.assertRaises(edge_pieces.NoRoomKey):
             run(copy, self.inputs, made.recount(table), out)
+        self.untouched(copy, out)
+
+    def test_an_emit_the_pieces_do_not_give_back_stops_the_step(self):
+        """S3: the export checks itself: join(split(emit)) must be the emit's bytes (here: the same table, other spacing)."""
+        folder = self.fresh("notemit")
+        copy, out, emit = (os.path.join(folder, n) for n in ("s.sqlite", "out.json.gz", "emit.json.gz"))
+        shutil.copy(self.store, copy)
+        with open(emit, "wb") as handle:
+            handle.write(edge_pieces.gz(json.dumps(made.edited("value")).encode("utf-8")))
+        store = Store(copy)
+        try:
+            with self.assertRaises(transform_edges.NotTheEmit):
+                transform.run(transform_edges, store, self.inputs[0], out, self.inputs[1], self.inputs[2], say=QUIET,
+                              options={"emit_from": emit})
+        finally:
+            store.close()
         self.untouched(copy, out)
 
     def test_a_producer_exit_stops_before_the_store(self):

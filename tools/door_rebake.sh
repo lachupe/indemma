@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The door re-bake of a hand edit (FEAT.207 step 3; the user, 2026-11-09: a hand door edit re-bakes the touched doors at once, so the
 # editor shows the baked look, never a client guess). Runs the edge step's producer (bake/steps/bake_edges.gd) whole, through a Godot
-# slot, with the hand edit's overlay laid over the shipped layers (--overlay), into a scratch file; then bake/edge_patch.py writes the
+# slot, with the hand edit's overlay laid over the shipped layers (--overlay), into a scratch file; then bake/edge_patch.py marks it as the land bake marks the kept file (gem fronts) and writes the
 # patch: every face whose edge or door differs from the kept edges file (--base, data/world/edges.json.gz by default; its coarse marks
 # ignored), so it is exact by construction, also where a room moved (FEAT.516, ADR 0257 D8: a difference of two tables, no declared
 # reach). The patch goes to the machine's local layer (EdgeWays.PATCH_PATH, user://door_patch.json by default: never data/world), which
@@ -43,7 +43,7 @@ fi
 emit="$SCRATCH/edge_emit/door-$$.json.gz"
 cmd=(tools/godot_slot.sh ./run.sh --headless --script bake/steps/bake_edges.gd -- "--map=$map" "--emit=$emit")
 [[ -z "$overlay" ]] || cmd+=("--overlay=$overlay")
-cmd_patch=(python3 -m bake.edge_patch "$base" "$emit" "$patch" "--rooms=$rooms")
+cmd_patch=(python3 -m bake.edge_patch "$base" "$emit" "$patch" "--rooms=$rooms" "--map=$map")
 if (( dry )); then printf '%s\n' "${cmd[*]}" "${cmd_patch[*]}"; exit 0; fi
 [[ -f "$map" ]] || { echo "door_rebake.sh: no map at '$map' (--map=...)" >&2; exit 2; }
 [[ -z "$overlay" || -f "$overlay" ]] || { echo "door_rebake.sh: no overlay at $overlay" >&2; exit 2; }
