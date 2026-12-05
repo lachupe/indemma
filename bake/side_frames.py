@@ -670,7 +670,8 @@ def lay_storeys(base, common, jobs, memo=None):
         from bake import side_keys
         keyed = {job_key(job): job for job in jobs}
         common_view = side_keys.canon({"base": {k: v for k, v in base.items() if k != "rooms"}, "facts": base.get("rooms")})       # a model's size: memo.models_changed()
-        got = memo.by_view("frame_storeys", {k: storey_view(shared, job) for k, job in keyed.items()},
+        frames = {}      # a frame's part of its storeys' views, made once a frame (a city's hundreds of rooms in each of its storeys)
+        got = memo.by_view("frame_storeys", {k: storey_view(shared, job, frames) for k, job in keyed.items()},
                            compute_many=lambda keys: dict(zip(keys, compute([keyed[k] for k in keys]))), common=common_view)
         packed = [got[job_key(job)] for job in jobs]
     results = []
@@ -687,17 +688,22 @@ def job_key(job):
     return "%s|%s|%s" % (fid, storey, deck)
 
 
-def storey_view(shared, job):
-    """What lay_storey() reads of one job beyond the base (lay_storeys()' common view): its frame's rows, the map's rooms of the job, its deck,
-    the frame's models and land, the edges of the frame's rooms, and the land pass's city keys naming one of the frame's rooms."""
+def storey_view(shared, job, frames=None):
+    """What lay_storey() reads of one job beyond the base (lay_storeys()' common view): its frame's rows, the edges of the frame's rooms, the
+    frame's models and land and the land pass's city keys naming one of the frame's rooms (the frame's part, made once a frame in `frames`),
+    and the job's rooms, storey and deck."""
     from bake import side_keys
     fid, storey, deck, rids = job
-    rows = shared["rooms"][fid]
-    land = (shared.get("lands") or {}).get(fid)
-    named = lambda k: any(half.split(":")[0] in rows for half in str(k).split("|"))
-    return side_keys.canon({"rows": rows, "rids": list(rids), "storey": storey, "deck": deck, "models": shared["models"][fid],
-                            "edges": {rid: shared["edges_of"].get(rid, []) for rid in sorted(rows)}, "land": land,
-                            "city": sorted(k for k in shared["city"] if named(k)), "own": None if shared["own"] is None else sorted(k for k in shared["own"] if named(k))})
+    if frames is None or fid not in frames:
+        rows = shared["rooms"][fid]
+        named = lambda k: any(half.split(":")[0] in rows for half in str(k).split("|"))
+        part = side_keys.canon({"rows": rows, "models": shared["models"][fid], "edges": {rid: shared["edges_of"].get(rid, []) for rid in sorted(rows)},
+                                "land": (shared.get("lands") or {}).get(fid), "city": sorted(k for k in shared["city"] if named(k)),
+                                "own": None if shared["own"] is None else sorted(k for k in shared["own"] if named(k))})
+        if frames is None:
+            frames = {}
+        frames[fid] = part
+    return frames[fid] + b"|" + side_keys.canon({"rids": list(rids), "storey": storey, "deck": deck})
 
 
 def _storey_job(shared, job):
