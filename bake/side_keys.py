@@ -38,6 +38,7 @@ from bake.dirty import ALL, Dirty
 VIEW, FIRST, PLAN, LAID = "side_view", "side_first", "side_plan", "side_laid"
 K_KEY, K_LAND, K_WORLD, K_GLOBAL = "side_view:key", "side_view:land", "side_view:world", "side_view:global"
 K_FIRST, K_GIVEN, K_LAID = "side_first:cand", "side_plan:given", "side_laid:cand"
+MODELS, K_MODELS = "side_models", "side_models:read"       # the model files a run read (finish()), read again by the next (models_view())
 VIEW_KINDS = (K_KEY, K_LAND, K_WORLD, K_GLOBAL)
 TILE_POINTS = 32           # a land tile: 32 x 32 points of height_fine (4 x 4 cells at 8 points a cell)
 WORLD_CELLS = 4            # a world tile: 4 x 4 cells (side_pieces.TILE units)
@@ -241,6 +242,7 @@ class Memo:
         self.report = {"computed_first": 0, "kept_first": 0, "computed_laid": 0, "kept_laid": 0, "dirty_by": {}, "global_tables": []}
         self.dirty = None
         self.deps = {}
+        self._models = None
 
     # .......................................................................................................... side_view
     def view(self, c, sp):
@@ -251,7 +253,8 @@ class Memo:
         extra = {"found.aloft": set(cn.aloft_rooms()), "found.model_sides": set(sb.model_sides()), "kit_table": [dict(sk.TABLE)]}      # the kit table: global
         wtiles, glob, names = world_pieces(world, extra)
         glob = pack(canon({"tables": glob, "box": [ground.west, ground.north, ground.wide, ground.deep, ground.per],
-                      "shape": list(ground.fine.shape), "cuts": ground.cuts is not None, "sheet": ground.sheet is not None}))
+                      "shape": list(ground.fine.shape), "cuts": ground.cuts is not None, "sheet": ground.sheet is not None,
+                           "models": self.models_view().decode("utf-8")}))
         self.report["global_tables"] = names
         keys = {}
         for k in sorted(c.geos):
@@ -376,11 +379,13 @@ class Memo:
         return out
 
     # ............................................................................................... any call by its view
-    def by_view(self, step, views, compute):
-        """{key: compute(key)} for every key of `views` ({key: the canon() of what compute(key) reads}): computed again where its view
-        changed (step `step`_view's kind `step`_view:in, read by step `step`, whose kind `step`:out holds the pickled values). The
-        frames' land (frame_land.make_all()) runs through this: each frame's make() on its own arguments."""
+    def by_view(self, step, views, compute=None, compute_many=None, common=None):
+        """{key: value} for every key of `views` ({key: the canon() of what the call for `key` reads}): computed again where its view changed
+        (step `step`_view's kind `step`_view:in, read by step `step`, whose kind `step`:out holds the pickled values), every key where
+        `common` (the bytes of what every call reads) changed. `compute(key)` one at a time, or `compute_many([keys])` -> {key: value} (a
+        pool). The frames' land (frame_land.make_all()) and the frames' storeys (side_frames.lay_storeys()) run through this."""
         vstep, vkind, okind = step + "_view", step + "_view:in", step + ":out"
+        ckind = step + "_view:common"
         v = Dirty(vstep, [], store=self.store, code=self.code)
         try:
             old = set(v.all_bytes(vkind))
@@ -388,29 +393,56 @@ class Memo:
                 v.put(vkind, k, pack(views[k]))
             for k in sorted(old - set(views)):
                 v.remove(vkind, k)
+            v.put(ckind, "", pack(common or b""))
             v.done()
         finally:
             v.close()
-        d = Dirty(step, [vkind], store=self.store, code=self.code)
+        d = Dirty(step, [vkind, ckind], store=self.store, code=self.code)
         try:
-            moved = d.keys(vkind)
-            dirty = set(views) if moved is ALL else set(moved)
+            moved, moved_common = d.keys(vkind), d.keys(ckind)
+            dirty = set(views) if moved is ALL or moved_common else set(moved)
             kept = d.all_bytes(okind)
-            out, n = {}, 0
+            todo = [k for k in sorted(views) if k in dirty or k not in kept]
+            if compute_many is not None:
+                fresh = compute_many(todo) if todo else {}
+            else:
+                fresh = {k: compute(k) for k in todo}
+            out = {}
             for k in sorted(views):
-                data = kept.get(k) if k not in dirty else None
-                if data is None:
-                    data = pack(pickle.dumps(compute(k), protocol=PICKLE))
+                if k in fresh:
+                    data = pack(pickle.dumps(fresh[k], protocol=PICKLE))
                     d.put(okind, k, data)
-                    n += 1
+                else:
+                    data = kept[k]
                 out[k] = pickle.loads(unpack(data))
             for k in sorted(set(kept) - set(views)):
                 d.remove(okind, k)
             d.done()
         finally:
             d.close()
-        self.report.setdefault("by_view", {})[step] = "%d computed, %d from the store" % (n, len(views) - n)
+        self.report.setdefault("by_view", {})[step] = "%d computed, %d from the store" % (len(todo), len(views) - len(todo))
         return out
+
+    # ........................................................................................................ model sizes
+    def models_view(self):
+        """The sizes of every model file the last run read (side_kits.box(), side_small.model_size()), read again now: a changed .glb changes
+        this view (every key, every storey). The list is the last run's (finish())."""
+        if self._models is None:
+            from bake import side_kits as sk, side_small as sm
+            row = self.store.db.execute("SELECT value FROM piece WHERE kind=? AND key=''", (K_MODELS,)).fetchone()
+            files = json.loads(unpack(row[0])) if row else {"boxes": [], "sizes": []}
+            self._models = canon({"boxes": {f: sk.box(f) for f in files["boxes"]}, "sizes": {f: sm.model_size(f) for f in files["sizes"]}})
+        return self._models
+
+    def finish(self):
+        """Puts the list of model files this run read (step side_models), for the next run's models_view()."""
+        from bake import side_kits as sk, side_small as sm
+        d = Dirty(MODELS, [], store=self.store, code=self.code)
+        try:
+            d.put(K_MODELS, "", pack(canon({"boxes": sorted(sk._BOXES), "sizes": sorted(sm._BOUNDS)})))
+            d.done()
+        finally:
+            d.close()
 
     def report_line(self):
         r = self.report

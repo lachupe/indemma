@@ -300,6 +300,8 @@ def along_dist(cells, px, py, qx, qy, margin=MARGIN):
     that meets the city only at a corner, or runs away from it, is inf."""
     best = math.inf
     eps = 1e-6
+    if isinstance(cells, (set, frozenset)) and len(cells) > 16:      # only the cells within reach can be along it: those, not every footprint cell
+        cells = cells_within(cells, px, py, qx, qy, margin)
     for cx, cy in cells:
         x0, x1, y0, y1 = cx * CELL - CELL / 2, cx * CELL + CELL / 2, cy * CELL - CELL / 2, cy * CELL + CELL / 2
         if abs(py - qy) < eps:          # an east-west side: along the square's south or north side
@@ -309,6 +311,17 @@ def along_dist(cells, px, py, qx, qy, margin=MARGIN):
             if min(py, qy) < y1 - eps and max(py, qy) > y0 + eps:
                 best = min(best, abs(px - x0), abs(px - x1))
     return best if best <= margin else math.inf
+
+
+def cells_within(cells, px, py, qx, qy, margin):
+    """The cells of `cells` whose square (CELL wide about the cell's number times CELL) comes within `margin` of the box of side (p, q): the
+    only ones along_dist() can find along it, so the same answer as all of them."""
+    reach = margin + CELL
+    i0, i1 = int(math.floor((min(px, qx) - reach) / CELL)), int(math.ceil((max(px, qx) + reach) / CELL))
+    j0, j1 = int(math.floor((min(py, qy) - reach) / CELL)), int(math.ceil((max(py, qy) + reach) / CELL))
+    if (i1 - i0 + 1) * (j1 - j0 + 1) > len(cells):
+        return cells
+    return [(i, j) for i in range(i0, i1 + 1) for j in range(j0, j1 + 1) if (i, j) in cells]
 
 
 def near_keys(world, edges, margin=MARGIN):

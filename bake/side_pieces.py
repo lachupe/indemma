@@ -1463,7 +1463,7 @@ def verify(result, world, edges, doc, ground):
             why = side_land.class_reason(edge_of.get(key) or {})          # P1.8: a swum join or a way into a plate is not the land's to walk
             warn["T3_land_steep" + ("_exempt_" + why if why else "")] += 1
     for b in result.get("bridges", ()):                                     # T9: nothing taller than 0.2 on a bridge's deck or in its way at either end
-        near_i = [i for i in range(len(ps)) if abs(c["x"][i] - b["cx"]) < b["hl"] + 4.0 and abs(c["y"][i] - b["cy"]) < b["hl"] + 4.0]
+        near_i = np.nonzero((np.abs(c["x"] - b["cx"]) < b["hl"] + 4.0) & (np.abs(c["y"] - b["cy"]) < b["hl"] + 4.0))[0].tolist() if len(ps) else []      # the pieces near the bridge (one array test, not a loop over every piece)
         if near_i:
             idx = np.array(near_i)
             hits = chk.corridor_hits(c["x"][idx], c["y"][idx], c["wr"][idx], c["h"][idx], c["z"][idx], ground.at, b["cx"], b["cy"], b["ax"], b["ay"], b["hw"],
@@ -1810,6 +1810,8 @@ def stage(map_path, out_dir, overlays_dir, frames_to=None, book=None, memo=None)
     result["held"].update(sf.held_rows(result, framed, edges, dropped, sf.ringed_sides(table)))      # every side and way the bake decided has a header row
     result["listing"] = sf.listing_of(result, framed, edges, doc, sf.ringed_sides(table))          # T0's listing (S4 K2): reported, not failing yet
     result["receipts"] = hand_lines(result, framed, overlays_dir, hand_receipts.new_book() if book is None else book)
+    if memo is not None:
+        memo.finish()       # the model files this run read: the next run's view of their sizes (bake/side_keys.py)
     return result, framed, whole_report(result, framed, table)
 
 

@@ -345,18 +345,20 @@ def side_leaf(table, edge, room, side) -> str:
     return str(door.get("leaf_said") or door.get("leaf") or "")
 
 
-def frame_rooms(table, rows, names, pilot, forms=None, chambers=None) -> dict:
+def frame_rooms(table, rows, names, pilot, forms=None, chambers=None, mine=None) -> dict:
     """{room: Room} of one frame's rows with their kit and owner (who draws them): the owner's form (MasonryRule's, bake/masonry.py: `forms`
     a callable room id -> "natural" | "rough" | "finished" | "built", the store map's record unless given; `chambers` a callable room id ->
     whether it is hollowed as a chamber, MasonryRule.chamber()'s record), over it the pilot's finishes (a hand's), and the shell's own geometry: a built room holding a cave room's spot, hold_with_the_hall(), a fall's bottom room. The one rule the
-    shell (load()) and the frame's land (bake/frame_land.py shelled()) read."""
+    shell (load()) and the frame's land (bake/frame_land.py shelled()) read. `mine`: the table's edges of `rows` in its order, when the
+    caller has them (edges_of_rows())."""
     if forms is None or chambers is None:
         from bake import masonry
         forms = forms or masonry.forms()
         chambers = chambers or masonry.chambers()
     finish = {k: f for f in FINISHES for k in pilot.get("finish", {}).get(f, [])}
     shapes = pilot.get("shape", {})
-    mine = [e for e in table["edges"] if e.get("a") in rows or e.get("b") in rows]
+    if mine is None:      # the table's edges of these rows, in the table's order (edges_of_rows() gives them without the scan)
+        mine = [e for e in table["edges"] if e.get("a") in rows or e.get("b") in rows]
     kits = collections.defaultdict(collections.Counter)
     for e in mine:
         for s in "ab":
@@ -381,6 +383,21 @@ def frame_rooms(table, rows, names, pilot, forms=None, chambers=None) -> dict:
         if "DEATHTRAP" in str(said.get("loadflags", "")) and falls.is_fall(said.get("name", ""), said.get("desc", "")):
             room.owner = "built"
     return rooms
+
+
+def edges_by_room(table):
+    """{room: [index into table["edges"]]} of every edge's faces: edges_of_rows()'s index, built once for many frames."""
+    out = collections.defaultdict(list)
+    for i, e in enumerate(table.get("edges") or ()):
+        for f in ("a", "b"):
+            if e.get(f) is not None:
+                out[e[f]].append(i)
+    return out
+
+
+def edges_of_rows(table, index, rows):
+    """The table's edges of `rows` in the table's order (frame_rooms()'s `mine`), from edges_by_room()'s `index`."""
+    return [table["edges"][i] for i in sorted({i for rid in rows for i in index.get(rid, ())})]
 
 
 SIDES = ("west", "north", "east", "south")     # Grid.SIDES: the order of a frame row's wall letters (frame_geometry.gd)
