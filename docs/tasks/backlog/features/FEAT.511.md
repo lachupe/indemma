@@ -1,11 +1,14 @@
 ---
 id: "FEAT.511"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+landed: "f4e0167c1432 2026-12-05"
+stage: "shots"
+stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.511 — Release download parts of about 100 MB, and files of the same bytes uploaded once
