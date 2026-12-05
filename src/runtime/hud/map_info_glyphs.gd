@@ -188,7 +188,7 @@ static func tinted(ground: Color, kind: StringName, ink: Callable) -> Color:
 
 ## A room's dark / no-ride / no-sundeath mark over its square `box`; `ground` is the square's own colour, which the
 ## room-tint set multiplies by the tint instead of laying a translucent rectangle over it.
-static func draw_room_mark(canvas: CanvasItem, box: Rect2, kind: StringName, which: RoomSet, ink: Callable, ground: Color = Color.WHITE) -> void:
+static func draw_room_mark(canvas: CanvasItem, box: Rect2, kind: StringName, which: RoomSet, ink: Callable, ground: Color) -> void:
 	var side: float = box.size.x
 	match which:
 		RoomSet.ROOM_TINT:
