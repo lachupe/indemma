@@ -80,6 +80,10 @@ const LINEAGE_SHARE: float = 0.75
 ## How this map stands against LINEAGE_FILE (check_lineage()): "same", "other" or "unchecked" (no record, a map built room
 ## by room, or too few anchors in it); and why. The shipped data's `mm:` keys name rooms only on "same" (room_of_key()).
 var lineage_state: String = "unchecked"
+## The corrections table's rows this map did not take (ExitRule.correct(), FIX.927): a row whose exit is not as it expects.
+var correction_reports: Array[String] = []
+## The corrections table load_xml() applies (ExitRule.CORRECTIONS; a test's fixture sets its own before the load).
+var corrections_path: String = ExitRule.CORRECTIONS
 var lineage_why: String = ""
 ## Every stored key room_of_key() was asked and could not resolve here, with why: a hand line on it applies to nothing.
 ## The first UNRESOLVED_TOLD are also pushed as warnings (FIX.915: never silent); tests/hand_edits_hold_smoke.gd fails
@@ -220,7 +224,7 @@ func _init() -> void:
 const SHARED_WITH_SIBLING: Array[String] = ["rooms", "server_ids", "cells", "source_path", "source_hash", "xml_version",
 	"warnings", "load_ms", "markers", "mob_marks", "fingerprints_carried", "fingerprint_census", "_fingerprints", "_keys",
 	"_keys_for", "_by_fingerprint", "_by_fingerprint_for", "_fingerprint_lock", "rule_settings", "lineage_state",
-	"lineage_why", "unresolved_keys"]
+	"lineage_why", "unresolved_keys", "correction_reports"]
 
 ## Another catalogue of the same map, read once: the rooms and what was read with them shared, with a layout, a
 ## Discovery policy and a maze rule of its own. For laying one map out several ways without parsing the file for each
@@ -262,13 +266,15 @@ func load_xml(path: String, counter: Callable = Callable(), parallel: bool = tru
 		if reading.end != ERR_FILE_EOF or not reading.stack.is_empty() or not reading.closed_map or rooms.is_empty():
 			return fail("Incomplete or malformed map XML")
 	place_mob_marks()
-	# A door needs both faces of a two-way side, a one-way's its own (FIX.928): ExitRule's, once over the whole map.
-	ExitRule.finish_doors(rooms)
 	if not hashed:
 		source_hash = FileAccess.get_sha256(path)
 	# The keys of the rooms without a MUME id, here on the loader thread: about 80 ms for the 2,611 of adra.xml.
 	index_fingerprints()
 	check_lineage()
+	# The map's exits as the corrections table has them (FIX.927, ExitRule.correct()), keyed as the shipped data is (an `mm:` key only on
+	# a map of its lineage); then a door needs both faces of a two-way side, a one-way's its own (FIX.928), once over the whole map.
+	correction_reports = ExitRule.correct(rooms, ExitRule.read_corrections(corrections_path), corrected_room)
+	ExitRule.finish_doors(rooms)
 	load_ms = Time.get_ticks_msec() - started
 	return true
 
@@ -845,6 +851,16 @@ func told_fingerprint(id: String) -> String:
 ## binds only where check_lineage() found this map of that lineage ("same"); on a map of another lineage or an unchecked
 ## one (a test's made-up map: its rooms 3 and 4 are not the Blue Mountains' mm:3 and mm:4) it names nothing. An OWN key (a
 ## file of this map itself: a test's own layers, a user's file) binds to this map's room of that id whatever its lineage.
+## The room the corrections table's RoomKey `key` names here, "" for none (quiet: a row of another map is passed over, never an
+## unresolved key). `mume:` by server id; `mm:` only on a map of the shipped lineage (room_of_key()'s SHIPPED rule).
+func corrected_room(key: String) -> String:
+	if key.begins_with(RoomKey.SERVER_PREFIX):
+		return str(server_ids.get(key.trim_prefix(RoomKey.SERVER_PREFIX), ""))
+	if key.begins_with(LINEAGE_PREFIX) and lineage_state == "same":
+		var id: String = key.trim_prefix(LINEAGE_PREFIX)
+		return id if rooms.has(id) else ""
+	return ""
+
 func room_of_key(key: String, source: RoomKey.Source = RoomKey.Source.SHIPPED) -> String:
 	if key.begins_with(RoomKey.SERVER_PREFIX):
 		var served: String = str(server_ids.get(key.trim_prefix(RoomKey.SERVER_PREFIX), ""))

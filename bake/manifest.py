@@ -64,6 +64,8 @@ from bake import common  # noqa: E402
 INPUTS = {
     "data/world/bake.json": "read",                       # the recipe
     "data/overlays/found.json": "read",                   # the spaces' `bake` section and header, summed by what the bake reads
+    "data/overlays/exit_corrections.json": "read",        # FIX.927: the map's exits as corrected (bake/mapxml.py corrected_exits(); the Godot
+                                                           # steps' MapCatalogue.load_xml()): every stage that reads exits, from the start, as the map
                                                            # (PART_SUMS: bake/spaces.py found_read())
     "data/vocab/step_words.json": "read",                  # bake/vocab.py, read when bake/story.py and planes_faces.py are imported
     "data/vocab/terrain_kinds.json": "read",               # bake/vocab.py (bake/common.py WATER_TERRAINS, at import)

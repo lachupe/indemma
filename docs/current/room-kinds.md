@@ -40,7 +40,7 @@ Sources of the models side: things records (data/things/{building,module,prop}, 
   `door_leaves`, `door_sizes`, `masonry` (5), `materials` (8, culture), `house_model` (258 rooms) / `house_inside` / `house_apart` / `house_under` /
   `house_join` (spaces), `way_models` (13: ruined_catacomb_entrance, moria_marble_stair, stair_flight_sandstone), `ways` (ladder/stairs), `climb` (8),
   `suppress` (8: hut, archway, house, windmill), `place` (13, props), `hand` (14 prop/piece lines), `sky` (15), `lamp`, `looks_out` (4),
-  `no_exits` (2), `built_floor` (1), `road_style` (5), `vegetation` (9), `ground_cover` (1), `path_course` (2), `culture` (4); spaces: `family`
+  `built_floor` (1), `road_style` (5), `vegetation` (9), `ground_cover` (1), `path_course` (2), `culture` (4); spaces: `family`
   (legend 172, house 30, cave 25, stack 24, village 23, patch 17, tower 6, ship 4...), `display` (instance 536 / miniature 56), `model` (171),
   `stairwell_model` (17), `town_gate`, `earthworks`, `model_ruins`, `footing`. Other files: sides_hand.json (38 course lines: cliff 10, rock 7,
   growth 6, slope 3, rapids 2, chasm, ruin, fence, reeds, hedge, shore), sea_sides_hand.json (32), land_hand.json, rivers_hand.json (21 courses),

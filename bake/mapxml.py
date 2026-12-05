@@ -90,7 +90,33 @@ def rooms_of(path):
     return _PARSED[key]
 
 
-def hidden_ways(rooms):
+def corrected_exits(path):
+    """The map's exits as corrected (FIX.927): (exits_of {room id: [(direction, [to], [raw flags])]} without the dropped and transferred
+    exits, {room id: [transfer rows]}, {(room id, direction)} faces kept as doors, [report]), the table's rows applied by
+    exit_rule.corrections() with this map's keys (bake/keys.py resolver(): `mume:` by server id, `mm:` only on a map of the
+    shipped lineage). Made once a parse. read_map() and bake/ingest.py ask it: the one corrected-exits step of the bake."""
+    from bake import exit_rule, keys
+    parsed = rooms_of(path)
+    cache = _CORRECTED.get(id(parsed))
+    if cache is not None and cache[0] is parsed:
+        return cache[1]
+    raw = {r.id: [(e.dir, list(e.to), list(e.flags)) for e in r.exits] for r in parsed}
+    resolve = keys.resolver({int(r.id): {"server": r.server} for r in parsed if str(r.id).isdigit()})
+
+    def room_of(key):
+        found = resolve(key)
+        return None if found is None else str(found)
+    actions, reports = exit_rule.corrections(exit_rule.read_corrections(), raw, room_of)
+    exits, transfers, kept = exit_rule.corrected(raw, actions)
+    _CORRECTED.clear()
+    _CORRECTED[id(parsed)] = (parsed, (exits, transfers, kept, reports))
+    return exits, transfers, kept, reports
+
+
+_CORRECTED = {}
+
+
+def hidden_ways(rooms, kept=frozenset()):
     """{(room id, direction)} of the HIDDEN ways among MapRooms `rooms`: an exit flagged HIDDEN (exit or door flag), and the way back of it, since
     the map often flags only one face (the crack: 8438 north, not 8439 south). The one reading of "this way is hidden" for the gems' rules.
     A HIDDEN of a DOOR that is no door (exit_rule.door_face(), FIX.928: a DOOR on one face of a two-way side, 6919 west) hides nothing."""
@@ -98,7 +124,7 @@ def hidden_ways(rooms):
     back = vocab.opposite(6)
     rooms = list(rooms)
     by_id = {r.id: r for r in rooms}
-    doors = exit_rule.door_faces({r.id: [(e.dir, list(e.to), list(e.flags)) for e in r.exits] for r in rooms})
+    doors = exit_rule.door_faces({r.id: [(e.dir, list(e.to), list(e.flags)) for e in r.exits] for r in rooms}, kept)
     out = set()
     for r in rooms:
         for e in r.exits:
@@ -119,14 +145,17 @@ def read_map(path):
     HIDDEN ways' directions (hidden_ways()) and description (the bake's view)."""
     from bake import exit_rule
     parsed = rooms_of(path)
+    # The map's exits as the corrections table has them (FIX.927), then a door needs both faces of a two-way side, a one-way's its own
+    # (FIX.928) but where the table keeps it: exit_rule's, as MapCatalogue reads it.
+    corrected, transfers, kept, _reports = corrected_exits(path)
+    exits = exit_rule.finish_doors(corrected, kept)
     hidden = {}
-    for room, direction in hidden_ways(parsed):
-        hidden.setdefault(room, []).append(direction)
-    # A door needs both faces of a two-way side, a one-way's its own (FIX.928): exit_rule's, as MapCatalogue reads it.
-    exits = exit_rule.finish_doors({r.id: [(e.dir, list(e.to), list(e.flags)) for e in r.exits] for r in parsed})
+    for room, direction in hidden_ways(parsed, kept):
+        if any(row[0] == direction for row in exits.get(room) or ()):
+            hidden.setdefault(room, []).append(direction)
     return {r.id: {
         "name": r.name, "server": r.server, "terrain": r.terrain, "x": r.x, "y": r.y, "z": r.z, "area": r.area,
-        "exits": exits[r.id], "hidden": sorted(hidden.get(r.id, ())),
+        "exits": exits[r.id], "hidden": sorted(hidden.get(r.id, ())), "transfers": transfers.get(r.id, []),
         "desc": r.desc, "sundeath": r.sundeath, "loadflags": list(r.loadflags)} for r in parsed}
 
 

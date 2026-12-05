@@ -1,0 +1,80 @@
+{
+ "_comment": "FIX.927 (ADR 0212): the corrections of the map's exits, one rule. ExitRule.correct() (MapCatalogue.load_xml() with `corrections_path` set to this file) and bake/exit_rule.py corrections()/corrected() (bake/mapxml.py) apply `rows` to exit_rule.xml as `after` says: 4 up dropped (it leads to 99, no room here: its row expects its flags alone), 2 east a transfer, 5 west's one-face DOOR kept as a door, 1 north's row reported (its flags are not as it expects), 99's passed over (no such room here).",
+ "map": "exit_rule.xml",
+ "rows": [
+  {
+   "room": "mume:9004",
+   "dir": "up",
+   "do": "drop",
+   "expect": {
+    "flags": []
+   },
+   "why": "fixture"
+  },
+  {
+   "room": "mume:9002",
+   "dir": "east",
+   "do": "transfer",
+   "expect": {
+    "to": [
+     "mume:9004"
+    ],
+    "flags": [
+     "CLIMB",
+     "ROAD",
+     "DOOR",
+     "SPECIAL",
+     "RANDOM"
+    ]
+   },
+   "why": "fixture"
+  },
+  {
+   "room": "mume:9005",
+   "dir": "west",
+   "do": "door_kept",
+   "expect": {
+    "to": [
+     "mume:9006"
+    ],
+    "flags": [
+     "DOOR"
+    ]
+   },
+   "why": "fixture"
+  },
+  {
+   "room": "mume:9001",
+   "dir": "north",
+   "do": "drop",
+   "expect": {
+    "to": [
+     "mume:9002"
+    ],
+    "flags": [
+     "ROAD"
+    ]
+   },
+   "why": "fixture: not as expected"
+  },
+  {
+   "room": "mume:9099",
+   "dir": "north",
+   "do": "drop",
+   "expect": {},
+   "why": "fixture: another map's room"
+  }
+ ],
+ "after": {
+  "dropped": [
+   "4:up"
+  ],
+  "transfers": [
+   "2:east"
+  ],
+  "doors": {
+   "5:west": true
+  },
+  "reports": 1
+ }
+}

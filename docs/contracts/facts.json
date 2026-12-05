@@ -621,6 +621,40 @@
    "state": "settled"
   },
   {
+   "id": "exit.corrections",
+   "sees": "the map's own exits as corrected by hand: data/overlays/exit_corrections.json (ADR 0256: an input as text in git), each row one exit (a RoomKey and a direction), the raw row it expects, what it does (drop: the exit is not there; transfer: a move that is no exit, drawn on no side; door_kept: a DOOR on one face kept as a door, the Thorny Brush) and why. Applied once in each language where the map is read (MapCatalogue.load_xml(); bake/mapxml.py corrected_exits() for read_map() and bake/ingest.py); a row whose exit is not as it expects is reported, never applied. FIX.927: replaces the hand layers' `no_exits` and LayoutPipeline.drop_no_exits() (GDScript only, the bake's Python never saw it)",
+   "stage": "shared rule",
+   "owner": "src/shared/map/exit_rule.gd:correct",
+   "record": "data/overlays/exit_corrections.json",
+   "readers": [
+    "src/shared/map/map_catalogue.gd",
+    "bake/mapxml.py",
+    "bake/ingest.py"
+   ],
+   "mirrors": [
+    {
+     "file": "bake/exit_rule.py",
+     "of": "src/shared/map/exit_rule.gd",
+     "parity": "tests/test_exit_rule.py"
+    }
+   ],
+   "forbid": [
+    {
+     "pattern": "no_exits",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.927 (a hand layer's exit correction in one language; a row of data/overlays/exit_corrections.json instead)"
+    }
+   ],
+   "guards": [
+    "tests/exit_rule_smoke.gd",
+    "tests/test_exit_rule.py"
+   ],
+   "drawn_check": "tests/test_exit_rule.py Corrections.test_the_shipped_table_applies_whole_on_the_shipped_map() (on the shipped map: every row of the table finds its exit as it expects, none reported)",
+   "ticket": "FIX.927",
+   "state": "settled"
+  },
+  {
    "id": "exit.record",
    "sees": "every exit of the map is exactly one way record naming its far room: a mirrored pair one record, a bent exit (its far room's face across is not its mirror), a loop and an exit with several rooms their own one-face record (far, bent, loop, also), a VOID only for an exit to no room of the map (unmapped)",
    "stage": "4 edges",

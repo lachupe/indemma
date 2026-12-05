@@ -55,5 +55,33 @@ func run() -> void:
 	var keys: Array = rows.keys()
 	keys.sort()
 	check_eq(seen, keys, "Every row of the fixture is an exit of the map")
+	corrections()
 	print("Exit rule smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
+
+## FIX.927: the corrections table applied as the map is read (MapCatalogue.load_xml(), ExitRule.correct()), the fixture's rows doing what
+## tests/fixtures/parity/exit_corrections.json's `after` says, as bake/exit_rule.py does (tests/test_exit_rule.py Corrections).
+func corrections() -> void:
+	var doc: Dictionary = JsonFile.read(FOLDER + "exit_corrections.json") as Dictionary
+	var after: Dictionary = doc.get("after", {})
+	var map := MapCatalogue.new()
+	map.corrections_path = FOLDER + "exit_corrections.json"
+	check(map.load_xml(FOLDER + str(doc.get("map", ""))), map.error)
+	for face: Variant in after.get("dropped", []):
+		var parts: PackedStringArray = str(face).split(":")
+		check(not (map.rooms[parts[0]]["exits"] as Dictionary).has(parts[1]), "The correction drops %s" % face)
+	for face: Variant in after.get("transfers", []):
+		var parts: PackedStringArray = str(face).split(":")
+		check(not (map.rooms[parts[0]]["exits"] as Dictionary).has(parts[1]) and ((map.rooms[parts[0]] as Dictionary).get("transfers", {}) as Dictionary).has(parts[1]),
+			"The correction makes %s a transfer, no exit" % face)
+	var doors: Dictionary = after.get("doors", {})
+	for face: Variant in doors:
+		var parts: PackedStringArray = str(face).split(":")
+		check_eq(ExitRule.door_face(map.rooms, parts[0], parts[1]), bool(doors[face]), "Whether %s is a door with its correction" % face)
+	check_eq(map.correction_reports.size(), int(after.get("reports", 0)), "The rows reported, not applied: %s" % [map.correction_reports])
+	var plain := MapCatalogue.new()
+	check(plain.load_xml(FOLDER + str(doc.get("map", ""))), plain.error)
+	for face: Variant in doors:
+		var parts: PackedStringArray = str(face).split(":")
+		check(not ExitRule.door_face(plain.rooms, parts[0], parts[1]), "%s is no door without its correction" % face)
+

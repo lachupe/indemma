@@ -12,7 +12,7 @@ owner: "Blue Mountains"
 Area: exit corrections (`src/shared/map/layout_pipeline.gd` drop_no_exits() :218, :325, :664; `data/overlays/layout_hand.json` no_exits)
 Depends on: none
 Owner: Blue Mountains
-Branch / worktree: records/exits-1205 (this record only)
+Branch / worktree: fix/exit-corrections-927 (stacked on fix/one-face-portal-924)
 
 ## Goal and scope
 
@@ -45,12 +45,23 @@ The contract test; tools/quick_gate.sh; an edge bake compared with today's (only
   plus release.db" (ADR 0256). The one corrections table is a text input in git that both languages read (no Dolt); its file and shape are
   agreed with Bake reshaping first. Owner: Blue Mountains (exits round, last).
 
+- 2026-12-05, Bake reshaping agreed the table (storage `houses-sides-1202/exits/FIX927-TABLE.md`): data/overlays/exit_corrections.json,
+  rows {room (RoomKey), dir, do: drop | transfer | door_kept, expect, why, ticket}; one Python owner called in read_map() and in
+  ingest after raw_rooms() (raw stays raw); ExitRule.correct() in MapCatalogue.load_xml(); the file a `read` input of bake/manifest.py;
+  a row not as it expects is reported, never applied. The piece splitter (one piece per room key) is Bake reshaping's, in their merge,
+  after this lands.
+- Built (Blue Mountains): 36 rows: the 4 hand `no_exits` (MAPEDIT.888, 956, 1183, 1253) as `drop`; the Thorny Brush's 32 one-face
+  doors as `door_kept` (the user: "Bushes only let you in, but not out ... Your reading is correct"), so FIX.928's two-face rule
+  keeps them. No `transfer` row yet: the Rivendell seek list (Fable's 8) waits for the user's look at the list; the kind is built
+  and tested.
+
 ## Handoff / resume
 
 Updated: 2026-12-05 (local time)
-Commit: text only (this record)
-Implemented: nothing
-Validation: none
-Next action: after FIX.925, FIX.928, FIX.926 and FIX.924 (the last of the exits round): agree the corrections table's file and shape with Bake
-reshaping (a bake input), then the one corrected-exits step both languages read (exit_rule.gd / bake/exit_rule.py, FIX.925), drop_no_exits() deleted
+Commit: fix/exit-corrections-927
+Implemented: the table, ExitRule.correct()/exit_rule.corrections()+corrected(), door_kept in door_face(), mapxml.corrected_exits()
+  for read_map() and ingest, the manifest input; drop_no_exits()/no_exits_of()/valid_no_exits(), the `no_exits` field and
+  tests/no_exits_smoke.gd deleted; layout_hand.json's 4 no_exits moved into the table.
+Validation: test_exit_rule (Corrections: the fixture and the shipped table, 0 reported), exit_rule_smoke (gate), test_fact_owners.
+Next action: the gate and the bake; then the Rivendell seek transfers as `transfer` rows once the user has looked at the list.
 Blockers / unverified: none

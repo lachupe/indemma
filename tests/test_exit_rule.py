@@ -91,6 +91,47 @@ class ExitRuleParity(unittest.TestCase):
         self.assertEqual(side_record.exit_kind([("north", ["2"], ["NO_MATCH"], [])], "n"), "walk")
 
 
+class Corrections(unittest.TestCase):
+    """FIX.927: the corrections table, one rule in both languages (tests/fixtures/parity/exit_corrections.json; exit_rule_smoke.gd holds
+    ExitRule.correct() to the same rows and answers)."""
+
+    def setUp(self):
+        with open(os.path.join(FOLDER, "exit_corrections.json"), encoding="utf-8") as handle:
+            self.doc = json.load(handle)
+        self.map = os.path.join(FOLDER, self.doc["map"])
+        self.raw = {r.id: [(e.dir, list(e.to), list(e.flags)) for e in r.exits] for r in mapxml.rooms_of(self.map)}
+        from bake import keys
+        resolve = keys.resolver({int(r.id): {"server": r.server} for r in mapxml.rooms_of(self.map)})
+        self.room_of = lambda key: None if resolve(key) is None else str(resolve(key))
+
+    def test_the_rows_do_as_the_fixture_says(self):
+        actions, reports = exit_rule.corrections(self.doc["rows"], self.raw, self.room_of)
+        exits, transfers, kept = exit_rule.corrected(self.raw, actions)
+        after = self.doc["after"]
+        for face in after["dropped"]:
+            rid, d = face.split(":")
+            self.assertNotIn(d, [r[0] for r in exits[rid]], face)
+            self.assertNotIn(rid, transfers, face)
+        for face in after["transfers"]:
+            rid, d = face.split(":")
+            self.assertNotIn(d, [r[0] for r in exits[rid]], face)
+            self.assertEqual([r[0] for r in transfers[rid]], [d], face)
+        for face, door in after["doors"].items():
+            rid, d = face.split(":")
+            self.assertEqual(exit_rule.door_face(exits, rid, d, kept), door, face)
+            self.assertFalse(exit_rule.door_face(self.raw, rid, d), face + " is no door without the row")
+        self.assertEqual(len(reports), after["reports"], reports)
+
+    def test_the_shipped_table_applies_whole_on_the_shipped_map(self):
+        """Every row of data/overlays/exit_corrections.json finds its exit as it expects on the shipped map: a row that no longer does
+        is reported, never applied (look at it, then fix or drop the row)."""
+        from bake import paths
+        if not os.path.exists(paths.map_path()):
+            self.skipTest("no map (tools/store.sh pull)")
+        _exits, _transfers, _kept, reports = mapxml.corrected_exits(paths.map_path())
+        self.assertEqual(reports, [])
+
+
 class MapDoors(unittest.TestCase):
     """FIX.928 over the shipped map and world: a door needs both faces of a two-way side, a one-way's its own face (the user, 2026-12-05:
     "This does not exits, unless a oneway, really. That place i reported - there is no door, for sure")."""
@@ -104,10 +145,11 @@ class MapDoors(unittest.TestCase):
 
     def test_no_one_face_door_on_a_two_way_side(self):
         back = exit_rule.BACK
+        kept = mapxml.corrected_exits(self.map)[2]      # the corrections table's door_kept faces (FIX.927: the Thorny Brush)
         found = []
         for rid, room in self.rooms.items():
             for direction, to, flags in room["exits"]:
-                if "DOOR" not in flags or direction not in back:
+                if "DOOR" not in flags or direction not in back or (rid, direction) in kept:
                     continue
                 for target in exit_rule.targets(flags, to, self.rooms):
                     for way in self.rooms[target]["exits"]:

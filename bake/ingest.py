@@ -92,6 +92,17 @@ def ingest(tx, map_path, readings_dir=None, project=PROJECT, say=print):
     got = Ingested(mm_rr, mm_pm, keys, readings, project)
     from bake import mapxml
     raw, raw_exits = mapxml.raw_rooms(map_path)
+    # FIX.927: the map's exits as the corrections table has them (the one step, mapxml.corrected_exits()): a dropped exit or a transfer
+    # is no exit piece; a face kept as a door says so. raw_rooms() itself stays raw.
+    _exits, _transfers, kept_doors, _reports = mapxml.corrected_exits(map_path)
+    for i in list(raw_exits):
+        rid = str(i)
+        if rid in _exits and len(_exits[rid]) != len(raw_exits[i]):
+            left = {row[0] for row in _exits[rid]}
+            raw_exits[i] = [e for e in raw_exits[i] if e["dir"] in left]
+        for e in raw_exits[i]:
+            if (rid, e["dir"]) in kept_doors:
+                e["door_kept"] = True
     rooms, exits, cells = {}, {}, collections.defaultdict(list)
     for i, row in raw.items():
         key = keys[i]

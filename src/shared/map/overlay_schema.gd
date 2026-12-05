@@ -390,7 +390,7 @@ const FIELDS: Dictionary = {
 	# miniature_terraces()); the room draws its floor at its own height over it, and the ways up and down read that floor, not the
 	# land (GroundWays.end_of()). true, or {"origin", "evidence"}; false or null for none. Read from a room's own entry only.
 	"built_floor": "built_floor",
-	"house_model": "house_model", "house_inside": "flag", "no_exits": "no_exits",   # house_inside: ADR 0093; no_exits: MAPEDIT.888, a wrong way
+	"house_model": "house_model", "house_inside": "flag",   # house_inside: ADR 0093 (a wrong way of the map: data/overlays/exit_corrections.json, FIX.927)
 	# The room is part of a building drawn where it stands, its model the one chooser's (FIX.797 step 3b, DoorLook.building_model()):
 	# {"icon": house | hut | tower | chapel, "with": the overlay key of the building's first room}. The rooms of one building share
 	# `with`, which seeds the pick. tools/house_waves.py writes it for the waves' in-place rows; a hand's `house_model` wins over it.
@@ -1104,7 +1104,6 @@ static func valid_value(kind: String, value: Variant) -> bool:
 					return false
 			return true
 		"ways": return RoomWays.valid_ways(value)
-		"no_exits": return LayoutPipeline.valid_no_exits(value)
 		# A model a hand gives the house a room is in, standing over its rooms (MapRoof.named_house_model()).
 		"house_model":
 			return value is String and str(value).begins_with("res://") and str(value).ends_with(".glb") and ResourceLoader.exists(str(value))

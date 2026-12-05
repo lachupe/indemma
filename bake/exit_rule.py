@@ -70,13 +70,16 @@ def side_door(near_flags, near_leads, far_flags, far_leads) -> bool:
     return bool(far_leads) and DOOR in (far_flags or ())
 
 
-def door_face(exits_of, rid, direction) -> bool:
+def door_face(exits_of, rid, direction, kept=frozenset()) -> bool:
     """Whether room `rid`'s exit `direction` is a door (side_door()): its own face flags DOOR and every way back (an exit the opposite
     way of a room it leads to, leading here) flags DOOR too; with no way back its own DOOR. `exits_of` {room id: [(direction, [to],
-    [raw flags], ...)]} (bake/mapxml.py read_map()'s `exits`; door_faces() for a whole map)."""
+    [raw flags], ...)]} (bake/mapxml.py read_map()'s `exits`; door_faces() for a whole map). `kept` {(room id, direction)}: faces the
+    corrections table keeps as doors whatever the way back says (`door_kept`, corrections(); FIX.927: the Thorny Brush)."""
     rows = [row for row in exits_of.get(rid) or () if row[0] == direction]
     if not rows or not is_exit(rows[0][2]) or DOOR not in (rows[0][2] or ()):
         return False
+    if (rid, direction) in kept:
+        return True
     own = rows[0]
     back = BACK.get(direction)
     if back is None:
@@ -88,15 +91,16 @@ def door_face(exits_of, rid, direction) -> bool:
     return True
 
 
-def door_faces(exits_of) -> set:
+def door_faces(exits_of, kept=frozenset()) -> set:
     """{(room id, direction)} of every exit of the map that is a door (door_face())."""
-    return {(rid, row[0]) for rid, rows in exits_of.items() for row in rows or () if DOOR in (row[2] or ()) and door_face(exits_of, rid, row[0])}
+    return {(rid, row[0]) for rid, rows in exits_of.items() for row in rows or ()
+            if DOOR in (row[2] or ()) and door_face(exits_of, rid, row[0], kept)}
 
 
-def finish_doors(exits_of) -> dict:
+def finish_doors(exits_of, kept=frozenset()) -> dict:
     """`exits_of` with the door taken off every exit door_face() calls none: DOOR out of its flags, its door flags (a fourth item) emptied.
     A new dict of new rows (tuples stay tuples, lists lists); the rows that keep their door are the same objects."""
-    doors = door_faces(exits_of)
+    doors = door_faces(exits_of, kept)
     out = {}
     for rid, rows in exits_of.items():
         kept = []
@@ -107,3 +111,67 @@ def finish_doors(exits_of) -> dict:
             kept.append(row)
         out[rid] = kept
     return out
+
+
+# --- FIX.927: the corrections of the map's own exits (data/overlays/exit_corrections.json; ADR 0256: an input as text in git) ---------
+
+CORRECTIONS = "data/overlays/exit_corrections.json"
+DO = ("drop", "transfer", "door_kept")
+
+
+def read_corrections(root=None) -> list:
+    """The rows of the corrections table (CORRECTIONS under `root`, the repository by default); [] where there is none."""
+    import json
+    import os
+    root = root or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    path = os.path.join(root, CORRECTIONS)
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as handle:
+        return list(json.load(handle).get("rows") or [])
+
+
+def corrections(rows, exits_of, room_of) -> tuple:
+    """What the corrections table does on this map (ExitRule.correct()'s mirror): ({(room id, direction): do}, [report]). `room_of`
+    maps a RoomKey to this map's room id, or None where it names no room here (a row of another map: passed over). A row is applied
+    only where its exit is there and is as `expect` says (its `to` as RoomKeys, its `flags` as written, in any order); else it is
+    reported and not applied. `exits_of` {room id: [(direction, [to], [raw flags], ...)]}, the raw rows."""
+    actions, reports = {}, []
+    for row in rows:
+        rid = room_of(str(row.get("room", "")))
+        if rid is None:
+            continue
+        direction, do = str(row.get("dir", "")), str(row.get("do", ""))
+        if do not in DO:
+            reports.append("%s %s: `do` %r is none of %s" % (row.get("room"), direction, do, DO))
+            continue
+        found = [r for r in exits_of.get(rid) or () if r[0] == direction]
+        if not found:
+            reports.append("%s %s: the map has no such exit (the row expects one)" % (row.get("room"), direction))
+            continue
+        expect = row.get("expect") or {}
+        if "flags" in expect and sorted(expect["flags"]) != sorted(found[0][2] or ()):
+            reports.append("%s %s: flags %s, the row expects %s" % (row.get("room"), direction, sorted(found[0][2] or ()), sorted(expect["flags"])))
+            continue
+        if "to" in expect and [room_of(str(k)) for k in expect["to"]] != [str(t) for t in found[0][1] or ()]:
+            reports.append("%s %s: leads to %s, the row expects %s" % (row.get("room"), direction, list(found[0][1] or ()), expect["to"]))
+            continue
+        actions[(rid, direction)] = do
+    return actions, reports
+
+
+def corrected(exits_of, actions) -> tuple:
+    """(`exits_of` without the exits `actions` drops or makes transfers, {room id: [the transfer rows]}, {(room id, direction)} the
+    faces kept as doors): a new dict; rooms with nothing to change keep their lists."""
+    out, transfers = {}, {}
+    for rid, rows in exits_of.items():
+        if not any((rid, r[0]) in actions and actions[(rid, r[0])] != "door_kept" for r in rows or ()):
+            out[rid] = rows
+            continue
+        out[rid] = [r for r in rows if actions.get((rid, r[0])) not in ("drop", "transfer")]
+        moved = [r for r in rows if actions.get((rid, r[0])) == "transfer"]
+        if moved:
+            transfers[rid] = moved
+    kept = frozenset(face for face, do in actions.items() if do == "door_kept")
+    return out, transfers, kept
+

@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- FIX.925: a made-up map, one exit for each exit flag MMapper writes and each shape of target; the answers are exit_rule.json.
+     FIX.927: rooms 1, 2, 4, 5 and 6 carry server ids, for the corrections fixture (exit_corrections.json).
      FIX.928: rooms 5 and 6 add the doors of two faces (a hidden door on one face of a two-way side, 6919 west; a door on both; a one-way door). -->
 <map type="mmapper2xml" version="1.0.0">
-    <room id="1" name="Room 1">
+    <room id="1" name="Room 1" server_id="9001">
         <coord x="0" y="0" z="0"/>
         <terrain>FIELD</terrain>
         <exit dir="north">
@@ -33,7 +34,7 @@
             <to>2</to>
         </exit>
     </room>
-    <room id="2" name="Room 2">
+    <room id="2" name="Room 2" server_id="9002">
         <coord x="1" y="0" z="0"/>
         <terrain>FIELD</terrain>
         <exit dir="north">
@@ -85,7 +86,7 @@
             <exitflag>GUARDED</exitflag>
         </exit>
     </room>
-    <room id="4" name="Room 4">
+    <room id="4" name="Room 4" server_id="9004">
         <coord x="1" y="1" z="0"/>
         <terrain>FIELD</terrain>
         <exit dir="north">
@@ -116,7 +117,7 @@
             <exitflag>NO_MATCH</exitflag>
         </exit>
     </room>
-    <room id="5" name="Room 5">
+    <room id="5" name="Room 5" server_id="9005">
         <coord x="2" y="0" z="0"/>
         <terrain>CAVERN</terrain>
         <exit dir="west" doorname="rock">
@@ -139,7 +140,7 @@
             <exitflag>UNMAPPED</exitflag>
         </exit>
     </room>
-    <room id="6" name="Room 6">
+    <room id="6" name="Room 6" server_id="9006">
         <coord x="3" y="0" z="0"/>
         <terrain>CAVERN</terrain>
         <exit dir="east">

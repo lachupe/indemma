@@ -98,6 +98,8 @@ static func door_face(rooms: Dictionary, id: String, direction: String) -> bool:
 	var own: Dictionary = ((rooms.get(id, {}) as Dictionary).get("exits", {}) as Dictionary).get(direction, {})
 	if not exit_of(own) or not (own.get("flags", []) as Array).has(DOOR):
 		return false
+	if bool(own.get("door_kept", false)):
+		return true      # the corrections table keeps this face's door whatever the way back says (correct(), FIX.927)
 	var back: String = str(BACK.get(direction, ""))
 	if back.is_empty():
 		return true
@@ -124,3 +126,76 @@ static func finish_doors(rooms: Dictionary) -> int:
 		entry["door_flags"] = []
 		entry["door_name"] = ""
 	return none.size()
+
+# --- FIX.927: the corrections of the map's own exits (data/overlays/exit_corrections.json; ADR 0256: an input as text in git) ---------
+
+## The corrections table, a text input both languages read (bake/exit_rule.py read_corrections()).
+const CORRECTIONS: String = "res://data/overlays/exit_corrections.json"
+## What a row does: drop (the exit is not there), transfer (a move that is no exit: enter, leave, seek, a coach; kept under the room's
+## "transfers", drawn on no side), door_kept (this face's DOOR is a door although the way back has none: door_face() keeps it).
+const DO: Array[String] = ["drop", "transfer", "door_kept"]
+
+## The rows of the corrections table at `path` (CORRECTIONS by default); [] where there is none.
+static func read_corrections(path: String = CORRECTIONS) -> Array:
+	if not FileAccess.file_exists(path):
+		return []
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return ((parsed as Dictionary).get("rows", []) as Array) if parsed is Dictionary else []
+
+## An exit entry's flags as the map file writes them (finish_flags() undone): EXIT out, NO_EXIT in for no exit.
+static func written_flags(entry: Dictionary) -> Array:
+	var flags: Array = (entry.get("flags", []) as Array).filter(func(flag: Variant) -> bool: return str(flag) != EXIT)
+	if not exit_of(entry):
+		flags.append(NO_EXIT)
+	return flags
+
+## Applies the corrections `rows` to `rooms` (MapCatalogue.rooms as read, before finish_doors()), in place: a row whose room `room_of`
+## (a RoomKey -> this map's room id, "" for none: a row of another map, passed over) names and whose exit is as `expect` says (`to` as
+## RoomKeys, `flags` as written, in any order) is applied; any other is reported and not applied. bake/exit_rule.py corrections() and
+## corrected() are its mirror. The reports.
+static func correct(rooms: Dictionary, rows: Array, room_of: Callable) -> Array[String]:
+	var reports: Array[String] = []
+	for row: Variant in rows:
+		if not row is Dictionary:
+			continue
+		var id: String = str(room_of.call(str((row as Dictionary).get("room", ""))))
+		if id.is_empty() or not rooms.has(id):
+			continue
+		var direction: String = str(row.get("dir", ""))
+		var action: String = str(row.get("do", ""))
+		if not action in DO:
+			reports.append("%s %s: `do` %s is none of %s" % [row.get("room"), direction, action, DO])
+			continue
+		var exits: Dictionary = (rooms[id] as Dictionary).get("exits", {})
+		if not exits.has(direction):
+			reports.append("%s %s: the map has no such exit (the row expects one)" % [row.get("room"), direction])
+			continue
+		var entry: Dictionary = exits[direction]
+		var expect: Dictionary = row.get("expect", {})
+		if expect.has("flags"):
+			var have: Array = written_flags(entry)
+			var want: Array = (expect["flags"] as Array).duplicate()
+			have.sort()
+			want.sort()
+			if have != want:
+				reports.append("%s %s: flags %s, the row expects %s" % [row.get("room"), direction, have, want])
+				continue
+		if expect.has("to"):
+			var want_to: Array = (expect["to"] as Array).map(func(key: Variant) -> String: return str(room_of.call(str(key))))
+			var have_to: Array = (entry.get("outgoing", []) as Array).map(func(to: Variant) -> String: return str(to))
+			if want_to != have_to:
+				reports.append("%s %s: leads to %s, the row expects %s" % [row.get("room"), direction, have_to, expect["to"]])
+				continue
+		match action:
+			"drop":
+				exits.erase(direction)
+			"transfer":
+				var room: Dictionary = rooms[id]
+				if not room.has("transfers"):
+					room["transfers"] = {}
+				(room["transfers"] as Dictionary)[direction] = entry
+				exits.erase(direction)
+			"door_kept":
+				entry["door_kept"] = true
+	return reports
+
