@@ -371,6 +371,7 @@ func _ready() -> void:
 	# Game > Graphics…, Shadows (GraphicsSettings; on unless the player turned it off): the sun's only.
 	sun.shadow_enabled = GraphicsSettings.live_shadows()
 	sun.directional_shadow_max_distance = SHADOW_FARTHEST
+	lay_cascades(sun, GraphicsSettings.live_cascades())
 	add_child(sun)
 	rock_sun.name = "RockSun"
 	rock_sun.light_cull_mask = RenderLayers.ROCK_LAYER
@@ -423,6 +424,16 @@ const _WAYS: Array[String] = SkyRule.WAYS
 ## cast none either way).
 func set_sun_shadows(on: bool) -> void:
 	sun.shadow_enabled = on
+
+## Game > Graphics…, Shadow cascades (GraphicsSettings.CASCADES_KEY): the sun's shadow split into `count`, from now on.
+func set_sun_cascades(count: int) -> void:
+	lay_cascades(sun, count)
+
+## The one writer of how many cascades a sun's shadow is split into (facts.json row `sun.cascades`): 2 or 4 (any other
+## count reads as GraphicsSettings.CASCADES_DEFAULT).
+static func lay_cascades(light: DirectionalLight3D, count: int) -> void:
+	light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS \
+		if GraphicsSettings.cascades_count(count) == 2 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 
 ## Game > Graphics…, the Lighting rows (FEAT.373), as they stand for this run: at once; none but on Forward+.
 func refresh_lighting() -> void:
@@ -1329,6 +1340,9 @@ func frame(camera_size: float, eye: float = -1.0, in_eye: bool = false) -> void:
 	var reach: float = shadow_reach(eye_distance)
 	if absf(sun.directional_shadow_max_distance - reach) > 0.5:
 		sun.directional_shadow_max_distance = reach
+	# The decorative ranges are reaches from the body: they follow the camera's distance to it (PERF.41).
+	if is_inside_tree():
+		DrawReach.follow(get_tree(), eye_distance)
 
 ## How far the sun's shadow should reach with the camera this far from what it looks at.
 static func shadow_reach(eye: float) -> float:

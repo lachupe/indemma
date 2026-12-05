@@ -114,7 +114,7 @@ func build_rain() -> void:
 	rain_material.albedo_color = Color(0.86, 0.90, 1.0, RAIN_OPACITY)
 	falling_look(rain_material, BaseMaterial3D.BILLBOARD_FIXED_Y)
 	drop.material = rain_material
-	rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(rain)
 	add_child(rain)
 
 func build_snow() -> void:
@@ -130,7 +130,7 @@ func build_snow() -> void:
 	snow_material.albedo_color = Color(0.95, 0.97, 1.0, SNOW_OPACITY)
 	falling_look(snow_material, BaseMaterial3D.BILLBOARD_PARTICLES)
 	flake.material = snow_material
-	snow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(snow)
 	add_child(snow)
 
 ## Snow falling as it does, or driven by a storm's wind. Changing the amount restarts the
@@ -169,7 +169,7 @@ func build_bolt() -> void:
 	bolt_material.albedo_color = Color(0.86, 0.90, 1.0, 0.0)
 	falling_look(bolt_material, BaseMaterial3D.BILLBOARD_FIXED_Y)
 	quad.material = bolt_material
-	bolt.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(bolt)
 	bolt.visible = false
 	add_child(bolt)
 

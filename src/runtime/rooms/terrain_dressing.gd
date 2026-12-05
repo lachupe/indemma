@@ -411,12 +411,12 @@ static func lay_groups(room: MapRoomView, catalogue: MapCatalogue, groups: Dicti
 		if rock:
 			batch.set_meta("tones", tones)   # (what the colours were drawn from: a test cannot read them back without a renderer)
 		if NatureKit.is_kit_tree(kind) and not crown and not on:
-			# Off the dial a room's kit trees end at the small-prop detail's range (NatureKit.trial_range(); the wood's own trees
-			# have none); on it, which owns their size far off (FEAT.295), they end where the window does.
-			batch.visibility_range_end = NatureKit.trial_range()
+			# Off the dial a room's kit trees end where their size says (DrawReach.decor(): a tree is big, so where the window
+			# does); on it, which owns their size far off (FEAT.295), they end where the window does.
+			DrawReach.decor(batch, batch.multimesh.mesh.get_aabb().size.y if batch.multimesh.mesh != null else 0.0)
 		# Every tree's shadow, kit or classic, by Game > Graphics… > Tree shadows.
 		if NatureKit.is_tree(kind):
-			NatureKit.cast_tree_shadow(batch)
+			DrawReach.tree(batch)
 		room.add_child(batch)
 
 ## FEAT.67 point 3, made mild by FEAT.303: a room's growth and stones lean a little toward its closed sides (closed_lean()), so
@@ -804,7 +804,7 @@ static func hang_webs(room: MapRoomView, rng: RandomNumberGenerator, groups: Dic
 	batch.name = "Terrain_webs"
 	batch.multimesh = instances
 	BatchPoses.keep(batch, placements)
-	batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(batch)
 	batch.set_meta("decorative", true)
 	# Vines while spiders are drawn as ladybirds, and drawn again when that is switched (ProfilesController.switch_spiders()).
 	batch.add_to_group(SpiderComfort.GROUP)
@@ -920,8 +920,8 @@ static func watch_eyes(room: MapRoomView, rng: RandomNumberGenerator, chance: fl
 	batch.name = "Terrain_eyes"
 	batch.multimesh = instances
 	batch.material_override = _eye_material
-	batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	batch.visibility_range_end = 60.0
+	DrawReach.none(batch)
+	DrawReach.camera_end(batch, 60.0)   # an effect: eyes in the dark wood, near the camera only
 	batch.set_meta("decorative", true)
 	room.add_child(batch)
 

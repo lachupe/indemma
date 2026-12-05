@@ -308,7 +308,7 @@ func make_layer(family: String) -> MultiMeshInstance3D:
 	multi.use_colors = true
 	var layer := MultiMeshInstance3D.new()
 	layer.name = family.capitalize().replace(" ", "")
-	layer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(layer)
 	layer.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	if spec["look"] == "patch":
 		multi.mesh = patch_mesh()

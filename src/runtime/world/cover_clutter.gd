@@ -509,9 +509,9 @@ func batch_of(key: String, poses: Array) -> MultiMeshInstance3D:
 	var batch := MultiMeshInstance3D.new()
 	batch.name = key.replace("|", "_")
 	batch.multimesh = multi
-	batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(batch)
 	batch.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-	batch.visibility_range_end = reach() + chunk_size() * Grid.SIZE
+	DrawReach.within(batch, reach() + chunk_size() * Grid.SIZE)
 	batch.set_meta("key", key)
 	batch.set_meta("decorative", true)
 	if on and not ranks.is_empty():

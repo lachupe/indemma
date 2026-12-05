@@ -196,7 +196,7 @@ func show() -> void:
 		var label: Label3D = RoomExits.marker_label(view, str(shown[way]), point + Vector3.UP * lift, LETTER_COLOR, _shown)
 		(label as SteadyLabel).target_pixels = LETTER_PIXELS
 		(label as SteadyLabel).kind = LabelKinds.LETTERS
-		label.visibility_range_end = 0.0
+		DrawReach.no_end(label)
 		label.no_depth_test = true
 		label.render_priority = 2
 

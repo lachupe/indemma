@@ -158,7 +158,7 @@ func _init() -> void:
 	name = "ExitLines"
 	mesh_instance.name = "Lines"
 	mesh_instance.mesh = _mesh
-	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(mesh_instance)
 	mesh_instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	if _shader == null:
 		_shader = Shader.new()

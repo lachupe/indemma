@@ -256,7 +256,7 @@ func build(pieces: SidePieces, tile: Vector2i, span: Vector2i, node: Node3D, dra
 			var material: ShaderMaterial = material_of(shape, str(row[0]), row[1], int(row[2]), facts)
 			layer.material_override = material
 			layer.set_meta("opaque_material", material)
-			layer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			DrawReach.cast(layer)
 			layer.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 			for name_part: String in FADE_OVER:
 				if str(row[0]).contains(name_part):

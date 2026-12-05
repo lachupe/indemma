@@ -146,7 +146,7 @@ static func build(view: MapRoomView, surface: Node3D, side: int) -> void:
 	var rock := MeshInstance3D.new()
 	rock.name = "Rock"
 	rock.mesh = tool.commit()
-	rock.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(rock)
 	var white: bool = chalk(view, side)
 	var stone: Mesh = NatureKit.mesh(NatureKit.BANK_ROCKS[0]) if white and NatureKit.available() else null
 	rock.material_override = view.shaded_material(stone, 2, tone_of(true), true) if stone != null else view.face_material(false, true)
@@ -179,7 +179,7 @@ static func foot_rocks(view: MapRoomView, holder: Node3D, side: int, drop: float
 		node.position = normal * (Grid.SIZE * 0.5 + rng.randf_range(1.2, 2.6)) + tangent * rng.randf_range(-7.0, 7.0) \
 			+ Vector3.UP * (drop - size * 0.35)
 		node.material_override = view.shaded_material(mesh, rng.randi() % view.SHADES.size(), tone_of(white, true), true)
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(node)
 		holder.add_child(node)
 
 ## A rocky edge along the cliff's top (the user, 2026-10-04, at Bend in the Cliff Path: "SHOULD have a wall to the west.
@@ -218,6 +218,6 @@ static func edge_rocks(view: MapRoomView, holder: Node3D, side: int, key: String
 			node.rotation = Vector3(rng.randf_range(-0.15, 0.15), rng.randf_range(0.0, TAU), rng.randf_range(-0.15, 0.15))
 			node.position = at + Vector3.UP * (GroundHeight.in_room(view, at) - size * 0.2)
 			node.material_override = view.shaded_material(mesh, rng.randi() % view.SHADES.size(), tone_of(white, true), true)
-			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			DrawReach.none(node)
 			holder.add_child(node, true)
 		along += rng.randf_range(0.8, 1.7)
