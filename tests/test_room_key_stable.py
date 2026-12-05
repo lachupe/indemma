@@ -7,9 +7,9 @@ room's content, for the other rooms MUME gave no id. The user (2026-12-05): the 
 current mmapper ID": `mm:<MMapper id>`, which MMapper keeps across saves and exports of one map, checked against the map's lineage
 (data/world/map_lineage.json). Rules, not map state:
 
-- no key by a file's hash (or by any salt) or by content (`fp:`) stands in data/ or is read or made by code: ratchet 0 (red on
-  the branch for data/world_overlay.json's 3 `fp:` keys until the landing runs tools/fix915_rekey.py --write --world-overlay
-  in the main checkout); no code but the one maker and its mirror makes an `mm:` key;
+- no key by a file's hash (or by any salt) or by content (`fp:`) stands in data/ or is read or made by code: ratchet 0 (the
+  game's own overlay included, rewritten once by tools/fix915_rekey.py --world-overlay); no code but the one maker and its
+  mirror makes an `mm:` key;
 - a key is an identity, never content (the user; Fable's review agreed): a map with one room moved, and one with
   the words of a room MUME gave no id (a former `fp:` room, a neighbour of one, a former `local:` room) changed, keeps every key of
   every layer naming the room it named; no store of data/ names a room by `fp:` any more, and no code reads one;
