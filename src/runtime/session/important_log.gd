@@ -42,10 +42,12 @@ signal explained(fields: Dictionary)
 signal rule_saved(fields: Dictionary)
 ## available() changed.
 signal availability_changed(on: bool)
+signal watch_line(watch: String, entry: Dictionary)
 
 ## How many Lines are kept.
 const LIMIT: int = 1000
 const ROUTES: PackedStringArray = ["log", "screen"]
+const WATCH_STUB_UNTIL: String = "FEAT.525"
 ## Where a run that keeps state keeps the user's rules: {"user": [rule without id...], "disabled": [id...]}.
 const RULES_FILE: String = "user://log-rules.json"
 
@@ -64,6 +66,7 @@ var sent: int = 0
 var gag: Callable
 ## How many Lines gag kept out.
 var gagged: int = 0
+var watched: int = 0
 ## The file the user's rules are kept in (RULES_FILE), "" for none (a test, a capture).
 var rules_path: String = ""
 ## How many rules and switched-off defaults were sent again on this connection, for the checks and the log.
@@ -213,6 +216,9 @@ func add_line(fields: Dictionary) -> void:
 	while _entries.size() > LIMIT:
 		_entries.pop_front()
 	received += 1
+	if str(entry.get("route", "")) == "watch":
+		watched += 1
+		watch_line.emit(str(entry.get("watch", "")), entry)
 	line_added.emit(entry)
 
 func on_session_state(payload: Dictionary) -> void:

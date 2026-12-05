@@ -6,6 +6,12 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-05 — The broken-looking barmaid townsfolk model is gone from the game.
+
+## 2026-12-05 — Seven tickets for spell, skill and command effects (study in indemma-knowledge)
+
+## 2026-12-05 — Headless probes stop after 200 script errors instead of filling the disk with the same error.
+
 ## 2026-12-05 — The vertical-ways census holds buried cave arrows at 44 rooms, down from 92.
 
 ## 2026-12-05 — Developer tests only: three Godot checks follow the shipped third-person mouse look, the one side drawer and the room keys again.
@@ -291,9 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-04 — A way's end in a cave or on natural ground is an irregular dark opening with stones round it, a rope or ladder over its rim and an arrow on the floor pointing at it
 
 ## 2026-12-04 — A way's end in a cave or on natural ground is an irregular dark opening with stones round it, a rope or ladder over its rim and an arrow on the floor pointing at it
-
-## 2026-12-04 — A way's end in a cave or on natural ground is an irregular dark opening with stones round it, a rope or ladder over its rim and an arrow on the floor pointing at it
-
-## 2026-12-04 — A way's end in a cave or on natural ground is an irregular dark opening with stones round it, a rope or ladder over its rim and an arrow on the floor pointing at it
-
-## 2026-12-04 — After being thrown by your mount (ZBLAM) and remounting, your figure rides on with the mount instead of staying behind on the ground.

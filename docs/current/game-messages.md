@@ -54,6 +54,10 @@ draws it.
 | Locks (noquit, novoid, nosneak, panic) | panic's flight and `You feel bolder.`; the others say nothing | panic | the other three come from `stat` only |
 | Being (mandos sleep, comfortable) | comfortable has four lines in the community table | none | all |
 | Other people and things: a blinded target, a stored spell, a follower | `<name> seems to be blinded!`, `You stored it.`, `<name> starts following you.` and their ends | the blind condition on others | the stored spell and the follower lines (the community table names them and their timers) |
+| Heals and their strength (FEAT.522) | `Your scratches and bruises disappear.` (cure light) and one line each for cure serious, cure critic, heal and a pale blue stone; the room's `X heals Y.`, `X looks better.`, `X glows briefly as healing energy flows into him.` | `affect` `heal` with the strength in `effect` | the strength of a heal seen on somebody else (the room's lines do not say it) |
+| Room happenings that are not a fight: portals, teleport, summon, transfer, recall, a mushroom made, sneaking and hiding, the icy ring (FEAT.522) | see the spec's `MMapper.Room.Event` table | `MMapper.Room.Event`; the mushroom also joins `MMapper.Room.Contents` | a portal closing; the icy ring's middle stages; the falling-disappear line (a fall room, no effect) |
+| Delayed skills that are no spell: bandage, pick, search, track, hide, the player's own bash (FEAT.522) | a start line each (bash none: its command) | `Combat.Event` `skill` started, done at the prompt, broken | others' finishes (`X successfully binds his wound.`, `X skilfully picks the lock ...`) |
+| A watched room's lines (watch room, FEAT.522) | every line of that room with `[name] ` before it | told apart before any reader: the Log with route `watch`, nothing else | a name MMapper did not see cast (it started while the spell was up) |
 | Replies to commands: stat, score, info, eat, drink, inventory | many | stat, score and info as packages | they are replies, not effects: they stay in the game text |
 
 Conflicts between the sources, kept open until a capture settles them: `A warm feeling runs through your body.` is the
