@@ -80,6 +80,8 @@ func begin_load(path: String, visual_path: String = "") -> void:
 	# frame: not with Discovery mode on, which the setting says, since the fresh catalogue's is always off until
 	# finish_load() configures it. The rules they read are made here first, on this thread (LayoutPipeline.warm()).
 	opts.prepare_vertical = not discovery.discovery_enabled()
+	# The bake's edge table read on the thread too, kept on the layout for the first room built (PERF.54).
+	opts.read_edges = true
 	LayoutPipeline.warm()
 	ports.start.set_worker(Workers.thread(func() -> Dictionary:
 		var none: Array[String] = []
