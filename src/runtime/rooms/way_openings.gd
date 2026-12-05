@@ -123,7 +123,7 @@ static func way_between(catalogue: MapCatalogue, id: String, step: Dictionary) -
 			continue
 		var ledge: bool = bool(border.get("ledge", false))
 		var kind: String = str(border.get("kind", "path")) if ledge \
-			else str(RoomWays.derived_way(catalogue, str(candidate[0]), str(candidate[1])).get("kind", "stairs"))
+			else str(BakedRooms.exit_value(catalogue, str(candidate[0]), str(candidate[1]), "derived_kind"))
 		var width: float = (WayShape.SIZES.get(kind, WayShape.SIZES["stairs"]) as Vector2).x
 		if kind == "stairs":
 			# A flight's steps are that much narrower than its floor (RoomWaysBuilder.way_model(), Mesher.flight()).

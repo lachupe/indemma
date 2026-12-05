@@ -13,7 +13,7 @@ extends "res://tests/test_support.gd"
 #   - the classifier finds an X (round the corner over two free cells), a W over two free cells and a K;
 #   - off: step_way() and the walk's end are the same as with no paths at all;
 #   - on: each case's walked points pass every crossing of the course in order, stay within half a trail's width of the
-#     course as the floor and the land draw it (the floors' arms, MapPresentation.path_offset(), and each cell's
+#     course as the floor and the land draw it (the floors' arms, PathRecord.offset_on(), and each cell's
 #     MapTerrain.road_line(), worked out here on their own), and stand within 0.2 of the land's height over the free
 #     cells and of the drawn ground in the rooms; the X walked back the other way too;
 #   - the step is given time for its length at a jog (Walker.PATH_PACE), no more than Walker.PATH_LONGEST_STEP;
@@ -97,7 +97,7 @@ func drawn_course(record: PathRecord, from: String) -> Array[PackedVector3Array]
 		var widths := Vector4.ZERO
 		var offsets := Vector4.ZERO
 		widths[side] = width
-		offsets[side] = MapPresentation.path_offset(app.catalogue.layout, str(end[0]), side, end[2] as PathRecord.Crossing, width)
+		offsets[side] = PathRecord.offset_on(app.catalogue.layout, str(end[0]), side, end[2] as PathRecord.Crossing, width)
 		var piece := PackedVector3Array()
 		for at: Vector2 in MapTerrain.road_line({"kind": "arm", "sides": [side], "capped": false}, widths, Vector4.ZERO, offsets, reach, 0.1):
 			piece.append(app.window.in_room(str(end[0]), Vector3(at.x, 0.0, at.y)))
@@ -121,10 +121,10 @@ func drawn_course(record: PathRecord, from: String) -> Array[PackedVector3Array]
 
 ## A crossing's offset along a side of the cell `cell`, as the floor's road_offsets read it (east along a north or south
 ## side, south along a west or east one), worked out here: its share of the side from the cell's middle, kept half a
-## trail's width and MapPresentation.PATH_CORNER_CLEAR from the corners.
+## trail's width and PathRecord.CORNER_CLEAR from the corners.
 static func along_side(crossing: PathRecord.Crossing, cell: Vector2i, side: int) -> float:
 	var along: float = (crossing.cell.x + crossing.offset - cell.x) * 16.0 if side % 2 == 1 else -(crossing.cell.y + crossing.offset - cell.y) * 16.0
-	var reach: float = 8.0 - float(MapPresentation.ROAD_WIDTH["trail"]) * 0.5 - MapPresentation.PATH_CORNER_CLEAR
+	var reach: float = 8.0 - float(MapPresentation.ROAD_WIDTH["trail"]) * 0.5 - PathRecord.CORNER_CLEAR
 	return clampf(along, -reach, reach)
 
 ## Where a crossing is, worked out here: on its cell's side, along_side() off its middle.

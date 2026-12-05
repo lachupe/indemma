@@ -76,6 +76,7 @@ static func room_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) ->
 		"waded": WaterRooms.waded(catalogue, overlay, id),
 		"roads": MapPresentation.roads(catalogue, overlay, id),
 		"maze": MapPresentation.maze_room(catalogue, id),
+		"watery": catalogue.field(id, "terrain", "") in MapPresentation.WATERY,
 	}
 	facts.merge(sides)
 	return facts
@@ -115,6 +116,8 @@ static func exit_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, di
 		"back_unmapped": back_unmapped,
 		"said": said,
 		"shifting": MapPresentation.shifting_exit(entry),
+		"way": RoomWays.way_of(catalogue, overlay, id, direction) if direction in ["up", "down"] else {},
+		"derived_kind": str(RoomWays.derived_way(catalogue, id, direction).get("kind", "stairs")) if direction in ["up", "down"] else "",
 	}
 
 static func flag_words(entry: Dictionary) -> Array[String]:

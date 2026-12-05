@@ -1135,12 +1135,10 @@ static func _roads_body(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 
 # --- The trodden paths' arms on the floors (docs/current/ground-and-ways.md, "Trodden paths"; package P2) ---------------------------
 
-## How far a path's arm keeps from the corners of its side, beyond its half-width, in units.
-const PATH_CORNER_CLEAR: float = 0.5
 
 ## The arms the floor of a room draws of the trodden paths that touch it (MapLayout.paths_touching(), PathRecord), by
 ## the side's direction, each a road as road() gives one in the trail style a climb left as a slope has
-## (WayShape.TRAIL), with `offset` where it leaves its side (path_offset(): the course's crossing there, so that
+## (WayShape.TRAIL), with `offset` where it leaves its side (PathRecord.offset_on(): the course's crossing there, so that
 ## the path over the land meets it), `path` the course's kind and `own` whether the side is the room's own way out
 ## along the course (the from room's named side, the to room's way back by the side it is entered by):
 ##   - the from room: on its named side;
@@ -1188,25 +1186,10 @@ static func add_path_arm(arms: Dictionary, layout: MapLayout, id: String, side: 
 	var arm: Dictionary = WayShape.TRAIL.duplicate()
 	arm["edge_width"] = arm["width"]
 	arm["partner_style"] = arm["style"]
-	arm["offset"] = path_offset(layout, id, side, crossing, float(arm["width"]))
+	arm["offset"] = PathRecord.offset_on(layout, id, side, crossing, float(arm["width"]))
 	arm["path"] = record.kind
 	arm["own"] = own
 	arms[SIDES[side]] = arm
-
-## Where a course crosses a side of a room, as the floor's roads read their offsets (terrain.gdshader's road_offsets,
-## MapTerrain.road_leaves()): in units from the middle of the room's side, east along a north or south side, south
-## along a west or east one. The crossing's own offset (PathRecord.Crossing: -0.5 to 0.5 of its cell's side, east or
-## north) is taken along the side from the crossing cell's middle, so that both rooms of a line, and the land's path
-## over a free cell, put it at one point; it is kept `width` / 2 + PATH_CORNER_CLEAR clear of the room's corners.
-static func path_offset(layout: MapLayout, id: String, side: int, crossing: PathRecord.Crossing, width: float) -> float:
-	var centre: Vector2 = layout.centre_of(id)
-	var dims: Vector2 = layout.dims_of(id)
-	var across_ns: bool = side % 2 == 1
-	var along: float = (float(crossing.cell.x) + crossing.offset - centre.x) if across_ns \
-		else -(float(crossing.cell.y) + crossing.offset - centre.y)
-	var half: float = (dims.x if across_ns else dims.y) * Grid.SIZE * 0.5
-	var reach: float = maxf(half - width * 0.5 - PATH_CORNER_CLEAR, 0.0)
-	return clampf(along * Grid.SIZE, -reach, reach)
 
 ## Whether the whole of a course shows, beyond its from room's own arm (docs/current/ground-and-ways.md, "Trodden paths"): with
 ## Discovery mode on, only when both its rooms were entered and no secret door not found lies on the way (as ExitLines'

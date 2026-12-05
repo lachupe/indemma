@@ -56,9 +56,9 @@ static func prefers(a: MapRoomView, b: MapRoomView, a_side: int = -1) -> bool:
 	var map: MapCatalogue = a._catalogue if a._catalogue != null else (a.room_build.catalogue if a.room_build != null else null)
 	var b_side: int = (a_side + 2) % 4
 	if map != null and a_side >= 0 and a_side < a.open_sides.size() and b_side < b.open_sides.size():
-		if MapPresentation.water_bank_shown(map, a.id, a.open_sides[a_side], b.id, b.open_sides[b_side]):
+		if BakedRooms.water_bank_shown(map, a.id, a.open_sides[a_side], b.id, b.open_sides[b_side]):
 			return true
-		if MapPresentation.water_bank_shown(map, b.id, b.open_sides[b_side], a.id, a.open_sides[a_side]):
+		if BakedRooms.water_bank_shown(map, b.id, b.open_sides[b_side], a.id, a.open_sides[a_side]):
 			return false
 	if a.id.is_valid_int() and b.id.is_valid_int():
 		return int(a.id) < int(b.id)
@@ -120,7 +120,7 @@ static func under_model(w: EdgeContext, view: MapRoomView, side: int) -> bool:
 static func water_bank_over(w: EdgeContext, water: MapRoomView, side: int, land: MapRoomView) -> bool:
 	var back: int = (side + 2) % 4
 	return side < water.open_sides.size() and back < land.open_sides.size() \
-		and MapPresentation.water_bank_shown(w.catalogue, water.id, water.open_sides[side], land.id, land.open_sides[back])
+		and BakedRooms.water_bank_shown(w.catalogue, water.id, water.open_sides[side], land.id, land.open_sides[back])
 
 ## Whether a room's side against a bridge or a deck beside it is a wall of its own (owns_side()): a town's or a building's room
 ## (MapPresentation.built_room()) with no way out there and a wall built on that side.

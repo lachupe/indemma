@@ -5,7 +5,7 @@ extends "res://tests/test_support.gd"
 # PathRecords, and GroundRaster's base paints each free cell at the lowest rank (Base.show_paths(), paint_path_cell()):
 # the cell's ground kind byte PATH_MARK ("no room, a path"), the trail's width on the side the path comes in by and the
 # side it leaves by, and where it crosses each (the record's crossing offsets, as room_offsets' bytes, kept clear of the
-# corners as the floors' arms are: MapPresentation.path_offset()). A made-up map, no
+# corners as the floors' arms are: PathRecord.offset_on()). A made-up map, no
 # map file, the fast tier:
 #   - with the flag off (BaseInput.paths_on) nothing is painted, and the bytes are those of a base with no paths;
 #   - on, the cells of an X (two free cells round the corner) and of a W (three free cells straight on) are marked, with
@@ -162,7 +162,7 @@ func run() -> void:
 		"X's offsets are the record's crossings': %s %s, wanted %s" % [on.offsets.slice(first * 4, first * 4 + 4), on.offsets.slice(second * 4, second * 4 + 4), wanted])
 	check(on.offsets[first * 4 + 1] == on.offsets[second * 4 + 3], "the crossing between X's two cells is the same point from either")
 	# The offsets as a floor reads them: a north or south side's to the east, a west or east one's to the south.
-	# kept clear of the corners as the floors' arms are (MapPresentation.path_offset(): half the width and half a unit).
+	# kept clear of the corners as the floors' arms are (PathRecord.offset_on(): half the width and half a unit).
 	var reach: float = Grid.SIZE * 0.5 - width * 0.5 - GroundModel.PATH_CORNER_CLEAR
 	var units: float = (on.offsets[first * 4] - GroundRaster.OFFSET_ZERO) / RoadFacts.OFFSET_STEP
 	check(absf(units - clampf(-x.crossings[0].offset * Grid.SIZE, -reach, reach)) <= 0.5 / RoadFacts.OFFSET_STEP + 0.0001,

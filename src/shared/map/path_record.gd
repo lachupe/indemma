@@ -17,6 +17,7 @@ const K: String = "K"
 const UNDER: String = "UNDER"
 ## `pivot` where there is none.
 const NO_PIVOT: String = ""
+const CORNER_CLEAR: float = 0.5
 
 ## One crossing of a side on the course: the cell the course leaves by it (x east, y north, on the from room's storey),
 ## the side of that cell (west, north, east, south: Grid.SIDES' order), and where along the side it crosses, -0.5 to
@@ -75,3 +76,13 @@ func _to_string() -> String:
 	return "%s %s %s->%s cells %s pivot %s enter %s rise %.2f%s crossings %s" % [kind, dir, from, to, cells,
 		pivot if pivot != NO_PIVOT else "-", Grid.SIDES[enter_side] if enter_side >= 0 else "?", rise,
 		(" river" if river else "") + (" steep" if steep else ""), crossings]
+
+static func offset_on(layout: MapLayout, id: String, side: int, crossing: PathRecord.Crossing, width: float) -> float:
+	var centre: Vector2 = layout.centre_of(id)
+	var dims: Vector2 = layout.dims_of(id)
+	var across_ns: bool = side % 2 == 1
+	var along: float = (float(crossing.cell.x) + crossing.offset - centre.x) if across_ns \
+		else -(float(crossing.cell.y) + crossing.offset - centre.y)
+	var half: float = (dims.x if across_ns else dims.y) * Grid.SIZE * 0.5
+	var reach: float = maxf(half - width * 0.5 - CORNER_CLEAR, 0.0)
+	return clampf(along * Grid.SIZE, -reach, reach)

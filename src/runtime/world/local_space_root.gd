@@ -100,7 +100,7 @@ static func stairwell_model_of(map: MapCatalogue, visuals: MapOverlay, record: D
 	var room: String = str(front.get("room", ""))
 	if way.is_empty() or not map.rooms.has(room):
 		return str(record.get("icon", ""))
-	return "cave" if not BankMouth.way_of(map, StringName(str(record.get("id", ""))), record, front).is_empty() else stairwell_model(record, str(RoomWays.way_of(map, visuals, room, way).get("kind", "")))   # FIX.636
+	return "cave" if not BankMouth.way_of(map, StringName(str(record.get("id", ""))), record, front).is_empty() else stairwell_model(record, str((BakedRooms.exit_value(map, room, way, "way") as Dictionary).get("kind", "")))   # FIX.636
 
 ## Whether the room a space entered by a way up or down stands by (its main way, MapLayout.front_way()) has that way into
 ## it, one a body can take: an exit of that room in the way's direction to a room of the space, or of a space inside it.
@@ -1312,7 +1312,7 @@ func build_ground() -> void:
 				continue
 			widths[side] = painted[side]
 			for room: String in layout.rooms_at(parent, cell + Grid.OFFSETS[side]):
-				var road: Dictionary = MapPresentation.road(catalogue, overlay, room, Grid.SIDES[(side + 2) % 4], true)
+				var road: Dictionary = BakedRooms.road(catalogue, room, Grid.SIDES[(side + 2) % 4], true)
 				if not road.is_empty():
 					styles[side] = float(MapTerrain.STYLE_IDS[road["style"]])
 		var middle: Vector3 = RectIndex.units(cell)

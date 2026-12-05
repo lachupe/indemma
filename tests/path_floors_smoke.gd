@@ -3,7 +3,7 @@ extends "res://tests/test_support.gd"
 
 # The trodden paths' arms on the floors (docs/current/ground-and-ways.md, "Trodden paths"; package P2): MapPresentation.roads() adds, for a
 # PathRecord (PathRules.find_all() over a made-up map), an arm in the trail style with the course's crossing as its
-# offset (MapPresentation.path_offset()):
+# offset (PathRecord.offset_on()):
 #   - the from room on its named side, the to room on the side the course enters it by, and an X's or a K's open room
 #     (the pivot) on the two sides the course turns through;
 #   - none while the layout does not draw paths (MapLayout.paths_drawn, on by default since the switch, turned off for this);
@@ -58,7 +58,7 @@ func made_up_map() -> MapCatalogue:
 
 ## The world offset an arm should have for a crossing of `record` on `side` of `room`.
 func expected(layout: MapLayout, room: String, side: int, crossing: PathRecord.Crossing) -> float:
-	return MapPresentation.path_offset(layout, room, side, crossing, float(WayShape.TRAIL["width"]))
+	return PathRecord.offset_on(layout, room, side, crossing, float(WayShape.TRAIL["width"]))
 
 func arm(map: MapCatalogue, overlay: MapOverlay, room: String, direction: String) -> Dictionary:
 	return MapPresentation.roads(map, overlay, room).get(direction, {})
@@ -105,7 +105,7 @@ func run() -> void:
 	var north_side := PathRecord.Crossing.new(Vector2i(0, 0), 1, 0.25)
 	check(is_equal_approx(expected(layout, "100", 1, north_side), 4.0), "a quarter of the side east of a north side's middle is 4 units east")
 	var corner := PathRecord.Crossing.new(Vector2i(0, 0), 1, 0.5)
-	check(is_equal_approx(expected(layout, "100", 1, corner), Grid.SIZE * 0.5 - 0.8 - MapPresentation.PATH_CORNER_CLEAR),
+	check(is_equal_approx(expected(layout, "100", 1, corner), Grid.SIZE * 0.5 - 0.8 - PathRecord.CORNER_CLEAR),
 		"an arm keeps clear of the corner")
 	# X through an open room: the pivot gets the two arms it turns through.
 	var pivot_x: Dictionary = MapPresentation.roads(map, overlay, "112")

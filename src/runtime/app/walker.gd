@@ -1058,13 +1058,13 @@ static func walk_crossings(path: PathRecord, from: String) -> Array[PathRecord.C
 
 ## Where a course crosses a side of the cell `cell`, as the floor's roads read their offsets (terrain.gdshader's
 ## road_offsets): in units from the side's middle, east along a north or south side, south along a west or east one.
-## MapPresentation.path_offset() for a room of one cell standing in `cell` -- the crossing's -0.5 to 0.5 of the side
+## PathRecord.offset_on() for a room of one cell standing in `cell` -- the crossing's -0.5 to 0.5 of the side
 ## taken from the cell's middle, kept half the trail's width and PATH_CORNER_CLEAR from the corners --, so that the
 ## walk, the floors' arms (P2) and the land's path over a free cell (P3) cross at one point.
 static func cell_offset(cell: Vector2i, side: int, crossing: PathRecord.Crossing) -> float:
 	var along: float = (float(crossing.cell.x) + crossing.offset - cell.x) if side % 2 == 1 \
 		else -(float(crossing.cell.y) + crossing.offset - cell.y)
-	var reach: float = maxf(Grid.SIZE * 0.5 - path_width() * 0.5 - MapPresentation.PATH_CORNER_CLEAR, 0.0)
+	var reach: float = maxf(Grid.SIZE * 0.5 - path_width() * 0.5 - PathRecord.CORNER_CLEAR, 0.0)
 	return clampf(along * Grid.SIZE, -reach, reach)
 
 ## The width a path is drawn at: the eased trail's the floors draw its arms in (WayShape.TRAIL).
@@ -1099,13 +1099,13 @@ static func cell_line(in_side: int, out_side: int, offsets: Vector4) -> PackedVe
 	return line
 
 ## The middle line of a path's arm in a room of one cell, from its crossing of `side` (`crossing`, where the floors put
-## it: MapPresentation.path_offset()) in to the room's middle (MapTerrain.road_line(), an arm), in the window,
+## it: PathRecord.offset_on()) in to the room's middle (MapTerrain.road_line(), an arm), in the window,
 ## ROAD_WALK_STEP apart: the arm the floor draws where no road of its own was on that side.
 func arm_line(id: String, side: int, crossing: PathRecord.Crossing) -> PackedVector3Array:
 	var widths := Vector4.ZERO
 	var offsets := Vector4.ZERO
 	widths[side] = path_width()
-	offsets[side] = MapPresentation.path_offset(ports.map.catalogue().layout, id, side, crossing, path_width())
+	offsets[side] = PathRecord.offset_on(ports.map.catalogue().layout, id, side, crossing, path_width())
 	var points := PackedVector3Array()
 	for at: Vector2 in MapTerrain.road_line({"kind": "arm", "sides": [side], "capped": false}, widths, Vector4.ZERO, offsets,
 			Vector2.ONE * Grid.SIZE * 0.5, ROAD_WALK_STEP):
@@ -1135,7 +1135,7 @@ func path_points(path: PathRecord, from: String, start: Vector3) -> Dictionary:
 		var widths := Vector4.ZERO
 		var offsets := Vector4.ZERO
 		widths[enter] = path_width()
-		offsets[enter] = MapPresentation.path_offset(layout, to, enter, last, path_width())
+		offsets[enter] = PathRecord.offset_on(layout, to, enter, last, path_width())
 		var step: Vector3i = Grid.OFFSETS[enter]
 		goal = ports.map.window().in_room(to, Vector3(float(step.x), 0.0, -float(step.y)) * PLAYER_INSET
 			+ road_aside(to, enter, MapTerrain.road_record(widths, widths, Vector4.ZERO, offsets, Vector2.ONE)))

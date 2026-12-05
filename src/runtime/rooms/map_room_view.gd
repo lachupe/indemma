@@ -408,7 +408,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 		# On a spiral stair the steps are the way (SpiralStair.lay_ways()), and an outside piece's door (RoomExits.in_piece(): the cairn's
 		# slab) has the piece: no piece, no door; only the usual arrow (the user, 2026-10-25: "add usual up down arrows").
 		if spiral_share.is_empty() and not RoomExits.in_piece(catalogue, overlay, id, direction):
-			var entry: Dictionary = MapPresentation.named_door(catalogue, id, direction, exits.get(direction, {}))
+			var entry: Dictionary = BakedRooms.named(catalogue, id, direction, exits.get(direction, {}))
 			build_vertical_exit(direction, RoomExits.hidden_down(self, entry, direction))
 			RoomExits.build_vertical_door(self, entry, direction)
 		else:
