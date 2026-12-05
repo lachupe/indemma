@@ -43,12 +43,17 @@ scripts_compile smokes; quick gate.
 - show_country()'s two pictures (the mountains' country, the regions' rock) made on the loader too
   (LayoutPipeline.Options.land_prep -> WorldTerrain.land_pictures(), country_image()/region_rock_image() take a layout).
   Start's worst frame 1833 ms.
+- build_rings() cut ring 0 4x4 and the first frame cut it again for the default land mesh ("adaptive": one quad a
+  cell): it is now cut once, as Graphics > Land mesh has it (76 ms of the view's frame).
 - Discovery mode reads the table early too: the baked table does not depend on it (EdgeWays keeps it across a stamp
   change; only the records worked out from it are cleared).
 
 ## Handoff / resume
 
 Updated: 2026-12-05
-Commit: perf/freeze-edges
-Implemented: LayoutPipeline.Options.edges_read and the "edges" stage; StartupWatch gives EdgeWays.of().
+Commit: perf/freeze-edges (landed); perf/freeze-land
+Implemented: LayoutPipeline.Options.edges_read and the "edges" stage; StartupWatch gives EdgeWays.of(). Then the land's
+two pictures on the loader (Options.land_prep) and ring 0 cut once.
+Next: the rest of the view's frame (MapWindow.configure with the first room build 1664 ms, commit 226, landmarks 192),
+then room.dressing in steps.
 Validation: probe before/after above; smokes and gate below.
