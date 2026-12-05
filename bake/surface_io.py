@@ -257,8 +257,9 @@ def surface_stage(solved, rooms, specs, info, fixed, deathtraps, realised, in_sp
     extras["levels"] = solved.get("levels") or {"rooms": {}, "spaces": {}}
     # the rooms under the water (bake/fine.py under_water_of(): no plate of the land): the water's bed goes down to their stand
     from bake.fine import under_water_of
+    from bake.miniature_levels import lift_of        # its lift under the water's level (FIX.914: no relief of a front room elsewhere)
     offsets = extras["levels"].get("rooms") or {}
-    extras["under_water"] = {i: {"rect": list(realised[i][:4]), "host": host, "offset": float((offsets.get(i) or {}).get("offset", 0.0))}
+    extras["under_water"] = {i: {"rect": list(realised[i][:4]), "host": host, "lift": lift_of(offsets.get(i))}
                              for i, host in sorted(under_water_of(rooms, in_spaces, realised).items(), key=lambda kv: int(kv[0]))}
     # every room's cell on the land as the bake places it (a space's rooms too, which have no plate): the land a river's gentle bank keeps
     # off (bake/valleys.py near_rooms(), FIX.372), the cells the far rivers keep off (arda_cache.room_cells())
