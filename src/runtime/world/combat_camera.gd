@@ -100,7 +100,13 @@ func bind(orbit: OrbitRig, fight: CombatDirector, player: EntityView, is_first_p
 	if director != null and not director.jolt.is_connected(jolt):
 		director.jolt.connect(jolt)
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"world.combat_camera")
+	process_frame_work(delta)
+	FrameBudget.end(&"world.combat_camera")
+
+func process_frame_work(delta: float) -> void:
 	shake_step(delta)
 	if rig == null or director == null or director.vitals == null:
 		return

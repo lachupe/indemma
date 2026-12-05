@@ -135,7 +135,13 @@ func showing() -> PackedStringArray:
 			out.append(asked.peek.name)
 	return out
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"hud.peeks")
+	process_frame_work(delta)
+	FrameBudget.end(&"hud.peeks")
+
+func process_frame_work(delta: float) -> void:
 	tick(delta)
 
 ## Time passes: each peek asked for shows, stays or goes by its row.

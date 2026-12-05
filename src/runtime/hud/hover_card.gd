@@ -123,7 +123,13 @@ func hud_of() -> Hud:
 		node = node.get_parent()
 	return null
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"hud.hover_card")
+	process_frame_work(delta)
+	FrameBudget.end(&"hud.hover_card")
+
+func process_frame_work(delta: float) -> void:
 	step(delta)
 
 ## A mouse button going down puts the card away at once, before the frame's step: the click is for the world.

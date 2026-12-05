@@ -1051,7 +1051,13 @@ func show_notice(text: String, seconds: float = NOTICE_SECONDS) -> void:
 	notice.modulate.a = 1.0
 	_notice_left = seconds
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"hud.info_bar")
+	process_frame_work(delta)
+	FrameBudget.end(&"hud.info_bar")
+
+func process_frame_work(delta: float) -> void:
 	if _details_due:
 		write_details(true)
 	if _prose_settling:

@@ -735,7 +735,13 @@ func set_player_room(id: int) -> void:
 
 ## Only while something is due by itself: a fresh refusal ending, a line fading out, a flash, where a member
 ## went no longer said; or while an edge pulses.
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"hud.group_frames")
+	process_frame_work(_delta)
+	FrameBudget.end(&"hud.group_frames")
+
+func process_frame_work(_delta: float) -> void:
 	if _pulsing:
 		for item: Control in items.values() + follower_items.values():
 			if int(item.get("peril")) >= 2:

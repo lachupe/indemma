@@ -30,7 +30,13 @@ func _init() -> void:
 func bind(first: ActionButtons, second: ActionButtons, third: ActionButtons) -> void:
 	rows = [first, second, third]
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"hud.action_bar")
+	process_frame_work(delta)
+	FrameBudget.end(&"hud.action_bar")
+
+func process_frame_work(delta: float) -> void:
 	_since += delta
 	if _since >= POLL_S:
 		_since = 0.0

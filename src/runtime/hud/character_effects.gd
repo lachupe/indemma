@@ -77,7 +77,13 @@ func _init() -> void:
 	more.pressed.connect(list_all)
 	add_child(more)
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"hud.character_effects")
+	process_frame_work(delta)
+	FrameBudget.end(&"hud.character_effects")
+
+func process_frame_work(delta: float) -> void:
 	_elapsed += delta
 	if _elapsed >= 0.1:
 		_elapsed = 0.0
