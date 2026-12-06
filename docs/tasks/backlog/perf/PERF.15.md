@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: ["FEAT.343"]
-owner: "unassigned"
+owner: "Bake reshaping"
 ---
 
 # PERF.15 — the floor's shader on the GPU
@@ -26,6 +26,9 @@ can be baked (as the land bake did for the land), what a far or cheap version dr
 the load test tour (PERF yardstick, PERF.1) before and after, on the ThinkPad and on arch; the numbers in this ticket; quick gate.
 
 ## Decisions and evidence
+
+Assigned 2026-12-06 to Bake reshaping, with a Fable advisory review before implementation and after. The user, 2026-12-06 (verbatim): "I want the following tickets to be tackled: perf 14, perf 11, perf 3, perf 10, perf 2, and in the end perf 50 / release train should take: perf 18 perf 24 / bake reshaping takes: perf 15, perf 38 and perf 37 / Do a fable advisory review before implementation and after"
+
 
 storage/perf/laptop-7fps-2026-11-20/NOTES.md step 2b.
 Filed from the performance draft of 2026-11-21 (the user's list, in the user's order, and the additions); to refine, with a

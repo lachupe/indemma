@@ -14,7 +14,7 @@ static func asked_of(layout: MapLayout) -> Dictionary:
 		_ask(asked, room, way)
 		var entrance: String = str(front.get("to", ""))
 		var back: String = "down" if way == "up" else "up"
-		if layout.rooms.has(entrance) and room in layout.targets(entrance, back):
+		if layout.rooms.has(entrance) and room in ExitRule.of_room(layout.rooms, entrance, back):
 			_ask(asked, entrance, back)
 	return asked
 

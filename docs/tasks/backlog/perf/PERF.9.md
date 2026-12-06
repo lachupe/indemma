@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: ["FEAT.337"]
-owner: "unassigned"
+owner: "Blue Mountains"
 ---
 
 # PERF.9 — replace code-drawn items by models where they are numerous
@@ -24,6 +24,9 @@ Many things are built as meshes in code at run time (an inventory of 2026-11-21:
 the load test tour (PERF yardstick, PERF.1) before and after, on the ThinkPad and on arch; the numbers in this ticket; quick gate.
 
 ## Decisions and evidence
+
+Assigned 2026-12-06 to Blue Mountains, a Fable review first. The user, 2026-12-06 (verbatim), on PERF.26, 27, 28, 29, 9, 30, 31, 32, 35, 6 and 7: "All this to blue mountains, do a fable review first"
+
 
 Split by the user's review of the inventory (2026-11-21), in this order: PERF.26, PERF.27, PERF.28, PERF.29, PERF.30, PERF.31, PERF.32; the ground cover as textures PERF.33. Not code-made in the sense meant: the land is the bake's, the sides are the bake's (SideDraw); the ways' pieces (ground_way_builder.gd: path stones, treads, ladders), each room's shaped floor (floor_job.gd, on workers) and its soil skirt, and the cliff faces (room_cliffs.gd) are made in code per room.
 

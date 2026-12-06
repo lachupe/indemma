@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const FullTextures = preload("res://src/runtime/render/full_textures.gd")
+
 # Graphics > Full-quality textures (FEAT.148, src/runtime/render/full_textures.gd).
 #
 #   ./run.sh --headless --script tests/full_textures_smoke.gd

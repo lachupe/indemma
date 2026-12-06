@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake reshaping"
 ---
 
 # PERF.38 — A light land-shader variant for the live outer rings: one-tap de-tiling, normals per pixel from the heights, no bump (Terrain3D's lightweight shader)
@@ -42,6 +42,9 @@ PERF.1 tour before and after (ThinkPad, arch), zoomed out at 1500 and at play zo
 a forest edge and a road at both zooms; quick gate.
 
 ## Decisions and evidence
+
+Assigned 2026-12-06 to Bake reshaping, with a Fable advisory review before implementation and after. The user, 2026-12-06 (verbatim): "I want the following tickets to be tackled: perf 14, perf 11, perf 3, perf 10, perf 2, and in the end perf 50 / release train should take: perf 18 perf 24 / bake reshaping takes: perf 15, perf 38 and perf 37 / Do a fable advisory review before implementation and after"
+
 
 [Terrain3D study](../../../reviews/terrain3d-study-2026-11-27.md), item 3.
 

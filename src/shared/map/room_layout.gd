@@ -133,11 +133,11 @@ static func by_hand(key: String, anchor: Dictionary, hand: Dictionary) -> Dictio
 
 static func placed_ways(catalogue: MapCatalogue, overlay: MapOverlay, id: String, asked: Array[String] = [],
 		cache: Dictionary = {}, on: MapLayout = null) -> Dictionary:
+	if WayRecords.applies(catalogue):
+		return WayRecords.ends(catalogue, id, asked)
 	if FrontStairs.holds(catalogue, id):
 		return FrontStairs.ends(catalogue, id, asked)
-	if not WayRecords.applies(catalogue):
-		return WayRules.placed_ways(catalogue, overlay, id, asked, cache, on)
-	return WayRecords.ends(catalogue, id, asked)
+	return WayRules.placed_ways(catalogue, overlay, id, asked, cache, on)
 
 ## Whether the bake's cave shell cut way `anchor`'s opening through its rock (the record's `shell_cut`, bake/way_records.py): the game
 ## cuts no hole of its own there.

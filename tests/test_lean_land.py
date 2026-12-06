@@ -18,7 +18,8 @@ MAP = "/nowhere/map.xml"
 
 
 def context(lean, finished=None):
-    args = SimpleNamespace(planes_faces="off", lean_land=lean, map=MAP, out="/nowhere/out", edges="/nowhere/edges.json.gz", ways=None)
+    args = world_bake.argument_parser().parse_args(["--map", MAP, "--out", "/nowhere/out", "--edges", "/nowhere/edges.json.gz", "--planes-faces", "off"]
+                                                   + (["--lean-land"] if lean else []))
     return SimpleNamespace(args=args, planes_dump="/dump", fine_extra={"surface": True}, rooms={}, spaces={}, solve={}, finished=finished)
 
 

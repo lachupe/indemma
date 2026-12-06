@@ -228,6 +228,8 @@ func run() -> void:
 	print("LOADED label=%s ms=%.0f rooms=%d cache=%s static_mb=%.0f rss_mb=%.0f peak_mb=%.0f vram_mb=%.0f mobs=%d" % [label, (Time.get_ticks_usec() - started) / 1000.0,
 		app.window.views.size(), cache_words(), Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, rss_mb(), peak_mb(),
 		Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, mob_names.size()])
+	if HeadlessWorld.flag("warm-record") or HeadlessWorld.flag("fx"):
+		await play_effects()
 	var rounds: int = int(HeadlessWorld.argument("rounds", "1"))
 	var routes: PackedStringArray = HeadlessWorld.argument("route", "").split(",", false)
 	for round: int in range(rounds):
@@ -240,6 +242,15 @@ func run() -> void:
 		await HeadlessWorld.settle_quiet(self, app, 3000)
 		write_digest(HeadlessWorld.argument("digest", ""))
 	quit(0)
+
+func play_effects() -> void:
+	if app.combat == null or app.combat.actor == null:
+		print("FX label=%s no figure to play the effects on" % label)
+		return
+	app.combat.fx.play_every(app.combat.actor)
+	for index: int in range(90):
+		await process_frame
+	print("FX label=%s played=%s" % [label, app.combat.fx.played])
 
 ## --digest=FILE: each room the window holds at the end, one line "<id> <hash> <nodes>" of everything built in it (each
 ## node's class, place in the room's tree, transform to the room, mesh bounds, a MultiMesh's instances, rounded to a

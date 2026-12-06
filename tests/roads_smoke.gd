@@ -448,15 +448,11 @@ const REAL_CORNER: float = 1.68
 
 ## One room of a made-up map as MMapper writes it, its exits {"east": ["42", "ROAD"]}: the room led to and its flags.
 static func flagged_room(id: String, name: String, cell: Vector3i, terrain: String, exits: Dictionary) -> String:
-	var text: String = '<room id="%s" name="%s"><coord x="%d" y="%d" z="%d"/><terrain>%s</terrain>' % [id, name, cell.x,
-		cell.y, cell.z, terrain]
+	var ways: Dictionary = {}
 	for direction: String in exits:
 		var exit: Array = exits[direction]
-		text += '<exit dir="%s"><to>%s</to>' % [direction, exit[0]]
-		for flag: Variant in exit.slice(1):
-			text += "<exitflag>%s</exitflag>" % flag
-		text += "</exit>"
-	return text + "</room>"
+		ways[direction] = {"to": [exit[0]], "flags": exit.slice(1)}
+	return SeedMaps.room(id, "", name, cell, terrain, ways)
 
 ## The explorer, loaded with `map_path` and `overlay_path`; null where it did not load.
 func explorer(map_path: String, overlay_path: String) -> Node:

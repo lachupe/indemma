@@ -105,3 +105,8 @@ buried; the hollow alone at 2.0 gives 0 buried, rim_step 146, open_edge 50, stra
 to 3.
 
 Next action: after the bake, the census over the whole world; arrow_buried to 0 and into the ratchet's `fail` list.
+
+### Slice 7 (2026-12-06, Blue Mountains, after nb1206a)
+
+tools/vertical_ways_census.py over the stored world of bc898b161: arrow_buried 0 of 4838 ends (44 before slice 6), piece_into_neighbour 3, opening_off_plate 390. tests/way_plate_ratchet.json: arrow_buried ceiling 0 and in `fail`, so a buried arrow fails the gate.
+Next action: none; the ticket's pictures at acceptance.

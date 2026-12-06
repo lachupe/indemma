@@ -4,21 +4,20 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
+#include <strings.h>
 #include <unistd.h>
 #include <stdlib.h>
 static int traced = -1;
 static int tracing(void) {
   if (traced >= 0) return traced;
-  const char *only = getenv("OPENTRACE_ONLY");
-  traced = 0;
+  const char *only = getenv("OPENTRACE_EXE");
+  traced = 1;
   if (!only || !*only) return traced;
-  int fd = ((int(*)(const char*,int,...))dlsym(RTLD_NEXT, "open"))("/proc/self/cmdline", O_RDONLY);
-  if (fd < 0) return traced;
-  char buf[8192]; ssize_t n = read(fd, buf, sizeof buf - 1); close(fd);
-  if (n <= 0) return traced;
-  for (ssize_t i = 0; i < n; i++) if (!buf[i]) buf[i] = ' ';
-  buf[n] = 0;
-  traced = strstr(buf, only) != NULL;
+  char exe[4096]; ssize_t n = readlink("/proc/self/exe", exe, sizeof exe - 1);
+  if (n <= 0) return traced = 0;
+  exe[n] = 0;
+  const char *base = strrchr(exe, '/');
+  traced = strncasecmp(base ? base + 1 : exe, only, strlen(only)) == 0;
   return traced;
 }
 static void logp(const char *p) {
