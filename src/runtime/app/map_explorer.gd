@@ -97,6 +97,7 @@ var loading_panel := LoadingPanel.new()
 var readers := SessionReaders.build()
 # -- StartupWatch (src/runtime/app/startup_watch.gd): callers use it directly (FEAT.88).
 var startup_watch: StartupWatch = StartupWatch.new(contexts)
+var render_scale := RenderScale.new()
 var auto_load: bool = true
 var persist_settings: bool = true
 ## Game > Renderer: "auto" or a rendering method (RendererChoice.CHOICES), kept in the user settings.
@@ -291,6 +292,8 @@ func _ready() -> void:
 		var io: IoQueue = IoQueue.install(get_tree().root)
 		io.quiet_source = func() -> bool:
 			return not link.is_open() or vitals.position() in ["resting", "sleeping"]
+	render_scale.watch(get_tree(), func() -> bool: return not contexts.map.starting())
+	render_scale.set_dynamic(RenderScale.dynamic_for_run(OS.get_cmdline_user_args()))
 	var session: Contexts.SessionContext = contexts.session
 	session.link = link
 	session.room_objects = room_objects
@@ -957,6 +960,7 @@ var _quitting: bool = false
 
 func _exit_tree() -> void:
 	QuitClock.mark("the playground leaves the tree (its children have)")
+	render_scale.unwatch()
 	if worker != null: worker.wait_to_finish()
 	if document != null and document.overlay_worker != null: document.overlay_worker.wait_to_finish()
 	zones.finish()
