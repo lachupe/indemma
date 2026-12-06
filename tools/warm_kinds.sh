@@ -7,6 +7,7 @@ args=()
 for argument in "$@"; do
   case "$argument" in
     --walk) walk=1 ;;
+    --rooms) args+=(--rooms "--map=$(python3 tools/store_paths.py map)") ;;
     *) args+=("$argument") ;;
   esac
 done

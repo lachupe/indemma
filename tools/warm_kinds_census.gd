@@ -3,7 +3,11 @@ extends RefCounted
 const Races = preload("res://src/runtime/profile/profile_races.gd")
 const ContainerView = preload("res://src/runtime/features/container_view.gd")
 const WeaponProps = preload("res://src/runtime/bodies/weapon_props.gd")
-const ORDER: PackedStringArray = [ShaderWarmup.FIGURE, ShaderWarmup.CATALOGUE, ShaderWarmup.WALKED, ShaderWarmup.TWIN]
+const ORDER: PackedStringArray = [ShaderWarmup.FIGURE, ShaderWarmup.CATALOGUE, ShaderWarmup.ROOM, ShaderWarmup.WALKED,
+	ShaderWarmup.TWIN]
+const ROOMS_A_CLEAR: int = 250
+const ROOMS_A_LINE: int = 1000
+const SPATIAL: String = "shader_type spatial"
 
 var root: Node
 var warm: ShaderWarmup
@@ -11,24 +15,103 @@ var found: Dictionary[String, Dictionary] = {}
 var dropped: PackedStringArray = []
 
 
-static func shipped_walk() -> Array[Dictionary]:
-	var walked: Array[Dictionary] = []
+static func shipped_of(source: String) -> Array[Dictionary]:
+	var kinds: Array[Dictionary] = []
 	for kind: Dictionary in ShaderWarmup.read_file(ShaderWarmup.SHIPPED):
-		if kind["s"] == ShaderWarmup.WALKED:
-			walked.append(kind)
-	return walked
+		if kind["s"] == source:
+			kinds.append(kind)
+	return kinds
 
 
-func held_set(under: Node, walked: Array[Dictionary]) -> String:
+func held_set(under: Node, rooms: Array[Dictionary], walked: Array[Dictionary]) -> String:
 	root = under
 	warm = ShaderWarmup.new()
 	figures()
 	catalogues()
+	for kind: Dictionary in rooms:
+		take(kind, ShaderWarmup.ROOM)
 	for kind: Dictionary in walked:
 		take(kind, ShaderWarmup.WALKED)
 	twins()
 	warm.free()
 	return document()
+
+
+static func room_kinds(window: MapWindow) -> Array[Dictionary]:
+	var reader := ShaderWarmup.new()
+	var seen: Dictionary[String, Dictionary] = {}
+	var ids: Array[String] = []
+	for id: Variant in window.catalogue.rooms:
+		if window.catalogue.drawn(str(id)):
+			ids.append(str(id))
+	ids.sort()
+	var built: int = 0
+	var began: int = Time.get_ticks_msec()
+	for id: String in ids:
+		if room_read(window, id, reader, seen):
+			SpiderComfort.ladybirds = true
+			room_read(window, id, reader, seen)
+			SpiderComfort.ladybirds = false
+		built += 1
+		if built % ROOMS_A_CLEAR == 0:
+			MaterialLibrary.clear()
+		if built % ROOMS_A_LINE == 0:
+			var memory: Dictionary = ProcessMemory.read()
+			print("warm_kinds: rooms %d of %d, %d s, %d kinds, rss %.0f MB" % [built, ids.size(),
+				(Time.get_ticks_msec() - began) / 1000, seen.size(), float(memory["rss_mb"])])
+	reader.free()
+	var kinds: Array[Dictionary] = []
+	for id: String in seen:
+		kinds.append(seen[id])
+	return kinds
+
+
+static func room_read(window: MapWindow, id: String, reader: ShaderWarmup, seen: Dictionary[String, Dictionary]) -> bool:
+	var view: MapRoomView = window.make_room(id, {}, window.active_frame, false, true)
+	var spiders: bool = false
+	for piece: Node in view.find_children("*", "", true, false):
+		spiders = spiders or piece.is_in_group(SpiderComfort.GROUP)
+		if piece is GeometryInstance3D:
+			for kind: Dictionary in reader.kinds_of(piece as GeometryInstance3D):
+				var kind_id: String = ShaderWarmup.kind_id(kind)
+				if not seen.has(kind_id):
+					seen[kind_id] = kind
+					print("warm_kinds: room %s draws %s" % [id, kind_id])
+	view.get_parent().remove_child(view)
+	view.free()
+	return spiders
+
+
+func walk_only() -> PackedStringArray:
+	var ids: PackedStringArray = []
+	for id: String in found:
+		if found[id]["s"] == ShaderWarmup.WALKED:
+			ids.append(id)
+	ids.sort()
+	return ids
+
+
+func shader_files_unheld() -> PackedStringArray:
+	var held: Dictionary[String, bool] = {}
+	for id: String in found:
+		held[str(found[id]["m"])] = true
+	var files: PackedStringArray = []
+	for path: String in spatial_shader_files("res://src"):
+		if not held.has(path):
+			files.append(path)
+	files.sort()
+	return files
+
+
+static func spatial_shader_files(folder: String) -> PackedStringArray:
+	var files: PackedStringArray = []
+	for file: String in DirAccess.get_files_at(folder):
+		var path: String = folder.path_join(file)
+		if file.get_extension() == "gdshader" and FileAccess.get_file_as_string(path).contains(SPATIAL):
+			files.append(path)
+	for sub: String in DirAccess.get_directories_at(folder):
+		files.append_array(spatial_shader_files(folder.path_join(sub)))
+	return files
 
 
 func figures() -> void:

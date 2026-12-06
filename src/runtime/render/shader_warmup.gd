@@ -5,6 +5,7 @@ const SHIPPED: String = "res://data/render/warm_kinds.json"
 const WALK: String = "user://warm_walk.json"
 const FIGURE: String = "figure"
 const CATALOGUE: String = "catalogue"
+const ROOM: String = "room"
 const WALKED: String = "walk"
 const TWIN: String = "twin"
 ## Where the stage stands: far under and far beside everything a window draws, so that no camera of the game sees it
