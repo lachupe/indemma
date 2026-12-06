@@ -35,10 +35,10 @@ The plain step-by-step description (inputs, outputs, grain, why, time) is in [ba
 | `bake/doors.py` | The one door API: `doors_of()` lists the portals' doors on stamped rooms' sides, `door_point()` places one, `clearance()` keeps the mountains off it, `hold()` lays each threshold at its room's floor |
 | `bake/story_cache.py` | The story passes' floor shifts kept by the inputs they read, the arguments, the knobs and the code they ran (BAKE.10 step 3) under `<storage>/cache/bake-story` |
 | `bake/mountain.py` | The mountains' relief; the fall beside a mountain room standing over the land (cliffs) is always made, no option; the mid grid is made by block with a halo (`MountainField.build()`, the same bytes as the whole window); with `--tile-pieces` each block is a piece of the bake store, read back where the hash of what its window reads is unchanged (FEAT.517 round 2; the one-key cache is gone). The ridges' centre is a constant, `RIDGE_MEAN` |
-| `bake/verify.py`, `tests/test_bake_rules.py` | `--verify`; the rules on made-up land (unittests) |
+| `bake/tools/verify.py`, `tests/test_bake_rules.py` | the verify (`python3 -m bake.tools.verify DIR`); the rules on made-up land (unittests) |
 | `bake/face_line.py` | The one natural face line (FIX.268): a meander over the world that every maker of a natural face in the planes stage stands its face on (face bands, side strips, up/down steps, massifs' plateaus, word cliffs, land features); built faces keep their straight line |
-| `bake/straight_faces.py` | `--verify`'s natural faces on a cell line (FIX.268): creases running a cell's side on its line, by what lies across (rooms, open land, water); between two rooms they fail |
-| `bake/held_over_drops.py` | `--verify`'s graph numbers held over the land solved apart (FIX.266, FIX.267): a built floor plate over a drop, a room of water drawn under its level by another water body's sheet |
+| `bake/straight_faces.py` | the verify's natural faces on a cell line (FIX.268): creases running a cell's side on its line, by what lies across (rooms, open land, water); between two rooms they fail |
+| `bake/held_over_drops.py` | the verify's graph numbers held over the land solved apart (FIX.266, FIX.267): a built floor plate over a drop, a room of water drawn under its level by another water body's sheet |
 | `bake/grid.py`, `bake/noise.py` | Texel and fine-point grids (`FINE`, `UNIT`, `east_cells`/`north_cells`, `Upsampler`, `shift`, `extreme_filter`, the rect predicates, the step limits from `bake.json`); the hashed lattice noise shared with `layout_land.gd` |
 | `bake/words.py` | The word vocabularies the stages share (`SHEER`, `MARSH`, `WET_NAMES`, the face materials, `NATURAL_WALL`); a stage that needs more words builds its list from the alternations (`pattern()`); `tests/test_world_bake.py` lints a new copy |
 | `bake/tools/compare.py`, `bake/baseline.sh` | Two bakes compared; the frozen-input baseline harness |
@@ -96,7 +96,7 @@ it returns `None` to continue or an exit code to stop (`BAKE_STOP_AFTER=story`, 
    `--settle`, the hand's floors, then the surface (`surface_stage` → `surface_bake.build()`, unless `--surface off`).
    With `--story-shifts-out` the floor shifts are written; `--story-shifts-only` stops here.
 6. **write** (`write_stage`): `height_fine.bin`, `height.bin` derived from it, the surface files, `heights.json`,
-   `ground.bin`, `classes.bin`, `ledges.json`, `unstacked_ups.json`, `world.json`. The outputs' sha256 are `manifest.json`'s (written at the bake's end; `--verify`
+   `ground.bin`, `classes.bin`, `ledges.json`, `unstacked_ups.json`, `world.json`. The outputs' sha256 are `manifest.json`'s (written at the bake's end; the verify
    holds every file to it); `bake.json` is never written (BAKE.3 step 3).
 7. **planes** (`planes_stage`): with `--planes-faces misty|all`, the planes-and-faces stage on the written world, in a fresh Python
    process (`planes_faces_stage.in_a_process()`: inside the bake's own process it ran about half as fast again; `MUME_PLANES_IN_PROCESS=1`).
@@ -105,7 +105,7 @@ it returns `None` to continue or an exit code to stop (`BAKE_STOP_AFTER=story`, 
 bake's own process (`world_bake.main()` once a pass). Their shifts file is kept by `bake/story_cache.py` under
 `<storage>/cache/bake-story` (`--story-cache DIR|off`), keyed on the inputs tagged read..fine_field, the arguments and knobs, and the code
 files the passes really ran (recorded with `sys.monitoring`, plus the modules whose values those read and the code of the caches a pass
-may hit; not manifest.py, verify.py, needs.py). A hit skips the passes (`story passes: the shifts read back from the story cache`); a
+may hit; not manifest.py, needs.py). A hit skips the passes (`story passes: the shifts read back from the story cache`); a
 miss logs the parts that changed; `--story-check` runs them anyway and fails unless the bytes are the same. The bake's log
 says each stage's seconds (`the clock:`, from `ctx.mark()`); the committed `world.json` holds no run's clock.
 
@@ -174,13 +174,13 @@ which check reads it.
 | `land` | `land_stage`, `bake/relief_land.py`, `bake/hand.py` (rivers, summits), the coast carve | the coarse land, `ground`, `classes` | `relist_rising()` (FLOW exits, logged); `tests.test_world_bake` |
 | `fine_field.stamped` | `bake/fine_stage.py`, `bake/fine.py`, `bake/settle.py`, `bake/mountain.py` | the rooms stamped on the fine grid, the mountains' field | floors, plates |
 | `fine_field` | `tools/surface_bake.py` and `bake/surface_*.py`, `bake/water_bake.py` | the solved surface, the water, the paint | plates, floors, banks, pits; `tests.test_water_bake`; contract 8 (quick bake) |
-| `write` | `write_stage`, `bake/doors.py` `hold()`, `bake/fineio.py` | the world's files | `--verify` (sha256, derivation, doors, ledges, parity) |
+| `write` | `write_stage`, `bake/doors.py` `hold()`, `bake/fineio.py` | the world's files | the verify (sha256, derivation, doors, ledges, parity) |
 | `planes.tiles` | `tools/planes_faces_stage.py` steps 1-5, `bake/planes_region.py`, `room_planes.py`, `side_facts.py`, `land_features.py` | the land solved again tile by tile | pits, plates, floors; side facts measured (`planes_faces.json`) |
 | `planes.massifs` | `tools/massifs.py` (massifs, up/down steps) | massifs, steps | `tests.test_massifs`, `tests.test_updown_steps` |
 | `planes.word_cliffs` | `tools/word_cliffs.py` | word cliffs | `tests.test_word_cliffs` |
 | `planes.beds` | `planes_join.join_tiles()`: steps between tiles' reaches, `water_verdict.sheet_beds()` | the beds under the client's sheet | banks; `tests.test_water_spikes` |
-| `planes.pits` | `bake/pits.py` `fill()` in the join | hollows filled to their spill | pits (`--verify`) |
-| `planes` | the join's `doors.hold()`, the banks, the side land, `pits.fill()` again after them (a rim those passes closed leaves no pit: FIX.442; held there the doors' thresholds where whole, `doors.whole_mask()`), `contract()`, the sea mask | the shipped world | all of `--verify`; the map tier (`quick_gate.sh --auto`: `height_invariants`, `ways_ends`, `placement_contract`, ...) |
+| `planes.pits` | `bake/pits.py` `fill()` in the join | hollows filled to their spill | pits (the verify) |
+| `planes` | the join's `doors.hold()`, the banks, the side land, `pits.fill()` again after them (a rim those passes closed leaves no pit: FIX.442; held there the doors' thresholds where whole, `doors.whole_mask()`), `contract()`, the sea mask | the shipped world | all of the verify; the map tier (`quick_gate.sh --auto`: `height_invariants`, `ways_ends`, `placement_contract`, ...) |
 
 ## Stage snapshots
 
@@ -250,7 +250,7 @@ The bake's outputs above (but `world.json`, `massifs.json` and `steps.json`) are
 1. MMapper's coordinates are never changed; Arda is bent to MUME. A warp that folds stops the bake (`fit_stage`).
 2. A draft area is never baked into `data/world`; name another `--out` (`solve_stage`).
 3. The bake reads the spaces only from a fresh found layer or a given `--spaces` file (`found_bake()`).
-4. `height.bin` is derived from `height_fine.bin` (`derived_coarse()`), so the two never disagree; `--verify` checks the
+4. `height.bin` is derived from `height_fine.bin` (`derived_coarse()`), so the two never disagree; the verify checks the
    grid's sha256 and round trip, the derivation and that floors are flat (`verify_fine()`).
 5. The planes stage keeps the hand statements' rooms and the lakes' rooms at the story's floors (`planes_faces_stage.run`, `pf.HOLD`).
 6. No FLOW exit should rise downstream: the surface drains them (`drain_flows()`), and the FLOW exits that still rise by
@@ -260,9 +260,9 @@ The bake's outputs above (but `world.json`, `massifs.json` and `steps.json`) are
 8. The quick bake's floors equal the release's but for at most 50 rooms, none by more than 0.5 (`tools/height_quick_world.sh`).
 9. The sea mask matches the classes it was made from; a stale mask is not used (`WorldSurface.sea_mask_current`).
 10. Every portal door's threshold lies at its room's floor (`doors.hold()`), applied as the last land write (the write stage and the
-    planes stage's join); `world.json` `doors` lists the doors and `--verify` checks them (`doors.faults()`).
+    planes stage's join); `world.json` `doors` lists the doors and the verify checks them (`doors.faults()`).
 11. A bake ships the ledges it planned less those left to ladders, each one accounted for in `world.json` `ledges` (`planned`,
-    `count`, `left_to_ladders`); `--verify` checks it (`ledge_faults()`), and the release's `--verify --ledges L.json` checks the
+    `count`, `left_to_ladders`); the verify checks it (`ledge_faults()`), and the release's verify with `--ledges L.json` checks the
     bake read the planner's file.
 
 ## Recipes
@@ -296,9 +296,9 @@ push); `--no-found` and `--no-push` leave steps out.
    (`desolation.load_states()`), which the cover stage writes last, so both stages name the release in place, `data/world`
    (`--desolation-of`, `recipe.py`'s `desolation`). The record is still the bake before's: FEAT.207 has the follow-up (the record made
    before the coarse bodies, in the same bake).
-5. `python3 tools/world_bake.py --verify <release folder> --ledges L.json`: also fails where ledges were planned and none shipped, or where
+5. `python3 -m bake.tools.verify <release folder> --ledges L.json`: also fails where ledges were planned and none shipped, or where
    the count shipped plus the courses left to ladders (`world.json` `ledges.left_to_ladders`, a stretch steeper than a lane) is not
-   the count planned (`bake/verify.py ledge_faults()`; made-up cases in `--check`).
+   the count planned (`bake/tools/verify.py ledge_faults()`; made-up cases in `--check`).
 6. `found land` (`tools/found.gd ... land`, `MUME_WORLD_FINE` = the bake's folder, also in a trial): the placement answers (each space's
    fit; a way's spots are the way records'), searched on the new land from found.json, written as `found_land.json` into the bake's folder (a bake OUTPUT
    of the world pack; BAKE.16 step 1), then the manifest again (`--manifest-only`) so that it names the file. found.json holds nothing
@@ -360,7 +360,7 @@ What a worker runs to look at a map or bake edit, instead of a full trial: `tool
 [map edits](mapedit-process.md#how-to-preview-an-edit)). It bakes into the worktree's scratch (`$SCRATCH/preview-<worktree>`, one complete
 bake folder, the client reads it with `MUME_WORLD_FINE`), builds on what is kept, and leaves out the found refresh, the store push, every
 census and every suite. Then ONE look, the one the caller names: `--then=<smoke>` or `--then=capture[:ROOMS[:DIR]]` (off screen).
-`--verify` on the same output later runs `world_bake.py --verify` and the map tier; the full checks stay with the landing package.
+`--verify` on the same output later runs `bake/tools/verify.py` and the map tier; the full checks stay with the landing package.
 
 What it bakes (by default what `bake/needs.py` says, or `--steps=`):
 
@@ -427,7 +427,7 @@ within noise of building live; nothing ships it.
 |---|---|
 | `baseline.sh freeze [--force]` | Frozen inputs (map, settle, census, reading facts, Arda path) into `<storage>/bake-baseline/inputs-<sha8>/` |
 | `baseline.sh ref fast\|full` | The reference bake of a tier |
-| `baseline.sh check fast\|full` | bake into scratch, `--verify`, compare with the reference |
+| `baseline.sh check fast\|full` | bake into scratch, the verify, compare with the reference |
 | `baseline.sh run fast\|full OUT` | Bake the frozen inputs into `OUT/world` |
 | `python3 -m bake.tools.compare A B` | Any two bake dirs: exit 0 equal, 1 differ |
 

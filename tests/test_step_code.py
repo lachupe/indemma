@@ -46,7 +46,7 @@ class Rows(unittest.TestCase):
 
     def test_a_name_has_a_row_in_one_table(self):
         self.assertEqual(sorted(set(manifest.STEP_CODE) & set(manifest.TOOL_CODE)), [])
-        with mock.patch.dict(manifest.TOOL_CODE, {"planes": manifest.StepCode(("bake.verify",))}):
+        with mock.patch.dict(manifest.TOOL_CODE, {"planes": manifest.StepCode(("bake.tools.verify",))}):
             with self.assertRaises(manifest.UnknownStep):
                 manifest.code_row("planes.world")
 

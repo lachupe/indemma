@@ -417,7 +417,7 @@ def census(side_kinds, reg_ids, faces, into):
 
 def canyon_summary(rows):
     """planes_faces.json `canyons`: the tiles' canyon rows (bake/canyon_planes.py: bodies, members, falls, held, bed, wall, lip,
-    notches, crossing) summed; `crossing` is the check (an exit's tube over a held wall: 0, bake/verify.py)."""
+    notches, crossing) summed; `crossing` is the check (an exit's tube over a held wall: 0, bake/tools/verify.py)."""
     out = {}
     for row in rows:
         for k, v in (row or {}).items():

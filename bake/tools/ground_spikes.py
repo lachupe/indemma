@@ -1,4 +1,4 @@
-"""The land's ground censuses on a world folder (bake/ground_census.py, which says what each counts): sides (a peak on the walk of an
+"""The land's ground censuses on a world folder (bake/tools/ground_census.py, which says what each counts): sides (a peak on the walk of an
 exit), cells, stand, seams, set_in.
 
     python3 -m bake.tools.ground_spikes WORLD_DIR [--rise=3] [--rooms=ID,...] [--top=20] [--hand=FILE] [--json=F]
@@ -9,7 +9,7 @@ import json
 import os
 import sys
 
-from bake.ground_census import (RISE, cell_peaks, floor_seams, read_cuts, read_plates, read_wet, read_world, set_in_unmet, spikes,
+from bake.tools.ground_census import (RISE, cell_peaks, floor_seams, read_cuts, read_plates, read_wet, read_world, set_in_unmet, spikes,
                                 stand_intrusions, summary, walked_sides)
 
 

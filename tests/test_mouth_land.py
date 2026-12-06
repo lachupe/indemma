@@ -409,7 +409,7 @@ class Rule(unittest.TestCase):
 
 class Hand(unittest.TestCase):
     def test_the_hand_file_only_falls_and_says_why(self):
-        from bake.verify import MOUTHS_HAND_MOST, PROJECT, mouths_excepted
+        from bake.tools.verify import MOUTHS_HAND_MOST, PROJECT, mouths_excepted
         rows = mouths_excepted(PROJECT)
         self.assertLessEqual(len(rows), MOUTHS_HAND_MOST)
         for named, why in rows.items():
@@ -910,11 +910,11 @@ class Clashes(unittest.TestCase):
         self.assertEqual(docs[ml.SEATS]["seats"], {"101:east": [0.0, 2.0, 4.3]})
 
     def test_verify_counts_the_unlaid_by_reason(self):
-        """bake/verify.py verify_mouth_land(): an unlaid mouth is no fault; each reason its own ratchet; a reason not in UNLAID is red."""
+        """bake/tools/verify.py verify_mouth_land(): an unlaid mouth is no fault; each reason its own ratchet; a reason not in UNLAID is red."""
         import gzip
         import json
         import tempfile
-        from bake import verify
+        from bake.tools import verify
         edge = {"key": "100:north|7:south", "a": "100", "b": "7", "dir_a": "north", "dir_b": "south", "way_kind": "portal",
                 "portal": {"face": "a", "mouth": "rock_face"}}
         for why, red in ((ml.UNLAID["walk"], set()), ("the moon", {"mouth_unlaid_unnamed"})):
@@ -1213,7 +1213,7 @@ class Held(unittest.TestCase):
         import gzip
         import json
         import tempfile
-        from bake import verify
+        from bake.tools import verify
         edge = {"key": "100:north|7:south", "a": "100", "b": "7", "dir_a": "north", "dir_b": "south", "way_kind": "portal",
                 "portal": {"face": "a", "mouth": "rock_face"}}
         land, _bits, row, _win, _keep, _m = lay("rock_face", "n")

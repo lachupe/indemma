@@ -32,7 +32,7 @@ water room's threshold is its water (its pocket goes up the water to where the w
 high is its back wall as it stands (the seat's `step`); else it slides back into the own cell (SLIDE_BACK) and along the side
 (seats_to_try()); where no seat is free the mouth is `unlaid` with the reason (UNLAID), nothing laid, never a fault.
 The foot stands FOOT_LEAST or more past the side, so the land at the room's edge (where the mouth's front goes) is the floor's; the middle
-of the cell beyond stands RISE or more over it (bake/verify.py verify_mouth_land(), the rule the game's CaveMouth.rises() asked). Water and its shore strip, the walks and the other rooms' stand areas are left as they are
+of the cell beyond stands RISE or more over it (bake/tools/verify.py verify_mouth_land(), the rule the game's CaveMouth.rises() asked). Water and its shore strip, the walks and the other rooms' stand areas are left as they are
 (the masks tools/word_cliffs.py uses: the water surface, the walks' corridors, the cone off a stand area). Pure functions on arrays
 (lay(), shape()) and apply() on a world folder; the seats the game sets the openings at are its own output, mouth_seats.json in the
 world folder (SEATS), and the report is mouth_land.json beside word_cliffs.json."""

@@ -1,18 +1,23 @@
-"""--verify: a bake read back as the client will (verify_fine, statement_faults).
+"""The verify (release step 10): a bake folder read back as the client will, check by check (verify_fine(), then pieces_on_support()).
+It calls the bake's readers; no step of the bake imports it (tests/test_step_code.py). Each check's verdict is a piece of the store
+(Verdicts), reused where the check's code (manifest.TOOL_CODE "verify") and every file it read are unchanged.
 
-Moved verbatim from tools/world_bake.py (docs/tasks/optimize/PLAN.md B2), which re-exports every name."""
+    python3 -m bake.tools.verify DIR [--ledges FILE]
+
+Exit 0 when every check holds, 1 when one fails."""
 from __future__ import annotations
 
 import hashlib
 import json
 import math
 import os
+import sys
 import zlib
 
 import numpy as np
 
 from bake import count_bands, reads
-from bake.common import PROJECT, is_deck
+from bake.common import PROJECT, is_deck, log
 from bake import landform_field
 from bake.fine import derived_coarse
 from bake.fineio import read_fine
@@ -112,14 +117,6 @@ def _plain(value):
     return json.loads(json.dumps(value, default=default))
 
 
-def function_code(fn, *modules):
-    """A check's code outside bake.verify's graph: `fn`'s source and the code key of `modules` (tools/world_bake.py's pieces_on_support)."""
-    import inspect
-    from bake import manifest
-    return hashlib.sha256(inspect.getsource(fn).encode() + manifest.code_key(*modules).encode()).hexdigest() if modules else \
-        hashlib.sha256(inspect.getsource(fn).encode()).hexdigest()
-
-
 class Verdicts:
     """The checks' verdicts in the store (bake/store.py; store None: the checkout's, store_path()). verify_fine(pieces=Verdicts(...)), then
     done(). `reused` / `ran` name the checks each way."""
@@ -130,7 +127,7 @@ class Verdicts:
         from bake.store import load
         self.d = Dirty(STEP, [], store=store)
         self.kept = {k: load(v) for k, v in self.d.all_bytes(VERDICT).items()}
-        self.code = manifest.code_key("bake.verify")
+        self.code = manifest.tool_code(STEP)
         self.quiet = quiet
         self.folder = None
         self.named = {}
@@ -218,7 +215,7 @@ class Verdicts:
 
 
 def verify_fine(folder, ledges_file=None, quiet=False, pieces=None):
-    """--verify DIR: a bake's fine grid read back as the client will. The file's sha256 and size; its round trip to the
+    """A bake's fine grid in `folder` read back as the client will. The file's sha256 and size; its round trip to the
     box's dimensions; height.bin equal to the mean of the points under each texel; every stamped room's flat core flat
     to 0 (rooms in `overlaps` apart); the range; the ledges shipped against those planned (ledge_faults(); with `ledges_file`,
     the release's ledge_input.gd file, against it too). Prints each check and returns its records, [{"check", "ok", "count", "line"}] in
@@ -504,9 +501,9 @@ def verify_gem_rims(folder, expect):
 
 
 def verify_landmarks(folder, expect):
-    """The landmark registry's verdicts on this bake (FEAT.137, bake/landmarks.py): each draft landmark that is not present is a note, a fault
+    """The landmark registry's verdicts on this bake (FEAT.137, bake/tools/landmarks.py): each draft landmark that is not present is a note, a fault
     of an accepted one fails. Nothing to say, and nothing failing, with an empty or all-draft registry."""
-    from bake.landmarks import faults, world_verdicts
+    from bake.tools.landmarks import faults, world_verdicts
     report = world_verdicts(folder)
     rows = report["landmarks"]
     accepted, _draft = faults(rows)
@@ -788,10 +785,10 @@ def verify_held(folder, fine, expect, sheets=None):
 
 
 def verify_ground(folder, expect):
-    """--verify's ground censuses (bake/ground_census.py, B7): peaks on the walk of an exit on the level, land over a floor inside a
+    """--verify's ground censuses (bake/tools/ground_census.py, B7): peaks on the walk of an exit on the level, land over a floor inside a
     stand area (a canyon's walls apart), and the seams of a floor (a cut of the land or a hollow inside a room's core). Counting rows
     whose ceilings only fall (data/count_bands.json ground_*): the doorways (bake/doorways.py) hold the walks."""
-    from bake import ground_census as gc
+    from bake.tools import ground_census as gc
     fine, rooms, exits, portals = gc.read_world(folder)
     plates, box = gc.read_plates(folder)
     walks = gc.spikes(fine, rooms, exits, portals)
@@ -806,9 +803,9 @@ def verify_ground(folder, expect):
 
 
 def verify_seats(folder, expect):
-    """--verify's seat census (bake/seat_census.py, B3 + B11): every model standing on the land at a way (cave mouth frame, building front)
+    """--verify's seat census (bake/tools/seat_census.py, B3 + B11): every model standing on the land at a way (cave mouth frame, building front)
     measured for its sill, size, footing and door. Counting rows whose ceilings only fall (data/count_bands.json seat_*)."""
-    from bake import seat_census as sc
+    from bake.tools import seat_census as sc
     from bake.world_io import as_folder
     if not as_folder(folder).exists("mouth_seats.json"):
         say("      seats: no mouth_seats.json in this world (not measured)")
@@ -1033,3 +1030,52 @@ def verify_mouth_land(folder, fine, world, expect):
     expect(not faults, "cave mouths: every seated mouth's pocket holds at its seat (threshold clear, floor at the door's, walls %.1f; %d by "
            "the hand's exceptions): %d of %d fail %s" % (ml.BAND_HEIGHT, len(excepted), len(faults), checked, [k for k, _ in faults[:6]]),
            "mouth_land", len(faults))
+
+
+def pieces_on_support(folder):
+    """The pack check of FIX.792 (release step 10 and the Python gate's tests/test_pieces_on_support.py): nothing in DIR/side_pieces.bin
+    hangs, every piece of the world's storey 0 stands on the support surface (bake/support.py: the drawn land) or on a piece of its side that does
+    (tools/pieces_hang.py, the one rule read from the files alone). A rule, zero failures, no band: on 2026-12-02 45,000 pieces hung while every
+    land.log said "T1 failures: 0". A folder with no side pieces (a lean land stage) is noted, not failed. Returns verify_fine()'s record."""
+    if not os.path.exists(os.path.join(folder, "side_pieces.bin")):
+        line = "      pieces on support: no side_pieces.bin here (a land stage without the side pass): not checked"
+        print(line)
+        return {"check": "support", "ok": True, "count": None, "line": line}
+    from tools import pieces_hang
+    counted, left, c, air = pieces_hang.hanging(folder)
+    worst = left[np.argsort(-air[left])][:6] if len(left) else []
+    line = "pieces on support: %d of %d side pieces (world, storey 0, no canopy) hang on %d sides%s" % (
+        len(left), counted, len(set(c["edge"][left].tolist())),
+        (", e.g. " + ", ".join("edge %d at (%.0f, %.0f) %.2f over" % (c["edge"][i], c["x"][i], c["y"][i], air[i]) for i in worst)) if len(left) else "")
+    print(("ok:   " if not len(left) else "FAIL: ") + line)
+    return {"check": "support", "ok": not len(left), "count": int(len(left)), "line": line}
+
+
+def verify(folder, ledges_file=None):
+    """Every check on `folder` (verify_fine(), pieces_on_support()), their verdicts kept in the store; True when all hold."""
+    pieces = Verdicts()
+    rows = verify_fine(folder, ledges_file, pieces=pieces)
+    pieces.run("support", lambda: rows.append(pieces_on_support(folder)), rows)
+    pieces.done()
+    log("  verify: %d checks' verdicts reused (every file they read unchanged), %d ran: %s" % (len(pieces.reused), len(pieces.ran), pieces.ran))
+    return all(row["ok"] for row in rows)
+
+
+def main(argv=None):
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("folder", metavar="DIR", help="the bake folder to check")
+    parser.add_argument("--ledges", default=None, metavar="FILE", help="what bake/steps/ledge_input.gd wrote: the ledges shipped are held against this file too")
+    args = parser.parse_args(argv)
+    return 0 if verify(args.folder, args.ledges) else 1
+
+
+if __name__ == "__main__":
+    if os.environ.get("PYTHONHASHSEED") != "0" or "OMP_NUM_THREADS" not in os.environ:
+        os.environ["PYTHONHASHSEED"] = "0"
+        os.environ.setdefault("OMP_NUM_THREADS", "1")
+        os.execv(sys.executable, [sys.executable, "-m", "bake.tools.verify"] + sys.argv[1:])
+    try:
+        sys.exit(main())
+    finally:
+        sys.stdout.flush()

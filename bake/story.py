@@ -1044,7 +1044,7 @@ def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_ou
     lap("step_rounds")
     report["step_limit_inequalities"] = 2 * len(held_steps)
     report["near_ties"] = {"band": solver.STEP_BAND, "steps": len(near_ties), "first": near_ties[:50]}     # the change log's near ties (ADR 0260)
-    # room.floor's read-back (Fable's review 2026-12-03): every bound this solve gives, by kind, so that bake/verify.py
+    # room.floor's read-back (Fable's review 2026-12-03): every bound this solve gives, by kind, so that bake/tools/verify.py
     # guarantee_faults() reads each back from the floors the bake writes last and lists the ones a later pass broke ("upper over lower by
     # at least need"; a kept step: "within need of each other")
     story["guarantees"] = [[kind, u, l, round(float(need), 3)] for kind, rows_ in sorted(bounds.items()) for u, l, need, *_ in rows_] + \

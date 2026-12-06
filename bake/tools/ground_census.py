@@ -1,6 +1,6 @@
 """The land's ground censuses (B7 of the cave/wall/ground blocks; A9 of the ground triage, 2026-11-22: bumps, peaks, spikes), each a
 rule any correct map keeps, read on a world folder (height_fine.bin, heights.json, edges.json.gz, surface.json, cuts.bin; the hand's
-heights_hand.json for set_in). The command is bake/tools/ground_spikes.py; bake/verify.py counts its rows (verify_ground()).
+heights_hand.json for set_in). The command is bake/tools/ground_spikes.py; bake/tools/verify.py counts its rows (verify_ground()).
 
   sides   spikes(): land on the walk of an exit on the level (edges.json), core to core of the drawn layout, standing more than RISE
           over both floors: a peak on a way is a blocked way (every row is `joined`). A closed side may rise (a face); a walk may not.

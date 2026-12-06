@@ -498,7 +498,7 @@
    "sees": "how high a room's floor stands; the story decides a land room's (storey 0), its frame's land a frame room's, its seat a miniature's land room's, and every later pass keeps what an earlier one guaranteed",
    "stage": "3 bake Python",
    "owner": "bake/story.py",
-   "record": "data/world/heights.json rooms[].floor; story.guarantees (every bound the story gave, read back by bake/verify.py guarantee_faults())",
+   "record": "data/world/heights.json rooms[].floor; story.guarantees (every bound the story gave, read back by bake/tools/verify.py guarantee_faults())",
    "readers": [
     "bake/fine_stage.py",
     "bake/hand.py",
@@ -510,9 +510,9 @@
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "bake/verify.py"
+    "bake/tools/verify.py"
    ],
-   "drawn_check": "tests/test_floor_guarantees.py (the bake's story records its guarantees; bake/verify.py reads each back from the final floors and lists the broken ones by kind)",
+   "drawn_check": "tests/test_floor_guarantees.py (the bake's story records its guarantees; bake/tools/verify.py reads each back from the final floors and lists the broken ones by kind)",
    "ticket": "FIX.365 (the later passes that still write floors: keep_statements, the water's levels, the planes solve; FIX.533, FIX.607, FIX.618, FIX.366 are kinds of the read-back's list)",
    "state": "open"
   },
@@ -532,7 +532,7 @@
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "bake/verify.py"
+    "bake/tools/verify.py"
    ],
    "drawn_check": "tests/test_hand_face_lines.py",
    "ticket": "FIX.798 call C",
@@ -1438,12 +1438,12 @@
    "owner": "bake/mouth_land.py:lay_all",
    "record": "data/world/mouth_seats.json#seats",
    "readers": [
-    "bake/verify.py:mouth_faults",
+    "bake/mouth_faults.py:mouth_faults",
     "bake/mouth_choice.py:drawn_table",
     "src/runtime/rooms/cave_mouth.gd:seat_of",
     "src/runtime/world/model_footing.gd:inset",
     "src/runtime/rooms/room_exits.gd:mouth_approaches",
-    "bake/seat_census.py:census",
+    "bake/tools/seat_census.py:census",
     "tools/entrance_report.py:census"
    ],
    "mirrors": [],
@@ -1490,7 +1490,7 @@
     "tests/test_support_surface.py",
     "tests/test_pieces_on_support.py"
    ],
-   "drawn_check": "tools/pieces_hang.py hanging() over the folder's side_pieces.bin (world_bake.py --verify, pieces_on_support())",
+   "drawn_check": "tools/pieces_hang.py hanging() over the folder's side_pieces.bin (bake/tools/verify.py, pieces_on_support())",
    "ticket": "FIX.792 (bake side settled: steps 1-5; the game's ground functions, way-in seats and frame land are steps 6-8)",
    "state": "open"
   },
@@ -1739,7 +1739,7 @@
     "tests/test_building_fronts.py",
     "tests/building_front_row_smoke.gd"
    ],
-   "drawn_check": "bake/verify.py house faults: a hand-modelled front the game draws nothing at fails unless KNOWN_NO_MODEL (house_faults.faults() no_model)",
+   "drawn_check": "bake/tools/verify.py house faults: a hand-modelled front the game draws nothing at fails unless KNOWN_NO_MODEL (house_faults.faults() no_model)",
    "ticket": "MAPEDIT.1122 (21446 E, the elven boathouse); FIX.785 slice 2",
    "state": "settled"
   },
@@ -3870,7 +3870,7 @@
    "guards": [
     "tests/test_building_fronts.py"
    ],
-   "drawn_check": "tests/entrances_smoke.gd check_all(): a portal way standing no model is a door of one house only where the bake's row names (`with`) a front that stands one; bake/verify.py house faults `double` and `no_model`",
+   "drawn_check": "tests/entrances_smoke.gd check_all(): a portal way standing no model is a door of one house only where the bake's row names (`with`) a front that stands one; bake/tools/verify.py house faults `double` and `no_model`",
    "ticket": "FIX.707",
    "state": "settled"
   },
@@ -5616,7 +5616,7 @@
    "bake/landform_field.py",
    "bake/mouth_setin.py",
    "bake/story.py",
-   "bake/verify.py",
+   "bake/tools/verify.py",
    "tools/arrow_census.py",
    "tools/blender/tripo_quadruped_retarget.py",
    "bake/tools/cave_shell_census.py",

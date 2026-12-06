@@ -14,7 +14,7 @@ from bake import mouth_frames  # noqa: E402
 from bake import mouth_land as ml  # noqa: E402
 from bake import mouth_relief as mr  # noqa: E402
 from bake.mouth_faults import mouth_faults  # noqa: E402
-from bake.verify import mouth_rims  # noqa: E402
+from bake.tools.verify import mouth_rims  # noqa: E402
 from tests.test_mouth_land import BOX, PLATE, SHAPE, core_rows, flanked, grid, seats_of  # noqa: E402
 
 import entrance_report  # noqa: E402

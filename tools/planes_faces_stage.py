@@ -763,7 +763,7 @@ def faced(side_facts):
 
 
 def contract(pf, world):
-    """The world's own contract after the tiles (world_bake.py --verify): every plate's floor is what the land reads at its middle (within
+    """The world's own contract after the tiles (bake/tools/verify.py): every plate's floor is what the land reads at its middle (within
     0.05); the changed files' sha256 and size in world.json (bake.json is the recipe, input only: BAKE.3 step 3). The paint and
     corridors.bin stand on the plates and the land as they end, so they are made after this stage (bake/paint_stage.py, BAKE.3 step 2b): no
     plate goes back to the bake's middle for a paint made before. `world`: a WorldFolder (the stage's, held) or its path."""
@@ -827,7 +827,7 @@ def contract(pf, world):
         if not name or spec is None or not world.exists(name):
             continue
         data = world.read_bytes(name)
-        digest = hashlib.sha256(data).hexdigest()       # the file as stored (world_bake.verify_fine() reads it so)
+        digest = hashlib.sha256(data).hexdigest()       # the file as stored (verify.verify_fine() reads it so)
         spec["sha256"], spec["bytes"] = digest, len(data)
     # the sea's mask again (bake/sea.py, FEAT.54): classes.bin's water is the tiles' now
     write_sea_mask(world, meta["classes"])

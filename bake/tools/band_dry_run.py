@@ -3,7 +3,7 @@ failed their release verify only because a branch set a count_bands base from an
 50-minute bake).
 
 Reads the counting rows of data/count_bands.json at OLD (the package's base, git) and as they stand now, takes the rows that are new or
-changed, counts today's world folder with the release verify's own checks (bake/verify.py verify_fine(), quiet; no bake, about two
+changed, counts today's world folder with the release verify's own checks (bake/tools/verify.py verify_fine(), quiet; no bake, about two
 minutes) and flags each changed row that today's world passes under the old row but not under the new one: "base X set below today's
 world count Y". A row may claim the change on purpose with `"lowers": "why the package's code takes the count down"`: then it is a note.
 A WARNING, never a refusal: the package's own code may well lower the count (the bake decides). Rows the fine verify does not count (the
@@ -66,7 +66,7 @@ def table_at(rev):
 
 def world_counts(world, names):
     """{check: count} of the fine verify's counting records over a world folder; {} when the folder cannot be read."""
-    from bake.verify import verify_fine
+    from bake.tools.verify import verify_fine
     try:
         records = verify_fine(world, quiet=True)
     except (OSError, KeyError, ValueError) as error:

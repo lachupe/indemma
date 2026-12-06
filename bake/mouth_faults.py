@@ -1,6 +1,6 @@
 """The mouths' own check (FEAT.224), one rule for the stage that lays them and for the release verify: bake/mouth_land.py laid_check()
 writes its answer on the land as just laid into mouth_seats.json (`faults_laid`), and the verify holds the final land to the same answer
-(bake/verify.py verify_mouth_land())."""
+(bake/tools/verify.py verify_mouth_land())."""
 from __future__ import annotations
 
 import numpy as np

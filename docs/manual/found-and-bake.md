@@ -100,7 +100,7 @@ python3 -m bake.tools.compare A B --quiet
 ```
 bake/baseline.sh freeze [--force]      # frozen Godot inputs, once, at HEAD's sha8
 bake/baseline.sh ref fast              # the reference (refuses to overwrite)
-bake/baseline.sh check fast            # bake the frozen inputs, --verify, compare with the reference (about 3 min)
+bake/baseline.sh check fast            # bake the frozen inputs, verify, compare with the reference (about 3 min)
 bake/baseline.sh check full            # the release settings (about 10 min)
 ```
 

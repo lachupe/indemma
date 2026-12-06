@@ -141,7 +141,7 @@ CODE = {
     "world": ("world_bake",),
     "planes": ("planes_faces_stage",),
 }
-NO_BYTES = ("bake.manifest", "bake.verify")
+NO_BYTES = ("bake.manifest",)
 CODE_STOP = {"world": ("planes_faces_stage", "bake.needs") + NO_BYTES, "facts": ("bake.needs",) + NO_BYTES,
              "planes": ("bake.needs",) + NO_BYTES, "people": ("bake.needs",) + NO_BYTES, "edges": ("bake.needs",) + NO_BYTES}
 GODOT_CODE = {
@@ -191,7 +191,7 @@ STEP_CODE = {
 
 
 TOOL_CODE = {
-    "verify": StepCode(("bake.verify",), ("bake.needs", "bake.manifest")),
+    "verify": StepCode(("bake.tools.verify",), ("bake.needs", "bake.manifest")),
 }
 
 
@@ -962,7 +962,6 @@ def trigger_paths():
     """Every path under the project whose change can change a bake: INPUTS (folders end in `/`) and the code of every step."""
     paths = set(INPUTS)
     for step, entries in CODE.items():
-        # the gate still runs the bake's checks for an edit of manifest.py or verify.py: they are triggers, though no key holds them
         files = code_files(*entries, stop=tuple(n for n in CODE_STOP.get(step, ()) if n not in NO_BYTES))
         paths.update(os.path.relpath(f, PROJECT).replace(os.sep, "/") for f in files + _kernels(files))
     return paths

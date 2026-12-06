@@ -61,16 +61,16 @@ class CodeKey(unittest.TestCase):
         self.assertIn("bake/surface_recipe.py", names)
         self.assertIn("bake/surface_blades.py", names)
         self.assertIn("bake/mountain.py", names)
-        self.assertNotIn("bake/verify.py", names)
+        self.assertNotIn("bake/tools/verify.py", names)
 
 
 class NoBytes(unittest.TestCase):
-    """C1 (bake speed): bake/manifest.py and bake/verify.py describe and check a bake after the fact and shape no baked byte, so no
-    bake code key and no cache's code graph holds them (manifest.NO_BYTES): an edit of either starts no stage and misses no cache."""
+    """C1 (bake speed): bake/manifest.py describes a bake after the fact and shapes no baked byte, so no bake code key and no cache's
+    code graph holds it (manifest.NO_BYTES): an edit of it starts no stage and misses no cache. The verify is a bake tool
+    (bake/tools/verify.py): no graph reaches it and its edit is no bake trigger."""
 
-    # what a file of the keys' graphs may take from the two modules: records and read-backs of the bake, never a value a byte is made of
-    ALLOWED = {"bake.verify": {"verify_fine", "statement_faults", "STATEMENT_SHORT"},
-               "manifest": {"ARGUMENT_INPUTS", "input_sums", "write", "NO_BYTES", "code_files", "code_key", "source_bytes",
+    # what a file of the keys' graphs may take from the manifest: records of the bake, never a value a byte is made of
+    ALLOWED = {"manifest": {"ARGUMENT_INPUTS", "input_sums", "write", "NO_BYTES", "code_files", "code_key", "source_bytes",
                             "INPUTS", "knobs", "PROJECT", "_file_sha", "_kernels",   # the last five: what bake/story_cache.py's key holds
                             "CODE_STOP", "CODE", "step_code"}}
 
@@ -88,13 +88,13 @@ class NoBytes(unittest.TestCase):
 
     def test_the_keys_really_leave_them_out(self):
         from bake import surface_resume
-        self.assertEqual(manifest.NO_BYTES, ("bake.manifest", "bake.verify"))
+        self.assertEqual(manifest.NO_BYTES, ("bake.manifest",))
         names = {os.path.basename(f) for f in surface_resume.surface_code()}
         self.assertNotIn("manifest.py", names)
         for step in manifest.CODE:
             self.assertTrue(set(manifest.NO_BYTES) <= set(manifest.CODE_STOP[step]), step)
-        self.assertIn("bake/manifest.py", manifest.trigger_paths())     # the gate still runs the bake's checks for them
-        self.assertIn("bake/verify.py", manifest.trigger_paths())
+        self.assertIn("bake/manifest.py", manifest.trigger_paths())
+        self.assertNotIn("bake/tools/verify.py", manifest.trigger_paths())
 
     def test_the_code_in_the_keys_takes_only_records_from_them(self):
         import ast
@@ -105,9 +105,8 @@ class NoBytes(unittest.TestCase):
                     if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "manifest":
                         if node.attr != "get":              # room_reading.py's own `manifest` dict, not the module
                             used.add(("manifest", node.attr, os.path.basename(path)))
-                    elif isinstance(node, ast.ImportFrom) and node.module in ("bake.verify", "bake.manifest"):
-                        used.update(("bake.verify" if node.module.endswith("verify") else "manifest", a.name, os.path.basename(path))
-                                    for a in node.names)
+                    elif isinstance(node, ast.ImportFrom) and node.module == "bake.manifest":
+                        used.update(("manifest", a.name, os.path.basename(path)) for a in node.names)
         for module, name, path in sorted(used):
             self.assertIn(name, self.ALLOWED[module], "%s takes %s.%s: if it shapes a baked byte it belongs in the keys" % (path, module, name))
 
@@ -142,14 +141,14 @@ class Declaration(unittest.TestCase):
         triggers = manifest.trigger_paths()
         for path in ("data/overlays/heights_hand.json", "data/overlays/land_hand.json", "data/overlays/found.json", "bake/water_bake.py",
                      "data/overlays/instances_hand.json", "bake/sites.py", "bake/instance_rules.py",
-                     "bake/planes_faces.py", "bake/verify.py", "bake/story_sweeps.c", "bake/mountain_kernels.cpp", "data/sides/barrier_words.json",
+                     "bake/planes_faces.py", "bake/story_sweeps.c", "bake/mountain_kernels.cpp", "data/sides/barrier_words.json",
                      "data/world/readings/bree.jsonl.gz"):
             self.assertTrue(manifest.is_bake(path, triggers), path)
         # BAKE.10 G1: the Godot reach is its own kind, not a bake trigger
         for path in ("src/shared/map/height/ground_ways.gd", "bake/steps/bake_load.gd", "src/shared/map/map_overlay.gd", "project.godot"):
             self.assertFalse(manifest.is_bake(path, triggers), path)
             self.assertEqual(manifest.kind_of_path(path, triggers), "godot", path)
-        for path in ("data/world/exits.json", "data/world/world.json", "data/world/height_fine.bin", "bake/needs.py",
+        for path in ("data/world/exits.json", "data/world/world.json", "data/world/height_fine.bin", "bake/needs.py", "bake/tools/verify.py",
                      "src/runtime/hud/hud.gd", "docs/current/bake-pipeline.md", "tests/map_source.gd"):
             self.assertFalse(manifest.is_bake(path, triggers), path)
         self.assertTrue(manifest.is_bake("data/overlays/readings_light.json", triggers))

@@ -804,5 +804,9 @@
  "tools/readings_census.py": "bake/tools/readings_census.py",
  "tools/sides_compare.py": "bake/tools/sides_compare.py",
  "tools/pieces_proof.py": "bake/tools/pieces_proof.py",
- "tools/edges_proof.py": "bake/tools/edges_proof.py"
+ "tools/edges_proof.py": "bake/tools/edges_proof.py",
+ "bake/landmarks.py": "bake/tools/landmarks.py",
+ "bake/verify.py": "bake/tools/verify.py",
+ "bake/ground_census.py": "bake/tools/ground_census.py",
+ "bake/seat_census.py": "bake/tools/seat_census.py"
 }

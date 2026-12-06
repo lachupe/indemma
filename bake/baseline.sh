@@ -135,8 +135,8 @@ case "$command" in
     mkdir -p "$base/scratch"
     scratch="$(mktemp -d "$base/scratch/$tier-XXXXXX")"
     bake "$tier" "$scratch" || exit $?
-    nice -n "$NICE" python3 tools/world_bake.py --verify "$scratch/world" > "$scratch/verify.log" 2>&1 && say "world_bake.py --verify ok" \
-      || { say "FAILED: world_bake.py --verify ($scratch/verify.log)"; status=1; }
+    nice -n "$NICE" python3 -m bake.tools.verify "$scratch/world" > "$scratch/verify.log" 2>&1 && say "bake.tools.verify ok" \
+      || { say "FAILED: bake.tools.verify ($scratch/verify.log)"; status=1; }
     python3 -m bake.tools.compare --quiet "$ref/world" "$scratch/world" || status=1
     say "reference $(sed -n 's/^wall_seconds //p' "$ref/run.txt") s, this run $(sed -n 's/^wall_seconds //p' "$scratch/run.txt") s; scratch kept in $scratch"
     (( status == 0 )) && say "check $tier: EQUAL" || say "check $tier: FAILED"

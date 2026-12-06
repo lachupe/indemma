@@ -127,7 +127,6 @@ class RealGraph(unittest.TestCase):
     UNREACHED = {
         "bake/held_over_drops.py": "imported in a function of straight_faces.py that no reached name calls; the step's stage",
         "bake/water_spikes.py": "imported by held_over_drops.py only",
-        "bake/count_bands.py": "the verify's bands, shapes no byte: world_bake --verify's pieces_on_support() (FIX.792) reaches it through tools/pieces_hang.py and side_closers_census.py",
         "tools/terrain_facts.py": "the facts step's rules; the planes step imports it in a function of feature_catalogue.py no reached name calls",
         # the piece store (ADR 0256, FEAT.514): the facts and people steps run before world_bake.py, which reaches none of these
         "tools/transform_facts.py": "the facts step's entry (the piece store), run before the bake", "bake/transform_people.py": "the people step's entry",
@@ -137,10 +136,9 @@ class RealGraph(unittest.TestCase):
     NOT_BAKE = {
         "code_stages.py": "describes the bake (manifest.write()), shapes no byte", "manifest.py": "NO_BYTES", "needs.py": "reads manifests, shapes no byte",
         "place.py": "places a finished release folder, shapes no byte",
-        "verify.py": "NO_BYTES", "recipe.py": "a command-line tool",
-        "seat_census.py": "the read-only seat census (bake/tools/seat_census.py, verify_seats()), shapes no byte",
-        "ground_census.py": "the verify's ground censuses (NO_BYTES with it) and bake/tools/ground_spikes.py's, shapes no byte",
-        "needles.py": "the word needle's one owner (FEAT.517 tiles): read by ground_census.py and the rule tests, shapes no byte",
+        "recipe.py": "a command-line tool",
+        "count_bands.py": "the counting checks' bands (data/count_bands.json), read by bake/tools/verify.py and tools/side_closers_census.py: shapes no byte",
+        "needles.py": "the word needle's one owner (FEAT.517 tiles): read by bake/tools/ground_census.py and the rule tests, shapes no byte",
         "transform_edges.py": "the edge step's Python half (FEAT.516): a Godot step, keyed by file in manifest.GODOT_CODE['edges']",
         "edge_pieces.py": "the edge table's layout in the store (FEAT.516): keyed by file in manifest.GODOT_CODE['edges']",
         "transform_edge_land.py": "the edges on the land (FEAT.517), between the land stages: keyed by file in manifest.GODOT_CODE['edge_land']",

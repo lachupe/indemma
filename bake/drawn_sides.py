@@ -5,7 +5,7 @@ The land readings that shape a room's sides (tools/land_compile.py: the crest bo
 and the edge table's pairing (src/shared/rooms/edge_ways.gd) once read the rooms at their MMapper cells: a room the hand layout moved
 kept its faces at its old place and toward its old neighbours, and a narrow room squeezed beside a wide one found "nothing across".
 The drawn layout is the one the bake stamps (found.json's `bake`: positions and rects, bake/spaces.py client_spaces(), the cores of
-heights.json; bake/ground_census.py walks the same): a room stands over its rectangle (west, south, width, height in cells, a cell c
+heights.json; bake/tools/ground_census.py walks the same): a room stands over its rectangle (west, south, width, height in cells, a cell c
 spanning c - 0.5 .. c + 0.5) on its storey z, and the rooms beside its side `letter` are those whose rectangles touch that side line
 with some length in common (several where narrow rooms share one wide side).
 

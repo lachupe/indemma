@@ -1,5 +1,5 @@
 """Landmark verdicts (FEAT.137 P1): the registry's facts (data/overlays/landmarks_hand.json, read through bake/hand_layers.py) measured on a
-baked world folder. The verdicts change nothing; the `fall` facts (fall_facts()) are compiled into the story's solve and the water stage (P3).
+baked world folder. The verdicts change nothing; the `fall` facts are the bake's (bake/water_falls.py fall_facts(): compiled into the story's solve and the water stage, P3).
 
   summit    the crown (the fine grid at the anchor) against the ring of points 0.75 < d <= radius cells round it
   above     floor(x) - floor(y) >= by          level   max - min of the floors within STORY_LEVEL_TOLERANCE
@@ -10,9 +10,9 @@ baked world folder. The verdicts change nothing; the `fall` facts (fall_facts())
 
 A fact verdict is present, wrong place, too small, flat, missing, unmeasured (a room the folder has no floor or plate for: a local space's)
 or n/a. A landmark's verdict is the worst of its facts. A fault: a fact not present (n/a ignored); an `accepted` landmark's faults fail
---verify (bake/verify.py verify_landmarks), a `draft` landmark's are listed. An accepted landmark with an unmeasured fact is a fault too.
+--verify (bake/tools/verify.py verify_landmarks), a `draft` landmark's are listed. An accepted landmark with an unmeasured fact is a fault too.
 
-    python3 bake/landmarks.py WORLD_DIR [--registry FILE] [--json OUT] [--strict]
+    python3 -m bake.tools.landmarks WORLD_DIR [--registry FILE] [--json OUT] [--strict]
 """
 from __future__ import annotations
 
@@ -23,12 +23,9 @@ import sys
 
 import numpy as np
 
-PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if PROJECT not in sys.path:      # run as a script: the project on the path for `from bake import ...`
-    sys.path.insert(0, PROJECT)
-from bake.grid import FINE  # noqa: E402
-from bake import water_model  # noqa: E402  (is_fall(): the one decision of which steps are curtains)
-from bake.world_io import read_fine_grid, read_runs, runs_labels  # noqa: E402
+from bake.grid import FINE
+from bake import water_model
+from bake.world_io import read_fine_grid, read_runs, runs_labels
 
 SUMMIT_CROWN_SLACK = 0.05      # units: the crown may sit this far under the ring's highest point
 SHORT = 0.05                   # units: a fact is broken where the land is more than this short of it
@@ -264,22 +261,10 @@ class World:
 
     def statements(self):
         def make():
-            from bake.verify import statement_faults
+            from bake.tools.verify import statement_faults
             bad, held = statement_faults(self.folder)
             return held, bad
         return self._once("statements", make)
-
-
-def fall_facts(path=None):
-    """The registry's `fall` facts, whatever the entry's status (FEAT.137 P3: the bake keeps every one, as it keeps a hand statement): [{"top",
-    "foot", "drop", "basis" (the landmark's id)}]. world_bake.py merges them with the hand's waterfall readings (story.water_falls_of())."""
-    from bake import hand_layers
-    out = []
-    for entry in hand_layers.landmarks(path):
-        for fact in entry.get("facts") or []:
-            if fact.get("kind") == "fall" and fact.get("top") and fact.get("foot") and fact.get("drop") is not None:
-                out.append({"top": str(fact["top"]), "foot": str(fact["foot"]), "drop": float(fact["drop"]), "basis": str(entry["id"])})
-    return out
 
 
 def world_verdicts(folder, registry=None):
