@@ -112,12 +112,16 @@ exits that do not meet are counted), and two pre-bake probes (Fable's exits3 rev
 (`python3 tools/input_guards.py`, a second: every stage's refusal of an input, such as found.json without `facts.masonry`) and the side
 rules T0-T10 with the package's code on the kept release's world (`tools/preflight.py sides`, about 140 s beside the Python tier; the
 bake-only files come by their recorded sums from `<storage>/preflight-sides/<key>/`, which release.sh writes after a verified release,
-else from the release keep). Its line names the world it ran on; when it cannot run, the last line says `SIDES PROBE NOT RUN (why)`. A
+else from the release keep). The probe runs only when `bake/stale.py` says data/world is not fresh against the tree (a bake
+follows); a package that needs no bake gets the line `sides: no bake needed` instead (2026-12-06: the probe was 2-3 of the 8-10
+minutes of every no-bake package). Its line names the world it ran on; when it cannot run, the last line says `SIDES PROBE NOT RUN (why)`. A
 false red of new code on the old world's files (a new plan or edge format, new rooms) has one recorded way out, the coordinator's
 `land_package.sh --sides-probe=warn:REASON` (a WARN in steps.log). A branch that changes the land itself can still fail only in the
 bake. A red fails the package at step `preflight` (`<storage>/packages/NAME/preflight.log` and
 `preflight/`); fix it on the branch and `--resume`. A module that checks committed files beside a baked one is split in two, so its
-cheap half runs here (`tests/test_house_walls.py`, `tests/test_house_walls_baked.py`).
+cheap half runs here (`tests/test_house_walls.py`, `tests/test_house_walls_baked.py`). The land gate does not run these modules again:
+`tools/py_tests.sh` keeps the modules that passed on a clean tree (`<git common dir>/python-passes/<tree>`) and skips a module of the
+preflight tier that passed on the same tree (its line says how many); a module outside the tier, or any change to the tree, runs again.
 **Resume (FEAT.326).** A failed package keeps `land/NAME`, its worktree and its bake (a failed run commits tracked leftovers there as
 a WIP commit, so the next package cannot reset them). `tools/land_package.sh --resume NAME [BRANCH...]` continues it instead of starting
 from main: the listed branches' new commits (the fixes) are merged on top, `land.sh` merges `origin/main` if it moved, `bake/stale.py`
