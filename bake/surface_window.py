@@ -15,7 +15,7 @@ from bake.noise import smoothstep, value_noise
 from bake.surface_cuts import DOOR_LEAN, DOOR_WANDER, clearance, make_cut
 from bake.surface_math import bilinear, blur, max_filter, circle_extreme, detail_of, east_units, north_units
 from bake.surface_plates import centre_points, plate_plane, plate_sd
-from bake.surface_recipe import PLATE_CLEAR, SUMMIT_TOP, UNIT
+from bake.surface_recipe import BLEND_WANDER, BLEND_WAVE, PLATE_CLEAR, SUMMIT_TOP, UNIT
 
 
 # =============================================================================================================================
@@ -77,6 +77,7 @@ def raster_plates(C, win, idx, B, wet):
     owner = np.full((H, W), -1, np.int32)
     value = np.full((H, W), np.nan, np.float64)
     dist_c = np.full((H, W), np.inf)
+    rank_c = np.full((H, W), -1, np.int64)
     sdmin = np.full((H, W), np.inf)
     near_v = np.full((H, W), np.nan)
     rdist = None
@@ -114,10 +115,14 @@ def raster_plates(C, win, idx, B, wet):
             if not inside.any():
                 inside = d == d.min()
         sub_d = dist_c[ya:yb, xa:xb]
-        # the smaller room's plate wins an overlap (as the old stamping did), the one stamped later where they are equal, then the nearer centre
-        score = d + p["w"] * p["h"] / 256.0 * 1000.0 - p.get("order", 0) * 1e-6
-        win_ = inside & (score < sub_d)
+        # the smaller room's plate wins an overlap (as the old stamping did), then the nearer centre; where both are equal the room with the
+        # higher id (the one stamped later): its identity, never its place in a list, so adding or removing a room moves no other's plate
+        score = d + p["w"] * p["h"] / 256.0 * 1000.0
+        rank = int(p.get("order", 0))
+        sub_r = rank_c[ya:yb, xa:xb]
+        win_ = inside & ((score < sub_d) | ((score == sub_d) & (rank > sub_r)))
         sub_d[win_] = score[win_]
+        sub_r[win_] = rank
         owner[ya:yb, xa:xb][win_] = k
         plane = plate_plane(p, dx, dy)
         value[ya:yb, xa:xb][win_] = plane[win_]
@@ -466,20 +471,38 @@ def window_of(C, ty, tx):
     return max(ty * ctx.CORE - ctx.OVERLAP, 0), min((ty + 1) * ctx.CORE + ctx.OVERLAP, C.rows), max(tx * ctx.CORE - ctx.OVERLAP, 0), min((tx + 1) * ctx.CORE + ctx.OVERLAP, C.columns)
 
 
-def tile_weight(C, win, ty, tx):
-    """The cosine-free linear partition of unity over the overlaps: 1 in the core, ramping to 0 at the window's far edge (not at the box's edge)."""
-    y0, y1, x0, x1 = win
+def blend_half():
+    """Points: the half width of a tile's blend ramp, OVERLAP less the wander, so that a wandered ramp stays inside the overlap (26 of 32)."""
+    return ctx.OVERLAP - BLEND_WANDER
 
-    def ramp(v, a, b, lo, hi):
-        w = np.ones(v.shape, np.float64)
+
+def wandered(y0, y1, x0, x1):
+    """The coordinates the blend reads at the points of a window (rows v, columns u, float64): each point's own moved by a noise of up to
+    BLEND_WANDER points, by its global index (one noise for the whole map, never by window), so every tile reads the same place and no
+    blend line is straight (ADR 0261)."""
+    J, I = np.meshgrid(np.arange(y0, y1, dtype=np.float64), np.arange(x0, x1, dtype=np.float64), indexing="ij")
+    u = I + (value_noise(I / BLEND_WAVE + 3.7, J / BLEND_WAVE + 8.1) - 0.5) * 2.0 * BLEND_WANDER
+    v = J + (value_noise(I / BLEND_WAVE + 11.3, J / BLEND_WAVE + 1.4) - 0.5) * 2.0 * BLEND_WANDER
+    return v, u
+
+
+def tile_weight(C, win, ty, tx):
+    """A tile's share of the land at each point of its window (the one owner of the blend, ADR 0261): 1 in the core, easing to 0 across the
+    overlaps by smoothstep ramps centred on the core's lines and read at wandered coordinates (wandered()). Along each axis the ramps of two
+    neighbours are s and 1 - s at the same wandered place, so the tiles' weights sum to 1 at every point a full tiling covers; no ramp at the
+    box's edge."""
+    y0, y1, x0, x1 = win
+    half = blend_half()
+    v, u = wandered(y0, y1, x0, x1)
+
+    def ramp(p, a, b, lo, hi):
+        w = np.ones(p.shape, np.float64)
         if a > lo:
-            w = w * np.clip((v - (a - ctx.OVERLAP) + 0.5) / (2.0 * ctx.OVERLAP), 0, 1)
+            w = w * smoothstep(-half, half, p - a + 0.5)
         if b < hi:
-            w = w * np.clip(((b + ctx.OVERLAP) - v - 0.5) / (2.0 * ctx.OVERLAP), 0, 1)
+            w = w * smoothstep(-half, half, b - p - 0.5)
         return w
-    wy = ramp(np.arange(y0, y1), ty * ctx.CORE, (ty + 1) * ctx.CORE, 0, C.rows)
-    wx = ramp(np.arange(x0, x1), tx * ctx.CORE, (tx + 1) * ctx.CORE, 0, C.columns)
-    return wy[:, None] * wx[None, :]
+    return ramp(v, ty * ctx.CORE, (ty + 1) * ctx.CORE, 0, C.rows) * ramp(u, tx * ctx.CORE, (tx + 1) * ctx.CORE, 0, C.columns)
 
 
 def objects_for_window(C, win):

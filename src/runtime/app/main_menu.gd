@@ -261,6 +261,8 @@ func build_collector_entries(entries: MenuRegistry) -> void:
 			func() -> void: collector.set_kind(kind, not collector.kind_on(kind)), func() -> bool: return collector.kind_on(kind), 30 + index)
 	CollectorPill.attach(ports.ui.hud, collector)
 
+const SPELL_EFFECTS_MENU: String = "Spell effects"
+
 ## The Settings window's rows (SettingsWindow; FEAT.59 decision 2), and the entries that open its tabs. Lightning
 ## flashes and Ground mist (Comfort) are SkyPreview's, Spiders as ladybirds (Comfort) is here, Capture and the session logs (Data and logs) LiveCapture's, the
 ## Log and Transcript tab the Log & Transcript settings (SessionController).
@@ -272,6 +274,16 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 	entries.add(&"game.graphics", SettingsWindow.PATH, SettingsWindow.GRAPHICS, func() -> void: open_settings(SettingsWindow.GRAPHICS), 10)
 	entries.add(&"game.log_settings", SettingsWindow.PATH, SettingsWindow.LOG, func() -> void: open_settings(SettingsWindow.LOG), 40)
 	build_discovery_entries(entries)
+	var effects_menu: String = SettingsWindow.PATH + "/" + SettingsWindow.COMFORT + "/" + SPELL_EFFECTS_MENU
+	entries.add_submenu(SettingsWindow.PATH + "/" + SettingsWindow.COMFORT, SPELL_EFFECTS_MENU, 15)
+	for entry: Array in [["Spell effects", "full"], ["Reduced spell effects", "reduced"], ["No spell effects", "off"]]:
+		var label: String = entry[0]
+		var chosen: String = entry[1]
+		entries.add_radio(StringName("game.spell_effects." + chosen), effects_menu, label,
+			func() -> void:
+				if ports.ui.combat != null:
+					ports.ui.combat.fx.set_mode(chosen),
+			func() -> bool: return ports.ui.combat != null and ports.ui.combat.fx.mode == chosen)
 	# Spiders drawn as ladybirds, their webs as vines and mist (SpiderComfort, FEAT.10): each profile's own, off as shipped.
 	entries.add_check(&"game.spiders_as_ladybirds", SettingsWindow.PATH + "/" + SettingsWindow.COMFORT, SpiderComfort.LABEL,
 		profiles_controller.toggle_spiders_as_ladybirds, func() -> bool: return SpiderComfort.ladybirds, 30)

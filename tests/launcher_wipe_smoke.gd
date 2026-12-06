@@ -15,6 +15,7 @@ func run() -> void:
 	var user: String = folder.path_join("user")
 	settings_only(install, user, outside)
 	game_too(install, user, outside)
+	keeps_its_own_open_files(install, user, outside)
 	refused_while_the_game_runs(install, user)
 	await from_the_command_line(install)
 	print("launcher_wipe_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
@@ -55,6 +56,39 @@ func game_too(install: String, user: String, outside: String) -> void:
 	for file: String in ["indemma.x86_64", "launcher.x86_64", "launcher.pck", "launcher.cfg", ".update/lock"]:
 		check(FileAccess.file_exists(install.path_join(file)), "the launcher's %s stays" % file)
 	check(FileAccess.file_exists(outside.path_join("linked/keep.txt")), "outside the folders nothing is touched")
+
+
+func keeps_its_own_open_files(install: String, user: String, outside: String) -> void:
+	make_install(install)
+	make_user(user, outside)
+	var open_log: String = user.path_join("logs/godot.log")
+	for with_game: bool in [false, true]:
+		var wipe := LauncherWipe.new(install, user, with_game)
+		wipe.held = PackedStringArray([open_log])
+		var listed: PackedStringArray = wipe.targets()
+		check(open_log not in listed, "the wipe never lists the file the launcher holds open (game %s)" % with_game)
+		check(user.path_join("logs") not in listed, "nor the folder around it")
+		check(listed.has(user.path_join("renderer.cfg")), "other settings are still listed")
+		check(wipe.kept().has("the launcher's own open file %s" % open_log), "the wipe says it keeps the open file")
+	var own: PackedStringArray = LauncherWipe.own_open_files()
+	var game_logs: String = user.path_join("logs/godot.log")
+	DirAccess.remove_absolute(open_log)
+	write(game_logs, "state")
+	check(own.is_empty() or own[0].ends_with("/logs/godot.log"), "the launcher's log comes from the project setting")
+	var plain := LauncherWipe.new(install, user, true)
+	plain.held = PackedStringArray()
+	check(user.path_join("logs") in plain.targets(), "the game's own logs are wiped when nothing is held there")
+	var game_dir := LauncherWipe.new(install, user, true)
+	game_dir.held = PackedStringArray([user.path_join("elsewhere/launcher.log")])
+	check(user.path_join("logs") in game_dir.targets(), "a log held in another folder leaves the game's logs listed")
+	check_eq(wipe_failures(install, user, open_log), PackedStringArray(), "the wipe with the log held reports no failure")
+	check(FileAccess.file_exists(open_log), "the held file is still there")
+
+
+func wipe_failures(install: String, user: String, open_log: String) -> PackedStringArray:
+	var wipe := LauncherWipe.new(install, user, true)
+	wipe.held = PackedStringArray([open_log])
+	return wipe.wipe()
 
 
 func refused_while_the_game_runs(install: String, user: String) -> void:

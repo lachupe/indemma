@@ -541,7 +541,7 @@ func shipped_round_trip() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--map="):
 			map_path = argument.trim_prefix("--map=")
-	if map_path.is_empty() or not FileAccess.file_exists(map_path):
+	if map_path.is_empty() or not MapSeed.is_seed(map_path):
 		print("  the shipped hand layer's round trip: skipped, no --map")
 		return
 	var layers: Array[String] = []

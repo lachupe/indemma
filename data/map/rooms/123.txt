@@ -1,0 +1,2270 @@
+room mume:16065796
+id 123010
+name Tunnel Junction
+fingerprint 298b44ece71b
+area the Road to Tharbad
+terrain TUNNEL
+coord 201 -126 0
+exit north
+  to 122994
+exit south
+  to 123012
+exit west
+  to 123024
+description
+|The tunnel twists into a gentle curve before opening into a natural junction
+|where three passages meet. The sandstone walls at the intersection are smooth,
+|with faint striations radiating outward as if shaped by converging streams. Fine
+|sand and small stones have accumulated at the base of the junction, creating
+|subtle ridges that hint at the path water once took through the branching
+|tunnels.
+|
+contents
+|An ancient fungus smothers the boulders.
+|
+
+room mume:6896260
+id 123012
+name Moist Alcove
+fingerprint c53bf7c651b9
+area the Road to Tharbad
+terrain TUNNEL
+coord 201 -127 0
+mobflag ELITE_MOB
+exit north
+  to 123010
+description
+|The winding path descends slightly, its curves soft and gradual as the floor
+|dips. Moisture clings to the sandstone walls, darkening their hue and creating a
+|cool, damp atmosphere. Loose rocks gather in shallow pockets, swept into place
+|by centuries of shifting water.
+|
+contents
+|The remains of a giant green fungus lie here in a heap of rotting compost.
+|The remains of a giant green fungus lie here in a heap of rotting compost.
+|The corpse of a giant slug is lying here.
+|
+
+room mume:13124340
+id 123024
+name Shallow Alcove
+fingerprint df6be1971e54
+area the Road to Tharbad
+terrain TUNNEL
+coord 200 -126 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 123010
+description
+|A slight widening in the tunnel at a curve reveals a shallow alcove, its walls
+|rougher and darker than the main passage. Fine debris has collected here, as
+|though caught by the winding flow of air. The space feels quieter, a brief
+|reprieve from the outside world.
+|
+contents
+|The remains of a black fungus lie here in a heap of rotting compost.
+|The remains of a black fungus lie here in a heap of rotting compost.
+|An ancient fungus smothers the boulders.
+|
+
+room mume:2508470
+id 123043
+name Small Cave
+fingerprint 68e391b60cdf
+area the Road to Tharbad
+terrain CAVERN
+coord 222 -113 0
+mobflag PASSIVE_MOB
+exit west
+  doorname bush
+  to 120807
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|The floor of the cave is a solid, mostly flat piece of rock. It is clean without
+|any evidence of dirt or leaves left to clutter the room. While it appears this
+|cave would be an ideal home for critters seeking a hidden home, there is no
+|indication that animals frequent the spot.
+|
+contents
+|A solitary hermit is sitting here, meditating with a serene expression.
+|
+note
+|nolocate
+|
+
+room mume:2961361
+id 123118
+name Dark Tunnel
+fingerprint e22df91017fe
+area the Road to Tharbad
+terrain TUNNEL
+coord 226 -113 0
+exit north
+  doorname crack
+  to 122295
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|The chamber is quite cramped and appears carved out over a large stone as the
+|cool rock makes up the floor of this space. The dirt is dry and dusty,
+|collecting in soft piles as it is brushed from the walls. The roof of the tunnel
+|has a slight arch.
+|
+contents
+|A wooden chest stands in the corner.
+|A small rat runs about, oblivious to your presence.
+|
+
+room mume:11247396
+id 123119
+name Dreary Woods
+fingerprint 5b29a0843f2e
+area the Old Forest Road
+terrain FOREST
+coord 534 -83 0
+mobflag ELITE_MOB
+exit east
+  doorname darktrees
+  to 106078
+  doorflag HIDDEN
+  doorflag DELAYED
+  exitflag DOOR
+description
+|The woods seem tired and extremely dreary in this dark place. The trunks emanate
+|a lacklustre energy that inspires nothing and drains anything living. Although
+|sleep is most unwise here, the heavy haze of dreariness causes the forest's
+|fatigue to become highly contagious.
+|
+contents
+|A giant, strange looking green fungus is here, ready to devour you in seconds.
+|A giant, strange looking green fungus is here, ready to devour you in seconds.
+|A giant, strange looking green fungus is here, ready to devour you in seconds.
+|
+
+room mume:230444
+id 123120
+name Bone-littered Hideaway
+fingerprint b4d1e0bbe8fa
+area Southern Mirkwood
+terrain FOREST
+coord 512 -155 0
+mobflag RATTLESNAKE
+exit south
+  doorname gnarledvines
+  to 123121
+  exitflag DOOR
+description
+|A hole in the undergrowth has been carved out here, creating a well-hidden
+|escape from the malicious trees and poisonous spines. Strewn about are the bones
+|and bone fragments of various creatures, possibly the prey of something that
+|lives here. To the north, the backside of the hole is blocked by a large black
+|boulder jutting up from the earth. Some carvings can be seen along its edge.
+|
+contents
+|A skeleton of some humanoid lies in the dust.
+|A moderately-sized copperhead snake is here.
+|A diamondback rattlesnake is coiled here, ready to strike.
+|A moderately-sized copperhead snake is here.
+|
+
+room mume:12292350
+id 123121
+name Dark, Forested Hill
+fingerprint d103749acb01
+area Southern Mirkwood
+terrain HILLS
+coord 512 -156 0
+exit north
+  doorname deadbrush
+  to 123120
+  doorflag HIDDEN
+  exitflag DOOR
+exit east
+  to 115254
+exit west
+  to 115247
+  exitflag NO_MATCH
+exit down
+  to 115247
+  exitflag CLIMB
+description
+|The forest of Mirkwood climbs up into the hills here. A few spots of bare, black
+|rock peak through the hillside amidst the dense foliage. Elsewhere, the dense
+|undergrowth of Mirkwood is as thick as ever. To the west, the hills drop sharply
+|down into the forest.
+|
+
+room mume:3418287
+id 123122
+name Trail End
+fingerprint 3c6f56483091
+area the Misty Mountains
+sundeath SUNDEATH
+terrain HILLS
+coord 446 -42 0
+exit east
+  to 123123
+exit west
+  to 8657
+description
+|The path ends here. You can't spot any safe passages up into the mountains from
+|here. Suddenly, you hear the sound of some falling rocks above you. Fortunately,
+|they stop before they reach the place you are standing. You had better leave
+|this place soon; you realise that a lot of huge boulders above you might fall
+|down any time. Rocks surrounding you and the steep mountainsides prevent you
+|from choosing any other safe way from this place except the one you came.
+|
+contents
+|There is some snow on the ground.
+|
+
+room mume:12137128
+id 123123
+name Steep Trail
+fingerprint a4cfcec8dad0
+area the Misty Mountains
+sundeath SUNDEATH
+terrain MOUNTAINS
+coord 447 -42 0
+exit east
+  to 8604
+exit west
+  to 123122
+description
+|This narrow trail is well-hidden. It deliberately takes advantage of the rocky
+|terrain to remain almost invisible from the trail to the west. It rises at a
+|sharp angle, and the footing at times is treacherous. It seems to level out a
+|bit some distance to the east.
+|
+contents
+|There is some snow on the ground.
+|A large pile of boulders is sitting here, probably debris from a rockslide.
+|
+
+room mume:12523724
+id 123124
+name Bend in the Anduin River
+fingerprint 054aa9338e33
+area the Central Anduin Vale
+terrain WATER
+coord 469 -122 -1
+exit north
+  to 105841
+exit south
+  to 105839
+exit east
+  to 105840
+exit west
+  to 105759
+  exitflag FLOW
+description
+|The Great River flows here from the east and then changes direction, continuing
+|on its southern path through the great plains. The northern bank is quite bare,
+|with the brown mud giving the water rushing along the bank a darker colour.
+|
+
+room mume:14944630
+id 123125
+name Thin Forest
+fingerprint ad19f27ff46b
+area the Shire
+terrain FOREST
+coord 157 -84 -1
+exit north
+  to 1908
+exit south
+  to 114862
+exit east
+  to 2345
+exit west
+  to 2343
+description
+|You are walking through a range of low, sloping hills. Sparse trees cover the
+|land. Wild flowers are in bloom. To the south and east, the forest gets much
+|thicker. A road lies to the north of you.
+|
+
+room mume:8504838
+id 123126
+name Ascetic Quarters
+fingerprint 70414c744172
+area the Road to Tharbad
+terrain TUNNEL
+coord 223 -93 0
+mobflag AGGRESSIVE_MOB
+exit south
+  to 123134
+  exitflag DOOR
+exit east
+  doorname hiddendoor
+  to 123133
+  doorflag HIDDEN
+  exitflag DOOR
+exit up
+  to 120245
+  exitflag DOOR
+description
+|The chamber is littered with tattered bedrolls, broken cookware, and crude
+|wooden tables. Narrow bunks of spartan design line two walls, their mattresses
+|filled with straw and covered in tattered blankets. A long table runs between
+|them, with sturdy wooden benches to either side, worn smooth from countless
+|occupants. Simple cabinets stand against the far wall. To the south, a door with
+|rusty hinges leads to a storage room. The wooden wall to the east bears the
+|marks of age, with cracks and fissures running through its rough surface.
+|
+contents
+|A malicious thug is here, threatening you.
+|A dirty bandit waits here looking for an easy mark.
+|A dirty bandit waits here looking for an easy mark.
+|
+
+room mume:15930431
+id 123127
+name Sandstone Tunnel
+fingerprint 3a169be24041
+area the Road to Tharbad
+terrain TUNNEL
+coord 202 -129 0
+exit west
+  to 123128
+exit up
+  to 120960
+  exitflag DOOR
+description
+|The tunnel follows a gentle curve westward, but comes to an abrupt end in other
+|directions. Its walls are smooth and uniform, suggesting the patient work of
+|ancient water. The ceiling remains steady in height, while faint grooves in the
+|sandstone trace the path of slow erosion. Loose sand collects at the base,
+|hinting at subtle shifts in airflow.
+|
+contents
+|A large bat is here, hanging in the darkness.
+|A large bat is here, hanging in the darkness.
+|
+
+room mume:15292440
+id 123128
+name Sandstone Tunnel
+fingerprint 35b53b0fef18
+area the Road to Tharbad
+terrain TUNNEL
+coord 201 -129 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 123127
+exit west
+  to 123129
+description
+|The tunnel broadens slightly, its straight course interrupted only by a shallow,
+|natural depression in the floor. The sandstone walls are dotted with small
+|hollows, formed by uneven erosion over centuries. The air feels calm, with the
+|faintest whisper of a breeze moving steadily through the open span.
+|
+contents
+|A huge bat is here, emitting piercing squeaks.
+|A large bat is here, hanging in the darkness.
+|A fierce bat is here, lusting for your blood.
+|A fierce bat is here, lusting for your blood.
+|A large bat is here, hanging in the darkness.
+|
+
+room mume:8420326
+id 123129
+name Sandstone Tunnel Junction
+fingerprint e2e33a11cdec
+area the Road to Tharbad
+terrain TUNNEL
+coord 200 -129 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 123130
+exit east
+  to 123128
+exit west
+  to 123132
+description
+|The straight passage splits abruptly into a T-shaped junction, the three tunnels
+|disappearing into shadow to the north, east, and west. The walls at the
+|intersection are slightly curved, as if worn by centuries of water flow.
+|Scattered stones lie in small piles, remnants of minor collapses over time.
+|
+contents
+|A large pile of guano has formed in the centre of the tunnel.
+|A huge bat is here, emitting piercing squeaks.
+|A huge bat is here, emitting piercing squeaks.
+|A fierce bat is here, lusting for your blood.
+|A large bat is here, hanging in the darkness.
+|A large bat is here, hanging in the darkness.
+|
+
+room mume:4377863
+id 123130
+name Wet Sandstone Tunnel
+fingerprint 3f01335ed7d5
+area the Road to Tharbad
+terrain TUNNEL
+coord 200 -128 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 123131
+exit south
+  to 123129
+description
+|This segment of the tunnel feels narrower, the ceiling dipping slightly lower as
+|it passes through a dense layer of sandstone. The moist walls reveal faint
+|traces of mineral deposits, pale streaks standing out against the golden rock.
+|Steady trickles of water run down, forming large pools on the ground.
+|
+contents
+|A pool of darkish water has formed in a depression of the stone.
+|A long slender eel glides along the water, its body coiled to strike.
+|
+
+room mume:14698113
+id 123131
+name Subterranean Pool
+fingerprint dae4657aafdf
+area the Road to Tharbad
+terrain TUNNEL
+coord 200 -127 0
+loadflag ATTENTION
+mobflag AGGRESSIVE_MOB
+exit south
+  to 123130
+description
+|The floor dips gently downward toward the north, the incline barely noticeable
+|but steady. The walls grow darker and damper as the descent continues, with
+|streaks of moisture reflecting faint glimmers of light. Water pools at the
+|floor, flowing in from the higher ground to the south.
+|
+contents
+|A pool of darkish water has formed in a depression of the stone.
+|Something cold and scaly slithers past your leg.
+|Something cold and scaly slithers past your leg.
+|
+
+room mume:53429
+id 123132
+name Sandstone Tunnel
+fingerprint d7e5d75639e4
+area the Road to Tharbad
+terrain TUNNEL
+coord 199 -129 0
+exit east
+  to 123129
+exit up
+  to 120933
+  exitflag DOOR
+description
+|A tunnel stretches to the east, its walls naturally smooth from ancient erosion.
+|Faint striations in the sandstone form subtle patterns, interrupted only by
+|occasional cracks. Fine grains of sand coat the flat floor, carried in by
+|draughts that sweep through unseen crevices.
+|
+contents
+|A large bat is here, hanging in the darkness.
+|A fierce bat is here, lusting for your blood.
+|
+
+room mume:6384190
+id 123133
+name Abandoned Cavern
+fingerprint d572b943446a
+area the Road to Tharbad
+terrain CAVERN
+coord 224 -93 0
+loadflag TREASURE
+mobflag ELITE_MOB
+exit west
+  to 123126
+  exitflag DOOR
+description
+|The vast chamber is filled with the remnants of plunders. Cobwebs drape over
+|countless crates. Elaborate sconces, now devoid of flame, line the walls. In the
+|centre of the cavern, an enormous stalactite hangs like a frozen teardrop, its
+|surface glistening with moisture. Water drips incessantly from the ceiling,
+|pooling in the crevices and nourishing a carpet of luminescent fungi. To the
+|west, a small exit leads to the living quarters.
+|
+contents
+|A small oaken table has been set here.
+|On the table, there are a large wooden full shield, two lanterns, two dark coloured flasks, and a
+|water skin.
+|A grim smuggler blends into his surroundings.
+|A grim smuggler blends into his surroundings.
+|A grim smuggler blends into his surroundings.
+|
+note
+|bowman's wrist guard
+|
+
+room mume:14546363
+id 123134
+name Cramped Warehouse
+fingerprint 05f4dff57601
+area the Road to Tharbad
+terrain TUNNEL
+coord 223 -94 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 123126
+  exitflag DOOR
+description
+|On the rough walls of this warehouse, an array of cupboards and wooden shelves
+|stand. The air is thick with the scent of damp soil and lingering traces of pipe
+|smoke. Cobwebs drape the ceiling, revealing the passage of time and the lack of
+|housekeeping. The floor is uneven and strewn with a curious mix of hay and
+|sawdust. To the north, a hinged door leads to living quarters.
+|
+contents
+|A sturdy crate made of nailed wooden planks sits on the floor.
+|A wiry smuggler is here, attempting to avoid being seen.
+|
+
+room mume:11417585
+id 123136
+name Secluded Burrow
+fingerprint 6c87c89b526f
+area the Old Forest Road
+terrain CAVERN
+coord 522 -89 0
+exit west
+  to 123139
+description
+|The cave ends in a narrow hollow, with tall cracks here and there in the
+|otherwise smooth walls. Strong silk webs span across some of the cracks, while
+|others gape open like wounds in flesh. A thin layer of dirt covers the ground,
+|with footprints running in several directions, distorting the pattern of dried
+|up blood and other organic fluids. Smashed metal helmets lie scattered among
+|broken spears and skeletons around the area. The cavern widens in the west,
+|opening up to a bigger space.
+|
+contents
+|A noticeable crack runs down one of the walls.
+|
+
+room mume:1153063
+id 123137
+name Lair of Darkness
+fingerprint 6bdf9ad789d1
+area the Old Forest Road
+terrain CAVERN
+coord 521 -88 0
+exit south
+  to 123139
+description
+|Immense cobwebs drape the ceiling of the cavern. The air is damp and heavy. A
+|putrid scent of decay lies evenly throughout. Trails of blood run down the
+|walls, onto the ground. A sticky, black mass covers the majority of the floor.
+|Tufts of fur or hair, cracked skulls and splintered shields lie scattered all
+|around. Many egg sacks have been neatly woven into the mesh of silk, slowly
+|swaying back and forth. There appears to be an uncountable amount of black holes
+|in the ground and the lower parts of the cave. The contours of the area are
+|difficult to discern. Further in the west the pit opens up, while all other
+|directions seem to be closed off by stony walls.
+|
+contents
+|A black spider crawls here, a shiny red spot visible on its belly.
+|A tiny spider is here, eating a tiny bug.
+|
+
+room mume:3809343
+id 123138
+name Exhausted Underground Spring
+fingerprint bc4daeebd512
+area the Old Forest Road
+terrain TUNNEL
+coord 523 -87 0
+exit north
+  to 107979
+exit west
+  to 107977
+exit down
+  doorname boulder
+  to 123139
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|As the tunnel makes its way through the roots and rocky soil it opens up by an
+|exhausted waterhole. Bigger rocks and finely woven webs surround the spring.
+|Grey webs cover much of the big roots from the great forest above, which are
+|mainly what holds the ceiling up here. The twisting and turning tunnel continues
+|to the north and west.
+|
+contents
+|A hairy black spider wraps up a silken package with her hind legs.
+|
+
+room mume:15516631
+id 123139
+name Pit Cave
+fingerprint 3de0434b28ec
+area the Old Forest Road
+terrain CAVERN
+coord 521 -89 0
+exit north
+  to 123137
+exit east
+  to 123136
+exit up
+  doorname boulder
+  to 123138
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|An immense spider web covers the entire upper body of the cave, leaving but a
+|small hole in its centre. A tiny stream of water pours through the opening,
+|splashing onto the stony ground and disappearing through a crevice in the rock.
+|Several cocoons hang from the ceiling, wrapped tight and swaying a little to and
+|fro. The humidity is daunting, and the remains of old cadavers and cocoons add a
+|putrid smell of decay. The cave is vast and appears to expand to the north and
+|east.
+|
+contents
+|The butchered corpse of a grey spider is lying here.
+|
+
+room mume:6045660
+id 123140
+name Deep in the Mirkwood Tangle
+fingerprint ab44b91106f6
+area the Old Forest Road
+terrain FOREST
+coord 531 -85 1
+exit north
+  exitflag NO_EXIT
+  exitflag SPECIAL
+exit east
+  to 106085
+exit west
+  to 106087
+  exitflag SPECIAL
+description
+|The air is damp and heavy in this part of Mirkwood. The forest floor consists of
+|mushy soil which is saturated with moisture. Snails, worms and other smaller
+|animals live off the decomposed, fallen vegetation. Spiders have spun their webs
+|between the twisting roots. The roots and vines compose a thick tangle, perfect
+|for setting traps or nesting. The intertwining tree crowns keep the forest in
+|perpetual darkness, making it difficult to discern much else but the immediate
+|surroundings.
+|
+contents
+|A cluster of dark green, feathery fronds flourishes in the shade.
+|A cockroach is scuttling across the floor carrying some debris.
+|
+
+room mume:11493774
+id 123141
+name Vacant Den
+fingerprint 29ee14753e9d
+area Dol Guldur
+terrain TUNNEL
+coord 497 -182 -1
+exit west
+  doorname rubble
+  to 115783
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|There is evidence that, at some point, something used this small cave as a home.
+|Bones, white with age, and other rubbish are piled all around. The floor has
+|been worn smooth, and there is a faint smell of ash. It seems as though whatever
+|lived here left, or died a very long time ago.
+|
+contents
+|Sudo the Noldo, wielding the slender Elven sword, is standing here trying to concentrate.
+|A mother eagle flies high above, looking for prey.
+|Upstart the Dwarf, wielding the Axe of Durin, is standing here.
+|
+
+room mume:16245025
+id 123145
+name The Treasure Chamber
+fingerprint 819eccf0e815
+area the Barrow-downs
+terrain INDOORS
+coord 192 -141 -1
+exit west
+  to 17846
+  exitflag DOOR
+description
+|A small cavern has been hollowed out in the rock. The walls are rough as well as
+|the floor and roof. Littered about the room are several broken wooden creates
+|and a few weapon racks and armour pegs. The air is dry and still and not a
+|single sound can be heard. Against the back wall stands a huge intact stone
+|chest.
+|
+contents
+|A large chest of stone sits solidly here.
+|
+
+room mume:2436109
+id 123146
+name The Catacombs
+fingerprint da84cbfd6853
+area the Barrow-downs
+terrain INDOORS
+coord 189 -139 0
+exit north
+  to 95286
+exit south
+  to 123147
+exit east
+  to 123147
+exit west
+  to 95233
+description
+|This is a four-way corridor intersection. All the corridors in this complex are
+|turning left and right, with stairs going up and down, with three and four-way
+|intersections everywhere. It is easy to lose any sense of direction. The walls
+|are supported by large wooden pillars, and the roof is held up by wooden beams
+|secured to the pillars.
+|
+
+room mume:14956094
+id 123147
+name The Catacombs
+fingerprint 2cdeb4422e70
+area the Barrow-downs
+terrain INDOORS
+coord 190 -139 0
+exit north
+  to 95233
+exit south
+  exitflag UNMAPPED
+exit east
+  to 95211
+exit west
+  to 95210
+description
+|This is a four-way corridor intersection. All the corridors in this complex are
+|turning left and right, with stairs going up and down, with three and four-way
+|intersections everywhere. It is easy to lose any sense of direction. The walls
+|are supported by large wooden pillars, and the roof is held up by wooden beams
+|secured to the pillars.
+|
+contents
+|A memlant is darting around here.
+|A war-weary wight-warrior is standing here.
+|
+
+room mume:5038907
+id 123148
+name The Catacombs
+fingerprint c5b933647eca
+area the Barrow-downs
+terrain INDOORS
+coord 186 -138 1
+exit north
+  to 95250
+exit south
+  to 95211
+exit east
+  to 123149
+exit west
+  to 123151
+description
+|This is a four-way corridor intersection. All the corridors in this complex are
+|turning left and right, with stairs going up and down, with three and four-way
+|intersections everywhere. It is easy to lose any sense of direction. The walls
+|are supported by large wooden pillars, and the roof is held up by wooden beams
+|secured to the pillars.
+|
+contents
+|A memlant is darting around here.
+|A memlant is darting around here.
+|
+
+room mume:5357934
+id 123149
+name The Catacombs
+fingerprint bbccf44f6d81
+area the Barrow-downs
+terrain INDOORS
+coord 187 -138 1
+exit north
+  exitflag UNMAPPED
+exit south
+  to 123150
+exit east
+  exitflag UNMAPPED
+exit west
+  to 95250
+description
+|This is a four-way corridor intersection. All the corridors in this complex are
+|turning left and right, with stairs going up and down, with three and four-way
+|intersections everywhere. It is easy to lose any sense of direction. The walls
+|are supported by large wooden pillars, and the roof is held up by wooden beams
+|secured to the pillars.
+|
+
+room mume:6611185
+id 123150
+name The Catacombs
+fingerprint f994cf1de116
+area the Barrow-downs
+terrain INDOORS
+coord 187 -139 1
+exit north
+  to 95210
+exit south
+  to 95286
+exit east
+  to 95250
+exit west
+  to 123146
+description
+|This is a four-way corridor intersection. All the corridors in this complex are
+|turning left and right, with stairs going up and down, with three and four-way
+|intersections everywhere. It is easy to lose any sense of direction. The walls
+|are supported by large wooden pillars, and the roof is held up by wooden beams
+|secured to the pillars.
+|
+
+room mume:2545972
+id 123151
+name The Catacombs
+fingerprint e78d1b57b27e
+area the Barrow-downs
+terrain INDOORS
+coord 185 -138 1
+exit north
+  to 95250
+exit south
+  to 123146
+exit east
+  to 123150
+exit west
+  to 95211
+description
+|This is a four-way corridor intersection. All the corridors in this complex are
+|turning left and right, with stairs going up and down, with three and four-way
+|intersections everywhere. It is easy to lose any sense of direction. The walls
+|are supported by large wooden pillars, and the roof is held up by wooden beams
+|secured to the pillars.
+|
+
+room mume:11281232
+id 123172
+name Collapsed Passage
+fingerprint 492722ca13fd
+area the Old East Road
+terrain TUNNEL
+coord 326 -71 -1
+exit east
+  to 100878
+exit west
+  to 123173
+description
+|Most of the rubble has been cleaned from this part of the passage, and there is
+|almost nothing left to indicate that the place has suffered a recent collapse.
+|The floor here bears deep marks and furrows, as if somebody had been scratching
+|it with a sharp instrument. To the west an uneven opening in the rock leads into
+|an underground cavern. Cold air comes from that direction, bearing a faint acid
+|smell.
+|
+
+room mume:6302669
+id 123173
+name Underground Cavern
+fingerprint 7cfa0acd757f
+area the Old East Road
+terrain CAVERN
+coord 325 -71 -1
+exit east
+  to 123172
+exit west
+  to 123174
+description
+|The cavern does not seem to be very wide, but its roof is disproportionately
+|high - so high that no ray of light from a lantern or torch would reach there to
+|illuminate it. Rocky passages start from the openings in the eastern and the
+|western walls of the cavern; a lot of rubble is piled on the floor by the
+|eastern opening. A strange smell is in the air: it seems to be the smell of
+|freshly fallen snow with a faint tinge of acid.
+|
+
+room mume:13221982
+id 123174
+name Collapsed Junction
+fingerprint d9182f8c4f28
+area the Old East Road
+terrain TUNNEL
+coord 324 -71 -1
+exit north
+  exitflag NO_MATCH
+  exitflag UNMAPPED
+exit south
+  exitflag NO_MATCH
+  exitflag UNMAPPED
+exit east
+  to 123173
+exit west
+  to 123175
+exit up
+  exitflag NO_MATCH
+  exitflag UNMAPPED
+description
+|Several dark passages start here, burrowing deep into the rock. Their walls are
+|plain grey stone, with smoother patches of black granite. The floor slopes down
+|slightly to the east, where, judging by the resounding echo, the passage seems
+|to open into a wide underground cavern. A draught of cold air comes from that
+|direction. In all other directions, several tunnels seem to open; most of them,
+|however, soon end against a barrier of fallen rocks.
+|
+
+room mume:9266506
+id 123175
+name Twisted Junction
+fingerprint 45b10ba08159
+area the Old East Road
+terrain TUNNEL
+coord 323 -71 -1
+exit north
+  to 123187
+exit south
+  to 123176
+  to 123186
+exit east
+  to 123174
+  exitflag NO_MATCH
+exit west
+  to 123176
+exit up
+  exitflag NO_MATCH
+  exitflag UNMAPPED
+description
+|Three twisted tunnels make a rough intersection here. Though each one makes a
+|number of snaking curves within a very short distance of the junction, it is
+|possible to make out their general directions, and the approximate shape of this
+|crossing of ways is that of a T.
+|
+
+room mume:9270049
+id 123176
+name A Rocky Junction
+fingerprint f72ef53ebb90
+area the Old East Road
+terrain TUNNEL
+coord 323 -72 -1
+exit north
+  to 123175
+  exitflag NO_MATCH
+exit south
+  exitflag UNMAPPED
+exit east
+  exitflag UNMAPPED
+exit west
+  to 123178
+  exitflag NO_MATCH
+exit up
+  to 123177
+  exitflag NO_MATCH
+description
+|A long, straight tunnel cuts through the cold, hard bed rock, meeting up with a
+|smaller branch tunnel at this point. The area is almost impassable in places,
+|for the ground is cluttered with huge and unstable piles of rocks and boulders,
+|which shift precariously underfoot. However, with care, it might be possible to
+|use these to reach the hole in the roof overhead.
+|
+
+room mume:5262651
+id 123177
+name In a Cluttered Tunnel
+fingerprint fceab5aebdf8
+area the Old East Road
+terrain TUNNEL
+coord 323 -72 0
+exit east
+  to 123185
+exit west
+  to 123184
+exit down
+  to 123176
+  exitflag NO_MATCH
+description
+|Large rocks and boulders stand scattered amid smaller piles of rubble in this
+|long and otherwise featureless tunnel which stretches into the darkness both
+|east and west of here.
+|
+contents
+|A scaly, lizard-like beast is here, raking the ground with its vicious claws.
+|
+
+room mume:906363
+id 123178
+name A Blind Alley-way
+fingerprint 5aad205dcc2d
+area the Old East Road
+terrain TUNNEL
+coord 322 -72 -1
+exit east
+  to 123176
+  exitflag NO_MATCH
+exit west
+  exitflag UNMAPPED
+exit up
+  to 123179
+  exitflag NO_MATCH
+exit down
+  exitflag UNMAPPED
+description
+|At a first glance this might seem to be a dead-end tunnel, but a massive hole
+|penetrates its roof, and the huge piles of debris which are scattered about the
+|floor offer ready access to this egress. Those who do not choose to scale the
+|heap of boulders may instead travel down the single passage- way, which snakes
+|off into the darkness.
+|
+
+room mume:2964174
+id 123179
+name At an Accumulation of Debris
+fingerprint 7a35de73ac03
+area the Old East Road
+terrain TUNNEL
+coord 322 -72 0
+exit south
+  to 123180
+exit west
+  exitflag NO_MATCH
+  exitflag UNMAPPED
+exit down
+  to 123178
+  exitflag NO_MATCH
+description
+|Perhaps this was once a meeting of ways, which suffered later collapse. Or it
+|might simply be a tunnel which is not yet completed. But whichever may be true,
+|the result is a massive accumulation of fallen rocks and boulders. There is no
+|possible way out of this area, except to return to the south.
+|
+
+room mume:13503596
+id 123180
+name Bend in a Wide Tunnel
+fingerprint 816451684395
+area the Old East Road
+terrain TUNNEL
+coord 322 -73 -1
+exit north
+  to 123179
+  exitflag NO_MATCH
+exit south
+  exitflag UNMAPPED
+exit east
+  exitflag UNMAPPED
+exit west
+  exitflag NO_MATCH
+  exitflag UNMAPPED
+exit down
+  exitflag UNMAPPED
+description
+|The wide earth tunnel here takes a swift turn, leading east and south from here.
+|Large cracks and marks on the walls and floor indicate that some massive
+|creature has been on rampage here not too long ago. A branching tunnel dives
+|downwards into the darkness from the corner of the tunnel bend.
+|
+contents
+|A scaly, lizard-like beast is here, raking the ground with its vicious claws.
+|
+
+room mume:15399263
+id 123181
+name A Very Dark Misty Place
+fingerprint 61bacef01216
+area the Ancient Broken Road
+terrain INDOORS
+coord 379 -101 -1
+
+room mume:1365184
+id 123182
+name Simple Earthen Dugout
+fingerprint 66a777afac10
+area the Road to Tharbad
+terrain INDOORS
+coord 211 -127 -1
+exit up
+  to 120996
+  exitflag DOOR
+description
+|There is nothing fancy about the construction of this small, earthen dwelling.
+|Floors, walls, and ceiling are all made from packed earth and rock. Toward the
+|end, a rough bunk has been fashioned out of brown soil and covered in a frayed,
+|faded blanket. A small ramp leads up out of the dugout into the world above.
+|
+contents
+|A large chest bearing the faded emblem of a white tree sits here.
+|A scuffed and worn leather satchel has been left here.
+|A sour-looking man in a weatherstained cloak glowers at everything.
+|Zud the Orc, wielding a narrow runed awlpike, is standing here.
+|A hungry warg stands here, sniffing around for flesh (shrouded).
+|
+
+room mume:3300133
+id 123183
+name In a Sloped Tunnel
+fingerprint 75c045eaff95
+area the Old East Road
+terrain TUNNEL
+coord 326 -71 1
+exit north
+  to 123180
+exit south
+  to 123179
+  exitflag NO_MATCH
+exit east
+  to 123184
+  exitflag NO_MATCH
+exit west
+  to 5600
+description
+|The tunnel is shaped with a circular cross-section, and runs almost perfectly
+|straight from this point westwards. Its floor slopes markedly, though rather
+|erratically, with frequent changes and even reversals of the grade, but the
+|general trend is clearly that of an eastward descent.
+|
+
+room mume:8681581
+id 123184
+name Smooth Tunnel
+fingerprint 14deee7a002d
+area the Old East Road
+terrain TUNNEL
+coord 327 -71 1
+exit east
+  to 123177
+exit west
+  to 123183
+description
+|This tube-like tunnel leads from east to west, its walls smooth rock polished by
+|many years of erosion. The stone is very dark, almost black, and cold to the
+|touch. Tiny piles of rubble rest on the floor.
+|
+
+room mume:14675762
+id 123185
+name Collapsed Corridor
+fingerprint faebe62c6414
+area the Old East Road
+terrain TUNNEL
+coord 324 -72 0
+exit south
+  exitflag UNMAPPED
+exit west
+  to 123177
+exit down
+  to 123186
+description
+|A smooth corridor turns south and west here, its floor totally collapsed at the
+|bend. The hole in the passage-floor presents no real obstacle, but instead
+|offers an alternative route for any passer-by. The walls, floor and ceiling of
+|this strange-looking tunnel are all made of dull, grey and smooth granite inlaid
+|with a few streaks of dark iron ore.
+|
+
+room mume:15165778
+id 123186
+name Cramped Intersection
+fingerprint 9b120ba9a2ca
+area the Old East Road
+terrain TUNNEL
+coord 324 -72 -1
+exit north
+  to 123175
+exit south
+  exitflag UNMAPPED
+exit east
+  to 123174
+exit west
+  exitflag UNMAPPED
+exit up
+  to 123185
+description
+|This small chamber seems to consist mostly of corners and edges, because any
+|vertical or horizontal rock surface is broken by numerous cracks and openings,
+|some of them big enough to be tunnel mouths but most too narrow even for a bat
+|to squeeze through. A wide shaft opens in the low ceiling, bending sideways as
+|if to allow easy ascent.
+|
+
+room mume:8800314
+id 123187
+name At the Edge of a Pit
+fingerprint 1c8b05c59113
+area the Old East Road
+terrain TUNNEL
+coord 323 -70 -1
+exit north
+  exitflag UNMAPPED
+exit south
+  to 123175
+  exitflag NO_MATCH
+exit west
+  exitflag NO_MATCH
+  exitflag UNMAPPED
+exit up
+  exitflag NO_MATCH
+  exitflag UNMAPPED
+exit down
+  exitflag UNMAPPED
+description
+|The tunnel comes to a sudden end here, but where the walls meet, instead of the
+|expected pile of rocks and boulders, a yawning chasm opens up beneath your feet.
+|A few small stones tumble over its rough edge, falling for some time before you
+|hear them hit the floor below.
+|
+contents
+|A scaly, lizard-like beast is here, raking the ground with its vicious claws.
+|
+
+room mume:1539389
+id 123188
+name Dark Cave
+fingerprint 2d756ed1d642
+area the Shire
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 158 -91 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 2364
+description
+|You appear to be in a bear's den. Surprised to see something like this in the
+|Shire, you look around. It all looks rather peaceful. This bear must like
+|berries.
+|
+contents
+|A brown bear is sleeping here.
+|
+
+room mm:123189
+id 123189
+name Small Closet
+fingerprint 6f4075f4037f
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 224 -91 0
+loadflag ARMOUR
+exit east
+  to 121581
+  exitflag DOOR
+description
+|This closet is wide but shallow, being barely large enough for someone to step
+|inside. It looks like it has not been opened recently, as a thin layer of dust
+|coats the contents. A set of sturdy pegs has been driven into the wall to allow
+|a number of items to be hung, but most are empty.
+|
+contents
+|A short spear is lying on the ground.
+|A sturdy peg for hanging armour is on the wall.
+|On the peg, there are a woollen traveller's cloak, a soft leather jerkin, and a
+|pair of soft leather trousers.
+|
+
+room mm:123190
+id 123190
+name Food Cellar
+fingerprint a0e46e15cfd3
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 226 -92 0
+loadflag FOOD
+exit up
+  to 121575
+  exitflag DOOR
+description
+|The walls of this cellar are bare earth in most places, while chunks of stone
+|poke through in others. The floor is solid but slightly uneven. A few crates are
+|stacked against the walls, kept cool year-round by the ambient temperature of
+|the ground. A few small holes have been dug into the walls at their base. A
+|ladder leads upward to a trapdoor in the ceiling.
+|
+contents
+|A beer barrel has been left here.
+|A sturdy crate made of nailed wooden planks sits on the floor.
+|A small black vicious rat squeaks at you for disturbing it.
+|A small black vicious rat squeaks at you for disturbing it.
+|
+
+room mume:14108423
+id 123191
+name Inside the Battle Coach
+fingerprint 69266b7989c7
+area somewhere else
+terrain INDOORS
+coord 238 -106 0
+exit east
+  to 117700
+  exitflag DOOR
+description
+|Low benches are set to the front and rear of the compartment, stuffed with
+|horsehair, some of which can be seen poking through the well-worn upholstery.
+|Large windows are set into the top of the doors to either side of you, and
+|through these you may watch the countryside slide by as you make your journey. A
+|rough sign is attached to a board mounted above the front seat.
+|
+
+room mm:123192
+id 123192
+name Web-covered Cavern
+fingerprint 80cebcf04211
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 318 -161 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 13186
+  exitflag DOOR
+description
+|Sticky webs span the reach of this large natural cavern. Visibility is limited
+|but surprisingly beautiful whenever the available light reflects off of the
+|sticky threads that have been spun. The dessicated corpses of small creatures
+|can be seen hanging around the room or discarded on the floor.
+|
+contents
+|A black spider crawls here, a shiny red spot visible on its belly.
+|A black spider crawls here, a shiny red spot visible on its belly.
+|
+
+room mume:11043845
+id 123193
+name Lhu's Humble Home
+fingerprint 3d8ba153d750
+area Bree
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 237 -116 0
+exit east
+  to 117632
+  exitflag DOOR
+description
+|This single-room home is very small, humble, and modest. A small stove has been
+|placed near the western wall, and a small round table is near it, with a single,
+|wooden chair neatly pushed in underneath it. A small bed has been pushed against
+|the northern wall, and it has been neatly and tightly made. Everything is tidy
+|and orderly, with nothing noticeably out of place. Elven tapestries and artwork
+|line each wall. A tall, wooden shelf stands alone against the southern wall,
+|displaying several different Elven trinkets, tomes and curios.
+|
+contents
+|A tall elf wearing the garb of a steward stands here.
+|
+
+room mume:14309680
+id 123194
+name Behind the Stalactites
+fingerprint 22cf67863d4f
+area the Old Forest Road
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 516 -71 0
+loadflag FOOD
+exit west
+  to 109290
+description
+|There is a cramped, open space between the black mother rock and numerous sharp
+|stalactites. The stone wall is cold and wet, and some shimmering veins are
+|faintly visible on its surface. The ground is filled with numerous rocks, gravel
+|and stones. At one spot the stalactites are located outwards, allowing one to
+|squeeze through them.
+|
+contents
+|A skeleton of some humanoid lies in the dust.
+|
+
+room mume:6129391
+id 123195
+name Harpstone Haven
+fingerprint e6e0f3a38d63
+area Bree
+light DARK
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 241 -119 0
+exit west
+  to 117635
+  exitflag DOOR
+description
+|Within the minstrel's dwelling, an oak harp, finely carved with intricate horse
+|motifs, stands beside a weathered leather-bound book of ancient ballads. Hanging
+|on the stone walls, banners embroidered with tales of valour flutter gently in
+|the breeze from the open window. A sturdy wooden table bears scrolls of
+|parchment filled with lyrical compositions, while polished silver goblets gleam
+|alongside a well-used quill and inkwell. In a corner, a woven tapestry depicts a
+|moonlit plains where horses dance to the melody of a forgotten song, its notes
+|seemingly alive in the soft glow of the hearth fire.
+|
+contents
+|A humble man stands here, ready to help you with your things.
+|
+
+room mume:8480258
+id 123196
+name Entrance to Farthing Lane
+fingerprint dd562a24e3f9
+area the Shire
+terrain CITY
+coord 155 -63 0
+exit south
+  to 123205
+  exitflag DOOR
+exit east
+  to 2423
+exit west
+  to 123197
+  exitflag ROAD
+description
+|Farthing Lane winds gently westward into Hobbiton, bordered by soft, rolling
+|hills on either side. The path is well-trodden, its surface packed smooth by
+|countless footsteps and cartwheels over the years. Neatly tended hedgerows frame
+|the lane, giving way occasionally to glimpses of distant fields and clusters of
+|round-doored homes nestled into the landscape.
+|
+contents
+|A Shirriff stands here, keeping a watchful eye on things.
+|A Shirriff stands here, keeping a watchful eye on things.
+|A Shirriff stands here, keeping a watchful eye on things.
+|
+
+room mume:11967208
+id 123197
+name Farthing Lane
+fingerprint 650f2ab1cbaa
+area the Shire
+terrain CITY
+coord 154 -63 0
+exit east
+  to 123196
+  exitflag ROAD
+exit west
+  to 123198
+  exitflag ROAD
+description
+|Hobbit holes dot the gentle slopes alongside Farthing Lane, their round doors
+|painted in a variety of earthy tones. Each home is nestled into the hillside,
+|framed by tidy gardens and small chimneys that rise just above the grassy
+|mounds. The lane passes close to these dwellings, the scent of tended earth and
+|blooming flowers lingering in the air.
+|
+
+room mume:6098649
+id 123198
+name Farthing Lane
+fingerprint 8fef1ecb8c4b
+area the Shire
+terrain CITY
+coord 153 -63 0
+exit north
+  to 123202
+  exitflag ROAD
+exit south
+  to 123199
+  exitflag ROAD
+exit east
+  to 123197
+  exitflag ROAD
+description
+|Farthing Lane splits ahead, branching into two smaller paths. The northern lane
+|winds toward a cluster of hobbit holes nestled near the foot of a low hill,
+|while the southern lane curves gently toward the edge of a meadow, where a few
+|homes are scattered among the tall grass. Both paths are framed by hedgerows,
+|their leaves whispering softly in the breeze.
+|
+
+room mume:10615818
+id 123199
+name South Farthing Lane
+fingerprint f08b5b96e53b
+area the Shire
+terrain CITY
+coord 153 -64 0
+exit north
+  to 123198
+  exitflag ROAD
+exit south
+  to 123200
+  exitflag ROAD
+description
+|South Farthing Lane stretches gently southward, its edges lined with grassy
+|verges and the occasional hobbit hole nestled into the hillside. The path
+|meanders through quiet fields, where the soft rustling of leaves in the breeze
+|is the only sound. As it moves farther from the main road, the lane becomes
+|narrower, framed by hedgerows that whisper with each passing breeze.
+|
+
+room mume:197358
+id 123200
+name Bend along South Farthing Lane
+fingerprint 5e390372ffc7
+area the Shire
+terrain CITY
+coord 153 -65 0
+exit north
+  to 123199
+  exitflag ROAD
+exit west
+  to 123201
+  exitflag ROAD
+description
+|South Farthing Lane heads south, curving gently as it passes a few scattered
+|hobbit holes tucked into the rolling hills. The lane narrows slightly, flanked
+|by tall hedges and wildflowers, before it begins to wind westward, following the
+|rise of a low hill. As the path ascends, the landscape stretches out in the
+|distance, with patches of farmland and the occasional cluster of hobbit homes
+|scattered along the way.
+|
+
+room mume:9724161
+id 123201
+name South Farthing Lane
+fingerprint e360af54b503
+area the Shire
+terrain CITY
+coord 152 -65 0
+exit east
+  to 123200
+  exitflag ROAD
+description
+|South Farthing Lane stretches west to east, winding through quiet fields and
+|passing by hobbit holes nestled into the hillsides. The lane follows the
+|contours of the land, gently sloping as it heads east, where the landscape opens
+|up to more open meadows and distant farmland. The path is peaceful, with the
+|soft murmur of wind through the grass and the occasional chirp of birds
+|overhead.
+|
+
+room mume:14409966
+id 123202
+name North Farthing Lane
+fingerprint 6121e0181a65
+area the Shire
+terrain CITY
+coord 153 -62 0
+exit north
+  to 123203
+  exitflag ROAD
+exit south
+  to 123198
+  exitflag ROAD
+description
+|Farthing Lane runs north to south, lined with Hobbit holes nestled into the
+|slopes along its edges. Round doors of green, blue, and brown peek out from
+|grassy hills, each surrounded by neat gardens and low stone walls. The lane
+|curves gently as it passes the homes, the earth packed firm beneath as it winds
+|toward its destination.
+|
+
+room mume:14498643
+id 123203
+name North Farthing Lane
+fingerprint fd699c0bb954
+area the Shire
+terrain CITY
+coord 153 -61 0
+exit south
+  to 123202
+  exitflag ROAD
+exit west
+  to 123204
+  exitflag ROAD
+description
+|North Farthing Lane winds up from the south, passing a series of well-tended
+|hobbit holes nestled along the slopes. As the lane rises gently, it curves to
+|the west, following the natural incline of the land. The path is bordered by low
+|stone walls and clusters of trees, with the distant sight of the hills to the
+|north becoming clearer as the lane bends.
+|
+
+room mume:12042013
+id 123204
+name North Farthing Lane
+fingerprint ad174ba8db17
+area the Shire
+terrain CITY
+coord 152 -61 0
+exit east
+  to 123203
+  exitflag ROAD
+description
+|North Farthing Lane stretches west to east, its path lined with hobbit holes and
+|small gardens that blend into the surrounding hillside. The lane follows the
+|gentle rise of the land, curving slightly as it moves toward the east, where the
+|hills slope down toward the valley below. The quiet of the countryside is only
+|broken by the occasional rustle of leaves or the distant sound of a stream.
+|
+
+room mume:3814744
+id 123205
+name Demure Hobbit Home
+fingerprint 186d4a1700b9
+area the Shire
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 155 -64 0
+exit north
+  to 123196
+  exitflag DOOR
+description
+|This is a hobbit home, much like any other hobbit home to be found in the Shire.
+|Rather mundane by hobbit standards, it is clean and cozy. Built into a hill near
+|the riverbank of the water, the sound of flowing water is everpresent here.
+|
+contents
+|The Housekeeper looks fed up with her job. She scowls at you unhappily.
+|
+
+room mume:4361736
+id 123206
+name The Entrance
+fingerprint 5088b41274e0
+area the Shire
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 134 -93 0
+exit north
+  to 123207
+exit south
+  to 3306
+  exitflag DOOR
+description
+|Since the master of this house is Folko, the Stoor hobbit, this house differs
+|among other hobbit buildings: it is broader and heavier. In front there is the
+|entrance to the house, with a door, rounded from the ends, there is a small door
+|behind you.
+|
+
+room mume:7738596
+id 123207
+name The Guests Room
+fingerprint 81e6ece5214a
+area the Shire
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 134 -92 0
+exit south
+  to 123206
+exit east
+  to 123208
+description
+|You see a large room, with an ancient table and several chairs around it. In the
+|centre of the dwelling is a huge fireplace and a master's chair near it.
+|
+contents
+|A large stone fireplace with a roaring fire warms the room.
+|
+
+room mume:14395800
+id 123208
+name Folko's Sleeping Chamber
+fingerprint 75e031423bcb
+area the Shire
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 135 -92 0
+exit west
+  to 123207
+description
+|This chamber looks like a noble's room in king's castle. There is a huge bed,
+|made from oak, in the right corner. The stairs, leading up, are covered with a
+|rich carpet. You can also see a huge bookshelf, full of ancient books.
+|
+contents
+|The Housekeeper looks fed up with her job. She scowls at you unhappily.
+|
+
+room mm:123209
+id 123209
+name A Wild Bush behind a Shelter
+fingerprint f77b87ae4528
+terrain BRUSH
+coord 65 -82 1
+exit east
+  to 1391
+  exitflag DOOR
+exit west
+  to 123210
+description
+|Very dense bushes have grown large in the shadow of two buildings. A shelter,
+|smelling of sheep, to the east and another building to the north block these
+|directions. The soil here is relatively dry, as are the thick and dark green
+|leaves of the bushes.
+|
+
+room mm:123210
+id 123210
+name Thorny Bushes
+fingerprint e4e5dcc13c41
+terrain BRUSH
+coord 64 -82 1
+exit east
+  to 123209
+exit west
+  doorname bushes
+  to 108326
+  doorflag HIDDEN
+  doorflag DELAYED
+  exitflag DOOR
+  exitflag DAMAGE
+description
+|Large rose-bushes have grown inmidst the other dense vegetation. The branches of
+|the old plants are all thick, gnarled and woody, yet the hard thorns of the
+|ancient rose add even more to the uncomfortable flavour. The remains of an old
+|nest, probably from more than two years past, can be seen between the dark
+|leaves. The dry, often sandy soil is covered with stones and a few bleached
+|bones from a deceased pigeon.
+|
+contents
+|A large beautiful rose bush is blooming here.
+|Deep inside the bush, there are two red roses with leaves and thorny stems.
+|
+
+room mume:16056418
+id 123211
+name Bears' Den
+fingerprint b322cf2e3d13
+area the Grey Havens
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 68 -95 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 110495
+  exitflag DOOR
+description
+|This narrow, dark, and dry cavern goes straight and deep into the rock. The
+|floor is littered with ravaged carcasses of the unfortunate animals that have
+|become prey to the predators that call this place home. The decaying corpses
+|fill the air with the scent of their decay. Some of the rocks forming the
+|northern wall appear to have been moved recently.
+|
+contents
+|A black bear is sleeping here.
+|
+
+room mume:544187
+id 123212
+name The Serpents' Hole
+fingerprint caa97a951e4c
+area the Shire
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 167 -82 0
+exit south
+  to 2976
+  exitflag DOOR
+exit down
+  doorname crack
+  to 123213
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|A bloody mixture of stench and bad air almost makes you faint. There are some
+|bare skulls and other bones lying in the corners of this chamber. Some little
+|scaled things crawl around here but there are also some large footsteps in the
+|ground.
+|
+contents
+|A worm is here slithering around.
+|A worm is here slithering around.
+|
+
+room mume:1980905
+id 123213
+name Stony Chamber
+fingerprint bc66ce020255
+area the Shire
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 168 -84 0
+loadflag FOOD
+loadflag EQUIPMENT
+exit up
+  to 123212
+  exitflag DOOR
+description
+|You've entered an underground chamber of stone. There is not much to this place,
+|except stones of different types and sizes all around. How they all got here is
+|a mystery. Maybe someone has carried them all here - who knows.
+|
+contents
+|A simple wooden chest is here.
+|
+
+room mume:1448338
+id 123214
+name Narrow, Guano-filled Alcove
+fingerprint 5f5105a8d1e6
+area the Road to Fornost
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 230 -58 0
+exit east
+  to 119382
+  exitflag DOOR
+description
+|Sour, vaporous odours fill this small alcove. The floor is mucky with large,
+|mushy piles of guano and gives to every step. Squeaks and flutters fill the room
+|with incessant noises as roots hang down, thick and grey on the east side.
+|
+contents
+|A bloodthirsty bat is sleeping here, hanging from the ceiling.
+|A bloodthirsty bat is sleeping here, hanging from the ceiling.
+|A bloodthirsty bat is sleeping here, hanging from the ceiling.
+|A bloodthirsty bat is sleeping here, hanging from the ceiling.
+|A bloodthirsty bat is sleeping here, hanging from the ceiling.
+|A bloodthirsty bat is sleeping here, hanging from the ceiling.
+|A bloodthirsty bat is sleeping here, hanging from the ceiling.
+|
+
+room mume:4539263
+id 123215
+name Snaga Pit
+fingerprint 5fc61af97b05
+area the Misty Mountains
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 430 -81 0
+exit west
+  to 118502
+description
+|This small, cramped space has been hewn into the wall of a much larger cavern
+|outside. The floor of the cavern is damp and grimy, making any sort of firm
+|footing difficult. The walls and ceiling are bare cavern rock, with scratch
+|marks in the walls discernible -- both deep and superficial.
+|
+
+room mume:8115811
+id 123216
+name Timber-framed Cottage
+fingerprint e311c4aa4107
+area Bree
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 242 -118 0
+exit west
+  to 117640
+  exitflag DOOR
+description
+|Straight beams of cut timber make up the structure of this simple cottage. A
+|large bed, with four wooden posts topped with carven horse-heads, sits in one
+|corner. The walls are unadorned, save a large tapestry of armoured riders
+|crossing a field of flowing green grass. A circular rug covers the floor. It is
+|woven with an emblem of a shield resting on a pair crossed spears.
+|
+contents
+|A narrow, grey boat has been left here.
+|A domesticated pony, beast of burden to many, stands here.
+|A sturdy pack horse is standing here.
+|A humble man stands here, ready to help you with your things.
+|
+
+room mume:15068311
+id 123217
+name Bear's Den in the Hills
+fingerprint 23879583eaa5
+area the Road to Tharbad
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 223 -101 0
+mobflag AGGRESSIVE_MOB
+exit west
+  to 120260
+  exitflag DOOR
+description
+|The entrance to the cave in the west is veiled by a curtain of verdant ivy and
+|moss. Piles of bones lie scattered all over this small cave. Well-trampled bear
+|droppings and dirt cover the cave floor which contribute to the repulsive musty
+|odour. It is evident that in this rugged refuge, a mighty creature seeks solace
+|and protection.
+|
+contents
+|A huge grizzly bear is here, roaming the wild.
+|A grizzly cub is here, snarling loudly.
+|A grizzly cub is here, snarling loudly.
+|A huge grizzly bear is here, roaming the wild.
+|
+
+room mume:14089783
+id 123218
+name Narrow Tunnel
+fingerprint a8331ad1fb00
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 223 -109 0
+exit east
+  to 122427
+exit west
+  to 123219
+description
+|Travel is difficult in this small tunnel. It is impossible to avoid scraping
+|against the stony ceiling and walls. The tunnel is winding and weaves in several
+|directions but generally runs east and west. There are some small bones
+|scattered in the dirt.
+|
+contents
+|A small rat runs about, oblivious to your presence.
+|A small black vicious rat squeaks at you for disturbing it.
+|
+
+room mm:123219
+id 123219
+name Small Chamber in the Rat Tunnels
+fingerprint 9b9aad9cd69e
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 223 -108 0
+loadflag EQUIPMENT
+exit east
+  to 123218
+exit up
+  to 120609
+description
+|This small chamber is tall enough to stand up in and appears to be a large nest
+|for rodents. A pile of things they have pilfered from the inhabited sections of
+|the cave system stands in a heap mixed with feces. What was once a cloak lies in
+|shreds and coiled up as a bed for the rodents.
+|
+contents
+|A little stone lies on the ground.
+|A small rat runs about, oblivious to your presence.
+|A small black vicious rat squeaks at you for disturbing it.
+|
+note
+|whetstone
+|
+
+room mume:5097849
+id 123220
+name Beneath a Porch
+fingerprint 27285af9ffeb
+area the Road to Tharbad
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 201 -96 0
+loadflag TREASURE
+loadflag ARMOUR
+mobflag AGGRESSIVE_MOB
+exit up
+  to 120681
+  exitflag DOOR
+description
+|A sizeable gap six feet wide and ten feet long exists here between the wood
+|plank floor of the porch above you and the earth beneath. It is tall enough for
+|a man to almost stand stooped over. The foundation of the house and porch create
+|stone and mortar walls all around. The air is stale and musty.
+|
+contents
+|A heavy stone chest with a stout wooden lid is recessed into the ground.
+|A black snake hurries towards you with sly intentions.
+|A black snake hurries towards you with sly intentions.
+|A black snake hurries towards you with sly intentions.
+|
+
+room mm:123221
+id 123221
+name Small Wine Cellar
+fingerprint a99239455eda
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 202 -126 0
+loadflag ARMOUR
+exit up
+  to 120888
+  exitflag DOOR
+description
+|An old stone staircase leads down into a mostly intact cellar. The uneven stone
+|floor is littered with shards of broken glass and pieces of rotten crates and
+|shelves. A few crooked wine racks are still upright, covered with a thick layer
+|of dust and cobwebs. Large reddish-brown stains can be seen among the broken
+|glass.
+|
+contents
+|There are three dark bottles here.
+|A sturdy crate made of nailed wooden planks sits on the floor.
+|Several shards of broken glass lie scattered about the ground.
+|A cockroach is scuttling across the floor carrying some debris.
+|A grey wolf is here, snarling aggressively.
+|
+
+room mume:3136155
+id 123222
+name Inner Chamber
+fingerprint 591d30084448
+area the Road to Tharbad
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 213 -121 0
+loadflag EQUIPMENT
+mobflag AGGRESSIVE_MOB
+exit north
+  doorname stoneblock
+  to 122735
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|This small area houses a stone table, upon which lie the remains of some fallen
+|warrior of the distant past. The dry air of this place has caused him to mummify
+|-- taut skin stretches tightly over his skeletal frame. The rotted remnants of a
+|white robe still cling to the body, and his hands are folded over his chest.
+|There is a carving of some sort high on the southern wall, still clearly legible
+|after hundreds of years.
+|
+contents
+|The mummified remains of a fallen warrior lie here.
+|A spirit floats towards you and howls with an evil laughter.
+|
+
+room mume:11855111
+id 123223
+name Smooth Corridor
+fingerprint 01e250f86cb5
+area the Road to Tharbad
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 214 -122 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 123224
+exit up
+  to 120972
+  exitflag DOOR
+description
+|The tunnel's limestone walls are pale and smooth, their surface worn down by the
+|steady flow of ancient water. Subtle ripples and grooves trace the rock, giving
+|the passage an organic, flowing appearance. The air is cool and damp, carrying
+|the faint scent of wet stone.
+|
+contents
+|A huge black fungus is here, exuding a foul stench.
+|A giant, strange looking green fungus is here, ready to devour you in seconds.
+|
+
+room mume:3884091
+id 123224
+name Wet Tunnel
+fingerprint 2fe52f984bd9
+area the Road to Tharbad
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 215 -122 0
+loadflag WATER
+mobflag AGGRESSIVE_MOB
+exit west
+  to 123223
+description
+|The tunnel opens into a broader space, the limestone walls displaying natural
+|columns where mineral-rich water has solidified over centuries. Stalactites and
+|stalagmites are beginning to meet, forming delicate pillars in places. The sound
+|of dripping water echoes softly, filling the space with a sense of timeless
+|stillness.
+|
+contents
+|A pool of darkish water has formed in a depression of the stone.
+|A giant slug is here, oozing around.
+|
+
+room mume:15814921
+id 123225
+name Sunlit Passage
+fingerprint 9f2dbfca65fc
+area the Road to Tharbad
+light LIT
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 214 -126 0
+exit south
+  to 123227
+exit east
+  to 123226
+exit up
+  to 120986
+  exitflag DOOR
+description
+|A narrow passageway opens to reveal a small crevice in the sandstone, where the
+|sunlight filters through cracks above. The walls here are smooth but pocked with
+|small indentations, worn down over time. Loose sand collects in the corners,
+|stirred occasionally by the wind wafting in from above.
+|
+
+room mume:4724174
+id 123226
+name Rocky Threshold
+fingerprint 41e06af971f4
+area the Road to Tharbad
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 216 -126 0
+mobflag AGGRESSIVE_MOB
+exit west
+  to 123225
+description
+|The tunnel opens into a wider space, the floor littered with large, jagged rocks
+|that have fallen from the uneven sandstone ceiling. The walls are less smooth
+|here, marked by rough edges and deep fissures where time has torn the stone
+|apart. A faint scent of earth and rock fills the air.
+|
+contents
+|A huge, venomous spider is here.
+|A huge, venomous spider is here.
+|A huge, venomous spider is here.
+|A mottled snake is sneaking here, ready to sink its fangs into flesh.
+|
+
+room mume:10125694
+id 123227
+name Sloping Passage
+fingerprint a76e15359a52
+area the Road to Tharbad
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 214 -127 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 123225
+description
+|The floor of the tunnel gradually slopes downward to the south, the walls
+|tapering as the passage narrows. The sandstone is worn in places, with patches
+|of rough texture contrasting against smoother sections. Small stones and debris
+|shift underfoot with each step.
+|
+contents
+|A huge, venomous tarantula extends her legs to you.
+|A huge, venomous tarantula extends her legs to you.
+|A mottled snake is sneaking here, ready to sink its fangs into flesh.
+|
+
+room mm:123228
+id 123228
+name A Hidden Dell
+fingerprint 0487fbfb875b
+terrain FOREST
+coord 465 -149 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 98431
+  exitflag DOOR
+exit west
+  to 98407
+  exitflag DOOR
+description
+|Stunted trees grow atop the rocky cliffs rising all around this secluded hollow.
+|The vegetation down here forms a tangle of vines, roots and fallen trees, partly
+|hiding the bottom of the dell from sight, yet leaving a few clear paths for
+|moving around. Apparently even large animals sometimes find their way here,
+|since the ground under one of the trunks has been dug with large paws and sharp
+|claws. A wet carpet of moss covers the soil here entirely, adding to the deep
+|green hue that colours the terrain. Dense shrubs block the paths out of the
+|hollow between the rocky outcroppings.
+|
+contents
+|A black bear is sleeping here.
+|A large elk is standing here, chewing grass and leaves.
+|An elk cow gazes coldly at you, chewing on a small branch.
+|
+
+room mume:5809382
+id 123229
+name Hidden Corridor
+fingerprint 8ea0f15f10fa
+area Rivendell
+terrain CITY
+coord 397 -9 0
+exit north
+  to 123230
+exit south
+  to 8060
+  exitflag DOOR
+description
+|The back side of the Last Homely Home stays close to a steep slope here, and
+|this passage leads to the small house built near the top of the hill. It is made
+|a metre above the second floor of Elrond's house - to avoid slanting. Just a few
+|candles light it - enough to see where are you setting your feet, but still
+|keeping the designed darkness. A faint aroma of burnt sweet herbs can be smelt
+|in the air.
+|
+contents
+|A doorwarden stands here ready to obey his master's wishes.
+|
+
+room mume:13843827
+id 123230
+name A Small House
+fingerprint 78baaeca46c6
+area Rivendell
+terrain CITY
+coord 396 -8 0
+exit south
+  to 123229
+exit up
+  to 123231
+description
+|The room is relatively small and comfortable. The only window is draped with a
+|thick curtain, and the room is mostly lit with soft light of quaint candles
+|secured on pine walls. A low round table stands in the centre, surrounded with
+|few cosy old-fashioned chairs. An oaken cupboard stands in the corner, dark
+|bottles of seasoned wine and glass-ware barely visible inside. Some books,
+|mostly concerning philosophy, stand on the bookshelf nearby. The rest of the
+|room is completely cluttered with various trinkets. A small gnome with a pointed
+|red cap sits on a bookshelf, while a fluffy stuffed bear is tucked in a
+|cupboard. Almost all of the surfaces, including tables and even the walls, are
+|covered with assorted other novelties. Spiral rich-carved wooden stairs lead
+|above.
+|
+contents
+|A large bookshelf sits against the wall.
+|A humble man stands here, ready to help you with your things.
+|
+
+room mume:15409798
+id 123231
+name Emmanuelle's Boudoir
+fingerprint 74c541de82a5
+area Rivendell
+terrain CITY
+coord 396 -9 1
+exit down
+  to 123230
+description
+|The greater part of this room is occupied by a wide wooden double bed with
+|several cushions of different size and softness. A solid mirror entirely covers
+|the ceiling; another cheval-glass sits near the window in the southern wall. A
+|small dressing table nearby is covered with sweet-smelling vials and little
+|jars. The room is decorated in pink and vinous, there are no sharp angles -
+|everything is soft, rounded and pleasing.
+|

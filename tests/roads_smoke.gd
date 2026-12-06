@@ -1,6 +1,8 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
+const SeedMaps = preload("res://tests/seed_maps.gd")
+
 # Roads always connect (docs/current/map-layout.md, "Rooms as rectangles"; docs/current/testing-and-tools.md, "Visual checks" F8): a way between two
 # rooms beside each other crosses at one point of the pair, RectIndex.way_crossing(), the middle of the stretch of
 # the side they share, and both rooms' ends of the road, the opening between them and the exit's marker stand there.
@@ -366,9 +368,7 @@ func walks_the_crossing() -> void:
 		if x < 7: exits["east"] = str(x + 2)
 		rooms.append(LocalSpaces.room_xml(str(x + 1), "", "Old Road", Vector3i(x, 0, 0), "ROAD", exits))
 	var xml_path: String = "user://roads-smoke-%d.xml" % OS.get_process_id()
-	var file := FileAccess.open(xml_path, FileAccess.WRITE)
-	file.store_string('<map type="mmapper2xml" version="1.0.0">' + "".join(rooms) + "</map>")
-	file.close()
+	SeedMaps.write(xml_path, SeedMaps.join(rooms))
 	var app: Node = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.link.free()
@@ -391,7 +391,7 @@ func walks_the_crossing() -> void:
 	check(not from.is_empty(), "A crossing along the road is shifted by more than a step lets pass")
 	if layout == null or from.is_empty():
 		app.queue_free()
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(xml_path))
+		SeedMaps.remove(xml_path)
 		return
 	var to: String = str(int(from) + 1)
 	app.navigator.request_room(from, true)
@@ -423,7 +423,7 @@ func walks_the_crossing() -> void:
 		absf(crossing.y) * Grid.SIZE, nearest, furthest, stands])
 	app.queue_free()
 	await process_frame
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(xml_path))
+	SeedMaps.remove(xml_path)
 
 ## How far a point of a built room (its own frame, x east and z south) lies from the nearest of its roads' lines, before
 ## their meander (MapTerrain.road_record(), road_distance()).
@@ -448,15 +448,11 @@ const REAL_CORNER: float = 1.68
 
 ## One room of a made-up map as MMapper writes it, its exits {"east": ["42", "ROAD"]}: the room led to and its flags.
 static func flagged_room(id: String, name: String, cell: Vector3i, terrain: String, exits: Dictionary) -> String:
-	var text: String = '<room id="%s" name="%s"><coord x="%d" y="%d" z="%d"/><terrain>%s</terrain>' % [id, name, cell.x,
-		cell.y, cell.z, terrain]
+	var ways: Dictionary = {}
 	for direction: String in exits:
 		var exit: Array = exits[direction]
-		text += '<exit dir="%s"><to>%s</to>' % [direction, exit[0]]
-		for flag: Variant in exit.slice(1):
-			text += "<exitflag>%s</exitflag>" % flag
-		text += "</exit>"
-	return text + "</room>"
+		ways[direction] = {"to": [exit[0]], "flags": exit.slice(1)}
+	return SeedMaps.room(id, "", name, cell, terrain, ways)
 
 ## The explorer, loaded with `map_path` and `overlay_path`; null where it did not load.
 func explorer(map_path: String, overlay_path: String) -> Node:
@@ -574,9 +570,7 @@ func arrives_on_the_road() -> void:
 	rooms.append(flagged_room("83", "Old Road", Vector3i(3, 9, 0), "ROAD", {"west": ["82"]}))
 	var xml_path: String = "user://roads-arrive-%d.xml" % OS.get_process_id()
 	var overlay_path: String = "user://roads-arrive-%d.json" % OS.get_process_id()
-	var file := FileAccess.open(xml_path, FileAccess.WRITE)
-	file.store_string('<map type="mmapper2xml" version="1.0.0">' + "".join(rooms) + "</map>")
-	file.close()
+	SeedMaps.write(xml_path, SeedMaps.join(rooms))
 	var hand: Dictionary = OverlaySchema.empty()
 	hand["rooms"] = {"81": {"place": {"spot:mobs": {"at": [0.0, 0.0], "facing": 0.0}}},
 		"82": {"place": {"spot:shopkeeper": {"at": [3.0, 3.0], "facing": 0.0}}}}
@@ -584,7 +578,7 @@ func arrives_on_the_road() -> void:
 	var app: Node = await explorer(xml_path, overlay_path)
 	check(app != null, "The explorer loads the made-up roads")
 	if app == null:
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(xml_path))
+		SeedMaps.remove(xml_path)
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(overlay_path))
 		return
 	var road: Dictionary = await walk_road(app, ["41", "42", "43", "44", "45", "46", "47", "48"])
@@ -640,7 +634,7 @@ func arrives_on_the_road() -> void:
 		trail["straight"], trail["corner"], minf(float(road["crowd"]), float(trail["crowd"])), would])
 	app.queue_free()
 	await process_frame
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(xml_path))
+	SeedMaps.remove(xml_path)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(overlay_path))
 
 ## On the real map, in the explorer: the walk along the Old East Road's bend, the Hedge-trail and a turn at the Crossing

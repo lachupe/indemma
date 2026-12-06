@@ -24,7 +24,7 @@ func run() -> void:
 		end_test(1)
 		return
 	var map := MapCatalogue.new()
-	check(map.load_xml(map_path), map.error)
+	check(map.load_map(map_path), map.error)
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, MapOverlay.DEFAULTS, map), "The overlay loads: " + overlay.error)
 	map.layout.apply_spaces(overlay.spaces())

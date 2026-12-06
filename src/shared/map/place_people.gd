@@ -62,7 +62,7 @@ static func record() -> Dictionary:
 	if not _read:
 		_read = true
 		var file: String = path()
-		var parsed: Variant = JsonFile.read(file) if FileAccess.file_exists(file) else null
+		var parsed: Variant = WorldPack.read(file)
 		if parsed is Dictionary and (parsed as Dictionary).get("people") is Dictionary and (parsed as Dictionary).get("by") is Dictionary:
 			_record = parsed
 		else:

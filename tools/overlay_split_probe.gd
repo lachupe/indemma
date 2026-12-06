@@ -28,7 +28,7 @@ func run() -> void:
 		return
 	var started: int = Time.get_ticks_usec()
 	var map := MapCatalogue.new()
-	if not map.load_xml(map_path):
+	if not map.load_map(map_path):
 		push_error("the map does not read: " + map.error)
 		quit(1)
 		return

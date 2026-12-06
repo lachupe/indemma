@@ -32,7 +32,7 @@ func _initialize() -> void:
 	out = HeadlessWorld.argument("out", out)
 	area = HeadlessWorld.argument("area", area)
 	rooms_file = HeadlessWorld.argument("rooms", rooms_file)
-	if map_path.is_empty() or out.is_empty() or not FileAccess.file_exists(map_path):
+	if map_path.is_empty() or out.is_empty() or not MapSeed.is_seed(map_path):
 		push_error("terrain_facts.gd needs --map=<existing MMapper XML> and --out=<file>")
 		quit(1)
 		return

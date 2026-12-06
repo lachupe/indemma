@@ -101,6 +101,7 @@ LOOKS: list = []                # [palette, saturation, look, tint] as laid, in 
 TABLE: dict = {}                # the edge file's `kit_table` (use()): kit -> {base, files, variants, share, own}
 _BOUNDS: dict = {}
 _BOXES: dict = {}
+READ = None
 PROPS: dict = {}                # model file -> its depth across as a share of its own (city_ring.plan_ring()): drawn in its own colours (WallKitRule.OWN_COLOUR)
 PROPS.update({WALLKITS + file: depth for file, _, depth in bl.PIECES.values()})     # FEAT.322's merlon runs (run()): set at import, so a pool worker's storey and the encoder agree
 
@@ -130,6 +131,8 @@ def bounds(file):
 
 def box(file):
     """(lo, hi) corners [x, y, z] of model `file`'s first mesh (as CaveKit.loaded() takes it), read from the .glb under assets/."""
+    if READ is not None:
+        READ.add(("box", file))
     if file in _BOXES:
         return _BOXES[file]
     with open(os.path.join(HERE, "assets", file + ".glb"), "rb") as handle:

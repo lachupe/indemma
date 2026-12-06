@@ -54,7 +54,7 @@ freeze() {
   if [[ -d "$dir" && $force == 0 ]]; then
     say "$dir exists (freeze --force to make it again)"; echo "$sha8" > "$base/CURRENT"; return 0
   fi
-  [[ -f "$map" ]] || { say "no map at $map (map.conf)" >&2; return 1; }
+  [[ -f "$map/map.txt" ]] || { say "no map at $map (map.conf)" >&2; return 1; }
   local arda
   arda="$(python3 tools/store_paths.py arda)"
   [[ -d "$arda/arda-dem" && -d "$arda/me-gis" ]] || { say "no Arda inputs at $arda" >&2; return 1; }
@@ -62,7 +62,7 @@ freeze() {
   rm -rf "$work"; mkdir -p "$work"
   began=$(date +%s)
   say "freezing the bake's inputs at $sha8 into $dir"
-  cp "$map" "$work/$(basename "$map")"
+  cp -r "$map" "$work/$(basename "$map")"
   # the inputs' commands are recipe.py's (BAKE.7), the logs named as before
   local -a logs=(reading_facts bake_facts edges) words
   local number=0 title line

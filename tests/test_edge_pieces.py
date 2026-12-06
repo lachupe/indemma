@@ -43,7 +43,7 @@ def base_table():
              "frames": {"space:hall": {"kind": "space", "rooms": {"1": [0.5, 1.5], "2": [1.5, 1.5]}, "models": {}}},
              "world": {"4": [62.5, -67.5, 1.0, 1.0, 0, 1.0]}, "models": {"3": "res://hut.glb"}, "models_inside": ["3"],
              "houses": [{"rooms": ["3"], "model": "res://hut.glb", "front": {"room": "3", "dir": "east", "to": "", "door": False}}],
-             "sides": {"schema": 2, "rows": {}}}
+             "sides": {"schema": 2, "rows": {}}, "land_if": {}}
     for record in edges[:3]:
         table["sides"]["rows"][record["key"]] = row(record)
     return recount(table)

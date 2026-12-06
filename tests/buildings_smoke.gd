@@ -235,7 +235,7 @@ func run() -> void:
 		if argument.begins_with("--map="): map_path = argument.trim_prefix("--map=")
 	if not map_path.is_empty():
 		var world := MapCatalogue.new()
-		check(world.load_xml(map_path), world.error)
+		check(world.load_map(map_path), world.error)
 		if world.error.is_empty():
 			var visuals := MapOverlay.new()
 			visuals.seeding = RoomSeeding.seeded_items
@@ -327,6 +327,14 @@ func house_record_checks(catalogue: MapCatalogue) -> void:
 		"A ruin's chosen model is its house record's")
 	check(ruins.stands("80") and not ruins.stands("81"),
 		"A roofless ruin stands its chosen model; open ground that is no ruin stands none")
+	var ruin: Array[String] = ["80"]
+	var house: Array[String] = ["70", "71"]
+	check(MapBuildings.keeps_inside(catalogue, chosen, ruin) and not MapBuildings.keeps_inside(catalogue, MapOverlay.new(), ruin),
+		"A ruin keeps its chosen model inside: no ceiling, no kit walls; with no model chosen nothing is kept")
+	var own_inside := MapOverlay.new()
+	own_inside.data["rooms"]["70"] = {"house_model": cabin, "house_inside": true}
+	check(not MapBuildings.keeps_inside(catalogue, chosen, house) and MapBuildings.keeps_inside(catalogue, own_inside, house),
+		"A closed house's model is taken off inside; a model that is its rooms' inside (ADR 0093) is kept")
 	var empty := MapBuildings.new()
 	empty.configure(catalogue, MapOverlay.new())
 	check(DoorLook.house_record(catalogue, MapOverlay.new(), empty.building(empty.key_of("70")).get("house", {})).is_empty(), "No house record where no model stands")

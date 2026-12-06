@@ -65,13 +65,14 @@ class Mm2XmlTest(unittest.TestCase):
                           "            <exitflag>DOOR</exitflag>"])
         self.assertIn("        <description>A &quot;round&quot; door.\n</description>", lines)
 
-    def test_the_bake_reads_the_export(self):
+    def test_the_bake_reads_the_export_imported(self):
         lines = mm2_xml.xml_lines(mm2_xml.read_mm2(save_bytes()))
         with tempfile.TemporaryDirectory() as folder:
             path = os.path.join(folder, "map.xml")
             with open(path, "w", encoding="utf-8") as out:
                 out.write("\n".join(lines) + "\n")
-            rooms = {r.id: r for r in mapxml.rooms_of(path)}
+            import map_import
+            rooms = {r.id: r for r in mapxml.rooms_of(map_import.fresh_seed(path))}
         self.assertEqual(rooms["0"].server, "12345")
         self.assertEqual(rooms["0"].area, "the Shire")
         self.assertEqual(rooms["1"].terrain, "ROAD")

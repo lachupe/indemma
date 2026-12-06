@@ -394,6 +394,36 @@
    "state": "settled"
   },
   {
+   "id": "land.pictures",
+   "sees": "the land's mountain country and regions' rock pictures (WorldTerrain.show_country()) and on which layout they were made: land_pictures() may run on the loader's thread (LayoutPipeline.Options.land_prep) before commit(), so each set carries the layout's world stamp (MapLayout.world_stamp(): the layout, its places, surface and elevation versions, and the cells of the miniature rooms realised in the world, the part commit()'s seating moves) and show_country() takes it only where the committed layout still has that stamp, else makes them again (F10, the FIX.947 class). Same rule as edges.baked_in_use: what the loader thread makes of the uncommitted layout is checked against the committed map before use; layout-free reads (noise, the paint files, the feature catalogue, the landmark registry) need no stamp, and the place labels' candidates are made on the committed map, never on the loader",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/world_terrain.gd:land_pictures",
+   "record": "",
+   "readers": [
+    "src/runtime/app/startup_watch.gd",
+    "src/shared/map/layout_pipeline.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "PlaceLabels\\.candidates\\(|country_image\\(|region_rock_image\\(",
+     "paths": [
+      "src/runtime/app/startup_watch.gd",
+      "src/shared/map/layout_pipeline.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.54"
+    }
+   ],
+   "guards": [
+    "tests/side_one_drawer_smoke.gd"
+   ],
+   "drawn_check": "tests/side_one_drawer_smoke.gd (m) (on the shipped map loaded as the game loads it: the country picture shown equals country_image() of the committed layout)",
+   "ticket": "PERF.54",
+   "state": "settled"
+  },
+  {
    "id": "side_pieces.drawn_edges",
    "sees": "which edges of the bake's side pieces the game draws (SidePieces.closed): every edge the edge table calls no closed course, void, opening or drawn way left out, and a closed side off the land or an opening no single frame frames; judged on the main thread on the layout as it stands (its version), never on the loader's thread: there the file is only read ahead (SidePieces.read_ahead(), PERF.54, FIX.947)",
    "stage": "game runtime",
@@ -4032,6 +4062,26 @@
    "state": "settled"
   },
   {
+   "id": "render.material_kinds",
+   "sees": "which shader each shared material draws in: every feature combination MaterialLibrary can hand out (standard() flags and glow, textured() with or without a normal map, front_depth() by cull, and the see-through twins of each), saved as the resources the release export bakes (Forward+, ADR 0269) and the warm-up takes",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/material_library.gd:kinds",
+   "record": "data/render/material_kinds/ (one .tres a kind and index.json by shader key; written by tools/material_kinds.sh)",
+   "readers": [
+    "src/runtime/render/material_library.gd",
+    "src/runtime/render/shader_warmup.gd",
+    "tools/material_kinds.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/material_kinds_smoke.gd"
+   ],
+   "drawn_check": "tests/material_kinds_smoke.gd (the saved kinds equal MaterialLibrary.kinds(); every flag combination, its twins, textured() and front_depth() land on a saved kind; the warm-up takes the saved one)",
+   "ticket": "PERF.39",
+   "state": "settled"
+  },
+  {
    "id": "start.batch_through",
    "sees": "when the pipelines asked for are through: the warm-up's next batch may go, a figure stage may show its new figure; every worker thread broken off once since the marker where the caches are proven warm (or, for a figure, nothing new was asked), no long run for CLEAR_MS otherwise, a timed settle where the threads' clocks cannot be read",
    "stage": "game runtime",
@@ -4385,6 +4435,45 @@
    ],
    "drawn_check": "tests/frame_budget_smoke.gd (held = work + the drawing's own CPU; a frame held past 25 ms is written with held_ms; the minute's median, worst and counts past 15/33/100 ms)",
    "ticket": "PERF.50",
+   "state": "settled"
+  },
+  {
+   "id": "render.scale",
+   "sees": "the share of the window the main view's 3D is drawn at this frame, and how it is scaled up (FSR 1 below 100 % on Forward+, bilinear otherwise): the Render scale setting as the ceiling, lowered a step of the menu's shares (floor 50 %) by Dynamic resolution while the main view's GPU time is over the frame's budget",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/render_scale.gd:choose",
+   "record": "user://renderer.cfg ([rendering] scaling_3d/scale, the ceiling; [indemma] dynamic_scale)",
+   "readers": [
+    "src/runtime/render/renderer_choice.gd",
+    "src/runtime/hud/graphics_dialog.gd",
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/core/frame_budget.gd",
+    "tools/perf_tour.gd",
+    "tools/render_probe.gd",
+    "tools/frame_cost_probe.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "scaling_3d_(scale|mode)\\s*=[^=]",
+     "paths": [
+      "src/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [
+      "src/runtime/render/render_scale.gd",
+      "src/runtime/render/figure_stage.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.24 (RendererChoice.apply_scale(), ShaderWarmup's --warm-scale and the probes' own writes moved to the owner or deleted; FigureStage sets its own SubViewport, not the main view)"
+    }
+   ],
+   "guards": [
+    "tests/render_scale_smoke.gd",
+    "tests/shader_warmup_smoke.gd"
+   ],
+   "drawn_check": "tests/render_scale_smoke.gd (a share chosen reaches the root viewport with its mode through the owner; one sample a drawn frame: slow drawn frames step down one step after the window and the gap, frames that draw nothing or a GPU time of 0 give no sample and no step; the step rule on a synthetic GPU load settles with no change in its second half, never under the floor or over the ceiling; tests/shader_warmup_smoke.gd: the warm stamp is the same at every live scale)",
+   "ticket": "PERF.24",
    "state": "settled"
   },
   {
@@ -5076,7 +5165,7 @@
   },
   {
    "id": "launcher.fresh_start",
-   "sees": "what a first start depends on and what the launcher's \"Reset to a fresh start…\" (and --wipe-settings / --wipe-game) deletes: the shared user folder's contents (its packs/ only with the game), the pre-rename folder, the launcher's settings; with the game, the release's files but the launcher's program, its manifest, .previous/ and .update/ (not the lock)",
+   "sees": "what a first start depends on and what the launcher's \"Reset to a fresh start…\" (and --wipe-settings / --wipe-game) deletes: the shared user folder's contents (its packs/ only with the game, never a file the running launcher holds open, its own log: LauncherWipe.own_open_files()), the pre-rename folder, the launcher's settings; with the game, the release's files but the launcher's program, its manifest, .previous/ and .update/ (not the lock)",
    "stage": "launcher",
    "owner": "src/runtime/launcher/launcher_wipe.gd:targets",
    "record": "",
@@ -5116,6 +5205,92 @@
    "state": "settled"
   },
   {
+   "id": "way.front_stair",
+   "sees": "where the ways of a space's front room and entrance stand when the space is entered up or down: the rules' placement on the map with no land, decided once before stage 1, so the seat (the space's display and fit) and the drawn stair are one answer in every load and the ways step",
+   "stage": "4 bake Godot steps",
+   "owner": "bake/steps/bake_edges.gd",
+   "record": "front_stairs.json (the edge step's, beside edges.json.gz; shipped as data/world/front_stairs.json)",
+   "readers": [
+    "src/shared/map/front_stairs.gd",
+    "src/shared/map/room_layout.gd",
+    "bake/steps/bake_ways.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_front_stairs.py"
+   ],
+   "drawn_check": "tests/test_front_stairs.py on a bake folder: every room of front_stairs.json has way records equal to its entry; tests/front_stairs_smoke.gd: every seat of a held front room stands at the file's spot",
+   "ticket": "FEAT.517 S4b (feat/edges-no-land): the seat of a space entered up or down reads no land",
+   "state": "settled"
+  },
+  {
+   "id": "land.tile_blend",
+   "sees": "the land between the rooms where two solved surface tiles meet: one smooth surface with no line along the tile grid (the tiles' weights are smooth ramps read at wandered coordinates and sum to 1 everywhere), and that land as it leaves the tiles: blocks of 8 x 8 cells on the 1/1024 grid, a block put only when its bytes change",
+   "stage": "3 bake Python",
+   "owner": "bake/surface_window.py:tile_weight",
+   "record": "the piece store's land_block pieces (key by/bx: 8 x 8 cells of int32 steps of 1/1024), written only by bake/surface_bake.py:blend_blocks",
+   "readers": [
+    "bake/surface_bake.py:solve_all"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_surface_blend.py",
+    "tests/test_surface_tiles.py"
+   ],
+   "drawn_check": "tests/test_surface_blend.py (the land blocks read back give the blended land on the grid; a change under half a step moves no block, one step the one block holding it; the weights make 1 at every point and no half-weight line is straight)",
+   "ticket": "FEAT.517 (ADR 0261: tiles 8 + 4, smooth wandering blend, land blocks)",
+   "state": "open"
+  },
+  {
+   "id": "world.pack_twins",
+   "sees": "everything the game loads from the bake's JSON outputs (the world surface, heights, ledges, massifs, sea mask, plates, water, edge table, way records, people, play zones, room floors, cave-mouth seats): read from their Godot-binary twins",
+   "stage": "release world pack",
+   "owner": "bake/godot_variant.py:write_twin",
+   "record": "data/world/NAME.var beside NAME.json / NAME.json.gz (bake/godot_variant.py TWINNED), world-pack outputs of bake/manifest.py, carried by the store push",
+   "readers": [
+    "src/shared/map/world_pack.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^[^#]*JsonFile\\.\\w+\\(\\s*BakeFolder\\.",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.519"
+    }
+   ],
+   "guards": [
+    "tests/test_world_pack_twins.py",
+    "tests/world_pack_twins_smoke.gd"
+   ],
+   "drawn_check": "tests/world_pack_twins_smoke.gd (every twinned file of the bake folder: the twin as the game reads it deep-equals JSON.parse of its JSON, type by type, floats exactly; the encoder's fixture is Godot's own var_to_bytes bytes)",
+   "ticket": "FEAT.519",
+   "state": "settled"
+  },
+  {
+   "id": "figure.skin_ties",
+   "sees": "which bone moves a figure's face and beard: on every body the library animates that has a Head bone, the skin in front of the neck above the neck joint (face, mouth, chin, the beard's root) is the head's own, fading to the body's own weights at the shoulders' line, so the mouth and the beard turn with the face (FIX.917)",
+   "stage": "game runtime",
+   "owner": "src/runtime/bodies/head_ties.gd:tie",
+   "record": "",
+   "readers": [
+    "src/runtime/bodies/retargeted_body.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/head_ties_smoke.gd"
+   ],
+   "drawn_check": "tests/head_ties_smoke.gd (every installed body the library animates: every vertex held by the head at least as much as its reach; in the cast clips the face's skin stays where the head carries it, within 0.002 of the body's height)",
+   "ticket": "FIX.917",
+   "state": "open"
+  },
+  {
    "id": "sound.mix",
    "sees": "how loud each kind of sound is heard and whether it is heard at all: the master volume and mute, music on or off and its volume, ambience on or off and its volume, effects and notifications; silent in an agent's or a test's game run",
    "stage": "game runtime",
@@ -5134,6 +5309,244 @@
    ],
    "drawn_check": "tests/sound_mix_smoke.gd (with made settings, each bus's volume and mute on the AudioServer are SoundMix.levels()'; the strip and the Sound page show a change made by the other; a non-persisting host is silent)",
    "ticket": "FEAT.528",
+   "state": "settled"
+  },
+  {
+   "id": "sound.area_track",
+   "sees": "which music plays: the track of the area the body stands in (the map's area field, never the room looked at), fading slowly into the next area's over the Music fade setting (25 s by default, 10 to 60), turning back from where it is when the body returns mid-fade, fading out where a room has no area, and leaving the music as it is where an area's track is missing; silent in an agent's or a test's game run",
+   "stage": "game runtime",
+   "owner": "src/runtime/audio/music_player.gd:track_of",
+   "record": "assets/zones/areas/<key>.mp3 (store pack zones, ZoneBook.music_path)",
+   "readers": [
+    "src/runtime/audio/loop_voices.gd",
+    "src/runtime/audio/music_fade.gd",
+    "src/runtime/map/zone_book.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/music_fade_smoke.gd",
+    "tests/music_player_smoke.gd",
+    "tests/test_audio_no_game_text.py"
+   ],
+   "drawn_check": "tests/music_player_smoke.gd (a made catalogue with two areas: the player on the Music bus holds the track of the body's area at full after the fade, the other track stopped with its place kept; looking at another room changes nothing; a silent engine plays nothing)",
+   "ticket": "FEAT.529",
+   "state": "settled"
+  },
+  {
+   "id": "sound.bed",
+   "sees": "which ambience bed plays under everything: the bed of the body's room by its own reading, else the bed most (two thirds) of its Space's read rooms share, else its terrain's (the biome), else the default; an open-air bed never in a room indoors (the indoor bed) or under rock (the cave bed); an id with no file plays its catalogue fallback, else nothing; the bed's night loop mixed in by the dark, the weather's loop (rain, storm, snow) over it where the sky is seen, heard muffled under a roof; a few seconds' crossfade on a change; paused while ambience is off; silent in an agent's or a test's game run",
+   "stage": "game runtime",
+   "owner": "src/runtime/audio/bed_choice.gd:bed_of",
+   "record": "data/audio/room_sounds.json.gz (tools/readings_sound.py from data/world/readings: rooms, terrain, default); data/audio/sound_catalogue.json (files, fallback, open_air, roofed, <bed>.night); assets/sounds (store pack sounds)",
+   "readers": [
+    "src/runtime/audio/bed_player.gd",
+    "src/runtime/audio/sound_catalogue.gd",
+    "src/runtime/audio/loop_voices.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "room_sounds\\.json",
+     "allow": [
+      "src/runtime/audio/bed_choice.gd",
+      "tools/readings_sound.py"
+     ],
+     "known": [],
+     "removed_by": ""
+    }
+   ],
+   "guards": [
+    "tests/bed_player_smoke.gd",
+    "tests/test_readings_sound.py",
+    "tests/test_audio_no_game_text.py"
+   ],
+   "drawn_check": "tests/bed_player_smoke.gd (a made catalogue, table and three-room map: the Ambience player's stream is the catalogue file of bed_of()'s answer for the body's room after the fade; walking on crossfades to the next room's file)",
+   "ticket": "FEAT.530",
+   "state": "settled"
+  },
+  {
+   "id": "fx.event_look",
+   "sees": "what an event looks like: the spell and fight effects drawn for a cast's gather, release, fizzle and backfire, an attack spell's carrier and impact, a heal, a parry's sparks, an earthquake's wave, debris and dust, the moment sanctuary, armour or shield takes hold, and an attack spell's kill variant (FEAT.521: a death line lands the spell at once as a kill, FxPlayer.slain()) (data/fx/effects.json: cue -> look, and a tint for a cue that names no spell; a spell's school, which gives the colour, and its level, which alone gives the scale, come from the spell table, fact spell.identity). Played by FxPlayer.play(), called by CombatDirector and its helpers with the figures they resolved and the impact time they computed; the fx layer listens to nothing, resolves no names and queues no blows. Particles and effect quads of events are made only in the fx layer. Every cue's moments are a record whether or not anything is drawn (FxCue): FxPlayer.sounded(cue, phase, source, at, facts) gives gather, release, fizzle, backfire, carrier, impact, kill and ended before the look-up, the Spell effects setting and the budget, for casters with no figure too (FEAT.536); blows and the parry's sparks never sound through it",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/fx_player.gd:play",
+   "record": "data/fx/effects.json",
+   "readers": [
+    "src/runtime/world/combat_blows.gd:on_earthquake",
+    "src/runtime/world/combat_blows.gd:release",
+    "src/runtime/world/combat_blows.gd:strike",
+    "src/runtime/world/combat_director.gd:on_cast",
+    "src/runtime/world/combat_director.gd:on_unseen_cast",
+    "src/runtime/world/combat_states.gd:on_affect",
+    "src/runtime/world/combat_states.gd:on_death",
+    "src/runtime/world/combat_states.gd:on_self",
+    "tools/fx_capture.gd",
+    "tools/long_frames_probe.gd:play_effects"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(CPU|GPU)Particles3D\\.new\\(",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/world/fx_show.gd",
+      "src/runtime/bodies/fire_view.gd",
+      "src/runtime/render/weather_view.gd",
+      "src/runtime/world/place_particles.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.520"
+    },
+    {
+     "pattern": "shaders/fx_(glow|ring|beam)\\.gdshader",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/world/fx_show.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.520"
+    },
+    {
+     "pattern": "\\b(CombatFeed|blow_pair|figure_id_of)\\b",
+     "paths": [
+      "src/runtime/world/fx_*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.520"
+    }
+   ],
+   "guards": [
+    "tests/fx_player_smoke.gd",
+    "tests/spell_sounds_smoke.gd"
+   ],
+   "drawn_check": "tests/fx_player_smoke.gd (plays the cues through CombatDirector and reads what the shows draw: the carrier between hands and target before the impact time and at the target then, a higher level larger, nothing under off, the gather gone with the ring)",
+   "ticket": "FEAT.520",
+   "state": "settled"
+  },
+  {
+   "id": "spell.identity",
+   "sees": "what a spell is: its name and the other names MUME or MMapper give it, its guild, its level and its school (the family of its look and its sound): the colour and size of its effects and the school and level its sound moments carry (FxPlayer.sounded facts). data/spells/spells.json from MUME's help pages, read only through Spells; no other table or code holds a spell-to-school or spell-to-level map",
+   "stage": "game runtime",
+   "owner": "src/runtime/data/spells.gd",
+   "record": "data/spells/spells.json",
+   "readers": [
+    "src/runtime/world/fx_player.gd:play",
+    "src/runtime/world/fx_player.gd:school_of",
+    "src/runtime/world/fx_player.gd:spell_cue",
+    "src/runtime/world/fx_player.gd:_draw"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "[\"']school[\"']\\s*:",
+     "paths": [
+      "src/**/*.gd",
+      "tools/**/*.gd",
+      "tools/**/*.py",
+      "bake/**/*.py"
+     ],
+     "allow": [
+      "src/runtime/data/spells.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.536"
+    },
+    {
+     "pattern": "[\"']level[\"']\\s*:",
+     "paths": [
+      "src/runtime/world/fx_*.gd",
+      "src/runtime/audio/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.536"
+    },
+    {
+     "pattern": "combat-help-skills\\.tsv",
+     "paths": [
+      "src/**/*.gd",
+      "tools/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.536"
+    }
+   ],
+   "guards": [
+    "tests/spell_sounds_smoke.gd",
+    "tests/test_spell_table.py"
+   ],
+   "drawn_check": "tests/spell_sounds_smoke.gd (reads what is drawn and what sounds: a fireball's show takes the fire colour of the spell table; a spell with no look and an affect with no look sound with the table's school and level; an alias sounds as its spell)",
+   "ticket": "FEAT.536",
+   "state": "settled"
+  },
+  {
+   "id": "body.overlay",
+   "sees": "what is laid over a figure's body: a condition's tint, an affect's pulse, and the shell of sanctuary, armour or shield (the shell the overlay's next pass, a vertex grow; FEAT.521), and which figures wear a shell within the budget (player, target, then nearest; FxPlayer.fit_shells())",
+   "stage": "game runtime",
+   "owner": "src/runtime/bodies/body_marks.gd:refresh_overlay",
+   "record": "",
+   "readers": [
+    "src/runtime/world/fx_player.gd:fit_shells",
+    "src/runtime/world/combat_director.gd:process_frame_work"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bmaterial_overlay\\s*=[^=]",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/bodies/body_marks.gd",
+      "src/runtime/bodies/rig_pool.gd",
+      "src/runtime/rooms/ice_coat.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.521"
+    }
+   ],
+   "guards": [
+    "tests/fx_player_smoke.gd"
+   ],
+   "drawn_check": "tests/fx_player_smoke.gd (shell_checks: a tint and the sanctuary shell are one overlay with the shell its next pass, the shell alone once the tint goes, nothing left once it ends; the budget keeps the player's and the target's shells)",
+   "ticket": "FEAT.521",
+   "state": "settled"
+  },
+  {
+   "id": "house.inside",
+   "sees": "what stands round the body inside a building whose model stands: the model kept (a ruin with its chosen model, roofless; a model that is its rooms' inside, ADR 0093), with no room ceiling, no kit walls seen from inside and no room sides under it; or the model taken off, with the rooms' kit walls seen from inside and their ceilings (FIX.951: the user's ruins stood under a plank ceiling inside, 1020 and 2227)",
+   "stage": "game runtime",
+   "owner": "src/shared/map/map_buildings.gd:keeps_inside",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/map_roof.gd",
+    "src/runtime/world/map_window.gd",
+    "src/runtime/world/window_roofs.gd",
+    "src/runtime/world/side_draw.gd",
+    "src/runtime/render/map_lighting.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bhouse_inside\\b",
+     "paths": [
+      "src/runtime/**/*.gd"
+     ],
+     "allow": []
+    }
+   ],
+   "guards": [
+    "tests/buildings_smoke.gd",
+    "tests/smial_roofs_smoke.gd"
+   ],
+   "drawn_check": "tests/smial_roofs_smoke.gd (a lid that keeps its inside stays up with the body inside; one that does not is put away) and tests/buildings_smoke.gd (a ruin with a chosen model and a house_inside model keep their inside, a closed house does not)",
+   "ticket": "FIX.951",
    "state": "settled"
   }
  ],

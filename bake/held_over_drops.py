@@ -80,12 +80,15 @@ def plates_over_drops(fine, box, plates, out=PLATE_OUT, drop=PLATE_DROP):
     return rows
 
 
-def waters_under_their_level(folder, box, plates, under=SHEET_UNDER):
+def waters_under_their_level(folder, box, plates, under=SHEET_UNDER, sheets=None):
     """[{"room", "level", "sheet", "under", "own", "other_body"}] of the rooms of water (surface.json plates with `water`) whose drawn sheet at
     their middle lies `under` or more beneath their reach's level, the deepest first. `own` is the sheet there with every step between two
     water bodies (water.json `bodies`) parted, the water of the room's own body alone; `other_body` where that stands `under` or more over
-    the drawn sheet: another body's water draws the room down."""
+    the drawn sheet: another body's water draws the room down. `sheets`: a water_verdict.WindowSheets (one is made here without it): the
+    two step sets share every window whose water the bodies' parting leaves alone."""
     from bake import water_spikes as ws
+    from bake.water_verdict import WindowSheets
+    sheets = sheets if sheets is not None else WindowSheets()
     with open(os.path.join(folder, "water.json")) as handle:
         doc = json.load(handle)
     bodies = doc.get("bodies") or {}
@@ -105,8 +108,8 @@ def waters_under_their_level(folder, box, plates, under=SHEET_UNDER):
         fy = (box["north"] + 0.5 - p["c"][1]) * FINE - 0.5
         mids[key] = (int(round(fx)), int(round(fy)))
     points = sorted(set(mids.values()))
-    sheet = ws.sheet_points(folder, points)
-    own = ws.sheet_points(folder, points, own_steps) if bodies else sheet
+    sheet = ws.sheet_points(folder, points, sheets=sheets)
+    own = ws.sheet_points(folder, points, own_steps, sheets) if bodies else sheet
     rows = []
     for key, pt in mids.items():
         s, o = sheet.get(pt), own.get(pt)
@@ -122,10 +125,10 @@ def waters_under_their_level(folder, box, plates, under=SHEET_UNDER):
     return rows
 
 
-def faults(folder, fine, box, plates):
-    """(the plates' rows, the waters' rows, the failing ones of each) for --verify."""
+def faults(folder, fine, box, plates, sheets=None):
+    """(the plates' rows, the waters' rows, the failing ones of each) for --verify. `sheets`: waters_under_their_level()'s."""
     a = plates_over_drops(fine, box, plates)
-    b = waters_under_their_level(folder, box, plates)
+    b = waters_under_their_level(folder, box, plates, sheets=sheets)
     return a, b, failing_plates(a), [r for r in b if r["under"] >= SHEET_FAIL and r["other_body"]]
 
 

@@ -2,7 +2,8 @@
 
 A preset packs a non-resource file only where its include_filter names it, so a new kind of file (props.json.gz,
 2026-11-07: the release started with "Decompression failed" and no baked props) went missing from every release while
-the editor runs found it. This reads the res://data/... string constants in src/ and holds each against each preset's
+the editor runs found it. A bake output the game reads from its binary twin (bake/godot_variant.py TWINNED) counts as its twin.
+This reads the res://data/... string constants in src/ and holds each against each preset's
 include_filter and exclude_filter, matched as Godot does (`*` crosses folders).
 
     python3 -m unittest tests.test_export_filters
@@ -10,10 +11,14 @@ include_filter and exclude_filter, matched as Godot does (`*` crosses folders).
 import configparser
 import fnmatch
 import re
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(ROOT)]
+from bake import godot_variant  # noqa: E402
+
 CONSTANT = re.compile(r'^\s*const\s+\w+\s*:\s*String\s*=\s*"res://(data/[^"*]+\.[a-z0-9.]+)"', re.M)
 # Written at run time or read from the data root, never shipped in the package.
 NOT_SHIPPED = ("data/mapedit_requests/", "data/captures/", "data/finds/")
@@ -39,7 +44,8 @@ def shipped_data_files():
     for script in (ROOT / "src").rglob("*.gd"):
         for path in CONSTANT.findall(script.read_text(encoding="utf-8")):
             if not path.startswith(NOT_SHIPPED) and (ROOT / path).is_file() and not path.endswith((".tres", ".tscn", ".res")):
-                found.add(path)
+                twinned = path.startswith("data/world/") and path.rsplit("/", 1)[1] in godot_variant.TWINNED
+                found.add(godot_variant.twin_path(path) if twinned else path)
     return sorted(found)
 
 

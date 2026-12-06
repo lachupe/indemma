@@ -72,7 +72,7 @@ class NoBytes(unittest.TestCase):
     ALLOWED = {"bake.verify": {"verify_fine", "statement_faults", "STATEMENT_SHORT"},
                "manifest": {"ARGUMENT_INPUTS", "input_sums", "write", "NO_BYTES", "code_files", "code_key", "source_bytes",
                             "INPUTS", "knobs", "PROJECT", "_file_sha", "_kernels",   # the last five: what bake/story_cache.py's key holds
-                            "CODE_STOP"},    # the piece store's step code keys (ADR 0256, D8): which modules a key holds, no byte
+                            "CODE_STOP", "CODE"},    # the piece store's step code keys (ADR 0256, D8): which modules a key holds, no byte
                # FIX.680: the snapshot runs' folder and their retention (bake/snapshots.py takes these and is itself counted)
                "snapshot_retention": {"STATE_FILES", "keep_count", "resumable", "named_runs", "needed_runs", "parents", "prune", "runs", "runs_root"}}
 
@@ -163,9 +163,8 @@ class Declaration(unittest.TestCase):
         for path in ("data/world/exits.json", "data/world/world.json", "data/world/height_fine.bin", "bake/stale.py",
                      "src/runtime/hud/hud.gd", "docs/current/bake-pipeline.md", "tests/map_source.gd"):
             self.assertFalse(manifest.is_bake(path, triggers), path)
-        # BAKE.17: the side kinds read every overlay's hand sides, but not their own layer's (the release rebuilds it)
         self.assertTrue(manifest.is_bake("data/overlays/readings_light.json", triggers))
-        self.assertFalse(manifest.is_bake("data/overlays/readings_sides.json", triggers))
+        self.assertTrue(manifest.is_bake("data/overlays/readings_sides.json", triggers))
 
     def test_the_sites_hand_is_an_input_of_the_read_stage(self):
         # FEAT.224 package 5: the hand's sites are read by bake/sites.py, which writes sites.json; since O1 at the start of the read stage,

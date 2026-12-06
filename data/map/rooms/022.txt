@@ -1,0 +1,4335 @@
+room mume:1294328
+id 22000
+name A Path through the Golden Forest
+fingerprint 266bd531cc72
+area Lorien
+terrain FOREST
+coord 424 -141 0
+exit north
+  to 21998
+exit east
+  to 22001
+  exitflag ROAD
+exit west
+  to 21996
+  exitflag ROAD
+description
+|Running along the slope of the hill, the small trail leads through the golden
+|forest, twisting and turning to avoid the large trees. Tall and mighty, the
+|surrounding mellyrn rise above the path, hiding it from the sky and shrouding it
+|in soft shadows. The soft whispers of the trees mingle with the singing of birds
+|to create a feeling of tranquility as well as serenity.
+|
+contents
+|A finely crafted crystal lamp is hanging from a tree branch.
+|A grey-clad elf is here.
+|
+
+room mume:12905124
+id 22001
+name Curving Path
+fingerprint d4bacd1e61c9
+area Lorien
+terrain FOREST
+coord 425 -141 0
+exit north
+  to 21999
+exit south
+  to 22006
+  exitflag ROAD
+exit east
+  to 22002
+exit west
+  to 22000
+  exitflag ROAD
+description
+|Bending sharply, the path continues through the forest, running along the gentle
+|slope. The trees are not very dense here, letting the light of the skies fall
+|directly on the ground, creating pictures of gold, green and black in the
+|undergrowth. Just east of the trail is a dense stand of young trees striving for
+|space in youthful competition, and north of here the woods open up into a large
+|clearing. Continuing south and west, the trail vanishes among the trees as it
+|curves around the hill.
+|
+contents
+|A finely crafted crystal lamp is hanging from a tree branch.
+|
+
+room mume:13299555
+id 22002
+name A Stand of Young Mellyrn
+fingerprint 51934664fb0d
+area Lorien
+terrain FOREST
+coord 426 -141 0
+exit north
+  to 21992
+exit south
+  to 22003
+exit east
+  to 21981
+exit west
+  to 22001
+description
+|What must have been a clearing just a few years ago is now full of young trees,
+|striving towards the sky. Reaching only a few yards up in the air, the young
+|mellyrn are unhindered in their growth as they are widely spaced and cared for
+|by the elves.
+|
+
+room mume:4947844
+id 22003
+name Arching Path
+fingerprint 0580a0d0019e
+area Lorien
+terrain FOREST
+coord 426 -142 0
+exit north
+  to 22002
+exit south
+  to 22004
+  exitflag ROAD
+exit east
+  to 21980
+exit west
+  to 22006
+  exitflag ROAD
+description
+|Following the slope, the trail curves gently as it runs west and south. As the
+|tall trees stand rather far apart here, light of the skies plays freely among
+|their branches and on the ground beneath them. Just north of here grows a small
+|stand of low young mellyrn, while farther down the slope towering trees loom
+|high above you.
+|
+contents
+|A finely crafted crystal lamp is hanging from a tree branch.
+|
+
+room mume:15363595
+id 22004
+name Trail through the Golden Forest
+fingerprint b2ce963b3876
+area Lorien
+terrain FOREST
+coord 426 -143 0
+exit north
+  to 22003
+  exitflag ROAD
+exit south
+  to 21974
+exit east
+  to 21979
+exit west
+  to 22005
+description
+|The small trail runs through the forest, carefully avoiding the trees, almost as
+|if it had asked the forest's permission before starting on its ardous journey.
+|High trees arch above the trail, creating a ceiling that filters the light,
+|letting only a few rays pass through. As the light reaches the ground, it
+|illuminates the forest, making it spring into colour and life. Among the
+|splendid scenery you hear soft singing and voices coming from the south.
+|
+contents
+|A finely crafted crystal lamp is hanging from a tree branch.
+|
+
+room mume:6888391
+id 22005
+name Golden Forest
+fingerprint 8c1a3407eb1a
+area Lorien
+terrain FOREST
+coord 425 -143 0
+exit north
+  to 22006
+exit south
+  to 21973
+exit east
+  to 22004
+description
+|You find yourself on the eastern slope of the hill of Caras Galadhon. Through
+|the surrounding trees you hear song and laughter and the occasional warbling of
+|a bird. Where the forest opens up towards the north and east, a small curving
+|path makes its way through the trees. From the south you can hear the quiet
+|burbling of a small stream.
+|
+
+room mume:15713852
+id 22006
+name Curving Path
+fingerprint c623adb77ce0
+area Lorien
+terrain FOREST
+coord 425 -142 0
+exit north
+  to 22001
+  exitflag ROAD
+exit south
+  to 22005
+exit east
+  to 22003
+  exitflag ROAD
+description
+|The path makes a turn here, bending towards the east and north. As the forest is
+|rather spacious, it can run in an almost straight line along the slope of the
+|hill, only avoiding an occasional golden tree. Very soft splashing noises can be
+|heard in the distant south, mingling with soft singing coming from the east. As
+|the forest is not so dense here, the light cast by the skies creates a vivid
+|display of many colours.
+|
+contents
+|A finely crafted crystal lamp is hanging from a tree branch.
+|
+
+room mume:1757624
+id 22008
+name A Small Stream through the Lawn
+fingerprint c0d5f59487b2
+area Lorien
+terrain SHALLOW
+coord 424 -143 0
+exit north
+  to 119481
+exit south
+  to 21972
+exit west
+  to 22009
+description
+|Flowing gently down the slope, heading southeast, the small stream seems almost
+|to be alive. The soft whispers of the trees are answered by the soft splashing
+|noises of the sparkling water. Very faintly, almost too low to hear, the stream
+|seems to sing and laugh, teasing you as it travels from the great fountain to
+|the northwest on its long journey to meet the oceans.
+|
+contents
+|A swan swims gracefully on the surface of the water.
+|Galadriel the Lady of Lorien is standing here (glowing).
+|
+
+room mume:4637073
+id 22009
+name At the Home of Celeborn and Galadriel
+fingerprint 4bf8c7476869
+area Lorien
+terrain CITY
+coord 423 -143 0
+exit north
+  to 22010
+exit east
+  to 22008
+exit up
+  to 22016
+description
+|The large hill that is Caras Galadhon is crowned by a lush green lawn with a
+|great mallorn reaching high into the sky. The trunk is so thick that it would
+|take a small army to encircle it. A small stair runs up the trunk to the lower
+|levels of the flet that can barely be discerned through the colourful branches.
+|Looking around, the view is splendid, although the surrounding forest blocks
+|most of it. Still you can gaze over the golden forest and see Galadriel's Garden
+|as well as the sparkling waters flowing down the hill. Just north of the mallorn
+|lies a white fountain that sparkles and splashes. Beside it lies a small
+|pavillion, its glass windows flashing a myriad of colours towards you.
+|
+contents
+|A large bulletin board, entitled "Board of the Free Peoples", is mounted here.
+|A finely crafted crystal lamp is here.
+|A tall and proud elf is standing here.
+|A tall and proud elf is standing here.
+|A tall and proud elf is standing here.
+|
+
+room mume:12711706
+id 22010
+name The Shimmering Fountain
+fingerprint 28a91aa9faf6
+area Lorien
+terrain CITY
+coord 423 -142 0
+loadflag WATER
+exit north
+  to 21996
+exit south
+  to 22009
+exit east
+  to 119481
+description
+|Surrounded by grass, the white marble fountain is standing in front of the great
+|mallorn that is the home of Celeborn and Galadriel. Shimmering and sparkling as
+|the flowing water catches the light, the fountain creates a veil of soft,
+|soothing splendour. The faint noise of water splashing down in the small marble
+|pool surrounding the fountain is relaxing. The combined effect of the sounds of
+|the pool and the fountain creates a sense of tranquility, as well as deep joy. A
+|small stream leaves the pool, slowly making its way southeast down the slope,
+|beginning the long arduous journey towards the mighty river Anduin.
+|
+contents
+|A well-crafted white fountain is here, water pouring forth from it.
+|Randir the elven guide is standing here.
+|A beautiful and docile horse is standing here.
+|A grey-clad elf is here.
+|
+
+room mume:12845006
+id 22011
+name Golden Forest
+fingerprint 5708dd7dafed
+area Lorien
+terrain FOREST
+coord 422 -142 0
+exit north
+  to 21995
+exit south
+  to 22012
+exit west
+  to 22014
+description
+|You find yourself high on the western slope just below the crest of the hill,
+|where anyone would feel small in comparison to the towering mallorn rising to
+|the east. It is by far the largest tree within the city walls. The surrounding
+|trees seem to shrink, unable to match the uncrowned king of the mellyrn.
+|
+contents
+|A large and finely decorated harp of white marble has been built here.
+|
+
+room mume:9370014
+id 22012
+name Golden Forest
+fingerprint dcb7a3aa3957
+area Lorien
+terrain FOREST
+coord 422 -143 0
+exit north
+  to 22011
+exit south
+  to 21970
+exit west
+  to 22013
+description
+|Here, on the western slope just below the crest of the hill, tall trees rise
+|high towards the skies. Just off the path the undergrowth is still not very
+|dense, and the ceiling of leaves allows the light of heavens to filter down to
+|set off dancing shadows within the woods.
+|
+
+room mume:14849454
+id 22013
+name The Winding Path
+fingerprint 27873ed572c2
+area Lorien
+terrain FOREST
+coord 421 -143 0
+exit north
+  to 22014
+  exitflag ROAD
+exit south
+  to 21969
+  exitflag ROAD
+exit east
+  to 22012
+exit west
+  to 22526
+  exitflag NO_MATCH
+description
+|Working its way up the slope, the winding path climbs slowly towards the top of
+|the hill. Bordered on all sides by the towering trees, the path passes beneath
+|arches of green, softly whispering branches that filter the faint light of sun,
+|moon, or stars reaching through them to the ground.
+|
+contents
+|A finely crafted crystal lamp is hanging from a tree branch.
+|
+
+room mume:7485007
+id 22014
+name The Winding Path
+fingerprint 22d13add89a9
+area Lorien
+terrain FOREST
+coord 421 -142 0
+exit north
+  to 21994
+  exitflag ROAD
+exit south
+  to 22013
+  exitflag ROAD
+exit east
+  to 22011
+exit west
+  to 22527
+description
+|Having climbed almost halfway up the western slope of the large hill, the
+|twisting path carefully skirts the large trees as it darts in and out between
+|the massive trunks. As the trail curves along the slope, it makes a rather sharp
+|turn and vanishes behind the hill just to the north.
+|
+
+room mume:12991625
+id 22015
+name Northern Platform
+fingerprint 9f5183a0091a
+area Lorien
+ridable NOT_RIDABLE
+terrain FOREST
+coord 417 -138 0
+exit south
+  to 22016
+description
+|Just north of the great trunk of the mallorn, this large wooden platform rests
+|among the lower branches of the tree. Encircled by a low railing, with many
+|wooden chairs surrounding round wooden tables, this flet is where most of the
+|elves eat their meals. Alongside the western edge of the platform hang a few
+|silvery wind chimes that create soft, soothing music as the wind gently sways
+|the branches of the tall tree.
+|
+contents
+|A finely crafted crystal lamp is hanging from a tree branch.
+|
+
+room mume:4805400
+id 22016
+name On the Wooden Stairs
+fingerprint c0d0167b7905
+area Lorien
+ridable NOT_RIDABLE
+terrain FOREST
+coord 417 -139 0
+exit north
+  to 22015
+exit south
+  to 22017
+exit east
+  to 22019
+exit west
+  to 22018
+exit up
+  to 22022
+exit down
+  to 22009
+description
+|Circling the massive trunk of the great mallorn, the wooden stairs lead high up
+|in the tree. Several exits on the different levels lead to flets that have been
+|built among the great grey branches. From within the greenery, laughter and
+|singing can be heard as well as soft speech and the faint noises of kitchen
+|staff preparing a meal.
+|
+contents
+|A finely crafted crystal lamp is hanging from a tree branch.
+|A grey-clad elf is here.
+|
+
+room mume:13168037
+id 22017
+name Lower Flet
+fingerprint fd5fce3f5202
+area Lorien
+ridable NOT_RIDABLE
+terrain FOREST
+coord 417 -140 0
+mobflag RENT
+exit north
+  to 22016
+description
+|Being close to the ground, this white platform is not encircled by any rail.
+|Instead, beautiful draperies and tapestries hang from the many branches that
+|surround the flet. Swaying gently in the breeze, images on the colourful cloth
+|create a place where one can stand and let the mind wander into the stories told
+|by the everchanging patterns.
+|
+contents
+|A finely crafted crystal lamp is hanging from a tree branch.
+|An elven caretaker is standing here, offering his guests a rest.
+|A wary elf, all clad in grey, moves silently here.
+|
+
+room mume:14110205
+id 22018
+name A Small Flet
+fingerprint 43897fcec847
+area Lorien
+ridable NOT_RIDABLE
+terrain CITY
+coord 416 -139 0
+loadflag FOOD
+exit east
+  to 22016
+description
+|This small talan is sturdy, constructed to withstand almost anything. In the
+|centre of the flet is a large oven, surrounded by a few smaller hearths that are
+|the source of all greater meals served in the home of Celeborn. Here also are
+|made meals for the guards and visiting woodsmen who are only in the city for a
+|short while. A small parchment note is secured to the trunk.
+|
+contents
+|A large cabinet capable of storing goods is here.
+|A finely crafted crystal lamp is here.
+|An elven cook is standing here, singing softly as she prepares a meal.
+|An elven scout stands here, blending in with the background.
+|An elven scout stands here, blending in with the background.
+|
+
+room mume:14949006
+id 22019
+name Talan of the Council
+fingerprint 55032befcbd7
+area Lorien
+ridable NOT_RIDABLE
+terrain CITY
+coord 418 -139 0
+loadflag CLOCK
+exit west
+  to 22016
+description
+|Small but still of great importance, this white flet rests high up in the tree,
+|gently embraced by the strong branches. This is where the council meets to run
+|the normal affairs of the city. This is also where scouts and rangers report as
+|they arrive in the city with messages or dispatches from the borders. A great
+|round table stands in the centre, surrounded by large wooden chairs. In a corner
+|stands a large bookshelf, filled with maps and books.
+|
+contents
+|A large bulletin board, entitled "News of Arda", is mounted here.
+|A huge clock is standing here.
+|A finely crafted crystal lamp is here.
+|A wary elf, all clad in grey, moves silently here.
+|
+
+room mume:9839529
+id 22020
+name The Great Library
+fingerprint 556ebb53626e
+area Lorien
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 418 -136 0
+mobflag QUEST_MOB
+exit east
+  to 22022
+  exitflag DOOR
+description
+|The sounds of the city recede slightly when one enters the great library of
+|Caras Galadhon. Much of the great tree is used to create the walls and the
+|ceiling of this house of knowledge. Great boughs arch high above, forming a vast
+|dome of whispering green or golden leaves. The grey bole of the mallorn,
+|together with screens and curtains hanging from the lower branches, helps shield
+|the large chamber from the activities on the talan outside. Bookshelves and
+|tables stand in ranks, filled with knowledge, both ancient and newly gained.
+|
+contents
+|A finely crafted crystal lamp is here.
+|A small oaken table has been set here.
+|A large bookshelf sits against the wall.
+|On the bookshelf, there is a Grey Havens map, a map of Rivendell and a silvery-green leaf.
+|An elf sits here delving into some old tomes of elven lore.
+|An elven librarian is here taking care of all the books.
+|A stocky mountain mule is here, waiting to serve.
+|
+
+room mume:388443
+id 22021
+name Hall of Celeborn
+fingerprint 2bd27e8d6b94
+area Lorien
+ridable NOT_RIDABLE
+terrain CITY
+coord 419 -135 0
+exit south
+  to 22022
+description
+|This great hall is a chamber of oval shape, in the middle of which is one of the
+|trunks of the great mallorn, tapering towards its crown and yet still making a
+|pillar of wide girth. The chamber is filled with a soft light; its walls are of
+|green and silver and its roof of gold. Chairs enough for many elves to be seated
+|stand on the wooden floor. Beside the bole of the tree and canopied by a living
+|bough stand two thrones, gleaming and glittering in the sparkling light of
+|silver lamps.
+|
+contents
+|A large bulletin board, entitled "Tales", is mounted here.
+|A finely crafted crystal lamp is here.
+|Celeborn the Lord of Lorien is standing here (glowing).
+|A tall and proud elf is standing here.
+|A tall and proud elf is standing here.
+|Eregalen the Elf, wielding a nasty orkish fang, is resting here.
+|A sturdy trained horse is standing here.
+|An elven lady is walking around here.
+|
+
+room mume:827366
+id 22022
+name On a Great Talan
+fingerprint ebd1dbbe1b5b
+area Lorien
+ridable NOT_RIDABLE
+terrain FOREST
+coord 419 -136 0
+exit north
+  to 22021
+exit south
+  to 22023
+exit west
+  to 22020
+  exitflag DOOR
+exit up
+  exitflag UNMAPPED
+exit down
+  to 22016
+description
+|High up in the tree this large platform the size of an ocean-faring ship rests
+|secure in the embrace of the great mallorn. On the northern part of the flet
+|lies a small palace built of the finest wood, while the southern part is wide
+|open and free. A low railing encircles the flet. A polished wooden stair runs
+|along the bole of the tree to ease the travel between its different levels.
+|
+contents
+|A finely crafted crystal lamp is hanging from a tree branch.
+|A tall and proud elf is standing here.
+|A tall and proud elf is standing here.
+|
+
+room mume:5503287
+id 22023
+name On a Great Talan
+fingerprint 6cdeccca5d8d
+area Lorien
+ridable NOT_RIDABLE
+terrain FOREST
+coord 419 -137 0
+exit north
+  to 22022
+description
+|The great platform lies firm against the thick branches of the mallorn, not
+|moving even as gusts of winds sway the smaller branches. A narrow wooden railing
+|runs all around the platform. The most prominent feature in sight is the great
+|hall that lies on the northern part of the flet, although several other features
+|attract attention. The polished floor is covered with beautiful carvings inlaid
+|with silver strands that glitter in vivid patterns, reflecting light from a
+|myriad of silver lamps and sending it to dance among the branches. The railing
+|is meticulously crafted out of the finest wood by the finest artisans. It seems
+|delicate yet is strong and supportive, just like the elves themselves.
+|
+contents
+|A large bulletin board, entitled "Free Peoples' Chronicles", is mounted here.
+|A finely crafted crystal lamp is hanging from a tree branch.
+|A young bard is standing here, singing softly.
+|A beautiful and docile horse is standing here.
+|An elven lady is walking around here.
+|
+
+room mume:5891100
+id 22024
+name Northern Wall
+fingerprint 08c10c2b4946
+area Lorien
+terrain CITY
+coord 422 -138 0
+exit east
+  to 22025
+  exitflag ROAD
+exit down
+  to 21985
+description
+|An excellent view opens from the top of the great green wall that encircles the
+|fair city of Caras Galadhon. A well-trodden path atop the bulwarks, shielded by
+|protective crenellations, allows the elven archers to patrol the city and keep a
+|vigilant watch on the surrounding woods. Below, the golden forest stretches out
+|far in all directions, the only break in the green and gold being that of the
+|white stone road far below, running just outside the wall.
+|
+
+room mume:7538363
+id 22025
+name Northern Wall
+fingerprint 78e70efe26c3
+area Lorien
+terrain CITY
+coord 423 -138 0
+exit east
+  to 22026
+  exitflag ROAD
+exit west
+  to 22024
+  exitflag ROAD
+description
+|Protecting Caras Galadhon, the broad city walls rise high, allowing a splendid
+|view and a perfect defensive position. Letting the eyes wander, one cannot help
+|feeling awed by the beauty of the land. The forest lying below, the white stone
+|road, the deep fosse encircling the city appear to be works of perfection, art
+|and harmony. A feeling of peace seems to fill the air as one gazes north into
+|the depths of the golden forest.
+|
+contents
+|An elven archer dressed in green is here, watching the forest.
+|A grey-clad elf is here.
+|
+
+room mume:10314218
+id 22026
+name Northern Wall
+fingerprint c100ef09daca
+area Lorien
+terrain CITY
+coord 424 -138 0
+exit east
+  to 22027
+  exitflag ROAD
+exit west
+  to 22025
+  exitflag ROAD
+description
+|Facing mainly north, the wall rises high above the ground. Below the wall lies
+|the great golden forest, spreading towards the horizon in all directions before
+|vanishing in a haze far far away. Closer by one can see the white stone road
+|that encircles the city and the deep fosse which forms the first line of defence
+|of Caras Galadhon.
+|
+
+room mume:2762253
+id 22027
+name Northern Wall
+fingerprint b5c763252ead
+area Lorien
+terrain CITY
+coord 425 -138 0
+exit west
+  to 22026
+  exitflag ROAD
+description
+|Broad and high, the impressive wall surrounding the city allows a few elves to
+|walk abreast easily. Curving softly, it faces northeast, giving a beautiful view
+|of the golden forest. The most prominent landmark lies at your feet - the deep
+|shadowed fosse, lying just outside the wall.
+|
+contents
+|An elven archer dressed in green is here, watching the forest.
+|A grey-clad elf is here.
+|
+
+room mume:2303576
+id 22028
+name The Tailors' Flet
+fingerprint 3d4515ad0ee9
+area Lorien
+ridable NOT_RIDABLE
+terrain FOREST
+coord 422 -137 0
+mobflag ARMOUR_SHOP
+exit down
+  to 21997
+  exitflag CLIMB
+description
+|This is where the tailors and seamstresses of Caras Galadhon sew, embroider and
+|mend the delicate clothes for the elves of the city, from the smallest child to
+|Lady Galadriel herself. Strips of silk and cotton and rolls of threads lie
+|scattered all around the platform. Scissors and needles are stuck into rolls of
+|threads or hung in pouches from the branches. In the back of the flet are many
+|buckets of dyes of all colours. The elves seem to favour most green, blue,
+|yellow, white and grey, similar to the colours of the golden forest, but other
+|dyes are available as well, for those that might have a fancy to use them.
+|
+contents
+|A large encrusted cedar chest is standing here.
+|A lovely elven maid is working as a seamstress here.
+|
+
+room mume:5252282
+id 22029
+name Platform in the Tree
+fingerprint f6b777cb3012
+area Lorien
+ridable NOT_RIDABLE
+terrain FOREST
+coord 423 -135 0
+loadflag ARMOUR
+exit down
+  to 22030
+  exitflag CLIMB
+description
+|Cradled in the midst of the strong branches close to the great grey trunk of the
+|tall mallorn is a small platform that is sparsely furnished. A low railing
+|encircles the flet and a few sleeping mats lie on the floor. A small chest for
+|personal belongings stands in a corner. A small table is in the centre of the
+|talan, surrounded by wooden chairs.
+|
+contents
+|A wooden chest stands in the corner.
+|
+
+room mume:7830074
+id 22030
+name A Small Treehouse
+fingerprint 413ad1ccaa6c
+area Lorien
+ridable NOT_RIDABLE
+terrain FOREST
+coord 423 -136 0
+loadflag ARMOUR
+loadflag FOOD
+exit east
+  to 22031
+exit up
+  to 22029
+  exitflag CLIMB
+exit down
+  to 21987
+  exitflag CLIMB
+description
+|High above the ground this platform lies cradled among the branches of the large
+|tree. The dense foliage forms a canopy that encloses the flet keeping the
+|inhabitants dry. A few sleeping mats lie neatly on the floor, and a large round
+|table with a few benches around it stands by the trunk of the tree. Two large
+|wooden chests and a fine bookshelf stand near the edge of the flet side by side.
+|
+contents
+|A wooden chest stands in the corner.
+|A large bookshelf sits against the wall.
+|On the bookshelf, there are a quill pen and a piece of paper.
+|
+
+room mume:854190
+id 22031
+name A Flet
+fingerprint 4b644070ce53
+area Lorien
+ridable NOT_RIDABLE
+terrain FOREST
+coord 424 -136 0
+loadflag ARMOUR
+exit south
+  to 22033
+exit east
+  to 22032
+exit west
+  to 22030
+exit down
+  to 21988
+  exitflag CLIMB
+description
+|This large flet high up in the tree is scantily furnished with a few sleeping
+|mats, a small table and two benches. Besides this furniture, one can see a small
+|wooden chest standing near the edge of the platform and a bookshelf that stands
+|close to the trunk of the tree. The branches surrounding the flet offer some
+|shelter but still let the light filter in, brightly coloured by the leaves that
+|act as a roof. Rope bridges lead from the flet in all directions but north, and
+|a white ladder leads down to the ground.
+|
+contents
+|A wooden chest stands in the corner.
+|An elf of the Galadhrim is walking around here.
+|An elven lady is walking around here.
+|
+
+room mume:5701788
+id 22032
+name On a Large Flet
+fingerprint 5d6373ac15b2
+area Lorien
+ridable NOT_RIDABLE
+terrain FOREST
+coord 425 -136 0
+loadflag ARMOUR
+exit west
+  to 22031
+exit up
+  to 22035
+  exitflag CLIMB
+exit down
+  to 21991
+  exitflag CLIMB
+description
+|This large wooden platform high among the branches of a tall mallorn tree is
+|obviously the home of a few families. The flet is divided into a few smaller
+|parts, all of which are furnished in rather similar ways: a few sleeping mats, a
+|table or two, a few chairs or benches and a couple of wooden chests. A ladder
+|leads up to another flet along the bole of the tree.
+|
+contents
+|A wooden chest stands in the corner.
+|A small oaken table has been set here.
+|On the table, there are a quill pen and a piece of paper.
+|
+
+room mume:16368415
+id 22033
+name A Beautiful Flet
+fingerprint 3298e8ad2c3b
+area Lorien
+ridable NOT_RIDABLE
+terrain FOREST
+coord 424 -137 0
+loadflag ARMOUR
+exit north
+  to 22031
+exit up
+  to 22034
+  exitflag CLIMB
+exit down
+  to 21998
+  exitflag CLIMB
+description
+|High above the sloping ground, where the elves of Caras Galadhon reside, wooden
+|platforms, known to the elves as flets, rest amid the thick branches of the tall
+|trees. This platform is neatly furnished. A few sturdy wooden beds and several
+|sleeping mats indicate that this is a large household. A finely carved wooden
+|chest standing off to the side gives an air of importance to the room, as does a
+|large table surrounded by carefully crafted chairs.
+|
+contents
+|A large encrusted cedar chest is standing here.
+|A sturdy bed made from solid oak lies here, covered in warm blankets.
+|
+
+room mume:11264062
+id 22034
+name High in a Tree
+fingerprint ee40ed0fa53d
+area Lorien
+ridable NOT_RIDABLE
+terrain FOREST
+coord 425 -137 0
+exit down
+  to 22033
+  exitflag CLIMB
+description
+|This white talan is rather small and contains only a a wooden desk, a chair and
+|a couple of bookshelves. Several rolled-up parchments lie on the desk. A quill
+|pen and a small flask of ink complete the image of a home of an elderly scholar.
+|
+contents
+|A large bookshelf sits against the wall.
+|On the bookshelf, there are a piece of paper, a quill pen and a silvery-green leaf.
+|
+
+room mume:11038634
+id 22035
+name On a Flet
+fingerprint 89269620b908
+area Lorien
+ridable NOT_RIDABLE
+terrain FOREST
+coord 425 -135 0
+loadflag ARMOUR
+loadflag WEAPON
+loadflag EQUIPMENT
+exit down
+  to 22032
+  exitflag CLIMB
+description
+|This large platform rests securely in the firm grip of the great tree. The flet
+|is big enough to house two families that have put up small screens to divide the
+|platform into smaller parts. Sleeping mats lie all over the floor and several
+|small chests stand along the low wooden railing.
+|
+contents
+|A wooden chest stands in the corner.
+|A sturdy peg for hanging armour from is on the wall.
+|On the peg, there are a forest green cloak and a plain hood.
+|
+
+room mume:14734960
+id 22036
+name Eastern Wall
+fingerprint b3bbc695b1f7
+area Lorien
+terrain CITY
+coord 428 -141 0
+exit south
+  to 22037
+  exitflag ROAD
+exit down
+  to 21981
+description
+|From atop the great green wall encircling the fair city of Caras Galadhon you
+|have an excellent view of the golden forest of Lothlorien lying at your feet.
+|Its vast expanse of trees reaches for the horizon, undisturbed in its might and
+|beauty.
+|
+contents
+|An elven boy is running about here.
+|
+
+room mume:128088
+id 22037
+name Eastern Wall
+fingerprint 75e708cf3225
+area Lorien
+terrain CITY
+coord 428 -142 0
+exit north
+  to 22036
+  exitflag ROAD
+exit south
+  to 22038
+  exitflag ROAD
+description
+|High upon the slightly curving wall that rises above the golden forest, you get
+|a view that is best described as magnificent and breathtaking. The forest
+|stretches out below you towards the horizon, only disturbed close to the wall by
+|a small silvery band trailing southward and by the deep fosse surrounding the
+|wall.
+|
+contents
+|An elven archer dressed in green is here, watching the forest.
+|
+
+room mume:5725280
+id 22038
+name Eastern Wall
+fingerprint 7ba9af6d49ac
+area Lorien
+terrain CITY
+coord 428 -143 0
+exit north
+  to 22037
+  exitflag ROAD
+exit south
+  to 22039
+  exitflag ROAD
+description
+|Almost right above the assembly of the bards, the air is filled with sweet music
+|that makes the post on the eastern wall more a reward than a duty. The high wall
+|faces due east here, falling off sharply towards the deep fosse before the green
+|and golden forest reaching out towards the horizon.
+|
+
+room mume:14212126
+id 22039
+name Eastern Wall
+fingerprint ab405b1fc8b8
+area Lorien
+terrain CITY
+coord 428 -144 0
+exit north
+  to 22038
+  exitflag ROAD
+description
+|Facing due east, you are perched on top of the great defensive walls of Caras
+|Galadhon. Just below the wall, the trees thin out as the ground sinks into the
+|broad and deep fosse that lies in shadows just beneath the wall. Lifting the
+|gaze, one can watch the forest stretch endlessly towards the eastern horizon.
+|
+contents
+|An elven archer dressed in green is here, watching the forest.
+|
+
+room mume:11813710
+id 22040
+name Wall above the Gates
+fingerprint 1961f83e9851
+area Lorien
+terrain CITY
+coord 423 -147 0
+loadflag TOWER
+exit east
+  to 22041
+  exitflag ROAD
+exit up
+  to 22043
+exit down
+  to 21957
+  exitflag CLIMB
+description
+|Finding yourself on top of the green wall you have an excellent view. Behind
+|you, the large hill that is Caras Galadhon rises, and below you, the shadowed
+|fosse lies in grey shadow, spanned by a shining white bridge. You can see the
+|great gates of the proud elven city by your feet. A ladder leads down to the
+|ground, and one could take a stroll along the wall as it is broad enough to let
+|several elves walk abreast.
+|
+
+room mume:16688957
+id 22041
+name Southern Wall
+fingerprint c31f20cf9a63
+area Lorien
+terrain CITY
+coord 424 -147 0
+exit east
+  to 22042
+  exitflag ROAD
+exit west
+  to 22040
+  exitflag ROAD
+description
+|High up on the broad southern wall, your position allows you to see far away.
+|Curving slightly, the top of the bulwarks is a path, worn by many feet of the
+|elven guards walking the rounds. The golden forest stretches out for miles and
+|miles in front of you, interrupted only by the broad shining silver band of the
+|Celebrant in the distance. Behind you lies the city of Caras Galadhon in
+|splendour and radiant beauty.
+|
+contents
+|An elf of the Galadhrim is walking around here.
+|
+
+room mume:8544577
+id 22042
+name Southern Wall
+fingerprint 450b3a2b6063
+area Lorien
+terrain CITY
+coord 425 -147 0
+exit west
+  to 22041
+  exitflag ROAD
+description
+|Curving ever so slightly, the wall still faces mostly southward, giving you a
+|splendid view above the surrounding forest and the deep shadowed fosse. To the
+|north rises the green tree-covered hill that is the heart of Lorien, and just by
+|the foot of the hill lies the enchanted garden of Galadriel.
+|
+contents
+|An elven archer dressed in green is here, watching the forest.
+|
+
+room mume:4910039
+id 22043
+name On a High Platform
+fingerprint 597de5acc60d
+area Lorien
+terrain CITY
+coord 424 -148 0
+exit west
+  to 22044
+exit down
+  to 22040
+description
+|This small platform has been built close to the gate to allow archers a better
+|firing position. On the outside it is walled to shield the elves, and there are
+|small apertures to allow free line of sight. Just west of the platform the wall
+|runs above the great gates and to the east it slopes downward. A small circular
+|tower stands on the wall just above the gates, its smooth surface reflecting
+|light in all directions.
+|
+contents
+|A brass lantern has been set on the ground.
+|An elven archer dressed in green is here, watching the forest.
+|
+
+room mume:11674173
+id 22044
+name Above the Gate
+fingerprint ab35c7bf3ad7
+area Lorien
+terrain CITY
+coord 423 -148 0
+loadflag TOWER
+exit east
+  to 22043
+exit west
+  to 22045
+exit up
+  to 22046
+description
+|Above the wall, a large platform lies nested in the greenery, carefully crafted
+|to blend into the surroundings. The hidden position allows any defender to send
+|a storm of lethal arrows raining down onto anyone trying to breach the great
+|gates of the city. At this elevated position, a small tower was built, reaching
+|skywards to allow an unsurpassed view of the approaches to the city. Looking
+|almost due southwest, you can see far past the gate in the green wall
+|surrounding the large hill of Caras Galadhon. Directly below you, spanning the
+|shadowed fosse, lies a sparkling stone bridge, leading towards the great gates
+|of the city. Beyond the bridge stretches the great body of the mallorn forest,
+|the enchanted Golden Wood of Lothlorien.
+|
+
+room mume:6757524
+id 22045
+name On a High Platform
+fingerprint e938f1660644
+area Lorien
+terrain CITY
+coord 422 -148 0
+loadflag TOWER
+exit east
+  to 22044
+exit down
+  to 22047
+description
+|High above the ground, this elevated platform has been built to allow the
+|defenders of Caras Galadhon to wreak havoc on any advancing invaders. Crafted to
+|blend in with the hill and the wall, the platform is surrounded by finely made
+|ornamented walls built to shield the archers, both from view and from any
+|incoming fire. Looking away from the high platform, slightly to the southwest
+|you can make out several details in the surrounding woods: a towering mallorn,
+|the deep shadowed fosse and the shining white bridge spanning it, the graceful
+|white stone road running in a circle around the wall and the broad silver band
+|of the Celebrant in the distance.
+|
+contents
+|A brass lantern has been set on the ground.
+|An elven archer dressed in green is here, watching the forest.
+|
+
+room mume:2851768
+id 22046
+name The Tower
+fingerprint e55a6c44caa0
+area Lorien
+terrain CITY
+coord 423 -149 0
+loadflag TOWER
+exit down
+  to 22044
+description
+|This small tower stands directly above the gate of Caras Galadhon. A few narrow
+|open windows are placed waist-high in the circular wall at even distances to
+|allow archers to watch and fire upon an approaching foe. Even though it is built
+|for the purpose of defence, it is richly decorated with carvings in the wood and
+|silver lamps to light the dark.
+|
+contents
+|An arrow rack stands upright in the corner.
+|Standing in the rack are five ash arrows.
+|A finely crafted crystal lamp is here.
+|An elven archer dressed in green is here, watching the forest.
+|An elf of the Galadhrim is walking around here.
+|
+
+room mume:8855483
+id 22047
+name Wall above the Gates
+fingerprint 44d482091746
+area Lorien
+terrain CITY
+coord 422 -149 0
+loadflag TOWER
+exit up
+  to 22045
+description
+|From this high ledge on the green wall you can see the great gates of the city
+|of the Galadhrim just below. The large forested hill of Caras Galadhon is due
+|north of you, and to the south a deep fosse lies below your feet, only spanned
+|by a sparkling white bridge. You can make out the forest road leading due south
+|as well as the white stone road that runs around the city.
+|
+
+room mume:2575931
+id 22084
+name A Ruined Dwelling
+fingerprint f0a1daeeba6b
+area Fangorn
+light LIT
+sundeath NO_SUNDEATH
+terrain FOREST
+coord 385 -218 0
+loadflag WATER
+exit north
+  to 21414
+exit down
+  doorname stonejar
+  to 22085
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|In an age not remembered by many, an array of silver-barked beech trees were
+|planted to form this protective circle. Though these noble trees look decrepit
+|and nigh on ruined, the elaborately arranged branches and thick solid trunks are
+|evidence that they were once lovingly tended. The ground is level but strewn
+|with rocks and scattered with dry leaves that crunch underfoot. A pile of
+|decaying ferns lay on the western side of the enclosure. Along the southern side
+|a spring noiselessly bubbles water from beneath the ground.
+|
+contents
+|There are two large stone jars here.
+|A clear pool of water has formed amongst some nearby tree roots.
+|
+note
+|lever jar
+|
+
+room mm:22085
+id 22085
+name A Cramped Musty Hole
+fingerprint c6a77cf7622b
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 384 -218 0
+exit up
+  to 22084
+  exitflag DOOR
+description
+|This shallow hole has barely enough room for a child to stand in. Dug out of the
+|rich composted soil long ago, the sides of this hollow have become crumbly and
+|can easily be scraped away. The earth along the southern edge is more compact
+|and long marks have been scratched out its surface. It looks like huge fingers
+|worked tirelessly to gouge out the soil. On the bottom of the hole, the crumbled
+|earth has formed a thick powdery layer.
+|
+note
+|reveal bowl
+|
+
+room mume:6947396
+id 22087
+name A Decaying Root-Filled Passage
+fingerprint 117b967c581b
+light DARK
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 395 -203 0
+exit north
+  to 22088
+exit up
+  to 21175
+description
+|A long and narrow, earth-filled tunnel stretches into the milky darkness.
+|Diseased roots are visible throughout the walls, victims of an unknown source
+|that is poisoning the flora of the area. Decaying pieces of vegetation are
+|littered on the ground in this tunnel.
+|
+contents
+|Bunnud is standing here.
+|Elemmire the Elf, wielding a double edged eket, is standing here.
+|A stocky mountain mule is here, waiting to serve.
+|Thram, wielding a mighty dwarven axe, is standing here.
+|
+
+room mume:7681100
+id 22088
+name Decaying Tunnel
+fingerprint f7f420e7b1bc
+light DARK
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 395 -202 0
+exit south
+  to 22087
+exit east
+  to 22089
+description
+|As the tunnel twists and bends, steady feet are required to negotiate the
+|serpentine curves and the muddy floor. The air is still and damp. An odour of
+|death and decay lingers in the dark. The tunnel coils south and east.
+|
+contents
+|Bunnud is standing here.
+|Elemmire the Elf, wielding a double edged eket, is standing here.
+|A stocky mountain mule is here, waiting to serve.
+|Thram, wielding a mighty dwarven axe, is standing here.
+|
+
+room mume:13975028
+id 22089
+name A Dark, Rounded Tunnel
+fingerprint d8ea211cd1fc
+light DARK
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 396 -202 0
+exit south
+  to 22090
+exit west
+  to 22088
+description
+|At a turn in this dark, dank tunnel, death is palpable. Dead, rotting roots
+|protrude from every surface. Spider webs are widely strung from one jagged
+|surface to the next. Small skeletal corpses, picked clean of every bit of flesh,
+|litter the ground.
+|
+contents
+|Bunnud is standing here.
+|Elemmire the Elf, wielding a double edged eket, is standing here.
+|A stocky mountain mule is here, waiting to serve.
+|Thram, wielding a mighty dwarven axe, is standing here.
+|
+
+room mume:1667506
+id 22090
+name Decaying Tunnel
+fingerprint 0014f223a165
+light DARK
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 396 -204 0
+mobflag ELITE_MOB
+exit north
+  to 22089
+exit west
+  to 95773
+description
+|The tunnel narrows drastically, hampering your very movements. The smell of
+|death, once subtle, has grown noticeably stronger. An assortment of bones and
+|rotted flesh become more conspicuous with each step taken. The tunnel twists
+|north and west.
+|
+contents
+|A tiny spider is here, fighting Bunnud.
+|A worm is here slithering around.
+|A monstrous black spider prepares to trap her next meal.
+|Bunnud is here, fighting a tiny spider.
+|Elemmire the Elf, wielding a double edged eket, is standing here.
+|A stocky mountain mule is here, waiting to serve.
+|Thram, wielding a mighty dwarven axe, is standing here.
+|
+
+room mm:22105
+id 22105
+name Crude Bend in the Mine
+fingerprint b3c692f5f593
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 350 -223 0
+mobflag AGGRESSIVE_MOB
+exit south
+  to 20793
+exit east
+  to 20794
+description
+|A pair of flickering torches mark the path where the mines take a bend to the
+|east and south. A hard concoction of rocks and mud covers the ground among an
+|old set of rusted iron rails that lead southwards. It seems the orcs were trying
+|to mine to the east, but dark cracks in the ceiling tell a more horrendous tale.
+|The ceiling consists of dark roughened rock, its sides grated with pick axe
+|marks, causing large crevices to appear within the rock.
+|
+contents
+|An old, sturdy mine cart stands here on the end of a pair of iron rails.
+|A soot-covered Urughash is here, mining away at the rock.
+|A soot-covered Urughash is here, mining away at the rock.
+|A short Urughash is here, watching the area.
+|A malicious Urughash is here, keeping the miners in line.
+|
+
+room mume:12324035
+id 22306
+name Underwater by a Cliff
+fingerprint ba310c3fe375
+sundeath NO_SUNDEATH
+terrain UNDERWATER
+coord 366 -226 0
+exit up
+  to 20712
+description
+|The current is strong and turbulent here as the water flows against a solid
+|cliff face to the west and the river is forced southwards around it. However,
+|despite the strong eddies, the water is clear so the rocky cliff and the
+|riverbed can be easily seen.
+|
+
+room mume:10676289
+id 22317
+name On High Branches
+fingerprint 1831316cfd88
+area Fangorn
+terrain INDOORS
+coord 361 -213 0
+exit east
+  to 20932
+exit west
+  to 20817
+  exitflag CLIMB
+exit down
+  to 20914
+  exitflag CLIMB
+description
+|The strong branches of the great trees end in front of the wall of a steep cliff
+|rising above the tree tops. An arrowtip-shaped piece of the cliff has collapsed
+|down in the forest, and the resulting breach is now at the height of the tree
+|forks. A large branch is only two feet away from the cliff and could be used to
+|jump into the breach. The way down is more hazardous, as no lower branches can
+|be spotted from this location.
+|
+
+room mume:1612646
+id 22325
+name Rapids below the Falls
+fingerprint 499d131ffaab
+area Fangorn
+light LIT
+sundeath SUNDEATH
+terrain WATER
+coord 384 -197 0
+exit north
+  to 21231
+exit south
+  to 21227
+exit east
+  to 22340
+  exitflag FLOW
+exit west
+  exitflag UNMAPPED
+description
+|A rich growth of algae, moss, and liverwort covers the rocks in the roaring,
+|mist-shrouded falls. As the river flows from the deep pool at the base of the
+|cascade it quickly picks up speed, funnelled between steep rocky riverbanks. The
+|river froths and churns as it moves rapidly through the densely wooded
+|landscape.
+|
+
+room mume:10358174
+id 22339
+name Within a Pool of Thunder
+fingerprint 3384e7e10202
+area Fangorn
+light LIT
+sundeath SUNDEATH
+terrain WATER
+coord 383 -197 0
+exit east
+  to 22325
+  exitflag FLOW
+exit west
+  to 22360
+  exitflag CLIMB
+exit down
+  to 22361
+description
+|The water here is a maelstrom of sound and crushing power as masses of water
+|flow down from the river far above. The river runs wildly here, swirling and
+|pulling at you, sucking you below the surface and pulling you towards the fast
+|flowing rapids to the east.
+|
+
+room mume:6737510
+id 22340
+name Beneath a Fallen Tree
+fingerprint 053efe786f4a
+area Fangorn
+sundeath SUNDEATH
+terrain WATER
+coord 385 -197 -1
+exit east
+  to 21218
+  exitflag FLOW
+exit west
+  to 22325
+exit up
+  to 21229
+  exitflag NO_MATCH
+exit unknown
+  exitflag UNMAPPED
+description
+|An ancient decaying oak looms overhead, laid to rest across the fast flowing
+|river. The fallen tree forms a natural bridge across the river, although judging
+|by the large chunks of decaying wood that occasionally fall from its bulk, It
+|may prove to be unfriendly to those who attempt its passage.
+|
+contents
+|A sturdy pack horse is standing here.
+|
+
+room mume:9037525
+id 22360
+name The Falls of Mist
+fingerprint b1beade67790
+area Fangorn
+light LIT
+sundeath SUNDEATH
+terrain WATER
+coord 382 -197 0
+exit north
+  to 21151
+  exitflag CLIMB
+exit south
+  to 21149
+  exitflag CLIMB
+exit east
+  to 22361
+  exitflag FLOW
+description
+|The river here narrows to less than forty feet at the top of the falls before
+|cascading eastwards over the edge of a steep incline down into a mist shrouded
+|emptiness far below. Only a madman would fling himself out into such emptiness,
+|as the concealing spray of the crashing waters might hide all manner of
+|interesting, but painful ways, to die.
+|
+
+room mume:770483
+id 22361
+name Within the Mists
+fingerprint 955924a1f468
+area Fangorn
+sundeath NO_SUNDEATH
+terrain UNDERWATER
+coord 383 -197 -1
+exit up
+  to 22339
+description
+|Fierce currents from the pressure of the pounding water crashing down the
+|waterfall from the river above, suck at the arms and legs, pulling you from side
+|to side and pushing you down into the plunge pools depths. The powerful down
+|force of the crashing churning water tires the body and saps the will to fight
+|for the faint light so near yet so far above.
+|
+
+room mume:12000211
+id 22412
+name Light Golden Forest
+fingerprint 4583f795d8ca
+area Lorien
+terrain FOREST
+coord 413 -160 0
+exit north
+  to 21512
+exit south
+  to 22413
+exit east
+  to 21521
+description
+|The forest is not too thick here but gets much thicker to the southeast. A small
+|mallorn grows here, dwarfed by its larger ancestors. Although the young tree has
+|a long way to grow in order to reach the heights of the tallest mellyrn of this
+|wood, the canopy of branches is not so dense here and it will receive the
+|sunlight it needs. Myriads of small bushes and plants flourish on the forest
+|floor. The niphredil flower has done exceptionally well here. It grows in
+|clusters, its white contrasting sharply with the deep green of the lush grass.
+|
+contents
+|Several blooms of snow-white and palest green cover the ground.
+|
+
+room mume:10815155
+id 22413
+name Woody Slope
+fingerprint 8c9fa3f54306
+area Lorien
+terrain FOREST
+coord 413 -161 0
+exit north
+  to 22412
+exit south
+  to 22414
+exit east
+  to 21522
+description
+|The forest ground slopes down to the west. Layers of mallorn blooms and leaves
+|from the previous years make the trek in that direction a slippery one. A row of
+|mellyrn to the east and another to the west form a corridor from the south to
+|the north. Scents of many flowers fill the air.
+|
+contents
+|A dense carpet of blue flowers dip their heads in the breeze.
+|
+
+room mume:9062802
+id 22414
+name Dusky Forest
+fingerprint c928885ff95e
+area Lorien
+terrain FOREST
+coord 413 -162 0
+exit north
+  to 22413
+exit south
+  to 22415
+exit east
+  to 21523
+exit up
+  to 21950
+  exitflag CLIMB
+description
+|The foliage of the trees here is of medium thickness, just enough to give this
+|part of the forest just a little shade from the light of day. The silver-barked
+|mellyrn are joined by some slender and bright white birches. Together, the white
+|and silver boles stand like so many frosty pillars beneath the green and golden
+|foliage that comprises the leafy canopy above.
+|
+
+room mume:5469123
+id 22415
+name Noisy Forest
+fingerprint e7d0d41d4c03
+area Lorien
+terrain FOREST
+coord 413 -163 0
+exit north
+  to 22414
+exit south
+  to 22416
+exit east
+  to 21524
+description
+|The sounds of the forest are readily apparent here. The rushing of water can be
+|heard not too far away. The chirping of birds and the occasional animal noises
+|can be heard from every direction. Many insects are swarming around.
+|
+
+room mume:7292103
+id 22416
+name In the Midst of the Trees
+fingerprint 65cb7cdebdf2
+area Lorien
+ridable NOT_RIDABLE
+terrain FOREST
+coord 413 -164 0
+exit north
+  to 22415
+exit south
+  to 22417
+exit east
+  to 22420
+description
+|The mellyrn that dominate this Elven wood are joined here by graceful elms and
+|tall, thin birches whose white papery bark peels at the touch. The forest is
+|quite dense, but many paths through the undergrowth make it easy to find the way
+|among the trees without getting lost.
+|
+
+room mume:1015331
+id 22417
+name Forest by the River
+fingerprint 8fea39eb1872
+area Lorien
+ridable RIDABLE
+terrain FOREST
+coord 413 -165 0
+exit north
+  to 22416
+  exitflag SPECIAL
+exit south
+  to 22418
+exit east
+  to 22421
+description
+|The forest is dominated by the sounds of the Celebrant that rushes past
+|seemingly not far from here. To the north, the wide graceful boughs of Elven
+|mallorn trees beckon, as if promising a quieter solitude than this noisy forest
+|near the river.
+|
+
+room mume:15951001
+id 22418
+name Golden Wood
+fingerprint afbb76c7bce9
+area the Lorien Surroundings
+ridable RIDABLE
+terrain FOREST
+coord 413 -166 0
+exit north
+  to 22417
+exit south
+  to 16820
+exit east
+  to 16576
+exit west
+  to 22419
+description
+|The forest around you is filled with fresh air as a soft warble from the flow of
+|water carries on the wind. To the southeast the river Celebrant flows lazily
+|eastward, searching for a path that will allow it to join with the river Anduin.
+|The slender mellyrn, that densely pack this region, stand tall, with their long
+|branches concealing the sky.
+|
+contents
+|Several blooms of snow-white and palest green cover the ground.
+|
+
+room mume:283100
+id 22419
+name By the River Celebrant
+fingerprint 9b971697e4c2
+area the Lorien Surroundings
+ridable RIDABLE
+terrain FOREST
+coord 412 -166 0
+exit south
+  to 22422
+exit east
+  to 22418
+exit west
+  to 16573
+description
+|From this opening in the forest to the south one can see the swift Celebrant
+|unobstructed by the trees. It flows east, makes a turn to the north in the
+|distance and disappears to the northeast. Of all the mellyrn, a single tree
+|stands out. Its silvery grey trunk divides near the top into a crown, much like
+|others' of its kind. But the branches seem to have grown to the soft murmuring
+|of the waters below - they quite clearly depict the twists and turns of the
+|Celebrant!
+|
+
+room mume:15950882
+id 22420
+name A Small Gully
+fingerprint c03d6e39e090
+area Lorien
+ridable NOT_RIDABLE
+terrain FOREST
+coord 414 -164 0
+exit north
+  to 21524
+  exitflag SPECIAL
+exit south
+  to 22421
+exit west
+  to 22416
+  exitflag SPECIAL
+description
+|The forest floor drops into a narrow, but deep gully here. The east side of the
+|gully is too steep to ascend. Here the age-old mallorn blooms and other remnants
+|of past foliage have gathered, creating a soft pillow-like mat. The gully levels
+|out to the south, but it is possible to get onto higher ground to the north and
+|west.
+|
+contents
+|A small grasshopper clings to a blade of grass, ready to spring.
+|
+
+room mume:4710436
+id 22421
+name At the Banks of the Celebrant
+fingerprint 37d3922b56f1
+area Lorien
+ridable RIDABLE
+terrain FOREST
+coord 414 -165 0
+exit north
+  to 22420
+exit south
+  to 16576
+exit east
+  to 21460
+exit west
+  to 22417
+description
+|The tall mellyrn line the banks of the mighty elven river Celebrant. The cool,
+|clear waters of the river flow past just to the south and east of here. This
+|side of the river is the beginning of the Naith, and though the forest does not
+|appear to be any different from that on the far side, there is a calming sense
+|here that is not found anywhere else on Arda.
+|
+
+room mume:4404321
+id 22422
+name Celebrant
+fingerprint d7052d234b48
+area the Lorien Surroundings
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain WATER
+coord 412 -167 0
+exit north
+  to 22419
+exit south
+  to 17138
+exit east
+  to 16820
+exit west
+  to 16822
+description
+|The crystal clear waters rush eastward to a distant bend. The river widens a
+|bit, allowing to get a better view of the surroundings. To the north and south
+|the golden mallorn forest appears to continue endlessly. After the bend, the
+|Celebrant flows northeast, where forest streams make it even more powerful a
+|river.
+|
+contents
+|A bass swims here.
+|
+
+room mume:14142485
+id 22423
+name Golden Wooded Slope
+fingerprint 6ea93460ef7f
+area the Lorien Surroundings
+terrain FOREST
+coord 443 -160 0
+exit north
+  to 21788
+exit south
+  to 22424
+exit east
+  to 21790
+exit west
+  to 21794
+description
+|Small dew-drops glisten gently upon the lush undergrowth, set here by the foamy
+|fingers of the southward lying river. The mallorn-trees are tall and strong, as
+|daunting as mountains yet somehow as delicate as newly-sprouted blades of grass.
+|The woodlands continue to the north, west, and east.
+|
+
+room mume:707621
+id 22424
+name Celebrant
+fingerprint 75313cdca10d
+area the Lorien Surroundings
+ridable NOT_RIDABLE
+terrain WATER
+coord 443 -161 0
+exit north
+  to 22423
+exit south
+  to 22453
+exit east
+  to 21446
+exit west
+  to 21448
+description
+|Golden-crested trees upon high banks rise proudly on either side of this river
+|as it meanders steadily over rounded grey stones speckled with black. The water
+|appears clear and fresh. To the east the river begins to alter its course from
+|east-west to north-south.
+|
+
+room mume:761262
+id 22426
+name On the Fringes of the Forest
+fingerprint 78aa0cfe5e8c
+area the Lorien Surroundings
+ridable RIDABLE
+sundeath SUNDEATH
+terrain FOREST
+coord 436 -167 0
+exit north
+  to 16598
+exit south
+  to 17114
+exit east
+  to 16796
+exit west
+  to 16798
+description
+|A line of low shrubbery and other vegetation borders the forest here, southwards
+|blending to the low, dry grass. In the north the massive, cool and shady forest,
+|yet but a tiny area of the huge Golden Wood, stands majestically. The air seems
+|aglow with a faint golden shine.
+|
+
+room mume:7416070
+id 22427
+name Path in the Mallorn Forest
+fingerprint c3c6cb453e26
+area the Lorien Surroundings
+ridable RIDABLE
+sundeath SUNDEATH
+terrain FOREST
+coord 437 -166 0
+exit north
+  to 22428
+exit south
+  to 16796
+exit east
+  to 16600
+exit west
+  to 16598
+description
+|The path continues on its east-west course, making its way through the
+|undergrowth around the thick silver-grey trees. The higher mellyrn shadow the
+|forest floor, but in the golden glow under the mallorn branches many plants and
+|flowers flourish. From the northwest you can hear the roaring of the river as it
+|rushes on its course through the forest.
+|
+
+room mume:11865776
+id 22428
+name River Bank
+fingerprint 89f83989b29d
+area Lorien
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain FOREST
+coord 437 -165 0
+exit north
+  to 22429
+  exitflag SPECIAL
+exit south
+  to 22427
+exit east
+  to 22432
+exit west
+  to 21458
+  exitflag DAMAGE
+description
+|The steep, rocky river bank is littered with debris. Branches and splinters of
+|wood lie scattered all about. The roaring river sprays white foam and bursts of
+|water onto the naked rock, making it slippery and wet. The roaring of the river
+|is deafening and the thunderous noise drowns out all other sounds. Higher up the
+|slope, the great mellyrn stand towering towards the sky, blocking your view.
+|
+
+room mume:4802290
+id 22429
+name Steep River Bank
+fingerprint 1a5175331e9f
+area Lorien
+ridable NOT_RIDABLE
+terrain FOREST
+coord 437 -164 0
+exit north
+  to 21455
+exit south
+  to 22428
+exit east
+  to 22430
+exit west
+  to 21457
+description
+|The steep river bank is full of branches and debris. A few smaller trees have
+|managed to creep down to the riverside, but the taller, wiser mellyrn stand
+|farther from the river, packed densely on the upper reaches of the slope.
+|Blending with the sound of the rushing water, the whispers of the golden forest
+|surround and envelope you.
+|
+
+room mume:16423359
+id 22430
+name Wooded River Bank
+fingerprint b38d4f24b361
+area Lorien
+ridable NOT_RIDABLE
+terrain FOREST
+coord 438 -164 0
+exit north
+  to 21454
+exit south
+  to 22432
+exit east
+  to 22431
+exit west
+  to 22429
+description
+|The steep grade of the river bank has not prevented the trees from growing at
+|will here. The growth is not particularly dense, nor is it of any great height,
+|but the trees still seem to thrive. Farther south the woods grow dense and high
+|as the land once more becomes rather flat.
+|
+
+room mume:2578392
+id 22431
+name Bank of the Celebrant
+fingerprint ef635ad252fb
+area Lorien
+ridable NOT_RIDABLE
+terrain FOREST
+coord 439 -164 0
+exit north
+  to 21453
+exit south
+  to 22433
+exit east
+  to 22448
+exit west
+  to 22430
+description
+|The riverbank is less steep here and cluttered with small rocks and boulders and
+|the occasional debris floating ashore from the Celebrant. The few mellyrn that
+|stand silently on the bank are not as tall, but still give the impression of
+|peace and solemnity, projecting an aura of strength.
+|
+
+room mume:12068630
+id 22432
+name Towering Forest
+fingerprint c5da151dc7ea
+area Lorien
+ridable RIDABLE
+sundeath SUNDEATH
+terrain FOREST
+coord 438 -165 0
+exit north
+  to 22430
+  exitflag SPECIAL
+exit south
+  to 16600
+exit east
+  to 22433
+exit west
+  to 22428
+description
+|Standing rather thin, the mellyrn here have managed to grow to a stunning
+|height, climbing high up towards the skies. Light shines playfully among the
+|branches and the foliage is lit up by the glow of the stars and the sun. The
+|towering trees are ancient and solemn and they stand silent, forever watching
+|and guarding the realm of Lothlorien.
+|
+
+room mume:2981404
+id 22433
+name The Glorious Mellyrn
+fingerprint caa29d14a7ae
+area Lorien
+ridable RIDABLE
+sundeath SUNDEATH
+terrain FOREST
+coord 439 -165 0
+exit north
+  to 22431
+  exitflag SPECIAL
+exit south
+  to 22434
+exit east
+  to 22447
+exit west
+  to 22432
+description
+|Towering high and proud, these great trees strive towards the sky, forever
+|reaching and yearning for the light. Standing rather sparsely, they have given
+|each other ample room for growth and strength, thus allowing to reach enormous
+|height. Even though the mallorn trees are very tall, they allow the light of the
+|heavens to fall upon the forest soil, letting many smaller bushes and shrubs
+|flower among the great silvery boles.
+|
+contents
+|A mountain mule is standing here, ridden by you.
+|
+
+room mume:3897556
+id 22434
+name Spacious Forest
+fingerprint da6e3f8d5ca3
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FOREST
+coord 439 -166 0
+exit north
+  to 22433
+exit south
+  to 22436
+exit east
+  to 22446
+exit west
+  to 16600
+description
+|Here the forest is comprised mostly of mellyrn. Far in the northeast, behind a
+|thicker row of trees, the sounds of a river rushing through its rocky channel
+|can be heard. Here the forest is open and easy to travel through. The effect of
+|Lothlorien can be felt even here, such is the power it radiates; yet this effect
+|seems to dwindle to the southeast, where the forest thins and appears less
+|densely populated.
+|
+
+room mume:11458686
+id 22435
+name Mixed Forest
+fingerprint ca35cd287e51
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FOREST
+coord 438 -167 0
+exit north
+  to 16600
+exit south
+  to 17112
+exit east
+  to 22436
+exit west
+  to 16796
+description
+|A mix of mellyrn and smaller, ordinary trees grows here on the border of the
+|Golden Wood. Although it seems that this area of the forest is not travelled
+|very often, closer inspection of the undergrowth reveals a small path travelling
+|north into the forest.
+|
+
+room mume:11535986
+id 22436
+name Sparse Forest
+fingerprint d9a3d79a35d4
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FOREST
+coord 439 -167 0
+exit north
+  to 22434
+exit south
+  to 22437
+exit east
+  to 22444
+exit west
+  to 22435
+description
+|The trees do not grow densely packed here, but leave plenty of room for other
+|plant life and gradually thin out to the south. Shrubbery and moss dominates the
+|landscape, but progress is fairly comfortable. To the west the silvery and
+|golden mellyrn can be seen growing on the border of the Golden Wood.
+|
+contents
+|A squirrel scampers around here, looking for nuts from the trees.
+|
+
+room mume:10090765
+id 22437
+name Grassy Plains
+fingerprint b933c34626a7
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 439 -168 0
+exit north
+  to 22436
+exit south
+  to 22438
+exit east
+  to 22443
+exit west
+  to 17112
+description
+|Despite the dry climate various plant species seem to thrive on these open
+|plains. Some signs of wildlife are visible as well, the foot-long grass and
+|shrubs providing ample shelter and nourishment for many animals in the area. A
+|dried streambed can be seen to the south.
+|
+contents
+|Prickly, white-stemmed plants, with blue flower heads grow in abundance.
+|
+
+room mume:6028274
+id 22438
+name Old Streambed
+fingerprint 62e82e4b1ef6
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 439 -169 0
+exit north
+  to 22437
+exit south
+  to 22439
+exit east
+  to 22442
+exit west
+  to 17099
+description
+|Almost completely crumbled, the channel of an ancient stream is still visible
+|here, although instead of water it is now filled by low shrubbery. Southward the
+|channel crosses an old path, pushing farther through a valley. On the old river
+|banks tufts of green grass line the course of the channel.
+|
+contents
+|A swallow flies high above the ground.
+|
+
+room mume:13426624
+id 22439
+name Old Ford
+fingerprint 36f3685d169f
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 439 -170 0
+exit north
+  to 22438
+exit south
+  to 17021
+exit east
+  to 22441
+exit west
+  to 17033
+description
+|A faint trail runs here, diving into the dried channel and crossing the
+|streambed, which is quite shallow here. It seems that this is an ancient ford
+|over the stream. Though the trail here is probably very seldom used it is not
+|overgrown at all; the grass grows very sparsely here for some reason.
+|
+
+room mume:4453186
+id 22440
+name Ruined Farm
+fingerprint 12fb1cfc2cad
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 440 -171 0
+exit north
+  to 22441
+exit south
+  to 16956
+exit east
+  to 22492
+exit west
+  to 17021
+description
+|It seems that a farm once stood here, as the stony foundations of several
+|buildings can still be seen even though nature seems to be taking over. Grass
+|and low shrubbery covers everything; the walls have crumbled long ago and the
+|interiors of the foundations are filled with dirt. The lands around the farm now
+|seem bare and infertile and not suitable for cultivation at all. The farm was
+|probably abandonded long ago.
+|
+
+room mume:7132684
+id 22441
+name Steep Path
+fingerprint b5ab0d0a083f
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 440 -170 0
+exit north
+  to 22442
+exit south
+  to 22440
+exit east
+  to 22487
+exit west
+  to 22439
+description
+|The dusty path climbs the steep hillside at this place, ascending from the
+|dried-up ford in the west towards the hills in the east. The path is faint and
+|seems to be rarely trodden nowadays. Perhaps it served traders and travellers
+|better once, when the times were better and the valley green and cultivated.
+|
+
+room mume:516661
+id 22442
+name Sloping Grasslands
+fingerprint 683f467591e9
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 440 -169 0
+exit north
+  to 22443
+exit south
+  to 22441
+exit east
+  to 22485
+exit west
+  to 22438
+description
+|This grassy area slopes upwards slightly to the east, nearing a hilly area. To
+|the west an old riverbed can be made out; it appears to be dry now. The land
+|here is covered with wildlife and greenery and seems like a very lively place
+|despite the lack of tending.
+|
+contents
+|A clean fragrance drifts up from a thick clump of leaves.
+|A grey wolf is here, snarling aggressively.
+|
+
+room mume:7060241
+id 22443
+name Sparse Bushes
+fingerprint 5058cb6d3553
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 440 -168 0
+exit north
+  to 22444
+exit south
+  to 22442
+exit east
+  to 17109
+exit west
+  to 22437
+description
+|Passage through the light shrubbery is not difficult. The bushes have small,
+|narrow leaves and some seem to grow small thorns, perhaps as a way of warding
+|off small animals. The flora here seems to thrive in its environment. The ground
+|is uneven and criss-crossed by plant roots.
+|
+contents
+|A cluster of dark green, feathery fronds flourishes in the shade.
+|
+
+room mume:4444408
+id 22444
+name Sparse Woods
+fingerprint 2dc181f61d1c
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 440 -167 0
+exit north
+  to 22446
+exit south
+  to 22443
+exit east
+  to 22445
+exit west
+  to 22436
+description
+|A thicket of bushes here, a tangle of branches there, yet mostly this forest is
+|quite light and easily lets a traveller through. Soft clumps of bushes grow
+|around, their leaves showing many vivid hues of green. The forest floor is
+|covered by a layer of fallen leaves and other debris.
+|
+
+room mume:3768767
+id 22445
+name Level Grasslands
+fingerprint c3ad8dc446a6
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 441 -167 0
+exit north
+  to 16603
+exit south
+  to 17109
+exit east
+  to 22481
+exit west
+  to 22444
+description
+|A smooth, grassy field borders the edge of the forest in the north. Many kinds
+|of plants make up a uniform carpet of grass here, dotted only by an occasional
+|patch of shrubbery. No flowers appear to grow here, but the air carries a sweet
+|scent from the direction of the forest.
+|
+contents
+|A beautiful and docile horse is standing here.
+|
+
+room mume:11191114
+id 22446
+name Sparse Forest
+fingerprint 5584d1a22809
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FOREST
+coord 440 -166 0
+exit north
+  to 22447
+exit south
+  to 22444
+exit east
+  to 16603
+exit west
+  to 22434
+description
+|Not many mellyrn grow here, and other trees take over instead. Though they are
+|ordinary, broad-leaved trees they seem strangely tall and healthy. A feeling of
+|health seems to rest in this forest, and a tired traveller could find peace and
+|refreshment from the mere atmosphere of these woods.
+|
+
+room mume:12608548
+id 22447
+name The Golden Forest
+fingerprint 0a686cf9f1a2
+area Lorien
+ridable RIDABLE
+sundeath SUNDEATH
+terrain FOREST
+coord 440 -165 0
+exit north
+  to 22448
+  exitflag SPECIAL
+exit south
+  to 22446
+exit east
+  to 22459
+exit west
+  to 22433
+description
+|Here, close to the heart of Lothlorien, you can feel the agelessness of the
+|forest. The tall mellyrn standing all about reach high, striving towards the
+|sky, almost as if trying the reach the stars. Solemn and silent, they only pass
+|on an occasional whisper as the wind carefully rocks the enchanted forest.
+|
+contents
+|A great dark-grey horse stamps restively.
+|
+
+room mume:6107394
+id 22448
+name The Golden Forest
+fingerprint 6902b6dd0a33
+area Lorien
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain FOREST
+coord 440 -164 0
+exit north
+  to 22449
+exit south
+  to 22447
+exit east
+  to 22457
+exit west
+  to 22431
+description
+|The forest stands rather sparse here, allowing for a light and colourful scene,
+|the light passing down through the golden canopy above to spill across the
+|forest floor. The sparkling play of shadow and light creates dancing shapes of
+|green, gold and grey, moving playfully among the tall grey trunks of the
+|towering mellyrn. From within the forest, you can hear the song of nightingales
+|as well as the whispering of the wind through the trees. Just north and west of
+|here, the ground begins to slope gently down towards the river Celebrant, which
+|can just barely be heard through the woods.
+|
+contents
+|A great dark-grey horse stamps restively.
+|
+
+room mume:5428710
+id 22449
+name A Wooded Slope
+fingerprint ce6e05eefee9
+area Lorien
+align GOOD
+ridable RIDABLE
+terrain FOREST
+coord 440 -163 0
+exit north
+  to 22450
+exit south
+  to 22448
+exit east
+  to 22456
+exit west
+  to 21453
+description
+|Sloping downwards towards the beautiful river Celebrant, the bank is still not
+|too steep for the great trees of the enchanted forest. Tall grey mellyrn stand
+|sparsely lined, allowing the sound of the flowing water to travel farther into
+|the woods, where it blends with the soft whisper of the trees and the faint song
+|of hidden nightingales.
+|
+contents
+|A great dark-grey horse stamps restively.
+|
+
+room mume:13007932
+id 22450
+name The Stables
+fingerprint 5ee11c1dfc85
+area Lorien
+align GOOD
+ridable RIDABLE
+terrain FOREST
+coord 440 -162 0
+loadflag MULE
+loadflag PACK_HORSE
+loadflag STABLE
+exit north
+  to 21450
+exit south
+  to 22449
+exit east
+  to 119474
+exit west
+  to 21452
+description
+|A small clearing lies here, open to the sky above and encircled by the densely
+|growing mellyrn of the Golden Wood. The grass of the clearing is lush and of a
+|rich, deep green, though some small patches have been trampled with the hooves
+|of passing animals. In the soft soil, a few old hoofprints can be seen. Just
+|outside the clearing, among the great grey trees, stands a small wooden
+|structure. The small building consists of a roof on wooden pillars and a single
+|wall to shelter the horses from the soft rains that pour down on occasion.
+|
+contents
+|A sturdy pack horse is standing here.
+|A stocky mountain mule is here, waiting to serve.
+|
+
+room mume:4703286
+id 22452
+name In the Vivid Forest
+fingerprint c592ca33b685
+area Lorien
+align GOOD
+ridable RIDABLE
+terrain FOREST
+coord 442 -162 0
+exit north
+  to 21448
+exit south
+  to 22455
+exit east
+  to 22453
+exit west
+  to 119474
+description
+|The air is moist here and filled with the sounds of water flowing gently among
+|the great trunks of the mellyrn. The joyous sound of the rushing Celebrant
+|blends with the song of hidden birds to create a serene background of peace and
+|tranquility.
+|
+
+room mume:1417346
+id 22453
+name Amid the Lush Mallorn Forest
+fingerprint ffb4b1ed3db8
+area the Lorien Surroundings
+align GOOD
+ridable RIDABLE
+terrain FOREST
+coord 443 -162 0
+exit north
+  to 22424
+exit south
+  to 22454
+exit east
+  to 21445
+exit west
+  to 22452
+description
+|The calm waters of the Celebrant form a smooth bend to the north and east,
+|creating a short, rounded peninsula of tree-topped land. Proud mellyrn of
+|unfathomable age are rooted firmly in the soil, surrounded by myriad species of
+|lush, green grass. Here and there long-stemmed flowers sprout from the soft
+|floor, crowned with diamond-shaped petals of pale green and blue.
+|
+contents
+|Several blooms of snow-white and palest green cover the ground.
+|
+
+room mume:8124642
+id 22454
+name Deep in the Golden Forest
+fingerprint e9cbeff3c82d
+area the Lorien Surroundings
+align GOOD
+ridable NOT_RIDABLE
+terrain FOREST
+coord 443 -163 0
+exit north
+  to 22453
+exit south
+  to 17146
+exit east
+  to 22463
+exit west
+  to 22455
+description
+|The mallorn-trees are packed closely together, so that looking up you only see a
+|golden sky of intertwined tree-limbs punctuated by flashes of brilliant silver.
+|In every direction the forest radiates a thousand hues of green and gold.
+|Shadows abound in the west, but no sense of evil radiates from that direction.
+|The breeze carries with it sad melodies of songs unknown or long forgotten.
+|
+contents
+|Delicate golden blooms adorn the ground like a cascade of stars.
+|A nightingale is here, chirping a sweet melody.
+|
+
+room mume:3502541
+id 22455
+name Shadowed Woods
+fingerprint cdc8d171f665
+area Lorien
+align GOOD
+ridable NOT_RIDABLE
+terrain FOREST
+coord 442 -163 0
+exit north
+  to 22452
+exit south
+  to 22458
+exit east
+  to 22454
+exit west
+  to 22456
+description
+|The shadows lie deep amongst the grey trunks of the mellyrn as they stand tall
+|and dense here, dispelling all light before it reaches the forest floor.
+|Nevertheless, the shadows are not hostile as they are a natural part of the
+|woods. You can barely discern shapes moving within them, happily accepting the
+|shade for what it is. Despite the lack of direct sunlight, the undergrowth has
+|grown here thick enough to hinder movement.
+|
+
+room mume:14172021
+id 22456
+name Within the Golden Wood
+fingerprint 0e6b9bafb3fa
+area Lorien
+align GOOD
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain FOREST
+coord 441 -163 0
+exit north
+  to 119474
+exit south
+  to 22457
+exit east
+  to 22455
+exit west
+  to 22449
+description
+|You are surrounded by trees, the towering great mellyrn eternally reaching
+|towards the sky. Immersed in shadow, the forest stands solemn and silent around
+|you. The thick undergrowth hinders any movement. Only an occasional whisper, as
+|a gentle breeze rocks the trees, disturbs the peace of the enchanted wood. No
+|matter which direction you gaze, the forest lies dense, expanding out toward the
+|horizon.
+|
+contents
+|Several blooms of snow-white and palest green cover the ground.
+|
+
+room mume:4425333
+id 22457
+name Amid the Mellyrn
+fingerprint e9bb590f55cf
+area Lorien
+ridable RIDABLE
+sundeath SUNDEATH
+terrain FOREST
+coord 441 -164 0
+exit north
+  to 22456
+  exitflag SPECIAL
+exit south
+  to 22459
+exit east
+  to 22458
+exit west
+  to 22448
+  exitflag SPECIAL
+description
+|The grey trees stand tall here, shrouded in shadow as only few rays of light
+|permeate the dense canopy to create swirling displays of green and yellow. Even
+|so, the shadows are not dark and threatening, but rather grey-green, and provide
+|protection for the smaller creatures wishing to avoid the watchful eye. The soft
+|song of nightingales can be heard from within the deeper reaches of the forest,
+|as well as the soft whisper of the branches swaying gently in the wind.
+|
+
+room mume:7932187
+id 22458
+name Among the Mellyrn
+fingerprint cac1496de499
+area Lorien
+ridable RIDABLE
+sundeath SUNDEATH
+terrain FOREST
+coord 442 -164 0
+exit north
+  to 22455
+  exitflag SPECIAL
+exit south
+  to 22460
+exit east
+  to 17146
+exit west
+  to 22457
+description
+|Standing tall and proud, the grey and golden mellyrn rise high towards the sky,
+|almost as if reaching for the beloved stars of the Galadhrim. The forest is
+|quiet and solemn, disturbed only by the birds singing softly from the cover of
+|the lush green boughs and the soft whispering of the wind as it gently rocks the
+|swaying trees.
+|
+contents
+|Delicate golden blooms adorn the ground like a cascade of stars.
+|
+
+room mume:1582531
+id 22459
+name Golden Wood
+fingerprint 086e61132a43
+area Lorien
+ridable RIDABLE
+sundeath SUNDEATH
+terrain FOREST
+coord 441 -165 0
+exit north
+  to 22457
+exit south
+  to 16603
+exit east
+  to 22460
+exit west
+  to 22447
+description
+|The ancient forest of the enchanted realm of Lothlorien, the Golden Wood, is
+|surrounding you, immersing you in soft shadow and the gentle whispers of the
+|mellyrn. Grey and proud they stand, towering towards the sky as a reminder of
+|the power and beauty dwelling within the forest borders.
+|
+
+room mume:16601975
+id 22460
+name Before the Forest
+fingerprint cf6f61fe4e04
+area Lorien
+ridable RIDABLE
+sundeath SUNDEATH
+terrain FOREST
+coord 442 -165 0
+loadflag HERB
+exit north
+  to 22458
+exit south
+  to 22480
+exit east
+  to 22461
+exit west
+  to 22459
+description
+|You find yourself at the very edge of the Golden Wood. North and west, the grey
+|and golden mellyrn of Lothlorien rise towards the sky as a reminder of the
+|mystery and power residing within. To the east, the forest is of another kind,
+|still ancient and alive, but not of the Golden Wood. Southward the terrain opens
+|up into a grassy plain.
+|
+note
+|Herb: foxglove
+|
+
+room mume:5324491
+id 22461
+name Deep Forest
+fingerprint 9eb9aee2b4ad
+area the Lorien Surroundings
+ridable RIDABLE
+sundeath SUNDEATH
+terrain FOREST
+coord 443 -165 0
+exit north
+  to 17146
+exit south
+  to 22479
+exit east
+  to 22464
+exit west
+  to 22460
+description
+|Beech, oak, and poplar trees grow tall and straight in this forest, many winters
+|having passed since their conception. Nevertheless, the most ancient tree in
+|this woodland appears a mere sapling when compared with the great mallorn-trees
+|that tower above you in the north. The silence here is thick and pervasive, yet
+|these woods do not feel unwatched.
+|
+
+room mume:7226216
+id 22462
+name Mallorn Forest
+fingerprint 03c659916a66
+area the Lorien Surroundings
+ridable RIDABLE
+sundeath SUNDEATH
+terrain FOREST
+coord 444 -164 0
+exit north
+  to 22463
+  exitflag SPECIAL
+exit south
+  to 22464
+exit east
+  to 17150
+exit west
+  to 17146
+description
+|The tall, straight trunks of the mallorn trees are spaced so that each has
+|precisely enough room to spread its golden crown high in the sky. The limbs of
+|these ancient giants are broad and strong, growing off the main trunks at wide,
+|upswept angles. Soft, delicate sounds, like a combination of song and laughter,
+|drift down from the natural ceiling, but the foliage is too dense to discover
+|their origin. The forest floor is soft and grassy; here and there white and pale
+|green flowers with star-shaped petals poke up through the green carpet. In other
+|places, larger, star-shaped blossoms of silver and gold sit upon slender, green
+|stalks.
+|
+
+room mume:4526912
+id 22463
+name Ancient Forest
+fingerprint 05cb66b93605
+area the Lorien Surroundings
+align GOOD
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain FOREST
+coord 444 -163 0
+exit north
+  to 21445
+exit south
+  to 22462
+exit east
+  to 17151
+exit west
+  to 22454
+description
+|The forest is ancient and magical, powerful and fragile at the same time.
+|Smooth, silvery trunks give way to a natural ceiling of gold and grey, suspended
+|upon upswept limbs of considerable girth. In contrast to these sturdy giants,
+|who seem an extension of the very rock of the earth, tiny bell-shaped flowers of
+|myriad pastel colours dance amid a floor of soft, thin-bladed grass. To the
+|north, a lively river splashes noisily between rocky banks, sheltered overhead
+|by the overhanging mallorn limbs.
+|
+
+room mume:5043633
+id 22464
+name Dense and Intertwined Woodland
+fingerprint 8a7c574e5906
+area the Lorien Surroundings
+ridable RIDABLE
+sundeath SUNDEATH
+terrain FOREST
+coord 444 -165 0
+exit north
+  to 22462
+exit south
+  to 22465
+exit east
+  to 17149
+exit west
+  to 22461
+description
+|The vegetation here is thick at all levels of the forest. Near ground level
+|tangled bushes give way to closely packed tree trunks which in turn blossom into
+|a ceiling of intertwined limbs and leaves. Thick woodlands continue to the east
+|and west, while in the south a wide trail begins and winds away into the
+|undergrowth. Most stunning of the surrounding features are the tall,
+|glittery-crowned mallorn-trees which grow in the north, marking the borders of
+|ancient elven Lothlorien. A strange, eerie aura encompasses the golden forest,
+|which seems to shift slightly each time a traveller looks away and then back at
+|it.
+|
+
+room mume:2029772
+id 22465
+name Worn Trail
+fingerprint c7998f240ba2
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 444 -166 0
+exit north
+  to 22464
+exit south
+  to 22466
+  exitflag ROAD
+exit east
+  to 22477
+exit west
+  to 22479
+description
+|This is a definite and much used trail skirting the forest which stands to your
+|east and north. It peters out to the north with many fine trails leading off
+|into the trees in the north and east. Many feet have worn away the grasses a
+|stones throw from the trees. The trail runs south where grass covers the rolling
+|flatlands. The rough lands to the west are sparsely covered and exposed to the
+|elements.
+|
+
+room mume:11612239
+id 22466
+name Worn Trail
+fingerprint b732f6af00ea
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 444 -167 0
+exit north
+  to 22465
+  exitflag ROAD
+exit south
+  to 22467
+  exitflag ROAD
+exit east
+  to 22476
+exit west
+  to 22482
+description
+|Large stones on the trail make progress a little uncomfortable. Tree-roots seem
+|to have broken up the flagstones that used to pave this way. The trail runs
+|north-south with fields to the west and a forest to the east. Light winds make a
+|murmuring sound in the leaves of the trees. The great forest covers the horizon
+|to the north and east.
+|
+
+room mume:4537039
+id 22467
+name Abandoned Camp
+fingerprint 627d3488a9ba
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 444 -168 0
+exit north
+  to 22466
+  exitflag ROAD
+exit south
+  to 22468
+  exitflag ROAD
+exit east
+  to 22478
+exit west
+  to 22483
+description
+|Near the corner of the forest, between the stony trail and the trees, there is a
+|clear circle of worn grass, indicative of a large number of travellers and their
+|mounts that once camped here. The circle is ringed with a dozen blackened fire
+|circles. The edge of the forest is nearest to the northeast and runs in a dark
+|line southeast. A well-defined trail runs north-south. Scant grasslands lie to
+|the west.
+|
+
+room mume:1823394
+id 22468
+name Trail
+fingerprint 0ef1ea8f5e96
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 444 -169 0
+exit north
+  to 22467
+  exitflag ROAD
+exit south
+  to 22469
+  exitflag ROAD
+exit east
+  to 22473
+exit west
+  to 17104
+description
+|Although this was once a well-kept trail, weeds and grasses cover most of the
+|broken flagstones showing that it is now seldom used. The trail runs north-south
+|with grasslands to the west and a forest some distance away to the east. The
+|lands to your south are increasingly wilder and more desolate. The dark grey of
+|the horizon to the north and west shows the vast extent of the forest.
+|
+
+room mume:15488502
+id 22469
+name Trail
+fingerprint b5e97ba0e6f0
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 444 -170 0
+exit north
+  to 22468
+  exitflag ROAD
+exit south
+  to 22470
+  exitflag ROAD
+exit east
+  to 22472
+exit west
+  to 22489
+description
+|The paving stones that once covered this part of the trail have been broken or
+|looted, leaving large potholes. Many of these are now filled with water, making
+|it harder to follow the trail. A few tracks at the side of the trail show that
+|this way still sees some light use. The trail continues north and south. The
+|shadow of a forest rises to the east with bare grasslands to the west. A
+|stagnant smell fills the air.
+|
+
+room mume:5475032
+id 22470
+name Grassy Trail
+fingerprint 4118394bbbc6
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 444 -171 0
+exit north
+  to 22469
+  exitflag ROAD
+exit south
+  to 16952
+  exitflag ROAD
+exit east
+  to 22471
+exit west
+  to 22490
+description
+|Clearly marked by a strip of bright green grass, the trail passes through a
+|small depression. The ground is soft and wet. In places you see small animal
+|tracks in the tall grass leading off to either side of the trail. A grey
+|leafless forest stands a short distance to the east. The air is still, humid and
+|smells of damp grass.
+|
+contents
+|A cute rabbit is here.
+|
+
+room mume:16045485
+id 22471
+name Rough Field
+fingerprint 8d3f15f0baab
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 445 -171 0
+exit north
+  to 22472
+exit south
+  to 16783
+exit east
+  to 16779
+exit west
+  to 22470
+description
+|This stretch of grass to the west of the large forest is pocked with molehills
+|and rabbit holes. Near the forest edge the activity of these small animals has
+|exposed the roots of the trees. The soil is iron-brown and gradually darkens to
+|the south. A north-south trail is clearly visible just to the west. The odd
+|noise of a small bird or animal can be heard near the tree line.
+|
+contents
+|Prickly, white-stemmed plants, with blue flower heads grow in abundance.
+|A toad is standing here.
+|A black crow flies low to the ground here, looking for carrion to eat.
+|
+
+room mume:6576058
+id 22472
+name Small Cairn by the Trail
+fingerprint 9ea5e0c27418
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 445 -170 0
+exit north
+  to 22473
+exit south
+  to 22471
+exit east
+  to 16778
+exit west
+  to 22469
+description
+|A few broken flagstones have been piled up here to stand a few inches higher
+|than the long grasses which are the dominant vegetation in this terrain. A few
+|rough marks have been scratched into the top stone, but they have been weathered
+|to such an extent that they have no meaning to you. A trail lies about twenty
+|paces to your west and the dark outline of a forest is visible to your east.
+|
+contents
+|A large shrub grows here, its branches loosely spreading.
+|
+
+room mume:2961805
+id 22473
+name Rough Grasses
+fingerprint bc3d71d6b00f
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 445 -169 0
+exit north
+  to 22478
+exit south
+  to 22472
+exit east
+  to 16777
+exit west
+  to 22468
+description
+|The ground here is untrodden. Several different types of long grasses are mixed
+|together, with the odd small flower struggling to survive in the poor soil. The
+|forest stands silently to the east like a shadow on a winter afternoon. To the
+|west you can make out a trail running north-south.
+|
+
+room mume:7210610
+id 22474
+name Dense Forest
+fingerprint eb910f2384a0
+area the Lorien Surroundings
+ridable RIDABLE
+sundeath SUNDEATH
+terrain FOREST
+coord 446 -168 0
+exit north
+  to 22475
+exit south
+  to 16777
+exit east
+  to 16773
+exit west
+  to 22478
+description
+|The edge of the forest can be seen to the west and south. Here the trees stand
+|quite closely, yet the woods remain light and airy. Animals and birds can be
+|heard rustling in the underbrush, darting among the branches and calling to each
+|other, perhaps alarmed by your presence. A light, warm breeze moves the branches
+|of the trees.
+|
+
+room mume:13857375
+id 22475
+name Green Forest
+fingerprint f37a6023977d
+area the Lorien Surroundings
+ridable RIDABLE
+sundeath SUNDEATH
+terrain FOREST
+coord 446 -167 0
+exit north
+  to 16608
+exit south
+  to 22474
+exit east
+  to 16774
+exit west
+  to 22476
+description
+|Green mosses and lichens cover the trunks of the living trees in this part of
+|the forest. Springing from under the tree-roots, a small stream tumbles down a
+|tree-lined crag. The small waterfall creates a constant spray, keeping the air
+|damp. The rivulet meanders eastwards where it descends a low slope. Little other
+|sounds can be heard over the noise of the water.
+|
+contents
+|A fierce boar is here, making grunting noises.
+|A fallow deer is grazing peacefully here.
+|
+
+room mume:14328984
+id 22476
+name Woodland
+fingerprint d05a2373c58e
+area the Lorien Surroundings
+ridable RIDABLE
+sundeath SUNDEATH
+terrain FOREST
+coord 445 -167 0
+exit north
+  to 22477
+exit south
+  to 22478
+exit east
+  to 22475
+exit west
+  to 22466
+description
+|This is the very edge of the woodland. The forest here is green and cool. A
+|light breeze rustles in the leaves above, where small birds sing their
+|springtime songs. To the north and east the trees get thicker. To the west and
+|south the forest ends giving way to grasslands. A variety of small trails and
+|animal tracks disappear into the trees but end as abruptly as they start.
+|
+
+room mume:9625580
+id 22477
+name Thick Woods
+fingerprint 2fc4a7a3b66a
+area the Lorien Surroundings
+ridable RIDABLE
+sundeath SUNDEATH
+terrain FOREST
+coord 445 -166 0
+exit north
+  to 17149
+exit south
+  to 22476
+exit east
+  to 16608
+exit west
+  to 22465
+description
+|The trees stand shoulder to shoulder like guards; perhaps they will not let
+|anything evil pass. There is a distinct feel of springtime here. New growth and
+|bright green leaves on the trees are testament to that. You feel a light breeze
+|from the grasslands to the west. In the distance you hear what could be laughter
+|or perhaps just the trickling of water.
+|
+
+room mume:33397
+id 22478
+name At the Edge of a Camp
+fingerprint c75c06ef7858
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 445 -168 0
+exit north
+  to 22476
+exit south
+  to 22473
+exit east
+  to 22474
+exit west
+  to 22467
+description
+|A clear circle of worn grass lies between you and a trail to the west. Next to
+|you a small circle of ashes ringed with stones the size of a man's hand marks
+|the edge of the camp. Although the camp appears long deserted, a few broken
+|pots, camp wear and animal droppings give you some clue of the nature of those
+|who passed. The forest stands proudly to the north and east. The whispering of
+|the leaves is reassuring in this otherwise silent place.
+|
+
+room mume:158649
+id 22479
+name Rough Plains
+fingerprint 59a503bc39af
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 443 -166 0
+exit north
+  to 22461
+exit south
+  to 22482
+exit east
+  to 22465
+exit west
+  to 22480
+description
+|The bushes in the plains to the west give way to poorly covered grassland. The
+|soil is sandy, rocky in places, and unable to sustain more than a few hardy
+|grasses. You are very exposed here and would perhaps be safer on the edge of the
+|forest that lies close to the north and continues on to the east and west. The
+|air is dry, relatively warm and carries the smell of the woodlands.
+|
+contents
+|A large rabbit looks peacefully at you, ready to dart away.
+|
+
+room mume:12548035
+id 22480
+name Level Grasslands
+fingerprint f3674b1124b9
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 442 -166 0
+exit north
+  to 22460
+exit south
+  to 22481
+exit east
+  to 22479
+exit west
+  to 16603
+description
+|Flat and quite featureless, the grass-carpeted plains continue. There seems to
+|be little evidence of any other inhabitants; the surrounding ground bears no
+|signs of any permanent dwellings of the local wildlife. The edge of the Golden
+|Wood rises to the north, its heady scent already tingling the air here.
+|
+
+room mume:15939301
+id 22481
+name Level Grasslands
+fingerprint aaa22774851f
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 442 -167 0
+exit north
+  to 22480
+exit south
+  to 22484
+exit east
+  to 22482
+exit west
+  to 22445
+description
+|The grasslands begin to thin out slightly here, leading into more barren areas
+|to the east. The land is flat in all directions, and mostly featureless save for
+|a few patches of stunted grass and bushes that are more bramble than leaf. The
+|wind carries a hint of the Golden Wood as it wafts lazily from the northwest.
+|
+
+room mume:8475849
+id 22482
+name Sparse Plains
+fingerprint 0070db8b9e33
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 443 -167 0
+exit north
+  to 22479
+exit south
+  to 22483
+exit east
+  to 22466
+exit west
+  to 22481
+description
+|Rocks, stones, poor soil, eroding winds and lack of water have combined to make
+|these lands bare and devoid of vegetation save a few tufts of hardy grass. When
+|the wind strengthens it picks up grit and sand making travel uncomfortable. To
+|the east you can see a well defined trail running along the edge of a large
+|forest. The landscape in other directions is unremarkable with only an odd tree,
+|outcrop of rocks or bush to break up its monotony.
+|
+contents
+|The corpse of a boar is lying here.
+|Prickly, white-stemmed plants, with blue flower heads grow in abundance.
+|A rock lizard is here, motionless as it observes you.
+|
+
+room mume:4549854
+id 22483
+name Scrubland
+fingerprint 115ec8602371
+area the Lorien Surroundings
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain BRUSH
+coord 443 -168 0
+exit north
+  to 22482
+exit south
+  to 17104
+exit east
+  to 22467
+exit west
+  to 22484
+description
+|Thorny bushes and thistles cover much of the flat ground here. The brambles
+|snatch at your clothes and skin. These plants provide cover for a variety of
+|small animals and shelter you from any would be pursuers. There are some dark
+|berries on the brambles.
+|
+
+room mume:6194716
+id 22484
+name Bushy Plains
+fingerprint e406ddb5a0d1
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 442 -168 0
+exit north
+  to 22481
+exit south
+  to 22486
+exit east
+  to 22483
+exit west
+  to 17109
+description
+|These plains consist mostly of low, light shrubbery growing in clumps among the
+|coarse grass. The soil is barren and not very fertile, yet some bushes seem to
+|thrive here. Occasionally something can be seen rustling in the bushes farther
+|away; perhaps a rabbit or another small animal. The scrubland continues
+|eastwards.
+|
+contents
+|A field vole has frozen to the spot, sensitive to your presence.
+|
+
+room mume:8806195
+id 22485
+name Grassy Plains
+fingerprint 0fe7c017e214
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 441 -169 0
+exit north
+  to 17109
+exit south
+  to 22487
+exit east
+  to 22486
+exit west
+  to 22442
+description
+|The shrubbery in the northeast gives way to the low grass which carpets this
+|level and monotonous landscape. To the south some old ruins rise above the
+|grasslands, and in the distant northwest a dark line can be seen on the horizon;
+|the eaves of the Golden Wood of Lothlorien.
+|
+
+room mume:10777258
+id 22486
+name Bushes by the Path
+fingerprint 2893f190739d
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 442 -169 0
+exit north
+  to 22484
+exit south
+  to 22488
+exit east
+  to 17104
+exit west
+  to 22485
+description
+|Bushes dominate this mostly barren landscape. Light shrubbery grows everywhere,
+|but does not make travelling difficult. The bushes are of a low and tangled kind
+|and seem to tolerate the dry climate fairly well. Some tough grasses seem to
+|thrive in more densely populated areas of brush. The scrubland continues to the
+|north and east, and an old path lies to the south.
+|
+contents
+|A swallow flies high above the ground.
+|
+
+room mume:4791736
+id 22487
+name Grassy Ruins
+fingerprint f60b7d541201
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 441 -170 0
+exit north
+  to 22485
+exit south
+  to 22492
+exit east
+  to 22488
+exit west
+  to 22441
+description
+|A path once ran through this area, but it is now very faint and almost
+|unmarkable. Foundations of an old building lie about; big blocks of stone lie
+|scattered around, and grass now covers everything. Among the overgrown ruins lie
+|pieces of metal and other debris. The destruction of this area must have been
+|violent indeed.
+|
+
+room mume:14502161
+id 22488
+name An Old Path
+fingerprint b2c0da7dcd38
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 442 -170 0
+exit north
+  to 22486
+exit south
+  to 22491
+exit east
+  to 22489
+exit west
+  to 22487
+description
+|The old path, faint but still discernible, runs east-west through the
+|wilderness. Here it is now little more than an animal track, and is probably
+|very seldom trodden, yet it appears that it once served many a traveller. Plains
+|lie in all directions, and to the north, the Golden Wood can be spied in the
+|distance.
+|
+contents
+|A snake slithers towards you.
+|
+
+room mume:4765429
+id 22489
+name Dry Plains
+fingerprint 7fef6b524fb4
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 443 -170 0
+exit north
+  to 17104
+exit south
+  to 22490
+exit east
+  to 22469
+exit west
+  to 22488
+description
+|The bushes and brambles to the north gradually peter out as the soil gets poorer
+|and dryer. Small clumps of yellowing grass cling together, barely surviving the
+|wind due to their long roots. There are many large patches of bare earth and
+|stones where nothing grows. A few burrows show that some small animals manage to
+|live here. To the east you pick out a trail in the plains, and far beyond it
+|lies the shadow of a large forest.
+|
+contents
+|A large rabbit looks peacefully at you, ready to dart away.
+|A cute rabbit is here.
+|A black crow flies low to the ground here, looking for carrion to eat.
+|
+
+room mume:7417324
+id 22490
+name Cracked Earth
+fingerprint f3314ba12f61
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 443 -171 0
+exit north
+  to 22489
+exit south
+  to 16953
+exit east
+  to 22470
+exit west
+  to 22491
+description
+|The ground in these bare lands seems to suffer from extremes of weather and
+|bears little or no vegetation. The soil is baked hard with gaping cracks which
+|would be an ideal refuge for small animals or insects. The bleached skeleton of
+|a large animal, perhaps a horse, lies here. The lands to the north and west are
+|unremarkable. The only feature to the east is a green trail cutting through the
+|dryer grasses that cover the surrounding plains. The fields to the south show
+|signs of habitation.
+|
+
+room mume:15633325
+id 22491
+name Ruined Fields
+fingerprint 6a6c1cdc317b
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 442 -171 0
+exit north
+  to 22488
+exit south
+  to 16954
+exit east
+  to 22490
+exit west
+  to 22492
+description
+|Rough, rocky debris is now the only thing present on this bleak valley edge
+|which once used to be fertile, arable land, most likely the property of some
+|farm. This slope has been left without tending for many years, and its bare
+|brown and yellow soil allows little vegetation to grow.
+|
+contents
+|A field vole has frozen to the spot, sensitive to your presence.
+|
+
+room mume:8669243
+id 22492
+name Ruined Fields
+fingerprint d4e625fa758f
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FIELD
+coord 441 -171 0
+exit north
+  to 22487
+exit south
+  to 16955
+exit east
+  to 22491
+exit west
+  to 22440
+description
+|Once perhaps a fertile field or a green pasture this area is now a barren, rocky
+|slope, growing just about nothing. The ground slopes downward slightly to the
+|west, forming a small valley in the distance. Large boulders and stones lie
+|about; some of them look as though they were once part of a man-made structure,
+|perhaps a quarry or corral. A broken shield lies among the rocky debris.
+|
+
+room mume:9103753
+id 22493
+name Atop a Flet
+fingerprint d542a20a5289
+area Lorien
+ridable NOT_RIDABLE
+terrain FOREST
+coord 414 -154 0
+loadflag FOOD
+exit down
+  to 21518
+  exitflag CLIMB
+description
+|Ascent of the thin yet strong rope ladder affords access to one of the many
+|flets, or talans in the elvish tongue, that populate the forest of Lothlorien.
+|This flet seems to be used primarily for storage. It is made of the strongest
+|wood, smoothly polished by countless footsteps. You can see a bridge over the
+|stream to the north, and the stepping stones over the stream to the east.
+|
+contents
+|A sturdy crate made of nailed wooden planks sits on the floor.
+|An elf of the Galadhrim is walking around here.
+|
+
+room mume:2401953
+id 22494
+name A Lonely Flet
+fingerprint 4cbef01ffa88
+area Lorien
+terrain FOREST
+coord 422 -158 1
+loadflag ARMOUR
+exit down
+  to 21592
+  exitflag CLIMB
+description
+|This oddly-shaped flet placed within the confines of a particularly sprawling
+|mallorn tree is the home of an elven family. Fresh flowers are strewn on the
+|floor. A stunning tablecloth of intricate elven weave covers a square knee-high
+|table in the corner. A ladder is secured on one side of the flet and a length of
+|elven rope on another, ending in a swing.
+|
+contents
+|A small oaken table has been set here.
+|On the table, there is a chunk of salt, a flagon, a pan and a water skin.
+|A finely crafted crystal lamp is hanging from a tree branch.
+|A large encrusted cedar chest is standing here.
+|Sarion is sitting here.
+|A graceful golden-haired elven lady is standing here, rocking on her heels.
+|
+
+room mume:5110486
+id 22495
+name A White Stone Road
+fingerprint d0b51dc044d0
+area Lorien
+terrain ROAD
+coord 440 -156 0
+exit north
+  to 21801
+  exitflag ROAD
+exit south
+  to 21829
+exit west
+  to 21828
+  exitflag ROAD
+description
+|Completing its graceful arc, the paved stone road passes below the high green
+|wall that encircles the bright city of the Galadhrim. Carefully laid, the white
+|polished stones gleam and shine as they reflect every ray of light that drops on
+|them, creating a dazzling pattern of light and movement.
+|
+contents
+|A pack horse (Rood) is standing here, ridden by you.
+|
+
+room mume:8443220
+id 22496
+name A White Flet
+fingerprint 0d928e014a63
+area Lorien
+terrain FOREST
+coord 435 -156 1
+exit south
+  to 22497
+exit down
+  to 21806
+description
+|Steadily anchored among the branches of this great mallorn, the large wooden
+|flet has been painted white by its inhabitants. Bordered by a low railing, the
+|platform is large enough for a few families. A large round table stands in the
+|middle. A few sleeping mats lie on the floor and a few benches stand along the
+|edges of this spartanly furnished home of the Galadhrim.
+|
+
+room mume:10976893
+id 22497
+name A Large Flet
+fingerprint 89f7b71f5fbf
+area Lorien
+ridable NOT_RIDABLE
+terrain FOREST
+coord 435 -157 1
+exit north
+  to 22496
+exit down
+  to 21807
+description
+|This large wooden platform rests firmly among the branches of a great mallorn.
+|It is bordered by a low wooden railing, painted in gold and green flowing in
+|intricate patterns. The platform is covered by sleeping mats and wooden benches.
+|At the trunk of the tree there is a white ladder running down to the ground
+|level.
+|
+
+room mume:6496201
+id 22498
+name An Exposed Talan
+fingerprint 04bd144f3318
+area Lorien
+terrain FOREST
+coord 427 -162 1
+loadflag ARMOUR
+exit down
+  to 21643
+  exitflag CLIMB
+description
+|This square flet with level floor made of pale polished wood is wedged
+|precariously among the bare silver branches of a mallorn tree. Its surface is
+|open to sun and wind. A bundle of mesh ladder, heaped in its south-western
+|corner, looks like the only way in or out of here. The magnificent view over the
+|rooftop of the Golden Wood is breathtaking, but no detail can be ascertained of
+|anything moving below its thick protective cover.
+|
+contents
+|A brass lantern has been set on the ground.
+|A finely crafted crystal lamp is hanging from a tree branch.
+|A large encrusted cedar chest is standing here.
+|
+
+room mume:9943851
+id 22511
+name Thin Forest
+fingerprint 52bcd72f1ac7
+area the Lorien Surroundings
+sundeath SUNDEATH
+terrain FOREST
+coord 448 -157 0
+exit north
+  to 22512
+exit south
+  to 21782
+exit east
+  to 21781
+exit west
+  to 21442
+description
+|The tree-trunks in this riverside woodland are thin and well-spaced, so that
+|visibility is significant in every direction. Looking towards the sky reveals a
+|season-dependent tapestry of green, red or brown leaves crossed with greyish
+|white branches, set upon a distant background of blue, grey or black. The swift
+|waters of the Anduin curve around from north to west, gliding past the forest
+|which lies just above water level. Scattered among the trees, and along the
+|river, lie pieces of wood, telling a tale of ancient days.
+|
+
+room mume:5206156
+id 22512
+name On the Anduin
+fingerprint 214d24d86bab
+area the Lorien Surroundings
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain WATER
+coord 448 -156 0
+exit north
+  to 96404
+exit south
+  to 22511
+exit east
+  to 21733
+exit west
+  to 21443
+  exitflag FLOW
+description
+|The river here is wide and deep, although small white caps visible to the west
+|indicate that the current picks up speed in that direction. To the east and
+|south grassy riverbanks give way to a thin forest of birch and poplar that lies
+|only slightly above water level. Far to the west, across the mighty Anduin, the
+|ground rises higher and the forest becomes more dense.
+|
+
+room mume:15418117
+id 22522
+name On the Wall
+fingerprint 4c3818d71f8b
+area Lorien
+terrain CITY
+coord 419 -144 0
+loadflag TOWER
+exit north
+  to 22523
+  exitflag ROAD
+exit down
+  to 21968
+description
+|A marvellous view opens from the top of the green and broad wall. Circling the
+|city, the broad and high defensive line can be easily defended against any foe
+|that has managed to reach the capital of Lothlorien. The vast forest, reaching
+|towards the hazy horizon, lies at your feet seemingly within your reach. Even
+|closer by, the encircling stone road runs in a perfect semi-circle just outside
+|the deep fosse that lies at the foot of the wall.
+|
+contents
+|An arrow rack stands upright in the corner.
+|Standing in the rack are two ash arrows.
+|
+
+room mume:3345983
+id 22523
+name Western Wall
+fingerprint 632534ea4dec
+area Lorien
+terrain CITY
+coord 419 -143 0
+loadflag TOWER
+exit north
+  to 22524
+  exitflag ROAD
+exit south
+  to 22522
+  exitflag ROAD
+description
+|Curving slightly, the wall here faces almost due west giving one a nice if not
+|to say a splendid view of the white stone road that encircles the city. Just
+|outside a deep shadowed fosse lies the perfect semi-circle of carefully placed
+|white stones as a border between the city and the forest. The tall trees
+|standing to the side of the road seem content with their place as the road runs
+|undisturbed and unmarked by the forces of nature.
+|
+contents
+|An elven archer dressed in green is here, watching the forest.
+|
+
+room mume:15083015
+id 22524
+name Western Wall
+fingerprint 53a7fdbb11d8
+area Lorien
+terrain CITY
+coord 419 -142 0
+loadflag TOWER
+exit north
+  to 22525
+  exitflag ROAD
+exit south
+  to 22523
+  exitflag ROAD
+description
+|High and broad, this strong wall gives ample room for several archers to hold
+|here a defensive position. Facing almost due west, one could see what moves
+|below on the white stone road that encircles the city or, for that matter,
+|anything that comes out of the vast forest.
+|
+
+room mume:12284345
+id 22525
+name Western Wall
+fingerprint 9248bb4db98b
+area Lorien
+terrain CITY
+coord 419 -141 0
+exit south
+  to 22524
+  exitflag ROAD
+description
+|Positioned on the great defensive walls of the fair city of Caras Galadhon, you
+|find yourself high above the ground, thus having an excellent view. Large
+|crenellations are placed along the wall, crafted in such a way as to blend in
+|with the wall and the surrounding greenery, and allowing a defender safely to
+|fire his arrows at an incoming foe. Below lies the deep fosse in permanent dusk.
+|Farther out, the white stone road encircles the city and beyond it the vast
+|expanse of the golden forest stretches out endlessly.
+|
+contents
+|An arrow rack stands upright in the corner.
+|Standing in the rack are five ash arrows.
+|An elven archer dressed in green is here, watching the forest.
+|
+
+room mume:14727413
+id 22526
+name A Tranquil Glade
+fingerprint b08306f5fe7c
+area Lorien
+terrain FOREST
+coord 420 -143 0
+loadflag WATER
+exit east
+  to 22013
+description
+|The small clearing close to the side of the path lies quiet and tranquil just
+|below the great green city wall. Surrounded by tall trees, it cannot be easily
+|found unless one knows the way around. When the light of the skies shines down
+|upon the grass on the western slope of the hill, a dazzling display of shadows
+|dances over the greenery to the tune of singing birds.
+|
+contents
+|A placid pond is here, inviting you to take a refreshing drink.
+|A finely crafted crystal lamp is hanging from a tree branch.
+|A sturdy trained horse is standing here.
+|
+
+room mume:689314
+id 22527
+name The Golden Forest
+fingerprint 208e37d11b93
+area Lorien
+terrain FOREST
+coord 420 -142 0
+exit north
+  to 21978
+exit east
+  to 22014
+description
+|By the foot of the western slope, the wall surrounding the city towers high
+|above you, only to be challenged by the tall mellyrn standing nearby. The trees
+|grow densely here, undisturbed by will of elves. A short distance to the north
+|the forest opens up where a small but carefully nurtured orchard thrives in the
+|rich soil.
+|
+
+room mume:14360365
+id 22528
+name Flet of the Bards
+fingerprint b5f1f092825a
+area Lorien
+ridable NOT_RIDABLE
+terrain FOREST
+coord 427 -145 0
+mobflag MAGE_GUILD
+exit up
+  to 22529
+  exitflag CLIMB
+exit down
+  to 21974
+  exitflag CLIMB
+description
+|A soft bed and walls hung with instruments are what first meets one's eye.
+|Taking a closer look reveals several adornments along the walls and a littered
+|table in a corner. The soft winds blowing through the forest create faint yet
+|audible harmonies as they sweep through the room, touching every instrument.
+|Sparkling softly as they move, the instruments reflect the light of a small
+|silver lamp hanging from a branch. A narrow ladder reaches higher up into the
+|tree, to let the bards watch the sky and the stars.
+|
+contents
+|A large bulletin board, entitled "Mages' Guild", is mounted here.
+|A finely crafted crystal lamp is hanging from a tree branch.
+|
+
+room mume:7194745
+id 22529
+name High in the Tree
+fingerprint 98f73dcaa38c
+area Lorien
+ridable NOT_RIDABLE
+terrain FOREST
+coord 428 -145 0
+exit down
+  to 22528
+  exitflag CLIMB
+description
+|This proud mallorn stands higher than most of the trees that surround it. As you
+|look out over the golden forest of Lothlorien, your gaze is met by an endless
+|expanse of proud mellyrn, reaching as far as the eye can see.
+|
+
+room mume:14236101
+id 22531
+name In the Shadow of a Bridge
+fingerprint 89fb1ae13bfb
+area Lorien
+terrain WATER
+coord 424 -144 -1
+exit north
+  to 21973
+exit south
+  to 21959
+description
+|In daytime, shadows are cast here and dispelled, never keeping the same shape
+|for more than a few seconds as the bridge sparkles and sends light shimmering
+|across the water surface. Although in a permanent state of dusk, the shadows
+|below the bridge are friendly and joyful, never hostile. The quiet trickle of
+|the stream creates a soothing background as the arch of the bridge enhances and
+|magnifies the sounds of the lively water.
+|
+
+room mume:900065
+id 22559
+name Part Way up the Misty Mountains
+fingerprint 5db3b96c9e76
+area the Misty Mountains
+terrain MOUNTAINS
+coord 428 -58 0
+exit up
+  to 7823
+description
+|You are only able to get part way down the side of the mountain. You can go no
+|further because the terrain has become impossible to pass. The Misty Mountains
+|are east of here, but you can see no way to get to them. The only way out of
+|here is back up into the untamed mountains you just came from.
+|
+contents
+|A furry, striped raccoon is here, nosing around for some berries or roots.
+|
+
+room mume:1039004
+id 22574
+name In a Tree
+fingerprint d60c8301bbfe
+area the Misty Mountains
+light DARK
+sundeath NO_SUNDEATH
+terrain FOREST
+coord 471 -59 1
+exit north
+  to 8378
+exit south
+  to 8403
+exit east
+  to 8393
+exit west
+  to 8391
+exit down
+  to 8392
+description
+|A high tree overlooking the dark landscape southeast and southwest. North it
+|brightens up a little where a small river calmly flows eastwards. Further north
+|large conifers builds up another dark forest from where strange sounds reach
+|this place now and then.
+|
+
+room mume:9500672
+id 22606
+name The Red Deer Cemetery
+fingerprint cccbae58ed24
+area the Northern Anduin Vale
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 503 -64 0
+mobflag QUEST_MOB
+exit east
+  to 9586
+  exitflag DOOR
+description
+|Concealed behind the impenetrable veil of the thick, grassy wall, a wide, deep
+|cavern goes into the gritty rock of the embankment. Even at the entrance light
+|is extremely dim, as only a few scarce rays manage to get through the grass
+|hedge. But their tenuous light is enough to make a myriad of tiny glimmering
+|points shine on the rock surface, and, on the dark, vaulted ceiling, they
+|resemble the starry sky. Further inside, shadows crowd and darkness becomes
+|total. Hundreds upon hundreds of deer skeletons lie scattered on the ground, for
+|this is the secret place where they come to die, and thus they have done for
+|countless generations.
+|
+contents
+|The corpse of a large red deer is lying here.
+|
+
+room mume:15551599
+id 22607
+name Inside the Shelter
+fingerprint 7b4beae79aa1
+area the Northern Anduin Vale
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 496 -60 1
+exit down
+  to 9655
+description
+|The atmosphere inside the building is cold and very humid, but at least its four
+|walls and ceiling protect from the sometimes icy wind and the rain. Opposite the
+|entrance, a ramshackle table constitutes the only furniture. Small dark marks
+|here and there reveal the existence of leaks in the roof, that, for the rest,
+|appears to be in a reasonably good condition. In the most sheltered corner, a
+|little circle of tiny stones, together with the soot- covered walls, and,
+|mainly, the ash-coloured floor, make it clear that it would be the perfect spot
+|to light a fire.
+|
+
+room mume:13606909
+id 22608
+name An Earthy Cave under the Hill
+fingerprint 6b195dfb9e16
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 497 -59 -1
+mobflag AGGRESSIVE_MOB
+exit up
+  doorname earthywall
+  to 103764
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|A wide, serpentine tunnel makes its way down into the heart of the hill, and
+|opens suddenly into a cavern, whose size is difficult to guess in the shadows.
+|The cave ceiling appears to be irregular, but it seems somewhat higher near the
+|middle, like some sort of a natural vault. The walls are made out of
+|coarse-grained, dark, damp earth, and they show sign of many several-inch-deep
+|scratches. On the other hand, small pools and black stains dot the ground here
+|and there, obviously due to the filtering water. But the atmosphere remains
+|always fresh, sheltered by many feet of rock and earth.
+|
+contents
+|A brown bear is sleeping here.
+|A brown bear is sleeping here.
+|A brown bear is sleeping here.
+|A mighty brown bear is sleeping here.
+|
+
+room mume:2341534
+id 22617
+name A Wholesome Cave inside the Carrock
+fingerprint 06277b35bf93
+area the Northern Anduin Vale
+terrain CAVERN
+coord 494 -58 1
+exit east
+  to 9601
+description
+|The cave appears to have been carved out of the same rock that runs underneath
+|the waters of the mighty Anduin, be it by the hand of man or by the force of
+|nature. The surface of the walls is rough, and blackened with ash, most probably
+|from the torchlight and campfires of previous travellers. In here, one could
+|rest on the pebbled surface of the ground, shielded from the outside, in
+|relative comfort.
+|
+
+room mume:1162353
+id 22618
+name Up in a Tree
+fingerprint fc466c423089
+area the Northern Anduin Vale
+terrain INDOORS
+coord 501 -50 1
+exit down
+  to 10167
+  exitflag DOOR
+description
+|Climbing up the large branches of this gigantic tree, a wide view opens up.
+|Thick green leaves rustle in the wind, giving shade from the sun and helping to
+|hide from an enemy. The smell of wood and greenery, mixed with passing breezes,
+|floats everywhere. To the far west, a silvery-grey form is visible, moving like
+|a snake between the surrounding fields - the mighty river of Anduin. To the
+|northwest, a grassy mound lies about, higher than the land surrounding it. To
+|the south, fertile meadows have taken root, blooming with countless little
+|flowers at the summertime.
+|
+
+room mume:8534102
+id 22622
+name Exposed Roots
+fingerprint c3173bb70c0c
+area the Northern Anduin Vale
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 514 -42 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 9904
+  exitflag DOOR
+description
+|Mouldy odours of dank moist soil fill this darkened grotto. The footing here is
+|slippery black mud with lumpy clots of dirt. Long tree roots drape like thick
+|netting from the cavern's ceiling and re-enter the wet soil below.
+|
+contents
+|A giant slug is here, oozing around.
+|
+
+room mume:7997248
+id 22633
+name Dark Hole
+fingerprint 8521ee08a03c
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 510 -44 -1
+mobflag AGGRESSIVE_MOB
+exit up
+  to 9899
+  exitflag DOOR
+description
+|Soft freshly dug soil is loosely piled around this dark animal den. The cavern
+|is rather wide although the squat clod ceiling of roots, loam and sharp stones
+|makes the space seem cramped. Bits of bone and rotten remains are strewn about
+|causing a rank odour to hang heavily in the air.
+|
+contents
+|A patch of moss grows here on a wet, flat stone.
+|A snake slithers towards you.
+|A snake slithers towards you.
+|A large brown snake with black patches is coiled here.
+|A large brown snake with black patches is coiled here.
+|A snake slithers towards you.
+|A snake slithers towards you.
+|A black snake, with red markings, is lying here.
+|
+
+room mume:9531566
+id 22635
+name Crawl Space
+fingerprint 7afb5dfda4fa
+area the Northern Anduin Vale
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 516 -38 0
+loadflag TREASURE
+exit up
+  to 10360
+  exitflag DOOR
+description
+|A cramped burrow adds needed storage space for the hut above. Simple beechwood
+|shelves line the compacted dirt walls in this tiny root cellar. The cool dark
+|confines are right for storing cool weather vegetables and other foodstuffs.
+|
+contents
+|A large sack containing pepper lies on the ground.
+|An old and rickety wooden chest stands in a forgotten corner.
+|
+
+room mume:6526562
+id 22636
+name Underground Wolf Den
+fingerprint 633011279acb
+area the Northern Anduin Vale
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 501 -51 -1
+mobflag AGGRESSIVE_MOB
+exit up
+  to 10114
+  exitflag DOOR
+description
+|This den lies dark and humid, unseen from the eye of the outside world. The cave
+|walls are rough, some rocky niches pointing out of it, damaging the careless
+|traveller and snagging their clothing. As the humidity is high, water drips down
+|from the cracks in the cave ceiling, making the ground underfoot a soggy mass of
+|mud and feces. Additional light seeps in during daytime, through the plant roots
+|that have forced their way in from the deep dirt and stone above.
+|
+contents
+|A wolf cub happily plays here.
+|A wolf cub happily plays here.
+|A wolf cub happily plays here.
+|A wolf cub happily plays here.
+|The mother wolf stands here, protecting her young cubs.
+|The mother wolf stands here, protecting her young cubs.
+|
+
+room mume:379547
+id 22647
+name At the Top of a Tall Larch
+fingerprint 63a75616baeb
+area the Northern Anduin Vale
+sundeath SUNDEATH
+terrain FOREST
+coord 473 -61 1
+exit down
+  to 8399
+  exitflag CLIMB
+description
+|Large sturdy branches form the base of this great larch that is perfectly shaped
+|like an enormous evergreen tree. It quite possibly serves as a shelter for those
+|hiding from ferocious animals, or as a temporary lodging in the forest. The
+|hungry sounds of what might be wolves can be heard close by.
+|
+
+room mume:6833891
+id 22650
+name On Top of the Huge Rock
+fingerprint 2cceeecbae7c
+area the Northern Anduin Vale
+sundeath SUNDEATH
+terrain MOUNTAINS
+coord 478 -66 1
+loadflag TOWER
+exit down
+  to 9108
+  exitflag CLIMB
+description
+|A wide vista opens up for a person on this tall rock, making it possible for
+|many to see the river Anduin flowing peacefully in the far east. The sides of
+|the rock are sheer except the western edge where descent seems possible. The
+|surface of the rock is covered with the excrement of birds.
+|
+
+room mume:15636655
+id 22735
+name In a Tree
+fingerprint 41016db2d1aa
+area the Misty Mountains
+sundeath NO_SUNDEATH
+terrain FOREST
+coord 468 -60 1
+mobflag AGGRESSIVE_MOB
+exit north
+  to 8428
+exit south
+  to 8426
+exit east
+  to 8366
+exit west
+  to 8419
+exit down
+  to 8425
+description
+|You are standing on a thick branch. The thick mass of leaves blocks the sun out.
+|Far to the north is a small stream, to the east a road and beyond it a very dark
+|forest. The landscape to the south is not versatile, rocks and stones are
+|dominating. To the west there is a very steep mountain. Crunch... you stepped on
+|a little bone. Who uses the branch as a dining table?
+|
+contents
+|A tree-snake lies wrapped around one of the tree branches.
+|A tree-snake lies wrapped around one of the tree branches.
+|

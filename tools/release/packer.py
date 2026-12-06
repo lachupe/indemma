@@ -2,7 +2,7 @@
 """Splits one full Godot export into the release's packs and writes their manifest (FEAT.418, ADR 0177).
 
     python3 tools/release/packer.py --pck FULL.pck --out DIR --platform linux.x86_64 --engine FILE [--engine FILE..]
-        [--launcher launcher.pck] [--map MAP.xml] [--previous OLD/packs/manifest.json] [--date YYYY.MM.DD] [--release NAME]
+        [--launcher launcher.pck] [--map SEED] [--previous OLD/packs/manifest.json] [--date YYYY.MM.DD] [--release NAME]
 
 One export of the whole project (tools/release/build.sh) gives one .pck that is known to start. This reads its
 directory and gives every file to the pack tools/release/packs.json names for its source: an imported file's `.import`
@@ -10,7 +10,6 @@ and the files under .godot/imported it names go with the source, a converted res
 .godot/exported it names likewise, and the rest of .godot (project.binary, the uid and class caches, the extension
 list) stays in the code pack, the one Godot loads at start. A file whose source no release ships (`never`) is left out
 and counted. The code pack is written as DIR/indemma.pck, beside the executable, the others as DIR/packs/<name>.pck.
-The map (`--map`) goes into the world pack as res://data/world/map.xml, the map a release opens (map_explorer.gd).
 playdata's files get their top-level "version" set to the pack's version (FEAT.417 reads it as the base of a player's
 overlay).
 
@@ -38,6 +37,7 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(1, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 import packs as pack_rules  # noqa: E402
 
 MAGIC = 0x43504447  # "GDPC"
@@ -46,11 +46,17 @@ FORMAT = 4
 REL_FILEBASE = 2
 ALIGN = 16  # as Godot aligns them
 CODE_FILE = "indemma.pck"
-SHIPPED_MAP = "data/world/map.xml"
+SHIPPED_MAP = "data/map"
 PLAYDATA = "playdata"
 ENGINE = "engine"
 LAUNCHER = "launcher"
 GODOT_DIR = ".godot/"
+BAKED_SHADERS = ".godot/shader_cache/SceneForwardClusteredShaderRD/"
+SHADER_CACHE = ".godot/shader_cache/"
+SHADER_CACHE_HEADER = (b"GDSC", 4)
+SHADER_CONTAINER = (b"GRSC", 2)
+CONTAINER_HEADER_BYTES = 20
+REFLECTION_PADDING = (60, 64)
 TARGET = re.compile(r'^\s*(?:path(?:\.[a-z0-9_]+)?|dest_files)\s*=\s*(.+)$', re.M)
 RES = re.compile(r'"res://([^"]+)"')
 
@@ -297,6 +303,30 @@ def canonical(path, data):
     return bytes(out)
 
 
+def baked_shader_bytes(path, data):
+    """A baked shader cache file with the padding Godot copies uninitialized (the tail of each variant's ReflectionData,
+    RenderingShaderContainer::to_bytes) zeroed, so one bake gives one set of bytes on every export."""
+    data = bytes(data)
+    magic, version, count = data[:4], *struct.unpack_from("<2I", data, 4)
+    if (magic, version) != SHADER_CACHE_HEADER:
+        raise SystemExit(f"packer: {path} is no shader cache of version {SHADER_CACHE_HEADER[1]}")
+    out = bytearray(data)
+    at = 12
+    for _ in range(count):
+        (size,) = struct.unpack_from("<I", out, at)
+        at += 4
+        if size:
+            container = (bytes(out[at:at + 4]), struct.unpack_from("<I", out, at + 4)[0])
+            if container != SHADER_CONTAINER:
+                raise SystemExit(f"packer: {path} holds a shader container other than {SHADER_CONTAINER}")
+            start = at + CONTAINER_HEADER_BYTES
+            out[start + REFLECTION_PADDING[0]:start + REFLECTION_PADDING[1]] = bytes(REFLECTION_PADDING[1] - REFLECTION_PADDING[0])
+        at += size
+    if at != len(out):
+        raise SystemExit(f"packer: {path} does not end where its variants do")
+    return bytes(out)
+
+
 def content_sum(files):
     """A pack's identity apart from its version stamp and Godot's random node ids (canonical): its paths and bytes,
     order kept."""
@@ -410,6 +440,9 @@ def main(argv):
     extras = {"assets/emaceart/": "emaceart"} if "emaceart" in rules.packs and \
         "emaceart" in rules.packs["emaceart"].get("extra", []) else {}
     release_set = None if args.whole else load_release_set(rules)
+    for entry in files:
+        if entry.path.startswith(SHADER_CACHE):
+            entry.data = baked_shader_bytes(entry.path, entry.data)
     grouped, left_out, outside = assign(files, rules, extras, release_set)
     made_from = sources(files)
     if release_set is not None:
@@ -418,8 +451,10 @@ def main(argv):
             raise SystemExit(f"packer: {len(missing)} release-set files are not in the export (not pulled?), e.g. "
                              f"{', '.join(missing[:5])}")
     if args.map:
-        with open(args.map, "rb") as handle:
-            grouped.setdefault("world", []).append(Entry(SHIPPED_MAP, handle.read()))
+        from bake import map_seed
+        for rel in map_seed.files(args.map):
+            with open(os.path.join(args.map, rel), "rb") as handle:
+                grouped.setdefault("world", []).append(Entry(SHIPPED_MAP + "/" + rel, handle.read()))
     previous = {}
     previous_release = ""
     previous_dir = ""  # the previous build's folder (the manifest is <folder>/packs/manifest.json)

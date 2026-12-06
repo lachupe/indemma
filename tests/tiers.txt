@@ -678,7 +678,6 @@ piece_placer_smoke fast
 side_falloff_smoke fast
 landscape_view_rules_smoke fast
 view_modes_smoke map
-no_exits_smoke fast
 relative_keys_smoke fast
 third_person_keys_smoke map
 third_person_camera_smoke fast
@@ -737,6 +736,7 @@ way_openings_smoke fast
 hand_parity_smoke fast
 way_object_smoke fast
 sky_parity_smoke fast
+map_seed_smoke fast
 folk_sizes_smoke fast
 way_sides_smoke fast
 building_front_row_smoke fast
@@ -782,7 +782,16 @@ space_kind_smoke fast
 subviewport_jobs_smoke map
 wimpy_bar_smoke fast
 way_piece_rooms_smoke fast
+world_pack_twins_smoke fast
+fx_player_smoke map
 effect_events_smoke fast
 exit_rule_smoke fast
+head_ties_smoke map
 figure_stage_smoke fast
+front_stairs_smoke map
 sound_mix_smoke fast
+material_kinds_smoke fast
+spell_sounds_smoke map
+music_fade_smoke fast
+music_player_smoke fast
+bed_player_smoke fast

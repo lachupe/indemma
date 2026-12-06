@@ -55,11 +55,6 @@ CORE = TILE_CELLS * FINE
 OVERLAP = OVERLAP_CELLS * FINE
 
 
-def _pool(workers):
-    import multiprocessing as mp
-    return mp.get_context("fork").Pool(workers)
-
-
 def configured_workers():
     """BAKE_WORKERS of machine.conf (tools/machine.sh) as an int, else None: the one place the setting is read."""
     from bake import paths as store_paths
@@ -89,10 +84,12 @@ def chunks(items, n):
 
 
 def pmap(fn, items, workers):
-    if workers <= 1 or len(items) < 8:
+    """fn over `items` in parts (fn takes a list, returns a list), in order: the bake's one fork pool (bake/piece_runner.py map_ordered();
+    sequential for one worker, few items or inside a pool's worker)."""
+    from bake import piece_runner
+    if workers <= 1 or len(items) < 8 or piece_runner.in_worker():
         return [r for part in [fn(items)] for r in part]
-    with _pool(workers) as pool:
-        return [r for part in pool.map(fn, chunks(items, workers)) for r in part]
+    return [r for part in piece_runner.map_ordered(fn, chunks(items, workers), workers) for r in part]
 
 
 _SHARED = {}

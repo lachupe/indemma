@@ -45,7 +45,7 @@ func run() -> void:
 		end_test(1)
 		return
 	catalogue = MapCatalogue.new()
-	check(catalogue.load_xml(path), "The map loads")
+	check(catalogue.load_map(path), "The map loads")
 	overlay = MapOverlay.new()
 	check(OverlayIO.load_files(overlay, MapSource.layers(), catalogue, false), "The shipped layers load: " + overlay.error)
 	check_same_twice()

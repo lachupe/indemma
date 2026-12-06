@@ -73,6 +73,8 @@ const WATER_SSR_STEPS: Dictionary[String, int] = {"plain": 0, "low": 16, "high":
 ## WorldTerrain hands it to the land's shader (hand_ground_fine()).
 const GROUND_FINE_KEY: String = "ground_fine"
 const GROUND_FINE_DEFAULT: bool = true
+const DYNAMIC_SCALE_KEY: String = "dynamic_scale"
+const DYNAMIC_SCALE_DEFAULT: bool = false
 ## Graphics > Barrier detail (FEAT.91 package 4; the user, 2026-10-25: "may be worth another performance setting?"): how much a
 ## barrier of growth draws (GrowthBarrier.plan()): full (every layer) or light (no scrub, no brambles, fewer and larger masses
 ## in the core, fewer stems), or auto: full on Forward+, light on Mobile and Compatibility. Rooms built from then on.
@@ -371,6 +373,17 @@ static func live_ground_fine() -> bool:
 
 static func write_ground_fine(on: bool, path: String = CFG) -> bool:
 	return store(GROUND_FINE_KEY, on, path)
+
+static func dynamic_scale_in(path: String = CFG) -> bool:
+	var value: Variant = stored(DYNAMIC_SCALE_KEY, DYNAMIC_SCALE_DEFAULT, path)
+	return value if value is bool else DYNAMIC_SCALE_DEFAULT
+
+static func live_dynamic_scale() -> bool:
+	var value: Variant = live(DYNAMIC_SCALE_KEY, DYNAMIC_SCALE_DEFAULT)
+	return value if value is bool else DYNAMIC_SCALE_DEFAULT
+
+static func write_dynamic_scale(on: bool, path: String = CFG) -> bool:
+	return store(DYNAMIC_SCALE_KEY, on, path)
 
 ## Hands Graphics > Fine ground to the land's ring materials (`ground_fine_on`) where it is not what they hold: every frame
 ## (WorldTerrain), so a change in the dialog shows at once. On a change the rooms' floors get it too, as the global `ground_fine` (a

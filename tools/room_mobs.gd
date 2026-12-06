@@ -164,7 +164,7 @@ func _initialize() -> void:
 	out = HeadlessWorld.argument("out", out)
 	report = HeadlessWorld.argument("report", report)
 	dry = dry or HeadlessWorld.flag("dry")
-	if map_path.is_empty() or not FileAccess.file_exists(map_path):
+	if map_path.is_empty() or not MapSeed.is_seed(map_path):
 		printerr("room_mobs: --map=FILE is needed (MMapper's XML export)")
 		quit(1)
 		return
@@ -175,7 +175,7 @@ func _initialize() -> void:
 		return
 	print("room_mobs: reading %s ..." % map_path)
 	var catalogue := MapCatalogue.new()
-	if not catalogue.load_xml(map_path):
+	if not catalogue.load_map(map_path):
 		printerr("room_mobs: cannot read the map %s" % map_path)
 		quit(1)
 		return

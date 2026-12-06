@@ -1,0 +1,267 @@
+room mume:137527
+id 93646
+name Bottom of a Secret Stair
+fingerprint 0b48bfcb3a8d
+area the Road to Tharbad
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 235 -187 0
+exit south
+  to 11639
+exit up
+  to 95722
+  exitflag DAMAGE
+  exitflag FALL
+description
+|This small room is dominated by an old spiral staircase, circling upwards. The
+|staircase appears old, covered with rust and webs. Though it might support the
+|weight of one person, several people climbing the stairs at once might find the
+|structure breaking under their combined weight. Apart from the staircase, the
+|room appears to be featureless and reveals little of interest.
+|
+contents
+|The corpse of an assassin is lying here.
+|The corpse of a brown-skinned man is lying here.
+|The corpse of a brown-skinned man is lying here.
+|The corpse of a brown-skinned man is lying here.
+|The corpse of an assassin is lying here.
+|A small black vicious rat squeaks at you for disturbing it.
+|
+
+room mume:10297605
+id 93647
+name Top of a Secret Staircase
+fingerprint f4403d5b64b3
+area the Road to Tharbad
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 235 -185 0
+exit west
+  to 93833
+  exitflag DOOR
+exit down
+  to 95722
+description
+|A spiral staircase twists its way down into the utter darkness below. Though
+|rusted and apparently not often used, the stairs seem to be stable enough to
+|support the weight of a single person. However, should a whole group of
+|explorers expose it to their combined weight, they might very well find
+|themselves plunging down to be crushed far below.
+|
+contents
+|An assassin is here looking for fresh blood and shining coins (red aura).
+|
+
+room mume:8041985
+id 93648
+name In a Long, Dark Corridor
+fingerprint b7b1653220da
+area the Road to Tharbad
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 234 -184 0
+exit north
+  doorname deadend
+  to 93650
+  doorflag HIDDEN
+  exitflag DOOR
+exit south
+  to 93833
+exit east
+  to 95768
+  exitflag DOOR
+exit west
+  to 93832
+  exitflag DOOR
+description
+|The corridor stretches, straight as an arrow, from north to south, its floor
+|perfectly level, and its walls parallel. Empty brackets hang in rows to either
+|side, but further along the passageway a faint, flickering torchlight can be
+|seen. The ceiling is beaded with a few drops of water, especially on the east
+|side of the hallway, but otherwise the tunnel seems sound, and heavy wooden
+|doors, to the right and left, rumour the presence of chambers beyond.
+|
+
+room mume:14306091
+id 93650
+name Muddy Cellar
+fingerprint 69ac310fa8f9
+area the Road to Tharbad
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 234 -183 0
+mobflag AGGRESSIVE_MOB
+exit south
+  doorname moldywall
+  to 93648
+  doorflag HIDDEN
+  exitflag DOOR
+exit up
+  doorname ceiling
+  to 93651
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|The walls of this large, echoing cellar are cracked, damp and moldy in some
+|places, and the once hard-packed earth floor is now a muddy morass. The stagnant
+|air is thick with the stench of rotting organic matter and heavy with moisture.
+|It would seem that the river and the creeping marshes are intent upon
+|undermining the foundations of the small building above.
+|
+contents
+|A huge, venomous tarantula extends her legs to you.
+|A huge, venomous tarantula extends her legs to you.
+|
+
+room mume:7600984
+id 93651
+name Inside a Small Stone Building
+fingerprint ecda911552c4
+area the Road to Tharbad
+align NEUTRAL
+light LIT
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 234 -182 0
+loadflag TOWER
+exit west
+  to 11214
+  exitflag DOOR
+exit down
+  doorname pegs
+  to 93650
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|The interior of this building is a single rectangular room of uninspiring design
+|and proportions. Four narrow, slitted openings can be seen: two to each side of
+|the heavy oak door in the western wall. A model of the most spartan
+|functionality with plain stone walls and a well-worn stone floor, this little
+|building was obviously constructed to serve as little more than a sentry box to
+|look over the approaches to the gates of Tharbad.
+|
+
+room mume:5768547
+id 93832
+name Austere Lodgings
+fingerprint 1482c20afcb8
+area the Road to Tharbad
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 233 -184 0
+loadflag WEAPON
+mobflag AGGRESSIVE_MOB
+exit east
+  to 93648
+  exitflag DOOR
+description
+|This large, low-roofed chamber clearly serves as both bedroom and living
+|quarters for a number of people. Narrow bunks of spartan design line two walls,
+|and a long table runs between them, with sturdy wooden benches to either side. A
+|number of simple cabinets stand against the far wall, and the room is
+|illuminated by the light of some foul-smelling tapers.
+|
+contents
+|The corpse of a doorwarden is lying here.
+|The corpse of a doorwarden is lying here.
+|A weapons rack stands against the wall.
+|In the rack is a longspear.
+|
+
+room mume:3525512
+id 93833
+name Before the Double Doors
+fingerprint 88e2ca8cd73d
+area the Road to Tharbad
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 234 -185 0
+loadflag KEY
+mobflag AGGRESSIVE_MOB
+exit north
+  to 93648
+exit south
+  doorname metaldoor
+  to 11636
+  exitflag DOOR
+exit east
+  doorname greystonewall
+  to 93647
+  doorflag HIDDEN
+  exitflag DOOR
+exit west
+  doorname greystonewall
+  to 93834
+  doorflag HIDDEN
+  exitflag DOOR
+exit down
+  to 11636
+  exitflag NO_MATCH
+description
+|The corridor comes to an end in front of an imposing double door of burnished
+|black metal. The walls, floor and ceiling here are made of huge slabs of smooth
+|grey stone which sparkle with tiny flecks of mica; high on each wall, wrought
+|iron brackets hold large torches which cast an eerie, dancing light into the
+|darkness of the corridor beyond.
+|
+contents
+|A small sign has been placed on the southern door.
+|A large, heavyset man stands here.
+|A large, heavyset man stands here.
+|
+
+room mume:10301048
+id 93834
+name Small Laboratory
+fingerprint 6ffa33d97ea3
+area the Road to Tharbad
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 233 -185 0
+mobflag QUEST_MOB
+exit east
+  to 93833
+  exitflag DOOR
+description
+|Beyond the narrow and well-hidden doorway lies a small room, whose walls,
+|covered with mortar, show here and there discoloured patches of mold. In the
+|middle of the room stands an imposing marble table, supporting what seems to be
+|an alchemist's set of tools: heavy stone mortars, glass vials, beakers, all more
+|or less dirty with the remains of a former concoction. Several small jars, none
+|of which are labelled, can be seen on a long shelf fixed to the southern wall. A
+|large tome, seemingly well-used, is fixed to the table with a heavy iron chain.
+|
+contents
+|The corpse of a scarred man is lying here.
+|The shadow of a scarred man is floating here.
+|
