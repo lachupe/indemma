@@ -61,6 +61,18 @@ Rule tests under the dummy audio driver; quick_gate; the user listens before the
 
 The order of steps is the user's of 2026-12-06 (FEAT.454 "Refinement 2026-12-06").
 
+## Spell and cast sounds: FxPlayer's cues (agreed with the Spells and skills session, 2026-12-06)
+
+The user (to both sessions): "Align with sounds session to get sound effects for all spells, casts etc".
+- One clock: spell and cast sounds hang off FxPlayer's cues (src/runtime/world/fx_player.gd, fact fx.event_look, ADR 0264) at the
+  moments it draws. FxPlayer emits `sounded(cue, phase, source: Node3D, at: Vector3, facts)` for gather, release, fizzle, backfire,
+  carrier, impact, kill and ended (ended stops a gather loop or a flying carrier); the SoundEngine subscribes through
+  ctx.ui.combat. A signal because audio is the features layer and FxPlayer the world layer.
+- Emitted before the Settings > Comfort > Spell effects check: sound is independent of the visuals.
+- The sound catalogue is keyed by the cue and phase ("spell/fireball:release"), with the school as fallback; data/fx/effects.json
+  stays visual only. The spells' sound replaces this ticket's own spell hooks (no second hook on CombatBlows.release()).
+- FEAT.523-526 (portals, arrivals, mushroom, icy ring, skills, stealth, watch room) reuse the same signal.
+
 ## Handoff / resume
 
 Updated: 2026-12-06 CET
