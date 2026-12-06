@@ -9,7 +9,7 @@ nowhere else, and write it back (write()):
                  WayRules.fit_on_plate() put it, in the small kind, `small_kind`, where the plate held only its opening: FIX.518, FIX.606,
                  FIX.795 step 5; nothing here recomputes it);
   shell_spots()  the cave shell: the ways of its rooms, which it cuts (the ones its rock's rule placed, `shell_rule`) and seats in its
-                 hollow (seat_ups() in bake/cave_shell/ways.py), then set_shell() writes their seated spots and `shell_cut` back.
+                 hollow (seat() in bake/cave_shell/ways.py), then set_shell() writes their seated spots and `shell_cut` back.
 
 Each end carries its shape as the game made it (WayRecords.encode()): `footprint_off` (the way's floor, boxed square), `opening_off` (the
 hole it cuts: a way down's in the floor, a way up's in the ceiling) and `arrow_off`, offsets from its spot in the way's own units. No shape and
@@ -18,7 +18,7 @@ no margin is computed here.
 An end's `at` is in its room's own frame, which the game draws stretched over the room's rectangle; its shape is drawn at the room's scale
 about the spot (FIX.905). RoomFrame is the ONE reading of a spot or a shape in plan units, and its inverse: every reader of where a way
 stands in plan (placed(), piece_box(), hole_box(), arrow_spot()) takes one, and a stage that moves a way in plan writes the spot back
-through it (bake/cave_shell/ways.py seat_ups()).
+through it (bake/cave_shell/ways.py seat()).
 
 The file is made of named sections; bake/steps/bake_ways.gd is its ONE writer ("ends": the ways up and down; FIX.794's side ways come as a
 section of their own through it). This module reads and adjusts the "ends" section and keeps any other. Nothing in Python decides where a way stands: the rules are

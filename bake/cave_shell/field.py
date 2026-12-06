@@ -309,8 +309,6 @@ class StoreyField:
         ways = self.stubs + self.cuts
         self.openings = [s for s in (into_built(place, r.id, o) for r, _d, _w, o in ways) if s is not None]
         self.way_ends = [way_end(r, d) for r, d, _w, o in ways if R.end_of(place, r.id, o) == R.OUT_END and not self.beside_shell(r, o)]
-        from bake.cave_shell import ways as way_cuts
-        self.arrows = [box for _k, box in way_cuts.arrow_boxes(place, storey)] if hasattr(place, "way_spots") else []
 
     def end(self, r, other):
         return R.end_of(self.place, r.id, other)
@@ -496,8 +494,6 @@ class StoreyField:
             d = np.minimum(d, self.path_hollow(px, py, ra, rb, path))
         for x0, y0, x1, y1 in self.guarded():
             d = np.minimum(d, segment(px, py, x0, y0, x1, y1) - WALK_CLEAR)
-        for x0, y0, x1, y1 in self.arrows:
-            d = np.minimum(d, outline_rect(px, py, x0, y0, x1, y1))
         for r in self.built:
             cx, cy = r.centre
             hx, hy = r.half

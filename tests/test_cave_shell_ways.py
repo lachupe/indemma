@@ -298,7 +298,7 @@ class Cut(unittest.TestCase):
         doc = {"schema": 1, "ends": {"1": {"down": record("down", "stairs", at=(6.9, 3.5), shell_linked=True)},
                                      "2": {"up": record("up", "stairs", at=(6.9, 3.5))}}}
         R.spot_ways(p, doc, set())
-        ways.seat_ups(StoreyField(p, -1), p, -1)
+        ways.seat({-1: StoreyField(p, -1), 0: StoreyField(p, 0)}, p)
         self.assertEqual(p.way_spots[("1", "down")]["at"], p.way_spots[("2", "up")]["at"])
 
 
@@ -315,38 +315,48 @@ class SeatKeepsInRoom(unittest.TestCase):
             def f(x, y, edge=edge):
                 return (edge + 6.0) - y
 
-            ways.seat_ups(f, p, 0)
+            ways.seat({0: f}, p)
             at = p.way_spots[("1", "up")]["at"]
             margin = min(SIZE["climb"]) / 2.0
             self.assertLessEqual(abs(at[1]) * dims[1], 8.0 * dims[1] - margin + 1e-6, (dims, at))
 
     def test_a_way_in_the_hollow_is_seated_as_before(self):
         p = cave("up", "climb", at=(0.0, 0.0))
-        ways.seat_ups(lambda x, y: x * 0.0 - 5.0, p, 0)
+        ways.seat({0: lambda x, y: x * 0.0 - 5.0}, p)
         self.assertEqual(tuple(p.way_spots[("1", "up")]["at"]), (0.0, 0.0))
 
 
-class HollowReachesArrows(unittest.TestCase):
-    """FIX.931 slices 5 and 6: the hollow reaches every way's arrow, up or down, hidden or not, placed by any rule, far enough that neither
-    the rock nor its rim stands over it (ways.arrow_boxes(), StoreyField.arrows). No part is cut round an arrow afterwards."""
+class WaysSeatedOnOpenFloor(unittest.TestCase):
+    """FIX.954 B: every way, up or down, hidden or not, placed by any rule, is seated so that its spot and its mouth (where its arrow lies)
+    stand on the hollow's open floor inside its own room; the rock never answers to a way."""
 
-    def arrow_field(self, p, direction, at):
+    def depth(self, p, x, y):
+        return float(-StoreyField(p, 0)(np.array([x]), np.array([y]))[0])
+
+    def test_a_way_whose_mouth_starts_against_the_side_is_seated_with_it_on_open_floor(self):
         from bake import way_records
-        x, y = way_records.arrow_spot(p.way_spots[("1", direction)], p.rooms["1"].way_frame)
-        return [float(StoreyField(p, 0)(np.array([x + dx]), np.array([y + dy]))[0])
-                for dx, dy in ((0.0, 0.0), (at, 0.0), (-at, 0.0), (0.0, at), (0.0, -at))]
-
-    def test_an_arrow_past_the_hollows_edge_stands_clear_in_the_hollow(self):
         for direction, kind, placed_by, hidden in (("up", "climb", "shell", False), ("down", "hole", "shell", False),
                                                    ("down", "hole", "linked", False), ("up", "hole", "default", True)):
-            for at, off in (((0.0, 7.0), (0.0, 0.65)), ((6.5, 6.5), (1.2, 1.2))):
+            for at, off in (((0.0, 7.0), (0.0, 0.65)), ((6.5, 6.5), (1.2, 1.2)), ((-6.0, -6.5), (-1.0, -1.0))):
                 p = cave(direction, kind, hidden=hidden, at=at, placed_by=placed_by)
-                p.way_spots[("1", direction)]["arrow_off"] = list(off)
-                field = self.arrow_field(p, direction, ways.ARROW_HOLLOW - 0.5)
-                self.assertTrue(all(d < 0.0 for d in field), (direction, kind, placed_by, hidden, at, field))
+                anchor = p.way_spots[("1", direction)]
+                anchor["arrow_off"] = list(off)
+                ways.seat({0: StoreyField(p, 0)}, p)
+                r = p.rooms["1"]
+                what = (direction, kind, placed_by, hidden, at)
+                x, y = r.way_frame.in_plan(anchor["at"])
+                mx, my = way_records.arrow_spot(anchor, r.way_frame)
+                self.assertGreaterEqual(self.depth(p, mx, my), ways.mouth_clear() - 0.05, what)
+                self.assertGreaterEqual(self.depth(p, x, y), ways.SEAT_CLEAR - 0.05, what)
+                (cx, cy), (hx, hy) = r.centre, r.half
+                self.assertTrue(abs(mx - cx) <= hx and abs(my - cy) <= hy, what)
 
-    def test_a_way_on_another_storey_reaches_no_arrow(self):
-        self.assertEqual(ways.arrow_boxes(cave("up", "climb"), 1), [])
+    def test_the_rock_does_not_answer_to_a_way(self):
+        p = cave("down", "hole", at=(0.0, 7.0))
+        xs, ys = np.meshgrid(np.linspace(150.0, 170.0, 21), np.linspace(150.0, 170.0, 21))
+        with_way = StoreyField(p, 0)(xs, ys)
+        p.way_spots = {}
+        self.assertTrue(np.array_equal(with_way, StoreyField(p, 0)(xs, ys)))
 
 
 class RoomFrame(unittest.TestCase):

@@ -36,6 +36,7 @@ VEIL_STEP = 5.0
 VEIL_CLEAR = 5.0        # units they keep off the walkable rooms
 VEIL_LEAST = 5          # points; a shorter scrap is no bank
 HEART_PAST = 14.0
+FOOT_LEAN = 0.7
 DOME = 0.14            # how far a tall wall curves in, per unit of height past the plain cave's
 VOID_NEAR = 3.0      # units from an open shaft over which a wall comes upright and its rim narrows to nothing
 OPEN_NEAR = 0.5      # units off a side into a built room a point of the outline counts as on it (fields.openings()): no wall there
@@ -833,7 +834,7 @@ def walls(f, loops, seed):
 
         def row(h):
             t = np.clip((h - fl + SINK) / np.maximum(tall + SINK, 0.1), 0.0, 1.0)
-            lean = natural * (0.7 * (1 - t) ** 3 + 1.9 * t ** 2.5) + (1 - natural) * (0.1 * (1 - t) ** 3 + 0.3 * t ** 3)
+            lean = natural * (FOOT_LEAN * (1 - t) ** 3 + 1.9 * t ** 2.5) + (1 - natural) * (0.1 * (1 - t) ** 3 + 0.3 * t ** 3)
             lean = lean + natural * DOME * np.maximum(tall - 5.0, 0.0) * t ** 2
             bump = (value_noise(px / 2.9 + h * 0.21 + seed, py / 2.9 - h * 0.17) - 0.5) * 1.6 \
                 + (value_noise(px / 1.1 + 5.3, py / 1.1 + h * 0.6) - 0.5) * 0.5

@@ -2,7 +2,7 @@
 
 Where each way stands is decided once, by the bake's rules (bake/steps/bake_ways.gd, WayRules), and read here from the way records
 (bake/way_records.py, through rooms.spot_ways()): the shell cuts the opening of each way its rock's rule placed (a way down's shaft through
-the ground and lid, a way up's through the ceiling, ADR 0185), lines it (FIX.779/780) and seats a way up in its hollow (seat_ups()); the
+the ground and lid, a way up's through the ceiling, ADR 0185), lines it (FIX.779/780) and seats every way on its open floor (seat()); the
 seated spots go back into the records (seated()). Nothing here places a way.
 """
 from __future__ import annotations
@@ -39,25 +39,6 @@ def shaft_boxes(place, storey):
     return out
 
 
-ARROW_HOLLOW = 2.0
-
-
-def arrow_boxes(place, storey):
-    """[(room id, (x0, y0, x1, y1))] in plan units: ARROW_HOLLOW round the arrow of every way up or down of the shell rooms on `storey`,
-    hidden or not (its record's `arrow_off` at its spot, way_records.arrow_spot()): the hollow reaches each (StoreyField.arrows) far
-    enough that neither the rock nor its rim stands over it. A hidden way's arrow shows once found, and no patch of the shell
-    (secrets.py, level exits only) opens round a way up or down."""
-    from bake import way_records
-    out = []
-    for (k, direction), anchor in place.way_spots.items():
-        room = place.rooms[k]
-        if room.storey != storey:
-            continue
-        x, y = way_records.arrow_spot(anchor, room.way_frame)
-        out.append((k, (x - ARROW_HOLLOW, y - ARROW_HOLLOW, x + ARROW_HOLLOW, y + ARROW_HOLLOW)))
-    return out
-
-
 CEILING_PARTS = ("ceiling", "dark", "cap")
 
 
@@ -73,26 +54,60 @@ def up_boxes(place, storey):
     return out
 
 
-SEAT_CLEAR, SEAT_MOST, SEAT_STEP, SEAT_PROBE = 1.4, 4.0, 0.5, 0.25    # CaveShellWays (the game's, before ADR 0185): hollow a way up keeps round it, how far it may be moved in, in what steps
+SEAT_CLEAR, SEAT_MOST, SEAT_STEP, SEAT_PROBE = 1.4, 4.0, 0.5, 0.25
+ARROW_HALF = 0.35
+
+def mouth_clear():
+    from bake.cave_shell import mesh
+    return mesh.FOOT_LEAN + ARROW_HALF
 
 
-def seat_ups(f, place, storey):
-    """A way up of a shell room on `storey` stood in off the wall where the hollow round it is less than SEAT_CLEAR deep, up to SEAT_MOST, in steps of
-    SEAT_STEP toward where the hollow deepens (what CaveShellWays.seat() did in the game): the bake's spot is the one place a way up stands. Once a way."""
+def seat(fields, place):
+    """Every way of a shell room whose storey has a field in `fields` ({storey: StoreyField}), up and down, hidden and seat_only too, seated
+    once: clear where its spot stands SEAT_CLEAR deep in the hollow and its mouth (way_records.arrow_spot(), where a foot leaves it and its
+    arrow lies) mouth_clear() deep inside its own room; else moved toward the deeper hollow in SEAT_STEPs up to SEAT_MOST, then leant back
+    to its support (lean_back()). A way up with a linked way down over it is one column: the down end's mouth is read in its own storey's
+    field and the down end follows. Nothing is carved for a way: one with no clear seat stays where it came closest."""
+    from bake import way_records
+    clear = mouth_clear()
     for (k, direction), anchor in place.way_spots.items():
         room = place.rooms[k]
-        if direction != "up" or room.storey != storey or anchor.get("seated"):
+        f = fields.get(room.storey)
+        carried = direction == "down" and anchor.get("linked") and any(
+            kk == k and d == "down" and (other, "up") in place.way_spots and place.rooms[other].storey in fields for kk, d, other, _kind in place.vertical)
+        if f is None or anchor.get("seated") or carried:
             continue
         anchor["seated"] = True
-        frame = room.way_frame      # FIX.905: seated in plan units, the spot written back in the room's frame
-        at, moved = list(frame.in_plan(anchor["at"])), 0.0
+        frame = room.way_frame
+        spot = frame.in_plan(anchor["at"])
+        mouth = way_records.arrow_spot(anchor, frame)
+        ox, oy = mouth[0] - spot[0], mouth[1] - spot[1]
+        ends = [(f, room, ox, oy)]
+        linked = [(place.rooms[other], place.way_spots[(other, "down")]) for _r, _d, other, _kind in place.vertical
+                  if _r == k and _d == "up" and direction == "up" and (other, "down") in place.way_spots and place.way_spots[(other, "down")].get("linked")]
+        for upper, under in linked:
+            if upper.storey in fields:
+                far = way_records.arrow_spot(dict(under, at=anchor["at"]), upper.way_frame)
+                near = upper.way_frame.in_plan(anchor["at"])
+                ends.append((fields[upper.storey], upper, far[0] - near[0], far[1] - near[1]))
 
-        def depth(x, y):
-            return float(-f(np.array([x]), np.array([y]))[0])
+        def depth(x, y, field=f):
+            return float(-field(np.array([x]), np.array([y]))[0])
+
+        def in_own(r, x, y):
+            (cx, cy), (hx, hy) = r.centre, r.half
+            return min(hx - abs(x - cx), hy - abs(y - cy))
+
+        def clearance(x, y):
+            out = depth(x, y) - SEAT_CLEAR
+            for field, r, dx, dy in ends:
+                out = min(out, depth(x + dx, y + dy, field) - clear, in_own(r, x + dx, y + dy))
+            return out
         inside = in_room(anchor, frame)
-        while depth(at[0], at[1]) < SEAT_CLEAR and moved < SEAT_MOST:
-            gx = depth(at[0] + SEAT_PROBE, at[1]) - depth(at[0] - SEAT_PROBE, at[1])
-            gy = depth(at[0], at[1] + SEAT_PROBE) - depth(at[0], at[1] - SEAT_PROBE)
+        at, moved = list(spot), 0.0
+        while clearance(at[0], at[1]) < 0.0 and moved < SEAT_MOST:
+            gx = clearance(at[0] + SEAT_PROBE, at[1]) - clearance(at[0] - SEAT_PROBE, at[1])
+            gy = clearance(at[0], at[1] + SEAT_PROBE) - clearance(at[0], at[1] - SEAT_PROBE)
             n = (gx * gx + gy * gy) ** 0.5
             if n <= 0.001 or not inside(at[0] + gx / n * SEAT_STEP, at[1] + gy / n * SEAT_STEP):
                 break
@@ -100,12 +115,11 @@ def seat_ups(f, place, storey):
         lean_back(depth, anchor, at, frame, inside)
         back = frame.from_plan(at)
         anchor["at"] = (round(back[0], 2), round(back[1], 2))
-        for _room, _d, other, _kind in (v for v in place.vertical if v[0] == k and v[1] == "up"):
-            under = place.way_spots.get((other, "down"))
-            if under is not None and under.get("linked"):
-                under["at"] = anchor["at"]
-                if anchor.get("support") and under.get("support"):
-                    under["support"] = dict(anchor["support"], column=True)
+        for _upper, under in linked:
+            under["at"] = anchor["at"]
+            under["seated"] = True
+            if anchor.get("support") and under.get("support"):
+                under["support"] = dict(anchor["support"], column=True)
 
 
 LEAN_REACH, LEAN_CLEAR, LEAN_STEP = 0.5, 0.3, 0.1

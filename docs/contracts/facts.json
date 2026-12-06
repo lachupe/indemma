@@ -5001,7 +5001,7 @@
   },
   {
    "id": "shell.way_clear",
-   "sees": "which ways of a cave's rooms the shell keeps its rock off and how: every way up or down of a shell room (the ways its rock's rule placed and every other, hidden too, linked ones under the way up they are seen from), its footprint, and the hollow reaching its arrow far enough that neither the rock nor its rim stands over it; the opening it cuts ends on the opening's own outline (ways.cut_shafts(), never the grid), its lining starts there, and its rim's stones are the shell's (formations.rim_stones())",
+   "sees": "which ways of a cave's rooms the shell keeps its rock off and how: every way up or down of a shell room (the ways its rock's rule placed and every other, hidden too, linked ones under the way up they are seen from), its footprint, and each way seated so that its spot and its mouth stand on the hollow's open floor inside its room (ways.seat(), a linked pair as one column); the rock is never moved for a way's arrow; the opening it cuts ends on the opening's own outline (ways.cut_shafts(), never the grid), its lining starts there, and its rim's stones are the shell's (formations.rim_stones())",
    "stage": "3 bake Python",
    "owner": "bake/way_records.py:shell_spots",
    "record": "the way records' `shell_cut` and seated `at`; the shell's tiles",
@@ -5025,6 +5025,18 @@
      "allow": [],
      "known": [],
      "removed_by": "FIX.931 slice 6 (a way's arrow had two lists: the hollow's, and a cut of the rim and top over ways down the shell cut, which left notches; ways up and the ways other rules placed kept the rim over their arrow)"
+    },
+    {
+     "pattern": "\\bARROW_HOLLOW\\b|\\barrow_boxes\\b|\\bseat_ups\\b",
+     "paths": [
+      "bake/*.py",
+      "bake/*/*.py",
+      "tools/*.py",
+      "tests/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.954 B (a hollow carved round every arrow opened ribs, F02's nine; every way is seated on the open floor instead)"
     }
    ],
    "guards": [
