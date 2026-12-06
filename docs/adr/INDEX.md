@@ -287,6 +287,8 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0235 — Windows take the area up to the player's frame; the inventory fills most of it](0235-windows-take-the-area-up-to-the-player-frame.md) · accepted · ui, hud
 - [0236 — A key runs on press unless a bound combo names it; every key is a rebindable binding](0236-a-key-runs-on-press-unless-a-bound-combo-names-it-every-key-is-a-rebin.md) · accepted · ui, input
 - [0238 — A key cycles a list its setting owns; a held key peeks through one owner](0238-a-key-cycles-a-list-its-setting-owns-a-held-key-peeks-through-one-owne.md) · accepted · ui, input
+- [0264 — Spell effects are muted and short, grow with the spell's level, and one fx player draws them](0264-spell-effects-are-muted-and-short-grow-with-the-spell-s-level-and-one.md) · accepted · combat, rendering, effects
+- [0268 — A spell's impact is drawn on the one struck at its answer; harm and dispel evil centre there](0268-a-spell-s-impact-is-drawn-on-the-one-struck-at-its-answer-harm-and-dis.md) · accepted · combat, rendering, effects
 
 ## By tag
 
@@ -308,6 +310,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **channel**: 0201
 - **cities**: 0036, 0105, 0109, 0127, 0128, 0135, 0154, 0167, 0171, 0174
 - **client**: 0223
+- **combat**: 0264, 0268
 - **communication**: 0030
 - **culture**: 0007, 0056, 0074, 0086, 0104, 0126, 0147, 0150, 0166, 0174, 0231
 - **data**: 0047, 0055, 0060, 0120, 0175
@@ -322,6 +325,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **dwarven**: 0186, 0190
 - **dwarves**: 0074, 0150
 - **edges**: 0257
+- **effects**: 0264, 0268
 - **elven**: 0174
 - **entrances**: 0038, 0040, 0043, 0046, 0050, 0059, 0082, 0099, 0100, 0101, 0131, 0132, 0147, 0154, 0155, 0158, 0249
 - **exits**: 0014, 0044, 0045, 0052, 0053, 0097, 0098
@@ -376,7 +380,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **references**: 0075, 0124
 - **release**: 0177, 0178, 0179, 0181, 0182, 0183, 0189, 0193, 0196, 0197, 0198, 0199, 0207, 0209, 0217, 0220, 0221, 0254, 0256
 - **render**: 0242, 0243
-- **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258
+- **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268
 - **repositories**: 0096, 0141, 0188
 - **roads**: 0076
 - **roofs**: 0174, 0259

@@ -474,6 +474,7 @@ func _ready() -> void:
 			contexts.ui.tell("Map not found. Type #loadmap to choose a file.")
 	profiles_controller.start_profiles()
 	lighting.settings_changed.connect(remember_settings)
+	combat.fx.settings_changed.connect(remember_settings)
 	hud.frame.show_vitals(vitals)
 	update_status()
 

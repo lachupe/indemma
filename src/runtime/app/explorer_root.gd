@@ -87,6 +87,8 @@ static func register_settings(explorer: MapExplorer) -> void:
 		func(kept: Dictionary) -> void: explorer.console.restore_settings(kept))
 	store.section(&"sky", Settings.USER, func() -> Dictionary: return explorer.lighting.settings(),
 		func(kept: Dictionary) -> void: explorer.lighting.restore_settings(kept))
+	store.section(&"fx", Settings.USER, func() -> Dictionary: return explorer.combat.fx.settings(),
+		func(kept: Dictionary) -> void: explorer.combat.fx.restore_settings(kept))
 	store.section(&"socials", Settings.USER, func() -> Dictionary: return {"socials": explorer.socials.mode},
 		func(kept: Dictionary) -> void: explorer.socials.set_mode(TypedRead.text(kept, "socials", "on")))
 	# The collector; a test run, which keeps no state, starts it disabled.
