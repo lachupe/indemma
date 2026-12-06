@@ -790,3 +790,4 @@ head_ties_smoke map
 figure_stage_smoke fast
 front_stairs_smoke map
 sound_mix_smoke fast
+spell_sounds_smoke map

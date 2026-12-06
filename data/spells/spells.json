@@ -1,0 +1,529 @@
+{
+	"_about": [
+		"Every MUME spell and what it is (FEAT.536; facts row spell.identity, ADR 0212): name -> class, level, school, aliases, help page. The one table of a spell's school and level: FxPlayer reads it through Spells (src/runtime/data/spells.gd), its looks (data/fx/effects.json) and its sound moments (FxPlayer.sounded) both take the school and the level from here.",
+		"class: the guild in MUME's help (cleric, mage, shaman; all for the two Hero ceremonies). level: the guild level of the help page's 'Level' line; null where the help says Hero. school: the family of the spell's look and sound, one of the schools named in data/fx/effects.json's colour table. aliases: another name MUME's lines or MMapper give the spell (MMapper.Combat.Event detail). help: the help page, under <keep>/mume-help/.",
+		"Schools follow indemma-knowledge readings/spell-effects-2026-12-05/visual-design.md 3 (fire, lightning, frost, holy for the cleric's light and heals, dark for harm, curses and necromancy, arcane for the mage's other magic, earth, ward and sanctuary for the protections)."
+	],
+	"source": {
+		"spells": "MUME's help pages (spell_list.txt and each spell's page), fetched 2026-09/10, kept under <keep>/mume-help/; read into data/combat/combat-help-skills.tsv",
+		"study": "indemma-knowledge readings/spell-effects-2026-12-05/catalogue.md (73 spells: help spell_list.txt's 71, corrupt and create focus); the help pages win over logs",
+		"made": "2026-12-06"
+	},
+	"spells": {
+		"armour": {
+			"class": "mage",
+			"level": 3,
+			"school": "ward",
+			"aliases": [],
+			"help": "armour.txt"
+		},
+		"black breath": {
+			"class": "shaman",
+			"level": 12,
+			"school": "dark",
+			"aliases": [],
+			"help": "black_breath.txt"
+		},
+		"bless": {
+			"class": "cleric",
+			"level": 5,
+			"school": "holy",
+			"aliases": [],
+			"help": "bless.txt"
+		},
+		"blindness": {
+			"class": "cleric",
+			"level": 6,
+			"school": "dark",
+			"aliases": [],
+			"help": "blind.txt"
+		},
+		"block door": {
+			"class": "mage",
+			"level": 9,
+			"school": "ward",
+			"aliases": [],
+			"help": "block_door.txt"
+		},
+		"break door": {
+			"class": "cleric",
+			"level": 17,
+			"school": "earth",
+			"aliases": [],
+			"help": "break_door.txt"
+		},
+		"breath of briskness": {
+			"class": "cleric",
+			"level": 10,
+			"school": "holy",
+			"aliases": [],
+			"help": "breath.txt"
+		},
+		"burning hands": {
+			"class": "mage",
+			"level": 5,
+			"school": "fire",
+			"aliases": [],
+			"help": "burning_hands.txt"
+		},
+		"call familiar": {
+			"class": "mage",
+			"level": 7,
+			"school": "arcane",
+			"aliases": [],
+			"help": "call_familiar.txt"
+		},
+		"call lightning": {
+			"class": "mage",
+			"level": 12,
+			"school": "lightning",
+			"aliases": [],
+			"help": "call_lightning.txt"
+		},
+		"charm": {
+			"class": "mage",
+			"level": 14,
+			"school": "arcane",
+			"aliases": [],
+			"help": "charm.txt"
+		},
+		"chill touch": {
+			"class": "mage",
+			"level": 3,
+			"school": "frost",
+			"aliases": [],
+			"help": "chill_touch.txt"
+		},
+		"colour spray": {
+			"class": "mage",
+			"level": 11,
+			"school": "arcane",
+			"aliases": [
+				"color spray"
+			],
+			"help": "colour_spray.txt"
+		},
+		"control weather": {
+			"class": "mage",
+			"level": 10,
+			"school": "lightning",
+			"aliases": [],
+			"help": "control_weather.txt"
+		},
+		"corrupt": {
+			"class": "all",
+			"level": null,
+			"school": "dark",
+			"aliases": [],
+			"help": "corrupt.txt"
+		},
+		"create focus": {
+			"class": "all",
+			"level": null,
+			"school": "arcane",
+			"aliases": [],
+			"help": "create_focus.txt"
+		},
+		"create food": {
+			"class": "cleric",
+			"level": 3,
+			"school": "holy",
+			"aliases": [],
+			"help": "create_food.txt"
+		},
+		"create light": {
+			"class": "mage",
+			"level": 4,
+			"school": "arcane",
+			"aliases": [],
+			"help": "create_light.txt"
+		},
+		"create water": {
+			"class": "cleric",
+			"level": 2,
+			"school": "holy",
+			"aliases": [],
+			"help": "create_water.txt"
+		},
+		"cure blindness": {
+			"class": "cleric",
+			"level": 4,
+			"school": "holy",
+			"aliases": [],
+			"help": "cure_blindness.txt"
+		},
+		"cure critic": {
+			"class": "cleric",
+			"level": 9,
+			"school": "holy",
+			"aliases": [],
+			"help": "cure_critic.txt"
+		},
+		"cure disease": {
+			"class": "cleric",
+			"level": 6,
+			"school": "holy",
+			"aliases": [],
+			"help": "cure_disease.txt"
+		},
+		"cure light": {
+			"class": "cleric",
+			"level": 1,
+			"school": "holy",
+			"aliases": [],
+			"help": "cure_light.txt"
+		},
+		"cure serious": {
+			"class": "cleric",
+			"level": 5,
+			"school": "holy",
+			"aliases": [],
+			"help": "cure_serious.txt"
+		},
+		"curse": {
+			"class": "cleric",
+			"level": 10,
+			"school": "dark",
+			"aliases": [],
+			"help": "curse.txt"
+		},
+		"darkness": {
+			"class": "cleric",
+			"level": 13,
+			"school": "dark",
+			"aliases": [],
+			"help": "darkness.txt"
+		},
+		"detect evil": {
+			"class": "cleric",
+			"level": 1,
+			"school": "holy",
+			"aliases": [],
+			"help": "detect_evil.txt"
+		},
+		"detect invisibility": {
+			"class": "mage",
+			"level": 2,
+			"school": "arcane",
+			"aliases": [],
+			"help": "detect_invisibility.txt"
+		},
+		"detect magic": {
+			"class": "mage",
+			"level": 2,
+			"school": "arcane",
+			"aliases": [],
+			"help": "detect_magic.txt"
+		},
+		"detect poison": {
+			"class": "cleric",
+			"level": 2,
+			"school": "holy",
+			"aliases": [],
+			"help": "detect_poison.txt"
+		},
+		"dispel evil": {
+			"class": "cleric",
+			"level": 12,
+			"school": "holy",
+			"aliases": [],
+			"help": "dispel.txt"
+		},
+		"dispel magic": {
+			"class": "mage",
+			"level": 16,
+			"school": "arcane",
+			"aliases": [],
+			"help": "dispel_magic.txt"
+		},
+		"divination": {
+			"class": "cleric",
+			"level": 17,
+			"school": "holy",
+			"aliases": [],
+			"help": "divination.txt"
+		},
+		"earthquake": {
+			"class": "mage",
+			"level": 8,
+			"school": "earth",
+			"aliases": [],
+			"help": "earthquake.txt"
+		},
+		"enchant": {
+			"class": "mage",
+			"level": 12,
+			"school": "arcane",
+			"aliases": [],
+			"help": "enchant.txt"
+		},
+		"energy drain": {
+			"class": "shaman",
+			"level": 13,
+			"school": "dark",
+			"aliases": [],
+			"help": "energy_drain.txt"
+		},
+		"fear": {
+			"class": "cleric",
+			"level": 15,
+			"school": "dark",
+			"aliases": [],
+			"help": "fear.txt"
+		},
+		"find the path": {
+			"class": "mage",
+			"level": 6,
+			"school": "arcane",
+			"aliases": [],
+			"help": "find_the_path.txt"
+		},
+		"fireball": {
+			"class": "mage",
+			"level": 15,
+			"school": "fire",
+			"aliases": [],
+			"help": "fireball.txt"
+		},
+		"harm": {
+			"class": "cleric",
+			"level": 15,
+			"school": "dark",
+			"aliases": [
+				"dark powers"
+			],
+			"help": "harm.txt"
+		},
+		"heal": {
+			"class": "cleric",
+			"level": 14,
+			"school": "holy",
+			"aliases": [],
+			"help": "heal.txt"
+		},
+		"hold": {
+			"class": "cleric",
+			"level": 16,
+			"school": "dark",
+			"aliases": [],
+			"help": "hold.txt"
+		},
+		"identify": {
+			"class": "mage",
+			"level": 18,
+			"school": "arcane",
+			"aliases": [],
+			"help": "identify.txt"
+		},
+		"lightning bolt": {
+			"class": "mage",
+			"level": 9,
+			"school": "lightning",
+			"aliases": [],
+			"help": "lightning_bolt.txt"
+		},
+		"locate": {
+			"class": "mage",
+			"level": 6,
+			"school": "arcane",
+			"aliases": [],
+			"help": "locate.txt"
+		},
+		"locate life": {
+			"class": "mage",
+			"level": 11,
+			"school": "arcane",
+			"aliases": [],
+			"help": "locate_life.txt"
+		},
+		"locate magic": {
+			"class": "mage",
+			"level": 4,
+			"school": "arcane",
+			"aliases": [],
+			"help": "locate_magic.txt"
+		},
+		"magic blast": {
+			"class": "mage",
+			"level": 15,
+			"school": "arcane",
+			"aliases": [],
+			"help": "magic_blast.txt"
+		},
+		"magic missile": {
+			"class": "mage",
+			"level": 1,
+			"school": "arcane",
+			"aliases": [],
+			"help": "magic_missile.txt"
+		},
+		"night vision": {
+			"class": "mage",
+			"level": 7,
+			"school": "arcane",
+			"aliases": [],
+			"help": "night_vision.txt"
+		},
+		"poison": {
+			"class": "cleric",
+			"level": 8,
+			"school": "dark",
+			"aliases": [],
+			"help": "poison.txt"
+		},
+		"portal": {
+			"class": "mage",
+			"level": 18,
+			"school": "arcane",
+			"aliases": [],
+			"help": "portal.txt"
+		},
+		"protection from evil": {
+			"class": "cleric",
+			"level": 4,
+			"school": "ward",
+			"aliases": [],
+			"help": "protection_from_evil.txt"
+		},
+		"raise dead": {
+			"class": "shaman",
+			"level": 18,
+			"school": "dark",
+			"aliases": [],
+			"help": "raise_dead.txt"
+		},
+		"remove curse": {
+			"class": "cleric",
+			"level": 11,
+			"school": "holy",
+			"aliases": [],
+			"help": "remove_curse.txt"
+		},
+		"remove poison": {
+			"class": "cleric",
+			"level": 9,
+			"school": "holy",
+			"aliases": [],
+			"help": "remove_poison.txt"
+		},
+		"sanctuary": {
+			"class": "cleric",
+			"level": 18,
+			"school": "sanctuary",
+			"aliases": [],
+			"help": "sanctuary.txt"
+		},
+		"scry": {
+			"class": "mage",
+			"level": 13,
+			"school": "arcane",
+			"aliases": [],
+			"help": "scry.txt"
+		},
+		"sense life": {
+			"class": "cleric",
+			"level": 7,
+			"school": "holy",
+			"aliases": [],
+			"help": "sense_life.txt"
+		},
+		"shield": {
+			"class": "mage",
+			"level": 13,
+			"school": "ward",
+			"aliases": [],
+			"help": "shield.txt"
+		},
+		"shocking grasp": {
+			"class": "mage",
+			"level": 7,
+			"school": "lightning",
+			"aliases": [],
+			"help": "shocking_grasp.txt"
+		},
+		"shroud": {
+			"class": "mage",
+			"level": 5,
+			"school": "arcane",
+			"aliases": [],
+			"help": "shroud.txt"
+		},
+		"silence": {
+			"class": "mage",
+			"level": 17,
+			"school": "arcane",
+			"aliases": [],
+			"help": "silence.txt"
+		},
+		"sleep": {
+			"class": "mage",
+			"level": 14,
+			"school": "arcane",
+			"aliases": [],
+			"help": "nightmares.txt"
+		},
+		"smother": {
+			"class": "cleric",
+			"level": 3,
+			"school": "dark",
+			"aliases": [],
+			"help": "smother.txt"
+		},
+		"store": {
+			"class": "mage",
+			"level": 10,
+			"school": "arcane",
+			"aliases": [],
+			"help": "store.txt"
+		},
+		"strength": {
+			"class": "cleric",
+			"level": 7,
+			"school": "holy",
+			"aliases": [],
+			"help": "strength.txt"
+		},
+		"summon": {
+			"class": "cleric",
+			"level": 8,
+			"school": "holy",
+			"aliases": [],
+			"help": "summon.txt"
+		},
+		"teleport": {
+			"class": "mage",
+			"level": 8,
+			"school": "arcane",
+			"aliases": [],
+			"help": "teleport.txt"
+		},
+		"transfer": {
+			"class": "cleric",
+			"level": 14,
+			"school": "holy",
+			"aliases": [],
+			"help": "transfer.txt"
+		},
+		"ventriloquate": {
+			"class": "mage",
+			"level": 1,
+			"school": "arcane",
+			"aliases": [],
+			"help": "ventriloquate.txt"
+		},
+		"watch room": {
+			"class": "mage",
+			"level": 16,
+			"school": "arcane",
+			"aliases": [],
+			"help": "watch_room.txt"
+		},
+		"word of recall": {
+			"class": "cleric",
+			"level": 11,
+			"school": "holy",
+			"aliases": [],
+			"help": "recall.txt"
+		}
+	}
+}
