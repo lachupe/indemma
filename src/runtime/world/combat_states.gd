@@ -383,6 +383,8 @@ static func on_affect(dir: CombatDirector, who: String, effect: String, phase: S
 		dir.fx.play(FxPlayer.affect_cue(effect), {"target": view, "yours": CombatFeed.is_you(who)})
 	if view == null:
 		return
+	if phase != "down" and dir._casts.has(view.get_instance_id()) and Spells.aim_of(effect) == Spells.SELF:
+		CombatBlows.release(dir, view, effect, who)
 	var spoken: String = effect.substr(0, 1).to_upper() + effect.substr(1)
 	if effect in CombatFeed.HARMS:
 		view.marks.set_affect(effect, phase != "down")

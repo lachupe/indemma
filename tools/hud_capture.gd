@@ -95,6 +95,11 @@ func run() -> void:
 		push_error("The map did not load")
 		quit(1)
 		return
+	var palette: String = HeadlessWorld.argument("palette", "")
+	if not palette.is_empty() and not app.hud.palette.set_preset(StringName(palette)):
+		push_error("HUD capture: no palette named %s" % palette)
+		quit(1)
+		return
 	app.navigator.confirm_room(HeadlessWorld.argument("room", "117089"), true)
 	for i: int in range(90): await process_frame
 	var vitals: CharVitals = app.vitals

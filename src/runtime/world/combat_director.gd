@@ -713,10 +713,7 @@ func on_cast(event: Dictionary) -> void:
 			end_ring(view, "broken")
 			if backfired:
 				view.marks.pulse(BACKFIRE_WASH)
-				if not view.actions.act("flinch"):
-					view.actions.act("cast_break")
-			else:
-				view.actions.act("cast_break")
+			view.actions.break_cast(backfired)
 			CombatBlows.say(self, view, "Interrupted", INCOMING)
 
 func on_unseen_cast(name: String, event: Dictionary) -> void:

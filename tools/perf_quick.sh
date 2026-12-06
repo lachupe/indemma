@@ -63,11 +63,7 @@ if (( headless )); then
   (tools/godot_slot.sh timeout --kill-after=10 $(( seconds + 240 )) ./run.sh --headless "${engine[@]}" "${script[@]}") > "$out/godot.log" 2>&1
   code=$?
 else
-  if command -v cage >/dev/null; then
-    display=(--display=cage)
-  else
-    display=(--display=xvfb --vk-icd=/usr/share/vulkan/icd.d/nvidia_icd.json --egl-vendor=/usr/share/glvnd/egl_vendor.d/10_nvidia.json)
-  fi
+  display=(--gpu=auto)
   mkdir -p "$out/data" "$out/cache"
   tools/godot_slot.sh tools/headless_gpu_run.sh --out="$out" --method="$method" --size="$size" --data="$out/data" \
     --cache="$out/cache" --timeout=$(( seconds + 240 )) ${done_re:+--done="$done_re"} "${display[@]}" -- "${engine[@]}" "${script[@]}" \
@@ -77,6 +73,7 @@ fi
 log="$out/godot.log"
 {
   echo "perf_quick: exit $code; log $log"
+  awk '$1 == "display" {print "display: " $2}' "$out/meta.txt" 2>/dev/null
   grep -m 1 -E '^(Vulkan|OpenGL).*- (Forward|Mobile|Compat)|^Vulkan [0-9.]+ - ' "$log" | sed 's/^/adapter: /'
   python3 tools/perf_quick_summary.py "$log" | sed -n 1p   # --print-fps, the second half
   grep -E '^PERFQ frames=|^PERF [a-z0-9_]*(settled|frame|worst|over)[a-z0-9_]*=' "$log" | head -n 20

@@ -164,6 +164,9 @@ func _clip_of(action: String, ahead: int = 0) -> String:
 		return str(found[(TypedRead.int_val(_turns.get(action, 0)) + ahead) % found.size()])
 	return str(view.action_clips.get(action, ""))
 
+func break_cast(backfired: bool) -> void:
+	act("cast_struck" if backfired or acting in EntityView.REACTIONS else "cast_lost")
+
 ## How `action` plays, braced as `braced` (brace()), `ahead` turns of its kind from now (_clip_of()): its clip;
 ## `impact`, the seconds from its start to contact; `seconds`, how long it plays; `power`; and for a SHAPED swing
 ## its `phases`, played by _drive_speed(): each {"until": clip time, "speed"} or {"seconds", "speed"}. A shaped
@@ -183,13 +186,15 @@ func swing_plan(action: String, braced: Dictionary, ahead: int = 0) -> Dictionar
 			"seconds": span / EntityView.REEL_SPEED + EntityView.REEL_HOLD + span / EntityView.REEL_BACK_SPEED,
 			"phases": [{"until": length * EntityView.REEL_SHARE, "speed": EntityView.REEL_SPEED}, {"seconds": EntityView.REEL_HOLD, "speed": 0.0},
 				{"seconds": span / EntityView.REEL_BACK_SPEED, "speed": -EntityView.REEL_BACK_SPEED}]}
+	var bare: String = clip.get_file().split("|")[-1].to_lower()
 	if not action in EntityView.SHAPED:
-		return {"clip": clip, "phases": [], "impact": length * EntityView.IMPACT_SHARE / speed, "power": 0.0,
+		var contact_share: float = EntityView.STRIKES[bare].y if EntityView.STRIKES.has(bare) else EntityView.IMPACT_SHARE
+		return {"clip": clip, "phases": [], "impact": length * contact_share / speed, "power": 0.0,
 			"seconds": maxf(0.2, length * TypedRead.num_of(EntityView.ACTION_SHARE.get(action, 1.0)) / speed)}
 	var weight: float = TypedRead.num(braced, "weight", EntityView.DEFAULT_WEIGHT)
 	var outcome: String = str(braced.get("outcome", ""))
 	var power: float = clampf(EntityView.HEFT_SHARE * view.weapons.heft() + (1.0 - EntityView.HEFT_SHARE) * weight, 0.0, 1.0)
-	var shape: Vector2 = EntityView.STRIKES.get(clip.get_file().split("|")[-1].to_lower(), EntityView.STRIKE_DEFAULT)
+	var shape: Vector2 = EntityView.STRIKES.get(bare, EntityView.STRIKE_DEFAULT)
 	var windup: float = length * shape.x
 	var contact: float = length * shape.y
 	var windup_speed: float = lerpf(EntityView.WINDUP_SPEED.x, EntityView.WINDUP_SPEED.y, power) * speed
@@ -358,6 +363,10 @@ func _finished(token: int, action: String) -> void:
 	if action == "knockdown" and str(view.action_clips[action]).to_lower().ends_with("hit_knockback"):
 		# The knockback ends flat on the back, which is where the lying pose begins.
 		view.shown = "bashed"
+	var then: String = EntityView.FOLLOWED_BY.get(action, "")
+	if not then.is_empty() and view.action_clips.has(then) and not view.dead:
+		start(then)
+		return
 	if action in EntityView.SWINGS and queue.is_empty() and not view.dead and _recover():
 		return
 	var parried: bool = action in EntityView.SWINGS and str(_swing_brace.get("outcome", "")) == "parry"

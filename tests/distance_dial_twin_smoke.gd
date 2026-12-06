@@ -7,7 +7,7 @@ extends "res://tests/test_support.gd"
 # square's drawn width, measured in the picture, is its size, against the twin's, at two zooms. Needs a renderer: headless it
 # says SKIPPED and passes.
 #
-#   tools/godot_slot.sh tools/headless_gpu_run.sh --display=xvfb ... -- --script res://tests/distance_dial_twin_smoke.gd
+#   tools/godot_slot.sh tools/headless_gpu_run.sh --gpu=auto ... -- --script res://tests/distance_dial_twin_smoke.gd
 
 const SIDE: float = 10.0
 const SPACING: float = 20.0

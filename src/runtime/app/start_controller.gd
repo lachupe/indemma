@@ -24,6 +24,9 @@ extends RefCounted
 # driver's --no-profile too (FEAT.237; decided by Fable, 2026-11-12, user asleep). The void (`game` "void", FEAT.195) is
 # in the game: the world stays drawn.
 
+const PROXY_MENU: String = "Proxy"
+const PROXY_WORDS: Dictionary[String, String] = {"websocket": "MMapper", "embedded": "Integrated MMapper core"}
+
 ## The explorer's ports (Contexts, ARCH.17): the HUD, the link and its life, the body's view, the profiles.
 var ports: Contexts
 ## The peers it calls, set by the explorer as it makes them (ExplorerRoot.wire_controllers()).
@@ -31,6 +34,7 @@ var session_controller: SessionController
 var profiles_controller: ProfilesController
 var editor: OverlayEditor
 var loading_panel: LoadingPanel
+var guide: Guide
 
 var screen: StartScreen
 ## Play offline: the stored profiles, listed as the account's characters are (step 4).
@@ -91,20 +95,39 @@ func setup() -> void:
 	ports.session.lifecycle.on_session_state(SessionLifecycle.Stage.WATCHERS, on_session_state)
 	log_off = LogOffController.new(ports)
 	log_off.setup()
+	register_proxy(ports.ui.hud.menu.registry)
+
+
+func register_proxy(registry: MenuRegistry) -> void:
+	registry.add_submenu("Game", PROXY_MENU, 25)
+	var order: int = 0
+	for kind: String in StartScreen.LINK_KINDS:
+		var chosen: String = kind
+		registry.add_radio(StringName("game.proxy." + chosen), "Game/" + PROXY_MENU, PROXY_WORDS[chosen],
+			func() -> void: choose_link(chosen),
+			func() -> bool: return LinkChoice.kind_of(ports.session.link_now().current_transport()) == chosen, order) \
+			.when(func() -> bool: return proxy_open(chosen), "Only before playing online, and where the built-in core is there.")
+		order += 1
+
+func proxy_open(kind: String) -> bool:
+	if phase != "choose" or ports.session.link.state != "disconnected" or ports.session.link is OfflineLink:
+		return false
+	if kind == "embedded":
+		if _core_missing == null:
+			_core_missing = LinkChoice.core_unavailable()
+		return str(_core_missing).is_empty()
+	return true
 
 func hide_link_line() -> void:
 	ports.ui.hud.link.visible = not blocking()
 
-## Whether the start window stands over the game, taking the keys the world would.
 func blocking() -> bool:
-	return (screen != null and screen.visible) or (offline_screen != null and offline_screen.visible)
+	return (screen != null and screen.visible) or (offline_screen != null and offline_screen.visible) \
+		or (guide != null and guide.walking())
 
-## The start window with its two choices, `why` under the status where it came back for a reason. A link already
-## open (--mmapper=, or one left from before) goes straight on to the connecting phase.
 func open_start(why: String = "") -> void:
 	setup()
 	set_in_game(false)
-	# Choosing needs the pointer, which looking out of the character's eyes has taken; the overlay editor's keys go too.
 	if ports.body.look.looking:
 		ports.body.look.set_looking(false)
 	if editor.enabled:
@@ -121,6 +144,18 @@ func open_start(why: String = "") -> void:
 	phase = "choose"
 	sync_map()
 	show_link()
+	if guide != null:
+		guide.beside = screen
+		guide.at_start(ports.ui.hud.gate.veil)
+	if guide != null and guide.walking():
+		look_for_mmapper()
+		hide_link_line()
+		guide.walk_ended.connect(func() -> void:
+			hide_link_line()
+			if phase == "choose" and not screen.visible:
+				screen.open(why)
+				look_for_mmapper(), CONNECT_ONE_SHOT)
+		return
 	screen.open(why)
 	look_for_mmapper()
 

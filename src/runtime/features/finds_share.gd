@@ -176,6 +176,11 @@ func set_joined(join: bool) -> void:
 			file_request(request) # held while out of the program: no picture of a view long gone
 	held.clear()
 
+func answer_offer(join: bool) -> void:
+	if join:
+		set_joined(true)
+	settle_offer()
+
 ## Any answer to the dialog: the banner is not shown again, and requests that waited for a Join are dropped, said so.
 func settle_offer() -> void:
 	if not asked:
