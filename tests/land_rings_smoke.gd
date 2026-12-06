@@ -19,12 +19,14 @@ func covered_everywhere(index: int, missing: Rect2i) -> void:
 	var step: float = LandRings.spacing(index)
 	var reach: float = LandRings.half(index)
 	var left_out := Rect2(Vector2(missing.position) * step - Vector2.ONE * reach, Vector2(missing.size) * step)
-	var guard: float = LandRings.GUARD * step
+	var guard: float = step
 	var offsets: Array[float] = []
 	for k: int in range(int(LandRings.period(index) / LandRings.FINEST)):
 		offsets.append(LandRings.LATTICE + k * LandRings.FINEST)
 	var worst: String = ""
-	var forms: Array[bool] = [false, true] if index == 1 else [false]
+	var forms: Array[bool] = [false]
+	if index == 1:
+		forms.append(true)
 	for tiled: bool in forms:
 		for y: float in offsets:
 			for x: float in offsets:
