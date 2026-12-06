@@ -167,7 +167,7 @@ func run() -> void:
 		if argument.begins_with("--map="): map_path = argument.trim_prefix("--map=")
 	if not map_path.is_empty():
 		var world := MapCatalogue.new()
-		check(world.load_xml(map_path), world.error)
+		check(world.load_map(map_path), world.error)
 		if world.error.is_empty():
 			var world_overlay := MapOverlay.new()
 			check(OverlayIO.load_files(world_overlay, MapOverlay.DEFAULTS, world), world_overlay.error)
@@ -194,7 +194,7 @@ func run() -> void:
 				var ground: int = 0
 				var seen: Dictionary[String, bool] = {id: true}
 				for direction: String in ["north", "east", "south", "west", "up", "down"]:
-					for other: String in world.targets(id, direction):
+					for other: String in ExitRule.of_room(world.rooms, id, direction):
 						if seen.has(other): continue
 						seen[other] = true
 						if RoomSky.rock_of(world, other): rock += 1
@@ -565,7 +565,7 @@ func world_pocket_checks(world: MapCatalogue, world_overlay: MapOverlay) -> void
 		var ways: int = 0
 		var to_rock: int = 0
 		for direction: String in ["north", "east", "south", "west", "up", "down"]:
-			for other: String in world.targets(id, direction):
+			for other: String in ExitRule.of_room(world.rooms, id, direction):
 				if not world.rooms.has(other): continue
 				ways += 1
 				if sky[other] == RoomSky.UNDERGROUND: to_rock += 1
@@ -582,7 +582,7 @@ func world_pocket_checks(world: MapCatalogue, world_overlay: MapOverlay) -> void
 		while sealed and not queue.is_empty():
 			var at: String = queue.pop_front()
 			for direction: String in ["north", "east", "south", "west", "up", "down"]:
-				for other: String in world.targets(at, direction):
+				for other: String in ExitRule.of_room(world.rooms, at, direction):
 					if not world.rooms.has(other) or seen.has(other): continue
 					seen[other] = true
 					if sky[other] == RoomSky.UNDERGROUND:
@@ -740,20 +740,47 @@ func dark_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOve
 			check((made[key] as Color).get_luminance() <= rock + 0.0001,
 				"dark: %s's %s is no lighter than its darkest rock under its fill: %.3f against %.3f" % [sky, key, (made[key] as Color).get_luminance(), rock])
 	var deep: float = CaveLight.lit(CaveLight.DARKEST_ROCK, CaveLight.FILL_COLOR, CaveLight.FILL).get_luminance()
-	for instance: bool in [false, true]:
-		lighting.enter(catalogue, overlay, "4", true)
-		lighting.in_instance = instance
-		lighting.snap(lighting.sky)
-		var said: String = "in an instance" if instance else "in the world"
-		check(lighting.environment.background_color.get_luminance() <= deep + 0.0001
-			and lighting.environment.fog_light_color.get_luminance() <= deep + 0.0001,
-			"dark: under rock %s the backdrop and the haze are no lighter than the rock: %s, %s" % [said, lighting.environment.background_color, lighting.environment.fog_light_color])
-		var lit_outside: Array[String] = []
-		for found: Node in lighting.find_children("*", "DirectionalLight3D", true, false):
-			var light := found as DirectionalLight3D
-			if light.light_cull_mask & RenderLayers.OUTSIDE_LAYER and light.light_energy > 0.0:
-				lit_outside.append("%s %.2f" % [light.name, light.light_energy])
-		check(lit_outside.is_empty(), "dark: under rock with no mouth %s nothing lights the outside: %s" % [said, lit_outside])
+	# Every state the light can stand in where the outside is not seen (a sky of SKIES with rock or a roof over it: the open sky
+	# has no rock to be held under): in and out of an instance, over a shaft's void and not, under rock and in a shop with no way out.
+	for id: String in ["4", "3"]:
+		for instance: bool in [false, true]:
+			for void_under: bool in [false, true]:
+				lighting.enter(catalogue, overlay, id, true)
+				lighting.in_instance = instance
+				lighting.over_void = void_under and instance
+				lighting.snap(lighting.sky)
+				var said: String = "%s %s%s" % [lighting.sky, "in an instance" if instance else "in the world", " over a void" if lighting.over_void else ""]
+				check(not lighting.outside_seen, "dark: %s the outside is not seen" % said)
+				# the place's rock under its fill as it stands now (the environment's own, what flat_light() reads)
+				var rock: float = CaveLight.lit(CaveLight.DARKEST_ROCK, lighting.environment.ambient_light_color,
+					lighting.environment.ambient_light_energy).get_luminance()
+				check(lighting.environment.background_color.get_luminance() <= minf(deep, rock) + 0.0001
+					and lighting.environment.fog_light_color.get_luminance() <= minf(deep, rock) + 0.0001,
+					"dark: %s the backdrop and the haze are no lighter than the rock under its fill (%.3f): %s, %s" % [said, minf(deep, rock),
+						lighting.environment.background_color, lighting.environment.fog_light_color])
+				if id != "4":
+					continue   # under a roof the room's own window light (the sun's share) lights what it stands on, by design
+				# under rock with no mouth no sky's light reaches anything (the carried light is the lantern, an omni: not the sky's)
+				var lit_outside: Array[String] = []
+				for found: Node in lighting.find_children("*", "DirectionalLight3D", true, false):
+					var light := found as DirectionalLight3D
+					if light.light_cull_mask & RenderLayers.OUTSIDE_LAYER and light.light_energy > 0.0:
+						lit_outside.append("%s %.2f" % [light.name, light.light_energy])
+				check(lit_outside.is_empty(), "dark: %s with no mouth nothing lights the outside: %s" % [said, lit_outside])
+	lighting.over_void = false
+	# The dark of a way in (OpeningDark) is the dark's own: its deep under the fill no lighter than what is behind the rooms.
+	check(CaveLight.lit(CaveLight.OPENING_DEEP, CaveLight.FILL_COLOR, CaveLight.FILL).get_luminance() <= CaveLight.BACKDROP.get_luminance(),
+		"dark: an opening's deep under the fill is no lighter than the backdrop")
+	var deep_material: ShaderMaterial = OpeningDark.flat()
+	check(deep_material.get_shader_parameter("deep") == CaveLight.OPENING_DEEP and deep_material.get_shader_parameter("haze") == CaveLight.OPENING_HAZE,
+		"dark: every opening's dark reads its colours from CaveLight")
+	# The water's own bright terms go with the light: whole at the open sky's noon, a small share under rock.
+	var open: Dictionary = MapLighting.SKIES[RoomSky.OPEN]
+	var under: Dictionary = MapLighting.SKIES[RoomSky.UNDERGROUND]
+	check(is_equal_approx(CaveLight.light_share(float(open["sun"]), open["sun_color"], float(open["ambient"]), open["ambient_color"], open), 1.0),
+		"dark: the light's share is whole under the open sky at noon")
+	var rock_share: float = CaveLight.light_share(float(under["sun"]), under["sun_color"], float(under["ambient"]), under["ambient_color"], open)
+	check(rock_share > 0.0 and rock_share < 0.3, "dark: and a small share under rock: %.2f" % rock_share)
 	check(not MapLighting.sees_outside(RoomSky.UNDERGROUND, 0.0, false, catalogue, overlay, "4"), "dark: deep under rock the outside is not seen")
 	check(MapLighting.sees_outside(RoomSky.UNDERGROUND, MapLighting.MOUTH_SHARE, false, catalogue, overlay, "4"), "dark: at a cave's mouth it is")
 	check(not MapLighting.sees_outside(RoomSky.ROOFED, 0.0, false, catalogue, overlay, "3"), "dark: nor from a shop with no way out to the open sky")

@@ -51,16 +51,6 @@ def join_kind(own, kind, courses):
 
 
 def model_rooms(world, edges):
-    """The rooms a model stands over, {room: "building" | "storey" | "portal"} ("storey": a building room up a stair of it, its walls all the model's): a room whose look is a building model (the edge table's `models`,
-    EdgeTable.building_models(): a hand's `house_model`, a Dunlending hut's round house, longhouse or hall, Settlements.hut_model(): what
-    MapRoof.named_house_model() stands over its rooms), and of every way whose portal carries a hand's model file (the edge bake's
-    `portal.model`, not MODEL_BUILT) the room on the far face from the model's, when it is drawn smaller than its cell in this world
-    (world["scales"], FEAT.210: the space's miniature at the model's place). A way's `entrance_model` alone (the bake's read look: a
-    guardpost, a cottage's front) holds nothing: no builder stands it over a miniature (LocalSpaceRoot.build_shell() stands only a hand's
-    model file), so its room keeps its own kit walls (MAPEDIT.953, the user 2026-11-17 at Outpost 97493: "walls are totally missing ...
-    From the outside this is a flying roof": 52 rooms, every side held "model" with nothing laid). The model is that room's outside, as a city draws its own
-    walls: the room gets no kit wall and no course of its own (the user, 2026-11-11: 4957's culvert into Under the Dike 4962, a model AND a
-    walled miniature; "Why are the huts always surrounded by walls?", the Dunland village round Central Hearth 13232)."""
     scales = world.get("scales") or {}
     out = {}
     for e in edges:
@@ -71,11 +61,9 @@ def model_rooms(world, edges):
                 out[room] = "portal"
     built = {str(r) for r in world.get("building_models") or ()}
     out.update({r: "building" for r in built})
-    for e in edges:     # a room up a stair of the building (a tower's top, 17770): its walls are the model's, words or not
+    for e in edges:
         if {e.get("a"), e.get("b")} <= built and "down" in (e.get("dir_a"), e.get("dir_b")):
             out[e["a"] if e.get("dir_a") == "down" else e["b"]] = "storey"
-    # A room whose model is its inside (`house_inside`, ADR 0093: Durin's Tower 38004): no kit wall inside it either, the model's carved walls are
-    # what the body stands in (they stood as a square ashlar box round the figure in the tower, s1125a).
     out.update({str(r): "inside" for r in world.get("models_inside") or () if str(r) in built})
     return out
 
@@ -89,6 +77,8 @@ _BOUNDS = {}
 
 def model_size(path):
     """(x, y, z) size of the model file `path` (res://...glb) through its nodes' transforms, as MapRoof.file_parts() reads it; None where unreadable."""
+    if sk.READ is not None:
+        sk.READ.add(("size", path))
     if path in _BOUNDS:
         return _BOUNDS[path]
     import json
@@ -213,7 +203,7 @@ def table_over(table):
 
 def legend_house_face(e):
     """Whether side `e` is the street's face before a legend home's house that is a hobbit's hill or a model (the edge bake's `home.house`
-    "model": LayoutPlacement.legend_house() and Settlements.turf_house()): the house is its own front with its own door, so that face lays no
+    "model": LayoutPlacement.legend_house() and EdgeWays.house_stands()): the house is its own front with its own door, so that face lays no
     wall and no doorway (held "model"). Only the face of the room the home is entered from, a way split into its faces (side_portals.one_face():
     `edge` the pair's key); the home's own face inside its frame keeps its wall. MAPEDIT.907 (decided by Fable, 2026-11-26): the Courtyard of the
     Waterside Inn 17235's south, a kit wall and doorway before Rael's Alcove's hobbit hill, "south still has city wall blocking model entrance"."""
@@ -302,41 +292,12 @@ def seen_inside(world, inside, laid):
     return {k: [r for r in v if not chk.open_air((rooms.get(r) or {}).get("terrain", ""))] if k in laid else v for k, v in inside.items()}
 
 
-BUILT_KINDS = ("building", "storey", "inside")      # model_rooms() kinds a building model stands over (a way-in model's "portal" room is its own)
-
-
-def building_of(over, edges):
-    """{room: its building's id} of every room a building model stands over (model_rooms() `over`: "building", "storey", "inside"): the one
-    instance of the model, MapBuildings.key_of()'s cluster that MapRoof.named_house_model() stands one model over: rooms joined by a WAY of
-    `edges` (an exit, a stair up to a storey), keyed by the lowest room id (MapBuildings.register()). A wall with no exit never joins two houses,
-    nor does a list naming two rooms (FIX.768: the party wall between 110566 and 110630 made one building of two houses). The one owner of fact
-    building.rooms; a room no model stands over has no building (None from .get())."""
-    parent = {r: r for r, kind in over.items() if kind in BUILT_KINDS}
-
-    def find(room):
-        while parent[room] != room:
-            parent[room] = parent[parent[room]]
-            room = parent[room]
-        return room
-
-    for e in edges:
-        a, b = e.get("a"), e.get("b")
-        if a in parent and b in parent and (e.get("exit_a") or e.get("exit_b")):
-            ra, rb = find(a), find(b)
-            if ra != rb:
-                parent[max(ra, rb, key=_room_order)] = min(ra, rb, key=_room_order)
-    return {r: find(r) for r in parent}
-
-
-def _room_order(room):
-    """A room id's order: by number (the map's ids), a name after (synthetic tests)."""
-    return (0, int(room), "") if str(room).isdigit() else (1, 0, str(room))
+def building_of(houses):
+    return {str(r): str(h["rooms"][0]) for h in houses or () for r in h["rooms"]}
 
 
 def table_buildings(table):
-    """building_of() of a whole edge table (table_over() and every edge): set beside `over` wherever a pass lays a building's kit walls, so a
-    storey's or a frame's part lists its whole building though its own edges miss the stair (FIX.768)."""
-    return building_of(table_over(table), table.get("edges") or ())
+    return building_of(table.get("houses"))
 
 
 def union_rooms(inside, building_of):
@@ -355,7 +316,8 @@ def inside_kit(rec):
     return rec.get("blocker") == sk.KIT or bool(rec.get("kit")) or rec.get("reason") == "kit_client"
 
 
-KNOB_DRAWN = ("knob", "free_rock", "water_rock")    # the words of a way the game draws as the rock with its hole (fact wayin.drawn,
+KNOB_DRAWN = ("knob", "free_rock", "water_rock", "abutment_opening")    # the words of a way the game draws as the rock with its hole or
+                                                    # the opening in a bridge's abutment (FIX.904) (fact wayin.drawn,
                                                     # bake/mouth_choice.py drawn_table(): mouth_seats.json `drawn`; the bake's one decision)
 
 
@@ -386,8 +348,9 @@ def under_mouth(e, laid, ends, west, north, knobs=()):
     of rocks and no heap leaf across the opening (5533 W, 7645 N, re-check 2026-11-12). `knobs` (mouth_knobs_of()): the ways the game draws as
     the small closed rock: their own face is held alike (the rock is that way, no course or bank along the line under it)."""
     from bake.mouth_land import SIDES
+    faces_, owners = _mouth_index(laid, knobs)
     face, _, other = str(e.get("key", "")).partition("|")
-    if ":" in face and not other and (face.split(":")[0], SIDES.get(face.split(":")[1], "")) in set(laid or ()) | set(knobs or ()):
+    if ":" in face and not other and (face.split(":")[0], SIDES.get(face.split(":")[1], "")) in faces_:
         return True
     if not laid:
         return False
@@ -399,7 +362,26 @@ def under_mouth(e, laid, ends, west, north, knobs=()):
     for t in (0.25, 0.5, 0.75):
         x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
         marks.append((int(math.floor((north + 0.5 - y / CELL_UNITS) * FINE)), int(math.floor((x / CELL_UNITS - west + 0.5) * FINE))))
-    return any(all(mark in points for mark in marks) for points in laid.values())
+    first = owners.get(marks[0])
+    return bool(first) and any(all(i in (owners.get(m) or ()) for m in marks[1:]) for i in first)
+
+
+_MOUTHS = {}
+
+
+def _mouth_index(laid, knobs):
+    """under_mouth()'s reading of `laid` and `knobs`, made once for the same two objects (the pass reads them for every side)."""
+    key = (id(laid), id(knobs))
+    got = _MOUTHS.get(key)
+    if got is None or got[0] is not laid or got[1] is not knobs:
+        owners = {}
+        for i, points in enumerate((laid or {}).values()):
+            for pt in points:
+                owners.setdefault(pt, set()).add(i)
+        got = _MOUTHS[key] = (laid, knobs, set(laid or ()) | set(knobs or ()), owners)
+        while len(_MOUTHS) > 8:
+            _MOUTHS.pop(next(iter(_MOUTHS)))
+    return got[2], got[3]
 
 
 KNOB = "knob"      # the header's `held` reason of a cave way's own face the game draws as the small closed rock (mouth_knobs_of()): the rock is that way
@@ -727,21 +709,16 @@ def in_way(world, e, way, g=None):
     return way.get("to") not in rooms_of(e) and g is not None and crosses(g, way)
 
 
-STOREY_APART = 2.0          # floors this far apart are two storeys: a way of the one is no way through the other's wall
-
-
 def storey_apart(world, e, way):
-    """Whether way `way` (a corridor or an edge) runs on another storey than side `e`: every room of the way (not `e`'s) stands STOREY_APART or
-    more from every room of `e` (their floors), so their height ranges do not meet and the way never crosses the wall (the coordinator's rule,
-    2026-12-03, from FIX.834's batch 1: a closed face counts against a way only on the way's own storey; 101441 west, the Tower Workshop a
-    storey up over the Dusty Hall's way, the user's own miniature; 102847 east, Angmar's keep balcony over the Burning Stakes). False where a
-    floor is unknown."""
+    """Whether way `way` (a corridor or an edge) runs on another storey than side `e`: every room of the way (not `e`'s) stands a way's storey
+    from every room of `e` (coarse_bodies.way_apart(), the one rule), so the way never crosses the wall (the coordinator's rule, 2026-12-03, from FIX.834's batch 1: a closed face counts against a
+    way only on the way's own storey; 101441 west, the Tower Workshop a storey up over the Dusty Hall's way, the user's own miniature; 102847
+    east, Angmar's keep balcony over the Burning Stakes). False where a floor is unknown."""
+    from bake import coarse_bodies as cb
     every = dict(world.get("plates") or {}, **(world.get("rooms") or {}))
-    mine = [(every.get(r) or {}).get("floor") for r in rooms_of(e)]
-    theirs = [(every.get(r) or {}).get("floor") for r in rooms_of(way) - rooms_of(e)]
-    if not mine or not theirs or any(f is None for f in mine + theirs):
-        return False
-    return all(abs(float(a) - float(b)) >= STOREY_APART for a in mine for b in theirs)
+    mine = [every.get(r) for r in rooms_of(e)]
+    theirs = [every.get(r) for r in rooms_of(way) - rooms_of(e)]
+    return bool(mine) and bool(theirs) and all(cb.way_apart(a, b) for a in mine for b in theirs)
 
 
 def stand_of(world, rid):
@@ -757,20 +734,17 @@ def stand_of(world, rid):
 def same_place(world, e, way):
     """Whether exit `way` is a way of a room drawn on the rectangle of a room of side `e`, on its floor (two rooms the layout draws as one
     place: a twin, FIX.532): that way is a real exit of the place the wall stands in, so the wall opens for it (side_kits.lay()). A room
-    beside it, a storey apart (STOREY_APART), on another storey of its miniature (way_unseen()) or unknown to the world is another place."""
+    beside it, a way's storey apart (coarse_bodies.way_apart(), the one rule), on another storey of its miniature (way_unseen()) or unknown to the
+    world is another place."""
+    from bake import coarse_bodies as cb
     if way_unseen(world, e, way):
         return False
     every = dict(world.get("plates") or {}, **world["rooms"])
-    for mine in rooms_of(e):
-        a = stand_of(world, mine)
-        for other in rooms_of(way) - rooms_of(e):
-            b = stand_of(world, other)
-            if a is None or b is None or min(a[2], b[2]) - max(a[0], b[0]) <= 0.01 or min(a[3], b[3]) - max(a[1], b[1]) <= 0.01:
-                continue
-            fa, fb = (every.get(mine) or {}).get("floor"), (every.get(other) or {}).get("floor")
-            if fa is None or fb is None or abs(float(fa) - float(fb)) < STOREY_APART:
-                return True
-    return False
+    return any(cb.rects_share(stand_of(world, mine), stand_of(world, other), STAND_TOUCH) and not cb.way_apart(every.get(mine), every.get(other))
+               for mine in rooms_of(e) for other in rooms_of(way) - rooms_of(e))
+
+
+STAND_TOUCH = 0.01          # cells: two stands overlapping by no more than this along an axis only touch (same_place())
 
 
 ON_LINE = 0.25              # a way's middle this near a side's line (world units) is on it
@@ -1026,15 +1000,6 @@ def settle(P, g, rec, laid, kind, ground, counts):
     return [], "land" if P.sb.land_closes(P, g, ground) else "water" if P.sw.wholly_wet(g, ground) else "small_room"
 
 
-def twins_held(world, sides, by_key, city, pieces, lone=None):
-    """K2: an edge on a side another edge already owns (side_compose's `same_as`: two rooms on one line) shows its twin's pieces: {key: "twin"}, or
-    the pieces of its twin's faced wall laid alone (`lone`: {key laid: its edge}, S4 B2). Not a tree room's: its own canopy keeps its side (the
-    twin's pieces stand on the ground under it)."""
-    walls = {edge for key, edge in (lone or {}).items() if pieces.get(key)}
-    return {k: "twin" for k, rec in sides.items() if rec.get("same_as") and k in by_key and k not in city and (pieces.get(rec["same_as"]) or rec["same_as"] in walls)
-            and not up_tree(world, by_key[k])}
-
-
 def up_tree(world, e):
     """Whether a face of edge `e` is a room up a tree (side_canopy's aloft rooms: found.json bake.aloft, RoomFacts.canopy_of())."""
     aloft = world.get("aloft")
@@ -1052,9 +1017,9 @@ def barrier_first(named):
 
 
 def below(rooms, e, twin):
-    """Whether twin edge `twin`'s rooms all stand under edge `e`'s first room by more than FLOOR_AGREE (B5 step 5, side_stand.py's one rule: a wall at
-    another floor is no wall at this room's; the old half storey left a twin's wall 1.0 under a small room's floor to hold the side, the census
-    saw the room open): a side along a lower room's lone wall is the room's own."""
-    floor = (rooms.get(e["a"]) or {}).get("floor")
-    others = [(rooms.get(r) or {}).get("floor") for r in (twin.get("a"), twin.get("b")) if r and r not in (e.get("a"), e.get("b"))]
-    return floor is not None and bool(others) and all(f is not None and float(floor) - float(f) > sstand.FLOOR_AGREE for f in others)
+    """Whether twin edge `twin`'s rooms all stand under edge `e`'s first room, not at one floor (coarse_bodies.above(): more than FLOOR_AGREE; B5
+    step 5, side_stand.py's one rule: a wall at another floor is no wall at this room's; the old half storey left a twin's wall 1.0 under a small
+    room's floor to hold the side, the census saw the room open): a side along a lower room's lone wall is the room's own."""
+    from bake import coarse_bodies as cb
+    others = [rooms.get(r) for r in (twin.get("a"), twin.get("b")) if r and r not in (e.get("a"), e.get("b"))]
+    return bool(others) and all(cb.above(rooms.get(e["a"]), o) for o in others)

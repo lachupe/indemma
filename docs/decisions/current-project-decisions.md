@@ -55,8 +55,11 @@ ADRs: [0009](../adr/0009-mmapper-owns-the-grid.md), [0010](../adr/0010-edits-are
   silently addressing a different room after an export is renumbered. Fingerprints
   are content-based stand-ins, not permanent identities.
 - The minimap deliberately stays a 2D MMapper-grid view: terrain, roads, shops,
-  guilds, walls, doors and one-ways. The 3D layout's float coordinates do not replace
-  that contract.
+  guilds, walls, doors and one-ways, and (the user, 2026-12-03: "draw lines connecting
+  rooms, oneway marks, draw texts as minimapper does"; FEAT.495) lines between rooms
+  that are not a plain step apart and the mapper's texts, lines and arrows, in our own
+  strokes, never MMapper's icons. It reads its grid only through MinimapSource (fact
+  minimap.cell). The 3D layout's float coordinates do not replace that contract.
 
 Evidence: [archived standing rules](../history/todo-before-2026-10-12.md#rules-every-item-respects),
 [room rectangles](../current/map-layout.md#rooms-as-rectangles), [OverlaySchema](../../src/shared/map/overlay_schema.gd),

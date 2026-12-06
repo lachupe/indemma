@@ -199,6 +199,52 @@ static func town_base(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapL
 		steps += 1
 	return base
 
+## How near in plan a room of the storey over a room of open water must lie to be its bank (bank_rooms()), in cells:
+## half a cell, so a room beside it (and one diagonally beside it) touches it, and a bridge over it stands in it.
+const BANK_TOUCH: float = 0.5
+
+## The rooms of open water of a frame's storey that are drawn with their banks' storey, the next one up (FIX.908 R6,
+## the fact `window.storeys`; the instance study's 2b item 1): a room of water (Vocab "water") under the open sky with a
+## room of the next storey up under the open sky beside it or over it in plan (banks_of()). The river is a cut in the
+## town's ground, as a wall walk is drawn with its town (town_base()): from the Greyflood under Tharbad's bridges
+## (11595, storey -1) the window drew the river's storey alone, the town, bridges, quays and banks undrawn and the
+## frame's land cut at the river's floor. Never the world (its ground is WorldTerrain's, its storeys key_storey()'s),
+## nor a space that shows what lies below (its storeys are drawn from the body's down, below_shown()). Asked once per
+## frame and storey for a layout (MapWindow.bank_rooms()): the window decides it as it is built, not per frame.
+static func bank_rooms(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout, frame: StringName, storey: int) -> Dictionary[String, bool]:
+	var found: Dictionary[String, bool] = {}
+	if frame == MapLayout.WORLD or below_shown(layout, frame):
+		return found
+	var water: Array[String] = Vocab.terrain("water")
+	var index: Dictionary = layout.index_of(frame)
+	var asked: Dictionary[String, bool] = {}
+	for cell: Vector3i in index:
+		if cell.z != storey:
+			continue
+		for room: String in index[cell]:
+			if asked.has(room):
+				continue
+			asked[room] = true
+			if layout.realised(room) or layout.deathtrap(room) or not layout.terrain_of(room) in water \
+					or RoomSky.sky_of(catalogue, overlay, room, layout) != RoomSky.OPEN:
+				continue
+			if not banks_of(catalogue, overlay, layout, room).is_empty():
+				found[room] = true
+	return found
+
+## The banks of a room (bank_rooms()): the rooms of the next storey up of its frame under the open sky, not a miniature's
+## nor a deathtrap, whose rectangle lies within BANK_TOUCH of its rectangle in plan.
+static func banks_of(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout, id: String) -> Array[String]:
+	var found: Array[String] = []
+	var own: Rect2 = layout.rect_of(id).grow(BANK_TOUCH)
+	var reach: float = maxf(own.size.x, own.size.y) * 0.5
+	for other: String in RectIndex.near_point(layout, own.get_center(), reach, layout.frame_of(id), layout.storey_of(id) + 1):
+		if layout.realised(other) or layout.deathtrap(other) or not own.intersects(layout.rect_of(other)):
+			continue
+		if RoomSky.sky_of(catalogue, overlay, other, layout) == RoomSky.OPEN:
+			found.append(other)
+	return found
+
 ## What a space's `below` says to draw the storeys under the body's with it (OverlaySchema.BELOW).
 const BELOW_SHOWN: String = "shown"
 
@@ -633,34 +679,18 @@ static func storey_fit(layout: MapLayout, parent: StringName, stairwell: Vector2
 			return scale
 	return 0.0
 
-## Where a way a room's layout places (RoomLayout) stands in the room as it is drawn, in units east and north
-## of the middle of its rectangle: its place's `at`, stretched as a room a hand sized is drawn (size_basis()),
-## as the marker at a stairwell is (LocalSpaceRoot.configure()).
 static func way_spot(layout: MapLayout, id: String, place: Dictionary) -> Vector2:
 	var at: Array = place.get("at", [0.0, 0.0])
 	var dims: Vector2 = layout.dims_of(id)
 	return Vector2(float(at[0]) * dims.x, float(at[1]) * dims.y)
 
-## How far the way back out of a space's entrance stands from the middle of the entrance's cell, in units of
-## the space's own frame, east and north (way_spot()): what place_vertical() stands over or under the front room's
-## way. The way is kept inside the entrance's rectangle, where a way stands, so that nothing carries the storey
-## off the cells its fit found for it; with no way back, the rectangle's middle.
 static func entrance_reach(layout: MapLayout, entrance: String, place: Dictionary) -> Vector2:
 	var cell: Vector3i = layout.cell_of(entrance)
 	var middle: Vector2 = (layout.centre_of(entrance) - Vector2(cell.x, cell.y)) * Grid.SIZE
 	if place.is_empty():
 		return middle
-	var half: float = Grid.SIZE * 0.5
-	var at: Array = place.get("at", [0.0, 0.0])
-	return middle + way_spot(layout, entrance, {"at": [clampf(float(at[0]), -half, half), clampf(float(at[1]), -half, half)]})
+	return middle + way_spot(layout, entrance, place)
 
-## Where the two ends of the way into a space entered by a way up or down stand in their rooms, as the rooms
-## are built and the marker at the stairwell stands (RoomLayout.resolve()): {"outside": the place for
-## the way in the room it is taken from, "inside": the place for the way back in the room it leads to, where that leads back}; {} for any other
-## space. RoomLayout reads `layout`, the catalogue's where null; on the main thread, or on the loader's or the relayout's
-## thread as prepare_vertical() says. `cache` is RoomLayout.placed_ways()' for one pass over many spaces (seat_vertical()): a
-## room asked twice in the pass -- the room below a linked pair, placed for the front room's way down and asked again as
-## an entrance -- is placed once. The caller drops it after the pass, before anything it read can change.
 static func vertical_ways(catalogue: MapCatalogue, overlay: MapOverlay, record: Dictionary, cache: Dictionary = {},
 		layout: MapLayout = null) -> Dictionary:
 	var front: Dictionary = (layout if layout != null else catalogue.layout).front_way(record["id"])
@@ -672,7 +702,7 @@ static func vertical_ways(catalogue: MapCatalogue, overlay: MapOverlay, record: 
 	var asked: Array[String] = [way]
 	var result: Dictionary = {"outside": RoomLayout.resolve(catalogue, overlay, front_room, asked, cache, layout).get("exit:" + way, {})}
 	var back: String = "down" if way == "up" else "up"
-	if catalogue.rooms.has(entrance) and front_room in catalogue.targets(entrance, back):
+	if catalogue.rooms.has(entrance) and front_room in ExitRule.of_room(catalogue.rooms, entrance, back):
 		var returning: Array[String] = [back]
 		result["inside"] = RoomLayout.resolve(catalogue, overlay, entrance, returning, cache, layout).get("exit:" + back, {})
 	return result

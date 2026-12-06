@@ -107,7 +107,7 @@ var profile_of: Callable
 ## false holds it, and play_now() sends it later (the character's profile being made first).
 var before_play: Callable
 ## Whether a character may be put in the game now (MapContext.world_ready(); ADR 0209 item 3: online Play waits until
-## the world is built and its shaders are ready), and how far the start is (0..1) for Play's words meanwhile. Not given
+## the world is built and no shader is being compiled, ADR 0242 item 9), and how far the start is (0..1) for Play's words meanwhile. Not given
 ## (the tests), Play never waits.
 var world_ready: Callable
 var world_progress: Callable
@@ -1085,7 +1085,13 @@ func tick_waits() -> void:
 		_waits_shown = shown
 		build_rows()
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"hud.account_screen")
+	process_frame_work(_delta)
+	FrameBudget.end(&"hud.account_screen")
+
+func process_frame_work(_delta: float) -> void:
 	if visible:
 		tick_waits()
 		if play_wait_words() != _wait_shown:

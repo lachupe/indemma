@@ -13,13 +13,12 @@ The pass, in the design's order, on the edge table (data/world/edges.json.gz, ba
   4. enclose  an OPENING or DRAWN edge gets an enclosure kind (words, closure, the neighbouring courses, terrain) that runs the whole side to
               both corners, and joins the closed courses beside it; exactly one gap, the entrance
   5. enter    one entrance: plan point, width, type, profile, state (what hangs: closed, locked, secret, none), ornament, given from both faces
-              (the same world point); and its look (FEAT.217): frame, leaf, material, leaf_size, from the edge bake's door (side_frame.entrance_look())
+              (the same world point); and its look (FEAT.217): frame, leaf, material, opening, from the edge bake's door (side_frame.entrance_look())
 
 Everything is a function of its inputs and the edge key; no room, count or id is named. Deterministic: crc32 of the key, never random.
 A closed edge with no composition carries a reason code (REASONS); T5 of the design.
 
     python3 -m bake.side_compose --map MAP [--out sides.json]       the report (and the file) over data/world/edges.json.gz
-    python3 -m bake.side_compose refit --sides=KEPT --doors=PATCH.json --edges=K1,K2 --out=OUT.json     a door re-bake's entrances (side_refit.py)
 """
 from __future__ import annotations
 
@@ -813,17 +812,42 @@ def void_way(e):
     """Edge `e` as the side stage lays it: a void face with an exit there (an exit to no room of the map, `unmapped`: the edge table's one VOID
     with an exit, FIX.833) is a way of its one face, an opening at its window (WaySides' row; the drawer, WayObject, already draws it a way),
     its closure laid either side of it, never the face's closure run whole over the exit nor the face left bare (FIX.833 hole 2c: held open
-    whole, 48 kit walls of frames and 122 land sides lost every piece). A kit face gets the doorway KitFace.doorway() gives a doorless way in
-    that wall (its family's, no piece: side_kits.doorless() makes it the kit's arch where the kit has one, else the gap with its half walls),
-    as any kit way's: the edge bake gives a void no `doorway`, and kit_edge() lays a way through a kit wall only with one (the catacombs' 95233
-    north, the Last Bridge fortress's 123186 north, the study of 2026-11-11). The one rule: compose() and the side stage (side_pieces.stage(),
+    whole, 48 kit walls of frames and 122 land sides lost every piece). A kit face's doorway is the edge bake's (KitFace.annotate() decides a void
+    way's as an opening's, its arch KitFace.way_piece()'s), as any kit way's: kit_edge() lays a way through a kit wall only with one (the
+    catacombs' 95233 north, the Last Bridge fortress's 123186 north, the study of 2026-11-11). w7a: this made up a doorway with no `arch` of its
+    own, and the way stayed a gap where its kit has an arch. The one rule: compose() and the side stage (side_pieces.stage(),
     side_frames.lay_storey()) both ask it."""
     if e.get("kind") != "void" or e.get("b") or not e.get("exit_a"):
         return e
-    way = dict(e, kind="opening")
-    if e.get("kit_a") and not e.get("doorway"):
-        way["doorway"] = {"piece": "", "file": "", "family": sk.family_of([e["kit_a"]]), "kit": str(e.get("side_kit") or "")}
-    return way
+    return dict(e, kind="opening")
+
+
+def own_side(world, e, line, apart, lower):
+    """The record of edge `e`'s own side on a line whose composition is `line` (its segment's, twin_of()), None where `e` is that line's twin:
+    what e's room composes for itself first: its kit wall where e is laid by the kit and its rooms stand apart from the line's (`apart`:
+    twin_of()'s, coarse_bodies.apart()) or the twin's wall stands lower (`lower`: side_small.below(), MAPEDIT.985), a tree room's canopy at
+    its platform (canopy_twin(): never its twin's course), else, apart, the line's course laid as e's own (no `same_as`)."""
+    if (apart or lower) and sk.decide(world, e) == "lay":
+        return sk.record(world, e)
+    return canopy_twin(world, e, line) or ({k: v for k, v in line.items() if k != "same_as"} if apart else None)
+
+
+def twin_of(rooms, e, segs):
+    """(key, own) of the segment of `segs` (coarse_bodies.segments()) on edge `e`'s stretch and storey that holds `e`'s side: its twin (own
+    False), the first whose rooms are drawn together with e's; else, when every segment there stands apart from e's rooms (coarse_bodies.apart():
+    a storey apart, or one over the other not at one floor), the first of them with own True: e lays the line's composition as its own side
+    (two storeys keep their own walls; the deck is no stand-in for the floor, FIX.793 r8c: miniature 113193 beside 112956). (None, False) for
+    none or a room the world does not hold."""
+    if e["a"] not in rooms or (e.get("b") and e["b"] not in rooms):
+        return None, False
+    (p, q), z = cb.stretch_of(rooms, e), rooms[e["a"]]["z"]
+    mine = small.rooms_of(e)
+    here = [s for s in segs if (s["p"], s["q"], s["z"]) == (p, q, z) and s["key"] != e["key"]]
+    for s in here:
+        theirs = small.rooms_of(s) - mine
+        if not (mine - small.rooms_of(s)) or not theirs or not all(cb.apart(rooms.get(m), rooms.get(t)) for m in mine - small.rooms_of(s) for t in theirs):
+            return s["key"], False
+    return (here[0]["key"], True) if here else (None, False)
 
 
 def compose(world, edges):
@@ -986,17 +1010,10 @@ def compose(world, edges):
             placed[s["key"]] = (s, rec)
     for e in fine:                                                          # an edge on a side another edge already owns: the same composition
         if e["key"] not in sides:
-            twin = None
-            if e["a"] in rooms and (not e.get("b") or e["b"] in rooms):
-                p, q = cb.stretch_of(rooms, e)
-                for s in segs:
-                    if (s["p"], s["q"], s["z"], s["deck"]) == (p, q) + cb.level_of(rooms, e):
-                        twin = s["key"]
-                        break
-            if twin and twin in sides and small.below(rooms, e, by_key.get(twin) or {}) and sk.decide(world, e) == "lay":   # MAPEDIT.985: the twin's wall stands half a storey lower
-                sides[e["key"]] = sk.record(world, e)
-            elif twin and twin in sides:
-                sides[e["key"]] = canopy_twin(world, e, sides[twin]) or dict(sides[twin], same_as=twin)
+            twin, own = twin_of(rooms, e, segs)
+            if twin and twin in sides:
+                sides[e["key"]] = own_side(world, e, sides[twin], own, small.below(rooms, e, by_key.get(twin) or {})) \
+                    or dict(sides[twin], same_as=twin)
             else:
                 reason(e, "local_space")
     ends = defaultdict(list)                                                # (corner, z) -> composed closed edge keys
@@ -1212,8 +1229,8 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
 
 
 def with_look(e, rec, opening=None):
-    """`rec` with its entrance's look (FEAT.217): frame, leaf, material, leaf_size (and `opening`, a secret's found_leaf), from the edge bake's door
-    of way `e` (DoorLook): side_kits.kit_look() for a way through a kit wall (`opening` a kept one: a refit, side_refit.py), side_frame.entrance_look()
+    """`rec` with its entrance's look (FEAT.217): frame, leaf, material (and `opening`, a secret's found_leaf), from the edge bake's door
+    of way `e` (DoorLook): side_kits.kit_look() for a way through a kit wall (`opening` a kept one), side_frame.entrance_look()
     for the land's; a tree room's canopy gap frames nothing."""
     ent = rec.get("entrance")
     if not ent:
@@ -1304,9 +1321,6 @@ def extras(map_path, edges_path, floors, overlays_dir, out_dir, landforms=None, 
 def main(argv=None):
     import argparse
     argv = sys.argv[1:] if argv is None else argv
-    if argv[:1] == ["refit"]:                   # FEAT.207 3d: the entrances of a door re-bake's edges (bake/side_refit.py)
-        from bake import side_refit
-        return side_refit.main(argv[1:])
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     parser = argparse.ArgumentParser(description="the fine side composition over data/world/edges.json.gz: a report (and, with --out, sides.json)")
     parser.add_argument("--map", required=True)

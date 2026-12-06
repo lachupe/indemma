@@ -822,17 +822,6 @@ func mmapper_cell(id: String) -> Vector3i:
 	var p: Array = rooms[id]["map_position_enu"]
 	return Vector3i(p[0], p[1], p[2])
 
-## The rooms an exit leads to, as MapCatalogue.targets() gives them.
-func targets(id: String, direction: String) -> Array[String]:
-	var result: Array[String] = []
-	var entry: Dictionary = rooms[id]["exits"].get(direction, {})
-	if not entry.get("flags", []).has("EXIT"):
-		return result
-	for target: String in entry["outgoing"]:
-		if rooms.has(target):
-			result.append(target)
-	return result
-
 # --- Applying the overlay's spaces ------------------------------------------------------------
 
 ## Reads the overlay's `spaces` section, every layer merged, over the rules' layer where `rules` is
@@ -1150,7 +1139,7 @@ func build_incoming() -> void:
 	frames.incoming_rooms = rooms.size()
 	for room: String in rooms:
 		for direction: String in rooms[room]["exits"]:
-			for target: String in targets(room, direction):
+			for target: String in ExitRule.of_room(rooms, room, direction):
 				if not frames.incoming.has(target):
 					frames.incoming[target] = []
 				(frames.incoming[target] as Array).append(room)
@@ -1198,6 +1187,14 @@ func drawn_frame(space: StringName) -> StringName:
 ## Whether any miniature's rooms are drawn as rectangles of the frame round it just now (realise()).
 func realised_any() -> bool:
 	return not rects.realised.is_empty()
+
+func world_stamp() -> PackedInt64Array:
+	var drawn := PackedStringArray()
+	for room: String in rects.realised:
+		if rects.realised[room] == WORLD:
+			drawn.append("%s@%s" % [room, cell_of(room)])
+	drawn.sort()
+	return PackedInt64Array([get_instance_id(), places.version, surface_version, elevation_version, "|".join(drawn).hash()])
 
 ## Takes every room of a miniature out of the frame it was drawn in and back to where its miniature's own
 ## layout has it, as place_spaces() left it (realise() does it again).

@@ -284,7 +284,7 @@ order	tier	space	place	name	area	rooms	ways_inside	characters	tokens_in	why
 283	C	patch:mume:7063117>mume:2645558	south-end-of-stock-2645558	South End of Stock	(none)	4	0	23124	6423	no way up or down inside: skies and stone only
 284	C	cave:mume:15452486	a-waiting-room-15452486	A Waiting Room	(none)	5	0	23620	6561	no way up or down inside: skies and stone only
 285	C	cave:mume:1579492	cave-entrance-1579492	Cave Entrance	(none)	5	0	25341	7039	no way up or down inside: skies and stone only
-286	C	cave:fp:a5a8ff5c7479	decaying-tunnel-4982924	Decaying Tunnel	(none)	5	0	24470	6797	no way up or down inside: skies and stone only
+286	C	cave:mm:21175	decaying-tunnel-4982924	Decaying Tunnel	(none)	5	0	24470	6797	no way up or down inside: skies and stone only
 287	C	house:mume:5384928	spacious-tent-5384928	Spacious Tent	(none)	5	0	23674	6576	no way up or down inside: skies and stone only
 288	C	patch:mume:1081639	narrow-cave-1081639	Narrow Cave	(none)	5	0	23498	6527	no way up or down inside: skies and stone only
 289	C	patch:mume:2527181	dense-forest-2527181	Dense Forest	(none)	5	0	25502	7084	no way up or down inside: skies and stone only

@@ -360,12 +360,12 @@ static func exits(sources: Sources, id: String) -> Dictionary:
 		return (ORDER.find(a) if a in ORDER else 99) < (ORDER.find(b) if b in ORDER else 99))
 	for direction: String in directions:
 		var entry: Dictionary = shown[direction]
-		if not MapPresentation.visible_exit(entry) and catalogue.targets(id, direction).is_empty():
+		if not MapPresentation.visible_exit(entry) and ExitRule.of_room(catalogue.rooms, id, direction).is_empty():
 			continue
 		var parts: PackedStringArray = []
 		var whys: PackedStringArray = []
 		var names: PackedStringArray = []
-		for target: String in catalogue.targets(id, direction):
+		for target: String in ExitRule.of_room(catalogue.rooms, id, direction):
 			if catalogue.mapped(target):
 				names.append("%s (%s)" % [str(catalogue.rooms[target].get("name", "")), target])
 		parts.append("→ " + (", ".join(names) if not names.is_empty() else "unknown"))
@@ -728,7 +728,10 @@ static func edges(sources: Sources, id: String) -> Dictionary:
 		var theirs: Dictionary = edge.closure_b if edge.face_of(id) == "a" else edge.closure_a
 		var parts: PackedStringArray = [edge.passage, edge.way_kind]
 		if not mine.is_empty():
-			parts.append("closed here by %s, there by %s" % [edge_closure_word(mine), edge_closure_word(theirs)])
+			var layout: MapLayout = sources.catalogue.layout
+			var other: String = edge.b if edge.face_of(id) == "a" else edge.a
+			parts.append("closed here by %s, there by %s" % [edge_closure_word(mine, land_path(layout, id)),
+				edge_closure_word(theirs, land_path(layout, other))])
 		if not edge.door.is_empty():
 			parts.append("door \"%s\" look %s%s" % [str(edge.door.get("called", "")), str(edge.door.get("look", "")) if not str(edge.door.get("look", "")).is_empty() else "built",
 				", cover " + str(edge.door["cover"]) if not str(edge.door.get("cover", "")).is_empty() else ""])
@@ -745,11 +748,14 @@ static func edges(sources: Sources, id: String) -> Dictionary:
 		add(found, "Edge " + direction, ", ".join(parts), "EdgeWays", "%s %s: %s" % [edge.key, edge.class_pair, JSON.stringify(edge.evidence)])
 	return found
 
-static func edge_closure_word(closure: Dictionary) -> String:
+static func edge_closure_word(closure: Dictionary, path: String) -> String:
 	if closure.is_empty():
 		return "nothing"
 	var word: String = str(closure.get("accent", "")) if not str(closure.get("accent", "")).is_empty() else str(closure.get("kind", "none"))
-	return "%s (%s path)" % [word, str(closure.get("path", ""))]
+	return "%s (%s path)" % [word, path]
+
+static func land_path(layout: MapLayout, id: String) -> String:
+	return "land" if not id.is_empty() and layout != null and layout.ground != null and layout.ground.land_holds(id) else "bands"
 
 static func overlay_section(sources: Sources, id: String) -> Dictionary:
 	var found: Dictionary = section("Overlay", true)

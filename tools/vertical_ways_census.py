@@ -10,14 +10,17 @@ recomputes no spot):
                       of the shell's floor or rock cap over its plan point is above the arrow (clearance < 0: MAPEDIT.1260 118893, MAPEDIT.1262
                       118904, arrows in the stone). Shell rooms only (cave_shell.bin); a land room's arrow needs the land mesh, not read here;
   piece_into_neighbour the way piece's box (its record's `footprint`, RoomLayout.stairwell_rect()) crosses the rectangle of another room of the
-                      same frame and storey by more than PIECE_CROSS units on both axes (a ladder of the room north sticking through this room:
+                      same frame and storey by more than PIECE_CROSS units on both axes, a room that holds this room's whole rectangle aside (a ladder of the room north sticking through this room:
                       MAPEDIT.1211 109518).
 
 Reads the world's own files (ways.json.gz, edges.json.gz, cave_shell.bin) and the map. Writes nothing.
 
     python3 tools/vertical_ways_census.py [--world=DIR] [--room=ID ...] [--json]
 
-The map-wide counts are report-only bands in data/count_bands.json (vertical_ways_*): a line each, never a failure.
+The census is the gate (FIX.795 step 7): the three classes' room counts and the rooms whose plate holds the opening nowhere are held against
+the ceilings in tests/way_plate_ratchet.json ("most": opening_off_plate, arrow_buried, piece_into_neighbour, plate_nowhere), which only fall
+(a ceiling rises only by the user's word); the command exits 1 above one, and tests/test_vertical_ways_census.py runs it over data/world.
+The report-only band lines of data/count_bands.json (vertical_ways_*) stay as the landed record.
 """
 from __future__ import annotations
 
@@ -43,6 +46,7 @@ from bake.grid import CELL_UNITS as GRID  # noqa: E402
 ARROW_UP = 0.35          # units over the floor a way's arrow stands (map_room_view.gd: the point + Vector3.UP * 0.35)
 CAP_OVER = 6.0           # units over the floor, the highest a shell top counts as the ground of the way's cell
 PIECE_CROSS = 0.3        # units a piece's box must cross another room's rectangle on both axes to count
+ENCLOSE_SLACK = 0.01     # cells a room's rectangle may fall short of another's and count as drawn inside it (not a neighbour)
 FLAT = 0.4               # |normal's up| of a floor or cap triangle, at least
 FLOOR, WALLS, RIM_CAP, HIGH, DARK = 0, 1, 2, 3, 4
 
@@ -55,12 +59,14 @@ class Rects:
         from bake import mapxml
         with gzip.open(os.path.join(world_dir, "edges.json.gz"), "rt", encoding="utf-8") as handle:
             table = json.load(handle)
-        self.rect = {}
+        self.rect, self.scale = {}, {}
         for k, row in table["world"].items():
             self.rect[k] = ("", row[0], row[1], row[2], row[3], int(row[4]))
+            self.scale[k] = float(row[5]) if len(row) > 5 else 1.0
         for frame, body in table["frames"].items():
             for k, row in body["rooms"].items():
                 self.rect[k] = (frame, row[0], row[1], row[2], row[3], int(row[4]))
+                self.scale[k] = float(row[6]) if len(row) > 6 else 1.0
         for k, m in mapxml.read_map(mapxml.default_map()).items():
             if k not in self.rect:
                 self.rect[k] = ("", m["x"] - 0.5, m["y"] - 0.5, 1.0, 1.0, m["z"])
@@ -71,6 +77,12 @@ class Rects:
     def middle(self, k):
         _f, w, s, wd, ht, _st = self.rect[k]
         return (w + wd / 2.0, s + ht / 2.0)
+
+    def way_frame(self, k):
+        """Room `k`'s own frame in plan units (bake/way_records.py RoomFrame, FIX.905): where its way records' spots and shapes stand."""
+        _f, _w, _s, wd, ht, _st = self.rect[k]
+        mx, my = self.middle(k)
+        return way_records.RoomFrame((mx * GRID, my * GRID), (wd, ht), self.scale.get(k, 1.0))
 
 
 # --- the shell ---------------------------------------------------------------------------------------------------------------------------
@@ -97,6 +109,14 @@ def tops_over(view, x, z, floor):
             top = float(hs.max())
             best = top if best is None else max(best, top)
     return best
+
+
+def holds(outer, inner):
+    """Whether the rectangle `outer` (west, south, width, height, cells) holds `inner`'s whole, ENCLOSE_SLACK aside: a room drawn inside
+    another is no neighbour of it (piece_into_neighbour; WayRules.crossed_rooms(), FIX.930)."""
+    ow, os_, owd, oht = outer
+    kw, ks, kwd, kht = inner
+    return ow - ENCLOSE_SLACK <= kw and os_ - ENCLOSE_SLACK <= ks and ow + owd + ENCLOSE_SLACK >= kw + kwd and os_ + oht + ENCLOSE_SLACK >= ks + kht
 
 
 def census(world_dir, rooms=None, say=None):
@@ -126,7 +146,6 @@ def census(world_dir, rooms=None, say=None):
         kind = end["way"]
         anchor = way_records.anchor_of(end)
         frame, _west, _south, _wd, _ht, storey = w.rect[k]
-        mx, my = w.middle(k)
         if end.get("fit_plate"):
             n_plated += 1
             if end.get("plate_fit") in ("moved", "nowhere"):
@@ -139,24 +158,24 @@ def census(world_dir, rooms=None, say=None):
             if key not in views:
                 views[key] = shell.storey(sframe, r.storey)
                 C._boxes.clear()
-            cx, cy = r.centre
-            ex, ny = way_records.arrow_spot(anchor)
-            x, z = cx + ex, -(cy + ny)
+            ex, ny = way_records.arrow_spot(anchor, r.way_frame)
+            x, z = ex, -ny
             top = tops_over(views[key], x, z, r.floor)
             if top is not None:
                 clearance = (r.floor + ARROW_UP) - top
                 if clearance < 0.0:
                     rows.append({"class": "arrow_buried", "room": k, "dir": direction, "kind": kind, "frame": sframe,
                                  "what": {"clearance": round(clearance, 2), "ground_top": round(top, 2), "floor": round(r.floor, 2),
-                                          "at": [round(ex, 2), round(ny, 2)]}})
-        box = end.get("footprint") or way_records.piece_box(direction, anchor)
-        mine = (mx * GRID, my * GRID)
-        b = (box[0] + mine[0], box[1] + mine[1], box[2] + mine[0], box[3] + mine[1])
+                                          "arrow": [round(ex, 2), round(ny, 2)]}})
+        b = way_records.piece_box(direction, anchor, w.way_frame(k))
         hit = []
+        _f, kw, ks, kwd, kht, _st = w.rect[k]
         for o in w.by_frame.get((frame, storey), ()):
             if o == k:
                 continue
             _f, ow, os_, owd, oht, _st = w.rect[o]
+            if holds((ow, os_, owd, oht), (kw, ks, kwd, kht)):
+                continue
             ox0, oy0, ox1, oy1 = ow * GRID, os_ * GRID, (ow + owd) * GRID, (os_ + oht) * GRID
             if min(b[2], ox1) - max(b[0], ox0) > PIECE_CROSS and min(b[3], oy1) - max(b[1], oy0) > PIECE_CROSS:
                 hit.append(o)
@@ -166,6 +185,30 @@ def census(world_dir, rooms=None, say=None):
     counts = {c: len({r["room"] for r in rows if r["class"] == c}) for c in CLASSES}
     holds_nowhere = len({r["room"] for r in rows if r["class"] == "opening_off_plate" and r["what"]["outcome"] == "nowhere"})
     return {"ends": len(ends), "shell_ends": n_shell, "plated_ends": n_plated, "counts": counts, "holds_nowhere": holds_nowhere, "rows": rows}
+
+
+RATCHET = os.path.join(ROOT, "tests", "way_plate_ratchet.json")
+GATED = CLASSES + ("plate_nowhere",)
+
+
+def ceilings(path=RATCHET):
+    """{key: ceiling} of the gated counts (a key the ratchet lacks allows none)."""
+    with open(path, encoding="utf-8") as handle:
+        most = json.load(handle).get("most", {})
+    return {k: int(most.get(k, 0)) for k in GATED}
+
+
+def failing(path=RATCHET):
+    """The counts that fail above their ceiling without --gate (the ratchet's `fail`: FIX.930 piece_into_neighbour); the rest report only."""
+    with open(path, encoding="utf-8") as handle:
+        return set(json.load(handle).get("fail", []))
+
+
+def over(out, held):
+    """[(key, count, ceiling)] the census's counts above their ceiling. Pure: `out` is census()'s result, `held` ceilings()'."""
+    counts = dict(out["counts"])
+    counts["plate_nowhere"] = out["holds_nowhere"]
+    return [(k, counts[k], held[k]) for k in GATED if counts[k] > held[k]]
 
 
 def bands(counts):
@@ -182,13 +225,14 @@ def main(argv=None):
     ap.add_argument("--world", default=os.path.join(ROOT, "data", "world"), help="the folder of ways.json.gz, cave_shell.bin and edges.json.gz")
     ap.add_argument("--room", action="append", help="only the ends of this room (repeatable)")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--gate", action="store_true", help="exit 1 when a count is above its ceiling (FIX.795 step 7: failing waits for the user's word; report only without it)")
     args = ap.parse_args(argv)
     started = time.time()
     out = census(args.world, set(args.room) if args.room else None)
     out["seconds"] = round(time.time() - started, 1)
     if args.json:
         print(json.dumps(out, indent=1))
-        return 0
+        return 1 if any(args.gate or k in failing() for k, _n, _m in over(out, ceilings())) else 0
     print("vertical ways census: %d ends (%d in shell rooms, %d in plated rooms), %.1f s" % (out["ends"], out["shell_ends"], out["plated_ends"], out["seconds"]))
     for line in bands(out["counts"]):
         print("  " + line)
@@ -196,7 +240,11 @@ def main(argv=None):
     for c in CLASSES:
         ids = sorted({r["room"] for r in out["rows"] if r["class"] == c}, key=lambda s: (len(s), s))
         print("%s: %s" % (c, " ".join(ids[:400]) + (" ..." if len(ids) > 400 else "")))
-    return 0
+    rose = over(out, ceilings())
+    fail = failing()
+    for k, n, most in rose:
+        print("%s: %s %d rooms, above the ceiling %d of tests/way_plate_ratchet.json (it only falls)" % ("FAIL" if args.gate or k in fail else "WARNING", k, n, most))
+    return 1 if any(args.gate or k in fail for k, _n, _m in rose) else 0
 
 
 if __name__ == "__main__":

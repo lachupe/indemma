@@ -32,9 +32,9 @@ One tour per method; check the TOUR line and tour.txt.
 
 ## Handoff / resume
 
-Updated: 2026-11-28 08:00 Europe/Berlin
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: decide the default with the perf tools owner.
-Blockers / unverified: none
+Updated: 2026-12-05
+Commit: branch perf/46-renderer
+Implemented: perf_tour.sh, perf_quick.sh and batch_captures.sh default to the game's own renderer (tools/game_renderer.sh reads project.godot); the tour's first line names it; --method= still overrides; a Python rule test fails on a hard-coded default.
+Validation: tests.test_tools_conventions, bash -n; no tour run (machine busy).
+Next action: one tour per method when the machine is quiet; the "warns when a setting draws nothing" acceptance is not done.
+Blockers / unverified: no perf_tour run.

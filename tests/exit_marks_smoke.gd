@@ -325,7 +325,7 @@ func run() -> void:
 		check(leave != null and leave.mesh.get_aabb().size.length() < 2.0, "and the mark is small: %s" % (leave.mesh.get_aabb().size if leave != null else Vector3.ZERO))
 	# The one-way marks' colours are far from every other mark's, and from the ways' lines'.
 	var others: Dictionary = RoomExits.MARK_COLORS.duplicate()
-	others["the lines"] = ExitLines.COLOUR
+	others["the lines"] = UiTheme.live(ExitLines.COLOUR_TOKEN)
 	for look: String in OneWayMark.COLOURS:
 		var colour: Color = OneWayMark.COLOURS[look]
 		var nearest: float = INF

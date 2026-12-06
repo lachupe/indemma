@@ -74,6 +74,27 @@ def zstd_frame(data):
 
 
 class Packer(unittest.TestCase):
+    def test_baked_shaders_lose_their_uninitialized_padding(self):
+        def container(padding, name=b"SceneShader"):
+            reflection = bytearray(64)
+            reflection[60:64] = padding
+            body = b"GRSC" + struct.pack("<4I", 2, 1, 1, 0) + bytes(reflection) + name + bytes(1)
+            return struct.pack("<I", len(body)) + body
+
+        def cache(*paddings):
+            return b"GDSC" + struct.pack("<2I", 4, len(paddings) + 1) + struct.pack("<I", 0) + b"".join(container(p) for p in paddings)
+
+        linux = cache(b"\x0e\x7f\x00\x00", b"\x01\x02\x03\x04")
+        windows = cache(b"xInd", b"\x09\x09\x09\x09")
+        path = ".godot/shader_cache/SceneShader/a/b.vulkan.cache"
+        self.assertNotEqual(linux, windows)
+        self.assertEqual(packer.baked_shader_bytes(path, linux), packer.baked_shader_bytes(path, windows))
+        self.assertEqual(packer.baked_shader_bytes(path, linux), cache(bytes(4), bytes(4)))
+        with self.assertRaises(SystemExit):
+            packer.baked_shader_bytes(path, b"GDSC" + struct.pack("<2I", 5, 0))
+        with self.assertRaises(SystemExit):
+            packer.baked_shader_bytes(path, linux + b"\x00")
+
     def test_a_written_pack_reads_back(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "a.pck")

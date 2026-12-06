@@ -91,8 +91,8 @@ static func read_layer(overlay: MapOverlay, path: String) -> Dictionary:
 	var candidate: Dictionary = OverlayIO.read_file(sink, path)
 	if candidate.is_empty() or FoundLayer.is_found(candidate):
 		return {}
-	OverlayKeys.bind_rooms(candidate, overlay.bound_to)
-	OverlayKeys.bind_spaces(candidate, overlay.bound_to)
+	OverlayKeys.bind_rooms(candidate, overlay.bound_to, null, OverlayIO.key_source(path))
+	OverlayKeys.bind_spaces(candidate, overlay.bound_to, null, OverlayIO.key_source(path))
 	return candidate
 
 ## What each layer naming `group`/`key` says of it, in load order: [{"layer", "order", "patch"}], checked against the
@@ -144,10 +144,9 @@ static func quick_patch(overlay: MapOverlay, path: String, group: String, key: S
 		var server: String = str(catalogue.rooms[key].get("server_id", ""))
 		if not server.is_empty():
 			keys.append(OverlayKeys.SERVER_PREFIX + server)
-		var stored: String = catalogue.fingerprint_key(key)
-		if not stored.is_empty():
+		var stored: String = catalogue.stable_key(key)
+		if not stored.is_empty() and not stored in keys:
 			keys.append(stored)
-		keys.append(MapCatalogue.LOCAL_PREFIX + catalogue.source_hash + ":" + key)
 	var found: Dictionary = {}
 	for name: String in keys:
 		var needle: String = JSON.stringify(name)
@@ -172,7 +171,7 @@ static func quick_patch(overlay: MapOverlay, path: String, group: String, key: S
 	# (OverlayIO.read_file(), FEAT.83).
 	SpaceSchema.translate_ids(candidate, overlay.space_ids if overlay.space_ids is Dictionary else SpaceSchema.table())
 	SpaceSchema.rooms_from_v3(candidate)
-	OverlayKeys.bind_rooms(candidate, catalogue)
+	OverlayKeys.bind_rooms(candidate, catalogue, null, OverlayIO.key_source(path))
 	return (candidate["rooms"] as Dictionary).get(key)
 
 static func _skip_space(text: String, at: int) -> int:

@@ -1,14 +1,16 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const SeedMaps = preload("res://tests/seed_maps.gd")
+
 # Where a load takes the spaces from (SpaceRulesLoad.for_load(), LayoutPipeline's "spaces" stage; docs/current/map-knowledge.md, "The found layer"),
 # on the made-up map of tests/local_spaces_maps.gd, synthetic, with a found.json the found tool makes for
 # it (bake/steps/found_tool.gd: run, accept --all) and a layer of its own as the shipped spaces layer:
 #
 # - fresh, the stored spaces are read ("stored") and the layout is the rules' own: the same fingerprint as a load that
 #   computes (Options.use_found off);
-# - a header made from another map's hash: the rules' path ("computed"), said aloud (`warn`), the same fingerprint;
-#   and so with the shipped found.json, made from adra.xml, over this map;
+# - the map edited (another file, its hash another: ADR 0255, "We should never reference the map hash"): the stored spaces
+#   still, quietly ("stored"), the same fingerprint; the header names no map;
 # - a header made by other rules: the stored spaces still, said aloud ("rules changed");
 # - no found layer: the rules' path, quietly;
 # - the shipped layers stating a sky otherwise than found.json was made with: the stored spaces still, said aloud
@@ -34,9 +36,7 @@ func run() -> void:
 	map_path = dir + "/map.xml"
 	layer_path = dir + "/spaces.json"
 	var found_path: String = dir + "/found.json"
-	var file := FileAccess.open(map_path, FileAccess.WRITE)
-	file.store_string(LocalSpaces.made_up_map())
-	file.close()
+	SeedMaps.write(map_path, LocalSpaces.made_up_map())
 	check(AtomicFile.write_text(layer_path, OverlayIO.layout(OverlaySchema.empty())) == OK, "the spaces layer is written")
 	var arguments: PackedStringArray = ["--map=" + map_path, "--found=" + found_path, "--spaces=" + layer_path,
 		"--layers=" + layer_path, "--dir=" + dir + "/work"]
@@ -58,18 +58,17 @@ func run() -> void:
 	check(state(stored) == "stored" and not warned(stored) and stored.rules.source == "found", "fresh, the stored spaces are read: %s" % [stored.rules.found_state])
 	check(LayoutPipeline.fingerprint(stored) == want, "and lay out as the rules' own")
 
-	# Made from another map.
-	var other: Dictionary = written.duplicate(true)
-	(other["found"]["map"] as Dictionary)["sha256"] = "0".repeat(64)
-	var other_path: String = dir + "/found-other.json"
-	check(FoundLayer.write(other_path, other) == OK, "a found.json of another map is written")
-	var moved: LayoutPipeline.LayoutResult = lay([other_path, layer_path])
-	check(state(moved) == "computed" and warned(moved) and str(moved.rules.found_state["why"]).contains("made from"),
-		"made from another map, the rules' path, said aloud: %s" % [moved.rules.found_state])
+	# The map edited: another file (its hash another), the same rooms. No map hash anywhere (ADR 0255): the stored spaces apply.
+	check(not (written["found"] as Dictionary).has("map"), "the header names no map: %s" % [written["found"]])
+	var edited_map: String = dir + "/map-edited.xml"
+	SeedMaps.write(edited_map, LocalSpaces.made_up_map(), "marker\n  type TEXT\n  class COMMENT\n  pos1 0 0 0\n  text edited\n")
+	var kept_map: String = map_path
+	map_path = edited_map
+	var moved: LayoutPipeline.LayoutResult = lay([found_path, layer_path])
+	map_path = kept_map
+	check(state(moved) == "stored" and not warned(moved) and moved.rules.source == "found",
+		"the map edited: the stored spaces still, quietly: %s" % [moved.rules.found_state])
 	check(LayoutPipeline.fingerprint(moved) == want, "the same layout")
-	var shipped: LayoutPipeline.LayoutResult = lay([FoundLayer.PATH, layer_path])
-	check(state(shipped) == "computed" and warned(shipped), "the shipped found.json over this map is another map's: %s" % [shipped.rules.found_state])
-	check(LayoutPipeline.fingerprint(shipped) == want, "the same layout")
 	check(MapOverlay.DEFAULTS[0] == FoundLayer.PATH, "found.json is the lowest of the shipped layers")
 
 	# Made by other rules.
@@ -125,7 +124,7 @@ func run() -> void:
 	# A hand space entry that binds no room is named by unbound_entries() (FIX.660), which tools/place_by_hand.py check
 	# fails on: the one asking for a space found.json lacks, and an own space whose rooms the map lacks; an own space with
 	# a room of the map is not. `members` outside a rejection does not load (Farthing Lane's instance listed its rooms so).
-	asked["spaces"]["space:gone-rooms"] = {"name": "Gone", "rooms": ["mume:999998", "fp:000000000000"]}
+	asked["spaces"]["space:gone-rooms"] = {"name": "Gone", "rooms": ["mume:999998", "mm:999996"]}
 	asked["spaces"]["space:turned-down"] = {"state": "rejected", "members": ["mume:999997"]}
 	var some_room: String = str(unheld.catalogue.rooms.keys()[0])
 	asked["spaces"]["space:own-rooms"] = {"name": "Own", "rooms": [OverlayKeys.stable_key(unheld.catalogue, some_room)]}

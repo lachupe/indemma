@@ -94,7 +94,7 @@ class BakeFromFound(unittest.TestCase):
         self.assertNotIn("99", rects)
         self.assertEqual(source["from"], "found")
         self.assertEqual(source["found"]["layers"], {"rule_inputs": "bbbb", "layout_inputs": "aaaa", "bake": "aaaa"})
-        self.assertEqual(source["found"]["sha"], world_bake.sha256_of(self.map))
+        self.assertNotIn("sha", source["found"], "no map hash (ADR 0255)")
 
     def test_a_given_file_wins(self):
         # Not even readable found.json is asked: a list given as a file is the answer.
@@ -114,12 +114,6 @@ class BakeFromFound(unittest.TestCase):
         self.assertIn("bake-input", str(raised.exception))
         with self.assertRaises(SystemExit):
             world_bake.client_spaces(self.map, None, ROOMS, found_path=os.path.join(self.dir.name, "none.json"))
-
-    def test_another_map_is_refused(self):
-        path = found_file(self.dir.name, self.map, sha="0" * 64)
-        with self.assertRaises(SystemExit) as raised:
-            world_bake.client_spaces(self.map, None, ROOMS, found_path=path)
-        self.assertIn("another map", str(raised.exception))
 
     def test_a_stale_stamp_is_refused_unless_allowed(self):
         for stamp, layout in (("", "aaaa"), ("aaaa", "cccc")):
@@ -146,7 +140,8 @@ class ShippedFound(unittest.TestCase):
             # FEAT.83 step 5: the main way `front` ("<room> <direction>", a way out only too, which has no Portal) and
             # `portals`, the ways in from the world, the front first, and (FIX.366) `floor_by`, `front_room`; no `anchor`, `stands` or `entrances`.
             # FIX.662 (batch D2): a miniature's `room_cells` and `own_ground` (its ground owned per cell) when it has them.
-            self.assertEqual(sorted(set(entry) - {"own_ground", "room_cells"}), ["display", "family", "floor_by", "footprint", "front", "front_room", "origin", "portals", "rooms", "rule"], space_id)
+            # FIX.914: `relief_at`, the spot in the front room a space on the ground stands at, when it has one.
+            self.assertEqual(sorted(set(entry) - {"own_ground", "room_cells", "relief_at"}), ["display", "family", "floor_by", "footprint", "front", "front_room", "origin", "portals", "rooms", "rule"], space_id)
             fronts = [portal["key"] for portal in entry["portals"] if portal["front"]]
             self.assertIn(fronts, [[entry["front"]], []], space_id)
             if fronts:

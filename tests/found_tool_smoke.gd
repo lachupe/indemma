@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const SeedMaps = preload("res://tests/seed_maps.gd")
+
 # The found tool (tools/found.gd over bake/steps/found_tool.gd; docs/current/map-knowledge.md, "The found layer"), on the made-up
 # map of tests/local_spaces_maps.gd, synthetic, with a layer of its own as the shipped spaces layer.
 #
@@ -43,9 +45,7 @@ func run() -> void:
 	var layer_path: String = dir + "/spaces.json"
 	var found_path: String = dir + "/found.json"
 	var work: String = dir + "/work"
-	var file := FileAccess.open(map_path, FileAccess.WRITE)
-	file.store_string(LocalSpaces.made_up_map())
-	file.close()
+	SeedMaps.write(map_path, LocalSpaces.made_up_map())
 	check(AtomicFile.write_text(layer_path, OverlayIO.layout(OverlaySchema.empty())) == OK, "the spaces layer is written")
 	base = PackedStringArray(["--map=" + map_path, "--found=" + found_path, "--spaces=" + layer_path, "--layers=" + layer_path,
 		"--dir=" + work])
@@ -93,11 +93,11 @@ func run() -> void:
 	check(errors.is_empty() and FoundLayer.validate(next).is_empty(), "the next file reads and checks: %s" % [errors])
 	var header: Dictionary = next.get("found", {})
 	check(int(header.get("format", 0)) == FoundLayer.FORMAT and int(header.get("tool", 0)) == FoundTool.TOOL and header.get("steps") == "1-5"
-		and str((header.get("map", {}) as Dictionary).get("sha256", "")) == tool.catalogue.source_hash
+		and not header.has("map")
 		and not str(header.get("rules", "")).is_empty() and (header.get("layers", {}) as Dictionary).has("rule_inputs")
 		and str((header.get("layers", {}) as Dictionary).get("layout_inputs", "")) == RoomPositions.inputs_fingerprint(tool.overlay.data)
 		and str((header.get("layers", {}) as Dictionary).get("placements", "")) == FoundLayer.placement_inputs(tool.overlay.data),
-		"the header names the map's hash, the tool, the steps, the rules and the layers (the statements and the positions): %s" % [header])
+		"the header names no map (ADR 0255), the tool, the steps, the rules and the layers (the statements and the positions): %s" % [header])
 	check(str(answer["out"]).contains("the step-5 check holds"), "step 5 runs, and the map laid out from the stored form stands as the rule laid it out: %s" % answer["out"])
 	var text: String = FileAccess.get_file_as_string(work + "/found.next.json")
 	check(text == FoundLayer.layout(next), "the file is in the found layer's own layout")
@@ -313,8 +313,12 @@ func refresh_leg(map_path: String) -> void:
 		var stable: String = OverlayKeys.stable_key(reader.catalogue, str(id))
 		both[stable.get_slice(":", 0)] = true
 		check(reader.room_key(stable) == stable and reader.grid_cell(stable) != FoundTool.NO_CELL, "a layer's key %s is the room's" % stable)
-	check(both.has("mume") and both.has("fp") and reader.room_key("mume:no-such-room").is_empty(), "keys by the game's id and by fingerprint both, and none for a room the map lacks: %s" % [both.keys()])
-	# Nothing changed: nothing proposed, the file byte for byte as it was.
+	check(both.has("mume") and both.has("mm") and reader.room_key("mume:no-such-room").is_empty(), "keys by the game's id and by MMapper id both (ADR 0255), and none for a room the map lacks: %s" % [both.keys()])
+	# The first refresh after an accept brings the run's facts in (FIX.816: facts arrive by a run with nothing to review, never by an
+	# accept, check above); then nothing changed: nothing proposed, the file byte for byte as it was (FIX.932).
+	check(tool_run(["refresh", "--since=" + since])[0]["code"] == FoundTool.DONE, "the first refresh after the accept is done")
+	var read_errors: Array[String] = []
+	check((FoundLayer.read(found_path, read_errors).get("facts", {}) as Dictionary).has("ways"), "and it brought the run's facts in")
 	var bytes: String = FileAccess.get_file_as_string(found_path)
 	var answer: Dictionary = tool_run(["refresh", "--since=" + since])[0]
 	check(answer["code"] == FoundTool.DONE and FileAccess.get_file_as_string(found_path) == bytes and str(answer["out"]).contains("byte for byte as it was"),

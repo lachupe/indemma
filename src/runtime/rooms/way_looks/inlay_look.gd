@@ -63,7 +63,7 @@ const LINES_NODE: String = "InlayLines"
 
 ## The land stage's row (mouth_seats.json `buildings`) of a door in the rock on `room`'s side `dir`: {} where there is none.
 static func baked_row(room: String, dir: String) -> Dictionary:
-	var seats: Variant = JsonFile.cached(BakeFolder.named("mouth_seats.json"))
+	var seats: Variant = WorldPack.cached(BakeFolder.named("mouth_seats.json"))
 	var row: Variant = ((seats as Dictionary).get("buildings", {}) as Dictionary).get("%s:%s" % [room, dir]) if seats is Dictionary else null
 	if not row is Dictionary or str((row as Dictionary).get("piece", "")) != "rockdoor":
 		return {}
@@ -163,7 +163,7 @@ static func build(view: MapRoomView, holder: Node3D, turn: Transform3D, side: in
 			lines.name = LINES_NODE
 			lines.mesh = stroke_mesh(halves[index], room_way, size)
 			lines.material_override = MaterialLibrary.shaded(LINE_SHADER)
-			lines.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			DrawReach.none(lines)
 			leaf.add_child(lines)
 			lines.transform = Transform3D(Basis(), Vector3(-centre.x, ground + FOOT * size - centre.y, room_way * (LEAF_THICK / 2.0 + OFF_FACE)))
 		# Into the rock: the left leaf (from its hinge at -x out to the seam) turns about +Y where the room lies at +z, the right

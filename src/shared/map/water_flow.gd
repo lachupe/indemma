@@ -174,7 +174,7 @@ static func solve(catalogue: MapCatalogue, layout: MapLayout = null) -> Dictiona
 	for id: String in water:
 		for side: int in range(4):
 			var way: Vector2 = WORLD[SIDES[side]]
-			for other: String in catalogue.targets(id, SIDES[side]):
+			for other: String in ExitRule.of_room(catalogue.rooms, id, SIDES[side]):
 				if water.has(other) and other != id:
 					(near[id] as Dictionary)[other] = way
 					if not (near[other] as Dictionary).has(id):
@@ -198,7 +198,7 @@ static func solve(catalogue: MapCatalogue, layout: MapLayout = null) -> Dictiona
 			var way: Vector2 = WORLD[SIDES[side]]
 			seeded[id] = seeded.get(id, Vector2.ZERO) + way
 			seeds[id] = seeds.get(id, 0) + 1
-			for other: String in catalogue.targets(id, SIDES[side]):
+			for other: String in ExitRule.of_room(catalogue.rooms, id, SIDES[side]):
 				if water.has(other):
 					seeded[other] = seeded.get(other, Vector2.ZERO) + way
 					seeds[other] = seeds.get(other, 0) + 1

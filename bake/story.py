@@ -4,6 +4,7 @@ Moved verbatim from tools/world_bake.py (docs/tasks/optimize/PLAN.md B4), which 
 from __future__ import annotations
 
 import collections
+import heapq
 import json
 import math
 import os
@@ -12,13 +13,15 @@ import sys
 
 import numpy as np
 
+from bake import exit_rule
 from bake import area_solve, gem_nodes, hand_layers, hand_receipts, landform_field, sea_cliffs, solver, vocab
 from bake import paths as store_paths
 from bake.common import PROJECT, TOOLS, WATERY
 from bake.grid import FINE, rects_overlap, rects_touch
 from bake.room_heights import flat_clusters
 from bake.set_in import SET_IN_SIDES, story_set_in  # noqa: F401  (FIX.618 (a): a set_in's orders, bake/set_in.py)
-from bake.spaces import cut_off_ways, rect_of
+from bake.rect_points import rect_of
+from bake.spaces import cut_off_ways
 from bake.water_falls import hand_falls, story_fall_rows, story_water_falls  # noqa: F401  (FEAT.137 P3: moved to bake/water_falls.py)
 
 HERE = TOOLS  # the tools folder (world_bake.py's HERE)
@@ -53,7 +56,6 @@ STORY_LEVEL_TOLERANCE = 0.3           # a `level` statement holds within this (S
 STORY_TOLERANCE = 0.01
 WALK_FLOOR_RULES = False                # worker A's trial (rules-land.md): pulling over-limit steps and raising dips moves accepted floors (8260 118.5 -> 109.7), so off; walkability comes from the new surface (design/surface.md)
 STEP_DRIFT = 14.0                      # a walked step this far over its limit after the first solve is brought back to it (story_enforce)
-STEP_TIE = 1e-6                       # the first solve clamps many walked steps exactly to their limit; "within it" is tested to this float tolerance, so ulp noise in the heights cannot flip which steps are kept (BAKE.21 noise chaos)
 STEP_ROUNDS = 8
 STEP_HOLD_PASSES = 400                # story_hold_steps(): sweeps of the exact pass over the kept steps and the full bounds (FIX.841)
 STEP_HOLD_REACH = 1.0                 # story_hold_steps(): how far it moves a room the hand names not (a correction of the rounds' overshoot, up to
@@ -349,7 +351,7 @@ def story_squeeze(rooms, world, storeys, dropped):
     def compass(i):
         found = collections.Counter()
         for direction, targets, flags in rooms[i]["exits"]:
-            if direction in opposite and "NO_EXIT" not in flags:
+            if direction in opposite and exit_rule.is_exit(flags):
                 found[direction] += len(targets)
         return found
 
@@ -531,7 +533,7 @@ def story_reaches(pairs, start, goal):
     return False
 
 
-def story_solve(base, springs, anchor, held, inequalities, unions, shifts=None, passes=3000, tolerance=1e-4, rounds=6, weight=STORY_WEIGHT, slack=STORY_SLACK, free=()):
+def story_solve(base, springs, anchor, held, inequalities, unions, shifts=None, passes=3000, tolerance=None, rounds=6, weight=STORY_WEIGHT, slack=STORY_SLACK, free=()):
     """The heights that keep every inequality (SPEC section 4), as small a change from `base` as there is. `base`: {room:
     height}; `springs`: [(a, b, w)] the exits' wires, which keep the rooms round a moved room moving with it (a spring holds
     the *difference* of the two changes: the first solve's own residual is not solved again); `anchor`: the weight of
@@ -545,6 +547,7 @@ def story_solve(base, springs, anchor, held, inequalities, unions, shifts=None, 
     they stand in); every other room moves at most STORY_CAP, and the report's `capped` lists each room that stopped at it
     ({room, wanted, got}: the move the solve wanted at its last sweep and the move it got). Returns (heights {room: height}, report)."""
     shifts = shifts or {}
+    tolerance = solver.story_wake() if tolerance is None else tolerance     # (ADR 0260: 1e-6 only in the stored-state trial mode)
     # FIX.661: the nodes in one fixed order, whatever order `base` came in (story_enforce() builds it from a set of str ids, whose
     # order moves with PYTHONHASHSEED): it is the sweeps' order (Gauss-Seidel), each union's first room and the sums' order, so
     # one input solves to the same bits on every run.
@@ -681,21 +684,48 @@ def story_hold_steps(moved, shifts, steps, inequalities, held, unions, base, fre
 
     over = lambda: [(a, b, limit) for a, b, limit in steps if abs(floor(b) - floor(a)) > limit + STEP_HOLD_TOLERANCE]
     brought = len(over())
+    items = [(0, a, b, limit) for a, b, limit in steps] + [(1, u, l, need) for u, l, need in full]
+    at = collections.defaultdict(list)
+    for k, (_, x, y, _) in enumerate(items):
+        for room in {x, y}:
+            for r in (members_of[group[room]] if room in group else (room,)):
+                at[r].append(k)
+    current = list(range(len(items)))
     for _ in range(passes):
         changed = False
-        for a, b, limit in steps:
-            d = floor(b) - floor(a)
-            aim = limit - floor_quantum(floor(a), floor(b))     # within its limit as written (float16), not only in floats
-            if d > aim + STEP_HOLD_TOLERANCE / 2:
-                changed |= apart(b, a, d - aim)
-            elif d < -aim - STEP_HOLD_TOLERANCE / 2:
-                changed |= apart(a, b, -d - aim)
-        for u, l, need in full:
-            short = need - (floor(u) - floor(l))
-            if short > STORY_TOLERANCE / 2:
-                changed |= apart(l, u, short)
+        queued, later, heap = set(current), set(), current
+        while heap:
+            k = heapq.heappop(heap)
+            kind, x, y, limit = items[k]
+            mx, my = moved[x], moved[y]
+            was = (floor(x), floor(y))
+            if kind == 0:
+                d = was[1] - was[0]
+                aim = limit - floor_quantum(was[0], was[1])
+                if d > aim + STEP_HOLD_TOLERANCE / 2:
+                    changed |= apart(y, x, d - aim)
+                elif d < -aim - STEP_HOLD_TOLERANCE / 2:
+                    changed |= apart(x, y, -d - aim)
+                else:
+                    continue
+            else:
+                short = limit - (was[0] - was[1])
+                if short > STORY_TOLERANCE / 2:
+                    changed |= apart(y, x, short)
+                else:
+                    continue
+            for room, before in ((x, mx), (y, my)):
+                if moved[room] != before:
+                    for j in at[room]:
+                        if j > k:
+                            if j not in queued:
+                                queued.add(j)
+                                heapq.heappush(heap, j)
+                        else:
+                            later.add(j)
         if not changed:
             break
+        current = sorted(later)
     left = over()
     moves = [abs(moved[r] - start[r]) for r in moved]
     return {"over_before": brought, "over_after": len(left), "left": [[a, b, round(abs(floor(b) - floor(a)), 2)] for a, b, _ in left[:12]],
@@ -709,7 +739,7 @@ def overlay_ids(rooms, map_path):
     """{overlay key (`mume:<server id>`, `fp:<fingerprint>`): MMapper id} of the rooms of `rooms` (room_keys.overlay_keys())."""
     from bake import pandora_match
     from bake import keys as room_keys
-    keys = room_keys.overlay_keys(pandora_match.load_mmapper(map_path), room_keys.file_hash(map_path, "sha256"))
+    keys = room_keys.overlay_keys(pandora_match.load_mmapper(map_path))
     return {key: str(i) for i, key in keys.items() if str(i) in rooms}
 
 
@@ -891,7 +921,7 @@ def story_listen(silent, story, height, neighbours, moved, before, limits, shift
         for j, _, _ in pulls[i]:
             if j not in change:
                 change[j] = moved[j] - before[j]
-    solver.gauss_seidel([i for i in order if pulls[i]], change, pulls, None, sweeps=passes, tolerance=1e-6, mean=True)
+    solver.gauss_seidel_parts([i for i in order if pulls[i]], change, pulls, None, sweeps=passes, tolerance=1e-6, mean=True)    # a part's own stop (ADR 0260)
     for i in order:
         moved[i] = before[i] + change[i]
     floor = lambda j: moved[j] + sh.get(j, 0.0)
@@ -921,13 +951,16 @@ def story_listen(silent, story, height, neighbours, moved, before, limits, shift
     return rows
 
 
-def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_out, shifts=None, weight=STORY_WEIGHT):
+def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_out, shifts=None, weight=STORY_WEIGHT, clock=None, solves=None):
     """The first solve's last step: the rooms' heights moved so that every up and down is up and down (SPEC section 4).
     `height` (and the first solve's copy in `solve["first"]`, which the land outside the knowledge layer's areas is made of)
     change in place. Held rooms stand: the river's channel and any water room, a built group's rooms (flat_clusters(): one
     level), the front Portal's outside room of each space a hand stood on its floor. The hand's silent rooms
     (solve["silent"], heights.silent) are in no room's solve: each is placed after it from the rooms round it (story_listen()).
-    Returns a report with `held` (room -> why)."""
+    Returns a report with `held` (room -> why). `clock` (bake/common.py Clock, or None): each part lapped on it; `solves` (a list, or None):
+    each story_solve()'s (sweeps, rounds) appended (print only)."""
+    lap = clock.lap if clock is not None else (lambda name: None)
+    note = solves.append if solves is not None else (lambda row: None)
     flows = solve.get("flows") or []
     channel = {i for pair in flows for i in pair}
     clusters = flat_clusters(rooms, height, body, left_out)
@@ -981,14 +1014,21 @@ def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_ou
     for row in story.get("statements") or ():
         if row.get("kind") == "level" and row.get("union") and row.get("anchor") in base:
             held.setdefault(row["anchor"], "anchor")
+    lap("setup")
     moved, report = story_solve(base, springs, 0.22, set(held), inequalities, unions, shifts, weight=weight, free=free)
+    note((report["sweeps"], report["rounds"]))
+    lap("story_solve")
     # A step the first solve kept within its limit stays within it (round 1, item 4): the ups push neighbours apart, and the
     # solve above has only springs for the walked steps. Each step that was within its limit before and is over it now becomes
     # a pair of inequalities (neither room more than the limit over the other), and the solve is made again, a few rounds.
     sh_all = shifts or {}
     # Rules batch (the user, 2026-10-17, review 3: 8256 -> 8257 a plain east exit of -15.3): the steps the first solve already left over their
     # limit are brought to it too, as far as a drift goes (STEP_DRIFT over the limit); a bigger gap is a layout's cliff, a hand climb.
-    kept_steps = [(a, b, limit) for a, b, limit in limits if a in base and b in base and abs(before[b] - before[a]) <= limit + STEP_TIE + (STEP_DRIFT if WALK_FLOOR_RULES else 0.0)]
+    # the first solve clamps many walked steps exactly to their limit: "within it" is tested with the dead band solver.STEP_BAND, a step within it
+    # of its limit kept (on the limit), so the grid's step in the heights cannot flip which steps are kept (BAKE.21 noise chaos; ADR 0260)
+    drift = STEP_DRIFT if WALK_FLOOR_RULES else 0.0
+    kept_steps = [(a, b, limit) for a, b, limit in limits if a in base and b in base and abs(before[b] - before[a]) <= limit + solver.step_band() + drift]
+    near_ties = sorted([a, b] for a, b, limit in limits if a in base and b in base and solver.near_tie(abs(before[b] - before[a]) - limit - drift))
     held_steps = set()
     for _ in range(STEP_ROUNDS):
         broken = [(a, b, limit) for a, b, limit in kept_steps if (a, b) not in held_steps
@@ -1000,16 +1040,22 @@ def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_ou
             inequalities.append((a, b, -limit, 0.3))
             inequalities.append((b, a, -limit, 0.3))
         moved, report = story_solve(base, springs, 0.22, set(held), inequalities, unions, shifts, weight=weight, free=free)
+        note((report["sweeps"], report["rounds"]))
+    lap("step_rounds")
     report["step_limit_inequalities"] = 2 * len(held_steps)
+    report["near_ties"] = {"band": solver.STEP_BAND, "steps": len(near_ties), "first": near_ties[:50]}     # the change log's near ties (ADR 0260)
     # room.floor's read-back (Fable's review 2026-12-03): every bound this solve gives, by kind, so that bake/verify.py
     # guarantee_faults() reads each back from the floors the bake writes last and lists the ones a later pass broke ("upper over lower by
     # at least need"; a kept step: "within need of each other")
     story["guarantees"] = [[kind, u, l, round(float(need), 3)] for kind, rows_ in sorted(bounds.items()) for u, l, need, *_ in rows_] + \
                           [["kept_step", a, b, round(float(limit), 3)] for a, b, limit in kept_steps]
     report["steps_held"] = story_hold_steps(moved, sh_all, kept_steps, inequalities, held, unions, base, free)
+    lap("hold_steps")
     report["dips_filled"] = story_dips(rooms, moved, limits, held, inequalities) if WALK_FLOOR_RULES else 0
+    lap("dips")
     if silent:
         report["silent"] = story_listen(silent, story, height, neighbours, moved, before, limits, shifts, decks)
+        lap("listen")
     first = solve.get("first")
     moves = []
     for i, value in moved.items():
@@ -1033,6 +1079,7 @@ def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_ou
     story["held_why"] = held
     story["solved"] = dict(after)
     story["cluster_of"] = cluster_of
+    lap("report")
     return report
 
 
@@ -1134,6 +1181,33 @@ def story_document(document, story, finished):
     document["falls"] = story_fall_rows(story.get("water_falls") or [], finished["floors"])
 
 
+def statement_held(row, ends):
+    """FIX.798 step 5: whether a hand statement holds on the floors `ends` (its rooms' floors, in its rooms' order; None for a room without
+    one), every part of it: an `above` its room over the other by `by_at_least` (STORY_STEP_DEFAULT unstated) AND by no more than its
+    `by_at_most` where it states one (HS.771 asked 3, got 25, and was reported held); a `level` every room within STORY_LEVEL_TOLERANCE of
+    the others, its anchor among them. Returns {held, got, why}: why "rounds" where a part fails (`parts` names which), "" where all hold."""
+    if any(v is None for v in ends):
+        return {"held": False, "why": "rounds", "parts": ["a room without a floor"]}
+    failed = []
+    if row["kind"] == "above":
+        got = ends[0] - ends[1]
+        by = float(row["by_at_least"]) if row.get("by_at_least") is not None else STORY_STEP_DEFAULT
+        if got < by - STORY_TOLERANCE:
+            failed.append("by_at_least")
+        if row.get("by_at_most") is not None and got > float(row["by_at_most"]) + STORY_TOLERANCE:
+            failed.append("by_at_most")
+    else:
+        got = max(ends) - min(ends)
+        if got > STORY_LEVEL_TOLERANCE:
+            failed.append("level")
+        if row["kind"] == "level" and row.get("anchor") not in row["rooms"]:
+            failed.append("anchor")
+    out = {"held": not failed, "got": round(got, 3), "why": "rounds" if failed else ""}
+    if failed:
+        out["parts"] = failed
+    return out
+
+
 def story_finish(story, rooms, fine, fine_rooms, box, fixed=None):
     """After fine_field(): reads every floor back as the client will, checks the pairs and the statements, and returns what
     heights.json and unstacked_ups.json add: {"floors": {room: floor}, "unmet": [...], "statements": [...], "unstacked":
@@ -1185,15 +1259,7 @@ def story_finish(story, rooms, fine, fine_rooms, box, fixed=None):
         row = dict(row)
         row.pop("union", None)
         if row["held"] is None:
-            ends = [floors.get(r) for r in row["rooms"]]
-            if any(v is None for v in ends):
-                row.update(held=False, why="rounds")
-            elif row["kind"] == "above":
-                by = float(row["by_at_least"]) if row["by_at_least"] is not None else STORY_STEP_DEFAULT
-                row.update(held=ends[0] - ends[1] >= by - STORY_TOLERANCE, got=round(ends[0] - ends[1], 3))
-            else:
-                row.update(held=max(ends) - min(ends) <= STORY_LEVEL_TOLERANCE, got=round(max(ends) - min(ends), 3))
-            row["why"] = "" if row["held"] else "rounds"
+            row.update(statement_held(row, [floors.get(r) for r in row["rooms"]]))
         statements.append(row)
     why_counts = collections.Counter(row["why"] for row in unmet)
     summary = {"links": len(story["links"]), "enforced": len(story["enforced"]), "stacked_links": story["stacked_links"],

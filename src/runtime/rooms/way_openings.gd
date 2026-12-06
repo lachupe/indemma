@@ -107,7 +107,7 @@ static func way_between(catalogue: MapCatalogue, id: String, step: Dictionary) -
 	var hidden: int = 0
 	for pair: Array in [[id, other], [other, id]]:
 		for direction: String in ["up", "down"]:
-			if str(pair[1]) in catalogue.targets(str(pair[0]), direction):
+			if str(pair[1]) in ExitRule.of_room(catalogue.rooms, str(pair[0]), direction):
 				joining += 1
 				if catalogue.discovery != null and catalogue.discovery.secret_unknown(catalogue, str(pair[0]), direction):
 					hidden += 1
@@ -146,16 +146,18 @@ static func mined_by(catalogue: MapCatalogue, id: String, direction: String) -> 
 	var edge: EdgeWay = owner.record(id, direction) if owner != null else null
 	return edge != null and bool(edge.way.get("mine", false))
 
-## The doorway a way through a side that wears a wall kit of its own takes, in the same rock: the kit's own
-## archway where it has one (open_arch_kit(), the elven kits), else the family's rock with a hole in it
-## (gate_rock, as a cave's mouth) or its arch in worked stone (CaveKit.mouth_piece()). "" for a side with no kit
-## of its own, where the way kit's own piece stands in the gap instead.
-static func doorway_piece(view: MapRoomView, side: int, family: String) -> String:
+## The doorway a way through a side that wears a wall kit of its own takes, in the same rock: KitFace.climb_doorway() on the side's edge record
+## (the one chooser, doorway(): the kit's own doorway where it has one, else the family's rock with a hole in it, or the arch in worked stone),
+## as CaveKit.way_source() makes it: {} where the side's answer is none, or for a side with no kit of its own, where the way kit's own piece
+## (choose()) stands in the gap instead.
+static func doorway_piece(view: MapRoomView, side: int) -> Dictionary:
 	if side >= view.side_kits.size() or str(view.side_kits[side]).is_empty():
-		return ""
-	if not view.open_arch_kit(side, family).is_empty():
-		return "gate_open"
-	return CaveKit.mouth_piece(family)
+		return {}
+	var doorway: Dictionary = KitFace.climb_doorway(view.side_record(side))
+	var source: Dictionary = CaveKit.way_source(doorway)
+	if not source.is_empty():
+		source["file"] = str(doorway.get("file", ""))      # whose opening the door hung in it shuts (DoorArch, WayOpening)
+	return source
 
 ## The piece for a way through a wall, or "" for the bare gap. Pure:
 ## - `family`: what the wall is built of (CaveKit.FAMILIES): dressed stone takes the arch; natural rock the rest;
@@ -202,15 +204,14 @@ static func plan(view: MapRoomView, side: int, family: String, way: Dictionary) 
 	# plain rock, timber or stone (which would clash with the kit): the kit's own archway where it has one, else the
 	# family's rock with a hole in it. The rock wall and the way's stairs are untouched; only the gap is finished
 	# (the user, 2026-10-12: "the same rock wall, the same stairs, but just a door or a doorway").
-	var kit: String = view.side_kits[side] if side < view.side_kits.size() else ""
-	var doorway: String = doorway_piece(view, side, family)
+	var doorway: Dictionary = doorway_piece(view, side)
 	if not doorway.is_empty():
-		var doorway_mesh: Mesh = CaveKit.mesh(doorway, family, kit)
+		var doorway_mesh: Mesh = CaveKit.doorway_mesh(doorway)
 		var doorway_width: float = doorway_mesh.get_aabb().size.x if doorway_mesh != null else BARE_GAP
 		var doorway_box: float = clampf(along_side(view, side, float(way.get("along", 0.0))),
 			-half + doorway_width * 0.5, half - doorway_width * 0.5)
-		return {"piece": doorway, "gap": Vector2(doorway_box, doorway_width), "at": doorway_box,
-			"doorway": true, "kit": kit, "family": family, "door": str(way.get("door", "")),
+		return {"piece": str(doorway["piece"]), "gap": Vector2(doorway_box, doorway_width), "at": doorway_box,
+			"doorway": true, "kit": str(doorway["kit"]), "family": str(doorway["family"]), "file": str(doorway["file"]), "door": str(way.get("door", "")),
 			"secret": bool(way.get("secret", false))}
 	var piece: String = choose(family, bool(way.get("mine", false)),
 		float(way.get("rise", 0.0)), bool(way.get("on_face", false)), float(way.get("width", 0.0)))
@@ -233,7 +234,7 @@ static func stand(view: MapRoomView, surface: Node3D, side: int, plane: Vector3,
 	var doorway: bool = bool(planned.get("doorway", false))
 	var family: String = str(planned.get("family", ""))
 	var kit: String = str(planned.get("kit", ""))
-	var mesh: Mesh = CaveKit.mesh(piece, family, kit) if doorway else (CaveKit.way_mesh(piece) if not piece.is_empty() else null)
+	var mesh: Mesh = CaveKit.doorway_mesh(planned) if doorway else (CaveKit.way_mesh(piece) if not piece.is_empty() else null)
 	if mesh == null:
 		return null
 	var facts: Dictionary = FACTS.get(piece, {})
@@ -277,7 +278,7 @@ static func stand(view: MapRoomView, surface: Node3D, side: int, plane: Vector3,
 	# A door the way's own exit names (the rocks over the Collapsed Mineshaft) hangs in the doorway, as a side's door
 	# hangs its own.
 	if doorway and not str(planned.get("door", "")).is_empty():
-		hang_way_door(view, surface, node, side, rise, standing, turn, piece, kit,
+		hang_way_door(view, surface, node, side, rise, standing, turn, str(planned.get("file", "")), kit,
 			str(planned.get("door", "")), bool(planned.get("secret", false)), str(planned.get("door_room", "")), str(planned.get("door_dir", "")))
 	# The backing: one mesh in the wall group itself, since only the group's own pieces fade with it (Chamber.wall_meshes()).
 	var blocks: Array = facts.get("backing", [])
@@ -312,10 +313,10 @@ static func lid_on(view: MapRoomView, room: String, direction: String) -> Dictio
 ## figures walk out by that side, which is not where this way goes. Hanging it in the wall group also means it fades
 ## with the wall (Chamber.wall_meshes()), as the doorway does.
 static func hang_way_door(view: MapRoomView, surface: Node3D, doorway: MeshInstance3D, side: int, rise: float,
-		foot: Vector3, turn: Basis, piece: String, kit: String, name: String, secret: bool, door_room: String = "", door_dir: String = "") -> void:
+		foot: Vector3, turn: Basis, file: String, kit: String, name: String, secret: bool, door_room: String = "", door_dir: String = "") -> void:
 	# The kit only where the doorway is the kit's own piece (CaveKit.kit_of()), as on a side's arch.
 	var leaf_kit: String = kit if not CaveKit.kit_of(doorway.mesh).is_empty() else ""
-	DoorArch.attach(doorway, leaf_kit, piece)
+	DoorArch.attach(doorway, leaf_kit, file)
 	var named: String = "WayDoor_" + ("up" if rise > 0.0 else "down") + "_" + Grid.SIDES[side]
 	var before: Array[Node] = surface.get_children()
 	var lid: Dictionary = lid_on(view, door_room, door_dir)

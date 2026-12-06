@@ -152,9 +152,14 @@ const ArchText = preload("res://tests/architecture_text.gd")
 #   hud_director   CombatDirector named in src/hud (ARCH.20): the HUD takes its readers and the target through the contexts
 #                   (and TargetState), not from a Node3D of the world; the count starts at 2026-10-30's and ratchets down.
 #   kit_read        a file read on the loader's threads (ResourceLoader.load_threaded_request( / load_threaded_get() outside
-#                   src/runtime/rooms/kit_load.gd (FEAT.154, 2026-10-29): KitLoad is the one reader of the kits' files, ahead of need
+#                   src/runtime/render/kit_load.gd (FEAT.154, 2026-10-29): KitLoad is the one reader of the kits' files, ahead of need
 #                   and the sync fall back alike (tests/kit_load_smoke.gd holds the kits to KitLoad.scene()). src/ only; what
 #                   is left is the bodies' rigs (RigPool), no kit's.
+#   model_read      a model file read past KitLoad (PERF.11, 2026-12-04): `load(...) as PackedScene`, ResourceLoader.load(... as
+#                   PackedScene, or the old ModelTextures.load_scene() (deleted). KitLoad.scene() counts each read, names a slow
+#                   one and learns a cold one by area so it is read ahead next time; a read past it is a main-thread load no
+#                   one sees. src/ only; what is left is the bodies' own files (PERF.12's figures) and NatureKit.geometry_of()
+#                   (a worker's read of a bush's copies). Ratchets to 0.
 #   command_sink    a line or package sent to MMapper by calling the link (`link.send_command(`, `_link.send_package`, also
 #                   handed as a Callable): CommandSink is the one sender (ARCH.1, FEAT.147). Ratchets to 0.
 #   link_driving    `.is_driving()` asked of the link: CommandSink.driving() is the one predicate (ARCH.1, FEAT.147). Not counted
@@ -233,7 +238,8 @@ const OWNERS: Dictionary[String, String] = {
 	"command_sink": "res://src/runtime/session/command_sink.gd",
 	"link_driving": "res://src/runtime/session/command_sink.gd",
 	"auto_note": "res://src/runtime/session/command_sink.gd",
-	"kit_read": "res://src/runtime/rooms/kit_load.gd",
+	"kit_read": "res://src/runtime/render/kit_load.gd",
+	"model_read": "res://src/runtime/render/kit_load.gd",
 	"window_internal": "res://src/runtime/world/map_window.gd",
 	"session_parse": "res://src/runtime/session/session_state.gd", "package_gate": "res://src/runtime/session/session_state.gd",
 	"fake_link": "res://src/runtime/session/offline_link.gd",
@@ -242,13 +248,16 @@ const OWNERS: Dictionary[String, String] = {
 	"session_time": "res://src/runtime/session/session_clock.gd",
 	"regex_new": "res://src/shared/map/word_lists.gd",
 	"net_casts": "res://src/runtime/session/protocol_decoder.gd",
+	"audio_player": "res://src/runtime/audio/sound_engine.gd",
+	"audio_server": "res://src/runtime/audio/sound_engine.gd",
 }
 ## The directories a kind is counted in, where it is not counted everywhere under ROOTS.
 const COUNTED_DIRS: Dictionary[String, Array] = {
 	"json_read": ["res://src/"], "json_parse_string": ["res://src/"], "json_write": ["res://src/"], "file_write": ["res://src/"],
 	"profile_write": ["res://src/"], "window_internal": ["res://src/"], "space_anchor": ["res://src/"],
-	"gpu_readback": ["res://src/"], "kit_read": ["res://src/"], "session_parse": ["res://src/"], "package_gate": ["res://src/"],
+	"gpu_readback": ["res://src/"], "kit_read": ["res://src/"], "model_read": ["res://src/"], "session_parse": ["res://src/"], "package_gate": ["res://src/"],
 	"room_id": ["res://src/"],
+	"audio_player": ["res://src/", "res://tools/"], "audio_server": ["res://src/", "res://tools/"],
 	"mmapper_map_identity": ["res://src/", "res://tools/"],
 	"hud_router": ["res://src/runtime/hud/"],
 	"net_casts": ["res://src/runtime/session/", "res://src/runtime/hud/", "res://src/runtime/features/", "res://src/runtime/app/"],
@@ -314,6 +323,8 @@ const KINDS: Dictionary[String, String] = {
 	# ARCH.5: the session's time is read from SessionClock, which a test moves; never the engine's Time.
 	"session_time": "\\bTime\\.get_(?:ticks_msec|ticks_usec|unix_time_from_system)\\(",
 	"static_var": "^\\s*static var\\b",
+	"audio_player": "\\bAudio(?:StreamPlayer(?:2D|3D)?|Listener3D)\\.new\\(",
+	"audio_server": "\\bAudioServer\\.(?:set_bus_|add_bus|remove_bus|move_bus|add_bus_effect|remove_bus_effect|set_bus_layout|lock|unlock)",
 	"runtime_edge_deciders": "\\b(?:RoomBorders\\.build_natural_boundary|LowWallRun\\.build|RoomBands\\.build_band|RoomTrees\\.build_canopy_boundary)\\(",
 	# ARCH.27 (2026-10-29): which thread a call is on is asked of Threads alone; Engine's meta is a global channel, counted.
 	"thread_id": "\\bOS\\.get_(?:thread_caller|main_thread)_id\\(",
@@ -341,6 +352,8 @@ const KINDS: Dictionary[String, String] = {
 	"gpu_readback": "\\.surface_get_arrays\\(|\\.get_image\\(\\)|\\.create_from\\(|\\bMeshDataTool\\b|\\b\\w*[Mm]esh\\)?\\.duplicate\\(|:\\s*(?:Array)?Mesh\\s*=\\s*[\\w.]+\\.duplicate\\(|\\.duplicate\\([^)]*\\)\\s+as\\s+(?:Array)?Mesh\\b|\\.get\\(&?\"_surfaces\"\\)",
 	# FEAT.154 (2026-10-29): the kits' files are read on the loader's threads by KitLoad alone.
 	"kit_read": "\\bResourceLoader\\.load_threaded_(?:request|get)\\(",
+	# PERF.11 (2026-12-04): every model file is read through KitLoad.scene() (in src/).
+	"model_read": "ModelTextures\\.load_scene\\(|(?:\\bResourceLoader\\.|[^_.A-Za-z0-9])load\\([^)]*\\)\\)?\\s*as\\s+PackedScene\\b",
 	# ARCH.5 (2026-10-29): MMapper.Session.State is parsed once, by SessionState; a reader asks it, never the payload's `game`
 	# or `upstream`. The HUD does not subscribe to the router itself (hud_router): what it reads comes through the contexts.
 	"session_parse": "\\.get\\(\\s*\"(?:game|upstream)\"",

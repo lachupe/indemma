@@ -629,7 +629,7 @@ static func lay_floor(room: MapRoomView, catalogue: MapCatalogue, tint: Color, t
 		# ground (relief_mesh()).
 		material.set_shader_parameter("relief_in_uv2", relief.size() >= TerrainFacts.LIFT_AT + 9 or not edge.is_empty())
 		shaped.material_override = material
-		shaped.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(shaped)
 		shaped.visible = not hidden_water and not room.has_meta(CaveRoomField.META)   # FEAT.212 POC: the shell is this room's floor
 		RoomGroundFrame.ground_node(room).add_child(shaped)
 		return
@@ -660,7 +660,7 @@ static func lay_floor(room: MapRoomView, catalogue: MapCatalogue, tint: Color, t
 	# and a hill's relief is gentle enough that its slopes are shaded by the light's angle
 	# alone; casting cost one more draw per room in each of the sun's shadow splits, 117 to
 	# 151 draw calls in every open-air view. The relief above is left out the same way.
-	view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(view)
 	view.visible = not hidden_water and not room.has_meta(CaveRoomField.META)   # FEAT.212 POC: the shell is this room's floor
 	RoomGroundFrame.ground_node(room).add_child(view)
 
@@ -909,9 +909,8 @@ static func build_water_sheet(room: MapRoomView, catalogue: MapCatalogue, height
 	material.set_shader_parameter("map_origin", Vector2(cell.x, -cell.y) * Grid.SIZE + Vector2(middle.x, middle.z))
 	material.set_shader_parameter("room_scale", layout.dims_of(room.id))
 	set_corner_flows(material, room, catalogue)
-	material.set_shader_parameter("daylight", 1.0 if room.sky == RoomSky.OPEN else 0.3)
 	view.material_override = material
-	view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(view)
 	view.set_meta("decorative", true)
 	room.add_child(view)
 	return view
@@ -1082,7 +1081,7 @@ static func floor_without(holes: Array[Rect2]) -> Array[Rect2]:
 	for hole: Rect2 in holes:
 		var left: Array[Rect2] = []
 		for part: Rect2 in parts:
-			left.append_array(LocalSpaceRoot.less(part, hole))
+			left.append_array(RectCut.less(part, hole))
 		parts = left
 	var kept: Array[Rect2] = []
 	for part: Rect2 in parts:

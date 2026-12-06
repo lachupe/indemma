@@ -174,18 +174,18 @@ static func put_front(entry: Dictionary, room: String, side: String, inside: Str
 
 # --- A space's entry as a layer says it (held so in memory) --------------------------------------------------------
 
-## Whether a key is one only the map can resolve (MapCatalogue.room_of_key()): a fingerprint's, or an old
-## key by an export's hash and map id.
+## Whether a key is one only the map can resolve (MapCatalogue.room_of_key()): any key with a prefix but the game's id
+## (`mume:`, which the layout resolves itself): `mm:<MMapper id>`, and any other form, which names no room and is said so.
 static func stored_key(key: String) -> bool:
-	return key.begins_with(MapCatalogue.FINGERPRINT_PREFIX) or key.begins_with(MapCatalogue.LOCAL_PREFIX)
+	return key.contains(":") and not key.begins_with(RoomKey.SERVER_PREFIX)
 
-## The map id a stored key names in `catalogue`: for `fp:` and `local:` keys the room they name there,
-## where it has one. Anything else -- `mume:<server id>`, a map id, a key the map cannot resolve -- comes
-## back as it is: the layout resolves `mume:` keys itself (SpaceNesting.resolve_key()).
-static func bound_key(key: String, catalogue: MapCatalogue) -> String:
+## The map id a stored key names in `catalogue`: for `mm:` keys the room they name there, where it has one and `source`
+## binds it (MapCatalogue.room_of_key(), FIX.941). Anything else -- `mume:<server id>`, a map id, a key the map cannot
+## resolve -- comes back as it is: the layout resolves `mume:` keys itself (SpaceNesting.resolve_key()).
+static func bound_key(key: String, catalogue: MapCatalogue, source: RoomKey.Source = RoomKey.Source.SHIPPED) -> String:
 	if catalogue == null or not stored_key(key):
 		return key
-	var id: String = catalogue.room_of_key(key)
+	var id: String = catalogue.room_of_key(key, source)
 	return id if not id.is_empty() else key
 
 ## A space's id, or the frame a position or a size names, with each room key it embeds passed through
@@ -209,8 +209,8 @@ static func map_space_id(id: String, translate: Callable) -> String:
 
 ## A space's id as held in memory, from the id a file wrote: `house:fp:...` is `house:2447`, which is the
 ## id the rules give the space of that door room (SpaceRules keys by SpaceNesting.key_of()).
-static func bound_space_id(id: String, catalogue: MapCatalogue) -> String:
-	return map_space_id(id, func(part: String) -> String: return bound_key(part, catalogue))
+static func bound_space_id(id: String, catalogue: MapCatalogue, source: RoomKey.Source = RoomKey.Source.SHIPPED) -> String:
+	return map_space_id(id, func(part: String) -> String: return bound_key(part, catalogue, source))
 
 ## A room's `position`: {"at": [east, north(, storey)]} with an optional `frame`, `was`, `over` and `afloat`, or
 ## {"keep": true}; `origin` and `evidence` where a command wrote it (valid_provenance()).

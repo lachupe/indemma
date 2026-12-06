@@ -14,7 +14,7 @@ import zlib
 
 import numpy as np
 
-from bake.ctx import cell_of
+from bake.ctx import point_cell
 from bake.noise import value_noise
 from bake.surface_cuts import clearance, make_cut
 from bake.surface_math import ang_dir
@@ -139,7 +139,7 @@ def place_line(C, ln):
         p, o = line_at(ln, d)
         # only the samples not yet placed are read (each sample's own: the same values; bake-speed 4c), all at once
         at = np.arange(len(d0)) if out is None else np.flatnonzero(~found)
-        base = bases_at(C, *cell_of(p[at, 0], p[at, 1]))
+        base = bases_at(C, *point_cell(p[at, 0], p[at, 1]))
         top, held = land_top(dict(ln, off=o[at]), base)
         good = top - base >= LIP_STEP + LIP_LIFT
         if out is None:
@@ -152,7 +152,7 @@ def place_line(C, ln):
     return tuple(out)
 
 
-def lip_cuts(C, ridges, plates, why=None, workers=1):
+def lip_cuts(C, ridges, plates, why=None, workers=1, memo=None):
     """(cuts, records): the lip stretches of `ridges` that pass the guards, as cuts (make_cut) and as records for the pieces (world units, y north):
     {"id", "room", "ridge", "a": [x, y], "b": [x, y], "n": [nx, ny] (outward, onto the crest side), "crest", "step"}. `why` (a dict) counts what each
     guard dropped (samples by the first guard they failed, strips with no stretch of LIP_LEAST), for the bake's log (why_text()). Each line is
@@ -160,10 +160,13 @@ def lip_cuts(C, ridges, plates, why=None, workers=1):
     from bake import ctx
     why = {} if why is None else why
     lines = lip_lines(ridges, plates, why)
-    if workers > 1 and C is ctx.fork_context():
-        parts = ctx.pmap_shared(_line_job, lines, workers)
-    else:
-        parts = [line_cuts(C, ln) for ln in lines]
+
+    def build(part):
+        if workers > 1 and C is ctx.fork_context():
+            return ctx.pmap_shared(_line_job, part, workers)
+        return [line_cuts(C, ln) for ln in part]
+    # `memo(lines, build)`: each line's (cuts, records, why) read back as a piece where its stamp is the same (surface_bake.by_piece())
+    parts = memo(lines, build) if memo is not None else build(lines)
     cuts, recs = [], []
     for line_cut, line_recs, line_why in parts:
         cuts.extend(line_cut)
@@ -183,7 +186,7 @@ def line_cuts(C, ln):
     count(why, "strips")
     pts, base, top, held, d = place_line(C, ln)
     n = len(pts)
-    xs, ys = zip(*(cell_of(float(i), float(j)) for i, j in pts))
+    xs, ys = zip(*(point_cell(float(i), float(j)) for i, j in pts))
     ok = top - base >= LIP_STEP + LIP_LIFT
     count(why, "lift", (~ok & ~held).sum())
     count(why, "clear rect", (~ok & held).sum())

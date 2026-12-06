@@ -90,3 +90,36 @@ class ToolsConventionsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MeasuringToolsRendererTest(unittest.TestCase):
+    """PERF.46: a measuring tool measures the renderer players run: its default comes from tools/game_renderer.sh
+    (project.godot), never a copy; --method= / --renderer= flags stay for a deliberate choice."""
+
+    METHODS = r"(forward_plus|mobile|gl_compatibility|fp|gl)"
+    MEASURING = ("perf_quick.sh", "perf_tour.sh", "batch_captures.sh")
+
+    def test_no_measuring_tool_hard_codes_a_renderer_default(self):
+        found = []
+        for name in self.MEASURING:
+            text = (TOOLS / name).read_text(encoding="utf-8")
+            if re.search(r"^\s*(method|renderer)=\"" + self.METHODS + r"\"", text, re.M) or re.search(
+                    r"\b(method|renderer)=\"" + self.METHODS + r"\"\s*(window|size|label|$)", text, re.M):
+                found.append(name)
+            if re.search(r"\bmethod=\"" + self.METHODS + r"\"", text):
+                found.append(name)
+        self.assertEqual(sorted(set(found)), [])
+
+    def test_they_read_the_game_renderer(self):
+        for name in self.MEASURING:
+            self.assertIn("game_renderer.sh", (TOOLS / name).read_text(encoding="utf-8"), name)
+
+    def test_game_renderer_reads_project_godot(self):
+        import subprocess
+        got = subprocess.run([str(TOOLS / "game_renderer.sh")], capture_output=True, text=True, check=True).stdout.strip()
+        setting = re.search(r'^renderer/rendering_method="(.*)"$', (ROOT / "project.godot").read_text(encoding="utf-8"), re.M)
+        self.assertEqual(got, setting.group(1))
+
+    def test_perf_tour_names_its_renderer_on_the_first_line(self):
+        text = (TOOLS / "perf_tour.sh").read_text(encoding="utf-8")
+        self.assertRegex(text, r'echo "perf_tour: renderer ')

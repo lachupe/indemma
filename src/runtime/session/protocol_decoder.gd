@@ -135,6 +135,8 @@ const SHAPES: Dictionary = {
 	Protocol.MMAPPER_ROOM_CONTENTS: {"entered": BOOL, "objects": [LIST, {}, ROOM_OBJECT, 0], "seen": BOOL,
 		"serverId": NUMBER | TEXT},
 	Protocol.MMAPPER_ROOM_DOOR: {"doors": [LIST, {}, OBJECT, 0]},
+	Protocol.MMAPPER_ROOM_EVENT: {"actor": TEXT, "detail": TEXT, "kind": TEXT, "phase": TEXT, "target": TEXT,
+		"text": TEXT},
 	Protocol.MMAPPER_ROOM_HAND_RAISED: {"keyword": TEXT, "name": TEXT, "text": TEXT},
 	Protocol.MMAPPER_ROOM_LOOK: {"command": TEXT, "dir": TEXT, "door": OBJECT, "dropped": LIST, "kind": TEXT,
 		"lines": LIST, "raw": LIST, "reasons": LIST, "room": NUMBER | TEXT, "text": TEXT, "uncertain": BOOL},
@@ -156,8 +158,7 @@ const SHAPES: Dictionary = {
 }
 
 const VOCAB_FILE: String = "res://data/protocol/protocol_vocab.json"
-## Protocol constants that are not package names.
-const NOT_NAMES: PackedStringArray = ["SUBSCRIBE_", "COMBAT_KIND_", "XML_TAG_"]
+const NOT_NAMES: PackedStringArray = ["SUBSCRIBE_", "COMBAT_KIND_", "XML_TAG_", "ROOM_EVENT_"]
 
 ## A multi-byte UTF-8 sequence as RFC 3629 allows it (no overlong form, no surrogate, nothing past U+10FFFF), over a
 ## frame's bytes read as one character each (frame_text()).

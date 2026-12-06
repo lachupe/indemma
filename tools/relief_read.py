@@ -38,6 +38,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [os.path.dirname(HERE), HERE]  # the project (the package bake), then tools/
+from bake import exit_rule  # noqa: E402
 from bake import overlay_layer  # noqa: E402
 from bake import paths as store_paths  # noqa: E402
 from bake.common import log  # noqa: E402
@@ -178,7 +179,7 @@ def exits_of(room):
     """(letter, target, flags) of every exit that leads to one definite room."""
     for letter, targets in room["exs"].items():
         flags = room["xf"].get(letter, ())
-        if letter not in OPPOSITE or "RANDOM" in flags or "NO_EXIT" in flags or len(targets) != 1:
+        if letter not in OPPOSITE or "RANDOM" in flags or not exit_rule.is_exit(flags) or len(targets) != 1:
             continue
         yield letter, targets[0], flags
 
@@ -2925,10 +2926,11 @@ def main(argv=None):
         import world_bake
         map_path = world_bake.default_map()
     rooms = load_map(map_path)
-    key_of = pm.overlay_keys(rooms, pm.file_hash(map_path, "sha256"))
+    key_of = pm.overlay_keys(rooms)
     with open(args.match) as handle:
         match = json.load(handle)
-    map_sha = sha1_file(map_path)
+    from bake import map_seed
+    map_sha = map_seed.file_digest(map_path, "sha1")
     if match["map"]["sha1"] != map_sha:
         sys.exit("%s was matched on another map" % args.match)
     if args.area not in match["areas"]:
@@ -2948,7 +2950,8 @@ def main(argv=None):
             if by_key[key] not in mask:
                 area_of[by_key[key]] = name
                 mask.add(by_key[key])
-    inputs = {"map": {"file": os.path.basename(map_path), "sha1": map_sha}, "match": {"sha1": sha1_file(args.match)}}
+    from bake import map_seed
+    inputs = {"map": {"file": map_seed.file_name(map_path), "sha1": map_sha}, "match": {"sha1": sha1_file(args.match)}}
     in_space, body = None, None
     if args.spaces:
         with open(args.spaces) as handle:

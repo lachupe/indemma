@@ -73,11 +73,10 @@ func add_cover(cover: Dictionary) -> void:
 		var node := MultiMeshInstance3D.new()
 		node.name = "Cover_" + piece
 		node.multimesh = batch
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(node)
 		node.layers = RenderLayers.OUTSIDE_LAYER
 		# Measured from the camera to the middle of what the batch holds, which is round the focus.
-		node.visibility_range_end = TUFT_EYE_FAR + TUFT_FAR * 2.0
-		node.visibility_range_end_margin = TUFT_STEP * 2.0
+		DrawReach.camera_end(node, TUFT_EYE_FAR + TUFT_FAR * 2.0, TUFT_STEP * 2.0)
 		var source := mesh.surface_get_material(0) as StandardMaterial3D
 		node.material_override = tuft_material(source, (surround.ground_color * Color(1.1, 1.25, 1.0)).lightened(0.35))
 		surround.body.add_child(node)

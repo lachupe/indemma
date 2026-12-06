@@ -134,7 +134,7 @@ func load_file(path: String = "") -> bool:
 	notes = []
 	if path.is_empty():
 		path = BakeFolder.world_path()
-	if not FileAccess.file_exists(path):
+	if not WorldPack.exists(path):
 		error = "No world surface at %s (tools/world_bake.py makes it)" % path
 		return false
 	var parsed: Variant = BakeFolder.read_world(path)
@@ -238,8 +238,8 @@ func load_ownership(folder: String) -> void:
 	load_cover(folder)
 	# The plates the bake wrote (surface.json), for the slots to be clipped to (RoomGround).
 	var document: String = str(surface_info.get("document", ""))
-	if not document.is_empty() and FileAccess.file_exists(folder.path_join(document)):
-		var parsed: Variant = JsonFile.read(folder.path_join(document))
+	if not document.is_empty() and WorldPack.exists(folder.path_join(document)):
+		var parsed: Variant = WorldPack.read(folder.path_join(document))
 		if parsed is Dictionary and (parsed as Dictionary).get("plates") is Dictionary:
 			plates = (parsed as Dictionary)["plates"]
 		if parsed is Dictionary:
@@ -357,9 +357,9 @@ func load_water(folder: String) -> void:
 	if not spec is Dictionary:
 		return
 	var doc_path: String = folder.path_join(str((spec as Dictionary).get("file", "water.json")))
-	if not FileAccess.file_exists(doc_path):
+	if not WorldPack.exists(doc_path):
 		return
-	var parsed: Variant = JsonFile.read(doc_path)
+	var parsed: Variant = WorldPack.read(doc_path)
 	if not parsed is Dictionary:
 		return
 	var doc: Dictionary = parsed
@@ -577,9 +577,9 @@ func load_cover(folder: String) -> void:
 
 func load_massifs(folder: String) -> void:
 	var path: String = folder.path_join(BakeFolder.MASSIFS)
-	if not FileAccess.file_exists(path):
+	if not WorldPack.exists(path):
 		return
-	var parsed: Variant = JsonFile.read(path)
+	var parsed: Variant = WorldPack.read(path)
 	if not parsed is Dictionary or not (parsed as Dictionary).get("rooms") is Dictionary:
 		return
 	var rooms: Dictionary = (parsed as Dictionary)["rooms"]
@@ -622,9 +622,9 @@ func load_ledges(folder: String) -> void:
 	ledges = {}
 	ledges_shipped = false
 	var path: String = folder.path_join(BakeFolder.LEDGES)
-	if not FileAccess.file_exists(path):
+	if not WorldPack.exists(path):
 		return
-	var parsed: Variant = JsonFile.read(path)
+	var parsed: Variant = WorldPack.read(path)
 	if not parsed is Dictionary or not (parsed as Dictionary).get("ledges") is Array:
 		return
 	for entry: Variant in (parsed as Dictionary)["ledges"]:
@@ -655,7 +655,7 @@ func load_fine(folder: String) -> bool:
 	fine = image
 	fine_info = spec
 	heights_path = BakeFolder.heights_path(folder)
-	if FileAccess.file_exists(heights_path):
+	if WorldPack.exists(heights_path):
 		var parsed: Variant = BakeFolder.heights_of(folder)
 		if parsed is Dictionary and parsed.get("rooms") is Dictionary:
 			room_heights = parsed["rooms"]
@@ -682,9 +682,9 @@ func load_sea_mask(folder: String, classes_path: String, class_width: int, class
 	sea_mask = null
 	sea_mask_current = false
 	var spec_path: String = folder.path_join(BakeFolder.SEA_MASK)
-	if not FileAccess.file_exists(spec_path):
+	if not WorldPack.exists(spec_path):
 		return
-	var spec: Variant = JsonFile.read(spec_path)
+	var spec: Variant = WorldPack.read(spec_path)
 	if not spec is Dictionary or int(spec.get("width", 0)) != class_width or int(spec.get("height", 0)) != class_height:
 		return
 	var read: Dictionary = BakedFile.read(folder, spec, BakedFile.R8)

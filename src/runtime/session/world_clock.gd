@@ -166,7 +166,13 @@ func advance(delta: float) -> void:
 	if moon_zenith >= 0.0:
 		moon_up = moon_arc() < 1.0
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"session.world_clock")
+	process_frame_work(delta)
+	FrameBudget.end(&"session.world_clock")
+
+func process_frame_work(delta: float) -> void:
 	advance(delta)
 
 ## Whether anything says what time it is. Without it the world keeps the overcast afternoon

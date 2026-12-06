@@ -36,6 +36,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 from bake import paths as store_paths  # noqa: E402
+from bake import map_seed  # noqa: E402
 REPO = store_paths.ROOT
 sys.path.insert(0, os.path.join(REPO, "tools"))
 
@@ -184,7 +185,7 @@ def load_reading_kinds(Indemma, map_path):
     sys.path.insert(0, os.path.join(Indemma, "tools"))
     from bake import pandora_match as pm  # noqa: E402
     mm = pm.load_mmapper(map_path)
-    keys = pm.overlay_keys(mm, pm.file_hash(map_path, "sha256"))
+    keys = pm.overlay_keys(mm)
     by_key = {k: str(i) for i, k in keys.items()}
     out = {}
     for f in glob.glob(os.path.join(Indemma, "data", "world", "readings", "*.jsonl.gz")):
@@ -653,7 +654,7 @@ def main():
               open(os.path.join(a.out, "classes.json"), "w", encoding="utf-8"), indent=1)
     tot = totals(rows)
     with open(os.path.join(a.out, "summary.txt"), "w", encoding="utf-8") as f:
-        f.write("exits census (tools/exits_census.py), map %s\n" % os.path.basename(a.map))
+        f.write("exits census (tools/exits_census.py), map %s\n" % map_seed.file_name(a.map))
         for k, v in tot.items():
             f.write("%-22s %d\n" % (k, v))
         f.write("\nclass\tcount\tone_way\tsecret\tdrawn today (coarse, top 3)\n")

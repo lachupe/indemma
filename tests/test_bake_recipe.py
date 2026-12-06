@@ -42,20 +42,21 @@ class ReleaseDryRun(unittest.TestCase):
         cls.steps, cls.every = dry_run()
 
     def paths(self):
-        work = [word for word in self.steps[3] if word.startswith("--facts=")][0].split("=", 1)[1].rsplit("/", 1)[0]
+        work = [word for word in self.steps[4] if word.startswith("--facts=")][0].split("=", 1)[1].rsplit("/", 1)[0]
         return work, os.path.join(work, "settle_input.json"), os.path.join(work, "census_storyoff.json")
 
     def test_stage_one_and_two_are_the_recipes(self):
         work, settle, census = self.paths()
         arda = store_paths.arda()
         one = recipe.command("release-land", MAP, work + "/land", arda=arda, settle=settle, census=census, edges=work + "/edges.json.gz", resume=work + "/surface",
-                             tiles=work + "/tiles", planes=work + "/planes1", world=os.path.realpath(os.path.join(ROOT, "data", "world")),
-                             people=recipe.people_file(work))
+                             world=os.path.realpath(os.path.join(ROOT, "data", "world")),
+                             people=recipe.people_file(work), front_stairs=recipe.front_stairs_file(work))
         self.assertEqual(after(self.steps[5], "python3"), one)
         # data/world keeps its release (FEAT.163): stage 2 keeps its snapshots too, both stages' runs in the keep folder
         two = recipe.command("release-world", MAP, "", arda=arda, settle=settle, census=census, edges=work + "/edges.json.gz", resume=work + "/surface",
                              ledges=work + "/ledges.json", snapshot_run=work + "/runs/<stage 1's run>", snapshots=True,
-                             planes=work + "/planes2", ways=work + "/ways.json.gz", people=recipe.people_file(work))
+                             ways=work + "/ways.json.gz", people=recipe.people_file(work),
+                             front_stairs=recipe.front_stairs_file(work), edge_land=work + "/edges_land.json.gz")
         self.assertEqual(after(self.steps[7], "python3"), two)
         self.assertEqual(self.steps[7][:2], ["env", "MUME_BAKE_RUNS=" + work + "/runs"])
 
@@ -74,22 +75,23 @@ class ReleaseDryRun(unittest.TestCase):
         made = recipe.inputs(MAP, work)
         self.assertEqual(len(made), 4)
         for number, (_, argv) in zip((2, 2, 3, 4), made):
-            self.assertIn(argv, [after(words, argv[0]) for words in self.every[number] if argv[0] in words])
+            # (under the store, on by default, release.sh adds --no-ingest: the driver's `begin` ingested the inputs once)
+            self.assertIn(argv, [[w for w in after(words, argv[0]) if w != "--no-ingest"] for words in self.every[number] if argv[0] in words])
         # O1 (Fable's order): the people of every room are written before any Godot step, into the scratch folder the bake reads them from
-        self.assertEqual(made[1][1][:4], ["python3", "-m", "bake.folk", "write"])
+        self.assertEqual(made[1][1][:3], ["python3", "-m", "bake.transform_people"])
+        self.assertEqual(made[0][1][:2], ["python3", "tools/transform_facts.py"], "the reading facts on the piece store (ADR 0256)")
         self.assertIn("--out=%s" % recipe.people_file(work), made[1][1])
         # O1 slice 2: both Godot steps read that record (PlacePeople's --people), never the committed copy or a culture of their own
         self.assertIn("--people=%s" % recipe.people_file(work), made[2][1])
         self.assertIn("--people=%s" % recipe.people_file(work), made[3][1])
-        # BAKE.7: the settle input and the census are ONE Godot start, the story off; step 4 is the edge table (borders P1.1)
-        godot = made[2][1]
-        self.assertIn("INDEMMA_HEIGHTS=off", godot)
+        godot = made[3][1]
         self.assertTrue(all(word in godot for word in ("tools/found.gd", "bake-input", "--facts=%s/settle_input.json" % work, "--census=%s/census_storyoff.json" % work)))
-        self.assertEqual(after(self.steps[6], "env"), recipe.ledges(MAP, work + "/land", work + "/ledges.json"))
-        # FIX.795: the way records on the same land, the cave shell's rooms named from this bake's edge table; FIX.794: its sides from that table
-        self.assertIn(recipe.ways(MAP, work + "/land", work + "/ways.json.gz", work + "/shell_rooms.json", work + "/edges.json.gz",
-                                  recipe.people_file(work)),
-                      [after(words, "env") for words in self.every[6] if "env" in words])
+        self.assertEqual(self.steps[6], ["python3", "-m", "bake.transform_edge_land", "--map=" + MAP, "--land=" + work + "/land",
+                                         "--out=" + work + "/edges_land.json.gz"])
+        self.assertNotIn("env", godot)
+        runs = [after(words, "env") for words in self.every[6] if "env" in words]
+        self.assertEqual(runs, [recipe.ways(MAP, work + "/land", work + "/.ways.json.gz", work + "/shell_rooms.json", work + "/edges_land.json.gz",
+                                            recipe.people_file(work), work + "/ledges.json")])
 
 
 class Tiers(unittest.TestCase):

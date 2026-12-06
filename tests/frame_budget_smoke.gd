@@ -30,6 +30,7 @@ func run() -> void:
 	await check_watched()
 	await check_forced()
 	await check_long_frames()
+	check_held()
 	check_rotation()
 	check_paced_threshold()
 	await check_attribution()
@@ -88,6 +89,58 @@ func check_forced() -> void:
 	check(bool(budget.last_frame["over"]), "budgeted work past the cap makes the frame over")
 
 ## A long frame is written as one line with its mode, its time and its owners; a short one is not.
+## PERF.50: how long a frame held the main thread (FrameBudget.held_usec(): the process step whole and the drawing's own
+## CPU), counted in every frame by HeldMeter, a line a minute; a frame held past LONG_FRAME_USEC is a long frame even
+## where its work and its whole time were not; MainThreadWaits looks from the 15 ms budget on.
+func check_held() -> void:
+	check(FrameBudget.held_usec(-1, 0, 5000000) == -1, "a frame whose work was not measured has no held time")
+	check(FrameBudget.held_usec(12000, -1, -1) == 12000, "without the thread's clock, the work alone")
+	check(FrameBudget.held_usec(12000, 1000000, 7000000) == 18000, "the work and what the thread ran of the drawing")
+	check(FrameBudget.held_usec(12000, 7000000, 1000000) == 12000, "a clock that went back adds nothing")
+	var values: PackedInt64Array = [5000, 10000, 20000, 40000, 150000]
+	var minute: Dictionary = HeldMeter.summary(values, 2, 60000000)
+	var over: Dictionary = minute["held_over_ms"]
+	check(float(minute["held_median_ms"]) == 20.0 and float(minute["held_worst_ms"]) == 150.0
+		and int(over["15"]) == 3 and int(over["33"]) == 2 and int(over["100"]) == 1 and int(minute["frames"]) == 5
+		and int(minute["unmeasured"]) == 2, "the minute gives the median, the worst and the frames past 15, 33, 100 ms: %s" % [minute])
+	check(not minute.has("gpu_median_ms"), "no GPU figures where no GPU time was measured (headless)")
+	var gpu_values: PackedInt64Array = [8000, 9000, 30000]
+	var with_gpu: Dictionary = HeldMeter.summary(values, 0, 60000000, gpu_values)
+	check(float(with_gpu["gpu_median_ms"]) == 9.0 and float(with_gpu["gpu_worst_ms"]) == 30.0,
+		"PERF.53: the minute gives the GPU's median and worst beside the held time: %s" % [with_gpu])
+	var meter := HeldMeter.new()
+	meter.add(20000, 1000, 7000)
+	meter.add(-1, 2000)
+	check(not meter.due(1000 + HeldMeter.MINUTE_USEC - 1) and meter.due(1000 + HeldMeter.MINUTE_USEC),
+		"a minute is due once a minute has passed since its first frame")
+	var taken: Dictionary = meter.take(1000 + HeldMeter.MINUTE_USEC)
+	check(int(taken["frames"]) == 1 and int(taken["unmeasured"]) == 1 and float(taken["gpu_worst_ms"]) == 7.0
+		and int(meter.take(1000 + HeldMeter.MINUTE_USEC)["frames"]) == 0, "the minute taken (its GPU time too), the next begins empty")
+	# A frame of 24 ms whose work was 14 ms is not long by its work or its time, but held 26 ms: the drawing ran 12 ms
+	# of the main thread's own time (a shader compiled there). Written, with held_ms.
+	var drawn: FrameBudget = fresh()
+	drawn.log_path = folder.path_join("held.jsonl")
+	drawn.close_frame(24000, 14000, PackedInt64Array([12000000, 0]), 0)
+	drawn.flush()
+	var lines: PackedStringArray = read_lines(drawn.log_path)
+	var record: Variant = JSON.parse_string(lines[0]) if lines.size() == 1 else null
+	check(record is Dictionary and float((record as Dictionary).get("held_ms", 0.0)) == 26.0,
+		"a frame held past 25 ms is written with its held time (%s)" % [lines])
+	check(int(drawn.last_frame["held_usec"]) == 26000, "and last_frame keeps it for the tour")
+	check(MainThreadWaits.AFTER_USEC <= 15000, "the waits are read from the 15 ms budget on")
+	# The waits' cost (a warning, not a check): one wchan read, the watcher thread's work every PERIOD_USEC.
+	var wchan: String = "/proc/thread-self/wchan"
+	if FileAccess.file_exists(wchan):
+		var began: int = Time.get_ticks_usec()
+		for index: int in range(200):
+			var file := FileAccess.open(wchan, FileAccess.READ)
+			if file != null:
+				file.get_line()
+		var each: float = (Time.get_ticks_usec() - began) / 200.0
+		print("frame_budget_smoke: one wchan read takes %.1f usec (the watcher thread's, every %d ms of a held frame)" % [each, roundi(MainThreadWaits.PERIOD_USEC / 1000.0)])
+		if each > 200.0:
+			push_warning("a wchan read took %.1f usec" % each)
+
 func check_long_frames() -> void:
 	var budget: FrameBudget = fresh()
 	budget.log_path = folder.path_join("long.jsonl")

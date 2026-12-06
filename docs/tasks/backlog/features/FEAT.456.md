@@ -56,3 +56,10 @@ Implemented: the study (<storage>/line-engine-1202/study.md) and ADR 0213 (propo
 Validation: the user reads ADR 0213
 Next action: the user accepts or changes ADR 0213; then step 1 as its own ticket
 Blockers / unverified: none
+
+### On hold (user, 2026-12-04)
+
+The C++ client engine route (binds, aliases and actions native, native key readers, the stall pane; FABLE-native-input.md) is on hold;
+this ticket's line engine ADR 0213 is not withdrawn, but nothing here is built for the frame-time reason. Revisit only if PERF.50 cannot
+bring blocked frames under about 15 ms.
+The user, 2026-12-04 ~19:50: "About the C++ engine, lets no push this right now. Points: * transcript stays an issue * keybinds are ugly * networking is in c++ already, client directly should not have any issues, i guess? * engine in C++ will requre a rewrite in case we manage to go web, right? webassembly wont work, right? So, we got to focus on frame time, async processing and similar things. Frame time may be high, but blocked frame time must be below 15ms or so. If we will not manage to get that - then we need C++ engine etc. Write everything down in tickets (update PERF tickets), align with laptop and second agent on arch. Push for stabilization, but we shall place this topic higher on priority list." Earlier: "Player keypresses MUST be processed instantly."

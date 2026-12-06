@@ -170,7 +170,7 @@ func lay_out(path: String, visual_path: String) -> Dictionary:
 	var total: int = Time.get_ticks_usec()
 	var started: int = Time.get_ticks_usec()
 	var map_data := MapCatalogue.new()
-	if not map_data.load_xml(path):
+	if not map_data.load_map(path):
 		return {"error": map_data.error}
 	perf("parse_ms", ms_since(started))
 	perf("rooms_total", map_data.rooms.size())
@@ -262,6 +262,8 @@ func play(result: Dictionary) -> bool:
 	var catalogue: MapCatalogue = result["catalogue"]
 	if catalogue == null:
 		push_error("perf_probe: the map did not load (no catalogue); see the log above")
+		return false
+	if not HeadlessWorld.require_land(app as MapExplorer, "perf_probe"):
 		return false
 	_finish_started = started
 	if _view_opened_ms < 0.0:
@@ -742,7 +744,7 @@ func storey_pair(catalogue: MapCatalogue, start: String) -> Array:
 		var here: String = queue[head]
 		head += 1
 		for direction: String in DIRECTIONS:
-			for there: String in catalogue.targets(here, direction):
+			for there: String in ExitRule.of_room(catalogue.rooms, here, direction):
 				if seen.has(there) or not catalogue.rooms.has(there) or not catalogue.mapped(there) \
 						or MapPresentation.is_deathtrap(catalogue, there) or layout.frame_of(there) != MapLayout.WORLD:
 					continue
@@ -831,7 +833,7 @@ func choose(catalogue: MapCatalogue, here: String, heading: String, visits: Dict
 	var best: Array = []
 	var best_score: int = 1 << 30
 	for direction: String in DIRECTIONS:
-		for target: String in catalogue.targets(here, direction):
+		for target: String in ExitRule.of_room(catalogue.rooms, here, direction):
 			if not catalogue.mapped(target) or MapPresentation.is_deathtrap(catalogue, target):
 				continue
 			var score: int = int(visits.get(target, 0)) * 10 + (0 if direction == heading else 1) + (2 if direction in ["up", "down"] else 0)

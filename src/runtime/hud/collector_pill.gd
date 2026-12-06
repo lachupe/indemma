@@ -50,5 +50,11 @@ func refresh() -> void:
 		token = &"good"
 	HudStyle.tint(self, token)
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"hud.collector_pill")
+	process_frame_work(_delta)
+	FrameBudget.end(&"hud.collector_pill")
+
+func process_frame_work(_delta: float) -> void:
 	refresh()

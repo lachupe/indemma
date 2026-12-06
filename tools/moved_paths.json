@@ -407,7 +407,7 @@
  "src/rooms/growth_stems.gd": "src/runtime/rooms/growth_stems.gd",
  "src/rooms/ice_coat.gd": "src/runtime/rooms/ice_coat.gd",
  "src/rooms/inlay_door.gd": "src/runtime/rooms/inlay_door.gd",
- "src/rooms/kit_load.gd": "src/runtime/rooms/kit_load.gd",
+ "src/rooms/kit_load.gd": "src/runtime/render/kit_load.gd",
  "src/rooms/lava_pool.gd": "src/runtime/rooms/lava_pool.gd",
  "src/rooms/legend_house.gd": "src/runtime/rooms/legend_house.gd",
  "src/rooms/lid_placement.gd": "src/runtime/rooms/lid_placement.gd",
@@ -778,5 +778,6 @@
  "tools/bake_facts.gd": "bake/steps/bake_facts.gd",
  "tools/found_review.gd": "bake/steps/found_review.gd",
  "tools/found_tool.gd": "bake/steps/found_tool.gd",
- "tools/ledge_input.gd": "bake/steps/ledge_input.gd"
+ "tools/ledge_input.gd": "bake/steps/ledge_input.gd",
+ "src/runtime/rooms/kit_load.gd": "src/runtime/render/kit_load.gd"
 }

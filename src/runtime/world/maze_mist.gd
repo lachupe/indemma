@@ -14,6 +14,9 @@ extends WindowHook
 # without mist on that side or none, at full strength. It drifts slowly (a shader with
 # time) and is unshaded, depth-write off; the Compatibility renderer has no fog volumes.
 #
+# FIX.902 (fact way.random_fog): this is the one fog at a RANDOM exit, a way to a room not across its side as much as any;
+# the way keeps its open side and its arrow (RoomExits.way_marker()), which draw no fog of their own.
+#
 # Discovery mode: a room not entered (DiscoveryPolicy.mapped()) has no mist, and counts as no maze
 # room for its neighbour, whose side towards it is then a boundary.
 #
@@ -123,7 +126,7 @@ func _init() -> void:
 	name = "MazeMist"
 	mesh_instance.name = "Mist"
 	mesh_instance.mesh = _mesh
-	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(mesh_instance)
 	mesh_instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	if _shader == null:
 		_shader = Shader.new()
@@ -140,7 +143,7 @@ func _init() -> void:
 	add_child(mesh_instance)
 	place_instance.name = "PlaceMist"
 	place_instance.mesh = _place_mesh
-	place_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(place_instance)
 	place_instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	# The same shader; its opacity is the fade, each side's own strength (density) in its vertex colours.
 	_place_material = _material.duplicate() as ShaderMaterial

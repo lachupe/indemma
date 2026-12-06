@@ -9,7 +9,8 @@ owner: "unassigned"
 landed: "e9fbad634eac 2026-12-04"
 stage: "shots"
 branch: "fix/run-in-place"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FIX.867 on a main checkout with a Godot slot"
+prove_by: "spammed_moves_gait_smoke,test_fact_owners.py"
 ---
 
 # FIX.867 — Moves spammed on a mount: the figure reaches the last room in ~300 ms, then the horse keeps running on the spot

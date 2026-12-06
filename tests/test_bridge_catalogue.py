@@ -48,7 +48,7 @@ class Catalogue(unittest.TestCase):
         cls.catalogue = load("data/props/bridges.json")
 
     def test_every_reading_deck_has_a_kind(self):
-        decks = {k for k in reading_decks(load("data/overlays/readings.json")) if k.startswith(("mume:", "fp:"))}
+        decks = {k for k in reading_decks(load("data/overlays/readings.json")) if k.startswith(("mume:", "mm:", "fp:"))}
         missing = sorted(decks - set(self.catalogue["rooms"]))
         self.assertEqual(missing, [], "rooms a reading puts a bridge in, with no kind in data/props/bridges.json")
 

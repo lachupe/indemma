@@ -87,7 +87,7 @@ import argparse, contextlib, datetime, fcntl, glob, hashlib, json, os, shutil, s
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.dirname(HERE))
-from bake import paths as store_paths  # noqa: E402
+from bake import godot_variant, paths as store_paths  # noqa: E402
 from bake import manifest; sys.path.append(HERE); import texture_imports  # noqa: E402,E702
 import release_set  # noqa: E402
 
@@ -131,6 +131,7 @@ PACKS = (
     # The Zones' pictures and music (FEAT.439): Freyja's 43 area paintings (DALL-E 3; shipping beyond our own builds
     # waits for her OK) and Lewis Buckingham's 43 area tracks (CC BY-SA 4.0, credit him), as MMapper's assets/areas.
     ('zones', 'assets/zones', None),
+    ('sounds', 'assets/sounds', None),
     ('nature', 'assets/nature', None),
     ('props', 'assets/props', None),
     ('texture_variants', 'assets/texture_variants', None),
@@ -857,6 +858,9 @@ def release_set_files(root=ROOT, repo=None):
     return out
 
 
+TWINS = frozenset(godot_variant.twin_name(n) for n in godot_variant.TWINNED)
+
+
 def take_away_outside(root, outside, sums, park=False):
     """A release checkout (FEAT.440): take away each pack file here that the release set does not hold and that is the
     library's copy (the store keeps it). A file that differs from the library's, or that the library lacks, is left and
@@ -867,7 +871,7 @@ def take_away_outside(root, outside, sums, park=False):
     gone, left = 0, []
     for name, (e, files, held) in sorted(outside.items()):
         for p, c in sorted(pack_files(root, name).items()):
-            if p in held: continue
+            if p in held or (name == 'world' and p in TWINS): continue
             file, v = os.path.join(root, c), files.get(p)
             if v and os.path.getsize(file) == v['bytes'] and sums.of(file) == v['sha256']:
                 os.remove(file); gone += 1
@@ -1302,6 +1306,8 @@ def pull(root=ROOT, fetch=True, link_from=None, kind=None):
                 continue
             put(e['file'], data=data)
         print(f'wrote    {e["file"]}  ({e["path"]})')
+    for written in godot_variant.write_missing(os.path.join(root, 'data', 'world')):
+        print(f'twin     {os.path.relpath(written, root)}')
     rep = report(root)
     print(show(rep))
     return 0 if rep['ok'] else 1
@@ -1647,16 +1653,18 @@ def write_record(root=ROOT, repo=None, sent=None):
 # --- the map run.sh is given -----------------------------------------------------------------------------------------
 
 def map_warning(path, root=ROOT):
-    """A sentence when `path` is not the map world.json was baked from, naming both sha256; '' when it is or nothing
-    is recorded. Only a map of the bake's file name (adra.xml) or one in the store's maps/ (map.conf's default since
-    S1) is looked at: a test's small made-up map is another map on purpose. The sha256 is kept by path, size and time
-    in the git directory, so run.sh does not hash each time."""
+    from bake import map_seed
     made = world_made(root)
-    if not os.path.isfile(path) or not (made['map_sha256'] or made['map_sha1']): return ''
+    if not os.path.exists(path) or not (made['map_sha256'] or made['map_sha1']): return ''
+    seed = map_seed.is_seed(path)
     in_store = os.path.realpath(os.path.dirname(path)) == os.path.realpath(os.path.join(store_paths.store_repo(), 'maps'))
-    if made['map_file'] and os.path.basename(path) != made['map_file'] and not in_store: return ''
-    st = os.stat(path)
-    key = f'{os.path.realpath(path)}|{st.st_size}|{int(st.st_mtime)}'
+    if made['map_file'] and map_seed.file_name(path) != made['map_file'] and not in_store and not seed: return ''
+    if seed:
+        st = [os.stat(os.path.join(path, rel)) for rel in map_seed.files(path)]
+        key = f'{os.path.realpath(path)}|{sum(s.st_size for s in st)}|{max(int(s.st_mtime) for s in st)}|{len(st)}'
+    else:
+        st = os.stat(path)
+        key = f'{os.path.realpath(path)}|{st.st_size}|{int(st.st_mtime)}'
     try:
         common = git(HERE, 'rev-parse', '--path-format=absolute', '--git-common-dir').stdout.strip()
         cache_file = renamed_cache(common, 'indemma-map-sha.json')
@@ -1664,7 +1672,7 @@ def map_warning(path, root=ROOT):
         cache_file = None
     cache = load_cache(cache_file, {}) if cache_file else {}
     if key not in cache:
-        cache[key] = {'sha256': digest(path), 'sha1': digest(path, 'sha1')}
+        cache[key] = {'sha256': map_seed.file_digest(path, 'sha256'), 'sha1': map_seed.file_digest(path, 'sha1')}
         if cache_file:
             try:
                 with open(cache_file, 'w') as f: json.dump(dict(list(cache.items())[-8:]), f)

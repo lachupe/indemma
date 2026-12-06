@@ -173,8 +173,9 @@ func run() -> void:
 		"long bars, HERO_BARS portraits wide: %f" % frame.hp.size.x)
 	hud.layout(Vector2(1280, 720))
 	check(near(frame.portrait.size.x, Hud.hero_portrait(720.0), 0.5) and not frame.xp.visible
-		and near(frame.size.x, UnitFrame.PAD * 2.0 + UnitFrame.GAP + UnitFrame.HERO_MARK + Hud.hero_portrait(720.0) + Hud.hero_bars(720.0), 0.5),
-		"at 720p the portrait keeps its least width and the bars their stack: %s" % frame.size)
+		and near(frame.size.x, UnitFrame.PAD * 2.0 + UnitFrame.GAP + UnitFrame.HERO_MARK + Hud.hero_portrait(720.0) + Hud.hero_bars(720.0)
+			+ UnitFrame.FLEE_GAP + UnitFrame.FLEE_SIDE, 0.5),
+		"at 720p the portrait keeps its least width and the bars their stack, the flee-at-once button after them (FEAT.512): %s" % frame.size)
 	hud.layout(Vector2(1920, 1080))
 
 	# Layer order: the menu, the popups and the left panels draw over the frame.

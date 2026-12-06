@@ -9,8 +9,9 @@ const BOUNDARY_RANK: Dictionary = {"none": 0, "fence": 1, "hedge": 2, "rock": 3,
 const ROAD_WIDTH: Dictionary = {"trail": 1.6, "dirt": 3.6, "gravel": 2.8, "paved": 3.8}
 const MapElevationScript = preload("res://src/shared/map/height/map_elevation.gd")
 
+## Whether a catalogue exit entry is an exit (ExitRule.exit_of(), FIX.925).
 static func visible_exit(entry: Dictionary) -> bool:
-	return "EXIT" in entry.get("flags", [])
+	return ExitRule.exit_of(entry)
 
 ## The layout a question about the rooms' sides is asked of: `layout` where the caller names one, else the
 ## catalogue's. A layout laid out again on a worker thread is not the catalogue's until LayoutPipeline.commit(), and
@@ -172,8 +173,7 @@ static func local_boundary(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 			for neighbor: String in across:
 				if not catalogue.field(neighbor, "terrain", "") in WATERY and not rocky_bank(catalogue, neighbor):
 					kind = "hedge"
-			if across.is_empty() and laid.has_land() and laid.frame_of(id) == MapLayout.WORLD \
-					and laid.ground.at_cell(laid.cell_of(id) + OFFSETS[side]) > 0.5:
+			if across.is_empty() and laid.frame_of(id) == MapLayout.WORLD and LandAsk.land_at(laid, id, side, laid.cell_of(id) + OFFSETS[side]):
 				kind = "hedge"
 	# A palisaded settlement's one ring on its footprint (FEAT.201): an open room of it drawn as a miniature looks out up to that
 	# ring (a hut keeps its walls), and a room of the land looks onto it (Settlements.palisade_inner(), faces_ring()): open.
@@ -298,21 +298,7 @@ static func natural_city(catalogue: MapCatalogue, id: String) -> bool:
 ## The bank the river's bend made of a side (FEAT.91 package 12, WorldSurface.banks: surface.json borders `banks` {land room: {side
 ## letter: "cut" | "bar"}}), from the room's own record or the record of a room across it on the side back; "" where none says.
 static func river_bank(laid: MapLayout, id: String, side: int, neighbours: Array) -> String:
-	if laid == null or laid.ground == null or laid.ground.surface == null:
-		return ""
-	var banks: Dictionary = laid.ground.surface.banks
-	if banks.is_empty():
-		return ""
-	var letter: String = SIDES[side].substr(0, 1)
-	var own: Variant = (banks.get(id, {}) as Dictionary).get(letter)
-	if own != null:
-		return str(own)
-	var back: String = SIDES[(side + 2) % 4].substr(0, 1)
-	for neighbor: Variant in neighbours:
-		var theirs: Variant = (banks.get(str(neighbor), {}) as Dictionary).get(back)
-		if theirs != null:
-			return str(theirs)
-	return ""
+	return LandAsk.bank(laid, id, side, neighbours)
 
 ## Whether room `id` is walled in: a cave or a tunnel, or a room under a roof (is_indoor()).
 static func walled_in(catalogue: MapCatalogue, overlay: MapOverlay, id: String, layout: MapLayout = null) -> bool:
@@ -461,14 +447,7 @@ static func _boundary_body(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 	result.erase("unstated")
 	if (result["kind"] == "hedge" or unstated) and not result["opening"] and laid.has_elevation() and not bool(result.get("town_edge", false)) \
 			and not overlay.resolve(catalogue, id).get("boundaries", {}).has(SIDES[side]):
-		var step: Dictionary = MapElevationScript.across(catalogue, id, side, laid)
-		var higher: String = ""
-		if bool(step.get("face", false)):
-			higher = str(step["room"]) if float(step["rise"]) > 0.0 else id
-		elif step.is_empty() and absf(laid.ground.raise_of(id)) > MapElevationScript.SAME:
-			# Nobody across a raised or sunk room: the face down or up to the level's height.
-			higher = id
-		if not higher.is_empty() and str(laid.elevation_record(higher).get("kind", "")) != "tree":
+		if LandAsk.face(id, side, raised_face.bind(catalogue, id, side, laid)):
 			result["kind"] = "rock"
 	# A side onto open water (`side_kinds` sea_edge, TODO FIX.69(a), tools/readings_sides.py) is open whichever of the two
 	# rooms says so: no hedge, rock or wall, and the water drawn out from it (`sea`). The room of water across closed it
@@ -479,6 +458,15 @@ static func _boundary_body(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 		if not bool(result["door"]):
 			result.merge({"kind": "none", "sea": true, "open_by": "sea"}, true)
 	return Settlements.closed_or_why(result)
+
+static func raised_face(catalogue: MapCatalogue, id: String, side: int, laid: MapLayout) -> bool:
+	var step: Dictionary = MapElevationScript.across(catalogue, id, side, laid)
+	var higher: String = ""
+	if bool(step.get("face", false)):
+		higher = str(step["room"]) if float(step["rise"]) > 0.0 else id
+	elif step.is_empty() and absf(laid.ground.raise_of(id)) > MapElevationScript.SAME:
+		higher = id
+	return not higher.is_empty() and str(laid.elevation_record(higher).get("kind", "")) != "tree"
 
 ## The `side_kinds` kind of a side onto open water (OverlaySchema.SIDE_KINDS, TODO FIX.69(a)).
 const SEA_EDGE: String = "sea_edge"
@@ -612,7 +600,7 @@ static func place_room(catalogue: MapCatalogue, overlay: MapOverlay, id: String)
 			if not overlay.region_of(catalogue, room).is_empty():
 				return room
 			for direction: Variant in (catalogue.rooms[room]["exits"] as Dictionary).keys():
-				for target: String in catalogue.targets(room, str(direction)):
+				for target: String in ExitRule.of_room(catalogue.rooms, room, str(direction)):
 					if not seen.has(target):
 						seen[target] = true
 						next.append(target)
@@ -836,7 +824,7 @@ static func inside_landing(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 			continue
 		if side < 0:
 			side = at
-		for target: String in catalogue.targets(id, SIDES[at]):
+		for target: String in ExitRule.of_room(catalogue.rooms, id, SIDES[at]):
 			if catalogue.field(target, "terrain", "") in WATERY:
 				return {"side": at, "deck": str(front.get("deck", "planks"))}
 	return {} if side < 0 else {"side": side, "deck": str(front.get("deck", "planks"))}
@@ -1268,7 +1256,7 @@ static func opposite(direction: String) -> String:
 	return {"west": "east", "east": "west", "north": "south", "south": "north", "up": "down", "down": "up"}.get(direction, "")
 
 static func one_way(catalogue: MapCatalogue, id: String, direction: String, target: String) -> bool:
-	return not id in catalogue.targets(target, opposite(direction))
+	return not id in ExitRule.of_room(catalogue.rooms, target, opposite(direction))
 
 ## one_way() as the character may know it: with Discovery mode on only for a room it has entered, and
 ## by the ways back it knows, so that a room not yet entered says nothing of itself.
@@ -1288,7 +1276,7 @@ static func back_unmapped(catalogue: MapCatalogue, direction: String, target: St
 	var back: String = opposite(direction)
 	if back.is_empty() or not catalogue.rooms.has(target):
 		return false
-	return visible_exit(catalogue.rooms[target]["exits"].get(back, {})) and catalogue.targets(target, back).is_empty()
+	return visible_exit(catalogue.rooms[target]["exits"].get(back, {})) and ExitRule.of_room(catalogue.rooms, target, back).is_empty()
 
 ## Whether the way `direction` out of `id` to `target` is SAID to be one way -- the warning on the floor
 ## (exit_warning()), the room panel's "oneway" (exit_flag_words()), the menu's "one way" and the minimap's stroke
@@ -1310,7 +1298,7 @@ static func says_one_way(catalogue: MapCatalogue, id: String, direction: String,
 ## more than one room; this settles 45 of them, and the other 17 -- mazes of rooms alike -- keep the
 ## map's order.
 static func ranked_targets(catalogue: MapCatalogue, id: String, direction: String) -> Array[String]:
-	var ranked: Array[String] = catalogue.targets(id, direction)
+	var ranked: Array[String] = ExitRule.of_room(catalogue.rooms, id, direction)
 	if ranked.size() < 2:
 		return ranked
 	var ranks: Dictionary[String, int] = {}
@@ -1384,7 +1372,7 @@ static func exit_signs_known(catalogue: MapCatalogue, id: String, direction: Str
 ## of a maze's room beside; death is said everywhere, in a maze too.
 static func exit_warning(catalogue: MapCatalogue, id: String, direction: String) -> String:
 	if catalogue.discovery.secret_unknown(catalogue, id, direction): return ""
-	for target: String in catalogue.targets(id, direction):
+	for target: String in ExitRule.of_room(catalogue.rooms, id, direction):
 		if is_deathtrap(catalogue, target) and (catalogue.mapped(target) or catalogue.discovery.deathtrap_warned(id)): return "DEATH"
 	var entry: Dictionary = catalogue.exits_of(id).get(direction, {})
 	# One way where the room a step goes to has no way back: a stray destination beside the true one
@@ -1396,7 +1384,7 @@ static func exit_warning(catalogue: MapCatalogue, id: String, direction: String)
 	# -- 348 exits of adra.xml, among them the way down beside the Brandywine Bridge.
 	if taken.is_empty() and visible_exit(entry): return "NOT MAPPED"
 	var side: int = SIDES.find(direction)
-	if side >= 0 and catalogue.targets(id, direction).is_empty():
+	if side >= 0 and ExitRule.of_room(catalogue.rooms, id, direction).is_empty():
 		var back: String = opposite(direction)
 		for neighbor: String in catalogue.layout.beside(id, side):
 			if catalogue.mapped(neighbor) and id in catalogue.known_targets(neighbor, back) \
@@ -1430,7 +1418,7 @@ static func mark_rooms(catalogue: MapCatalogue, id: String) -> Dictionary[String
 	found[id] = true
 	var layout: MapLayout = catalogue.layout
 	for direction: String in catalogue.rooms[id]["exits"]:
-		for to: String in catalogue.targets(id, direction):
+		for to: String in ExitRule.of_room(catalogue.rooms, id, direction):
 			found[to] = true
 	for side: int in range(4):
 		for other: String in layout.beside(id, side):
@@ -1467,7 +1455,7 @@ static func exit_flag_words(catalogue: MapCatalogue, id: String, direction: Stri
 		for flag: String in DOOR_FLAG_WORDS:
 			if flag in entry.get("door_flags", []):
 				words.append(DOOR_FLAG_WORDS[flag])
-	var targets: Array[String] = catalogue.targets(id, direction)
+	var targets: Array[String] = ExitRule.of_room(catalogue.rooms, id, direction)
 	if targets.is_empty():
 		# A way MUME lists that nobody has walked, flagged or not.
 		if visible_exit(entry) and not "unmapped" in words:
@@ -1586,7 +1574,7 @@ static func delayed_door(entry: Dictionary) -> bool:
 ## NO_MATCH, which MUME's exits line leaves out.
 static func concealed_exit(entry: Dictionary) -> bool:
 	return visible_exit(entry) and "DOOR" in entry.get("flags", []) and "HIDDEN" in entry.get("door_flags", []) \
-		and "NO_MATCH" in entry.get("flags", [])
+		and ExitRule.unlisted(entry.get("flags", []))
 
 ## Where a door through a side is a secret from one side only -- concealed from one room (concealed_exit()) and an
 ## ordinary way from the room across, whose way back is no hidden door -- the face of the wall it is a door on: 1

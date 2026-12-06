@@ -139,7 +139,7 @@ func take_up(batches: Variant, key: String) -> void:
 		var part := MeshInstance3D.new()
 		part.name = layer[0]
 		part.mesh = layer[1]
-		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(part)
 		part.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		part.set_instance_shader_parameter(&"shell_storey", float(key.get_slice("|", 1)))
 		node.add_child(part)

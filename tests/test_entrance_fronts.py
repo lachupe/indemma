@@ -23,6 +23,7 @@ RECS = {"a_house": {"path": "res://x/a.glb", "width": 2.0, "depth": 1.0, "height
 
 
 PARITY = os.path.join(ROOT, "tests", "fixtures", "pool_pick.json")     # the mirror's rows, read by both sides (facts.json building.pool_pick)
+FITTING = os.path.join(ROOT, "tests", "fixtures", "pool_fitting.json")  # the storeys filter's rows, read by both sides (the same fact)
 
 
 class Pick(unittest.TestCase):
@@ -142,12 +143,13 @@ class Extra(unittest.TestCase):
         self.assertEqual(taken, [], "a taken way (a cave mouth's, a front's) gets no second row, but stays in the table")
         self.assertEqual(sorted(ef.table(self.edges(), RECS, self.tmp.name)), ["1:east", "6:north"])
 
-    def test_a_hobbit_hole_or_home_gets_no_piece_and_no_row(self):
+    def test_a_way_with_no_look_gets_no_piece_and_no_row(self):
+        # a hobbit's house: the edge bake gives it no look (DoorLook.entrance_model_of(), Settlements.hobbit_house(), FIX.872)
         edges = self.edges()
-        homes = {"space:a"}
-        self.assertNotIn("1:east", ef.table(edges, RECS, self.tmp.name, homes))
-        self.assertEqual([f["room"] for f in ef.extra_fronts(edges, set(), RECS, self.tmp.name, {"space:t": 2}, homes)], ["6"])
-        self.assertIn("1:east", ef.table(edges, RECS, self.tmp.name, set()))
+        bare = [dict(e, portal=dict(e["portal"], entrance_model="", entrance_piece="")) if e["portal"].get("space") == "space:a" else e for e in edges]
+        self.assertNotIn("1:east", ef.table(bare, RECS, self.tmp.name))
+        self.assertEqual([f["room"] for f in ef.extra_fronts(bare, set(), RECS, self.tmp.name, {"space:t": 2})], ["6"])
+        self.assertIn("1:east", ef.table(edges, RECS, self.tmp.name))
 
     def test_a_house_front_is_seated_at_its_models_own_fit(self):
         recs = {"x/a": {"width": 4.0, "depth": 1.0, "height": 2.0, "entrance": {"looks": ["cottage"], "tallest": 8.0}}}
@@ -158,14 +160,6 @@ class Extra(unittest.TestCase):
         self.assertEqual(got[1], tower, "a tower keeps its size")
         self.assertEqual(front["hand"]["width"], 8.8, "pure")
         self.assertEqual(ef.fit_fronts([front], {}, bf.size_of, recs), [front])
-
-    def test_homes_are_the_spaces_named_a_hobbit_hole_or_smial(self):
-        import re
-        import json as j
-        path = os.path.join(self.tmp.name, "f.json")
-        with open(path, "w") as h:
-            j.dump({"spaces": {"space:h": {"name": "Tidy Hobbit Hole"}, "space:s": {"name": "Cosy Smial"}, "space:c": {"name": "Stone Cottage"}}}, h)
-        self.assertEqual(ef.homes(path, os.path.join(self.tmp.name, "none.json")), {"space:h", "space:s"})
 
     def test_an_extra_front_is_sized_by_size_and_a_hand_keeps_its_own(self):
         edges = [way("1:east", "1", "east", entrance_model="cottage", entrance_piece="a_house", space="space:a",
@@ -243,6 +237,90 @@ class RealWorld(unittest.TestCase):
             if piece:
                 self.assertIn(piece, ef.pieces_of(p["entrance_model"]))
                 self.assertEqual(piece, p.get("entrance_piece"), "the edge bake's pick, read and never picked again")
+
+
+
+# The looks DoorLook.house_look() and entrance_model() give a house or a hut (a building a place's storeys must fit; towers, gates, arches,
+# ruins and trees stand by their own rules).
+HOUSE_LOOKS = ("cottage", "named_house", "inn", "cabin", "elven_house", "hobbit_house", "smial", "farm", "barn", "boathouse", "mill", "tent",
+               "shelter", "dunland_house", "ruined_house")
+
+
+class Storeys(unittest.TestCase):
+    """FIX.797 step 3: "A one-room, one-level place cannot take a piece of more than one storey" (REQ-51's five-storey house on the
+    one-storey Bee-keeper's Abode). DoorLook.fitting() and its mirror model_pool.fitting(): a place takes pieces of no more storeys than
+    it has, else the lowest of its look (named on the portal as `entrance_fallback`, never nothing)."""
+
+    RECS = {"low": {"entrance": {"looks": ["cottage"], "storeys": 1}}, "mid": {"entrance": {"looks": ["cottage"], "storeys": 2}},
+            "tall": {"entrance": {"looks": ["cottage"], "storeys": 3}}, "bare": {"entrance": {"looks": ["cottage"]}},
+            "two": {"entrance": {"looks": ["inn"], "storeys": 2}}, "two_b": {"entrance": {"looks": ["inn"], "storeys": 2}},
+            "three": {"entrance": {"looks": ["inn"], "storeys": 3}}}
+
+    def test_the_storeys_filter_gives_the_mirrors_rows(self):
+        # model_pool.fitting() (every bake pick's filter) mirrors DoorLook.fit_by() (the game's way-in pick's): both read
+        # tests/fixtures/pool_fitting.json, the game's side in tests/entrance_models_smoke.gd
+        with open(FITTING, encoding="utf-8") as handle:
+            rows = json.load(handle)["rows"]
+        self.assertTrue(rows)
+        for row in rows:
+            recs = {p: {"entrance": {"storeys": n}} for p, n in row["heights"].items()}
+            self.assertEqual(model_pool.fitting(row["pool"], row["storeys"], recs), row["fit"], row)
+
+    def test_the_bakes_picks_filter_by_the_places_storeys(self):
+        # model_pool.pick(), the one bake pick (building_fronts' towers, gates, ruined and burned houses), takes fitting()'s pieces
+        import tempfile
+        recs = {name: dict(rec, path="res://m/%s.glb" % name) for name, rec in self.RECS.items()}
+        with tempfile.TemporaryDirectory() as root:
+            os.makedirs(os.path.join(root, "m"))
+            for name in recs:
+                open(os.path.join(root, "m", name + ".glb"), "w").close()
+            for key in ("a", "b", "c", "d", "e", "f"):
+                self.assertIn(model_pool.pick("cottage", key, recs, root, storeys=1), ("bare", "low"), key)
+                self.assertIn(model_pool.pick("inn", key, recs, root, storeys=1), ("two", "two_b"), key)
+                self.assertEqual(model_pool.pick("cottage", key, recs, root),
+                                 model_pool.pool_pick(model_pool.pieces_of("cottage", recs, root), key))
+
+    def test_every_chosen_piece_fits_or_is_the_lowest(self):
+        pool = ["bare", "low", "mid", "tall", "two", "three"]
+        for storeys in range(1, 5):
+            for key in ("a", "b", "c", "d", "e"):
+                piece = model_pool.pool_pick(model_pool.fitting(pool, storeys, self.RECS), key)
+                least = min(model_pool.piece_storeys(p, self.RECS) for p in pool)
+                self.assertLessEqual(model_pool.piece_storeys(piece, self.RECS), max(storeys, least), (storeys, key, piece))
+
+    def test_every_house_looks_piece_says_its_storeys(self):
+        recs = model_pool.records()
+        missing = sorted(name for name, rec in recs.items() if set((rec.get("entrance") or {}).get("looks") or ()) & set(HOUSE_LOOKS)
+                         and not isinstance((rec.get("entrance") or {}).get("storeys"), int))
+        self.assertEqual(missing, [], "a building piece is matched on its storeys (data/props/imported_pieces.json entrance.storeys)")
+
+    def test_a_pieces_storeys_are_its_boxs(self):
+        # entrance.storeys is stored by hand (FIX.797 step 3); where the catalogue measures the piece's door (gem.doors), the near rule
+        # counts its storeys from its height over that door (building_size.storeys_over_door()): the two must agree, or the place's pick and
+        # the piece's drawn height count different storeys. Pieces with no measured door (the entrance_* icons, sized to `tallest`) are not
+        # checked here. HAND_READ: a piece whose stored count a person read off the model against the door ratio (each a reason; only falls).
+        from bake import building_size
+        hand_read = {"houses_elven_cottage": "one floor under a tall elven roof (FIX.797 slice 4: the elven house's one-storey piece); "
+                                             "door ratio 4.08 reads two"}
+        recs = model_pool.records()
+        wrong = []
+        for name, rec in sorted(recs.items()):
+            said = (rec.get("entrance") or {}).get("storeys")
+            facts = building_size.facts_of(name, recs=recs) if said is not None else {}
+            if facts.get("door") and int(said) != facts["storeys"] and name not in hand_read:
+                wrong.append("%s says %s, its box %s (height %.2f over door %.2f)" % (name, said, facts["storeys"], facts["made"][1], facts["door"]))
+        self.assertEqual(wrong, [], "data/props/imported_pieces.json entrance.storeys against the box")
+        stale = sorted(n for n in hand_read if (recs.get(n) or {}).get("entrance", {}).get("storeys") is None
+                       or building_size.facts_of(n, recs=recs).get("storeys") == recs[n]["entrance"]["storeys"])
+        self.assertEqual(stale, [], "a hand-read piece that agrees with its box (or is gone) leaves HAND_READ")
+
+    def test_a_one_storey_place_of_a_house_look_has_a_one_storey_piece_or_names_the_fallback(self):
+        # the looks a one-level house can take: each holds a one-storey piece, or its fallback is one of a known few (a mill, an inn,
+        # a ruined tall house: model requests, not silent swaps)
+        recs = model_pool.records()
+        none_low = sorted(look for look in HOUSE_LOOKS
+                          if model_pool.pieces_of(look) and min(model_pool.piece_storeys(p, recs) for p in model_pool.pieces_of(look)) > 1)
+        self.assertLessEqual(set(none_low), {"inn", "mill"}, "looks with no one-storey piece (a model request each): %s" % none_low)
 
 
 if __name__ == "__main__":

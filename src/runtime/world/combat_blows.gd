@@ -42,8 +42,6 @@ const HEAVY_WEIGHT: float = 1.0
 const FLINCH_BELOW: float = 0.2
 const STAGGER_FROM: float = 0.65
 const REEL_FROM: float = 0.95
-## A parried blow's clang at contact: a burst of sparks between the blades (spark()).
-const SPARK_COLOUR := Color(1.0, 0.86, 0.5)
 ## Half a mount's width and its rider's leg: how much nearer than the saddle the body one on foot must keep off
 ## stands, when it steps into a blow at a rider (strike()).
 const MOUNT_FLANK: float = 0.45
@@ -116,8 +114,6 @@ static func on_blow(dir: CombatDirector, event: Dictionary) -> void:
 		strike(dir, event, attacker if is_instance_valid(attacker) else null,
 			defender if is_instance_valid(defender) else null, attacker_id))
 
-## The blow itself, once its turn has come (on_blow()): the swing now, the defender's answer and the words at
-## the impact.
 static func strike(dir: CombatDirector, event: Dictionary, attacker: EntityView, defender: EntityView, attacker_id: int) -> void:
 	var attacker_name: String = str(event.get("actor", ""))
 	var target_name: String = str(event.get("target", ""))
@@ -128,21 +124,17 @@ static func strike(dir: CombatDirector, event: Dictionary, attacker: EntityView,
 	var attempt: bool = str(event.get("phase", "")) == "attempt" and outcome == "hit"
 	var weight: float = blow_weight(event)
 	if is_spell(event):
-		release(dir, attacker)
+		release(dir, attacker, spell_of(event), attacker_name)
 		swung = attacker != null and attacker.actions.acting == "cast_release"
 	else:
-		# The swing's shape by the blow's weight, a stop at contact on a hit, the blade springing back off a parry.
 		if attacker != null:
 			attacker.actions.brace(weight, "" if attempt or not outcome in ["hit", "parry"] or defender == null else outcome)
 		swung = dir.swing(attacker, attacker_id, str(event.get("verb", "")))
 	var lands: float = attacker.actions.impact_in() if swung and attacker.actions.impact_in() > 0.0 else EntityView.IMPACT_FALLBACK
 	reserve(dir, attacker, defender, now_seconds(dir) + lands)
 	if swung and defender != null and not is_spell(event):
-		# Where the other stands out of reach, a step in, so that the blow reads as aimed at them.
-		# Flat: a rider sits a saddle's height above the one on foot. A rider's step is its mount's surge.
 		var apart: float = RoomOccupants.flat_distance(attacker.global_position, defender.global_position)
 		if defender.saddle.mount != null and attacker.saddle.mount == null:
-			# One on foot striking a rider keeps off the mount's flank, which stands between it and the saddle.
 			apart -= MOUNT_FLANK * defender.global_transform.basis.get_scale().z
 		attacker.moves.step_in(apart / maxf(0.01, attacker.global_transform.basis.get_scale().z), lands, 0.35 + 0.25 * weight,
 			weight, defender.global_position)
@@ -153,16 +145,19 @@ static func strike(dir: CombatDirector, event: Dictionary, attacker: EntityView,
 	var lead: float = PARRY_LEAD if outcome == "parry" or outcome == "dodge" else 0.0
 	var answer_at: float = now_seconds(dir) + maxf(0.0, lands - lead)
 	if defender != null and outcome != "miss":
-		# Several blows on one defender: each answer on its own (REACT_SPACING).
 		var key: int = defender.get_instance_id()
 		if dir._answered.has(key):
 			answer_at = maxf(answer_at, float(dir._answered[key]) + REACT_SPACING)
 		dir._answered[key] = answer_at
+	var carried: FxCue = null
+	if is_spell(event) and outcome == "hit":
+		carried = dir.fx.play(FxPlayer.spell_cue(spell_of(event)), {"caster": attacker, "target": defender,
+			"who": attacker_name, "lands_at": answer_at, "yours": yours or CombatFeed.is_you(attacker_name) or CombatFeed.is_you(target_name)})
 	later(dir, answer_at, [attacker, defender], func() -> void:
+		dir.fx.land(carried, now_seconds(dir))
 		answer(dir, event, attacker if is_instance_valid(attacker) else null,
 			defender if is_instance_valid(defender) else null, jolting))
 	if outcome == "parry" and defender != null and not is_spell(event):
-		# The clang: at contact, after the block went up.
 		later(dir, answer_at + lead, [attacker, defender], func() -> void:
 			clang(dir, attacker if is_instance_valid(attacker) else null, defender if is_instance_valid(defender) else null))
 
@@ -189,7 +184,7 @@ static func clang(dir: CombatDirector, attacker: EntityView, defender: EntityVie
 	var at: Vector3 = hand_of(defender)
 	if attacker != null:
 		at = at.lerp(hand_of(attacker), 0.5)
-	spark(dir, at)
+	dir.fx.play("blow/clang", {"point": at})
 
 ## Where a figure's right hand is, in the world: the weapon's end of the arm; its chest where it has no hand bone.
 static func hand_of(view: EntityView) -> Vector3:
@@ -199,35 +194,6 @@ static func hand_of(view: EntityView) -> Vector3:
 		if bone >= 0:
 			return skeleton.global_transform * skeleton.get_bone_global_pose(bone).origin
 	return view.global_position + Vector3.UP * view.figure_height() * view.global_transform.basis.get_scale().y * 0.6
-
-## A short burst of sparks at `at`: FireView's spark, thrown out and falling, gone in a moment. Nothing new is
-## loaded: the material and the dot are the fires'.
-static func spark(dir: CombatDirector, at: Vector3) -> void:
-	var sparks := CPUParticles3D.new()
-	sparks.name = "Clang"
-	sparks.one_shot = true
-	sparks.explosiveness = 1.0
-	sparks.amount = 14
-	sparks.lifetime = 0.35
-	sparks.local_coords = false
-	sparks.direction = Vector3.UP
-	sparks.spread = 180.0
-	sparks.initial_velocity_min = 1.2
-	sparks.initial_velocity_max = 2.8
-	sparks.gravity = Vector3(0.0, -6.0, 0.0)
-	sparks.damping_min = 1.0
-	sparks.damping_max = 3.0
-	var fade := Gradient.new()
-	fade.set_color(0, Color(1.0, 0.97, 0.85, 1.0))
-	fade.set_color(1, Color(SPARK_COLOUR, 0.0))
-	sparks.color_ramp = fade
-	sparks.mesh = FireView.dot(0.045)
-	sparks.material_override = FireView.spark_material()
-	sparks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	dir.add_child(sparks)
-	sparks.global_position = at
-	sparks.emitting = true
-	dir.get_tree().create_timer(sparks.lifetime + 0.3).timeout.connect(sparks.queue_free)
 
 ## The defender's answer to a blow at its impact, and the words: see on_blow().
 static func answer(dir: CombatDirector, event: Dictionary, attacker: EntityView, defender: EntityView, jolting: bool) -> void:
@@ -297,7 +263,7 @@ static func call_lightning(dir: CombatDirector, struck: EntityView) -> bool:
 	return dir.lighting.strike_at(struck.global_position)
 
 static func now_seconds(dir: CombatDirector) -> float:
-	return Time.get_ticks_msec() / 1000.0
+	return dir.clock.call()
 
 ## When a blow between `attacker` and `defender` may start: now, unless the attacker is still busy in an
 ## earlier blow, either side of it, or the defender is still swinging one of its own -- then once that one
@@ -426,10 +392,6 @@ static func on_armour_gap(dir: CombatDirector, event: Dictionary) -> void:
 		aimed.actions.act("flinch")
 	say(dir, aimed if aimed != null else striker, "Armour gap!", blow_colour(dir, event))
 
-## The earthquake with nobody struck: the caster's "The earth trembles beneath your feet!" and the
-## room's "X makes the earth tremble and shiver." shake the view (QUAKE) and every figure standing in
-## the room totters a little, the caster excepted, who releases the spell; "The earth trembles and
-## shivers.", felt from nearby with neither caster nor target, only shakes the view faintly (QUAKE_FAR).
 static func on_earthquake(dir: CombatDirector, event: Dictionary) -> void:
 	var caster_name: String = str(event.get("actor", ""))
 	if caster_name.is_empty():
@@ -437,10 +399,13 @@ static func on_earthquake(dir: CombatDirector, event: Dictionary) -> void:
 		return
 	dir.quake.emit(CombatDirector.QUAKE)
 	var caster: EntityView = dir.figure(caster_name)
-	release(dir, caster)
+	release(dir, caster, "earthquake", caster_name)
+	var quake: Dictionary = {"caster": caster, "who": caster_name, "yours": CombatFeed.is_you(caster_name)}
+	if caster != null:
+		quake["point"] = caster.global_position
+	dir.fx.play("area/earthquake", quake)
 	for view: EntityView in room_figures(dir):
 		if view != caster:
-			# A figure on the floor or in the saddle does not totter (EntityView.act()).
 			view.actions.act("totter")
 	say(dir, caster if caster != null else dir.actor, "Earthquake", blow_colour(dir, event))
 
@@ -552,20 +517,21 @@ static func blow_size(event: Dictionary) -> float:
 		return FloatingText.SMALL
 	return 1.0
 
-## A spell leaves the caster's hands: whatever was held is let go and the release plays -- once,
-## though the words uttered, the hit and MMapper's completion may each say so (RELEASE_WINDOW).
-static func release(dir: CombatDirector, view: EntityView) -> void:
-	if view == null:
+static func release(dir: CombatDirector, view: EntityView, spell: String = "", who: String = "") -> void:
+	if view == null and who.is_empty():
 		return
-	var key: int = view.get_instance_id()
-	var now: float = Time.get_ticks_msec() / 1000.0
-	dir._casts.erase(key)
-	view.set_casting(false)
-	dir.end_ring(view, "done")
+	var key: Variant = view.get_instance_id() if view != null else who
+	var now: float = now_seconds(dir)
+	if view != null:
+		dir._casts.erase(key)
+		view.set_casting(false)
+		dir.end_ring(view, "done")
 	if dir._released.has(key) and now - float(dir._released[key]) < RELEASE_WINDOW:
 		return
 	dir._released[key] = now
-	view.actions.act("cast_release")
+	if view != null:
+		view.actions.act("cast_release")
+	dir.fx.play("cast/release", {"caster": view, "who": who, "spell": spell, "yours": CombatFeed.is_you(who)})
 
 ## What floats beside the blow: MUME's own words for how hard it landed, "Extremely hard and
 ## shatters it!", or just "Parry", "Block", "Intercept", "Dodge", "Miss"; for a spell with nothing
@@ -634,7 +600,7 @@ static func say(dir: CombatDirector, view: EntityView, words: String, colour: Co
 	if view == null or words.is_empty() or not dir.is_inside_tree():
 		return
 	var key: int = view.get_instance_id()
-	var now: float = Time.get_ticks_msec() / 1000.0
+	var now: float = now_seconds(dir)
 	var stack: int = 0
 	if dir._stacks.has(key) and now - float(dir._stacks[key][1]) < STACK_WINDOW:
 		stack = int(dir._stacks[key][0]) + 1

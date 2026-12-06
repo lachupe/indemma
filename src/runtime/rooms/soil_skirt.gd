@@ -121,7 +121,7 @@ static func attach(parent: Node3D, ctx: Dictionary, samples: Array[Dictionary], 
 	node.name = NAME
 	node.mesh = mesh
 	node.material_override = MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS)
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(node)
 	parent.add_child(node)
 	if index >= 0 and index < parent.get_child_count() - 1:
 		parent.move_child(node, index)

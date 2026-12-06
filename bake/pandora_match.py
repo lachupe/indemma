@@ -68,7 +68,9 @@ import re
 import statistics
 import sys
 
+from bake import exit_rule  # noqa: E402
 from bake.pandora_survey import load_mmapper, load_pandora, key as text_key  # noqa: E402
+from bake import map_seed  # noqa: E402
 
 from bake import paths as store_paths  # noqa: E402
 ROOT = store_paths.ROOT
@@ -103,7 +105,7 @@ class Side:
             self.terr[i] = TERRAIN.get(room.get('terrain', ''), room.get('terrain', ''))
             if 'exs' in room:
                 flags = room.get('xf', {})
-                self.dirs[i] = frozenset(d for d in room['exs'] if d in SIX and 'NO_EXIT' not in flags.get(d, ()))
+                self.dirs[i] = frozenset(d for d in room['exs'] if d in SIX and exit_rule.is_exit(flags.get(d, ())))
                 self.vx[i] = {d: t[0] for d, t in room['exs'].items()
                               if d in self.dirs[i] and len(t) == 1 and 'RANDOM' not in flags.get(d, ())
                               and t[0] in rooms and t[0] != i}
@@ -861,7 +863,7 @@ def synthetic():
 def selftest():
     mm, pd, config = synthetic()
     M, P = Side(mm), Side(pd)
-    keys = overlay_keys(mm, 'selftest')
+    keys = overlay_keys(mm)
     match = Matcher(M, P).run()
     areas = Areas(mm, M, keys)
     data = build(match, areas, config, keys, {'schema': 1, 'source': 'selftest', 'sha1': '', 'map': {'file': 'selftest', 'sha1': ''}})
@@ -906,10 +908,9 @@ def selftest():
           'a check at medium fails; with accept and its reason it passes; no reason, another Pandora room or an anchor: it fails')
     check(data['areas']['river']['mask'] == ['mume:1500', 'mume:1501', 'mume:1502', 'mume:1503'] and data['areas']['river']['draft'],
           'a hand list is a mask')
-    check(keys[200] == 'mume:1200' and keys[201].startswith('fp:') and len(keys[201]) == 15 and len(set(keys.values())) == len(keys),
-          'rooms are keyed as the overlay keys them')
-    check('fp:' + hashlib.sha256(fingerprint_text(mm, 201).encode()).hexdigest()[:12] == keys[201]
-          and fingerprint_text(mm, 201).endswith('CITY\nE,N,W\nCellar 2\nCellar 5\nCellar 0'), 'the fingerprint is the catalogue\'s text')
+    check(keys[200] == 'mume:1200' and keys[201] == 'mm:201' and len(set(keys.values())) == len(keys),
+          'rooms are keyed as the overlay keys them (FIX.915: a map id, never the room\'s content)')
+    check(fingerprint_text(mm, 201).endswith('CITY\nE,N,W\nCellar 2\nCellar 5\nCellar 0'), 'the fingerprint is the catalogue\'s text')
     check(set(data['rooms']) >= set(cellar['mask']) - set(cellar['unmatched']) and 'mume:1100' in data['rooms']
           and data['rooms']['mume:1200'] == {'pd': 200, 'conf': 'high', 'method': 'seed', 'score': 9.0, 'votes': 3, 'agree': 'neu',
                                              'offset': [-110, -60], 'pd_at': [10, 20, -26]}, 'the output holds the areas\' rooms and their border')
@@ -960,11 +961,11 @@ def main(argv=None):
             return 2
     mm, pd = load_mmapper(a.map), load_pandora(a.pandora)
     M, P = Side(mm), Side(pd)
-    keys = overlay_keys(mm, file_hash(a.map, 'sha256'))
+    keys = overlay_keys(mm)
     match = Matcher(M, P).run()
     areas = Areas(mm, M, keys)
     head = {'schema': 1, 'source': 'pandoramapper210_530/mume.xml', 'sha1': file_hash(a.pandora, 'sha1'),
-            'map': {'file': os.path.basename(a.map), 'sha1': file_hash(a.map, 'sha1')}}
+            'map': {'file': map_seed.file_name(a.map), 'sha1': file_hash(a.map, 'sha1')}}
     previous = None
     if a.area and os.path.exists(a.out):
         with open(a.out, encoding='utf-8') as handle:

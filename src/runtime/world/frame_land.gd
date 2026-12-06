@@ -68,8 +68,8 @@ static func window_z(land: Dictionary, per: int, origin: Vector3i, j: int) -> fl
 	return (float(j) / per - float(land["north"]) - 0.5 + origin.y) * Grid.SIZE
 
 ## The arrays of the frame's land as the window `origin` sees it with storey `shown` shown: {"ground": the tops and faces (vertex colours),
-## "water": {body id: arrays}}. The land is cut at the storey shown, as MapWindow draws no room of a storey over the body's
-## (window_rooms()): a point whose storey (the file's storey plane, the room its height came from) is over `shown` stands no higher than
+## "water": {body id: arrays}}. The land is cut at the storey shown, the highest MapWindow draws (MapWindow.shown_storey(): the
+## body's, or its banks' from a room of open water, FIX.908 R6; window_rooms()): a point whose storey (the file's storey plane, the room its height came from) is over `shown` stands no higher than
 ## cut_level(), so its faces stop there too, and a body of such a storey whose level is over the cut has no sheet. With the frame's top
 ## storey shown the land is whole. FEAT.231: from 13351 in Ost-in-Edhil the storeys over it stood round the body as storey-high earth.
 ## `grounds` are the world's grounds round the instance (InstanceSurround.land_grounds(), the first the front room's): the open land is laid
@@ -522,7 +522,7 @@ static func build_from(made: Dictionary, file: FrameLandFile, frame: StringName,
 		view.name = "Land"
 		view.mesh = land
 		view.material_override = ground_material
-		view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(view)
 		view.layers = RenderLayers.OUTSIDE_LAYER
 		root.add_child(view)
 	var e: Dictionary = file.entry(frame)
@@ -537,7 +537,7 @@ static func build_from(made: Dictionary, file: FrameLandFile, frame: StringName,
 			water.material_override = SurroundSea.sea_material()
 		else:
 			water.material_override = MaterialLibrary.shaded_with(WATER_SURFACE_SHADER, BODY_LOOK)
-		water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(water)
 		water.layers = RenderLayers.OUTSIDE_LAYER
 		water.set_meta("decorative", true)
 		water.set_meta("body_level", water_level(e, int(id)))

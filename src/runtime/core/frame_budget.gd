@@ -75,8 +75,12 @@ extends RefCounted
 #     as the work ends: "work_ran_ms" and "work_blocked_ms" are the process step's own.
 #   - waits (2026-10-11; frames of 2-11 s in before.other that ran 10-30 ms, nothing built, the window at rest): what
 #     the main thread was blocked on, by the kernel's name for the wait, read from a thread of its own while a frame
-#     runs past 50 ms (MainThreadWaits): "waits_ms" in the line, and the longest one in words in the printed line
-#     ("waiting longest on drm_syncobj_array_wait_timeout (the GPU), 11500 ms"). Linux only, and only watched.
+#     runs past 15 ms (MainThreadWaits.AFTER_USEC): "waits_ms" in the line, and the longest one in words in the
+#     printed line ("waiting longest on drm_syncobj_array_wait_timeout (the GPU), 11500 ms"). Linux only, watched.
+#   - held (PERF.50): how long the frame held the main thread (held_usec(): the process step whole and the drawing's
+#     own CPU), in every frame: "held_ms" in a long frame's line; a frame is long when it held past LONG_FRAME_USEC
+#     too; and once a minute a line of HeldMeter's ({"minute": true, ...}: the median, p99, worst, and the frames
+#     held past 15, 33 and 100 ms).
 #   The three below are the frame's detail, gathered only with INDEMMA_FRAME_DETAIL=1 (`detail`; a perf run's switch,
 #   off in play, where they would cost /proc reads and strings in every frame):
 #   - pieces (2026-10-23; long frames of kit.load, room.ground, fill with no word of which room or model): a scope may
@@ -150,6 +154,11 @@ var _second_lines: int = 0
 var _dropped: int = 0
 ## The last frame closed, with its measured times: for tests and the probe.
 var last_frame: Dictionary = {}
+## How long the frames held the main thread, a minute at a time (HeldMeter; PERF.50 (c)): every frame closed is added,
+## and the minute's line goes to the log among the long frames.
+var meter: HeldMeter = HeldMeter.new()
+## Whether the root viewport's GPU time is measured (watch(): not headless).
+var _gpu_measured: bool = false
 ## Noted work (scopes), by owner, in microseconds: attributed, not budgeted.
 var _noted: Dictionary[StringName, int] = {}
 ## The scopes open, innermost last: each one's owner, when it was opened and what was attributed inside it since.
@@ -219,9 +228,11 @@ func watch(tree: SceneTree) -> void:
 		tree.process_frame.connect(_on_process_frame)
 		RenderingServer.frame_pre_draw.connect(_on_pre_draw)
 		main_waits.start()
-		if detail and tree.root != null:
-			# The root viewport's GPU time for the detail's "gpu" (frame_details()); off by default, as it costs a query.
+		if tree.root != null and DisplayServer.get_name() != "headless":
+			# The root viewport's GPU time (PERF.53): every frame's, for the meter's minute line and each long frame's
+			# gpu_ms; one pair of GPU timestamps a frame. Headless nothing draws: not measured.
 			RenderingServer.viewport_set_measure_render_time(tree.root.get_viewport_rid(), true)
+			_gpu_measured = true
 
 func unwatch() -> void:
 	if _tree != null and is_instance_valid(_tree) and _tree.process_frame.is_connected(_on_process_frame):
@@ -458,9 +469,11 @@ func roll() -> void:
 	while not _scopes.is_empty():
 		close()
 	_frame_waits = main_waits.take(now) if main_waits.watching() else {}
+	# The thread's clock as this frame ends is the next one's start: one read for both.
+	var clock: PackedInt64Array = thread_clock()
 	if _frame >= 0 and frame == _frame + 1:
 		var work: int = _drawn_at - _frame_started if _drawn_frame == _frame and _drawn_at >= _frame_started else -1
-		close_frame(now - _frame_started, work)
+		close_frame(now - _frame_started, work, clock)
 	_frame = frame
 	_frame_started = now
 	_spent = {}
@@ -484,7 +497,6 @@ func roll() -> void:
 		_pipelines_at_start = pipelines()
 	_nodes_at_start = int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
 	_memory_at_start = int(Performance.get_monitor(Performance.MEMORY_STATIC))
-	var clock: PackedInt64Array = thread_clock()
 	_ran_at_start = clock[0]
 	_queued_at_start = clock[1]
 
@@ -529,8 +541,10 @@ static func pipelines() -> PackedInt64Array:
 	return counts
 
 ## Closes the frame being counted as having lasted `frame_usec`, `work_usec` of it its process step (-1: not
-## measured), and logs it where it was long. roll() calls it; a test may, to close a frame of known lengths.
-func close_frame(frame_usec: int, work_usec: int = -1) -> void:
+## measured), the thread's clock read as it ended `end_clock` (thread_clock(); [] where not read), and logs it where it
+## was long. roll() calls it; a test may, to close a frame of known lengths, with the clock as the drawing began
+## (`ran_at_draw`, ns; by default what frame_pre_draw read in this frame).
+func close_frame(frame_usec: int, work_usec: int = -1, end_clock: PackedInt64Array = [], ran_at_draw: int = -2) -> void:
 	var cap_usec: int = CAP_USEC[mode]
 	var over: bool = _cap_used - _cap_forced > cap_usec
 	last_frame = {"frame": _frame, "mode": MODE_NAMES[mode], "frame_usec": frame_usec, "work_usec": work_usec,
@@ -539,9 +553,20 @@ func close_frame(frame_usec: int, work_usec: int = -1) -> void:
 		"unclosed": _unclosed, "mismatched": _mismatched,
 		"nodes": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)) - _nodes_at_start,
 		"memory": int(Performance.get_monitor(Performance.MEMORY_STATIC)) - _memory_at_start}
+	var draw_clock: int = _ran_at_draw if ran_at_draw == -2 else ran_at_draw
+	var held: int = held_usec(work_usec, draw_clock if work_usec >= 0 else -1, end_clock[0] if end_clock.size() > 0 else -1)
+	last_frame["held_usec"] = held
+	var gpu: int = gpu_usec()
+	last_frame["gpu_usec"] = gpu
+	var closed_at: int = Time.get_ticks_usec()
+	meter.add(held, closed_at, gpu)
+	if meter.due(closed_at) and not log_path.is_empty():
+		var minute: Dictionary = meter.take(closed_at)
+		minute["time"] = Time.get_datetime_string_from_system(true)
+		_lines.append(JSON.stringify(minute))
 	# The thread's own clock is read as the next frame rolls (roll() calls this first): this frame's share of it.
 	if _ran_at_start >= 0 and (work_usec > LONG_FRAME_USEC or frame_usec > long_frame_usec()):
-		var clock: PackedInt64Array = thread_clock()
+		var clock: PackedInt64Array = end_clock if end_clock.size() >= 2 else thread_clock()
 		if clock[0] >= 0:
 			@warning_ignore("integer_division")
 			var ran: int = (clock[0] - _ran_at_start) / 1000
@@ -561,7 +586,7 @@ func close_frame(frame_usec: int, work_usec: int = -1) -> void:
 				last_frame["work_blocked_usec"] = maxi(0, work_usec - work_ran - work_queued)
 	if not _frame_waits.is_empty():
 		last_frame["waits"] = _frame_waits
-	if work_usec > LONG_FRAME_USEC or frame_usec > long_frame_usec():
+	if work_usec > LONG_FRAME_USEC or frame_usec > long_frame_usec() or held > LONG_FRAME_USEC:
 		if detail:
 			frame_details()
 		var frame_phases_now: Dictionary = phases(frame_usec, work_usec)
@@ -570,6 +595,24 @@ func close_frame(frame_usec: int, work_usec: int = -1) -> void:
 		note_long(frame_usec, work_usec, cap_usec, over)
 	if not _lines.is_empty() and Time.get_ticks_usec() - _flushed_at >= FLUSH_USEC:
 		flush_in_background()
+
+## The root viewport's GPU time of the last frame it drew (a frame or two behind), usec; -1 where it is not measured.
+func gpu_usec() -> int:
+	if not _gpu_measured or _tree == null or not is_instance_valid(_tree) or _tree.root == null:
+		return -1
+	return int(RenderingServer.viewport_get_measured_render_time_gpu(_tree.root.get_viewport_rid()) * 1000.0)
+
+## How long a frame held the main thread (PERF.50, HeldMeter): its process step `work_usec` whole, and what the thread
+## ran between the drawing's start and the frame's end (its clock in ns at `ran_at_draw` and `ran_at_end`): the
+## renderer's CPU and a shader compiled there, not its waits for the GPU or the display. -1 where the work was not
+## measured (headless, the drawing not seen); the work alone where the clock is not told.
+static func held_usec(work_usec: int, ran_at_draw: int, ran_at_end: int) -> int:
+	if work_usec < 0:
+		return -1
+	if ran_at_draw < 0 or ran_at_end < ran_at_draw:
+		return work_usec
+	@warning_ignore("integer_division")
+	return work_usec + (ran_at_end - ran_at_draw) / 1000
 
 ## Adds to last_frame what a long frame tells besides its owners (the header): "pieces", "clocked", "disk" ([read_bytes,
 ## rchar] in the frame) and "pipelines" (compiled in it, by kind, where any were).
@@ -688,6 +731,12 @@ func note_long(frame_usec: int, work_usec: int, cap_usec: int, over: bool) -> vo
 		"owners_ms": snappedf(_total / 1000.0, 0.01), "over": over, "owners": owners, "forced": forced,
 		"noted": noted_owners, "phases_ms": phases_ms, "top": top,
 		"nodes": TypedRead.int_val(last_frame.get("nodes", 0)), "mem_mb": snappedf(TypedRead.int_val(last_frame.get("memory", 0)) / 1048576.0, 0.1)}
+	if TypedRead.int_of(last_frame, "held_usec", -1) >= 0:
+		line["held_ms"] = snappedf(TypedRead.int_val(last_frame["held_usec"]) / 1000.0, 0.01)
+	if TypedRead.int_of(last_frame, "gpu_usec", -1) >= 0:
+		line["gpu_ms"] = snappedf(TypedRead.int_val(last_frame["gpu_usec"]) / 1000.0, 0.01)
+	if _tree != null and is_instance_valid(_tree) and _tree.root != null:
+		line["scale"] = snappedf(_tree.root.scaling_3d_scale, 0.01)
 	if last_frame.has("ran_usec"):
 		line["ran_ms"] = snappedf(TypedRead.int_val(last_frame["ran_usec"]) / 1000.0, 0.01)
 		line["queued_ms"] = snappedf(TypedRead.int_val(last_frame["queued_usec"]) / 1000.0, 0.01)

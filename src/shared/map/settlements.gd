@@ -193,14 +193,11 @@ static func palisade_gate(catalogue: MapCatalogue, overlay: MapOverlay, id: Stri
 		across = str(targets[0]) if not targets.is_empty() else ""
 	if across.is_empty() or not catalogue.rooms.has(across):
 		return 0
-	# A palisaded settlement's door out through its ring (palisade_ring(), FEAT.200), from either room, whatever its room's land:
-	# its gate, between two towers (the user, 2026-11-06: "if they have palisades and use them, should have gates").
 	if palisade_ring(catalogue, overlay, id, side, layout) or palisade_ring(catalogue, overlay, across, (side + 2) % 4, layout):
 		return PALISADE_RING_GATE
 	var town: String = id if MapPresentation.built_room(catalogue, overlay, id, layout) else across if MapPresentation.built_room(catalogue, overlay, across, layout) else ""
 	if town.is_empty() or (MapPresentation.built_room(catalogue, overlay, id, layout) and MapPresentation.built_room(catalogue, overlay, across, layout)):
 		return 0
-	# A town's: a street of it (CITY), never a building's door (INDOORS: a cabin, a hall).
 	if catalogue.field(town, "terrain", "") != "CITY":
 		return 0
 	var palisade := WordLists.rx("map_presentation.PALISADE_WORDS")
@@ -223,7 +220,6 @@ const DUNLAND_HALL_MODEL: String = "res://assets/props/meshy-next/Dunland_Chiefs
 ## A Dunlending hut (FEAT.202, the user 2026-11-06 of the village at 12998: "its houses are all different and look like
 ## Bree's"): a building's room (INDOORS) whose people are the Dunlendings, in a palisaded settlement (palisaded_space()) or
 ## named a hut, a lodge, a hall or a home ("settlements.DUNLAND_BUILDING"), never a tent. It stands as a Dunlending house over its rooms
-## (hut_model(); MapRoof.named_house_model(), as a hand's `house_model` does, off while the body is inside), never as a
 ## walled box under the area's hip roof.
 static func dunland_hut(catalogue: MapCatalogue, overlay: MapOverlay, room: String) -> bool:
 	if catalogue.field(room, "terrain", "") != "INDOORS" or catalogue.layout == null:
@@ -316,7 +312,7 @@ static func in_place_rooms(catalogue: MapCatalogue, overlay: MapOverlay, room: S
 	while not queue.is_empty():
 		var at: String = queue.pop_back()
 		for direction: Variant in TypedRead.dict(catalogue.rooms[at], "exits"):
-			for next: String in catalogue.targets(at, str(direction)):
+			for next: String in ExitRule.of_room(catalogue.rooms, at, str(direction)):
 				if found.has(next):
 					continue
 				if str(TypedRead.dict(overlay.resolve(catalogue, next), "house_in_place").get("with", "")) == building:
@@ -333,6 +329,29 @@ static func in_place_rooms(catalogue: MapCatalogue, overlay: MapOverlay, room: S
 const SMIAL_REGIONS: Array[String] = ["shire"]
 ## The most rooms a house the words say nothing of may have and still be taken for a hole.
 const SMALL_HOUSE: int = 3
+
+## Whether the building of `rooms` is a hobbit's home outside the Shire: one of its rooms is named a hobbit hole or a
+## smial (smial.HOME_WORDS: Tidy Hobbit Hole in Bree, Cosy Smial in Archet) and it does not stand in the Shire, where
+## is_smial() decides. Such a home is no hill over its rooms: it is entered through a small hobbit-hole model
+## (SmialModel.cosy(), PortalIcon) where its space is drawn as its model. The user, 2026-10-07, on the two above drawn
+## as rock: "I guess we can lift my rule, but may be pick some very small very cozy model for such a home and make it
+## an instance or so?" (Moved here from the rooms layer's Smial, FIX.872: the edge bake asks it too, hobbit_house().)
+static func is_home(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Array) -> bool:
+	if catalogue == null or overlay == null or rooms.is_empty():
+		return false
+	# Compiled at each call: asked once a house's model, and no static to keep (tests/architecture_smoke.gd).
+	var home_words: RegEx = WordLists.rx("smial.HOME_WORDS")
+	var named: bool = false
+	for id: Variant in rooms:
+		if catalogue.rooms.has(str(id)) and home_words.search(str(catalogue.rooms[str(id)].get("name", ""))) != null:
+			named = true
+	return named and not region_around(catalogue, overlay, rooms) in SMIAL_REGIONS
+
+## Whether a place of icon `icon` whose rooms are `rooms` is a hobbit's house drawn as its own shape: a house or a hut that is a smial
+## of the Shire (is_smial()) or a hobbit's home outside it (is_home()). The one answer (FIX.872): PortalIcon keeps their hill or small
+## model, and the edge bake gives them no Meshy entrance (DoorLook.entrance_model_of(), the portal's `hobbit_house` fact).
+static func hobbit_house(catalogue: MapCatalogue, overlay: MapOverlay, icon: String, rooms: Array) -> bool:
+	return icon in ["house", "hut"] and (is_smial(catalogue, overlay, rooms) or is_home(catalogue, overlay, rooms))
 
 ## Whether the building of `rooms` is a hole in a hill (Smial, MapRoof's turf): it stands in the Shire (region_around()), and
 ## its rooms' words say it is a hole, or they do not make it a built house and it is small. Nowhere else:
@@ -351,31 +370,6 @@ static func is_smial(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Array)
 	if WordLists.rx("smial.HOUSE_WORDS").search(text) != null:
 		return false
 	return rooms.size() <= SMALL_HOUSE
-
-## Whether the house a legend's home stands as (LayoutPlacement.legend_house(), LegendHouse) is a hobbit's hill or a model, not the
-## town's kit walls: MapRoof gives the home's room turf, the hill or one of its house models (is_smial()), or a building model
-## (has_building_model(): a hand's house_model, a building drawn in place, a Dunlending's hut). Such a house is its own front with its own door, so the street room's face before it lays
-## no wall and no doorway (the edge bake's `home.house` "model", bake/side_small.py under_model(); MAPEDIT.907, decided by Fable
-## 2026-11-26). The user, 2026-11-17, at the Courtyard of the Waterside Inn 17235: "south still has city wall blocking model entrance".
-static func turf_house(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Array) -> bool:
-	if is_smial(catalogue, overlay, rooms):
-		return true
-	return rooms.any(func(id: Variant) -> bool: return has_building_model(catalogue, overlay, str(id)))
-
-## Whether a room is drawn as a building model (DoorLook.building_model() gives one): a hand's `house_model` that exists, a building drawn in
-## place (`house_in_place`, whose model the rooms layer's one chooser picks), or its people's hut (hut_model()). The map layer asks only
-## whether, never which: it may not name the chooser (FIX.797 step 3b).
-static func has_building_model(catalogue: MapCatalogue, overlay: MapOverlay, room: String) -> bool:
-	if catalogue == null or overlay == null or not catalogue.rooms.has(room):
-		return false
-	var said: Dictionary = overlay.resolve(catalogue, room)
-	var path: String = str(said.get("house_model", ""))
-	if not path.is_empty() and ResourceLoader.exists(path):
-		return true
-	if not TypedRead.dict(said, "house_in_place").is_empty():
-		return true
-	var one: Array[String] = [room]
-	return not hut_model(catalogue, overlay, one).is_empty()
 
 ## A town's edge its area states a wall of stone (`town_edge`, FIX.57; MapPresentation.local_boundary()'s `town_edge`): the
 ## town's stone as the coarse kind, drawn as that side kind (LowWallRun) in place of the room-high wall --
@@ -436,7 +430,7 @@ static func nearest_named(catalogue: MapCatalogue, rooms: Array, reading: Callab
 		var next: Array[String] = []
 		for room: String in ring:
 			for direction: String in catalogue.exits_of(room):
-				for target: String in catalogue.targets(room, direction):
+				for target: String in ExitRule.of_room(catalogue.rooms, room, direction):
 					if not seen.has(target):
 						seen[target] = true
 						next.append(target)

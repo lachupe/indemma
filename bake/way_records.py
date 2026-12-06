@@ -11,9 +11,14 @@ nowhere else, and write it back (write()):
   shell_spots()  the cave shell: the ways of its rooms, which it cuts (the ones its rock's rule placed, `shell_rule`) and seats in its
                  hollow (seat_ups() in bake/cave_shell/ways.py), then set_shell() writes their seated spots and `shell_cut` back.
 
-Each end also carries `footprint` (the way's floor, boxed square) and `opening` (the hole it cuts: a way down's in the floor, a way up's in
-the ceiling), (x0, y0, x1, y1) east and north from the room's middle: the game's shapes (WayRecords.encode() writes them as offsets from the
-spot, `footprint_off`, `opening_off`, `arrow_off`), laid at the final spot (finish()). No shape and no margin is computed here.
+Each end carries its shape as the game made it (WayRecords.encode()): `footprint_off` (the way's floor, boxed square), `opening_off` (the
+hole it cuts: a way down's in the floor, a way up's in the ceiling) and `arrow_off`, offsets from its spot in the way's own units. No shape and
+no margin is computed here.
+
+An end's `at` is in its room's own frame, which the game draws stretched over the room's rectangle; its shape is drawn at the room's scale
+about the spot (FIX.905). RoomFrame is the ONE reading of a spot or a shape in plan units, and its inverse: every reader of where a way
+stands in plan (placed(), piece_box(), hole_box(), arrow_spot()) takes one, and a stage that moves a way in plan writes the spot back
+through it (bake/cave_shell/ways.py seat_ups()).
 
 The file is made of named sections; bake/steps/bake_ways.gd is its ONE writer ("ends": the ways up and down; FIX.794's side ways come as a
 section of their own through it). This module reads and adjusts the "ends" section and keeps any other. Nothing in Python decides where a way stands: the rules are
@@ -45,10 +50,12 @@ def read(path):
 
 
 def write(path, doc):
-    """The records written back, each end finished (finish()) from its spot as the stages left it."""
+    """The records written back as the stages left them. The plan boxes older files carried (`footprint`, `opening`: the spot plus the
+    offsets with no stretch, FIX.905) are dropped: a reader lays the shape in plan through RoomFrame."""
     for room in doc["ends"].values():
-        for direction, end in room.items():
-            finish(direction, end)
+        for end in room.values():
+            end.pop("footprint", None)
+            end.pop("opening", None)
     tmp = path + ".tmp"
     with gzip.open(tmp, "wt", encoding="utf-8") as handle:
         json.dump(doc, handle, separators=(",", ":"), sort_keys=True)
@@ -95,41 +102,67 @@ def anchor_of(end):
             "opening_off": end.get("opening_off"), "arrow_off": end.get("arrow_off")}
 
 
-def placed(anchor, key, grow=0.0):
-    """The rectangle (x0, y0, x1, y1), east and north from the room's middle, of the way's `key` offsets ("footprint_off", "opening_off") at its
-    spot, grown by `grow`; None where the end has none (a way over the ground, an arrow alone)."""
+class RoomFrame:
+    """A room's own frame as the game draws it, in plan units (FIX.905): the frame a way record's `at` is in.
+
+    The game stands a way's well at its spot in the room's frame, which MapRoomView draws stretched over the room's rectangle
+    (RectIndex.size_basis(): its width and depth in cells, `dims`; the Ground's turn back of a mild miniature cancels the relief), and turns
+    the way's pieces back about that spot to their own shape at the room's scale (LocalSpaceRoot.unstretch_by(), RectIndex.shape_back():
+    MapLayout.scale_of(), `scale`). So a spot is `centre + dims * at` in plan, and a shape's offset `scale * off`, whatever the way's facing.
+    (A mild miniature's relief applies only to a room of the WORLD frame, which no shell bakes: FrameGeometry.of().)"""
+
+    __slots__ = ("centre", "dims", "scale")
+
+    def __init__(self, centre, dims=(1.0, 1.0), scale=1.0):
+        self.centre = (float(centre[0]), float(centre[1]))
+        self.dims = (float(dims[0]), float(dims[1]))
+        self.scale = float(scale)
+
+    def in_plan(self, at):
+        """The plan point (east, north) of `at` [east, north] in the room's frame."""
+        return (self.centre[0] + float(at[0]) * self.dims[0], self.centre[1] + float(at[1]) * self.dims[1])
+
+    def from_plan(self, point):
+        """The inverse of in_plan(): plan point (east, north) as [east, north] in the room's frame."""
+        return ((float(point[0]) - self.centre[0]) / self.dims[0], (float(point[1]) - self.centre[1]) / self.dims[1])
+
+    def shape(self, length):
+        """A length of a way's own shape (an offset, a half size) in plan units."""
+        return float(length) * self.scale
+
+    def normal(self, normal):
+        """A direction normal to a face in the room's frame (a support's `normal`) as a unit direction in plan: a normal is carried by the
+        inverse stretch. (0, 0) stays (0, 0)."""
+        nx, ny = float(normal[0]) / self.dims[0], float(normal[1]) / self.dims[1]
+        n = math.hypot(nx, ny)
+        return (nx / n, ny / n) if n > 0.0 else (0.0, 0.0)
+
+
+def placed(anchor, key, frame, grow=0.0):
+    """The plan rectangle (x0, y0, x1, y1) of the way's `key` offsets ("footprint_off", "opening_off") at its spot, in `frame` (RoomFrame,
+    its room's), grown by `grow` plan units; None where the end has none (a way over the ground, an arrow alone)."""
     off = anchor.get(key)
     if not off:
         return None
-    x, y = anchor["at"]
-    return (x + off[0] - grow, y + off[1] - grow, x + off[2] + grow, y + off[3] + grow)
+    x, y = frame.in_plan(anchor["at"])
+    return (x + frame.shape(off[0]) - grow, y + frame.shape(off[1]) - grow, x + frame.shape(off[2]) + grow, y + frame.shape(off[3]) + grow)
 
 
-def piece_box(direction, anchor):
-    """The way's footprint (RoomLayout.stairwell_rect()) at its spot."""
-    return placed(anchor, "footprint_off")
+def piece_box(direction, anchor, frame):
+    """The way's footprint (RoomLayout.stairwell_rect()) at its spot, in plan units (`frame` its room's RoomFrame)."""
+    return placed(anchor, "footprint_off", frame)
 
 
-def hole_box(anchor, grow=0.0):
-    """A way down's opening (RoomLayout.hole_rect()) at its spot, grown by `grow`."""
-    return placed(anchor, "opening_off", grow)
+def hole_box(anchor, frame, grow=0.0):
+    """A way's opening (a way down's RoomLayout.hole_rect(), a way up's in the ceiling) at its spot, in plan units, grown by `grow`."""
+    return placed(anchor, "opening_off", frame, grow)
 
 
-def arrow_spot(anchor):
+def arrow_spot(anchor, frame):
     """The plan point (east, north) of the way's arrow (its mouth, WayBuilder) at its spot; the spot itself where the end has none."""
     off = anchor.get("arrow_off") or (0.0, 0.0)
-    return (anchor["at"][0] + off[0], anchor["at"][1] + off[1])
-
-
-def finish(direction, end):
-    """`footprint` and a way down's `opening` of an end at its spot (none for a way over the ground or an arrow alone)."""
-    end.pop("footprint", None)
-    end.pop("opening", None)
-    a = anchor_of(end)
-    for key, name in (("footprint_off", "footprint"), ("opening_off", "opening")):
-        box = placed(a, key)
-        if box is not None:
-            end[name] = [round(v, 2) for v in box]
+    x, y = frame.in_plan(anchor["at"])
+    return (x + frame.shape(off[0]), y + frame.shape(off[1]))
 
 
 # --- the planes stage ------------------------------------------------------------------------------------------------------------------
@@ -173,9 +206,111 @@ def ring_gates(doc, sockets):
     return changed
 
 
+# --- what stands on a face (FIX.907, fact face.wall) -------------------------------------------------------------------------------------
+
+WALLS = ("kit", "land", "none")       # face.wall's plain answers; with "course:<kind>" and "model:<space>" (wall_ok())
+DEPTHS = {"worked": 0.6, "natural": 1.2}        # a window's depth by the family of the wall it stands in (was WaySides.DEPTHS, the edge step's guess)
+HINGES = ("a", "b")
+# A cut the side stage makes is never an arch: the edge step chose the leaf's form for a square cut before the cut was made
+# (WayOpening.fitted_leaf(), FIX.922 form: "the door form has to pass"); an arched cut would leave a square leaf in an arch.
+CUT_SHAPES = ("square", "open")
+MODEL_LEAF_BY = "bake/model_doors.py: the model's own leaf on the face the way meets (data/model_doors.json, FIX.934); HouseDoor hangs it"
+WALLS_BY = "bake/side_pieces.py:face_walls"     # the "sides" section's mark that set_walls() stamped its rows (stamp_walls())
+
+
+def wall_ok(wall):
+    """Whether `wall` is one of face.wall's answers: "kit" | "course:<kind>" | "model:<space>" | "land" | "none"."""
+    wall = str(wall)
+    return wall in WALLS or (wall.startswith(("course:", "model:")) and len(wall.split(":", 1)[1]) > 0)
+
+
+def depth_of(wall, family=""):
+    """A window's depth in the face's wall `wall`: none 0; a kit wall or course by its family (`family`, the face's wear: worked or natural),
+    worked where it names none; the land's natural; a model's doorway worked (its frame is the model's)."""
+    if wall == "none":
+        return 0.0
+    if wall == "land":
+        return DEPTHS["natural"]
+    return DEPTHS.get(family, DEPTHS["worked"])
+
+
+def set_walls(doc, answers):
+    """FIX.907 (Fable, 2026-12-04; fact face.wall, owner bake/side_pieces.py:face_walls()): the ONE writer of what stands on a way's faces in the
+    carried rows. `answers` {row key: {"faces": {"a"|"b": {"wall", "depth"}}, "hinge": "a" | "b" | None}} as face_walls() gave them; for every
+    row it names, each face's `wall` and `window.depth` and, for a row with a leaf, `leaf.hinge` are written over the edge step's guesses;
+    a "model:" face's `model` {file, face} (FIX.934), and where the answer says the model's own leaf is the way's door (bake/model_doors.py,
+    the table tools/model_doors.py measured) a leaf row WayObject drew gets that face's wall as its `drawer` (MODEL_LEAF_BY). Nothing else of a row changes (tests/test_way_sides_carried.py). No leaf thickness is written: the leaf keeps its own. A ValueError on an
+    answer outside the row shape (wall_ok(), a depth under 0, a hinge not a face of the row). The number of rows changed."""
+    rows = sides(doc)
+    changed = 0
+    for key, ans in sorted(answers.items()):
+        row = rows.get(key)
+        if row is None:
+            continue
+        faces = row.get("faces") or {}
+        before = json.dumps(row, sort_keys=True)
+        own = ""
+        for f, got in (ans.get("faces") or {}).items():
+            face = faces.get(f)
+            if face is None:
+                continue
+            wall, depth = str(got["wall"]), float(got["depth"])
+            if not wall_ok(wall) or depth < 0.0:
+                raise ValueError("%s face %s: wall %r depth %r is not face.wall's shape" % (key, f, wall, depth))
+            face["wall"] = wall
+            face.setdefault("window", {})["depth"] = round(depth, 3)
+            model = got.get("model")
+            if model:
+                if not wall.startswith("model:") or not model.get("file"):
+                    raise ValueError("%s face %s: model %r on wall %r is not model.face_leaf's shape" % (key, f, model, wall))
+                face["model"] = {"file": str(model["file"]), "face": str(model.get("face", ""))}    # FIX.934: which model's seat, the open point
+                if model.get("leaf"):
+                    own = own or wall
+        hinge = ans.get("hinge")
+        leaf = row.get("leaf")
+        if own and isinstance(leaf, dict) and leaf.get("kind", "none") != "none" and row.get("drawer", "way_object") == "way_object":
+            # FIX.934 (fact model.face_leaf): the model's own leaf on the face the way meets is the way's door (tools/model_doors.py measured
+            # it; HouseDoor hangs it, the door state moves it): the model draws it, WayObject none
+            row["drawer"] = own
+            row.setdefault("by", {})["drawer"] = MODEL_LEAF_BY
+        cut = ans.get("opening")
+        if cut:
+            # FIX.922 slice 2: a way with no doorway piece: its opening is the cut the side stage made (side_pieces.cut_of()), written here once;
+            # the window and the leaf follow it (a way with a piece has the edge's, WaySides.row(), and no answer here)
+            if not (float(cut["width"]) > 0.0 and float(cut["height"]) > 0.0 and cut.get("shape") in CUT_SHAPES):
+                raise ValueError("%s: opening %r is not way.side_opening's shape" % (key, cut))
+            row["opening"] = dict(cut)
+            for face in faces.values():
+                face.setdefault("window", {}).update(width=float(cut["width"]), height=float(cut["height"]))
+            if isinstance(leaf, dict) and leaf.get("kind", "none") != "none":
+                leaf["size"] = [float(cut["width"]), float(cut["height"])]
+                leaf["opening"] = dict(cut)
+        if hinge is not None and isinstance(leaf, dict) and leaf.get("kind", "none") != "none":
+            if hinge not in HINGES or hinge not in faces:
+                raise ValueError("%s: hinge %r is no face of the row" % (key, hinge))
+            leaf["hinge"] = hinge
+        changed += json.dumps(row, sort_keys=True) != before
+    return changed
+
+
+def stamp_walls(world_dir, answers, say=print):
+    """set_walls() on `world_dir`'s ways.json.gz, written back (the side stage's call, after ring_gates() in take_in(): one order, a rerun
+    from the planes stage runs both). The number of rows changed; 0 where the folder has no records."""
+    path = path_in(world_dir)
+    if not os.path.exists(path):
+        return 0
+    doc = read(path)
+    n = set_walls(doc, answers)
+    if isinstance(doc.get("sides"), dict):
+        doc["sides"]["walls_by"] = WALLS_BY      # the rows' face walls are the side stage's (a world baked before FIX.907 has none)
+    write(path, doc)
+    say("way records: %d ways' face walls, depths and seats from the side stage (face.wall)" % n)
+    return n
+
+
 def take_in(world_dir, given=None, say=print):
     """The planes stage's step (tools/world_bake.py, after the planes): the way bake's records (`given`, bake_ways.gd's file) taken into
-    `world_dir` and written back finished, for the cave shell to cut and seat. A way down on a plate stands where the rules fitted it on the
+    `world_dir` and written back, for the cave shell to cut and seat. A way down on a plate stands where the rules fitted it on the
     plate (WayRules.fit_on_plate(), the record's `plate_fit`): nothing here moves or checks it again. Without `given`, the records the folder
     holds, else data/world's (a trial with no --ways). The number of ends."""
     path = path_in(world_dir)
@@ -209,23 +344,23 @@ def take_in(world_dir, given=None, say=print):
 # --- the cave shell ---------------------------------------------------------------------------------------------------------------------
 
 def shell_spots(doc, rooms, hidden):
-    """{(room, direction): anchor} the cave shell cuts and seats, of the ends of `rooms` (its frame's shell rooms): the ways its rock's rule
-    placed (`shell_rule`: cut, seated), and any other way up of a shell room drawn here (`seat_only`: seated in the hollow, nothing
-    cut; a way over the ground and an arrow alone are not). `hidden` the (room, direction) of hidden ways: their opening is not cut."""
+    """{(room, direction): anchor} of every way up or down of `rooms` (its frame's shell rooms) the shell draws round: the ways its rock's
+    rule placed (`shell_rule`: cut, seated) and every other (`seat_only`: a way up seated in the hollow, nothing cut). Each keeps rock
+    off its footprint and its arrow; a way over the ground, an arrow alone and a spiral's steps are not ways here. `hidden` the (room,
+    direction) of hidden ways: their opening is not cut. A way down `linked` stands under the way up it is seen from (RoomWays.linked())."""
     out = {}
     for k in rooms:
         for d, end in (doc["ends"].get(k) or {}).items():
-            shelled = bool(end.get("shell_rule"))      # placed by the rock's rule (WayRules.shell_placed()), arrange()d or not
-            if end.get("ground") or end.get("arrow") or end.get("spiral") or not (shelled or d == "up"):     # a spiral's steps are its way
+            if end.get("ground") or end.get("arrow") or end.get("spiral"):
                 continue
             a = anchor_of(end)
             a["hidden"] = (k, d) in hidden
-            a["linked"] = bool(end.get("shell_linked"))
-            a["seat_only"] = not shelled
+            a["linked"] = bool(end.get("shell_linked")) or end.get("placed_by") == "linked"
+            a["seat_only"] = not end.get("shell_rule")
             a["far"] = end.get("far", "")
-            a["seated"] = bool(end.get("keep_spot"))      # a way into a space a hand placed: its ends meet where the rules put them
+            a["seated"] = bool(end.get("keep_spot"))
             if (end.get("support") or {}).get("normal"):
-                a["support"] = dict(end["support"])       # FIX.795 step 4: what a climbed way leans on (ways.seat_ups() keeps it there)
+                a["support"] = dict(end["support"])
             out[(k, d)] = a
     return out
 
@@ -284,11 +419,13 @@ def shell_members(edges_path, map_path=None):
     table, names = room_data.sources(edges_path, map_path or room_data.default_map())
     with open(step.PILOT) as handle:
         pilot = json.load(handle)
+    from bake import masonry
+    forms, chambers = masonry.forms(map_path), masonry.chambers(map_path)    # once: each call asked paths.map_path() (a git process)
     out = set()
     for frame in step.wave_frames(table=table):
         rows = (table.get("frames", {}).get(frame) or {}).get("rooms")
         if rows:
-            out.update(k for k, r in room_data.frame_rooms(table, rows, names, pilot).items() if r.shell)
+            out.update(k for k, r in room_data.frame_rooms(table, rows, names, pilot, forms, chambers).items() if r.shell)
     return sorted(out, key=lambda k: (len(k), k))
 
 

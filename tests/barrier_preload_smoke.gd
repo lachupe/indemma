@@ -64,7 +64,7 @@ func run() -> void:
 		if path.is_empty() or not ResourceLoader.exists(path):
 			continue
 		check(NatureKit.cached(piece), "%s: made ahead" % piece)
-		var fresh: Mesh = NatureKit.from_scene(ModelTextures.load_scene(path), NatureKit.entry_of(piece))
+		var fresh: Mesh = NatureKit.from_scene(load(ModelTextures.resolve(path)) as PackedScene, NatureKit.entry_of(piece))
 		check_eq(shape_of(NatureKit.mesh(piece)), shape_of(fresh), "%s: the same mesh" % piece)
 	for piece: String in NatureKit.HEDGE_CROWNS:
 		if NatureKit.mesh(piece) != null:

@@ -170,7 +170,7 @@ func build(record: Dictionary, look: Dictionary) -> void:
 		earthen = true
 		refresh_extent()
 		return
-	# A hobbit's home outside the Shire (Smial.is_home(), or a hand's `model` naming one of the four there) is a small
+	# A hobbit's home outside the Shire (Settlements.is_home(), or a hand's `model` naming one of the four there) is a small
 	# hobbit-hole model on its square, whatever else the place might be drawn as.
 	if kind in ["house", "hut", "cave", "door"] and str(record.get("kind", "")) != "barrow" and not smial(record) \
 			and (not hand_hole.is_empty() or (str(record.get("model", "")).is_empty() and home(record))) and build_home(across, deep, hand_hole):
@@ -325,7 +325,7 @@ func build_entrance(piece: String, record: Dictionary, across: float, deep: floa
 ## footprint). What the model occupies (refresh_extent()) is then the file's own bounds as drawn. False, drawing
 ## nothing, where the file does not load or holds no mesh.
 func place_model(path: String, across: float, deep: float, tallest: float, aside: float, to_front: bool, label: String) -> bool:
-	var scene: PackedScene = ModelTextures.load_scene(path) if ResourceLoader.exists(path) else null
+	var scene: PackedScene = KitLoad.scene(path) if ResourceLoader.exists(path) else null
 	if scene == null:
 		push_warning("PortalIcon: the model %s of space %s does not load; its icon is drawn instead" % [path, space])
 		return false
@@ -467,7 +467,7 @@ func smial(record: Dictionary) -> bool:
 		return false
 	return Settlements.is_smial(catalogue, root.get("overlay") as MapOverlay, members)
 
-## Whether the place a space is, is a hobbit's home outside the Shire (Smial.is_home()), by its rooms as smial() reads
+## Whether the place a space is, is a hobbit's home outside the Shire (Settlements.is_home()), by its rooms as smial() reads
 ## them.
 func home(record: Dictionary) -> bool:
 	var root: Node = get_parent()
@@ -477,7 +477,7 @@ func home(record: Dictionary) -> bool:
 	var members: Array[String] = SpaceNesting.members_of(catalogue.layout, record.get("id", &""))
 	if record.has("smial_rooms"):
 		members.assign(record["smial_rooms"])
-	return Smial.is_home(catalogue, root.get("overlay") as MapOverlay, members)
+	return Settlements.is_home(catalogue, root.get("overlay") as MapOverlay, members)
 
 ## A hobbit's home outside the Shire as its model: one of the two small hobbit-hole models, by the space, or the one
 ## `hand` names, drawn small in the middle of the footprint with its round door towards -Z, the front room
@@ -610,8 +610,8 @@ func build_house(across: float, deep: float, look: Dictionary) -> void:
 ## A door in a wall: a stretch of dressed stone across the front of the footprint with the kit's
 ## arch in it and a door in the arch.
 func build_door(across: float, deep: float, look: Dictionary) -> void:
-	var z: float = -deep * 0.5 + CaveKit.GATE_HALF_DEPTH
-	for segment: Dictionary in CaveKit.segments(true, true):
+	var z: float = -deep * 0.5 + WayOpening.clear("dungeonkit/gate").z
+	for segment: Dictionary in CaveKit.segments(true, "gate"):
 		var piece: String = str(segment["piece"])
 		var mesh: Mesh = CaveKit.mesh(piece, "worked")
 		if mesh == null:
@@ -625,7 +625,7 @@ func build_door(across: float, deep: float, look: Dictionary) -> void:
 			for yaw: float in [0.0, PI]:
 				add_piece(mesh, Transform3D(Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(stretch, 1.0, CaveKit.FACE_DEPTH)), at),
 					material, "Wall")
-	add_door(Vector3(0.0, 0.0, z), (look.get("tint", Palette.COUNTRY) as Color), CaveKit.opening(CaveKit.mesh("gate", "worked")),
+	add_door(Vector3(0.0, 0.0, z), (look.get("tint", Palette.COUNTRY) as Color), WayOpening.of(CaveKit.path_of("gate", "worked").trim_prefix("res://assets/").trim_suffix(".glb")),
 		across / Grid.SIZE)
 
 ## The head of a stair going down to the space: the kit's flight, turned to lead away from the
@@ -1478,7 +1478,8 @@ func build_shaft_rim(stairwell: Dictionary, look: Dictionary, place: String) -> 
 		add_piece(bar, Transform3D(Basis(), rail[1]), material, "Rail")
 
 ## The castle kit's wooden door, standing with its face across Z at `at`. In an arch whose opening `opening` is
-## (CaveKit.opening(), the arch stretched `wide` times along X), it fills it, jamb to jamb and up to the crown (FIX.261);
+## (WayOpening.of() of the arch's file, FIX.922 F5: no measure of its own; the arch stretched `wide` times along X), it fills it, jamb to jamb
+## and up to the crown (FIX.261);
 ## else it stands DOOR_HEIGHT tall.
 func add_door(at: Vector3, tint: Color, opening: Dictionary = {}, wide: float = 1.0) -> void:
 	var mesh: Mesh = NatureKit.mesh("tower_door")
@@ -1489,7 +1490,7 @@ func add_door(at: Vector3, tint: Color, opening: Dictionary = {}, wide: float = 
 	var bounds: AABB = mesh.get_aabb()
 	if not opening.is_empty() and bounds.size.z > 0.0 and bounds.size.y > 0.0:
 		# Turned a quarter, the model's depth (Z) runs across the arch.
-		scale = Vector3(stretch, float(opening["top"]) / bounds.size.y, 2.0 * float(opening["half"]) * wide / bounds.size.z)
+		scale = Vector3(stretch, float(opening["height"]) / bounds.size.y, float(opening["width"]) * wide / bounds.size.z)
 	add_piece(mesh, Transform3D(Basis(Vector3.UP, PI * 0.5) * Basis.from_scale(scale), at),
 		Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, tint * Color(0.72, 0.6, 0.48), 0.35), "Door")
 

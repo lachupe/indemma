@@ -17,12 +17,13 @@ import time
 
 import numpy as np
 
+from bake import exit_rule
 from bake import planes_faces as pf
 from bake import abrupt_face, canyon_planes, core_claims, crest_planes, doorways, face_line, side_angle
 from bake import shape_checks as sc
 from bake import noise, rect_points, surface_math, surface_plates, surface_recipe, surface_window
 from bake.common import env
-from bake.ctx import cell_of, pt_of
+from bake.ctx import point_cell, pt_of
 from bake.spaces import cells_mask
 
 
@@ -31,7 +32,7 @@ class RegionContext:
     # run_region()'s arguments (C: the surface's context the stage built for the tile's window)
     key: str                         # the region (ctx.pc.regions)
     inputs: dict                     # the surface's inputs (world_bake.py --surface-dump)
-    descs: dict                      # room id -> (name, description, ...) (pf.load_descs(out, map_path))
+    descs: dict
     today: tuple                     # (the land, water.json, the water levels, the water runs) as the bake left them (pf.load_today(keep))
     # window_step: the constraints of the bake for the window, the window's points and its rooms
     t_start: float
@@ -298,7 +299,7 @@ def planes_step(ctx):
         return out
     for (a, b), pr in pairs.items():
         ex = exits_between(a, b)
-        walked = [e for e in ex if e[0] in ("north", "east", "south", "west") and "NO_EXIT" not in e[1]]
+        walked = [e for e in ex if e[0] in ("north", "east", "south", "west") and exit_rule.is_exit(e[1])]
         pr["walked"] = bool(walked)
         pr["random"] = doorways.no_walk(walked)       # (only RANDOM/SPECIAL ways: no doorway, bake/doorways.py)
         pr["climb"] = any("CLIMB" in e[1] for e in ex)
@@ -836,7 +837,7 @@ def ledges_step(ctx):
     ledge_t = np.zeros((H, W))
     ledge_mask = np.zeros((H, W), bool)
     ledges = []
-    ex_c, ny_c = cell_of(II.astype(np.float64), JJ.astype(np.float64))
+    ex_c, ny_c = point_cell(II.astype(np.float64), JJ.astype(np.float64))
     for i in reg_ids:
         lg = words[i][4]["ledge"]
         if not lg or lg[0] != "above":
@@ -1224,7 +1225,7 @@ def held_points_step(ctx):
         dm = dd.min(-1) * pf.UNIT
         # from the deck's end (the bridge's rect: the deck the client draws) onto the bank, not under the deck
         bw_, bs_, bww_, bhh_ = rooms[a]["rect"]
-        exb, nyb = cell_of((Xb + i0).astype(np.float64), (Yb + j0).astype(np.float64))
+        exb, nyb = point_cell((Xb + i0).astype(np.float64), (Yb + j0).astype(np.float64))
         under_deck = (exb >= bw_) & (exb <= bw_ + bww_) & (nyb >= bs_) & (nyb <= bs_ + bhh_)
         # ... and a point under the deck's end (within ABUT_UNDER of the bank's rect), so the land read at the deck's edge is the abutment's
         qw, qs, qww, qhh = rooms[b]["rect"]

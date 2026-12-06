@@ -21,20 +21,17 @@ extends RefCounted
 # Rooms are keyed by MUME's own room id, as `mume:<server id>`, wherever the game supplied
 # one. That id survives a reimport and means the same room in another map, so a file
 # curated against one export reads correctly against the next. A room the game gave no id --
-# 2,611 of adra.xml's -- is keyed by its fingerprint, `fp:<twelve hex>`, a hash of its name,
-# description, terrain, exits and the names of the rooms they lead to
-# (MapCatalogue.room_fingerprint()), which a re-export that numbers the rooms afresh keeps too.
-# The few rooms alike to another even with their neighbours' descriptions counted are keyed
-# `local:<export's hash>:<map id>`, which names them only in that export. The map file's own
+# 958 of the map's -- is keyed by its MMapper id, `mm:<map id>` (ADR 0255: never by its content or the map file's
+# hash), which holds within the map's lineage (MMapper keeps a room's id across saves). The map file's own
 # id is still read as a key -- it is the number the explorer shows beside a room, and older
 # files and tools write it -- and such an entry may record the `server_id` it was written
 # against, so that a reimport which renumbers it is reported rather than silently applied to
 # the wrong room. In memory every room is under its map-file id, which is what the rest of the
 # renderer speaks; the translation happens when a file is read and again when one is written,
-# so a file read with map ids is written with fingerprints, and a `mume:` or `fp:` room this
+# so a file read with map ids is written with `mume:`/`mm:` keys, and a `mume:` or `mm:` room this
 # map does not contain is kept as it is, for a map that does. The same goes for the rooms a
 # space names, its anchor and seed, and a space's id or a position's frame that embeds a room's
-# key (`house:2447` in memory is `house:fp:...` in the file).
+# key (`house:2447` in memory is `house:mm:2447` or `house:mume:...` in the file).
 #
 # Multiple files may be layered (base, then world, then local edits); later files override
 # earlier ones per field. The last of them is the one being edited. Saving writes only what
@@ -128,6 +125,12 @@ var data: Dictionary = OverlaySchema.empty()
 var base: Dictionary = OverlaySchema.empty()
 var error: String = ""
 var warnings: Array[String] = []
+## The keys the layers name that the map they were read against cannot place, by layer file (OverlayCompiled.note_unplaced(),
+## PERF.51): kept in `data` as they are, for a map that has them, and counted here so that none is lost without a word.
+var unplaced: Dictionary = {}
+## How the last load had the shipped layers (OverlayCompiled.take()): "" merged as they are (not the shipped stack),
+## "read" from the compiled overlay, "made <n> ms" compiled now, "shipped" a release's file.
+var compiled: String = ""
 ## Files merged into `data`, oldest first. Shown by the debug inspector. A found layer read with them is listed too.
 var sources: Array[String] = []
 ## The found layer (FoundLayer; docs/current/map-knowledge.md, "The found layer"), as read and bound by OverlayIO.load_files(): what the rules
@@ -984,14 +987,12 @@ static func stored(item: Dictionary, implied_origin: String = "") -> Variant:
 		entry.erase("scale")
 	return str(entry["prop"]) if entry.size() == 1 else entry
 
-## The names in a `props` or `add` value, whichever form each entry takes.
 static func names_in(values: Array) -> Array[String]:
 	var result: Array[String] = []
 	for value: Variant in values:
 		result.append(str(entry_of(value)["prop"]))
 	return result
 
-## The rooms a hand stands a building model over (a room's `house_model`, a res:// .glb that exists; MapRoof.named_house_model()), by map id:
 ## {id: the model's path}. Their floor is the land's (GroundHeight.built_floor(); FIX.668, the user, 2026-11-26: "the terrain is changed,
 ## there is a flat surface, but the surface is actually the same as it otherwise would be in this area"): the bake levels a pad under the
 ## model's drawn footprint (bake/house_pads.py) and the land draws it, no plate or turf apron of the house's own. LayoutPipeline hands it to

@@ -96,6 +96,14 @@ func painting_path(key: String) -> String:
 			return file
 	return ""
 
+func music_path(key: String) -> String:
+	if images_folder.is_empty() or key.is_empty():
+		return ""
+	for file: String in [images_folder.path_join("areas").path_join(key + ".mp3"), images_folder.path_join(key + ".mp3")]:
+		if (ResourceLoader.exists(file) if file.begins_with("res://") else FileAccess.file_exists(file)):
+			return file
+	return ""
+
 ## The painting, read once; null where there is none.
 func painting(key: String) -> Texture2D:
 	if _paintings.has(key):

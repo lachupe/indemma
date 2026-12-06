@@ -193,7 +193,7 @@ static func arrival(catalogue: MapCatalogue, from: String, direction: String, to
 	if not direction in Grid.SIDES:
 		return ""
 	for side: String in Grid.SIDES:
-		if from in catalogue.targets(to, side):
+		if from in ExitRule.of_room(catalogue.rooms, to, side):
 			return side
 	return str(ExitLinesScript.OPPOSITE[direction])
 
@@ -202,10 +202,10 @@ static func arrival(catalogue: MapCatalogue, from: String, direction: String, to
 ## 4733, so the body climbed out of the wrong way, at the far side of the room).
 static func way_back(catalogue: MapCatalogue, from: String, way: String, to: String) -> String:
 	var back: String = MapPresentation.opposite(way)
-	if not way in ["up", "down"] or catalogue == null or not catalogue.rooms.has(to) or from in catalogue.targets(to, back):
+	if not way in ["up", "down"] or catalogue == null or not catalogue.rooms.has(to) or from in ExitRule.of_room(catalogue.rooms, to, back):
 		return back
 	for side: String in Grid.SIDES:
-		if from in catalogue.targets(to, side):
+		if from in ExitRule.of_room(catalogue.rooms, to, side):
 			return side
 	return back
 
@@ -316,7 +316,7 @@ func target(window: MapWindow, id: String, direction: String, to: String, text: 
 	if id == window.current:
 		var label := SteadyLabel.make(text.substr(text.find(": ") + 2), label_at, COLOUR, PIXELS)
 		label.name = "Words"
-		label.visibility_range_end = 65.0
+		DrawReach.camera_end(label, 65.0)
 		node.add_child(label)
 	return node
 
@@ -343,7 +343,10 @@ func build_passage(node: Node3D, door: Vector3, normal: Vector3, along: Vector3,
 		tread.mesh = _boxes[size]
 		tread.position = door - normal * inward + Vector3.UP * (height * 0.5 + (0.0 if rising else 0.02))
 		tread.material_override = MaterialLibrary.standard(STEP_STONE if rising else STEP_STONE.lerp(STEP_DARK, share), 1.0)
-		tread.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if rising else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if rising:
+			DrawReach.cast(tread)
+		else:
+			DrawReach.none(tread)
 		flight.add_child(tread)
 
 ## Keeps the ways among the window's tooltip targets: whoever owns that list assigns it whole (the explorer, the

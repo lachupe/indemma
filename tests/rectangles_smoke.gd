@@ -1,6 +1,8 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
+const SeedMaps = preload("res://tests/seed_maps.gd")
+
 # The rectangle index of step R1 (docs/current/map-layout.md, "Rooms as rectangles"): over today's cells and
 # whole-cell sizes every question the index answers gives what the cell lookups it replaced gave.
 #
@@ -375,7 +377,7 @@ func agrees(layout: MapLayout, id: String, label: String, sampler: RandomNumberG
 		count("beside")
 		# Across: the exit's target where it stands beside, as the exit lines and the walls read it.
 		var expected: String = ""
-		for target: String in layout.targets(id, Grid.SIDES[side]):
+		for target: String in ExitRule.of_room(layout.rooms, id, Grid.SIDES[side]):
 			if target in then:
 				expected = target
 				break
@@ -386,7 +388,7 @@ func agrees(layout: MapLayout, id: String, label: String, sampler: RandomNumberG
 			check(shared.y - shared.x >= 1.0 - 0.0001 and RectIndex.touching(layout, id, str(other)) and not RectIndex.overlaps(layout, id, str(other)),
 				"%s: %s beside %s shares %s of its side" % [label, other, id, shared])
 			count("overlap")
-		for target: String in layout.targets(id, Grid.SIDES[side]):
+		for target: String in ExitRule.of_room(layout.rooms, id, Grid.SIDES[side]):
 			if layout.frame_of(target) == frame:
 				# Beside it, or a storey up or down across the side in a space's frame: a stair along the side (MAPEDIT.16).
 				var walked: bool = target in then or target in old_stair(layout, id, side)
@@ -434,16 +436,16 @@ func made_up_spaces() -> void:
 	var xml_path: String = "user://rectangles-test-%d.xml" % OS.get_process_id()
 	var overlay_path: String = "user://rectangles-test-%d.json" % OS.get_process_id()
 	scratch.append_array([xml_path, overlay_path])
-	var file := FileAccess.open(xml_path, FileAccess.WRITE)
-	file.store_string(LocalSpaces.made_up_map())
-	file.close()
+	SeedMaps.write(xml_path, LocalSpaces.made_up_map())
 	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(LocalSpaces.made_up_spaces())) == OK, "The made-up overlay is written")
 	var map := MapCatalogue.new()
-	check(map.load_xml(xml_path), map.error)
+	check(map.load_map(xml_path), map.error)
 	# With no spaces: the catalogue's own cells.
 	all_agree(map.layout, map.rooms.keys(), "made-up, no spaces")
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, OverlayIO.stack(overlay_path), map), "The made-up overlay loads: " + overlay.error)
+	# The made-up map's own file alone: the shipped layers key the world's rooms (`mm:3` is a room of the Blue Mountains), not
+	# these made-up ones (FIX.915; the shipped layers binding on a made-up map is FIX.941).
+	check(OverlayIO.load_files(overlay, [overlay_path], map), "The made-up overlay loads: " + overlay.error)
 	map.layout.apply_spaces(overlay.spaces())
 	check(map.layout.space_of("30") != MapLayout.WORLD and map.layout.realised("30"), "The house is a space of its own, drawn in the world")
 	all_agree(map.layout, map.rooms.keys(), "made-up, spaces")
@@ -480,7 +482,7 @@ func made_up_sizes() -> void:
 	scratch.append(overlay_path)
 	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(file)) == OK, "The sized overlay is written")
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, OverlayIO.stack(overlay_path), map), "The sized overlay loads: " + overlay.error)
+	check(OverlayIO.load_files(overlay, [overlay_path], map), "The sized overlay loads (its own file alone, as above): " + overlay.error)
 	var layout: MapLayout = map.layout
 	layout.apply_spaces(overlay.spaces(), null, positions)
 	check(layout.size_of("11") == Vector2i(1, 3) and layout.size_of("8") == Vector2i(2, 1), "Rooms 11 and 8 are sized")

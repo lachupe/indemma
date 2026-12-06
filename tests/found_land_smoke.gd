@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const SeedMaps = preload("res://tests/seed_maps.gd")
+
 # The found tool's `land` verb on a baked land (BAKE.16 step 1; was step 6, TODO FIX.217): the placement answers (a space's fit)
 # are searched with the land under the rooms, and written as found_land.json into the bake folder; the game reads them and searches nothing. found.json
 # holds none of them and no land stamp. On the made-up map of tests/local_spaces_maps.gd with a made-up land (a step in the ground,
@@ -51,7 +53,7 @@ func cellar_map() -> String:
 	rooms.append(LocalSpaces.room_xml("30", "", "Kitchen", Vector3i(1, 1, 0), "INDOORS", {"south": "2", "down": "20"}))
 	rooms.append(LocalSpaces.room_xml("20", "", "Cellar", Vector3i(40, 4, -1), "INDOORS", {"up": "30", "east": "21"}))
 	rooms.append(LocalSpaces.room_xml("21", "", "Cellar Store", Vector3i(41, 4, -1), "INDOORS", {"west": "20"}))
-	return '<map type="mmapper2xml" version="1.0.0">' + "".join(rooms) + "</map>"
+	return SeedMaps.join(rooms)
 
 func stairwells(land_file: Dictionary) -> Array:
 	var ids: Array = []
@@ -76,9 +78,7 @@ func run() -> void:
 	var layer_path: String = dir + "/spaces.json"
 	var found_path: String = dir + "/found.json"
 	var work: String = dir + "/work"
-	var file := FileAccess.open(map_path, FileAccess.WRITE)
-	file.store_string(cellar_map())
-	file.close()
+	SeedMaps.write(map_path, cellar_map())
 	var spaces_layer: Dictionary = OverlaySchema.empty()
 	check(AtomicFile.write_text(layer_path, OverlayIO.layout(spaces_layer)) == OK, "the spaces layer is written")
 	base = PackedStringArray(["--map=" + map_path, "--found=" + found_path, "--spaces=" + layer_path, "--layers=" + layer_path,
@@ -100,9 +100,9 @@ func run() -> void:
 	check(landed[0]["code"] == FoundTool.DONE, "land is done: %s %s" % [landed[0]["out"], landed[0]["err"]])
 	check((landed[1] as FoundTool).land_holder() != null, "the land was laid under the rooms")
 	var made: Dictionary = land_json()
-	check(str(made.get("land", "")) == "test" and int(made.get("format", 0)) == FoundLayer.LAND_FORMAT and str(made.get("map", "")) == (landed[1] as FoundTool).catalogue.source_hash
+	check(str(made.get("land", "")) == "test" and int(made.get("format", 0)) == FoundLayer.LAND_FORMAT and not made.has("map")
 		and str(made.get("placements", "")) == FoundLayer.placement_inputs((landed[1] as FoundTool).overlay.data),
-		"the file names the map, the land the answers were searched on and the statements: %s" % [made.keys()])
+		"the file names no map (ADR 0255), the land the answers were searched on and the statements: %s" % [made.keys()])
 	# A way's spots are the way records' alone (fact way.vertical): the file keeps no copy of them, and the map laid out from it
 	# seats its space entered down by the ways RoomLayout gives, as a load and a relayout do.
 	check(stairwells(made).is_empty(), "the file keeps no way's spot: %s" % [stairwells(made)])

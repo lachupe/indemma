@@ -21,14 +21,15 @@ const REGION_ROCK_TERRAINS: Array[String] = ["MOUNTAINS", "HILLS"]
 ## carries its region's `land` out over the cells round it; the nearest of them all wins (a breadth-first walk from all of them at
 ## once, REGION_REACH cells at most), eased into the palette's by the distance. The shader takes the region's paler rock as the
 ## palette's paler rock to its rock. Null where no region says anything (the shader then reads none). `ranges` null: the shipped ones.
-static func region_rock_image(catalogue: MapCatalogue, overlay: MapOverlay, loaded: WorldSurfaceScript, rock: Color, ranges: Variant = null) -> Image:
+static func region_rock_image(catalogue: MapCatalogue, overlay: MapOverlay, loaded: WorldSurfaceScript, rock: Color, ranges: Variant = null,
+		on_layout: MapLayout = null) -> Image:
 	if catalogue == null or overlay == null or loaded == null:
 		return null
 	if ranges == null:
 		ranges = rock_ranges()
 	var wide: int = loaded.width
 	var deep: int = loaded.height
-	var layout: MapLayout = catalogue.layout
+	var layout: MapLayout = on_layout if on_layout != null else catalogue.layout
 	# Each land said, once: its rock and its dip.
 	var lands: Array[Vector4] = [Vector4(rock.r, rock.g, rock.b, 0.5)]
 	var land_index: Dictionary[String, int] = {}

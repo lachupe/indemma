@@ -25,7 +25,7 @@ OPEN_WATER = vocab.terrain("open_water")
 # What fine_stamp() reads of `solved` (BAKE.4): the stamp's key holds these and no other key of it (a whitelist; the rest is the surface's
 # own settings and what fine_stage() writes), and tests/test_bake_speedups.py checks that fine_stamp() reads no other.
 STAMP_READS = ("house_rooms", "land_rooms", "hand", "statement_edges", "unions", "statements", "land_extras", "steps", "sea_rooms", "sea_level", "falls",
-               "entrances", "levels")
+               "entrances", "levels", "floors_only", "tile_keep")
 
 
 def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised, box, texels, width, rows, detail, settling_file=None, flows=None, solved=None):
@@ -169,7 +169,7 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
         from bake.bridges_under import rim_decks
         spec_of = {spec["id"]: spec for spec in specs}
         # the land rooms under a deck (their rect under the bridge's, a storey below it on the map: a ravine's floor)
-        from bake.spaces import rect_of as _rect_of
+        from bake.rect_points import rect_of as _rect_of
         under_of = {}
         for bid, entry in extra["fixed"].items():
             if entry.get("kind") != "bridge" or bid not in rooms:
@@ -200,6 +200,12 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
     extra["hand_floors"] = hand_rows
     if hand_rows:
         settled["hand_floors"] = sum(1 for row in hand_rows if row.get("held"))
+    if (solved or {}).get("floors_only"):
+        _log(clock.line("fine stamp (story pass: the floors only)"))
+        return {"coarse": coarse, "specs": specs, "extra": extra, "settled": settled, "left_out_floor": left_out_floor, "fine": None,
+                "info": {spec["id"]: {"floor": float(np.float32(spec["f"]))} for spec in specs}, "overlaps": [], "mountain_report": None,
+                "solved": made, "deathtraps": list(settling.deathtraps) if settling_file else [],
+                "waded": sorted(settling.waded, key=int) if settling_file else []}
     # The mountains' shape (bake/mountain.py): one field, made once here, which the fine grid's land and the surface both read.
     from bake.common import log
     from bake.fine import natural_places
@@ -219,17 +225,15 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
     # the regions' mountains (FEAT.91 package 14): each room's area's form knobs, read in the one place an area becomes a region
     from bake.regions import form_of_room
     forms = [form_of_room(rooms[spec["id"]]) for spec in specs]
-    from bake.mountain import cached_build
     clock.lap("walks_doors_forms")
-    said = []
-    mountain, mountain_report = cached_build(box, coarse, water, [(spec["rect"], natural.get(spec["id"], rooms[spec["id"]]["terrain"]), spec["f"])
-                                                                          for spec in specs], texels, say=lambda m: (said.append(m), log(m)),
+    mountain, mountain_report = MountainField.build(box, coarse, water, [(spec["rect"], natural.get(spec["id"], rooms[spec["id"]]["terrain"]), spec["f"])
+                                                                         for spec in specs], texels, say=log,
                                                     walks=[(centre_of[a], centre_of[b]) for a, b in walks] + fronts, kept=kept,
                                                     rivers=[(spec["rect"], spec["f"], spec["id"]) for spec in specs
                                                             if rooms[spec["id"]]["terrain"] in OPEN_WATER
                                                             and not RIVER_NOT.search(rooms[spec["id"]].get("name", ""))],
-                                                    forms=forms)
-    clock.lap("mountain.cached_build (cache %s)" % ("hit" if any("read back" in m for m in said) else "miss"))
+                                                    forms=forms, pieces=(solved or {}).get("tile_keep"))
+    clock.lap("mountain.build")
     made["mountain"] = mountain.state()
     fine, info, overlaps = fine_field(box, coarse, texels, water, specs, detail, mountain=mountain)
     clock.lap("fine.fine_field")
@@ -278,6 +282,8 @@ def fine_stage(rooms, height, rooms_height, surface, water, in_spaces, realised,
     coarse, specs, extra, settled, left_out_floor, fine, info, overlaps, mountain_report = (state[k] for k in (
         "coarse", "specs", "extra", "settled", "left_out_floor", "fine", "info", "overlaps", "mountain_report"))
     deathtraps, waded = set(state["deathtraps"]), state["waded"]
+    if fine is None:
+        return None, info, overlaps, {"rooms": len(specs), "mean_of_the_land_floor": left_out_floor, "overlaps": 0, **settled}, extra
     from bake import snapshots
     snapshots.probe("fine_field.stamped", fine, "the rooms stamped and the mountains' field, before the surface")
     if solved and solved.get("mode") not in (None, "off"):

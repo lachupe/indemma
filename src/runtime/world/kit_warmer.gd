@@ -17,9 +17,12 @@ extends RefCounted
 #     land border's accents, its wall kit's files; P.19, 2026-10-23: none of them was asked for, and each was read on
 #     the main thread the first time), asked for without the room waiting for them.
 #   - ready_for(): MapWindow builds a room other than the body's only once every file it was found to need is in
-#     memory, and goes on to other work meanwhile; a room still waiting WAIT_MSEC after it was first asked about is
-#     built anyway (its kit then reads what is not read yet), but one whose file is being read waits for it up to
-#     WAIT_READING_MSEC (the main thread would only wait on it).
+#     memory (or failed on the loader's threads: its kit reads it or draws without it), and goes on to other work
+#     meanwhile; the files of a room asked about go to the front of the reads. There is no time-out (PERF.3, 2026-12-04:
+#     "a frame never waits for a file"): before, a room waited WAIT_MSEC (1.5 s) and was then built anyway, its kit
+#     reading the file cold, or WAIT_READING_MSEC (6 s) and its kit then waited in the frame for the read under way
+#     (KitLoad.scene()'s load_threaded_get(): frames of 1-5 s). A room ahead now simply appears when its files are in;
+#     one held past HELD_WARN_MSEC is said once in the log (a starved read), never built on a wait.
 #   - poll(): each frame, KitLoad takes the reads finished and holds them, so that the kit's KitLoad.scene() finds
 #     them at once. A file is let go once its kit used it (NatureKit holds its pieces' meshes, KitLoad.used() for a
 #     wall kit's or the town pack's file), or HOLD_MSEC after a room last wanted it if none took it (an `any` model
@@ -42,10 +45,9 @@ const IN_FLIGHT_MOST: int = 6
 const LATER_FLIGHT_MOST: int = 3
 ## The main thread's time a frame for scan(), in microseconds.
 const SCAN_USEC: int = 1000
-## A room waits for its files this long at most before it is built anyway.
-const WAIT_MSEC: int = 1500
-## A room whose file is being read on the loader's threads waits this long at most (ready_for()).
-const WAIT_READING_MSEC: int = 6000
+## A room held for its files this long is said once in the log (ready_for()): a read starved behind the pool's other
+## work. A warning, not a time-out: the room still waits for its files.
+const HELD_WARN_MSEC: int = 10000
 ## A file read and held that no room has taken is let go this long after a room last wanted it.
 const HOLD_MSEC: int = 20000
 ## How often poll() looks over the files held for those to let go.
@@ -99,8 +101,11 @@ var _slow_seen_msec: int = 0
 var requested: int = 0
 var loaded: int = 0
 var released: int = 0
-var waited_out: int = 0
 var held_back: int = 0
+## The rooms held past HELD_WARN_MSEC (said in the log), and the longest any room was held for its files (msec).
+var held_long: int = 0
+var held_most_msec: int = 0
+var _warned: Dictionary[String, bool] = {}
 var scanned: int = 0
 var scan_usec: int = 0
 ## Files likely() asked for, and the time room_files() spent in MapOverlay.room_items() and in likely().
@@ -171,6 +176,22 @@ func want(path: String, later: bool = false) -> void:
 	_wanted_msec[path] = Time.get_ticks_msec()
 	if _held.has(path) or _flight.has(path) or _queued.has(path) or KitLoad.failed(path) or taken(path):
 		return
+	queue(path, later, false)
+
+## Asks for the file at `path` ahead of every other read waiting (want()): a room is held for it now (ready_for()).
+func hurry(path: String) -> void:
+	_wanted_msec[path] = Time.get_ticks_msec()
+	if _held.has(path) or _flight.has(path) or KitLoad.failed(path) or taken(path):
+		return
+	if _queued.has(path):
+		if not _queue.is_empty() and _queue[0] == path:
+			return
+		_queue.erase(path)
+		_queued.erase(path)
+	queue(path, false, true)
+
+## Puts the file at `path` in the reads waiting: `later` behind every other (likely()), `first` ahead of them.
+func queue(path: String, later: bool, first: bool) -> void:
 	if later:
 		if not _later_queued.has(path):
 			_later.append(path)
@@ -181,7 +202,10 @@ func want(path: String, later: bool = false) -> void:
 	if _later_queued.has(path):
 		_later_queued.erase(path)
 		_later.erase(path)
-	_queue.append(path)
+	if first:
+		_queue.push_front(path)
+	else:
+		_queue.append(path)
 	_queued[path] = true
 
 ## Whether the file at `path` need not be read on the main thread: KitLoad.ready() (held, cached, used, or not to be
@@ -413,40 +437,49 @@ static func gather(value: Variant, into: Dictionary[String, bool], depth: int) -
 			gather(each, into, depth + 1)
 
 ## Whether room `id` may be built now without the main thread reading a file: every file scan() found it to need is in
-## memory, or it has waited WAIT_MSEC for them (WAIT_READING_MSEC where one is being read). A room never scanned is read now.
-func ready_for(id: String) -> bool:
-	if not enabled or _catalogue == null:
+## memory (KitLoad.ready(): held, cached, used, failed on the threads or missing). Its files not in are asked for ahead
+## of the other reads (hurry()); the room waits for them however long that takes (no time-out: the header). A room never
+## scanned is read now.
+## `now_msec`: the clock (Time.get_ticks_msec() where -1; a test's own).
+func ready_for(id: String, now_msec: int = -1) -> bool:
+	if not enabled or (_catalogue == null and not _room_paths.has(id)):
 		return true
 	var ready_at: int = Time.get_ticks_usec()
-	var found: bool = _ready_for(id)
+	var found: bool = _ready_for(id, Time.get_ticks_msec() if now_msec < 0 else now_msec)
 	ready_usec += Time.get_ticks_usec() - ready_at
 	return found
 
-func _ready_for(id: String) -> bool:
+## Says which files room `id` needs, in place of scan()'s finding them (a test's room).
+func expect(id: String, paths: PackedStringArray) -> void:
+	_room_paths[id] = paths
+
+## The read asked for next (the front of the reads waiting), "" where none waits.
+func next_read() -> String:
+	return "" if _queue.is_empty() else _queue[0]
+
+func _ready_for(id: String, now: int) -> bool:
 	if not _room_paths.has(id):
 		_room_paths[id] = room_files(id)
 	var paths: PackedStringArray = _room_paths[id]
-	var missing: bool = false
-	var reading: bool = false
+	var missing := PackedStringArray()
 	for path: String in paths:
 		if not in_memory(path):
-			missing = true
-			reading = reading or KitLoad.reading(path)
-			want(path)
-	var now: int = Time.get_ticks_msec()
-	if not missing:
-		_asked_msec.erase(id)
+			missing.append(path)
+			hurry(path)
+	if missing.is_empty():
+		if _asked_msec.has(id):
+			held_most_msec = maxi(held_most_msec, now - _asked_msec[id])
+			_asked_msec.erase(id)
 		return true
 	if not _asked_msec.has(id):
 		_asked_msec[id] = now
-	# Past WAIT_MSEC a file not being read yet is read by its kit (KitLoad.scene(), at most some tens of ms); one being
-	# read is waited for here up to WAIT_READING_MSEC, not on the main thread: a read still under way that late waits
-	# behind the pool's other work (the start's shader compiles: 0.8-1.8 s frames in KitLoad.scene(), 2026-10-29).
-	var waited: int = now - _asked_msec[id]
-	if waited >= WAIT_READING_MSEC or (waited >= WAIT_MSEC and not reading):
-		_asked_msec.erase(id)
-		waited_out += 1
-		return true
+	var held: int = now - _asked_msec[id]
+	held_most_msec = maxi(held_most_msec, held)
+	if held >= HELD_WARN_MSEC and not _warned.has(id):
+		_warned[id] = true
+		held_long += 1
+		print("KitWarmer: room %s held %d ms for its files, still not in: %s (reading %d, queued %d)" % [id, held,
+			", ".join(missing.slice(0, 4)), KitLoad.in_flight(), _queue.size()])
 	held_back += 1
 	return false
 
@@ -463,7 +496,7 @@ func busy() -> int:
 
 func counters() -> Dictionary:
 	return {"requested": requested, "loaded": loaded, "released": released, "held": _held.size(), "flight": _flight.size(),
-		"queued": _queue.size(), "failed": int(KitLoad.counts()["failed"]), "pinned": _pinned.size(), "waited_out": waited_out, "held_back": held_back, "scanned": scanned, "scan_ms": scan_usec / 1000,
+		"queued": _queue.size(), "failed": int(KitLoad.counts()["failed"]), "pinned": _pinned.size(), "held_back": held_back, "held_long": held_long, "held_most_ms": held_most_msec, "scanned": scanned, "scan_ms": scan_usec / 1000,
 		"likely": likely_asked, "later": _later.size(), "items_ms": items_usec / 1000, "built": _built.size(), "scanned_built": scanned_built(), "unbuilt_ms": unbuilt_usec() / 1000, "likely_ms": likely_usec / 1000, "poll_ms": poll_usec / 1000, "ready_ms": ready_usec / 1000}
 
 ## How many of the rooms scanned were built, and the scan's time on those never built (counters()).

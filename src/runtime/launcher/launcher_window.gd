@@ -1,34 +1,31 @@
 class_name LauncherWindow
 extends Control
 
-# The launcher's window (FEAT.424), the main scene of launcher.pck (launcher.tscn): one line saying what it does
-# (checking, downloading N of M with the bytes, installing, starting), a progress bar, the last log lines, and the
-# buttons the step allows: Play once installed, Retry after a failure, Offline start when a download broke but a whole
-# install is there. When the update server cannot be reached and a whole install is there the window is READY at once:
-# Play, the quiet line "Update server not reachable - playing <release>" and a "Check again" link (one click, no
-# automatic loop; the user, 2026-12-01: "the launcher should start without updates server being available!"). Go back to <release> while the release before the last update
-# is kept; Update and Play when "Update automatically" is off and an update is available. The checkbox "Update
-# automatically" shows from the first moment (the user, 2026-12-01: "Automatic updating should be togglable. right
-# away on start"). The steps are LauncherRun's; the look is the project's theme.
 
-const WINDOW_SIZE := Vector2i(560, 300)
-const LOG_LINES: int = 4
+const WINDOW_SIZE := Vector2i(1024, 640)
+const LOGO_SHARE: float = 0.72
+const LOG_LINES: int = 3
+const WIPE_FLAG: String = "--wipe-settings"
+const WIPE_GAME_FLAG: String = "--wipe-game"
 
-## Starts the check when the window is ready (off in tests, which set `run` and call check themselves).
 @export var auto_start: bool = true
 
 var run: LauncherRun = null
 var status: Label = null
+var logo: LogoScreen = null
 var bar: ProgressBar = null
 var details: Label = null
 var play_button: Button = null
 var retry_button: Button = null
-## "Check again" beside the READY line when the update server could not be reached.
 var check_again_button: LinkButton = null
 var offline_button: Button = null
 var back_button: Button = null
 var update_button: Button = null
 var automatic_box: CheckBox = null
+var reset_button: Button = null
+var reset_dialog: ConfirmationDialog = null
+var reset_list: Label = null
+var reset_game_box: CheckBox = null
 
 
 func _ready() -> void:
@@ -45,7 +42,27 @@ func _ready() -> void:
 		window.size = WINDOW_SIZE
 	show_step()
 	if auto_start:
+		wipe_from_command_line(command_line())
 		run.check()
+
+
+static func command_line() -> PackedStringArray:
+	var args: PackedStringArray = OS.get_cmdline_args()
+	args.append_array(OS.get_cmdline_user_args())
+	return args
+
+
+func wipe_from_command_line(args: PackedStringArray) -> bool:
+	var game_too: bool = WIPE_GAME_FLAG in args
+	if not game_too and WIPE_FLAG not in args:
+		return false
+	var wipe: LauncherWipe = LauncherWipe.for_release(run.root, game_too)
+	for path: String in wipe.targets():
+		print("launcher: wiping %s" % path)
+	_wiped(wipe, wipe.wipe())
+	for line: String in run.installer.said.slice(-1):
+		print("launcher: " + line)
+	return true
 
 
 func _process(_delta: float) -> void:
@@ -53,14 +70,11 @@ func _process(_delta: float) -> void:
 		show_step()
 
 
-## Says the step and shows the buttons it allows.
 func show_step() -> void:
 	if status == null:
 		return
 	status.text = step_text()
-	bar.visible = run.step in [LauncherRun.Step.FETCHING, LauncherRun.Step.VERIFYING, LauncherRun.Step.SWITCHING]
-	bar.max_value = maxi(1, run.bytes_total)
-	bar.value = run.bytes_done()
+	logo.set_progress(progress())
 	var lines: PackedStringArray = run.installer.said.slice(-LOG_LINES)
 	details.text = run.problem if run.step in [LauncherRun.Step.FAILED, LauncherRun.Step.RETRYING] \
 		else "\n".join(lines)
@@ -74,9 +88,18 @@ func show_step() -> void:
 		if run.step in [LauncherRun.Step.READY, LauncherRun.Step.AVAILABLE, LauncherRun.Step.FAILED] else ""
 	back_button.visible = not previous.is_empty()
 	back_button.text = "Go back to %s" % previous
+	reset_button.visible = run.step in [LauncherRun.Step.READY, LauncherRun.Step.AVAILABLE, LauncherRun.Step.FAILED]
 
 
-## The one line for the step.
+func progress() -> float:
+	match run.step:
+		LauncherRun.Step.FETCHING, LauncherRun.Step.VERIFYING:
+			return float(run.bytes_done()) / float(maxi(1, run.bytes_total))
+		LauncherRun.Step.SWITCHING, LauncherRun.Step.READY, LauncherRun.Step.RESTARTING, LauncherRun.Step.STARTING:
+			return 1.0
+	return 0.0
+
+
 func step_text() -> String:
 	match run.step:
 		LauncherRun.Step.CHECKING:
@@ -108,37 +131,35 @@ func step_text() -> String:
 
 func _build() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	var panel := PanelContainer.new()
-	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(panel)
+	logo = LogoScreen.new()
+	logo.logo_share = LOGO_SHARE
+	add_child(logo)
+	bar = logo.bar
 	var margin := MarginContainer.new()
-	for side: String in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
+	margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	for side: String in ["margin_left", "margin_right", "margin_bottom"]:
 		margin.add_theme_constant_override(side, 16)
-	panel.add_child(margin)
+	logo.footer.add_child(margin)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 10)
+	column.add_theme_constant_override("separation", 6)
 	margin.add_child(column)
-	var title := Label.new()
-	title.text = "Indemma"
-	title.add_theme_font_size_override("font_size", 22)
-	column.add_child(title)
 	var line := HBoxContainer.new()
+	line.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_child(line)
 	status = Label.new()
-	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status.add_theme_color_override("font_color", LogoScreen.TEXT_COLOUR)
 	line.add_child(status)
 	check_again_button = LinkButton.new()
 	check_again_button.text = "Check again"
 	check_again_button.pressed.connect(func() -> void: run.check())
 	line.add_child(check_again_button)
-	bar = ProgressBar.new()
-	bar.show_percentage = false
-	column.add_child(bar)
 	details = Label.new()
 	details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	details.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	details.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	details.modulate = Color(1, 1, 1, 0.7)
+	details.add_theme_color_override("font_color", LogoScreen.TEXT_COLOUR)
+	details.modulate = Color(1, 1, 1, 0.6)
 	column.add_child(details)
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_END
@@ -154,6 +175,15 @@ func _build() -> void:
 	retry_button = _button(buttons, "Retry", run.check)
 	update_button = _button(buttons, "Update", run.update)
 	play_button = _button(buttons, "Play", run.play)
+	reset_button = Button.new()
+	reset_button.text = "Reset to a fresh start…"
+	reset_button.flat = true
+	reset_button.modulate = Color(1, 1, 1, 0.7)
+	reset_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 12)
+	reset_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	reset_button.pressed.connect(ask_reset)
+	add_child(reset_button)
+	_build_reset_dialog()
 
 
 func _button(row: HBoxContainer, text: String, action: Callable) -> Button:
@@ -163,6 +193,64 @@ func _button(row: HBoxContainer, text: String, action: Callable) -> Button:
 	button.pressed.connect(func() -> void: action.call())
 	row.add_child(button)
 	return button
+
+
+func _build_reset_dialog() -> void:
+	reset_dialog = ConfirmationDialog.new()
+	reset_dialog.title = "Reset to a fresh start"
+	reset_dialog.ok_button_text = "Delete"
+	var box := VBoxContainer.new()
+	reset_dialog.add_child(box)
+	reset_game_box = CheckBox.new()
+	reset_game_box.text = "Also delete the downloaded game (re-download everything)"
+	reset_game_box.toggled.connect(func(_on: bool) -> void: list_reset())
+	box.add_child(reset_game_box)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(500, 150)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(scroll)
+	reset_list = Label.new()
+	reset_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(reset_list)
+	reset_dialog.confirmed.connect(reset)
+	add_child(reset_dialog)
+
+
+func ask_reset() -> void:
+	reset_game_box.button_pressed = false
+	list_reset()
+	reset_dialog.popup_centered(Vector2i(540, 280))
+
+
+func list_reset() -> void:
+	var wipe: LauncherWipe = LauncherWipe.for_release(run.root, reset_game_box.button_pressed)
+	var gone: PackedStringArray = wipe.targets()
+	var lines: PackedStringArray = ["The next start will be like a first install. This deletes:"]
+	if gone.is_empty():
+		lines.append("  (nothing: it is a fresh start already)")
+	for path: String in gone:
+		lines.append("  " + path)
+	lines.append("Kept:")
+	for line: String in wipe.kept():
+		lines.append("  " + line)
+	reset_list.text = "\n".join(lines)
+
+
+func reset() -> void:
+	var wipe: LauncherWipe = LauncherWipe.for_release(run.root, reset_game_box.button_pressed)
+	_wiped(wipe, wipe.wipe())
+
+
+func _wiped(wipe: LauncherWipe, failed: PackedStringArray) -> void:
+	run.automatic = LauncherRun.read_automatic(run.root)
+	if automatic_box != null:
+		automatic_box.set_pressed_no_signal(run.automatic)
+	run.installer.said.append("reset to a fresh start%s%s" % [" (the downloaded game too)" if wipe.with_game else "",
+		"; not deleted: " + "; ".join(failed) if not failed.is_empty() else ""])
+	if wipe.with_game and auto_start and status != null and run.step != LauncherRun.Step.CHECKING:
+		run.check()
+	else:
+		show_step()
 
 
 func _on_automatic(on: bool) -> void:

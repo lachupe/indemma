@@ -25,6 +25,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
+from bake import exit_rule  # noqa: E402
 from bake import vocab  # noqa: E402
 
 WATER = vocab.terrain("water_and_under")
@@ -38,12 +39,8 @@ def step_words():
 
 
 def descs_of(path):
-    txt = open(path, encoding="utf-8").read()
-    out = {}
-    for m in re.finditer(r'<room id="(\d+)"[^>]*name="([^"]*)">(.*?)</room>', txt, re.S):
-        d = re.search(r"<description>(.*?)</description>", m.group(3), re.S)
-        out[m.group(1)] = (d.group(1) if d else "").replace("\n", " ")
-    return out
+    from bake import mapxml
+    return {r.id: r.desc.replace("\n", " ") for r in mapxml.rooms_of(path)}
 
 
 def shared(ra, rb):
@@ -147,8 +144,8 @@ def run(census_path, world, map_path, listing=20):
             seen.add(key)
             kind = "side" if L else "corner"
             c[kind] += 1
-            walked = any(w[0] in COMPASS and w[1] == lo and "NO_EXIT" not in w[3] and "CLIMB" not in w[3] for w in on[hi]["ways"]) or \
-                any(w[0] in COMPASS and w[1] == hi and "NO_EXIT" not in w[3] and "CLIMB" not in w[3] for w in on[lo]["ways"])
+            walked = any(w[0] in COMPASS and w[1] == lo and exit_rule.is_exit(w[3]) and "CLIMB" not in w[3] for w in on[hi]["ways"]) or \
+                any(w[0] in COMPASS and w[1] == hi and exit_rule.is_exit(w[3]) and "CLIMB" not in w[3] for w in on[lo]["ways"])
             if walked:
                 c["walked too (no cut meant)"] += 1
                 continue

@@ -38,18 +38,12 @@ static func build_deck(view: MapRoomView) -> void:
 	deck.set_meta("decorative", true)
 	view.add_child(deck)
 
-## The deck's floor `whole` less `hole` (a way down): up to four rectangles round it, none thinner than 0.2.
+## The deck's floor `whole` less `hole` (a way down): the rectangles round it (RectCut.less(), the one cut of a floor round an
+## opening: the room's floor, the slab under it, RoomPlinths.open_over()), none thinner than 0.2.
 static func deck_pieces(whole: Rect2, hole: Rect2) -> Array[Rect2]:
-	if not hole.has_area() or not whole.intersects(hole):
+	if not hole.has_area():
 		return [whole]
-	var cut: Rect2 = whole.intersection(hole)
-	var made: Array[Rect2] = [
-		Rect2(whole.position.x, whole.position.y, whole.size.x, cut.position.y - whole.position.y),
-		Rect2(whole.position.x, cut.end.y, whole.size.x, whole.end.y - cut.end.y),
-		Rect2(whole.position.x, cut.position.y, cut.position.x - whole.position.x, cut.size.y),
-		Rect2(cut.end.x, cut.position.y, whole.end.x - cut.end.x, cut.size.y),
-	]
-	return made.filter(func(r: Rect2) -> bool: return r.size.x >= 0.2 and r.size.y >= 0.2)
+	return RectCut.less(whole, hole).filter(func(r: Rect2) -> bool: return r.size.x >= 0.2 and r.size.y >= 0.2)
 
 ## A slab of planks over `rect` (x, z), THICK deep under y = 0.13: its top and edges, the texture at its real size (u along
 ## the boards, north-south; v across them), so the boards run on unbroken from one slab to the next.
@@ -238,7 +232,7 @@ static func build_tree_crown(view: MapRoomView, rng: RandomNumberGenerator, tips
 			clump.rotation.y = rng.randf_range(0.0, TAU)
 			var out := Vector3(tip.x, 0.0, tip.z).normalized()
 			clump.position = tip + out * (layer * 1.2 - 0.3) + Vector3.UP * (layer * -0.9 + rng.randf_range(-0.2, 0.3))
-			clump.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			DrawReach.none(clump)
 			view.add_child(clump)
 	var placements: Array[Transform3D] = []
 	for i: int in range(10):
@@ -264,7 +258,7 @@ static func build_tree_crown(view: MapRoomView, rng: RandomNumberGenerator, tips
 	var crown := MultiMeshInstance3D.new()
 	crown.name = "TreeCrown"
 	crown.multimesh = instances
-	crown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(crown)
 	crown.set_meta("decorative", true)
 	crown.set_meta("overhead", true)
 	view.add_child(crown)

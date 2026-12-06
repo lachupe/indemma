@@ -47,6 +47,7 @@ import re
 import sys
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]  # the project (the package bake), then tools/
 
+from bake import exit_rule  # noqa: E402
 from bake import paths as store_paths  # noqa: E402
 from bake import mapxml, vocab  # noqa: E402
 ROOT = store_paths.ROOT
@@ -316,7 +317,7 @@ def load_sides(mm, sides_dir, map_path):
         return out
     from bake import room_reading as rr
     rmm = rr.load(map_path)
-    index = {k: i for i, k in pm.overlay_keys(mm, "reading").items()}
+    index = {k: i for i, k in pm.overlay_keys(mm).items()}
     for name in sorted(os.listdir(sides_dir)):
         if name.endswith(".jsonl.gz"):
             for line in gzip.open(os.path.join(sides_dir, name), "rt"):
@@ -444,7 +445,7 @@ def build(map_path, readings_dir=None, hand_path=None, features_hand=None, props
     mm = pm.load_mmapper(map_path)
     doors = load_door_flags(map_path)
     readings = tf.load_readings(mm, readings_dir)
-    keys = pm.overlay_keys(mm, pm.file_hash(map_path, "sha256"))
+    keys = pm.overlay_keys(mm)
     by_key = {k: i for i, k in keys.items()}
     cat = Catalogue()
     c = cat.counts
@@ -495,7 +496,7 @@ def build(map_path, readings_dir=None, hand_path=None, features_hand=None, props
             rex = reading_exits.get(side) or {}
             rkind = rex.get("kind") if isinstance(rex.get("kind"), list) else None
             rquote = rkind[2] if rkind and len(rkind) > 2 and isinstance(rkind[2], str) else ""
-            if "NO_EXIT" in flags:
+            if not exit_rule.is_exit(flags):
                 continue
             treeish = lambda j: j in mm and (mm[j]["terrain"] in ("INDOORS", "CITY") or re.search(r"\btree|branch|ladder|rope|roof|tower|platform|flet|web|nest",
                                                                          mm[j]["name"], re.I) or _aloft(readings.get(j)))

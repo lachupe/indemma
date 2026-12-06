@@ -1,11 +1,8 @@
 extends RefCounted
 
 const SpaceFixture = preload("res://tests/space_fixture.gd")
+const SeedMaps = preload("res://tests/seed_maps.gd")
 
-# The made-up maps of the local spaces' tests, as MMapper writes them, and their spaces as a user's overlay would say
-# them: tests/local_spaces_synthetic_smoke.gd's, and read by found_stale, found_tool, instance_surround, rectangles,
-# roads and segments smokes. Out of tests/local_spaces_smoke.gd since 2026-10-15 (FEAT.37), when its half without a
-# map became a test of its own: a library preloaded by its static functions, never run.
 
 ## A street under a nook of two rooms, 10 and 11, drawn side by side at half their width in the one cell
 ## north of the street's second room, whose way north is the nook's door. The street's third room has a
@@ -27,7 +24,7 @@ static func side_ways_map() -> String:
 	rooms.append(room_xml("7", "", "Field", Vector3i(0, 1, 0), "FIELD", {"east": "11", "south": "1", "north": "6"}))
 	rooms.append(room_xml("10", "", "Nook", Vector3i(40, 40, 0), "INDOORS", {"south": "2", "east": "11", "north": "5"}))
 	rooms.append(room_xml("11", "", "Back of the Nook", Vector3i(41, 40, 0), "INDOORS", {"west": "10", "south": "3"}))
-	return '<map type="mmapper2xml" version="1.0.0">' + "".join(rooms) + "</map>"
+	return SeedMaps.join(rooms)
 
 static func side_ways_spaces() -> Dictionary:
 	# The nook's front Portal fills the cell north of the street's second room (1, 0); the hut's, a little more than a
@@ -40,11 +37,7 @@ static func side_ways_spaces() -> Dictionary:
 
 ## One room of a made-up map as MMapper writes it, with an area.
 static func area_room(id: String, name: String, cell: Vector3i, terrain: String, area: String, exits: Dictionary) -> String:
-	var text: String = '<room id="%s" name="%s"><area>%s</area><coord x="%d" y="%d" z="%d"/><terrain>%s</terrain>' % [
-		id, name, area, cell.x, cell.y, cell.z, terrain]
-	for direction: String in exits:
-		text += '<exit dir="%s"><to>%s</to></exit>' % [direction, exits[direction]]
-	return text + "</room>"
+	return SeedMaps.room(id, "", name, cell, terrain, exits, [["area", area]])
 
 ## A street with, off it: a cellar drawn far away and entered by a way down; a platform up a ladder,
 ## drawn far away too; a place of one area drawn in two pieces joined to each other more than to
@@ -69,17 +62,11 @@ static func rules_map() -> String:
 	rooms.append(area_room("74", "Armoury", Vector3i(202, 200, 0), "INDOORS", "Testshire", {"west": "71"}))
 	rooms.append(area_room("72", "Courtyard", Vector3i(200, 201, 0), "FIELD", "Testshire", {"south": "70", "east": "73"}))
 	rooms.append(area_room("73", "Yard", Vector3i(201, 201, 0), "FIELD", "Testshire", {"west": "72"}))
-	return '<map type="mmapper2xml" version="1.0.0">' + "".join(rooms) + "</map>"
+	return SeedMaps.join(rooms)
 
 ## One room of the made-up map as MMapper writes it.
 static func room_xml(id: String, server: String, name: String, cell: Vector3i, terrain: String, exits: Dictionary) -> String:
-	var text: String = '<room id="%s"%s name="%s"><coord x="%d" y="%d" z="%d"/><terrain>%s</terrain>' % [id,
-		' server_id="%s"' % server if not server.is_empty() else "", name, cell.x, cell.y, cell.z, terrain]
-	if terrain == "INDOORS":
-		text += "<sundeath>NO_SUNDEATH</sundeath>"
-	for direction: String in exits:
-		text += '<exit dir="%s"><to>%s</to></exit>' % [direction, exits[direction]]
-	return text + "</room>"
+	return SeedMaps.room(id, server, name, cell, terrain, exits, [["sundeath", "NO_SUNDEATH"]] if terrain == "INDOORS" else [])
 
 ## The street, the house in place, the cottage drawn far away, the tower on its long exit with its
 ## guardroom, the hamlet at the street's east end with a hut in it that has a loft and a cellar, and
@@ -120,7 +107,7 @@ static func made_up_map() -> String:
 	rooms.append(room_xml("84", "", "Hut Cellar", Vector3i(8, 2, -1), "INDOORS", {"up": "82"}))
 	rooms.append(room_xml("90", "", "Hall of Waiting", Vector3i(-50, -50, 0), "INDOORS", {"east": "91"}))
 	rooms.append(room_xml("91", "", "Hall of Waiting", Vector3i(-49, -50, 0), "INDOORS", {"west": "90"}))
-	return '<map type="mmapper2xml" version="1.0.0">' + "".join(rooms) + "</map>"
+	return SeedMaps.join(rooms)
 
 ## The spaces of the made-up map, as a user's overlay would say them: the house keyed by MUME's
 ## ids, the tower found by the displaced rule, the guardroom nested in the tower, the hut nested in

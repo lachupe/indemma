@@ -534,5 +534,37 @@ class FrontPortalModel(unittest.TestCase):
         self.assertEqual(wrong, [])
 
 
+class SpaceKinds(unittest.TestCase):
+    """FIX.797 step 4: a hand line's settlement family and its icon agree (SpaceKind.agrees(), data/vocab/space_kinds.json); the
+    hand's icon wins where they disagree (SpaceKind.of()'s top rung; the user, 2026-12-05), so check --kinds lists them and passes."""
+
+    KINDS = {"settlement_families": {"village": "village", "town": "town"},
+             "agrees": {"village": ["village", "town"], "town": ["town", "village"]}}
+
+    def test_disagreement_is_a_settlement_family_with_another_icon(self):
+        layer = {"spaces": {"space:a": {"family": "village", "icon": "house"}, "space:b": {"family": "village", "icon": "village"},
+                            "space:c": {"family": "village"}, "space:d": {"family": "house", "icon": "cave"},
+                            "space:e": {"icon": "hut"}, "space:f": {"family": "town", "icon": "hut"}}}
+        self.assertEqual(pbh.kind_disagreements(layer, self.KINDS), [("space:a", "village", "house"), ("space:f", "town", "hut")])
+
+    def test_disagreement_is_listed_not_failed(self):
+        layer = {"spaces": {"space:a": {"family": "village", "icon": "house"}}}
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(pbh.check_kinds(layer), 0)
+        self.assertIn("HAND ICON WINS space:a", out.getvalue())
+
+    def test_placement_word_without_a_field_is_named(self):
+        layer = {"spaces": {"space:a": {"evidence": "the L house in the north-west corner"},
+                            "space:b": {"evidence": "the L house in the north-west corner", "portals": {}}}}
+        self.assertEqual(pbh.unfielded_placements(layer), [("spaces", "space:a", "north-west")])
+
+    def test_kinds_file_is_what_the_game_reads(self):
+        with open(pbh.SPACE_KINDS) as handle:
+            kinds = json.load(handle)
+        for family, icon in kinds["settlement_families"].items():
+            self.assertIn(icon, kinds["agrees"][family], family)
+
+
 if __name__ == "__main__":
     unittest.main()

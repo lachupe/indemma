@@ -1,6 +1,8 @@
 # tier: fast own
 extends "res://tests/test_support.gd"
 
+const SeedMaps = preload("res://tests/seed_maps.gd")
+
 # The mild miniature (TODO R.2 L4-B, ReliefScale): a room of steep country the overlay gives a `relief_scale` is drawn
 # that much smaller about its cell's middle -- its walls, its props, its people, the camera's closeness -- while its
 # ground keeps the land's scale, so the mountains round it read bigger ("It might be even great to make such rooms
@@ -31,6 +33,7 @@ extends "res://tests/test_support.gd"
 #       --script tests/relief_scale_smoke.gd -- --out=/tmp/relief
 
 const SpaceFixture = preload("res://tests/space_fixture.gd")
+const StepTrace = preload("res://tests/step_trace.gd")
 const FIXTURE: String = "res://tests/fixtures/relief_scale.json"
 const SCALE: float = 0.8
 ## The rooms the fixture scales, by the made-up map's ids: columns 1 to 3 of the block.
@@ -69,13 +72,7 @@ func settle_scene() -> void:
 # --- The made-up map ---------------------------------------------------------------------------
 
 static func room_xml(id: String, name: String, cell: Vector3i, terrain: String, exits: Dictionary) -> String:
-	var text: String = '<room id="%s" name="%s"><coord x="%d" y="%d" z="%d"/><terrain>%s</terrain>' % [id, name,
-		cell.x, cell.y, cell.z, terrain]
-	if terrain == "INDOORS":
-		text += "<sundeath>NO_SUNDEATH</sundeath>"
-	for direction: String in exits:
-		text += '<exit dir="%s"><to>%s</to></exit>' % [direction, exits[direction]]
-	return text + "</room>"
+	return SeedMaps.room(id, "", name, cell, terrain, exits, [["sundeath", "NO_SUNDEATH"]] if terrain == "INDOORS" else [])
 
 ## Room 100 + 10 y + x of the block, MMapper's y north.
 static func block_id(x: int, y: int) -> String:
@@ -94,7 +91,7 @@ static func made_up_map() -> String:
 			rooms.append(room_xml(block_id(x, y), "Steep Slope", Vector3i(x, y, 0), "MOUNTAINS", exits))
 	rooms.append(room_xml("60", "Nook", Vector3i(40, 40, 0), "INDOORS", {"north": "100", "east": "61"}))
 	rooms.append(room_xml("61", "Back of the Nook", Vector3i(41, 40, 0), "INDOORS", {"west": "60"}))
-	return '<map type="mmapper2xml" version="1.0.0">' + "".join(rooms) + "</map>"
+	return SeedMaps.join(rooms)
 
 static func made_up_overlay() -> Dictionary:
 	return SpaceFixture.file({
@@ -202,9 +199,7 @@ func checks() -> void:
 	var xml_path: String = "user://relief-scale-%d.xml" % OS.get_process_id()
 	var overlay_path: String = "user://relief-scale-%d.json" % OS.get_process_id()
 	scratch.append_array([xml_path, overlay_path])
-	var file := FileAccess.open(xml_path, FileAccess.WRITE)
-	file.store_string(made_up_map())
-	file.close()
+	SeedMaps.write(xml_path, made_up_map())
 	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(made_up_overlay())) == OK, "The made-up overlay is written")
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
@@ -362,14 +357,14 @@ func checks() -> void:
 	var start: Vector3 = app.actor.global_position
 	var goal: Vector3 = app.walker.player_spot("114", "west")
 	var crossed: float = app.walker.side_crossed("113", "east", start, goal)
-	var samples: Array[Dictionary] = await trace_step("114")
+	var samples: Array[Dictionary] = StepTrace.walk(app, "114")
 	sized_at_side(samples, start, goal, crossed, SCALE, 1.0, "Out of the block")
 	check(is_equal_approx(app.occupants.room_scale, 1.0), "The crowd stands at full size outside: %.2f" % app.occupants.room_scale)
 	await seconds(0.5)
 	start = app.actor.global_position
 	goal = app.walker.player_spot("113", "east")
 	crossed = app.walker.side_crossed("114", "west", start, goal)
-	samples = await trace_step("113")
+	samples = StepTrace.walk(app, "113")
 	sized_at_side(samples, start, goal, crossed, 1.0, SCALE, "Into the block")
 	await seconds(0.3)
 	check(is_equal_approx(app.actor.scale.x, SCALE), "and ends at 0.8: %.2f" % app.actor.scale.x)
@@ -415,18 +410,6 @@ func pictures(when: String) -> void:
 	app.camera_controller.set_first_person(false)
 	app.link.feed([[Protocol.ROOM_CHARS_SET, []]])
 	print("  pictures %s in %s" % [when, out])
-
-## Takes the explorer's step to `to` and follows it until the body stands still: each frame its size and where it is.
-func trace_step(to: String) -> Array[Dictionary]:
-	var samples: Array[Dictionary] = []
-	app.navigator.request_room(to)
-	samples.append({"scale": app.actor.scale.x, "at": app.actor.global_position})
-	for frame: int in range(300):
-		await process_frame
-		samples.append({"scale": app.actor.scale.x, "at": app.actor.global_position})
-		if not app.actor.moving():
-			break
-	return samples
 
 ## Whether a traced straight step kept `before` until the body crossed the side at `share` of the way from `start` to
 ## `goal`, and `after` beyond it, each frame allowed the distance covered in it.

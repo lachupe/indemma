@@ -1,7 +1,7 @@
 # key<TAB>line<TAB>place<TAB>room: sky lines that make the rules find the place without the room, or another place (tools/place_readings_apply.py push --drop)
 mume:14337055	sky	a-large-foyer-14337055	The Kitchen
 mume:5797933	sky	a-trail-through-a-great-tree-10478321	A Trail through a Great Tree
-fp:f0eabdcabe72	sky	below-the-cliff-wall-12440359	Half-flooded Cavern
+mm:17155	sky	below-the-cliff-wall-12440359	Half-flooded Cavern
 mume:13641841	sky	damp-sinkhole-630482	Bottom of a Sinkhole
 mume:16713956	sky	damp-sinkhole-630482	Damp Sinkhole
 mume:12774387	sky	end-of-a-corridor-10874740	Stairs of Stone
@@ -53,14 +53,14 @@ mume:12072818	sky	angmar-12994237	Passage
 mume:5445886	sky	angmar-12994237	Passage
 mume:7012933	sky	angmar-12994237	Checkpoint
 mume:1317111	sky	bree-15286448	Cosy Hobbit Hole
-fp:88e955f89e76	sky	bree-15286448	Palatial Bedchamber
+mm:119464	sky	bree-15286448	Palatial Bedchamber
 mume:15065860	sky	bree-15286448	Secluded Hobbit Smial
 mume:14551021	sky	bree-15286448	Pier upon a Small Pond
 mume:9051789	sky	bree-15286448	A Hillside Burrow
 mume:7408054	sky	damp-ledge-4045295	Damp Ledge
 mume:8419838	sky	fields-of-combe-7517067	Log Collection Area
 mume:4267589	sky	hidden-orkish-outpost-13716166	Hidden Orkish Outpost
-fp:27013cc6a1a8	sky	inside-the-farmstead-12408278	A Veranda by the Gardens
+mm:103153	sky	inside-the-farmstead-12408278	A Veranda by the Gardens
 mume:14360365	sky	lorien-10036531	Flet of the Bards
 mume:16433962	sky	ranger-outpost-4698379	Dark Pit
 mume:8008506	sky	rivendell-10085070	Silglin's Laboratory
@@ -74,7 +74,7 @@ mume:1790881	sky	rivendell-10085070	The Courtyard
 mume:3861663	sky	rivendell-10085070	The Courtyard
 mume:4273492	sky	rivendell-10085070	The Courtyard
 mume:5897439	sky	rivendell-10085070	The Courtyard
-fp:ccc33e1c75a7	sky	the-barrow-downs-and-the-old-forest-15856662	In the Well
+mm:110063	sky	the-barrow-downs-and-the-old-forest-15856662	In the Well
 mume:16591441	sky	the-troll-warrens-5398320	Small Nook
 mume:5004126	sky	the-troll-warrens-5398320	An Abandoned Cellar
 mume:15111286	sky	troll-hole-7208037	Troll Hole
@@ -87,9 +87,9 @@ mume:6752978	masonry	underwater-tunnel-288842	A Dark Catacomb (the ways worked o
 mume:7801535	masonry	underwater-tunnel-288842	A Twisting Tunnel (the ways worked out ahead for its place differ from those asked alone with this line: seat_vertical_smoke; or a test holds the area under rock)
 mume:4299876	sky	goblin-town-15758418	Forest Clearing (the ways worked out ahead for its place differ from those asked alone with this line: seat_vertical_smoke; or a test holds the area under rock)
 mume:10437956	sky	inside-great-smials-2757047	Inside Great Smials (the ways worked out ahead for its place differ from those asked alone with this line: seat_vertical_smoke; or a test holds the area under rock)
-fp:136a7254e515	sky	the-river-bottom-2890247	Between Two Hulls (the ways worked out ahead for its place differ from those asked alone with this line: seat_vertical_smoke; or a test holds the area under rock)
-fp:2bccc22095d8	sky	the-river-bottom-2890247	In the Wreck (the ways worked out ahead for its place differ from those asked alone with this line: seat_vertical_smoke; or a test holds the area under rock)
-fp:2f3e647a4037	sky	the-river-bottom-2890247	A Sunken, Buried Wreck (the ways worked out ahead for its place differ from those asked alone with this line: seat_vertical_smoke; or a test holds the area under rock)
-fp:4a59d6ac3893	sky	the-river-bottom-2890247	The Captain's Cabin (the ways worked out ahead for its place differ from those asked alone with this line: seat_vertical_smoke; or a test holds the area under rock)
-fp:b50a7d30239d	sky	the-river-bottom-2890247	In the Hold of an Ancient Wreck (the ways worked out ahead for its place differ from those asked alone with this line: seat_vertical_smoke; or a test holds the area under rock)
+mm:116555	sky	the-river-bottom-2890247	Between Two Hulls (the ways worked out ahead for its place differ from those asked alone with this line: seat_vertical_smoke; or a test holds the area under rock)
+mm:116552	sky	the-river-bottom-2890247	In the Wreck (the ways worked out ahead for its place differ from those asked alone with this line: seat_vertical_smoke; or a test holds the area under rock)
+mm:116565	sky	the-river-bottom-2890247	A Sunken, Buried Wreck (the ways worked out ahead for its place differ from those asked alone with this line: seat_vertical_smoke; or a test holds the area under rock)
+mm:116553	sky	the-river-bottom-2890247	The Captain's Cabin (the ways worked out ahead for its place differ from those asked alone with this line: seat_vertical_smoke; or a test holds the area under rock)
+mm:116554	sky	the-river-bottom-2890247	In the Hold of an Ancient Wreck (the ways worked out ahead for its place differ from those asked alone with this line: seat_vertical_smoke; or a test holds the area under rock)
 mume:1473266	sky	underwater-tunnel-288842	Underwater Channel (the ways worked out ahead for its place differ from those asked alone with this line: seat_vertical_smoke; or a test holds the area under rock)

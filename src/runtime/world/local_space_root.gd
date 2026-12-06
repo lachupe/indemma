@@ -114,7 +114,7 @@ static func way_leads_in(map: MapCatalogue, record: Dictionary) -> bool:
 	var room: String = str(front.get("room", ""))
 	if way.is_empty() or not map.rooms.has(room):
 		return true
-	for target: String in map.targets(room, way):
+	for target: String in ExitRule.of_room(map.rooms, room, way):
 		var holder: StringName = map.layout.space_of(target)
 		while holder != MapLayout.WORLD and not str(holder).is_empty():
 			if holder == id:
@@ -255,19 +255,20 @@ func add_icon(shown: Dictionary) -> void:
 
 ## A door standing free on the land, no rock face behind it (ModelFooting.face_behind()), is no slab of wall with a door in it but a
 ## hut (review 2026-10-18 point 11: the way into 17788 west of 8344 End of the Path stood as "a wall slab sticking out of a pale square
-## patch"): its model is built again as a hut, which then stands LEVEL (ModelFooting.seat()). A barrow keeps its mound.
+## patch"): its model is built again as a hut, which then stands LEVEL (ModelFooting.seat()). A barrow keeps its mound. The hut is what
+## the way in SHOWS (a copy for PortalIcon, as configure_portal()'s `shown`), a look of the portal: the space's own icon stays SpaceKind's.
 func free_door_as_hut(origin: Vector3i) -> void:
 	if icon == null or icon.kind != "door" or str(record.get("kind", "")) == "barrow" or str(record.get("model", "")) != "" \
 			or not ModelFooting.applies(self) or ModelFooting.face_behind(self, origin):
 		return
-	record = record.duplicate()
-	record["icon"] = "hut"
-	record["model"] = EntranceModels.BUILT
+	var shown: Dictionary = record.duplicate()
+	shown["icon"] = "hut"
+	shown["model"] = EntranceModels.BUILT
 	remove_child(icon)
 	icon.free()
 	icon = PortalIcon.new()
 	add_child(icon)
-	icon.build(record, look())
+	icon.build(shown, look())
 
 ## How far over (or under) its footprint's ground a ship's waterline stands, in the parent's units (FIX.74): the
 ## parent frame's sea level on the storey of the room it is boarded from (its main way's, MapLayout.front_way();
@@ -1127,7 +1128,7 @@ func build_shell() -> void:
 	var ground: Color = GroundEdges.ground_colour(catalogue, overlay, outside_room()) if catalogue.rooms.has(outside_room()) \
 		else Color(str(GroundModel.COLOURS["CITY"]))
 	plate.material_override = Palette.shade(null, ground, float(look()["saturation"]), 0.0, Palette.DETAIL_NONE)
-	plate.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(plate)
 	made.add_child(plate)
 	made.set_meta("shell", true)
 	shell = made
@@ -1319,7 +1320,7 @@ func build_ground() -> void:
 		for hole: Rect2 in holes:
 			var left: Array[Rect2] = []
 			for part: Rect2 in parts:
-				left.append_array(less(part, hole))
+				left.append_array(RectCut.less(part, hole))
 			parts = left
 		var sides := Vector4.ZERO
 		var rim := PackedFloat32Array()
@@ -1603,22 +1604,6 @@ static func rim_mesh(heights: PackedFloat32Array) -> ArrayMesh:
 ## so that no crack opens between the ground and the room's floor where the two meet.
 const GROUND_TUCK: float = 0.05
 
-## A rectangle less another: what is left of it round the other, as up to four rectangles.
-static func less(whole: Rect2, hole: Rect2) -> Array[Rect2]:
-	var cut: Rect2 = whole.intersection(hole)
-	if cut.get_area() <= 0.0:
-		return [whole]
-	var left: Array[Rect2] = []
-	if cut.position.x > whole.position.x:
-		left.append(Rect2(whole.position.x, whole.position.y, cut.position.x - whole.position.x, whole.size.y))
-	if cut.end.x < whole.end.x:
-		left.append(Rect2(cut.end.x, whole.position.y, whole.end.x - cut.end.x, whole.size.y))
-	if cut.position.y > whole.position.y:
-		left.append(Rect2(cut.position.x, whole.position.y, cut.size.x, cut.position.y - whole.position.y))
-	if cut.end.y < whole.end.y:
-		left.append(Rect2(cut.position.x, cut.end.y, cut.size.x, whole.end.y - cut.end.y))
-	return left
-
 ## One cell of footprint ground, drawn by the terrain's own shader: all of it, or the part of it
 ## `part` gives from the cell's middle, whose ground runs on unbroken from the rest of the cell.
 ## With `sides` (land_sides_of()), it gives way to the land towards those sides along the land's line and round the
@@ -1659,7 +1644,7 @@ static func ground_piece(cell: Vector3i, tint: Color, terrain_type: int, widths:
 	view.name = "FootprintGround"
 	SightLand.mark(view)
 	view.material_override = material
-	view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(view)
 	# A little under the rooms' floors, where it meets them at their edges.
 	view.position = RectIndex.units(cell) + Vector3(0.0, GROUND_DROP, 0.0)
 	return view

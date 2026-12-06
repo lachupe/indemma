@@ -172,16 +172,28 @@ class RealGraph(unittest.TestCase):
     UNREACHED = {
         "bake/held_over_drops.py": "imported in a function of straight_faces.py that no reached name calls; the step's stage",
         "bake/water_spikes.py": "imported by held_over_drops.py only",
-        "tools/terrain_facts.py": "the facts step's entry; the planes step imports it in a function of feature_catalogue.py no reached name calls",
+        "bake/count_bands.py": "the verify's bands, shapes no byte: world_bake --verify's pieces_on_support() (FIX.792) reaches it through tools/pieces_hang.py and side_closers_census.py",
+        "tools/terrain_facts.py": "the facts step's rules; the planes step imports it in a function of feature_catalogue.py no reached name calls",
+        # the piece store (ADR 0256, FEAT.514): the facts and people steps run before world_bake.py, which reaches none of these
+        "tools/transform_facts.py": "the facts step's entry (the piece store), run before the bake", "bake/transform_people.py": "the people step's entry",
+        "bake/transform.py": "the two steps' driver", "bake/ingest.py": "the two steps' ingest",
     }
     # bake modules in no step's graph: tools, not bake code
     NOT_BAKE = {
-        "code_stages.py": "describes the bake (manifest.write()), shapes no byte", "manifest.py": "NO_BYTES", "stale.py": "reads manifests, shapes no byte", "reach.py": "reads the freshness answer and the kept files, shapes no byte",
+        "code_stages.py": "describes the bake (manifest.write()), shapes no byte", "manifest.py": "NO_BYTES", "stale.py": "reads manifests, shapes no byte",
         "verify.py": "NO_BYTES", "influence.py": "a command-line tool", "recipe.py": "a command-line tool",
-        "stage_bisect.py": "a command-line tool", "count_bands.py": "the verify's bands (NO_BYTES with it), shapes no byte", "band_dry_run.py": "a command-line tool: land_package.sh judges changed bands on the shipped world, shapes no byte",
+        "stage_bisect.py": "a command-line tool", "band_dry_run.py": "a command-line tool: land_package.sh judges changed bands on the shipped world, shapes no byte",
         "snapshot_retention.py": "NO_BYTES (FIX.680): lists and prunes the snapshot runs beside a bake",
         "seat_census.py": "the read-only seat census (tools/seat_census.py, verify_seats()), shapes no byte",
         "ground_census.py": "the verify's ground censuses (NO_BYTES with it) and tools/ground_spikes.py's, shapes no byte",
+        "needles.py": "the word needle's one owner (FEAT.517 tiles): read by ground_census.py and the rule tests, shapes no byte",
+        "transform_edges.py": "the edge step's Python half (FEAT.516): a Godot step for stale.py, keyed by file in manifest.GODOT_CODE['edges']",
+        "edge_pieces.py": "the edge table's layout in the store (FEAT.516): keyed by file in manifest.GODOT_CODE['edges']",
+        "transform_edge_land.py": "the edges on the land (FEAT.517), between the land stages: keyed by file in manifest.GODOT_CODE['edge_land']",
+        # FEAT.517: the store's wrapper around the steps (release.sh BAKE_STORE_WRAP=1): it exports each file's own bytes back, shapes none
+        "bake_store_driver.py": "the store's wrapper (FEAT.517): splits each step's files into pieces and writes the same bytes back",
+        "file_pieces.py": "the wrapper's table over piece_formats.py (FEAT.517), shapes no byte",
+        "piece_formats.py": "split/join of every bake output (FEAT.517 Wave 0): join(split(f)) == f, shapes no byte",
     }
 
     @classmethod
@@ -211,7 +223,7 @@ class RealGraph(unittest.TestCase):
             self.assertIn(name, loose, "%s is reached now: drop it from UNREACHED" % name)
 
     def test_no_bake_module_is_in_no_graph(self):
-        facts = {os.path.relpath(f, ROOT).replace(os.sep, "/") for f in manifest.code_files("terrain_facts", stop=manifest.CODE_STOP["facts"])}
+        facts = {os.path.relpath(f, ROOT).replace(os.sep, "/") for f in manifest.code_files(*manifest.CODE["facts"], stop=manifest.CODE_STOP["facts"])}
         known = self.keyed | facts | set(self.stages)
         orphans = sorted(os.path.basename(f) for f in glob.glob(os.path.join(ROOT, "bake", "*.py"))
                          if os.path.relpath(f, ROOT).replace(os.sep, "/") not in known)

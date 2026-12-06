@@ -20,9 +20,19 @@ import cave_shell_census as C  # noqa: E402
 class Geometry(unittest.TestCase):
     def test_the_shape_follows_the_spot(self):
         a = {"at": (1.0, 2.0), "footprint_off": [-1.0, -3.0, 1.0, 3.0], "arrow_off": [0.0, 3.0]}
-        self.assertEqual(W.piece_box("down", a), (0.0, -1.0, 2.0, 5.0))
-        self.assertEqual(W.arrow_spot(a), (1.0, 5.0))
-        self.assertIsNone(W.hole_box(a))
+        cell = W.RoomFrame((0.0, 0.0))
+        self.assertEqual(W.piece_box("down", a, cell), (0.0, -1.0, 2.0, 5.0))
+        self.assertEqual(W.arrow_spot(a, cell), (1.0, 5.0))
+        self.assertIsNone(W.hole_box(a, cell))
+
+
+class Neighbours(unittest.TestCase):
+    def test_a_room_round_the_ways_room_is_no_neighbour(self):
+        """FIX.930: a room whose rectangle holds the way's room's whole (the room drawn inside it) is no neighbour; one over part of it is."""
+        room = (0.0, 0.0, 1.0, 1.0)
+        self.assertTrue(V.holds((-1.0, -1.0, 3.0, 3.0), room))
+        self.assertTrue(V.holds(room, room), "the same rectangle")
+        self.assertFalse(V.holds((0.0, 0.8, 1.0, 1.0), room), "over part of it")
 
 
 class ShellTops(unittest.TestCase):
@@ -35,6 +45,48 @@ class ShellTops(unittest.TestCase):
         C._boxes.clear()
         self.assertAlmostEqual(V.tops_over(self.view(0.9), 0.0, 0.0, 0.0), 0.9)
         self.assertIsNone(V.tops_over(self.view(0.9), 9.0, 0.0, 0.0))
+
+
+class Gate(unittest.TestCase):
+    """The ceilings are rules (a count above one fails, a key the ratchet lacks allows none); the baked world is held to them below."""
+    OUT = {"counts": {"opening_off_plate": 5, "arrow_buried": 2, "piece_into_neighbour": 0}, "holds_nowhere": 3}
+
+    def test_over_names_only_counts_above_their_ceiling(self):
+        held = {"opening_off_plate": 5, "arrow_buried": 1, "piece_into_neighbour": 0, "plate_nowhere": 3}
+        self.assertEqual(V.over(self.OUT, held), [("arrow_buried", 2, 1)])
+
+    def test_a_missing_key_allows_none(self):
+        import json
+        import tempfile
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+            json.dump({"most": {"plate_nowhere": 4}}, f)
+        try:
+            held = V.ceilings(f.name)
+        finally:
+            os.unlink(f.name)
+        self.assertEqual(held, {"opening_off_plate": 0, "arrow_buried": 0, "piece_into_neighbour": 0, "plate_nowhere": 4})
+        self.assertEqual([k for k, _n, _m in V.over(self.OUT, held)], ["opening_off_plate", "arrow_buried"])
+
+    def test_the_ratchet_names_every_gated_count(self):
+        import json
+        with open(V.RATCHET, encoding="utf-8") as handle:
+            most = json.load(handle)["most"]
+        self.assertEqual(sorted(k for k in V.GATED if k not in most), [])
+
+    @unittest.skipUnless(os.path.exists(os.path.join(ROOT, "data", "world", "ways.json.gz"))
+                         and os.path.exists(os.path.join(ROOT, "data", "world", "cave_shell.bin")), "no baked world here")
+    def test_the_baked_world_holds_its_ceilings(self):
+        # Report only (FIX.795 step 7: setting the ceilings as failing waits for the user's word; tests guard rules, not map
+        # counts): a rise is printed, and `vertical_ways_census.py --gate` is the failing form once the user says so.
+        # piece_into_neighbour fails (the ratchet's `fail`, FIX.930: a way's piece never sticks into a neighbour room; the count only falls).
+        out = V.census(os.path.join(ROOT, "data", "world"))
+        fail = V.failing()
+        for k, n, most in V.over(out, V.ceilings()):
+            print("%s: %s %d above the ceiling %d of tests/way_plate_ratchet.json" % ("FAIL" if k in fail else "WARNING", k, n, most))
+        self.assertEqual([k for k, _n, _m in V.over(out, V.ceilings()) if k in fail], [])
+
+    def test_the_failing_counts_are_gated_ones(self):
+        self.assertTrue(V.failing() <= set(V.GATED))
 
 
 if __name__ == "__main__":

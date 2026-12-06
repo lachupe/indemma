@@ -196,7 +196,9 @@ func rekey(catalogue: MapCatalogue) -> Dictionary:
 		elif catalogue.rooms.has(id) and (recorded == DiscoveryPolicy.fingerprint(catalogue, id) or recorded == legacy_fingerprint(catalogue, id)):
 			found = id
 		else:
-			found = catalogue.room_of_key(MapCatalogue.FINGERPRINT_PREFIX + recorded)
+			# The profile matches a room by what it shows (its own records' `fp`, not a room key; a follow-up of FIX.915).
+			var shown: Array[String] = catalogue.rooms_with_fingerprint(recorded)
+			found = shown[0] if shown.size() == 1 else ""
 			if found.is_empty():
 				if not legacy_ready:
 					for room: String in catalogue.rooms:

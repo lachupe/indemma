@@ -1,11 +1,14 @@
 ---
 id: "FIX.874"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "4b4316f8f65c 2026-12-04"
+stage: "shots"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.874 — A keeper's last fallback spot skips the floor rule and may stand in a doorway (RoomLayout.keeper_spot, after FIX.806)
@@ -38,3 +41,14 @@ Implemented: nothing
 Validation: none
 Next action: read keeper_spot()'s fallback after fix/lane7-figures lands and route it through allows()
 Blockers / unverified: FIX.806 (fix/lane7-figures) lands first
+
+Slice 2026-12-04 (wide2/blue-mountains): RoomLayout.keeper_spot() looks again out of view where no spot in view stands (the floor rule,
+FigureFloor.allows(), wins over being seen); the far side as it is only where no spot of the floor passes it. tests/notables_smoke.gd: a
+room whose seen half is all doorway keeps the keeper off it (the old last fallback stood him at the far spot, in the doorway). The live
+look at 3926's right yard (an Innkeeper hard against its east wall, the lane 7 retake) after landing.
+
+## Capture (2026-12-04, verify backlog)
+
+Rooms from this record's own evidence, for tools/verify_tickets.py capture.
+
+Capture rooms: 3926 (the right yard: the Innkeeper off the east wall and the doorway)

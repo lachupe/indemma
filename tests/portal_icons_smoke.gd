@@ -272,8 +272,7 @@ func entrances(map: MapCatalogue) -> void:
 		if str(record.get("display", "")) != "portal" or not SpaceEntries.front_stair(record).is_empty():
 			continue
 		var icon: String = str(record.get("icon", ""))
-		var smial: bool = icon in ["house", "hut"] and (Settlements.is_smial(map, overlay, SpaceNesting.members_of(layout, id))
-			or Smial.is_home(map, overlay, SpaceNesting.members_of(layout, id)))
+		var smial: bool = Settlements.hobbit_house(map, overlay, icon, SpaceNesting.members_of(layout, id))   # the one answer (FIX.872)
 		var piece: String = BuildingFront.entrance_of(EntranceModels.way_of(map, record, {}))   # the bake's pick (mouth_seats.json)
 		if piece.is_empty():
 			continue
@@ -296,8 +295,28 @@ func entrances(map: MapCatalogue) -> void:
 		if not cave_door and (icon in ["cave", "town", "village", "ship", "path", "shaft"] or (icon == "dark_tower" and not keep) or smial \
 				or str(record.get("kind", "")) in ["barrow", "cave", "mine"]):
 			wrong.append("%s: a model for a %s %s (hobbit-hole %s)" % [id, icon, record.get("kind", ""), smial])
+		# FIX.797 step 3: a place takes no piece of more storeys than it has, unless its look has none that low (DoorLook.fitting())
+		var storeys: int = int(record.get("storeys", 0))
+		var least: int = 1 << 30
+		for other: String in DoorLook.pieces_of(look):
+			least = mini(least, DoorLook.piece_storeys(other))
+		if storeys > 0 and DoorLook.piece_storeys(piece) > maxi(storeys, least):
+			wrong.append("%s \"%s\": %s of %d storeys for a place of %d" % [id, record.get("name", ""), piece, DoorLook.piece_storeys(piece), storeys])
 	for look: String in by_look:
 		print("Entrances of the look %s: %d\n  %s" % [look, by_look[look].size(), "\n  ".join(by_look[look])])
+	# FIX.797 step 4, one kind for a place (SpaceKind.of()): no space a hand's family or its own name calls a village or a town is drawn
+	# as a house or a hut, unless the hand's own icon says so: the hand's icon is the top rung and wins over its family (the user,
+	# 2026-12-05: "Keep mine, i guess.")
+	var housed: PackedStringArray = []
+	for id: StringName in SpaceNesting.space_ids(layout):
+		var record: Dictionary = layout.space(id)
+		if str(record.get("icon_rung", "")) == "hand":
+			continue
+		var said: bool = (record.get("hand", {}) as Dictionary).get("family", "") in ["village", "town"] \
+			or not SpaceKind.named_icon(str(record.get("name", ""))).is_empty()
+		if said and str(record.get("icon", "")) in SpaceKind.NAMED_OVER:
+			housed.append("%s \"%s\" (%s by %s)" % [id, record.get("name", ""), record.get("icon", ""), record.get("icon_rung", "")])
+	check(housed.is_empty(), "No village or town is drawn as a house or a hut (FIX.797 step 4): %s" % [housed])
 	check(wrong.is_empty(), "Every Meshy entrance on the map is where its look belongs: %s" % [wrong])
 	# (The Barracks, the Dark Tower over the Grey Mountains road, was the one dark keep until FIX.628, 2026-11-25: its words make it a grey
 	# stone watchtower; no tower of the map need take the dark keep, so no check asks for one. Where one does, `wrong` holds its footprint.)
@@ -432,7 +451,7 @@ func cosy_homes() -> void:
 
 ## On the real map, the hobbits' homes outside the Shire the user pointed out (2026-10-07: drawn as mounds of rock):
 ## Tidy Hobbit Hole in Bree (117659, off the Tranquil Grassy Park, 117087) and Cosy Smial in Archet (118124, off the
-## Wishing Well, 117736, in Archet's miniature). Each is a home (Smial.is_home()) and no Shire smial, an instance by
+## Wishing Well, 117736, in Archet's miniature). Each is a home (Settlements.is_home()) and no Shire smial, an instance by
 ## hand on grass; stood at its anchor, its rooms are not drawn and no rock stands over them: a small cosy hobbit-hole
 ## model stands on its square, the same in every build, its door towards the anchor, at the scale of the frame it
 ## stands in (Archet's miniature's) and on the anchor's ground.
@@ -448,7 +467,7 @@ func homes_outside(map: MapCatalogue) -> void:
 			continue
 		var members: Array[String] = SpaceNesting.members_of(layout, id)
 		check(room in members and str(layout.front_way(id).get("room", "")) == anchor, "%s is of %s, entered from %s: %s, %s" % [case[3], id, anchor, members, layout.front_way(id).get("room")])
-		check(Smial.is_home(map, app.overlay, members) and not Settlements.is_smial(map, app.overlay, members),
+		check(Settlements.is_home(map, app.overlay, members) and not Settlements.is_smial(map, app.overlay, members),
 			"%s is a hobbit's home outside the Shire (%s)" % [case[3], Settlements.region_around(map, app.overlay, members)])
 		check(str(record.get("display", "")) == "portal" and SpaceEntries.front_stair(record).is_empty() and str(record.get("icon", "")) in ["house", "hut"],
 			"and an instance entered through its model: %s by %s, icon %s, way '%s'" % [record.get("display"), record.get("display_by"), record.get("icon"), SpaceEntries.front_stair(record)])
@@ -499,7 +518,7 @@ class MapHolder extends Node3D:
 
 ## On the real map, a hobbit-hole model stands only for a hobbit's house: every house and hut drawn as its model, built
 ## as the window builds it, has one only where Settlements.is_smial() holds (the Shire only), or, a small one, where
-## Smial.is_home() does (a home named a hobbit hole or a smial outside the Shire: homes_outside()); the same one when
+## Settlements.is_home() does (a home named a hobbit hole or a smial outside the Shire: homes_outside()); the same one when
 ## built again; at least one in the Shire does.
 func shire_holes(map: MapCatalogue) -> void:
 	var holder := MapHolder.new()
@@ -537,7 +556,7 @@ func shire_holes(map: MapCatalogue) -> void:
 ## The lighthouses of the Grey Havens, Harlond's and Forlond's, stand as the elven lighthouse's model file (their
 ## `model`, PortalIcon.build_model()), on a cell's footprint and as tall as a lighthouse, not as the round tower.
 func lighthouses(map: MapCatalogue) -> void:
-	for id: StringName in [space_holding(map.layout, "fp:f7b5ab51fdb1"), space_holding(map.layout, "mume:8271050")]:
+	for id: StringName in [space_holding(map.layout, "mm:1648"), space_holding(map.layout, "mume:8271050")]:
 		var record: Dictionary = map.layout.space(id)
 		check(str(record.get("model", "")) == "res://assets/town/meshy-elven/Elven_Lighthouse.glb" and record.get("display", "") == "portal",
 			"The lighthouse %s is drawn as the elven lighthouse: %s, %s" % [id, record.get("model"), record.get("display")])

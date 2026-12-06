@@ -259,7 +259,7 @@ func ceilings_near() -> Dictionary[String, bool]:
 	if window.catalogue == null or not window.catalogue.rooms.has(window.current):
 		return near
 	for direction: String in ["north", "east", "south", "west", "up", "down"]:
-		for target: String in window.catalogue.targets(window.current, direction):
+		for target: String in ExitRule.of_room(window.catalogue.rooms, window.current, direction):
 			near[target] = true
 	return near
 
@@ -487,4 +487,4 @@ static func show_ceilings(window: MapWindow, roof: MapRoof, inside: bool) -> voi
 	for id: String in roof.rooms:
 		var view: MapRoomView = window.views.get(id) as MapRoomView if window != null else null
 		if view != null:
-			view.set_ceiling(window.ceilings_shown() and inside and not roof.house_inside)     # the model is its ceiling (ADR 0093)
+			view.set_ceiling(window.ceilings_shown() and inside and not roof.keeps_inside)

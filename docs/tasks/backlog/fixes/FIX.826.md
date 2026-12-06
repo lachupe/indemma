@@ -1,14 +1,13 @@
 ---
 id: "FIX.826"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "906d10c92585 2026-12-03"
-stage: "shots"
-stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "fa86f0f1d26a 2026-12-04 test_play_no_core_dump.py"
 ---
 
 # FIX.826 — A crashed game closes at once: no core dump for the play game (ulimit -c 0 in the launcher and run.sh's play path)
@@ -39,3 +38,7 @@ Implemented: none
 Validation: none
 Next action: after the network crash guards
 Blockers / unverified: none
+
+## Proof (2026-12-04, verify backlog)
+
+The landing commit 906d10c92 added the test that holds the rule: tests/test_play_no_core_dump.py.

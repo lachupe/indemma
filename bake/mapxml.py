@@ -1,4 +1,3 @@
-"""The MMapper XML map (moved verbatim from tools/world_bake.py; world_bake re-exports read_map and default_map)."""
 from __future__ import annotations
 
 import os
@@ -9,8 +8,6 @@ from bake.common import PROJECT
 
 
 class MapExit(NamedTuple):
-    """One exit of a room: its direction word, the texts of its <to>, <exitflag> and <doorflag> children (raw, None when empty)
-    and the door's name."""
     dir: str | None
     to: tuple
     flags: tuple
@@ -19,7 +16,6 @@ class MapExit(NamedTuple):
 
 
 class MapRoom(NamedTuple):
-    """One <room> of the map, every field as the file has it (strings, '' when absent; flag lists raw)."""
     id: str
     name: str
     server: str
@@ -42,8 +38,6 @@ class MapRoom(NamedTuple):
 
 
 class MapRooms:
-    """The rooms of one MMapper XML map, in file order, parsed once per process (rooms_of(path)). Iterating gives MapRoom;
-    each tool shapes its own view from them and never opens the XML itself (tests/test_mapxml.py forbids that)."""
 
     def __init__(self, rooms):
         self.rooms = tuple(rooms)
@@ -55,24 +49,19 @@ class MapRooms:
         return len(self.rooms)
 
 
-def _parse(path):
+def _views(seed):
     rooms = []
-    for _, element in ET.iterparse(path):
-        if element.tag != "room":
-            continue
-        coord = element.find("coord")
-        text = element.findtext
-        exits = tuple(
-            MapExit(e.get("dir"), tuple(t.text for t in e.findall("to")), tuple(f.text for f in e.findall("exitflag")),
-                    tuple(f.text for f in e.findall("doorflag")), e.get("doorname"))
-            for e in element.findall("exit"))
+    for r in seed.rooms:
+        text = {}
+        for tag, value in r.fields():
+            text.setdefault(tag, value)
+        x, y, z = r.coord()
+        exits = tuple(MapExit(e.dir, tuple(e.to), tuple(e.flags), tuple(e.door_flags), e.door_name) for e in r.exits)
         rooms.append(MapRoom(
-            element.get("id"), element.get("name") or "", element.get("server_id") or "", text("terrain") or "",
-            int(coord.get("x")), int(coord.get("y")), int(coord.get("z")), text("area") or "",
-            text("description") or "", text("contents") or "", text("note") or "", text("light") or "",
-            text("align") or "", text("portable") or "", text("ridable") or "", text("sundeath") or "",
-            tuple(f.text for f in element.findall("loadflag")), tuple(f.text for f in element.findall("mobflag")), exits))
-        element.clear()
+            str(r.id), r.first("name", ""), r.server, text.get("terrain", ""), x, y, z, text.get("area", ""),
+            text.get("description", ""), text.get("contents", ""), text.get("note", ""), text.get("light", ""),
+            text.get("align", ""), text.get("portable", ""), text.get("ridable", ""), text.get("sundeath", ""),
+            tuple(r.all("loadflag")), tuple(r.all("mobflag")), exits))
     return MapRooms(rooms)
 
 
@@ -80,19 +69,15 @@ _PARSED = {}
 
 
 def rooms_of(path):
-    """The MapRooms of `path`, parsed on the first call and kept for the process (keyed by file, size and mtime)."""
-    path = os.fspath(path)
-    stat = os.stat(path)
-    key = (os.path.realpath(path), stat.st_size, stat.st_mtime_ns)
-    if key not in _PARSED:
+    from bake import map_seed
+    seed = map_seed.read_cached(path)
+    if _PARSED.get("seed") is not seed:
         _PARSED.clear()
-        _PARSED[key] = _parse(path)
-    return _PARSED[key]
+        _PARSED["seed"], _PARSED["rooms"] = seed, _views(seed)
+    return _PARSED["rooms"]
 
 
 def hidden_ways(rooms):
-    """{(room id, direction)} of the HIDDEN ways among MapRooms `rooms`: an exit flagged HIDDEN (exit or door flag), and the way back of it, since
-    the map often flags only one face (the crack: 8438 north, not 8439 south). The one reading of "this way is hidden" for the gems' rules."""
     from bake import vocab
     back = vocab.opposite(6)
     rooms = list(rooms)
@@ -111,8 +96,6 @@ def hidden_ways(rooms):
 
 
 def read_map(path):
-    """Every room of an MMapper XML map: name, terrain, cell, area, exits, its HIDDEN ways' directions (hidden_ways()) and description (the
-    bake's view)."""
     parsed = rooms_of(path)
     hidden = {}
     for room, direction in hidden_ways(parsed):
@@ -123,8 +106,37 @@ def read_map(path):
         "desc": r.desc, "sundeath": r.sundeath, "loadflags": list(r.loadflags)} for r in parsed}
 
 
+RAW_TEXT = ("area", "terrain", "description", "contents", "note")
+
+
+def raw_rooms(path):
+    from bake import map_seed
+    rooms, exits = {}, {}
+    for r in map_seed.read_cached(path).rooms:
+        row = {"map_id": r.id, "server_id": r.server, "name": r.first("name", "")}
+        more = {}
+        for tag, value in r.items:
+            if tag in ("id", "name"):
+                continue
+            if tag == "fingerprint":
+                row["@" + tag] = value
+            elif tag == "coord":
+                row["x"], row["y"], row["z"] = r.coord()
+            elif tag == "exit":
+                continue
+            elif tag in RAW_TEXT and tag not in row:
+                row[tag] = value
+            else:
+                more.setdefault(tag, []).append(value)
+        if more:
+            row["more"] = more
+        rooms[r.id] = row
+        exits[r.id] = [dict({"dir": e.dir, "to": list(e.to), "flags": list(e.flags), "door_flags": list(e.door_flags),
+                             "door_name": e.door_name}, **({"more": e.fields()} if e.fields() else {})) for e in r.exits]
+    return rooms, exits
+
+
 def read_pandora(path):
-    """The rooms of a Pandora map (a different file than the MMapper export: <room region= x= y= z=>), by Pandora id."""
     rooms = {}
     for _, el in ET.iterparse(path):
         if el.tag != 'room':
@@ -141,7 +153,5 @@ def read_pandora(path):
 
 
 def default_map():
-    """The map ./run.sh loads: MUME_MAP in the environment, else map.conf's default, the store's current map
-    (tools/store_paths.py map_path(), S1)."""
     from bake import paths as store_paths
     return store_paths.map_path()

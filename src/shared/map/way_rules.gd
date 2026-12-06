@@ -98,7 +98,7 @@ static func one_drawer(catalogue: MapCatalogue, overlay: MapOverlay, layout: Map
 			return "arrow"
 	var far: String = RoomWays.far_end(catalogue, id, direction)
 	var back: String = MapPresentation.opposite(direction)
-	if far.is_empty() or not catalogue.rooms.has(far) or not id in catalogue.targets(far, back) or not layout.rooms.has(far) \
+	if far.is_empty() or not catalogue.rooms.has(far) or not id in ExitRule.of_room(catalogue.rooms, far, back) or not layout.rooms.has(far) \
 			or not layout.rooms.has(id) or layout.frame_of(far) != layout.frame_of(id) or layout.storey_of(far) != layout.storey_of(id):
 		return "own"
 	var theirs: Dictionary = placed_own(catalogue, overlay, far, [back], cache, layout).get(back, {})
@@ -143,9 +143,10 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 	var depths_of: Dictionary = {}
 	for direction: String in directions:
 		var way: Dictionary = RoomWays.way_of(catalogue, overlay, id, direction)
+		var far: String = RoomWays.far_end(catalogue, id, direction)
+		way = aloft_climb(catalogue, overlay, layout, id, direction, far, way)
 		var kind: String = str(way["kind"])
 		var anchor: Dictionary = (RoomLayout.EXITS[direction] as Dictionary).duplicate(true)
-		var far: String = RoomWays.far_end(catalogue, id, direction)
 		var over: bool = stacked(layout, id, far, direction)
 		# A way a hand stood a model on (`way_models`: the ruined catacomb over a way down, RoomWaysBuilder.way_head()) is
 		# drawn in this room as its model.
@@ -184,7 +185,8 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 			if passing:
 				# The piece by the kind of the pair's lower id's end, so that both ends plan the one piece.
 				var pair_kind: String = kind if id == str(planned["lo"]) \
-					else str(RoomWays.way_of(catalogue, overlay, far, MapPresentation.opposite(direction))["kind"])
+					else str(aloft_climb(catalogue, overlay, layout, far, MapPresentation.opposite(direction), id,
+						RoomWays.way_of(catalogue, overlay, far, MapPresentation.opposite(direction)))["kind"])
 				var through: Dictionary = GroundWays.passage(layout, planned, pair_kind, pair_text(catalogue, id, far))
 				landing = passage_landing(layout, through)
 				passing = not is_nan(landing)
@@ -329,6 +331,9 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		if layout != null and layout.ground.land_holds(id):
 			keep = Vector2.ONE * (Grid.SIZE * 0.5 - STAND_EDGE)
 		arrange(result, depths_of, doorways, keep)
+	# FIX.930: a way's piece keeps off the floor of another room drawn over this room's rectangle.
+	if layout != null:
+		clear_of_rooms(layout, id, result, depths_of, doorways)
 	# FIX.795 step 4: a climbed way stands against something, or stands free.
 	if layout != null:
 		lean(catalogue, overlay, layout, id, result, depths_of, doorways, cache)
@@ -729,6 +734,23 @@ static func ground_support(layout: MapLayout, id: String, way: Dictionary) -> Di
 			"normal": [snappedf(away.x, 0.01), snappedf(away.y, 0.01)], "of": "land"}
 	return {}
 
+## A way between a room up a tree (RoomFacts.stands_aloft(): not indoors, not a bridge) and the room under it is climbed: a walked kind (a
+## slope, a flight) the words gave becomes a ladder, unless a hand chose it (ADR 0228 amended by the user, 2026-12-04, "Yes, ladder or rope":
+## 106703 Creaking Boughs, up in the boughs, drew a rock scree slope from the room below's "Along the upward slope", which speaks of that
+## room's own ground). `way` is RoomWays.way_of()'s; the kind it said stays in `said`.
+static func aloft_climb(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout, id: String, direction: String, far: String,
+		way: Dictionary) -> Dictionary:
+	if layout == null or str(way.get("origin", "")) == "hand" or str(way["kind"]) in CLIMBS or str(way["kind"]) in ["water", "winding"]:
+		return way
+	var aloft: String = id if direction == "down" else far
+	if aloft.is_empty() or not catalogue.rooms.has(aloft) or not RoomFacts.stands_aloft(catalogue, overlay, aloft, layout):
+		return way
+	var climbed: Dictionary = way.duplicate()
+	climbed["kind"] = "ladder"
+	climbed["material"] = RoomWays.material_for("ladder", "", RoomWays.terrains_of(catalogue, id, direction))
+	climbed["evidence"] = "%s; climbed, the room up a tree (WayRules.aloft_climb(), ADR 0228)" % str(way.get("evidence", ""))
+	return climbed
+
 ## The pair of rooms of a cave shell on two storeys side by side whose rock holds no passage (a room under the upper room, beside the lower
 ## one: 6831/6860's kind of pair, step 3's leftovers): the lower room's way up a ladder (or the climbed kind the words give) against the side
 ## facing the upper room, through its ceiling (the shell's rule, shell_placed()); the upper room's end its arrow alone (a one-sided exit's
@@ -738,7 +760,7 @@ static func climb_at_side(catalogue: MapCatalogue, overlay: MapOverlay, layout: 
 	var kind: String = str(way["kind"]) if str(way["kind"]) in CLIMBS else "ladder"
 	# The lower end draws; a one-sided exit (no way back from `far`) draws at its own end, whichever.
 	var lower: bool = layout.ground.stand_height(id) <= layout.ground.stand_height(far) \
-		or not id in catalogue.targets(far, MapPresentation.opposite(direction))
+		or not id in ExitRule.of_room(catalogue.rooms, far, MapPresentation.opposite(direction))
 	var placed: Dictionary = shell_placed(catalogue, overlay, layout, id, direction, far, kind, false, doorways, {})
 	if placed.is_empty():
 		return {}
@@ -1096,6 +1118,79 @@ static func arrange(ways: Dictionary, depths_of: Dictionary, doorways: Array[boo
 		moving.merge(candidate, true)
 		moving["stepped"] = slot
 		return
+
+## How far a way's piece may cross another room's rectangle on both axes, in units (tools/vertical_ways_census.py PIECE_CROSS).
+const PIECE_CROSS: float = 0.3
+## How far (cells) a room's rectangle may fall short of another's and still count as drawn inside it (crossed_rooms()).
+const ENCLOSE_SLACK: float = 0.01
+
+## The floor a way's piece takes (RoomLayout.stairwell_rect()) in the plan of the room's frame, in cells (x east, y north): its spot in
+## the room's frame stretched over the room's rectangle (MapLayout.dims_of()), its shape at the room's scale (MapLayout.scale_of()), as
+## the game draws it (bake/way_records.py RoomFrame, piece_box()).
+static func piece_rect(layout: MapLayout, id: String, direction: String, anchor: Dictionary) -> Rect2:
+	var box: Rect2 = RoomLayout.stairwell_rect(direction, anchor)     # x east, y south, units off the room's middle
+	var at: Array = anchor.get("at", [0.0, 0.0])
+	var east: float = float(at[0])
+	var north: float = float(at[1])
+	var dims: Vector2 = layout.dims_of(id)
+	var scale: float = layout.scale_of(id)
+	var spot: Vector2 = layout.centre_of(id) * Grid.SIZE + Vector2(dims.x * east, dims.y * north)
+	var low := Vector2(box.position.x - east, -box.end.y - north) * scale
+	return Rect2((spot + low) / Grid.SIZE, box.size * scale / Grid.SIZE)
+
+## The other rooms of the frame and storey whose rectangle the way's piece crosses by more than PIECE_CROSS on both axes: a room drawn
+## over part of this room's rectangle (inside it, stretched or placed off its cell over it). A room whose rectangle holds this room's whole
+## (this room drawn inside it: room.stand_points) is no neighbour: every piece of this room stands on it. The census's class
+## piece_into_neighbour (tools/vertical_ways_census.py, the same measure).
+static func crossed_rooms(layout: MapLayout, id: String, direction: String, anchor: Dictionary) -> Array[String]:
+	var found: Array[String] = []
+	var piece: Rect2 = piece_rect(layout, id, direction, anchor)
+	var own: Rect2 = layout.rect_of(id)
+	var least: float = PIECE_CROSS / Grid.SIZE
+	for other: String in RectIndex.near_point(layout, piece.get_center(), maxf(piece.size.x, piece.size.y) + 1.0, layout.frame_of(id),
+			layout.storey_of(id)):
+		if other == id or layout.rect_of(other).grow(ENCLOSE_SLACK).encloses(own):
+			continue
+		var shared: Rect2 = piece.intersection(layout.rect_of(other))
+		if shared.size.x > least and shared.size.y > least:
+			found.append(other)
+	return found
+
+## FIX.930: each way of `ways` whose piece crosses another room drawn over this one (crossed_rooms()) steps to the first slot of
+## RoomWays.STEPS where it crosses none, fits the room (RoomWays.fits()) and keeps clear of the room's other way; a hand's, a linked, a
+## shell's, a fitted way down (its plate's spot) and a way over the ground or drawn as its arrow alone keep their place. One that finds
+## no slot keeps its place and says which rooms (`into_rooms`).
+static func clear_of_rooms(layout: MapLayout, id: String, ways: Dictionary, depths_of: Dictionary, doorways: Array[bool]) -> void:
+	for direction: String in ways:
+		var anchor: Dictionary = ways[direction]
+		if not anchor.has("at") or str(anchor.get("placed_by", "")) in ["hand", "linked", "shell"] or shelled(anchor) \
+				or bool(anchor.get("fit_plate", false)) or RoomWays.arrow_only(anchor) or anchor.has("ground_way") or bool(anchor.get("well", false)):
+			continue
+		var crossed: Array[String] = crossed_rooms(layout, id, direction, anchor)
+		if crossed.is_empty():
+			continue
+		var other_direction: String = "down" if direction == "up" else "up"
+		var other_rect := Rect2()
+		if ways.has(other_direction) and (ways[other_direction] as Dictionary).has("at"):
+			other_rect = RoomLayout.stairwell_rect(other_direction, ways[other_direction]).grow(RoomWays.WAY_CLEARANCE)
+		var depths: Array[float] = [0.0, 0.0, 0.0, 0.0]
+		if depths_of.has(direction):
+			depths.assign(depths_of[direction])
+		var moved: bool = false
+		for slot: String in RoomWays.STEPS:
+			var candidate: Dictionary = anchor.duplicate()
+			candidate.merge(RoomWays.place_in_slot(str(anchor.get("way", "")), direction, slot, depths, doorways), true)
+			var rect: Rect2 = RoomLayout.stairwell_rect(direction, candidate)
+			if (other_rect.has_area() and rect.intersects(other_rect)) or not RoomWays.fits(rect, depths) \
+					or not crossed_rooms(layout, id, direction, candidate).is_empty():
+				continue
+			anchor.merge(candidate, true)
+			anchor["stepped"] = slot
+			anchor["clear_of"] = crossed
+			moved = true
+			break
+		if not moved:
+			anchor["into_rooms"] = crossed
 
 ## A way's place in a north corner (`corner`, a slot of RoomWays.SLOTS) moved south along that corner's side wall until
 ## it is clear of `other_rect`, the room's other way with its clearance: `moving` with the new place, or {} where the

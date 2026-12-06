@@ -1,11 +1,14 @@
 ---
 id: "FIX.879"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "91a2d3c27842 2026-12-05"
+stage: "shots"
+stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.879 — Ways trial 6 weak views: pale square on a deck (pair-down), eyes inside the hill (land-hole-up), no clear opening in dark shell holes
@@ -47,6 +50,12 @@ Not faults:
 - The open trapdoor lids standing up (bm-shell, hewn, land-trapdoor views) are @doors open.
 - 105508's boulders are the FIX.878 class: a hole on a peeled built plate, plate_fit nowhere.
 - 10037: the way up ends in a hill; the eyes see the hill.
+
+### The user's decisions, 2026-12-04 (relayed by the coordinator)
+- A (stairs over a black pit): "Cut real holes (Recommended)": the land cuts holes at the near rooms' way openings as
+  CaveShellDraw.cut_holes() does, and WayBuilder.throat()'s painting is deleted; its own slice with a package bake, after FIX.905
+  (ADR 0247).
+- B, the tree deck's way down: "Yes, ladder or rope (Recommended)": ADR 0228 amended, a ladder or a rope beside the deck.
 
 ## Handoff / resume
 

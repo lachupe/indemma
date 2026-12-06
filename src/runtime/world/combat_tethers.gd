@@ -56,7 +56,7 @@ static func sync_pairs(dir: CombatDirector) -> void:
 		tether.mesh = MeshInstance3D.new()
 		tether.mesh.name = "Pair" + key.replace(":", "_").replace("-", "p")
 		tether.mesh.mesh = dir._pair_strip
-		tether.mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(tether.mesh)
 		tether.mesh.visible = false
 		dir.add_child(tether.mesh)
 		dress_pair(dir, tether, wanted[key])

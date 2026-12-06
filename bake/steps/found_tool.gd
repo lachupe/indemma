@@ -109,6 +109,8 @@ const FLAGS_TAKEN: Array[String] = ["--map=", "--found=", "--spaces=", "--layers
 	"--rule=", "--flag=", "--why=", "--out=", "--since=", "--commits=", "--facts=", "--census=", "--people="]
 const SWITCHES: Array[String] = ["--json", "--all", "--unflagged", "--scores", "--dry-run"]
 
+## The found file the tool reads and writes. Its keys are bound as a load reads it (FIX.941): OverlayIO.key_source(found_path),
+## the shipped found.json SHIPPED, a test's own found file OWN; every binding of the tool's keys asks it.
 var found_path: String = FoundLayer.PATH
 var spaces_path: String = MapOverlay.SPACES
 var layer_paths: Array[String] = []
@@ -228,14 +230,14 @@ func say(line: String) -> void:
 ## once a tool (a refresh's run, bake-input and status share the parse): a later call for the same file takes a sibling
 ## of that catalogue (MapCatalogue.sibling(), a layout of its own over the same rooms), the layers read again.
 func load_map(map_path: String) -> String:
-	if map_path.is_empty() or not FileAccess.file_exists(map_path):
+	if map_path.is_empty() or not MapSeed.is_seed(map_path):
 		return "found needs --map=<the MMapper XML map>%s" % ("" if map_path.is_empty() else "; not found: " + map_path)
 	if _parsed != null and _parsed_path == map_path:
 		catalogue = _parsed.sibling()
 	else:
 		var started: int = Time.get_ticks_msec()
 		catalogue = MapCatalogue.new()
-		if not catalogue.load_xml(map_path):
+		if not catalogue.load_map(map_path):
 			return catalogue.error
 		_parsed = catalogue
 		_parsed_path = map_path
@@ -274,7 +276,7 @@ func written_layers() -> Dictionary:
 
 ## A space's id as a file writes it, from any form a file or the rules have it in.
 func portable_id(id: String) -> String:
-	return OverlayKeys.portable_space_id(SpaceIds.bound_space_id(id, catalogue), catalogue)
+	return OverlayKeys.portable_space_id(SpaceIds.bound_space_id(id, catalogue, OverlayIO.key_source(found_path)), catalogue)
 
 func key(id: String) -> String:
 	return OverlayKeys.stable_key(catalogue, id)
@@ -366,12 +368,12 @@ func run(map_path: String, steps: String = STEPS) -> Dictionary:
 	# What the placement answers (the `land` verb) read of the layers: every statement, kept here as `layers.placements`
 	# for `refresh`, which finds the folder found.json was made from by it. No land is read by a run.
 	layers_said["placements"] = FoundLayer.placement_inputs(overlay.data)
-	next["found"] = FoundLayer.header(catalogue, {"tool": TOOL, "rules": RulesHash.stamp(catalogue.rule_settings),
+	next["found"] = FoundLayer.header({"tool": TOOL, "rules": RulesHash.stamp(catalogue.rule_settings),
 		"layers": layers_said, "steps": steps})
 	var moves_ms: int = Time.get_ticks_msec() - moves_started
 	census = census_of(next, matched)
 	var made: Variant = (next["found"] as Dictionary).get("made")
-	next["found"] = FoundLayer.header(catalogue, {"tool": TOOL, "rules": RulesHash.stamp(catalogue.rule_settings),
+	next["found"] = FoundLayer.header({"tool": TOOL, "rules": RulesHash.stamp(catalogue.rule_settings),
 		"layers": layers_said, "steps": steps, "census": census, "made": made})
 	var invalid: String = FoundLayer.validate(JsonFile.whole_numbers(next))
 	if not invalid.is_empty():
@@ -393,7 +395,7 @@ func run(map_path: String, steps: String = STEPS) -> Dictionary:
 		# kind of fact (FIX.816's masonry and chamber) reached found.json only with an unrelated accept, and the bake stopped on its
 		# absence ("holds no facts.masonry") after a run that had computed it.
 		if str(was.get("rules", "")) != str(now.get("rules", "")) or not OverlayIO.same(was.get("layers"), now.get("layers")) \
-				or not OverlayIO.same(was.get("map"), now.get("map")) or not OverlayIO.same(stored.get("facts"), next["facts"]):
+				or was.has("map") or not OverlayIO.same(stored.get("facts"), next["facts"]):
 			var kept: Dictionary = stored.duplicate(true)
 			kept["found"] = now.duplicate(true)
 			kept["facts"] = (next["facts"] as Dictionary).duplicate(true)
@@ -471,7 +473,7 @@ func carry_numbers(spaces: Dictionary, stored: Dictionary, layers: Dictionary) -
 		else:
 			highest += 1
 			spaces[id]["number"] = highest
-		numbers[StringName(SpaceIds.bound_space_id(str(id), catalogue))] = int(spaces[id]["number"])
+		numbers[StringName(SpaceIds.bound_space_id(str(id), catalogue, OverlayIO.key_source(found_path)))] = int(spaces[id]["number"])
 
 ## The name a new find's id is minted from again where its own is taken (SpaceIds.mint()): the rules' (SpaceRules
 ## .emit() makes one up where they find none).
@@ -720,11 +722,11 @@ func land_search(next: Dictionary) -> LayoutPipeline.LayoutResult:
 ## placements searched (`search`) or read from `answers`, a found_land file as FoundLayer.land_file() makes it (the `land` check).
 func lay_out_from(next: Dictionary, land: bool, search: bool, answers: Dictionary = {}) -> LayoutPipeline.LayoutResult:
 	var found: Dictionary = JSON.parse_string(FoundLayer.layout(next))
-	OverlayKeys.bind_found(found, catalogue)
+	OverlayKeys.bind_found(found, catalogue, null, OverlayIO.key_source(found_path))
 	var kept: Dictionary = overlay.found
 	var kept_land: Dictionary = overlay.found_land
 	overlay.found = found
-	overlay.found_land = FoundLayer.bound_land(answers, catalogue) if not answers.is_empty() else {}
+	overlay.found_land = FoundLayer.bound_land(answers, catalogue, OverlayIO.key_source(found_path)) if not answers.is_empty() else {}
 	var laid: LayoutPipeline.LayoutResult = lay_out(true, true, null, land, search)
 	overlay.found = kept
 	overlay.found_land = kept_land
@@ -738,10 +740,10 @@ func lay_out_from(next: Dictionary, land: bool, search: bool, answers: Dictionar
 ## SpaceRulesLoad.derive() adopting its ids) does: the reference stood otherwise than the stored form in every such place,
 ## and the answers the file kept for them were not the load's. One matching, this run's, for the file and the reference.
 func matched_rules(matched: Dictionary) -> SpaceRules:
-	var rename: Callable = FoundLayer.renamer(matched, portable_id, func(id: String) -> String: return SpaceIds.bound_space_id(id, catalogue))
+	var rename: Callable = FoundLayer.renamer(matched, portable_id, func(id: String) -> String: return SpaceIds.bound_space_id(id, catalogue, OverlayIO.key_source(found_path)))
 	var families: Dictionary = {}
 	for id: Variant in matched.get("families", {}):
-		families[SpaceIds.bound_space_id(str(id), catalogue)] = matched["families"][id]
+		families[SpaceIds.bound_space_id(str(id), catalogue, OverlayIO.key_source(found_path))] = matched["families"][id]
 	var result := SpaceRules.new(null, null)
 	# Each under the frame the file keeps for it (kept_frames()): the numbers are stored once, for the file and the
 	# reference alike.
@@ -944,13 +946,13 @@ static func moves_census(found: Dictionary) -> Dictionary:
 ## matched id. One line a difference.
 func migration_check(next: Dictionary, matched: Dictionary, today: Dictionary) -> Array[String]:
 	var found: Dictionary = JSON.parse_string(FoundLayer.layout(next))
-	OverlayKeys.bind_found(found, catalogue)
+	OverlayKeys.bind_found(found, catalogue, null, OverlayIO.key_source(found_path))
 	var back: SpaceRules = SpaceRulesLoad.as_rules(found, catalogue)
 	var differences: Array[String] = []
 	var ids: Dictionary = matched.get("ids", {})
 	var memory: Dictionary = {}
 	for id: StringName in rules.entries:
-		memory[id] = StringName(SpaceIds.bound_space_id(str(ids.get(today[str(id)], today[str(id)])), catalogue))
+		memory[id] = StringName(SpaceIds.bound_space_id(str(ids.get(today[str(id)], today[str(id)])), catalogue, OverlayIO.key_source(found_path)))
 	if back.entries.size() != rules.entries.size():
 		differences.append("%d spaces read back, the rules found %d" % [back.entries.size(), rules.entries.size()])
 	for id: StringName in rules.entries:
@@ -1141,7 +1143,7 @@ func decide(verb: String, words: PackedStringArray, options: Dictionary) -> Dict
 ## `land`: see the header. The placement answers searched on the bake folder's land from found.json's spaces and moves, checked
 ## against their stored form, written as found_land.json into that folder. found.json is read, never written.
 func land(map_path: String) -> Dictionary:
-	if map_path.is_empty() or not FileAccess.file_exists(map_path):
+	if map_path.is_empty() or not MapSeed.is_seed(map_path):
 		return failure("found land needs --map=<the MMapper XML map>%s" % ("" if map_path.is_empty() else "; not found: " + map_path))
 	var errors: Array[String] = []
 	var stored: Dictionary = FoundLayer.read(found_path, errors)
@@ -1154,9 +1156,6 @@ func land(map_path: String) -> Dictionary:
 	var error: String = load_map(map_path)
 	if not error.is_empty():
 		return failure(error)
-	var state: Dictionary = FoundLayer.check(stored, catalogue)
-	if state["state"] == "other map":
-		return refusal("found land: %s was made from another map (%s)." % [found_path, state["why"]])
 	if land_holder() == null:
 		return refusal("found land: no baked land for this map in %s (world.json missing or made for another map)" % land_dir)
 	var searched: LayoutPipeline.LayoutResult = land_search(stored)
@@ -1167,7 +1166,7 @@ func land(map_path: String) -> Dictionary:
 	for id: Variant in answers.keys():
 		if not (stored.get("spaces", {}) as Dictionary).has(id):
 			answers.erase(id)
-	var file: Dictionary = FoundLayer.land_file(answers, FoundLayer.placement_inputs(overlay.data), land_stamp(), str(catalogue.source_hash))
+	var file: Dictionary = FoundLayer.land_file(answers, FoundLayer.placement_inputs(overlay.data), land_stamp())
 	var differences: Array[String] = land_check(stored, searched, file)
 	if not differences.is_empty():
 		var shown: Array[String] = differences.slice(0, CHECK_LINES)
@@ -1216,9 +1215,8 @@ func bake_stack() -> Array[String]:
 
 ## The map laid out as a load lays it out for the bake (bake_stack(): found.json and the shipped layers, none edited;
 ## the story off: the bake's input is the layers' storeys, never the last bake's choice, circular otherwise), committed.
-## On the map this tool already parsed (load_map(): a refresh's run lays it out several times before) and the land it
-## already read (land_holder()), by LayoutPipeline.relayout(), the pipeline layout_pipeline_smoke holds to load():
-## found_fresh_smoke holds this answer to one of a fresh load.
+## On the map this tool already parsed (load_map(): a refresh's run lays it out several times before), on no land, by
+## LayoutPipeline.relayout(), the pipeline layout_pipeline_smoke holds to load(). Called inside without_world().
 func bake_layout(map_path: String) -> LayoutPipeline.LayoutResult:
 	var failed := LayoutPipeline.LayoutResult.new()
 	var error: String = load_map(map_path)
@@ -1235,16 +1233,44 @@ func bake_layout(map_path: String) -> LayoutPipeline.LayoutResult:
 	var options := LayoutPipeline.Options.new()
 	options.check_edits = false
 	options.apply_story = false
-	options.share_from = land_holder()
-	options.surface = _surface
 	var laid: LayoutPipeline.LayoutResult = LayoutPipeline.relayout(catalogue, layers, options)
 	if laid.error.is_empty():
 		LayoutPipeline.commit(laid)
 	return laid
 
+## found.json's `bake` section as the map, the layers and the rules give it now (bake_layout(), BakeAnswer.of()), over no bake
+## (without_world()); {} where the map does not lay out.
+func bake_answer(map_path: String) -> Dictionary:
+	return without_world(func() -> Dictionary:
+		var laid: LayoutPipeline.LayoutResult = bake_layout(map_path)
+		return BakeAnswer.of(laid, map_path) if laid.error.is_empty() else {})
+
+## `work` run over an empty bake folder with the story off: found's bake input is the map, the layers and the rules, and no file of
+## data/world or of a trial bake changes it (Fable's decision, 2026-12-06: found.json's `bake` was made over the last bake's ways and
+## land, and every bake that moved a way staled it).
+static func without_world(work: Callable) -> Variant:
+	var kept: Dictionary = {}
+	for name: String in [BakeFolder.WORLD_FINE_ENV, BakeFolder.HEIGHTS_ENV]:
+		kept[name] = OS.get_environment(name)
+	var none: String = OS.get_user_data_dir().path_join("found-no-world-%d" % OS.get_process_id())
+	DirAccess.make_dir_recursive_absolute(none)
+	OS.set_environment(BakeFolder.WORLD_FINE_ENV, none)
+	OS.set_environment(BakeFolder.HEIGHTS_ENV, "off")
+	var result: Variant = work.call()
+	for name: String in kept:
+		if str(kept[name]).is_empty():
+			OS.unset_environment(name)
+		else:
+			OS.set_environment(name, str(kept[name]))
+	DirAccess.remove_absolute(none)
+	return result
+
 ## `bake-input`: see the header. The answer's text is the file's bytes when --out is given.
 func bake_input(map_path: String, out: String, facts: String = "", census_file: String = "") -> Dictionary:
-	if map_path.is_empty() or not FileAccess.file_exists(map_path):
+	return without_world(_bake_input.bind(map_path, out, facts, census_file))
+
+func _bake_input(map_path: String, out: String, facts: String, census_file: String) -> Dictionary:
+	if map_path.is_empty() or not MapSeed.is_seed(map_path):
 		return failure("found bake-input needs --map=<the MMapper XML map>%s" % ("" if map_path.is_empty() else "; not found: " + map_path))
 	var errors: Array[String] = []
 	var stored: Dictionary = FoundLayer.read(found_path, errors)
@@ -1258,9 +1284,6 @@ func bake_input(map_path: String, out: String, facts: String = "", census_file: 
 	if not laid.error.is_empty():
 		return refusal("found bake-input could not lay the map out: " + laid.error)
 	say("found bake-input: laid out as a load lays it out in %.1f s" % ((Time.get_ticks_msec() - started) / 1000.0))
-	var state: Dictionary = FoundLayer.check(stored, laid.catalogue)
-	if state["state"] == "other map":
-		return refusal("found bake-input: %s was made from another map (%s)." % [found_path, state["why"]])
 	var made: String = bake_facts(laid, map_path, facts, census_file)
 	if not made.is_empty():
 		return refusal(made)
@@ -1334,17 +1357,15 @@ func status(map_path: String) -> Dictionary:
 		code = REFUSED
 	else:
 		var top: Dictionary = found["found"]
-		var map: Dictionary = top.get("map", {}) if top.get("map") is Dictionary else {}
-		lines.append("%s: made %s by tool %s, steps %s, from %s (%s, %s rooms); %d spaces, %d skies, %d retired, %d held" % [
-			found_path, top.get("made", "?"), top.get("tool", "?"), top.get("steps", "?"), map.get("file", "?"),
-			str(map.get("sha256", "")).left(12), map.get("rooms", "?"), (found.get("spaces", {}) as Dictionary).size(),
+		lines.append("%s: made %s by tool %s, steps %s; %d spaces, %d skies, %d retired, %d held" % [
+			found_path, top.get("made", "?"), top.get("tool", "?"), top.get("steps", "?"), (found.get("spaces", {}) as Dictionary).size(),
 			((found.get("facts", {}) as Dictionary).get("sky", {}) as Dictionary).size(), (found.get("retired", []) as Array).size(),
 			(found.get("held", {}) as Dictionary).size()])
 		if not map_path.is_empty():
 			var error: String = load_map(map_path)
 			if not error.is_empty():
 				return failure(error)
-			var state: Dictionary = FoundLayer.check(found, catalogue, RulesHash.stamp(catalogue.rule_settings))
+			var state: Dictionary = FoundLayer.check(found, RulesHash.stamp(catalogue.rule_settings))
 			var inputs: String = SpaceRulesLoad.fingerprint(overlay)
 			var made_with: String = str((top.get("layers", {}) as Dictionary).get("rule_inputs", "")) if top.get("layers") is Dictionary else ""
 			lines.append("against %s: %s%s" % [map_path, state["state"], "" if str(state["why"]).is_empty() else " (%s)" % state["why"]])
@@ -1652,7 +1673,7 @@ func layer_change(layer: String, section: String, entry_key: String, was: Varian
 
 ## A room's key as found.json writes it, from any form a layer has it in; "" for a room the map does not have.
 func room_key(written: String) -> String:
-	var bound: String = OverlayKeys.found_room(written, catalogue)
+	var bound: String = OverlayKeys.found_room(written, catalogue, OverlayIO.key_source(found_path))
 	return key(bound) if catalogue.rooms.has(bound) else ""
 
 static func changes_summary(changes: Array[Dictionary]) -> String:
@@ -1853,7 +1874,7 @@ const NO_CELL: Vector2i = Vector2i(-999999, -999999)
 
 ## Where a room (by key) stands on MMapper's grid, east and north; NO_CELL for one the map does not have.
 func grid_cell(room: String) -> Vector2i:
-	var id: String = OverlayKeys.found_room(room, catalogue)
+	var id: String = OverlayKeys.found_room(room, catalogue, OverlayIO.key_source(found_path))
 	if not catalogue.rooms.has(id) or not (catalogue.rooms[id] as Dictionary).has("map_position_enu"):
 		return NO_CELL
 	var at: Array = catalogue.rooms[id]["map_position_enu"]

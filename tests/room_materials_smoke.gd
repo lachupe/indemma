@@ -94,6 +94,7 @@ func seed_floors(name: String, records: Dictionary) -> String:
 	var file := FileAccess.open(folder.path_join(RoomFloors.FILE), FileAccess.WRITE)
 	file.store_string(JSON.stringify({"rooms": records}))
 	file.close()
+	write_twin(folder.path_join(RoomFloors.FILE))
 	var before: String = OS.get_environment(BakeFolder.WORLD_FINE_ENV)
 	OS.set_environment(BakeFolder.WORLD_FINE_ENV, folder)
 	return before
@@ -125,14 +126,15 @@ func check_models() -> void:
 		var source := mesh.surface_get_material(0) as StandardMaterial3D
 		check(source != null and source.albedo_texture != null, "with a texture of its own")
 	check(WallPieces.mesh("wall", MaterialRule.TIMBER) != WallPieces.mesh("wall_detail", MaterialRule.TIMBER), "The braced wall is another model than the plain one")
-	# The doorway: nothing of it inside the kit arch's clear opening (2.70 wide, 3.41 high), through the wall's depth.
+	# The doorway: nothing of it inside its opening (WayOpening, measured on the model: FIX.922), through the wall's depth.
 	var gate: Mesh = WallPieces.mesh("gate", MaterialRule.TIMBER)
+	var clear: Vector3 = WayOpening.clear("look/timber/gate")
 	var inside: int = 0
 	for surface: int in range(gate.get_surface_count()):
 		for vertex: Vector3 in gate.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
-			if absf(vertex.x) < CaveKit.GATE_CLEAR_HALF - 0.01 and vertex.y < CaveKit.GATE_CLEAR_TOP - 0.01:
+			if absf(vertex.x) < clear.x - 0.06 and vertex.y < clear.y - 0.06:
 				inside += 1
-	check(inside == 0, "The timber doorway leaves the arch's opening clear: %d vertices inside %.2f x %.2f" % [inside, 2.0 * CaveKit.GATE_CLEAR_HALF, CaveKit.GATE_CLEAR_TOP])
+	check(clear.x > 0.5 and inside == 0, "The timber doorway leaves its opening clear: %d vertices inside %.2f x %.2f" % [inside, 2.0 * clear.x, clear.y])
 
 ## The earth wall is lighter and darker in patches, not quad by quad: where four quads of its face meet, their shades
 ## are near each other. Shaded by each quad's index, every quad was the other shade of its neighbours, a checkerboard

@@ -8,7 +8,9 @@ The level of a space (the answer's `levels`, bake/steps/bake_answer.gd):
   "cells" and a "room" space with no front room floor: the median of its rooms' floors less their offsets, over those on its ground
            (the land under them: the game's old settle_on_land());
   "none"   a space nested in another is one with its outermost space: the answer names that one (a room's `space`).
-Every room of it STANDS at level + its offset (the lift the spaces' solve gave it, a hand's raising, the relief inside the front room).
+Every room of it STANDS at level + its offset: its lift (the lift the spaces' solve gave it, a hand's raising: the answer's `lift`) and the
+relief of its space (relief_of(): the ground of the space's front room at the spot it stands at, the answer's `relief_at`, read off THIS bake's
+plane of that room; FIX.914: found.json used to carry the relief the layout read off the previous bake's land, an echo that never settled).
 The land (the planes) follows only the rooms within LIFT_OFF_LAND of their ground (on_ground(): the answer's `lift`, never the offset): a room lifted off it (a perch over its foot, a loft,
 a step up a storey) floats over the land and keeps the plane the solve gave it, as on main -- else its plane raises the land under the
 held rooms beside and under it (the perches' foot sank 4.6, the alley's HILLS 3.3, the built lofts were covered).
@@ -42,10 +44,23 @@ def dug(entry):
 
 def lift_of(entry):
     """How far a room of the answer's `levels` stands off its space's ground: its `lift` (GroundHeight.band_lift(), the number the game's
-    GroundHeight.lifted_off_land() reads), 0 for a room the answer does not name. Not its `offset`, which also holds the relief inside its
-    front room (the land's own height there, not a lift): read as a lift, a relief of 0.28 made the bake call a room lifted the game
-    holds on the land, so the bake never laid the land at its floor and it stood 0.8 over it (FIX.366, Entering a Damp Chamber)."""
+    GroundHeight.lifted_off_land() reads), 0 for a room the answer does not name. Never with the relief inside its front room (relief_of(),
+    the land's own height there, not a lift): read as a lift, a relief of 0.28 made the bake call a room lifted the game holds on the land,
+    so the bake never laid the land at its floor and it stood 0.8 over it (FIX.366, Entering a Damp Chamber)."""
     return float(entry["lift"]) if entry else 0.0
+
+
+def relief_of(info, planes):
+    """The relief a space stands on inside its front room (LayoutPlacement.stand()'s `relief`): the front room's plane of this bake at the
+    space's spot (the answer's `relief_at`, [east, north] in units off the room's middle) less its floor there, 0 for a space the answer
+    gives no spot (not on its ground, or no front room) or whose front room has no plane. `planes` {room: (floor, gx, gy)}, the slopes per
+    unit east and north (tools/room_planes.py plane_row()). The one owner of the relief in the bake (FIX.914): read off the land this bake
+    made, so found.json's `bake` section names only the spot, a function of the map and the hand layers."""
+    spot = (info or {}).get("relief_at")
+    plane = planes.get(str((info or {}).get("front") or ""))
+    if not spot or plane is None:
+        return 0.0
+    return float(plane[1]) * float(spot[0]) + float(plane[2]) * float(spot[1])
 
 
 def on_ground(entry):
@@ -63,7 +78,8 @@ def lifted_off(entry):
 
 
 def miniature_levels(levels, planes, land_rooms=(), steps=None, rects=None):
-    """(floors, space_levels, stands): `levels` the answer's {"rooms": {room: {"space", "offset"}}, "spaces": {space: {"by", "front"}}},
+    """(floors, space_levels, stands): `levels` the answer's {"rooms": {room: {"space", "lift", "storey"}}, "spaces": {space: {"by", "front",
+    "relief_at"}}} (bake/spaces.py spaces_of()), each room's offset its lift and its space's relief (relief_of(), on these planes),
     `planes` {room: (floor, gx, gy)} of the global plane solve. floors: {room: floor} for every room on its space's ground (offset within
     LIFT_OFF_LAND) -- the caller sets the room's plane flat at it; space_levels: {space: level}; stands: {room: level + offset} for every
     room but a land room and one whose stand sinks below its plane (STAND_SINK_TOL) and is not dug(), the floor the room stands at (heights.json `stand`). A land room is in neither (its own floor stands).
@@ -81,13 +97,18 @@ def miniature_levels(levels, planes, land_rooms=(), steps=None, rects=None):
             members.setdefault(entry["space"], []).append(room)
     memo = {}
     land_set = set(land_rooms)
+    relief = {space: relief_of(info, planes) for space, info in spaces.items()}
+
+    def offset(room):
+        entry = rooms[room]
+        return lift_of(entry) + relief.get(entry["space"], 0.0)
 
     def floor_of(room, stack):
         entry = rooms.get(room)
         if entry is not None and entry["space"] in spaces and entry["space"] not in stack:
             level = level_of(entry["space"], stack)
             if level is not None:
-                return level + entry["offset"]
+                return level + offset(room)
         return planes[room][0] if room in planes else None
 
     def level_of(space, stack):
@@ -107,7 +128,7 @@ def miniature_levels(levels, planes, land_rooms=(), steps=None, rects=None):
             # land rooms keep their own floors (FEAT.118): when the space has any on its ground, its level is theirs, so the
             # land under every on-ground room is one height and the props on the built rooms stand on it (Hobbiton Square)
             near = [m for m in near if m in land_set] or near
-            level = float(statistics.median(planes[m][0] - rooms[m]["offset"] - steps.get(m, 0.0) for m in near))
+            level = float(statistics.median(planes[m][0] - offset(m) - steps.get(m, 0.0) for m in near))
         memo[space] = round(level, 4)
         return memo[space]
     floors, space_levels, stands = {}, {}, {}
@@ -117,7 +138,7 @@ def miniature_levels(levels, planes, land_rooms=(), steps=None, rects=None):
         for room in members[space]:
             if room in land_set:
                 continue
-            stand = round(level + rooms[room]["offset"] + steps.get(room, 0.0), 4)
+            stand = round(level + offset(room) + steps.get(room, 0.0), 4)
             if on_ground(rooms[room]):
                 floors[room] = stand
             elif stand < planes[room][0] - STAND_SINK_TOL and not dug(rooms[room]):
@@ -150,11 +171,11 @@ def off_storey_rows(realised, levels, ground_at, held=(), under=None):
     no level and no platform: those drawn on another storey than 0 (118069 High in a Tree, 118070 Tree Top: a space on storey 1 over 118068's
     rope bridge; the canopy and the sides of such a room had none to stand on) and those under the water (`under`, {room: its room of water},
     fine.under_water_of(): 110719 Sunken Wreck under 110683 Shallow Gulf). `realised` {room: (west, south, width, height, storey)}, `levels` the
-    answer's {room: {"space", "offset"}}, `ground_at(east, north)` the land at a place in cells, `held` the rows there are already ({room: row}).
+    answer's {room: {"space", "lift"}}, `ground_at(east, north)` the land at a place in cells, `held` the rows there are already ({room: row}).
     The rows are in the client's terms (GroundHeight.baked_floor()): `floor` and `level` the ground of the space under the room's middle (under the
     water: its room of water's floor, which water_verdict.levels() sets to the water's level and moves this row with, `under_water`), `stand` that
-    and the room's offset where it is lifted off it or lies under the water, and `realised_storey` the storeys the client adds on top
-    (drawn_floors() adds them for the side passes)."""
+    and the room's lift where it is lifted off it or lies under the water (lift_of(): the ground is read under the room itself, so no relief of
+    its front room is added, FIX.914), and `realised_storey` the storeys the client adds on top (drawn_floors() adds them for the side passes)."""
     under = under or {}
     rows = {}
     for room, rect in sorted(realised.items(), key=lambda kv: int(kv[0])):
@@ -166,7 +187,7 @@ def off_storey_rows(realised, levels, ground_at, held=(), under=None):
             ground = float(held[host]["floor"])
         else:
             ground = float(ground_at(rect[0] + rect[2] / 2.0, rect[1] + rect[3] / 2.0))
-        offset = float(levels[room]["offset"])
+        offset = lift_of(levels[room])
         row = {"floor": round(ground, 3), "level": round(ground, 4)}
         if storey:
             row["realised_storey"] = storey

@@ -99,7 +99,7 @@ class Record(Fixture):
         names = {story_cache._rel(p) for p in files}
         self.assertFalse(names & set(story_cache.KEY_MACHINERY))
         self.assertIn("bake/story_cache.py", names)
-        self.assertIn("bake/mountain.py", names)                       # a cache a pass may hit: its code counts
+        self.assertIn("bake/arda_cache.py", names)
         self.assertFalse({"surface_bake.py", "planes_faces_stage.py", "bake/surface_bake.py", "bake/water_bake.py", "bake/planes_faces.py"} & names)
 
 

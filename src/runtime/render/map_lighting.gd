@@ -371,6 +371,7 @@ func _ready() -> void:
 	# Game > Graphics…, Shadows (GraphicsSettings; on unless the player turned it off): the sun's only.
 	sun.shadow_enabled = GraphicsSettings.live_shadows()
 	sun.directional_shadow_max_distance = SHADOW_FARTHEST
+	lay_cascades(sun, GraphicsSettings.live_cascades())
 	add_child(sun)
 	rock_sun.name = "RockSun"
 	rock_sun.light_cull_mask = RenderLayers.ROCK_LAYER
@@ -424,6 +425,16 @@ const _WAYS: Array[String] = SkyRule.WAYS
 func set_sun_shadows(on: bool) -> void:
 	sun.shadow_enabled = on
 
+## Game > Graphics…, Shadow cascades (GraphicsSettings.CASCADES_KEY): the sun's shadow split into `count`, from now on.
+func set_sun_cascades(count: int) -> void:
+	lay_cascades(sun, count)
+
+## The one writer of how many cascades a sun's shadow is split into (facts.json row `sun.cascades`): 2 or 4 (any other
+## count reads as GraphicsSettings.CASCADES_DEFAULT).
+static func lay_cascades(light: DirectionalLight3D, count: int) -> void:
+	light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS \
+		if GraphicsSettings.cascades_count(count) == 2 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+
 ## Game > Graphics…, the Lighting rows (FEAT.373), as they stand for this run: at once; none but on Forward+.
 func refresh_lighting() -> void:
 	_ambient_scale = GraphicsSettings.apply_lighting(environment, GraphicsSettings.live_lighting(),
@@ -468,18 +479,14 @@ func on_weather_event(event: Dictionary) -> void:
 	else:
 		distant_strike(side)
 
-## The character has arrived somewhere. The light starts moving towards that room's sky.
-##
-## A step through a door blends; a relocation jumps, because nothing walked anywhere and a
-## fade would only be the map admitting it had been somewhere else.
 func enter(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool = false) -> void:
 	stepped()
-	var wanted: String = RoomSky.OPEN if Settlements.house_inside(catalogue, overlay, [id]) else RoomSky.look_sky_of(catalogue, overlay, id)   # in its own house model (ADR 0093): the day through its openings
+	var one: Array[String] = [id]
+	var wanted: String = RoomSky.OPEN if MapBuildings.keeps_inside(catalogue, overlay, one) else RoomSky.look_sky_of(catalogue, overlay, id)
 	in_instance = catalogue.layout != null and catalogue.rooms.has(id) and catalogue.layout.frame_of(id) != MapLayout.WORLD
 	mouth = mouth_share(catalogue, overlay, id) if wanted == RoomSky.UNDERGROUND else 0.0
 	looking_out = in_instance and overlay != null and overlay.resolve(catalogue, id).get("looks_out", null) is Dictionary
 	outside_seen = sees_outside(wanted, mouth, looking_out, catalogue, overlay, id)
-	# Over a void too on a storey of Durin's Chimney (ChimneyLevels, MAPEDIT.22): its shaft is open under the level.
 	over_void = in_instance and (Storeys.below_shown(catalogue.layout, catalogue.layout.frame_of(id))
 		or not ChimneyLevels.on_storey(catalogue, catalogue.layout.frame_of(id), catalogue.layout.storey_of(id)).is_empty())
 	void_floor = catalogue.layout.ground.stand_height(id) if over_void else 0.0
@@ -502,7 +509,7 @@ static func mouth_share(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 	if own > 0:
 		return minf(MOUTH_SHARE + (own - 1) * 0.1, 0.6)
 	for direction: String in _WAYS:
-		for other: String in catalogue.targets(id, direction):
+		for other: String in ExitRule.of_room(catalogue.rooms, id, direction):
 			if catalogue.rooms.has(other) and other != id and open_mouths(catalogue, overlay, other) > 0:
 				return NEAR_MOUTH_SHARE
 	return 0.0
@@ -517,7 +524,7 @@ static func sees_outside(wanted: String, share: float, looks_out: bool, catalogu
 	if wanted != RoomSky.ROOFED or catalogue == null or not catalogue.rooms.has(id):
 		return false
 	for direction: String in _WAYS:
-		for other: String in catalogue.targets(id, direction):
+		for other: String in ExitRule.of_room(catalogue.rooms, id, direction):
 			if other != id and catalogue.rooms.has(other) and RoomSky.look_sky_of(catalogue, overlay, other) == RoomSky.OPEN:
 				return true
 	return false
@@ -606,8 +613,10 @@ func target(name: String, open_now: Dictionary) -> Dictionary:
 			roof["tint"] = open_now["tint"]
 			# In an instance nothing of the world stands round the rooms to be seen through a door but
 			# the surround (InstanceSurround), which fades into the fog: the open sky's colours, at the
-			# hour and in the weather outside, not the roof's near-black backdrop.
-			if in_instance:
+			# hour and in the weather outside, not the roof's near-black backdrop. Only where a way leads out to the open sky
+			# (outside_seen, sees_outside()): a shop or an inner hall of an instance with no door out keeps the dark's own
+			# backdrop (CaveLight), as the outside lights give it nothing (apply_outside(), FIX.796).
+			if in_instance and outside_seen:
 				for key: String in ["background", "zenith", "horizon"]:
 					roof[key] = open_now[key]
 				roof["fog_color"] = open_now["horizon"]
@@ -1327,6 +1336,9 @@ func frame(camera_size: float, eye: float = -1.0, in_eye: bool = false) -> void:
 	var reach: float = shadow_reach(eye_distance)
 	if absf(sun.directional_shadow_max_distance - reach) > 0.5:
 		sun.directional_shadow_max_distance = reach
+	# The decorative ranges are reaches from the body: they follow the camera's distance to it (PERF.41).
+	if is_inside_tree():
+		DrawReach.follow(get_tree(), eye_distance)
 
 ## How far the sun's shadow should reach with the camera this far from what it looks at.
 static func shadow_reach(eye: float) -> float:
@@ -1467,6 +1479,7 @@ func apply() -> void:
 ## changes, which is while the light moves.
 var _water_sky := Color(-1.0, -1.0, -1.0)
 var _water_sun: float = -1.0
+var _water_light: float = -1.0
 func apply_water_sky() -> void:
 	var horizon: Color = shown.get("horizon", SkyModel.DAY_HORIZON)
 	var zenith: Color = shown.get("zenith", SkyModel.DAY_ZENITH)
@@ -1479,6 +1492,14 @@ func apply_water_sky() -> void:
 	if not is_equal_approx(sun_share, _water_sun):
 		_water_sun = sun_share
 		RenderingServer.global_shader_parameter_set("water_sun", sun_share)
+	# And the light's whole share, the fill with the sun (CaveLight.light_share(), FIX.796): what the water's own bright terms
+	# (water_surface.gdshader's caps and the light coming down through it) are multiplied by, so under rock they are no lighter
+	# than the dark round them. Sent only when it changes by a hundredth.
+	var light_share: float = snappedf(CaveLight.light_share(sun_now, sun.light_color, environment.ambient_light_energy,
+		environment.ambient_light_color, SKIES[RoomSky.OPEN]), 0.01)
+	if not is_equal_approx(light_share, _water_light):
+		_water_light = light_share
+		RenderingServer.global_shader_parameter_set("water_light", light_share)
 	if sky.is_equal_approx(_water_sky):
 		return
 	_water_sky = sky

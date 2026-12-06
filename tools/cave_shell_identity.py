@@ -199,7 +199,8 @@ def child(args):
 
 
 def inputs(edges, map_path):
-    return {"edges": file_sha(edges), "map": file_sha(map_path)}
+    from bake import map_seed
+    return {"edges": file_sha(edges), "map": map_seed.file_digest(map_path, "sha256")}
 
 
 def stamp():

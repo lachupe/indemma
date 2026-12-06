@@ -484,10 +484,10 @@ class Stacked(unittest.TestCase):
 
     def test_drawn_floor_is_the_stand(self):
         rows = {"a": {"floor": 5.0, "stand": 9.6, "level": 5.0}, "b": {"floor": 5.0, "level": 5.0}, "c": {"floor": 5.0}, "d": {"floor": 5.0}}
-        levels = {"b": {"offset": 4.6, "lift": 4.6}, "c": {"offset": 4.6, "lift": 4.6}, "d": {"offset": 0.1, "lift": 0.1}}
+        levels = {"b": {"lift": 4.6}, "c": {"lift": 4.6}, "d": {"lift": 0.1}}
         self.assertEqual(spaces.drawn_floors(rows, levels), {"a": 9.6, "b": 5.0, "c": 9.6, "d": 5.0})   # c: before the planes stage, lifted by its offset
         self.assertEqual(spaces.drawn_floors({"a": {"floor": 5.0}}, fixed={"br": {"floor": 3.0, "kind": "bridge"}}), {"a": 5.0, "br": 3.0})   # a deck
-        dug = {"e": {"offset": -1.9, "lift": -1.9, "storey": -1}, "f": {"offset": -1.9, "lift": -1.9}}
+        dug = {"e": {"lift": -1.9, "storey": -1}, "f": {"lift": -1.9}}
         self.assertEqual(spaces.drawn_floors({"e": {"floor": 5.0}, "f": {"floor": 5.0}}, dug), {"e": 3.1, "f": 5.0})   # e: a cellar, dug under its land (FIX.716)
 
 
@@ -695,12 +695,12 @@ class EntranceLook(unittest.TestCase):
             way = opening("a", "east", "b", "west", way="door", door=door_look())
             ent = run(rooms, [way])[1]["sides"][self.KEY]["entrance"]
             self.assertEqual((ent["type"], ent["frame"], ent["leaf"], ent["material"]), ("gap", "posts", "field_gate", "timber"), words)
-            self.assertLessEqual(ent["leaf_size"][1], sc.fr.FIELD_GATE_H - 0.1 + 1e-9)
-            self.assertLessEqual(ent["leaf_size"][0], ent["width"])
+            self.assertLessEqual(ent["opening"][1], sc.fr.FIELD_GATE_H + 1e-9)
+            self.assertLessEqual(ent["opening"][0], ent["width"])
 
     def test_a_secret_lays_no_frame_and_keeps_its_found_leaf(self):
         ent = self.plan(way="door", discovery={"secret": True}, door=door_look("thicket", "growth", secret=True, found_leaf="branches", found_material="growth"))
-        self.assertEqual((ent["state"], ent["frame"], ent["found_leaf"], ent["leaf_size"]), ("secret", "none", "branches", []))
+        self.assertEqual((ent["state"], ent["frame"], ent["found_leaf"], ent.get("opening")), ("secret", "none", "branches", None))
 
     def test_a_portal_has_no_frame(self):
         plates = {"p1": {"x": 0, "y": 0, "z": 0, "terrain": "INDOORS", "text": ""}, "p2": {"x": 1, "y": 0, "z": 0, "terrain": "INDOORS", "text": ""}}
@@ -717,38 +717,6 @@ class EntranceLook(unittest.TestCase):
         rec = run(rooms, [opening("a", "east", "b", "west", way="arch")])[1]["sides"][self.KEY]
         self.assertTrue(rec["enclosure"].get("flank"))
         self.assertEqual((rec["entrance"]["frame"], rec["entrance"]["leaf"]), ("arch", "none"))
-
-
-class Refit(unittest.TestCase):
-    """FEAT.207 3d: a door re-bake's patch re-fits the kept plan's entrances (bake/side_refit.py): the same look the full bake writes; records only."""
-    KEY = "a:east|b:west"
-
-    def kept(self, door):
-        rooms = {"a": room(0, 0, "FIELD", text="A thick hedge runs here."), "b": room(1, 0, "FIELD", text="A thick hedge runs here.")}
-        return run(rooms, [opening("a", "east", "b", "west", way="door", door=door)])[1]
-
-    def test_a_patched_door_gets_the_full_bakes_look_and_a_removed_one_hangs_nothing(self):
-        from bake import side_refit
-        kept = self.kept(door_look("plank"))
-        patch = {"schema": 1, "base": "x", "rooms": ["a"], "faces": ["a:east", "b:west"], "doors": {"a:east": door_look("iron_gate", "iron")},
-                 "edges": {self.KEY: {"key": self.KEY, "door": door_look("iron_gate", "iron")}}}
-        out = side_refit.refit(kept, patch, [self.KEY, "a:north|"])
-        rec = out["edges"][self.KEY]
-        self.assertEqual((rec["entrance"]["leaf"], rec["entrance"]["material"], rec["relay"]), ("iron_gate", "iron", False))
-        self.assertEqual(rec["header"], sc.fr.header_look(rec["entrance"]))
-        self.assertLessEqual(rec["entrance"]["leaf_size"][1], sc.fr.FIELD_GATE_H - 0.1 + 1e-9)
-        self.assertIn("a:north|", out["skipped"])
-        gone = side_refit.refit(kept, dict(patch, doors={}, edges={}), [self.KEY])["edges"][self.KEY]
-        self.assertEqual((gone["entrance"]["leaf"], gone["entrance"]["leaf_size"], gone["entrance"]["frame"], gone["relay"]), ("none", [], "none", True))
-        self.assertIn("not in the patch", side_refit.refit(kept, dict(patch, faces=[], doors={}, edges={}), [self.KEY])["skipped"][self.KEY])
-
-    def test_a_door_made_secret_keeps_its_header_row(self):
-        from bake import side_refit
-        kept = self.kept(door_look("plank"))
-        secret = door_look("thicket", "growth", secret=True, found_leaf="branches", found_material="growth")
-        rec = side_refit.refit(kept, {"faces": ["a:east"], "doors": {"a:east": secret}, "edges": {}}, [self.KEY])["edges"][self.KEY]
-        self.assertIsNotNone(rec["header"], "FIX.793 S3: a secret keeps its way and its row; the game draws its cover")
-        self.assertEqual(rec["entrance"]["found_leaf"], "branches")
 
 
 class FieldRules(unittest.TestCase):

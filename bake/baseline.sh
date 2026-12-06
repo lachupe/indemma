@@ -54,7 +54,7 @@ freeze() {
   if [[ -d "$dir" && $force == 0 ]]; then
     say "$dir exists (freeze --force to make it again)"; echo "$sha8" > "$base/CURRENT"; return 0
   fi
-  [[ -f "$map" ]] || { say "no map at $map (map.conf)" >&2; return 1; }
+  [[ -f "$map/map.txt" ]] || { say "no map at $map (map.conf)" >&2; return 1; }
   local arda
   arda="$(python3 tools/store_paths.py arda)"
   [[ -d "$arda/arda-dem" && -d "$arda/me-gis" ]] || { say "no Arda inputs at $arda" >&2; return 1; }
@@ -62,7 +62,7 @@ freeze() {
   rm -rf "$work"; mkdir -p "$work"
   began=$(date +%s)
   say "freezing the bake's inputs at $sha8 into $dir"
-  cp "$map" "$work/$(basename "$map")"
+  cp -r "$map" "$work/$(basename "$map")"
   # the inputs' commands are recipe.py's (BAKE.7), the logs named as before
   local -a logs=(reading_facts bake_facts edges) words
   local number=0 title line
@@ -81,7 +81,7 @@ Made $(date -Is) by \`bake/baseline.sh freeze\` in $root at commit $(git rev-par
 ($(git log -1 --format=%s HEAD)). Used by \`bake/baseline.sh run|ref|check\` (docs/tasks/optimize/B0.md).
 
 - $(basename "$map"): a copy of $map (map.conf's map).
-- reading_facts.json: \`python3 tools/terrain_facts.py --readings-everywhere --out=reading_facts.json\`.
+- reading_facts.json: \`python3 tools/transform_facts.py --map=<the map> --out=reading_facts.json\` (the piece store, ADR 0256).
 - settle_input.json and census_storyoff.json: \`INDEMMA_HEIGHTS=off ./run.sh --headless --no-header --script tools/found.gd -- --map=<the map> bake-input --out=bake_input.json --facts=settle_input.json --census=census_storyoff.json\` (the story off; one Godot start, BakeFacts).
 - arda.path: the Arda inputs (arda-dem/, me-gis/) read in place, not copied: $arda.
 - No --ledges (tools/height_quick_world.sh's recipe has none); found.json's \`bake\` section is read from the checkout

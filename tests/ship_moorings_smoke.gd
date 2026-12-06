@@ -14,7 +14,7 @@ extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
 ## A room of each ship (the White Ship, the fishing boat, the other White Ship), which finds its space (space_holding()).
-const SHIP_ROOMS: Array[String] = ["mume:6007578", "mume:15066602", "fp:8d33ffb91331"]
+const SHIP_ROOMS: Array[String] = ["mume:6007578", "mume:15066602", "mm:1814"]
 ## A room of Avallone (the Lamplit Quays).
 const avallone_ROOM: String = "1802"
 
@@ -139,7 +139,7 @@ func check_decks(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			"A vessel's deck is the ship's planks, a ferry's its small hull (FIX.113), a pier's stays a pier's")
 	check(OverlaySchema.valid_value("waterfront", {"kind": "vessel", "hull": "ferry"}) and not OverlaySchema.valid_value("waterfront", {"kind": "vessel", "hull": "raft"}),
 			"A vessel's hull is a ship's or a ferry's")
-	for pair: Array in [["95615", str(space_holding(layout, "mume:6007578"))], ["95624", str(space_holding(layout, "fp:8d33ffb91331"))]]:
+	for pair: Array in [["95615", str(space_holding(layout, "mume:6007578"))], ["95624", str(space_holding(layout, "mm:1814"))]]:
 		var id: String = pair[0]
 		check(MapPresentation.is_indoor(catalogue, overlay, id) and str(layout.space_of(id)) == str(pair[1])
 				and MapPresentation.waterfront_deck(catalogue, overlay, id).is_empty(),
@@ -167,7 +167,7 @@ func check_decks(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	# it"): its storey has no waterfront, so its sea is the deck's (SeaLevel.sea_level() on a ship's lower storey), and
 	# the surround seeds it right round the hull's inside. Standing there, the ground just outside its west side is open
 	# water at the deck's sea level.
-	for pair: Array in [["95615", str(space_holding(layout, "mume:6007578"))], ["95624", str(space_holding(layout, "fp:8d33ffb91331"))]]:
+	for pair: Array in [["95615", str(space_holding(layout, "mume:6007578"))], ["95624", str(space_holding(layout, "mm:1814"))]]:
 		var below: String = pair[0]
 		var space := StringName(str(pair[1]))
 		var deck_level: float = SeaLevel.sea_level(catalogue, space, 0, overlay)
@@ -265,9 +265,9 @@ func check_avallone(catalogue: MapCatalogue) -> void:
 	var holder: LocalSpaceRoot = find_root(avallone)
 	check(holder == null or (holder.icon == null and holder.find_children("*", "MeshInstance3D", true, false).is_empty()),
 			"From the White Ship's deck nothing of Avallone is built: %s" % [holder])
-	check("1802" in layout.targets("1708", "north") and layout.space_of("1802") == avallone, "1708's way north still leads into Avallone: %s" % [layout.targets("1708", "north")])
+	check("1802" in ExitRule.of_room(layout.rooms, "1708", "north") and layout.space_of("1802") == avallone, "1708's way north still leads into Avallone: %s" % [ExitRule.of_room(layout.rooms, "1708", "north")])
 	app.navigator.request_room("1802", true)
 	await settle_scene()
 	check(app.window.view_of("1802") != null and app.window.active_frame == avallone, "Standing on the Lamplit Quays, Avallone is built: frame %s" % app.window.active_frame)
-	var ship: LocalSpaceRoot = find_root(space_holding(layout, "fp:8d33ffb91331"))
+	var ship: LocalSpaceRoot = find_root(space_holding(layout, "mm:1814"))
 	check(ship != null and ship.icon != null, "and the White Ship's model lies at Avallone's own quay")

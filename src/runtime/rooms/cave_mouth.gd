@@ -45,7 +45,7 @@ static func mouth_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionar
 	if not catalogue.rooms.has(outside):
 		return ""
 	var mouth: String = str(EdgeWays.portal_on(catalogue, overlay, outside, str(way.get("dir", "")), null, str(record.get("id", ""))).get("mouth", ""))
-	return laid_value(mouth, JsonFile.cached(BakeFolder.named(SEATS)), "%s:%s" % [outside, str(way.get("dir", ""))])
+	return laid_value(mouth, WorldPack.cached(BakeFolder.named(SEATS)), "%s:%s" % [outside, str(way.get("dir", ""))])
 
 ## The mouth `mouth` of the way "room:side" `key` as the land stage laid it (the SEATS file `seats`): a raising one in its `hill` list
 ## (bake/mouth_land.py lay_all(), MAPEDIT.574: a hillside cave on flat land laid into a small knoll) is a hump, its inset the knoll's
@@ -94,7 +94,7 @@ static func seat_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary
 	if catalogue == null:
 		return Vector2(NAN, NAN)
 	way = EntranceModels.way_of(catalogue, record, way)
-	var seats: Variant = JsonFile.cached(BakeFolder.named(SEATS))
+	var seats: Variant = WorldPack.cached(BakeFolder.named(SEATS))
 	if not seats is Dictionary:
 		return Vector2(NAN, NAN)
 	var seat: Variant = ((seats as Dictionary).get("seats", {}) as Dictionary).get("%s:%s" % [str(way.get("room", "")), str(way.get("dir", ""))], [])
@@ -105,7 +105,8 @@ static func seat_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary
 ## The looks of a cave way's mouth (look_of()), each drawn from one word of the bake (mouth_seats.json `drawn`, fact wayin.drawn,
 ## bake/mouth_choice.py drawn_table()): the inset opening in the pocket the bake laid (`pocket`), the funnel (`pocket` where the bake's
 ## mouth is a `hole`, build_hole()), the small rock with its hole on the land as it is (`knob`; `free_rock` the whole one, build_knob()), the
-## same rock at the water (`water_rock`, BankMouth.build()), the dark opening behind the waterfall the way passes behind (`fall_opening`:
+## same rock at the water (`water_rock`, BankMouth.build()), the dark opening cut into a bridge's abutment where the way's room of water lies
+## under the deck (`abutment_opening`, build_abutment_opening(); the user, 2026-12-04, FIX.904), the dark opening behind the waterfall the way passes behind (`fall_opening`:
 ## Waterfalls.opening_mesh(), the user's standing rule: the falling water and its opening are the way in, never a rock or a door piece;
 ## 16444 W), or nothing (`none`, with the bake's reason: a hand's outside: none, a gem is its front, under water). The game decides none of it.
 const INSET: String = "inset"
@@ -113,10 +114,12 @@ const KNOB_LOOK: String = "knob"
 const BANK: String = "bank"
 const HOLE: String = "hole"
 const FALLS: String = "falls"
+const ABUTMENT: String = "abutment"
 const NONE: String = "none"
-const LOOKS: Array[String] = [INSET, KNOB_LOOK, BANK, HOLE, FALLS, NONE]
+const LOOKS: Array[String] = [INSET, KNOB_LOOK, BANK, HOLE, FALLS, ABUTMENT, NONE]
 ## The look of each word of the bake's (bake/mouth_choice.py MOUTHS, and `none`).
-const LOOK_OF_WORD := {"pocket": INSET, "knob": KNOB_LOOK, "free_rock": KNOB_LOOK, "water_rock": BANK, "fall_opening": FALLS, "none": NONE}
+const LOOK_OF_WORD := {"pocket": INSET, "knob": KNOB_LOOK, "free_rock": KNOB_LOOK, "water_rock": BANK, "abutment_opening": ABUTMENT,
+	"fall_opening": FALLS, "none": NONE}
 ## The key of the words' table in SEATS (bake/mouth_choice.py DRAWN_KEY).
 const DRAWN: String = "drawn"
 ## The meta of a knob that stands in a room of water or at a bank (BANK): ModelFooting.knob_on_land() sets its sill at the water.
@@ -131,7 +134,7 @@ const SETTLEMENTS: Array[String] = ["town", "village"]
 ## the reason of a `none`}; {} where the bake wrote none (a world baked before E3: rebake it).
 static func drawn_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary = {}) -> Dictionary:
 	way = EntranceModels.way_of(catalogue, record, way) if catalogue != null else way
-	var seats: Variant = JsonFile.cached(BakeFolder.named(SEATS))
+	var seats: Variant = WorldPack.cached(BakeFolder.named(SEATS))
 	var rows: Variant = (seats as Dictionary).get(DRAWN) if seats is Dictionary else null
 	var row: Variant = (rows as Dictionary).get("%s:%s" % [str(way.get("room", "")), str(way.get("dir", ""))]) if rows is Dictionary else null
 	return row if row is Dictionary else {}
@@ -293,7 +296,7 @@ static func crawl_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionar
 	if catalogue == null:
 		return false
 	way = EntranceModels.way_of(catalogue, record, way)
-	var seats: Variant = JsonFile.cached(BakeFolder.named(SEATS))
+	var seats: Variant = WorldPack.cached(BakeFolder.named(SEATS))
 	if not seats is Dictionary:
 		return false
 	return "%s:%s" % [str(way.get("room", "")), str(way.get("dir", ""))] in ((seats as Dictionary).get("crawl", []) as Array)
@@ -306,7 +309,7 @@ static func frame_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionar
 	if catalogue == null:
 		return {}
 	way = EntranceModels.way_of(catalogue, record, way)
-	var seats: Variant = JsonFile.cached(BakeFolder.named(SEATS))
+	var seats: Variant = WorldPack.cached(BakeFolder.named(SEATS))
 	if not seats is Dictionary:
 		return {}
 	var room: String = str(way.get("room", ""))
@@ -405,6 +408,8 @@ static func build_cave(icon: PortalIcon, record: Dictionary, across: float, deep
 			BankMouth.build(icon, look, float(mouth["sill"]), bool(mouth["whole"]))
 		KNOB_LOOK:
 			build_knob(icon, look, bool(mouth["whole"]))
+		ABUTMENT:
+			build_abutment_opening(icon)
 		FALLS, NONE:
 			pass    # the waterfall draws the way in (the falling water and its dark opening, Waterfalls); `none`: the bake's reason
 		HOLE:
@@ -415,6 +420,42 @@ static func build_cave(icon: PortalIcon, record: Dictionary, across: float, deep
 			icon.build_inset(look, str(icon.get_meta(MOUTH)) != "hump", crawl_of(catalogue, record, way), hand_frame(icon, frame_of(catalogue, record, way)))
 	if not str(icon.get_meta(HAND_MOUTH, "")).is_empty() and not icon.has_meta("model"):
 		push_warning("CaveMouth: the mouth model %s a hand gave space %s is not drawn in its look %s" % [icon.get_meta(HAND_MOUTH), icon.space, mouth["look"]])
+
+## The dark opening in a bridge's abutment (ABUTMENT, the bake's `abutment_opening`; the user, 2026-12-04, FIX.904: "Dark opening in the
+## abutment", over the rock at the waterline): the abutment's face stands BridgeAbutment.DEPTH into the river's cell from its bank's side
+## line, so the opening is drawn on that face, its sill at the water, never standing free in it: the one upright dark opening's drawing
+## (OpeningDark.arch_fan() and fan()) set in a block of the abutment's stone from the face back to the side line (where
+## BridgeAbutment draws the wall too, the block's face stands a hair behind its, ABUT_RECESS; a bridge with a model, or one in a place's own
+## frame, has none there, and the block is the abutment's face round the opening). Its foot at the water (WATER, ModelFooting.knob_on_land()),
+## its back on the side line (`mouth_front`, ModelFooting.to_side()). No leaf: the way's leaf is WayObject's.
+static func build_abutment_opening(icon: PortalIcon) -> void:
+	var depth: float = BridgeAbutment.DEPTH
+	var stone: Color = BridgeAbutment.colour_for("stone")
+	var wide: float = ABUT_OPENING.x + 2.0 * ABUT_STONE_MARGIN
+	var block := BoxMesh.new()
+	block.size = Vector3(wide, ABUT_OPENING.y + ABUT_STONE_MARGIN + BridgeAbutment.FOOT, depth - ABUT_RECESS)
+	var centre := Vector3(0.0, (ABUT_OPENING.y + ABUT_STONE_MARGIN - BridgeAbutment.FOOT) * 0.5, (depth + ABUT_RECESS) * 0.5)
+	icon.add_piece(block, Transform3D(Basis(), centre), Palette.shade(null, stone, Palette.SATURATION, 0.0, Palette.DETAIL_ROCK), "Abutment")
+	var fan: ArrayMesh = OpeningDark.arch_fan(Vector3(0.0, -ABUT_SILL_UNDER, ABUT_RECESS - ABUT_OFF), Vector3.FORWARD, ABUT_OPENING.x * 0.5,
+		ABUT_OPENING.y + ABUT_SILL_UNDER)
+	var dark: MeshInstance3D = icon.add_piece(fan, Transform3D(), OpeningDark.fan(stone), "Opening")
+	DrawReach.none(dark)
+	icon.set_meta(WATER, true)
+	icon.set_meta(KNOB, true)       # stood at the water by ModelFooting.knob_on_land(), as the rock at the water is
+	icon.set_meta(MIDDLE, 0.0)
+	icon.set_meta("mouth_front", depth)
+	icon.earthen = true
+	icon.refresh_extent()
+
+## The opening in a bridge's abutment (build_abutment_opening()): its width and height over the water, a crack a body passes (as a crawl,
+## CRAWL_SIZE, a little taller); the stone round it either side and over it; how far its sill's middle goes under the water; how far the
+## block's face stands behind the abutment's own face (BridgeAbutment's wall where it is drawn wins: no two faces in one plane); how far
+## the dark stands off the block's face.
+const ABUT_OPENING := Vector2(1.6, 1.9)
+const ABUT_STONE_MARGIN: float = 0.9
+const ABUT_SILL_UNDER: float = 0.15
+const ABUT_RECESS: float = 0.02
+const ABUT_OFF: float = 0.06
 
 ## The frame a mouth is drawn with: the mouth model a hand gave the place (HAND_MOUTH, as knob_frame() sizes it) over the bake's
 ## `baked` frame, which stands only where no hand named one (FIX.851: a hand's model is never dropped, the user, 2026-12-02).

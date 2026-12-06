@@ -695,18 +695,14 @@ func target_keys(link: OfflineLink) -> void:
 	link.feed([ProtocolFrames.room_chars_set([])])
 	await settle(3)
 
-## Space: a tap flees when the key is let go; held, a click on a neighbouring room escapes that way and
-## on the character's own room just escapes, and letting go then sends nothing; typed into the command
-## line it is a space (the user, 2026-10-01).
 func space_keys(link: OfflineLink) -> void:
 	var before: int = link.sent.size()
 	await hold(KEY_SPACE, true)
 	check(link.sent.size() == before, "Space pressed sends nothing yet")
 	await hold(KEY_SPACE, false)
 	check(link.sent.size() == before + 1 and link.sent.back() == "flee", "let go, a tap of Space flees: %s" % str(link.sent.slice(before)))
-	# Held, with a click on the room to the east (room 5, as the walking checks have it).
 	var here: String = app.body_view.body_room
-	var east: String = app.catalogue.targets(here, "east")[0]
+	var east: String = RoomWays.far_end(app.catalogue, here, "east")
 	var camera: Camera3D = app.rig.camera
 	before = link.sent.size()
 	await hold(KEY_SPACE, true)
@@ -720,20 +716,17 @@ func space_keys(link: OfflineLink) -> void:
 	check(link.sent.size() == before + 2 and app.combat.targets.selected < 0, "letting go after a click sends nothing, and the clicks picked nobody")
 	check(app.input_controller.direction_towards(here, east) == "east" and app.input_controller.direction_towards(east, here) == "west",
 		"the way towards a neighbour is its exit's")
-	# On the minimap, as on the map.
 	before = link.sent.size()
 	await hold(KEY_SPACE, true)
 	app.hud.minimap.take_presses.call()
 	app.input_controller.escape_towards(east)
 	await hold(KEY_SPACE, false)
 	check(link.sent.size() == before + 1 and link.sent.back() == "escape east", "a room pressed on the minimap with Space held escapes towards it")
-	# In the command line Space is a space, and its release flees nobody.
 	before = link.sent.size()
 	app.console.focus_input()
 	await settle(2)
 	await type_text("a b")
 	check(app.console.input.text == "a b" and link.sent.size() == before, "typed into the command line Space is a space: '%s'" % app.console.input.text)
-	# The transcript's key works from there too, as the F key did.
 	var expanded: bool = app.console.expanded
 	await ctrl_t()
 	check(app.console.expanded != expanded and app.console.input.text == "a b", "Ctrl+T opens the transcript up while the command line is typed into")
@@ -742,7 +735,6 @@ func space_keys(link: OfflineLink) -> void:
 	app.console.input.text = ""
 	await send(KEY_ESCAPE, 0)
 
-## A key pressed and kept down, or let go.
 func hold(code: Key, down: bool) -> void:
 	var event := InputEventKey.new()
 	event.keycode = code

@@ -17,7 +17,7 @@ extends Node3D
 #     frame anything; shown in the frame it is made, all of its compiling.
 #   - A material bound to a mesh whose shader is still being compiled (source to SPIR-V) holds the next frame too. A
 #     material made and bound to nothing starts that compiling and waits for nothing.
-#   - The engine's counters (pipelines_asked()) count a pipeline when it is asked for, not when it is done, and
+#   - The engine's counters (CompileWait.pipelines_asked()) count a pipeline when it is asked for, not when it is done, and
 #     nothing says when the workers are through. Their queue is first in, first out, so a task of ours put behind
 #     them (the marker, one at each priority) has run only once every compile asked for before it was taken up;
 #     taken up is not done, and one pipeline of a large shader takes a thread seconds, so after the marker the
@@ -81,7 +81,6 @@ extends Node3D
 #       made and shown in the main view in one frame, a few pixels at the screen's centre (under the loading panel
 #       where that stands in the middle; it does not cover the screen), one kind every second frame, so that each
 #       compile is the in-frame kind that does not hang there. No hold after it.
-#   --warm-scale=F: the root's 3D scale in the frame the view is shown and SCALE_FRAMES after it.
 #   --warm-free-view=early|late: the pass's own view freed in the frame the held view is shown, or (late) four
 #       frames after.
 #   --pipeline-cache-chunk=MB: the engine writes the whole pipeline cache out, under the device's lock, every time
@@ -136,8 +135,6 @@ const STEP_MOST: int = 16
 const BATCH_FIRST: int = 8
 const BATCH_LEAST: int = 4
 const BATCH_MOST: int = 32
-## The longest wait after a marker (_settle_ms()).
-const SETTLE_MOST_MS: int = 5000
 ## The bits of a surface's format that make its vertex format: the arrays but the index, their custom formats, and
 ## how they are packed.
 const FORMAT_BITS: int = Mesh.ARRAY_FORMAT_VERTEX | Mesh.ARRAY_FORMAT_NORMAL | Mesh.ARRAY_FORMAT_TANGENT \
@@ -194,9 +191,6 @@ const INTEL_CHUNK_MB: float = 64.0
 const CHUNK_SETTING: String = "rendering/rendering_device/pipeline_cache/save_chunk_size_mb"
 ## How far the camera sees at the first step of Hold.HIDDEN's release; every step doubles it, up to its own.
 const STEP_FAR_FIRST: float = 8.0
-## For how many frames after the view is shown `--warm-scale` holds, and `--warm-trace` writes a line a frame (or
-## for TRACE_AFTER_MS, whichever ends first).
-const SCALE_FRAMES: int = 30
 const TRACE_AFTER_FRAMES: int = 120
 const TRACE_AFTER_MS: int = 20000
 ## Pass.PLAIN's pieces: how much smaller than the stage's, and how far beyond the camera's near plane.
@@ -252,8 +246,6 @@ var shipped_path: String = SHIPPED
 ## test sets them by hand.
 var hold: Hold = Hold.BLIND
 var pass_mode: Pass = Pass.BACKGROUND
-## `--warm-scale`: the root's 3D scale while the view is first shown, 0 for none.
-var scale_3d: float = 0.0
 ## `--warm-free-view=early`.
 var free_early: bool = false
 ## `--warm-twins=after|held`: the twins compiled after the first view is open (the tail, header step 6), or in the set
@@ -310,7 +302,6 @@ var tail_done: bool = false
 ## "marker" the wait for the marker; "quiet" the wait after it (the settle and WorkerClock.compiled()); "paused" the
 ## waits after a long frame of showing; "least" the batches at BATCH_LEAST.
 var pace: Dictionary[String, Dictionary] = {"set": pace_zero(), "tail": pace_zero()}
-var _marker_done_ms: int = -1
 var _tail_started_ms: int = 0
 var _tail_pipelines0: int = 0
 ## The files of the engine's shader cache when the pass began, -1 where it cannot be read.
@@ -337,18 +328,10 @@ var _bind_ms: float = SLOW_MS
 var _show: int = 1
 var _showed: bool = false
 var _pause_until_ms: int = 0
-## Since when the step in hand runs and what the renderer had been asked for by then (_settle_ms()); whether the
-## marker is followed by that wait, and until when (-1: not waiting).
 var _since_ms: int = 0
 var _asked_since: int = 0
 var _settle: bool = false
-var _settle_until_ms: int = -1
-## The worker threads' clocks: whether they stand still, the one rule for "compiled" (LandBake waits on it too).
-var _clock: WorkerClock = null
-## The marker (see the header): the task's id, -1 for none; the frames still to wait before it is posted; the stage
-## that follows it.
-var _marker: int = -1
-var _marker_low: int = -1
+var _wait: CompileWait = null
 var _marker_wait: int = 0
 var _after_mark: Stage = Stage.OFF
 var _wait_since_ms: int = 0
@@ -381,12 +364,8 @@ var steps: int = 0
 var step_lines: PackedStringArray = []
 ## Pass.PLAIN: the piece shown in the frame just drawn.
 var _plain_piece: Node3D = null
-## Since the view was shown: the frames (-1: not shown yet, or all done) and when; the viewport whose scale is
-## lowered and its own scale; the pipeline counters at the last frame; whether this run wrote PENDING.
 var _released_frames: int = -1
 var _released_ms: int = 0
-var _scaled: Viewport = null
-var _scale_own: float = 1.0
 var _counted: Dictionary[String, int] = {}
 var _pending_written: bool = false
 var _sentinel_looked: bool = false
@@ -449,13 +428,9 @@ static func flag_value(arguments: PackedStringArray, name: String) -> String:
 			return argument.trim_prefix("--%s=" % name)
 	return ""
 
-## The modes the command line asks for: {hold: Hold, pass: Pass, scale: the 3D scale or 0, free_early, chunk_mb: the
-## megabytes or -1, said: a line for each value that is none of its flag's, which then has its default}. The hold and
-## the chunk where no flag names them are `hold_by_default` and `chunk_by_default` (the adapter's: default_hold(),
-## default_chunk()). The plain pass has no hold: nothing was compiled behind the view's back.
 static func modes_by(arguments: PackedStringArray, hold_by_default: Hold = Hold.BLIND, chunk_by_default: float = -1.0) -> Dictionary:
 	var said: PackedStringArray = []
-	var modes: Dictionary = {"hold": hold_by_default, "pass": Pass.BACKGROUND, "scale": 0.0, "free_early": false, "chunk_mb": chunk_by_default,
+	var modes: Dictionary = {"hold": hold_by_default, "pass": Pass.BACKGROUND, "free_early": false, "chunk_mb": chunk_by_default,
 		"twins_after": true}
 	var given: String = flag_value(arguments, "warm-hold")
 	var hold_given: bool = HOLD_NAMES.has(given)
@@ -468,11 +443,6 @@ static func modes_by(arguments: PackedStringArray, hold_by_default: Hold = Hold.
 		modes["pass"] = PASS_NAMES[given]
 	elif not given.is_empty():
 		said.append("--warm-pass=%s is neither background nor plain: background, the default, is used" % given)
-	given = flag_value(arguments, "warm-scale")
-	if given.is_valid_float() and given.to_float() >= 0.1 and given.to_float() <= 1.0:
-		modes["scale"] = given.to_float()
-	elif not given.is_empty():
-		said.append("--warm-scale=%s is no scale from 0.1 to 1: none is set" % given)
 	given = flag_value(arguments, "warm-free-view")
 	if given in ["early", "late"]:
 		modes["free_early"] = given == "early"
@@ -499,8 +469,6 @@ static func modes_by(arguments: PackedStringArray, hold_by_default: Hold = Hold.
 func flags() -> String:
 	var words: PackedStringArray = ["warm-up=%s" % (forced if not forced.is_empty() else "default"),
 		"hold=%s" % HOLD_NAMES.find_key(hold), "pass=%s" % PASS_NAMES.find_key(pass_mode)]
-	if scale_3d > 0.0:
-		words.append("scale=%s" % number(scale_3d))
 	if free_early:
 		words.append("free-view=early")
 	if chunk_mb > 0.0:
@@ -515,7 +483,7 @@ static func number(value: float) -> String:
 
 ## Whether every mode is this adapter's default: the log then says nothing of them.
 func modes_default() -> bool:
-	return hold == hold_default and pass_mode == Pass.BACKGROUND and scale_3d <= 0.0 and not free_early and twins_after \
+	return hold == hold_default and pass_mode == Pass.BACKGROUND and not free_early and twins_after \
 		and ((chunk_mb <= 0.0 and chunk_default <= 0.0) or is_equal_approx(chunk_mb, chunk_default))
 
 ## What the start-up log's graphics step says of this start beyond its own (StartupMonitor.graphics_extra): the modes
@@ -751,16 +719,9 @@ func adopt(method: String, vendor: String, adapter: String, arguments: PackedStr
 static func is_intel(vendor: String, adapter: String) -> bool:
 	return vendor.to_lower().contains("intel") or adapter.to_lower().contains("intel")
 
-## How many pipelines the renderer has been asked for since the program started by a mesh loaded, a surface built
-## and a draw that found none: the ones a frame may wait for. 0 headless and on Compatibility.
-static func pipelines_asked() -> int:
-	return RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_MESH) \
-		+ RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SURFACE) \
-		+ RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW)
-
 ## Those, the 2D canvas's and the specialised ones made in the background: MapLighting.pipelines_compiled()'s sum.
 static func pipelines_all() -> int:
-	return pipelines_asked() + RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_CANVAS) \
+	return CompileWait.pipelines_asked() + RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_CANVAS) \
 		+ RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SPECIALIZATION)
 
 func _init() -> void:
@@ -774,7 +735,6 @@ func _init() -> void:
 	var modes: Dictionary = modes_by(OS.get_cmdline_user_args())
 	hold = modes["hold"]
 	pass_mode = modes["pass"]
-	scale_3d = modes["scale"]
 	free_early = modes["free_early"]
 	chunk_mb = modes["chunk_mb"]
 	twins_after = modes["twins_after"]
@@ -783,7 +743,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	_last_usec = Time.get_ticks_usec()
-	_asked_seen = pipelines_asked()
+	_asked_seen = CompileWait.pipelines_asked()
 	get_tree().node_added.connect(_node_added)
 	if known.is_empty():
 		read_kinds()
@@ -793,10 +753,10 @@ func _exit_tree() -> void:
 	if _hidden != null and is_instance_valid(_hidden):
 		_hidden.disable_3d = false
 	_let_go()
-	_unscale()
 	restore_chunk()
 	_remove_pending()
-	_finish_marker()
+	if _wait != null:
+		_wait.finish()
 
 # --- The kinds ----------------------------------------------------------------------------------------------------
 
@@ -963,14 +923,14 @@ static func id_needs_tangents(id: String) -> bool:
 		return shader != null and code_needs_tangents(shader.code)
 	return false
 
-## The plain material of an id (its class and its SHADER_PROPERTIES set as the id says), null where the id does not
-## give that combination back. Its colours and textures are the class's own: they choose no shader.
 static func plain_from(id: String) -> BaseMaterial3D:
+	var kind: BaseMaterial3D = MaterialLibrary.kind_for_key(id.trim_prefix(STD))
+	if kind != null:
+		return kind
 	var parts: PackedStringArray = id.trim_prefix(STD).split("|")
 	if parts.size() != MaterialLibrary.SHADER_PROPERTIES.size() + 1 or not ClassDB.is_parent_class(parts[0], "BaseMaterial3D") \
 			or not ClassDB.can_instantiate(parts[0]):
 		return null
-	# By its class's name, which is the id's first word: a StandardMaterial3D or an ORMMaterial3D.
 	var material := ClassDB.instantiate(parts[0]) as BaseMaterial3D
 	for index: int in range(MaterialLibrary.SHADER_PROPERTIES.size()):
 		var value: String = parts[index + 1]
@@ -1045,7 +1005,7 @@ func _node_added(node: Node) -> void:
 ## since they did (or every one, `record_all`): their kinds not known yet are recorded. At most a millisecond or so
 ## of it a frame; the rest waits.
 func _examine() -> void:
-	var asked: int = pipelines_asked()
+	var asked: int = CompileWait.pipelines_asked()
 	if asked > _asked_seen:
 		_rise_frame = _frame
 		if stage == Stage.OFF:
@@ -1165,7 +1125,8 @@ func begin(force: bool = false) -> void:
 	if pass_mode == Pass.PLAIN:
 		# Each material is made with its piece, in the piece's frame.
 		_kick.clear()
-	_clock = WorkerClock.new()
+	_wait = CompileWait.new()
+	_wait.cap_ms = VIEW_CAP_MS
 	_cache_files0 = cache_files.call()
 	_started_ms = Time.get_ticks_msec()
 	_pipelines0 = pipelines_all()
@@ -1193,7 +1154,7 @@ func _begin_warm() -> void:
 	pipelines = 0
 	print("Shader warm-up: this start is proven warm (its stamp matches); the world is not held, %d kinds after the view." % _later.size())
 	if _view_opened:
-		_released(get_viewport())
+		_released()
 		stage = Stage.CLOSE
 	else:
 		stage = Stage.AWAIT_VIEW
@@ -1315,12 +1276,12 @@ func view_opening(viewport: Viewport) -> void:
 		_view_built = false
 		_hold_started_ms = Time.get_ticks_msec()
 		_since_ms = _hold_started_ms
-		_asked_since = pipelines_asked()
+		_asked_since = CompileWait.pipelines_asked()
 		_wait_since_ms = _hold_started_ms
 		_piece = "the first view"
 		stage = Stage.HOLD
 	else:
-		_released(viewport)
+		_released()
 		_wait_frames = 0
 		stage = Stage.CLOSE
 
@@ -1377,28 +1338,14 @@ func _let_go() -> void:
 	if RenderingServer.frame_pre_draw.is_connected(_mask):
 		RenderingServer.frame_pre_draw.disconnect(_mask)
 
-## The first view is shown from this frame on: `--warm-scale`, the trace's lines a frame and the sentinel's wait count
-## from here. Once a run.
-func _released(viewport: Viewport) -> void:
+func _released() -> void:
 	if _released_frames >= 0:
 		return
 	_released_frames = 0
 	_released_ms = Time.get_ticks_msec()
 	for counter: String in COUNTERS:
 		_counted[counter] = RenderingServer.get_rendering_info(COUNTERS[counter])
-	if scale_3d > 0.0 and viewport != null:
-		_scaled = viewport
-		_scale_own = viewport.scaling_3d_scale
-		viewport.scaling_3d_scale = scale_3d
 
-func _unscale() -> void:
-	if _scaled != null and is_instance_valid(_scaled):
-		_scaled.scaling_3d_scale = _scale_own
-	_scaled = null
-
-## A frame after the view was shown (`frame_ms`: the one just ended): with `--warm-trace` a line with its length and
-## what the renderer was asked for in it, each of the five kinds of pipeline apart; the scale back after SCALE_FRAMES;
-## after SENTINEL_FRAMES the start is taken as gone through.
 func _after_release(frame_ms: float) -> void:
 	_released_frames += 1
 	if trace and _released_frames <= TRACE_AFTER_FRAMES and Time.get_ticks_msec() - _released_ms <= TRACE_AFTER_MS:
@@ -1408,11 +1355,8 @@ func _after_release(frame_ms: float) -> void:
 			rose.append("%s=+%d" % [counter, count - int(_counted.get(counter, count))])
 			_counted[counter] = count
 		print("WARM released=%d t=%d frame_ms=%.0f %s" % [_released_frames, Time.get_ticks_msec() - _started_ms, frame_ms, " ".join(rose)])
-	if _released_frames > SCALE_FRAMES:
-		_unscale()
 	if _released_frames >= maxi(SENTINEL_FRAMES, TRACE_AFTER_FRAMES):
 		_released_frames = -1
-		_unscale()
 		if _pending_written:
 			_pending_written = false
 			sentinel_passed(pending_path, verdicts_path, sentinel_key, cold)
@@ -1449,7 +1393,13 @@ func progress() -> Dictionary:
 		"piece": _piece, "piece_ms": Time.get_ticks_msec() - _wait_since_ms if waiting else 0, "capped": capped,
 		"counted": false, "pipelines": pipelines_all(), "cold": cold or _cold_so_far(), "holding": holding_view()}
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"render.shader_warmup")
+	process_frame_work(_delta)
+	FrameBudget.end(&"render.shader_warmup")
+
+func process_frame_work(_delta: float) -> void:
 	var began: int = Time.get_ticks_usec()
 	var frame_ms: float = (began - _last_usec) / 1000.0
 	_last_usec = began
@@ -1471,7 +1421,7 @@ func _process(_delta: float) -> void:
 			# `--warm-trace`: a line for every frame over 50 ms and every change of step, the frame's length being the
 			# last step's.
 			print("WARM t=%d frame_ms=%.0f after=[%s] shown=%d/%d left=%d asked=%d all=%d piece=%s" % [Time.get_ticks_msec() - _started_ms,
-				frame_ms, _step_name, shown, total, _queue.size(), pipelines_asked(), pipelines_all(), _piece])
+				frame_ms, _step_name, shown, total, _queue.size(), CompileWait.pipelines_asked(), pipelines_all(), _piece])
 			_traced = _step_name
 		_step_name = STAGE_NAMES[stage] if stage != Stage.MARK else "waiting for the compiler, before %s" % STAGE_NAMES[_after_mark]
 		_building = true
@@ -1523,24 +1473,18 @@ func _advance(frame_ms: float) -> void:
 					_paced("bound", int(frame_ms))
 			if _marker_wait > 0:
 				_marker_wait -= 1
-			elif _marker < 0 and _settle_until_ms < 0:
-				_marker = Workers.start(_noop, null, true, "ShaderWarmup marker")
-				_marker_low = Workers.start(_noop, null, false, "ShaderWarmup marker (low priority)")
-			elif _marker >= 0 and WorkerThreadPool.is_task_completed(_marker) and WorkerThreadPool.is_task_completed(_marker_low):
-				_finish_marker()
-				_marker_done_ms = now
-				_paced("marker", now - _wait_since_ms)
-				_settle_until_ms = now + (_settle_ms(now) if _settle and not _clock.readable() else 0)
-				_clock.restart()
-			elif _marker < 0 and now >= _settle_until_ms and (_clock.compiled() or now - _wait_since_ms > VIEW_CAP_MS):
-				_settle_until_ms = -1
-				if _marker_done_ms >= 0:
-					_paced("quiet", now - _marker_done_ms)
-					_marker_done_ms = -1
+			elif _overlaps():
+				stage = _after_mark
+			elif not _wait.begun():
+				_paced("marks", 1)
+				_wait.begin(_since_ms, _asked_since, _wait_since_ms, _settle, _after_mark == Stage.ATTACH, warm_start)
+			elif _wait.through(now):
+				_paced("marker", _wait.marker_ms)
+				_paced("quiet", _wait.quiet_ms)
 				stage = _after_mark
 		Stage.ATTACH:
 			_since_ms = now
-			_asked_since = pipelines_asked()
+			_asked_since = CompileWait.pipelines_asked()
 			if _bind_ms > SLOW_MS:
 				_batch_size = maxi(_batch_size / 2, BATCH_LEAST)
 			elif _bind_ms < QUICK_MS:
@@ -1632,7 +1576,7 @@ func _advance(frame_ms: float) -> void:
 			if viewport != null:
 				viewport.disable_3d = false
 			_hidden = null
-			_released(viewport)
+			_released()
 			_wait_frames = 0
 			stage = Stage.CLOSE
 		Stage.STEP:
@@ -1655,7 +1599,7 @@ func _advance(frame_ms: float) -> void:
 			_step_far = minf(STEP_FAR_FIRST if _step_number == 1 else _step_far * 2.0, _far_own)
 			_say_step(str(_step_number), _step_far, frame_ms)
 			if _step_number == 1:
-				_released(_hidden)
+				_released()
 				_stepping = true
 			_showed = true
 			_step_name = "step %d of the first view" % _step_number
@@ -1672,38 +1616,17 @@ func _pace(frame_ms: float) -> void:
 	elif frame_ms > SLOW_MS:
 		_step = maxi(_step / 2, 1)
 
-## Waits for the marker, `wait` frames from now, then goes on to `next`; with `settle`, after the wait _settle_ms()
-## gives as well.
 func _mark(next: Stage, wait: int, settle: bool = false) -> void:
 	_after_mark = next
 	_marker_wait = wait
 	_settle = settle
-	_settle_until_ms = -1
 	_wait_since_ms = Time.get_ticks_msec()
 	stage = Stage.MARK
 
-## How long to wait once the marker has run, where nothing more is queued behind it to give the compiler time: the
-## marker running means every compile asked for before it was taken up, not that it is done, and as many as there
-## are worker threads may still be at it. Three times what one took, by the time since the step began (_since_ms)
-## and what was asked for in it; where no pipeline was asked for (the materials made, whose shaders are compiled
-## from their source), as long again as it took. Between 0 and SETTLE_MOST_MS.
-func _settle_ms(now: int) -> int:
-	var took: int = now - _since_ms
-	var asked: int = pipelines_asked() - _asked_since
-	if asked <= 0:
-		return mini(took, SETTLE_MOST_MS) if _after_mark == Stage.ATTACH else 0
-	var each: float = float(took) * minf(OS.get_processor_count(), asked) / asked
-	return clampi(int(each * 3.0), 100, SETTLE_MOST_MS)
-
-func _finish_marker() -> void:
-	if _marker >= 0:
-		WorkerThreadPool.wait_for_task_completion(_marker)
-		WorkerThreadPool.wait_for_task_completion(_marker_low)
-		_marker = -1
-		_marker_low = -1
-
-func _noop() -> void:
-	pass
+## Whether a batch goes on to the next without waiting for the marker (FIX.821 P2): on a start proven warm by its
+## stamp, between batches only (not after the last, not before the materials are bound, and never with `--warm-trace`).
+func _overlaps() -> bool:
+	return warm_start and not trace and _after_mark == Stage.REVEAL and not _settle
 
 ## Whether the set is cold as far as is known while it runs: a set with no stamp for this device is (cold_by()).
 func _cold_so_far() -> bool:
@@ -1752,7 +1675,7 @@ func _end_set() -> void:
 		_write_pending()
 	# A view opened before the set was through (a load that did not wait) is not hidden after the fact.
 	if _view_opened:
-		_released(get_viewport())
+		_released()
 		stage = Stage.CLOSE
 	elif hold == Hold.HIDDEN and _view != null:
 		stage = Stage.CLEAR
@@ -1813,6 +1736,13 @@ func _end_tail() -> void:
 func done() -> bool:
 	return stage == Stage.OFF
 
+## Whether the pass keeps online Play shut (ADR 0242 item 9, the one owner): while it compiles, that is a start not proven warm
+## by its stamp, until the pass is done. A warm start's pass only re-checks the caches: Play opens with the world, the pass
+## going on under the start's small line (the user, 2026-12-04 23:4x: "we allow users to click on play during warm up. compiling
+## is another story").
+func holds_play() -> bool:
+	return not done() and not warm_start
+
 # --- The stamp (FEAT.422, FIX.821, ADR 0242) ------------------------------------------------------------------------
 
 ## What a start's stamp says, now: {engine, build, device, view, shader_cache_files, pipeline_cache}. `engine` the
@@ -1825,9 +1755,8 @@ func stamp_now() -> Dictionary:
 	var view: String = ""
 	var root: Viewport = get_tree().root if is_inside_tree() else null
 	if root != null:
-		view = "msaa=%d ssaa=%d taa=%s scale=%s mode=%d deband=%s atlas=%d/%s" % [root.msaa_3d, root.screen_space_aa,
-			root.use_taa, number(root.scaling_3d_scale), root.scaling_3d_mode, root.use_debanding,
-			root.positional_shadow_atlas_size, root.positional_shadow_atlas_16_bits]
+		view = "msaa=%d ssaa=%d taa=%s deband=%s atlas=%d/%s" % [root.msaa_3d, root.screen_space_aa, root.use_taa,
+			root.use_debanding, root.positional_shadow_atlas_size, root.positional_shadow_atlas_16_bits]
 	return {"engine": str(Engine.get_version_info().get("hash", "")), "build": build, "device": sentinel_key,
 		"view": view, "shader_cache_files": cache_files.call(), "pipeline_cache": pipeline_cache_state(pipeline_cache_folder),
 		"kinds": total}
@@ -1910,7 +1839,7 @@ func summary() -> String:
 
 ## A pace with nothing counted yet.
 static func pace_zero() -> Dictionary:
-	return {"batches": 0, "least": 0, "bound": 0, "marker": 0, "quiet": 0, "paused": 0}
+	return {"batches": 0, "least": 0, "marks": 0, "bound": 0, "marker": 0, "quiet": 0, "paused": 0}
 
 ## Counts `amount` into the pace of the set, or of the tail while it runs.
 func _paced(key: String, amount: int) -> void:
@@ -1920,8 +1849,8 @@ func _paced(key: String, amount: int) -> void:
 ## A pace in the summary's words: "the set paced: 32 batches (30 at the least), bound 9.1 s, waits: marker 4.0 s,
 ## quiet 52.3 s, paused 3.2 s".
 static func pace_words(part: String, counted: Dictionary) -> String:
-	return "the %s paced: %d batches (%d at the least), bound %.1f s, waits: marker %.1f s, quiet %.1f s, paused %.1f s" % [
-		part, int(counted["batches"]), int(counted["least"]), int(counted["bound"]) / 1000.0,
+	return "the %s paced: %d batches (%d at the least, %d markers), bound %.1f s, waits: marker %.1f s, quiet %.1f s, paused %.1f s" % [
+		part, int(counted["batches"]), int(counted["least"]), int(counted.get("marks", 0)), int(counted["bound"]) / 1000.0,
 		int(counted["marker"]) / 1000.0, int(counted["quiet"]) / 1000.0, int(counted["paused"]) / 1000.0]
 
 ## What the line says of the pipelines' time: compiled, from the caches, or neither known where the window was out of

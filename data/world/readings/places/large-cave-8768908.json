@@ -2,7 +2,7 @@
  "prompt": "pr-1",
  "place": "large-cave-8768908",
  "space": "space:large-cave",
- "bundle_hash": "4fdcf4211876",
+ "bundle_hash": "558dbe29cba6",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A cave-bear's den behind a hidden rockslide on the east wall of a crevice. The large bone-strewn cave runs south deeper into the rock to a guano-floored musky cave, and a hidden boulder in its east wall closes a cool, dripping cave with stalactites and a clear pool.",
@@ -18,7 +18,7 @@
    "quote": "the cave\ncontinues deeper into the rocks"
   },
   {
-   "key": "fp:0aec645ef1af",
+   "key": "mm:112599",
    "name": "Musky Cave",
    "setting": "under_rock",
    "made": "natural",
@@ -27,7 +27,7 @@
    "quote": "deep within the domain of whatever inhabitant"
   },
   {
-   "key": "fp:c99b1f0ef038",
+   "key": "mm:112600",
    "name": "Hidden Cave",
    "setting": "under_rock",
    "made": "natural",

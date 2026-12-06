@@ -2,10 +2,10 @@
 id: "PERF.14"
 kind: "perf"
 status: "open"
-priority: "P2"
+priority: "P1"
 area: "perf"
 renamed_from: ["FEAT.342"]
-owner: "unassigned"
+owner: "Coordinator"
 ---
 
 # PERF.14 — room building off the main thread, or its geometry saved in the bake
@@ -32,6 +32,9 @@ the load test tour (PERF yardstick, PERF.1) before and after, on the ThinkPad an
 
 ## Decisions and evidence
 
+Assigned 2026-12-06 to Coordinator, with a Fable advisory review before implementation and after. The user, 2026-12-06 (verbatim): "I want the following tickets to be tackled: perf 14, perf 11, perf 3, perf 10, perf 2, and in the end perf 50 / release train should take: perf 18 perf 24 / bake reshaping takes: perf 15, perf 38 and perf 37 / Do a fable advisory review before implementation and after"
+
+
 storage/perf/laptop-7fps-2026-11-20/NOTES.md step 4: side_draw 12.7 s, room.dressing 10.7 s, room.build 7.5 s of 127 s of long frames. Design call (bake vs workers) for a Fable adviser.
 Filed from the performance draft of 2026-11-21 (the user's list, in the user's order, and the additions); to refine, with a
 Fable adviser where a design call stops it.
@@ -44,3 +47,8 @@ Implemented: nothing yet
 Validation: none
 Next action: refine, then measure with the tour
 Blockers / unverified: the tour (PERF.1)
+
+### 2026-12-04: slice of PERF.50 (blocked frame time under 15 ms)
+
+Part of PERF.50 (one frame budget, a long-frame breaker, a ratchet); the C++ client engine is on hold, so this is the route. Priority raised to P1. 
+The user, 2026-12-04 ~19:50: "About the C++ engine, lets no push this right now. Points: * transcript stays an issue * keybinds are ugly * networking is in c++ already, client directly should not have any issues, i guess? * engine in C++ will requre a rewrite in case we manage to go web, right? webassembly wont work, right? So, we got to focus on frame time, async processing and similar things. Frame time may be high, but blocked frame time must be below 15ms or so. If we will not manage to get that - then we need C++ engine etc. Write everything down in tickets (update PERF tickets), align with laptop and second agent on arch. Push for stabilization, but we shall place this topic higher on priority list." Earlier: "Player keypresses MUST be processed instantly."

@@ -29,6 +29,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))  # the project, for the package bake
 import vocab_directions as ways  # noqa: E402
+from bake import exit_rule  # noqa: E402
 from capture_review import user_folder  # noqa: E402
 SCOUT_DIR = os.path.join(user_folder(), 'scout')
 DIRS = ways.directions()
@@ -76,7 +77,7 @@ def load_map(path):
 
 
 def exit_dirs(room):
-    return [d for d in 'neswud' if d in room['exs'] and 'NO_EXIT' not in room['xf'].get(d, ())]
+    return [d for d in 'neswud' if d in room['exs'] and exit_rule.is_exit(room['xf'].get(d, ()))]
 
 
 def read_scout(path):
@@ -258,7 +259,7 @@ def cmd_prepare(a):
                 merged += 1
             records.append(out)
         batch = {'schema': rr.SCHEMA, 'zone': a.zone, 'scout': os.path.basename(scout_path(a)),
-                 'map': {'file': os.path.basename(a.map), 'sha1': rr.pm.file_hash(a.map, 'sha1')}, 'rooms': records}
+                 'map': {'file': rr.pm.map_seed.file_name(a.map), 'sha1': rr.pm.file_hash(a.map, 'sha1')}, 'rooms': records}
         batches += 1
         path = os.path.join(a.out_dir, '%s-%03d.json' % (slug(a.zone), batches))
         with open(path, 'w', encoding='utf-8') as f:

@@ -13,8 +13,6 @@ extends RefCounted
 #                      where a path is that near; read bilinear it is the exact distance to a path narrower than the points
 #                      are apart (land_paint.gdshaderinc).
 # Which ground lies where is the cover map's (cover.bin, WorldSurface.cover_texture, FEAT.290), not the paint's.
-# Read once a surface, on the main thread (the textures), from the surface's own folder (WorldSurface.bake_dir: a bake is one
-# folder, BakeFolder). MUME_LAND_PAINT=off leaves it out (the land as before R6; BakeFolder.paint_on()).
 
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 
@@ -86,6 +84,14 @@ func take(surface: WorldSurfaceScript) -> void:
 					paint = null
 					push_error("LandPaint: %s has no usable paint_ways.bin (the bake that wrote the paint did not write its ways): rebake it; the land is drawn without paint" % folder)
 	load_ms = Time.get_ticks_msec() - started
+
+static func read(surface: WorldSurfaceScript) -> LandPaint:
+	var made := LandPaint.new()
+	made.take(surface)
+	return made
+
+func read_for(surface: WorldSurfaceScript) -> bool:
+	return surface != null and _surface_id == surface.get_instance_id()
 
 func forget() -> void:
 	paint = null

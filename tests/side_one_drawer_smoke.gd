@@ -46,6 +46,7 @@ extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
 const SideNodes = preload("res://tools/lib/side_nodes.gd")
+const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
 ## The places edge_pieces_once_smoke builds: Woodhall, and the woods and fields round Staddle; Paddock in an elven village's frame; a hall
 ## of Moria (a frame of kit walls and kit doorways, its halls raised and sunk off their storey's floor, where (e) looks at doors); the
 ## Commander's Tent, a miniature's ground floor in an instance with floors over and under it (f).
@@ -227,6 +228,13 @@ func run() -> void:
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
 		return
 	var map: MapCatalogue = app.catalogue
+	check(EdgeWays.of(map, app.window.overlay).baked_current(),
+		"(l) the bake's edge table read on the loader's thread answers under the committed map's stamp, not the loader's")
+	var terrain: WorldTerrainScript = app.world_terrain
+	if map.layout.has_land() and terrain.surface != null and terrain.surface.loaded:
+		var drawn_now: Image = WorldTerrainScript.country_image(map, terrain.surface, map.layout)
+		check(terrain.country != null and terrain.country.get_data() == drawn_now.get_data(),
+			"(m) the land's country picture shown is the committed layout's (stamp %s), not one made on the loader's thread before commit()" % map.layout.world_stamp())
 	map.discovery.configure(map, {}, false)
 	for id: String in PLACES:
 		if not map.rooms.has(id):
@@ -260,6 +268,12 @@ func run() -> void:
 	# The edges the bake closes with no piece, as nothing is meant to stand there: the raised land's own cut, a city's interface (SidePieces._mark_closed()).
 	var bare: Dictionary[int, bool] = {}
 	var all_pieces: SidePieces = SidePieces.of(EdgeWays.of(map, window.overlay))
+	var fresh_ways := EdgeWays.new(map, window.overlay, map.layout)
+	fresh_ways.use_baked()
+	var fresh_pieces: SidePieces = SidePieces.of(fresh_ways)
+	check(all_pieces.judged_on == map.layout.version and fresh_pieces != null and all_pieces.closed == fresh_pieces.closed,
+		"(l) the side pieces read on the loader's thread are judged on the layout as committed (version %d, judged on %d): the same edges drawn as a table read now"
+		% [map.layout.version, all_pieces.judged_on])
 	for key: String in all_pieces.land_edges + all_pieces.interface + PackedStringArray(all_pieces.held.keys()):   # held: a twin's pieces on its line show it (S4 K2)
 		if all_pieces.edge_index.has(key):
 			bare[all_pieces.edge_index[key]] = true

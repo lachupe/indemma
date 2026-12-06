@@ -52,7 +52,13 @@ func _notification(what: int) -> void:
 		if is_visible_in_tree():
 			steady()
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"bodies.steady_label")
+	process_frame_work(_delta)
+	FrameBudget.end(&"bodies.steady_label")
+
+func process_frame_work(_delta: float) -> void:
 	steady()
 
 ## Scales the label for the camera as it stands now.

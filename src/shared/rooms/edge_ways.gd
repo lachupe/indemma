@@ -27,9 +27,6 @@ extends RefCounted
 
 ## The baked table (bake/steps/bake_edges.gd).
 const PATH: String = "res://data/world/edges.json.gz"
-## The local layer of re-baked doors (tools/door_rebake.sh writes it, the client lays it over the baked table): a machine's file,
-## never data/world.
-const PATCH_PATH: String = "user://door_patch.json"
 ## A map of fewer rooms is a made-up one (a test's): the file is not read for it.
 const BAKED_MIN_ROOMS: int = 1000
 const SIDE_DIRS: Array[String] = ["west", "north", "east", "south"]
@@ -64,19 +61,24 @@ var _lock := Mutex.new()
 ## The sides with no way across them (sides()), kept once; the baked table (use_baked()) and the stamp it was taken under.
 var _closed: Array[EdgeWay] = []
 var _closed_made: bool = false
+## The face each closed record was made from (_make_closed(): "room:direction"), for rank_of().
+var _made_from: Dictionary[String, String] = {}
+## sides_of() made the closed records of some faces only: sides() would miss the rest (it refuses).
+var _closed_part: bool = false
+## {room: the rooms whose ways lead into it} (_sources_of(), for rank_of()).
+var _sources: Dictionary = {}
+## {face: the key of the way's record record() first gave it}: what all() reads, kept when _make_closed() later lays a closed record on
+## the face (rank_of()).
+var _way_keys: Dictionary[String, String] = {}
+var land_questions: Dictionary = {}
+## The rooms sides_of() decided every face of (its `ids` and the rooms their closed pairing reaches).
+var sides_rooms: Array[String] = []
 var _baked: Dictionary[String, EdgeWay] = {}
 var _baked_stamp: PackedInt64Array = []
 var _baked_doors: Dictionary = {}
-## The local door patch laid over the baked table (lay_patch(), FEAT.207 step 3): the faces it speaks for and their doors. Kept across
-## stamp changes, since a hand edit moves the stamp and the patch is what the edit's re-bake made.
-var _patch_faces: Dictionary = {}
-var _patch_doors: Dictionary = {}
+var _baked_ahead: Dictionary = {}
 ## Every face the client has hung, by the leaf it hung as (WayLid.counts()), with "unbaked" for each plain placeholder.
 var hung: Dictionary = {}
-## The entrances' refit laid beside the door patch (lay_refit(), bake/side_refit.py): {edge key: header look or {}}, the sides' header row's
-## 5th element a door re-bake fitted (an empty one for a secret, which has no row).
-var _refit_headers: Dictionary = {}
-var _baked_base: String = ""
 ## The door models' table (look_facts(), FEAT.217), read on the first ask.
 const DOOR_MODELS: String = "res://data/door_models.json"
 var _door_models: Dictionary = {}
@@ -85,6 +87,8 @@ var _door_reads: Dictionary = {}
 var _door_reads_loaded: bool = false
 ## The bake's side pieces (the runtime's SidePieces.of() reads and keeps them here); null before.
 var bake_pieces: Object = null
+## The lids the run time stands (house_stands()), made on the first ask.
+var _buildings: MapBuildings = null
 
 ## The owner of `on_layout` (the catalogue's own when null), made on the first ask. The overlay is the one the records
 ## are read through.
@@ -94,6 +98,8 @@ static func of(on_catalogue: MapCatalogue, on_overlay: MapOverlay, on_layout: Ma
 		return null
 	var held: EdgeWays = laid.edge_ways as EdgeWays
 	if held != null and held.reads(on_overlay, on_catalogue):
+		if held.read_ahead_pending():
+			held.use_baked()
 		return held
 	var made := EdgeWays.new(on_catalogue, on_overlay, laid)
 	laid.edge_ways = made
@@ -199,6 +205,10 @@ func catalogue_of() -> MapCatalogue:
 func overlay_of() -> MapOverlay:
 	return _overlay.get_ref() as MapOverlay
 
+## The layout the records are laid on (null once freed): on the loader's thread not yet the catalogue's (PERF.54).
+func layout_of() -> MapLayout:
+	return _layout.get_ref() as MapLayout
+
 ## Whether the records are read through `on_overlay` (and are `on_catalogue`'s, where given).
 func reads(on_overlay: MapOverlay, on_catalogue: MapCatalogue = null) -> bool:
 	return _overlay.get_ref() == on_overlay and (on_catalogue == null or _catalogue.get_ref() == on_catalogue)
@@ -215,7 +225,9 @@ func record(id: String, direction: String) -> EdgeWay:
 		return kept
 	if not _baked.is_empty() and _baked_stamp == _stamp and _baked.has(face):
 		return _baked[face]
+	LandAsk.begin()
 	var made: EdgeWay = _compute(id, direction)
+	note_questions(made.key if made != null else "", LandAsk.end())
 	if made == null:
 		return null
 	_lock.lock()
@@ -235,10 +247,14 @@ func record(id: String, direction: String) -> EdgeWay:
 	if first == null:
 		first = made
 		_records[made.a + ":" + made.dir_a] = made
+		_way_keys[made.a + ":" + made.dir_a] = made.key
 		if not made.b.is_empty():
 			_records[made.b + ":" + made.dir_b] = made
+			_way_keys[made.b + ":" + made.dir_b] = made.key
 	if not _records.has(face):
 		_records[face] = first
+	if not _way_keys.has(face):
+		_way_keys[face] = first.key
 	_lock.unlock()
 	return first
 
@@ -305,6 +321,10 @@ func _check_stamp() -> void:
 		_looks.clear()
 		_closed.clear()
 		_closed_made = false
+		_made_from.clear()
+		_closed_part = false
+		_sources.clear()
+		_way_keys.clear()
 		_stamp = stamp
 	_lock.unlock()
 
@@ -321,8 +341,6 @@ func door(id: String, direction: String) -> Dictionary:
 	if not direction in SIDE_DIRS:
 		return {}
 	_check_stamp()
-	if _patch_faces.has(id + ":" + direction):
-		return _patch_doors.get(id + ":" + direction, {})
 	# The baked record is read whatever the stamp: a find, an overlay reload or a relayout shows or hides a door, never changes its look.
 	if not _baked.is_empty() and (_baked_stamp == _stamp or _baked_doors.has(id + ":" + direction)):
 		return _baked_door(id, direction)
@@ -534,7 +552,7 @@ func _compute(id: String, direction: String) -> EdgeWay:
 	edge.b = faces[2]
 	edge.dir_b = faces[3]
 	edge.key = "%s:%s|%s:%s" % [edge.a, edge.dir_a, edge.b, edge.dir_b]
-	var own: String = faces[4] if faces.size() > 4 else ""      # BENT or LOOP: decided as the pair it crosses into, kept as face a's own
+	var own: String = faces[4] if faces.size() > 4 else ""
 	edge.exit_a = _leads(edge.a, edge.dir_a, edge.b)
 	edge.exit_b = _leads(edge.b, edge.dir_b, edge.a)
 	edge.one_way = edge.exit_a != edge.exit_b
@@ -546,7 +564,7 @@ func _compute(id: String, direction: String) -> EdgeWay:
 	var terrain_a: String = catalogue.field(edge.a, "terrain", "")
 	var terrain_b: String = catalogue.field(edge.b, "terrain", "")
 	if side_a < 0:
-		_vertical(edge, evidence); _portal(edge, evidence)      # a way up or down into a place carries its portal too (piece, in_piece; kind stays vertical)
+		_vertical(edge, evidence); _portal(edge, evidence, own.is_empty())
 	else:
 		edge.closure_a = _closure(edge.a, side_a)
 		edge.closure_b = _closure(edge.b, side_b)
@@ -569,10 +587,8 @@ func _compute(id: String, direction: String) -> EdgeWay:
 			evidence["door"] = "EdgeWays.door(): MapPresentation.door_entry() of face %s; EdgeRules.door_called(); MapPresentation.door_look() of the name \"%s\", once (DoorLook.door_named())" % [
 				edge.door["face"], edge.door["named"]]
 		_doorway(edge, evidence)
-		_portal(edge, evidence)
+		_portal(edge, evidence, own.is_empty())
 		if unmodelled(edge):
-			# FIX.434 (the user, 2026-11-10): a way in whose entrance model a hand turned off is the room's own door or opening in its own side,
-			# laid like any way, never a Portal's way in with nothing drawn at it.
 			portal_a = false
 			edge.passage = "water" if water else "climb" if MapPresentation.climb_side(catalogue, edge.a, side_a) else "level"
 			evidence["passage"] = "the way in's model is off (look none): " + edge.passage
@@ -590,8 +606,7 @@ func _compute(id: String, direction: String) -> EdgeWay:
 			edge.way_kind = "open"
 			evidence["way_kind"] += "; nothing of a barrier: open"
 		if edge.way_kind == "open" and edge.door.is_empty() and edge.passage != "water":
-			# FEAT.144 T10: an open way whose words name an arch on this side is an arch (a gateway where they say gateway).
-			var arch: String = EdgeRules.arch_named(catalogue, edge, side_a, side_b, doorway and not portal_a)   # the props layer's archway too (FIX.530)
+			var arch: String = EdgeRules.arch_named(catalogue, edge, side_a, side_b, doorway and not portal_a)
 			if not arch.is_empty():
 				edge.way_kind = arch
 				evidence["way_kind"] += "; the words or the props layer name an %s on this side: EdgeRules.arch_named()" % arch
@@ -601,8 +616,6 @@ func _compute(id: String, direction: String) -> EdgeWay:
 		var entry: Dictionary = catalogue.exits_of(str(pair[0])).get(str(pair[1]), {})
 		hidden = hidden or "HIDDEN" in entry.get("door_flags", [])
 		secret = secret or MapPresentation.secret_door(entry)
-	# FIX.434: the edge's `secret` is either face's (a side laid once for both rooms is a secret's whole wall where either hides it);
-	# `secret_a`/`secret_b` are each face's own (face_secret()): a face laid alone (bake/side_portals.py one_face()) shows its own.
 	edge.discovery = {"secret": secret, "hidden": hidden, "secret_a": secret and face_secret(edge.a, edge.dir_a),
 		"secret_b": secret and not edge.b.is_empty() and face_secret(edge.b, edge.dir_b)}
 	edge.class_pair = "%s>%s/%s" % [group(terrain_a), group(terrain_b), edge.passage]
@@ -614,7 +627,6 @@ func _compute(id: String, direction: String) -> EdgeWay:
 	edge.evidence = evidence
 	return edge
 
-## FIX.833: the further rooms of the map face a's exit leads to beyond its record's (an exit with several destinations: none dropped).
 func _also(edge: EdgeWay) -> void:
 	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
 	if not edge.exit_a:
@@ -694,6 +706,9 @@ func sides() -> Array[EdgeWay]:
 				seen_keys[baked_edge.key] = true
 				held.append(baked_edge)
 		return held
+	if _closed_part:
+		push_error("EdgeWays.sides(): sides_of() made part of the closed records; a whole table needs a fresh EdgeWays")
+		return []
 	var found: Array[EdgeWay] = all()
 	if not _closed_made:
 		_closed.clear()
@@ -707,7 +722,10 @@ func sides() -> Array[EdgeWay]:
 			found.append(closed)
 	return found
 
-func _make_closed() -> void:
+## The closed records (sides()): every room in id order, each face no way's record holds paired with the first room drawn across whose
+## face is still free. `only` {"room:direction": true} (sides_of()): those faces alone, in the same order; the pairing of a face depends only
+## on the faces it can reach across the sides drawn beside (closed_reach()), so a set closed under that reach is paired as the whole map pairs it.
+func _make_closed(only: Dictionary = {}) -> void:
 	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
 	var layout: MapLayout = _layout.get_ref() as MapLayout
 	var ids: Array = catalogue.rooms.keys()
@@ -716,11 +734,16 @@ func _make_closed() -> void:
 		var id: String = str(room)
 		var exits: Dictionary = catalogue.exits_of(id)
 		for direction: String in SIDE_DIRS + VERTICAL:
+			if not only.is_empty() and not only.has(id + ":" + direction):
+				continue
 			if _has_face(id, direction):
 				continue
 			var entry: Dictionary = exits.get(direction, {})
 			if MapPresentation.visible_exit(entry):
-				_keep(_single(id, direction, true))
+				LandAsk.begin()
+				var void_edge: EdgeWay = _single(id, direction, true)
+				note_questions(void_edge.key, LandAsk.end())
+				_keep(void_edge, id + ":" + direction)
 				continue
 			var side: int = SIDE_DIRS.find(direction)
 			if side < 0:
@@ -739,19 +762,199 @@ func _make_closed() -> void:
 					break
 				if touching.is_empty():
 					touching = other
+			LandAsk.begin()
 			var edge: EdgeWay = _pair(id, direction, partner)
+			note_questions(edge.key, LandAsk.end())
 			if partner.is_empty():
 				edge.beside = touching
-			_keep(edge)
+			_keep(edge, id + ":" + direction)
+
+## The records of every face of rooms `ids` and of the rooms their closed pairing reaches, each once, exactly as sides() decides them on
+## the whole map (FEAT.517, the edge step's `--only`, bake/steps/bake_edges.gd): a way's record is record()'s, which reads the whole map for
+## one face alone (_faces(), _pairs(), _claimer()); the closed records are _make_closed()'s over the faces closed_reach() finds. The rooms
+## grow until every face of every room is decided here (a chain of narrow rooms against a wide side pairs as one): `sides_rooms` lists them
+## afterwards, the rooms whose every record and door the caller holds. Their order: rank_of(). Once called, sides() refuses.
+func sides_of(ids: Array) -> Array[EdgeWay]:
+	_check_stamp()
+	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
+	if _closed_made or _closed_part:
+		push_error("EdgeWays.sides_of(): call it once, on a fresh EdgeWays")
+		return []
+	var into: Dictionary = _tried_by()
+	var rooms: Dictionary[String, bool] = {}
+	for room: Variant in ids:
+		if catalogue.rooms.has(str(room)):
+			rooms[str(room)] = true
+	var reach: Dictionary = {}
+	while true:
+		reach = closed_reach(rooms.keys(), into)
+		var grew: bool = false
+		for face: Variant in reach:
+			var room: String = str(face).rsplit(":", true, 1)[0]
+			if not rooms.has(room):
+				rooms[room] = true
+				grew = true
+		if not grew:
+			break
+	_closed_part = true
+	if not reach.is_empty():
+		_make_closed(reach)
+	var found: Array[EdgeWay] = []
+	var seen: Dictionary[String, bool] = {}
+	sides_rooms.clear()
+	for room: String in rooms:
+		sides_rooms.append(room)
+		for direction: String in SIDE_DIRS + VERTICAL:
+			var held: EdgeWay = record(room, direction)
+			if held != null and not seen.has(held.key):
+				seen[held.key] = true
+				found.append(held)
+	return found
+
+## {face: the faces that try it as their partner} (_make_closed(): a face with no way out tries the faces of the rooms drawn beside it).
+func _tried_by() -> Dictionary:
+	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
+	var layout: MapLayout = _layout.get_ref() as MapLayout
+	var into: Dictionary = {}
+	for room: Variant in catalogue.rooms:
+		var id: String = str(room)
+		var exits: Dictionary = catalogue.exits_of(id)
+		for side: int in range(SIDE_DIRS.size()):
+			if MapPresentation.visible_exit(exits.get(SIDE_DIRS[side], {})):
+				continue
+			var back: String = MapPresentation.opposite(SIDE_DIRS[side])
+			for neighbour: Variant in layout.beside(id, side):
+				if str(neighbour) == id:
+					continue
+				var face: String = str(neighbour) + ":" + back
+				if not into.has(face):
+					into[face] = []
+				(into[face] as Array).append(id + ":" + SIDE_DIRS[side])
+	return into
+
+## The faces whose closed pairing can bear on a face of rooms `ids` (sides_of()): from each such face no way's record holds, across the
+## side to the faces of the rooms drawn beside it (layout.beside(), the candidates _make_closed() tries) and back to the faces that try it
+## (`into`, _tried_by()), until no new face. A face a way's record holds is never paired, so the reach stops there. {"room:direction": true}.
+func closed_reach(ids: Array, into: Dictionary) -> Dictionary:
+	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
+	var layout: MapLayout = _layout.get_ref() as MapLayout
+	var reach: Dictionary = {}
+	var todo: Array[String] = []
+	for room: Variant in ids:
+		for direction: String in SIDE_DIRS + VERTICAL:
+			todo.append(str(room) + ":" + direction)
+	while not todo.is_empty():
+		var face: String = todo.pop_back()
+		if reach.has(face):
+			continue
+		var parts: PackedStringArray = face.rsplit(":", true, 1)
+		var id: String = parts[0]
+		var direction: String = parts[1]
+		if not catalogue.rooms.has(id) or _has_face(id, direction):
+			continue
+		reach[face] = true
+		var side: int = SIDE_DIRS.find(direction)
+		if side < 0:
+			continue
+		if not MapPresentation.visible_exit(catalogue.exits_of(id).get(direction, {})):
+			var back: String = MapPresentation.opposite(direction)
+			for neighbour: Variant in layout.beside(id, side):
+				if str(neighbour) != id and catalogue.rooms.has(str(neighbour)):
+					todo.append(str(neighbour) + ":" + back)
+		for chooser: Variant in into.get(face, []):
+			todo.append(str(chooser))
+	return reach
+
+## The record's place in sides()' order, [phase, room, direction index] (FEAT.517: the edge step's `--only` keeps the table's order without
+## the whole map; bake/transform_edges.py sorts by it and checks the whole table's order against it every whole run). Phase 1, a closed
+## record (a void way's too, which record() could not make): the face _make_closed() made it from (rooms in id order). Phase 0, a way's
+## record: the first face all() meets it from (the way's record record() gave the face before any closed one, _way_keys), the catalogue's
+## order of rooms, then SIDE_DIRS + VERTICAL. record() may hand a face the
+## record of another room's way (a way with no room across, held by the way that leads in: _faces()), so the faces looked at are every
+## way out of the record's rooms, the rooms its way leads to (b, far, also) and the rooms whose ways lead into those. [] for neither.
+func rank_of(edge: EdgeWay, order: Dictionary) -> Array:
+	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
+	var dirs: Array[String] = SIDE_DIRS + VERTICAL
+	var made: String = _made_from.get(edge.key, "")
+	if not made.is_empty():
+		var parts: PackedStringArray = made.rsplit(":", true, 1)
+		return [1, parts[0], dirs.find(parts[1])]
+	var rooms: Dictionary[String, bool] = {}
+	for room: String in [edge.a, edge.b, edge.far] + Array(edge.also):
+		if not room.is_empty():
+			rooms[room] = true
+			for source: String in _sources_of(room):
+				rooms[source] = true
+	var best: Array = []
+	for room: String in rooms:
+		if not catalogue.rooms.has(room):
+			continue
+		var exits: Dictionary = catalogue.exits_of(room)
+		for direction: String in dirs:
+			if not (exits.has(direction) and MapPresentation.visible_exit(exits[direction])):
+				continue
+			var face: String = room + ":" + direction
+			if not _way_keys.has(face):
+				record(room, direction)
+			if str(_way_keys.get(face, "")) != edge.key:
+				continue
+			if best.is_empty() or int(order[room]) < int(order[str(best[1])]) or (room == str(best[1]) and dirs.find(direction) < int(best[2])):
+				best = [0, room, dirs.find(direction)]
+	return best
+
+## The rooms whose visible ways lead into room `id` (any direction), from one index over the map's exits made at the first call.
+func _sources_of(id: String) -> Array:
+	if _sources.is_empty():
+		var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
+		_sources[""] = []
+		for room: Variant in catalogue.rooms:
+			var exits: Dictionary = catalogue.exits_of(str(room))
+			for direction: Variant in exits:
+				if not MapPresentation.visible_exit(exits[direction]):
+					continue
+				for target: Variant in (exits[direction] as Dictionary).get("outgoing", []):
+					if not _sources.has(str(target)):
+						_sources[str(target)] = []
+					if not str(room) in (_sources[str(target)] as Array):
+						(_sources[str(target)] as Array).append(str(room))
+	return _sources.get(id, [])
+
+func note_questions(key: String, questions: Array) -> void:
+	if key.is_empty() or questions.is_empty():
+		return
+	_lock.lock()
+	var held: Array = land_questions.get(key, [])
+	for question: Variant in questions:
+		if not question in held:
+			held.append(question)
+	held.sort()
+	land_questions[key] = held
+	_lock.unlock()
+
+func remake(edge: EdgeWay) -> EdgeWay:
+	var made_from: String = _made_from.get(edge.key, "")
+	if made_from.is_empty():
+		var made: EdgeWay = _compute(edge.a, edge.dir_a)
+		if made != null:
+			_carry_looks(made)
+		return made
+	var parts: PackedStringArray = made_from.rsplit(":", true, 1)
+	if edge.b.is_empty() and edge.unmapped:
+		return _single(parts[0], parts[1], true)
+	var other: String = edge.b if edge.a == parts[0] else edge.a
+	var again: EdgeWay = _pair(parts[0], parts[1], other)
+	again.beside = edge.beside
+	return again
 
 ## Whether the face is one of its record's own (record() may hand a face the record of the room across whose way leads here).
 func _has_face(id: String, direction: String) -> bool:
 	var held: EdgeWay = record(id, direction)
 	return held != null and ((held.a == id and held.dir_a == direction) or (held.b == id and held.dir_b == direction))
 
-func _keep(edge: EdgeWay) -> void:
+func _keep(edge: EdgeWay, made_from: String) -> void:
 	_lock.lock()
 	_closed.append(edge)
+	_made_from[edge.key] = made_from
 	_records[edge.a + ":" + edge.dir_a] = edge
 	if not edge.b.is_empty():
 		_records[edge.b + ":" + edge.dir_b] = edge
@@ -807,19 +1010,34 @@ func _pair(id: String, direction: String, other: String) -> EdgeWay:
 	edge.evidence = {"kind": "EdgeWay.kind_from(): " + edge.kind_by}
 	return edge
 
-## Reads the baked table (bake/steps/bake_edges.gd's file: data/world/edges.json.gz) for this layout: the records and doors it
-## holds answer in place of _compute(), until what they were baked under moves (the stamp: an edit, a relayout, Discovery).
-## Used only where the file was baked for a map of as many rooms; false otherwise (a made-up map, no file).
-func use_baked(path: String = "", patch_path: String = PATCH_PATH) -> bool:
+static func read_ahead(on_catalogue: MapCatalogue, on_overlay: MapOverlay, laid: MapLayout) -> EdgeWays:
+	if on_catalogue == null or on_overlay == null or laid == null or on_catalogue.rooms.size() < BAKED_MIN_ROOMS:
+		return null
+	var made := EdgeWays.new(on_catalogue, on_overlay, laid)
+	if not made.read_baked(""):
+		return null
+	laid.edge_ways = made
+	return made
+
+func use_baked(path: String = "") -> bool:
+	if _baked_ahead.is_empty() and not read_baked(path):
+		return false
+	_check_stamp()
+	_lock.lock()
+	_baked = _baked_ahead["edges"]
+	_baked_doors = _baked_ahead["doors"]
+	_baked_stamp = _stamp
+	_baked_ahead = {}
+	_lock.unlock()
+	return true
+
+func read_baked(path: String) -> bool:
 	if path.is_empty():
 		path = BakeFolder.named("edges.json.gz")
 	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
-	if catalogue == null or not FileAccess.file_exists(path):
+	if catalogue == null or not WorldPack.exists(path):
 		return false
-	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(path)
-	if path.ends_with(".gz"):
-		bytes = bytes.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)
-	var parsed: Variant = JSON.parse_string(bytes.get_string_from_utf8())
+	var parsed: Variant = WorldPack.read(path)    # its binary twin, edges.var (FEAT.519)
 	if not parsed is Dictionary or int((parsed as Dictionary).get("rooms", -1)) != catalogue.rooms.size():
 		return false
 	var table: Dictionary[String, EdgeWay] = {}
@@ -828,78 +1046,15 @@ func use_baked(path: String = "", patch_path: String = PATCH_PATH) -> bool:
 		table[edge.a + ":" + edge.dir_a] = edge
 		if not edge.b.is_empty():
 			table[edge.b + ":" + edge.dir_b] = edge
+	_baked_ahead = {"edges": table, "doors": (parsed as Dictionary).get("doors", {})}
+	return true
+
+func read_ahead_pending() -> bool:
+	return not _baked_ahead.is_empty()
+
+func baked_current() -> bool:
 	_check_stamp()
-	_lock.lock()
-	_baked = table
-	_baked_doors = (parsed as Dictionary).get("doors", {})
-	_baked_stamp = _stamp
-	_baked_base = EdgeTable.base_of(path)
-	_patch_faces.clear()
-	_patch_doors.clear()
-	_refit_headers.clear()
-	_lock.unlock()
-	if patch_path != "" and FileAccess.file_exists(patch_path):
-		var raw: Variant = JsonFile.read(patch_path)
-		if raw is Dictionary:
-			lay_patch(raw as Dictionary)
-		var refit_file: String = refit_path(patch_path)
-		if FileAccess.file_exists(refit_file):
-			var refit: Variant = JsonFile.read(refit_file)
-			if refit is Dictionary:
-				lay_refit(refit as Dictionary)
-	return true
-
-## Where the entrances' refit of the door patch at `patch_path` lies (tools/door_rebake.sh lays it beside the patch).
-static func refit_path(patch_path: String) -> String:
-	return patch_path.trim_suffix(".json") + ".refit.json"
-
-## Lays the entrances' refit (python3 -m bake.side_compose refit: {base, edges: {key: {entrance, header, relay}}}) beside the door patch: the
-## sides' entrance looks of the re-baked doors (SidePieces.look_of()). Ignored where it was made over another edges file. True when laid.
-func lay_refit(refit: Dictionary) -> bool:
-	if _baked.is_empty() or str(refit.get("base", "")) != _baked_base or _baked_base.is_empty():
-		print("EdgeWays: entrance refit ignored: it was made over another edges file or no table is read")
-		return false
-	var headers: Dictionary = {}
-	var fitted: Dictionary = refit.get("edges", {})
-	for key: Variant in fitted:
-		var header: Variant = (fitted[key] as Dictionary).get("header", null)
-		headers[str(key)] = header if header is Dictionary else {}
-	_lock.lock()
-	_refit_headers = headers
-	_lock.unlock()
-	return true
-
-## The header look a door re-bake fitted for the edge `key` ({} for a secret, which has none), null where the re-bake did not reach it.
-func refit_header(key: String) -> Variant:
-	return _refit_headers.get(key, null)
-
-## Lays a local door patch (EdgeTable.patch()) over the baked table: its faces answer from it, its edge records replace the baked
-## ones. Ignored, with a line, where it was made over another edges file than the one read (a new release bake supersedes it) or
-## no table is read. True when laid.
-func lay_patch(patch: Dictionary) -> bool:
-	if _baked.is_empty():
-		print("EdgeWays: door patch ignored: no baked table is read")
-		return false
-	if str(patch.get("base", "")) != _baked_base or _baked_base.is_empty():
-		print("EdgeWays: door patch ignored: it was made over another edges file (a newer bake supersedes it)")
-		return false
-	var faces: Dictionary = {}
-	for face: Variant in patch.get("faces", []):
-		faces[str(face)] = true
-	_lock.lock()
-	_patch_faces = faces
-	_patch_doors = (patch.get("doors", {}) as Dictionary).duplicate()
-	for raw: Variant in (patch.get("edges", {}) as Dictionary).values():
-		var edge: EdgeWay = EdgeWay.from_dict(raw as Dictionary)
-		_baked[edge.a + ":" + edge.dir_a] = edge
-		if not edge.b.is_empty():
-			_baked[edge.b + ":" + edge.dir_b] = edge
-	_lock.unlock()
-	return true
-
-## The faces the laid patch speaks for.
-func patched_faces() -> Array:
-	return _patch_faces.keys()
+	return not _baked.is_empty() and _baked_stamp == _stamp
 
 ## The baked table's record of the face `id:direction`, null where none (kind and key as the bake wrote them).
 func baked_record(id: String, direction: String) -> EdgeWay:
@@ -933,12 +1088,9 @@ func _closure(id: String, side: int) -> Dictionary:
 		closure["named_opening"] = named
 	if said.has("open_by"):
 		closure["open_by"] = str(said["open_by"])   # FIX.530: why a side with no way out that nothing closes is open (EdgeTable.problems())
-	# The land's border dresses a natural side of an outdoor room the land holds (openings_census.gd's test): its accent.
 	var terrain: String = PlaceFloor.terrain_of(catalogue, id)
 	var outdoor: bool = not MapPresentation.is_indoor(catalogue, overlay, id) or not PlaceFloor.natural_terrain(catalogue, id).is_empty()
 	var place: String = EdgeRules.border_place_of(terrain)
-	var land: bool = layout.ground != null and layout.ground.land_holds(id)
-	closure["path"] = "land" if outdoor and not place.is_empty() and land else "bands"
 	if outdoor and not place.is_empty() and kind in ["rock", "hedge"]:
 		var beside: Array = layout.beside(id, side)
 		var accent: String = EdgeRules.accent_at(catalogue, overlay, id, side, kind, place, false, edge_key(id, side), beside)
@@ -1013,7 +1165,6 @@ func _door(faces: PackedStringArray) -> Dictionary:
 	made.make_read_only()
 	return made
 
-## The doorway (an archway, a portcullis) either room stands on the edge: MapOverlay.opening_on(), the one answer.
 func _doorway(edge: EdgeWay, evidence: Dictionary) -> void:
 	var overlay: MapOverlay = _overlay.get_ref() as MapOverlay
 	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
@@ -1030,22 +1181,19 @@ func _doorway(edge: EdgeWay, evidence: Dictionary) -> void:
 		evidence["doorway_prop"] = "MapOverlay.opening_on() of %s (%s)" % [room, str(opening.get("origin", ""))]
 		return
 
-func _portal(edge: EdgeWay, evidence: Dictionary) -> void:
+func _portal(edge: EdgeWay, evidence: Dictionary, paired: bool) -> void:
 	var layout: MapLayout = _layout.get_ref() as MapLayout
 	var entries: Array = []
-	for pair: Array in [["a", edge.a, edge.dir_a], ["b", edge.b, edge.dir_b]]:
+	var faces: Array = [["a", edge.a, edge.dir_a], ["b", edge.b, edge.dir_b]] if paired else [["a", edge.a, edge.dir_a]]
+	for pair: Array in faces:
 		for found: Dictionary in layout.portals_from(str(pair[1])):
-			if str(found.get("dir", "")) == str(pair[2]):  # with a hand's place and size of its drawn front (SpaceEntries.hand_front()) for the bake's building front
+			if str(found.get("dir", "")) == str(pair[2]):
 				entries.append({"face": str(pair[0]), "space": str(found.get("space", found.get("id", ""))), "look": str(found.get("look", "")),
 					"icon": str(found.get("icon", "")), "model": str(found.get("model", "")), "by": str(found.get("by", ""))}.merged({"hand_front": (found["hand_front"] as Dictionary).duplicate()} if found.has("hand_front") else {}))
 	if not entries.is_empty():
-		# The first space is the edge's portal; another space entered across it (`spaces`) draws its own look (`by_space`, lay_looks()).
 		edge.portal = (entries[0] as Dictionary).merged({"spaces": entries.slice(1).filter(func(e: Dictionary) -> bool: return e["space"] != entries[0]["space"])})
 		evidence["portal"] = "MapLayout.portals_from() of the edge's faces"
 
-## Whether the edge is a way into a place whose entrance model a hand turned off (its Portal's look "none": a hand's `look: none` or a plain
-## hand entrance, SpaceEntries.drawn_look()): nothing is drawn there, so the way is the room's own door or opening (FIX.434). A way up or
-## down keeps its kind.
 static func unmodelled(edge: EdgeWay) -> bool:
 	return not edge.portal.is_empty() and str(edge.portal.get("look", "")) == "none" and edge.passage != "vertical"
 
@@ -1161,6 +1309,27 @@ func look_of_face(id: String, direction: String) -> Dictionary:
 	var facts: Dictionary = look_facts(id, direction)
 	return DoorLook.of(facts) if not facts.is_empty() else {}
 
+## Whether a house of its own stands over one of `rooms` (fact house.model_stands): a lid stands there (MapBuildings.stands(), the one
+## stand test) and it is a hobbit's hill (Settlements.is_smial(), MapRoof's turf) or a building model (DoorLook.standing_model()). Such a
+## house is its own front with its own door, so the street room's face before it lays no wall and no doorway (a legend home's `home.house`
+## "model", bake/side_small.py legend_house_face(); MAPEDIT.907, decided by Fable 2026-11-26; the user, 2026-11-17, at the Courtyard of the
+## Waterside Inn 17235: "south still has city wall blocking model entrance") and no read arch stands in its way (FIX.746). A house the run
+## time never stands (no lid: a ruin, a room under the open sky) is no house here either (FIX.934 slice 1d: the test of its own is gone).
+func house_stands(rooms: Array) -> bool:
+	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
+	var overlay: MapOverlay = _overlay.get_ref() as MapOverlay
+	if catalogue == null or overlay == null:
+		return false
+	if _buildings == null:
+		_buildings = MapBuildings.new()
+		_buildings.configure(catalogue, overlay)
+	var stood: Array = rooms.filter(func(id: Variant) -> bool: return _buildings.stands(str(id)))
+	if stood.is_empty():
+		return false
+	if Settlements.is_smial(catalogue, overlay, rooms):  # the hill the way's rooms dig into, read off all of them (its words, its size)
+		return true
+	return stood.any(func(id: Variant) -> bool: return not DoorLook.standing_model(catalogue, overlay, str(id), _buildings).is_empty())
+
 ## The bake's looks on the edge itself (FEAT.217): an open way's arch the words name (`arch`), a way into a place's front, leaf and ramp
 ## (on `portal`), a legend home's way (`home`: whether its words make it an open doorway). The doors' own looks are look_of_face()'s.
 func lay_looks(edge: EdgeWay) -> void:
@@ -1190,18 +1359,18 @@ func lay_looks(edge: EdgeWay) -> void:
 		if edge.home.is_empty() and not str(home).is_empty() and home != MapLayout.WORLD and LayoutPlacement.door_only(layout.space(home)):
 			edge.home = {"face": edge.face_of(room), "doorway": LegendHomeWay.is_doorway(catalogue, room, side, home, layout),
 				"by": "LegendHomeWay.is_doorway(): the home's words make its way an open doorway"}
-			# Its house a hobbit's hill or a model (Settlements.turf_house()) standing before the way: that house is the street's face there.
-			if LayoutPlacement.legend_house(layout.space(home)) and Settlements.turf_house(catalogue, overlay, [room]):
+			# Its house a hobbit's hill or a model standing before the way (house_stands()): that house is the street's face there.
+			if LayoutPlacement.legend_house(layout.space(home)) and house_stands([room]):
 				edge.home["house"] = "model"
-				edge.home["house_by"] = "LayoutPlacement.legend_house() and Settlements.turf_house(): the legend home's house is a hobbit's hill or a model"
+				edge.home["house_by"] = "LayoutPlacement.legend_house() and EdgeWays.house_stands(): the legend home's house is a hobbit's hill or a model"
 		if edge.arch.is_empty() and edge.door.is_empty() and edge.portal.is_empty() and edge.passage != "water" \
 				and not EdgeRules.portal_way(catalogue, room, side):
 			var reading: Dictionary = RoomFacts.way_reading(catalogue, overlay, room, side)
 			var arch: Dictionary = DoorLook.arch_of(reading, PlacePeople.kit_culture(catalogue, room),
 				str(KitFace.of(catalogue, overlay, room, side).get("kit", "")), str((pair[3] as Dictionary).get("accent", "")) in ["hedge", "trees", "growth"])
-			# A hobbit's hill or a house model is its own front with its own door (Settlements.turf_house(), MAPEDIT.907): no arch
+			# A hobbit's hill or a house model is its own front with its own door (house_stands(), MAPEDIT.907): no arch
 			# stands in its way either (FIX.746: 2427's read archway stood 0.25 into the turf of the smial 2431, whose lid never lifts).
-			if not arch.is_empty() and Settlements.turf_house(catalogue, overlay, [edge.a, edge.b].filter(func(id: Variant) -> bool: return not str(id).is_empty())):
+			if not arch.is_empty() and house_stands([edge.a, edge.b].filter(func(id: Variant) -> bool: return not str(id).is_empty())):
 				arch = {}
 			if not arch.is_empty():
 				arch["face"] = edge.face_of(room)
@@ -1309,12 +1478,15 @@ func _portal_facts(edge: EdgeWay, into_space: Dictionary) -> Dictionary:
 		"outside_name": str((catalogue.rooms.get(room, {}) as Dictionary).get("name", "")),
 		"mine_words": RoomWords.joined(catalogue, into) if catalogue.rooms.has(into) else "",
 		"dark_keep": front_way and DoorLook.dark_keep(record), "cave_door": front_way and DoorLook.cave_door(catalogue, record, outside, inside), "hand_icon": str(record.get("icon_by", "")) == "hand",
-		"city": catalogue.city_street(outside if front_way else room)}
+		"city": catalogue.city_street(outside if front_way else room),
+		# a hobbit's house keeps its own shape, no Meshy entrance (Settlements.hobbit_house(): the one answer, FIX.872)
+		"hobbit_house": Settlements.hobbit_house(catalogue, _overlay.get_ref() as MapOverlay, str(record.get("icon", "")), members)}
 	# Another way in: its own two rooms, the way's outside and the room it comes to (piece_of()'s side cut, FEAT.224 package 2).
 	var way_out: String = outside if front_way else room
 	model.merge(DoorLook.mouth_facts(catalogue, layout, record, room, direction, way_out, inside if front_way else into, _closure))
 	model["hand"] = DoorLook.hand_mouth(str(space), room, direction)      # the hand's site picks the mouth (instances_hand.json: 4957's hump)
 	model["seed"] = SpaceSchema.seed_of(layout, str(space))      # what its look's piece is picked by (DoorLook.pick_piece(), FIX.797 step 3d)
+	model["storeys"] = int(record.get("storeys", 0))      # the storeys its piece may stand (DoorLook.fitting(), FIX.797 step 3)
 	# The way-in piece's facts (DoorLook.piece_of()): the Portal's look, who drew it and its icon, and the room entered: dug, under rock.
 	var overlay: MapOverlay = _overlay.get_ref() as MapOverlay
 	model.merge({"look": str(into_space.get("look", "")), "by": str(into_space.get("by", "")), "way_icon": str(into_space.get("icon", "")),

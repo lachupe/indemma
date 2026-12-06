@@ -68,22 +68,6 @@ extends SpaceRulesFinds
 const KIND_ICON: Dictionary = {"tower": "tower", "dark tower": "dark_tower", "gate": "gate", "keep": "gate",
 	"temple": "door", "barrow": "door", "mine": "cave", "cave": "cave", "inn": "house", "hut": "hut",
 	"house": "house", "stair": "stair", "shaft": "shaft", "door": "door", "path": "path"}
-## The words and shares a place is told a town, a village or a camp by are RuleSettings' (settlement).
-## What a place the rules call a gate, named `name`, of `size` rooms, is drawn as: "gate" for a camp or a
-## fort; "town" or "village" where its name says so; otherwise, where it is a large open place of streets
-## and houses (`settled`), a town from `city_rooms` rooms up and a village below; else still "gate".
-static func settlement_icon(name: String, size: int, settled: bool, settings: RuleSettings) -> String:
-	var said: String = name.to_lower()
-	if settings.regex("camp_names").search(said) != null:
-		return "gate"
-	if settings.regex("village_names").search(said) != null:
-		return "village"
-	if settings.regex("town_names").search(said) != null:
-		return "town"
-	if not settled:
-		return "gate"
-	return "town" if size >= settings.city_rooms else "village"
-
 ## The prefix of a space's id, by the rule that found it.
 const PREFIX: Dictionary = {"special": "special", "displaced": "patch", "tower": "tower", "keep": "keep",
 	"house": "house", "cave": "cave", "compact": "compact", "perch": "perch", "enclosed": "enclosed"}
@@ -797,7 +781,7 @@ func kind_of(record: Dictionary) -> void:
 	# houses (`open_place` and `town` above), or one whose name says village or town, unless its name
 	# makes it a camp, a fort or a hold. The gate stays for gates, keeps and the small places behind them.
 	if kind == "gate" and not vertical:
-		icon = settlement_icon(str(record["name"]), rooms.size(), open_place and town, settings)
+		icon = SpaceKind.settlement_icon(str(record["name"]), rooms.size(), open_place and town, settings)
 	# FIX.64b: a space drawn as its door (a temple's, a barrow's, the door its rooms are entered by) whose rooms are a
 	# building is drawn as one: most of its rooms roofed, and a temple by its words or a name (the space's, its
 	# entrance's, a room's) saying a house, a hall, a temple, a condo (RuleSettings.building_look_names).
@@ -812,7 +796,9 @@ func kind_of(record: Dictionary) -> void:
 		icon = building_icon(kind, skies[SKY_ROOFED], rooms.size(), levels.size(), named_building)
 		if icon != "door":
 			record["look"] = "building"
-	record["icon"] = icon
+	# A house or a hut whose name says village or town is that (SpaceKind.named_over(), the one name rule: the stored icon is
+	# what the layout draws, FIX.797).
+	record["icon"] = SpaceKind.named_over(str(record["name"]), icon)
 	record["dark"] = evil * 3 >= rooms.size() or "dark" in str(record["name"]).to_lower() or "black" in str(record["name"]).to_lower()
 	record["skies"] = {"open": skies[SKY_OPEN], "roofed": skies[SKY_ROOFED], "underground": skies[SKY_ROCK]}
 

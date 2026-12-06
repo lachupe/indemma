@@ -28,8 +28,17 @@ static var _rules: bool = false
 ## The catalogue meta LayoutPipeline.load() sets: the map laid out as the game lays it, whose ways are the bake's records. A catalogue of
 ## made-up rooms (a test's, an editor preview's) is no map the bake saw: the rules stand its ways (applies()).
 const LAID_MAP: StringName = &"way_records_map"
+## Every meta of a map laid out (mark_laid() sets them): the one list LayoutPipeline.load() and the loader's reference copy in
+## tests/layout_pipeline_smoke.gd share, so the copy cannot part from the loader again (FIX.lpl, 2026-12-04: it did, after way-records-795).
+const LAID_METAS: Array[StringName] = [LAID_MAP]
 ## The catalogue meta ours() keeps its answer in.
 const OURS: StringName = &"way_records_ours"
+
+## The map laid out as the game lays it: its ways up and down are the bake's records (applies()). LayoutPipeline.load() calls this
+## once the map is read, and so must anything that lays a map out by hand the way the loader does (a test's reference loader).
+static func mark_laid(catalogue: Object) -> void:
+	for meta: StringName in LAID_METAS:
+		catalogue.set_meta(meta, true)
 
 ## Whether `catalogue`'s ways are read from the records: the map, laid out, outside the bake's rules mode, and the map the records
 ## were baked from (ours()). A made-up map laid out by the pipeline (a test's synthetic tower) is no map the bake saw: the rules stand
@@ -113,11 +122,9 @@ static func read(named: String = "") -> WayRecords:
 	if named.is_empty():
 		named = BakeFolder.named(NAME)
 	file.path = named
-	if not FileAccess.file_exists(named):
+	if not WorldPack.exists(named):
 		return file
-	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(named)
-	var text: String = bytes.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP).get_string_from_utf8() if bytes.size() > 0 else ""
-	var doc: Variant = JSON.parse_string(text)
+	var doc: Variant = WorldPack.read(named)    # its binary twin, ways.var (FEAT.519)
 	if not doc is Dictionary or int((doc as Dictionary).get("schema", 0)) != SCHEMA:
 		push_warning("WayRecords: %s is not a way records file of schema %d" % [named, SCHEMA])
 		return file
@@ -129,7 +136,7 @@ static func read(named: String = "") -> WayRecords:
 
 ## Whether a record file exists in the bake folder.
 static func present() -> bool:
-	return FileAccess.file_exists(BakeFolder.named(NAME))
+	return WorldPack.exists(BakeFolder.named(NAME))
 
 var path: String = ""
 var found: bool = false

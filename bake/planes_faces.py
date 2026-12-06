@@ -31,7 +31,6 @@ import hashlib
 import json
 import math
 import os
-import pickle
 import re
 import shutil
 import sys
@@ -39,6 +38,7 @@ import time
 
 import numpy as np
 
+from bake import exit_rule  # noqa: E402
 from bake import abrupt_face, canyon_planes, core_claims, surface_cuts, surface_plates, surface_window  # noqa: E402
 from bake.surface_recipe import UNIT  # noqa: E402
 from bake.ctx import pt_of  # noqa: E402
@@ -274,18 +274,9 @@ def say(msg):
 # =================================================================================================================================
 # Inputs
 # =================================================================================================================================
-def load_descs(out, map_path):
-    path = os.path.join(out, "descs.pkl")
-    if os.path.exists(path):
-        return pickle.load(open(path, "rb"))
-    txt = open(map_path, encoding="utf-8").read()
-    rooms = {}
-    for m in re.finditer(r'<room id="(\d+)"[^>]*name="([^"]*)">(.*?)</room>', txt, re.S):
-        body = m.group(3)
-        d = re.search(r"<description>(.*?)</description>", body, re.S)
-        rooms[m.group(1)] = (m.group(2), (d.group(1) if d else "").replace("\n", " "), re.findall(r"<loadflag>(\w+)</loadflag>", body), [])
-    pickle.dump(rooms, open(path, "wb"))
-    return rooms
+def load_descs(map_path):
+    from bake import mapxml
+    return {r.id: (r.name, r.desc.replace("\n", " "), list(r.loadflags), []) for r in mapxml.rooms_of(map_path)}
 
 
 def load_today(keep, live=False):
@@ -1920,7 +1911,7 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
                     was = side_record.letter(e, l)
                     dname = {"n": "north", "e": "east", "s": "south", "w": "west"}[l]
                     exits_l = [fl for d_, ts_, fl in (rooms.get(rid) or {}).get("exits", []) if d_ == dname and ts_]
-                    walked_exit = any("NO_EXIT" not in fl and "CLIMB" not in fl for fl in exits_l)
+                    walked_exit = any(exit_rule.is_exit(fl) and "CLIMB" not in fl for fl in exits_l)
                     if was in rank and rank[ch] < rank[was] and was in "CT" and (rid, l) not in walked_sides and not walked_exit:
                         continue
                     side_record.set_letter(e, l, ch)

@@ -1,5 +1,6 @@
 """Survey: which found.json spaces would one-place merging join (S-18 draft), from adra.xml and found.json only."""
 import mapdata, collections, json, sys, os
+from bake import exit_rule  # mapdata put the project on the path
 
 CUT = 10            # S-2's long exit
 POCKET_MAX = 40     # a free part of a frame no larger than this, reached only through the group, joins it
@@ -57,7 +58,7 @@ def span(i, j):
 pairs = set()
 for i, r in R.items():
     for e in r['exits']:
-        if 'NO_EXIT' in e['flags']:
+        if not exit_rule.is_exit(e['flags']):
             continue
         for j in e['to']:
             if j in R and j != i and span(i, j) < CUT:

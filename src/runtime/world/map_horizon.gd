@@ -98,10 +98,10 @@ var _ground_digest: int = 0
 
 func _init() -> void:
 	tiles.name = "FootprintTiles"
-	tiles.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(tiles)
 	add_child(tiles)
 	for node: MultiMeshInstance3D in [ground_below, ground_tiles]:
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(node)
 		node.visible = false
 		add_child(node)
 	ground_below.name = "GroundBelow"
@@ -277,12 +277,17 @@ func ground_table(catalogue: MapCatalogue) -> GroundModel.GroundTable:
 func making_table() -> GroundModel.GroundTable:
 	return _job.get("table") if not _job.is_empty() else null
 
-func build_level(catalogue: MapCatalogue, overlay: MapOverlay, id: String, origin: Vector3i, spread: bool = false) -> void:
+## The level of a room's frame drawn as the distant map, round room `id`: its storey, or `shown` where given (MapWindow.shown_storey(),
+## the storey of a river's banks drawn from the water, FIX.908 R6).
+func build_level(catalogue: MapCatalogue, overlay: MapOverlay, id: String, origin: Vector3i, spread: bool = false, shown: int = ROOM_LEVEL) -> void:
 	meter.begin()
-	build_level_now(catalogue, overlay, id, origin, spread)
+	build_level_now(catalogue, overlay, id, origin, spread, shown)
 	meter.end()
 
-func build_level_now(catalogue: MapCatalogue, overlay: MapOverlay, id: String, origin: Vector3i, spread: bool) -> void:
+## build_level()'s `shown` where the room's own storey is the level.
+const ROOM_LEVEL: int = -(1 << 30)
+
+func build_level_now(catalogue: MapCatalogue, overlay: MapOverlay, id: String, origin: Vector3i, spread: bool, shown: int = ROOM_LEVEL) -> void:
 	# The batch being left is kept whole: what the near rooms hid in it is put back first.
 	var none: Dictionary[String, MapRoomView] = {}
 	sync_details(none)
@@ -305,7 +310,7 @@ func build_level_now(catalogue: MapCatalogue, overlay: MapOverlay, id: String, o
 		if not ground.is_empty():
 			build_level(catalogue, overlay, ground[0], origin)
 	frame = layout.frame_of(id)
-	level = layout.storey_of(id)
+	level = layout.storey_of(id) if shown == ROOM_LEVEL else shown
 	var fresh_hidden: Dictionary[String, bool] = {}
 	hidden_ids = fresh_hidden
 	var fresh_tiles: Dictionary[StringName, bool] = {}
@@ -321,7 +326,7 @@ func build_level_now(catalogue: MapCatalogue, overlay: MapOverlay, id: String, o
 		return
 	material.shader = SHADER
 	material_override = material
-	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(self)
 	# Being made over frames already: waited for where it may be, made to its end now where not.
 	if making(frame, level):
 		if spread:

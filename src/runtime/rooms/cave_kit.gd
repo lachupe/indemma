@@ -242,23 +242,12 @@ static func facing(normal: Vector3) -> float:
 ## in the arch, so a doorway now closes up to the rock on every side. The arch is carved on
 ## both faces, so it is built once rather than as a back-to-back pair (`single`).
 ##
-## A cave's mouth onto the open country (MapPresentation.cave_mouth()) is laid out as a doorway is, with
-## the kit's rock with a hole in it (`gate_rock`) in the middle in place of the arch, door or no door.
-## Carved on both faces too, and deeper than the walls either side, so it reads from the country as a
-## hole in the rock and from inside as the way out. Worked stone has no such piece: a mouth in it is
-## the arch (mouth_piece()).
-## `wide` opens half the side rather than a quarter: a way on between two places under the sky, a street carrying on,
-## where a gap a doorway wide read as a slot in the wall (MapRoomView.wide_sides).
-static func segments(opening: bool, door: bool = false, mouth: bool = false, family: String = DEFAULT_FAMILY,
-		wide: bool = false) -> Array[Dictionary]:
-	if opening and mouth:
-		return [
-			{"piece": "wall", "offset": -6.0, "scale": 1.0},
-			{"piece": "wall_half", "offset": -3.0, "scale": 1.0},
-			{"piece": mouth_piece(family), "offset": 0.0, "scale": 1.0, "single": true},
-			{"piece": "wall_half", "offset": 3.0, "scale": 1.0},
-			{"piece": "wall", "offset": 6.0, "scale": 1.0},
-		]
+## Whatever stands in the way through (`piece`: the edge's doorway, KitFace.doorway(): a door's arch, a cave's mouth -- the kit's rock with a
+## hole in it -- an open way's archway; "" for none) is laid out so, in the middle of the side: this lays the side out round it and chooses
+## no piece (r8a: the mouth's piece was chosen here too).
+## `wide` opens half the side rather than a quarter where nothing stands in the gap: a way on between two places under the sky, a street
+## carrying on, where a gap a doorway wide read as a slot in the wall (MapRoomView.wide_sides).
+static func segments(opening: bool, piece: String = "", wide: bool = false) -> Array[Dictionary]:
 	if not opening:
 		return [
 			{"piece": "wall", "offset": -6.0, "scale": 1.0},
@@ -266,11 +255,11 @@ static func segments(opening: bool, door: bool = false, mouth: bool = false, fam
 			{"piece": "wall", "offset": 2.0, "scale": 1.0},
 			{"piece": "wall", "offset": 6.0, "scale": 1.0},
 		]
-	if door:
+	if not piece.is_empty():
 		return [
 			{"piece": "wall", "offset": -6.0, "scale": 1.0},
 			{"piece": "wall_half", "offset": -3.0, "scale": 1.0},
-			{"piece": "gate", "offset": 0.0, "scale": 1.0, "single": true},
+			{"piece": piece, "offset": 0.0, "scale": 1.0, "single": true},
 			{"piece": "wall_half", "offset": 3.0, "scale": 1.0},
 			{"piece": "wall", "offset": 6.0, "scale": 1.0},
 		]
@@ -333,31 +322,47 @@ static func way_mesh(piece: String) -> Mesh:
 		return null
 	return loaded("ways/" + piece, WAY_ROOT % str(WAY_PIECES[piece]))
 
-## The clear opening of the kit's arch, measured by casting rays through the piece (the same
-## in both families): half its width at the jambs, the height of its crown, and half its depth
-## through the wall. A door leaf must pass through this to swing, so it is sized to it.
-const GATE_CLEAR_HALF: float = 1.35
-const GATE_CLEAR_TOP: float = 3.41
-const GATE_HALF_DEPTH: float = 0.7
-## The same for the natural kit's rock with a hole in it, measured the same way: 1.95 wide from
-## half a unit up to three, closing in above that to a crown at 3.6, and 2.45 deep. A leaf stands to
-## ROCK_GATE_LEAF_TOP, its top corners tucked into the rock where the hole rounds over.
-const ROCK_GATE_CLEAR_HALF: float = 0.975
-const ROCK_GATE_CLEAR_TOP: float = 3.6
-const ROCK_GATE_LEAF_TOP: float = 3.35
-const ROCK_GATE_HALF_DEPTH: float = 1.227
+## The clear opening of a doorway piece (its width, height, shape and depth) is WayOpening's (FIX.922), measured on each piece's model by
+## tools/doorway_openings.py: no named numbers here.
 
-## The piece in the middle of a cave's mouth in `family`: the rock with a hole in it where the
-## family has one, and the arch where it does not.
-static func mouth_piece(family: String) -> String:
-	return "gate_rock" if ResourceLoader.exists(path_of("gate_rock", family)) else "gate"
+## Where the room's builders take the piece a way's doorway names (`doorway`: KitFace.doorway()'s answer, the edge's `doorway`, its piece and file
+## decided there alone): {"piece", "family", "kit"} for mesh(), {} for none (a bare gap). A wall kit's own piece is the kit's (its base family);
+## a look's doorway ("look/<look>/gate") is the side's family's arch, which RoomMaterials.dress_walls() dresses in the look; a pack's is that
+## pack's family's. The mesh is of the piece the file is (`of`: a mouth in a kit with a doorway of its own is that doorway, "gate"; a doorway
+## the room builds itself, "client", is the arch).
+## The mesh of the doorway piece `source` (way_source()) names: a wall kit's piece drawn from the record's own file (KitFace.doorway() chose it,
+## a ruin's variant included, FIX.922 F4: no second pick here by the edge), else mesh() of its piece and family.
+static func doorway_mesh(source: Dictionary) -> Mesh:
+	var kit: String = str(source.get("kit", ""))
+	var file: String = str(source.get("file", ""))
+	var piece: String = str(source.get("piece", ""))
+	var family: String = str(source.get("family", DEFAULT_FAMILY))
+	if kit.is_empty() or file.is_empty() or WallKitRule.base(kit) != family or "res://assets/%s.glb" % file == WallKitRule.path_of(kit, piece):
+		return mesh(piece, family, kit)
+	var varied: Mesh = loaded("%s/%s/%s" % [kit, piece, file.trim_prefix("wallkits/")], "res://assets/%s.glb" % file)
+	return varied if varied != null else mesh(piece, family, kit)
+
+static func way_source(doorway: Dictionary) -> Dictionary:
+	var file: String = str(doorway.get("file", ""))
+	var piece: String = str(doorway.get("of", ""))
+	if file.is_empty() or piece.is_empty():
+		return {}
+	var kit: String = str(doorway.get("kit", ""))
+	if not kit.is_empty():
+		return {"piece": piece, "family": WallKitRule.base(kit), "kit": kit, "file": file}
+	if file.begins_with("look/"):
+		return {"piece": piece, "family": str(doorway.get("family", "")), "kit": ""}
+	for pack_family: String in FAMILIES:
+		if file.get_slice("/", 0) == str(FAMILIES[pack_family]):
+			return {"piece": piece, "family": pack_family, "kit": ""}
+	return {}
 
 ## The step of the rays opening() casts across a doorway's piece, in its own units.
 const OPENING_STEP: float = 0.05
 
 ## The opening a doorway's piece leaves, measured on the mesh itself by rays through its depth (FIX.261, the user,
 ## 2026-10-23: "Door leafs leave open gaps, which are way too big"): {"half": half its widest width, "top": the height
-## of its crown, "foot": its lowest}, in the mesh's own units, of its doorway_cells(); {} for a mesh with no doorway. GATE_CLEAR_HALF and GATE_CLEAR_TOP are what a leaf must pass to swing; this is what a shut leaf
+## of its crown, "foot": its lowest}, in the mesh's own units, of its doorway_cells(); {} for a mesh with no doorway. WayOpening's clear is what a leaf must pass to swing; this is what a shut leaf
 ## must cover. Once a mesh, kept on it as its meta OPENING_META.
 const OPENING_META: StringName = &"doorway_opening"
 static func opening(mesh: Mesh) -> Dictionary:
@@ -411,14 +416,6 @@ static func doorway_cells(open: Dictionary[Vector2i, bool], columns: int, rows: 
 				cells[Vector2i(column, row)] = true
 		row += 1
 	return cells
-
-## The clear opening a piece in a doorway leaves, for the leaf hung in it: half its width, the top of
-## the leaf, and half its depth through the wall.
-## `kit`: the wall kit the doorway is a piece of, whose own opening it is where the kit says one (WallKitRule).
-static func clear_of(piece: String, kit: String = "") -> Vector3:
-	if piece == "gate_rock":
-		return Vector3(ROCK_GATE_CLEAR_HALF, ROCK_GATE_LEAF_TOP, ROCK_GATE_HALF_DEPTH)
-	return WallKitRule.gate_clear(kit, Vector3(GATE_CLEAR_HALF, GATE_CLEAR_TOP, GATE_HALF_DEPTH))
 
 ## The door leaf that comes with the worked-stone arch, and its native size. It is modelled
 ## closed, three units wide and hinged at its +X edge, so that it overlaps the jambs by the

@@ -1,17 +1,6 @@
 class_name SettingsWindow
 extends PanelContainer
 
-# The one Settings window (FEAT.59; the user, 2026-10-17: "hide menu in settings or special menus"), opened from the
-# corner game menu (Settings…) and on its Log and Transcript tab by the prompt line's gear. Seven tabs:
-#
-#   Graphics            the Graphics dialog's rows (GraphicsDialog, embedded)
-#   Interface           HUD palette, HUD panels, Quick actions, Group frames, Room description, Key hints; the views
-#   Discovery           Discovery mode and the options that depend on it, greyed while it is off (FEAT.9)
-#   Keys and aliases    the keys and aliases editor
-#   Log and Transcript  the Log & Transcript settings (LogSettingsDialog, FEAT.57, embedded)
-#   Comfort             Lightning flashes, Ground mist, Spiders as ladybirds
-#   Data and logs       Capture, session logs, Picture with map requests, Mobs where they belong, Developer
-#
 # A tab with a page (add_page()) shows the page; the others are drawn from the registry's "Settings/<tab>" entries
 # (MenuRegistry), so a setting stays registered by the feature that owns it. Every row is one settings row (row(), the
 # UX review of 2026-12-03, ST2): its words left (SMALL), its control right-aligned in one column (a tick, a drop-down
@@ -38,12 +27,13 @@ signal tab_shown(tab: String)
 const PATH: String = "Settings"
 const GRAPHICS: String = "Graphics"
 const INTERFACE: String = "Interface"
+const SOUND: String = "Sound"
 const DISCOVERY: String = "Discovery"
 const KEYS: String = "Keys and aliases"
 const LOG: String = "Log and Transcript"
 const COMFORT: String = "Comfort"
 const DATA: String = "Data and logs"
-const TABS: PackedStringArray = [GRAPHICS, INTERFACE, DISCOVERY, KEYS, LOG, COMFORT, DATA]
+const TABS: PackedStringArray = [GRAPHICS, INTERFACE, SOUND, DISCOVERY, KEYS, LOG, COMFORT, DATA]
 ## The settings rows' column (ST2): at most this wide; the control column's width, and the key column's.
 const ROW_MOST: float = 560.0
 const CONTROL_WIDTH: float = 240.0
@@ -571,7 +561,13 @@ func refresh() -> void:
 		line.visible = not line.text.is_empty()
 	_filling = false
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"hud.settings_window")
+	process_frame_work(delta)
+	FrameBudget.end(&"hud.settings_window")
+
+func process_frame_work(delta: float) -> void:
 	_settling = 0
 	if not visible:
 		return

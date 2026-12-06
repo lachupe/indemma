@@ -1,9 +1,11 @@
 # The release workflow (FEAT.425, ADR 0217). main builds nothing: only a `v*` tag, which tools/release/promote.py puts on
 # the `release` branch, starts it. GitHub-hosted runners build what needs each system (the native libraries, in the
 # builder images of tools/release/<platform>/Dockerfile kept in the package registry by tools/release/push_builders.sh)
-# and attach them to a DRAFT release of the tag. The packs, the engine export and the signed manifest come from the
-# desktop (tools/release/build.sh + publish_base.py), never from CI: they need the private store and the bake.
-# A draft stays unpublished until the user says.
+# into the ci-native store below. Nothing is attached to the tag's release: the libraries reach players only inside the
+# engine entry's chunks (tools/release/build.sh fetches the same bytes from the store), and loose .so/.dll/.dylib files
+# on a release page confused the user (2026-12-05, v0.0.1's draft). The release itself (packs, engine, signed manifest,
+# the launcher archives) comes from the desktop (tools/release/build.sh + publish_base.py, which makes the draft),
+# never from CI: it needs the private store and the bake. A draft stays unpublished until the user says.
 #
 # workflow_dispatch runs the build jobs on any ref without a release (a dry run: artifacts and the store only).
 #
@@ -36,7 +38,7 @@ on:
         default: false
 
 permissions:
-  contents: write   # the draft release of the tag and the ci-native store draft
+  contents: write   # the ci-native store draft
   packages: read    # the builder images
 
 concurrency:
@@ -360,30 +362,3 @@ jobs:
           path: native
       - name: publish missing tarballs to the ci-native draft
         run: python3 tools/release/native_store.py publish native/native-*/native-*.tar.gz
-
-  draft:
-    name: draft release
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [native, native-macos]
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          path: native
-      - name: attach to the draft release of the tag
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ github.ref_name }}
-        run: |
-          mkdir -p files
-          for platform in linux windows macos; do
-            for file in native/native-$platform/out/*; do
-              case "$file" in *.so|*.dll|*.dylib) cp "$file" "files/$platform-$(basename "$file")" ;; esac
-            done
-          done
-          ls files/*-*.so files/*-*.dll files/*-*.dylib > /dev/null
-          (cd files && sha256sum * > SHA256SUMS.native)
-          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 \
-            || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --verify-tag --title "Indemma $TAG" \
-                 --notes "Draft. The packs and the signed manifest are attached from the desktop (tools/release/publish_base.py)."
-          gh release upload "$TAG" files/* --repo "$GITHUB_REPOSITORY" --clobber

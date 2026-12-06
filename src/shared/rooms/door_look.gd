@@ -683,7 +683,8 @@ static func front_of(words: String, open: bool) -> String:
 
 ## The look fields portal_of() lays on an edge's `portal`, named once: EdgeWays._carry_looks() carries exactly these from the bake
 ## onto a live record (a natural cave mouth and a stone slab had been dropped, review 2026-11-10 item 3).
-const PORTAL_KEYS: Array[String] = ["front", "leaf", "ramp", "natural", "slab", "entrance_model", "entrance_piece", "mine", "mouth", "piece"]
+const PORTAL_KEYS: Array[String] = ["front", "leaf", "ramp", "natural", "slab", "entrance_model", "entrance_piece", "entrance_fallback", "mine", "mouth",
+	"piece"]
 
 ## What a way into a place shows (the edge's `portal`): {"front" (front_of(), "" none), "leaf" (portal_leaf()), "ramp" (the words go
 ## down into it: the client adds the ramp where the land's heights do not drop already), "natural", "slab", "entrance_model"
@@ -708,8 +709,15 @@ static func portal_of(facts: Dictionary) -> Dictionary:
 	if str(look["mouth"]) in MOUTH_SEATED and str(look["entrance_model"]) == "cave_door" and not bool(facts.get("hand_icon", false)):
 		look["entrance_model"] = ""
 	# The piece that draws the look (FIX.797 step 3d: picked here, once, by the place's stored seed `seed`, SpaceSchema.seed_of(); the bake's
-	# bake/entrance_fronts.py reads it and picks nothing)
-	look["entrance_piece"] = pick_piece(str(look["entrance_model"]), str(facts.get("seed", "")))
+	# bake/entrance_fronts.py reads it and picks nothing), of the pieces that fit the place's storeys (step 3, fitting()); where none fits,
+	# the lowest is taken and the portal says so (`entrance_fallback`: counted, never silent)
+	var pool: Array[String] = pieces_of(str(look["entrance_model"]))
+	var storeys: int = int(facts.get("storeys", 0))
+	var fit: Array[String] = fitting(pool, storeys)
+	look["entrance_piece"] = pool_pick(fit, str(facts.get("seed", "")))
+	look["entrance_fallback"] = ""
+	if not pool.is_empty() and not fit.is_empty() and storeys > 0 and storeys < piece_storeys(fit[0]):
+		look["entrance_fallback"] = "no piece of %s stands %d storey%s; the lowest taken" % [look["entrance_model"], storeys, "" if storeys == 1 else "s"]
 	return look
 
 ## The way-in piece (the portal's `piece`, FEAT.224 package 2; the game reads it and decides nothing from the land): what stands at the
@@ -822,6 +830,10 @@ static func mine_of(words: String) -> bool:
 ## (`dark_keep`: a dark tower on a wide footprint, dark_keep()) or a cave's door (`cave_door`: a DOOR on the cave's way in, not hidden), the facts
 ## EdgeWays reads, then its words.
 static func entrance_model_of(facts: Dictionary) -> String:
+	# A hobbit's house is drawn as its own hill or small model (PortalIcon), never a Meshy entrance (Settlements.hobbit_house(), FIX.872: the
+	# bake's Python veto knew only named homes, and the Shire's unnamed holes took a house's piece).
+	if bool(facts.get("hobbit_house", false)):
+		return ""
 	if bool(facts.get("front_way", false)):
 		if bool(facts.get("dark_keep", false)):
 			return "dark_keep"
@@ -1006,6 +1018,38 @@ static func pool_pick(pool: Array[String], key: String) -> String:
 	var sorted: Array[String] = pool.duplicate()
 	sorted.sort()
 	return sorted[absi(key.hash()) % sorted.size()]
+
+## Of `pool`, the pieces a place of `storeys` storeys may take (FIX.797 step 3: "A one-room, one-level place cannot take a piece of more
+## than one storey"; REQ-51's five-storey house on the one-storey Bee-keeper's Abode): those of no more storeys than the place (a piece's
+## `entrance.storeys` in imported_pieces.json, piece_storeys()); where none is that low, the lowest of them, so a hand-made look never draws
+## nothing (ADR 0216) and the portal names the fallback (portal_of()). `storeys` 0: the place's storeys are not known, the whole pool.
+## bake/model_pool.py fitting() is its mirror, the filter of the bake's own picks (building_fronts: towers, gates, ruined and burned houses;
+## facts.json building.pool_pick); both are held to tests/fixtures/pool_fitting.json through fit_by().
+static func fitting(pool: Array[String], storeys: int) -> Array[String]:
+	var heights: Dictionary = {}
+	for piece: String in pool:
+		heights[piece] = piece_storeys(piece)
+	return fit_by(pool, storeys, heights)
+
+## fitting() of `pool` with each piece's storeys given (`heights` {piece: storeys}; a piece not in it stands 1): the rule itself, read of no
+## catalogue, so the mirror's rows (tests/fixtures/pool_fitting.json) hold it and model_pool.fitting() alike. Pure.
+static func fit_by(pool: Array[String], storeys: int, heights: Dictionary) -> Array[String]:
+	if storeys <= 0 or pool.is_empty():
+		return pool
+	var least: int = 1 << 30
+	for piece: String in pool:
+		least = mini(least, maxi(1, int(heights.get(piece, 1))))
+	var fit: Array[String] = []
+	for piece: String in pool:
+		if maxi(1, int(heights.get(piece, 1))) <= maxi(storeys, least):
+			fit.append(piece)
+	return fit
+
+## How many storeys piece `piece` stands (its `entrance.storeys`, 1 where its catalogue row says none: a piece with no storeys is never
+## taller than a one-storey place; tests/test_entrance_fronts.py holds every house look's pieces to carry it).
+static func piece_storeys(piece: String) -> int:
+	var entry: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(PIECES_FILE)), "pieces"), piece)
+	return maxi(1, int(TypedRead.dict(entry, "entrance").get("storeys", 1)))
 
 ## The installed pieces that may draw a place of `look` (their `entrance.looks` in data/props/imported_pieces.json, a `path` that
 ## exists), by name: the one pool a way in (pick_piece(), written as the portal's `entrance_piece`) and a building in place
@@ -1219,7 +1263,6 @@ static func cave_door(catalogue: MapCatalogue, record: Dictionary, outside: Stri
 			return true
 	return false
 
-## The exit out of room `from` that leads to room `to`, {} for none.
 static func exit_between(catalogue: MapCatalogue, from: String, to: String) -> Dictionary:
 	if not catalogue.rooms.has(from):
 		return {}
@@ -1230,23 +1273,31 @@ static func exit_between(catalogue: MapCatalogue, from: String, to: String) -> D
 			return entry
 	return {}
 
-## The building model a room is drawn as, "" for none (FIX.797 step 3b moved it here from Settlements: the one chooser is this layer's,
-## and the map layer may not name it): a hand's `house_model` (a res:// .glb that exists), else, for a building drawn in place (its
-## `house_in_place`), the one chooser's (building_in_place()), else its people's house (Settlements.hut_model()). MapRoof.named_house_model()
-## stands it over the building's rooms; EdgeTable.building_models() tells the side bake the model is the room's walls; bake_facts.gd
-## gives the bake's pads the in-place rooms' file (MapOverlay.house_models() names them with no path).
 static func building_model(catalogue: MapCatalogue, overlay: MapOverlay, room: String) -> String:
-	if catalogue == null or overlay == null or not catalogue.rooms.has(room):
-		return ""
-	var said: Dictionary = overlay.resolve(catalogue, room)
-	var path: String = str(said.get("house_model", ""))
-	if not path.is_empty() and ResourceLoader.exists(path):
-		return path
-	var in_place: Dictionary = TypedRead.dict(said, "house_in_place")
-	if not in_place.is_empty():
-		return building_in_place(catalogue, overlay, room, in_place)
-	var one: Array[String] = [room]
-	return Settlements.hut_model(catalogue, overlay, one)
+	var line: Dictionary = MapBuildings.chosen(catalogue, overlay, room)
+	if line.has("house_in_place"):
+		return building_in_place(catalogue, overlay, room, line["house_in_place"])
+	return str(line.get("house_model", line.get("hut", "")))
+
+static func house_record(catalogue: MapCatalogue, overlay: MapOverlay, plan: Dictionary) -> Dictionary:
+	if catalogue == null or overlay == null:
+		return {}
+	for room: Variant in plan.get("rooms", []):
+		var model: String = building_model(catalogue, overlay, str(room))
+		if not model.is_empty():
+			return {"rooms": plan["rooms"], "model": model, "front": plan.get("front", [])}
+	return {}
+
+static func room_house(catalogue: MapCatalogue, overlay: MapOverlay, room: String, buildings: MapBuildings) -> Dictionary:
+	if buildings == null or not buildings.stands(room):
+		return {}
+	var key: String = buildings.key_of(room)
+	if not key.is_empty():
+		return house_record(catalogue, overlay, buildings.building(key).get("house", {}))
+	return house_record(catalogue, overlay, MapBuildings.house_plan(catalogue, [room], [Vector3i.ZERO]))
+
+static func standing_model(catalogue: MapCatalogue, overlay: MapOverlay, room: String, buildings: MapBuildings) -> String:
+	return str(room_house(catalogue, overlay, room, buildings).get("model", ""))
 
 ## The model of the building drawn in place that `room` is part of (its `house_in_place` `said`, FIX.797 step 3b): the one chooser's
 ## (in_place_model()) for the words and region of all its rooms (Settlements.in_place_rooms()), seeded by the building's `with`, so every

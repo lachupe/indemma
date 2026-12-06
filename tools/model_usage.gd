@@ -159,7 +159,7 @@ func run() -> void:
 				"region": Settlements.region_around(catalogue, overlay, members), "rooms": members.size(), "areas": areas,
 				"anchor": SpaceEntries.front_room(record), "size": [size.x, size.y], "model": own,
 				"by": str(record.get("by", record.get("origin", "")))})
-		var smial: bool = icon in ["house", "hut"] and (Settlements.is_smial(catalogue, overlay, members) or Smial.is_home(catalogue, overlay, members))
+		var smial: bool = icon in ["house", "hut"] and (Settlements.is_smial(catalogue, overlay, members) or Settlements.is_home(catalogue, overlay, members))
 		var piece: String = BuildingFront.entrance_of(EntranceModels.way_of(catalogue, record, {}))   # the bake's pick (mouth_seats.json)
 		if piece.is_empty():
 			continue

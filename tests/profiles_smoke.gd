@@ -622,7 +622,7 @@ func app_checks(map_path: String) -> void:
 	# Visits: offline while no session is attached to MUME, live once MMapper says where the body is.
 	var offline_target: String = ""
 	for direction: String in ["north", "east", "south", "west", "up", "down"]:
-		var targets: Array[String] = app.catalogue.targets(app.body_view.body_room, direction)
+		var targets: Array[String] = ExitRule.of_room(app.catalogue.rooms, app.body_view.body_room, direction)
 		if targets.size() == 1 and not MapPresentation.is_deathtrap(app.catalogue, targets[0]):
 			offline_target = targets[0]
 			break
@@ -651,7 +651,7 @@ func app_checks(map_path: String) -> void:
 	# Room.Info, then the position after it: a live arrival, counted once however often it is repeated.
 	var next_room: String = ""
 	for direction: String in ["north", "east", "south", "west", "up", "down"]:
-		for target: String in app.catalogue.targets(halls, direction):
+		for target: String in ExitRule.of_room(app.catalogue.rooms, halls, direction):
 			if not str(app.catalogue.rooms[target].get("server_id", "")).is_empty():
 				next_room = target
 				break
@@ -880,7 +880,7 @@ func unobserved() -> bool:
 ## How many times the Info tab has said the game and the profile disagree.
 func count_doubts() -> int:
 	var found: int = 0
-	for line: String in app.console._others.get("info", PackedStringArray()):
+	for line: String in app.console.lines_of("info"):
 		if "Not acted on yet" in line:
 			found += 1
 	return found

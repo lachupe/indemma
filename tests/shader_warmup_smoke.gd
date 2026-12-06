@@ -18,8 +18,7 @@ extends "res://tests/test_support.gd"
 #     files, the pipeline cache there) holds neither the load nor the view, every kind in the tail; one field changed
 #     or no stamp holds the load; a warm start whose tail grew the shader cache deletes its stamp;
 #   - the modes of the candidate (docs/current/world-streaming.md, "Start-up, renderers and the shader warm-up"), each through the same made-up set: `--warm-hold=none` holds
-#     nothing after a cold pass; `--warm-scale` lowers the root's 3D scale as the view is shown and puts its own back
-#     exactly; `--warm-free-view=early` frees the pass's view in the frame the held view is shown; `--warm-hold=hidden`
+#     nothing after a cold pass; `--warm-free-view=early` frees the pass's view in the frame the held view is shown; `--warm-hold=hidden`
 #     holds the load until the pass's view is gone, leaves the root's 3D on with its camera seeing nothing (whichever
 #     camera it is by then), lets the world in by the camera's far plane, a line said before each step is drawn, and
 #     puts the cull mask and the far plane back exactly, the far plane its owner set meanwhile; `--warm-pass=plain`
@@ -174,6 +173,55 @@ func pieces() -> void:
 ## The stamp (ShaderWarmup.warm_by(), ADR 0242): a start whose stamp matches holds nothing, every kind in the tail;
 ## one field changed, fewer shader cache files, the pipeline cache gone, or no stamp: the load is held. A warm start
 ## whose tail compiles a shader from its source deletes its stamp; one gone through cleanly writes it.
+## WorkerClock.through() (FIX.821 P2): with the pool idle it is true within a few frames, not CLEAR_MS on; while a
+## worker thread is held in one unbroken run (a compile's shape) it stays false, and turns true once that run ends.
+func clock_through() -> void:
+	var clock := WorkerClock.new()
+	if not clock.readable():
+		print("WorkerClock: the threads' clocks cannot be read here; through() not checked")
+		return
+	clock.restart()
+	var frames: int = 0
+	while not clock.through() and frames < 600:
+		await process_frame
+		frames += 1
+	check(clock.through(), "an idle pool is through within a few looks (%d frames)" % frames)
+	var stop: Array[bool] = [false]
+	var tasks: Array[int] = []
+	for index: int in range(OS.get_processor_count() * 2):
+		tasks.append(WorkerThreadPool.add_task(func() -> void:
+			var until: int = Time.get_ticks_msec() + 800
+			while Time.get_ticks_msec() < until and not stop[0]:
+				pass))
+	await process_frame
+	clock.restart()
+	var early: bool = false
+	var started: int = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - started < 300:
+		early = early or clock.through()
+		await process_frame
+	check(not early, "while every worker is in one long run, through() is false")
+	for task: int in tasks:
+		WorkerThreadPool.wait_for_task_completion(task)
+	frames = 0
+	while not clock.through() and frames < 600:
+		await process_frame
+		frames += 1
+	check(clock.through(), "once the runs end, through() is true (%d frames)" % frames)
+
+func stamp_across_scales(make: Callable) -> void:
+	var probe: ShaderWarmup = make.call()
+	var own: float = root.scaling_3d_scale
+	var views: PackedStringArray = []
+	for scale: float in [1.0, 0.7, 0.5]:
+		RenderScale.choose(root, scale, "forward_plus")
+		await process_frame
+		views.append(str(probe.stamp_now()["view"]))
+	RenderScale.choose(root, own)
+	check(views[0] == views[1] and views[1] == views[2] and not views[0].is_empty(),
+		"the stamp's view is the same at every live render scale and mode: %s" % ", ".join(views))
+	probe.queue_free()
+
 func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	var now: Dictionary = {"engine": "e1", "build": "b1", "device": "d1", "view": "msaa=0", "shader_cache_files": 50,
 		"pipeline_cache": "present"}
@@ -208,10 +256,11 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 		made.materials_provider = WarmMaterials.all
 		root.add_child(made)
 		return made
+	await stamp_across_scales(make)
 	# No stamp: the load is held, and the pass gone through writes one.
 	var first: ShaderWarmup = make.call()
 	first.begin(true)
-	check(first.holding_load() and not first.warm_start, "no stamp: the load is held")
+	check(first.holding_load() and not first.warm_start and first.holds_play(), "no stamp: the load is held, and online Play")
 	var frames: int = 0
 	while first.holding_load() and frames < 2000:
 		await process_frame
@@ -231,6 +280,7 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	check(not warm.holding_load(), "nor in the frame after")
 	warm.view_opening(root)
 	check(not warm.holding_view(), "and the view is not held")
+	check(not warm.done() and not warm.holds_play(), "a warm start's pass, still running, keeps Play shut no longer (ADR 0242 item 9)")
 	files[0] = 51
 	frames = 0
 	while warm.progress()["active"] and frames < 4000:
@@ -238,6 +288,14 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 		frames += 1
 	check(warm.tail_done and warm.stamp_stale and not ShaderWarmup.read_stamps(stamp).has("test|device"),
 		"a warm start whose tail grew the shader cache deletes its stamp")
+	# A warm tail waits on WorkerClock.through(), not CLEAR_MS a batch (a timing: a warning, not a check), and only after
+	# its last batch: the batches before it go on without a marker (ShaderWarmup._overlaps()).
+	var tail_pace: Dictionary = warm.pace["tail"]
+	check(int(tail_pace["batches"]) > 2 and int(tail_pace["marks"]) == 2,
+		"a warm tail of %d batches waits on two markers, its materials' and its last batch's (%d)" % [int(tail_pace["batches"]), int(tail_pace["marks"])])
+	if int(tail_pace["quiet"]) >= WorkerClock.CLEAR_MS * maxi(int(tail_pace["batches"]), 1):
+		push_warning("the warm tail still waited %d ms over %d batches: %s" % [int(tail_pace["quiet"]), int(tail_pace["batches"]), ShaderWarmup.pace_words("tail", tail_pace)])
+	print(ShaderWarmup.pace_words("warm tail", tail_pace))
 	warm.queue_free()
 	# A stamp of another build: held again.
 	ShaderWarmup.write_stamp(stamp, "test|device", {"engine": "other"})
@@ -338,6 +396,7 @@ func pass_spreads() -> void:
 		and not ShaderWarmup.cold_by(true, -1, -1) and ShaderWarmup.cold_by(false, -1, -1),
 		"a set is cold with no stamp or where the shader cache grew, warm otherwise")
 	await warm_stamp(list, folder, wanted)
+	await clock_through()
 	# `--warm-twins=held`: the twins are in the set that holds the load, as before 2026-10-29.
 	var held_modes: Dictionary = ShaderWarmup.modes_by(PackedStringArray(["--warm-twins=held"]))
 	check(not bool(held_modes["twins_after"]) and bool(ShaderWarmup.modes_by(PackedStringArray())["twins_after"]),
@@ -404,23 +463,13 @@ func through(warmup: ShaderWarmup) -> int:
 
 ## The modes of the candidate (docs/current/world-streaming.md, "Start-up, renderers and the shader warm-up"), each over the made-up set.
 func modes(list: String) -> void:
-	# No hold, and the scale: after a cold pass the view opens as after a warm one, at the scale asked for.
-	var own_scale: float = root.scaling_3d_scale
 	var none: ShaderWarmup = made(list)
 	none.hold = ShaderWarmup.Hold.NONE
-	none.scale_3d = 0.25
 	none.begin(true)
 	await through(none)
 	none.cold = true
 	none.view_opening(root)
-	check(not none.holding_view() and not root.disable_3d and is_equal_approx(root.scaling_3d_scale, 0.25),
-		"--warm-hold=none: a view after a cold pass is not held; --warm-scale: the root's 3D scale is the flag's as it opens")
-	var scaled: int = 0
-	while is_equal_approx(root.scaling_3d_scale, 0.25) and scaled < 200:
-		await process_frame
-		scaled += 1
-	check(root.scaling_3d_scale == own_scale and scaled >= ShaderWarmup.SCALE_FRAMES and scaled <= ShaderWarmup.SCALE_FRAMES + 2,
-		"and its own again %d frames later (%d)" % [ShaderWarmup.SCALE_FRAMES, scaled])
+	check(not none.holding_view() and not root.disable_3d, "--warm-hold=none: a view after a cold pass is not held")
 	none.queue_free()
 	await process_frame
 	# The blind hold with the pass's view freed early: gone in the frame the view is shown.
@@ -675,7 +724,7 @@ func in_the_game(map_path: String) -> void:
 	if drawn:
 		check(not warmup.progress()["active"] and not root.disable_3d, "the pass is over and the view shown: %s" % warmup.summary())
 	var unknown_before: int = warmup.recorded.size()
-	var asked_before: int = ShaderWarmup.pipelines_asked()
+	var asked_before: int = CompileWait.pipelines_asked()
 	var draw_before: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW)
 	await visit(space_holding(app.catalogue.layout, BREE_ROOM), 10, 24)
 	await visit(space_holding(app.catalogue.layout, MORIA_ROOM), 10, 24)
@@ -687,7 +736,7 @@ func in_the_game(map_path: String) -> void:
 		print("WARNING: the start and the walks into Bree and Moria's gate meet %d kinds the shipped list lacks, more than %d (%d of them in the walks): record the list again" % [
 			warmup.recorded.size(), UNKNOWN_MOST, unknown.size()])
 	if drawn:
-		var asked: int = ShaderWarmup.pipelines_asked() - asked_before
+		var asked: int = CompileWait.pipelines_asked() - asked_before
 		var at_draw: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW) - draw_before
 		check(at_draw == 0 and asked <= ASKED_MOST, "after the pass the walks ask for no pipeline at a draw (%d) and for at most %d in all (%d)" % [
 			at_draw, ASKED_MOST, asked])
@@ -731,7 +780,7 @@ func visit(space: StringName, approach: int, inside: int) -> void:
 			var next: String = ""
 			var least: int = 1 << 30
 			for direction: String in DIRECTIONS:
-				for target: String in catalogue.targets(app.body_view.body_room, direction):
+				for target: String in ExitRule.of_room(catalogue.rooms, app.body_view.body_room, direction):
 					var at: StringName = layout.space_of(target)
 					if MapPresentation.is_deathtrap(catalogue, target) or (at != space and not SpaceNesting.within(layout, at, space)):
 						continue
@@ -763,13 +812,13 @@ func way_out(anchor: String, steps: int, space: StringName) -> Array[String]:
 		if depth[here] > depth[best]:
 			best = here
 		for direction: String in ["north", "east", "south", "west"]:
-			for target: String in catalogue.targets(here, direction):
+			for target: String in ExitRule.of_room(catalogue.rooms, here, direction):
 				if came.has(target) or MapPresentation.is_deathtrap(catalogue, target) or layout.frame_of(target) != MapLayout.WORLD \
 						or layout.space_of(target) == space:
 					continue
 				var back: bool = false
 				for way: String in DIRECTIONS:
-					back = back or here in catalogue.targets(target, way)
+					back = back or here in ExitRule.of_room(catalogue.rooms, target, way)
 				if not back:
 					continue
 				came[target] = here

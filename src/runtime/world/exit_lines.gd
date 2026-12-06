@@ -41,11 +41,13 @@ extends WindowHook
 #
 # No class_name: MapWindow preloads it.
 
-## The colour of a line: a dusty ochre, muted, and no colour the map already uses for something else.
+## The colour of a line is the palette's token map_exit_line (a dusty ochre, muted, and no colour the map already uses
+## for something else), the same one the minimap draws its exit lines in (FEAT.501): one token, read by both.
 ## Along each side it has a thin edge of a dark earth, half seen through, as a line on a printed map
 ## has: ochre alone is as light as the olive of Lorien's grass and Fornost's paving, and vanished there.
-const COLOUR := Color(0.86, 0.73, 0.47)
+const COLOUR_TOKEN := &"map_exit_line"
 const EDGE_COLOUR := Color(0.16, 0.13, 0.09, 0.5)
+
 ## How much of a line shows where nothing stands in front of it, and how much through what does.
 const OPACITY: float = 0.85
 const THROUGH: float = 0.3
@@ -119,6 +121,9 @@ var strength: float = 1.0
 var mesh_instance := MeshInstance3D.new()
 
 var _mesh := ImmediateMesh.new()
+## The line colour: the palette's map_exit_line, handed in by the composition root (MapExplorer) at start and at every
+## palette change; the world layer reads no palette itself.
+var line_colour: Color = Color.WHITE
 var _material := ShaderMaterial.new()
 var _through := ShaderMaterial.new()
 var _applied: float = -1.0
@@ -153,7 +158,7 @@ func _init() -> void:
 	name = "ExitLines"
 	mesh_instance.name = "Lines"
 	mesh_instance.mesh = _mesh
-	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(mesh_instance)
 	mesh_instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	if _shader == null:
 		_shader = Shader.new()
@@ -163,7 +168,7 @@ func _init() -> void:
 	_material.shader = _shader
 	_through.shader = _shader_through
 	for material: ShaderMaterial in [_material, _through]:
-		material.set_shader_parameter("colour", COLOUR)
+		material.set_shader_parameter("colour", line_colour)
 		material.set_shader_parameter("edge_colour", EDGE_COLOUR)
 		material.set_shader_parameter("core_share", CORE / (CORE + EDGE * 2.0))
 	_material.next_pass = _through
@@ -172,6 +177,12 @@ func _init() -> void:
 	apply_strength()
 
 ## Shows or hides the lines, for the Map menu.
+## The palette's colour for the lines (COLOUR_TOKEN), now and for every line drawn from here on.
+func set_colour(colour: Color) -> void:
+	line_colour = colour
+	for material: ShaderMaterial in [_material, _through]:
+		material.set_shader_parameter("colour", colour)
+
 func toggle() -> void:
 	set_shown(not shown)
 
@@ -297,7 +308,7 @@ func prepare(window: MapWindow, budget: int) -> bool:
 			var wells: Array[Array] = []
 			if not direction in Grid.SIDES:
 				wells.append([id, direction])
-				if window.desired.has(to) and id in _catalogue.targets(to, OPPOSITE[direction]):
+				if window.desired.has(to) and id in ExitRule.of_room(_catalogue.rooms, to, OPPOSITE[direction]):
 					wells.append([to, OPPOSITE[direction]])
 			for well: Array in wells:
 				if window.views.has(well[0]) or _wells.has("%s:%s" % well):
@@ -361,7 +372,7 @@ func shape(window: MapWindow, line: Dictionary, body: Vector3 = Vector3.INF) -> 
 	# A way along the ground arrives by the side opposite; a way up or down by the stairwell of the way
 	# back, where there is one, and otherwise somewhere in the room's middle.
 	var arrival: String = back
-	if not back in Grid.SIDES and not from in _catalogue.targets(to, back):
+	if not back in Grid.SIDES and not from in ExitRule.of_room(_catalogue.rooms, to, back):
 		arrival = ""
 	line["arrival"] = arrival
 	var start: PackedVector3Array = ends_at(window, from, direction)
@@ -680,7 +691,7 @@ func plain_way(from: String, direction: String, to: String) -> bool:
 	var flags: Array = entry.get("flags", [])
 	if "FALL" in flags or "RANDOM" in flags or "SPECIAL" in flags:
 		return false
-	return to in _catalogue.targets(from, direction)
+	return to in ExitRule.of_room(_catalogue.rooms, from, direction)
 
 ## Whether a way from one room to another of the same frame lands somewhere the window does not
 ## already show it leading: for a way along the ground, anywhere but the room across that side; for a

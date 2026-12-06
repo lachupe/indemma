@@ -28,7 +28,7 @@ for argument in "$@"; do
     *) echo "found_refresh.sh: unknown argument $argument" >&2; exit 2 ;;
   esac
 done
-[[ -n "$map" && -f "$map" ]] || { echo "found_refresh.sh: --map=<the MMapper XML map> is needed" >&2; exit 2; }
+[[ -n "$map" && -f "$map/map.txt" ]] || { echo "found_refresh.sh: --map=<the map seed> is needed" >&2; exit 2; }
 gitdir="$(git rev-parse --git-dir)"
 if [[ -e "$gitdir/MERGE_HEAD" ]] || git status --porcelain | grep -q '^\(UU\|AA\|DU\|UD\) '; then
   echo "found_refresh.sh: a merge is in progress here; finish it first (found.json is never hand-merged: take either side, then refresh)" >&2

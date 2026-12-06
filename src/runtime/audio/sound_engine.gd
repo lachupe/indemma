@@ -1,0 +1,105 @@
+class_name SoundEngine
+extends Node
+
+const HEAD: float = 1.6
+const QUIET_ENV: String = "INDEMMA_SOUND"
+const QUIET_ARG: String = "--no-sound"
+
+var settings: SoundSettings
+var silent: bool = false
+var listener: AudioListener3D = null
+var music: MusicPlayer = null
+var beds: BedPlayer = null
+var _body: Contexts.BodyContext = null
+var _view: BodyView = null
+
+func _init(made: SoundSettings = null, quiet: bool = false) -> void:
+	name = "SoundEngine"
+	settings = made if made != null else SoundSettings.new()
+	silent = quiet or not settings.persist or quiet_asked()
+	settings.changed.connect(func(_key: StringName) -> void: apply())
+
+static func quiet_asked() -> bool:
+	return OS.get_environment(QUIET_ENV) == "0" or QUIET_ARG in OS.get_cmdline_user_args()
+
+func bind_contexts(contexts: Contexts) -> void:
+	_body = contexts.body
+	_view = contexts.body_view
+	if music == null:
+		music = MusicPlayer.new(self, contexts)
+		add_child(music)
+	if beds == null:
+		beds = BedPlayer.new(self, contexts)
+		add_child(beds)
+	if contexts.ui.hud != null:
+		contexts.ui.hud.bind_sound(settings)
+
+func _enter_tree() -> void:
+	make_buses()
+	apply()
+	if listener == null:
+		listener = AudioListener3D.new()
+		listener.name = "Listener"
+		add_child(listener)
+	listener.make_current()
+
+func stream_voice(bus: StringName) -> AudioStreamPlayer:
+	var voice := AudioStreamPlayer.new()
+	voice.bus = bus
+	return voice
+
+static func make_buses() -> void:
+	for bus: StringName in SoundMix.BUSES:
+		if AudioServer.get_bus_index(bus) >= 0:
+			continue
+		AudioServer.add_bus()
+		var index: int = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(index, bus)
+		AudioServer.set_bus_send(index, SoundMix.MASTER)
+	make_muffled()
+	var master: int = AudioServer.get_bus_index(SoundMix.MASTER)
+	for at: int in AudioServer.get_bus_effect_count(master):
+		if AudioServer.get_bus_effect(master, at) is AudioEffectHardLimiter:
+			return
+	AudioServer.add_bus_effect(master, AudioEffectHardLimiter.new())
+
+static func make_muffled() -> void:
+	if AudioServer.get_bus_index(SoundMix.MUFFLED) >= 0:
+		return
+	AudioServer.add_bus()
+	var index: int = AudioServer.bus_count - 1
+	AudioServer.set_bus_name(index, SoundMix.MUFFLED)
+	AudioServer.set_bus_send(index, SoundMix.AMBIENCE)
+	AudioServer.set_bus_volume_db(index, SoundMix.MUFFLED_DB)
+	var low := AudioEffectLowPassFilter.new()
+	low.cutoff_hz = SoundMix.MUFFLED_CUTOFF_HZ
+	AudioServer.add_bus_effect(index, low)
+
+func apply() -> void:
+	var levels: Dictionary[StringName, Dictionary] = SoundMix.levels(settings, silent)
+	for bus: StringName in levels:
+		var index: int = AudioServer.get_bus_index(bus)
+		if index < 0:
+			continue
+		AudioServer.set_bus_volume_db(index, TypedRead.num(levels[bus], "db"))
+		AudioServer.set_bus_mute(index, TypedRead.flag(levels[bus], "mute"))
+
+func _process(_delta: float) -> void:
+	FrameBudget.begin(&"audio.sound_engine")
+	place_listener()
+	FrameBudget.end(&"audio.sound_engine")
+
+func place_listener() -> void:
+	if listener == null or _body == null:
+		return
+	listener.global_transform = ear(_body, _view != null and _view.peeking)
+
+static func ear(body: Contexts.BodyContext, peeking: bool = false) -> Transform3D:
+	if body.first_person() and body.fps != null:
+		return body.fps.camera.global_transform
+	var at: Vector3 = Vector3.ZERO
+	var figure: EntityView = body.ghost if peeking and body.ghost != null else body.actor
+	if figure != null and figure.is_inside_tree():
+		at = figure.global_position + Vector3.UP * HEAD
+	var yaw: float = body.rig.yaw if body.rig != null else 0.0
+	return Transform3D(Basis(Vector3.UP, yaw), at)

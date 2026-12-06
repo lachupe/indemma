@@ -34,12 +34,16 @@ func run() -> void:
 	check_presets()
 	check_command_line()
 	check_readers()
+	check_cascades()
+	check_dim()
+	check_follow()
 	check_sizes()
 	await check_menu()
 	Engine.max_fps = fps_own
 	root.scaling_3d_scale = scale_own
 	root.scaling_3d_mode = mode_own
-	for key: String in [GraphicsSettings.PROPS_KEY, GraphicsSettings.TREES_KEY, GraphicsSettings.TREE_SHADOWS_KEY]:
+	for key: String in [GraphicsSettings.PROPS_KEY, GraphicsSettings.TREES_KEY, GraphicsSettings.TREE_SHADOWS_KEY,
+			GraphicsSettings.CASCADES_KEY, GraphicsSettings.DIM_KEY]:
 		ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, key], null)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
 	print("graphics_settings_smoke: %s (%d checks)" % ["FAIL" if failed else "ok", checks_run])
@@ -88,6 +92,14 @@ func check_round_trips() -> void:
 		check(GraphicsSettings.write_tree_shadows(word, PATH) and GraphicsSettings.tree_shadows_in(PATH) == word,
 			"tree shadows %s round-trip" % word)
 	check(not GraphicsSettings.write_tree_shadows("some", PATH), "a tree shadows word not offered is refused")
+	check(GraphicsSettings.cascades_in(PATH) == GraphicsSettings.CASCADES_DEFAULT, "nothing stored: the sun's shadow in 4 cascades")
+	for count: int in GraphicsSettings.CASCADE_CHOICES:
+		check(GraphicsSettings.write_cascades(count, PATH) and GraphicsSettings.cascades_in(PATH) == count, "%d cascades round-trip" % count)
+	check(not GraphicsSettings.write_cascades(3, PATH), "a cascade count not offered is refused")
+	check(GraphicsSettings.dim_fps_in(PATH) == UnseenWindow.DIM_FPS, "nothing stored: an unused window dimmed to 10 fps")
+	for fps: int in GraphicsSettings.DIM_CHOICES:
+		check(GraphicsSettings.write_dim_fps(fps, PATH) and GraphicsSettings.dim_fps_in(PATH) == fps, "dim %d round-trips" % fps)
+	check(not GraphicsSettings.write_dim_fps(5, PATH), "a dim rate not offered is refused")
 	check_tree_words_before()
 	for word: String in GraphicsSettings.WINDOW_CHOICES:
 		check(GraphicsSettings.write_window(word, Vector2i.ZERO, PATH) and GraphicsSettings.window_mode_in(PATH) == word,
@@ -139,14 +151,14 @@ func check_presets() -> void:
 	check(GraphicsSettings.PRESETS.values().all(func(each: Dictionary) -> bool: return float(each["scale"]) in RendererChoice.SCALE_CHOICES),
 		"every preset's render scale is a row of the picker (FIX.591)")
 	check(GraphicsSettings.PRESETS["laptop"] == {"scale": 0.7, "fps": 30, "shadows": false, "props": "near", "trees": "light",
-		"tree_shadows": "off", "land": "low", "fine": false, "water": "plain", "clouds": "flat"},
-		"Laptop: 70 %, 30 fps, no shadows, props near, the light level, no tree shadows, land low, no fine ground, plain water")
+		"tree_shadows": "off", "land": "low", "fine": false, "water": "plain", "clouds": "flat", "cascades": 2},
+		"Laptop: 70 %, 30 fps, no shadows, props near, the light level, no tree shadows, land low, no fine ground, plain water, 2 cascades")
 	check(GraphicsSettings.PRESETS["balanced"] == {"scale": 0.75, "fps": 60, "shadows": true, "props": "normal", "trees": "full",
-		"tree_shadows": "near", "land": "medium", "fine": true, "water": "low", "clouds": "flat"},
-		"Balanced: 75 %, 60 fps, shadows, props normal, the full level, tree shadows near, land medium, fine ground, water low")
+		"tree_shadows": "near", "land": "medium", "fine": true, "water": "low", "clouds": "flat", "cascades": 2},
+		"Balanced: 75 %, 60 fps, shadows, props normal, the full level, tree shadows near, land medium, fine ground, water low, 2 cascades")
 	check(GraphicsSettings.PRESETS["full"] == {"scale": 1.0, "fps": 0, "shadows": true, "props": "far", "trees": "full",
-		"tree_shadows": "all", "land": "high", "fine": true, "water": "high", "clouds": "volumetric"},
-		"Full: 100 %, no cap, shadows, props far, trees 2k, every tree's shadow, land high, fine ground, water high, volumetric clouds")
+		"tree_shadows": "all", "land": "high", "fine": true, "water": "high", "clouds": "volumetric", "cascades": 4},
+		"Full: 100 %, no cap, shadows, props far, trees 2k, every tree's shadow, land high, fine ground, water high, volumetric clouds, 4 cascades")
 	for name: String in GraphicsSettings.PRESETS:
 		check(GraphicsSettings.store_preset(name, PATH), "%s is written" % name)
 		var rows: Dictionary = GraphicsSettings.preset_rows(PATH)
@@ -154,14 +166,17 @@ func check_presets() -> void:
 		check(is_equal_approx(float(rows["scale"]), float(preset["scale"])) and rows["fps"] == preset["fps"]
 			and rows["shadows"] == preset["shadows"] and rows["props"] == preset["props"] and rows["trees"] == preset["trees"]
 			and rows["tree_shadows"] == preset["tree_shadows"] and rows["land"] == preset["land"] and rows["fine"] == preset["fine"]
-			and rows["water"] == preset["water"] and rows["clouds"] == preset["clouds"],
+			and rows["water"] == preset["water"] and rows["clouds"] == preset["clouds"] and rows["cascades"] == preset["cascades"],
 			"%s sets its rows: %s" % [name, str(rows)])
 		check(GraphicsSettings.preset_of(rows) == name, "and the rows read as %s" % name)
 	GraphicsSettings.write_prop_detail("near", PATH)
 	check(GraphicsSettings.preset_of(GraphicsSettings.preset_rows(PATH)) == "custom", "a row changed after Full reads Custom")
-	for row: Array in [["trees", "light"], ["tree_shadows", "all"], ["fine", false], ["water", "high"], ["clouds", "volumetric"]]:
+	for row: Array in [["trees", "light"], ["tree_shadows", "all"], ["fine", false], ["water", "high"], ["clouds", "volumetric"],
+			["cascades", 4]]:
 		GraphicsSettings.store_preset("balanced", PATH)
-		if row[0] == "trees":
+		if row[0] == "cascades":
+			GraphicsSettings.write_cascades(int(row[1]), PATH)
+		elif row[0] == "trees":
 			GraphicsSettings.write_tree_kit(str(row[1]), PATH)
 		elif row[0] == "fine":
 			GraphicsSettings.write_ground_fine(bool(row[1]), PATH)
@@ -189,13 +204,15 @@ func check_command_line() -> void:
 func check_readers() -> void:
 	var props: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.PROPS_KEY]
 	var trees: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.TREES_KEY]
-	check(is_equal_approx(PropDetail.DISTANCES["normal"], PropDetail.THIN_END) and PropDetail.DISTANCES["near"] < PropDetail.THIN_END
-		and PropDetail.DISTANCES["far"] > PropDetail.THIN_END, "props: near 45, normal the 70 m of P.1 L2, far 110")
-	ProjectSettings.set_setting(props, null)
-	check(is_equal_approx(PropDetail.thin_end(), PropDetail.THIN_END), "nothing stored: small props end at 70 m")
+	# How far a small piece is drawn follows the small-prop detail (DrawReach: near the shortest, far the longest).
 	ProjectSettings.set_setting(props, "near")
-	check(is_equal_approx(PropDetail.thin_end(), 45.0), "props near: they end at 45 m")
+	var near: float = DrawReach.reach_of(PropDetail.PIECE)
 	ProjectSettings.set_setting(props, null)
+	var normal: float = DrawReach.reach_of(PropDetail.PIECE)
+	ProjectSettings.set_setting(props, "far")
+	var far: float = DrawReach.reach_of(PropDetail.PIECE)
+	ProjectSettings.set_setting(props, null)
+	check(0.0 < near and near < normal and normal < far, "props: a small piece is drawn farther from near to far (%.0f, %.0f, %.0f)" % [near, normal, far])
 	var env: String = OS.get_environment(NatureKit.TREE_TRIAL_ENV)
 	OS.set_environment(NatureKit.TREE_TRIAL_ENV, "")
 	var json: JSON = load(NatureKit.TREE_TRIAL_PATH) as JSON
@@ -221,12 +238,6 @@ func check_readers() -> void:
 	check(NatureKit.path_of("m1121_tussock") == NatureKit.path_of("m1121_tussock") and not ModelSet.LIGHT_OF.has("m1121_tussock"),
 		"the tussock keeps its full model on both levels")
 	ProjectSettings.set_setting(trees, null)
-	# The kit trees' draw distance follows the small-prop detail: 120 under near and normal (Kit (light), Balanced), none
-	# under far (Kit (full), Full).
-	for row: Array in [["near", 120.0], ["normal", 120.0], ["far", 0.0]]:
-		ProjectSettings.set_setting(props, row[0])
-		check(is_equal_approx(NatureKit.trial_range(), float(row[1])), "props %s: kit trees drawn to %s" % [row[0], str(NatureKit.trial_range())])
-	ProjectSettings.set_setting(props, null)
 	# Every tree swapped while the trial is on: the classic broadleaves, conifers and firs for the kit's broadleaf; the classic setting keeps them low poly.
 	ProjectSettings.set_setting(trees, "full")
 	var looks: Dictionary = NatureKit.trial_looks()
@@ -256,9 +267,47 @@ func check_readers() -> void:
 	check(NatureKit.trial_wood_names().size() >= 3 and "Mirkwood" in NatureKit.trial_wood_names() and "Fangorn" in NatureKit.trial_wood_names(),
 		"the note's woods: %s" % str(NatureKit.trial_wood_names()))
 
-## Tree shadows on a tree's node (NatureKit.cast_tree_shadow()): off none, all its own, near none of its own but from a
-## twin that shares its MultiMesh and material, draws only shadows and ends TREE_SHADOW_NEAR off (or sooner, where the
-## tree itself ends sooner); with nothing stored, all, or off where the Shadows row is off.
+## Tree shadows on a tree's node (DrawReach.tree()): off none, all its own, near none of its own but from a twin that
+## shares its MultiMesh and material, draws only shadows and ends TREE_SHADOW_NEAR from the body (the camera's distance
+## to it added; sooner where the tree itself ends sooner); with nothing stored, all, or off where the Shadows row is off.
+## Shadow cascades (PERF.40) as the sun is drawn: MapLighting.lay_cascades() splits a sun's shadow by the count stored, a
+## count not offered as the default; the running setting is what a new MapLighting's sun takes.
+func check_cascades() -> void:
+	var key: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.CASCADES_KEY]
+	var sun := DirectionalLight3D.new()
+	for row: Array in [[2, DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS], [4, DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS],
+			[3, DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS]]:
+		ProjectSettings.set_setting(key, row[0])
+		MapLighting.lay_cascades(sun, GraphicsSettings.live_cascades())
+		check(sun.directional_shadow_mode == row[1], "%d cascades stored: the sun's shadow in mode %d" % [row[0], row[1]])
+	ProjectSettings.set_setting(key, null)
+	check(GraphicsSettings.live_cascades() == GraphicsSettings.CASCADES_DEFAULT, "nothing stored: 4")
+	sun.free()
+
+func check_dim() -> void:
+	var key: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.DIM_KEY]
+	var low_before: bool = OS.low_processor_usage_mode
+	var window := UnseenWindow.new()
+	window.ever_focused = true
+	window.focused = false
+	window.pointer_inside = false
+	for row: Array in [[0, 60], [30, 30], [10, 10], [5, 10], [null, 10]]:
+		ProjectSettings.set_setting(key, row[0])
+		window.seen("check_dim")
+		var start: int = Time.get_ticks_usec()
+		var drawn: int = 0
+		for index: int in range(60):
+			window.pace(start + index * 16_667)
+			if RenderingServer.render_loop_enabled:
+				drawn += 1
+		check(absi(drawn - int(row[1])) <= 1 and window.dimmed() == (int(row[1]) < 60),
+			"dim %s stored: %d of a second's 60 frames drawn (about %d)" % [row[0], drawn, row[1]])
+	ProjectSettings.set_setting(key, 0)
+	window.pace(Time.get_ticks_usec())
+	ProjectSettings.set_setting(key, null)
+	check(RenderingServer.render_loop_enabled and OS.low_processor_usage_mode == low_before, "every frame drawn again after the dim checks")
+	window.free()
+
 func check_tree_shadows() -> void:
 	var key: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.TREE_SHADOWS_KEY]
 	var shadows: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.SHADOWS_KEY]
@@ -270,37 +319,61 @@ func check_tree_shadows() -> void:
 	check(GraphicsSettings.live_tree_shadows() == "off", "nothing stored, Shadows off: none")
 	ProjectSettings.set_setting(shadows, shadows_own)
 	var material := StandardMaterial3D.new()
+	var near: float = DrawReach.camera_range(DrawReach.TREE_SHADOW_NEAR)
 	for word: String in GraphicsSettings.TREE_SHADOW_CHOICES:
 		ProjectSettings.set_setting(key, word)
 		var batch := MultiMeshInstance3D.new()
 		batch.multimesh = MultiMesh.new()
 		batch.material_override = material
-		NatureKit.cast_tree_shadow(batch)
-		var twin := batch.get_node_or_null(NatureKit.TREE_SHADOW_TWIN) as MultiMeshInstance3D
+		DrawReach.tree(batch)
+		var twin := batch.get_node_or_null(DrawReach.TREE_SHADOW_TWIN) as MultiMeshInstance3D
+		var shadow_twin: bool = twin != null and twin.multimesh == batch.multimesh and twin.material_override == material \
+			and twin.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		match word:
 			"off":
 				check(batch.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and twin == null, "tree shadows off: none")
 			"all":
 				check(batch.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON and twin == null, "tree shadows all: its own")
 			"near":
-				check(batch.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and twin != null
-					and twin.multimesh == batch.multimesh and twin.material_override == material
-					and twin.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-					and is_equal_approx(twin.visibility_range_end, NatureKit.TREE_SHADOW_NEAR),
-					"tree shadows near: a shadow-only twin to %d m" % roundi(NatureKit.TREE_SHADOW_NEAR))
+				check(batch.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and shadow_twin
+					and is_equal_approx(twin.visibility_range_end, near),
+					"tree shadows near: a shadow-only twin to %d m from the camera" % roundi(near))
 		batch.free()
 	ProjectSettings.set_setting(key, "near")
 	var lone := MeshInstance3D.new()
 	lone.mesh = BoxMesh.new()
-	lone.visibility_range_end = 20.0
-	NatureKit.cast_tree_shadow(lone)
-	var lone_twin := lone.get_node_or_null(NatureKit.TREE_SHADOW_TWIN) as MeshInstance3D
-	check(lone_twin != null and lone_twin.mesh == lone.mesh and is_equal_approx(lone_twin.visibility_range_end, 20.0),
+	DrawReach.within(lone, 5.0)
+	DrawReach.tree(lone)
+	var lone_twin := lone.get_node_or_null(DrawReach.TREE_SHADOW_TWIN) as MeshInstance3D
+	check(lone_twin != null and lone_twin.mesh == lone.mesh and is_equal_approx(lone_twin.visibility_range_end, DrawReach.camera_range(5.0)),
 		"a lone tree's twin, ending where the tree does when that is nearer")
 	lone.free()
 	check(NatureKit.is_tree("tree_broadleaf") and NatureKit.is_tree("fir_small") and NatureKit.is_tree("trees_1119_broad_oak")
 		and not NatureKit.is_tree("rock") and not NatureKit.is_tree("bush"), "which pieces are trees")
 	ProjectSettings.set_setting(key, null)
+
+## The ranges DrawReach lays are reaches from the body: when the camera's distance to the body changes (the zoom),
+## follow() sets them again, a piece's reach plus the new distance; no end stays no end; a node is never left behind.
+func check_follow() -> void:
+	var eye_own: float = DrawReach.eye()
+	var lod_own: float = root.mesh_lod_threshold
+	var piece := MeshInstance3D.new()
+	var kept := MeshInstance3D.new()
+	root.add_child(piece)
+	root.add_child(kept)
+	DrawReach.small(piece, 0.3)
+	DrawReach.no_end(kept)
+	var reach: float = DrawReach.reach_of(0.3)
+	for distance: float in [DrawReach.eye() + 60.0, 4.0]:
+		DrawReach.follow(self, distance)
+		check(is_equal_approx(piece.visibility_range_end, reach + distance) and kept.visibility_range_end == 0.0,
+			"zoom to %.0f: a small piece ends %.0f from the camera (%.0f from the body), the kept one nowhere"
+			% [distance, piece.visibility_range_end, reach])
+	check(is_equal_approx(root.mesh_lod_threshold, DrawReach.lod_pixels()), "the level-of-detail threshold follows the preset")
+	DrawReach.follow(self, eye_own)
+	root.mesh_lod_threshold = lod_own
+	piece.free()
+	kept.free()
 
 func check_sizes() -> void:
 	var sizes: Array[Vector2i] = GraphicsSettings.window_sizes(Vector2i(1920, 1080))
@@ -336,7 +409,7 @@ func check_menu() -> void:
 	if dialog == null:
 		app.queue_free()
 		return
-	check(dialog.pickers.keys() == ["preset", "renderer", "window", "size", "fps", "scale", "textures", "characters", "full_textures", "warm", "shadows", "props", "trees",
+	check(dialog.pickers.keys() == ["preset", "renderer", "window", "size", "fps", "dim", "scale", "textures", "characters", "full_textures", "warm", "shadows", "cascades", "props", "trees",
 		"tree_shadows", "water", "features", "barrier", "land", "land_mesh", "fine", "clouds", "land_light", "ssao", "ssil", "sdfgi", "sdfgi_occlusion",
 		"sdfgi_sky", "sdfgi_energy", "ambient_fill"],
 		"its rows: %s" % str(dialog.pickers.keys()))
@@ -508,7 +581,7 @@ func check_menu() -> void:
 			"Low resolves non-player Meshy model: %s" % model)
 		check(ModelTextures.resolve(model, true) == model, "preview keeps High: %s" % model)
 	var low_post := ModelTextures.resolve(SKULL_POLE)
-	var held_scene := ModelTextures.load_scene(SKULL_POLE)
+	var held_scene := KitLoad.scene(SKULL_POLE)
 	check(held_scene != null and held_scene.resource_path == low_post, "world scene loader reads Low")
 	var pool := RigPool.new()
 	pool.holder = app

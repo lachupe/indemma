@@ -522,6 +522,22 @@ def register():
     sk.PROPS[TOWER[0]] = 0.0
 
 
+def gate_cut(row, kind, wide, k):
+    """FIX.922 slice 5 (the user: "the door does not quite fit the opening"): the opening a ring's gate with no gate model and no gatehouse cuts
+    in the ring, as the way's opening (side_pieces.cut_of() reads it, way_records.set_walls() writes it once): {width, height, shape "open"}:
+    the gap `wide` between its flanks, as tall as the lower flank module (a ruined ring's broken run where it is ruined; MODULE), open to the
+    top (no lintel). A gate model or a gatehouse is a model's opening, not this one: None."""
+    tall = MODULE["ruin"][2] if row.get("ruined") else MODULE[PALISADE if kind == PALISADE else STONE][2]
+    return {"width": round(float(wide), 2), "height": round(float(tall) * float(k), 2), "shape": "open"}
+
+
+def course_cut(pieces, wide):
+    """FIX.922 slice 5: the opening a hedge, fence or low-wall ring's gate cuts: the way's gap `wide`, as tall as the tallest piece of the
+    course laid beside it, open to the top; None where nothing stood (no seat: the way stays unowned, a T8 failure, never a leaf in nothing)."""
+    tall = max((float(p.h) for p in pieces if float(getattr(p, "h", 0.0) or 0.0) > 0.0), default=0.0)
+    return {"width": round(float(wide), 2), "height": round(tall, 2), "shape": "open"} if tall > 0.0 else None
+
+
 def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, gate_rooms=1, chain=(), roofs=frozenset()):
     """The ring's pieces of one side of the outline (`row`: plan()'s) on side frame `g`. `ends`: ends_of()'s
     pair; `ways`: the corridors near (side_pieces.corridors_near()); `chain`: the gate's room and the rooms inward along its way, `roofs` the
@@ -538,7 +554,20 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, gate_room
             far = row["out"] * (OUT * k + row["front"][2])
             legs = ((g.xy(0.0, off), g.xy(0.0, far), (-g.dx, -g.dy)), (g.xy(0.0, far), g.xy(g.L, far), out), (g.xy(g.L, far), g.xy(g.L, off), (g.dx, g.dy)))
             return clear([p for a, b, o in legs for p in lay_course(P, e, g, kind, o, 0.0, ground, (a, b))], ways, ground)
-        return [] if row["gate"] else clear(lay_course(P, e, g, kind, out, off, ground), ways, ground)
+        laid = lay_course(P, e, g, kind, out, off, ground)
+        ps = clear(laid, ways, ground)
+        if laid and not ps and clear(laid, [w for w in ways if not w.get("bridge")], ground):
+            row["bridge_held"] = True                             # every stone stood in a bridge's way (T9): the bridge's exception, not "no ground"
+        if row["gate"]:
+            # FIX.922 slice 5 (B, Fable 2026-12-05: "no leaf in nothing; the line's owner lays the seat course"): a hedge, fence or low-wall
+            # ring's gate is its course with the way's gap (clear() keeps the way's corridor), and that gap is the way's opening (course_cut());
+            # it laid nothing before (Bree's west gate 117094, 1919's fence), so the leaf stood in nothing. place_rings() takes it only where
+            # the city holds the key (nobody else lays it).
+            from bake import side_checks as chk
+            own = [w for w in ways if w.get("key") == e["key"]]
+            wide = max(float(own[0].get("w") or 0.0) if own else 0.0, chk.CLEAR_WAY * k)
+            row["cut"] = course_cut(ps, wide)
+        return ps
     reach = [OUT if t > 0 else min(OUT - MODULE[PALISADE if kind == PALISADE else STONE][3] / 2.0, INWARD_MOST) if t < 0 else 0.0 for t in ends]
     lo, hi = -ends[0] * reach[0] * k, g.L + ends[1] * reach[1] * k      # outwards: to the corner of the two lines; inwards: into the body of the run it meets
     spans, pieces = [(lo, hi)], []
@@ -566,6 +595,7 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, gate_room
             wide = max(wide, min(hi - lo - eave[0] - eave[1], GATE_ROOM[0] * cb.CELL * k))      # neighbour's eaves where the line runs on (Fornost)
         at = min(max(at, lo + wide / 2.0), hi - wide / 2.0) if hi - lo > wide else (lo + hi) / 2.0
         tuck = TUCK * wide if room else 0.0                       # the flanks run into the gatehouse's sides, narrower at the foot than its battlements
+        row["cut"] = gate_cut(row, kind, wide, k) if not gate_model and not room else None      # FIX.922 slice 5: the gap this ring cuts is the way's opening
         spans = [(a, b) for a, b in ((lo, at - wide / 2.0 + tuck), (at + wide / 2.0 - tuck, hi)) if b - a > 0.05]      # (m1115bb's shots: paving past it)
         deep = GATE_ROOM[1]                                       # the depth the kits table draws it at (register()), as a module's thickness
         X, Y = g.xy(at, off)
@@ -628,7 +658,8 @@ def gate_rooms(world, row, across):
 
 def lay_course(P, e, g, kind, out, off, ground, line=None):
     """A hedge, fence or low-wall ring's pieces of one side: the side pass's own course of that kind (side_pieces.lay_course(), a town's
-    hedge as side_bodies.lay_hedge()) on the ring's line, standing on the ground, none in the water."""
+    hedge as side_bodies.lay_hedge()) on the ring's line, standing on the ground, none in the water. `kind`: a ring's (COURSE) or a course kind of
+    the side pass (side_pieces.SPEC: a city's own way's closure, own_ways())."""
     import random
     p, q = line or (g.xy(0.0, off), g.xy(g.L, off))             # `line`: the two world points of a run off the side (round a building's model)
     if math.hypot(q[0] - p[0], q[1] - p[1]) < 0.05:
@@ -637,11 +668,61 @@ def lay_course(P, e, g, kind, out, off, ground, line=None):
     tag = "" if line is None else "%.0f,%.0f" % p
     line = P.Geo(g.key, p, q, out, -half, half, P.sc.run_course(g.key + "#ring" + tag, 1, P.ENCLOSURE_BAND))
     rng = random.Random(zlib.crc32((g.key + "|ring" + tag).encode()))
-    ps = P.sb.lay_hedge(P, line, rng, e) if kind == "hedge" else P.lay_course(line, rng, COURSE[kind], 0.0, line.L)
+    ps = P.sb.lay_hedge(P, line, rng, e) if kind in ("hedge", "hedgerow") else P.lay_course(line, rng, COURSE.get(kind, kind), 0.0, line.L)      # a ring's kind, or the side pass's (own_ways())
     ps, _ = P.stand(ground, ps)
     ps = P.stack_walls(line, ps)
     ps, _ = P.sw.out_of_water(ps, ground)
     return ps
+
+
+def own_ways(P, world, own, by_key, sides, rows, ground, index, counts):
+    """FIX.933 (Fable, 2026-12-05: "no leaf in nothing; the line's owner lays the seat course"; "the city's own wall lays the course and carries
+    the opening ... the city holds the key, so the city is the owner"): the seat of every way the city keeps (`own`, side_city.own_keys()) whose
+    row hangs a leaf (side_pieces.leaf_way()) where nothing else of the city stands: no ring on its side (`rows`, plan(): a ring row whose ring
+    stands lays its gate, lay_side()) and no doorway piece (the edge's `doorway` names its opening). The city lays there the course its edge's
+    closure names (the side record's course, side_pieces.course_kind(): a fence, a hedge, rock) on the side's line, the way's gap kept (clear()
+    on its corridor, way_apart() where its face laid none), as a course ring's gate (lay_side()); that gap is the way's opening (course_cut()).
+    Before, nothing was laid there (side_pieces.run(): the city's key, CITY_DRAWN) and face.wall read `course:city`: a leaf in nothing (115146 N,
+    115198 S, 13228 E). Returns {"pieces": {pseudo key: ps}, "geos": {pseudo key: g}, "apart": {key: pseudo key}, "cuts": {key: cut}}: the
+    pieces under ring_key() of the way's room in this pass's world (shown with it, whatever frame the other face stands in), no cut where
+    nothing stood (face_walls() then reads no seat: a T8 failure, never a leaf in nothing)."""
+    from bake import side_checks as chk
+    out = {"pieces": {}, "geos": {}, "apart": {}, "cuts": {}}
+    rooms = world["rooms"]
+    for key in sorted(own):
+        e = by_key.get(key)
+        if e is None or e.get("dir_a") not in cb.SIDES or (key in rows and not rows[key]["why"]) or ((e.get("doorway") or {}).get("opening")) \
+                or not P.leaf_way(world, e):
+            continue
+        rec = sides.get(key) or {}
+        kind = P.course_kind(rec) if ("blocker" in rec or "enclosure" in rec or P.sb.body_of(rec)) else ""
+        seg = segment(P, world, e)
+        if not kind or seg is None:
+            counts["city_ways_no_course"] += 1
+            continue
+        room = e["a"] if e.get("a") in rooms else e.get("b")
+        n = cb.SIDES[e["dir_a"]]
+        g = P.Geo(key, seg[0], seg[1], n, -P.ENCLOSURE_BAND / 2.0, P.ENCLOSURE_BAND / 2.0, P.sc.run_course(key, 1, P.ENCLOSURE_BAND))
+        k = P.sm.scale_of(world, e)
+        width = P.window_width(world.get("way_sides") or {}, e)
+        ways = P.corridors_near(index, *P.box_of(g))
+        mine = [w for w in ways if w.get("key") in (key, "%s:%s|" % (e.get("a"), e["dir_a"]))]
+        if not mine:
+            mine = [way_apart(P, g, key, width)]
+            ways = ways + mine
+        ps = clear(lay_course(P, e, g, kind, n, 0.0, ground), ways, ground)
+        cut = course_cut(ps, max(float(mine[0].get("w") or 0.0), chk.CLEAR_WAY * k))
+        counts["city_ways_laid"] += 1 if ps else 0
+        if not ps:
+            continue
+        nth = 0
+        while ring_key(room, nth, "way") in out["pieces"]:
+            nth += 1
+        fk = ring_key(room, nth, "way")
+        out["pieces"][fk], out["geos"][fk], out["apart"][key] = ps, g, fk
+        if cut:
+            out["cuts"][key] = cut
+    return out
 
 
 def way_apart(P, g, key, width=2.4):
@@ -661,6 +742,8 @@ def shared_ways(world, row, edges):
     if here is None:
         return []
     rect = rect_of(here)
+    if not any(r != row["room"] and all(abs(u - v) < 1e-3 for u, v in zip(rect_of(rooms[r]), rect)) for r in rooms_near_rect(rooms, rect)):
+        return []       # no other room on this rectangle: no way of one (the scan below finds the same nothing)
     out = []
     for e in list(world.get("storey_edges") or ()) + list(edges):
         if e.get("kind") not in WAY_KINDS or e["key"] in out:
@@ -673,14 +756,31 @@ def shared_ways(world, row, edges):
     return out
 
 
+_RECTS = {}        # id(rooms) -> (rooms, its size, {floor(west): [room]}): rooms_near_rect()'s index (one world a process, as coarse_bodies._NEAR)
+
+
+def rooms_near_rect(rooms, rect):
+    """The rooms whose rectangle's west lies within one unit of `rect`'s: the only ones shared_ways() can find on the same rectangle."""
+    held = _RECTS.get(id(rooms))
+    if held is None or held[0] is not rooms or held[1] != len(rooms):
+        index = {}
+        for rid, r in rooms.items():
+            index.setdefault(int(math.floor(rect_of(r)[0])), []).append(rid)
+        held = _RECTS[id(rooms)] = (rooms, len(rooms), index)
+    f = int(math.floor(rect[0]))
+    return [rid for k in (f - 1, f, f + 1) for rid in held[2].get(k, ())]
+
+
 def clear(pieces, ways, ground):
-    """`pieces` without those that stand in a way's corridor (verify()'s T3; a gate's own piece is the way's)."""
+    """`pieces` without those that stand in a way's corridor (verify()'s T3; a gate's own piece is the way's), each way at its own clear height:
+    a bridge's deck and approaches at BRIDGE_CLEAR_H (T9, side_pieces.bridges_of()), as side_pieces.clear_ways() and verify() read them. Before
+    2026-12-05 every way was cleared at CLEAR_H, so a course's tuft stood on a bridge's approach (bridge:2434, the FIX.922 slice 5 trial)."""
     from bake import side_checks as chk
     import numpy as np
     keep = []
     for p in pieces:                                              # a way's corridor stays clear (verify()'s T3): the side's own gate's, another room's
         hit = p.role != "kit_door" and any(len(chk.corridor_hits(np.array([p.x]), np.array([p.y]), np.array([p.wr]), np.array([p.h]), np.array([p.z]), ground.at,
-                                                                  w["cx"], w["cy"], w["ax"], w["ay"], w["hw"], w["hl"])) for w in ways)
+                                                                  w["cx"], w["cy"], w["ax"], w["ay"], w["hw"], w["hl"], w.get("h", chk.CLEAR_H))) for w in ways)
         if not hit:
             keep.append(p)
     return keep
@@ -938,12 +1038,14 @@ def place_rings(P, R, stones_of, world, city, held, why, counts, extra=None):
         before, ps, g = R["stones"][key]
         own_stones = stones_of(key)
         if not before and (row.get("wet") or row["kind"] in COURSE and not row["gate"]):
-            row["why"] = "water" if row.get("wet") else "no ground"      # the ring's whole line lies in the water, or no piece of its course found footing: the land's fact, no exception of the words
+            row["why"] = "water" if row.get("wet") else "bridge" if row.get("bridge_held") else "no ground"      # the ring's whole line lies in the water, or no piece of its course found footing: the land's fact, no exception of the words
             continue
         if row["kind"] in COURSE and not row["gate"] and (Counter(str(p.mesh) for p in own_stones if not str(p.mesh).startswith("kit:")).most_common(1) or [("",)])[0][0] in {str(p.mesh) for p in before} if before else False:
             result["laid"].append(key)                           # the side pass's own course of the town's stated edge stands on the side (side_compose.town_courses());
                                                                   # the side's main piece one of the course's: a field edge's rocks with a few mounds is no hedge (Bree 117619 N, m1115bb)
             continue
+        if row["kind"] in COURSE and row["gate"] and key not in city:
+            continue                                         # FIX.922 slice 5: a course ring's gate the side pass lays itself (its field-gate posts)
         if key in city or row["gate"] or row["roofed"] or own_closure(e) and ringed(world, row["room"]) or held.get(key) == "model" or row["kind"] in COURSE \
                 or any(side_houses.is_row_piece(p) for p in own_stones):      # FEAT.271 1b: a town side's row of houses stays, the ring behind its backs
             if before:                                       # a way's ring (its flanks and its gate, beside whatever draws the way itself) and the ring behind a building's own wall

@@ -35,23 +35,18 @@ static func lid_of(view: MapRoomView, direction: String) -> Dictionary:
 		return {}
 	return EdgeWays.lid_on(build.catalogue, build.overlay, view.id, direction)
 
-## What a shut leaf in the arch `arch` must cover, in the leaf's frame `turn`: the opening the arch's mesh leaves
-## (CaveKit.opening(), measured by rays), carried through the arch's own place and stretch, and never less than the
-## arch's `clear` (what a leaf must pass to swing). The kit's numbers fell short of the openings -- a timber leaf 2.64
-## by 3.35 in an arch 3.0 by 3.54, a dwarven leaf 1.38 by 2.69 in 1.56 by 3.12 -- and showed as gaps round shut doors
-## (FIX.261, the user, 2026-10-23: "Door leafs leave open gaps, which are way too big"). Where the opening is arched, a
-## leaf to its crown has its top corners in the stone of the arch's round.
+## What a shut leaf in the arch `arch` must cover, in the leaf's frame `turn`: the opening `clear` the arch's piece cuts (WayOpening.clear() of
+## its file: half its width, its height, half its depth; FIX.922), carried through the arch's own place and stretch. WayOpening is the ONE
+## measurer (FIX.922 F5, slice 5): nothing is measured here at run time (CaveKit.opening() stays the tests' check of the table, and the larger
+## of two measures sized a climbing way's door by another route than WayObject's). Vector3.ZERO for no opening (nothing to fill).
 static func shut_clear(arch: Node, turn: Transform3D, clear: Vector3) -> Vector3:
-	var piece := arch as MeshInstance3D
-	if piece == null:
-		return clear
-	var open: Dictionary = CaveKit.opening(piece.mesh)
-	if open.is_empty():
+	var piece := arch as Node3D
+	if piece == null or clear == Vector3.ZERO:
 		return clear
 	var into: Transform3D = turn.affine_inverse() * piece.transform
-	var half: float = absf((into.basis * Vector3(float(open["half"]), 0.0, 0.0)).x) + absf((into.basis * Vector3(float(open["half"]), 0.0, 0.0)).z)
-	var top: float = (into * Vector3(0.0, float(open["top"]), 0.0)).y
-	return Vector3(maxf(half, clear.x), maxf(top, clear.y), clear.z)
+	var half: float = absf((into.basis * Vector3(clear.x, 0.0, 0.0)).x) + absf((into.basis * Vector3(clear.x, 0.0, 0.0)).z)
+	var top: float = (into * Vector3(0.0, clear.y, 0.0)).y
+	return Vector3(half, top, clear.z)
 
 ## Hangs a leaf so that it can be swung: `frame` is the side's (or the hatch's) frame, the leaf
 ## turns about `axis` through `hinge` by up to `open_angle`, and `offset` carries the mesh from the
@@ -220,9 +215,9 @@ static func door_open(view: MapRoomView, direction: String) -> bool:
 ## A secret door is the same leaf in grey stone: a piece of the wall that turns. Hinged on the
 ## +X jamb of the side's frame; the leaf reaches from there along -X, as the kit models it.
 ## In a cave's mouth it hangs in the hole of the rock, cut to what that leaves clear (`clear`, as
-## CaveKit.clear_of() gives it: half the width, the leaf's top, and half the depth).
+## WayOpening gives it: half the width, the leaf's top, and half the depth).
 static func hang_kit_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D, secret: bool,
-		clear: Vector3 = Vector3(CaveKit.GATE_CLEAR_HALF, CaveKit.GATE_CLEAR_TOP, CaveKit.GATE_HALF_DEPTH), own_colour: bool = false) -> void:
+		clear: Vector3, own_colour: bool = false) -> void:
 	var mesh: Mesh = CaveKit.door_leaf()
 	# Shut, jamb to jamb and up to the crown of the opening (shut_clear()): a rebate's width of gap at every edge showed as
 	# a lit slot round the door (FIX.261); an arched opening's round keeps the leaf's top corners in its stone.
@@ -399,7 +394,7 @@ static func arch_leaf_of_lid(lid: Dictionary, arch: Node) -> Dictionary:
 static func hang_way_leaf(view: MapRoomView, lid: Dictionary, surface: Node3D, turn: Transform3D, side: int, secret: bool, arch: Node) -> void:
 	var shown: Dictionary = arch_leaf_of_lid(lid, arch)
 	var facts: DoorArch = DoorArch.of(arch)
-	var clear: Vector3 = shut_clear(arch, turn, facts.clear if facts != null else CaveKit.clear_of("gate"))
+	var clear: Vector3 = shut_clear(arch, turn, facts.clear if facts != null else Vector3.ZERO)
 	match str(shown.get("leaf", "")):
 		"thicket", "boulder":
 			if NatureKit.available():

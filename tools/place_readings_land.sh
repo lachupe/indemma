@@ -24,7 +24,7 @@ for argument in "$@"; do
     *) echo "place_readings_land.sh: unknown argument $argument" >&2; exit 2 ;;
   esac
 done
-[[ -n "$map" && -f "$map" ]] || { echo "place_readings_land.sh: --map=<the MMapper XML map> is needed" >&2; exit 2; }
+[[ -n "$map" && -f "$map/map.txt" ]] || { echo "place_readings_land.sh: --map=<the map seed> is needed" >&2; exit 2; }
 export MUME_MAP="$map"
 python3 tools/readings_places.py --check >/dev/null || { echo "place_readings_land: the layer is not what the tool writes" >&2; exit 1; }
 if [[ "$refresh" == 0 ]]; then

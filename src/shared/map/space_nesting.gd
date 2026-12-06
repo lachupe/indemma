@@ -296,14 +296,14 @@ static func crossings_of(layout: MapLayout, frame: StringName) -> Array[Array]:
 		own[room] = true
 	for room: String in record["members"]:
 		for direction: String in layout.rooms[room]["exits"]:
-			for target: String in layout.targets(room, direction):
+			for target: String in ExitRule.of_room(layout.rooms, room, direction):
 				if not own.has(target):
 					found.append([room, direction, target])
 		for source: String in layout.frames.incoming.get(room, []):
 			if own.has(source):
 				continue
 			for direction: String in layout.rooms[source]["exits"]:
-				if room in layout.targets(source, direction):
+				if room in ExitRule.of_room(layout.rooms, source, direction):
 					found.append([source, direction, room])
 	found.sort_custom(func(a: Array, b: Array) -> bool:
 		var main_a: bool = a[0] == SpaceEntries.front_room(record) and a[2] == SpaceEntries.front_into(record)

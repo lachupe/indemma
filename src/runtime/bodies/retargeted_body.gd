@@ -925,8 +925,6 @@ func retarget_tracks(animation: Animation) -> void:
 
 func attach(model_path: String, later_contact: bool = false) -> bool:
 	var body: Node3D = (load(model_path) as PackedScene).instantiate() as Node3D
-	# Before anything reads the skin: contact_of() skips a mesh bound to nothing, and what it
-	# finds is kept for every later figure with this body.
 	bind_skins(body)
 	target_skeleton = first_skeleton(body)
 	if target_skeleton == null:
@@ -951,10 +949,9 @@ func attach(model_path: String, later_contact: bool = false) -> bool:
 		failure = "unknown rig: no mapping matches its bone names"
 		return false
 
-	# The transform between the model's root and its skeleton belongs to the body, and is
-	# lost when the skeleton is taken out of its own scene, so it is carried across.
 	var carried: Transform3D = relative_transform(target_skeleton, body)
 	rename_rig(target_skeleton, mapping)
+	HeadTies.tie(target_skeleton)
 	carried = turn_upright(target_skeleton, carried)
 	if matched:
 		match_rest(target_skeleton, source_skeleton,
@@ -962,24 +959,15 @@ func attach(model_path: String, later_contact: bool = false) -> bool:
 
 	var modifier := RetargetModifier3D.new()
 	modifier.profile = SkeletonProfileHumanoid.new()
-	# The two rigs are different shapes and different sizes; only the pose should cross over,
-	# not the bone lengths.
 	modifier.use_global_pose = false
-	# Rotation only. The library's hips move in world units sized for its own mannequin, and
-	# the modifier's own position flag hands them over unscaled, so a shorter body lifts off
-	# the floor or sinks through it. The hips are moved by HipMotion instead, scaled to the
-	# body, once the skeleton is in place below.
 	modifier.enable = RetargetModifier3D.TRANSFORM_FLAG_ROTATION
 	source_skeleton.add_child(modifier)
 
 	target_skeleton.get_parent().remove_child(target_skeleton)
-	# The skeleton is leaving the scene it was imported in; keeping its old owner would
-	# leave that scene claiming a node it no longer holds.
 	clear_owner(target_skeleton)
 	modifier.add_child(target_skeleton)
 	target_skeleton.tree_exiting.connect(release_rests.bind(target_skeleton))
 	body.free()
-	# Undo the source rig's own placement, then reapply the body's.
 	target_skeleton.transform = relative_transform(source_skeleton, self).affine_inverse() * carried
 	add_hip_motion(model_path, later_contact)
 	return true

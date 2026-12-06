@@ -36,12 +36,10 @@ const OWN_COLOUR := Color.WHITE
 ##                panel is its own variant)
 ##   own_colour   the pieces keep their texture's own colours: not muted and tinted with the region's rock
 ##                (Palette.shade() at full saturation in white; a wall's tone and shade still apply)
-##   leaf         the door hung in its doorway: "base" the dungeon kit's leaf, sized to `gate_clear`; "stone" the same
+##   leaf         the door hung in its doorway: "base" the dungeon kit's leaf, sized to the way's opening (WayOpening); "stone" the same
 ##                leaf in the grey of stone (a dwarven door is stone, whatever its name); "none" where the doorway
 ##                piece carries its own doors. A kit with no leaf that has a `gate_open` piece, the doorway standing
 ##                open, shows that while the door is open and its `gate` while it is shut (WayLid.set_door_open())
-##   gate_clear   the clear opening of its doorway piece, where it is not the base's: half its width, the top of a leaf
-##                in it, half its depth through the wall (CaveKit.clear_of())
 ##   beside_roof  the kit a face takes instead where the room across the wall is roofed: the carved elven wall is for
 ##                walls under the open sky on both sides (the user, 2026-10-05), a house's wall is the plain one
 ##   own_leaf     the kit's own door leaf, modelled at its true size (TODO A.13; the user, 2026-10-06: every model is
@@ -109,7 +107,7 @@ const DWARVEN_LEAF: Dictionary = {"file": "dwarven/door-leaf", "size": Vector3(1
 const ELVEN_LEAF: Dictionary = {"file": "elven/door-leaf", "size": Vector3(0.82, 3.6, 0.12), "pair": true}
 const KITS: Dictionary = {
 	"dwarven": {
-		"dir": "dwarven", "base": "worked", "own_colour": true, "leaf": "stone", "gate_clear": Vector3(0.72, 2.75, 0.7),
+		"dir": "dwarven", "base": "worked", "own_colour": true, "leaf": "stone",
 		"files": {"wall": "dwarven/wall", "wall_half": "dwarven/wall-half", "wall_detail": "dwarven/wall",
 			"corner": "dwarven/corner", "gate": "dwarven/gate", "pillar": "dwarven/pillar"},
 		# A kept hall: now and then a wall with a half-column, a niche or a band of knotwork (docs/current/assets-and-models.md, "Semantic kits").
@@ -121,7 +119,7 @@ const KITS: Dictionary = {
 	# wall and wall-with-doorway fitted to the module (tools/blender/fit_box.py, per axis). Wall, its half-width piece (the same model squeezed to 2 m) and gate have models;
 	# every other slot falls back to the base piece. The doorway's opening is the model's 1.6 x 2.6 scaled to the box.
 	"numenorean": {
-		"dir": "numenorean", "base": "worked", "own_colour": true, "leaf": "stone", "gate_clear": Vector3(0.78, 2.54, 0.7),
+		"dir": "numenorean", "base": "worked", "own_colour": true, "leaf": "stone",
 		"files": {"wall": "numenorean/wall", "wall_half": "numenorean/wall-half", "wall_detail": "numenorean/wall",
 			"gate": "numenorean/gate", "corner": "numenorean/corner"},
 		# Its column in three parts and its doorway hung with a pair of its own leaves (stretched to the opening, as every own leaf).
@@ -136,7 +134,7 @@ const KITS: Dictionary = {
 	# fallen blocks, which MapRoomView.vary_wall() takes for a third of a run; some of its doorways the cracked one and
 	# some of its end piers the broken one. A hall that is kept has none.
 	"dwarven_ruined": {
-		"dir": "dwarven", "base": "worked", "own_colour": true, "leaf": "stone", "gate_clear": Vector3(0.72, 2.75, 0.7),
+		"dir": "dwarven", "base": "worked", "own_colour": true, "leaf": "stone",
 		"files": {"wall": "dwarven/wall", "wall_half": "dwarven/wall-half", "wall_detail": "dwarven/wall-ruined",
 			"corner": "dwarven/corner", "gate": "dwarven/gate", "pillar": "dwarven/pillar"},
 		"variants": {"wall_detail": ["dwarven/wall-ruined", "dwarven/wall-ruined-b"],
@@ -151,7 +149,7 @@ const KITS: Dictionary = {
 	# and skulls (`pillar`'s variants, by the room: TerrainDressing.build_cave_details()). A door named for iron is the
 	# orcs' own leaf of black plates ("Red Eye painted on the irondoor", The Trolls' Door).
 	"dwarven_defiled": {
-		"dir": "dwarven_defiled", "base": "worked", "own_colour": true, "leaf": "stone", "gate_clear": Vector3(0.72, 2.75, 0.7),
+		"dir": "dwarven_defiled", "base": "worked", "own_colour": true, "leaf": "stone",
 		"files": {"wall": "dwarven_defiled/wall", "wall_half": "dwarven_defiled/wall-half", "wall_detail": "dwarven_defiled/wall-frieze",
 			"corner": "dwarven/corner", "gate": "dwarven/gate", "pillar": "dwarven/pillar"},
 		"variants": {"wall_detail": ["dwarven_defiled/wall-frieze", "dwarven_defiled/wall-niche", "dwarven_defiled/wall-chains"],
@@ -168,14 +166,14 @@ const KITS: Dictionary = {
 	# kit's boulders (`base` natural) in the rooms the readings say orcs built, and keeps its own colours: the daubed
 	# red would grey under a region's palette.
 	"orcish": {
-		"dir": "orcish", "base": "natural", "own_colour": true, "leaf": "base", "gate_clear": Vector3(0.72, 2.75, 0.7),
+		"dir": "orcish", "base": "natural", "own_colour": true, "leaf": "base",
 		"files": ORCISH_FILES, "variants": ORCISH_VARIANTS, "pillar_parts": ORCISH_PILLAR, "course": {"wall": "orcish/wall-course", "wall_half": "orcish/wall-half-course"}, "bare_outside": true, "tint": ORCISH_TINT, "detail_share": 0.25, "own_leaf": ORCISH_LEAF, "named_leaves": ORCISH_LEAVES,
 	},
 	# The same pieces where the room's own words make its walls hewn rock, which is worked stone (MaterialRule
 	# FAMILY_OF_WALLS): the rooms said in so many words to be hacked out are the ones the natural kit would miss
 	# (MASONRY_KITS).
 	"orcish_hewn": {
-		"dir": "orcish", "base": "worked", "own_colour": true, "leaf": "base", "gate_clear": Vector3(0.72, 2.75, 0.7),
+		"dir": "orcish", "base": "worked", "own_colour": true, "leaf": "base",
 		"files": ORCISH_FILES, "variants": ORCISH_VARIANTS, "pillar_parts": ORCISH_PILLAR, "course": {"wall": "orcish/wall-course", "wall_half": "orcish/wall-half-course"}, "bare_outside": true, "tint": ORCISH_TINT, "detail_share": 0.25, "own_leaf": ORCISH_LEAF, "named_leaves": ORCISH_LEAVES,
 	},
 	# The towns of Men (docs/current/assets-and-models.md, "Semantic kits"; made 2026-10-08): grey-brown fieldstone in uneven courses in place
@@ -183,7 +181,7 @@ const KITS: Dictionary = {
 	# `mannish` (CULTURE_KITS; until 2026-11-12 worn only in Bree-land), through the region's
 	# texture's own muted colours (`own_colour`: Bree-land's palette at 0.2 saturation would grey the stone).
 	"mannish": {
-		"dir": "mannish", "base": "worked", "own_colour": true, "leaf": "base", "gate_clear": Vector3(1.34, 3.42, 0.7),
+		"dir": "mannish", "base": "worked", "own_colour": true, "leaf": "base",
 		"files": {"wall": "mannish/wall", "wall_half": "mannish/wall-half", "wall_detail": "mannish/wall-buttress",
 			"corner": "mannish/corner", "gate": "mannish/gate"},
 		"course": {"wall": "mannish/wall-course", "wall_half": "mannish/wall-half-course"},
@@ -198,7 +196,6 @@ const KITS: Dictionary = {
 	# installed and drawn by nothing).
 	"elven": {
 		"dir": "elven", "base": "worked", "own_colour": true, "leaf": "none", "beside_roof": "elven_house",
-		"gate_clear": Vector3(0.85, 3.6, 0.7),
 		"files": {"wall": "elven/wall", "wall_half": "elven/wall-half", "wall_detail": "elven/wall", "corner": "elven/corner",
 			"gate": "elven/gate-open", "gate_open": "elven/gate-open"},
 		"kept": ["elven/gate"], "course": {"wall": "elven/wall-course", "wall_half": "elven/wall-half-course"},
@@ -207,7 +204,7 @@ const KITS: Dictionary = {
 	},
 	# A house's wall: the plain panel, and the panel with a window as its variant (a window every 4 m until 2026-10-08).
 	"elven_house": {
-		"dir": "elven_house", "base": "worked", "own_colour": true, "leaf": "none", "gate_clear": Vector3(0.85, 3.6, 0.7),
+		"dir": "elven_house", "base": "worked", "own_colour": true, "leaf": "none",
 		"files": {"wall": "elven_house/wall-plain", "wall_half": "elven_house/wall-half", "wall_detail": "elven_house/wall",
 			"gate": "elven/gate-open", "gate_open": "elven/gate-open"},
 		"own_leaf": ELVEN_LEAF, "pillar_parts": {"foot": "elven/pillar-foot", "shaft": "elven/pillar-shaft", "head": "elven/pillar-head"},
@@ -220,7 +217,6 @@ const KITS: Dictionary = {
 	# shaft stood on itself must meet itself, and a stump tapers to its broken top.
 	"elven_ruined": {
 		"dir": "elven_ruined", "base": "worked", "own_colour": true, "leaf": "none", "beside_roof": "elven_house_ruined",
-		"gate_clear": Vector3(0.85, 3.6, 0.7),
 		"files": {"wall": "elven_ruined/wall", "wall_half": "elven/wall-half", "wall_detail": "elven_ruined/wall-b",
 			"corner": "elven_ruined/corner", "gate": "elven_ruined/gate", "gate_open": "elven_ruined/gate"},
 		"variants": {"wall_detail": ["elven_ruined/wall-b", "elven_ruined/wall-half-ruined"]},
@@ -229,7 +225,7 @@ const KITS: Dictionary = {
 		"own_leaf": ELVEN_LEAF,
 	},
 	"elven_house_ruined": {
-		"dir": "elven_house_ruined", "base": "worked", "own_colour": true, "leaf": "none", "gate_clear": Vector3(0.85, 3.6, 0.7),
+		"dir": "elven_house_ruined", "base": "worked", "own_colour": true, "leaf": "none",
 		"files": {"wall": "elven_house_ruined/wall-ruined", "wall_half": "elven_house/wall-half", "wall_detail": "elven_house_ruined/wall-window-empty",
 			"gate": "elven/gate-open", "gate_open": "elven/gate-open"},
 		"variants": {"wall_detail": ["elven_house_ruined/wall-window-empty"]},
@@ -239,7 +235,7 @@ const KITS: Dictionary = {
 	# as DESOLATION's, moved back onto the boundary by FIX.587), the weathered panel among it (refitted to 4 m); the whole kit's doorway with its
 	# pair of leaves, its corner and its column (5e6b701fe).
 	"numenorean_ruined": {
-		"dir": "numenorean", "base": "worked", "own_colour": true, "leaf": "stone", "gate_clear": Vector3(0.78, 2.54, 0.7),
+		"dir": "numenorean", "base": "worked", "own_colour": true, "leaf": "stone",
 		"files": {"wall": DESOLATION + "Ruin_Wall_Numenorean_Run", "wall_half": "numenorean/wall-half", "wall_detail": "numenorean/wall-weathered",
 			"gate": "numenorean/gate", "corner": "numenorean/corner"},
 		"variants": {"wall_detail": ["numenorean/wall-weathered"]},
@@ -252,7 +248,7 @@ const KITS: Dictionary = {
 	# hangs a leaf a way's door can swing (FIX.587). Their corner (two broken arms, 4.4 m each) is not the kit's corner pier: the mannish pier
 	# stands; the breach (standing ends, rubble between) is no wall of a closed side.
 	"mannish_ruined": {
-		"dir": "mannish", "base": "worked", "own_colour": true, "leaf": "base", "gate_clear": Vector3(1.34, 3.42, 0.7),
+		"dir": "mannish", "base": "worked", "own_colour": true, "leaf": "base",
 		"files": {"wall": DESOLATION + "Ruin_Wall_Mannish_Run", "wall_half": "mannish/wall-half", "wall_detail": DESOLATION + "Ruin_Wall_Mannish_Run",
 			"corner": "mannish/corner", "gate": DESOLATION + "Ruin_Doorway_Mannish"},
 		"pillar_parts": {"foot": "mannish/pillar-foot", "shaft": "mannish/pillar-shaft", "head": "mannish/pillar-head"},
@@ -499,11 +495,6 @@ static func mixed(text: String) -> int:
 ## Whether the leaf hung in `kit`'s doorway is drawn in the grey of stone whatever the door is called.
 static func stone_leaf(kit: String) -> bool:
 	return str((KITS.get(kit, {}) as Dictionary).get("leaf", "base")) == "stone"
-
-## The clear opening of `kit`'s doorway piece for the leaf hung in it, or `otherwise` (the base's, CaveKit.clear_of()).
-static func gate_clear(kit: String, otherwise: Vector3) -> Vector3:
-	var found: Variant = (KITS.get(kit, {}) as Dictionary).get("gate_clear")
-	return found if found is Vector3 and has_piece(kit, "gate") else otherwise
 
 ## Whether a roof or rock is over a room, as far as its terrain and its resolved patch say without the sky rule
 ## (RoomSky reads the layout and the rooms round it; MapOverlay.resolve() must not): a covered terrain, a stated `sky`

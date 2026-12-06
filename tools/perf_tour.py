@@ -21,10 +21,15 @@ from pathlib import Path
 COLUMNS = ["date", "commit", "label", "machine", "mode", "preset", "caches", "leg", "walk_fps", "stay_fps", "stay_median",
            "median", "p90", "worst", "over50", "over250", "step_median", "step_worst", "late_steps", "arrive_s",
            "settle_s", "gpu_ms", "draws", "prims", "kit_ms", "pipelines", "rss_mb", "swap_mb", "majflt",
-           "main_cpu_s", "worker_cpu_s", "io_wait_s", "stamp", "owners"]
+           "main_cpu_s", "worker_cpu_s", "io_wait_s", "stamp", "owners",
+           "held_median", "held_p99", "held_worst", "held_over15", "held_over33", "held_over100",
+           "method", "scale_median", "scale_changes", "stay_changes"]
+# The renderer of the rows from before the method column: perf_tour.sh's default then.
+OLD_METHOD = "mobile"
 # The deciding numbers and which way is better: (column, lower is better).
 DECIDING = [("stay_median", True), ("gpu_ms", True), ("walk_fps", False), ("step_median", True), ("late_steps", True),
-            ("over50", True), ("arrive_s", True), ("rss_mb", True), ("swap_mb", True)]
+            ("over50", True), ("arrive_s", True), ("rss_mb", True), ("swap_mb", True), ("held_p99", True),
+            ("held_over100", True), ("held_over33", True)]
 HEADER = """# The load test tour's results (PERF.1)
 
 One row per leg and run, and its `total`; every PERF ticket adds its before and after runs (`tools/perf_tour.sh`), and
@@ -59,10 +64,15 @@ def add(args: argparse.Namespace) -> int:
     table = Path(args.table)
     table.parent.mkdir(parents=True, exist_ok=True)
     text = table.read_text() if table.exists() else ""
+    head = "| " + " | ".join(COLUMNS) + " |\n|" + "---|" * len(COLUMNS) + "\n"
     if "| date |" not in text:
-        text = HEADER + "| " + " | ".join(COLUMNS) + " |\n|" + "---|" * len(COLUMNS) + "\n"
+        text = HEADER + head
+    else:
+        # The header follows COLUMNS (a column added at the end leaves the older rows' last cells empty).
+        text = re.sub(r"^\| date \|.*\n\|(?:---\|)+\n", lambda _: head, text, count=1, flags=re.M)
     known = {"date": datetime.date.today().isoformat(), "commit": args.commit, "label": label, "machine": args.machine,
-             "mode": args.mode, "preset": args.preset, "caches": args.caches, "stamp": stamp_words(lines)}
+             "mode": args.mode, "preset": args.preset, "caches": args.caches, "stamp": stamp_words(lines),
+             "method": args.method}
     for tour in tours:
         row = [known.get(column, tour.get(column, "")) for column in COLUMNS]
         text += "| " + " | ".join(row) + " |\n"
@@ -71,12 +81,17 @@ def add(args: argparse.Namespace) -> int:
     return 0
 
 
+def method_of(row: dict[str, str]) -> str:
+    """The renderer a row's run drew with (OLD_METHOD for a row from before the column)."""
+    return row.get("method", "") or OLD_METHOD
+
+
 def rows(table: Path) -> list[dict[str, str]]:
     found = []
     for line in table.read_text().splitlines():
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-        if len(cells) == len(COLUMNS) and cells[0][:2] == "20":
-            found.append(dict(zip(COLUMNS, cells)))
+        if len(cells) <= len(COLUMNS) and cells[0][:2] == "20":
+            found.append(dict(zip(COLUMNS, cells + [""] * (len(COLUMNS) - len(cells)))))
     return found
 
 
@@ -96,6 +111,10 @@ def compare(args: argparse.Namespace) -> int:
     before, after = latest(args.before), latest(args.after)
     if not before or not after:
         print("perf_tour.py: no rows for %s or %s" % (args.before, args.after), file=sys.stderr)
+        return 1
+    if method_of(before[-1]) != method_of(after[-1]):
+        print("perf_tour.py: %s drew with %s, %s with %s: two renderers are not compared" % (
+            args.before, method_of(before[-1]), args.after, method_of(after[-1])), file=sys.stderr)
         return 1
     legs_before = {row["leg"]: row for row in before}
     threshold = max(2 * args.noise, 5.0)
@@ -119,7 +138,7 @@ def main() -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     one = sub.add_parser("add")
     one.add_argument("run")
-    for name in ["commit", "machine", "mode", "preset", "caches"]:
+    for name in ["commit", "machine", "mode", "preset", "caches", "method"]:
         one.add_argument("--" + name, required=True)
     one.add_argument("--table", default=TABLE)
     two = sub.add_parser("compare")

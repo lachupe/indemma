@@ -1,7 +1,8 @@
 class_name EdgeTable
 extends RefCounted
 ## The baked edge table (borders design §1 and §7, slice P1.1): every side of every room as one EdgeWay with its `kind`, made
-## once by EdgeWays in the bake (bake/steps/bake_edges.gd) and written to data/world/edges.json.gz; the client's EdgeWays reads it
+## once by EdgeWays in the bake (bake/steps/bake_edges.gd, the producer) and exported to data/world/edges.json.gz from the piece
+## store (bake/transform_edges.py, ADR 0257); the client's EdgeWays reads it
 ## (EdgeWays.use_baked()). Also the rule checker both the bake and the tests run (T10), and the report of closed sides that read
 ## open (T0 as a report only).
 ##
@@ -12,13 +13,23 @@ const SCHEMA: int = 1
 
 ## The table of `owner`'s layout: every side once (EdgeWays.sides()), and the door of every face.
 static func build(owner: EdgeWays, catalogue: MapCatalogue) -> Dictionary:
+	return build_of(owner, catalogue, owner.sides(), catalogue.rooms.keys())
+
+## The table of the records `made` (EdgeWays.sides(), or EdgeWays.sides_of() for the edge step's --only: the faces of some rooms) and the
+## door of every face of rooms `rooms`.
+static func build_of(owner: EdgeWays, catalogue: MapCatalogue, made: Array[EdgeWay], rooms: Array) -> Dictionary:
 	var edges: Array = []
 	var counts: Dictionary = {}
-	for edge: EdgeWay in owner.sides():
+	for edge: EdgeWay in made:
+		LandAsk.begin()
 		edges.append(record_of(owner, edge))
+		owner.note_questions(edge.key, LandAsk.end())
 		counts[edge.kind] = int(counts.get(edge.kind, 0)) + 1
 	var doors: Dictionary = {}
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = []
+	for id: Variant in rooms:
+		if catalogue.rooms.has(str(id)):
+			ids.append(str(id))
 	ids.sort_custom(func(x: Variant, y: Variant) -> bool: return str(x).naturalnocasecmp_to(str(y)) < 0)
 	for id: Variant in ids:
 		for direction: String in FACE_DIRS:
@@ -50,30 +61,6 @@ static func unplaced(catalogue: MapCatalogue) -> Array:
 				to.append(str(target))
 			out.append({"room": str(id), "dir": str(direction), "to": to})
 	return out
-
-## The patch for a hand door edit (FEAT.207 step 3, tools/door_rebake.sh): the doors and edge records of the faces that touch `rooms`,
-## made by the same owner code as build() -- no second rule. `base` is the stamp of the kept edges.json.gz it is laid over (base_of()).
-## {"schema", "base", "rooms", "faces" (every face the patch speaks for, sorted: a face of it with no door in "doors" has none),
-## "doors": {face: door}, "edges": {edge key: record as build() writes it}}.
-static func patch(owner: EdgeWays, catalogue: MapCatalogue, rooms: Array, base: String) -> Dictionary:
-	var faces: Dictionary = touched_faces(owner, catalogue, rooms)
-	var doors: Dictionary = {}
-	var edges: Dictionary = {}
-	for face: Variant in faces:
-		var parts: PackedStringArray = str(face).rsplit(":", true, 1)
-		var door: Dictionary = door_of(owner, parts[0], parts[1])
-		if not door.is_empty():
-			doors[face] = door
-	for edge: EdgeWay in owner.sides():
-		if faces.has(edge.a + ":" + edge.dir_a) or (not edge.b.is_empty() and faces.has(edge.b + ":" + edge.dir_b)):
-			edges[edge.key] = record_of(owner, edge)
-	var known: Array = []
-	for id: Variant in rooms:
-		if catalogue.rooms.has(str(id)):
-			known.append(str(id))
-	var sorted_faces: Array = faces.keys()
-	sorted_faces.sort()
-	return {"schema": SCHEMA, "base": base, "rooms": known, "faces": sorted_faces, "doors": doors, "edges": edges}
 
 ## An edge as the file holds it (compact()) with the bake's looks (FEAT.217): the edge's own (EdgeWays.lay_looks(): arch, home, the
 ## portal's DoorLook.PORTAL_KEYS) and, on a side's door, the look of the face the door is read from (its `face`, look_of_face()), so the
@@ -111,9 +98,6 @@ static func course(owner: EdgeWays, kept: Dictionary, leaf: String) -> void:
 ## The faces a door is written for: the four sides and the ways up and down (FEAT.217: a way's lid has its look too).
 const FACE_DIRS: Array[String] = ["west", "north", "east", "south", "up", "down"]
 
-## The door of room `id`'s face `direction` as the file holds it: the edge's door (EdgeWays.door(); a way up or down, its edge's door with
-## its lid, EdgeWays._vertical()) with this face's baked look laid over it (DoorLook, EdgeWays.look_of_face(), FEAT.217: leaf, material,
-## growth, log, faces, walled, cover, found_leaf, found_material, secret, hidden, named, by), {} for none.
 static func door_of(owner: EdgeWays, id: String, direction: String) -> Dictionary:
 	if not direction in EdgeWays.SIDE_DIRS:
 		var edge: EdgeWay = owner.record(id, direction)
@@ -125,40 +109,35 @@ static func door_of(owner: EdgeWays, id: String, direction: String) -> Dictionar
 	door.merge(owner.look_of_face(id, direction), true)
 	return door
 
-## The faces a door edit of `rooms` can change: each room's four sides, the far face of the edge on each (the room across), and the
-## face of a room beside on a wide side. {face: true}.
-static func touched_faces(owner: EdgeWays, catalogue: MapCatalogue, rooms: Array) -> Dictionary:
-	var faces: Dictionary = {}
-	for id: Variant in rooms:
-		var room: String = str(id)
-		if not catalogue.rooms.has(room):
-			continue
-		for side: int in range(EdgeWays.SIDE_DIRS.size()):
-			var direction: String = EdgeWays.SIDE_DIRS[side]
-			faces["%s:%s" % [room, direction]] = true
-			var edge: EdgeWay = owner.record(room, direction)
-			if edge != null:
-				faces[edge.a + ":" + edge.dir_a] = true
-				if not edge.b.is_empty():
-					faces[edge.b + ":" + edge.dir_b] = true
-			for beside: Variant in catalogue.layout.beside(room, side):
-				faces["%s:%s" % [beside, MapPresentation.opposite(direction)]] = true
-	return faces
-
-## {room: model path} of every room drawn as a building model (DoorLook.building_model()): the side bake lays no wall or course of its
-## own on such a room (bake/side_small.py model_rooms(); the user, 2026-11-11: "Why are the huts always surrounded by walls?").
-static func building_models(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
+static func building_models(houses: Array) -> Dictionary:
 	var out: Dictionary = {}
-	var layout: MapLayout = catalogue.layout
-	for room: String in catalogue.rooms:
-		# A room no lid stands over (MapBuildings.lidless(): a group's room drawn under a cell) has no house drawn over it either, so it
-		# keeps its walls: the Dunlending storage hut squeezed to half a cell stood with neither (MAPEDIT.900, the user, 2026-11-16: "no
-		# walls south, west, north and east").
-		if layout != null and layout.group_of(room) != MapLayout.WORLD and layout.scale_of(room) < 1.0 - MapLayout.RECT_EPSILON:
+	for house: Dictionary in houses:
+		for room: Variant in house["rooms"]:
+			out[str(room)] = house["model"]
+	return out
+
+static func house_records(catalogue: MapCatalogue, overlay: MapOverlay) -> Array:
+	var buildings := MapBuildings.new()
+	buildings.configure(catalogue, overlay)
+	var out: Array = []
+	var seen: Dictionary = {}
+	var ids: Array = catalogue.rooms.keys()
+	ids.sort_custom(func(x: Variant, y: Variant) -> bool: return MapBuildings.by_id(str(x), str(y)))
+	for id: Variant in ids:
+		var room: String = str(id)
+		var key: String = buildings.key_of(room)
+		if not key.is_empty():
+			if seen.has(key):
+				continue
+			seen[key] = true
+		var house: Dictionary = DoorLook.room_house(catalogue, overlay, room, buildings)
+		if house.is_empty():
 			continue
-		var path: String = DoorLook.building_model(catalogue, overlay, room)
-		if not path.is_empty():
-			out[room] = path
+		var record: Dictionary = {"rooms": house["rooms"], "model": house["model"]}
+		var front: Array = house["front"]
+		if not front.is_empty():
+			record["front"] = {"room": front[4], "dir": MapPresentation.SIDES[int(front[1])], "to": front[2], "door": front[3]}
+		out.append(record)
 	return out
 
 ## The rooms of `models` (building_models()) whose model is their own interior (Settlements.house_inside(), ADR 0093: Durin's Tower 38004):
@@ -169,11 +148,6 @@ static func inside_models(catalogue: MapCatalogue, overlay: MapOverlay, models: 
 		if Settlements.house_inside(catalogue, overlay, [room]):
 			out.append(str(room))
 	return out
-
-## The stamp of an edges file: the sha256 of its bytes, "" where there is none. A patch made over one file is laid over that file alone
-## (a new release bake supersedes it).
-static func base_of(path: String) -> String:
-	return FileAccess.get_sha256(path) if FileAccess.file_exists(path) else ""
 
 ## `data` without the fields EdgeWay.from_dict() fills by default (empty, false, "none") and the evidence: the file stays small.
 static func compact(data: Dictionary) -> Dictionary:
@@ -240,14 +214,15 @@ static func problems(edges: Array[EdgeWay], rooms: Array = [], catalogue: MapCat
 			if not faces.has("%s:%s" % [room, direction]):
 				found.append("%s:%s: a side with no edge" % [room, direction])
 	if catalogue != null:
-		found.append_array(exit_problems(edges, catalogue))
+		found.append_array(exit_problems(edges, catalogue, rooms))
 	return found
 
 ## FIX.833 (Fable, 2026-12-03, fact `exit.record`): the exits of the map against the records, three rules any map satisfies:
 ##   (1) every exit of the catalogue with EXIT set and a room of the map to lead to is flagged on exactly one record that names that room;
 ##   (2) no record is CLOSED on a face that has a flagged exit in any record;
 ##   (3) a VOID record with an exit leads nowhere on the map (unmapped).
-static func exit_problems(edges: Array[EdgeWay], catalogue: MapCatalogue) -> PackedStringArray:
+## `rooms`: the rooms whose exits are held to it (every room of the catalogue when empty; the edge step's --only: the rooms it decided).
+static func exit_problems(edges: Array[EdgeWay], catalogue: MapCatalogue, rooms: Array = []) -> PackedStringArray:
 	var found := PackedStringArray()
 	var flagged: Dictionary = {}       # "room:dir" -> [record keys that flag it with its far room]
 	var closed: Dictionary = {}        # "room:dir" -> the closed record's key
@@ -266,7 +241,7 @@ static func exit_problems(edges: Array[EdgeWay], catalogue: MapCatalogue) -> Pac
 				flagged[face] = named
 		if edge.kind == EdgeWay.VOID and (edge.exit_a or edge.exit_b) and not edge.unmapped:
 			found.append("%s: a void with an exit that leads to a room of the map (FIX.833)" % edge.key)
-	for room: Variant in catalogue.rooms.keys():
+	for room: Variant in (rooms if not rooms.is_empty() else catalogue.rooms.keys()):
 		var id: String = str(room)
 		var exits: Dictionary = catalogue.exits_of(id)
 		for direction: String in EdgeWays.SIDE_DIRS + EdgeWays.VERTICAL:

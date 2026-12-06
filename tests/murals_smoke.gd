@@ -71,7 +71,7 @@ func run() -> void:
 		end_test(1 if failed else 0)
 		return
 	var catalogue := MapCatalogue.new()
-	catalogue.load_xml(map_path)
+	catalogue.load_map(map_path)
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, MapOverlay.DEFAULTS, catalogue), "The default layers load: " + overlay.error)
 	var by_look: Dictionary = {}

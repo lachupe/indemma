@@ -35,9 +35,11 @@ import numpy as np
 
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
+from bake import exit_rule
 from bake import planes_faces as pf
 from bake import surface_bake as sb
 from bake import landform_field as lf
+from bake import solver
 import word_cliffs
 from bake.grid import TUNING
 
@@ -178,28 +180,39 @@ class Rows:
                 np.array(self.b, np.float64), np.array(self.w, np.float64))
 
 
-def pcg(parts, n, x0, tol=1e-10, most=20000):
-    """Solve the normal equations of the rows in `parts` (a list of Rows.arrays() tuples) from x0."""
+def _entries(parts):
+    """The rows of `parts` (Rows.arrays() tuples) as one list of entries: (row, column, value), and each row's rhs and weight."""
     R = np.concatenate([p[0] + off for p, off in zip(parts, np.cumsum([0] + [len(p[3]) for p in parts[:-1]]))])
-    Cc = np.concatenate([p[1] for p in parts])
-    V = np.concatenate([p[2] for p in parts])
-    b = np.concatenate([p[3] for p in parts])
-    w = np.concatenate([p[4] for p in parts])
-    m = len(b)
+    return R, np.concatenate([p[1] for p in parts]), np.concatenate([p[2] for p in parts]), np.concatenate([p[3] for p in parts]), \
+        np.concatenate([p[4] for p in parts])
 
-    def normal(x):
-        return np.bincount(Cc, V * (w * np.bincount(R, V * x[Cc], minlength=m))[R], minlength=n) + 1e-9 * x
-    rhs = np.bincount(Cc, V * (w * b)[R], minlength=n)
-    diag = np.bincount(Cc, w[R] * V * V, minlength=n) + 1e-9
-    x = x0.copy()
-    r = rhs - normal(x)
+
+def _cg(R, Cc, V, b, w, n, x, sel, tol, most):
+    """CG on the normal equations of the rows that touch the columns `sel` (a bool mask over n), those columns free, every other
+    column held at its value in `x` (in place). Stops at a residual under `tol` of the selection's own right side (its own stop).
+    Returns (iterations, relative residual)."""
+    rows = np.zeros(len(b), bool)
+    rows[R[sel[Cc]]] = True
+    e = rows[R]
+    rid = np.cumsum(rows) - 1
+    R2, C2, V2, b2, w2, m2 = rid[R[e]], Cc[e], V[e], b[rows], w[rows], int(rows.sum())
+    if m2 == 0:
+        return 0, 0.0                       # (columns no row reads keep their value)
+
+    def normal(v):
+        return np.bincount(C2, V2 * (w2 * np.bincount(R2, V2 * v[C2], minlength=m2))[R2], minlength=n) + 1e-9 * v
+    rhs = np.bincount(C2, V2 * (w2 * b2)[R2], minlength=n) * sel
+    diag = np.bincount(C2, w2[R2] * V2 * V2, minlength=n) + 1e-9
+    r = (rhs - normal(x)) * sel
+    norm = max(np.linalg.norm(rhs), 1e-30)
+    if np.linalg.norm(r) <= tol * norm:
+        return 0, float(np.linalg.norm(r) / norm)
     z = r / diag
     p = z.copy()
     rz = r @ z
-    norm = max(np.linalg.norm(rhs), 1e-30)
     it = 0
     for it in range(1, most + 1):
-        q = normal(p)
+        q = normal(p) * sel
         a = rz / (p @ q)
         x += a * p
         r -= a * q
@@ -209,14 +222,60 @@ def pcg(parts, n, x0, tol=1e-10, most=20000):
         rz2 = r @ z
         p = z + (rz2 / rz) * p
         rz = rz2
-    return x, it, float(np.linalg.norm(r) / norm)
+    return it, float(np.linalg.norm(r) / norm)
+
+
+def _room_edges(R, Cc, n):
+    """Pairs of rooms (column // 3) that share a row, and each room with its own three columns."""
+    order = np.argsort(R, kind="stable")
+    first = np.full(int(R.max()) + 1 if len(R) else 0, -1, np.int64)
+    first[R[order][::-1]] = Cc[order][::-1]
+    a, c = Cc // 3, first[R] // 3
+    keep = a != c
+    return a[keep], c[keep], n // 3
+
+
+def room_parts(a, c, rooms):
+    """The connected parts of the rooms through the shared rows: a label per room (min-label spread with pointer jumping)."""
+    label = np.arange(rooms)
+    while True:
+        old = label.copy()
+        np.minimum.at(label, a, label[c])
+        np.minimum.at(label, c, label[a])
+        label = label[label]
+        if np.array_equal(label, old):
+            return label
+
+
+def _column_limits(n):
+    """The threshold of each column: a plane's h on solver.THRESHOLD, its slopes on 1/SLOPE_GRID (ADR 0260)."""
+    limit = np.full(n, 1.0 / solver.SLOPE_GRID)
+    limit[0::3] = solver.THRESHOLD
+    return limit
+
+
+def pcg(parts, n, x0, tol=1e-10, most=20000):
+    """Solve the normal equations of the rows in `parts` from x0 (ADR 0260): each connected part of the rooms by itself, with its own
+    stop (an edit in one part changes no other). Returns (x, the most iterations of a part, the worst relative residual)."""
+    R, Cc, V, b, w = _entries(parts)
+    x = x0.copy()
+    if n == 0 or len(b) == 0:
+        return x, 0, 0.0
+    a, c, rooms = _room_edges(R, Cc, n)
+    label = room_parts(a, c, rooms)
+    most_it, worst = 0, 0.0
+    for part in np.unique(label):
+        sel = np.repeat(label == part, 3)
+        it, res = _cg(R, Cc, V, b, w, n, x, sel, tol, most)
+        most_it, worst = max(most_it, it), max(worst, res)
+    return x, most_it, worst
 
 
 def story_orders(map_path, reading_path=None):
-    """The orders the story solve holds (bake.readings.exit_orders(), the one reader load_reading_facts() shares, its map check with it):
+    """The orders the story solve holds (bake.readings.exit_orders(), the one reader load_reading_facts() shares):
     the readings' unheld orders of the exit tier (`reading_path`, the bake's --readings FILE; None: data/world/reading_facts.json) and
     the hand's orders (terrain_facts_hand.json, any tier), less the hand's veto, as (lower, upper, amount) by room id. [] without the map
-    or the readings' file; a file of another map stops the bake."""
+    or the readings' file; a fact naming a room not on the map is skipped."""
     from bake import hand_layers
     from bake.readings import exit_orders
     reading = reading_path or os.path.join(hand_layers.WORLD, "reading_facts.json")
@@ -239,6 +298,7 @@ def wall_freed(ineq, uppers):
 
 
 def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=None, hill_faces=(), canyon_walls=()):
+    """The planes of every room (h, gx, gy) by id, on their grids (ADR 0260)."""
     t0 = time.time()
     from bake.common import Clock
     clock = Clock()                 # setup and solve as durations (FEAT.223 J0): build_constraints, setup, solve, levels, re-solve, verdicts
@@ -363,7 +423,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
         return out
     for (a, b), pr in pairs.items():
         ex = exits_between(a, b)
-        walked = [e for e in ex if e[0] in ("north", "east", "south", "west") and "NO_EXIT" not in e[1]]
+        walked = [e for e in ex if e[0] in ("north", "east", "south", "west") and exit_rule.is_exit(e[1])]
         pr["walked"] = bool(walked)
         pr["climb"] = any("CLIMB" in e[1] for e in ex)
         pr["plain_walk"] = any("CLIMB" not in e[1] for e in walked)   # a walk that is no climb (a set_in's face takes a climbed side)
@@ -381,7 +441,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
     met, way_ins = set(), []
     for a in ids:
         for d, ts, fl in rooms[a]["exits"]:
-            if d not in WAY_IN_SIDES or "NO_EXIT" in fl:
+            if d not in WAY_IN_SIDES or not exit_rule.is_exit(fl):
                 continue
             for t_ in ts:
                 if (t_ not in plates or t_ == a or (a, t_) in pairs or (t_, a) in pairs or bool(rooms[a].get("land_room")) == bool(rooms[t_].get("land_room"))
@@ -822,6 +882,12 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
                                  rep["moved"]["p99"], rep["moved"]["max"], rep["seconds"]))
     clock.lap("verdicts")
     say(clock.line("room_planes.solve (setup = build_constraints + setup)"))
+    # the planes leave the solve on their grids (ADR 0260, bake/solver.py on_grid()): h on 1/GRID, the slopes on 1/SLOPE_GRID; a river's
+    # stepped floor (float16, step_rivers()) and a miniature's level are already the numbers the game reads and keep their own
+    keep_own = set(stepped) | set(floors)
+    for i, (h, gx, gy) in list(planes.items()):
+        if i not in keep_own:
+            planes[i] = (solver.grid_value(h), solver.grid_value(gx, solver.SLOPE_GRID), solver.grid_value(gy, solver.SLOPE_GRID))
     solve.report = rep
     return planes
 

@@ -85,7 +85,7 @@ func run() -> void:
 	check(MapPresentation.exit_warning(map, "4", "east") == "ONE WAY", "Directed connection warns at departure")
 	check(MapPresentation.exit_warning(map, "5", "west") == "NO RETURN", "Incoming-only opening warns against reverse movement")
 	check(MapPresentation.boundary(map, overlay, "5", 0)["kind"] == "none", "One-way opening is physically shared")
-	check(map.targets("5", "west").is_empty(), "Visual opening does not invent a reverse exit")
+	check(ExitRule.of_room(map.rooms, "5", "west").is_empty(), "Visual opening does not invent a reverse exit")
 	add_room(map, "10", Vector3i(3, 2, 0))
 	link(map, "8", "east", "10")
 	link(map, "10", "west", "8")
@@ -150,8 +150,9 @@ func run() -> void:
 	for frame: int in range(30): await process_frame
 	for side: int in range(4):
 		check(app.window.views["4"].wall_groups[side].get_child_count() == 0, "Cave center renders no wall panels")
-		check(not app.window.views["4"].wall_shells[side].has_node("DoorFrame"), "Ordinary indoor exits have no frame")
-	check(app.window.views["8"].wall_shells[2].has_node("DoorFrame"), "Actual secret door retains frame")
+	# A secret door's look (its cover until found, then the surround's own door, never a built frame: the user, 2026-11-08) is
+	# WayObject's, the one side drawer since FIX.794 slice 2c, and held by door_words_smoke and way_object_smoke; the wall
+	# shells' old DoorFrame node is no more.
 	check(app.window.views["10"].has_node("Hatch_down"), "Vertical mapped door receives a hatch")
 	check(app.window.views["5"].has_node("ExitWarning_east"), "Dangerous approach has a world marker")
 	check(app.window.views["1"].has_node("ExitManner_east"), "A climb across a side has a mark")

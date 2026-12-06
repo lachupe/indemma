@@ -9,6 +9,7 @@ extends RefCounted
 # `loading` stay the explorer's, which the rest reads.
 
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
+const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
 const LandBakeScript = preload("res://src/runtime/world/land_bake.gd")
 
 ## The explorer's ports (Contexts, ARCH.17): the map, the body, the HUD, the session and the load's own state.
@@ -57,47 +58,42 @@ func begin_load(path: String, visual_path: String = "") -> void:
 	ports.ui.tell("Loading map and overlay…")
 	ports.ui.update_status()
 	var known_surface: WorldSurfaceScript = ports.map.world_surface()
-	# The monitor hears of each step from the loader thread, between the steps (StartupMonitor).
 	var monitor: StartupMonitor = startup
 	monitor.start_run(path)
-	# The layout in the game's order (LayoutPipeline.load()): the map, the overlay's stack under the file edited, the
-	# land (read the first time only), the decks and the rooms on the land, the spaces, the raised rooms, the water's
-	# way and the check of the hand's changes, each stage told to the monitor. The options are made here and only read
-	# on the thread.
 	var opts := LayoutPipeline.Options.new()
 	opts.edited_path = visual_path
 	opts.surface = known_surface
 	opts.progress = monitor
-	# The region's accents scattered in its rooms, which the overlay asks of the rooms layer (MapOverlay.seeding).
 	opts.seeding = RoomSeeding.seeded_items
-	# The ground's input (the roads' offsets of level 0 and the level's table), made on the loader thread from the
-	# laid-out layout, which the pipeline's layer may not name (LayoutPipeline.Options.ground_prep).
 	opts.ground_prep = GroundModel.prepare
-	# Its way through the map's shared code run once on the loader thread before the pool takes the stage up
-	# (godot#124010; LayoutPipeline.Options.ground_warm).
 	opts.ground_warm = GroundModel.warm_stage
-	# The ways into the spaces entered by a way up or down, worked out on the thread rather than in finish_load()'s
-	# frame: not with Discovery mode on, which the setting says, since the fresh catalogue's is always off until
-	# finish_load() configures it. The rules they read are made here first, on this thread (LayoutPipeline.warm()).
 	opts.prepare_vertical = not discovery.discovery_enabled()
+	opts.edges_read = func(on_map: MapCatalogue, laid: MapLayout, on_overlay: MapOverlay) -> bool:
+		var ways: EdgeWays = EdgeWays.read_ahead(on_map, on_overlay, laid)
+		if ways == null:
+			return false
+		SidePieces.read_ahead(ways)
+		return true
+	opts.land_prep = func(on_map: MapCatalogue, laid: MapLayout, on_overlay: MapOverlay, on_surface: WorldSurfaceScript) -> Dictionary:
+		return WorldTerrainScript.land_pictures(on_map, laid, on_overlay, on_surface)
 	LayoutPipeline.warm()
 	ports.start.set_worker(Workers.thread(func() -> Dictionary:
 		var none: Array[String] = []
-		Prof.begin("map_load")   # the loader thread's whole load, a Tracy zone when profiling (src/shared/core/prof.gd)
+		Prof.begin("map_load")
 		var laid: LayoutPipeline.LayoutResult = LayoutPipeline.load(path, none, opts)
 		Prof.end("map_load")
 		if not laid.error.is_empty():
 			return {"error": laid.error}
+		laid.overlay.features()
 		return {"catalogue": laid.catalogue, "overlay": laid.overlay, "map_path": path, "overlay_path": visual_path,
-			"stale": laid.stale, "dead_positions": laid.dead, "surface": laid.surface, "laid": laid}
+			"stale": laid.stale, "dead_positions": laid.dead, "surface": laid.surface, "laid": laid,
+			"landmarks": LandmarkRegistry.read()}
 	))
 	if not ports.start.worker().is_started():
 		ports.map.set_loading(false)
 		ports.start.set_worker(null)
 		ports.ui.tell("Could not start map loader")
 		startup.fail("map", ports.ui.notice())
-		# No view is coming: the warm-up is told so, and ends (its rest in the tail), else online Play waits on it
-		# for the whole session (MapContext.world_ready()).
 		warmup.view_opening(null)
 
 ## Starts the shader warm-up with the first load (ShaderWarmup.begin(): where it is wanted, once per run), beside the
@@ -131,95 +127,93 @@ func finish_load(result: Dictionary) -> void:
 	if result.has("error"):
 		ports.ui.tell(str(result["error"]))
 		ports.ui.update_status()
-		# As where the loader could not start: the warm-up ends without a view, so Play is not held behind it.
 		warmup.view_opening(null)
 		return
 	startup.begin("view")
-	# On a cold start the view opens with the root's 3D off, until what its rooms are drawn in is compiled.
 	warmup.view_opening(ports.ui.viewport())
+	FrameBudget.begin(&"view.adopt")
 	ports.ui.results.clear()
 	var loaded_catalogue: MapCatalogue = result["catalogue"]
 	ports.map.set_catalogue(loaded_catalogue)
-	# The profile's rooms without a MUME id brought up to this map, which may number them afresh.
 	if ports.session.knowledge() != null: ports.session.knowledge().rekey(ports.map.catalogue())
 	ports.map.catalogue().discovery.configure(ports.map.catalogue(), ports.session.knowledge().data if ports.session.knowledge() != null else {}, discovery.discovery_enabled())
-	# The Zones of the rooms found before count silently (FEAT.6, decision 8).
 	zones.count_found(ports.map.catalogue(), ports.session.knowledge())
 	mob_panel.discovery_mode = ports.map.catalogue().discovery.enabled
+	FrameBudget.end(&"view.adopt")
 	var loaded_overlay: MapOverlay = result["overlay"]
 	var loaded_map_path: String = result["map_path"]
 	var loaded_overlay_path: String = result["overlay_path"]
 	ports.map.set_overlay(loaded_overlay)
 	ports.map.set_map_path(loaded_map_path)
 	ports.map.set_overlay_path(loaded_overlay_path)
-	# The spaces entered by a way up or down stand where their two ways meet (LayoutPipeline.commit()): on the main
-	# thread, which RoomWays wants, once the layout is the catalogue's and the raised rooms are applied. A result
-	# made by hand (the demo studio, the probes) holds no pipeline's result: one is made of what it holds.
 	var laid: LayoutPipeline.LayoutResult = result.get("laid")
 	if laid == null:
 		laid = LayoutPipeline.LayoutResult.new()
 		laid.catalogue = ports.map.catalogue()
 		laid.overlay = ports.map.overlay()
 		laid.layout = ports.map.catalogue().layout
+	FrameBudget.begin(&"view.commit")
 	LayoutPipeline.commit(laid)
-	# The built-in MMapper core's position sync reads this map (FEAT.414); a separate MMapper is told nothing.
+	FrameBudget.end(&"view.commit")
+	FrameBudget.begin(&"view.link")
 	ports.session.link_now().use_map(ports.map.catalogue())
-	# A new window for the new map, which keeps what was asked of the old one: the grid, and the
-	# pile on the floor among what its tooltip names.
+	FrameBudget.end(&"view.link")
 	var previous_grid: String = ports.map.window().grid_mode
 	var previous_targets: Array[Node3D] = ports.map.window().extra_tooltip_targets
 	var previous_mobs: bool = ports.ui.theory_mobs()
+	FrameBudget.begin(&"view.window")
 	var fresh := MapWindow.new()
 	fresh.grid_mode = previous_grid
 	fresh.extra_tooltip_targets = previous_targets
 	ports.map.replace_window(fresh)
-	# Game > Mobs where they belong, as it was: before the window's first room is built.
+	FrameBudget.end(&"view.window")
 	ports.ui.set_theory_mobs(previous_mobs)
-	# The level the load starts on is made over the next frames (MapHorizon.build_level()): the land and the
-	# camera's bounds follow it once made.
 	ports.map.window().horizon.level_made.connect(distant_level_made)
 	var first: String = navigator.resolve_reference(ports.start.initial_reference())
-	# A live position outranks the offline default: if MMapper already told us where the
-	# player is, starting anywhere else would only be corrected a moment later.
 	var live: String = map_match.resolve_room(ports.map.catalogue(), ports.session.last_position()) if not ports.session.last_position().is_empty() else ""
-	# With Discovery mode on a room asked for that has not been discovered is not gone to, and without
-	# MMapper's word the map opens in the room discovered last, or waits over the land of the first.
 	if not first.is_empty() and not ports.map.catalogue().mapped(first): first = ""
 	if first.is_empty(): first = live
 	if first.is_empty(): first = discovery.latest_discovered()
 	if first.is_empty(): first = "1" if ports.map.catalogue().rooms.has("1") else ports.map.catalogue().rooms.keys()[0]
-	# The ground floor's rooms as a table, made on the loader thread: the distant map makes its level 0 from it on a worker.
 	var ground_input := laid.ground as GroundModel.GroundInput
 	ports.map.window().horizon.take_ground(ground_input)
+	FrameBudget.begin(&"view.configure")
 	ports.map.window().configure(ports.map.catalogue(), ports.map.overlay(), first)
-	# The misty places' ground mist reads the hour, the weather's fog and the player's setting there (TODO Y.11).
+	FrameBudget.end(&"view.configure")
 	ports.map.window().maze_mist.lighting = ports.ui.lighting
-	ports.map.horizon_view.build(ports.map.catalogue(), ports.map.overlay()) # horizon: once per map, its meshes on a worker
-	# The land around and between the rooms, and the heights the distant map and the horizon
-	# stand on: the window and its distant map are new with every map.
+	FrameBudget.begin(&"view.horizon")
+	ports.map.horizon_view.build(ports.map.catalogue(), ports.map.overlay())
+	FrameBudget.end(&"view.horizon")
 	var loaded_surface: WorldSurfaceScript = result.get("surface")
 	ports.map.set_world_surface(loaded_surface)
-	# Only the map the land was baked for gets it: a made-up map or another world stays as it was.
 	var fitting: WorldSurfaceScript = ports.map.world_surface() if ports.map.world_surface() != null and ports.map.world_surface().fits(ports.map.catalogue()) else null
-	Prof.begin("terrain.configure")   # a Tracy zone when profiling (src/shared/core/prof.gd)
+	ports.map.terrain.take_pictures(laid.land_pictures)
+	FrameBudget.begin(&"view.terrain")
 	ports.map.terrain.configure(fitting, ports.map.window(), [ports.map.window().horizon.material, ports.map.horizon_view.material])
-	Prof.end("terrain.configure")
-	# The roads' offsets of level 0, worked out on the loader thread (LayoutResult.ground).
+	FrameBudget.end(&"view.terrain")
 	ports.map.terrain.take_ground(ground_input)
-	# With the rooms on the land the mountains are there at every distance; the horizon's own ranges,
-	# which sink as they are approached, would only stand beside them.
 	ports.map.horizon_view.set_ranges(not ports.map.terrain.absolute)
+	FrameBudget.begin(&"view.cover")
 	ports.ui.ground_cover.window = ports.map.window()
 	ports.ui.ground_cover.set_catalogue(ports.map.catalogue())
+	FrameBudget.end(&"view.cover")
+	FrameBudget.begin(&"view.body")
 	ports.body_view.forget()
 	ports.body.ghost.visible = false
 	ports.body_view.confirm_body(ports.session.link_open() and not live.is_empty() and live == first)
 	session_controller.update_body_look()
-	ports.ui.hud.minimap.registry = ports.map.read_landmarks()
+	FrameBudget.end(&"view.body")
+	FrameBudget.begin(&"view.minimap")
+	var registry: LandmarkRegistry = result["landmarks"]
+	ports.ui.hud.minimap.registry = ports.map.take_landmarks(registry)
 	ports.ui.hud.minimap.show_map(ports.map.catalogue(), ports.map.overlay())
+	FrameBudget.end(&"view.minimap")
+	FrameBudget.begin(&"view.confirm")
 	navigator.confirm_room(first, true)
-	# The orbit mode shown, at the tilt and zoom it was left at (the profile's, FEAT.291).
+	FrameBudget.end(&"view.confirm")
+	FrameBudget.begin(&"view.camera")
 	camera_controller.set_view_mode(camera_controller.orbit_mode())
+	FrameBudget.end(&"view.camera")
 	if not ports.session.game_away().is_empty():
 		ports.body_view.confirm_body(false)
 		session_controller.update_body_look()
@@ -235,10 +229,12 @@ func finish_load(result: Dictionary) -> void:
 	if not start_mode.is_empty():
 		ports.start.set_start_view_mode(&"")
 		camera_controller.set_view_mode(start_mode)
+	FrameBudget.begin(&"view.settle")
 	ports.ui.remember_settings()
 	editor.forget()
 	editor.offer_recovery()
 	ports.ui.update_room_details()
+	FrameBudget.end(&"view.settle")
 	startup.end("view", {"done": ports.map.catalogue().rooms.size()})
 	begin_settling()
 

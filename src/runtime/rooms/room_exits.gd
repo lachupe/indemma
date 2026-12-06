@@ -120,7 +120,7 @@ static func build_guide(view: MapRoomView, side: int) -> MeshInstance3D:
 	var mesh := MeshInstance3D.new()
 	mesh.mesh = _guide_meshes[side]
 	mesh.material_override = guide_material()
-	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(mesh)
 	mesh.visible = false
 	view.add_child(mesh)
 	return mesh
@@ -129,13 +129,15 @@ static func build_guide(view: MapRoomView, side: int) -> MeshInstance3D:
 ## drawn in world units they filled the first-person view a step from a climb.
 static func marker_label(view: MapRoomView, text: String, point: Vector3, color: Color, parent: Node3D) -> Label3D:
 	var label := SteadyLabel.make(text, point, color, 15.0)
-	label.visibility_range_end = 65.0
+	DrawReach.camera_end(label, 65.0)
 	parent.add_child(label)
 	return label
 
 ## FIX.833 (Fable's calls A, D): the marker of a way the wall stands over (the bake's `over_wall`): the room it leads to by name after an arrow
 ## that says "leads to", over the window, as every exit's words (marker_label()), kept with the view's exit labels. The one drawer of an exit's
 ## marker; WayObject decides a way is one and calls it.
+## FIX.902 (the user, 2026-12-04: "open side, arrow and random exit fog for randoms"): the fog at a RANDOM exit is not drawn
+## here: MazeMist (src/runtime/world/maze_mist.gd) is its one drawer, along every side whose exit is RANDOM, wherever it leads.
 const WAY_MARKER_COLOR: Color = Color("d0c9ae")
 
 static func way_marker(view: MapRoomView, catalogue: MapCatalogue, far: String, point: Vector3, parent: Node3D) -> Label3D:
@@ -460,7 +462,7 @@ static func mark_piece(parent: Node3D, shape: Mesh, at: Vector3, paint: Material
 	piece.mesh = shape
 	piece.material_override = paint
 	piece.set_meta("opaque_material", paint)
-	piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(piece)
 	piece.position = at
 	piece.rotation.y = turn
 	parent.add_child(piece)
@@ -469,7 +471,7 @@ static func mark_piece(parent: Node3D, shape: Mesh, at: Vector3, paint: Material
 ## The colours of the exit marks: deadly ways in the warning red, the rest muted, so that a climb or
 ## a fall reads as something to know rather than an alarm. A way with no way back is a violet, the one hue far
 ## from every other mark and from the ground (the user's choice of three looks, 2026-10-02): death, a fall, a
-## climb and the ochre lines of the ways (ExitLines.COLOUR) are all between red and yellow, the secret doors'
+## climb and the ochre lines of the ways (the palette's map_exit_line) are all between red and yellow, the secret doors'
 ## labels a pale blue-green, grass green and water blue. The minimap's rust for a one-way stood between the red
 ## of death and the orange of a fall. A one-way's own mark has its colours (OneWayMark.COLOURS).
 const MARK_COLORS: Dictionary = {
@@ -783,7 +785,7 @@ static func keep_clear_of_spaces(view: MapRoomView, catalogue: MapCatalogue) -> 
 ## tree of 101718 stood through the hobbit's home). None off the world's land.
 static func inside_fronts(layout: MapLayout, room: String) -> Array[Rect2]:
 	var found: Array[Rect2] = []
-	var seats: Variant = JsonFile.cached(BakeFolder.named(CaveMouth.SEATS))
+	var seats: Variant = WorldPack.cached(BakeFolder.named(CaveMouth.SEATS))
 	if not seats is Dictionary:
 		return found
 	for side: int in range(4):
@@ -805,7 +807,7 @@ const MOUTH_APPROACH: float = 4.0
 ## stands before an opening (MAPEDIT.606: a grey boulder of 116709's south side stood in front of its mouth's opening).
 static func mouth_approaches(layout: MapLayout, room: String) -> Array[Rect2]:
 	var found: Array[Rect2] = []
-	var seats: Variant = JsonFile.cached(BakeFolder.named(CaveMouth.SEATS))
+	var seats: Variant = WorldPack.cached(BakeFolder.named(CaveMouth.SEATS))
 	if not seats is Dictionary:
 		return found
 	for side: int in range(4):

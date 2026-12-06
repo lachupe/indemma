@@ -90,14 +90,17 @@ LOW_VARIANTS = "data/meshy_texture_variants.json"
 CHARACTER_TIERS = "data/character_texture_tiers.json"
 CREATURE_TABLE = "data/creature_catalogue.json"
 ZONES = "data/zones/zones.json"
+SOUNDS = "data/audio/sound_catalogue.json"
+SOUND_FILES = "assets/sounds"
 MOBS = "data/mobs/mobs.json"
 # Read by a resolver of their own, never as plain references (they name every file of their kind).
 RESOLVED_FILES = (PIECES, LOW_VARIANTS, CHARACTER_TIERS, CREATURE_TABLE)
 # Which piece a room kind may take: a piece name there is a use only through a room (the asset list).
 RULE_FILES = ("data/props/rules.json", "data/props/contents_kinds.json", "data/props/registry.json", "data/props/kit_styles.json")
 # JSON keys whose values are records of how a file was made, not uses (an item index's "record", a prompt, provenance).
+# "evidence": a hand entry's history in prose (the user's words, an undo note naming a retired model) is no use.
 RECORD_KEYS = {"record", "records", "prompt", "prompts", "reference", "references", "draft", "drafts", "provenance", "sources",
-               "about", "_comment"}
+               "about", "_comment", "evidence"}
 # ModelTextures.CHARACTER_CAPS and GraphicsSettings.CHARACTER_TEXTURE_CHOICES.
 TIER_CAPS = {"player": "high", "big": "medium"}
 TIER_ORDER = ("low", "medium", "high")
@@ -116,8 +119,10 @@ LISTERS = {
     "quit_exit": ("src/runtime/core/quit_exit.gd", "the pipeline cache", "no pack file"),
 }
 RESOLVERS = {
-    "zone_book": ("src/runtime/map/zone_book.gd", "assets/zones/areas/<key or painting>.jpg from data/zones/zones.json "
-                  "(no code plays the area music)"),
+    "zone_book": ("src/runtime/map/zone_book.gd", "assets/zones/areas/<key or painting>.jpg and <key>.mp3 from "
+                  "data/zones/zones.json (the painting on the Zone card, the music by MusicPlayer)"),
+    "sound_catalogue": ("src/runtime/audio/sound_catalogue.gd", "assets/sounds/<file> of every sound id's `files` in "
+                        "data/audio/sound_catalogue.json (the beds and weather by BedPlayer)"),
     "asset_list": ("tools/asset_list.py", "prop pieces drawn, may or named (the release bake's list)"),
 }
 STRING_DQ = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
@@ -630,12 +635,21 @@ def apply_asset_list(census, pieces, asset_list):
 
 
 def apply_zones(census, root):
-    """ZoneBook.painting_path(): assets/zones/areas/<the entry's painting, or key.jpg>."""
     zones = (json_of(os.path.join(root, ZONES), {}) or {}).get("zones", {})
     n = 0
     for key, entry in zones.items():
         named = str(entry.get("painting", key + ".jpg")) if isinstance(entry, dict) else key + ".jpg"
         n += census.use("%s/%s" % (ZONE_PAINTINGS, named), "resolver:zone_book", "painting of zone '%s' (%s)" % (key, ZONES))
+        n += census.use("%s/%s.mp3" % (ZONE_PAINTINGS, key), "resolver:zone_book", "music of zone '%s' (%s)" % (key, ZONES))
+    return n
+
+
+def apply_sounds(census, root):
+    sounds = (json_of(os.path.join(root, SOUNDS), {}) or {}).get("sounds", {})
+    n = 0
+    for sid, entry in sounds.items():
+        for name in (entry.get("files") or []) if isinstance(entry, dict) else []:
+            n += census.use("%s/%s" % (SOUND_FILES, name), "resolver:sound_catalogue", "file of sound '%s' (%s)" % (sid, SOUNDS))
     return n
 
 
@@ -796,6 +810,7 @@ def census_of(root, packs, world=(), not_in=(), tracked=None, asset_list=None, l
     notes = {"roots": len(roots), "templates": len(c.templates), "suffixes": sorted(c.suffixes)}
     notes["asset_list"] = apply_asset_list(c, pieces, asset_list)
     notes["zones"] = apply_zones(c, root)
+    notes["sounds"] = apply_sounds(c, root)
     notes["creatures"] = apply_creatures(c, root)
     c.run()
     primary = set(c.parent)
@@ -991,10 +1006,14 @@ def cmd_unused(a):
     return 0
 
 
-def release_problems(rows, root, packs, release_mode):
+def release_problems(rows, root, packs, release_mode, library=None):
     """The release set against the census (FEAT.440, ADR 0196): (failures, notes). Fails: a used file the release set
-    lacks; a listed file the library lacks; in a release checkout, a pack file here the release set does not hold."""
-    fails, notes, retire, extra = [], [], [], []
+    lacks; a listed file the library lacks; in a release checkout, a pack file here the release set does not hold; a
+    released file nothing reaches that no `# reserved: PURPOSE` keeps (FEAT.507: an unused model cannot ship unnoticed,
+    the user, 2026-12-04: "do not push the models into the release"). `library`: the store's files ({rel: ...}); a file
+    on disk that neither it nor a release list holds is a leftover of an older pull (FEAT.507: the meshy-rustic
+    *_Image_1.jpg), noted, never a release failure (tools/store.sh pull takes it away)."""
+    fails, notes, retire, extra, stray = [], [], [], [], []
     by_pack = collections.defaultdict(dict)
     for rel, row in rows.items():
         by_pack[row["pack"]][rel] = row
@@ -1010,6 +1029,9 @@ def release_problems(rows, root, packs, release_mode):
             fails.append("%s/%s: in %s/%s.txt, but the library has no such file" % (folder, p, release_set.RELEASE_DIR, name))
         for p, rel in sorted(names.items()):
             row = by_pack[name][rel]
+            if library and rel not in library and p not in chosen:
+                stray.append(rel)
+                continue
             if row["status"] == "used" and p not in held:
                 fails.append("%s: used (%s), not in the release set: tools/asset_census.py check --add-missing" % (
                     rel, row.get("reason", "")[:120]))
@@ -1021,9 +1043,12 @@ def release_problems(rows, root, packs, release_mode):
         fails.append("%d pack files in this release checkout are not in the release set, e.g. %s: tools/store.sh pull "
                      "--local takes the library's copies away (a new file goes to the release through tools/assets.py; "
                      "a model maker works in a library checkout, pull --library)" % (len(extra), ", ".join(extra[:3])))
-    if retire:
-        notes.append("%d released files nothing reaches any more (retire candidates, the user curates), e.g. %s" % (
-            len(retire), ", ".join(retire[:3])))
+    for rel in retire:
+        fails.append("%s: in the release set, but nothing reaches it: out of the release (tools/assets.py retire; the file "
+                     "stays in the store's pool), or `# reserved: PURPOSE` on its line" % rel)
+    if stray:
+        notes.append("%d files here that no store pack version holds (leftovers of an older pull: tools/store.sh pull takes "
+                     "them away), e.g. %s" % (len(stray), ", ".join(stray[:3])))
     return fails, notes
 
 
@@ -1094,7 +1119,7 @@ def cmd_check(a):
                 added[name] = len(new)
         for name, n in sorted(added.items()):
             print("added %d used files to %s/%s.txt" % (n, release_set.RELEASE_DIR, name))
-    fails, notes = release_problems(rows, ROOT, packs, release_set.mode(ROOT) == "release")
+    fails, notes = release_problems(rows, ROOT, packs, release_set.mode(ROOT) == "release", library=library[0])
     for n in notes:
         print("note: " + n)
     for f in fails[:60]:

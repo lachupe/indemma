@@ -1,7 +1,7 @@
 """Fact wayin.drawn (E3, MAPEDIT.1314): what every way into a place draws is ONE word the bake writes on the way's row of
 mouth_seats.json `drawn` (bake/mouth_choice.py drawn_table(): cave mouths; bake/entrance_fronts.py drawn_word(): models and fronts), and
 the game only reads it (CaveMouth.look_of()). Before, seven yes/no tests in the game chose at load and an unmatched end drew nothing
-(Tharbad's 11595 N, under its bridge and in its town).
+(Tharbad's 11595 N, under its bridge and in its town: now the opening in the abutment, FIX.904).
 
 Rules any map satisfies: every way into a place (an edge of kind `drawn` with its portal row) has exactly one word of DRAWN; `none` only
 with a reason of the closed list WHY_NONE, and no other word carries one; the rules on made-up rows (a seated mouth a pocket, an unlaid
@@ -45,7 +45,7 @@ class Rules(unittest.TestCase):
         self.assertEqual(self.word(edge("1", "north", dict(CAVE, mouth="hole"))), {"drawn": "pocket"}, "the bake's hole: cut into the land")
 
     def test_water_and_frames(self):
-        self.assertEqual(self.word(edge("1", "north", CAVE, cls="water")), {"drawn": "water_rock"}, "a room of water, under a bridge too")
+        self.assertEqual(self.word(edge("1", "north", CAVE, cls="water")), {"drawn": "water_rock"}, "a room of water with no bridge over it")
         self.assertEqual(self.word(edge("1", "north", CAVE), {"unlaid": {"1:north": "water before the side"}}), {"drawn": "water_rock"})
         frames = {"space:place": {"rooms": {"1": []}}}
         self.assertEqual(self.word(edge("1", "north", CAVE), frames=frames), {"drawn": "free_rock"})
@@ -54,12 +54,49 @@ class Rules(unittest.TestCase):
         self.assertEqual(table["1:north"], {"drawn": "knob"}, "in a town's own frame the small rock, never the whole one")
         self.assertEqual(self.word(edge("1", "north", CAVE, cls="water"), frames=frames), {"drawn": "water_rock"})
 
+    def test_a_front_leading_into_no_room_of_its_space_draws_nothing(self):
+        """The user, MAPEDIT.83: "Remove the instance 'entrance', its a one way out. This may be a general rule btw": a space's front that
+        leads into none of its rooms (its way out only, or no way there; bake_edges.gd mark_fronts() `in` false) has the word `none`, so
+        every front the game draws has a word; a front that is a way in keeps the word of its way, and a front of none is no row."""
+        frames = {"space:hill": {"rooms": {"5": []}, "front": {"room": "7", "dir": "north", "in": False}},
+                  "space:cave": {"rooms": {"91": []}, "front": {"room": "1", "dir": "north", "in": True}},
+                  "space:none": {"rooms": {"6": []}}}
+        table = mc.drawn_table([edge("1", "north", CAVE)], {}, frames=frames)
+        self.assertEqual(table["7:north"], {"drawn": "none", "why": mc.WAY_OUT_WHY})
+        self.assertIn(mc.WAY_OUT_WHY, mc.WHY_NONE, "the reason is one of the closed list")
+        self.assertEqual(table["1:north"], {"drawn": "knob"}, "a front that is a way in: its own way's word")
+        self.assertEqual(mc.way_out_fronts(frames), ["7:north"])
+        for space, row in frames.items():
+            front = row.get("front")
+            if front:
+                self.assertIn("%s:%s" % (front["room"], front["dir"]), table, "every front has its word: %s" % space)
+
+    def test_under_a_bridge_the_opening_in_the_abutment(self):
+        """FIX.904, the user 2026-12-04: "Dark opening in the abutment" (over Fable's water_rock default): a cave way with no pocket from a
+        room of water under a bridge's deck is the opening in the abutment; the rock at the waterline stays where no bridge stands."""
+        fixed = {"7": {"kind": "bridge", "river": "1", "floor": 9.0}, "8": {"kind": "deck", "floor": 1.0}}
+        self.assertEqual(self.word(edge("1", "north", CAVE, cls="water"), fixed=fixed), {"drawn": "abutment_opening"}, "the river a bridge spans")
+        self.assertEqual(self.word(edge("1", "north", CAVE), {"unlaid": {"1:north": "under a bridge"}}), {"drawn": "abutment_opening"},
+                         "the land stage's reason: under a bridge")
+        self.assertEqual(self.word(edge("2", "north", CAVE, cls="water"), fixed=fixed), {"drawn": "water_rock"}, "another river: no bridge")
+        self.assertEqual(self.word(edge("1", "north", CAVE, cls="water"), {"seats": {"1:north": [2.0, 0.0]}}, fixed=fixed), {"drawn": "pocket"},
+                         "a pocket the land stage seated stays its pocket")
+        # in a place's own frame: a dry room of the frame straight over the room of water is its deck (Tharbad's On the Bridge over 11595)
+        frames = {"space:town": {"rooms": {"1": [2.5, -3.5, 1, 1, -1, 0, 1, "----", "open", "WATER", "river", ""],
+                                           "3": [2.5, -3.5, 1, 1, 0, 0, 1, "k-k-", "open", "CITY", "", ""],
+                                           "4": [3.5, -3.5, 1, 1, -1, 0, 1, "----", "open", "WATER", "river", ""]}}}
+        self.assertEqual(mc.under_decks(None, frames), {"1"})
+        town = edge("5", "east", {"icon": "town", "piece": "town", "space": "space:town"})
+        table = mc.drawn_table([edge("1", "north", CAVE, cls="water"), edge("4", "north", CAVE, cls="water"), town], {}, frames=frames)
+        self.assertEqual((table["1:north"], table["4:north"]), ({"drawn": "abutment_opening"}, {"drawn": "water_rock"}))
+        self.assertIn("abutment_opening", mc.MOUTHS)
+
     def test_falls_and_none(self):
         self.assertEqual(self.word(edge("1", "west", CAVE), falls={"1": "w"}), {"drawn": "fall_opening"})
         self.assertEqual(self.word(edge("1", "west", CAVE), {"unlaid": {"1:west": "behind a waterfall"}}), {"drawn": "fall_opening"})
         self.assertEqual(self.word(edge("1", "west", CAVE), {"unlaid": {"1:west": "under the water"}}), {"drawn": "none", "why": "under water"})
         self.assertEqual(self.word(edge("1", "west", CAVE, cls="water"), {"unlaid": {"1:west": "the room has no plate on the land"}}),
-                         {"drawn": "water_rock"}, "a room of a place's own frame has no plate on the land: its rock all the same (11595 N)")
+                         {"drawn": "water_rock"}, "a room of a place's own frame has no plate on the land: its rock all the same (with no deck over it)")
         self.assertEqual(self.word(edge("1", "west", {"icon": "town", "piece": "", "gem": "gem.x"})), {"drawn": "none", "why": "a gem is its front"})
         self.assertEqual(self.word(edge("1", "west", dict(CAVE, piece="", gem="gem.x"))), {"drawn": "none", "why": "a gem is its front"})
         self.assertEqual(self.word(edge("1", "west", CAVE), outside={"space:1"}), {"drawn": "none", "why": "a hand's outside: none"})

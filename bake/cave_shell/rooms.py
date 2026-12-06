@@ -156,10 +156,17 @@ class Room:
     tint: tuple = (1.0, 1.0, 1.0)  # its surface's colour over the frame's rock, in linear light (tone.tint_of(); set by step.py)
     art_sides: tuple = ()        # the sides its wall art is on (data/props/murals.json): the shell prepares a flat face there (field.py)
     sides: str = ""              # its frame row's side letters (SIDES order): KIT_LETTER where the kit stage walls that side (kit_walls())
+    scale: float = 1.0           # its frame row's scale (MapLayout.scale_of()): what its contents, its ways' shapes, are drawn at
 
     @property
     def centre(self):
         return ((self.west + self.width / 2) * CELL, (self.south + self.height / 2) * CELL)
+
+    @property
+    def way_frame(self):
+        """Its own frame as the game draws it (bake/way_records.py RoomFrame): what a way record's spot and shape are read through (FIX.905)."""
+        from bake.way_records import RoomFrame
+        return RoomFrame(self.centre, (self.width, self.height), self.scale)
 
     @property
     def half(self):
@@ -338,18 +345,32 @@ def side_leaf(table, edge, room, side) -> str:
     return str(door.get("leaf_said") or door.get("leaf") or "")
 
 
-def frame_rooms(table, rows, names, pilot, forms=None, chambers=None) -> dict:
+_INDEXED = [None, 0, None]   # [the edge table last indexed (held, so its id is not reused), its edge count then, edges_by_room() of it]
+
+
+def _edges_of(table, rows):
+    """The edges that touch a room of `rows`, in the table's order: the same list as filtering every edge, from edges_by_room()'s index
+    made once a table (602 frames over 100,000 edges filtered 90 million lookups: the shell's rooms step took 25 s of its 28)."""
+    edges = table["edges"]
+    if _INDEXED[0] is not edges or _INDEXED[1] != len(edges):
+        _INDEXED[:] = [edges, len(edges), edges_by_room(table)]
+    return edges_of_rows(table, _INDEXED[2], rows)
+
+
+def frame_rooms(table, rows, names, pilot, forms=None, chambers=None, mine=None) -> dict:
     """{room: Room} of one frame's rows with their kit and owner (who draws them): the owner's form (MasonryRule's, bake/masonry.py: `forms`
     a callable room id -> "natural" | "rough" | "finished" | "built", the store map's record unless given; `chambers` a callable room id ->
     whether it is hollowed as a chamber, MasonryRule.chamber()'s record), over it the pilot's finishes (a hand's), and the shell's own geometry: a built room holding a cave room's spot, hold_with_the_hall(), a fall's bottom room. The one rule the
-    shell (load()) and the frame's land (bake/frame_land.py shelled()) read."""
+    shell (load()) and the frame's land (bake/frame_land.py shelled()) read. `mine`: the table's edges of `rows` in its order, when the
+    caller has them (edges_of_rows())."""
     if forms is None or chambers is None:
         from bake import masonry
         forms = forms or masonry.forms()
         chambers = chambers or masonry.chambers()
     finish = {k: f for f in FINISHES for k in pilot.get("finish", {}).get(f, [])}
     shapes = pilot.get("shape", {})
-    mine = [e for e in table["edges"] if e.get("a") in rows or e.get("b") in rows]
+    if mine is None:      # the table's edges of these rows, in the table's order (edges_of_rows() with the caller's index, else ours)
+        mine = _edges_of(table, rows)
     kits = collections.defaultdict(collections.Counter)
     for e in mine:
         for s in "ab":
@@ -362,7 +383,7 @@ def frame_rooms(table, rows, names, pilot, forms=None, chambers=None) -> dict:
         name = names[k]["name"] if k in names else ""
         owner = finish.get(k) or forms(k)
         rooms[k] = Room(k, name, r[9], r[0], r[1], r[2], r[3], r[4], r[5], kit, owner, chambers(k), shapes.get(k, "rect"),
-                        sides=str(r[7]) if len(r) > 7 else "")
+                        sides=str(r[7]) if len(r) > 7 else "", scale=float(r[6]) if len(r) > 6 else 1.0)
     for room in rooms.values():      # two rooms laid on one spot: a built one holds it, and the cave room is drawn with it
         if room.shell and any(o.owner == "built" and o.storey == room.storey and o.west < room.centre[0] / CELL < o.west + o.width
                               and o.south < room.centre[1] / CELL < o.south + o.height for o in rooms.values()):
@@ -374,6 +395,21 @@ def frame_rooms(table, rows, names, pilot, forms=None, chambers=None) -> dict:
         if "DEATHTRAP" in str(said.get("loadflags", "")) and falls.is_fall(said.get("name", ""), said.get("desc", "")):
             room.owner = "built"
     return rooms
+
+
+def edges_by_room(table):
+    """{room: [index into table["edges"]]} of every edge's faces: edges_of_rows()'s index, built once for many frames."""
+    out = collections.defaultdict(list)
+    for i, e in enumerate(table.get("edges") or ()):
+        for f in ("a", "b"):
+            if e.get(f) is not None:
+                out[e[f]].append(i)
+    return out
+
+
+def edges_of_rows(table, index, rows):
+    """The table's edges of `rows` in the table's order (frame_rooms()'s `mine`), from edges_by_room()'s `index`."""
+    return [table["edges"][i] for i in sorted({i for rid in rows for i in index.get(rid, ())})]
 
 
 SIDES = ("west", "north", "east", "south")     # Grid.SIDES: the order of a frame row's wall letters (frame_geometry.gd)
@@ -499,7 +535,7 @@ def load(frame: str, edges_path="data/world/edges.json.gz", map_path=None, pilot
     with open(pilot_path) as handle:
         pilot = json.load(handle)
     rooms = frame_rooms(table, rows, names, pilot)
-    mine = [e for e in table["edges"] if e.get("a") in rows or e.get("b") in rows]
+    mine = _edges_of(table, rows)
     art = wall_art()
     for k, room in rooms.items():
         room.tone = pilot.get("tone", {}).get(k, tone.of_text(names[k].get("desc", "") if k in names else ""))

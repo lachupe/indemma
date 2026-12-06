@@ -34,7 +34,7 @@ func _initialize() -> void:
 	ids.assign(HeadlessWorld.positional())
 	if not probe:
 		var map := MapCatalogue.new()
-		if not map.load_xml(map_path):
+		if not map.load_map(map_path):
 			printerr(map.error)
 			quit(2)
 			return
@@ -86,7 +86,7 @@ func _initialize() -> void:
 		var rect: Rect2 = layout.rect_of(id)
 		var exits: Array = []
 		for direction: String in DIRECTIONS:
-			for other: String in catalogue.targets(id, direction):
+			for other: String in ExitRule.of_room(catalogue.rooms, id, direction):
 				var meets: bool = false
 				if layout.frame_of(other) == layout.frame_of(id):
 					if direction in MapLayout.HORIZONTAL:
@@ -124,7 +124,7 @@ func _initialize() -> void:
 	# The hand space entries that bind no room of this map (SpaceRulesLoad.unbound_entries(), FIX.660): the layout
 	# ignores them, so tools/place_by_hand.py check fails on any.
 	var unbound: Array[String] = []
-	if not str(FoundLayer.check(result.overlay.found, catalogue)["state"]) in ["missing", "other map"]:
+	if str(FoundLayer.check(result.overlay.found)["state"]) != "missing":
 		unbound = SpaceRulesLoad.unbound_entries(result.overlay, SpaceRulesLoad.from_found(result.overlay.found, catalogue), catalogue)
 	printraw(JSON.stringify({"rooms": rooms, "spaces": spaces, "warnings": warnings, "stale": stale_all, "unbound": unbound}))
 	quit(0)

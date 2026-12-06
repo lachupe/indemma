@@ -131,16 +131,13 @@ static func by_hand(key: String, anchor: Dictionary, hand: Dictionary) -> Dictio
 		result["facing"] = fposmod(snappedf(float(result.get("facing", 180.0)), 90.0), 360.0)
 	return result
 
-## Where a room's ways up and down stand: "up" and "down" -> the way's place, as resolve() lists it (the way's kind, footprint, facing, the
-## rule that placed it, `placed_by`), of every way the room's exits show and any of `asked`. The bake decided them once (FIX.795): its
-## records (WayRecords, data/world/ways.json.gz) are read for the map laid out (WayRecords.applies()); a bake step laying the map out in the
-## rules' mode, and a catalogue of made-up rooms (a test's), run the rules themselves (WayRules.placed_ways(): what they are and in what
-## order they apply). `cache` and `on` are the rules' (WayRules).
 static func placed_ways(catalogue: MapCatalogue, overlay: MapOverlay, id: String, asked: Array[String] = [],
 		cache: Dictionary = {}, on: MapLayout = null) -> Dictionary:
-	if not WayRecords.applies(catalogue):
-		return WayRules.placed_ways(catalogue, overlay, id, asked, cache, on)
-	return WayRecords.ends(catalogue, id, asked)
+	if WayRecords.applies(catalogue):
+		return WayRecords.ends(catalogue, id, asked)
+	if FrontStairs.holds(catalogue, id):
+		return FrontStairs.ends(catalogue, id, asked)
+	return WayRules.placed_ways(catalogue, overlay, id, asked, cache, on)
 
 ## Whether the bake's cave shell cut way `anchor`'s opening through its rock (the record's `shell_cut`, bake/way_records.py): the game
 ## cuts no hole of its own there.
@@ -308,13 +305,18 @@ static func keeper_spot(viewer: Vector3, facing: Vector3, floor_rect: Rect2, anc
 		if seen.call(spot, true) and clear(spot, taken) and (not stands.is_valid() or bool(stands.call(spot))):
 			return spot
 	var first: Vector3 = far_spot(viewer, ahead, floor_rect, lateral)
-	# Along the far side, then nearer, nearest the middle first; in view, or the far side as it is.
-	for pull: float in [0.0, 1.5, 3.0, 4.5, 6.0, 7.5, 9.0]:
-		for step: float in [0.0, 1.2, -1.2, 2.4, -2.4, 3.6, -3.6]:
-			var spot: Vector3 = keep_inside(far_spot(viewer, ahead, floor_rect, lateral + step) - ahead * pull, floor_rect)
-			spot.y = viewer.y
-			if seen.call(spot, false) and clear(spot, taken) and (not stands.is_valid() or bool(stands.call(spot))):
-				return spot
+	first.y = viewer.y
+	# Along the far side, then nearer, nearest the middle first; in view. Where no spot in view stands (the floor rule, `stands`:
+	# FigureFloor.allows(), off every doorway and well), the same spots out of view: the floor rule wins over being seen, and the far
+	# side as it is stands only where no spot of the floor passes it (FIX.874: the last fallback skipped the rule and could stand him in
+	# the room's only doorway, FIX.364's bug again).
+	for in_view: bool in [true, false]:
+		for pull: float in [0.0, 1.5, 3.0, 4.5, 6.0, 7.5, 9.0]:
+			for step: float in [0.0, 1.2, -1.2, 2.4, -2.4, 3.6, -3.6]:
+				var spot: Vector3 = keep_inside(far_spot(viewer, ahead, floor_rect, lateral + step) - ahead * pull, floor_rect)
+				spot.y = viewer.y
+				if (not in_view or seen.call(spot, false)) and clear(spot, taken) and (not stands.is_valid() or bool(stands.call(spot))):
+					return spot
 	return first
 
 ## Where a keeper stands at one of the room's pieces its role belongs at (`anchor`: {at, front, reach}, as

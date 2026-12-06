@@ -169,7 +169,7 @@ func main(arguments: PackedStringArray) -> Dictionary:
 		return failure("geo does not know the command %s.\n%s" % [" ".join(words), USAGE_TEXT])
 	var stack: Dictionary = stack_for(arguments)
 	if command != "undo" or not map_arg.is_empty():
-		if map_arg.is_empty() or not FileAccess.file_exists(map_arg):
+		if map_arg.is_empty() or not MapSeed.is_seed(map_arg):
 			return failure("geo %s needs --map=<the MMapper XML map>%s" % [command, "" if map_arg.is_empty() else "; not found: " + map_arg])
 		if command == "render":
 			# The capture loads the map itself, in its own process.
@@ -180,7 +180,7 @@ func main(arguments: PackedStringArray) -> Dictionary:
 			# Only the catalogue: the files are read as they are, old keys and all, not laid out.
 			var started: int = Time.get_ticks_msec()
 			var map := MapCatalogue.new()
-			if not map.load_xml(map_arg):
+			if not map.load_map(map_arg):
 				return failure(map.error)
 			catalogue = map
 			map_path = map_arg
@@ -350,7 +350,7 @@ func query_room(word: String) -> Dictionary:
 	var spaces: Array = []
 	for id: StringName in SpaceNesting.fronts_from(layout, room):
 		spaces.append(str(id))
-	return {"key": key, "ids": {"mume": server if not server.is_empty() else null, "map": room, "fp": key if key.begins_with("fp:") else null},
+	return {"key": key, "ids": {"mume": server if not server.is_empty() else null, "map": room, "mm": key if key.begins_with(MapCatalogue.LINEAGE_PREFIX) else null},
 		"name": str(catalogue.rooms[room]["name"]), "area": MapMeasures.room_area(catalogue, room), "mmapper_cell": cell_json(layout.mmapper_cell(room)),
 		"frame": str(layout.frame_of(room)), "chain": chain, "at": cell_json(layout.cell_of(room)), "size": [layout.size_of(room).x, layout.size_of(room).y],
 		"scale": snappedf(scale, 0.0001), "elevation": {"value": snappedf(layout.ground.raise_of(room), 0.01), "origin": record.get("origin") if record.has("origin") else null},
@@ -364,7 +364,7 @@ func exits_of(room: String) -> Array:
 	var layout: MapLayout = catalogue.layout
 	var found: Array = []
 	for direction: String in MapMeasures.DIRECTIONS:
-		for other: String in catalogue.targets(room, direction):
+		for other: String in ExitRule.of_room(catalogue.rooms, room, direction):
 			var exit: Dictionary = {"dir": direction, "to": SpaceNesting.key_of(layout, other), "to_at": cell_json(layout.cell_of(other)), "beside": false, "jump": 0}
 			var cell: Vector3i = layout.cell_of(room)
 			var there: Vector3i = layout.cell_of(other)
@@ -635,7 +635,7 @@ func jumps_among(layout: MapLayout, members: Array[String]) -> int:
 			var side: int = Grid.SIDES.find(direction)
 			if side < 0 and direction != "up" and direction != "down":
 				continue
-			for target: String in catalogue.targets(id, direction):
+			for target: String in ExitRule.of_room(catalogue.rooms, id, direction):
 				if target == id or not inside.has(target) or layout.deathtrap(target) or layout.frame_of(target) != layout.frame_of(id):
 					continue
 				if side >= 0:
@@ -835,7 +835,7 @@ func verify(areas: PackedStringArray = PackedStringArray()) -> Dictionary:
 # rewritten wherever a file holds one: the rooms section; a space's rooms, add, remove, seed and anchor; and a
 # space's own id and the frame of a room's position or size, where they embed a room's key. A map id is read as
 # the room with that id in the map named, which must be the export the file was written against; an entry that
-# recorded its `server_id` is keyed by that id; `local:<hash>:<map id>` only against the export with that hash.
+# recorded its `server_id` is keyed by that id; `mm:<map id>` as that room within the map's lineage.
 # A key the map cannot resolve is kept and said. Two keys that come to name one room are merged as the game
 # merges them (MapOverlay.bind_rooms()). A file that needs nothing is not written; one that does is written whole
 # in the editor's layout and read back through the overlay's own checks before it replaces the file.
@@ -1008,23 +1008,18 @@ static func rekey_text(text: String, map: MapCatalogue) -> Dictionary:
 static func room_key(key: String, map: MapCatalogue, recorded: String = "") -> Dictionary:
 	if key.begins_with(OverlayKeys.SERVER_PREFIX):
 		return {"key": key, "note": ""}
-	if key.begins_with(MapCatalogue.FINGERPRINT_PREFIX):
-		return {"key": key, "note": "" if not map.room_of_key(key).is_empty() else "not in this map"}
 	var id: String = key
-	if key.begins_with(MapCatalogue.LOCAL_PREFIX):
+	if SpaceIds.stored_key(key):
 		id = map.room_of_key(key)
 		if id.is_empty():
-			return {"key": key, "note": "made against another export, or not in this map"}
+			return {"key": key, "note": "names no room here: not in this map, another lineage, or an old key form (FIX.915)"}
 	elif not key.is_valid_int():
 		return {"key": key, "note": ""}
 	if not recorded.is_empty():
 		return {"key": OverlayKeys.SERVER_PREFIX + recorded, "note": ""}
 	if not map.rooms.has(id):
 		return {"key": key, "note": "not in this map"}
-	var server: String = str(map.rooms[id].get("server_id", ""))
-	if not server.is_empty():
-		return {"key": OverlayKeys.SERVER_PREFIX + server, "note": ""}
-	return {"key": map.fingerprint_key(id), "note": ""}
+	return {"key": map.stable_key(id), "note": ""}
 
 ## One room key of a space's lists, anchor or seed, rewritten, with the change counted under `what`.
 static func member_key(value: Variant, map: MapCatalogue, where: String, changes: Array, kept: Array, counts: Dictionary, what: String) -> Variant:
@@ -1039,18 +1034,18 @@ static func member_key(value: Variant, map: MapCatalogue, where: String, changes
 	return rekeyed["key"]
 
 ## A space's id, or a frame, with the room keys it embeds rewritten (MapOverlay.map_space_id()): a room
-## without a MUME id by its fingerprint. A map id of a room with a MUME id is left, and said.
+## without a MUME id by its map id (`mm:`; an old `fp:` read and rewritten so). A map id of a room with a MUME id is left, and said.
 static func space_id(id: String, map: MapCatalogue, kept: Array, where: String) -> String:
 	return SpaceIds.map_space_id(id, func(part: String) -> String:
-		if not (part.is_valid_int() or part.begins_with(MapCatalogue.LOCAL_PREFIX)):
+		if not (part.is_valid_int() or SpaceIds.stored_key(part)):
 			return part
 		var room: String = part if part.is_valid_int() else map.room_of_key(part)
 		if room.is_empty() or not map.rooms.has(room):
-			if part.begins_with(MapCatalogue.LOCAL_PREFIX) or not room.is_empty():
+			if SpaceIds.stored_key(part) or not room.is_empty():
 				kept.append("%s: %s, not in this map" % [where, part])
 			return part
-		var stored: String = map.fingerprint_key(room)
-		if stored.is_empty():
+		var stored: String = map.stable_key(room)
+		if stored.begins_with(OverlayKeys.SERVER_PREFIX):
 			kept.append("%s: %s names a room with a MUME id by its map id" % [where, part])
 			return part
 		return stored)

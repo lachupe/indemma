@@ -29,12 +29,22 @@ def record(direction, kind, at=(0.0, 3.5), placed_by="shell", **flags):
                  "shell_rule": placed_by == "shell", "ground": False, "arrow": False}, **shape, **flags)
 
 
-def cave(direction="down", kind="hole", hidden=False):
-    r = R.Room("1", "Cavern", "CAVERN", 9.5, 9.5, 1.0, 1.0, 0, 0.0, "", "natural", True)
-    far = R.Room("2", "Cavern", "CAVERN", 9.5, 10.5, 1.0, 1.0, -1 if direction == "down" else 1, 0.0, "", "natural", True)
+def cave_of(spots):
+    """Shell rooms "1", "3" and "4" on storey 0 holding `spots`."""
+    rooms = {k: R.Room(k, "Cavern", "CAVERN", 9.5, 9.5, 1.0, 1.0, 0, 0.0, "", "natural", True) for k in ("1", "3", "4")}
+    p = R.Place("test", rooms)
+    p.way_spots = spots
+    return p
+
+
+def cave(direction="down", kind="hole", hidden=False, dims=(1.0, 1.0), at=(0.0, 3.5), scale=1.0, placed_by="shell"):
+    """A shell room "1" (`dims` cells wide and deep, its middle at cell 10, 10) with one way going `direction` to room "2"."""
+    r = R.Room("1", "Cavern", "CAVERN", 10.0 - dims[0] / 2.0, 10.0 - dims[1] / 2.0, dims[0], dims[1], 0, 0.0, "", "natural", True,
+               scale=scale)
+    far = R.Room("2", "Cavern", "CAVERN", 9.5, 10.5 + dims[1] / 2.0, 1.0, 1.0, -1 if direction == "down" else 1, 0.0, "", "natural", True)
     p = R.Place("test", {"1": r, "2": far})
     p.vertical.append(("1", direction, "2", kind))
-    R.spot_ways(p, {"schema": 1, "ends": {"1": {direction: record(direction, kind)}}}, {("1", direction)} if hidden else set())
+    R.spot_ways(p, {"schema": 1, "ends": {"1": {direction: record(direction, kind, at=at, placed_by=placed_by)}}}, {("1", direction)} if hidden else set())
     return p
 
 
@@ -88,9 +98,8 @@ class Cut(unittest.TestCase):
         f = StoreyField(p, 0)
         parts = mesh.build(f)
         a = p.way_spots[("1", "down")]
-        cx, cy = p.rooms["1"].centre
-        e, n = middle(ways.hole_box(a))
-        x, z = cx + e, -(cy + n)
+        e, n = middle(ways.hole_box(a, p.rooms["1"]))
+        x, z = e, -n
         # lift the floor over the arrow as a rolling shell does, so the test holds whatever the noise gives there
         v, nn, tri = parts["floor"]
         v = v.copy()
@@ -105,12 +114,11 @@ class Cut(unittest.TestCase):
         p = cave()
         f = StoreyField(p, 0)
         a = p.way_spots[("1", "down")]
-        cx, cy = p.rooms["1"].centre
-        e, n = middle(ways.hole_box(a))
+        e, n = middle(ways.hole_box(a, p.rooms["1"]))
         parts = step.storey_parts(f, p, 0)
-        self.assertIsNone(ground_over(parts, cx + e, -(cy + n)))
+        self.assertIsNone(ground_over(parts, e, -n))
         p.way_spots[("1", "down")]["hidden"] = True
-        self.assertIsNotNone(ground_over(step.storey_parts(StoreyField(p, 0), p, 0), cx + e, -(cy + n)))
+        self.assertIsNotNone(ground_over(step.storey_parts(StoreyField(p, 0), p, 0), e, -n))
 
     def test_a_way_on_another_storey_or_a_way_up_cuts_no_shaft_down(self):
         p = cave("up", "ladder")
@@ -124,13 +132,12 @@ class Cut(unittest.TestCase):
         for kind in ("ladder", "stairs"):
             p = cave("up", kind)
             f = StoreyField(p, 0)
-            cx, cy = p.rooms["1"].centre
             parts = step.storey_parts(f, p, 0)
-            e, n = p.way_spots[("1", "up")]["at"]
-            self.assertIsNone(ceiling_over(parts, cx + e, -(cy + n)), kind)
-            self.assertIsNotNone(ground_over(parts, cx + e, -(cy + n)), kind)       # the floor stays
+            e, n = p.rooms["1"].way_frame.in_plan(p.way_spots[("1", "up")]["at"])
+            self.assertIsNone(ceiling_over(parts, e, -n), kind)
+            self.assertIsNotNone(ground_over(parts, e, -n), kind)       # the floor stays
             whole = mesh.build(StoreyField(cave("up", kind), 0))
-            self.assertIsNotNone(ceiling_over(whole, cx + e, -(cy + n)), kind)       # and without the cut the rock is over it
+            self.assertIsNotNone(ceiling_over(whole, e, -n), kind)       # and without the cut the rock is over it
 
     def test_a_way_ups_lining_stands_in_no_part_the_map_view_draws(self):
         """The map camera draws floor, walls, rim, cap and bed: nothing of them stands over the cap round a way up's lining (a half cylinder
@@ -139,11 +146,10 @@ class Cut(unittest.TestCase):
         f = StoreyField(p, 0)
         parts = step.storey_parts(f, p, 0)
         self.assertIn("walls_high", parts)
-        cx, cy = p.rooms["1"].centre
-        e, n = p.way_spots[("1", "up")]["at"]
-        near = lambda v: (np.hypot(v[:, 0] - (cx + e), v[:, 2] + (cy + n)) < 3.0)
+        e, n = p.rooms["1"].way_frame.in_plan(p.way_spots[("1", "up")]["at"])
+        near = lambda v: (np.hypot(v[:, 0] - (e), v[:, 2] + n) < 3.0)
         cv = parts["cap"][0]
-        wide = np.hypot(cv[:, 0] - (cx + e), cv[:, 2] + (cy + n)) < 8.0
+        wide = np.hypot(cv[:, 0] - (e), cv[:, 2] + n) < 8.0
         cap_top = float(cv[wide, 1].max())      # the cap round the opening (it is cut over it)
         for name in ("floor", "walls", "rim", "cap", "bed"):
             if name in parts:
@@ -159,14 +165,13 @@ class Cut(unittest.TestCase):
         for direction in ("up", "down"):
             p = cave(direction, "ladder")
             parts = step.storey_parts(StoreyField(p, 0), p, 0)
-            cx, cy = p.rooms["1"].centre
-            e, n = p.way_spots[("1", direction)]["at"]
+            e, n = p.rooms["1"].way_frame.in_plan(p.way_spots[("1", direction)]["at"])
             cv = parts["cap"][0]
-            cap_top = float(cv[np.hypot(cv[:, 0] - (cx + e), cv[:, 2] + (cy + n)) < 8.0, 1].max())
+            cap_top = float(cv[np.hypot(cv[:, 0] - (e), cv[:, 2] + n) < 8.0, 1].max())
             drawn = 0
             for batch, (v, _n, tri) in packing.one_block(parts).items():
                 middle = v[tri].mean(axis=1)
-                near = np.hypot(middle[:, 0] - (cx + e), middle[:, 2] + (cy + n)) < 3.0
+                near = np.hypot(middle[:, 0] - (e), middle[:, 2] + n) < 3.0
                 over = near & (middle[:, 1] > cap_top + 0.1)
                 if batch not in packing.INSIDE_ONLY:
                     self.assertFalse(over.any(), "%s: batch %d draws %d triangles over the cap" % (direction, batch, int(over.sum())))
@@ -189,7 +194,6 @@ class Cut(unittest.TestCase):
             self.assertIn("lid", parts, direction)
             v, n, _tri = parts["lid"]
             self.assertGreater(float(n[:, 1].mean()) * (1 if direction == "down" else -1), 0.9, direction + ": the lid faces the room")
-            cx, cy = p.rooms["1"].centre
             box = (ways.shaft_boxes if direction == "down" else ways.up_boxes)(p, 0)[0][1]
             mx, my = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
             lv, lt = ways.lining(StoreyField(p, 0), box, direction)["walls"]
@@ -199,17 +203,15 @@ class Cut(unittest.TestCase):
 
     def test_a_hidden_way_up_leaves_the_ceiling_whole(self):
         p = cave("up", "ladder", hidden=True)
-        cx, cy = p.rooms["1"].centre
-        e, n = p.way_spots[("1", "up")]["at"]
-        self.assertIsNotNone(ceiling_over(step.storey_parts(StoreyField(p, 0), p, 0), cx + e, -(cy + n)))
+        e, n = p.rooms["1"].way_frame.in_plan(p.way_spots[("1", "up")]["at"])
+        self.assertIsNotNone(ceiling_over(step.storey_parts(StoreyField(p, 0), p, 0), e, -n))
 
     def test_a_way_down_is_cut_as_before_and_leaves_the_ceiling_whole(self):
         p = cave()
-        cx, cy = p.rooms["1"].centre
-        e, n = middle(ways.hole_box(p.way_spots[("1", "down")]))
+        e, n = middle(ways.hole_box(p.way_spots[("1", "down")], p.rooms["1"]))
         parts = step.storey_parts(StoreyField(p, 0), p, 0)
-        self.assertIsNone(ground_over(parts, cx + e, -(cy + n)))
-        self.assertIsNotNone(ceiling_over(parts, cx + e, -(cy + n)))
+        self.assertIsNone(ground_over(parts, e, -n))
+        self.assertIsNotNone(ceiling_over(parts, e, -n))
 
     def test_a_way_up_stood_in_off_the_wall_is_written_where_it_was_cut(self):
         p = cave("up", "stairs")
@@ -222,19 +224,25 @@ class Cut(unittest.TestCase):
         self.assertEqual(tuple(a["at"]), again)       # seated once
 
     def test_the_shell_places_no_way_and_writes_back_what_it_cut_and_seated(self):
-        """FIX.795: the shell cuts the ways its rock's rule placed (placed_by "shell"), seats every other way up of its rooms without a cut,
-        leaves a way over the ground and an arrow alone; set_shell() writes the seated spot and `shell_cut` back into the records."""
+        """FIX.795, FIX.931: the shell cuts the ways its rock's rule placed (placed_by "shell"), holds every other way up or down of its rooms
+        without a cut, leaves a way over the ground and an arrow alone; set_shell() writes the seated spot and `shell_cut` back."""
         from bake import way_records
         doc = {"schema": 1, "ends": {"1": {"up": record("up", "stairs", placed_by="hand"), "down": record("down", "hole")},
-                                     "3": {"up": record("up", "ladder", ground=True)}}}
-        spots = way_records.shell_spots(doc, ["1", "3"], set())
-        self.assertEqual(set(spots), {("1", "up"), ("1", "down")})
+                                     "3": {"up": record("up", "ladder", ground=True), "down": record("down", "hole", placed_by="default")},
+                                     "4": {"down": record("down", "hole", placed_by="linked")}}}
+        spots = way_records.shell_spots(doc, ["1", "3", "4"], set())
+        self.assertEqual(set(spots), {("1", "up"), ("1", "down"), ("3", "down"), ("4", "down")})
         self.assertTrue(spots[("1", "up")]["seat_only"])
         self.assertFalse(spots[("1", "down")]["seat_only"])
+        self.assertTrue(spots[("3", "down")]["seat_only"])
+        self.assertFalse(spots[("3", "down")]["linked"])
+        self.assertTrue(spots[("4", "down")]["linked"])
+        self.assertEqual(ways.shaft_boxes(cave_of(spots), 0), [("1", ways.hole_box(spots[("1", "down")], cave_of(spots).rooms["1"]))])
         spots[("1", "up")]["at"] = (1.0, 2.0)
         way_records.set_shell(doc, spots)
         self.assertEqual(doc["ends"]["1"]["up"]["at"], [1.0, 2.0])
         self.assertNotIn("shell_cut", doc["ends"]["1"]["up"])
+        self.assertNotIn("shell_cut", doc["ends"]["3"]["down"])
         self.assertTrue(doc["ends"]["1"]["down"]["shell_cut"])
 
     def test_a_linked_way_down_follows_the_way_up_seated_under_it(self):
@@ -247,6 +255,101 @@ class Cut(unittest.TestCase):
         R.spot_ways(p, doc, set())
         ways.seat_ups(StoreyField(p, -1), p, -1)
         self.assertEqual(p.way_spots[("1", "down")]["at"], p.way_spots[("2", "up")]["at"])
+
+
+class SeatKeepsInRoom(unittest.TestCase):
+    """FIX.942: a way stands inside its own room. The seat follows the hollow where it deepens, and the lean its support's normal; neither
+    carries the way past its room's line (98609's climb was seated 8.45 north of its middle, half a cell is 8.0)."""
+
+    def test_a_hollow_deepening_past_the_room_does_not_draw_the_way_out(self):
+        for dims in ((1.0, 1.0), (2.0, 1.0)):
+            p = cave("up", "climb", dims=dims, at=(0.0, 7.0))
+            r = p.rooms["1"]
+            edge = r.way_frame.in_plan((0.0, 8.0))[1]
+
+            def f(x, y, edge=edge):
+                return (edge + 6.0) - y
+
+            ways.seat_ups(f, p, 0)
+            at = p.way_spots[("1", "up")]["at"]
+            margin = min(SIZE["climb"]) / 2.0
+            self.assertLessEqual(abs(at[1]) * dims[1], 8.0 * dims[1] - margin + 1e-6, (dims, at))
+
+    def test_a_way_in_the_hollow_is_seated_as_before(self):
+        p = cave("up", "climb", at=(0.0, 0.0))
+        ways.seat_ups(lambda x, y: x * 0.0 - 5.0, p, 0)
+        self.assertEqual(tuple(p.way_spots[("1", "up")]["at"]), (0.0, 0.0))
+
+
+class HollowReachesArrows(unittest.TestCase):
+    """FIX.931 slices 5 and 6: the hollow reaches every way's arrow, up or down, hidden or not, placed by any rule, far enough that neither
+    the rock nor its rim stands over it (ways.arrow_boxes(), StoreyField.arrows). No part is cut round an arrow afterwards."""
+
+    def arrow_field(self, p, direction, at):
+        from bake import way_records
+        x, y = way_records.arrow_spot(p.way_spots[("1", direction)], p.rooms["1"].way_frame)
+        return [float(StoreyField(p, 0)(np.array([x + dx]), np.array([y + dy]))[0])
+                for dx, dy in ((0.0, 0.0), (at, 0.0), (-at, 0.0), (0.0, at), (0.0, -at))]
+
+    def test_an_arrow_past_the_hollows_edge_stands_clear_in_the_hollow(self):
+        for direction, kind, placed_by, hidden in (("up", "climb", "shell", False), ("down", "hole", "shell", False),
+                                                   ("down", "hole", "linked", False), ("up", "hole", "default", True)):
+            for at, off in (((0.0, 7.0), (0.0, 0.65)), ((6.5, 6.5), (1.2, 1.2))):
+                p = cave(direction, kind, hidden=hidden, at=at, placed_by=placed_by)
+                p.way_spots[("1", direction)]["arrow_off"] = list(off)
+                field = self.arrow_field(p, direction, ways.ARROW_HOLLOW - 0.5)
+                self.assertTrue(all(d < 0.0 for d in field), (direction, kind, placed_by, hidden, at, field))
+
+    def test_a_way_on_another_storey_reaches_no_arrow(self):
+        self.assertEqual(ways.arrow_boxes(cave("up", "climb"), 1), [])
+
+
+class RoomFrame(unittest.TestCase):
+    """FIX.905: a record's `at` is in its room's own frame, which the game draws stretched over the room's rectangle (RectIndex.size_basis()),
+    the way's shape turned back about its spot to the room's scale (LocalSpaceRoot.unstretch_by()). The shell reads and writes it through
+    bake/way_records.py RoomFrame only (104839, two cells wide: its opening was cut 4.1 off the rope the game drew)."""
+
+    def test_a_spot_is_stretched_with_the_room_both_ways_and_back(self):
+        from bake.way_records import RoomFrame
+        for dims, at, plan in (((2.0, 1.0), (4.1, -3.0), (108.2, 47.0)), ((1.0, 2.0), (4.1, -3.0), (104.1, 44.0))):
+            frame = RoomFrame((100.0, 50.0), dims)
+            self.assertEqual(tuple(round(v, 6) for v in frame.in_plan(at)), plan, dims)
+            self.assertEqual(tuple(round(v, 6) for v in frame.from_plan(plan)), at, dims)
+            self.assertEqual(tuple(round(v, 6) for v in frame.from_plan(frame.in_plan((-2.5, 7.25)))), (-2.5, 7.25), dims)
+
+    def test_a_shape_keeps_its_own_size_at_the_rooms_scale(self):
+        """The footprint and opening are offsets of the way's own shape: never stretched with the room, drawn at its scale."""
+        from bake.way_records import RoomFrame, hole_box
+        a = {"at": (1.0, -1.0), "opening_off": [-1.0, -2.0, 3.0, 1.0]}
+        self.assertEqual(hole_box(a, RoomFrame((0.0, 0.0), (2.0, 1.0))), (1.0, -3.0, 5.0, 0.0))
+        self.assertEqual(hole_box(a, RoomFrame((0.0, 0.0), (1.0, 2.0))), (0.0, -4.0, 4.0, -1.0))
+        self.assertEqual(hole_box(a, RoomFrame((0.0, 0.0), (0.5, 0.5), 0.5)), (0.0, -1.5, 2.0, 0.0))
+
+    def test_the_shell_cuts_a_way_where_the_game_draws_it_in_a_room_wider_or_deeper_than_a_cell(self):
+        for dims in ((2.0, 1.0), (1.0, 2.0)):
+            for direction, kind, boxes in (("up", "ladder", ways.up_boxes), ("down", "hole", ways.shaft_boxes)):
+                p = cave(direction, kind, dims=dims, at=(4.1, -3.0))
+                r = p.rooms["1"]
+                [(_k, box)] = boxes(p, 0)
+                hx, hy = SIZE[kind][0] / 2.0, SIZE[kind][1] / 2.0
+                want = (r.centre[0] + 4.1 * dims[0], r.centre[1] - 3.0 * dims[1])
+                self.assertAlmostEqual(middle(box)[0], want[0], 6, (dims, direction))
+                self.assertAlmostEqual(middle(box)[1], want[1], 6, (dims, direction))
+                self.assertAlmostEqual(box[2] - box[0], 2.0 * hx, 6, (dims, direction, "its own width"))
+                self.assertAlmostEqual(box[3] - box[1], 2.0 * hy, 6, (dims, direction, "its own depth"))
+
+    def test_a_seated_way_is_written_back_in_the_rooms_frame_where_it_was_cut(self):
+        """seat_ups() moves a way up in plan; the spot written back, read the game's way, stands at the middle of the opening it cut."""
+        for dims in ((2.0, 1.0), (1.0, 2.0)):
+            p = cave("up", "stairs", dims=dims, at=(6.0, 6.5))     # in the corner: the seat stands it in off the wall
+            parts = step.storey_parts(StoreyField(p, 0), p, 0)
+            self.assertTrue(parts)
+            a = p.way_spots[("1", "up")]
+            [(_k, box)] = ways.up_boxes(p, 0)
+            spot = p.rooms["1"].way_frame.in_plan(ways.seated(p)[("1", "up")]["at"])
+            self.assertAlmostEqual(spot[0], middle(box)[0], 1, dims)
+            self.assertAlmostEqual(spot[1], middle(box)[1], 1, dims)
+            self.assertTrue(a["seated"])
 
 
 if __name__ == "__main__":
@@ -262,16 +365,32 @@ class WaysStandLevel(unittest.TestCase):
             r = p.rooms["1"]
             f = StoreyField(p, 0)
             a = p.way_spots[("1", direction)]
-            b = ways.hole_box(a) if direction == "down" else ways.piece_box("up", a)
+            x0, y0, x1, y1 = ways.hole_box(a, r) if direction == "down" else ways.piece_box("up", a, r)
             grow = 1.0      # a stair's foot lands just past its footprint (109529): level a unit round it too
-            X, Y = np.meshgrid(np.linspace(r.centre[0] + b[0] - grow, r.centre[0] + b[2] + grow, 9),
-                               np.linspace(r.centre[1] + b[1] - grow, r.centre[1] + b[3] + grow, 9))
-            x0, y0, x1, y1 = r.centre[0] + b[0], r.centre[1] + b[1], r.centre[0] + b[2], r.centre[1] + b[3]
+            X, Y = np.meshgrid(np.linspace(x0 - grow, x1 + grow, 9), np.linspace(y0 - grow, y1 + grow, 9))
             past = np.hypot(np.maximum(np.maximum(x0 - X, X - x1), 0.0), np.maximum(np.maximum(y0 - Y, Y - y1), 0.0))
             inside = (f(X, Y) < 0.0) & (past <= grow)
             ground = (mesh.floor_field(f, X, Y, f(X, Y), mesh.SEED) - r.floor)[inside]
             self.assertLess(float(np.ptp(ground)), 0.02, (direction, kind, hidden))
             self.assertLess(float(ground.max()), mesh.FLOOR_OVER + 0.02, (direction, kind, hidden))
+
+    def test_a_way_at_a_side_stands_at_its_own_rooms_floor(self):
+        """FIX.931: the storey's floors blend between rooms (heights()), inside a room too: a way at the side of a sloping cave's room stood on
+        the blend, 1.03 over its floor at 60833, its arrow under the ground. Over its footprint the ground is its own room's floor; a way up
+        the shell only seats (`seat_only`, placed by another rule) too: 56 arrows stood 0.1 to 0.9 under its rolled ground."""
+        for direction, kind, placed_by in (("down", "hole", "shell"), ("up", "climb", "shell"), ("up", "ladder", "default")):
+            p = cave(direction, kind, at=(6.5, 0.0), placed_by=placed_by)
+            high = R.Room("3", "Cavern", "CAVERN", 10.5, 9.5, 1.0, 1.0, 0, 1.5, "", "natural", True)    # east of 1, a storey's slope higher
+            p.rooms["3"] = high
+            r = p.rooms["1"]
+            f = StoreyField(p, 0)
+            a = p.way_spots[("1", direction)]
+            x0, y0, x1, y1 = ways.hole_box(a, r) if direction == "down" else ways.piece_box("up", a, r)
+            X, Y = np.meshgrid(np.linspace(x0, x1, 7), np.linspace(y0, y1, 7))
+            inside = f(X, Y) < 0.0
+            self.assertTrue(inside.any(), direction)
+            ground = (mesh.floor_field(f, X, Y, f(X, Y), mesh.SEED) - r.floor)[inside]
+            self.assertLess(float(np.abs(ground - mesh.FLOOR_OVER).max()), 0.02, (direction, kind, float(ground.max())))
 
     def test_the_ground_lies_level_at_every_door_threshold_hidden_too(self):
         """FIX.764 (ceilings_smoke): a door's leaf stands at its threshold; at a hidden door, no walking line, the ground rose to the

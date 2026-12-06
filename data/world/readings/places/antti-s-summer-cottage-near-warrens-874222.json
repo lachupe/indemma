@@ -2,14 +2,14 @@
  "prompt": "pr-1",
  "place": "antti-s-summer-cottage-near-warrens-874222",
  "space": "space:antti-s-summer-cottage-near-warrens",
- "bundle_hash": "e0611820b60e",
+ "bundle_hash": "9a1771dc8290",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "Not a place of Middle-earth but MUME's out-of-character staff quarter: a garden of the Ainur with board rooms round it, orc and troll halls and guild board rooms below it (the board hub 'General' and the guild market they open on are another space's now), and a string of zone-board rooms that wander from a hill in Rohan through Mirkwood down to Antti's lakeside cottage, a sauna, a beach and joke rooms. A walker goes from board room to board room through plain exits, ups and downs with no shared geography; several pieces (Staer's lab, the Paris terrace, the quest meadow, Barad-dur) hang off outside rooms alone.",
  "kind": "staff rooms",
  "rooms": [
   {
-   "key": "fp:02a738cf983e",
+   "key": "mm:113250",
    "name": "Presidential Palace of Peru",
    "setting": "outdoor_level",
    "made": "built",
@@ -99,7 +99,7 @@
    "quote": "A small hill rises in the green plains"
   },
   {
-   "key": "fp:811b43841e7b",
+   "key": "mm:113233",
    "name": "Central Anduin",
    "setting": "indoors",
    "made": "built",
@@ -162,7 +162,7 @@
    "quote": "this fire-lit forest glen"
   },
   {
-   "key": "fp:bdcadf11335e",
+   "key": "mm:113243",
    "name": "Staer's Private Lab",
    "setting": "under_rock",
    "made": "hewn",
@@ -189,7 +189,7 @@
    "quote": "springs into the sky, flickering with fire"
   },
   {
-   "key": "fp:fcdb64a28dcd",
+   "key": "mm:113248",
    "name": "Sauna",
    "setting": "indoors",
    "made": "built",
@@ -207,7 +207,7 @@
    "quote": "Cool wisps of fresh air sweep calmly"
   },
   {
-   "key": "fp:f7f52b6404ff",
+   "key": "mm:113249",
    "name": "Humala's place of Pleasure",
    "setting": "under_rock",
    "made": "natural",
@@ -270,7 +270,7 @@
    "quote": "In the middle of the room"
   },
   {
-   "key": "fp:edb125a422d2",
+   "key": "mm:113262",
    "name": "Jail",
    "setting": "indoors",
    "made": "built",
@@ -279,7 +279,7 @@
    "quote": ""
   },
   {
-   "key": "fp:44b049aa52a6",
+   "key": "mm:113265",
    "name": "Tales",
    "setting": "indoors",
    "made": "built",
@@ -297,7 +297,7 @@
    "quote": "Sur cette terasse inondee de soleil"
   },
   {
-   "key": "fp:bb42ede7c050",
+   "key": "mm:113273",
    "name": "Classes Circle (Mages)",
    "setting": "indoors",
    "made": "built",
@@ -306,7 +306,7 @@
    "quote": ""
   },
   {
-   "key": "fp:8d50a7000be2",
+   "key": "mm:113274",
    "name": "Classes Circle (Thieves)",
    "setting": "indoors",
    "made": "built",
@@ -315,7 +315,7 @@
    "quote": ""
   },
   {
-   "key": "fp:995d2afcd012",
+   "key": "mm:113275",
    "name": "Tharbad Thieves",
    "setting": "indoors",
    "made": "built",
@@ -324,7 +324,7 @@
    "quote": ""
   },
   {
-   "key": "fp:0cc7e93bd76e",
+   "key": "mm:113276",
    "name": "Classes Circle (Warriors)",
    "setting": "indoors",
    "made": "built",
@@ -333,7 +333,7 @@
    "quote": ""
   },
   {
-   "key": "fp:5d9d40fa1bc4",
+   "key": "mm:113277",
    "name": "Classes Circle (Clerics)",
    "setting": "indoors",
    "made": "built",
@@ -351,7 +351,7 @@
    "quote": "There is a large, oaken table on this green meadow"
   },
   {
-   "key": "fp:f79c13e2a25f",
+   "key": "mm:119336",
    "name": "Antti's Summer Cottage near Warrens",
    "setting": "outdoor_level",
    "made": "natural",
@@ -395,7 +395,7 @@
    "quote": "map:mm"
   },
   {
-   "from": "fp:f79c13e2a25f",
+   "from": "mm:119336",
    "exit": "up",
    "to": "mume:13700818",
    "run": "along",
@@ -419,7 +419,7 @@
   {
    "from": "mume:12570883",
    "exit": "down",
-   "to": "fp:fcdb64a28dcd",
+   "to": "mm:113248",
    "run": "along",
    "bearing": "south",
    "bearing_by": "map",
@@ -428,9 +428,9 @@
    "quote": ""
   },
   {
-   "from": "fp:fcdb64a28dcd",
+   "from": "mm:113248",
    "exit": "up",
-   "to": "fp:f7f52b6404ff",
+   "to": "mm:113249",
    "run": "over",
    "bearing": "",
    "bearing_by": "",
@@ -510,7 +510,7 @@
    "what": "a one-way way out of the forest"
   },
   {
-   "room": "fp:bdcadf11335e",
+   "room": "mm:113243",
    "exit": "west",
    "to": "Staer's Big Bowl of Porridge",
    "what": "a door out of the lab"
@@ -540,7 +540,7 @@
    "what": "a way off the meadow into the hall"
   },
   {
-   "room": "fp:02a738cf983e",
+   "room": "mm:113250",
    "exit": "",
    "to": "Marte's Bed Room",
    "what": "a one-way way in from a bedroom hall"
@@ -564,25 +564,25 @@
    "what": "a way out to the General board room"
   },
   {
-   "room": "fp:bb42ede7c050",
+   "room": "mm:113273",
    "exit": "north",
    "to": "Bear Market",
    "what": "a way out to the Bear Market"
   },
   {
-   "room": "fp:8d50a7000be2",
+   "room": "mm:113274",
    "exit": "east",
    "to": "Bear Market",
    "what": "a way out to the Bear Market"
   },
   {
-   "room": "fp:0cc7e93bd76e",
+   "room": "mm:113276",
    "exit": "west",
    "to": "Bear Market",
    "what": "a way out to the Bear Market"
   },
   {
-   "room": "fp:5d9d40fa1bc4",
+   "room": "mm:113277",
    "exit": "south",
    "to": "Bear Market",
    "what": "a way out to the Bear Market"

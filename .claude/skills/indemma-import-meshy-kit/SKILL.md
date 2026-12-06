@@ -21,7 +21,8 @@ meshy` prints it on this machine; never write a machine's path into a catalogue;
 3. Ask the user before `tools/meshy_kit/preview.sh <scratch>/split` (it renders, off-screen); look at the numbered
    pictures (crop and zoom them with PIL rather than rendering again). Add `--merge`/`--drop` where items came apart
    or stuck together, and split again.
-4. Write `data/props/meshy_kits/<kit>.json`: every item's `name`, `piece`, `what` (mark guesses), the `assign`
+4. Write `data/props/meshy_kits/<kit>.json`: every item's `name` (after the place or kit slot it was made for, as the
+   request row names it: `Rivendell_Roof_Gable_End`, so the file still says its target once it is installed), `piece`, `what` (mark guesses), the `assign`
    of kinds in `data/props/rules.json` it should draw (look at the kinds first: `place`, `footprint`, `length`, the
    current pieces and appearances), its `culture`, the `provenance` entry, and `"source_file": {"path": "kits/<kit>/kit.glb", "name": "kit.glb"}`
    (relative to the store); then `tools/meshy_kit/stamp_sources.py data/props/meshy_kits/<kit>.json` adds its md5,

@@ -24,6 +24,8 @@ signal said(words: String)
 signal renderer_chosen(choice: String)
 ## The shadows row, or a preset: the sun casts shadows or not, from now on.
 signal shadows_chosen(on: bool)
+## The shadow cascades row, or a preset: the sun's shadow split into `count`, from now on.
+signal cascades_chosen(count: int)
 ## A Lighting row (FEAT.373) changed: the rows as stored now are to be drawn (MapLighting.refresh_lighting()).
 signal lighting_chosen()
 
@@ -31,12 +33,13 @@ const NOTE_RENDERER: String = "Applies on restart"
 ## No note for a row that applies at once (the 2026-12-03 picture verdict: "Applies at once" under five rows was noise):
 ## every setting applies at once unless its note says when it does (SettingsWindow).
 const NOTE_AT_ONCE: String = ""
-const NOTE_PRESET: String = "Sets scale, frame cap, shadows, props, trees, land detail and sky clouds at once"
+const NOTE_PRESET: String = "Sets scale, frame cap, shadows and their cascades, props, trees, land detail and sky clouds at once"
 const NOTE_SCALE: String = "Lower is faster and softer"
 const NOTE_TEXTURES: String = "Sharper buildings and things; applies on restart"
 ## Character textures (FEAT.102): player-race bodies only; mobs stay at 1024 px, big ones 2048 at most.
 const NOTE_CHARACTERS: String = "Sharper player characters; applies on restart"
 const NOTE_CHARACTERS_WEB: String = "This renderer always draws Low"
+const NOTE_DYNAMIC_SCALE: String = "Lowers the render scale when the graphics card falls behind; the render scale is the most"
 const NOTE_FULL_TEXTURES: String = "Sharper textures everywhere, four times the memory; applies on restart"
 const NOTE_WARM: String = "Fewer stutters the first time a place is seen; applies at the next start"
 const NOTE_FOR_THIS_RUN: String = "Set for this run"
@@ -100,9 +103,6 @@ var title := HudStyle.label("Graphics", HudStyle.WINDOW_SIZE, &"title")
 ## The groups' headings and rows, in order.
 var row_box := VBoxContainer.new()
 var close_button := Button.new()
-## Each row's drop-down and note, by the row's key: "preset", "renderer", "window", "size", "fps", "scale",
-## "textures", "characters", "full_textures", "warm", "shadows", "props", "trees", "tree_shadows", "water", "features", "barrier",
-## "land", "land_mesh", "fine", "clouds", and the Lighting rows (GraphicsSettings.LIGHTING_ROWS).
 var pickers: Dictionary[String, OptionButton] = {}
 var notes: Dictionary[String, Label] = {}
 ## The rows whose change waits for a restart (their notes say so), and what each stood at when this run first filled
@@ -150,13 +150,16 @@ func _init() -> void:
 	add_row("window", "Window")
 	add_row("size", "Window size")
 	add_row("fps", "Frame rate cap")
+	add_row("dim", "Dim when unused")
 	add_row("scale", "Render scale")
+	add_row("dynamic_scale", "Dynamic resolution")
 	add_heading("Performance")
 	add_row("textures", "Model textures")
 	add_row("characters", "Character textures")
 	add_row("full_textures", "Full-quality textures")
 	add_row("warm", "Shader warm-up")
 	add_row("shadows", "Shadows")
+	add_row("cascades", "Shadow cascades")
 	add_row("props", "Small-prop detail")
 	add_row("trees", "Trees")
 	add_row("tree_shadows", "Tree shadows")
@@ -280,10 +283,13 @@ func refresh() -> void:
 	var scale: Variant = "auto" if held <= 0.0 or RendererChoice.scale_automatic(path) else held
 	fill("scale", scale_values, scale_names, scale)
 	var flagged: float = RendererChoice.scale_from(OS.get_cmdline_user_args())
-	# Godot 4.7.2 scales up with FSR 1 on Forward+ alone; Mobile and Compatibility draw bilinear (RendererChoice.scale_mode()).
 	var fsr: bool = RenderingServer.get_current_rendering_method() == "forward_plus"
 	notes["scale"].text = noted(NOTE_SCALE, "FSR" if fsr else "bilinear, FSR is Forward+ only") if flagged <= 0.0 \
 		else noted(NOTE_FOR_THIS_RUN, "%s on the command line" % RendererChoice.scale_name(flagged))
+	fill("dynamic_scale", [false, true], ["Off", "On"], GraphicsSettings.dynamic_scale_in(path))
+	var dynamic_flag: String = RenderScale.dynamic_from(OS.get_cmdline_user_args())
+	notes["dynamic_scale"].text = NOTE_DYNAMIC_SCALE if dynamic_flag.is_empty() \
+		else noted(NOTE_FOR_THIS_RUN, "%s on the command line" % dynamic_flag)
 	var default_on: bool = ShaderWarmup.default_on(RenderPath.method(), RenderingServer.get_video_adapter_vendor(),
 		RenderingServer.get_video_adapter_name())
 	fill("textures", GraphicsSettings.TEXTURE_CHOICES, ["High (up to 1024 px)", "Low (up to 256 px)"],
@@ -300,8 +306,12 @@ func refresh() -> void:
 	notes["warm"].text = NOTE_WARM if forced.is_empty() else noted(NOTE_FOR_THIS_RUN, "--warm-up=%s on the command line wins" % forced)
 	fill("shadows", [true, false], ["On", "Off"], GraphicsSettings.shadows_in(path))
 	notes["shadows"].text = NOTE_AT_ONCE
+	fill("dim", GraphicsSettings.DIM_CHOICES, ["Off", "30 fps", "10 fps"], GraphicsSettings.dim_fps_in(path))
+	notes["dim"].text = NOTE_AT_ONCE
+	fill("cascades", GraphicsSettings.CASCADE_CHOICES, ["2 (faster)", "4 (sharper near you)"], GraphicsSettings.cascades_in(path))
+	notes["cascades"].text = NOTE_AT_ONCE
 	fill("props", GraphicsSettings.PROP_CHOICES, GraphicsSettings.PROP_CHOICES.map(func(word: String) -> String:
-		return "%s (%d m)" % [word.capitalize(), roundi(float(PropDetail.DISTANCES[word]))]), GraphicsSettings.prop_detail_in(path))
+		return "%s (%d m)" % [word.capitalize(), roundi(DrawReach.reach_of(PropDetail.PIECE, word))]), GraphicsSettings.prop_detail_in(path))
 	notes["props"].text = NOTE_PROPS
 	var trees: String = GraphicsSettings.tree_kit_in(path)
 	if trees.is_empty():
@@ -313,7 +323,7 @@ func refresh() -> void:
 		notes["trees"].text = noted(NOTE_FOR_THIS_RUN, DEV_TREES_ENV + "; " + DEV_TREES % woods)
 	else:
 		notes["trees"].text = noted(NOTE_TREES_LIGHT if trees == "light" else NOTE_TREES, DEV_TREES % woods)
-	fill("tree_shadows", GraphicsSettings.TREE_SHADOW_CHOICES, ["Off", "Near (%d m)" % roundi(NatureKit.TREE_SHADOW_NEAR), "All"],
+	fill("tree_shadows", GraphicsSettings.TREE_SHADOW_CHOICES, ["Off", "Near (%d m)" % roundi(DrawReach.TREE_SHADOW_NEAR), "All"],
 		GraphicsSettings.tree_shadows_in(path))
 	notes["tree_shadows"].text = NOTE_TREE_SHADOWS
 	fill("features", [true, false], ["On", "Off"], GraphicsSettings.land_features_in(path))
@@ -425,8 +435,14 @@ func picked(key: String, index: int) -> void:
 			var scale: float = RendererChoice.default_scale(RenderingServer.get_video_adapter_type()) if value is String \
 				else float(value)
 			RendererChoice.write_scale(scale, path, value is String)
-			RendererChoice.apply_scale(get_viewport(), scale)
+			RenderScale.choose(get_viewport(), scale)
 			said.emit("Render scale: %s" % pickers[key].get_item_text(index))
+		"dynamic_scale":
+			GraphicsSettings.write_dynamic_scale(bool(value), path)
+			var owner: RenderScale = RenderScale.owner_of(get_viewport())
+			if path == GraphicsSettings.CFG and owner != null:
+				owner.set_dynamic(bool(value))
+			said.emit("Dynamic resolution: %s" % pickers[key].get_item_text(index))
 		"warm":
 			GraphicsSettings.write_warm_up(str(value), path)
 			said.emit("Shader warm-up: %s. %s" % [pickers[key].get_item_text(index), NOTE_WARM])
@@ -443,6 +459,13 @@ func picked(key: String, index: int) -> void:
 			GraphicsSettings.write_shadows(bool(value), path)
 			shadows_chosen.emit(bool(value))
 			said.emit("Shadows: %s" % pickers[key].get_item_text(index))
+		"dim":
+			GraphicsSettings.write_dim_fps(int(value), path)
+			said.emit("Dim when unused: %s" % pickers[key].get_item_text(index))
+		"cascades":
+			GraphicsSettings.write_cascades(int(value), path)
+			cascades_chosen.emit(int(value))
+			said.emit("Shadow cascades: %s" % pickers[key].get_item_text(index))
 		"props":
 			GraphicsSettings.write_prop_detail(str(value), path)
 			said.emit("Small-prop detail: %s. %s" % [pickers[key].get_item_text(index), NOTE_PROPS])
@@ -484,8 +507,9 @@ func choose_preset(name: String) -> void:
 	var preset: Dictionary = GraphicsSettings.PRESETS[name]
 	GraphicsSettings.store_preset(name, path)
 	Engine.max_fps = int(preset["fps"])
-	RendererChoice.apply_scale(get_viewport(), float(preset["scale"]))
+	RenderScale.choose(get_viewport(), float(preset["scale"]))
 	shadows_chosen.emit(bool(preset["shadows"]))
+	cascades_chosen.emit(int(preset["cascades"]))
 	said.emit("Graphics: %s" % GraphicsSettings.PRESET_NAMES[name])
 
 ## The row `key`'s selected value, for the tests.

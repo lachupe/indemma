@@ -116,14 +116,14 @@ func card() -> void:
 	image.save_jpg(folder.path_join("areas").path_join("shire.jpg"))
 	book.images_folder = folder
 	shown.show_zone(book, "shire")
-	check(shown.painting_column.visible and shown.picture.texture != null and shown.credit.text == "Painting: Freyja",
+	check(shown.painting_column.visible and shown.picture.texture != null and shown.credit.text == book.credit and not book.credit.is_empty(),
 		"with the painting: credited under it")
 	check(shown.body.get_child(0) == shown.painting_column and shown.body.get_child(1) == shown.scroll
 		and shown.painting_column.get_child(0) == shown.picture and shown.painting_column.get_child(1) == shown.credit,
 		"the painting on the left, the text on the right (the user, 2026-10-16)")
 	check(is_equal_approx(shown.scroll.custom_minimum_size.y, shown.picture.custom_minimum_size.y + shown.credit_height()),
 		"the text column as tall as the painting with its credit: the two start and end level")
-	check(shown.text().begins_with("The Shire\nPainting: Freyja\n"), "the card reads title, credit, words")
+	check(shown.text().begins_with("The Shire\n%s\n" % book.credit), "the card reads title, credit, words")
 	check(is_equal_approx(shown.picture.custom_minimum_size.x / shown.picture.custom_minimum_size.y, 8.0 / 12.0), "the painting keeps its shape")
 	check(book.painting_path("bree").is_empty() and book.painting("bree") == null, "a Zone with no painting there has none")
 	# Beside the room panel, never over it.
@@ -143,7 +143,7 @@ func card() -> void:
 	# FEAT.437 slice 8: too narrow beside the panel for both: the painting over the text, its credit with it, the name first.
 	shown.place_beside(Rect2(0, 40, 400, 600), Vector2(900, 720))
 	check(shown.stacked and shown.body.vertical and shown.body.get_child(0) == shown.painting_column
-		and shown.painting_column.get_child(1) == shown.credit and shown.text().begins_with("The Shire\nPainting: Freyja"),
+		and shown.painting_column.get_child(1) == shown.credit and shown.text().begins_with("The Shire\n%s" % book.credit),
 		"narrow: the painting with its credit over the text, the name first")
 	check(shown.position.x >= 400.0 and shown.position.x + shown.extent().x <= 900.5 and shown.position.y + shown.extent().y <= 720.5
 		and shown.picture.custom_minimum_size.x <= ZoneCard.TEXT_WIDTH + 0.5, "narrow: the stacked card fits beside the panel (%s)" % shown.extent())

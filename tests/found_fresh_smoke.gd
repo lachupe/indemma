@@ -5,7 +5,7 @@ extends "res://tests/test_support.gd"
 # a landing that changes a space rule, a rule's threshold or a statement the rules read in a shipped layer
 # without running the found tool again fails here. With --map (the map found.json was made from):
 #
-# - the header names this map's hash and the code's rules hash (FoundLayer.check() says "fresh");
+# - the header names the code's rules hash (FoundLayer.check() says "fresh"; no map hash, ADR 0255);
 # - its statements' hash (`layers.rule_inputs`) is the shipped layers' (SpaceRulesLoad.fingerprint()), and so is the hash of
 #   the positions, sizes and spaces the rule's moves read (`layers.layout_inputs`, RoomPositions.inputs_fingerprint());
 #   it was made with step 5;
@@ -30,12 +30,12 @@ func run() -> void:
 	if map_path.is_empty():
 		return
 	var catalogue := MapCatalogue.new()
-	check(catalogue.load_xml(map_path), "the map reads")
+	check(catalogue.load_map(map_path), "the map reads")
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, MapSource.layers(), catalogue, false), "the shipped layers read: " + overlay.error)
 	check(not overlay.found.is_empty(), "found.json is read with them, kept apart")
-	var state: Dictionary = FoundLayer.check(overlay.found, catalogue, RulesHash.stamp(catalogue.rule_settings))
-	check(state["state"] == "fresh", "found.json is fresh for this map and the code's rules: %s %s (if the rules' output changed with RULES_VERSION as stored: raise it)" % [state["state"], state["why"]])
+	var state: Dictionary = FoundLayer.check(overlay.found, RulesHash.stamp(catalogue.rule_settings))
+	check(state["state"] == "fresh", "found.json is fresh for the code's rules: %s %s (if the rules' output changed with RULES_VERSION as stored: raise it)" % [state["state"], state["why"]])
 	var top: Dictionary = overlay.found.get("found", {})
 	var made_with: String = str((top.get("layers", {}) as Dictionary).get("rule_inputs", "")) if top.get("layers") is Dictionary else ""
 	check(made_with == SpaceRulesLoad.fingerprint(overlay), "it was made with the shipped layers' statements: %s, the layers' %s" % [
@@ -55,13 +55,13 @@ func run() -> void:
 	check(not has_placed, "and no placement answer")
 	if FileAccess.file_exists(BakeFolder.folder().path_join(FoundLayer.LAND_FILE)):
 		var answers: Dictionary = FoundLayer.read_land(catalogue)
-		check(not answers.is_empty(), "found_land.json is of this map and format")
+		check(not answers.is_empty(), "found_land.json is of this format")
 		check(str(answers.get("land", "")) == FoundLayer.land_stamp(), "found_land.json was searched on the folder's land: %s, the land's %s" % [
 			answers.get("land", ""), FoundLayer.land_stamp()])
 	else:
 		print("  note: no %s in %s (the world pack predates it); the next release writes it" % [FoundLayer.LAND_FILE, BakeFolder.folder()])
-	check(str(RoomPositions.found_holds(overlay.found, catalogue).get("state", "x")).is_empty(), "it holds the rule's moves (step 5): %s" % [
-		RoomPositions.found_holds(overlay.found, catalogue)])
+	check(str(RoomPositions.found_holds(overlay.found).get("state", "x")).is_empty(), "it holds the rule's moves (step 5): %s" % [
+		RoomPositions.found_holds(overlay.found)])
 	var stored: SpaceRules = SpaceRulesLoad.from_found(overlay.found, catalogue)
 	var live: SpaceRules = SpaceRulesLoad.derive(catalogue, overlay, false)
 	var turned_down: Dictionary[String, bool] = {}
@@ -112,20 +112,23 @@ func run() -> void:
 	check(str(bake.get("layers", "")) == placed_with and not placed_with.is_empty(),
 		"the bake is stamped for the layers the header names: %s, the header's %s" % [bake.get("layers", ""), placed_with])
 	var tool := FoundTool.new()
-	var options := LayoutPipeline.Options.new()
-	options.check_edits = false
-	options.apply_story = false      # as `found bake-input` lays it out: the layers' storeys, not the last bake's (FoundTool.bake_input())
-	var laid: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, tool.bake_stack(), options)
-	check(laid.error.is_empty(), "the map lays out for the bake: " + laid.error)
-	if laid.error.is_empty():
-		LayoutPipeline.commit(laid)
-		var made: Dictionary = BakeAnswer.of(laid, map_path)
+	var made: Dictionary = tool.bake_answer(map_path)
+	check(not made.is_empty(), "the map lays out for the bake")
+	if not made.is_empty():
 		var shape: Array[String] = BakeAnswer.schema_problems(made)
 		check(shape.is_empty(), "BakeAnswer.of() emits exactly data/schemas/bake_answer.json: %s" % "; ".join(shape))
 		for part: String in ["spaces", "positions", "rects", "held", "rooms", "paths", "realised", "land_rooms"]:
 			check(OverlayIO.same(bake.get(part), made[part]), "the bake's %s are the layers' now (run found bake-input if not): %d stored, %d now" % [
 				part, (bake.get(part) as Dictionary).size() if bake.get(part) is Dictionary else int(bake.get(part, -1)),
 				(made[part] as Dictionary).size() if made[part] is Dictionary else int(made[part])])
+		var world: String = OS.get_environment(BakeFolder.WORLD_FINE_ENV)
+		OS.set_environment(BakeFolder.WORLD_FINE_ENV, ProjectSettings.globalize_path(BakeFolder.DATA))
+		var over_world: Dictionary = FoundTool.new().bake_answer(map_path)
+		if world.is_empty():
+			OS.unset_environment(BakeFolder.WORLD_FINE_ENV)
+		else:
+			OS.set_environment(BakeFolder.WORLD_FINE_ENV, world)
+		check(OverlayIO.same(over_world, made), "found's bake input is the same whichever bake folder is set: no bake output is one of its inputs")
 	print("Found fresh smoke: %s (%d checks)" % ["FAILED" if failed else "ok", checks_run])
 	end_test(1 if failed else 0)
 

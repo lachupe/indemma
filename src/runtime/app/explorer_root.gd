@@ -13,15 +13,13 @@ const ProfileRacesScript = preload("res://src/runtime/profile/profile_races.gd")
 const NotableMobsScript = preload("res://src/runtime/features/notable_mobs.gd")
 const CharItemsScript = preload("res://src/runtime/session/char_items.gd")
 
-## Builds every feature and puts it in `explorer` (MapExplorer.add_feature(): bound to the typed contexts, then in the tree).
 static func add_features(explorer: MapExplorer) -> void:
-	# The registry's item readers listen to the link from here, not from whichever window needs them first.
 	explorer.readers.char_items.listen(explorer.link)
 	explorer.readers.room_contents.listen(explorer.link)
-	# Features: each wires itself to the hooks in its own _ready().
 	var keepers: NotableMobsScript = NotableMobsScript.new()
 	explorer.keepers = keepers
 	explorer.add_feature(keepers) # named NPCs, keepers, shop and guild words
+	explorer.add_feature(explorer.contexts.ui.sound)
 	explorer.add_feature(preload("res://src/runtime/features/fight_hooks.gd").new()) # refused steps on the room panel's line; the fight forgets on disconnect
 	explorer.thing_card.containers = preload("res://src/runtime/features/container_view.gd").new()
 	explorer.thing_card.containers.card = explorer.thing_card # a tied fixture's menu takes the card's verbs (FEAT.189)
@@ -35,19 +33,15 @@ static func add_features(explorer: MapExplorer) -> void:
 	var trade_windows: TradeWindows = preload("res://src/runtime/hud/trade_windows.gd").new()
 	explorer.trade_windows = trade_windows
 	explorer.add_feature(trade_windows) # the shop, guild, inn and trophies windows, asking MMapper (MMapper.Trade)
-	# A keeper's card (docs/current/hud-and-input.md, "Room card, thing card and examine dialog"): his role's verbs, and the inn's price asked and kept there.
 	explorer.thing_card.bind_keepers(keepers, trade_windows, explorer.keeper_roles)
-	# A keeper MUME answered has his role on the room card from then on (once NotableMobs has learnt it).
 	trade_windows.state.keeper_answered.connect(func(_keeper: String, _role: String, _refused: bool, _words: String) -> void:
 		explorer.refresh_present.call_deferred())
 	var door_state: Node = preload("res://src/runtime/features/door_state.gd").new()
 	explorer.add_feature(door_state) # the body's room's doors open or shut, from Room.Info and Room.UpdateExits
-	# The doors' and the trade's timing comes from the registry's one clock (ARCH.5).
 	explorer.readers.doors = door_state
 	explorer.readers.trade = trade_windows.state
 	explorer.readers.use_clock()
 	explorer.add_feature(FarWays.new()) # a way to another storey of an instance: a stair and its words, no line
-	# Capture mode (Settings > Data and logs > Capture): MUME's lines nobody knows yet, written down while playing; sends nothing.
 	var live_capture := LiveCapture.new()
 	live_capture.save_profile = func(chosen: Dictionary, field: String, value: Variant) -> void:
 		if explorer.profiles != null:
@@ -55,11 +49,9 @@ static func add_features(explorer: MapExplorer) -> void:
 		else:
 			ProfileStore.put_field(chosen, field, value)
 	explorer.add_feature(live_capture)
-	# The data collection program (Game > Data collection program…; FEAT.125 stage 2, FEAT.281): off as shipped, offered
-	# once; a #createticket goes only to the project's Worker, through FindsShare's outbox (FEAT.280).
 	var share := FindsShare.new()
 	explorer.session_controller.mapedit_requests.send = share.queue_request
-	# What play learns leaves only as updates, reviewed before they reach the data (FEAT.417, ADR 0175).
+	explorer.session_controller.mapedit_requests.errors = explorer.error_ring # the run's engine errors ride along (FEAT.505 5b)
 	share.listen_store("items", explorer.collector.items.learned, func() -> String: return explorer.collector.items.base_version)
 	share.listen_store("exits", explorer.collector.exits.learned, func() -> String: return explorer.collector.exits.base_version)
 	share.listen_store("mobs", explorer.mob_db.learned, func() -> String: return explorer.mob_db.base_version)
@@ -95,6 +87,8 @@ static func register_settings(explorer: MapExplorer) -> void:
 		func(kept: Dictionary) -> void: explorer.console.restore_settings(kept))
 	store.section(&"sky", Settings.USER, func() -> Dictionary: return explorer.lighting.settings(),
 		func(kept: Dictionary) -> void: explorer.lighting.restore_settings(kept))
+	store.section(&"fx", Settings.USER, func() -> Dictionary: return explorer.combat.fx.settings(),
+		func(kept: Dictionary) -> void: explorer.combat.fx.restore_settings(kept))
 	store.section(&"socials", Settings.USER, func() -> Dictionary: return {"socials": explorer.socials.mode},
 		func(kept: Dictionary) -> void: explorer.socials.set_mode(TypedRead.text(kept, "socials", "on")))
 	# The collector; a test run, which keeps no state, starts it disabled.
@@ -131,20 +125,17 @@ static func register_settings(explorer: MapExplorer) -> void:
 	store.section(&"profile_view", Settings.CHARACTER, explorer.profiles_controller.view_prefs,
 		explorer.profiles_controller.restore_view_prefs, PackedStringArray(["first_person"]))
 
-## The peers each controller moved onto its ports calls (ARCH.17, docs/current/architecture.md, "Controllers take ports"),
-## handed over typed once every one of them is made (MapExplorer._ready(), after the contexts are filled).
 static func wire_controllers(explorer: MapExplorer) -> void:
 	explorer.start_controller.session_controller = explorer.session_controller
 	explorer.start_controller.profiles_controller = explorer.profiles_controller
 	explorer.start_controller.editor = explorer.editor
 	explorer.start_controller.loading_panel = explorer.loading_panel
-	explorer.loading_panel.above_of = explorer.hud.fight_row # it stands above the action bar, never over it
+	explorer.loading_panel.above_of = explorer.hud.fight_row
 	explorer.zones.camera = explorer.camera_controller
 	var cameras: CameraController = explorer.camera_controller
 	cameras.walker = explorer.walker
 	cameras.editor = explorer.editor
 	cameras.discovery = explorer.discovery
-	# What the camera controller writes of the explorer's body state, and the pace and framing it drives.
 	var body: Contexts.BodyContext = explorer.contexts.body
 	body.host_set_zoom_base = func(value: float) -> void: explorer.zoom_base = value
 	body.host_set_facing = func(value: Vector3) -> void: explorer.body_facing = value
@@ -166,7 +157,6 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	travel.walker = explorer.walker
 	travel.discovery = explorer.discovery
 	travel.camera_controller = explorer.camera_controller
-	# A place built over many frames says so under the exits, rather than leaving the player to wonder at an empty town.
 	explorer.window.building_place.connect(func(place: String, rooms: int) -> void:
 		explorer.flash("Building %s: %d rooms…" % [place, rooms]))
 	var session: Contexts.SessionContext = explorer.contexts.session
@@ -187,6 +177,7 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	link_session.occupants = explorer.occupants
 	link_session.collector = explorer.collector
 	link_session.combat_feed = explorer.combat_feed
+	link_session.room_event_feed = explorer.room_event_feed
 	link_session.combat = explorer.combat
 	link_session.combat_camera = explorer.combat_camera
 	link_session.travel_zoom = explorer.travel_zoom
@@ -215,7 +206,6 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	link_session.discovery = explorer.discovery
 	link_session.camera_controller = explorer.camera_controller
 	link_session.profiles_controller = explorer.profiles_controller
-	# What the document, the load and the profiles write of the explorer's state (OverlayDocument, StartupWatch, ProfilesController).
 	var map: Contexts.MapContext = explorer.contexts.map
 	map.host_map_path = func() -> String: return explorer.map_path
 	map.host_overlay_path = func() -> String: return explorer.overlay_path
@@ -226,8 +216,9 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	map.host_set_catalogue = func(catalogue: MapCatalogue) -> void: explorer.catalogue = catalogue
 	map.host_world_surface = func() -> Variant: return explorer.world_surface
 	map.host_set_world_surface = func(surface: Variant) -> void: explorer.world_surface = surface
-	map.host_read_landmarks = explorer.read_landmarks
+	map.host_take_landmarks = explorer.take_landmarks
 	map.host_replace_window = func(fresh: MapWindow) -> void:
+		fresh.take_budget(explorer.window.budget)
 		explorer.remove_child(explorer.window)
 		explorer.window.queue_free()
 		explorer.window = fresh

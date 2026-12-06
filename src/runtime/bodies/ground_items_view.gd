@@ -318,8 +318,8 @@ func build(named: PackedStringArray = items) -> void:
 
 ## The herb patch: the one plant model, a tuft more for each further herb up to three, HERB_HEIGHT high.
 func build_herbs(named: PackedStringArray) -> void:
-	if _herb_model == null and ResourceLoader.exists(HERB_MODEL):
-		_herb_model = load(HERB_MODEL) as PackedScene
+	if _herb_model == null:
+		_herb_model = KitLoad.scene(HERB_MODEL)
 	var extent := AABB(Vector3(-0.3, 0.0, -0.3), Vector3(0.6, HERB_HEIGHT, 0.6))
 	for index: int in range(mini(named.size(), 3)):
 		var plant: Node3D = _herb_model.instantiate() as Node3D if _herb_model != null else null
@@ -417,7 +417,13 @@ func place_icons(row_node: Node3D, picked: Array[Dictionary]) -> void:
 		row_node.add_child(icon)
 	row_node.visible = not picked.is_empty()
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"bodies.ground_items_view")
+	process_frame_work(_delta)
+	FrameBudget.end(&"bodies.ground_items_view")
+
+func process_frame_work(_delta: float) -> void:
 	settle()
 	var camera: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
 	if camera == null:

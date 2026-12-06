@@ -20,7 +20,7 @@ static func place_spaces(layout: MapLayout) -> void:
 		describe(layout, record)
 		place(layout, record)
 		legend_placed(record)
-		forest_portal_only(record)
+		take_kind(record, str(record.get("display", "")))   # placed: a forest's way in only for a portal (SpaceKind's forest rung)
 		var from: String = str(layout.front_way(id).get("room", ""))
 		if not from.is_empty():
 			if not layout.frames.fronts_from.has(from):
@@ -164,7 +164,7 @@ static func face_taken(layout: MapLayout, front_room: String, side: int, at: Vec
 	var climbed: bool = false
 	for room: Variant in layout.rooms_at(layout.frame_of(front_room), across):
 		var id: String = str(room)
-		if id != front_room and (id in layout.targets(front_room, "up") or front_room in layout.targets(id, "down")):
+		if id != front_room and (id in ExitRule.of_room(layout.rooms, front_room, "up") or front_room in ExitRule.of_room(layout.rooms, id, "down")):
 			climbed = true
 	if not climbed:
 		return false
@@ -606,6 +606,8 @@ static func describe(layout: MapLayout, record: Dictionary) -> void:
 	for level: int in levels:
 		widest = maxi(widest, levels[level])
 	var members: int = (record["members"] as Array).size()
+	# The rooms' guess (SpaceKind's rooms rung): a narrow stack of three levels a tower, mostly under the ground a cave, a dozen rooms
+	# a gate, else a house.
 	var icon: String = "house"
 	if levels.size() >= 3 and widest <= 2:
 		icon = "tower"
@@ -613,21 +615,13 @@ static func describe(layout: MapLayout, record: Dictionary) -> void:
 		icon = "cave"
 	elif members >= 12:
 		icon = "gate"
-	# The rules' kind where they found the space, and a hand's word over it.
+	record["icon_guess"] = icon
+	# What it is drawn as: the one kind of a place (SpaceKind.of(), FIX.797), stored by take_kind() alone; asked again once place()
+	# has said how it is drawn (a legend's home, a hand's path, a hand's icon, a hand's settlement family, the rules', the rooms', a
+	# forest's way in).
 	var found: Dictionary = record.get("found", {})
-	var hand: Dictionary = record.get("hand", entry)
-	record["icon"] = str(entry.get("icon", icon))
-	record["icon_by"] = "hand" if hand.has("icon") else ("rule" if found.has("icon") else "rooms")
-	record["kind"] = str(entry.get("kind", found.get("kind", record["icon"])))
-	forest_entrance(layout, record, underground * 2 > members)
-	# A portal's look follows its space's kind (the user, 2026-10-17, review 17: "this house as instance entrance makes no
-	# sense"): an open-air instance -- a hand's space of the `path` family, or one whose kind a hand says is a path -- is an
-	# open-air path marker (PortalIcon.build_trail()), never a house or a door, whatever its rooms would be guessed as.
-	if not entry.has("model") and ((str(record.get("family", "")) == "path" and str(record.get("origin", "")) == "hand")
-			or str(entry.get("kind", "")) == "path"):
-		record["icon"] = "path"
-		record["kind"] = "path"
-		record["icon_by"] = "rule"
+	record["forest_way"] = false
+	forest_entrance(layout, record, underground * 2 > members, take_kind(record, ""))
 	# A model file a hand gave its outside, drawn instead of the icon's own shape (PortalIcon.build_model()).
 	if entry.has("model"):
 		record["model"] = str(entry["model"])
@@ -676,8 +670,6 @@ static func describe(layout: MapLayout, record: Dictionary) -> void:
 	# What a legend's home's door is (MapPresentation.local_boundary(), RoomSides): a garden's gate where its rooms' words
 	# say a garden, a grove or a yard, else a house's door.
 	if door_only(record):
-		record["icon"] = LEGEND_DOOR
-		record["icon_by"] = "rule"
 		record["door_look"] = "garden" if forest_says(WordLists.rx("layout_placement.GARDEN_WORDS"), " . ".join(PackedStringArray((record["members"] as Array).map(
 			func(room: Variant) -> String: return str((layout.rooms.get(str(room), {}) as Dictionary).get("name", ""))))).to_lower()) else "house"
 	else:
@@ -709,7 +701,7 @@ static func describe(layout: MapLayout, record: Dictionary) -> void:
 const LEGEND_HOME: String = "legendhome"
 ## The model a legend's home's way up or down shows at the stair (PortalIcon.build_hatch()): the space's internal icon,
 ## not a hand's (MapLayout.ICONS has it not).
-const LEGEND_DOOR: String = "legend_home"
+const LEGEND_DOOR: String = SpaceKind.LEGEND_DOOR
 
 ## How wide and deep a legend's home's house stands, in cells (legend_house()): the whole free cell across the side of the
 ## room it is entered from, as a house of the town fills its cell (LegendHouse; the user, 2026-10-25: "I mean the normal
@@ -743,11 +735,6 @@ static func legend_placed(record: Dictionary) -> void:
 	record["footprint_by"] = "none"
 	record["inside"] = true
 
-## The icons a forest's way in takes the place of where the rooms or the rules guessed them (forest_entrance()): a
-## house's door, a cave's stone mouth, a door, a gate, a hut. A tower stays a tower, a town a town.
-const FOREST_OVER: Array[String] = ["house", "hut", "cave", "door", "gate"]
-## The kinds that keep their own shape whatever wood they are entered from: a barrow's mound, a mine's adit.
-const FOREST_KEEPS: Array[String] = ["barrow", "mine", "path"]
 ## The terrains of a space's own rooms that make it a place of the wood itself (a cottage the forest took, an avenue of
 ## willows, a bower), not a building standing in it; and of the room such a place may be entered from. A space under
 ## the ground takes a forest's way in only from a FOREST room.
@@ -763,25 +750,52 @@ const FOREST_GROUND: Array[String] = ["FOREST", "BRUSH"]
 # The words that put the ruin of a building behind the thicket (PortalIcon.build_thicket()).
 # (the list: data/vocab/room_words.json, "layout_placement.RUIN_WORDS")
 
+## The one writer of a space record's icon (facts row space.kind): SpaceKind.of() asked with what the record knows -- the hand's
+## line, the rules' stored space, the name, the rooms' guess (`icon_guess`, describe()), whether it is a legend's home (door_only()),
+## a hand's path with no model, entered among the wood (`forest_way`, forest_entrance()) -- and `display`, how it is drawn ("" before
+## place()). Stores `icon`, `icon_by`, `icon_rung`, `kind` and `icon_rooms` (the icon a forest's way in replaced); a space that is
+## no forest's way in drops the forest's `variant` and `ruin`. Returns of()'s answer.
+static func take_kind(record: Dictionary, display: String) -> Dictionary:
+	var entry: Dictionary = record["entry"]
+	var found: Dictionary = record.get("found", {})
+	# An open-air instance -- a hand's space of the `path` family, or one whose kind a hand says is a path -- is a path marker
+	# (the user, 2026-10-17, review 17: "this house as instance entrance makes no sense"; PortalIcon.build_trail()).
+	var path: bool = not entry.has("model") and ((str(record.get("family", "")) == "path" and str(record.get("origin", "")) == "hand")
+		or str(entry.get("kind", "")) == "path")
+	var said: String = str(entry.get("kind", found.get("kind", "")))
+	var kind_of: Dictionary = SpaceKind.of(record.get("hand", entry), found, str(record["name"]), str(record.get("icon_guess", "house")),
+		{"legend": door_only(record), "path": path, "forest": bool(record.get("forest_way", false)), "display": display, "said": said})
+	record["icon"] = str(kind_of["icon"])
+	record["icon_by"] = str(kind_of["by"])
+	record["icon_rung"] = str(kind_of["rung"])
+	record["kind"] = str(kind_of["kind"])
+	if str(kind_of["rung"]) == "forest":
+		record["icon_rooms"] = str(kind_of["under"])
+	else:
+		record.erase("icon_rooms")
+		if not (str(kind_of["rung"]) == "hand" and str(kind_of["icon"]) == "thicket"):
+			record.erase("variant")
+			record.erase("ruin")
+	return kind_of
+
 ## A forest's way in (the user, 2026-10-18, MAPEDIT.63, of the Decomposed Cottage: "Needs some forest-instance type
 ## of entrance"): a space entered from a room of the wood (FOREST, or BRUSH for one of the wood's own rooms) across a
 ## side, whose rooms are the wood's own (FOREST_GROUND), or are under it with webs, roots or living wood in their words,
 ## is drawn as a "thicket" (PortalIcon.build_thicket()) in place of the house's door or the stone cave mouth its rooms
-## or the rules guessed, with the variant its words pick (forest_variant()). Not a built place (BUILT_WORDS), a barrow
-## or a mine (FOREST_KEEPS), a space entered by a way up or down (its stair's head or its shaft's rim), nor one drawn
-## other than as a portal (forest_portal_only()). A hand's icon wins; a hand's "thicket" takes its variant from the
-## words all the same. Sets the record's `icon`, `variant`, `ruin` (whether a ruin's walls show behind it) and
-## `icon_rooms` (the guess it replaced).
-static func forest_entrance(layout: MapLayout, record: Dictionary, underground: bool) -> void:
+## or the rules guessed (SpaceKind's forest rung, which says which icons it replaces and that a hand's wins), with the
+## variant its words pick (forest_variant()). Not a built place (BUILT_WORDS), nor a space entered by a way up or down
+## (its stair's head or its shaft's rim); one drawn other than as a portal keeps its icon (take_kind() once placed). A
+## hand's "thicket" takes its variant from the words all the same. `kind_of`: SpaceKind.of()'s answer without the wood.
+## Sets the record's `forest_way` (asking take_kind() again where it is one), `variant` and `ruin` (whether a ruin's walls
+## show behind it).
+static func forest_entrance(layout: MapLayout, record: Dictionary, underground: bool, kind_of: Dictionary) -> void:
 	record.erase("variant")
 	record.erase("ruin")
-	record.erase("icon_rooms")
-	var hand_thicket: bool = str(record["icon_by"]) == "hand" and str(record["icon"]) == "thicket"
+	var hand_thicket: bool = str(kind_of["rung"]) == "hand" and str(kind_of["icon"]) == "thicket"
 	var members: Array = record["members"]
 	if not hand_thicket:
 		var front: Dictionary = layout.front_way(record["id"])
-		if str(record["icon_by"]) == "hand" or not str(record["icon"]) in FOREST_OVER or str(record["kind"]) in FOREST_KEEPS \
-				or str(front.get("dir", "")) in MapLayout.VERTICAL:
+		if str(kind_of["rung"]) in ["legend", "path"] or not SpaceKind.wood_takes(kind_of) or str(front.get("dir", "")) in MapLayout.VERTICAL:
 			return
 		var front_room: String = str(front.get("room", ""))
 		if front_room.is_empty() or not layout.rooms.has(front_room):
@@ -802,19 +816,10 @@ static func forest_entrance(layout: MapLayout, record: Dictionary, underground: 
 			return
 		variant = "thicket"
 	if not hand_thicket:
-		record["icon_rooms"] = record["icon"]
-		record["icon"] = "thicket"
+		record["forest_way"] = true
+		take_kind(record, "")
 	record["variant"] = variant
 	record["ruin"] = variant in ["thicket", "fallen_trunk"] and forest_says(WordLists.rx("layout_placement.RUIN_WORDS"), words)
-
-## A forest's way in is drawn only for a portal: a space the fit drew as a miniature, or hid, keeps the icon its rooms
-## gave it (forest_entrance(), undone once place() has said how the space is drawn).
-static func forest_portal_only(record: Dictionary) -> void:
-	if record.has("icon_rooms") and str(record.get("display", "")) != "portal":
-		record["icon"] = record["icon_rooms"]
-		record.erase("icon_rooms")
-		record.erase("variant")
-		record.erase("ruin")
 
 ## The variant of a forest's way in for a space whose rooms' main terrain is `terrain`, `underground` where most of them
 ## are TUNNEL or CAVERN, the names and descriptions of its rooms `words` and their names alone `names` (lower case): ""
@@ -906,7 +911,7 @@ static func place(layout: MapLayout, record: Dictionary) -> void:
 	# The entrance's side that faces the front room: its own way back, else the side towards it.
 	var door: int = (side + 2) % 4
 	for direction: String in MapLayout.HORIZONTAL:
-		if front_room in layout.targets(entrance, direction):
+		if front_room in ExitRule.of_room(layout.rooms, entrance, direction):
 			door = MapLayout.HORIZONTAL.find(direction)
 			break
 	set_door(layout, record, door)
@@ -1364,7 +1369,7 @@ static func stands_in_world(layout: MapLayout, record: Dictionary, holder: Dicti
 		# rules stand over or under its way (RoomPositions.place_detached(), place_cellars(); the user, 2026-10-27: "the loft
 		# stacked over its way as the world's cellar rule places it").
 		for side: int in range(4):
-			for target: Variant in layout.targets(room, MapLayout.HORIZONTAL[side]):
+			for target: Variant in ExitRule.of_room(layout.rooms, room, MapLayout.HORIZONTAL[side]):
 				if mine.has(str(target)) and layout.mmapper_cell(str(target)) != cell + Grid.OFFSETS[side]:
 					return false
 	# Drawn at full size by place(): the cells round its ground rooms are free of other rooms, so the fit holds it at 1; a place
@@ -1375,7 +1380,7 @@ static func stands_in_world(layout: MapLayout, record: Dictionary, holder: Dicti
 	while not reach.is_empty():
 		var at: String = reach.pop_back()
 		for direction: String in MapLayout.HORIZONTAL:
-			for target: Variant in layout.targets(at, direction):
+			for target: Variant in ExitRule.of_room(layout.rooms, at, direction):
 				if mine.has(str(target)) and not ground.has(str(target)):
 					ground[str(target)] = true
 					reach.append(str(target))

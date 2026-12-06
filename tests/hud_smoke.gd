@@ -464,7 +464,7 @@ func menu_checks(hud: Hud) -> void:
 	var exits: PopupMenu = hud.menu.popup_of("Minimap/Map/Go through")
 	var wanted: int = 0
 	for direction: String in app.catalogue.rooms["1"]["exits"]:
-		wanted += app.catalogue.targets("1", direction).size()
+		wanted += ExitRule.of_room(app.catalogue.rooms, "1", direction).size()
 	check(exits.item_count == wanted, "the minimap's Go through lists every way out of the room: %d of %d" % [exits.item_count, wanted])
 
 func vitals_checks(hud: Hud, link: OfflineLink) -> void:
@@ -699,7 +699,8 @@ func large_map_checks(hud: Hud, screen: Vector2, link: OfflineLink) -> void:
 	check(hud.menu_layer.layer > hud.top.layer and (hud.popup_layer == null or hud.popup_layer.layer > hud.top.layer),
 		"under the menu, which comes down over it as over the world")
 	check(console.get_rect() == dock and hud.dock_limits() == limits and near(hud.menu.size.x, menu_width, 0.5)
-		and hud.map_corner == corner, "and nothing else moves: the bottom window, its limits, the menu")
+		and hud.map_corner == corner, "and nothing else moves: the bottom window %s from %s, its limits %s from %s, the menu %f from %f, the corner %s from %s"
+		% [console.get_rect(), dock, hud.dock_limits(), limits, hud.menu.size.x, menu_width, hud.map_corner, corner])
 	var sent: int = link.sent.size()
 	await letter(KEY_D, "d")
 	check(link.sent.size() == sent + 1 and link.sent.back() == "east", "the movement keys still play: %s" % str(link.sent.slice(sent)))

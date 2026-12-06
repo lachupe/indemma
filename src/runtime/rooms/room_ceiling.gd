@@ -154,7 +154,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue = null, overlay: Ma
 		node.material_override = null
 	elif art != null:
 		node.material_override = art
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(node)
 	node.rotation.y = float(plan["turn"]) * PI / 2.0
 	node.scale = Vector3(1.0, scale, 1.0)
 	node.set_meta("ceiling_kind", plan["kind"])
@@ -174,7 +174,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue = null, overlay: Ma
 		hung.mesh = lifted(veil, view.ground_facts.relief, int(plan["turn"]), scale)
 		hung.material_override = MaterialLibrary.standard(UNSEEN_DARK, 1.0,
 			MaterialLibrary.UNSHADED | MaterialLibrary.CULL_OFF | MaterialLibrary.ALPHA | MaterialLibrary.VERTEX_COLOURS)
-		hung.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(hung)
 		# Drawn after every other see-through thing in view (a prop or a wall faded for the camera is see-through too,
 		# and drawn after the layers it stood lit against the dark).
 		hung.sorting_offset = VEIL_AFTER
@@ -897,7 +897,7 @@ static func beside_one(catalogue: MapCatalogue, id: String, side: int) -> String
 		return led
 	# A way one way only, from the room beside into this one.
 	for other: Variant in beyond:
-		if id in catalogue.targets(str(other), MapPresentation.SIDES[(side + 2) % 4]):
+		if id in ExitRule.of_room(catalogue.rooms, str(other), MapPresentation.SIDES[(side + 2) % 4]):
 			return str(other)
 	var best: String = str(beyond[0])
 	var most: float = -INF

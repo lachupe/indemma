@@ -25,7 +25,7 @@ func run() -> void:
 	check(RoomSky.POCKET_ROOMS == RoomSky.POCKET_ROOMS and RoomSky.WATER_ROOMS == RoomSky.WATER_ROOMS,
 			"The pocket and water limits are the same")
 	var map := MapCatalogue.new()
-	check(map.load_xml(map_path), map.error)
+	check(map.load_map(map_path), map.error)
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, MapOverlay.DEFAULTS, map), "The overlay loads: " + overlay.error)
 	map.layout.apply_spaces(overlay.spaces())

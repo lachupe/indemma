@@ -1,6 +1,8 @@
 # tier: map
 extends "res://tests/local_spaces_base.gd"
 
+const SeedMaps = preload("res://tests/seed_maps.gd")
+
 # Local spaces, phases 1, 4 and 5 (docs/current/map-layout.md, "Frames and local spaces"), on the real map. The made-up maps' half is
 # tests/local_spaces_synthetic_smoke.gd (fast; one test with this until 2026-10-15, FEAT.37).
 #
@@ -62,7 +64,7 @@ func run() -> void:
 func real_map(map_path: String) -> void:
 	var started: int = Time.get_ticks_msec()
 	var world := MapCatalogue.new()
-	check(world.load_xml(map_path), world.error)
+	check(world.load_map(map_path), world.error)
 	if not world.error.is_empty(): return
 	var every: Array = world.rooms.keys()
 	lap("the map read")
@@ -199,7 +201,7 @@ func real_map(map_path: String) -> void:
 		var walks: int = 0
 		for id: String in window.views:
 			for direction: String in app.catalogue.rooms[id]["exits"]:
-				for to: String in app.catalogue.targets(id, direction):
+				for to: String in ExitRule.of_room(app.catalogue.rooms, id, direction):
 					walks += 1
 					var moved: bool = app.layout.cell_of(id) != app.catalogue.coordinate(id) or app.layout.cell_of(to) != app.catalogue.coordinate(to)
 					if app.layout.frame_of(to) == app.layout.frame_of(id) and not app.layout.realised(id) and not app.layout.realised(to) and moved:
@@ -241,15 +243,13 @@ func check_tool_on_made_up_map() -> void:
 	var xml_path: String = "user://local-spaces-tool-%d.xml" % OS.get_process_id()
 	var overlay_path: String = "user://local-spaces-tool-%d.json" % OS.get_process_id()
 	scratch.append_array([xml_path, overlay_path])
-	var file := FileAccess.open(xml_path, FileAccess.WRITE)
-	file.store_string(Maps.made_up_map())
-	file.close()
+	SeedMaps.write(xml_path, Maps.made_up_map())
 	# tools/spaces.gd edits a layer of overlay schema 4 as it is written (FEAT.83 step 5: spaces are held so).
 	var made_up: Dictionary = Maps.made_up_spaces()
 	check(int(made_up.get("schema", 0)) == OverlaySchema.SCHEMA, "The made-up layer is of schema 4")
 	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(made_up)) == OK, "The made-up overlay is written")
 	var map := MapCatalogue.new()
-	check(map.load_xml(xml_path), map.error)
+	check(map.load_map(xml_path), map.error)
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, OverlayIO.stack(overlay_path), map), "The made-up overlay loads: " + overlay.error)
 	map.layout.apply_spaces(overlay.spaces())
@@ -396,7 +396,7 @@ func check_real_layout(layout: MapLayout) -> void:
 				or absf(layout.dims_of(id).y - 1.0) > 0.01:
 			pony_wrong.append(id)
 		for side: int in range(4):
-			for to: String in layout.targets(id, RectIndex.side_name(side)):
+			for to: String in ExitRule.of_room(layout.rooms, id, RectIndex.side_name(side)):
 				if to in pony_rooms and not to in layout.beside(id, side):
 					pony_wrong.append("%s>%s" % [id, to])
 	check(pony_rooms.size() == 5 and pony_wrong.is_empty() and layout.miniature_space(space_holding(layout, "mume:11103264")),
@@ -694,8 +694,8 @@ func check_rules_real(layout: MapLayout, rules: SpaceRules, map: MapCatalogue, v
 		"A Long Hallway is a house by the rules, The Tube keeps its door: %s %s" % [rules.entries.get(space_holding(layout, "mume:15854124"), {}).get("icon"),
 		rules.entries.get(space_holding(layout, "mume:12552802"), {}).get("icon")])
 	var icon_settings := RuleSettings.new()
-	check(SpaceRules.settlement_icon("Trail in the Camp", 34, true, icon_settings) == "gate" and SpaceRules.settlement_icon("Small Street", 70, true, icon_settings) == "town"
-		and SpaceRules.settlement_icon("Homestead Road", 16, true, icon_settings) == "village" and SpaceRules.settlement_icon("Hallway", 9, false, icon_settings) == "gate",
+	check(SpaceKind.settlement_icon("Trail in the Camp", 34, true, icon_settings) == "gate" and SpaceKind.settlement_icon("Small Street", 70, true, icon_settings) == "town"
+		and SpaceKind.settlement_icon("Homestead Road", 16, true, icon_settings) == "village" and SpaceKind.settlement_icon("Hallway", 9, false, icon_settings) == "gate",
 		"A camp keeps its gate, a large place of streets is a town, a homestead a village, a hallway nothing of the kind")
 	for model: Array in [["town", TownModel.walled(16.0, 16.0, {}, "test")], ["village", TownModel.village(16.0, 16.0, {}, "test", true)]]:
 		var labels: PackedStringArray = []
@@ -781,9 +781,9 @@ func check_stairwell_marker() -> void:
 	# The head of a way up is a landing and no doorway: the door at the top is the room upstairs', not the room's below -- the Pine Grove's "fully renders its doorway, even though its up there".
 	app.navigator.request_room("17720", true)
 	await settle_scene()
-	if space_holding(layout, "fp:639e5adc2732") == layout.space_of("17720"):
+	if space_holding(layout, "mm:18070") == layout.space_of("17720"):
 		return      # one legend home holds the Pine Grove and the Guild (MAPEDIT.293): the way up has no head
-	var up: LocalSpaceRoot = app.window.local_spaces.space_roots.get(space_holding(layout, "fp:639e5adc2732"))
+	var up: LocalSpaceRoot = app.window.local_spaces.space_roots.get(space_holding(layout, "mm:18070"))
 	check(up != null and up.icon != null and up.icon.kind == "stair" and up.icon.has_node("Landing") and not up.icon.has_node("Arch"),
 		"At the Pine Grove the way up to the Guild of Mystics is a landing and no arch: %s" % [
 			up.icon.get_children().map(func(child: Node) -> String: return str(child.name)) if up != null and up.icon != null else "nothing"])
@@ -860,7 +860,7 @@ func real_crossings() -> void:
 		app.walker.fit_to_room(1.0)
 		check(window.views.get(str(walk[0])) == street and is_equal_approx(app.actor.scale.x, 1.0), "and back out in the same street, at full size")
 	for walk: Array in [["1191", "1494", space_holding(app.layout, "mume:6638479")], ["117063", "117064", space_holding(app.layout, "mume:5449420")],
-			["14967", "34357", space_holding(app.layout, "mume:14605767")], ["8896", "113418", space_holding(app.layout, "fp:4f7467503c1d")]]:
+			["14967", "34357", space_holding(app.layout, "mume:14605767")], ["8896", "113418", space_holding(app.layout, "mm:113418")]]:
 		app.navigator.request_room(str(walk[0]), true)
 		await settle_scene()
 		var outside: StringName = window.active_frame

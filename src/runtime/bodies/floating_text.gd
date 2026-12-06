@@ -36,7 +36,13 @@ static func spawn(parent: Node, at: Vector3, words: String, colour: Color, stack
 	text.set_colour(colour)
 	return text
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"bodies.floating_text")
+	process_frame_work(delta)
+	FrameBudget.end(&"bodies.floating_text")
+
+func process_frame_work(delta: float) -> void:
 	age += delta
 	var life: float = HOLD_SECONDS + FADE_SECONDS
 	if age >= life:

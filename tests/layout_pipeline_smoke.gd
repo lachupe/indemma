@@ -1,6 +1,8 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
+const SeedMaps = preload("res://tests/seed_maps.gd")
+
 # LayoutPipeline (src/shared/map/layout_pipeline.gd, docs/current/architecture.md, "Core services") lays a map out as the game's
 # loader does. With --map:
 #
@@ -61,73 +63,51 @@ func check_failure() -> void:
 	monitor.start_run("missing")
 	var opts := LayoutPipeline.Options.new()
 	opts.progress = monitor
-	var result: LayoutPipeline.LayoutResult = LayoutPipeline.load("res://tests/no_such_map.xml", [], opts)
+	var result: LayoutPipeline.LayoutResult = LayoutPipeline.load("res://tests/no_such_map", [], opts)
 	check(not result.error.is_empty(), "a missing map fails: %s" % result.error)
 	check(monitor.state_of("map") == "failed" and monitor.state_of("overlay") == "skipped",
 		"the monitor hears of it in the map stage (%s, %s)" % [monitor.state_of("map"), monitor.state_of("overlay")])
 	LayoutPipeline.commit(result)
 	check(LayoutPipeline.fingerprint(result).is_empty(), "a failed load has no fingerprint")
 
-## MapCatalogue's parallel reading (read_chunks()) against the whole reading, on synthetic exports past CHUNKED_FROM:
-## a plain one, one with CRLF and no indent, and the irregular ones a chunk cannot judge alone (a comment, a CDATA, a
-## NUL, a duplicate id, an exit outside a room, a marker in a room, a cut tag), each giving the whole reading's rooms
-## and markers byte for byte, or its error word for word.
 func check_chunks() -> void:
-	var plain: String = synthetic_map("\n", "    ")
-	var cases: Dictionary[String, String] = {
-		"plain": plain,
-		"crlf": synthetic_map("\r\n", "  "),
-		# Its gaps between the room elements are CRLF alone, 2 bytes, which a chunk must not end on (chunk_cuts()).
-		"crlf without indent": synthetic_map("\r\n", ""),
-		"a comment": plain.replace("<room id=\"700\"", "<!-- <room id=\"9\" name=\"x\"> --><room id=\"700\""),
-		"a cdata": plain.replace("<description>Room 900", "<description><![CDATA[Room <room id=\"5\"> 900]]>"),
-		"a nul": plain.replace("Room 1200", "Room @ 1200"),
-		"a duplicate id": plain.replace("<room id=\"1500\"", "<room id=\"20\""),
-		"an exit outside a room": plain.replace("<room id=\"1100\"", "<exit dir=\"up\"><to>3</to></exit><room id=\"1100\""),
-		"a marker in a room": plain.replace("    </room>\n    <room id=\"1300\"",
-			"    <marker type=\"TEXT\" class=\"MOB\"><pos1 x=\"1\" y=\"1\" z=\"0\"/><text>Troll</text></marker>\n    </room>\n    <room id=\"1300\""),
-		"a cut tag": plain.replace("</room>\n    <room id=\"800\"", "</room\n    <room id=\"800\""),
-	}
+	var cases: Dictionary[String, String] = {"plain": synthetic_map(),
+		"a room without coordinates": synthetic_map().replace("coord 10 1 0\n", ""),
+		"a duplicate id": synthetic_map().replace("id 1500\n", "id 1499\n")}
 	for name: String in cases:
-		var path: String = test_path("chunks_%s.xml" % name.replace(" ", "_"))
-		var bytes: PackedByteArray = cases[name].to_utf8_buffer()
-		if name == "a nul":
-			bytes[cases[name].find("@")] = 0
-		var file := FileAccess.open(path, FileAccess.WRITE)
-		file.store_buffer(bytes)
-		file.close()
+		var path: String = test_path("chunks_%s" % name.replace(" ", "_"))
+		SeedMaps.write(path, cases[name], synthetic_markers())
 		var whole := MapCatalogue.new()
-		var read_whole: bool = whole.load_xml(path, Callable(), false)
+		var read_whole: bool = whole.load_map(path, Callable(), false)
 		var chunked := MapCatalogue.new()
-		var read_chunked: bool = chunked.load_xml(path, Callable(), true)
+		var read_chunked: bool = chunked.load_map(path, Callable(), true)
 		var same: bool = read_whole == read_chunked and whole.error == chunked.error \
 			and var_to_bytes([whole.rooms, whole.cells, whole.markers, whole.mob_marks, whole.warnings, whole.xml_version,
 				whole.source_hash, whole.fingerprint_census]) == var_to_bytes([chunked.rooms, chunked.cells, chunked.markers,
 				chunked.mob_marks, chunked.warnings, chunked.xml_version, chunked.source_hash, chunked.fingerprint_census])
-		check(same, "the parallel reading of %s (%d bytes) is the whole reading's: %s %s" % [name, cases[name].length(),
+		check(same and read_whole == (name == "plain"), "the parallel reading of %s is the serial one's: %s %s" % [name,
 			"read" if read_whole else "fails", whole.error])
-		DirAccess.remove_absolute(path)
-	var cuts: PackedInt64Array = MapCatalogue.chunk_cuts(plain.to_utf8_buffer(), 8)
-	check(cuts.size() >= 8, "a plain export of %d bytes is cut into %d chunks" % [plain.length(), cuts.size() >> 1])
+		SeedMaps.remove(path)
 
-## An export of 2,000 rooms in a row with a way east and west each, a marker per hundred, past CHUNKED_FROM.
-static func synthetic_map(line: String, indent: String) -> String:
-	var parts: PackedStringArray = ["<?xml version=\"1.0\" encoding=\"UTF-8\"?>", "<map type=\"mmapper2xml\" version=\"1.0.0\">"]
-	for n: int in range(2000):
-		parts.append("%s<room id=\"%d\" name=\"Room &amp; %d\">" % [indent, n, n])
-		parts.append("%s%s<terrain>FIELD</terrain>" % [indent, indent])
-		parts.append("%s%s<coord x=\"%d\" y=\"%d\" z=\"0\"/>" % [indent, indent, n % 50, floori(n / 50.0)])
-		for way: Array in [["east", n + 1], ["west", n - 1]]:
-			if int(way[1]) >= 0 and int(way[1]) < 2000:
-				parts.append("%s%s<exit dir=\"%s\">%s%s<to>%d</to>%s%s</exit>" % [indent, indent, way[0], line, indent.repeat(3), way[1], line, indent.repeat(2)])
-		parts.append("%s%s<description>Room %d lies %s.</description>" % [indent, indent, n, "far and wide ".repeat(40)])
-		parts.append("%s</room>" % indent)
-		if n % 100 == 0:
-			parts.append("%s<marker type=\"TEXT\" class=\"MOB\">%s<pos1 x=\"%d\" y=\"%d\" z=\"0\"/><text>Mob %d</text></marker>" %
-				[indent, line, (n % 50) * 100, floori(n / 50.0) * 100, n])
-	parts.append("</map>")
-	# One line break after the map: a CRLF there is a gap of 2 bytes, which XMLParser reads as </map> again.
-	return line.join(parts) + "\n"
+static func synthetic_map() -> String:
+	var rooms: PackedStringArray = []
+	for n: int in range(2500):
+		var exits: Dictionary = {}
+		if n + 1 < 2500: exits["east"] = str(n + 1)
+		if n > 0: exits["west"] = str(n - 1)
+		rooms.append(SeedMaps.room(str(n), "", "Room & %d" % n, Vector3i(n % 50, floori(n / 50.0), 0), "FIELD", exits,
+			[["description", "Room %d lies %s.\n" % [n, "far and wide ".repeat(40)]]]))
+	return SeedMaps.join(rooms)
+
+static func synthetic_markers() -> String:
+	var marks: PackedStringArray = []
+	for n: int in range(0, 2500, 100):
+		marks.append("marker\n  type TEXT\n  class MOB\n%s  pos1 %d %d 0\n  text Mob %d\n" % ["  angle 30\n" if n % 200 == 0 else "",
+			(n % 50) * 100, floori(n / 50.0) * 100, n])
+		if n % 300 == 0:
+			marks.append("marker\n  type ARROW\n  class GENERIC\n  pos1 %d %d 0\n  pos2 %d %d 0\n" % [(n % 50) * 100,
+				floori(n / 50.0) * 100, (n % 50) * 100 + 250, floori(n / 50.0) * 100 + 50])
+	return "\n".join(marks)
 
 ## begin_load()'s loader thread as it stands (map_explorer.gd, begin_load()), without the monitor, and
 ## finish_load()'s seat_vertical(): the order LayoutPipeline copies, written out as this test's reference.
@@ -135,8 +115,9 @@ static func reference(path: String, visual_path: String, known_surface: WorldSur
 	var map_data := MapCatalogue.new()
 	var visuals := MapOverlay.new()
 	visuals.seeding = RoomSeeding.seeded_items
-	if not map_data.load_xml(path):
+	if not map_data.load_map(path):
 		return {"error": map_data.error}
+	WayRecords.mark_laid(map_data)      # as LayoutPipeline.load() does once the map is read: the ways are the bake's records (one list, WayRecords.LAID_METAS)
 	if not OverlayIO.load_files(visuals, OverlayIO.stack(visual_path), map_data, not visual_path.is_empty()):
 		return {"error": visuals.error}
 	map_data.open_skies = visuals.open_skies()      # as LayoutPipeline.load() does once the overlay is read (FIX.266)
@@ -235,6 +216,13 @@ func check_parity(map_path: String) -> void:
 	var expected: MapCatalogue = ref["catalogue"]
 	var got: MapCatalogue = first.catalogue
 	check(got.layout == first.layout, "commit() leaves the layout the catalogue's")
+	# The reference copy of the loader's order must set every catalogue meta the loader sets (2026-12-04: it did not, after
+	# way-records-795, and the ways came from the rules in one path and from the records in the other).
+	var got_metas: Array = got.get_meta_list()
+	var expected_metas: Array = expected.get_meta_list()
+	got_metas.sort()
+	expected_metas.sort()
+	check(got_metas == expected_metas, "the loader and the reference copy set the same catalogue metas: %s vs %s" % [got_metas, expected_metas])
 	check(got.rooms.size() == expected.rooms.size(), "the same rooms (%d)" % got.rooms.size())
 	check(got.layout.version == expected.layout.version,
 		"the same layout version (%d, %d)" % [got.layout.version, expected.layout.version])
@@ -394,11 +382,11 @@ func table_bytes(table: GroundModel.GroundTable) -> Array:
 		table.secret_sides, table.ranks, table.rank_count, table.level_rooms, table.rank_of, table.realised,
 		table.realised_storey, table.ground_overlay.data if table.ground_overlay != null else {}]
 
-## Every room's key where it has no MUME id (MapCatalogue.fingerprint_key()), in the map's order.
+## Every room's key (MapCatalogue.stable_key()), in the map's order.
 func keys_of(map: MapCatalogue) -> PackedStringArray:
 	var keys: PackedStringArray = []
 	for id: String in map.rooms:
-		keys.append(map.fingerprint_key(id))
+		keys.append(map.stable_key(id))
 	return keys
 
 ## A solve's result as bytes, without its lambda and its clocks.

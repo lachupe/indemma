@@ -123,12 +123,15 @@ source tools/machine.sh              # in a script: sets NICE, SCRATCH, TMPDIR, 
 | `GODOT_SLOTS` | most Godots at once, for all sessions together (default 2); the environment may only lower it |
 | `GATE_JOBS` | tests a quick gate or `land --gate` runs at once (min(GODOT_SLOTS, 6)) |
 | `PYTHON_JOBS` | Python test modules at once, a process each, in `tools/py_tests.sh` (python_unittests and the gate's Python step; no slot) (6) |
+| `VERIFY_TIMEOUT` | seconds the one Godot of `tools/verify_capture.sh` may run (600; a slow laptop uses 1500) |
 | `STAGGER` | seconds between two Godot starts, a heat guard (0; a laptop that runs hot uses 20) |
 | `NICE` | niceness of tests, probes, builds, bakes (0) |
 | `SCRATCH` | where temporary files go; `TMPDIR` is set to it (the storage folder beside the checkout, never `/tmp`) |
 | `BAKE_WORKERS`, `BAKE_JOBS` | processes of the surface bake, of the one-core passes (all cores) |
 | `DEV_MODE` | 1: the game starts in developer mode, for the editor commands (0; never in a script run) |
-| `GODOT_SLOT_GB` | GB one Godot may grow to (a full map: 3.5-5.6); the slot limit is at most MemTotal / this (4.5; 0 for no memory budget) |
+| `GODOT_SLOT_GB` | the charge of a command with no measured peak, and the unit of the memory budget: min(GODOT_SLOTS, MemTotal / this) x this GB (4.5; 0 for no memory budget); [memory](#godot-slots-and-memory) |
+| `GODOT_SLOT_LOAD` | no new Godot while the 1-minute load average is over this (12, the laptop's heat guard; 0 = off; PERF.51 rule A) |
+| `GODOT_SLOT_PACKAGE_RESERVE` | slots a running landing package keeps for its own jobs; other sessions may take the rest (2; PERF.51 rule C) |
 | `PLAYER_RESERVE_GB` | GB kept for the user's game and desktop (FIX.827): the work slice's MemoryHigh is MemTotal less this; beside a busy slot another Godot starts only while MemAvailable less this holds one more (8) |
 | `PRESSURE_MAX` | no new Godot while `/proc/pressure/memory` `some avg10` is over this percent (10; 0 turns it off) |
 | `WORK_SLICE` | 1: `godot_slot.sh` and `job.sh` run their commands in the systemd user slice `indemma-work.slice` (`systemctl --user status indemma-work.slice`); 0: outside it (1; without user systemd it runs outside and says so) |
@@ -156,6 +159,29 @@ tools/godot_slot.sh ./run.sh --headless --script tools/perf_probe.gd -- --load -
 tools/perf_quick.sh --room=117089             # a short fps/GPU measurement off screen (profiling.md)
 tools/godot_slot.sh --exclusive ./run.sh --headless --import        # waits for every slot (a burst on all cores)
 ```
+
+### Godot slots and memory
+
+`GODOT_SLOTS` caps how many commands run at once; memory is a separate budget of min(`GODOT_SLOTS`, MemTotal / `GODOT_SLOT_GB`)
+x `GODOT_SLOT_GB` GB (24 GB on a 30 GB machine with 8). Each command is charged its own measured peak: the largest `peak=` of
+its last five passed runs (the script a Godot ran, else the command's first words, as runs.log's `cmd=`), plus 15 %, kept in
+`<git common dir>/godot-slots/peaks.json` by `tools/lib/slot_charge.py` (godot_slot.sh notes each passed run; a failed or cut
+run is not kept, it took less than the command needs). A command never measured is charged `GODOT_SLOT_GB`. A start waits
+while the charges of the running commands plus its own exceed the budget, and while its charge does not fit in what is really left:
+MemAvailable now (it holds every other program's use: bakes, Python, other sessions) less `PLAYER_RESERVE_GB` less the growth the
+running commands still owe (each one's charge less the resident set of the largest process of its command now). Into empty slots
+one always starts. The rule is `slot_charge.py admit` (2026-12-06: the budget alone let 10.7 + 8.6 GB of tests run beside 8 GB of
+other programs, 3 GB left). Each holder
+writes its charge to `godot-slots/charge.N`; a slot held by an older copy of the script, or whose writer is gone, counts
+`GODOT_SLOT_GB`. `python3 tools/lib/slot_charge.py seed <git common dir>/godot-slots/peaks.json <git common dir>/godot-slots/runs.log`
+fills the record from the log's history once; `tools/slot_peaks.py` prints the peaks per command.
+Why (2026-12-06, Fable's package-time study): every map test was charged 8 GB, so seven tests that peak at 8.9-11.2 GB ran three
+at once past the machine's memory, while twenty under 5 GB queued behind an 8 GB charge.
+
+The player's game comes first (FIX.827): the reserve above, and nothing starts while `/proc/pressure/memory` `some avg10` is over `PRESSURE_MAX` (`GODOT_SLOT_PRESSURE` names another
+file, for tests). Commands run in the work slice `indemma-work.slice` (MemoryHigh = MemTotal less `PLAYER_RESERVE_GB`, CPU and IO
+weights `WORK_CPU_WEIGHT`, `WORK_IO_WEIGHT`; `WORK_SLICE=0` or no user systemd runs them outside), and at `PLAYER_NICE` in the
+idle I/O class while the user's game runs.
 
 Exit: the command's own; 124 timed out (`GODOT_SLOT_TIMEOUT`, capped at `GODOT_SLOT_TIMEOUT_MAX` 900 s except for a package's jobs and `GODOT_SLOT_UNCAPPED=1`); 75 no slot within `GODOT_SLOT_WAIT`.
 Never bypass it, and never take another session's lock.

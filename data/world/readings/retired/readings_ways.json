@@ -45,7 +45,7 @@
     ]
    }
   },
-  "fp:175e7887e78d": {
+  "mm:38196": {
    "elevation": 2.3,
    "position": {
     "at": [
@@ -81,7 +81,7 @@
     ]
    }
   },
-  "fp:5df4adb3ca43": {
+  "mm:38192": {
    "elevation": 2.3,
    "position": {
     "at": [
@@ -99,7 +99,7 @@
     ]
    }
   },
-  "fp:6492378c53e9": {
+  "mm:38156": {
    "elevation": 2.3,
    "position": {
     "at": [
@@ -117,7 +117,7 @@
     ]
    }
   },
-  "fp:6c0a63a2f595": {
+  "mm:38113": {
    "elevation": 2.3,
    "position": {
     "at": [
@@ -153,7 +153,7 @@
     ]
    }
   },
-  "fp:7cc32e0fe505": {
+  "mm:38111": {
    "elevation": 2.3,
    "position": {
     "at": [
@@ -171,7 +171,7 @@
     ]
    }
   },
-  "fp:825b30de0513": {
+  "mm:38197": {
    "elevation": 2.3,
    "position": {
     "at": [
@@ -189,7 +189,7 @@
     ]
    }
   },
-  "fp:984d0b49ba16": {
+  "mm:38539": {
    "elevation": -4.6,
    "position": {
     "at": [
@@ -197,7 +197,7 @@
      -207.125,
      -7
     ],
-    "evidence": "readings:moria-ways: U039 (fp:984d0b49ba16 up fp:33be5cd23c28): The text is plain that A Natural Shaft is climbed up from the caves below and that the Deeps lie hundreds of metres under the Dwarves' tunnels; Pandora has neither room, and the game puts the shaft 7.1 cells aside and only one storey up, because the Deeps block will not stack. Fix: Put The Deeps of Moria under A Natural Shaft (game 107,-207.125) instead of 7 cells east at (114,-208), and at least two storeys below it rather than one (z -12 to about -16 in the game's numbers); its two fp neighbours and Secluded Burrow (the unstackable block) come along. [from (114, -208) at -32.2 to (107, -207.125) at -36.8, units over the main floor; Pandora's line: pandora:mume2015:~none:west; no Pandora room; a cell west of fp:d4dfa5fb5259]",
+    "evidence": "readings:moria-ways: U039 (mm:38539 up mm:38541): The text is plain that A Natural Shaft is climbed up from the caves below and that the Deeps lie hundreds of metres under the Dwarves' tunnels; Pandora has neither room, and the game puts the shaft 7.1 cells aside and only one storey up, because the Deeps block will not stack. Fix: Put The Deeps of Moria under A Natural Shaft (game 107,-207.125) instead of 7 cells east at (114,-208), and at least two storeys below it rather than one (z -12 to about -16 in the game's numbers); its two fp neighbours and Secluded Burrow (the unstackable block) come along. [from (114, -208) at -32.2 to (107, -207.125) at -36.8, units over the main floor; Pandora's line: pandora:mume2015:~none:west; no Pandora room; a cell west of mm:38540]",
     "frame": "space:moria",
     "origin": "reading",
     "was": [
@@ -225,7 +225,7 @@
     ]
    }
   },
-  "fp:ac0f39dffde7": {
+  "mm:38198": {
    "elevation": 2.3,
    "position": {
     "at": [
@@ -243,7 +243,7 @@
     ]
    }
   },
-  "fp:ae533eda49b6": {
+  "mm:38193": {
    "elevation": 2.3,
    "position": {
     "at": [
@@ -297,7 +297,7 @@
     ]
    }
   },
-  "fp:ceb7da870f1b": {
+  "mm:38194": {
    "elevation": 2.3,
    "position": {
     "at": [
@@ -333,7 +333,7 @@
     ]
    }
   },
-  "fp:e277f0dfb065": {
+  "mm:38166": {
    "elevation": 2.3,
    "position": {
     "at": [
@@ -387,7 +387,7 @@
     ]
    }
   },
-  "fp:fcd5ebd6962c": {
+  "mm:38195": {
    "elevation": 2.3,
    "position": {
     "at": [
@@ -423,7 +423,7 @@
     ]
    }
   },
-  "fp:fe40c7804f3b": {
+  "mm:38189": {
    "elevation": 2.3,
    "position": {
     "at": [
@@ -3599,7 +3599,7 @@
      -208.5,
      9
     ],
-    "evidence": "readings:moria-ways: U074 (fp:d8c51b869bbd up mume:3854666): The text is plain: the drop from Narrow Crack through the hole onto the rubble in Bend in the road is a little more than a metre, yet both maps put the crack a whole storey up (2.5 cells aside in Pandora); it is the twin of the Narrow Passageway over At a Nexus (item 44). Fix: Lower Narrow Crack from Pandora (319,-80.5,-79) to z -80, half a storey over Bend in the road (-81); its way to Peak in the Passage climbs half a storey more, like Narrow Passageway's. [from (115, -208.5) at +43.7 to (115, -208.5) at +41.4, units over the main floor; Pandora's line: pandora:mume2015:16410; moved 1 cells west along its passage, which is as much longer, to stand at the way to fp:d8c51b869bbd]",
+    "evidence": "readings:moria-ways: U074 (mm:37776 up mume:3854666): The text is plain: the drop from Narrow Crack through the hole onto the rubble in Bend in the road is a little more than a metre, yet both maps put the crack a whole storey up (2.5 cells aside in Pandora); it is the twin of the Narrow Passageway over At a Nexus (item 44). Fix: Lower Narrow Crack from Pandora (319,-80.5,-79) to z -80, half a storey over Bend in the road (-81); its way to Peak in the Passage climbs half a storey more, like Narrow Passageway's. [from (115, -208.5) at +43.7 to (115, -208.5) at +41.4, units over the main floor; Pandora's line: pandora:mume2015:16410; moved 1 cells west along its passage, which is as much longer, to stand at the way to mm:37776]",
     "frame": "space:moria",
     "origin": "reading",
     "was": [

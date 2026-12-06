@@ -12,11 +12,8 @@ file data/world/terrain_facts_hand.json is only read, never written.
   tools/terrain_facts.py --all                 every area of pandora_areas.json that pandora_match.json holds
   tools/terrain_facts.py --area=noc --report   also print the counts, the sign conflicts and the validation
   tools/terrain_facts.py --selftest            a made-up map and match; needs no file
-  tools/terrain_facts.py --readings-everywhere [--out=data/world/reading_facts.json]
-                                               the readings' facts of every room of the map, area "*", for the
-                                               bake's first map-wide solve (world_bake.py --readings; TODO Y.1
-                                               option A); terrain_facts.json is not touched. Context facts and the
-                                               long-range tier stay held, as in an area
+  The readings' facts of every room of the map (reading_facts(), area "*") are the bake's reading facts step on the piece store:
+  tools/transform_facts.py (ADR 0256).
   options: --map=adra.xml --match=... --areas=... --out=... --hand=... --bake=data/world/bake.json --dry
            --elevation=run|off|FILE   MapElevation's word records: run tools/terrain_facts.gd headless (default),
                                       skip them, or read a dump already made
@@ -42,6 +39,7 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.dirname(HERE), HERE]  # the project (the package bake), then tools/
+from bake import exit_rule  # noqa: E402
 from bake import pandora_match as pm  # noqa: E402  (the key rule, the map reader, the file hashes)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bake import paths as store_paths  # noqa: E402  (the default map, S1)
@@ -90,7 +88,7 @@ def exits_of(room):
     """(letter, target) of every exit that leads somewhere definite: no RANDOM, no NO_EXIT, one target."""
     for letter, targets in room['exs'].items():
         flags = room['xf'].get(letter, ())
-        if letter not in OPPOSITE or 'RANDOM' in flags or 'NO_EXIT' in flags or len(targets) != 1:
+        if letter not in OPPOSITE or 'RANDOM' in flags or not exit_rule.is_exit(flags) or len(targets) != 1:
             continue
         if targets[0] != -1:
             yield letter, targets[0]
@@ -995,7 +993,7 @@ def synthetic():
         5: room('Attic', 'Dusty.', 'INDOORS', 9, 0, 0, {'d': [4]}, '105'),
         6: room('Outside', 'Beyond the area.', 'FIELD', 0, -1, 0, {'n': [1]}, '106'),
     }
-    keys = pm.overlay_keys(mm, 'x')
+    keys = pm.overlay_keys(mm)
     k = {i: keys[i] for i in mm}
     rooms = {
         k[1]: {'pd': 11, 'conf': 'high', 'pd_at': [0, 0, 0], 'agree': 'n'},
@@ -1075,48 +1073,12 @@ def selftest():
 EVERYWHERE = '*'
 
 
-def readings_everywhere(mm, keys, readings, rev):
-    """The readings' height facts of the whole map, for the bake's first map-wide solve (TODO Y.1 option A,
-    world_bake.py --readings): reading_facts() once with every room of the map as the mask and the area `*`. The
-    context facts and the long-range tier are written held, as in an area (release_long() is not called); the
-    bake reads the unheld rises and exit orders. Returns the file's data (write()'s form)."""
-    facts, info = reading_facts(set(keys.values()), mm, keys, readings, rev, EVERYWHERE)
-    counts = collections.Counter()
-    for f in facts:
-        counts['%s %s%s' % (f['kind'], f.get('basis', ''), ' held' if f.get('held') else '')] += 1
-    return {'schema': SCHEMA, 'generated_by': 'tools/terrain_facts.py --readings-everywhere', 'map': {'sha1': rev},
-            'area': EVERYWHERE,
-            'what': 'The room readings\' height facts of every room of the map (TODO Y.1 option A): read by '
-                    'tools/world_bake.py --readings into its first map-wide solve, only where bake.json\'s '
-                    'heights.readings.mode is not "off". Generated, never edited by hand.',
-            'counts': dict(sorted(counts.items())), 'reading_counts': dict(sorted(info['counts'].items())),
-            'contradictions': len(info['contradictions']), 'facts': facts}
-
-
-def readings_everywhere_main(a):
-    if not os.path.exists(a.map):
-        print('missing map %s' % a.map, file=sys.stderr)
-        return 2
-    mm = pm.load_mmapper(a.map)
-    rev = pm.file_hash(a.map, 'sha1')
-    keys = pm.overlay_keys(mm, pm.file_hash(a.map, 'sha256'))
-    data = readings_everywhere(mm, keys, load_readings(mm, a.readings), rev)
-    out = a.out or os.path.join(ROOT, 'data/world/reading_facts.json')
-    if not a.dry:
-        write(data, out)
-    for line, n in data['counts'].items():
-        print('%-28s %d' % (line, n))
-    print('%d facts%s' % (len(data['facts']), '' if a.dry else ' -> ' + out))
-    return 0
-
-
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--map', default=store_paths.map_path())
     ap.add_argument('--areas', default=os.path.join(ROOT, 'data/world/pandora_areas.json'))
     ap.add_argument('--match', default=os.path.join(ROOT, 'data/world/pandora_match.json'))
-    ap.add_argument('--out', default=None, help='default data/world/terrain_facts.json, or with '
-                    '--readings-everywhere data/world/reading_facts.json')
+    ap.add_argument('--out', default=None, help='default data/world/terrain_facts.json')
     ap.add_argument('--hand', default=None, help='the hand facts (default data/world/terrain_facts_hand.json, bake.hand_layers)')
     ap.add_argument('--bake', default=os.path.join(ROOT, 'data/world/bake.json'))
     ap.add_argument('--elevation', default='run')
@@ -1127,13 +1089,9 @@ def main(argv=None):
     ap.add_argument('--report', action='store_true')
     ap.add_argument('--selftest', action='store_true')
     ap.add_argument('--dry', action='store_true')
-    ap.add_argument('--readings-everywhere', action='store_true',
-                    help='write the readings\' facts of every room of the map (area "*") and nothing else')
     a = ap.parse_args(argv)
     if a.selftest:
         return 1 if selftest() else 0
-    if a.readings_everywhere:
-        return readings_everywhere_main(a)
     if a.out is None:
         a.out = os.path.join(ROOT, 'data/world/terrain_facts.json')
     if not a.area and not a.all:
@@ -1154,7 +1112,7 @@ def main(argv=None):
     hand = hand_layers.read(a.hand or "facts")
     mm = pm.load_mmapper(a.map)
     rev_map = pm.file_hash(a.map, 'sha1')
-    keys = pm.overlay_keys(mm, pm.file_hash(a.map, 'sha256'))
+    keys = pm.overlay_keys(mm)
     if match['map']['sha1'] != rev_map:
         print('the match file was made from another map (%s...), not %s: run pandora_match.py again' % (
             match['map']['sha1'][:8], a.map), file=sys.stderr)

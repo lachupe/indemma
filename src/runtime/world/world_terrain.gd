@@ -183,12 +183,14 @@ func _init() -> void:
 	takeup.spaces_index = GroundDiscovery.spaces_index
 	takeup.foot_of = GroundDiscovery.foot_of
 
-## Takes up a loaded surface for a window, after every map load: the window, its origin and its
-## distant map are new each time. `others` are the other materials that stand on the surface.
 func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[ShaderMaterial]) -> void:
 	surface = loaded
 	origin = window.origin
-	# Every map gets a new window (StartupWatch): its surround stands its views on this land (InstanceSurround.front_height()).
+	_window = weakref(window)
+	_cuts = {}
+	_cuts_version += 1
+	_cuts_pushed = []
+	_holes_key = []
 	window.surround.terrain = self
 	_near_bound = -1
 	_horizon = window.horizon
@@ -200,22 +202,14 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	textures.sight_on = false
 	_preparing = {}
 	takeup._asking = null
-	# The jobs here go one at a time with the new distant map's batch, in its lane (GroundJobs). A job of the map
-	# before still at work is in the lane before: it is let finish first, so that none of the land's jobs for this map
-	# runs beside it (a few ms of the load's own frame, and only where a map is loaded over one whose ground was still
-	# being made). The new batch, started just before this, may have run beside it: the two share known_roads() alone.
 	if not is_same(takeup.ground_jobs, _horizon.ground_jobs):
 		takeup.jobs.drain()
 		takeup.ground_jobs = _horizon.ground_jobs
-	# A job for the map before is dropped, and the base worked out for this one goes to the land whole.
 	takeup.jobs.bump(GroundTakeup.GROUND_JOBS)
 	takeup.jobs.bump(GroundTakeup.GROUND_BASE)
 	takeup._base_asked = null
 	takeup._built = {}
 	takeup._base_table = null
-	# The distant map makes its level 0 from the load's table on a worker (MapHorizon.start_batch()): the base is made
-	# from the same table by a job started with it (seek_base(); one after the other, in the lane), and the level is
-	# kept back until both are there (base_pending()).
 	meter = _horizon.meter
 	_horizon.ground_wait = takeup.base_pending
 	if not _horizon.ground_started.is_connected(seek_base):
@@ -231,8 +225,10 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	active = false
 	visible = false
 	absolute = surface != null and surface.loaded and window.catalogue != null and window.catalogue.layout.has_land()
+	FrameBudget.begin(&"terrain.rings")
 	if rings.is_empty():
 		build_rings()
+	FrameBudget.end(&"terrain.rings")
 	bound = []
 	bound.append_array(materials)
 	bound.append_array(others)
@@ -244,31 +240,37 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	var started: int = Time.get_ticks_msec()
 	_land_catalogue = window.catalogue
 	_land_overlay = window.overlay
+	var made_noise: Variant = _pictures.get("noise")
+	var made_paint: Variant = _pictures.get("paint")
+	FrameBudget.begin(&"terrain.settled")
 	show_settled()
+	FrameBudget.end(&"terrain.settled")
+	FrameBudget.begin(&"terrain.country")
 	show_country()
+	FrameBudget.end(&"terrain.country")
+	FrameBudget.begin(&"terrain.textures")
 	surface.textures()
+	FrameBudget.end(&"terrain.textures")
+	FrameBudget.begin(&"terrain.noise")
 	if noise_texture == null:
-		var noise: Image = noise_image()
+		var noise: Image = made_noise if made_noise is Image else noise_image()
 		noise_texture = ImageTexture.create_from_image(noise)
-		GpuReadback.keep_image(noise_texture, noise)     # the walker reads it back for the land's height (Walker.land_now()), no GPU
-		# Handed once (a global texture set again sets up every material reading it anew): the sea rooms' noise (terrain.gdshader's
-		# sea_noise, TODO FIX.112), and the cover's kind tables for the land (cover_codecs.gdshaderinc cover_table(), FIX.572).
+		GpuReadback.keep_image(noise_texture, noise)
 		RenderingServer.global_shader_parameter_set("sea_noise", noise_texture)
 		RenderingServer.global_shader_parameter_set("cover_tables", CoverCodecs.tables_texture())
+	FrameBudget.end(&"terrain.noise")
+	FrameBudget.begin(&"terrain.bind")
 	for each: ShaderMaterial in bound:
 		surface.bind(each)
 		each.set_shader_parameter("world_origin", Vector2(origin.x, origin.y))
 	water.configure(surface, window.catalogue, origin)
+	FrameBudget.end(&"terrain.bind")
 	var palette: Dictionary = palette_for(window.overlay)
 	for each: ShaderMaterial in materials:
 		each.set_shader_parameter("world_classes", surface.classes_texture)
-		# The sea apart from the lakes (FEAT.54): null leaves the shader's white default, all the water the sea.
 		each.set_shader_parameter("world_sea_mask", surface.sea_mask_texture)
-		# The faces' kinds (FEAT.91 package 6) and the land cover (FEAT.290): both the bake's, the shader only draws them
 		surface.bind_faces_and_cover(each)
 		each.set_shader_parameter("noise_map", noise_texture)
-		# How far the land lies under its own heights: LAND_UNDER is defined once (TerrainFacts), and LandHeight's copy
-		# reads it too (R.3 P1; the shader's default was the same number written out).
 		each.set_shader_parameter("base", -TerrainFacts.LAND_UNDER)
 		for key: String in palette:
 			each.set_shader_parameter(key, palette[key])
@@ -284,14 +286,20 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	textures.sight_texture = null
 	for each: ShaderMaterial in materials:
 		each.set_shader_parameter("sight_on", false)
-	# R6: the ground's paint (LandPaint, land_paint.gdshaderinc).
-	paint.take(surface)
+	FrameBudget.begin(&"terrain.paint")
+	if made_paint is LandPaintScript and (made_paint as LandPaintScript).read_for(surface):
+		paint = made_paint
+	else:
+		paint.take(surface)
+	FrameBudget.end(&"terrain.paint")
 	stats["paint_ms"] = paint.load_ms
 	for each: ShaderMaterial in materials:
 		paint.bind(each)
 	stats["configure_ms"] = Time.get_ticks_msec() - started
+	FrameBudget.begin(&"terrain.push")
 	push()
 	land_changed()
+	FrameBudget.end(&"terrain.push")
 
 ## The land's colours: the land ones are MapRoomView.COLORS, the rest data/world/bake.json's palette but for the mountains'
 ## rock, scree and snow (E26b, the user 2026-10-18: "may be grey needs to be a bit darker?"): the rock darker (it is the
@@ -508,6 +516,10 @@ func build_rings() -> void:
 	var vertices: int = 0
 	var mountain_maps: Dictionary[String, Texture] = mountain_surface_maps()
 	var ground_maps: Dictionary[String, Texture] = ground_surface_maps()
+	# Ring 0 cut as Graphics > Land mesh has it now (ring0_cut_frame() cuts it again only on a change): before, it was cut 4x4
+	# here and, the setting being "adaptive" by default (its one quad a cell, the tiles drawing over it), cut again at once in
+	# the first frame, the 4x4 cut's 76 ms thrown away in the view's frame (PERF.54).
+	_ring0_sub = ring0_sub_of(GraphicsSettings.live_land_mesh())
 	for index: int in range(LEVELS):
 		var spacing: float = ring_spacing(index)
 		var grid: int = ring_grid(index)
@@ -533,7 +545,7 @@ func build_rings() -> void:
 		ring.name = "Ring%d" % index
 		ring.mesh = mesh
 		ring.material_override = material
-		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(ring)
 		add_child(ring)
 		rings.append(ring)
 		materials.append(material)
@@ -615,6 +627,7 @@ func process_frame_work(_delta: float) -> void:
 	_water_handed = GraphicsSettings.hand_water(_water_handed)
 	if not _preparing.is_empty():
 		prepare_mask()
+	follow_way_holes()
 	if not visible:
 		LandBakeScript.frame(self, true)     # (FIX.580: the bake compiles and bakes while the land is hidden)
 		return
@@ -773,6 +786,158 @@ func follow_point(at: Vector2) -> void:
 			+ Vector4(global_position.x, global_position.z, global_position.x, global_position.z)
 
 ## A point of the map (cells) in this node's xz.
+# --- The land's cuts (ADR 0247, fact way.land_hole) ---------------------------------------------------------------------------
+## The most cuts the land's shader takes (world_terrain.gdshader's land_cuts): the nearest the character are kept.
+const MOST_CUTS: int = 16
+## How near a plate's edge must lie to a cell's edge for the plate to stand on whole cells (show_owned()); else it is cut by its rectangle.
+const CELL_EDGE: float = 0.01
+## How much of a way's opening's smaller half its corners are rounded by (the shader's land_cut_round).
+const HOLE_ROUND: float = 0.6
+## The cuts by their owner's key (set_cuts()): [rectangles in plan units, rounded].
+var _cuts: Dictionary = {}
+## Bumped by set_cuts().
+var _cuts_version: int = 0
+## What was handed to the materials last: [the cuts as handed, global_position, origin]; handed again only when it changes.
+var _cuts_pushed: Array = []
+## The window's marked rooms (LandHoles.marked_ids()) and the marks' version (LandHoles.version) the ways' holes were gathered for (follow_way_holes()).
+var _holes_key: Array = []
+## How many cuts the shader could not hold at the last cuts_for_shader() (cuts_dropped()).
+var _cuts_over: int = 0
+var _window: WeakRef = null
+
+## THE one way to cut the land (the land discards inside, the shader's land_cuts): `rects` in the map's plan units (cells,
+## x east, y north, as MapLayout.rect_of(); any rectangle, not only whole cells), set under the key `by` (each caller its own
+## key: &"ways", the ways down's openings in surfaced rooms, LandHoles), replacing what that key set before; an empty array drops
+## them. `rounded`: corners rounded and the edge wandering inward (a way's opening), else sharp (a plate drawn off its cells). Set
+## when the window builds or changes, never each frame: it is handed to the materials only when it changed.
+func set_cuts(by: StringName, rects: Array[Rect2], rounded: bool = false) -> void:
+	if rects.is_empty():
+		if not _cuts.has(by):
+			return
+		_cuts.erase(by)
+	else:
+		_cuts[by] = [rects.duplicate(), rounded]
+	_cuts_version += 1
+	push_cuts()
+
+## The rectangles key `by` cut (set_cuts()), in plan units; empty for none.
+func cuts_of(by: StringName) -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	if _cuts.has(by):
+		rects.assign(_cuts[by][0])
+	return rects
+
+## How many cuts the land's materials hold now (the shader's land_cut_count).
+func cuts_drawn() -> int:
+	return 0 if materials.is_empty() else int(materials[0].get_shader_parameter("land_cut_count"))
+
+## The plan rectangle (cells, y north) of a rectangle `xz` in Godot's global frame (x, z), by this land's origin and position.
+func plan_of(xz: Rect2) -> Rect2:
+	var a := Vector2((xz.position.x - global_position.x) / Grid.SIZE + origin.x, origin.y - (xz.end.y - global_position.z) / Grid.SIZE)
+	return Rect2(a, xz.size / Grid.SIZE)
+
+## The global rectangle (x, z) of a plan rectangle `plan` (plan_of()'s inverse).
+func global_of(plan: Rect2) -> Rect2:
+	var a := Vector2((plan.position.x - origin.x) * Grid.SIZE + global_position.x, (origin.y - plan.end.y) * Grid.SIZE + global_position.z)
+	return Rect2(a, plan.size * Grid.SIZE)
+
+## The cuts as the shader takes them: [PackedVector4Array land_cuts, PackedFloat32Array land_cut_round, count], the nearest
+## focus_xz first, at most MOST_CUTS.
+func cuts_for_shader() -> Array:
+	var all: Array = []
+	var focus := Vector2(focus_xz.x + global_position.x, focus_xz.y + global_position.z)
+	for by: StringName in _cuts:
+		var rounded: bool = bool(_cuts[by][1])
+		for plan: Rect2 in _cuts[by][0]:
+			var world: Rect2 = global_of(plan)
+			all.append([world.get_center().distance_squared_to(focus), world, HOLE_ROUND if rounded else 0.0])
+	all.sort_custom(func(p: Array, q: Array) -> bool: return float(p[0]) < float(q[0]))
+	var rects := PackedVector4Array()
+	var rounds := PackedFloat32Array()
+	rects.resize(MOST_CUTS)
+	rounds.resize(MOST_CUTS)
+	for at: int in range(mini(all.size(), MOST_CUTS)):
+		var world: Rect2 = all[at][1]
+		rects[at] = Vector4(world.position.x, world.position.y, world.end.x, world.end.y)
+		rounds[at] = float(all[at][2])
+	# More cuts than the shader holds: the farthest go uncut (their land drawn whole over their wells), said once per count, never
+	# dropped in silence (Fable's review of FIX.879): the nearest stay, as the camera sees them.
+	var over: int = maxi(all.size() - MOST_CUTS, 0)
+	if over != _cuts_over:
+		_cuts_over = over
+		if over > 0:
+			push_warning("WorldTerrain: %d land cuts, the shader holds %d: the %d farthest (nearest dropped %.0f m from the focus) drawn uncut"
+				% [all.size(), MOST_CUTS, over, sqrt(float(all[MOST_CUTS][0]))])
+	return [rects, rounds, mini(all.size(), MOST_CUTS)]
+
+## The land's cut by the plates `plates` (GroundHeight.plate_rects(): id -> its plate's rectangle in cells, x east, y north): [the cells a
+## plate covers whole {Vector2i: true}, cut by the mask (show_owned()), and the rectangles of the plates drawn off their cells, cut by
+## themselves (set_cuts(&"plates"))]. The one rule of where the world's land gives way to the plates (fact land.plate_cut, FIX.893),
+## which the drawn check (tools/plate_cut_check.gd) asks too.
+static func plate_cut(plates: Dictionary[String, Rect2]) -> Array:
+	var whole: Dictionary = {}
+	var partial: Array[Rect2] = []
+	for id: String in plates:
+		var rect: Rect2 = plates[id]
+		var low := Vector2i(roundi(rect.position.x + 0.5), roundi(rect.position.y + 0.5))
+		var high := Vector2i(roundi(rect.end.x - 0.5), roundi(rect.end.y - 0.5))
+		if rect.position.distance_to(Vector2(low) - Vector2(0.5, 0.5)) >= CELL_EDGE \
+				or rect.end.distance_to(Vector2(high) + Vector2(0.5, 0.5)) >= CELL_EDGE:
+			partial.append(rect)
+			continue
+		for x: int in range(low.x, high.x + 1):
+			for y: int in range(low.y, high.y + 1):
+				whole[Vector2i(x, y)] = true
+	return [whole, partial]
+
+## Whether the land is cut at `point` (cells, x east, y north) by plate_cut()'s answer `cut`.
+static func cut_at(cut: Array, point: Vector2) -> bool:
+	if (cut[0] as Dictionary).has(Vector2i(roundi(point.x), roundi(point.y))):
+		return true
+	for rect: Rect2 in cut[1]:
+		if rect.has_point(point):
+			return true
+	return false
+
+## How many cuts the last cuts_for_shader() left out (more than MOST_CUTS): 0 when every cut is drawn.
+func cuts_dropped() -> int:
+	return _cuts_over
+
+## Hands the cuts to the rings' materials, only when they or the land's frame changed.
+func push_cuts() -> void:
+	var seen: Array = [_cuts_version, global_position, origin, focus_xz.snapped(Vector2(64.0, 64.0))]
+	if seen == _cuts_pushed:
+		return
+	_cuts_pushed = seen
+	var shaded: Array = cuts_for_shader()
+	for each: ShaderMaterial in materials:
+		each.set_shader_parameter("land_cuts", shaded[0])
+		each.set_shader_parameter("land_cut_round", shaded[1])
+		each.set_shader_parameter("land_cut_count", shaded[2])
+
+## The ways down's openings of the window's surfaced rooms as the land's cuts under &"ways" (LandHoles.of_views()): gathered again only
+## when the window's rooms or the marks changed (a key of three numbers a frame), handed on only when the land's frame moved.
+func follow_way_holes() -> void:
+	var window: MapWindow = _window.get_ref() as MapWindow if _window != null else null
+	if window == null:
+		return
+	# A hidden way down found shows its well at once (RoomExits.cover_until_found(), on the same signal): gathered again the frame after.
+	var policy: DiscoveryPolicy = window.catalogue.discovery if window.catalogue != null else null
+	if policy != null and not policy.secrets_changed.is_connected(_secret_found):
+		policy.secrets_changed.connect(_secret_found)
+	var key: Array = [LandHoles.marked_ids(window.views), LandHoles.version, window.origin]
+	if key != _holes_key:
+		_holes_key = key
+		var plan: Array[Rect2] = []
+		for world: Rect2 in LandHoles.of_views(window.views):
+			plan.append(plan_of(world))
+		set_cuts(&"ways", plan, true)
+	else:
+		push_cuts()
+
+func _secret_found(_id: String, _direction: String) -> void:
+	_holes_key = []
+
 func map_xz(middle: Vector2) -> Vector2:
 	return Vector2((middle.x - origin.x) * MapRoomView.SIZE, -(middle.y - origin.y) * MapRoomView.SIZE)
 
@@ -828,20 +993,22 @@ func show_owned(catalogue: MapCatalogue) -> void:
 		return
 	_owned_key = key
 	var started: int = Time.get_ticks_usec()
-	var layout: MapLayout = catalogue.layout
 	var bytes := PackedByteArray()
 	bytes.resize(surface.width * surface.height)
 	var marked: int = 0
+	# The plates of the world's rooms (GroundHeight.plate_rects(), fact land.plate_cut: the one rule for where the land gives way to a
+	# room's own floor; FIX.893): a cell a plate covers whole is cut here, by the mask, a texel a cell; a plate drawn off its cells (a room a
+	# hand placed off its cell, a stretched one) leaves the cells it only touches to the land and is cut by its own rectangle (set_cuts(),
+	# the one cutter of the land), so no strip of a cell has neither ground nor plate (the backdrop's flat blue).
+	var cut: Array = plate_cut(ground.plate_rects())
+	var whole: Dictionary = cut[0]
+	var partial: Array[Rect2] = []
+	partial.assign(cut[1])
+	set_cuts(&"plates", partial)
 	for index: int in range(surface.owned.size()):
 		if surface.owned[index] == 0:
 			continue
-		var cell := Vector3i(surface.west + index % surface.width, surface.north - index / surface.width, 0)
-		var plated: bool = false
-		for id: String in layout.rooms_at(MapLayout.WORLD, cell):
-			if layout.storey_of(id) == 0 and not layout.ground.land_draws(id):
-				plated = true
-				break
-		if not plated:
+		if not whole.has(Vector2i(surface.west + index % surface.width, surface.north - index / surface.width)):
 			bytes[index] = 255
 			marked += 1
 	var image := Image.create_from_data(surface.width, surface.height, false, Image.FORMAT_R8, bytes)
@@ -1064,12 +1231,12 @@ var country: Image
 ## the nearest mountain room's cell, all within one cell (the diagonal too) and none from COUNTRY_REACH. By the map and
 ## the layout alone -- every room, found or not, as the land's heights are: a mountainside is rock whether or not its
 ## trail is known.
-static func country_image(catalogue: MapCatalogue, loaded: WorldSurfaceScript) -> Image:
+static func country_image(catalogue: MapCatalogue, loaded: WorldSurfaceScript, on_layout: MapLayout = null) -> Image:
 	var wide: int = loaded.width
 	var deep: int = loaded.height
 	var values := PackedByteArray()
 	values.resize(wide * deep)
-	var layout: MapLayout = catalogue.layout
+	var layout: MapLayout = on_layout if on_layout != null else catalogue.layout
 	var rooms := PackedByteArray()
 	rooms.resize(wide * deep)
 	var mountains: Array[Vector2i] = []
@@ -1101,15 +1268,38 @@ static func country_image(catalogue: MapCatalogue, loaded: WorldSurfaceScript) -
 				values[y * wide + x] = maxi(values[y * wide + x], roundi(share * 255.0))
 	return Image.create_from_data(wide, deep, false, Image.FORMAT_L8, values)
 
-## Hands the land's rings the mountains' country of the map (country_image()) and the regions' rock (region_rock_image()), or none.
+## The two pictures show_country() hands the rings, made by land_pictures() on the loader's thread (PERF.54) and given here before
+## configure() (take_pictures()): {"catalogue", "overlay", "surface", "country": Image, "rock": Image or null}. Used once, where they
+## were made of the map, the overlay and the land show_country() draws; else it makes them itself, in the frame.
+var _pictures: Dictionary = {}
+
+static func land_pictures(catalogue: MapCatalogue, layout: MapLayout, overlay: MapOverlay, loaded: WorldSurfaceScript) -> Dictionary:
+	if catalogue == null or layout == null or loaded == null or not loaded.loaded or not layout.has_land():
+		return {}
+	var palette: Dictionary = palette_for(overlay)
+	return {"catalogue": catalogue, "overlay": overlay, "surface": loaded, "stamp": layout.world_stamp(),
+		"country": country_image(catalogue, loaded, layout),
+		"rock": RegionRock.region_rock_image(catalogue, overlay, loaded, palette["rock_color"], null, layout), "noise": noise_image(),
+		"paint": LandPaintScript.read(loaded)}
+
+func take_pictures(made: Dictionary) -> void:
+	_pictures = made
+
+static func pictures_hold(made: Dictionary, catalogue: MapCatalogue, overlay: MapOverlay, loaded: WorldSurfaceScript) -> bool:
+	return not made.is_empty() and made["catalogue"] == catalogue and made["overlay"] == overlay and made["surface"] == loaded \
+		and catalogue.layout != null and made["stamp"] == catalogue.layout.world_stamp()
+
 func show_country() -> void:
 	var on: bool = surface != null and surface.loaded and _land_catalogue != null and _land_catalogue.layout != null \
 		and _land_catalogue.layout.has_land()
 	if on:
-		country = country_image(_land_catalogue, surface)
+		var made: Dictionary = _pictures
+		_pictures = {}
+		if not pictures_hold(made, _land_catalogue, _land_overlay, surface):
+			made = land_pictures(_land_catalogue, _land_catalogue.layout, _land_overlay, surface)
+		country = made["country"]
 		country_texture = ImageTexture.create_from_image(country)
-		var palette: Dictionary = palette_for(_land_overlay)
-		var rock: Image = RegionRock.region_rock_image(_land_catalogue, _land_overlay, surface, palette["rock_color"])
+		var rock: Image = made["rock"]
 		region_rock_texture = ImageTexture.create_from_image(rock) if rock != null else null
 	for each: ShaderMaterial in materials:
 		each.set_shader_parameter("country_on", on)

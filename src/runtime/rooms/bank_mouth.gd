@@ -48,7 +48,7 @@ static func applies(map: MapCatalogue, record: Dictionary, entry: Dictionary) ->
 ## (refused with one error, nothing drawn in its place).
 static func bank_of(_map: MapCatalogue, entry: Dictionary) -> Dictionary:
 	var room: String = str(entry.get("room", ""))
-	var seats: Variant = JsonFile.cached(BakeFolder.named(CaveMouth.SEATS))
+	var seats: Variant = WorldPack.cached(BakeFolder.named(CaveMouth.SEATS))
 	if not (seats is Dictionary and (seats as Dictionary).get(BANKS) is Dictionary):
 		_refuse_old_world()
 		return {}
@@ -84,7 +84,7 @@ static func way_of(map: MapCatalogue, id: StringName, record: Dictionary, entry:
 static func from_room(map: MapCatalogue, room: String) -> bool:
 	if map == null or not map.rooms.has(room) or not map.layout.terrain_of(room) in Vocab.terrain("water"):
 		return false
-	for target: String in map.layout.targets(room, "up"):
+	for target: String in ExitRule.of_room(map.layout.rooms, room, "up"):
 		var space: StringName = map.layout.space_of(target)
 		while space != MapLayout.WORLD and not str(space).is_empty():
 			var front: Dictionary = map.layout.front_way(space)

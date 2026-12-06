@@ -15,9 +15,9 @@ const SMALLEST: float = 0.3
 ## The camera's change on entering or leaving such a room (the user, 2026-11-13: "a smooth change over 0.5 s").
 const CHANGE_SECONDS: float = 0.5
 
-## The rooms' records of the bake's folder ({} without the file): JsonFile.cached() keeps the parse while the file is unchanged.
+## The rooms' records of the bake's folder ({} without the file): WorldPack.cached() keeps the twin read while the file is unchanged.
 static func rooms() -> Dictionary:
-	var parsed: Variant = JsonFile.cached(BakeFolder.named(FILE))
+	var parsed: Variant = WorldPack.cached(BakeFolder.named(FILE))
 	return (parsed as Dictionary).get("rooms", {}) if parsed is Dictionary else {}
 
 ## Room `id`'s record ({} without one).

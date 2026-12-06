@@ -29,7 +29,8 @@ extends "res://tests/test_support.gd"
 #     fit, inside its anchor room or with a hand's "built" keeps the slim built tower, and the keep is of no other look.
 #
 #   - the pick from a look's pool is the declared mirror's (facts.json building.pool_pick): DoorLook.pool_pick() gives every row of
-#     tests/fixtures/pool_pick.json, as bake/model_pool.py pool_pick() does (tests/test_entrance_fronts.py);
+#     tests/fixtures/pool_pick.json, as bake/model_pool.py pool_pick() does (tests/test_entrance_fronts.py); DoorLook.fit_by() (the storeys
+#     filter, DoorLook.fitting()) every row of tests/fixtures/pool_fitting.json, as model_pool.fitting() does;
 #   - what is drawn (FIX.797 H1, a drawn check): on the real map, every model line of the shipped layers, the hand's first, then the house
 #     census's under it, stands drawn: a room's `house_model` is the file of the model MapRoof stands over its building (its `turf_model`), a
 #     space's `model` the file of the model its world front's PortalIcon draws (its `model` meta), unless a hand line over it says otherwise.
@@ -144,6 +145,8 @@ func look_checks() -> void:
 	var house_facts: Dictionary = {"front_way": true, "icon": "house", "kind": "house", "name": "A House", "region": "eriador"}
 	check(DoorLook.entrance_model_of(house_facts) == "cabin", "a house out of a town and a city: a Mannish cabin, never the town cottage")
 	check(DoorLook.entrance_model_of(house_facts.merged({"city": true})).is_empty(), "a house in a city: its own shape, no cottage")
+	# FIX.872: a hobbit's house (Settlements.hobbit_house(): a Shire smial, named or not, or a home outside it) keeps its own shape, no Meshy entrance
+	check(DoorLook.entrance_model_of(house_facts.merged({"hobbit_house": true})).is_empty(), "a hobbit's house: its own hill or small model, no entrance")
 	check(DoorLook.entrance_model_of(house_facts.merged({"city": true, "name": "An Old House", "inside_name": "Ruins of a House"})) == "ruined_house", "a ruin in a city keeps its ruin: a ruined house")
 	# A city's streets: CITY rooms joined by exits, CITY_MIN of them or more; a smaller village is none.
 	var map := MapCatalogue.new()
@@ -506,6 +509,20 @@ func parity_checks() -> void:
 		if DoorLook.pool_pick(pool, str(row.get("key", ""))) != str(row.get("pick", "")):
 			wrong.append("%s -> %s, not %s" % [row.get("key", ""), DoorLook.pool_pick(pool, str(row.get("key", ""))), row.get("pick", "")])
 	check(wrong.is_empty(), "DoorLook.pool_pick() gives the mirror's %d rows as model_pool.pool_pick() does: %s" % [rows.size(), wrong])
+	# the storeys filter (tests/fixtures/pool_fitting.json): DoorLook.fit_by(), the rule DoorLook.fitting() runs, as model_pool.fitting() does
+	var fits: Array = TypedRead.arr(TypedRead.dict_of(JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/pool_fitting.json"))), "rows")
+	check(not fits.is_empty(), "the storeys filter's rows are read")
+	var off: Array[String] = []
+	for each: Variant in fits:
+		var row: Dictionary = TypedRead.dict_of(each)
+		var pool: Array[String] = []
+		pool.assign(TypedRead.arr(row, "pool"))
+		var want: Array[String] = []
+		want.assign(TypedRead.arr(row, "fit"))
+		var got: Array[String] = DoorLook.fit_by(pool, int(row.get("storeys", 0)), TypedRead.dict(row, "heights"))
+		if got != want:
+			off.append("%s at %d -> %s, not %s" % [pool, int(row.get("storeys", 0)), got, want])
+	check(off.is_empty(), "DoorLook.fit_by() gives the storeys filter's %d rows as model_pool.fitting() does: %s" % [fits.size(), off])
 
 const HAND_LAYER: String = "res://data/overlays/layout_hand.json"
 const MapSource = preload("res://tests/map_source.gd")

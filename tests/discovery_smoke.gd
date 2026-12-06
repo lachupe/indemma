@@ -516,7 +516,7 @@ func space_checks(map_path: String) -> void:
 		if anchor.is_empty() or side < 0 or record.get("display", "") == "hidden":
 			continue
 		var entry: Dictionary = map.rooms[anchor]["exits"].get(MapPresentation.SIDES[side], {})
-		if not SpaceEntries.front_into(record) in map.targets(anchor, MapPresentation.SIDES[side]):
+		if not SpaceEntries.front_into(record) in ExitRule.of_room(map.rooms, anchor, MapPresentation.SIDES[side]):
 			continue
 		if MapPresentation.secret_door(entry):
 			if hidden.is_empty(): hidden = space

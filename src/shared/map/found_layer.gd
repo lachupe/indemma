@@ -10,8 +10,9 @@ extends RefCounted
 # The file is overlay-shaped (`world`, `schema`, `spaces`, `rooms`), so the key binding reads it, but OverlayIO keeps it
 # apart as MapOverlay.found and never merges it into `data`. Its own sections:
 #
-#   found     the header: the map it was made from (file, sha256 as MapCatalogue.source_hash, rooms), the tool's
-#             version, the rules' hash, the layers' hashes, the steps run, when, and a census; `format` is FORMAT
+#   found     the header: the tool's version, the rules' hash, the layers' hashes, the steps run, when, and a census; `format`
+#             is FORMAT. No map hash (ADR 0255, the user: "We should never reference the map hash"): the stored answers apply to
+#             any map their keys bind in; a key that binds to no room is reported (MapCatalogue.unresolved_keys)
 #   retired   the ids once used and gone: never given again
 #   spaces    by stored id, each space's members, front room and what the rules said of it (OverlaySchema.FOUND_SPACE_FIELDS)
 #   rooms     a rule's move of a room (`position` with `origin: "rule"`) and room facts no overlay field holds (`found`: the
@@ -58,12 +59,11 @@ static func empty(header: Dictionary = {}) -> Dictionary:
 	return {"world": "mume", "schema": OverlaySchema.SCHEMA_V3, "found": top, "retired": [], "spaces": {}, "rooms": {},
 		"facts": {}, "held": {}, "bake": {}}
 
-## The header a run writes: the map's file, hash and room count from `catalogue`, then what the caller gives (`tool`,
-## `rules`, `layers`, `steps`, `census`) and when.
-static func header(catalogue: MapCatalogue, given: Dictionary = {}) -> Dictionary:
+## The header a run writes: what the caller gives (`tool`, `rules`, `layers`, `steps`, `census`) and when. Nothing of the
+## map's file: the answers are keyed by stable room keys and hold for any map those keys bind in (no map hash, ADR 0255).
+static func header(given: Dictionary = {}) -> Dictionary:
 	var top: Dictionary = given.duplicate(true)
-	if catalogue != null:
-		top["map"] = {"file": catalogue.source_path.get_file(), "sha256": catalogue.source_hash, "rooms": catalogue.rooms.size()}
+	top.erase("map")
 	top["format"] = FORMAT
 	if not top.has("made"):
 		top["made"] = Time.get_datetime_string_from_system(false, false)
@@ -194,20 +194,17 @@ static func spread(value: Variant, depth: int, indent: int) -> String:
 
 # --- The header against a map ----------------------------------------------------------------------------------------
 
-## How a found layer stands against the map loaded (section 5): {"state", "why"}, the state one of
+## How a found layer stands (section 5): {"state", "why"}, the state one of
 ##   "missing"        no found layer: the load computes as today
-##   "other map"      made from another export of the map (its sha256 differs): the load computes, and says so
 ##   "rules changed"  made by other rules than `rules_hash` (when given): the stored answers are used, with a warning
-##   "fresh"          made from this map (and these rules)
-static func check(found: Dictionary, catalogue: MapCatalogue, rules_hash: String = "") -> Dictionary:
+##   "fresh"          made by these rules
+## Never "another map": the answers are keyed by stable room keys and apply to whatever map they bind in (ADR 0255, the user:
+## "We should never reference the map hash"); a key that binds to no room is reported by the binding (MapCatalogue.unresolved_keys).
+## Which answers an edit changes is the found refresh's question (run the rules, diff the results), never the load's.
+static func check(found: Dictionary, rules_hash: String = "") -> Dictionary:
 	if not is_found(found):
 		return {"state": "missing", "why": "no found layer"}
 	var top: Dictionary = found["found"]
-	var map: Dictionary = top.get("map", {}) if top.get("map") is Dictionary else {}
-	var made_from: String = str(map.get("sha256", ""))
-	if catalogue == null or made_from.is_empty() or made_from != catalogue.source_hash:
-		return {"state": "other map", "why": "made from %s (%s), the map loaded is %s" % [str(map.get("file", "?")),
-			made_from.left(12), (catalogue.source_hash if catalogue != null else "").left(12)]}
 	if not rules_hash.is_empty() and str(top.get("rules", "")) != rules_hash:
 		return {"state": "rules changed", "why": "made by rules %s, the code's are %s" % [str(top.get("rules", "")).left(12), rules_hash.left(12)]}
 	return {"state": "fresh", "why": ""}
@@ -536,11 +533,11 @@ static func most_shared(members: Dictionary, sets: Dictionary, candidates: Array
 static func placement_inputs(data: Dictionary) -> String:
 	return JSON.stringify(data, "", true).md5_text().left(12)
 
-## The land the placement answers were searched on: the hash of the baked land's files (world.json and the images it
+## The land the placement answers were searched on: the hash of the baked land's files (world.json's and heights.json's twins and the images it
 ## names), which the world bake writes from the found layer's spaces; so the answers are made after the bake, by the
 ## `land` verb of the found tool, and stamped in found_land.json's header (`land`). "none" where the files are not
 ## there. `dir` is the bake folder (BakeFolder.folder() when "").
-const LAND_FILES: Array[String] = ["world.json", "height.bin", "height_fine.bin", "heights.json", "ground.bin", "classes.bin"]
+const LAND_FILES: Array[String] = ["world.var", "height.bin", "height_fine.bin", "heights.var", "ground.bin", "classes.bin"]
 static func land_stamp(dir: String = "") -> String:
 	if dir.is_empty():
 		dir = BakeFolder.folder()
@@ -590,14 +587,14 @@ static func placed_holds(layout: MapLayout, record: Dictionary, placed: Dictiona
 const LAND_FILE: String = "found_land.json"
 const LAND_FORMAT: int = 1
 
-## found_land.json for `answers` (placements()): the map it was made from, the baked land it was searched on (land_stamp()),
+## found_land.json for `answers` (placements()): the baked land it was searched on (land_stamp()),
 ## the statements of the layers it was made with (placement_inputs(), `placements`, read by the editor's relayout), and each
 ## space's answer by its file id. Land-dependent, so it is written after the bake and never lives in found.json.
-static func land_file(answers: Dictionary, inputs: String, land: String, map_sha: String) -> Dictionary:
-	return {"format": LAND_FORMAT, "map": map_sha, "land": land, "placements": inputs, "spaces": answers}
+static func land_file(answers: Dictionary, inputs: String, land: String) -> Dictionary:
+	return {"format": LAND_FORMAT, "land": land, "placements": inputs, "spaces": answers}
 
 ## The answers file of the bake folder `dir` (BakeFolder.folder() when ""), its space ids bound to the map as found.json's are
-## ({} where the file is absent, unreadable, of another format or made from another map than `catalogue`'s).
+## ({} where the file is absent, unreadable or of another format). No map hash (ADR 0255): the bake folder is its own bake's.
 static func read_land(catalogue: MapCatalogue, dir: String = "") -> Dictionary:
 	var path: String = (dir if not dir.is_empty() else BakeFolder.folder()).path_join(LAND_FILE)
 	if catalogue == null or not FileAccess.file_exists(path):
@@ -605,16 +602,14 @@ static func read_land(catalogue: MapCatalogue, dir: String = "") -> Dictionary:
 	var parsed: Variant = JsonFile.read_quiet(path)
 	if not parsed is Dictionary or int((parsed as Dictionary).get("format", 0)) != LAND_FORMAT:
 		return {}
-	var file: Dictionary = parsed
-	if str(file.get("map", "")) != str(catalogue.source_hash):
-		return {}
-	return bound_land(file, catalogue)
+	return bound_land(parsed, catalogue)
 
-## `file` (a found_land.json as parsed or as land_file() makes it) with its space ids bound to the map, as found.json's are.
-static func bound_land(file: Dictionary, catalogue: MapCatalogue) -> Dictionary:
+## `file` (a found_land.json as parsed or as land_file() makes it) with its space ids bound to the map, as found.json's are
+## (`source`: RoomKey.Source, FIX.941).
+static func bound_land(file: Dictionary, catalogue: MapCatalogue, source: RoomKey.Source = RoomKey.Source.SHIPPED) -> Dictionary:
 	var bound: Dictionary = {}
 	for id: Variant in file.get("spaces", {}):
-		bound[SpaceIds.bound_space_id(str(id), catalogue)] = file["spaces"][id]
+		bound[SpaceIds.bound_space_id(str(id), catalogue, source)] = file["spaces"][id]
 	var result: Dictionary = file.duplicate()
 	result["spaces"] = bound
 	return result
@@ -630,7 +625,7 @@ static func write_land(dir: String, file: Dictionary) -> Error:
 ##               stored answer that no longer fits fails its own space's `was` and that space is searched);
 ##   "live"      the moves are worked out live, or, with `live_edits` (the editor's relayout), the edited layer says
 ##               anything otherwise than found.json's placements were made with: the searches run, as before;
-##   "computed"  found.json holds no answers (none, another map, no step 6), the moves are not its own: the searches run.
+##   "computed"  found.json holds no answers (none, no step 6), the moves are not its own: the searches run.
 ## placement_inputs() is then read only by `found status`, and here for `live_edits`.
 ## Exact under those conditions: what a search reads (the map, the rooms of each frame, the footprints placed before it,
 ## the rooms' words, props and ways) is then what it read when the tool ran; a change to the code of the searches shows

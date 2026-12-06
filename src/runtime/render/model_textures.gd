@@ -9,9 +9,10 @@ const INDEX: JSON = preload("res://data/meshy_texture_variants.json")
 ## big or important mob: medium at most). A body not named keeps its 1024 px whatever the setting.
 const TIERS: JSON = preload("res://data/character_texture_tiers.json")
 const CHARACTER_CAPS: Dictionary[String, String] = {"player": "high", "big": "medium"}
+const FullTextures = preload("res://src/runtime/render/full_textures.gd")
 
 static func resolve(path: String, preview: bool = false) -> String:
-	FullTextures.install_if_on()  # Graphics > Full-quality textures: once, before the first model is read
+	FullTextures.install_if_on()
 	var tiers: Dictionary = (TIERS.data as Dictionary).get("bodies", {})
 	if tiers.has(path):
 		return character(path, tiers[path], preview)
@@ -51,6 +52,3 @@ static func imported(copy: String) -> bool:
 		return true
 	var result: String = str(record.get_value("remap", "path", ""))
 	return result.is_empty() or FileAccess.file_exists(result)
-
-static func load_scene(path: String, preview: bool = false) -> PackedScene:
-	return load(resolve(path, preview)) as PackedScene

@@ -699,9 +699,9 @@ func draw_fall(window: MapWindow, fall: Dictionary, spray: bool) -> Node3D:
 		sheet.name = "Sheet"
 		sheet.mesh = sheet_mesh(fall)
 		sheet.material_override = MaterialLibrary.shaded(SHADER)
-		sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(sheet)
 		sheet.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-		sheet.visibility_range_end = SHEET_REACH
+		DrawReach.camera_end(sheet, SHEET_REACH)
 		node.add_child(sheet)
 	if spray and own:
 		node.add_child(crash_of(fall))
@@ -710,8 +710,8 @@ func draw_fall(window: MapWindow, fall: Dictionary, spray: bool) -> Node3D:
 		hole.name = "Opening"
 		hole.mesh = opening_mesh(fall)
 		hole.material_override = OpeningDark.fan()
-		hole.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		hole.visibility_range_end = SHEET_REACH
+		DrawReach.none(hole)
+		DrawReach.camera_end(hole, SHEET_REACH)
 		node.add_child(hole)
 		if not own:
 			var face := MeshInstance3D.new()
@@ -719,8 +719,8 @@ func draw_fall(window: MapWindow, fall: Dictionary, spray: bool) -> Node3D:
 			face.mesh = face_mesh(fall)
 			face.material_override = MaterialLibrary.standard(Color.WHITE, 1.0,
 				MaterialLibrary.CULL_OFF | MaterialLibrary.VERTEX_COLOURS)
-			face.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			face.visibility_range_end = SHEET_REACH
+			DrawReach.none(face)
+			DrawReach.camera_end(face, SHEET_REACH)
 			node.add_child(face)
 	return node
 
@@ -753,40 +753,14 @@ static func opening_at(fall: Dictionary) -> Array:
 	return [base, out]
 
 ## The dark opening in the rock behind a curtain (a hand's `behind`: "opening", MAPEDIT.25): a cave mouth standing
-## upright, straight sides under a round top, taller than wide (OPENING_SHARE of the drop, OPENING_ASPECT), its outline
-## wandering by hashed(), standing in the foot's water, facing the foot.
+## upright (OpeningDark.arch_fan()), taller than wide (OPENING_SHARE of the drop, OPENING_ASPECT), standing in the foot's water, facing the foot.
 func opening_mesh(fall: Dictionary) -> ArrayMesh:
 	var placed: Array = opening_at(fall)
-	var base: Vector3 = placed[0]
-	var out: Vector3 = placed[1]
-	var along := Vector3(-out.z, 0.0, out.x)
 	var scale: float = float(fall["scale"])
 	var high: float = minf(float(fall["drop"]) * OPENING_SHARE, OPENING_HIGH * scale) + SINK * scale
 	# Its width from its height over the water, the part seen.
 	var half: float = minf(float(fall["width"]) * 0.32, (high - SINK * scale) * OPENING_ASPECT)
-	var shoulder: float = high * 0.55
-	var points := PackedVector3Array([base, base + along * half])
-	var steps: int = 12
-	for k: int in range(steps + 1):
-		var a: float = PI * float(k) / steps
-		var wander: float = 1.0 + (hashed(base, 700 + k) - 0.5) * 0.24
-		points.append(base + along * cos(a) * half * wander + Vector3.UP * (shoulder + sin(a) * (high - shoulder) * wander))
-	points.append(base - along * half)
-	var indices := PackedInt32Array()
-	for k: int in range(1, steps + 3):
-		indices.append_array([0, k, k + 1])
-	var arrays: Array = []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = points
-	# The fan's rim (OpeningDark.fan()): 0 at its foot, the middle of its sill, 1 round its outline.
-	var rim := PackedColorArray()
-	for k: int in range(points.size()):
-		rim.append(Color.BLACK if k == 0 else Color.WHITE)
-	arrays[Mesh.ARRAY_COLOR] = rim
-	arrays[Mesh.ARRAY_INDEX] = indices
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return mesh
+	return OpeningDark.arch_fan(placed[0], placed[1], half, high)
 
 ## The rock face behind a curtain of the reaches, its opening in it (FACE ... FACE_BACK): a rough wall from the foot's water
 ## to just under the top's, its points pushed in and out by hashed(), its sides and top wandering, the water over the top
@@ -962,10 +936,10 @@ func crash_of(fall: Dictionary) -> MeshInstance3D:
 	crash.name = "Spray"
 	crash.mesh = tool.commit()
 	crash.material_override = MaterialLibrary.shaded(CRASH_SHADER)
-	crash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(crash)
 	crash.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	crash.extra_cull_margin = CRASH_MARGIN
-	crash.visibility_range_end = SPRAY_REACH
+	DrawReach.camera_end(crash, SPRAY_REACH)
 	return crash
 
 ## How far round its bounds the crash is still drawn (its puffs stand up out of the foam's flat quad).

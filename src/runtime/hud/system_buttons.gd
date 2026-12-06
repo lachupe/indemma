@@ -161,7 +161,13 @@ func _notification(what: int) -> void:
 				if (child as Button).icon != null:
 					tint(child as Button)
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"hud.system_buttons")
+	process_frame_work(delta)
+	FrameBudget.end(&"hud.system_buttons")
+
+func process_frame_work(delta: float) -> void:
 	_since += delta
 	if _since >= REFRESH_SECONDS:
 		_since = 0.0

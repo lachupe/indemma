@@ -45,6 +45,7 @@ import re
 import sys
 
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]  # the project (the package bake), then tools/
+from bake import exit_rule  # noqa: E402
 from bake import folk  # noqa: E402
 from bake import room_reading as rr  # noqa: E402
 from bake import sky as room_sky  # noqa: E402
@@ -438,7 +439,7 @@ def hut_frontage(p, room, mm, reading, region, cells=None, kind='hut', key='', r
         return {'skip': 'seen far off, not beside the room'}
     several = bool(SEVERAL.search(said))
     exits = {d: [mm[t].get('name', '') for t in ts if t in mm] for d, ts in (room.get('exs') or {}).items()
-             if 'NO_EXIT' not in (room.get('xf') or {}).get(d, ())}
+             if exit_rule.is_exit((room.get('xf') or {}).get(d, ()))}
     suffix, how = where_of(p.get('where', ''), False)
     if not suffix:
         suffix, how2 = where_of(p.get('e', ''), False)
@@ -557,7 +558,8 @@ def inputs_digest(map_path, readings_dir=None, root=None):
     for rel in code_files(root):
         add(rel, os.path.join(root, rel))
     if map_path and os.path.exists(map_path):
-        add('map:' + os.path.basename(map_path), map_path)
+        from bake import map_seed
+        files['map:' + map_seed.file_name(map_path)] = map_seed.file_digest(map_path)
     total = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
     return {'digest': total, 'files': files}
 
@@ -1049,19 +1051,16 @@ def plan(mm, keys, readings, dump, reg, rules, hand=None, regions=None, sets=Non
     Raises BakeError on more kinds with no registry row than data/count_bands.json lets warn (unregistered()) or an outcome outside the
     closed set."""
     baker = Baker(mm, keys, readings, reg, rules, hand, regions, sets, rr7, contents)
-    rooms, baked, unkeyed, unseen = {}, {}, 0, 0
+    rooms, baked, unseen = {}, {}, 0
     for i in sorted(keys):
         key = keys[i]
-        if key.startswith('local:'):
-            unkeyed += 1     # no stable overlay key: an entry here would never reach the game
-            continue
         if i not in dump:
             unseen += 1
             continue
         rooms[key], baked[i] = baker.room(key, i, dump[i])
     baker.drop_seen_beyond(rooms, baked)
     unregistered(baker.unregistered)
-    return rooms, baker.report(len(rooms), unkeyed, unseen), baked
+    return rooms, baker.report(len(rooms), unseen), baked
 
 
 def unregistered(kinds):
@@ -1075,7 +1074,7 @@ def unregistered(kinds):
         print('props_bake: ' + line, file=sys.stderr)
 
 
-def _report(self, n_rooms, unkeyed, unseen):
+def _report(self, n_rooms, unseen):
     """The bake report: every outcome counted, by category and by registry key; the words' fill and drop counts."""
     def table(counter):
         return dict(sorted(counter.items(), key=lambda kv: (-kv[1], str(kv[0]))))
@@ -1083,7 +1082,7 @@ def _report(self, n_rooms, unkeyed, unseen):
     if bad:
         raise BakeError('outcomes outside the declared set: %s' % bad)
     return {
-        'rooms baked': n_rooms, 'rooms without a stable key (local:), not baked': unkeyed,
+        'rooms baked': n_rooms,
         'rooms missing from the word dump, not baked': unseen,
         'outcomes, reading props': table(self.outcomes['prop']),
         'outcomes, feature rows': table(self.outcomes['row']),

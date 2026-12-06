@@ -2,9 +2,9 @@ class_name WallFade
 extends RefCounted
 ## The walls faded for the camera of a MapWindow, moved out of MapWindow (R3 of docs/tasks/optimize/PLAN.md): the
 ## walls between the camera and the focus (update_walls()), only when what they depend on has changed and only in
-## the rooms where a wall could fade; the bridge seen through over a swimmer and the covered bridge's roof taken off
-## (update_bridge(), update_cover()), and making a node see-through (fade_all()). It owns what the walls were last
-## faded for, the rooms with a wall faded (`faded_rooms`, which go into the cache with their frame), and the bridge
+## the rooms where a wall could fade; the bridge seen through over a swimmer and any room of a storey drawn over the
+## body's room (update_bridge(), decks_over()), the covered bridge's roof taken off (update_cover()), and making a node
+## see-through (fade_all()). It owns what the walls were last faded for, the rooms with a wall faded (`faded_rooms`, which go into the cache with their frame), and the bridge
 ## and the cover faded. The window owns the switch (`transparent_walls`).
 
 ## The window this belongs to: what it draws (`views`, `desired`, `pending`, `current`, the frame and storey), the
@@ -26,9 +26,9 @@ func unlink() -> void:
 	roofing = null
 	local_spaces = null
 
-## The bridge view seen through while the character is in the river under it (update_bridge()), by
-## instance, or 0.
-var _faded_bridge: int = 0
+## The rooms seen through while the character is under them (update_bridge(), decks_over()): the bridge over the river
+## and the rooms of a storey drawn over the body's room (FIX.908 R6), by instance.
+var _faded_decks: Array[int] = []
 ## The roof of a covered bridge taken off while the character is on it (update_cover()), by instance, or 0.
 var _uncovered: int = 0
 
@@ -81,18 +81,19 @@ func fade_again() -> void:
 
 ## Forgets the covered bridge seen through and the roof taken off (the window's rooms were put away).
 func forget_covers() -> void:
-	_faded_bridge = 0
+	_faded_decks = []
 	_uncovered = 0
 
-## The covered bridge seen through and the roof taken off, by instance, each 0 for none.
+## The rooms seen through over the body and the roof taken off, by instance (0 for no roof).
 func covers() -> Array[int]:
-	return [_faded_bridge, _uncovered]
+	var found: Array[int] = _faded_decks.duplicate()
+	found.append(_uncovered)
+	return found
 
 ## `view` goes to rest (RestingPool.put_to_rest()): the bridge it was is no longer seen through, and a roof of it taken
 ## off is put back.
 func release(view: MapRoomView) -> void:
-	if _faded_bridge == view.get_instance_id():
-		_faded_bridge = 0
+	_faded_decks.erase(view.get_instance_id())
 	var cover: Node3D = instance_from_id(_uncovered) as Node3D if _uncovered != 0 else null
 	if cover != null and is_instance_valid(cover) and view.is_ancestor_of(cover):
 		cover.visible = true
@@ -270,23 +271,51 @@ func may_fade(view: MapRoomView) -> bool:
 			return false
 	return _fade_reach == INF or (middle - _fade_eye).dot(_fade_forward) - WALL_POINTS_REACH < _fade_reach
 
-## Sees through the bridge over the room the character is in, when that room is the river run under it
-## (MapLayout.place_under_bridges()): its deck and all that stands on it, as a lid is taken off the
-## room under it, so the deck never hides the room below or who is in it -- from above, and overhead
-## in first person. "Just the bridge does not render full solid, so you see everything good enough."
+## Sees through what stands over the room the character is in (decks_over()): the bridge when that room is the river run
+## under it (MapLayout.place_under_bridges()), and any room of a storey drawn over the body's (the deck over the
+## Greyflood, drawn from the water with its banks' storey, FIX.908 R6): its deck and all that stands on it, as a lid is
+## taken off the room under it, so the deck never hides the room below or who is in it -- from above, and overhead in
+## first person. "Just the bridge does not render full solid, so you see everything good enough."
 func update_bridge() -> void:
-	var bridge: String = LayoutLand.deck_over(window.catalogue.layout, window.current) if window.catalogue != null else ""
-	var view: MapRoomView = window.views.get(bridge) as MapRoomView
-	var faded: MapRoomView = instance_from_id(_faded_bridge) as MapRoomView if _faded_bridge != 0 else null
-	if faded == view and (view == null or bool(view.get_meta("deck_faded", false))):
+	var wanted: Array[int] = []
+	var catalogue: MapCatalogue = window.catalogue
+	if catalogue != null and not window.current.is_empty() and catalogue.layout.rooms.has(window.current):
+		for id: String in decks_over(catalogue.layout, window.current, window.shown_storey(window.current)):
+			var view: MapRoomView = window.views.get(id) as MapRoomView
+			if view != null:
+				wanted.append(view.get_instance_id())
+	var settled: bool = wanted == _faded_decks
+	for id: int in wanted:
+		var view: MapRoomView = instance_from_id(id) as MapRoomView
+		settled = settled and view != null and bool(view.get_meta("deck_faded", false))
+	if settled:
 		return
-	if faded != null and is_instance_valid(faded):
-		fade_all(faded, false)
-		faded.set_meta("deck_faded", false)
-	_faded_bridge = view.get_instance_id() if view != null else 0
-	if view != null:
+	for id: int in _faded_decks:
+		var faded: MapRoomView = instance_from_id(id) as MapRoomView
+		if faded != null and is_instance_valid(faded) and not id in wanted:
+			fade_all(faded, false)
+			faded.set_meta("deck_faded", false)
+	_faded_decks = wanted
+	for id: int in wanted:
+		var view: MapRoomView = instance_from_id(id) as MapRoomView
 		fade_all(view, true)
 		view.set_meta("deck_faded", true)
+
+## What stands over the body's room `id` and is seen through while it is there (update_bridge()): the deck over it
+## (LayoutLand.deck_over(): the bridge it runs under, a deck in its cell well over its floor), then every room of each
+## storey over its own up to `shown`, the highest storey drawn with the body there (MapWindow.shown_storey(), the fact
+## window.storeys: decided there, only read here), whose rectangle shares area with its own: the bridge deck over the
+## Greyflood (11530 over 11595, Under the Bridge), drawn from the water with the town over both banks, stood over the body.
+static func decks_over(layout: MapLayout, id: String, shown: int) -> Array[String]:
+	var found: Array[String] = []
+	var deck: String = LayoutLand.deck_over(layout, id)
+	if not deck.is_empty():
+		found.append(deck)
+	var frame: StringName = layout.frame_of(id)
+	for storey: int in range(layout.storey_of(id) + 1, shown + 1):
+		for other: String in layout.taken_by(layout.rect_of(id), frame, storey, found + [id]):
+			found.append(other)
+	return found
 
 ## Takes the roof off a covered bridge (ObjectBridges.build_bridge_cover()) while the character is on it, as a lid
 ## comes off over the room it roofs (update_roofs()), and puts it back once they are off it: from above, the roof
@@ -338,7 +367,7 @@ static func fade_all(node: Node, on: bool, opacity: float = DECK_OPACITY) -> voi
 				piece.set_surface_override_material(index, kept[index + 1])
 			piece.remove_meta("solid_materials")
 			if piece.has_meta("solid_shadow"):
-				piece.cast_shadow = int(piece.get_meta("solid_shadow")) as GeometryInstance3D.ShadowCastingSetting
+				DrawReach.put_back(piece, piece.get_meta("solid_shadow"))
 				piece.remove_meta("solid_shadow")
 			continue
 		var kept: Array = [piece.material_override]
@@ -346,7 +375,7 @@ static func fade_all(node: Node, on: bool, opacity: float = DECK_OPACITY) -> voi
 			kept.append(piece.get_surface_override_material(index))
 		piece.set_meta("solid_materials", kept)
 		piece.set_meta("solid_shadow", int(piece.cast_shadow))
-		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(piece)
 		if piece.material_override != null:
 			piece.material_override = see_through(piece.material_override, opacity)
 			continue

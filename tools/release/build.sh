@@ -15,6 +15,7 @@
 #   chunks/<file>.<sha12>.zst.<n>    every file above as standalone zstd chunks (tools/release/compress.py): what the
 #                                     launcher downloads; the manifest names them
 #   override.cfg                      PackLoader as the first autoload, its own user folder (an engine file)
+#   CREDITS.md, LICENSE.txt           the credits, licence notice and source offer, and the GPL (engine files)
 #   play.sh (Linux)                   starts it (one restart when the game picks a renderer); on Windows indemma.exe
 #                                     itself starts again through the engine's own restart (RendererChoice.restart())
 #   launcher.pck                      the launcher (FEAT.424; export preset Launcher, its own export), an entry of the
@@ -72,7 +73,7 @@ case "$out/" in "$PWD"/*) echo "build.sh: $out is inside the project" >&2; rmdir
 [[ -z "$(git status --porcelain --untracked-files=no)" ]] \
   || echo "build.sh: note: uncommitted changes go into the build" >&2
 map="$(python3 tools/store_paths.py map)"
-[[ -f "$map" ]] || { echo "build.sh: no map at $map" >&2; exit 1; }
+[[ -f "$map/map.txt" ]] || { echo "build.sh: no map at $map" >&2; exit 1; }
 full="$(mktemp -d "${SCRATCH:-/tmp}/release-export.XXXXXX")"
 trap 'rm -rf "$full"' EXIT
 if [[ -z "$native" ]]; then
@@ -85,9 +86,15 @@ echo "build.sh: exporting the whole project (minutes)" >&2
 # copy it (no icon or version resources: application/modify_resources is off), and the DLLs are native.sh's.
 export_kind=--export-release export_to="$full/$binary"
 [[ "$platform" == windows ]] && export_kind=--export-pack export_to="$full/indemma.pck"
-nice -n "$NICE" timeout -k 30 "${INDEMMA_TIMEOUT:-2400}" tools/godot_slot.sh ./run.sh --headless \
-  "$export_kind" "$preset" "$export_to" > "$out/export.log" 2>&1 \
-  || { echo "build.sh: the export failed; see $out/export.log" >&2; exit 1; }
+rm -rf .godot/exported
+cp project.godot "$full/project.godot"
+exported=0
+env -u DISPLAY -u WAYLAND_DISPLAY nice -n "$NICE" timeout -k 30 "${INDEMMA_TIMEOUT:-2400}" \
+  xvfb-run -a -s "-screen 0 1280x720x24" tools/godot_slot.sh ./run.sh --display-driver x11 \
+  --rendering-driver vulkan --rendering-method forward_plus \
+  "$export_kind" "$preset" "$export_to" > "$out/export.log" 2>&1 || exported=$?
+cp "$full/project.godot" project.godot
+(( exported == 0 )) || { echo "build.sh: the export failed; see $out/export.log" >&2; exit 1; }
 if [[ "$platform" == windows ]]; then
   template="${XDG_DATA_HOME:-$HOME/.local/share}/godot/export_templates/4.7.2.stable/windows_release_x86_64.exe"
   [[ -f "$template" ]] || { echo "build.sh: no Godot 4.7.2 Windows template at $template" >&2; exit 1; }
@@ -136,6 +143,12 @@ link/default="embedded"
 ReleasePacks="*res://src/runtime/core/pack_loader.gd"
 CFG
 engine+=(override.cfg)
+# The credits and licence notice (FEAT.418: the CC-BY credits and the GPL source offer) and the GPL's text, engine
+# files so that every install has them beside the executable (tools/release/credits.py, from NOTICE.md and
+# data/asset-provenance.json).
+python3 tools/release/credits.py "$out/CREDITS.md"
+cp LICENSE "$out/LICENSE.txt"
+engine+=(CREDITS.md LICENSE.txt)
 engine_args=()
 for name in "${engine[@]}"; do engine_args+=(--engine "$name"); done
 python3 tools/release/packer.py --pck "$full/indemma.pck" --out "$out" --platform "$target" --map "$map" \
@@ -192,10 +205,16 @@ out = sys.argv[1]
 manifest = json.load(open(os.path.join(out, "packs/manifest.json")))
 engine = [f for p in manifest["packs"] if packer.is_engine(p["name"]) for f in p.get("files", [])]
 loose = packer.loose_files(out, engine, ("play.sh", "MAP-MODEL.md", "export.log", "launcher.pck",
-                                        "launcher.cfg", "launcher.sh", "export-launcher.log"))
+                                        "launcher.cfg", "launcher.sh", "export-launcher.log", "chunks"))
 loose += ["packs/" + f for f in os.listdir(os.path.join(out, "packs"))
           if f not in ("manifest.json", "manifest.json.sig") and not f.endswith(".pck")]
+# chunks/ (compress.py) holds the manifest's chunks and nothing else.
+named = {c["file"] for p in manifest["packs"] for item in (p.get("parts") or [p]) for c in item.get("chunks", [])}
+loose += ["chunks/" + f for f in os.listdir(os.path.join(out, "chunks")) if f not in named]
 if loose:
     sys.exit("build.sh: loose files in the release: " + ", ".join(loose))
+_, code_files = packer.read_pck(os.path.join(out, packer.CODE_FILE))
+if not any(f.path.startswith(packer.BAKED_SHADERS) for f in code_files):
+    sys.exit("build.sh: the code pack holds no baked Forward+ shaders (" + packer.BAKED_SHADERS + ")")
 CHECK
 echo "build.sh: done: $out (release $release)" >&2

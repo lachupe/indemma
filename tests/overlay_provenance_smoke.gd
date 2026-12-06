@@ -21,7 +21,7 @@ func run() -> void:
 	if map_path.is_empty():
 		return
 	var map := MapCatalogue.new()
-	check(map.load_xml(map_path), map.error)
+	check(map.load_map(map_path), map.error)
 	var overlay := MapOverlay.new()
 	var started: int = Time.get_ticks_usec()
 	check(OverlayIO.load_files(overlay, MapSource.layers(), map), overlay.error)
@@ -91,8 +91,8 @@ func run() -> void:
 	check(hash(var_to_str(overlay.data)) == before, "asking for sources changes nothing merged")
 
 	# Known rooms, found in two layers each (python scan of data/overlays/*.json).
-	var through_ways: String = map.room_of_key("fp:fcd5ebd6962c")
-	if check_room(map, through_ways, "fp:fcd5ebd6962c"):
+	var through_ways: String = map.room_of_key("mm:38195")
+	if check_room(map, through_ways, "mm:38195"):
 		# Its place in Moria, a `local`: the ways reading's, a line of the hand layer since the generated Pandora and ways
 		# layers were retired into it (FEAT.109, 2026-10-24), its evidence naming where it came from.
 		var position: Array = overlay.field_sources(through_ways).get("local", [])

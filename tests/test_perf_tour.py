@@ -34,11 +34,12 @@ class PerfTourTable(unittest.TestCase):
     def tearDown(self) -> None:
         self.dir.cleanup()
 
-    def add(self, label: str, stay: list[float], commit: str) -> None:
+    def add(self, label: str, stay: list[float], commit: str, method: str = "forward_plus") -> None:
         path = os.path.join(self.dir.name, label + ".txt")
         with open(path, "w") as file:
             file.write(run_text(label, stay))
-        args = SimpleNamespace(run=path, commit=commit, machine="m", mode="gpu", preset="laptop", caches="warm", table=self.table)
+        args = SimpleNamespace(run=path, commit=commit, machine="m", mode="gpu", preset="laptop", caches="warm",
+                               method=method, table=self.table)
         with redirect_stdout(io.StringIO()):
             self.assertEqual(perf_tour.add(args), 0)
 
@@ -66,6 +67,14 @@ class PerfTourTable(unittest.TestCase):
         self.add("same", [20.2, 20.2, 20.2, 20.2, 20.2], "ccc")
         self.assertEqual(self.verdicts("before", "same")["stay_median"], "no matter")
 
+    def test_two_renderers_are_not_compared(self) -> None:
+        # PERF.50: a Mobile run against a Forward+ one measures the renderer, not the change.
+        self.add("before", [20, 20, 20, 20, 20], "aaa", method="mobile")
+        self.add("after", [15, 15, 15, 15, 15], "bbb")
+        self.assertEqual(self.verdicts("before", "after"), {})
+        self.assertEqual(perf_tour.rows(perf_tour.Path(self.table))[-1]["method"], "forward_plus")
+        self.assertEqual(perf_tour.method_of({"method": ""}), "mobile")   # a row from before the column
+
     def test_legs_that_disagree_ask_for_a_rerun(self) -> None:
         self.add("before", [20, 20, 20, 20, 20], "aaa")
         self.add("after", [5, 5, 5, 25, 25], "bbb")
@@ -74,3 +83,32 @@ class PerfTourTable(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PerfTourHeld(unittest.TestCase):
+    """PERF.50: the held columns are added at the end; a table written before them keeps its rows, gains the header,
+    and its old rows read with those cells empty."""
+
+    def test_an_older_table_gains_the_held_columns(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            table = os.path.join(folder, "results.md")
+            old = perf_tour.COLUMNS[:perf_tour.COLUMNS.index("held_median")]
+            row = ["2026-11-21", "aaa", "before", "m", "gpu", "full", "warm", "total"] + ["1"] * (len(old) - 8)
+            with open(table, "w") as file:
+                file.write(perf_tour.HEADER + "| " + " | ".join(old) + " |\n|" + "---|" * len(old) + "\n"
+                           + "| " + " | ".join(row) + " |\n")
+            run = os.path.join(folder, "after.txt")
+            with open(run, "w") as file:
+                file.write("TOUR after leg=total start=- rooms=10 stay_median=9 held_median=4.0 held_p99=20.0 "
+                           "held_worst=120.0 held_over15=3 held_over33=2 held_over100=1 owners=-\n")
+            args = SimpleNamespace(run=run, table=table, commit="bbb", machine="m", mode="gpu", preset="full",
+                                   caches="warm", method="forward_plus")
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(perf_tour.add(args), 0)
+            read = perf_tour.rows(perf_tour.Path(table))
+            self.assertEqual(len(read), 2)
+            self.assertEqual(read[0]["held_over100"], "")
+            self.assertEqual(read[1]["held_over100"], "1")
+            with open(table) as file:
+                self.assertEqual(file.read().count("| date |"), 1)
+            self.assertIn("held_over100 |", open(table).read().splitlines()[len(perf_tour.HEADER.splitlines())])

@@ -39,15 +39,11 @@ func inside(id: String, cell: Array, exits: Dictionary) -> Dictionary:
 
 func run() -> void:
 	var catalogue := MapCatalogue.new()
-	# A shop off a street, with a back room behind it: one building of two rooms.
 	catalogue.index_room(street("1", [0, 0, 0], {"east": "2"}))
 	catalogue.index_room(inside("2", [1, 0, 0], {"west": "1", "east": "3"}))
 	catalogue.index_room(inside("3", [2, 0, 0], {"west": "2"}))
-	# Its neighbour shares a wall and nothing else. Touching is not the same building.
 	catalogue.index_room(inside("4", [1, 1, 0], {"north": "5"}))
 	catalogue.index_room(street("5", [1, 2, 0], {"south": "4"}))
-	# Nine rooms joined to each other is a keep; it has its lid all the same (the user, 2026-10-15: "roof every roofed
-	# group whatever its size when seen from outside, the roof coming off when the character is inside it").
 	catalogue.index_room(street("15", [-1, 5, 0], {"east": "6"}))
 	for step: int in range(9):
 		var exits: Dictionary = {}
@@ -55,34 +51,23 @@ func run() -> void:
 		else: exits["west"] = str(6 + step - 1)
 		if step < 8: exits["east"] = str(6 + step + 1)
 		catalogue.index_room(inside(str(6 + step), [step, 5, 0], exits))
-	# Interiors with no way out at all: a lid too, which nobody outside them sees (MapBuildings.under_rock()).
 	catalogue.index_room(inside("16", [0, 10, 0], {"east": "17"}))
 	catalogue.index_room(inside("17", [1, 10, 0], {"west": "16"}))
-	# A cave is never a building, however small and however close to a street.
 	catalogue.index_room(street("19", [5, 0, 0], {"east": "18"}))
 	catalogue.index_room(room("18", "TUNNEL", [6, 0, 0], {"west": "19"}, "NO_SUNDEATH"))
-	# Added with the raised lids: a house with somebody else's room right over it, which is
-	# what covers it, and a street beside it that climbs a storey, over which it has no eave.
 	catalogue.index_room(street("21", [9, 0, 0], {"east": "20"}))
 	catalogue.index_room(inside("20", [10, 0, 0], {"west": "21"}))
 	catalogue.index_room(room("22", "FIELD", [10, 0, 1], {}, "SUNDEATH"))
 	catalogue.index_room(street("24", [14, 0, 0], {"east": "23"}))
 	catalogue.index_room(inside("23", [15, 0, 0], {"west": "24"}))
 	catalogue.index_room(room("25", "FIELD", [15, 1, 1], {}, "SUNDEATH"))
-	# sky: a shop off a room that is sealed in by rock, as the workshops of a dwarven city are:
-	# the room it opens onto has no sun flag and plain words, but its only other way out is a
-	# tunnel, so it is under rock and no street, and the shop gets no lid.
 	catalogue.index_room(room("30", "TUNNEL", [20, 0, 0], {"east": "31"}, "NO_SUNDEATH"))
 	catalogue.index_room(room("31", "CITY", [21, 0, 0], {"west": "30", "east": "32"}, ""))
 	catalogue.index_room(inside("32", [22, 0, 0], {"west": "31"}))
-	# A walled town's streets read roofed (CITY with no sun, the Dark Roads of Angmar's guard keep, 2026-10-15): nine
-	# roads in a row are streets, not a building, and have no lid (MapBuildings.streets()).
 	for step: int in range(9):
 		var exits: Dictionary = {}
 		if step > 0: exits["west"] = str(40 + step - 1)
 		if step < 8: exits["east"] = str(40 + step + 1)
-		# A hall off the streets (the Black Hall, 102811) and a stretch of street under another name between two of
-		# them (the Gates to the Citadel, 102823; MAPEDIT.47).
 		if step == 4: exits["north"] = "50"
 		if step == 2: exits["south"] = "51"
 		if step == 6: exits["south"] = "52"
@@ -97,14 +82,24 @@ func run() -> void:
 	under_walls["name"] = "Dark Road"
 	catalogue.index_room(under_walls)
 
-	# FIX.652: a ruin's building (a room of it named so, MapBuildings.ruined()) has no lid, however roofed its rooms: the Ruined
-	# Gatehouse of the Last Bridge Fortress and its Guard Room. The house beside it keeps its own.
 	catalogue.index_room(street("60", [30, 0, 0], {"east": "61", "north": "63"}))
 	var ruin: Dictionary = inside("61", [31, 0, 0], {"west": "60", "east": "62"})
 	ruin["name"] = "Ruined Gatehouse"
 	catalogue.index_room(ruin)
 	catalogue.index_room(inside("62", [32, 0, 0], {"west": "61"}))
+	var roofless: Dictionary = room("80", "FIELD", [50, 0, 0], {}, "SUNDEATH")
+	roofless["name"] = "Ruined Cottage"
+	catalogue.index_room(roofless)
+	catalogue.index_room(room("81", "FIELD", [52, 0, 0], {}, "SUNDEATH"))
 	catalogue.index_room(inside("63", [30, -1, 0], {"south": "60"}))
+	catalogue.index_room(street("72", [40, 1, 0], {"south": "71"}))
+	catalogue.index_room(street("73", [40, -2, 0], {"north": "70"}))
+	var hall: Dictionary = inside("70", [40, -1, 0], {"north": "71", "south": "73"})
+	var porch: Dictionary = inside("71", [40, 0, 0], {"south": "70", "north": "72"})
+	(hall["exits"]["south"] as Dictionary)["flags"] = ["EXIT", "DOOR"]
+	(porch["exits"]["north"] as Dictionary)["flags"] = ["EXIT", "DOOR"]
+	catalogue.index_room(hall)
+	catalogue.index_room(porch)
 	var overlay := MapOverlay.new()
 	var index := MapBuildings.new()
 	index.configure(catalogue, overlay)
@@ -129,9 +124,8 @@ func run() -> void:
 
 	var cluster: Dictionary = index.building("2")
 	check(cluster["rooms"].size() == 2, "The building knows its rooms")
+	house_record_checks(catalogue)
 
-	# FIX.85: what stands in a room under a lid stays under the eaves. A tree the room's list names (Ranger's Quarters,
-	# #8040, whose words list one) is drawn smaller in the shop; in the street it stands at its full height.
 	var leafy := MapOverlay.new()
 	leafy.data["rooms"]["1"] = {"props": ["tree"]}
 	leafy.data["rooms"]["2"] = {"props": ["tree"]}
@@ -157,7 +151,6 @@ func run() -> void:
 		print("FIX.85: the tree is no taller than the eaves here (%s); the under-eaves check is skipped" % [tops])
 	check(bool(cluster["ridge_x"]), "A row along x gets a ridge along x")
 
-	# A reader has the last word either way.
 	var authored := MapOverlay.new()
 	authored.data["rooms"]["4"] = {"building": false}
 	authored.data["rooms"]["18"] = {"building": true}
@@ -168,8 +161,6 @@ func run() -> void:
 	check(authored_index.key_of("4").is_empty(), "An authored refusal takes a room out of a building")
 	check(authored_index.key_of("18") == "18", "An authored building is one whatever its terrain")
 
-	# Added with the raised lids: which sides of a house have room for an eave, and which of
-	# its cells have a lid at all.
 	var neighbour: Dictionary = index.building("4")
 	check(not bool(neighbour["eaves"][0][3]), "No eave reaches over the house next door: %s" % [neighbour["eaves"]])
 	check(bool(neighbour["eaves"][0][1]), "but one reaches over the street")
@@ -178,7 +169,6 @@ func run() -> void:
 	check(index.key_of("20") == "20" and index.key_of("23") == "23", "The houses under a room and beside a slope are buildings")
 	var covered: Dictionary = index.building("20")
 	check(bool(covered["capped"][0]), "A room overhead covers the house under it")
-	# MAPEDIT.33: only while the storey over it is drawn (the shops under the Last Homely House's upper floors).
 	var covered_level: int = (covered["cells"][0] as Vector3i).z
 	check(bool(MapBuildings.on_level(covered, covered_level, covered_level + 1)["capped"][0]),
 		"MAPEDIT.33: with the storey over it drawn, the room there is the house's cover")
@@ -201,8 +191,6 @@ func run() -> void:
 		"roof": Color(0.35, 0.26, 0.21), "gable": Color(0.52, 0.47, 0.40)})
 	await process_frame
 	check(roof.rooms.size() == 2, "The lid knows who is under it")
-	# One merged mesh from the pack's pieces, or slopes and gables built by hand without it;
-	# with the pack, and a gap between walls and eaves to close, a board under the eaves.
 	var kit: bool = NatureKit.mesh("roof_gable") != null
 	var boarded: bool = kit and MapRoof.wall_height() > 0.0 and roof.base - MapRoof.wall_height() >= MapRoof.FASCIA_MIN
 	check(roof.pieces.size() == ((2 if boarded else 1) if kit else 2), "Lid surfaces: %d" % roof.pieces.size())
@@ -211,8 +199,6 @@ func run() -> void:
 	check(roof.base >= MapRoof.BASE and absf(roof.base - MapRoof.eave_height()) < 0.01, "The lid sits at the eave height: %f" % roof.base)
 	check(absf(lid_box.position.y - roof.base) < 0.01, "The lid starts clear of the tops of the walls: %f" % lid_box.position.y)
 	check(absf(lid_box.end.y - (roof.base + roof.rise)) < 0.01, "and rises to one ridge")
-	# Clear of the tallest piece the kits stand on a boundary: the walls and the arch over a
-	# doorway, which came up through the eaves while the lid sat on the walls.
 	for family: String in CaveKit.FAMILIES:
 		for piece: String in ["wall", "wall_half", "gate"]:
 			var mesh: Mesh = CaveKit.mesh(piece, family)
@@ -223,22 +209,18 @@ func run() -> void:
 		var board: AABB = roof.fascia.transform * roof.fascia.mesh.get_aabb()
 		check(board.position.y < MapRoof.wall_height() and absf(board.end.y - roof.base) < 0.01,
 			"The board closes the gap from the walls to the eaves: %s" % board)
-		# fit() lifts the lid, and the board grows down to stay on the walls.
 		roof.lift(0.3)
 		board = roof.fascia.transform * roof.fascia.mesh.get_aabb()
 		lid_box = slopes.transform * slopes.mesh.get_aabb()
 		check(absf(lid_box.position.y - roof.base) < 0.01 and board.position.y < MapRoof.wall_height()
 			and absf(board.end.y - roof.base) < 0.01, "and still does once the lid is lifted: %s" % board)
 		roof.lift(-0.3)
-	# Two cells along x, anchored on the first: the lid reaches a room's width past its origin.
 	check(roof.extent.size.x > Grid.SIZE, "The lid covers both cells")
-	# Only what stands between the camera and the figure (the leaves' cone, SightCone.covers_box(); FIX.672).
 	var lid_at: AABB = roof.global_transform * roof.extent
 	var over: Vector3 = lid_at.get_center()
 	check(roof.blocks(Vector3(over.x, 30.0, over.z), Vector3(over.x, 0.5, over.z)), "A lid overhead is in the way")
 	check(not roof.blocks(Vector3(lid_at.end.x + 40.0, 30.0, over.z), Vector3(lid_at.end.x + 40.0, 0.5, over.z)), "A lid beside the line is not")
 	check(not roof.blocks(Vector3(over.x + 400.0, 30.0, over.z), Vector3(over.x + 400.0, 0.5, over.z)), "A lid elsewhere is not")
-	# Along the ground: the figure beyond the lid (the lid between) or short of it (the lid behind the figure).
 	check(roof.blocks(Vector3(over.x, over.y, lid_at.position.z - 40.0), Vector3(over.x, over.y, lid_at.end.z + 10.0)), "A lid in front of the figure is in the way")
 	check(not roof.blocks(Vector3(over.x, over.y, lid_at.position.z - 40.0), Vector3(over.x, over.y, lid_at.position.z - 10.0)), "A lid behind the figure is not")
 	var opaque: Material = roof.pieces[0].material_override
@@ -253,7 +235,7 @@ func run() -> void:
 		if argument.begins_with("--map="): map_path = argument.trim_prefix("--map=")
 	if not map_path.is_empty():
 		var world := MapCatalogue.new()
-		check(world.load_xml(map_path), world.error)
+		check(world.load_map(map_path), world.error)
 		if world.error.is_empty():
 			var visuals := MapOverlay.new()
 			visuals.seeding = RoomSeeding.seeded_items
@@ -273,17 +255,10 @@ func run() -> void:
 				sizes[size] = int(sizes.get(size, 0)) + 1
 			print("Buildings: %d, holding %d rooms; sizes %s" % [found.size(), housed, sizes])
 			check(found.size() > 300, "The map is full of buildings")
-			# Every size has its lid since 2026-10-15 (the Last Homely House, the Black Square's fortress): some group
-			# over the old cap of `house_max_rooms` is one.
 			var largest: int = 0
 			for size: int in sizes:
 				largest = maxi(largest, size)
 			check(largest > RuleSettings.new().house_max_rooms,"A keep of more than %d rooms has its lid: the largest has %d" % [RuleSettings.new().house_max_rooms, largest])
-			# Nothing under rock may be roofed as a house: a lid over Moria hides the place
-			# rather than explaining it.
-			# But a cellar: a room whose own entry states both, `sky: underground` with `building: true`, as a place
-			# reading's line does for a cellar the text names (data/overlays/readings_places.json; the user, 2026-10-08:
-			# every cellar under the ground and still a room of its house). Nothing else is both.
 			var cellars: int = 0
 			for id: String in world.rooms:
 				if world_index.key_of(id).is_empty() or UNTESTED_ROOMS.has(id): continue
@@ -297,27 +272,19 @@ func run() -> void:
 				check(RoomSky.sky_of(world, visuals, id) != RoomSky.UNDERGROUND,
 					"Room %s is under rock and in a building, and no layer states it a cellar" % id)
 			check(cellars >= 2, "The stated cellars are rooms of their buildings: %d" % cellars)
-			# FIX.652: no lid over a ruin, on the whole map (MapBuildings.ruined()).
 			for id: String in world.rooms:
 				var key: String = world_index.key_of(id)
 				if not key.is_empty():
 					var rooms: Array[String] = []
 					rooms.assign(world_index.building(key)["rooms"])
-					check(not MapBuildings.ruined(world, rooms), "The building %s of room %s is a ruin's and has a lid" % [key, id])
-			# sky: and no lid stands over a building in rock (MapBuildings.under_rock(): the roofed rooms joined to it
-			# lead out to rock and never under the open sky), so a shop off a pocket sealed in by rock has none. A
-			# building with no way of its own under the open sky leads into roofed rooms of another frame that have
-			# one, or nowhere (the rooms behind rooms in an instance, lidded since 2026-10-15).
-			# The way out is read as the light and MapBuildings read it (look_sky_of, the look-only
-			# sky of 2026-10-10, package 3b, commit 8788bee0): a room a layer draws under the open
-			# sky is a way out, whatever its structural sky. Reading the structural sky here false-
-			# positives on the map's roofed-looking Rivendell ways, whose layers draw them open.
+					check(not MapBuildings.ruined(world, rooms) or world_index.chosen_in(rooms),
+						"The building %s of room %s is a ruin's with no chosen model and has a lid" % [key, id])
 			var sealed_in: Array[String] = []
 			for key: String in found:
 				var street: bool = false
 				for id: String in world_index.building(key)["rooms"]:
 					for direction: String in world.rooms[id]["exits"]:
-						for other: String in world.targets(id, direction):
+						for other: String in ExitRule.of_room(world.rooms, id, direction):
 							if world.rooms.has(other) and RoomSky.look_sky_of(world, visuals, other) == RoomSky.OPEN:
 								street = true
 				if not street and world_index.under_rock(world_index.building(key)["rooms"]): sealed_in.append(key)
@@ -329,22 +296,49 @@ func run() -> void:
 	print("Buildings smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
-## Added with the raised lids. Builds the rooms of a sample of the map's buildings and the
-## rooms beside them as the window would, puts the lid over them and lets it fit itself, then
-## checks that nothing built in the building's rooms, and nothing on the facing side of the
-## rooms beside it, reaches into the lid: no wall, no arch, no door frame, no prop.
-## FIX.75: every lid the window lays (LidPlacement.lid_transform()) covers its rooms as they are drawn, on the map laid out
-## as the game lays it (hand positions, patches, squeezed rooms): its cells' box, placed and stretched, is the box of its
-## rooms' rectangles. Before, a lid stood at its anchor room's drawn middle, and a room a quarter cell off its cell took
-## the lid with it (the Fish Quay, #1723, in the Grey Havens' patch). The miniatures' lids stand in their own frame
-## (LocalSpaceRoot) and are left out here; tests/town_sides_smoke.gd measures them built (tests/roof_fit.gd).
-## MAPEDIT.14 (the user, 2026-10-06, Lhun Street: "The roof stayed high, walls got lowered"): the lid over rooms drawn
-## smaller than their cells, whose walls are lowered with them, is laid as low as its tallest room.
-## The Black Square and the Dark Roads of Angmar's guard keep are open on top (the user, 2026-10-15). Angmar's guard
-## keep and citadel (MAPEDIT.47, the user, 2026-10-16: "It is a citadel, so need roofs. This rock in the
-## middle is not clear, why is it here?"): the keep's tower is a building, not a mound of rock; its halls off the streets,
-## the keep and the citadel's floor have lids; the plaza of the stakes, the Fountain Court, the streets and the gates
-## stay open on top.
+func house_record_checks(catalogue: MapCatalogue) -> void:
+	var cabin: String = "res://assets/props/meshy-houses/Small_Cabin.glb"
+	if not ResourceLoader.exists(cabin):
+		print("SKIP house record checks: no assets")
+		return
+	var modelled := MapOverlay.new()
+	modelled.data["rooms"]["71"] = {"house_model": cabin}
+	var records: Array[Dictionary] = []
+	for first: String in ["71", "70"]:
+		var asked := MapBuildings.new()
+		asked.configure(catalogue, modelled)
+		var key: String = asked.key_of(first)
+		records.append(DoorLook.house_record(catalogue, modelled, asked.building(key).get("house", {})))
+		check(key == "70" and str(asked.building(key)["rooms"]) == str(["70", "71"]), "A building's rooms in id order whichever room is asked first")
+		var lid: Dictionary = MapBuildings.on_level(asked.building(key), 0, 0, catalogue.layout)
+		check(lid.get("house", {}) == asked.building(key).get("house", {}) and not lid.get("house", {}).is_empty(), "Every lid of a building carries its house plan")
+	var front: Array = records[0].get("front", [])
+	check(records[0] == records[1] and str(records[0].get("model", "")) == cabin, "One house record whichever room is asked first")
+	check(front.size() > 4 and str(front[4]) == "70" and int(front[1]) == 3 and str(front[2]) == "73" and bool(front[3]),
+		"The house's front is the first door out in id order (70 south), not the lid's pick: %s" % [front])
+	var chosen := MapOverlay.new()
+	for id: String in ["61", "80", "81"]:
+		chosen.data["rooms"][id] = {"house_model": cabin}
+	var ruins := MapBuildings.new()
+	ruins.configure(catalogue, chosen)
+	check(ruins.key_of("61") == "61" and ruins.key_of("62") == "61" and ruins.stands("62"),
+		"A ruin with a chosen model stands it, one building over its rooms")
+	check(str(DoorLook.house_record(catalogue, chosen, ruins.building("61").get("house", {})).get("model", "")) == cabin,
+		"A ruin's chosen model is its house record's")
+	check(ruins.stands("80") and not ruins.stands("81"),
+		"A roofless ruin stands its chosen model; open ground that is no ruin stands none")
+	var ruin: Array[String] = ["80"]
+	var house: Array[String] = ["70", "71"]
+	check(MapBuildings.keeps_inside(catalogue, chosen, ruin) and not MapBuildings.keeps_inside(catalogue, MapOverlay.new(), ruin),
+		"A ruin keeps its chosen model inside: no ceiling, no kit walls; with no model chosen nothing is kept")
+	var own_inside := MapOverlay.new()
+	own_inside.data["rooms"]["70"] = {"house_model": cabin, "house_inside": true}
+	check(not MapBuildings.keeps_inside(catalogue, chosen, house) and MapBuildings.keeps_inside(catalogue, own_inside, house),
+		"A closed house's model is taken off inside; a model that is its rooms' inside (ADR 0093) is kept")
+	var empty := MapBuildings.new()
+	empty.configure(catalogue, MapOverlay.new())
+	check(DoorLook.house_record(catalogue, MapOverlay.new(), empty.building(empty.key_of("70")).get("house", {})).is_empty(), "No house record where no model stands")
+
 func angmar_checks(world: MapCatalogue, visuals: MapOverlay, index: MapBuildings) -> void:
 	for id: String in ["102812", "102813"]:
 		check(RoomSky.look_sky_of(world, visuals, id) == RoomSky.ROOFED and index.key_of(id) == "102812",
@@ -459,6 +453,24 @@ func lid_fit_checks(map_path: String) -> void:
 	var box: AABB = slab.transform * slab.mesh.get_aabb()
 	check(absf(box.position.y + 0.45) < 0.01 and absf(box.end.y - RoomPlinths.TERRACE_TOP) < 0.01,
 		"The slab runs from the walls' top to just under the floor: %s" % box)
+	# A way down through the floor goes through the slab too (FIX.879, RoomPlinths.open_over()): nothing of it over the opening, all of it
+	# round it.
+	var hole := Rect2(1.0, -2.0, 2.4, 3.4)
+	RoomPlinths.open_over(slab, hole)
+	var faces: PackedVector3Array = slab.mesh.get_faces()
+	var over: int = 0
+	var round_it: int = 0
+	for at: Vector2 in [hole.get_center(), hole.position + Vector2(0.1, 0.1), hole.end - Vector2(0.1, 0.1), Vector2(-6.0, 5.0), Vector2(6.5, -6.5)]:
+		var met: bool = false
+		for i: int in range(0, faces.size(), 3):
+			met = met or Geometry3D.ray_intersects_triangle(Vector3(at.x, 1.0, at.y), Vector3.DOWN, slab.transform * faces[i],
+				slab.transform * faces[i + 1], slab.transform * faces[i + 2]) != null
+		if hole.has_point(at):
+			over += int(met)
+		else:
+			round_it += int(met)
+	check(over == 0 and round_it == 2, "The slab under a floor leaves a way down's opening open and stands round it: %d over it, %d of 2 round it" % [
+		over, round_it])
 	slab.free()
 	print("FIX.75: %d lids, %d fitted to rooms drawn off their cells" % [lids, fitted])
 	check(lids > 500, "FIX.75: the map's lids are measured: %d" % lids)

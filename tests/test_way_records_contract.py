@@ -9,7 +9,8 @@
   - Python placing a way: a placement rule's name anywhere under bake/ or tools/ (the mirror that was bake/vertical_ways.py);
   - the old records: the shell header's `ways`, the plates' `openings`, CaveShellFile.way_spot(), RoomGround.opening_spot().
 
-And the records rules (on made-up records): an end's footprint and a way down's opening follow its spot.
+And the records rules (on made-up records): an end's footprint and a way down's opening follow its spot, laid in plan only through the
+room's frame (bake/way_records.py RoomFrame, FIX.905).
 
     python3 -m unittest tests.test_way_records_contract
 """
@@ -67,7 +68,7 @@ class OnePlacer(unittest.TestCase):
 
     def test_one_reader_of_the_records_file_a_language(self):
         name = re.compile(r"[\"']ways\.json\.gz[\"']")
-        found = (hits("src", ".gd", name, ("src/shared/map/way_records.gd",)) + hits("bake", ".py", name, ("bake/way_records.py", "bake/manifest.py", "bake/stale.py"))     # the registry and the freshness probe name the file, never read it
+        found = (hits("src", ".gd", name, ("src/shared/map/way_records.gd",)) + hits("bake", ".py", name, ("bake/way_records.py", "bake/manifest.py", "bake/stale.py", "bake/godot_variant.py"))
                  + hits("tools", ".py", name))
         self.assertEqual(found, [], "WayRecords and bake/way_records.py read the records (by NAME, path_in())")
 
@@ -100,22 +101,30 @@ class OnePlacer(unittest.TestCase):
 
 class Records(unittest.TestCase):
     def test_footprint_and_opening_follow_the_spot(self):
-        """The shapes are the game's (WayRecords.encode(): offsets from the spot); a stage that moves the way moves them, never turns them."""
+        """The shapes are the game's (WayRecords.encode(): offsets from the spot); a stage that moves the way moves them, never turns them.
+        Read in a one-cell room's frame at the plan's origin (RoomFrame: plan = record)."""
         end = {"at": [1.0, 2.0], "facing": 90.0, "size": [1.8, 5.0], "way": "stairs", "placed_by": "default",
                "footprint_off": [-2.5, -0.9, 2.5, 0.9], "opening_off": [-2.2, -0.9, 2.5, 0.9]}
-        way_records.finish("down", end)
-        self.assertEqual(end["footprint"], [-1.5, 1.1, 3.5, 2.9])
+        cell = way_records.RoomFrame((0.0, 0.0))
+        self.assertEqual([round(v, 2) for v in way_records.piece_box("down", way_records.anchor_of(end), cell)], [-1.5, 1.1, 3.5, 2.9])
         end["at"] = [3.0, 2.0]
-        way_records.finish("down", end)
-        self.assertEqual(end["footprint"], [0.5, 1.1, 5.5, 2.9])
-        self.assertEqual(end["opening"], [0.8, 1.1, 5.5, 2.9])
+        a = way_records.anchor_of(end)
+        self.assertEqual([round(v, 2) for v in way_records.piece_box("down", a, cell)], [0.5, 1.1, 5.5, 2.9])
+        self.assertEqual([round(v, 2) for v in way_records.hole_box(a, cell)], [0.8, 1.1, 5.5, 2.9])
 
     def test_a_way_over_the_ground_or_an_arrow_has_no_opening_of_its_own(self):
-        for flag in ("ground", "arrow"):
-            end = {"at": [0.0, 0.0], "facing": 0.0, "size": [2.0, 2.0], "way": "steps", "placed_by": "ground", flag: True}   # encode() gives it no shape
-            way_records.finish("down", end)
-            self.assertNotIn("opening", end)
-            self.assertNotIn("footprint", end)
+        end = {"at": [0.0, 0.0], "facing": 0.0, "size": [2.0, 2.0], "way": "steps", "placed_by": "ground", "ground": True}   # encode() gives it no shape
+        a = way_records.anchor_of(end)
+        self.assertIsNone(way_records.hole_box(a, way_records.RoomFrame((0.0, 0.0))))
+        self.assertIsNone(way_records.piece_box("down", a, way_records.RoomFrame((0.0, 0.0))))
+
+    def test_a_way_shape_is_laid_in_plan_only_through_the_room_frame(self):
+        """FIX.905: a record's spot is in its room's own frame, stretched over the room's rectangle, its shape at the room's scale; the
+        Python readers lay a shape in plan only through bake/way_records.py (RoomFrame, placed()). No other module reads the shape's
+        offsets (the old `cx + x0` reading, unstretched, cut 104839's opening 4.1 off its rope)."""
+        keys = re.compile(r"[\"'](footprint_off|opening_off|arrow_off)[\"']")
+        skip = ("bake/way_records.py",)
+        self.assertEqual(hits("bake", ".py", keys, skip) + hits("tools", ".py", keys, skip), [])
 
 
 if __name__ == "__main__":

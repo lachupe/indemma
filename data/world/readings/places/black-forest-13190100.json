@@ -2,7 +2,7 @@
  "prompt": "pr-1",
  "place": "black-forest-13190100",
  "space": "space:black-forest",
- "bundle_hash": "a2d9925d8f40",
+ "bundle_hash": "598d5b03ac8e",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A cursed Black Forest of dark groves, a forgotten path and an abandoned graveyard on level ground, with Nagrorh's lair beneath it: a hidden crypt under the graveyard leads to a domed arcane chamber, a temple, a study and a vaulted dead garden. One-way doors drive the walker on through a dripping moss cave to a hidden cascade, a leap into an underground river, a steep slide and a deep pit whose carved stair climbs to the Ancient Woods; a separate muddy cavern off the groves has a hole down to the same river and its waterfall.",
@@ -126,7 +126,7 @@
    "quote": "Big pillars hold up a huge"
   },
   {
-   "key": "fp:f1a8f4888977",
+   "key": "mm:2087",
    "name": "The Arcane Study",
    "setting": "under_rock",
    "made": "hewn",
@@ -171,7 +171,7 @@
    "quote": "From the ceiling, a constant flow of"
   },
   {
-   "key": "fp:5393661e8997",
+   "key": "mm:17881",
    "name": "The Pit",
    "setting": "under_rock",
    "made": "natural",
@@ -253,7 +253,7 @@
    "quote": "the hole over you disappears beyond a curve"
   },
   {
-   "from": "fp:5393661e8997",
+   "from": "mm:17881",
    "exit": "up",
    "to": "mume:3710105",
    "run": "over",

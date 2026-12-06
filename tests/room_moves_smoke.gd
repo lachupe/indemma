@@ -60,7 +60,7 @@ func hobbiton_group() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--map="):
 			map_path = argument.trim_prefix("--map=")
-	if map_path.is_empty() or not FileAccess.file_exists(map_path):
+	if map_path.is_empty() or not MapSeed.is_seed(map_path):
 		print("Hobbiton as a group: skipped, no --map")
 		return
 	var tool: Object = load("res://tools/geo_tool.gd").new()
@@ -228,7 +228,7 @@ func run() -> void:
 	# A way on out of a miniature from a room under the sky -- the west end's east into the oak -- is open across half
 	# its side, the kit's middle pieces left out; one under a roof keeps a doorway's width. "why are openings
 	# sometimes so small".
-	check(CaveKit.segments(true, false, false, CaveKit.DEFAULT_FAMILY, true).size() == 2 and CaveKit.segments(true).size() == 4,
+	check(CaveKit.segments(true, "", true).size() == 2 and CaveKit.segments(true).size() == 4,
 		"A wide way leaves the kit's two middle pieces out")
 	var west_end: MapRoomView = app.window.view_of("1")
 	check(west_end != null and bool(west_end.wide_sides[2]), "The west end's way east out of its miniature is wide: %s" % [

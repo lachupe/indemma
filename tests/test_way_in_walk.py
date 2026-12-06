@@ -16,7 +16,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
-from bake import paths  # noqa: E402
+from bake import exit_rule, paths  # noqa: E402
 from bake import room_reading as rr  # noqa: E402
 from room_planes import WALK_CAP  # noqa: E402
 
@@ -54,7 +54,7 @@ class WayInWalk(unittest.TestCase):
             a = str(room_id)
             for direction, targets in (room.get("exs") or {}).items():
                 flags = (room.get("xf") or {}).get(direction) or set()
-                if direction not in ("n", "e", "s", "w") or "NO_EXIT" in flags or "CLIMB" in flags:
+                if direction not in ("n", "e", "s", "w") or not exit_rule.is_exit(flags) or "CLIMB" in flags:
                     continue
                 for target in targets:
                     b = str(target)

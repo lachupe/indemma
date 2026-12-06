@@ -1,0 +1,196 @@
+---
+status: current
+checked: 2026-12-04
+---
+# The bake, step by step
+
+A plain description of every step of the release bake: what it reads, what it writes, how big a piece it works on,
+why it exists and how long it takes. The commands are `bake/release.sh --dry-run`; the details of each stage are in
+[the bake pipeline](bake-pipeline.md).
+
+Times are from one full release bake on the test machine, 2026-12-04 (1,935 s in all, 12 cores). They are a picture
+of that day, not a promise.
+
+Words used for the size of a piece of work:
+
+- **per room**: one room at a time, no look at others.
+- **per side**: one of a room's four edges; looks at the two rooms that share it.
+- **per tile**: a square block of cells with a margin round it.
+- **per river**: one whole stretch of water, however long.
+- **whole map**: one computation over everything; a change anywhere can change the result anywhere.
+
+The map: 30,035 rooms; 20,595 stand on the world's land; 9,440 sit in 1,074 local spaces (caves, houses, towns).
+The fine height grid has 8 points a cell, about 52 million points.
+
+## The order
+
+```
+found refresh ─► reading facts ─► people ─► bake facts ─► edges
+      ─► stage 1: land (story passes, solve, surface, planes)
+      ─► ledges, cave shell's rooms, way records        (planned on stage 1's land)
+      ─► stage 2: world (notches, planes again, paint, cover, side pieces, cave shell)
+      ─► found land ─► manifest ─► verify ─► store push
+```
+
+| Step | Seconds | Grain | Cores |
+|---|---|---|---|
+| found refresh (before the bake) | about 60 | whole map, then per space | 1 |
+| reading facts | 6 | per room | 1 |
+| people | 1 | per room | 1 |
+| bake facts | 23 | whole map layout, then per room | 1 |
+| edges | 214 | per side | 1 |
+| stage 1: land | 727 | mixed, see below | 1-12 |
+| ledges, shell rooms, way records | 25 + 10 + 30 | per face, per room, per way | 1 |
+| stage 2: world | 753 | mixed, see below | 1-12 |
+| found land | 25 | per space | 1 |
+| manifest, verify, push | 6 + 53 + 34 | whole files | 1 |
+
+## Found refresh
+
+- **Reads:** the map, the overlays, the layout code.
+- **Writes:** `data/overlays/found.json`: where each local space sits and the `bake` section the world bake reads.
+- **How:** lays the whole map out as the game does, then explains every difference from the stored answer by a hand
+  entry. One Godot, one thread.
+- **Why:** MMapper gives one cell per room. Caves, houses and towns need real places, decided once so that the bake
+  and the game agree.
+- **Intended rule:** found.json holds nothing that depends on the baked land; placement on the land is `found land`,
+  after the bake. On 2026-12-04 this did not yet hold for `bake.levels[].offset` (it includes the baked relief at the
+  space's front room) and the portal spots: they change after a bake with no map edit.
+
+## Reading facts
+
+- **Reads:** the map, the rooms' text readings. **Writes:** `data/world/reading_facts.json` (about 68,000 facts).
+- **How:** per room, turns words ("the path rises north", "a peak") into small facts. Looks only across an exit.
+- **Why:** the height solve needs numbers, the map has words. **Time:** 6 s.
+
+## People
+
+- **Reads:** the map, regions, place culture, readings. **Writes:** `people.json`: who built each room.
+- **How:** per room, a lookup. No neighbours. **Time:** 1 s.
+- **Why:** doors, walls and houses differ by people; one answer for every later step.
+
+## Bake facts
+
+- **Reads:** the map, overlays, found.json, people. **Writes:** the settle input (natural places, house floors,
+  decks, bridges, deathtraps of the land rooms) and the census (each room's frame, cell and rectangle).
+- **How:** one whole-map layout in Godot with the story off, then per-room lists. **Time:** 23 s.
+- **Why:** the Python bake cannot run the game's layout code; Godot writes down what the layout decided.
+
+## Edges
+
+- **Reads:** the map, overlays, people, the layout. No land. **Writes:** `edges.json.gz`: about 75,000 edges and
+  5,800 doors.
+- **How:** per side: what stands on it (closed, open, opening, door, way up or down), by which rule, with its wall
+  kit and door model. Looks at the two rooms of the side. One GDScript thread. **Time:** 214 s.
+- **Why:** the land, the side pieces, the cave shell and the game must agree on every side. Deciding it once removed
+  "a wall in the bake, an opening in the game".
+- **Rooms mode:** `--rooms=ID,ID` bakes only the sides of those rooms into a patch.
+
+## Stage 1: the land without ledges
+
+One `tools/world_bake.py` run. It runs its first stages three times: two story trial passes, then the real pass.
+
+### Read and fit
+
+- **Reads:** the recipe, the map, found.json's `bake`, Arda's height data. **Writes:** the rooms in memory, and the
+  warp that bends Arda onto MUME's cells (kept in a cache).
+- **Grain:** per room; the warp is whole map. **Time:** under 1 s on a cache hit.
+- **Why:** the land's large shapes come from Tolkien's map bent to MUME's grid.
+
+### Solve (room heights and the story)
+
+- **Reads:** rooms, exits, reading facts, the knowledge layer, the hand's height statements.
+- **Writes:** one floor height per land room; the story (ways up and down, storeys).
+- **How:** one whole-map solve: each room is pulled toward the prior and toward what its exits say; then the
+  story's rules as inequalities. One core. **Time:** 38 s.
+- **Reach:** whole map in principle; measured, an edit moves floors within about 6 cells.
+- **Why:** rooms have no heights in MUME. Here "the path climbs" and "a cliff to the east" become numbers that agree.
+
+### Story trial passes
+
+- **What:** read, fit, solve, land and the stamp run twice with the surface off. Each pass writes only floor shifts
+  for the next. **Time:** 62 + 65 s, one core. Kept in a cache when nothing they read changed.
+- **Why:** rivers and decks move floors after the solve, and moved floors change the solve. Three rounds settle it.
+
+### Land (coarse)
+
+- **Writes:** the coarse land (2 texels a cell), ground colours and land classes. **Grain:** per area and texel.
+  **Time:** 12 s. **Why:** the ground between and around the rooms, before detail.
+
+### Fine field: stamp, surface, water
+
+- **Reads:** floors, settle input, edges, hand floors. **Writes:** the fine height grid, cuts, plates, the water.
+- **How:**
+  - coarse bodies: hills behind closed edges (6 s);
+  - stamp: each room flat on the fine grid (16 s, per room);
+  - surface: plates, corridors and cuts become constraints; about 890 tiles of 8 cells (4 of overlap, a smooth wandering blend: ADR 0261) are solved in parallel
+    (12 processes) and leave as land blocks of 8 x 8 cells on the 1/1024 grid; then borders, rivers and water (per river), crags and blades over the whole grid (100 s);
+  - side compose: the plan of what stands on each closed edge (14 s, per side).
+- **Reach:** a tile reads its margin; water reads its whole river.
+- **Time:** 142 s. **Why:** the land the player walks on: smooth between rooms, flat on plates, cut at cliffs.
+
+### Write
+
+- **Writes:** `height_fine.bin`, `height.bin`, `heights.json`, `ground.bin`, `classes.bin`, the surface files,
+  `world.json`. Whole files. **Time:** 12 s.
+
+### Planes and faces
+
+- **Reads:** the written world, side facts, land features, massifs, word cliffs, edges.
+- **Writes:** the world's files again with cliffs, banks, beds and cave mouths; `faces.bin`, `water_sheet.bin`,
+  `sea_mask.bin`, `side_kinds.json`, `mouth_seats.json`.
+- **How:**
+  - room planes: one solve over all rooms (21 s, whole map, one core);
+  - 62 tiles of 35 cells, each solved on the land the earlier tiles left, in up to 12 processes (121 s);
+  - massifs and word cliffs (10 s);
+  - the join: steps between waters, pits filled, door thresholds, banks, valleys, side land, cave mouths, decks
+    (124 s, one core, over the whole grid);
+  - face kinds and closing (14 s).
+- **Reach:** a tile reads 3 cells of margin; faces, banks and steps reach a few cells.
+- **Time:** 311 s. **Why:** the surface is smooth; this stage makes it match the descriptions: a cliff where the
+  text says cliff, a bank at the river, no pit that would hold water.
+
+## Ledges, the cave shell's rooms, way records
+
+- **Ledges** (Godot, 25 s): per steep face with a way, a zigzag path planned on stage 1's land. Writes `ledges.json`.
+- **Shell rooms** (Python, 10 s): per room, whether the cave shell draws it.
+- **Way records** (Godot, 30 s): per way (door, arch, ford, stairs, hole), its kind and its spot on the room's plate.
+  Writes `ways.json.gz`.
+- **Why:** these need real land to be planned on, and the game must put them where the bake did.
+
+## Stage 2: the world with ledges
+
+Starts from stage 1's kept land. Reads the surface back, cuts a notch under each ledge, writes, and runs the planes
+stage again (264 s). Then the steps only stage 2 runs:
+
+- **Paint** (24 s, per tile, parallel): which ground is path, plate, worn or wet. `paint.bin`, `paint_ways.bin`.
+- **Cover, roads, desolation** (15 s, per room with a look at neighbours): what grows or lies on each room.
+- **Side pieces** (about 150 s, per side, parallel): the wall modules, rocks and hedges along each side, on the land
+  under it. `side_pieces.bin`, about 550,000 pieces.
+- **Cave shell** (191 s, per space, 12 processes): the caves' meshes. `cave_shell.bin`. Reads no land. Tasks are kept
+  in a store by content.
+- **Why two stages:** the ledges are planned on the finished land of stage 1, and their notches change that land.
+
+## Found land
+
+- **Reads:** the new world, found.json. **Writes:** `found_land.json`: each space's exact seat on the new land.
+- **How:** per space, a search on the land under it. One Godot. **Time:** 25 s.
+- **Why:** placement that depends on the land is an output of the bake, never an input of the next one.
+
+## Manifest, verify, store push
+
+- **Manifest** (6 s): `manifest.json`: the sha256 of every input, code file and output.
+- **Verify** (53 s): reads every output back as the game will and checks sums, flat floors, doors, ledges, pits.
+  Only a verified world is published.
+- **Push** (34 s): the world pack goes to the store.
+
+## How a bake knows what to redo
+
+- `bake/stale.py` compares the kept bake's manifest with the tree and names the first stale stage.
+- A release keeps its snapshots and tiles in `<storage>/release-keep/`; the next one continues there.
+- The Godot steps always run and their outputs are compared by content: unchanged outputs make nothing stale.
+- `bake/reach.py` names the rooms a change reaches where the input is read room by room; `bake/touched.py` turns
+  moved floors into the tiles to solve again. Code changes are not bounded.
+- Intended rule for every input of the bake: no number taken from a previous bake's land, so that a bake is a
+  function of the map, the hand layers and the code. Known exceptions on 2026-12-04: the settle input's `land`,
+  found.json's `bake.levels[].offset` and portal spots, the desolation record the coarse bodies read.

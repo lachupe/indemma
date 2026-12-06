@@ -120,7 +120,7 @@ static func rivers_under(layout: MapLayout) -> Dictionary[String, Array]:
 					continue
 				for room: String in layout.rooms_at(MapLayout.WORLD, middle):
 					if not layout.water(room) and not layout.deathtrap(room) and not taken.has(room) \
-							and (river or room in layout.targets(id, "up")):
+							and (river or room in ExitRule.of_room(layout.rooms, id, "up")):
 						found = [room, a, b]
 						break
 		# Or a bridge a hand stood over the river's own cell, between the waters either side of it: the
@@ -136,7 +136,7 @@ static func rivers_under(layout: MapLayout) -> Dictionary[String, Array]:
 					continue
 				var sides: Array[String] = []
 				for direction: String in MapLayout.HORIZONTAL:
-					for other: String in layout.targets(id, direction):
+					for other: String in ExitRule.of_room(layout.rooms, id, direction):
 						if other != room and other != id and layout.frame_of(other) == MapLayout.WORLD \
 								and layout.cell_of(other).distance_squared_to(cell) == 1 and not sides.has(other):
 							sides.append(other)
@@ -168,7 +168,7 @@ static func rivers_under(layout: MapLayout) -> Dictionary[String, Array]:
 static func waters_of(layout: MapLayout, id: String) -> Array[String]:
 	var waters: Array[String] = []
 	for direction: String in MapLayout.HORIZONTAL + MapLayout.VERTICAL:
-		for other: String in layout.targets(id, direction):
+		for other: String in ExitRule.of_room(layout.rooms, id, direction):
 			if other != id and not waters.has(other) and layout.frame_of(other) == MapLayout.WORLD and layout.water(other):
 				waters.append(other)
 	return waters
@@ -205,7 +205,7 @@ static func hand_river_under(layout: MapLayout, id: String, taken: Dictionary) -
 		return []
 	var waters: Array[String] = []
 	for direction: String in MapLayout.HORIZONTAL:
-		for other: String in layout.targets(id, direction):
+		for other: String in ExitRule.of_room(layout.rooms, id, direction):
 			if other != id and not waters.has(other) and layout.frame_of(other) == MapLayout.WORLD and layout.water(other) \
 					and layout.cell_of(other).distance_squared_to(cell) == 1:
 				waters.append(other)
@@ -369,7 +369,7 @@ static func bank_side(layout: MapLayout, id: String) -> int:
 		candidates = [0, 2]
 	var sides: Array[int] = []
 	for side: int in candidates:
-		if not layout.targets(str(entry[0]), MapLayout.HORIZONTAL[side]).is_empty():
+		if not ExitRule.of_room(layout.rooms, str(entry[0]), MapLayout.HORIZONTAL[side]).is_empty():
 			sides.append(side)
 	if sides.is_empty():
 		return candidates[0]
@@ -408,10 +408,10 @@ static func bridge_ways(layout: MapLayout) -> Dictionary[String, Dictionary]:
 			continue
 		var side: int = bank_side(layout, id)
 		var rise: float = snappedf(layout.ground.room_floor(bridge) - layout.ground.room_floor(id), 0.01)
-		var up: bool = bridge in layout.targets(id, "up")
+		var up: bool = bridge in ExitRule.of_room(layout.rooms, id, "up")
 		if up:
 			result[id + ":up"] = {"side": side, "to": bridge, "rise": rise, "joined": true, "up": true}
-		if id in layout.targets(bridge, "down"):
+		if id in ExitRule.of_room(layout.rooms, bridge, "down"):
 			result[bridge + ":down"] = {"side": side, "to": id, "rise": -rise, "joined": true, "up": up}
 	return result
 
@@ -830,12 +830,11 @@ static func bridges_among(catalogue: MapCatalogue, overlay: MapOverlay) -> Array
 	return found
 
 ## The rooms bank_pairs() would give, as found.json keeps them (`rooms.<key>.found.banks`, R.4 landing 5), bound to
-## `catalogue`'s map ids and in its order; null where found.json does not hold them for this map
-## (RoomPositions.found_holds()), and the search runs. The banks are MMapper's map alone, so they hold wherever the
-## map is the one found.json was made from.
+## `catalogue`'s map ids and in its order; null where found.json does not hold them (RoomPositions.found_holds()), and
+## the search runs. Keyed by stable room keys, they apply to any map those keys bind in (no map hash, ADR 0255).
 static func stored_banks(catalogue: MapCatalogue, overlay: MapOverlay) -> Variant:
 	var found: Dictionary = overlay.found if overlay != null else {}
-	if not str(RoomPositions.found_holds(found, catalogue).get("state", "")).is_empty():
+	if not str(RoomPositions.found_holds(found).get("state", "")).is_empty():
 		return null
 	var bound: Dictionary = {}
 	var rooms: Dictionary = found.get("rooms", {})
@@ -859,7 +858,7 @@ static func stored_banks(catalogue: MapCatalogue, overlay: MapOverlay) -> Varian
 
 ## The first room an exit leads to that is not water, nor a deathtrap: a bank a deck stands on (find_decks()).
 static func land_across(layout: MapLayout, id: String, direction: String) -> String:
-	for other: String in layout.targets(id, direction):
+	for other: String in ExitRule.of_room(layout.rooms, id, direction):
 		if other != id and not layout.water(other) and not layout.deathtrap(other):
 			return other
 	return ""

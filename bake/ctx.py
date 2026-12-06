@@ -44,18 +44,15 @@ def pt_of(x, y):
     return (x - b["west"] + 0.5) * FINE - 0.5, (b["north"] + 0.5 - y) * FINE - 0.5
 
 
-def cell_of(i, j):
+def point_cell(i, j):
+    """A fine point's place in cells (east, north), from its global indices (i = column, j = row): pt_of()'s inverse. Not a room's cell
+    (rect_points.drawn_at() is that)."""
     b = _C.box
     return east_cells(b, i), north_cells(b, j)
 
 
 CORE = TILE_CELLS * FINE
 OVERLAP = OVERLAP_CELLS * FINE
-
-
-def _pool(workers):
-    import multiprocessing as mp
-    return mp.get_context("fork").Pool(workers)
 
 
 def configured_workers():
@@ -87,10 +84,12 @@ def chunks(items, n):
 
 
 def pmap(fn, items, workers):
-    if workers <= 1 or len(items) < 8:
+    """fn over `items` in parts (fn takes a list, returns a list), in order: the bake's one fork pool (bake/piece_runner.py map_ordered();
+    sequential for one worker, few items or inside a pool's worker)."""
+    from bake import piece_runner
+    if workers <= 1 or len(items) < 8 or piece_runner.in_worker():
         return [r for part in [fn(items)] for r in part]
-    with _pool(workers) as pool:
-        return [r for part in pool.map(fn, chunks(items, workers)) for r in part]
+    return [r for part in piece_runner.map_ordered(fn, chunks(items, workers), workers) for r in part]
 
 
 _SHARED = {}

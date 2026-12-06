@@ -8,7 +8,8 @@ import math
 import os
 import sys
 
-from bake.common import PROJECT, log, sha256_of
+from bake.common import PROJECT, log
+from bake.rect_points import rect_of      # a room's rectangle: the bake's one accessor (FIX.800 step 8)
 
 
 def bake_paths(given, found_path=None):
@@ -38,21 +39,21 @@ FOUND_PATH = os.path.join(PROJECT, "data", "overlays", "found.json")
 
 
 def found_read(found):
-    """What a bake reads of found.json `found` (the parsed file): its `bake` section and the header's map sha256, rules and layers. One
+    """What a bake reads of found.json `found` (the parsed file): its `bake` section and the header's rules and layers (no map hash,
+    ADR 0255: the answers are keyed by stable room keys and hold for any map they bind in). One
     answer for found_bake() and for the bake's input sum (manifest.input_sums()): a change outside it (the header's `made`, a space's
     words the bake does not read) is no change of the bake's input."""
     header = found.get("found") or {}
     layers = dict(header.get("layers") or {})
-    return {"bake": found.get("bake") or {}, "map": (header.get("map") or {}).get("sha256", ""), "rules": header.get("rules", ""),
-            "layers": layers}
+    return {"bake": found.get("bake") or {}, "rules": header.get("rules", ""), "layers": layers}
 
 
 def found_bake(map_path, found_path=FOUND_PATH, allow_stale=False):
     """The client's spaces as found.json keeps them (docs/current/map-knowledge.md, "The found layer"): its `bake` section, the
     list `tools/spaces.gd rooms` wrote before R.4's landing 8, made by `found bake-input` from the shipped layers alone, and the header
-    it was made under: (answer, {"sha": the map's sha256, "rules", "layers": the header's layers and the bake's own}).
-    Exits, saying what to run, where found.json is missing or holds no `bake`, was made from another map than
-    `map_path`, or holds a `bake` stamped for other layers than the header's (an `accept` clears the stamp; a `run`
+    it was made under: (answer, {"rules", "layers": the header's layers and the bake's own}).
+    Exits, saying what to run, where found.json is missing or holds no `bake`, or holds a `bake` stamped for other layers
+    than the header's (an `accept` clears the stamp; a `run`
     that found the layers changed brings the header up to date and leaves the stamp): the land would be baked under
     the rooms of an old layout. `allow_stale` turns the stamp's refusal into a warning."""
     run_it = "run `./run.sh --headless --no-header --script tools/found.gd -- --map=%s bake-input`" % os.path.abspath(map_path)
@@ -65,10 +66,6 @@ def found_bake(map_path, found_path=FOUND_PATH, allow_stale=False):
     bake = read["bake"]
     if not bake.get("spaces") and not bake.get("positions"):
         sys.exit("%s has no `bake` section; %s (or give --spaces FILE)" % (found_path, run_it))
-    made_from = read["map"]
-    if made_from != sha256_of(map_path):
-        sys.exit("%s was made from another map (%s..., this one is %s...); run found for this map and then bake-input" % (
-            found_path, made_from[:12], sha256_of(map_path)[:12]))
     stamp = bake.get("layers", "")
     layers = dict(read["layers"])
     if not stamp or stamp != layers.get("layout_inputs", ""):
@@ -78,7 +75,7 @@ def found_bake(map_path, found_path=FOUND_PATH, allow_stale=False):
             sys.exit(message + " (or --allow-stale-bake)")
         log("  warning: " + message)
     layers["bake"] = stamp
-    return bake, {"sha": made_from, "rules": read["rules"], "layers": layers}
+    return bake, {"rules": read["rules"], "layers": layers}
 
 
 def client_spaces(map_path, given, rooms, found_path=FOUND_PATH, allow_stale=False, source=None):
@@ -122,18 +119,17 @@ def spaces_of(answer, rooms, source=None):
                                 for k, v in (answer.get("land_rooms") or {}).items()
                                 if str(k) in rooms and isinstance(v, dict) and str(k) in (source.get("realised") or {})}
     if source is not None and answer.get("levels"):
-        # FIX.366: the realised rooms' offsets from their outermost space's ground, and how each space stands (its level kind and front room):
+        # FIX.366: the realised rooms' lifts off their outermost space's ground, and how each space stands (its level kind and front room):
         # the bake gives the space its level (bake/miniature_levels.py)
         # `storey` (FIX.716): its storey in the miniature less the entrance's, so miniature_levels.dug() stands a cellar under the land
-        # `lift` (FIX.366): its lift alone, which miniature_levels.on_ground() reads (the offset holds the front room's relief too). An
-        # answer written before it (found.json until the next `found bake-input`) gives its offset, the reading before FIX.366's slice:
-        # removed_by FIX.366, in the landing that carries the regenerated found.json (facts row room.on_ground).
-        source["levels"] = {str(k): {"space": str(v.get("space", "")), "offset": float(v.get("offset", 0.0)),
-                                     "lift": float(v["lift"] if "lift" in v else v.get("offset", 0.0)),
-                                     "storey": int(v.get("storey") or 0)}
+        # `lift` (FIX.366): its lift alone, which miniature_levels.on_ground() reads
+        # `relief_at` (FIX.914): the spot inside its front room a space stands at, where the bake reads the relief off its own land
+        # (miniature_levels.relief_of()); the answer carries no relief of the last baked world (its old `offset`, never read again)
+        source["levels"] = {str(k): {"space": str(v.get("space", "")), "lift": float(v.get("lift", 0.0)), "storey": int(v.get("storey") or 0)}
                             for k, v in (answer.get("levels") or {}).items()
                             if str(k) in rooms and isinstance(v, dict) and str(k) in (source.get("realised") or {})}
-        source["space_levels"] = {str(k): {"by": str(v.get("floor_by", "")), "front": str(v.get("front_room", ""))}
+        source["space_levels"] = {str(k): dict({"by": str(v.get("floor_by", "")), "front": str(v.get("front_room", ""))},
+                                               **({"relief_at": tuple(float(c) for c in v["relief_at"][:2])} if v.get("relief_at") else {}))
                                   for k, v in (answer.get("spaces") or {}).items() if isinstance(v, dict)}
     found = answer.get("spaces", {})
     placed = answer.get("positions", {})
@@ -334,17 +330,18 @@ def cells_mask(cells, ex_c, ny_c, owner):
 def drawn_floors(rows, levels=None, fixed=None):
     """The floor each room of heights.json's `rows` is drawn at (LayoutLand.baked_floor(): a realised room's `stand` where it has one, else its
     `floor`), for the side passes (FIX.411: 762 In a Tree-top stands 4.6 over its floor, on 619 Majestic Trees' cell). Before the planes stage
-    writes the stands and levels (the fine grid's rows), `levels` (found.json bake.levels: room -> {space, offset}) stands a room lifted off its
-    space's ground by more than LIFT_OFF_LAND, or dug under it (a cellar, miniature_levels.lifted_off()), its offset off its floor, as miniature_levels() will. `fixed` (heights.json `fixed`): a bridge or a
+    writes the stands and levels (the fine grid's rows), `levels` (found.json bake.levels: room -> {space, lift}) stands a room lifted off its
+    space's ground by more than LIFT_OFF_LAND, or dug under it (a cellar, miniature_levels.lifted_off()), its lift off its floor (its own floor:
+    no relief of its front room, FIX.914). `fixed` (heights.json `fixed`): a bridge or a
     deck, which the grid does not hold, at its deck's floor."""
-    from bake.miniature_levels import STOREY, lifted_off
+    from bake.miniature_levels import STOREY, lift_of, lifted_off
     out = {}
     for rid, row in rows.items():
         floor = row["floor"]
         if "stand" in row:
             floor = row["stand"]
         elif "level" not in row and lifted_off((levels or {}).get(rid)):
-            floor = float(floor) + float(levels[rid]["offset"])
+            floor = float(floor) + lift_of(levels[rid])
         out[rid] = floor + STOREY * int(row.get("realised_storey") or 0)       # a realised room on another storey (off_storey_rows())
     for rid, row in (fixed or {}).items():
         out.setdefault(str(rid), row["floor"])
@@ -411,7 +408,3 @@ def apply_rects(rooms, rects):
     return len(rects)
 
 
-def rect_of(room):
-    """A room's rectangle in cells, (west, south, width, height), the cell c spanning [c - 0.5, c + 0.5):
-    its own cell unless the client gave it another (apply_rects())."""
-    return room.get("rect") or (room["x"] - 0.5, room["y"] - 0.5, 1.0, 1.0)

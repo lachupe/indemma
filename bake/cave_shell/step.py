@@ -99,12 +99,12 @@ def built_parts(f, place, storey):
     """The mesh parts of one storey whose ways up are seated: the shell's, a void's column left open down, a way down's shaft cut through ground
     and lid (ways.cut_shafts(), B10b: the one place the vertical ways' footprint is cut, at the spot the way records give), and a way up's
     opening through the ceiling (B10c, ADR 0185)."""
-    parts = mesh.open_voids(mesh.build(f), place.open_over(storey))     # a void (a fall nobody draws) keeps its column open down
+    parts = mesh.open_voids(mesh.build(f), place.open_over(storey))
     downs = [box for _k, box in ways.shaft_boxes(place, storey)]
     ups = [box for _k, box in ways.up_boxes(place, storey)]
     parts = ways.cut_shafts(parts, downs)
-    parts = ways.cut_shafts(parts, ups, ways.CEILING_PARTS)     # ADR 0185: a way up opens the rock over it
-    return ways.lined(f, ways.lined(f, parts, downs, "down"), ups, "up")     # FIX.779/780: rock round each opening, no void through it
+    parts = ways.cut_shafts(parts, ups, ways.CEILING_PARTS)
+    return ways.lined(f, ways.lined(f, parts, downs, "down"), ups, "up")
 
 
 # The pool (PERF.48 A1+A2). A frame is baked as tasks: frame_prep() loads it and seats its ways up a storey at a time, in the storeys' order
@@ -200,6 +200,9 @@ def tiles_task(place_bytes, spots, storey, plans, aprons):
     f.aprons = aprons
     parts = built_parts(f, place, storey)
     out = {"halls": mesh.hearts(f), "clears": {}, "triangles": sum(len(tri) for _, _, tri in parts.values()), "tiles": []}
+    cut = [box for _k, box in ways.shaft_boxes(place, storey)] + [box for _k, box in ways.up_boxes(place, storey)]
+    out["loose"] = [[round(float(c), 1) for c in m] for m in mesh.loose_edges(f, parts, cut, folds=False)]
+    out["folds"] = len(mesh.loose_edges(f, parts, cut)) - len(out["loose"])
     for key, door in place.doors.items():
         room = place.rooms[key.split(":")[0]]
         if room.storey == storey and "clear" not in door:
@@ -375,6 +378,12 @@ class Bake:
                       for storey, _ in prep["spots"]}
 
 
+# FIX.796 step 3: the hard count of the bake's check. No edge of a storey's welded hollow (floor, walls, ceiling, dark) is used by one
+# triangle only, but on a declared opening (mesh.loose_edges(), a hole the eye sees through); past this many in the world the bake stops.
+# Edges used more than twice (two loops' walls touching within the file's grid: closed, a fold) are counted in the summary line.
+LOOSE_MOST = 0
+
+
 def run(out, only=None, edges=None, map_path=None, jobs=None):
     edges = edges or "data/world/edges.json.gz"
     table = room_data.sources(edges, map_path or room_data.default_map())[0]     # read once, before the pool forks: its processes share it
@@ -390,6 +399,8 @@ def run(out, only=None, edges=None, map_path=None, jobs=None):
     triangles, tiles, raw_total, largest = 0, 0, 0, 0
     standing = {}
     seated = {}
+    loose = {}
+    folds = 0
 
     def put(packed, raw_size):
         nonlocal at
@@ -413,6 +424,9 @@ def run(out, only=None, edges=None, map_path=None, jobs=None):
             for key, clear in part["clears"].items():
                 doors[key].setdefault("clear", clear)
             triangles += part["triangles"]
+            folds += part.get("folds", 0)
+            if part.get("loose"):
+                loose.setdefault(frame, []).extend(part["loose"])
             cells = {}
             for cell, packed, raw_size in part["tiles"]:
                 cells[cell] = put(packed, raw_size)
@@ -427,6 +441,10 @@ def run(out, only=None, edges=None, map_path=None, jobs=None):
         raw = packing.pack_fields(maps, formations.INDEX)
         row["fields"] = put(packing.compress(raw), len(raw))
         header["frames"][frame] = row
+    if sum(len(v) for v in loose.values()) > LOOSE_MOST:
+        raise ValueError("cave_shell: the hollow stands open (FIX.796 step 3, mesh.loose_edges()): %d loose edges in %d frames, the most in %s" % (
+            sum(len(v) for v in loose.values()), len(loose), "; ".join("%s %d (first at %s)" % (k, len(v), v[0])
+                                                                     for k, v in sorted(loose.items(), key=lambda kv: -len(kv[1]))[:5])))
     text = json.dumps(header, separators=(",", ":")).encode()
     path = os.path.join(out, "cave_shell.bin")
     with open(path + ".tmp", "wb") as handle:
@@ -441,8 +459,8 @@ def run(out, only=None, edges=None, map_path=None, jobs=None):
     rooms = sum(len(row["rooms"]) for row in header["frames"].values())
     if store is not None:
         store.prune()
-    return "cave_shell.bin: %d frames, %d rooms, %d triangles, %d tiles, %d KB (header %d KB, unpacked %d KB, largest tile %d KB); %d workers, %.0f s, slowest task %.0f s %s; %s" % (
-        len(header["frames"]), rooms, triangles, tiles, os.path.getsize(path) // 1024, len(text) // 1024, raw_total // 1024, largest // 1024,
+    return "cave_shell.bin: %d frames, %d rooms, %d triangles (hollow: 0 holes, %d folded edges), %d tiles, %d KB (header %d KB, unpacked %d KB, largest tile %d KB); %d workers, %.0f s, slowest task %.0f s %s; %s" % (
+        len(header["frames"]), rooms, triangles, folds, tiles, os.path.getsize(path) // 1024, len(text) // 1024, raw_total // 1024, largest // 1024,
         count, time.perf_counter() - started, bake.slowest[0][0] if bake.slowest else 0.0, bake.slowest[0][1] if bake.slowest else "",
         "no task store" if store is None else "%d tasks read back from the store, %d baked" % (bake.read_back, bake.baked))
 

@@ -29,9 +29,9 @@ const HEIGHT: float = 1.7
 const MODEL_ROOT: String = "res://assets/creatures/meshy/"
 ## The Bree-land townsfolk (Meshy, 2026-10-09, TODO A.18; were Standout 7's hunter, adventurer, blacksmith and monk).
 const MODELS: Array[String] = [
-	"Townsfolk_Barmaid_Female_Meshy.glb", "Townsfolk_Beggar_Female_Meshy.glb", "Townsfolk_Blacksmith_Male_Meshy.glb",
-	"Townsfolk_Innkeeper_Male_Meshy.glb", "Townsfolk_Labourer_Male_Meshy.glb", "Townsfolk_Merchant_Female_Meshy.glb",
-	"Townsfolk_Merchant_Male_Meshy.glb", "Townsfolk_Old_Man_Male_Meshy.glb", "Townsfolk_Old_Woman_Female_Meshy.glb",
+	"Townsfolk_Beggar_Female_Meshy.glb", "Townsfolk_Blacksmith_Male_Meshy.glb", "Townsfolk_Innkeeper_Male_Meshy.glb",
+	"Townsfolk_Labourer_Male_Meshy.glb", "Townsfolk_Merchant_Female_Meshy.glb", "Townsfolk_Merchant_Male_Meshy.glb",
+	"Townsfolk_Old_Man_Male_Meshy.glb", "Townsfolk_Old_Woman_Female_Meshy.glb",
 	"Townsfolk_Washerwoman_Female_Meshy.glb",
 ]
 ## Meshes some models carry that are never drawn, whoever builds the model, by the model's file
@@ -870,7 +870,13 @@ var bond: Bond = Bond.NONE
 const PERIL_COLOUR := Color(0.96, 0.42, 0.36)
 var peril: bool = false
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"bodies.entity_view")
+	process_frame_work(_delta)
+	FrameBudget.end(&"bodies.entity_view")
+
+func process_frame_work(_delta: float) -> void:
 	sizing.hold()
 	actions.drive_speed(Time.get_ticks_msec() / 1000.0)
 	if saddle.mount != null:

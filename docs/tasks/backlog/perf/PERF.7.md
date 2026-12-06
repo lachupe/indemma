@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: ["FEAT.335"]
-owner: "unassigned"
+owner: "Blue Mountains"
 ---
 
 # PERF.7 — all the green stuff: thicket, bushes, ferns, flowers, side greenery reviewed and remade
@@ -23,6 +23,9 @@ The thicket (Side_thicket) is heavy for a bush (2,721 triangles) and everywhere 
 the load test tour (PERF yardstick, PERF.1) before and after, on the ThinkPad and on arch; the numbers in this ticket; quick gate.
 
 ## Decisions and evidence
+
+Assigned 2026-12-06 to Blue Mountains, a Fable review first. The user, 2026-12-06 (verbatim), on PERF.26, 27, 28, 29, 9, 30, 31, 32, 35, 6 and 7: "All this to blue mountains, do a fable review first"
+
 
 Census of 2026-11-20. Through the model process (docs/current/model-process.md).
 Filed from the performance draft of 2026-11-21 (the user's list, in the user's order, and the additions); to refine, with a
