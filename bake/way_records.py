@@ -352,15 +352,10 @@ def front_stair_boxes(world_dir):
     room's middle, read in the room's frame (RoomFrame, the edge table's world rows; a room it does not list one cell at scale 1): a way
     down's opening, a way up's footprint. A front stair never moves: its room's plate is made where it stands (planes_region.core_holding_stairs())."""
     path = os.path.join(world_dir, FRONT_STAIRS)
-    if not os.path.exists(path):
-        return {}
     with open(path, encoding="utf-8") as handle:
         rooms = json.load(handle).get("rooms") or {}
-    edges = os.path.join(world_dir, "edges.json.gz")
-    rows = {}
-    if os.path.exists(edges):
-        with gzip.open(edges, "rt", encoding="utf-8") as handle:
-            rows = json.load(handle).get("world") or {}
+    with gzip.open(os.path.join(world_dir, "edges.json.gz"), "rt", encoding="utf-8") as handle:
+        rows = json.load(handle).get("world") or {}
     out = {}
     for k, own in sorted(rooms.items()):
         row = rows.get(k)

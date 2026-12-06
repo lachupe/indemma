@@ -108,9 +108,10 @@ class Boxes(unittest.TestCase):
         self.assertEqual(boxes["2"], [(0.0, -0.5, 1.0, 0.5)])
         self.assertNotIn("3", boxes)
 
-    def test_no_file_no_boxes(self):
+    def test_a_missing_file_is_an_error_not_no_stairs(self):
         with tempfile.TemporaryDirectory() as folder:
-            self.assertEqual(W.front_stair_boxes(folder), {})
+            with self.assertRaises(FileNotFoundError):
+                W.front_stair_boxes(folder)
 
 
 if __name__ == "__main__":
