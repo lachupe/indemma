@@ -687,22 +687,30 @@ func pipelines_total() -> int:
 	return total
 
 func frame_numbers(frames: int) -> Dictionary:
-	var found: Dictionary = {"held": PackedFloat32Array(), "work": PackedFloat32Array(), "render_cpu": PackedFloat32Array(),
-		"gpu": PackedFloat32Array(), "wall": PackedFloat32Array()}
+	var held: PackedFloat32Array = []
+	var work: PackedFloat32Array = []
+	var render_cpu: PackedFloat32Array = []
+	var gpu: PackedFloat32Array = []
+	var wall: PackedFloat32Array = []
 	var budget: FrameBudget = FrameBudget.shared()
 	var at: int = Time.get_ticks_usec()
 	for index: int in frames:
 		await process_frame
 		var now: int = Time.get_ticks_usec()
-		(found["wall"] as PackedFloat32Array).append((now - at) / 1000.0)
+		wall.append((now - at) / 1000.0)
 		at = now
 		var last: Dictionary = budget.last_frame if budget != null else {}
-		(found["held"] as PackedFloat32Array).append(TypedRead.int_of(last, "held_usec", -1000) / 1000.0)
-		(found["work"] as PackedFloat32Array).append(TypedRead.int_of(last, "work_usec", -1000) / 1000.0)
-		(found["render_cpu"] as PackedFloat32Array).append(RenderingServer.viewport_get_measured_render_time_cpu(vp)
-			+ RenderingServer.get_frame_setup_time_cpu())
-		(found["gpu"] as PackedFloat32Array).append(RenderingServer.viewport_get_measured_render_time_gpu(vp))
-	return found
+		held.append(TypedRead.int_of(last, "held_usec", -1000) / 1000.0)
+		work.append(TypedRead.int_of(last, "work_usec", -1000) / 1000.0)
+		render_cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu())
+		gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(vp))
+	return {"held": held, "work": work, "render_cpu": render_cpu, "gpu": gpu, "wall": wall}
+
+static func worst(values: PackedFloat32Array) -> float:
+	var most: float = -1.0
+	for each: float in values:
+		most = maxf(most, each)
+	return most
 
 static func listed(values: PackedFloat32Array) -> String:
 	return ",".join(Array(values).map(func(each: float) -> String: return "%.1f" % each))
@@ -714,7 +722,7 @@ func scale_steps() -> void:
 	ev("scale steps: viewport %s, method %s, frame budget %s" % [str(root.size), RenderingServer.get_current_rendering_method(),
 		"shared" if FrameBudget.shared() != null else "NONE (held and work unmeasured)"])
 	for turn: int in repeats:
-		for scale: float in SCALE_WALK:
+		for scale: float in SCALE_WALK.slice(0, int(HeadlessWorld.argument("steps", str(SCALE_WALK.size())))):
 			var before: Dictionary = await frame_numbers(60)
 			var counted: int = pipelines_total()
 			var was: float = root.scaling_3d_scale
@@ -726,7 +734,7 @@ func scale_steps() -> void:
 			var still: Dictionary = await frame_numbers(60)
 			ev("SCALE turn=%d from=%.2f to=%.2f mode=%d base_held=%.2f change_held=%s worst_held=%.2f base_work=%.2f change_work=%s base_render_cpu=%.2f change_render_cpu=%s worst_render_cpu=%.2f gpu_before=%.2f gpu_after=%.2f pipelines=%d wall_xvfb=%s" % [
 				turn, was, scale, root.scaling_3d_mode, RenderScale.median(before["held"]), listed(after["held"]),
-				Array(after["held"]).max(), RenderScale.median(before["work"]), listed(after["work"]),
-				RenderScale.median(before["render_cpu"]), listed(after["render_cpu"]), Array(after["render_cpu"]).max(),
+				worst(after["held"]), RenderScale.median(before["work"]), listed(after["work"]),
+				RenderScale.median(before["render_cpu"]), listed(after["render_cpu"]), worst(after["render_cpu"]),
 				RenderScale.median(before["gpu"]), RenderScale.median(still["gpu"]), rose, listed(after["wall"])])
 	ev("scale steps done")
