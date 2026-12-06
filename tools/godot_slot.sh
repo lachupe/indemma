@@ -45,19 +45,7 @@
 # worktree runs its own, until it merges main) and this one exclude each other. The older copy knows no queue, no
 # stagger and no gate and takes slot.0 up to its own GODOT_SLOTS; this one counts every slot.N taken, whoever took it.
 #
-# - A MEMORY BUDGET (2026-11-07: the desktop ran out of 30 GB RAM and 29 GB swap with 12 slots, two quick gates, a bake
-#   and captures together, and its GPU driver wedged). A Godot starts small and grows while it loads the map, to 3.5-5.6 GB
-#   for a full map, so a check of the free memory at its start lets several start together and all grow past the machine.
-#   The limit is therefore at most MemTotal / GODOT_SLOT_GB slots (machine.conf or the environment, GB one Godot may
-#   grow to; 4.5 unless set, 0 turns it off), whatever GODOT_SLOTS says.
-#
-# - THE PLAYER'S GAME COMES FIRST (FIX.827; 2026-12-03 the user's game swapped to death beside a bake and test Godots). The limit
-#   stays MemTotal / GODOT_SLOT_GB (the ceiling); beside a busy slot a new start also needs (MemAvailable -
-#   PLAYER_RESERVE_GB) to hold another GODOT_SLOT_GB (a running bake's memory is in it), and nothing starts while
-#   /proc/pressure/memory `some avg10` is over PRESSURE_MAX (GODOT_SLOT_PRESSURE names another file, for tests). The command
-#   runs in the machine's one systemd user slice, indemma-work.slice (MemoryHigh = MemTotal - PLAYER_RESERVE_GB, CPUWeight and
-#   IOWeight WORK_CPU_WEIGHT and WORK_IO_WEIGHT; WORK_SLICE=0, or no user systemd, runs it as before), and while the user's game
-#   runs at PLAYER_NICE in the idle I/O class (tools/lib/machine.sh). All of these are machine.conf keys (tools/machine.sh).
+# - MEMORY: each command is charged its own measured peak; docs/manual/store-and-machine.md#godot-slots-and-memory.
 # - A LIGHT JOB'S TIMEOUT IS CAPPED (2026-11-14: two off-screen capture Godots sat at 99% CPU for 60-80 min under long timeouts
 #   and a package's exclusive step waited behind them). GODOT_SLOT_TIMEOUT above GODOT_SLOT_TIMEOUT_MAX (900; 0 for none),
 #   or 0, runs for the cap, unless the caller is a package's own (GODOT_SLOT_PACKAGE) or sets GODOT_SLOT_UNCAPPED=1 (a release bake).
@@ -192,23 +180,19 @@ machine_resolve GODOT_SLOT_PACKAGE_RESERVE; package_reserve="$machine_value"   #
 [[ "$package_reserve" =~ ^[0-9]+$ ]] || package_reserve=2
 beside=0
 micros() { now="${EPOCHREALTIME/[.,]/}"; }
-# The machine's limit for this caller now, in $eff; $limit_why says so when the power profile lowered it.
-profile="" profile_at=-1000 profile_said=0 eff=2 limit_why=""
+profile="" profile_at=-1000 profile_said=0 count_limit=2 budget_gb="" limit_why=""
 effective() {
-  eff="$(machine_slots)"
-  if [[ "${GODOT_SLOTS:-}" =~ ^[0-9]+$ ]] && (( GODOT_SLOTS >= 1 && GODOT_SLOTS < eff )); then eff=$GODOT_SLOTS; fi
-  local by_mem
+  count_limit="$(machine_slots)"
+  if [[ "${GODOT_SLOTS:-}" =~ ^[0-9]+$ ]] && (( GODOT_SLOTS >= 1 && GODOT_SLOTS < count_limit )); then count_limit=$GODOT_SLOTS; fi
   machine_resolve PLAYER_RESERVE_GB; reserve_gb="$machine_value"
-  by_mem="$(awk -v gb="$godot_gb" '/^MemTotal:/ { if (gb > 0) { n = int($2 / (gb * 1048576)); print (n < 1 ? 1 : n) } }' "$meminfo" 2>/dev/null)"
-  memory_why=""
-  if [[ "$by_mem" =~ ^[0-9]+$ ]] && (( by_mem < eff )); then eff=$by_mem; memory_why=", $godot_gb GB a Godot: $by_mem fit in memory"; fi
+  budget_gb="$(awk -v gb="$godot_gb" -v n="$count_limit" '/^MemTotal:/ { if (gb > 0) { fit = int($2 / (gb * 1048576)); fit = (fit < 1 ? 1 : fit); print (fit < n ? fit : n) * gb } }' "$meminfo" 2>/dev/null)"
   if (( SECONDS - profile_at >= 30 )); then
     profile_at=$SECONDS
     profile="$(power_profile)"
   fi
-  limit_why="$memory_why"
+  limit_why=""
   if [[ "$profile" == performance ]]; then
-    eff=1
+    count_limit=1
     limit_why=", the power profile is performance: one Godot at a time"
     if (( ! profile_said && ! show_limit )); then
       profile_said=1
@@ -216,7 +200,7 @@ effective() {
     fi
   fi
 }
-if (( show_limit )); then effective; echo "$eff"; exit 0; fi
+if (( show_limit )); then effective; echo "$count_limit"; exit 0; fi
 
 # A Light job's timeout is capped; a package's own jobs and GODOT_SLOT_UNCAPPED=1 (the release bake) are not.
 if [[ "$cap" =~ ^[1-9][0-9]*$ ]] && (( ! member )) && [[ "${GODOT_SLOT_UNCAPPED:-0}" != 1 ]]; then
@@ -230,11 +214,25 @@ fi
 
 headless=0
 for a in "$@"; do [[ "$a" == --headless ]] && { headless=1; break; }; done
-# PERF.51 slot rule B: a --headless Godot is charged HEADLESS_GB when the machine sets it (what runs.log's peak= column shows
-# such runs take); an off-screen capture is not --headless and keeps GODOT_SLOT_GB.
-if (( headless )) && [[ "$godot_gb" != 0 ]]; then
-  machine_resolve HEADLESS_GB
-  [[ -n "$machine_value" ]] && godot_gb="$machine_value"
+command_key() {
+  local words=() a previous="" key=""
+  for a in "$@"; do
+    case "$previous|$a" in --script\|*|-s\|*) key="$a" ;; *\|--script=*) key="${a#--script=}" ;; *\|--import) [[ -n "$key" ]] || key="import" ;; esac
+    [[ "$a" == -- ]] && break
+    previous="$a"
+  done
+  if [[ -z "$key" ]]; then
+    for a in "${@:1:4}"; do a="${a//[[:space:]]/_}"; words+=("${a:0:40}"); done
+    key="${words[*]}"
+  fi
+  echo "$key"
+}
+what="$(command_key "$@")"
+peaks_record="$dir/peaks.json"
+charge_gb="$godot_gb"
+if [[ "$godot_gb" != 0 ]] && (( ! exclusive )) && command -v python3 > /dev/null 2>&1; then
+  charge_gb="$(python3 -I "$(dirname "$0")/lib/slot_charge.py" charge "$peaks_record" "$what" "$godot_gb" 2>/dev/null)"
+  [[ "$charge_gb" =~ ^[0-9]+(\.[0-9]+)?$ ]] || charge_gb="$godot_gb"
 fi
 # PERF.51 slot rule B: the most memory the command held, in KB, into this file (tools/lib/peak_rss.py); record() writes it.
 peak_file="$dir/queue/.peak.$$"
@@ -410,14 +408,24 @@ stop_hangs() {
 }
 
 held=() why="" hot_from=-1 hot_said=0
+charges() {
+  local i pid at gb sum=0
+  for i in "$@"; do
+    pid="" at="" gb=""
+    { read -r pid at gb < "$dir/charge.$i"; } 2>/dev/null
+    [[ -n "$pid" && -n "$at" && "$(born "$pid")" == "$at" && "$gb" =~ ^[0-9]+(\.[0-9]+)?$ ]] || gb="$godot_gb"
+    sum="$(awk -v a="$sum" -v b="$gb" 'BEGIN { print a + b }')"
+  done
+  echo "$sum"
+}
 release() { local i fd; for i in "${!held[@]}"; do fd="${held[$i]}"; exec {fd}>&-; done; held=(); }
 # One look by the first in line: 0 with the slot (or every slot) held, every gate passed and the start written down.
 attempt() {
-  local i fd lock busy=0 count=4 highest ok=1 first=1 room
+  local i fd lock busy=0 count=4 highest ok=1 first=1 room busy_slots=() charged
   exec {lock}>> "$dir/start.lock"
   if ! flock -w 10 "$lock"; then exec {lock}>&-; why="another start is being decided"; return 1; fi
   effective
-  (( eff > count )) && count=$eff
+  (( count_limit > count )) && count=$count_limit
   for i in "$dir"/slot.*; do
     highest="${i##*.}"
     [[ "$highest" =~ ^[0-9]+$ ]] && (( highest + 1 > count )) && count=$(( highest + 1 ))
@@ -425,14 +433,19 @@ attempt() {
   for (( i = 0; i < count; i++ )); do
     [[ -n "${held[$i]:-}" || " ${nested[*]:-} " == *" $i "* ]] && continue
     exec {fd}>> "$dir/slot.$i"
-    if flock -n "$fd"; then held[$i]=$fd; else exec {fd}>&-; busy=$(( busy + 1 )); fi
+    if flock -n "$fd"; then held[$i]=$fd; else exec {fd}>&-; busy=$(( busy + 1 )); busy_slots+=("$i"); fi
   done
   if (( exclusive )); then
     if (( busy > 0 && ! inside )); then why="every slot is wanted, $busy still taken"; ok=0; fi
   else
-    if (( busy >= eff )); then why="$busy of $eff slots taken$limit_why"; ok=0
-    elif (( beside && busy >= eff - package_reserve )); then
-      why="package $pkg_name runs: $busy of $eff slots taken, $package_reserve kept for it"; ok=0
+    if (( busy >= count_limit )); then why="$busy of $count_limit slots taken$limit_why"; ok=0
+    elif (( beside && busy >= count_limit - package_reserve )); then
+      why="package $pkg_name runs: $busy of $count_limit slots taken, $package_reserve kept for it"; ok=0
+    elif (( busy > 0 )) && [[ -n "$budget_gb" ]]; then
+      charged="$(charges "${busy_slots[@]}")"
+      if awk -v c="$charged" -v own="$charge_gb" -v b="$budget_gb" 'BEGIN { exit !(c + own > b) }'; then
+        why="$charged GB charged to $busy running, no room for this $charge_gb GB ($what) in the $budget_gb GB budget"; ok=0
+      fi
     fi
     for i in "${!held[@]}"; do
       if (( first && ok )); then first=0; else fd="${held[$i]}"; exec {fd}>&-; unset "held[$i]"; fi
@@ -444,8 +457,8 @@ attempt() {
   # MemAvailable less the player's reserve, and none while the memory pressure is high. Into an empty set of slots one may
   # always start (the work slice's MemoryHigh holds it back from the player's memory).
   if (( ok && ! exclusive && busy > 0 )) && [[ "$godot_gb" != 0 ]]; then
-    room="$(free_slots "$godot_gb")"
-    if [[ "$room" =~ ^[0-9]+$ ]] && (( room < 1 )); then why="no room for another $godot_gb GB Godot beside the $reserve_gb GB kept for the player"; ok=0; fi
+    room="$(free_slots "$charge_gb")"
+    if [[ "$room" =~ ^[0-9]+$ ]] && (( room < 1 )); then why="no room for this $charge_gb GB Godot beside the $reserve_gb GB kept for the player"; ok=0; fi
   fi
   if (( ok )) && ! pressure_ok; then why="the memory pressure is over PRESSURE_MAX (/proc/pressure/memory some avg10)"; ok=0; fi
   if thermal_ok; then
@@ -468,28 +481,22 @@ attempt() {
   if (( ok )); then
     micros
     echo "$now" > "$dir/last-start"
+    if (( ! exclusive )); then
+      for i in "${!held[@]}"; do echo "$$ $(born $$) $charge_gb" > "$dir/charge.$i"; done
+    fi
   elif (( ! exclusive || ! inside )); then
     release   # a waiter holds nothing between two looks; an exclusive one too (from inside a slot it keeps the free ones)
   fi
   exec {lock}>&-
   (( ok ))
 }
-# One line for godot-slots/runs.log: $1 the exit code, $2 the seconds it ran (- when it never started).
 record() {
-  local words=() a previous="" what=""
-  shift 2
-  for a in "$@"; do
-    case "$previous|$a" in --script\|*|-s\|*) what="$a" ;; *\|--script=*) what="${a#--script=}" ;; *\|--import) [[ -n "$what" ]] || what="import" ;; esac
-    [[ "$a" == -- ]] && break
-    previous="$a"
-  done
-  if [[ -z "$what" ]]; then
-    for a in "${@:1:4}"; do a="${a//[[:space:]]/_}"; words+=("${a:0:40}"); done
-    what="${words[*]}"
-  fi
+  local code="$1"
   local peak_kb="" peak_mb=-
   { read -r peak_kb < "$peak_file"; } 2>/dev/null; rm -f "$peak_file"
   [[ "$peak_kb" =~ ^[0-9]+$ ]] && peak_mb=$(( (peak_kb + 512) / 1024 ))
+  [[ "$code" == 0 && "$peak_mb" =~ ^[0-9]+$ ]] && (( ! exclusive )) \
+    && python3 -I "$(dirname "$0")/lib/slot_charge.py" note "$peaks_record" "$what" "$peak_mb" 2>/dev/null
   printf '%(%Y-%m-%dT%H:%M:%S)T waited=%s ran=%s code=%s peak=%s%s wt=%s sha=%s cmd=%s\n' "$started_s" "$waited" "$ran" "$code" \
     "$peak_mb" "$( (( exclusive )) && echo ' exclusive=1')" "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" \
     "$(git rev-parse --short HEAD 2>/dev/null || echo -)" "$what" >> "$dir/runs.log" 2>/dev/null
@@ -529,7 +536,7 @@ while true; do
   if (( SECONDS >= deadline )); then
     echo "godot_slot.sh: no slot for ${wait_s} s ($ahead ahead; ${why:-waiting in line})" >&2
     waited="$(seconds_since "$asked")" ran=- code=75
-    record "$code" "$ran" "$@"
+    record "$code"
     exit 75
   fi
   if (( SECONDS - said >= 60 )); then
@@ -552,5 +559,5 @@ export GODOT_SLOT_HELD="${!held[*]}"
 run "$@"
 code=$?
 ran="$(seconds_since "$began")"
-record "$code" "$ran" "$@"
+record "$code"
 exit "$code"
