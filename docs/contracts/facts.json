@@ -5567,6 +5567,28 @@
    "drawn_check": "tests/guide_smoke.gd (the walk's pages in the data's order on the logo screen; the page reached kept and resumed; the data question's two answers drawn the same size and role, unfocused, Enter and the arrows doing nothing there; the slide show drawing no setting; no guide in a start that restarts)",
    "ticket": "FEAT.442",
    "state": "settled"
+  },
+  {
+   "id": "view.new_character",
+   "sees": "the view a character's profile starts in when it keeps no view of its own (a new profile): Settings › Interface › New characters start in (High view, Third person, First person; High view as shipped), which the newcomer guide's views page writes through the same registry entries; a profile with a view of its own keeps it",
+   "stage": "game runtime",
+   "owner": "src/runtime/app/profiles_controller.gd:restore_view_prefs",
+   "record": "user://map-loader.json view.new_characters (Settings section view, fact settings.store); a profile's prefs.view_mode once it has played",
+   "readers": [
+    "src/runtime/app/main_menu.gd",
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/app/explorer_root.gd",
+    "data/guide/pages.json"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/view_modes_smoke.gd",
+    "tests/guide_smoke.gd"
+   ],
+   "drawn_check": "tests/view_modes_smoke.gd (a new profile played with New characters start in at First person shows the eyes' camera; a profile with its own view keeps it)",
+   "ticket": "FEAT.442",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

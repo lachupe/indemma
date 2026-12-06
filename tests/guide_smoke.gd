@@ -26,7 +26,7 @@ func run() -> void:
 	app.start_controller.setup()
 	app.start_controller.phase = "choose"
 	await book_follows_data()
-	await settings_write_through_registry(registry)
+	settings_write_through_registry(registry)
 	await walk_rules(registry)
 	await not_twice_after_restart(registry)
 	await opens_from_menu(registry)
@@ -70,39 +70,41 @@ func settings_write_through_registry(registry: MenuRegistry) -> void:
 	var book := GuideBook.read()
 	var with_setting: int = 0
 	for row: Dictionary in book.pages:
-		if not row.has("setting"):
-			continue
-		with_setting += 1
-		var setting: GuideSetting = GuideSetting.of(row["setting"], registry)
-		check(setting != null, "page %s's setting names entries the game's menu registry has" % row["id"])
-		if setting == null:
-			continue
-		check(not setting.where.is_empty(), "page %s says where its setting lives: %s" % [row["id"], setting.where])
-		var chosen_before: int = -1
-		var shown_chosen: int = 0
-		for at: int in range(setting.choices.size()):
-			if setting.choices[at].chosen:
-				shown_chosen += 1
-				chosen_before = at
-		check(shown_chosen >= 1 or setting.form == GuideSetting.TICK, "page %s shows the state the game has chosen" % row["id"])
-		for at: int in range(setting.choices.size()):
-			if not setting.choices[at].enabled:
-				continue
-			var id: StringName = setting.choices[at].id
-			var ticked_before: bool = registry.find(id).is_ticked()
-			setting.choose(at)
-			var ticked: bool = registry.find(id).is_ticked()
-			match setting.form:
-				GuideSetting.CHOICES:
-					check(ticked and setting.choices[at].chosen, "page %s: choosing %s writes the game's own setting" % [row["id"], setting.choices[at].words])
-				GuideSetting.CHECK:
-					check(ticked == setting.choices[at].on, "page %s: %s writes the game's own setting" % [row["id"], setting.choices[at].words])
-				GuideSetting.TICK:
-					check(ticked != ticked_before, "page %s: the tick turns the game's own setting" % row["id"])
-					setting.choose(at)
-		if chosen_before >= 0:
-			setting.choose(chosen_before)
+		var specs: Array = TypedRead.arr(row, "settings")
+		var made: Array[GuideSetting] = GuideSetting.all_of(row, registry)
+		check(made.size() == specs.size(), "page %s's settings name entries the game's menu registry has" % row["id"])
+		for setting: GuideSetting in made:
+			with_setting += 1
+			one_setting_writes_through(registry, row, setting)
 	check(with_setting > 0, "some pages carry a setting")
+
+
+func one_setting_writes_through(registry: MenuRegistry, row: Dictionary, setting: GuideSetting) -> void:
+	check(not setting.where.is_empty(), "page %s says where its setting lives: %s" % [row["id"], setting.where])
+	var chosen_before: int = -1
+	var shown_chosen: int = 0
+	for at: int in range(setting.choices.size()):
+		if setting.choices[at].chosen:
+			shown_chosen += 1
+			chosen_before = at
+	check(shown_chosen >= 1 or setting.form == GuideSetting.TICK, "page %s shows the state the game has chosen" % row["id"])
+	for at: int in range(setting.choices.size()):
+		if not setting.choices[at].enabled:
+			continue
+		var id: StringName = setting.choices[at].id
+		var ticked_before: bool = registry.find(id).is_ticked()
+		setting.choose(at)
+		var ticked: bool = registry.find(id).is_ticked()
+		match setting.form:
+			GuideSetting.CHOICES:
+				check(ticked and setting.choices[at].chosen, "page %s: choosing %s writes the game's own setting" % [row["id"], setting.choices[at].words])
+			GuideSetting.CHECK:
+				check(ticked == setting.choices[at].on, "page %s: %s writes the game's own setting" % [row["id"], setting.choices[at].words])
+			GuideSetting.TICK:
+				check(ticked != ticked_before, "page %s: the tick turns the game's own setting" % row["id"])
+				setting.choose(at)
+	if chosen_before >= 0:
+		setting.choose(chosen_before)
 
 
 func make_guide(registry: MenuRegistry) -> Guide:

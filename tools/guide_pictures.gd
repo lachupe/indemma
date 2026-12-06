@@ -2,7 +2,7 @@ extends SceneTree
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 
-const PAGES: PackedStringArray = ["this_is_indemma", "choose_your_look", "help_the_map_grow", "the_built_in_client"]
+const SLIDES_TAKEN: int = 3
 
 
 func _initialize() -> void:
@@ -19,9 +19,6 @@ func _run() -> void:
 		quit(2)
 		return
 	DirAccess.make_dir_recursive_absolute(out)
-	var wanted: PackedStringArray = PAGES
-	if not HeadlessWorld.argument("pages").is_empty():
-		wanted = HeadlessWorld.argument("pages").split(",", false)
 	root.size = Vector2i(1920, 1080)
 	var app: MapExplorer = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
@@ -35,7 +32,11 @@ func _run() -> void:
 	var guide: Guide = app.guide
 	guide.opens_by_itself = true
 	guide.save = func() -> void: pass
+	guide.beside = app.start_controller.screen
 	guide.at_start(app.hud.gate.veil)
+	var wanted: PackedStringArray = guide.order
+	if not HeadlessWorld.argument("pages").is_empty():
+		wanted = HeadlessWorld.argument("pages").split(",", false)
 	for id: String in wanted:
 		var at: int = guide.order.find(id)
 		if at < 0:
@@ -47,7 +48,10 @@ func _run() -> void:
 	if "--slides" in OS.get_cmdline_user_args():
 		guide.finish_walk()
 		app.start_controller.screen.open()
-		await _save(out.path_join("slides-%s.png" % guide.current()))
+		for taken: int in range(SLIDES_TAKEN):
+			guide.at = taken
+			guide.show_at_page()
+			await _save(out.path_join("slides-%d-%s.png" % [taken + 1, guide.current()]))
 	quit(0)
 
 
