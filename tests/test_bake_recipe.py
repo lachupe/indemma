@@ -85,11 +85,10 @@ class ReleaseDryRun(unittest.TestCase):
         self.assertIn("--people=%s" % recipe.people_file(work), made[2][1])
         self.assertIn("--people=%s" % recipe.people_file(work), made[3][1])
         godot = made[3][1]
-        self.assertIn("INDEMMA_HEIGHTS=off", godot)
         self.assertTrue(all(word in godot for word in ("tools/found.gd", "bake-input", "--facts=%s/settle_input.json" % work, "--census=%s/census_storyoff.json" % work)))
         self.assertEqual(self.steps[6], ["python3", "-m", "bake.transform_edge_land", "--map=" + MAP, "--land=" + work + "/land",
                                          "--out=" + work + "/edges_land.json.gz"])
-        self.assertIn("MUME_WORLD_FINE=%s/no_land" % work, godot)
+        self.assertNotIn("env", godot)
         runs = [after(words, "env") for words in self.every[6] if "env" in words]
         self.assertEqual(runs, [recipe.ways(MAP, work + "/land", work + "/.ways.json.gz", work + "/shell_rooms.json", work + "/edges_land.json.gz",
                                             recipe.people_file(work), work + "/ledges.json")])

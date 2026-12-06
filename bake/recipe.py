@@ -31,7 +31,6 @@ WORLD_BAKE = "tools/world_bake.py"
 TIERS = ("release-land", "release-world", "baseline-fast", "baseline-full", "quick")
 # The release's settings, shared by every tier but the fast baseline.
 STORY_PASSES = "3"
-STORY_OFF = {"INDEMMA_HEIGHTS": "off"}
 
 
 def command(tier, map, out, *, arda=None, settle=None, census=None, edges=None, readings=None, resume=None, ledges=None,
@@ -98,7 +97,7 @@ def inputs(map, work, facts_out=None):
     facts = [PYTHON, "tools/transform_facts.py", "--map=%s" % map]
     if facts_out:
         facts.append("--out=%s" % facts_out)
-    godot = ["env"] + ["%s=%s" % pair for pair in STORY_OFF.items()] + ["MUME_WORLD_FINE=%s" % os.path.join(work, "no_land")] + [
+    godot = [
         "./run.sh", "--headless", "--no-header", "--script", "tools/found.gd", "--", "--map=%s" % map, "bake-input",
         "--out=%s" % os.path.join(work, "bake_input.json"), "--facts=%s" % os.path.join(work, "settle_input.json"),
         "--census=%s" % os.path.join(work, "census_storyoff.json"), "--people=%s" % people_file(work)]

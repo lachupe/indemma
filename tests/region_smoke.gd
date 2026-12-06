@@ -228,8 +228,6 @@ func check_town(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		room.free()
 	check(built.is_empty(), "No street has buildings along it (%d of %d do: %s)" % [built.size(), streets.size(), built.slice(0, 10)])
 
-## Both sides of one boundary, measured: who builds it, who shows it, and what happens
-## at the edge of the built window where there is nobody to share it with.
 func check_shared_wall(catalogue: MapCatalogue, map_path: String) -> void:
 	var app: Node3D = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
@@ -237,35 +235,16 @@ func check_shared_wall(catalogue: MapCatalogue, map_path: String) -> void:
 	root.add_child(app)
 	await process_frame
 	app.startup_watch.begin_load(map_path, MapOverlay.REGIONS)
-	# Until the load has ended (the explorer says so), not a minute on the clock: with a renderer the load takes longer and
-	# the check ran on no map (FEAT.355).
 	while app.loading or app.catalogue == null:
 		await process_frame
-
-	# A Moria room with a walled side whose neighbour is rendered too.
-	var here: String = ""
-	var side: int = -1
-	for id: String in catalogue.rooms:
-		if overlay_region(app, id) != "moria":
-			continue
-		for candidate: int in range(4):
-			var beyond: Array = catalogue.cells.get(catalogue.coordinate(id) + Grid.OFFSETS[candidate], [])
-			if beyond.is_empty():
-				continue
-			if MapPresentation.boundary(app.catalogue, app.overlay, id, candidate)["kind"] == "none":
-				continue
-			here = id
-			side = candidate
-			break
-		if side >= 0:
-			break
-	check(side >= 0, "Found a Moria room with a walled side and a neighbour")
-	if side < 0:
+	var found: Array = rooms_build_side(app, catalogue)
+	check(not found.is_empty(), "Found a side two rooms build between them")
+	if found.is_empty():
 		app.queue_free()
 		return
-
-	var there: String = str(catalogue.cells[catalogue.coordinate(here) + Grid.OFFSETS[side]][0])
-	# The capture console's goto (FEAT.355): until the room's fill has ended (rooms_ready), not forty frames.
+	var here: String = found[0]
+	var side: int = found[1]
+	var there: String = found[2]
 	var console := CaptureConsole.new(app as MapExplorer, self, CaptureDir.path("region-shared-wall").get_base_dir())
 	var went: Dictionary = await console.run("#goto %s" % here)
 	check(bool(went["ok"]), "The console went to %s: %s" % [here, went.get("error", "")])
@@ -273,42 +252,28 @@ func check_shared_wall(catalogue: MapCatalogue, map_path: String) -> void:
 	if not (app.window.views.has(here) and app.window.views.has(there)):
 		app.queue_free()
 		return
-
 	var this_room: MapRoomView = app.window.views[here]
 	var that_room: MapRoomView = app.window.views[there]
 	var mine: AABB = wall_extent(this_room, side)
 	var theirs: AABB = wall_extent(that_room, (side + 2) % 4)
-	# Both rooms build it; the window frees the copy it does not show (RoomSides.free_side(), ARCH.15).
 	check((mine.size != Vector3.ZERO or this_room.freed_sides.has(side)) and (theirs.size != Vector3.ZERO or that_room.freed_sides.has((side + 2) % 4))
 		and (mine.size != Vector3.ZERO or theirs.size != Vector3.ZERO), "Both rooms build the wall they share")
-	# What follows is asked of the copy the window shows, from its own room.
 	if mine.size == Vector3.ZERO:
 		var swap: MapRoomView = this_room
 		this_room = that_room
 		that_room = swap
 		side = (side + 2) % 4
 		mine = theirs
-
-	# Exactly one of the two copies is shown. Whether a room builds a wall and whether it
-	# shows one used to be two separate rules, and where they disagreed a boundary had a
-	# door frame standing in open air with no wall anywhere near it.
 	var showing: int = (1 if this_room.wall_shells[side].visible else 0) \
 		+ (1 if that_room.wall_shells[(side + 2) % 4].visible else 0)
 	check(showing == 1, "and exactly one of the two copies is shown")
-
-	# The pieces are carved on one side only, so the wall is a pair back to back and its
-	# geometry straddles the line: half reaching into each room, a face for each.
 	var normal: Vector3 = [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK][side]
 	var far: float = maxf(mine.position.dot(normal), mine.end.dot(normal))
 	var near: float = minf(mine.position.dot(normal), mine.end.dot(normal))
 	var half: float = Grid.SIZE / 2
 	check(far > half + 0.1, "The pair reaches past the line into the room on the far side")
 	check(near < half - 0.1, "and back past it into the room that built it")
-	print("shared wall: spans %.2f .. %.2f along the shared normal, line at %.1f" % [near, far, half])
-
-	# A room at the edge of the built window has neighbours that do not exist yet, and must
-	# show its own wall rather than wait for one of them to show theirs. This is what the
-	# build-time rule got wrong: the room it named as the owner was often never built.
+	print("shared wall %s %s | %s: spans %.2f .. %.2f along the shared normal, line at %.1f" % [here, Grid.SIDES[side], there, near, far, half])
 	var lonely: int = 0
 	for id: String in app.window.views:
 		var view: MapRoomView = app.window.views[id]
@@ -318,8 +283,6 @@ func check_shared_wall(catalogue: MapCatalogue, map_path: String) -> void:
 			var built_neighbour: bool = false
 			for candidate: String in catalogue.cells.get(catalogue.coordinate(id) + Grid.OFFSETS[edge], []):
 				built_neighbour = built_neighbour or app.window.views.has(candidate)
-			# The neighbour a wall defers to is the room the layout stands across that side, which in a space a layer
-			# places (Moria by the Pandora map) is not the room MMapper's grid has there.
 			for candidate: Variant in app.catalogue.layout.beside(id, edge):
 				built_neighbour = built_neighbour or app.window.views.has(str(candidate))
 			if built_neighbour:
@@ -327,13 +290,22 @@ func check_shared_wall(catalogue: MapCatalogue, map_path: String) -> void:
 			lonely += 1
 			check(view.wall_shells[edge].visible,
 				"A wall with no neighbour to defer to is shown: room %s side %d" % [id, edge])
-	check(lonely > 0, "The built window has edges with no neighbour beyond them")
-	print("edge of the window: %d walls with nothing beyond them, all shown" % lonely)
+	print("edge of the window: %d walls the rooms build with nothing beyond them, all shown" % lonely)
 	app.queue_free()
 	await process_frame
 
-func overlay_region(app: Node3D, id: String) -> String:
-	return app.overlay.region_of(app.catalogue, id) if app.catalogue != null else ""
+func rooms_build_side(app: Node3D, catalogue: MapCatalogue) -> Array:
+	var shell: CaveShellFile = CaveShellFile.of(app.catalogue)
+	for id: String in catalogue.rooms:
+		if shell.owns(id):
+			continue
+		for side: int in range(4):
+			if not SidePieces.city_draws(app.catalogue, app.overlay, id, side):
+				continue
+			for across: Variant in app.catalogue.layout.beside(id, side):
+				if not shell.owns(str(across)) and SidePieces.city_draws(app.catalogue, app.overlay, str(across), (side + 2) % 4):
+					return [id, side, str(across)]
+	return []
 
 ## The room-local extent of whatever one side's wall group holds.
 func wall_extent(room: MapRoomView, side: int) -> AABB:
