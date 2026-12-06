@@ -11,7 +11,7 @@ import zlib
 
 import numpy as np
 
-from bake import count_bands
+from bake import count_bands, reads
 from bake.common import PROJECT, is_deck
 from bake import landform_field
 from bake.fine import derived_coarse
@@ -58,14 +58,14 @@ def say(*parts):
 
 class _World:
     """The files every check reads, decoded once a verify (world.json, heights.json, the fine grid). Each call names the file to the check
-    that asks (_touch()): a check reused (Verdicts) did not decode it, and one that runs after another did is still stamped with it."""
+    that asks (reads.touch()): a check reused (Verdicts) did not decode it, and one that runs after another did is still stamped with it."""
 
     def __init__(self, folder):
         self.folder = folder
         self._memo = {}
 
     def _json(self, name):
-        _touch(os.path.join(self.folder, name))
+        reads.touch(os.path.join(self.folder, name))
         if name not in self._memo:
             with open(os.path.join(self.folder, name)) as handle:
                 self._memo[name] = json.load(handle)
@@ -83,7 +83,7 @@ class _World:
     def fine_flat(self):
         """height_fine.bin decoded (float16, flat)."""
         spec, path = self.world()["height_fine"], self.fine_path()
-        _touch(path)
+        reads.touch(path)
         if "fine_flat" not in self._memo:
             self._memo["fine_flat"] = read_fine(path, spec["codec"], spec["bytes"])
         return self._memo["fine_flat"]
@@ -98,61 +98,6 @@ VERDICT = "verify_verdict"
 OUTSIDE = "~outside"
 STEP = "verify"
 SHEET_STEP = "verify.sheet"
-_REC = []
-_IGNORED = (".py", ".pyc", ".pyi", ".so")
-_HOOKED = []
-
-
-def _touch(path):
-    """A read the check running now made (a file the loaders hand it from memory)."""
-    if _REC:
-        _REC[-1].add("f", path)
-
-
-def _audit(event, args):
-    if not _REC:
-        return
-    if event == "open":
-        path, mode, flags = args
-        if path is None or isinstance(path, int):
-            return
-        if mode is not None:
-            if any(c in str(mode) for c in "wax+"):
-                return
-        elif flags is not None and flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT):
-            return
-        _REC[-1].add("f", os.fsdecode(path))
-    elif event in ("os.listdir", "os.scandir"):
-        path = args[0] if args else "."
-        if path is None or isinstance(path, int):
-            path = "."
-        _REC[-1].add("l", os.fsdecode(path))
-
-
-_REAL_STAT = os.stat
-
-
-def _stat(path, *a, **k):
-    if _REC and not isinstance(path, int) and k.get("dir_fd") is None:
-        _REC[-1].add("s", os.fsdecode(path))
-    return _REAL_STAT(path, *a, **k)
-
-
-def _hook():
-    if not _HOOKED:
-        import sys
-        sys.addaudithook(_audit)
-        _HOOKED.append(True)
-
-
-class _Recording:
-    def __init__(self):
-        self.reads = set()
-
-    def add(self, kind, path):
-        self.reads.add((kind, os.path.abspath(path)))
-
-
 def _plain(value):
     """`value` as JSON gives it back (tuples as lists, numpy numbers as numbers): a reused record and a fresh one look the same."""
     def default(o):
@@ -218,33 +163,9 @@ class Verdicts:
         if (kind, name) in self.digests:
             return self.digests[(kind, name)]
         path = self._path(name)
-        if path is None:
-            out = "none"
-        elif kind == "f":
-            try:
-                with open(path, "rb") as handle:
-                    out = hashlib.sha256(handle.read()).hexdigest()
-            except OSError:
-                out = "none"
-        elif kind == "s":
-            try:
-                st = _REAL_STAT(path)
-                out = "dir" if os.path.isdir(path) else "file %d" % st.st_size
-            except OSError:
-                out = "none"
-        else:
-            try:
-                out = hashlib.sha256("\0".join(sorted(os.listdir(path))).encode()).hexdigest()
-            except OSError:
-                out = "none"
+        out = "none" if path is None else reads.digest(kind, path)
         self.digests[(kind, name)] = out
         return out
-
-    def _ignored(self, path):
-        import sys
-        if path.endswith(_IGNORED) or "__pycache__" in path or path.startswith(("/proc/", "/sys/", "/dev/")):
-            return True
-        return any(path.startswith(p + os.sep) for p in {sys.prefix, sys.base_prefix, sys.exec_prefix} if p)
 
     def _fresh(self, entry, code):
         if self.outside_ok is None:
@@ -267,29 +188,24 @@ class Verdicts:
             records.extend(entry["records"])
             self.reused.append(name)
             return
-        _hook()
-        rec, first, buffer = _Recording(), len(records), io.StringIO()
-        _REC.append(rec)
-        os.stat = _stat
+        first, buffer = len(records), io.StringIO()
         try:
-            with contextlib.redirect_stdout(buffer):
+            with reads.recording() as rec, contextlib.redirect_stdout(buffer):
                 fn()
         finally:
-            os.stat = _REAL_STAT
-            _REC.pop()
             if not self.quiet:
                 sys.stdout.write(buffer.getvalue())
         records[first:] = _plain(records[first:])
-        reads = []
+        seen = []
         for kind, path in sorted(rec.reads):
-            if self._ignored(path):
+            if reads.ignored(path):
                 continue
             n = self._name(path)
             if n.startswith(("@", "arg:")):
-                reads.append([kind, n, self.digest(kind, n)])
+                seen.append([kind, n, self.digest(kind, n)])
             else:
                 self.outside[(kind, n)] = self.digest(kind, n)
-        self.d.put(VERDICT, name, {"code": code, "reads": reads, "records": records[first:], "out": buffer.getvalue()})
+        self.d.put(VERDICT, name, {"code": code, "reads": seen, "records": records[first:], "out": buffer.getvalue()})
         self.ran.append(name)
 
     def done(self):

@@ -47,7 +47,7 @@ def _stamp(path):
     return (st.st_size, st.st_mtime_ns, st.st_ino)
 
 
-def _ignored(path):
+def ignored(path):
     if path.endswith(IGNORED_SUFFIXES) or "__pycache__" in path or path.startswith(SYSTEM):
         return True
     return any(path.startswith(p + os.sep) for p in {sys.prefix, sys.base_prefix, sys.exec_prefix} if p)
@@ -158,7 +158,7 @@ def fingerprint(reads, names=None, leave=()):
     leave = [os.path.abspath(p) for p in leave]
     out = []
     for (kind, path), stamp in sorted(reads.items()):
-        if _ignored(path) or _under(path, leave):
+        if ignored(path) or _under(path, leave):
             continue
         now = digest(kind, path)
         if kind == "f" and stamp != _stamp(path):
