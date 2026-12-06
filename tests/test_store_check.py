@@ -943,3 +943,26 @@ class PackFolderLinks(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class SeedMapPlaced(unittest.TestCase):
+    def root(self, folder, map_sha256):
+        os.makedirs(os.path.join(folder, 'data', 'map', 'rooms'))
+        os.makedirs(os.path.join(folder, 'data', 'world'))
+        with open(os.path.join(folder, 'data', 'map', 'map.txt'), 'w') as f: f.write('type mmapper2xml\nversion 1.0.0\n')
+        with open(os.path.join(folder, 'data', 'map', 'rooms', '000.txt'), 'w') as f: f.write('room mm:1\nid 1\nname A\n')
+        with open(os.path.join(folder, 'data', 'world', 'world.json'), 'w') as f:
+            json.dump({'map': {'file': 'map', 'sha256': map_sha256 or store_check.seed_digest(folder)}}, f)
+        return folder
+
+    def test_a_world_baked_from_the_repositorys_seed_places_no_map_from_the_store(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.root(folder, None)
+            self.assertEqual([e for e in store_check.placed(root, {'files': {}}) if e.get('why')], [])
+
+    def test_a_world_of_another_map_is_named(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.root(folder, 'f' * 64)
+            why = [e['why'] for e in store_check.placed(root, {'files': {}}) if e.get('why')]
+            self.assertEqual(len(why), 1)
+            self.assertIn('neither data/map', why[0])
