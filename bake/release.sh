@@ -64,7 +64,8 @@
 #   2. people (bake.transform_people)             the scratch folder's people.json: who built each room (O1 place.people), from stage 0-2
 #                                                 inputs, before any Godot step; the edge bake and the world bake (--people) read it
 #   3. edges (Godot, no land)                     the edge table, and the front stairs into the folder step 4 reads as its bake folder
-#   3. rooms (bake.transform_rooms, Godot, no land) every room's facts the game reads: rooms.json.gz and its twin rooms.var
+#   3. rooms layout (bake.transform_layout_rooms, Godot, no land) the layout pieces the room facts read
+#   3. rooms (bake.transform_rooms, Python)        every room's facts the game reads: rooms.json.gz and its twin rooms.var
 #   4. bake facts (story off, Godot)              ONE Godot start (found.gd bake-input, BakeFacts): the layout's settle finds and its rect census,
 #                                                 the bake's --settle and --census, on the front stairs and no land
 #   5. land bake (stage 1)                        the land before any notch, into the scratch folder (--snapshots, --surface-resume)
@@ -179,12 +180,13 @@ if (( probe )); then
   while IFS=$'\t' read -r title line; do
     [[ "$title" == "people"* || "$title" == "bake facts"* || "$title" == "edges"* || "$title" == "rooms"* ]] || continue
     eval "words=($line)"
-    pstep=4; [[ "$title" == "edges"* ]] && pstep=3; [[ "$title" == "rooms"* ]] && pstep=3r; [[ "$title" == "people"* ]] && pstep=2
+    pstep=4; [[ "$title" == "edges"* ]] && pstep=3; [[ "$title" == "rooms"* ]] && pstep=3r; [[ "$title" == "rooms layout"* ]] && pstep=3l; [[ "$title" == "people"* ]] && pstep=2
     echo "[$pstep] probe: $title"; printf '    nice -n %s %q' "$NICE" "${words[0]}"; printf ' %q' "${words[@]:1}"; echo
     (( run )) || continue
     t=$(date +%s); nice -n "$NICE" "${words[@]}" > "$probed/step$pstep.log" 2>&1 \
       || { echo "    FAILED; the end of its log:" >&2; tail -n 25 "$probed/step$pstep.log" | sed 's/^/      /' >&2; exit 1; }
     if [[ "$title" == "edges"* ]]; then ptimes+=("edges: $(( $(date +%s) - t )) s"); pedges=("edges=$probed/edges.json.gz")
+    elif [[ "$title" == "rooms layout"* ]]; then ptimes+=("rooms layout: $(( $(date +%s) - t )) s")
     elif [[ "$title" == "rooms"* ]]; then ptimes+=("rooms: $(( $(date +%s) - t )) s"); prooms=("rooms=$probed/rooms.json.gz")
     elif [[ "$title" == "people"* ]]; then ppeople=("people=$probed/people.json")
     else ptimes+=("settle + census: $(( $(date +%s) - t )) s"); fi
@@ -337,6 +339,7 @@ while IFS=$'\t' read -r title line; do
   # FEAT.517 F3: under the store's driver its `begin` was the bake's one ingest; the transformer steps read the inputs and put none
   if [[ "$title" == "people"* || "$title" == "reading facts"* || "$title" == "rooms"* ]]; then words+=(--no-ingest); fi
   if [[ "$title" == "people"* ]]; then log_tag=2p step 2 "$title" "${words[@]}"; continue; fi
+  if [[ "$title" == "rooms layout"* ]]; then log_tag=3l step 3 "$title" "${words[@]}"; continue; fi
   if [[ "$title" == "rooms"* ]]; then log_tag=3r step 3 "$title" "${words[@]}"; continue; fi
   step "$number" "$title" "${words[@]}"
   number=$(( number + 1 ))

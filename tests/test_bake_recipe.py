@@ -73,8 +73,8 @@ class ReleaseDryRun(unittest.TestCase):
     def test_the_inputs_are_the_recipes(self):
         work, _, _ = self.paths()
         made = recipe.inputs(MAP, work)
-        self.assertEqual(len(made), 5)
-        for number, (_, argv) in zip((2, 2, 3, 3, 4), made):
+        self.assertEqual(len(made), 6)
+        for number, (_, argv) in zip((2, 2, 3, 3, 3, 4), made):
             # (under the store, on by default, release.sh adds --no-ingest: the driver's `begin` ingested the inputs once)
             self.assertIn(argv, [[w for w in after(words, argv[0]) if w != "--no-ingest"] for words in self.every[number] if argv[0] in words])
         # O1 (Fable's order): the people of every room are written before any Godot step, into the scratch folder the bake reads them from
@@ -83,9 +83,10 @@ class ReleaseDryRun(unittest.TestCase):
         self.assertIn("--out=%s" % recipe.people_file(work), made[1][1])
         # O1 slice 2: both Godot steps read that record (PlacePeople's --people), never the committed copy or a culture of their own
         self.assertIn("--people=%s" % recipe.people_file(work), made[2][1])
-        self.assertIn("--people=%s" % recipe.people_file(work), made[4][1])
-        self.assertEqual(made[3][1][:3], ["python3", "-m", "bake.transform_rooms"])
-        godot = made[4][1]
+        self.assertIn("--people=%s" % recipe.people_file(work), made[5][1])
+        self.assertEqual(made[3][1][:3], ["python3", "-m", "bake.transform_layout_rooms"])
+        self.assertEqual(made[4][1][:3], ["python3", "-m", "bake.transform_rooms"])
+        godot = made[5][1]
         self.assertTrue(all(word in godot for word in ("tools/found.gd", "bake-input", "--facts=%s/settle_input.json" % work, "--census=%s/census_storyoff.json" % work)))
         self.assertEqual(self.steps[6], ["python3", "-m", "bake.transform_edge_land", "--map=" + MAP, "--land=" + work + "/land",
                                          "--out=" + work + "/edges_land.json.gz"])

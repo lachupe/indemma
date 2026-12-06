@@ -1,0 +1,138 @@
+"""The layout as the room rules read it: the `layout_room` pieces (bake/transform_layout_rooms.py), one a room, read back.
+
+A piece (schema 1): frame, space, family and walls (of the space: its family, the walls its entry states), parents (the space's frames out to the world), group, cell [x, y, storey],
+centre [x, y] and size [w, h] (the rect in its frame, in cells), scale, realised, floor (the floor's height over its storey), beside
+[4][rooms], around [8][rooms] (the cells round it in its frame, rows south to north, west to east, the room's own left out), side_door
+[4] and inner_footprint [4] (bool), door_only [4] and outer_portal [4] (a space id or ""), side_models [sides], incoming [rooms], steps
+{direction: {target: {adjacent, rise}}}, paths [{from, to, pivot, dir, kind, river, enter_side, crossings [[x, y, side, offset]]}],
+under [rooms] (taken under its rect a storey down), level [[room, floor]] (taken beside it on its storey); the land the layout decided:
+deck_over (the river a deck or bridge stands over), under_bridge (the bridge over this river room), river_under (the river under this
+bridge), deck_banks [2] (a deck's banks), flow [x, y] (the water's flow through the room, WaterFlow); by_cell (its floor follows the
+world's cells), cell_rooms [9] (the room on each ground cell round it, rows south to north... as GroundEdges.cell_room(): south -1..1
+outer, east -1..1 inner, the room itself in the middle, "" for none); settlement {space, members, front, claimed} (the patch or
+enclosed space it stands in, Settlements.settlement_of(), as the layout holds it; {} in the world)."""
+from __future__ import annotations
+
+WORLD = "world"
+GRID_SIZE = 16.0
+UNDER = "UNDER"
+CORNER_CLEAR = 0.5
+
+
+class Layout:
+    WORLD = WORLD
+
+    def __init__(self, rooms, paths_drawn=True):
+        from bake.room_facts.reads import Tracked
+        self.rooms = Tracked(rooms)
+        self.paths_drawn = paths_drawn
+        self._spaces = None
+
+    def of(self, rid):
+        return self.rooms.get(rid) or {}
+
+    def frame_of(self, rid):
+        return self.of(rid).get("frame", WORLD)
+
+    def space_of(self, rid):
+        return self.of(rid).get("space", WORLD)
+
+    def family_of(self, space):
+        for rid in self.space_rooms(space):
+            return self.of(rid).get("family", "")
+        return ""
+
+    def space_walls(self, rid):
+        return str(self.of(rid).get("walls", ""))
+
+    def space_rooms(self, space):
+        if self._spaces is None:
+            self._spaces = {}
+            for rid in sorted(self.rooms, key=int):
+                self._spaces.setdefault(dict.__getitem__(self.rooms, rid).get("space", WORLD), []).append(rid)
+        return self._spaces.get(space, [])
+
+    def cell_of(self, rid):
+        return tuple(self.of(rid).get("cell", (0, 0, 0)))
+
+    def storey_of(self, rid):
+        return self.cell_of(rid)[2]
+
+    def scale_of(self, rid):
+        return float(self.of(rid).get("scale", 1.0))
+
+    def beside(self, rid, side):
+        found = self.of(rid).get("beside")
+        return list(found[side]) if found else []
+
+    def around(self, rid):
+        return self.of(rid).get("around") or [[] for _ in range(8)]
+
+    def realised(self, rid):
+        return bool(self.of(rid).get("realised", False))
+
+    def floor(self, rid):
+        return float(self.of(rid).get("floor", 0.0))
+
+    def side_door(self, rid, side):
+        found = self.of(rid).get("side_door")
+        return bool(found[side]) if found else False
+
+    def door_only(self, rid, side):
+        found = self.of(rid).get("door_only")
+        return found[side] if found else ""
+
+    def outer_portal(self, rid, side):
+        found = self.of(rid).get("outer_portal")
+        return found[side] if found else ""
+
+    def inner_footprint(self, rid, side):
+        found = self.of(rid).get("inner_footprint")
+        return bool(found[side]) if found else False
+
+    def side_models(self, rid):
+        return [int(s) for s in self.of(rid).get("side_models", ())]
+
+    def incoming(self, rid):
+        return list(self.of(rid).get("incoming", ()))
+
+    def step(self, rid, direction, target):
+        return ((self.of(rid).get("steps") or {}).get(direction) or {}).get(target) or {}
+
+    def paths_touching(self, rid):
+        return self.of(rid).get("paths") or [] if self.paths_drawn else []
+
+    def under(self, rid):
+        return list(self.of(rid).get("under", ()))
+
+    def level(self, rid):
+        return [tuple(pair) for pair in self.of(rid).get("level", ())]
+
+    def land(self, rid):
+        view = self.of(rid)
+        return {"deck_over": view.get("deck_over", ""), "under_bridge": view.get("under_bridge", ""), "river_under": view.get("river_under", ""),
+                "deck_banks": list(view.get("deck_banks", ())), "flow": list(view.get("flow", (0.0, 0.0)))}
+
+    def by_cell(self, rid):
+        return bool(self.of(rid).get("by_cell", False))
+
+    def cell_rooms(self, rid):
+        return list(self.of(rid).get("cell_rooms", ()))
+
+    def under_bridge(self, rid):
+        return str(self.of(rid).get("under_bridge", ""))
+
+    def settlement(self, rid):
+        return self.of(rid).get("settlement") or {}
+
+    def parents(self, rid):
+        return list(self.of(rid).get("parents", ()))
+
+    def offset_on(self, rid, side, crossing, width):
+        cx, cy = self.of(rid).get("centre", (0.0, 0.0))
+        w, h = self.of(rid).get("size", (1.0, 1.0))
+        across_ns = side % 2 == 1
+        along = (float(crossing[0]) + crossing[3] - cx) if across_ns else -(float(crossing[1]) + crossing[3] - cy)
+        half = (w if across_ns else h) * GRID_SIZE * 0.5
+        reach = max(half - width * 0.5 - CORNER_CLEAR, 0.0)
+        return min(max(along * GRID_SIZE, -reach), reach)
