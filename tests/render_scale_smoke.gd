@@ -238,6 +238,10 @@ func check_switch() -> void:
 
 func check_owner() -> void:
 	var owner := RenderScale.new()
+	var now: Array[int] = [0]
+	var gpu: Array[int] = [100000]
+	owner.clock = func() -> int: return now[0]
+	owner.gpu_source = func() -> int: return gpu[0]
 	RenderScale.choose(root, 0.85)
 	owner.watch(self)
 	owner.share()
@@ -246,12 +250,9 @@ func check_owner() -> void:
 	RenderScale.choose(root, 1.0)
 	check(is_equal_approx(owner.ceiling, 1.0) and is_equal_approx(root.scaling_3d_scale, 1.0) and owner.step == 0,
 		"a share chosen goes through the owner: its ceiling and the root's")
-	var now: Array[int] = [0]
-	var gpu: Array[int] = [100000]
-	owner.clock = func() -> int: return now[0]
-	owner.gpu_source = func() -> int: return gpu[0]
 	owner.set_dynamic(true)
-	for frame: int in RenderScale.DOWN_SAMPLES - 1:
+	now[0] += RenderScale.LEAST_GAP_MSEC
+	for frame: int in RenderScale.LAG_FRAMES + RenderScale.DOWN_SAMPLES - 1:
 		owner.on_drawn()
 	check(owner.step == 0, "slow drawn frames, fewer than the window: no step")
 	owner.on_drawn()

@@ -6,6 +6,8 @@ priority: "P3"
 area: "perf"
 renamed_from: []
 owner: "Release train"
+stage: "gate"
+branch: "perf/24-render-scale"
 ---
 
 # PERF.24 — dynamic resolution: the render scale follows the frame time (a switch)
