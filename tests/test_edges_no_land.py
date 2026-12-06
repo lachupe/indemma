@@ -1,5 +1,6 @@
 """The edge step's producer, run as bake/transform_edges.py runs it (transform_edges.producer(): the bake folder an empty one, the story
-off) on a small map under an open() tracer (tools/lib/opentrace.c, LD_PRELOAD). Every file of the project it opens is in the step's key
+off) on a small map under an open() tracer (tools/lib/opentrace.c, LD_PRELOAD) that records the producer's own Godot only (OPENTRACE_ONLY:
+the launcher's import, git and Python checks are not the step). Every file of the project it opens is in the step's key
 (manifest.godot_sums(), the files a layout load reads with it) or is an input the step is given (the ingested layers, the people's
 record): an edit of any other would leave the Godot steps' outputs stale. It opens no file of data/world but those: no world, heights,
 ledges, land rasters, way records, cave shell or found answers of any bake (FEAT.517; the user, 2026-12-05: "Lets try to break it and
@@ -7,6 +8,7 @@ make the map reproducible"). Run by hand without the empty folder, the producer 
 
     python3 -m unittest tests.test_edges_no_land
 """
+# guards: bake/* src/*.gd tools/lib/opentrace.c run.sh tools/godot_slot.sh
 import os
 import shutil
 import subprocess
@@ -31,7 +33,7 @@ def opened_files():
                         os.path.join(ROOT, "tools", "lib", "opentrace.c"), "-ldl"], check=True)
         trace, emit = os.path.join(tmp, "opens.txt"), os.path.join(tmp, "emit.json.gz")
         cmd = transform_edges.producer(MAP, emit, {"view": os.path.join(tmp, "view.json")})
-        env = dict(os.environ, LD_PRELOAD=shim, OPENTRACE_OUT=trace, INDEMMA_MAP_CHECK="0")
+        env = dict(os.environ, LD_PRELOAD=shim, OPENTRACE_OUT=trace, OPENTRACE_ONLY=transform_edges.PRODUCER, INDEMMA_MAP_CHECK="0")
         code = subprocess.call(cmd, cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         if code == 75:
             return None
