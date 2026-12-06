@@ -72,8 +72,10 @@ static func fill(catalogue: MapCatalogue, state: Dictionary) -> String:
 
 static func encode(value: Variant, typed: bool = false) -> Variant:
 	match typeof(value):
-		TYPE_NIL, TYPE_BOOL, TYPE_FLOAT, TYPE_STRING:
+		TYPE_NIL, TYPE_BOOL, TYPE_STRING:
 			return value
+		TYPE_FLOAT:
+			return value if is_finite(value) else {TAG: "f", "v": _unfinite(value)}
 		TYPE_INT:
 			return value if typed else {TAG: "i", "v": value}
 		TYPE_STRING_NAME:
@@ -118,7 +120,10 @@ static func encode(value: Variant, typed: bool = false) -> Variant:
 		TYPE_PACKED_INT32_ARRAY, TYPE_PACKED_INT64_ARRAY:
 			return {TAG: "pi", "v": Array(value)}
 		TYPE_PACKED_FLOAT32_ARRAY, TYPE_PACKED_FLOAT64_ARRAY:
-			return {TAG: "pf", "v": Array(value)}
+			var floats: Array = []
+			for number: float in value:
+				floats.append(number if is_finite(number) else _unfinite(number))
+			return {TAG: "pf", "v": floats}
 		TYPE_ARRAY:
 			var array: Array = value
 			var element_typed: bool = array.is_typed()
@@ -209,8 +214,13 @@ static func decode(value: Variant) -> Variant:
 			return PackedStringArray(v)
 		"pi":
 			return PackedInt64Array(v)
+		"f":
+			return _finite_or(v)
 		"pf":
-			return PackedFloat64Array(v)
+			var numbers := PackedFloat64Array()
+			for item: Variant in v:
+				numbers.append(_finite_or(item))
+			return numbers
 		"d":
 			var out: Dictionary = {}
 			var keys: Array = dictionary["k"]
@@ -220,6 +230,21 @@ static func decode(value: Variant) -> Variant:
 		"o":
 			return _decode_object(dictionary)
 	return null
+
+
+static func _unfinite(number: float) -> String:
+	return "nan" if is_nan(number) else "inf" if number > 0.0 else "-inf"
+
+
+static func _finite_or(item: Variant) -> float:
+	match str(item) if item is String else "":
+		"nan":
+			return NAN
+		"inf":
+			return INF
+		"-inf":
+			return -INF
+	return float(item)
 
 
 static func _encode_object(value: Object) -> Variant:
