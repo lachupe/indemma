@@ -59,3 +59,38 @@ Implemented: nothing
 Validation: none
 Next action: after FEAT.530
 Blockers / unverified: none
+
+Slice 1 (Sound, 2026-12-06, feat/room-sounds-531): room-word sounds from their sources, built to the second review's S4.
+- Table: tools/readings_sound.py `points_of()` adds `points` to data/audio/room_sounds.json.gz (portable key -> rows
+  [sound id, side, faint|loud]): the readings' stated sounds (`ambience.sound` source, side, loudness), water read but
+  not stated (by its kind and current, side from `water.where`), and the obvious ones a place names (smithy and forge:
+  forge; mill: creaking; inn and tavern: tavern). 6,383 rooms; the table grew from 136 to 174 KB.
+- Drawn sources (S4.1, S4.2): src/runtime/core/sound_marks.gd holds the group names (the sound ids) and which FireView
+  kind, word lamp kind and particle family is which; FireView.build(), MapRoomView.build_lamp(), PlaceParticles
+  .emitter_of() add their node to its group, Waterfalls.draw_fall() adds a `Sound` node at the fall's face. No call
+  into audio (facts forbid on PointSounds in world, rooms, bodies, render). Drawn ids never enter the table.
+- Deviation from S4.1: running water is not a drawn mark. WaterReaches builds one mesh per 8-cell chunk, no node per
+  stream, so its node gives no place; stream, fast water, rapids, lapping and trickle come from the table, placed by
+  side like the other undrawn sounds.
+- Owner of fact sound.points: PointSounds (src/runtime/audio/point_sounds.gd, made by SoundEngine.bind_contexts):
+  re-picks on a room change and twice a second; sources are the marked nodes and the table rows of the body's room
+  and rooms two exits out (centre of the room moved 5.6 towards the side, above +4, below -2, around the middle, at
+  head height); per id the nearest within reach (a fallback id shares its voice), six looped at most by gain at the
+  listener; a move glides over 0.3 s, a change fades over 1 s. Calls (bells, rockfall, chains, woodcutting...) play a
+  random file of the id 6 to 14 from the listener every interval_s while the body's room or a next room has the row,
+  two at once. 3D players from SoundEngine.spot_voice() on the World bus (distance low-pass 5 kHz); silent engine
+  plays nothing; mute and levels are the buses'.
+- Catalogue: pt.* now `emitter` nearest|calls, `unit_size`, `max_distance` (loud doubles both), `interval_s` for
+  calls, bus world, `_points` describes it.
+- Files: 23 mono Ogg under assets/sounds/points (1.3 MB, store pack sounds), tools/sound_loops.py recipes from
+  keep/audio-libraries (OpenGameArt and Kenney, CC0): stream, lapping, fast water, rapids, waterfall, trickle, drips,
+  bubbling (lava falls back to it), insects, forge and picks laid out from Kenney's hits, creaking, far footsteps
+  (marching falls back), bells, rockfall, chains, woodcutting; wind gusts reuse the bare-wind bed. Provenance row
+  cc0-room-word-sounds, assets/sounds/LICENSE.md per file.
+- Still wanted (silence): fire and torch crackle, birds, wolves, frogs, voices and tavern, echoes, hum, rumble, hiss,
+  bats, squeaks, scratching, screech, sheep, animals, wings, leaves, rustling, snoring, whispers.
+- Not done: the loud point ducking its bed (S4.4); a call's own random pitch.
+- Tests: tests/point_sounds_smoke.gd (fast: side placement, nearest of three, two ids two voices, reach and loud,
+  fallback, seventh id dropped, calls' bearing and interval, a marked node's place on the World bus and the move to the
+  next nearest, fade out of reach, silent), tests/test_readings_sound.py (the reading rule on made words, drawn ids
+  never in the table, every pt.* entry's fields).

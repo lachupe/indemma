@@ -545,10 +545,6 @@ func build_inside_landing(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		inside.rotation.y = atan2(normals[side].x, normals[side].z)
 		add_child(inside)
 
-## A room whose words name a light of its own -- a torch, a fire, a lamp, glowing fungus, lava (the overlay's `lamp`,
-## TODO Y.5's second step) -- hangs that as its lamp instead, under a roof taking the roofed lamp over and elsewhere
-## where the words put it: RoomLamps says how. A DARK room's is hung too (Y.5 step 3): its own named fire lights it, while
-## the room keeps no daylight (its sky is the flag's and the map's, untouched by the lamp).
 func build_lamp() -> void:
 	if miniature:
 		return
@@ -562,18 +558,16 @@ func build_lamp() -> void:
 		at.y += GroundHeight.in_room(self, at)
 	lamp.position = at
 	lamp.light_color = settings["color"]
-	# Out, until MapLighting gives it its share on the next frame: a room is streamed in at the
-	# edge of the window, and a lamp lit there for even one frame is a flash.
 	lamp.light_energy = 0.0
 	lamp.visible = false
 	RoomLamps.mark(lamp, settings)
 	lamp.add_to_group(RenderLayers.LAMP_GROUP)
+	var named: String = TypedRead.text(lamp_source as Dictionary, "kind") if lamp_source is Dictionary else ""
+	if SoundMarks.LAMPS.has(named):
+		lamp.add_to_group(SoundMarks.LAMPS[named])
 	MapLighting.lamp_built()
 	lamp.omni_range = float(settings["range"])
 	lamp.omni_attenuation = float(settings["attenuation"])
-	# No shadows. Around a hundred rooms are built at once, the walls between them are
-	# already being faded for the camera, and a shadow map each would cost more than the
-	# whole terrain.
 	lamp.shadow_enabled = false
 	add_child(lamp)
 

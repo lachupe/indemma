@@ -10,6 +10,7 @@ var silent: bool = false
 var listener: AudioListener3D = null
 var music: MusicPlayer = null
 var beds: BedPlayer = null
+var points: PointSounds = null
 var _body: Contexts.BodyContext = null
 var _view: BodyView = null
 
@@ -31,6 +32,9 @@ func bind_contexts(contexts: Contexts) -> void:
 	if beds == null:
 		beds = BedPlayer.new(self, contexts)
 		add_child(beds)
+	if points == null:
+		points = PointSounds.new(self, contexts)
+		add_child(points)
 	if contexts.ui.hud != null:
 		contexts.ui.hud.bind_sound(settings)
 
@@ -45,6 +49,11 @@ func _enter_tree() -> void:
 
 func stream_voice(bus: StringName) -> AudioStreamPlayer:
 	var voice := AudioStreamPlayer.new()
+	voice.bus = bus
+	return voice
+
+func spot_voice(bus: StringName) -> AudioStreamPlayer3D:
+	var voice := AudioStreamPlayer3D.new()
 	voice.bus = bus
 	return voice
 

@@ -866,12 +866,17 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "ambience",
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "random one-shots round the listener",
-   "gain_db": 0.0
+   "emitter": "calls",
+   "gain_db": 0.0,
+   "unit_size": 3.0,
+   "max_distance": 14.0,
+   "interval_s": [
+    8.0,
+    40.0
+   ]
   },
   "pt.bats": {
    "what": "bats squeaking and flapping",
@@ -879,25 +884,41 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "ambience",
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "random one-shots round the listener",
-   "gain_db": 0.0
+   "emitter": "calls",
+   "gain_db": 0.0,
+   "unit_size": 3.0,
+   "max_distance": 14.0,
+   "interval_s": [
+    8.0,
+    40.0
+   ]
   },
   "pt.bells": {
    "what": "bells or wind chimes",
    "loop": false,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
-   "bus": "ambience",
+   "status": "have",
+   "files": [
+    "points/bell_1.ogg",
+    "points/bell_2.ogg",
+    "points/bell_3.ogg"
+   ],
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "random one-shots round the listener",
-   "gain_db": 0.0
+   "emitter": "calls",
+   "gain_db": 0.0,
+   "unit_size": 10.0,
+   "max_distance": 60.0,
+   "interval_s": [
+    20.0,
+    60.0
+   ],
+   "source": "https://opengameart.org/content/100-cc0-sfx and https://kenney.nl/assets/impact-sounds",
+   "licence": "CC0"
   },
   "pt.birds": {
    "what": "birdsong",
@@ -905,64 +926,94 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "ambience",
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "random one-shots round the listener",
-   "gain_db": 0.0
+   "emitter": "calls",
+   "gain_db": 0.0,
+   "unit_size": 3.0,
+   "max_distance": 14.0,
+   "interval_s": [
+    8.0,
+    40.0
+   ]
   },
   "pt.bubbling": {
    "what": "bubbling mud or water",
    "loop": true,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
-   "bus": "ambience",
+   "status": "have",
+   "files": [
+    "points/bubbling.ogg"
+   ],
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "one voice per id, at the nearest source",
-   "gain_db": 0.0
+   "emitter": "nearest",
+   "gain_db": 0.0,
+   "unit_size": 3.0,
+   "max_distance": 14.0,
+   "source": "https://opengameart.org/content/swamp-environment-audio",
+   "licence": "CC0"
   },
   "pt.chains": {
    "what": "chains clinking",
    "loop": false,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
-   "bus": "ambience",
+   "status": "have",
+   "files": [
+    "points/chains_1.ogg",
+    "points/chains_2.ogg"
+   ],
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "random one-shots round the listener",
-   "gain_db": 0.0
+   "emitter": "calls",
+   "gain_db": 0.0,
+   "unit_size": 3.0,
+   "max_distance": 14.0,
+   "interval_s": [
+    8.0,
+    40.0
+   ],
+   "source": "https://opengameart.org/content/80-cc0-rpg-sfx",
+   "licence": "CC0"
   },
   "pt.creaking": {
    "what": "creaking wood or trunks",
    "loop": true,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
-   "bus": "ambience",
+   "status": "have",
+   "files": [
+    "points/creaking.ogg"
+   ],
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "one voice per id, at the nearest source",
-   "gain_db": 0.0
+   "emitter": "nearest",
+   "gain_db": -4.0,
+   "unit_size": 3.0,
+   "max_distance": 14.0,
+   "source": "https://kenney.nl/assets/rpg-audio",
+   "licence": "CC0"
   },
   "pt.drips": {
    "what": "drips, irregular, echoing in caves",
    "loop": true,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
-   "bus": "ambience",
+   "status": "have",
+   "files": [
+    "points/drips.ogg"
+   ],
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "one voice per id, at the nearest source",
-   "gain_db": 0.0
+   "emitter": "nearest",
+   "gain_db": -2.0,
+   "unit_size": 3.0,
+   "max_distance": 14.0,
+   "source": "https://opengameart.org/content/dripping-water-loop",
+   "licence": "CC0"
   },
   "pt.echoes": {
    "what": "strange echoes",
@@ -970,12 +1021,13 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "ambience",
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "one voice per id, at the nearest source",
-   "gain_db": 0.0
+   "emitter": "nearest",
+   "gain_db": 0.0,
+   "unit_size": 3.0,
+   "max_distance": 14.0
   },
   "pt.fire": {
    "what": "a fire crackling",
@@ -983,38 +1035,49 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "ambience",
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "one voice per id, at the nearest source",
-   "gain_db": 0.0
+   "emitter": "nearest",
+   "gain_db": 0.0,
+   "unit_size": 3.0,
+   "max_distance": 14.0
   },
   "pt.footsteps_far": {
    "what": "shuffling footsteps somewhere",
    "loop": true,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
-   "bus": "ambience",
+   "status": "have",
+   "files": [
+    "points/footsteps_far.ogg"
+   ],
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "one voice per id, at the nearest source",
-   "gain_db": 0.0
+   "emitter": "nearest",
+   "gain_db": -8.0,
+   "unit_size": 3.0,
+   "max_distance": 14.0,
+   "source": "https://kenney.nl/assets/rpg-audio",
+   "licence": "CC0"
   },
   "pt.forge": {
    "what": "hammer on anvil, bellows",
    "loop": true,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
-   "bus": "ambience",
+   "status": "have",
+   "files": [
+    "points/forge.ogg"
+   ],
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "one voice per id, at the nearest source",
-   "gain_db": 0.0
+   "emitter": "nearest",
+   "gain_db": 0.0,
+   "unit_size": 6.0,
+   "max_distance": 36.0,
+   "source": "https://kenney.nl/assets/impact-sounds",
+   "licence": "CC0"
   },
   "pt.frogs": {
    "what": "frogs",
@@ -1022,12 +1085,17 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "ambience",
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "random one-shots round the listener",
-   "gain_db": 0.0
+   "emitter": "calls",
+   "gain_db": 0.0,
+   "unit_size": 3.0,
+   "max_distance": 14.0,
+   "interval_s": [
+    8.0,
+    40.0
+   ]
   },
   "pt.hiss": {
    "what": "a hiss",
@@ -1035,12 +1103,13 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "ambience",
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "one voice per id, at the nearest source",
-   "gain_db": 0.0
+   "emitter": "nearest",
+   "gain_db": 0.0,
+   "unit_size": 3.0,
+   "max_distance": 14.0
   },
   "pt.hum": {
    "what": "a low hum",
@@ -1048,38 +1117,49 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "ambience",
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "one voice per id, at the nearest source",
-   "gain_db": 0.0
+   "emitter": "nearest",
+   "gain_db": 0.0,
+   "unit_size": 3.0,
+   "max_distance": 14.0
   },
   "pt.insects": {
    "what": "buzzing insects",
    "loop": true,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
-   "bus": "ambience",
+   "status": "have",
+   "files": [
+    "points/insects.ogg"
+   ],
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "one voice per id, at the nearest source",
-   "gain_db": 0.0
+   "emitter": "nearest",
+   "gain_db": -6.0,
+   "unit_size": 3.0,
+   "max_distance": 14.0,
+   "source": "https://opengameart.org/content/swamp-environment-audio",
+   "licence": "CC0"
   },
   "pt.lapping": {
    "what": "water lapping at a pond or lake edge",
    "loop": true,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
-   "bus": "ambience",
+   "status": "have",
+   "files": [
+    "points/lapping.ogg"
+   ],
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "one voice per id, at the nearest source",
-   "gain_db": 0.0
+   "emitter": "nearest",
+   "gain_db": 0.0,
+   "unit_size": 4.0,
+   "max_distance": 20.0,
+   "source": "https://opengameart.org/content/sea-and-river-wave-sounds",
+   "licence": "CC0"
   },
   "pt.lava": {
    "what": "lava bubbling and hissing",
@@ -1087,12 +1167,14 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "ambience",
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "one voice per id, at the nearest source",
-   "gain_db": 0.0
+   "emitter": "nearest",
+   "gain_db": 0.0,
+   "unit_size": 5.0,
+   "max_distance": 24.0,
+   "fallback": "pt.bubbling"
   },
   "pt.leaves": {
    "what": "falling leaves rustle",
@@ -1100,12 +1182,13 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "ambience",
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "one voice per id, at the nearest source",
-   "gain_db": 0.0
+   "emitter": "nearest",
+   "gain_db": 0.0,
+   "unit_size": 3.0,
+   "max_distance": 14.0
   },
   "pt.marching": {
    "what": "marching feet far off",
@@ -1113,51 +1196,74 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "ambience",
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "one voice per id, at the nearest source",
-   "gain_db": 0.0
+   "emitter": "nearest",
+   "gain_db": 0.0,
+   "unit_size": 6.0,
+   "max_distance": 40.0,
+   "fallback": "pt.footsteps_far"
   },
   "pt.mining": {
    "what": "picks on rock",
    "loop": true,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
-   "bus": "ambience",
+   "status": "have",
+   "files": [
+    "points/mining.ogg"
+   ],
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "one voice per id, at the nearest source",
-   "gain_db": 0.0
+   "emitter": "nearest",
+   "gain_db": 0.0,
+   "unit_size": 5.0,
+   "max_distance": 30.0,
+   "source": "https://kenney.nl/assets/impact-sounds",
+   "licence": "CC0"
   },
   "pt.rapids": {
    "what": "rapids, white water",
    "loop": true,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
-   "bus": "ambience",
+   "status": "have",
+   "files": [
+    "points/rapids.ogg"
+   ],
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "one voice per id, at the nearest source",
-   "gain_db": 0.0
+   "emitter": "nearest",
+   "gain_db": 0.0,
+   "unit_size": 8.0,
+   "max_distance": 44.0,
+   "source": "https://opengameart.org/content/100-cc0-sfx-2",
+   "licence": "CC0"
   },
   "pt.rockfall": {
    "what": "small stones falling, now and then",
    "loop": false,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
-   "bus": "ambience",
+   "status": "have",
+   "files": [
+    "points/rockfall_1.ogg",
+    "points/rockfall_2.ogg",
+    "points/rockfall_3.ogg"
+   ],
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "random one-shots round the listener",
-   "gain_db": 0.0
+   "emitter": "calls",
+   "gain_db": 0.0,
+   "unit_size": 6.0,
+   "max_distance": 36.0,
+   "interval_s": [
+    15.0,
+    50.0
+   ],
+   "source": "https://opengameart.org/content/80-cc0-rpg-sfx and https://opengameart.org/content/100-cc0-sfx-2",
+   "licence": "CC0"
   },
   "pt.rumble": {
    "what": "a deep rumble",
@@ -1165,12 +1271,13 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "ambience",
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "one voice per id, at the nearest source",
-   "gain_db": 0.0
+   "emitter": "nearest",
+   "gain_db": 0.0,
+   "unit_size": 3.0,
+   "max_distance": 14.0
   },
   "pt.rustling": {
    "what": "rustling in undergrowth",
@@ -1178,12 +1285,13 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "ambience",
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "one voice per id, at the nearest source",
-   "gain_db": 0.0
+   "emitter": "nearest",
+   "gain_db": 0.0,
+   "unit_size": 3.0,
+   "max_distance": 14.0
   },
   "pt.scratching": {
    "what": "scratching",
@@ -1191,12 +1299,17 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "ambience",
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "random one-shots round the listener",
-   "gain_db": 0.0
+   "emitter": "calls",
+   "gain_db": 0.0,
+   "unit_size": 3.0,
+   "max_distance": 14.0,
+   "interval_s": [
+    8.0,
+    40.0
+   ]
   },
   "pt.screech": {
    "what": "a screech now and then",
@@ -1204,12 +1317,17 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "ambience",
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "random one-shots round the listener",
-   "gain_db": 0.0
+   "emitter": "calls",
+   "gain_db": 0.0,
+   "unit_size": 3.0,
+   "max_distance": 14.0,
+   "interval_s": [
+    8.0,
+    40.0
+   ]
   },
   "pt.sheep": {
    "what": "sheep",
@@ -1217,12 +1335,17 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "ambience",
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "random one-shots round the listener",
-   "gain_db": 0.0
+   "emitter": "calls",
+   "gain_db": 0.0,
+   "unit_size": 3.0,
+   "max_distance": 14.0,
+   "interval_s": [
+    8.0,
+    40.0
+   ]
   },
   "pt.snoring": {
    "what": "snoring",
@@ -1230,12 +1353,13 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "ambience",
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "one voice per id, at the nearest source",
-   "gain_db": 0.0
+   "emitter": "nearest",
+   "gain_db": 0.0,
+   "unit_size": 3.0,
+   "max_distance": 14.0
   },
   "pt.spray": {
    "what": "spray hiss near falling water",
@@ -1243,12 +1367,14 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "ambience",
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "one voice per id, at the nearest source",
-   "gain_db": 0.0
+   "emitter": "nearest",
+   "gain_db": 0.0,
+   "unit_size": 4.0,
+   "max_distance": 20.0,
+   "fallback": "pt.rapids"
   },
   "pt.squeaks": {
    "what": "rats squeaking",
@@ -1256,38 +1382,53 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "ambience",
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "random one-shots round the listener",
-   "gain_db": 0.0
+   "emitter": "calls",
+   "gain_db": 0.0,
+   "unit_size": 3.0,
+   "max_distance": 14.0,
+   "interval_s": [
+    8.0,
+    40.0
+   ]
   },
   "pt.stream": {
    "what": "a stream or river running",
    "loop": true,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
-   "bus": "ambience",
+   "status": "have",
+   "files": [
+    "points/stream.ogg"
+   ],
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "one voice per id, at the nearest source",
-   "gain_db": 0.0
+   "emitter": "nearest",
+   "gain_db": 0.0,
+   "unit_size": 5.0,
+   "max_distance": 26.0,
+   "source": "https://opengameart.org/content/sea-and-river-wave-sounds",
+   "licence": "CC0"
   },
   "pt.stream_fast": {
    "what": "fast water",
    "loop": true,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
-   "bus": "ambience",
+   "status": "have",
+   "files": [
+    "points/stream_fast.ogg"
+   ],
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "one voice per id, at the nearest source",
-   "gain_db": 0.0
+   "emitter": "nearest",
+   "gain_db": 0.0,
+   "unit_size": 6.0,
+   "max_distance": 32.0,
+   "source": "https://opengameart.org/content/100-cc0-sfx-2",
+   "licence": "CC0"
   },
   "pt.tavern": {
    "what": "laughter, a busy room",
@@ -1295,12 +1436,14 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "ambience",
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "one voice per id, at the nearest source",
-   "gain_db": 0.0
+   "emitter": "nearest",
+   "gain_db": 0.0,
+   "unit_size": 4.0,
+   "max_distance": 20.0,
+   "fallback": "pt.voices"
   },
   "pt.torch": {
    "what": "torches fluttering, quiet",
@@ -1308,25 +1451,32 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "ambience",
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "one voice per id, at the nearest source",
-   "gain_db": 0.0
+   "emitter": "nearest",
+   "gain_db": 0.0,
+   "unit_size": 3.0,
+   "max_distance": 14.0,
+   "fallback": "pt.fire"
   },
   "pt.trickle": {
    "what": "a spring, fountain or well trickling",
    "loop": true,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
-   "bus": "ambience",
+   "status": "have",
+   "files": [
+    "points/trickle.ogg"
+   ],
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "one voice per id, at the nearest source",
-   "gain_db": 0.0
+   "emitter": "nearest",
+   "gain_db": -4.0,
+   "unit_size": 3.0,
+   "max_distance": 14.0,
+   "source": "https://opengameart.org/content/30-cc0-sfx-loops",
+   "licence": "CC0"
   },
   "pt.voices": {
    "what": "distant voices, indistinct",
@@ -1334,25 +1484,31 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "ambience",
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "one voice per id, at the nearest source",
-   "gain_db": 0.0
+   "emitter": "nearest",
+   "gain_db": 0.0,
+   "unit_size": 3.0,
+   "max_distance": 14.0
   },
   "pt.waterfall": {
    "what": "a waterfall, loud near",
    "loop": true,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
-   "bus": "ambience",
+   "status": "have",
+   "files": [
+    "points/waterfall.ogg"
+   ],
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "one voice per id, at the nearest source",
-   "gain_db": 0.0
+   "emitter": "nearest",
+   "gain_db": 0.0,
+   "unit_size": 8.0,
+   "max_distance": 44.0,
+   "source": "https://opengameart.org/content/100-cc0-sfx-2",
+   "licence": "CC0"
   },
   "pt.whispers": {
    "what": "whispers, clicking: uncanny",
@@ -1360,25 +1516,31 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "ambience",
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "one voice per id, at the nearest source",
-   "gain_db": 0.0
+   "emitter": "nearest",
+   "gain_db": 0.0,
+   "unit_size": 3.0,
+   "max_distance": 14.0
   },
   "pt.wind_gust": {
    "what": "wind gusts, whistling",
    "loop": true,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
-   "bus": "ambience",
+   "status": "have",
+   "files": [
+    "beds/wind_bare.ogg"
+   ],
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "one voice per id, at the nearest source",
-   "gain_db": 0.0
+   "emitter": "nearest",
+   "gain_db": -8.0,
+   "unit_size": 5.0,
+   "max_distance": 26.0,
+   "source": "https://opengameart.org/content/wind-whoosh-loop",
+   "licence": "CC0"
   },
   "pt.wind_howl": {
    "what": "wind howling through a gap",
@@ -1386,12 +1548,14 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "ambience",
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "one voice per id, at the nearest source",
-   "gain_db": 0.0
+   "emitter": "nearest",
+   "gain_db": 0.0,
+   "unit_size": 5.0,
+   "max_distance": 26.0,
+   "fallback": "pt.wind_gust"
   },
   "pt.wings": {
    "what": "wing beats",
@@ -1399,12 +1563,17 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "ambience",
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "random one-shots round the listener",
-   "gain_db": 0.0
+   "emitter": "calls",
+   "gain_db": 0.0,
+   "unit_size": 3.0,
+   "max_distance": 14.0,
+   "interval_s": [
+    8.0,
+    40.0
+   ]
   },
   "pt.wolves": {
    "what": "wolves howling far off",
@@ -1412,25 +1581,40 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "ambience",
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "random one-shots round the listener",
-   "gain_db": 0.0
+   "emitter": "calls",
+   "gain_db": 0.0,
+   "unit_size": 10.0,
+   "max_distance": 60.0,
+   "interval_s": [
+    20.0,
+    60.0
+   ]
   },
   "pt.woodcutting": {
    "what": "an axe on wood",
    "loop": false,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
-   "bus": "ambience",
+   "status": "have",
+   "files": [
+    "points/woodcutting_1.ogg",
+    "points/woodcutting_2.ogg"
+   ],
+   "bus": "world",
    "priority": 2,
    "spatial": "3d",
-   "reach": "by reading loudness: faint short, loud long",
-   "emitter": "random one-shots round the listener",
-   "gain_db": 0.0
+   "emitter": "calls",
+   "gain_db": 0.0,
+   "unit_size": 6.0,
+   "max_distance": 36.0,
+   "interval_s": [
+    6.0,
+    20.0
+   ],
+   "source": "https://kenney.nl/assets/rpg-audio and https://kenney.nl/assets/impact-sounds",
+   "licence": "CC0"
   },
   "spell.arcane": {
    "what": "zips and pops: magic missile, magic blast, colour spray",
@@ -1722,5 +1906,6 @@
    "gain_db": 0.0
   }
  },
- "_beds": "FEAT.530: a bed's files are under assets/sounds (the sounds pack, tools/sound_loops.py makes them from keep's CC0 downloads); an id with no files plays its `fallback` (followed until one has files, else silence); `open_air` beds never play in a room indoors or under rock (bed.indoors, under rock bed.cave instead); `roofed` beds hear the weather muffled; `<bed>.night` is mixed in by the dark (WorldClock.daylight()). Which room plays which bed: data/audio/room_sounds.json.gz (tools/readings_sound.py), BedChoice."
+ "_beds": "FEAT.530: a bed's files are under assets/sounds (the sounds pack, tools/sound_loops.py makes them from keep's CC0 downloads); an id with no files plays its `fallback` (followed until one has files, else silence); `open_air` beds never play in a room indoors or under rock (bed.indoors, under rock bed.cave instead); `roofed` beds hear the weather muffled; `<bed>.night` is mixed in by the dark (WorldClock.daylight()). Which room plays which bed: data/audio/room_sounds.json.gz (tools/readings_sound.py), BedChoice.",
+ "_points": "FEAT.531: a pt.* id sounds from a place: `emitter` nearest (a loop, one voice per id at the source nearest the listener, six at most, the quietest at the listener dropped) or calls (one-shots at a random bearing 6 to 14 from the listener every `interval_s` [min, max] seconds while the body's room or a next room has the row, two at once); `unit_size` and `max_distance` in world units, both doubled for a row the words call loud. Drawn sources (fire, torch, lava, waterfall, drips, spray, leaves) sound where their node is (SoundMarks); the rest from data/audio/room_sounds.json.gz `points` (tools/readings_sound.py), placed by the reading's side. All on the World bus."
 }

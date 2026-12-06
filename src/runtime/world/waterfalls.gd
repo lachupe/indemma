@@ -687,12 +687,15 @@ func ground_y(window: MapWindow, field: GroundField, id: String, point: Vector3)
 		return NAN
 	return window.to_local(Vector3(world.x, float(found["ground_y"]), world.z)).y
 
-## A fall's node: its sheet, and its spray when `spray`.
 func draw_fall(window: MapWindow, fall: Dictionary, spray: bool) -> Node3D:
 	var node := Node3D.new()
 	node.name = "Fall"
 	add_child(node)
-	# A fall of the reaches (a hand's opening behind it: measure()): WaterReaches draws its curtain and its crash, this node the opening.
+	var sound := Node3D.new()
+	sound.name = "Sound"
+	sound.position = face_point(fall)
+	sound.add_to_group(SoundMarks.WATERFALL)
+	node.add_child(sound)
 	var own: bool = not bool(fall.get("reaches", false))
 	if own:
 		var sheet := MeshInstance3D.new()
