@@ -3896,9 +3896,9 @@
   },
   {
    "id": "frame.vacated_cell",
-   "sees": "what stands at a cell of a frame (the world or a space) that a room left on MMapper's grid: a closed building only where the room was taken into a frame of its own (an instance) in a town; the frame's open ground where the frame itself draws the room elsewhere (moved, or a miniature's realised into it)",
+   "sees": "what stands at a cell of a frame (the world or a space) that a room left on MMapper's grid: in a town, a closed building where the room was taken into a frame of its own (an instance) or where it is a building's room (INDOORS) its own frame draws elsewhere (ADR 0281: the Game Room's cell west of the Prancing Pony); the frame's open ground where a street or open room was moved within its frame (Tharbad, FIX.565) and anywhere outside a town",
    "stage": "shared rule",
-   "owner": "src/shared/map/space_nesting.gd:left_for_another_frame",
+   "owner": "src/shared/map/space_nesting.gd:holes",
    "record": "",
    "readers": [
     "src/shared/map/space_nesting.gd",
@@ -3913,8 +3913,8 @@
     "tests/moved_room_no_trace_smoke.gd",
     "tests/rules_build_smoke.gd"
    ],
-   "drawn_check": "tests/local_spaces_smoke.gd (every closed building the window stands in Bree's street is on a hole of its frame; every hole of every frame is a cell a room drawn in another frame left)",
-   "ticket": "FIX.565 (ADR 0187 extended from the world to every frame)",
+   "drawn_check": "tests/local_spaces_smoke.gd (every closed building the window stands in Bree's street is on a hole of its frame; every hole of every frame is a cell a room drawn in another frame left, or a building's room its frame moved)",
+   "ticket": "FIX.565 (ADR 0187 extended from the world to every frame); FIX.962 (ADR 0281: a building's vacated town cell is a house)",
    "state": "settled"
   },
   {

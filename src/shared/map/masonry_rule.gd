@@ -134,6 +134,9 @@ const BUILDER: String = "builder"
 static func _has(key: String, text: String) -> bool:
 	return WordLists.rx(key).search(text) != null
 
+static func indoor_cave(name: String, description: String) -> bool:
+	return _has("masonry_rule.INDOOR_CAVE", name) and not _has("smial.HOME_WORDS", name + " " + description)
+
 ## Who draws the room of `answer` (of()'s) and in what form: {"drawer": SHELL or BUILDER, "finish": "natural" | "rough" | "finished" | ""}.
 ## `terrain` MMapper's, `name` and `description` its words, `under_rock` whether its sky is the rock's (RoomSky "underground"), `kit` its
 ## walls' kit ("" for none) and `family` their family (natural or worked), as its sides wear them (KitFace.room_kit(), KitFace.of()).
@@ -145,9 +148,7 @@ static func drawer(answer: Dictionary, terrain: String, name: String, descriptio
 	if wet(terrain):
 		if not under_rock and not _has("masonry_rule.INDOOR_CAVE", name):
 			return built
-	# Only rooms under the rock; an indoor room with no kit is a cave only where its name says so (the Prancing Pony, a hobbit's kitchen
-	# are not rock).
-	elif not cave_terrain(terrain) or (terrain == "INDOORS" and kit.is_empty() and not _has("masonry_rule.INDOOR_CAVE", name)):
+	elif not cave_terrain(terrain) or (terrain == "INDOORS" and kit.is_empty() and not indoor_cave(name, description)):
 		return built
 	var finish: String = ""
 	if kit.is_empty():

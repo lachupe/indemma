@@ -62,6 +62,10 @@ func drawn(kit: String, terrain: String, name: String, sky: String = "undergroun
 func check_drawer() -> void:
 	check(drawn("", "INDOORS", "Prancing Pony Inn") == "built", "A kitless indoor room is not rock by itself (the Prancing Pony)")
 	check(drawn("", "INDOORS", "A Damp and Murky Tunnel") == "natural", "A kitless indoor room is rock where its name says cave")
+	check(drawn("", "INDOORS", "Cosy Hobbit Hole", "open") == "built", "A hobbit hole is a home, not rock (FIX.962, 117697)")
+	check(drawn("", "INDOORS", "A Hillside Burrow", "open", false, "worked", "Halfway formed as a hobbit hole, with planks and timber.") == "built",
+		"A burrow its words call a hobbit hole is a home, not rock (FIX.962, 117692)")
+	check(drawn("", "INDOORS", "A Rabbit Burrow") == "natural", "A burrow nobody's words make a hobbit's home stays rock")
 	check(drawn("", "CAVERN", "Kitchen") == "natural", "MUME's own word for the place wins: a kitless cavern is rock")
 	check(drawn("", "TUNNEL", "A Crudely Carved Passage") == "rough", "Dug by hands: rough")
 	check(drawn("", "TUNNEL", "Durin's Way") == "finished", "A people's named road through the rock: finished")

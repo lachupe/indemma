@@ -407,19 +407,17 @@ func check_real_layout(layout: MapLayout) -> void:
 		and layout.frame_of("117647") == space_holding(layout, "mume:5449420")
 		and layout.rect_of("117647").get_center() == layout.rect_of("117644").get_center(),
 		"Elostirion is still an instance, its rooms in its own frame; the tower at Bree's East Gate stands in Bree, its top over its base")
-	# A hole drawn as a building in a frame is a cell a room left for a frame of its own (an instance), never one a room the frame
-	# itself draws elsewhere left -- moved within it, or a miniature's realised into it (ADR 0187, FIX.565): the Pony's Game Room,
-	# realised in Bree's frame, leaves Bree's ground at its old cell.
 	var traces: Array[String] = []
 	for frame: StringName in [MapLayout.WORLD] + layout.frames.spaces.keys():
 		var left: Dictionary[Vector3i, bool] = {}
 		for room: String in layout.rooms:
-			if layout.frame_of(room) != frame:
+			if layout.frame_of(room) != frame or SpaceNesting.building_moved_within(layout, frame, room):
 				left[layout.mmapper_cell(room)] = true
 		for cell: Vector3i in SpaceNesting.holes(layout, frame):
 			if not left.has(cell):
 				traces.append("%s %s" % [frame, cell])
-	check(traces.is_empty(), "Every hole of every frame is a cell a room drawn in another frame left: %s" % [traces.slice(0, 10)])
+	check(traces.is_empty(), "Every hole of every frame is a cell a room drawn in another frame left, or a building's room its frame moved (ADR 0281): %s"
+		% [traces.slice(0, 10)])
 
 ## White Square (a hand's, in the fixture HAND: space:mume:2944614), its footprint a hand placed east
 ## of its door room, the Path Surrounded by Trees (2420). Measured from the door room's rectangle
@@ -928,8 +926,6 @@ func real_crossings() -> void:
 		check(RectIndex.pick(app.layout, window.active_frame, hit, window.origin, app.body_view.current) == "117611", "A click on the Pony's common room picks it")
 	else:
 		check(false, "The Pony's common room is built in the street")
-	# A closed building stands only on a hole of the frame drawn (SpaceNesting.holes(); FIX.565: the Game Room, realised in Bree,
-	# leaves Bree's ground at its old cell, no box).
 	var stray_masses: Array = window.masses.keys().filter(func(cell: Vector3i) -> bool: return not SpaceNesting.holes(app.layout, window.active_frame).has(cell))
 	check(stray_masses.is_empty(), "Every closed building in the street stands on a hole of its frame: %s" % [stray_masses])
 
