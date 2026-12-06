@@ -256,7 +256,7 @@ func note_rise(part: String) -> void:
 			continue
 		for kind: Dictionary in warm.kinds_of(piece):
 			var id: String = ShaderWarmup.kind_id(kind)
-			var words: String = "%s %s" % [piece.name, id.get_file() if id.begins_with("res://") else id.left(60)]
+			var words: String = id.get_file() if id.begins_with("res://") else id.left(60)
 			if not _held_ids.has(id):
 				if unheld_words.size() < RISE_NAMED and not unheld_words.has(words):
 					unheld_words.append(words)
