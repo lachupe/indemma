@@ -19,7 +19,7 @@ sys.path[:0] = [ROOT]
 from bake import manifest, transform_edges  # noqa: E402
 
 MAP = os.path.join(ROOT, "tests", "fixtures", "ground_map")
-GIVEN = {"data/world/people.json"}
+GIVEN = {"data/world/people.json", "data/world/people.var"}
 ENGINE_CACHE = ".godot/"
 
 

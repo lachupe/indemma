@@ -378,25 +378,24 @@ def front_stair_boxes(world_dir):
 # --- the cave shell ---------------------------------------------------------------------------------------------------------------------
 
 def shell_spots(doc, rooms, hidden):
-    """{(room, direction): anchor} the cave shell cuts and seats, of the ends of `rooms` (its frame's shell rooms): the ways its rock's rule
-    placed (`shell_rule`: cut, seated) and the front stairs (`keep_spot`, `fixed`: cut where they stand, never moved; the hollow opens round
-    them, field.StoreyField), and any other way up of a shell room drawn here (`seat_only`: seated in the hollow, nothing
-    cut; a way over the ground and an arrow alone are not). `hidden` the (room, direction) of hidden ways: their opening is not cut."""
+    """{(room, direction): anchor} of every way up or down of `rooms` (its frame's shell rooms) the shell draws round: the ways its rock's
+    rule placed (`shell_rule`: cut, seated), the front stairs (`keep_spot`, `fixed`: cut where they stand, never moved; the hollow
+    opens round them, field.StoreyField) and every other (`seat_only`: a way up seated in the hollow, nothing cut). Each keeps rock
+    off its footprint and its arrow; a way over the ground, an arrow alone and a spiral's steps are not ways here. `hidden` the (room,
+    direction) of hidden ways: their opening is not cut. A way down `linked` stands under the way up it is seen from (RoomWays.linked())."""
     out = {}
     for k in rooms:
         for d, end in (doc["ends"].get(k) or {}).items():
-            fixed = bool(end.get("keep_spot"))
-            shelled = bool(end.get("shell_rule")) or fixed
-            if end.get("ground") or end.get("arrow") or end.get("spiral") or not (shelled or d == "up"):     # a spiral's steps are its way
+            if end.get("ground") or end.get("arrow") or end.get("spiral"):
                 continue
             a = anchor_of(end)
             a["hidden"] = (k, d) in hidden
-            a["linked"] = bool(end.get("shell_linked"))
-            a["seat_only"] = not shelled
+            a["linked"] = bool(end.get("shell_linked")) or end.get("placed_by") == "linked"
+            a["seat_only"] = not (end.get("shell_rule") or end.get("keep_spot"))
             a["far"] = end.get("far", "")
-            a["fixed"] = a["seated"] = fixed
+            a["fixed"] = a["seated"] = bool(end.get("keep_spot"))
             if (end.get("support") or {}).get("normal"):
-                a["support"] = dict(end["support"])       # FIX.795 step 4: what a climbed way leans on (ways.seat_ups() keeps it there)
+                a["support"] = dict(end["support"])
             out[(k, d)] = a
     return out
 

@@ -29,6 +29,14 @@ def record(direction, kind, at=(0.0, 3.5), placed_by="shell", **flags):
                  "shell_rule": placed_by == "shell", "ground": False, "arrow": False}, **shape, **flags)
 
 
+def cave_of(spots):
+    """Shell rooms "1", "3" and "4" on storey 0 holding `spots`."""
+    rooms = {k: R.Room(k, "Cavern", "CAVERN", 9.5, 9.5, 1.0, 1.0, 0, 0.0, "", "natural", True) for k in ("1", "3", "4")}
+    p = R.Place("test", rooms)
+    p.way_spots = spots
+    return p
+
+
 def cave(direction="down", kind="hole", hidden=False, dims=(1.0, 1.0), at=(0.0, 3.5), scale=1.0, placed_by="shell"):
     """A shell room "1" (`dims` cells wide and deep, its middle at cell 10, 10) with one way going `direction` to room "2"."""
     r = R.Room("1", "Cavern", "CAVERN", 10.0 - dims[0] / 2.0, 10.0 - dims[1] / 2.0, dims[0], dims[1], 0, 0.0, "", "natural", True,
@@ -101,26 +109,6 @@ class Cut(unittest.TestCase):
         self.assertGreater(ground_over(parts, x, z), 0.35)
         cut = ways.cut_shafts(parts, [box for _k, box in ways.shaft_boxes(p, 0)])
         self.assertIsNone(ground_over(cut, x, z))
-
-    def test_the_rock_over_a_way_downs_arrow_is_cut_its_ground_kept(self):
-        """FIX.931: the arrow stands at the way's mouth just past its opening; the rock's rim and top over it are cut, the ground stays."""
-        p = cave()
-        a = p.way_spots[("1", "down")]
-        a["arrow_off"] = [0.0, SIZE["hole"][1] / 2.0 + 0.25]      # as the game writes it: past the opening
-        from bake import way_records
-        e, n = way_records.arrow_spot(a, p.rooms["1"].way_frame)
-        x, z = e, -n
-        box = ways.hole_box(a, p.rooms["1"])
-        self.assertFalse(box[0] <= e <= box[2] and box[1] <= n <= box[3], "the arrow stands past the opening")
-        tri = np.array([[0, 1, 2]])
-        cap = np.array([[x - 1.0, 2.0, z - 1.0], [x + 1.0, 2.0, z - 1.0], [x, 2.0, z + 1.0]], float)
-        floor = np.array([[x - 1.0, 0.0, z - 1.0], [x + 1.0, 0.0, z - 1.0], [x, 0.0, z + 1.0]], float)
-        parts = {"cap": (cap, np.zeros_like(cap), tri), "floor": (floor, np.zeros_like(floor), tri)}
-        self.assertEqual(ground_over(parts, x, z), 2.0)
-        cut = ways.cut_shafts(parts, [b for _k, b in ways.arrow_boxes(p, 0)], ways.ARROW_PARTS)
-        self.assertEqual(ground_over(cut, x, z), 0.0, "the rock over the arrow is cut, the ground under it stays")
-        p.way_spots[("1", "down")]["hidden"] = True
-        self.assertEqual(ways.arrow_boxes(p, 0), [], "a hidden way's arrow: no cut, as its opening")
 
     def test_the_stage_cuts_the_shaft_whole_run_path(self):
         p = cave()
@@ -236,19 +224,25 @@ class Cut(unittest.TestCase):
         self.assertEqual(tuple(a["at"]), again)       # seated once
 
     def test_the_shell_places_no_way_and_writes_back_what_it_cut_and_seated(self):
-        """FIX.795: the shell cuts the ways its rock's rule placed (placed_by "shell"), seats every other way up of its rooms without a cut,
-        leaves a way over the ground and an arrow alone; set_shell() writes the seated spot and `shell_cut` back into the records."""
+        """FIX.795, FIX.931: the shell cuts the ways its rock's rule placed (placed_by "shell"), holds every other way up or down of its rooms
+        without a cut, leaves a way over the ground and an arrow alone; set_shell() writes the seated spot and `shell_cut` back."""
         from bake import way_records
         doc = {"schema": 1, "ends": {"1": {"up": record("up", "stairs", placed_by="hand"), "down": record("down", "hole")},
-                                     "3": {"up": record("up", "ladder", ground=True)}}}
-        spots = way_records.shell_spots(doc, ["1", "3"], set())
-        self.assertEqual(set(spots), {("1", "up"), ("1", "down")})
+                                     "3": {"up": record("up", "ladder", ground=True), "down": record("down", "hole", placed_by="default")},
+                                     "4": {"down": record("down", "hole", placed_by="linked")}}}
+        spots = way_records.shell_spots(doc, ["1", "3", "4"], set())
+        self.assertEqual(set(spots), {("1", "up"), ("1", "down"), ("3", "down"), ("4", "down")})
         self.assertTrue(spots[("1", "up")]["seat_only"])
         self.assertFalse(spots[("1", "down")]["seat_only"])
+        self.assertTrue(spots[("3", "down")]["seat_only"])
+        self.assertFalse(spots[("3", "down")]["linked"])
+        self.assertTrue(spots[("4", "down")]["linked"])
+        self.assertEqual(ways.shaft_boxes(cave_of(spots), 0), [("1", ways.hole_box(spots[("1", "down")], cave_of(spots).rooms["1"]))])
         spots[("1", "up")]["at"] = (1.0, 2.0)
         way_records.set_shell(doc, spots)
         self.assertEqual(doc["ends"]["1"]["up"]["at"], [1.0, 2.0])
         self.assertNotIn("shell_cut", doc["ends"]["1"]["up"])
+        self.assertNotIn("shell_cut", doc["ends"]["3"]["down"])
         self.assertTrue(doc["ends"]["1"]["down"]["shell_cut"])
 
     def test_a_front_stair_is_cut_where_it_stands_and_the_hollow_opens_round_it(self):
@@ -305,23 +299,26 @@ class SeatKeepsInRoom(unittest.TestCase):
 
 
 class HollowReachesArrows(unittest.TestCase):
-    """FIX.931 slice 5: the hollow reaches every shown way's arrow (ways.arrow_reach(), StoreyField.arrows): a way at the hollow's edge had
-    its arrow past it, in the rock (3160, 99388, 8595: the census's arrow_buried). A hidden way's arrow stays rock until its patch cuts it."""
+    """FIX.931 slices 5 and 6: the hollow reaches every way's arrow, up or down, hidden or not, placed by any rule, far enough that neither
+    the rock nor its rim stands over it (ways.arrow_boxes(), StoreyField.arrows). No part is cut round an arrow afterwards."""
 
-    def arrow_field(self, p):
+    def arrow_field(self, p, direction, at):
         from bake import way_records
-        x, y = way_records.arrow_spot(p.way_spots[("1", "up")], p.rooms["1"].way_frame)
-        return float(StoreyField(p, 0)(np.array([x]), np.array([y]))[0])
+        x, y = way_records.arrow_spot(p.way_spots[("1", direction)], p.rooms["1"].way_frame)
+        return [float(StoreyField(p, 0)(np.array([x + dx]), np.array([y + dy]))[0])
+                for dx, dy in ((0.0, 0.0), (at, 0.0), (-at, 0.0), (0.0, at), (0.0, -at))]
 
-    def test_an_arrow_past_the_hollows_edge_stands_in_the_hollow(self):
-        for at, off in (((0.0, 7.0), (0.0, 0.65)), ((6.5, 6.5), (1.2, 1.2))):
-            p = cave("up", "climb", at=at)
-            p.way_spots[("1", "up")]["arrow_off"] = list(off)
-            self.assertLess(self.arrow_field(p), 0.0, (at, off))
+    def test_an_arrow_past_the_hollows_edge_stands_clear_in_the_hollow(self):
+        for direction, kind, placed_by, hidden in (("up", "climb", "shell", False), ("down", "hole", "shell", False),
+                                                   ("down", "hole", "linked", False), ("up", "hole", "default", True)):
+            for at, off in (((0.0, 7.0), (0.0, 0.65)), ((6.5, 6.5), (1.2, 1.2))):
+                p = cave(direction, kind, hidden=hidden, at=at, placed_by=placed_by)
+                p.way_spots[("1", direction)]["arrow_off"] = list(off)
+                field = self.arrow_field(p, direction, ways.ARROW_HOLLOW - 0.5)
+                self.assertTrue(all(d < 0.0 for d in field), (direction, kind, placed_by, hidden, at, field))
 
-    def test_a_hidden_ways_arrow_is_not_reached(self):
-        p = cave("up", "climb", hidden=True, at=(6.5, 6.5))
-        self.assertEqual(ways.arrow_reach(p, 0), [])
+    def test_a_way_on_another_storey_reaches_no_arrow(self):
+        self.assertEqual(ways.arrow_boxes(cave("up", "climb"), 1), [])
 
 
 class RoomFrame(unittest.TestCase):

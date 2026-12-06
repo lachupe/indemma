@@ -1,3 +1,7 @@
+---
+status: current
+checked: 2026-12-06
+---
 # The map seed
 
 The map is our own text in git, `data/map/`, the one source of truth for the rooms and their exits (ADR 0265). MMapper's export is

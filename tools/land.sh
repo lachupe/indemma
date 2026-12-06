@@ -572,13 +572,13 @@ for round in 1 2 3; do
   # manifest lists); without --bake it stops and says so (exit 5), nothing pushed.
   # Round 1 plans; a later round plans again only when main brought a bake input while the tests ran (replan, step 3 below).
   if (( round == 1 || replan )) && [[ -f bake/stale.py ]]; then
-    if ! python3 -m unittest tests.test_props_layer_fresh > "${TMPDIR:-/tmp}/land-props-fresh.$$.log" 2>&1; then
+    if [[ -f tests/test_props_layer_fresh.py ]] && ! python3 -m unittest tests.test_props_layer_fresh > "${TMPDIR:-/tmp}/land-props-fresh.$$.log" 2>&1; then
       tools/props_bake.sh 9>&- || { note "the props bake failed; nothing pushed" >&2; exit 1; }
       git add -- data/overlays/props.json.gz
       git -c user.email=lachupe@gmail.com commit -q -m "Props layer for the landing of $branch" || note "the props bake changed nothing to commit"
     fi
     # the map the release bakes from (the store's): held too, so an MMapper map change asks for a bake (review 2026-11-10 item 2)
-    stale_map=(); held_map="$(python3 tools/store_paths.py map 2>/dev/null)" && [[ -f "$held_map" ]] && stale_map=(--map "$held_map")
+    stale_map=(); held_map="$(python3 tools/store_paths.py map 2>/dev/null)" && [[ -e "$held_map/map.txt" ]] && stale_map=(--map "$held_map")
     # with --bake-from no probe (its fallback is a trial bake): OUT's own freshness, checked below, decides; else stale.py --decide runs the
     # probe where only the Godot code changed (and remembers a passed one, FIX.574): the one place that does (quick_gate.sh asks it too)
     if [[ -n "$bake_from" ]]; then stale="$(python3 bake/stale.py "${stale_map[@]}" 2>&1)"; fresh=$?

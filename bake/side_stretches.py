@@ -602,18 +602,15 @@ def wall_over(world, lines, e):
     return ""
 
 
-def seat(walls, word=None):
-    """FIX.907 (Fable, 2026-12-04; fact face.wall): the one face of a way with a leaf the leaf hangs on, its seat. `walls` {"a"|"b": face.wall
-    of that face ("kit" | "course:<kind>" | "model:<space>" | "land" | "none")}, `word` the door's own face word (the edge's door `face`). The
-    first that applies: (1) the face a miniature, an instance or a way walked through owns (`model:`: the model's doorway is the frame; the user:
-    "the miniatore or instance should always take ownership"); (2) the one face whose side closes (a wall, a course, the land); (3) the door's
-    word; (4) face a. Pure: side_pieces.face_walls() asks it for every leaf way."""
+def seat(walls, word=None, owner=None):
     faces = [f for f in ("a", "b") if f in walls]
     if not faces:
         return "a"
     for f in faces:
         if str(walls[f]).startswith("model:"):
             return f
+    if owner in faces:
+        return owner
     closed = [f for f in faces if walls[f] != "none"]
     if len(closed) == 1:
         return closed[0]

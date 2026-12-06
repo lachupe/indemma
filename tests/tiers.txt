@@ -786,3 +786,4 @@ world_pack_twins_smoke fast
 effect_events_smoke fast
 exit_rule_smoke fast
 figure_stage_smoke fast
+front_stairs_smoke map
