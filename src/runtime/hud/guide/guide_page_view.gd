@@ -138,7 +138,8 @@ func _init() -> void:
 	setting_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(setting_box)
 	where_line = HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
-	HudStyle.window_button(close_button, "Close", &"", func() -> void: close_pressed.emit())
+	HudStyle.close_button(close_button)
+	close_button.pressed.connect(func() -> void: close_pressed.emit())
 	HudStyle.window_button(back_button, "‹ Back", &"", func() -> void: back_pressed.emit())
 	HudStyle.window_button(next_button, "Next ›", &"primary", func() -> void: next_pressed.emit())
 	HudStyle.window_button(not_now_button, "Not now", &"", func() -> void: answered.emit(false))
@@ -151,6 +152,11 @@ func _init() -> void:
 	dots.picked.connect(func(index: int) -> void: dot_pressed.emit(index))
 	content.add_child(dots)
 	resized.connect(_layout)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(where_line) and where_line.get_parent() == null:
+		where_line.free()
 
 
 func show_page(model: Dictionary, fade: bool = false) -> void:

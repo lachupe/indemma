@@ -137,11 +137,11 @@ func walk_rules(registry: MenuRegistry) -> void:
 	await settle()
 	check(guide.walking() and guide.current() == guide.book.ids()[0], "a first start walks, from the first page")
 	check(guide.view.is_visible_in_tree() and guide.view.get_parent() == backdrop, "the guide stands on the logo screen")
-	guide._unhandled_key_input(key(KEY_ENTER))
+	guide.press_key(key(KEY_ENTER))
 	check(guide.current() == guide.book.ids()[1], "Enter is Next")
-	guide._unhandled_key_input(key(KEY_RIGHT))
+	guide.press_key(key(KEY_RIGHT))
 	check(guide.current() == guide.book.ids()[2], "the right arrow is Next")
-	guide._unhandled_key_input(key(KEY_LEFT))
+	guide.press_key(key(KEY_LEFT))
 	check(guide.current() == guide.book.ids()[1], "the left arrow is Back")
 	check(guide.page == guide.book.ids()[1], "the page reached is kept")
 	var resumed: Guide = make_guide(registry)
@@ -166,7 +166,7 @@ func walk_rules(registry: MenuRegistry) -> void:
 		and not view.not_now_button.has_focus() and not view.join_button.has_focus(), "neither answer is focused")
 	check(not view.back_button.is_visible_in_tree() and not view.next_button.is_visible_in_tree(), "no Back or Next skips the question")
 	for pressed: Key in [KEY_ENTER, KEY_KP_ENTER, KEY_RIGHT, KEY_LEFT]:
-		guide._unhandled_key_input(key(pressed))
+		guide.press_key(key(pressed))
 	guide.next()
 	guide.back()
 	check(guide.current() == question and answered.is_empty(), "Enter, the arrows, Next and Back do nothing on the question")
@@ -182,7 +182,7 @@ func walk_rules(registry: MenuRegistry) -> void:
 	check(later.mode == Guide.SLIDES, "a later start shows the slide show")
 	for at: int in range(later.order.size()):
 		later.at = at
-		later._show()
+		later.show_at_page()
 		await settle(2)
 		check(not later.view.setting_box.get_children().any(func(node: Node) -> bool: return node is BaseButton),
 			"the slide show offers no setting (%s)" % later.current())
@@ -223,5 +223,5 @@ func opens_from_menu(registry: MenuRegistry) -> void:
 	check(guide.mode == Guide.MENU and guide.view.is_visible_in_tree(), "Game › Guide… opens the walk's form")
 	check(guide.order == guide.book.slides(), "with every page but the question")
 	check(guide.view.dots.clickable, "any page reachable from the dots")
-	guide._unhandled_key_input(key(KEY_ESCAPE))
+	guide.press_key(key(KEY_ESCAPE))
 	check(guide.mode == &"", "Escape closes it")

@@ -102,7 +102,7 @@ func begin_walk(backdrop: LogoScreen) -> void:
 	at = maxi(0, order.find(page))
 	_seat(backdrop, false)
 	mode = WALK
-	_show()
+	show_at_page()
 
 
 func show_slides(backdrop: LogoScreen) -> void:
@@ -113,7 +113,7 @@ func show_slides(backdrop: LogoScreen) -> void:
 	_seat(backdrop, true)
 	mode = SLIDES
 	_left = SLIDE_SECONDS
-	_show(true)
+	show_at_page(true)
 
 
 func open_menu() -> void:
@@ -132,7 +132,7 @@ func open_menu() -> void:
 	at = 0
 	_seat(_menu_ground, false)
 	mode = MENU
-	_show()
+	show_at_page()
 
 
 func close() -> void:
@@ -159,7 +159,7 @@ func next() -> void:
 		return
 	at += 1
 	_reached()
-	_show()
+	show_at_page()
 
 
 func back() -> void:
@@ -170,14 +170,14 @@ func back() -> void:
 		return
 	at -= 1
 	_reached()
-	_show()
+	show_at_page()
 
 
 func go_to(index: int) -> void:
 	if mode != MENU or index < 0 or index >= order.size():
 		return
 	at = index
-	_show()
+	show_at_page()
 
 
 func choose(index: int) -> void:
@@ -197,7 +197,7 @@ func answer(join: bool) -> void:
 		return
 	at += 1
 	_reached()
-	_show()
+	show_at_page()
 
 
 func finish_walk() -> void:
@@ -228,7 +228,7 @@ func _reached() -> void:
 func _flip(steps: int) -> void:
 	at = posmod(at + steps, order.size())
 	_left = SLIDE_SECONDS
-	_show(true)
+	show_at_page(true)
 
 
 func _save() -> void:
@@ -257,7 +257,7 @@ func _seat(backdrop: Control, compact: bool) -> void:
 	view.offset_bottom = 0.0
 
 
-func _show(fade: bool = false) -> void:
+func show_at_page(fade: bool = false) -> void:
 	var id: String = current()
 	var row: Dictionary = book.page(id)
 	seen[id] = int(seen.get(id, 0)) + 1
@@ -309,6 +309,12 @@ func _texture(path: String) -> Texture2D:
 
 
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"hud.guide")
+	process_frame_work(delta)
+	FrameBudget.end(&"hud.guide")
+
+
+func process_frame_work(delta: float) -> void:
 	if mode != SLIDES or _paused or not view.is_visible_in_tree():
 		return
 	_left -= delta
@@ -317,13 +323,18 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if press_key(event):
+		get_viewport().set_input_as_handled()
+
+
+func press_key(event: InputEvent) -> bool:
 	if mode == &"" or not view.is_visible_in_tree() or not event is InputEventKey or not event.is_pressed():
-		return
+		return false
 	var key: Key = (event as InputEventKey).keycode
 	match key:
 		KEY_ENTER, KEY_KP_ENTER:
 			if mode == SLIDES:
-				return
+				return false
 			if not _on_question():
 				next()
 		KEY_RIGHT:
@@ -332,8 +343,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			back()
 		KEY_ESCAPE:
 			if mode != MENU:
-				return
+				return false
 			close()
 		_:
-			return
-	get_viewport().set_input_as_handled()
+			return false
+	return true

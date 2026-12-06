@@ -42,7 +42,7 @@ func _run() -> void:
 			printerr("guide_pictures: no page %s in the walk" % id)
 			continue
 		guide.at = at
-		guide._show()
+		guide.show_at_page()
 		await _save(out.path_join("%02d-%s.png" % [at + 1, id]))
 	if "--slides" in OS.get_cmdline_user_args():
 		guide.finish_walk()

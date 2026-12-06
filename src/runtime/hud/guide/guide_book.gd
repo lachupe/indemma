@@ -12,8 +12,7 @@ var problems: PackedStringArray = []
 
 static func read(path: String = PATH) -> GuideBook:
 	var book := GuideBook.new()
-	var text: String = FileAccess.get_file_as_string(path)
-	var parsed: Variant = JSON.parse_string(text)
+	var parsed: Variant = JsonFile.read(path)
 	if not parsed is Dictionary:
 		book.problems.append("%s: not a JSON object" % path)
 		return book
