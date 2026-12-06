@@ -1,0 +1,48 @@
+---
+id: "FIX.968"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.968 — Map tier: six reds new since v0.0.1 (kraken pin, geo_tool keys, eagle width, portal on water, sea floor waves, stacked ways)
+## Goal and scope
+
+The map tier on main f48e2e08aa (2026-12-06, 149 of 165, record in storage/gate-results/main/f48e2e08aa*.json, log
+storage/tmp/indemma-gate-1824645/main-map.log) has eight reds that were green at v0.0.1 (976cdc6f7). Two of them
+(discovery, ground_build: SCRIPT ERROR 'landmarks') were test drift after PERF.54 and are fixed on
+fix/tests-landmarks-key. The six here are open; each first needs to be read as a game fault or a test that drifted
+(drifted tests are deleted or brought to today, never bent):
+
+1. animation_smoke: "the kraken is pinned to the Tripo kraken" fails; the record found is a hand clip map dated
+   2026-10-06, and the floats/crawls and lashes/slams checks see nothing.
+2. geo_tool_smoke: "query room has every key of the design" (area, at, chain, elevation, exits, frame, ids, kept, key,
+   mmapper_cell, name, scale, size, spaces_entered, stale, why): some are missing.
+3. notables_smoke: "a great eagle is not drawn as wide as a room": its width ratio reads 1.00.
+4. rules_build_smoke: "No portal model stands on water": space:hidden-islet (Hidden Islet).
+5. sea_colour_smoke: "a room of the sea's see-through floor reads the same calm waves" fails.
+6. way_placement_smoke: "Every stacked pair's two ends stand at one point": 13 of 792 apart (106309/106307,
+   106513/106512, 111727/111728, 112181/112174, 112193/112178, 112332/112333, 116245/38945, ...); may join FIX.795.
+
+## Acceptance
+
+- Each of the six is green on main's map tier, or its test is removed or rewritten as outdated with the reason here.
+
+## Validation
+
+quick_gate.sh with each test named (map tier); one full map tier record on main afterwards.
+
+## Decisions and evidence
+
+None yet. The eight reds already red at v0.0.1 (chasm, entrances, float, ground_edges, height_invariants,
+sloping_runs, terrain, ways_ends) are not part of this ticket.
+
+## Handoff / resume
+
+Updated: 2026-12-06 21:50 CET
+Commit: none
+Implemented: nothing
+Validation: none
