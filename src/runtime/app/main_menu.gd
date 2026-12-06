@@ -157,7 +157,7 @@ func build_menu() -> void:
 	# The room's exits, asked for each time the menu opens.
 	entries.add_provider(&"map.exits", "Minimap/Map", "Go through", func() -> Array: return exit_entries, 20)
 	# Discovery mode stays here as well as in Settings > Discovery, whose options (FEAT.9) took the hidden doors' switch.
-	entries.add_check(&"map.discovery", "Minimap/Map", "Discovery mode", discovery.toggle_discovery, discovery.discovery_enabled, 40)
+	entries.add_check(&"DiscoveryPolicy.of(map)", "Minimap/Map", "Discovery mode", discovery.toggle_discovery, discovery.discovery_enabled, 40)
 	# Developer: the author's and the tester's, a submenu of the game menu while Developer is on.
 	entries.add_check(&"developer.editor", "Developer", "Edit the overlay", document.toggle_editor, func() -> bool: return editor.enabled, 10, "#dev editor")
 	entries.add_submenu("Developer", "Overlay", 20)

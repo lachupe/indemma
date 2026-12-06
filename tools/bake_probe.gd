@@ -86,8 +86,6 @@ func view(name: String, dir: String) -> void:
 	var ids: Array = window.views.keys()
 	ids.sort()
 	ids = ids.slice(0, int(HeadlessWorld.argument("rooms", "30")))
-		window.set_process(true)
-		return
 	var timer := RoomPhases.new()
 	window.room_phases = timer
 	var build: Array[float] = []

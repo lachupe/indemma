@@ -36,8 +36,8 @@ func _initialize() -> void:
 	var catalogue: MapCatalogue = loaded["catalogue"]
 	var overlay: MapOverlay = loaded["overlay"]
 	var layout: MapLayout = catalogue.layout
-	var buildings := MapBuildings.new()
-	buildings.configure(catalogue, overlay)
+	var buildings := BuildingIndex.new()
+	buildings.configure(catalogue)
 	var found: Array[Dictionary] = []
 	if not "--no-rooms" in arguments:
 		var ids: Array[String] = []

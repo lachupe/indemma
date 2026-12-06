@@ -85,7 +85,7 @@ func base_key(catalogue: MapCatalogue, record: Dictionary) -> String:
 
 static func base_key_for(catalogue: MapCatalogue, layout: MapLayout, record: Dictionary) -> String:
 	return "%d|%d|%d|%s|%s|%s" % [catalogue.get_instance_id(), layout.get_instance_id(), layout.version,
-		record.get("ground_version", "none") if record.has("kinds") else "none", catalogue.discovery.enabled, layout.paths_drawn]
+		record.get("ground_version", "none") if record.has("kinds") else "none", DiscoveryPolicy.of(catalogue).enabled, layout.paths_drawn]
 
 
 const GROUND_BASE: StringName = &"ground_base"
@@ -101,7 +101,7 @@ func request_base(table: GroundTable) -> bool:
 	if not is_same(catalogue.layout, table.layout) or ways._ground == null or not is_same(ways._ground.catalogue, catalogue) \
 			or not is_same(ways._ground.layout, catalogue.layout) or ways._ground_key != SecretWays.offsets_key_for(catalogue, catalogue.layout):
 		return false
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	if is_same(_base_table, table) and _base_enabled == policy.enabled and not _mask_base_key.is_empty():
 		return false
 	if _base_asked != null and is_same(_base_asked.table, table) and _base_asked.configured_at == policy.configured_at \
@@ -117,7 +117,7 @@ func request_base(table: GroundTable) -> bool:
 func base_input(catalogue: MapCatalogue, table: GroundTable, worker: bool = true) -> GroundRaster.BaseInput:
 	var started: int = Time.get_ticks_usec()
 	var layout: MapLayout = catalogue.layout
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var input := GroundRaster.BaseInput.new()
 	input.table = table
 	input.west = surface.west
@@ -173,7 +173,7 @@ func take_built(catalogue: MapCatalogue, record: Dictionary, ranks: Callable, wa
 	_built = {}
 	var input: GroundRaster.BaseInput = result["input"]
 	var layout: MapLayout = catalogue.layout
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	if not record.has("kinds") or not record.has("table") or not is_same(record["table"], input.table) \
 			or TypedRead.int_of(record, "table_version", -1) != TypedRead.int_of(record, "ground_version", -2) \
 			or input.catalogue_id != catalogue.get_instance_id() or input.layout_id != layout.get_instance_id() \

@@ -233,7 +233,7 @@ func take_room(id: String, relocate: bool = false, received_ms: int = -1) -> boo
 	# The profile's map progress: the body has stood here. See note_visit().
 	discovery.note_visit(id, from, walk)
 	# Out of the character's eyes the rooms seen change with every step.
-	if ports.body.first_person() and ports.map.catalogue().discovery.enabled:
+	if ports.body.first_person() and DiscoveryPolicy.of(ports.map.catalogue()).enabled:
 		discovery.queue_discovery_refresh()
 	return true
 
@@ -380,7 +380,7 @@ func step_target(from: String, direction: String) -> String:
 	if targets.size() == 1:
 		return targets[0]
 	var taken: String = BakedRooms.target(ports.map.catalogue(), from, direction)
-	if ports.map.catalogue().discovery.enabled:
+	if DiscoveryPolicy.of(ports.map.catalogue()).enabled:
 		# Only the rooms discovered are told apart, or counted: request_room() turns down the others.
 		var known: Array[String] = targets.filter(func(target: String) -> bool: return ports.map.catalogue().mapped(target))
 		if known.size() == 1 or (not known.is_empty() and not taken in known):

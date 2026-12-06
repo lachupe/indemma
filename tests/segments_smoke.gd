@@ -126,7 +126,7 @@ func made_up(big: String, plain: String, joined: String) -> void:
 	var window := MapWindow.new()
 	window.catalogue = map
 	window.overlay = overlay
-	window.buildings.configure(map, overlay)
+	window.buildings.configure(map)
 	var views: Dictionary[String, MapRoomView] = {}
 	for id: String in [big, plain, joined]:
 		var view := MapRoomView.new()
@@ -186,7 +186,7 @@ func miniature_edges() -> void:
 	var window := MapWindow.new()
 	window.catalogue = map
 	window.overlay = overlay
-	window.buildings.configure(map, overlay)
+	window.buildings.configure(map)
 	var views: Dictionary[String, MapRoomView] = {}
 	for id: String in map.rooms:
 		if not map.drawn(id):

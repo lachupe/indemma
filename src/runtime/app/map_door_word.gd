@@ -13,7 +13,7 @@ extends RefCounted
 #                                 DoorState's, and wins over this: SessionController.door_word())
 #
 # A way with no door is `exit` too, MUME's own word for any door that is not hidden. Pure: the catalogue's
-# DiscoveryPolicy (catalogue.discovery) says whether the mode is on and what was found.
+# DiscoveryPolicy (DiscoveryPolicy.of(catalogue)) says whether the mode is on and what was found.
 #
 # tests/map_doors_smoke.gd
 
@@ -27,7 +27,7 @@ static func offered(catalogue: MapCatalogue, id: String, direction: String, door
 	var entry: Dictionary = catalogue.exits_of(id).get(direction, {})
 	if not "DOOR" in entry.get("flags", []):
 		return false
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	if policy == null or not policy.enabled or not BakedEdges.secret(catalogue, id, direction):
 		return true
 	return door_names == DiscoveryOptions.DOOR_NAMES_FOUND and policy.secret_found(id, direction)
@@ -36,7 +36,7 @@ static func offered(catalogue: MapCatalogue, id: String, direction: String, door
 static func word(catalogue: MapCatalogue, id: String, direction: String, door_names: String) -> String:
 	if not offered(catalogue, id, direction, door_names):
 		return ANY_DOOR
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	if policy != null and policy.enabled and door_names == DiscoveryOptions.DOOR_NAMES_NEVER:
 		return ANY_DOOR
 	var name: String = BakedRooms.door_name(catalogue, id, direction).to_lower()

@@ -60,6 +60,6 @@ static func shown(row: GroundPath, enabled: bool, visited: Dictionary, secrets: 
 	if not visited.has(row.from) or not visited.has(row.to):
 		return false
 	for door: Array in row.doors:
-		if not (secrets.get(str(door[0]), {}) as Dictionary).has(str(door[1])):
+		if not TypedRead.dict(secrets, str(door[0])).has(str(door[1])):
 			return false
 	return true

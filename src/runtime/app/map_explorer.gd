@@ -10,7 +10,7 @@ var landmarks: LandmarkRegistry = LandmarkRegistry.new()
 var place_labels := PlaceLabelView.new()
 
 func space_shown(id: StringName) -> bool:
-	return catalogue.discovery.space_drawn(catalogue, id)
+	return DiscoveryPolicy.of(catalogue).space_drawn(catalogue, id)
 
 func place_of(cand: Dictionary) -> Vector3:
 	var stand: Vector2 = cand["stand"]
@@ -463,12 +463,12 @@ func update_room_details(away_first: bool = false) -> void:
 		return
 	var room: Dictionary = catalogue.rooms[body_view.current]
 	var shown_exits: Dictionary = catalogue.exits_of(body_view.current)
-	catalogue.discovery.found_doors_only = discovery.found_doors_only()
+	DiscoveryPolicy.of(catalogue).found_doors_only = discovery.found_doors_only()
 	var unfound: Dictionary = {}
-	if catalogue.discovery.enabled and not catalogue.discovery.found_doors_only:
+	if DiscoveryPolicy.of(catalogue).enabled and not DiscoveryPolicy.of(catalogue).found_doors_only:
 		shown_exits = shown_exits.duplicate()
 		for direction: String in room["exits"]:
-			if catalogue.discovery.secret_unknown(catalogue, body_view.current, direction):
+			if DiscoveryPolicy.of(catalogue).secret_unknown(catalogue, body_view.current, direction):
 				shown_exits[direction] = room["exits"][direction]
 				unfound[direction] = true
 	var exits: Array[Dictionary] = []
@@ -489,7 +489,7 @@ func update_room_details(away_first: bool = false) -> void:
 				else:
 					flash("That door has not been found. Travel through it in MUME to discover what is beyond.")])
 			continue
-		if not catalogue.discovery.exit_said(catalogue, body_view.current, direction):
+		if not DiscoveryPolicy.of(catalogue).exit_said(catalogue, body_view.current, direction):
 			continue
 		var targets: Array[String] = ExitRule.of_room(catalogue.rooms, body_view.current, direction)
 		var flags: PackedStringArray = ExitSigns.flag_words(catalogue, body_view.current, direction)
@@ -629,9 +629,9 @@ func update_status() -> void:
 	if catalogue == null or body_view.current.is_empty() or not catalogue.rooms.has(body_view.current):
 		hud.menu.set_status(contexts.ui.notice())
 		return
-	if catalogue.discovery.enabled:
+	if DiscoveryPolicy.of(catalogue).enabled:
 		hud.menu.set_status("%s · %d rooms discovered · %s" % [str(catalogue.rooms[body_view.current]["name"]) if catalogue.mapped(body_view.current)
-			else "Undiscovered", catalogue.discovery.visited.size(), contexts.ui.notice()])
+			else "Undiscovered", DiscoveryPolicy.of(catalogue).visited.size(), contexts.ui.notice()])
 		return
 	var room: Dictionary = catalogue.rooms[body_view.current]
 	hud.menu.set_status("%s · remote %s · local %s · %s · %d rooms · %d detailed, %d pending · %s" % [
@@ -677,7 +677,7 @@ func process_frame_work(delta: float) -> void:
 		world_terrain.set_area_amount(areas)
 		zones.frame(areas)
 		if catalogue != null:
-			place_labels.frame(camera_controller.far_share(), rig.camera, catalogue.mapped, space_shown, place_of, catalogue.discovery.map_revision)
+			place_labels.frame(camera_controller.far_share(), rig.camera, catalogue.mapped, space_shown, place_of, DiscoveryPolicy.of(catalogue).map_revision)
 	FrameBudget.end(&"explorer.areas")
 	FrameBudget.begin(&"explorer.pointer")
 	if input_controller._right_hold and (not first_person or camera_controller.look.looking or hud.map_large):

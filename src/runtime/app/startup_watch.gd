@@ -108,9 +108,9 @@ func finish_load(result: Dictionary) -> void:
 	var loaded_catalogue: MapCatalogue = result["catalogue"]
 	ports.map.set_catalogue(loaded_catalogue)
 	if ports.session.knowledge() != null: ports.session.knowledge().rekey(ports.map.catalogue())
-	ports.map.catalogue().discovery.configure(ports.map.catalogue(), ports.session.knowledge().data if ports.session.knowledge() != null else {}, discovery.discovery_enabled())
+	DiscoveryPolicy.of(ports.map.catalogue()).configure(ports.map.catalogue(), ports.session.knowledge().data if ports.session.knowledge() != null else {}, discovery.discovery_enabled())
 	zones.count_found(ports.map.catalogue(), ports.session.knowledge())
-	mob_panel.discovery_mode = ports.map.catalogue().discovery.enabled
+	mob_panel.discovery_mode = DiscoveryPolicy.of(ports.map.catalogue()).enabled
 	var loaded_overlay: MapOverlay = result["overlay"]
 	var loaded_map_path: String = result["map_path"]
 	var loaded_overlay_path: String = result["overlay_path"]
@@ -134,7 +134,8 @@ func finish_load(result: Dictionary) -> void:
 	if first.is_empty(): first = live
 	if first.is_empty(): first = discovery.latest_discovered()
 	if first.is_empty(): first = "1" if ports.map.catalogue().rooms.has("1") else ports.map.catalogue().rooms.keys()[0]
-	var ground_input := result.get("ground") as GroundInput
+	var ground_held: Object = result.get("ground")
+	var ground_input: GroundInput = ground_held as GroundInput
 	ports.map.window().horizon.take_ground(ground_input)
 	ports.map.window().configure(ports.map.catalogue(), ports.map.overlay(), first)
 	ports.map.window().maze_mist.lighting = ports.ui.lighting
@@ -142,7 +143,7 @@ func finish_load(result: Dictionary) -> void:
 	var loaded_surface: WorldSurfaceScript = result.get("surface")
 	ports.map.set_world_surface(loaded_surface)
 	var fitting: WorldSurfaceScript = ports.map.world_surface() if ports.map.world_surface() != null and ports.map.world_surface().fits(ports.map.catalogue()) else null
-	ports.map.terrain.take_pictures(result.get("land_pictures", {}))
+	ports.map.terrain.take_pictures(TypedRead.dict(result, "land_pictures"))
 	Prof.begin("terrain.configure")
 	ports.map.terrain.configure(fitting, ports.map.window(), [ports.map.window().horizon.material, ports.map.horizon_view.material])
 	Prof.end("terrain.configure")

@@ -65,7 +65,7 @@ var _next_for: Array = []
 func begin(catalogue: MapCatalogue, body: String, steps_most: int, steps_least: int, rooms_most: int,
 		free: Dictionary[String, bool] = {}) -> void:
 	_catalogue = catalogue
-	var read_for: Array = [catalogue.get_instance_id(), catalogue.discovery.enabled, catalogue.discovery.map_revision]
+	var read_for: Array = [catalogue.get_instance_id(), DiscoveryPolicy.of(catalogue).enabled, DiscoveryPolicy.of(catalogue).map_revision]
 	if read_for != _next_for:
 		_next.clear()
 		_next_for = read_for

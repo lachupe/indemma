@@ -78,14 +78,14 @@ static func load(map_path: String, opts: Options = null) -> Loaded:
 		at = _begin(progress, "ground")
 		loaded.ground = opts.ground_prep.call(catalogue, loaded.layout, loaded.overlay)
 		var stats: Variant = loaded.ground.get("stats") if loaded.ground != null else null
-		var told: Dictionary = (stats as Dictionary).duplicate() if stats is Dictionary else {}
-		told["done"] = int(told.get("rooms", 0))
+		var told: Dictionary = TypedRead.dict_of(stats).duplicate()
+		told["done"] = TypedRead.int_of(told, "rooms")
 		_end(loaded, progress, "ground", "ground_ms", at, told)
 	elif progress != null:
 		progress.skip("ground", "not asked for")
 	if opts.edges_read.is_valid():
 		at = _begin(progress, "edges")
-		var edges_held: bool = bool(opts.edges_read.call(catalogue, loaded.layout, loaded.overlay))
+		var edges_held: bool = TypedRead.flag_of(opts.edges_read.call(catalogue, loaded.layout, loaded.overlay))
 		_end(loaded, progress, "edges", "edges_ms", at, {"note": "" if edges_held else "no baked edge table"})
 	if opts.land_prep.is_valid():
 		var made: Variant = opts.land_prep.call(catalogue, loaded.layout, loaded.overlay, surface)

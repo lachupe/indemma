@@ -60,8 +60,8 @@ func run() -> void:
 	var shard: PackedStringArray = HeadlessWorld.argument("shard", "0/1").split("/")
 	var part: int = int(shard[0])
 	var parts: int = maxi(int(shard[1]) if shard.size() > 1 else 1, 1)
-	var buildings := MapBuildings.new()
-	buildings.configure(catalogue, overlay)
+	var buildings := BuildingIndex.new()
+	buildings.configure(catalogue)
 	var rooms: Dictionary = {}
 	var room_ids: Dictionary = {}   # key -> the MMapper id it was built from (the first of its look-alikes)
 	var began: int = Time.get_ticks_msec()

@@ -60,8 +60,8 @@ static func sample(catalogue: MapCatalogue) -> Array[String]:
 
 ## Every sampled room built alone and signed (signature_of()), by id.
 static func collect(catalogue: MapCatalogue, overlay: MapOverlay, tree: SceneTree) -> Dictionary:
-	var buildings := MapBuildings.new()
-	buildings.configure(catalogue, overlay)
+	var buildings := BuildingIndex.new()
+	buildings.configure(catalogue)
 	var signatures: Dictionary = {}
 	for id: String in sample(catalogue):
 		if not catalogue.drawn(id):

@@ -22,7 +22,7 @@ var markers: Array[Dictionary] = []
 var mob_marks: Dictionary[String, PackedStringArray] = {}
 const MARK_REACH: float = 3.5
 var layout: MapLayout
-var discovery = null
+var discovery: RefCounted = null
 var maze: RefCounted = null
 
 const FINGERPRINT_LETTERS: Dictionary[String, String] = {"north": "N", "south": "S", "east": "E", "west": "W", "up": "U", "down": "D"}

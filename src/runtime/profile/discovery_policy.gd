@@ -1,6 +1,9 @@
 class_name DiscoveryPolicy
 extends RefCounted
 
+static func of(catalogue: MapCatalogue) -> DiscoveryPolicy:
+	return catalogue.discovery as DiscoveryPolicy if catalogue != null else null
+
 
 var enabled: bool = false
 signal secrets_changed(id: String, direction: String)

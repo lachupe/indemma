@@ -184,7 +184,7 @@ static func table_roads(table: GroundTable, hidden: bool = false, visited: Dicti
 		for row: int in range(table.ids.size()):
 			rows[table.ids[row]] = row
 	return func(id: String) -> Color:
-		var row: int = int(rows.get(id, -1))
+		var row: int = TypedRead.int_of(rows, id, -1)
 		if row < 0 or table.secret[row] != 0 or (hidden and not visited.has(id)):
 			return Color(0, 0, 0, 0)
 		return table.roads[row]
@@ -194,4 +194,4 @@ static func data_roads(catalogue: MapCatalogue) -> Callable:
 		if not catalogue.rooms.has(id):
 			return Color(0, 0, 0, 0)
 		var ground: Array = catalogue.layout.ground.tile_ground(id)
-		return Color(0, 0, 0, 0) if bool(ground[3]) else ground[2]
+		return Color(0, 0, 0, 0) if TypedRead.flag_of(ground[3]) else ground[2]

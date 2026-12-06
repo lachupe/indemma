@@ -33,7 +33,7 @@ func offsets_of(catalogue: MapCatalogue, id: String, cell: Vector2i, widths: Col
 	if _offsets_known.has(known):
 		return _offsets_known[known]
 	var values: PackedByteArray = RoadOffsets.zero()
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var taken: PackedByteArray = _ground.offsets_at(id, cell, policy.enabled, policy.secrets)
 	count("offsets_taken" if not taken.is_empty() else "offsets_none")
 	if not taken.is_empty():
@@ -60,7 +60,7 @@ static func secret_rooms_near(catalogue: MapCatalogue, id: String) -> PackedStri
 	return near
 
 static func secrets_known(catalogue: MapCatalogue, rooms: PackedStringArray) -> String:
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	if not policy.enabled:
 		return "all"
 	var parts: PackedStringArray = []

@@ -2,35 +2,35 @@ class_name ExitSigns
 extends RefCounted
 
 static func per_target(catalogue: MapCatalogue, id: String, direction: String, key: String, target: String) -> bool:
-	return bool((BakedRooms.exit_value(catalogue, id, direction, key) as Dictionary).get(target, false))
+	return TypedRead.flag(TypedRead.dict_of(BakedRooms.exit_value(catalogue, id, direction, key)), target)
 
 static func targets(catalogue: MapCatalogue, id: String, direction: String) -> Array[String]:
 	var out: Array[String] = []
-	for target: Variant in BakedRooms.exit_value(catalogue, id, direction, "targets") as Array:
+	for target: Variant in TypedRead.arr_of(BakedRooms.exit_value(catalogue, id, direction, "targets")):
 		out.append(str(target))
 	return out
 
 static func shown_one_way(catalogue: MapCatalogue, id: String, direction: String, target: String) -> bool:
 	if per_target(catalogue, id, direction, "back_unmapped", target):
 		return false
-	if not catalogue.discovery.enabled:
+	if not DiscoveryPolicy.of(catalogue).enabled:
 		return per_target(catalogue, id, direction, "one_way", target)
 	return catalogue.mapped(target) and not id in catalogue.known_targets(target, BakedRooms.opposite(direction))
 
 static func says_one_way(catalogue: MapCatalogue, id: String, direction: String, target: String, as_known: bool = true) -> bool:
 	if not as_known:
 		return per_target(catalogue, id, direction, "said", target)
-	return shown_one_way(catalogue, id, direction, target) and not bool(BakedRooms.exit_value(catalogue, id, direction, "shifting")) \
+	return shown_one_way(catalogue, id, direction, target) and not TypedRead.flag_of(BakedRooms.exit_value(catalogue, id, direction, "shifting")) \
 		and not BakedRooms.flag(catalogue, id, "maze")
 
 static func signs_known(catalogue: MapCatalogue, id: String, direction: String) -> bool:
-	return catalogue.discovery.signs_shown(id, direction)
+	return DiscoveryPolicy.of(catalogue).signs_shown(id, direction)
 
 static func warning(catalogue: MapCatalogue, id: String, direction: String) -> String:
-	if catalogue.discovery.secret_unknown(catalogue, id, direction):
+	if DiscoveryPolicy.of(catalogue).secret_unknown(catalogue, id, direction):
 		return ""
 	for target: String in targets(catalogue, id, direction):
-		if BakedRooms.deathtrap(catalogue, target) and (catalogue.mapped(target) or catalogue.discovery.deathtrap_warned(id)):
+		if BakedRooms.deathtrap(catalogue, target) and (catalogue.mapped(target) or DiscoveryPolicy.of(catalogue).deathtrap_warned(id)):
 			return "DEATH"
 	var taken: String = BakedRooms.target(catalogue, id, direction)
 	if not taken.is_empty() and says_one_way(catalogue, id, direction, taken):
@@ -47,9 +47,9 @@ static func warning(catalogue: MapCatalogue, id: String, direction: String) -> S
 	return ""
 
 static func flag_words(catalogue: MapCatalogue, id: String, direction: String) -> PackedStringArray:
-	if catalogue.discovery.secret_unknown(catalogue, id, direction):
+	if DiscoveryPolicy.of(catalogue).secret_unknown(catalogue, id, direction):
 		return PackedStringArray()
-	var words := PackedStringArray(BakedRooms.exit_value(catalogue, id, direction, "flag_words") as Array)
+	var words := PackedStringArray(TypedRead.arr_of(BakedRooms.exit_value(catalogue, id, direction, "flag_words")))
 	var all: Array[String] = targets(catalogue, id, direction)
 	if all.is_empty():
 		if BakedRooms.visible(catalogue, id, direction) and not "unmapped" in words:
@@ -64,7 +64,7 @@ static func flag_words(catalogue: MapCatalogue, id: String, direction: String) -
 	if not taken.is_empty() and catalogue.mapped(taken) and not BakedRooms.deathtrap(catalogue, taken):
 		if says_one_way(catalogue, id, direction, taken):
 			words.append("oneway")
-		if bool(BakedRooms.exit_value(catalogue, id, direction, "into_noride")):
+		if TypedRead.flag_of(BakedRooms.exit_value(catalogue, id, direction, "into_noride")):
 			words.append("noride")
 	if known.size() > 1:
 		words.append("%d rooms" % known.size())

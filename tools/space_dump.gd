@@ -259,8 +259,8 @@ func nodes_fixture(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 	fixture_walk(catalogue)
 	var visited: Array = catalogue.discovery.visited.keys()
 	visited.sort()
-	var buildings := MapBuildings.new()
-	buildings.configure(catalogue, overlay)
+	var buildings := BuildingIndex.new()
+	buildings.configure(catalogue)
 	var wanted: Dictionary[StringName, bool] = {}
 	for room: Variant in visited:
 		for portal: Dictionary in layout.portals_from(str(room)):

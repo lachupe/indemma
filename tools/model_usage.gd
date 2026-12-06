@@ -25,8 +25,8 @@ func run() -> void:
 	var overlay: MapOverlay = loaded["overlay"]
 	overlay.seeding = RoomSeeding.seeded_items
 	var layout: MapLayout = catalogue.layout
-	var buildings := MapBuildings.new()
-	buildings.configure(catalogue, overlay)
+	var buildings := BuildingIndex.new()
+	buildings.configure(catalogue)
 	var only_props: bool = HeadlessWorld.argument("rooms", "all") == "props"
 	var limit: int = int(HeadlessWorld.argument("limit", "0"))
 	var skip_first: int = int(HeadlessWorld.argument("from", "0"))

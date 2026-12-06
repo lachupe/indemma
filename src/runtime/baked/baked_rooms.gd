@@ -42,13 +42,14 @@ static func of(catalogue: MapCatalogue) -> BakedRooms:
 		var made := BakedRooms.new()
 		var parsed: Variant = WorldPack.cached(BakeFolder.named(NAME))
 		if parsed is Dictionary:
-			made.rooms = (parsed as Dictionary).get("rooms", {})
+			made.rooms = TypedRead.dict(TypedRead.dict_of(parsed), "rooms")
 		hold(catalogue, made)
-	return catalogue.get_meta(HELD) as BakedRooms
+	var kept: Object = catalogue.get_meta(HELD)
+	return kept as BakedRooms
 
 static func install(catalogue: MapCatalogue, table: Dictionary) -> BakedRooms:
 	var made := BakedRooms.new()
-	made.rooms = table.get("rooms", {})
+	made.rooms = TypedRead.dict(table, "rooms")
 	hold(catalogue, made)
 	return made
 
@@ -63,44 +64,44 @@ static func looks(catalogue: MapCatalogue) -> Dictionary:
 
 static func room(catalogue: MapCatalogue, id: String) -> Dictionary:
 	var held: BakedRooms = of(catalogue)
-	return held.rooms.get(id, PLAIN) if held != null else PLAIN
+	return TypedRead.dict_of(held.rooms.get(id, PLAIN)) if held != null else PLAIN
 
 static func exit(catalogue: MapCatalogue, id: String, direction: String) -> Dictionary:
-	return (room(catalogue, id)["exits"] as Dictionary).get(direction, NO_EXIT)
+	return TypedRead.dict_of(TypedRead.dict(room(catalogue, id), "exits").get(direction, NO_EXIT))
 
 static func indoor(catalogue: MapCatalogue, id: String) -> bool:
-	return bool(room(catalogue, id)["indoor"])
+	return TypedRead.flag(room(catalogue, id), "indoor")
 
 static func sky(catalogue: MapCatalogue, id: String) -> String:
-	return str(room(catalogue, id)["sky"])
+	return TypedRead.text(room(catalogue, id), "sky")
 
 static func look_sky(catalogue: MapCatalogue, id: String) -> String:
-	return str(room(catalogue, id)["look_sky"])
+	return TypedRead.text(room(catalogue, id), "look_sky")
 
 static func deathtrap(catalogue: MapCatalogue, id: String) -> bool:
-	return bool(room(catalogue, id)["deathtrap"])
+	return TypedRead.flag(room(catalogue, id), "deathtrap")
 
 static func maze(catalogue: MapCatalogue, id: String) -> bool:
 	return flag(catalogue, id, "maze")
 
 static func built(catalogue: MapCatalogue, id: String) -> bool:
-	return bool(room(catalogue, id)["built"])
+	return TypedRead.flag(room(catalogue, id), "built")
 
 static func house_inside(catalogue: MapCatalogue, ids: Array) -> bool:
 	for id: Variant in ids:
-		if bool(room(catalogue, str(id))["house_inside"]):
+		if TypedRead.flag(room(catalogue, str(id)), "house_inside"):
 			return true
 	return false
 
 static func kit(catalogue: MapCatalogue, id: String) -> Dictionary:
 	var held: Dictionary = room(catalogue, id)
-	return {"kit": str(held["kit"]), "roofed": bool(held["kit_roofed"])}
+	return {"kit": TypedRead.text(held, "kit"), "roofed": TypedRead.flag(held, "kit_roofed")}
 
 static func visible(catalogue: MapCatalogue, id: String, direction: String) -> bool:
-	return bool(exit(catalogue, id, direction)["visible"])
+	return TypedRead.flag(exit(catalogue, id, direction), "visible")
 
 static func shown(catalogue: MapCatalogue, id: String, direction: String) -> bool:
-	return visible(catalogue, id, direction) and not catalogue.discovery.secret_unknown(catalogue, id, direction)
+	return visible(catalogue, id, direction) and not DiscoveryPolicy.of(catalogue).secret_unknown(catalogue, id, direction)
 
 static func opposite(direction: String) -> String:
 	return {"west": "east", "east": "west", "north": "south", "south": "north", "up": "down", "down": "up"}.get(direction, "")
@@ -109,68 +110,68 @@ static func value(catalogue: MapCatalogue, id: String, key: String) -> Variant:
 	return room(catalogue, id).get(key, PLAIN[key])
 
 static func flag(catalogue: MapCatalogue, id: String, key: String) -> bool:
-	return bool(value(catalogue, id, key))
+	return TypedRead.flag_of(value(catalogue, id, key))
 
 static func word(catalogue: MapCatalogue, id: String, key: String) -> String:
 	return str(value(catalogue, id, key))
 
 static func record(catalogue: MapCatalogue, id: String, key: String) -> Dictionary:
-	return value(catalogue, id, key) as Dictionary
+	return TypedRead.dict_of(value(catalogue, id, key))
 
 static func ids(catalogue: MapCatalogue, id: String, key: String) -> Array[String]:
 	var out: Array[String] = []
-	for item: Variant in value(catalogue, id, key) as Array:
+	for item: Variant in TypedRead.arr_of(value(catalogue, id, key)):
 		out.append(str(item))
 	return out
 
 static func vector(catalogue: MapCatalogue, id: String, key: String) -> Vector4:
-	var held: Array = value(catalogue, id, key) as Array
-	return Vector4(float(held[0]), float(held[1]), float(held[2]), float(held[3]))
+	var held: Array = TypedRead.arr_of(value(catalogue, id, key))
+	return Vector4(TypedRead.num_of(held[0]), TypedRead.num_of(held[1]), TypedRead.num_of(held[2]), TypedRead.num_of(held[3]))
 
 static func on_side(catalogue: MapCatalogue, id: String, key: String, side: int) -> bool:
-	return bool((value(catalogue, id, key) as Array)[side])
+	return TypedRead.flag_of(TypedRead.arr_of(value(catalogue, id, key))[side])
 
 static func exit_value(catalogue: MapCatalogue, id: String, direction: String, key: String) -> Variant:
 	return exit(catalogue, id, direction).get(key, NO_EXIT[key])
 
 static func target(catalogue: MapCatalogue, id: String, direction: String) -> String:
-	if catalogue.discovery.secret_unknown(catalogue, id, direction):
+	if DiscoveryPolicy.of(catalogue).secret_unknown(catalogue, id, direction):
 		return ""
 	return str(exit_value(catalogue, id, direction, "target"))
 
 static func door_name(catalogue: MapCatalogue, id: String, direction: String) -> String:
-	if catalogue.discovery.secret_unknown(catalogue, id, direction):
+	if DiscoveryPolicy.of(catalogue).secret_unknown(catalogue, id, direction):
 		return ""
 	return str(exit_value(catalogue, id, direction, "door_name"))
 
 static func road(catalogue: MapCatalogue, id: String, direction: String, whole: bool = false) -> Dictionary:
-	if not whole and catalogue.discovery.secret_unknown(catalogue, id, direction):
+	if not whole and DiscoveryPolicy.of(catalogue).secret_unknown(catalogue, id, direction):
 		return {}
-	return exit_value(catalogue, id, direction, "road") as Dictionary
+	return TypedRead.dict_of(exit_value(catalogue, id, direction, "road"))
 
 static func roads(catalogue: MapCatalogue, id: String) -> Dictionary:
 	var out: Dictionary = {}
 	var held: Dictionary = record(catalogue, id, "roads")
 	for direction: Variant in held:
-		if not catalogue.discovery.secret_unknown(catalogue, id, str(direction)):
+		if not DiscoveryPolicy.of(catalogue).secret_unknown(catalogue, id, str(direction)):
 			out[direction] = held[direction]
 	return out
 
 static func far_end(catalogue: MapCatalogue, id: String, direction: String) -> String:
-	if catalogue.discovery.secret_unknown(catalogue, id, direction):
+	if DiscoveryPolicy.of(catalogue).secret_unknown(catalogue, id, direction):
 		return ""
 	return str(exit_value(catalogue, id, direction, "far_end"))
 
 static func sides(catalogue: MapCatalogue, id: String, key: String) -> Array[int]:
 	var out: Array[int] = []
-	for item: Variant in value(catalogue, id, key) as Array:
-		out.append(int(item))
+	for item: Variant in TypedRead.arr_of(value(catalogue, id, key)):
+		out.append(TypedRead.int_val(item))
 	return out
 
 static func kinds(catalogue: MapCatalogue, id: String, key: String) -> PackedInt32Array:
 	var out := PackedInt32Array()
-	for item: Variant in value(catalogue, id, key) as Array:
-		out.append(int(item))
+	for item: Variant in TypedRead.arr_of(value(catalogue, id, key)):
+		out.append(TypedRead.int_val(item))
 	return out
 
 static func marks(catalogue: MapCatalogue, id: String) -> Dictionary[String, bool]:
@@ -191,8 +192,8 @@ static func water_bank_shown(catalogue: MapCatalogue, water: String, water_open:
 	return not water_open and land_open and flag(catalogue, water, "watery") and not flag(catalogue, land, "watery")
 
 static func tint(catalogue: MapCatalogue, id: String, key: String) -> Color:
-	var held: Array = value(catalogue, id, key) as Array
-	return Color(float(held[0]), float(held[1]), float(held[2]), float(held[3]))
+	var held: Array = TypedRead.arr_of(value(catalogue, id, key))
+	return Color(TypedRead.num_of(held[0]), TypedRead.num_of(held[1]), TypedRead.num_of(held[2]), TypedRead.num_of(held[3]))
 
 static func canopy(catalogue: MapCatalogue, id: String) -> StringName:
 	return StringName(word(catalogue, id, "canopy"))
@@ -212,7 +213,7 @@ static func cave_masonry(catalogue: MapCatalogue, id: String, side: int, across:
 
 static func side_facts(catalogue: MapCatalogue, id: String) -> Array[Dictionary]:
 	var layout: MapLayout = catalogue.layout
-	var held: Dictionary = value(catalogue, id, "sides")
+	var held: Dictionary = record(catalogue, id, "sides")
 	var lists: Array = []
 	for side: int in range(4):
 		lists.append(layout.beside(id, side))
@@ -220,12 +221,14 @@ static func side_facts(catalogue: MapCatalogue, id: String) -> Array[Dictionary]
 	for side: int in range(4):
 		var pick: Dictionary = {}
 		if not held.is_empty():
-			var known: bool = (held["secrets"][side] as Array).all(func(pair: Variant) -> bool:
-				return catalogue.discovery == null or not catalogue.discovery.secret_unknown(catalogue, str(pair[0]), str(pair[1])))
-			pick = held["found" if known else "hidden"][side]
-		var targets: Array = pick.get("targets", [])
+			var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+			var known: bool = TypedRead.arr_of(TypedRead.arr(held, "secrets")[side]).all(func(pair: Variant) -> bool:
+				var said: Array = TypedRead.arr_of(pair)
+				return policy == null or not policy.secret_unknown(catalogue, str(said[0]), str(said[1])))
+			pick = TypedRead.dict_of(TypedRead.arr(held, "found" if known else "hidden")[side])
+		var targets: Array = TypedRead.arr(pick, "targets")
 		var span: Vector2 = RoomSpots.side_span(layout.rect_of(id), side)
-		var along: float = float(pick.get("along", (span.x + span.y) * 0.5))
-		facts.append({"beside": lists[side], "lists": lists, "targets": targets, "partner": str(pick.get("partner", "")),
+		var along: float = TypedRead.num(pick, "along", (span.x + span.y) * 0.5)
+		facts.append({"beside": lists[side], "lists": lists, "targets": targets, "partner": TypedRead.text(pick, "partner"),
 			"along": along, "toward": RoomSpots.toward_at(layout, id, side, along)})
 	return facts
