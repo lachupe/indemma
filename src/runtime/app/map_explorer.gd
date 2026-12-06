@@ -30,15 +30,9 @@ func place_of(cand: Dictionary) -> Vector3:
 		y = layout.ground.at(cell.x * Grid.SIZE, -cell.y * Grid.SIZE)
 	return Vector3((cell.x - origin.x) * Grid.SIZE, y + PlaceLabelView.LIFT, -(cell.y - origin.y) * Grid.SIZE)
 
-static func read_places(on_map: MapCatalogue) -> Dictionary:
-	var registry: LandmarkRegistry = LandmarkRegistry.read()
-	var places: Array[Dictionary] = PlaceLabels.candidates(registry, on_map) if on_map != null and on_map.layout != null else []
-	return {"landmarks": registry, "places": places}
-
-func take_landmarks(read: Dictionary) -> LandmarkRegistry:
-	landmarks = read["landmarks"]
-	var places: Array[Dictionary] = read["places"]
-	place_labels.set_places(places)
+func take_landmarks(registry: LandmarkRegistry) -> LandmarkRegistry:
+	landmarks = registry
+	place_labels.set_places(PlaceLabels.candidates(registry, catalogue) if catalogue != null and catalogue.layout != null else [])
 	return landmarks
 
 const ExitLinesScript = preload("res://src/runtime/world/exit_lines.gd")
@@ -482,7 +476,6 @@ func _ready() -> void:
 	hud.frame.show_vitals(vitals)
 	update_status()
 
-## What the editors read and call of this node (Contexts.EditorContext, ARCH.17): each port reads the member of the moment.
 func _fill_editor_context(ed: Contexts.EditorContext) -> void:
 	ed.host_catalogue = func() -> MapCatalogue: return catalogue
 	ed.host_overlay = func() -> MapOverlay: return overlay
@@ -524,7 +517,7 @@ func _fill_editor_context(ed: Contexts.EditorContext) -> void:
 		return world_terrain.discovery.take_relayout(catalogue, overlay, window, ground)
 	ed.host_follow_ground = func() -> void: world_terrain.follow(catalogue, window, str(body_view.current))
 	ed.host_show_minimap = func() -> void:
-		hud.minimap.registry = take_landmarks(read_places(catalogue))
+		hud.minimap.registry = take_landmarks(LandmarkRegistry.read())
 		hud.minimap.show_map(catalogue, overlay)
 	ed.host_has_session = func() -> bool: return session_controller != null
 	ed.host_run_line = func(text: String, echo_it: bool) -> void: session_controller.run_line(text, echo_it)

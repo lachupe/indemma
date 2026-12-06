@@ -394,6 +394,36 @@
    "state": "settled"
   },
   {
+   "id": "land.pictures",
+   "sees": "the land's mountain country and regions' rock pictures (WorldTerrain.show_country()) and on which layout they were made: land_pictures() may run on the loader's thread (LayoutPipeline.Options.land_prep) before commit(), so each set carries the layout's world stamp (MapLayout.world_stamp(): the layout, its places, surface and elevation versions, and the cells of the miniature rooms realised in the world, the part commit()'s seating moves) and show_country() takes it only where the committed layout still has that stamp, else makes them again (F10, the FIX.947 class). Same rule as edges.baked_in_use: what the loader thread makes of the uncommitted layout is checked against the committed map before use; layout-free reads (noise, the paint files, the feature catalogue, the landmark registry) need no stamp, and the place labels' candidates are made on the committed map, never on the loader",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/world_terrain.gd:land_pictures",
+   "record": "",
+   "readers": [
+    "src/runtime/app/startup_watch.gd",
+    "src/shared/map/layout_pipeline.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "PlaceLabels\\.candidates\\(|country_image\\(|region_rock_image\\(",
+     "paths": [
+      "src/runtime/app/startup_watch.gd",
+      "src/shared/map/layout_pipeline.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.54"
+    }
+   ],
+   "guards": [
+    "tests/side_one_drawer_smoke.gd"
+   ],
+   "drawn_check": "tests/side_one_drawer_smoke.gd (m) (on the shipped map loaded as the game loads it: the country picture shown equals country_image() of the committed layout)",
+   "ticket": "PERF.54",
+   "state": "settled"
+  },
+  {
    "id": "side_pieces.drawn_edges",
    "sees": "which edges of the bake's side pieces the game draws (SidePieces.closed): every edge the edge table calls no closed course, void, opening or drawn way left out, and a closed side off the land or an opening no single frame frames; judged on the main thread on the layout as it stands (its version), never on the loader's thread: there the file is only read ahead (SidePieces.read_ahead(), PERF.54, FIX.947)",
    "stage": "game runtime",

@@ -611,8 +611,8 @@ class MapContext extends RefCounted:
 	func set_world_surface(surface: WorldSurfaceScript) -> void:
 		if host_set_world_surface.is_valid(): host_set_world_surface.call(surface)
 
-	func take_landmarks(read: Dictionary) -> Variant:
-		return host_take_landmarks.call(read) if host_take_landmarks.is_valid() else null
+	func take_landmarks(registry: LandmarkRegistry) -> Variant:
+		return host_take_landmarks.call(registry) if host_take_landmarks.is_valid() else null
 
 	## Makes `overlay` the one in use (the open document's adopt and reload).
 	func set_overlay(overlay: MapOverlay) -> void:

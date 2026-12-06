@@ -29,8 +29,6 @@ static func ensure_overlay(path: String = OVERLAY) -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path.get_base_dir()))
 	AtomicFile.write_text(path, JsonFile.text(OverlaySchema.empty(), JsonFile.Style.TAB, false))
 
-## The load result finish_load() takes, as the map loader's thread gives it: the studio's map and its overlay,
-## stacked over the regions as any edited overlay is. An error result when the overlay cannot be read.
 static func load_result(path: String = OVERLAY) -> Dictionary:
 	ensure_overlay(path)
 	var map: MapCatalogue = DemoStage.catalogue()
@@ -38,7 +36,8 @@ static func load_result(path: String = OVERLAY) -> Dictionary:
 	overlay.seeding = RoomSeeding.seeded_items
 	if not OverlayIO.load_files(overlay, OverlayIO.stack(path), map):
 		return {"error": "The studio's overlay could not be read: " + overlay.error}
-	return {"catalogue": map, "overlay": overlay, "map_path": "", "overlay_path": path, "stale": {}}
+	return {"catalogue": map, "overlay": overlay, "map_path": "", "overlay_path": path, "stale": {},
+		"landmarks": LandmarkRegistry.read()}
 
 ## The smobs' proposed looks (`git show docs-archive-2026-10-21:docs/model-coverage.md` §3), in notables.json's form;
 ## demo-only, read by a NotableMobs of the studio's own, never the game's table.

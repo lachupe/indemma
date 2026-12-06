@@ -13,8 +13,6 @@ extends RefCounted
 #                      where a path is that near; read bilinear it is the exact distance to a path narrower than the points
 #                      are apart (land_paint.gdshaderinc).
 # Which ground lies where is the cover map's (cover.bin, WorldSurface.cover_texture, FEAT.290), not the paint's.
-# Read once a surface, on the loader thread with the land's pictures (LandPaint.read()), from the surface's own folder (WorldSurface.bake_dir: a bake is one
-# folder, BakeFolder). MUME_LAND_PAINT=off leaves it out (the land as before R6; BakeFolder.paint_on()).
 
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 

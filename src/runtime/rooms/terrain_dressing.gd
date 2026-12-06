@@ -240,9 +240,8 @@ static func ground_material(room: MapRoomView, mesh: Mesh, tint: Color) -> Shade
 static func build_details(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary, overlay: MapOverlay = null) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = (OverlayKeys.stable_key(catalogue, room.id) + ":terrain-v1").hash()
-	# Nothing planted here stands on the room's active area, its ways or its roads (fits(), RoomArea, MapTerrain.fits_road()).
 	_dressing_room = room
-	room.remove_meta(DialRanks.COUNTED)   # (a room dressed again counts its pieces again)
+	room.remove_meta(DialRanks.COUNTED)
 	var groups: Dictionary[String, Array] = {}
 	var terrain: String = room.terrain
 	var border_open: Array = open_sides_of(catalogue, room.id) if terrain in BORDER_TERRAINS else []
@@ -250,25 +249,20 @@ static func build_details(room: MapRoomView, catalogue: MapCatalogue, patch: Dic
 	var density: float = room.vegetation
 	var tree_scale: float = float(patch.get("tree_scale", 0.8))
 	var ground_tint := Color(str(patch.get("ground_color", MapRoomView.COLORS.get(terrain, "73796c"))))
-	# Taken for the draws alone: the accents themselves are props now.
 	accent_draws(patch, rng, dressing_area(), dressing_roads())
-	# Candidates only: whether one is usable depends on how large the object placed there
-	# turns out to be, so the clearance test happens in add().
 	FrameBudget.begin(&"dress.plan")
 	var positions: Array[Vector3] = []
 	for i: int in range(64):
 		var point: Vector3 = lean_point(border_open, rng, 6.7)
 		if RoomExits.in_stairwell(room, point, 0.0): continue
 		positions.append(point)
-	# A dark wood's land (a region's `canopy`, Mirkwood's, Dol Guldur's) is close-set tall trees whose crowns meet overhead; so is
-	# a room under a closed roof of leaves elsewhere (GroundCanopy, CanopyWood), or open ground under its big trees (LONE).
 	var deep: bool = float(patch.get("canopy", 0.0)) > 0.0 and terrain in DEEP_TERRAINS and not room.has_meta("canopy")
 	var tier: StringName = GroundCanopy.NONE if deep or room.has_meta("canopy") else GroundCanopy.of(catalogue, overlay, room.id)
 	var wood: bool = deep or tier == GroundCanopy.CLOSED or tier == GroundCanopy.SHADED
 	if wood or terrain == "FOREST":
-		room.tree_mood = NatureKit.room_mood(catalogue, room.id)  # its words' trees, for the kit-trees trial (NatureKit.room_mood())
-		room.tree_species = TreeSpecies.room_species(catalogue, room.id)  # the tree its words name, first (TreeSpecies.room_species())
-	if deep or (terrain == "FOREST" and not wood): SideDressing.wood_sides(room, border_open)   # (FEAT.320: gaps and bands)
+		room.tree_mood = NatureKit.room_mood(catalogue, room.id)
+		room.tree_species = TreeSpecies.room_species(catalogue, room.id)
+	if deep or (terrain == "FOREST" and not wood): SideDressing.wood_sides(room, border_open)
 	if deep:
 		dress_deep_forest(groups, room, rng, patch, catalogue, overlay)
 	elif wood:
@@ -281,22 +275,17 @@ static func build_details(room: MapRoomView, catalogue: MapCatalogue, patch: Dic
 		"BRUSH":
 			dress_brush(groups, room, rng, density)
 		"HILLS", "MOUNTAINS":
-			# On a hand's massif the rock is the land's own walls (FEAT.71, the user at 8237: "There is no need to add boulders"):
-			# no crags, tors or strewn stones, only the turf's drifts.
 			var massif: bool = catalogue.layout != null and catalogue.layout.ground != null \
 				and not catalogue.layout.ground.massif_style(room.id).is_empty()
-			# a side whose words name a boulder slope (the readings' scree) keeps its rock (FEAT.91 package 19 spares it)
 			var slope_sides: Array[int] = []
 			for side: int in range(4):
 				if overlay != null and str(MapPresentation.side_style(catalogue, overlay, room.id, side, [], "rock").get("kind", "")) == "scree":
 					slope_sides.append(side)
 			dress_high_country(groups, room, rng, positions, density, massif, slope_sides)
 		"SHALLOW":
-			# A marsh is reeds and sedge; a stream has its stones.
 			var marsh: float = GroundEdges.marshiness(catalogue, room.id)
 			var reeds: int = int(round(lerpf(8.0, 22.0, marsh)))
 			var stones: int = int(round(lerpf(7.0, 1.0, marsh)))
-			# Water-worn stones and pebbles, a few kinds a room (NatureKit.ROCK_POOLS).
 			var bed: Array[String] = pool_or(NatureKit.pick("water", rng, 3), ["rock_small"])
 			for i: int in range(mini(reeds + stones, positions.size())):
 				var size: float = rng.randf_range(0.7, 1.35)
@@ -306,7 +295,6 @@ static func build_details(room: MapRoomView, catalogue: MapCatalogue, patch: Dic
 				scatter(groups, room, rng, rng.randi_range(3, 6), NatureKit.UNDERGROWTH["tufts"], 0.3)
 				reed_beds(groups, room, rng, marsh)
 		"RAPIDS":
-			# The stones the water breaks over, big and small: rounded boulders and pebbles, a few kinds a room.
 			var big: Array[String] = pool_or(NatureKit.pick("water_big", rng, 2), ["rock"])
 			var small: Array[String] = pool_or(NatureKit.pick("water", rng, 2), ["rock_small"])
 			for i: int in range(mini(10, positions.size())):
@@ -320,16 +308,11 @@ static func build_details(room: MapRoomView, catalogue: MapCatalogue, patch: Dic
 	FrameBudget.begin(&"dress.sides")
 	SideDressing.dress(groups, room, catalogue)
 	FrameBudget.end(&"dress.sides")
-	# The top of a single boulder or rock (clean_top()) carries no stone (the user at 101929: "remove ALL rocks from the top of the boulder"),
-	# nor a marsh (RoomGround.is_marsh(), FIX.547: "rocks in the marshes"; a stone its words name is the features', below).
 	if clean_top(str(catalogue.rooms.get(room.id, {}).get("name", ""))) or RoomGround.is_marsh(catalogue, room.id): drop_rocks(groups)
-	# On the distance dial (DialRanks), a dark wood's and a CanopyWood room's trunks too (FEAT.295; their crowns: WoodCrowns).
 	var dial: bool = DialRanks.on_dial(room, catalogue)
 	FrameBudget.begin(&"dress.lay")
 	lay_groups(room, catalogue, groups, rng, deep or tier != GroundCanopy.NONE, ground_tint, "Terrain_", dial)
 	FrameBudget.end(&"dress.lay")
-	# What the rooms' words name on the land (the feature catalogue's dressing, FeatureDressing), behind its setting: drawn
-	# after the terrain's own draws and from each entry's own seed, so the terrain stays as it was; through the same keep-outs.
 	FrameBudget.begin(&"dress.features")
 	if overlay != null and FeatureDressing.wanted():
 		var features: Dictionary[String, Array] = {}
