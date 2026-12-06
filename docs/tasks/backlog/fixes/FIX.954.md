@@ -54,3 +54,11 @@ Blockers / unverified: whether 113650's door leaf is right by the map's door fla
 Read 2026-12-06 (game code, main 530f98387):
 - 113650's upright board is the hatch over a way down with a door (src/runtime/rooms/room_exits.gd, the Hatch_ node): with no lid of its own (WayLid.lid_of() empty, counted WayLid.UNBAKED) the game draws two rails and a flat box leaf of the opening's rectangle (RoomWays.hatch()), hinged, standing open in the pictures (doors_open). A second, straight-edged drawer of the opening beside the shell's round one, and a code fallback beside the lid models (way.lid, owner room_ways.gd:hatch).
 - 119854's plate is the slope's piece (room_ways_builder.gd shape(), "slope": the scree ramp stretched to the footprint, else the bare wedge) over the shell's round opening; WayMouth.opening() already draws no second well where the shell cut it (RoomLayout.baked()), but the kind's own piece still stands there.
+
+### Slice 1 read (2026-12-06, Blue Mountains, main 0eea4c74d9)
+
+3 is not the field's cut alone. In the edge table of 0eea4c74d9, 99390 is a non-shell room with a numenorean kit whose kit facts say `roofed: false`, frame letters `-k--`. Its north side faces 99388 and keeps the default letter `k`, so rooms.kit_walls() says its kit walls that side. The shell then leaves its own wall out along the whole shared side (field.openings(), mesh.OPEN_NEAR), stands no jamb (kit_closes()), and cuts cap, rim and bed off the room's rectangle (mesh.in_built()). The side stage decided something else for the same side: sides.json `99388:south|99390:north` is a `shore` enclosure with a 2.0 ford gap (low reeds), not a wall. Nothing tall stands there, so the picture shows a 16-unit window with upright cut ends.
+
+Two deciders of what stands on a built room's side: the frame letter (side_frames KIT default) that the shell reads, and the side stage's enclosure that the game draws. The cave shell runs after side_pieces.after_planes (tools/world_bake.py planes_stage), so it can read the side stage's own answer.
+
+Census over the frames of 0eea4c74d9 (scratch opencensus.py): non-shell rooms sharing a side with a shell room, by kit facts: 488 roofed with a kit, 98 roofed without one, 51 open (27 with a kit, 24 without), 45 with no kit facts (forest, water, hills; 102618 and 752 caverns).
