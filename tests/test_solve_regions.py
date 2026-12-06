@@ -1,12 +1,79 @@
 """bake/solve_regions.py: a window's key moves only with what its window reads; the merge takes each room from its own block's window."""
+import os
+import tempfile
+import types
 import unittest
 
-from bake import solve_regions as sr
+from bake import reads, solve_regions as sr
+from bake.store import Store
 from bake.landform_field import Land
 
 
 def room(x, y, terrain="FIELD"):
     return {"x": x, "y": y, "z": 0, "terrain": terrain, "exits": []}
+
+
+class ReadsKeepTheWindows(unittest.TestCase):
+    """A stored window is reused only while every file its solve read, in the worker or in the parent before the fork, is unchanged."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.rooms = {"1": room(10, 10), "2": room(600, 10)}
+        self.body = set(self.rooms)
+        self.keys = sr.window_keys(sr.blocks(self.rooms, self.body), self.rooms, self.body, Land([], {}), {"code": "c"})
+        self.store = Store(os.path.join(self.tmp.name, "store.sqlite"))
+        self.addCleanup(self.store.close)
+        self.worker_file, self.parent_file, self.left = (os.path.join(self.tmp.name, n) for n in ("hand.json", "cached.json", "map.txt"))
+        for path in (self.worker_file, self.parent_file, self.left):
+            self.write(path, "1")
+        self.cache = {}
+
+    def write(self, path, text):
+        with open(path, "w") as handle:
+            handle.write(text)
+        os.utime(path, ns=(os.stat(path).st_atime_ns, os.stat(path).st_mtime_ns + 1_000_000_000))
+
+    def solve(self, ctx, block):
+        with open(self.worker_file) as a, open(self.left) as b:
+            return [block, a.read(), b.read(), self.cache["parent"]]
+
+    def run_once(self):
+        ctx = types.SimpleNamespace(rooms=self.rooms, spaces={}, spaces_source={}, recipe={})
+        before = reads.start()
+        with open(self.parent_file) as handle:
+            self.cache["parent"] = handle.read()
+        regions = sr.Regions(self.solve, ctx, self.rooms, self.body, keys=self.keys, store=self.store, before=before, leave=[self.left])
+        reads.stop(before)
+        return regions, regions.take()
+
+    def test_reused_while_nothing_read_changed(self):
+        self.run_once()
+        regions, _ = self.run_once()
+        self.assertEqual(regions.solving, [])
+
+    def test_a_file_the_worker_read_wakes_the_window(self):
+        self.run_once()
+        self.write(self.worker_file, "2")
+        regions, results = self.run_once()
+        self.assertEqual(sorted(regions.solving), sorted(regions.blocks))
+        self.assertTrue(all(r[1] == "2" for r in results.values()))
+
+    def test_a_file_the_parent_read_before_the_fork_wakes_the_window(self):
+        self.run_once()
+        self.write(self.parent_file, "2")
+        regions, _ = self.run_once()
+        self.assertEqual(sorted(regions.solving), sorted(regions.blocks))
+
+    def test_a_left_file_is_keyed_by_value_only(self):
+        self.run_once()
+        self.write(self.left, "2")
+        regions, _ = self.run_once()
+        self.assertEqual(regions.solving, [])
+
+    def test_an_unknown_value_cannot_be_keyed(self):
+        with self.assertRaises(TypeError):
+            sr.window_keys(sr.blocks(self.rooms, self.body), self.rooms, self.body, Land([], {}), {"code": object()})
 
 
 class WindowKeys(unittest.TestCase):
