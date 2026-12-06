@@ -433,8 +433,6 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 	entries.add_check(&"game.developer", data, "Developer menu", func() -> void: set_developer(not ports.ui.hud.menu.registry.developer),
 		func() -> bool: return ports.ui.hud.menu.registry.developer, 80)
 
-## The places that are not menus (FEAT.59): the Settings window over the free area, the room search in the prompt
-## field, the magnifier, the avatar, the link mark.
 func build_places(menu: EdgeMenu) -> void:
 	settings.registry = menu.registry
 	settings.words_of = menu.text_of
@@ -457,7 +455,6 @@ func build_places(menu: EdgeMenu) -> void:
 		var sound_page := SoundPage.new()
 		sound_page.bind(ports.ui.sound.settings)
 		settings.add_page(SettingsWindow.SOUND, sound_page)
-	# The Keys and aliases tab is the editor itself (FIX.458, decided by Fable 2026-11-12, user asleep).
 	var keys: KeysDialog = commands.keys_page()
 	keys.embed(settings.close)
 	settings.add_page(SettingsWindow.KEYS, keys)
@@ -468,14 +465,10 @@ func build_places(menu: EdgeMenu) -> void:
 		elif tab == SettingsWindow.KEYS:
 			commands.keys_page().open())
 	ports.ui.hud.add_overlay(settings)
-	# Escape is Close dialog (TODO 9.7): joined before it shows, so that its place among the open windows is known.
 	DialogStack.join(settings, settings.close)
-	# The room search: the explorer's line, results and Go, in the prompt field's search mode.
 	ports.ui.search.placeholder_text = "remote id, local:id or name"
 	ports.ui.search.custom_minimum_size.x = 230
 	ports.ui.search.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
-	# As for the command line: a search is refined and submitted again, and a field that has
-	# left edit mode while keeping focus would hand the refinement to the hotkeys instead.
 	ports.ui.search.keep_editing_on_text_submit = true
 	ports.ui.search.text_submitted.connect(func(_text: String) -> void: find_rooms())
 	ports.ui.results.clip_text = true
@@ -483,24 +476,19 @@ func build_places(menu: EdgeMenu) -> void:
 	ports.ui.results.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	ports.ui.results.focus_mode = Control.FOCUS_NONE
 	var go := Button.new()
-	# "Show", not "Go": the view goes to the room, the character does not (FEAT.437).
 	go.text = "Show"
 	go.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	HudStyle.keep_keys_away(go)
 	go.pressed.connect(go_to_result)
 	commands.prompt.attach_search(ports.ui.search, ports.ui.results, go)
-	# The magnifier in the minimap's upper row.
 	menu.search_pressed.connect(func() -> void: ports.ui.hud.menu.registry.run(&"map.find"))
-	# The report flag beside it: Report a map problem… (FEAT.463).
 	menu.report_pressed.connect(func() -> void: ports.ui.hud.menu.registry.run(&"project.report"))
-	# The avatar: a left click on the player's portrait opens the profile editor.
 	var frame: UnitFrame = ports.ui.hud.frame
 	frame.gui_input.connect(func(event: InputEvent) -> void:
 		var click := event as InputEventMouseButton
 		if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT \
 				and frame.portrait.get_rect().has_point(click.position):
 			ports.ui.hud.menu.registry.run(&"game.profile"))
-	# The link mark at the top: a click links to MMapper, or unlinks.
 	ports.ui.hud.link.pressed.connect(func() -> void: ports.ui.hud.menu.registry.run(&"game.link"))
 
 ## Game › How map requests work…: the guide's page on map requests (FEAT.463), made on first use.

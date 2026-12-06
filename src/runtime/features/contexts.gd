@@ -307,7 +307,6 @@ class BodyContext extends RefCounted:
 	func has_player_spot() -> bool:
 		return _player_spot.is_valid()
 
-	## Where the player stands in a room, having come from `came_from`.
 	func player_spot(id: String, came_from: String) -> Vector3:
 		return _player_spot.call(id, came_from)
 

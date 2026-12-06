@@ -13,12 +13,9 @@ const ProfileRacesScript = preload("res://src/runtime/profile/profile_races.gd")
 const NotableMobsScript = preload("res://src/runtime/features/notable_mobs.gd")
 const CharItemsScript = preload("res://src/runtime/session/char_items.gd")
 
-## Builds every feature and puts it in `explorer` (MapExplorer.add_feature(): bound to the typed contexts, then in the tree).
 static func add_features(explorer: MapExplorer) -> void:
-	# The registry's item readers listen to the link from here, not from whichever window needs them first.
 	explorer.readers.char_items.listen(explorer.link)
 	explorer.readers.room_contents.listen(explorer.link)
-	# Features: each wires itself to the hooks in its own _ready().
 	var keepers: NotableMobsScript = NotableMobsScript.new()
 	explorer.keepers = keepers
 	explorer.add_feature(keepers) # named NPCs, keepers, shop and guild words
@@ -36,19 +33,15 @@ static func add_features(explorer: MapExplorer) -> void:
 	var trade_windows: TradeWindows = preload("res://src/runtime/hud/trade_windows.gd").new()
 	explorer.trade_windows = trade_windows
 	explorer.add_feature(trade_windows) # the shop, guild, inn and trophies windows, asking MMapper (MMapper.Trade)
-	# A keeper's card (docs/current/hud-and-input.md, "Room card, thing card and examine dialog"): his role's verbs, and the inn's price asked and kept there.
 	explorer.thing_card.bind_keepers(keepers, trade_windows, explorer.keeper_roles)
-	# A keeper MUME answered has his role on the room card from then on (once NotableMobs has learnt it).
 	trade_windows.state.keeper_answered.connect(func(_keeper: String, _role: String, _refused: bool, _words: String) -> void:
 		explorer.refresh_present.call_deferred())
 	var door_state: Node = preload("res://src/runtime/features/door_state.gd").new()
 	explorer.add_feature(door_state) # the body's room's doors open or shut, from Room.Info and Room.UpdateExits
-	# The doors' and the trade's timing comes from the registry's one clock (ARCH.5).
 	explorer.readers.doors = door_state
 	explorer.readers.trade = trade_windows.state
 	explorer.readers.use_clock()
 	explorer.add_feature(FarWays.new()) # a way to another storey of an instance: a stair and its words, no line
-	# Capture mode (Settings > Data and logs > Capture): MUME's lines nobody knows yet, written down while playing; sends nothing.
 	var live_capture := LiveCapture.new()
 	live_capture.save_profile = func(chosen: Dictionary, field: String, value: Variant) -> void:
 		if explorer.profiles != null:
@@ -56,12 +49,9 @@ static func add_features(explorer: MapExplorer) -> void:
 		else:
 			ProfileStore.put_field(chosen, field, value)
 	explorer.add_feature(live_capture)
-	# The data collection program (Game > Data collection program…; FEAT.125 stage 2, FEAT.281): off as shipped, offered
-	# once; a #createticket goes only to the project's Worker, through FindsShare's outbox (FEAT.280).
 	var share := FindsShare.new()
 	explorer.session_controller.mapedit_requests.send = share.queue_request
 	explorer.session_controller.mapedit_requests.errors = explorer.error_ring # the run's engine errors ride along (FEAT.505 5b)
-	# What play learns leaves only as updates, reviewed before they reach the data (FEAT.417, ADR 0175).
 	share.listen_store("items", explorer.collector.items.learned, func() -> String: return explorer.collector.items.base_version)
 	share.listen_store("exits", explorer.collector.exits.learned, func() -> String: return explorer.collector.exits.base_version)
 	share.listen_store("mobs", explorer.mob_db.learned, func() -> String: return explorer.mob_db.base_version)

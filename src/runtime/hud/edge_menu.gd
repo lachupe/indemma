@@ -314,7 +314,6 @@ func _process(_delta: float) -> void:
 	FrameBudget.end(&"hud.edge_menu")
 
 func process_frame_work(_delta: float) -> void:
-	# The icon shows the entry's tick, as the menu item does.
 	var grid: MenuRegistry.Entry = registry.find(GRID_ENTRY)
 	var on: bool = grid != null and grid.is_ticked()
 	var soft: bool = on and grid_soft.is_valid() and bool(grid_soft.call())
@@ -322,7 +321,6 @@ func process_frame_work(_delta: float) -> void:
 		grid_button.on = on
 		grid_button.soft = soft
 		grid_button.queue_redraw()
-	# Never under an open drop-down: a tick chosen there registers nothing, but a feature may.
 	if _dirty and not any_popup_open():
 		rebuild()
 
@@ -355,13 +353,11 @@ class GlyphButton extends Button:
 				draw_rect(Rect2(centre - Vector2(half, half), Vector2(half, half) * 2.0), Color(colour, 0.08 if soft else 0.18))
 				if soft and not is_hovered():
 					colour = Color(colour, 0.6)
-			# A hash: two verticals and two horizontals.
 			for step: float in [-0.33, 0.33]:
 				draw_line(centre + Vector2(step * half * 2.0, -half * 0.8), centre + Vector2(step * half * 2.0, half * 0.8), colour, 1.6, true)
 				draw_line(centre + Vector2(-half * 0.8, step * half * 2.0), centre + Vector2(half * 0.8, step * half * 2.0), colour, 1.6, true)
 			return
 		if glyph == &"flag":
-			# A pole and a pennant: report a problem here.
 			var foot: Vector2 = centre + Vector2(-half * 0.55, half * 0.9)
 			var head: Vector2 = centre + Vector2(-half * 0.55, -half * 0.9)
 			draw_line(foot, head, colour, 1.6, true)

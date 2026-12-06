@@ -374,9 +374,6 @@ static func _write_base_controls(theme: Theme, tokens: Dictionary[StringName, Co
 	var accent: Color = _c(tokens, &"accent")
 	var outline: Color = _c(tokens, &"outline")
 	var window: Color = _c(tokens, &"surface_window")
-	# Buttons, one state table for every kind (docs/current/ui-style.md 5.1; ADR 0227, F3): rest a plain ground; hover
-	# the brass highlight, `button_hover` ground + 1 px `focus` edge + `focus` words; pressed and on (a toggle, a tab) the
-	# pressed ground with an `accent` edge and `title` words, the edge `focus` again under the pointer.
 	for type: StringName in [&"Button", &"MenuButton", &"OptionButton"]:
 		_box(theme, &"normal", type, _c(tokens, &"button"), Color.TRANSPARENT, 0, _radius(&"control"), _pad(&"button"))
 		_box(theme, &"hover", type, _c(tokens, &"button_hover"), focus, 1, _radius(&"control"), _pad(&"button"))
@@ -391,14 +388,9 @@ static func _write_base_controls(theme: Theme, tokens: Dictionary[StringName, Co
 		theme.set_color(&"font_pressed_color", type, title)
 		theme.set_color(&"font_hover_pressed_color", type, title)
 		theme.set_color(&"font_disabled_color", type, Color(dim, dim.a * 0.7))
-	# A window's primary button stands out by its `focus` edge, a destructive one by `danger` words (FEAT.239,
-	# docs/current/ui-style.md, its button order); both are plain Buttons otherwise.
 	theme.set_type_variation(PRIMARY_VARIATION, &"Button")
 	_box(theme, &"normal", PRIMARY_VARIATION, _c(tokens, &"button"), focus, 1, _radius(&"control"), _pad(&"button"))
-	# Its hover brightens the standing edge to `title`, so the highlight still shows on it (guide 5.1).
 	_box(theme, &"hover", PRIMARY_VARIATION, _c(tokens, &"button_hover"), title, 1, _radius(&"control"), _pad(&"button"))
-	# The default mark (ADR 0227, amended by the user 2026-12-03): a disabled default keeps its edge at half strength,
-	# so the dialog's default still reads while it waits for its input.
 	_box(theme, &"disabled", PRIMARY_VARIATION, Color(_c(tokens, &"button"), _c(tokens, &"button").a * 0.5), Color(focus, focus.a * 0.5), 1, _radius(&"control"), _pad(&"button"))
 	theme.set_type_variation(DANGER_VARIATION, &"Button")
 	var danger: Color = _c(tokens, &"danger")
@@ -408,13 +400,10 @@ static func _write_base_controls(theme: Theme, tokens: Dictionary[StringName, Co
 	theme.set_stylebox(&"hover_mirrored", &"OptionButton", theme.get_stylebox(&"hover", &"OptionButton"))
 	theme.set_stylebox(&"pressed_mirrored", &"OptionButton", theme.get_stylebox(&"pressed", &"OptionButton"))
 	theme.set_stylebox(&"disabled_mirrored", &"OptionButton", theme.get_stylebox(&"disabled", &"OptionButton"))
-	# Check boxes: no ground, the mark on in `good`, off in the dim words' colour.
 	for type: StringName in [&"CheckBox", &"CheckButton"]:
 		for item: StringName in [&"normal", &"pressed", &"hover", &"hover_pressed", &"disabled"]:
 			_box(theme, item, type, Color.TRANSPARENT, Color.TRANSPARENT, 0, _radius(&"control"), _pad(&"check"))
 		_box(theme, &"focus", type, Color.TRANSPARENT, focus, 1, _radius(&"control"), Vector2.ZERO)
-	# The off mark is an outline (FEAT.367): Godot's own is a dark filled square, unseen on the window's dark ground, so
-	# an unticked row read as plain words. White, so that checkbox_unchecked_color (dim) tints it.
 	var unticked: ImageTexture = unticked_mark()
 	for item: StringName in [&"unchecked", &"unchecked_disabled"]:
 		theme.set_icon(item, &"CheckBox", unticked)
@@ -425,7 +414,6 @@ static func _write_base_controls(theme: Theme, tokens: Dictionary[StringName, Co
 	_box(theme, &"slider", &"HSlider", _c(tokens, &"button_pressed"), outline, 1, _radius(&"control"), Vector2(0.0, 2.0))
 	_box(theme, &"grabber_area", &"HSlider", Color(accent, accent.a * 0.7), Color.TRANSPARENT, 0, _radius(&"control"), Vector2(0.0, 2.0))
 	_box(theme, &"grabber_area_highlight", &"HSlider", accent, Color.TRANSPARENT, 0, _radius(&"control"), Vector2(0.0, 2.0))
-	# Fields: a sunk ground with an edge, the focus edge over it.
 	_box(theme, &"normal", &"LineEdit", _c(tokens, &"button_pressed"), outline, 1, _radius(&"control"), _pad(&"field"))
 	_box(theme, &"read_only", &"LineEdit", Color.TRANSPARENT, outline, 1, _radius(&"control"), _pad(&"field"))
 	_box(theme, &"focus", &"LineEdit", Color.TRANSPARENT, focus, 1, _radius(&"control"), Vector2.ZERO)
@@ -448,8 +436,6 @@ static func _write_base_controls(theme: Theme, tokens: Dictionary[StringName, Co
 		theme.set_color(StringName(side + "_disabled_icon_modulate"), &"SpinBox", Color(dim, 0.5))
 	theme.set_stylebox(&"field_and_buttons_separator", &"SpinBox", StyleBoxEmpty.new())
 	theme.set_stylebox(&"up_down_buttons_separator", &"SpinBox", StyleBoxEmpty.new())
-	# Tabs: the chosen one stands on the window's ground with an accent edge on top and title words; the rest are
-	# bare dim words that brighten under the pointer.
 	for type: StringName in [&"TabBar", &"TabContainer"]:
 		var chosen: StyleBoxFlat = _box(theme, &"tab_selected", type, window, accent, 0, _radius(&"control"), _pad(&"tab"))
 		chosen.border_width_top = 2
@@ -466,12 +452,9 @@ static func _write_base_controls(theme: Theme, tokens: Dictionary[StringName, Co
 		theme.set_color(&"drop_mark_color", type, focus)
 	theme.set_stylebox(&"panel", &"TabContainer", StyleBoxEmpty.new())
 	theme.set_stylebox(&"tabbar_background", &"TabContainer", StyleBoxEmpty.new())
-	# Lists: no ground of their own (they stand on the window's); a chosen row in accent with title words.
 	for type: StringName in [&"Tree", &"ItemList"]:
 		theme.set_stylebox(&"panel", type, StyleBoxEmpty.new())
 		theme.set_stylebox(&"focus", type, StyleBoxEmpty.new())
-		# The rows of a Tree or an ItemList look as ListRow's (guide 9.3, F5): `row_hover` under the pointer, `row_picked`
-		# with a 2 px `accent` bar at the left when chosen.
 		for item: StringName in [&"selected", &"selected_focus", &"hovered_selected", &"hovered_selected_focus"]:
 			var picked: StyleBoxFlat = _box(theme, item, type, _c(tokens, &"row_picked"), accent, 0, _radius(&"small"), Vector2.ZERO)
 			picked.border_width_left = 2
@@ -492,7 +475,6 @@ static func _write_base_controls(theme: Theme, tokens: Dictionary[StringName, Co
 			[&"title_button_pressed", &"button_pressed"], [&"button_hover", &"button_hover"], [&"button_pressed", &"button_pressed"],
 			[&"custom_button", &"button"], [&"custom_button_hover", &"button_hover"], [&"custom_button_pressed", &"button_pressed"]]:
 		_box(theme, pair[0], &"Tree", _c(tokens, pair[1]), Color.TRANSPARENT, 0, _radius(&"small"), _pad(&"tree_button"))
-	# Menus: the window's ground with an edge.
 	_box(theme, &"panel", &"PopupMenu", window, outline, 1, _radius(&"control"), _pad(&"menu"))
 	_box(theme, &"hover", &"PopupMenu", _c(tokens, &"button_hover"), Color.TRANSPARENT, 0, _radius(&"small"), Vector2.ZERO)
 	theme.set_color(&"font_color", &"PopupMenu", text)
@@ -500,7 +482,6 @@ static func _write_base_controls(theme: Theme, tokens: Dictionary[StringName, Co
 	theme.set_color(&"font_accelerator_color", &"PopupMenu", dim)
 	theme.set_color(&"font_disabled_color", &"PopupMenu", Color(dim, dim.a * 0.6))
 	theme.set_color(&"font_separator_color", &"PopupMenu", dim)
-	# Separators and scroll bars: aged metal, thin.
 	for item: StringName in [&"separator", &"labeled_separator_left", &"labeled_separator_right"]:
 		_line(theme, item, &"PopupMenu", outline, false)
 	_line(theme, &"separator", &"HSeparator", outline, false)
@@ -511,11 +492,7 @@ static func _write_base_controls(theme: Theme, tokens: Dictionary[StringName, Co
 		_box(theme, &"grabber", type, outline, Color.TRANSPARENT, 0, _radius(&"scroll"), _pad(&"scroll"))
 		_box(theme, &"grabber_highlight", type, accent, Color.TRANSPARENT, 0, _radius(&"scroll"), _pad(&"scroll"))
 		_box(theme, &"grabber_pressed", type, focus, Color.TRANSPARENT, 0, _radius(&"scroll"), _pad(&"scroll"))
-	# A gap between a scroll body's content and its bar, so that nothing at the content's right edge (the sheet's purse,
-	# a row's last figure) stands against or under the bar (FIX.857, the picture verdict of 2026-12-03). Godot leaves the
-	# gap out where the content is wider than the scroll; the HUD's scroll bodies lay their content out in their width.
 	theme.set_constant(&"scrollbar_h_separation", &"ScrollContainer", int(metric("margins.scroll_bar")))
-	# Embedded dialogs (Godot's own Window popups): the window ground and edge round Godot's title bar.
 	for item: StringName in [&"embedded_border", &"embedded_unfocused_border"]:
 		var border := theme.get_stylebox(item, &"Window") as StyleBoxFlat if theme.has_stylebox(item, &"Window") else null
 		if border == null:
