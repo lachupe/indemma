@@ -35,7 +35,30 @@ Step 1 of the user's order. The engine with nothing loud in it yet, and the play
   same settings as the Sound tab, one store.
 - Two ratchets from the first commit: AudioStreamPlayer creation and AudioServer writes only inside src/runtime/audio/.
 
-Fact and owner: new: sound.mix (the bus levels and mutes heard), owner SoundMix" adds the row>
+Fact and owner: new: sound.mix (each bus's volume and mute heard), owner src/runtime/audio/sound_mix.gd:levels; readers the engine, the strip, the page; drawn_check tests/sound_mix_smoke.gd (the registry is at its unchecked ceiling)
+
+## Review 2026-12-06 (Fable, second: <storage>/ui/sound-review-fable-2.md)
+
+These override the scope above where they differ.
+- The strip goes in the 20 px row above the minimap, as EdgeMenu.GlyphButton toggles beside the menu glyphs and the
+  clock (mute, music, ambience), plus a volume glyph that opens a small slider and takes the wheel (Master, 5 %); never
+  on the map's face, which takes drags and clicks everywhere (S1.6). The compass moves by the strip's width.
+- One SoundSettings object owned by the engine (ctx.ui.sound.settings), typed fields and `signal changed`, stored with
+  GraphicsSettings.stored()/store() in user://renderer.cfg [indemma] (keys sound_master, sound_music, sound_ambience,
+  sound_effects, sound_notify, sound_mute, sound_music_on, sound_ambience_on); written only when ctx.persist(), and on
+  drag end, the bus on every change; perceptual curve in SoundMix (S1.4).
+- Settings > Sound is a page (MenuRegistry has no slider kind): SettingsWindow.TABS gains SOUND after Interface, rows by
+  SettingsWindow.row(), a new HudStyle.slider() (S1.5).
+- SoundEngine (Node) in Contexts.UiContext.sound, made by the explorer beside `combat`, added through add_feature(); its
+  own AudioListener3D always current: first person the eyes camera's transform, otherwise the head with the rig's yaw
+  (three view modes: high, third, first) (S1.1, S1.3).
+- Buses now: Master > Music, Ambience, World, Notify, found-or-added; a hard limiter on Master. The room buses, the
+  3D pool and the catalogue reader come with the first sound that uses them (S1.2).
+- Ratchets: `audio_player` and `audio_server` kinds in tests/architecture_smoke.gd, owner file sound_engine.gd, counted
+  in src/ and tools/ (S1.7).
+- Agents' game runs (captures, tours, live tests are not headless) stay silent: Master muted when the host does not
+  persist, and INDEMMA_SOUND=0 / --no-sound for tools that run a persisting game; a rule test holds it (S1.9).
+- Tests: tests/sound_mix_smoke.gd (fast), never `playing`, positions or meters (S1.8).
 
 ## Acceptance
 
@@ -57,5 +80,5 @@ Updated: 2026-12-06 CET
 Commit: none
 Implemented: nothing
 Validation: none
-Next action: build it after the Fable review of the refinement
+Next action: build it on branch feat/sound-engine-528
 Blockers / unverified: none

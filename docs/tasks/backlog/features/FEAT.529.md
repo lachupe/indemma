@@ -29,7 +29,17 @@ Buckingham's (CC BY-SA 4.0, credited in About and the release's attribution file
 - The area from the map (catalogue.field(id, "area")); tracks by load() as ZoneBook does, looped in code.
 - Worktrees get the mp3s: today a worktree's assets/zones/areas holds only the paintings.
 
-Fact and owner: new: sound.area_track (which track an area plays), owner MusicPlayer" adds the row>
+Fact and owner: new: sound.area_track (which track an area plays), owner ZoneBook.music_path(); drawn check in the same branch
+
+## Review 2026-12-06 (Fable, second: <storage>/ui/sound-review-fable-2.md)
+
+These override the scope above where they differ.
+- Cause corrected: the tracks are in no checkout and no release because data/release/zones.txt lists only the 43
+  paintings, not because of worktree linking: add the tracks to the release set and tools/asset_census.py (+132 MB a
+  release) (S2.1).
+- ZoneBook.music_path() is the one owner of a track's path; load() as for the paintings, loop set in code (S2.3).
+- MusicFade: two slots with levels, equal-power curve, time passed in; fade length 25 s, a setting (S2.4).
+- The game has no About window: the credit (Lewis Buckingham, CC BY-SA 4.0) goes on the Zone card (S2.5).
 
 ## Acceptance
 
@@ -44,6 +54,11 @@ Rule tests under the dummy audio driver; quick_gate; the user listens before the
 ## Decisions and evidence
 
 The order of steps is the user's of 2026-12-06 (FEAT.454 "Refinement 2026-12-06").
+
+## Question for the user
+
+The zone music adds 132 MB to every release (43 tracks, Lewis Buckingham, CC BY-SA 4.0). Recommended: ship it in the
+base release; updates are signed deltas, so it is paid once. Asked before this branch lands.
 
 ## Handoff / resume
 

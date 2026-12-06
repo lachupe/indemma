@@ -27,7 +27,14 @@ inn, cave, mine, tomb ...), chosen for the room from the most specific knowledge
 its small subzone, else its biome (terrain); night and weather over it (rain, storm, snow from WeatherState.sky,
 muffled indoors). A few seconds' crossfade when the bed changes.
 
-Fact and owner: new: sound.bed (which bed a room plays), one owner" adds the row>
+Fact and owner: new: sound.bed (which bed a room plays), one owner in src/runtime/audio/ (room > Space > terrain); drawn check in the same branch
+
+## Review 2026-12-06 (Fable, second: <storage>/ui/sound-review-fable-2.md)
+
+These override the scope above where they differ.
+- No bake: a repo tool writes data/audio/room_sounds.json.gz from the readings; the client picks room > Space >
+  terrain. Never an overlay layer or src/shared/ code, which are bake inputs (S3.2).
+- The census in storage has 938 stale fp: keys: remake it with the repo tool (S3.2).
 
 ## Acceptance
 

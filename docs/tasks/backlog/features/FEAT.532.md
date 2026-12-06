@@ -33,7 +33,18 @@ sources, esp in fps"):
 All from their sources in 3D; in first person they come from around the eyes. Stagger, merge and voice caps keep
 what lands together audible.
 
-Fact and owner: new: sound.world_source (where a world sound plays from), one owner" adds the row>
+Fact and owner: new: sound.world_source (where a world sound plays from), one owner in src/runtime/audio/; drawn check in the same branch
+
+## Review 2026-12-06 (Fable, second: <storage>/ui/sound-review-fable-2.md)
+
+These override the scope above where they differ.
+- The first review's hooks in combat_blows.gd still stand (answer, clang, release) (S5.1).
+- Swings get their own sound through a third signal; the whoosh ends before the impact (swing and impact are `lands`,
+  0.3 s or more, apart); a miss is the swing alone (S5.2).
+- Heavy damage is hard_blow(), the jolt's threshold (S5.3).
+- A hit on you is placed about 1.2 units towards the attacker, or it has no direction (S5.7).
+- The tell hooks SessionController.remember_teller(); no input-idle tracker exists yet: add one (S5.6).
+- May split in two branches: fights and the tell, then spells (S6).
 
 ## Acceptance
 

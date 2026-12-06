@@ -208,6 +208,18 @@ Changed against the 2026-12-01 review: the user asks for "swings" as their own s
 blow, no swing before a hit), and for a tell sound while idle. Everything is directional from its source ("Sounds have
 sources, esp in fps"). A second Fable review of this refinement against the code follows before step 1.
 
+### Review 2026-12-06 (Fable, second): decisions on its open questions
+
+Decided by the Sound session (Cities) on the review's recommendations, the user may overturn any:
+- Q1 "over minimap" is the row above the minimap (the glyph row), the volume a glyph with a small slider.
+- Q2 music on at the first start: Master 70 %, Music 50 %.
+- Q3 "idle" for the tell sound: the window not focused, or no key, click or sent line for 60 s; a Settings row lets
+  the player choose idle, always or never.
+- Q4 while peeking (Alt), the listener follows the ghost's eyes; music and bed stay with the body's room.
+- Q5 (132 MB more per release for the music) goes to the user before FEAT.529 lands.
+
+The review: <storage>/ui/sound-review-fable-2.md (verdicts per step in FEAT.528-532). No step needs a coordinator bake.
+
 ## Handoff / resume
 
 Updated: 2026-12-01 CET
@@ -221,3 +233,5 @@ Blockers / unverified: no sound fetched yet besides the libraries in keep/audio-
 
 The Sound session took the topic (the user, 2026-12-06). The user's order recorded above as FEAT.528-532, one per step.
 Next: Fable reviews the refinement against the code, then FEAT.528.
+
+### Slice 2026-12-06: second Fable review folded into FEAT.528-532; Q1-Q4 decided, Q5 to the user. Next: FEAT.528.
