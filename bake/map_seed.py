@@ -417,7 +417,7 @@ def _marker(items):
             try:
                 out["angle"] = float(value)
             except ValueError:
-                out["angle"] = 0.0
+                raise SeedError("a marker's angle %r is no number" % value) from None
         elif tag in ("pos1", "pos2"):
             x, y, z = (float(n) for n in value.split(" "))
             out["at" if tag == "pos1" else "to"] = [x / 100.0, y / 100.0, z]
@@ -494,31 +494,20 @@ def export_xml(seed):
     return "".join(out).encode("utf-8")
 
 
-def base_export(folder):
-    seed = read_cached(folder)
-    rel = seed.info_value("base", "")
-    if not rel:
-        return None
-    from bake import paths
-    path = rel if os.path.isabs(rel) else os.path.join(paths.store_repo(), rel)
-    if not os.path.isfile(path):
-        raise SeedError("the export the seed %s was imported from is not in the store: %s (tools/store.sh pull)" % (folder, path))
-    return path
-
-
 def map_digest(folder, algorithm="sha1"):
+    """The digest of the seed itself: every file of it, by name and bytes."""
     import hashlib
-    base = base_export(folder)
-    if base:
-        return file_digest(base, algorithm)
-    return hashlib.new(algorithm, export_xml(read_cached(folder))).hexdigest()
+    digest = hashlib.new(algorithm)
+    for rel in files(folder):
+        digest.update(rel.encode() + b"\0")
+        with open(os.path.join(folder, rel), "rb") as handle:
+            digest.update(handle.read())
+        digest.update(b"\0")
+    return digest.hexdigest()
 
 
 def file_name(path):
-    if is_seed(path):
-        base = read_cached(path).info_value("base", "")
-        return os.path.basename(base) if base else os.path.basename(os.path.normpath(path))
-    return os.path.basename(path)
+    return os.path.basename(os.path.normpath(path))
 
 
 def file_digest(path, algorithm="sha256"):
@@ -535,5 +524,4 @@ def file_digest(path, algorithm="sha256"):
 def file_size(path):
     if not is_seed(path):
         return os.path.getsize(path)
-    base = base_export(path)
-    return os.path.getsize(base) if base else len(export_xml(read_cached(path)))
+    return sum(os.path.getsize(os.path.join(path, rel)) for rel in files(path))

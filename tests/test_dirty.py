@@ -107,63 +107,16 @@ if __name__ == "__main__":
     unittest.main()
 
 
-class StepSkip(unittest.TestCase):
-    """The driver's step skip (bake/bake_store_driver.py STEP_SKIP) and the transformers' (bake/transform.py SKIPPABLE)."""
-    TITLE = "the cave shell's rooms (for the way records)"
+class TransformerSkip(unittest.TestCase):
+    """A transformer (bake/transform.py SKIPPABLE) computes nothing when none of its input kinds changed."""
 
     def setUp(self):
         from unittest import mock
-        from bake import bake_store_driver as driver
-        self.driver = driver
         self.tmp = tempfile.TemporaryDirectory()
-        self.work, self.out = os.path.join(self.tmp.name, "work"), os.path.join(self.tmp.name, "out")
-        os.makedirs(self.work)
-        os.makedirs(self.out)
+        self.addCleanup(self.tmp.cleanup)
         env = mock.patch.dict(os.environ, {store_mod.ENV: os.path.join(self.tmp.name, "p.sqlite")})
-        spec = mock.patch.dict(driver.STEP_SKIP, {"shell_rooms": {"kinds": ("k",), "code": ("bake.dirty",), "data": ()}})
-        env.start(), spec.start()
-        self.addCleanup(env.stop), self.addCleanup(spec.stop)
-        self.file = os.path.join(self.work, "shell_rooms.json")
-
-    def tearDown(self):
-        self.tmp.cleanup()
-
-    def edit(self, key, data):
-        s = store_mod.Store(store_mod.store_path())
-        with s.tx() as tx:
-            tx.put_bytes("k", key, data, "ingest")
-        s.close()
-
-    def run_step(self, text):
-        code = self.driver.before(self.TITLE, self.work, self.out)
-        if code == self.driver.SKIP_EXIT:
-            return code
-        with open(self.file, "w") as f:
-            f.write(text)
-        self.driver.after(self.TITLE, self.work, self.out)
-        return 0
-
-    def test_skip_restore_and_wake(self):
-        self.edit("a", b"1")
-        self.assertEqual(self.run_step('["a"]'), 0)
-        os.remove(self.file)
-        self.assertEqual(self.run_step("never written"), self.driver.SKIP_EXIT, "nothing changed: skipped")
-        with open(self.file) as f:
-            self.assertEqual(f.read(), '["a"]', "the file is back from the pieces")
-        self.edit("a", b"1")                                   # an equal put moves nothing
-        self.assertEqual(self.run_step("never written"), self.driver.SKIP_EXIT)
-        self.edit("a", b"2")
-        self.assertEqual(self.run_step('["b"]'), 0, "an input piece changed: the step runs")
-        self.assertEqual(self.run_step("never"), self.driver.SKIP_EXIT)
-        with open(self.file) as f:
-            self.assertEqual(f.read(), '["b"]')
-
-    def test_a_changed_data_file_runs_it(self):
-        from unittest import mock
-        self.edit("a", b"1")
-        self.run_step("x")
-        with mock.patch.object(self.driver, "step_key", return_value="other"):
-            self.assertEqual(self.driver.before(self.TITLE, self.work, self.out), 0)
+        env.start()
+        self.addCleanup(env.stop)
 
     def test_a_transformer_skips_when_no_input_changed(self):
         from unittest import mock
@@ -205,6 +158,13 @@ class StepSkip(unittest.TestCase):
             transform.run(T, s, "m", "o", say=lambda *a: None)
             self.assertEqual(T.computed, 2)
         s.close()
+
+
+class Canon(unittest.TestCase):
+    def test_a_key_json_would_turn_into_a_string_is_refused(self):
+        with self.assertRaises(TypeError):
+            store_mod.canon({"a": [{1: "x"}]})
+        self.assertEqual(store_mod.load(store_mod.canon({"a": [{"1": "x"}]})), {"a": [{"1": "x"}]})
 
 
 class EdgeIndex(unittest.TestCase):

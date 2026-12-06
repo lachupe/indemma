@@ -8,7 +8,7 @@
  ],
  "areas": {},
  "inputs": {
-  "digest": "e21d49509a6b21f760bf7e37f47bc89f6dcce18e11623cfb1b20a926890806f6",
+  "digest": "3b06deccbd7d9b8ddc15b019d97192626cfd6c5e2122aca3fbb0b63d958b7c5d",
   "files": {
    "bake/room_reading.py": "3d0d15bad66455bda0c4e0d44b7c64bfab26797773dbebc9ac535538902b417b",
    "bake/sky.py": "e6e3297849c73a523bb0802256ea5e28cfcc127991c02fb8dee3d3d6e10d02c6",
@@ -729,7 +729,7 @@
    "data/world/readings/trollshaws.jsonl.gz": "9d46849c34ea3bf8c6fd167f77b8bff3e5eb0c078ca6986fd59432cb489c23da",
    "data/world/readings/valinor.jsonl.gz": "3b2aa187b5a8c0576a014e88c361b13e50b0e793b2ff4f0108e65272166494fe",
    "data/world/readings/weathertop.jsonl.gz": "9fbc8823295e0884441580afab296b434c50ef8f48aef2eab06772d08f2d64e2",
-   "map:nazgum-faine-2026-11-25-541dc62a.xml": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
+   "map:map": "1653f686a3d9d01658ad0911276e0f0210cc2ee285cad770d03caf90dd3fcb53",
    "tools/readings_light.py": "e3ac9d7599cddf6da3f87d0ce60ec404a258d1780e887f8414f7601f7af946f1"
   }
  },

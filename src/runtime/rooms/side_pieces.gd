@@ -228,10 +228,11 @@ static func by_city(catalogue: MapCatalogue, overlay: MapOverlay, id: String, si
 var room_drawn := PackedStringArray()
 
 ## The names drawer_of() answers with.
-const DRAWERS: PackedStringArray = ["bake", "city", "open", "way_in", "sea_cliff", "opening", "door", "aloft", "no_record", "no_bake"]
+const DRAWERS: PackedStringArray = ["shell", "bake", "city", "open", "way_in", "sea_cliff", "opening", "door", "aloft", "no_record", "no_bake"]
 
 ## Which drawer draws room `id`'s side `side` of the map `catalogue` and `overlay`, asked of the deciders RoomSides.build_side() asks
 ## (FEAT.67 P2.2: every closed side ends up drawn by one drawer). One of DRAWERS:
+##   shell      the cave shell (shell_drawn()): a way edge with a shell room, in the cave's own frame;
 ##   bake       SideDraw (drawn_in(): build_side()'s `baked`), a room up a tree's canopy (S3.1), an opening's or a door's side too (S2);
 ##   city       a city's own side or the interface beside one (by_city()), FINAL (S3.2, the user 2026-11-05): the city draws its own walls, gates
 ##              and entrances, its rooms' builders where its rooms stand (its space, or the land) and its icon outside; nothing on the interface;
@@ -257,6 +258,8 @@ static func drawer_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 		return "no_bake"
 	var key: String = pieces.key_of(ways, id, side)
 	var listed: bool = pieces.edge_index.has(key)
+	if listed and pieces.shell_edge(CaveShellFile.of(catalogue), pieces.edge_index[key], str(catalogue.layout.frame_of(id))):
+		return "shell"
 	if listed and pieces.city_edges.has(key):
 		return "city"
 	if listed and str(pieces.held.get(key, "")) in pieces.room_drawn:
@@ -342,14 +345,25 @@ func shell_wall(at: int) -> bool:
 ## (the user, 2026-11-23: "no need to place an extra archway object"; "even for the door"). The door's leaf hangs in the rock.
 ## On a way out of the cave into another place, the same in the cave's own frame (`frame`, an index into `frames`); the other place keeps its side.
 func shell_gap(edge: int, frame: int = -1) -> bool:
-	if _shells == null or _shells.owned.is_empty():
+	return shell_edge(_shells, edge, frames[frame] if frame >= 0 and frame < frames.size() else "")
+
+func shell_edge(shells: CaveShellFile, edge: int, frame: String) -> bool:
+	if shells == null or shells.owned.is_empty():
 		return false
-	if not room_a[edge].is_empty() and not room_b[edge].is_empty() and _shells.owns(room_a[edge]) and _shells.owns(room_b[edge]):
+	if not room_a[edge].is_empty() and not room_b[edge].is_empty() and shells.owns(room_a[edge]) and shells.owns(room_b[edge]):
 		return true
-	if frame < 0 or frame >= frames.size():
+	if frame.is_empty():
 		return false
-	var own: String = edges[edge].get_slice(":", 0)   # a way between two frames may name only one of its rooms
-	return not frames[frame].is_empty() and frames[frame] in [str(_shells.frame_of.get(room_a[edge], "")), str(_shells.frame_of.get(room_b[edge], "")), str(_shells.frame_of.get(own, ""))]
+	var own: String = edges[edge].get_slice(":", 0)
+	return frame in [str(shells.frame_of.get(room_a[edge], "")), str(shells.frame_of.get(room_b[edge], "")), str(shells.frame_of.get(own, ""))]
+
+static func shell_drawn(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> bool:
+	var ways: EdgeWays = EdgeWays.of(catalogue, overlay) if catalogue != null and overlay != null else null
+	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.baked_loaded() else null
+	if pieces == null or side < 0 or side >= Grid.SIDES.size():
+		return false
+	var key: String = pieces.key_of(ways, id, side)
+	return pieces.edge_index.has(key) and pieces.shell_edge(CaveShellFile.of(catalogue), pieces.edge_index[key], str(catalogue.layout.frame_of(id)))
 
 ## Whether SideDraw draws room `id`'s side `side` (its course, or an opening's enclosure and frame).
 func drawn_side(ways: EdgeWays, id: String, side: int) -> bool:
