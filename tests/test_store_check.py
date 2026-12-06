@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'tools'))
 sys.path.insert(0, os.path.dirname(HERE))  # the project, for the package bake
 import store_check  # noqa: E402
-from bake import paths as store_paths  # noqa: E402
+from bake import map_seed, paths as store_paths  # noqa: E402
 
 
 def md5(b): return hashlib.md5(b).hexdigest()
@@ -905,7 +905,8 @@ class TheRepositorysRecord(unittest.TestCase):
         if made['grid_sha256'] and not world.get('branch'):
             self.assertTrue(store_check.by_sha(files, 'world/', made['grid_sha256']), 'world.json\'s grid is in the store')
         if made['map_sha256']:
-            self.assertTrue(store_check.by_sha(files, 'maps/', made['map_sha256']), 'world.json\'s map is in the store')
+            self.assertEqual(made['map_sha256'], map_seed.file_digest(os.path.join(os.path.dirname(HERE), 'data', 'map'), 'sha256'),
+                             'world.json\'s map is the repository\'s map seed, data/map')
 
     def test_the_world_entry_and_the_grid_agree(self):
         """data/store.json's world entry against the world branch and world.json's grid: one line naming both where they
