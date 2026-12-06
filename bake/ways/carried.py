@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from bake.ways.godot_json import reals
+
 PROSE = ("by", "disagree")
 
 
@@ -15,19 +17,6 @@ def sides(table):
     out = {field: reals(value) for field, value in held.items() if field != "rows"}
     out["rows"] = {key: {field: reals(value) for field, value in row.items() if field not in PROSE} for key, row in held.get("rows", {}).items()}
     return out
-
-
-def reals(value):
-    """`value` as Godot holds a parsed JSON value: every number a real."""
-    if isinstance(value, bool):
-        return value
-    if isinstance(value, int):
-        return float(value)
-    if isinstance(value, list):
-        return [reals(item) for item in value]
-    if isinstance(value, dict):
-        return {key: reals(item) for key, item in value.items()}
-    return value
 
 
 def counts(section):

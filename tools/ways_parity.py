@@ -45,6 +45,10 @@ def edges_path(name):
     return os.path.join(folder_of(name), "edges.json.gz")
 
 
+def stairs_path(name):
+    return os.path.join(land_of(name), STAIRS)
+
+
 def shell_path(name):
     return os.path.join(folder_of(name), "shell_rooms.json")
 
@@ -71,7 +75,7 @@ def make_inputs(map_folder, name):
     godot(name, "edges.log", empty_of(name), EDGES, ["--map=%s" % os.path.abspath(map_folder), "--emit=%s" % edges_path(name), "--view=%s" % view])
     with open(view, encoding="utf-8") as handle:
         stairs = json.load(handle)["front_stairs"]
-    with open(os.path.join(land_of(name), STAIRS), "w", encoding="utf-8") as handle:
+    with open(stairs_path(name), "w", encoding="utf-8") as handle:
         json.dump(stairs, handle, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     with open(shell_path(name), "w", encoding="utf-8") as handle:
         json.dump(way_records.shell_members(edges_path(name), os.path.abspath(map_folder)), handle)
@@ -224,7 +228,7 @@ def main(argv=None):
     if a.what == "ref":
         print(make_reference(a.map, name))
         return 0
-    report = compare(ways.records(edges_path(name)), read_reference(name))
+    report = compare(ways.records(a.map, edges_path(name), stairs_path(name)), read_reference(name))
     say(report)
     return 0 if passes(report, a.whole) else 1
 
