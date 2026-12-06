@@ -105,3 +105,7 @@ Blockers / unverified: none for Linux and Windows; macOS waits (FEAT.426)
   could not attach to the workflow's draft (gh release create on an existing release); the workflow's draft job put
   loose .so/.dll/.dylib on the release page (the user: "Why are there .so files in release area?"): removed, with a
   test that the workflow writes no release.
+
+### Slice 2026-12-06 (branch ci/macos-release)
+The launcher on macOS (process checks without /proc, macos.universal platform, the app as a starter) passes install,
+second start and a one-pack update on the CI Mac (run 47669328362, release_check.sh), arm64 and x86_64.

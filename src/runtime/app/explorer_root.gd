@@ -56,6 +56,10 @@ static func add_features(explorer: MapExplorer) -> void:
 	share.listen_store("exits", explorer.collector.exits.learned, func() -> String: return explorer.collector.exits.base_version)
 	share.listen_store("mobs", explorer.mob_db.learned, func() -> String: return explorer.mob_db.base_version)
 	explorer.add_feature(share)
+	explorer.guide.question_answered = func() -> bool: return not share.should_offer()
+	explorer.guide.answer_question = share.answer_offer
+	explorer.guide.restarting = func() -> bool: return explorer.restarting
+	explorer.add_feature(explorer.guide)
 	explorer.add_feature(GroupAsks.new()) # the gtell button under the group, and "group" beside a player who raised a hand (FEAT.42)
 	var demo_entry: DemoEntryScript = DemoEntryScript.new()
 	demo_entry.app = explorer
@@ -74,9 +78,12 @@ static func register_settings(explorer: MapExplorer) -> void:
 		func(kept: Dictionary) -> void:
 			explorer.map_path = TypedRead.text(kept, "map", "")
 			explorer.overlay_path = TypedRead.text(kept, "overlay", OverlaySchema.GAME_OVERLAY))
-	# The view mode to start in; a file from before FEAT.291 says "first_person" (CameraController.mode_in()).
 	store.section(&"view", Settings.USER, explorer.view_settings,
-		func(kept: Dictionary) -> void: explorer.start_view_mode = CameraController.mode_in(kept), PackedStringArray(["first_person"]))
+		func(kept: Dictionary) -> void:
+			explorer.start_view_mode = CameraController.mode_in(kept)
+			explorer.profiles_controller.new_character_view = CameraController.mode_in({"view_mode": TypedRead.text(kept, "new_characters", "")}),
+		PackedStringArray(["first_person"]))
+	store.section(&"guide", Settings.USER, explorer.guide.settings, explorer.guide.restore_settings)
 	store.section(&"hud", Settings.USER, func() -> Dictionary: return explorer.hud.settings(),
 		func(kept: Dictionary) -> void: explorer.hud.restore_settings(kept), PackedStringArray(["quick_actions"]))
 	# View › Room descriptions in the transcript: left out unless the file says shown.
@@ -130,6 +137,7 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	explorer.start_controller.profiles_controller = explorer.profiles_controller
 	explorer.start_controller.editor = explorer.editor
 	explorer.start_controller.loading_panel = explorer.loading_panel
+	explorer.start_controller.guide = explorer.guide
 	explorer.loading_panel.above_of = explorer.hud.fight_row
 	explorer.zones.camera = explorer.camera_controller
 	var cameras: CameraController = explorer.camera_controller

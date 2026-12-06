@@ -821,6 +821,31 @@ def verify_seats(folder, expect):
     expect.count("seat_under", got["under"], "seats: models over water, a drop or burying their door: %d" % got["under"])
     expect.count("seat_door", got["door"], "seats: building fronts whose door is over %.1f from the room side: %d" % (sc.DOOR, got["door"]))
     expect.count("seat_unseated", got["unseated"], "seats: ways in with a mouth value and no seat, frame or reason: %d" % got["unseated"])
+    unrecorded = wayin_unrecorded(folder)
+    for key in unrecorded[:4]:
+        say("      way in with no drawn row: %s" % key)
+    expect.count("wayin_unrecorded", len(unrecorded), "seats: two-way Portal's ways in with no row in mouth_seats.json drawn: %d" % len(unrecorded))
+
+
+def wayin_unrecorded(folder):
+    """The keys of every DRAWN edge (edges.json.gz) with an exit both ways that mouth_seats.json `drawn` has no row for on either face, sorted.
+    A one-way DRAWN edge has no way-in face."""
+    import gzip
+    edges_path, seats_path = os.path.join(folder, "edges.json.gz"), os.path.join(folder, "mouth_seats.json")
+    if not (os.path.exists(edges_path) and os.path.exists(seats_path)):
+        return []
+    with gzip.open(edges_path, "rt", encoding="utf-8") as handle:
+        rows = json.load(handle).get("edges", [])
+    with open(seats_path, encoding="utf-8") as handle:
+        drawn = json.load(handle).get("drawn", {})
+    missing = []
+    for row in rows:
+        if row.get("kind") != "drawn" or not (row.get("exit_a") and row.get("exit_b")):
+            continue
+        faces = ("%s:%s" % (row.get("a"), row.get("dir_a")), "%s:%s" % (row.get("b"), row.get("dir_b")))
+        if not any(face in drawn for face in faces):
+            missing.append(row.get("key", "|".join(faces)))
+    return sorted(missing)
 
 
 def verify_land_faces(folder, world, expect):

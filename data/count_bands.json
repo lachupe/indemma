@@ -61,6 +61,8 @@
    "why": "building fronts whose door point stands more than 0.5 from the room side other than where the seat rule puts it (bake/tools/seat_census.py seat_rule_door(): an inside front's BACKS, a door off a bridge's GAPS, a course gate's hut COURSE_GAP; FIX.785, 2026-12-02: the 7 counted before were all seat-rule positions, and 110813 S's inside seat at 2.25 made 8 on water785's world; 0 after); only falls."},
   "seat_unseated": {"base": 0, "basis": "limit", "side": "most", "warn": 0, "fail": 0,
    "why": "ways in the bake gave a mouth value but no seat, frame or reason: a stand-in the game picks, unmeasurable (bake/tools/seat_census.py; B3): fails on any above today's count (read only; set from the 11-29 10:28 land bake and the s1129i release bake); only falls."},
+  "wayin_unrecorded": {"base": 0, "basis": "limit", "side": "most", "warn": 0, "fail": 0,
+   "why": "sides of a DRAWN edge (a Portal's way in) with no row in mouth_seats.json `drawn` (bake/mouth_choice.py drawn_table(), fact wayin.drawn): the game draws the way in from that row, so a missing one is a bake miss (FIX.963 note: the 2026-12-06 misses 11794 east, 12861 south)"},
   "land_touched_alone": {"base": 0, "basis": "limit", "side": "most", "warn": 0, "fail": 0,
                          "why": "closed sides of the edge table with one face and nothing across that a room of the drawn layout touches (bake/drawn_sides.py census(); route A, 2026-11-29: sides.json made them crevices and cliff faces, 'almost no place to stand'). Shipped world before route A: 584; 0 on s1129c's bake (1c26303e3, route A landed): fails on any since."},
   "land_nb_off": {"base": 0, "basis": "limit", "side": "most", "warn": 0, "fail": 0,

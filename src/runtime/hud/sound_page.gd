@@ -25,8 +25,10 @@ func bind(source: SoundSettings) -> void:
 	tick(SoundSettings.AMBIENCE_ON, "Ambience", "The sound of the land and the room")
 	slider(SoundSettings.AMBIENCE, "Ambience volume")
 	HudStyle.group_heading(self, "Effects")
-	slider(SoundSettings.EFFECTS, "Effects", "Fights, spells and doors, from where they happen")
-	slider(SoundSettings.NOTIFY, "Notifications", "Tells, levels and effects on you")
+	tick(SoundSettings.EFFECTS_ON, "Effects", "Fights, spells and doors")
+	slider(SoundSettings.EFFECTS, "Effects volume", "Fights, spells and doors, from where they happen")
+	tick(SoundSettings.NOTIFY_ON, "Notifications", "Tells, levels and effects on you")
+	slider(SoundSettings.NOTIFY, "Notifications volume")
 	settings.changed.connect(func(_key: StringName) -> void: refresh())
 	refresh()
 

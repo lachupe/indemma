@@ -1,0 +1,71 @@
+---
+id: "FEAT.550"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "feature"
+renamed_from: []
+owner: "Sound"
+---
+
+# FEAT.550 — Action sounds: footsteps by ground, water and riding, items and shop, doors, character moments and UI, each group with its own switch
+## Goal and scope
+
+Parent: [FEAT.454](FEAT.454.md). The user, 2026-12-06 (verbatim): "What about actions happening in the client, like picking
+items from the ground, buying stuff, mending stuff, opening some dialogs - i dont know! Shall we have some of those as
+covered with sounds? Walking sounds, swimming sounds? What else? Think of classic rpg"
+
+Groups, in build order, each with its own player switch (one table of named reactions, FEAT.547) and its own catalogue ids:
+1. **Moving.** Footsteps on the figure's walk cadence (the walk animation's foot contacts, not a timer) by ground (grass,
+   stone/road, wood, sand, snow, mud, leaves, cave rock); wading, swimming strokes, a splash entering deep water; hooves by
+   ground, mount/dismount; climbing creak/scrape; a fall. Other figures' steps faintly from where they walk; a step or two
+   on arrival and departure. Sneaking silences your own steps.
+2. **Items and the shop.** Pick up and drop by item kind (light, metal, cloth, coins); wear/wield/remove (blade drawn,
+   cloth, mail); containers open/close; buy and sell; mend/repair taps; eat, drink; light a torch or lantern; lock/unlock.
+3. **Doors** by kind (wood, iron gate, portcullis, secret door grinding).
+4. **Character and world moments.** Level up, practise/learn, hunger and thirst once (not each tick), sleep/wake, rest,
+   sit/stand; town bells at the hour; renting at the inn; ferry oars; a horse at the stable; hide, search, pick lock,
+   track, recall/pray; group join/leave; a corpse falling nearby.
+5. **UI** (very subtle; off by default unless the user says otherwise): windows open/close, page turn, button
+   hover/click, refused command, shop window.
+Rules: short and quiet for items and UI; a repeated action plays at most once in a short window ("get all" is one sound);
+every group on the catalogue's bus with its own switch; placement from the source (the figure, the door, the item's room).
+
+Sources of the events (ADR 0272: sounds start from typed events; no MUME text in src/runtime/audio):
+- moving and figures: the client's own walk animation, terrain and water (no new reader);
+- items, shop, doors, character moments: MUME's lines read into typed events in mumetext (indemma-libs) first, where no
+  typed event exists yet ("You get ...", "You buy ...", "You wear ..."); each new kind wired end to end (AGENTS.md).
+
+Fact and owner: new: sound.action (which action sound plays for an event and where), one owner in src/runtime/audio/; drawn check in the branch.
+
+### 2026-12-06: your own scream falling into a deathtrap
+The user (verbatim): "Your own scream when falling into a death trap (use that famiust movie scream!)". Id
+`you.fall_scream`: a long falling scream on the deathtrap's fall, from the body, with the room's echo (FEAT.552),
+fading as you drop, then a thud and silence. The shipped file is a CC0 Wilhelm-style scream, not the Wilhelm scream
+itself: that recording is Warner Bros' (Distant Drums, 1951), never released under a free licence, and copies online
+are of unclear status. A player who wants the real one puts `you.fall_scream.ogg` in their own sounds folder
+(FEAT.544); nothing a player adds is shipped.
+
+## Acceptance
+
+- Walking plays steps in time with the figure's feet, by the ground under it; swimming and wading sound in water; sneaking is silent.
+- Picking up, dropping, buying and selling sound once per action burst; doors sound by kind; each group can be switched off alone.
+- Rule tests on made events and made grounds; no test reads map state.
+
+## Validation
+
+Rule tests under the dummy audio driver; quick_gate; the user listens. Files by candidate pages (the user picks), as FEAT.530/531.
+
+## Decisions and evidence
+
+After FEAT.532 (fight and spell sounds: its one-shot voice pool, ShotVoices, Fable review 4 section F, is what these play
+on). Order above proposed by the Sound session 2026-12-06 in answer to the user.
+
+## Handoff / resume
+
+Updated: 2026-12-06 CET
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: after FEAT.532
+Blockers / unverified: FEAT.532's ShotVoices pool; typed events for items/shop/doors in mumetext

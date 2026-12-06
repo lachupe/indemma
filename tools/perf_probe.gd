@@ -68,7 +68,7 @@ extends SceneTree
 # machine: on the user's, xvfb-run renders on the NVIDIA card (the log's first lines name the adapter), so the
 # times are the GPU's. Under Compatibility, Mesa's llvmpipe, a software renderer whose times are only a ratio
 # between runs, is had with __GLX_VENDOR_LIBRARY_NAME=mesa LIBGL_ALWAYS_SOFTWARE=1
-# __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json (its Vulkan counterpart, lavapipe,
+# __EGL_VENDOR_LIBRARY_FILENAMES naming Mesa's EGL vendor file (its Vulkan counterpart, lavapipe,
 # is not installed on the user's machine). What the renderer compiles is cached in user://: shader_cache (a
 # folder per shader, the compiled variants in it, both renderers) and, on Vulkan, vulkan/pipelines.* (the
 # pipeline cache, one file per GPU that grows); shader_cache() counts both, at the start and end of the run

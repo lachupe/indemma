@@ -25,10 +25,13 @@ const PLAYER_TREE: PackedStringArray = [
 	"Game › Examine automatically › Examine doors automatically",
 	"Game › Examine automatically › Examine mobs automatically",
 	"Game › Examine automatically › Examine items and objects automatically",
+	"Game › Proxy › MMapper",
+	"Game › Proxy › Integrated MMapper core",
 	# FEAT.281: the data collection program, in place of Settings › Data and logs › Share map requests.
 	"Game › Data collection program…",
 	# FEAT.463: the guide's page on map requests, beside the program.
 	"Game › How map requests work…",
+	"Game › Guide…",
 	"Game › Log off…",
 	"Game › Exit client",
 	# The tab openers: Game › Settings… opens the last tab, these their own.
@@ -72,6 +75,9 @@ const PLAYER_TREE: PackedStringArray = [
 	"Settings › Interface › Letters follow the camera",
 	"Settings › Interface › Mouse turns the camera in third person",
 	"Settings › Interface › Orthographic view",
+	"Settings › Interface › New characters start in › High view",
+	"Settings › Interface › New characters start in › Third person",
+	"Settings › Interface › New characters start in › First person",
 	"Settings › Interface › Walking camera in third person › Off",
 	"Settings › Interface › Walking camera in third person › Gentle",
 	"Settings › Interface › Walking camera in third person › Normal",
@@ -437,7 +443,7 @@ func run() -> void:
 
 func tree_checks(registry: MenuRegistry) -> void:
 	var player: PackedStringArray = registry.tree(false)
-	check(player == PLAYER_TREE, "the player's entries are what the document lists, in its order")
+	check(player == PLAYER_TREE, "the player's entries are what the document lists, in its order: %s" % [player])
 	for line: String in player:
 		check(line in PLAYER_TREE, "not in the document: %s" % line)
 	for line: String in PLAYER_TREE:
@@ -486,8 +492,8 @@ func game_menu_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 	for entry: MenuRegistry.Entry in registry.entries("Game"):
 		if entry.kind != MenuRegistry.Kind.SEPARATOR:
 			wanted.append(entry.label)
-	check(texts == wanted and texts.size() == 7, ("it holds Settings…, Keys and mouse…, Examine automatically (FEAT.462), "
-		+ "Data collection program… (FEAT.281), How map requests work… (FEAT.463), Log off… and Exit client: %s") % [texts])
+	check(texts == wanted and texts.size() == 9, ("it holds Settings…, Keys and mouse…, Examine automatically (FEAT.462), Proxy, "
+		+ "Data collection program… (FEAT.281), How map requests work… (FEAT.463), Guide… (FEAT.442), Log off… and Exit client: %s") % [texts])
 	check(menu.popup_of("Developer") == null and not "Developer" in texts, "and no Developer submenu while Developer is off")
 	menu.menu_button.pressed.emit()
 	await settle(2)

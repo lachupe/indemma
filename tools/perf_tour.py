@@ -23,7 +23,7 @@ COLUMNS = ["date", "commit", "label", "machine", "mode", "preset", "caches", "le
            "settle_s", "gpu_ms", "draws", "prims", "kit_ms", "pipelines", "rss_mb", "swap_mb", "majflt",
            "main_cpu_s", "worker_cpu_s", "io_wait_s", "stamp", "owners",
            "held_median", "held_p99", "held_worst", "held_over15", "held_over33", "held_over100",
-           "method", "scale_median", "scale_changes", "stay_changes"]
+           "method", "scale_median", "scale_changes", "stay_changes", "display"]
 # The renderer of the rows from before the method column: perf_tour.sh's default then.
 OLD_METHOD = "mobile"
 # The deciding numbers and which way is better: (column, lower is better).
@@ -72,7 +72,7 @@ def add(args: argparse.Namespace) -> int:
         text = re.sub(r"^\| date \|.*\n\|(?:---\|)+\n", lambda _: head, text, count=1, flags=re.M)
     known = {"date": datetime.date.today().isoformat(), "commit": args.commit, "label": label, "machine": args.machine,
              "mode": args.mode, "preset": args.preset, "caches": args.caches, "stamp": stamp_words(lines),
-             "method": args.method}
+             "method": args.method, "display": args.display}
     for tour in tours:
         row = [known.get(column, tour.get(column, "")) for column in COLUMNS]
         text += "| " + " | ".join(row) + " |\n"
@@ -116,6 +116,12 @@ def compare(args: argparse.Namespace) -> int:
         print("perf_tour.py: %s drew with %s, %s with %s: two renderers are not compared" % (
             args.before, method_of(before[-1]), args.after, method_of(after[-1])), file=sys.stderr)
         return 1
+    shown = (before[-1]["display"], after[-1]["display"])
+    if shown[0] != shown[1]:
+        print("perf_tour.py: %s ran under %s, %s under %s: two displays are not compared" % (
+            args.before, shown[0] or "an unrecorded display", args.after, shown[1] or "an unrecorded display"),
+            file=sys.stderr)
+        return 1
     legs_before = {row["leg"]: row for row in before}
     threshold = max(2 * args.noise, 5.0)
     print("%s -> %s (%s); counts beyond %.0f %%, grey band %.0f-%.0f %%" % (args.before, args.after,
@@ -138,7 +144,7 @@ def main() -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     one = sub.add_parser("add")
     one.add_argument("run")
-    for name in ["commit", "machine", "mode", "preset", "caches", "method"]:
+    for name in ["commit", "machine", "mode", "preset", "caches", "method", "display"]:
         one.add_argument("--" + name, required=True)
     one.add_argument("--table", default=TABLE)
     two = sub.add_parser("compare")

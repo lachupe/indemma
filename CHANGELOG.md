@@ -6,6 +6,24 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-06 — Indemma now has a macOS build for Intel and Apple Silicon Macs, for testers: it is unsigned, so the first time open it from System Settings > Privacy & Security > Open Anyway.
+
+## 2026-12-06 — Room sounds no longer pass through floors, rivers sound as one steady sound along their rooms, one distance curve sets loudness and dullness, and effects and notifications can be switched off
+
+## 2026-12-06 — Rooms now sound of what their words describe, from where it is: streams, rapids and waterfalls, dripping water, forges, mines, creaking wood, bells and falling stones, louder as you walk up to them.
+
+## 2026-12-06 — #audio {play|loop|stop|list|volume|mute|unmute}: start and control sounds from the command line, keys and #action bodies
+
+## 2026-12-06 — A new report lists models nothing draws and the sides that draw one model nearly everywhere; fixes follow.
+
+## 2026-12-06 — The newcomer guide is complete: 26 illustrated pages, each picture drawn in a traveller's-notebook style from the game itself, walk you through what Indemma is, how the world is drawn (instances, miniatures), the views, walking, the interface, the room card, the Log and Transcript, the built-in client, the stat panel's mode letters, palettes, doors, skills, inventory, shops, the maps, quick tells and MMapper; the views page sets a new Settings › Interface › New characters start in (high view, third person or first person) and the third-person mouse; later starts show the pages as a larger, easier-to-read slide show beside the start window.
+
+## 2026-12-06 — Floors, mountain rock, ice and snow, weather and some kit rocks and leaves now load compressed for the graphics card: about 29 MB less video memory, with the mountain's maps in the high-quality format.
+
+## 2026-12-06 — A newcomer guide on the start-up screen: on the first start it walks through 26 illustrated pages (what Indemma is, how the world is drawn, the controls, the built-in client) with the game's own settings on them and the data collection question asked once; later starts show the pages as a slide show beside the start window, and Game › Guide… opens them any time.
+
+## 2026-12-06 — Casters face their target squarely with both hands raised (Spell_Double clips); self spells no longer throw; the spell glow sits between the hands
+
 ## 2026-12-06 — The world has a sound of its own: fields, woods, hills, mountains, marshes, caves and tombs each play their ambience, with crickets at night and rain over them, crossfading as you walk.
 
 ## 2026-12-06 — Each area now has its own music (Lewis Buckingham's), fading slowly from one area's track into the next; Settings > Sound sets the fade length.
@@ -279,21 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-04 — A start whose shaders are proven ready builds the world at once; online Play waits, saying how far, until the world can run; the room cache's memory share now covers the whole game.
 
 ## 2026-12-04 — The start-up log and its last line now say how much memory the game holds, and warn when it is over half the machine's RAM.
-
-## 2026-12-04 — Fixed a waterfront check that a new jetty reading turned red.
-
-## 2026-12-04 — Logging in while the game still loads no longer leaves the room card at "At the menu", and the away card's line shows once.
-
-## 2026-12-04 — Instances drawn on their own land (Harlond, Tharbad, Rivendell, Ost-in-Edhil) no longer end in a slab with stripes at the horizon: the land slopes down at its edge into a far plane, and the sea goes on to the horizon.
-
-## 2026-12-04 — The pale sand band no longer runs up the River Lhun's valley past its mouth: low land is sand only within about a cell of the sea.
-
-## 2026-12-04 — A figure or mount that was fidgeting when it walked off no longer keeps walking on the spot after it arrives.
-
-## 2026-12-04 — Window polish: the shop names its purse and always shows the total, empty lists say so in the middle, "Level 100" where a character's class is unknown, the creation form fits without a scroll with Discovery beside the figure, portrait cards lose their stray numbers, the sheet names the character before MUME does and its purse clears the scroll bar, Reset palette stands under its picker, trouble words stand clear of their rings, the hit point figures read across the bar's fill, and Trophies no longer shows a second, dim Refresh.
-
-## 2026-12-04 — Window polish: the shop names its purse and always shows the total, empty lists say so in the middle, "Level 100" where a character's class is unknown, the creation form's Discovery block lines up, portrait cards lose their stray numbers, the sheet names the character before MUME does and its purse clears the scroll bar, Reset palette stands under its picker, trouble words stand clear of their rings, the hit point figures read across the bar's fill, and Trophies no longer shows a second, dim Refresh.
-
-## 2026-12-04 — A room's stone, its pale elven tint and a Dunlending village's earth streets now follow the same people as its walls and doors.
-
-## 2026-12-04 — Who built a room is decided once, before the bake: walls, arches, doors, roofs and huts all follow the same people.

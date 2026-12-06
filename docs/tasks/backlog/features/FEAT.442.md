@@ -6,6 +6,9 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "feat/guide-shell-442"
+stage_note: "slice 1: shell and walk; needs the user's look"
 ---
 
 # FEAT.442 — Newcomer guide: an illustrated wizard during the first shader compile, with a few settings, reachable later from the menu
@@ -92,3 +95,32 @@ Implemented: none
 Validation: none
 Next action: slice 1, the guide shell on the logo screen with the sixteen pages of guide-draft-2/DRAFT.md and its code-made pictures (after the ADR 0209 logo screen lands)
 Blockers / unverified: FEAT.422 (the warm-up progress) for the timing
+
+Slice 1 (2026-12-06, branch feat/guide-shell-442): the shell and the walk. MapGate's veil is the logo screen; the guide
+(src/runtime/hud/guide/) stands on it; pages are data (data/guide/pages.json, the user's order of DRAFT.md sections 7+8,
+26 pages; chapters placed by the builder: I Arriving 1-7, II Finding your feet 8-14, III Making it yours 15-18, IV Good
+to know 19-26); six pictures cut from render2.py's pages (assets/guide/), the rest an empty frame or their listed lines.
+Settings are registry entries (palette, room description, third-person mouse tick, Game › Proxy new for the link).
+First start walks every page before the start window; the data question (page 7) asked once per install; the walk
+resumes at its page; later starts the slide show; Game › Guide…. Fact guide.walk; tests/guide_smoke.gd.
+Open: the views page's "Start in" (question to Fable, <storage>/guide-draft-2/QUESTION-FABLE.md: today the profile
+decides the start view); the logo screen's own bar stays hidden in the game (the loading line is the one bar until
+FEAT.436 folds it in); the palette page's picture shows three palettes that are not in the game yet (FEAT.493).
+
+Finish (2026-12-06, same branch; the user: "finish the wizard, we will place it in next test release and check it out.
+As one currently complete version."): every page has a picture in the traveller's notebook style, drawn by code over the
+game's own captures (<storage>/guide-final/render3.py beside render2.py; the captures it reads are named at its top);
+the palette page shows the two palettes the game has (Claude, Classic). A page with both a picture and its own lines
+shows them side by side. A page may carry several settings ("settings": [...]); the views page has New characters start
+in and the third-person mouse tick. The slide show's column reaches to the start window's left edge (measured each
+frame), its text in the HUD's plain face, larger and brighter. Fact view.new_character (owner
+ProfilesController.restore_view_prefs).
+- Decided by the release train session, 2026-12-06 (the guide worker's option A of QUESTION-FABLE.md): Settings ›
+  Interface › New characters start in (High view, Third person, First person; High view as shipped), kept in the user
+  file; a profile with no view of its own takes it (a new profile is made without one); profiles with a view keep it.
+- Decided by the guide worker, 2026-12-06: the start window stays where every window stands (WindowPlace); the slide
+  show takes the room left of it rather than moving it, so the column is as wide as the screen allows beside it.
+- Decided by the guide worker, 2026-12-06: the stat panel page says C, W, S and R all click (ModeLetters sends climb,
+  swim, sneak, ride/lead): DRAFT.md's "only ride exists today" was read wrong.
+- Decided by the guide worker, 2026-12-06: FEAT.533 (the client guide for AI) is not built, so the words page says
+  "ask an AI, and paste it the #help page" and names no guide file; link it there once FEAT.533 lands.
