@@ -5536,7 +5536,8 @@
    "owner": "tools/model_stand_ins.gd:shape_of",
    "record": "data/render/model_stand_ins.json models[path] = [shape, box min, box size, file hash]",
    "readers": [
-    "src/runtime/rooms/stand_ins.gd:shape_mesh"
+    "src/runtime/rooms/stand_ins.gd:shape_mesh",
+    "src/runtime/render/kit_load.gd:stand_in"
    ],
    "mirrors": [],
    "forbid": [],

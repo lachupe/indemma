@@ -639,7 +639,10 @@ const HEDGE_SHADES: Array[Color] = [
 	Color(1.0, 0.93, 0.76), Color(1.04, 1.03, 0.96),
 ]
 
-static var _cache: Dictionary[String, Mesh] = {}
+const MESH_KEY: String = "nature|"
+const CROWN_KEY: String = "nature_crown|"
+const CLUMP_KEY: String = "nature_clump|"
+const MADE_KEY: String = "nature"
 
 ## Pieces brought in by tools/meshy_kit/install.py (Meshy kits, split per item), kept as data so an import adds a
 ## model without editing this file: piece name -> the same keys as PIECES ("path", "width", "height", "depth", ...).
@@ -1001,21 +1004,19 @@ static func scale_for(piece: String, height: float) -> float:
 	var native: float = height_of(piece)
 	return height / native if native > 0.0 else 1.0
 
-## Whether the mesh of `piece` is made and kept already (KitWarmer lets its file go then).
 static func cached(piece: String) -> bool:
-	return _cache.has(piece)
+	return ModelMeshes.has(MESH_KEY + piece)
 
-## The mesh of `piece`, made from its file the first time and kept. Its file is read in the background ahead of the
-## rooms that want it (KitWarmer, MapWindow.warmer); KitLoad.scene() takes it, or reads it where it is not, named
-## "kit.load" in the long-frame log, and the mesh's making "kit.mesh". What this file makes from a model keeps its arrays
-## (GpuReadback.add_surface()), so that what reads a piece again (its trunk, crown, LOD copies) waits for no GPU.
 static func mesh(piece: String) -> Mesh:
-	if _cache.has(piece):
-		return _cache[piece]
+	var found: Mesh = ModelMeshes.found(MESH_KEY + piece)
+	if found != null:
+		return found
 	var path: String = path_of(piece)
 	if path.is_empty() or not ResourceLoader.exists(path):
 		return null
-	# A barrier's pieces (barrier_piece()) are named apart: FEAT.91 packages 1 and 3.
+	return ModelMeshes.of(MESH_KEY + piece, _make_mesh.bind(piece, path))
+
+static func _make_mesh(piece: String, path: String) -> Mesh:
 	var barrier: bool = barrier_piece(piece)
 	var load_label: StringName = &"kit.load.barrier" if barrier else &"kit.load"
 	var mesh_label: StringName = &"kit.mesh.barrier" if barrier else &"kit.mesh"
@@ -1024,17 +1025,11 @@ static func mesh(piece: String) -> Mesh:
 	var bytes: int = GpuReadback.gpu_bytes()
 	var found: Mesh = from_scene(scene, making_entry(piece))
 	GpuReadback.charge(mesh_label, GpuReadback.gpu_bytes() - bytes)
-	if found != null:
-		_cache[piece] = found
 	FrameBudget.end(mesh_label)
 	return found
 
-## Lets every made mesh, crown and clump go: the level moved (Graphics > Trees; SideDraw.follow_trees() and MapFiller, which see the row
-## change, call it), so the pieces built from then on draw its models (ModelSet.entry()).
 static func forget_made() -> void:
-	_cache.clear()
-	_crowns.clear()
-	_clumps.clear()
+	ModelMeshes.forget(MADE_KEY)
 
 ## The mesh of a piece of `entry` (entry_of()) made from its `scene`, nothing kept: mesh()'s making, and BarrierPreload's on a
 ## worker (no static state read or written but TownKit.source_material(), which the caller makes first).
@@ -1111,7 +1106,7 @@ static func bush_mesh(full: Mesh, entry: Dictionary) -> Mesh:
 static func geometry_of(path: String) -> Mesh:
 	if not ResourceLoader.exists(path):
 		return null
-	var scene: PackedScene = load(path) as PackedScene
+	var scene: PackedScene = KitLoad.scene(path, &"kit.load")
 	if scene == null:
 		return null
 	var node: Node3D = scene.instantiate()
@@ -1180,31 +1175,21 @@ static func filled(given: Variant, kind: int, count: int) -> Variant:
 	normals.fill(Vector3.UP)
 	return normals
 
-## Takes meshes made ahead (BarrierPreload): piece -> mesh into the kit's cache, crowns (crown()) and masses (clump()) into
-## theirs, each only where none is kept yet (a room that asked first keeps the one it drew). Main thread.
-## How many it took.
 static func adopt(meshes: Dictionary, crowns: Dictionary, clumps: Dictionary) -> int:
 	var taken: int = 0
 	for piece: String in meshes:
-		if not _cache.has(piece) and meshes[piece] != null:
-			_cache[piece] = meshes[piece]
-			taken += 1
+		taken += 1 if ModelMeshes.adopt(MESH_KEY + piece, meshes[piece]) else 0
 	for piece: String in crowns:
-		if not _crowns.has(piece) and crowns[piece] != null:
-			_crowns[piece] = crowns[piece]
-			taken += 1
+		taken += 1 if ModelMeshes.adopt(CROWN_KEY + piece, crowns[piece]) else 0
 	for name: String in clumps:
-		if not _clumps.has(name) and clumps[name] != null:
-			_clumps[name] = clumps[name]
-			taken += 1
+		taken += 1 if ModelMeshes.adopt(CLUMP_KEY + name, clumps[name]) else 0
 	return taken
 
-## Whether crown() and clump() keep the crown of `piece`, the mass `name`, already.
 static func crown_cached(piece: String) -> bool:
-	return _crowns.has(piece)
+	return ModelMeshes.has(CROWN_KEY + piece)
 
 static func clump_cached(name: String) -> bool:
-	return _clumps.has(name)
+	return ModelMeshes.has(CLUMP_KEY + name)
 
 ## Whether `piece` is a barrier's (kit.load.barrier / kit.mesh.barrier in the long-frame log; what BarrierPreload makes
 ## ahead): a bank's rocks, a hedge's plants, the trees a hedge's crowns are taken from and every part of its masses, the
@@ -1308,20 +1293,15 @@ static func trunk_at(piece: String, height: float) -> Vector2:
 	model.set_meta(TRUNKS, kept)
 	return found
 
-static var _crowns: Dictionary[String, Mesh] = {}
-
-## A tree's leaves alone (or the model set's leaf crown: ModelSet.crown_of()), the bottom of its bounds at the origin and in the middle: what a
-## hedgerow's body is grown from (HEDGE_CROWNS). Null without the piece.
 static func crown(piece: String) -> Mesh:
-	if _crowns.has(piece):
-		return _crowns[piece]
-	var whole: Mesh = mesh(ModelSet.crown_source(piece))   # the model set's leaf crown where installed (PERF.35)
+	return ModelMeshes.of(CROWN_KEY + piece, _make_crown.bind(piece))
+
+static func _make_crown(piece: String) -> Mesh:
+	var whole: Mesh = mesh(ModelSet.crown_source(piece))
 	if whole == null:
 		return null
 	FrameBudget.begin(&"kit.mesh.barrier")
 	var leaves: Mesh = ModelSet.crown_of(whole, piece)
-	if leaves != null:
-		_crowns[piece] = leaves
 	FrameBudget.end(&"kit.mesh.barrier")
 	return leaves
 
@@ -1346,26 +1326,19 @@ static func crown_of(whole: Mesh) -> Mesh:
 		return leaves
 	return null
 
-static var _clumps: Dictionary[String, Mesh] = {}
-
-## One of HEDGE_MASSES as one mesh standing on its origin, the bottom of its bounds at the origin and in the middle: each
-## part set, sized and turned where the mass says (clump_of()). Null without the pieces. Built once, shared by every
-## hedgerow.
 static func clump(name: String) -> Mesh:
-	if _clumps.has(name):
-		return _clumps[name]
+	return ModelMeshes.of(CLUMP_KEY + name, _make_clump.bind(name))
+
+static func _make_clump(name: String) -> Mesh:
 	var parts: Array = HEDGE_MASSES.get(name, [])
 	if parts.is_empty():
 		return null
-	# The parts' meshes first (each its own label), then the mass.
 	var leaves: Dictionary = {}
 	for part: Array in parts:
 		var piece: String = part[0]
 		leaves[piece] = crown(piece) if piece in HEDGE_CROWNS else mesh(piece)
 	FrameBudget.begin(&"kit.mesh.barrier")
 	var result: Mesh = clump_of(name, leaves)
-	if result != null:
-		_clumps[name] = result
 	FrameBudget.end(&"kit.mesh.barrier")
 	return result
 

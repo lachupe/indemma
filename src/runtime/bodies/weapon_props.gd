@@ -82,7 +82,6 @@ static var _data: Dictionary = {}
 static var _data_read: bool = false
 ## Meshes by their shape and colour, and models by path: shared by every figure.
 static var _meshes: Dictionary[String, Mesh] = {}
-static var _scenes: Dictionary[String, PackedScene] = {}
 ## Paths that failed to load, not tried again.
 static var _broken: Dictionary[String, bool] = {}
 
@@ -490,20 +489,12 @@ static func add_model(prop: Node3D, name: String, kind: String, side: String = "
 	var path: String = model_path(name, kind, side)
 	if path.is_empty():
 		return false
-	var scene: PackedScene = _scenes.get(path)
-	if scene == null:
-		scene = KitLoad.scene(path)
-		if scene == null:
-			_broken[path] = true
-			return false
-		_scenes[path] = scene
-	var model: Node = scene.instantiate()
+	var model: Node = KitLoad.instance(path, prop)
 	if not model is Node3D:
 		if model != null:
 			model.free()
 		_broken[path] = true
 		return false
-	prop.add_child(model)
 	return true
 
 ## Loads, or builds, what these kinds are shown with ahead of their first use: the kit models, and
@@ -512,12 +503,8 @@ static func warm(kinds: Array) -> void:
 	for value: Variant in kinds:
 		var kind: String = str(value)
 		var path: String = model_path("", kind)
-		if not path.is_empty() and not _scenes.has(path):
-			var scene: PackedScene = KitLoad.scene(path)
-			if scene != null:
-				_scenes[path] = scene
-			else:
-				_broken[path] = true
+		if usable(path):
+			KitLoad.ask(path)
 		var scratch := Node3D.new()
 		build(scratch, "", kind)
 		scratch.free()
