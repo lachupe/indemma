@@ -341,7 +341,7 @@
    "owner": "bake/side_pieces_file.py:read",
    "record": "data/world/side_pieces.bin",
    "readers": [
-    "tools/place_walls_census.py",
+    "bake/tools/place_walls_census.py",
     "tools/side_closers_census.py",
     "tools/asset_list.py",
     "bake/tools/doors_census.py"
@@ -689,7 +689,7 @@
    "guards": [
     "tests/edge_kinds_smoke.gd"
    ],
-   "drawn_check": "tools/place_walls_census.py exit_windows() (tests/test_exit_windows.py, FIX.833 hole 2c): on side_pieces.bin, every corridor the side stage cleared and T3 held (side_ways.json.gz beside it, bake-only: side_frames.ways_doc(), side_pieces.way_row(): exit_way()'s rectangle and the keys T3 lets stand) is asked T3's own test (way_hits(), side_checks.corridor_hits(); across_ways(), the miniatures' closed_across_way too): no piece in it; every side with a flagged exit is counted windowed, over_wall (call A, reported) or with no window (reported). The records themselves: src/shared/rooms/edge_table.gd exit_problems() (T10), the edge bake stops on it",
+   "drawn_check": "bake/tools/place_walls_census.py exit_windows() (tests/test_exit_windows.py, FIX.833 hole 2c): on side_pieces.bin, every corridor the side stage cleared and T3 held (side_ways.json.gz beside it, bake-only: side_frames.ways_doc(), side_pieces.way_row(): exit_way()'s rectangle and the keys T3 lets stand) is asked T3's own test (way_hits(), side_checks.corridor_hits(); across_ways(), the miniatures' closed_across_way too): no piece in it; every side with a flagged exit is counted windowed, over_wall (call A, reported) or with no window (reported). The records themselves: src/shared/rooms/edge_table.gd exit_problems() (T10), the edge bake stops on it",
    "ticket": "FIX.833 (Fable's E1 and calls A, D, 2026-12-03)",
    "state": "open"
   },
@@ -702,7 +702,7 @@
    "readers": [
     "bake/city_ring.py",
     "bake/side_pieces.py",
-    "tools/place_walls_census.py"
+    "bake/tools/place_walls_census.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -752,7 +752,7 @@
     "bake/side_kits.py",
     "bake/side_pieces.py",
     "bake/side_compose.py",
-    "tools/place_walls_census.py"
+    "bake/tools/place_walls_census.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -802,7 +802,7 @@
     "tests/test_rooms_stacked.py",
     "tests/test_side_frames.py"
    ],
-   "drawn_check": "tools/place_walls_census.py --stretches (one_floor: two keys drawn apart by their floors whose laid pieces stand on one floor; double: two keys drawn together laying one line twice; both read the laid side_pieces.bin)",
+   "drawn_check": "bake/tools/place_walls_census.py --stretches (one_floor: two keys drawn apart by their floors whose laid pieces stand on one floor; double: two keys drawn together laying one line twice; both read the laid side_pieces.bin)",
    "ticket": "FIX.793 r8c (Fable review 2026-12-05 finding 7: four deciders of \"stacked\")",
    "state": "settled"
   },
@@ -2170,7 +2170,7 @@
      ],
      "allow": [],
      "known": [
-      "tools/place_walls_census.py"
+      "bake/tools/place_walls_census.py"
      ],
      "removed_by": "FIX.800 step 8 with FIX.798 step 4"
     }

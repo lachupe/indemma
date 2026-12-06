@@ -15,7 +15,7 @@ VERIFY = os.path.join(ROOT, "bake", "verify.py")
 # the other places a counting row is judged: the package's found step (the command line), the props bake with its registry test,
 # the cave shell census (FIX.655, report only) and the miniatures' census (FEAT.361, report only)
 USERS = ("tools/land_package.sh", "tools/props_bake.py", "tests/test_props_registry.py", "bake/tools/cave_shell_census.py", "bake/tools/vertical_ways_census.py",
-    "tools/place_walls_census.py", "tools/side_closers_census.py", "bake/tools/materials_census.py", "bake/tools/two_surfaces_census.py")
+    "bake/tools/place_walls_census.py", "tools/side_closers_census.py", "bake/tools/materials_census.py", "bake/tools/two_surfaces_census.py")
 
 
 def verify_checks(source):

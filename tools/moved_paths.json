@@ -797,5 +797,7 @@
  "tools/cave_shell_census.py": "bake/tools/cave_shell_census.py",
  "tools/cave_owner_census.py": "bake/tools/cave_owner_census.py",
  "tools/vertical_ways_census.py": "bake/tools/vertical_ways_census.py",
- "tools/ways_census.py": "bake/tools/ways_census.py"
+ "tools/ways_census.py": "bake/tools/ways_census.py",
+ "tools/closed_opened_census.py": "bake/tools/closed_opened_census.py",
+ "tools/place_walls_census.py": "bake/tools/place_walls_census.py"
 }

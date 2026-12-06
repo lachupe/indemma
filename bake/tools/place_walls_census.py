@@ -38,9 +38,9 @@ stands, a gate, laid]) against the pieces:
                      no entrance row, not the city's own, no held reason: WRONG (the place's outer walls show its exits)
 and prints the towns' rings by kind and the exceptions by reason.
 
-    python3 tools/place_walls_census.py [--world=DIR] [--map=MAP] [--out=DIR] [--examples=N] [--rooms=ID,...] [--json]
-    python3 tools/place_walls_census.py --stretches [--world=DIR] [--pieces=BIN] [--json]     FIX.793 T3: positions with two keys' pieces, by rule (two_key_census())
-    python3 tools/place_walls_census.py --miniatures [--rooms=ID,...] [--out=DIR] [--json]     the miniatures' four fault classes (FEAT.360; see below);
+    python3 -m bake.tools.place_walls_census [--world=DIR] [--map=MAP] [--out=DIR] [--examples=N] [--rooms=ID,...] [--json]
+    python3 -m bake.tools.place_walls_census --stretches [--world=DIR] [--pieces=BIN] [--json]     FIX.793 T3: positions with two keys' pieces, by rule (two_key_census())
+    python3 -m bake.tools.place_walls_census --miniatures [--rooms=ID,...] [--out=DIR] [--json]     the miniatures' four fault classes (FEAT.360; see below);
         their unnamed counts are report-only bands of data/count_bands.json (miniature_land_sides, ...; FEAT.361): a line each, never a failure
 
 --out writes census.tsv (place, kind, town, room, dir, key, where, bucket, gap, why) and summary.json. tests/test_place_walls.py holds
@@ -57,10 +57,10 @@ import os
 import struct
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import side_miniature as smi      # noqa: E402  (FEAT.216: the miniatures and the along rule, the side pass's own)
+from bake import side_miniature as smi
 
-from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
+from bake.grid import CELL_UNITS as CELL
+from bake.paths import ROOT
 GAP = 2.0                       # units: a gap this wide in a closing run reads as a way through (a kit wall's module is 4 wide; a door 2)
 OFF_LINE = 3.0                  # units: a piece farther than this from the side's line does not close it
 STEP = 0.25                     # units: the step the side's line is sampled at
@@ -78,7 +78,7 @@ LAND_TOWN = "land:"             # the id prefix of a town's rooms drawn on the l
 
 
 def world_dir(given):
-    for d in (given, os.environ.get("MUME_WORLD_FINE", ""), os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "world")):
+    for d in (given, os.environ.get("MUME_WORLD_FINE", ""), os.path.join(ROOT, "data", "world")):
         if d and os.path.exists(os.path.join(d, "edges.json.gz")):
             return d
     raise SystemExit("place_walls_census: no edges.json.gz (give --world=DIR)")

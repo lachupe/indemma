@@ -15,7 +15,7 @@ Classes (one row per side, the first that fits):
   window_below    a window panel (WINDOW_MESHES) on a side of a room below its miniature's entrance storey: a cellar's wall with windows
                   (another cause: the kit's panel choice, not the side's ways; counted, not fixed here)
 
-    python3 tools/closed_opened_census.py [--world=DIR] [--map=MAP] [--rooms=ID,...] [--examples=N] [--json]
+    python3 -m bake.tools.closed_opened_census [--world=DIR] [--map=MAP] [--rooms=ID,...] [--examples=N] [--json]
 """
 from __future__ import annotations
 
@@ -26,9 +26,8 @@ import json
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import side_miniature as smi  # noqa: E402
-from tools import place_walls_census as pw  # noqa: E402
+from bake import side_miniature as smi
+from bake.tools import place_walls_census as pw
 
 GAP = pw.GAP                    # units at full size: a stretch this wide with nothing on it reads as a way through
 ANY_H = 0.05                    # a piece this tall or more stands on the line (a tuft does); a kit's module always does

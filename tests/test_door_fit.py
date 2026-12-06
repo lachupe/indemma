@@ -343,7 +343,7 @@ class Opening(unittest.TestCase):
 
     def test_the_shipped_openings_stay_under_the_ceiling(self):
         from bake import side_pieces_file
-        from tools import place_walls_census
+        from bake.tools import place_walls_census
         world = os.path.join(ROOT, "data", "world")
         paths = [os.path.join(world, n) for n in ("ways.json.gz", "side_pieces.bin", "side_ways.json.gz")]
         if not all(os.path.exists(p) for p in paths):

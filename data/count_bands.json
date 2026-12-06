@@ -98,7 +98,7 @@
   "mouths_hand": {"base": 0, "basis": "limit", "side": "most", "warn": 0, "fail": null,
                   "why": "rows of data/world/mouths_hand.json; tests/test_mouth_land.py holds the limit itself"},
   "miniature_land_sides": {"base": 7, "basis": "landed", "side": "most", "warn": 0, "fail": null,
-                           "why": "FEAT.360/361 census (tools/place_walls_census.py --miniatures): a land side the side pass lays along or inside a miniature's footprint (its line on it by the stage's own test); report only"},
+                           "why": "FEAT.360/361 census (bake/tools/place_walls_census.py --miniatures): a land side the side pass lays along or inside a miniature's footprint (its line on it by the stage's own test); report only"},
   "miniature_overlap_sides": {"base": 9, "basis": "landed", "side": "most", "warn": 0, "fail": null,
                               "why": "B6 census: the own side of one in-place miniature's room standing on another miniature's footprint (Hobbiton's road: hobbitonsquare's rooms in road-to-the-hill's cells), rows with no held reason; a layout fault, report only"},
   "miniature_door_bare_side": {"base": 23, "basis": "landed", "side": "most", "warn": 0, "fail": null,
