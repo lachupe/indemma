@@ -16,7 +16,6 @@ import heapq
 import json
 import os
 import pickle
-import queue
 import struct
 import sys
 import time
@@ -347,27 +346,20 @@ class Bake:
         if jobs <= 1:
             while self.ready:
                 _rank, _n, key, task = heapq.heappop(self.ready)
-                # as a pool hands it over: through a pickle. A result used as it was made shares objects with the results before it (one
-                # process made them all), so the tasks it opens pickled to other argument bytes, and other store keys, than in a pool or
-                # read back from the store: a bake whose pool was lowered to one process by free memory kept its storeys under keys no
-                # later bake asked for (the landing gate of 2026-12-04: 9 read back, 2 baked again)
                 self.done(key, *pickle.loads(pickle.dumps(_call(task), protocol=pickle.HIGHEST_PROTOCOL)))
             return
         import multiprocessing as mp
-        results = queue.Queue()
-        running = 0
-        with mp.get_context("fork").Pool(jobs) as pool:
+        from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
+        running = {}
+        with ProcessPoolExecutor(max_workers=jobs, mp_context=mp.get_context("fork")) as pool:
             while self.waiting:
-                while self.ready and running < jobs:
+                while self.ready and len(running) < jobs:
                     _rank, _n, key, task = heapq.heappop(self.ready)
-                    pool.apply_async(_call, (task,), callback=lambda r, key=key: results.put((key, r, None)),
-                                     error_callback=lambda e, key=key: results.put((key, None, e)))
-                    running += 1
-                key, got, error = results.get()
-                running -= 1
-                if error is not None:
-                    raise RuntimeError("cave shell: task %s failed: %r" % (key, error)) from error
-                self.done(key, *got)
+                    running[pool.submit(_call, task)] = key
+                done, _ = wait(running, return_when=FIRST_COMPLETED)
+                for future in sorted(done, key=lambda f: repr(running[f])):
+                    key = running.pop(future)
+                    self.done(key, *future.result())
 
     def frame(self, frame):
         """(prep, {storey: (storey_task, [secret_task in place.secrets' order])}) of a frame, however it was baked."""
