@@ -31,6 +31,7 @@ var _quiet_run: int = 0
 var _counted: PackedInt64Array = []
 var _entered: Array[PackedInt64Array] = []
 var _held_ids: Dictionary[String, bool] = {}
+var _loads: Array[Array] = []
 const RISE_FRAMES: int = 3
 const RISE_NAMED: int = 12
 
@@ -262,13 +263,26 @@ func note_rise(part: String) -> void:
 					unheld_words.append(words)
 			elif held_words.size() < RISE_NAMED and not held_words.has(words):
 				held_words.append(words)
-	print("RISE %s leg=%s part=%s frame=%d mesh=%d surface=%d draw=%d entered=%d by=%s unheld=[%s] held=[%s]" % [label,
-		_leg.get("name", "-"), part, frame, mesh, surface, draw, _entered.size(), JSON.stringify(by_script),
+	print("RISE %s leg=%s part=%s frame=%d mesh=%d surface=%d draw=%d entered=%d loads=[%s] by=%s unheld=[%s] held=[%s]" % [label,
+		_leg.get("name", "-"), part, frame, mesh, surface, draw, _entered.size(), "; ".join(PackedStringArray(_loads.map(func(entry: Array) -> String: return str(entry[1])))), JSON.stringify(by_script),
 		"; ".join(unheld_words), "; ".join(held_words)])
+
+func note_loads() -> void:
+	var pieces: Dictionary = app.window.budget.last_frame.get("pieces", {})
+	var now: Array[String] = []
+	for owner_name: Variant in pieces:
+		if str(owner_name).begins_with("kit.") or str(owner_name).ends_with(".load"):
+			var piece: Dictionary = pieces[owner_name]
+			now.append("%s:%s n=%d" % [owner_name, str(piece.get("what", "")).get_file(), int(piece.get("n", 0))])
+	var frame: int = Engine.get_process_frames()
+	for text: String in now:
+		_loads.append([frame, text])
+	_loads.assign(_loads.filter(func(entry: Array) -> bool: return int(entry[0]) >= frame - RISE_FRAMES - 1))
 
 func sample(part: String) -> void:
 	await process_frame
 	note_rise(part)
+	note_loads()
 	var last: Dictionary = app.window.budget.last_frame
 	var ms: float = int(last.get("frame_usec", 0)) / 1000.0
 	if not part.is_empty():
