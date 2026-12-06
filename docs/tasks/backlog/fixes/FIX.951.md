@@ -6,6 +6,8 @@ priority: "P2"
 area: "houses/models"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/model-ways-951"
 ---
 
 # FIX.951 — A named house model's walls are not drawn from inside: in 118096 (Log Collection Area, Village_Timber) a ceiling stands over open land
@@ -66,3 +68,18 @@ and the room's sky (map_lighting); fact house.inside in docs/contracts/facts.jso
 a kept ruin). Left for slice B (bake, needs a coordinator bake): a way under a taken-off building model is held
 "model" and side_small.model_unseen() skips ways, so nothing frames the doorway inside (118096 north, 19 sides).
 Views: 1020:eyes:0, 2227:eyes:0, 113746:orbit:0:0.5:14, 118096:eyes:0.
+
+### Slice B2 2026-12-06 (branch fix/model-ways-951): the edge bake owns the faces of a taken-off building's rooms
+Merged slice A (origin/fix/model-inside-951). KitFace.of() makes every face of a room under a building model the client
+takes off (KitFace.model_taken_off(): DoorLook.room_house()'s model and not MapBuildings.keeps_inside(), the one answer)
+a built kit face of the room's own kit (room_kit(), "worked"), so KitFace.annotate() gives its ways the edge's doorway
+(the 5 ways with none: 101674 N, 2427|2431, 9082|9211, 9083|9211, 21052|97154). Such a face wins over the den rule
+(FoundFamily.natural, ADR 0144) and an eased way: inside the taken-off model the room needs its walls. The shared index is
+MapBuildings.of() on MapLayout.buildings. EdgeTable.inside_models() reads keeps_inside() per house: a ruin with a chosen
+model is kept for the bake too (no inside walls where the client keeps the model). side_kits: DERIVED_FACTS deleted;
+inside_record() reads the edge's facts; record() makes a face with no facts (the yard across) the other's outer face.
+Fact house.inside: the edge step reads it; forbid Settlements.house_inside( outside map_buildings.gd. Tests:
+buildings_smoke taken_off_checks, test_side_holds, test_leaf_seat TakenOffModel. The yard face "model:" (slice B) touches
+~200 kit ways under building models: kept, the model frames the door outside. After the bake look at 118096:eyes:0,
+118095:eyes:0, 101674:eyes:0, 9211:eyes:0, 2431:eyes:0, 1020:eyes:0, 2227:eyes:0 and run tools/model_door_check.gd.
+Open: inside a hollow tree (9211) or a fallen trunk (97154) the walls are the room's built_of() kit, no longer B5's timber.
