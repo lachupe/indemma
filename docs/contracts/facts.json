@@ -1212,7 +1212,7 @@
   },
   {
    "id": "face.wall",
-   "sees": "what stands on each face of a way beside its window (a kit wall, a course of a kind, a model's doorway, the land, or nothing), the window's depth in it, and the one face a leaf hangs on (its seat: a model's face, the one face that closes, the door's word, face a)",
+   "sees": "what stands on each face of a way beside its window (a kit wall, a course of a kind, a model's doorway, the land, or nothing), the window's depth in it, and the one face a leaf hangs on (its seat: a model's face, the face of an in-place miniature's room, the one face that closes, the door's word, face a)",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces.py:face_walls",
    "record": "data/world/ways.json.gz#sides (faces.*.wall, faces.*.window.depth, leaf.hinge; written by bake/way_records.py:set_walls, after the side stage)",
@@ -4581,7 +4581,7 @@
   },
   {
    "id": "house.model_stands",
-   "sees": "whether a building model (DoorLook.building_model(): a hand's house_model, a building in place, a hut) stands over a room at all: only where the run time stands a lid over it (FIX.934 slice 1c; the bake gave the ways of a ruined cottage, 2227, and an open camp, 15690, to models the game never stood; the user: \"I esp. did not like the conclusion, that we do the same things at multiple plaes and only fix one when something breaks\")",
+   "sees": "whether a building model (DoorLook.building_model(): a hand's house_model, a building in place, a hut) stands over a room at all: only where the run time stands a lid over it, or over a ruin (MapBuildings.ruined()) one of whose rooms has a chosen model (MapBuildings.chosen(): a hand's house_model, a building in place or a hut, the one reading of those lines; DoorLook.building_model() resolves its file), which stands as the building in place of a lid (the user, 2026-12-05: \"ruin models - i guess let ruins stand chosen models\", FIX.934 slice 4) (FIX.934 slice 1c; the bake gave the ways of a ruined cottage, 2227, and an open camp, 15690, to models the game never stood; the user: \"I esp. did not like the conclusion, that we do the same things at multiple plaes and only fix one when something breaks\")",
    "stage": "shared rule (the edge step and the window read it alike)",
    "owner": "src/shared/map/map_buildings.gd:stands",
    "record": "data/world/edges.json.gz#models (EdgeTable.building_models(): every room of every house record, DoorLook.room_house() where MapBuildings.stands(): key_of()'s building, or a legend's home's house, fact house.front; FIX.934 slice 3: no room asks its own model; EdgeWays.house_stands() asks the same for a legend home's house and a read arch before a house), read by the side stage (bake/side_small.py model_rooms(), bake/model_doors.py Faces) and bake/house_pads.py",
@@ -5000,6 +5000,41 @@
    "state": "open"
   },
   {
+   "id": "shell.way_clear",
+   "sees": "which ways of a cave's rooms the shell keeps its rock off and how: every way up or down of a shell room (the ways its rock's rule placed and every other, hidden too, linked ones under the way up they are seen from), its footprint, and the hollow reaching its arrow far enough that neither the rock nor its rim stands over it",
+   "stage": "3 bake Python",
+   "owner": "bake/way_records.py:shell_spots",
+   "record": "the way records' `shell_cut` and seated `at`; the shell's tiles",
+   "readers": [
+    "bake/cave_shell/rooms.py",
+    "bake/cave_shell/ways.py",
+    "bake/cave_shell/field.py",
+    "bake/cave_shell/mesh.py",
+    "bake/cave_shell/step.py",
+    "tools/vertical_ways_census.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\barrow_reach\\b|\\bARROW_PARTS\\b|\\bARROW_CLEAR\\b",
+     "paths": [
+      "bake/*.py",
+      "bake/*/*.py",
+      "tools/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.931 slice 6 (a way's arrow had two lists: the hollow's, and a cut of the rim and top over ways down the shell cut, which left notches; ways up and the ways other rules placed kept the rim over their arrow)"
+    }
+   ],
+   "guards": [
+    "tests/test_cave_shell_ways.py"
+   ],
+   "drawn_check": "tools/vertical_ways_census.py arrow_buried over the baked world (tests/way_plate_ratchet.json): no way's arrow under the shell's ground, rim or cap",
+   "ticket": "FIX.931 slice 6",
+   "state": "settled"
+  },
+  {
    "id": "sight.deck_over_body",
    "sees": "what stands over the body's room and is seen through while the body is there: the bridge over the river it runs under or a deck in its cell well over its floor (LayoutLand.deck_over()), and every room of a storey drawn over the body's (MapWindow.shown_storey(), read only) whose rectangle shares area with the body's room: the deck over the Greyflood (11530 over 11595, Under the Bridge), drawn from the water with the town over both banks (FIX.908 R6); seen through at DECK_OPACITY, solid again once the body leaves",
    "stage": "game runtime",
@@ -5078,6 +5113,27 @@
    ],
    "drawn_check": "tests/logo_screen_smoke.gd (laid out at a full screen and in the launcher's window: INDEMMA, the tengwar, the Quenya line and the bar each drawn, centred, in order, inside the logo's area, no MUME line; the launcher's status under it and its bar the logo's)",
    "ticket": "FEAT.441",
+   "state": "settled"
+  },
+  {
+   "id": "sound.mix",
+   "sees": "how loud each kind of sound is heard and whether it is heard at all: the master volume and mute, music on or off and its volume, ambience on or off and its volume, effects and notifications; silent in an agent's or a test's game run",
+   "stage": "game runtime",
+   "owner": "src/runtime/audio/sound_mix.gd:levels",
+   "record": "user://renderer.cfg [indemma] sound_* (SoundSettings)",
+   "readers": [
+    "src/runtime/audio/sound_engine.gd",
+    "src/runtime/hud/sound_strip.gd",
+    "src/runtime/hud/sound_page.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/sound_mix_smoke.gd",
+    "tests/architecture_smoke.gd"
+   ],
+   "drawn_check": "tests/sound_mix_smoke.gd (with made settings, each bus's volume and mute on the AudioServer are SoundMix.levels()'; the strip and the Sound page show a change made by the other; a non-persisting host is silent)",
+   "ticket": "FEAT.528",
    "state": "settled"
   }
  ],

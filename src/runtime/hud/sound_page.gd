@@ -1,0 +1,60 @@
+class_name SoundPage
+extends VBoxContainer
+
+const SLIDER_WIDTH: float = 200.0
+
+var settings: SoundSettings = null
+var ticks: Dictionary[StringName, CheckBox] = {}
+var sliders: Dictionary[StringName, HSlider] = {}
+
+func _init() -> void:
+	name = "SoundPage"
+	add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	add_to_group(SettingsWindow.ROWS_PAGE)
+
+func bind(source: SoundSettings) -> void:
+	settings = source
+	HudStyle.group_heading(self, "Sound")
+	tick(SoundSettings.MUTE, "Mute", "Every sound off; the strip over the minimap has the same switch")
+	slider(SoundSettings.MASTER, "Volume")
+	HudStyle.group_heading(self, "Music")
+	tick(SoundSettings.MUSIC_ON, "Music", "Each area's own music")
+	slider(SoundSettings.MUSIC, "Music volume")
+	HudStyle.group_heading(self, "Ambience")
+	tick(SoundSettings.AMBIENCE_ON, "Ambience", "The sound of the land and the room")
+	slider(SoundSettings.AMBIENCE, "Ambience volume")
+	HudStyle.group_heading(self, "Effects")
+	slider(SoundSettings.EFFECTS, "Effects", "Fights, spells and doors, from where they happen")
+	slider(SoundSettings.NOTIFY, "Notifications", "Tells, levels and effects on you")
+	settings.changed.connect(func(_key: StringName) -> void: refresh())
+	refresh()
+
+func tick(key: StringName, words: String, note: String = "") -> void:
+	var box := CheckBox.new()
+	box.name = String(key)
+	box.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	HudStyle.keep_keys_away(box)
+	box.toggled.connect(func(pressed: bool) -> void: settings.set_value(key, pressed))
+	add_child(SettingsWindow.row(words, box, note))
+	ticks[key] = box
+
+func slider(key: StringName, words: String, note: String = "") -> void:
+	var bar := HSlider.new()
+	bar.name = String(key)
+	bar.min_value = 0.0
+	bar.max_value = 1.0
+	bar.step = 0.01
+	bar.custom_minimum_size = Vector2(SLIDER_WIDTH, HudStyle.HIT)
+	HudStyle.keep_keys_away(bar)
+	bar.value_changed.connect(func(at: float) -> void: settings.set_value(key, at, false))
+	bar.drag_ended.connect(func(_moved: bool) -> void: settings.store(key))
+	add_child(SettingsWindow.row(words, bar, note))
+	sliders[key] = bar
+
+func refresh() -> void:
+	if settings == null:
+		return
+	for key: StringName in ticks:
+		ticks[key].set_pressed_no_signal(settings.on(key))
+	for key: StringName in sliders:
+		sliders[key].set_value_no_signal(settings.level(key))

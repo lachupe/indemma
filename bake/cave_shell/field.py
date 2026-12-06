@@ -301,7 +301,7 @@ class StoreyField:
         self.openings = [s for s in (into_built(place, r.id, o) for r, _d, _w, o in ways) if s is not None]
         self.way_ends = [way_end(r, d) for r, d, _w, o in ways if into_built(place, r.id, o) is None and not self.beside_shell(r, o)]
         from bake.cave_shell import ways as way_cuts
-        self.arrows = [box for _k, box in way_cuts.arrow_reach(place, storey)] if hasattr(place, "way_spots") else []
+        self.arrows = [box for _k, box in way_cuts.arrow_boxes(place, storey)] if hasattr(place, "way_spots") else []
 
     def beside_shell(self, r, other):
         o = self.place.rooms.get(other)

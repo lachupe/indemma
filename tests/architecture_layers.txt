@@ -35,6 +35,7 @@ src/runtime/rooms/* rooms
 src/runtime/world/* world
 src/runtime/features/* features
 src/runtime/hud/* features
+src/runtime/audio/* features
 src/runtime/editor/* features
 src/runtime/app/* app
 src/runtime/demo/* demo
