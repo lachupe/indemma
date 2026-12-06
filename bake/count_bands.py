@@ -10,7 +10,7 @@ this module's command line, run as `python3 -m bake.count_bands` from the projec
   side is held against `warn` (up to it: ok, quiet) and `fail` (up to it: a "warn:" line that does not fail; past it: FAIL; null:
   never fails, report only). A slack is a number of items or "N%" of `base`. `basis` says what `base` is: "landed" (the value of the
   last landed bake) or "limit" (a stated limit).
-A changed row is judged on today's shipped world before a package's bake (bake/band_dry_run.py: a base set past today's count warns,
+A changed row is judged on today's shipped world before a package's bake (bake/tools/band_dry_run.py: a base set past today's count warns,
 unless the row says `lowers`: why the package's code moves the count).
 Every verify check is declared in one of the two (tests/test_count_bands.py), so a new check has to choose. A band widens, and a
 base on the wrong side moves, only by the user's word (AGENTS.md: a ratchet or limit never rises to land a package).

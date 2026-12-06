@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """How far does an edit reach? Two bake folders A (before) and B (after) and the room the edit was made at (FEAT.163 step 3).
 
-    python3 bake/influence.py A B --room=ID [--json] [--worst=N]
+    python3 -m bake.tools.influence A B --room=ID [--json] [--worst=N]
 
 Per output raster (height_fine, height, classes, ground, faces, cuts, rock, paint*, the water's level) and per room floor
 (heights.json), the difference |B - A| as a function of the distance from the edited room's centre, in map cells (one room = one cell;
@@ -22,10 +22,9 @@ import sys
 
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import paths as store_paths  # noqa: E402
-from bake import world_io  # noqa: E402
-from bake.grid import FINE  # noqa: E402
+from bake import paths as store_paths
+from bake import world_io
+from bake.grid import FINE
 
 RINGS = [(0, 1), (1, 2), (2, 4), (4, 8), (8, 16), (16, 32), (32, None)]
 FLOAT_TOLERANCES = (0.01, 0.001)

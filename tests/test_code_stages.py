@@ -137,8 +137,7 @@ class RealGraph(unittest.TestCase):
     NOT_BAKE = {
         "code_stages.py": "describes the bake (manifest.write()), shapes no byte", "manifest.py": "NO_BYTES", "needs.py": "reads manifests, shapes no byte",
         "place.py": "places a finished release folder, shapes no byte",
-        "verify.py": "NO_BYTES", "influence.py": "a command-line tool", "recipe.py": "a command-line tool",
-        "band_dry_run.py": "a command-line tool: land_package.sh judges changed bands on the shipped world, shapes no byte",
+        "verify.py": "NO_BYTES", "recipe.py": "a command-line tool",
         "seat_census.py": "the read-only seat census (tools/seat_census.py, verify_seats()), shapes no byte",
         "ground_census.py": "the verify's ground censuses (NO_BYTES with it) and tools/ground_spikes.py's, shapes no byte",
         "needles.py": "the word needle's one owner (FEAT.517 tiles): read by ground_census.py and the rule tests, shapes no byte",

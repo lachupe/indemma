@@ -9,7 +9,7 @@ world count Y". A row may claim the change on purpose with `"lowers": "why the p
 A WARNING, never a refusal: the package's own code may well lower the count (the bake decides). Rows the fine verify does not count (the
 cave shell, found, registry and miniature censuses) are named as not measured.
 
-    python3 -m bake.band_dry_run --old=REV [--world=data/world]     prints `warn:`/`note:` lines; exit 0 (2: usage)
+    python3 -m bake.tools.band_dry_run --old=REV [--world=data/world]     prints `warn:`/`note:` lines; exit 0 (2: usage)
 """
 from __future__ import annotations
 
