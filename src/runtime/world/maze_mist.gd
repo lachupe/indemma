@@ -120,7 +120,8 @@ var _fade: float = -1.0
 ## Each room's place mist, worked out once for the map and overlay (place_mist()).
 var _mist: Dictionary[String, Dictionary] = {}
 
-static var _shader: Shader
+const SHADER: Shader = preload("res://src/runtime/world/shaders/maze_mist.gdshader")
+const EDGE_THIN_SHADER: Shader = preload("res://src/runtime/world/shaders/mist_edge_thin.gdshader")
 
 func _init() -> void:
 	name = "MazeMist"
@@ -128,10 +129,7 @@ func _init() -> void:
 	mesh_instance.mesh = _mesh
 	DrawReach.none(mesh_instance)
 	mesh_instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-	if _shader == null:
-		_shader = Shader.new()
-		_shader.code = SHADER
-	_material.shader = _shader
+	_material.shader = SHADER
 	_material.set_shader_parameter("colour", MAGIC_COLOUR)
 	_material.set_shader_parameter("glint", MAGIC_GLINT)
 	_material.set_shader_parameter("shimmer", MAGIC_SHIMMER)
@@ -145,7 +143,6 @@ func _init() -> void:
 	place_instance.mesh = _place_mesh
 	DrawReach.none(place_instance)
 	place_instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-	# The same shader; its opacity is the fade, each side's own strength (density) in its vertex colours.
 	_place_material = _material.duplicate() as ShaderMaterial
 	_place_material.set_shader_parameter("colour", COLOUR)
 	_place_material.set_shader_parameter("shimmer", 0.0)
@@ -453,57 +450,3 @@ func place_sides_of(id: String) -> Array[Dictionary]:
 			found.append(entry)
 	return found
 
-## Thickest halfway up each sheet, nothing at the feet or the crest; broken up by two layers of value noise in
-## world space drifting slowly apart, and breathing a little.
-const SHADER: String = """shader_type spatial;
-render_mode unshaded, cull_disabled, depth_draw_never, blend_mix, shadows_disabled, fog_disabled;
-#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
-
-uniform vec4 colour : source_color = vec4(0.83, 0.86, 0.87, 1.0);
-uniform float opacity = 0.5;
-uniform float drift = 0.18;
-// How far a ridge runs past its side's ends, as a share of the side (UV.x runs -overlap..1+overlap).
-uniform float overlap = 0.19;
-// Thinner near the camera: the place mist's; near_to 0 (the maze's) leaves it whole.
-uniform float near_from = 0.0;
-uniform float near_to = 0.0;
-uniform float near_least = 1.0;
-// The maze's magic: how far the colour wanders towards glint, slowly and in patches (0, the place mist's, leaves it).
-uniform vec4 glint : source_color = vec4(0.83, 0.86, 0.87, 1.0);
-uniform float shimmer = 0.0;
-
-varying vec3 world;
-
-#include "res://src/runtime/world/shaders/hash_noise.gdshaderinc"
-
-float noise(vec2 p) {
-	ivec2 i = ivec2(floor(p));
-	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(cell_hash(i), cell_hash(i + ivec2(1, 0)), f.x), mix(cell_hash(i + ivec2(0, 1)), cell_hash(i + ivec2(1, 1)), f.x), f.y);
-}
-
-void vertex() {
-	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-}
-
-void fragment() {
-	float t = TIME * drift;
-	vec2 p = world.xz * 0.2 + vec2(0.0, world.y * 0.35);
-	float n = noise(p + vec2(t, t * 0.6)) * 0.6 + noise(p * 2.3 - vec2(t * 1.3, -t * 0.7)) * 0.4;
-	float breath = 0.85 + 0.15 * sin(TIME * 0.4 + world.x * 0.05);
-	// Nothing at the feet and nothing at the crest, so that no line of the ridge shows; nothing yet
-	// where the sheet goes into the ground (about UV.y 0.17 on level ground), so no cut line shows there.
-	float rise = smoothstep(0.2, 0.55, UV.y) * (1.0 - smoothstep(0.55, 1.0, UV.y));
-	// Nothing at either end: from the run-on's tip to as far past the side's end on the side, so two
-	// ridges in a line add up to one and a ridge that ends or turns a corner fades out softly.
-	float ends = smoothstep(0.0, 1.0, (UV.x + overlap) / (2.0 * overlap))
-		* smoothstep(0.0, 1.0, (1.0 + overlap - UV.x) / (2.0 * overlap));
-	float wander = shimmer * smoothstep(0.3, 0.9, noise(p * 0.7 + vec2(-t * 2.1, t * 1.7)))
-		* (0.6 + 0.4 * sin(TIME * 0.9 + world.z * 0.11));
-	ALBEDO = to_output(srgb_in(mix(colour.rgb, glint.rgb, wander)));
-	float near = near_to > near_from
-		? mix(near_least, 1.0, smoothstep(near_from, near_to, distance(world, CAMERA_POSITION_WORLD))) : 1.0;
-	ALPHA = clamp(opacity * COLOR.a * rise * ends * breath * near * smoothstep(0.2, 0.75, n), 0.0, 1.0);
-}
-"""

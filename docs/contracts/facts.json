@@ -4107,10 +4107,7 @@
      "allow": [],
      "known": [
       "src/runtime/ground/tuft_shader.gd",
-      "src/runtime/world/maze_mist.gd",
-      "src/runtime/world/place_envelope_shell.gd",
       "src/runtime/world/instance_surround.gd",
-      "src/runtime/world/place_envelope.gd",
       "src/runtime/world/land_bake.gd"
      ],
      "removed_by": "PERF.18 (the code-made shaders outside LandBake become files); land_bake.gd: PERF.38 (LandBake's variants as files)"

@@ -11,7 +11,6 @@ const MIST_TALL: float = 2.2
 const MIST_HOT := Color(0.70, 0.34, 0.25)
 const GLOW: float = 3.2
 const GLOW_FADE: float = 0.62
-const HOT_SHADER: StringName = &"shell_hot_mist"
 
 ## `plan` (PlaceEnvelope.gather()) with what a shell gives it, unchanged for a place with no shell.
 static func fit(plan: Dictionary, catalogue: MapCatalogue, frame: Variant, rooms: Array, origin: Vector3i) -> Dictionary:
@@ -80,23 +79,10 @@ static func veil(run: PackedVector3Array, walked: float, points: PackedVector3Ar
 static func hot(plan: Dictionary) -> bool:
 	return bool(plan.get("shell", false)) and not (plan["glow"] as Dictionary).is_empty()
 
-## The mist of a place with a fire, kept on `owner`: the place mist's shader in the fire's colour. A veil is a sheet: edge on, and from the
-## map camera, it thins to a haze rather than a ribbon.
-static func hot_material(owner: Node) -> Material:
-	if not owner.has_meta(HOT_SHADER):
-		var shader := Shader.new()
-		shader.code = MazeMistScript.SHADER \
-			.replace("uniform vec4 colour : source_color = vec4(0.83, 0.86, 0.87, 1.0);",
-				"uniform vec4 colour : source_color = vec4(%.3f, %.3f, %.3f, 1.0);" % [MIST_HOT.r, MIST_HOT.g, MIST_HOT.b]) \
-			.replace("uniform float opacity = 0.5;", "uniform float opacity = %.3f;" % PlaceEnvelope.MIST_OPACITY) \
-			.replace("uniform float overlap = 0.19;", "uniform float overlap = %.3f;" % (MazeMistScript.OVERLAP / Grid.SIZE)) \
-			.replace("uniform float near_from = 0.0;", "uniform float near_from = %.3f;" % MazeMistScript.NEAR_FROM) \
-			.replace("uniform float near_to = 0.0;", "uniform float near_to = %.3f;" % MazeMistScript.NEAR_TO) \
-			.replace("uniform float near_least = 1.0;", "uniform float near_least = %.3f;" % MazeMistScript.NEAR_LEAST) \
-			.replace("ALPHA = clamp(opacity * COLOR.a", "ALPHA = clamp(smoothstep(0.08, 0.4, abs(dot(normalize(cross(dFdx(VERTEX), dFdy(VERTEX))), VIEW))) "
-				+ "* mix(1.0, 0.22, smoothstep(0.3, 0.8, normalize(CAMERA_POSITION_WORLD - world).y)) * opacity * COLOR.a")
-		owner.set_meta(HOT_SHADER, shader)
-	return MaterialLibrary.shaded(owner.get_meta(HOT_SHADER) as Shader)
+static func hot_material() -> Material:
+	return MaterialLibrary.shaded_with(MazeMistScript.EDGE_THIN_SHADER, {"colour": Color(MIST_HOT.r, MIST_HOT.g, MIST_HOT.b, 1.0), "opacity": PlaceEnvelope.MIST_OPACITY,
+		"overlap": MazeMistScript.OVERLAP / Grid.SIZE, "near_from": MazeMistScript.NEAR_FROM, "near_to": MazeMistScript.NEAR_TO,
+		"near_least": MazeMistScript.NEAR_LEAST})
 
 ## `light` (PlaceEnvelope.glow_of()) moved to a shell's fire: deep in the cavern, its light coming back to the rooms from any of them.
 static func lit(light: OmniLight3D, glow: Dictionary) -> OmniLight3D:

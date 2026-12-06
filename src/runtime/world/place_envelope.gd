@@ -141,8 +141,6 @@ var _discovered: int = -1
 var _discovery_on: bool = false
 ## Every room's envelope, read once for the map and overlay, by room id.
 var _entries: Dictionary[String, Dictionary] = {}
-## The mist's shader: maze_mist.gd's, its defaults the place's (mist_material()).
-var _mist_shader: Shader
 
 func _init() -> void:
 	name = "PlaceEnvelope"
@@ -1051,7 +1049,7 @@ func take(result_made: Variant, place: String, plan: Dictionary) -> void:
 		var veils := MeshInstance3D.new()
 		veils.name = "Mist"
 		veils.mesh = mesh
-		veils.material_override = PlaceEnvelopeShell.hot_material(self) if PlaceEnvelopeShell.hot(plan) else mist_material()
+		veils.material_override = PlaceEnvelopeShell.hot_material() if PlaceEnvelopeShell.hot(plan) else mist_material()
 		DrawReach.none(veils)
 		veils.set_meta("sides", mist["sides"])
 		holder.add_child(veils)
@@ -1107,21 +1105,10 @@ static func mesh_node(label: String, points: PackedVector3Array, normals: Packed
 		node.layers = RenderLayers.ROCK_LAYER
 	return node
 
-## The mist's material: maze_mist.gd's shader (drifting, unshaded, out of the fog), its defaults the place's colour and
-## strength, thinner near the camera as the place mist is; shared through MaterialLibrary.shaded(), so its look is all
-## in the shader's code.
 func mist_material() -> Material:
-	if _mist_shader == null:
-		_mist_shader = Shader.new()
-		_mist_shader.code = MazeMistScript.SHADER \
-			.replace("uniform vec4 colour : source_color = vec4(0.83, 0.86, 0.87, 1.0);",
-				"uniform vec4 colour : source_color = vec4(%.3f, %.3f, %.3f, 1.0);" % [MIST_COLOUR.r, MIST_COLOUR.g, MIST_COLOUR.b]) \
-			.replace("uniform float opacity = 0.5;", "uniform float opacity = %.3f;" % MIST_OPACITY) \
-			.replace("uniform float overlap = 0.19;", "uniform float overlap = %.3f;" % (MazeMistScript.OVERLAP / Grid.SIZE)) \
-			.replace("uniform float near_from = 0.0;", "uniform float near_from = %.3f;" % MazeMistScript.NEAR_FROM) \
-			.replace("uniform float near_to = 0.0;", "uniform float near_to = %.3f;" % MazeMistScript.NEAR_TO) \
-			.replace("uniform float near_least = 1.0;", "uniform float near_least = %.3f;" % MazeMistScript.NEAR_LEAST)
-	return MaterialLibrary.shaded(_mist_shader)
+	return MaterialLibrary.shaded_with(MazeMistScript.SHADER, {"colour": Color(MIST_COLOUR.r, MIST_COLOUR.g, MIST_COLOUR.b, 1.0), "opacity": MIST_OPACITY,
+		"overlap": MazeMistScript.OVERLAP / Grid.SIZE, "near_from": MazeMistScript.NEAR_FROM, "near_to": MazeMistScript.NEAR_TO,
+		"near_least": MazeMistScript.NEAR_LEAST})
 
 ## The canopy's material: envelope_dark.gdshader, black, unshaded, both faces, out of the fog.
 static func canopy_material() -> Material:
