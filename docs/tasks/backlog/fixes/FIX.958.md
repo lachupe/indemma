@@ -1,11 +1,13 @@
 ---
 id: "FIX.958"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "tools"
 renamed_from: []
-owner: "release-train"
+owner: "unassigned"
+landed: "b54d1eef3dc4 2026-12-06"
+proven: "bbe35a027152 2026-12-06 test_one_gpu_chooser.py,test_perf_tour.py"
 ---
 
 # FIX.958 — Off-screen runs choose their GPU and display in one place: cage wherever installed, the display in every timing row
