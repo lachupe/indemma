@@ -291,6 +291,7 @@ func run() -> void:
 	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
 		return
+	mem("world loaded")
 	check(app.catalogue != null and app.world_terrain.surface != null and app.world_terrain.surface.loaded,
 		"the map and the land are loaded")
 	if app.catalogue == null or app.world_terrain.surface == null or not app.world_terrain.surface.loaded:
@@ -317,14 +318,19 @@ func run() -> void:
 		terrain.build_mask_base(catalogue, app.window, true)
 		await settle()
 	frozen(terrain, catalogue, "after the load")
+	mem("frozen")
 	if argument("paths", "on") != "off":
 		await paths_turned_on(terrain, catalogue)
-	# Only with --only=layout (step 5 alone): all of them otherwise.
+		mem("paths")
 	if not argument("only", "") == "layout":
 		await storeys_and_instance(terrain)
+		mem("storeys and instance")
 		await discovery(terrain, catalogue)
+		mem("discovery")
 		await sight(terrain, catalogue)
+		mem("sight")
 	await layout_edits(terrain, catalogue)
+	mem("layout edits")
 	end_test(1 if failed else 0)
 
 ## The trodden paths turned off and on again (MapLayout.paths_drawn, on by default since the switch; docs/current/ground-and-ways.md, "Trodden paths",
