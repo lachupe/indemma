@@ -236,24 +236,29 @@ func _init() -> void:
 	add_child(surround)
 	for hook: WindowHook in [exit_lines, maze_mist, waterfalls, place_cover, place_particles, place_envelope, map_filler, chimney_shaft]:
 		hook.attach(self)
-	# The surround keeps what it gathered for the frames the cache keeps, and no longer for one it let go.
 	cache.released.connect(surround.forget)
-	# A frame let go of may have held rooms built ahead: the plan is made again.
 	cache.released.connect(reach_preload.on_cache_released)
 	tooltip.name = "PropTooltip"
 	add_child(tooltip)
-	add_child(exit_lines) # Exit lines hook.
-	add_child(maze_mist) # Maze mist hook.
-	add_child(waterfalls) # Waterfalls hook.
-	add_child(place_cover); add_child(place_particles) # Place cover hook (Y.12).
-	add_child(place_envelope) # The vast places' envelopes (FEAT.29).
-	add_child(map_filler); var sides := SideDraw.new(); sides.async = true; sides.attach(self); add_child(sides) # Forest band hook (2.13); the bake's side pieces (P1.6).
-	edges.name = "Edges"; add_child(edges) # One barrier per edge (FEAT.91 package 11).
-	for layer: String in ["cover", "grass"]: var cover: WindowHook = preload("res://src/runtime/world/cover_clutter.gd").new(); cover.set("layer", layer); cover.attach(self); add_child(cover) # The land cover's near pieces (FEAT.290: crops, plants, tufts) and the near grass (FEAT.298).
-	add_child(chimney_shaft) # Durin's Chimney hook (MAPEDIT.22). The Endless Stair is its rooms' own (SpiralStair, MAPEDIT.17).
-	# Where the nodes' _process begins and ends in a frame, for the long-frame log's phases (FrameBudget, FrameMarks).
-	for mark: FrameMarks in FrameMarks.pair(budget):
+	add_child(exit_lines)
+	add_child(maze_mist)
+	add_child(waterfalls)
+	add_child(place_cover); add_child(place_particles)
+	add_child(place_envelope)
+	add_child(map_filler); var sides := SideDraw.new(); sides.async = true; sides.attach(self); add_child(sides)
+	edges.name = "Edges"; add_child(edges)
+	for layer: String in ["cover", "grass"]: var cover: WindowHook = preload("res://src/runtime/world/cover_clutter.gd").new(); cover.set("layer", layer); cover.attach(self); add_child(cover)
+	add_child(chimney_shaft)
+	_marks = FrameMarks.pair(budget)
+	for mark: FrameMarks in _marks:
 		add_child(mark)
+
+var _marks: Array[FrameMarks] = []
+
+func take_budget(handed: FrameBudget) -> void:
+	budget = handed
+	for mark: FrameMarks in _marks:
+		mark.budget = handed
 
 ## Hands each subsystem the others it works with, once: they do not reach each other through the window (ARCH.14).
 func link_subsystems() -> void:
