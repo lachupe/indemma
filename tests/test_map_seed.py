@@ -71,9 +71,16 @@ class Export(unittest.TestCase):
             with open(xml, "rb") as handle:
                 self.assertEqual(map_seed.export_xml(again), handle.read())
 
-    def test_the_digest_of_a_seed_is_its_exports(self):
-        import hashlib
-        self.assertEqual(map_seed.file_digest(FIXTURE, "sha1"), hashlib.sha1(map_seed.export_xml(map_seed.read(FIXTURE))).hexdigest())
+    def test_the_digest_of_a_seed_is_the_seed(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as folder:
+            copy = os.path.join(folder, "map")
+            shutil.copytree(FIXTURE, copy)
+            self.assertEqual(map_seed.file_digest(copy, "sha1"), map_seed.file_digest(FIXTURE, "sha1"))
+            room = os.path.join(copy, map_seed.files(copy)[-1])
+            with open(room, "a") as handle:
+                handle.write("\n")
+            self.assertNotEqual(map_seed.file_digest(copy, "sha1"), map_seed.file_digest(FIXTURE, "sha1"))
 
 
 class Refusals(unittest.TestCase):

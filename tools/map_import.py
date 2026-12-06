@@ -182,17 +182,23 @@ def merge(base, ours, theirs):
     return Seed(list(info.items()), rooms, markers), conflicts, counts
 
 
-def store_rel(path):
+def store_rel(path, folder):
+    """The base line of a seed in `folder`: the export's path in the store; a seed of the project refuses an export outside it."""
     from bake import paths
+    from bake.common import PROJECT
     store = os.path.realpath(paths.store_repo())
     real = os.path.realpath(path)
-    return os.path.relpath(real, store) if real.startswith(store + os.sep) else real
+    if real.startswith(store + os.sep):
+        return os.path.relpath(real, store)
+    if os.path.realpath(folder).startswith(os.path.realpath(PROJECT) + os.sep):
+        raise SeedError("the export %s is not in the store (%s): a seed of the project names its base by its store path" % (path, store))
+    return real
 
 
 def base_path(seed):
     from bake import paths
     rel = seed.info_value("base", "")
-    return os.path.join(paths.store_repo(), rel) if rel and not os.path.isabs(rel) else rel
+    return os.path.join(paths.store_repo(), rel) if rel else rel
 
 
 def run(export, folder, base=None, dry_run=False, say=print):
@@ -205,7 +211,7 @@ def run(export, folder, base=None, dry_run=False, say=print):
         merged, conflicts, counts = merge(read_export(base), ours, theirs)
     else:
         merged, conflicts, counts = theirs, [], {"added": len(theirs.rooms)}
-    merged.info = [(t, v) for t, v in merged.info if t != "base"] + [("base", store_rel(export))]
+    merged.info = [(t, v) for t, v in merged.info if t != "base"] + [("base", store_rel(export, folder))]
     for line in conflicts:
         say("CONFLICT " + line)
     say("map_import: " + ", ".join("%s %d" % kv for kv in counts.items()))
