@@ -1028,9 +1028,6 @@ static func _make_mesh(piece: String, path: String) -> Mesh:
 	FrameBudget.end(mesh_label)
 	return found
 
-static func made() -> Dictionary[String, Mesh]:
-	return ModelMeshes.made(MESH_KEY)
-
 static func forget_made() -> void:
 	ModelMeshes.forget(MADE_KEY)
 

@@ -89,7 +89,7 @@ func run() -> void:
 		MapProps.build(view, catalogue, overlay)
 		BridgeAbutment.build(view, catalogue, overlay)
 		built += 1
-		var nature: Dictionary[String, Mesh] = NatureKit.made()
+		var nature: Dictionary[String, Mesh] = ModelMeshes.made(NatureKit.MESH_KEY)
 		if nature.size() != known_nature or CaveKit._cache.size() != known_cave:
 			known_nature = nature.size()
 			known_cave = CaveKit._cache.size()

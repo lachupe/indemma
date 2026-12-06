@@ -209,7 +209,7 @@ static func wall_of(at: Vector3) -> Dictionary:
 ## The catalogue keys a holder drew: each mesh found among NatureKit's loaded pieces by identity, a built shape by its kind.
 static func pieces_of(holder: Node) -> Array[String]:
 	var names: Dictionary = {}
-	var nature: Dictionary[String, Mesh] = NatureKit.made()
+	var nature: Dictionary[String, Mesh] = ModelMeshes.made(NatureKit.MESH_KEY)
 	for name: String in nature:
 		names[nature[name].get_instance_id()] = name
 	var out: Array[String] = []
