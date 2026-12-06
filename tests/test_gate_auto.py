@@ -31,40 +31,15 @@ class Plan(unittest.TestCase):
             chosen = gate_auto.plan([path], picker=fake_picker)
             self.assertEqual((chosen["kind"], chosen["bake"], chosen["tests"]), ("bake", True, []), path)
 
-    def test_a_godot_script_is_its_own_kind_and_plans_the_trial_when_the_probe_was_not_run(self):
+    def test_a_godot_script_is_its_own_kind_and_plans_the_trial(self):
         for path in ("src/shared/map/height/ground_ways.gd", "bake/steps/bake_load.gd", "src/shared/map/map_overlay.gd"):
             self.assertEqual(gate_auto.kind_of(path), "godot", path)
             chosen = gate_auto.plan([path], picker=fake_picker)
             self.assertEqual((chosen["kind"], chosen["bake"]), ("bake", True), path)
             self.assertTrue(any(line.startswith("godot:") for line in chosen["why"]))
 
-    def test_a_godot_only_change_plans_the_trial_only_when_the_probe_exits_3(self):
-        path = "src/shared/map/height/ground_ways.gd"
-        unchanged = gate_auto.plan([path], picker=fake_picker, prober=lambda: 0)
-        self.assertEqual((unchanged["bake"], unchanged["failed"]), (False, False))
-        self.assertTrue(any("probe unchanged" in line for line in unchanged["why"]))
-        changed = gate_auto.plan([path], picker=fake_picker, prober=lambda: 3)
-        self.assertEqual((changed["kind"], changed["bake"], changed["failed"]), ("bake", True, False))
-        for code in (1, 75):
-            failed = gate_auto.plan([path], picker=fake_picker, prober=lambda code=code: code)
-            self.assertEqual((failed["bake"], failed["failed"]), (False, True))
-            self.assertTrue(any("FAILED" in line for line in failed["why"]))
-
-    def test_the_probe_runs_only_for_a_godot_only_change(self):
-        calls = []
-        def prober():
-            calls.append(1)
-            return 0
-        gate_auto.plan(["bake/pits.py", "src/shared/map/height/ground_ways.gd"], picker=fake_picker, prober=prober)
-        gate_auto.plan(["x.md"], picker=fake_picker, prober=prober)
-        self.assertEqual(calls, [])
-        gate_auto.plan(["src/shared/map/height/ground_ways.gd"], picker=fake_picker, prober=prober)
-        self.assertEqual(calls, [1])
-
     def test_an_output_or_a_play_written_file_is_not_a_trigger(self):
-        # BAKE.2: the manifest's inputs and code decide; data/world/world.json is the bake's own output and data/world/exits.json
-        # is written by play (src/runtime/session/exit_database.gd)
-        for path in ("data/world/world.json", "data/world/height.bin", "data/world/exits.json", "bake/stale.py"):
+        for path in ("data/world/world.json", "data/world/height.bin", "data/world/exits.json", "bake/needs.py"):
             self.assertNotEqual(gate_auto.kind_of(path), "bake", path)
 
     def test_code_picks_tests_and_a_mixed_change_takes_both(self):

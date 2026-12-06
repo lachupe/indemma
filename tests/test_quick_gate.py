@@ -601,9 +601,9 @@ class Gate(Scratch):
         self.assertTrue(said.strip().splitlines()[-1].startswith("quick_gate: FAILED in"), "the verdict stays last")
 
     def test_a_red_check_of_the_baked_world_waits_for_the_bake_and_any_other_red_still_fails(self):
-        """NEEDS BAKE: the branch's own bake is pending (bake/stale.py exit 1), so the map test's red is the bake's to settle."""
+        """NEEDS BAKE: the branch's own bake is pending (bake/needs.py exit 1), so the map test's red is the bake's to settle."""
         self.git("checkout", "-q", "-b", "work")
-        (self.repo / "bake/stale.py").write_text("import sys\nprint('bake data/world: stale from land')\nsys.exit(1)\n")
+        (self.repo / "bake/needs.py").write_text("import sys\nprint('bake data/world: needs a bake (world)')\nsys.exit(1)\n")
         (self.repo / "tests/gamma_smoke.gd").write_text("# FAIL\n")
         code, said = self.gate()
         self.assertEqual(code, 0, said)
@@ -612,38 +612,15 @@ class Gate(Scratch):
         head = self.git("rev-parse", "HEAD")
         record = json.loads((self.repo / ".git/gate-results" / f"{head}.json").read_text())
         self.assertEqual(record["bake_reds"], ["gamma_smoke"])
-        self.assertEqual(record["needs_bake"], "bake data/world: stale from land")
+        self.assertEqual(record["needs_bake"], "bake data/world: needs a bake (world)")
         (self.repo / "tests/beta_smoke.gd").write_text("# FAIL\n")   # a fast test reads no baked world
         code, said = self.gate()
         self.assertEqual(code, 1, said)
         self.assertNotIn("NEEDS BAKE", said)
         (self.repo / "tests/beta_smoke.gd").write_text("# fine\n")
-        (self.repo / "bake/stale.py").write_text("import sys\nprint('bake data/world: fresh')\nsys.exit(0)\n")
+        (self.repo / "bake/needs.py").write_text("import sys\nprint('bake data/world: fresh')\nsys.exit(0)\n")
         code, said = self.gate()
         self.assertEqual(code, 1, "a fresh world: the map test's red is a failure")
-
-    def test_only_godot_code_changed_the_probe_decides_whether_a_red_waits_for_the_bake(self):
-        """2026-12-04: a change of an edges script (src/shared/rooms/way_sides.gd) made stale.py say 3, unknown until probed, and the
-        gate could not class the baked world's red. Now the first such red asks stale.py --decide (the probe's one owner)."""
-        self.git("checkout", "-q", "-b", "work")
-        fake = ("import sys\nif '--decide' in sys.argv:\n    print('bake data/world: ' + %r)\n    sys.exit(%d)\n"
-                "print('bake data/world: godot code changed (1 scripts): unknown until probed')\nsys.exit(3)\n")
-        (self.repo / "tests/gamma_smoke.gd").write_text("# FAIL\n")
-        (self.repo / "bake/stale.py").write_text(fake % ("stale: the probe says a Godot step's output changed", 1))
-        code, said = self.gate()
-        self.assertEqual(code, 0, said)
-        self.assertIn("NEEDS BAKE: 1 check(s) of the baked world are red and wait for the package's bake (gamma_smoke)", said)
-        self.assertIn("the probe says a Godot step's output changed", said)
-        (self.repo / "bake/stale.py").write_text(fake % ("fresh (the Godot code change was probed now: outputs unchanged)", 0))
-        code, said = self.gate()
-        self.assertEqual(code, 1, "the probe found the outputs unchanged: the map test's red is a failure")
-        self.assertNotIn("NEEDS BAKE", said)
-        # the probe FAILED (Fable's F2): a Godot step of the bake fails with this code, the gate is red and names it
-        (self.repo / "bake/stale.py").write_text(fake % ("FAILED: a Godot step of the bake fails with this code (exit 1; probe.log)", 4))
-        code, said = self.gate()
-        self.assertEqual(code, 1, said)
-        self.assertNotIn("NEEDS BAKE", said)
-        self.assertIn("quick_gate: FAILED: the bake's Godot step fails with this code", said)
 
     def test_a_compile_error_is_one_report_and_the_other_godot_tests_do_not_run(self):
         """FIX.385: scripts_compile_smoke runs first and alone; red, the other Godot tests are not run nor counted."""
@@ -691,7 +668,7 @@ class Gate(Scratch):
     def test_a_killed_test_is_killed_never_waiting_for_the_bake(self):
         """Fable's lane-4 review (2026-12-04): a map test the HANG stopper ended (exit 143) was counted as NEEDS BAKE."""
         self.git("checkout", "-q", "-b", "work")
-        (self.repo / "bake/stale.py").write_text("import sys\nprint('bake data/world: stale from land')\nsys.exit(1)\n")
+        (self.repo / "bake/needs.py").write_text("import sys\nprint('bake data/world: needs a bake (world)')\nsys.exit(1)\n")
         for code, word in (("143", "KILLED"), ("124", "TIMED OUT")):
             with self.subTest(code=code):
                 (self.repo / "tests/gamma_smoke.gd").write_text(f"# killed: {code}\n")
@@ -703,7 +680,7 @@ class Gate(Scratch):
 
     def test_a_killed_python_module_is_killed_never_waiting_for_the_bake(self):
         self.git("checkout", "-q", "-b", "work")
-        (self.repo / "bake/stale.py").write_text("import sys\nprint('bake data/world: stale from land')\nsys.exit(1)\n")
+        (self.repo / "bake/needs.py").write_text("import sys\nprint('bake data/world: needs a bake (world)')\nsys.exit(1)\n")
         (self.repo / "tests/test_world_read.py").write_text(
             "import os, signal, unittest\nWORLD = 'data/world/'\nclass T(unittest.TestCase):\n"
             "    def test_it(self):\n        os.kill(os.getpid(), signal.SIGTERM)\n")

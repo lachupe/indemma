@@ -42,9 +42,9 @@ The plain step-by-step description (inputs, outputs, grain, why, time) is in [ba
 | `bake/grid.py`, `bake/noise.py` | Texel and fine-point grids (`FINE`, `UNIT`, `east_cells`/`north_cells`, `Upsampler`, `shift`, `extreme_filter`, the rect predicates, the step limits from `bake.json`); the hashed lattice noise shared with `layout_land.gd` |
 | `bake/words.py` | The word vocabularies the stages share (`SHEER`, `MARSH`, `WET_NAMES`, the face materials, `NATURAL_WALL`); a stage that needs more words builds its list from the alternations (`pattern()`); `tests/test_world_bake.py` lints a new copy |
 | `bake/compare.py`, `bake/baseline.sh` | Two bakes compared; the frozen-input baseline harness |
-| `bake/snapshots.py`, `bake/snapshot_retention.py`, `bake/stage_bisect.py` | The stage snapshots (`--snapshots`, `--from-stage`; in the code keys), their retention and readiness (outside them, `manifest.NO_BYTES`), and the land checks on each, with the first failing stage (below, "Stage snapshots") |
-| `bake/release.sh` | The release bake's recipe as one script: a dry run of the commands, `--run` runs them with each step's wall time; a release into `data/world` is kept and the next one starts where its inputs changed (below, "The incremental release") |
-| `bake/stale.py` | The one freshness answer (BAKE.17): a bake folder's `manifest.json` against the tree (`stale.py [DIR]`) or another bake (`--against`): the inputs, code files and knobs that changed and the earliest stage that counts them; `plan` is the incremental release's start. `world_bake.py --status` and `--from-stage`, `quick_gate.sh`, `land.sh` and `compare.py` ask it |
+| `bake/snapshots.py` | The stage snapshots (`--snapshots`, `--from-stage`; in the code keys): stage 2 of a release starts from stage 1's (below, "Stage snapshots") |
+| `bake/release.sh`, `bake/place.py` | The release bake's recipe as one script: a dry run of the commands, `--run` runs them with each step's wall time into one scratch folder; the verified release folder is then placed into `data/world` (or `--out=DIR`) by `bake/place.py`, `manifest.json` and `verified.json` last (below, "The release folder") |
+| `bake/needs.py` | NEEDS BAKE, the one answer: a bake folder's `manifest.json` against the tree (`python3 -m bake.needs [DIR]`), as the steps and why (code, inputs, knobs). `land.sh`, `land_package.sh`, `quick_gate.sh`, `publish_pending.sh`, `preview_bake.sh` and `compare.py` ask it |
 | `bake/touched.py`, `bake/planes_keep.py` | The area a hand height edit touches (rooms moved 1 mm or more in the room-heights solve, their whole water reaches, grown 32 cells) and the surface and planes tiles it meets; the planes tiles' outcomes kept and replayed (FEAT.163 step 3, below) |
 | `bake/influence.py` | `influence.py A B --room=ID`: how far an edit reaches between two bakes (FEAT.163 step 3): per raster and per room floor the largest difference by distance in rings, the reach at 1 cm / 1 mm, the farthest changed points; `tests/test_bake_influence.py` |
 | `bake/surface_resume.py` | `--surface-resume DIR`: the fine grid's stamping and the surface up to the ledges' notch kept by their inputs' hash, read back by a release's stage 2 (FEAT.107); a hit hands the surface the same `solved` as a miss (`fine_stamp()` returns what it adds, `STAMP_READS` is its key's whitelist, a set keyed by its members; a miss logs the parts that changed; BAKE.4) |
@@ -105,7 +105,7 @@ it returns `None` to continue or an exit code to stop (`BAKE_STOP_AFTER=story`, 
 bake's own process (`world_bake.main()` once a pass). Their shifts file is kept by `bake/story_cache.py` under
 `<storage>/cache/bake-story` (`--story-cache DIR|off`), keyed on the inputs tagged read..fine_field, the arguments and knobs, and the code
 files the passes really ran (recorded with `sys.monitoring`, plus the modules whose values those read and the code of the caches a pass
-may hit; not manifest.py, verify.py, stale.py). A hit skips the passes (`story passes: the shifts read back from the story cache`); a
+may hit; not manifest.py, verify.py, needs.py). A hit skips the passes (`story passes: the shifts read back from the story cache`); a
 miss logs the parts that changed; `--story-check` runs them anyway and fails unless the bytes are the same. The bake's log
 says each stage's seconds (`the clock:`, from `ctx.mark()`); the committed `world.json` holds no run's clock.
 
@@ -181,9 +181,7 @@ which check reads it. A worker places a fault with `bake/stage_bisect.py` and th
 ## Stage snapshots
 
 `bake/snapshots.py` (FEAT.94, agent-efficiency plan C). A trial bake with `--snapshots [--snapshot-label=TASK]` keeps, in
-`<storage>/bake-runs/<when>-<label>/` (`MUME_BAKE_RUNS` moves it; the last `BAKE_SNAPSHOT_KEEP` runs of machine.conf are kept, 3 by
-default, never one a kept run links to through any number of runs between, nor one the keep folder's `state.json` or
-`state.json.running` names: FIX.680), after each stage: `summary.json` (stage, seconds, the fields it set, the height field's range),
+`<storage>/bake-runs/<when>-<label>/` (`MUME_BAKE_RUNS` moves it: a release keeps its runs in its own scratch folder and removes them with it), after each stage: `summary.json` (stage, seconds, the fields it set, the height field's range),
 `height.npz` and `ctx.pkl` (the `BakeContext`, the solve's closures kept by their code and values); the `fine_field` snapshot keeps the
 surface's inputs, the `write` one the written folder (`world/`). The points inside a stage (`fine_field.stamped`, `planes.*`) keep
 the height field only (`snapshots.probe()`). Nothing goes into the repo.
@@ -268,11 +266,11 @@ The Godot steps go through `./run.sh --headless`, which takes a slot.
 
 ### The release bake
 
-The release bake writes `data/world`. `bake/release.sh` holds the steps: `release.sh --dry-run` (the default without `--run`)
+The release bake makes the world in a scratch folder and places it into `data/world`. `bake/release.sh` holds the steps: `release.sh --dry-run` (the default without `--run`)
 prints each one's command, and with `--run` it runs them in order at the machine's NICE, prints each step's wall time and stops at the
 first failure. It commits nothing. The commands of the inputs and of both bake stages come from `bake/recipe.py` (one recipe in
 code; the quick world and the baseline read it too), so this page does not copy them. `--out=DIR` makes a trial (no found refresh, no
-push); `--no-found`, `--no-push` and `--from=N` leave steps out.
+push); `--no-found` and `--no-push` leave steps out.
 
 1. The found layer fresh for the change (`tools/found_refresh.sh --map=MAP`, by the found layer's owner).
 2. The readings' facts (`tools/transform_facts.py` on the piece store, ADR 0256; a trial writes them into its scratch folder).
@@ -290,11 +288,10 @@ push); `--no-found`, `--no-push` and `--from=N` leave steps out.
    stages `--surface-resume` in the scratch folder: stage 2 reads back the stamped grid and the surface up to the notch, the ledges
    counting only from the notch on (FEAT.107; `bake/surface_resume.py`). The same bytes as the two stages baked whole.
    The read back needs both stages to plan the same ridges: the coarse bodies read the desolation record of a folder's `cover.json`
-   (`desolation.load_states()`), which the cover stage writes last, so stage 1's real pass names the folder stage 2 bakes into
-   (`--desolation-of`, `recipe.py`'s `world`). Until 2026-12-03 stage 1 read no record and stage 2 the release's, and every release
-   solved the surface twice (about 90 s). The record is still the bake before's: FEAT.207 has the follow-up (the record made before
-   the coarse bodies, in the same bake).
-5. `python3 tools/world_bake.py --verify data/world --ledges L.json`: also fails where ledges were planned and none shipped, or where
+   (`desolation.load_states()`), which the cover stage writes last, so both stages name the release in place, `data/world`
+   (`--desolation-of`, `recipe.py`'s `desolation`). The record is still the bake before's: FEAT.207 has the follow-up (the record made
+   before the coarse bodies, in the same bake).
+5. `python3 tools/world_bake.py --verify <release folder> --ledges L.json`: also fails where ledges were planned and none shipped, or where
    the count shipped plus the courses left to ladders (`world.json` `ledges.left_to_ladders`, a stretch steeper than a lane) is not
    the count planned (`bake/verify.py ledge_faults()`; made-up cases in `--check`).
 6. `found land` (`tools/found.gd ... land`, `MUME_WORLD_FINE` = the bake's folder, also in a trial): the placement answers (each space's
@@ -308,36 +305,21 @@ The Arda inputs are `python3 tools/store_paths.py arda` (the store checkout's `a
 `bake/baseline.sh full` runs the release's settings in one stage with no `--ledges` (`recipe.py` tier `baseline-full`); the shipped
 two-stage recipe is `release.sh`'s, and no check runs it yet.
 
-### The incremental release (FEAT.163 steps 1-2)
+### The release folder
 
-A release into `data/world` keeps its snapshots and scratch inputs (both stages' runs, the settle input, census, reading facts, ledges,
-stage 1's land and the surface resume) in `<storage>/release-keep/<when>/`, whose `state.json` names the bake's manifest key; the newest
-two are kept (a trial keeps with `--keep`). The next release into the same folder continues there: steps 2-4 run again (about a
-minute) and their outputs are held by content, then `bake/stale.py plan` starts each stage where its inputs, code or knobs changed
-against the folder's `manifest.json`: stage 1 `full`, `skip` or `--from-stage S` on its kept run; the ledges are planned again on
-stage 1's land; stage 2 from fine_field on stage 1's land (as always), `skip` (only `manifest.json` written again, `--manifest-only`)
-or `--from-stage S` on its kept run. `--full` bakes every stage. A run that stops leaves no state: the next starts over.
+Every step writes into one scratch folder (`$SCRATCH/release-bake.*`): `inputs/` (the reading facts, the people, the edge table, the
+settle input, the census, the ledges, the ways), `land/` (stage 1), `runs/` (the snapshots) and `world/`, the release folder stage 2,
+found land and the manifest fill. Nothing under `data/world` is written while the bake runs; after the verify passed on the release
+folder, `bake/place.py` copies its outputs (manifest.OUTPUTS) into `data/world/.next/` and renames them in one by one, `manifest.json`
+and `verified.json` last (`verified.json` of the old world goes first): a world stopped half way has no stamp, which
+`tools/store_check.py world-pending` refuses. The scratch folder goes at the end, a failed run's too: every step runs in every release
+and replays from the piece store what its inputs did not move, so a failed release needs no keep.
 
-**The Godot reach and the probe (BAKE.10 C3, G1-G2).** The Godot steps' code is the full static reach of their entry scripts
-(`manifest.godot_reach()`: class names, `extends`, `preload`/`load` literals at every level, autoloads, `project.godot`; about 338
-files, 333 of them `src/`), its own gate kind `godot` beside `bake`; `tests/test_godot_reach.py` fails when a script in it loads by a
-computed path it cannot follow (`ALLOWED` names the asset loaders). A change there does not say the bake is stale: `stale.py` reads it
-as `godot code changed (N scripts): unknown until probed` (exit 3), and `bake/release.sh --probe [--out=DIR]` answers: it runs
-step 3 (settle input and census) and step 6 (the ledges, on the kept stage-1 land) with the bake's exact commands into a scratch
-folder, holds the three outputs by content against the bake's manifest (`stale.py probe`), and prints `probe: unchanged`, or
-`probe: stale: arg:census changed` with where each stage would start. It bakes nothing (exit 0 unchanged, 3 changed). With no kept
-release for the bake it falls back to a trial bake. The gate, `land.sh` and the quick world do not run the probe yet (G3): the gate
-still plans a trial for a `godot` file.
-
-**Kept trials.** A trial (`release.sh --out=DIR`) keeps by default, in its own folder `<storage>/release-keep/trials/<name of DIR>/`;
-it never writes or prunes the release's keeps. The next trial into the same DIR continues there and starts each stage where the change
-is (`stale.py plan`); an edit of `bake/manifest.py` or `bake/verify.py` is in no code key (`manifest.NO_BYTES`: they record and read
-back a bake, `tests/test_bake_manifest.py` NoBytes), so it plans `skip`/`skip`. A first trial into a DIR is seeded (`stale.py seed`)
-from the release `data/world` is, if that release's keep is still there: the keep's files but its runs are copied, `data/world`'s
-outputs go into DIR, and the release's two runs are only read (the trial's runs link their snapshots; a pruned release keep makes the
-trial start over). Without such a keep the first trial bakes in full and keeps. Disk: a keep is about 3 GB seeded and up to 6-8 GB
-after stages ran; the newest two trial keeps stay (`stale.py prune-trials`), a keep without `state.json` goes after two days.
-`--no-keep` bakes a trial in the scratch folder, `--full` bakes every stage and keeps.
+**The Godot reach (BAKE.10 C3, G1).** The Godot steps' code is the full static reach of their entry scripts
+(`manifest.godot_reach()`: class names, `extends`, `preload`/`load` literals at every level, autoloads, `project.godot`), its own gate kind
+`godot` beside `bake`; `tests/test_godot_reach.py` fails when a script in it loads by a computed path it cannot follow (`ALLOWED` names
+the asset loaders). A change there needs a bake (the user, 2026-12-06: "Any change to THIS code shall bake"): the bake then costs the
+changed step plus what the store replays.
 
 Where a change counts: each input is tagged with the stage that first opens it (`manifest.INPUTS`, audited 2026-10-30 by an `open`
 hook reading the stage off the stack). The story passes bake read..fine_field before the bake and hand it their floor shifts from
@@ -366,17 +348,17 @@ bake folder, the client reads it with `MUME_WORLD_FINE`), builds on what is kept
 census and every suite. Then ONE look, the one the caller names: `--then=<smoke>` or `--then=capture[:ROOMS[:DIR]]` (off screen).
 `--verify` on the same output later runs `world_bake.py --verify` and the map tier; the full checks stay with the landing package.
 
-What it bakes (by default what `bake/stale.py` says the change makes stale, or `--steps=`):
+What it bakes (by default what `bake/needs.py` says, or `--steps=`):
 
 | Step | What runs | Limited to the edit? |
 |---|---|---|
-| land (any input: a hand layer, `layout_hand.json`, a height statement; bake code) | `release.sh --run --out=OUT --no-verify`: the kept trial `<storage>/release-keep/trials/preview-<worktree>/`, seeded from the release's keep the first time; each stage starts where the change is (`stale.py plan`) | **By itself.** Each stage starts from the first one the change reaches; under the store (on unless `BAKE_STORE_WRAP=0`) the tiled steps inside it compute only the parts whose inputs changed (FEAT.517). The inputs (reading facts, the Godot settle and census, the edge table), the ledges, found land and the manifest run every time and map-wide. |
+| land (any input: a hand layer, `layout_hand.json`, a height statement; bake code) | `release.sh --run --out=OUT --no-verify`, placed into OUT | **By the store.** Every stage runs; the tiled steps inside it compute only the parts whose inputs changed (FEAT.517). The inputs (reading facts, the Godot settle and census, the edge table), the ledges, found land and the manifest run every time and map-wide. |
 | edges (the edge step's code, a door or side kind) | `tools/edges_bake.sh` into OUT (the step on the piece store, ADR 0257), then the shipped land's coarse marks carried onto it (`python3 -m bake.coarse_bodies carry`) | **Yes, per change** (FEAT.517 C): the rooms the changed input pieces wake (the room, the cells around it, its exits' targets and sources, the rooms sharing a record) through the producer's `--only`; a new store, a code key change or an entry no room owns runs the whole map. The store's journal names the pieces that changed. |
 | sides (side rules, `bake/side_*`) | `python3 -m bake.side_compose` and `bake.side_pieces` on OUT's edge table | **No**: map-wide, about a minute. It composes on heights.json's floors (the release, inside the land bake, on the fine grid's), so its `side_pieces.bin` is close to, not byte-equal with, a release's. |
 | props | refused: `props_bake.sh` writes `data/overlays` | — |
 
 `--area=NAME` (an MMapper `<area>`, its rooms) names the capture's rooms; it narrows no step. A light preview (edges, sides) keeps the shipped land and its coarse bodies: an edit that
-must move land (a body, a height, a moved room) needs the land step, which `stale.py` picks for any input.
+must move land (a body, a height, a moved room) needs the land step, which `bake/needs.py` picks for any input.
 
 Measured on the desktop (2026-11-10, other sessions' gates running beside it): the whole edge step 219 s (195 s inside Godot), the
 side compose 9 s, the side pieces 51-54 s, a smoke 6 s: a light preview 3-5

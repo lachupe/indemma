@@ -633,31 +633,13 @@ class LandFromSha(LandBase):
         self.assertFalse(self.made("x3").exists(), "nothing made while another landing holds the queue")
 
 
-class AFailedProbe(LandBase):
-    """Fable's review of fix/prebake-probes-r4 (F2): bake/stale.py --decide exit 4 is a Godot step of the bake that fails with the
-    branch's code (the probe failed); the landing stops before its bake, nothing pushed, and says so. A stub stale.py here."""
-
-    def test_a_failed_probe_stops_the_landing_before_the_bake(self):
-        wt = self.worktree("probe-red")
-        self.commit(wt, "godot bake code\n\nChangelog: Code (T.9)", bake__stale_dot_py=(
-            "import sys\nprint('bake data/world: FAILED: a Godot step of the bake fails with this code (exit 1; probe.log)')\n"
-            "sys.exit(4 if '--decide' in sys.argv else 3)\n"))
-        before = git(self.scratch.origin, "rev-parse", "main").stdout
-        done = self.land(wt, "--gate", "--bake")
-        said = done.stdout + done.stderr
-        self.assertEqual(done.returncode, 1, said)
-        self.assertIn("a Godot step of the bake fails with this code", said)
-        self.assertIn("nothing baked, nothing pushed", said)
-        self.assertEqual(git(self.scratch.origin, "rev-parse", "main").stdout, before)
-
-
 class AnUnverifiedFreshWorld(LandBase):
     """FIX.900 (FIX.686 at the lander): data/world fresh against the merge result but no passed release verify stamped it
     (tools/store_check.py world-pending 4) never lands as fresh, whoever calls land.sh. Stub planner and store check."""
 
     def land_with(self, pending):
         wt = self.worktree("world-%d" % pending)
-        self.commit(wt, "a change\n\nChangelog: Change (T.6)", bake__stale_dot_py="import sys\nsys.exit(0)\n",
+        self.commit(wt, "a change\n\nChangelog: Change (T.6)", bake__needs_dot_py="import sys\nsys.exit(0)\n",
                     tools__store_check_dot_py="import sys\nprint('world says %d')\nsys.exit(%d)\n" % (pending, pending),
                     change_dot_txt="c")
         before = git(self.scratch.origin, "rev-parse", "main").stdout
@@ -717,14 +699,14 @@ class FactsCheckScope(LandBase):
 
 class MainMovedByABakeInput(LandBase):
     """The Codex review (2026-11-28): main moved during the tests by a bake input this branch does not touch; the old fast path merged
-    it under the lock and pushed a world the planner had judged on round one's tree. bake/stale.py is a stub here: stale when
+    it under the lock and pushed a world the planner had judged on round one's tree. bake/needs.py is a stub here: a need when
     data/input.txt is not what data/world/stamp.txt says it was baked from."""
 
     def setUp(self):
         super().setUp()
         other = self.worktree("seed-bake")
         (other / "bake").mkdir(exist_ok=True)
-        (other / "bake/stale.py").write_text(
+        (other / "bake/needs.py").write_text(
             "import sys\nsys.exit(0 if open('data/input.txt').read() == open('data/world/stamp.txt').read() else 1)\n")
         self.commit(other, "a baked world", data__input_dot_txt="a", data__world__stamp_dot_txt="a")
         git(other, "push", "-q", "origin", "HEAD:main")

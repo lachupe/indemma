@@ -32,21 +32,19 @@ It prints the running package, the landing queue, the last packages' last lines,
 - **The list freezes at the first bake** (R1). A resume takes the fix commits for its reds, started within 10 minutes of
   the fix's push. A new branch joins a resume only if it is already gated, has passed the pre-bake probes, and is there
   when the fix is; never wait for one. "More in one bake" is planned before the package starts, not during it.
-- **Bake-pipeline and landing-tool branches never ride a fix package** (R3: bake/release.sh, call_cache, stale.py,
+- **Bake-pipeline and landing-tool branches never ride a fix package** (R3: bake/release.sh, call_cache, needs.py,
   recipe.py, manifest.py, the bake's perf/* branches, tools/land*.sh, godot_slot.sh). Each lands alone, between packages,
   with its own proof (for the bake: one cold and one warm release bake).
 - **A wide round lands as two builds, the no-bake one first** (R6): the tickets that need no bake in one gated package
   without a bake, then the bake tickets in one package after the pre-bake probes. Client fixes never wait behind a bake.
 - Send wide lanes' gates out only when no package is in its gate phases; stagger them by hand until gate tokens exist (R5).
 - On a red, at any phase (the release verify too): fix forward and `tools/land_package.sh --resume NAME` the SAME package
-  (skill indemma-run-batch step 6; bake/stale.py rebakes only stale stages). Drop a branch (a new package without it,
+  (skill indemma-run-batch step 6; the release replays from the piece store what did not move). Drop a branch (a new package without it,
   `landing_queue.py add` for the rest) only when it cannot be fixed within the hour; tell its worker. The user,
   2026-11-30: "focus on fixing without rebaking and then actually landing things".
 - The changelog comes from the branches' `Changelog:` trailers. Do not write changelog files for packages.
 - Branches need not carry `props.json.gz`; the package bakes the layer.
-- Topic mode (the user, 2026-11-18): a branch the coordinator previewed and verified alone lands on that bake, no second one:
-  `tools/land_package.sh NAME --bake-from=OUT BRANCH` (one branch, alone; [landing](manual/landing.md)). Exit 5 means OUT cannot
-  stand (other head, dirty, not verified, or main moved a bake input): queue it normally with `--bake`.
+queue it normally with `--bake`.
 
 ## 3. Waiting: only on job records
 

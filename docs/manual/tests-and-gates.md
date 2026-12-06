@@ -49,8 +49,8 @@ old scratch edge bake plus python side pass and `INDEMMA_SIDE_PIECES` are folded
 What each step costs: [bake pipeline, "The preview bake"](../current/bake-pipeline.md#the-preview-bake-feat222).
 
 ```
-tools/preview_bake.sh --dry-run                                        # what stale.py makes stale, the planned commands
-tools/preview_bake.sh --then=capture:8186                              # the default plan (stale.py), one capture of room 8186
+tools/preview_bake.sh --dry-run                                        # what bake/needs.py says, the planned commands
+tools/preview_bake.sh --then=capture:8186                              # the default plan (bake/needs.py), one capture of room 8186
 tools/preview_bake.sh --steps=edges,sides --then=side_draw_smoke     # door/side edit: the edge table and the sides, one smoke
 tools/preview_bake.sh --verify                                         # checks + map tier on the same output; no new bake
 tools/preview_bake.sh --no-bake --then=NAME                            # another look at the output as it is

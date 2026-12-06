@@ -27,7 +27,7 @@ Where each kind of file belongs, and so what may go: the indemma-where-files-go 
 2. Remove: `git worktree remove PATH` (never `--force` on dirty files), then `git branch -d BRANCH` (lowercase -d: refuses an unmerged branch). Then `git worktree prune`. Never delete a remote branch the coordinator did not land.
 3. Its scratch in `storage/tmp` (about 7 GB per landed worktree on the test machine): only folders you can tie to that worktree or your own finished runs (gate and test run folders whose process is dead, your named trial bakes). Never bulk-delete by age, never scripts or unknown folders; never touch another machine's live helper folders.
 4. The Godot import cache: `python3 tools/import_cache.py report --all-worktrees`, then `prune --dry-run` before `prune`; `dedupe --all-worktrees --dry-run` before `--apply`.
-5. Tool-owned folders are pruned by their tools, never by hand: `storage/release-keep/` (release snapshots, `bake/snapshots.py`), `storage/packages/`, `storage/jobs/`.
+5. Tool-owned folders are pruned by their tools, never by hand: `storage/packages/`, `storage/jobs/`.
 6. Never delete anything in `keep/` (paid, unremakeable sources). Never delete another session's lock, claim or job record; release your own claims (`tools/claim.sh --release`).
 7. Background jobs and workers you started: stop them (TaskStop) when their work is handed back; never `pkill -f`.
 8. Disk full ("no space left on device"): deletes still succeed while writes fail; free your own scratch first, then report what else is big and whose it is.

@@ -11,7 +11,7 @@ INPUTS   the files of the checkout the bake reads (paths under the project, a tr
          every Python step, the stage read off the stack: 2026-10-29, and 2026-10-30 for BAKE.17 / FEAT.163, which found the planes
          stage's side kinds reading every overlay's hand sides and the vocabulary tables read at import). Only data/world/world.json
          (store_check's map warning in run.sh) is read under data/ and is no input. A tag says where a file is first opened; where a
-         change counts is bake/stale.py's (the story passes run read..fine_field before the bake, so a file read there counts
+         change counts is the story passes' (the story passes run read..fine_field before the bake, so a file read there counts
          from `read`).
 CODE     the modules each step runs: the import graph of its entry module (code_files()), and the Godot steps' scripts with what
          they reach (gd_files(): class names, preload and load at every level). The world bake's graph stops at the planes stage's entry (CODE_STOP: world_bake.py imports it in
@@ -22,9 +22,9 @@ OUTPUTS  every file a bake writes into its out folder, with where it is kept (`w
          beside it) and whether the client loads it.
 
 A bake writes OUT/manifest.json (write()): every input's sha256, the code's key and each code file's sum, the knobs seen, every
-output's sha256 and bytes (and, since BAKE.10 C3 P1, the first stage that runs each module: bake/code_stages.py). bake/stale.py holds it against the tree (BAKE.17, the one freshness answer). Consumers: the quick tile cache (surface_tile), the surface and stamp resume
+output's sha256 and bytes (and, since BAKE.10 C3 P1, the first stage that runs each module: bake/code_stages.py). bake/needs.py holds it against the tree (the one NEEDS BAKE answer). Consumers: the quick tile cache (surface_tile), the surface and stamp resume
 (surface_resume), the Arda cache (arda_cache), gate_auto.kind_of, store_check's world pack, height_quick_world.sh's stamp,
-world_bake.py --from-stage (refused when an input read before the stage changed) and --status."""
+and bake/needs.py, the one NEEDS BAKE answer."""
 from __future__ import annotations
 
 import argparse
@@ -140,17 +140,9 @@ CODE = {
     "world": ("world_bake",),
     "planes": ("planes_faces_stage",),
 }
-# step -> the modules its graph does not enter: world_bake.py imports planes_faces_stage in planes_stage() only (the planes step's code)
-# Every step's graph stops at bake/stale.py too: it reads manifests and answers (world_bake.py --status, --from-stage's refusal) and
-# shapes no byte a bake writes, so an edit of the freshness answer is no change of any bake.
-# C1 (bake speed): nor at bake/manifest.py and bake/verify.py, which describe and check the bake after the fact (the record, the read-back)
-# and shape no baked byte (tests/test_bake_manifest.py, NoBytes); an edit of either is no change of any bake, any cache or any key.
-# FIX.680 (2026-11-28): nor at bake/snapshot_retention.py, which lists and prunes the stage snapshot runs beside a bake. bake/snapshots.py
-# itself IS counted (the Codex review, 2026-11-28): Pixels feeds the terrain reading (tools/world_bake.py) and --from-stage loads its
-# contexts, so an edit of either changes the bake; only the retention split off it shapes no byte.
-NO_BYTES = ("bake.manifest", "bake.verify", "bake.snapshot_retention")
-CODE_STOP = {"world": ("planes_faces_stage", "bake.stale") + NO_BYTES, "facts": ("bake.stale",) + NO_BYTES, "planes": ("bake.stale",) + NO_BYTES,
-             "people": ("bake.stale",) + NO_BYTES, "edges": ("bake.stale",) + NO_BYTES}
+NO_BYTES = ("bake.manifest", "bake.verify")
+CODE_STOP = {"world": ("planes_faces_stage", "bake.needs") + NO_BYTES, "facts": ("bake.needs",) + NO_BYTES,
+             "planes": ("bake.needs",) + NO_BYTES, "people": ("bake.needs",) + NO_BYTES, "edges": ("bake.needs",) + NO_BYTES}
 GODOT_CODE = {
     "settle": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
     "census": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
@@ -332,7 +324,7 @@ def _strip_docstrings(tree):
 
 def normal_tree(tree):
     """What a code key holds of a parsed Python module (source_bytes()): its syntax tree without docstrings, dumped. One owner for the
-    sum code_file_sums() records and bake/stale.py's check that an older source is the one a bake recorded (FIX.880)."""
+    sum code_file_sums() records and the record of a bake."""
     return ast.dump(_strip_docstrings(tree), annotate_fields=False).encode()
 
 
@@ -493,9 +485,8 @@ def gd_files(*scripts, root=PROJECT):
     limit, sorted (paths under `root`): a class by its class_name (outside comments and strings), an autoload by its name, `extends`
     and preload/load by a res:// literal (a scene or resource by the scripts its `path=` lines name). The autoloads project.godot names
     are entries too (the engine starts them with any script run). This is what the steps run, so a change in it is a change the Godot
-    outputs (settle, census, ledges) may show; it says nothing on whether they do (bake/release.sh --probe judges that by what
-    they write). A load by a computed path cannot be followed: tests/test_godot_reach.py forbids it in the reach. The data files a
-    script names by a res://data/ literal are in it too (_GD_DATA), but a bake output (bake_output()): a word table's edit asks the probe."""
+    outputs (settle, census, ledges) may show, so it needs a bake (bake/needs.py). A load by a computed path cannot be followed: tests/test_godot_reach.py forbids it in the reach. The data files a
+    script names by a res://data/ literal are in it too (_GD_DATA), but a bake output (bake_output()): a word table's edit needs a bake."""
     classes = dict(_gd_classes(root))
     autoloads = _gd_autoloads(root)
     for name, rel in autoloads.items():
@@ -631,7 +622,7 @@ def code_keys():
 def stamp_code(project=PROJECT):
     """What the quick world's stamp (height_quick_world.sh) holds of the code: the Python steps' code keys, and for each Godot step not its
     script keys but the output it made, as the release's manifest records it (the `arg:settle|census|ledges` input sums of
-    data/world/manifest.json, `missing` where it has none). Freshness follows the outputs (FIX.358, stale.py probe: a Godot change that
+    data/world/manifest.json, `missing` where it has none). Freshness follows the outputs (FIX.358: a Godot change that
     leaves the outputs unchanged stales nothing). The outputs themselves cannot be read without running Godot, which the stamp must
     not do (it is asked before every test run); so the recorded sums stand for them, and a release bake that changes a Godot output
     changes its sum and the stamp."""
@@ -647,7 +638,7 @@ def stamp_code(project=PROJECT):
 
 
 def code_file_sums():
-    """{step: {path under the project: sha256 of what its key holds of it}} of every step: bake/stale.py names the code files
+    """{step: {path under the project: sha256 of what its key holds of it}} of every step: bake/needs.py names the code files
     that changed since a bake by these."""
     out = {}
     for step, entries in CODE.items():
@@ -859,8 +850,8 @@ def trigger_paths():
 
 
 def is_godot(path, reach=None):
-    """Whether a change of `path` is in the Godot reach (godot_reach()) and no bake trigger: it can change the Godot steps' outputs, which
-    only a probe (release.sh --probe) can tell; its own gate kind, `godot`."""
+    """Whether a change of `path` is in the Godot reach (godot_reach()) and no bake trigger: it can change the Godot steps' outputs; its
+    own gate kind, `godot`."""
     return path.replace(os.sep, "/") in (godot_reach() if reach is None else reach)
 
 

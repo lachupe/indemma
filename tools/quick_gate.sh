@@ -103,10 +103,8 @@ if [[ -n "$markers" ]]; then
   exit 1
 fi
 if (( auto )); then
-  # BAKE.10 G3: a change only the Godot steps reach runs the probe (release.sh --probe, about a minute) first; the trial bake only when an output changed
-  probe_flag="--probe"; (( dry )) && probe_flag=""
-  python3 tools/gate_auto.py "--files-from=$out/changed.txt" "--write=$out/auto" $probe_flag; auto_code=$?
-  (( auto_code == 0 )) || { echo "quick_gate: FAILED: the bake probe (above)" >&2; exit $(( auto_code == 1 ? 1 : 5 )); }
+  python3 tools/gate_auto.py "--files-from=$out/changed.txt" "--write=$out/auto"; auto_code=$?
+  (( auto_code == 0 )) || { echo "quick_gate: FAILED: tools/gate_auto.py (above)" >&2; exit 5; }
   if (( dry )); then echo "quick_gate: dry run: nothing was run"; exit 0; fi
   mapfile -t named < <(printf '%s\n' "${named[@]}" "$(cat "$out/auto/tests.txt")" | awk 'NF && !seen[$0]++')
 fi
@@ -133,8 +131,7 @@ if (( record_main )); then
   exit 0
 fi
 echo "quick_gate: $(grep -c . "$out/changed.txt") files changed against $(git rev-parse --short "$base")"
-# BAKE.17: whether data/world is the bake of this tree's inputs and code (bake/stale.py, the one answer); a warning, never a failure
-echo "quick_gate: $(python3 bake/stale.py 2>&1 | tail -n 1)"
+echo "quick_gate: $(python3 -m bake.needs 2>&1 | tail -n 1)"
 status=0
 # GATE_PHASE (the user, 2026-11-08: "If some tests would fail BEFORE bake - just run them before bake and not anymore after.
 # If some tests would only fail after bake, run them only after bake."): `before` runs every check but those that read the
@@ -154,33 +151,17 @@ in_phase() {
 }
 
 # NEEDS BAKE (2026-11-15: branch gates were red on checks of the shipped world each time the branch itself needed the bake,
-# and each time someone decided by hand that "it's the bake"). When bake/stale.py says data/world is stale against this tree
+# and each time someone decided by hand that "it's the bake"). When bake/needs.py says data/world is not this tree's bake
 # (exit 1), a plain gate (no phase, no --auto trial) still runs every check, but a red one that reads the baked world
 # (reads_world) is the bake's to settle: it is listed as waiting for the package's bake and does not fail the gate. The props
 # layer's freshness check (tests.test_props_layer_fresh) waits likewise whenever it is red: the package bakes the layer
 # (tools/land_package.sh). The landing holds every one of them after its bake (land.sh's `after` phase), so nothing is let
 # through; the record says needs_bake and bake_reds, which tools/handover_check.py prints in the hand-over line.
-# Where only the Godot code the bake runs changed (stale.py exit 3, "unknown until probed": a change of an edges script such as
-# src/shared/rooms/way_sides.gd, 2026-12-04), the first red that reads the baked world asks stale.py --decide, the probe's one owner (about
-# a minute; a passed probe is remembered): stale, the reds wait for the bake; fresh, they are red; the probe FAILED (4: a Godot step of the
-# bake fails with this code), the gate fails with the probe's log named; unknown (3: no kept release, or a package runs), they wait for the
-# bake with that said, and the landing's own probe or bake decides before its gate holds them.
-needs_bake="" bake_reds=() stale_code=0 probe_failed=0
-if [[ -z "$phase" && "$auto" == 0 && -f bake/stale.py ]]; then
-  python3 bake/stale.py > "$out/stale.txt" 2>&1; stale_code=$?
-  (( stale_code == 1 )) && needs_bake="$(tail -n 1 "$out/stale.txt")"
+needs_bake="" bake_reds=()
+if [[ -z "$phase" && "$auto" == 0 && -f bake/needs.py ]]; then
+  python3 -m bake.needs > "$out/needs.txt" 2>&1
+  (( $? == 1 )) && needs_bake="$(tail -n 1 "$out/needs.txt")"
 fi
-decide_bake() {   # once, at the first red of the baked world when only the Godot code changed
-  (( stale_code == 3 )) || return 0
-  stale_code=0
-  python3 bake/stale.py --decide > "$out/stale-decide.txt" 2>&1
-  case $? in
-    1) needs_bake="$(tail -n 1 "$out/stale-decide.txt")" ;;
-    3) needs_bake="$(tail -n 1 "$out/stale-decide.txt") (unknown: the landing's probe decides)" ;;
-    4) probe_failed=1 ;;
-  esac
-  echo "quick_gate: bake probe for a red of the baked world: $(tail -n 1 "$out/stale-decide.txt")"
-}
 # A KILLED TEST IS NEVER THE BAKE'S (Fable's lane-4 review, 2026-12-04: a test the HANG stopper ended, exit 143, was listed as
 # waiting for the bake and the gate passed). Both kinds of stop are red and never NEEDS BAKE; stopped_red says which, in one line:
 # - TIMED OUT: exit 124, or 137 on a TIMEOUT line (run_all.sh's hard kill after it): the test ran over its own limit, which a
@@ -211,7 +192,6 @@ hang_lines() {   # once: the HANG stopper's lines in runs.log written since this
 waits_for_bake() {   # a red check NAME that the package's bake settles
   [[ "$1" == tests.test_props_layer_fresh ]] && return 0
   reads_world "$1" || return 1
-  decide_bake
   [[ -n "$needs_bake" ]]
 }
 
@@ -449,9 +429,6 @@ if [[ -f "$out/auto/bake" ]]; then
          tail -n 15 "$out/trial-bake.log" | sed 's/^/quick_gate:   /' ;;
     esac
   fi
-fi
-if (( probe_failed )); then
-  status=1; echo "quick_gate: FAILED: the bake's Godot step fails with this code ($(tail -n 1 "$out/stale-decide.txt" | sed 's/^bake data\/world: FAILED: //'))"
 fi
 if (( status == 0 && godot_code == 75 )); then status=75; fi
 wall=$(( $(date +%s) - began ))

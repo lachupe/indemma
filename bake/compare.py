@@ -10,7 +10,7 @@ reads `<OUT>`; what is left is dumped canonically (sorted keys) and hashed. Any 
 is compared by sha256. A file in one dir only is a difference.
 
 First, keyed by inputs (BAKE.17): where both dirs hold a manifest.json, whether the two bakes were made of the same inputs, code
-and knobs, and if not which (bake/stale.py): two bakes of other inputs are expected to differ. Then a table, one row per file
+and knobs, and if not which (bake/needs.py): two bakes of other inputs are expected to differ. Then a table, one row per file
 (`same`, `DIFF`, `only A`, `only B`), and for the first JSON difference the key path where the two differ. Exit 0 when every file is the same, 1 when any differs, 2 for a usage error.
 Used by bake/baseline.sh (docs/tasks/optimize/B0.md): the proof that a refactor of the bake changes no byte.
 """
@@ -147,14 +147,14 @@ def compare(a, b):
 def made_of(a, b):
     """The line saying whether bakes `a` and `b` were made of the same inputs, code and knobs (their manifest.json), or None."""
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    from bake import stale
-    ma, mb = stale.load(a), stale.load(b)
+    from bake import needs
+    ma, mb = needs.record(a), needs.record(b)
     if ma is None or mb is None:
         return None
-    found = stale.diff(ma, mb)
-    if not found["changed"]:
+    found = needs.differences(ma, mb)
+    if not found:
         return "made of: the same inputs, code and knobs"
-    return "made of: other inputs (expect differences): " + stale.reason(found, stale.earliest(found["changed"]))
+    return "made of: other inputs (expect differences): " + "; ".join("%s %s" % pair for pair in found)
 
 
 def main(argv=None):
