@@ -15,7 +15,9 @@ static var DESOLATION: String = str(_table["whole_files"])
 static var IRON_GATE_LEAF: Dictionary = (_table["leaves"] as Dictionary)["iron_gate"]
 
 static func read_table() -> Dictionary:
-	var parsed: Dictionary = JsonFile.read(TABLE)
+	return table_of(JsonFile.read(TABLE))
+
+static func table_of(parsed: Dictionary) -> Dictionary:
 	var leaves: Dictionary = parsed["leaves"]
 	for name: String in leaves.keys():
 		leaves[name] = leaf_entry(leaves[name], {})

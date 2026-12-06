@@ -205,7 +205,7 @@ def growth_look(step, rid, side, name):
     return look
 
 
-def opening_on(step, rid, direction):
+def prop_opening(step, rid, direction):
     if rid not in step.catalogue.rooms:
         return {}
     for name in step.room_props(rid):
@@ -430,7 +430,7 @@ class Doors:
 
     def doorway_prop(self, edge):
         for rid, direction in ((edge["a"], edge["dir_a"]), (edge["b"], edge["dir_b"])):
-            opening = opening_on(self.step, rid, direction)
+            opening = prop_opening(self.step, rid, direction)
             if not opening:
                 continue
             name = opening["prop"]

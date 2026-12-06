@@ -5639,7 +5639,13 @@
     "src/shared/map/wall_kits.gd",
     "bake/wall_kits.py"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "bake/wall_kits.py",
+     "of": "src/shared/map/wall_kits.gd",
+     "parity": "tests/test_wall_kits_parity.py"
+    }
+   ],
    "forbid": [
     {
      "pattern": "^\\s*const\\s+(KITS|ROOFED_KITS)\\b|^(KIT_BASE|ROOFED_KITS)\\s*=\\s*\\{",
@@ -5657,7 +5663,8 @@
    ],
    "guards": [
     "tests/test_wall_kits.py",
-    "tests/wall_kits_smoke.gd"
+    "tests/wall_kits_smoke.gd",
+    "tests/wall_kits_parity_smoke.gd"
    ],
    "drawn_check": "tests/wall_kits_smoke.gd",
    "ticket": "",

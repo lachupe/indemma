@@ -6,7 +6,6 @@ from bake.room_facts import presentation as p
 from bake.room_facts import words
 from bake.sides import boundary
 
-VERTICAL_LEAVES = ("hatch", "trapdoor", "carpet", "growth", "boulder", "coffin", "altar")
 INLAID_LOOKS = ("inlay", "rockdoor")
 MADE_LOOKS = ("growth", "rock", "ground", "fence", "log", "cloth", "barred") + INLAID_LOOKS
 HEAP_NAMES = "(rocks|boulders|rubble|rockslide|rockfall|debris|scree|stones|garbage|garbagepile|bones|corpsepile|detritus|collapse)$|^(rubble|rockslide|rockfall)"
@@ -435,7 +434,7 @@ def of(facts):
 
 
 def lid_name(name):
-    return bool(name) and words.compiled("trap ?door|hatch").search(name.lower()) is not None
+    return bool(name) and words.compiled(dict(NAME_FAMILIES)["trapdoor"]).search(name.lower()) is not None
 
 
 def vertical_family(name, names):
