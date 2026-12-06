@@ -294,6 +294,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0238 — A key cycles a list its setting owns; a held key peeks through one owner](0238-a-key-cycles-a-list-its-setting-owns-a-held-key-peeks-through-one-owne.md) · accepted · ui, input
 - [0264 — Spell effects are muted and short, grow with the spell's level, and one fx player draws them](0264-spell-effects-are-muted-and-short-grow-with-the-spell-s-level-and-one.md) · accepted · combat, rendering, effects
 - [0268 — A spell's impact is drawn on the one struck at its answer; harm and dispel evil centre there](0268-a-spell-s-impact-is-drawn-on-the-one-struck-at-its-answer-harm-and-dis.md) · accepted · combat, rendering, effects
+- [0270 — The render scale follows the main view's GPU time, in the menu's steps, floor 50 %](0270-the-render-scale-follows-the-main-view-s-gpu-time.md) · accepted · perf, rendering
 
 ## By tag
 
@@ -372,7 +373,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **openings**: 0038
 - **overlays**: 0010, 0020, 0130, 0232, 0255
 - **pandora**: 0004, 0005, 0008, 0020, 0118, 0119
-- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269
+- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270
 - **performance**: 0031, 0078
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210
@@ -386,7 +387,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **references**: 0075, 0124
 - **release**: 0177, 0178, 0179, 0181, 0182, 0183, 0189, 0193, 0196, 0197, 0198, 0199, 0207, 0209, 0217, 0220, 0221, 0254, 0256, 0262, 0269
 - **render**: 0242, 0243, 0269
-- **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268
+- **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270
 - **repositories**: 0096, 0141, 0188
 - **roads**: 0076
 - **roofs**: 0174, 0259

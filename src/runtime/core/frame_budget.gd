@@ -735,6 +735,8 @@ func note_long(frame_usec: int, work_usec: int, cap_usec: int, over: bool) -> vo
 		line["held_ms"] = snappedf(TypedRead.int_val(last_frame["held_usec"]) / 1000.0, 0.01)
 	if TypedRead.int_of(last_frame, "gpu_usec", -1) >= 0:
 		line["gpu_ms"] = snappedf(TypedRead.int_val(last_frame["gpu_usec"]) / 1000.0, 0.01)
+	if _tree != null and is_instance_valid(_tree) and _tree.root != null:
+		line["scale"] = snappedf(_tree.root.scaling_3d_scale, 0.01)
 	if last_frame.has("ran_usec"):
 		line["ran_ms"] = snappedf(TypedRead.int_val(last_frame["ran_usec"]) / 1000.0, 0.01)
 		line["queued_ms"] = snappedf(TypedRead.int_val(last_frame["queued_usec"]) / 1000.0, 0.01)
