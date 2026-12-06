@@ -19,7 +19,7 @@ From Fable's built-in client review, <storage>/ui/client-review-fable.md, sectio
 
 Deletes: HighlightList, LineRuleList, the HighlightRule/GagRule syntax, native/gags, highlights.txt (converted once), `CommandEngine.hear()`/`gag_of()` with ActionPattern. It removes two systems; the core's Log rules stay the other one until FEAT.456 steps 1 and 4. When FEAT.456 is taken off hold the pass moves into the C++ engine and nothing a player wrote changes.
 
-Fable's decisions that bind it (review 5.2): 4. ADR 0277 records the user's decision: one rule store now, FEAT.456 stays on hold, highlights stay Log-only (the user, asked whether a `#highlight` may colour the Transcript line too: "Log only"). It amends ADR 0213's order.
+Fable's decisions that bind it (review 5.2): 4. ADR 0277 records the user's decision: one rule store now, FEAT.456 stays on hold, a highlight colours its line in both the Log and the Transcript by default, a setting chooses Log, Transcript or both (the user: "Nevermind, actually make ot both! Or configurable and both per d3fault!"). It amends ADR 0213's order.
 
 Place in Fable's order (review 5.4): after FEAT.457 slice 3 (step 1); order 1, then 2 and 7, then 3, then 4, then 5 and 6; 8 and 9 any time after 1. The Coordinator routes the client-language plan, steps 1-8, to Spells and skills as one track.
 

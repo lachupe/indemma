@@ -28,8 +28,9 @@ on hold since 2026-12-04, so `#event` (FEAT.541) and the `#sound {PATTERN} {ID}`
 4. FEAT.457 slice 3 (the tt++ form) comes first; `#event` (FEAT.541) no longer waits for FEAT.456; the `#sound` rule
    (FEAT.535 item 2) moves from FEAT.456 step 6 to this store's ticket.
 
-5. Highlights stay in the Log only (the user, asked whether a highlight should colour the Transcript line too: "Log only");
-   the Transcript shows the line as MUME sent it. Gags and substitutions stay Log-only (ADR 0213 item 2).
+5. A highlight colours its line in both the Log and the Transcript by default (the text untouched); a setting chooses
+   Log, Transcript or both. The user first said "Log only", then (verbatim): "Nevermind, actually make ot both! Or
+   configurable and both per d3fault!" Gags and substitutions stay Log-only (ADR 0213 item 2).
 
 ## Consequences
 - One line gets one answer; no MUME words are matched outside the store, the lib and the ActionModel (a forbid check).
