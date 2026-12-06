@@ -60,7 +60,7 @@ conf_get() {
     END { gsub(/^[ \t"\047]+|[ \t"\047]+$/, "", v); print v }' "$file"
 }
 
-machine_keys="GODOT_SLOTS GODOT_SLOT_GB HEADLESS_GB GODOT_SLOT_LOAD GODOT_SLOT_PACKAGE_RESERVE PLAYER_RESERVE_GB PRESSURE_MAX WORK_SLICE WORK_CPU_WEIGHT WORK_IO_WEIGHT PLAYER_NICE DISK_FLOOR_GB GATE_JOBS STAGGER PYTHON_JOBS NICE SCRATCH BAKE_WORKERS BAKE_JOBS DEV_MODE GODOT_BIN BLENDER_BIN SCREEN CAPTURES ROLE TEST_HOST"
+machine_keys="GODOT_SLOTS GODOT_SLOT_GB HEADLESS_GB GODOT_SLOT_LOAD GODOT_SLOT_PACKAGE_RESERVE PLAYER_RESERVE_GB PRESSURE_MAX WORK_SLICE WORK_CPU_WEIGHT WORK_IO_WEIGHT PLAYER_NICE DISK_FLOOR_GB VERIFY_TIMEOUT GATE_JOBS STAGGER PYTHON_JOBS NICE SCRATCH BAKE_WORKERS BAKE_JOBS DEV_MODE GODOT_BIN BLENDER_BIN SCREEN CAPTURES ROLE TEST_HOST"
 machine_default() {
   case "$1" in
     GODOT_SLOTS) echo 2 ;;
@@ -77,6 +77,7 @@ machine_default() {
     WORK_CPU_WEIGHT|WORK_IO_WEIGHT) echo 20 ;;
     PLAYER_NICE) echo 15 ;;
     DISK_FLOOR_GB) echo 40 ;;
+    VERIFY_TIMEOUT) echo 600 ;;
     SCRATCH)
       # A caller's TMPDIR other than /tmp; else the storage beside the checkout, never /tmp (a RAM tmpfs).
       if [[ -n "${TMPDIR:-}" && "${TMPDIR%/}" != /tmp ]]; then echo "$TMPDIR"
@@ -104,6 +105,7 @@ machine_valid() {
     GODOT_SLOT_LOAD) [[ "$2" =~ ^[0-9]+(\.[0-9]+)?$ ]] ;;
     GODOT_SLOT_PACKAGE_RESERVE) [[ "$2" =~ ^[0-9]+$ ]] ;;
     DISK_FLOOR_GB) [[ "$2" =~ ^[0-9]+$ ]] ;;
+    VERIFY_TIMEOUT) [[ "$2" =~ ^[1-9][0-9]*$ ]] ;;
     DEV_MODE) [[ "$2" == 0 || "$2" == 1 ]] ;;
     SCREEN|CAPTURES) [[ "$2" == ask || "$2" == ok ]] ;;
     ROLE) [[ "$2" == integrator || "$2" == worker ]] ;;
