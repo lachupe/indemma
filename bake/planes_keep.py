@@ -17,6 +17,8 @@ import os
 import pickle
 import zlib
 
+from bake.named import rooms_named
+
 
 class NoKeep:
     """The stage without the store: every tile solved, nothing kept (the same face to planes_faces_stage.run_in() as PieceKeep)."""
@@ -150,21 +152,6 @@ def kind_of(name):
     return row[0] if isinstance(row, tuple) else row
 
 
-def _rooms_of(x, ids):
-    """The rooms of `ids` a record names anywhere in it (keys and values at any depth, as strings)."""
-    out, todo = set(), [x]
-    while todo:
-        value = todo.pop()
-        if isinstance(value, dict):
-            out.update(str(k) for k in value if str(k) in ids)
-            todo.extend(value.values())
-        elif isinstance(value, (list, tuple, set, frozenset)):
-            todo.extend(value)
-        elif isinstance(value, (str, int)) and not isinstance(value, bool) and str(value) in ids:
-            out.add(str(value))
-    return out
-
-
 def _by_room(name, value):
     if isinstance(value, dict):
         return {str(k): v for k, v in value.items()}
@@ -208,7 +195,7 @@ class Inputs:
         elif kind == ROOMS_IN:
             by_room, none = {}, []
             for x in (value.values() if isinstance(value, dict) else value):
-                rooms = _rooms_of(x, self.ids)
+                rooms = rooms_named(x, self.ids)
                 for r in rooms:
                     by_room.setdefault(r, []).append(x)
                 if not rooms:

@@ -58,7 +58,8 @@ def full_table(edit=None):
              "houses": [{"rooms": ["3"], "model": "res://hut.glb", "front": {"room": "3", "dir": "east", "to": "", "door": False}}],
              "sides": {"schema": 2, "rows": {edges[0]["key"]: made.row(edges[0])}},
              "land_if": {edges[1]["key"]: {"questions": ["sea|2|2|3,0"], "if": [{"answers": {"sea|2|2|3,0": True},
-                                                                                  "record": dict(edges[1], kind="opening"), "row": {}}]}}}
+                                                                                  "record": dict(edges[1], kind="opening"), "row": {}}],
+                                                       "base": []}}}
     if edit:
         edit(table)
     table["edges"].sort(key=lambda r: (int(r["a"]), DIRS.index(r["dir_a"])))
@@ -301,6 +302,52 @@ class TransformEdges(unittest.TestCase):
                 self.assertIn("--emit=" + os.path.join(folder, "json.gz"), cmd)
                 self.assertIn("--people=P.json", cmd)
                 self.untouched(copy_store, out)
+
+
+LAYOUT = "data/overlays/layout_hand.json"
+
+
+class EachEditKind(unittest.TestCase):
+    """Each kind of map edit wakes the rooms it bears on, never the whole map, and incremental == cold; an entry wakes the rooms it names
+    at any depth, whatever its section, and only an entry naming no room wakes the map."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.layers = {LAYOUT: {"spaces": {"space:hall": {"rooms": ["mume:101"]}}, "world": {"tint": 1}}}
+        self.inputs = write_inputs(os.path.join(self.tmp.name, "base"), rooms_map(), {}, self.layers)
+        self.store = os.path.join(self.tmp.name, "base.sqlite")
+        run(self.store, self.inputs, Producer(self.tmp.name, full_table()), os.path.join(self.tmp.name, "base.json.gz"))
+
+    def edit(self, name, rooms=None, layers=None):
+        folder = os.path.join(self.tmp.name, name)
+        os.makedirs(folder)
+        inputs = write_inputs(os.path.join(folder, "inputs"), rooms or rooms_map(), {}, layers or self.layers)
+        copy = os.path.join(folder, "s.sqlite")
+        shutil.copy(self.store, copy)
+        producer = Producer(folder, full_table())
+        incremental, _ = run(copy, inputs, producer, os.path.join(folder, "inc.json.gz"))
+        cold, _ = run(os.path.join(folder, "cold.sqlite"), inputs, Producer(folder, full_table()), os.path.join(folder, "cold.json.gz"))
+        self.assertEqual(incremental, cold, name)
+        return producer.calls
+
+    def test_a_moved_room(self):
+        rooms = rooms_map()
+        rooms[4][4] = (4, 1, 0)
+        self.assertEqual(self.edit("moved", rooms=rooms), [["3", "4", "5"]])
+
+    def test_an_exit_added(self):
+        rooms = rooms_map()
+        rooms[3][5] = {"east": [4]}
+        self.assertEqual(self.edit("exit", rooms=rooms), [["2", "3", "4"]])
+
+    def test_an_entry_naming_a_room_in_any_section(self):
+        layers = {LAYOUT: {"spaces": {"space:hall": {"rooms": ["mume:101", "mume:103"]}}, "world": {"tint": 1}}}
+        self.assertEqual(self.edit("entry", layers=layers), [["1", "2", "3", "4"]])
+
+    def test_an_entry_naming_no_room_wakes_the_map(self):
+        layers = {LAYOUT: {"spaces": {"space:hall": {"rooms": ["mume:101"]}}, "world": {"tint": 2}}}
+        self.assertEqual(self.edit("world", layers=layers), [None])
 
 
 class OneWriter(unittest.TestCase):

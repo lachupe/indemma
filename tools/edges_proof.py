@@ -14,6 +14,8 @@ incremental == cold == the whole emit, byte for byte on the JSON; the woken and 
    must differ from the base's in that door (else the next door, two tries).
 4. run orders: people, facts, edges in three orders on the moved map from one base store: the same three exports (the --only emit of the
    first order is reused by the others when they wake the same rooms).
+5. incremental: three real edits on one copy of the seed (room 11998 one cell north, an exit added toward an occupied cell beside a room,
+   a door made hidden): incremental (--only) == cold == the whole emit of the edited seed.
 `--reuse` takes WORK's emits of an earlier run (the cache files emit-*.json.gz with their views) instead of starting Godot again.
 """
 from __future__ import annotations
@@ -154,6 +156,46 @@ def move_north(seed):
     return _set(room, "coord", lambda c: "%s %d %s" % (c.split(" ")[0], int(c.split(" ")[1]) + 1, c.split(" ")[2]))
 
 
+def compass_steps():
+    return {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
+
+
+def add_exit(seed):
+    """The first room (by id) with one room on the cell beside it toward a compass side it has no exit to: an exit there, to that room."""
+    from bake import map_seed
+    rooms = seed.by_id()
+    at = {}
+    for i, room in rooms.items():
+        at.setdefault(tuple(int(v) for v in room.first("coord").split(" ")), []).append(i)
+    for i in sorted(rooms):
+        room = rooms[i]
+        x, y, z = (int(v) for v in room.first("coord").split(" "))
+        have = {e.dir for e in room.exits}
+        for d, (dx, dy) in sorted(compass_steps().items()):
+            there = at.get((x + dx, y + dy, z)) or []
+            if d not in have and len(there) == 1 and str(i) != MOVED and str(there[0]) != MOVED:
+                room.items.append(("exit", map_seed.Exit(d, [("to", str(there[0]))])))
+                say("  exit added: %d %s to %d" % (i, d, there[0]))
+                return True
+    return False
+
+
+def hide_door(seed):
+    """The first door (by room id) that is not hidden: made hidden."""
+    rooms = seed.by_id()
+    for i in sorted(rooms):
+        for e in rooms[i].exits:
+            if "DOOR" in e.flags and "HIDDEN" not in e.door_flags and str(i) != MOVED:
+                e.items.append(("doorflag", "HIDDEN"))
+                say("  door hidden: %d %s" % (i, e.dir))
+                return True
+    return False
+
+
+def three_edits(seed):
+    return move_north(seed) and add_exit(seed) and hide_door(seed)
+
+
 def word_doors(table):
     """(face, room, sentence) of the doors whose growth was read from their room's words, in the table's order."""
     for face, door in sorted(table["doors"].items(), key=lambda kv: kv[0]):
@@ -249,6 +291,14 @@ def main(argv=None):
             same = all(read(os.path.join(o, file)) == read(os.path.join(outs[0], file)) for o in outs[1:])
             proof("4 orders: %s" % file, same, " / ".join(",".join(o) for o in orders))
         compare("4 orders: edges == the moved emit", os.path.join(outs[0], "edges.json.gz"), moved_emit, "the edited map's own emit")
+
+    if "5" in wanted:
+        edited = edited_map(base_map, os.path.join(work, "three"), three_edits)
+        edited_emit, cold = whole_emit(work, "three", edited, a.reuse)
+        inc, moved = incremental(work, "three", edited, cold_store)
+        compare("5 incremental: incremental == cold", inc, cold, "a room moved, an exit added, a door hidden")
+        compare("5 incremental: cold == the whole emit", cold, edited_emit, "the edited map's own emit")
+        report(moved)
 
     say("PROOF: %s" % ("all EQUAL" if not failures else "DIFFERENT: " + "; ".join(failures)))
     return 1 if failures else 0

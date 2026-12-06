@@ -142,18 +142,23 @@ def _load(data):
 
 def woken(d, edges):
     """The rooms the inputs changed since the cursor wake ({room key}), or None for the whole map (a new store, a changed code key, an
-    entry no room owns). `edges`: the edge piece keys held."""
+    entry that names no room). An entry wakes the rooms its key or its value names at any depth (bake/named.py); a removed entry, by
+    its key alone. `edges`: the edge piece keys held."""
     from bake.dirty import ALL
+    from bake.named import rooms_named
     if d.all or any(d.keys(kind) is ALL for kind in INPUTS):
         return None
     rooms, cells = set(d.keys("room")) | set(d.keys("people")), set(d.keys("cell"))
     for key in d.keys("exit"):
         rooms.add(key.rsplit(":", 2)[0])
-    for key in d.keys("entry"):
-        parts = key.split("#")
-        if len(parts) != 3 or parts[1] != "rooms":
-            return None
-        rooms.add(parts[2])
+    entries = d.keys("entry")
+    if entries:
+        ids = set(d.held("room"))
+        for key in entries:
+            named = rooms_named([key.split("#", 2)[-1], _load(d.get_bytes("entry", key))], ids)
+            if not named:
+                return None
+            rooms |= named
     return around(d, rooms, cells, edges)
 
 

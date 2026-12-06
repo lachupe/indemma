@@ -60,16 +60,23 @@ def answers_of(questions, map_path, land, scratch):
         return json.load(handle)
 
 
+class UnlistedAnswer(ValueError):
+    """The land's answers to a record's questions are neither an alternative's nor among those under which the table's record stands
+    (`base`): the producer and the land disagree on what an answer can be (the step stops)."""
+
+
 def pick(entry, answers):
-    """The alternative of one land_if entry {"questions", "if"} the answers choose: (record, row), or None where they are all "no land"
-    or no listed alternative differs from the table's record for them."""
+    """The alternative of one land_if entry {"questions", "if", "base"} the answers choose: (record, row), or None where they are all
+    "no land" or `base` lists them (the table's record stands). Answers listed nowhere raise UnlistedAnswer."""
     said = {q: answers[q] for q in entry["questions"] if answers[q] != no_land_answer(q)}
     if not said:
         return None
     for alternative in entry["if"]:
         if alternative["answers"] == said:
             return alternative["record"], alternative["row"]
-    return None
+    if said in entry["base"]:
+        return None
+    raise UnlistedAnswer("edge_land: %s" % ", ".join("%s=%r" % kv for kv in sorted(said.items())))
 
 
 def answered(table, answers):
@@ -159,7 +166,7 @@ def main(argv=None):
     store = Store(a.store or store_path())
     try:
         run_step(store, a.map, a.land, a.out)
-    except (AnswersFailed, NoAlternative) as error:
+    except (AnswersFailed, NoAlternative, UnlistedAnswer) as error:
         print("edge_land: %s; nothing put, no file written" % error, file=sys.stderr)
         return getattr(error, "code", 1)
     finally:

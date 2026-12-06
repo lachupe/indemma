@@ -79,6 +79,10 @@ class Dirty:
         k = self.keys(kind)
         return self._read.keys(kind) if k is ALL else k
 
+    def held(self, kind):
+        """Every live key of a kind, sorted."""
+        return self._read.keys(kind)
+
     def get_bytes(self, kind, key):
         return self._read.get_bytes(kind, key)
 
