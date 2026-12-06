@@ -126,7 +126,7 @@ func _reap() -> void:
 
 
 func _mark(generation: int) -> void:
-	var thread: int = OS.get_thread_caller_id()
+	var thread: int = Threads.current()
 	_lock.lock()
 	if generation != _marking:
 		_lock.unlock()
