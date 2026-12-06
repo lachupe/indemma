@@ -65,7 +65,7 @@ func _init(owner_engine: SoundEngine, contexts: Contexts, catalogue: SoundCatalo
 	points = TypedRead.dict(read, "points")
 	for index: int in LOOPED + CALLED:
 		var voice := Voice.new()
-		voice.player = engine.spot_voice(SoundMix.WORLD)
+		voice.player = engine.spot_voice(SoundMix.AMBIENCE)
 		voice.player.name = "Voice%d" % index
 		voice.player.attenuation_filter_cutoff_hz = CUTOFF_HZ
 		add_child(voice.player)

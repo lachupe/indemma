@@ -80,7 +80,7 @@ Slice 1 (Sound, 2026-12-06, feat/room-sounds-531): room-word sounds from their s
   head height); per id the nearest within reach (a fallback id shares its voice), six looped at most by gain at the
   listener; a move glides over 0.3 s, a change fades over 1 s. Calls (bells, rockfall, chains, woodcutting...) play a
   random file of the id 6 to 14 from the listener every interval_s while the body's room or a next room has the row,
-  two at once. 3D players from SoundEngine.spot_voice() on the World bus (distance low-pass 5 kHz); silent engine
+  two at once. 3D players from SoundEngine.spot_voice() on the Ambience bus (distance low-pass 5 kHz); silent engine
   plays nothing; mute and levels are the buses'.
 - Catalogue: pt.* now `emitter` nearest|calls, `unit_size`, `max_distance` (loud doubles both), `interval_s` for
   calls, bus world, `_points` describes it.
@@ -93,6 +93,10 @@ Slice 1 (Sound, 2026-12-06, feat/room-sounds-531): room-word sounds from their s
   bats, squeaks, scratching, screech, sheep, animals, wings, leaves, rustling, snoring, whispers.
 - Not done: the loud point ducking its bed (S4.4); a call's own random pitch.
 - Tests: tests/point_sounds_smoke.gd (fast: side placement, nearest of three, two ids two voices, reach and loud,
-  fallback, seventh id dropped, calls' bearing and interval, a marked node's place on the World bus and the move to the
+  fallback, seventh id dropped, calls' bearing and interval, a marked node's place on the Ambience bus and the move to the
   next nearest, fade out of reach, silent), tests/test_readings_sound.py (the reading rule on made words, drawn ids
   never in the table, every pt.* entry's fields).
+
+### Decision 2026-12-06 (the Sound session, on Fable's review S4): room sounds on the Ambience bus
+The brief said World; Fable's review puts point sounds on Ambience, and the user's "ambient on or off" should silence a
+waterfall too. The voices and every pt.* entry are on Ambience; the Effects slider (World) keeps the fight and world sounds.

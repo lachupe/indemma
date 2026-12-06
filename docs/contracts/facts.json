@@ -5367,7 +5367,7 @@
   },
   {
    "id": "sound.points",
-   "sees": "what a room's words say sounds there and where it is heard from: a drawn fire, torch, lava, waterfall, drips, spray or falling leaves sounds from its drawn node (SoundMarks group, no call from the drawer); a sound the words name but nothing draws (water by its current, forge, picks, bells, birds, voices, creaking...) sounds from the room's middle moved towards the side the words give, or round the listener as a call; six looped ids at most, each from its nearest source, the quietest at the listener dropped, and two calls; heard faintly from the next rooms by distance; on the World bus; silent in an agent's or a test's game run",
+   "sees": "what a room's words say sounds there and where it is heard from: a drawn fire, torch, lava, waterfall, drips, spray or falling leaves sounds from its drawn node (SoundMarks group, no call from the drawer); a sound the words name but nothing draws (water by its current, forge, picks, bells, birds, voices, creaking...) sounds from the room's middle moved towards the side the words give, or round the listener as a call; six looped ids at most, each from its nearest source, the quietest at the listener dropped, and two calls; heard faintly from the next rooms by distance; on the Ambience bus; silent in an agent's or a test's game run",
    "stage": "game runtime",
    "owner": "src/runtime/audio/point_sounds.gd:chosen",
    "record": "data/audio/room_sounds.json.gz points (tools/readings_sound.py points_of from data/world/readings); data/audio/sound_catalogue.json pt.* (emitter, unit_size, max_distance, interval_s, files, fallback); assets/sounds/points (store pack sounds)",

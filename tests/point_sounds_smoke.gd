@@ -131,8 +131,8 @@ func check_marked() -> void:
 	check(voices.size() == 1 and voices[0].id == "pt.fire", "a fire and a torch falling back to fire are one voice")
 	check(voices.size() == 1 and voices[0].player.global_position.is_equal_approx(near.global_position),
 		"the marked node nearest the listener holds the sound at its place")
-	check(voices.size() == 1 and voices[0].player.bus == SoundMix.WORLD and voices[0].player.playing,
-		"the sound plays on the World bus")
+	check(voices.size() == 1 and voices[0].player.bus == SoundMix.AMBIENCE and voices[0].player.playing,
+		"the sound plays on the Ambience bus: the ambience toggle silences it")
 	engine.listener.global_position = Vector3(-7.0, 0.0, 0.0)
 	engine.points.tick(PointSounds.PICK_EVERY)
 	for count: int in 6:

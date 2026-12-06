@@ -866,7 +866,7 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "calls",
@@ -884,7 +884,7 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "calls",
@@ -906,7 +906,7 @@
     "points/bell_2.ogg",
     "points/bell_3.ogg"
    ],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "calls",
@@ -926,7 +926,7 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "calls",
@@ -946,7 +946,7 @@
    "files": [
     "points/bubbling.ogg"
    ],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
@@ -965,7 +965,7 @@
     "points/chains_1.ogg",
     "points/chains_2.ogg"
    ],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "calls",
@@ -987,7 +987,7 @@
    "files": [
     "points/creaking.ogg"
    ],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
@@ -1005,7 +1005,7 @@
    "files": [
     "points/drips.ogg"
    ],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
@@ -1021,7 +1021,7 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
@@ -1035,7 +1035,7 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
@@ -1051,7 +1051,7 @@
    "files": [
     "points/footsteps_far.ogg"
    ],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
@@ -1069,7 +1069,7 @@
    "files": [
     "points/forge.ogg"
    ],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
@@ -1085,7 +1085,7 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "calls",
@@ -1103,7 +1103,7 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
@@ -1117,7 +1117,7 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
@@ -1133,7 +1133,7 @@
    "files": [
     "points/insects.ogg"
    ],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
@@ -1151,7 +1151,7 @@
    "files": [
     "points/lapping.ogg"
    ],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
@@ -1167,7 +1167,7 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
@@ -1182,7 +1182,7 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
@@ -1196,7 +1196,7 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
@@ -1213,7 +1213,7 @@
    "files": [
     "points/mining.ogg"
    ],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
@@ -1231,7 +1231,7 @@
    "files": [
     "points/rapids.ogg"
    ],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
@@ -1251,7 +1251,7 @@
     "points/rockfall_2.ogg",
     "points/rockfall_3.ogg"
    ],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "calls",
@@ -1271,7 +1271,7 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
@@ -1285,7 +1285,7 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
@@ -1299,7 +1299,7 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "calls",
@@ -1317,7 +1317,7 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "calls",
@@ -1335,7 +1335,7 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "calls",
@@ -1353,7 +1353,7 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
@@ -1367,7 +1367,7 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
@@ -1382,7 +1382,7 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "calls",
@@ -1402,7 +1402,7 @@
    "files": [
     "points/stream.ogg"
    ],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
@@ -1420,7 +1420,7 @@
    "files": [
     "points/stream_fast.ogg"
    ],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
@@ -1436,7 +1436,7 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
@@ -1451,7 +1451,7 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
@@ -1468,7 +1468,7 @@
    "files": [
     "points/trickle.ogg"
    ],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
@@ -1484,7 +1484,7 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
@@ -1500,7 +1500,7 @@
    "files": [
     "points/waterfall.ogg"
    ],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
@@ -1516,7 +1516,7 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
@@ -1532,7 +1532,7 @@
    "files": [
     "beds/wind_bare.ogg"
    ],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
@@ -1548,7 +1548,7 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
@@ -1563,7 +1563,7 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "calls",
@@ -1581,7 +1581,7 @@
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "calls",
@@ -1602,7 +1602,7 @@
     "points/woodcutting_1.ogg",
     "points/woodcutting_2.ogg"
    ],
-   "bus": "world",
+   "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "calls",
@@ -1907,5 +1907,5 @@
   }
  },
  "_beds": "FEAT.530: a bed's files are under assets/sounds (the sounds pack, tools/sound_loops.py makes them from keep's CC0 downloads); an id with no files plays its `fallback` (followed until one has files, else silence); `open_air` beds never play in a room indoors or under rock (bed.indoors, under rock bed.cave instead); `roofed` beds hear the weather muffled; `<bed>.night` is mixed in by the dark (WorldClock.daylight()). Which room plays which bed: data/audio/room_sounds.json.gz (tools/readings_sound.py), BedChoice.",
- "_points": "FEAT.531: a pt.* id sounds from a place: `emitter` nearest (a loop, one voice per id at the source nearest the listener, six at most, the quietest at the listener dropped) or calls (one-shots at a random bearing 6 to 14 from the listener every `interval_s` [min, max] seconds while the body's room or a next room has the row, two at once); `unit_size` and `max_distance` in world units, both doubled for a row the words call loud. Drawn sources (fire, torch, lava, waterfall, drips, spray, leaves) sound where their node is (SoundMarks); the rest from data/audio/room_sounds.json.gz `points` (tools/readings_sound.py), placed by the reading's side. All on the World bus."
+ "_points": "FEAT.531: a pt.* id sounds from a place: `emitter` nearest (a loop, one voice per id at the source nearest the listener, six at most, the quietest at the listener dropped) or calls (one-shots at a random bearing 6 to 14 from the listener every `interval_s` [min, max] seconds while the body's room or a next room has the row, two at once); `unit_size` and `max_distance` in world units, both doubled for a row the words call loud. Drawn sources (fire, torch, lava, waterfall, drips, spray, leaves) sound where their node is (SoundMarks); the rest from data/audio/room_sounds.json.gz `points` (tools/readings_sound.py), placed by the reading's side. All on the Ambience bus: the ambience toggle and slider act on them (Fable, S4)."
 }
