@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Publishes a base release to the game repository's GitHub Releases as a DRAFT (FEAT.424/425, ADRs 0193 and 0199).
 
-    python3 tools/release/publish_base.py --manifest MERGED.json --dir LINUX_BUILD [--dir WINDOWS_BUILD]
+    python3 tools/release/publish_base.py --manifest BUILD/packs/manifest.json --dir BUILD
         [--repo OWNER/NAME] [--tag vRELEASE] [--stage DIR] [--apply]
 
 Dry run by default: gathers the assets into a staging folder (hard links), writes SHA256SUMS and prints the
@@ -10,7 +10,7 @@ on GitHub (the user's call; and only once the repository is public: a private re
 the launcher must never carry).
 
 The assets, all flat (a release page has no folders):
-  manifest.json, manifest.json.sig   the merged manifest (tools/release/merge.py, then compress.py and sign.py)
+  manifest.json, manifest.json.sig   the release's one manifest (tools/release/build.sh: packer.py, compress.py, sign.py)
   <file>.<sha12>.zst.<n>             every chunk of every entry (tools/release/compress.py), from the builds' chunks/
   indemma-launcher-linux.tar.gz     the launcher-only download, one archive per platform (a player fetches only
   indemma-launcher-windows.zip      this; the launcher installs the rest from the chunks): a folder "indemma" with

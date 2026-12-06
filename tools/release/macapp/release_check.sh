@@ -28,12 +28,8 @@ python3 tools/release/macapp/launcher_app.py make "$exported/launcher.pck" "$wor
 publish() {
   local name="$1"
   step "build $name"
-  tools/release/build.sh --platform=macos "$work/$name" --native="$native" --test-exports="$2" \
+  tools/release/build.sh "$work/$name" --platforms=macos --native="$native" --test-exports="$2" \
     --launcher-app="$work/indemma-launcher-macos.zip" ${3:+--previous="$3"}
-  python3 tools/release/merge.py --out "$work/$name.json" "$work/$name/packs/manifest.json"
-  cp "$work/$name/packs/manifest.json" "$work/$name.platform.json"
-  cp "$work/$name.json" "$work/$name/packs/manifest.json"
-  python3 tools/release/sign.py sign "$work/$name/packs/manifest.json" --key "$RELEASE_SIGNING_KEY" >&2
   python3 tools/release/publish_base.py --manifest "$work/$name/packs/manifest.json" --dir "$work/$name" \
     --stage "$work/stage-$name" --tag "v0.0.0-macos-check"
   rm -rf "$work/served/base"

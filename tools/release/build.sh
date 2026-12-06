@@ -2,12 +2,13 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 source tools/machine.sh
-usage="usage: tools/release/build.sh [--platform=linux|windows|macos] <out_dir> [--previous=<dir>] [--native=<dir>] [--test-exports=<dir>] [--launcher-app=<zip>]"
-out="" previous="" native="" platform=linux exported="" launcher_app=""
+usage="usage: tools/release/build.sh <out_dir> [--platforms=linux,windows,macos] [--previous=<dir>] [--release=NAME] [--native=<dir>] [--test-exports=<dir>] [--launcher-app=<zip>]"
+out="" previous="" native="" platforms="linux,windows,macos" exported="" launcher_app="" release_name=""
 for argument in "$@"; do
   case "$argument" in
-    --platform=linux|--platform=windows|--platform=macos) platform="${argument#--platform=}" ;;
+    --platforms=*) platforms="${argument#--platforms=}" ;;
     --previous=*) previous="${argument#--previous=}" ;;
+    --release=*) release_name="${argument#--release=}" ;;
     --native=*) native="${argument#--native=}" ;;
     --test-exports=*) exported="$(cd "${argument#--test-exports=}" && pwd)" ;;
     --launcher-app=*) launcher_app="$(cd "$(dirname "${argument#--launcher-app=}")" && pwd)/$(basename "${argument#--launcher-app=}")" ;;
@@ -16,13 +17,14 @@ for argument in "$@"; do
   esac
 done
 [[ -n "$out" ]] || { echo "$usage" >&2; exit 2; }
+IFS=, read -r -a wanted <<< "$platforms"
+for platform in "${wanted[@]}"; do
+  case "$platform" in linux|windows|macos) ;; *) echo "build.sh: no platform $platform; $usage" >&2; exit 2 ;; esac
+done
+[[ -z "$native" || ${#wanted[@]} -eq 1 ]] || { echo "build.sh: --native names one platform's libraries" >&2; exit 2; }
+[[ -z "$launcher_app" || " ${wanted[*]} " == *" macos "* ]] || { echo "build.sh: --launcher-app without macos" >&2; exit 2; }
 signing_key="${RELEASE_SIGNING_KEY:-$(python3 tools/store_paths.py keep)/release-signing/manifest-key.pem}"
 python3 tools/release/sign.py check-key --key "$signing_key" || exit 2
-case "$platform" in
-  windows) preset="Windows release" binary=indemma.exe launcher=launcher.exe libraries="*.dll" target=windows.x86_64 ;;
-  macos) preset="Linux release" binary=indemma launcher=launcher libraries="lib*.dylib" target=macos.universal ;;
-  *) preset="Linux release" binary=indemma.x86_64 launcher=launcher.x86_64 libraries="lib*.so" target=linux.x86_64 ;;
-esac
 if [[ -n "$exported" ]]; then
   [[ -s "$exported/full.pck" && -s "$exported/launcher.pck" ]] \
     || { echo "build.sh: $exported holds no full.pck and launcher.pck" >&2; exit 2; }
@@ -39,64 +41,28 @@ map="$(python3 tools/store_paths.py map)"
 [[ -f "$map/map.txt" ]] || { echo "build.sh: no map at $map" >&2; exit 1; }
 full="$(mktemp -d "${SCRATCH:-/tmp}/release-export.XXXXXX")"
 trap 'rm -rf "$full"' EXIT
-if [[ "$platform" == macos && -z "$launcher_app" ]]; then
-  launcher_app="$full/indemma-launcher-macos.zip"
-  python3 tools/release/macapp/launcher_app.py fetch "$launcher_app" || exit 1
-fi
-if [[ -z "$native" ]]; then
-  native="$full/native"
-  tools/release/native.sh --platform="$platform" "$native"
-fi
 templates="$(python3 tools/release/macapp/launcher_app.py templates)"
-export_kind=--export-release export_to="$full/$binary"
-[[ "$platform" != linux ]] && export_kind=--export-pack export_to="$full/indemma.pck"
 if [[ -n "$exported" ]]; then
   cp "$exported/full.pck" "$full/indemma.pck"
   cp "$exported/launcher.pck" "$out/launcher.pck"
-  [[ "$platform" == linux ]] && cp "$templates/linux_release.x86_64" "$full/$binary"
 else
-  echo "build.sh: exporting the whole project (minutes)" >&2
+  echo "build.sh: exporting the whole project once for every platform (minutes)" >&2
   rm -rf .godot/exported
   cp project.godot "$full/project.godot"
   export_status=0
   env -u DISPLAY -u WAYLAND_DISPLAY nice -n "$NICE" timeout -k 30 "${INDEMMA_TIMEOUT:-2400}" \
     xvfb-run -a -s "-screen 0 1280x720x24" tools/godot_slot.sh ./run.sh --display-driver x11 \
     --rendering-driver vulkan --rendering-method forward_plus \
-    "$export_kind" "$preset" "$export_to" > "$out/export.log" 2>&1 || export_status=$?
+    --export-pack "Linux release" "$full/indemma.pck" > "$out/export.log" 2>&1 || export_status=$?
   cp "$full/project.godot" project.godot
   (( export_status == 0 )) || { echo "build.sh: the export failed; see $out/export.log" >&2; exit 1; }
-fi
-case "$platform" in
-  windows)
-    [[ -f "$templates/windows_release_x86_64.exe" ]] || { echo "build.sh: no Godot Windows template in $templates" >&2; exit 1; }
-    cp "$templates/windows_release_x86_64.exe" "$full/$binary"
-    for dll in "$native"/*.dll; do cp "$dll" "$full/"; done ;;
-  macos)
-    python3 tools/release/macapp/launcher_app.py engine "$full/$binary" || exit 1
-    for dylib in "$native"/lib*.dylib; do cp "$dylib" "$full/"; done ;;
-esac
-[[ -s "$full/$binary" && -s "$full/indemma.pck" ]] || { echo "build.sh: no build came out; see $out/export.log" >&2; exit 1; }
-if [[ -z "$exported" ]]; then
   echo "build.sh: exporting the launcher" >&2
   nice -n "$NICE" timeout -k 30 "${INDEMMA_TIMEOUT:-2400}" tools/godot_slot.sh ./run.sh --headless \
     --export-pack "Launcher" "$out/launcher.pck" > "$out/export-launcher.log" 2>&1 \
     || { echo "build.sh: the launcher's export failed; see $out/export-launcher.log" >&2; exit 1; }
 fi
+[[ -s "$full/indemma.pck" ]] || { echo "build.sh: no game pack came out; see $out/export.log" >&2; exit 1; }
 [[ -s "$out/launcher.pck" ]] || { echo "build.sh: no launcher.pck came out; see $out/export-launcher.log" >&2; exit 1; }
-cp -a "$full/$binary" "$full/$launcher"
-engine=("$binary")
-for file in "$full"/*; do
-  name="$(basename "$file")"
-  [[ "$name" == indemma.pck || "$name" == indemma-launcher-macos.zip || -d "$file" ]] && continue
-  # shellcheck disable=SC2053
-  if [[ "$name" == $libraries ]]; then
-    [[ -f "$native/$name" ]] || { echo "build.sh: $native has no $name" >&2; exit 1; }
-    cp "$native/$name" "$out/"
-  else
-    cp -a "$file" "$out/"
-  fi
-  [[ "$name" == "$binary" ]] || engine+=("$name")
-done
 cat > "$out/override.cfg" <<CFG
 [application]
 
@@ -111,18 +77,50 @@ link/default="embedded"
 
 ReleasePacks="*res://src/runtime/core/pack_loader.gd"
 CFG
-engine+=(override.cfg)
 python3 tools/release/credits.py "$out/CREDITS.md"
 cp LICENSE "$out/LICENSE.txt"
-engine+=(CREDITS.md LICENSE.txt)
+python3 tools/release/macapp/launcher_app.py cfg "$out/launcher.cfg"
 engine_args=()
-for name in "${engine[@]}"; do engine_args+=(--engine "$name"); done
-python3 tools/release/packer.py --pck "$full/indemma.pck" --out "$out" --platform "$target" --map "$map" \
-  "${engine_args[@]}" --launcher launcher.pck ${previous:+--previous "$previous/packs/manifest.json"} ${exported:+--whole}
+for platform in "${wanted[@]}"; do
+  case "$platform" in
+    windows) binary=indemma.exe launcher=launcher.exe libraries="*.dll" target=windows.x86_64 template=windows_release_x86_64.exe ;;
+    macos) binary=indemma launcher=launcher libraries="lib*.dylib" target=macos.universal template="" ;;
+    linux) binary=indemma.x86_64 launcher=launcher.x86_64 libraries="lib*.so" target=linux.x86_64 template=linux_release.x86_64 ;;
+  esac
+  libs="$native"
+  if [[ -z "$libs" ]]; then
+    libs="$full/native-$platform"
+    tools/release/native.sh --platform="$platform" "$libs"
+  fi
+  if [[ "$platform" == macos ]]; then
+    python3 tools/release/macapp/launcher_app.py engine "$out/$binary" || exit 1
+    if [[ -n "$launcher_app" ]]; then cp "$launcher_app" "$out/indemma-launcher-macos.zip"
+    else python3 tools/release/macapp/launcher_app.py fetch "$out/indemma-launcher-macos.zip" || exit 1; fi
+  else
+    [[ -f "$templates/$template" ]] || { echo "build.sh: no Godot template $template in $templates" >&2; exit 1; }
+    cp "$templates/$template" "$out/$binary"
+    chmod +x "$out/$binary"
+  fi
+  [[ -s "$out/$binary" ]] || { echo "build.sh: no $platform executable came out" >&2; exit 1; }
+  cp -a "$out/$binary" "$out/$launcher"
+  engine_args+=(--engine "$target=$binary" --engine "$target=$launcher")
+  found=0
+  for library in "$libs"/$libraries; do
+    [[ -f "$library" ]] || continue
+    cp "$library" "$out/"
+    engine_args+=(--engine "$target=$(basename "$library")")
+    found=1
+  done
+  (( found )) || { echo "build.sh: $libs holds no $platform libraries ($libraries)" >&2; exit 1; }
+  for name in override.cfg CREDITS.md LICENSE.txt; do engine_args+=(--engine "$target=$name"); done
+done
+python3 tools/release/packer.py --pck "$full/indemma.pck" --out "$out" --map "$map" "${engine_args[@]}" \
+  --launcher launcher.pck ${previous:+--previous "$previous/packs/manifest.json"} ${release_name:+--release "$release_name"} \
+  ${exported:+--whole}
 nice -n "$NICE" python3 tools/release/compress.py "$out" ${previous:+--previous "$previous"}
 python3 tools/release/sign.py sign "$out/packs/manifest.json" --key "$signing_key" >&2
 release="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["release"])' "$out/packs/manifest.json")"
-if [[ "$platform" == linux ]]; then
+if [[ " ${wanted[*]} " == *" linux "* ]]; then
 cat > "$out/play.sh" <<'PLAY'
 #!/usr/bin/env bash
 # Starts this Indemma release. The game may ask to start once more (exit 75) after choosing a renderer.
@@ -141,10 +139,6 @@ echo "play.sh: starting again with the renderer the game chose" >&2
 INDEMMA_RESTARTED=1 exec ./indemma.x86_64 "$@"
 PLAY
 chmod +x "$out/play.sh"
-fi
-python3 tools/release/macapp/launcher_app.py cfg "$out/launcher.cfg"
-[[ "$platform" == macos ]] && cp "$launcher_app" "$out/indemma-launcher-macos.zip"
-if [[ "$platform" == linux ]]; then
 cat > "$out/launcher.sh" <<'LAUNCH'
 #!/usr/bin/env bash
 # Starts the Indemma launcher: it installs or updates the release, then starts the game.

@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """Splits one full Godot export into the release's packs and writes their manifest (FEAT.418, ADR 0177).
 
-    python3 tools/release/packer.py --pck FULL.pck --out DIR --platform linux.x86_64 --engine FILE [--engine FILE..]
+    python3 tools/release/packer.py --pck FULL.pck --out DIR --engine PLATFORM=FILE [--engine PLATFORM=FILE..]
         [--launcher launcher.pck] [--map SEED] [--previous OLD/packs/manifest.json] [--date YYYY.MM.DD] [--release NAME]
+
+The packs are the same bytes on every platform; one release holds them once and one engine per platform
+(`engine-<PLATFORM>`, its files given with --engine in order, the executable first, all of them flat in DIR beside the
+packs as they are flat on GitHub Releases). The manifest is the release's one manifest, kind "base", platform "".
 
 One export of the whole project (tools/release/build.sh) gives one .pck that is known to start. This reads its
 directory and gives every file to the pack tools/release/packs.json names for its source: an imported file's `.import`
@@ -366,9 +370,19 @@ def next_version(name, date, content, previous):
 
 
 def engine_name(platform):
-    """The engine's entry name: "engine-<platform>" (one release manifest can hold every platform's engine, FEAT.424
-    slice 3: tools/release/merge.py), "engine" without a platform."""
-    return f"{ENGINE}-{platform}" if platform else ENGINE
+    """The engine's entry name: "engine-<platform>", one per platform in the release's one manifest."""
+    return f"{ENGINE}-{platform}"
+
+
+def engines_by_platform(values):
+    """PLATFORM=FILE values to each platform's files, in the order given (the executable first)."""
+    out = {}
+    for value in values:
+        platform, sep, file = value.partition("=")
+        if not sep or not platform or not file:
+            raise SystemExit(f"packer: --engine wants PLATFORM=FILE, not {value!r}")
+        out.setdefault(platform, []).append(file)
+    return out
 
 
 def is_engine(name):
@@ -389,7 +403,7 @@ def flat_clashes(entries):
     return clashes
 
 
-def engine_entry(out_dir, engine, date, previous, format_, godot_text, platform=""):
+def engine_entry(out_dir, engine, date, previous, format_, godot_text, platform):
     """The engine's entry, "engine-<platform>": its files (the executable first) with each one's size and sha256 in
     `parts`, so that the launcher checks every file it installs (FEAT.424); `file`, `bytes` and `sha256` are the
     executable's."""
@@ -400,8 +414,6 @@ def engine_entry(out_dir, engine, date, previous, format_, godot_text, platform=
         digest.update(os.path.basename(part["file"]).encode() + b"\0" + bytes.fromhex(part["sha256"]))
     content = digest.hexdigest()
     name = engine_name(platform)
-    if name not in previous and ENGINE in previous:
-        previous = dict(previous, **{name: previous[ENGINE]})  # a release from before the engine carried its platform
     return {"name": name, "version": next_version(name, date, content, previous), "file": engine[0],
             "files": list(engine), "parts": parts, "format": format_, "bytes": parts[0]["bytes"],
             "sha256": parts[0]["sha256"], "content": content, "godot": godot_text}
@@ -430,8 +442,8 @@ def main(argv):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--pck", required=True)
     parser.add_argument("--out", required=True)
-    parser.add_argument("--platform", required=True)
-    parser.add_argument("--engine", action="append", default=[], help="an engine file in --out (the executable first)")
+    parser.add_argument("--engine", action="append", default=[], required=True,
+                        help="PLATFORM=FILE: an engine file in --out, each platform's executable first")
     parser.add_argument("--launcher", help="the launcher's pack in --out (its own export), given its manifest entry")
     parser.add_argument("--map")
     parser.add_argument("--previous")
@@ -473,9 +485,9 @@ def main(argv):
         previous_release = str(old.get("release", ""))
     godot_text = ".".join(str(v) for v in (godot if godot[2] else godot[:2]))
     entries = []
-    if args.engine:
-        entries.append(engine_entry(args.out, args.engine, args.date, previous, rules.packs[ENGINE]["format"],
-                                    godot_text, args.platform))
+    for platform, engine in engines_by_platform(args.engine).items():
+        entries.append(engine_entry(args.out, engine, args.date, previous, rules.packs[ENGINE]["format"],
+                                    godot_text, platform))
     if args.launcher:
         entries.append(launcher_entry(args.out, args.launcher, args.date, previous, rules.packs[LAUNCHER]["format"],
                                       godot_text, previous_dir))
@@ -527,7 +539,7 @@ def main(argv):
     # The serial is signed with the manifest: a launcher never installs a release whose serial is below the newest it
     # installed (a replay of an older signed release, FEAT.424 rollback protection). Time in seconds only grows.
     serial = args.serial if args.serial is not None else int(time.time())
-    manifest = {"schema": 1, "release": release, "kind": "base", "serial": serial, "platform": args.platform,
+    manifest = {"schema": 1, "release": release, "kind": "base", "serial": serial, "platform": "",
                 "packs": entries}
     os.makedirs(os.path.join(args.out, "packs"), exist_ok=True)
     with open(os.path.join(args.out, "packs/manifest.json"), "w") as handle:

@@ -24,13 +24,13 @@ The model, the six cases (first release, update, another update, bug fix, rollba
 3. **Promote** (the integrator only): `python3 tools/release/promote.py SHA vX.Y.Z [--allow-reds=..]` dry run, then
    `--apply`. The tag starts the GitHub workflow (native libraries into a draft). A quick-fix release with no map-tier
    run: `--untested` (the tag says so; run the map tier on the commit afterwards).
-4. **Build** both platforms on the test machine, between landing packages (one export Godot each; check
-   `tools/coordinator_status.sh`): `tools/release/build.sh --platform=P <storage>/releases/vX.Y.Z/P`, with
-   `--previous=<storage>/releases/<base>/P` for a delta; then `merge.py` and `sign.py sign`. Keep the folders: they
-   are the next release's `--previous`. For an update, steps 4 and the delta in one: `tools/release/update.sh vX.Y.Z
-   --base=<base> [--from=<checkout at the tag>]`, ending in publish.py's dry run.
+4. **Build** every platform on the test machine in one run, between landing packages (one export Godot; check
+   `tools/coordinator_status.sh`): `tools/release/build.sh <storage>/releases/vX.Y.Z --release=X.Y.Z`, with
+   `--previous=<storage>/releases/<base>` for a delta: one export, the packs once, an engine per platform, one signed
+   manifest. Keep the folder: it is the next release's `--previous`. For an update, this and the delta in one:
+   `tools/release/update.sh vX.Y.Z --base=<base> [--from=<checkout at the tag>]`, ending in publish.py's dry run.
 5. **Publish**, dry run first, the `--apply` only after the user's go:
-   - base: `publish_base.py --manifest .. --dir .. --dir .. --tag vX.0.0 --apply`; the USER publishes the draft;
+   - base: `publish_base.py --manifest OUT/packs/manifest.json --dir OUT --tag vX.0.0 --apply`; the USER publishes the draft;
    - delta: `delta.py --base .. --new .. --chunks .. --out ..`, then `publish.py DELTA --apply`.
 6. **Check** as a player: a launcher from the previous release in an empty or old install folder updates to the new
    one (Linux; Windows under Wine off-screen); the game starts. Say what was published, where, and its version.

@@ -14,7 +14,7 @@ Procedure with checks: skill `indemma-release`. Commands below exist on `main` o
 flowchart LR
   main[main: every landing] -->|promote.py: a tested commit| rel[release branch + tag vX.Y.Z]
   rel -->|tag push| ci[GitHub Actions: native libraries into the store]
-  rel -->|desktop, test machine| build[build.sh linux + windows, merge, sign, compress]
+  rel -->|desktop, test machine| build[build.sh: one export, packs once, an engine per platform, sign]
   build -->|vX.0.0: publish_base.py| gh[GitHub Releases: the BASE, every pack]
   build -->|vX.Y.Z: delta.py + publish.py| r2[R2 bucket indemma-releases: the ONE delta]
   gh -->|releases/latest/download| launcher[player's launcher]
@@ -60,8 +60,7 @@ took (rollback protection); a delta made for another base is ignored; a file who
 | choose the commit and version | the release owner | any | map-tier result of the commit: `tools/gate_results.py` |
 | move `release`, tag `vX.Y.Z` | the integrator | test machine | `python3 tools/release/promote.py SHA vX.Y.Z [--allow-reds=..] --apply` |
 | native libraries into the store | GitHub Actions | GitHub | starts by itself on the tag (`.github/workflows/release.yml`) |
-| build the three platforms | the release owner | test machine | `tools/release/build.sh --platform=linux OUT/linux [--previous=BASE/linux]`, same for windows and macos |
-| one manifest, signed | the release owner | test machine | `tools/release/merge.py`, `tools/release/sign.py sign` |
+| build the release, signed | the release owner | test machine | `tools/release/build.sh OUT [--platforms=linux,windows,macos] [--previous=BASE] [--release=X.Y.Z]` |
 | base: attach to the draft | the release owner | test machine | `python3 tools/release/publish_base.py --manifest .. --dir OUT/linux --dir OUT/windows --dir OUT/macos --tag vX.0.0 [--apply]` |
 | base: make it public | **the user** | GitHub | publish the draft (it becomes "latest") |
 | delta: make it | the release owner | test machine | `python3 tools/release/delta.py --base BASE/manifest.json --new NEW/manifest.json --chunks .. --out DELTA` |
@@ -77,7 +76,16 @@ did not change. After a change to the release tools, a builder image or Godot, b
 packs' `format`, or the next build runs once without `--previous` (else an old file of the same content is shipped).
 
 Every publishing tool is a dry run without `--apply`. Keep each release's build folders (they are the `--previous` of
-the next build): `<storage>/releases/<version>/{linux,windows}`.
+the next build): `<storage>/releases/<version>`.
+
+**One build for every platform** (the user, 2026-12-06: "Platform specifuc should be just binaries"): build.sh exports
+the project once ("Linux release" preset, `--export-pack`) and the launcher once, and packer.py splits that export
+into the packs once. Each platform adds only its engine (`engine-<platform>`: Godot's release template, its copy as the
+launcher, the native libraries from the store, override.cfg, CREDITS.md, LICENSE.txt), all flat in one folder beside
+the packs, as the files lie flat on GitHub Releases; the macOS folder also holds `indemma-launcher-macos.zip`. One
+manifest (kind base, platform "") holds every platform's engine and each pack once; compress.py and sign.py run once.
+The folder is the next build's `--previous` and publish_base.py's one `--dir`. Before 2026-12-06 each platform was a
+build of its own and merge.py joined them (v0.1.0 was made so; its folder was rearranged into this layout).
 
 ## CI: the release workflow and the native store
 
@@ -137,11 +145,11 @@ store holds the libraries and compares the bytes.
 
 ### The macOS release (ADR 0278)
 
-The packs are the same bytes on every platform: `build.sh --platform=macos` exports with the "Linux release" preset
-(Godot refuses a universal macOS export without ETC2/ASTC, and a Linux editor bakes no Metal). The macOS build folder
-holds the engine `engine-macos.universal` unbundled, like Linux's: `indemma` (Godot 4.7.2's universal release template
+The packs are the same bytes on every platform, from the one "Linux release" export (Godot refuses a universal macOS
+export without ETC2/ASTC, and a Linux editor bakes no Metal). The macOS engine `engine-macos.universal` is unbundled,
+like Linux's: `indemma` (Godot 4.7.2's universal release template
 from `macos.zip`, both halves signed by Apple's linker), `launcher` (its copy), the three universal dylibs from the
-store, override.cfg, CREDITS.md and LICENSE.txt; and `indemma-launcher-macos.zip`, the app a player downloads.
+store, override.cfg, CREDITS.md and LICENSE.txt; beside it `indemma-launcher-macos.zip`, the app a player downloads.
 
 The app (`Indemma.app`: the template binary, the launcher's pack as `Contents/Resources/Indemma.pck`, launcher.cfg,
 credits, licence) can only be signed on a Mac: the workflow's `macos-launcher` job exports the launcher's pack, makes
@@ -158,7 +166,7 @@ itself as on Linux.
 `gh workflow run release.yml --ref BRANCH -f macos_check=true` proves the chain on the runner
 (`tools/release/macapp/release_check.sh`): the CC0 part of the store (`app_data.py`), a headless export of the packs and
 the launcher, a test signing key (`sign.py keygen` on the runner, its public half added to the runner's launcher), a
-macOS release through build.sh, merge.py, sign.py and publish_base.py's staging, served on 127.0.0.1; then the app
+macOS release through build.sh (`--platforms=macos`) and publish_base.py's staging, served on 127.0.0.1; then the app
 installs it, starts the installed launcher, a second start fetches nothing, a second release that changes one pack
 fetches that pack alone, and the installed game loads its map headless, natively and under Rosetta 2.
 `-f macos_app=true` also exports the whole game as one test `Indemma.app` (ETC2/ASTC, the dylibs in
@@ -172,8 +180,8 @@ Testers open the unsigned app once through System Settings › Privacy & Securit
 1. Pick a `main` commit with a recorded map-tier result; name its reds or fix them.
 2. `promote.py SHA v1.0.0 --apply`: `release` and the tag go up together; CI builds (or finds) the native libraries in
    the store, which build.sh then fetches.
-3. `build.sh` for linux, windows and macos (no `--previous`), `merge.py` of the three manifests, `sign.py sign`.
-4. `publish_base.py ... --tag v1.0.0 --apply`: chunks, manifest, signature, SHA256SUMS and the two launcher downloads
+3. `build.sh <storage>/releases/v1.0.0 --release=1.0.0` (every platform; no `--previous`).
+4. `publish_base.py --manifest OUT/packs/manifest.json --dir OUT --tag v1.0.0 --apply`: chunks, manifest, signature, SHA256SUMS and the two launcher downloads
    (`indemma-launcher-linux.tar.gz`, `indemma-launcher-windows.zip`, `indemma-launcher-macos.zip`: what a player
    fetches) on the draft.
 5. Check: install from the draft's files into an empty folder (launcher, local folder source), start the game.
@@ -181,8 +189,8 @@ Testers open the unsigned app once through System Settings › Privacy & Securit
 
 ### 2. Update (v1.1.0, a delta)
 1. Promote a newer `main` commit: `promote.py SHA v1.1.0 --apply`.
-2. `build.sh ... --previous=<storage>/releases/v1.0.0/<platform>` for both platforms, merge, sign: unchanged packs keep
-   the base's versions and bytes.
+2. `build.sh <storage>/releases/v1.1.0 --previous=<storage>/releases/v1.0.0 --release=1.1.0`: unchanged packs and
+   engines keep the base's versions and bytes.
 3. `delta.py --base v1.0.0's manifest --new v1.1.0's`: the changed files (or, after the patch-pack slice, only the
    changed entries of each pack) with a signed delta manifest. It refuses a build not made against this base, a
    dropped pack, a delta over 5 GB.
@@ -190,12 +198,8 @@ Testers open the unsigned app once through System Settings › Privacy & Securit
 5. Every launcher sees the new delta at its next start and fetches only what it lacks.
 
 Steps 2-3 in one command, ending in the upload's dry run: `tools/release/update.sh vX.Y.Z --base=vA.B.C
-[--from=<checkout at the tag>]`. It builds both platforms against `<storage>/releases/vA.B.C/<platform>` into
-`<storage>/releases/vX.Y.Z` (a platform whose signed build is there already is kept, so a stopped run goes on): the
-first platform against the base's build, each further one against the first platform's new build, so a pack whose
-content is the same on both platforms has the same bytes (Godot draws a scene's `node_ids` afresh in every export, and
-merge.py refuses a pack that differs between platforms); it merges
-under the release name `X.Y.Z`, signs, gathers both platforms' chunks into one folder, makes the delta and runs
+[--from=<checkout at the tag>] [--platforms=..]`. It builds into `<storage>/releases/vX.Y.Z` against
+`<storage>/releases/vA.B.C` under the release name `X.Y.Z` (a signed build there already is kept), makes the delta and runs
 `publish.py` without `--apply`. The upload stays a separate step after the user's go.
 
 **Quick-fix release** (the user, 2026-12-06: "Build tools for quick fixes release. Do a release without the test."):
