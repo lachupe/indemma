@@ -66,6 +66,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT, HERE]
 from bake import paths as store_paths  # noqa: E402
+from bake import map_seed  # noqa: E402
 from bake import mapxml  # noqa: E402
 import claude_batch  # noqa: E402
 import gem_draft  # noqa: E402
@@ -571,7 +572,7 @@ def cmd_prepare(a):
     write_job(a.run, a.model, a.effort, study_system(), 'gem studies %s, tools/gem_study.py prepare' % version,
               {'prompt': version})
     manifest = store_paths.read_json(os.path.join(a.run, 'manifest.json'), missing_ok=True, default={'places': {}})
-    manifest.update(prompt=version, map=os.path.basename(a.map))
+    manifest.update(prompt=version, map=map_seed.file_name(a.map))
     requests, places = [], []
     for arg in a.places:
         places += ['row:%s' % name for name in top_places(int(arg[4:]))] if arg.startswith('top:') else [arg]

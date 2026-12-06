@@ -50,7 +50,6 @@ def remote_checkout(host):
     probe = subprocess.run(["ssh", host, "test -d %s || test ! -d %s || echo old" % (REMOTE_DIR, old)],
                            capture_output=True, text=True)
     return old if probe.stdout.strip() == "old" else REMOTE_DIR
-TIMEOUT = int(os.environ.get("VERIFY_TIMEOUT") or 1500)  # seconds of the one Godot (a cold start of the full map takes minutes)
 
 
 def bearing(vx, vy):
@@ -215,8 +214,8 @@ def run(argv=None):
             handle.write(vlines(sent))
     else:
         subprocess.run(["ssh", host, start], input=vlines(sent), text=True, check=True)
-    inner = "cd %s && VERIFY_TIMEOUT=%d tools/job.sh start %s -- tools/verify_capture.sh %s/views.txt %s/raw %s" % (
-        REMOTE_DIR if not here else shlex.quote(ROOT), TIMEOUT, job, rwork, rwork, rdir)
+    inner = "cd %s && tools/job.sh start %s -- tools/verify_capture.sh %s/views.txt %s/raw %s" % (
+        REMOTE_DIR if not here else shlex.quote(ROOT), job, rwork, rwork, rdir)
     wait = "cd %s && tools/wait_for.sh --appear=120 --timeout=9000 %s" % (REMOTE_DIR if not here else shlex.quote(ROOT), job)
     runner = (lambda c: subprocess.run(c, shell=True)) if here else (lambda c: subprocess.run(["ssh", host, c]))
     print("gem_shots: %d views of %s -> job %s on %s" % (len(lines), args.id, job, host or "this machine"))

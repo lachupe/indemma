@@ -30,7 +30,7 @@ func run() -> void:
 	if map_path.is_empty():
 		return
 	var catalogue := MapCatalogue.new()
-	check(catalogue.load_xml(map_path), "the map reads")
+	check(catalogue.load_map(map_path), "the map reads")
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, MapSource.layers(), catalogue, false), "the shipped layers read: " + overlay.error)
 	check(not overlay.found.is_empty(), "found.json is read with them, kept apart")
@@ -112,20 +112,23 @@ func run() -> void:
 	check(str(bake.get("layers", "")) == placed_with and not placed_with.is_empty(),
 		"the bake is stamped for the layers the header names: %s, the header's %s" % [bake.get("layers", ""), placed_with])
 	var tool := FoundTool.new()
-	var options := LayoutPipeline.Options.new()
-	options.check_edits = false
-	options.apply_story = false      # as `found bake-input` lays it out: the layers' storeys, not the last bake's (FoundTool.bake_input())
-	var laid: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, tool.bake_stack(), options)
-	check(laid.error.is_empty(), "the map lays out for the bake: " + laid.error)
-	if laid.error.is_empty():
-		LayoutPipeline.commit(laid)
-		var made: Dictionary = BakeAnswer.of(laid, map_path)
+	var made: Dictionary = tool.bake_answer(map_path)
+	check(not made.is_empty(), "the map lays out for the bake")
+	if not made.is_empty():
 		var shape: Array[String] = BakeAnswer.schema_problems(made)
 		check(shape.is_empty(), "BakeAnswer.of() emits exactly data/schemas/bake_answer.json: %s" % "; ".join(shape))
 		for part: String in ["spaces", "positions", "rects", "held", "rooms", "paths", "realised", "land_rooms"]:
 			check(OverlayIO.same(bake.get(part), made[part]), "the bake's %s are the layers' now (run found bake-input if not): %d stored, %d now" % [
 				part, (bake.get(part) as Dictionary).size() if bake.get(part) is Dictionary else int(bake.get(part, -1)),
 				(made[part] as Dictionary).size() if made[part] is Dictionary else int(made[part])])
+		var world: String = OS.get_environment(BakeFolder.WORLD_FINE_ENV)
+		OS.set_environment(BakeFolder.WORLD_FINE_ENV, ProjectSettings.globalize_path(BakeFolder.DATA))
+		var over_world: Dictionary = FoundTool.new().bake_answer(map_path)
+		if world.is_empty():
+			OS.unset_environment(BakeFolder.WORLD_FINE_ENV)
+		else:
+			OS.set_environment(BakeFolder.WORLD_FINE_ENV, world)
+		check(OverlayIO.same(over_world, made), "found's bake input is the same whichever bake folder is set: no bake output is one of its inputs")
 	print("Found fresh smoke: %s (%d checks)" % ["FAILED" if failed else "ok", checks_run])
 	end_test(1 if failed else 0)
 

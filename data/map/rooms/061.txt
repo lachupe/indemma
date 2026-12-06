@@ -1,0 +1,115 @@
+room mume:12066613
+id 61019
+name Underwater Cavern
+fingerprint e906ddc39c40
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain UNDERWATER
+coord 356 -189 0
+exit east
+  to 60183
+description
+|The cavern comes to a sudden end forming a small underwater room. The water has
+|come to a standstill, leaving the sandy bottom undisturbed. There is a number of
+|neatly arranged small rocks in the far corner forming what could be a small nest
+|of some sort.
+|
+
+room mume:640165
+id 61020
+name Underwater Cavern
+fingerprint 4f50a860da8e
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain UNDERWATER
+coord 358 -189 0
+exit south
+  to 61021
+exit west
+  to 60183
+description
+|This is a very small cavern. The walls are ragged with sharp outcroppings while
+|the bottom is covered with soft clay that lies beneath a layer of silt which has
+|a murky appearance. From the pattern of the silt it is evident that there is a
+|strong current flowing southward.
+|
+
+room mume:12112907
+id 61021
+name Underwater Cavern
+fingerprint 4097a2bf304b
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain UNDERWATER
+coord 358 -190 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 61020
+exit west
+  to 60184
+exit down
+  to 61022
+description
+|Oddly, the water whips around this small cavern forming a small whirlpool which,
+|through the passage of time, has worn the walls smooth. The ground is littered
+|with small stones and a few larger rocks. There is a thin layer of soft silt
+|covering the hard bottom, much of it collected by and pushed through the hole at
+|the bottom where the water flows out.
+|
+contents
+|A long slender eel glides along the water, its body coiled to strike.
+|A long slender eel glides along the water, its body coiled to strike.
+|
+
+room mume:5640450
+id 61022
+name Underwater Corridor
+fingerprint 6099caf742d4
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain UNDERWATER
+coord 363 -193 0
+exit west
+  to 60847
+exit up
+  to 61021
+description
+|The corridor is very narrow and ragged, the small bends allowing for leverage
+|and movement against the strong westward current. There is almost a calmness,
+|much like one would find in the eye of a hurricane, beckoning you upwards,
+|towards the low underwater cavern just above.
+|
+
+room mume:1760975
+id 61040
+name Small Cavern
+fingerprint 3587ba1c65a6
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain CAVERN
+coord 361 -192 0
+loadflag ARMOUR
+loadflag ATTENTION
+exit east
+  to 60846
+description
+|While the cavern is low and damp, its floor is not reached by the icy waters to
+|the east. The walls of the cavern, composed of hard granite and untarnished by
+|passage of time, are ragged, sharp and cool to the touch. On the floor of the
+|cavern there are small patches of moss covering much of the smooth granite. A
+|small lever can be seen embedded into the wall and in the corner, where a patch
+|of the moss was cleared, a faint inscription has been etched into the stone.
+|
+contents
+|A skeleton of some humanoid lies in the dust.
+|

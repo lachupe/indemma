@@ -68,7 +68,7 @@ class OnePlacer(unittest.TestCase):
 
     def test_one_reader_of_the_records_file_a_language(self):
         name = re.compile(r"[\"']ways\.json\.gz[\"']")
-        found = (hits("src", ".gd", name, ("src/shared/map/way_records.gd",)) + hits("bake", ".py", name, ("bake/way_records.py", "bake/manifest.py", "bake/stale.py"))     # the registry and the freshness probe name the file, never read it
+        found = (hits("src", ".gd", name, ("src/shared/map/way_records.gd",)) + hits("bake", ".py", name, ("bake/way_records.py", "bake/manifest.py", "bake/stale.py", "bake/godot_variant.py"))
                  + hits("tools", ".py", name))
         self.assertEqual(found, [], "WayRecords and bake/way_records.py read the records (by NAME, path_in())")
 

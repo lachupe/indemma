@@ -1078,7 +1078,7 @@ def drop_rows(pairs, height, least=DROP_ACROSS_LEAST):
     """The story's inequalities (upper, lower, need) that keep each drop of drops_across() a cliff (`least` at the least) where it stands
     one in `height` (the first solve's): full bounds, as the hand's statements are (the drop is the hand's reading of the words). A drop
     the first solve already left short is not pulled (as landform_field.face_rows())."""
-    return [(i, j, least) for i, j in pairs or () if i in height and j in height and height[i] - height[j] >= least]
+    return [(i, j, least) for i, j in pairs or () if i in height and j in height and solver.stands(height[i] - height[j], least)]
 
 
 def drop_land(surface, drops, rooms, height, rooms_height, box, texels, width, rows):

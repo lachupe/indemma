@@ -101,7 +101,7 @@ def final_corridors(C, world, rows):
     return changed
 
 
-def run(folder, inputs_path, say=log, workers=None):
+def run(folder, inputs_path, say=log, workers=None, store_step=None):
     """The stage on the world folder `folder`; returns its report {plates_moved, corridors_new_ends, paint: stats}."""
     from bake import surface_bake
     from bake.common import Clock
@@ -121,7 +121,11 @@ def run(folder, inputs_path, say=log, workers=None):
         say("paint after the planes: WARNING: the owned cells made again are not surface_mask.bin's")
     moved = final_plates(C, surface["plates"])
     clock.lap("owned_cells, final_plates")
-    paint = surface_bake.paint_layers(C, workers, say, plates_of=plates_by_tile(C))
+    pieces = None
+    if store_step:          # FEAT.517 (worker B2): the paint tiles as pieces, painted again where a piece they read changed
+        from bake import manifest, paint_tiles
+        pieces = paint_tiles.PaintPieces(store_step, manifest.code_key("bake.paint_stage"), say)
+    paint = surface_bake.paint_layers(C, workers, say, plates_of=plates_by_tile(C), pieces=pieces)
     clock.lap("paint_layers")
     if paint is None:
         say("paint after the planes: nothing owned, no paint")
@@ -150,8 +154,9 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("world")
     ap.add_argument("--inputs", required=True, help="the surface's inputs the bake pickled (--surface-dump)")
+    ap.add_argument("--tiles-store", default=None, metavar="STEP", help="the paint tiles as pieces of STEP in the piece store (bake/paint_tiles.py, FEAT.517)")
     a = ap.parse_args(argv)
-    run(a.world, a.inputs)
+    run(a.world, a.inputs, store_step=a.tiles_store)
     return 0
 
 

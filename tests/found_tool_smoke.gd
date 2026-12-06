@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const SeedMaps = preload("res://tests/seed_maps.gd")
+
 # The found tool (tools/found.gd over bake/steps/found_tool.gd; docs/current/map-knowledge.md, "The found layer"), on the made-up
 # map of tests/local_spaces_maps.gd, synthetic, with a layer of its own as the shipped spaces layer.
 #
@@ -43,9 +45,7 @@ func run() -> void:
 	var layer_path: String = dir + "/spaces.json"
 	var found_path: String = dir + "/found.json"
 	var work: String = dir + "/work"
-	var file := FileAccess.open(map_path, FileAccess.WRITE)
-	file.store_string(LocalSpaces.made_up_map())
-	file.close()
+	SeedMaps.write(map_path, LocalSpaces.made_up_map())
 	check(AtomicFile.write_text(layer_path, OverlayIO.layout(OverlaySchema.empty())) == OK, "the spaces layer is written")
 	base = PackedStringArray(["--map=" + map_path, "--found=" + found_path, "--spaces=" + layer_path, "--layers=" + layer_path,
 		"--dir=" + work])

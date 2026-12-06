@@ -115,7 +115,7 @@ func run() -> void:
 		var label: String = shot[0]
 		if not only.is_empty() and not label in only:
 			continue
-		fx.clear()
+		fx.forget()
 		fake[0] = 100.0
 		var cue: String = shot[1]
 		var at: float = shot[2]
@@ -147,7 +147,7 @@ func run() -> void:
 		caster.set_casting(cue == "cast/gather")
 		if cue.begins_with("spell/") and not extra.has("no_caster") or cue == "cast/release":
 			caster.actions.act("cast_release")
-		var show: FxShow = fx.play(cue, facts)
+		var show: FxShow = fx.play(cue, facts).show
 		if extra.has("kill") and show != null:
 			show.slay()
 		var moment: float = (100.3 if landed else 100.0) + at

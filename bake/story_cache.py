@@ -1,12 +1,12 @@
 """The story passes' floor shifts, kept by what the passes read and the code they run (BAKE.10 step 3).
 
 `world_bake.py --story-passes N` (a release's stage 1: N = 3) first runs N-1 story passes, read..fine_field with the surface off, whose
-only output is the rooms' floor shifts (a JSON file, --story-shifts-out), then the bake proper allowing for them. The passes take
-about 190 s on one core on every trial, though an edit of the surface, the water, the planes, the paint, the manifest or verify cannot
-change the shifts. This module keeps the shifts file's bytes under store_paths.cache("bake-story") and hands them back when the key
+only output is the rooms' floor shifts (a JSON file, --story-shifts-out), then the bake proper allowing for them. A pass stops at the
+rooms' floors (bake/fine_stage.py fine_stamp() "floors_only": no mountains, no fine grid; about 55 s, the solve most of it). An edit of
+the surface, the water, the planes, the paint, the manifest or verify cannot change the shifts. This module keeps the shifts file's bytes under store_paths.cache("bake-story") and hands them back when the key
 matches: a hit skips both passes; `world_bake.py --story-check` runs them anyway and compares the bytes.
 
-The key (parts(), surface_resume.key_parts(), so a miss names the parts that changed, as the stamp's and the mountain field's):
+The key (parts(), surface_resume.key_parts(), so a miss names the parts that changed, as the stamp's):
 - `value arguments`: the bake's arguments but those naming an input file (hashed by content below) and those that only say where
   output, scratch, keeps or snapshots go, or how many workers run (NOT_SHAPING);
 - `value inputs`: the sums (bake/manifest.py input_sums()) of every input tagged read..fine_field (manifest.INPUTS and the arguments
@@ -40,16 +40,15 @@ ROOTS = (TOOLS, PROJECT)    # manifest.ROOTS: the bake's commands (tools/) and i
 LABEL = "story shifts"
 KEEP = 4
 # arguments that shape no shift: where outputs, scratch, keeps and snapshots go, the worker count, the passes' own plumbing, and the
-# surface's keeps (a story pass solves no surface: tile_keep.tile_keep_of() and fine_field's `solved`). The arguments naming an input are
+# tiled steps' pieces (a story pass solves no surface and its first solve is cold: bake/tile_keep.py, world_bake.py). The arguments naming an input are
 # hashed by their content (manifest.ARGUMENT_INPUTS) instead of their path.
 NOT_SHAPING = ("out", "preview", "table", "census", "surface_dump", "surface_cache", "surface_resume", "surface_workers", "snapshots",
                "snapshot_label", "snapshot_run", "from_stage", "force", "status", "verify", "manifest_only", "story_shifts",
-               "story_shifts_out", "story_shifts_only", "story_cache", "story_check", "surface_tiles", "surface_tiles_from",
-               "planes_tiles", "planes_tiles_from", "planes_tiles_of", "touched", "touched_reach", "incremental_from")
+               "story_shifts_out", "story_shifts_only", "story_cache", "story_check", "tile_pieces")
 # the stages a story pass runs (snapshots.ORDER up to fine_field)
 PASS_STAGES = ("read", "fit", "solve", "land", "fine_field")
 # entry modules of the caches a pass may hit (a hit replays what their code made): their import graphs join the recorded code
-IN_PASS_CACHES = ("bake.mountain", "bake.arda", "bake.arda_cache", "bake.native_cache")
+IN_PASS_CACHES = ("bake.arda", "bake.arda_cache", "bake.native_cache")
 # the keys' machinery: run during a pass (the stamp's and the field's keys) but shapes no shift (PLAN slice C: not in any code key)
 KEY_MACHINERY = ("bake/manifest.py", "bake/verify.py", "bake/stale.py")
 # this module is the cache's code

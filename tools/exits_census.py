@@ -36,6 +36,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 from bake import paths as store_paths  # noqa: E402
+from bake import map_seed  # noqa: E402
 REPO = store_paths.ROOT
 sys.path.insert(0, os.path.join(REPO, "tools"))
 
@@ -653,7 +654,7 @@ def main():
               open(os.path.join(a.out, "classes.json"), "w", encoding="utf-8"), indent=1)
     tot = totals(rows)
     with open(os.path.join(a.out, "summary.txt"), "w", encoding="utf-8") as f:
-        f.write("exits census (tools/exits_census.py), map %s\n" % os.path.basename(a.map))
+        f.write("exits census (tools/exits_census.py), map %s\n" % map_seed.file_name(a.map))
         for k, v in tot.items():
             f.write("%-22s %d\n" % (k, v))
         f.write("\nclass\tcount\tone_way\tsecret\tdrawn today (coarse, top 3)\n")

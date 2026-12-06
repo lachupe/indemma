@@ -1,0 +1,4752 @@
+room mume:4767991
+id 107037
+name Tunnel around a Huge, Gnarled Trunk
+fingerprint a1743851a109
+area the Old Forest Road
+light LIT
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 532 -90 0
+exit south
+  to 106922
+exit up
+  to 107038
+  exitflag CLIMB
+exit down
+  to 107039
+  exitflag CLIMB
+description
+|Snaking around a huge tree the tunnel stretches up and descends below like a
+|narrow endless cave. A small platform to the south is the only blemish in its
+|snake-like quality. Dense and strong, the webs of this area appear to be
+|essentail to the structure. Bugs, leaves and twigs help form the cocoon-like
+|structure, sticky and slightly glistening like an eye holding a deadly secret.
+|
+
+room mume:3730414
+id 107038
+name Webs and Vines
+fingerprint 0e6879d379a3
+area the Old Forest Road
+light LIT
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 532 -89 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 107041
+exit east
+  to 106311
+  exitflag GUARDED
+exit down
+  to 107037
+  exitflag CLIMB
+description
+|Intermingled with the webs are thick strands of vines, woven firmly between webs
+|like a tapestry of the forest and its history. A vast trunk is plainly visible
+|to the north east, partially blocking the view north and providing one side of a
+|slide downwards into the dark. The addition of the vines as part of the
+|structure of the tunnel lends this place an ethereal green glow which continues
+|into the north around the trunk.
+|
+contents
+|Foul webs span across Mirkwood, engulfing the exit east with their complex patterns.
+|
+
+room mume:4134274
+id 107039
+name Dark, Webbed Landing
+fingerprint 21aa663abaad
+area the Old Forest Road
+terrain FOREST
+coord 532 -91 0
+exit west
+  to 107040
+exit up
+  to 107037
+  exitflag CLIMB
+description
+|The long passage from almost vertically above comes to a sudden halt and instead
+|worms in amongst the westerly tree limbs. The platform appears very solid and
+|somehow gives the impression of being close to the ground level of the forest.
+|Debris from the network of tunnels above has collected here in random assorted
+|piles of mess and muck. Nothing moves here, no outside signs of life, no small
+|caterpillar or moth desperately searching for escape, all is silent and
+|breathless.
+|
+
+room mume:4218315
+id 107040
+name Sticky Ledge
+fingerprint 795f28099b56
+area the Old Forest Road
+terrain FOREST
+coord 531 -91 0
+exit east
+  to 107039
+description
+|Stillness reigns here, an eerie harmony of forest and web. There is no movement,
+|even the air itself seems pale and withdrawn, unwilling to bring any disruption
+|to the strange beauty of this harmony. The webs here seem more damp and sticky -
+|perhaps this is a rarely-used section of tunnels. Clutter and debris is
+|scattered here, brought in from the eastern tunnel.
+|
+contents
+|A very large tree branch has been ripped from a tree.
+|
+
+room mume:15475218
+id 107041
+name Abrupt Ending
+fingerprint a1e28e0360f7
+area the Old Forest Road
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 532 -88 0
+exit south
+  to 107038
+description
+|Due to the trunk in the south east, there is very little space here. There are
+|very few signs of wear on the base of the tunnel, and the webs seem infinitely
+|complex and chaotic above. For some reason, the sticky webs here are clean of
+|bugs and leaves.
+|
+
+room mume:10543822
+id 107057
+name Forest below a Ridge
+fingerprint 8d14a471d5e0
+area the Old Forest Road
+light LIT
+sundeath NO_SUNDEATH
+terrain FOREST
+coord 554 -81 0
+exit north
+  to 107515
+exit east
+  to 107058
+description
+|At the bottom of the ridge, the dark forest grows quickly dense and entangled, a
+|mass of dark oaks with tightly-entwined branches forming a solid roof above the
+|ground, shutting out all light. Loose gravel fills the side of the ridge facing
+|this way, making it impossible to ascend to the west from here. To the south a
+|mass of dense, high bushes grow making it impossible to pass that way.
+|
+contents
+|A copper penny lies on the ground.
+|A copper penny lies on the ground.
+|A copper penny lies on the ground.
+|A copper penny lies on the ground.
+|
+
+room mume:5056080
+id 107058
+name A Tall Oak in the Dark Woods
+fingerprint 4527c1b4fff7
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 555 -81 0
+exit north
+  to 107548
+exit west
+  to 107057
+exit up
+  to 107059
+  exitflag CLIMB
+description
+|A huge and tall oak dominates the area, reaching high above the other trees,
+|though how high is impossible to tell due to the thick and entwined crowns of
+|the other trees. The forest seems open enough to the north and west, while to
+|the east and south the trees grow far too close to each other to allow passage
+|through, or even seeing through.
+|
+
+room mume:5229591
+id 107059
+name Inside the Lower Canopy
+fingerprint 1fb96f651b5b
+area the Old Forest Road
+ridable NOT_RIDABLE
+terrain FOREST
+coord 554 -79 0
+exit east
+  to 107060
+exit down
+  to 107058
+  exitflag CLIMB
+description
+|The branches of this old oak are strong and broad, forming a natural landing in
+|the tree. Using the boughs, one can proceed further into the canopy without
+|touching the ground of the forest at all. There are old cobwebs and
+|freshly-woven, oozing spider webs on the boughs, indicating that spiders are
+|living in these trees.
+|
+
+room mume:13012333
+id 107060
+name Grey, Silky Ladders
+fingerprint c4bed8b3e8ba
+area the Old Forest Road
+ridable NOT_RIDABLE
+terrain FOREST
+coord 555 -79 0
+exit west
+  to 107059
+exit up
+  to 107061
+  exitflag CLIMB
+description
+|A delicate, shimmering spider web is hanging in the air next to the blackened
+|trunk of an ancient, giant elm tree. Being finely-woven, the strands of the web
+|seem strong and robust even when the silky threads themselves are quite thin.
+|The strong branches of the elm form bridges to nearby trees, while the swaying
+|spider web can be used as a ladder to proceed upwards, into the canopy.
+|
+contents
+|A forest spider is here crawling around.
+|A forest spider is here crawling around.
+|A small, red-spotted spider lurks here.
+|A small, red-spotted spider lurks here.
+|
+
+room mume:2175070
+id 107061
+name Cobwebbed Tube
+fingerprint 3b0f5236cbbb
+area the Old Forest Road
+light DARK
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 555 -78 0
+exit east
+  to 107062
+exit down
+  to 107060
+  exitflag CLIMB
+description
+|A spiralling, dark tunnel rises steadily in the trees. It has taken its course
+|from the natural shapes of the forest, following supporting boughs and circling
+|around the trunks which, together with grey, sticky spider webs, form the walls
+|of this tunnel. The visibility in this long, twisting passageway is very
+|limited, reaching to the next turn of the tunnel, but never further.
+|
+contents
+|A small, red-spotted spider lurks here.
+|A small, red-spotted spider lurks here.
+|
+
+room mume:9288483
+id 107062
+name Dark, Twisting, Cobwebbed Tunnels
+fingerprint c96edd9a46ce
+area the Old Forest Road
+light DARK
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 556 -78 0
+exit north
+  to 107062
+exit south
+  to 107065
+exit east
+  to 107062
+exit west
+  to 107061
+description
+|There is a myriad of webbed tunnels in this area, forming a maze-like network as
+|they twist to and fro, with passages leading in practically every direction.
+|Sometimes the tunnels cross each other, sometimes they stop abruptly at dead
+|ends where sticky spider webs block further travel.
+|
+contents
+|A black squirrel peers down from the branches of the trees.
+|
+
+room mume:8590588
+id 107065
+name Hanging Webs
+fingerprint 447e871d1b59
+area the Old Forest Road
+ridable NOT_RIDABLE
+terrain FOREST
+coord 556 -79 0
+exit north
+  to 107062
+exit down
+  to 107089
+  exitflag CLIMB
+description
+|This sticky, webbed platform offers a view under the dark canopy. Ancient trees
+|stand like giants in the darkness, their crowns joining together somewhere
+|above, beyond the range of visibility. Platforms of some kind have been
+|constructed on the nearby trees, here and there connected to each other by rope
+|bridges made of thick spider webs. An exceptionally large net-like web hangs
+|close to this platform, descending downwards like a giant curtain.
+|
+
+room mume:16002227
+id 107089
+name Gruesome, Stinking Nest
+fingerprint 7a79e04511f8
+area the Old Forest Road
+ridable NOT_RIDABLE
+terrain FOREST
+coord 558 -87 0
+exit south
+  to 107094
+description
+|Giant, oozing cocoons and a number of slimy, pulsating egg sacks are sitting in
+|a gross mixture of slime, spider silk and rotten vegetation. This sheltered,
+|stinking nest has been completely covered with a wall of entangled spider webs
+|from all sides save to the south, where a dark tunnel leads out of this place.
+|Above, the dark canopy of Mirkwood with its numerous spider webs overlooks the
+|area.
+|
+contents
+|A greenish slime mould is here, smelling badly.
+|
+
+room mume:523642
+id 107094
+name Tunnel inside the Spider Webs
+fingerprint ed98978508c9
+area the Old Forest Road
+light LIT
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 558 -88 0
+exit north
+  to 107089
+exit east
+  to 107107
+exit up
+  to 107120
+  exitflag CLIMB
+description
+|A cylindrical tunnel snakes along inside the canopy. Its sturdy, solid walls
+|consist of an entangled mess of branches, twigs and black vines, everything
+|having been glued together with spider silk and some kind of sticky, grey paste.
+|The tunnel splits, passageways leading towards the north, east and up.
+|
+
+room mume:6783889
+id 107107
+name Dark-grey Tunnels
+fingerprint 7ec4e94ffcb8
+area the Old Forest Road
+light LIT
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 559 -88 0
+mobflag AGGRESSIVE_MOB
+exit south
+  to 107121
+exit west
+  to 107094
+description
+|The tunnel inside the canopy makes a long curve towards the west and south.
+|Travel is hindered by large amounts of trash and stinking filth which cover the
+|floor. Along the way, there are several remains of dead animals, some of them
+|wrapped in rotten cocoons, accompanied by unidentifiable organic tissue splashed
+|on the silky, grey walls.
+|
+contents
+|A greenish slime mould is here, smelling badly.
+|
+
+room mume:4239968
+id 107120
+name Platform above a Wide Chasm
+fingerprint a48098b8c375
+area the Old Forest Road
+ridable NOT_RIDABLE
+terrain FOREST
+coord 557 -88 0
+mobflag AGGRESSIVE_MOB
+exit south
+  to 108045
+exit down
+  to 107094
+  exitflag CLIMB
+description
+|High above the ground and an unknown distance below the tree tops, this small
+|platform is located in the ever-dark canopy of Mirkwood. It is based on a few
+|sturdy branches, with vines, leaves and spider silk as construction material. A
+|tremoring spider web has been woven between the trees, providing an unstable-
+|looking bridge to the south, crossing the area in the air.
+|
+contents
+|Some thick writhing vines whip all around you.
+|
+
+room mume:4745955
+id 107121
+name Above a Leaning Trunk
+fingerprint c7387facbbbc
+area the Old Forest Road
+ridable NOT_RIDABLE
+terrain FOREST
+coord 559 -89 0
+exit north
+  to 107107
+exit down
+  to 107122
+  exitflag CLIMB
+description
+|A small platform has formed on the lower tree branches, offering an unblocked
+|view to the ground. The canopy continues without a break in all directions,
+|forming a black, sheltering roof above the forest floor. Below, a great oak tree
+|has fallen to one side, its crown still stretching up to the canopy, its trunk
+|leaning diagonally against the nearby trees. The trunk itself is broad and
+|gnarled, providing a passageway between the ground and the canopy.
+|
+
+room mume:14165234
+id 107122
+name Dead-end in the Dark Woods
+fingerprint 42e9452d2e9d
+area the Old Forest Road
+light LIT
+sundeath NO_SUNDEATH
+terrain FOREST
+coord 558 -81 0
+exit west
+  to 107123
+exit up
+  to 107121
+  exitflag CLIMB
+description
+|This is a small open area in the forest, almost like a valley. It is surrounded
+|by steep, tree-covered slopes climbing in all directions but the west, where a
+|winding passageway runs deeper into the forest between the tree trunks and
+|hanging vines. One of the gigantic trees has fallen down: its crown still
+|strives towards the canopy, its trunk is leaning at an angle, pointing up, and
+|its clump of roots protrudes from the ground like an accusing arm.
+|
+
+room mume:4295740
+id 107123
+name Dark Woods
+fingerprint bb6bc9f427ac
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 557 -81 0
+exit north
+  to 107124
+exit east
+  to 107122
+description
+|Masses of dark lichens are hanging from the gnarled and bent branches protruding
+|from the wide, dark-grey and black, hulking boles of the twisted trees. They
+|form gloomy curtains in the forest that have to be passed through to travel
+|forward. The visibility is poor, but what one can see indicates that the
+|vine-covered trees are growing too densely in the west and south to allow
+|passage.
+|
+
+room mume:3166390
+id 107124
+name Dark Woods
+fingerprint f688cf61bf0e
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 557 -80 0
+exit north
+  to 111064
+exit south
+  to 107123
+exit east
+  doorname thornbushes
+  to 107125
+  doorflag HIDDEN
+  doorflag DELAYED
+  exitflag DOOR
+description
+|Underneath the thick, continuous canopy that covers the forest and envelops it
+|in perpetual darkness, narrow passageways twist between the hulking, dark boles
+|of the trees. To the west the low-hanging branches are covered with some sort of
+|dark vines, and a large mass of thin but heavily-entwined thorny shrub grows
+|densely in the east.
+|
+
+room mume:12309616
+id 107125
+name Gloomy, Webbed Woods
+fingerprint 9ae505acb011
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 558 -80 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 107126
+exit west
+  doorname thornbushes
+  to 107124
+  doorflag HIDDEN
+  doorflag DELAYED
+  exitflag DOOR
+description
+|Old trees have grown close to each other, their low-hanging, entwined branches
+|reaching downwards, as if trying to grab careless travellers. The trunks are
+|surrounded by black bushes and a mass of heavily-entwined, thorny shrubs that
+|rise from the gloomy ground. Silky spider webs have been woven all around,
+|blocking ways between the trees and creating sticky traps. So dense and wide is
+|the network of spider webs and shrubbery of vegetation that it hinders passage
+|in all directions save to the east.
+|
+contents
+|A huge, horrific spider is prowling here (hidden).
+|A huge, poisonous tarantula extends her legs to you.
+|A huge, poisonous spider is here.
+|A huge, poisonous spider is here.
+|A black spider crawls here, a shiny red spot visible on its belly.
+|A black spider crawls here, a shiny red spot visible on its belly.
+|
+
+room mume:15574728
+id 107126
+name Web-covered, Gloomy Woods
+fingerprint 37a88fcbb161
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 559 -80 0
+exit south
+  to 107127
+exit west
+  to 107125
+description
+|Some huge boulders overgrown with vines and mosses block the way to the north.
+|To the east the boulders are replaced by trees covered in thick grey spider webs
+|but the end result is the same: the way is blocked. A small passageway leads to
+|the south and west from here, guarded by moss and lichen-covered trees which
+|seem to reach inwards over the path.
+|
+contents
+|A huge, poisonous tarantula extends her legs to you.
+|A huge, poisonous spider is here.
+|A huge, poisonous spider is here.
+|A black spider crawls here, a shiny red spot visible on its belly.
+|A black spider crawls here, a shiny red spot visible on its belly.
+|
+
+room mume:6751533
+id 107127
+name Gloomy Woods
+fingerprint 628ea8e508c9
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 559 -81 0
+exit north
+  to 107126
+exit east
+  to 107545
+  exitflag DOOR
+description
+|In the perpetual dusk under the cover of the thick canopy the trees stand firmly
+|in the ground, low shrubs growing all around them and vines hanging from their
+|branches. To the east stands an abandoned-looking cottage. Its weather- beaten
+|grey walls are growing moss and mould and vines hanging from canopy have already
+|entwined themselves with the roof and chimney. To the south and west the forest
+|grows denser and no paths can be found while to the north it continues in the
+|same dusk that shrouds this part of the forest.
+|
+
+room mume:4525878
+id 107132
+name Dark Woods
+fingerprint 58a7a4a03bc6
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 560 -78 0
+exit south
+  to 111061
+exit east
+  to 107161
+description
+|Dark the surrounding trees rise, preventing the sun, the moon and the stars from
+|lighting up the paths. Wide the trees twist and stretch, forcing travellers to
+|pass only where the forest allows it. To the north the ground rises and with it
+|each tree seems to grasp at the opportunity to rise above its brethren, to deny
+|them as much space as it can. The trees on the slope are denser and more twisted
+|around each other than elsewhere.
+|
+contents
+|A large, black butterfly is fluttering about erratically.
+|
+
+room mume:7452769
+id 107161
+name Dark Woods
+fingerprint 83587a0d0235
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 561 -78 0
+exit east
+  to 107162
+  exitflag GUARDED
+exit west
+  to 107132
+exit up
+  to 107163
+description
+|The dark trees keep up their everlasting struggle with each other for what space
+|still remains between them. To the south this battle has temporarily ceased: an
+|unusually wide and gnarled oak rules the area, with no more space left for
+|anything else. The forest allows travel to the west and east, and to the north
+|where it climbs slowly upwards, although remaining as dark and twisted as
+|everywhere else.
+|
+
+room mume:4405902
+id 107162
+name Dark Woods
+fingerprint 80015e6d2172
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 562 -78 0
+exit south
+  to 107167
+exit west
+  to 107161
+  exitflag GUARDED
+description
+|Dark, lichen-covered trees stand tall and silent, their boughs and crowns
+|integrated into the seemingly endless canopy that covers Mirkwood. Great spider
+|webs have been woven all around, making riding impossible and forcing travellers
+|to move with caution to avoid getting stuck in the sticky traps. Narrow and
+|forever-twisting routes lead to the west and south in this inhospitable forest,
+|while dense vegetation blocks all other directions.
+|
+contents
+|A large, black butterfly is fluttering about erratically.
+|
+
+room mume:1034390
+id 107163
+name Rise in a Black Forest
+fingerprint cfe62579e895
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 561 -77 0
+exit east
+  to 107524
+exit down
+  to 107161
+description
+|The ground slopes upwards to form a large, tree-covered rise in the forest. The
+|ever-present canopy and entwined branches of the dark and gnarled trees keep the
+|area shadowy, providing no more visibility than elsewhere in the forest. The
+|slopes to the west and north are too steep and entangled to be travelled, but
+|one can continue on to the east or the south.
+|
+
+room mume:6469836
+id 107167
+name Dark Woods
+fingerprint f80c4ce42b3e
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 562 -79 0
+exit north
+  to 107162
+  exitflag RANDOM
+exit south
+  to 107189
+  exitflag RANDOM
+exit west
+  to 107170
+  exitflag RANDOM
+description
+|The ground is covered in roots and strange black weeds. Old, angry-looking trees
+|twist around each other in their eternal struggle to reach higher and higher.
+|There are only narrow passageways between the pointed boughs and sharp vines
+|available for anyone or anything to pass deeper into the confusing forest, or to
+|search for an exit to less tangled parts of Mirkwood.
+|
+
+room mume:9769510
+id 107170
+name Circle of Dark Oaks
+fingerprint 2f5da7ed1d15
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 561 -79 0
+exit east
+  to 107167
+description
+|Surrounding this hidden glade is a large circle of huge, twisted and bent oaks,
+|which leave only a small opening to the east. The oaks seem to be reaching
+|inwards, towards the centre of the circle, as if to claim something they want
+|but can not reach. The centre of the circle bears an aura of calmness and
+|serenity that is not present in the surrounding woods.
+|
+contents
+|A shimmering glow is here, emitting pale, green, light.
+|A large, black butterfly is fluttering about erratically.
+|
+
+room mume:3061488
+id 107189
+name Dark Woods
+fingerprint 76ec1034218a
+area the Old Forest Road
+light LIT
+sundeath NO_SUNDEATH
+terrain FOREST
+coord 562 -80 0
+exit north
+  to 107167
+exit south
+  to 109100
+description
+|The black and dark-grey boles of the ever-bending and twisting woods close in,
+|shadowing the shrub-covered ground and limiting visibility. A skeleton is lying
+|against a huge trunk, its pale bones contrasting with the deep, dark colours of
+|the surrounding forest. To the south the forest opens up into a glade, while to
+|the north one could continue travelling deeper into the forest.
+|
+contents
+|A skeleton of some humanoid lies in the dust.
+|
+
+room mume:11214710
+id 107209
+name Gloomy Forest
+fingerprint d17aa714693a
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 561 -83 0
+exit north
+  to 106207
+exit east
+  to 108677
+exit west
+  to 107210
+description
+|Beech trees grow in abundance in this area, their long branches reaching upwards
+|and blending in to the canopy. Dense undergrowth, composed of thick ivy, shrubs
+|and thorn bushes, covers the ground. However, to the north the dense vegetation
+|clears slightly, giving a view of a road that snakes through the oppressive
+|forest. To the east and west the forest seems as dark and dreary as ever.
+|
+
+room mume:7877443
+id 107210
+name Gloomy Forest
+fingerprint fc44e5bb4942
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 560 -83 0
+exit south
+  to 107211
+exit east
+  to 107209
+description
+|Huge oaks with thick overarching branches grow in this area of the forest. The
+|soil is dark and gnarled roots twist on the ground. The vegetation is dense,
+|especially to the north and west making it impossible to continue travel in
+|those directions. The faint rustling of leaves can be heard occasionally, like
+|small creatures moving amidst the dense vegetation.
+|
+
+room mume:660332
+id 107211
+name Gloomy Forest
+fingerprint ddc78d9117c8
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 560 -84 0
+exit north
+  to 107210
+exit south
+  to 107212
+exit east
+  to 107213
+description
+|Tightly-growing, shadowy trees result in an intact canopy that does not expose
+|the ground to the sky above. Low branches and shrubs are covered in dark lichens
+|and bracket fungi. The trees are covered in spider webs and spider nests, their
+|small inhabitants patiently waiting for prey to become ensnared. There is a
+|faint trail running to the east and south that shows evidence of regular use.
+|
+
+room mume:7644829
+id 107212
+name Gloomy Forest
+fingerprint 138677b67ce9
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 560 -85 0
+exit north
+  to 107211
+exit west
+  doorname webbedtrunk
+  to 109364
+  doorflag HIDDEN
+  exitflag DOOR
+exit up
+  to 108050
+  exitflag CLIMB
+description
+|A faint smell of decomposition pervades the area. A gloomy, oppressive silence
+|hangs here underneath the forest canopy. Spider webs can be seen covering the
+|high and low branches of the trees, mingled with the dark lichens that are
+|abundant in this part of the forest. Trampled vegetation to the north suggests
+|the passing of creatures on a regular basis.
+|
+
+room mume:5119876
+id 107213
+name Hidden Courtyard
+fingerprint dc7028088f19
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 561 -88 0
+exit north
+  to 107217
+  exitflag DOOR
+exit east
+  to 107214
+  exitflag DOOR
+exit west
+  to 107211
+description
+|Some ancient trees were cut down around the area, forming a round clearing in
+|the forest. A small shelter stands here, two entrances to the building being
+|visible. Leftovers and carcasses littering the ground attest to the lack of
+|cleanlinesss on part of the inhabitants. Dense vegetation prevents passage to
+|the south. To the west a faint trail, a result of the somewhat frequent passing
+|of creatures in that direction, is barely discernible.
+|
+contents
+|A skull is here, spiked to the end of a pole.
+|
+
+room mume:2502048
+id 107214
+name Crude Kitchen
+fingerprint 8162e36a714f
+area the Old Forest Road
+light DARK
+terrain INDOORS
+coord 562 -88 0
+loadflag FOOD
+mobflag AGGRESSIVE_MOB
+exit north
+  to 107216
+  exitflag DOOR
+exit west
+  to 107213
+  exitflag DOOR
+exit down
+  to 107215
+description
+|This unclean, filthy, and stinking room serves as a place to prepare meals:
+|there is a blood-stained table, a blackened fire pit, and a rather large, and
+|very dirty, pot to cook meat in. The floor is covered with half-rotten bones and
+|other litter, the origin of which is not clear. The crude albeit sturdy walls
+|are made of logs and clay. The only properly-made thing in this pigsty is the
+|door: made of heavy material and equipped with an iron lock, it seems capable of
+|keeping unwanted visitors out.
+|
+contents
+|A small piece of raw meat is on the ground.
+|A small oaken table has been set here.
+|On the table, there are a casserole and two small pieces of raw meat.
+|A large, dusty alcove sits in a wall, smelling of soot.
+|
+
+room mume:2434437
+id 107215
+name Rough Tunnel
+fingerprint 5b5013c242d0
+area the Old Forest Road
+light DARK
+terrain TUNNEL
+coord 562 -89 0
+exit east
+  to 107218
+exit up
+  to 107214
+description
+|A rudimentary-looking tunnel runs under the ground. The floor is well-trampled,
+|its clay surface being smoothed and packed down over time so that it is now hard
+|as rock, and there is neither litter nor loose gravel on it. At the western end
+|of the tunnel steep stairs, made of logs and a few bigger rocks, lead to the
+|upper floor, and to the east the passageway continues deeper into the earth. The
+|ceiling is relatively high, and shows signs of erosion.
+|
+
+room mume:9084336
+id 107216
+name Barracks
+fingerprint 738e5aa9131b
+area the Old Forest Road
+light DARK
+terrain INDOORS
+coord 562 -87 0
+mobflag AGGRESSIVE_MOB
+exit south
+  to 107214
+  exitflag DOOR
+exit west
+  to 107217
+description
+|The walls of this room are made mostly of branches, dirt and rocks. The flimsy
+|ceiling, providing some protection from the elements, seems to be designed
+|mostly with the intent of providing shade rather than keeping out any kind of
+|precipitation. Some blankets, filthy and covered with twigs and leaves, can be
+|seen scattered across the room. An acrid smell permeates the room, betraying the
+|lack of cleanliness of its inhabitants.
+|
+contents
+|The corpse of a slender orkish archer is lying here.
+|The corpse of a robust orc is lying here.
+|The corpse of a robust orc is lying here.
+|The corpse of a battle-hardened orc is lying here.
+|A sturdy peg for hanging armour from is on the wall.
+|
+
+room mume:16398850
+id 107217
+name Dirty Guardroom
+fingerprint fbf337d42e0a
+area the Old Forest Road
+light DARK
+terrain INDOORS
+coord 561 -87 0
+exit south
+  to 107213
+  exitflag DOOR
+exit east
+  to 107216
+description
+|Inside, the shelter is dark and crude, with little care taken to keep the place
+|clean. The walls, made mostly of thick trunks, branches and rocks seem to be
+|barely held together by an occasional application of thick, dark mud. The
+|remains of a small fire can be seen in the centre of the room. Scattered on the
+|floor are the remains of past meals, being finished off by small scavenging
+|insects and rodents.
+|
+contents
+|The corpse of a slender orkish archer is lying here.
+|
+
+room mume:5542032
+id 107218
+name Junction in a Rough Tunnel
+fingerprint 90d0fa0e8a65
+area the Old Forest Road
+light DARK
+terrain TUNNEL
+coord 563 -89 0
+exit south
+  to 107220
+exit east
+  to 107219
+exit west
+  to 107215
+description
+|The tunnel has been constructed with rough efficiency. The marks left by picks,
+|hammers and shovels are still visible on the clay walls, and only occasionally
+|have the builders had time and motivation to erect poles supporting the ceiling.
+|The tunnel splits up to the west, east and south.
+|
+
+room mume:15275839
+id 107219
+name Dirty Pantry
+fingerprint 1cb3ef85e069
+area the Old Forest Road
+light DARK
+terrain TUNNEL
+coord 564 -89 0
+loadflag FOOD
+exit west
+  to 107218
+description
+|Carelessly-assembled, crude shelves line the walls of this small, damp room.
+|There are some containers, lumps of meat and miscellaneous small items on
+|shelves. The ceiling is upheld by several rough pillars of wood, into which pegs
+|have been hammered so that items can be hung from them. The stench of mould and
+|rotten meat hangs in the air.
+|
+contents
+|A beer barrel has been left here.
+|A rotten corpse is hanging here.
+|A wooden cupboard stands here.
+|
+
+room mume:8197412
+id 107220
+name Rough Passage
+fingerprint e16d9368d366
+area the Old Forest Road
+light DARK
+terrain TUNNEL
+coord 563 -90 0
+exit north
+  to 107218
+exit south
+  to 107222
+  exitflag DOOR
+exit west
+  to 107221
+description
+|This roughly-built passage runs in a north to south direction inside the earth.
+|The walls and the ceiling have been reinforced with occasional logs, otherwise
+|the the walls consist only of hard, dark clay. The floor is smooth, as though
+|there were regular travel back and forth. To the north, the tunnel leads to a
+|junction. There is some kind of separate room to the west. To the south, the
+|tunnel ends at a sturdy wooden door.
+|
+contents
+|The corpse of a great rat is lying here.
+|The corpse of a large bat is lying here.
+|A large bat is here, hanging in the darkness (hidden).
+|
+
+room mume:11523554
+id 107221
+name Storage Chamber
+fingerprint 4a115f40be6d
+area the Old Forest Road
+light DARK
+terrain TUNNEL
+coord 562 -90 0
+loadflag ARMOUR
+exit east
+  to 107220
+description
+|This is a small room with arched ceiling and walls constructed of crude bricks.
+|It is being used as a storage room, and is filled with miscellaneous items such
+|as crates and barrels. Alas, the moisture and rot have taken their toll, and
+|old, decayed junk is mostly all that remains. A thick layer of dust covers the
+|floor and all other surfaces.
+|
+contents
+|A sturdy crate made of nailed wooden planks sits on the floor.
+|Several shards of broken glass lie scattered about the ground.
+|Little parts of a broken weapon are lying on the ground.
+|
+note
+|oil
+|
+
+room mume:5780464
+id 107222
+name Inner Quarters
+fingerprint c43c4b0ff415
+area the Old Forest Road
+light DARK
+terrain TUNNEL
+coord 563 -91 0
+loadflag ARMOUR
+mobflag AGGRESSIVE_MOB
+exit north
+  to 107220
+  exitflag DOOR
+exit south
+  doorname tapestry
+  to 107223
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|This room is a strange mixture of pompous decoration and filthiness. It seems to
+|be some sort of command post. In the middle of the room stands a desk, with some
+|maps and other small equipment on it. There is an empty space around the table,
+|and the other furniture - a weapon rack, bed and cabinet - stands against the
+|walls around the room. The walls are covered with colourful tapestries whose
+|colours are very different from each other, and many of them are dirty and
+|stained. A huge, rotten spider's head has been nailed to one wall.
+|
+contents
+|The corpse of a bald orc is lying here.
+|A weapons rack stands against the wall.
+|In the rack are a dark broadsword, a large wooden wall shield, a sturdy chain mail hauberk and a sturdy pair of chain mail leggings.
+|A small oaken table has been set here.
+|On the table, there is a map of Ingrove.
+|
+
+room mm:107223
+id 107223
+name Escape Passage
+fingerprint 3f9785bf27d4
+light DARK
+terrain TUNNEL
+coord 563 -92 0
+exit north
+  to 107222
+  exitflag DOOR
+exit up
+  to 107224
+  exitflag DOOR
+description
+|A skilfully camouflaged tunnel has been dug under the surface of Mirkwood. The
+|exit leading upwards is hidden under a fallen trunk and giant, black ferns, and
+|the other end of this small passageway ends at an underground door to the north.
+|Next to the door is a small peephole in the wall. The other walls and the floor
+|of the tunnel are made of the soil itself.
+|
+
+room mume:6771167
+id 107224
+name Gloomy Forest
+fingerprint fb2cc2a300d7
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 561 -85 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 107225
+exit down
+  doorname fallentrunk
+  to 107223
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|The branches of dark and gloomy trees hang overhead under a shadowy canopy.
+|Gigantic, gnarled tree trunks and dense undergrowth prevent passage in any
+|direction save to the east. Large fungi grow here among decomposing branches and
+|logs, surrounded by a dense, continuous mat of black ferns.
+|
+contents
+|The remains of a swarm of hornets lie here.
+|The remains of a swarm of hornets lie here.
+|The remains of a swarm of hornets lie here.
+|The remains of a shady patch of ferns lie here in a heap of rotting compost.
+|A fallen tree lies on the ground, its clump of roots pointing upwards.
+|
+
+room mume:5704959
+id 107225
+name Gloomy Forest
+fingerprint 6fa82085bea5
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 562 -85 0
+exit north
+  to 107226
+exit west
+  to 107224
+description
+|This part of the dark forest contains a large number of oaks and beeches.
+|Mushrooms grow in clusters between the beeches, taking full advantage of the
+|humid environment that hastens the decomposition of the abundant leaf litter in
+|the area. To the south the foreboding shadows of Mirkwood grow darker with
+|dense, thorn-covered underbrush making passage all but impossible.
+|
+
+room mume:11437275
+id 107226
+name Gloomy Forest
+fingerprint 014c25df38ef
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 562 -84 0
+exit north
+  to 108677
+  exitflag GUARDED
+exit south
+  to 107225
+exit east
+  to 107227
+description
+|Gigantic branches, devoid of leaves, reach down from the canopy. Huge trunks,
+|covered in lichens and black shelf fungi, grow cluttered to the west, leaving no
+|space for passage. The forest floor is uneven at best with many roots having
+|grown through the tree litter that covers the ground. Among the decomposing
+|trees, button fungi of different kinds thrive.
+|
+
+room mume:15573138
+id 107227
+name Blackened Forest
+fingerprint d962e85e7757
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 563 -84 0
+exit south
+  doorname bush
+  to 107229
+  doorflag HIDDEN
+  exitflag DOOR
+exit east
+  to 107228
+description
+|The forest here is as black as night. Trees are densely packed within this area.
+|The forest floor is completely void of all plant life; small animal tracks can
+|be seen on the soft, moist ground. The trees in this area are twisted together
+|in a manner that makes a disorienting view. The black trees look the same all
+|around, making it even more difficult to find a way through. In all directions
+|an entangled mass of branches and roots is visible, and seemingly prevents going
+|anywhere save to the east.
+|
+
+room mume:1206592
+id 107228
+name Perilous Depths
+fingerprint 4b9f7edee1b8
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 564 -84 0
+exit south
+  to 107230
+exit east
+  doorname shrubbery
+  to 106276
+  doorflag HIDDEN
+  exitflag DOOR
+exit west
+  to 107227
+description
+|The forest remains dark, and the ground lacks any form of life outside of the
+|annelids and insects which swarm over most of the forest floor. The stench of
+|wet dirt and decaying leaves is heavily present in the air. Above the forest
+|floor giant trees block out the sun, while large vines and roots protrude from
+|it, making passage through this dark terrain very dangerous.
+|
+contents
+|An ancient fungus smothers the boulders.
+|
+
+room mume:9918198
+id 107229
+name Forest Floor
+fingerprint f40991d2164f
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 563 -85 0
+exit north
+  to 107227
+  exitflag DOOR
+description
+|Several big, thick trees stand close to each other. Their rough, hardened grey
+|bark seems old and makes the trees look almost invulnerable. Leaves and twigs
+|lie scattered on the ground. The trees have thick branches just a few feet above
+|the forest floor making the travelling hard. A large nest can be seen far up in
+|one of the trees and the branches around it is so dense the sky cannot be seen.
+|
+contents
+|An ancient fungus smothers the boulders.
+|
+
+room mume:4311907
+id 107230
+name Deep in the Forest
+fingerprint b70e6733d60f
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 564 -85 0
+exit north
+  to 107228
+exit east
+  to 107231
+exit west
+  to 107229
+exit up
+  doorname branch
+  to 107233
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|The branches overhead make this area very dark. Strands of moss hang from above,
+|nearly touching the ground. To the south, two especially large trees stand next
+|to each other, their branches crossing each other regularly and forming a
+|natural ladder. The ground is covered in a thick black mud, which smells of
+|herbs.
+|
+
+room mume:3020706
+id 107231
+name Corner of Mirkwood
+fingerprint e696eaa33a39
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 565 -85 0
+exit south
+  doorname hive
+  to 107232
+  doorflag HIDDEN
+  exitflag DOOR
+exit west
+  to 107230
+description
+|Red-barked trees dominate the forest in all directions except west. A purple
+|lichen grows on the south-facing trunks. The air has a acrid, salty smell to it.
+|The ground is quite dry here, with dry brown underbrush and loose leaves that
+|stir in the wind. An occasional faint humming noise comes from the southeast
+|corner.
+|
+
+room mm:107232
+id 107232
+name Inside the Hive
+fingerprint f2b8358e5f23
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 565 -86 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 107231
+  exitflag DOOR
+description
+|This is a small chamber, covered with a waxy substance on the walls in a
+|hexagonal pattern. A large buzzing noise seems to come from everywhere at once.
+|The floor is sticky and slopes towards the north. Something sticky drips from
+|the ceiling. Sunlight reaching the room makes it glow a dull amber colour.
+|
+contents
+|A three-foot-long queen bee is here, buzzing agitatedly.
+|A drone bee flies around here, angrily buzzing.
+|A drone bee flies around here, angrily buzzing.
+|A drone bee flies around here, angrily buzzing.
+|
+
+room mm:107233
+id 107233
+name On the Dark Branches
+fingerprint 9d95194c331d
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 564 -86 0
+exit down
+  to 107230
+  exitflag DOOR
+description
+|Up here in towards the top edge of the canopy, some new leaves grow upon the
+|black twisted branches. Three large branches come together here, forming a
+|natural platform that seems fairly safe to stand on. On the the black and brown
+|bark you can see insects crawling. A rare sight opens up above, at places one
+|can see the sky between the uppermost branches. The air up here is fresh.
+|
+contents
+|A black raven flies in the sky searching for flesh to prey upon.
+|A black raven flies in the sky searching for flesh to prey upon.
+|A black raven flies in the sky searching for flesh to prey upon.
+|
+
+room mume:6673827
+id 107235
+name Misty Woodland
+fingerprint f994a6cf05bc
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 568 -81 0
+exit east
+  to 106715
+  exitflag RANDOM
+exit west
+  doorname trunk
+  to 107236
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|A dark misty woodland continues uninterupted in all directions. Tall slender
+|trees of various kinds stand side by side, their trunks forming a continuous
+|wall of dark wood, their crowns creating an intact canopy above. Black oaks with
+|twisted, old branches seem to grasp at anything passing through here while dead,
+|dried-out birch trees stand still with their old branches looking like pointing
+|fingers. Leaves of different sizes and colours cover the ground and make a
+|crunching sound when walked upon.
+|
+contents
+|A rock lizard is here, motionless as it observes you.
+|
+
+room mume:5056315
+id 107236
+name Huge, Rotten Trunk
+fingerprint ba919e134d6c
+area the Old Forest Road
+light LIT
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 567 -81 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 107237
+  exitflag DOOR
+exit east
+  to 107235
+  exitflag DOOR
+exit west
+  to 107238
+  exitflag DOOR
+description
+|Inside the hollow, rotten trunk of this giant, fallen tree the wood has become
+|spongy and wet. The trunk forms an unusual passageway where a multitude of
+|mosses and fungi grows on the bottom, and worms and centipedes squirm in the
+|decaying wood. The trunk has partially collapsed in places, leaving small cracks
+|and holes in the ceiling and sides.
+|
+contents
+|The remains of a black fungus lie here in a heap of rotting compost.
+|A huge black fungus is here, exuding a foul stench.
+|
+
+room mume:9078098
+id 107237
+name Winding Animal Trails
+fingerprint 992f7f4388c9
+area the Old Forest Road
+light LIT
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain FOREST
+coord 567 -80 0
+exit north
+  to 107251
+exit south
+  doorname treetop
+  to 107236
+  doorflag HIDDEN
+  exitflag DOOR
+exit east
+  to 107252
+exit west
+  to 107280
+  exitflag CLIMB
+description
+|Small animal trails wind their way through the forest. The trails are narrow and
+|light, and disappear here and there. Prints in the shape of boots are visible as
+|well, hinting that these trails are used by more than the occasional forest
+|animal. The footprints continue deeper into the forest to the north. While the
+|forest to the south is too dense for travel, a small hole can be seen in this
+|direction. It appears to be the exit from a massive fallen tree which is barely
+|noticeable due to the dark forest landscape. To the west the passage is wide
+|enough to be able to squeeze through.
+|
+contents
+|The corpse of a dark wisent is lying here.
+|
+
+room mume:2783844
+id 107238
+name Meadow along the Road
+fingerprint 67b466a3306d
+area the Old Forest Road
+light LIT
+sundeath SUNDEATH
+terrain FIELD
+coord 566 -81 0
+loadflag WHITE_WORD
+exit north
+  to 107280
+exit south
+  to 106224
+exit east
+  doorname trunk
+  to 107236
+  doorflag HIDDEN
+  exitflag DOOR
+exit west
+  to 107282
+description
+|The small hill is covered with grass in various colours such as green, red brown
+|and almost grey. Thick branches and underbrush obscure the way to the north, and
+|a dank smell and dampness seem to flow out of the forest from that direction. To
+|the east, at the very edge of the forest stands an especially large tree, rotten
+|pieces of bark sitting at its trunk.
+|
+
+room mume:2612164
+id 107251
+name A Dense Forest
+fingerprint 03b286c49b04
+area the Old Forest Road
+light LIT
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain FOREST
+coord 567 -79 0
+exit south
+  to 107237
+exit west
+  to 107254
+description
+|The only traversable routes through this dense part of Mirkwood are to the south
+|and west. The ground is slightly spongy, and a humid and chilly air flows in
+|from the north. Many of the thick vines hanging from the oak trees, that would
+|normally obstruct movement, have been cut off.
+|
+contents
+|A large, black butterfly is fluttering about erratically.
+|
+
+room mume:7749139
+id 107252
+name Wooded Game Trail
+fingerprint 34ba8c38e4e6
+area the Old Forest Road
+light LIT
+sundeath NO_SUNDEATH
+terrain FOREST
+coord 568 -80 0
+exit north
+  to 107253
+exit west
+  to 107237
+description
+|The feet of many small woodland animals have left their prints on this piece of
+|land. The trail weaves in and out of the dark trees, but appears to head north.
+|To the east, Mirkwood shows its true structure. Masses of thick vegetation block
+|any chance of travel there.
+|
+contents
+|The corpse of a dark wisent is lying here.
+|
+
+room mume:2272189
+id 107253
+name The Dissipating Game Trail
+fingerprint 7066a844ef10
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 568 -79 0
+exit north
+  to 107258
+exit south
+  to 107252
+exit east
+  to 107257
+description
+|It is hard to be sure, not only because of the thickness of the forest, but also
+|because of the rapid growth of all the small plants and fungi on the forest
+|floor; yet it would appear that some kind of a trail leads east, toward the more
+|dense regions of Mirkwood.
+|
+contents
+|A black moth flutters around.
+|
+
+room mume:8607075
+id 107254
+name Dense Bushes
+fingerprint 4537f9f1d980
+area the Old Forest Road
+light LIT
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain FOREST
+coord 566 -79 0
+exit north
+  to 107255
+exit east
+  to 107251
+description
+|Single footprints are visible here and there, converging onto a small path, and
+|continuing deeper into the dark woods to the north. Occasional sounds can be
+|heard from the forest gloom beyond the trees. Dense bushes make travel to the
+|south and west impossible. Pieces of bark and old dried twigs covers most of the
+|forest floor.
+|
+contents
+|A brawny wisent is slowly striding through the vegetation.
+|A young wisent is here, staying close to rest of the herd.
+|
+
+room mume:3763358
+id 107255
+name A Strange Rock
+fingerprint ca19cec7e5ea
+area the Old Forest Road
+light LIT
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain FOREST
+coord 566 -78 0
+exit south
+  to 107254
+exit west
+  to 107256
+description
+|An old overgrown path runs through the area, coming from the south. It ends at a
+|large rock, where twigs and moss cover it, making it impossible to keep
+|following. The rock which was most likely placed here as a small navigational
+|landmark has a roughly triangular shape, and the sharpest corner points to the
+|west. In that direction the forest appears to open up a little bit.
+|
+contents
+|A squirrel scampers around here, looking for nuts from the trees.
+|
+
+room mume:10195470
+id 107256
+name Deserted Orc Camp
+fingerprint bd11e0873214
+area the Old Forest Road
+light LIT
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain FOREST
+coord 565 -78 0
+loadflag ARMOUR
+exit north
+  doorname bloodymoss
+  to 111044
+  doorflag HIDDEN
+  exitflag DOOR
+  exitflag NO_MATCH
+exit east
+  to 107255
+exit unknown
+  to 107256
+description
+|This is the site of a small fortified outpost. Logs, branches and vines were
+|used to build obstructions and simple fortified walls among the trees. The crude
+|construction style suggests that this camp was built and inhabited by orcs. Some
+|scattered equipment lying on the ground look like they were dropped in a hurry.
+|Several strange marks cover the camp ground. Partly between the vines and one of
+|the walls is a big strong spider web, recently built; a couple of big raven
+|feathers are stuck in the web.
+|
+contents
+|A crude-looking bag, smelling of rotting stuff, has been left here.
+|A sturdy chain mail hauberk is on the ground.
+|A seasoned orkish scout is keeping an eye out for any intruders.
+|
+
+room mume:7658588
+id 107257
+name Dense Forest of Mirkwood
+fingerprint 35dd5fa5cb7c
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 569 -79 0
+exit south
+  to 107259
+exit east
+  to 107261
+exit west
+  to 107253
+description
+|The trees of the forest are now far more dominant. Massive firs and oaks grow in
+|abundance here, their crowns allowing no sunlight through to the ground. The
+|lack of sun has made the vegetation of the forest floor minimal, which makes
+|identifying and following the narrow path easy. To the north a wall of trees
+|prevents any travel in this direction.
+|
+
+room mume:5061004
+id 107258
+name Edge of the Marsh
+fingerprint e18adefa4dc4
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 568 -78 0
+exit north
+  to 107337
+exit south
+  to 107253
+description
+|The forest has given way to a vast bog. The ground is completely saturated with
+|water, making travelling very tiresome and extremely dangerous. The air is full
+|of sounds, as though to compensate for the void left by the sudden absence of
+|living trees: Only dead, tall trees tower up like pillars from the otherwise
+|quite clear marsh. The sounds join into a deceptively soothing melody, so
+|powerful that only the most focused traveller can resist its power and avoid
+|being luring into the marshy depths. To the east an impenetrable wall of
+|vegetation completely blocks any possibility of travel. To the north the
+|marshland appears to continue.
+|
+
+room mume:13943692
+id 107259
+name Withering Forest
+fingerprint 1c4b9d7e08d5
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 569 -80 0
+exit north
+  to 107257
+exit south
+  to 107315
+exit east
+  to 107260
+description
+|The trees in this area have thinned out dramatically. What trees there are have
+|a dull, grey appearance which could be due to the lack of those mosses and fungi
+|which cover the trees to the north-east. Many have dying branches, completely
+|devoid of leaves. Towards the south the same theme of decay appears to go on for
+|miles. The forest has become filled with other plant life, ranging from ferns
+|and grasses to, in some spots, swathes of flowers and patches of berry bushes.
+|To the north and east the forest begins to come alive again, the trees showing
+|leaves and having a characteristic black bark.
+|
+contents
+|A dense patch of dark ferns grows in the shade.
+|A strong wisent snorts and shakes his horns in the underbrush.
+|
+
+room mume:1648231
+id 107260
+name Deep Forest Prominence
+fingerprint a15e2541cf4b
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 570 -80 0
+exit north
+  to 107261
+exit south
+  doorname trunk
+  to 107265
+  doorflag HIDDEN
+  exitflag DOOR
+exit east
+  to 107266
+exit west
+  to 107259
+description
+|The increase in elevation is rapid as the ground slopes heavily down to the
+|east. The forest floor is littered by roots and vines of various sizes. The
+|tall, ancient trees reach high into the sky and are so numerous that sunlight is
+|nearly completely blocked out. The almost total absence of light prevents small
+|vegetation from growing here. To the west, the forest appears to open up, while
+|to the north it becomes far more dense.
+|
+contents
+|A black moth flutters around.
+|
+
+room mume:8525524
+id 107261
+name Inner Depths of Mirkwood
+fingerprint d61c17ccae63
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 570 -79 0
+exit north
+  to 107262
+  exitflag DOOR
+exit south
+  to 107260
+exit west
+  to 107257
+description
+|Here, it seems as though the very earth and sky have succumbed to Mirkwood.
+|Looking up yields not a glimpse of anything beyond the branches which form an
+|entangled mass forty feet above the ground. On the forest floor, the ferns and
+|grasses twist and contort together, competing for every scare ray of sunlight.
+|
+
+room mume:14731371
+id 107262
+name Abandoned Elven Encampment
+fingerprint 909c32f03d27
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 570 -78 0
+exit south
+  to 107261
+  exitflag DOOR
+exit west
+  to 107263
+  exitflag DOOR
+description
+|One look at the razed remanants of the decorated flets tells you that wood elves
+|once resided here. In the middle of the encampment the trees were cleared,
+|allowing the sun's warm beams to shine down unimpeded. There, a garden was
+|planted; its flowers are now long dead and the soil is ridden with weeds. To the
+|west a massive oak door is set into the trunk of an ancient oak tree. No doubt,
+|the presence of Sauron has forced the inhabitants of this old elven place to
+|flee.
+|
+
+room mume:11261832
+id 107263
+name Inside an Oak
+fingerprint 6ebc5b1bc12d
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 569 -78 0
+exit east
+  to 107262
+  exitflag DOOR
+exit up
+  to 107264
+description
+|The base of this ancient oak has been hollowed to form an escape shelter if the
+|need for one ever arises. The base of the tree has a circumference of twenty
+|feet. Inside this massive room there is little light, since the trunk is void of
+|any openings except for the oak door which serves as the entrance to this wooden
+|room. Along the north-western side of the room an intricate and elegant spiral
+|staircase travels up the sides of the trunk.
+|
+
+room mume:332649
+id 107264
+name Tree-top Vantage
+fingerprint e16297047091
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 569 -73 0
+loadflag TOWER
+exit west
+  to 107258
+  exitflag CLIMB
+exit down
+  to 107263
+description
+|This wooden room is located approximately fifteen feet above the ground deep
+|inside of an old oak tree. The trunk of the tree has several holes around the
+|circumference of the tree. At this altitude one can easily peer through these
+|holes, making this room into a tree-top vantage point with views of the nearby
+|surroundings. To the west, a large hole has been made in the trunk of the oak.
+|
+contents
+|A black moth flutters around.
+|
+
+room mume:4695532
+id 107265
+name The Cave-like Bower
+fingerprint a1b9dee1b296
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 570 -81 0
+exit north
+  to 107260
+  exitflag DOOR
+description
+|This dark bower deep within the forest looks amazingly like a cave, a strange
+|cave where the surfaces are of living wood, not stone; for the roof and walls of
+|this gloomy cavern-like arbour are formed by the branches of the trees, all
+|twisted densely together.
+|
+
+room mume:8912224
+id 107266
+name Menacing Forest
+fingerprint a4bda5fb9bec
+area the Old Forest Road
+light DARK
+ridable RIDABLE
+terrain FOREST
+coord 571 -80 0
+exit south
+  to 107314
+exit east
+  to 107267
+exit west
+  to 107260
+description
+|Here the forest is composed primarily of tall ancient beech trees, though there
+|are also some oaks. The bark of these trees is dark as night, and some have rub
+|marks, betraying the presence of large animals. The trees are distorted and
+|twisted, their branches weaving together to form a canopy which allows barely
+|any sunlight through. To the east the forest appears to thin out and allow for
+|easier and a quicker pace.
+|
+contents
+|A large, black butterfly is fluttering about erratically.
+|
+
+room mume:16527257
+id 107267
+name Edge of the Clearing
+fingerprint f63d052782e6
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 572 -80 0
+loadflag ATTENTION
+exit north
+  to 107268
+  exitflag DOOR
+  exitflag NO_MATCH
+exit west
+  to 107266
+description
+|The edge of this clearing is beginning to look more and more like the forested
+|area which surrounds it. Trees are now becoming numerous and have begun to grow
+|close together. While it is still easy to travel through, it has become more of
+|a challenge. To the west the forest turns as dark as night. To the south the
+|depths of Mirkwood are visible. Tall pines stand out above the tree line.
+|
+
+room mume:6617990
+id 107268
+name Secret Clearing
+fingerprint ae08cb8af20c
+area the Old Forest Road
+sundeath SUNDEATH
+terrain FOREST
+coord 572 -79 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 107269
+exit south
+  to 107267
+  exitflag DOOR
+  exitflag NO_MATCH
+exit west
+  to 107271
+description
+|This clearing is well hidden by the maze of twisted and contorted trees which
+|lies to the north. The trees have separated enough to make crossing this area
+|easy. To the south the vegetation becomes denser, with bushes growing thickly
+|there.
+|
+
+room mume:8124535
+id 107269
+name The Twisted Trees
+fingerprint c7ffddd64afe
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 572 -78 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 107272
+exit south
+  to 107268
+exit west
+  to 107270
+  exitflag DAMAGE
+description
+|This is a strange part of the forest. Rather than growing tall, reaching up to
+|the sky, the trees, both large and small, have instead twisted around each
+|other. It is often difficult to see where one tree begins and another ends.
+|Travel here is very hard. There is no path at all and it would be very easy to
+|loose one's bearings and stray ever deeper into this entangled, malicious-
+|looking wood.
+|
+contents
+|An iron-grey wolf stands here, grizzled from countless hunts.
+|
+
+room mume:4974719
+id 107270
+name Twisted Black Trees
+fingerprint 618a96ebe3c4
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 571 -78 0
+loadflag ATTENTION
+mobflag AGGRESSIVE_MOB
+exit south
+  to 107271
+exit east
+  to 107269
+description
+|Numerous black, twisted, malicious-looking trees grow here. Their thick trunks
+|block the travelling in some directions, while in some others one may find paths
+|to go past them. All around, branches with sharp-looking thorns reach out as if
+|trying to harm anyone entering this forgotten grove. Above the entangled forest
+|a large oak is easily visible, standing tall on a slight incline to the west.
+|
+
+room mume:3008417
+id 107271
+name Dense Forested Incline
+fingerprint 8147544a62ca
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 571 -79 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 107270
+  exitflag DAMAGE
+exit east
+  to 107268
+description
+|Tall oak trees cover this hilly area. There is an incline to the north where a
+|slope leads up to more dense forest. The incline has allowed light to break
+|through the forest canopy and thus enabled a multitude of plant life to flourish
+|on the forest floor. Ferns and grasses are prominent throughout these forest
+|hills. To the west and south the forest grows darker and more dense, blocking
+|the way.
+|
+contents
+|An iron-grey wolf stands here, grizzled from countless hunts.
+|
+
+room mume:2702056
+id 107272
+name Dark Dense Forest
+fingerprint 72929be75ef1
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 572 -77 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 107273
+exit south
+  to 107269
+description
+|The forest here is so dense that only the smallest of animals can live in it.
+|The forest floor sees very little light: most of the sun's rays are trapped by
+|the elaborate network of branches high above. The lack of sunlight means that
+|most normal woodland vegetation cannot grow here; only small fungi and the
+|hardiest of light grasses grown on a soil which is rich and dark.
+|
+contents
+|A great wolf with coal-black eyes stares intently at you, drooling saliva.
+|An iron-grey wolf stands here, grizzled from countless hunts.
+|A great wolf with coal-black eyes stares intently at you, drooling saliva.
+|
+
+room mume:12943459
+id 107273
+name Impenetrable Thicket
+fingerprint b3920de3bbd3
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 572 -76 0
+mobflag AGGRESSIVE_MOB
+exit south
+  to 107272
+exit west
+  to 107274
+description
+|The vegetation is overwhelmingly dense in this area. To the north and east there
+|is a large thicket which cannot be penetrated. The only option left for travel
+|is to enter the dark twisted forest to the south or to attempt the arduous
+|passage which the root-infested lands to the west present. A big thick log lies
+|here, stripped of all bark and marked with a few hacks from a sword or an axe.
+|
+contents
+|An iron-grey wolf stands here, grizzled from countless hunts.
+|
+
+room mume:11056611
+id 107274
+name A Decaying Fir Tree
+fingerprint dd1023da98d1
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 571 -76 0
+mobflag AGGRESSIVE_MOB
+exit south
+  to 108657
+  exitflag DOOR
+exit east
+  to 107273
+exit west
+  to 107275
+description
+|Atop of the forest hill stands a massive, decaying fir tree. This tree once
+|stood so high that only the eagles could gain the altitude needed to see its
+|crown from above. Now all that stands of it is a rotted shell. To the north-east
+|one can discern mountain ridges above the forest tree line. To the east the
+|vegetation begins to get thicker, almost giving the impression of being
+|impassable.
+|
+contents
+|A great wolf with coal-black eyes stares intently at you, drooling saliva.
+|A hungry warg stands here, sniffing around for flesh.
+|
+
+room mume:14360760
+id 107275
+name The Dark Forest Hillside
+fingerprint af0b8c1bd3d1
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 570 -76 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 107274
+exit west
+  to 107340
+  exitflag DOOR
+  exitflag NO_MATCH
+description
+|Very few rays of light are able to escape the forest canopy to touch upon this
+|dark and densely forested hill. Due to the lack of sunlight the ground is
+|desolate and free of vegetation. The only signs of life on the forest floor are
+|small animal tracks and the massive roots of the ancient trees which can be seen
+|reaching high to form the forest canopy at the top of this very hill.
+|
+note
+|Werewolves
+|
+
+room mume:11109635
+id 107276
+name Dark Forest
+fingerprint 796b5ea76b41
+area the Northern Anduin Vale
+light DARK
+ridable RIDABLE
+sundeath NO_SUNDEATH
+terrain FOREST
+coord 512 -76 0
+mobflag AGGRESSIVE_MOB
+exit south
+  to 107278
+exit east
+  to 106032
+description
+|The air is dark, heavy and thick under the malevolent trees, which seem to lean
+|towards travellers, stretching out to reach them. The movement is difficult
+|because of the giant roots and branches that are intertwined everywhere with
+|each other. And where the nature has not blocked the way, sticky, silvery spider
+|webs have been woven between the trunks.
+|
+contents
+|A huge, poisonous spider is here.
+|A huge, poisonous tarantula extends her legs to you.
+|A huge, poisonous spider is here.
+|
+
+room mume:8572200
+id 107277
+name Deep inside Mirkwood
+fingerprint 3195415bfbb2
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 514 -76 0
+exit south
+  to 106045
+exit east
+  to 106047
+description
+|The forest here is marked by a meshwork of twisting vines, interweaving the
+|alive with the dead. The dense vegetation creates tall natural walls,
+|purposefully encircling anyone trying to explore it. The trees loom over one
+|another, stopping the sun and stars from casting their light into Mirkwood.
+|
+contents
+|Massive, black, oozing vines reach out from the choked canopy.
+|
+
+room mume:10497681
+id 107278
+name Dark, Oppressive Forest
+fingerprint 12301b6f4ab3
+area the Northern Anduin Vale
+light DARK
+sundeath NO_SUNDEATH
+terrain FOREST
+coord 512 -77 0
+exit north
+  to 107276
+exit south
+  to 105929
+description
+|The darkness surrounds, even engulfs this area. The solid canopy of the forest
+|hangs above with heavy branches growing downwards as other free directions do
+|not exist. So thick is the ceiling made of wood and leaves that daylight
+|probably never shines on this feral place. Some stones lie on the ground; their
+|edges half concealed by moss and ferns creating treacherous places to stumble
+|upon. A deathlike silence pervades the whole forest.
+|
+contents
+|A huge, poisonous spider is here.
+|A black squirrel peers down from the branches of the trees.
+|
+
+room mume:5047769
+id 107280
+name Edge of the Forest
+fingerprint 88586e4c0e62
+area the Old Forest Road
+light LIT
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain FOREST
+coord 566 -80 0
+exit west
+  to 107281
+description
+|Tall straight trees form these woods, close to the border of a rocky meadow to
+|the south. Further into the forest, the darkness becomes deeper, and the
+|denseness of the old oak trees and thorny shrubs prevents going north or east.
+|The shadows beyond the trees are home to many strange creatures.
+|
+
+room mume:9800998
+id 107281
+name Near a Forest Meadow
+fingerprint 9a9668655a2f
+area the Old Forest Road
+light LIT
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain FOREST
+coord 565 -80 0
+exit south
+  to 107282
+exit east
+  to 107280
+exit west
+  to 107306
+description
+|The forest to the south is lighter and more spacious. The edge of the forest is
+|close, and trees give way to a small meadow surrounding the ancient Old Forest
+|Road. To the north the woods are getting darker and damp, with twisted trees and
+|dense bushes blocking any movement. East and west of here, the forest is more
+|friendly, and travel in those directions is easy.
+|
+contents
+|Klaees (thedon), wielding the great black scimitar, is standing here.
+|Drazud (freshmeat), wielding a great warsword, is standing here.
+|Ducaht (tooprettytodie), wielding a great warsword, is standing here.
+|
+
+room mume:12191818
+id 107282
+name Meadow North of the Road
+fingerprint 14f3f8f0d109
+area the Old Forest Road
+light LIT
+sundeath SUNDEATH
+terrain FIELD
+coord 565 -81 0
+exit north
+  to 107281
+exit south
+  to 106221
+exit east
+  to 107238
+exit west
+  to 109165
+description
+|A large rock stands in the middle of this overgrown meadow. Moss-covered trees
+|are clearly visible to the north: their branches have grown so thickly together
+|that it appears travel in this direction would be hard. The ground is somewhat
+|marshy, and springs a bit under your foot. To the east and west, the meadow
+|continues a bit farther before being swallowed by the dark forest.
+|
+
+room mume:2223689
+id 107306
+name Inside Mirkwood
+fingerprint 0c82f367276e
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 564 -80 0
+exit north
+  to 108142
+exit east
+  to 107281
+  exitflag RANDOM
+exit west
+  to 108141
+  exitflag CLIMB
+description
+|This place is well inside Mirkwood, lacking any landmarks or signs of
+|civilisation. At some places though, odd shapes printed into tree barks remind
+|one that the forest is inhabited by ancient and powerful creatures. The trees
+|grow denser to the west, making travel in that direction too difficult. To the
+|north, the spaces get very narrow, but possible to traverse. The trees around
+|seem to move and reach toward travellers, making it hard to tell which direction
+|leads where.
+|
+contents
+|A hollow tree is growing upright here.
+|
+
+room mume:7570358
+id 107314
+name Dark Forest
+fingerprint efcf4541807a
+area the Old Forest Road
+light DARK
+ridable RIDABLE
+terrain FOREST
+coord 571 -81 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 107266
+exit south
+  doorname boulder
+  to 112361
+  doorflag HIDDEN
+  exitflag DOOR
+  exitflag NO_MATCH
+exit east
+  to 107319
+exit west
+  to 107316
+description
+|The ground is mostly sandy here. The forest is made up of dead-looking trees
+|with no leaves left. To the east however are some more lively-looking ones. Some
+|spider webs hang from the trees, like the ghostly sails of some ethereal ship. A
+|small, almost non-existing trail leads towards a huge boulder standing at the
+|foot of a dark wall of trees.
+|
+contents
+|A huge, poisonous tarantula extends her legs to you.
+|A brawny wisent is slowly striding through the vegetation.
+|
+
+room mume:9584891
+id 107315
+name Dead Forest along the Road
+fingerprint 3e948f3d238d
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 569 -81 1
+exit north
+  to 107259
+exit east
+  to 107316
+description
+|This part of the forest looks dead. The forest floor is covered by a great
+|number of what look like white sticks. On a closer look, they seem to be bones.
+|The ground is covered with them, though sometimes they are partly concealed by
+|dead leaves and roots. There is at least one complete skeleton here, wrapped in
+|spider-silk. To the west, a mass of vines forms an insurmountable wall.
+|
+
+room mume:7516124
+id 107316
+name Sinister Forest
+fingerprint cfaaa6e4ebd1
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 570 -81 1
+exit east
+  to 107314
+exit west
+  to 107315
+description
+|Occasionally one notices strange white stones, lying around between the roots of
+|this dark, dead forest. Squares of bark are missing on many of the trees, as if
+|they had been assaulted by some evil creatures. Innumerable spider webs hang
+|down between the trees. The forest continues toward east and west, but the way
+|south is blocked by an impregnable forest wall.
+|
+
+room mume:16381456
+id 107319
+name The Depths of Mirkwood
+fingerprint 64764d5b2995
+area the Old Forest Road
+light DARK
+ridable RIDABLE
+terrain FOREST
+coord 572 -81 0
+mobflag AGGRESSIVE_MOB
+exit south
+  to 106242
+exit west
+  to 107314
+description
+|This dense forest of pines is very dark. The ground is sandy and covered in pine
+|needles. Lots of ferns grow in the humid sandy soil. Trails lead to the west,
+|through Mirkwood. One of them snakes between the very thick forest to the Old
+|Forest Road. To the west, the trees seem curiosly lifeless.
+|
+contents
+|Massive roots shift uneasily all around you.
+|
+
+room mume:2441724
+id 107337
+name Wooded Marshland Bog
+fingerprint a1116382174f
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 568 -77 0
+loadflag HERB
+exit north
+  to 107339
+exit south
+  to 107258
+exit east
+  to 107342
+exit west
+  to 107338
+description
+|The vegetation in the marshland here is a mix of muddy trees, forest plants and
+|marsh ones. The marshy ground sinks readily under the least weight, threatening
+|to give way and leave the unsuspecting traveller to the dark deep water which
+|lies beneath the deceptive surface. And yet, the splendour of the different
+|colours of the mosses and fungi make the scene one of beauty as well as
+|deception.
+|
+contents
+|Clusters of slender stems and tall leaves thrive in the mud and shallows.
+|
+note
+|blackflower
+|
+
+room mume:5453578
+id 107338
+name A Forest Bog
+fingerprint 600d4dd93199
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 567 -77 0
+loadflag HERB
+exit south
+  to 107343
+exit east
+  to 107337
+exit west
+  to 107344
+description
+|This is the lowest and wettest part of the surrounding forest. Most of the
+|forest floor is soaked in a putrid liquid, oozing around the tree trunks. A
+|thick mist blankets the whole ground, making it impossible to see any drier
+|patches of ground, even if there were any. The trees around here are high and
+|smooth, and shaped as though trying to stay as far away from the ground as
+|possible, and the bushes are no more than a mass of grey, rotting twigs,
+|smothered by the bog.
+|
+note
+|Herb: black-flower
+|
+
+room mume:1959482
+id 107339
+name Edge of the Marsh
+fingerprint d8c874fb8178
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 568 -76 0
+exit south
+  to 107337
+exit east
+  to 107340
+description
+|Here at the edge of the marsh the terrain becomes more firm and secure, making
+|for easier going than that to the south. The pallet of colours has changed
+|dramatically from that of the marshlands to the south. Flourescent mosses and
+|fungi are now replaced by a twisted path of dark roots and vines coming from the
+|east. Far to the east a slight hill is visible.
+|
+contents
+|A black moth flutters around.
+|A large, black butterfly is fluttering about erratically.
+|
+
+room mume:12611204
+id 107340
+name Amidst the Root Tangle
+fingerprint 623b98a11cef
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 569 -76 0
+loadflag ATTENTION
+exit south
+  to 107342
+exit east
+  to 107275
+  exitflag DOOR
+  exitflag NO_MATCH
+exit west
+  to 107339
+exit down
+  to 107341
+  exitflag DOOR
+description
+|Roots and vines twist together into an conglomerate of thick and rising
+|obstacles which make this area very hard to pass through. The mass rises in some
+|areas up to ten feet tall, while in others it dives deep below the level of the
+|forest floor. The rooted mass makes finding any visible path impossible. Looking
+|beyond the roots to the east, a rising hill is evident as well as an ancient fir
+|tree which rises high above its surroundings. The roots appear to continue to
+|the south and to the southwest where they will leech the resources of the
+|saturated marshland.
+|
+contents
+|Massive, black, oozing vines reach out from the choked canopy.
+|
+
+room mume:8662418
+id 107341
+name Within the Roots
+fingerprint b18ecb8d63dc
+area the Old Forest Road
+light DARK
+terrain CAVERN
+coord 569 -75 0
+exit up
+  to 107340
+  exitflag DOOR
+description
+|Roots and vines surround this room. The floor is muddy, treacherous to walk
+|upon, making leaving this room both dangerous and exhausting. Looking up all one
+|can see is the twisted forms of the roots and vines which dive deep into this
+|very room. These vines could perhaps be a convenient means to help an
+|unsuspecting traveller escape this underground chamber.
+|
+contents
+|A black moth flutters around.
+|
+
+room mume:11709303
+id 107342
+name Among the Twisted Roots
+fingerprint 2b2dc09e6436
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 569 -77 0
+loadflag HERB
+mobflag AGGRESSIVE_MOB
+exit north
+  to 107340
+exit west
+  to 107337
+description
+|Here lies a mass of roots, intertwined and distorted, which stretches from
+|Mirkwood in the east to the marshy lands lying to the west. The roots can be
+|seen diving deep into the forest floor and reappearing yards away. They make
+|traversing this terrain an incredible challenge. To the south a massive forest
+|wall blocks any possibility of travel in that direction.
+|
+contents
+|A sprawling green bush of stinging nettle grows here.
+|Some roots lie here waiting to ensnare weary travellers.
+|Some roots lie here waiting to ensnare weary travellers.
+|A large, black butterfly is fluttering about erratically.
+|
+note
+|blackflower
+|
+
+room mume:2744871
+id 107343
+name Among Moss-covered Trees
+fingerprint c3e14ec1360f
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 567 -78 0
+loadflag HERB
+exit north
+  to 107338
+description
+|The humidity in the air has made mosses and fungi grow abundantly. Many of the
+|tree trunks are covered to a considerable height in black and dark-green moss,
+|and the bases of the trees are surrounded by patches of fungi and giant
+|mushrooms. None of the mushrooms have been disturbed or eaten by animals, and
+|they have strong distinct colours, seemingly indicating their poisonousness. The
+|denseness of the woods prevents going west or east, and travel to the south is
+|hampered by thick thorny bushes.
+|
+contents
+|A small, sickly green mushroom grows here.
+|
+note
+|Herb: sickly green mushroom
+|
+
+room mume:1540027
+id 107344
+name A Humid Forest
+fingerprint fbe94f9f5085
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 566 -77 0
+loadflag HERB
+exit east
+  to 107338
+exit west
+  to 108128
+description
+|The ground slopes down to the east, nearing the edge of a marshy, depressed part
+|of the forest. The soggy ground is springy and makes a slight slushing sound
+|when walked upon. The proximity to the marshlands creates an extremely humid
+|atmosphere, causing the tree trunks to be wet, and many are starting to rot. To
+|the west, the ground slopes up and the forest becomes drier.
+|
+contents
+|A small cluster of clover grows here.
+|
+note
+|Herb: clover
+|
+
+room mume:4640260
+id 107346
+name Deep inside Mirkwood
+fingerprint 8940cee88e34
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 563 -77 0
+loadflag HERB
+mobflag AGGRESSIVE_MOB
+exit north
+  to 107347
+exit south
+  doorname loosebranch
+  to 108130
+  doorflag HIDDEN
+  doorflag DELAYED
+  exitflag DOOR
+exit east
+  to 108128
+description
+|The gloom deepens in this part of Mirkwood forest. Movement is severely hampered
+|and no paths or other signs of civilisation are visible, except for small animal
+|trails that appear to go nowhere. The only landmark is the rising slope towards
+|higher ground to the east and south. Thick, entwined bushes form dark, thorny
+|walls that block any travel to the south and west. On both sides of the animal
+|trail the grass and ground has clear traces of old decaying animals, still
+|covered in strong sticky web.
+|
+contents
+|The remains of a tangled creeper lie here in a heap of rotting compost.
+|A small cluster of clover grows here.
+|
+note
+|Herb: clover
+|
+
+room mume:4244461
+id 107347
+name Dense, Black Forest
+fingerprint d0ad9d5d59fb
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 563 -76 0
+mobflag AGGRESSIVE_MOB
+exit south
+  to 107346
+exit east
+  doorname branches
+  to 107348
+  doorflag HIDDEN
+  exitflag DOOR
+exit west
+  to 107525
+description
+|The forest here is too dense to see very far in any direction. The surrounding
+|oak trees are ancient and crooked. Their trunks and branches twist and turn
+|around each other, forming small niches and impenetrable wooden walls that
+|prevent any movement except to the west and south. This is an excellent place
+|for small animals to build a nest, or as a shelter for anything that wants to
+|stay hidden. The ground is partly covered in thick white web that climbs its way
+|up on the trunks.
+|
+contents
+|A black spider crawls here, a shiny red spot visible on its belly.
+|
+
+room mume:349259
+id 107348
+name Deep in a Thicket
+fingerprint a65bc931dd65
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 564 -76 0
+exit east
+  to 107349
+exit west
+  to 107347
+  exitflag DOOR
+description
+|Thorny bushes are everywhere in this dense part of the forest. Scattered all
+|around on the forest floor, rotten pieces of bone slowly disintegrate. High up
+|in the trees, some very strange shapes seem to hang from the branches. The
+|canopy is not easily visible, as the many twisted branches, many more than
+|anywhere else in the forest, are densely interlocked, forming an odd sort of net
+|well below the level of the canopy. Suspended from a few of the twisted
+|branches, round spider webs of various sizes can be seen. The bushes prevent any
+|move to the north and the south. To the west, the branches that block the only
+|way through could easily be moved.
+|
+contents
+|A strange white skull lies on the floor looking at you.
+|
+
+room mume:1717477
+id 107349
+name Woven Lair between the Trees
+fingerprint bbc90dcfedf6
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 565 -76 0
+exit east
+  to 107350
+exit west
+  to 107348
+exit down
+  doorname filthyweb
+  to 111042
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|The spider lair is surrounded by walls of trees and web. Fallen trees and thorny
+|branches are packed together and held in place by thick chains of spider silk.
+|The ground is sticky and pulls on one's feet as one walks around. A foul stench
+|comes from a section of the lair to the west, and to the north the forest
+|becomes narrower and filled with shadows.
+|
+
+room mume:16509005
+id 107350
+name A Webbed Hole
+fingerprint b4f32e7e0eab
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 566 -76 0
+exit west
+  to 107349
+exit down
+  to 107351
+description
+|Old, tall trees reach upwards, their crowns disappearing into the green,
+|overgrown canopy. The forest floor is covered with huge roots, leaves and old
+|dried branches. A large, web-covered hole can be seen on the ground between a
+|few very thick trunks.
+|
+contents
+|A brown snail is crawling across the ground here leaving a slimy trail behind.
+|A small, red-spotted spider lurks here (hidden).
+|
+
+room mume:15850118
+id 107351
+name Giant, Webbed Cavern
+fingerprint 418b9c1f4f44
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain CAVERN
+coord 566 -75 0
+mobflag AGGRESSIVE_MOB
+exit east
+  doorname corpsepile
+  to 108136
+  doorflag HIDDEN
+  exitflag DOOR
+exit up
+  to 107350
+description
+|Below the cavern dome enormous spider webs stretch out, covering the walls and
+|the slightly sloping floor. The webbed ground is very sticky, making it
+|difficult to walk fast. Webs are spun between the ceiling and floor, creating a
+|maze of walls and niches and pulling on anything going past. Towards the
+|south-east the floor slopes up and the webs become thicker, rising up to the
+|silken throne of the lord of this lair.
+|
+contents
+|The corpse of a huge, poisonous spider is lying here.
+|The corpse of a huge, poisonous spider is lying here.
+|The corpse of a huge, poisonous spider is lying here.
+|
+
+room mume:12612888
+id 107373
+name Corridor in the Dark Woods
+fingerprint f95bf966991f
+area the Old Forest Road
+light LIT
+sundeath NO_SUNDEATH
+terrain FOREST
+coord 556 -81 0
+exit north
+  to 107547
+exit south
+  to 106195
+description
+|The thick forest has created a corridor leading to the north and south; the
+|moss-covered trees lean in on each other, forming a fairly easily travelled,
+|though very narrow, passageway in the seemingly ever-present darkness. Little
+|besides the dark trees and some equally dark vines grow here.
+|
+
+room mume:381696
+id 107471
+name Mirkwood Forest
+fingerprint 8240a17b5048
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 544 -79 0
+exit south
+  to 106360
+exit west
+  to 106358
+description
+|Large piles of crushed, uneven boulders litter the northern part of the forest,
+|at the foot of a near-vertical rock face. The top of the rock face is hidden
+|from view by the dense vegetation of the treetops. In between the gnarled trunks
+|of beech and oak, the ground is covered by decomposing layers of old leaves and
+|patches of black moss.
+|
+
+room mume:2862475
+id 107493
+name Rocky Hills
+fingerprint fe8a30e28561
+area the Old Forest Road
+light LIT
+sundeath SUNDEATH
+terrain HILLS
+coord 544 -78 0
+exit north
+  to 107494
+exit down
+  to 106358
+description
+|These bare hills rise above the darkness of Mirkwood below. Few plants thrive
+|here, there is no undergrowth except small, brown shrubs that grow wherever
+|their roots have found cracks and irregularities in the rocks. A deep crack
+|separates these hills from a stony plateau to the east, deepening into a ravine
+|that continues out of sight below.
+|
+contents
+|Some small rocks have been piled into a mound here.
+|
+
+room mume:11033537
+id 107494
+name Outcropping above a Ravine
+fingerprint 8be192d78d98
+area the Old Forest Road
+light LIT
+ridable NOT_RIDABLE
+terrain HILLS
+coord 544 -77 0
+mobflag AGGRESSIVE_MOB
+exit south
+  to 107493
+exit east
+  to 109082
+exit unknown
+  to 107494
+description
+|Small rocks litter this ledge, but a part of the area has been cleared of stones
+|and a primitive shelter of wood and brush has been built as protection from the
+|wind. A deep ravine to the east would make any fall from this ledge fatal, and
+|with the steep, broken slopes blocking passage to the north and west, the only
+|reasonable way off this ledge lies to the south.
+|
+contents
+|An experienced orkish scout is looking for tracks on the ground.
+|An orc sentry is here on patrol.
+|
+
+room mume:4342552
+id 107514
+name Forest below a Ridge
+fingerprint 7b0c756d9e14
+area the Old Forest Road
+light LIT
+sundeath NO_SUNDEATH
+terrain FOREST
+coord 553 -80 0
+exit north
+  to 109115
+exit east
+  to 107515
+description
+|The trees of this area are tall, dark and twisted. The boughs hang low, full of
+|black leaves and sticky-looking spider webs. Some smaller animals have got
+|themselves entangled in the webs, and ended up being hopelessly stuck. The
+|forest is open enough for travelling to the north and east, while a forested
+|ridge stretches out to the southwest.
+|
+
+room mume:16357622
+id 107515
+name Dark Woods
+fingerprint 207cb122ed1a
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 554 -80 0
+exit south
+  to 107057
+exit east
+  to 107548
+exit west
+  to 107514
+description
+|Dark trees twist and claw their way upwards towards the sky, competing for space
+|and light, and leaving none for the inhabitants of the lower layers of the
+|forest. A particularly twisted and dense patch of trees makes up an impassable
+|obstacle northwards; and while travel in all other directions is possible, easy
+|it is not.
+|
+
+room mume:13532599
+id 107524
+name Black Forest
+fingerprint 8d9d5b486078
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 562 -77 0
+exit north
+  to 107525
+exit west
+  to 107163
+description
+|Black, oppressive trees stand tall: watching, listening... Their trunks rise
+|high into the darkness where the intermingled crowns twist around each other
+|creating a full, shadowy canopy. Thick masses of vines, low-hanging branches,
+|roots and other parts of the underbrush form tangled barriers, leaving no choice
+|for a traveller but to continue to the north or west. The ground ascends
+|steadily to the west.
+|
+
+room mume:5198183
+id 107525
+name Black Forest
+fingerprint 2bcfd196677c
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 562 -76 0
+exit south
+  to 107524
+exit west
+  to 107526
+description
+|Winding its way through the dark and dense forest, a meandering passageway runs
+|in a wide arc around a rise south-west from here. A thick layer of rotten mulch
+|covers the way, and the surrounding trees lean inwards, as if trying to swallow
+|these last passable parts of the woods. The occasional spider web has been woven
+|between the black and dark-grey trees.
+|
+
+room mume:16249506
+id 107526
+name Black Forest
+fingerprint e032bb20b492
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 561 -76 0
+exit east
+  to 107525
+exit west
+  to 107527
+  exitflag GUARDED
+description
+|Tall, wide, twisted trees are all around, leaving only just enough room to move
+|below the dense branches. What little room is still left on the ground is being
+|conquered by dead leaves, twigs, mosses, roots and lichens which have obviously
+|been piling up for a long time. The sky is completely blocked out by the thick
+|canopy - darkness pervades Mirkwood.
+|
+contents
+|A large, black butterfly is fluttering about erratically.
+|
+
+room mume:8998495
+id 107527
+name Black Forest
+fingerprint e872e3db5957
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 560 -76 0
+loadflag KEY
+exit south
+  to 107528
+  exitflag SPECIAL
+  exitflag GUARDED
+exit east
+  to 107526
+  exitflag SPECIAL
+  exitflag GUARDED
+description
+|The surrounding forest looks as dark and twisted as it does everywhere else, as
+|it continues its implacable struggle to overwhelm the narrow pathway that barely
+|allows passage through this area. Roots, branches and fallen trunks make
+|movement hard. There is a knoll to the southeast, forcing travellers to go
+|around it to the left or right, and so luring and leading them further and
+|further into the woods. The thick canopy looms above, engulfing everything in
+|perpetual darkness.
+|
+contents
+|Foul webs span across Mirkwood, engulfing the exit south with their complex patterns.
+|A fallen tree lies on the ground, its clump of roots pointing upwards.
+|A large, black butterfly is fluttering about erratically.
+|
+
+room mume:10094595
+id 107528
+name Black Forest
+fingerprint d98e87b59438
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 560 -77 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 107527
+  exitflag GUARDED
+exit west
+  to 107529
+description
+|Twisted, strange-looking trees grow in an isolated small group. They look like a
+|band of wicked old men who have frozen into positions expressive of eternal
+|torment and pain. Outside this creepy grove, steep slopes climb upwards to the
+|east and south, their surfaces a mess of trees, roots and other entangled
+|vegetation.
+|
+contents
+|A few coins have been left here.
+|A hateful wraith glares at you and groans in torment.
+|
+
+room mume:3357766
+id 107529
+name Black Forest
+fingerprint 298a649c3b55
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 559 -77 0
+exit south
+  to 107533
+exit east
+  to 107528
+exit west
+  to 107530
+description
+|A thick blanket of moss covers large parts of the ground, concealing the small,
+|twisting paths below the looming trees. Dark bushes with needle-sharp thorns
+|grow all over the area, trying to conquer any open space there still is. A
+|foreboding, unusually total silence has taken over the area, especially the
+|western part where it seems to become almost palpable. One can continue from
+|here towards the west, south and east, where the forest looks less oppressive.
+|
+
+room mume:12622932
+id 107530
+name Steep Cliff Deep in a Twisted Forest
+fingerprint 8cec5ddbd17a
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 558 -77 0
+exit north
+  to 107531
+exit east
+  to 107529
+exit up
+  to 108016
+  exitflag CLIMB
+description
+|Amid the dark trees a steep, vine-covered cliff rises to the west. The vines are
+|dark and leathery, possibly also sturdy enough to provide support if one was to
+|attempt to scale the cliff. A patch of entwined trees grows to the south,
+|forcing anyone to travel around it; with the cliff to the west, this leaves east
+|as the only possible route.
+|
+
+room mume:9682190
+id 107531
+name Black Forest
+fingerprint eb697a2be562
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 558 -76 0
+exit south
+  to 107530
+exit east
+  to 107532
+  exitflag DOOR
+exit west
+  to 108008
+description
+|Unnaturally dark trees grow all around, gripping at each other's branches and
+|twisting around each other, creating a wall to the woods that greatly restricts
+|both vision and movement. Whereas most forests would be filled with sounds from
+|its inhabitants, not much can be heard in here, as if whatever inhabitants there
+|are prefer to stay as silent as possible.
+|
+
+room mume:12620234
+id 107532
+name Black Forest
+fingerprint 0b2276675802
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 559 -76 0
+loadflag FOOD
+exit west
+  to 107531
+  exitflag DOOR
+description
+|Black hawthorns are pressing in on all sides, as if trying to create a prison
+|amidst the twisted trees. Among the trees, dark vines grow, further hampering
+|sight and movement which the trees already hindered very well on their own. The
+|soft cover on the ground and the dense vegetation muffles all sounds, making the
+|forest unusually quiet.
+|
+contents
+|A sprawling, twisted tree grows here.
+|A few hawthorn berries lie on the ground, slowly rotting.
+|An emaciated warg, half-mad with hunger, is here.
+|An emaciated warg, half-mad with hunger, is here.
+|A huge warg is here, moving in for the kill.
+|
+
+room mume:10173686
+id 107533
+name Black Forest
+fingerprint 18e72118fa30
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 559 -78 0
+exit north
+  to 107529
+exit west
+  to 107534
+description
+|Great, dark trees stand tall, blocking out any sight of the sky above with their
+|dense branches, widespread crowns and wide, gnarled boles. There are some big
+|boulders on the ground, surrounded by dense, sharp-leafed bushes. To the east
+|and south the ground tilts down somewhat, trees and dense undergrowth blocking
+|travel down the slopes.
+|
+
+room mume:392962
+id 107534
+name Black Forest
+fingerprint 5f946f2aa724
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 558 -78 0
+exit south
+  to 111063
+exit east
+  to 107533
+description
+|A dark mass of vines grows densely around the area. The vines reach down from
+|the canopy, then snake around the twisted trees, and finally entangle themselves
+|in the shrubs, creating impassable barriers. It is possible to move to the east,
+|but to the west a vine-covered cliff rises from the ground, blocking the way.
+|Southwards the ground slopes downwards, though the vines make it impossible to
+|tell how much, or how far until the ground levels out again.
+|
+
+room mume:16751247
+id 107545
+name Sleeping Quarters
+fingerprint cd841f3fc347
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 561 -73 0
+exit east
+  to 107546
+  exitflag DOOR
+exit west
+  to 107127
+  exitflag DOOR
+description
+|A small open passageway runs through the room from an outdoor to the west to an
+|innerdoor to the east. Other than that, the room contains beds, beds and beds;
+|There are two bunk beds next to each other both on the northern and on the
+|southern wall, with three beds on top of each other in every one of them. The
+|beds and the walls look grey and old, and at parts they are covered in spider
+|webs. There are neither windows nor other furniture in the room.
+|
+
+room mume:7914179
+id 107546
+name Old Kitchen
+fingerprint 425ed97a6ca7
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 562 -73 0
+exit east
+  to 107555
+  exitflag DOOR
+exit west
+  to 107545
+  exitflag DOOR
+exit down
+  to 107566
+  exitflag DOOR
+description
+|Judging by the the long table with benches on both sides, some cabinets along
+|the walls and a sturdy oven in the corner, this room is clearly an old kitchen.
+|It has not been in use for ages though, as all surfaces are covered with dust
+|and numerous spider webs have been woven around the room. Planks have been
+|nailed to cover the windows. There are two doors, a sturdy one leading out and
+|another leading deeper into the cottage.
+|
+contents
+|A large cabinet capable of storing goods is here.
+|A large, dusty alcove sits in a wall, smelling of soot.
+|*Valgumihkel the Black Numenorean*
+|, wielding a dark curved sword, is standing here.
+|
+
+room mume:12568968
+id 107547
+name Tangled Beeches
+fingerprint 1674e6a9fe29
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 556 -80 0
+exit south
+  to 107373
+  exitflag RANDOM
+exit east
+  to 107124
+  exitflag RANDOM
+exit west
+  to 107548
+  exitflag RANDOM
+description
+|Tangled beech trees grow all around this small opening, making travel hard but
+|not impossible, except to the north where a thick thorn hedge intermingles with
+|the beech trees, creating a dense, impassable barrier. Exposed roots snake
+|across the ground, at times camouflaged by piles of leaves and twigs, making the
+|footing precarious.
+|
+contents
+|A pile of dry, brown leaves lies here.
+|
+
+room mume:15733312
+id 107548
+name Dark Woods
+fingerprint 78c122064d6f
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 555 -80 0
+exit south
+  to 107058
+exit east
+  to 107547
+exit west
+  to 107515
+description
+|The forest forms an impenetrable ceiling out of branches, leaves and vines,
+|blanketing the woods in perpetual darkness. The ground is a shady mixture of
+|shrubs, thick masses of vines and gnarled trees. One can proceed in all
+|directions save the north, where the rugged terrain rises too steeply.
+|
+
+room mume:15277502
+id 107555
+name An Old Cottage on the Forest Glade
+fingerprint 135cc1170c28
+area the Old Forest Road
+light LIT
+sundeath SUNDEATH
+terrain FIELD
+coord 560 -81 0
+exit south
+  to 106205
+exit east
+  to 107573
+exit west
+  to 107546
+  exitflag DOOR
+description
+|The sea of grass is surrounded by the dark, twisted and inwards-reaching woods
+|on all sides except to the east, where the waves of grass continue in defiance
+|of the high and looming trees. The forest to the north is too dense and twisted
+|to allow any travelling. To the west stands an old moss-covered cottage. Even
+|when its roof and grey walls are growing bushes and mould, and vines have
+|entangled themselves with it, the walls made of sturdy logs look still intact.
+|There is a small overgrown path which leads from the cottage to the south where
+|something that could be a road can be seen through the trees.
+|
+contents
+|A brawny wisent is slowly striding through the vegetation.
+|
+
+room mume:6515548
+id 107566
+name Dark, Musty Cellar
+fingerprint c9ab74476f25
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 562 -74 0
+mobflag AGGRESSIVE_MOB
+exit up
+  to 107546
+  exitflag DOOR
+description
+|This room is nothing but a hole of few square yards dug into the ground. There
+|are old partly broken shelves on every wall, small ladders that lead upwards to
+|a hatch on the ceiling and and old barrel in one corner of the room. The walls
+|behind the shelves and the floor of the room are of the dark soil.
+|
+contents
+|A small barrel stands on the ground.
+|A pale ghost advances forward, shimmering with a pale light.
+|
+
+room mume:7041124
+id 107573
+name Forest Glade
+fingerprint f736170526d2
+area the Old Forest Road
+light LIT
+sundeath SUNDEATH
+terrain FIELD
+coord 561 -81 0
+exit north
+  to 107667
+exit south
+  to 106207
+exit east
+  to 109100
+exit west
+  to 107555
+description
+|Long grass stretches out all around this treeless opening, which is like a sea
+|of stillness within the twisted forest. The sky with all its wonders is visible
+|above, but this privilege is of no great extent, for the dark forest looms close
+|to the north and south, standing there as densely as anywhere with just barely
+|enough space between the dark boles to make room for passage.
+|
+contents
+|A brawny wisent is slowly striding through the vegetation.
+|
+
+room mume:6287107
+id 107667
+name Gloomy Woods
+fingerprint eb107aeaa9b8
+area the Old Forest Road
+light DARK
+sundeath NO_SUNDEATH
+terrain FOREST
+coord 561 -80 0
+loadflag HERB
+exit south
+  to 107573
+exit west
+  to 107668
+description
+|Narrow, winding, seldom-travelled trails lead through the dense and gloomy woods
+|further into the forest somewhere to the west while to the south the forest
+|opens up into a clearing of some sort. To the north a wall of dark oaks rises
+|above the other trees, blocking out whatever lies north of it.
+|
+note
+|blackflower
+|
+
+room mume:7678168
+id 107668
+name Gloomy Woods
+fingerprint b7a444e4ede6
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 560 -80 0
+loadflag HERB
+exit east
+  to 107667
+description
+|Deep within the dark woods is a dead-end formed by the entwined trees. The
+|forest in the only direction out from here, east, is not much different than
+|elsewhere, except that the trees do not grow so closely together as to prevent
+|passage for everything but small animals.
+|
+note
+|blackflower
+|
+
+room mume:9355656
+id 107708
+name On an Expanse of Black Moss
+fingerprint 6ecc7b92afc4
+area the Old Forest Road
+light LIT
+sundeath SUNDEATH
+terrain FOREST
+coord 545 -78 0
+loadflag HERB
+exit east
+  to 106367
+description
+|A vast expanse of thick, black moss thrives in this part of the forest. Few
+|bushes and even fewer trees grow here, and the black moss covers the ground
+|completely like a large, dark blanket. The black moss crumbles in on itself at
+|the slightest touch, filling the air with the heavy scents of rot and decay.
+|
+contents
+|A patch of moss grows here on a wet, flat stone.
+|An iron-grey wolf stands here, grizzled from countless hunts.
+|
+note
+|phosphorescent moss
+|
+
+room mume:15034101
+id 107741
+name Forbidding Forest
+fingerprint c874d841ffba
+area the Old Forest Road
+light LIT
+sundeath NO_SUNDEATH
+terrain FOREST
+coord 542 -81 0
+exit north
+  to 105974
+exit east
+  to 105966
+description
+|The Forest of Mirkwood emanates a peculiar feeling of warning here. Intruders
+|are clearly not welcome beyond this point; growing plants seem to catch or snag
+|at clothing in proof of this feeling, the trees seem to follow any unusual
+|movement, and dangling spider webs and mosses tremble slightly even though there
+|is no wind of any kind.
+|
+
+room mume:1119768
+id 107753
+name Grassy Mound
+fingerprint c030b3b3f508
+area the Old Forest Road
+light LIT
+sundeath SUNDEATH
+terrain HILLS
+coord 542 -78 0
+exit south
+  to 107765
+exit west
+  to 108814
+exit up
+  to 107778
+  exitflag CLIMB
+description
+|The hills here are lush with green grass and scattered low bushes. The ground is
+|soft, albeit difficult to walk on with its numerous ups and downs, especially to
+|the north the terrain ascends rapidly. In the distance, the great forest can be
+|seen, stretching towards the horizon.
+|
+contents
+|Klaees (thedon), wielding a great warsword, is standing here.
+|Drazud (freshmeat), wielding a great warsword, is standing here.
+|Bulg (pukespy), wielding a great warsword, is standing here.
+|
+
+room mume:13442502
+id 107765
+name Grassy Hills
+fingerprint 64035af30809
+area the Old Forest Road
+light LIT
+sundeath SUNDEATH
+terrain HILLS
+coord 542 -79 0
+exit north
+  to 107753
+exit east
+  to 106358
+description
+|The grass-covered hills roll and bounce around in all directions, gradually
+|descending in height to the south. Dense shrub thickets and tall clumps of grass
+|and weeds dot the landscape, intermixed with occasional patches of rock and
+|boulders.
+|
+
+room mume:4156831
+id 107778
+name Rocky Hills
+fingerprint b56dcd5fc62b
+area the Old Forest Road
+sundeath SUNDEATH
+terrain HILLS
+coord 542 -77 0
+exit north
+  to 107779
+  exitflag DOOR
+exit down
+  to 107753
+  exitflag CLIMB
+description
+|The ground here is covered with stones and is difficult to walk on. The flora on
+|these hills is limited to some small patches of grass, struggling against the
+|harsh surroundings. The view to the west is blocked by a steeply ascending
+|hillside. There seem to be small cracks high up on the rock wall, and the rock
+|beneath these are covered in white streaks.
+|
+
+room mume:13725871
+id 107779
+name Steep Hillside
+fingerprint 18e1ace2f3ca
+area the Old Forest Road
+terrain HILLS
+coord 543 -69 0
+exit south
+  to 107778
+  exitflag DOOR
+exit east
+  to 107780
+description
+|The hills here are almost completely sterile and little to no vegetation can be
+|found, except for some patches of grass, fighting for survival. Sharp rocks lie
+|scattered over the hill, making travelling by foot difficult. To the west, a
+|rock face can be seen, stretching southwards.
+|
+
+room mume:15852753
+id 107780
+name Stony Hills
+fingerprint e13153224e9e
+area the Old Forest Road
+terrain HILLS
+coord 544 -69 0
+exit east
+  to 107781
+exit west
+  to 107779
+description
+|These rocky, windswept hills are almost devoid of wildlife. Tufts of tough
+|mountain grass grow in cracks in the stony ground and a crust like grey lichen
+|can be seen on the southern side of many of the large boulders that litter the
+|area.
+|
+contents
+|A small and tough weed grows here.
+|
+
+room mume:13388453
+id 107781
+name Forested Hills
+fingerprint 9e7acaf92ad8
+area the Old Forest Road
+terrain HILLS
+coord 545 -69 0
+exit east
+  to 107782
+exit west
+  to 107780
+description
+|These harsh, stony hills nourish few plants and only the most enduring of trees,
+|yet even the trees that do grow here are twisted and stunted things. The hills
+|slope downwards to the east and the trees grow closer together, and taller, in
+|that direction.
+|
+
+room mume:9959440
+id 107782
+name Forested Hills
+fingerprint 77672cba56e3
+area the Old Forest Road
+terrain HILLS
+coord 546 -69 0
+exit east
+  to 107783
+exit west
+  to 107781
+description
+|A variety of trees and undergrowth thrive on these hills. Rocky outcroppings and
+|large boulders covered in grey lichen are interspersed throughout the forest.
+|The rockier terrain is mainly found towards the west and south where the ground
+|rises higher into the hills.
+|
+
+room mume:6810144
+id 107783
+name Mirkwood Forest
+fingerprint 289de048f0b5
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 547 -69 0
+exit south
+  to 107784
+exit east
+  to 107785
+exit west
+  to 107782
+description
+|Great, dark trunks of ancient trees, overgrown with moss and lichen, rise up
+|from the forest floor towards the unseen sky above. The branches stretching out
+|in all directions, thick and heavily-leaved, blot out the sky and cause these
+|parts of the Mirkwood to lie in a perpetual gloom.
+|
+
+room mume:10731882
+id 107784
+name Deep in Mirkwood Forest
+fingerprint e39877c682b7
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 547 -70 0
+exit north
+  to 107783
+exit east
+  to 107786
+exit west
+  to 107787
+description
+|Several enormous dark oaks dominate this part of the Mirkwood forest. Their
+|trunks are at least ten feet thick and are covered wholly by a pitch-black
+|lichen that emanates a smell of rot and decay so thick that it could almost be
+|touched. Piles of rotting black leaves cover the ground, adding their smell to
+|that of the lichen.
+|
+
+room mume:15662705
+id 107785
+name Cocoons Hanging in the Dark
+fingerprint 56365993ee71
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 548 -69 0
+exit south
+  to 107786
+exit west
+  to 107783
+description
+|Little undergrowth can be seen on the leaf-covered ground between the tall
+|trunks of the old, gnarled Mirkwood trees. A silent row of giant cocoons wrapped
+|in spider web is hanging from the black branches, some of them occasionally
+|swinging in the air. A thick canopy above blocks out the sky and sun. Although
+|visibility is short, limited by darkness and the trees, the forest seems to
+|stretch out endlessly in all directions with no hints of a change in the
+|terrain.
+|
+
+room mume:7962892
+id 107786
+name Deep in Mirkwood Forest
+fingerprint 6c83561b8868
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 548 -70 0
+exit north
+  to 107785
+exit south
+  doorname blackroots
+  to 106369
+  doorflag HIDDEN
+  exitflag DOOR
+exit west
+  to 107784
+description
+|Layers of leaves in various stages of decay cover the forest floor. Thick,
+|knotted roots poke through the rotting mass here and there, and at other places
+|bumps and curves beneath the fallen leaves hint at more roots. The forest is
+|encompassed in a deep, brooding silence and there is no hint of a change in the
+|terrain in any direction.
+|
+
+room mume:2678177
+id 107787
+name Mirkwood Forest
+fingerprint cb09ab984eb7
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 546 -70 0
+exit east
+  to 107784
+exit west
+  to 107788
+description
+|The shadows lie deep beneath the roof of the forest. Not even the slightest hint
+|of sky can be seen through the densely intertwined branches above. Towards the
+|west the ground rises steeply and the forest seems to come to a halt at the foot
+|of stony slopes. At the edge of the forest, many boulders, large and small,
+|litter the ground. Perhaps the result of landslides in the past, most of the
+|stones are long since covered by moss and lichen.
+|
+
+room mume:11804918
+id 107788
+name Windswept Hills
+fingerprint 0e669a904b23
+area the Old Forest Road
+light LIT
+sundeath SUNDEATH
+terrain HILLS
+coord 545 -70 0
+exit south
+  to 107789
+exit east
+  to 107787
+exit down
+  to 107790
+description
+|Many boulders, large and small, lie on the ground at the bottom of the slope to
+|the west, a sure sign of a rock slide in the past. Little but weed and dry
+|shrubs grow on the hard, stony ground, and there are not many signs of wildlife
+|in this region. Directly to the east, the hills give way to the malignant
+|forest.
+|
+contents
+|A rock lizard is here, motionless as it observes you.
+|
+
+room mume:9588076
+id 107789
+name On a Flat Shelf of Rock
+fingerprint 8af3f5c11f85
+area the Old Forest Road
+light LIT
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain HILLS
+coord 545 -71 0
+exit north
+  to 107788
+exit down
+  to 107803
+description
+|This plateau is encircled by steep edges on three sides. To the south and east,
+|the dark roof of Mirkwood forest does not offer even a small glimpse of the
+|forest floor beneath and the dark canopy reaches almost up to the edges of the
+|plateau. To the west there is a long drop to the bottom of a ravine. Nothing
+|grows on the windswept rock and the only way off the plateau is into the hills
+|to the north.
+|
+
+room mume:16611453
+id 107790
+name Top of a Narrow Ravine
+fingerprint 9445953af9fd
+area the Old Forest Road
+sundeath SUNDEATH
+terrain HILLS
+coord 544 -71 0
+exit south
+  to 107791
+exit up
+  to 107788
+description
+|A narrow, rocky trail lined by dry shrubs follows the downwards slope of a
+|ravine towards the south. Loose rocks clutter the trail and steady feet and good
+|balance are required to navigate it. Rocky protrusions extend out above the
+|ravine and sounds coming from atop these suggest that there might be bird's
+|nests up there.
+|
+
+room mume:9549415
+id 107791
+name In a Narrow Ravine
+fingerprint fe29ddc6bc29
+area the Old Forest Road
+sundeath SUNDEATH
+terrain HILLS
+coord 544 -72 0
+exit north
+  to 107790
+exit west
+  to 107792
+description
+|A narrow, rocky trail follows the descent of a ravine towards the west. Towards
+|the north, the end of the ravine can be seen against the sky. There is little
+|undergrowth here, for the ground is hard and dry, and lies in shadows much of
+|the day.
+|
+
+room mume:14675025
+id 107792
+name At the Bottom of a Ravine
+fingerprint f642c5477673
+area the Old Forest Road
+light LIT
+sundeath SUNDEATH
+terrain HILLS
+coord 543 -72 0
+exit south
+  to 107793
+exit east
+  to 107791
+description
+|A wide bed of flat rock, about twenty yards across, extends from the uneven rock
+|face to the west and across the floor of the ravine to the eastern side where it
+|disappears under a large overhang. The ravine continues out of sight towards the
+|north and south where the floor of the ravine itself is concealed by rocky
+|outcroppings and boulders, but the course of the ravine is visible as a jagged
+|scar through the hard stone.
+|
+contents
+|A large boulder is here, it must be heavy.
+|
+
+room mume:14091629
+id 107793
+name At the Bottom of a Ravine
+fingerprint 80382e751726
+area the Old Forest Road
+light LIT
+sundeath SUNDEATH
+terrain HILLS
+coord 543 -73 0
+exit north
+  to 107792
+exit south
+  to 107795
+exit east
+  to 107794
+exit west
+  doorname rockface
+  to 108616
+  doorflag HIDDEN
+  doorflag NO_PICK
+  doorflag DELAYED
+  exitflag DOOR
+description
+|Large, cracked boulders lie scattered across the bottom of the ravine where they
+|have fallen from higher up in the hills. There is just enough space between
+|boulders to travel unhindered along the bottom of the ravine. The hard ground
+|and coarse sides of the ravine are mostly bare rock, although patches of dry
+|moss and small tufts of tough grass grow here and there.
+|
+
+room mume:8202643
+id 107794
+name Beneath an Overhang
+fingerprint db1249a98f47
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain CAVERN
+coord 544 -73 0
+exit south
+  to 107797
+exit east
+  to 107796
+exit west
+  to 107793
+description
+|A low overhang extends out across the stony ground here, casting this part of
+|the ravine into dark shadow. There are many tracks on the hard ground, both
+|leading towards the south where the overhang continues, and into a dark cave
+|entrance to the east.
+|
+
+room mume:657768
+id 107795
+name In a Narrow Ravine
+fingerprint d636a49b560d
+area the Old Forest Road
+light LIT
+sundeath SUNDEATH
+terrain HILLS
+coord 543 -74 0
+exit north
+  to 107793
+exit south
+  to 107804
+exit east
+  to 107797
+description
+|The steep, rugged rock faces crowd close on both sides, leaning inwards above
+|the narrow, rocky trail that makes a slow descent towards the north. Many
+|boulders, both large and small, lie along the trail, most of them long since
+|overgrown with patches of green moss. There are no signs of recent rock falls
+|although there are several deep cracks running up and down across the rock.
+|
+contents
+|An orkish warg-rider, wielding a lance, is here, riding a hungry warg.
+|
+
+room mume:11250665
+id 107796
+name Cavern Juncture
+fingerprint 8bca3a2695d5
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain CAVERN
+coord 545 -73 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 107802
+exit south
+  to 107798
+  exitflag DOOR
+exit west
+  to 107794
+description
+|A juncture has formed here. Rough, low openings lead into dark caves towards the
+|north and south, while a faint draft comes from the west, bringing fresh air
+|into the cave system. This room seems to serve as a watch post: several crude
+|wooden stools have been placed against the back wall and there are marks from
+|spear-butts in the dirt next to them, where guards lean their spears against the
+|wall.
+|
+contents
+|An orc sentry is here on patrol.
+|An orc sentry is here on patrol.
+|An orkish warrior of the Tarkhnarb tribe stands guard here.
+|
+
+room mume:16474698
+id 107797
+name Beneath an Overhang
+fingerprint dcd27c106eb2
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain CAVERN
+coord 544 -74 0
+loadflag WATER
+loadflag WARG
+exit north
+  to 107794
+exit west
+  to 107795
+description
+|A large overhang extends above the hard, dusty soil here. A primitive stable has
+|been constructed against the back stone wall. There are many tracks of pawed
+|feet in the dust and scraps of raw, bloody meat lie strewn in one corner,
+|leftovers from a recent meal perhaps.
+|
+contents
+|A long water trough made of wood stands here.
+|A large brown wolf stands here, its teeth partly bared.
+|A large brown wolf stands here, its teeth partly bared.
+|
+
+room mume:2818493
+id 107798
+name In a Dank Tunnel
+fingerprint be956544c1db
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain CAVERN
+coord 545 -74 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 107796
+  exitflag DOOR
+exit south
+  to 107800
+exit east
+  to 107799
+description
+|The rough, scabrous rock walls in this cavern are damp, almost moist. Large
+|sections of the stone are covered with growths of slimy, viscous brown mould.
+|Small stalactites hang down from the roof above like icicles, slowly dripping
+|percolated, calcareous water to the cavern floor.
+|
+
+room mume:13427509
+id 107799
+name A Crude Armoury
+fingerprint b36d6f4c6621
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain CAVERN
+coord 546 -74 0
+loadflag ARMOUR
+loadflag WEAPON
+exit west
+  to 107798
+description
+|This cavern is in great disorder, the floor littered with all kinds of junk
+|related to warfare. Crates along the eastern wall are filled with crude armour,
+|much of it battered and broken. Several racks of weaponry stand leaning against
+|the north wall, the scimitars and axes in them notched and rusty. The top of a
+|crude wooden table in the middle of the room is the only space where there is
+|some order. A few leatherworker's tools lie on it, but otherwise it is free of
+|clutter.
+|
+contents
+|A weapons rack stands against the wall.
+|In the rack are two broad spears and two scimitars.
+|A sturdy crate made of nailed wooden planks sits on the floor.
+|An orkish warrior of the Tarkhnarb tribe stands guard here.
+|
+
+room mume:5888929
+id 107800
+name End of a Dark Tunnel
+fingerprint bdd77b0a9829
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain CAVERN
+coord 545 -75 0
+exit north
+  to 107798
+exit east
+  to 107801
+description
+|Filthy, dark water drips from the wet, uneven cavern ceiling above. Small
+|rivulets of dirty water trickle down along the walls to form shallow pools where
+|the walls meet the cavern floor. Wet, slimy mould grows across the walls,
+|filling the cave with a musty odour. The tunnel opens up towards the east, where
+|there seems to be a large cavern.
+|
+contents
+|A demon wolf lurks here, its dark form twisting and hiding its shape.
+|
+
+room mume:183486
+id 107801
+name A Large Grotto
+fingerprint 74198c283b0f
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain CAVERN
+coord 546 -75 0
+mobflag ELITE_MOB
+exit west
+  to 107800
+description
+|A wide, high cavity has formed beneath the hills here. The walls are of solid
+|rock and while jagged and uneven, there are no cracks or fissures and the risk
+|of a rock fall should be negligible. There are many signs of recent inhabitation
+|strewn about the large cave, and the inhabitants do not seem prone towards
+|keeping a neat, clean living space.
+|
+contents
+|An orkish warrior, wielding a wooden club, is sleeping here.
+|A powerful, squat orc captain eyes you with contempt and scorn.
+|An orkish warrior, wielding a longsword, is sleeping here.
+|
+
+room mume:12666849
+id 107802
+name In a Natural Cavern
+fingerprint 1fff64463fd0
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain CAVERN
+coord 545 -72 0
+exit south
+  to 107796
+exit east
+  to 107803
+  exitflag DOOR
+description
+|The coarse, jagged stone ceiling is very low in this natural cavern. Much of the
+|cave roof shows cracks and fissures, and every now and then dust and tiny rocks
+|sift down through the cracks and fall to the cavern floor. The cavern extends
+|towards the south, and the roof disappears higher into darkness in that
+|direction.
+|
+
+room mume:254416
+id 107803
+name On a Wide Ledge
+fingerprint a42667d233b9
+area the Old Forest Road
+light LIT
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain HILLS
+coord 546 -72 0
+exit west
+  to 107802
+  exitflag DOOR
+exit down
+  to 107708
+  exitflag CLIMB
+description
+|The stony ground is solid and free of loose rocks and undergrowth, providing a
+|wide, steady ledge cradled against the rock face. The ledge is, however,
+|slightly slanted outwards and a careless step might result in a tumble over the
+|edge. The ledge leads nowhere as it narrows toward both north and south, only to
+|completely disappear after less than twenty yards in either direction.
+|
+
+room mume:16458569
+id 107804
+name Bottom of a Crevice
+fingerprint 2641c39cbb3b
+area the Old Forest Road
+light LIT
+sundeath SUNDEATH
+terrain HILLS
+coord 543 -75 0
+exit north
+  to 107795
+exit up
+  to 107805
+description
+|The ground here consists mostly of dry, hard earth. A few bushes and shrubs
+|struggle to survive on whatever moisture and sun that find their way down to the
+|bottom of the ravine. Several large, jagged boulders lie scattered across the
+|ground, partly buried in the soil and overgrown with moss.
+|
+
+room mume:15311327
+id 107805
+name Crevice in the Hills
+fingerprint 947aa1155044
+area the Old Forest Road
+light LIT
+sundeath SUNDEATH
+terrain HILLS
+coord 543 -78 0
+exit south
+  doorname foliage
+  to 106358
+  doorflag HIDDEN
+  doorflag DELAYED
+  exitflag DOOR
+exit down
+  to 107804
+description
+|The sides of this crevice are rough and uneven, but the walls are far enough
+|apart that two horses could walk here side by side. The crevice leads down into
+|a ravine to the north, the descent steep but not unmanageably so. The ground is
+|solid rock for the most part, with patches of dirt held together by the roots of
+|tough mountain grass and small shrubs. To the south, the crevice ends in a black
+|thicket of tenacious-looking bushes.
+|
+
+room mume:12902659
+id 107867
+name Hollow in the Hills
+fingerprint 2f5d3c57d11f
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain HILLS
+coord 536 -71 0
+exit north
+  to 108861
+exit east
+  doorname darkboulder
+  to 107868
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|The hills seem to form a natural hollow, fully occupied by tall, old trees.
+|Patches of rocks and standalone boulders are randomly strewn throughout the
+|area, partnering with dense shrubs and isolated groves of dark saplings. The
+|deep bowl formed by the hills makes passage in any direction other than north
+|impossible.
+|
+
+room mume:8396010
+id 107868
+name Dark, Oppressive Fissure
+fingerprint b87f2655c9b7
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain TUNNEL
+coord 537 -71 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 108245
+  exitflag GUARDED
+exit west
+  to 107867
+  exitflag DOOR
+description
+|The stench of unwashed beings and excrement fills the air. The darkness spreads
+|greedily towards the entrance seeking to gobble up any natural light. Loose
+|shards of shale and grey stone shift underfoot and dust puffs up with each step.
+|Farther in, the darkness deepens to pitch black.
+|
+contents
+|A large cave troll is here, staying close to his mother.
+|The ugly troll mother is roaming the cave, taking care of her loved ones.
+|
+
+room mume:10597299
+id 107943
+name Rotten Forest by the Road
+fingerprint 7e2299a4b085
+area the Northern Anduin Vale
+light DARK
+sundeath NO_SUNDEATH
+terrain FOREST
+coord 512 -79 0
+exit north
+  to 105929
+exit south
+  to 107944
+description
+|The forest does not look healthy here. Some of the big trees are clearly rotten,
+|and they look like they may fall down at any moment. A few trees have broken and
+|collapsed already, lying among the vegetation as a part of the decayed, smelly
+|mess that covers the ground. Above, the upper part of branches have grown
+|compactly together, making the forest very dark.
+|
+
+room mume:6766142
+id 107944
+name Sinister, Still Forest
+fingerprint ddefac4e05c8
+area the Northern Anduin Vale
+light DARK
+sundeath NO_SUNDEATH
+terrain FOREST
+coord 512 -80 0
+exit north
+  to 107943
+exit south
+  to 106625
+description
+|The black, shadowy forest looms in all directions as far as one can see. The
+|trees are massive, and the big tree trunks are easily more than two yards thick.
+|The ceiling above is formed by the forest itself, blocking the sky totally out
+|of the field of vision. Branches twist to and fro, covered by the seemingly
+|endless vines. The undergrowth looks half rotten, complementing the rather scary
+|and oppressing atmosphere this place has.
+|
+contents
+|A black squirrel peers down from the branches of the trees.
+|
+
+room mume:13026262
+id 107960
+name Murky Part of Mirkwood
+fingerprint 3862d27dea1e
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 539 -83 0
+exit south
+  to 106008
+exit east
+  to 106020
+exit west
+  to 107961
+description
+|The ground here is covered in a thin layer of fog, making the surrounding forest
+|seem cold. The mist swirls with each step and keeps the surface of the othewise
+|dry ground damp. Several trees have fallen, apparently because of the loose soil
+|and their top-heavy branch load. Their rotting remains are festooned with white
+|and grey lichens and green mosses, which suck the remaining colour out of the
+|ancient brown trunks.
+|
+contents
+|A fallen tree lies on the ground, its clump of roots pointing upwards.
+|
+
+room mume:3481327
+id 107961
+name Mirkwood Forest
+fingerprint 30efab51da23
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 538 -83 0
+exit north
+  to 108213
+exit east
+  to 107960
+exit west
+  to 106027
+description
+|The black trees grow tight and tall, creating small tunnels and narrow, twisting
+|passageways between the trunks and dense hanging branches. Darkness dominates
+|the area as thick foliage is not allowing daylight to shine upon the mossy
+|ground. Ominous-looking dark vines hang from the branches in abundance.
+|
+contents
+|Some dark, thick writhing vines whip all around you.
+|
+
+room mume:3657271
+id 107963
+name Amidst the Gloomy Tangles
+fingerprint 44316b7f95cc
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 544 -85 0
+exit east
+  to 106882
+exit west
+  to 107964
+exit down
+  to 109346
+description
+|The dreary, gloomy forest is filled with an almost tangible smell of rot and
+|decay. Slithering lengths of mottled vines creep up the old, gnarled trunks
+|amidst clusters of parasitic fungi. Thick, knotted roots crawling across the
+|ground and thickets of thorn-covered bushes collaborate to make these woods very
+|difficult to travel through.
+|
+
+room mume:8918921
+id 107964
+name Dark Forest
+fingerprint 00d658252b95
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 543 -85 0
+exit north
+  doorname tangledbrush
+  to 107966
+  doorflag HIDDEN
+  exitflag DOOR
+exit east
+  to 107963
+exit west
+  to 107965
+description
+|Great, sprawling shadows of huge, tangled bushes block passage towards the
+|south, but in other directions it might be possible to squeeze through the dense
+|undergrowth. The forest lies deep in shadows, the dense canopy above shrouding
+|the sky from view and it is hard to descry any landmarks to orient by.
+|
+contents
+|A quail stands motionless.
+|
+
+room mume:3995511
+id 107965
+name Black Forest
+fingerprint b9b79286e76c
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 542 -85 0
+exit east
+  to 107964
+exit west
+  to 106011
+description
+|The Forest of Mirkwood completely encloses this space with a thick layer of
+|branches overhead and bristling, thorny vines and tall bushes interspersed with
+|dark, stout tree trunks on every side. Glistening, ebony tendrils dangle from
+|above, while obisidian weeds and grasses provide an odd carpet underfoot.
+|
+contents
+|A fierce boar is here, making grunting noises.
+|
+
+room mume:6556791
+id 107966
+name Dark Forest
+fingerprint 57af0588b5b8
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 543 -84 0
+exit north
+  to 106017
+exit south
+  doorname darkbush
+  to 107964
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|Twisted, gnarled trunks of oak cast strange shadows in the gloom, darker shades
+|of black against a forest floor that has not seen sunlight for centuries. There
+|are no distinguishing landmarks here, nothing to differentiate one part of the
+|area from the others around it. Without a proper sense of direction, it would be
+|possible to wander this dark forest for eternity without finding a way out.
+|
+
+room mume:1018842
+id 107967
+name Barren, Blasted Forest
+fingerprint e68d25103ef8
+area the Old Forest Road
+sundeath SUNDEATH
+terrain FOREST
+coord 542 -84 0
+exit north
+  to 106018
+description
+|Mirkwood opens up into a space where no vegetation grows. Instead, the remnants
+|of tree trunks and undergrowth are flattened in a pattern resembling a
+|concentric circle. In the middle of the circle, nothing grows or lives. It is
+|obvious some spell or power was used here, destroying all of the surroundings.
+|
+
+room mume:4479928
+id 107975
+name Forested Pasture
+fingerprint c151427d0df1
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 535 -85 0
+exit east
+  to 106081
+  exitflag DOOR
+exit west
+  to 106083
+description
+|The dark and dense undergrowth gives way to a central grassy area, which looks
+|like it was a pasture in the past, during the days when the shadow had not yet
+|fallen upon the forest. Now the black trees surround it, arching towards each
+|other creating an intact, black canopy over the opening. An old, but still
+|sturdy fence borders the glade. The eye is drawn to a wooden gate which guards
+|the exit to the east.
+|
+contents
+|The remains of a mass of vines lie here in a heap of rotting compost.
+|
+
+room mume:12990674
+id 107977
+name Ghastly Webbed Tunnel
+fingerprint 86eadcabc0c7
+area the Old Forest Road
+light DARK
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 522 -87 0
+exit east
+  to 123138
+exit up
+  doorname roots
+  to 106472
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|Great roots and vines support the walls and ceiling of the narrow tunnel. Black
+|soil has been cleared from between the foundation of the great trees, creating a
+|treacherous underground path. Moths, termites and other bugs have been caught in
+|many of the webs spanning wide throughout the twisting tunnel. Cracked cocoons
+|have fallen, littering the ground together with a myriad of frail eggs. The
+|tunnel zigzags its way through the roots and rocks eastwards.
+|
+contents
+|A patch of moss grows here on a wet, flat stone.
+|
+
+room mume:15863739
+id 107979
+name Ghastly Webbed Tunnel
+fingerprint 1a5190e7ce36
+area the Old Forest Road
+light DARK
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 523 -86 0
+exit south
+  to 123138
+exit east
+  doorname darksoil
+  to 107980
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|A mixture of withered old roots and younger agile ivy create a twisting tunnel.
+|Many cobwebs have been spun from root to root. The dark soil is packed solid
+|among the rocks and boulders. Bugs of all sorts scurry along the floor, others
+|hanging lifeless in the ashen webs. The tunnel continues in its pitch black
+|darkness to the east and south.
+|
+
+room mume:6448865
+id 107980
+name Collapsed Webbed Tunnel
+fingerprint 41c5cc512790
+area the Old Forest Road
+light DARK
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 524 -86 0
+exit west
+  doorname rockpile
+  to 107979
+  doorflag HIDDEN
+  exitflag DOOR
+exit up
+  to 107981
+description
+|A tunnel opening has collapsed, with a small mound of boulders impeding any
+|further travel to the west. A slope lined by fallen trunks and gnarled, old
+|branches leads upwards, into the ground level of Mirkwood. Ashen webs cover most
+|of the surroundings, making it hard to find the way.
+|
+
+room mume:13721088
+id 107981
+name Forest Glade
+fingerprint 4c8e4220857f
+area the Old Forest Road
+terrain FOREST
+coord 524 -83 0
+exit east
+  to 107982
+exit down
+  to 107980
+description
+|The forest canopy opens up a bit here, allowing a stream of sunlight to reach
+|the forest floor below, where yellow, waist-high grass grows in abundance. A
+|ring of rocks have been placed off to the eastern part of the glade; no doubt
+|this place was sometimes used as a camp ground. The forest around the glade is
+|massive and dark. Between the bushes, a web-covered mouth of a tunnel leads
+|diagonally downwards, and in other directions the thick, thorny bushes makes
+|passage impossible except to the east.
+|
+
+room mume:2758039
+id 107982
+name Mirkwood Forest
+fingerprint c203bb6480cf
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 525 -83 0
+exit south
+  to 107983
+exit west
+  exitflag UNMAPPED
+description
+|Towering, dark oaks stand together in dense rows, their massive and gnarled
+|canopies blotting out any natural light from above. Long, foul-smelling strands
+|of lichen hang down from the boughs, and blackish, green-tinged mosses cling to
+|the huge, scarred trunks. Among the upper canopy, platforms made of spider web
+|and vegetation connect all the trees of the area together. To the east, a narrow
+|strip of rich red cloth has been attached to a branch with no obvious intention
+|or meaning.
+|
+note
+|The rickety webs give way, and you fall through the tunnel floor.
+|
+
+room mume:11175778
+id 107983
+name Mirkwood Forest
+fingerprint 12ac25397ee6
+area the Old Forest Road
+light DARK
+terrain FOREST
+coord 525 -84 0
+exit north
+  to 107982
+exit south
+  to 106507
+description
+|Massive, moss-covered trunks rest here on this overgrown, boulder-strewn forest
+|floor. Apparently fallen a long time ago, they have curiously enough been
+|arranged in such a way that they all point towards a common centre where a
+|large, black boulder rests on a slightly elevated part of the forest.
+|Undergrowth and moss have run wild here, except in the centre, where the boulder
+|remains unblemished.
+|
+
+room mume:874560
+id 107995
+name Shady, Rocky Cavern
+fingerprint 659e2df3c8c1
+area the Old Forest Road
+light DARK
+ridable RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 533 -74 0
+mobflag AGGRESSIVE_MOB
+exit south
+  to 105962
+  exitflag DOOR
+description
+|A wide, rough cavern opens up in the darkness. The ceiling is somewhere far
+|above, leaving enough space for a stone giant to stand in full height and still
+|be unable to reach anything. The walls are far from each other, there must be
+|tens of yards space between them. The ground is filled with gravel, rocks - and
+|half-eaten carcasses.
+|
+contents
+|A skeleton of some humanoid lies in the dust.
+|A cavebear is sleeping here.
+|
+
+room mume:12050168
+id 107997
+name Grove of Wicked Plants
+fingerprint d457cd7f07b3
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 570 -83 0
+loadflag HERB
+exit west
+  to 107998
+description
+|A black, weird-looking rock stands in the middle of this dark grove. The rock is
+|about ten feet high, with two veins of ore visible. A huge, almost two feet
+|thick root has entwined itself around the rock as if holding it fast to the
+|ground like an arm of the forest protecting its own treasures. All around, sharp
+|branches reach out from giant gnarled trunks standing next to each other. An
+|abundance of vines growing between the trunks create a wall that severely limits
+|travel options.
+|
+contents
+|Massive, black, oozing vines reach out from the choked canopy.
+|
+
+room mume:14725529
+id 107998
+name Grove of Wicked Plants
+fingerprint a0f9091067bf
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 569 -83 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 107997
+exit west
+  to 107999
+description
+|Below the dark canopy of Mirkwood, masses of corpse-grey trees are leaning
+|towards the small opening in a perfect unison. The trees have lost their
+|vitality but still stand as massive as ever, darkening the surroundings with
+|their thick trunks. Old, gnarled roots snake across the ground, making walking
+|difficult and riding impossible. Some of the trees are gnawed by ivy, some of
+|them have fallen over and now lie rotting on the ground. The rotting trees seem
+|to have been disturbed recently. Patches of the forest floor are riddled with
+|traces of a struggle, some of the roots have old cuts in them and the ground
+|looks disturbed as if it had been dug in recently.
+|
+contents
+|A skeleton of some humanoid lies in the dust.
+|Some thick writhing vines whip all around you.
+|The wicked undergrowth rustles malevolently, shifting and widening.
+|A mass of wriggling vines drops on you from the trees.
+|
+
+room mume:15028578
+id 107999
+name Grove of Wicked Plants
+fingerprint 65fad1581310
+area the Old Forest Road
+light DARK
+ridable NOT_RIDABLE
+terrain FOREST
+coord 568 -83 0
+loadflag HERB
+exit north
+  to 106230
+  doorflag DELAYED
+  exitflag DOOR
+  exitflag DAMAGE
+exit east
+  to 107998
+description
+|Like a tightening circle, the plants of this dark sinister grove seem to shift
+|around as if trying to reach for travellers. Black shrubbery covered in nasty
+|sharp thorns, oozing vines thick as a bear's neck and towering trunks have all
+|entangled together, leaving only a few exits open below and between the plants.
+|The ground is shadowed by the continuous canopy of Mirkwood which filters out
+|most of the light that could ever reach this place.
+|
+contents
+|A mass of wriggling vines drops on you from the trees.
+|
+note
+|blackflower
+|

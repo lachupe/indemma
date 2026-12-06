@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const SeedMaps = preload("res://tests/seed_maps.gd")
+
 # The cliff look (docs/current/map-knowledge.md, "The relief reading"; RoomFaces.face_look(), build_cliff()): a face between two rooms
 # side by side that no way joins, or between a room and the land of an empty cell, is a cliff of faceted rock and not
 # a flat slab, from a bank's height up.
@@ -65,11 +67,7 @@ func land_sample(x: int, y: int) -> float:
 	return float(land_by_cell.get(Vector2i(x, y), 0.0))
 
 static func room_xml(id: String, name: String, cell: Vector2i, terrain: String, exits: Dictionary) -> String:
-	var text: String = '<room id="%s" name="%s"><coord x="%d" y="%d" z="1"/><terrain>%s</terrain><description>A place.</description>' % [
-		id, name, cell.x, cell.y, terrain]
-	for direction: String in exits:
-		text += '<exit dir="%s"><to>%s</to></exit>' % [direction, exits[direction]]
-	return text + "</room>"
+	return SeedMaps.room(id, "", name, Vector3i(cell.x, cell.y, 1), terrain, exits, [["description", "A place."]])
 
 ## Pairs side by side, west and east, no exit between the two of a pair but 140's way up; each with a room south of
 ## it so that none stands alone.
@@ -107,15 +105,13 @@ static func made_up_map() -> String:
 	rooms.append(room_xml("223", "Behind", Vector2i(101, -1), "FIELD", {"north": "221"}))
 	rooms.append(room_xml("140", "Stair Foot", Vector2i(40, 0), "FIELD", {"up": "141"}))
 	rooms.append(room_xml("141", "Stair Top", Vector2i(41, 0), "FIELD", {"down": "140"}))
-	return '<map type="mmapper2xml" version="1.0.0">' + "".join(rooms) + "</map>"
+	return SeedMaps.join(rooms)
 
 func run() -> void:
 	var xml_path: String = "user://cliff-test-%d.xml" % OS.get_process_id()
 	var overlay_path: String = "user://cliff-test-%d.json" % OS.get_process_id()
 	scratch.append_array([xml_path, overlay_path, overlay_path + ".tmp"])
-	var file := FileAccess.open(xml_path, FileAccess.WRITE)
-	file.store_string(made_up_map())
-	file.close()
+	SeedMaps.write(xml_path, made_up_map())
 	check_rule()
 	await check_built(xml_path, overlay_path)
 	for path: String in scratch:
@@ -271,7 +267,7 @@ func check_built(xml_path: String, overlay_path: String) -> void:
 	var written: Dictionary = OverlaySchema.empty()
 	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(written)) == OK, "The made-up overlay is written")
 	var map := MapCatalogue.new()
-	check(map.load_xml(xml_path), map.error)
+	check(map.load_map(xml_path), map.error)
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, OverlayIO.stack(overlay_path), map), "The overlay loads: " + overlay.error)
 	map.layout.apply_spaces(overlay.spaces())
