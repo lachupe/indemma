@@ -160,6 +160,13 @@ class TransformerSkip(unittest.TestCase):
         s.close()
 
 
+class Canon(unittest.TestCase):
+    def test_a_key_json_would_turn_into_a_string_is_refused(self):
+        with self.assertRaises(TypeError):
+            store_mod.canon({"a": [{1: "x"}]})
+        self.assertEqual(store_mod.load(store_mod.canon({"a": [{"1": "x"}]})), {"a": [{"1": "x"}]})
+
+
 class EdgeIndex(unittest.TestCase):
     def test_edges_of_is_the_filter_in_table_order(self):
         from bake.cave_shell import rooms

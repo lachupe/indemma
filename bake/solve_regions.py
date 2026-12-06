@@ -130,7 +130,7 @@ class Regions:
         results = dict(self.reused)
         made = self.pending.take()
         results.update((block, result) for block, (result, _) in made.items())
-        if self.keys is not None and self.store is not None and self.solving:
+        if self.keys is not None and self.store is not None:
             with self.store.tx() as tx:
                 for block in self.solving:
                     rec = reads.Recording()
@@ -138,6 +138,8 @@ class Regions:
                     rec.merge(made[block][1])
                     piece = {"inputs": self.keys[block], "reads": rec.fingerprint(self.names, self.leave), "result": results[block]}
                     tx.put_bytes(KIND, _name(block), pickle.dumps(piece, protocol=5), STEP)
+                for name in set(tx.keys(KIND)) - {_name(b) for b in self.blocks}:
+                    tx.remove(KIND, name, STEP)
         return {block: results[block] for block in self.blocks}
 
 

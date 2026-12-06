@@ -200,7 +200,7 @@ class PieceKeep:
                 for x in json.load(handle).get("ledges", []):
                     if x.get("course"):
                         ledges[digest_of(touched._ledge_key(x))] = {"rooms": [str(r) for r in x.get("rooms", [])], "course": x["course"]}
-        except (OSError, ValueError):
+        except FileNotFoundError:
             pass
         self._rooms_new = rooms
         self._planes = {str(k): [float(x) for x in v] for k, v in pc.global_planes.items()}

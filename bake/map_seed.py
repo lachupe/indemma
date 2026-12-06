@@ -417,7 +417,7 @@ def _marker(items):
             try:
                 out["angle"] = float(value)
             except ValueError:
-                out["angle"] = 0.0
+                raise SeedError("a marker's angle %r is no number" % value) from None
         elif tag in ("pos1", "pos2"):
             x, y, z = (float(n) for n in value.split(" "))
             out["at" if tag == "pos1" else "to"] = [x / 100.0, y / 100.0, z]

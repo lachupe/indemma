@@ -71,6 +71,15 @@ class ReadsKeepTheWindows(unittest.TestCase):
         regions, _ = self.run_once()
         self.assertEqual(regions.solving, [])
 
+    def test_a_gone_blocks_window_leaves_the_store(self):
+        self.run_once()
+        del self.rooms["2"]
+        self.body = set(self.rooms)
+        self.keys = sr.window_keys(sr.blocks(self.rooms, self.body), self.rooms, self.body, Land([], {}), {"code": "c"})
+        self.run_once()
+        with self.store.tx() as tx:
+            self.assertEqual(sorted(tx.keys(sr.KIND)), [sr._name(b) for b in sr.blocks(self.rooms, self.body)])
+
     def test_an_unknown_value_cannot_be_keyed(self):
         with self.assertRaises(TypeError):
             sr.window_keys(sr.blocks(self.rooms, self.body), self.rooms, self.body, Land([], {}), {"code": object()})
