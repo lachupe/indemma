@@ -1562,11 +1562,11 @@ func set_land_lit(on: bool) -> void:
 	if on and _lit_shader == null:
 		_lit_shader = LandBakeScript.variant("LAND_LIT")
 	var full: Shader = _lit_shader if on else SHADER
-	for each: ShaderMaterial in materials:
-		if land_bake == null or each != land_bake.live:
-			each.shader = full
 	if land_bake != null:
 		land_bake.set_lit(on, full)
+		return
+	for each: ShaderMaterial in materials:
+		each.shader = full
 
 var _land_lit: bool = false
 var _lit_shader: Shader = null

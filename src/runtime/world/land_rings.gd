@@ -33,6 +33,13 @@ static func half(index: int, tiled: bool = false) -> float:
 		return Ring0TilesScript.square_half()
 	return spacing(index) * grid(index) * 0.5
 
+static func inner_half(index: int) -> float:
+	if index == 0:
+		return 0.0
+	if index == 1:
+		return maxf(half(0, false), half(0, true))
+	return half(index - 1)
+
 static func square(index: int, at: Vector2, tiled: bool = false) -> Rect2:
 	var middle: Vector2 = centre(index, at, tiled)
 	var reach: float = half(index, tiled)
