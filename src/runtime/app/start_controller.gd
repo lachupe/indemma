@@ -293,8 +293,13 @@ func back_from_offline() -> void:
 
 ## The one state behind the map's drawing (MapGate.set_in_game()). Online and not yet in, the transcript may stand (MapGate.LOGIN_TRANSCRIPT).
 func set_in_game(on: bool) -> void:
+	var entering: bool = on and not in_game
 	in_game = on
 	sync_map()
+	if entering and session_controller != null and session_controller.console != null:
+		session_controller.console.write_notice(BUG_KEY_LINE)
+
+const BUG_KEY_LINE: String = "F11 reports a bug: say what went wrong and press Enter; it goes to the Indemma project with this room."
 
 ## Tells the HUD the state: online and not yet in (connecting, or logged in at MUME's login or account menu), the transcript stands.
 func sync_map() -> void:

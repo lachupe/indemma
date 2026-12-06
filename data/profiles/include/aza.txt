@@ -330,5 +330,3 @@
 #action >scrollM A large glowing rune "M"=#print   scroll: BLIND
 #action >scrollE A large glowing rune "E"=#print   scroll: HEAL
 
-# The user, 2026-11-29: F11 files a map ticket from a small prompt, no command line (FEAT.410). Replaces slot 11 for aza only.
-#bind F11=#prompt ticket: #createticket $0

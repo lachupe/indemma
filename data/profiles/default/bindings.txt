@@ -83,7 +83,7 @@
 #bind Ctrl+Alt+Keypad 6=#var door=$map.door.east east
 #bind Ctrl+Alt+Keypad 7=#var door=$map.door.up up
 #bind Ctrl+Alt+Keypad 1=#var door=$map.door.down down
-# The fight: Tab the next target (in the command line it completes the word), F1-F12 and 1-4 the action bar's cells.
+# The fight: Tab the next target (in the command line it completes the word), F1-F10, F12 and 1-4 the action bar's cells; F11 reports a bug.
 # Tab is read ahead of the windows (global), or it would move the focus from control to control.
 #bind global:Tab=#target next
 #bind global:Shift+Tab=#target prev
@@ -103,7 +103,6 @@
 #bind F8=#slot 8
 #bind F9=#slot 9
 #bind F10=#slot 10
-#bind F11=#slot 11
 #bind F12=#slot 12
 #bind Shift+F9=#rescue worst
 # The followers' orders go to whom the order bar addresses ($follower).
@@ -177,3 +176,4 @@
 #bind Alt+G=#prompt target: #var target=$0
 #bind Alt+O=#prompt door: #var door=$0
 #bind Alt+P=#prompt wimpy: wimpy $0
+#bind F11=#prompt bug report: #createticket $0

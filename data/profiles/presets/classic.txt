@@ -11,4 +11,3 @@
 #bind F7=
 #bind F8=
 #bind F10=
-#bind F11=
