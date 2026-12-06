@@ -5,8 +5,8 @@
 #   tools/perf_tour.sh --mode=gpu|headless [--preset=laptop|balanced|full] [--cold] [--label=PERF.7-before] \
 #       [--legs=shire,mirkwood] [--no-table] [--size=1920x1080] [--method=forward_plus|mobile|gl_compatibility] [--display=window]
 #
-# --mode=gpu (the deciding one): a real renderer off screen through tools/headless_gpu_run.sh, cage on the Intel render
-#   node where cage is installed (the ThinkPad), else Xvfb with the NVIDIA ICD (arch). --display=window instead: a
+# --mode=gpu (the deciding one): a real renderer off screen through tools/headless_gpu_run.sh in cage, on the NVIDIA
+#   driver where its ICD is installed, else on the Intel render node; Xvfb with the NVIDIA ICD where cage is missing. --display=window instead: a
 #   full-screen window on the caller's desktop (DISPLAY / WAYLAND_DISPLAY), the way the game is played; it shows on the
 #   user's screen, so only with their yes. Arch's PERF runs use it: Xvfb caps arch near 50 fps (PERF.1). --mode=headless: draws nothing,
 #   the scripts' cost alone.
@@ -66,6 +66,9 @@ if [[ "$mode" == gpu ]]; then
       --egl-vendor=/usr/share/glvnd/egl_vendor.d/10_nvidia.json)
   elif (( window )); then
     display=(--display=window)   # headless_gpu_run's defaults: Intel's Vulkan and Mesa's EGL (the ThinkPad)
+  elif command -v cage >/dev/null && [[ -f /usr/share/vulkan/icd.d/nvidia_icd.json ]]; then
+    display=(--display=cage --vk-icd=/usr/share/vulkan/icd.d/nvidia_icd.json
+      --egl-vendor=/usr/share/glvnd/egl_vendor.d/10_nvidia.json --expect=NVIDIA)
   elif command -v cage >/dev/null; then
     display=(--display=cage)
   else
