@@ -15,17 +15,22 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: i
 	var lip: Dictionary = {}
 	var growth: Array = []
 	var walled: Array = []
+	var words: String = EdgeRules.accent_of_room_words(catalogue, id, side, place)
+	var unplaced: String = EdgeRules.accent_of_place(catalogue, id, EdgeRules.accent_of_room_words(catalogue, id, side, ""), "", false, edge)
+	var level_here: String = EdgeRules.accent_of_place(catalogue, id, words, place, false, edge)
+	var dropped_here: String = EdgeRules.accent_of_place(catalogue, id, words, place, true, edge)
 	for kind: String in CLASSES:
 		var found: Dictionary = style_of(catalogue, overlay, id, side, rooms, kind)
 		if not found.is_empty():
 			style[kind] = found
 		if brush or str(found.get("kind", "")) in EdgeRules.GROWTH_STYLES:
 			growth.append(kind)
-		if EdgeRules.accent_at(catalogue, overlay, id, side, kind, "", false, edge, rooms) == "wall":
+		var styled: String = EdgeRules.accent_of_style(kind, str(found.get("kind", "")))
+		if (styled if not styled.is_empty() else unplaced) == "wall":
 			walled.append(kind)
-		var level: String = EdgeRules.accent_at(catalogue, overlay, id, side, kind, place, false, edge, rooms)
+		var level: String = styled if not styled.is_empty() else level_here
 		accent[kind] = level
-		var dropped: String = EdgeRules.accent_at(catalogue, overlay, id, side, kind, place, true, edge, rooms)
+		var dropped: String = styled if not styled.is_empty() else dropped_here
 		if dropped != level:
 			lip[kind] = dropped
 	var out: Dictionary = {"place": place, "accent": accent}
