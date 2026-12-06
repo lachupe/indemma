@@ -231,7 +231,7 @@ func synthetic() -> void:
 	filler.build_all(window)
 	filler.clear_chunks()
 	for chunk: Vector2i in filler.get("_by_chunk").keys():
-		filler.build_chunk(window, chunk, wanted)
+		filler.take_chunk(chunk, filler.pose_now(chunk, wanted), wanted)
 	check(int(filler.totals().get(key, 0)) <= 50 and not filler.capped.is_empty(), "A cap of 50 holds: %d" % int(filler.totals().get(key, 0)))
 	filler.clear_chunks()
 	filler.build_all(window)

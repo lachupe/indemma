@@ -272,7 +272,7 @@ func build_near(window: MapWindow, most: int, now: bool = not threaded) -> void:
 	var room: int = most if now else most - _asked.size()
 	for k: int in range(mini(maxi(room, 0), missing.size())):
 		if now:
-			take_chunk(missing[k][1], pose_now(missing[k][1], wanted))
+			take_chunk(missing[k][1], pose_now(missing[k][1], wanted), wanted)
 		else:
 			ask_chunk(missing[k][1], wanted)
 	var cell := Vector2i(roundi(here.x), roundi(here.y))
@@ -311,7 +311,7 @@ func took(posed: Dictionary, chunk: Vector2i) -> void:
 			ask_chunk(chunk, detail_now())
 		return
 	if wanted_now(chunk):
-		take_chunk(chunk, posed)
+		take_chunk(chunk, posed, detail_now())
 
 func take_posed() -> void:
 	var budget: FrameBudget = FrameBudget.shared()
@@ -431,9 +431,8 @@ func seed_name(seed: Vector2i) -> String:
 	var ids: Array = band.seed_ids(seed)
 	return str((_catalogue.rooms.get(str(ids[0]), {}) as Dictionary).get("name", "")) if not ids.is_empty() else ""
 
-func take_chunk(chunk: Vector2i, posed: Dictionary) -> void:
+func take_chunk(chunk: Vector2i, posed: Dictionary, wanted: Dictionary) -> void:
 	_pieces[chunk] = posed["pieces"]
-	var wanted: Dictionary = detail_now()
 	var extra_cap: int = DistanceDial.filler_extra(DistanceDial.numbers(_catalogue), _detail_word())
 	var left_out: int = 0
 	var node := Node3D.new()
