@@ -4106,7 +4106,6 @@
      ],
      "allow": [],
      "known": [
-      "src/runtime/bodies/cast_ring.gd",
       "src/runtime/ground/tuft_shader.gd",
       "src/runtime/world/maze_mist.gd",
       "src/runtime/world/place_envelope_shell.gd",
