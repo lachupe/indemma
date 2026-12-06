@@ -5206,7 +5206,7 @@
   },
   {
    "id": "way.front_stair",
-   "sees": "where the ways of a space's front room and entrance stand when the space is entered up or down: the rules' placement on the map with no land, decided once before stage 1, so the seat (the space's display and fit) and the drawn stair are one answer in every load and the ways step",
+   "sees": "where the way into a space entered up or down stands (its front room's way into it, and its entrance's way back): the rules' placement on the map with no land, decided once before stage 1, so the seat (the space's display and fit) and the drawn stair are one answer in every load and the ways step; the front room's other ways are the rules' on the land, like any room's (FIX.960)",
    "stage": "4 bake Godot steps",
    "owner": "bake/steps/bake_edges.gd",
    "record": "front_stairs.json (the edge step's, beside edges.json.gz; shipped as data/world/front_stairs.json)",
