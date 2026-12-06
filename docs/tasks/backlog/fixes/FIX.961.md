@@ -1,0 +1,52 @@
+---
+id: "FIX.961"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "Spells and skills"
+---
+
+# FIX.961 — Rule engine hygiene
+## Goal and scope
+
+The user (2026-12-06): "Srnd another fable agent to check yhe built in client and its connectivity with the game UI and engine.
+What can the user do, what can they redefine?
+Is it enough? How to fix?"
+
+From Fable's built-in client review, <storage>/ui/client-review-fable.md, section 5.4 row 7. Section 3.5, 3.6, 3.7 and 2.1 findings and section 5.4 step 7. Four defects of the rule engine: `#import` silently drops the file's buttons, `#list` lines and `#include` lines (command_runner.gd:1024-1033); the echo guard takes a MUME line identical to one of the last 8 sent commands for an echo and no action hears it (command_engine.gd:1189-1192), though MUME does not echo; a half line kept in `_partial` is glued to the first line after a reconnect (command_engine.gd:137, :1177); rule sends are not marked or capped (if FEAT.545 has not done it). 
+
+Priority P2: the review calls the echo guard "harmless in practice"; none of the four is ranked as hurting play.
+
+Deletes: the echo list `_sent_recent`. Fable's decision that binds it (review 5.2): 7.
+
+Place in Fable's order (review 5.4): after FEAT.457 slice 3 (step 1); order 1, then 2 and 7, then 3, then 4, then 5 and 6; 8 and 9 any time after 1. The Coordinator routes the client-language plan, steps 1-8, to Spells and skills as one track.
+
+Fact and owner: the client language's rule engine (FEAT.457); find with tools/facts.py who command_engine.gd.
+
+## Acceptance
+
+- `#import` then `#export` gives the same text (buttons, lists and includes kept).
+- A line equal to a recent command still reaches the actions.
+- `_partial` is empty after the link goes down.
+- A rule's send is marked with its source and counted against the cap.
+
+## Validation
+
+An import/export round-trip test, a rule test on an echo-like line, a link-down test; quick_gate.
+
+## Decisions and evidence
+
+- Fable, 2026-12-06 (the user away): <storage>/ui/client-review-fable.md, sections 4, 5.1, 5.2, 5.4.
+- ADR 0213, ADR 0214, ADR 0272 item 1.
+- The plan was written without a live test; nothing here was run.
+
+## Handoff / resume
+
+Updated: 2026-12-06 CET
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: Write the import/export round-trip test first, red, then fix command_runner.gd:1024-1033.
+Blockers / unverified: FEAT.457 slice 3 (step 1), and FEAT.545 for the send cap (step 2); in Fable's order it goes with step 2.
