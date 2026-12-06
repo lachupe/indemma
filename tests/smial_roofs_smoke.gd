@@ -245,6 +245,8 @@ func model_checks(roof: MapRoof, label: String) -> void:
 	else:
 		check(apron.position.x < rooms_box.position.x and apron.end.x > rooms_box.end.x and apron.position.z < rooms_box.position.z
 			and apron.end.z > rooms_box.end.z, "%s: its turf apron reaches past the rooms' lines: %s over %s" % [label, apron, rooms_box])
+	var kept: bool = roof.keeps_inside
+	roof.keeps_inside = false
 	roof.take_off(true)
 	check(roof.pieces.all(func(piece: MeshInstance3D) -> bool: return not piece.is_visible_in_tree()),
 		"%s: inside, the model is put away" % label)
@@ -253,6 +255,7 @@ func model_checks(roof: MapRoof, label: String) -> void:
 	roof.keeps_inside = true
 	roof.take_off(true)
 	check(roof.pieces.all(func(piece: MeshInstance3D) -> bool: return piece.is_visible_in_tree()), "%s: a model that keeps its inside stays up inside" % label)
-	roof.keeps_inside = false
+	roof.keeps_inside = kept
+	roof.take_off(false)
 
 func _initialize() -> void: call_deferred("run")
