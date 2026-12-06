@@ -309,15 +309,22 @@ LAYOUT = "data/overlays/layout_hand.json"
 
 class EachEditKind(unittest.TestCase):
     """Each kind of map edit wakes the rooms it bears on, never the whole map, and incremental == cold; an entry wakes the rooms it names
-    at any depth, whatever its section, and only an entry naming no room wakes the map."""
+    at any depth, whatever its section, and the rooms it named at the last run (a room an entry stops naming is woken too); only an entry
+    naming no room now and none before wakes the map."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.layers = {LAYOUT: {"spaces": {"space:hall": {"rooms": ["mume:101"]}}, "world": {"tint": 1}}}
-        self.inputs = write_inputs(os.path.join(self.tmp.name, "base"), rooms_map(), {}, self.layers)
-        self.store = os.path.join(self.tmp.name, "base.sqlite")
-        run(self.store, self.inputs, Producer(self.tmp.name, full_table()), os.path.join(self.tmp.name, "base.json.gz"))
+        self.base("base", {LAYOUT: {"spaces": {"space:hall": {"rooms": ["mume:101"]}}, "world": {"tint": 1}}})
+
+    def base(self, name, layers):
+        """The store the edits start from: one cold run on `layers`."""
+        folder = os.path.join(self.tmp.name, name)
+        os.makedirs(folder)
+        self.layers = layers
+        self.inputs = write_inputs(os.path.join(folder, "inputs"), rooms_map(), {}, layers)
+        self.store = os.path.join(folder, "base.sqlite")
+        run(self.store, self.inputs, Producer(folder, full_table()), os.path.join(folder, "base.json.gz"))
 
     def edit(self, name, rooms=None, layers=None):
         folder = os.path.join(self.tmp.name, name)
@@ -348,6 +355,37 @@ class EachEditKind(unittest.TestCase):
     def test_an_entry_naming_no_room_wakes_the_map(self):
         layers = {LAYOUT: {"spaces": {"space:hall": {"rooms": ["mume:101"]}}, "world": {"tint": 2}}}
         self.assertEqual(self.edit("world", layers=layers), [None])
+
+    def test_an_entry_that_drops_a_room_wakes_the_dropped_room_too(self):
+        self.base("two", {LAYOUT: {"spaces": {"space:hall": {"rooms": ["mume:101", "mume:103"]}}}})
+        layers = {LAYOUT: {"spaces": {"space:hall": {"rooms": ["mume:101"]}}}}
+        self.assertEqual(self.edit("dropped", layers=layers), [["1", "2", "3", "4"]])
+
+    def test_a_removed_entry_wakes_the_rooms_its_value_named(self):
+        self.base("shed", {LAYOUT: {"spaces": {"space:hall": {"rooms": ["mume:101"]}, "space:shed": {"rooms": ["mume:104"]}}}})
+        layers = {LAYOUT: {"spaces": {"space:hall": {"rooms": ["mume:101"]}}}}
+        self.assertEqual(self.edit("removed", layers=layers), [["3", "4", "5"]])
+
+    def test_an_entry_that_names_no_room_any_more_wakes_the_rooms_it_named(self):
+        self.base("shed", {LAYOUT: {"spaces": {"space:hall": {"rooms": ["mume:101"]}, "space:shed": {"rooms": ["mume:104"]}}}})
+        layers = {LAYOUT: {"spaces": {"space:hall": {"rooms": ["mume:101"]}, "space:shed": {"rooms": []}}}}
+        self.assertEqual(self.edit("emptied", layers=layers), [["3", "4", "5"]])
+
+    def test_the_names_follow_the_entries_held(self):
+        self.base("shed", {LAYOUT: {"spaces": {"space:hall": {"rooms": ["mume:101"]}, "space:shed": {"rooms": ["mume:104"]}}}})
+        layers = {LAYOUT: {"spaces": {"space:hall": {"rooms": ["mume:102", "mume:101"]}}}}
+        folder = os.path.join(self.tmp.name, "names")
+        os.makedirs(folder)
+        inputs = write_inputs(os.path.join(folder, "inputs"), rooms_map(), {}, layers)
+        for name, store in (("incremental", self.store), ("cold", os.path.join(folder, "cold.sqlite"))):
+            with self.subTest(run=name):
+                run(store, inputs, Producer(folder, full_table()), os.path.join(folder, name + ".json.gz"))
+                opened = Store(store)
+                try:
+                    held = Tx(opened.db, 0).all(transform_edges.NAMED)
+                finally:
+                    opened.close()
+                self.assertEqual(held, {LAYOUT + "#spaces#space:hall": ["mume:101", "mume:102"]})
 
 
 class OneWriter(unittest.TestCase):
