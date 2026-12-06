@@ -1,12 +1,12 @@
 class_name ShaderWarmup
 extends Node3D
 
-## The kinds shipped with the game, and those this machine's play met beyond them.
 const SHIPPED: String = "res://data/render/warm_kinds.json"
-const RECORD: String = "user://warm_kinds.json"
-## The most kinds the record keeps (the newest), and the most a `--warm-record` run writes.
-const RECORD_MOST: int = 256
-const RECORD_ALL_MOST: int = 4096
+const WALK: String = "user://warm_walk.json"
+const FIGURE: String = "figure"
+const CATALOGUE: String = "catalogue"
+const WALKED: String = "walk"
+const TWIN: String = "twin"
 ## Where the stage stands: far under and far beside everything a window draws, so that no camera of the game sees it
 ## and the rooms are not in its sun's shadow passes.
 const STAGE_AT := Vector3(-90000.0, -3000.0, -90000.0)
@@ -51,10 +51,7 @@ const PRIMITIVE_FORMAT: int = Mesh.ARRAY_FORMAT_VERTEX | Mesh.ARRAY_FORMAT_NORMA
 ## detail (it mixes NORMAL_MAP), anisotropy and the height map. Unless triplanar, which writes its own.
 const TANGENT_FEATURES: PackedStringArray = ["normal_enabled", "bent_normal_enabled", "detail_enabled", "anisotropy_enabled",
 	"heightmap_enabled"]
-## A kind of a material alone, met on no piece (a combination the library keeps): drawn on the formats most of the
-## plain materials' kinds have, ANY_FORMATS of them.
-const ANY_FORMAT: int = 0
-const ANY_FORMATS: int = 3
+const NODE_FORMAT: int = 0
 ## The prefixes of a kind's material: a StandardMaterial3D's combination of features, a shader made in code (by the
 ## md5 of its code), a Label3D or Sprite3D by what chooses its shader. A shader of the project's is its path.
 const STD: String = "std:"
@@ -65,8 +62,6 @@ const LABEL_PROPERTIES: PackedStringArray = ["billboard", "shaded", "double_side
 	"alpha_cut", "alpha_antialiasing_mode", "texture_filter"]
 const SPRITE_PROPERTIES: PackedStringArray = ["billboard", "shaded", "double_sided", "no_depth_test", "fixed_size",
 	"alpha_cut", "alpha_antialiasing_mode", "texture_filter", "transparent"]
-const PALETTE: String = "res://src/runtime/world/shaders/palette.gdshader"
-const PALETTE_FADE: String = "res://src/runtime/world/shaders/palette_fade.gdshader"
 const SHADER_FOLDER: String = "res://src/runtime/world/shaders"
 ## The sentinel's files: PENDING stands while a pass that may hang the GPU runs and for SENTINEL_FRAMES after its view
 ## is shown; VERDICTS has the devices (device_key()) a start died on, and those the pass went through on (OK_MOST).
@@ -123,12 +118,11 @@ const STAGE_NAMES: Dictionary[Stage, String] = {Stage.OFF: "", Stage.PUMP: "the 
 ## The ShaderMaterials of the project's shaders and of those made in code, one each, asked for once the shaders are
 ## made (WarmMaterials.all(), given by the explorer's StartupWatch).
 var materials_provider: Callable = Callable()
-## Whether every kind met is recorded (`--warm-record`), and where the record goes.
 var record_all: bool = false
 ## `--warm-trace`: the pass says what each long frame followed.
 var trace: bool = false
 var _traced: String = ""
-var record_path: String = RECORD
+var record_path: String = WALK
 ## Where the stamp is read and written ("" neither: the tests that do not ask for it).
 var stamp_path: String = STAMP
 ## This start was proven warm by its stamp (warm_by()): every kind went to the tail, nothing held the load.
@@ -171,10 +165,9 @@ var device_facts: Dictionary = {}
 var sentinel: Dictionary = {}
 
 var stage: Stage = Stage.OFF
-## The kinds of this run, as read (shipped and recorded) and with those made of them (twins()).
 var kinds: Array[Dictionary] = []
 var shipped_count: int = 0
-var recorded_count: int = 0
+var unheld: int = 0
 ## How the pass went, for the log's line and the tests: the kinds to show, kinds shown, kinds that could not be
 ## made, the frames it ran, the longest of them (ms), the most of one frame its own script took (usec), the pipelines asked for meanwhile.
 var total: int = 0
@@ -270,20 +263,15 @@ var _view_built: bool = false
 var _view_opened: bool = false
 var _hold_started_ms: int = 0
 var _wait_frames: int = 0
-## The record: every kind known (shipped, recorded, made of them, met), by kind_id(); the plain materials' ids
-## known on any format; those met this run beyond them; the nodes that entered the tree, not looked at yet (instance
-## id, frame); a material's id by its instance id, with a weak reference to it.
 var known: Dictionary[String, bool] = {}
 var recorded: Array[Dictionary] = []
-var _known_std: Dictionary[String, bool] = {}
 var _pending: Array[int] = []
 var _pending_frame: Array[int] = []
 var _ids: Dictionary[int, Array] = {}
 var _asked_seen: int = 0
 var _rise_frame: int = -1000
-var _kept_seen: int = -1
-var _kept_looked_ms: int = 0
 var _dirty_since_ms: int = -1
+var _uncounted: bool = false
 var _building: bool = false
 
 ## Whether this run warms the shaders up here: `--warm-up=on` or `=off` after `--` decides; otherwise the stored
@@ -633,7 +621,6 @@ func _init() -> void:
 	name = "ShaderWarmup"
 	record_all = "--warm-record" in OS.get_cmdline_user_args()
 	if record_all:
-		# The record of such a run is the whole list, to be shipped: nothing is taken as known.
 		shipped_path = ""
 	trace = "--warm-trace" in OS.get_cmdline_user_args()
 	forced = forced_by(OS.get_cmdline_user_args())
@@ -651,6 +638,7 @@ func _ready() -> void:
 	_last_usec = Time.get_ticks_usec()
 	_asked_seen = CompileWait.pipelines_asked()
 	get_tree().node_added.connect(_node_added)
+	_uncounted = DisplayServer.get_name() == "headless"
 	if known.is_empty():
 		read_kinds()
 
@@ -670,8 +658,6 @@ static func kind_id(kind: Dictionary) -> String:
 	return "%s#%d#%d#%d" % [str(kind.get("m", "")), int(kind.get("f", 0)), int(kind.get("p", Mesh.PRIMITIVE_TRIANGLES)),
 		1 if bool(kind.get("i", false)) else 0]
 
-## The kinds in the file at `path`: [{m: the material's id, f: the surface's format (its FORMAT_BITS), p: its
-## primitive, i: whether a skeleton or a blend shape moves it}], none where there is no such file.
 static func read_file(path: String) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	if not FileAccess.file_exists(path):
@@ -681,82 +667,28 @@ static func read_file(path: String) -> Array[Dictionary]:
 		return found
 	for entry: Variant in (parsed as Dictionary).get("kinds", []):
 		if entry is Dictionary and not str((entry as Dictionary).get("m", "")).is_empty():
-			var kind: Dictionary = entry
-			found.append({"m": str(kind["m"]), "f": int(kind.get("f", 0)), "p": int(kind.get("p", Mesh.PRIMITIVE_TRIANGLES)),
-				"i": bool(kind.get("i", false))})
+			found.append(kind_from(entry))
 	return found
 
-## Reads the shipped kinds and this machine's record, and makes the set of this run of them (`kinds`).
+static func kind_from(entry: Dictionary) -> Dictionary:
+	return {"m": str(entry["m"]), "f": int(entry.get("f", 0)), "p": int(entry.get("p", Mesh.PRIMITIVE_TRIANGLES)),
+		"i": bool(entry.get("i", false)), "s": str(entry.get("s", WALKED))}
+
 func read_kinds() -> void:
 	kinds.clear()
 	known.clear()
-	_known_std.clear()
-	var shipped: Array[Dictionary] = read_file(shipped_path)
-	var mine: Array[Dictionary] = read_file(record_path)
 	shipped_count = 0
-	recorded_count = 0
-	for kind: Dictionary in shipped:
+	for kind: Dictionary in read_file(shipped_path):
 		if _take(kind):
 			shipped_count += 1
-	for kind: Dictionary in mine:
-		if _take(kind):
-			recorded_count += 1
-			recorded.append(kind)
 
-## Takes a kind into the set if it is new: whether it was.
 func _take(kind: Dictionary) -> bool:
 	var id: String = kind_id(kind)
 	if known.has(id):
 		return false
 	known[id] = true
-	var material: String = str(kind["m"])
-	if material.begins_with(STD):
-		_known_std[material] = true
 	kinds.append(kind)
 	return true
-
-## The kinds made of the set's own, which play swaps onto a piece already standing, so that no node entering the
-## tree shows them: the see-through twin of every plain opaque material (MaterialLibrary.see_through()) and the
-## faded twin of the palette's (Palette.faded()), each on its kind's format. And a material's kind met on no
-## format (ANY_FORMAT) on the commonest formats of the plain ones.
-## A material that asks for tangents goes only on the commonest formats that carry them: on one without normals (a
-## bare triangle) the renderer warns "requires tangents with a mesh that doesn't contain tangents" (FIX.224).
-func twins() -> Array[Dictionary]:
-	var made: Array[Dictionary] = []
-	var formats: Dictionary[String, int] = {}
-	for kind: Dictionary in kinds:
-		if str(kind["m"]).begins_with(STD) and int(kind["f"]) != ANY_FORMAT and not bool(kind["i"]):
-			var key: String = "%d#%d" % [int(kind["f"]), int(kind["p"])]
-			formats[key] = int(formats.get(key, 0)) + 1
-	var sorted: Array = formats.keys()
-	sorted.sort_custom(func(a: String, b: String) -> bool: return formats[a] > formats[b] or (formats[a] == formats[b] and a < b))
-	var common: Array = sorted.slice(0, ANY_FORMATS)
-	var common_tangent: Array = sorted.filter(func(key: String) -> bool:
-		return key.get_slice("#", 0).to_int() & Mesh.ARRAY_FORMAT_TANGENT).slice(0, ANY_FORMATS)
-	for kind: Dictionary in kinds:
-		var material: String = str(kind["m"])
-		if int(kind["f"]) == ANY_FORMAT and not material.begins_with(NODE):
-			for key: String in (common_tangent if id_needs_tangents(material) else common):
-				made.append({"m": material, "f": int(key.get_slice("#", 0)), "p": int(key.get_slice("#", 1)), "i": false})
-			continue
-		var twin: String = ""
-		if material == PALETTE:
-			twin = PALETTE_FADE
-		elif material.begins_with(STD):
-			twin = see_through_id(material)
-		if not twin.is_empty() and twin != material:
-			made.append({"m": twin, "f": kind["f"], "p": kind["p"], "i": kind["i"]})
-	return made
-
-## The id of the see-through twin of a plain material's id, as MaterialLibrary.see_through() makes it: the same with
-## its transparency by alpha. "" where the id is none of a plain material's.
-static func see_through_id(id: String) -> String:
-	var parts: PackedStringArray = id.trim_prefix(STD).split("|")
-	var at: int = MaterialLibrary.SHADER_PROPERTIES.find("transparency") + 1
-	if at <= 0 or parts.size() != MaterialLibrary.SHADER_PROPERTIES.size() + 1:
-		return ""
-	parts[at] = str(BaseMaterial3D.TRANSPARENCY_ALPHA)
-	return STD + "|".join(parts)
 
 ## A material's id: "" for one that cannot be made again (none, or of a class not known here).
 func material_id(material: Material) -> String:
@@ -854,7 +786,7 @@ func kinds_of(piece: GeometryInstance3D) -> Array[Dictionary]:
 		var words: PackedStringArray = [piece.get_class()]
 		for property: String in (LABEL_PROPERTIES if piece is Label3D else SPRITE_PROPERTIES):
 			words.append(str(int(piece.get(property))))
-		found.append({"m": NODE + "|".join(words), "f": ANY_FORMAT, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false})
+		found.append({"m": NODE + "|".join(words), "f": NODE_FORMAT, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false})
 		return found
 	var mesh: Mesh = null
 	var moved: bool = false
@@ -906,22 +838,15 @@ func _node_added(node: Node) -> void:
 	_pending.append(node.get_instance_id())
 	_pending_frame.append(_frame)
 
-## Looks at the pieces that entered the tree three frames ago or more, where the renderer was asked for a pipeline
-## since they did (or every one, `record_all`): their kinds not known yet are recorded. At most a millisecond or so
-## of it a frame; the rest waits.
 func _examine() -> void:
 	var asked: int = CompileWait.pipelines_asked()
 	if asked > _asked_seen:
 		_rise_frame = _frame
-		if stage == Stage.OFF:
-			_look_at_kept()
-	elif record_all and _frame % 120 == 0:
-		_look_at_kept()
 	_asked_seen = asked
 	var until: int = Time.get_ticks_usec() + 1500
 	var done: int = 0
 	while done < _pending.size() and _pending_frame[done] <= _frame - 3:
-		if record_all or _rise_frame >= _pending_frame[done]:
+		if record_all or _uncounted or _rise_frame >= _pending_frame[done]:
 			var piece := instance_from_id(_pending[done]) as GeometryInstance3D
 			if piece != null and piece.is_inside_tree():
 				for kind: Dictionary in kinds_of(piece):
@@ -935,52 +860,23 @@ func _examine() -> void:
 	if _dirty_since_ms >= 0 and Time.get_ticks_msec() - _dirty_since_ms > 5000:
 		save_record()
 
-## The combinations the library keeps that no kind has: a material swapped onto a piece that already stood (a tinted
-## copy, a twin). At most once a second, and only when the renderer was asked for something.
-func _look_at_kept() -> void:
-	var now: int = Time.get_ticks_msec()
-	if now - _kept_looked_ms < 1000:
-		return
-	_kept_looked_ms = now
-	var kept: Array[BaseMaterial3D] = MaterialLibrary.kept_materials()
-	if kept.size() == _kept_seen:
-		return
-	_kept_seen = kept.size()
-	for material: BaseMaterial3D in kept:
-		var id: String = material_id(material)
-		if not _known_std.has(id):
-			note({"m": id, "f": ANY_FORMAT, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false})
-
-## A kind met: recorded if it is not known. Whether it was new.
 func note(kind: Dictionary) -> bool:
 	var id: String = kind_id(kind)
 	if known.has(id):
 		return false
 	known[id] = true
-	if str(kind["m"]).begins_with(CODE) and not record_all:
-		# A shader made in code is known by a hash of its text, which the next start cannot make again (FEAT.154 S-b):
-		# 112 of the 199 kinds of one machine's record, every one "could not be made" (FIX.821 P3).
-		return false
-	if str(kind["m"]).begins_with(STD):
-		_known_std[str(kind["m"])] = true
-	recorded.append(kind)
-	var most: int = RECORD_ALL_MOST if record_all else RECORD_MOST
-	if recorded.size() > most:
-		recorded = recorded.slice(recorded.size() - most)
-	if _dirty_since_ms < 0:
-		_dirty_since_ms = Time.get_ticks_msec()
+	if record_all:
+		recorded.append(kind)
+		if _dirty_since_ms < 0:
+			_dirty_since_ms = Time.get_ticks_msec()
+		return true
+	unheld += 1
+	var budget: FrameBudget = FrameBudget.shared()
+	if budget != null:
+		budget.unheld_kinds = unheld
+	print("Shader warm-up: drawn but not held (%d so far, tools/warm_kinds.sh): %s" % [unheld, id])
 	return true
 
-## A kind of the record that cannot be made (a shader gone, a hash of code no longer there) leaves the record, so that
-## it does not take the place of a live one (RECORD_MOST).
-func forget(kind: Dictionary) -> void:
-	var id: String = kind_id(kind)
-	var before: int = recorded.size()
-	recorded = recorded.filter(func(mine: Dictionary) -> bool: return kind_id(mine) != id)
-	if recorded.size() != before and _dirty_since_ms < 0:
-		_dirty_since_ms = Time.get_ticks_msec()
-
-## Writes the record, if it has changed.
 func save_record() -> void:
 	if _dirty_since_ms < 0 or record_path.is_empty():
 		return
@@ -1016,13 +912,7 @@ func begin(force: bool = false) -> void:
 		_write_pending()
 	if known.is_empty():
 		read_kinds()
-	var made: Array[Dictionary] = []
-	for kind: Dictionary in twins():
-		if _take(kind):
-			made.append(kind)
-	var drawable: Array[Dictionary] = kinds.filter(func(kind: Dictionary) -> bool:
-		return int(kind["f"]) != ANY_FORMAT or str(kind["m"]).begins_with(NODE))
-	var parts: Array = held_and_later(drawable, recorded, made, twins_after and pass_mode == Pass.BACKGROUND)
+	var parts: Array = held_and_later(kinds, twins_after and pass_mode == Pass.BACKGROUND)
 	_queue = parts[0]
 	_later = parts[1]
 	total = _queue.size() + _later.size()
@@ -1062,36 +952,20 @@ func _begin_warm() -> void:
 	else:
 		stage = Stage.AWAIT_VIEW
 
-## Which kinds hold a first start and which compile after the view (ADR 0243; facts row `start.held_kinds`): of
-## `drawable` (every kind of the set that can be drawn, the twins among them), the held part is all but the twins
-## (`twins_made`) and this machine's record (`record`); the later part is the twins, then the recorded kinds, the newest first. With `after` false (the
-## plain pass, `--warm-twins=held`) everything is held. Returns [held, later].
-static func held_and_later(drawable: Array[Dictionary], record: Array[Dictionary], twins_made: Array[Dictionary], after: bool) -> Array:
+static func held_and_later(drawable: Array[Dictionary], after: bool) -> Array:
+	var figures: Array[Dictionary] = []
 	var held: Array[Dictionary] = []
 	var later: Array[Dictionary] = []
-	if not after:
-		# The twins are in `drawable` too (_take() put them in the set).
-		held.assign(drawable)
-		return [held, later]
-	var mine: Dictionary[String, bool] = {}
-	for kind: Dictionary in record:
-		mine[kind_id(kind)] = true
-	var twin_ids: Dictionary[String, bool] = {}
-	for kind: Dictionary in twins_made:
-		twin_ids[kind_id(kind)] = true
-	later.assign(twins_made)
-	var recorded_later: Array[Dictionary] = []
 	for kind: Dictionary in drawable:
-		var id: String = kind_id(kind)
-		if twin_ids.has(id):
-			continue
-		if mine.has(id):
-			recorded_later.append(kind)
+		var source: String = str(kind.get("s", WALKED))
+		if source == TWIN and after:
+			later.append(kind)
+		elif source == FIGURE:
+			figures.append(kind)
 		else:
 			held.append(kind)
-	recorded_later.reverse()
-	later.append_array(recorded_later)
-	return [held, later]
+	figures.append_array(held)
+	return [figures, later]
 
 ## The materials of `queue` to be made ahead, each once, in its order.
 static func materials_of(queue: Array[Dictionary]) -> Array[String]:
@@ -1676,9 +1550,8 @@ static func remove_stamp(path: String, key: String) -> void:
 ## What the pass did, in a line for the log.
 func summary() -> String:
 	var each: float = float(set_ms) / pipelines if pipelines > 0 else 0.0
-	var said: String = "Shader warm-up (%s): %d of %d kinds shown (%d shipped, %d from this machine's play, %d made of them; %d could not be made), %d pipelines in %.1f s (%.0f ms each: %s), longest frame %.0f ms" % [
-		RenderPath.method(), shown, total, shipped_count, recorded_count, kinds.size() - shipped_count - recorded_count,
-		skipped, pipelines, set_ms / 1000.0, each, verdict_words(), worst_frame_ms]
+	var said: String = "Shader warm-up (%s): %d of %d kinds shown (%d shipped; %d could not be made), %d pipelines in %.1f s (%.0f ms each: %s), longest frame %.0f ms" % [
+		RenderPath.method(), shown, total, shipped_count, skipped, pipelines, set_ms / 1000.0, each, verdict_words(), worst_frame_ms]
 	if not worst_frame_in.is_empty():
 		said += " (%s)" % worst_frame_in
 	if capped:
@@ -1690,7 +1563,7 @@ func summary() -> String:
 	if warm_start:
 		said += "; proven warm by its stamp, nothing held"
 	if tail_done:
-		said += "; after it, %d kinds in play (twins and the record): %d pipelines in %.1f s" % [tail_kinds,
+		said += "; after it, %d kinds in play (the twins): %d pipelines in %.1f s" % [tail_kinds,
 			tail_pipelines, tail_ms / 1000.0]
 	for part: String in ["set", "tail"]:
 		if int(pace[part]["batches"]) > 0:
@@ -1736,12 +1609,31 @@ func _make_material(id: String) -> void:
 			_held.append(plain)
 			_materials[id] = plain
 	elif id.begins_with("res://"):
-		# The shader alone: its material comes from the provider once they are all made (_provided()).
-		var shader := load(id) as Shader if ResourceLoader.exists(id) else null
-		if shader != null:
-			shader.get_rid()
-			_held.append(shader)
+		var shaded := material_of(id) as ShaderMaterial
+		if shaded != null:
+			shaded.shader.get_rid()
+			_held.append(shaded)
+			_materials[id] = shaded
 	_piece = _short(id)
+
+static func material_of(id: String) -> Material:
+	if id.begins_with(STD):
+		return plain_from(id)
+	if id.begins_with("res://") and ResourceLoader.exists(id):
+		var shader := load(id) as Shader
+		if shader != null and shader.get_mode() == Shader.MODE_SPATIAL:
+			return MaterialLibrary.shaded(shader)
+	return null
+
+static func unmakeable(kind: Dictionary) -> String:
+	var id: String = str(kind["m"])
+	if id.begins_with(NODE):
+		return "" if id.trim_prefix(NODE).get_slice("|", 0) in ["Label3D", "Sprite3D"] else "no node of this class"
+	if material_of(id) == null:
+		return "no material of this id"
+	if make_mesh(int(kind["f"]), int(kind["p"])) == null:
+		return "no mesh of this format"
+	return ""
 
 ## The ShaderMaterials of the provider, by id, asked for once.
 func _provided() -> void:
@@ -1788,7 +1680,6 @@ func _make_piece(kind: Dictionary) -> Node3D:
 			piece = instance
 	if piece == null:
 		skipped += 1
-		forget(kind)
 		return null
 	piece.visible = false
 	if piece.get_parent() == null:
