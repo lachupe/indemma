@@ -70,7 +70,7 @@ static caches ~110, engine and scripts ~1.6 GB. Reading edges.var parses 1,029 M
 "edges" start-up step alone is rss +2.25 GB; "sides" (40 of the JSON's 94 MB) and the other sections are never read.
 
 Slice 1 (bake): every bake pool is sized by one rule, piece_runner.workers_for(): MemAvailable less PLAYER_RESERVE_GB over
-the step's measured worker peak (<git common dir>/bake-pools/peaks.json, slot_charge's rule). Before: side pieces'
+the most the step's worker was ever measured to take (<git common dir>/bake-pools/peaks.json, with godot_slot's margin). Before: side pieces'
 workers charged 400 MB, measured ~1.1 GB PSS, 14 workers + parent = 17.5 GB in stage 2 (package nb1206r); the planes
 tiles and ctx.pmap had no memory rule.
 
