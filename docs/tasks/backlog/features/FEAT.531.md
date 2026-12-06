@@ -6,6 +6,8 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "Sound"
+stage: "gate"
+branch: "feat/room-sounds-531"
 ---
 
 # FEAT.531 — Room-word sounds: what a room's description names sounds from where it is (water, fire, forge, bells, birds)

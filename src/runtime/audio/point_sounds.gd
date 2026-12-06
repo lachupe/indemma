@@ -79,7 +79,9 @@ static func place_of(centre: Vector3, side: String) -> Vector3:
 		return centre + Vector3.UP * ABOVE
 	if side == DOWN:
 		return centre + Vector3.DOWN * BELOW
-	var across: Vector2 = RoomLamps.FROM.get(side, Vector2.ZERO) as Vector2
+	var across: Vector2 = Vector2.ZERO
+	if RoomLamps.FROM.has(side):
+		across = RoomLamps.FROM[side]
 	return centre + Vector3(across.x, 0.0, across.y) * INSET
 
 func reach_of(id: String) -> float:
@@ -158,7 +160,9 @@ func written(map: MapCatalogue, window: MapWindow, here: String) -> Array[Source
 			continue
 		var centre: Vector3 = centre_of(window, id)
 		for row: Variant in rows:
-			var line: Array = row as Array if row is Array else []
+			if not row is Array:
+				continue
+			var line: Array = row
 			if line.size() < 3:
 				continue
 			var id_of: String = str(line[0])
@@ -274,7 +278,7 @@ func call_round(ear: Vector3) -> void:
 
 func wait_of(id: String) -> float:
 	var span: Array = TypedRead.arr(sounds.entry(id), "interval_s")
-	return rng.randf_range(float(span[0]), float(span[1])) if span.size() >= 2 else 0.0
+	return rng.randf_range(TypedRead.num_of(span[0]), TypedRead.num_of(span[1])) if span.size() >= 2 else 0.0
 
 func file_of(id: String) -> String:
 	var held: PackedStringArray = sounds.files(id)
