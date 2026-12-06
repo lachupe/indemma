@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-06 — The world is built by the new bake: the map is now kept as text in the project (data/map), and a small map edit rebuilds only what it touches. It is the same world, loaded from the bake's binary files (faster loads). Four wrong down exits are gone and the map's exit corrections are kept. Front stairs before spaces entered only up or down no longer depend on the land (FIX.927)
+
 ## 2026-12-06 — Spells now have one table (guild, level, school) and every cast, drawn or not, gives the sound engine its moments
 
 ## 2026-12-06 — A fresh overlay compile with unplaced keys no longer stops on a script error.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-04 — A made-up test map laid out like the game's takes its ways up and down from the rules, never from the real map's way records
 
 ## 2026-12-04 — Props sunk into the ground on purpose (pools, springs, ice mounds) stay sunk while flat props clear the floor.
-
-## 2026-12-04 — Every room and place given a model by hand or census now draws it.
