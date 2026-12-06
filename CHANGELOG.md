@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-06 — Offline play can go online from Game › Play online (also a click on the link mark); the guide's door, tell and palette pages say what the game really does.
+
+## 2026-12-06 — Ambient sounds no longer blare: mountains, snow and dark forest were up to 20 dB louder than the rest; every bed now plays at one loudness.
+
 ## 2026-12-06 — F11 opens a small prompt to report a bug to the Indemma project; the guide and the Log say so.
 
 ## 2026-12-06 — Indemma now has a macOS build for Intel and Apple Silicon Macs, for testers: it is unsigned, so the first time open it from System Settings > Privacy & Security > Open Anyway.
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-04 — A house drawn inside a field or square keeps its whole floor; a building's storeys on one plot no longer split it between them.
 
 ## 2026-12-04 — The shader warm-up's log line now says how its time splits between building and waiting.
-
-## 2026-12-04 — A map load that fails no longer keeps online Play waiting, and the room cache no longer drops every room after the game was once pushed into swap.
-
-## 2026-12-04 — A start whose shaders are proven ready builds the world at once; online Play waits, saying how far, until the world can run; the room cache's memory share now covers the whole game.

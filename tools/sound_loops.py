@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 import argparse
 import os
+import re
 import subprocess
+import tempfile
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -12,14 +14,14 @@ OUT = 'assets/sounds'
 LIBRARY = 'audio-libraries'
 QUALITY = '3'
 RATE = '44100'
-LEVEL = 'loudnorm=I=-24:TP=-2:LRA=11'
+LOUDNESS = {'beds': -32.0, 'points': -24.0}
+PEAK = -1.0
 OGA = 'opengameart/'
 KENNEY = 'kenney/'
 
 
 def point(**recipe):
     recipe['mono'] = True
-    recipe['filter'] = ','.join(f for f in (recipe.get('filter'), LEVEL) if f)
     return recipe
 
 
@@ -36,13 +38,13 @@ RECIPES = {
     'beds/forest.ogg': {'from': OGA + 'forest-ambience/Forest_Ambience.mp3', 'start': 0.0, 'length': 41.0,
                         'blend': 3.5},
     'beds/forest_dark.ogg': {'from': OGA + 'windy-ambient-noise/windy_ambiance.ogg', 'start': 60.0, 'length': 90.0,
-                             'blend': 4.0, 'filter': 'lowpass=f=700,volume=-4dB'},
+                             'blend': 4.0, 'filter': 'lowpass=f=700'},
     'beds/hills.ogg': {'from': OGA + 'park-ambiences/park_ambience_wind.wav', 'start': 20.0, 'length': 90.0,
                        'blend': 4.0},
     'beds/mountain.ogg': {'from': OGA + 'windy-ambient-noise/windy_ambiance.ogg', 'start': 0.0, 'length': 90.0,
                           'blend': 4.0},
     'beds/snow.ogg': {'from': OGA + 'windy-ambient-noise/windy_ambiance.ogg', 'start': 75.0, 'length': 90.0,
-                      'blend': 4.0, 'filter': 'lowpass=f=500,volume=-3dB'},
+                      'blend': 4.0, 'filter': 'lowpass=f=500'},
     'beds/wind_bare.ogg': {'from': OGA + 'wind-whoosh-loop/wind%20woosh%20loop.ogg', 'whole': True},
     'beds/marsh.ogg': {'from': OGA + 'swamp-environment-audio/swamp.ogg', 'start': 30.0, 'length': 90.0, 'blend': 4.0},
     'beds/cave.ogg': {'from': OGA + 'loopable-dungeon-ambience/dungeon_ambient_1.ogg', 'whole': True},
@@ -65,8 +67,7 @@ RECIPES = {
                                                                                     '3.ogg', '4.ogg'], 1.1, 9.0),
     'points/mining.ogg': beats(KENNEY + 'impact-sounds/Audio/impactMining_00', ['0.ogg', '1.ogg', '2.ogg', '3.ogg',
                                                                                  '4.ogg'], 1.6, 12.0),
-    'points/creaking.ogg': beats(KENNEY + 'rpg-audio/Audio/creak', ['1.ogg', '2.ogg', '3.ogg'], 3.1, 12.0,
-                                 'volume=-4dB'),
+    'points/creaking.ogg': beats(KENNEY + 'rpg-audio/Audio/creak', ['1.ogg', '2.ogg', '3.ogg'], 3.1, 12.0),
     'points/footsteps_far.ogg': beats(KENNEY + 'rpg-audio/Audio/footstep0', [str(i) + '.ogg' for i in range(10)],
                                       0.55, 8.8, 'lowpass=f=1200'),
     'points/bell_1.ogg': point(**{'from': OGA + '100-cc0-sfx/unpacked/bell_01.ogg', 'whole': True}),
@@ -88,8 +89,7 @@ def sources(recipe):
 
 
 def command(library, recipe, target):
-    tail = ['-ac', '1' if recipe.get('mono') else '2', '-ar', RATE, '-c:a', 'libvorbis', '-q:a', QUALITY,
-            '-map_metadata', '-1', target]
+    tail = ['-ac', '1' if recipe.get('mono') else '2', '-ar', RATE, '-c:a', 'pcm_f32le', '-map_metadata', '-1', target]
     shape = 'aresample=' + RATE + ',asetpts=N/SR/TB,' + (recipe.get('filter') or 'anull')
     head = ['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y']
     if 'beats' in recipe:
@@ -125,12 +125,27 @@ def command(library, recipe, target):
     return head + ['-filter_complex', graph, '-map', '[loop]'] + tail
 
 
+def loudness(path):
+    report = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', path, '-af', 'ebur128=peak=true', '-f', 'null',
+                             '-'], capture_output=True, text=True, check=True).stderr
+    summary = report[report.rindex('Summary:'):]
+    return float(re.search(r'I:\s+(-?[\d.]+) LUFS', summary).group(1)), float(re.search(r'Peak:\s+(-?[\d.]+) dBFS', summary).group(1))
+
+
+def level(raw, name, target):
+    measured, peak = loudness(raw)
+    gain = min(LOUDNESS[name.split('/')[0]] - measured, PEAK - peak)
+    subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', raw, '-af', 'volume=%.2fdB' % gain,
+                    '-c:a', 'libvorbis', '-q:a', QUALITY, '-map_metadata', '-1', target], check=True)
+    return measured, gain
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description='Makes the sounds pack (' + OUT + '): the ambience beds of FEAT.530 '
                                      'and the room-word sounds of FEAT.531 from the CC0 downloads in keep/' + LIBRARY
                                      + ': a long field recording becomes a seamless loop by blending its tail into its '
                                      'head, a made loop is re-encoded, a beat loop is one-shots laid out in time; '
-                                     'the room-word sounds are mono and levelled.')
+                                     'every file is brought to its folder\'s loudness (LOUDNESS) by one plain gain.')
     parser.add_argument('--only', default='')
     args = parser.parse_args(argv)
     library = os.path.join(store_paths.keep(), LIBRARY)
@@ -144,8 +159,11 @@ def main(argv=None):
             return 1
         target = os.path.join(out, name)
         os.makedirs(os.path.dirname(target), exist_ok=True)
-        subprocess.run(command(library, recipe, target), check=True)
-        print(name)
+        with tempfile.TemporaryDirectory() as scratch:
+            raw = os.path.join(scratch, 'raw.wav')
+            subprocess.run(command(library, recipe, raw), check=True)
+            measured, gain = level(raw, name, target)
+        print('%s: %.1f LUFS, %+.1f dB' % (name, measured, gain))
     return 0
 
 

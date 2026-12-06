@@ -138,7 +138,7 @@ func build_menu() -> void:
 	build_collector_entries(entries)
 	# HUD: one control each. The link mark toggles the link, the Account button opens the characters, the avatar the
 	# profile editor.
-	entries.add_check(&"game.link", "HUD", "MMapper link", session_controller.toggle_link, func() -> bool: return ports.session.link.state != "disconnected", 10)
+	entries.add_check(&"game.link", "HUD", "Play online", session_controller.toggle_link, func() -> bool: return ports.session.link.state != "disconnected", 10)
 	entries.add(&"game.characters", "HUD", "Characters…", func() -> void: ports.ui.account_screen().reopen(), 20)
 	entries.add(&"game.profile", "HUD", "Profile…", profiles_controller.open_profiles, 21)
 	# The report flag over the minimap (FEAT.463): what is wrong here, then `#createticket` (CommandRunner.ask_ticket()).
