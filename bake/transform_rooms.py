@@ -31,7 +31,7 @@ LAYOUT = "layout_room"
 SCHEMA = 1
 STEP = "rooms"
 DATA = ("data/vocab/room_words.json", "data/world/rule_settings.json", "data/props/rules.json", "data/world/map_lineage.json",
-        "data/props/ways.json", "data/props/imported_pieces.json")
+        "data/props/ways.json", "data/props/imported_pieces.json", "data/props/wall_kits.json")
 RUN = {"map": None}
 
 

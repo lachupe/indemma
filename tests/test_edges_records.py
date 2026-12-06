@@ -125,7 +125,7 @@ class RaisedFace(unittest.TestCase):
 
     def test_the_way_through_a_portals_side_leads_into_a_space(self):
         step = step_of({"1": {"east": way(["2"])}, "2": {"west": way(["1"])}}, [("1", "east", "2")])
-        step.layout.rooms["1"]["portal_dirs"] = ["east"]
+        step.layout.rooms["1"]["portals"] = [{"dir": "east"}]
         edge = made_of(step)["1:east|2:west"]
         self.assertEqual((edge["passage"], edge["kind"]), ("into-space", kinds.DRAWN))
 

@@ -1,6 +1,6 @@
 extends SceneTree
 
-const SCHEMA: int = 2
+const SCHEMA: int = 3
 const SIDES: Array[String] = ["west", "north", "east", "south"]
 const DIRECTIONS: Array[String] = ["west", "north", "east", "south", "up", "down"]
 
@@ -101,9 +101,19 @@ static func room_of(catalogue: MapCatalogue, layout: MapLayout, id: String) -> D
 			crossings.append([crossing.cell.x, crossing.cell.y, crossing.side, crossing.offset])
 		paths.append({"from": record.from, "to": record.to, "pivot": record.pivot, "dir": record.dir, "kind": record.kind,
 			"river": record.river, "enter_side": record.enter_side, "crossings": crossings, "steep": record.steep, "climb": record.climb})
-	var portal_dirs: Array = []
+	var portals: Array = []
 	for found: Dictionary in layout.portals_from(id):
-		portal_dirs.append(str(found.get("dir", "")))
+		var portal: Dictionary = {"dir": str(found.get("dir", "")), "space": str(found.get("space", found.get("id", ""))),
+			"look": str(found.get("look", "")), "icon": str(found.get("icon", "")), "model": str(found.get("model", "")),
+			"by": str(found.get("by", ""))}
+		if found.has("hand_front"):
+			portal["hand_front"] = found["hand_front"]
+		portals.append(portal)
+	var eased: Array = []
+	for side: int in range(4):
+		for other: Variant in layout.beside(id, side):
+			if not str(other) in eased and ElevationRead.eased_between(layout, id, str(other)):
+				eased.append(str(other))
 	var in_space: Rect2 = layout.rect_in(id, space)
 	var under: Array = []
 	for other: String in layout.taken_by(in_space, space, cell.z - 1):
@@ -128,7 +138,7 @@ static func room_of(catalogue: MapCatalogue, layout: MapLayout, id: String) -> D
 		"around": around, "side_door": side_doors, "door_only": door_only, "outer_portal": outer, "inner_footprint": inner,
 		"side_models": (layout.side_models_of(id).keys() as Array), "incoming": layout.frames.incoming.get(id, []), "steps": steps,
 		"paths": paths, "under": under, "level": level, "side_door_inside": door_inside, "homes": homes, "edge_rooms": edge_rooms,
-		"stacked": stacked, "footprint_beside": footprints, "raised_face": raised, "portal_dirs": portal_dirs, "is_deck": layout.is_deck(id), "fronts_from": layout.frames.fronts_from.has(id),
+		"stacked": stacked, "footprint_beside": footprints, "raised_face": raised, "portals": portals, "eased": eased, "fall_cell": layout.fall_cell(id), "is_deck": layout.is_deck(id), "fronts_from": layout.frames.fronts_from.has(id),
 		"has_side_doors": layout.doors.has_side_doors(id), "own_space": space_record(layout, space), "space_door_only": SpaceSchema.door_only(layout.space(space)),
 		"front_way": {"room": str(front.get("room", "")), "to": str(front.get("to", "")), "dir": str(front.get("dir", ""))},
 		"world": [placed.origin.x, placed.origin.z, placed.basis.x.x, placed.basis.x.z, placed.basis.z.x, placed.basis.z.z]}

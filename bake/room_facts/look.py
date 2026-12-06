@@ -4,15 +4,10 @@ from __future__ import annotations
 
 import copy
 
-from bake import vocab
+from bake import vocab, wall_kits
 from bake.room_facts import overlay as overlay_mod, sky as sky_mod, words
 
 MASONRY = ("natural", "worked", "hewn")
-KIT_BASE = {"dwarven": "worked", "numenorean": "worked", "dwarven_ruined": "worked", "dwarven_defiled": "worked", "orcish": "natural",
-            "orcish_hewn": "worked", "mannish": "worked", "elven": "worked", "elven_house": "worked", "elven_ruined": "worked",
-            "elven_house_ruined": "worked", "numenorean_ruined": "worked", "mannish_ruined": "worked", "cut_rock": "natural", "dwarven_cut": "natural"}
-ROOFED_KITS = {"elven": "elven_house", "elven_ruined": "elven_house_ruined"}
-
 FAMILY_OF_WALLS = {"dressed_stone": "worked", "rough_stone": "worked", "hewn_rock": "worked", "living_rock": "natural", "marble": "worked",
                    "brick": "worked"}
 UNCUT_SAID_WALLS = {"earth": "natural", "living_rock": "natural", "rough_stone": "worked"}
@@ -65,11 +60,11 @@ def default_family(terrain):
 
 
 def kit_base(kit):
-    return KIT_BASE.get(kit, "")
+    return wall_kits.base(kit)
 
 
 def under_roof(kit):
-    return ROOFED_KITS.get(kit, kit)
+    return wall_kits.under_roof(kit)
 
 
 def masonry_of(materials, culture, rock_or_region=True):

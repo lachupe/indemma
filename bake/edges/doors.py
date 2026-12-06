@@ -1,6 +1,11 @@
 from __future__ import annotations
 
+import functools
+import json
+import os
+
 from bake import exit_rule
+from bake.common import PROJECT
 from bake.room_facts import presentation as p
 from bake.room_facts import words
 from bake.room_facts.catalogue import OPPOSITE, SIDES
@@ -8,6 +13,9 @@ from bake.room_facts.world import kind_of, side_of
 from bake.sides import boundary
 
 DOORWAY_KINDS = ("archway", "portcullis")
+DOOR_MODELS = "data/door_models.json"
+DOOR_READS = "data/door_reads.json"
+FACE_DIRS = ("west", "north", "east", "south", "up", "down")
 ARCH_WORDS = ("archways?", "arched (?:[a-z-]+ ){0,2}(?:opening|doorway|entrance|entry|passage|portal|gate|exit|way)s?", "gateways?",
               "(?:an?|the) (?:[a-z-]+,? ){0,2}arch")
 RUIN_ARCH_WORDS = ("ruined", "ruins?", "broken", "crumbl\\w+", "collapsed", "fallen", "shattered", "tumbled")
@@ -249,6 +257,74 @@ def arch_named(step, edge, doorway):
     return arch
 
 
+def door_faces(step, rid, side, name):
+    family = boundary.door_family(name)
+    if family not in ("furniture", "cloth"):
+        return 3
+    found = words.rx("map_presentation.FURNITURE_DOOR" if family == "furniture" else "map_presentation.CLOTH_DOOR").search(name.lower())
+    word = found.group(0)[:5] if found else ""
+    if len(word) < 3:
+        return 3
+    c = step.catalogue
+    near = word in p.text(step, rid).lower()
+    far = any(c.drawn(other) and word in p.text(step, other).lower() for other in step.layout.beside(rid, side))
+    if near == far:
+        return 3
+    return 1 if near else 2
+
+
+def log_big(step, rid, beside):
+    fallen, large = words.rx("map_presentation.LOG_WAY_WORDS"), words.rx("room_doors.LOG_BIG_WORDS")
+    c = step.catalogue
+    for room in [rid] + list(beside):
+        if room not in c.rooms:
+            continue
+        for sentence in c.field(room, "description", "").replace("\n", " ").split("."):
+            if sentence and fallen.search(sentence.lower()) and large.search(sentence):
+                return True
+    return False
+
+
+def seen_gate(patch, side):
+    kinds = patch.get("side_kinds", {})
+    entry = kinds.get(SIDES[side]) if isinstance(kinds, dict) else None
+    return isinstance(entry, dict) and bool(entry.get("gate", False)) and bool(entry.get("seen", False))
+
+
+@functools.lru_cache(maxsize=None)
+def door_models(project=PROJECT):
+    with open(os.path.join(project, DOOR_MODELS), encoding="utf-8") as handle:
+        return json.load(handle).get("doors", {})
+
+
+def door_model(name):
+    entry = door_models().get(name.lower(), {}) if name else {}
+    return str(entry.get("model", "")) if isinstance(entry, dict) else ""
+
+
+@functools.lru_cache(maxsize=None)
+def door_reads(project=PROJECT):
+    path = os.path.join(project, DOOR_READS)
+    if not os.path.isfile(path):
+        return {}
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle).get("rooms", {})
+
+
+def door_read(step, rid, direction):
+    c = step.catalogue
+    if rid not in c.rooms:
+        return {}
+    key = c.keys[rid]
+    if c.room_of_key(key) != rid:
+        return {}
+    cells = door_reads().get(key, {}).get(direction)
+    if not isinstance(cells, list) or not cells:
+        return {}
+    return {"kind": str(cells[0]), "look": str(cells[1]) if len(cells) > 1 else "", "material": str(cells[2]) if len(cells) > 2 else "",
+            "said": str(cells[3]) if len(cells) > 3 else ""}
+
+
 def closed(closure):
     return bool(closure) and str(closure.get("kind", "none")) != "none"
 
@@ -362,3 +438,93 @@ class Doors:
                     "loose_arch": not closed(edge["closure_a"]) and not closed(edge["closure_b"]) and edge["passage"] != "into-space",
                     "with_door": bool(edge["door"])}
         return {}
+
+    def door_words(self, rid, direction, far):
+        return [door_read(self.step, rid, direction), door_read(self.step, far, OPPOSITE[direction]) if far else {}]
+
+    def look_facts(self, rid, direction):
+        from bake.edges import door_look, kit_face
+        from bake.room_facts import look as look_rules
+        held = self.own_door(rid, direction)
+        if not held or direction not in SIDES:
+            return {}
+        step = self.step
+        side = SIDES.index(direction)
+        edge = self.records.record(rid, direction)
+        closure = {} if edge is None else edge["closure_a"] if rid == edge["a"] else edge["closure_b"] if rid == edge["b"] else {}
+        kind = str(closure.get("kind", "none"))
+        wall = look_rules.wall_look(step.resolve(rid).get("materials"))
+        far = p.far_end(step, rid, direction)
+        if not wall and far in step.catalogue.rooms:
+            wall = look_rules.wall_look(step.resolve(far).get("materials"))
+        beside = step.layout.beside(rid, side)
+        named = str(held.get("named", ""))
+        portal = edge["portal"] if edge is not None else {}
+        reading = next((row for row in self.door_words(rid, direction, far) if str(row.get("kind", "")) in door_look.KIND_FAMILIES), {})
+        return {"door": held, "entry": door_entry(step, rid, side), "side_kind": kind, "kit": kit_face.of(step, rid, side), "wall_look": wall,
+                "palisade": boundary.palisade_gate(step, rid, side),
+                "hedge_gate": kind == "hedge" and bool(boundary.side_style(step, rid, side, beside, kind).get("gate", False)),
+                "plug": boundary.boulder_door(step, rid, side, beside), "log_big": log_big(step, rid, beside),
+                "faces": door_faces(step, rid, side, named), "model": door_model(named), "reading": reading,
+                "words": self.door_words(rid, direction, ""), "seen_gate": seen_gate(step.resolve(rid), side),
+                "city_gate": str(portal.get("piece", portal.get("icon", ""))) in door_look.CITY_PIECES,
+                "stated_open": bool(held.get("secret", False)) and str((step.resolve(rid).get("boundaries") or {}).get(direction, "")) == "none"}
+
+    def look_of_face(self, rid, direction):
+        from bake.edges import door_look
+        facts = self.look_facts(rid, direction)
+        return door_look.of(facts) if facts else {}
+
+    def entry_of(self, rid, side):
+        entry = door_entry(self.step, rid, side)
+        if not entry:
+            return entry
+        return dict(entry, secret=p.secret_door(entry), seamless=p.seamless_door(entry), delayed=p.delayed_door(entry), label=p.door_label(entry))
+
+    def door_of(self, rid, direction):
+        if direction not in SIDES:
+            edge = self.records.record(rid, direction)
+            return edge["door"] if edge is not None else {}
+        held = self.door(rid, direction)
+        if not held:
+            return {}
+        door = dict(held)
+        door.update(self.look_of_face(rid, direction))
+        entry = self.entry_of(rid, SIDES.index(direction))
+        if entry:
+            door["entry"] = entry
+        return door
+
+    def looked(self, edge):
+        if not edge["door"] or edge["passage"] == "vertical":
+            return edge["door"]
+        face_b = str(edge["door"].get("face", "a")) != "a"
+        rid = edge["b"] if face_b else edge["a"]
+        door = dict(edge["door"])
+        door.update(self.look_of_face(rid, edge["dir_a"] if rid == edge["a"] else edge["dir_b"]))
+        return door
+
+    def vertical(self, edge):
+        from bake.edges import door_look
+        step = self.step
+        origin, direction = (edge["a"], edge["dir_a"]) if edge["exit_a"] else (edge["b"], edge["dir_b"])
+        entry = step.catalogue.exits_of(origin).get(direction, {})
+        if "DOOR" not in entry.get("flags", ()):
+            return {}
+        name = door_name(step, origin, direction)
+        door = {"flags": list(entry.get("door_flags", ())), "names": [door_name(step, edge["a"], edge["dir_a"]), door_name(step, edge["b"], edge["dir_b"])],
+                "called": name, "family": "", "look": "", "secret": p.secret_door(entry), "cover": ""}
+        door["family"] = door_look.vertical_family(name, door["names"])
+        for part, value in door_look.of({"door": door, "vertical": direction}).items():
+            door.setdefault(part, value)
+        door.pop("named", None)
+        return door
+
+    def section(self):
+        found = {}
+        for rid in sorted(self.step.catalogue.rooms, key=int):
+            for direction in FACE_DIRS:
+                door = self.door_of(rid, direction)
+                if door:
+                    found["%s:%s" % (rid, direction)] = door
+        return found

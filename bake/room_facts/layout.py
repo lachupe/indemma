@@ -95,11 +95,17 @@ class Layout:
         found = self.of(rid).get("raised_face")
         return bool(found[side]) if found else False
 
-    def portal_dirs(self, rid):
-        return self.of(rid).get("portal_dirs") or []
-
     def portals(self, rid):
         return self.of(rid).get("portals") or []
+
+    def portal_dirs(self, rid):
+        return [str(found.get("dir", "")) for found in self.portals(rid)]
+
+    def eased(self, rid, other):
+        return other in (self.of(rid).get("eased") or ())
+
+    def fall_cell(self, rid):
+        return bool(self.of(rid).get("fall_cell", False))
 
     def model_portal_dirs(self, rid):
         return [str(found.get("dir", "")) for found in self.portals(rid)

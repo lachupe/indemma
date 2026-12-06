@@ -59,16 +59,17 @@ def room_kit(w, rid, patch, family):
     if roofed:
         kit = look.under_roof(kit)
     wall = look.wall_look(patch.get("materials"))
+    culture = w.people.kit_culture(rid)
+    stated = ""
     if family == "worked" and not kit and not wall:
         stated = w.layout.space_walls(rid)
-        culture = w.people.kit_culture(rid)
         if stated == "dungeon":
             kit, wall = "", ""
         elif culture in INDOOR_LOOKS:
             kit, wall = "", INDOOR_LOOKS[culture]
         else:
             kit, wall = (look.under_roof("mannish") if roofed else "mannish"), ""
-    return {"kit": kit, "roofed": roofed}
+    return {"kit": kit, "look": wall, "roofed": roofed, "walls": stated, "culture": culture}
 
 
 def natural_ground(w, rid, terrain):

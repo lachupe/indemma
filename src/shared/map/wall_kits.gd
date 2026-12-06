@@ -5,118 +5,44 @@ const ROOT: String = "res://assets/wallkits/%s.glb"
 
 const OWN_COLOUR := Color.WHITE
 
+const TABLE: String = "res://data/props/wall_kits.json"
+
+static var _table: Dictionary = read_table()
+static var KITS: Dictionary = _table["kits"]
+static var ROOFED_KITS: Dictionary = _table["roofed"]
+static var VARIED_SHARE: float = float(_table["varied_share"])
+static var DESOLATION: String = str(_table["whole_files"])
+static var IRON_GATE_LEAF: Dictionary = (_table["leaves"] as Dictionary)["iron_gate"]
+
+static func read_table() -> Dictionary:
+	var parsed: Dictionary = JsonFile.read(TABLE)
+	var leaves: Dictionary = parsed["leaves"]
+	for name: String in leaves.keys():
+		leaves[name] = leaf_entry(leaves[name], {})
+	var kits: Dictionary = parsed["kits"]
+	for kit: String in kits:
+		var row: Dictionary = kits[kit]
+		if row.has("tint"):
+			var tint: Array = row["tint"]
+			row["tint"] = Color(tint[0], tint[1], tint[2])
+		if row.has("own_leaf"):
+			row["own_leaf"] = leaf_entry(row["own_leaf"], leaves)
+		var named: Array = row.get("named_leaves", [])
+		for at: int in range(named.size()):
+			named[at] = leaf_entry(named[at], leaves)
+	return parsed
+
+static func leaf_entry(entry: Dictionary, leaves: Dictionary) -> Dictionary:
+	var made: Dictionary = entry.duplicate()
+	if made.has("leaf"):
+		made.merge(leaves[str(made["leaf"])] as Dictionary)
+		made.erase("leaf")
+	if made.get("size") is Array:
+		var size: Array = made["size"]
+		made["size"] = Vector3(size[0], size[1], size[2])
+	return made
+
 const TIMBER_GATE_LEAF: Dictionary = {"file": "timber/gate-leaf", "size": Vector3(1.43, 3.46, 0.2), "pair": true}
-
-const IRON_GATE_LEAF: Dictionary = {"file": "mannish/gate-leaf-iron", "size": Vector3(1.32, 2.8, 0.12), "pair": true}
-
-const KITS: Dictionary = {
-	"dwarven": {
-		"dir": "dwarven", "base": "worked", "own_colour": true, "leaf": "stone",
-		"files": {"wall": "dwarven/wall", "wall_half": "dwarven/wall-half", "wall_detail": "dwarven/wall",
-			"corner": "dwarven/corner", "gate": "dwarven/gate", "pillar": "dwarven/pillar"},
-		"variants": {"wall_detail": ["dwarven/wall-half-column", "dwarven/wall-niche", "dwarven/wall-band"]},
-		"detail_share": 0.2, "pillar_parts": {"foot": "dwarven/pillar-foot", "shaft": "dwarven/pillar-shaft", "head": "dwarven/pillar-head"},
-		"own_leaf": DWARVEN_LEAF, "named_leaves": DWARVEN_LEAVES, "course": {"wall": "dwarven/wall-course", "wall_half": "dwarven/wall-half-course"},
-	},
-	"numenorean": {
-		"dir": "numenorean", "base": "worked", "own_colour": true, "leaf": "stone",
-		"files": {"wall": "numenorean/wall", "wall_half": "numenorean/wall-half", "wall_detail": "numenorean/wall",
-			"gate": "numenorean/gate", "corner": "numenorean/corner"},
-		"kept": ["numenorean/wall-pilaster", "numenorean/wall-arch-blind"],
-		"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
-		"own_leaf": NUMENOREAN_LEAF,
-	},
-	"dwarven_ruined": {
-		"dir": "dwarven", "base": "worked", "own_colour": true, "leaf": "stone",
-		"files": {"wall": "dwarven/wall", "wall_half": "dwarven/wall-half", "wall_detail": "dwarven/wall-ruined",
-			"corner": "dwarven/corner", "gate": "dwarven/gate", "pillar": "dwarven/pillar"},
-		"variants": {"wall_detail": ["dwarven/wall-ruined", "dwarven/wall-ruined-b"],
-			"gate": ["dwarven/gate", "dwarven/gate-ruined"], "corner": ["dwarven/corner", "dwarven/corner", "dwarven/corner-broken"]},
-		"pillar_parts": {"foot": "dwarven/pillar-foot", "shaft": "dwarven/pillar-shaft", "head": "dwarven/pillar-head"},
-		"own_leaf": DWARVEN_LEAF, "named_leaves": DWARVEN_LEAVES, "course": {"wall": "dwarven/wall-course", "wall_half": "dwarven/wall-half-course"},
-	},
-	"dwarven_defiled": {
-		"dir": "dwarven_defiled", "base": "worked", "own_colour": true, "leaf": "stone",
-		"files": {"wall": "dwarven_defiled/wall", "wall_half": "dwarven_defiled/wall-half", "wall_detail": "dwarven_defiled/wall-frieze",
-			"corner": "dwarven/corner", "gate": "dwarven/gate", "pillar": "dwarven/pillar"},
-		"variants": {"wall_detail": ["dwarven_defiled/wall-frieze", "dwarven_defiled/wall-niche", "dwarven_defiled/wall-chains"],
-			"gate": ["dwarven/gate", "dwarven_defiled/gate"], "pillar": ["dwarven/pillar", "dwarven_defiled/pillar"]},
-		"own_leaf": DWARVEN_LEAF, "named_leaves": DEFILED_LEAVES, "outside": "dwarven", "course": {"wall": "dwarven/wall-course", "wall_half": "dwarven/wall-half-course"},
-		"pillar_parts": {"foot": "dwarven/pillar-foot", "shaft": "dwarven/pillar-shaft", "head": "dwarven/pillar-head"},
-		"pillar_parts_of": {"dwarven_defiled/pillar": {"foot": "dwarven_defiled/pillar-foot", "shaft": "dwarven_defiled/pillar-shaft", "head": "dwarven_defiled/pillar-head"}},
-	},
-	"orcish": {
-		"dir": "orcish", "base": "natural", "own_colour": true, "leaf": "base",
-		"files": ORCISH_FILES, "variants": ORCISH_VARIANTS, "pillar_parts": ORCISH_PILLAR, "course": {"wall": "orcish/wall-course", "wall_half": "orcish/wall-half-course"}, "bare_outside": true, "tint": ORCISH_TINT, "detail_share": 0.25, "own_leaf": ORCISH_LEAF, "named_leaves": ORCISH_LEAVES,
-	},
-	"orcish_hewn": {
-		"dir": "orcish", "base": "worked", "own_colour": true, "leaf": "base",
-		"files": ORCISH_FILES, "variants": ORCISH_VARIANTS, "pillar_parts": ORCISH_PILLAR, "course": {"wall": "orcish/wall-course", "wall_half": "orcish/wall-half-course"}, "bare_outside": true, "tint": ORCISH_TINT, "detail_share": 0.25, "own_leaf": ORCISH_LEAF, "named_leaves": ORCISH_LEAVES,
-	},
-	"mannish": {
-		"dir": "mannish", "base": "worked", "own_colour": true, "leaf": "base",
-		"files": {"wall": "mannish/wall", "wall_half": "mannish/wall-half", "wall_detail": "mannish/wall-buttress",
-			"corner": "mannish/corner", "gate": "mannish/gate"},
-		"course": {"wall": "mannish/wall-course", "wall_half": "mannish/wall-half-course"},
-		"pillar_parts": {"foot": "mannish/pillar-foot", "shaft": "mannish/pillar-shaft", "head": "mannish/pillar-head"},
-		"detail_share": 0.15, "variants": {"wall_detail": ["mannish/wall-buttress"]},
-		"own_leaf": MANNISH_LEAF, "named_leaves": MANNISH_LEAVES,
-	},
-	"elven": {
-		"dir": "elven", "base": "worked", "own_colour": true, "leaf": "none", "beside_roof": "elven_house",
-		"files": {"wall": "elven/wall", "wall_half": "elven/wall-half", "wall_detail": "elven/wall", "corner": "elven/corner",
-			"gate": "elven/gate-open", "gate_open": "elven/gate-open"},
-		"kept": ["elven/gate"], "course": {"wall": "elven/wall-course", "wall_half": "elven/wall-half-course"},
-		"pillar_parts": {"foot": "elven/pillar-foot", "shaft": "elven/pillar-shaft", "head": "elven/pillar-head"},
-		"own_leaf": ELVEN_LEAF,
-	},
-	"elven_house": {
-		"dir": "elven_house", "base": "worked", "own_colour": true, "leaf": "none",
-		"files": {"wall": "elven_house/wall-plain", "wall_half": "elven_house/wall-half", "wall_detail": "elven_house/wall",
-			"gate": "elven/gate-open", "gate_open": "elven/gate-open"},
-		"own_leaf": ELVEN_LEAF, "pillar_parts": {"foot": "elven/pillar-foot", "shaft": "elven/pillar-shaft", "head": "elven/pillar-head"},
-	},
-	"elven_ruined": {
-		"dir": "elven_ruined", "base": "worked", "own_colour": true, "leaf": "none", "beside_roof": "elven_house_ruined",
-		"files": {"wall": "elven_ruined/wall", "wall_half": "elven/wall-half", "wall_detail": "elven_ruined/wall-b",
-			"corner": "elven_ruined/corner", "gate": "elven_ruined/gate", "gate_open": "elven_ruined/gate"},
-		"variants": {"wall_detail": ["elven_ruined/wall-b", "elven_ruined/wall-half-ruined"]},
-		"kept": ["elven_ruined/pillar-stump"],
-		"pillar_parts": {"foot": "elven/pillar-foot", "shaft": "elven/pillar-shaft", "head": "elven/pillar-head"},
-		"own_leaf": ELVEN_LEAF,
-	},
-	"elven_house_ruined": {
-		"dir": "elven_house_ruined", "base": "worked", "own_colour": true, "leaf": "none",
-		"files": {"wall": "elven_house_ruined/wall-ruined", "wall_half": "elven_house/wall-half", "wall_detail": "elven_house_ruined/wall-window-empty",
-			"gate": "elven/gate-open", "gate_open": "elven/gate-open"},
-		"variants": {"wall_detail": ["elven_house_ruined/wall-window-empty"]},
-		"own_leaf": ELVEN_LEAF, "pillar_parts": {"foot": "elven/pillar-foot", "shaft": "elven/pillar-shaft", "head": "elven/pillar-head"},
-	},
-	"numenorean_ruined": {
-		"dir": "numenorean", "base": "worked", "own_colour": true, "leaf": "stone",
-		"files": {"wall": DESOLATION + "Ruin_Wall_Numenorean_Run", "wall_half": "numenorean/wall-half", "wall_detail": "numenorean/wall-weathered",
-			"gate": "numenorean/gate", "corner": "numenorean/corner"},
-		"variants": {"wall_detail": ["numenorean/wall-weathered"]},
-		"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
-		"own_leaf": NUMENOREAN_LEAF,
-	},
-	"mannish_ruined": {
-		"dir": "mannish", "base": "worked", "own_colour": true, "leaf": "base",
-		"files": {"wall": DESOLATION + "Ruin_Wall_Mannish_Run", "wall_half": "mannish/wall-half", "wall_detail": DESOLATION + "Ruin_Wall_Mannish_Run",
-			"corner": "mannish/corner", "gate": DESOLATION + "Ruin_Doorway_Mannish"},
-		"pillar_parts": {"foot": "mannish/pillar-foot", "shaft": "mannish/pillar-shaft", "head": "mannish/pillar-head"},
-		"own_leaf": MANNISH_LEAF, "named_leaves": MANNISH_LEAVES,
-	},
-	"cut_rock": {
-		"dir": "hewn", "base": "natural", "leaf": "base",
-		"files": {"wall": "hewn/wall", "wall_half": "hewn/wall-half", "wall_detail": "hewn/wall"},
-	},
-	"dwarven_cut": {
-		"dir": "hewn", "base": "natural", "leaf": "base",
-		"files": {"wall": "hewn/wall", "wall_half": "hewn/wall-half", "wall_detail": "hewn/wall-band"},
-		"variants": {"wall_detail": ["hewn/wall-band"]}, "detail_share": 0.3,
-	},
-}
 
 static func has(kit: String) -> bool:
 	return KITS.has(kit)
@@ -200,49 +126,7 @@ static func variant(kit: String, piece: String, key: String) -> String:
 static func stone_leaf(kit: String) -> bool:
 	return str((KITS.get(kit, {}) as Dictionary).get("leaf", "base")) == "stone"
 
-const DEFILED_LEAVES: Array = [
-	{"has": ["iron"], "file": "orcish/door-leaf", "size": Vector3(1.38, 2.69, 0.25), "pair": false},
-	{"has": ["stone", "marble", "granite", "slab", "rock"]},
-	{"has": ["door", "gate", "oak", "wood"], "file": "dwarven/door-leaf-iron", "size": Vector3(1.38, 2.69, 0.25), "pair": false},
-]
-
-const DESOLATION: String = "../props/meshy-desolation-models/"
-
-const DWARVEN_LEAF: Dictionary = {"file": "dwarven/door-leaf", "size": Vector3(1.38, 2.69, 0.25), "pair": false}
-
-const DWARVEN_LEAVES: Array = [
-	{"has": ["stone", "marble", "granite", "slab", "rock"]},
-	{"has": ["door", "gate", "iron", "oak", "wood"], "file": "dwarven/door-leaf-iron", "size": Vector3(1.38, 2.69, 0.25), "pair": false},
-]
-
-const ELVEN_LEAF: Dictionary = {"file": "elven/door-leaf", "size": Vector3(0.82, 3.6, 0.12), "pair": true}
-
 const LOOK_PILLARS: Dictionary = {"timber": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"}}
-
-const MANNISH_LEAF: Dictionary = {"file": "mannish/door-leaf", "size": Vector3(2.62, 3.36, 0.25), "pair": false}
-
-const MANNISH_LEAVES: Array = [{"has": ["irongate", "metalgate", "iron gate", "metal gate", "bars", "grate", "portcullis"],
-	"file": WallKits.IRON_GATE_LEAF["file"], "size": WallKits.IRON_GATE_LEAF["size"], "pair": true}]
-
-const NUMENOREAN_LEAF: Dictionary = {"file": "numenorean/door-leaf", "size": Vector3(1.1, 2.2, 0.31), "pair": true}
-
-const ORCISH_FILES: Dictionary = {"wall": "orcish/wall", "wall_half": "orcish/wall-half", "wall_detail": "orcish/wall-shored",
-	"gate": "orcish/gate"}
-
-const ORCISH_LEAF: Dictionary = {"file": "orcish/door-leaf", "size": Vector3(1.38, 2.69, 0.25), "pair": false}
-
-const ORCISH_LEAVES: Array = [
-	{"has": ["wood", "board", "plank", "oak"], "file": "dwarven/door-leaf-iron", "size": Vector3(1.38, 2.69, 0.25), "pair": false},
-	{"has": ["rock", "stone", "slab"], "file": "dwarven/door-leaf", "size": Vector3(1.38, 2.69, 0.25), "pair": false},
-]
-
-const ORCISH_PILLAR: Dictionary = {"foot": "orcish/pillar-foot", "shaft": "orcish/pillar-shaft", "head": "orcish/pillar-head"}
-
-const ORCISH_TINT := Color(0.64, 0.64, 0.66)
-
-const ORCISH_VARIANTS: Dictionary = {"wall_detail": ["orcish/wall-eye", "orcish/wall-shored"]}
-
-const VARIED_SHARE: float = 0.35
 
 static func leaf_of(kit: String, name: String = "") -> WallKits.Leaf:
 	var row: Dictionary = WallKits.KITS.get(kit, {})
@@ -281,8 +165,6 @@ const CAVE_ROOT: String = "res://assets/%s/%s.glb"
 
 static func available(family: String = DEFAULT_FAMILY) -> bool:
 	return ResourceLoader.exists(CAVE_ROOT % [str(FAMILIES.get(family, FAMILIES[DEFAULT_FAMILY])), WALL_FILE])
-
-const ROOFED_KITS: Dictionary = {"elven": "elven_house", "elven_ruined": "elven_house_ruined"}
 
 static func under_roof(kit: String) -> String:
 	return str(ROOFED_KITS.get(kit, kit))

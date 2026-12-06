@@ -10,6 +10,7 @@ DIRECTIONS = ("west", "north", "east", "south", "up", "down")
 OPPOSITE = {"west": "east", "east": "west", "north": "south", "south": "north", "up": "down", "down": "up"}
 OFFSETS = ((-1, 0, 0), (0, 1, 0), (1, 0, 0), (0, -1, 0))
 CITY_MIN = 30
+SEED_EXIT_TAGS = ("door_kept",)
 
 
 def _exit_flags(flags):
@@ -22,8 +23,13 @@ def room_of(room):
         fields.setdefault(tag, []).append(value)
     exits = {}
     for e in room.exits:
+        kept = {}
+        for tag, value in e.items:
+            if tag in SEED_EXIT_TAGS:
+                kept.setdefault(tag, []).append(str(value))
         exits[e.dir] = {"outgoing": [t.strip() for t in e.to], "door_name": e.door_name or "",
-                        "flags": _exit_flags([f.strip() for f in e.flags]), "door_flags": [f.strip() for f in e.door_flags]}
+                        "flags": _exit_flags([f.strip() for f in e.flags]), "door_flags": [f.strip() for f in e.door_flags],
+                        "fields": kept, "attributes": dict({"dir": e.dir}, **({} if e.door_name is None else {"doorname": e.door_name}))}
     return {"room_id": str(room.id), "server_id": room.server, "name": room.first("name", "") or "", "fields": fields, "exits": exits,
             "coord": room.coord(), "key": room.key}
 

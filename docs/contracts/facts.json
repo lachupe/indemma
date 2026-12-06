@@ -5628,6 +5628,40 @@
    "drawn_check": "tests/room_facts_drawn_smoke.gd (a room view drawn from a baked table that disagrees with the words follows the table; Discovery hides a secret not found; a room the bake never saw is plain)",
    "ticket": "",
    "state": "settled"
+  },
+  {
+   "id": "wall.kit_table",
+   "sees": "which pieces, variants, door leaves and colour each wall kit has, which kit stands under a roof and how often a wall is varied",
+   "stage": "shared data",
+   "owner": "data/props/wall_kits.json",
+   "record": "",
+   "readers": [
+    "src/shared/map/wall_kits.gd",
+    "bake/wall_kits.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^\\s*const\\s+(KITS|ROOFED_KITS)\\b|^(KIT_BASE|ROOFED_KITS)\\s*=\\s*\\{",
+     "paths": [
+      "src/*.gd",
+      "bake/*.gd",
+      "bake/*.py",
+      "tools/*.py",
+      "tools/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "the edges port, slice 4b: the kit table was a GDScript constant (WallKits.KITS) with a Python copy of its bases and roofed kits (bake/room_facts/look.py); both read the one data file"
+    }
+   ],
+   "guards": [
+    "tests/test_wall_kits.py",
+    "tests/wall_kits_smoke.gd"
+   ],
+   "drawn_check": "tests/wall_kits_smoke.gd",
+   "ticket": "",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

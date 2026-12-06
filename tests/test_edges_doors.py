@@ -213,5 +213,40 @@ class GrowthDoors(unittest.TestCase):
         self.assertEqual((said["origin"], said["style"], said["tall"]), ("land", "thicket", 1.0))
 
 
+class TheDoorsSection(unittest.TestCase):
+    def test_a_door_is_written_under_both_of_its_faces(self):
+        made, _ = table(world({"1": {"east": door(["2"], "oakdoor")}, "2": {"west": door(["1"], "oakdoor")}}, PAIR))
+        self.assertEqual(sorted(made.doors.section()), ["1:east", "2:west"])
+
+    def test_each_face_holds_its_own_secret(self):
+        rooms = {"1": {"east": door(["2"], "panel", ["HIDDEN"])}, "2": {"west": door(["1"], "panel")}}
+        made, _ = table(world(rooms, PAIR))
+        held = made.doors.section()
+        self.assertEqual((held["1:east"]["secret"], held["2:west"]["secret"]), (True, False))
+
+    def test_a_face_holds_the_exit_its_door_is_read_from_with_its_label(self):
+        rooms = {"1": {"east": door(["2"], "panel", ["HIDDEN"])}, "2": {"west": way(["1"])}}
+        made, _ = table(world(rooms, PAIR))
+        entry = made.doors.section()["2:west"]["entry"]
+        self.assertEqual((entry["door_name"], entry["secret"], entry["label"][-5:]), ("panel", True, "panel"))
+        self.assertNotEqual(entry["label"], "panel")
+
+    def test_a_door_over_a_way_down_is_a_lid_under_the_faces_up_and_down(self):
+        rooms = {"1": {"down": door(["2"], "trapdoor")}, "2": {"up": door(["1"], "trapdoor")}}
+        made, found = table(world(rooms))
+        edge = found["1:down|2:up"]
+        self.assertEqual((edge["way_kind"], edge["door"]["leaf"], "named" in edge["door"]), ("door", "trapdoor", False))
+        self.assertEqual(sorted(made.doors.section()), ["1:down", "2:up"])
+
+    def test_the_records_door_carries_the_look_of_the_face_it_is_read_from(self):
+        from bake import edges
+        rooms = {"1": {"east": way(["2"])}, "2": {"west": door(["1"], "hatchway")}}
+        made, found = table(world(rooms, PAIR))
+        emitted = edges.emitted(made, found["1:east|2:west"])["door"]
+        face = "1:east" if emitted["face"] == "a" else "2:west"
+        self.assertEqual(emitted["leaf"], made.doors.section()[face]["leaf"])
+        self.assertEqual(emitted["by"], made.doors.section()[face]["by"])
+
+
 if __name__ == "__main__":
     unittest.main()

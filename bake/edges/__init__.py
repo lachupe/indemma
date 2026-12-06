@@ -60,6 +60,9 @@ class Step(World):
         portal_a = water = False
         if vertical:
             edge["passage"] = "vertical"
+            edge["door"] = doors.vertical(edge)
+            if edge["door"]:
+                edge["way_kind"] = "door"
         else:
             side_a = SIDES.index(edge["dir_a"])
             edge["closure_a"] = accents.closure(self, edge["a"], side_a)
@@ -115,8 +118,32 @@ class Step(World):
         edge["kind"], edge["kind_by"] = kinds.kind_from(hand=hand)
 
 
+def emitted(held, edge):
+    kept = records.compact(edge)
+    if edge["door"] and edge["passage"] != "vertical":
+        kept["door"] = held.doors.looked(edge)
+    return kept
+
+
+def kit_table():
+    from bake import wall_kits
+    from bake.edges import kit_face
+    out = {}
+    whole_at = wall_kits.table()["whole_files"]
+    for kit, row in wall_kits.kits().items():
+        files = {piece: str(row["files"][piece]) for piece in kit_face.TABLE_PIECES if wall_kits.has_piece(kit, piece)}
+        variants = {piece: wall_kits.variants_of(kit, piece) for piece in kit_face.TABLE_PIECES if wall_kits.variants_of(kit, piece)}
+        share = kit_face.written(float(row.get("detail_share", wall_kits.table()["varied_share"])) / wall_kits.table()["varied_share"])
+        out[kit] = {"base": wall_kits.base(kit), "files": files, "variants": variants,
+                    "whole": [piece for piece, file in files.items() if file.startswith(whole_at)], "share": share,
+                    "own": kit_face.rgb(wall_kits.tint_of(kit)) if wall_kits.own_colour(kit) else None}
+    return out
+
+
 def table(map_folder, layout):
     step = Step.of_seed(map_folder, layout)
-    made = records.Records(step).sides()
-    return {"schema": SCHEMA, "rooms": len(step.catalogue.rooms), "edges": [records.compact(edge) for edge in made],
-            "exit_doors": exits.exit_doors(step), "unplaced": exits.unplaced(step)}
+    held = records.Records(step)
+    made = held.sides()
+    return {"schema": SCHEMA, "rooms": len(step.catalogue.rooms), "edges": [emitted(held, edge) for edge in made],
+            "doors": held.doors.section(), "exit_doors": exits.exit_doors(step), "kit_table": kit_table(),
+            "unplaced": exits.unplaced(step)}
