@@ -13,7 +13,7 @@ owner: "unassigned"
 
 tests/test_bake_stale.py takes about 220 s alone (49 tests) and hits py_tests.sh's 300 s module timeout whenever the test machine is loaded: on 2026-12-06 it failed eight gates in six worktrees (mume3d-snd535, -s0 twice, -snd, -bake39, -ps, -bm-cuts twice) at load average 11-16, each passing alone. A gate red that depends on the machine's load, not the tree.
 
-Linked: Bake reshaping's worker A deletes bake/stale.py with this test; if that lands first, this ticket closes as superseded." adds the row>
+Linked: Bake reshaping's worker A deletes bake/stale.py with this test; if that lands first, this ticket closes as superseded.
 
 ## Acceptance
 

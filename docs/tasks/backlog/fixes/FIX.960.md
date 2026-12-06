@@ -11,7 +11,7 @@ owner: "unassigned"
 # FIX.960 — 13065 Below a Crumbling Tower: its way down to 13066 is planned off the land (door_ways_down red on main)
 ## Goal and scope
 
-tests/door_ways_down_smoke.gd is red on main (bf5207880 and later): "13065's way down (slope), under the land, is marked for the land's hole". 13065 Below a Crumbling Tower's way down to 13066 Dunland Trail is planned as a flat path at height 0 with land false, drawn by 13065, while 13066's end plans the ladder up the land face (land true, drawn by 13066): two plans for one pair. The path lies under the land." adds the row>
+tests/door_ways_down_smoke.gd is red on main (bf5207880 and later): "13065's way down (slope), under the land, is marked for the land's hole". 13065 Below a Crumbling Tower's way down to 13066 Dunland Trail is planned as a flat path at height 0 with land false, drawn by 13065, while 13066's end plans the ladder up the land face (land true, drawn by 13066): two plans for one pair. The path lies under the land.
 
 ## Acceptance
 
