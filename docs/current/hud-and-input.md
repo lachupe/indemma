@@ -111,7 +111,7 @@ it, with a path, an order, an action, and optionally a tick state (`add_check`, 
 | `Settings/<tab>` | `SettingsWindow` tabs: Graphics, Interface, Discovery, Keys and aliases, Log and Transcript, Comfort, Data and logs |
 | `Minimap/<section>` | the minimap's right-click menu (`RoomMenu.add_minimap_sections()`): View (High view, Third person, Nearby view, Whole map, Face north; FEAT.291's view modes), Map (Find a room…, Go through, Discovery mode, Exit lines inside places) |
 | `Character` | the system buttons and their "…": Character sheet, Skills and spells, Inventory, Trophies, Shop, Guild, Inn |
-| `HUD` | single controls: MMapper link (link mark), Characters… (Account button; in the game it sends `account` and shows the reply's list read only, FIX.470), Profile… (avatar), Report a map problem… (the report flag left of the grid icon, FEAT.463: what is wrong, then `#createticket`) |
+| `HUD` | single controls: Play online (link mark), Characters… (Account button; in the game it sends `account` and shows the reply's list read only, FIX.470), Profile… (avatar), Report a map problem… (the report flag left of the grid icon, FEAT.463: what is wrong, then `#createticket`) |
 | `Developer` | overlay editor and overlay files, sky previews, mob panel, collector, offline doors stop steps (FIX.421), demo studio |
 
 Off the menu by the user's choice (FEAT.386, ADR 0165), each still a command: the rules files (`#rules`, `#import`,

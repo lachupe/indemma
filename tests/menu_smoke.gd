@@ -147,7 +147,7 @@ const PLAYER_TREE: PackedStringArray = [
 	"Character › Shop",
 	"Character › Guild",
 	"Character › Inn",
-	"HUD › MMapper link",
+	"HUD › Play online",
 	"HUD › Characters…",
 	"HUD › Profile…",
 	# FEAT.463: the report flag left of the grid icon.
@@ -199,7 +199,7 @@ const DEVELOPER_TREE: PackedStringArray = [
 
 ## The bar before FEAT.59 (main at a7293a132), every entry of it; moved() says where each is now.
 const BAR_TREE: PackedStringArray = [
-	"Game › MMapper link",
+	"Game › Play online",
 	"Game › Characters…",
 	"Game › Profile…",
 	# TODO P.17 (2026-10-09): the Renderer, Frame rate cap and Render scale submenus are rows of Graphics….
@@ -272,7 +272,7 @@ const BAR_TREE: PackedStringArray = [
 const MOVES: Array = [
 	# FEAT.436: the Game menu's Quit is Exit client.
 	["Game › Quit", "Game › Exit client"],
-	["Game › MMapper link", "HUD › MMapper link"],
+	["Game › Play online", "HUD › Play online"],
 	["Game › Characters…", "HUD › Characters…"],
 	["Game › Profile…", "HUD › Profile…"],
 	["Game › Graphics…", "Settings › Graphics"],
@@ -342,7 +342,7 @@ const OLD_TO_NEW: Dictionary[String, String] = {
 	"Overlay › Indoor / outdoor": "Developer › Overlay › Indoor / outdoor",
 	"Overlay › Keep room props": "Developer › Overlay › Keep room props",
 	"Overlay › Props in this room…": "Developer › Overlay › Props in this room…",
-	"Game › MMapper link": "Game › MMapper link",
+	"Game › Play online": "Game › Play online",
 	"Game › Large transcript": "View › Large transcript",
 	"Game › Mobs": "Developer › Mobs",
 	"Game › Collect descriptions": "Developer › Collect descriptions",
@@ -607,7 +607,7 @@ func control_checks(registry: MenuRegistry) -> void:
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
-	check(runs(registry, &"game.link", func() -> void: hud.link._gui_input(click)), "a click on the link mark is MMapper link")
+	check(runs(registry, &"game.link", func() -> void: hud.link._gui_input(click)), "a click on the link mark is Play online")
 	var avatar := click.duplicate() as InputEventMouseButton
 	avatar.position = hud.frame.portrait.get_rect().get_center()
 	check(runs(registry, &"game.profile", func() -> void: hud.frame.gui_input.emit(avatar)), "a click on the avatar opens the profile editor")
