@@ -7,11 +7,8 @@
 #
 #   GODOT_SLOTS   most Godots at a time, for every session together (tools/godot_slot.sh). Default 2. The environment's
 #                 GODOT_SLOTS may only lower it for that caller.
-#   GODOT_SLOT_GB GB one Godot may grow to (a full map: 3.5-5.6); the slot limit is at most MemTotal / this. Default 4.5,
-#                 0 for no memory budget (tools/godot_slot.sh).
-#   HEADLESS_GB   GB a --headless Godot is charged instead of GODOT_SLOT_GB (a headless test grows less than a full-map
-#                 window; godot-slots/runs.log's peak= column holds what each run took, `tools/slot_peaks.py` sums it up).
-#                 Default empty: GODOT_SLOT_GB for every Godot. Off-screen captures are not --headless and keep GODOT_SLOT_GB.
+#   GODOT_SLOT_GB the charge of a command never measured and the unit of the memory budget (tools/godot_slot.sh;
+#                 docs/manual/store-and-machine.md#godot-slots-and-memory). Default 4.5, 0 for no memory budget.
 #   GODOT_SLOT_LOAD  no new Godot while the 1-minute load average is over this. Default 12 (the laptop's heat guard); a
 #                 machine with many cores raises it (the work slice's CPU weight already keeps the user's game first); 0 = off.
 #   GODOT_SLOT_PACKAGE_RESERVE  slots a running landing package keeps for its own jobs; others may take the rest. Default 2.
@@ -80,7 +77,7 @@ export NICE SCRATCH TMPDIR="$SCRATCH" MACHINE_CONF
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
   if [[ "${1:-}" == --show ]]; then
     echo "machine settings (file: ${MACHINE_CONF:-none}$([[ -f "$MACHINE_CONF" ]] || echo ", not there"))"
-    for machine_key in GODOT_SLOTS GODOT_SLOT_GB HEADLESS_GB GODOT_SLOT_LOAD GODOT_SLOT_PACKAGE_RESERVE PLAYER_RESERVE_GB PRESSURE_MAX WORK_SLICE WORK_CPU_WEIGHT WORK_IO_WEIGHT PLAYER_NICE DISK_FLOOR_GB VERIFY_TIMEOUT STAGGER GATE_JOBS PYTHON_JOBS NICE SCRATCH BAKE_WORKERS BAKE_JOBS DEV_MODE GODOT_BIN BLENDER_BIN SCREEN CAPTURES ROLE TEST_HOST; do
+    for machine_key in GODOT_SLOTS GODOT_SLOT_GB GODOT_SLOT_LOAD GODOT_SLOT_PACKAGE_RESERVE PLAYER_RESERVE_GB PRESSURE_MAX WORK_SLICE WORK_CPU_WEIGHT WORK_IO_WEIGHT PLAYER_NICE DISK_FLOOR_GB VERIFY_TIMEOUT STAGGER GATE_JOBS PYTHON_JOBS NICE SCRATCH BAKE_WORKERS BAKE_JOBS DEV_MODE GODOT_BIN BLENDER_BIN SCREEN CAPTURES ROLE TEST_HOST; do
       machine_resolve "$machine_key"
       shown="$machine_value"
       case "$machine_key" in

@@ -22,12 +22,8 @@ COLUMNS = ["date", "commit", "label", "machine", "mode", "preset", "caches", "le
            "median", "p90", "worst", "over50", "over250", "step_median", "step_worst", "late_steps", "arrive_s",
            "settle_s", "gpu_ms", "draws", "prims", "kit_ms", "pipelines", "rss_mb", "swap_mb", "majflt",
            "main_cpu_s", "worker_cpu_s", "io_wait_s", "stamp", "owners",
-           # PERF.50: how long the frames held the main thread (FrameBudget.held_usec()), median, p99, worst, and the
-           # frames held past 15, 33 and 100 ms. Rows from before them have these cells empty.
            "held_median", "held_p99", "held_worst", "held_over15", "held_over33", "held_over100",
-           # The renderer the run drew with (perf_tour.sh --method). Rows from before it have it empty: those ran Mobile,
-           # perf_tour.sh's default until PERF.46 (method_of()). Runs of two renderers are never compared or ratcheted together.
-           "method"]
+           "method", "scale_median", "scale_changes", "stay_changes"]
 # The renderer of the rows from before the method column: perf_tour.sh's default then.
 OLD_METHOD = "mobile"
 # The deciding numbers and which way is better: (column, lower is better).

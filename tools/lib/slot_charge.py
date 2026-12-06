@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""What tools/godot_slot.sh charges a command against the machine's memory budget: its own measured peak.
+
+    python3 -I tools/lib/slot_charge.py charge RECORD KEY DEFAULT_GB    prints the GB to charge KEY
+    python3 -I tools/lib/slot_charge.py note RECORD KEY PEAK_MB         keeps a passed run's peak
+    python3 -I tools/lib/slot_charge.py seed RECORD RUNS_LOG            fills RECORD from godot-slots/runs.log's passed runs
+    python3 -I tools/lib/slot_charge.py admit DIR OWN_GB BUDGET_GB RESERVE_GB DEFAULT_GB MEMINFO SLOT...
+                                                                         exit 0 when a command of OWN_GB may start beside the
+                                                                         holders of SLOT...; else 1 and the reason on stdout
+
+RECORD (godot-slots/peaks.json beside the git common dir) holds, per command KEY (the script a Godot ran, else the command's
+first words, as runs.log's cmd= column), the peaks in MB of its last KEPT passed runs. The charge is the largest of them times
+MARGIN, in GB rounded up to a tenth; a command with none is charged DEFAULT_GB (the machine's GODOT_SLOT_GB). Only a run that
+passed is kept: a run that stopped early took less than the command needs. godot_slot.sh is the one writer (note, after each
+run); seed is the same writer over runs.log's history.
+
+ADMIT is the memory rule of a start beside running holders. Each holder of slot N wrote DIR/charge.N (`pid starttime GB`); a
+holder whose process is gone or another, or a slot taken by an older copy of godot_slot.sh, counts DEFAULT_GB with nothing grown
+yet. The charges together with OWN_GB stay within BUDGET_GB, and OWN_GB fits in what is really left: MemAvailable now (which
+holds every other program's use) less RESERVE_GB for the player, less the growth the holders still owe (each one's charge less
+the resident set of the largest process of its command now).
+"""
+from __future__ import annotations
+
+import fcntl
+import json
+import math
+import os
+import re
+import sys
+import tempfile
+
+KEPT = 5
+MARGIN = 1.15
+RUN = re.compile(r"^\S+ .*\bcode=0 peak=(?P<peak>\d+)\b.* cmd=(?P<cmd>.*)$")
+
+
+def load(record: str) -> dict[str, list[int]]:
+    try:
+        with open(record, encoding="utf-8") as handle:
+            data = json.load(handle)
+    except (OSError, ValueError):
+        return {}
+    return {k: [int(v) for v in vs] for k, vs in data.items() if isinstance(vs, list)} if isinstance(data, dict) else {}
+
+
+def charge(peaks: dict[str, list[int]], key: str, default_gb: float) -> float:
+    kept = peaks.get(key)
+    if not kept:
+        return default_gb
+    return math.ceil(max(kept) * MARGIN / 1024 * 10) / 10
+
+
+def kept_after(peaks: dict[str, list[int]], key: str, peak_mb: int) -> dict[str, list[int]]:
+    out = dict(peaks)
+    out[key] = (out.get(key, []) + [peak_mb])[-KEPT:]
+    return out
+
+
+def update(record: str, change) -> None:
+    folder = os.path.dirname(os.path.abspath(record))
+    os.makedirs(folder, exist_ok=True)
+    with open(record + ".lock", "a", encoding="utf-8") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        peaks = change(load(record))
+        handle, temporary = tempfile.mkstemp(dir=folder, prefix=".peaks.")
+        with os.fdopen(handle, "w", encoding="utf-8") as out:
+            json.dump(peaks, out, indent=0, sort_keys=True)
+        os.replace(temporary, record)
+
+
+def from_runs(lines: list[str]) -> dict[str, list[int]]:
+    peaks: dict[str, list[int]] = {}
+    for line in lines:
+        match = RUN.match(line)
+        if match:
+            peaks = kept_after(peaks, match["cmd"].strip(), int(match["peak"]))
+    return peaks
+
+
+def admit(holders: list[tuple[float, float]], own_gb: float, budget_gb: float, reserve_gb: float,
+          available_gb: float) -> str:
+    charged = sum(charge for charge, _ in holders)
+    if charged + own_gb > budget_gb:
+        return f"{charged:.1f} GB charged to {len(holders)} running, no room for {own_gb} GB in the {budget_gb:g} GB budget"
+    owed = sum(max(0.0, charge - grown) for charge, grown in holders)
+    left = available_gb - reserve_gb - owed
+    if own_gb > left:
+        return (f"{available_gb:.1f} GB available less {reserve_gb:g} kept for the player and {owed:.1f} still owed to "
+                f"{len(holders)} running leaves {max(left, 0.0):.1f} GB, under this {own_gb} GB")
+    return ""
+
+
+def start_time(pid: int) -> str:
+    try:
+        with open(f"/proc/{pid}/stat", encoding="ascii", errors="replace") as handle:
+            return handle.read().rsplit(") ", 1)[1].split()[19]
+    except (OSError, IndexError):
+        return ""
+
+
+def largest_rss_gb(root: int) -> float:
+    children: dict[int, list[int]] = {}
+    rss: dict[int, int] = {}
+    for entry in os.listdir("/proc"):
+        if not entry.isdigit():
+            continue
+        try:
+            with open(f"/proc/{entry}/stat", encoding="ascii", errors="replace") as handle:
+                fields = handle.read().rsplit(") ", 1)[1].split()
+        except (OSError, IndexError):
+            continue
+        children.setdefault(int(fields[1]), []).append(int(entry))
+        rss[int(entry)] = int(fields[21]) * os.sysconf("SC_PAGE_SIZE")
+    largest, todo = 0, [root]
+    while todo:
+        pid = todo.pop()
+        largest = max(largest, rss.get(pid, 0))
+        todo.extend(children.get(pid, []))
+    return largest / 1024 ** 3
+
+
+def holder(folder: str, slot: str, default_gb: float) -> tuple[float, float]:
+    try:
+        with open(os.path.join(folder, f"charge.{slot}"), encoding="ascii") as handle:
+            pid, started, gb = handle.read().split()
+        if start_time(int(pid)) == started:
+            return float(gb), largest_rss_gb(int(pid))
+    except (OSError, ValueError):
+        pass
+    return default_gb, 0.0
+
+
+def available_gb(meminfo: str) -> float:
+    with open(meminfo, encoding="ascii") as handle:
+        for line in handle:
+            if line.startswith("MemAvailable:"):
+                return int(line.split()[1]) / 1024 ** 2
+    return 0.0
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) >= 8 and argv[1] == "admit":
+        folder, own, budget, reserve, default, meminfo = argv[2], *map(float, argv[3:7]), argv[7]
+        why = admit([holder(folder, slot, default) for slot in argv[8:]], own, budget, reserve, available_gb(meminfo))
+        print(why)
+        return 1 if why else 0
+    if len(argv) == 5 and argv[1] == "charge":
+        print(charge(load(argv[2]), argv[3], float(argv[4])))
+        return 0
+    if len(argv) == 5 and argv[1] == "note" and argv[4].isdigit():
+        update(argv[2], lambda peaks: kept_after(peaks, argv[3], int(argv[4])))
+        return 0
+    if len(argv) == 4 and argv[1] == "seed":
+        with open(argv[3], encoding="utf-8", errors="replace") as handle:
+            history = from_runs(handle.read().splitlines())
+        update(argv[2], lambda peaks: {**history, **peaks})
+        print(f"slot_charge.py: {len(history)} commands with a passed run's peak from {argv[3]}")
+        return 0
+    sys.stderr.write(__doc__)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
