@@ -73,10 +73,10 @@ func tick(delta: float) -> void:
 	var sky: WeatherState = readers.weather
 	now = mix(sounds, chosen, clock.daylight() if clock != null else 1.0, sky.sky if sky != null else "",
 		sky.exposed if sky != null else true)
-	bed.want(now.bed)
-	night.want(now.night)
-	weather.want(now.weather)
-	muffled.want(now.muffled)
+	bed.fade.want(now.bed)
+	night.fade.want(now.night)
+	weather.fade.want(now.weather)
+	muffled.fade.want(now.muffled)
 	var off: bool = not engine.settings.on(SoundSettings.AMBIENCE_ON) or engine.settings.on(SoundSettings.MUTE)
 	bed.tick(delta, fade_of(now.bed), 1.0, off)
 	night.tick(delta, fade_of(now.night), now.night_gain, off)

@@ -35,6 +35,6 @@ func tick(delta: float) -> void:
 	if here != room or catalogue != map:
 		room = here
 		map = catalogue
-		track.want(track_of(catalogue, here))
+		track.fade.want(track_of(catalogue, here))
 	var off: bool = not engine.settings.on(SoundSettings.MUSIC_ON) or engine.settings.on(SoundSettings.MUTE)
 	track.tick(delta, engine.settings.level(SoundSettings.MUSIC_FADE), 1.0, off)

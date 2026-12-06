@@ -8,7 +8,9 @@ import json
 import os
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from bake import paths as store_paths  # noqa: E402
+ROOT = store_paths.ROOT
 READINGS = 'data/world/readings'
 OUT = 'data/audio/room_sounds.json.gz'
 CATALOGUE = 'data/audio/sound_catalogue.json'

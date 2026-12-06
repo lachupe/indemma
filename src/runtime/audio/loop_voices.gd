@@ -20,9 +20,6 @@ func _init(engine: SoundEngine, bus: StringName, label: String, paths: Callable,
 		starts.append(0.0)
 		add_child(voice)
 
-func want(key: String) -> void:
-	fade.want(key)
-
 func settled() -> bool:
 	return fade.slots.all(func(slot: MusicFade.Slot) -> bool: return not slot.loading)
 
