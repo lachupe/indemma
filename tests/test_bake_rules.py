@@ -4,6 +4,7 @@ store pull). The shipped bake's own faults are `world_bake.py --verify`'s.
 
     python3 -m unittest tests.test_bake_rules
 """
+# reads: world
 from __future__ import annotations
 
 import hashlib

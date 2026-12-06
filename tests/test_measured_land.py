@@ -10,6 +10,7 @@ tests/measured_land_ratchet.json only falls.
 
     python3 -m unittest tests/test_measured_land.py
 """
+# reads: world
 
 from __future__ import annotations
 

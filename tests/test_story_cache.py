@@ -2,6 +2,7 @@
 knobs, and the code they really run. A key that misses a true input hands back stale shifts, so: an edit of a recorded code file or of an
 input tagged read..fine_field misses; an edit of code the passes do not run (the surface's, the planes'), of a later stage's input, of a
 docstring, or of where the output goes keeps the key; a value a recorded module reads from another module brings that module in."""
+# reads: world
 # guards: tools/world_bake.py
 import argparse
 import importlib

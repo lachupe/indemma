@@ -6,6 +6,7 @@ flume, 2026-10-21: "the water spikes are still there"), on the shipped bake (dat
 
     python3 -m unittest tests.test_water_spikes
 """
+# reads: world
 import os
 import sys
 import unittest

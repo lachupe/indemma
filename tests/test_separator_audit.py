@@ -1,4 +1,5 @@
 """tools/separator_audit.py: the natural separators the rooms name reach the land (a ratchet: tests/separator_ratchet.json may only improve)."""
+# reads: world
 import sys
 import json
 import os

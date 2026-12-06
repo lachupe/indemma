@@ -3,6 +3,7 @@ middle or arrival spot lies over WADE_MOST under the shipped water, and tests/wa
 may only fall (the pier 110713 alone once the release bake carries bake/wade.py walked_beds(), FIX.509). `--lower-ratchet` writes a lower count in.
 The rule itself (a SHALLOW room's bed is never deeper than SHALLOW's channel; no walked spot deeper than that under the drawn sheet,
 whatever pass dug it) is tested on made-up grids. Reads data/world/."""
+# reads: world
 import json
 import os
 import sys

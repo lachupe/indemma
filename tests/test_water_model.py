@@ -1,5 +1,6 @@
 """bake/water_model.py (BAKE.3 step 2b): a step's kind by its drop, WaterSheet.is_fall(), the one writer of water.bin / water.json, and the
 shipped water.json held to the rule."""
+# reads: world
 import json
 import os
 import re

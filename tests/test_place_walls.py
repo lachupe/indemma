@@ -4,6 +4,7 @@ beside a town, or has a kit wall cut for a way that is not its own.
 
     python3 -m unittest tests.test_place_walls
 """
+# reads: world
 import json
 import os
 import sys

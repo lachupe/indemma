@@ -8,6 +8,7 @@ transformers' exports.
 
     python3 -m unittest tests.test_transform_rules
 """
+# reads: world
 import ast
 import contextlib
 import filecmp

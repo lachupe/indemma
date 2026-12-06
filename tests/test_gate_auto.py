@@ -2,6 +2,7 @@
 
     python3 -m unittest tests.test_gate_auto
 """
+# reads: world
 import json
 import os
 import sys

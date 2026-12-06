@@ -2,6 +2,7 @@
 as data/overlays/readings_place.json. Pins the deck from the ground, the kinds, the water sides from the grid, and the
 shipped layer's shape.
 """
+# reads: world
 import json
 import os
 import sys

@@ -20,6 +20,7 @@ current mmapper ID": `mm:<MMapper id>`, which MMapper keeps across saves and exp
 
     python3 -m unittest tests.test_room_key_stable
 """
+# reads: world
 from __future__ import annotations
 
 import copy

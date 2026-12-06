@@ -4,6 +4,7 @@ so it runs after a bake; the answers themselves are checked before it, in tests/
 
     python3 -m unittest tests.test_house_walls_baked
 """
+# reads: world
 import gzip
 import importlib.util
 import json

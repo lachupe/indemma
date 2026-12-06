@@ -1,5 +1,6 @@
 """One recipe in code (BAKE.7): release.sh's dry run prints what bake/recipe.py returns, the baseline and the quick world
 take their commands from it, and the Arda inputs have one resolver (store_paths.arda())."""
+# reads: world
 import os
 import shlex
 import subprocess

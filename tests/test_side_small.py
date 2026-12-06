@@ -1,4 +1,5 @@
 """bake/side_small.py (FEAT.210): a room of the world drawn smaller than its cell has its sides on its own rectangle, laid at its scale."""
+# reads: world
 import random
 import types
 import unittest

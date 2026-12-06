@@ -9,6 +9,7 @@ every face line with a room across standing its step.
 
     python3 -m unittest tests.test_hand_face_lines
 """
+# reads: world
 import json
 import os
 import sys

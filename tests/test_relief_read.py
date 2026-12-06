@@ -8,6 +8,7 @@ peak, the hand's readings, the calibration, the ring at the seam.
 
     python3 -m unittest tests.test_relief_read
 """
+# reads: world
 import os
 import sys
 import unittest

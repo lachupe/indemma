@@ -5,6 +5,7 @@ copy, the size limit; the world branch (one commit, overwritten by each release)
 its restore, a push that records only the packs it sent, and a pull taking away the files a pack's new version
 dropped (FIX.769).
 """
+# reads: world
 # guards: tools/store_paths.py
 import contextlib
 import hashlib

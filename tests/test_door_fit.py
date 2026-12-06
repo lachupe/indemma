@@ -1,5 +1,6 @@
 """FIX.922 (MAPEDIT.1358): a door's leaf fits the opening its side cuts (tools/door_fit.py). Made rows hold the rule; the shipped rows stay under
 tests/door_fit_ratchet.json (only falls)."""
+# reads: world
 import glob
 import gzip
 import json

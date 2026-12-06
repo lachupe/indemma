@@ -7,6 +7,7 @@
   BakeFolder constant of one) reads it through WorldPack, never JsonFile, JSON.parse or a gzip unpack.
 - Every twinned file is a world-pack output the manifest names with its twin.
 """
+# reads: world
 from __future__ import annotations
 
 import gzip

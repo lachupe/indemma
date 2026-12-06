@@ -8,6 +8,7 @@ make the map reproducible"). Run by hand without the empty folder, the producer 
     python3 -m unittest tests.test_edges_no_land
 """
 # runs: godot
+# guards: src/*.gd scenes/*.tscn run.sh tools/godot_slot.sh tools/lib/opentrace.c
 import os
 import shutil
 import subprocess

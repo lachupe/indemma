@@ -1,4 +1,5 @@
 """ARCH.22b: tools/move_paths.py on a throwaway git repo (never the real tree)."""
+# reads: world
 import os
 import subprocess
 import sys

@@ -6,6 +6,7 @@ sides_hand.json (field `side_line`, the side stage's answer: bake/side_hand.py n
 moved, waiting, dropped, and every one but `taken` says why. Skipped where the bake has not written the file yet (before the first bake
 with FIX.832); a rule, not map state: no count is held.
 """
+# reads: world
 import json
 import os
 import unittest

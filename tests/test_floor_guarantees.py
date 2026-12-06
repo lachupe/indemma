@@ -8,6 +8,7 @@ records its guarantees.
 
     python3 -m unittest tests.test_floor_guarantees
 """
+# reads: world
 import json
 import os
 import sys

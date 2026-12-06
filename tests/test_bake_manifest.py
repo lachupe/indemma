@@ -1,5 +1,6 @@
 """BAKE.2 / SS-2: the bake's code is its entries' import graph (bake/manifest.py), and the quick tile cache
 (world_bake.py --surface-cache) misses when the code or anything a tile reads changes."""
+# reads: world
 import json
 import os
 import sys

@@ -4,6 +4,7 @@ tests/doors_census_ratchet.json: each class only falls, by the user's word only 
 
     python3 -m unittest tests.test_doors_census
 """
+# reads: world
 import json
 import os
 import sys

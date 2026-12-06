@@ -3,6 +3,7 @@ made-up plates, ways and shell tops: rules of the classifier, not the map's numb
 
     python3 -m pytest tests/test_vertical_ways_census.py
 """
+# reads: world
 import os
 import sys
 import unittest

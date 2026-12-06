@@ -3,6 +3,7 @@ bake is `tools/world_bake.py` (docs/current/bake-pipeline.md, docs/current/map-k
 
     python3 -m unittest discover -s tests -p 'test_*.py'
 """
+# reads: world
 import contextlib
 import io
 import json

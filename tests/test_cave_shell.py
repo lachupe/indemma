@@ -2,6 +2,7 @@
 
     python3 -m unittest tests/test_cave_shell.py
 """
+# reads: world
 import os
 import sys
 import unittest

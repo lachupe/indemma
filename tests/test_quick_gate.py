@@ -5,6 +5,7 @@ FAIL. So everything but the engine is the real thing: the slots, the shared runn
 
     python3 -m unittest tests.test_quick_gate
 """
+# reads: world
 import fcntl
 import json
 import os

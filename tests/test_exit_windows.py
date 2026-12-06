@@ -6,6 +6,7 @@ marker (`over_wall`, Fable's call A, reported) or none (a failure).
 
     python3 -m unittest tests.test_exit_windows
 """
+# reads: world
 import os
 import sys
 import unittest

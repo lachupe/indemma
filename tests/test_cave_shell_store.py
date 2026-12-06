@@ -4,6 +4,7 @@ when they are imported (a task cannot record those).
 
     python3 -m pytest tests/test_cave_shell_store.py
 """
+# reads: world
 import json
 import os
 import re

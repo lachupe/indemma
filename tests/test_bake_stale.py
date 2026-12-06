@@ -3,6 +3,7 @@ code files and knobs changed and the earliest stage that must run again; a relea
 
     python3 -m unittest tests.test_bake_stale        (or tests/run_all.sh python_unittests)
 """
+# reads: world
 # guards: bake/release.sh
 import json
 import os

@@ -27,6 +27,7 @@ Each failure prints the file, the key and the value. Also here: how tools/store_
 install.py and img.py read and write through it (the record, the old string and the absolute path with their
 warnings, the check of a stamped source before it is used), and the stamp tool on a made-up store.
 """
+# reads: world
 # A lint over folders the test reaches through `git ls-files` in a tree the caller picks.
 # guards: data/*.json tools/*
 import ast
