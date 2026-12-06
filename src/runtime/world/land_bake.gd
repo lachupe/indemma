@@ -88,6 +88,9 @@ static func variant(define: String, lit: bool = false) -> Shader:
 static func level_texels(index: int, detail_texels: int) -> int:
 	return detail_texels if index < NEAR_LEVELS else FAR_TEXELS
 
+static func level_chunks(index: int, detail_texels: int) -> int:
+	return level_texels(index, detail_texels) / CHUNK
+
 static func level_texel(index: int, detail_texels: int) -> float:
 	return LEVEL_UNITS[index] / float(level_texels(index, detail_texels))
 
@@ -198,7 +201,7 @@ func setup(ring_materials: Array[ShaderMaterial], detail_texels: int, ring_mesh:
 		var level := Level.new()
 		level.units = LEVEL_UNITS[index]
 		level.texels = level_texels(index, texels)
-		level.chunks = texels / CHUNK
+		level.chunks = level_chunks(index, texels)
 		level.valid = Image.create_empty(level.chunks, level.chunks, false, Image.FORMAT_R8)
 		level.valid_texture = ImageTexture.create_from_image(level.valid)
 		levels.append(level)

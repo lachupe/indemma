@@ -92,7 +92,7 @@ func colour_checks() -> void:
 func shader_checks() -> void:
 	var water: String = source("res://src/runtime/world/shaders/water.gdshaderinc")
 	var body: String = source("res://src/runtime/world/shaders/terrain_body.gdshaderinc")
-	var world: String = source("res://src/runtime/world/shaders/world_terrain.gdshader")
+	var world: String = source("res://src/runtime/world/shaders/world_terrain_body.gdshaderinc")
 	var sheet: String = source("res://src/runtime/world/shaders/water_surface.gdshader")
 	var surround: String = source("res://src/runtime/world/shaders/sea_surround.gdshader")
 	check(water.contains("vec2 sea_waves(vec2 xz, float time, float strength)"), "water.gdshaderinc has the sea's waves, of a strength")
