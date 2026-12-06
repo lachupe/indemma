@@ -231,9 +231,9 @@ func run() -> void:
 	check(EdgeWays.of(map, app.window.overlay).baked_current(),
 		"(l) the bake's edge table read on the loader's thread answers under the committed map's stamp, not the loader's")
 	var terrain: WorldTerrainScript = app.world_terrain
-	if terrain.country != null:
+	if map.layout.has_land() and terrain.surface != null and terrain.surface.loaded:
 		var drawn_now: Image = WorldTerrainScript.country_image(map, terrain.surface, map.layout)
-		check(terrain.country.get_data() == drawn_now.get_data(),
+		check(terrain.country != null and terrain.country.get_data() == drawn_now.get_data(),
 			"(m) the land's country picture shown is the committed layout's (stamp %s), not one made on the loader's thread before commit()" % map.layout.world_stamp())
 	map.discovery.configure(map, {}, false)
 	for id: String in PLACES:
