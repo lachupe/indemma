@@ -53,6 +53,13 @@ static func found(key: String) -> Mesh:
 		KitLoad.note_stand_ins(_m.waits_on[key])
 	return _m.made[key]
 
+static func made(prefix: String) -> Dictionary[String, Mesh]:
+	var found: Dictionary[String, Mesh] = {}
+	for key: String in _m.made:
+		if key.begins_with(prefix):
+			found[key.trim_prefix(prefix)] = _m.made[key]
+	return found
+
 static func has(key: String) -> bool:
 	return _m.made.has(key) and not _m.waits_on.has(key)
 
