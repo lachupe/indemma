@@ -1049,6 +1049,8 @@ static func from_scene(scene: PackedScene, entry: Dictionary) -> Mesh:
 	node.free()
 	if found != null and bool(entry.get("centre", false)): found = centred(found)
 	if found != null and bool(entry.get("rock", false)): found = as_rock(found, str(entry.get("pack", "")), float(entry.get("tone", 1.0)))
+	if found != null and KitLoad.is_stand_in(scene):
+		return found
 	if found != null and entry.has("lod"):
 		found = bush_mesh(found, entry)
 	elif found != null:
@@ -1107,7 +1109,7 @@ static func geometry_of(path: String) -> Mesh:
 	if not ResourceLoader.exists(path):
 		return null
 	var scene: PackedScene = KitLoad.scene(path, &"kit.load")
-	if scene == null:
+	if scene == null or KitLoad.is_stand_in(scene):
 		return null
 	var node: Node3D = scene.instantiate()
 	var found: Mesh = merged_mesh(node)

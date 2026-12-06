@@ -96,3 +96,23 @@ Behaviour now: a beast with no installed model and no silhouette before (wolf, s
 instead of nothing. Nothing else uses the set yet (S1-S3).
 Next action: the user's look at <storage>/perf/standins-s0/sheet.png (matte one colour, recommended; or half see-through),
 then S1 (KitLoad never waits).
+
+### Slice S1 (2026-12-06, branch perf/3-standins-s1 off perf/3-standins-s0): KitLoad never waits
+
+Design: Fable, <storage>/perf/fable-standins-1206/DESIGN.md (section 2, row S1); notes <storage>/perf/standins-s1/NOTES.md.
+Done: KitLoad has two modes, PLAY (a renderer; INDEMMA_KIT_WARM) and OFFLINE (headless tools and tests: a read at once).
+In PLAY scene() never waits and never reads in the frame: the real scene where it is in memory, else the file is asked
+for and the stand-in scene is handed (one mesh, the record's shape fitted to the real model's box, model.stand_in).
+late(path, call) calls back with the real scene (null where the read failed), instance(path, parent, dress) places the
+stand-in node and swaps the real one into its place, into(target, property, path) sets a placeholder texture first.
+poll() runs once a frame by itself and delivers under FrameBudget's `kit.swap` (2 ms, at least one file). The wait, the
+cold read, the counters waited/cold and the slow-read list are gone by construction. One memo, ModelMeshes: a mesh made
+of a stand-in is kept only until its file comes, then made again (pairs old -> new for the rooms' swap); NatureKit,
+TownKit, CaveKit, WallPieces and the containers' meshes moved onto it; owner caches (SideDraw, SideKitDraw, CoverClutter,
+MapFiller, RoomWaysBuilder) keep a stand-in-made mesh only until its file comes (ModelMeshes.keep()); ShapeLibrary.built()
+refuses one. BarrierPreload reads through late(); KitWarmer is a read-ahead order only; KitMisses, the hold of rooms ahead
+(warm_first_pending, hold_for_kits, ReachPreload's wait) and the likely sets are deleted (S4's deletes, done here).
+Rules: architecture_smoke kind `blocking_load` (load(, ResourceLoader.load(, load_threaded_get(, OS.delay_, force_sync(,
+KitLoad.settle(, KitLoad.mode = in src/; KitLoad's and the kits' 0, the rest named per file: S3 bodies, S5 textures,
+own threads and the exit path); kit_load_smoke never_waits() and late_equals_early() with a reader that never finishes.
+Not landable alone: rooms keep the stand-in meshes they were built with until S2 swaps them in place.

@@ -466,8 +466,8 @@
  "src/rooms/smial_model.gd": "src/runtime/rooms/smial_model.gd",
  "src/rooms/soil_skirt.gd": "src/runtime/rooms/soil_skirt.gd",
  "src/rooms/spiral_stair_steps.gd": "src/runtime/rooms/spiral_stair_steps.gd",
- "src/rooms/stand_in_openings.gd": "src/runtime/rooms/stand_in_openings.gd",
- "src/rooms/stand_ins.gd": "src/runtime/rooms/stand_ins.gd",
+ "src/rooms/stand_in_openings.gd": "src/runtime/render/stand_in_openings.gd",
+ "src/rooms/stand_ins.gd": "src/runtime/render/stand_ins.gd",
  "src/rooms/surface_index.gd": "src/runtime/rooms/surface_index.gd",
  "src/rooms/terrain_dressing.gd": "src/runtime/rooms/terrain_dressing.gd",
  "src/rooms/town_kit.gd": "src/runtime/rooms/town_kit.gd",
@@ -779,5 +779,7 @@
  "tools/found_review.gd": "bake/steps/found_review.gd",
  "tools/found_tool.gd": "bake/steps/found_tool.gd",
  "tools/ledge_input.gd": "bake/steps/ledge_input.gd",
- "src/runtime/rooms/kit_load.gd": "src/runtime/render/kit_load.gd"
+ "src/runtime/rooms/kit_load.gd": "src/runtime/render/kit_load.gd",
+ "src/runtime/rooms/stand_ins.gd": "src/runtime/render/stand_ins.gd",
+ "src/runtime/rooms/stand_in_openings.gd": "src/runtime/render/stand_in_openings.gd"
 }

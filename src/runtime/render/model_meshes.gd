@@ -1,11 +1,17 @@
 class_name ModelMeshes
 extends RefCounted
 
-static var _made: Dictionary[String, Mesh] = {}
-static var _makers: Dictionary[String, Callable] = {}
-static var _waits_on: Dictionary[String, PackedStringArray] = {}
-static var _keys_of: Dictionary[String, PackedStringArray] = {}
-static var _replaced: Dictionary[Mesh, Mesh] = {}
+class Memo:
+	extends RefCounted
+
+	var made: Dictionary[String, Mesh] = {}
+	var makers: Dictionary[String, Callable] = {}
+	var waits_on: Dictionary[String, PackedStringArray] = {}
+	var keys_of: Dictionary[String, PackedStringArray] = {}
+	var replaced: Dictionary[Mesh, Mesh] = {}
+
+static var _m: Memo = Memo.new()
+
 
 static func of(key: String, make: Callable) -> Mesh:
 	var found: Mesh = found(key)
@@ -20,7 +26,7 @@ static func of(key: String, make: Callable) -> Mesh:
 		made = KitLoad.stand_in_mesh(paths[0])
 	if made == null:
 		return null
-	_made[key] = made
+	_m.made[key] = made
 	if not paths.is_empty():
 		if not made.has_meta(KitLoad.STAND_IN):
 			made.set_meta(KitLoad.STAND_IN, paths[0])
@@ -41,72 +47,72 @@ static func keep(cache: Dictionary, key: Variant, make: Callable) -> Variant:
 	return made
 
 static func found(key: String) -> Mesh:
-	if not _made.has(key):
+	if not _m.made.has(key):
 		return null
-	if _waits_on.has(key):
-		KitLoad.note_stand_ins(_waits_on[key])
-	return _made[key]
+	if _m.waits_on.has(key):
+		KitLoad.note_stand_ins(_m.waits_on[key])
+	return _m.made[key]
 
 static func has(key: String) -> bool:
-	return _made.has(key) and not _waits_on.has(key)
+	return _m.made.has(key) and not _m.waits_on.has(key)
 
 static func is_stand_in(mesh: Mesh) -> bool:
 	return mesh != null and mesh.has_meta(KitLoad.STAND_IN)
 
 static func current(mesh: Mesh) -> Mesh:
 	var at: Mesh = mesh
-	while _replaced.has(at):
-		at = _replaced[at]
+	while _m.replaced.has(at):
+		at = _m.replaced[at]
 	return at
 
 static func adopt(key: String, mesh: Mesh) -> bool:
 	if mesh == null or has(key):
 		return false
-	var old: Mesh = _made.get(key)
-	_made[key] = mesh
-	_waits_on.erase(key)
-	_makers.erase(key)
+	var old: Mesh = _m.made.get(key)
+	_m.made[key] = mesh
+	_m.waits_on.erase(key)
+	_m.makers.erase(key)
 	if old != null:
-		_replaced[old] = mesh
+		_m.replaced[old] = mesh
 	return true
 
 static func forget(prefix: String) -> void:
-	for key: String in _made.keys():
+	for key: String in _m.made.keys():
 		if key.begins_with(prefix):
-			_made.erase(key)
-			_waits_on.erase(key)
-			_makers.erase(key)
+			_m.made.erase(key)
+			_m.waits_on.erase(key)
+			_m.makers.erase(key)
 
 static func waiting() -> int:
-	return _waits_on.size()
+	return _m.waits_on.size()
 
 static func _wait(key: String, make: Callable, paths: PackedStringArray) -> void:
-	_makers[key] = make
-	_waits_on[key] = paths
+	_m.makers[key] = make
+	_m.waits_on[key] = paths
 	for path: String in paths:
-		var fresh: bool = not _keys_of.has(path)
+		var fresh: bool = not _m.keys_of.has(path)
 		if fresh:
-			_keys_of[path] = PackedStringArray()
-		if not key in _keys_of[path]:
-			_keys_of[path].append(key)
+			_m.keys_of[path] = PackedStringArray()
+		if not key in _m.keys_of[path]:
+			_m.keys_of[path].append(key)
 		if fresh:
 			KitLoad.late(path, Callable(ModelMeshes, &"_arrived").bind(path))
 
 static func _arrived(real: Resource, path: String) -> void:
-	var keys: PackedStringArray = _keys_of.get(path, PackedStringArray())
-	_keys_of.erase(path)
+	var keys: PackedStringArray = _m.keys_of.get(path, PackedStringArray())
+	_m.keys_of.erase(path)
 	if real == null:
 		return
 	var old: Dictionary[String, Mesh] = {}
 	var makers: Dictionary[String, Callable] = {}
 	for key: String in keys:
-		if _waits_on.has(key):
-			old[key] = _made[key]
-			makers[key] = _makers[key]
-			_made.erase(key)
-			_waits_on.erase(key)
-			_makers.erase(key)
+		if _m.waits_on.has(key):
+			old[key] = _m.made[key]
+			makers[key] = _m.makers[key]
+			_m.made.erase(key)
+			_m.waits_on.erase(key)
+			_m.makers.erase(key)
 	for key: String in old:
 		var made: Mesh = of(key, makers[key])
 		if made != null and made != old[key]:
-			_replaced[old[key]] = made
+			_m.replaced[old[key]] = made

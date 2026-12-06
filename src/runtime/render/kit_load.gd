@@ -23,23 +23,28 @@ const HOLD_MSEC: int = 60000
 const SWEEP_MSEC: int = 500
 const SETTLE_USEC: int = 500
 
+class State:
+	extends RefCounted
+
+	var flight: Dictionary[String, int] = {}
+	var held: Dictionary[String, Resource] = {}
+	var wanted_msec: Dictionary[String, int] = {}
+	var failed: Dictionary[String, bool] = {}
+	var late: Dictionary[String, Array] = {}
+	var late_since: Dictionary[String, int] = {}
+	var arrived: Array[String] = []
+	var fitted: Dictionary[String, PackedScene] = {}
+	var scopes: Array[Dictionary] = []
+	var record: Dictionary = {}
+	var swept_msec: int = 0
+	var hooked: bool = false
+	var counts: Dictionary[String, float] = {"real": 0.0, "stand_ins": 0.0, "read": 0.0, "asked": 0.0,
+		"loaded": 0.0, "failed": 0.0, "swapped": 0.0, "late_ms": 0.0, "late_worst_ms": 0.0, "released": 0.0}
+
+static var _s: State = State.new()
+
 static var mode: Mode = Mode.OFFLINE
 static var reader: Reader = Reader.new()
-
-static var _flight: Dictionary[String, int] = {}
-static var _held: Dictionary[String, Resource] = {}
-static var _wanted_msec: Dictionary[String, int] = {}
-static var _failed: Dictionary[String, bool] = {}
-static var _late: Dictionary[String, Array] = {}
-static var _late_since: Dictionary[String, int] = {}
-static var _arrived: Array[String] = []
-static var _fitted: Dictionary[String, PackedScene] = {}
-static var _scopes: Array[Dictionary] = []
-static var _record: Dictionary = {}
-static var _swept_msec: int = 0
-static var _hooked: bool = false
-static var _counts: Dictionary[String, float] = {"real": 0.0, "stand_ins": 0.0, "read": 0.0, "asked": 0.0,
-	"loaded": 0.0, "failed": 0.0, "swapped": 0.0, "late_ms": 0.0, "late_worst_ms": 0.0, "released": 0.0}
 
 static func _static_init() -> void:
 	mode = Mode.PLAY if threaded() else Mode.OFFLINE
@@ -54,18 +59,18 @@ static func ask(path: String) -> bool:
 	if path.is_empty() or not playing():
 		return false
 	var resolved: String = ModelTextures.resolve(path)
-	_wanted_msec[resolved] = Time.get_ticks_msec()
-	if _held.has(resolved) or _flight.has(resolved) or _failed.has(resolved):
+	_s.wanted_msec[resolved] = Time.get_ticks_msec()
+	if _s.held.has(resolved) or _s.flight.has(resolved) or _s.failed.has(resolved):
 		return false
 	if ResourceLoader.get_cached_ref(resolved) != null:
 		return false
 	if not ResourceLoader.exists(resolved) or not reader.ask(resolved):
-		_failed[resolved] = true
-		_counts["failed"] += 1
+		_s.failed[resolved] = true
+		_s.counts["failed"] += 1
 		return false
 	_hook()
-	_flight[resolved] = Time.get_ticks_msec()
-	_counts["asked"] += 1
+	_s.flight[resolved] = Time.get_ticks_msec()
+	_s.counts["asked"] += 1
 	return true
 
 static func scene(path: String, label: StringName = &"kit.load") -> PackedScene:
@@ -74,12 +79,12 @@ static func scene(path: String, label: StringName = &"kit.load") -> PackedScene:
 	var resolved: String = ModelTextures.resolve(path)
 	if not playing():
 		if Threads.main():
-			_counts["read"] += 1
+			_s.counts["read"] += 1
 		return ResourceLoader.load(resolved) as PackedScene
 	var found: Resource = _in_memory(resolved)
 	if found is PackedScene:
-		_wanted_msec[resolved] = Time.get_ticks_msec()
-		_counts["real"] += 1
+		_s.wanted_msec[resolved] = Time.get_ticks_msec()
+		_s.counts["real"] += 1
 		return found as PackedScene
 	FrameBudget.begin(label, path)
 	ask(path)
@@ -92,7 +97,7 @@ static func has(path: String) -> bool:
 	if not playing():
 		return true
 	var resolved: String = ModelTextures.resolve(path)
-	return _failed.has(resolved) or _in_memory(resolved) != null or not ResourceLoader.exists(resolved)
+	return _s.failed.has(resolved) or _in_memory(resolved) != null or not ResourceLoader.exists(resolved)
 
 static func is_stand_in(resource: Resource) -> bool:
 	return resource != null and resource.has_meta(STAND_IN)
@@ -108,13 +113,13 @@ static func late(path: String, call: Callable) -> void:
 	if found != null:
 		call.call(found)
 		return
-	if _failed.has(resolved):
+	if _s.failed.has(resolved):
 		call.call(null)
 		return
-	if not _late.has(resolved):
-		_late[resolved] = []
-		_late_since[resolved] = Time.get_ticks_msec()
-	_late[resolved].append(call)
+	if not _s.late.has(resolved):
+		_s.late[resolved] = []
+		_s.late_since[resolved] = Time.get_ticks_msec()
+	_s.late[resolved].append(call)
 	ask(path)
 
 static func instance(path: String, parent: Node, dress: Callable = Callable()) -> Node:
@@ -168,7 +173,7 @@ static func poll() -> void:
 	if mode != Mode.PLAY:
 		return
 	var now: int = Time.get_ticks_msec()
-	for resolved: String in _flight.keys():
+	for resolved: String in _s.flight.keys():
 		match reader.status(resolved):
 			ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 				pass
@@ -176,69 +181,69 @@ static func poll() -> void:
 				_arrive(resolved, reader.take(resolved), now)
 			_:
 				_arrive(resolved, null, now)
-	if now - _swept_msec >= SWEEP_MSEC:
-		_swept_msec = now
+	if now - _s.swept_msec >= SWEEP_MSEC:
+		_s.swept_msec = now
 		_sweep(now)
-	if _arrived.is_empty():
+	if _s.arrived.is_empty():
 		return
 	FrameBudget.begin(&"kit.swap")
 	var until: int = Time.get_ticks_usec() + SWAP_USEC
-	while not _arrived.is_empty():
-		_deliver(_arrived.pop_front(), now)
+	while not _s.arrived.is_empty():
+		_deliver(_s.arrived.pop_front(), now)
 		if Time.get_ticks_usec() >= until:
 			break
 	FrameBudget.end(&"kit.swap")
 
 static func settle(deliver: bool = true) -> void:
-	while not _flight.is_empty():
+	while not _s.flight.is_empty():
 		poll()
-		if not _flight.is_empty():
+		if not _s.flight.is_empty():
 			RenderingServer.force_sync()
 			OS.delay_usec(SETTLE_USEC)
 	if deliver:
-		while not _arrived.is_empty():
-			_deliver(_arrived.pop_front(), Time.get_ticks_msec())
+		while not _s.arrived.is_empty():
+			_deliver(_s.arrived.pop_front(), Time.get_ticks_msec())
 		return
-	_arrived.clear()
-	_late.clear()
-	_late_since.clear()
-	_held.clear()
-	_fitted.clear()
+	_s.arrived.clear()
+	_s.late.clear()
+	_s.late_since.clear()
+	_s.held.clear()
+	_s.fitted.clear()
 
 static func release(path: String) -> void:
-	_held.erase(ModelTextures.resolve(path))
+	_s.held.erase(ModelTextures.resolve(path))
 
 static func pending() -> int:
 	var count: int = 0
-	for resolved: String in _late:
-		count += (_late[resolved] as Array).size()
+	for resolved: String in _s.late:
+		count += (_s.late[resolved] as Array).size()
 	return count
 
 static func in_flight() -> int:
-	return _flight.size()
+	return _s.flight.size()
 
 static func counts() -> Dictionary[String, float]:
-	var found: Dictionary[String, float] = _counts.duplicate()
+	var found: Dictionary[String, float] = _s.counts.duplicate()
 	found["pending"] = pending()
-	found["in_flight"] = _flight.size()
-	found["held"] = _held.size()
+	found["in_flight"] = _s.flight.size()
+	found["held"] = _s.held.size()
 	return found
 
 static func open_scope() -> void:
 	if Threads.main():
-		_scopes.append({})
+		_s.scopes.append({})
 
 static func close_scope() -> PackedStringArray:
-	if not Threads.main() or _scopes.is_empty():
+	if not Threads.main() or _s.scopes.is_empty():
 		return PackedStringArray()
-	var closed: Dictionary = _scopes.pop_back()
-	if not _scopes.is_empty():
-		_scopes.back().merge(closed)
+	var closed: Dictionary = _s.scopes.pop_back()
+	if not _s.scopes.is_empty():
+		_s.scopes.back().merge(closed)
 	return PackedStringArray(closed.keys())
 
 static func note_stand_in(path: String) -> void:
-	if Threads.main() and not _scopes.is_empty():
-		_scopes.back()[path] = true
+	if Threads.main() and not _s.scopes.is_empty():
+		_s.scopes.back()[path] = true
 
 static func note_stand_ins(paths: PackedStringArray) -> void:
 	for path: String in paths:
@@ -246,8 +251,8 @@ static func note_stand_ins(paths: PackedStringArray) -> void:
 
 static func stand_in(path: String) -> PackedScene:
 	var resolved: String = ModelTextures.resolve(path)
-	if _fitted.has(resolved):
-		return _fitted[resolved]
+	if _s.fitted.has(resolved):
+		return _s.fitted[resolved]
 	var row: Array = _row_of(path)
 	var mesh: Mesh = fitted_mesh(str(row[0]), _vector(row[1]), _vector(row[2]))
 	var root := Node3D.new()
@@ -261,8 +266,8 @@ static func stand_in(path: String) -> PackedScene:
 	packed.pack(root)
 	root.free()
 	packed.set_meta(STAND_IN, path)
-	_fitted[resolved] = packed
-	_counts["stand_ins"] += 1
+	_s.fitted[resolved] = packed
+	_s.counts["stand_ins"] += 1
 	return packed
 
 static func stand_in_mesh(path: String) -> Mesh:
@@ -290,6 +295,12 @@ static func fitted_mesh(shape: String, low: Vector3, size: Vector3) -> Mesh:
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_COLOR] = colours
 	arrays[Mesh.ARRAY_TANGENT] = null
+	if arrays[Mesh.ARRAY_INDEX] == null:
+		var order := PackedInt32Array()
+		order.resize(vertices.size())
+		for i: int in range(vertices.size()):
+			order[i] = i
+		arrays[Mesh.ARRAY_INDEX] = order
 	var made := ArrayMesh.new()
 	GpuReadback.add_surface(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	made.surface_set_material(0, StandInMesh.material())
@@ -305,10 +316,10 @@ static func _vector(value: Variant) -> Vector3:
 	return Vector3(float(list[0]), float(list[1]), float(list[2]))
 
 static func _row_of(path: String) -> Array:
-	if _record.is_empty():
+	if _s.record.is_empty():
 		var read: Variant = JsonFile.read(RECORD)
-		_record = (read as Dictionary).get("models", {}) if read is Dictionary else {}
-	var row: Variant = _record.get(path, null)
+		_s.record = (read as Dictionary).get("models", {}) if read is Dictionary else {}
+	var row: Variant = _s.record.get(path, null)
 	if row is Array and (row as Array).size() >= 3:
 		return row
 	return ["block", [-0.5, 0.0, -0.5], [1.0, 1.0, 1.0]]
@@ -321,55 +332,55 @@ static func _placeholder() -> Texture2D:
 	return made
 
 static func _in_memory(resolved: String) -> Resource:
-	if _held.has(resolved):
-		return _held[resolved]
-	if _flight.has(resolved):
+	if _s.held.has(resolved):
+		return _s.held[resolved]
+	if _s.flight.has(resolved):
 		return null
 	return ResourceLoader.get_cached_ref(resolved)
 
 static func _arrive(resolved: String, got: Resource, now: int) -> void:
-	_flight.erase(resolved)
+	_s.flight.erase(resolved)
 	if got == null:
-		_failed[resolved] = true
-		_counts["failed"] += 1
-		if _late.has(resolved):
+		_s.failed[resolved] = true
+		_s.counts["failed"] += 1
+		if _s.late.has(resolved):
 			push_warning("KitLoad: %s could not be read; its stand-in stays" % resolved)
-			_arrived.append(resolved)
+			_s.arrived.append(resolved)
 		return
-	_held[resolved] = got
-	_wanted_msec[resolved] = now
-	_counts["loaded"] += 1
-	if _late.has(resolved):
-		_arrived.append(resolved)
+	_s.held[resolved] = got
+	_s.wanted_msec[resolved] = now
+	_s.counts["loaded"] += 1
+	if _s.late.has(resolved):
+		_s.arrived.append(resolved)
 
 static func _deliver(resolved: String, now: int) -> void:
-	var calls: Array = _late.get(resolved, [])
-	var got: Resource = _held.get(resolved)
-	_late.erase(resolved)
-	_fitted.erase(resolved)
-	if _late_since.has(resolved):
-		var waited: float = float(now - _late_since[resolved])
-		_late_since.erase(resolved)
-		_counts["late_ms"] += waited
-		_counts["late_worst_ms"] = maxf(_counts["late_worst_ms"], waited)
+	var calls: Array = _s.late.get(resolved, [])
+	var got: Resource = _s.held.get(resolved)
+	_s.late.erase(resolved)
+	_s.fitted.erase(resolved)
+	if _s.late_since.has(resolved):
+		var waited: float = float(now - _s.late_since[resolved])
+		_s.late_since.erase(resolved)
+		_s.counts["late_ms"] += waited
+		_s.counts["late_worst_ms"] = maxf(_s.counts["late_worst_ms"], waited)
 	for call: Callable in calls:
 		if call.is_valid():
 			call.call(got)
-			_counts["swapped"] += 1
+			_s.counts["swapped"] += 1
 
 static func _sweep(now: int) -> void:
-	for resolved: String in _held.keys():
-		if _late.has(resolved) or resolved in _arrived:
+	for resolved: String in _s.held.keys():
+		if _s.late.has(resolved) or resolved in _s.arrived:
 			continue
-		if now - int(_wanted_msec.get(resolved, 0)) > HOLD_MSEC:
-			_held.erase(resolved)
-			_counts["released"] += 1
+		if now - int(_s.wanted_msec.get(resolved, 0)) > HOLD_MSEC:
+			_s.held.erase(resolved)
+			_s.counts["released"] += 1
 
 static func _hook() -> void:
-	if _hooked:
+	if _s.hooked:
 		return
 	var tree: SceneTree = Engine.get_main_loop() as SceneTree
 	if tree == null:
 		return
-	_hooked = true
+	_s.hooked = true
 	tree.process_frame.connect(Callable(KitLoad, &"poll"))
