@@ -39,3 +39,24 @@ def group(terrain):
     if terrain == "CITY":
         return "city"
     return "land" if terrain in LAND else "other"
+
+
+OF_ACCENT = {"hedge": "gate", "fence": "gateway", "wall": "stile", "rocks": "cleft", "lip": "cleft", "cairns": "cleft", "trees": "gap",
+             "growth": "gap", "reeds": "ford", "city_wall": "stile", "palisade": "gateway"}
+
+
+def crosses_water(here, there):
+    water = vocab.terrain("water_and_under")
+    return (here in water) != (there in water) or (here == "SHALLOW" and there == "SHALLOW")
+
+
+def way_kind_of(barrier, water, door, portal=False, doorway=False):
+    if portal:
+        return "portal"
+    if door in ("hidden", "door"):
+        return door
+    if doorway and barrier:
+        return "arch"
+    if water:
+        return "ford"
+    return OF_ACCENT.get(barrier, "")

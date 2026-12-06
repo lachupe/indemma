@@ -5,7 +5,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake import edges  # noqa: E402
-from bake.edges import accents, kinds, records  # noqa: E402
+from bake.edges import accents, kinds, one_way, records  # noqa: E402
 from bake.room_facts import overlay as overlay_mod  # noqa: E402
 from bake.room_facts.catalogue import Catalogue  # noqa: E402
 from bake.room_facts.layout import WORLD, Layout  # noqa: E402
@@ -19,13 +19,13 @@ def way(to, flags=("EXIT",)):
     return {"outgoing": list(to), "flags": list(flags), "door_flags": [], "door_name": ""}
 
 
-def step_of(rooms, beside=(), terrain="FIELD", spaces=None):
+def step_of(rooms, beside=(), terrain="FIELD", spaces=None, gap=5):
     made, pieces = {}, {}
     for at, (rid, ways) in enumerate(sorted(rooms.items(), key=lambda kv: int(kv[0]))):
-        made[rid] = {"room_id": rid, "server_id": "", "name": "", "fields": {"terrain": [terrain]}, "exits": ways, "coord": (at * 5, 0, 0),
+        made[rid] = {"room_id": rid, "server_id": "", "name": "", "fields": {"terrain": [terrain]}, "exits": ways, "coord": (at * gap, 0, 0),
                      "key": "mm:" + rid}
         space = (spaces or {}).get(rid, WORLD)
-        pieces[rid] = {"frame": space, "space": space, "cell": [at * 5, 0, 0], "beside": [[], [], [], []]}
+        pieces[rid] = {"frame": space, "space": space, "cell": [at * gap, 0, 0], "beside": [[], [], [], []]}
     for rid, direction, other in beside:
         pieces[rid]["beside"][SIDE[direction]].append(other)
         pieces[other]["beside"][(SIDE[direction] + 2) % 4].append(rid)
@@ -125,6 +125,86 @@ class Accents(unittest.TestCase):
 
     def test_words_put_a_wall_on_the_side_they_name(self):
         self.assertEqual(accents.sides_in("to the north"), [1])
+
+
+def made_of(step):
+    return {edge["key"]: edge for edge in records.Records(step).sides()}
+
+
+class Ways(unittest.TestCase):
+    def test_a_way_on_level_land_is_open_and_level(self):
+        step = step_of({"1": {"east": way(["2"])}, "2": {"west": way(["1"])}}, [("1", "east", "2")])
+        edge = made_of(step)["1:east|2:west"]
+        self.assertEqual((edge["kind"], edge["passage"], edge["class_pair"]), (kinds.OPEN, "level", "land>land/level"))
+
+    def test_a_way_up_is_vertical(self):
+        step = step_of({"1": {"up": way(["2"])}, "2": {"down": way(["1"])}})
+        edge = made_of(step)["1:up|2:down"]
+        self.assertEqual((edge["kind"], edge["passage"]), (kinds.VERTICAL, "vertical"))
+
+    def test_a_climb_on_either_face_makes_the_passage_a_climb(self):
+        step = step_of({"1": {"east": way(["2"])}, "2": {"west": way(["1"], ("EXIT", "CLIMB"))}}, [("1", "east", "2")])
+        self.assertEqual(made_of(step)["1:east|2:west"]["passage"], "climb")
+
+    def test_a_road_is_a_through_way(self):
+        step = step_of({"1": {"east": way(["2"], ("EXIT", "ROAD"))}, "2": {"west": way(["1"], ("EXIT", "ROAD"))}}, [("1", "east", "2")])
+        self.assertTrue(made_of(step)["1:east|2:west"]["through"])
+
+    def test_a_plain_way_is_no_through_way(self):
+        step = step_of({"1": {"east": way(["2"])}, "2": {"west": way(["1"])}}, [("1", "east", "2")])
+        self.assertFalse(made_of(step)["1:east|2:west"]["through"])
+
+    def test_a_way_between_water_and_land_is_a_ford(self):
+        self.assertTrue(kinds.crosses_water("WATER", "FIELD"))
+        self.assertFalse(kinds.crosses_water("WATER", "WATER"))
+        self.assertTrue(kinds.crosses_water("SHALLOW", "SHALLOW"))
+        self.assertEqual(kinds.way_kind_of("", True, ""), "ford")
+
+    def test_a_door_outranks_the_side_it_stands_in(self):
+        self.assertEqual(kinds.way_kind_of("hedge", False, "door"), "door")
+        self.assertEqual(kinds.way_kind_of("hedge", False, ""), "gate")
+        self.assertEqual(kinds.way_kind_of("hedge", False, "door", True), "portal")
+
+    def test_a_hidden_door_is_secret_on_the_face_that_has_it(self):
+        hidden = {"outgoing": ["2"], "flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": ""}
+        step = step_of({"1": {"east": hidden}, "2": {"west": way(["1"], ("EXIT", "DOOR"))}}, [("1", "east", "2")])
+        found = made_of(step)["1:east|2:west"]["discovery"]
+        self.assertEqual((found["secret"], found["secret_a"], found["secret_b"]), (True, True, False))
+
+
+class OneWay(unittest.TestCase):
+    def kind(self, flags=("EXIT",), terrain="FIELD", far=None):
+        rooms = {"1": {"east": way(["2"], flags)}, "2": far or {}}
+        step = step_of(rooms, [("1", "east", "2")], terrain=terrain, gap=1)
+        return made_of(step)["1:east|2:west"]["one_way_kind"]
+
+    def test_a_way_to_a_room_far_off_on_the_grid_is_a_jump(self):
+        step = step_of({"1": {"east": way(["2"])}, "2": {}}, [("1", "east", "2")], gap=5)
+        self.assertEqual(made_of(step)["1:east|2:west"]["one_way_kind"], "far-jump")
+
+    def test_a_way_with_a_way_back_has_no_one_way_kind(self):
+        step = step_of({"1": {"east": way(["2"])}, "2": {"west": way(["1"])}}, [("1", "east", "2")])
+        self.assertEqual(made_of(step)["1:east|2:west"]["one_way_kind"], "")
+
+    def test_nothing_said_is_silent(self):
+        self.assertEqual(self.kind(), "silent")
+
+    def test_the_flags_name_the_kind(self):
+        self.assertEqual(self.kind(("EXIT", "FALL")), "drop-or-ledge")
+        self.assertEqual(self.kind(("EXIT", "CLIMB")), "climb-one-side")
+        self.assertEqual(self.kind(("EXIT", "RANDOM")), "random-or-special")
+        self.assertEqual(self.kind(("EXIT", "DOOR")), "guarded-or-door")
+
+    def test_rapids_carry_one_way(self):
+        self.assertEqual(self.kind(terrain="RAPIDS"), "water-current")
+
+    def test_a_strong_slide_word_outranks_a_fall(self):
+        self.assertTrue(one_way.strong_slide(["scree"]))
+        self.assertFalse(one_way.strong_slide(["slope"]))
+
+    def test_the_sentence_that_names_the_direction_is_the_cue(self):
+        self.assertEqual(one_way.direction_sentences("A dark hall. A chute drops away to the east. Dust.", "east"),
+                         ["A chute drops away to the east."])
 
 
 if __name__ == "__main__":
