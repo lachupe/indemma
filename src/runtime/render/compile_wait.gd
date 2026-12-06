@@ -1,25 +1,33 @@
 class_name CompileWait
 extends RefCounted
 
-const SETTLE_LEAST_MS: int = 100
-const SETTLE_MOST_MS: int = 5000
+const HOLD_USEC: int = 10000
+const LOOK_USEC: int = 100
 
-var cap_ms: int = 120000
-var marker_ms: int = -1
-var quiet_ms: int = -1
+static var _shared: CompileWait = null
 
-var _clock: WorkerClock = WorkerClock.new()
-var _marker: int = -1
-var _marker_low: int = -1
-var _begun: bool = false
-var _since_ms: int = 0
-var _asked_since: int = 0
-var _waited_since_ms: int = 0
-var _marker_done_ms: int = -1
-var _settle_until_ms: int = -1
-var _settle: bool = false
-var _settle_unasked: bool = false
-var _quick: bool = false
+var _threads: int = 0
+var _next: int = 1
+var _proven: int = 0
+var _generation: int = 0
+var _rounds: int = 0
+var _topped_frame: int = -1
+var _posted: PackedInt64Array = []
+var _lock := Mutex.new()
+var _marking: int = 0
+var _seen: Dictionary[int, bool] = {}
+var _overrun: bool = false
+
+
+static func shared() -> CompileWait:
+	if _shared == null:
+		_shared = new()
+	return _shared
+
+
+static func pool_threads() -> int:
+	var setting: int = int(ProjectSettings.get_setting("threading/worker_pool/max_threads", -1))
+	return setting if setting >= 0 else OS.get_processor_count()
 
 
 static func pipelines_asked() -> int:
@@ -28,73 +36,108 @@ static func pipelines_asked() -> int:
 		+ RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW)
 
 
-func begun() -> bool:
-	return _begun
+func _init() -> void:
+	_threads = pool_threads()
 
 
-func begin(since_ms: int, asked_since: int, waited_since_ms: int, settle: bool, settle_unasked: bool, quick: bool) -> void:
-	finish()
-	_since_ms = since_ms
-	_asked_since = asked_since
-	_waited_since_ms = waited_since_ms
-	_settle = settle
-	_settle_unasked = settle_unasked
-	_quick = quick
-	_settle_until_ms = -1
-	_marker_done_ms = -1
-	marker_ms = -1
-	quiet_ms = -1
-	_marker = Workers.start(_noop, null, true, "CompileWait marker")
-	_marker_low = Workers.start(_noop, null, false, "CompileWait marker (low priority)")
-	_begun = true
+func threads() -> int:
+	return _threads
 
 
-func through(now: int = Time.get_ticks_msec()) -> bool:
-	if not _begun:
+func ticket() -> int:
+	return _next
+
+
+func proven() -> int:
+	return _proven
+
+
+func rounds() -> int:
+	return _rounds
+
+
+func seen() -> int:
+	_lock.lock()
+	var count: int = _seen.size()
+	_lock.unlock()
+	return count
+
+
+func overrun() -> bool:
+	return _overrun
+
+
+func through(wanted: int) -> bool:
+	if wanted <= _proven:
 		return true
-	if _marker >= 0:
-		if not (WorkerThreadPool.is_task_completed(_marker) and WorkerThreadPool.is_task_completed(_marker_low)):
-			return false
-		_finish_markers()
-		_marker_done_ms = now
-		marker_ms = now - _waited_since_ms
-		_settle_until_ms = now + (settle_ms(now) if _settle and not _clock.readable() else 0)
-		_clock.restart()
-		return false
-	if now < _settle_until_ms:
-		return false
-	if not (_compiled() or now - _waited_since_ms > cap_ms):
-		return false
-	quiet_ms = now - _marker_done_ms
-	_begun = false
-	return true
+	_advance()
+	return wanted <= _proven
 
 
-func settle_ms(now: int) -> int:
-	var took: int = now - _since_ms
-	var asked: int = pipelines_asked() - _asked_since
-	if asked <= 0:
-		return mini(took, SETTLE_MOST_MS) if _settle_unasked else 0
-	var each: float = float(took) * minf(OS.get_processor_count(), asked) / asked
-	return clampi(int(each * 3.0), SETTLE_LEAST_MS, SETTLE_MOST_MS)
+func _advance() -> void:
+	_reap()
+	if _threads <= 0:
+		_proven = _next - 1
+		return
+	if _generation == 0:
+		_generation = _next
+		_next += 1
+		_lock.lock()
+		_marking = _generation
+		_seen.clear()
+		_lock.unlock()
+		_rounds = 0
+		_post_round()
+		return
+	_lock.lock()
+	var count: int = _seen.size()
+	_lock.unlock()
+	if count > _threads and not _overrun:
+		_overrun = true
+		push_error("CompileWait: %d pool threads seen, %d expected: the proof does not hold" % [count, _threads])
+	if count >= _threads:
+		_proven = _generation
+		_generation = 0
+		_lock.lock()
+		_marking = 0
+		_lock.unlock()
+		return
+	if _posted.is_empty() and _topped_frame != Engine.get_process_frames():
+		_post_round()
 
 
-func finish() -> void:
-	_finish_markers()
-	_begun = false
+func _post_round() -> void:
+	_rounds += 1
+	_topped_frame = Engine.get_process_frames()
+	var generation: int = _generation
+	for index: int in range(_threads):
+		_posted.append(Workers.start(_mark.bind(generation), null, true, "CompileWait marker"))
 
 
-func _compiled() -> bool:
-	return _clock.through() if _quick else _clock.compiled()
+func _reap() -> void:
+	var left: PackedInt64Array = []
+	for task: int in _posted:
+		if Workers.is_done(task):
+			Workers.wait(task)
+			Workers.forget(task)
+		else:
+			left.append(task)
+	_posted = left
 
 
-func _finish_markers() -> void:
-	if _marker >= 0:
-		WorkerThreadPool.wait_for_task_completion(_marker)
-		WorkerThreadPool.wait_for_task_completion(_marker_low)
-		_marker = -1
-		_marker_low = -1
-
-
-func _noop() -> void:
-	pass
+func _mark(generation: int) -> void:
+	var thread: int = OS.get_thread_caller_id()
+	_lock.lock()
+	if generation != _marking or _seen.has(thread):
+		_lock.unlock()
+		return
+	_seen[thread] = true
+	_lock.unlock()
+	var until: int = Time.get_ticks_usec() + HOLD_USEC
+	while Time.get_ticks_usec() < until:
+		_lock.lock()
+		var met: bool = generation != _marking or _seen.size() >= _threads
+		_lock.unlock()
+		if met:
+			return
+		OS.delay_usec(LOOK_USEC)

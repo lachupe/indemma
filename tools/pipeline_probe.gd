@@ -90,6 +90,25 @@ func bytes_under(path: String) -> int:
 		sum += opened.get_length() if opened != null else 0
 	return sum
 
+func proven() -> void:
+	await process_frame
+	await process_frame
+	var wanted: int = CompileWait.shared().ticket()
+	var began: int = Time.get_ticks_msec()
+	var frames: int = 0
+	var worst: float = 0.0
+	while not CompileWait.shared().through(wanted):
+		await process_frame
+		frames += 1
+		var now: int = Time.get_ticks_usec()
+		worst = maxf(worst, (now - stamp) / 1000.0)
+		stamp = now
+	var seen: PackedInt32Array = counts()
+	print("PROOF %s frames=%d ms=%d worst_ms=%.1f rounds=%d threads=%d mesh=%d surface=%d draw=%d specialization=%d" % [label, frames,
+		Time.get_ticks_msec() - began, worst, CompileWait.shared().rounds(), CompileWait.shared().threads(), seen[1], seen[2],
+		seen[3], seen[4]])
+	stamp = Time.get_ticks_usec()
+
 func run() -> void:
 	label = HeadlessWorld.argument("label", "run")
 	var unseen: String = HeadlessWorld.argument("unseen", "far")
@@ -130,7 +149,6 @@ func run() -> void:
 		"hidden":
 			holder.visible = false
 		"off3d":
-			# In front of the camera, with the root viewport's 3D switched off.
 			root.disable_3d = true
 	world.add_child(holder)
 	var index: int = 0
@@ -145,9 +163,10 @@ func run() -> void:
 		holder.add_child(single)
 		index += 1
 	print("MADE %s pieces=%d" % [label, index])
-	if unseen != "none":
+	if HeadlessWorld.argument("proof", "") == "on":
+		await proven()
+	elif unseen != "none":
 		await watch("unseen", 90, wait)
-		# --hold: so many seconds more out of sight, for the compiling in the background to end whatever the counters say.
 		var hold: float = float(HeadlessWorld.argument("hold", "0"))
 		if hold > 0.0:
 			await create_timer(hold).timeout
@@ -171,7 +190,6 @@ func run() -> void:
 			(child as MeshInstance3D).layers = 1
 		await watch("shown_in_view", 90, wait)
 	if HeadlessWorld.argument("first", "") == "plain":
-		# One plain piece first, so that what a first 3D draw costs by itself is apart from the pieces'.
 		var first := MeshInstance3D.new()
 		first.mesh = BoxMesh.new()
 		first.material_override = MaterialLibrary.standard(Color(0.5, 0.4, 0.3), 0.7)

@@ -11,10 +11,8 @@ var environment := Environment.new()
 var shown: Node3D = null
 var coming: Node3D = null
 
-var _wait := CompileWait.new()
 var _bind_frames: int = 0
-var _since_ms: int = 0
-var _asked_since: int = 0
+var _ticket: int = 0
 
 
 func _init() -> void:
@@ -43,18 +41,15 @@ func lit(turn: Vector3, energy: float, ambient: Color, ambient_energy: float) ->
 func present(figure: Node3D) -> void:
 	if coming != null:
 		coming.queue_free()
-	_wait.finish()
 	coming = figure
 	figure.visible = false
 	add_child(figure)
 	_bind_frames = BIND_FRAMES
-	_since_ms = Time.get_ticks_msec()
-	_asked_since = CompileWait.pipelines_asked()
+	_ticket = 0
 	set_process(true)
 
 
 func clear() -> void:
-	_wait.finish()
 	for figure: Variant in [shown, coming]:
 		if is_instance_valid(figure):
 			(figure as Node3D).queue_free()
@@ -81,11 +76,9 @@ func _step() -> void:
 	if _bind_frames > 0:
 		_bind_frames -= 1
 		return
-	if not _wait.begun():
-		var asked: bool = CompileWait.pipelines_asked() > _asked_since
-		_wait.begin(_since_ms, _asked_since, Time.get_ticks_msec(), asked, false, not asked)
-		return
-	if _wait.through():
+	if _ticket == 0:
+		_ticket = CompileWait.shared().ticket()
+	if CompileWait.shared().through(_ticket):
 		_reveal()
 
 

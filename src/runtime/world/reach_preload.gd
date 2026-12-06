@@ -41,10 +41,6 @@ func unlink() -> void:
 ## only what it asks for: a full reach is a thousand rooms and more), or by a test for its window.
 const REACH_ENV: String = "INDEMMA_REACH"
 var reach_enabled: bool = OS.get_environment(REACH_ENV) != "off"
-## The reach waits: nothing is built ahead while the start's first view is held for the shader warm-up
-## (StartupWatch.watch_startup()). The rooms' plans run on the worker threads, and the warm-up shows the view only
-## once their compiles are through (WorkerClock.compiled()): with the reach filling meanwhile the view was held
-## for as long as the whole reach took, 25 s and more.
 var reach_waits: bool = false
 var reach := Reach.new()
 ## The reach in seconds of spammed moves: never under the least while memory is not short, never over the most.

@@ -4053,27 +4053,43 @@
   },
   {
    "id": "start.batch_through",
-   "sees": "when the pipelines asked for are through: the warm-up's next batch may go, a figure stage may show its new figure; every worker thread broken off once since the marker where the caches are proven warm (or, for a figure, nothing new was asked), no long run for CLEAR_MS otherwise, a timed settle where the threads' clocks cannot be read",
+   "sees": "when everything asked of the engine's worker pool before a moment is done: the warm-up's next batch may go, a figure stage may show its new figure. A proof, not a guess: a generation of high-priority marker tasks, one a pool thread, each noting its thread; through once every pool thread has run one (the queue is first in, first out, so each thread had finished what it took before). No clock, settle time or cap; the same on every OS",
    "stage": "game runtime",
    "owner": "src/runtime/render/compile_wait.gd:through",
-   "record": "the warm-up summary's pace (batches, bound, marker, quiet, paused)",
+   "record": "the warm-up summary's pace (batches, proofs, bound, waits for the proof)",
    "readers": [
     "src/runtime/render/figure_stage.gd",
     "src/runtime/render/shader_warmup.gd"
    ],
    "mirrors": [],
-   "forbid": [],
+   "forbid": [
+    {
+     "pattern": "WorkerClock",
+     "paths": [
+      "src/**/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [],
+     "known": [
+      "src/runtime/render/worker_clock.gd",
+      "src/runtime/world/land_bake.gd",
+      "tools/land_compile_probe.gd"
+     ],
+     "removed_by": "PERF.38: LandBake.warm_step() asks CompileWait.shared(); then worker_clock.gd and the probe's clock go"
+    }
+   ],
    "guards": [
+    "tests/compile_wait_smoke.gd",
     "tests/shader_warmup_smoke.gd",
     "tests/figure_stage_smoke.gd"
    ],
-   "drawn_check": "tests/shader_warmup_smoke.gd (WorkerClock.through(): an idle pool is through within looks; a held worker keeps it false; true once the run ends)",
-   "ticket": "FIX.821; PERF.52 (moved out of ShaderWarmup into CompileWait, the one owner both wait on)",
+   "drawn_check": "tests/compile_wait_smoke.gd (the derived pool size is the threads that run tasks; an idle pool is proven within frames; with 1, N and 2N tasks of 300 ms queued first, the proof never comes before they have all ended, nor with a stream of tasks posted behind it)",
+   "ticket": "PERF.18 (the rendezvous proof replaces WorkerClock and the timed settle; decided by Fable, DESIGN-REVIEW 1.3 B); LandBake's own markers and WorkerClock: PERF.38",
    "state": "settled"
   },
   {
    "id": "figure.stage",
-   "sees": "the stage a figure preview draws on (the profile editor's body, the equipment doll's figure): a world of its own, its light and ambient, no multisampling (the warm-up's sample count), and when a newly chosen figure is shown: once its pipelines are through, the figure before it staying until then (PERF.52)",
+   "sees": "the stage a figure preview draws on (the profile editor's body, the equipment doll's figure): a world of its own, its light and ambient, no multisampling (the warm-up's sample count), and when a newly chosen figure is shown: once the shared proof (CompileWait.shared()) says everything asked by its bind frames is done, the figure before it staying until then; the first figure's stage stands empty meanwhile (PERF.52, PERF.18)",
    "stage": "game runtime",
    "owner": "src/runtime/render/figure_stage.gd:present",
    "record": "",
@@ -4100,7 +4116,7 @@
     "tests/profiles_smoke.gd"
    ],
    "drawn_check": "tests/figure_stage_smoke.gd (both previews stand on a FigureStage with no MSAA; a presented figure stays hidden while its pipelines compile and the one shown stays until it is through; every player body ProfileRaces lists draws only kinds in the warm-up's held set) and tools/figure_preview_probe.gd (pipelines and the longest frame per body in the editor's own preview, cold and warmed)",
-   "ticket": "PERF.52",
+   "ticket": "PERF.52; PERF.18 (F06: the shared proof, not the global counter and the threads' clocks)",
    "state": "settled"
   },
   {
