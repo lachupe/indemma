@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Sound"
 ---
 
 # FEAT.454 — Sound: music, ambience, fight and spell sounds on one engine (layers, distance, priority)
@@ -186,6 +186,40 @@ Per step: the step's smokes (dummy driver), quick_gate; a listening check by the
   tests; a tool that replays a recorded fight through OfflineLink.feed() so the user can listen without the character.
   Then music, the rest of the fights and notifications, spells, beds, points.
 
+## Refinement 2026-12-06 (the user's order)
+
+The user, 2026-12-06 (verbatim): "Take over the big sound and music topic. Start with simple refinement, then fable
+review, then introduction of the basic sound system,  setting entry, shortcut settings over minimap (mute, music on&off,
+ambient on or off, volume) Then add music by freya, then ambient sounds of the room or small subzone or biome, then add
+sound effect described by the room desc or obvious from descirption. Then add additional sounds in combat and outside:
+* direct tell in case of idle * damage, heavy damage * swings, hits, casting, spells landing, damage on others. Do this
+as directional sound. Sounds have sources, esp in fps"
+
+The order the user gave replaces "Order, changed" of the 2026-12-01 review (an engine slice with fight sounds first):
+1. [FEAT.528](FEAT.528.md) engine, Settings > Sound, the sound strip over the minimap (mute, music on/off, ambience
+   on/off, volume).
+2. [FEAT.529](FEAT.529.md) zone music (the zones pack's tracks: Lewis Buckingham's music; the paintings are Freyja's).
+3. [FEAT.530](FEAT.530.md) beds by room, small subzone or biome, with night and weather.
+4. [FEAT.531](FEAT.531.md) sounds the room's words name or make obvious, from their sources.
+5. [FEAT.532](FEAT.532.md) fight and world sounds from their sources: a tell while idle, damage and heavy damage,
+   swings, hits, casting, spells landing, blows on others; directional, also in first person.
+
+Changed against the 2026-12-01 review: the user asks for "swings" as their own sounds (the review had one sound per
+blow, no swing before a hit), and for a tell sound while idle. Everything is directional from its source ("Sounds have
+sources, esp in fps"). A second Fable review of this refinement against the code follows before step 1.
+
+### Review 2026-12-06 (Fable, second): decisions on its open questions
+
+Decided by the Sound session (Cities) on the review's recommendations, the user may overturn any:
+- Q1 "over minimap" is the row above the minimap (the glyph row), the volume a glyph with a small slider.
+- Q2 music on at the first start: Master 70 %, Music 50 %.
+- Q3 "idle" for the tell sound: the window not focused, or no key, click or sent line for 60 s; a Settings row lets
+  the player choose idle, always or never.
+- Q4 while peeking (Alt), the listener follows the ghost's eyes; music and bed stay with the body's room.
+- Q5 (132 MB more per release for the music) goes to the user before FEAT.529 lands.
+
+The review: <storage>/ui/sound-review-fable-2.md (verdicts per step in FEAT.528-532). No step needs a coordinator bake.
+
 ## Handoff / resume
 
 Updated: 2026-12-01 CET
@@ -194,3 +228,10 @@ Implemented: the concept, the catalogue (data/audio/sound_catalogue.json, 118 id
 Validation: text only
 Next action: step 1, the engine slice with fight sounds (Review corrections, "Order, changed")
 Blockers / unverified: no sound fetched yet besides the libraries in keep/audio-libraries (Kenney x5, OpenGameArt 18 CC0) and 8 Stable Audio Open trials not yet listened to
+
+### Slice 2026-12-06: refinement
+
+The Sound session took the topic (the user, 2026-12-06). The user's order recorded above as FEAT.528-532, one per step.
+Next: Fable reviews the refinement against the code, then FEAT.528.
+
+### Slice 2026-12-06: second Fable review folded into FEAT.528-532; Q1-Q4 decided, Q5 to the user. Next: FEAT.528.

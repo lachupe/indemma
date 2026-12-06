@@ -228,6 +228,8 @@ func run() -> void:
 	print("LOADED label=%s ms=%.0f rooms=%d cache=%s static_mb=%.0f rss_mb=%.0f peak_mb=%.0f vram_mb=%.0f mobs=%d" % [label, (Time.get_ticks_usec() - started) / 1000.0,
 		app.window.views.size(), cache_words(), Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, rss_mb(), peak_mb(),
 		Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, mob_names.size()])
+	if HeadlessWorld.flag("warm-record") or HeadlessWorld.flag("fx"):
+		await play_effects()
 	var rounds: int = int(HeadlessWorld.argument("rounds", "1"))
 	var routes: PackedStringArray = HeadlessWorld.argument("route", "").split(",", false)
 	for round: int in range(rounds):
@@ -240,6 +242,15 @@ func run() -> void:
 		await HeadlessWorld.settle_quiet(self, app, 3000)
 		write_digest(HeadlessWorld.argument("digest", ""))
 	quit(0)
+
+func play_effects() -> void:
+	if app.combat == null or app.combat.actor == null:
+		print("FX label=%s no figure to play the effects on" % label)
+		return
+	app.combat.fx.play_every(app.combat.actor)
+	for index: int in range(90):
+		await process_frame
+	print("FX label=%s played=%s" % [label, app.combat.fx.played])
 
 ## --digest=FILE: each room the window holds at the end, one line "<id> <hash> <nodes>" of everything built in it (each
 ## node's class, place in the room's tree, transform to the room, mesh bounds, a MultiMesh's instances, rounded to a
@@ -414,7 +425,7 @@ func begin_stats() -> void:
 	stats = {"steps": 0, "over50": 0, "over250": 0, "over1000": 0, "worst": 0.0, "worst_top": "", "built0": app.window.created_count,
 		"woken0": app.window.resting_pool.woken_count, "evicted0": app.window.cache.evicted, "freed0": app.window.cache.freed, "freed_most": 0,
 		"built_most": 0, "pipelines0": pipelines(), "resources0": int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)),
-		"copies0": MaterialLibrary.copies(), "work_worst": 0.0, "work_blocked_worst": 0.0, "asked0": ShaderWarmup.pipelines_asked(),
+		"copies0": MaterialLibrary.copies(), "work_worst": 0.0, "work_blocked_worst": 0.0, "asked0": CompileWait.pipelines_asked(),
 		"draw0": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW),
 		"kinds0": app.startup_watch.warmup.recorded.size()}
 	_seen_created = app.window.created_count
@@ -492,7 +503,7 @@ func end_stats(place: String, round: int, rooms: int) -> void:
 		int(counters["evicted"]) - int(stats["evicted0"]), int(counters["freed"]) - int(stats["freed0"]), int(stats["freed_most"]),
 		int(stats["built_most"]), cache_words(), Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, rss_mb(),
 		float(stats["work_worst"]), float(stats["work_blocked_worst"]), pipelines() - int(stats["pipelines0"]),
-		ShaderWarmup.pipelines_asked() - int(stats["asked0"]),
+		CompileWait.pipelines_asked() - int(stats["asked0"]),
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW) - int(stats["draw0"]),
 		app.startup_watch.warmup.recorded.size() - int(stats["kinds0"]),
 		int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)) - int(stats["resources0"]),

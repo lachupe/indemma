@@ -3,9 +3,11 @@ extends RefCounted
 
 
 static func placed_ways(catalogue: MapCatalogue, id: String, asked: Array[String] = []) -> Dictionary:
+	if WayRecords.ours(catalogue):
+		return WayRecords.ends(catalogue, id, asked)
 	if FrontStairsRead.holds(catalogue, id):
 		return FrontStairsRead.ends(catalogue, id, asked)
-	return WayRecords.ends(catalogue, id, asked)
+	return {}
 
 static func spiral(catalogue: MapCatalogue, id: String) -> Dictionary:
 	if not BakedRooms.flag(catalogue, id, "spiral"):

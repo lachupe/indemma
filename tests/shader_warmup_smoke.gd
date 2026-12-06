@@ -721,7 +721,7 @@ func in_the_game(map_path: String) -> void:
 	if drawn:
 		check(not warmup.progress()["active"] and not root.disable_3d, "the pass is over and the view shown: %s" % warmup.summary())
 	var unknown_before: int = warmup.recorded.size()
-	var asked_before: int = ShaderWarmup.pipelines_asked()
+	var asked_before: int = CompileWait.pipelines_asked()
 	var draw_before: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW)
 	await visit(space_holding(app.catalogue.layout, BREE_ROOM), 10, 24)
 	await visit(space_holding(app.catalogue.layout, MORIA_ROOM), 10, 24)
@@ -733,7 +733,7 @@ func in_the_game(map_path: String) -> void:
 		print("WARNING: the start and the walks into Bree and Moria's gate meet %d kinds the shipped list lacks, more than %d (%d of them in the walks): record the list again" % [
 			warmup.recorded.size(), UNKNOWN_MOST, unknown.size()])
 	if drawn:
-		var asked: int = ShaderWarmup.pipelines_asked() - asked_before
+		var asked: int = CompileWait.pipelines_asked() - asked_before
 		var at_draw: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW) - draw_before
 		check(at_draw == 0 and asked <= ASKED_MOST, "after the pass the walks ask for no pipeline at a draw (%d) and for at most %d in all (%d)" % [
 			at_draw, ASKED_MOST, asked])

@@ -3,7 +3,7 @@ Variant encoding, so the game reads it with FileAccess.get_var() instead of pars
 
     python3 -m bake.godot_variant twin FILE...       write each FILE's twin beside it (FILE a .json or .json.gz)
     python3 -m bake.godot_variant twin --all DIR     every file of TWINNED that DIR holds (a one-off conversion of a bake folder)
-    python3 -m bake.godot_variant missing DIR...     the twins DIR lacks or holds older than their JSON (store pull, worktree setup)
+    python3 -m bake.godot_variant missing DIR...     the twins DIR lacks or holds older than their JSON (tools/preview_bake.sh)
     python3 -m bake.godot_variant check FILE...      exit 1 where a FILE's twin is missing or is not FILE's value now
 
 The encoding is the one marshalls.cpp writes for var_to_bytes() / FileAccess.store_var(): a 4-byte little-endian header
@@ -151,8 +151,7 @@ def twin_all(folder: str) -> list:
 
 
 def write_missing(folder: str) -> list:
-    """The twins `folder` lacks, or holds older than their JSON (a world pack pulled from before the twins, or a JSON written again
-    by a tool), written; the twins written. tools/store.sh pull and tools/worktree_setup.sh run it on data/world."""
+    """The twins `folder` lacks, or holds older than their JSON, written; the twins written (tools/preview_bake.sh on its folder)."""
     written = []
     for name in TWINNED:
         path = os.path.join(folder, name)

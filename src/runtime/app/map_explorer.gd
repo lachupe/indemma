@@ -262,6 +262,7 @@ func _ready() -> void:
 	contexts.map.host_start_progress = func() -> float: return StartupMonitor.progress_of(startup.snapshot())
 	contexts.map.terrain = world_terrain
 	contexts.ui.combat = combat
+	contexts.ui.sound = SoundEngine.new(SoundSettings.new(GraphicsSettings.CFG, persist_settings))
 	contexts.ui.host_flash = flash
 	contexts.ui.host_update_room_details = update_room_details
 	_fill_editor_context(contexts.editor)
@@ -350,6 +351,7 @@ func _ready() -> void:
 			contexts.ui.tell("Map not found. Type #loadmap to choose a file.")
 	profiles_controller.start_profiles()
 	lighting.settings_changed.connect(remember_settings)
+	combat.fx.settings_changed.connect(remember_settings)
 	hud.frame.show_vitals(vitals)
 	update_status()
 

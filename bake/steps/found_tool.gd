@@ -1237,9 +1237,8 @@ func bake_stack() -> Array[String]:
 
 ## The map laid out as a load lays it out for the bake (bake_stack(): found.json and the shipped layers, none edited;
 ## the story off: the bake's input is the layers' storeys, never the last bake's choice, circular otherwise), committed.
-## On the map this tool already parsed (load_map(): a refresh's run lays it out several times before) and the land it
-## already read (land_holder()), by LayoutPipeline.relayout(), the pipeline layout_pipeline_smoke holds to load():
-## found_fresh_smoke holds this answer to one of a fresh load.
+## On the map this tool already parsed (load_map(): a refresh's run lays it out several times before), on no land, by
+## LayoutPipeline.relayout(), the pipeline layout_pipeline_smoke holds to load(). Called inside without_world().
 func bake_layout(map_path: String) -> LayoutPipeline.LayoutResult:
 	var failed := LayoutPipeline.LayoutResult.new()
 	var error: String = load_map(map_path)
@@ -1256,15 +1255,43 @@ func bake_layout(map_path: String) -> LayoutPipeline.LayoutResult:
 	var options := LayoutPipeline.Options.new()
 	options.check_edits = false
 	options.apply_story = false
-	options.share_from = land_holder()
-	options.surface = _surface
 	var laid: LayoutPipeline.LayoutResult = LayoutPipeline.relayout(catalogue, layers, options)
 	if laid.error.is_empty():
 		LayoutPipeline.commit(laid)
 	return laid
 
+## found.json's `bake` section as the map, the layers and the rules give it now (bake_layout(), BakeAnswer.of()), over no bake
+## (without_world()); {} where the map does not lay out.
+func bake_answer(map_path: String) -> Dictionary:
+	return without_world(func() -> Dictionary:
+		var laid: LayoutPipeline.LayoutResult = bake_layout(map_path)
+		return BakeAnswer.of(laid, map_path) if laid.error.is_empty() else {})
+
+## `work` run over an empty bake folder with the story off: found's bake input is the map, the layers and the rules, and no file of
+## data/world or of a trial bake changes it (Fable's decision, 2026-12-06: found.json's `bake` was made over the last bake's ways and
+## land, and every bake that moved a way staled it).
+static func without_world(work: Callable) -> Variant:
+	var kept: Dictionary = {}
+	for name: String in [BakeFolder.WORLD_FINE_ENV, BakeFolder.HEIGHTS_ENV]:
+		kept[name] = OS.get_environment(name)
+	var none: String = OS.get_user_data_dir().path_join("found-no-world-%d" % OS.get_process_id())
+	DirAccess.make_dir_recursive_absolute(none)
+	OS.set_environment(BakeFolder.WORLD_FINE_ENV, none)
+	OS.set_environment(BakeFolder.HEIGHTS_ENV, "off")
+	var result: Variant = work.call()
+	for name: String in kept:
+		if str(kept[name]).is_empty():
+			OS.unset_environment(name)
+		else:
+			OS.set_environment(name, str(kept[name]))
+	DirAccess.remove_absolute(none)
+	return result
+
 ## `bake-input`: see the header. The answer's text is the file's bytes when --out is given.
 func bake_input(map_path: String, out: String, facts: String = "", census_file: String = "") -> Dictionary:
+	return without_world(_bake_input.bind(map_path, out, facts, census_file))
+
+func _bake_input(map_path: String, out: String, facts: String, census_file: String) -> Dictionary:
 	if map_path.is_empty() or not MapSeed.is_seed(map_path):
 		return failure("found bake-input needs --map=<the MMapper XML map>%s" % ("" if map_path.is_empty() else "; not found: " + map_path))
 	var errors: Array[String] = []

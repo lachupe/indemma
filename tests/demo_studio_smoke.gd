@@ -128,10 +128,7 @@ func mob_checks(app: Node3D, studio: DemoStudio) -> void:
 	var bodies: Array[Array] = studio.candidates(4, "")
 	var paths: Array = bodies.map(func(entry: Array) -> String: return str((entry[3] as Dictionary).get("model", "")))
 	check(bodies.size() >= 100, "every body the game uses is listed: %d" % bodies.size())
-	# Tom's body is read from the game's own named-mob table, not written here: it changes when a new body is installed
-	# (the Meshy one gave way to Iarwain_Bombadil_Tripo.glb on 2026-11-21 and turned this check red, FIX.609).
-	var tom_models: Array = (studio.notable_table().get("tom-bombadil", {}) as Dictionary).get("models", [])
-	var tom_model: String = str(tom_models[0]) if not tom_models.is_empty() else ""
+	var tom_model: String = str(studio.notable_feature().look_of("tom-bombadil").get("model", ""))
 	check(not tom_model.is_empty() and tom_model in paths, "a named mob's body is listed (Tom Bombadil): " + tom_model)
 	check(paths.any(func(path: String) -> bool: return "/players/" in path), "a player body is listed")
 	check(paths.all(func(path: String) -> bool: return ResourceLoader.exists(path)), "every body listed is installed")
@@ -151,9 +148,8 @@ func mob_checks(app: Node3D, studio: DemoStudio) -> void:
 	var orc: int = studio.spawn(["orc", "a studio orc", "orc"], true, "east")
 	await frames(20)
 	check(app.occupants.views.has(broghha) and app.occupants.views.has(orc), "both figures are drawn")
-	# The bodies from the proposal and from the game's table, read, not written here (FIX.609).
-	var proposed_body: String = str(((studio.proposals.notables.get("broghha", {}) as Dictionary).get("models", [""]) as Array)[0]).get_file()
-	var todays_body: String = str(((studio.notable_table().get("broghha", {}) as Dictionary).get("models", [""]) as Array)[0]).get_file()
+	var proposed_body: String = str(studio.proposals.look_of("broghha").get("model", "")).get_file()
+	var todays_body: String = str(studio.notable_feature().look_of("broghha").get("model", "")).get_file()
 	check(not proposed_body.is_empty() and model_of(app, broghha) == proposed_body, "Broghha wears the proposed body: " + model_of(app, broghha))
 	studio.set_proposed(false)
 	# The proposals were adopted into notables.json (2026-09-30), so today's look is the same body.

@@ -11,8 +11,8 @@ static func resolve(catalogue: MapCatalogue, overlay: MapOverlay, id: String, ve
 
 static func placed_ways(catalogue: MapCatalogue, overlay: MapOverlay, id: String, asked: Array[String] = [],
 		cache: Dictionary = {}, on: MapLayout = null) -> Dictionary:
+	if WayRules.records_apply(catalogue):
+		return WayRecords.ends(catalogue, id, asked)
 	if FrontStairsRead.holds(catalogue, id):
 		return FrontStairsRead.ends(catalogue, id, asked)
-	if not WayRules.records_apply(catalogue):
-		return WayRules.placed_ways(catalogue, overlay, id, asked, cache, on)
-	return WayRecords.ends(catalogue, id, asked)
+	return WayRules.placed_ways(catalogue, overlay, id, asked, cache, on)

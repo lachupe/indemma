@@ -300,3 +300,15 @@ door state reaches them as any room's: DoorState follows every MapRoomView the w
 a miniature's included (MapWindow.make_room() adds each view to the window).
 101637 W (Ruin_Doorway_Mannish and its leaf not seen, a dark bar across the path): open. The leaf is drawn upright, 1.3 x 3.55, on its view's
 ground; the lead is drawn land standing over the room's ground there (the doorway's lintel the bar). One capture after wide15bake lands.
+
+Slice 9 (Cities, 2026-12-05, wide16/miniature-seat-922; 101637 W, new-1205b: no doorway, a dark bar across the path): the cause is the
+leaf's seat, a class. 101638 is a room of an in-place miniature (space:a-partly-roofless-room) drawn on 101637's land at 0.219; the doorway
+(Ruin_Doorway_Mannish) is its kit's, drawn in its own view at that scale, and the side is the miniature's own (side_miniature.own_side()), its
+reed course laid at 0.219 with the way's gap (0.22 m, the doorway's 1.3 x 0.219). Both faces read that course as their wall, so
+side_stretches.seat() fell to the door's word and hung a full-size 1.3 x 3.55 leaf on the land face, with no doorway round it and the
+miniature's low course across it (the "bar"). The user: "the miniatore or instance should always take ownership": seat() takes the face of an
+in-place miniature's room after a model's (side_pieces.miniature_face() from world["mini_rooms"]); fact face.wall says so. On 046365b4b it
+changes the seat of 14 way_object leaf ways (101637 W, 105465 N, 13784 S, 21893 E, 10 kit-faced such as 110430 W); every new seat stands a
+wall (leaf_seat_ratchet 0 holds). The drawn-land lead of slice 8 was wrong: the leaf stands on its view's ground.
+The Coordinator's rule with it: no closing piece in a door's opening, tools/door_fit.py crossed() and tests/door_opening_ratchet.json
+(only falls; 1 today, 1919 N's 0.32 m reed of 2661 S); FIX.949 empties it.

@@ -35,6 +35,7 @@ measuring tools: captures, probes, the map report and the audits. Code structure
 | `tools/map_report.gd`, `tools/edit/map_measures.gd` | The map report |
 | `tools/capture_console.gd`, `tools/verify_capture.sh`, `tools/batch_captures.sh`, `tools/capture_diff.py` | Off-screen pictures and their comparison |
 | `tools/land_signatures.gd`, `tools/room_signatures.gd` | Before/after equivalence checks of a layout or a build |
+| `tools/layout_reference_dump.gd`, `tools/layout_compare.py` | A layout rework's check: dump the drawn layout (`tools/godot_slot.sh ./run.sh --headless --script tools/layout_reference_dump.gd -- --map=$(tools/store_paths.py map) --out=PATH`), then `tools/layout_compare.py REFERENCE PATH --csv=OUT.csv` lists every room and space moved, restoreyed, rescaled or redisplayed, by place, largest first; the reference of 2026-12-06 (tag `layout-before-split-20261206`) is in `keep/layout-snapshot-20261206/` |
 | `tools/*_probe.gd`, `tools/perf_probe.gd` | Headless measurements, one line per measure |
 | `tools/*_capture.gd`, `tools/*_report.gd`, `tools/height_audit.py` | Area-specific pictures, reports and audits |
 

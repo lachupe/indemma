@@ -249,6 +249,7 @@ class UiContext extends RefCounted:
 	var features: Array[Node] = []
 	var context_providers: Array[Object] = []
 	var combat: CombatDirector = null
+	var sound: SoundEngine = null
 	var flag_sources: Array[Callable] = []
 	var console: ConsolePanel = null
 	var _add_feature: Callable

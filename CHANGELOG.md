@@ -6,6 +6,40 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-06 — The launcher's Reset no longer reports its own log as not deleted on Windows.
+
+## 2026-12-06 — The world is built by the new bake: the map is now kept as text in the project (data/map), and a small map edit rebuilds only what it touches. It is the same world, loaded from the bake's binary files (faster loads). Four wrong down exits are gone and the map's exit corrections are kept. Front stairs before spaces entered only up or down no longer depend on the land (FIX.927)
+
+## 2026-12-06 — Spells now have one table (guild, level, school) and every cast, drawn or not, gives the sound engine its moments
+
+## 2026-12-06 — A fresh overlay compile with unplaced keys no longer stops on a script error.
+
+## 2026-12-06 — Spells now show their impact on the one struck: harm and dispel evil gather and burst round the target, colour spray, chill touch, smother, black breath and call lightning have their own looks, earthquakes shake dust from the floor and drop debris indoors, killing spells end bigger, and sanctuary, armour and shield glow faintly around whoever has them.
+
+## 2026-12-06 — Spells now land with a visible impact: a fireball bursts and engulfs its target in muted flames, lightning flashes and crackles over the body, each magic missile dart flares as it strikes, burning hands licks flames over the target's front and shocking grasp jolts with sparks; casters turn to their foe and a broken cast fizzles away in a soft puff.
+
+## 2026-12-06 — Spells now show restrained effects: light gathers in the caster's hand and the caster turns to its foe, a fireball flies as a glowing ball with a trailing tail and engulfs its target in muted flames, magic missile fires bright darts, burning hands throws a cone of fire onto the target, shocking grasp crackles at the touch, and broken casts fizzle or backfire.
+
+## 2026-12-06 — Spells now show restrained effects: light gathers in the caster's hand, a fireball flies as a burning orb and engulfs its target in flames, magic missile fires bright darts, burning hands and shocking grasp have their own fire and crackle, and broken casts fizzle or backfire.
+
+## 2026-12-06 — Spells now show effects: light gathering in the caster's hands, a burst when the spell goes off, a fizzle or backfire when it breaks, and their own looks for fireball, magic missile, lightning bolt, burning hands, shocking grasp and heal.
+
+## 2026-12-06 — A dwarf casting a spell keeps a whole face: the mouth, chin and beard now turn with the head instead of twisting under it, on every body.
+
+## 2026-12-06 — Settings has a Sound tab, and the row above the minimap has sound switches: mute, music, ambience and volume. Nothing plays yet; the area music comes next.
+
+## 2026-12-06 — Arrows of ways up and down in caves no longer sit inside the rock or under its rim.
+
+## 2026-12-06 — Ruined cottages, houses and cabins that were given a ruin model now show it instead of standing as bare floors.
+
+## 2026-12-06 — Doors into small buildings and ruins standing on the land now hang inside their own doorway instead of as a full-size door in the open field beside them.
+
+## 2026-12-05 — Choosing a body in the profile editor no longer freezes the window while shaders compile: the new figure appears once it is ready.
+
+## 2026-12-05 — The launcher and the boot splash show the Indemma logo screen: the name, its tengwar and what the Quenya means
+
+## 2026-12-05 — The launcher can reset to a fresh start (settings, profiles, caches; optionally the downloaded game)
+
 ## 2026-12-05 — Graphics settings have a "Dim when unused" row: a game window out of use draws 10 frames a second by default, 30, or every frame (Off).
 
 ## 2026-12-05 — Doors inside miniatures (towns and buildings drawn at a smaller scale) now show their leaves and secret covers instead of empty arches.
@@ -263,37 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-04 — A release bake that fails part way now keeps its stages: the resume after a fix bakes only what the fix makes stale.
 
 ## 2026-12-04 — A made-up test map laid out like the game's takes its ways up and down from the rules, never from the real map's way records
-
-## 2026-12-04 — Props sunk into the ground on purpose (pools, springs, ice mounds) stay sunk while flat props clear the floor.
-
-## 2026-12-04 — Every room and place given a model by hand or census now draws it.
-
-## 2026-12-04 — Exits to unmapped rooms keep their wall with a doorway gap instead of losing the whole side, and the exit census now checks exactly the ways the side builder kept clear.
-
-## 2026-12-04 — Exits to unmapped rooms keep their wall with a doorway gap instead of losing the whole side, and the exit census now checks exactly the ways the side builder kept clear.
-
-## 2026-12-04 — Flower beds, fountains, rugs and chessboards no longer flicker where they meet the floor; scattered bones and other littered props grow in number as you zoom in and thin out as you zoom out.
-
-## 2026-12-04 — The side census now fails any wall, cliff or other closing piece drawn across a real exit's opening, map-wide; exits with an unknown direction are listed in the edge bake's report
-
-## 2026-12-04 — From inside a house, a neighbouring house's walls no longer stand round its model; a building's inner walls show from its own rooms.
-
-## 2026-12-04 — Mobs and keepers stand by one floor rule: a keeper stands in front of his counter and keeps out of the doorway; a figure's size comes from one table.
-
-## 2026-12-04 — A well, fountain, ruin or tent seen from the next room is no longer drawn twice.
-
-## 2026-12-04 — Checked the caves on steep land (Dark Cave, Goblin-town, Troll Cave, A Dank Grotto): their rooms are drawn apart, and their mouths stand open on the land.
-
-## 2026-12-04 — The Entranceway's door (Far Downs) is held by the floating-model check again; it stands on its ground.
-
-## 2026-12-04 — The check that no entrance model stands in water now knows the rock at the water of a cave entered from a river (A Small Water Cave by the Green River).
-
-## 2026-12-04 — A cave entered by climbing up out of a river now has its dark mouth cut into the cliff over the water, at the height the climb reaches, instead of a rock standing in the stream.
-
-## 2026-12-04 — Hold Keypad Enter (or press and hold OB · DB · PB) to see MUME's stat in the lower right, with the effect icons beside each effect; it stays at least 3 seconds and goes when you let go.
-
-## 2026-12-04 — The stables model at Jasper's Tavern's west way stands again; a hand's model is never folded into another door's house (FIX.707)
-
-## 2026-12-04 — The Zaugurz crack is checked as a room inside the Outpost, as the user placed it (FIX.706)
-
-## 2026-12-04 — Lamps set along the walls of a cave tunnel hang on its rock, never inside it (FIX.667)

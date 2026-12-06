@@ -261,6 +261,8 @@ func build_collector_entries(entries: MenuRegistry) -> void:
 			func() -> void: collector.set_kind(kind, not collector.kind_on(kind)), func() -> bool: return collector.kind_on(kind), 30 + index)
 	CollectorPill.attach(ports.ui.hud, collector)
 
+const SPELL_EFFECTS_MENU: String = "Spell effects"
+
 ## The Settings window's rows (SettingsWindow; FEAT.59 decision 2), and the entries that open its tabs. Lightning
 ## flashes and Ground mist (Comfort) are SkyPreview's, Spiders as ladybirds (Comfort) is here, Capture and the session logs (Data and logs) LiveCapture's, the
 ## Log and Transcript tab the Log & Transcript settings (SessionController).
@@ -272,6 +274,16 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 	entries.add(&"game.graphics", SettingsWindow.PATH, SettingsWindow.GRAPHICS, func() -> void: open_settings(SettingsWindow.GRAPHICS), 10)
 	entries.add(&"game.log_settings", SettingsWindow.PATH, SettingsWindow.LOG, func() -> void: open_settings(SettingsWindow.LOG), 40)
 	build_discovery_entries(entries)
+	var effects_menu: String = SettingsWindow.PATH + "/" + SettingsWindow.COMFORT + "/" + SPELL_EFFECTS_MENU
+	entries.add_submenu(SettingsWindow.PATH + "/" + SettingsWindow.COMFORT, SPELL_EFFECTS_MENU, 15)
+	for entry: Array in [["Spell effects", "full"], ["Reduced spell effects", "reduced"], ["No spell effects", "off"]]:
+		var label: String = entry[0]
+		var chosen: String = entry[1]
+		entries.add_radio(StringName("game.spell_effects." + chosen), effects_menu, label,
+			func() -> void:
+				if ports.ui.combat != null:
+					ports.ui.combat.fx.set_mode(chosen),
+			func() -> bool: return ports.ui.combat != null and ports.ui.combat.fx.mode == chosen)
 	# Spiders drawn as ladybirds, their webs as vines and mist (SpiderComfort, FEAT.10): each profile's own, off as shipped.
 	entries.add_check(&"game.spiders_as_ladybirds", SettingsWindow.PATH + "/" + SettingsWindow.COMFORT, SpiderComfort.LABEL,
 		profiles_controller.toggle_spiders_as_ladybirds, func() -> bool: return SpiderComfort.ladybirds, 30)
@@ -433,8 +445,6 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 	entries.add_check(&"game.developer", data, "Developer menu", func() -> void: set_developer(not ports.ui.hud.menu.registry.developer),
 		func() -> bool: return ports.ui.hud.menu.registry.developer, 80)
 
-## The places that are not menus (FEAT.59): the Settings window over the free area, the room search in the prompt
-## field, the magnifier, the avatar, the link mark.
 func build_places(menu: EdgeMenu) -> void:
 	settings.registry = menu.registry
 	settings.words_of = menu.text_of
@@ -453,7 +463,10 @@ func build_places(menu: EdgeMenu) -> void:
 		graphics.lighting_chosen.connect(ports.ui.lighting.refresh_lighting)
 	graphics.embed(settings.close)
 	settings.add_page(SettingsWindow.GRAPHICS, graphics)
-	# The Keys and aliases tab is the editor itself (FIX.458, decided by Fable 2026-11-12, user asleep).
+	if ports.ui.sound != null:
+		var sound_page := SoundPage.new()
+		sound_page.bind(ports.ui.sound.settings)
+		settings.add_page(SettingsWindow.SOUND, sound_page)
 	var keys: KeysDialog = commands.keys_page()
 	keys.embed(settings.close)
 	settings.add_page(SettingsWindow.KEYS, keys)
@@ -464,14 +477,10 @@ func build_places(menu: EdgeMenu) -> void:
 		elif tab == SettingsWindow.KEYS:
 			commands.keys_page().open())
 	ports.ui.hud.add_overlay(settings)
-	# Escape is Close dialog (TODO 9.7): joined before it shows, so that its place among the open windows is known.
 	DialogStack.join(settings, settings.close)
-	# The room search: the explorer's line, results and Go, in the prompt field's search mode.
 	ports.ui.search.placeholder_text = "remote id, local:id or name"
 	ports.ui.search.custom_minimum_size.x = 230
 	ports.ui.search.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
-	# As for the command line: a search is refined and submitted again, and a field that has
-	# left edit mode while keeping focus would hand the refinement to the hotkeys instead.
 	ports.ui.search.keep_editing_on_text_submit = true
 	ports.ui.search.text_submitted.connect(func(_text: String) -> void: find_rooms())
 	ports.ui.results.clip_text = true
@@ -479,24 +488,19 @@ func build_places(menu: EdgeMenu) -> void:
 	ports.ui.results.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	ports.ui.results.focus_mode = Control.FOCUS_NONE
 	var go := Button.new()
-	# "Show", not "Go": the view goes to the room, the character does not (FEAT.437).
 	go.text = "Show"
 	go.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	HudStyle.keep_keys_away(go)
 	go.pressed.connect(go_to_result)
 	commands.prompt.attach_search(ports.ui.search, ports.ui.results, go)
-	# The magnifier in the minimap's upper row.
 	menu.search_pressed.connect(func() -> void: ports.ui.hud.menu.registry.run(&"map.find"))
-	# The report flag beside it: Report a map problem… (FEAT.463).
 	menu.report_pressed.connect(func() -> void: ports.ui.hud.menu.registry.run(&"project.report"))
-	# The avatar: a left click on the player's portrait opens the profile editor.
 	var frame: UnitFrame = ports.ui.hud.frame
 	frame.gui_input.connect(func(event: InputEvent) -> void:
 		var click := event as InputEventMouseButton
 		if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT \
 				and frame.portrait.get_rect().has_point(click.position):
 			ports.ui.hud.menu.registry.run(&"game.profile"))
-	# The link mark at the top: a click links to MMapper, or unlinks.
 	ports.ui.hud.link.pressed.connect(func() -> void: ports.ui.hud.menu.registry.run(&"game.link"))
 
 ## Game › How map requests work…: the guide's page on map requests (FEAT.463), made on first use.

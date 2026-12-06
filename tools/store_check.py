@@ -87,7 +87,7 @@ import argparse, contextlib, datetime, fcntl, glob, hashlib, json, os, shutil, s
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.dirname(HERE))
-from bake import paths as store_paths  # noqa: E402
+from bake import godot_variant, paths as store_paths  # noqa: E402
 from bake import manifest; sys.path.append(HERE); import texture_imports  # noqa: E402,E702
 import release_set  # noqa: E402
 
@@ -857,6 +857,9 @@ def release_set_files(root=ROOT, repo=None):
     return out
 
 
+TWINS = frozenset(godot_variant.twin_name(n) for n in godot_variant.TWINNED)
+
+
 def take_away_outside(root, outside, sums, park=False):
     """A release checkout (FEAT.440): take away each pack file here that the release set does not hold and that is the
     library's copy (the store keeps it). A file that differs from the library's, or that the library lacks, is left and
@@ -867,7 +870,7 @@ def take_away_outside(root, outside, sums, park=False):
     gone, left = 0, []
     for name, (e, files, held) in sorted(outside.items()):
         for p, c in sorted(pack_files(root, name).items()):
-            if p in held: continue
+            if p in held or (name == 'world' and p in TWINS): continue
             file, v = os.path.join(root, c), files.get(p)
             if v and os.path.getsize(file) == v['bytes'] and sums.of(file) == v['sha256']:
                 os.remove(file); gone += 1
@@ -1302,9 +1305,6 @@ def pull(root=ROOT, fetch=True, link_from=None, kind=None):
                 continue
             put(e['file'], data=data)
         print(f'wrote    {e["file"]}  ({e["path"]})')
-    # FEAT.519: the binary twins the game reads, for a world pack pushed before them or a JSON newer than its twin (the same writer
-    # as the bake's, bake/godot_variant.py: the same bytes the next release pushes).
-    from bake import godot_variant
     for written in godot_variant.write_missing(os.path.join(root, 'data', 'world')):
         print(f'twin     {os.path.relpath(written, root)}')
     rep = report(root)

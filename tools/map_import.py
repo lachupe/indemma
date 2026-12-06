@@ -6,8 +6,7 @@ import os
 import sys
 import xml.etree.ElementTree as ET
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from bake import map_seed  # noqa: E402
 from bake.map_seed import Exit, Room, Seed, SeedError  # noqa: E402

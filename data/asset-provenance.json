@@ -31134,6 +31134,46 @@
 			"notes": [
 				"Made in the project, no third-party art (recorded 2026-12-04)."
 			]
+		},
+		{
+			"id": "font-cinzel-decorative",
+			"name": "Cinzel Decorative",
+			"version": "google/fonts main 4662aa00aa3c",
+			"author": "Natanael Gama",
+			"url": "https://github.com/google/fonts/tree/main/ofl/cinzeldecorative",
+			"license": "OFL-1.1",
+			"license_url": "https://openfontlicense.org",
+			"license_file": "assets/fonts/OFL-CinzelDecorative.txt",
+			"attribution_required": true,
+			"attribution_offered": "Cinzel Decorative, Copyright (c) 2012 Natanael Gama, with Reserved Font Name 'Cinzel'",
+			"imported": "assets/fonts/CinzelDecorative-Regular.ttf",
+			"imported_formats": [
+				"ttf"
+			],
+			"notes": [
+				"Fetched 2026-12-05 from https://raw.githubusercontent.com/google/fonts/main/ofl/cinzeldecorative/CinzelDecorative-Regular.ttf (google/fonts commit 4662aa00aa3cbe69de11428b65ead922c2ab9683), unchanged; the same file as the draft the user picked (ADR 0209: \"Pick cincel decorative, nr.2\").",
+				"The logo screen's INDEMMA (src/runtime/core/logo_screen.gd) and the boot splash tools/make_boot_splash.py draws. The OFL text beside it ships in CREDITS.md (tools/release/credits.py)."
+			]
+		},
+		{
+			"id": "font-cormorant-garamond",
+			"name": "Cormorant Garamond",
+			"version": "google/fonts main 4662aa00aa3c",
+			"author": "The Cormorant Project Authors (Christian Thalmann)",
+			"url": "https://github.com/google/fonts/tree/main/ofl/cormorantgaramond",
+			"license": "OFL-1.1",
+			"license_url": "https://openfontlicense.org",
+			"license_file": "assets/fonts/OFL-CormorantGaramond.txt",
+			"attribution_required": true,
+			"attribution_offered": "Cormorant Garamond, Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)",
+			"imported": "assets/fonts/CormorantGaramond-Italic.ttf",
+			"imported_formats": [
+				"ttf"
+			],
+			"notes": [
+				"Fetched 2026-12-05 from https://raw.githubusercontent.com/google/fonts/main/ofl/cormorantgaramond/CormorantGaramond-Italic%5Bwght%5D.ttf (google/fonts commit 4662aa00aa3cbe69de11428b65ead922c2ab9683; the variable italic, renamed without the axis tag), unchanged.",
+				"The logo screen's Quenya line (ADR 0209) and the boot splash. The OFL text beside it ships in CREDITS.md."
+			]
 		}
 	],
 	"_staged": {

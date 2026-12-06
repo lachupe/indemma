@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "m821"
+owner: "Coordinator"
 ---
 
 # PERF.54 — The first room build at start freezes 5-7 s: the bake's edge table is read on the main thread
@@ -31,6 +31,9 @@ long_frames_probe at the Dwarven Halls before/after (start frames); layout_pipel
 scripts_compile smokes; quick gate.
 
 ## Decisions and evidence
+
+Assigned 2026-12-06 to Coordinator, with a Fable advisory review before implementation and after. The user, 2026-12-06 (verbatim): "I want the following tickets to be tackled: perf 14, perf 11, perf 3, perf 10, perf 2, and in the end perf 50 / release train should take: perf 18 perf 24 / bake reshaping takes: perf 15, perf 38 and perf 37 / Do a fable advisory review before implementation and after"
+
 
 - Measured 2026-12-05 on the test machine, main c04bc1109, headless probe (<storage>/fix821/NOTES.md):
   start's worst frame 7372 / 5167 / 4942 ms before (room.build 4419 / 3335 / 3205 ms, memory +1126 MB in the frame);

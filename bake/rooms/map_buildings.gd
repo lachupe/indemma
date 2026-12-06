@@ -160,7 +160,7 @@ func key_of(id: String) -> String:
 		return ""
 	if _keys.has(id):
 		return _keys[id]
-	if not catalogue.rooms.has(id) or not encloses(catalogue, overlay, id) or lidless(id) \
+	if not catalogue.rooms.has(id) or not housed(id) or lidless(id) \
 			or RoomFacts.stands_aloft(catalogue, overlay, id):
 		_keys[id] = ""
 		return ""
@@ -178,23 +178,46 @@ func key_of(id: String) -> String:
 				if seen.has(target):
 					continue
 				seen[target] = true
-				if encloses(catalogue, overlay, target) and not lidless(target) and catalogue.layout.space_of(target) == frame \
+				if housed(target) and not lidless(target) and catalogue.layout.space_of(target) == frame \
 						and not RoomFacts.stands_aloft(catalogue, overlay, target):
 					queue.append(target)
 	if streets(found) and not sunk(found) and not under_rock(found):
 		for room: String in found:
 			_keys[room] = ""
 		for building: Array[String] in off_streets(found):
-			if ruined(catalogue, building):
+			if ruined(catalogue, building) and not chosen_in(building):
 				continue
 			register(building)
 		return _keys[id]
-	if not sunk(found) and not under_rock(found) and not streets(found) and not ruined(catalogue, found):
+	if not sunk(found) and not under_rock(found) and not streets(found) and (not ruined(catalogue, found) or chosen_in(found)):
 		register(found)
 	else:
 		for room: String in found:
 			_keys[room] = ""
 	return _keys[id]
+
+func housed(id: String) -> bool:
+	if encloses(catalogue, overlay, id):
+		return true
+	var one: Array[String] = [id]
+	return ruined(catalogue, one) and chosen_in(one)
+
+func chosen_in(rooms: Array[String]) -> bool:
+	return rooms.any(func(room: String) -> bool: return not chosen(catalogue, overlay, room).is_empty())
+
+static func chosen(catalogue_data: MapCatalogue, overlay_data: MapOverlay, room: String) -> Dictionary:
+	if catalogue_data == null or overlay_data == null or not catalogue_data.rooms.has(room):
+		return {}
+	var said: Dictionary = overlay_data.resolve(catalogue_data, room)
+	var path: String = str(said.get("house_model", ""))
+	if not path.is_empty() and ResourceLoader.exists(path):
+		return {"house_model": path}
+	var in_place: Dictionary = TypedRead.dict(said, "house_in_place")
+	if not in_place.is_empty():
+		return {"house_in_place": in_place}
+	var one: Array[String] = [room]
+	var hut: String = Settlements.hut_model(catalogue_data, overlay_data, one)
+	return {"hut": hut} if not hut.is_empty() else {}
 
 const HEIGHT_TOLERANCE: float = 0.02
 

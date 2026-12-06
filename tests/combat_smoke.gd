@@ -1821,12 +1821,9 @@ func fix16_step2_checks() -> void:
 	check(actor.target() == "idle", "and gets up after a while: %s" % actor.target())
 	await all_idle(everyone)
 
-	# Affects: a wash in the effect's colour, kept on the figure; a heal only washes; down fades.
 	await clear_words(director)
 	feed.receive("MMapper.Combat.Event", {"kind": "affect", "phase": "up", "actor": "you", "detail": "armour"})
 	check(actor.has_affect("armour") and actor.marks.pulsing(), "armour is kept on the player and washes it")
-	# The user, 2026-12-04: "No need to write text messages on affects, on most of them, i guess. May be armour, shield
-	# and sanctuary down, but for sure not thirsty and hungry": the wash alone, no words, but for a protection lost.
 	check(words_of(director).is_empty(), "and not named: %s" % str(words_of(director)))
 	feed.receive("MMapper.Combat.Event", {"kind": "affect", "phase": "refresh", "actor": "a burly orc", "detail": "bless"})
 	check(orc.has_affect("bless") and orc.marks.pulsing() and words_of(director).is_empty(),
@@ -1840,7 +1837,8 @@ func fix16_step2_checks() -> void:
 	for effect: String in CombatFeed.AFFECTS:
 		check(CombatStates.affect_colour(effect).a <= 0.35, "%s is restrained" % effect)
 	await create_timer(0.7).timeout
-	check(not actor.marks.overlaid() and overlays_back(own_overlays), "the wash passes and leaves the body as it was")
+	check(actor.marks.overlaid() and actor.marks.layer() == actor.marks.shell_material(),
+		"the wash passes and leaves only armour's shell on the body")
 	feed.receive("MMapper.Combat.Event", {"kind": "affect", "phase": "down", "actor": "you", "detail": "armour"})
 	check(not actor.has_affect("armour") and actor.marks.pulsing() and "Armour fades" in words_of(director),
 		"armour wearing off is forgotten, and fades: %s" % str(words_of(director)))

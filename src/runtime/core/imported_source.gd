@@ -662,6 +662,42 @@ class _Binary:
 		var v: int = _u32()
 		return v - (1 << 32) if v & 0x80000000 else v
 
+static func reskinned(data: Dictionary, bones: PackedInt32Array, weights: PackedFloat32Array) -> Dictionary:
+	var format: int = TypedRead.int_of(data, "format")
+	var count: int = TypedRead.int_of(data, "vertex_count")
+	var per: int = 8 if format & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS else 4
+	if not format & Mesh.ARRAY_FORMAT_BONES or not format & Mesh.ARRAY_FORMAT_WEIGHTS:
+		return {}
+	if bones.size() != count * per or weights.size() != count * per:
+		return {}
+	var layout: Dictionary = _offsets(format, count, TypedRead.int_of(data, "index_count"))
+	var offsets: PackedInt32Array = layout["offsets"]
+	var skin_size: int = layout["skin"]
+	var given: PackedByteArray = data.get("skin_data", PackedByteArray())
+	if given.size() < count * skin_size:
+		return {}
+	var points: Array = decode(data)
+	if points.is_empty() or not points[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+		return {}
+	var vertices: PackedVector3Array = points[Mesh.ARRAY_VERTEX]
+	var skin: PackedByteArray = given.duplicate()
+	var given_boxes: Array = data.get("bone_aabbs", [])
+	var boxes: Array = given_boxes.duplicate()
+	for j: int in range(count):
+		for k: int in range(per):
+			var bone: int = bones[j * per + k]
+			var weight: float = weights[j * per + k]
+			skin.encode_u16(j * skin_size + offsets[Mesh.ARRAY_BONES] + k * 2, bone)
+			skin.encode_u16(j * skin_size + offsets[Mesh.ARRAY_WEIGHTS] + k * 2, int(clampf(weight * 65535.0, 0.0, 65535.0)))
+			if weight <= 0.0 or bone >= boxes.size():
+				continue
+			var box: AABB = boxes[bone]
+			boxes[bone] = AABB(vertices[j], Vector3.ZERO) if box.size.x < 0.0 else box.expand(vertices[j])
+	var result: Dictionary = data.duplicate()
+	result["skin_data"] = skin
+	result["bone_aabbs"] = boxes
+	return result
+
 ## The arrays a renderer gives back (surface_get_arrays()) for a surface made with add_surface_from_arrays(`arrays`)
 ## and no compression flags: RenderingServer::_surface_set_data() (4.7.2) then _get_array_from_surface(), on the CPU, bit
 ## for bit. Vertices, UVs and indices come back as given; normals and tangents pass through their 16-bit octahedral

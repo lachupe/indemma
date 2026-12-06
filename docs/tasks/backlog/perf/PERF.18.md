@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: ["FEAT.346"]
-owner: "unassigned"
+owner: "Release train"
 stage: "gate"
 branch: "fix/821-start-round1"
 ---
@@ -30,6 +30,9 @@ first met after the start that the record only learns for the next run. Then clo
 the load test tour (PERF yardstick, PERF.1) before and after, on the ThinkPad and on arch; the numbers in this ticket; quick gate.
 
 ## Decisions and evidence
+
+Assigned 2026-12-06 to Release train, with a Fable advisory review before implementation and after. The user, 2026-12-06 (verbatim): "I want the following tickets to be tackled: perf 14, perf 11, perf 3, perf 10, perf 2, and in the end perf 50 / release train should take: perf 18 perf 24 / bake reshaping takes: perf 15, perf 38 and perf 37 / Do a fable advisory review before implementation and after"
+
 
 storage/perf/laptop-7fps-2026-11-20/NOTES.md step 4; FIX.572/573 (the land's variants).
 Filed from the performance draft of 2026-11-21 (the user's list, in the user's order, and the additions); to refine, with a
@@ -60,3 +63,15 @@ warm caches: worst 1.0 s. docs/perf/godot-features-study-2026-11-27.md section 3
 
 Part of PERF.50 (one frame budget, a long-frame breaker, a ratchet); the C++ client engine is on hold, so this is the route. Priority raised to P1. 
 The user, 2026-12-04 ~19:50: "About the C++ engine, lets no push this right now. Points: * transcript stays an issue * keybinds are ugly * networking is in c++ already, client directly should not have any issues, i guess? * engine in C++ will requre a rewrite in case we manage to go web, right? webassembly wont work, right? So, we got to focus on frame time, async processing and similar things. Frame time may be high, but blocked frame time must be below 15ms or so. If we will not manage to get that - then we need C++ engine etc. Write everything down in tickets (update PERF tickets), align with laptop and second agent on arch. Push for stabilization, but we shall place this topic higher on priority list." Earlier: "Player keypresses MUST be processed instantly."
+
+### 2026-12-05: the profile editor's figures (PERF.52)
+
+The figure previews draw at MSAA 4x in their own worlds, a sample count the warm-up's view never draws at, so warmed
+kinds compile again there (18 pipelines over 59 bodies against 8 without MSAA, worst frame 59 ms against 35 ms); cold,
+the first body's frame is about a second. Numbers and the proposed fix: PERF.52, "Later findings (2026-12-05)".
+
+### Slice 2026-12-05 (perf/warm-figures-1205, PERF.52)
+
+The figure previews' share: FigureStage (no MSAA, a figure shown once its pipelines are through) and CompileWait (the
+warm-up's "compiled" rule, one owner) landed with PERF.52; Medieval_Woman's kind added to the held set; a check that
+every player body's kinds are held. The tour's "no pipeline after the start" is not measured here: PERF.18 stays open.

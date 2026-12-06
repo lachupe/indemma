@@ -77,7 +77,7 @@ RUN_KNOBS = manifest.RUN_KNOBS + ("PYTHONHASHSEED",)
 GODOT_STEPS = tuple(manifest.GODOT_CODE)                           # settle, census, ledges, edges
 GODOT_CODE_NAMES = {"code:" + step for step in GODOT_STEPS}      # a change of these alone is judged by a probe, not a bake
 STORY_THROUGH = "fine_field"         # the story passes bake read..fine_field (world_bake.py --story-passes: they stop after it)
-NO_STORY = ("arg:ledges", "arg:ways")            # read only by stage 2, which bakes from a snapshot without story passes
+NO_STORY = ("arg:ledges", "arg:ways", "arg:edge_land")            # read only by stage 2, which bakes from a snapshot without story passes
 
 
 def count_from(name, tag):

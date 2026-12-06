@@ -22,13 +22,13 @@
 			"res://src/runtime/rooms/room_sides.gd": 2
 		},
 		"static_var": {
+			"res://bake/edges/land_ask.gd": 3,
 			"res://bake/rooms/place_people.gd": 5,
 			"res://src/runtime/rooms/land_holes.gd": 1,
 			"res://src/shared/core/prof.gd": 3,
-			"res://bake/ways/way_records.gd": 1,
 			"res://bake/edges/kit_face.gd": 1,
 			"res://bake/edges/way_opening.gd": 1,
-			"res://bake/ways/way_rules.gd": 2,
+			"res://bake/ways/way_rules.gd": 3,
 			"res://src/runtime/rooms/side_dressing.gd": 2,
 			"res://src/runtime/core/gpu_readback.gd": 2,
 			"res://src/runtime/bodies/nameplate.gd": 1,
@@ -39,7 +39,6 @@
 			"res://src/shared/map/world_pack.gd": 2,
 			"res://src/runtime/core/script_keeper.gd": 1,
 			"res://bake/layout/layout_pipeline.gd": 2,
-			"res://bake/rooms/room_sky.gd": 1,
 			"res://src/shared/core/build_clock.gd": 5,
 			"res://src/runtime/render/full_textures.gd": 2,
 			"res://src/runtime/render/material_library.gd": 1,
@@ -124,6 +123,7 @@
 		"placements_meta": {},
 		"material_new": {
 			"res://tools/gpu_sync_probe.gd": 1,
+			"res://src/runtime/world/fx_show.gd": 1,
 			"res://tools/land_compile_probe.gd": 1,
 			"res://src/runtime/world/land_bake.gd": 3,
 			"res://src/runtime/world/water_reaches.gd": 1,
@@ -256,7 +256,6 @@
 			"res://src/shared/map/feature_layer.gd": 1,
 			"res://src/shared/map/overlay_io.gd": 3,
 			"res://src/shared/map/overlay_provenance.gd": 1,
-			"res://bake/ways/way_records.gd": 1,
 			"res://src/runtime/rooms/baked_edges.gd": 1
 		},
 		"json_write": {
@@ -292,7 +291,7 @@
 			"res://tools/edit/ops_occupancy.gd": 4,
 			"res://tools/edit/ops_portals.gd": 2,
 			"res://tools/edit/ops_where.gd": 7,
-			"res://bake/ground/ground_height.gd": 9,
+			"res://src/shared/map/height/ground_height.gd": 9,
 			"res://src/runtime/ground/ground_takeup.gd": 11,
 			"res://src/runtime/hud/inventory.gd": 5,
 			"res://bake/layout/space_rules_map.gd": 14,
@@ -610,6 +609,7 @@
 			"res://bake/rooms/room_props.gd": "Not a space: a prop's record and the `side` of the room it stands by."
 		},
 		"material_new": {
+			"res://src/runtime/world/fx_show.gd": "One ShaderMaterial per piece of a pooled spell effect (FEAT.520; the user, 2026-12-05: 'Allow, with reason'): its colour, strength and shape uniforms change every frame, which MaterialLibrary forbids, and per-instance uniforms were ruled out for Compatibility. Made once per show of FxPlayer's pool, never per hit: at most 12 shows (the Forward+ budget) of five pieces each, as CastRing and FireView make theirs.",
 			"res://tools/land_compile_probe.gd": "The land shader's variants compiled one at a time from hand-built code (a variant's define, a bisect's switches, a trivial control) to time the driver's compile (FIX.572): no library material carries such code.",
 			"res://src/runtime/world/land_bake.gd": "The land bake's three pass materials (the laptop's frame cost, 2026-10-23): each a copy of ring 0's, refreshed from it before every chunk with its own bake_pass, which MaterialLibrary.shaded() forbids; and the two variants' own materials, for the start's warm-up (warm_materials()) and for their hidden pieces while they compile (warm_step()).",
 			"res://src/runtime/world/water_reaches.gd": "The reaches' water sheet (bake/water_bake.py, 2026-10-18): one material, bound to the world surface (box, heights, origin) per window as the land's rings are, which MaterialLibrary.shaded() forbids.",
@@ -622,11 +622,11 @@
 		},
 		"static_var": {
 			"res://src/runtime/rooms/land_holes.gd": "The marks' version (ADR 0247, FIX.879): a counter bumped on the main thread whenever a room view's way-down mark is set or dropped (mark(), forget()), so the land (WorldTerrain, the one owner of its cuts) gathers the window's marks again only then; the marks themselves live on the views (meta), the counter only says they changed. Main thread only, never reset.",
+			"res://bake/edges/land_ask.gd": "The edge bake's land questions (FEAT edges without land): set by bake/steps/bake_edges.gd alone (asking(), stop()) before it builds the edge table, so the side rules deep in MapPresentation and SideWater record which land facts they read instead of reading the land; the game never sets it and its calls fall through to the land. One process, one thread (the edge step), reset by stop(). Goes with the edge step's Python rewrite.",
 			"res://bake/rooms/place_people.gd": "The people step's record (data/world/people.json or --people, facts.json place.people) read once a process, and its index by map id of one catalogue, built once per catalogue: PlacePeople is asked by MapOverlay.resolve() on any thread with no context to carry it; written behind the file's own Mutex (_lock), then only read; a test's own record (use_record()) until reset().",
-			"res://bake/ways/way_records.gd": "The rules' mode (FIX.795): set once a process by a bake step before it lays the map out (BakeLoad.load(), bake_ways.gd; the layout places the ways while the catalogue is made, so no catalogue exists to carry it yet), read after; the game never sets it and reads the way records.",
 			"res://bake/edges/kit_face.gd": "The lock round the one memo of side_record() (FIX.793 r8a): an edge made live (no baked facts) is annotated once per edge object and its facts kept on that object (EdgeWay.kit_facts); room builds on worker threads may ask for one edge at once, so the read and the write of the memo go behind this Mutex. Holds no state of its own.",
 			"res://bake/edges/way_opening.gd": "The measured doorway openings (data/doorway_openings.json, made by tools/doorway_openings.py; FIX.922): read once a process on first use and only read after; the one table the opening of a doorway piece is looked up in, for the bake and the game alike.",
-			"res://bake/ways/way_rules.gd": "The cave shell's rooms (shell_rooms, shell_given) bake_ways.gd reads from --shell-rooms: set once, on the main thread, before the map is laid out, read after; only the way bake sets them (FIX.795).",
+			"res://bake/ways/way_rules.gd": "The cave shell's rooms (shell_rooms, shell_given) bake_ways.gd reads from --shell-rooms: set once, on the main thread, before the map is laid out, read after; only the way bake sets them (FIX.795). And the rules' mode (_rules, FIX.795): set once a process by a bake step before it lays the map out (BakeLoad.load(), bake_ways.gd), read after; the game never sets it and reads the way records.",
 			"res://src/shared/core/prof.gd": "Whether Tracy profiling is on (INDEMMA_TRACY) and its MumeTracy object: decided once a process, on the first call from any thread, behind the file's own Mutex (_lock); after that only read. Never reset: the environment does not change within a process.",
 			"res://src/runtime/rooms/side_dressing.gd": "The cover as the room being dressed sees it (_edge) and the kinds its spill stood (_spill_kinds), set by begin() and cleared by end() inside TerrainDressing.build_details(), read by add() and DialRanks.extras() on the main thread alone, like _dressing_room (FEAT.306).",
 			"res://src/runtime/bodies/label_kinds.gd": "The one live state of the words over the world (settings per kind and the frame the camera sent: third person, the figure, each kind's reach), FEAT.316: read by every SteadyLabel, Nameplate and the ground items' row each frame, written by the Settings menu and DialFollow.follow() on the main thread (with FEAT.299 the held size rule for the frame and the crowding's per-word shares, both replaced every frame); the words hold no context to hand it in; the frame is replaced every frame, the settings by the menu or the settings file.",
@@ -688,7 +688,6 @@
 			"res://src/runtime/ground/tuft_shader.gd": "Shared scene resources are the main thread's (architecture rule 6): the tuft shader and whether it was tried, made on first use.",
 			"res://bake/ground/water_flow.gd": "The water flows worked out per map (WaterFlow), behind its own lock (_lock): the loader's and the main thread's readers both fill it.",
 			"res://src/runtime/bodies/weapon_props.gd": "data/weapons.json read once (and whether it was), the weapon meshes by shape and colour, the models by path and the paths that failed to load; shared by every figure, filled on the main thread.",
-			"res://bake/rooms/room_sky.gd": "A count of forget_pockets() calls, written by the main thread alone (MapBuildings.configure(), which cannot name a map without editing a SpaceRules.SOURCES file); each map's sky slots live on the catalogue (MapCatalogue.derived_*) and forget their pockets when asked under another count.",
 			"res://bake/ways/room_ways.gd": "The ways' rules (read from data once by load_rules() on the main thread via warm(), read only after), their RegExes, and `enabled`, the switch that builds ways by kind (set by tests and tools). The per-map ways are MapCatalogue's (ARCH.27).",
 			"res://src/shared/map/word_lists.gd": "WordLists' one table of RegExes (ARCH.25, 2026-10-30), read from data/vocab/room_words.json and compiled at class load by a static initializer: no thread makes one while another reads it, plus _made, the one locked cache of WordLists.compiled() for patterns that are not keys (ARCH.25 tail); so the callers' lazy `if _x == null:` caches (room_facts, map_presentation, rock_mass, smial, ground_edges) are gone.",
 			"res://bake/rooms/place_floor.gd": "LAND_NAMES' words compiled once at class load, as the RegEx list build() reads for each catalogue (ARCH.25): a table made from a const dictionary, not a word list of its own.",
@@ -728,7 +727,6 @@
 			"res://src/shared/map/feature_layer.gd": "A feature layer file (gz) of the bake or the hand.",
 			"res://src/shared/map/overlay_io.gd": "A layer file's text and its own patched text read back; a key of the layer's own lines.",
 			"res://src/shared/map/overlay_provenance.gd": "An object cut out of a layer file's own text.",
-			"res://bake/ways/way_records.gd": "The bake's way records (gz).",
 			"res://src/runtime/rooms/baked_edges.gd": "The bake's edges.json.gz."
 		},
 		"upward_edge": {

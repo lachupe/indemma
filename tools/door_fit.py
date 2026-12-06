@@ -171,3 +171,30 @@ def misfits(rows, edges):
         if why:
             out[key] = why
     return out
+
+
+def crossed(rows, ways, head, rec):
+    import numpy as np
+    from bake import side_pieces_file
+    at = side_pieces_file.placed(head, rec)
+    keys = head["edges"]
+    closes = (rec["role"] & 0x80) != 0
+    out = {}
+    for key, row in rows.items():
+        if not leaf_row(row) or str(row.get("drawer", "way_object")) != "way_object":
+            continue
+        depth = max([float((f.get("window") or {}).get("depth", 0.0)) for f in (row.get("faces") or {}).values()] or [0.0]) / 2.0
+        for frame, (storey, _deck), w, lets in ways.get(key, ()):
+            pick = closes & (at["frame"] == frame) & (at["storey"] == storey)
+            if lets:
+                pick &= ~np.isin(rec["edge"], [i for i, k in enumerate(keys) if k in lets])
+            idx = np.nonzero(pick)[0]
+            if not len(idx):
+                continue
+            dx, dy = at["x"][idx] - w["cx"], at["y"][idx] - w["cy"]
+            through = dx * w["ax"] + dy * w["ay"]
+            along = -dx * w["ay"] + dy * w["ax"]
+            inside = (np.abs(through) < depth) & (np.abs(along) < w["hw"])
+            if inside.any():
+                out[key] = out.get(key, 0) + int(inside.sum())
+    return out
