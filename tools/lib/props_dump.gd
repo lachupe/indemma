@@ -16,7 +16,7 @@ static func run(tree: SceneTree) -> void:
 	var map_path: String = HeadlessWorld.argument("map")
 	var out: String = HeadlessWorld.argument("out")
 	var rooms_file: String = HeadlessWorld.argument("rooms")
-	if map_path.is_empty() or out.is_empty() or not FileAccess.file_exists(map_path):
+	if map_path.is_empty() or out.is_empty() or not MapSeed.is_seed(map_path):
 		push_error("bake_props.gd --dump needs --map=<MMapper XML> --out=<file> [--rooms=<json list of ids>]")
 		tree.quit(1)
 		return

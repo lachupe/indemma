@@ -1,0 +1,2720 @@
+room mume:1184793
+id 60177
+name Mouth of a Mountain Pass
+fingerprint 7c4d059a393e
+area Dunland
+align NEUTRAL
+light LIT
+portable PORTABLE
+sundeath SUNDEATH
+terrain MOUNTAINS
+coord 354 -186 0
+exit north
+  doorname ancientslab
+  to 13531
+  doorflag DELAYED
+  exitflag DOOR
+exit east
+  to 60178
+exit up
+  to 120221
+  exitflag CLIMB
+description
+|This is an entrance to a narrow crooked path that provides passage between the
+|steep inclines of the Misty Mountains. Scars can be seen along the walls of the
+|passage, where the rock was painfully chiselled away. The pass appears to be
+|ageless, cut from solid granite and shielded from environmental weathering by
+|the towering mountains. However, crusty remains of tools and shifts in the
+|mountain itself indicate the passage is hundreds if not thousands of years old.
+|
+contents
+|The corpse of a hungry warg is lying here.
+|
+
+room mume:9446370
+id 60178
+name Mountain Pass
+fingerprint 51a8b207ea95
+area Dunland
+align NEUTRAL
+light LIT
+portable PORTABLE
+sundeath SUNDEATH
+terrain MOUNTAINS
+coord 355 -186 0
+exit south
+  to 60179
+  exitflag ROAD
+exit east
+  to 60807
+  exitflag FALL
+exit west
+  to 60177
+description
+|Embedded deep into the granite mountain, the pass continues both west and south.
+|A sheer cliff lies to the east while to the north the mountain wall blocks the
+|scenery and access to the valley floor. While much effort and care went into
+|construction of the passage, how it came to be is indeterminable.
+|
+
+room mume:2467937
+id 60179
+name Mountain Pass
+fingerprint 58389b3f83c3
+area Dunland
+align NEUTRAL
+light LIT
+portable PORTABLE
+terrain MOUNTAINS
+coord 355 -187 0
+exit north
+  to 60178
+  exitflag ROAD
+exit east
+  to 60180
+  exitflag ROAD
+description
+|This pass, on the fringes of the Misty Mountains, is narrow and crooked. To the
+|east, both north and south, the mountains continue, blocking much of your
+|vision, while to the southwest the region where the mountains turn to plains is
+|visible. The pass itself is embedded deep into the rock for each step was
+|painfully chiselled into the rough terrain. While the exact age of the pass is
+|unknown, it appears to predate the flight of people, now known as Dunlendings,
+|who chose to settle the area now known as Bree.
+|
+
+room mume:5733075
+id 60180
+name Mountain Pass
+fingerprint dfc0270b6162
+area Dunland
+align NEUTRAL
+light LIT
+portable PORTABLE
+terrain MOUNTAINS
+coord 356 -187 0
+exit north
+  to 60807
+  exitflag CLIMB
+  exitflag FALL
+exit east
+  to 60181
+  exitflag ROAD
+exit west
+  to 60179
+  exitflag ROAD
+description
+|Cut deep into the granite rock, the narrow passage winds its way through the
+|Misty Mountains. All around the mountains loom above blocking much of your
+|vision of the surrounding terrain. To the east the pass approaches a large
+|crater while to the west the pass continues as it winds through the mountains
+|and later to the base of an ancient forest.
+|
+
+room mume:4742815
+id 60181
+name Craggy Crater
+fingerprint 2efdd42f7b15
+area Dunland
+align NEUTRAL
+light LIT
+portable PORTABLE
+terrain MOUNTAINS
+coord 357 -187 0
+exit east
+  to 60808
+  exitflag CLIMB
+  exitflag FALL
+exit west
+  to 60180
+  exitflag ROAD
+exit down
+  to 60182
+description
+|Some thirty feet deep, the crater is largely formed of granite sprinkled with a
+|few glistening pieces of silicate. While the exact origin of the crater can not
+|be determined, it was clearly created by an internal force pushing out towards
+|the surface. Yet the granite rock contains little evidence of being exposed to
+|extreme heat, indicating that the crater was not caused by volcanic activity.
+|The bottom of the crater contains a large lake which appears to absorb all light
+|giving it a silky black appearance.
+|
+contents
+|A brown donkey watches the surroundings, perhaps looking for a chance to graze.
+|A brown donkey watches the surroundings, perhaps looking for a chance to graze.
+|A beautiful and docile horse is standing here.
+|
+
+room mume:5115165
+id 60182
+name A Dark Lake
+fingerprint 288d7a782623
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain WATER
+coord 357 -188 0
+exit up
+  to 60181
+exit down
+  to 60183
+description
+|The lake is very dark, almost like a black pearl. While the surface is very
+|still, a slight undertow can be felt. A small ripple here and there gives an
+|impression of something swimming across these dark waters.
+|
+
+room mume:16444863
+id 60183
+name Underwater Cavern
+fingerprint 9ab4868f17cf
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain UNDERWATER
+coord 357 -189 0
+exit south
+  to 60184
+exit east
+  to 61020
+exit west
+  to 61019
+exit up
+  to 60182
+description
+|You have entered a large underwater cavern. A strong current flows over the
+|muddy bottom towards the east causing the water to turn a murky brown which
+|makes it difficult to see your surroundings.
+|
+
+room mume:11393350
+id 60184
+name Underwater Cavern
+fingerprint d280d35b18bd
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain UNDERWATER
+coord 357 -190 0
+exit north
+  to 60183
+exit east
+  to 61021
+  exitflag FLOW
+exit west
+  to 60185
+description
+|This chamber is narrower towards the east but begins to widen towards the north
+|and west. The walls are very smooth, almost unnaturally smooth. The chamber is
+|completely empty and the floor is hard rock. There is a very strong current
+|towards the east.
+|
+
+room mume:2864603
+id 60185
+name Underwater Cavern
+fingerprint 23cbebadea87
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain UNDERWATER
+coord 356 -190 0
+exit east
+  to 60184
+exit west
+  doorname crack
+  to 60186
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|This is a very large submerged cavern with a low ragged roof. While there is an
+|obvious exit towards the east, a faint westerly current can be felt. There are
+|many small rocks scattered across the uneven floor of the cavern.
+|
+
+room mume:9805699
+id 60186
+name Underwater Cavern
+fingerprint 39cb9f36129d
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain UNDERWATER
+coord 355 -190 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 60185
+  doorflag HIDDEN
+  exitflag DOOR
+exit west
+  doorname algae
+  to 60189
+  doorflag HIDDEN
+  exitflag DOOR
+exit up
+  to 60187
+description
+|You have reached what appears to be the eastern end of the underwater cavern, as
+|there is no obvious way to continue onwards. There is a slight current dragging
+|you towards the east. Luckily, the ceiling has caved in, allowing you to reach
+|the surface above you.
+|
+contents
+|A long slender eel glides along the water, its body coiled to strike.
+|
+
+room mume:14302025
+id 60187
+name Underground Lake
+fingerprint 36a3d6977d05
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain WATER
+coord 355 -189 0
+exit west
+  to 60188
+exit down
+  to 60186
+description
+|You have reached the surface of a smallish lake. Looking around, it is obvious
+|that this chamber was not created by natural forces. Extensive power must have
+|been expanded in the chamber's creation for the walls are too well rounded and
+|the chamber too secluded to have been formed by nature. Yet, clearly, no
+|humanoid life could have wielded the power needed to carve this chamber out of
+|the solid granite rock which forms the Misty Mountains. To the west a small
+|corridor lies beyond the lake's boundary.
+|
+
+room mume:9138563
+id 60188
+name Short Corridor
+fingerprint a5969ca0b2b5
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain TUNNEL
+coord 354 -189 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 60187
+exit west
+  to 60190
+  exitflag DOOR
+  exitflag ROAD
+description
+|This simple corridor, some four feet long and eight feet high, is carved out of
+|solid granite. The walls of the corridor are featureless, smooth as silk and
+|cold to the touch. The only distinctive feature of this corridor is the solid
+|granite door at the western end.
+|
+
+room mume:10535814
+id 60189
+name Underwater Cavern
+fingerprint 727158fb01cc
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain UNDERWATER
+coord 354 -190 0
+loadflag KEY
+exit east
+  to 60186
+  exitflag DOOR
+description
+|The cavern comes to a quick end forming a small snug chamber. The water is dead
+|still and the bottom is littered with rocks. On the sides, a very faint
+|engraving can be seen.
+|
+contents
+|Some small rocks have been piled into a mound here.
+|
+
+room mume:15398628
+id 60190
+name Top of the Chasm
+fingerprint 29fdd529c6d1
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 353 -189 0
+mobflag AGGRESSIVE_MOB
+exit south
+  to 60809
+  exitflag FALL
+exit east
+  to 60188
+  doorflag HIDDEN
+  exitflag DOOR
+  exitflag ROAD
+exit west
+  to 60191
+  exitflag ROAD
+description
+|You find yourself in a vast underground cavern at the top of an immense chasm;
+|an eerie glow makes the ceiling of the cavern visible. The chasm is no less than
+|two hundred yards deep. Looking across the abyss, you can see a trail embedded
+|in solid stone which seems to slowly wind down towards the bottom. It is not
+|obvious if the chasm was formed within the mountain or if the mountain was
+|formed over the chasm. In either case, the chasm appears as old as the mountain
+|itself.
+|
+contents
+|Staub the Dwarf (SS), wielding an engraved broadsword, is standing here
+|(glowing).
+|Maaskantje the Half-Elf (MK), wielding a sharp thorn, is standing here.
+|A small spirit floats around here, with despair in its eyes.
+|
+
+room mume:3784832
+id 60191
+name Pathway
+fingerprint 243814d44829
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 352 -189 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 60190
+  exitflag ROAD
+exit west
+  to 60192
+  exitflag ROAD
+description
+|You find yourself on a small pathway that seems to lead into the bowels of the
+|Misty Mountains. While the path was originally chiselled into the granite floor,
+|over time, a millennium or more, it has slowly sunken forming a natural contour
+|in the rock.
+|
+
+room mume:14852205
+id 60192
+name Pathway
+fingerprint 4ef7255979c7
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 351 -189 0
+mobflag AGGRESSIVE_MOB
+exit south
+  to 60196
+  exitflag ROAD
+exit east
+  to 60191
+  exitflag ROAD
+exit west
+  to 60193
+description
+|The path, set deep into the granite rock which forms the Misty Mountains, curves
+|to the south, but a deep and narrow chasm makes it unwise to continue in that
+|direction. The northern wall of the cavern rises some twenty yards before
+|forming a ceiling above you. To the east, beyond a granite door, there is a dark
+|lake and to the west the entrance of a small natural cavern can be seen.
+|Scattered about to the side of the path there are several rocks of various
+|sizes.
+|
+note
+|toss web
+|
+
+room mume:1605287
+id 60193
+name Entrance to a Small Cavern
+fingerprint 02a4b429343e
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain TUNNEL
+coord 350 -189 0
+exit south
+  to 60194
+exit east
+  to 60192
+description
+|The entrance into this cavern is from the east. Here, the rocky ceiling is very
+|low and damp, inhibiting your movements. While the air is very stale, some algae
+|have managed to grow on the far wall. The cavern continues to the south.
+|
+
+room mume:3410657
+id 60194
+name Small Cavern
+fingerprint 4057fe701e9d
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain CAVERN
+coord 350 -190 0
+exit north
+  to 60193
+exit west
+  to 60195
+description
+|The chamber here is very low and damp. Water drips from the ceiling and runs
+|across your face and into your eyes, making it difficult to see. A strong foetid
+|smell of decaying flesh and decomposing matter comes from the west riding an
+|outward air current.
+|
+contents
+|Miltar, wielding the silvery broadsword, is standing here.
+|Ljon the Man, wielding a double edged eket, is standing here.
+|Cormax the Dwarf is standing here.
+|Dyrnhild the Woman, wielding an engraved broadsword, is standing here.
+|
+
+room mume:13078703
+id 60195
+name Back Chamber
+fingerprint 45f13652ab27
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain CAVERN
+coord 349 -190 0
+loadflag TREASURE
+mobflag ELITE_MOB
+exit east
+  to 60194
+description
+|At the back of the small chamber, the cavern opens up somewhat allowing a bit
+|more room for movement. The only exit is the one you came through. On the floor
+|of the cavern there are many bones, most of which have either petrified or
+|started to turn to dust, and the dry husk of a strange wormlike creature.
+|
+contents
+|A web has been spun across the corner of the room.
+|A huge, poisonous spider is here.
+|A huge, poisonous spider is here.
+|A huge, poisonous spider is here.
+|A huge, poisonous spider is here.
+|A huge, poisonous tarantula extends her legs to you.
+|
+
+room mume:3809669
+id 60196
+name Start of the Chasm Trail
+fingerprint 276778a4d368
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 351 -191 0
+loadflag ATTENTION
+mobflag ELITE_MOB
+exit north
+  to 60192
+  exitflag ROAD
+  exitflag FALL
+exit south
+  to 60197
+  exitflag ROAD
+description
+|The trail that leads towards the bottom of the chasm has been moulded into solid
+|granite. A dim light seems to luminesce from below, making much of the winding
+|trail faintly visible, though sections of the trail remain hidden in the
+|shadows. There is an eerie feeling as shadows criss-cross the path and
+|blood-chilling howls echo across the walls. The bottom of the chasm is visible
+|to the east, and seems to be the source of the light. The trail continues to the
+|south. To the north a breach in the path is visible.
+|
+contents
+|A small campfire burns here, its low flames giving off only a little light.
+|Clinging to some rocks, a web spans the chasm.
+|Tollin the Dwarf (T), wielding a blackened dwarven axe, is resting here.
+|Norbert the Dwarf (NN), wielding an engraved broadsword, is resting here.
+|Budach the Half-Elf (BB), wielding a ceremonial dagger, is sleeping here.
+|
+
+room mume:529713
+id 60197
+name Chasm Trail
+fingerprint 0e18887031c8
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 351 -192 0
+mobflag ELITE_MOB
+exit north
+  to 60196
+  exitflag ROAD
+exit east
+  to 60814
+  exitflag SPECIAL
+  exitflag FALL
+exit west
+  to 60198
+  exitflag ROAD
+description
+|The trail bends sharply from north to west, avoiding the chasm to the east and
+|south. Whereas to the south, where the trail turns from west to north, a barrier
+|of solid granite blocks the view of the chasm, to the east the bottom of the
+|chasm can be seen as well as the trail winding unto itself. Across the chasm and
+|beyond the winding trail, the opening of a large cavern is barely discernible in
+|the low light. To the west, beyond an overhang, a much smaller opening can be
+|seen.
+|
+contents
+|A tormented spirit engulfed in grief and despair advances.
+|A tormented spirit engulfed in grief and despair advances.
+|A tormented spirit engulfed in grief and despair advances.
+|A tormented spirit engulfed in grief and despair advances.
+|
+
+room mume:9664924
+id 60198
+name Under an Overhang
+fingerprint 6db63119e9ab
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 350 -192 0
+mobflag ELITE_MOB
+exit south
+  to 60199
+  exitflag ROAD
+exit east
+  to 60197
+  exitflag ROAD
+description
+|This portion of the trail is dug into the western wall of the mountain as it
+|winds around the chasm. From here, the chasm and much of the path are hidden by
+|the overhang, but to the south an entrance to a cavern can be seen in the
+|shadows.
+|
+
+room mume:9129782
+id 60199
+name Chasm Trail
+fingerprint fa91dfa8f09a
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 350 -193 0
+mobflag ELITE_MOB
+exit north
+  to 60198
+  exitflag ROAD
+exit south
+  to 60815
+  exitflag ROAD
+exit east
+  to 60814
+  exitflag FALL
+exit west
+  to 60200
+description
+|Here, the path runs along the western edge of the chasm, forming a passage deep
+|inside the Misty Mountains. Even in darkness, shadows appear to whip across the
+|floor of the trail. To the west, a narrow opening in the granite wall appears to
+|beckon for exploration.
+|
+
+room mume:11448917
+id 60200
+name Cavern Opening
+fingerprint 81f0993114af
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain CAVERN
+coord 348 -193 0
+exit north
+  to 60810
+exit south
+  to 60203
+exit east
+  to 60199
+exit west
+  to 60201
+description
+|The cavern is damp and gloomy, mostly hidden from the light that emanates from
+|the chasm to the east. Crouched in the narrow opening of the cavern one can
+|either return to the chasm trail which lies east or head into the cavern by
+|going north, south or west.
+|
+
+room mume:10944733
+id 60201
+name Cavern
+fingerprint ce726bb1744b
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain CAVERN
+coord 347 -193 0
+exit east
+  to 60200
+exit west
+  to 60202
+description
+|This section of the cavern is much wider than the section to the east where the
+|entrance lies. The walls are jagged, indicating that their formation was due to
+|a natural process, possibly an earthquake. If this cavern was indeed created by
+|an earthquake, then it is not clear why it did not extend to the surface. In
+|stark contrast to the walls, the roof and floor of the cavern are smooth and
+|level. The cavern extends to the west where it narrows.
+|
+
+room mume:5335164
+id 60202
+name Cavern
+fingerprint 76347260a561
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain CAVERN
+coord 346 -193 0
+exit east
+  to 60201
+exit west
+  doorname mossdoor
+  to 60320
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|Deep inside the cavern, you are fully isolated from the outside environment. The
+|chamber is somewhat warm, sheltered from the cold which surrounds the chasm
+|trail. Although natural light has never reached this cavern, a soft glow comes
+|from the western wall.
+|
+
+room mume:4016555
+id 60203
+name Cavern
+fingerprint 9183ea4423fe
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain CAVERN
+coord 348 -194 0
+exit north
+  to 60200
+exit east
+  to 60204
+exit west
+  to 60811
+description
+|The air here is a bit cooler than to the north and as the water trickles in from
+|the north it begins to freeze, making the floor very slippery. A cool breeze
+|wafts in from the west. In the eastern corner one can see a small spider-web.
+|
+
+room mume:5378584
+id 60204
+name Cavern
+fingerprint 083aa5f7e715
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain CAVERN
+coord 349 -194 0
+exit west
+  to 60203
+exit down
+  to 60205
+  exitflag CLIMB
+description
+|A cold breeze blows in from the west making anyone who enters this cavern shiver
+|uncontrollably. This section of the cavern is very narrow and slick. The walls
+|are jagged, and could easily scrape off a few layers of skin should someone rub
+|against them. It appears that an earthquake sometime in the distant past had
+|sealed the passage to the west and opened a passage to the lower chambers.
+|
+
+room mume:9533089
+id 60205
+name Tight Cavern Pit
+fingerprint 32984ff01484
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain CAVERN
+coord 349 -195 0
+exit up
+  to 60204
+  exitflag CLIMB
+exit down
+  doorname slab
+  to 60206
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|You find yourself in a tight pit, its walls coated with ice from the water that
+|once trickled down. While it is possible to climb up, it will take a great deal
+|of effort. The floor is littered with rubble and bodies of those who were unable
+|to escape this pit.
+|
+contents
+|A huge, poisonous spider is here.
+|A huge, poisonous spider is here.
+|
+
+room mume:4226750
+id 60206
+name Rounded Tunnel
+fingerprint fb13c47beefc
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain TUNNEL
+coord 349 -200 0
+exit east
+  to 60830
+description
+|The floor, covered by ice which was left when the subterranean river vanished,
+|is very slick, making it difficult to move without sliding towards the east,
+|which is the direction of the natural slant of this tunnel. The air here is
+|terribly cold, in spite of a less chilling breeze coming from a conduit above.
+|The husk of a worm-like creature is visible here.
+|
+contents
+|Radikas the Dwarf (RR), wielding a blackened dwarven axe, is standing here.
+|
+
+room mume:14417797
+id 60207
+name Opening in Rounded Tunnel
+fingerprint 490c2e3de625
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain TUNNEL
+coord 351 -200 0
+exit north
+  to 60833
+exit south
+  to 60851
+exit west
+  to 60830
+  exitflag CLIMB
+description
+|The smooth tunnel makes a bend here, where the river followed a vein of softer
+|rocks towards the south. The floor of the tunnel is made slippery by a thin
+|pellicle of ice. A chilling murmur comes out of a large opening in the north
+|wall along with an ice-cold draught. Dry husks of strange worm-like creatures
+|litter the floor.
+|
+contents
+|A white worm-like creature crawls forward in its search for food.
+|A grey spider is stalking here, preparing to drain you of life.
+|A huge, poisonous spider is here.
+|A huge, poisonous spider is here.
+|
+
+room mume:9432134
+id 60208
+name Circular Tunnel
+fingerprint cb86fa08fb18
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain TUNNEL
+coord 352 -201 0
+loadflag ATTENTION
+mobflag AGGRESSIVE_MOB
+exit east
+  to 60209
+exit west
+  to 60851
+description
+|In this section of the tunnel, a slow mass of stinking earth flows westwards as
+|it follows the slope of an old river, almost blocking the passage in that
+|direction. The dirty earth, along with a foul dark liquid, oozes from a black
+|hole in the ceiling high above filling the air with its polluted stench of urea.
+|
+contents
+|A giant slug is here, oozing around.
+|
+
+room mume:6734335
+id 60209
+name Circular Tunnel
+fingerprint 99aa9f7c5126
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain TUNNEL
+coord 353 -201 0
+exit east
+  to 60210
+exit west
+  to 60208
+description
+|This rounded tunnel, its walls polished by the water which flowed through it
+|centuries ago, follows a twisted path through the mountain. Now the stream is
+|gone, probably frozen by the incredible cold which inhabits these chambers.
+|
+
+room mume:1919961
+id 60210
+name Small Circular Tunnel
+fingerprint 796ee28615d6
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain TUNNEL
+coord 354 -201 0
+mobflag AGGRESSIVE_MOB
+exit north
+  doorname crack
+  to 60211
+  doorflag HIDDEN
+  exitflag DOOR
+exit west
+  to 60209
+exit up
+  to 60845
+description
+|The tunnel slants downwards to the west where its polished walls still bear the
+|marks of the river which created them years ago. The water, hurling down from an
+|impressive vertical shaft just above your head, created the unclimbable,
+|silky-smooth walls. North of you, a recent seism has caused a vertical crack to
+|open in the rock. Dangling above the crack you can see the remnants of a small
+|spider-web.
+|
+contents
+|A white worm-like creature crawls forward in its search for food.
+|
+
+room mume:8783311
+id 60211
+name In the Crack
+fingerprint ef0baf0718bd
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain TUNNEL
+coord 354 -200 0
+exit south
+  doorname crack
+  to 60210
+  doorflag HIDDEN
+  exitflag DOOR
+exit down
+  to 60212
+description
+|Sliding and ramping, crawling and climbing, you can slowly make your way through
+|the twisted crack, scratching your members at the etched edges. The stones that
+|you touch are warmer than one might expect in these surroundings and are covered
+|by a thin pellicle of gluey salivation. Above you, the fissure is closed by a
+|enormous web, in which the dry remains and bones of humanoids are still fixed.
+|
+
+room mume:8582754
+id 60212
+name In the Crack
+fingerprint fafb69daea17
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain TUNNEL
+coord 360 -202 0
+exit north
+  to 60213
+exit up
+  to 60211
+  exitflag CLIMB
+description
+|The crack is some five to ten yards high and forms a ragged set of teeth where
+|the granite was ripped apart. The hand and foot holds that allow one to drop
+|down into the crack unscathed are just a little too high to allow to climb out.
+|
+
+room mume:4930059
+id 60213
+name A Dislocated Cavern
+fingerprint 9a8a763a4847
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain CAVERN
+coord 360 -201 0
+exit south
+  to 60212
+exit west
+  to 60214
+description
+|Jumping over the rocks, climbing among the boulders, rolling on the screenings,
+|one should be able to slowly make the way through the cavern. Now and then the
+|mountain lets out a gasp and a large stone falls from the ceiling.
+|
+contents
+|The corpse of a great rat is lying here.
+|The corpse of a great rat is lying here.
+|
+
+room mume:14819651
+id 60214
+name A Huge Dislocated Cavern
+fingerprint 24ca86cae071
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain CAVERN
+coord 359 -201 0
+exit east
+  to 60213
+exit west
+  to 60215
+description
+|This had once been a huge cavern with a flat ceiling and a floor polished by
+|running water. Stalactites and stone draperies once hung here, forming
+|impressive white pillars where they met the largest stalagmites. While some of
+|the stalagmites are still discernible, most have been destroyed, crushed by
+|falling granite blocks. The destruction must have occurred many years ago, as
+|new stalagmites have already begun to form.
+|
+contents
+|A huge, hungry-looking rat is here.
+|
+
+room mume:4076730
+id 60215
+name A Dislocated Cavern
+fingerprint 40606fabf831
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain CAVERN
+coord 358 -201 0
+exit south
+  to 60216
+exit east
+  to 60214
+description
+|Before this cavern was ripped apart by a tremor, this was once the junction of
+|an east-west passage with a north-south passage. Falling boulders and crumbling
+|granite now block passage to the north and west. However, one can still move
+|freely to the south and east.
+|
+
+room mume:9211781
+id 60216
+name A Dislocated Cavern
+fingerprint d8eec1bcbc8a
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain CAVERN
+coord 358 -202 0
+exit north
+  to 60215
+exit west
+  to 60217
+exit up
+  to 60218
+  exitflag CLIMB
+description
+|The roof of what was once a large cavern lies partially crumbled on the floor.
+|While the exact events that made the roof crumble are unknown, the condition of
+|the walls indicates that the forces involved must have been tremendous and
+|spontaneous. Broken boulders are piled upon the ground, forcing any traveller
+|through this area to climb again and again while picking the way through the
+|desolation.
+|
+contents
+|A newborn spider is here.
+|A huge, hungry-looking rat is here.
+|
+
+room mume:10541577
+id 60217
+name A Small Dislocated Cave
+fingerprint c96aac95772e
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain CAVERN
+coord 357 -202 0
+loadflag TREASURE
+loadflag KEY
+mobflag AGGRESSIVE_MOB
+exit east
+  to 60216
+description
+|This niche in the cavern has been demolished by an underground tremor causing
+|many rocks and boulders to fall on the floor. The collapse of the ceiling has
+|obstructed the path to the west, as several huge boulders have piled against a
+|natural granite pillar. The smell coming out of the furthest corner indicates
+|that death is never far.
+|
+contents
+|An ancient bracelet made of silvery metal lies gleaming here.
+|
+
+room mume:5174791
+id 60218
+name Chasm Trail
+fingerprint 511cc3a3a728
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 360 -198 0
+loadflag ATTENTION
+mobflag ELITE_MOB
+exit south
+  to 60831
+  exitflag FALL
+exit east
+  to 60235
+  exitflag ROAD
+exit west
+  to 60219
+  exitflag ROAD
+exit down
+  to 60216
+description
+|Here, near the end of the trail, looking south one can discern some dark shadows
+|floating across the floor of the chasm several yards below. An ice-cold current
+|seems to flow out of the shadows, chilling your skin as it penetrates your
+|clothes. A deadly sensation originates from the darkness just west of here. At
+|your feet a wide crevice forms a passage that leads into a crumbling cavern.
+|
+
+room mume:12182505
+id 60219
+name Chasm Trail
+fingerprint d36e5db6f8b9
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 359 -198 0
+loadflag ATTENTION
+mobflag ELITE_MOB
+exit east
+  to 60218
+  exitflag ROAD
+exit down
+  to 60220
+  exitflag ROAD
+description
+|The icy breeze and a chilling murmur paralyze your body, making each movement
+|more difficult. Looking down, you can see the floor of the cavern which is
+|covered by mounds of ice. The ice diffuses what little light is available,
+|creating shadows across the far wall of the cavern. From the corner of your eye,
+|you see silhouette shapes dancing in the shadows where the chasm trail meets the
+|cavern floor.
+|
+
+room mume:8368279
+id 60220
+name Silhouettes on the Trail
+fingerprint 390039749ef2
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 359 -197 0
+loadflag ATTENTION
+mobflag ELITE_MOB
+exit east
+  to 60221
+  exitflag ROAD
+exit up
+  to 60219
+  exitflag ROAD
+description
+|Several humanoid silhouettes appear to be standing here, partially hidden in the
+|shadows. Some are wielding swords and maces, but none are moving. A closer
+|observation reveals that they are packed in a crust of ice. Frozen trolls, orcs,
+|and one emaciated human have all been submerged by an even colder wave of frost
+|and turned into ice. A bright light, diffused and hidden, can be seen glowing
+|beneath the ice.
+|
+contents
+|A small campfire burns here, its low flames giving off only a little light.
+|Norbert the Dwarf (NN), wielding an ornate, steel-shafted warhammer, is resting here.
+|Budach the Half-Elf (BB), wielding a ceremonial dagger, is standing here.
+|Rabb the Dwarf, wielding a great warsword, is resting here.
+|
+
+room mume:9049025
+id 60221
+name Ice Mound
+fingerprint 19673ad07330
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 360 -197 0
+mobflag SUPER_MOB
+exit west
+  to 60220
+  exitflag ROAD
+exit down
+  to 60222
+  exitflag DOOR
+  exitflag SPECIAL
+description
+|The trail comes to a sudden end at a mound of ice. The temperature, well below
+|freezing, eats through the warmest of clothing sending a chill through your
+|bones. No sound can be heard as something much colder and more ancient than the
+|ice in the room seems to sap the warmth of your body.
+|
+contents
+|Unqalome the Great Dark is here, fighting Radikas (RR).
+|Radikas the Dwarf (RR), wielding a blackened dwarven axe, is here, fighting Unqalome the Great Dark.
+|
+
+room mume:1450601
+id 60222
+name Crypt Entrance
+fingerprint 8d391576dacc
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 361 -197 0
+exit east
+  to 60223
+exit up
+  to 60221
+  exitflag DOOR
+  exitflag SPECIAL
+description
+|This is a narrow entrance to an ancient crypt. The black walls glisten as if
+|they were metallic and seem bitterly cold to the touch. This room, as well as
+|the remainder of the crypt, seems untouched by the havoc in the upper chambers,
+|preserved from the flow of ice and natural decay. A frosty mist forms as the
+|cold moist air above meets the bitter coldness of the crypt.
+|
+
+room mume:11455301
+id 60223
+name Archway
+fingerprint f0906a202043
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 362 -197 0
+exit south
+  to 60224
+exit east
+  to 60225
+exit west
+  to 60222
+exit down
+  to 60228
+description
+|A magnificent and finely crafted archway marks the division between the upper
+|and lower chambers. The arches extend some ten feet above you and are composed
+|of solid marble inlaid with gold, emerald and rubies. The sides are perfectly
+|smooth and oriented much like a tuning fork.
+|
+
+room mume:5953123
+id 60224
+name Side Corridor
+fingerprint fca8695260ee
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 362 -198 0
+exit north
+  to 60223
+exit south
+  to 60232
+  exitflag DOOR
+  exitflag SPECIAL
+description
+|You find yourself in a high narrow corridor. The walls, some six feet apart, are
+|masked by an eerie black which extends from the ceiling, some ten feet above to
+|the floor. With the frigid cold an aurora of nothingness forms, masking the
+|innate essence of oneself and causing a sensation of unnatural panic and fear.
+|Whatever constructed these chambers possessed an ancient power, one well beyond
+|that of mortal beings, able to mask and cancel all forms of present day magic.
+|
+
+room mume:12142316
+id 60225
+name Back Corridor
+fingerprint f4dff24d0790
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 363 -197 0
+exit north
+  to 60226
+exit west
+  to 60223
+description
+|The corridor seems endless in the pitch black surroundings, even though a low
+|vibration rattles through the floors. While the walls remain still, the
+|sensation that the corridor has narrowed cannot be mistaken. From here you can
+|go west towards the entrance of the crypt or north.
+|
+
+room mume:12925987
+id 60226
+name Back Corridor
+fingerprint 9e21de1042f7
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 363 -196 0
+exit south
+  to 60225
+exit east
+  to 60227
+  exitflag DOOR
+  exitflag SPECIAL
+description
+|This corridor at the rear of the crypt turns sharply from east-west to north-
+|south forming a crisp corner. An eerie black extends from the floor to the
+|ceiling some ten feet above and masks all movements in the room. A frigid cold
+|seems to emanate from the room to the east sucking out all warmth. Whatever
+|constructed these chambers surely possessed an ancient power well beyond that of
+|mortal beings.
+|
+
+room mume:5988992
+id 60227
+name Backroom
+fingerprint 5eda87c209ad
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 364 -196 0
+loadflag TREASURE
+mobflag SUPER_MOB
+exit west
+  to 60226
+  exitflag DOOR
+  exitflag SPECIAL
+description
+|With your every movement, an invisible hand seems to pass through you stealing
+|the heat from your soul, causing your blood to slowly turn to ice. The remains
+|of broken swords and armour lie scattered across the floor, much of it rusted
+|and all of it useless. Scrape marks line the walls where those before you have
+|tried in vain to flee from that which had gripped them.
+|
+contents
+|The frozen remains of an uruk lie crumpled on the ground.
+|The frozen remains of an uruk lie crumpled on the ground.
+|The frozen remains of an uruk lie crumpled on the ground.
+|A deep gloom surrounds you, inky globes and tendrils circling you.
+|
+
+room mume:14804696
+id 60228
+name Sacrificial Chambers
+fingerprint aa06c160b436
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 363 -199 0
+exit north
+  to 60233
+exit east
+  to 60229
+exit up
+  to 60223
+description
+|Unlike the upper crypts, the sacrificial chambers are lavishly designed. The
+|walls are constructed of black marble with inlaid gold and silver engravings
+|displaying the extraction of souls from live victims. In one mosaic the victim
+|can be seen contorted in agony as his tormentor hovers over him. In another
+|mosaic the tormentor is shown gutting his live victim. In all the mosaics the
+|victims are shown to be alive as they are mutiliated and disemboweled as the the
+|tormentor glows with satisfaction from the pain inflicted upon the victims.
+|
+contents
+|Tordol the Dwarf (t), wielding a blackened dwarven axe, is standing here.
+|Khelak the Dwarf, wielding a mighty dwarven axe, is standing here.
+|Ambaal the Dwarf, wielding an ornate, steel-shafted warhammer, is standing here.
+|Miltar, wielding an engraved broadsword, is standing here.
+|
+
+room mume:16035042
+id 60229
+name Heart of Sacrificial Chamber
+fingerprint 4ef96bc87d11
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 364 -199 0
+exit south
+  to 60230
+exit east
+  doorname closet
+  to 60832
+  doorflag HIDDEN
+  exitflag DOOR
+exit west
+  to 60228
+description
+|An eerie blackness seems to flow through you as you find yourself at the heart
+|of the sacrificial chambers, forming a sensation of suspended animation. You can
+|barely feel your feet upon the floor as the black walls of the chamber seem to
+|engulf all light making it difficult to see the floor or the walls of the
+|chamber. There is no sensation of temperature or wind almost as if you,
+|yourself, were an essence of nothingness.
+|
+
+room mume:14536636
+id 60230
+name Sacrificial Room
+fingerprint 6d5cd2434269
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 364 -200 0
+exit north
+  to 60229
+exit south
+  to 60231
+  exitflag DOOR
+  exitflag SPECIAL
+description
+|This room has a vaguely familiar look as if you had seen it before in a picture
+|or engraving. Near the middle of the room the outline of a large table, some
+|five or six feet high and nine feet long is faintly visible in the dim light. In
+|the centre of the table a drawer with a golden handle reflects a faint ray of
+|light as it plays in the shadow. As in the previous rooms, the walls are an
+|eerie black making them difficult to see.
+|
+
+room mume:8784075
+id 60231
+name Holding Room
+fingerprint 55878712dff8
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 364 -201 0
+loadflag TREASURE
+mobflag SUPER_MOB
+exit north
+  to 60230
+  exitflag DOOR
+  exitflag SPECIAL
+description
+|The victims must have been held in this room while waiting for their turn on the
+|table. Lined up like sheep with their will defeated they waited for their fate.
+|Along the walls there are shackles, some with skeletons of the more fortunate,
+|who for one reason or another died before being processed.
+|
+contents
+|The frozen remains of an uruk lie crumpled on the ground.
+|The frozen remains of an uruk lie crumpled on the ground.
+|The frozen remains of an uruk lie crumpled on the ground.
+|A shadow suddenly leaves its place on the wall, trying to reach your neck.
+|
+
+room mume:7881001
+id 60232
+name Corridor Room
+fingerprint fe57a7bca290
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 362 -199 0
+loadflag TREASURE
+mobflag SUPER_MOB
+exit north
+  to 60224
+  exitflag DOOR
+  exitflag SPECIAL
+description
+|The room is small and cramped, its walls lined with shelves, cabinets and hooks,
+|leaving little space to move about. On the far wall there is a small picture
+|showing Ungoliant approaching the tree of Laurelin, poison dripping from long
+|arching fangs. In the background, behind the tree, the faint outline of a shadow
+|can be seen crouching, almost in fear, but a wicked, gleeful smile seems to be
+|forming on its face.
+|
+contents
+|The frozen remains of an uruk lie crumpled on the ground.
+|The frozen remains of an uruk lie crumpled on the ground.
+|The frozen remains of an uruk lie crumpled on the ground.
+|A shadow suddenly leaves its place on the wall, trying to reach your neck.
+|
+
+room mm:60233
+id 60233
+name Side Room
+fingerprint bb95bca377da
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 363 -198 0
+exit south
+  to 60228
+description
+|It seems that many of the victims' bodies were placed in this room. The corpses,
+|stacked one upon another, form a neat pile of gutless bodies which are prevented
+|from rot or decay by the cold. Oddly, the bodies stacked here appear to be those
+|of the strongest and largest victims that were sacrificed.
+|
+contents
+|Tordol the Dwarf (t), wielding a blackened dwarven axe, is standing here.
+|Khelak the Dwarf, wielding a mighty dwarven axe, is standing here.
+|Ambaal the Dwarf, wielding an ornate, steel-shafted warhammer, is standing here.
+|Miltar, wielding an engraved broadsword, is standing here.
+|
+
+room mm:60234
+id 60234
+name A Dark Bottomless Pit
+fingerprint 7d87e84b123e
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 351 -202 0
+loadflag DEATHTRAP
+exit north
+  to 60851
+description
+|AAA AAA AAA AAA AAA AAA AAA AAA AAA AH! CROUNK! BONG! SPLASH! You would have
+|broken every bone in your body if the pit had been empty, but instead you
+|drowned in the twenty feet of urine which covers the bottom of the pit. Some
+|people have had more pleasant deaths.
+|
+
+room mume:7122024
+id 60235
+name Frozen Waterfall
+fingerprint 232a9d60f224
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 361 -198 0
+loadflag ATTENTION
+mobflag ELITE_MOB
+exit south
+  to 60236
+  exitflag ROAD
+exit west
+  to 60218
+  exitflag ROAD
+exit down
+  to 60831
+  exitflag FALL
+description
+|This portion of the trail now follows an old riverbed. In this spot a waterfall
+|once roared as water came crashing down the slope to the south. The river ceased
+|to flow long ago and the only vestige that remains are a few stalactites of ice
+|hanging on the wall and the icy floor beneath you. The trail, faintly visible
+|under the ice, was polished by the passage of the water eons ago.
+|
+contents
+|Staub the Dwarf (SS), wielding an engraved broadsword, is here, fighting an
+|enslaved elven spirit.
+|Maaskantje the Half-Elf (MK), wielding a sharp thorn, is standing here trying
+|to concentrate.
+|An enslaved elven spirit is here, fighting Staub (SS).
+|An enslaved elven spirit is here, fighting Staub (SS).
+|An enslaved elven spirit is here, fighting Staub (SS).
+|An enslaved elven spirit is here, fighting Staub (SS).
+|
+
+room mume:6704734
+id 60236
+name Dry Stream
+fingerprint 1aa8f6116380
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 361 -199 0
+loadflag ATTENTION
+mobflag ELITE_MOB
+exit north
+  to 60235
+  exitflag ROAD
+exit up
+  to 60834
+  exitflag ROAD
+description
+|The chasm trail now follows the path of an ancient stream, which had cut a few
+|yards into the walls of the cave. A few well-worn stones remain, left from the
+|days of running water. A small pond which had existed in a natural bowl, had
+|long ago been replaced with ice. From this point on the remainder of the trail
+|is coated with ice.
+|
+
+room mume:3074491
+id 60320
+name Mossy Chamber
+fingerprint cbb7ba94cf47
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain CAVERN
+coord 345 -193 0
+loadflag KEY
+loadflag ATTENTION
+mobflag ELITE_MOB
+exit east
+  to 60202
+  exitflag DOOR
+description
+|This chamber is littered with soft glowing moss. Perhaps it is the odd
+|combination of temperature and humidity which allows this moss to grow in
+|darkness or maybe the creator of this area grew the moss with the aid of magic.
+|There is probably no sure way to know how the moss evolved. As you linger here
+|the moss seems to start growing at an accelerated rate while slowly creeping
+|around your feet and up your legs as it begins to gnaw at your clothing and
+|skin.
+|
+contents
+|A giant, strange looking green fungus is here, ready to devour you in seconds.
+|A giant, strange looking green fungus is here, ready to devour you in seconds.
+|
+
+room mume:2408324
+id 60807
+name A Sheer Cliff
+fingerprint 78cd1e5f6a26
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 356 -186 0
+loadflag DEATHTRAP
+exit south
+  to 60180
+exit west
+  to 60178
+description
+|This side of the mountain is a sheer cliff providing no handholds or platform to
+|stand. In all directions but to the north where the border of an ancient forest
+|can be found, the rough mountains surround you. To the west and south an ancient
+|pass that provides passage through the mountain is visible. Unfortunately, as
+|you begin to fall down the north side you realise that you will not be able to
+|reach the pass in time.
+|
+
+room mume:8612094
+id 60808
+name Impassable Mountain
+fingerprint 69656eedf851
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 358 -187 0
+loadflag DEATHTRAP
+exit west
+  to 60181
+description
+|With great effort, you have managed to reach a narrow cleft high upon the
+|western side of the mountain. Unfortunately, the cleft is coated in ice, has no
+|handholds and a strong stiff wind blows pushing you down the western side some
+|five meters.
+|
+
+room mm:60809
+id 60809
+name Falling into the Chasm
+fingerprint 1fa54027d324
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 353 -190 0
+loadflag DEATHTRAP
+exit north
+  to 60190
+description
+|Having just fallen off the top of the cliff, you begin your rather quick decent
+|towards the bottom of the chasm. As you fall you can see the long trail as it
+|circles around the chasm. Ouch, this fall is really going to hurt!
+|
+
+room mume:990920
+id 60810
+name Cavern
+fingerprint a5b11841183a
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain CAVERN
+coord 348 -192 0
+loadflag ATTENTION
+mobflag ELITE_MOB
+exit south
+  to 60200
+description
+|Having arrived at a dead end, the only way back is to the south. This cavern is
+|very damp and the air here is a bit warmer than to the south. The source of the
+|warmth is not obvious and the warmth itself may very well be the lack of
+|coldness which emanates from the chasm. In the far corner of the cavern there
+|appears to be a small nest.
+|
+contents
+|A huge, poisonous tarantula extends her legs to you.
+|A huge, poisonous tarantula extends her legs to you.
+|
+
+room mume:1015797
+id 60811
+name Icy Chamber
+fingerprint a4afb023802c
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain CAVERN
+coord 347 -194 0
+loadflag TREASURE
+exit east
+  to 60203
+description
+|This room is composed of solid ice. The far and near walls of the chamber are
+|lined with blocks of ice no less than two yards deep. While it is not obvious
+|what might have inhabited this chamber, if anything, it certainly is much too
+|cold for humanoid life. The only exit from this chamber is back towards the
+|east.
+|
+contents
+|An ancient bracelet made of silvery metal lies gleaming here.
+|An ancient bracelet made of silvery metal lies gleaming here.
+|
+
+room mm:60814
+id 60814
+name Silhouettes on the Trail
+fingerprint a1e53707eb56
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 351 -193 0
+loadflag DEATHTRAP
+description
+|Several humanoid silhouettes appear to be standing here, partially hidden in the
+|shadows. Some are wielding swords and maces, but none are moving. A closer
+|observation reveals that they are packed in a crust of ice. Frozen trolls, orcs,
+|and one emaciated human have all been submerged by an even colder wave of frost
+|and turned into ice. A bright light, diffused and hidden, can be seen glowing
+|beneath the ice.
+|
+contents
+|Traces of white tones form the aura of this place.
+|A small campfire burns here, its low flames giving off only a little light.
+|
+
+room mm:60815
+id 60815
+name Chasm Trail
+fingerprint 872ed4cebab5
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 350 -194 0
+mobflag ELITE_MOB
+exit north
+  to 60199
+  exitflag ROAD
+exit east
+  to 60816
+  exitflag ROAD
+description
+|From the top southwest corner of the trail, the entrances to the caverns on the
+|northern and eastern walls are discernible in the dim light. Looking carefully,
+|shadows seem to be flickering in and out, even though no source of them can be
+|seen.
+|
+
+room mm:60816
+id 60816
+name Chasm Trail
+fingerprint a65c72b30db3
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 351 -194 0
+mobflag ELITE_MOB
+exit north
+  to 60814
+  exitflag FALL
+exit east
+  to 60817
+  exitflag ROAD
+exit west
+  to 60815
+  exitflag ROAD
+description
+|This segment of the chasm trail runs east-west. The northern wall is silky
+|smooth, indicating that its formation was unnatural in origin. The wall is
+|extremely cold to the touch, causing an odd sensation against the warm air from
+|above.
+|
+
+room mm:60817
+id 60817
+name Chasm Trail
+fingerprint 298657fa1c91
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 352 -194 0
+mobflag ELITE_MOB
+exit north
+  to 60814
+  exitflag FALL
+exit east
+  to 60818
+  exitflag ROAD
+exit west
+  to 60816
+  exitflag ROAD
+description
+|Hugging the souther wall of the chasm, the trail slopes sharply downwards
+|towards the east. An intermittent rustling sound, from the granite floor below,
+|can be faintly heard as it is distorted by an icy wind flowing from the east.
+|
+
+room mm:60818
+id 60818
+name Chasm Trail
+fingerprint 038f4b5f83d5
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 353 -194 0
+mobflag ELITE_MOB
+exit north
+  to 60819
+  exitflag ROAD
+exit east
+  to 60820
+  exitflag CLIMB
+exit west
+  to 60817
+  exitflag ROAD
+description
+|This is the southeast corner of the trail. To the northeast, looking over the
+|chasm, a large opening to another of the caverns along the trail is visible. The
+|trail continues to slope downwards towards the north, encouraging you to proceed
+|in that direction.
+|
+
+room mume:2010589
+id 60819
+name Chasm Trail
+fingerprint 5f662e5471a4
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 353 -193 0
+loadflag ATTENTION
+mobflag ELITE_MOB
+exit north
+  to 60843
+  exitflag ROAD
+exit south
+  to 60818
+  exitflag ROAD
+exit west
+  to 60814
+  exitflag FALL
+exit down
+  to 60821
+  exitflag CLIMB
+description
+|This portion of the path, along the eastern wall, is covered with ice making
+|movement very difficult. Great care must be taken if you are to avoid slipping
+|and falling into the chasm below. Careful examination of the ice shows scrape
+|marks where those before you have slipped and fallen. There is a small hole in
+|the middle of the path where the granite floor, the ceiling of a cavern below,
+|has given way.
+|
+
+room mm:60820
+id 60820
+name A Pit
+fingerprint bc728ad45815
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 354 -194 0
+mobflag AGGRESSIVE_MOB
+exit west
+  to 60818
+  exitflag CLIMB
+description
+|The pit is shallow and narrow, some eleven feet deep and four feet wide. While
+|the ground contains a few partial skeletons of smaller animals, the sides of the
+|pit are rough and provide many handholds, making it possible for an average
+|climber to escape via the western wall.
+|
+contents
+|The corpse of a black snake is lying here.
+|A black snake is here, fighting Tordol (t).
+|A black snake is here, fighting Tordol (t).
+|Tordol the Dwarf (t), wielding a mighty dwarven axe, is here, fighting a black snake.
+|Ambaal the Dwarf, wielding an ornate, steel-shafted warhammer, is standing here.
+|Khelak the Dwarf, wielding a mighty dwarven axe, is standing here.
+|
+
+room mume:6309342
+id 60821
+name Dark Cavern
+fingerprint d12420405517
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain CAVERN
+coord 356 -195 0
+exit north
+  to 60823
+exit south
+  to 60822
+exit east
+  to 60824
+exit down
+  to 60821
+  exitflag NO_MATCH
+description
+|The odour of urine and blood permeates the air of the dark cavern. The floor is
+|covered with broken bones and half-decayed corpses. Some five yards up, through
+|a hole in the ceiling, the chasm trail can be seen. However, there appears to be
+|no way to reach the hole, and therefore the chasm trail, from here.
+|
+contents
+|Huntwind the Elf (HH), wielding an engraved broadsword, is standing here.
+|Elerin the Elf, wielding an engraved broadsword, is standing here.
+|Radikas the Dwarf (RR), wielding a blackened dwarven axe, is standing here.
+|
+
+room mm:60822
+id 60822
+name Smelly Corner
+fingerprint adf106d4a2a5
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain CAVERN
+coord 356 -196 0
+loadflag ATTENTION
+mobflag AGGRESSIVE_MOB
+exit north
+  to 60821
+exit south
+  to 60829
+  exitflag DOOR
+description
+|From this portion of the cavern a fetid stench emanates from deposits of of urea
+|and excrement. Pulverized earth has been dropped on the granite floor, now
+|saturated with urine. Dark lines are visible on the floor where the previous
+|polluted earth has been brushed south, through a grid, behind which must be a
+|makeshift sewer of some sort.
+|
+contents
+|A giant slug is here, oozing around.
+|
+
+room mm:60823
+id 60823
+name Bloody Corner
+fingerprint ebaf6dfb482c
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain CAVERN
+coord 356 -194 0
+exit south
+  to 60821
+description
+|Decapitated corpses and partially eaten bones litter the granite floor, while
+|dry blood and some which is not so dry, is splattered across the walls.
+|Undoubtedly, many a feasts have been held here; probably one was fairly recent
+|as is evident from the fresh blood stains. Most of the corpses are those of
+|orcs, but a few aging human and elf bones are identifiable.
+|
+contents
+|A worm is here slithering around.
+|
+
+room mume:16684235
+id 60824
+name Dark Cavern Junction
+fingerprint 20d07c425a5a
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain CAVERN
+coord 357 -195 0
+exit north
+  to 60826
+  exitflag RANDOM
+exit south
+  to 60825
+  exitflag RANDOM
+exit east
+  to 60828
+  exitflag RANDOM
+exit west
+  to 60821
+  exitflag RANDOM
+description
+|You are at a junction in the dark cavern. It is quite easy to get disoriented
+|here as the darkness masks all sense of direction. To make matters worse, a
+|strange mist fills the room making you feel dizzy and disoriented.
+|
+
+room mm:60825
+id 60825
+name Dark Cavern
+fingerprint 1ab3b8523373
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain CAVERN
+coord 357 -196 0
+exit north
+  to 60824
+description
+|Covered with moisture, the walls of this chamber are colder and damper than the
+|adjoining chambers. Though slightly above freezing, the chamber emits an
+|unnatural coldness not felt on the icy path of the chasm trail. The ceiling of
+|the chamber is littered with icy stalactites that slowly drip onto the floor
+|creating a low fog across the chamber.
+|
+
+room mm:60826
+id 60826
+name Dark Cavern
+fingerprint baf92a95c597
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain CAVERN
+coord 357 -194 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 60827
+exit south
+  to 60824
+description
+|Against the far wall, the skulls of orcs are piled in a very regular order. To
+|the side of this pile, near the granite wall, the remains of several broken orc
+|skeletons can be seen with a hand there, a toe here all scattered in irregular
+|fashion.
+|
+contents
+|A giant slug is here, fighting Cormax.
+|Cormax the Dwarf is here, fighting a giant slug (glowing).
+|
+
+room mm:60827
+id 60827
+name Dark Cavern
+fingerprint 58e8e589d70e
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain CAVERN
+coord 357 -193 0
+loadflag WATER
+exit south
+  to 60826
+description
+|Pieces of clothing, dry bone and clean sand are dispersed across the floor,
+|creating a lair where a beasts might take a nap between feasts. This part of the
+|cavern is exceptionally clean, and a small pond has formed where some of the ice
+|has melted at the foot of the eastern wall.
+|
+contents
+|A black pond of water is here.
+|
+
+room mume:11629300
+id 60828
+name Dark Cavern
+fingerprint 37cdf7f31a4f
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain CAVERN
+coord 358 -195 0
+exit west
+  to 60824
+exit down
+  doorname fracturedfloor
+  to 60846
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|You are in the rear of a dark cavern. Here, insulated from the cold which whirls
+|around the chasm, one could almost call this place warm. This chamber, dug into
+|the granite rock, is padded by animal hair and elf ears. Several humanoid bones
+|are scattered around; against a wall lies a corpse wiggling its toe in the wind.
+|What is scary are the eyes, wide open, looking into an eternal vacuum, but
+|absolutely white, as if it had no soul before its death.
+|
+contents
+|A skeleton of some humanoid lies in the dust.
+|Cormax the Dwarf is standing here (glowing).
+|
+
+room mm:60829
+id 60829
+name Sewage
+fingerprint eb9ec70c77f8
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain CAVERN
+coord 356 -197 0
+loadflag ATTENTION
+mobflag AGGRESSIVE_MOB
+exit north
+  to 60822
+  exitflag DOOR
+exit down
+  doorname hole
+  to 60208
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|The remains of excrement, brushed through the grid to the north, slowly decays.
+|Decaying bones and moist earth are piled in every corner, leaching a smell that
+|even orcs would find offensive. A small hole, through which the liquid waste
+|pours, is partially filled with dirty mud.
+|
+contents
+|A giant slug is here, oozing around.
+|A giant slug is here, oozing around.
+|Tordol the Dwarf (t), wielding a blackened dwarven axe, is standing here.
+|Khelak the Dwarf, wielding a mighty dwarven axe, is standing here.
+|Ambaal the Dwarf, wielding an ornate, steel-shafted warhammer, is standing here.
+|Miltar, wielding an engraved broadsword, is standing here.
+|
+
+room mume:15404333
+id 60830
+name Rounded Tunnel
+fingerprint 91bbcadc0880
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain TUNNEL
+coord 350 -200 0
+exit east
+  to 60207
+  exitflag CLIMB
+exit west
+  to 60206
+description
+|You find yourself in a flat segment of a circular tunnel, smooth and rounded as
+|if the tunnel had been artificially built. However, common sense would indicate
+|that this tunnel was formed by an underground river. The yellow- brownish walls
+|have been moulded into the basalt rocks and polished by age. Small spider-webs
+|can be seen hanging in the corners, a clear indication that in spite of the
+|coldness and deepness of these tunnels, there is enough food to sustain some
+|forms of life. The floor is littered by husks of strange worm-like creatures.
+|
+contents
+|A white worm-like creature crawls forward in its search for food.
+|
+
+room mm:60831
+id 60831
+name Falling into the Chasm
+fingerprint c373e9b01fb4
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 360 -199 0
+loadflag DEATHTRAP
+exit north
+  to 60218
+description
+|Having just fallen into the chasm near the bottom of the trail, you begin your
+|rather quick decent towards the bottom of the chasm. As you fall you can see the
+|long trail as it circles around the chasm. Ouch, this fall is going to bruise
+|you!
+|
+
+room mm:60832
+id 60832
+name Storage Closet
+fingerprint 598797731b86
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 365 -199 0
+exit west
+  to 60229
+  exitflag DOOR
+description
+|The closet, some three yards wide and three yards long, is filled with an
+|assortment of relics. Examining the relics, it is more likely that they are the
+|remains of items once owned by the visitors to these chambers as opposed to
+|being the belongings of the inhabitants. In the corner, you spy the glitter of
+|an untarnished sword.
+|
+contents
+|Tordol the Dwarf (t), wielding a blackened dwarven axe, is standing here.
+|Khelak the Dwarf, wielding a mighty dwarven axe, is standing here.
+|Ambaal the Dwarf, wielding an ornate, steel-shafted warhammer, is standing here.
+|Miltar, wielding an engraved broadsword, is standing here.
+|
+
+room mume:151169
+id 60833
+name Junction in the Chasm Trail
+fingerprint 8d1808034fd8
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 351 -199 0
+mobflag ELITE_MOB
+exit north
+  to 60835
+  exitflag FALL
+exit south
+  to 60207
+exit east
+  to 60834
+  exitflag ROAD
+exit west
+  to 60837
+  exitflag ROAD
+exit down
+  to 60835
+description
+|At the foot of the granite wall a dark maw opens, partially lined with sharp
+|rocks giving it the appearance of giant teeth. The odour of decaying flesh
+|slowly seeps out from the opening in large puffs, almost as if the cavern were a
+|living entity breathing through its mouth. The cold ambient air makes it
+|difficult for you to move.
+|
+
+room mume:4996670
+id 60834
+name Chasm Trail
+fingerprint dec8c7917413
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 352 -199 0
+mobflag ELITE_MOB
+exit west
+  to 60833
+  exitflag ROAD
+exit down
+  to 60236
+  exitflag ROAD
+description
+|The trail, cut a few yards into the southern wall, descends southward where the
+|low rocky ceiling masks a dark cavern. Small stalactites have formed on the
+|ceiling long ago when water still flowed, but now the stalactites are grey and
+|have ceased to grow. At the base of the wall, a small crack lined with cracked
+|mud and ice is all that remains of an ancient spring.
+|
+
+room mm:60835
+id 60835
+name Falling into the Chasm
+fingerprint 8d9c5ebabb76
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 351 -198 0
+loadflag DEATHTRAP
+exit north
+  to 60841
+exit south
+  to 60833
+exit east
+  to 60836
+exit west
+  to 60838
+description
+|Having just fallen into the chasm near the bottom of the trail, you begin your
+|rather quick decent towards the bottom of the chasm. As you fall you can see the
+|long trail as it circles around the chasm. Ouch, this fall is going to bruise
+|you!
+|
+
+room mm:60836
+id 60836
+name Falling into the Chasm
+fingerprint 19ef8986d82f
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 352 -198 0
+loadflag DEATHTRAP
+exit north
+  to 60842
+exit west
+  to 60835
+description
+|Having just fallen into the chasm midway down the trail, you begin your rather
+|quick decent towards the bottom of the chasm. As you fall you can see the long
+|trail as it circles around the chasm. Ouch, this fall is going to hurt!
+|
+
+room mume:10835512
+id 60837
+name Chasm Trail
+fingerprint d6d9c4711a10
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 350 -199 0
+mobflag ELITE_MOB
+exit north
+  to 60838
+  exitflag ROAD
+exit east
+  to 60833
+  exitflag ROAD
+exit down
+  to 60835
+description
+|Looping around in the darkness, the trail seems to go on forever. At its deepest
+|point, a cloud of darkness appears to be darting back and forth in the chasm.
+|All that passes under the darkness vanishes from your view to never reappear.
+|Who knows what your fate will be if the shadow passes over you.
+|
+
+room mume:2491122
+id 60838
+name Chasm Trail
+fingerprint 2515df679406
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 350 -198 0
+mobflag ELITE_MOB
+exit south
+  to 60837
+  exitflag ROAD
+exit east
+  to 60835
+  exitflag FALL
+exit up
+  to 60839
+  exitflag ROAD
+exit down
+  to 60835
+description
+|A platform has been etched into the rough granite and from the platform a few
+|steps lead upwards to the north. From this location, one can see and contrast
+|the massive walls of the chasm with the tiny trail. It must have taken enormous
+|effort, far greater than one such as yourself could provide in many lifetimes,
+|to construct this cavern.
+|
+contents
+|A tormented spirit engulfed in grief and despair advances.
+|A tormented spirit engulfed in grief and despair advances.
+|A tormented spirit engulfed in grief and despair advances.
+|A tormented spirit engulfed in grief and despair advances.
+|
+
+room mume:16687122
+id 60839
+name Chasm Trail
+fingerprint 4ff5c0f172e8
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 350 -197 0
+mobflag ELITE_MOB
+exit east
+  to 60841
+  exitflag ROAD
+exit west
+  to 60840
+exit down
+  to 60838
+  exitflag ROAD
+description
+|This is the northwest corner of the chasm trail. To the east the trail slopes
+|upwards, and to the south four steps have been dug into the solid granite floor
+|forming a convenient downward path in that direction. These steps are greater in
+|height than those that one of your stature would normally traverse, which makes
+|it likely that the architect of this cavern is larger than yourself.
+|
+
+room mm:60840
+id 60840
+name A Pit
+fingerprint 3676c4fbdd49
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 349 -197 0
+loadflag DEATHTRAP
+exit east
+  to 60839
+description
+|The pit is some four-hundred feet deep. Little details can be discerned of the
+|side or bottom of the pit in the faint light though the circumference can be
+|estimated at about five feet. If you could feel the walls, they would be silky
+|smooth and provide no support for climbing.
+|
+
+room mume:12638969
+id 60841
+name Chasm Trail
+fingerprint d0e1a80ad658
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 351 -197 0
+mobflag ELITE_MOB
+exit south
+  to 60835
+  exitflag FALL
+exit east
+  to 60842
+  exitflag ROAD
+exit west
+  to 60839
+  exitflag ROAD
+description
+|On and on the chasm trail continues along the northern wall of the chasm. In the
+|distant east you can see the wall of the cavern as the trail bends to the south
+|and again to the near west you can see the wall of the cavern where the trail
+|curves to the south.
+|
+
+room mume:16551680
+id 60842
+name Chasm Trail
+fingerprint 59cba06efe75
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 352 -197 0
+mobflag ELITE_MOB
+exit south
+  to 60836
+  exitflag FALL
+exit east
+  to 60843
+  exitflag ROAD
+exit west
+  to 60841
+  exitflag ROAD
+description
+|Far below, by the southern wall of the cavern, the floor of the chasm is plainly
+|visible. From here one can barely distinguish the decaying meat and bones which
+|are scattered across the chasm floor. A dark shadow seems to swoop across the
+|carnage as another bone becomes visible.
+|
+
+room mume:2862251
+id 60843
+name Chasm Trail
+fingerprint 6821f1423ff8
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 353 -192 0
+mobflag ELITE_MOB
+exit north
+  to 60844
+  exitflag CLIMB
+exit south
+  to 60819
+  exitflag ROAD
+exit west
+  to 60842
+  exitflag ROAD
+description
+|From here, the northeast corner of the chasm trail, the bottom of the chasm is
+|plainly visible as is a large cavern across the chasm. A faint rustling sound
+|can be heard below the granite floor, yet it cannot be determined where the
+|sound originates. It is as if the mountain itself was groaning.
+|
+
+room mm:60844
+id 60844
+name A Pit
+fingerprint 4997ef6b2228
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain WATER
+coord 353 -191 0
+mobflag ELITE_MOB
+exit south
+  to 60843
+  exitflag CLIMB
+description
+|While the pit is some fifty feet deep, the last forty-two feet are filled with a
+|mixture of water and urine absorbing the impact of anything, or anyone, that has
+|fallen into the pit. While the details of the sides of the pit are hidden in the
+|shadows, a few faint indentations in the southern wall can be seen. A smell of
+|rot and decay fills the air.
+|
+contents
+|Something cold and scaly slithers past your leg.
+|Something cold and scaly slithers past your leg.
+|Something cold and scaly slithers past your leg.
+|
+
+room mm:60845
+id 60845
+fingerprint 07ae166c84b3
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 354 -202 0
+loadflag DEATHTRAP
+
+room mume:15287054
+id 60846
+name An Air Pocket
+fingerprint 60cd5c5b689f
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain WATER
+coord 362 -192 0
+exit west
+  to 61040
+exit down
+  to 60847
+description
+|This space is narrow and cramped with a ragged ceiling some six inches above you
+|forming a small air pocket above the underground stream. While the air is rather
+|stale, it is still breathable. To the west, there is a small cavern offering
+|escape from the icy water.
+|
+
+room mume:12193364
+id 60847
+name Underwater Corridor
+fingerprint 11328922ad73
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain UNDERWATER
+coord 362 -193 0
+exit east
+  to 61022
+exit up
+  doorname grid
+  to 60846
+  exitflag DOOR
+exit down
+  to 60848
+description
+|You are in a narrow underwater corridor. While it is possible to swim eastward,
+|the task would be difficult as the water races down towards the west. Above you
+|there is a small air pocket offering fresh air and relief from the current.
+|
+
+room mume:2163611
+id 60848
+name Underwater Corridor
+fingerprint 98b9a193f3bb
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain UNDERWATER
+coord 362 -194 0
+exit west
+  to 60849
+  exitflag DOOR
+  exitflag FLOW
+exit up
+  to 60847
+description
+|The water rushes west where a very faint light can be seen, indicating an
+|entrance to this passage in that direction. The reflections cast by the faint
+|light emphasise the ragged walls and show where the mountain was ripped apart
+|eons ago. While the current is very strong, it is possible to continue upwards
+|towards the east.
+|
+
+room mume:12183101
+id 60849
+name Underwater Corridor
+fingerprint c9d8bb4d5aff
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain UNDERWATER
+coord 361 -194 0
+exit east
+  to 60848
+  exitflag DOOR
+exit west
+  to 60850
+  exitflag DOOR
+description
+|Underwater, you would have to fight the current to move towards the east. A
+|faint light can be seen towards the west, as the stream approaches the end of
+|the underground corridor.
+|
+
+room mume:14851374
+id 60850
+name Underground River
+fingerprint 3e7b0d113f31
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain WATER
+coord 360 -194 0
+exit east
+  to 60849
+  exitflag DOOR
+exit up
+  to 13546
+  exitflag CLIMB
+description
+|This is a low corridor heading east through the Misty Mountains. The chamber,
+|originally a small fissure that was slowly widened by the continuous flow of
+|water through the walls of the mountain, is large enough for passage. While it
+|is possible to continue eastward, to do so would require you to swim underwater
+|and fight the stream's strong westward current as it passes into the narrow
+|granite crevices.
+|
+
+room mume:12288377
+id 60851
+name Rounded Tunnel
+fingerprint 1c82ce5999f6
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain TUNNEL
+coord 351 -201 0
+loadflag KEY
+mobflag ELITE_MOB
+exit north
+  to 60207
+exit south
+  to 60234
+exit east
+  to 60208
+description
+|This place is an ancient confluence of two underground rivers, one coming from
+|the north and another from the east. These rivers once joined here forming a
+|torrent that hurled down into the deep pit to the south. While the flowing water
+|vanished long ago, a rivulet of dark liquid mixed with soiled dirt still flows
+|slowly in its place, filling the tunnel with a terrible stench.
+|
+contents
+|A white worm-like creature crawls forward in its search for food.
+|A white worm-like creature crawls forward in its search for food.
+|A white worm-like creature crawls forward in its search for food.
+|

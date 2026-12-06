@@ -1,6 +1,8 @@
 # tier: map
 extends "res://tests/local_spaces_base.gd"
 
+const SeedMaps = preload("res://tests/seed_maps.gd")
+
 # Local spaces, phases 1, 4 and 5 (docs/current/map-layout.md, "Frames and local spaces"), on the real map. The made-up maps' half is
 # tests/local_spaces_synthetic_smoke.gd (fast; one test with this until 2026-10-15, FEAT.37).
 #
@@ -62,7 +64,7 @@ func run() -> void:
 func real_map(map_path: String) -> void:
 	var started: int = Time.get_ticks_msec()
 	var world := MapCatalogue.new()
-	check(world.load_xml(map_path), world.error)
+	check(world.load_map(map_path), world.error)
 	if not world.error.is_empty(): return
 	var every: Array = world.rooms.keys()
 	lap("the map read")
@@ -241,15 +243,13 @@ func check_tool_on_made_up_map() -> void:
 	var xml_path: String = "user://local-spaces-tool-%d.xml" % OS.get_process_id()
 	var overlay_path: String = "user://local-spaces-tool-%d.json" % OS.get_process_id()
 	scratch.append_array([xml_path, overlay_path])
-	var file := FileAccess.open(xml_path, FileAccess.WRITE)
-	file.store_string(Maps.made_up_map())
-	file.close()
+	SeedMaps.write(xml_path, Maps.made_up_map())
 	# tools/spaces.gd edits a layer of overlay schema 4 as it is written (FEAT.83 step 5: spaces are held so).
 	var made_up: Dictionary = Maps.made_up_spaces()
 	check(int(made_up.get("schema", 0)) == OverlaySchema.SCHEMA, "The made-up layer is of schema 4")
 	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(made_up)) == OK, "The made-up overlay is written")
 	var map := MapCatalogue.new()
-	check(map.load_xml(xml_path), map.error)
+	check(map.load_map(xml_path), map.error)
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, OverlayIO.stack(overlay_path), map), "The made-up overlay loads: " + overlay.error)
 	map.layout.apply_spaces(overlay.spaces())

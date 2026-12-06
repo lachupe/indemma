@@ -39,12 +39,8 @@ def step_words():
 
 
 def descs_of(path):
-    txt = open(path, encoding="utf-8").read()
-    out = {}
-    for m in re.finditer(r'<room id="(\d+)"[^>]*name="([^"]*)">(.*?)</room>', txt, re.S):
-        d = re.search(r"<description>(.*?)</description>", m.group(3), re.S)
-        out[m.group(1)] = (d.group(1) if d else "").replace("\n", " ")
-    return out
+    from bake import mapxml
+    return {r.id: r.desc.replace("\n", " ") for r in mapxml.rooms_of(path)}
 
 
 def shared(ra, rb):

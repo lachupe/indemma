@@ -34,7 +34,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from bake import exit_rule  # noqa: E402
-from bake import land_codecs, side_record, vocab, water_model  # noqa: E402
+from bake import land_codecs, side_record, solver, vocab, water_model  # noqa: E402
 from bake.common import UnionFind, f16_down, is_deck  # noqa: E402
 from bake.grid import FINE, STEP_MAX, UNIT, east_cells, north_cells  # noqa: E402
 
@@ -452,7 +452,7 @@ def levels(heights, doc, plates, level_array):
         r = rooms.get(rid)
         if r is None or not (0 < int(reach) < len(level_array)) or not np.isfinite(level_array[int(reach)]):
             continue
-        level = round(float(level_array[int(reach)]), 4)
+        level = solver.grid_value(float(level_array[int(reach)]))      # a reach's level on the heights' grid (ADR 0260)
         if abs(float(r["floor"]) - level) > LEVEL_TOL:
             moved += 1
         r["floor"] = level
@@ -653,11 +653,24 @@ class SheetModel:
         self.big = np.bincount(self.group, minlength=self.count)[self.group] > 1
         self.parted = np.array(sorted(parted), np.int64)
         self.parted_set = parted
+        self.key_of = {int(r["id"]): r.get("key", str(r["id"])) for r in reaches}
 
     def joined_with(self, lab, q):
         """Where the water at `q` runs into the water at `lab` (same reach, or one group and no fall between)."""
-        key = np.minimum(lab, q) * self.count + np.maximum(lab, q)
-        return (q > 0) & ((q == lab) | ((self.group[lab] == self.group[q]) & ~np.isin(key, self.parted)))
+        out = (q > 0) & (q == lab)
+        other = (q > 0) & (q != lab)
+        other[other] = self.group[lab[other]] == self.group[q[other]]
+        if other.any():
+            a, b = lab[other], q[other]
+            out[other] = ~self.is_parted(np.minimum(a, b) * self.count + np.maximum(a, b))
+        return out
+
+    def is_parted(self, key):
+        """np.isin(key, self.parted), by a search in the sorted pairs (the same booleans; isin took most of the sheet's time)."""
+        if not len(self.parted):
+            return np.zeros(np.shape(key), bool)
+        at = np.minimum(np.searchsorted(self.parted, key), len(self.parted) - 1)
+        return self.parted[at] == key
 
 
 def _shifted(a, dy, dx, fill):
@@ -716,6 +729,78 @@ def _tiles(shape):
             yield y0, x0, (a0, a1), (b0, b1), (min(TILE, rows - y0), min(TILE, columns - x0)), (y0 - a0, x0 - b0)
 
 
+def hash_reaches(d, lab, model):
+    """Puts into the Hasher `d` all a window of reach labels reads of the water (sheet_window(), the beds): the labels as the reaches' keys
+    (water.json `key`, so the same water hashes the same whatever its ids), and for those reaches their level, shallow and big flags,
+    which of them one sheet joins and which pairs a fall parts."""
+    m = model
+    ids = np.unique(lab[lab > 0])
+    keys = [m.key_of[int(i)] for i in ids]
+    order = sorted(range(len(ids)), key=lambda n: keys[n])
+    rank = np.zeros(m.count, np.int64)
+    for r, n in enumerate(order):
+        rank[ids[n]] = r + 1
+    sid = ids[order]
+    d.array(rank[lab])
+    d.text(repr([keys[n] for n in order]))
+    d.array(m.level[sid])
+    d.array(m.shallow[sid])
+    d.array(m.big[sid])
+    first = {}
+    d.array(np.array([first.setdefault(int(g), len(first)) for g in m.group[sid]], np.int64))
+    parted = [(a, b) for a in range(len(sid)) for b in range(a + 1, len(sid))
+              if min(sid[a], sid[b]) * m.count + max(sid[a], sid[b]) in m.parted_set]
+    d.text(repr(parted))
+
+
+class WindowSheets:
+    """sheet_window()'s sheet of a window by the hash of all it reads (hash_reaches(): the labels as keys, those reaches' level, joins and
+    parted pairs): worked out once a run however many callers ask (held_over_drops' two step sets, the water rules' bands; FEAT.517 R2 G),
+    and with `pieces` (land_pieces.StepPieces) kept in the store, kind `<step>.window`, key the hash: a later run reads back every window
+    whose water is unchanged. The sheet is NaN at every dry point, so a piece holds the wet points' values only."""
+
+    def __init__(self, pieces=None):
+        from bake.surface_pieces import code_of
+        self.pieces, self.memo = pieces, {}
+        self.code = code_of("bake.water_verdict")
+        self.kind = pieces.kind("window") if pieces is not None else None
+        self.counts = {"asked": 0, "worked": 0, "read": 0}
+
+    def sheet(self, lab, model):
+        from bake.surface_pieces import Hasher
+        self.counts["asked"] += 1
+        d = Hasher("water-window-1", self.code, lab.shape)
+        hash_reaches(d, lab, model)
+        key = d.hexdigest()
+        got = self.memo.get(key)
+        if got is not None:
+            if self.pieces is not None:
+                self.pieces.live_key(self.kind, key)
+            return got
+        wet = lab > 0
+        raw = self.pieces.get(self.kind, key, key) if self.pieces is not None else None
+        if raw is not None:
+            sheet = np.full(lab.shape, np.nan, np.float32)
+            sheet[wet] = np.frombuffer(raw, "<f4", int(wet.sum()))
+            self.counts["read"] += 1
+        else:
+            sheet = sheet_window(lab, model)[0]
+            self.counts["worked"] += 1
+            if self.pieces is not None:
+                self.pieces.put_result(self.kind, key, key, np.ascontiguousarray(sheet[wet], "<f4").tobytes())
+        self.memo[key] = sheet
+        return sheet
+
+    def done(self, say=None, prune=True):
+        if self.pieces is not None:
+            self.pieces.done(say, prune)
+
+
+def window_sheet(lab, model, sheets=None):
+    """sheet_window()'s sheet, from `sheets` (WindowSheets) when given."""
+    return sheets.sheet(lab, model) if sheets is not None else sheet_window(lab, model)[0]
+
+
 def shore_ring(lab, sheet):
     """(reach, height) over a window: for each dry point 8-adjacent to water, the lowest sheet among the water points beside it and that
     point's reach (the shore ring); reach 0 and NaN elsewhere."""
@@ -736,7 +821,7 @@ def shore_ring(lab, sheet):
     return np.where(ring, reach, 0), np.where(ring, best, np.nan).astype(np.float32)
 
 
-def sheet_bands(final, doc):
+def sheet_bands(final, doc, sheets=None):
     """The sheet over the whole grid, TILE rows at a time: yields (first row, reach, height) of each band, int32 and float32 arrays of
     TILE x columns: the reach of a water point (> 0) with the sheet there, of a dry point beside water (< 0, minus the reach whose sheet
     is the lowest beside it) with that sheet, 0 and NaN elsewhere."""
@@ -752,7 +837,7 @@ def sheet_bands(final, doc):
                 continue
             wet = lab > 0
             if model.big[lab[wet]].any():
-                sheet = sheet_window(lab, model)[0]
+                sheet = window_sheet(lab, model, sheets)
             else:
                 sheet = np.where(wet, model.level[lab], np.nan).astype(np.float32)
             ring_reach, ring_height = shore_ring(lab, sheet)
@@ -763,10 +848,11 @@ def sheet_bands(final, doc):
         yield y0, reach, height
 
 
-def sheet_grid(final, doc):
-    """The sheet over the whole grid as float32: the water points' sheet, NaN at dry points (the shore ring of sheet_bands() is not included)."""
+def sheet_grid(final, doc, sheets=None):
+    """The sheet over the whole grid as float32: the water points' sheet, NaN at dry points (the shore ring of sheet_bands() is not included).
+    `sheets`: a WindowSheets."""
     out = np.full(final.shape, np.nan, np.float32)
-    for y0, reach, height in sheet_bands(final, doc):
+    for y0, reach, height in sheet_bands(final, doc, sheets):
         out[y0:y0 + reach.shape[0]] = np.where(reach > 0, height, np.nan)
     return out
 
@@ -818,19 +904,32 @@ def sheet_points(runs, heights, shape):
     return reach, height
 
 
-def sheet_beds(h, final, doc, origin=(0, 0)):
+def sheet_beds(h, final, doc, origin=(0, 0), pieces=None):
     """Lowers the bed (h, in place) under the sheet where it ramps under the reach's level, and wherever it stands short of SHEET_BED under it; returns the points lowered. `origin`: the
     point (row, column) of the whole grid where h and final begin (a part of it, a multiple of TILE from its corner: the same blocks, and
     nothing changes outside the labels; planes_faces.write_world(), BAKE.10); the steps' points are the whole grid's."""
     model = SheetModel(doc)
     lowered = 0
-    for y0, x0, (a0, a1), (b0, b1), (ty, tx), (oy, ox) in _tiles(final.shape):
+    tiles = SheetPieces(pieces, doc, model, origin) if pieces is not None else None
+    todo = []
+    for tile in _tiles(final.shape):
+        y0, x0, (a0, a1), (b0, b1), (ty, tx), _ = tile
+        lab = final[a0:a1, b0:b1].astype(np.int64)
+        if not (lab > 0).any():
+            continue
+        if tiles is not None:
+            got = tiles.read(y0, x0, h[y0:y0 + ty, x0:x0 + tx], lab)
+            if got is not None:
+                lowered += got
+                continue
+        todo.append(tile)
+
+    def bed(tile):
+        y0, x0, (a0, a1), (b0, b1), (ty, tx), (oy, ox) = tile
         lab = final[a0:a1, b0:b1].astype(np.int64)
         wet = lab > 0
-        if not wet.any():
-            continue
         own = (slice(oy, oy + ty), slice(ox, ox + tx))
-        land = h[y0:y0 + ty, x0:x0 + tx]
+        land = h[y0:y0 + ty, x0:x0 + tx].copy()
         if model.big[lab[wet]].any():
             sheet, level, wet, _free = sheet_window(lab, model)
             ramp = wet[own] & (sheet[own] < level[own] - 1e-3)
@@ -838,18 +937,66 @@ def sheet_beds(h, final, doc, origin=(0, 0)):
             level = np.where(wet, model.level[lab], np.nan).astype(np.float32)
             sheet, ramp = level, np.zeros(wet[own].shape, bool)
         want = (sheet[own] - SHEET_BED).astype(np.float32)
-        # R8's rule for every wet point, whatever stage left the bed short (a streambed of rooms whose floor the sheet stands a hair over): the
-        # bed is let down to SHEET_BED under the sheet wherever it is short by more than a float16 step
         gap = land - want
         short = wet[own] & ~model.shallow[lab[own]] & (gap > np.maximum(step_of(want), step_of(land))) & (gap <= BED_HAIR)
         cut = (ramp & (land > want)) | short
-        lowered += int(cut.sum())
         land[cut] = f16_down(want[cut])
+        return land, int(cut.sum())
+    from bake import piece_runner
+    laid = piece_runner.compute("sheet_beds", todo, bed)
+    for tile in todo:
+        y0, x0, _, _, (ty, tx), _ = tile
+        land, cut = laid[tile]
+        h[y0:y0 + ty, x0:x0 + tx] = land
+        lowered += cut
+        if tiles is not None:
+            tiles.put(y0, x0, land, cut)
     count = model.count
     return lowered + plunge_pools(h, final, doc, model.parted_set, count, origin) + lip_beds(h, final, doc, model.parted_set, count, origin)
 
 
 from bake.fall_beds import LIP_REACH, LIP_UNDER, PLUNGE_LEAST, PLUNGE_MOST, PLUNGE_PER_DROP, PLUNGE_REACH, lip_beds, plunge_pools  # noqa: E402,F401  (split out)
+
+
+class SheetPieces:
+    """sheet_beds()'s tiles as pieces of the surface's store (FEAT.517 water; bake/surface_pieces.py, kind water_sheet, key "y0/x0"): a tile is
+    read back where the hash of what it reads equals its piece's: its own land, its padded labels as the reaches' keys (water.json `key`),
+    and for those reaches their level, shallow and big flags, which of them one sheet joins and which pairs a fall parts. The tiles read
+    no land but their own, so each is a part of its own. `pieces` the surface's (surface_pieces.Pieces, kind water_sheet) or another step's
+    (land_pieces.StepPieces, kind `<step>.sheet`: the planes join's, a step of its own, FEAT.517 R2 G)."""
+    KIND = "water_sheet"
+
+    def __init__(self, pieces, doc, model, origin):
+        from bake.surface_pieces import code_of
+        self.pieces, self.model, self.origin = pieces, model, tuple(origin)
+        self.KIND = pieces.kind("sheet") if hasattr(pieces, "kind") else self.KIND
+        self.kept = pieces.kept(self.KIND)
+        self.code = code_of("bake.water_verdict")
+        self.digests = {}
+
+    def _digest(self, y0, x0, land, lab):
+        from bake.surface_pieces import Hasher
+        d = Hasher("water-sheet-1", self.code, self.origin, (y0, x0))
+        d.array(np.ascontiguousarray(land, np.float32))
+        hash_reaches(d, lab, self.model)
+        return d.hexdigest()
+
+    def read(self, y0, x0, land, lab):
+        """The tile's points lowered when its piece holds (its land put in place), else None (solve it, then put())."""
+        from bake.surface_pieces import unwrap
+        digest = self.digests[(y0, x0)] = self._digest(y0, x0, land, lab)
+        got = unwrap(self.kept.get("%d/%d" % (y0, x0)), digest)
+        if got is None:
+            return None
+        n = int(np.frombuffer(got, "<i8", 1, 0)[0])
+        land[...] = np.frombuffer(got, "<f4", land.size, 8).reshape(land.shape)
+        self.pieces.live_key(self.KIND, "%d/%d" % (y0, x0))
+        return n
+
+    def put(self, y0, x0, land, lowered):
+        from bake.surface_pieces import wrap
+        self.pieces.put(self.KIND, "%d/%d" % (y0, x0), wrap(self.digests.pop((y0, x0)), np.array([lowered], "<i8").tobytes()
+                                                             + np.ascontiguousarray(land, "<f4").tobytes()))
 
 
 def mark_falls(doc):
@@ -901,8 +1048,9 @@ def load(folder):
             "levels": reach_levels(doc)}
 
 
-def faults(folder):
-    """{rule: faults} for every rule on the world folder. R3's value is its dict; R4's {deck: points}; R6's and R7's their dicts."""
+def faults(folder, sheets=None):
+    """{rule: faults} for every rule on the world folder. R3's value is its dict; R4's {deck: points}; R6's and R7's their dicts. `sheets`: a
+    WindowSheets (the sheet's windows shared with the verify's other checks, kept in the store)."""
     w = folder if isinstance(folder, dict) else load(folder)
     land, labels, box, plates = w["land"], w["labels"], w["box"], w["plates"]
     wet = labels > 0
@@ -911,7 +1059,7 @@ def faults(folder):
     decks = deck_mask(plates, box, land.shape) | banks.open_side_mask(land.shape, box, plates, w.get("open_water") or [])
     # a door's threshold opens onto water on purpose (a cave mouth at sea level, a crack by a fall's pool): no bank fault, as a deck's footprint
     thresholds = banks.door_mask(land.shape, box, w.get("doors") or [], w["heights"]["rooms"]) if w.get("doors") else np.zeros(land.shape, bool)
-    sheet = sheet_grid(labels, w["doc"])            # (the rules R1, R2 read the sheet as shipped, as the bank rule makes it hold)
+    sheet = sheet_grid(labels, w["doc"], sheets)
     return {
         "R1": bank_faults(land, labels, w["levels"], exempt=decks | thresholds, sheet=sheet),
         "R2": shore_faults(land, labels, w["levels"], exempt=decks | thresholds, sheet=sheet),

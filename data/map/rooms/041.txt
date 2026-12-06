@@ -1,0 +1,875 @@
+room mume:4027060
+id 41064
+name A Hidden Cavern
+fingerprint 0217f8fe56f9
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 118 -201 0
+loadflag FOOD
+exit south
+  to 38921
+description
+|This is a small, crude cavern where the local inhabitants have stored some
+|supplies. Various kinds of disgusting mouldy food lie scattered across the dirt
+|floor here. This damp and filthy cave seems an odd place for food storage. A
+|well, fashioned from large black rocks, is situated directly in the centre of
+|the cavern. The water within looks filthy and smells very bad. One could wonder
+|if anyone would drink from it unless they were dying of thirst. The only obvious
+|exit is south, back into the tunnel you used to enter here.
+|
+contents
+|There are five green slime moulds here.
+|
+
+room mume:14791398
+id 41067
+name Source of the Lake
+fingerprint d1029e80ba10
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain UNDERWATER
+coord 93 -229 0
+exit east
+  to 41068
+exit up
+  to 37932
+description
+|The current suddenly slows and you feel yourself ejected into a large watery
+|expanse. The colour of the water clouds your vision, but you see above you the
+|surface. The currents still grab you but unless you want to swim against them,
+|you must surface here.
+|
+
+room mume:2195431
+id 41068
+name Murky Torrent
+fingerprint a3fe4e6504fd
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain UNDERWATER
+coord 94 -229 0
+exit north
+  to 41069
+exit west
+  to 41067
+description
+|It seems ages since you were pulled into this underwater abyss. Your lungs now
+|scream for air and your limbs tire. Even your sight is gone, as the rust
+|colouring of the current means even your hand is unseen. The journey is also
+|rough and you bash into the rocky walls as the torrent takes a sharp bend. Your
+|only options are to let it carry you onwards, or to struggle in the opposite
+|direction.
+|
+
+room mume:2059129
+id 41069
+name Murky Torrent
+fingerprint c8701277a5dd
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain UNDERWATER
+coord 94 -228 0
+exit north
+  to 41070
+exit south
+  to 41068
+description
+|With the water dissolving the rocks, and picking up sediment, you have no idea
+|where you are going. You can either let the water take you, or else you will
+|have to fight against the flow. The only thing of comfort in this airless world
+|is that there seem to be no bends in the watery-tunnel to bash into.
+|
+
+room mume:12655762
+id 41070
+name Murky Torrent
+fingerprint baf0cef0d1b0
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain UNDERWATER
+coord 94 -227 0
+exit south
+  to 41069
+exit east
+  to 41071
+description
+|The waters in this part of the watercourse have eroded their way through rocks
+|which have deposited sediment in the flow. Looking back towards where the
+|torrent divided is only just possible. Ahead along the route of the water, only
+|a rusty colour can be seen.
+|
+
+room mume:4639864
+id 41071
+name Dividing of the Flow
+fingerprint 4d641edc302a
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain UNDERWATER
+coord 95 -227 0
+exit north
+  to 41072
+exit south
+  to 41073
+  exitflag FLOW
+exit west
+  to 41070
+exit up
+  to 41075
+description
+|This juncture of passages underwater is quite complex. From the north, a strong
+|current flows into this chamber, pitched at a steep gradient from south to
+|north. To the south and east is visible a dark tunnel leading down, the waters
+|obviously decending into it. Water from the north tunnel also makes its way
+|west, but due to the size of the exit, the water leaves in a more leisurely
+|fashion. Rocks and boulders of all size litter the bottom of the chamber along
+|the south wall.
+|
+
+room mume:14334106
+id 41072
+name Underwater Chamber
+fingerprint 1faf402e8609
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain UNDERWATER
+coord 95 -226 0
+exit south
+  to 41071
+description
+|This broken chamber looks to have once been part of a larger whole. To the
+|north, a strong current of water pushes its way towards you, through a
+|ramshackle wall of rocks and boulders. The few bubbles carried with the water
+|migrates upwards to provide a breathing space in the upper part of the chamber.
+|Strong eddies exist within the corners of the subterrean room and it is hard
+|work not to get swept downstream to the south.
+|
+
+room mume:4834809
+id 41073
+name Underwater Tunnel
+fingerprint e575827239c2
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain UNDERWATER
+coord 95 -228 0
+exit north
+  to 41071
+exit south
+  to 41074
+  exitflag FLOW
+description
+|The tunnel winds north and south and water fills it to the top. No sign can be
+|seen of any small cave or side passage where contact with the world of air above
+|could be made. As the visibility is low, it is hard to avoid the small bits of
+|rock that periodically fly past. It is easy to cruise with the flow south,
+|needing little energy. To swim north against the current is entirely different.
+|
+
+room mume:12210704
+id 41074
+name Underwater Bend
+fingerprint 7974a5069bf0
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain UNDERWATER
+coord 95 -229 0
+exit north
+  to 41073
+exit east
+  to 41076
+  exitflag FLOW
+description
+|The submerged tunnel rounds out here, forcing you to choose between one of the
+|walls for some guidance in the depths. The torrent flows down from the north
+|here, turning sharply to plunge off east. Much of the rock is pitted and worn as
+|small stones carried from upstream smash into the wall at this bend.
+|
+
+room mume:12266591
+id 41075
+name Dry Chamber
+fingerprint 06e45c9e66d6
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain CAVERN
+coord 94 -226 0
+exit down
+  to 41071
+description
+|By some caprice of geology, this dome-shaped chamber remains dry and full of
+|air, while below the underwater torrent churns. The cavern has smooth walls, as
+|if at one time it had been scoured by the stream that now flows beneath it.
+|
+contents
+|A small campfire burns here, its low flames giving off only a little light.
+|
+
+room mume:3197528
+id 41076
+name Underwater Tunnel
+fingerprint 5b3f5b97215e
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain UNDERWATER
+coord 96 -229 0
+exit east
+  to 41077
+  exitflag FLOW
+exit west
+  to 41074
+description
+|Onwards and on, the heady flow of water carries anything east. The way west is
+|now inclined upwards, though it passes under a rocky ledge as well. The water is
+|very cold and you cannot see far in either direction. As you do your utmost to
+|hold on to your possessions, you see no hope of any trapped air to refresh your
+|lungs.
+|
+
+room mume:1668469
+id 41077
+name Underwater Tunnel
+fingerprint b919af099d20
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain UNDERWATER
+coord 97 -229 0
+exit east
+  to 41079
+  exitflag FLOW
+exit west
+  to 41076
+description
+|In this jagged rock tunnel, the current of water heading east makes life easy
+|for swimming that way. Otherwise, a real effort to make headway west is
+|required. The water is not very clear, but it is good enough for you to keep
+|your bearings.
+|
+
+room mume:7453663
+id 41078
+name Under the Whirlpool
+fingerprint fe08f1481340
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain UNDERWATER
+coord 97 -228 0
+exit east
+  to 41080
+description
+|Below the turbulent eddying of the watery whirlpool, you can barely make out the
+|confines of the underwater current through the mass of bubbles, drawn down into
+|the depths. The fast current flows east along a rocky shelf, wider than it is
+|high.
+|
+
+room mume:1447882
+id 41079
+name Underwater Torrent
+fingerprint d739b14627fb
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain UNDERWATER
+coord 98 -229 0
+exit north
+  to 41080
+exit east
+  to 41082
+  exitflag FLOW
+exit west
+  to 41077
+description
+|Here within a a tall, narrow water-passage you are buffetted by the force of two
+|currents which meet here and flow off further east. To the west is a
+|continuation of the narrow tunnel. From the north wall descends a rocky tube,
+|carrying waters containing a few bubbles to join this aquatic corridor.
+|
+
+room mume:7575805
+id 41080
+name Underwater Tunnel
+fingerprint eceb23a04385
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain UNDERWATER
+coord 98 -228 0
+exit south
+  to 41079
+  exitflag FLOW
+exit east
+  to 41081
+exit west
+  to 41078
+description
+|The current speeds up as the height of the watery shelf under the whirlpool gets
+|lower in height. Just as it looks as if you will get forced into too narrow a
+|passage, the heavy flow arcs southwards and down a dark tunnel. The trapped
+|bubbles thin out and you can see a few dark blooms of life in the narrow crevice
+|at the back of the shelf to the east.
+|
+
+room mume:2649675
+id 41081
+name An Air-filled Crevice
+fingerprint e52282fdfc6a
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain TUNNEL
+coord 99 -228 0
+exit west
+  to 41080
+description
+|In the altering of the course of the water, the air carried with it has been
+|forced up into this crevice under the shelf. Although small, it provides a
+|useful supply of air for you and a welcome respite. The area still contains
+|plenty of water though.
+|
+
+room mume:10406210
+id 41082
+name Underwater Torrent
+fingerprint 53915dc65b3d
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain UNDERWATER
+coord 99 -229 0
+exit west
+  to 41079
+exit down
+  to 41083
+  exitflag FLOW
+description
+|The flow of the subterranean torrent eastwards halts here as the rocky passage
+|ends and the water is diverted down a wide fissure in the floor. Though the
+|fissure opens up below, you cannot tell how much deeper the currents lead or
+|whether you will find a precious air-pocket from which to take a breath.
+|
+
+room mume:782183
+id 41083
+name A Submerged Fissure
+fingerprint 6a70e37c4b09
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain UNDERWATER
+coord 99 -230 0
+exit east
+  to 41084
+exit up
+  to 41082
+description
+|This is the bottom of a wide fissure in the ceiling of a large submerged cavern.
+|As it is quite large, the speed of the currents is considerably slower than in
+|the tunnel above. The fissure narrows westwards, becoming too narrow to swim
+|into. Eastwards, the greater part of the cavern opens out but it is impossible
+|to see more than qualitative features.
+|
+
+room mume:15970158
+id 41084
+name Underwater Cavern
+fingerprint 02a250e98d59
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain UNDERWATER
+coord 100 -230 0
+exit east
+  doorname crack
+  to 41085
+  doorflag HIDDEN
+  exitflag DOOR
+exit west
+  to 41083
+exit up
+  to 119802
+description
+|Swimming about in this water-filled cavern you can see that this place was once
+|dry. A rough rocky wall and large stalactites indicate that the eroding feature
+|of the slow current has not had time to remove these features. Small cracks here
+|and there leak water out of this subterranean dead-end.
+|
+
+room mume:11004312
+id 41085
+name Underwater Niche
+fingerprint d410a4e5faf2
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain UNDERWATER
+coord 101 -230 0
+loadflag TREASURE
+loadflag ARMOUR
+loadflag KEY
+exit west
+  to 41084
+  exitflag DOOR
+description
+|Beyond the rocky crack, a small niche has been left undisturbed by the flow of
+|water. It looks like this has resulted in strange deposits encrusting the
+|chamber, as debris has found its way into here and then calcified. The only way
+|out is back into the cavern.
+|
+contents
+|A great key, carved from bone, rests here.
+|A beautiful emerald pendant lies on the ground.
+|A golden nugget is half-embedded in the ground.
+|On the ground is a foul orkish-looking metal helmet.
+|A broadsword lies here.
+|Some cracked and splintered pieces of wood float here.
+|
+
+room mume:15642750
+id 41088
+name Precarious Ladder
+fingerprint 004c81bb7918
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain CAVERN
+coord 135 -236 0
+exit east
+  to 41092
+exit up
+  to 37847
+exit down
+  to 41089
+description
+|You are in a ventilation shaft about 30 feet across which plunges downward (and
+|slightly westward) into the heart of the underground city. A cool air current
+|moves downward through the shaft. The rungs of a ladder have been carved into
+|the native rock of the west wall. Because of the tilt of the shaft, you are
+|actually hanging in space, relying on your firm and deliberate grip on the
+|ladder and the pressure of your feet to keep you from plunging downwards an
+|unknown distance into the shaft.
+|
+
+room mume:925604
+id 41089
+name Hanging Step
+fingerprint e9ea0d575cfc
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain CAVERN
+coord 135 -237 0
+exit east
+  to 41092
+exit up
+  to 41088
+exit down
+  to 41090
+description
+|You are in a circular shaft carved into the rock which extends far above and
+|below you. On the west wall of the shaft, it is possible to ascend or descend
+|using a ladder whose rungs have been carved out of the rock. Here, however,
+|there is a break in the ladder where movement along a horizontal fault has moved
+|the lower reaches of the shaft about five feet to the west. Since that time,
+|someone has bolted a rough metal step about three feet across below the
+|resulting overhang. It is from that step that you now look. Squeaks and
+|high-pitched cries surround you in the darkness.
+|
+
+room mume:7683185
+id 41090
+name Intersection of a Duct
+fingerprint 7f06a3f44482
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain CAVERN
+coord 135 -238 0
+exit up
+  to 41089
+exit down
+  to 41091
+description
+|Here a vertical circular shaft about thirty feet across is intersected by a
+|smaller duct, about five feet in height, which plunges westward into the stone.
+|Although this duct is blocked by an impassable metal grille, at least it
+|provides a place to rest from the arduous task of negotiating the rungs of the
+|ladder which extends above and below this point. The trash littering the floor
+|suggests that others have had the same idea.
+|
+
+room mume:2105821
+id 41091
+name At an Access Door
+fingerprint ad4deb71a663
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain CAVERN
+coord 135 -239 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 41094
+  exitflag CLIMB
+exit west
+  to 37848
+  exitflag DOOR
+exit up
+  to 41090
+description
+|You are in an air shaft thirty feet in diameter which ascends straight up into
+|the darkness. Directly below your feet the shaft turns west, but the angle is
+|sealed off by a metal grid which slopes downward and away from you to the east.
+|Just above the point where the grid intersects the west wall of the shaft there
+|is an access door. Originally it was flush with the wall, but the rock around it
+|has been crudely hacked away to provide space for a sort of alcove in which a
+|few can stand. The cool air makes an inhuman moaning sound as it passes through
+|the grid. Mixed with that sound you hear from the other side of the door a
+|number of strange piping cries or howls.
+|
+
+room mume:984897
+id 41092
+name East Side of the Shaft
+fingerprint 1a642c9a3dbc
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain TUNNEL
+coord 136 -237 0
+mobflag AGGRESSIVE_MOB
+exit down
+  to 41093
+description
+|After a long, sickening plunge, you land with a bone-crunching crash on a ledge
+|in the east wall of the shaft. It was formed when slippage along a horizontal
+|fault moved the top of the shaft a few feet to the east with respect to the
+|bottom. The ledge is encrusted with stinking guano and small bones.
+|
+
+room mm:41093
+id 41093
+name Pile of Debris
+fingerprint 032cec912d96
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain TUNNEL
+coord 136 -238 0
+loadflag ATTENTION
+exit south
+  to 41094
+  exitflag DOOR
+exit up
+  to 41092
+exit down
+  to 41094
+description
+|You land with a terrible crash on a surface composed of stones, bones, guano,
+|rags, rusted metal fragments, and other unpleasant substances. This pile of
+|debris seems to hang in mid-air as a projection from the east wall of the
+|near-vertical ventilation shaft. Perhaps, underlying it all, there are some
+|bolts or hooks in that wall which centuries ago caught some debris dumped down
+|the shaft, on which the rest of the pile has collected since. There is no way to
+|climb back up from here unless you are part spider.
+|
+contents
+|A strange bat-like creature is flitting around.
+|A strange bat-like creature is flitting around.
+|A strange bat-like creature is flitting around.
+|A strange bat-like creature is flitting around.
+|A strange bat-like creature is flitting around.
+|A strange bat-like creature is flitting around.
+|A strange bat-like creature is flitting around.
+|A strange bat-like creature is flitting around.
+|A strange bat-like creature is flitting around.
+|
+
+room mume:16739419
+id 41094
+name A Grid in the Shaft
+fingerprint 733516da2e06
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain TUNNEL
+coord 136 -239 0
+loadflag ATTENTION
+exit north
+  to 41093
+  doorflag HIDDEN
+  exitflag DOOR
+exit west
+  to 41091
+exit up
+  to 41093
+description
+|You slide, tumble, and at length come to a crunching and injurious stop. You
+|find yourself lying in a pile of garbage and guano. The refuse fills the angle
+|between the east wall of the ascending shaft and a diagonal grid, rising to the
+|west, which blocks the entire shaft. On the other side of the grid the shaft
+|continues to the west; the cool air blowing down from above makes a moaning
+|sound as it blows through the mesh. Other sounds surround you, too -
+|high-pitched squeaks come from all directions, and from the west, you hear, or
+|imagine you hear, guttural murmurs and strange piping cries.
+|
+contents
+|The corpse of a cavern-wing is lying here.
+|The corpse of a cavern-wing is lying here.
+|The corpse of a cavern-wing is lying here.
+|The corpse of a cavern-wing is lying here.
+|The corpse of a cavern-wing is lying here.
+|The corpse of a cavern-wing is lying here.
+|The corpse of a cavern-wing is lying here.
+|The corpse of a cavern-wing is lying here.
+|The corpse of a cavern-wing is lying here.
+|The corpse of a cavern-wing is lying here.
+|The corpse of a cavern-wing is lying here.
+|
+
+room mume:2491337
+id 41095
+name Small Tunnel
+fingerprint 9b5ad0ff1871
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 119 -202 0
+exit north
+  to 41096
+exit south
+  doorname boulder
+  to 34433
+  exitflag DOOR
+description
+|The floor of this small tunnel is coated with a thick layer of fine dust which
+|appears undisturbed by any tracks. It must have been quite a long time since
+|anyone has ventured into this place. North of here, the tunnel begins to narrow.
+|
+
+room mume:13119568
+id 41096
+name Broken Passage
+fingerprint 7ed3b01f31a4
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 119 -201 0
+exit south
+  to 41095
+description
+|Rubble covers the floor of this passage, and where it once continued to the
+|north it is now blocked by a single, huge slab. Exit to the north is impossible,
+|however the slab appears secure in its slanted position, propped against the
+|broken remnant of the ceiling. The passage widens to the south.
+|
+
+room mume:9713570
+id 41099
+name Blackened Hall
+fingerprint fc3b50bb0345
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 129 -237 0
+exit north
+  to 42130
+exit east
+  to 42137
+exit west
+  to 37871
+description
+|The ascending passage to the west ends here, in the southwestern corner of a
+|huge hall. The smooth walls have been darkened with a very thick layer of soot,
+|which has deposited with the passage of time. The stench of orcs is rather
+|strong in this place, and gets stronger to the northeast, where a massive dark
+|figure can barely be perceived standing amid the darkness.
+|
+
+room mume:15209566
+id 41106
+name Azaghal's Way
+fingerprint a77575a60c60
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+terrain CAVERN
+coord 107 -155 0
+exit east
+  to 37203
+exit west
+  to 41107
+description
+|Progress along this imposing roadway seems woefully slow. The great breadth of
+|the passage, and its high ceiling, make it appear foreshortened, contributing
+|further to the feeling that despite striding wearily onward, no distance has
+|been covered.
+|
+
+room mume:11753412
+id 41107
+name Azaghal's Way
+fingerprint 82bc5f555529
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+terrain CAVERN
+coord 106 -155 0
+exit east
+  to 41106
+exit west
+  to 37204
+description
+|Azaghal's Way marches steadily onward through the mighty Hithaeglir, ascending
+|steadily as it progresses eastward. Unmarked by the passage of time, this broad
+|thoroughfare retains the clean lines and solid feel, bestowed upon it by its
+|dwarven architects, so many years ago.
+|
+
+room mume:15752403
+id 41108
+name Azaghal's Way
+fingerprint 435afda0f9cf
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain CAVERN
+coord 95 -156 0
+exit east
+  to 37214
+exit west
+  to 41109
+description
+|The impenetrable darkness of this hallway seems never to diminish, and it would
+|almost seem that despite an endless march through the mountain, no progress has
+|been made. The heavy, rock walls press in on either side, despite the generous
+|dimensions of this passageway, and the only sound to be heard is the soft,
+|repeating echo of your own footfalls.
+|
+
+room mume:5434879
+id 41109
+name Azaghal's Way
+fingerprint 6808bad38c23
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain CAVERN
+coord 94 -156 0
+exit east
+  to 41108
+exit west
+  to 41110
+description
+|Soft footsteps seem to approach, but it is hard to tell if they are coming from
+|the east or the west. Gradually, however, it becomes apparent that they are only
+|echoes, making mischief in the unending darkness of this roadway.
+|
+
+room mume:6652182
+id 41110
+name Azaghal's Way
+fingerprint 602aeda7e49e
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain CAVERN
+coord 93 -156 0
+exit east
+  to 41109
+exit west
+  to 41111
+description
+|Broad and high, with a smooth floor and straight stone walls, Azaghal's Way
+|strides confidently on through the mountain, rising steadily in its eastward
+|progression. No sound is to be heard, save for that of your own footfalls.
+|
+contents
+|A lurg leader of the Uruk-moragog looks at you from a bloody helm.
+|A great warg pads around, looking to rip something apart.
+|A great warg pads around, looking to rip something apart.
+|An Uruk-moragog warrior glares around him, ready for enemies.
+|An Uruk-moragog warrior glares around him, ready for enemies.
+|An Uruk-moragog warrior glares around him, ready for enemies.
+|An Uruk-moragog warrior glares around him, ready for enemies.
+|
+
+room mume:15299366
+id 41111
+name Azaghal's Way
+fingerprint 48086578f316
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain CAVERN
+coord 92 -156 0
+exit east
+  to 41110
+exit west
+  to 37396
+description
+|A march of dwarves led by Azaghal to confront the dreaded Glaurung, a dragon of
+|the caves, once echoed the halls. Azaghal, being of brave soul, engaged the foul
+|beast, and died an honourable death on a cold and stony battlefield. The folk of
+|Khazad-dum named this mighty roadway in his memory.
+|

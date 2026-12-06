@@ -1,0 +1,1211 @@
+room mume:6568685
+id 100047
+name Path to Dwaling
+fingerprint 2d25204a506e
+area the Shire
+terrain FIELD
+coord 184 -65 0
+exit north
+  to 100454
+exit east
+  to 103416
+  exitflag ROAD
+exit west
+  to 100048
+  exitflag ROAD
+description
+|You are on the only path to Dwaling, which stretches straight east-west for some
+|distance. The path is not too wide, but old criss-cross tracks of wheels and
+|hooves suggest it is well-used. On the two sides of the path, the vast grassland
+|and undulating hills create a scenic contrast.
+|
+contents
+|A hobbit is here walking around.
+|
+
+room mume:9847030
+id 100048
+name Path to Dwaling
+fingerprint 2d25204a506e
+area the Shire
+terrain FIELD
+coord 183 -65 0
+exit north
+  to 100441
+exit east
+  to 100047
+  exitflag ROAD
+exit west
+  to 100049
+  exitflag ROAD
+description
+|You are on the only path to Dwaling, which stretches straight east-west for some
+|distance. The path is not too wide, but old criss-cross tracks of wheels and
+|hooves suggest it is well-used. On the two sides of the path, the vast grassland
+|and undulating hills create a scenic contrast.
+|
+
+room mume:2908858
+id 100049
+name Path to Dwaling
+fingerprint 2d25204a506e
+area the Shire
+terrain FIELD
+coord 182 -65 0
+exit north
+  to 100428
+exit east
+  to 100048
+  exitflag ROAD
+exit west
+  to 100051
+  exitflag ROAD
+description
+|You are on the only path to Dwaling, which stretches straight east-west for some
+|distance. The path is not too wide, but old criss-cross tracks of wheels and
+|hooves suggest it is well-used. On the two sides of the path, the vast grassland
+|and undulating hills create a scenic contrast.
+|
+
+room mume:6327251
+id 100051
+name Path to Dwaling
+fingerprint 97b6a04afd30
+area the Shire
+terrain FIELD
+coord 181 -65 0
+exit north
+  to 100417
+exit south
+  to 2572
+exit east
+  to 100049
+  exitflag ROAD
+exit west
+  to 100053
+  exitflag ROAD
+description
+|You are on the only path to Dwaling, which stretches straight east-west for some
+|distance. The path is not too wide, but old criss-cross tracks of wheels and
+|hooves suggest it is well-used. On the two sides of the path, the vast grassland
+|and undulating hills create a scenic contrast. A small trail leads up the slope
+|on your south.
+|
+
+room mume:8148402
+id 100053
+name Path to Dwaling
+fingerprint 2d25204a506e
+area the Shire
+terrain FIELD
+coord 180 -65 0
+exit north
+  to 100403
+exit east
+  to 100051
+  exitflag ROAD
+exit west
+  to 100186
+  exitflag ROAD
+description
+|You are on the only path to Dwaling, which stretches straight east-west for some
+|distance. The path is not too wide, but old criss-cross tracks of wheels and
+|hooves suggest it is well-used. On the two sides of the path, the vast grassland
+|and undulating hills create a scenic contrast.
+|
+
+room mume:15705347
+id 100059
+name Path to Dwaling
+fingerprint 2d25204a506e
+area the Shire
+terrain FIELD
+coord 178 -65 0
+exit north
+  to 100378
+exit east
+  to 100186
+  exitflag ROAD
+exit west
+  to 100066
+  exitflag ROAD
+description
+|You are on the only path to Dwaling, which stretches straight east-west for some
+|distance. The path is not too wide, but old criss-cross tracks of wheels and
+|hooves suggest it is well-used. On the two sides of the path, the vast grassland
+|and undulating hills create a scenic contrast.
+|
+
+room mume:838480
+id 100066
+name Path to Dwaling
+fingerprint 2d25204a506e
+area the Shire
+terrain FIELD
+coord 177 -65 0
+exit north
+  to 100369
+exit east
+  to 100059
+  exitflag ROAD
+exit west
+  to 100339
+  exitflag ROAD
+description
+|You are on the only path to Dwaling, which stretches straight east-west for some
+|distance. The path is not too wide, but old criss-cross tracks of wheels and
+|hooves suggest it is well-used. On the two sides of the path, the vast grassland
+|and undulating hills create a scenic contrast.
+|
+
+room mume:14303208
+id 100081
+name Path to Dwaling
+fingerprint 2d25204a506e
+area the Shire
+terrain FIELD
+coord 174 -65 0
+exit north
+  to 100358
+exit east
+  to 100350
+  exitflag ROAD
+exit west
+  to 100087
+  exitflag ROAD
+description
+|You are on the only path to Dwaling, which stretches straight east-west for some
+|distance. The path is not too wide, but old criss-cross tracks of wheels and
+|hooves suggest it is well-used. On the two sides of the path, the vast grassland
+|and undulating hills create a scenic contrast.
+|
+
+room mume:10453202
+id 100087
+name Path to Dwaling
+fingerprint 97b6a04afd30
+area the Shire
+terrain FIELD
+coord 173 -65 0
+exit north
+  to 100210
+exit south
+  to 2511
+exit east
+  to 100081
+  exitflag ROAD
+exit west
+  to 108546
+  exitflag ROAD
+description
+|You are on the only path to Dwaling, which stretches straight east-west for some
+|distance. The path is not too wide, but old criss-cross tracks of wheels and
+|hooves suggest it is well-used. On the two sides of the path, the vast grassland
+|and undulating hills create a scenic contrast. A small trail leads up the slope
+|on your south.
+|
+
+room mume:12194473
+id 100186
+name Path to Dwaling
+fingerprint 2d25204a506e
+area the Shire
+terrain FIELD
+coord 179 -65 0
+exit north
+  to 100390
+exit east
+  to 100053
+  exitflag ROAD
+exit west
+  to 100059
+  exitflag ROAD
+description
+|You are on the only path to Dwaling, which stretches straight east-west for some
+|distance. The path is not too wide, but old criss-cross tracks of wheels and
+|hooves suggest it is well-used. On the two sides of the path, the vast grassland
+|and undulating hills create a scenic contrast.
+|
+
+room mume:16244319
+id 100210
+name Grassland
+fingerprint d877c73f0fad
+area the Shire
+terrain FIELD
+coord 173 -64 0
+exit south
+  to 100087
+exit east
+  to 100358
+description
+|You see an endless expanse of grass extending northwards from the path to the
+|south, broken only by a few scattered trees. Near the path, the grass reaches
+|only to your ankles, but as you trudge on, more and more of your body gets
+|submerged in the green sea. You have no choice but to retreat to the civilized
+|path.
+|
+
+room mume:13134399
+id 100339
+name Path to Dwaling
+fingerprint 97b6a04afd30
+area the Shire
+terrain FIELD
+coord 176 -65 0
+exit north
+  to 100364
+exit south
+  to 2567
+exit east
+  to 100066
+  exitflag ROAD
+exit west
+  to 100350
+  exitflag ROAD
+description
+|You are on the only path to Dwaling, which stretches straight east-west for some
+|distance. The path is not too wide, but old criss-cross tracks of wheels and
+|hooves suggest it is well-used. On the two sides of the path, the vast grassland
+|and undulating hills create a scenic contrast. A small trail leads up the slope
+|on your south.
+|
+
+room mume:1281209
+id 100350
+name Path to Dwaling
+fingerprint 2d25204a506e
+area the Shire
+terrain FIELD
+coord 175 -65 0
+exit north
+  to 100359
+exit east
+  to 100339
+  exitflag ROAD
+exit west
+  to 100081
+  exitflag ROAD
+description
+|You are on the only path to Dwaling, which stretches straight east-west for some
+|distance. The path is not too wide, but old criss-cross tracks of wheels and
+|hooves suggest it is well-used. On the two sides of the path, the vast grassland
+|and undulating hills create a scenic contrast.
+|
+
+room mume:10421059
+id 100358
+name Grassland
+fingerprint 88b8b5caeb8a
+area the Shire
+terrain FIELD
+coord 174 -64 0
+exit south
+  to 100081
+exit east
+  to 100359
+exit west
+  to 100210
+description
+|You see an endless expanse of grass extending northwards from the path to the
+|south, broken only by a few scattered trees. Near the path, the grass reaches
+|only to your ankles, but as you trudge on, more and more of your body gets
+|submerged in the green sea. You have no choice but to retreat to the civilized
+|path.
+|
+
+room mume:5227225
+id 100359
+name Grassland
+fingerprint 88b8b5caeb8a
+area the Shire
+terrain FIELD
+coord 175 -64 0
+exit south
+  to 100350
+exit east
+  to 100364
+exit west
+  to 100358
+description
+|You see an endless expanse of grass extending northwards from the path to the
+|south, broken only by a few scattered trees. Near the path, the grass reaches
+|only to your ankles, but as you trudge on, more and more of your body gets
+|submerged in the green sea. You have no choice but to retreat to the civilized
+|path.
+|
+
+room mume:1508190
+id 100364
+name Grassland
+fingerprint 88b8b5caeb8a
+area the Shire
+terrain FIELD
+coord 176 -64 0
+exit south
+  to 100339
+exit east
+  to 100369
+exit west
+  to 100359
+description
+|You see an endless expanse of grass extending northwards from the path to the
+|south, broken only by a few scattered trees. Near the path, the grass reaches
+|only to your ankles, but as you trudge on, more and more of your body gets
+|submerged in the green sea. You have no choice but to retreat to the civilized
+|path.
+|
+
+room mume:16658124
+id 100369
+name Grassland
+fingerprint 88b8b5caeb8a
+area the Shire
+terrain FIELD
+coord 177 -64 0
+exit south
+  to 100066
+exit east
+  to 100378
+exit west
+  to 100364
+description
+|You see an endless expanse of grass extending northwards from the path to the
+|south, broken only by a few scattered trees. Near the path, the grass reaches
+|only to your ankles, but as you trudge on, more and more of your body gets
+|submerged in the green sea. You have no choice but to retreat to the civilized
+|path.
+|
+
+room mume:8163823
+id 100378
+name Grassland
+fingerprint 88b8b5caeb8a
+area the Shire
+terrain FIELD
+coord 178 -64 0
+exit south
+  to 100059
+exit east
+  to 100390
+exit west
+  to 100369
+description
+|You see an endless expanse of grass extending northwards from the path to the
+|south, broken only by a few scattered trees. Near the path, the grass reaches
+|only to your ankles, but as you trudge on, more and more of your body gets
+|submerged in the green sea. You have no choice but to retreat to the civilized
+|path.
+|
+
+room mume:14363535
+id 100390
+name Grassland
+fingerprint 88b8b5caeb8a
+area the Shire
+terrain FIELD
+coord 179 -64 0
+exit south
+  to 100186
+exit east
+  to 100403
+exit west
+  to 100378
+description
+|You see an endless expanse of grass extending northwards from the path to the
+|south, broken only by a few scattered trees. Near the path, the grass reaches
+|only to your ankles, but as you trudge on, more and more of your body gets
+|submerged in the green sea. You have no choice but to retreat to the civilized
+|path.
+|
+
+room mume:13553547
+id 100403
+name Grassland
+fingerprint 88b8b5caeb8a
+area the Shire
+terrain FIELD
+coord 180 -64 0
+exit south
+  to 100053
+exit east
+  to 100417
+exit west
+  to 100390
+description
+|You see an endless expanse of grass extending northwards from the path to the
+|south, broken only by a few scattered trees. Near the path, the grass reaches
+|only to your ankles, but as you trudge on, more and more of your body gets
+|submerged in the green sea. You have no choice but to retreat to the civilized
+|path.
+|
+
+room mume:6291122
+id 100417
+name Grassland
+fingerprint 88b8b5caeb8a
+area the Shire
+terrain FIELD
+coord 181 -64 0
+exit south
+  to 100051
+exit east
+  to 100428
+exit west
+  to 100403
+description
+|You see an endless expanse of grass extending northwards from the path to the
+|south, broken only by a few scattered trees. Near the path, the grass reaches
+|only to your ankles, but as you trudge on, more and more of your body gets
+|submerged in the green sea. You have no choice but to retreat to the civilized
+|path.
+|
+
+room mume:1232090
+id 100428
+name Grassland
+fingerprint 88b8b5caeb8a
+area the Shire
+terrain FIELD
+coord 182 -64 0
+exit south
+  to 100049
+exit east
+  to 100441
+exit west
+  to 100417
+description
+|You see an endless expanse of grass extending northwards from the path to the
+|south, broken only by a few scattered trees. Near the path, the grass reaches
+|only to your ankles, but as you trudge on, more and more of your body gets
+|submerged in the green sea. You have no choice but to retreat to the civilized
+|path.
+|
+
+room mume:2998763
+id 100441
+name Grassland
+fingerprint 54a82502ee29
+area the Shire
+terrain FIELD
+coord 183 -64 0
+exit south
+  to 100048
+exit east
+  to 100454
+exit west
+  to 100428
+description
+|You see an endless expanse of grass extending northwards from the path to the
+|south, broken only by a few scattered trees. Near the path, the grass reaches
+|only to your ankles, but as you trudge on, more and more of your body gets
+|submerged in the green sea. You have no choice but to retreat to the civilised
+|path.
+|
+contents
+|A Bounder is here, patrolling the Shire and watching for evil.
+|
+
+room mume:8724671
+id 100454
+name Grassland
+fingerprint 636e59b4546f
+area the Shire
+terrain FIELD
+coord 184 -64 0
+exit south
+  to 100047
+exit east
+  to 108519
+exit west
+  to 100441
+description
+|You see an endless expanse of grass extending northwards from the path to the
+|south, broken only by a few scattered trees. Near the path, the grass reaches
+|only to your ankles, but as you trudge on, more and more of your body gets
+|submerged in the green sea. You have no choice but to retreat to the civilised
+|path.
+|
+
+room mume:1126647
+id 100468
+name Narrow Path in the Woody End
+fingerprint d483c46574a4
+area the Shire
+terrain FOREST
+coord 166 -90 0
+exit north
+  to 2941
+  exitflag ROAD
+exit south
+  to 2919
+  exitflag ROAD
+exit east
+  to 2937
+exit west
+  to 2939
+description
+|You stand on a narrow path going through the forest, or around it. You could not
+|figure out which it was. Oaks, beeches and other great trees border the path.
+|Old fallen branches lay on the ground. Now and again you notice something in the
+|corner of your eye, however, when you turn or look you notice nothing.
+|
+contents
+|A black wolf pads restlessly, looking for its next prey.
+|
+
+room mume:14048581
+id 100523
+name A Tiny Forest Clearing
+fingerprint e8137a39488e
+area the Shire
+terrain FIELD
+coord 165 -91 0
+exit north
+  to 2939
+exit south
+  to 2917
+exit east
+  to 2919
+description
+|You have entered a clearing between the woody path and the forest. The grass has
+|had the chance to grow tall here and the place has its own atmosphere. The
+|peacefulness of the place is sometimes bothered by animal bellows from the
+|eastern woods. Otherwise there is nothing else here, but you can see some ruins
+|to the south.
+|
+
+room mume:1739894
+id 100524
+name Torture Chamber
+fingerprint 316db878d5ba
+area Goblin-town
+light DARK
+ridable NOT_RIDABLE
+terrain CAVERN
+coord 452 -87 0
+exit south
+  to 9333
+  exitflag DOOR
+exit down
+  to 100525
+description
+|This chamber is filled with shackles, irons, vices and other equally cruel
+|torture devices. Dried stains of blood give the floor a marbled look. A foul
+|stench can be felt from an opening leading to a cave below.
+|
+contents
+|A gnarled and crouching old orc is here, his head hung low.
+|
+
+room mume:15996821
+id 100525
+name Golfimbul's Gruesome Grotto
+fingerprint df356ac4a254
+area Goblin-town
+light DARK
+ridable NOT_RIDABLE
+terrain CAVERN
+coord 452 -86 0
+exit up
+  to 100524
+description
+|This is the strangely decorated sleeping chamber of Golfimbul. A huge bed made
+|from bones is placed against the northern wall of this smelly cave.
+|
+contents
+|A hungry warg stands here, sniffing around for flesh.
+|
+
+room mume:16106771
+id 100526
+name A Small Cave
+fingerprint 2f6099411aad
+area Goblin-town
+light DARK
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 453 -92 0
+exit south
+  to 100527
+exit up
+  to 9321
+  exitflag DOOR
+description
+|This cave seems to have been abandoned for years. The air is stale and heavy;
+|dust has settled everywhere. In the corners, where old bones were thrown, mould
+|has grown thickly and then died for lack of nourishment.
+|
+
+room mume:12326380
+id 100527
+name A Cave
+fingerprint 6fa2a060aa57
+area Goblin-town
+light DARK
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 453 -93 0
+exit north
+  to 100526
+description
+|The owner of this cave has been gone for a long time, though his servant has
+|waited timidly for him to return. Other orcs have pillaged the place, however,
+|and there is nothing of value here... just a few scraps of skin lying around,
+|with some writing on them.
+|
+contents
+|A gnarled and crouching old orc is here, his head hung low.
+|
+
+room mume:15222853
+id 100528
+name Within a Rocky Passage
+fingerprint e2126e48ce48
+area the Road to Grey Havens
+terrain WATER
+coord 62 -75 -1
+exit south
+  to 1384
+exit west
+  to 104381
+  exitflag CLIMB
+description
+|This tunnel must have one time been completely filled with water. Though there
+|is still a large amount of water passing through here now, it does not reach the
+|top of the passage, thus allowing for some breathing room. The entire passage
+|consists of smooth rock, undoubtedly molded by water. Rushing water leads west
+|towards what seems to be the outside, however there appears to be a steep drop
+|in that direction.
+|
+
+room mume:13610250
+id 100529
+name A Side Tunnel in the Cavern
+fingerprint 488feabb57da
+area Goblin-town
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 437 -91 0
+exit south
+  to 100530
+exit west
+  to 9444
+description
+|This tunnel emerges from the eastern end of the cavern to the west, and suddenly
+|bends to the south. It is clear that this tunnel is not natural: it looks as if
+|it was axed into the mountain with brute force. The ceiling is much taller and
+|rougher to the south than to the west; gravel and boulders are piled along the
+|tunnel walls.
+|
+
+room mume:642871
+id 100530
+name A Circular Cave
+fingerprint b71946abf1cc
+area Goblin-town
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 437 -92 0
+exit north
+  to 100529
+description
+|This circle-shaped cave is old but not natural. Many toolmarks and other
+|imperfections from the making of it can be seen all around. The ceiling is high,
+|and though the cave is likely not of the making of skilled mountain dwarves, it
+|is spacious and should be able to fit the purpose it was meant for. In the
+|eastern part of the cave stand two stone tables of different sizes and behind
+|them a small furnace made of dark stone.
+|
+
+room mume:12972
+id 100532
+name Path to the Misty Mountains
+fingerprint 7744b42f8f52
+area the Ettenmoors
+sundeath SUNDEATH
+terrain FIELD
+coord 392 -67 0
+exit north
+  to 7076
+exit south
+  to 7074
+  exitflag ROAD
+exit east
+  to 7085
+  exitflag ROAD
+exit west
+  to 7022
+description
+|The trail here bends east on its way to the Mountains, skirting the Bruinen
+|moors to the south and riding the eastern end of a rolling expanse of heath to
+|the north.
+|
+
+room mume:5989635
+id 100537
+name Bruinen Heath
+fingerprint eea02147a539
+area the Ettenmoors
+sundeath SUNDEATH
+terrain FIELD
+coord 391 -67 0
+exit north
+  to 7022
+exit south
+  to 7039
+exit east
+  to 100532
+exit west
+  to 7025
+description
+|You are wandering in the heath, a rolling expanse of country covered with earth
+|golden underbrush. The land gently rises and falls, smoothed and rippled by the
+|west wind carrying precious moisture from the Bruinen to all the life that
+|inhabit this heath under the unbounded sky.
+|
+
+room mume:3636471
+id 100581
+name Underneath a Bridge
+fingerprint 1d2ab4b3fb0f
+area the Lhun Valley
+terrain SHALLOW
+coord 61 -67 -1
+exit east
+  to 100582
+exit west
+  to 104374
+exit up
+  to 116112
+description
+|A small stream flowing eastward flows under an old wooden bridge here. Although
+|there are a few mossy corners where perpetual shade reigns, the space under the
+|bridge is breezy and well lit when the sun or moon is in the sky. The stream,
+|which is easily waded, flows gently over old grey rounded rocks and makes a
+|musical sound as it trickles toward the sea.
+|
+contents
+|A domesticated pony, beast of burden to many, stands here.
+|
+
+room mume:11575633
+id 100582
+name Trickling Stream
+fingerprint 3404f933aaad
+area the Lhun Valley
+ridable NOT_RIDABLE
+terrain SHALLOW
+coord 64 -67 0
+exit east
+  to 1149
+exit west
+  to 100581
+description
+|This is the mouth of a small forest stream which joins the great Lhun here. It
+|is shallow enough to wade, but the banks are steep. Westwards one can see the
+|outline of a bridge. The trees grow closer together to the east, casting a dark
+|shadow on the ground below them.
+|
+
+room mume:1110508
+id 100639
+name The Golden Wood
+fingerprint 9b964cf84a25
+area Lorien
+terrain FOREST
+coord 442 -149 0
+exit south
+  to 21835
+exit east
+  to 96201
+exit west
+  to 21873
+description
+|The golden forest stretches out in all directions except to the east, where it
+|gives way to a mixed forest of elm trees, oaks, ashes and rowans. In that
+|direction the trees are mostly brown, green and grey, but the glow of the Golden
+|Wood lies about them like the merry firelight from a hearth lit during a feast
+|in an elven hall.
+|
+contents
+|A blue dragonfly is circling around.
+|
+
+room mm:100782
+id 100782
+name On the Top of a Hill
+fingerprint 75de97509475
+terrain HILLS
+coord 186 -114 0
+exit north
+  exitflag UNMAPPED
+exit south
+  exitflag UNMAPPED
+exit east
+  to 95177
+exit west
+  exitflag UNMAPPED
+description
+|You find yourself on the top of a hill. The ground seen barren here. You try to
+|look through the misty air, but all you see is the shapes of the other hills,
+|looking like huge, ancient, grazing creatures.
+|
+contents
+|A copper penny lies on the ground.
+|
+
+room mume:9132989
+id 100806
+name On the Top of a Hill
+fingerprint 2ee3df8e844c
+area the Barrow-downs
+sundeath SUNDEATH
+terrain HILLS
+coord 189 -124 0
+exit north
+  to 17397
+exit south
+  to 17473
+exit east
+  to 17391
+exit west
+  to 17389
+description
+|You find yourself on the top of a hill. The ground seems barren here. You try to
+|look through the misty air, but all you see is the shapes of the other hills,
+|looking like huge, ancient, grazing creatures.
+|
+
+room mume:11389052
+id 100807
+name Grasslands
+fingerprint 676a280f45bb
+area Eregion
+sundeath SUNDEATH
+terrain FIELD
+coord 300 -176 0
+exit north
+  to 12883
+exit south
+  to 12630
+exit east
+  to 12881
+exit west
+  to 12628
+description
+|The grasslands end here, but stretch out to the north and east. The south and
+|west boundaries of the fields here are made by a cracked road as it follows a
+|river to its south. The evidence of some farm animal, possibly sheep, lies all
+|around with criss-crossed tracks and spoor.
+|
+
+room mume:7450867
+id 100835
+name Small Cavern
+fingerprint 2c688172f329
+area the Lorien Surroundings
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 456 -176 0
+exit up
+  to 98027
+  exitflag DOOR
+exit down
+  to 100836
+description
+|This cavern appears to be home to various small insects. Here and there in the
+|dirt, a dead beetle or a squirming maggot can be noticed. The dirty cavern
+|descends further, but one could only guess what is at its end. There is a tiny
+|animal skull lying on the floor of the cavern, stripped completely bare.
+|
+contents
+|A small termite is running around making strange sounds.
+|A small termite is running around making strange sounds.
+|A small termite is running around making strange sounds.
+|A small termite is running around making strange sounds.
+|
+
+room mume:2961518
+id 100836
+name Dark Cave
+fingerprint 8269f950b173
+area the Lorien Surroundings
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 456 -177 0
+mobflag AGGRESSIVE_MOB
+exit up
+  to 100835
+description
+|Silence hangs in this cave like an ever present gloom as all noise seems muffled
+|and absorbed by the earthen walls. No draft of fresh air is felt in this dark
+|place, yet a passage seems to ascend towards the surface through another,
+|smaller cavern. Flecks of stripped bone dot this cave's dirt floor like mosaic
+|tiling.
+|
+contents
+|The corpse of a giant termite is lying here.
+|
+
+room mume:2569576
+id 100838
+name Entrance to a Dreadful Cave
+fingerprint e5230fab92b8
+area the Old East Road
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 339 -71 0
+exit north
+  to 116313
+  exitflag DOOR
+exit east
+  to 6923
+  exitflag DOOR
+description
+|A large stone door is set into the eastern wall of this blackened cave. Marks of
+|charcoal and dried blood can be seen on the walls and floor. A round opening to
+|the north leads to a downwards sloping tunnel. A sharp, strong smell makes the
+|atmosphere thick in here. A stonedoor is set in the eastern wall, and high above
+|it a large, dark hole leads into the darkness.
+|
+note
+|climb hole
+|
+
+room mume:11065659
+id 100878
+name Collapsed Passage
+fingerprint 657a6bfbf00a
+area the Old East Road
+light DARK
+ridable NOT_RIDABLE
+terrain TUNNEL
+coord 327 -71 0
+exit east
+  to 5606
+exit west
+  to 123172
+  exitflag NO_MATCH
+description
+|The passage, or what remains of it, runs east-west here, ending with an arched
+|door to the east. Once it had been quite wide and high, with ornamented walls
+|and curved ceiling, but now the destruction looks as complete as if the hills
+|themselves finally brought their wrath down on those who dared to disturb their
+|rest. Somebody has cleaned the rubble just enough to make it possible to pass,
+|but there is no telling when the walls or the roof might collapse again.
+|
+
+room mume:12970028
+id 100901
+name Lightly Brushed Slope
+fingerprint 48465550ce7e
+area Eregion
+sundeath SUNDEATH
+terrain FIELD
+coord 335 -173 0
+exit south
+  to 14509
+exit east
+  to 14519
+exit west
+  to 14517
+description
+|The ground here is slightly inclined, rising as it travels to the west. Although
+|a layer of grass covers much of the ground, the dominant vegetation is
+|definitely the many types of bushes and shrubs growing everywhere. Holly bushes
+|grow close to patches of nettles, creating an intricate maze which can easily
+|leave a traveller lost and scratched. Portions of the ground under the brush is
+|bare earth, worn down by animals seeking shelter for the night.
+|
+contents
+|A sprawling green bush of stinging nettle grows here.
+|A bright green holly bush is growing here.
+|Partly covered by the bush's green leaves, there are three piles of hollyberries.
+|
+
+room mume:10552627
+id 100921
+name Inside a Dark and Damp Cave
+fingerprint 95f090afcb5d
+area Fangorn
+light DARK
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 374 -220 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 100923
+exit east
+  to 100922
+exit west
+  doorname crevice
+  to 20712
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|The river's surging against the rock outside causes large and continuous waves
+|of sound to echo around this rocky void. As if that were not unsettling enough,
+|the roof is pierced through with tangled roots and the floor and walls are rough
+|with cracks and crevices. Anything could be lying in the dark, waiting to feast
+|on whatever creatures happen to stray in here.
+|
+contents
+|The corpse of a huge millipede is lying here.
+|The corpse of a huge millipede is lying here.
+|The corpse of a huge millipede is lying here.
+|The remains of a large puffball lie here in a heap of rotting compost.
+|
+
+room mume:15538778
+id 100922
+name At the Back of the Cave
+fingerprint c9609918140a
+area Fangorn
+light DARK
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 375 -220 0
+exit west
+  to 100921
+description
+|This is the back of the cave. The sound of the river is less loud here and the
+|air less moisture-laden. Yet tree roots seem to penetrate every crack from every
+|wall, giving many dark nooks and crannies. It seems that things are constantly
+|moving in peripheral vision. Who knows what is hiding and lurking in this dark
+|hole.
+|
+contents
+|A large bulbous puffball is pulsating slightly.
+|
+
+room mume:5768956
+id 100923
+name A Deep Alcove in the Cave
+fingerprint 20a9baeec2ba
+area Fangorn
+light DARK
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 374 -219 0
+exit south
+  to 100921
+description
+|The cave seems to extend no further than this. The darkness here is total and
+|permanent, outside the direct line of the cave entrance. The moist walls are
+|covered with twisted roots and the floor is damp and rough, giving plenty of
+|opportunities for creatures of the dark to hide.
+|
+contents
+|A huge millipede is writhing around here.
+|
+
+room mume:3131678
+id 100980
+name Watery Cave
+fingerprint 9ac4d7d7bacf
+area the Ancient Broken Road
+terrain WATER
+coord 360 -88 0
+exit east
+  to 100981
+exit west
+  doorname stoneblock
+  to 15674
+  doorflag HIDDEN
+  doorflag DELAYED
+  exitflag DOOR
+description
+|This large cave has two sections, the western half here is dominated by a large
+|pool of water running from the west wall to a stone dock on the edge of the
+|stone floor in the eastern cave. The roof and walls of the cave are all made of
+|dark blocks of stone with the cracks filled by mortar. The floor of this part of
+|the cave might also be artificial but it lies too far below the surface of the
+|pool to see.
+|
+contents
+|An albino fish is swimming here, looking for some food.
+|
+
+room mume:13851660
+id 100981
+name Storage Cave
+fingerprint 67bf7152b4da
+area the Ancient Broken Road
+light DARK
+terrain CAVERN
+coord 361 -88 0
+mobflag AGGRESSIVE_MOB
+exit west
+  to 100980
+description
+|Dark stone blocks that have been fitted together closely make up the floor, roof
+|and walls here. This part of the large cave is full of the remains of shelves,
+|barrels, and other commonly used methods of storing materials. The wood has
+|decayed and rotted in the moist air over time. The edge of a large pool of water
+|lies on the west edge of this section of the cave. In the east wall is an area
+|about the size of a door that has filled with debris from what might be a
+|collapsed tunnel beyond.
+|
+contents
+|A skeleton of some humanoid lies in the dust.
+|A giant trained dog is here.
+|An outcast hunter is here.
+|
+
+room mume:16463754
+id 100982
+name At the Basin
+fingerprint bc78999686a3
+area the Ancient Broken Road
+sundeath SUNDEATH
+terrain FIELD
+coord 370 -93 0
+exit north
+  to 100983
+exit west
+  to 15841
+description
+|The living pressure of the River Bruinen has gnawed away at the countryside and
+|formed this calm basin adjacent to the river. The slower water makes it a
+|popular place for the animals of the land to gather and drink. The water is
+|murky from the settling mud brought down from the water to the north; the murky
+|colour makes it impossible to tell what could be found deep within its depths.
+|
+contents
+|A colourful butterfly is fluttering around here.
+|A small grasshopper clings to a blade of grass, ready to spring.
+|
+
+room mume:2842462
+id 100983
+name Sharp Bend in the Tributary River
+fingerprint ce9cec429a68
+area the Ancient Broken Road
+sundeath SUNDEATH
+terrain WATER
+coord 370 -92 0
+exit north
+  to 15669
+  exitflag FLOW
+exit south
+  to 100982
+exit east
+  to 15667
+exit west
+  to 15831
+description
+|The river bends sharply here as it flows from the east to the north. White foam
+|and bubbles can be seen in the swift water. Branches and other flotsam float
+|along the western edge of the river. All the flotsam is heavily damaged or
+|broken into small pieces.
+|

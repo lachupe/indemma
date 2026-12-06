@@ -25,7 +25,7 @@ for argument in "$@"; do
   esac
 done
 [[ -n "$map" ]] || map="$(python3 tools/store_paths.py map)"
-[[ -f "$map" ]] || { echo "props_bake.sh: no map at $map (--map=...)" >&2; exit 2; }
+[[ -f "$map/map.txt" ]] || { echo "props_bake.sh: no map at $map (--map=...)" >&2; exit 2; }
 if [[ -z "${GODOT_SLOT_PACKAGE:-}" ]]; then
   tools/godot_slot.sh "--package-wait=${PROPS_PACKAGE_WAIT:-7200}" || exit 75
   # The lock is the one tools/package_locks.sh takes: PROPS_BAKE_LOCK names it (a test points it at its scratch), else <storage>/props-bake.lock.

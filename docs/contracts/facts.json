@@ -5129,7 +5129,7 @@
   },
   {
    "id": "launcher.fresh_start",
-   "sees": "what a first start depends on and what the launcher's \"Reset to a fresh start…\" (and --wipe-settings / --wipe-game) deletes: the shared user folder's contents (its packs/ only with the game), the pre-rename folder, the launcher's settings; with the game, the release's files but the launcher's program, its manifest, .previous/ and .update/ (not the lock)",
+   "sees": "what a first start depends on and what the launcher's \"Reset to a fresh start…\" (and --wipe-settings / --wipe-game) deletes: the shared user folder's contents (its packs/ only with the game, never a file the running launcher holds open, its own log: LauncherWipe.own_open_files()), the pre-rename folder, the launcher's settings; with the game, the release's files but the launcher's program, its manifest, .previous/ and .update/ (not the lock)",
    "stage": "launcher",
    "owner": "src/runtime/launcher/launcher_wipe.gd:targets",
    "record": "",
@@ -5166,6 +5166,74 @@
    ],
    "drawn_check": "tests/logo_screen_smoke.gd (laid out at a full screen and in the launcher's window: INDEMMA, the tengwar, the Quenya line and the bar each drawn, centred, in order, inside the logo's area, no MUME line; the launcher's status under it and its bar the logo's)",
    "ticket": "FEAT.441",
+   "state": "settled"
+  },
+  {
+   "id": "way.front_stair",
+   "sees": "where the ways of a space's front room and entrance stand when the space is entered up or down: the rules' placement on the map with no land, decided once before stage 1, so the seat (the space's display and fit) and the drawn stair are one answer in every load and the ways step",
+   "stage": "4 bake Godot steps",
+   "owner": "bake/steps/bake_edges.gd",
+   "record": "front_stairs.json (the edge step's, beside edges.json.gz; shipped as data/world/front_stairs.json)",
+   "readers": [
+    "src/shared/map/front_stairs.gd",
+    "src/shared/map/room_layout.gd",
+    "bake/steps/bake_ways.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_front_stairs.py"
+   ],
+   "drawn_check": "tests/test_front_stairs.py on a bake folder: every room of front_stairs.json has way records equal to its entry; tests/front_stairs_smoke.gd: every seat of a held front room stands at the file's spot",
+   "ticket": "FEAT.517 S4b (feat/edges-no-land): the seat of a space entered up or down reads no land",
+   "state": "settled"
+  },
+  {
+   "id": "land.tile_blend",
+   "sees": "the land between the rooms where two solved surface tiles meet: one smooth surface with no line along the tile grid (the tiles' weights are smooth ramps read at wandered coordinates and sum to 1 everywhere), and that land as it leaves the tiles: blocks of 8 x 8 cells on the 1/1024 grid, a block put only when its bytes change",
+   "stage": "3 bake Python",
+   "owner": "bake/surface_window.py:tile_weight",
+   "record": "the piece store's land_block pieces (key by/bx: 8 x 8 cells of int32 steps of 1/1024), written only by bake/surface_bake.py:blend_blocks",
+   "readers": [
+    "bake/surface_bake.py:solve_all"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_surface_blend.py",
+    "tests/test_surface_tiles.py"
+   ],
+   "drawn_check": "tests/test_surface_blend.py (the land blocks read back give the blended land on the grid; a change under half a step moves no block, one step the one block holding it; the weights make 1 at every point and no half-weight line is straight)",
+   "ticket": "FEAT.517 (ADR 0261: tiles 8 + 4, smooth wandering blend, land blocks)",
+   "state": "open"
+  },
+  {
+   "id": "world.pack_twins",
+   "sees": "everything the game loads from the bake's JSON outputs (the world surface, heights, ledges, massifs, sea mask, plates, water, edge table, way records, people, play zones, room floors, cave-mouth seats): read from their Godot-binary twins",
+   "stage": "release world pack",
+   "owner": "bake/godot_variant.py:write_twin",
+   "record": "data/world/NAME.var beside NAME.json / NAME.json.gz (bake/godot_variant.py TWINNED), world-pack outputs of bake/manifest.py, carried by the store push",
+   "readers": [
+    "src/shared/map/world_pack.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^[^#]*JsonFile\\.\\w+\\(\\s*BakeFolder\\.",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.519"
+    }
+   ],
+   "guards": [
+    "tests/test_world_pack_twins.py",
+    "tests/world_pack_twins_smoke.gd"
+   ],
+   "drawn_check": "tests/world_pack_twins_smoke.gd (every twinned file of the bake folder: the twin as the game reads it deep-equals JSON.parse of its JSON, type by type, floats exactly; the encoder's fixture is Godot's own var_to_bytes bytes)",
+   "ticket": "FEAT.519",
    "state": "settled"
   },
   {

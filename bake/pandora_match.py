@@ -70,6 +70,7 @@ import sys
 
 from bake import exit_rule  # noqa: E402
 from bake.pandora_survey import load_mmapper, load_pandora, key as text_key  # noqa: E402
+from bake import map_seed  # noqa: E402
 
 from bake import paths as store_paths  # noqa: E402
 ROOT = store_paths.ROOT
@@ -964,7 +965,7 @@ def main(argv=None):
     match = Matcher(M, P).run()
     areas = Areas(mm, M, keys)
     head = {'schema': 1, 'source': 'pandoramapper210_530/mume.xml', 'sha1': file_hash(a.pandora, 'sha1'),
-            'map': {'file': os.path.basename(a.map), 'sha1': file_hash(a.map, 'sha1')}}
+            'map': {'file': map_seed.file_name(a.map), 'sha1': file_hash(a.map, 'sha1')}}
     previous = None
     if a.area and os.path.exists(a.out):
         with open(a.out, encoding='utf-8') as handle:

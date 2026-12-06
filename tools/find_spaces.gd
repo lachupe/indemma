@@ -34,7 +34,7 @@ func _initialize() -> void:
 	rules_only = rules_only or HeadlessWorld.flag("rules")
 	fresh = fresh or HeadlessWorld.flag("fresh")
 	with_census = with_census or HeadlessWorld.flag("census")
-	if map_path.is_empty() or not FileAccess.file_exists(map_path):
+	if map_path.is_empty() or not MapSeed.is_seed(map_path):
 		push_error("find_spaces needs --map=<path to the MMapper XML map>")
 		quit(1)
 		return

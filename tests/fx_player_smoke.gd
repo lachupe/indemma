@@ -207,7 +207,7 @@ func gather_checks() -> void:
 	for show: FxShow in fx.live_shows():
 		if show.caster == man:
 			gathered = show
-	check(gathered != null and gathered._hands().distance_to(between) < 0.001
+	check(gathered != null and gathered.origin().distance_to(between) < 0.001
 		and man.hand_point(EntityView.LEFT).distance_to(man.hand_point(EntityView.RIGHT)) > 0.01,
 		"and the gather glows there, between the hands, not at either: %s" % between)
 	director.end_ring(man, "fading")

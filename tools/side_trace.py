@@ -29,14 +29,9 @@ from bake.world_io import read_fine_grid  # noqa: E402
 
 
 def map_cells(map_path, ids):
-    """{room id: (x, y, z)} of `ids` from the map's xml."""
-    want, out = set(ids), {}
-    text = open(map_path, encoding="utf-8").read()
-    for m in re.finditer(r'<room id="(\d+)"[^>]*>(.*?)</room>', text, re.S):
-        if m.group(1) in want:
-            c = re.search(r'<coord x="(-?\d+)" y="(-?\d+)" z="(-?\d+)"', m.group(2))
-            out[m.group(1)] = tuple(int(v) for v in c.groups())
-    return out
+    from bake import mapxml
+    want = set(ids)
+    return {r.id: (r.x, r.y, r.z) for r in mapxml.rooms_of(map_path) if r.id in want}
 
 
 def lines_across(a, b, box, along, reach):

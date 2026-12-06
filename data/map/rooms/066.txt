@@ -1,0 +1,283 @@
+room mume:9538585
+id 66711
+name The Roof of the Tower
+fingerprint e537f122fefb
+area the Ancient Broken Road
+align NEUTRAL
+light LIT
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain INDOORS
+coord 386 -91 0
+loadflag TOWER
+exit down
+  doorname hatch
+  to 66712
+  exitflag DOOR
+description
+|The roof of the tower has always been used as a lookout. Even now, when orcs
+|inhabit the tower, they stand guard here, keeping unwanted guests from entering
+|their new home from the air. Although an important post, it is still considered
+|a punishment among the orcs, as they have to stand post when the sun is up. The
+|roof has a splendid view over the surroundings, and has small crenellations that
+|enable the scouts to hide from any enemies view. Remnants of an old flag post
+|stand in the middle of the roof, but as the orcs want to keep a low profile,
+|they have not yet placed a standard of their own there.
+|
+contents
+|A strong, tall orc-guard is looking for enemies here.
+|
+
+room mume:12332401
+id 66712
+name The Cracked Chamber
+fingerprint 152a34e97742
+area the Ancient Broken Road
+align NEUTRAL
+light LIT
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 386 -92 0
+loadflag KEY
+loadflag TOWER
+mobflag SUPER_MOB
+exit up
+  doorname hatch
+  to 66711
+  doorflag HIDDEN
+  exitflag DOOR
+  exitflag NO_MATCH
+exit down
+  to 119461
+description
+|This old chamber in the tower might once have been a study chamber or the
+|bedchamber of someone of importance to the keep. Now it has been turned into the
+|most important room of the castle, as the orkish shaman resides here. The cracks
+|in the walls also enable the orcs to use this room as a lookout post where they
+|keep watch on their front door.
+|
+contents
+|The remainders of a disgusting elf-stew cover the ground.
+|A small oaken table has been set here.
+|On the table, there are a quill pen and a piece of paper.
+|A burly orc-guard is here, sniffing at the air.
+|A burly orc-guard is here, sniffing at the air.
+|A strong, tall orc-guard is looking for enemies here.
+|A strong, tall orc-guard is looking for enemies here.
+|Brolg, shaman of the Ohurk-uai, is here, chanting some evil incantations.
+|An orc of the Ohurk-uai stands here, cursing and grumbling.
+|
+
+room mume:3222159
+id 66714
+name The Ruined Tower
+fingerprint 07d585c80f8d
+area the Ancient Broken Road
+align NEUTRAL
+light LIT
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 386 -94 0
+loadflag KEY
+mobflag AGGRESSIVE_MOB
+exit east
+  to 116455
+  exitflag DOOR
+exit west
+  to 17932
+  exitflag DOOR
+exit up
+  to 119461
+exit down
+  to 66715
+description
+|This tower is the only remaining part of the old keep, which has fallen into
+|ruins. The walls are cracked, with small rays of light filtering in through
+|cracks in the masonry. It does not seem as if the tower could hold back a siege
+|for more than a short while before the walls would collapse. You see a small
+|stair running up the eastern wall, and the remains of an old, grand hearth, now
+|used by the orcs to roast meat, on the northern one. Once the home of some
+|lord's guard captain, it is now only occupied by the gate guards, who stand
+|vigilant, watching out for enemies.
+|
+contents
+|A large, dusty alcove sits in a wall, smelling of soot.
+|A strong, tall orc-guard is looking for enemies here.
+|A strong, tall orc-guard is looking for enemies here.
+|A burly orc-guard is here, sniffing at the air.
+|A burly orc-guard is here, sniffing at the air.
+|
+
+room mume:13284691
+id 66715
+name An Old Cellar
+fingerprint f65abbefc542
+area the Ancient Broken Road
+align NEUTRAL
+light LIT
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 386 -95 0
+loadflag ARMOUR
+loadflag FOOD
+exit west
+  doorname crack
+  to 66716
+  doorflag HIDDEN
+  exitflag DOOR
+exit up
+  to 66714
+exit down
+  exitflag NO_MATCH
+  exitflag UNMAPPED
+description
+|The old tower's cellar, once used as a storage for the keep, now holds all the
+|food and drink the orcs might need. It also contains weapons and armour that
+|might be useful to hold back an onslaught from the outside. A few orcs also use
+|this as sleeping grounds, as is evident from the smell of the room.
+|
+contents
+|A sturdy leather backpack has been left here.
+|A beer barrel has been left here.
+|A water barrel has been left here.
+|A wooden chest stands in the corner.
+|There are two weapons racks here.
+|An Ohurk-uai orc-guard, holding a broad spear, is sleeping here.
+|An Ohurk-uai orc-guard, holding a dagger, is sleeping here.
+|
+
+room mume:14212
+id 66716
+name The Hidden Passage
+fingerprint bf7a0a164870
+area the Ancient Broken Road
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 385 -95 0
+exit east
+  to 66715
+  exitflag DOOR
+exit west
+  to 66717
+description
+|This small passage is about two yards high and about two yards wide. Roughly cut
+|through the rock below the castle, it was once used as an escape for the lords
+|inhabiting the castle. These days it is used as a secret entrance for the orcs
+|that live here now.
+|
+contents
+|A orc patrol-leader of the Ohurk-uai is looking for enemies here.
+|An orc of the Ohurk-uai stands here, cursing and grumbling.
+|An orc of the Ohurk-uai stands here, cursing and grumbling.
+|
+
+room mume:11523854
+id 66717
+name An Escape Passage
+fingerprint 9ae008edfc40
+area the Ancient Broken Road
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 384 -95 0
+loadflag KEY
+mobflag AGGRESSIVE_MOB
+exit north
+  to 66718
+  doorflag HIDDEN
+  exitflag DOOR
+exit east
+  to 66716
+description
+|The old lord of the castle was a man that had many enemies. In order to feel
+|more secure, he created this escape passage that would take him out onto the
+|river, thus to safety, should he ever be attacked. The passage is about two
+|yards in height and in width, with roughly cut walls. A few torches are fastened
+|at the walls, but they have long since burnt out. Nowadays the passage is used
+|by orcs that want to remain concealed, and the walls are covered with dirt and
+|writings in blood.
+|
+contents
+|A strong, tall orc-guard is looking for enemies here.
+|A burly orc-guard is here, sniffing at the air.
+|A burly orc-guard is here, sniffing at the air.
+|An orc of the Ohurk-uai stands here, cursing and grumbling.
+|
+
+room mume:12056517
+id 66718
+name A Hidden Landing
+fingerprint 0ca9b6d469f8
+area the Ancient Broken Road
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 384 -94 0
+loadflag ARMOUR
+exit north
+  to 66719
+exit south
+  doorname crevice
+  to 66717
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|This small natural cavern, created by the river, is rather quiet considering the
+|huge amount of water passing it as the river twists and swirls, forcing powerful
+|streams of water through the mouth of the cave. The walls of the cavern are
+|smooth, polished by the water, but at the back end of the cavern there are some
+|cracks and crevices where the water is calm and still, almost peaceful. Just
+|above the calm waters seems to lie a landing of some sort, with remnants of
+|wooden pillars used to secure small boats.
+|
+contents
+|A soft leather helmet lies here.
+|A pair of soft leather boots are on the ground.
+|There are two rafts here.
+|A soft leather jerkin is on the ground.
+|A scuffed and worn leather satchel has been left here.
+|There is a water skin lying on the ground.
+|Some cracked and splintered pieces of wood float here.
+|
+
+room mume:1984054
+id 66719
+name Below the Bridge
+fingerprint 63cbe367c8d1
+area the Ancient Broken Road
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 384 -93 0
+exit south
+  to 66718
+exit east
+  to 15662
+exit west
+  to 15663
+description
+|Below the bridge the water is always in a permanent state of dusk. The narrow
+|cleft which the river runs through creates strange echoes and roaring sounds as
+|the water hurls by. A small cave seems to have been hollowed out by the swift
+|water just to the south. Not much else can be seen here as you are in constant
+|movement due to the speed of the water. The walls of the cleft are steep, grey
+|and slippery, making it impossible to do anything but follow the river.
+|

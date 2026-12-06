@@ -114,10 +114,9 @@ def map_names() -> dict[str, str]:
     if _MAP_NAMES is None:
         _MAP_NAMES = {}
         try:
+            from bake import mapxml
             from bake.paths import map_path
-            with open(map_path(), encoding="utf-8") as handle:
-                for match in re.finditer(r'<room id="(\d+)"[^>]*? name="([^"]*)"', handle.read()):
-                    _MAP_NAMES[match[1]] = html.unescape(match[2])
+            _MAP_NAMES = {r.id: r.name for r in mapxml.rooms_of(map_path())}
         except (OSError, ImportError, ValueError):
             _MAP_NAMES = {}
     return _MAP_NAMES

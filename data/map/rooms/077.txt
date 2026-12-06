@@ -1,0 +1,434 @@
+room mume:243676
+id 77002
+name Soon Lost
+fingerprint 84f339622cb9
+area the Misty Mountains
+align NEUTRAL
+light LIT
+portable PORTABLE
+terrain MOUNTAINS
+coord 460 -39 0
+exit east
+  to 77003
+description
+|You go on, and soon you feel lost. You make a turn and walk back, looking for
+|the path you left. You are pretty sure that you are walking the exact same route
+|that lead you to this place. Still, the area you are in seems unfamiliar. There
+|is no sign of the path. Did you take the wrong turn somewhere? Hmm. The way back
+|to he path must be around the hill east of here. It has to be.
+|
+
+room mume:7505785
+id 77003
+name The Hill
+fingerprint e4e31bcd7bfb
+area the Misty Mountains
+align NEUTRAL
+light LIT
+portable PORTABLE
+terrain MOUNTAINS
+coord 461 -39 0
+exit up
+  to 77004
+description
+|You were wrong! You find no path. You are far away from it and lost. Your only
+|option is to walk on. So you do, firmly believing that you have to run into a
+|path eventually.
+|
+
+room mume:15904378
+id 77004
+name Mountains
+fingerprint 8511a6f32f31
+area the Misty Mountains
+align NEUTRAL
+light LIT
+portable PORTABLE
+terrain MOUNTAINS
+coord 461 -38 0
+exit east
+  to 77005
+description
+|You walk a while. The hope of finding the path grows smaller. You are far and
+|deep into the Mountains. Snow covers the ground, and there is a strong wind.
+|Snow drifts away by the wind, making the outlines of the landscape blurry. The
+|wind is cold! Your cheeks are aching. You go at a good pace; your body and feet
+|are still warm.
+|
+
+room mume:3918419
+id 77005
+name Lost in a Blizzard
+fingerprint a1aad2c03d17
+area the Misty Mountains
+align NEUTRAL
+light LIT
+portable PORTABLE
+terrain MOUNTAINS
+coord 462 -38 0
+exit north
+  to 77006
+description
+|You have no idea of where you are. Your range of vision is very limited. The
+|wind is very strong. Snow is drifting in the wind at great speed. Tiny ice
+|crystals constantly bombard your face. It feels like someone pricks your face
+|with hundreds of small needles every second. You can barely see anything; you
+|are forced to keep your eyes closed.
+|
+
+room mume:7469741
+id 77006
+name Lost in a Blizzard
+fingerprint ec48687b9e0f
+area the Misty Mountains
+align NEUTRAL
+light LIT
+portable PORTABLE
+terrain MOUNTAINS
+coord 462 -37 0
+exit south
+  to 77005
+exit east
+  to 77007
+description
+|The wind makes walking very troublesome. At times you have to sit down, or else
+|you would be blown away. The ground is still covered by snow. It is dry and
+|hard, almost like ice, polished by days of strong wind. Your strength drains
+|rapidly. If you do not find any shelter quickly, you risk severe frostbite.
+|
+
+room mume:13639605
+id 77007
+name A Very Cold Place
+fingerprint b5b81c817a09
+area the Misty Mountains
+align NEUTRAL
+light LIT
+portable PORTABLE
+terrain MOUNTAINS
+coord 463 -37 0
+exit south
+  doorname snowdrift
+  to 77008
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|You can't go any further in these extreme weather conditions. Your face already
+|suffers from frostbite. It's numb with cold. So are your fingers. Some you can't
+|move. For a while, they have had a deep purple colour and aching. Now they feel
+|warm, but large areas are of a white colour, and small black spots appear. You
+|doubt that is a good sign. It really is very cold, it's not only the wind making
+|it feel like it. The snow is dry and crispy, squeaking beneath your feet. Any
+|liquid from your mouth, nose or eyes freezes instantly, and even breathing is
+|troublesome. You'll have to find shelter fast. These conditions might kill you
+|within the end of the day, no matter how hard you struggle against them.
+|
+
+room mume:5719859
+id 77008
+name Snow Cave
+fingerprint f5f7a216a78c
+area the Misty Mountains
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain TUNNEL
+coord 463 -38 0
+exit up
+  to 77009
+  exitflag DOOR
+description
+|You found a snowdrift well suited for making a cave. Even though you hardly can
+|do anything with your frozen fingers and the fact that you have no equipment
+|made for digging snow caves, you manage to dig a tunnel some metres into the
+|snowdrift. At the end, you widen it to make it possible to sit and turn yourself
+|around. You are now protected by metres of packed snow, a perfect protection
+|from the blizzard outside. The temperature inside your cave is really
+|comfortable, just below the freezing point and most important: no wind, of
+|course. The frostbite seems to heal slowly, and you slowly regain some of your
+|strength. You stay here weatherbound, waiting for better weather conditions.
+|
+
+room mume:6979512
+id 77009
+name Outside the Cave
+fingerprint ec59330e740e
+area the Misty Mountains
+align NEUTRAL
+light LIT
+portable PORTABLE
+terrain MOUNTAINS
+coord 464 -38 0
+exit down
+  to 77010
+description
+|You leave the cave behind you and feel a cold breeze in your face. This is a
+|snowfield high up in the Mountains, which gives you a good overlook over the
+|surroundings. It is hard to walk here, since every step you take makes you sink
+|down into the snow, and you have to struggle hard to get anywhere. As you walk
+|on, you suddenly see the the path you left below you.
+|
+
+room mume:21599
+id 77010
+name By the Trail
+fingerprint 837d07bfeecb
+area the Misty Mountains
+align NEUTRAL
+light LIT
+portable PORTABLE
+terrain MOUNTAINS
+coord 464 -39 0
+exit down
+  to 8461
+description
+|It really is the path you left before! You have been pretty close to it all the
+|time, but no way you would ever find it during the blizzard. You walk back to
+|the path just a bit below you. Sometimes boulders comes galloping down besides
+|you, maybe let loose by mid-day sun on the snow above you.
+|
+
+room mume:11683315
+id 77053
+name Savage Garden
+fingerprint 5fc7fae6552e
+area the Ancient Broken Road
+align NEUTRAL
+light LIT
+portable PORTABLE
+sundeath SUNDEATH
+terrain BRUSH
+coord 389 -97 0
+loadflag ATTENTION
+mobflag AGGRESSIVE_MOB
+exit north
+  to 77054
+exit south
+  to 15759
+  exitflag DOOR
+exit west
+  to 77056
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|This used to be a small garden in the courtyard, surrounded by the thick walls.
+|Now the plants have grown savage, and they have managed to ruin the wall. It
+|still gives some shelter, but mostly it is just piles of rubble. Among the
+|stones and vegetation sounds can be heard: soft rustling noises, as if something
+|was being dragged along the stones.
+|
+contents
+|A mass of wriggling vines drops on you from the trees.
+|Some roots lie here waiting to ensnare weary travellers.
+|A huge, poisonous spider is here.
+|A huge, poisonous spider is here.
+|A huge, poisonous spider is here.
+|
+
+room mume:3771536
+id 77054
+name An Overgrown Stone Well
+fingerprint 29d869bf65f7
+area the Ancient Broken Road
+align NEUTRAL
+light LIT
+portable PORTABLE
+sundeath SUNDEATH
+terrain FIELD
+coord 389 -96 0
+loadflag WATER
+exit north
+  to 116454
+  doorflag HIDDEN
+  exitflag DOOR
+exit south
+  to 77053
+exit east
+  doorname stoneblock
+  to 15757
+  doorflag HIDDEN
+  exitflag DOOR
+exit west
+  to 77055
+description
+|Once a proud courtyard, vibrating with the busy life of the many men who lived
+|here and the sounds of horses and men, it is now a deserted pile of rubble, with
+|very little to discern it from the ruined castle. The castle well remains, but
+|several large stone blocks have fallen off it and now block the passage into the
+|tower.
+|
+contents
+|A circular stone well has been built here.
+|A skeleton of some humanoid lies in the dust.
+|
+
+room mume:2251415
+id 77055
+name Overgrown Castle Yard
+fingerprint 4b6a5117c212
+area the Ancient Broken Road
+align NEUTRAL
+light LIT
+portable PORTABLE
+sundeath SUNDEATH
+terrain INDOORS
+coord 388 -96 0
+loadflag ATTENTION
+mobflag AGGRESSIVE_MOB
+exit south
+  to 77056
+  doorflag HIDDEN
+  exitflag DOOR
+exit east
+  to 77054
+description
+|The old yard just inside the castle gates is overgrown with wild plants and evil
+|thorns. Where once guards in shining armour kept watch now only the wild and
+|furious vegetation remains, reclaiming its once lost territory. The ruined keep
+|lies just to the north. Along the northern wall and towering above it like huge
+|fangs are the remnants of the towers.
+|
+contents
+|A mass of wriggling vines drops on you from the trees.
+|Some thick writhing vines whip all around you.
+|Some roots lie here waiting to ensnare weary travellers.
+|A hungry warg stands here, sniffing around for flesh.
+|
+
+room mume:10968917
+id 77056
+name A Ruined Stable
+fingerprint 54d0d752f78a
+area the Ancient Broken Road
+align NEUTRAL
+light LIT
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 388 -97 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 77055
+  doorflag HIDDEN
+  exitflag DOOR
+exit east
+  to 77053
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|Not much remains here that bears resemblance to a stable. A wall has been
+|knocked down, there is a hole in the roof and several cracks in the remaining
+|walls. Still, it is dark and it can serve as shelter. It seems as if the
+|inhabitants left in a hurry, as you can see splinters of several tools littering
+|the ground.
+|
+contents
+|A shadowy haunt floats here, oblivious to your presence.
+|
+
+room mume:4147778
+id 77058
+name A Ruined Chapel
+fingerprint c4040c2734af
+area the Ancient Broken Road
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 388 -95 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 116454
+description
+|This small chamber was once the chapel of the keep. Here the inhabitants came
+|for tranquillity and worship. As the keep fell into ruin, the small chapel has
+|not been spared. The paintings on the wall have faded and crumbled. What is left
+|of an altar or a shrine lies in a pile of wood by the western wall. All across
+|the floor lie pieces of broken stone benches.
+|
+contents
+|A spirit floats around, making strange magical gestures (glowing).
+|A skeletal warrior is staring angrily at the surroundings.
+|An intact skeleton of a man is walking around here.
+|An intact skeleton of a man is walking around here.
+|A orc patrol-leader of the Ohurk-uai is looking for enemies here.
+|An orc soldier of the Ohurk-uai is here, patrolling the area.
+|An orc soldier of the Ohurk-uai is here, patrolling the area.
+|
+
+room mume:1387584
+id 77971
+name Well of the Ancients
+fingerprint 74268863706f
+area Goblin-town
+align EVIL
+light DARK
+portable NOT_PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 466 -99 0
+exit north
+  to 104893
+  exitflag DOOR
+exit down
+  to 77972
+description
+|A high-domed ceiling curves up overhead, and the centre of the room is dominated
+|by a marble well. A carved swan sits on the edge and deep in the depths of the
+|well you can see water sparkling. Murals unseen by anyone for ages line the
+|walls.
+|
+contents
+|Traces of white tones form the aura of this place.
+|A lever sticks out of the wall beside the iron gate.
+|
+
+room mume:535656
+id 77972
+name Down a Well
+fingerprint 57edded9f1bb
+area Goblin-town
+align EVIL
+light DARK
+portable NOT_PORTABLE
+ridable NOT_RIDABLE
+terrain UNDERWATER
+coord 467 -99 0
+exit up
+  to 77971
+exit down
+  to 77973
+description
+|The feel of deep magic throbs in your head, filling your very soul with the
+|ancient magic of the Elves. Never has anything felt so peaceful as being
+|submerged in this cool blue water. Pain and exhaustion fade away as you dive
+|deeper into the heart of the well. Silence surrounds you, calming your heart and
+|soul.
+|
+
+room mume:15781442
+id 77973
+name Well Bottom
+fingerprint a273f4cf8b81
+area Goblin-town
+align EVIL
+light DARK
+portable NOT_PORTABLE
+ridable NOT_RIDABLE
+terrain UNDERWATER
+coord 468 -99 0
+loadflag TREASURE
+exit up
+  to 77972
+description
+|Here at the bottom, small cave fish dart about in the rocks. Perhaps part of a
+|vast underground river, the water is cool and a current flows over you from out
+|of the darkness. Ancient stones line the bottom of the well, perhaps dropped
+|here by the Elves in a different age.
+|
+contents
+|A pale blue stone lies forgotten here.
+|

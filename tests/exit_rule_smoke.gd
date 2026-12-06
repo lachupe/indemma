@@ -14,7 +14,7 @@ func run() -> void:
 	var rows: Dictionary = doc.get("rows", {})
 	check(not rows.is_empty(), "The fixture has rows")
 	var map := MapCatalogue.new()
-	check(map.load_xml(FOLDER + str(doc.get("map", ""))), map.error)
+	check(map.load_map(FOLDER + str(doc.get("map", ""))), map.error)
 	if not map.error.is_empty():
 		end_test(1)
 		return

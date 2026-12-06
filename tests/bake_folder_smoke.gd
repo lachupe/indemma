@@ -76,8 +76,9 @@ func run() -> void:
 	OS.set_environment(BakeFolder.HEIGHTS_ENV, "")
 
 	# A trial without a file loads without it: nothing is borrowed from data/world.
-	DirAccess.remove_absolute(trial.path_join("ledges.json"))
-	DirAccess.remove_absolute(trial.path_join("massifs.json"))
+	for gone: String in ["ledges.json", "massifs.json"]:
+		DirAccess.remove_absolute(trial.path_join(gone))
+		DirAccess.remove_absolute(WorldPack.twin_of(trial.path_join(gone)))
 	DirAccess.remove_absolute(trial.path_join("ground.bin"))
 	var short := WorldSurfaceScript.new()
 	check(short.load_file(), "a trial without ledges.json, massifs.json and ground.bin loads: %s" % short.error)
@@ -105,10 +106,12 @@ static func store(path: String, bytes: PackedByteArray, codec: int = FileAccess.
 	file.store_buffer(bytes.compress(codec))
 	file.close()
 
+## The JSON file and its binary twin (WorldPack, which the loader reads).
 static func store_json(path: String, data: Dictionary) -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_string(JSON.stringify(data))
 	file.close()
+	write_twin(path)
 
 ## A complete bake of a 4 x 3 box in `dir`, every file the loader reads.
 static func write_bake(dir: String) -> void:

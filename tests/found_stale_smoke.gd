@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const SeedMaps = preload("res://tests/seed_maps.gd")
+
 # Where a load takes the spaces from (SpaceRulesLoad.for_load(), LayoutPipeline's "spaces" stage; docs/current/map-knowledge.md, "The found layer"),
 # on the made-up map of tests/local_spaces_maps.gd, synthetic, with a found.json the found tool makes for
 # it (bake/steps/found_tool.gd: run, accept --all) and a layer of its own as the shipped spaces layer:
@@ -34,9 +36,7 @@ func run() -> void:
 	map_path = dir + "/map.xml"
 	layer_path = dir + "/spaces.json"
 	var found_path: String = dir + "/found.json"
-	var file := FileAccess.open(map_path, FileAccess.WRITE)
-	file.store_string(LocalSpaces.made_up_map())
-	file.close()
+	SeedMaps.write(map_path, LocalSpaces.made_up_map())
 	check(AtomicFile.write_text(layer_path, OverlayIO.layout(OverlaySchema.empty())) == OK, "the spaces layer is written")
 	var arguments: PackedStringArray = ["--map=" + map_path, "--found=" + found_path, "--spaces=" + layer_path,
 		"--layers=" + layer_path, "--dir=" + dir + "/work"]
@@ -61,9 +61,7 @@ func run() -> void:
 	# The map edited: another file (its hash another), the same rooms. No map hash anywhere (ADR 0255): the stored spaces apply.
 	check(not (written["found"] as Dictionary).has("map"), "the header names no map: %s" % [written["found"]])
 	var edited_map: String = dir + "/map-edited.xml"
-	var edited_file := FileAccess.open(edited_map, FileAccess.WRITE)
-	edited_file.store_string(LocalSpaces.made_up_map() + "\n<!-- edited: another file, another hash -->\n")
-	edited_file.close()
+	SeedMaps.write(edited_map, LocalSpaces.made_up_map(), "marker\n  type TEXT\n  class COMMENT\n  pos1 0 0 0\n  text edited\n")
 	var kept_map: String = map_path
 	map_path = edited_map
 	var moved: LayoutPipeline.LayoutResult = lay([found_path, layer_path])

@@ -1,12 +1,14 @@
 ---
 id: "FEAT.536"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Spells and skills"
-stage: "gate"
+owner: "unassigned"
+landed: "52054e8f8631 2026-12-06"
+stage: "shots"
+stage_note: "landed 2026-12-06; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.536 — Spell table and FxPlayer's sounded signal: every spell and cast names its sound moments, drawn or not

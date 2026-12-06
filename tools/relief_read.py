@@ -2929,7 +2929,8 @@ def main(argv=None):
     key_of = pm.overlay_keys(rooms)
     with open(args.match) as handle:
         match = json.load(handle)
-    map_sha = sha1_file(map_path)
+    from bake import map_seed
+    map_sha = map_seed.file_digest(map_path, "sha1")
     if match["map"]["sha1"] != map_sha:
         sys.exit("%s was matched on another map" % args.match)
     if args.area not in match["areas"]:
@@ -2949,7 +2950,8 @@ def main(argv=None):
             if by_key[key] not in mask:
                 area_of[by_key[key]] = name
                 mask.add(by_key[key])
-    inputs = {"map": {"file": os.path.basename(map_path), "sha1": map_sha}, "match": {"sha1": sha1_file(args.match)}}
+    from bake import map_seed
+    inputs = {"map": {"file": map_seed.file_name(map_path), "sha1": map_sha}, "match": {"sha1": sha1_file(args.match)}}
     in_space, body = None, None
     if args.spaces:
         with open(args.spaces) as handle:

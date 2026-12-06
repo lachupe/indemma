@@ -220,7 +220,7 @@ static func struck_at(view: EntityView, from: Vector3) -> Vector3:
 func _aim() -> Vector3:
 	return struck_at(target, _from) if _alive(target) else point
 
-func _hands() -> Vector3:
+func origin() -> Vector3:
 	if _alive(caster):
 		_from = caster.hand_anchor()
 	return _from
@@ -404,17 +404,17 @@ func _throw(key: String, dots: CPUParticles3D, at: Vector3, amount: float, spec:
 func _gather(now: float, t: float) -> void:
 	var charge: float = CastRing.indeterminate(t)
 	var out: float = 1.0 if let_go_at < 0.0 else clampf(1.0 - (now - let_go_at) / LET_GO, 0.0, 1.0)
-	_glow(_hands(), 0.42 + 0.18 * charge, (0.8 + 0.4 * charge) * out, 0.4, 0.25)
+	_glow(origin(), 0.42 + 0.18 * charge, (0.8 + 0.4 * charge) * out, 0.4, 0.25)
 
 func _release(t: float) -> void:
 	var k: float = clampf(t / float(AFTER["release"]), 0.0, 1.0)
-	var at: Vector3 = _hands()
+	var at: Vector3 = origin()
 	_glow(at, 0.28 + 0.3 * k, 1.1 * pow(1.0 - k, 1.5), 0.5)
 	_ring(at, 1.0, 0.15 + 0.85 * ease(k, 0.4), 0.9 * (1.0 - k))
 	_throw("burst", sparks, at, 12.0 * size, {"life": 0.35, "speed": Vector2(1.0, 2.4)})
 
 func _fizzle(t: float) -> void:
-	var at: Vector3 = _hands()
+	var at: Vector3 = origin()
 	if t < 0.35:
 		var gutter: float = (1.0 if sin(t * 45.0) > 0.0 else 0.15) * (1.0 - t / 0.35)
 		_glow(at, 0.26, 0.7 * gutter, 0.2)
@@ -424,7 +424,7 @@ func _fizzle(t: float) -> void:
 
 func _backfire(t: float) -> void:
 	var k: float = clampf(t / float(AFTER["backfire"]), 0.0, 1.0)
-	var at: Vector3 = _hands()
+	var at: Vector3 = origin()
 	_glow(at, 0.3 + 0.2 * k, 0.9 * pow(1.0 - k, 2.0), 0.1)
 	_ring(at, 0.8, 0.1 + 0.9 * ease(k, 0.4), 0.8 * (1.0 - k))
 	_throw("burst", sparks, at, 10.0, {"life": 0.4, "speed": Vector2(0.8, 1.8)})
@@ -435,7 +435,7 @@ func flight(now: float) -> float:
 	return 1.0 - (lands_at - now) / float(FLIGHT.get(look, 0.3))
 
 func orb_at(u: float) -> Vector3:
-	return _hands().lerp(_aim(), u)
+	return origin().lerp(_aim(), u)
 
 func _fireball(now: float) -> void:
 	if now >= lands_at:
@@ -470,7 +470,7 @@ func _fireball(now: float) -> void:
 func dart_at(index: int, now: float) -> Vector3:
 	var arrives: float = lands_at - DART_GAP * float(DARTS - 1 - index)
 	var u: float = 1.0 - (arrives - now) / float(FLIGHT["darts"])
-	var from: Vector3 = _hands()
+	var from: Vector3 = origin()
 	var to: Vector3 = _aim()
 	var way: Vector3 = to - from
 	var side: Vector3 = way.cross(Vector3.UP).normalized() if way.cross(Vector3.UP).length() > 0.01 else Vector3.RIGHT
@@ -520,9 +520,9 @@ func _bolt(now: float) -> void:
 	var fade: float = 1.0 if now < lands_at else clampf(1.0 - (now - lands_at) / BOLT_FADE, 0.0, 1.0)
 	var reveal: float = clampf(showing / 0.06, 0.0, 1.0)
 	var seed: float = floor(now * 20.0) * 0.173
-	_beam(beam_a, _hands(), _aim(), {"width": 0.05, "jag": 0.14, "rate": 22.0, "strength": 1.1 * fade, "reveal": reveal,
+	_beam(beam_a, origin(), _aim(), {"width": 0.05, "jag": 0.14, "rate": 22.0, "strength": 1.1 * fade, "reveal": reveal,
 		"ends": 0.02, "seed": fmod(seed, 1.0)})
-	_beam(beam_b, _hands(), _aim(), {"width": 0.025, "jag": 0.24, "rate": 22.0, "strength": 0.7 * fade, "reveal": reveal,
+	_beam(beam_b, origin(), _aim(), {"width": 0.025, "jag": 0.24, "rate": 22.0, "strength": 0.7 * fade, "reveal": reveal,
 		"ends": 0.02, "seed": fmod(seed + 0.5, 1.0)})
 
 func _crackle(piece: MeshInstance3D, view: EntityView, now: float, strength: float) -> void:
@@ -538,7 +538,7 @@ func _crackle(piece: MeshInstance3D, view: EntityView, now: float, strength: flo
 		"seed": fmod(seed, 1.0), "colour": colour.lightened(0.3)})
 
 func _flame(now: float) -> void:
-	var at: Vector3 = _hands()
+	var at: Vector3 = origin()
 	var aim: Vector3 = _aim()
 	var start: float = lands_at - 0.25
 	if now >= start and now < lands_at + 0.15 and caster != null:
@@ -568,7 +568,7 @@ func _grasp(now: float) -> void:
 	var aim: Vector3 = _aim()
 	var touch: Vector3 = aim
 	if caster != null:
-		touch = aim + (_hands() - aim).normalized() * 0.18
+		touch = aim + (origin() - aim).normalized() * 0.18
 	var k: float = _k(now)
 	var strength: float = 1.0 - k
 	var seed: float = floor(now * 16.0) * 0.291
@@ -625,7 +625,7 @@ func _tall() -> float:
 	return height_of(target) if _alive(target) else 1.8
 
 func _touch(aim: Vector3) -> Vector3:
-	return aim + (_hands() - aim).normalized() * 0.18 if _alive(caster) else aim
+	return aim + (origin() - aim).normalized() * 0.18 if _alive(caster) else aim
 
 func _harm(now: float) -> void:
 	var feet: Vector3 = _feet()
@@ -661,7 +661,7 @@ func _dispel(now: float) -> void:
 		_throw("gather", sparks, chest, 20.0 * size, {"life": float(LEAD["dispel"]), "speed": Vector2.ZERO,
 			"gravity": Vector3.ZERO, "radius": 0.7, "pull": -16.0, "dot": 1.0})
 		if _alive(caster):
-			_beam(beam_a, _hands(), chest, {"width": 0.14, "strength": 0.22 * u, "ends": 0.35, "reveal": u})
+			_beam(beam_a, origin(), chest, {"width": 0.14, "strength": 0.22 * u, "ends": 0.35, "reveal": u})
 		return
 	var since: float = now - lands_at
 	var k: float = _k(now)
@@ -683,7 +683,7 @@ func _spray(now: float) -> void:
 	var beams: Array[MeshInstance3D] = [beam_a, beam_b, beam_c]
 	var hue: Color = SPRAY_HUES[floori(maxf(0.0, now - start) * 14.0) % SPRAY_HUES.size()]
 	if now < lands_at + 0.12 and _alive(caster):
-		var from: Vector3 = _hands()
+		var from: Vector3 = origin()
 		var way: Vector3 = aim - from
 		var side: Vector3 = way.cross(Vector3.UP).normalized() if way.cross(Vector3.UP).length() > 0.01 else Vector3.RIGHT
 		var fade: float = 1.0 - clampf((now - lands_at) / 0.12, 0.0, 1.0)

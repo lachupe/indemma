@@ -57,6 +57,7 @@ import json
 import os
 from typing import NamedTuple
 
+from bake import solver
 from bake.grid import STEEP_MIN, STEP_MAX
 
 WORLD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "world")
@@ -207,7 +208,7 @@ def stand_faces(height, land, members, skip, clamp, rounds=FACE_ROUNDS):
 def face_rows(faces, height, weight=FACE_WEIGHT, tolerance=FACE_TOLERANCE):
     """The story's solve's inequalities (upper, lower, need, weight) that keep each face of `faces` ((member, room across), face_pairs())
     standing that stands in `height`: its springs pulled 489's feet up 0.3 and 0.6. A face already short is not pulled there."""
-    return [(i, j, FACE_LEAST, weight) for i, j in faces or () if i in height and j in height and height[i] - height[j] >= FACE_LEAST - tolerance]
+    return [(i, j, FACE_LEAST, weight) for i, j in faces or () if i in height and j in height and solver.stands(height[i] - height[j], FACE_LEAST - tolerance)]
 
 
 def face_pairs(land, members=None):
@@ -424,7 +425,7 @@ def canyon_pairs(land, members=None):
 
 def canyon_rows(pairs, height, weight=FACE_WEIGHT, tolerance=CANYON_TOLERANCE):
     """The story's solve's inequalities (upper, lower, need, weight) that keep each canyon wall standing that stands in `height`."""
-    return [(j, i, d, weight) for j, i, d in pairs or () if i in height and j in height and height[j] - height[i] >= d - tolerance]
+    return [(j, i, d, weight) for j, i, d in pairs or () if i in height and j in height and solver.stands(height[j] - height[i], d - tolerance)]
 
 
 def canyons_short(height, land, members=None, solved=None, tolerance=CANYON_TOLERANCE):

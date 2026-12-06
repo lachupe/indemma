@@ -34,6 +34,19 @@ class RenumberLooks(unittest.TestCase):
         self.assertEqual(result["pieces"]["k1"][1].tint, (self.a << 8) | 2)
         self.assertEqual(result["pieces"]["k2"][0].tint, 0x6b5a45)      # not a kit piece: its rgb
 
+    def test_stored_kit_list_moves_the_same_pieces(self):
+        own = [["moss", 0.2, "", [1.0, 1.0, 1.0]], ["stone", 0.5, "", [1.0, 1.0, 1.0]]]
+        def result():
+            shared = P("kit:cavekit/wall", (0 << 8) | 3)
+            return {"pieces": {"k1": [shared, P("kit:cavekit/wall:m", (1 << 8) | 2)], "k2": [P("boulder", 0x6b5a45)]}, "held": {"k3": [shared]}}
+        walked, listed = result(), result()
+        kits = sf.kit_pieces(listed)
+        self.assertEqual(len(kits), 2)
+        sf.renumber_looks(walked, own)
+        sf.renumber_looks(listed, own, kits)
+        tints = lambda r: [p.tint for ps in r["pieces"].values() for p in ps]
+        self.assertEqual(tints(walked), tints(listed))
+
 
 if __name__ == "__main__":
     unittest.main()
