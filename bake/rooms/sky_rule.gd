@@ -341,7 +341,7 @@ class OnLayout extends SkyRule:
 
 	func _init(map: MapCatalogue = null, visuals: MapOverlay = null, on: MapLayout = null, known: bool = false) -> void:
 		if map != null:
-			settings = map.rule_settings
+			settings = RuleSettings.of_map(map)
 		catalogue = map
 		overlay = visuals
 		layout = on

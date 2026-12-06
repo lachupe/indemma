@@ -190,17 +190,17 @@ func part_b() -> void:
 	var surface: WorldSurfaceScript = made_surface(0, 119, 130, 120)
 	var ground := GroundHeight.new()
 	ground.attach(surface)
-	check(ground.has_fine() and ground.near.texture == null, "no near texture before the camera is followed")
-	check(ground.near.follow(Vector2(60.0, 60.0)) and ground.near.texture != null and ground.near.image.get_width() == 768,
+	check(ground.has_fine() and NearWindow.of(ground).texture == null, "no near texture before the camera is followed")
+	check(NearWindow.of(ground).follow(Vector2(60.0, 60.0)) and NearWindow.of(ground).texture != null and NearWindow.of(ground).image.get_width() == 768,
 		"the near texture is made 768 points square round the camera")
-	var middle: Vector2 = ground.near.middle
-	check(not ground.near.follow(middle + Vector2(23.0, -23.0)), "the camera 23 cells off the middle leaves the window where it is")
-	var rect: Vector4 = ground.near.rect()
+	var middle: Vector2 = NearWindow.of(ground).middle
+	check(not NearWindow.of(ground).follow(middle + Vector2(23.0, -23.0)), "the camera 23 cells off the middle leaves the window where it is")
+	var rect: Vector4 = NearWindow.of(ground).rect()
 	var land := LandHeight.new()
 	land.heights = surface.baked
 	land.box = Vector4(0.0, 119.0, 130.0, 120.0)
 	land.origin = Vector2.ZERO
-	land.near = ground.near.image
+	land.near = NearWindow.of(ground).image
 	land.near_rect = rect
 	land.on = false
 	var worst: float = 0.0
@@ -257,12 +257,12 @@ func part_b() -> void:
 	var one_in := Vector2(rect.x + 1.0, middle.y)
 	var one_xz := Vector2(one_in.x * 16.0, -one_in.y * 16.0)
 	var weight: float = LandHeight.near_weight(rect, one_in)
-	var expect: float = lerpf(land.land_height_far(one_xz), LandHeight.near_height(ground.near.image, rect, one_in), weight)
+	var expect: float = lerpf(land.land_height_far(one_xz), LandHeight.near_height(NearWindow.of(ground).image, rect, one_in), weight)
 	check(weight > 0.4 and weight < 0.6 and absf(land.land_height(one_xz) - expect) < 1e-4, "one cell in it is halfway (%.2f) between the two" % weight)
 	# Re-centred past 24 cells, the new window answers the same heights.
-	check(ground.near.follow(middle + Vector2(40.0, 0.0)) and ground.near.middle.x > middle.x, "past 24 cells the window is put in the middle again")
-	land.near_rect = ground.near.rect()
-	var cell2 := ground.near.middle + Vector2(3.3, -5.1)
+	check(NearWindow.of(ground).follow(middle + Vector2(40.0, 0.0)) and NearWindow.of(ground).middle.x > middle.x, "past 24 cells the window is put in the middle again")
+	land.near_rect = NearWindow.of(ground).rect()
+	var cell2 := NearWindow.of(ground).middle + Vector2(3.3, -5.1)
 	var xz2 := Vector2(cell2.x * 16.0, -cell2.y * 16.0)
 	var point2 := Vector2(roundf((xz2.x - 1.0) / 2.0) * 2.0 + 1.0, roundf((xz2.y - 1.0) / 2.0) * 2.0 + 1.0)
 	check(absf(land.land_height(point2) - ground.at(point2.x, point2.y)) < 0.01, "and its heights are still at()'s")
@@ -276,7 +276,7 @@ func part_b_coarse() -> void:
 	ground.attach(surface)
 	check(ground.source == GroundHeight.Source.NONE and not ground.has_grid() and not ground.has_land(),
 		"a surface with no fine grid is no land to the ground (no coarse reading)")
-	check(not ground.near.follow(Vector2(60.0, 60.0)) and ground.near.texture == null and ground.at_cell(Vector3i(60, 60, 0)) == 0.0,
+	check(not NearWindow.of(ground).follow(Vector2(60.0, 60.0)) and NearWindow.of(ground).texture == null and ground.at_cell(Vector3i(60, 60, 0)) == 0.0,
 		"no near texture is cut and the ground is the sea's level")
 
 # --- c: the lattice ---------------------------------------------------------------------------------------------------------

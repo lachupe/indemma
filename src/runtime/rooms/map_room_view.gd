@@ -189,7 +189,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 			FrameBudget.end(&"room.sides")
 			if phases != null: phases.lap(RoomPhases.SIDES)
 			var along_marker: Vector3 = normals[side] * 6.5 + (facts["toward"] as Vector3)
-			RoomExits.build_exit_marker(self, catalogue, Grid.SIDES[side], along_marker + Vector3.UP * GroundHeight.in_room(self, along_marker))
+			RoomExits.build_exit_marker(self, catalogue, Grid.SIDES[side], along_marker + Vector3.UP * DrawnGround.in_room(self, along_marker))
 			guides.append(RoomExits.build_guide(self, side))
 			if phases != null: phases.lap(RoomPhases.MARKERS)
 			continue
@@ -226,7 +226,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 		FrameBudget.end(&"room.sides")
 		if phases != null: phases.lap(RoomPhases.SIDES)
 		var marker: Vector3 = normals[side] * 6.5 + (facts["toward"] as Vector3)
-		RoomExits.build_exit_marker(self, catalogue, Grid.SIDES[side], marker + Vector3.UP * GroundHeight.in_room(self, marker))
+		RoomExits.build_exit_marker(self, catalogue, Grid.SIDES[side], marker + Vector3.UP * DrawnGround.in_room(self, marker))
 		guides.append(RoomExits.build_guide(self, side))
 		if phases != null: phases.lap(RoomPhases.MARKERS)
 	FrameBudget.begin(&"room.tail")
@@ -284,7 +284,7 @@ func build_quay_edges(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		var planks := RoomObjectView.new()
 		planks.name = "WharfFloor"
 		ObjectBridges.build_wharf_floor(planks, Grid.SIZE)
-		planks.position = Vector3.UP * GroundHeight.in_room(self, Vector3.ZERO)
+		planks.position = Vector3.UP * DrawnGround.in_room(self, Vector3.ZERO)
 		var first: int = sides[0] if not sides.is_empty() else -1
 		if first < 0:
 			var water: Array = BakedRooms.record(catalogue, id, "waterfront").get("water_sides", [])
@@ -300,7 +300,7 @@ func build_quay_edges(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			ObjectBridges.build_wharf_edge(edge, Grid.SIZE)
 		else:
 			ObjectBridges.build_quay_edge(edge, Grid.SIZE)
-		edge.position = normals[side] * (Grid.SIZE / 2) + Vector3.UP * GroundHeight.in_room(self, normals[side] * (Grid.SIZE / 2 - 0.5))
+		edge.position = normals[side] * (Grid.SIZE / 2) + Vector3.UP * DrawnGround.in_room(self, normals[side] * (Grid.SIZE / 2 - 0.5))
 		edge.rotation.y = atan2(normals[side].x, normals[side].z)
 		add_child(edge)
 
@@ -340,7 +340,7 @@ func build_inside_landing(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		var inside := RoomObjectView.new()
 		inside.name = "InsideLanding_" + Grid.SIDES[side]
 		ObjectBridges.build_inside_landing(inside, Grid.SIZE, str(landing["deck"]) == "stone")
-		inside.position = normals[side] * (Grid.SIZE / 2) + Vector3.UP * GroundHeight.in_room(self, normals[side] * (Grid.SIZE / 2 - 2.0))
+		inside.position = normals[side] * (Grid.SIZE / 2) + Vector3.UP * DrawnGround.in_room(self, normals[side] * (Grid.SIZE / 2 - 2.0))
 		inside.rotation.y = atan2(normals[side].x, normals[side].z)
 		add_child(inside)
 
@@ -354,7 +354,7 @@ func build_lamp() -> void:
 	lamp.name = "RoomLamp"
 	var at: Vector3 = settings["position"]
 	if lamp_source != null and sky != BakedRooms.ROOFED:
-		at.y += GroundHeight.in_room(self, at)
+		at.y += DrawnGround.in_room(self, at)
 	lamp.position = at
 	lamp.light_color = settings["color"]
 	lamp.light_energy = 0.0
@@ -647,7 +647,7 @@ func buried_way(frame: Node3D) -> bool:
 		any = true
 	if not any:
 		return false
-	return box.get_center().y < GroundHeight.in_room(self, box.get_center()) - 0.15
+	return box.get_center().y < DrawnGround.in_room(self, box.get_center()) - 0.15
 
 const TREE_CROWN: float = 4.4
 

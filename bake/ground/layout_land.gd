@@ -208,9 +208,9 @@ static func bank_side(layout: MapLayout, id: String) -> int:
 	if sides.is_empty():
 		return candidates[0]
 	if layout.land.bank_words == null:
-		layout.land.bank_words = layout.settings.regex("bank_words")
+		layout.land.bank_words = RuleSettings.of(layout).regex("bank_words")
 	if layout.land.way_words == null:
-		layout.land.way_words = layout.settings.regex("way_words")
+		layout.land.way_words = RuleSettings.of(layout).regex("way_words")
 	for room: String in [id, str(entry[0])]:
 		var said: Array = ((layout.rooms[room] as Dictionary).get("fields", {}) as Dictionary).get("description", []) if layout.rooms.has(room) else []
 		var words: String = str(said[0]) if not said.is_empty() else ""

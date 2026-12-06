@@ -54,8 +54,13 @@ static func merge_layer(overlay: MapOverlay, state: MergeState, path: String, in
 		at = _lap(clock, "read_file", at)
 	if candidate.is_empty():
 		return false
+	if OverlaySchema.is_found(candidate):
+		var problem: String = FoundLayer.validate(candidate)
+		if not problem.is_empty():
+			overlay.error = "%s (%s)" % [problem, path]
+			return false
 	var source: RoomKey.Source = OverlayIO.key_source(path)
-	if FoundLayer.is_found(candidate):
+	if OverlaySchema.is_found(candidate):
 		OverlayKeys.bind_found(candidate, catalogue, null, source)
 		if catalogue != null:
 			note_unplaced(state.unplaced, path, candidate)

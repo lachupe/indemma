@@ -224,7 +224,7 @@ func room_report(id: String) -> void:
 	print("ROOM   eased edge: %s, ways %d" % ["none" if edge.is_empty() else "bits %d mask %d" % [int(edge[ReliefMaths.EDGE_BITS]),
 		int(edge[ReliefMaths.EDGE_MASK])], TerrainFacts.way_sides(catalogue, id)])
 	var base: float = view.global_position.y
-	var height_at := func(at: Vector2) -> float: return GroundHeight.in_room(view, Vector3(at.x, 0.0, at.y))
+	var height_at := func(at: Vector2) -> float: return DrawnGround.in_room(view, Vector3(at.x, 0.0, at.y))
 	var low: float = INF
 	var high: float = -INF
 	var low_at := Vector2.ZERO

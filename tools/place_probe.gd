@@ -65,7 +65,7 @@ func report(room: String, every: bool) -> void:
 				var placed: Transform3D = RectIndex.room_transform(layout, near)
 				var w: Vector3 = placed * Vector3(h.position.x, 0.0, h.position.z)
 				print("    world %s at %.2f placed.y %.2f origin %s view.basis %s placed.basis %s" % [w, layout.ground.at(w.x, w.z), placed.origin.y, window.origin, v.transform.basis, placed.basis])
-				print("  prop %s/%s local %s in_room %.2f global %s at() %.2f parent %s" % [near, h.name, h.position, GroundHeight.in_room(v, h.position), g,
+				print("  prop %s/%s local %s in_room %.2f global %s at() %.2f parent %s" % [near, h.name, h.position, DrawnGround.in_room(v, h.position), g,
 					layout.ground.at_local(Vector2(g.x, g.z), window.origin), props.get("position")])
 	var own: MapRoomView = window.views.get(room) as MapRoomView
 	if own != null and own.get_node_or_null("Props") != null:

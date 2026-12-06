@@ -148,8 +148,8 @@ func survey(window: MapWindow, world: MapCatalogue) -> Dictionary:
 				var inside: Vector3 = normal * (half - 0.06) + tangent * along
 				var edge: Vector3 = view.global_transform * (normal * half + tangent * along)
 				var beyond: Vector3 = other.global_transform.affine_inverse() * (edge + normal * 0.06)
-				var mine: float = view.global_position.y + GroundHeight.in_room(view, inside)
-				var theirs: float = other.global_position.y + GroundHeight.in_room(other, beyond)
+				var mine: float = view.global_position.y + DrawnGround.in_room(view, inside)
+				var theirs: float = other.global_position.y + DrawnGround.in_room(other, beyond)
 				if absf(mine - theirs) > 0.25:
 					found["floor_steps"] += 1
 					if (found["floor_at"] as Array).size() < 4:
@@ -195,7 +195,7 @@ func survey(window: MapWindow, world: MapCatalogue) -> Dictionary:
 				any = true
 				top = maxf(top, box.end.y)
 				found["pieces"] += 1
-				var worst: float = box.position.y - GroundHeight.in_room(view, box.get_center())
+				var worst: float = box.position.y - DrawnGround.in_room(view, box.get_center())
 				if worst > 0.12 and not RoomSides.piece_kind(piece) in ["wall", "wall_half", "wall_detail"]:
 					found["posts_off"] += 1
 				elif worst > 0.12:
@@ -297,7 +297,7 @@ func survey_surround(window: MapWindow, world: MapCatalogue, visuals: MapOverlay
 					found["void_edges"] += 1
 					continue
 				field.sample(Vector2(edge.x, edge.z))
-				var floor_there: float = view.global_position.y + GroundHeight.in_room(view, normal * (half - 0.1) + tangent * along)
+				var floor_there: float = view.global_position.y + DrawnGround.in_room(view, normal * (half - 0.1) + tangent * along)
 				found["edges"] += 1
 				if absf(field.s_base - floor_there) > 0.45:
 					found["over_edges"] += 1

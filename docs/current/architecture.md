@@ -195,7 +195,7 @@ spread_distant, minimap, after_commit, mark)`, through `Contexts.EditorContext`)
 |---|---|---|
 | `Grid` | `src/shared/core/grid.gd`, `grid.gdshaderinc` | Cell width, level height, the four sides in per-side-array order. `MapRoomView.SIZE` and the like are aliases of it |
 | `AtomicFile` | `src/shared/core/atomic_file.gd` | Write beside, then rename: a failed write never truncates. No state; any thread |
-| `IoQueue`, `IoJob` | `src/shared/core/io_queue.gd`, `io_job.gd` | The game's one writer thread for files during play: `append()`, `replace()`, `run()`, `log_line()`; saves batched to quiet moments. Without it installed (tests, tools) a store saves on its own Thread |
+| `IoQueue`, `IoJob` | `src/runtime/core/io_queue.gd`, `io_job.gd` | The game's one writer thread for files during play: `append()`, `replace()`, `run()`, `log_line()`; saves batched to quiet moments. Without it installed (tests, tools) a store saves on its own Thread |
 | `JobQueue` | `src/runtime/core/job_queue.gd` | Work on `WorkerThreadPool`, taken up on the main thread a few results a frame (`poll()`). Each job carries its owner's stamp; `bump(owner)` drops results made for a state that no longer holds |
 | `Workers` | `src/shared/core/workers.gd` | The one way GDScript reaches a thread: `Workers.start(work, key, high, description)` on the pool, `Workers.thread(work)` for a thread of its own. A key's first start runs alone (godot#124010; `start` answers -1 until it has finished); JobQueue keys its jobs by script and method (`Workers.key_of`). The ground's and the room plans' lanes stay: they serialise whole bodies. |
 | `FanOut` | `src/shared/core/fan_out.gd` | The one place that hands a numbered group of items to the pool. Item 0 runs on the caller first (the godot#124010 first-run race); never called from a pool task |
@@ -207,7 +207,7 @@ spread_distant, minimap, after_commit, mark)`, through `Contexts.EditorContext`)
 | `MaterialLibrary` | `src/runtime/render/material_library.gd` | `standard()`, `shaded()`, `shaded_with()`, `see_through()`: one shared material per look; `keep()`/`pin()` for those warmed |
 | `RenderLayers` | `src/runtime/render/layers.gd` | The visual layer bits and node groups light and rock read |
 | `FastRooms` | `src/runtime/core/fast_rooms.gd` | One switch for the native band body, the plan workers and the room data cache; on unless `--no-fast-rooms` or `INDEMMA_FAST_ROOMS=0` |
-| `QuitClock`, `QuitExit` | `src/shared/core/quit_clock.gd`, `src/runtime/core/quit_exit.gd` | Times each quit step; after the tree has left, `save_at_exit()` everything and end the process without freeing |
+| `QuitClock`, `QuitExit` | `src/runtime/core/quit_clock.gd`, `src/runtime/core/quit_exit.gd` | Times each quit step; after the tree has left, `save_at_exit()` everything and end the process without freeing |
 | `script_keeper.gd` | `src/shared/core/` and `src/runtime/core/` | Holds every loaded script to engine exit, so the exit clears them all; preloaded first by `tests/test_support.gd` |
 
 ## Native extensions and their twins

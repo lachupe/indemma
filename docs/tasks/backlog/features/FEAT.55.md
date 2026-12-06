@@ -132,7 +132,7 @@ world.
 - The only join pass, `place_detached` (:217-316), skips kept rooms and never joins large components (FEAT.51 is filed).
 
 **C7. Answers frozen out of order (R2).** found.json step 6 searches both fits and seats on the shipped land, then
-freezes them (bake/steps/found_tool.gd:322-340; stamp src/shared/map/found_layer.gd:871).
+freezes them (bake/steps/found_tool.gd:322-340; stamp bake/layout/found_layer.gd:871).
 - The layout reads the bake, and the bake reads the layout, so the result depends on the order the steps are run in.
 - Each bake therefore needs a re-seat by hand.
 - The brief said "fits are still land-blind". The code searches both fits and seats on the land; the fault is that the

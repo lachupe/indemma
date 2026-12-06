@@ -152,8 +152,8 @@ static func fitted_basis(ops: GeometryOps, record: Dictionary, size: Vector2, fa
 	var scale: float = minf(east, north)
 	if not miniature:
 		return Vector3.ONE * scale
-	var stretch := Vector2(clampf((north if quarter else east) / scale, 1.0, ops.catalogue.rule_settings.max_stretch),
-		clampf((east if quarter else north) / scale, 1.0, ops.catalogue.rule_settings.max_stretch))
+	var stretch := Vector2(clampf((north if quarter else east) / scale, 1.0, RuleSettings.of_map(ops.catalogue).max_stretch),
+		clampf((east if quarter else north) / scale, 1.0, RuleSettings.of_map(ops.catalogue).max_stretch))
 	return Vector3(scale * stretch.x, scale, scale * stretch.y)
 
 static func scale_group(ops: GeometryOps, id: StringName, factor: float, sel: EditSelection) -> GeometryOps.OpResult:

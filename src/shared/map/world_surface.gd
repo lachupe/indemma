@@ -318,7 +318,7 @@ func atop_floor(id: String) -> float:
 ##   water_levels   the level of each reach by its id (index 0 unused)
 ##   water_rooms    room id -> reach id
 ##   water_waded    room id -> true for the rooms of water the game wades, not swims (water.json `waded`: MapTerrain.waded(), their bed
-##                  carved at wading depth by the bake): their figures stand on the bed (GroundHeight.swum_level())
+##                  carved at wading depth by the bake): their figures stand on the bed (DrawnGround.swum_level())
 ##   water_steps    water.json's steps
 ##   water_marsh    by reach id: 1 where the reach is a marsh's (water.json `marsh`: most of its rooms a marsh's by their words,
 ##                  bake/marsh.py), drawn shallow and green (FEAT.93)
@@ -432,7 +432,7 @@ func water_level_of(id: String) -> float:
 
 ## The water's sheet at fine point (i, j) (fractional), between the four points round it of the reach `reach` and those its water runs
 ## into, from water_sheet.bin (the bake's one sheet, bake/water_verdict.py: it slopes down a river between its falls); NAN where none of
-## them is. A figure in a room of water stands on it (GroundHeight.swum_level()), not on its reach's level, so it swims down a rapid
+## them is. A figure in a room of water stands on it (DrawnGround.swum_level()), not on its reach's level, so it swims down a rapid
 ## where the water is drawn. Nothing is built or locked: the file is read once at load, so any thread may ask.
 func water_sheet_at(i: float, j: float, reach: int) -> float:
 	if _sheet_dense.is_empty() or reach <= 0 or reach >= water_levels.size():

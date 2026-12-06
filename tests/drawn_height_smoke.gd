@@ -2,7 +2,7 @@
 extends "res://tests/test_support.gd"
 
 # GroundHeight.room_drawn_at() is the floor's mesh (MapTerrain.relief_arrays()) as it is drawn, so that what stands on
-# the ground through GroundHeight.in_room() -- the crowd, the player, the exit markers -- stands on the triangles,
+# the ground through DrawnGround.in_room() -- the crowd, the player, the exit markers -- stands on the triangles,
 # not on the function between their points (up to 0.19 off on steep rooms, tools/figures_ground_probe.gd). It rests on
 # the mesh splitting every square of its grid the same way (corner a to corner c) on a grid of RELIEF_STEP from -8: a
 # change to the mesh's triangles fails here. Needs no map.

@@ -155,7 +155,7 @@ func built_holder(catalogue: MapCatalogue, overlay: MapOverlay, builder: String)
 	return result
 
 ## C: FIGURES (BUGHUNT-2026-10-19 1.1): a built surfaced view has let go of its catalogue, and what stands in it after (the
-## walker, the room's mobs, containers) reads GroundHeight.in_room(): on the land it kept (Placement.LAND), within LAND_TOLERANCE of
+## walker, the room's mobs, containers) reads DrawnGround.in_room(): on the land it kept (Placement.LAND), within LAND_TOLERANCE of
 ## at() at the point. Before, in_room() fell back to the old relief and figures left the land (101929 / 101918 / 7860 / 101474).
 const FIGURE_ROOMS: Array[String] = ["101929", "101918", "101908", "7860", "7854", "101474"]
 
@@ -174,7 +174,7 @@ func figures(catalogue: MapCatalogue, overlay: MapOverlay, ground: GroundHeight)
 			# Spread over the room's cell (local units are world units, a cell Grid.SIZE wide), where the land slopes.
 			for spot: Vector2 in [Vector2.ZERO, Vector2(0.3, 0.2), Vector2(-0.35, 0.25), Vector2(0.25, -0.4), Vector2(-0.2, -0.3)]:
 				var local := Vector3(spot.x * Grid.SIZE, 0.0, spot.y * Grid.SIZE)
-				var stood: Vector3 = placed * Vector3(local.x, GroundHeight.in_room(view, local), local.z)
+				var stood: Vector3 = placed * Vector3(local.x, DrawnGround.in_room(view, local), local.z)
 				var dy: float = stood.y - ground.at(stood.x, stood.z)
 				points += 1
 				if absf(dy) > LAND_TOLERANCE:

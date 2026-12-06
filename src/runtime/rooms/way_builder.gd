@@ -58,7 +58,7 @@ static func build_room(view: MapRoomView, stairs: Node3D, direction: String, anc
 			walk = walk.get_parent()
 		var ground: Node3D = RoomGroundFrame.ground_node(view)
 		var at: Vector3 = ground.transform.affine_inverse() * (carry * (way.position + WayShape.opening(anchor)))
-		at.y = GroundHeight.in_room(view, at)
+		at.y = DrawnGround.in_room(view, at)
 		arrow = carry.affine_inverse() * (ground.transform * (at + Vector3.UP * 0.9))
 		if covered:
 			LandHoles.mark(view, carry * way.transform, anchor)

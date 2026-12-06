@@ -63,7 +63,7 @@ static func build_town_props(view: MapRoomView, rng: RandomNumberGenerator, choi
 		node.scale = Vector3.ONE * scale
 		node.rotation = Vector3(0.0, TownKit.facing(piece) + rng.randf_range(0.0, TAU), 0.0)
 		# On the ground there, which slopes towards a side where a room beside is raised.
-		node.position = grounded(view, mesh, node.basis, point) + Vector3.UP * GroundHeight.in_room(view, point)
+		node.position = grounded(view, mesh, node.basis, point) + Vector3.UP * DrawnGround.in_room(view, point)
 		node.set_meta("decorative", true)
 		things.add_child(node)
 

@@ -74,7 +74,7 @@
 			"res://src/runtime/rooms/room_ceiling.gd": 10,
 			"res://src/runtime/world/keeper_roles.gd": 1,
 			"res://src/runtime/world/room_occupants.gd": 1,
-			"res://src/shared/map/room_notes.gd": 2,
+			"res://src/runtime/map/room_notes.gd": 2,
 			"res://bake/rooms/room_props.gd": 9,
 			"res://bake/ways/room_ways.gd": 8,
 			"res://src/runtime/render/sky_dome.gd": 1,
@@ -98,8 +98,8 @@
 		"engine_meta": {
 			"res://src/runtime/core/fast_rooms.gd": 1,
 			"res://src/runtime/core/frame_budget.gd": 1,
-			"res://src/shared/core/io_queue.gd": 1,
-			"res://src/shared/core/quit_clock.gd": 2,
+			"res://src/runtime/core/io_queue.gd": 1,
+			"res://src/runtime/core/quit_clock.gd": 2,
 			"res://src/runtime/core/quit_exit.gd": 1,
 			"res://src/runtime/core/saved_store.gd": 1,
 			"res://src/runtime/rooms/band_bodies.gd": 2,
@@ -186,7 +186,7 @@
 		"add_task": {},
 		"thread_new": {
 			"res://src/runtime/core/frame_budget.gd": 1,
-			"res://src/shared/core/io_queue.gd": 2,
+			"res://src/runtime/core/io_queue.gd": 2,
 			"res://src/runtime/core/main_thread_waits.gd": 1,
 			"res://tools/thread_bench.gd": 1
 		},
@@ -253,7 +253,7 @@
 			"res://src/shared/core/json_file.gd": 1,
 			"res://src/runtime/core/service_addresses.gd": 1,
 			"res://src/shared/map/cave_shell_file.gd": 1,
-			"res://src/shared/map/feature_layer.gd": 1,
+			"res://src/runtime/rooms/feature_layer.gd": 1,
 			"res://src/shared/map/overlay_io.gd": 3,
 			"res://src/shared/map/overlay_provenance.gd": 1,
 			"res://src/runtime/rooms/baked_edges.gd": 1
@@ -264,7 +264,7 @@
 		"file_write": {
 			"res://src/runtime/core/frame_budget.gd": 2,
 			"res://src/runtime/core/gpu_readback.gd": 1,
-			"res://src/shared/core/io_queue.gd": 1,
+			"res://src/runtime/core/io_queue.gd": 1,
 			"res://src/runtime/core/quit_exit.gd": 1,
 			"res://src/runtime/hud/live_capture.gd": 1,
 			"res://src/runtime/render/shader_warmup.gd": 3,
@@ -286,7 +286,7 @@
 			"res://src/runtime/app/map_explorer.gd": 30,
 			"res://src/runtime/app/navigator.gd": 2,
 			"res://src/runtime/app/profiles_controller.gd": 3,
-			"res://src/shared/core/io_queue.gd": 10,
+			"res://src/runtime/core/io_queue.gd": 10,
 			"res://tools/edit/geometry_ops.gd": 2,
 			"res://tools/edit/ops_occupancy.gd": 4,
 			"res://tools/edit/ops_portals.gd": 2,
@@ -598,7 +598,7 @@
 			"res://src/runtime/world/world_terrain.gd": "land_snapshot() is the one LandHeight.new from the land's state (ARCH.13); it stays until R.3's mask-as-data removes the shader copy"
 		},
 		"thread_new": {
-			"res://src/shared/core/io_queue.gd": "ARCH.23 (2026-10-29): the game's file writer and its one-off job threads: file I/O only, no shared GDScript beyond its own queue; persistence (ARCH.10) owns it, so it stays on a thread of its own.",
+			"res://src/runtime/core/io_queue.gd": "ARCH.23 (2026-10-29): the game's file writer and its one-off job threads: file I/O only, no shared GDScript beyond its own queue; persistence (ARCH.10) owns it, so it stays on a thread of its own.",
 			"res://src/runtime/core/main_thread_waits.gd": "ARCH.23 (2026-10-29): the watchdog that times the main thread's waits: it runs only its own loop and shares no GDScript with the layout, so no first-run key applies.",
 			"res://src/runtime/core/frame_budget.gd": "ARCH.23 (2026-10-29): the frame log's writer thread: file output of its own buffer only, no shared GDScript.",
 			"res://tools/thread_bench.gd": "A measuring probe: it times raw threads; it ships nothing."
@@ -678,7 +678,7 @@
 			"res://src/runtime/rooms/room_ceiling.gd": "The ceiling kit's meshes, swatches and pattern RegExes by key, and the outline and area-vote memos with the frame, source and map they were made for (the words do not change while one map is loaded): main thread, each memo forgets when its key moves.",
 			"res://src/runtime/world/keeper_roles.gd": "known_roles, the shop, guild and rent phrases (name words) to roles, read once from the mob database and the room tables; main thread, rebuilt when the catalogue changes.",
 			"res://src/runtime/world/room_occupants.gd": "RegEx made once, on first use or at class load, read only after: what the group label of an occupant's name looks like.",
-			"res://src/shared/map/room_notes.gd": "The shipped room notes (data/world/room_notes.json.gz), read once on the first ask from the main thread and only read afterwards.",
+			"res://src/runtime/map/room_notes.gd": "The shipped room notes (data/world/room_notes.json.gz), read once on the first ask from the main thread and only read afterwards.",
 			"res://bake/rooms/room_props.gd": "The prop rules (kinds, limits, rules, variant rules, patterns, RegExes) and their load flags, read from data/props by warm() on the main thread before anything else asks, only read afterwards; loadflags_off holds what a tool turned off (clearing it turns them back on).",
 			"res://src/runtime/render/sky_dome.gd": "Shared scene resources are the main thread's (architecture rule 6): the dome's one noise texture, made on first use.",
 			"res://src/runtime/rooms/smial.gd": "RegEx made once, on first use or at class load, read only after: the hole and house words; the hills are ArrayMeshes made by hill_mesh() on the main thread and kept, a few at a time.",
@@ -706,7 +706,7 @@
 		"file_write": {
 			"res://src/runtime/core/frame_budget.gd": "The frame-cost log: lines appended to a rotating file (the older one renamed aside); a log, not saved state.",
 			"res://src/runtime/core/gpu_readback.gd": "Writes its capture to a name beside the target and renames it into place itself (a temporary file and a rename, as AtomicFile does, for binary image data).",
-			"res://src/shared/core/io_queue.gd": "The writer's append(): adds to a file on the writer's thread (replace() writes a temporary file and renames it through AtomicFile).",
+			"res://src/runtime/core/io_queue.gd": "The writer's append(): adds to a file on the writer's thread (replace() writes a temporary file and renames it through AtomicFile).",
 			"res://src/runtime/core/quit_exit.gd": "mend_pipeline_caches() cuts the engine's pipeline cache files back to their header's size in place (a resize, not a rewrite): the engine's cache, not saved state.",
 			"res://src/runtime/hud/live_capture.gd": "The capture's lines appended to a file the player asked for (Capture mode); an append log, not a state file.",
 			"res://src/runtime/render/shader_warmup.gd": "The warm-up's verdict, its cache entries and its record: regenerated caches in the user folder that the next start rebuilds if they are missing or short; kept open as the warm-up goes (ARCH.10).",
@@ -724,7 +724,7 @@
 			"res://src/shared/core/json_file.gd": "JsonFile, the one reader of local JSON files (ARCH R1).",
 			"res://src/runtime/core/service_addresses.gd": "res://data/services.json, shipped with the game.",
 			"res://src/shared/map/cave_shell_file.gd": "The bake's cave-shell file's JSON head.",
-			"res://src/shared/map/feature_layer.gd": "A feature layer file (gz) of the bake or the hand.",
+			"res://src/runtime/rooms/feature_layer.gd": "A feature layer file (gz) of the bake or the hand.",
 			"res://src/shared/map/overlay_io.gd": "A layer file's text and its own patched text read back; a key of the layer's own lines.",
 			"res://src/shared/map/overlay_provenance.gd": "An object cut out of a layer file's own text.",
 			"res://src/runtime/rooms/baked_edges.gd": "The bake's edges.json.gz."
@@ -837,8 +837,8 @@
 		"engine_meta": {
 			"res://src/runtime/core/fast_rooms.gd": "The flag that the one start line was printed, so it is said once a process; set by the main thread at start, never read elsewhere.",
 			"res://src/runtime/core/frame_budget.gd": "The one budget begin()/end() go to (share(), FrameBudget.shared()): the first window in the tree registers it, begin()/end() ask Threads.main() before the meta; Engine's meta holds a reference where no static or Engine singleton may (a RefCounted). Goes when the budget is handed through the contexts.",
-			"res://src/shared/core/io_queue.gd": "The one shared IoQueue (IoQueue.install(), main thread; shared() reads it): Engine's meta holds the reference with no static, as FrameBudget's does.",
-			"res://src/shared/core/quit_clock.gd": "The quit's clock [the close request's usec, the last mark's usec, the steps marked] (no static state): written as the quit proceeds, read by its report.",
+			"res://src/runtime/core/io_queue.gd": "The one shared IoQueue (IoQueue.install(), main thread; shared() reads it): Engine's meta holds the reference with no static, as FrameBudget's does.",
+			"res://src/runtime/core/quit_clock.gd": "The quit's clock [the close request's usec, the last mark's usec, the steps marked] (no static state): written as the quit proceeds, read by its report.",
 			"res://src/runtime/core/quit_exit.gd": "Whether the quit ends without the free, decided once by plan() as the quit goes ahead and read where the exit is chosen.",
 			"res://src/runtime/core/saved_store.gd": "The registry of SavedStores (weak references) QuitExit flushes: appended on the main thread as stores are made; Engine's meta so that it outlives the nodes.",
 			"res://src/runtime/rooms/band_bodies.gd": "The C++ band body library (or false) and why it is missing: loaded once on the main thread, read by every band; Engine's meta because it must not be freed before the extension unloads (the release build's double free at exit).",

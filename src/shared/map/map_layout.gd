@@ -58,7 +58,7 @@ var elevation_groups: Array[Dictionary] = []
 var elevation_counts: Dictionary = {}
 var elevation_version: int = 0
 
-var settings: RuleSettings
+var settings: RefCounted = null
 
 var paths: Dictionary[String, PathRecord] = {}:
 	set(value):
@@ -84,7 +84,6 @@ func paths_touching(room: String) -> Array:
 	return _path_rooms.get(room, [])
 
 func _init(map: MapCatalogue) -> void:
-	settings = map.rule_settings if map != null and map.rule_settings != null else RuleSettings.new()
 	_catalogue_ref = weakref(map) if map != null else null
 	rooms = map.rooms
 	cells = map.cells
@@ -364,11 +363,6 @@ func diff_tables() -> Dictionary:
 	return {"rooms": {"local": places.local, "centres": rects.centres, "sizes": rects.sizes, "scales": rects.scales, "frame_of": frames.frame_of,
 		"realised": rects.realised, "subs": lifted.subs, "lifts": lifted.lifts},
 		"spaces": frames.spaces, "claims": claimed.cells.get(WORLD, {}), "children": frames.children.get(WORLD, []), "fronts_from": frames.fronts_from, "side_doors": doors.side_doors}
-
-func stacks(target: String) -> bool:
-	if built_or_dug(target) or terrain_of(target) in Vocab.terrain("water_and_under"):
-		return true
-	return settings.regex("stacked_words").search(str(rooms[target].get("name", "")).to_lower()) != null
 
 func water(id: String) -> bool:
 	return terrain_of(id) in Vocab.terrain("water")

@@ -217,33 +217,33 @@
    "id": "hand.valid",
    "sees": "whether a hand row (a gem, an envelope) is taken or dropped",
    "stage": "1 hand",
-   "owner": "src/shared/map/gem_schema.gd:gem_fault",
+   "owner": "src/runtime/map/gem_schema.gd:gem_fault",
    "record": "",
    "readers": [],
    "mirrors": [
     {
      "file": "bake/hand_layers.py:gem_fault",
-     "of": "src/shared/map/gem_schema.gd",
+     "of": "src/runtime/map/gem_schema.gd",
      "parity": "tests/test_gems.py"
     },
     {
      "file": "bake/hand_layers.py:hedge_open_ok",
-     "of": "src/shared/map/gem_schema.gd",
+     "of": "src/runtime/map/gem_schema.gd",
      "parity": "tests/test_hand_parity.py"
     },
     {
      "file": "bake/hand_layers.py:part_ok",
-     "of": "src/shared/map/gem_schema.gd",
+     "of": "src/runtime/map/gem_schema.gd",
      "parity": "tests/test_hand_parity.py"
     },
     {
      "file": "bake/curtain_walls.py:fault",
-     "of": "src/shared/map/gem_schema.gd",
+     "of": "src/runtime/map/gem_schema.gd",
      "parity": "tests/test_hand_parity.py"
     },
     {
      "file": "bake/socket_fit.py:ditch_fault",
-     "of": "src/shared/map/gem_schema.gd",
+     "of": "src/runtime/map/gem_schema.gd",
      "parity": "tests/test_hand_parity.py"
     },
     {
@@ -1881,7 +1881,7 @@
    "record": "data/course_heights.json",
    "readers": [
     "bake/course_heights.py",
-    "src/shared/map/course_heights.gd",
+    "src/runtime/map/course_heights.gd",
     "bake/side_pieces.py",
     "bake/side_bodies.py",
     "src/runtime/rooms/room_borders.gd"
@@ -2418,9 +2418,9 @@
       "bake/edges/one_way_kind.gd",
       "src/runtime/world/water_reaches.gd",
       "src/runtime/map/flee_risk.gd",
-      "src/shared/map/height/ground_height.gd",
       "bake/ways/room_ways.gd",
-      "src/shared/map/way_shape.gd"
+      "src/shared/map/way_shape.gd",
+      "src/runtime/ground/drawn_ground.gd"
      ],
      "known": [
       "bake/cave_shell/rooms.py",
@@ -3908,7 +3908,7 @@
    "owner": "src/runtime/rooms/prop_slots.gd:wall_slot",
    "record": "",
    "readers": [
-    "src/shared/map/cave_room_field.gd",
+    "src/runtime/rooms/cave_room_field.gd",
     "src/runtime/rooms/map_props.gd",
     "src/runtime/rooms/prop_amounts.gd"
    ],
@@ -3986,7 +3986,7 @@
    "id": "start.memory",
    "sees": "the memory a start reports: resident, swapped, Godot's own and video on every startup.jsonl line, the settle line's words, and the warning over half the RAM",
    "stage": "game runtime",
-   "owner": "src/shared/core/process_memory.gd:read",
+   "owner": "src/runtime/core/process_memory.gd:read",
    "record": "user://logs/startup.jsonl (rss_mb, swap_mb, static_mb, video_mb; memory_warning on the settled line)",
    "readers": [
     "src/runtime/core/startup_monitor.gd",
@@ -4006,7 +4006,7 @@
       "tools/*.gd"
      ],
      "allow": [
-      "src/shared/core/process_memory.gd"
+      "src/runtime/core/process_memory.gd"
      ],
      "known": [],
      "removed_by": "FIX.821 W0 (one reader from the start); the tools' own readers moved to it in round 1"

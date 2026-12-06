@@ -34,7 +34,7 @@ func scan_surface_at(point: Vector3, otherwise: float) -> float:
 		var local: Vector3 = room.global_transform.affine_inverse() * point
 		if absf(local.x) > 8.0 or absf(local.z) > 8.0 or absf(local.y) >= Grid.LEVEL_HEIGHT * 0.5 + 0.5:
 			continue
-		var heights: Array[float] = [room.global_position.y + GroundHeight.in_room(room, local)]
+		var heights: Array[float] = [room.global_position.y + DrawnGround.in_room(room, local)]
 		if room.has_meta("deck"):
 			heights.append(room.global_position.y + float(room.get_meta("deck")))
 		for height: float in heights:

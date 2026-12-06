@@ -294,7 +294,7 @@ func run() -> void:
 	await create_timer(0.5).timeout
 	var river_view: Node = app.window.views.get(RIVER)
 	var foot: Vector3 = river_view.to_local(app.actor.position) if river_view != null else Vector3.ZERO
-	var stood: float = maxf(GroundHeight.in_room(river_view, foot), GroundHeight.swum_level(river_view, foot)) if river_view != null else NAN
+	var stood: float = maxf(DrawnGround.in_room(river_view, foot), DrawnGround.swum_level(river_view, foot)) if river_view != null else NAN
 	var stood_y: float = river_view.to_global(Vector3(foot.x, stood, foot.z)).y if river_view != null else NAN
 	var off: Vector3 = app.actor.position - app.window.center(RIVER)
 	check(absf(off.x) <= Grid.SIZE * 0.5 and absf(off.z) <= Grid.SIZE * 0.5, "Down again the player is under the bridge, in its cell: %s" % off)

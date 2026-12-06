@@ -253,7 +253,7 @@ static func storey_bounds(layout: MapLayout, storey: Array, cells: Dictionary[St
 
 static func free_offset(layout: MapLayout, storey: Array, taken: Dictionary[Vector3i, String], level: int = 0,
 		bounds: Vector2i = Vector2i(-UNBOUNDED, UNBOUNDED)) -> Vector3i:
-	var levels: int = layout.settings.storey_levels
+	var levels: int = RuleSettings.of(layout).storey_levels
 	if bounds.x > bounds.y:
 		bounds = Vector2i(bounds.y, bounds.x)
 	var bounded: bool = bounds.x > -UNBOUNDED or bounds.y < UNBOUNDED
@@ -290,7 +290,7 @@ static func place_vertical(layout: MapLayout, record: Dictionary, ways: Dictiona
 	var seated: bool = ways.has("outside") and not (ways["outside"] as Dictionary).is_empty() and not fit.has("at")
 	var spot: Array = WayShape.EXITS[way]["at"]
 	var found: Vector2 = way_spot(layout, front_room, ways["outside"]) if seated else Vector2(float(spot[0]), float(spot[1]))
-	var stated: Dictionary = LayoutPlacement.hand_footprint(fit, {"at": found, "size": Vector2.ONE * layout.settings.stairwell_spot, "facing": 0.0})
+	var stated: Dictionary = LayoutPlacement.hand_footprint(fit, {"at": found, "size": Vector2.ONE * RuleSettings.of(layout).stairwell_spot, "facing": 0.0})
 	var at: Vector2 = stated["at"]
 	var size: Vector2 = stated["size"]
 	var facing: float = stated["facing"]
@@ -335,7 +335,7 @@ static func place_vertical(layout: MapLayout, record: Dictionary, ways: Dictiona
 		record["display"] = SpaceSchema.said_display(entry)
 		record["display_by"] = "hand"
 	else:
-		record["display"] = "miniature" if best >= layout.settings.miniature_floor else "portal"
+		record["display"] = "miniature" if best >= RuleSettings.of(layout).miniature_floor else "portal"
 		record["display_by"] = "fit over its front room" if way == "up" else "fit under its front room"
 	var over: Vector2 = stairwell - reach * scale / Grid.SIZE
 	if record["display"] == "miniature":
@@ -353,7 +353,7 @@ static func place_vertical(layout: MapLayout, record: Dictionary, ways: Dictiona
 
 static func storey_fit(layout: MapLayout, parent: StringName, stairwell: Vector2, reach: Vector2, low: Vector2i, high: Vector2i,
 		entrance: Vector3i, level: int) -> float:
-	for scale: float in layout.settings.vertical_scales:
+	for scale: float in RuleSettings.of(layout).vertical_scales:
 		var over: Vector2 = stairwell - reach * scale / Grid.SIZE
 		var west: float = over.x + (low.x - entrance.x - 0.5) * scale
 		var east: float = over.x + (high.x - entrance.x + 0.5) * scale

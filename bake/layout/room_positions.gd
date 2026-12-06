@@ -190,7 +190,7 @@ static func place_detached(layout: MapLayout) -> void:
 			var rise: int = 1 if direction == "up" else -1
 			if step == Vector3i(0, 0, rise):
 				continue
-			if step.z == 0 and maxi(absi(step.x), absi(step.y)) <= layout.settings.raised_reach:
+			if step.z == 0 and maxi(absi(step.x), absi(step.y)) <= RuleSettings.of(layout).raised_reach:
 				continue
 		elif step == Grid.OFFSETS[side]:
 			continue
@@ -368,7 +368,7 @@ static func belongs_at(layout: MapLayout, anchor: String, direction: String, tar
 	var from: Vector3i = layout.cell_of(anchor)
 	var there: Vector3i = layout.cell_of(target)
 	if direction in MapLayout.VERTICAL:
-		if layout.stacks(target):
+		if RuleSettings.stacks(layout, target):
 			found.append(from + Vector3i(0, 0, 1 if direction == "up" else -1))
 			return found
 		var toward := Vector2(there.x - from.x, there.y - from.y)
@@ -394,7 +394,7 @@ static func belongs_at(layout: MapLayout, anchor: String, direction: String, tar
 
 static func detached_group(layout: MapLayout, start: String, anchor: String, most: int = -1) -> Array[String]:
 	if most < 0:
-		most = layout.settings.detached_rooms
+		most = RuleSettings.of(layout).detached_rooms
 	var group: Array[String] = [start]
 	var seen: Dictionary[String, bool] = {start: true, anchor: true}
 	var head: int = 0

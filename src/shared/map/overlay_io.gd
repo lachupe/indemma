@@ -12,7 +12,7 @@ static func read_file(overlay: MapOverlay, path: String) -> Dictionary:
 		return {}
 	var candidate: Dictionary = parsed
 	var schema: int = int(candidate.get("schema", candidate.get("schema_version", 0)))
-	var found_layer: bool = FoundLayer.is_found(candidate)
+	var found_layer: bool = OverlaySchema.is_found(candidate)
 	if schema == 1:
 		candidate = migrate_v1(overlay, candidate, path)
 	elif schema == 2:
@@ -33,10 +33,6 @@ static func read_file(overlay: MapOverlay, path: String) -> Dictionary:
 		overlay.error = "Overlay is not for the mume world: " + path
 		return {}
 	if found_layer:
-		var problem: String = FoundLayer.validate(candidate)
-		if not problem.is_empty():
-			overlay.error = "%s (%s)" % [problem, path]
-			return {}
 		return candidate
 	for group: String in OverlaySchema.GROUPS:
 		var section: Variant = candidate.get(group, {})

@@ -89,7 +89,7 @@ static func index(overlay: MapOverlay) -> void:
 static func read_layer(overlay: MapOverlay, path: String) -> Dictionary:
 	var sink := MapOverlay.new()
 	var candidate: Dictionary = OverlayIO.read_file(sink, path)
-	if candidate.is_empty() or FoundLayer.is_found(candidate):
+	if candidate.is_empty() or OverlaySchema.is_found(candidate):
 		return {}
 	OverlayKeys.bind_rooms(candidate, overlay.bound_to, null, OverlayIO.key_source(path))
 	OverlayKeys.bind_spaces(candidate, overlay.bound_to, null, OverlayIO.key_source(path))

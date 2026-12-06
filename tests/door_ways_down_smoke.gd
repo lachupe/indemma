@@ -48,7 +48,7 @@ func opening_shown(view: MapRoomView) -> void:
 			var one: AABB = MapRoomView.CeilingScript.box_in(piece as MeshInstance3D, view)
 			box = one if not any else box.merge(one)
 			any = true
-	if not any or box.position.y > GroundHeight.in_room(view, box.get_center()) - 1.0:
+	if not any or box.position.y > DrawnGround.in_room(view, box.get_center()) - 1.0:
 		return
 	var painted: bool = false
 	for node: Node in view.find_children("Mouth", "", true, false):

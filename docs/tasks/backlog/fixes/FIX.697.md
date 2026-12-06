@@ -51,7 +51,7 @@ The new test, hud_capture --settings run once, quick_gate. No bake.
 
 Updated: 2026-11-29 (Europe/Riga)
 Commit: fix/user-rules-guard
-Implemented: `ScriptRun` (src/shared/core/script_run.gd), the one guard: a script run on the real user folder keeps its
+Implemented: `ScriptRun` (src/runtime/core/script_run.gd), the one guard: a script run on the real user folder keeps its
 rules in a scratch folder of its own (`ScriptRun.players()`: CommandRunner.root, CommandEngine includes, the profile
 screen's rules root, the line rules' folder), and every writer of the rules refuses the player's files
 (`ScriptRun.refuses()`: InputProfile.save_to and seed_class, RulesMigration.run, LineRuleList.write_file and

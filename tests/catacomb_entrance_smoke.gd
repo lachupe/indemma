@@ -141,7 +141,7 @@ func room_checks() -> void:
 			and box.position.x >= -half and box.end.x <= half and box.position.z >= -half and box.end.z <= half,
 			"%s: within the room, clear of its sides, no taller than %.1f: %s" % [id, RoomWaysBuilder.HEAD_TALLEST, box])
 		var to_view: Transform3D = view.global_transform.affine_inverse() * head.global_transform
-		landed(head, to_view, func(at: Vector3) -> float: return GroundHeight.in_room(view, at * Vector3(1, 0, 1)), id)
+		landed(head, to_view, func(at: Vector3) -> float: return DrawnGround.in_room(view, at * Vector3(1, 0, 1)), id)
 		way_marks(view, id)
 		if tall_here >= 2.5:
 			tall += 1
@@ -213,7 +213,7 @@ func way_marks(view: MapRoomView, label: String) -> void:
 			at = box.get_center()
 	if low == INF:
 		return
-	var ground: float = GroundHeight.in_room(view, at * Vector3(1, 0, 1))
+	var ground: float = DrawnGround.in_room(view, at * Vector3(1, 0, 1))
 	print("The lid of the way down at %s: its foot %.2f, the land %.2f" % [label, low, ground])
 	check(low <= ground + LANDED_TOLERANCE, "%s: the lid of the way down on the land (%.2f over it)" % [label, low - ground])
 

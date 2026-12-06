@@ -1662,9 +1662,9 @@ func trees_in(view: MapRoomView, kit: bool) -> int:
 func check_hung(view: MapRoomView, holder: Node3D, label: String, top: float = -1.0, overhead: bool = false) -> int:
 	var found: int = 0
 	var half: float = Grid.SIZE / 2
-	# The ground the holder was set on, the one query (GroundHeight.in_room(): a cave shell's own floor where the room draws one). Read
+	# The ground the holder was set on, the one query (DrawnGround.in_room(): a cave shell's own floor where the room draws one). Read
 	# off the flat grid, 116785's lamp, hung 2.70 over the shell's floor rising 1.19 at its north wall, read as 3.89 over it.
-	var ground: float = GroundHeight.in_room(view, Vector3(holder.position.x, 0.0, holder.position.z))
+	var ground: float = DrawnGround.in_room(view, Vector3(holder.position.x, 0.0, holder.position.z))
 	for child: Node in holder.find_children("*", "MeshInstance3D", true, false):
 		var drawn := child as MeshInstance3D
 		if not drawn.has_meta("hung"):
@@ -2203,7 +2203,7 @@ func check_boat_placement() -> void:
 	check(own != null, "The lake room lays its boat on its own water")
 	if own != null:
 		var view: MapRoomView = app.window.views["72"]
-		check(absf(own.position.y - GroundHeight.in_room(view, own.position)) < 0.01, "The lake's boat lies at the water's level: %.3f" % own.position.y)
+		check(absf(own.position.y - DrawnGround.in_room(view, own.position)) < 0.01, "The lake's boat lies at the water's level: %.3f" % own.position.y)
 		for circle: Vector3 in PropSlots.footprints(spec, {"position": own.position, "yaw": own.rotation.y}):
 			var point := Vector3(circle.x, 0.0, circle.y)
 			check(RoomArea.of(view).keeps_clear(point, circle.z), "The lake's boat keeps off the active area and its ways at %s" % str(point))

@@ -10,7 +10,7 @@ extends PlanJob
 ## (`to_view`), what the room keeps clear and its ways' spans are copied, and every mesh and kit size the run may ask for is looked
 ## up before (`meshes`, `sizes`). So its plan runs on RoomPlans' worker for a room built in steps as on the main thread for a room
 ## built at once, and gives the same pieces either way (contract 7, tests/reach_preload_smoke.gd). `threaded` is false where the
-## room's ground is its drawn floor (GroundHeight.in_room() reads the view): that site is planned on the main thread.
+## room's ground is its drawn floor (DrawnGround.in_room() reads the view): that site is planned on the main thread.
 
 ## "growth" (GrowthBarrier), "natural" (rocks, a lip, cairns, a hedgerow, reeds) or "built" (a wall, a fence).
 var kind: String = ""

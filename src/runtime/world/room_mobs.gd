@@ -26,7 +26,7 @@ extends Node
 # crowd (RoomOccupants) is untouched by any of this.
 #
 # Where they stand (plan(); room-local, the room's cell being Grid.SIZE across): on the room's ground
-# (GroundHeight.in_room(), as the props stand), on a lattice of spots PITCH apart inside the walls
+# (DrawnGround.in_room(), as the props stand), on a lattice of spots PITCH apart inside the walls
 # (RoomOccupants.WALL_MARGIN), and where the room's one floor rule lets a figure stand (FigureFloor.allows(), as the live
 # crowd's: fact figure.spot, FIX.806): inside the room's active area (RoomArea, FEAT.303) -- a crowd too big for it
 # spills along the area's ways -- off the ways in, off the ways up and down and a space standing in the room, and off
@@ -151,7 +151,7 @@ func stand(group: Node3D) -> void:
 		var holder := Node3D.new()
 		holder.name = "Mob%d" % index
 		var at: Vector3 = spot["position"]
-		at.y = GroundHeight.in_room(view, at)
+		at.y = DrawnGround.in_room(view, at)
 		holder.position = at
 		# In a play zone (FEAT.268) the mobs are drawn at its scale, for every viewer (PlayZone).
 		holder.basis = (back * Basis(Vector3.UP, float(spot["yaw"]))).scaled(Vector3.ONE * PlayZone.scale_of(view.id))

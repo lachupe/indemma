@@ -172,7 +172,7 @@ landing package is queued or running) with off-screen captures.
 Updated: 2026-11-15 (Europe/Berlin)
 Branch: feat/287-sockets (step 1, slices 1-6 of storage-notes/sockets/STEP1-DESIGN.md done; no bake, no preview yet: round R next)
 Slices 1-2 (the record, the bed): see the commit 09136f5d7. `OverlaySchema.gem_fault()` and the GEM_* vocabularies moved to
-`src/shared/map/gem_schema.gd` (`GemSchema`): slice 1 had grown overlay_schema.gd 103 lines past its size entry (test_file_sizes red).
+`src/runtime/map/gem_schema.gd` (`GemSchema`): slice 1 had grown overlay_schema.gd 103 lines past its size entry (test_file_sizes red).
 Slice 3, the fit check (`bake/socket_fit.py`):
 - `pre()` R1-R5, R7 on geometry inside `socket_bed.lay()` (R2 is the old `fits()`); a fail lays no bed, row `laid`/`drawn` false,
   `fails` [{rule, room, detail}]. `walk_faults()` (the straight-run estimate) is deleted: R6 is the corridors' own.

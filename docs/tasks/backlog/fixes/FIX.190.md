@@ -41,7 +41,7 @@ What runs on quit (main thread, blocking):
    `_exit_tree`), `src/runtime/profile/profile_knowledge.gd:375`, `src/runtime/hud/mode_badges.gd:587`,
    `src/runtime/profile/profile_xp_floors.gd:108`, `src/runtime/profile/profile_group_frames.gd:88`. The Quit menu entry takes the same
    path (`src/runtime/app/main_menu.gd:98`).
-2. Tree exit: `IoQueue.close()` (`src/shared/core/io_queue.gd:259-290`; root's last child, :90-98) busy-waits in
+2. Tree exit: `IoQueue.close()` (`src/runtime/core/io_queue.gd:259-290`; root's last child, :90-98) busy-waits in
    `OS.delay_msec(1)` until every queued write is on disk, then joins its thread. `JobQueue.drain()`
    (`src/runtime/core/job_queue.gd:224-242`) in `src/runtime/world/world_terrain.gd:532`, `src/runtime/world/map_horizon.gd:111`,
    `src/runtime/world/instance_surround.gd:265` and `src/runtime/rooms/room_plans.gd:468` (via `map_window.gd:1360`) waits for every
@@ -101,7 +101,7 @@ Reading (b) is dropped.
 ## Measured 2026-10-15 (night-hud-session): the quit is timed; headless it is fast
 
 Added (no change to what is drawn or kept):
-- `src/shared/core/quit_clock.gd` (`QuitClock`): `start()` at the close request (`map_explorer.gd` `_notification`), then
+- `src/runtime/core/quit_clock.gd` (`QuitClock`): `start()` at the close request (`map_explorer.gd` `_notification`), then
   `mark()` lines `quit: +N ms <step> (M ms since the last mark)` on stdout (logs/godot.log in play): the quit asked,
   each JsonStore's close save (`json_store.gd`), the live capture's write (`live_capture.gd`), the writer's close
   start/end (`io_queue.gd` close()), the window's `_exit_tree` start (= its children, the cached frames, have left
@@ -176,7 +176,7 @@ store is freed):
   at the close request otherwise "<file>: nothing to write"; at the free nothing is marked unless it wrote.
 - `src/runtime/app/map_explorer.gd`: a mark when the playground is freed ("its nodes go next"), so the free of the nodes
   is the time from it to the process end.
-- `src/shared/core/quit_clock.gd`: `steps()`, the marks made (for the tests).
+- `src/runtime/core/quit_clock.gd`: `steps()`, the marks made (for the tests).
 - Regression: `tests/io_queue_smoke.gd` (e): three stores, one changed, one clean, one changed again after the close
   request; the close request writes the changed two, the free writes only the one changed since, and its change is
   on disk; the marks match. `tests/live_capture_smoke.gd`: the close request writes the buffered line once, the free
@@ -255,7 +255,7 @@ Changed:
   goes out with no frame drawn after it) and marked "the window is minimized (the rest goes on out of sight)": the
   saves that follow need no window, the frees then run unseen, and the quit's last frame is not drawn. Not headless.
   A second close request while quitting is not answered again (`_quitting`).
-- `src/shared/core/quit_clock.gd`: `mark_freed(owner, what)`; the close request marks the window's, the playground's and the
+- `src/runtime/core/quit_clock.gd`: `mark_freed(owner, what)`; the close request marks the window's, the playground's and the
   tree's frees, so the free is named in the next log.
 - `tools/quit_probe.gd`: `--anatomy=1` (the window's nodes by class/script, its connections, a plain tree's free for
   scale), `--split=1` (the playground taken apart, each child and variable's free timed).

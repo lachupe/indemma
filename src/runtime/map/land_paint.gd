@@ -104,10 +104,10 @@ func forget() -> void:
 ## Puts the near window of the paint where `ground`'s near texture is (NearWindow.follow()): the same points; out of
 ## the paint the window holds a far path (g 1) and nothing else. True where it moved or was made.
 func follow(ground: GroundHeight, surface: WorldSurfaceScript) -> bool:
-	if paint == null or ground == null or ground.near.texture == null or not ground.has_fine():
+	if paint == null or ground == null or NearWindow.of(ground).texture == null or not ground.has_fine():
 		return false
 	var per: int = WorldSurfaceScript.FINE_PER_CELL
-	var first := Vector2i(roundi((ground.near.edge.x - (surface.west - 0.5)) * per), roundi(((surface.north + 0.5) - ground.near.edge.y) * per))
+	var first := Vector2i(roundi((NearWindow.of(ground).edge.x - (surface.west - 0.5)) * per), roundi(((surface.north + 0.5) - NearWindow.of(ground).edge.y) * per))
 	if near_texture != null and first == _near_point:
 		return false
 	_near_point = first

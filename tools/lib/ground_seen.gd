@@ -26,7 +26,7 @@ static func measure(app: MapExplorer, ids: Array) -> Dictionary:
 		var stand: Vector3 = WayShape.point(spot) if not spot.is_empty() else Vector3.ZERO
 		for local: Vector3 in [Vector3(stand.x, 0.0, stand.z), Vector3(-QUARTER, 0.0, -QUARTER), Vector3(QUARTER, 0.0, -QUARTER),
 				Vector3(QUARTER, 0.0, QUARTER), Vector3(-QUARTER, 0.0, QUARTER)]:
-			var at: Vector3 = view.global_transform * Vector3(local.x, GroundHeight.in_room(view, local), local.z)
+			var at: Vector3 = view.global_transform * Vector3(local.x, DrawnGround.in_room(view, local), local.z)
 			var point: Dictionary = {"at": at, "room": record, "hits": []}
 			(record["points"] as Array).append(point)
 			points.append(point)

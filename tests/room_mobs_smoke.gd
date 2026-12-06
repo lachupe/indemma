@@ -197,8 +197,8 @@ func check_view(view: MapRoomView, label: String) -> int:
 		var at: Vector3 = holder.position
 		var radius: float = float(holder.get_meta("radius", 0.4))
 		var keeper_at_counter: bool = str(holder.get_meta("role", "")) == "keeper" and not FigureFloor.anchors(view, RoomMobs.KEEPER_ROLE, view).is_empty()
-		# The one ground under the point (GroundHeight.in_room(): a cave shell's own floor where the room draws one).
-		var floor_here: float = GroundHeight.in_room(view, at)
+		# The one ground under the point (DrawnGround.in_room(): a cave shell's own floor where the room draws one).
+		var floor_here: float = DrawnGround.in_room(view, at)
 		if absf(at.y - floor_here) > 0.001:
 			bad += 1
 			print("FAILED CHECK: " + "%s: mob %d does not stand on the ground: %.3f for %.3f" % [label, index, at.y, floor_here])

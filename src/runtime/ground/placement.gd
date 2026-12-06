@@ -360,7 +360,7 @@ static func keep_land(view: Node, layout: MapLayout) -> void:
 	view.set_meta(LAND, {"ground": layout.ground, "placed": RectIndex.room_transform(layout, str(view.get("id")))})
 
 ## The ground of a room view, in the view's own frame: the land itself where the land holds the room (its `surfaced`, LAND kept), read
-## through the room's own transform, else the room's drawn floor (GroundHeight.in_room()). GroundHeight.in_room() asked the land only
+## through the room's own transform, else the room's drawn floor (DrawnGround.in_room()). DrawnGround.in_room() asked the land only
 ## while the view still held its catalogue, and props, built after, stood on the flat relief: the crate at 87 2.7 in the air, the
 ## boulder of 8569 4.8 (review 2026-10-18 point 7).
 static func view_ground(view: Node) -> Callable:
@@ -369,7 +369,7 @@ static func view_ground(view: Node) -> Callable:
 		var kept_ground: GroundHeight = land["ground"]
 		var placed: Transform3D = land["placed"]
 		return land_through(kept_ground, Vector3i.ZERO, placed)
-	return func(local: Vector3) -> float: return GroundHeight.in_room(view, local)
+	return func(local: Vector3) -> float: return DrawnGround.in_room(view, local)
 
 ## view_ground() for a node under `parent`, a descendant of `view` (a holder of props, a group of pieces): the view's ground read
 ## through the transforms between them.
@@ -378,7 +378,7 @@ static func under_ground(view: Node3D, parent: Node3D) -> Callable:
 
 ## under_ground() that a worker may read (RoomBorders' plans on RoomPlans' worker, FEAT.91 package 13): the land the view keeps (LAND)
 ## through a frozen copy of it (GroundHeight.frozen()) and the transforms between as values, no node read when it is called. An
-## invalid Callable where the view's ground is its drawn floor (GroundHeight.in_room() reads the view).
+## invalid Callable where the view's ground is its drawn floor (DrawnGround.in_room() reads the view).
 static func frozen_ground(view: Node3D, parent: Node3D) -> Callable:
 	if view == null or view.get("surfaced") != true or not view.has_meta(LAND):
 		return Callable()

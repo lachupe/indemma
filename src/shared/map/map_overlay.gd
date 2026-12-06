@@ -4,7 +4,7 @@ extends RefCounted
 const REGIONS: String = "res://data/overlays/regions.json"
 const READINGS: String = "res://data/overlays/readings.json"
 const SPACES: String = "res://data/overlays/layout_hand.json"
-const DEFAULTS: Array[String] = [FoundLayer.PATH, REGIONS, OverlaySchema.PANDORA_SEED_LAYER,
+const DEFAULTS: Array[String] = [OverlaySchema.FOUND_LAYER, REGIONS, OverlaySchema.PANDORA_SEED_LAYER,
 	OverlaySchema.RELIEF_CLIMBS_LAYER, OverlaySchema.RELIEF_SCALE_LAYER, OverlaySchema.READINGS_SIDES_LAYER,
 	OverlaySchema.PROPS_LAYER, OverlaySchema.READINGS_WATER_LAYER,
 	OverlaySchema.READINGS_SKIES_LAYER,
@@ -57,13 +57,6 @@ var seeding: Callable
 var _warned_unseeded: bool = false
 var said: Dictionary = {}
 var snapshot_of: int = -1
-var _features: FeatureLayer
-
-func features() -> FeatureLayer:
-	if _features == null:
-		_features = FeatureLayer.read()
-	return _features
-
 func spaces() -> Dictionary:
 	return data.get("spaces", {})
 

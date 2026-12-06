@@ -20,7 +20,7 @@ The user's decision of 2026-10-21: "I would prefer to set max_stretch to 2 actua
 squeezing more than one room is done via miniatures."
 
 `max_stretch` (L-12, how much longer one way than the other a miniature's rooms may be drawn to fill their footprint)
-goes from 3.0 to 2.0: `data/world/rule_settings.json`, the default in `src/shared/map/rule_settings.gd`, and
+goes from 3.0 to 2.0: `data/world/rule_settings.json`, the default in `bake/layout/rule_settings.gd`, and
 docs/current/map-layout.md ("The fit and the display").
 
 ## Acceptance

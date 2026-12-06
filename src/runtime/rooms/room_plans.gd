@@ -361,7 +361,7 @@ static func warm() -> float:
 	sum += float(MapRoomView.pick_varied(rng, pool, "b").length())
 	var uncut: Array[Rect2] = []
 	var cut: Array[Rect2] = [Rect2(-2.5, -1.5, 3.0, 2.0)]
-	sum += GroundHeight.room_deferred_at([hills, uncut, 0.0, PackedFloat32Array(), edge], Vector2(-1.2, 0.7))
-	sum += GroundHeight.room_deferred_at([hills, cut, 0.0, PackedFloat32Array(), edge], Vector2(-1.2, 0.7))
+	sum += DrawnGround.room_deferred_at([hills, uncut, 0.0, PackedFloat32Array(), edge], Vector2(-1.2, 0.7))
+	sum += DrawnGround.room_deferred_at([hills, cut, 0.0, PackedFloat32Array(), edge], Vector2(-1.2, 0.7))
 	sum += RoomBorders.warm_sites()
 	return sum

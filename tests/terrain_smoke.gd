@@ -1200,14 +1200,14 @@ func check_relief() -> void:
 		for step: int in range(12):
 			var angle: float = TAU * step / 12.0
 			var spot := Vector3(sin(angle) * ring, 0.0, cos(angle) * ring)
-			var ground: float = GroundHeight.in_room(room, spot)
+			var ground: float = DrawnGround.in_room(room, spot)
 			var land: float = app.layout.ground.at(origin.x * Grid.SIZE + spot.x, -origin.y * Grid.SIZE + spot.z) - floor_y
 			check(absf(ground - land) < 0.1,
 				"People stand on the ground function in a hill room (%s at %.2f, the land %.2f)" % [str(spot), ground, land])
 	var probe: Vector3 = room.global_position + Vector3(6.5, 0.0, 6.5)
 	var looked: Dictionary = GroundField.new(app.catalogue, null, app.window.views, Callable(), app.window.shaped).surface(probe.x, probe.z, probe.y)
 	check(str(looked.get("room", "")) == room.id and absf(float(looked.get("ground_y", NAN))
-		- (room.global_position.y + GroundHeight.in_room(room, Vector3(6.5, 0.0, 6.5)))) < 0.001,
+		- (room.global_position.y + DrawnGround.in_room(room, Vector3(6.5, 0.0, 6.5)))) < 0.001,
 		"The world-space lookup finds the room's ground: %s" % [looked])
 	var met: int = 0
 	var cell: Vector3i = app.catalogue.coordinate(hill)
@@ -1221,8 +1221,8 @@ func check_relief() -> void:
 			var worst: float = 0.0
 			for step: int in range(33):
 				var t: float = -8.0 + step * 0.5
-				var mine: float = room.global_position.y + GroundHeight.in_room(room, normal * 8.0 + along * t)
-				var theirs: float = beside.global_position.y + GroundHeight.in_room(beside, -normal * 8.0 + along * t)
+				var mine: float = room.global_position.y + DrawnGround.in_room(room, normal * 8.0 + along * t)
+				var theirs: float = beside.global_position.y + DrawnGround.in_room(beside, -normal * 8.0 + along * t)
 				worst = maxf(worst, absf(mine - theirs))
 			check(worst < 0.001, "Ground meets room %s's along the %s edge (worst step %.3f)" % [other, Grid.SIDES[side], worst])
 			if beside.ground_facts.has_relief():
@@ -1234,7 +1234,7 @@ func check_relief() -> void:
 		if batch == null or not String(batch.name).begins_with("Terrain_"):
 			continue
 		for pose: Transform3D in BatchPoses.of(batch):
-			var ground: float = GroundHeight.in_room(room, Vector3(pose.origin.x, 0.0, pose.origin.z))
+			var ground: float = DrawnGround.in_room(room, Vector3(pose.origin.x, 0.0, pose.origin.z))
 			check(pose.origin.y <= ground + 0.001, "%s does not float above the ground" % batch.name)
 			check(pose.origin.y >= ground - 1.6, "%s is not buried in it" % batch.name)
 			stood += 1
@@ -1243,7 +1243,7 @@ func check_relief() -> void:
 		for holder: Node in room.get_node("Props").find_children("*", "Node3D", false, false):
 			var prop := holder as Node3D
 			var planted: float = 0.25 if prop.name.begins_with("tree") else 0.001
-			var lowest: float = GroundHeight.in_room(room, prop.position)
+			var lowest: float = DrawnGround.in_room(room, prop.position)
 			var extent: AABB = prop.get_meta("extent", AABB())
 			var centre: Vector3 = extent.get_center()
 			var size: float = maxf(prop.scale.x, 0.01)
@@ -1252,7 +1252,7 @@ func check_relief() -> void:
 			for dx: float in [-1.0, 0.0, 1.0]:
 				for dz: float in [-1.0, 0.0, 1.0]:
 					var at: Vector3 = prop.position + prop.basis * Vector3(centre.x + dx * reach_x, 0.0, centre.z + dz * reach_z)
-					lowest = minf(lowest, GroundHeight.in_room(room, Vector3(at.x, 0.0, at.z)))
+					lowest = minf(lowest, DrawnGround.in_room(room, Vector3(at.x, 0.0, at.z)))
 			check(prop.position.y > lowest - planted,
 				"Prop %s is not sunk under the lowest ground of its footprint (y %.3f, lowest ground %.3f)" % [prop.name, prop.position.y, lowest])
 	for id: String in app.window.views:

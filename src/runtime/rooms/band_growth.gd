@@ -175,7 +175,7 @@ static func build_prop_thicket(view: MapRoomView, holder: Node3D, length: float,
 		node.scale = size / mesh.get_aabb().size.max(Vector3.ONE * 0.01)
 		node.rotation.y = (PI if rng.randf() < 0.5 else 0.0) + rng.randf_range(-0.2, 0.2)
 		var at: Vector3 = holder.position + turn * Vector3(x, 0.0, z)
-		node.position = Vector3(x, GroundHeight.in_room(view, Vector3(at.x, 0.0, at.z)) - holder.position.y - size.y * 0.12, z)
+		node.position = Vector3(x, DrawnGround.in_room(view, Vector3(at.x, 0.0, at.z)) - holder.position.y - size.y * 0.12, z)
 		node.material_override = RoomHedges.hedge_material(view, mesh, shades[tone])
 		holder.add_child(node)
 	var along: float = -length * 0.5 + rng.randf_range(0.0, 0.4)

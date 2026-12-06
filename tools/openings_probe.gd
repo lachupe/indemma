@@ -57,7 +57,7 @@ func _initialize() -> void:
 					var words: String = ""
 					for who: String in [room, other]:
 						var text: String = MapPresentation.room_text(map, who)
-						var found: RegExMatch = map.rule_settings.regex("opening_words").search(text)
+						var found: RegExMatch = RuleSettings.of_map(map).regex("opening_words").search(text)
 						if found != null:
 							words += " [%s: ...%s...]" % [who, text.substr(maxi(0, found.get_start() - 50), 110).replace("\n", " ")]
 					examples[label].append("%s %s %s -> %s %s%s" % [room, Grid.SIDES[side], map.rooms[room].get("name", ""), other, map.rooms[other].get("name", ""), words])

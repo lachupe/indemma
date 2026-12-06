@@ -132,7 +132,7 @@ static func last_word_of(given: String) -> String:
 static func open_way(catalogue_data: MapCatalogue, id: String) -> bool:
 	if catalogue_data.field(id, "terrain", "") == "ROAD":
 		return true
-	var settings: RuleSettings = catalogue_data.rule_settings
+	var settings: RuleSettings = RuleSettings.of_map(catalogue_data)
 	var name: String = str(catalogue_data.rooms[id].get("name", "")).to_lower()
 	if settings.regex("building_names").search(name) != null:
 		return false
@@ -315,7 +315,7 @@ func streets(group: Array[String]) -> bool:
 	var rooms: Dictionary[String, bool] = {}
 	for room: String in group:
 		rooms[room] = true
-	if rooms.size() <= catalogue.rule_settings.house_max_rooms:
+	if rooms.size() <= RuleSettings.of_map(catalogue).house_max_rooms:
 		return false
 	var ways: Dictionary[String, bool] = {}
 	for room: String in rooms:
@@ -338,7 +338,7 @@ func streets(group: Array[String]) -> bool:
 					if ways.has(target) and not seen.has(target):
 						seen[target] = true
 						queue.append(target)
-		if count > catalogue.rule_settings.house_max_rooms:
+		if count > RuleSettings.of_map(catalogue).house_max_rooms:
 			return true
 	return false
 

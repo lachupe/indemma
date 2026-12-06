@@ -139,7 +139,7 @@ const LIVE_AREA_LIMIT: int = 2000
 static func for_load(catalogue: MapCatalogue, overlay: MapOverlay, use_cache: bool = true, live_edits: bool = false) -> SpaceRules:
 	var started: int = Time.get_ticks_usec()
 	var found: Dictionary = overlay.found if overlay != null else {}
-	var check: Dictionary = FoundLayer.check(found, RulesHash.stamp(catalogue.rule_settings))
+	var check: Dictionary = FoundLayer.check(found, RulesHash.stamp(RuleSettings.of_map(catalogue)))
 	var state: String = str(check["state"])
 	if state == "missing":
 		return _computed(catalogue, overlay, use_cache, str(check["why"]), false)

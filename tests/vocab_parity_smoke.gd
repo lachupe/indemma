@@ -35,7 +35,7 @@ func run_water_consts() -> void:
 		"EdgeRules.WATER": [EdgeRules.WATER, "water_and_under"],
 		"OneWayKind.WATERY": [OneWayKind.WATERY, "water_and_under"],
 		"WaterReaches.REACH_TERRAINS": [load("res://src/runtime/world/water_reaches.gd").REACH_TERRAINS, "water"],
-		"GroundHeight.SWUM_TERRAINS": [GroundHeight.SWUM_TERRAINS, "open_water"],
+		"DrawnGround.SWUM_TERRAINS": [DrawnGround.SWUM_TERRAINS, "open_water"],
 		"FleeRisk.WATER": [FleeRisk.WATER, "water_deep_and_under"],
 	}
 	for label: String in held:

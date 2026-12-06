@@ -136,7 +136,7 @@ func ground_at(catalogue: MapCatalogue, id: String, view: MapRoomView, local: Ve
 	if absf(local.x) <= 8.0 and absf(local.y) <= 8.0:
 		if to_land(cut, local) < ReliefMaths.edge_reach(Vector2(cell.x * Grid.SIZE + local.x, -cell.y * Grid.SIZE + local.y)):
 			return land
-		return GroundHeight.in_room(view, Vector3(local.x, 0.0, local.y))
+		return DrawnGround.in_room(view, Vector3(local.x, 0.0, local.y))
 	var there := Vector3i(cell.x + floori((local.x + 8.0) / Grid.SIZE), cell.y - floori((local.y + 8.0) / Grid.SIZE), 0)
 	var rooms: Array = layout.rooms_at(MapLayout.WORLD, there)
 	if not rooms.is_empty():

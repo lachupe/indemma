@@ -513,7 +513,7 @@ func check_memorials(map_path: String) -> void:
 			var box: AABB = holder.transform * box_of(holder)
 			tallest = maxf(tallest, box.size.y)
 			# On the floor under it: a room of the cave shell stands its props on the shell's own floor (CaveRoomField), which rolls.
-			var ground: float = GroundHeight.in_room(view, holder.position) if CaveRoomField.of(view) != null else 0.0
+			var ground: float = DrawnGround.in_room(view, holder.position) if CaveRoomField.of(view) != null else 0.0
 			check(absf(box.position.y - ground) < 0.12, "%s stands on the ground: %.2f over its floor at %.2f" % [label, box.position.y - ground, ground])
 			check(box.position.x > -8.0 and box.end.x < 8.0 and box.position.z > -8.0 and box.end.z < 8.0, "%s stands inside its room: %s to %s" % [label, str(box.position), str(box.end)])
 			if want.has("on"):

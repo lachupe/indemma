@@ -905,13 +905,13 @@ func survey_ceilings(window: MapWindow) -> Dictionary:
 				# A course carrying a wall up to a risen ceiling stands on the wall (RoomSides.raise_walls()).
 				if piece.has_meta(RoomSides.RISEN):
 					continue
-				if box.position.y > GroundHeight.in_room(view, box.get_center()) + 0.05:
+				if box.position.y > DrawnGround.in_room(view, box.get_center()) + 0.05:
 					found["floating"] += 1
 					if (found["floating_at"] as Array).size() < 4:
 						found["floating_at"].append("%s %s at %.2f" % [id, group.get_path_to(piece), box.position.y])
 			for thing: Node in things:
 				var whole: AABB = things[thing]
-				if whole.position.y > GroundHeight.in_room(view, whole.get_center()) + 0.05:
+				if whole.position.y > DrawnGround.in_room(view, whole.get_center()) + 0.05:
 					found["floating"] += 1
 					if (found["floating_at"] as Array).size() < 4:
 						found["floating_at"].append("%s %s at %.2f" % [id, group.get_path_to(thing), whole.position.y])

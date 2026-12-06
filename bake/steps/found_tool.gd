@@ -3,7 +3,7 @@ extends RefCounted
 # The logic of tools/found.gd (docs/current/map-knowledge.md, "The found layer"; TODO R.4): the found tool, which runs the
 # space rules and the facts once, offline, and keeps what they found as shipped data in data/overlays/found.json, so
 # that a load can read it instead of finding it again (landing 4). Only this tool writes found.json; FoundLayer
-# (src/shared/map/found_layer.gd) holds the file's format, the matcher that keeps a space's id from run to run and the diff.
+# (bake/layout/found_layer.gd) holds the file's format, the matcher that keeps a space's id from run to run and the diff.
 #
 #   run [--steps=1-5] [--scores]    steps 1-5 of the design: (1) the keys, every room by the key that outlasts an
 #                                   export (OverlayKeys.stable_key()), every space by today's id as a file writes it
@@ -371,12 +371,12 @@ func run(map_path: String, steps: String = STEPS) -> Dictionary:
 	# What the placement answers (the `land` verb) read of the layers: every statement, kept here as `layers.placements`
 	# for `refresh`, which finds the folder found.json was made from by it. No land is read by a run.
 	layers_said["placements"] = FoundLayer.placement_inputs(overlay.data)
-	next["found"] = FoundLayer.header({"tool": TOOL, "rules": RulesHash.stamp(catalogue.rule_settings),
+	next["found"] = FoundLayer.header({"tool": TOOL, "rules": RulesHash.stamp(RuleSettings.of_map(catalogue)),
 		"layers": layers_said, "steps": steps})
 	var moves_ms: int = Time.get_ticks_msec() - moves_started
 	census = census_of(next, matched)
 	var made: Variant = (next["found"] as Dictionary).get("made")
-	next["found"] = FoundLayer.header({"tool": TOOL, "rules": RulesHash.stamp(catalogue.rule_settings),
+	next["found"] = FoundLayer.header({"tool": TOOL, "rules": RulesHash.stamp(RuleSettings.of_map(catalogue)),
 		"layers": layers_said, "steps": steps, "census": census, "made": made})
 	var invalid: String = FoundLayer.validate(JsonFile.whole_numbers(next))
 	if not invalid.is_empty():
@@ -1387,7 +1387,7 @@ func status(map_path: String) -> Dictionary:
 			var error: String = load_map(map_path)
 			if not error.is_empty():
 				return failure(error)
-			var state: Dictionary = FoundLayer.check(found, RulesHash.stamp(catalogue.rule_settings))
+			var state: Dictionary = FoundLayer.check(found, RulesHash.stamp(RuleSettings.of_map(catalogue)))
 			var inputs: String = SpaceRulesLoad.fingerprint(overlay)
 			var made_with: String = str((top.get("layers", {}) as Dictionary).get("rule_inputs", "")) if top.get("layers") is Dictionary else ""
 			lines.append("against %s: %s%s" % [map_path, state["state"], "" if str(state["why"]).is_empty() else " (%s)" % state["why"]])
@@ -1517,7 +1517,7 @@ func refresh(map_path: String, since: String, commits_path: String, dry: bool) -
 		changed_layers[change["layer"]] = true
 	out.append_array(commit_lines(commits, func(name: String) -> bool: return changed_layers.has(name)))
 	var rules_was: String = str((before.get("found", {}) as Dictionary).get("rules", ""))
-	var rules_now: String = RulesHash.stamp(catalogue.rule_settings)
+	var rules_now: String = RulesHash.stamp(RuleSettings.of_map(catalogue))
 	var rules_changed: bool = not before.is_empty() and rules_was != rules_now
 	if rules_changed:
 		out.append("found refresh: the rules' version or settings changed since found.json was made (RULES_VERSION: raise it when a rule's output changed) (%s, now %s)" % [rules_was.left(12), rules_now.left(12)])
@@ -1771,7 +1771,7 @@ func explain(entries: Array[Dictionary], before: Dictionary, next: Dictionary, c
 			var into: Dictionary = stated_spaces if change["section"] == "spaces" else framed
 			if not into.has(id):
 				into[id] = index
-	var reach: int = catalogue.rule_settings.fit_reach
+	var reach: int = RuleSettings.of_map(catalogue).fit_reach
 	var result: Dictionary = {}
 	var firsts: Dictionary = {}
 	for change: Dictionary in entries:

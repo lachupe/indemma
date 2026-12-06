@@ -608,7 +608,7 @@ static func named_opening(catalogue: MapCatalogue, id: String, side: int, built:
 	if not catalogue.rooms.has(id):
 		return ""
 	var text: String = room_text(catalogue, id)
-	var settings: RuleSettings = catalogue.rule_settings
+	var settings: RuleSettings = RuleSettings.of_map(catalogue)
 	for found: RegExMatch in settings.regex("gap_words").search_all(text):
 		if only_side(clause_sides(text, found), side):
 			var through: String = found.get_string(1)

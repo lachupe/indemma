@@ -33,7 +33,7 @@ The following is dated source material; the triage above and current decisions/c
 
 - **FIX.51 Rampart Road (1608, Grey Havens) is lit dim as if indoors** (F H · U H · I M · C S) *the user, 2026-10-03*.
   Most likely cause, from reading (not yet confirmed by a run): its words say "A ladder with stone steps has been carved
-  out of the city wall", and `under_rock_words` (`src/shared/map/rule_settings.gd:216`) matches "carved out of" anywhere in
+  out of the city wall", and `under_rock_words` (`bake/layout/rule_settings.gd:216`) matches "carved out of" anywhere in
   the text, so `SkyRule.under_rock()` puts the open street under rock. The phrase describes a feature in the room, not
   the room itself. Fix the rule rather than the room: do not take "carved out of/from/into" (and likely "hewn") as rock
   when what is carved is a stair, ladder, steps, niche or seat, or when the room is a street with a sun-reaching

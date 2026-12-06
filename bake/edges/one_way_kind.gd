@@ -16,7 +16,7 @@ static func of(catalogue: MapCatalogue, from: String, direction: String, to: Str
 	if not catalogue.rooms.has(from) or not catalogue.rooms.has(to) or from == to or back.is_empty() \
 			or from in ExitRule.of_room(catalogue.rooms, to, back):
 		return {"kind": ""}
-	var settings: RuleSettings = catalogue.rule_settings
+	var settings: RuleSettings = RuleSettings.of_map(catalogue)
 	var room_a: Dictionary = catalogue.rooms[from]
 	var room_b: Dictionary = catalogue.rooms[to]
 	var entry: Dictionary = (room_a["exits"] as Dictionary).get(direction, {})

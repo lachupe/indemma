@@ -186,7 +186,7 @@ func stored_apart(record: Dictionary, by_id: Dictionary[String, Dictionary]) -> 
 	return false
 
 func _init(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
-	settings = catalogue.rule_settings if catalogue != null else RuleSettings.new()
+	settings = RuleSettings.of_map(catalogue) if catalogue != null else RuleSettings.new()
 	if catalogue == null:
 		return
 	_rooms = catalogue.rooms

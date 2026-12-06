@@ -45,7 +45,7 @@ CLASS = re.compile(r"^class_name\s+(\w+)", re.M)
 # counts of PARSE in the file and what they read.
 ALLOWED = {
     "src/shared/rooms/edge_ways.gd": (1, "data/doors.json's door models (_door_model()), shipped data, no bake output"),
-    "src/shared/map/found_layer.gd": (2, "found.json (the found layer, an input in git) and found_land.json (the found tool's, not twinned)"),
+    "bake/layout/found_layer.gd": (2, "found.json (the found layer, an input in git) and found_land.json (the found tool's, not twinned)"),
 }
 
 

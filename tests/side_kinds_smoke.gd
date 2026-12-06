@@ -224,7 +224,7 @@ func sea_cliff_checks() -> void:
 		var floor_y: float = INF
 		var floor_top: float = -INF
 		for along: float in range(-7, 8):
-			var at: float = GroundHeight.in_room(view, view.normals[side] * (Grid.SIZE * 0.5 - 0.3) + tangent * along)
+			var at: float = DrawnGround.in_room(view, view.normals[side] * (Grid.SIZE * 0.5 - 0.3) + tangent * along)
 			floor_y = minf(floor_y, at)
 			floor_top = maxf(floor_top, at)
 		# The sea beside it, read on its own: the rooms of water across in the world, the frame's sea in an instance.

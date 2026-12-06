@@ -32,7 +32,7 @@ looks like is in [room-rendering.md](room-rendering.md); the ground under it in 
 | `bake/layout/room_layout.gd` | `RoomLayout`: the places in a room that are not props: stairwells, people's spots, prop slots |
 | `src/runtime/world/exit_lines.gd`, `src/runtime/features/far_ways.gd` | Lines for exits that jump across the map; stairs and doorways instead of lines inside places |
 | `src/runtime/world/chimney_shaft.gd`, `src/runtime/map/chimney_levels.gd`, `bake/ways/spiral_stair.gd`, `src/runtime/rooms/spiral_stair_steps.gd` | Durin's Chimney and the Endless Stair, built in code |
-| `src/shared/map/rule_settings.gd`, `data/world/rule_settings.json` | The tunable numbers: `miniature_floor`, `max_stretch`, `inside_rooms`, `house_max_rooms` ... |
+| `bake/layout/rule_settings.gd`, `data/world/rule_settings.json` | The tunable numbers: `miniature_floor`, `max_stretch`, `inside_rooms`, `house_max_rooms` ... |
 | `data/overlays/regions.json` | Shipped: 21 regions and the 43 areas assigned to them |
 | `data/overlays/layout_hand.json` | Shipped: hand spaces and corrections of the rules' spaces; hand `way_models` |
 | `data/overlays/found.json` | Shipped: what the rules and the layout found, read in place of running them ([map-knowledge.md](map-knowledge.md#the-found-layer)) |

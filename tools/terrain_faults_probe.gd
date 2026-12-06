@@ -783,7 +783,7 @@ static func audit_holes(audit: Audit, catalogue: MapCatalogue, index: Dictionary
 			if is_nan(mesh):
 				continue
 			var at: Vector3 = view.to_local(p)
-			var query: float = view.to_global(Vector3(at.x, GroundHeight.in_room(view, at), at.z)).y
+			var query: float = view.to_global(Vector3(at.x, DrawnGround.in_room(view, at), at.z)).y
 			points += 1
 			var diff: float = query - mesh
 			if absf(diff) > 0.05:
@@ -891,7 +891,7 @@ static func audit_sources(audit: Audit, catalogue: MapCatalogue, index: Dictiona
 	if view.bridge:
 		audit.seen("h", "(bridges left out of the middle's checks)")
 	elif not is_nan(drawn):
-		var relief: float = GroundHeight.in_room(view, view.to_local(middle))
+		var relief: float = DrawnGround.in_room(view, view.to_local(middle))
 		var drawn_off: float = drawn - view.global_position.y - relief
 		var what: String = "drawn floor at the middle vs view height + ground_height"
 		audit.seen("h", what)

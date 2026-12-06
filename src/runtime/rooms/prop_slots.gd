@@ -730,7 +730,7 @@ static func water_slot(room: MapRoomView, catalogue: MapCatalogue, spec: Diction
 			if not usable(room, candidate, spec, taken) or (banked and ashore(room, catalogue, spec, candidate, kinds)):
 				continue
 			var at: Vector3 = candidate["position"]
-			candidate["position"] = Vector3(at.x, level + GroundHeight.in_room(room, at), at.z)
+			candidate["position"] = Vector3(at.x, level + DrawnGround.in_room(room, at), at.z)
 			candidate["afloat"] = room.id
 			return candidate
 	var found: Array[Dictionary] = moorings(catalogue, room.id)

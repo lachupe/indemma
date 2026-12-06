@@ -77,7 +77,7 @@ func _seeded(map: MapCatalogue, id: String) -> bool:
 				found = true
 	if not found:
 		if _names == null:
-			_names = map.rule_settings.regex("maze_name")
+			_names = RuleSettings.of_map(map).regex("maze_name")
 		found = _names.search(str(map.rooms[id].get("name", "")).to_lower()) != null
 	_seed[id] = found
 	return found

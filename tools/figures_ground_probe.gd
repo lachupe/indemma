@@ -284,7 +284,7 @@ static func diagnose(room: MapRoomView, feet: Vector3, row: Dictionary, field: G
 	var at := Vector2(local.x, local.z) * s
 	row["local"] = Vector2(local.x, local.z)
 	row["scale"] = s
-	row["fn"] = (room.global_transform * Vector3(local.x, GroundHeight.in_room(room, local), local.z)).y
+	row["fn"] = (room.global_transform * Vector3(local.x, DrawnGround.in_room(room, local), local.z)).y
 	row["floor"] = room.global_position.y
 	row["hill"] = GroundHeight.room_hills_at(relief, at) if relief.size() >= 11 else 0.0
 	row["lift"] = GroundHeight.room_lift_at(relief, at) if relief.size() >= 11 else 0.0

@@ -172,7 +172,7 @@ func check_signs(window: MapWindow) -> void:
 			road.name, RoomExits.SIGN_INSET, flat.dot(normal)])
 		if bool(item[3]):
 			check(flat.dot(along) < label_at.dot(along) - 0.9, "%s stands to the left of one who leaves: %.2f" % [road.name, flat.dot(along)])
-		check(absf(road.position.y - GroundHeight.in_room(view, flat)) < 0.01, "%s on the ground" % road.name)
+		check(absf(road.position.y - DrawnGround.in_room(view, flat)) < 0.01, "%s on the ground" % road.name)
 		check(road.basis.z.dot(-normal) > 0.99, "%s faces the room" % road.name)
 		check(sober_sign(road), "%s is sober: wood and worn paint, shaded, no glow, floating words, light or skull" % road.name)
 		var high: float = bounds_of(road).end.y
@@ -264,7 +264,7 @@ func run() -> void:
 		check(flat.distance_to(wanted) < 0.01, "It stands %.1f in from the side's edge and %.1f to the right of the way's line: %s, wanted %s" % [
 			RoomExits.POST_INSET, RoomExits.POST_ASIDE, flat, wanted])
 		check(absf(flat.dot(along) - way.dot(along)) > 0.9, "beside the way, not in it")
-		check(absf(post.position.y - GroundHeight.in_room(view, flat)) < 0.01, "on the ground: %.3f" % post.position.y)
+		check(absf(post.position.y - DrawnGround.in_room(view, flat)) < 0.01, "on the ground: %.3f" % post.position.y)
 		# Its skull faces the room: the post's front (+Z) turned from the side.
 		check((post.basis.z).dot(-normal) > 0.99, "its front to the room")
 		# What it is made of: the warnings' diamond with a skull on it, on a taller and darker post, driven in; no words, no

@@ -562,9 +562,9 @@ func land_snapshot(catalogue: MapCatalogue) -> LandHeight:
 	var made := LandHeight.new()
 	made.heights = surface.heights
 	var ground: GroundHeight = near_ground()
-	if ground != null and ground.near.texture != null:
-		made.near = ground.near.image
-		made.near_rect = ground.near.rect()
+	if ground != null and NearWindow.of(ground).texture != null:
+		made.near = NearWindow.of(ground).image
+		made.near_rect = NearWindow.of(ground).rect()
 	made.box = _shader_value(material, "world_box", made.box)
 	made.origin = _shader_value(material, "world_origin", made.origin)
 	made.on = float(_shader_value(material, "world_on", 0.0)) > 0.5
@@ -589,11 +589,11 @@ func follow_near(at: Vector2) -> void:
 	if ground == null:
 		return
 	var cell := Vector2(at.x / Grid.SIZE + origin.x, -at.y / Grid.SIZE + origin.y)
-	if ground.near.follow(cell) or _near_bound != ground.near.version:
-		_near_bound = ground.near.version
+	if NearWindow.of(ground).follow(cell) or _near_bound != NearWindow.of(ground).version:
+		_near_bound = NearWindow.of(ground).version
 		for each: ShaderMaterial in materials:
-			ground.near.bind(each)
-		if water != null and water.material != null: ground.near.bind(water.material)
+			NearWindow.of(ground).bind(each)
+		if water != null and water.material != null: NearWindow.of(ground).bind(water.material)
 		paint.follow(ground, surface)
 		for each: ShaderMaterial in materials:
 			paint.bind(each)

@@ -16,7 +16,7 @@ Under `MUME_WORLD_FINE` (the quick gate's trial bake, `tests/run_all.sh --bake=q
 loaded one bake's grid and heights.json and another's ground, classes, sea mask, ledges and story: five per-file
 redirects with four predicates, and the story's own path from `MUME3D_HEIGHTS`.
 
-Owned paths: `src/shared/map/bake_folder.gd`, `src/shared/map/height_story.gd`, `src/shared/map/found_layer.gd`, `src/shared/map/world_surface.gd`,
+Owned paths: `src/shared/map/bake_folder.gd`, `src/shared/map/height_story.gd`, `bake/layout/found_layer.gd`, `src/shared/map/world_surface.gd`,
 `src/runtime/map/land_paint.gd`, `src/runtime/world/water_reaches.gd`, `tests/architecture_smoke.gd`, `tests/bake_folder_smoke.gd`,
 `tests/test_support.gd`, `tools/quick_gate.sh`, `bake/release.sh`, `bake/baseline.sh`,
 `tools/height_quick_world.sh`, `bake/steps/found_tool.gd`, `tools/land_rooms_probe.gd`, `tools/see_through_probe.gd`.

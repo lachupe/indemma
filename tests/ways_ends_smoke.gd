@@ -163,7 +163,7 @@ func check_built(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 			var ring: Node3D = view.find_child("Mouth", true, false)
 			var piece: Node = ring.get_node_or_null("Dark") if ring.has_node("Dark") else ring.get_node_or_null("Stones")
 			var box: AABB = CeilingScript.box_in(piece as MeshInstance3D, view)
-			var land: float = GroundHeight.in_room(view, box.get_center())
+			var land: float = DrawnGround.in_room(view, box.get_center())
 			check(box.position.y > land - 0.6 and box.size.y < 2.0, "101262's mouth stands on the land (from %.2f, land %.2f)" % [box.position.y, land])
 		if LandHoles.opening_of(view).has_area():
 			holes += 1   # seen through the land's hole (ADR 0247): no dark painted on the land
@@ -207,7 +207,7 @@ func dark_lies_on_land(view: MapRoomView, dark: MeshInstance3D) -> String:
 		k += 3
 	for at: Vector3 in vertices:
 		var point: Vector3 = into * at
-		var land: float = GroundHeight.in_room(view, point)
+		var land: float = DrawnGround.in_room(view, point)
 		if absf(point.y - land) > MOUTH_OFF_LAND:
 			return "a corner %.2f off the land at %s" % [point.y - land, point]
 	return ""
@@ -273,7 +273,7 @@ func check_stairs(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayou
 			var top: float = holder.position.y + box.end.y
 			var standing: float = holder.position.y + GroundWayBuilder.MODEL_BED
 			var placed: bool = holder.has_meta(Placement.META)
-			# The ground drawn at the foot, the one query (GroundHeight.in_room() through the holder's place): a cave shell's floor may
+			# The ground drawn at the foot, the one query (DrawnGround.in_room() through the holder's place): a cave shell's floor may
 			# roll over the way's profile, and the stair stands on what is drawn, not on the profile.
 			var ground: float = float(Placement.under_ground(view, holder.get_parent() as Node3D).call(Vector3(foot.x, 0.0, foot.z)))
 			if not placed or absf(standing - ground) > STAIR_TOLERANCE or absf(top - head.y) > STAIR_TOLERANCE:

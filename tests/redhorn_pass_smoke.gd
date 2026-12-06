@@ -355,7 +355,7 @@ func drawn(map: MapCatalogue) -> void:
 		if view == null:
 			check(false, "Room %s is built" % id)
 			continue
-		var height_at := func(at: Vector2) -> float: return GroundHeight.in_room(view, Vector3(at.x, 0.0, at.y))
+		var height_at := func(at: Vector2) -> float: return DrawnGround.in_room(view, Vector3(at.x, 0.0, at.y))
 		for side: int in range(4):
 			if TerrainFacts.way_sides(map, id) & (1 << side) == 0:
 				continue

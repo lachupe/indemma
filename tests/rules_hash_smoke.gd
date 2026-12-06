@@ -30,7 +30,7 @@ func run() -> void:
 		for found: RegExMatch in identifier.search_all(code):
 			if paths.has(found.get_string()):
 				named[found.get_string()] = true
-	var found_code: String = code_of(FileAccess.get_file_as_string("res://src/shared/map/found_layer.gd"))
+	var found_code: String = code_of(FileAccess.get_file_as_string("res://bake/layout/found_layer.gd"))
 	check(not found_code.contains("SpaceRules") and not found_code.contains("FoundReview"), "FoundLayer names neither SpaceRules nor the review")
 	var undeclared: PackedStringArray = []
 	for name: String in named:

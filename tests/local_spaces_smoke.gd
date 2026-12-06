@@ -301,7 +301,7 @@ func check_real_layout(layout: MapLayout) -> void:
 		"Bree's gate stands in the empty cell west of the road, on the land there")
 	check(pony["parent"] == space_holding(layout, "mume:5449420") and shop["parent"] == space_holding(layout, "mume:5449420"), "The Pony and the Weapon Shop nest in Bree")
 	check(pony["display"] == "miniature" and absf(float(pony["scale"]) - 2.0 / 3.0) < 0.01, "The Pony is a miniature at two thirds: %s" % pony["scale"])
-	check(shop["display"] == "miniature" and float(shop["scale"]) >= layout.settings.miniature_floor,
+	check(shop["display"] == "miniature" and float(shop["scale"]) >= RuleSettings.of(layout).miniature_floor,
 		"The Weapon Shop is a miniature: %s at %s" % [shop["display"], shop["scale"]])
 	check(layout.space_of("117079") == space_holding(layout, "mume:11103264") and layout.frame_of("117064") == space_holding(layout, "mume:5449420")
 		and layout.frame_of("117063") == MapLayout.WORLD and layout.space_of("117652") == space_holding(layout, "mume:10977145"), "The four places' rooms are in their spaces")

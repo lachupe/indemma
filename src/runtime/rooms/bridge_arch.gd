@@ -45,7 +45,7 @@ static func settle(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	if bridge.is_empty() or layout.ground.deck_arch(bridge) <= 0.0:
 		return
 	for other: MapRoomView in siblings(view, bridge):
-		if other.has_meta(GroundHeight.DECK_ARCH):
+		if other.has_meta(DrawnGround.DECK_ARCH):
 			link(other, view)
 			return
 
@@ -72,19 +72,19 @@ static func apply(view: MapRoomView, catalogue: MapCatalogue) -> Dictionary:
 	bend(deck, rise / maxf(up, 0.0001))
 	var record: Dictionary = {"rise": rise, "origin": frame.origin, "along": frame.basis.x.normalized(),
 		"length": ObjectBridges.DECK_LENGTH * frame.basis.x.length()}
-	view.set_meta(GroundHeight.DECK_ARCH, record)
+	view.set_meta(DrawnGround.DECK_ARCH, record)
 	return record
 
 static func link(bridge_view: MapRoomView, river_view: MapRoomView) -> void:
-	if river_view == null or bridge_view == null or not bridge_view.has_meta(GroundHeight.DECK_ARCH):
+	if river_view == null or bridge_view == null or not bridge_view.has_meta(DrawnGround.DECK_ARCH):
 		return
-	var record: Dictionary = (bridge_view.get_meta(GroundHeight.DECK_ARCH) as Dictionary).duplicate()
+	var record: Dictionary = (bridge_view.get_meta(DrawnGround.DECK_ARCH) as Dictionary).duplicate()
 	var across: Transform3D = river_view.transform.affine_inverse() * bridge_view.transform
 	var along: Vector3 = across.basis * Vector3(record["along"])
 	record["origin"] = across * Vector3(record["origin"])
 	record["length"] = float(record["length"]) * along.length()
 	record["along"] = along.normalized()
-	river_view.set_meta(GroundHeight.DECK_ARCH, record)
+	river_view.set_meta(DrawnGround.DECK_ARCH, record)
 
 static func bend(deck: Node3D, rise: float) -> void:
 	if deck == null or rise <= 0.0 or deck.has_meta(BENT):
@@ -134,7 +134,7 @@ static func bent_mesh(mesh: Mesh, frame: Transform3D, rise: float) -> ArrayMesh:
 		for i: int in range(vertices.size()):
 			var at: Vector3 = frame * vertices[i]
 			var t: float = at.x / ObjectBridges.DECK_LENGTH + 0.5
-			at.y += rise * GroundHeight.deck_profile(t)
+			at.y += rise * DrawnGround.deck_profile(t)
 			vertices[i] = back * at
 			if i < normals.size():
 				var normal: Vector3 = (turn * normals[i]).normalized()

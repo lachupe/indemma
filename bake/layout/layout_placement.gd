@@ -684,8 +684,8 @@ static func place(layout: MapLayout, record: Dictionary) -> void:
 	var deep: float = float(span.x if turned else span.y)
 	var along: float = wide if normal.x == 0 else deep
 	var depth: float = deep if normal.x == 0 else wide
-	var deepest: int = mini(layout.settings.fit_reach, ceili(depth - 0.0001))
-	var widest: int = mini(layout.settings.fit_reach, ceili(along - 0.0001))
+	var deepest: int = mini(RuleSettings.of(layout).fit_reach, ceili(depth - 0.0001))
+	var widest: int = mini(RuleSettings.of(layout).fit_reach, ceili(along - 0.0001))
 	var reach: Dictionary[int, int] = {}
 	reach[0] = Storeys.column_reach(layout, parent, front_cell, normal, tangent, 0, deepest)
 	var best_scale: float = 0.0
@@ -698,14 +698,14 @@ static func place(layout: MapLayout, record: Dictionary) -> void:
 		best.assign([stored[0], stored[1], stored[2]])
 		best_free = stored[3]
 		best_scale = minf(minf((best[0] + best[1] + 1) / along, best_free / depth), 1.0)
-	var shallow_left: int = layout.settings.fit_reach if stored.is_empty() else 0
+	var shallow_left: int = RuleSettings.of(layout).fit_reach if stored.is_empty() else 0
 	for left: int in range(widest + 1 if stored.is_empty() and not legend else 0):
 		if not reach.has(-left):
 			reach[-left] = Storeys.column_reach(layout, parent, front_cell, normal, tangent, -left, deepest)
 		shallow_left = mini(shallow_left, reach[-left])
 		if shallow_left <= 0:
 			break
-		var shallow_right: int = layout.settings.fit_reach
+		var shallow_right: int = RuleSettings.of(layout).fit_reach
 		for right: int in range(widest + 1):
 			if not reach.has(right):
 				reach[right] = Storeys.column_reach(layout, parent, front_cell, normal, tangent, right, deepest)
@@ -731,7 +731,7 @@ static func place(layout: MapLayout, record: Dictionary) -> void:
 	var at := Vector2.ZERO
 	var size := Vector2.ZERO
 	var by: String = ""
-	if not best.is_empty() and best_scale >= layout.settings.miniature_floor:
+	if not best.is_empty() and best_scale >= RuleSettings.of(layout).miniature_floor:
 		var middle: Vector2 = Vector2(normal.x, normal.y) * (1.0 + best[2]) / 2.0 \
 			+ Vector2(tangent.x, tangent.y) * (best[1] - best[0]) / 2.0
 		at = middle * Grid.SIZE
@@ -744,8 +744,8 @@ static func place(layout: MapLayout, record: Dictionary) -> void:
 		size = Vector2.ONE * Grid.SIZE
 		by = "across"
 	else:
-		at = Vector2(normal.x, normal.y) * (Grid.SIZE * 0.5 - layout.settings.inside_spot * 0.5)
-		size = Vector2.ONE * layout.settings.inside_spot
+		at = Vector2(normal.x, normal.y) * (Grid.SIZE * 0.5 - RuleSettings.of(layout).inside_spot * 0.5)
+		size = Vector2.ONE * RuleSettings.of(layout).inside_spot
 		by = "inside"
 	var stated: Dictionary = hand_footprint(fit, {"at": at, "size": size, "facing": facing_default})
 	at = stated["at"]
@@ -754,8 +754,8 @@ static func place(layout: MapLayout, record: Dictionary) -> void:
 	if bool(stated["by_hand"]):
 		by = "hand"
 	if not SpaceSchema.door_only(record) and face_taken(layout, front_room, side, at, size, fit.has("at")):
-		at = Vector2(normal.x, normal.y) * (Grid.SIZE * 0.5 - layout.settings.inside_spot * 0.5)
-		size = Vector2.ONE * layout.settings.inside_spot
+		at = Vector2(normal.x, normal.y) * (Grid.SIZE * 0.5 - RuleSettings.of(layout).inside_spot * 0.5)
+		size = Vector2.ONE * RuleSettings.of(layout).inside_spot
 		by = "inside"
 	record.erase("legend_house")
 	if SpaceSchema.door_only(record):
@@ -791,14 +791,14 @@ static func place(layout: MapLayout, record: Dictionary) -> void:
 		record["display"] = SpaceSchema.said_display(entry)
 		record["display_by"] = "hand"
 	else:
-		record["display"] = "miniature" if scale >= layout.settings.miniature_floor and by in ["fit", "hand"] else "portal"
+		record["display"] = "miniature" if scale >= RuleSettings.of(layout).miniature_floor and by in ["fit", "hand"] else "portal"
 		record["display_by"] = "fit"
-		if by == "inside" and scale >= layout.settings.inside_floor and (record["members"] as Array).size() <= layout.settings.inside_rooms \
+		if by == "inside" and scale >= RuleSettings.of(layout).inside_floor and (record["members"] as Array).size() <= RuleSettings.of(layout).inside_rooms \
 				and not RectIndex.delving(record):
 			record["display"] = "miniature"
 			record["display_by"] = "a small building"
 		if record["display"] == "miniature" and str(record.get("kind", "")) in ["tower", "dark tower", "dark_tower"] \
-				and span.x <= layout.settings.tower_cells and span.y <= layout.settings.tower_cells and span.z >= 3:
+				and span.x <= RuleSettings.of(layout).tower_cells and span.y <= RuleSettings.of(layout).tower_cells and span.z >= 3:
 			record["display"] = "portal"
 			record["display_by"] = "a tower"
 		if record["display"] == "miniature" and RectIndex.delving(record):
@@ -808,7 +808,7 @@ static func place(layout: MapLayout, record: Dictionary) -> void:
 			record["display"] = "portal"
 			record["display_by"] = "behind a door"
 		if by == "fit" and str(record["display_by"]) in ["a delving", "behind a door"] and best.size() == 3 \
-				and best_scale >= 1.0 - 0.0001 and best[0] + best[1] + 1 <= layout.settings.model_cells and best[2] <= layout.settings.model_cells:
+				and best_scale >= 1.0 - 0.0001 and best[0] + best[1] + 1 <= RuleSettings.of(layout).model_cells and best[2] <= RuleSettings.of(layout).model_cells:
 			record["display"] = "miniature"
 			record["display_by"] = "in place"
 		if record["display"] == "miniature" and by == "fit" and best_scale >= 1.0 - 0.0001 and parent == MapLayout.WORLD \
@@ -816,9 +816,9 @@ static func place(layout: MapLayout, record: Dictionary) -> void:
 			record["display"] = "portal"
 			record["display_by"] = "a cave" if cave(record) else "not on its own cells"
 		if by == "fit" and str(record["display_by"]) in ["a delving", "behind a door", "a cave", "not on its own cells"] and best.size() == 3:
-			var deep_cells: int = mini(best[2], layout.settings.model_cells)
-			var right: int = mini(best[1], layout.settings.model_cells - 1)
-			var left: int = mini(best[0], layout.settings.model_cells - 1 - right)
+			var deep_cells: int = mini(best[2], RuleSettings.of(layout).model_cells)
+			var right: int = mini(best[1], RuleSettings.of(layout).model_cells - 1)
+			var left: int = mini(best[0], RuleSettings.of(layout).model_cells - 1 - right)
 			var middle: Vector2 = Vector2(normal.x, normal.y) * (1.0 + deep_cells) / 2.0 + Vector2(tangent.x, tangent.y) * (right - left) / 2.0
 			at = middle * Grid.SIZE
 			var across_units: float = (left + right + 1) * Grid.SIZE
@@ -828,7 +828,7 @@ static func place(layout: MapLayout, record: Dictionary) -> void:
 	var stated_turn: bool = fit.has("facing")
 	if record["display"] == "miniature" and posmod(roundi(rotation / 90.0), 4) != 0 and not stated_turn and not entry.has("scale"):
 		var flat: float = minf(minf(size.x / Grid.SIZE / span.x, size.y / Grid.SIZE / span.y), 1.0)
-		if flat >= maxf(layout.settings.miniature_floor, scale * 0.5):
+		if flat >= maxf(RuleSettings.of(layout).miniature_floor, scale * 0.5):
 			facing = MapLayout.BEARINGS[door]
 			rotation = 0.0
 			quarter = false
@@ -861,8 +861,8 @@ static func place(layout: MapLayout, record: Dictionary) -> void:
 	if str(record.get("display", "")) == "miniature" and not entry.has("scale"):
 		var east: float = minf(size.x / Grid.SIZE / east_span, 1.0)
 		var north: float = minf(size.y / Grid.SIZE / north_span, 1.0)
-		stretch = Vector2(clampf((north if quarter else east) / scale, 1.0, layout.settings.max_stretch),
-			clampf((east if quarter else north) / scale, 1.0, layout.settings.max_stretch))
+		stretch = Vector2(clampf((north if quarter else east) / scale, 1.0, RuleSettings.of(layout).max_stretch),
+			clampf((east if quarter else north) / scale, 1.0, RuleSettings.of(layout).max_stretch))
 	var basis: Basis = turn * Basis.from_scale(Vector3(scale * stretch.x, scale, scale * stretch.y))
 	var low: Vector3i = box["low"]
 	var high: Vector3i = box["high"]
@@ -1032,7 +1032,7 @@ static func stands_in_world(layout: MapLayout, record: Dictionary, holder: Dicti
 		var cell: Vector3i = layout.mmapper_cell(room)
 		low = low.min(Vector2i(cell.x, cell.y))
 		high = high.max(Vector2i(cell.x, cell.y))
-	if str(record.get("rule", "")) == "enclosed" and (high.x - low.x >= layout.settings.model_cells or high.y - low.y >= layout.settings.model_cells):
+	if str(record.get("rule", "")) == "enclosed" and (high.x - low.x >= RuleSettings.of(layout).model_cells or high.y - low.y >= RuleSettings.of(layout).model_cells):
 		return false
 	for x: int in range(low.x, high.x + 1):
 		for y: int in range(low.y, high.y + 1):

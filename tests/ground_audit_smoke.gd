@@ -9,7 +9,7 @@ extends "res://tests/test_support.gd"
 # are built measured once), with the shipped overlay layers:
 #   a  the foot of every vertical boundary piece against the drawn ground at its foot, on both sides of its side;
 #   b  every floor edge against the floor or the land across (retired plate floors; reported, not asserted);
-#   c  GroundHeight.in_room() against the floor mesh on floors cut by holes (the same);
+#   c  DrawnGround.in_room() against the floor mesh on floors cut by holes (the same);
 #   d  the land as the rooms read it (GroundHeight.land_drawn()/land_between()) against LandHeight, the CPU copy of the
 #      land's shader, on the finest ring and coarser ones;
 #   e  the ground's nodes of relief-scaled rooms at the land's scale;
@@ -63,7 +63,7 @@ const FIX_ROUNDS: Array[String] = [ORKISH_CAMP, ROAD_UP, CREEK]
 const TITLES: Dictionary = {
 	"a": "Vertical boundary pieces: the foot against the drawn ground on both sides",
 	"b": "Floor edges against the floor or the land across",
-	"c": "GroundHeight.in_room() against the floor mesh",
+	"c": "DrawnGround.in_room() against the floor mesh",
 	"d": "The land as the rooms read it against the CPU copy of the land's shader",
 	"e": "The ground's nodes of relief-scaled rooms at the land's scale",
 	"f": "Figures against the drawn ground and the water",

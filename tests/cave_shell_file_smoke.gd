@@ -101,7 +101,7 @@ func run() -> void:
 	var row: Array = file.frames["space:a"]["storeys"]["0"]["0,0"]
 	check(file.owns("7"), "the header names its room")
 	check_eq((file.batches_of(row) as Array).size(), 1, "a whole tile reads as its one batch")
-	check(file.field_of("7") != null, "a 3 by 3 room map reads")
+	check(CaveRoomField.in_shell(file, "7") != null, "a 3 by 3 room map reads")
 	check_eq(file.look_of("space:a"), "6a6058", "a frame's look is its rock colour: its surfaces ride on its points (FEAT.453)")
 	check_eq(CaveShellDraw.colour_of(file.look_of("space:a")), Color.html("6a6058"), "read back as a colour")
 	check_eq(file.layers, ["", "ice", "hewn"], "the header names the surfaces in the order of the points' layer bytes")
@@ -142,7 +142,7 @@ func run() -> void:
 	write(other, newer)
 	DirAccess.rename_absolute(other, path)
 	check_eq((file.batches_of(row) as Array).size(), 1, "after a new file is renamed over the name, the tile still reads from the file its header came from")
-	check(file.field_of("7") != null, "and so does a room's map")
+	check(CaveRoomField.in_shell(file, "7") != null, "and so does a room's map")
 
 	# What does not fit is left out with a reason: a section unpacking short, a batch past its end, an index past its points, a field too small.
 	var broken: Array = [
@@ -158,7 +158,7 @@ func run() -> void:
 		var tile_row: Array = bad.frames["space:a"]["storeys"]["0"]["0,0"]
 		var said: int = errors.reasons.size()
 		bad.batches_of(tile_row)
-		bad.field_of("7")
+		CaveRoomField.in_shell(bad, "7")
 		check(errors.reasons.size() > said, "%s: a warning says why" % case[0])
 	var wrong: Array = [row[0], row[1], int(row[2]) + 5]
 	var said_before: int = errors.reasons.size()

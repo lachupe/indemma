@@ -213,8 +213,8 @@ static func arch_reading(catalogue: MapCatalogue, id: String, side: int) -> Dict
 	var heard: Array[Array] = [[id, direction]]
 	if not far.is_empty():
 		heard.append([far, MapPresentation.opposite(direction)])
-	var away: RegEx = catalogue.rule_settings.regex("opening_away")
-	var distant: RegEx = catalogue.rule_settings.regex("opening_far")
+	var away: RegEx = RuleSettings.of_map(catalogue).regex("opening_away")
+	var distant: RegEx = RuleSettings.of_map(catalogue).regex("opening_far")
 	for room: Array in heard:
 		var text: String = str(catalogue.field(str(room[0]), "description", "")).replace("\n", " ").to_lower()
 		for found: RegExMatch in arch_rx.search_all(text):

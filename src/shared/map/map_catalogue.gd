@@ -143,7 +143,7 @@ func known_targets(id: String, direction: String) -> Array[String]:
 		return []
 	return ExitRule.of_room(rooms, id, direction) if discovery == null else discovery.known_targets(self, id, direction)
 
-var rule_settings: RuleSettings = RuleSettings.load_file()
+var rule_settings: RefCounted = null
 
 func _init() -> void:
 	layout = MapLayout.new(self)

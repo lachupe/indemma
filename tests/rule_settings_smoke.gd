@@ -81,8 +81,8 @@ func run() -> void:
 		"the rules' hash leaves comment lines out and keeps code lines")
 	# A catalogue reads the shipped file; its layout and rules hold the catalogue's.
 	var map := MapCatalogue.new()
-	check(map.rule_settings != null and map.rule_settings.source == RuleSettings.PATH and map.layout.settings == map.rule_settings
-		and SpaceRules.new(map, null).settings == map.rule_settings,
+	check(RuleSettings.of_map(map) != null and RuleSettings.of_map(map).source == RuleSettings.PATH and RuleSettings.of(map.layout) == RuleSettings.of_map(map)
+		and SpaceRules.new(map, null).settings == RuleSettings.of_map(map),
 		"A catalogue holds the settings it read, and its layout and rules read those")
 
 	# A missing or a broken file is an error, and the defaults stand in.

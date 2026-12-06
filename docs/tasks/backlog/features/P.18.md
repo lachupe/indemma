@@ -43,7 +43,7 @@ Found 2026-10-11 (branch long-frame): the freezes in before.other were the main 
   Unverified: frame 4635 itself was not sampled (same signature as the two that were); the fix not yet seen live.
   **(a) and (b) done 2026-10-11, branch io-off-main** (the user: "move every write during play off the main thread:
   one writer thread, batched logs, and the databases saved at most once a minute or at quiet moments"): one writer,
-  IoQueue (src/shared/core/io_queue.gd, a thread of its own, installed by the game only), takes the console's history, the
+  IoQueue (src/runtime/core/io_queue.gd, a thread of its own, installed by the game only), takes the console's history, the
   capture's record, status and all-log, the zone scout, the action reports, the start-up log, the profile files
   (ProfileStore: wimpy, experience floors, group frames, friends) and map-loader.json; appends batched every
   LOG_FLUSH_MS (3 s). The databases (JsonStore's exits/items/zones, mobs.json, a profile's knowledge) save on the

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 import re
 import unittest
@@ -8,97 +9,31 @@ from bake import manifest
 
 ROOT = manifest.PROJECT
 
-SHARED = {
-    "src/shared/map/height/elevation_read.gd": "reader: a room's elevation answers from the layout and its baked border ways (whole cells, on grid, water level, joined, eased, ledges, rooms at a point)",
-    "src/shared/map/way_records.gd": "format: ways.json.gz (the baked up/down way ends and side rows), its reader and writer",
-    "src/shared/map/front_stairs_read.gd": "reader: front_stairs.json, the baked ways of front rooms",
-    "src/shared/map/spiral_shape.gd": "maths: a spiral stair's share of a room per storey and the points on its steps",
-    "src/shared/map/sea_read.gd": "reader: the baked sea level per frame storey (layout.json sea_levels) and the drop to water across a side",
-    "src/shared/map/water_read.gd": "reader and maths: the baked water flow per room (layout meta water_flow) and its corner vectors",
-    "src/shared/map/doorway_openings.gd": "format: the measured doorway openings of data/doorway_openings.json and a look's gate model",
-    "src/shared/map/settle_read.gd": "format and reader: the palisade ring gate models, settled vocab, a space's display as a ring, and the baked settlement facts per space (layout.json space_facts)",
-    "src/shared/map/land_read.gd": "reader: the land sampler and its classes, bridges over rivers, border ways and ledges as the layout holds them, and the baked standing miniatures (space_grounds mg)",
-    "src/shared/map/storey_read.gd": "reader: which storeys of a space are drawn with the body, shafts and falls, and the baked town base and bank rooms per frame storey (layout.json storeys)",
-    "src/shared/map/room_spots.gd": "maths: spots in a room's frame (keeper, counter, far spot, kept way rects) and the keeper's name words",
-    "src/shared/map/road_offsets.gd": "format and maths: a road room's side snapshot and the offsets where its roads leave it, with what is found",
-    "src/shared/map/canopy.gd": "vocab: the canopy tiers of a wooded room and their gloom",
-    "src/shared/map/foot_read.gd": "reader: a footprint's ground as the layout and its baked space_grounds records hold it",
-    "src/shared/map/space_claims_read.gd": "reader: a laid-out space's members, fronts, footprints, nesting and keys as the layout holds them",
-    "src/shared/map/wall_kits.gd": "format: the wall and cave kit catalogue (pieces, leaves, pillars, tints, files)",
-    "src/shared/map/height/ground_kinds.gd": "vocab and maths: ground kinds, their colours, cliff and span distances",
-    "src/shared/map/prop_names.gd": "format: a prop name (kind:look@side) and the prop kinds of data/props/rules.json",
-    "src/shared/map/height/ground_height.gd": "reader: heights of the baked land at a point and the baked per-room ground records (layout.json grounds); the bake's GroundChoice decides them",
-    "src/shared/map/height/near_window.gd": "reader: the window of fine land heights around the camera",
-    "src/shared/map/height/relief_height.gd": "maths: heights inside a room from its relief and edge arrays",
-    "src/shared/map/height/relief_maths.gd": "maths: the relief array's layout, its noise and lift curves",
-    "src/shared/map/height/room_ground_facts.gd": "holder: a drawn room's relief, edge and spans as read",
-    "src/shared/map/height/room_relief.gd": "maths: a floor mesh's height grid",
-    "src/shared/core/atomic_file.gd": "utility: the one atomic file writer",
-    "src/shared/core/build_clock.gd": "utility: timing laps",
-    "src/shared/core/quit_clock.gd": "utility: the close request's clock",
-    "src/shared/core/fan_out.gd": "utility: may this thread fan out",
-    "src/shared/core/grid.gd": "vocab: cell and level sizes",
-    "src/shared/core/io_job.gd": "utility: a queued write",
-    "src/shared/core/io_queue.gd": "utility: the batched writer",
-    "src/shared/core/json_file.gd": "format: JSON read and write",
-    "src/shared/core/process_memory.gd": "utility: the process's memory",
-    "src/shared/core/prof.gd": "utility: profiling zones",
-    "src/shared/core/rect_cut.gd": "maths: rectangles cut from rectangles",
-    "src/shared/core/script_run.gd": "utility: the user folder of a headless run",
-    "src/shared/core/threads.gd": "utility: thread ids",
-    "src/shared/core/typed_read.gd": "utility: typed reads of parsed data",
-    "src/shared/core/value_hash.gd": "maths: the cell hash",
-    "src/shared/core/vocab.gd": "vocab: shared words",
-    "src/shared/core/workers.gd": "utility: worker tasks",
-    "src/shared/core/folk_size.gd": "reader: data/folk_sizes.json",
-    "src/shared/map/bake_folder.gd": "reader: where the baked files are",
-    "src/shared/map/baked_file.gd": "format: a baked texture file",
-    "src/shared/map/baked_layout.gd": "format and reader: layout.json",
-    "src/shared/map/cave_room_field.gd": "reader: a baked cave shell's room field",
-    "src/shared/map/cave_shell_file.gd": "format: the cave shells",
-    "src/shared/map/course_heights.gd": "reader: course heights by kind",
-    "src/shared/map/cover_codecs.gd": "format: the ground cover codecs",
-    "src/shared/rooms/edge_way.gd": "format: one baked edge record",
-    "src/shared/map/exit_rule.gd": "reader: MMapper's exit flags and targets as the map file writes them",
-    "src/shared/map/feature_layer.gd": "reader: the feature layer",
-    "src/shared/map/found_layer.gd": "reader: the found layer",
-    "src/shared/map/gem_schema.gd": "format: the gems layer",
-    "src/shared/map/height_story.gd": "reader: the height story file",
-    "src/shared/map/land_classes.gd": "vocab: land class cuts",
-    "src/shared/map/land_codecs.gd": "format: the land textures' codecs",
-    "src/shared/map/land_state.gd": "holder: the land's state",
-    "src/shared/map/layout_frames.gd": "holder: the applied spaces",
-    "src/shared/map/map_catalogue.gd": "holder: the parsed map file",
-    "src/shared/map/map_layout.gd": "holder: the layout's records",
-    "src/shared/map/map_overlay.gd": "holder: the overlay layers as written",
-    "src/shared/map/map_seed.gd": "format: the seed map",
-    "src/shared/map/overlay_compiled.gd": "format: the baked overlay (overlay.var) and its reader",
-    "src/shared/map/overlay_copies.gd": "holder: read-only overlay copies",
-    "src/shared/map/overlay_io.gd": "reader: overlay files",
-    "src/shared/map/overlay_keys.gd": "format: overlay room keys",
-    "src/shared/map/overlay_provenance.gd": "holder: which layer set a key",
-    "src/shared/map/overlay_schema.gd": "format: the overlay's schema",
-    "src/shared/map/path_record.gd": "format: a trodden path record",
-    "src/shared/map/height/plate_rim.gd": "maths: the plate rim's radius",
-    "src/shared/map/play_zone.gd": "reader: play_zones.json",
-    "src/shared/map/rect_index.gd": "holder: rectangles by room",
-    "src/shared/map/room_floors.gd": "reader: room_floors.json",
-    "src/shared/map/room_key.gd": "format: room keys",
-    "src/shared/map/room_lifts.gd": "holder: miniature lifts",
-    "src/shared/map/room_notes.gd": "reader: room notes",
-    "src/shared/map/room_places.gd": "holder: member places",
-    "src/shared/map/room_rects.gd": "holder: sized rooms",
-    "src/shared/map/room_words.gd": "utility: a room's words normalised",
-    "src/shared/map/rule_settings.gd": "reader: the rule settings file",
-    "src/shared/map/space_claims.gd": "holder: claimed cells",
-    "src/shared/map/space_doors.gd": "holder: the models at a portal's other ways in",
-    "src/shared/map/space_ids.gd": "format: space ids",
-    "src/shared/map/space_schema.gd": "format: a space entry",
-    "src/shared/map/water_sheet.gd": "reader: the baked water sheets",
-    "src/shared/map/way_shape.gd": "maths: a way record's shape",
-    "src/shared/map/word_lists.gd": "reader: data word lists",
-    "src/shared/map/world_pack.gd": "reader: world pack files and their twins",
-    "src/shared/map/world_surface.gd": "reader: the baked land surface",
+DRAWING = re.compile(r"\b(ArrayMesh|ImmediateMesh|SurfaceTool|Mesh|MeshInstance3D|MultiMesh\w*|ImageTexture\w*|Texture2D\w*|Texture3D|"
+                     r"ShaderMaterial|StandardMaterial3D|BaseMaterial3D|Material|Shader|Node3D|Node2D|Control|CanvasItem|Camera3D|"
+                     r"Viewport|SubViewport|RenderingServer|Light3D|\w+Light3D|Label3D|Sprite\w*|GPUParticles\w*|"
+                     r"InputEvent\w*|Input|AudioStream\w*|AudioServer)\b")
+
+DRAWING_LEFT = {
+    "src/shared/map/cave_shell_file.gd": "the shell's mesh decode (decode_tile, add_batch) sits beside the header the way rules read (owns)",
+    "src/shared/map/world_surface.gd": "the land's textures and their shader binding sit beside the sampler the bake reads",
+}
+
+FACT_FORMATS = {
+    "grid.numbers": "numbers: cell and level sizes",
+    "room.key": "format: a room's stable key",
+    "exit.is_exit": "reader: MMapper's exit flags as the map file writes them",
+    "exit.far": "reader: MMapper's exit targets as the map file writes them",
+}
+
+DECIDING_LEFT = {
+    "way.lid": "WayShape.hatch: to become a baked way field",
+    "way.height": "WayShape.reach_of: to become a baked way field",
+    "way.opening": "WayShape.hole: to become a baked way field",
+    "plate.rim": "PlateRim: to become a baked plate field",
+    "room.house_floor": "MapLayout.house_floor: to become a baked room field",
+    "room.on_ground": "MapLayout.on_its_ground: to become a baked room field",
+    "land.plate_cut": "GroundHeight.plate_rect: to become a baked plate field",
 }
 
 
@@ -141,6 +76,23 @@ def chain(parent, rel):
     return " <- ".join(out)
 
 
+def through_shared(entries, classes):
+    shared = set(_scripts("src/shared"))
+    seen = set()
+    stack = []
+    for rel in entries:
+        for named in _named(rel, classes):
+            if named in shared and named not in seen:
+                seen.add(named)
+                stack.append(named)
+    while stack:
+        for named in _named(stack.pop(), classes):
+            if named in shared and named not in seen:
+                seen.add(named)
+                stack.append(named)
+    return seen
+
+
 def bake_entries():
     entries = sorted({rel for scripts in manifest.GODOT_CODE.values() for rel in scripts if rel.endswith(".gd")})
     return entries + [rel for rel in _scripts("bake") if rel not in entries]
@@ -151,11 +103,29 @@ class BakeRuntimeSeparate(unittest.TestCase):
     def setUpClass(cls):
         cls.classes = manifest._gd_classes(ROOT)
 
-    def test_shared_holds_only_formats_readers_and_utilities(self):
-        self.assertEqual([], [rel for rel in _scripts("src/shared") if rel not in SHARED])
+    def test_every_shared_script_is_used_by_both_sides(self):
+        bake = through_shared(bake_entries(), self.classes)
+        game = through_shared(_scripts("src/runtime"), self.classes)
+        one_side = [("bake only " if rel in bake else "game only " if rel in game else "unused ") + rel
+                    for rel in _scripts("src/shared") if not (rel in bake and rel in game)]
+        self.assertEqual([], one_side)
 
-    def test_every_listed_shared_script_exists(self):
-        self.assertEqual([], [rel for rel in SHARED if not os.path.isfile(os.path.join(ROOT, rel))])
+    def test_shared_draws_nothing(self):
+        drawing = {}
+        for rel in _scripts("src/shared"):
+            with open(os.path.join(ROOT, rel), encoding="utf-8", errors="replace") as handle:
+                found = sorted(set(DRAWING.findall(manifest._gd_strip(handle.read(), False))))
+            if found:
+                drawing[rel] = found
+        self.assertEqual([], sorted(rel for rel in drawing if rel not in DRAWING_LEFT))
+        self.assertEqual([], sorted(rel for rel in DRAWING_LEFT if rel not in drawing))
+
+    def test_shared_decides_nothing(self):
+        with open(os.path.join(ROOT, "docs", "contracts", "facts.json"), encoding="utf-8") as handle:
+            rows = json.load(handle)["rows"]
+        owned = {row["id"] for row in rows if row["owner"].startswith("src/shared/")}
+        self.assertEqual([], sorted(owned - set(FACT_FORMATS) - set(DECIDING_LEFT)))
+        self.assertEqual([], sorted((set(FACT_FORMATS) | set(DECIDING_LEFT)) - owned))
 
     def test_the_game_reaches_no_rule(self):
         parent = reach(_scripts("src/runtime"), self.classes)
@@ -168,7 +138,7 @@ class BakeRuntimeSeparate(unittest.TestCase):
         self.assertEqual([], [chain(parent, rel) for rel in crossing])
 
     def test_shared_reaches_only_shared(self):
-        parent = reach(list(SHARED), self.classes)
+        parent = reach(_scripts("src/shared"), self.classes)
         self.assertEqual([], [chain(parent, rel) for rel in sorted(parent) if not rel.startswith("src/shared/")])
 
 

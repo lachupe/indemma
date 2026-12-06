@@ -1,20 +1,13 @@
 class_name CaveRoomField
 extends RefCounted
-## What a cave shell's room is really like, in the room's own frame (x east, z south, from its middle), from the bake
-## (bake/cave_shell/packing.py pack_fields()): how far each point is inside the hollow, and how high its floor stands.
-## The one answer for anything that stands in a shell room: props, stalagmites, figures. Any thread.
 
-## The meta a shell room's view holds its field under.
 const META: StringName = &"cave_field"
-## The meta of a room a cave shell walls and roofs, with a field or without (a room of water).
 const SHELL: StringName = &"cave_shell"
-## How far a wall prop stands off the real wall.
 const WALL_KEEP: float = 0.7
 const STEP: float = 1.0
 const DEPTH_STEPS: float = 8.0
 const FLOOR_STEPS: float = 64.0
 const PIECE: int = 10
-## How far a wall piece is looked for, from where it starts, and in what steps.
 const WALL_REACH: float = 14.0
 const WALL_STEP: float = 0.2
 
@@ -24,7 +17,6 @@ var west: float = 0.0
 var north: float = 0.0
 var depths := PackedByteArray()
 var floors := PackedByteArray()
-## The formations the bake chose for the room (CaveFormations), PIECE bytes each.
 var pieces := PackedByteArray()
 
 func _cell(x: float, z: float) -> Vector4:
@@ -34,7 +26,6 @@ func _cell(x: float, z: float) -> Vector4:
 	var j: int = mini(int(v), rows - 2)
 	return Vector4(i, j, u - i, v - j)
 
-## Units into the hollow at a point; negative in the rock.
 func depth_at(x: float, z: float) -> float:
 	var c: Vector4 = _cell(x, z)
 	var at: int = int(c.y) * columns + int(c.x)
@@ -42,7 +33,6 @@ func depth_at(x: float, z: float) -> float:
 	var far: float = lerpf(depths.decode_s8(at + columns), depths.decode_s8(at + columns + 1), c.z)
 	return lerpf(near, far, c.w) / DEPTH_STEPS
 
-## The floor's height at a point, over the room's own floor.
 func floor_at(x: float, z: float) -> float:
 	var c: Vector4 = _cell(x, z)
 	var at: int = (int(c.y) * columns + int(c.x)) * 2
@@ -51,13 +41,10 @@ func floor_at(x: float, z: float) -> float:
 	var far: float = lerpf(floors.decode_s16(at + step), floors.decode_s16(at + step + 2), c.z)
 	return lerpf(near, far, c.w) / FLOOR_STEPS
 
-## The direction from the wall into the hollow at a point.
 func into(x: float, z: float) -> Vector3:
 	var way := Vector3(depth_at(x + STEP, z) - depth_at(x - STEP, z), 0.0, depth_at(x, z + STEP) - depth_at(x, z - STEP))
 	return way.normalized() if way.length() > 0.001 else Vector3.ZERO
 
-## Where something `keep` units off the wall stands, going from `start` along `way`: the last point with that much hollow round it.
-## `start` where it has none, or Vector3.INF where the line finds none at all.
 func against_wall(start: Vector3, way: Vector3, keep: float) -> Vector3:
 	var best: Vector3 = Vector3.INF
 	var run: float = 0.0
@@ -70,25 +57,18 @@ func against_wall(start: Vector3, way: Vector3, keep: float) -> Vector3:
 		run += WALL_STEP
 	return best
 
-## Hands `view` its field; nothing for a room with none (one of water).
 static func attach(view: Node, field: CaveRoomField) -> void:
 	view.set_meta(SHELL, true)
 	if field != null:
 		view.set_meta(META, field)
 
-## The field of `room`, or null.
 static func of(room: Node) -> CaveRoomField:
 	return room.get_meta(META) as CaveRoomField if room != null and room.has_meta(META) else null
 
-## Whether something `radius` round at `point` would stand in the rock of a room with a field.
 static func in_rock(room: Node, point: Vector3, radius: float) -> bool:
 	var field: CaveRoomField = of(room)
 	return field != null and field.depth_at(point.x, point.z) < radius
 
-## `slot` at the real wall of a room with a field: from `start` along `way` to the last point `keep` (WALL_KEEP) off the rock, facing out of it.
-## {} where the line finds no hollow at all (a narrow or bent tunnel the line misses): the slot's own place, the cell's wall, lies in
-## the rock there, and a lamp set along the walls hung 2 to 4 units inside it (FIX.667, Excavated Tunnel 113517). A room with no field:
-## `slot` as it is. The one seat of a wall slot in a shell room (PropSlots.wall_slot()).
 static func on_wall(room: Node, start: Vector3, way: Vector3, slot: Dictionary, keep: float = WALL_KEEP) -> Dictionary:
 	var field: CaveRoomField = of(room)
 	if field == null:
@@ -97,19 +77,16 @@ static func on_wall(room: Node, start: Vector3, way: Vector3, slot: Dictionary, 
 	if seat == Vector3.INF:
 		return {}
 	slot["position"] = seat
-	# What hangs on the wall (a lamp, shackles: MapProps.place()) takes this back: its back goes on the rock, not the seat's depth off it.
 	slot["off_wall"] = field.depth_at(seat.x, seat.z)
 	var out: Vector3 = field.into(seat.x, seat.z)
 	if out != Vector3.ZERO:
 		slot["yaw"] = atan2(out.x, out.z)
 	return slot
 
-## The floor of a room with a field as a ground to settle on (a point -> its height), an empty Callable for none.
 static func ground_of(room: Node) -> Callable:
 	var field: CaveRoomField = of(room)
 	return (func(point: Vector3) -> float: return field.floor_at(point.x, point.z)) if field != null else Callable()
 
-## Whether a cave shell is `room`'s ceiling: its own stays hidden.
 static func takes_ceiling(room: Node) -> bool:
 	if not room.has_meta(SHELL):
 		return false
@@ -117,3 +94,56 @@ static func takes_ceiling(room: Node) -> bool:
 	if own is Node3D:
 		(own as Node3D).visible = false
 	return true
+
+const FIELDS: StringName = &"cave_fields"
+static var _fields_lock := Mutex.new()
+
+static func in_shell(file: CaveShellFile, id: String) -> CaveRoomField:
+	if file == null or not file.frame_of.has(id):
+		return null
+	var frame: String = file.frame_of[id]
+	_fields_lock.lock()
+	if not file.has_meta(FIELDS):
+		file.set_meta(FIELDS, {})
+	var held: Dictionary = file.get_meta(FIELDS)
+	if not held.has(frame):
+		held[frame] = read_fields(file, file.frames[frame]["fields"] as Array)
+	var field: CaveRoomField = (held[frame] as Dictionary).get(id) as CaveRoomField
+	_fields_lock.unlock()
+	return field
+
+static func read_fields(file: CaveShellFile, row: Array) -> Dictionary:
+	var out: Dictionary = {}
+	var raw: PackedByteArray = file.section(row)
+	if raw.size() < 4:
+		return out
+	var at: int = 4
+	for index: int in range(raw.decode_u32(0)):
+		if at + 16 > raw.size():
+			file.fault("a room map's head runs past its block's end")
+			break
+		var field := CaveRoomField.new()
+		var id: String = str(raw.decode_u32(at))
+		field.columns = raw.decode_u16(at + 4)
+		field.rows = raw.decode_u16(at + 6)
+		field.west = raw.decode_float(at + 8)
+		field.north = raw.decode_float(at + 12)
+		at += 16
+		var cells: int = field.columns * field.rows
+		if at + cells * 3 + 2 > raw.size():
+			file.fault("a room map's cells run past its block's end")
+			break
+		field.depths = raw.slice(at, at + cells)
+		field.floors = raw.slice(at + cells, at + cells * 3)
+		at += cells * 3
+		var pieces: int = raw.decode_u16(at)
+		if at + 2 + pieces * CaveRoomField.PIECE > raw.size():
+			file.fault("a room map's formations run past its block's end")
+			break
+		field.pieces = raw.slice(at + 2, at + 2 + pieces * CaveRoomField.PIECE)
+		at += 2 + pieces * CaveRoomField.PIECE
+		if field.columns < 2 or field.rows < 2:
+			file.fault("a room map smaller than 2 by 2 cells (room %s)" % id)
+			continue
+		out[id] = field
+	return out

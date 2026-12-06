@@ -13,7 +13,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		return false
 	var platform := RoomObjectView.new()
 	platform.name = NODE
-	platform.position = Vector3.UP * GroundHeight.in_room(view, Vector3.ZERO)
+	platform.position = Vector3.UP * DrawnGround.in_room(view, Vector3.ZERO)
 	view.add_child(platform)
 	ObjectBridges.build_wharf_floor(platform, Grid.SIZE)
 	build_roof(platform)

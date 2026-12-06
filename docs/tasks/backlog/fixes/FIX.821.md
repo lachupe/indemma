@@ -85,7 +85,7 @@ until the world is built and the warm-up, tail included, is done; offline never 
 
 ### Slice 0 (W0, 2026-12-04, branch fix/821-memory-instrument)
 
-The instrument: `ProcessMemory.read()` (src/shared/core/process_memory.gd: resident, swapped, peak from the process's
+The instrument: `ProcessMemory.read()` (src/runtime/core/process_memory.gd: resident, swapped, peak from the process's
 status file; -1 without one) is the one reader of the game's own footprint (facts row `start.memory`). Every
 `startup.jsonl` line carries `rss_mb`, `swap_mb`, `static_mb`, `video_mb`; the settled line prints "Start-up memory: X GB
 (Godot's own Y, outside it Z, video V)" and a warning (never a failure) over half the RAM. `tools/startup_memory_probe.gd`

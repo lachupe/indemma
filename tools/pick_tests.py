@@ -97,7 +97,7 @@ RULES_HASH = "bake/layout/rules_hash.gd"
 RULE_TESTS = ["found_fresh_smoke", "found_equivalence_smoke"]
 MERGE_CODE = {"src/shared/map/overlay_compiled.gd", "src/shared/map/overlay_io.gd", "bake/layout/overlay_bake.gd", "bake/layout/overlay_merge.gd",
               "src/shared/map/map_overlay.gd", "src/shared/map/overlay_keys.gd", "src/shared/map/overlay_schema.gd",
-              "src/shared/map/space_schema.gd", "src/shared/map/space_ids.gd", "src/shared/map/found_layer.gd",
+              "src/shared/map/space_schema.gd", "src/shared/map/space_ids.gd", "bake/layout/found_layer.gd",
               "src/shared/map/overlay_provenance.gd", "src/shared/map/room_key.gd", "src/shared/map/map_catalogue.gd",
               "src/shared/map/prop_names.gd", "src/shared/core/json_file.gd"}
 MERGE_TESTS = ["overlay_compiled_smoke"]

@@ -285,7 +285,7 @@ static func give_way(layout: MapLayout, candidates: Array[Dictionary]) -> Array[
 					shared[hand_of[room]] = shared.get(hand_of[room], 0) + 1
 			var size: int = (record["claimed"] as Array).size()
 			for other: StringName in shared:
-				if shared[other] >= layout.settings.give_way * size and shared[other] >= layout.settings.give_way * sizes[other]:
+				if shared[other] >= RuleSettings.of(layout).give_way * size and shared[other] >= RuleSettings.of(layout).give_way * sizes[other]:
 					instead = other
 		var owner: StringName = added_to.get(str((record["claimed"] as Array)[0]), &"") if not (record["claimed"] as Array).is_empty() else &""
 		if instead.is_empty() and not owner.is_empty() and (record["claimed"] as Array).all(func(room: String) -> bool: return added_to.get(room, &"") == owner):
@@ -521,7 +521,7 @@ static func way_in_of(layout: MapLayout, claimed: Dictionary[String, bool]) -> A
 
 static func displaced_patch(layout: MapLayout, seed: String, cut: int = -1) -> Array[String]:
 	if cut < 0:
-		cut = layout.settings.space_cut
+		cut = RuleSettings.of(layout).space_cut
 	var seen: Dictionary[String, bool] = {seed: true}
 	var queue: Array[String] = [seed]
 	var head: int = 0

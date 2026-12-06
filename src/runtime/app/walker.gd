@@ -508,7 +508,7 @@ func ground_path(from: Vector3, to: Vector3) -> PackedVector3Array:
 func arch_over(point: Vector3) -> float:
 	var field: GroundField = ground_field()
 	var room: MapRoomView = field.level_room(point) if field != null else null
-	return GroundHeight.deck_lift(room, point) if room != null and room.bridge else 0.0
+	return DrawnGround.deck_lift(room, point) if room != null and room.bridge else 0.0
 
 func arrival_side(from: String, to: String) -> String:
 	if ports.map.catalogue() == null or not ports.map.catalogue().rooms.has(from) or not ports.map.catalogue().rooms.has(to):
@@ -523,15 +523,15 @@ func on_drawn_ground(point: Vector3, room: String = "") -> Vector3:
 		return point
 	var view: MapRoomView = ports.map.window().views.get(room) if not room.is_empty() else null
 	if view != null and view.ground_facts.has_relief():
-		point.y = view.global_transform.origin.y + GroundHeight.in_room(view, view.to_local(point))
+		point.y = view.global_transform.origin.y + DrawnGround.in_room(view, view.to_local(point))
 		return point
 	if view != null and view.surfaced and not view.bridge and ground_field() != null:
 		var found: Dictionary = ground_field().surface(point.x, point.z, point.y, false)
 		if str(found["room"]) == room and not is_nan(TypedRead.num(found, "ground_y")):
 			point.y = TypedRead.num(found, "ground_y")
 		return point
-	if view != null and view.bridge and view.has_meta(GroundHeight.DECK_ARCH):
-		point.y = view.global_transform.origin.y + GroundHeight.deck_lift(view, point)
+	if view != null and view.bridge and view.has_meta(DrawnGround.DECK_ARCH):
+		point.y = view.global_transform.origin.y + DrawnGround.deck_lift(view, point)
 		return point
 	if not room.is_empty():
 		return point

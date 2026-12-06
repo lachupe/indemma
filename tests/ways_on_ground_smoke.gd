@@ -11,7 +11,7 @@ extends "res://tests/test_support.gd"
 #   - map-wide, every way up or down placed in a room of open country (not indoors, not a miniature's or a space's
 #     room; not open water, a slope, a ledge or a way on a side, which are laid on the ground by their own rules; not
 #     the upper end of a facing pair, an arrow only): the drawn ground (GroundHeight.room_drawn_at() over the room's
-#     relief and land edge, as GroundHeight.in_room() reads it on a floor without a kept grid) sampled on a 5 by 5
+#     relief and land edge, as DrawnGround.in_room() reads it on a floor without a kept grid) sampled on a 5 by 5
 #     grid over the way's footprint (a way down: the opening it cuts, WayShape.hole(); a way up: WayShape.footprint()),
 #     against the floor the way is built on (RoomWaysBuilder.way_floor()). PROUD: the floor more than PROUD over the
 #     lowest ground under it, so its lining or its frame stands out of the land. BURIED: the ground more than BURIED
@@ -170,7 +170,7 @@ func run() -> void:
 			for j: int in range(SAMPLES):
 				var local := Vector3(rect.position.x + rect.size.x * i / (SAMPLES - 1.0), 0.0, rect.position.y + rect.size.y * j / (SAMPLES - 1.0))
 				var at: Vector3 = RoomGroundFrame.from_ground(view, WayShape.in_room("down", way, local))
-				var ground: float = GroundHeight.in_room(view, at)
+				var ground: float = DrawnGround.in_room(view, at)
 				var y: float = (view.global_transform * Vector3(at.x, ground, at.z)).y
 				low = minf(low, y)
 				high = maxf(high, y)

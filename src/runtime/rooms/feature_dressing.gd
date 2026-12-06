@@ -41,7 +41,7 @@ static func entries_for(room: MapRoomView, catalogue: MapCatalogue, overlay: Map
 	var chosen: Array[Dictionary] = []
 	if overlay == null or catalogue == null or not catalogue.rooms.has(room.id) or not catalogue.drawn(room.id):
 		return chosen
-	var layer: FeatureLayer = overlay.features()
+	var layer: FeatureLayer = FeatureLayer.of(overlay)
 	if not layer.loaded:
 		return chosen
 	var entries: Array = layer.entries_of(OverlayKeys.stable_key(catalogue, room.id))
@@ -266,7 +266,7 @@ static func warm_pieces() -> Array[String]:
 static func dresses(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
 	if overlay == null or catalogue == null or not catalogue.rooms.has(id) or not wanted():
 		return false
-	var layer: FeatureLayer = overlay.features()
+	var layer: FeatureLayer = FeatureLayer.of(overlay)
 	if not layer.loaded:
 		return false
 	for value: Variant in layer.entries_of(OverlayKeys.stable_key(catalogue, id)):

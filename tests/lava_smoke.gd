@@ -114,7 +114,7 @@ func run() -> void:
 				var hit: Variant = Geometry3D.segment_intersects_triangle(Vector3(probe.x, -60.0, probe.z), Vector3(probe.x, 60.0, probe.z), faces[t], faces[t + 1], faces[t + 2])
 				if hit != null:
 					lowest = minf(lowest, (hit as Vector3).y)
-			var floor_there: float = GroundHeight.in_room(view, probe)
+			var floor_there: float = DrawnGround.in_room(view, probe)
 			under += int(lowest == INF or lowest < floor_there + 0.02 or lowest > floor_there + 0.6)
 		# Facing up: a sheet wound the other way is not drawn from above (it was not, at first).
 		var up_faces: PackedVector3Array = sheet.mesh.get_faces()

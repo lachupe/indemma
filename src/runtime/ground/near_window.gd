@@ -14,6 +14,10 @@ var version: int = 0
 var cuts_image: Image = null
 var cuts_texture: ImageTexture = null
 
+const HELD: StringName = &"near_window"
+const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
+
+var _from: WorldSurfaceScript = null
 var _fine: Image = null
 var _cuts: Image = null
 var _per: int = 1
@@ -21,6 +25,19 @@ var _west: int = 0
 var _north: int = 0
 var _wide: int = 0
 var _deep: int = 0
+
+static func of(ground: GroundHeight) -> NearWindow:
+	var held: NearWindow = ground.get_meta(HELD) as NearWindow if ground.has_meta(HELD) else null
+	if held == null:
+		held = NearWindow.new()
+		ground.set_meta(HELD, held)
+	var loaded: WorldSurfaceScript = ground.surface
+	if held._from != loaded:
+		held.reset()
+		held._from = loaded
+		if loaded != null and loaded.loaded and loaded.fine != null:
+			held.feed(loaded.fine, loaded.cuts, WorldSurfaceScript.FINE_PER_CELL, loaded.west, loaded.north, loaded.width, loaded.height)
+	return held
 
 func feed(fine: Image, cuts: Image, per: int, west: int, north: int, wide: int, deep: int) -> void:
 	_fine = fine

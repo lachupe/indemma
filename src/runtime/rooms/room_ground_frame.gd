@@ -4,7 +4,7 @@ extends RefCounted
 
 
 static func ground_here(view: MapRoomView, point: Vector3) -> float:
-	return GroundHeight.in_room(view, view.segment * point)
+	return DrawnGround.in_room(view, view.segment * point)
 
 static func ground_basis(relief: float) -> Basis:
 	if relief >= 1.0 - ReliefMaths.NONE_EPSILON or relief <= 0.0:
