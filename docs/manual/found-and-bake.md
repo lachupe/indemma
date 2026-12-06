@@ -54,25 +54,23 @@ Exit 0 done, 1 refused or not fresh, 2 usage or load. Only `accept` and `reject`
 
 ## release.sh (the release bake)
 
-**For**: the whole recipe of `data/world` as ten steps; it prints each command and, with `--run`, runs them with the
+**For**: the whole recipe of `data/world` as twelve steps; it prints each command and, with `--run`, runs them with the
 wall time. It never commits.
 
 ```
 # a trial for a branch: tools/preview_bake.sh (the one way; it calls release.sh --out --no-verify for the land)
 bake/release.sh                      # dry run: the steps' commands, nothing run (the default)
 bake/release.sh --run --no-push --out=$SCRATCH/trial-bake --no-found     # a trial: nothing in the checkout
-bake/release.sh --run --out=$SCRATCH/trial --snapshots --no-found        # keep stage snapshots to rerun a stage
-bake/release.sh --run --from=3 --out=$SCRATCH/trial --no-found           # rerun from step 3 after a failure
-bake/release.sh --run                                                    # the real release: steps 1-10
+bake/release.sh --run                                                    # the real release: steps 1-12
 ```
 
 **See** (dry run with `--out`): `[1] found pass 1: left out (a trial --out)` ... `[7] world bake (stage 2 ...)`,
 `[8] verify`, `[9]`/`[10] left out`. `--out=DIR` makes it a trial: no found refreshes, no store push, and
 `readings_sides.json` is not rebuilt. `--no-found` leaves out both refreshes (found.json fresh already, or another
-session owns it). `--no-push` leaves out `store.sh push`. `--from=N` accepts 1, 2, 3, 8, 9 or 10; steps 3-7 share the
-scratch folder, so rerun the bake from 3; from 8 the verify cannot hold the bake against the planner's file.
-`--snapshots` keeps the stage snapshots (then `world_bake.py --from-stage=NAME` with the same flags, `--snapshot-run`).
-`--map=MAP` defaults to map.conf's.
+session owns it). `--no-push` leaves out `store.sh push`. Every step writes into one scratch folder; nothing goes under
+`data/world` until `bake/place.py` (step 11) places the verified release. The step logs are kept in
+`<storage>/bake-logs/<stamp>-<target>/` (the newest five), on success and failure; a release removes a dead run's
+`$SCRATCH/release-bake.*` folder under the bake lock before it starts. `--map=MAP` defaults to map.conf's.
 
 **What to commit after a real release** (by name, with the change the bake follows): `data/store.json`,
 `data/world/{world,bake,massifs,steps}.json`, `data/overlays/found.json`, `data/overlays/readings_sides.json`. The big

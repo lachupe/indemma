@@ -158,6 +158,21 @@ class Handover(unittest.TestCase):
         code, said = self.check()
         self.assertEqual(code, 0, said)
 
+    def test_an_adr_index_conflict_is_no_refusal(self):
+        index = self.repo / "docs" / "adr" / "INDEX.md"
+        index.parent.mkdir(parents=True, exist_ok=True)
+        index.write_text("- the branch's ADR\n")
+        self.commit("the branch's ADR row")
+        self.record()
+        self.git("checkout", "-q", "main")
+        index.parent.mkdir(parents=True, exist_ok=True)
+        index.write_text("- main's ADR\n")
+        self.commit("main's ADR row")
+        self.git("push", "-q", "origin", "main")
+        self.git("checkout", "-q", "feat/x")
+        code, said = self.check()
+        self.assertEqual(code, 0, said)
+
     def test_a_ticket_record_conflict_is_no_refusal(self):
         record = self.repo / "docs" / "tasks" / "backlog" / "fixes" / "FIX.1.md"
         record.parent.mkdir(parents=True, exist_ok=True)

@@ -60,7 +60,7 @@ def check_clean(root: Path) -> str | None:
 
 def scripted(path: str) -> bool:
     """A conflict tools/land_package.sh resolves by itself: task views and ticket records by tools/merge_task_views.py (the one
-    rule of what a landing merges by script for them), props.json.gz, the hand layers."""
+    rule of what a landing merges by script for them), props.json.gz, the hand layers, the ADR index (tools/adr_index.py merge)."""
     import merge_task_views  # noqa: PLC0415
     try:
         import facts  # noqa: PLC0415  (the registry merges by row, its page is regenerated: FIX.800)
@@ -68,7 +68,7 @@ def scripted(path: str) -> bool:
     except ImportError:  # a test's fixture repo carries no bake/
         by_facts = False
     return (by_facts or merge_task_views.is_view(path) or merge_task_views.is_record(path)
-            or path == "data/overlays/props.json.gz"
+            or path in ("data/overlays/props.json.gz", "docs/adr/INDEX.md")
             or (path.startswith("data/overlays/") and path.endswith("_hand.json")))
 
 
