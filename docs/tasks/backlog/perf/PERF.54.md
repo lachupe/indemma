@@ -68,5 +68,8 @@ FIX.947 class): the loader's country and rock pictures carry MapLayout.world_sta
 where the committed layout has the same stamp (layout.version alone moves at every commit: 3 -> 4 on the shipped map,
 the pictures identical); the place labels' candidates read the claims seating moves and are made on the committed map
 (about 150 ms back in the frame). Facts row land.pictures, drawn check side_one_drawer_smoke (m). Gate passed.
-A/B (2 base + 2 after, named scopes' main-thread time and load time): pending a quiet slot on the test machine.
+A/B 2026-12-06 09:0x (quiet slot, headless long_frames_probe at the Dwarven Halls, main b4b6e9782 vs d1f8a787f): start's
+worst frame 1597 / 1577 -> 1309 / 1322 ms; load 25.5 / 21.5 -> 21.9 / 22.3 s (noise). In the swap frame room.dressing
+134-143 ms (features) and most of the unnamed 600-650 ms are gone; left: body_room 342, view.minimap 151 (candidates),
+view.commit 146-156, terrain.rings 123, other 180 ms.
 Next: item 2, room.dressing in steps (see <storage>/perf/freeze-rest-1205/NOTES.md); terrain.rings, view.commit.
