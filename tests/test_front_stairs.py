@@ -57,15 +57,14 @@ class Export(unittest.TestCase):
 
 
 class Recipe(unittest.TestCase):
-    def test_the_edges_run_before_the_bake_facts_which_read_their_front_stairs_and_no_land(self):
+    def test_the_edges_write_the_front_stairs_and_the_bake_facts_read_no_bake_folder(self):
         work = "/w"
         steps = recipe.inputs(MAP, work)
         titles = [title for title, _ in steps]
         edges = steps[[t.startswith("edges") for t in titles].index(True)]
         facts = steps[[t.startswith("bake facts") for t in titles].index(True)]
-        self.assertLess(steps.index(edges), steps.index(facts))
         self.assertIn("--front-stairs=%s" % recipe.front_stairs_file(work), edges[1])
-        self.assertIn("MUME_WORLD_FINE=%s" % os.path.dirname(recipe.front_stairs_file(work)), facts[1])
+        self.assertFalse(any(word.startswith(("MUME_WORLD_FINE=", "--front-stairs")) for word in facts[1]))
 
     def test_the_land_bake_is_given_the_front_stairs(self):
         argv = recipe.command("release-land", MAP, "/o", arda="/a", settle="/s", census="/c", edges="/w/edges.json.gz",
