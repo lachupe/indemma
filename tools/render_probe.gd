@@ -118,6 +118,12 @@ func run() -> void:
 		csv.flush()
 		quit(0)
 		return
+	if HeadlessWorld.argument("mode", "") == "scale_steps":
+		await scale_steps()
+		logging = false
+		csv.flush()
+		quit(0)
+		return
 	if HeadlessWorld.argument("mode", "") == "toggles":
 		await toggles()
 		ev("shader cache writes seen: %d" % cache_events)
@@ -556,16 +562,15 @@ func hold(name: String, settle_s: float, measure_s: float) -> void:
 				geo.visible = true
 		phase = name + "_back"
 		await wait(2.0)
-	# --scale=0.5: the same view at that 3D render scale (fragment cost falls with the pixels, vertex cost does not).
 	var scale: float = float(HeadlessWorld.argument("scale", "0"))
 	if scale > 0.0:
 		var was: float = root.scaling_3d_scale
-		root.scaling_3d_scale = scale
+		RenderScale.choose(root, scale)
 		phase = "%s_scale" % name
 		ev("3D render scale %.2f (was %.2f)" % [scale, was])
 		await wait(measure_s * 0.5)
 		await shot("%s_scale%s" % [name, str(scale).replace(".", "")])
-		root.scaling_3d_scale = was
+		RenderScale.choose(root, was)
 		phase = name + "_back"
 		await wait(2.0)
 
@@ -670,3 +675,53 @@ func shot(name: String) -> void:
 	if image != null:
 		image.save_png(out.path_join("shot_%s.png" % name))
 		ev("shot %s %s" % [name, str(image.get_size())])
+
+const SCALE_WALK: Array[float] = [1.0, 0.85, 0.75, 0.7, 0.5, 0.7, 0.75, 0.85, 1.0, 0.5, 1.0]
+
+func pipelines_total() -> int:
+	var total: int = 0
+	for kind: int in [RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_CANVAS,
+			RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_MESH, RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SURFACE,
+			RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW, RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SPECIALIZATION]:
+		total += RenderingServer.get_rendering_info(kind)
+	return total
+
+func frame_numbers(frames: int) -> Dictionary:
+	var lengths: PackedFloat32Array = []
+	var held: PackedFloat32Array = []
+	var gpu: PackedFloat32Array = []
+	var budget: FrameBudget = FrameBudget.shared()
+	var at: int = Time.get_ticks_usec()
+	for index: int in frames:
+		await process_frame
+		var now: int = Time.get_ticks_usec()
+		lengths.append((now - at) / 1000.0)
+		at = now
+		var last: Dictionary = budget.last_frame if budget != null else {}
+		held.append(TypedRead.int_of(last, "held_usec", -1000) / 1000.0)
+		gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(vp))
+	return {"ms": lengths, "held": held, "gpu": gpu}
+
+func scale_steps() -> void:
+	var repeats: int = int(HeadlessWorld.argument("repeats", "2"))
+	RenderScale.choose(root, 1.0)
+	await settle("scale_settle", 4.0)
+	ev("scale steps: viewport %s, method %s" % [str(root.size), RenderingServer.get_current_rendering_method()])
+	for turn: int in repeats:
+		for scale: float in SCALE_WALK:
+			var before: Dictionary = await frame_numbers(60)
+			var counted: int = pipelines_total()
+			var was: float = root.scaling_3d_scale
+			phase = "scale_%s" % str(scale)
+			RenderScale.choose(root, scale)
+			var after: Dictionary = await frame_numbers(4)
+			await wait(1.5)
+			var rose: int = pipelines_total() - counted
+			var still: Dictionary = await frame_numbers(60)
+			ev("SCALE turn=%d from=%.2f to=%.2f mode=%d base_ms=%.2f base_held=%.2f change_ms=%s change_held=%s worst_ms=%.2f worst_held=%.2f gpu_before=%.2f gpu_after=%.2f pipelines=%d" % [
+				turn, was, scale, root.scaling_3d_mode, RenderScale.median(before["ms"]), RenderScale.median(before["held"]),
+				",".join(Array(after["ms"]).map(func(each: float) -> String: return "%.1f" % each)),
+				",".join(Array(after["held"]).map(func(each: float) -> String: return "%.1f" % each)),
+				Array(after["ms"]).max(), Array(after["held"]).max(), RenderScale.median(before["gpu"]),
+				RenderScale.median(still["gpu"]), rose])
+	ev("scale steps done")

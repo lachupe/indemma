@@ -156,22 +156,6 @@ static func settle_fps(adapter: int, path: String = CFG) -> int:
 static func fps_name(fps: int) -> String:
 	return "Off" if fps <= 0 else "%d fps" % fps
 
-# --- The render scale ------------------------------------------------------------------------------------------------
-#
-# The frame-cost round (archive: perf/frame-cost-2026-10-07/RESULTS-2026-10-09.md (git tag docs-archive-2026-10-21)) found the ThinkPad's Intel iGPU frame
-# fill-bound at 1920x1080 on Mobile: 30-100 ms of GPU a frame, and half the resolution alone gave back 63 ms (median).
-# So the root viewport's 3D is drawn at a share of the window's size and scaled up (TODO P.16): FSR 1 where the
-# renderer has it (Forward+ and Mobile), bilinear under Compatibility (which has no FSR) and at 100 %, where nothing
-# is scaled. Only the root viewport's 3D: the HUD, its text and every SubViewport (the minimap's cache, the profile
-# screen's portrait, the warm-ups' views) stay at the full size, since scaling_3d is the viewport's own and a
-# SubViewport does not take its parent's. The share is the engine's own `rendering/scaling_3d/scale` in the same
-# override file as the renderer and the frame cap (CFG, [rendering] scaling_3d/scale), so the engine applies it from
-# the first frame; the mode is set by the start, since it depends on the renderer that runs. As with the frame cap,
-# a start that finds none writes the default (70 % on an integrated GPU or a CPU device, 100 % elsewhere; the user,
-# 2026-11-20, after the laptop's pictures at 1.0 and 0.7: Bree 34 -> 18 ms of GPU, storage/perf/laptop-7fps-2026-11-20.md)
-# marked as its own ([indemma] auto_render_scale), and a value chosen under Game > Render scale or written by hand
-# is left alone. `--render-scale=0.75` after `--` wins over both, for this run only (probes).
-
 ## The shares Game > Graphics… offers.
 const SCALE_CHOICES: Array[float] = [1.0, 0.85, 0.75, 0.7, 0.5]
 const SCALE_SECTION: String = "rendering"
@@ -247,22 +231,6 @@ static func scale_from(arguments: PackedStringArray) -> float:
 static func scale_for_run(arguments: PackedStringArray, path: String = CFG) -> float:
 	var flagged: float = scale_from(arguments)
 	return flagged if flagged > 0.0 else scale_in(path)
-
-## How a share `scale` is drawn under the rendering method `method`: FSR 1 below 100 % on Forward+, bilinear on Mobile
-## and Compatibility (Godot 4.7.2 has FSR on Forward+ alone: asked on Mobile it warns "FSR1 3D scaling is only
-## available when using the Forward+ renderer" and draws bilinear; the user saw it, 2026-10-09) and at 100 % or more.
-static func scale_mode(method: String, scale: float) -> Viewport.Scaling3DMode:
-	if method != "forward_plus" or scale >= 1.0:
-		return Viewport.SCALING_3D_MODE_BILINEAR
-	return Viewport.SCALING_3D_MODE_FSR
-
-## Draws `viewport`'s 3D at the share `scale`, in the mode the running renderer (or `method`) has for it.
-static func apply_scale(viewport: Viewport, scale: float, method: String = "") -> void:
-	if viewport == null:
-		return
-	viewport.scaling_3d_mode = scale_mode(method if not method.is_empty()
-		else RenderingServer.get_current_rendering_method(), scale)
-	viewport.scaling_3d_scale = scale
 
 static func scale_name(scale: float) -> String:
 	return "%d %%" % roundi(scale * 100.0)
@@ -422,19 +390,17 @@ static func normal(value: Variant) -> String:
 static func check_at_start(host: Node, settings: Variant) -> bool:
 	var choice: String = normal((settings as Dictionary).get("renderer", "auto") if settings is Dictionary else "auto")
 	host.set("renderer_choice", choice)
-	# The render scale on the command line holds for this run, whatever is saved (probes, tests).
 	var flagged: float = scale_from(OS.get_cmdline_user_args())
 	if flagged > 0.0:
-		apply_scale(host.get_viewport(), flagged)
+		RenderScale.choose(host.get_viewport(), flagged)
 	if not bool(host.get("persist_settings")) or DisplayServer.get_name() == "headless" or OS.has_feature("web"):
 		return false
 	# The frame cap: the engine took it from the file already where there was one; the adapter's default otherwise.
 	# A --max-fps on the command line wins, as it does over the file.
 	if not pinned_fps():
 		Engine.max_fps = settle_fps(RenderingServer.get_video_adapter_type())
-	# The render scale: the engine took the share from the file already; the mode follows the renderer that runs.
 	if flagged <= 0.0:
-		apply_scale(host.get_viewport(), settle_scale(RenderingServer.get_video_adapter_type()))
+		RenderScale.choose(host.get_viewport(), settle_scale(RenderingServer.get_video_adapter_type()))
 	var method: String = decide(choice)
 	if method.is_empty():
 		# The second start says that it is the second, so that the command line reads as one story.
