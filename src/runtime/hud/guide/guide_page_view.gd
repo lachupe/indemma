@@ -5,22 +5,24 @@ signal next_pressed
 signal back_pressed
 signal close_pressed
 signal dot_pressed(index: int)
-signal choice_pressed(index: int)
+signal choice_pressed(group: int, index: int)
 signal answered(join: bool)
 
 const FULL := Vector2(1920.0, 1080.0)
-const COMPACT := Vector2(960.0, 1080.0)
+const COMPACT := Vector2(720.0, 1080.0)
 const WORDMARK_SIZE: float = 28.0
 const CHAPTER_SIZE: float = 20.0
 const HEADLINE_SIZE: float = 54.0
 const HEADLINE_COMPACT: float = 40.0
 const FOOTER_SIZE: float = 30.0
-const FOOTER_COMPACT: float = 25.0
+const FOOTER_COMPACT: float = 26.0
 const BODY_SIZE: float = 28.0
 const WORDS_SIZE: float = 19.0
 const WORDS_HEADING: float = 15.0
 const SIDE: float = 120.0
 const PICTURE_ASPECT: float = 1.96
+const PICTURE_SHARE: float = 0.6
+const PICTURE_GAP: float = 32.0
 const FADE_SECONDS: float = 0.6
 const DOT: float = 5.0
 const DOT_STEP: float = 18.0
@@ -95,7 +97,7 @@ var close_button := Button.new()
 var not_now_button := Button.new()
 var join_button := Button.new()
 var dots := Dots.new()
-var setting: GuideSetting = null
+var settings: Array[GuideSetting] = []
 var _title_font := FontVariation.new()
 var _commands: bool = false
 var _question: bool = false
@@ -169,10 +171,11 @@ func show_page(model: Dictionary, fade: bool = false) -> void:
 	var texture: Texture2D = model.get("picture") as Texture2D
 	picture.texture = texture
 	picture.visible = texture != null
-	frame.visible = texture == null
 	_fill_body(model.get("body", PackedStringArray()))
+	frame.visible = texture == null or body.get_child_count() > 0
+	footer.add_theme_color_override("font_color", LogoScreen.TITLE_COLOUR if compact else LogoScreen.TEXT_COLOUR)
 	_fill_words(model.get("words", []))
-	setting = model.get("setting") as GuideSetting
+	settings.assign(model.get("settings", []))
 	_fill_setting(str(model.get("where", "")))
 	close_button.visible = bool(model.get("close", false))
 	back_button.visible = bool(model.get("back", false)) and not _question
@@ -197,16 +200,17 @@ func show_page(model: Dictionary, fade: bool = false) -> void:
 
 
 func refresh_setting() -> void:
-	if setting == null:
-		return
-	setting.refresh()
-	var at: int = 0
+	for setting: GuideSetting in settings:
+		setting.refresh()
 	for control: Node in setting_box.get_children():
-		if control is BaseButton and at < setting.choices.size():
+		if not control is BaseButton or not control.has_meta(&"choice"):
+			continue
+		var group: int = int(control.get_meta(&"group"))
+		var at: int = int(control.get_meta(&"choice"))
+		if group < settings.size() and at < settings[group].choices.size():
 			var button: BaseButton = control
-			button.set_pressed_no_signal(setting.choices[at].chosen)
-			button.disabled = not setting.choices[at].enabled
-			at += 1
+			button.set_pressed_no_signal(settings[group].choices[at].chosen)
+			button.disabled = not settings[group].choices[at].enabled
 
 
 func design() -> Vector2:
@@ -227,7 +231,10 @@ func _fill_body(lines: Variant) -> void:
 		label.text = str(line) if _commands else "·  " + str(line)
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.add_theme_color_override("font_color", LogoScreen.TEXT_COLOUR)
-		label.add_theme_font_override("font", HudStyle.monospace() if _commands else WORDS_FONT)
+		if _commands:
+			label.add_theme_font_override("font", HudStyle.monospace())
+		elif not compact:
+			label.add_theme_font_override("font", WORDS_FONT)
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		body.add_child(label)
 
@@ -263,27 +270,33 @@ func _fill_setting(where: String) -> void:
 		where_line.text = where
 		setting_box.add_child(where_line)
 		return
-	if setting == null:
-		return
-	var at: int = 0
-	for choice: GuideSetting.Choice in setting.choices:
-		var index: int = at
-		var control: BaseButton
-		if setting.form == GuideSetting.TICK:
-			var tick := CheckBox.new()
-			tick.text = choice.words
-			tick.focus_mode = Control.FOCUS_NONE
-			control = tick
-		else:
-			var button := Button.new()
-			HudStyle.window_button(button, choice.words)
-			button.toggle_mode = true
-			control = button
-		control.set_pressed_no_signal(choice.chosen)
-		control.disabled = not choice.enabled
-		control.pressed.connect(func() -> void: choice_pressed.emit(index))
-		setting_box.add_child(control)
-		at += 1
+	for group: int in range(settings.size()):
+		var setting: GuideSetting = settings[group]
+		if group > 0:
+			var gap := Control.new()
+			gap.custom_minimum_size.x = 24.0
+			setting_box.add_child(gap)
+		if setting.form != GuideSetting.TICK:
+			setting_box.add_child(HudStyle.text(setting.name_words(), HudStyle.SMALL_SIZE, &"text_dim"))
+		for at: int in range(setting.choices.size()):
+			var choice: GuideSetting.Choice = setting.choices[at]
+			var control: BaseButton
+			if setting.form == GuideSetting.TICK:
+				var tick := CheckBox.new()
+				tick.text = choice.words
+				tick.focus_mode = Control.FOCUS_NONE
+				control = tick
+			else:
+				var button := Button.new()
+				HudStyle.window_button(button, choice.words)
+				button.toggle_mode = true
+				control = button
+			control.set_meta(&"group", group)
+			control.set_meta(&"choice", at)
+			control.set_pressed_no_signal(choice.chosen)
+			control.disabled = not choice.enabled
+			control.pressed.connect(func() -> void: choice_pressed.emit(group, at))
+			setting_box.add_child(control)
 
 
 func _label(text: String, font: Font, colour: Color) -> Label:
@@ -326,11 +339,18 @@ func _layout() -> void:
 	var foot_w: float = minf(room.x - (60.0 if compact else 260.0), 1400.0)
 	var foot_rect := Rect2((room.x - foot_w) / 2.0, row_rect.position.y - 14.0 - foot_h, foot_w, foot_h)
 	footer.add_theme_font_size_override("font_size", maxi(1, roundi(foot_size * k)))
+	if compact:
+		footer.remove_theme_font_override("font")
+	else:
+		footer.add_theme_font_override("font", WORDS_FONT)
 	place.call(footer, foot_rect)
 	var top: float = 64.0 + head_h + 20.0
 	var area := Rect2(SIDE * (0.3 if compact else 1.0), top, room.x - SIDE * (0.6 if compact else 2.0), foot_rect.position.y - 18.0 - top)
 	if _question:
 		_layout_question(area, place, k)
+	elif picture.visible and body.get_child_count() > 0:
+		words.visible = false
+		_layout_picture_and_body(area, place)
 	else:
 		words.visible = false
 		var wide: float = minf(area.size.x, area.size.y * PICTURE_ASPECT)
@@ -342,6 +362,20 @@ func _layout() -> void:
 	place.call(row, row_rect)
 	place.call(dots, dots_rect)
 	dots.unit = k
+
+
+func _layout_picture_and_body(area: Rect2, place: Callable) -> void:
+	var aspect: float = float(picture.texture.get_width()) / maxf(1.0, float(picture.texture.get_height()))
+	if compact:
+		var high: float = minf(area.size.x / aspect, area.size.y * 0.5)
+		place.call(picture, Rect2(area.position.x, area.position.y, area.size.x, high))
+		place.call(frame, Rect2(area.position.x, area.position.y + high + PICTURE_GAP / 2.0, area.size.x, area.size.y - high - PICTURE_GAP / 2.0))
+		return
+	var wide: float = minf(area.size.x * PICTURE_SHARE, area.size.y * aspect)
+	var high_pic: float = wide / aspect
+	place.call(picture, Rect2(area.position.x, area.position.y + (area.size.y - high_pic) / 2.0, wide, high_pic))
+	var left: float = area.position.x + wide + PICTURE_GAP
+	place.call(frame, Rect2(left, area.position.y, area.position.x + area.size.x - left, area.size.y))
 
 
 func _layout_question(area: Rect2, place: Callable, k: float) -> void:

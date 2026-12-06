@@ -38,6 +38,20 @@ static func of(page_spec: Variant, menu: MenuRegistry) -> GuideSetting:
 	return made if not made.choices.is_empty() else null
 
 
+static func all_of(page: Dictionary, menu: MenuRegistry) -> Array[GuideSetting]:
+	var out: Array[GuideSetting] = []
+	for spec: Variant in TypedRead.arr(page, "settings"):
+		var made: GuideSetting = of(spec, menu)
+		if made != null:
+			out.append(made)
+	return out
+
+
+func name_words() -> String:
+	var parts: PackedStringArray = where.split(" › ", false)
+	return parts[parts.size() - 1] if not parts.is_empty() else ""
+
+
 static func path_words(path: String) -> String:
 	return " › ".join(path.split("/", false))
 

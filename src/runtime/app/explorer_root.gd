@@ -78,9 +78,11 @@ static func register_settings(explorer: MapExplorer) -> void:
 		func(kept: Dictionary) -> void:
 			explorer.map_path = TypedRead.text(kept, "map", "")
 			explorer.overlay_path = TypedRead.text(kept, "overlay", OverlaySchema.GAME_OVERLAY))
-	# The view mode to start in; a file from before FEAT.291 says "first_person" (CameraController.mode_in()).
 	store.section(&"view", Settings.USER, explorer.view_settings,
-		func(kept: Dictionary) -> void: explorer.start_view_mode = CameraController.mode_in(kept), PackedStringArray(["first_person"]))
+		func(kept: Dictionary) -> void:
+			explorer.start_view_mode = CameraController.mode_in(kept)
+			explorer.profiles_controller.new_character_view = CameraController.mode_in({"view_mode": TypedRead.text(kept, "new_characters", "")}),
+		PackedStringArray(["first_person"]))
 	store.section(&"guide", Settings.USER, explorer.guide.settings, explorer.guide.restore_settings)
 	store.section(&"hud", Settings.USER, func() -> Dictionary: return explorer.hud.settings(),
 		func(kept: Dictionary) -> void: explorer.hud.restore_settings(kept), PackedStringArray(["quick_actions"]))

@@ -8,7 +8,9 @@ const SLIDE_SECONDS: float = 12.0
 const WALK: StringName = &"walk"
 const SLIDES: StringName = &"slides"
 const MENU: StringName = &"menu"
-const SLIDES_SHARE: float = 0.34
+const SLIDES_SHARE: float = 0.45
+const SLIDES_LEAST: float = 0.2
+const SLIDES_GAP: float = 24.0
 const CHANGE_WORDS: String = "Change it in %s"
 
 var ctx: Contexts
@@ -26,6 +28,7 @@ var answer_question: Callable = Callable()
 var restarting: Callable = func() -> bool: return false
 var opens_by_itself: bool = DisplayServer.get_name() != "headless" and not FindsShare.scripted()
 var save: Callable = Callable()
+var beside: Control = null
 var _started: bool = false
 var _left: float = SLIDE_SECONDS
 var _paused: bool = false
@@ -180,10 +183,10 @@ func go_to(index: int) -> void:
 	show_at_page()
 
 
-func choose(index: int) -> void:
-	if view.setting == null or mode == SLIDES:
+func choose(group: int, index: int) -> void:
+	if mode == SLIDES or group < 0 or group >= view.settings.size():
 		return
-	view.setting.choose(index)
+	view.settings[group].choose(index)
 	view.refresh_setting()
 
 
@@ -248,7 +251,7 @@ func _seat(backdrop: Control, compact: bool) -> void:
 	view.compact = compact
 	if compact:
 		view.set_anchors_preset(Control.PRESET_LEFT_WIDE)
-		view.anchor_right = SLIDES_SHARE
+		view.anchor_right = slides_share()
 	else:
 		view.set_anchors_preset(Control.PRESET_FULL_RECT)
 	view.offset_left = 0.0
@@ -278,11 +281,14 @@ func show_at_page(fade: bool = false) -> void:
 		"next": mode != SLIDES,
 		"next_words": "Next ›" if at < order.size() - 1 else ("Done" if mode == MENU else "Start ›"),
 	}
-	var setting: GuideSetting = GuideSetting.of(row.get("setting"), registry)
+	var settings: Array[GuideSetting] = GuideSetting.all_of(row, registry)
 	if mode == SLIDES:
-		model["where"] = CHANGE_WORDS % setting.where if setting != null else ""
+		var places := PackedStringArray()
+		for setting: GuideSetting in settings:
+			places.append(setting.where)
+		model["where"] = CHANGE_WORDS % " and ".join(places) if not places.is_empty() else ""
 	else:
-		model["setting"] = setting
+		model["settings"] = settings
 	view.show_page(model, fade)
 
 
@@ -314,7 +320,18 @@ func _process(delta: float) -> void:
 	FrameBudget.end(&"hud.guide")
 
 
+func slides_share() -> float:
+	var ground: Control = view.get_parent() as Control
+	if beside == null or not beside.is_visible_in_tree() or ground == null or ground.size.x <= 0.0:
+		return SLIDES_SHARE
+	var room: float = beside.get_global_rect().position.x - ground.get_global_rect().position.x - SLIDES_GAP
+	return clampf(room / ground.size.x, SLIDES_LEAST, SLIDES_SHARE)
+
+
 func process_frame_work(delta: float) -> void:
+	if mode == SLIDES and not is_equal_approx(view.anchor_right, slides_share()):
+		view.anchor_right = slides_share()
+		view.offset_right = 0.0
 	if mode != SLIDES or _paused or not view.is_visible_in_tree():
 		return
 	_left -= delta

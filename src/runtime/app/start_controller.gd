@@ -145,6 +145,7 @@ func open_start(why: String = "") -> void:
 	sync_map()
 	show_link()
 	if guide != null:
+		guide.beside = screen
 		guide.at_start(ports.ui.hud.gate.veil)
 	if guide != null and guide.walking():
 		look_for_mmapper()

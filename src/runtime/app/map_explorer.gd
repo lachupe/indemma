@@ -574,7 +574,7 @@ func view_settings() -> Dictionary:
 	var kept_mode: StringName = view_mode if start_view_mode.is_empty() else start_view_mode
 	if profiles_controller.loader_view_mode != null:
 		kept_mode = StringName(TypedRead.text_of(profiles_controller.loader_view_mode))
-	return {"view_mode": String(kept_mode)}
+	return {"view_mode": String(kept_mode), "new_characters": String(profiles_controller.new_character_view)}
 
 ## Game > Mobs where they belong (RoomMobs; the user, 2026-10-09): the mobs the map and the mob database say belong in
 ## a room, standing in the rooms drawn, for testing their looks, their places and the engine. Off as shipped. They are
