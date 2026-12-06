@@ -1,4 +1,4 @@
-"""The cave shell census's classes (tools/cave_shell_census.py, FIX.655, block B1) on a made-up cave: a clean shell lands in none, and each kind of
+"""The cave shell census's classes (bake/tools/cave_shell_census.py, FIX.655, block B1) on a made-up cave: a clean shell lands in none, and each kind of
 break lands in its own class. Rules of the classifier, not the map's numbers.
 
     python3 -m pytest tests/test_cave_shell_census.py
@@ -11,10 +11,9 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-sys.path.insert(0, os.path.join(ROOT, "tools"))
 from bake.cave_shell import mesh, rooms as R  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
-import cave_shell_census as C  # noqa: E402
+from bake.tools import cave_shell_census as C  # noqa: E402
 
 
 def room(k, x, y, owner="natural"):

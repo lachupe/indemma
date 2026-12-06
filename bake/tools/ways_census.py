@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # ticket: FEAT.272
 """S1 of FEAT.272 (ways up and down): a census of every way up or down, one row per pair of ends, from the bake's own records.
-Read-only: it writes only OUT. A script, not a reading run (FEAT.272 "S1 Census"); built on tools/vertical_ways_census.py (block B10),
+Read-only: it writes only OUT. A script, not a reading run (FEAT.272 "S1 Census"); built on bake/tools/vertical_ways_census.py (block B10),
 whose footprint classes it joins per end, never measured twice.
 
 Columns (FEAT.272's list), per vertical edge of edges.json.gz:
@@ -29,12 +29,12 @@ Columns (FEAT.272's list), per vertical edge of edges.json.gz:
   model                         installed model pieces for the kind (data/props/imported_pieces.json, by name), "-" none: S6's input
   bridge                        an end whose room name says bridge (FEAT.272: a way down from a bridge; the user 2026-11-30: a ladder
                                 beside the deck at the end nearer the room below)
-  footprint                     the B10 classes (tools/vertical_ways_census.py) of either end: opening_off_plate, arrow_buried,
+  footprint                     the B10 classes (bake/tools/vertical_ways_census.py) of either end: opening_off_plate, arrow_buried,
                                 piece_into_neighbour; Caves owns their fixes (B10a FIX.606, B10b)
 
 Who reads the ways today (bake/side_facts.py, bake/trail_rooms.py, bake/surface_paint.py) is a code fact; summary.txt lists it by grep.
 
-    python3 tools/ways_census.py [--world=DIR] [--out=DIR] [--no-footprint]
+    python3 -m bake.tools.ways_census [--world=DIR] [--out=DIR] [--no-footprint]
 
 Writes OUT/ways.tsv (one row per pair), OUT/summary.json (the counts and cross tables) and OUT/summary.txt. OUT defaults to
 SCRATCH/ways_census (tools/machine.sh). The findings go to indemma-knowledge (FEAT.272), not the rows.
@@ -51,13 +51,12 @@ import subprocess
 import sys
 import time
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake.paths import ROOT  # noqa: E402
+from bake.paths import ROOT
 
 SOURCES = {"hand": "hand", "words": "words", "flag": "climb", "terrain": "terrain", "door": "door"}
 AGE = re.compile(r"\b(ancient|age-old|very old|old|older|ruin(?:ed|s)?|crumbl\w+|decay\w*|derelict|abandoned|weathered|worn|"
                  r"new|newly|fresh(?:ly)?|recent(?:ly)?)\b", re.I)
-from bake.grid import LEVEL_HEIGHT as STOREY  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT: a frame row's storey over its floor)
+from bake.grid import LEVEL_HEIGHT as STOREY
 BRIDGE = re.compile(r"\bbridge\b", re.I)
 # the kind's installed pieces, by words in their names (S6 starts from these: reuse first)
 MODEL_WORDS = {"ladder": ("ladder",), "rope_ladder": ("ladder",), "trapdoor": ("trapdoor", "hatch"), "rope": ("rope_ladder",),
@@ -120,7 +119,7 @@ def census(world_dir, footprint=True, say=None):
     ways = collections.Counter(e[s] for e in vertical for s in "ab" if e.get(s))
     marks = collections.defaultdict(set)
     if footprint:
-        import vertical_ways_census as V
+        from bake.tools import vertical_ways_census as V
         for r in V.census(world_dir, say=say)["rows"]:
             marks[r["room"]].add(r["class"])
     rows = []
@@ -223,7 +222,6 @@ def main(argv=None):
     ap.add_argument("--out", default="")
     ap.add_argument("--no-footprint", action="store_true", help="leave out the B10 classes (about 60 s)")
     args = ap.parse_args(argv)
-    sys.path.insert(0, os.path.join(ROOT, "tools"))
     started = time.time()
     rows = census(args.world, not args.no_footprint)
     out = args.out or os.path.join(scratch(), "ways_census")

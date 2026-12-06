@@ -793,5 +793,9 @@
  "tools/pandora_survey.py": "bake/tools/pandora_survey.py",
  "tools/two_surfaces_census.py": "bake/tools/two_surfaces_census.py",
  "tools/materials_census.py": "bake/tools/materials_census.py",
- "bake/compare.py": "bake/tools/compare.py"
+ "bake/compare.py": "bake/tools/compare.py",
+ "tools/cave_shell_census.py": "bake/tools/cave_shell_census.py",
+ "tools/cave_owner_census.py": "bake/tools/cave_owner_census.py",
+ "tools/vertical_ways_census.py": "bake/tools/vertical_ways_census.py",
+ "tools/ways_census.py": "bake/tools/ways_census.py"
 }

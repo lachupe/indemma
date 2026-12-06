@@ -15,7 +15,7 @@ recomputes no spot):
 
 Reads the world's own files (ways.json.gz, edges.json.gz, cave_shell.bin) and the map. Writes nothing.
 
-    python3 tools/vertical_ways_census.py [--world=DIR] [--room=ID ...] [--json]
+    python3 -m bake.tools.vertical_ways_census [--world=DIR] [--room=ID ...] [--json]
 
 The census is the gate (FIX.795 step 7): the three classes' room counts and the rooms whose plate holds the opening nowhere are held against
 the ceilings in tests/way_plate_ratchet.json ("most": opening_off_plate, arrow_buried, piece_into_neighbour, plate_nowhere), which only fall
@@ -33,14 +33,13 @@ import time
 
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake.paths import ROOT  # noqa: E402
+from bake.paths import ROOT
 
 CLASSES = ("opening_off_plate", "arrow_buried", "piece_into_neighbour")
 
-from bake import way_records  # noqa: E402
+from bake import way_records
 
-from bake.grid import CELL_UNITS as GRID  # noqa: E402
+from bake.grid import CELL_UNITS as GRID
 
 # --- the census's own measures ----------------------------------------------------------------------------------------------------------
 ARROW_UP = 0.35          # units over the floor a way's arrow stands (map_room_view.gd: the point + Vector3.UP * 0.35)
@@ -89,8 +88,8 @@ class Rects:
 
 def tops_over(view, x, z, floor):
     """The highest top of the shell's ground (floor and rock cap faces, facing up) over plan point (x east, z south) below floor + CAP_OVER, or
-    None where no such face covers it. (tools/cave_shell_census.py's reading of the file's tiles.)"""
-    import cave_shell_census as C
+    None where no such face covers it. (bake/tools/cave_shell_census.py's reading of the file's tiles.)"""
+    from bake.tools import cave_shell_census as C
     best = None
     px, pz = np.array([x]), np.array([z])
     for b in (C.FLOOR, C.RIM_CAP):
@@ -121,8 +120,7 @@ def holds(outer, inner):
 
 def census(world_dir, rooms=None, say=None):
     """{"counts": {class: rooms}, "rows": [...], "ends": n, "shell_ends": n, "plated_ends": n} over every vertical way end the records hold."""
-    sys.path.insert(0, os.path.join(ROOT, "tools"))
-    import cave_shell_census as C
+    from bake.tools import cave_shell_census as C
     from bake.cave_shell import rooms as R
     doc = way_records.read(way_records.path_in(world_dir))
     w = Rects(world_dir)

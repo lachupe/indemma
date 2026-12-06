@@ -1111,7 +1111,7 @@
     "tests/test_way_supports.py",
     "tests/way_openings_smoke.gd"
    ],
-   "drawn_check": "tools/vertical_ways_census.py (reads the records; the gate: ceilings in tests/way_plate_ratchet.json, tests/test_vertical_ways_census.py)",
+   "drawn_check": "bake/tools/vertical_ways_census.py (reads the records; the gate: ceilings in tests/way_plate_ratchet.json, tests/test_vertical_ways_census.py)",
    "ticket": "FIX.795: steps 1-2 here (the rules once, in WayRules, run by bake_ways.gd; game and Python read the records); step 3 the branch \"side passage\" (WayRules.side_passage(), GroundWays.passage(); the shell opens the record's passage); step 4 supports (WayRules.lean(), GroundWays.deck_ladder(), ADR 0228; the shell's seat keeps a climbed way against its rock, bake/cave_shell/ways.py lean_back()); step 5 a way down whose plate cannot hold its opening takes WayRules.small_kind() (`small_kind`; a way with a door the trapdoor with its leaf in any room, a natural hole only without a door), else a bake error naming the room (bake_ways.gd, tests/way_plate_ratchet.json); step 6 open",
    "state": "settled"
   },
@@ -1591,7 +1591,7 @@
     "tests/test_plate_holds_opening.py",
     "tests/way_openings_smoke.gd"
    ],
-   "drawn_check": "tools/vertical_ways_census.py (holds_nowhere: the plated ways whose plate holds no opening, read from the records)",
+   "drawn_check": "bake/tools/vertical_ways_census.py (holds_nowhere: the plated ways whose plate holds no opening, read from the records)",
    "ticket": "FIX.731: the small kind's reach is WayRules.small_plate_reach() (the one owner of way sizes), handed to the planes stage in the settle input (bake_facts.gd way_down_reach)",
    "state": "settled"
   },
@@ -5067,7 +5067,7 @@
    "readers": [
     "bake/cave_shell/outline.py",
     "bake/cave_shell/step.py",
-    "tools/cave_shell_census.py"
+    "bake/tools/cave_shell_census.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -5100,7 +5100,7 @@
     "bake/cave_shell/field.py",
     "bake/cave_shell/mesh.py",
     "bake/cave_shell/step.py",
-    "tools/vertical_ways_census.py"
+    "bake/tools/vertical_ways_census.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -5119,7 +5119,7 @@
    "guards": [
     "tests/test_cave_shell_ways.py"
    ],
-   "drawn_check": "tools/vertical_ways_census.py arrow_buried over the baked world (tests/way_plate_ratchet.json): no way's arrow under the shell's ground, rim or cap",
+   "drawn_check": "bake/tools/vertical_ways_census.py arrow_buried over the baked world (tests/way_plate_ratchet.json): no way's arrow under the shell's ground, rim or cap",
    "ticket": "FIX.931 slice 6",
    "state": "settled"
   },
@@ -5570,7 +5570,7 @@
    "bake/verify.py",
    "tools/arrow_census.py",
    "tools/blender/tripo_quadruped_retarget.py",
-   "tools/cave_shell_census.py",
+   "bake/tools/cave_shell_census.py",
    "tools/entrance_report.py",
    "tools/pandora_spaces.py",
    "tools/pandora_spaces_show.py",

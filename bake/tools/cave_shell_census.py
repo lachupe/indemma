@@ -47,7 +47,7 @@ It reads the world's own files, as the bake and the game do: cave_shell.bin thro
 packing.unpack_tile() (the reader tests/test_cave_shell.py's ShellFile test uses), and the rooms, rectangles and exits of each frame
 through bake/cave_shell/rooms.load() from the same edge table. Writes nothing.
 
-    python3 tools/cave_shell_census.py [--world=DIR] [--frame=NAME ...] [--room=ID ...] [--json]
+    python3 -m bake.tools.cave_shell_census [--world=DIR] [--frame=NAME ...] [--room=ID ...] [--json]
 
 The map-wide counts are report-only bands in data/count_bands.json (cave_shell_no_hollow, ...): a line each, never a failure.
 """
@@ -61,10 +61,9 @@ import time
 
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake.paths import ROOT  # noqa: E402
-from bake.cave_shell import checks, mesh, packing, rooms as R  # noqa: E402
-from bake.cave_shell.field import STUB_PAST, inward, kit_closes, opening_rows, openings, way_end  # noqa: E402
+from bake.paths import ROOT
+from bake.cave_shell import checks, mesh, packing, rooms as R
+from bake.cave_shell.field import STUB_PAST, inward, kit_closes, opening_rows, openings, way_end
 
 CLASSES = ("no_hollow", "open_edge", "in_built", "way_uncut", "cut_end_gap", "rim_step", "stray_shard", "lid_hole", "exit_uncut",
            "water_tunnel", "over_jamb")

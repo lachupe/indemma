@@ -40,7 +40,7 @@ Word lists: the owner rule's own (bake/cave_shell/rooms.py CAVE_WORDS, BUILDER_W
 --what-if: gone with the cave-words rule (FIX.816); the flag is kept for old command lines and counts nothing.
 Passage and Tunnel rooms: frame_rooms() again with owner_of() given `in_cave_place` for every room.
 
-    python3 tools/cave_owner_census.py [--frame=NAME ...] [--room=ID ...] [--what-if] [--json]
+    python3 -m bake.tools.cave_owner_census [--frame=NAME ...] [--room=ID ...] [--what-if] [--json]
 """
 from __future__ import annotations
 
@@ -52,11 +52,8 @@ import os
 import sys
 import time
 
-TOOLS = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.dirname(TOOLS))   # the project, for the package bake
-sys.path.insert(0, TOOLS)
-from bake.paths import ROOT  # noqa: E402
-from bake.cave_shell import rooms as R  # noqa: E402
+from bake.paths import ROOT
+from bake.cave_shell import rooms as R
 
 CLASSES = ("ruined_gaps_void", "ruined_way_gaps", "double_wall", "cave_worded_built", "builder_worded_built", "cave_words_rock",
            "indoors_cave_named", "windowed_underground", "land_shell_disagree")
@@ -218,7 +215,7 @@ def sides_into_void(rooms, room, walls, ways, view, gives_way=lambda at: True, c
     through it or more do (line_void(); `gives_way`: rooms.surround_gives_way(); `view`: a storey of cave_shell.bin, None where the shell drew
     none; `closed`: planned(); `shaft`: whether a plan point (cells) lies over an open shaft). `ways`: {side: {kind}} (way_kinds(); a set of
     sides: level ways): a side with only level ways is the doorway's, not checked; one with a sloped, hidden or far way is, its kind "way"."""
-    from cave_shell_census import SEEN, sight
+    from bake.tools.cave_shell_census import SEEN, sight
     if not isinstance(ways, dict):
         ways = {s: {"level"} for s in ways}
     out = {}
@@ -251,7 +248,7 @@ def double_sides(rooms, room, walls, ways, view, ruined, gives_way=lambda at: Tr
     """The kit sides (no way) of a built room where a face of the shell's rock stands right behind (DOUBLE_REACH) a wall that already closes:
     a whole kit's wall, or a side where the surround keeps its rock (a second rock face). The shell's face is the shipped file's front (one
     level line at the middle eye) or the plan's closing face (planned()). VOID_SHARE of the points or more."""
-    from cave_shell_census import SEEN, sight
+    from bake.tools.cave_shell_census import SEEN, sight
     out = []
     for i, side in enumerate(SIDES):
         if i >= len(walls) or walls[i] != "k" or ways.get(side):
@@ -288,7 +285,7 @@ def census(frames=None, edges_path=None, map_path=None, what_if=False, say=None)
     """{"frames", "rooms", "counts", "kits", "rows", "apart", "gaps", "what_if"} over every shell place (or `frames`)."""
     from bake.cave_shell import step
     from bake import frame_land, side_kits
-    from cave_shell_census import ShellFile
+    from bake.tools.cave_shell_census import ShellFile
     edges_path = edges_path or os.path.join(ROOT, "data", "world", "edges.json.gz")
     table, names = R.sources(edges_path, map_path or R.default_map())
     with open(os.path.join(ROOT, "data", "cave_shell_pilot.json")) as handle:
