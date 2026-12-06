@@ -3913,7 +3913,7 @@
     "tests/moved_room_no_trace_smoke.gd",
     "tests/rules_build_smoke.gd"
    ],
-   "drawn_check": "tests/local_spaces_smoke.gd (every closed building the window stands in Bree's street is on a hole of its frame; every hole of every frame is a cell a room drawn in another frame left)",
+   "drawn_check": "tests/layout_rules.gd stray_holes(), held by tests/map_smoke.gd after every bake (every hole of every frame is a cell a room drawn in another frame left); tests/local_spaces_smoke.gd, nightly (every closed building the window stands in Bree's street is on a hole of its frame)",
    "ticket": "FIX.565 (ADR 0187 extended from the world to every frame)",
    "state": "settled"
   },

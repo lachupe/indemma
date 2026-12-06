@@ -1,4 +1,4 @@
-# tier: map
+# tier: nightly
 extends "res://tests/test_support.gd"
 
 # The proof of R.4's landing 4 (docs/current/map-knowledge.md, "The found layer"): a load that reads the spaces from the shipped
