@@ -6,6 +6,32 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-06 — Two map tests (discovery, ground_build) hand finish_load the landmark registry again; FIX.968 lists six further map-tier reds.
+
+## 2026-12-06 — A main test result is now filed under the commit it tested, not under whatever main is when the run ends.
+
+## 2026-12-06 — A release is built once for all three platforms: the game's packs are made once and each platform adds only its program files.
+
+## 2026-12-06 — Planned for v0.2.0: the launcher updates itself first, then installs the rest with its new code.
+
+## 2026-12-06 — v0.1.0 is a full release for Linux, Windows and now macOS.
+
+## 2026-12-06 — The update build makes one launcher for both platforms again.
+
+## 2026-12-06 — Release builds no longer stop on the world files the game stopped shipping on 12-05.
+
+## 2026-12-06 — A small fix can now be released the same day: a quick-fix release skips the two-hour map test, and an update is built with one command.
+
+## 2026-12-06 — The start window has Exit; before you enter the game its corner holds only the sound buttons, and they and Details respond.
+
+## 2026-12-06 — Alt+T opens a tell with a box for the name and one for the words; Alt+R fills in whoever told you last, with a list of the others to pick from.
+
+## 2026-12-06 — Offline play can go online from Game › Play online (also a click on the link mark); the guide's door, tell and palette pages say what the game really does.
+
+## 2026-12-06 — Ambient sounds no longer blare: mountains, snow and dark forest were up to 20 dB louder than the rest; every bed now plays at one loudness.
+
+## 2026-12-06 — F11 opens a small prompt to report a bug to the Indemma project; the guide and the Log say so.
+
 ## 2026-12-06 — Indemma now has a macOS build for Intel and Apple Silicon Macs, for testers: it is unsigned, so the first time open it from System Settings > Privacy & Security > Open Anyway.
 
 ## 2026-12-06 — Room sounds no longer pass through floors, rivers sound as one steady sound along their rooms, one distance curve sets loudness and dullness, and effects and notifications can be switched off
@@ -271,29 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-04 — A keeper with no free spot in view no longer stands in a doorway.
 
 ## 2026-12-04 — Landing refuses a verified world the store does not record yet, and a text landing no longer pays the fact-registry check.
-
-## 2026-12-04 — Landing tools: an unverified fresh world is refused, the fact registry is checked after each merge (FIX.900)
-
-## 2026-12-04 — the side stage's hand lines answer in the bake's one hand receipt book (hand_receipts.json), not a second record
-
-## 2026-12-04 — Every exit of the map keeps its way open and checked, and a doorway frame no longer stands alone where nothing walls its side.
-
-## 2026-12-04 — A hand spec's check no longer fails on a hand place already on the known lost list; it names it as known
-
-## 2026-12-04 — A side facing a cell a room moved out of is laid on that cell's land when its own pieces cannot stand, in the bake as in trials.
-
-## 2026-12-04 — Hobbiton's small holes and Combe's quarter-cell rooms keep their whole flat floor beside their neighbours
-
-## 2026-12-04 — Cave mouths up out of a river are counted by the seat census and entrance report, and a torn bank pocket is the rock at the water, not an unlaid way.
-
-## 2026-12-04 — A building whose main door has a hand-made model no longer splits off its plain second door as a second building.
-
-## 2026-12-04 — A house drawn inside a field or square keeps its whole floor; a building's storeys on one plot no longer split it between them.
-
-## 2026-12-04 — The shader warm-up's log line now says how its time splits between building and waiting.
-
-## 2026-12-04 — A map load that fails no longer keeps online Play waiting, and the room cache no longer drops every room after the game was once pushed into swap.
-
-## 2026-12-04 — A start whose shaders are proven ready builds the world at once; online Play waits, saying how far, until the world can run; the room cache's memory share now covers the whole game.
-
-## 2026-12-04 — The start-up log and its last line now say how much memory the game holds, and warn when it is over half the machine's RAM.

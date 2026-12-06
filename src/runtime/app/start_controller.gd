@@ -67,11 +67,12 @@ func setup() -> void:
 	_wired = true
 	ports.ui.hud.gate.attach(ports.ui.hud)
 	screen = StartScreen.new()
-	ports.ui.hud.add_popup(screen, true)
+	ports.ui.hud.add_popup(screen)
 	screen.log_in_pressed.connect(log_in)
 	screen.offline_pressed.connect(play_offline)
 	screen.try_again_pressed.connect(look_for_mmapper)
 	screen.cancel_pressed.connect(cancel)
+	screen.exit_pressed.connect(func() -> void: ports.ui.hud.menu.registry.run(&"game.quit"))
 	screen.link_chosen.connect(choose_link)
 	# The login window and the character select wait behind it while the choices stand.
 	screen.visibility_changed.connect(session_controller.update_account_hold)
@@ -79,7 +80,7 @@ func setup() -> void:
 	screen.visibility_changed.connect(hide_link_line)
 	# Play offline's list of the stored profiles (step 4).
 	offline_screen = OfflineScreen.new()
-	ports.ui.hud.add_popup(offline_screen, true)
+	ports.ui.hud.add_popup(offline_screen)
 	WindowPlace.lift(offline_screen, MapGate.CHARACTER_LIFT)
 	offline_screen.play_profile.connect(play_profile_offline)
 	offline_screen.new_profile_pressed.connect(new_profile_offline)
@@ -293,8 +294,16 @@ func back_from_offline() -> void:
 
 ## The one state behind the map's drawing (MapGate.set_in_game()). Online and not yet in, the transcript may stand (MapGate.LOGIN_TRANSCRIPT).
 func set_in_game(on: bool) -> void:
+	var entering: bool = on and not in_game
 	in_game = on
 	sync_map()
+	if entering and session_controller != null and session_controller.console != null:
+		session_controller.console.write_notice(BUG_KEY_LINE)
+		if phase == "offline":
+			session_controller.console.write_notice(ONLINE_LINE)
+
+const BUG_KEY_LINE: String = "F11 reports a bug: say what went wrong and press Enter; it goes to the Indemma project with this room."
+const ONLINE_LINE: String = "You are offline. Game › Play online, or a click on the link mark at the top, connects to MUME through MMapper."
 
 ## Tells the HUD the state: online and not yet in (connecting, or logged in at MUME's login or account menu), the transcript stands.
 func sync_map() -> void:
@@ -316,7 +325,7 @@ func connecting_words() -> String:
 
 ## The link's state. While connecting, a link that failed brings the choices back with the reason. After logging in
 ## (phase "in"), the link closing -- MMapper gone, or the player dropping it -- brings the start window back (the
-## user's decision 4). A link opened by hand (Game > MMapper link) after Play offline counts as logged in.
+## user's decision 4). A link opened by hand (Game > Play online) after Play offline counts as logged in.
 func on_link_state(state: String) -> void:
 	if state == "connecting" and phase == "offline":
 		phase = "in"

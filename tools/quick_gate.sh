@@ -120,12 +120,13 @@ gate_jobs() {
 if (( record_main )); then
   [[ -z "$(git status --porcelain --untracked-files=no)" ]] || { echo "quick_gate: --record-main needs a clean tree" >&2; exit 5; }
   [[ "$(git rev-parse HEAD)" == "$(git rev-parse origin/main)" ]] || { echo "quick_gate: --record-main runs at origin/main; HEAD is $(git rev-parse --short HEAD), origin/main $(git rev-parse --short origin/main)" >&2; exit 5; }
+  tested="$(git rev-parse HEAD)"
   tests/run_all.sh --tier=map --jobs="$(gate_jobs)" "--out=$out/main-map" ${map:+"$map"} --no-cache > "$out/main-map.log" 2>&1
   code=$?
   (( code == 75 )) && { echo "quick_gate: NO SLOT (not a failure; run it again)"; exit 75; }
   [[ -s "$out/main-map/results.txt" ]] || { echo "quick_gate: FAILED: the map tier left no results; $out/main-map.log" >&2; exit 1; }
   grep -qE ' (NOSLOT|75)( |$)' "$out/main-map/results.txt" && { echo "quick_gate: NO SLOT for some tests: not stored; run it again" >&2; exit 75; }
-  echo "quick_gate: main $(git rev-parse --short HEAD) map tier: $(python3 tools/gate_results.py main-put "$out/main-map/results.txt" | tail -n 1)"
+  echo "quick_gate: main ${tested:0:10} map tier: $(python3 tools/gate_results.py main-put "$out/main-map/results.txt" "--sha=$tested" | tail -n 1)"
   python3 tools/gate_json.py get "$out/main-map/summary.json" line | sed 's/^/quick_gate: /'
   exit 0
 fi

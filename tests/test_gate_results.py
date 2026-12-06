@@ -19,6 +19,15 @@ def git(repo, *args):
     return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=True).stdout.strip()
 
 
+class MainPutNamesTheTestedCommit(unittest.TestCase):
+    def test_main_put_without_the_tested_commit_is_refused(self):
+        with tempfile.NamedTemporaryFile("w", suffix=".txt") as results:
+            done = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "gate_results.py"), "main-put", results.name],
+                                  capture_output=True, text=True)
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn("--sha", done.stderr)
+
+
 class MainResult(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

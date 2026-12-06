@@ -191,7 +191,7 @@
       "id": "choose_your_look",
       "chapter": "yours",
       "headline": "Inks for the windows",
-      "footer": "A palette for every window and the HUD. It changes this very page as you pick.",
+      "footer": "A palette for every window and the HUD. It changes this very page as you pick. Two today; the three in the picture come in a later update.",
       "picture": "res://assets/guide/choose_your_look.webp",
       "settings": [
         {
@@ -203,7 +203,7 @@
       "id": "doors",
       "chapter": "good_to_know",
       "headline": "A shut door is in brackets",
-      "footer": "[north] is shut. Ctrl with a keypad direction opens the door that way by its name; open on the command line does the same.",
+      "footer": "[north] is shut. Type open with the door's word and its way, open gate north, or hold Ctrl and press the keypad's direction: the client puts in the word the map knows. Ctrl+Shift closes.",
       "picture": "res://assets/guide/doors.webp"
     },
     {
@@ -238,7 +238,7 @@
       "id": "quick_words",
       "chapter": "good_to_know",
       "headline": "Tell, reply, and your own aliases",
-      "footer": "G tells your group, Alt+R replies, Alt+T tells. #alias, #var and #bind make your own. Hold Alt to see every control's key.",
+      "footer": "G tells your group, Alt+R replies, Alt+T tells: a small field opens just over the command line, type and press Enter. #alias, #var and #bind make your own. Hold Alt to see every control's key. F11 reports a bug: say what went wrong, and it goes to the Indemma project.",
       "picture": "res://assets/guide/quick_words.webp"
     },
     {
