@@ -53,10 +53,10 @@ class ReleaseDryRun(unittest.TestCase):
                              people=recipe.people_file(work), front_stairs=recipe.front_stairs_file(work))
         self.assertEqual(after(self.steps[5], "python3"), one)
         # data/world keeps its release (FEAT.163): stage 2 keeps its snapshots too, both stages' runs in the keep folder
-        two = recipe.command("release-world", MAP, "", arda=arda, settle=settle, census=census, edges=work + "/edges_land.json.gz", resume=work + "/surface",
+        two = recipe.command("release-world", MAP, "", arda=arda, settle=settle, census=census, edges=work + "/edges.json.gz", resume=work + "/surface",
                              ledges=work + "/ledges.json", snapshot_run=work + "/runs/<stage 1's run>", snapshots=True,
                              ways=work + "/ways.json.gz", people=recipe.people_file(work),
-                             front_stairs=recipe.front_stairs_file(work))
+                             front_stairs=recipe.front_stairs_file(work), edge_land=work + "/edges_land.json.gz")
         self.assertEqual(after(self.steps[7], "python3"), two)
         self.assertEqual(self.steps[7][:2], ["env", "MUME_BAKE_RUNS=" + work + "/runs"])
 

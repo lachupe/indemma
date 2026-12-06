@@ -243,7 +243,7 @@ def main(argv=None):
             shutil.rmtree(folder, ignore_errors=True)
 
 
-def bake(argv, made):
+def argument_parser():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--map", default=default_map(), help="the MMapper XML map (default: map.conf's)")
     parser.add_argument("--arda", default=None, help="folder with arda-dem/ and me-gis/ (default: store_paths.arda(), the store checkout's)")
@@ -319,6 +319,11 @@ def bake(argv, made):
     parser.add_argument("--force", action="store_true", help="--from-stage: run even when an input the snapshot was made from has changed (bake/manifest.py)")
     parser.add_argument("--status", nargs="?", const=os.path.join(PROJECT, "data", "world"), default=None, metavar="DIR",
                         help="only say whether DIR's bake (default data/world) is fresh (bake/stale.py; --map holds the map too). Exit 0 fresh, 1 stale")
+    return parser
+
+
+def bake(argv, made):
+    parser = argument_parser()
     args = parser.parse_args(argv)
     args.front_stairs = args.front_stairs or os.path.join(os.path.dirname(os.path.abspath(args.edges)), "front_stairs.json")
     if args.status:
