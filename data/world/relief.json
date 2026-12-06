@@ -7,8 +7,8 @@
 "about": "The relief reading (docs/relief-reading.md) of an area that is no draft: the bake stands the area's rooms by it where bake.json says so (facts.areas.<area>.prior = \"relief\"). Made by the tool, never edited by hand.",
 "inputs": {
  "map": {
-  "file": "nazgum-faine-2026-11-25-541dc62a.xml",
-  "sha1": "a338b2e7e30dafe8a3552b60983dfc7dc77b2460"
+  "file": "map",
+  "sha1": "9f71b21f4b0f3fcc2255788fa18dacdc453e2092"
  },
  "match": {
   "sha1": "7b43ce8190233f6842dfbceb7d93c82e43a3a318"
