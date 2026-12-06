@@ -240,7 +240,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
   have (every mark looked gone there); `ps -o comm=` names the full path on a Mac. Both are now one `ps` read for every
   Unix (`LauncherInstaller.process_named`), the name compared by its file part.
 - The launcher prints each step it enters (`launcher: step READY`), so a headless run can be followed.
-- Checked on GitHub's macOS runner (FEAT.426's runs): the app starts headless natively and under Rosetta 2 and reads
-  the real signed v0.0.1 manifest (refused: no engine for macos.universal, as expected); the release check installs a
-  test release over http on 127.0.0.1, hands over, fetches nothing the second time, fetches one changed pack, and the
-  installed game starts. Not checked: a real Mac (window, Metal, keyboard).
+- Checked on GitHub's macOS runner: the app starts headless natively and under Rosetta 2 and reads the real signed
+  v0.0.1 manifest (refused: no engine for macos.universal, as expected; run 47651663741). The install/update check on
+  the runner (tools/release/macapp/release_check.sh) was still running at hand-over (run 47655250712). Not checked: a
+  real Mac (window, Metal, keyboard).
