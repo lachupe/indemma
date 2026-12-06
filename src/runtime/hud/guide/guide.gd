@@ -30,6 +30,7 @@ var _started: bool = false
 var _left: float = SLIDE_SECONDS
 var _paused: bool = false
 var _menu_ground: LogoScreen = null
+var _backdrop: LogoScreen = null
 var _textures: Dictionary[String, Texture2D] = {}
 
 
@@ -77,6 +78,7 @@ func restore_settings(kept: Dictionary) -> void:
 func at_start(backdrop: LogoScreen) -> void:
 	if not opens_by_itself or bool(restarting.call()):
 		return
+	_backdrop = backdrop
 	if _started:
 		if mode == &"":
 			show_slides(backdrop)
@@ -139,6 +141,8 @@ func close() -> void:
 		mode = &""
 		if view.get_parent() != null:
 			view.get_parent().remove_child(view)
+		if _backdrop != null and walked:
+			show_slides(_backdrop)
 
 
 func next() -> void:
