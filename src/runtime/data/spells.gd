@@ -4,8 +4,6 @@ extends RefCounted
 const TABLE: JSON = preload("res://data/spells/spells.json")
 const NEUTRAL: String = "neutral"
 
-static var _by_word: Dictionary[String, String] = {}
-
 static func rows() -> Dictionary:
 	return TypedRead.dict(TypedRead.dict_of(TABLE.data), "spells")
 
@@ -16,13 +14,14 @@ static func names() -> PackedStringArray:
 	return found
 
 static func named(word: String) -> String:
-	if _by_word.is_empty():
-		var table: Dictionary = rows()
-		for spell: Variant in table.keys():
-			_by_word[str(spell)] = str(spell)
-			for alias: String in TypedRead.strings(TypedRead.dict(table, spell), "aliases"):
-				_by_word[alias] = str(spell)
-	return _by_word.get(word.strip_edges().to_lower(), "")
+	var wanted: String = word.strip_edges().to_lower()
+	var table: Dictionary = rows()
+	if table.has(wanted):
+		return wanted
+	for spell: Variant in table.keys():
+		if wanted in TypedRead.strings(TypedRead.dict(table, spell), "aliases"):
+			return str(spell)
+	return ""
 
 static func row(word: String) -> Dictionary:
 	return TypedRead.dict(rows(), named(word))

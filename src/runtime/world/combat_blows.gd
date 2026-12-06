@@ -263,7 +263,7 @@ static func call_lightning(dir: CombatDirector, struck: EntityView) -> bool:
 	return dir.lighting.strike_at(struck.global_position)
 
 static func now_seconds(dir: CombatDirector) -> float:
-	return Time.get_ticks_msec() / 1000.0
+	return dir.clock.call()
 
 ## When a blow between `attacker` and `defender` may start: now, unless the attacker is still busy in an
 ## earlier blow, either side of it, or the defender is still swinging one of its own -- then once that one
@@ -521,7 +521,7 @@ static func release(dir: CombatDirector, view: EntityView, spell: String = "", w
 	if view == null and who.is_empty():
 		return
 	var key: Variant = view.get_instance_id() if view != null else who
-	var now: float = Time.get_ticks_msec() / 1000.0
+	var now: float = now_seconds(dir)
 	if view != null:
 		dir._casts.erase(key)
 		view.set_casting(false)
@@ -600,7 +600,7 @@ static func say(dir: CombatDirector, view: EntityView, words: String, colour: Co
 	if view == null or words.is_empty() or not dir.is_inside_tree():
 		return
 	var key: int = view.get_instance_id()
-	var now: float = Time.get_ticks_msec() / 1000.0
+	var now: float = now_seconds(dir)
 	var stack: int = 0
 	if dir._stacks.has(key) and now - float(dir._stacks[key][1]) < STACK_WINDOW:
 		stack = int(dir._stacks[key][0]) + 1

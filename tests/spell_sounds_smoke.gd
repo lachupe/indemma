@@ -117,10 +117,12 @@ func pairing_checks() -> void:
 	director.prune_rings()
 	parent.add_child(man)
 	feed.receive("MMapper.Combat.Event", cast_event("started", "a tall man"))
-	director._casts[man.get_instance_id()][1] = 0.0
 	feed.receive("MMapper.Combat.Event", cast_event("started", "a grey ghost"))
-	director._casts["a grey ghost"][1] = 0.0
+	var real: Callable = director.clock
+	var later: float = CombatBlows.now_seconds(director) + CastRing.CAST_TIMEOUT + 1.0
+	director.clock = func() -> float: return later
 	director.process_frame_work(0.0)
+	director.clock = real
 	feed.receive("MMapper.Combat.Event", cast_event("started", "a tall man"))
 	director.forget()
 	var gathers: int = phases_of(heard).count("cast/gather:gather")

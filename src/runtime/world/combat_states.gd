@@ -62,7 +62,7 @@ static func on_flee(dir: CombatDirector, event: Dictionary) -> void:
 static func hurry(dir: CombatDirector, view: EntityView) -> void:
 	if view == null:
 		return
-	dir._hurry_until = Time.get_ticks_msec() / 1000.0 + CombatDirector.HURRY_SECONDS
+	dir._hurry_until = CombatBlows.now_seconds(dir) + CombatDirector.HURRY_SECONDS
 	dir._hurry_stepped = false
 	for runner: EntityView in [view, RoomOccupants.mover(view)]:
 		runner.set_hurry(true)
@@ -349,7 +349,7 @@ static func on_death(dir: CombatDirector, event: Dictionary) -> void:
 	CombatBlows.say(dir, view, "Dead", CombatDirector.INCOMING if view == dir.actor else CombatDirector.BYSTANDER, FloatingText.LARGE)
 	if view == dir.actor:
 		dir._own_dead = true
-		dir._own_dead_at = Time.get_ticks_msec() / 1000.0
+		dir._own_dead_at = CombatBlows.now_seconds(dir)
 		dir._knocked_at = -1.0
 		dir._casts.erase(dir.actor.get_instance_id())
 		dir.actor.set_casting(false)

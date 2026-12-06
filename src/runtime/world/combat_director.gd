@@ -219,6 +219,7 @@ var _busy: Dictionary = {}
 var _striking: Dictionary = {}
 var _answered: Dictionary = {}
 var fx := FxPlayer.new()
+var clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
 
 func _init() -> void:
 	targets.picked.connect(on_picked)
@@ -464,7 +465,7 @@ func on_vitals() -> void:
 	if actor == null or vitals == null:
 		return
 	actor.set_engaged(vitals.engaged() and not _own_dead)
-	var now: float = Time.get_ticks_msec() / 1000.0
+	var now: float = clock.call()
 	# Char.Vitals' own flags, where MUME sends them, as a second word beside the text's events:
 	# `bashed` puts the figure down and, going back to no, gets it up; `waiting` going back to no
 	# ends a spell the player was concentrating on.
@@ -526,7 +527,7 @@ func knock_down_actor(hold: float = BASH_HOLD_SECONDS) -> void:
 		return
 	actor.actions.act("knockdown")
 	actor.set_pose("bashed")
-	_knocked_at = Time.get_ticks_msec() / 1000.0
+	_knocked_at = clock.call()
 	var at: float = _knocked_at
 	if is_inside_tree():
 		get_tree().create_timer(hold).timeout.connect(func() -> void:
@@ -548,7 +549,7 @@ func daze_actor() -> void:
 	if actor == null or _own_dead:
 		return
 	actor.set_pose("stunned")
-	_knocked_at = Time.get_ticks_msec() / 1000.0
+	_knocked_at = clock.call()
 	var at: float = _knocked_at
 	if is_inside_tree():
 		get_tree().create_timer(STUN_SECONDS).timeout.connect(func() -> void:
@@ -612,7 +613,7 @@ func process_frame_work(delta: float) -> void:
 		CombatTargets.sync_plates(self)
 	update_tether()
 	CombatTethers.update_pairs(self, delta)
-	var now: float = Time.get_ticks_msec() / 1000.0
+	var now: float = clock.call()
 	if group != null and now - _marked_at >= MARK_EVERY:
 		CombatGroup.mark_group(self)
 		CombatGroup.clear_ways(self, true)
@@ -691,13 +692,13 @@ func on_cast(event: Dictionary) -> void:
 	match str(event.get("phase", "")):
 		"started":
 			view.set_casting(true)
-			_casts[key] = [view, Time.get_ticks_msec() / 1000.0 + CastRing.CAST_TIMEOUT]
+			_casts[key] = [view, clock.call() + CastRing.CAST_TIMEOUT]
 			start_ring(view)
 			CombatBlows.face_off(self, view, foe_view(view))
 			fx.play("cast/gather", {"caster": view, "who": name})
 		"step":
 			if _casts.has(key):
-				_casts[key][1] = maxf(float(_casts[key][1]), Time.get_ticks_msec() / 1000.0 + CastRing.CAST_TIMEOUT)
+				_casts[key][1] = maxf(float(_casts[key][1]), clock.call() + CastRing.CAST_TIMEOUT)
 			step_ring(view)
 		"done":
 			var words: String = str(event.get("detail", ""))
@@ -721,7 +722,7 @@ func on_cast(event: Dictionary) -> void:
 func on_unseen_cast(name: String, event: Dictionary) -> void:
 	if name.is_empty():
 		return
-	var now: float = Time.get_ticks_msec() / 1000.0
+	var now: float = clock.call()
 	var yours: bool = CombatFeed.is_you(name)
 	match str(event.get("phase", "")):
 		"started":
