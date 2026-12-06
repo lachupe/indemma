@@ -1,0 +1,49 @@
+---
+id: "FEAT.548"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "feature"
+renamed_from: []
+owner: "Spells and skills"
+---
+
+# FEAT.548 — Every window and setting is a command
+## Goal and scope
+
+The user (2026-12-06): "Srnd another fable agent to check yhe built in client and its connectivity with the game UI and engine.
+What can the user do, what can they redefine?
+Is it enough? How to fix?"
+
+From Fable's built-in client review, <storage>/ui/client-review-fable.md, section 5.4 row 6. Section 4 row 7 (commands for the rest of the UI: all windows, settings, tabs, logging, connect) and section 5.4 step 6. The user's ADR 0148 words, "everything may be a binding and a command", hold for half the UI today. Windows register name -> toggle in one registry (`#window` lists them); `#config {ID} {VALUE}` over MenuRegistry's entry ids; `#log {on|off}`; `#zap` / `#connect`.
+
+Deletes: the match in input_controller.gd:292-310 and the per-window toggle code paths that bypass the registry.
+
+Place in Fable's order (review 5.4): after FEAT.457 slice 3 (step 1); order 1, then 2 and 7, then 3, then 4, then 5 and 6; 8 and 9 any time after 1. The Coordinator routes the client-language plan, steps 1-8, to Spells and skills as one track.
+
+Fact and owner: the UI command registry (the client language's verb registry, FEAT.457); find the owner with tools/facts.py who input_controller.gd.
+
+## Acceptance
+
+- Every registered window opens by `#window`.
+- Every Settings entry has an id that `#config` accepts.
+- The old match in input_controller.gd is gone.
+
+## Validation
+
+Registry tests over all windows and Settings entries; quick_gate.
+
+## Decisions and evidence
+
+- Fable, 2026-12-06 (the user away): <storage>/ui/client-review-fable.md, sections 4, 5.1, 5.2, 5.4.
+- ADR 0213, ADR 0214, ADR 0272 item 1.
+- The plan was written without a live test; nothing here was run.
+
+## Handoff / resume
+
+Updated: 2026-12-06 CET
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: Read input_controller.gd:292-310 and MenuRegistry, and list the windows and entries that have no id.
+Blockers / unverified: FEAT.457 slice 3, and step 5 (FEAT.547) before it in Fable's order.

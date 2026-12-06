@@ -339,7 +339,7 @@ func play_every(view: EntityView) -> void:
 		var facts: Dictionary = {"caster": view, "lands_at": now + 0.25}
 		match str(spec.get("look", "")):
 			"heal", "aura", "ward", "disc", "dust": facts = {"target": view}
-			"sparks": facts = {"point": FxShow.hands_of(view)}
+			"sparks": facts = {"point": view.hand_anchor()}
 			"quake": facts = {"caster": view, "point": view.global_position}
 		var saved: int = most
 		most = maxi(most_live(), cues().size())

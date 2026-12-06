@@ -24,7 +24,7 @@ const LEGS_SINK: float = -0.02
 
 ## Clip and moment of the upright poses the arms are compared in.
 const UPRIGHT: Array[Array] = [["Idle", 0.0], ["Walk", 0.3], ["Sitting_Idle", 0.5],
-	["Spell_Simple_Idle", 0.5]]
+	["Spell_Double_Idle", 0.5]]
 
 ## What the body's skeleton looked like when it was last posed, read as it is posed: a
 ## modifier's work is undone again once the frame's skeleton update is over.

@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
-"""The one rule for a model's pictures (FEAT.148, PERF M1): a picture a .glb names imports VRAM-compressed with
-mipmaps, and as a normal map where the .glb uses it as one.
+"""The one rule for the pictures drawn in 3D (FEAT.148, PERF M1, PERF.47): a picture a .glb or .gltf names (extracted
+beside it or linked by uri), and a picture the 3D layers' code names by its res:// path (DRAWN_IN_3D), imports
+VRAM-compressed with mipmaps; a model's normal map as a normal map; a code-named data map (height in alpha, raw
+normals) as BC7. Lossless only under assets/ui/, for the pictures nothing 3D names, and KEPT_LOSSLESS, each with its
+reason.
 
 Godot extracts a .glb's pictures beside it (<stem>_Image_N.jpg|png) and writes their .import with compress/mode=0
 (lossless) and no mipmaps; the switch to VRAM compression only happens when the editor sees the texture drawn in 3D,
@@ -39,10 +42,21 @@ NORMAL = ("compress/normal_map", "1")
 HIGH_QUALITY = ("compress/high_quality", "true")
 HQ_NAME = re.compile(r"banner", re.I)  # a model colour picture whose model name has it: Banner_Red_Eye_Image_0.jpg
 HQ_FILES = ("nature/megakit-bushes/*.png", "nature/quaternius-megakit/glTF/*.png")  # foliage cards, under the root
-HQ_SKIP = re.compile(r"(?i)bark|normal")  # the pictures of those folders that are not alpha cards
+HQ_SKIP = re.compile(r"(?i)bark")
+DRAWN_IN_3D = ("src/runtime/rooms", "src/runtime/render", "src/runtime/world", "src/runtime/ground",
+               "src/runtime/bodies", "src/runtime/features", "src/shared")
+CODE_SOURCES = (".gd", ".tres", ".tscn", ".gdshader")
+KEPT_LOSSLESS = {
+    "*/Textures/colormap.png": "a kit's palette atlas of flat colour cells: mipmaps and 4x4 blocks bleed neighbouring cells; 1 MB each",
+    "props/quaternius-pirate-kit/Ship_*_Atlas_Pirate.png": "a 32x32 palette atlas: nothing to save, blocks would mix its cells",
+}
+DATA_MAP = re.compile(r"(?i)albedo_height|normal")
+CODE_PICTURE = re.compile(r'res://(assets/[^"%<>*]+\.(?:png|jpg|webp))"')
 
 
 def glb_document(path):
+    if path.suffix == ".gltf":
+        return json.loads(path.read_text())
     raw = path.read_bytes()
     length = struct.unpack_from("<I", raw, 12)[0]
     return json.loads(raw[20:20 + length])
@@ -64,9 +78,40 @@ def image_names(doc):
     return names, normals
 
 
+def linked_pictures(model, doc, normals):
+    found = {}
+    for index, image in enumerate(doc.get("images", [])):
+        uri = image.get("uri", "")
+        if not uri or uri.startswith("data:"):
+            continue
+        picture = (model.parent / uri).resolve()
+        if picture.suffix.lower() in PICTURES and picture.exists():
+            found[picture] = found.get(picture, False) or index in normals
+    return found
+
+
+def code_pictures(root):
+    """{picture: is_data_map} for every picture the 3D layers' code names by its res:// path (a material or shader
+    it loads: floors, the mountain's and the ground's maps, weather sprites). A templated path is not followed. A data
+    map (height in alpha, normals a shader reads raw) imports BC7 as the ground's and the cave stones' already do, never
+    as an engine normal map (that keeps two channels)."""
+    project = root.parent
+    found = {}
+    for layer in DRAWN_IN_3D:
+        for source in sorted((project / layer).rglob("*")):
+            if source.suffix not in CODE_SOURCES:
+                continue
+            for rel in CODE_PICTURE.findall(source.read_text(errors="replace")):
+                picture = project / rel
+                if picture.exists() and picture.is_relative_to(root) and picture.relative_to(root).parts[0] not in SKIP_DIRS:
+                    found[picture] = bool(DATA_MAP.search(picture.stem))
+    return found
+
+
 def model_pictures(model):
     """(pictures: {path: is_normal_map}, strays: pictures the glob finds that the .glb's JSON does not name)."""
-    names, normals = image_names(glb_document(model))
+    doc = glb_document(model)
+    names, normals = image_names(doc)
     named = {}
     for index, name in enumerate(names):
         # Godot's extraction names a picture by the image's name, without a file extension in it, and `<index>` for an
@@ -74,7 +119,8 @@ def model_pictures(model):
         for alias in {name, pathlib.PurePosixPath(name).stem, str(index)}:
             named[alias] = named.get(alias, False) or index in normals
     found, strays = {}, []
-    for picture in sorted(model.parent.glob(model.stem + "_*")):
+    extracted = model.parent.glob(model.stem + "_*") if model.suffix == ".glb" else ()
+    for picture in sorted(extracted):
         if picture.suffix.lower() not in PICTURES:
             continue
         name = picture.stem[len(model.stem) + 1:]
@@ -82,6 +128,8 @@ def model_pictures(model):
             found[picture] = found.get(picture, False) or named[name]
         else:
             strays.append(picture)
+    for picture, is_normal in linked_pictures(model, doc, normals).items():
+        found[picture] = found.get(picture, False) or is_normal
     return found, strays
 
 
@@ -165,10 +213,11 @@ def rewrite(text, is_normal, res, hq=False):
     return text
 
 
-def breaks(settings, is_normal, hq=False):
-    """The settings of an .import that break the rule, or [] (also when someone chose compress_to=0)."""
+def breaks(settings, is_normal, hq=False, chosen_counts=True):
+    """The settings of an .import that break the rule, or [] (also when someone chose compress_to=0 on a model's
+    picture; a picture 3D code names follows the rule whatever compress_to says)."""
     text = settings.read_text()
-    if setting(text, "detect_3d/compress_to") == "0":
+    if chosen_counts and setting(text, "detect_3d/compress_to") == "0":
         return []
     hq = hq and not is_normal
     broken = [key for key, value in wanted(is_normal, hq) if setting(text, key) != value]
@@ -183,16 +232,21 @@ def breaks(settings, is_normal, hq=False):
 
 def models(root, only=None):
     base = pathlib.Path(only) if only else root
-    for model in sorted(base.rglob("*.glb")):
+    for model in sorted([*base.rglob("*.glb"), *base.rglob("*.gltf")]):
         parts = model.relative_to(root).parts if model.is_relative_to(root) else model.parts
         if parts and parts[0] in SKIP_DIRS:
             continue
         yield model
 
 
+def kept_lossless(picture, root):
+    rel = picture.relative_to(root).as_posix() if picture.is_relative_to(root) else picture.as_posix()
+    return any(fnmatch.fnmatchcase(rel, pattern) for pattern in KEPT_LOSSLESS)
+
+
 def scan(root, only=None):
     """(findings: [(picture, [broken keys], is_normal)], strays, models without an .import for a picture)."""
-    findings, strays, missing = [], [], []
+    findings, strays, missing, seen = [], [], [], set()
     for model in models(root, only):
         try:
             pictures, extra = model_pictures(model)
@@ -205,6 +259,9 @@ def scan(root, only=None):
         orphans = [pic for pic in extra if re.fullmatch(r"Image_\d+", pic.stem[len(model.stem) + 1:])]
         pictures = {**{picture: False for picture in orphans}, **pictures}
         for picture, is_normal in pictures.items():
+            if picture in seen or kept_lossless(picture, root):
+                continue
+            seen.add(picture)
             settings = picture.with_name(picture.name + ".import")
             if not settings.exists():
                 missing.append(picture)
@@ -216,8 +273,9 @@ def scan(root, only=None):
     base = pathlib.Path(only).resolve() if only else root
     for pattern in HQ_FILES:
         for picture in sorted(root.glob(pattern)):
-            if not picture.is_relative_to(base) or HQ_SKIP.search(picture.name):
+            if picture in seen or not picture.is_relative_to(base) or HQ_SKIP.search(picture.name):
                 continue
+            seen.add(picture)
             settings = picture.with_name(picture.name + ".import")
             if not settings.exists():
                 missing.append(picture)
@@ -225,6 +283,19 @@ def scan(root, only=None):
             broken = breaks(settings, False, True)
             if broken:
                 findings.append((picture, broken, False))
+    for picture, is_data in code_pictures(root).items():
+        if picture in seen or not picture.is_relative_to(base) or kept_lossless(picture, root):
+            continue
+        seen.add(picture)
+        settings = picture.with_name(picture.name + ".import")
+        if not settings.exists():
+            missing.append(picture)
+            continue
+        if setting(settings.read_text(), "importer") != '"texture"':
+            continue
+        broken = breaks(settings, False, is_data or wants_hq(picture), chosen_counts=False)
+        if broken:
+            findings.append((picture, broken, False))
     return findings, strays, missing
 
 
@@ -267,9 +338,11 @@ def main():
     for picture in missing:
         print("warning: no .import yet (import once first): %s" % picture, file=sys.stderr)
     if args.command == "fix":
+        data_maps = {picture for picture, is_data in code_pictures(root).items() if is_data}
         for picture, _, is_normal in findings:
             settings = picture.with_name(picture.name + ".import")
-            settings.write_text(rewrite(settings.read_text(), is_normal, res_path(picture), wants_hq(picture)))
+            hq = wants_hq(picture) or picture in data_maps
+            settings.write_text(rewrite(settings.read_text(), is_normal, res_path(picture), hq))
         print("fixed %d .import files (%d normal maps); %d strays, %d without .import" % (
             len(findings), sum(1 for f in findings if f[2]), len(strays), len(missing)))
         return 0

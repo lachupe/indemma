@@ -1,11 +1,10 @@
 ---
 id: "PERF.44"
 kind: "perf"
-status: "open"
+status: "parked"
 priority: "P3"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
 ---
 
 # PERF.44 — impostors for the forest band and far trees, only if still needed (HLOD study, package 5)
@@ -29,3 +28,7 @@ The tour on both machines.
 Updated: 2026-11-27
 Implemented: nothing (study)
 Next action: wait for PERF.37-40's numbers
+
+## Decisions and evidence
+
+Verdict 2026-12-06: parked; forest impostors not needed (laptop forest frames fine). The user, 2026-12-06 (verbatim): "The ones deemed or measured not to bring any performance boost maked as such and closed or marked as cancelled or so"

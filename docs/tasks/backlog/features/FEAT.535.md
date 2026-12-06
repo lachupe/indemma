@@ -1,11 +1,15 @@
 ---
 id: "FEAT.535"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Sound"
+owner: "unassigned"
+landed: "1ae320bef47e 2026-12-06"
+stage: "shots"
+branch: "feat/audio-commands-535"
+stage_note: "landed 2026-12-06; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.535 — Sound commands: #audio to play, loop, stop and list sounds and set each bus's volume and mute; sounds start from typed events only
@@ -57,3 +61,12 @@ Implemented: nothing
 Validation: none
 Next action: build `#audio` after FEAT.529 (the music gives it something to play)
 Blockers / unverified: none for `#audio`; the `#sound` rule waits for FEAT.456
+
+Slice 1 (2026-12-06, branch feat/audio-commands-535, on FEAT.530's branch): `#audio` built. Fact sound.command, owner
+src/runtime/app/audio_command.gd:run (AudioCommand, registered as `audio` in CommandRunner, group Sound: `#help sound`
+lists each subcommand). Playing goes through CommandVoices (src/runtime/audio/command_voices.gd, a child of
+SoundEngine; its voices from stream_voice(), the catalogue's bus via SoundCatalogue.bus_of, 2d; loops at most
+CommandVoices.LOOPS = 4; all stopped at the link's end through SoundEngine.forget()). Volume and mute through
+SoundSettings.set_value, so the strip and Settings > Sound follow at once. Arguments in brace or bare form
+(CommandEngine.arguments). Guard: tests/audio_command_smoke.gd. Unverified: the user's try in a live game; the
+acceptance example `note.hungry` has no file yet (status wanted), so it answers "no sound file yet" until one is chosen.

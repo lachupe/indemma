@@ -99,3 +99,7 @@ Slice 1 (Cities, 2026-12-06, feat/sound-engine-528): the engine and the controls
   settings_window, explorer_root, hud_targets, architecture, scripts_compile smokes pass. tooltips_smoke is red on main
   before this branch (87 > 85, measured on its base), handed to Release train.
 - Not heard yet: nothing plays until FEAT.529 (the music); the user's first listen is 528 + 529 together (review S6).
+
+### Next slice (ADR 0276, the user 2026-12-06): the strip becomes mute plus a speaker glyph whose drop-down panel has
+master's slider and a tick and a slider per channel (music, ambience, effects, notify) and a "Sound settings..." link;
+the music and ambience glyphs move into the panel. Built after FEAT.531/535 land (their effects/notify switches).

@@ -1,0 +1,49 @@
+---
+id: "FEAT.547"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "feature"
+renamed_from: []
+owner: "Spells and skills"
+---
+
+# FEAT.547 — Shipped reactions have ids and a player switch
+## Goal and scope
+
+The user (2026-12-06): "Srnd another fable agent to check yhe built in client and its connectivity with the game UI and engine.
+What can the user do, what can they redefine?
+Is it enough? How to fix?"
+
+From Fable's built-in client review, <storage>/ui/client-review-fable.md, section 5.4 row 5. Section 4 row 6 (shipped reactions cannot be switched off, moved or re-voiced one by one) and section 5.4 step 5. One table of shipped reactions (event, place, sound) with ids, read by the notice, banner and sound owners; the sound catalogue's `on` column is already half of it. A player line `#route {ID} {off|ZONE}` and `#sound {ID} {SOUND|off}` overrides one. Removes "decided twice" (review 3.5) for the player who writes their own reaction.
+
+Deletes: each owner's hard-coded "which event shows where". Shipped behaviour stays code and data (ADR 0272 item 1). Fable's decision that binds it (review 5.2): 6.
+
+Place in Fable's order (review 5.4): after FEAT.457 slice 3 (step 1); order 1, then 2 and 7, then 3, then 4, then 5 and 6; 8 and 9 any time after 1. The Coordinator routes the client-language plan, steps 1-8, to Spells and skills as one track.
+
+Fact and owner: new: client.reactions (one table of reactions, one owner); the building branch adds the facts.json row with its drawn_check. Find others with tools/facts.py who.
+
+## Acceptance
+
+- A reaction switched off shows and sounds nowhere.
+- The facts.json row names one owner, the other writers deleted or calling it.
+- No shipped file holds `#event` (ADR 0272).
+
+## Validation
+
+Rule tests on a reaction switched off in each place; facts check; quick_gate.
+
+## Decisions and evidence
+
+- Fable, 2026-12-06 (the user away): <storage>/ui/client-review-fable.md, sections 4, 5.1, 5.2, 5.4.
+- ADR 0213, ADR 0214, ADR 0272 item 1.
+- The plan was written without a live test; nothing here was run.
+
+## Handoff / resume
+
+Updated: 2026-12-06 CET
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: List every shipped reaction with its event, place and sound, and give each an id.
+Blockers / unverified: FEAT.541 (step 3), and so FEAT.457 slice 3.

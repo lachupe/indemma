@@ -229,11 +229,12 @@ def closed_count(grouped, closed, made_from):
 
 
 def load_closed(root=pack_rules.ROOT):
-    """The closed files' checkout paths (tools/assets.py release --json)."""
     import subprocess
-    out = subprocess.run([sys.executable, os.path.join(root, "tools/assets.py"), "release", "--json"], cwd=root,
-                         check=True, capture_output=True, text=True).stdout
-    return json.loads(out)["closed"]
+    done = subprocess.run([sys.executable, os.path.join(root, "tools/assets.py"), "release", "--json"], cwd=root,
+                          capture_output=True, text=True)
+    if done.returncode != 0:
+        raise SystemExit(f"packer: tools/assets.py release --json failed ({done.returncode}): {done.stderr.strip()}")
+    return json.loads(done.stdout)["closed"]
 
 
 def loose_files(out_dir, engine, expected=()):

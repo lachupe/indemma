@@ -220,6 +220,37 @@ Decided by the Sound session (Cities) on the review's recommendations, the user 
 
 The review: <storage>/ui/sound-review-fable-2.md (verdicts per step in FEAT.528-532). No step needs a coordinator bake.
 
+## The sound plan, 2026-12-06 (the user: "Make sure to write it all down, great ideas")
+
+Every step and idea of the sound topic, in order. Done = landed on main.
+
+| # | Ticket | What | State |
+|---|---|---|---|
+| 1 | FEAT.528 | Engine, buses, listener, Settings > Sound, strip over the minimap | done; next slice: strip = mute + one panel (ADR 0276) |
+| 2 | FEAT.529 | Zone music by Freyja (Lewis Buckingham, CC BY-SA 4.0, alpha only: ADR 0274) | done |
+| 3 | FEAT.530 | Ambience beds: room > subzone > terrain, night and weather | done; recut short loops (Fable review 4 P7) |
+| 4 | FEAT.531 | Room-word sounds in 3D (water, drips, fire, forge, bells...) | built; Fable review 4 distance fixes P1-P6 in the branch |
+| 5 | FEAT.535 | `#audio` commands; effects and notify mutes | built with FEAT.531 |
+| 6 | FEAT.532 | Fight and spell sounds: ShotVoices pool, SoundCues, blows, then spells by Fable's 14 groups x 6 voices | waits on FEAT.542 (spell voices) |
+| 7 | FEAT.551 | Mob voices by race: notice, attack, hurt, death, idle, special attacks | after FEAT.532's blows |
+| 8 | FEAT.550 | Action sounds: footsteps by ground, water, riding; items and shop; doors; character moments; UI | after FEAT.532 |
+| 9 | FEAT.552 | Room acoustics: halls, caves, stairwells, small rooms, forest, open land | with FEAT.550's footsteps |
+| 10 | FEAT.544 | Player sounds and music: a folder overriding catalogue sounds by name, own music, new ids | after FEAT.532 |
+| 11 | FEAT.541 | `#event` rules on typed events (client track, Spells and skills, ADR 0277) | after FEAT.457 slice 3 and FEAT.545 |
+| 12 | FEAT.546 | `#sound {PATTERN} {ID}` rule in the one line-rule store (ADR 0277) | client track |
+
+Follow-ups and open points:
+- Fable review 4 (<storage>/ui/sound-review-fable-4.md): P5 the ear stays at the body; P8 a zone with no track is
+  silence; P9 music and file loading off the main thread; P10 gain staging and a mix state (ducking for fights and loud
+  points); P11-P13 calls' first wait, pitch and variants, `#audio play` on the pool.
+- Files: the user picks by candidate pages (<storage>/ui/sound/compare-gaps/compare.html for the beds' gaps;
+  <storage>/ui/sound/candidates/candidates.html for notices, fight and casting); Freesound CC0 with the user's key, the
+  kept CC0 library, Sonniss or AI-made sounds if the user asks.
+- Ideas the user named, all in the tickets above: picking items, buying, mending, dialogs, walking and swimming, classic
+  RPG sounds (FEAT.550); mobs when hit, attacked, damaged and in special attacks (FEAT.551); footsteps in halls with
+  echo (FEAT.552); the player's own music and sounds (FEAT.544); your own scream falling into a deathtrap, Wilhelm-style
+  (FEAT.550; the real Wilhelm scream only from the player's own folder, FEAT.544).
+
 ## Handoff / resume
 
 Updated: 2026-12-01 CET

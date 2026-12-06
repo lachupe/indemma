@@ -40,6 +40,12 @@ func check_levels() -> void:
 		and not TypedRead.flag(no_music[SoundMix.MASTER], "mute"), "music off silences Music only")
 	var no_bed: Dictionary[StringName, Dictionary] = SoundMix.levels(made({SoundSettings.AMBIENCE_ON: false}), false)
 	check(TypedRead.flag(no_bed[SoundMix.AMBIENCE], "mute") and not TypedRead.flag(no_bed[SoundMix.MUSIC], "mute"), "ambience off silences Ambience only")
+	var no_effects: Dictionary[StringName, Dictionary] = SoundMix.levels(made({SoundSettings.EFFECTS_ON: false}), false)
+	check(TypedRead.flag(no_effects[SoundMix.WORLD], "mute") and not TypedRead.flag(no_effects[SoundMix.NOTIFY], "mute")
+		and not TypedRead.flag(no_effects[SoundMix.MASTER], "mute"), "effects off silences World only")
+	var no_notify: Dictionary[StringName, Dictionary] = SoundMix.levels(made({SoundSettings.NOTIFY_ON: false}), false)
+	check(TypedRead.flag(no_notify[SoundMix.NOTIFY], "mute") and not TypedRead.flag(no_notify[SoundMix.WORLD], "mute"),
+		"notifications off silences Notify only")
 	var louder: Dictionary[StringName, Dictionary] = SoundMix.levels(made({SoundSettings.MASTER: 1.0}), false)
 	var moved: Array[StringName] = []
 	for bus: StringName in SoundMix.BUSES:
@@ -119,8 +125,8 @@ func check_strip_and_page() -> void:
 	strip.wheel(wheel)
 	check(is_equal_approx(settings.level(SoundSettings.MASTER), 0.35) and is_equal_approx(page.sliders[SoundSettings.MASTER].value, 0.35),
 		"the wheel over the volume glyph moves Master by a step, on the page too")
-	check(page.is_in_group(SettingsWindow.ROWS_PAGE) and page.ticks.size() == 3 and page.sliders.size() == 6,
-		"the Sound page: mute, music and ambience ticks, five level sliders and the fade")
+	check(page.is_in_group(SettingsWindow.ROWS_PAGE) and page.ticks.size() == 5 and page.sliders.size() == 6,
+		"the Sound page: mute, music, ambience, effects and notifications ticks, five level sliders and the fade")
 	strip.queue_free()
 	page.queue_free()
 	await settle()
