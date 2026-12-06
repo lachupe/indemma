@@ -430,6 +430,8 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     else:
         from bake.planes_keep import NoKeep
         kept = NoKeep()
+    from bake.planes_keep import TileInputs, TileReadError
+    tile_inputs = TileInputs(inputs)
 
     ahead = None                                    # WindowsAhead, when the tiles run side by side
     order = None                                    # bake/tile_order.CommitOrder, when the tiles commit as they come (BAKE.10b)
@@ -477,16 +479,18 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
             C = ahead.take(k) if ahead is not None else False
             built = not C
             if built:
-                C = build_window(pf, inputs, tiles[k][0])
+                C = build_window(pf, tile_inputs, tiles[k][0])
             windowed = time.time()
-            rep, res = pf.run_region(pc, C, "T%03d" % k, inputs, descs, today)
+            rep, res = pf.run_region(pc, C, "T%03d" % k, tile_inputs, descs, today)
             saving = time.time()
             kept.save(k, ("solved", rep, res), land)
             if isinstance(rep.get("timing"), dict):
                 rep["timing"].update({"keep": round(keyed - began + time.time() - saving, 2),
                                       "window_built" if built else "window_ahead": round(windowed - keyed, 2)})
             return "solved", rep, res, today
-        except Exception as e:                      # the tile keeps the land it had
+        except TileReadError:
+            raise
+        except Exception as e:
             import traceback
             return "failed", repr(e), traceback.format_exc()[-1500:], None
 
@@ -546,7 +550,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         # walked the whole heap the bake built before the stage and copied every page they touched
         import gc
         gc.freeze()
-        ahead = WindowsAhead(pf, inputs, tiles, max(jobs - 1, 1), scratch, skip=kept.reuse)
+        ahead = WindowsAhead(pf, tile_inputs, tiles, max(jobs - 1, 1), scratch, skip=kept.reuse)
         from bake.tile_order import CommitOrder
         keyed = {"water rooms": lambda: pf._live_json(pc.keep, "water.json")["rooms"],
                  "heights fixed": lambda: pf._live_json(pc.keep, "heights.json").get("fixed"),
