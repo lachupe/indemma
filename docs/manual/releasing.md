@@ -188,6 +188,17 @@ Testers open the unsigned app once through System Settings › Privacy & Securit
 4. `publish.py DELTA --apply`: chunks first, signature, manifest last; the old delta's chunks deleted; read back.
 5. Every launcher sees the new delta at its next start and fetches only what it lacks.
 
+Steps 2-3 in one command, ending in the upload's dry run: `tools/release/update.sh vX.Y.Z --base=vA.B.C
+[--from=<checkout at the tag>]`. It builds both platforms against `<storage>/releases/vA.B.C/<platform>` into
+`<storage>/releases/vX.Y.Z` (a platform whose signed build is there already is kept, so a stopped run goes on), merges
+under the release name `X.Y.Z`, signs, gathers both platforms' chunks into one folder, makes the delta and runs
+`publish.py` without `--apply`. The upload stays a separate step after the user's go.
+
+**Quick-fix release** (the user, 2026-12-06: "Build tools for quick fixes release. Do a release without the test."):
+`promote.py SHA vX.Y.Z --untested --apply` promotes a main commit without a map-tier result; every other rule holds,
+and the tag's message says the map tier was not run. Run the map tier on that commit afterwards
+(`tools/quick_gate.sh --record-main` at it) and fix forward in the next update.
+
 ### 3. Another update (v1.2.0)
 The same as 2, still against v1.0.0 (cumulative). It replaces v1.1.0's delta on R2. A player on v1.0.0 or v1.1.0 gets
 v1.2.0 directly. When the delta grows past half of the base (delta.py says so) or near the 5 GB budget: next MAJOR.
@@ -225,8 +236,7 @@ launcher goes on as usual. A running game refuses the wipe.
 ## Gaps (to build; each a ticket)
 - **Patch packs** (the user, 2026-12-02: "If we changed one file of the huge assets pack, create a delta only
   containing this one file?"): the delta holds only the changed entries of a pack, mounted over it. Under review.
-- **One command per case**: today the steps are separate tools; one release script (to write, beside the other tools in tools/release; `base|update`) that runs
-  build, merge, sign, compress and the dry runs in order would make a release one command plus the publish step.
+- **One command for a base**: `tools/release/update.sh` covers an update; a base release still runs its steps one by one.
 - **Rollback to an older commit**: `promote.py` only moves `release` forward; a re-release of an old commit under a new
   version needs a `--rerelease` path (the tag on the old commit's tree, a new serial).
 - **Bug fix without what else is on `main`**: a fix branch off a tag is not supported; decide whether it is needed.

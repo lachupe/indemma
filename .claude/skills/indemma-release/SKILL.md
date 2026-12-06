@@ -22,11 +22,13 @@ The model, the six cases (first release, update, another update, bug fix, rollba
 2. **The commit.** A `main` commit with a recorded map-tier result (`tools/gate_results.py`); its reds named or fixed.
    Ask the user before any release that players will get: the version, what is in it, the reds.
 3. **Promote** (the integrator only): `python3 tools/release/promote.py SHA vX.Y.Z [--allow-reds=..]` dry run, then
-   `--apply`. The tag starts the GitHub workflow (native libraries into a draft).
+   `--apply`. The tag starts the GitHub workflow (native libraries into a draft). A quick-fix release with no map-tier
+   run: `--untested` (the tag says so; run the map tier on the commit afterwards).
 4. **Build** both platforms on the test machine, between landing packages (one export Godot each; check
    `tools/coordinator_status.sh`): `tools/release/build.sh --platform=P <storage>/releases/vX.Y.Z/P`, with
    `--previous=<storage>/releases/<base>/P` for a delta; then `merge.py` and `sign.py sign`. Keep the folders: they
-   are the next release's `--previous`.
+   are the next release's `--previous`. For an update, steps 4 and the delta in one: `tools/release/update.sh vX.Y.Z
+   --base=<base> [--from=<checkout at the tag>]`, ending in publish.py's dry run.
 5. **Publish**, dry run first, the `--apply` only after the user's go:
    - base: `publish_base.py --manifest .. --dir .. --dir .. --tag vX.0.0 --apply`; the USER publishes the draft;
    - delta: `delta.py --base .. --new .. --chunks .. --out ..`, then `publish.py DELTA --apply`.
