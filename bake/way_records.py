@@ -399,8 +399,10 @@ def shell_spots(doc, rooms, hidden):
     seated in the hollow, nothing cut). `keep_spot` says the spot is the rules', nothing else: whether seat() has passed an end is
     seat()'s own mark (`seated`), never set here. Each keeps rock off its footprint and its arrow; a way over the ground, an arrow
     alone and a spiral's steps are not ways here. `hidden` the (room, direction) of hidden ways: their opening is not cut. A way down
-    `linked` follows the way up it is seen from (follows_up())."""
+    `linked` follows the way up it is seen from (follows_up()): where that way up is no shell room's, the shell does not seat it, so the
+    way down keeps its spot over it (`keep_spot`, its arrow alone seated) and its cut stays as the record says (`seat_only`)."""
     out = {}
+    members = set(rooms)
     for k in rooms:
         for d, end in (doc["ends"].get(k) or {}).items():
             if end.get("ground") or end.get("arrow") or end.get("spiral"):
@@ -408,8 +410,8 @@ def shell_spots(doc, rooms, hidden):
             a = anchor_of(end)
             a["hidden"] = (k, d) in hidden
             a["linked"] = follows_up(end)
-            a["keep_spot"] = bool(end.get("keep_spot"))
-            a["seat_only"] = not (end.get("shell_rule") or a["keep_spot"])
+            a["seat_only"] = not (end.get("shell_rule") or end.get("keep_spot"))
+            a["keep_spot"] = bool(end.get("keep_spot")) or (d == "down" and a["linked"] and end.get("far", "") not in members)
             a["far"] = end.get("far", "")
             if (end.get("support") or {}).get("normal"):
                 a["support"] = dict(end["support"])

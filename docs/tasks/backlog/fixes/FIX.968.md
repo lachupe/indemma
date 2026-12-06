@@ -37,6 +37,14 @@ quick_gate.sh with each test named (map tier); one full map tier record on main 
 
 ## Decisions and evidence
 
+- Item 6 (2026-12-06, arch worker): a game fault, not a drifted test. In all 7 pairs the test names, the upper room is a cave-shell room
+  and the lower is not: the upper's way down (placed_by linked, at its partner's spot) was seated by the shell on its own
+  (`seated_by: shell`), and its way up below stayed. The shell carries a linked way down only when it seats the way up under it
+  (bake/cave_shell/ways.py seat(): `carried`), so a partner outside the shell left the way down free to move. Root fix in
+  bake/way_records.py shell_spots(): a linked way down whose way up is no shell room's keeps its spot (`keep_spot`: the hollow
+  opens round it, its arrow alone is seated), its cut as the record says. Test: test_cave_shell_ways
+  test_a_linked_way_down_over_a_way_up_the_shell_does_not_draw_stays_over_it. Branch feat/plates-follow-stairs (same code).
+
 None yet. The eight reds already red at v0.0.1 (chasm, entrances, float, ground_edges, height_invariants,
 sloping_runs, terrain, ways_ends) are not part of this ticket.
 

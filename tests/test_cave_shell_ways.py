@@ -377,6 +377,28 @@ class Cut(unittest.TestCase):
         ways.seat({-1: StoreyField(p, -1), 0: StoreyField(p, 0)}, p)
         self.assertEqual(p.way_spots[("1", "down")]["at"], p.way_spots[("2", "up")]["at"])
 
+    def test_a_linked_way_down_over_a_way_up_the_shell_does_not_draw_stays_over_it(self):
+        """FIX.968 item 6: a shell room's way down linked to the way up of a room under it that is no shell room's (the shell seats only
+        its own rooms' ways) keeps its spot over that way up; the shell seats its arrow alone, and the records say one point."""
+        from bake import way_records
+        upper = R.Room("1", "Cavern", "CAVERN", 9.5, 9.5, 1.0, 1.0, 0, 0.0, "", "natural", True)
+        lower = R.Room("2", "Tunnel", "TUNNEL", 9.5, 9.5, 1.0, 1.0, -1, 0.0, "", "built", False)
+        p = R.Place("test", {"1": upper, "2": lower})
+        p.vertical += [("1", "down", "2", "climb"), ("2", "up", "1", "climb")]
+        down = record("down", "climb", at=(7.05, 5.65), placed_by="linked", far="2")
+        down["arrow_off"] = [0.0, 2.4]
+        doc = {"schema": 1, "ends": {"1": {"down": down}, "2": {"up": record("up", "climb", at=(7.05, 5.65), far="1")}}}
+        R.spot_ways(p, doc, set())
+        self.assertNotIn(("2", "up"), p.way_spots)
+        a = p.way_spots[("1", "down")]
+        self.assertEqual((a["linked"], a["keep_spot"], a["seat_only"]), (True, True, True))
+        ways.seat({0: StoreyField(p, 0)}, p)
+        self.assertEqual(tuple(a["at"]), (7.05, 5.65))
+        way_records.set_shell(doc, ways.seated(p))
+        self.assertEqual(doc["ends"]["1"]["down"]["at"][:2], doc["ends"]["2"]["up"]["at"][:2])
+        self.assertNotIn("shell_cut", doc["ends"]["1"]["down"])
+        self.assertEqual(doc["ends"]["1"]["down"]["seated_by"], "shell")
+
 
 class SeatKeepsInRoom(unittest.TestCase):
     """FIX.942: a way stands inside its own room. The seat follows the hollow where it deepens, and the lean its support's normal; neither
