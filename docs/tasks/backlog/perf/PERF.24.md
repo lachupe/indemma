@@ -67,12 +67,35 @@ carries it too: read the change against the frames before it.
   counters are quiet for 120 frames before the first step; the next run decides whether `mode=` returns to the stamp
   (read from the setting) with one FSR frame drawn behind the logo screen.
 
-**The first FSR change, cold** (job perf24-fsr2, fresh caches, 1080p, the probe waiting for 120 frames of quiet counters
-first: 36.9 s, 670 pipelines asked by then; raw `<storage>/perf24/runs/fsr-first-cold/rp/events.txt`): 1.0 -> 0.85 asked
-**0 pipelines** (and 1.0 -> 1.0 and 0.85 -> 0.75 none). So no FSR warm frame and `mode=` stays out of the stamp. The same
-change cost the renderer's CPU 19.3 ms on its second frame (0.7 ms before and after; the wall 66.5 ms on the first): a
-one-time cost of the first FSR frame of a run (likely FSR's own compute shader, which the five counters do not count),
-seen once; later FSR changes in the warm runs cost at most 5 ms.
+**The first FSR change** (job perf24-fsr2, fresh caches, 1080p, the probe waiting for 120 frames of quiet counters
+first: 36.9 s, 670 pipelines asked by then; raw `<storage>/perf24/runs/fsr-first-cold/rp/events.txt`): 1.0 -> 0.85
+asked **0 pipelines** (1.0 -> 1.0 and 0.85 -> 0.75 none either). Three first changes into FSR were measured in all
+(ma-1080-cold-xvfb, ma-1080-warm-xvfb, fsr-first-cold): the viewport's measured CPU read 0.8-0.9 ms in two of them and
+19.3 ms on the second frame in one (fsr-first-cold), cause unknown. On that frame the frame's own length was 49.7 ms
+against 48.5-52.7 before it, and the held time 50.9 ms against a base of 49.5: **+1.4 ms**; the first frame after the
+change held +3.1 ms. The 19.3 ms is in the viewport's measured CPU only; neither the held time nor the frame's length
+moved by it, so the 15 ms bar is not shown broken.
+
+**Decisions after the review** (Fable's after-review, `<storage>/fable-perf18-24/AFTER-REVIEW-PERF24.md`):
+- **D-FSR**, decided by Fable, 2026-12-06: no FSR frame warmed behind the logo screen, `mode=` stays out of the stamp;
+  watched in M-b. Reopened if, in M-b (Forward+, `--dynamic=on`, cold and warm, and one window run when the user allows
+  it), the frames.jsonl lines around the first step below 100 % show the held time over the bar in at least two of three
+  cold runs; then the owner, not the warm-up, draws one FSR frame of a small SubViewport of its own while the start is
+  not settled, proven by a cold probe run.
+- **D-RULE**, decided by Fable, 2026-12-06: the step rule stays as built for now. Before the switch goes into any preset
+  or is on by default, it learns the fill share from its own steps (the medians before and after a change at two known
+  shares): up predicts with it, and a step down predicted to gain nothing is not taken. A later slice of this ticket,
+  after M-b/M-c; M-b at 3840x2160 `full` reports `floor_over` (stay frames at the lowest step with the GPU median over
+  the aim) as a warning column.
+- **D-GAP**, decided by Fable, 2026-12-06: LEAST_GAP_MSEC 3000 stands as provisional, with its limits in ADR 0270;
+  re-derived from M-c, not tuned by eye.
+- **D-FLOAT**, decided by Fable, 2026-12-06: the owner does not quantise the share; the engine keeps it as a 32-bit
+  float, and a value read back from it is compared with is_equal_approx (the smoke's comparison stays).
+
+**After the review (M1)**: the governor took a sample every process frame, so behind a covered or dimmed window
+(UnseenWindow stops the render loop) it read the last drawn frame's GPU time again and again and could walk to the
+floor. Now one sample is one drawn frame (`RenderingServer.frame_post_draw`), lag and windows count drawn frames, the
+GPU-time source and the clock are Callables the smoke drives.
 
 Not measured yet: 4K (the runs of the first window predate the probe fix), M-b (the tour off/on), M-c (the laptop's
 iGPU, Mobile), the user's look for pumping.
@@ -87,4 +110,4 @@ Commit: branch perf/24-render-scale
 Implemented: the owner, the rule, the switch (off), the stamp without the live scale, M-a at 1080p
 Validation: M-a (above); smokes and quick gate pending
 Next action: M-b on the test machine; M-c and the look on the laptop
-Blockers / unverified: the first FSR frame's one-time 19 ms of renderer CPU (cold); 4K; the laptop
+Blockers / unverified: one unexplained 19 ms reading of the viewport's CPU at one of three first FSR changes; held time +1.4 ms on that frame; watched in M-b (D-FSR); 4K; the laptop

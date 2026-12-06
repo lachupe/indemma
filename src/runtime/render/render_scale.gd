@@ -20,7 +20,11 @@ var step: int = 0
 var changes: int = 0
 var samples: PackedFloat32Array = []
 var ready: Callable = Callable()
-var _tree: SceneTree = null
+var gpu_source: Callable = func() -> int:
+	var budget: FrameBudget = FrameBudget.shared()
+	return budget.gpu_usec() if budget != null else -1
+var clock: Callable = func() -> int: return Time.get_ticks_msec()
+var _watching: bool = false
 var _lag: int = 0
 var _changed_at: int = -LEAST_GAP_MSEC
 
@@ -109,19 +113,19 @@ func unshare() -> void:
 
 func watch(tree: SceneTree, is_ready: Callable = Callable()) -> void:
 	unwatch()
-	_tree = tree
 	ready = is_ready
 	viewport = tree.root if tree != null else null
 	if viewport != null:
 		ceiling = viewport.scaling_3d_scale
 		steps = steps_under(ceiling)
 		step = 0
-		tree.process_frame.connect(_on_frame)
+		RenderingServer.frame_post_draw.connect(on_drawn)
+		_watching = true
 
 func unwatch() -> void:
-	if _tree != null and is_instance_valid(_tree) and _tree.process_frame.is_connected(_on_frame):
-		_tree.process_frame.disconnect(_on_frame)
-	_tree = null
+	if _watching and RenderingServer.frame_post_draw.is_connected(on_drawn):
+		RenderingServer.frame_post_draw.disconnect(on_drawn)
+	_watching = false
 	ready = Callable()
 
 func set_ceiling(scale: float, method: String = "") -> void:
@@ -144,20 +148,17 @@ func set_dynamic(on: bool) -> void:
 func _restart() -> void:
 	samples = []
 	_lag = LAG_FRAMES
-	_changed_at = Time.get_ticks_msec()
+	_changed_at = int(clock.call())
 
 func drawing() -> bool:
 	if viewport == null or viewport.disable_3d:
 		return false
-	if DisplayServer.get_name() != "headless" and DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MINIMIZED:
-		return false
 	return not ready.is_valid() or bool(ready.call())
 
-func _on_frame() -> void:
+func on_drawn() -> void:
 	if not dynamic or viewport == null:
 		return
-	var budget: FrameBudget = FrameBudget.shared()
-	var gpu: int = budget.gpu_usec() if budget != null else -1
+	var gpu: int = int(gpu_source.call())
 	if _lag > 0:
 		_lag -= 1
 		return
@@ -169,7 +170,7 @@ func _on_frame() -> void:
 	samples.append(gpu / 1000.0)
 	if samples.size() > UP_SAMPLES:
 		samples = samples.slice(samples.size() - UP_SAMPLES)
-	if Time.get_ticks_msec() - _changed_at < LEAST_GAP_MSEC:
+	if int(clock.call()) - _changed_at < LEAST_GAP_MSEC:
 		return
 	var next: int = next_step(step, steps, samples, budget_ms(Engine.max_fps, DisplayServer.screen_get_refresh_rate()))
 	if next != step:

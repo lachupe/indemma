@@ -383,10 +383,6 @@ static func normal(value: Variant) -> String:
 	var choice: String = str(value)
 	return choice if choice in CHOICES else "auto"
 
-## The game's start, right after the user settings were read (`settings`, its parsed contents or anything else):
-## takes the saved choice into `host`'s renderer_choice and, for a game that keeps settings (persist_settings), in a
-## window (not headless) and not on the web, decides. Where the start must begin again on another method it says so
-## on `host` (flash()), quits two frames on and returns true: the caller then loads nothing.
 static func check_at_start(host: Node, settings: Variant) -> bool:
 	var choice: String = normal((settings as Dictionary).get("renderer", "auto") if settings is Dictionary else "auto")
 	host.set("renderer_choice", choice)
@@ -395,21 +391,15 @@ static func check_at_start(host: Node, settings: Variant) -> bool:
 		RenderScale.choose(host.get_viewport(), flagged)
 	if not bool(host.get("persist_settings")) or DisplayServer.get_name() == "headless" or OS.has_feature("web"):
 		return false
-	# The frame cap: the engine took it from the file already where there was one; the adapter's default otherwise.
-	# A --max-fps on the command line wins, as it does over the file.
 	if not pinned_fps():
 		Engine.max_fps = settle_fps(RenderingServer.get_video_adapter_type())
 	if flagged <= 0.0:
 		RenderScale.choose(host.get_viewport(), settle_scale(RenderingServer.get_video_adapter_type()))
 	var method: String = decide(choice)
 	if method.is_empty():
-		# The second start says that it is the second, so that the command line reads as one story.
 		if restarted():
 			print(started_again_notice(RenderingServer.get_current_rendering_method()))
 		return false
-	# Said three times over, since a window that closes by itself at the first start was taken for a crash (the
-	# user, release build, 2026-10-01): on the command line, in the notice line, and in the middle of the screen
-	# for long enough to be read.
 	var words: String = restart_notice(method, adapter_words())
 	print(words)
 	host.call("flash", words)

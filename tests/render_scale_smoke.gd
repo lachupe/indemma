@@ -146,11 +146,21 @@ func check_start() -> void:
 	host.queue_free()
 
 func check_ladder() -> void:
-	check(Array(RenderScale.steps_under(1.0)) == [1.0, 0.85, 0.75, 0.7, 0.5], "from 100 %: every share of the menu down to the floor")
-	check(Array(RenderScale.steps_under(0.75)) == [0.75, 0.7, 0.5], "a lower ceiling: the shares under it")
-	check(Array(RenderScale.steps_under(0.8)) == [0.8, 0.75, 0.7, 0.5], "a hand-written ceiling heads the menu's shares under it")
-	check(Array(RenderScale.steps_under(0.5)) == [0.5] and Array(RenderScale.steps_under(0.3)) == [0.3],
-		"at or under the floor: the ceiling alone")
+	for ceiling: float in [2.0, 1.0, 0.9, 0.85, 0.8, 0.75, 0.6, RenderScale.FLOOR, 0.4]:
+		var ladder: Array[float] = RenderScale.steps_under(ceiling)
+		var wanted: Array[float] = []
+		for each: float in RendererChoice.SCALE_CHOICES:
+			if each < ceiling and each >= RenderScale.FLOOR and not is_equal_approx(each, ceiling):
+				wanted.append(each)
+		var falling: bool = true
+		for index: int in range(1, ladder.size()):
+			falling = falling and ladder[index] < ladder[index - 1]
+		check(is_equal_approx(ladder[0], ceiling), "ceiling %.2f: the ladder starts at the ceiling" % ceiling)
+		check(falling, "ceiling %.2f: the ladder falls step by step: %s" % [ceiling, str(ladder)])
+		check(ladder.slice(1).all(func(each: float) -> bool: return each in wanted) and wanted.all(func(each: float) -> bool: return each in ladder),
+			"ceiling %.2f: below it every share of the menu from the floor up, and nothing else: %s" % [ceiling, str(ladder)])
+		if ceiling <= RenderScale.FLOOR:
+			check(ladder.size() == 1, "ceiling %.2f at or under the floor: the ceiling alone" % ceiling)
 	check(is_equal_approx(RenderScale.budget_ms(30, 144.0), 1000.0 / 30.0), "a frame cap sets the budget")
 	check(is_equal_approx(RenderScale.budget_ms(0, 144.0), 1000.0 / 144.0), "no cap: the screen's refresh")
 	check(is_equal_approx(RenderScale.budget_ms(0, -1.0), 1000.0 / RenderScale.FALLBACK_HZ), "no refresh known: the fallback's")
@@ -231,17 +241,44 @@ func check_owner() -> void:
 	RenderScale.choose(root, 0.85)
 	owner.watch(self)
 	owner.share()
-	check(is_equal_approx(owner.ceiling, 0.85) and same(owner.steps, [0.85, 0.75, 0.7, 0.5]),
+	check(is_equal_approx(owner.ceiling, 0.85) and same(owner.steps, RenderScale.steps_under(0.85)),
 		"the owner takes the root's share as its ceiling: %s" % str(owner.steps))
 	RenderScale.choose(root, 1.0)
 	check(is_equal_approx(owner.ceiling, 1.0) and is_equal_approx(root.scaling_3d_scale, 1.0) and owner.step == 0,
 		"a share chosen goes through the owner: its ceiling and the root's")
+	var now: Array[int] = [0]
+	var gpu: Array[int] = [100000]
+	owner.clock = func() -> int: return now[0]
+	owner.gpu_source = func() -> int: return gpu[0]
 	owner.set_dynamic(true)
+	for frame: int in RenderScale.DOWN_SAMPLES - 1:
+		owner.on_drawn()
+	check(owner.step == 0, "slow drawn frames, fewer than the window: no step")
+	owner.on_drawn()
+	check(owner.step == 1 and owner.changes == 1 and is_equal_approx(root.scaling_3d_scale, owner.steps[1]),
+		"the window's worth of slow drawn frames: one step down, on the root")
+	for frame: int in RenderScale.UP_SAMPLES * 3:
+		owner.on_drawn()
+	check(owner.step == 1, "slow still, but within the least gap: no second step")
+	now[0] += RenderScale.LEAST_GAP_MSEC
+	for frame: int in RenderScale.LAG_FRAMES + RenderScale.DOWN_SAMPLES:
+		owner.on_drawn()
+	check(owner.step == 2 and owner.changes == 2, "after the least gap, still slow: the next step down")
+	now[0] += RenderScale.LEAST_GAP_MSEC
+	var before: int = owner.samples.size()
+	RenderingServer.render_loop_enabled = false
 	for frame: int in 40:
 		await process_frame
-	check(owner.step == 0 and owner.changes == 0 and is_equal_approx(root.scaling_3d_scale, 1.0),
-		"headless nothing is drawn: no sample, no change")
-	owner.step = 2
+	RenderingServer.render_loop_enabled = true
+	check(owner.step == 2 and owner.samples.size() == before, "frames that draw nothing give no sample and no step (%d -> %d)" % [before, owner.samples.size()])
+	owner.ready = func() -> bool: return false
+	owner.on_drawn()
+	check(owner.samples.is_empty() and owner.step == 2, "the start not settled: the samples dropped, no step")
+	owner.ready = Callable()
+	gpu[0] = 0
+	for frame: int in RenderScale.UP_SAMPLES * 2:
+		owner.on_drawn()
+	check(owner.step == 2 and owner.samples.is_empty(), "a GPU time of 0 is no sample")
 	owner.set_dynamic(false)
 	check(owner.step == 0 and is_equal_approx(root.scaling_3d_scale, 1.0), "switched off: back at the ceiling")
 	owner.unwatch()

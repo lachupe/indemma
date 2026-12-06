@@ -103,9 +103,6 @@ var title := HudStyle.label("Graphics", HudStyle.WINDOW_SIZE, &"title")
 ## The groups' headings and rows, in order.
 var row_box := VBoxContainer.new()
 var close_button := Button.new()
-## Each row's drop-down and note, by the row's key: "preset", "renderer", "window", "size", "fps", "dim", "scale", "dynamic_scale",
-## "textures", "characters", "full_textures", "warm", "shadows", "cascades", "props", "trees", "tree_shadows", "water", "features", "barrier",
-## "land", "land_mesh", "fine", "clouds", and the Lighting rows (GraphicsSettings.LIGHTING_ROWS).
 var pickers: Dictionary[String, OptionButton] = {}
 var notes: Dictionary[String, Label] = {}
 ## The rows whose change waits for a restart (their notes say so), and what each stood at when this run first filled

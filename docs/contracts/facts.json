@@ -4422,7 +4422,7 @@
     "tests/render_scale_smoke.gd",
     "tests/shader_warmup_smoke.gd"
    ],
-   "drawn_check": "tests/render_scale_smoke.gd (a share chosen reaches the root viewport with its mode through the owner; the step rule on a synthetic GPU load settles with no change in its second half, never under the floor or over the ceiling; tests/shader_warmup_smoke.gd: the warm stamp is the same at every live scale)",
+   "drawn_check": "tests/render_scale_smoke.gd (a share chosen reaches the root viewport with its mode through the owner; one sample a drawn frame: slow drawn frames step down one step after the window and the gap, frames that draw nothing or a GPU time of 0 give no sample and no step; the step rule on a synthetic GPU load settles with no change in its second half, never under the floor or over the ceiling; tests/shader_warmup_smoke.gd: the warm stamp is the same at every live scale)",
    "ticket": "PERF.24",
    "state": "settled"
   },
