@@ -55,6 +55,34 @@ func run() -> void:
 	print("Forest filler smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
+func drawn_layers(filler: Node) -> PackedStringArray:
+	var found: PackedStringArray = []
+	for chunk: Vector2i in filler.chunks:
+		for child: Node in filler.chunks[chunk].get_children():
+			var layer := child as MultiMeshInstance3D
+			if layer != null:
+				found.append("%s %s %d %d %s" % [chunk, layer.name, layer.multimesh.instance_count, int(layer.get_meta(DialRanks.BASE, -1)), var_to_str(BatchPoses.of(layer))])
+	found.sort()
+	return found
+
+func worker_as_at_once(window: MapWindow, filler: Node) -> void:
+	var at_once: PackedStringArray = drawn_layers(filler)
+	var totals: Dictionary = filler.totals()
+	filler.clear_chunks()
+	(filler.get("_pieces") as Dictionary).clear()
+	filler.threaded = true
+	var rounds: int = 0
+	while rounds < 1000:
+		filler.build_near(window, MapFillerScript.ASKED_AT_ONCE)
+		if not filler.building():
+			break
+		(filler.get("_jobs") as JobQueue).drain()
+		filler.take_posed()
+		rounds += 1
+	filler.threaded = false
+	check(rounds > 0 and drawn_layers(filler) == at_once and filler.totals() == totals,
+		"Chunks posed on a worker are the chunks built at once: %d rounds, %d layers, %s vs %s" % [rounds, at_once.size(), filler.totals(), totals])
+
 func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String) -> void:
 	map.index_room({"room_id": id, "server_id": "", "name": "Room " + id, "attributes": {},
 		"map_position_enu": [cell.x, cell.y, cell.z], "fields": {"terrain": [terrain]}, "exits": {}})
@@ -167,6 +195,7 @@ func synthetic() -> void:
 			stray += 1
 	check(stray == 0, "No piece on a room or the footprint: %d" % stray)
 	not_pickable(filler)
+	worker_as_at_once(window, filler)
 	# FIX.578: no chunk layer spreads wider than one LAYER_CELL square (Godot culls a MultiMesh and takes its far level by its
 	# whole box).
 	var wide: int = 0
