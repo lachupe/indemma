@@ -243,7 +243,7 @@ def main(argv=None):
             shutil.rmtree(folder, ignore_errors=True)
 
 
-def bake(argv, made):
+def argument_parser():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--map", default=default_map(), help="the MMapper XML map (default: map.conf's)")
     parser.add_argument("--arda", default=None, help="folder with arda-dem/ and me-gis/ (default: store_paths.arda(), the store checkout's)")
@@ -255,6 +255,7 @@ def bake(argv, made):
     parser.add_argument("--allow-stale-bake", action="store_true", help="only warn where found.json's `bake` is stamped for other layers than its header's")
     parser.add_argument("--census", default=None, help="a census of tools/arrow_census.gd: the rects the bake stamps are compared with the layout's (heights.json `parity`)")
     parser.add_argument("--edges", default=os.path.join(PROJECT, "data", "world", "edges.json.gz"), metavar="FILE", help="what `tools/edges_bake.sh` wrote: the edge table the coarse bodies read (bake/coarse_bodies.py)")
+    parser.add_argument("--edge-land", default=None, metavar="FILE", help="stage 2: the edge table answered by stage 1's land (bake/transform_edge_land.py), read from fine_field on and shipped in place of --edges")
     parser.add_argument("--people", default=os.path.join(PROJECT, "data", "world", "people.json"), metavar="FILE", help="what the release's people step "
                         "(`python3 -m bake.transform_people`, O1, ADR 0256) wrote: who built each room, shipped as OUT/people.json")
     parser.add_argument("--front-stairs", default=None, metavar="FILE", help="what the edge step wrote with no land: the placed ways of every space's "
@@ -318,6 +319,11 @@ def bake(argv, made):
     parser.add_argument("--force", action="store_true", help="--from-stage: run even when an input the snapshot was made from has changed (bake/manifest.py)")
     parser.add_argument("--status", nargs="?", const=os.path.join(PROJECT, "data", "world"), default=None, metavar="DIR",
                         help="only say whether DIR's bake (default data/world) is fresh (bake/stale.py; --map holds the map too). Exit 0 fresh, 1 stale")
+    return parser
+
+
+def bake(argv, made):
+    parser = argument_parser()
     args = parser.parse_args(argv)
     args.front_stairs = args.front_stairs or os.path.join(os.path.dirname(os.path.abspath(args.edges)), "front_stairs.json")
     if args.status:
@@ -406,6 +412,10 @@ def write_twins(out):
     that the manifest names them: here every such file is final."""
     written = godot_variant.twin_all(out)
     log("  twins: %d binary twins of the game's JSON files (bake/godot_variant.py)" % len(written))
+
+
+def shipped_edges(args):
+    return args.edge_land or args.edges
 
 
 def manifest_arguments(args):
@@ -1138,17 +1148,17 @@ def fine_field_stage(ctx):
     # borders design §3 (FEAT.67 P1.2): the coarse bodies over chains of closed sides, as ridges of the solve; masses.json and the edges' marks; P1.4: side_compose plans sides.json after the fine grid
     if floors_only:
         pass
-    elif os.path.exists(args.edges):
-        coarse_ridges, _ = call_cache.coarse_plan(args.map, args.edges, {str(i): v for i, v in height.items() if isinstance(v, (int, float))}, hand_layers.OVERLAYS, args.out, args.desolation_of)
+    elif os.path.exists(shipped_edges(args)):
+        coarse_ridges, _ = call_cache.coarse_plan(args.map, shipped_edges(args), {str(i): v for i, v in height.items() if isinstance(v, (int, float))}, hand_layers.OVERLAYS, args.out, args.desolation_of)
         land_extras["ridges"] = list(land_extras["ridges"]) + coarse_ridges; log("  coarse bodies: %d land records" % len(coarse_ridges))
-    else: log("  warning: no %s (tools/edges_bake.sh): no coarse bodies" % args.edges)  # noqa: E701
+    else: log("  warning: no %s (tools/edges_bake.sh): no coarse bodies" % shipped_edges(args))  # noqa: E701
     clock.lap("land_extras, coarse_bodies")
     # the open-water sides (bake/open_sides.py hand_open_sides()); the rooms of the sea (FIX.271): their water stands at the sea's level, the
     # height of ME-DEM's sea (lift_of(0), the height curve's first point), with the water joined to it under that level (water_bake.sea_reaches())
     open_sides, sea_rooms = hand_open_sides()
     sea_level = float(heights["height_curve"][0][1])
     solved = {"hand": not args.story_shifts_only, "mode": "off" if args.story_shifts_only else args.surface, "workers": args.surface_workers or configured_workers(), "dump": args.surface_dump, "cache": args.surface_cache, "resume": None if args.story_shifts_only else getattr(args, "surface_resume", None), "floors_only": floors_only, "land_extras": land_extras, "tile_keep": tile_keep.tile_keep_of(args),
-              "edges": args.edges, "summits": hand_summits, "rivers": hand_courses, "open_sides": open_sides, "sea_rooms": sea_rooms, "sea_level": sea_level, "sea_cliffs": sorted([r, sd] for r, sd in side_hand.sea_cliffs(args.map)),
+              "edges": shipped_edges(args), "summits": hand_summits, "rivers": hand_courses, "open_sides": open_sides, "sea_rooms": sea_rooms, "sea_level": sea_level, "sea_cliffs": sorted([r, sd] for r, sd in side_hand.sea_cliffs(args.map)),
               "statements": args.statements, "house_rooms": sorted(solve["house_rooms"]), "bed_floors": {b: row["floor"] for b, row in (solve.get("beds") or {}).items()},
               **landform_field.canyon_inputs(landform_field.load(args.out)), "statement_edges": (story or {}).get("statement_edges") or [], "unions": (story or {}).get("unions") or [],
               "steps": [(u, l, e["need"]) for (u, l), e in ((story or {}).get("needs") or {}).items()],
@@ -1396,7 +1406,7 @@ def write_stage(ctx):
 def planes_stage(ctx):
     """The sites (bake/sites.py) and the planes-and-faces stage on the world written (--planes-faces)."""
     args, planes_dump, rooms, spaces, solve = ctx.args, ctx.planes_dump, ctx.rooms, ctx.spaces, ctx.solve
-    from bake import sites as site_step, play_zones, room_floors; site_step.write(args.map, args.edges, args.out, log); play_zones.write(args.out, log); room_floors.write(args.map, args.edges, args.out, log)   # noqa: E702  the site per space (FEAT.224), before the land and sides read it; the play zones (FEAT.268); the floors the rooms' words state (B9, FIX.444)
+    from bake import sites as site_step, play_zones, room_floors; site_step.write(args.map, shipped_edges(args), args.out, log); play_zones.write(args.out, log); room_floors.write(args.map, shipped_edges(args), args.out, log)   # noqa: E702  the site per space (FEAT.224), before the land and sides read it; the play zones (FEAT.268); the floors the rooms' words state (B9, FIX.444)
     planes_clock = stage_clocks.Parts()
     if args.planes_faces != "off" and planes_dump:
         # The planes-and-faces stage (tools/planes_faces_stage.py): the land solved again tile by tile from the rooms' planes, the faces and the water, the world's files rewritten in place.

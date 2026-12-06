@@ -6,6 +6,8 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "feat/fx-520"
 ---
 
 # FEAT.520 — The fx seam and the first spell looks (client only)
@@ -69,11 +71,60 @@ Source: indemma-knowledge, readings/spell-effects-2026-12-05/ (visual-design.md,
 Rules for every ticket of this set: all effects written by us (own shaders, CPU particles), no packs; the muted style of the user applies throughout; the facts registry row for "what an event looks like" arrives with FEAT.520.
 Dependencies: none (MMapper unchanged). Blocks FEAT.521, FEAT.523.
 
+The user's decisions on the first pictures (2026-12-05, through the coordinator):
+  - The per-show materials: "Allow, with reason": fx_show.gd has one `material_new` allowance in
+    tests/architecture_allowlist.json (one ShaderMaterial per pooled piece, uniforms set each frame, capped by the pool).
+  - "Strengthen the weak ones", in the muted style: the gather a clear glow in the hand; the fizzle a visible grey
+    puff; burning hands a flame cone with fire on the target; magic missile a few bright darts; shocking grasp a
+    crackle at the touch, not a beam; dots stop when their effect stops. Lightning bolt, heal and the release ring stay.
+  - Fireball ("Fireball looks not that nice. just a circle or so"): a burning orb with a short flame trail, and on
+    impact fire enveloping the one struck (MUME: "completely envelops X in flames") and a short scorch, no flat ring;
+    grander than magic missile.
+
+Round 3, the user's choice "Round 3, muted fire" on the round-2 sheet (2026-12-05, through the coordinator):
+  - Fire gets its own muted flame. The user allowed a material_new allowance for it; none was needed: the muted
+    flame is one shared material of the fires' shader with muted colours (MaterialLibrary.shaded_with(), constant
+    uniforms), so the allowlist is unchanged.
+  - The fireball flies level from the hands to the chest, a ball with a trailing tail and embers, no upright flame.
+  - Burning hands: a wide cone from the hands onto the front of the one struck, and the fire on its front.
+  - The fizzle: a soft puff that disperses. A bigger magic missile impact.
+  - The caster turns to its foe when it starts casting, through the one owner of facing in a fight
+    (CombatBlows.face_off(), the foe from CombatDirector.foe_view()).
+
+Round 4, the user on round 3 (2026-12-05, through the coordinator): "What is missing is impact animation. Some spells
+like harm dispel evil are concentrated around the impact more then effects, i think".
+  - Every attack spell has an impact on the one struck at the moment its blow lands: the carrier's lands_at is the
+    answer's time CombatBlows works out (the one owner of when the struck figure reacts), and the flare is sized by
+    the spell's level through the show's size. Fireball: a hot burst and the fire engulfing; lightning bolt: a flash,
+    a ring and a crackle over the front of the body; magic missile: a violet flare as each dart lands; burning hands:
+    flames licking over the front; shocking grasp: a two-beat sparking jolt.
+  - Harm and dispel evil stay FEAT.521 (impact first).
+  - The cast clips' side-on stance: measured, it is the clips' own torso yaw (see the hand-over), not facing.
+
 ## Handoff / resume
 
 Updated: 2026-12-05 CET
-Commit: none yet (record only)
-Implemented: nothing; ticket written from the study.
-Validation: none yet
-Next action: pick up when its dependencies allow.
-Blockers / unverified: none
+Commit: feat/fx-520 (laptop bring-up after the arch worker's WIP 3a89cabe3)
+Implemented: FxPlayer (child `fx` of CombatDirector), pooled FxShow, shaders fx_glow / fx_ring / fx_beam,
+  data/fx/effects.json, the wiring in on_cast / release / strike / on_affect / clang, Settings > Comfort > Spell effects,
+  facts row fx.event_look, ADR 0264; fx kinds merged into data/render/warm_kinds.json from a narrow record run (Bree).
+Validation:
+  - `./run.sh --headless --script tests/fx_player_smoke.gd`: cues name a known look, a school and a level; a carrier
+    arrives at the answer's impact time; one finish burst per cast in either order; the gather goes with the ring
+    (timeout included); fizzle and backfire; level alone scales; off / reduced; the budget keeps the player's own;
+    every look is under two seconds; every kind a show draws is in the shipped warm-up list.
+  - Recording the fx kinds: `XDG_DATA_HOME=<scratch>/warm-record ./run.sh --headless --script tools/long_frames_probe.gd
+    -- --map=$(tools/store_paths.py map) --live --warm-record --places=bree --approach=3 --inside=3`; `--warm-record`
+    (and `--fx` alone) plays every effect once on the player's figure (FxPlayer.play_every()). Merge only the new
+    kinds into data/render/warm_kinds.json.
+  - Pictures: `tools/godot_slot.sh tools/headless_gpu_run.sh --gpu=auto --out=DIR --method=mobile --timeout=600 --
+    --script res://tools/fx_capture.gd -- --out=DIR [--only=fireball,heal] [--mode=full|reduced]`: two figures on a
+    plain floor, each effect frozen at a telling moment on the fx clock, DIR/fx-<shot>.png.
+Next action: the user's look at the round-4 pictures (<storage>/fx520/pictures-r4 on the test machine: mobile,
+  gl_compatibility, forward_plus), then the perf tour on Mobile (follow-up, not this branch).
+Blockers / unverified: the cast clips (spell_simple_enter/shoot) twist the torso away from the aim while the root
+  faces it: on the townsfolk body, hips about 27 and upper chest about 44 degrees from their idle yaw, the left hand
+  reaching forward; a clip matter for its own ticket. test_quick_gate and test_bake_stale time out at 300 s on the
+  laptop. The effects are seen only in close pictures on a plain floor (fx_capture), not in a fight in
+  the game; no perf tour; the record run met the fx kinds in Bree only. Round 2 (the user's decisions above) is in the branch; its pictures are
+  in <storage>/fx520/pictures-r2 on the test machine.

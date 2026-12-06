@@ -5082,7 +5082,7 @@
   },
   {
    "id": "launcher.fresh_start",
-   "sees": "what a first start depends on and what the launcher's \"Reset to a fresh start…\" (and --wipe-settings / --wipe-game) deletes: the shared user folder's contents (its packs/ only with the game), the pre-rename folder, the launcher's settings; with the game, the release's files but the launcher's program, its manifest, .previous/ and .update/ (not the lock)",
+   "sees": "what a first start depends on and what the launcher's \"Reset to a fresh start…\" (and --wipe-settings / --wipe-game) deletes: the shared user folder's contents (its packs/ only with the game, never a file the running launcher holds open, its own log: LauncherWipe.own_open_files()), the pre-rename folder, the launcher's settings; with the game, the release's files but the launcher's program, its manifest, .previous/ and .update/ (not the lock)",
    "stage": "launcher",
    "owner": "src/runtime/launcher/launcher_wipe.gd:targets",
    "record": "",
@@ -5187,6 +5187,198 @@
    ],
    "drawn_check": "tests/world_pack_twins_smoke.gd (every twinned file of the bake folder: the twin as the game reads it deep-equals JSON.parse of its JSON, type by type, floats exactly; the encoder's fixture is Godot's own var_to_bytes bytes)",
    "ticket": "FEAT.519",
+   "state": "settled"
+  },
+  {
+   "id": "figure.skin_ties",
+   "sees": "which bone moves a figure's face and beard: on every body the library animates that has a Head bone, the skin in front of the neck above the neck joint (face, mouth, chin, the beard's root) is the head's own, fading to the body's own weights at the shoulders' line, so the mouth and the beard turn with the face (FIX.917)",
+   "stage": "game runtime",
+   "owner": "src/runtime/bodies/head_ties.gd:tie",
+   "record": "",
+   "readers": [
+    "src/runtime/bodies/retargeted_body.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/head_ties_smoke.gd"
+   ],
+   "drawn_check": "tests/head_ties_smoke.gd (every installed body the library animates: every vertex held by the head at least as much as its reach; in the cast clips the face's skin stays where the head carries it, within 0.002 of the body's height)",
+   "ticket": "FIX.917",
+   "state": "open"
+  },
+  {
+   "id": "sound.mix",
+   "sees": "how loud each kind of sound is heard and whether it is heard at all: the master volume and mute, music on or off and its volume, ambience on or off and its volume, effects and notifications; silent in an agent's or a test's game run",
+   "stage": "game runtime",
+   "owner": "src/runtime/audio/sound_mix.gd:levels",
+   "record": "user://renderer.cfg [indemma] sound_* (SoundSettings)",
+   "readers": [
+    "src/runtime/audio/sound_engine.gd",
+    "src/runtime/hud/sound_strip.gd",
+    "src/runtime/hud/sound_page.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/sound_mix_smoke.gd",
+    "tests/architecture_smoke.gd"
+   ],
+   "drawn_check": "tests/sound_mix_smoke.gd (with made settings, each bus's volume and mute on the AudioServer are SoundMix.levels()'; the strip and the Sound page show a change made by the other; a non-persisting host is silent)",
+   "ticket": "FEAT.528",
+   "state": "settled"
+  },
+  {
+   "id": "fx.event_look",
+   "sees": "what an event looks like: the spell and fight effects drawn for a cast's gather, release, fizzle and backfire, an attack spell's carrier and impact, a heal, a parry's sparks, an earthquake's wave, debris and dust, the moment sanctuary, armour or shield takes hold, and an attack spell's kill variant (FEAT.521: a death line lands the spell at once as a kill, FxPlayer.slain()) (data/fx/effects.json: cue -> look, and a tint for a cue that names no spell; a spell's school, which gives the colour, and its level, which alone gives the scale, come from the spell table, fact spell.identity). Played by FxPlayer.play(), called by CombatDirector and its helpers with the figures they resolved and the impact time they computed; the fx layer listens to nothing, resolves no names and queues no blows. Particles and effect quads of events are made only in the fx layer. Every cue's moments are a record whether or not anything is drawn (FxCue): FxPlayer.sounded(cue, phase, source, at, facts) gives gather, release, fizzle, backfire, carrier, impact, kill and ended before the look-up, the Spell effects setting and the budget, for casters with no figure too (FEAT.536); blows and the parry's sparks never sound through it",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/fx_player.gd:play",
+   "record": "data/fx/effects.json",
+   "readers": [
+    "src/runtime/world/combat_blows.gd:on_earthquake",
+    "src/runtime/world/combat_blows.gd:release",
+    "src/runtime/world/combat_blows.gd:strike",
+    "src/runtime/world/combat_director.gd:on_cast",
+    "src/runtime/world/combat_director.gd:on_unseen_cast",
+    "src/runtime/world/combat_states.gd:on_affect",
+    "src/runtime/world/combat_states.gd:on_death",
+    "src/runtime/world/combat_states.gd:on_self",
+    "tools/fx_capture.gd",
+    "tools/long_frames_probe.gd:play_effects"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(CPU|GPU)Particles3D\\.new\\(",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/world/fx_show.gd",
+      "src/runtime/bodies/fire_view.gd",
+      "src/runtime/render/weather_view.gd",
+      "src/runtime/world/place_particles.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.520"
+    },
+    {
+     "pattern": "shaders/fx_(glow|ring|beam)\\.gdshader",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/world/fx_show.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.520"
+    },
+    {
+     "pattern": "\\b(CombatFeed|blow_pair|figure_id_of)\\b",
+     "paths": [
+      "src/runtime/world/fx_*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.520"
+    }
+   ],
+   "guards": [
+    "tests/fx_player_smoke.gd",
+    "tests/spell_sounds_smoke.gd"
+   ],
+   "drawn_check": "tests/fx_player_smoke.gd (plays the cues through CombatDirector and reads what the shows draw: the carrier between hands and target before the impact time and at the target then, a higher level larger, nothing under off, the gather gone with the ring)",
+   "ticket": "FEAT.520",
+   "state": "settled"
+  },
+  {
+   "id": "spell.identity",
+   "sees": "what a spell is: its name and the other names MUME or MMapper give it, its guild, its level and its school (the family of its look and its sound): the colour and size of its effects and the school and level its sound moments carry (FxPlayer.sounded facts). data/spells/spells.json from MUME's help pages, read only through Spells; no other table or code holds a spell-to-school or spell-to-level map",
+   "stage": "game runtime",
+   "owner": "src/runtime/data/spells.gd",
+   "record": "data/spells/spells.json",
+   "readers": [
+    "src/runtime/world/fx_player.gd:play",
+    "src/runtime/world/fx_player.gd:school_of",
+    "src/runtime/world/fx_player.gd:spell_cue",
+    "src/runtime/world/fx_player.gd:_draw"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "[\"']school[\"']\\s*:",
+     "paths": [
+      "src/**/*.gd",
+      "tools/**/*.gd",
+      "tools/**/*.py",
+      "bake/**/*.py"
+     ],
+     "allow": [
+      "src/runtime/data/spells.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.536"
+    },
+    {
+     "pattern": "[\"']level[\"']\\s*:",
+     "paths": [
+      "src/runtime/world/fx_*.gd",
+      "src/runtime/audio/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.536"
+    },
+    {
+     "pattern": "combat-help-skills\\.tsv",
+     "paths": [
+      "src/**/*.gd",
+      "tools/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.536"
+    }
+   ],
+   "guards": [
+    "tests/spell_sounds_smoke.gd",
+    "tests/test_spell_table.py"
+   ],
+   "drawn_check": "tests/spell_sounds_smoke.gd (reads what is drawn and what sounds: a fireball's show takes the fire colour of the spell table; a spell with no look and an affect with no look sound with the table's school and level; an alias sounds as its spell)",
+   "ticket": "FEAT.536",
+   "state": "settled"
+  },
+  {
+   "id": "body.overlay",
+   "sees": "what is laid over a figure's body: a condition's tint, an affect's pulse, and the shell of sanctuary, armour or shield (the shell the overlay's next pass, a vertex grow; FEAT.521), and which figures wear a shell within the budget (player, target, then nearest; FxPlayer.fit_shells())",
+   "stage": "game runtime",
+   "owner": "src/runtime/bodies/body_marks.gd:refresh_overlay",
+   "record": "",
+   "readers": [
+    "src/runtime/world/fx_player.gd:fit_shells",
+    "src/runtime/world/combat_director.gd:process_frame_work"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bmaterial_overlay\\s*=[^=]",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/bodies/body_marks.gd",
+      "src/runtime/bodies/rig_pool.gd",
+      "src/runtime/rooms/ice_coat.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.521"
+    }
+   ],
+   "guards": [
+    "tests/fx_player_smoke.gd"
+   ],
+   "drawn_check": "tests/fx_player_smoke.gd (shell_checks: a tint and the sanctuary shell are one overlay with the shell its next pass, the shell alone once the tint goes, nothing left once it ends; the budget keeps the player's and the target's shells)",
+   "ticket": "FEAT.521",
    "state": "settled"
   }
  ],

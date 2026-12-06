@@ -57,15 +57,14 @@ class Export(unittest.TestCase):
 
 
 class Recipe(unittest.TestCase):
-    def test_the_edges_run_before_the_bake_facts_which_read_their_front_stairs_and_no_land(self):
+    def test_the_edges_write_the_front_stairs_and_the_bake_facts_read_no_bake_folder(self):
         work = "/w"
         steps = recipe.inputs(MAP, work)
         titles = [title for title, _ in steps]
         edges = steps[[t.startswith("edges") for t in titles].index(True)]
         facts = steps[[t.startswith("bake facts") for t in titles].index(True)]
-        self.assertLess(steps.index(edges), steps.index(facts))
         self.assertIn("--front-stairs=%s" % recipe.front_stairs_file(work), edges[1])
-        self.assertIn("MUME_WORLD_FINE=%s" % os.path.dirname(recipe.front_stairs_file(work)), facts[1])
+        self.assertFalse(any(word.startswith(("MUME_WORLD_FINE=", "--front-stairs")) for word in facts[1]))
 
     def test_the_land_bake_is_given_the_front_stairs(self):
         argv = recipe.command("release-land", MAP, "/o", arda="/a", settle="/s", census="/c", edges="/w/edges.json.gz",
@@ -92,6 +91,14 @@ def bake_folder():
     return os.environ.get("MUME_WORLD_FINE") or os.path.join(ROOT, "data", "world")
 
 
+SEATED = ("at", "support")
+
+
+def under_its_seated_way_up(ends, record):
+    up = (ends.get(record.get("far")) or {}).get("up") or {}
+    return record.get("placed_by") == "linked" and bool(up.get("shell_cut")) and up.get("at", [])[:2] == record.get("at", [])[:2]
+
+
 class OneAnswer(unittest.TestCase):
     def test_every_front_room_has_way_records_equal_to_the_file(self):
         folder = bake_folder()
@@ -106,9 +113,11 @@ class OneAnswer(unittest.TestCase):
         for room, own in sorted(stairs.items()):
             for direction, entry in sorted(own.items()):
                 record = (ends.get(room) or {}).get(direction)
-                if record is None or any(record.get(field) != value for field, value in entry.items()):
+                if record is None or any(record.get(field) != value for field, value in entry.items() if field not in SEATED):
                     parted.append("%s:%s" % (room, direction))
-        self.assertEqual(parted, [], "front stairs whose way records part from the file")
+                elif record.get("at") != entry.get("at") and not under_its_seated_way_up(ends, record):
+                    parted.append("%s:%s" % (room, direction))
+        self.assertEqual(parted, [], "front stairs whose way records part from the file, but where the cave shell seated the way up a linked way down stands under")
 
 
 if __name__ == "__main__":

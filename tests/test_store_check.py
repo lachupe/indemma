@@ -672,6 +672,17 @@ class Packs(StoreRepo):
         self.assertTrue(os.path.exists(os.path.join(b.repo, 'packs/props/kit/rock_Image_0.png')), 'the library keeps it')
         self.assertEqual(b.read('indemma-store/packs/props/kit/rock.glb'), b'G3' * 100)
 
+    def test_a_world_pushed_before_its_twins_gets_them_on_pull_and_a_release_pull_keeps_them(self):
+        self.pushed()
+        b = self.other()
+        b.store_set = 'release'
+        for kind in (None, 'release', 'release'):
+            with mock.patch.object(store_check.release_set, 'set_mode'):
+                code, stop, out = b.call(store_check.pull, kind=kind)
+            self.assertEqual((code, stop), (0, ''), out)
+            self.assertTrue(os.path.exists(os.path.join(b.root, 'data/world/world.var')), out)
+            self.assertNotIn('parked', out)
+
     def test_a_push_records_only_the_packs_it_sent(self):
         self.pushed()
         release = self.record(self.a)['packs']['world']

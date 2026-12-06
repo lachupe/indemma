@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://bake/steps/bake_step.gd"
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -6,23 +6,23 @@ func _initialize() -> void:
 func run() -> void:
 	var map_path: String = BakeLoad.map_argument()
 	if map_path.is_empty():
-		quit(2)
+		done(2)
 		return
 	var begun: int = Time.get_ticks_msec()
 	var out: String = BakeLoad.argument("emit")        # the scratch file bake/transform_edges.py names (D3: no default path)
 	if out.is_empty():
 		push_error("bake_edges: --emit=FILE is required (bake/transform_edges.py, tools/edges_bake.sh)")
-		quit(2)
+		done(2)
 		return
 	if BakeFolder.story_on() or FileAccess.file_exists(BakeFolder.named(BakeFolder.WORLD)) or BakeFolder.trial().is_empty():
 		push_error("bake_edges: reads no land: run it with MUME_WORLD_FINE=<an empty folder> INDEMMA_HEIGHTS=off (bake/transform_edges.py)")
-		quit(2)
+		done(2)
 		return
 	LandAsk.asking({})
 	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, false, false, BakeLoad.argument("overlay"))
 	if not laid.error.is_empty():
 		push_error(laid.error)
-		quit(1)
+		done(1)
 		return
 	var started: int = Time.get_ticks_msec()
 	var times: Dictionary = {"load": (started - begun) / 1000.0}
@@ -34,7 +34,7 @@ func run() -> void:
 		var asked: Variant = JSON.parse_string(FileAccess.get_file_as_string(only_file))
 		if not asked is Dictionary or not (asked as Dictionary).get("rooms") is Array:
 			push_error("bake_edges: --only=%s holds no {\"rooms\": [...]}" % only_file)
-			quit(2)
+			done(2)
 			return
 		only = (asked as Dictionary)["rooms"]
 	Prof.begin("bake.edge_table")   # Tracy zones when profiling (src/shared/core/prof.gd)
@@ -68,7 +68,7 @@ func run() -> void:
 	var asked: Dictionary = land_if(owner, laid, made, table)
 	if asked.has("error"):
 		push_error("bake_edges: %s" % asked["error"])
-		quit(1)
+		done(1)
 		return
 	table["land_if"] = asked
 	times["land_if"] = (Time.get_ticks_msec() - land_from) / 1000.0
@@ -87,19 +87,19 @@ func run() -> void:
 		for line: String in problems.slice(0, 40):
 			push_error("bake_edges: " + line)
 		push_error("bake_edges: %d problems, nothing written" % problems.size())
-		quit(1)
+		done(1)
 		return
 	DirAccess.make_dir_recursive_absolute(out.get_base_dir())
 	var written := FileAccess.open(out, FileAccess.WRITE)
 	if written == null:
 		push_error("bake_edges: cannot write %s" % out)
-		quit(1)
+		done(1)
 		return
 	written.store_buffer(EdgeTable.encode(table))
 	written.close()
 	var view_file: String = BakeLoad.argument("view")
 	if not view_file.is_empty() and not write_view(view_file, owner, laid.catalogue, laid.overlay, made, owner.sides_rooms if not only_file.is_empty() else []):
-		quit(1)
+		done(1)
 		return
 	var text: String = EdgeTable.report(edges, table.get("unplaced", []))
 	var report: String = BakeLoad.argument("report")
@@ -113,7 +113,7 @@ func run() -> void:
 	print("bake_edges: %d edges, %d doors, %d asking the land -> %s (%.1f s; load %.1f, table %.1f, facts %.1f (land_if %.1f), checks %.1f)" % [
 		edges.size(), (table["doors"] as Dictionary).size(), (table["land_if"] as Dictionary).size(), out, (Time.get_ticks_msec() - started) / 1000.0,
 		times["load"], times["table"], times["facts"], times["land_if"], times["checks"]])
-	quit(0)
+	done(0)
 
 ## Each space's main way (MapLayout.front_way()) onto its frame's row as `front` {"room", "dir", "in"}: `in` false where the way does
 ## not lead from its room into the space (a space with no way in, its front across its way out, SpaceEntries.resolve_entry(); or none at
@@ -162,9 +162,6 @@ static func view_of(layout: MapLayout, id: String) -> String:
 		beside.append(layout.beside(id, side))
 	return var_to_str([layout.rect_of(id), layout.storey_of(id), layout.frame_of(id), layout.group_of(id), layout.scale_of(id), beside]).md5_text()
 
-static func answers_of(question: String) -> Array:
-	return LandAsk.answers_of(question)
-
 static func land_if(owner: EdgeWays, laid: LayoutPipeline.LayoutResult, made: Array[EdgeWay], table: Dictionary) -> Dictionary:
 	var records: Dictionary = {}
 	for record: Dictionary in table["edges"]:
@@ -200,14 +197,14 @@ static func land_alternatives(owner: EdgeWays, laid: LayoutPipeline.LayoutResult
 	for question: String in questions:
 		var grown: Array = []
 		for combo: Dictionary in combos:
-			for answer: Variant in answers_of(question):
+			for answer: Variant in LandAsk.answers_of(question):
 				grown.append(combo.merged({question: answer}))
 		combos = grown
 	var alternatives: Array = []
 	for combo: Dictionary in combos:
 		var hypothesis: Dictionary = {}
 		for question: String in combo:
-			if combo[question] != answers_of(question)[0]:
+			if combo[question] != LandAsk.answers_of(question)[0]:
 				hypothesis[question] = combo[question]
 		var again: Array = made_under(owner, laid, edge, hypothesis)
 		if again.is_empty():
