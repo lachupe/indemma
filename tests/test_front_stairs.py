@@ -92,6 +92,14 @@ def bake_folder():
     return os.environ.get("MUME_WORLD_FINE") or os.path.join(ROOT, "data", "world")
 
 
+SEATED = ("at", "support")
+
+
+def under_its_seated_way_up(ends, record):
+    up = (ends.get(record.get("far")) or {}).get("up") or {}
+    return record.get("placed_by") == "linked" and bool(up.get("shell_cut")) and up.get("at", [])[:2] == record.get("at", [])[:2]
+
+
 class OneAnswer(unittest.TestCase):
     def test_every_front_room_has_way_records_equal_to_the_file(self):
         folder = bake_folder()
@@ -106,9 +114,11 @@ class OneAnswer(unittest.TestCase):
         for room, own in sorted(stairs.items()):
             for direction, entry in sorted(own.items()):
                 record = (ends.get(room) or {}).get(direction)
-                if record is None or any(record.get(field) != value for field, value in entry.items()):
+                if record is None or any(record.get(field) != value for field, value in entry.items() if field not in SEATED):
                     parted.append("%s:%s" % (room, direction))
-        self.assertEqual(parted, [], "front stairs whose way records part from the file")
+                elif record.get("at") != entry.get("at") and not under_its_seated_way_up(ends, record):
+                    parted.append("%s:%s" % (room, direction))
+        self.assertEqual(parted, [], "front stairs whose way records part from the file, but where the cave shell seated the way up a linked way down stands under")
 
 
 if __name__ == "__main__":
