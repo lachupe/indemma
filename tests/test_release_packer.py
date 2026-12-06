@@ -141,6 +141,10 @@ class Packer(unittest.TestCase):
         files = export()
         self.assertEqual(release.missing(files, packer.sources(files)), ["assets/props/gone.png", "assets/props/kit.gltf"])
 
+    def test_a_store_file_no_release_ships_is_not_asked_of_the_export(self):
+        held = {"data/world/height.bin", "tools/world_fixture.json"}
+        self.assertEqual(packer.shipped(held, RULES), {"data/world/height.bin"})
+
     def test_closed_sources_are_counted_per_pack(self):
         files = export()
         grouped, _, _ = packer.assign(files, RULES)

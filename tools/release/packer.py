@@ -194,7 +194,13 @@ def load_release_set(rules, root=pack_rules.ROOT):
     import store_check  # noqa: E402 (heavy; only a real build needs it)
     held = set().union(*store_check.release_set_files(root).values())
     folders = [folder for folder, _ in rules.folders]
-    return ReleaseSet(held, folders, pack_rules.tracked(root))
+    return ReleaseSet(shipped(held, rules), folders, pack_rules.tracked(root))
+
+
+def shipped(paths, rules):
+    """The paths a release ships: the release set less what packs.json's `never` names (a store file the bake writes
+    for itself, such as the world's JSON beside its binary twin)."""
+    return {path for path in paths if rules.which(path) != pack_rules.NEVER}
 
 
 def assign(files, rules, extras=None, release_set=None):
