@@ -1,0 +1,43 @@
+---
+id: "FIX.953"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "houses/models"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.953 — Legend home 110118 (Chamber of Lightning) drawn as a bare brown box behind 105224's north arch
+## Goal and scope
+
+Development pictures new-1205c (<storage>/verify/new-1205c, wide16bake 046365b4b, not judged by a verifier), judged by Cities on 2026-12-06 while checking FIX.922 and FIX.934; the Coordinator asked these be filed.
+
+Seen: 105224:orbit:0:0.4:14 and 105224:eyes:0 through the north arch: a plain brown box with an olive top stands where 110118
+(Chamber of Lightning, a legend home since MAPEDIT.864, door at 105224 north) is. A legend home with no model and no texture is drawn
+as a bare mass. Related: FIX.528 (a legend home drawn as a giant cell-sized house). Find the drawer of a legend home with no model and
+give it the building's look (a house model by its words, or the kit's walls and roof), never a bare box.
+
+Fact and owner: to look up first (tools/facts.py who); a new row if none" adds the row>
+
+## Acceptance
+
+- No legend home is drawn as an untextured box; a rule test on a made legend home with no model.
+- 105224's north arch shows a building behind it.
+
+## Validation
+
+The rule test; quick_gate; pictures of the named views after the bake.
+
+## Decisions and evidence
+
+Pictures: <storage>/verify/new-1205c/sheets/FIX_922.png and FIX_934.png.
+
+## Handoff / resume
+
+Updated: 2026-12-06 CET
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: find the owner of the fact and fix the cause
+Blockers / unverified: the pictures predate nb1206a (bc898b161); recheck on a retake first

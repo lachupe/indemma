@@ -786,3 +786,4 @@ fx_player_smoke map
 effect_events_smoke fast
 exit_rule_smoke fast
 figure_stage_smoke fast
+sound_mix_smoke fast
