@@ -4,6 +4,7 @@ import unittest
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 TABLE = os.path.join("data", "spells", "spells.json")
+FAMILIES = {"fire", "lightning", "arcane", "dark", "earth", "mind", "heal", "ward", "travel", "create", "divine", "door", "other"}
 LEVEL_FREE = (os.path.join("data", "fx"), os.path.join("data", "audio"))
 
 
@@ -45,6 +46,7 @@ class SpellTable(unittest.TestCase):
             self.assertTrue(row["level"] is None or 1 <= row["level"] <= 50, name)
             self.assertTrue(row["help"].endswith(".txt"), name)
             self.assertIn(row["aim"], {"self", "target", "area"}, name)
+            self.assertIn(row["family"], FAMILIES, name)
             for word in [name] + row["aliases"]:
                 self.assertNotIn(word, names, word)
                 names.add(word)

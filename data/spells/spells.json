@@ -1,9 +1,10 @@
 {
 	"_about": [
-		"Every MUME spell and what it is (FEAT.536; facts row spell.identity, ADR 0212): name -> class, level, school, aliases, help page. The one table of a spell's school and level: FxPlayer reads it through Spells (src/runtime/data/spells.gd), its looks (data/fx/effects.json) and its sound moments (FxPlayer.sounded) both take the school and the level from here.",
-		"class: the guild in MUME's help (cleric, mage, shaman; all for the two Hero ceremonies). level: the guild level of the help page's 'Level' line; null where the help says Hero. school: the family of the spell's look and sound, one of the schools named in data/fx/effects.json's colour table. aliases: another name MUME's lines or MMapper give the spell (MMapper.Combat.Event detail). help: the help page, under <keep>/mume-help/.",
+		"Every MUME spell and what it is (FEAT.536; facts row spell.identity, ADR 0212): name -> class, level, school, aliases, help page. The one table of a spell's school and level: FxPlayer reads it through Spells (src/runtime/data/spells.gd), its looks (data/fx/effects.json) take the school and the level from here, and its sound moments (FxPlayer.sounded) carry school, level and family.",
+		"class: the guild in MUME's help (cleric, mage, shaman; all for the two Hero ceremonies). level: the guild level of the help page's 'Level' line; null where the help says Hero. school: the colour family of the spell's look, one of the schools named in data/fx/effects.json's colour table. aliases: another name MUME's lines or MMapper give the spell (MMapper.Combat.Event detail). help: the help page, under <keep>/mume-help/.",
 		"Schools follow indemma-knowledge readings/spell-effects-2026-12-05/visual-design.md 3 (fire, lightning, frost, holy for the cleric's light and heals, dark for harm, curses and necromancy, arcane for the mage's other magic, earth, ward and sanctuary for the protections).",
-		"aim: what the cast is thrown at, from the help page's Syntax and Type lines: area where the Type says area or an offensive spell takes no argument, self where the Syntax says self-only or takes no argument, target otherwise. The caster's release follows it (FEAT.527): a self spell is not thrown."
+		"aim: what the cast is thrown at, from the help page's Syntax and Type lines: area where the Type says area or an offensive spell takes no argument, self where the Syntax says self-only or takes no argument, target otherwise. The caster's release follows it (FEAT.527): a self spell is not thrown.",
+		"family: the spell's sound family, one of fire, lightning, arcane, dark, earth, mind, heal, ward, travel, create, divine, door, other (Fable's first sound review and <storage>/ui/sound-plan.md, 2026-12-06); the sound catalogue keys its spell sounds by it. A spell's look takes the school, its sound the family: they differ where a spell's colour and what it does part (a heal is holy and heal; a summon is holy and travel)."
 	],
 	"source": {
 		"spells": "MUME's help pages (spell_list.txt and each spell's page), fetched 2026-09/10, kept under <keep>/mume-help/; read into data/combat/combat-help-skills.tsv",
@@ -17,7 +18,8 @@
 			"school": "ward",
 			"aliases": [],
 			"help": "armour.txt",
-			"aim": "self"
+			"aim": "self",
+			"family": "ward"
 		},
 		"black breath": {
 			"class": "shaman",
@@ -25,7 +27,8 @@
 			"school": "dark",
 			"aliases": [],
 			"help": "black_breath.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "dark"
 		},
 		"bless": {
 			"class": "cleric",
@@ -33,7 +36,8 @@
 			"school": "holy",
 			"aliases": [],
 			"help": "bless.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "ward"
 		},
 		"blindness": {
 			"class": "cleric",
@@ -41,7 +45,8 @@
 			"school": "dark",
 			"aliases": [],
 			"help": "blind.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "mind"
 		},
 		"block door": {
 			"class": "mage",
@@ -49,7 +54,8 @@
 			"school": "ward",
 			"aliases": [],
 			"help": "block_door.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "door"
 		},
 		"break door": {
 			"class": "cleric",
@@ -57,7 +63,8 @@
 			"school": "earth",
 			"aliases": [],
 			"help": "break_door.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "door"
 		},
 		"breath of briskness": {
 			"class": "cleric",
@@ -65,7 +72,8 @@
 			"school": "holy",
 			"aliases": [],
 			"help": "breath.txt",
-			"aim": "self"
+			"aim": "self",
+			"family": "heal"
 		},
 		"burning hands": {
 			"class": "mage",
@@ -73,7 +81,8 @@
 			"school": "fire",
 			"aliases": [],
 			"help": "burning_hands.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "fire"
 		},
 		"call familiar": {
 			"class": "mage",
@@ -81,7 +90,8 @@
 			"school": "arcane",
 			"aliases": [],
 			"help": "call_familiar.txt",
-			"aim": "self"
+			"aim": "self",
+			"family": "create"
 		},
 		"call lightning": {
 			"class": "mage",
@@ -89,7 +99,8 @@
 			"school": "lightning",
 			"aliases": [],
 			"help": "call_lightning.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "lightning"
 		},
 		"charm": {
 			"class": "mage",
@@ -97,7 +108,8 @@
 			"school": "arcane",
 			"aliases": [],
 			"help": "charm.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "mind"
 		},
 		"chill touch": {
 			"class": "mage",
@@ -105,7 +117,8 @@
 			"school": "frost",
 			"aliases": [],
 			"help": "chill_touch.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "dark"
 		},
 		"colour spray": {
 			"class": "mage",
@@ -115,7 +128,8 @@
 				"color spray"
 			],
 			"help": "colour_spray.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "arcane"
 		},
 		"control weather": {
 			"class": "mage",
@@ -123,7 +137,8 @@
 			"school": "lightning",
 			"aliases": [],
 			"help": "control_weather.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "other"
 		},
 		"corrupt": {
 			"class": "all",
@@ -131,7 +146,8 @@
 			"school": "dark",
 			"aliases": [],
 			"help": "corrupt.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "dark"
 		},
 		"create focus": {
 			"class": "all",
@@ -139,7 +155,8 @@
 			"school": "arcane",
 			"aliases": [],
 			"help": "create_focus.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "create"
 		},
 		"create food": {
 			"class": "cleric",
@@ -147,7 +164,8 @@
 			"school": "holy",
 			"aliases": [],
 			"help": "create_food.txt",
-			"aim": "self"
+			"aim": "self",
+			"family": "create"
 		},
 		"create light": {
 			"class": "mage",
@@ -155,7 +173,8 @@
 			"school": "arcane",
 			"aliases": [],
 			"help": "create_light.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "create"
 		},
 		"create water": {
 			"class": "cleric",
@@ -163,7 +182,8 @@
 			"school": "holy",
 			"aliases": [],
 			"help": "create_water.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "create"
 		},
 		"cure blindness": {
 			"class": "cleric",
@@ -171,7 +191,8 @@
 			"school": "holy",
 			"aliases": [],
 			"help": "cure_blindness.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "heal"
 		},
 		"cure critic": {
 			"class": "cleric",
@@ -179,7 +200,8 @@
 			"school": "holy",
 			"aliases": [],
 			"help": "cure_critic.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "heal"
 		},
 		"cure disease": {
 			"class": "cleric",
@@ -187,7 +209,8 @@
 			"school": "holy",
 			"aliases": [],
 			"help": "cure_disease.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "heal"
 		},
 		"cure light": {
 			"class": "cleric",
@@ -195,7 +218,8 @@
 			"school": "holy",
 			"aliases": [],
 			"help": "cure_light.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "heal"
 		},
 		"cure serious": {
 			"class": "cleric",
@@ -203,7 +227,8 @@
 			"school": "holy",
 			"aliases": [],
 			"help": "cure_serious.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "heal"
 		},
 		"curse": {
 			"class": "cleric",
@@ -211,7 +236,8 @@
 			"school": "dark",
 			"aliases": [],
 			"help": "curse.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "dark"
 		},
 		"darkness": {
 			"class": "cleric",
@@ -219,7 +245,8 @@
 			"school": "dark",
 			"aliases": [],
 			"help": "darkness.txt",
-			"aim": "self"
+			"aim": "self",
+			"family": "dark"
 		},
 		"detect evil": {
 			"class": "cleric",
@@ -227,7 +254,8 @@
 			"school": "holy",
 			"aliases": [],
 			"help": "detect_evil.txt",
-			"aim": "self"
+			"aim": "self",
+			"family": "divine"
 		},
 		"detect invisibility": {
 			"class": "mage",
@@ -235,7 +263,8 @@
 			"school": "arcane",
 			"aliases": [],
 			"help": "detect_invisibility.txt",
-			"aim": "self"
+			"aim": "self",
+			"family": "divine"
 		},
 		"detect magic": {
 			"class": "mage",
@@ -243,7 +272,8 @@
 			"school": "arcane",
 			"aliases": [],
 			"help": "detect_magic.txt",
-			"aim": "self"
+			"aim": "self",
+			"family": "divine"
 		},
 		"detect poison": {
 			"class": "cleric",
@@ -251,7 +281,8 @@
 			"school": "holy",
 			"aliases": [],
 			"help": "detect_poison.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "divine"
 		},
 		"dispel evil": {
 			"class": "cleric",
@@ -259,7 +290,8 @@
 			"school": "holy",
 			"aliases": [],
 			"help": "dispel.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "dark"
 		},
 		"dispel magic": {
 			"class": "mage",
@@ -267,7 +299,8 @@
 			"school": "arcane",
 			"aliases": [],
 			"help": "dispel_magic.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "arcane"
 		},
 		"divination": {
 			"class": "cleric",
@@ -275,7 +308,8 @@
 			"school": "holy",
 			"aliases": [],
 			"help": "divination.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "divine"
 		},
 		"earthquake": {
 			"class": "mage",
@@ -283,7 +317,8 @@
 			"school": "earth",
 			"aliases": [],
 			"help": "earthquake.txt",
-			"aim": "area"
+			"aim": "area",
+			"family": "earth"
 		},
 		"enchant": {
 			"class": "mage",
@@ -291,7 +326,8 @@
 			"school": "arcane",
 			"aliases": [],
 			"help": "enchant.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "arcane"
 		},
 		"energy drain": {
 			"class": "shaman",
@@ -299,7 +335,8 @@
 			"school": "dark",
 			"aliases": [],
 			"help": "energy_drain.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "dark"
 		},
 		"fear": {
 			"class": "cleric",
@@ -307,7 +344,8 @@
 			"school": "dark",
 			"aliases": [],
 			"help": "fear.txt",
-			"aim": "area"
+			"aim": "area",
+			"family": "mind"
 		},
 		"find the path": {
 			"class": "mage",
@@ -315,7 +353,8 @@
 			"school": "arcane",
 			"aliases": [],
 			"help": "find_the_path.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "divine"
 		},
 		"fireball": {
 			"class": "mage",
@@ -323,7 +362,8 @@
 			"school": "fire",
 			"aliases": [],
 			"help": "fireball.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "fire"
 		},
 		"harm": {
 			"class": "cleric",
@@ -333,7 +373,8 @@
 				"dark powers"
 			],
 			"help": "harm.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "dark"
 		},
 		"heal": {
 			"class": "cleric",
@@ -341,7 +382,8 @@
 			"school": "holy",
 			"aliases": [],
 			"help": "heal.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "heal"
 		},
 		"hold": {
 			"class": "cleric",
@@ -349,7 +391,8 @@
 			"school": "dark",
 			"aliases": [],
 			"help": "hold.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "mind"
 		},
 		"identify": {
 			"class": "mage",
@@ -357,7 +400,8 @@
 			"school": "arcane",
 			"aliases": [],
 			"help": "identify.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "arcane"
 		},
 		"lightning bolt": {
 			"class": "mage",
@@ -365,7 +409,8 @@
 			"school": "lightning",
 			"aliases": [],
 			"help": "lightning_bolt.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "lightning"
 		},
 		"locate": {
 			"class": "mage",
@@ -373,7 +418,8 @@
 			"school": "arcane",
 			"aliases": [],
 			"help": "locate.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "divine"
 		},
 		"locate life": {
 			"class": "mage",
@@ -381,7 +427,8 @@
 			"school": "arcane",
 			"aliases": [],
 			"help": "locate_life.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "divine"
 		},
 		"locate magic": {
 			"class": "mage",
@@ -389,7 +436,8 @@
 			"school": "arcane",
 			"aliases": [],
 			"help": "locate_magic.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "divine"
 		},
 		"magic blast": {
 			"class": "mage",
@@ -397,7 +445,8 @@
 			"school": "arcane",
 			"aliases": [],
 			"help": "magic_blast.txt",
-			"aim": "area"
+			"aim": "area",
+			"family": "arcane"
 		},
 		"magic missile": {
 			"class": "mage",
@@ -405,7 +454,8 @@
 			"school": "arcane",
 			"aliases": [],
 			"help": "magic_missile.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "arcane"
 		},
 		"night vision": {
 			"class": "mage",
@@ -413,7 +463,8 @@
 			"school": "arcane",
 			"aliases": [],
 			"help": "night_vision.txt",
-			"aim": "self"
+			"aim": "self",
+			"family": "ward"
 		},
 		"poison": {
 			"class": "cleric",
@@ -421,7 +472,8 @@
 			"school": "dark",
 			"aliases": [],
 			"help": "poison.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "dark"
 		},
 		"portal": {
 			"class": "mage",
@@ -429,7 +481,8 @@
 			"school": "arcane",
 			"aliases": [],
 			"help": "portal.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "travel"
 		},
 		"protection from evil": {
 			"class": "cleric",
@@ -437,7 +490,8 @@
 			"school": "ward",
 			"aliases": [],
 			"help": "protection_from_evil.txt",
-			"aim": "self"
+			"aim": "self",
+			"family": "ward"
 		},
 		"raise dead": {
 			"class": "shaman",
@@ -445,7 +499,8 @@
 			"school": "dark",
 			"aliases": [],
 			"help": "raise_dead.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "dark"
 		},
 		"remove curse": {
 			"class": "cleric",
@@ -453,7 +508,8 @@
 			"school": "holy",
 			"aliases": [],
 			"help": "remove_curse.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "heal"
 		},
 		"remove poison": {
 			"class": "cleric",
@@ -461,7 +517,8 @@
 			"school": "holy",
 			"aliases": [],
 			"help": "remove_poison.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "heal"
 		},
 		"sanctuary": {
 			"class": "cleric",
@@ -469,7 +526,8 @@
 			"school": "sanctuary",
 			"aliases": [],
 			"help": "sanctuary.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "ward"
 		},
 		"scry": {
 			"class": "mage",
@@ -477,7 +535,8 @@
 			"school": "arcane",
 			"aliases": [],
 			"help": "scry.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "divine"
 		},
 		"sense life": {
 			"class": "cleric",
@@ -485,7 +544,8 @@
 			"school": "holy",
 			"aliases": [],
 			"help": "sense_life.txt",
-			"aim": "self"
+			"aim": "self",
+			"family": "divine"
 		},
 		"shield": {
 			"class": "mage",
@@ -493,7 +553,8 @@
 			"school": "ward",
 			"aliases": [],
 			"help": "shield.txt",
-			"aim": "self"
+			"aim": "self",
+			"family": "ward"
 		},
 		"shocking grasp": {
 			"class": "mage",
@@ -501,7 +562,8 @@
 			"school": "lightning",
 			"aliases": [],
 			"help": "shocking_grasp.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "lightning"
 		},
 		"shroud": {
 			"class": "mage",
@@ -509,7 +571,8 @@
 			"school": "arcane",
 			"aliases": [],
 			"help": "shroud.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "arcane"
 		},
 		"silence": {
 			"class": "mage",
@@ -517,7 +580,8 @@
 			"school": "arcane",
 			"aliases": [],
 			"help": "silence.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "mind"
 		},
 		"sleep": {
 			"class": "mage",
@@ -525,7 +589,8 @@
 			"school": "arcane",
 			"aliases": [],
 			"help": "nightmares.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "mind"
 		},
 		"smother": {
 			"class": "cleric",
@@ -533,7 +598,8 @@
 			"school": "dark",
 			"aliases": [],
 			"help": "smother.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "dark"
 		},
 		"store": {
 			"class": "mage",
@@ -541,7 +607,8 @@
 			"school": "arcane",
 			"aliases": [],
 			"help": "store.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "arcane"
 		},
 		"strength": {
 			"class": "cleric",
@@ -549,7 +616,8 @@
 			"school": "holy",
 			"aliases": [],
 			"help": "strength.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "ward"
 		},
 		"summon": {
 			"class": "cleric",
@@ -557,7 +625,8 @@
 			"school": "holy",
 			"aliases": [],
 			"help": "summon.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "travel"
 		},
 		"teleport": {
 			"class": "mage",
@@ -565,7 +634,8 @@
 			"school": "arcane",
 			"aliases": [],
 			"help": "teleport.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "travel"
 		},
 		"transfer": {
 			"class": "cleric",
@@ -573,7 +643,8 @@
 			"school": "holy",
 			"aliases": [],
 			"help": "transfer.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "travel"
 		},
 		"ventriloquate": {
 			"class": "mage",
@@ -581,7 +652,8 @@
 			"school": "arcane",
 			"aliases": [],
 			"help": "ventriloquate.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "mind"
 		},
 		"watch room": {
 			"class": "mage",
@@ -589,7 +661,8 @@
 			"school": "arcane",
 			"aliases": [],
 			"help": "watch_room.txt",
-			"aim": "target"
+			"aim": "target",
+			"family": "divine"
 		},
 		"word of recall": {
 			"class": "cleric",
@@ -597,7 +670,8 @@
 			"school": "holy",
 			"aliases": [],
 			"help": "recall.txt",
-			"aim": "self"
+			"aim": "self",
+			"family": "travel"
 		}
 	}
 }

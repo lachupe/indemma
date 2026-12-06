@@ -5272,7 +5272,7 @@
   },
   {
    "id": "spell.identity",
-   "sees": "what a spell is: its name and the other names MUME or MMapper give it, its guild, its level, its school (the family of its look and its sound) and its aim (self, target or area: whether the caster throws it, FEAT.527): the colour and size of its effects and the school and level its sound moments carry (FxPlayer.sounded facts). data/spells/spells.json from MUME's help pages, read only through Spells; no other table or code holds a spell-to-school or spell-to-level map",
+   "sees": "what a spell is: its name and the other names MUME or MMapper give it, its guild, its level, its school (the colour family of its look), its sound family (fire, lightning, arcane, dark, earth, mind, heal, ward, travel, create, divine, door, other; the sound catalogue keys spell sounds by it) and its aim (self, target or area: whether the caster throws it, FEAT.527): the colour and size of its effects and the school, level and family its sound moments carry (FxPlayer.sounded facts). data/spells/spells.json from MUME's help pages, read only through Spells; no other table or code holds a spell-to-school or spell-to-level map",
    "stage": "game runtime",
    "owner": "src/runtime/data/spells.gd",
    "record": "data/spells/spells.json",

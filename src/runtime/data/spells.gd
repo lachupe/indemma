@@ -4,6 +4,7 @@ extends RefCounted
 const TABLE: JSON = preload("res://data/spells/spells.json")
 const NEUTRAL: String = "neutral"
 const TARGET: String = "target"
+const OTHER: String = "other"
 const SELF: String = "self"
 const AREA: String = "area"
 
@@ -41,5 +42,8 @@ static func class_of(word: String) -> String:
 static func aim_of(word: String) -> String:
 	return TypedRead.text(row(word), "aim", TARGET)
 
+static func family_of(word: String) -> String:
+	return TypedRead.text(row(word), "family", OTHER)
+
 static func identity(word: String) -> Dictionary:
-	return {"spell": named(word), "school": school_of(word), "level": level_of(word)}
+	return {"spell": named(word), "school": school_of(word), "level": level_of(word), "family": family_of(word)}

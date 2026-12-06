@@ -72,8 +72,9 @@ func phase_order_checks() -> void:
 		var facts: Dictionary = one["facts"]
 		check(facts["yours"] == true, "%s:%s is the player's" % [one["cue"], one["phase"]])
 		if one["cue"] != "cast/gather":
-			check(facts["spell"] == "fireball" and facts["school"] == "fire" and int(facts["level"]) == 15,
-				"%s:%s names the fireball, its school and level from the spell table: %s" % [one["cue"], one["phase"], facts])
+			check(facts["spell"] == "fireball" and facts["school"] == "fire" and int(facts["level"]) == 15
+					and facts["family"] == Spells.family_of("fireball"),
+				"%s:%s names the fireball, its school, level and family from the spell table: %s" % [one["cue"], one["phase"], facts])
 	var carrier: Dictionary = heard[3] if heard.size() > 3 else {}
 	check(not carrier.is_empty() and carrier["source"] == actor and carrier["facts"].has("to")
 		and float(carrier["facts"]["lands_at"]) > 0.0, "the carrier leaves the caster with its landing time and place")
