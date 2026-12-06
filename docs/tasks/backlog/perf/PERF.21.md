@@ -1,7 +1,7 @@
 ---
 id: "PERF.21"
 kind: "perf"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -40,3 +40,7 @@ Implemented: nothing yet
 Validation: none
 Next action: refine, then measure with the tour
 Blockers / unverified: the tour (PERF.1)
+
+Closed 2026-12-06 into PERF.47 (Fable's review of perf topic 2): its texture rule now covers every picture drawn in 3D
+(extracted or uri-linked by a .glb/.gltf, or named by the 3D layers' code), with a check that forbids a new one; the
+textures' memory per tour view moved to PERF.2.

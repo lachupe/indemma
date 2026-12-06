@@ -20,6 +20,8 @@ On the ThinkPad 2026-11-20 the game had 4.6 GB in RAM and 4.5 GB in swap; tasks 
 
 - No swap-in by the game during the tour on the ThinkPad.
 - The buffer ceiling follows available memory; the laptop preset sets a lower one.
+- The textures' memory per tour view stands in the results table (from PERF.21, closed into PERF.47 by Fable's review
+  of 2026-12-06).
 
 ## Validation
 
