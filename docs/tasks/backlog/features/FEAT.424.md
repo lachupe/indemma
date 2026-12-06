@@ -225,3 +225,22 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
   private-network http (test releases); publish_base.py uploads into an existing draft; promote.py's ROLE lookup and
   its release/* branch clash; the workflow no longer attaches loose native libraries; FEAT.511 (128 MiB parts, twins
   share chunks).
+
+### macOS (2026-12-06, branch ci/macos-release; ADR 0278)
+
+- Decided by the macOS worker, 2026-12-06 (the user's task "getting macos release to work"; technical): on a Mac the
+  launcher installs into `~/Library/Application Support/indemma-game` (the game's user folder is `.../indemma`, and
+  APFS is case-insensitive), never into the signed app; its platform is `macos.universal` (one engine for arm64 and
+  x86_64). Why: a signed `.app` must not be written, and the engine is one universal file.
+- Decided by the macOS worker: the downloaded `Indemma.app` is a starter. It copies its `launcher.cfg` into the install
+  root and, once an installed launcher is there, starts it (`LauncherRun.start_from_app`, only the wipe flags passed on)
+  and quits; the first time it installs the release itself, and the restart then runs the installed launcher. Why: the
+  launcher updates itself as on Linux (its pack in the root), and the signed app never changes.
+- Fixed on the way: a running game's mark and another launcher's lock were read through `/proc`, which a Mac does not
+  have (every mark looked gone there); `ps -o comm=` names the full path on a Mac. Both are now one `ps` read for every
+  Unix (`LauncherInstaller.process_named`), the name compared by its file part.
+- The launcher prints each step it enters (`launcher: step READY`), so a headless run can be followed.
+- Checked on GitHub's macOS runner (FEAT.426's runs): the app starts headless natively and under Rosetta 2 and reads
+  the real signed v0.0.1 manifest (refused: no engine for macos.universal, as expected); the release check installs a
+  test release over http on 127.0.0.1, hands over, fetches nothing the second time, fetches one changed pack, and the
+  installed game starts. Not checked: a real Mac (window, Metal, keyboard).
