@@ -45,11 +45,36 @@ a forest edge and a road at both zooms; quick gate.
 
 [Terrain3D study](../../../reviews/terrain3d-study-2026-11-27.md), item 3.
 
+## Decisions and evidence (2026-12-06)
+
+Decided by Fable (<storage>/bake-model/switch/FABLE-PERF-37-38-15-DESIGN.md, section 2): no `FAR_RING` variant; rings
+1-7 draw through the existing `LAND_SAMPLED` from far bake levels (FEAT.198's way, folded in here). Reasons: a
+`FAR_RING` variant touches only the pictures (about a third of the fragment at best), is a fourth and fifth compile of the
+whole shader, and a second owner of the land's look; the baked way removes all but the live tail, compiles nothing new,
+and ring 0 and the outer rings read the same texels.
+
+Probe check before coding (frame_cost_probe, arch RTX 3060 Ti, Mobile, --zoom=500, Land detail off, origin/main
+b4b6e9782c; GPU ms saved): 7014: land 14.1 (39 %), rings 1-7 5.3, every ring's pictures off -1.2 (noise); 104303: land
+18.0 (81 %), rings 1-7 9.3, pictures off 2.5 (14 % of the land's share). Under Fable's 70 % line: the choice stands.
+Mobile 1500 and Forward+ 500/1500 still to run (<storage>/perf/perf38-check/run.sh).
+
+Also on this branch (PERF.18's design review 1.6, item 2): the land shader's five variants as files
+(`world_terrain{,_lit,_bake,_sampled,_sampled_lit}.gdshader`, a define and `world_terrain_body.gdshaderinc`) with saved
+materials (`src/runtime/world/land_materials/`), so the export's shader baker covers them. Item 3 (warm_step() through
+the shared CompileWait) waits on PERF.18's CompileWait API.
+
 ## Handoff / resume
 
-Updated: 2026-11-27
-Commit: ticket only
-Implemented: nothing
-Validation: none
-Next action: compare against FEAT.198 with a Fable adviser if the choice is not clear from the numbers
-Blockers / unverified: gain unmeasured
+Updated: 2026-12-06
+Commit: branch perf/38-far-rings-baked (from perf/37-hollow-rings)
+Implemented: LandBake levels 64/192/512 (Land detail's texels) + 2048/8192/32768 (1024 texels, +38 MB); every ring's
+material draws from them (`slots_for()`, `draw_from_levels(near, far)`, `set_lit()`, `release()`); far levels bake their
+grid at their texel (`chunk_subdivisions()`) and read slope at a ring spacing no finer (`level_spacing()`);
+`bake_order()` bakes ring 0's levels first; `changed()` requeues all (156 chunks at Medium). `set_land_lit()` lost its
+special case. frame_cost_probe rows live_ring0, baked_ring0, live_far, baked_far.
+Validation: tests/land_bake_levels_smoke.gd green; shader_compile_smoke (language) green.
+Next action: on a current store: probe A-B (live_far vs baked_far) at play zoom, 500, 1500, Forward+ and Mobile; the
+bake's own cost on the tour (LandBake.stats); warm-up record shows no land pipeline compiled in play; captures of a
+mountain, a forest edge and a road at play zoom towards the horizon, 500 and 1500, before and after, for the user's look.
+Blockers / unverified: everything on a GPU (feat/split's store record names a world pack gone from the store); the far
+look (the user's eye); a smoke that every ring's material holds valid levels once warmed() needs a RenderingDevice.
