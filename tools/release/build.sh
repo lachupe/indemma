@@ -87,11 +87,14 @@ echo "build.sh: exporting the whole project (minutes)" >&2
 export_kind=--export-release export_to="$full/$binary"
 [[ "$platform" == windows ]] && export_kind=--export-pack export_to="$full/indemma.pck"
 rm -rf .godot/exported
+cp project.godot "$full/project.godot"
+exported=0
 env -u DISPLAY -u WAYLAND_DISPLAY nice -n "$NICE" timeout -k 30 "${INDEMMA_TIMEOUT:-2400}" \
   xvfb-run -a -s "-screen 0 1280x720x24" tools/godot_slot.sh ./run.sh --display-driver x11 \
   --rendering-driver vulkan --rendering-method forward_plus \
-  "$export_kind" "$preset" "$export_to" > "$out/export.log" 2>&1 \
-  || { echo "build.sh: the export failed; see $out/export.log" >&2; exit 1; }
+  "$export_kind" "$preset" "$export_to" > "$out/export.log" 2>&1 || exported=$?
+cp "$full/project.godot" project.godot
+(( exported == 0 )) || { echo "build.sh: the export failed; see $out/export.log" >&2; exit 1; }
 if [[ "$platform" == windows ]]; then
   template="${XDG_DATA_HOME:-$HOME/.local/share}/godot/export_templates/4.7.2.stable/windows_release_x86_64.exe"
   [[ -f "$template" ]] || { echo "build.sh: no Godot 4.7.2 Windows template at $template" >&2; exit 1; }

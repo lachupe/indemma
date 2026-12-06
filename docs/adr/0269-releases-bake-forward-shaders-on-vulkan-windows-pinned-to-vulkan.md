@@ -25,7 +25,10 @@ were made in code by MaterialLibrary, which the baker never sees.
    exports from a Vulkan Forward+ editor off screen (Xvfb) with `.godot/exported` removed first (its customization
    cache otherwise hides unchanged resources from the baker and keeps shaders of earlier exports).
 2. project.godot pins `rendering/rendering_device/driver.windows="vulkan"`: the Linux build host's Vulkan bake serves
-   Windows. Direct3D 12 on Windows would need a Windows build host and a pack of its own.
+   Windows. Direct3D 12 on Windows would need a Windows build host and a pack of its own. The pin equals 4.7.2's
+   default, so an editor that saves project.godot drops it (the GPU export does: build.sh puts the file back); what
+   holds the rule is build.sh's check that the code pack carries baked Forward+ shaders, which fails when the export
+   platform's driver is one the Linux editor cannot bake.
 3. Every material kind MaterialLibrary can hand out is a saved resource (data/render/material_kinds/, written by
    tools/material_kinds.sh from MaterialLibrary.kinds(), checked by tests/material_kinds_smoke.gd), and MaterialLibrary
    makes its materials from those; the warm-up takes the same ones.

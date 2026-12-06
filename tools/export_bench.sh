@@ -46,8 +46,12 @@ for kind in "${kinds[@]}"; do
   else
     display=() godot_args=(--headless)
   fi
+  cp project.godot "$out/project.godot.kept"
+  exported=0
   ${display[@]+"${display[@]}"} nice -n "$NICE" timeout -k 30 "${INDEMMA_TIMEOUT:-900}" ./run.sh "${godot_args[@]}" "--export-$kind" "$preset" "$out/indemma_$kind.x86_64" > "$out/export_$kind.log" 2>&1 \
-    || { echo "export_bench.sh: the $kind export failed; see $out/export_$kind.log" >&2; exit 1; }
+    || exported=$?
+  mv "$out/project.godot.kept" project.godot
+  (( exported == 0 )) || { echo "export_bench.sh: the $kind export failed; see $out/export_$kind.log" >&2; exit 1; }
   [[ -x "$out/indemma_$kind.x86_64" && -s "$out/indemma_$kind.pck" ]] \
     || { echo "export_bench.sh: no $kind build came out; see $out/export_$kind.log" >&2; exit 1; }
 done
