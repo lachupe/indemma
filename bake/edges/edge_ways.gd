@@ -809,11 +809,12 @@ func segments(id: String, side: int) -> Dictionary:
 			sets.append(run["rooms"])
 	var door_class: String = door_class_of(id, side)
 	var key: String = edge_key(id, side)
-	var out: Dictionary = {WHOLE_SIDE: {"side": BorderFacts.of(catalogue, overlay, id, side, beside, key, door_class)}}
+	var facts_of: Dictionary = {}
+	var out: Dictionary = {WHOLE_SIDE: {"side": _side_facts(facts_of, id, side, beside, key, door_class)}}
 	for rooms: Array in sets:
 		var way: Dictionary = MapPresentation.boundary(catalogue, overlay, id, side, rooms, true, layout)
 		var still: Dictionary = MapPresentation.boundary(catalogue, overlay, id, side, rooms, false, layout)
-		var entry: Dictionary = {"way": way, "side": BorderFacts.of(catalogue, overlay, id, side, rooms, key, door_class)}
+		var entry: Dictionary = {"way": way, "side": _side_facts(facts_of, id, side, rooms, key, door_class)}
 		if still != way:
 			entry["still"] = still
 		out[",".join(rooms)] = entry
@@ -830,6 +831,15 @@ func segments(id: String, side: int) -> Dictionary:
 		out[WHOLE_SIDE]["hidden"] = MapPresentation.boundary(catalogue, overlay, id, side, beside, true, layout)
 		MapPresentation.hide_secrets = false
 	return out
+
+func _side_facts(made: Dictionary, id: String, side: int, rooms: Array, key: String, door_class: String) -> Dictionary:
+	var names := PackedStringArray()
+	for room: Variant in rooms:
+		names.append(str(room))
+	var set_key: String = ",".join(names)
+	if not made.has(set_key):
+		made[set_key] = BorderFacts.of(_catalogue.get_ref() as MapCatalogue, _overlay.get_ref() as MapOverlay, id, side, rooms, key, door_class)
+	return (made[set_key] as Dictionary).duplicate(true)
 
 const WHOLE_SIDE: String = "*"
 

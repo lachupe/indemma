@@ -109,31 +109,41 @@ static func border_place_of(terrain: String) -> String:
 			return "water"
 	return ""
 
-## accent_of() from the map alone, without a room being built (the census of openings, tools/openings_census.gd, and an archway's
-## look, archway_of_growth(), read it so): room `id`'s side `side` of boundary kind `kind` in a place `place` (border_place_of()),
-## `drop` a drop's lip, `edge` the side's edge key (MapRoomView.edge_key()), `beside` the rooms across. With no catalogue only the
-## place decides.
 static func accent_at(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, kind: String, place: String, drop: bool,
 		edge: String, beside: Array) -> String:
 	var style: String = ""
-	if catalogue != null and kind in ["rock", "hedge"]:
+	if catalogue != null and kind in STYLED_KINDS:
 		style = str(MapPresentation.side_style(catalogue, overlay, id, side, beside, kind).get("kind", ""))
-	if ACCENT_OF_STYLE.has(style):
-		return str(ACCENT_OF_STYLE[style])
-	if catalogue != null and catalogue.rooms.has(id):
-		var description: String = catalogue.field(id, "description")
-		# A palisade, a city's wall or a rock face the words put on this very side.
-		if place in ["field", "ruins"] and palisade_side(catalogue, id, description, side):
-			return "palisade"
-		if place in ["field", "ruins", "hills", "mountains"]:
-			var by_side: String = side_words_accent(description, side)
-			if not by_side.is_empty():
-				return by_side
-		var named: String = accent_of_words(description, PlaceFloor.terrain_of(catalogue, id), str(catalogue.rooms[id].get("name", "")))
-		if not named.is_empty():
-			return named
-		if place == "ruins" and WordLists.rx("room_borders.GROVE_WORDS").search(description) != null:
-			return "trees"
+	var styled: String = accent_of_style(kind, style)
+	if not styled.is_empty():
+		return styled
+	return accent_of_place(catalogue, id, accent_of_room_words(catalogue, id, side, place), place, drop, edge)
+
+const STYLED_KINDS: Array[String] = ["rock", "hedge"]
+
+static func accent_of_style(kind: String, style: String) -> String:
+	return str(ACCENT_OF_STYLE.get(style, "")) if kind in STYLED_KINDS else ""
+
+static func accent_of_room_words(catalogue: MapCatalogue, id: String, side: int, place: String) -> String:
+	if catalogue == null or not catalogue.rooms.has(id):
+		return ""
+	var description: String = catalogue.field(id, "description")
+	if place in ["field", "ruins"] and palisade_side(catalogue, id, description, side):
+		return "palisade"
+	if place in ["field", "ruins", "hills", "mountains"]:
+		var by_side: String = side_words_accent(description, side)
+		if not by_side.is_empty():
+			return by_side
+	var named: String = accent_of_words(description, PlaceFloor.terrain_of(catalogue, id), str(catalogue.rooms[id].get("name", "")))
+	if not named.is_empty():
+		return named
+	if place == "ruins" and WordLists.rx("room_borders.GROVE_WORDS").search(description) != null:
+		return "trees"
+	return ""
+
+static func accent_of_place(catalogue: MapCatalogue, id: String, words: String, place: String, drop: bool, edge: String) -> String:
+	if not words.is_empty():
+		return words
 	var hashed: int = absi((edge + ":accent").hash())
 	match place:
 		"mountains":
@@ -141,25 +151,19 @@ static func accent_at(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 		"hills":
 			if drop:
 				return "lip"
-			# On a mountain's ridge or spur no wall nobody named: its rock and boulders (review 2026-10-18 E17, 8739 Broad Ridge's
-			# dry-stone wall read as ruins on the ridge).
 			if catalogue != null and mountain_hills_of(catalogue, id):
 				return "rocks" if hashed % 2 == 0 else "cairns"
 			return "wall" if hashed % 3 == 0 else "cairns"
 		"field":
 			return "fence" if hashed % 4 == 0 else "hedge"
 		"ruins":
-			# Low broken masonry, now and then a scatter of fallen stones.
 			return "cairns" if hashed % 3 == 0 else "wall"
 		"forest":
 			return "trees"
 		"swamp":
 			return "reeds"
 		"water":
-			# A closed side of a river or a lake toward land: the FEAT.91 rock masses (the user at 8173: "This rock barriers! They are
-			# nice and should be used in some other places!"; MAPEDIT.111-113: a water room's blocked side read as open).
 			return "rocks"
-	# "town": nothing but what the words name, above
 	return ""
 
 ## mountain_hills() of room `id` from the map alone.
