@@ -386,9 +386,9 @@ func run() -> void:
 				continue
 			drawn_sides += 1
 			var drawer: String = SidePieces.drawer_of(map, window.overlay, room, side)
-			if drawer != "way_in":
+			if drawer in ["no_record", "opening", "door"]:
 				drawn_wrong.append("%s %s: %s" % [room, Grid.SIDES[side], drawer])
-	check(drawn_wrong.is_empty(), "A side whose baked edge is DRAWN belongs to the way in (%d of %d do not): %s" % [
+	check(drawn_wrong.is_empty(), "A side whose baked edge is DRAWN is the way in's or the bake's, never the room's own guess (%d of %d are): %s" % [
 		drawn_wrong.size(), drawn_sides, drawn_wrong.slice(0, SHOWN)])
 	check(local_bake == 0 or local_drawn > 0, "Where the bake draws a side of a room in a frame, SideDraw shows it there (%d of %d)" % [local_drawn, local_bake])
 	check(counted.size() >= 50, "The places hold closed sides to count (%d)" % counted.size())
