@@ -18,8 +18,7 @@ extends "res://tests/test_support.gd"
 #     files, the pipeline cache there) holds neither the load nor the view, every kind in the tail; one field changed
 #     or no stamp holds the load; a warm start whose tail grew the shader cache deletes its stamp;
 #   - the modes of the candidate (docs/current/world-streaming.md, "Start-up, renderers and the shader warm-up"), each through the same made-up set: `--warm-hold=none` holds
-#     nothing after a cold pass; `--warm-scale` lowers the root's 3D scale as the view is shown and puts its own back
-#     exactly; `--warm-free-view=early` frees the pass's view in the frame the held view is shown; `--warm-hold=hidden`
+#     nothing after a cold pass; `--warm-free-view=early` frees the pass's view in the frame the held view is shown; `--warm-hold=hidden`
 #     holds the load until the pass's view is gone, leaves the root's 3D on with its camera seeing nothing (whichever
 #     camera it is by then), lets the world in by the camera's far plane, a line said before each step is drawn, and
 #     puts the cull mask and the far plane back exactly, the far plane its owner set meanwhile; `--warm-pass=plain`
@@ -210,6 +209,19 @@ func clock_through() -> void:
 		frames += 1
 	check(clock.through(), "once the runs end, through() is true (%d frames)" % frames)
 
+func stamp_across_scales(make: Callable) -> void:
+	var probe: ShaderWarmup = make.call()
+	var own: float = root.scaling_3d_scale
+	var views: PackedStringArray = []
+	for scale: float in [1.0, 0.7, 0.5]:
+		RenderScale.choose(root, scale, "forward_plus")
+		await process_frame
+		views.append(str(probe.stamp_now()["view"]))
+	RenderScale.choose(root, own)
+	check(views[0] == views[1] and views[1] == views[2] and not views[0].is_empty(),
+		"the stamp's view is the same at every live render scale and mode: %s" % ", ".join(views))
+	probe.queue_free()
+
 func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	var now: Dictionary = {"engine": "e1", "build": "b1", "device": "d1", "view": "msaa=0", "shader_cache_files": 50,
 		"pipeline_cache": "present"}
@@ -244,6 +256,7 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 		made.materials_provider = WarmMaterials.all
 		root.add_child(made)
 		return made
+	await stamp_across_scales(make)
 	# No stamp: the load is held, and the pass gone through writes one.
 	var first: ShaderWarmup = make.call()
 	first.begin(true)
@@ -450,23 +463,13 @@ func through(warmup: ShaderWarmup) -> int:
 
 ## The modes of the candidate (docs/current/world-streaming.md, "Start-up, renderers and the shader warm-up"), each over the made-up set.
 func modes(list: String) -> void:
-	# No hold, and the scale: after a cold pass the view opens as after a warm one, at the scale asked for.
-	var own_scale: float = root.scaling_3d_scale
 	var none: ShaderWarmup = made(list)
 	none.hold = ShaderWarmup.Hold.NONE
-	none.scale_3d = 0.25
 	none.begin(true)
 	await through(none)
 	none.cold = true
 	none.view_opening(root)
-	check(not none.holding_view() and not root.disable_3d and is_equal_approx(root.scaling_3d_scale, 0.25),
-		"--warm-hold=none: a view after a cold pass is not held; --warm-scale: the root's 3D scale is the flag's as it opens")
-	var scaled: int = 0
-	while is_equal_approx(root.scaling_3d_scale, 0.25) and scaled < 200:
-		await process_frame
-		scaled += 1
-	check(root.scaling_3d_scale == own_scale and scaled >= ShaderWarmup.SCALE_FRAMES and scaled <= ShaderWarmup.SCALE_FRAMES + 2,
-		"and its own again %d frames later (%d)" % [ShaderWarmup.SCALE_FRAMES, scaled])
+	check(not none.holding_view() and not root.disable_3d, "--warm-hold=none: a view after a cold pass is not held")
 	none.queue_free()
 	await process_frame
 	# The blind hold with the pass's view freed early: gone in the frame the view is shown.

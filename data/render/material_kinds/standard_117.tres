@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+transparency = 1
+cull_mode = 2
+specular_mode = 2
+disable_fog = true
+billboard_mode = 2
+billboard_keep_scale = true

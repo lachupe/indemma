@@ -5,6 +5,7 @@
     python3 -m unittest tests.test_godot_slot        (or tests/run_all.sh python_unittests)
 """
 import fcntl
+import json
 import os
 import re
 import shutil
@@ -157,21 +158,18 @@ class GodotSlot(unittest.TestCase):
             out = subprocess.run([HELPER, "--limit"], env={**self.env, "GODOT_SLOTS": asked}, capture_output=True, text=True)
             self.assertEqual(out.stdout.strip(), got, f"GODOT_SLOTS={asked}")
 
-    def test_memory_budget_caps_the_limit(self):
-        # A full-map Godot grows to 3.5-5.6 GB after its start (2026-11-07: 12 slots ran a 30 GB machine out of memory),
-        # so the limit is at most MemTotal / GODOT_SLOT_GB, whatever GODOT_SLOTS says; 0 turns the budget off.
+    def test_the_limit_is_the_slot_count_whatever_the_memory(self):
         meminfo = self.root / "meminfo"
         meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   20000000 kB\n")
         self.limit(12)
-        # The ceiling only: the player's reserve (FIX.827) is asked of MemAvailable at each start, not of the ceiling.
-        for gb, want in (("4.5", "6"), ("6", "5"), ("2", "12"), ("0", "12"), ("64", "1")):
+        for gb in ("4.5", "8", "0", "64"):
             out = subprocess.run([HELPER, "--limit"], env={**self.env, "GODOT_SLOT_MEMINFO": str(meminfo), "GODOT_SLOT_GB": gb},
                                  capture_output=True, text=True)
-            self.assertEqual(out.stdout.strip(), want, f"GODOT_SLOT_GB={gb}: {out.stderr}")
+            self.assertEqual(out.stdout.strip(), "12", f"GODOT_SLOT_GB={gb}: {out.stderr}")
 
     def test_beside_a_busy_slot_another_starts_only_into_free_memory(self):
-        """FIX.827: the second Godot waits while MemAvailable less the player's reserve holds no GODOT_SLOT_GB, and starts once it
-        does; into empty slots one always starts."""
+        """The second Godot waits while MemAvailable less the player's reserve and less the growth the first still owes (its
+        charge less what it holds now) is under its own charge, and starts once it fits; into empty slots one always starts."""
         meminfo = self.root / "meminfo"
         meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   12582912 kB\n")   # 12 GB free: 8 kept, 4 left
         self.limit(3)
@@ -184,7 +182,10 @@ class GodotSlot(unittest.TestCase):
         second = self.marked("second", 0, **env)
         time.sleep(1.0)
         self.assertNotIn(("second", "start"), self.events(), "the second started into 4 GB beside the player's 8")
-        meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   15728640 kB\n")   # 15 GB: 7 left
+        meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   15728640 kB\n")
+        time.sleep(1.0)
+        self.assertNotIn(("second", "start"), self.events(), "15 GB less 8 kept less the 4.5 GB the first still owes is under 4.5")
+        meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   18874368 kB\n")
         self.finish(first, second)
         got = self.events()
         self.assertLess(got[("second", "start")], got[("first", "end")], "the second waited for the first instead of the memory")
@@ -488,29 +489,38 @@ class GodotSlot(unittest.TestCase):
         self.assertLess(peak, 400, line)
         self.assertEqual([p.name for p in (self.slots / "queue").iterdir() if p.name.startswith(".peak")], [])
 
-    def test_headless_godots_are_charged_headless_gb(self):
-        """PERF.51 slot rule B: with HEADLESS_GB in machine.conf a --headless command counts that much against the memory
-        ceiling; any other keeps GODOT_SLOT_GB."""
+    def peaks(self, **mb):
+        (self.slots / "peaks.json").write_text(json.dumps({f"tests/{k}.gd": [v] for k, v in mb.items()}))
+
+    def run_together(self, prefix, script, n):
         meminfo = self.root / "meminfo"
-        meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   31457280 kB\n")   # 30 GB: 3 of 8 GB, 7 of 4 GB
-        self.limit(6)
-        self.setting("HEADLESS_GB", "4")
+        meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   31457280 kB\n")
         env = {"GODOT_SLOT_MEMINFO": str(meminfo), "GODOT_SLOT_GB": "8"}
+        jobs = []
+        for i in range(n):
+            body = (f'echo "{prefix}{i} start $(date +%s.%N)" >> "{self.log}"; sleep 1.5; '
+                    f'echo "{prefix}{i} end $(date +%s.%N)" >> "{self.log}"')
+            jobs.append(self.start("sh", "-c", body, "_", "--headless", "--script", f"tests/{script}.gd", **env))
+        self.finish(*jobs)
+        e = self.events()
+        starts = sorted(e[(f"{prefix}{i}", "start")] for i in range(n))
+        first_end = min(e[(f"{prefix}{i}", "end")] for i in range(n))
+        return starts[-1] < first_end
 
-        def run_four(prefix, *flags):
-            jobs = []
-            for n in range(4):
-                script = (f'echo "{prefix}{n} start $(date +%s.%N)" >> "{self.log}"; sleep 1.5; '
-                          f'echo "{prefix}{n} end $(date +%s.%N)" >> "{self.log}"')
-                jobs.append(self.start("sh", "-c", script, *flags, **env))
-            self.finish(*jobs)
-            e = self.events()
-            starts = sorted(e[(f"{prefix}{n}", "start")] for n in range(4))
-            first_end = min(e[(f"{prefix}{n}", "end")] for n in range(4))
-            return starts[3] < first_end
+    def test_each_command_is_charged_its_measured_peak_within_the_budget(self):
+        self.limit(6)
+        self.peaks(small=2000, big=10000)
+        self.assertTrue(self.run_together("small", "small", 4), "four measured 2 GB commands fit the 24 GB budget at once")
+        self.assertFalse(self.run_together("big", "big", 3), "three of 11.5 GB each would pass the 24 GB budget")
+        self.assertFalse(self.run_together("new", "never_measured", 4), "a command never measured counts GODOT_SLOT_GB")
 
-        self.assertTrue(run_four("headless", "--headless"), "four headless jobs of 4 GB fit in 30 GB less 8 kept")
-        self.assertFalse(run_four("window"), "a job that is not headless still counts 8 GB: the fourth waits")
+    def test_a_passed_run_keeps_its_peak_and_a_failed_one_does_not(self):
+        self.limit(2)
+        self.finish(self.start("sh", "-c", "exit 0", "_", "--script", "tests/passed.gd"),
+                    self.start("sh", "-c", "exit 1", "_", "--script", "tests/failed.gd"))
+        record = json.loads((self.slots / "peaks.json").read_text())
+        self.assertIn("tests/passed.gd", record)
+        self.assertNotIn("tests/failed.gd", record)
 
     def test_the_load_gate_is_a_machine_key_and_zero_turns_it_off(self):
         """PERF.51 slot rule A: GODOT_SLOT_LOAD comes from machine.conf (the environment beats it); 0 is no gate."""
