@@ -142,7 +142,6 @@ class WorldPackTwins(unittest.TestCase):
             self.assertEqual(godot_variant.main(["check", path]), 1)
             self.assertEqual(godot_variant.twin_all(folder), [os.path.join(folder, "ways.var")])
             self.assertEqual(godot_variant.main(["check", path]), 0)
-            self.assertEqual(godot_variant.write_missing(folder), [])
 
     def test_manifest_names_the_twins(self):
         for name in godot_variant.TWINNED:

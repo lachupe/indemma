@@ -1,5 +1,5 @@
 """A package's pre-checks run once: tools/py_tests.sh does not run again a module of the preflight tier that passed on the same
-tree, and tools/preflight.sh probes the side rules only when bake/stale.py says a bake follows. A scratch repository holds the real
+tree, and tools/preflight.sh probes the side rules only when bake/needs.py says a bake follows. A scratch repository holds the real
 scripts and stand-ins for the tier rule, the bake's freshness and the probe.
 
     python3 -m unittest tests.test_package_prechecks
@@ -22,7 +22,7 @@ elif sys.argv[1] == "sides":
     open(__import__("os").environ["SIDES_LOG"], "a").write("probed\\n")
     print("sides: T0-T10 hold")
 """
-STALE = "import os, sys\nsys.exit(int(os.environ.get('STALE_CODE', '0')))\n"
+NEEDS = "import os, sys\nsys.exit(int(os.environ.get('NEEDS_CODE', '0')))\n"
 
 
 class Scratch(unittest.TestCase):
@@ -38,7 +38,8 @@ class Scratch(unittest.TestCase):
             (self.repo / "tests" / f"{name}.py").write_text(MODULE.format(name=name))
         (self.repo / "tools/preflight.py").write_text(PREFLIGHT)
         (self.repo / "tools/input_guards.py").write_text("print('input guards: ok')\n")
-        (self.repo / "bake/stale.py").write_text(STALE)
+        (self.repo / "bake/__init__.py").write_text("")
+        (self.repo / "bake/needs.py").write_text(NEEDS)
         (self.repo / ".gitignore").write_text("__pycache__/\n")
         self.ran = self.tmp / "ran.log"
         self.sides = self.tmp / "sides.log"
@@ -76,10 +77,10 @@ class Scratch(unittest.TestCase):
         self.assertEqual(self.py_tests("second"), ["test_other", "test_tier"])
         self.assertEqual(self.py_tests("third"), ["test_other"])
 
-    def preflight(self, stale_code):
+    def preflight(self, needs_code):
         self.sides.write_text("")
         done = subprocess.run(["tools/preflight.sh", f"--out={self.tmp / 'pre'}"], cwd=self.repo,
-                              env={**self.env, "STALE_CODE": str(stale_code)}, capture_output=True, text=True)
+                              env={**self.env, "NEEDS_CODE": str(needs_code)}, capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         return self.sides.read_text().split(), done.stdout
 
@@ -90,7 +91,7 @@ class Scratch(unittest.TestCase):
         self.assertNotIn("SIDES PROBE NOT RUN", out)
         for code in (1, 2, 3):
             probed, _ = self.preflight(code)
-            self.assertEqual(probed, ["probed"], f"bake/stale.py exit {code}")
+            self.assertEqual(probed, ["probed"], f"bake/needs.py exit {code}")
 
 
 if __name__ == "__main__":

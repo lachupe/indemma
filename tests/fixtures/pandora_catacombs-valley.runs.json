@@ -8,7 +8,7 @@
  "world": "mume",
  "pandora": {
   "generated_by": "tools/pandora_place.py",
-  "map": {"file": "nazgum-faine.xml", "sha1": "a338b2e7e30dafe8a3552b60983dfc7dc77b2460"},
+  "map": {"file": "map", "sha1": "9f71b21f4b0f3fcc2255788fa18dacdc453e2092"},
   "sha1": "8d2c37dc1d1a50603d113390480128c3c9f75d9a",
   "source": "pandoramapper210_530/mume.xml",
   "areas": {

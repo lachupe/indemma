@@ -13,10 +13,8 @@ a fix loop reruns only the stages after the one it changes, and a land fault is 
 `world_bake.py --from-stage=NAME [--snapshot-run=DIR]` loads the snapshot of the stage before NAME (from DIR, else the newest run that
 has it) and runs NAME and the stages after it; with --snapshots the new run links the snapshots it starts from. The new command line
 should be the old one: the restored context holds what the old flags made; summary differences are logged, not refused.
-bake/stage_bisect.py runs the land checks on each snapshot. Runs beyond BAKE_SNAPSHOT_KEEP (machine.conf, default 3) are
-pruned, oldest first, never one a kept run links to (through any number of runs in between) nor one the keep folder's state.json or
-state.json.running names (FIX.680; bake/snapshot_retention.py, outside the code keys). This module is in them: Pixels feeds the
-terrain reading and the restart loads its contexts.
+A release keeps its runs in its own scratch folder (MUME_BAKE_RUNS) and removes them with it. This module is in the code keys: Pixels
+feeds the terrain reading and the restart loads its contexts.
 
 Nothing here changes what the bake makes: snapshots only read the context (a bake with them is byte-identical to one without,
 docs/current/bake-pipeline.md "Stage snapshots").
@@ -37,14 +35,35 @@ import numpy as np
 
 from bake import paths as store_paths
 from bake.common import env
-# the runs' folder and their retention (NO_BYTES: an edit of retention starts no stage); kept here by name for the callers
-from bake.snapshot_retention import (STATE_FILES, keep_count, named_runs, needed_runs, parents, prune,  # noqa: F401
-                                     resumable, runs, runs_root)
 
 # the stages world_bake.py runs, in order (STAGES); --from-stage takes any but the first
 ORDER = ("read", "fit", "solve", "land", "fine_field", "write", "planes")
 SKIP_FIELDS = ("args", "fine")      # the new run's own flags; the fine grid goes to height.npz
 ACTIVE = None                       # the run of this process (probe() writes into it)
+
+
+def runs_root():
+    return env("MUME_BAKE_RUNS") or os.path.join(store_paths.storage(), "bake-runs")
+
+
+def runs(root=None):
+    root = root or runs_root()
+    if not os.path.isdir(root):
+        return []
+    found = [os.path.join(root, name) for name in os.listdir(root) if os.path.exists(os.path.join(root, name, "run.json"))]
+    return sorted(found, key=lambda path: (os.path.getmtime(os.path.join(path, "run.json")), path))
+
+
+def resumable(run_path, stage):
+    try:
+        with open(os.path.join(run_path, "run.json")) as handle:
+            record = json.load(handle)
+    except (OSError, ValueError, TypeError):
+        return False
+    for entry in record.get("snapshots", []):
+        if entry.get("name") == stage:
+            return os.path.exists(os.path.join(run_path, entry["folder"], "ctx.pkl"))
+    return False
 
 
 def stage_name(function):

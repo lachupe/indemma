@@ -16,7 +16,7 @@ ADR 0272 decision 2. A player's rule that wakes on a typed event (MMapper.* pack
 never becomes a line, so `#action` cannot react to it (sound review 3, C). Shipped behaviour does not move into such rules
 (ADR 0272 decision 1).
 
-Fact and owner: new: client.event_rules, owner the client language's rule store (FEAT.457)" adds the row>
+Fact and owner: new: client.event_rules, owner the client language's rule store (FEAT.457)
 
 ## Acceptance
 

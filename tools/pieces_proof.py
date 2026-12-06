@@ -8,7 +8,7 @@ data, about two minutes. Prints PROOF lines; exit 1 on any difference.
 - for each edit (a moved room, a room's area, a renamed place a fact names, Cliff Brink moved 100 cells east (Fable's review F1: a
   neighbour's phrase names another place), a per-room hand entry, a group hand entry): the incremental export (the edit run on a copy
   of the cold store) == the cold export of the edited inputs == the whole-map run of the edited inputs, both files, in the bake's order
-  (facts, then people) and in the other (people first, as bake/release.sh --probe leaves a store); and, where the edit must change
+  (facts, then people) and in the other (people first, as a store left by an earlier run); and, where the edit must change
   something, the whole-map run differs from the base.
 Edits are made in a scratch folder (bake.paths.scratch_dir()); no repository file is touched.
 """

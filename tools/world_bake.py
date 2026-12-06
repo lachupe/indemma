@@ -65,7 +65,9 @@ from PIL import Image, ImageDraw, ImageFilter  # noqa: E402
 
 Image.MAX_IMAGE_PIXELS = None
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [p for p in (os.path.dirname(HERE), HERE) if p not in sys.path]  # the project (the package bake), then tools/
+sys.path[:0] = [p for p in (os.path.dirname(HERE), HERE) if p not in sys.path]
+from bake import reads  # noqa: E402
+PROCESS_READS = reads.start() if __name__ == "__main__" else None
 from bake import house_solve, map_seed, paths as store_paths, surface_resume  # noqa: E402
 from bake.common import (COMPASS, env, ENCLOSED, ENCLOSED_TERRAIN, OUTDOOR, PROJECT, WATERY, f16_at_least, f16_at_most,  # noqa: E402,F401
                          log, sha1_of, sha256_of, write_deflated)
@@ -108,7 +110,7 @@ from bake.fine import (FineLand, attach_deck_fronts, attach_house_floors, attach
 from bake import landform_field, paint_stage; import land_compile  # noqa: E401,E402,F401  (paint_after_planes() runs paint_stage; the manifest follows its code)
 from bake.surface_io import surface_entrances, surface_inputs, surface_stage, write_paint, write_surface  # noqa: E402,F401
 from bake.fine_stage import fine_stage  # noqa: E402,F401
-from bake import call_cache, cave_shell, coarse_bodies, hand_layers, hand_receipts, horns, side_hand, side_pieces, snapshots, solver, stale  # noqa: E402
+from bake import call_cache, cave_shell, coarse_bodies, hand_layers, hand_receipts, horns, side_hand, side_pieces, snapshots, solver  # noqa: E402
 from bake import sea_cliffs, solve_regions  # noqa: E402
 from bake.open_sides import hand_open_sides  # noqa: E402
 from bake.settle import (AFLOAT_DECK, ARCH_LEAST, BANK_SHARE, BRIDGE_CLEARANCE, BRIDGE_CLEARANCE_MIN, BUILT_OR_DUG,  # noqa: E402,F401
@@ -139,6 +141,7 @@ class BakeContext:
     story_shifts: Optional[dict] = None           # --story-shifts: the floor shifts of the pass before
     planes_dump: Optional[str] = None             # the surface's inputs the planes stage reads
     started: float = dataclasses.field(default_factory=time.time)
+    reads: Any = None
     stage_marks: list = dataclasses.field(default_factory=lambda: [("start", stage_clocks.note_mark("start") or time.monotonic())])     # (with its CPU, for the cores)
     # read: the recipe and Arda's paths, the map's rooms, the local spaces and where the rooms stand
     recipe: Any = None
@@ -310,15 +313,12 @@ def argument_parser():
                         "what they read and the code they run, and skip the passes when the key matches (bake/story_cache.py); off: run them every time")
     parser.add_argument("--story-check", action="store_true", help="--story-passes: run the passes even when the story cache has their shifts, and fail unless the bytes are the same")
     parser.add_argument("--snapshots", action="store_true",
-                        help="keep each stage's snapshot in a run folder <storage>/bake-runs/<when>-<label> (bake/snapshots.py; the last BAKE_SNAPSHOT_KEEP runs kept)")
+                        help="keep each stage's snapshot in a run folder <storage>/bake-runs/<when>-<label> (bake/snapshots.py; MUME_BAKE_RUNS moves it; nothing prunes it)")
     parser.add_argument("--snapshot-label", default="bake", metavar="LABEL", help="the run folder's label (default bake)")
     parser.add_argument("--from-stage", default=None, choices=snapshots.ORDER[1:], metavar="NAME",
                         help="run from stage NAME on the snapshot of the stage before it (the newest run that has one, or --snapshot-run); no story passes: the snapshot holds their shifts")
     parser.add_argument("--snapshot-run", default=None, metavar="DIR", help="the run folder --from-stage reads (default: the newest with that snapshot)")
     parser.add_argument("--manifest-only", action="store_true", help="bake nothing: OUT/manifest.json again (release.sh: stage 2 read nothing that changed)")
-    parser.add_argument("--force", action="store_true", help="--from-stage: run even when an input the snapshot was made from has changed (bake/manifest.py)")
-    parser.add_argument("--status", nargs="?", const=os.path.join(PROJECT, "data", "world"), default=None, metavar="DIR",
-                        help="only say whether DIR's bake (default data/world) is fresh (bake/stale.py; --map holds the map too). Exit 0 fresh, 1 stale")
     return parser
 
 
@@ -326,10 +326,6 @@ def bake(argv, made):
     parser = argument_parser()
     args = parser.parse_args(argv)
     args.front_stairs = args.front_stairs or os.path.join(os.path.dirname(os.path.abspath(args.edges)), "front_stairs.json")
-    if args.status:
-        result = stale.status(args.status, {"map": args.map} if "--map" in (sys.argv[1:] if argv is None else argv) else None)
-        print("bake %s: %s" % (args.status, result["reason"]))
-        return 0 if result["fresh"] else 1
     if args.verify:
         from bake import verify
         pieces = verify.Verdicts()
@@ -374,6 +370,7 @@ def bake(argv, made):
             args.surface_dump = os.path.join(made[-1], "surface_inputs.pkl")
         planes_dump = args.surface_dump
     ctx = BakeContext(args, story_shifts, planes_dump)
+    ctx.reads = PROCESS_READS
     run = snapshots.Run.new(sys.argv[1:] if argv is None else argv, args.snapshot_label,
                             inputs=manifest.input_sums(manifest_arguments(args))) if args.snapshots else None
     return run_stages(ctx, STAGES, run)
@@ -382,7 +379,7 @@ def bake(argv, made):
 def hold_people(args):
     """The people of every room (O1, place.people): the release's people step wrote them before any Godot step (bake/folk.py write, from
     stage 0-2 inputs). Held here before any stage runs, a bake from a stage's snapshot too (a missing or stale record stops the bake: no
-    stage reads "no people"; whether it is current is bake/stale.py's answer), and shipped as OUT/people.json, which the land's fronts read."""
+    stage reads "no people"; whether it is current is bake/needs.py's answer), and shipped as OUT/people.json, which the land's fronts read."""
     from bake import folk
     os.makedirs(args.out, exist_ok=True)
     people = folk.load_record(args.people)
@@ -439,8 +436,6 @@ def run_stages(ctx, stages, run):
                 log("  snapshot %s: %s (%.0fs)" % (name, run.path, summary["snapshot_seconds"]))
     finally:
         snapshots.ACTIVE = None
-        if run is not None:
-            snapshots.prune(snapshots.keep_count(), say=log)
     if (write_stage in stages or planes_stage in stages) and not ctx.args.story_shifts_only and os.path.isdir(ctx.args.out):
         write_twins(ctx.args.out)
         record = manifest.write(ctx.args.out, manifest_arguments(ctx.args), say=log)
@@ -462,17 +457,8 @@ def bake_from(args, argv, made):
     if said != asked:
         log("  warning: the snapshot was made with %s" % " ".join(said))
     now_inputs = manifest.input_sums(manifest_arguments(args))
-    kept_inputs = parent.record.get("inputs")
-    if kept_inputs is None:
-        log("  warning: the snapshot's run recorded no inputs (made before BAKE.2): they cannot be held")
-    else:
-        moved = stale.moved_before(args.from_stage, kept_inputs, now_inputs)
-        if moved and not args.force:
-            sys.exit("--from-stage %s refused: the snapshot was made from other inputs read before it: %s (bake again, or --force)"
-                     % (args.from_stage, ", ".join(moved)))
-        if moved:
-            log("  warning (--force): the snapshot was made from other inputs: %s" % ", ".join(moved))
     ctx = snapshots.load_ctx(BakeContext, args, folder)
+    ctx.reads = PROCESS_READS
     ctx.planes_dump = None
     if args.planes_faces != "off" or args.surface != "off":
         if not args.surface_dump:
@@ -561,6 +547,43 @@ def fit_stage(ctx):
     ctx.arda, ctx.fit_report, ctx.box, ctx.grid = arda, fit_report, box, grid
 
 
+WINDOW_BY_ARDA = ("arda", "fit_report", "box", "grid")
+NOT_INPUTS = ("started", "stage_marks", "planes_dump", "reads", "rooms")
+
+
+def _handed(value):
+    return isinstance(value, str) and (os.sep in value or os.path.exists(value))
+
+
+def handed_paths(ctx):
+    """{path: name} of the files and folders the bake was handed (its arguments, Arda's paths): a window's reads name them so."""
+    out = {getattr(ctx, name): "ctx:" + name for name in ("dem_path", "gis_root") if _handed(getattr(ctx, name))}
+    out.update((value, "arg:" + name) for name, value in sorted(vars(ctx.args).items()) if _handed(value))
+    return {os.path.abspath(p): n for p, n in out.items()}
+
+
+def window_leave(args):
+    """The files whose content a window is handed as keyed values only, per room: the map and the landform objects."""
+    return [args.map] + [os.path.join(args.out, name) for name in (landform_field.GROUPS, landform_field.ROOMS)]
+
+
+def window_shared(ctx):
+    """What every window of the solve is handed whole: every field the stages before it set (Arda's by its key, the rooms per room in
+    window_keys(), the paths by what is read through them), the arguments' values and the code key."""
+    out = {"code": manifest.code_key(*manifest.CODE["world"], stop=manifest.CODE_STOP["world"])}
+    for field in dataclasses.fields(ctx):
+        name, value = field.name, getattr(ctx, field.name)
+        if name in NOT_INPUTS or value is None:
+            continue
+        if name in WINDOW_BY_ARDA:
+            out[name] = ctx.arda["key"]
+        elif name == "args":
+            out[name] = {k: (None if _handed(v) else v) for k, v in sorted(vars(value).items())}
+        else:
+            out[name] = None if _handed(value) else value
+    return out
+
+
 def solve_stage(ctx, region=None):
     """The rooms' heights: the main body, the knowledge layer, the readings, the story's solve, and laid() and blended(), which
     lay them on the land. Every room of the main body takes its heights from its block's window (bake/solve_regions.py: the same
@@ -603,18 +626,12 @@ def solve_stage(ctx, region=None):
         keys = store = None
         if getattr(args, "tile_pieces", None):
             from bake.store import Store, store_path
-            files = [args.statements, args.readings or os.path.join(PROJECT, "data", "world", "reading_facts.json"), args.pandora_areas,
-                     args.pandora_match, args.facts, args.facts_hand, args.relief, args.settle, args.map,
-                     os.path.join(hand_layers.OVERLAYS, "sides_hand.json"), os.path.join(PROJECT, "data", "props", "imported_pieces.json")]
-            shared = {"code": manifest.code_key(*manifest.CODE["world"], stop=manifest.CODE_STOP["world"]), "recipe": recipe, "args": {name: getattr(args, name, None) for name in ("areas", "set", "readings_set", "no_story")},
-                      "files": {str(f): (manifest._file_sha(f) if f and os.path.isfile(f) else None) for f in files},
-                      "spaces": spaces, "spaces_source": spaces_source, "paths": paths, "arda": arda.get("key"),
-                      "moved": moved, "shaped": shaped, "story_shifts": story_shifts}
-            shared["files"][str(args.map)] = None
-            shared["files"] = {os.path.basename(str(f)) + "#%d" % n: v for n, (f, v) in enumerate(shared["files"].items())}
-            keys = solve_regions.window_keys(solve_regions.blocks(rooms, body), rooms, body, landform_field.load(args.out), shared)
+            keys = solve_regions.window_keys(solve_regions.blocks(rooms, body), rooms, body, landform_field.load(args.out), window_shared(ctx))
             store = Store(store_path())
-        regions = solve_regions.Regions(solve_stage, ctx, rooms, body, keys=keys, store=store)
+        regions = solve_regions.Regions(solve_stage, ctx, rooms, body, keys=keys, store=store, before=ctx.reads, leave=window_leave(args),
+                                        names=handed_paths(ctx))
+        if ctx.reads is not None:
+            reads.stop(ctx.reads)
     clock.lap("main_body")
     if spaces is None:
         sys.exit("cannot read the spaces of %s (--spaces FILE)" % args.spaces)
