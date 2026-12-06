@@ -1,7 +1,17 @@
 extends "res://tools/perf_probe.gd"
 
 const GROUP_DEPTH: int = 4
-const TOP_GROUPS: int = 14
+const BUILDERS: Array[Array] = [
+	["SideDraw/Tile/Kit", "walls_kit"], ["SideDraw/Tile/Part/Side_thicket", "side_greenery"],
+	["SideDraw/Tile/Part/Side_tuft", "side_greenery"], ["SideDraw/Tile/Part/Side_tree", "side_trees"],
+	["SideDraw/Tile/Part/Side_rock", "side_rocks"], ["SideDraw/Tile/Part/Side_stone", "side_rocks"],
+	["SideDraw/Tile/Part/Side_rubble", "side_rocks"], ["SideDraw/Tile/Part/Side_scree", "side_rocks"],
+	["SideDraw/Tile/Part/Side_fence", "side_fences"], ["SideDraw", "side_other"],
+	["MapRoom/Props", "room_props"], ["MapRoom/Ground/Side", "room_walls_code"], ["MapRoom/Ground", "room_ground"],
+	["MapRoom/Terrain", "room_greenery"], ["MapRoom/Way", "ways"], ["MapRoom/GroundWay", "ways"],
+	["MapRoom/Walls", "room_walls_code"], ["MapRoom/Rock", "rocks_code"], ["MapRoom", "room_other"],
+	["Roof", "roofs"], ["Land", "land"], ["TerrainSurface", "land"], ["Shell", "cave_shell"],
+]
 
 
 func run() -> void:
@@ -64,16 +74,40 @@ func measure(result: Dictionary) -> bool:
 		print("GROUP %s nodes=%d multi=%d instances=%d surfaces=%d tris=%d meshes=%d materials=%d" % [key, g["nodes"], g["multi"],
 			g["instances"], g["surfaces"], g["tris"], (g["meshes"] as Dictionary).size(), (g["materials"] as Dictionary).size()])
 	await rendered("all_")
-	for key: String in order.slice(0, TOP_GROUPS):
+	var builders: Dictionary = {}
+	for key: String in order:
+		var name: String = builder_of(key)
+		if not builders.has(name):
+			builders[name] = {"surfaces": 0, "tris": 0, "nodes": 0, "list": []}
+		builders[name]["surfaces"] += int(groups[key]["surfaces"])
+		builders[name]["tris"] += int(groups[key]["tris"])
+		builders[name]["nodes"] += int(groups[key]["nodes"])
+		(builders[name]["list"] as Array).append_array(groups[key]["list"])
+	for name: String in builders:
+		print("BUILDER %s nodes=%d surfaces=%d tris=%d" % [name, builders[name]["nodes"], builders[name]["surfaces"], builders[name]["tris"]])
+	for size: String in HeadlessWorld.argument("sizes", "").split(",", false):
+		var wh: PackedStringArray = size.split("x")
+		root.size = Vector2i(int(wh[0]), int(wh[1]))
+		await rendered("size_%s_" % size)
+	if HeadlessWorld.argument("size", "1280x800") != "window":
+		root.size = Vector2i(1280, 800)
+	for name: String in builders:
 		var hidden: Array[GeometryInstance3D] = []
-		for node: GeometryInstance3D in groups[key]["list"]:
+		for node: GeometryInstance3D in builders[name]["list"]:
 			if node.visible:
 				node.visible = false
 				hidden.append(node)
-		await rendered("hide_%s_" % key.replace("/", "."))
+		await rendered("hide_%s_" % name)
 		for node: GeometryInstance3D in hidden:
 			node.visible = true
 	return true
+
+
+func builder_of(key: String) -> String:
+	for rule: Array in BUILDERS:
+		if key.begins_with(rule[0]):
+			return rule[1]
+	return "other_" + key.get_slice("/", 0)
 
 
 func group_of(node: Node, top: Node) -> String:
@@ -89,7 +123,9 @@ func group_of(node: Node, top: Node) -> String:
 		for c: String in clean:
 			if not c.is_valid_int():
 				plain += c
-		plain = plain.strip_edges().trim_suffix("_").trim_suffix("-")
+		while plain.contains("__"):
+			plain = plain.replace("__", "_")
+		plain = plain.strip_edges().trim_prefix("_").trim_suffix("_").trim_suffix("-")
 		if plain.is_empty():
 			continue
 		parts.append(plain)
@@ -147,3 +183,40 @@ func census_groups(top: Node) -> Dictionary:
 				count = (indices as PackedInt32Array).size() if indices != null else (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
 			g["tris"] += count / 3 * copies
 	return out
+
+
+func rendered(tag: String) -> void:
+	var drawn: bool = DisplayServer.get_name() != "headless"
+	var viewport: RID = root.get_viewport_rid()
+	if drawn:
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+		RenderingServer.viewport_set_measure_render_time(viewport, true)
+	Engine.max_fps = 0
+	for frame: int in range(20):
+		await process_frame
+	var wall: Array[float] = []
+	var script: Array[float] = []
+	var physics: Array[float] = []
+	var cpu: Array[float] = []
+	var gpu: Array[float] = []
+	var draws: Array[float] = []
+	var primitives: Array[float] = []
+	for frame: int in range(90):
+		var at: int = Time.get_ticks_usec()
+		await process_frame
+		wall.append(ms_since(at))
+		script.append(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0)
+		physics.append(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0)
+		if drawn:
+			cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(viewport) + RenderingServer.get_frame_setup_time_cpu())
+			gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(viewport))
+			draws.append(float(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)))
+			primitives.append(float(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)))
+	spread("render_%sframe_ms" % tag, wall)
+	spread("render_%sprocess_ms" % tag, script)
+	spread("render_%sphysics_ms" % tag, physics)
+	if drawn:
+		spread("render_%scpu_ms" % tag, cpu)
+		spread("render_%sgpu_ms" % tag, gpu)
+		spread("render_%sdraws" % tag, draws)
+		spread("render_%sprimitives" % tag, primitives)
