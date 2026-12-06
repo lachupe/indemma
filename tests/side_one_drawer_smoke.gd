@@ -376,6 +376,20 @@ func run() -> void:
 	for label: String in twice.slice(0, SHOWN) + not_bake.slice(0, SHOWN) + lacking.slice(0, SHOWN) + ways_old.slice(0, SHOWN):
 		print("  " + label)
 	print("Local rooms: %d `bake` sides, %d shown by SideDraw alone" % [local_bake, local_drawn])
+	var drawn_sides: int = 0
+	var drawn_wrong: Array[String] = []
+	var map_ways: EdgeWays = EdgeWays.of(map, window.overlay)
+	for room: String in map.rooms:
+		for side: int in range(Grid.SIDES.size()):
+			var drawn_record: EdgeWay = map_ways.baked_record(room, Grid.SIDES[side])
+			if drawn_record == null or drawn_record.kind != EdgeWay.DRAWN:
+				continue
+			drawn_sides += 1
+			var drawer: String = SidePieces.drawer_of(map, window.overlay, room, side)
+			if drawer != "way_in":
+				drawn_wrong.append("%s %s: %s" % [room, Grid.SIDES[side], drawer])
+	check(drawn_wrong.is_empty(), "A side whose baked edge is DRAWN belongs to the way in (%d of %d do not): %s" % [
+		drawn_wrong.size(), drawn_sides, drawn_wrong.slice(0, SHOWN)])
 	check(local_bake == 0 or local_drawn > 0, "Where the bake draws a side of a room in a frame, SideDraw shows it there (%d of %d)" % [local_drawn, local_bake])
 	check(counted.size() >= 50, "The places hold closed sides to count (%d)" % counted.size())
 	check(twice.is_empty(), "No closed side is drawn by more than one drawer (%d are): %s" % [twice.size(), twice.slice(0, SHOWN)])
