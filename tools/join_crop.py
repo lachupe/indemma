@@ -16,7 +16,8 @@ border is cut whole. Then
   (IDENTIFIERS: a water body is called by one of its rooms, kept or not). Every top-level key of a document has a rule; a key with none stops the crop
   with its name, so a new field never rides along stale.
 
-Carried: the files the join reads (FILES). Not carried: what the join writes anew (water_sheet.bin, mouth_seats.json, side_land.json)
+Carried: the files the join reads (DOCUMENTS, GZIPPED, RASTERS, the sea mask, the runs); one the source lacks is listed in crop.json
+`missing` and the join's pass that reads it stops on the crop. Not carried: what the join writes anew (water_sheet.bin, mouth_seats.json, side_land.json)
 and what it never reads; world.json still names those. Two crops of one folder are byte-equal."""
 from __future__ import annotations
 
@@ -301,6 +302,14 @@ def sites(frame, value):
     return out
 
 
+def frames(frame, value):
+    out = {}
+    for space, row in value.items():
+        if frame.is_kept((row.get("front") or {}).get("room")) and not any(frame.is_cut(r) for r in row.get("rooms") or ()):
+            out[space] = row
+    return out
+
+
 def massifs(frame, doc):
     kept = rows(fields(rooms=all_rooms, window_points=window, cells=cells))(frame, doc.get("massifs") or [])
     names = {m["id"] for m in kept}
@@ -355,10 +364,11 @@ DOCUMENTS = {
     "side_probes.json": table(tool=keep, facts=rows(fields(room=room, probe=row_column_pairs, inner=row_column_pairs))),
     "massifs.json": massifs,
     "sites.json": table(schema=keep, made=keep, tool=keep, what=keep, hand_problems=empty, sites=sites, census=drop, undecided=drop),
+    "people.json": table(schema=keep, tool=keep, what=keep, ids=by_room(), people=drop, by=drop, census=drop, unseated=drop),
 }
 
 GZIPPED = {
-    "edges.json.gz": table(schema=keep, edges=rows(edge), counts=drop, doors=drop, frames=drop, houses=drop, kit_table=drop, models=drop,
+    "edges.json.gz": table(schema=keep, edges=rows(edge), models=by_room(), frames=frames, counts=drop, doors=drop, houses=drop, kit_table=drop,
                            models_inside=drop, rooms=drop, sides=drop, unplaced=drop, world=drop),
 }
 
@@ -501,7 +511,7 @@ def crop(source, out, block):
     room_sets(frame, docs["heights.json"], docs["surface.json"], docs["water.json"])
     runs_name = meta["surface"]["water"]["runs"]
     runs, old = number_reaches(frame, docs["water.json"], cut_runs(np.frombuffer(zlib.decompress(_read(source, runs_name)), "<i4"), frame))
-    sizes = {}
+    sizes, missing = {}, [name for name in list(DOCUMENTS) + list(GZIPPED) if not os.path.exists(os.path.join(source, name))]
     sizes[runs_name] = _write(out, runs_name, zlib.compress(np.ascontiguousarray(runs.astype("<i4")).tobytes(), DEFLATE))
     for name, rule in DOCUMENTS.items():
         if name in docs:
@@ -517,7 +527,10 @@ def crop(source, out, block):
         for key in path[:-1]:
             holder = holder.get(key) or {}
         spec = holder.get(path[-1])
-        if not spec or not os.path.exists(os.path.join(source, spec["file"])):
+        if not spec:
+            continue
+        if not os.path.exists(os.path.join(source, spec["file"])):
+            missing.append(spec["file"])
             continue
         data = _read(source, spec["file"])
         data, holder[path[-1]] = cut_fine(data, spec, frame) if path == ("height_fine",) else cut_raster(data, spec, frame, source_cells)
@@ -538,7 +551,7 @@ def crop(source, out, block):
     sizes["world.json"] = _write(out, "world.json", _document(meta, tabs=True))
     note = {"tool": "tools/join_crop.py", "block": list(frame.block), "source_box": frame.source, "offset_points": [frame.di, frame.dj],
             "rooms": sorted(frame.kept, key=lambda r: (len(r), r)), "rooms_cut": len(frame.cut), "reaches_from": old,
-            "not_carried": list(WRITTEN_BY_THE_JOIN), "files": dict(sorted(sizes.items()))}
+            "not_carried": list(WRITTEN_BY_THE_JOIN), "missing": sorted(missing), "files": dict(sorted(sizes.items()))}
     _write(out, CROP_NOTE, (json.dumps(note, indent=1) + "\n").encode("utf-8"))
     return note
 
@@ -553,6 +566,8 @@ def main(argv):
     total = sum(note["files"].values())
     print("join crop: block %s, %d rooms kept, %d cut, %d reaches, %d files, %d bytes" % (
         note["block"], len(note["rooms"]), note["rooms_cut"], len(note["reaches_from"]), len(note["files"]), total))
+    if note["missing"]:
+        print("join crop: the source has no %s: the join's passes that read them stop on this crop" % ", ".join(note["missing"]))
     return 0
 
 

@@ -123,7 +123,11 @@ def make_world(folder, seed=5):
              "sites": {"space:in": [{"site": 1, "entrances": [{"way": "a", "room": int(rid(12, -2))}]}],
                        "space:out": [{"site": 1, "entrances": [{"way": "b", "room": int(rid(10, 0))}]}],
                        "space:far": [{"site": 1, "entrances": [{"way": "c", "room": int(FAR_CAVE)}]}]}}
-    edges = {"schema": 1, "counts": {"open": 4}, "rooms": 30, "world": {WIDE: [1, 2]}, "doors": {WIDE + ":east": {}}, "edges": [
+    edges = {"schema": 1, "counts": {"open": 4}, "rooms": 30, "world": {WIDE: [1, 2]}, "doors": {WIDE + ":east": {}},
+             "models": {rid(12, -2): "a.glb", WIDE: "b.glb", CAVE: "c.glb"},
+             "frames": {"space:in": {"front": {"room": rid(12, -2)}, "rooms": {CAVE: [1.0]}}, "space:out": {"front": {"room": rid(10, 0)}, "rooms": {FAR_CAVE: [1.0]}},
+                        "space:across": {"front": {"room": rid(13, -2)}, "rooms": {WIDE: [1.0]}}, "space:far": {"front": {"room": FAR_CAVE}, "rooms": {CAVE: [1.0]}}},
+             "edges": [
         {"a": rid(11, -2), "b": rid(12, -2), "key": "in"}, {"a": rid(11, -2), "b": rid(10, -2), "key": "across"},
         {"a": rid(12, -2), "b": CAVE, "key": "mouth"}, {"a": CAVE, "b": FAR_CAVE, "key": "inside"}, {"a": rid(10, 0), "b": FAR_CAVE, "key": "out"}]}
     classes = rng.integers(0, 255, (DOWN * 2, ACROSS * 2, 4), dtype=np.uint8)
@@ -158,8 +162,10 @@ def make_world(folder, seed=5):
     put(folder, "water_sheet.bin", b"written by the join")
     put(folder, "edges.json.gz", gzip.compress(json.dumps(edges).encode()))
     dump(folder, "sea_mask.json", {"file": "sea_mask.bin", "tool": "made up", "width": ACROSS * 2, "height": DOWN * 2, "sea_texels": int(sea.sum())})
+    people = {"schema": 3, "tool": "made up", "what": "", "census": {"area": 2}, "unseated": 0, "ids": {rid(12, -2): "elven", WIDE: "dwarven", CAVE: "orcish"},
+              "people": {"mm:" + WIDE: "dwarven"}, "by": {"mm:" + WIDE: "area"}}
     for name, doc in (("world.json", world), ("heights.json", heights), ("surface.json", surface), ("water.json", water),
-                      ("side_probes.json", probes), ("massifs.json", massifs), ("sites.json", sites)):
+                      ("side_probes.json", probes), ("massifs.json", massifs), ("sites.json", sites), ("people.json", people)):
         dump(folder, name, doc)
     return {"mask": mask, "sea": sea, "classes": classes, "cuts": cuts, "rock": rock, "coarse": coarse}
 
@@ -254,8 +260,11 @@ class JoinCropTest(unittest.TestCase):
             self.assertEqual(words & cut - set(strings(doc)), set(), name)
         entrances = [e["room"] for rows in self.got.load("sites.json")["sites"].values() for site in rows for e in site["entrances"]]
         self.assertEqual([str(r) for r in entrances], [rid(12, -2)])
-        edges = json.loads(gzip.decompress(self.got.read_bytes("edges.json.gz")))["edges"]
-        self.assertEqual([e["key"] for e in edges], ["in", "mouth"])
+        edges = json.loads(gzip.decompress(self.got.read_bytes("edges.json.gz")))
+        self.assertEqual([e["key"] for e in edges["edges"]], ["in", "mouth"])
+        self.assertEqual(sorted(edges["frames"]), ["space:in"])
+        self.assertEqual(sorted(edges["models"]), sorted([rid(12, -2), CAVE]))
+        self.assertEqual(sorted(self.got.load("people.json")["ids"]), sorted([rid(12, -2), CAVE]))
 
     def test_the_reaches_are_numbered_again_in_their_order(self):
         water, runs = self.got.load("water.json"), read_runs(self.got)
@@ -331,6 +340,13 @@ class JoinCropTest(unittest.TestCase):
         import hashlib
         self.assertEqual((spec["sha256"], spec["bytes"]), (hashlib.sha256(data).hexdigest(), len(data)))
         self.assertEqual(meta["surface"]["areas"], [[BLOCK[0], BLOCK[2], BLOCK[1], BLOCK[3]]])
+
+    def test_a_file_the_source_lacks_is_named(self):
+        self.assertEqual(self.note["missing"], [])
+        os.remove(os.path.join(self.source, "rock.bin"))
+        os.remove(os.path.join(self.source, "people.json"))
+        note = join_crop.crop(self.source, os.path.join(self.tmp.name, "lacking"), BLOCK)
+        self.assertEqual(note["missing"], ["people.json", "rock.bin"])
 
     def test_what_the_join_writes_is_not_carried(self):
         for name in join_crop.WRITTEN_BY_THE_JOIN:
