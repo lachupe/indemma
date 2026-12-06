@@ -40,6 +40,7 @@ func refresh() -> void:
 	hud.base.visible = in_game
 	hud.log_layer.visible = in_game or transcript_for_login
 	hud.game_clock.visible = in_game
+	hud.menu.visible = in_game
 	apply_minimap_option(minimap_option)
 	hud.refresh_console()
 	hud.windows.place_all()

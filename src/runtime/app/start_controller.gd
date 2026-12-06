@@ -67,11 +67,12 @@ func setup() -> void:
 	_wired = true
 	ports.ui.hud.gate.attach(ports.ui.hud)
 	screen = StartScreen.new()
-	ports.ui.hud.add_popup(screen, true)
+	ports.ui.hud.add_popup(screen)
 	screen.log_in_pressed.connect(log_in)
 	screen.offline_pressed.connect(play_offline)
 	screen.try_again_pressed.connect(look_for_mmapper)
 	screen.cancel_pressed.connect(cancel)
+	screen.exit_pressed.connect(func() -> void: ports.ui.hud.menu.registry.run(&"game.quit"))
 	screen.link_chosen.connect(choose_link)
 	# The login window and the character select wait behind it while the choices stand.
 	screen.visibility_changed.connect(session_controller.update_account_hold)
@@ -79,7 +80,7 @@ func setup() -> void:
 	screen.visibility_changed.connect(hide_link_line)
 	# Play offline's list of the stored profiles (step 4).
 	offline_screen = OfflineScreen.new()
-	ports.ui.hud.add_popup(offline_screen, true)
+	ports.ui.hud.add_popup(offline_screen)
 	WindowPlace.lift(offline_screen, MapGate.CHARACTER_LIFT)
 	offline_screen.play_profile.connect(play_profile_offline)
 	offline_screen.new_profile_pressed.connect(new_profile_offline)
