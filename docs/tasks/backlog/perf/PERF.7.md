@@ -1,11 +1,10 @@
 ---
 id: "PERF.7"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: ["FEAT.335"]
-owner: "Blue Mountains"
 ---
 
 # PERF.7 — all the green stuff: thicket, bushes, ferns, flowers, side greenery reviewed and remade
@@ -23,6 +22,9 @@ The thicket (Side_thicket) is heavy for a bush (2,721 triangles) and everywhere 
 the load test tour (PERF yardstick, PERF.1) before and after, on the ThinkPad and on arch; the numbers in this ticket; quick gate.
 
 ## Decisions and evidence
+
+Verdict 2026-12-06: closed as a perf ticket. The laptop draws the forest fine (13.7 ms standing, 43-47 fps walking, 377 draws); the slow road leg is room dressing (PERF.14), not greenery. The user, 2026-12-06 (verbatim): "The ones deemed or measured not to bring any performance boost maked as such and closed or marked as cancelled or so"
+
 
 Assigned 2026-12-06 to Blue Mountains, a Fable review first. The user, 2026-12-06 (verbatim), on PERF.26, 27, 28, 29, 9, 30, 31, 32, 35, 6 and 7: "All this to blue mountains, do a fable review first"
 

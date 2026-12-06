@@ -1,11 +1,10 @@
 ---
 id: "PERF.9"
 kind: "perf"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "perf"
 renamed_from: ["FEAT.337"]
-owner: "Blue Mountains"
 ---
 
 # PERF.9 — replace code-drawn items by models where they are numerous
@@ -24,6 +23,9 @@ Many things are built as meshes in code at run time (an inventory of 2026-11-21:
 the load test tour (PERF yardstick, PERF.1) before and after, on the ThinkPad and on arch; the numbers in this ticket; quick gate.
 
 ## Decisions and evidence
+
+Verdict 2026-12-06: no performance gain. Measured: code-drawn builders are under 3 % of draws (arch); models never faster than code (arch and laptop). Closed. The user, 2026-12-06 (verbatim): "The ones deemed or measured not to bring any performance boost maked as such and closed or marked as cancelled or so"
+
 
 Assigned 2026-12-06 to Blue Mountains, a Fable review first. The user, 2026-12-06 (verbatim), on PERF.26, 27, 28, 29, 9, 30, 31, 32, 35, 6 and 7: "All this to blue mountains, do a fable review first"
 

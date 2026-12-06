@@ -1,11 +1,10 @@
 ---
 id: "PERF.27"
 kind: "perf"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "Blue Mountains"
 ---
 
 # PERF.27 — rocks as models: rock_mass, stand_ins and shape_library replaced
@@ -24,6 +23,9 @@ The rocky hill round a cave seen from outside (rock_mass.gd), the stand-in shape
 The load test tour (PERF.1) before and after, on the ThinkPad and on arch; quick gate.
 
 ## Decisions and evidence
+
+Verdict 2026-12-06: no performance gain (rocks: same draws, more memory as models). Folded into PERF.35. Closed. The user, 2026-12-06 (verbatim): "The ones deemed or measured not to bring any performance boost maked as such and closed or marked as cancelled or so"
+
 
 Assigned 2026-12-06 to Blue Mountains, a Fable review first. The user, 2026-12-06 (verbatim), on PERF.26, 27, 28, 29, 9, 30, 31, 32, 35, 6 and 7: "All this to blue mountains, do a fable review first"
 

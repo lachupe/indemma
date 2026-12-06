@@ -25,6 +25,9 @@ The load test tour (PERF.1) before and after, on the ThinkPad and on arch; quick
 
 ## Decisions and evidence
 
+Verdict 2026-12-06: no performance gain (models measured the same or slower than code on arch and the laptop); kept only as look work, P3, waits for the user's look at the model gallery. The user, 2026-12-06 (verbatim): "The ones deemed or measured not to bring any performance boost maked as such and closed or marked as cancelled or so"
+
+
 Assigned 2026-12-06 to Blue Mountains, a Fable review first. The user, 2026-12-06 (verbatim), on PERF.26, 27, 28, 29, 9, 30, 31, 32, 35, 6 and 7: "All this to blue mountains, do a fable review first"
 
 

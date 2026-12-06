@@ -1,11 +1,10 @@
 ---
 id: "PERF.6"
 kind: "perf"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "perf"
 renamed_from: ["FEAT.334"]
-owner: "Blue Mountains"
 ---
 
 # PERF.6 — the tree set made whole: missing trees alive and dead, one look, light versions
@@ -24,6 +23,9 @@ The new trees (trees_1119) are ~11,000 triangles each, 2,130 in the forest view;
 the load test tour (PERF yardstick, PERF.1) before and after, on the ThinkPad and on arch; the numbers in this ticket; quick gate.
 
 ## Decisions and evidence
+
+Verdict 2026-12-06: done in substance by PERF.35 (11-21 model set); no performance gain to win. Folded into PERF.35. Closed. The user, 2026-12-06 (verbatim): "The ones deemed or measured not to bring any performance boost maked as such and closed or marked as cancelled or so"
+
 
 Assigned 2026-12-06 to Blue Mountains, a Fable review first. The user, 2026-12-06 (verbatim), on PERF.26, 27, 28, 29, 9, 30, 31, 32, 35, 6 and 7: "All this to blue mountains, do a fable review first"
 
