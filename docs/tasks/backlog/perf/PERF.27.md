@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Blue Mountains"
 ---
 
 # PERF.27 — rocks as models: rock_mass, stand_ins and shape_library replaced
@@ -24,6 +24,9 @@ The rocky hill round a cave seen from outside (rock_mass.gd), the stand-in shape
 The load test tour (PERF.1) before and after, on the ThinkPad and on arch; quick gate.
 
 ## Decisions and evidence
+
+Assigned 2026-12-06 to Blue Mountains, a Fable review first. The user, 2026-12-06 (verbatim), on PERF.26, 27, 28, 29, 9, 30, 31, 32, 35, 6 and 7: "All this to blue mountains, do a fable review first"
+
 
 The user, 2026-11-21: "Should be replaced!" Part of PERF.9. Note: stand_ins.gd also draws the bake's side pieces (SideDraw) and is PERF.3's natural stand-in kit; replace its looks, keep the role.
 

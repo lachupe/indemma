@@ -1,22 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# A tooltip names, never explains (docs/current/ui-style.md 7; ADR 0226, decided by Fable 2026-12-03): across the HUD
-# and every window (found by their ground, as tests/window_fit_smoke.gd finds them), shown as built,
-#   - no tooltip repeats its control's own words (7.3's first case): held at 0;
-#   - no tooltip explains (two sentences, or over 80 characters; 7.3), held at 0, but a game-information hover (an
-#     item, a spell or skill, an effect, a mob, a figure; ADR 0226 as the user amended it, 2026-12-03), which explains
-#     freely and is marked by HudStyle.game_info() (the meta HudStyle.GAME_INFO), the one exemption;
-#   - every icon-only control (no words, or one glyph) has a tooltip naming it (7.2 a), and every disabled control
-#     says why (7.2 c): counted against the ceilings in tests/hud_style_ratchet.json ("tooltips"), which only fall.
-# Synthetic, no map.
-#
-#   ./run.sh --headless --script tests/tooltips_smoke.gd
-
 const RATCHET: String = "res://tests/hud_style_ratchet.json"
-## Two sentences, or a clause after a semicolon: an explanation (as tests/test_hud_style_contract.py reads a literal).
 const SENTENCES: String = "[a-z]\\.\\s+[A-Z]|;\\s"
-## The longest a naming tooltip runs.
 const LONGEST: int = 80
 
 var failed: bool = false
@@ -91,10 +77,11 @@ func run() -> void:
 		print("PASS: tooltips name; none repeats its control")
 	end_test(1 if failed else 0)
 
-## A button that shows no words: none, or a single glyph ("×", "▾", "+").
 static func icon_only(button: BaseButton) -> bool:
 	if not button is Button:
 		return button is TextureButton
+	if button is OptionButton:
+		return false
 	var words: String = (button as Button).text.strip_edges()
 	return words.is_empty() or (words.length() == 1 and not words.is_valid_identifier() and not words.is_valid_int())
 

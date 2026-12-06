@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Coordinator"
 ---
 
 # PERF.50 — Blocked frame time under 15 ms: one frame budget, a long-frame breaker and a ratchet
@@ -67,6 +67,9 @@ perf_tour.sh (`--mode=gpu`, state the preset; before = the previous landing.log 
 quick gate. Never judge by total frame time alone.
 
 ## Decisions and evidence
+
+Assigned 2026-12-06 to Coordinator, with a Fable advisory review before implementation and after. The user, 2026-12-06 (verbatim): "I want the following tickets to be tackled: perf 14, perf 11, perf 3, perf 10, perf 2, and in the end perf 50 / release train should take: perf 18 perf 24 / bake reshaping takes: perf 15, perf 38 and perf 37 / Do a fable advisory review before implementation and after"
+
 
 - 2026-12-04, the user: frame time first, C++ client engine on hold (words above). Placed higher on the priority list; PERF.14, 3, 11,
   18, 45, 2, 20 raised to P1; PERF.36 and PERF.39 follow their parents.
