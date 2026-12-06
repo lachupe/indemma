@@ -4388,6 +4388,45 @@
    "state": "settled"
   },
   {
+   "id": "render.scale",
+   "sees": "the share of the window the main view's 3D is drawn at this frame, and how it is scaled up (FSR 1 below 100 % on Forward+, bilinear otherwise): the Render scale setting as the ceiling, lowered a step of the menu's shares (floor 50 %) by Dynamic resolution while the main view's GPU time is over the frame's budget",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/render_scale.gd:choose",
+   "record": "user://renderer.cfg ([rendering] scaling_3d/scale, the ceiling; [indemma] dynamic_scale)",
+   "readers": [
+    "src/runtime/render/renderer_choice.gd",
+    "src/runtime/hud/graphics_dialog.gd",
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/core/frame_budget.gd",
+    "tools/perf_tour.gd",
+    "tools/render_probe.gd",
+    "tools/frame_cost_probe.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "scaling_3d_(scale|mode)\\s*=[^=]",
+     "paths": [
+      "src/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [
+      "src/runtime/render/render_scale.gd",
+      "src/runtime/render/figure_stage.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.24 (RendererChoice.apply_scale(), ShaderWarmup's --warm-scale and the probes' own writes moved to the owner or deleted; FigureStage sets its own SubViewport, not the main view)"
+    }
+   ],
+   "guards": [
+    "tests/render_scale_smoke.gd",
+    "tests/shader_warmup_smoke.gd"
+   ],
+   "drawn_check": "tests/render_scale_smoke.gd (a share chosen reaches the root viewport with its mode through the owner; the step rule on a synthetic GPU load settles with no change in its second half, never under the floor or over the ceiling; tests/shader_warmup_smoke.gd: the warm stamp is the same at every live scale)",
+   "ticket": "PERF.24",
+   "state": "settled"
+  },
+  {
    "id": "report.engine_errors",
    "sees": "the engine's errors and warnings of the run, with their script backtraces, that a player's bug ticket carries (never a change request; redacted: no quoted value, no home, user or project folder, no user name in a path, no web link)",
    "stage": "game runtime",
