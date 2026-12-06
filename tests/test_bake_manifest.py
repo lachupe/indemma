@@ -72,7 +72,7 @@ class NoBytes(unittest.TestCase):
     ALLOWED = {"bake.verify": {"verify_fine", "statement_faults", "STATEMENT_SHORT"},
                "manifest": {"ARGUMENT_INPUTS", "input_sums", "write", "NO_BYTES", "code_files", "code_key", "source_bytes",
                             "INPUTS", "knobs", "PROJECT", "_file_sha", "_kernels",   # the last five: what bake/story_cache.py's key holds
-                            "CODE_STOP", "CODE"}}
+                            "CODE_STOP", "CODE", "step_code"}}
 
     def graphs(self):
         graphs = {step: manifest.code_files(*entries, stop=manifest.CODE_STOP[step]) for step, entries in manifest.CODE.items()}

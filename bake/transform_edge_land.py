@@ -38,13 +38,6 @@ class NoAlternative(ValueError):
     """A record's land answers pick an alternative whose key is not the record's: the table's order would break (the step stops)."""
 
 
-def code():
-    from bake import manifest
-    parts = manifest.godot_sums((PRODUCER,))
-    parts["python"] = manifest.code_key("bake.transform_edge_land")
-    return manifest.key(parts)
-
-
 def no_land_answer(question):
     kind = question.split("|", 1)[0]
     return question.endswith("|1") if kind == "face" else NO_LAND[kind]
@@ -115,7 +108,7 @@ def run_step(store, map_path, land, out, scratch=None, say=print, answers=None):
     from bake import keys as keys_mod, paths, room_reading
     from bake.dirty import Dirty
     keys = {str(i): k for i, k in keys_mod.overlay_keys(room_reading.load(map_path)).items()}
-    d = Dirty(NAME, INPUTS, store=store, code=code())
+    d = Dirty(NAME, INPUTS, store=store)
     from bake.store import load
     pieces = {(kind, key): load(data) for kind in edge_pieces.KINDS for key, data in d.all_bytes(kind).items()}
     if not pieces:

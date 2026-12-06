@@ -115,7 +115,7 @@ class Wakes(unittest.TestCase):
         pc = PlanesContext(world=self.world, world_out=None, out=self.tmp.name, mapxml="", keep=WorldKeep(self.world))
         pc.global_planes.update(planes or {"1": (1.0, 0.0, 0.0), "2": (2.0, 0.0, 0.0)})
         return planes_keep.PieceKeep("planes.land", None, os.path.join(self.tmp.name, "s%d" % self.n), TILES, BOX, lambda m: None,
-                                     pc, inputs, {}, self.world, "code", store=self.store)
+                                     pc, inputs, {}, self.world, store=self.store)
 
     def solve_all(self, kept):
         for k in range(len(TILES)):

@@ -35,6 +35,7 @@ import json
 import os
 import re
 import sys
+from typing import NamedTuple
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.dirname(HERE)
@@ -157,6 +158,82 @@ GODOT_CODE = {
     # every way through a side (WaySides) of the edge table
     "ways": ("bake/steps/bake_ways.gd", "src/shared/map/way_rules.gd", "src/shared/map/way_records.gd"),
 }
+
+STOP = ("bake.needs",) + NO_BYTES
+BAKE_TOOLS = "bake/tools/"
+
+
+class StepCode(NamedTuple):
+    """One step's code: `python` entry modules (their import graph, `stop` not entered), `godot` scripts (godot_sums()), `data` files
+    by their bytes, `skip_ingested`: the Godot reach less the files the ingest holds as pieces (an input of the step, not its code)."""
+    python: tuple = ()
+    stop: tuple = STOP
+    godot: tuple = ()
+    data: tuple = ()
+    skip_ingested: bool = False
+
+
+_SIDES = StepCode(("bake.side_pieces",))
+STEP_CODE = {
+    "facts": StepCode(CODE["facts"], CODE_STOP["facts"], data=("data/vocab/directions.json", "data/vocab/terrain_kinds.json", "data/world/bake.json")),
+    "people": StepCode(CODE["people"], CODE_STOP["people"]),
+    "edges": StepCode(("bake.transform_edges",), CODE_STOP["edges"], godot=GODOT_CODE["edges"], skip_ingested=True),
+    "edge_land": StepCode(("bake.transform_edge_land",), godot=("bake/steps/edge_land.gd",)),
+    "planes": StepCode(CODE["planes"], CODE_STOP["planes"]),
+    "paint": StepCode(("bake.paint_stage",)),
+    "land": StepCode(CODE["world"], CODE_STOP["world"]),
+    "surface": StepCode(CODE["world"], CODE_STOP["world"]),
+    "mountain": StepCode(("bake.mountain",)),
+    "verify": StepCode(("bake.verify",), ("bake.needs", "bake.manifest")),
+    "side_view": _SIDES, "side_first": _SIDES, "side_plan": _SIDES, "side_laid": _SIDES, "side_models": _SIDES,
+    "frame_land": _SIDES, "frame_land_view": _SIDES, "frame_storeys": _SIDES, "frame_storeys_view": _SIDES,
+    "side_census": _SIDES, "side_census_view": _SIDES,
+}
+
+
+class UnknownStep(KeyError):
+    pass
+
+
+def step_row(step):
+    """STEP_CODE's row of a step: its own, else the row of the longest dotted prefix (planes.land.join.banks: planes)."""
+    name = step
+    while name:
+        if name in STEP_CODE:
+            return STEP_CODE[name]
+        name = name.rpartition(".")[0]
+    raise UnknownStep("the step %r has no row in manifest.STEP_CODE (name the code it runs)" % step)
+
+
+def ingested_files():
+    """The files the ingest holds entry by entry (bake/ingest.py LAYERS, every section): pieces, not code."""
+    from bake import ingest
+    return {rel for rel, sections in ingest.LAYERS.items() if sections is None}
+
+
+def step_files(step, root=ROOTS):
+    """The Python files a step's key holds (its row's import graph); a file under bake/tools/ raises: no step runs a bake tool."""
+    row = step_row(step)
+    files = code_files(*row.python, root=root, stop=row.stop) if row.python else []
+    tools = [module_name(f, root) for f in files if module_name(f, root).startswith(BAKE_TOOLS)]
+    if tools:
+        raise UnknownStep("the step %r imports bake tools (%s): a bake tool shapes no byte" % (step, ", ".join(sorted(tools)[:4])))
+    return files
+
+
+def step_code(step, root=ROOTS, project=PROJECT):
+    """The code key of a store step (bake/dirty.py Dirty): its row's Python graph (code_key()), Godot reach and data files."""
+    row = step_row(step)
+    step_files(step, root)
+    python = code_key(*row.python, root=root, stop=row.stop) if row.python else ""
+    if not row.godot and not row.data:
+        return python
+    parts = godot_sums(row.godot, skip=ingested_files() if row.skip_ingested else (), project=project) if row.godot else {}
+    for rel in row.data:
+        parts[rel] = _code_sha(os.path.join(project, rel))
+    parts["python"] = python
+    return key(parts)
+
 
 # The environment the bake's code reads (grep of os.environ in its graph, 2026-10-29). BAKE.9 restricts them to one reader.
 KNOBS = (

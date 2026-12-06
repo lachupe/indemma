@@ -145,6 +145,10 @@ between reaches are `foam`, `cascade` or `fall`. Output: `water.bin` and `water.
    With `BAKE_JOBS` over 1 (machine.conf, default all cores) the tiles run in forked processes, each as soon as the tiles before it
    within reach are committed, committed in order (`tiles_side_by_side`), and each tile's window constraints are built ahead
    (`WindowsAhead`): the same bytes for any count; the order makes the tiles nearly a chain;
+   on the piece store a tile is solved again only where an input it reads moved: `bake/planes_keep.py` TILE_READS names, for every
+   surface input, PlanesContext field and world document, how a tile reads it (per room, records naming rooms, cells, a windowed grid,
+   whole) or that it does not (`not_read`, with its reader: `levels` reaches a tile as `plane`); a tile reads its inputs through
+   `TileInputs`, which raises on a `not_read` name or a name the table lacks;
 6. joins neighbouring tiles' reaches (`planes_join.join_tiles`), lays steps, massifs and word cliffs, rewrites `sea_mask.bin`.
    Before step 1's side facts the stage makes the sea mask of this bake's classes and the side-kinds table on this bake's land (`side_kinds.stage()`), written to the folder as `side_kinds.json`: nothing a bake wrote earlier is read.
 Every natural face the stage makes stands on one wandering line, `bake/face_line.py` (the user: nothing natural on a cell line):
@@ -315,6 +319,11 @@ and `verified.json` last (`verified.json` of the old world goes first): a world 
 and replays from the piece store what its inputs did not move, so a failed release needs no keep. Every step's log is kept in
 `<storage>/bake-logs/<stamp>-<target>/` (the newest five), on success and failure; a run the kernel killed leaves its scratch
 folder, which the next release removes under the bake lock before it starts.
+
+**A step's code key (A4).** Every step of the piece store takes its code key from one table, `manifest.STEP_CODE` (`step_code()`:
+the import graph of its entry modules, docstrings and comments left out, its Godot reach and data files where it has them); `Dirty`
+refuses a step without a row, a dotted step takes its prefix's row (`planes.land.join.banks`: `planes`). A step's graph never reaches
+`bake/tools/` (the bake-only tools: a change there bakes nothing).
 
 **The Godot reach (BAKE.10 C3, G1).** The Godot steps' code is the full static reach of their entry scripts
 (`manifest.godot_reach()`: class names, `extends`, `preload`/`load` literals at every level, autoloads, `project.godot`), its own gate kind

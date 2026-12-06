@@ -3,7 +3,7 @@
 The user (2026-12-05): "Transformers shall be allowed to read inputs they need and write outputs they deem as changed. Change log will
 show what changes." / "may 2 transformers mutate the same rooms in different way one after another? This needs to be guarded".
 
-    d = Dirty("side_pieces", ["edge", "side_row"], code=code_key)       # store=None: the checkout's store (store_path())
+    d = Dirty("side_first", ["edge", "side_row"])
     if d.skip:                                                         # no input kind changed and the code key is equal: do not run
         return
     keys = d.keys("edge")                                              # ALL, or the keys changed since the step's cursor
@@ -41,8 +41,9 @@ ALL = _All()
 
 
 class Dirty:
-    def __init__(self, step, input_kinds, store=None, code=""):
-        self.step, self.input_kinds, self.code = step, list(input_kinds), code
+    def __init__(self, step, input_kinds, store=None):
+        from bake import manifest
+        self.step, self.input_kinds, self.code = step, list(input_kinds), manifest.step_code(step)
         self._own = store is None
         self.store = store if store is not None else Store(store_path())
         db = self.store.db
@@ -51,7 +52,7 @@ class Dirty:
         self.cursor = row[1] if row else -1
         seq = db.execute("SELECT value FROM meta WHERE name='seq'").fetchone()
         self.read_seq = int(seq[0]) if seq else 0
-        self.all = (not self.known) or row[0] != code
+        self.all = (not self.known) or row[0] != self.code
         self._read = Tx(db, 0)      # reads only
         self._changed = None
         self.puts, self.removals = {}, {}

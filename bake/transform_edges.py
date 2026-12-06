@@ -11,7 +11,7 @@ rooms (woken()): each changed room, the rooms on the cells around it (x, y, z +-
 sources, and the rooms that share a record with it. The producer (bake/steps/bake_edges.gd, Godot, outside the store's lock) is run with
 `--only` those rooms: their records and doors exactly as the whole map decides them (EdgeWays.sides_of()), grown to the rooms whose closed
 pairing reaches them (the view file's `done`), with no land (no_land()); the whole-map sections (frames, world, models, kit_table, unplaced) every run, put per
-piece. A new store or a changed code key (code(): this module's Python, the producer's Godot reach, the data files it reads that no piece
+piece. A new store or a changed code key (manifest.step_code(): this module's Python, the producer's Godot reach, the data files it reads that no piece
 holds) runs the whole map. The producer's view of every room (the layout its records read: rectangle, storey, frame, rooms beside) is
 a piece too: a room whose view moved and that the run did not decide wakes a
 second run with it (at most TRIES, then the whole map). The table's order is the records' ranks (EdgeWays.rank_of(), a piece each).
@@ -62,21 +62,6 @@ class NotTheEmit(ValueError):
 
 class FaceHole(ValueError):
     """The joined records hold a face twice, or leave a side of a decided room in none: the woken rooms did not reach (the step stops)."""
-
-
-def ingested_files():
-    """The files the ingest holds entry by entry (bake/ingest.py LAYERS, every section): a change in one wakes rooms, not the code key."""
-    from bake import ingest
-    return {rel for rel, sections in ingest.LAYERS.items() if sections is None}
-
-
-def code(project=PROJECT):
-    """The step's code key: this module's Python (import graph) and the producer's Godot step (manifest.godot_sums()), less the files
-    the ingest puts as pieces (ingested_files())."""
-    from bake import manifest
-    parts = manifest.godot_sums(manifest.GODOT_CODE["edges"], skip=ingested_files(), project=project)
-    parts["python"] = manifest.code_key("bake.transform_edges", stop=manifest.CODE_STOP["edges"])
-    return manifest.key(parts)
 
 
 def scratch(name):
@@ -247,7 +232,7 @@ def run_step(store, map_path, out, options=None, readings=None, ingest=True, pro
     keys = {str(i): k for i, k in keys_mod.overlay_keys(room_reading.load(map_path)).items()}
     edge_pieces.one_room_a_key(keys)
     by_key = {k: i for i, k in keys.items()}
-    d = Dirty(NAME, INPUTS, store=store, code=code())
+    d = Dirty(NAME, INPUTS, store=store)
     raw = {kind: d.all_bytes(kind) for kind in KINDS}
     held = {kind: {k: _load(v) for k, v in raw[kind].items()} for kind in KINDS if kind != VIEW}
     stairs = options.get("front_stairs") or os.path.join(os.path.dirname(os.path.abspath(out)), STAIRS)

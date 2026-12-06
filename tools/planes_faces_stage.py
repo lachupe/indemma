@@ -422,11 +422,9 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     for k, (cells, _n) in enumerate(tiles):
         pc.regions["T%03d" % k] = {"cells": cells}
     if (keep or {}).get("store"):
-        # FEAT.517 (worker B2): the tiles' outcomes as pieces, solved again where an input piece a tile reads changed (bake/tile_pieces.py)
-        from bake import manifest
         from bake.planes_keep import PieceKeep
         kept = PieceKeep(keep["store"], keep.get("base"), scratch, [c for c, _n in tiles], json.load(open(os.path.join(world, "world.json")))["box"],
-                         say, pc, inputs, descs, world, manifest.code_key("planes_faces_stage", stop=manifest.CODE_STOP["planes"]))
+                         say, pc, inputs, descs, world)
     else:
         from bake.planes_keep import NoKeep
         kept = NoKeep()

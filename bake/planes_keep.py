@@ -279,7 +279,7 @@ class PieceKeep:
     "planes.world"), `base` the step whose pieces stand for "last time" where this one has none (release stage 2: "planes.land").
     `scratch` a folder the tiles' processes hand their outcomes back through."""
 
-    def __init__(self, step, base, scratch, cells, box, say, pc, inputs, descs, world, code, store=None):
+    def __init__(self, step, base, scratch, cells, box, say, pc, inputs, descs, world, store=None):
         import time
         import numpy as np
         from bake import tile_pieces, touched
@@ -290,7 +290,7 @@ class PieceKeep:
         self.keep = os.path.join(scratch, "tile-pieces")
         os.makedirs(self.keep, exist_ok=True)
         self.replayed, self.land_moved = set(), set()
-        self.rec = tile_pieces.TileRecords(step, code, base=base, store=store)
+        self.rec = tile_pieces.TileRecords(step, base=base, store=store)
         with open(os.path.join(world, "world.json")) as handle:
             meta = json.load(handle)
         fine_shape = (meta["height_fine"]["height"], meta["height_fine"]["width"])
