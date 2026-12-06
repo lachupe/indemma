@@ -9,6 +9,7 @@ func run() -> void:
 	check_store()
 	await check_engine()
 	await check_strip_and_page()
+	await check_row()
 	end_test(0)
 
 func check_curve() -> void:
@@ -123,3 +124,18 @@ func check_strip_and_page() -> void:
 	strip.queue_free()
 	page.queue_free()
 	await settle()
+
+func check_row() -> void:
+	for screen: Vector2i in [Vector2i(1280, 800), Vector2i(1920, 1080)]:
+		root.size = screen
+		var hud := Hud.new()
+		root.add_child(hud)
+		hud.bind_sound(made())
+		await settle()
+		hud.layout(Vector2(screen))
+		var strip: Rect2 = Rect2(hud.sound_strip.position, hud.sound_strip.size)
+		check(hud.sound_strip.visible and strip.end.x <= hud.menu.position.x and strip.end.y <= hud.map_corner.position.y,
+			"at %s the strip stands in the row over the minimap, left of the menu glyphs: %s" % [screen, strip])
+		check(hud.compass.position.x + hud.compass.size.x <= strip.position.x, "at %s the compass stands left of the strip" % [screen])
+		hud.queue_free()
+		await settle()
