@@ -59,6 +59,11 @@ func apply() -> void:
 		AudioServer.set_bus_mute(index, TypedRead.flag(levels[bus], "mute"))
 
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"audio.sound_engine")
+	place_listener()
+	FrameBudget.end(&"audio.sound_engine")
+
+func place_listener() -> void:
 	if listener == null or _body == null:
 		return
 	listener.global_transform = ear(_body, _view != null and _view.peeking)
