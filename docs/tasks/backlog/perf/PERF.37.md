@@ -41,11 +41,22 @@ vertices, no T-junction); quick gate.
 [Terrain3D study](../../../reviews/terrain3d-study-2026-11-27.md), item 2. Rings 1-7 cost ~3 ms at play zoom
 ([performance](../../../current/performance.md#the-lands-cost)); the gain is likelier zoomed out (FEAT.198).
 
+## Decisions and evidence (2026-12-06)
+
+Fable's design review (<storage>/bake-model/switch/FABLE-PERF-37-38-15-DESIGN.md, section 1), decided by Fable: no
+Terrain3D tile assembly; one mesh function that leaves out the quads the finer ring always covers, shrunk by one guard
+quad, so every left-out triangle lies strictly inside the `inner` discard at every snap offset: the same pixels by
+construction. The `inner` discard, band, skirts, Ring0Tiles and LandBake are untouched; no shader change.
+
 ## Handoff / resume
 
-Updated: 2026-11-27
-Commit: ticket only
-Implemented: nothing
-Validation: none
-Next action: measure the coarse rings' fragment share zoomed out on the tour, then build ring 1 hollow
-Blockers / unverified: the gain is unmeasured
+Updated: 2026-12-06
+Commit: branch perf/37-hollow-rings (from feat/split)
+Implemented: `src/runtime/world/land_rings.gd` (LandRings: spacing, grid, coarse, centre, half, square, period, hole,
+arrays) owns the ring geometry; `world_terrain.gd` loses ring_spacing/ring_grid/ring_coarse/ring_arrays and the ring
+constants, `follow_point()`/`build_rings()`/`ring0_cut_frame()` ask LandRings. Holes: ring 1 44 x 44 quads (both forms
+of ring 0), rings 2-7 45 x 45 (22 % of each ring's triangles).
+Validation: tests/land_rings_smoke.gd green (every snap offset, both ring 0 forms, mesh rules; fails with no guard quad).
+Next action: once feat/split runs on a current store: the probe A-B (frame_cost_probe at play zoom and --zoom=1500, two
+commits), the tour for the record, one pair of off-screen pictures as a zero diff; quick gate.
+Blockers / unverified: the gain; map tests on the branch (feat/split's store record names a world pack gone from the store).
