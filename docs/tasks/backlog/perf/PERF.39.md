@@ -187,6 +187,13 @@ Cold pair: not measured cleanly yet. Three attempts each ran beside another sess
 discarded (raw logs in <storage>/perf39-arch/discarded/). Rerun it in a quiet window with
 `<storage>/perf39-arch/seq_cold.sh` (plain then baked, back to back), then the gate.
 
+### Note from PERF.18 (2026-12-06, Fable's design review section 3)
+
+PERF.18 generates the warm-up's held set (`data/render/warm_kinds.json`, `tools/warm_kinds.sh`, ADR 0271): the kinds
+the game draws, each a material id on a vertex format. Once it is in, the export could bake only the saved kinds that
+set names instead of all of `MaterialLibrary.kinds()` (154 MB, most flag combinations never drawn): one list, two
+readers. Not done in PERF.18's branch; a follow-up for this ticket.
+
 ## Handoff / resume
 
 Updated: 2026-12-06 CET

@@ -1,5 +1,5 @@
 # 0243 — A first start waits for the shipped kinds and its first view; kinds from earlier play compile after the view
-Status: accepted
+Status: accepted; items 1 and 2 superseded by [0271](0271-the-held-set-is-generated-from-the-game-s-catalogues-a-kind-drawn-but.md)
 Date: 2026-12-04   Decided by: the user (decision D2 of FIX.821's plan, asked in the Release build session)
 Tags: start-up, render, perf   Tickets: PERF.18, FIX.821
 

@@ -12,10 +12,6 @@ extends "res://tests/test_support.gd"
 # normals (lines, flat quads, vertex-only arrays) under a normal-mapped material: give them normals, or a material
 # without the normal map. Imported models keep ensure_tangents on.
 #
-# The warm-up (ShaderWarmup.twins()) is held to the same rule over a made-up set and the shipped list: its kinds of a
-# material met on no piece were the warnings of every start (FIX.118's three; six or seven on the user's 2026-10-16
-# starts, before the map loaded).
-#
 # Without --map, made-up checks of the finder and the warm-up's checks only. With it the explorer loads the map and is walked at the start,
 # at the Dwarven Halls of the Blue Mountains (outside at the Marble Staircase, inside at the Entrance Hall) and at
 # Mithnaur's Vast Cavern (FEAT.29's place).
@@ -154,7 +150,6 @@ func made_up() -> void:
 	var mapped_id: String = ShaderWarmup.STD + MaterialLibrary.shader_key(normal_mapped)
 	check(ShaderWarmup.id_needs_tangents(mapped_id) and not ShaderWarmup.id_needs_tangents(ShaderWarmup.STD + MaterialLibrary.shader_key(StandardMaterial3D.new()))
 		and not ShaderWarmup.id_needs_tangents(ShaderWarmup.STD + MaterialLibrary.shader_key(flat)), "and the same by a plain material's id")
-	warm_up_made_up(mapped_id)
 	warm_up_shipped()
 	fade_twins()
 
@@ -185,35 +180,15 @@ func fade_twins() -> void:
 			check(not ShaderWarmup.needs_tangents(Palette.faded(material as ShaderMaterial)),
 				"The palette's see-through twin of %s asks for no tangents at all: it goes onto any shader's pieces" % _named(material))
 
-## The warm-up's own set (ShaderWarmup.twins()): a material met on no piece (a kept tinted copy of a model's) is drawn on
-## the commonest formats of the plain kinds; where it asks for tangents only on those that carry them. The game's
-## warnings at each start came from here: the third commonest format was a bare triangle (vertex only).
-func warm_up_made_up(mapped_id: String) -> void:
-	var plain_id: String = ShaderWarmup.STD + MaterialLibrary.shader_key(StandardMaterial3D.new())
-	var bare: int = Mesh.ARRAY_FORMAT_VERTEX
-	var lit: int = Mesh.ARRAY_FORMAT_VERTEX | Mesh.ARRAY_FORMAT_NORMAL | Mesh.ARRAY_FORMAT_TANGENT | Mesh.ARRAY_FORMAT_TEX_UV
-	var warmup := ShaderWarmup.new()
-	warmup.kinds.clear()
-	for format: int in [bare, bare, bare, lit]:
-		warmup.kinds.append({"m": plain_id, "f": format, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false})
-	warmup.kinds.append({"m": mapped_id, "f": ShaderWarmup.ANY_FORMAT, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false})
-	var placed: Array = warmup.twins().filter(func(kind: Dictionary) -> bool: return kind["m"] == mapped_id).map(func(kind: Dictionary) -> int: return int(kind["f"]))
-	check(placed == [lit], "A normal-mapped material met on no piece goes on the plain formats with tangents only, not the commoner bare one: %s" % [placed])
-	warmup.free()
-
-## The shipped list (data/render/warm_kinds.json) and its twins: no kind asks for tangents on a format without them.
 func warm_up_shipped() -> void:
 	var warmup := ShaderWarmup.new()
-	warmup.record_path = ""
 	warmup.read_kinds()
-	var all: Array[Dictionary] = warmup.kinds.duplicate()
-	all.append_array(warmup.twins())
 	var wrong: Array[String] = []
-	for kind: Dictionary in all:
+	for kind: Dictionary in warmup.kinds:
 		var format: int = int(kind["f"])
-		if format != ShaderWarmup.ANY_FORMAT and not (format & Mesh.ARRAY_FORMAT_TANGENT) and ShaderWarmup.id_needs_tangents(str(kind["m"])):
+		if format != ShaderWarmup.NODE_FORMAT and not (format & Mesh.ARRAY_FORMAT_TANGENT) and ShaderWarmup.id_needs_tangents(str(kind["m"])):
 			wrong.append("%s on %d" % [str(kind["m"]).left(60), format])
-	check(warmup.shipped_count > 0 and wrong.is_empty(), "The shipped warm-up set (%d kinds and twins) draws nothing that asks for tangents without them: %s" % [all.size(), wrong])
+	check(warmup.shipped_count > 0 and wrong.is_empty(), "The shipped warm-up set (%d kinds, the twins among them) draws nothing that asks for tangents without them: %s" % [warmup.kinds.size(), wrong])
 	warmup.free()
 
 ## The world at the start and at each visit.

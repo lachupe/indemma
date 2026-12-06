@@ -79,3 +79,16 @@ the first body's frame is about a second. Numbers and the proposed fix: PERF.52,
 The figure previews' share: FigureStage (no MSAA, a figure shown once its pipelines are through) and CompileWait (the
 warm-up's "compiled" rule, one owner) landed with PERF.52; Medieval_Woman's kind added to the held set; a check that
 every player body's kinds are held. The tour's "no pipeline after the start" is not measured here: PERF.18 stays open.
+
+### Slice 2026-12-06 (perf/18-warm-gaps, WIP, not for landing yet)
+
+- The proof (CompileWait, a marker rendezvous) built; spike checks 1-4 pass on the test machine: never early (K = 1..36
+  tasks, high and low priority, with a stream behind: late 1-42 ms); cold off screen the reveal frame after a proof is
+  short (draw counter flat, specialised +117 in the background); a cold start with the map: the pass ends, 299
+  pipelines in 51.7 s in 11 batches and 16 proofs.
+- Every spatial shader outside LandBake is a file; Shader.new() forbidden in src/ (LandBake known, PERF.38).
+- The held set generated (ADR 0271): tools/warm_kinds.sh (`--walk`, `--check`), tests/warm_kinds_smoke.gd; the twin
+  rule in MaterialLibrary.twins_of(); the per-machine record deleted; the detector line "drawn but not held", the
+  long-frame log's unheld_kinds, the tour's `unheld` column, tests/unheld_kinds_ratchet.json.
+- Not yet: the census of items, portal/mouth/door models, smial, ship, gem leaves, bridges, herbs (the walk and the
+  detector cover them); the measurements M1-M6; the tour's pipeline column split.

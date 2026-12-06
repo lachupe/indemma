@@ -133,6 +133,7 @@ const PIPELINE_NAMES: PackedStringArray = ["canvas", "mesh", "surface", "draw", 
 var detail: bool = OS.get_environment(DETAIL_ENV) == "1"
 ## Where long frames are written; "" writes none.
 var log_path: String = "user://logs/frames.jsonl"
+var unheld_kinds: int = 0
 var log_limit_bytes: int = LOG_LIMIT_BYTES
 
 var mode: Mode = Mode.REST
@@ -773,6 +774,8 @@ func note_long(frame_usec: int, work_usec: int, cap_usec: int, over: bool) -> vo
 		line["mismatched"] = TypedRead.int_val(last_frame["mismatched"])
 	if TypedRead.int_val(last_frame.get("unclosed", 0)) > 0:
 		line["unclosed"] = TypedRead.int_val(last_frame["unclosed"])
+	if unheld_kinds > 0:
+		line["unheld_kinds"] = unheld_kinds
 	if _dropped > 0:
 		line["dropped"] = _dropped
 		_dropped = 0

@@ -92,6 +92,7 @@ const MODE: String = "mode|"
 const COPIES: String = "copies|"
 ## The most twins held: past it they are all let go of (their shaders stay, kept), which a walk never reaches.
 const TWINS_MOST: int = 2048
+const TWIN_WAYS: Array[Array] = [[false, false], [true, false], [false, true]]
 ## The properties of a BaseMaterial3D that choose its shader: its switches and modes, every one stored as a bool or an
 ## int. Its colours, numbers and textures do not (the engine's MaterialKey). One too many only keeps a material more.
 const SHADER_PROPERTIES: PackedStringArray = ["transparency", "blend_mode", "cull_mode", "depth_draw_mode", "no_depth_test",
@@ -175,13 +176,30 @@ static func kinds() -> Dictionary[String, BaseMaterial3D]:
 	for kind: String in made.keys():
 		if kind.begins_with("front_depth_"):
 			continue
-		for front_only: bool in [false, true]:
-			var twin: BaseMaterial3D = _see_through_copy(made[kind], 1.0, front_only, false)
-			var twin_key: String = shader_key(twin)
+		for twin: Material in twins_of(made[kind]):
+			var plain := twin as BaseMaterial3D
+			var twin_key: String = shader_key(plain)
 			if not keys.has(twin_key):
 				keys[twin_key] = true
-				made["%s_%s" % [kind, "front" if front_only else "all"]] = twin
+				made["%s_%s" % [kind, twin_key_name(plain)]] = plain
 	return made
+
+static func twins_of(material: Material) -> Array[Material]:
+	var found: Array[Material] = []
+	var plain := material as BaseMaterial3D
+	if plain != null:
+		for way: Array in TWIN_WAYS:
+			found.append(_see_through_copy(plain, 1.0, way[0], way[1]))
+		return found
+	var shaded := material as ShaderMaterial
+	if shaded != null and shaded.shader == Palette.SHADER:
+		found.append(Palette.faded(shaded))
+	return found
+
+static func twin_key_name(twin: BaseMaterial3D) -> String:
+	if twin.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS:
+		return "front"
+	return "nearest" if twin.next_pass != null else "all"
 
 static func kind_index() -> Dictionary:
 	if not _cache.has(INDEX):

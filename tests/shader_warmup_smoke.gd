@@ -1,51 +1,6 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-# The shader warm-up (ShaderWarmup; archive: tasks/igpu-rerun/TASK.md (git tag docs-archive-2026-10-21), "followups: the warm-up, 2026-10-02"): the kinds
-# of surface the game draws, compiled ahead of the first view, a few a frame. It holds:
-#
-#   - the shipped list (data/render/warm_kinds.json) has kinds, among them the project's own shaders (the floor, the
-#     palette, the land, the water, the distant map), plain materials, and a skinned figure's; every one of them can
-#     be made again: a plain material from its id (the same combination of features back), a mesh of its vertex
-#     format, a shader of its path or one the lighting's list gives;
-#   - the see-through twin's id is MaterialLibrary.see_through()'s own combination;
-#   - a piece's kinds are read off it: its mesh's format with the material it is drawn in;
-#   - the pass spreads over frames: no more than STEP_MOST kinds in one, no frame's own script over SCRIPT_MS, every
-#     kind shown, and it ends; a load is held while it runs and no longer, the twins left out of what holds it and
-#     shown by the tail after the view opens (`--warm-twins=held`: in it); a view opened after a pass that was not
-#     cold is not hidden, one after a cold pass is, until its rooms are built, and then shown;
-#   - the stamp (ADR 0242): a start whose stamp matches (same Godot, build, device, view settings, no fewer shader cache
-#     files, the pipeline cache there) holds neither the load nor the view, every kind in the tail; one field changed
-#     or no stamp holds the load; a warm start whose tail grew the shader cache deletes its stamp;
-#   - the modes of the candidate (docs/current/world-streaming.md, "Start-up, renderers and the shader warm-up"), each through the same made-up set: `--warm-hold=none` holds
-#     nothing after a cold pass; `--warm-scale` lowers the root's 3D scale as the view is shown and puts its own back
-#     exactly; `--warm-free-view=early` frees the pass's view in the frame the held view is shown; `--warm-hold=hidden`
-#     holds the load until the pass's view is gone, leaves the root's 3D on with its camera seeing nothing (whichever
-#     camera it is by then), lets the world in by the camera's far plane, a line said before each step is drawn, and
-#     puts the cull mask and the far plane back exactly, the far plane its owner set meanwhile; `--warm-pass=plain`
-#     makes no view of its own, shows a kind every second frame in the main view and holds nothing; the pipeline
-#     cache's chunk is put back;
-#   - the record: a kind met that the lists lack is written to the record's file, at most RECORD_MOST of them, and
-#     is in the next run's set, after the view (held_and_later(): a first start holds the shipped kinds only); a kind
-#     known is not, nor a shader made in code; a recorded kind that cannot be made is forgotten;
-#   - in the game on adra.xml with the shipped layers: a walk into Bree and one into Moria's gate meet at most
-#     UNKNOWN_MOST kinds the shipped list lacks (they are printed: record the list again when they grow, as below);
-#   - where the renderer draws and counts (off screen under xvfb on Mobile or Forward+, with --warm-up=on): the load
-#     waits for the pass, and the walks after it ask the renderer for no pipeline at a draw and for at most
-#     ASKED_MOST in all (headless nothing is compiled and this part is skipped: four checks, named in a line
-#     "SKIPPED, not checked" of the output. No tier runs the test off screen, so the suite never runs them: they are
-#     for the second command below, by hand).
-#
-#   ./run.sh --headless --script tests/shader_warmup_smoke.gd -- --map=$(tools/store_paths.py map)
-#   xvfb-run -a -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
-#       --rendering-method mobile --script tests/shader_warmup_smoke.gd -- --map=$(tools/store_paths.py map) --warm-up=on
-#
-# The shipped list is recorded headless, over the towns, the caves and a crowd, into a fresh user:// and copied:
-#   XDG_DATA_HOME=/tmp/warm-record ./run.sh --headless --script tools/long_frames_probe.gd -- --map=... --live \
-#       --crowd=8 --warm-record --places=bree,fornost,havens,moria,rivendell,weathertop
-#   cp "/tmp/warm-record/godot/app_userdata/Indemma/warm_kinds.json" data/render/warm_kinds.json
-#
-# Map tier.
 
 const MapSource = preload("res://tests/map_source.gd")
 const DIRECTIONS: Array[String] = ["north", "east", "south", "west", "up", "down"]
@@ -56,9 +11,7 @@ const MORIA_ROOM: String = "mume:14605767"
 const SHADERS: Array[String] = ["terrain", "palette", "world_terrain", "water_surface", "horizon"]
 ## The most one frame of the pass may take its own script (ms), by the wall clock on a busy machine.
 const SCRIPT_MS: float = 250.0
-## The most kinds the walks may meet that the shipped list lacks, and the most pipelines they may ask for after the
-## pass where the renderer counts.
-const UNKNOWN_MOST: int = 12
+const UNHELD_RATCHET: String = "res://tests/unheld_kinds_ratchet.json"
 const ASKED_MOST: int = 24
 const PACE: int = 6
 
@@ -88,51 +41,35 @@ func shipped_list() -> void:
 	var materials: Dictionary[String, bool] = {}
 	var plain: int = 0
 	var skinned: int = 0
+	var sources: Dictionary[String, int] = {}
 	for kind: Dictionary in kinds:
 		materials[str(kind["m"])] = true
 		plain += int(str(kind["m"]).begins_with(ShaderWarmup.STD))
 		skinned += int(bool(kind["i"]))
+		sources[str(kind["s"])] = sources.get(str(kind["s"]), 0) + 1
 	var missing: Array[String] = []
 	for shader: String in SHADERS:
 		if not materials.has("%s/%s.gdshader" % [ShaderWarmup.SHADER_FOLDER, shader]):
 			missing.append(shader)
 	check(missing.is_empty(), "among them the project's own shaders (missing: %s)" % [missing])
 	check(plain > 0 and skinned > 0, "plain materials' (%d) and skinned figures' (%d)" % [plain, skinned])
-	# Every one can be made again.
-	var given: Dictionary[String, bool] = {}
-	for material: Material in WarmMaterials.all():
-		given[ShaderWarmup.id_of(material)] = true
+	var unknown_sources: Array = sources.keys().filter(func(source: String) -> bool:
+		return not source in [ShaderWarmup.FIGURE, ShaderWarmup.CATALOGUE, ShaderWarmup.WALKED, ShaderWarmup.TWIN])
+	check(unknown_sources.is_empty(), "every kind names the source that gave it: %s" % sources)
 	var unmade: Array[String] = []
-	var meshes: Dictionary[String, bool] = {}
 	for kind: Dictionary in kinds:
-		var id: String = str(kind["m"])
-		var made: bool = true
-		if id.begins_with(ShaderWarmup.STD):
-			made = ShaderWarmup.plain_from(id) != null
-		elif id.begins_with(ShaderWarmup.NODE):
-			made = id.get_slice(":", 1).get_slice("|", 0) in ["Label3D", "Sprite3D"]
-		else:
-			made = given.has(id)
-		var format: String = "%d#%d" % [int(kind["f"]), int(kind["p"])]
-		if made and int(kind["f"]) != ShaderWarmup.ANY_FORMAT and not meshes.has(format):
-			meshes[format] = ShaderWarmup.make_mesh(int(kind["f"]), int(kind["p"])) != null
-			made = meshes[format]
-		if not made or not meshes.get(format, true):
-			unmade.append("%s on %s" % [id.left(48), format])
-	# A warning, not a failure (the user, 2026-10-21: "make a warning to watch out for big drops"): the kinds named are
-	# those the shipped list holds and this build cannot make again; record the list again when they are meant.
-	if not unmade.is_empty():
-		print("WARNING: shipped kinds that cannot be made again (%d of %d, %d vertex formats): %s" % [
-			unmade.size(), kinds.size(), meshes.size(), unmade])
-	else:
-		print("  ok: every shipped kind can be made again: its material and a mesh of its %d vertex formats" % meshes.size())
+		var why: String = ShaderWarmup.unmakeable(kind)
+		if not why.is_empty():
+			unmade.append("%s: %s" % [ShaderWarmup.kind_id(kind).left(60), why])
+	check(unmade.is_empty(), "every held kind can be made (tools/warm_kinds.sh leaves out what cannot): %s" % [unmade])
 
 func pieces() -> void:
 	var base: StandardMaterial3D = MaterialLibrary.standard(Color(0.4, 0.5, 0.6), 0.8)
 	var twin := MaterialLibrary.see_through(base, 0.4) as BaseMaterial3D
 	var id: String = ShaderWarmup.id_of(base)
-	check(ShaderWarmup.see_through_id(id) == ShaderWarmup.id_of(twin) and ShaderWarmup.see_through_id(id) != id,
-		"the see-through twin's id is the library's own twin's")
+	var twin_ids: Array = MaterialLibrary.twins_of(base).map(func(made: Material) -> String: return ShaderWarmup.id_of(made))
+	check(twin_ids.has(ShaderWarmup.id_of(twin)) and not twin_ids.has(id),
+		"the see-through twin's id is among the library's twins of its material")
 	var again: BaseMaterial3D = ShaderWarmup.plain_from(ShaderWarmup.id_of(twin))
 	check(again != null and again.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and ShaderWarmup.id_of(again) == ShaderWarmup.id_of(twin),
 		"and a plain material made from an id has that id's combination of features")
@@ -279,6 +216,11 @@ func pass_spreads() -> void:
 		lines.append(JSON.stringify({"m": plain, "f": format, "p": Mesh.PRIMITIVE_TRIANGLES, "i": (format & Mesh.ARRAY_FORMAT_BONES) != 0}))
 	lines.append(JSON.stringify({"m": "node:Label3D|1|0|1|0|0|0|0|3", "f": 0, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false}))
 	lines.append(JSON.stringify({"m": "res://no/such.gdshader", "f": formats[0], "p": Mesh.PRIMITIVE_TRIANGLES, "i": false}))
+	var see_through: String = ShaderWarmup.id_of(MaterialLibrary.see_through(MaterialLibrary.standard(Color(0.4, 0.5, 0.6), 0.8), 0.4))
+	for format: int in formats:
+		lines.append(JSON.stringify({"m": see_through, "f": format, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false, "s": ShaderWarmup.TWIN}))
+	for format: int in formats.slice(0, 3):
+		lines.append(JSON.stringify({"m": "%s/palette_fade.gdshader" % ShaderWarmup.SHADER_FOLDER, "f": format, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false, "s": ShaderWarmup.TWIN}))
 	var file := FileAccess.open(list, FileAccess.WRITE)
 	file.store_string("{\"kinds\": [%s]}" % ",".join(lines))
 	file.close()
@@ -289,10 +231,9 @@ func pass_spreads() -> void:
 	root.add_child(warmup)
 	check(not warmup.holding_load() and not warmup.progress()["active"], "before it begins nothing is held")
 	warmup.begin(true)
-	# The shipped, their twins (the see-through plain ones, the palette's faded), less the one that cannot be made.
-	var wanted: int = lines.size() + formats.size() + 3
+	var wanted: int = lines.size()
 	check(warmup.total == wanted and warmup.holding_load() and warmup.progress()["active"] and int(warmup.progress()["left"]) == wanted,
-		"the set is the shipped kinds and the twins made of them (%d of %d), and the load is held" % [warmup.total, wanted])
+		"the set is the shipped kinds, the twins among them (%d of %d), and the load is held" % [warmup.total, wanted])
 	var most_in_frame: int = 0
 	var frames: int = 0
 	var seen: int = 0
@@ -591,48 +532,34 @@ func modes(list: String) -> void:
 func record() -> void:
 	var folder: String = "user://shader_warmup_smoke-%d" % OS.get_process_id()
 	var warmup := ShaderWarmup.new()
-	warmup.shipped_path = folder + "/shipped.json"
-	warmup.record_path = folder + "/record.json"
+	warmup.shipped_path = ShaderWarmup.SHIPPED
 	warmup.read_kinds()
-	var before: int = warmup.kinds.size()
 	var known: Dictionary = warmup.kinds[0]
-	check(not warmup.note(known) and warmup.recorded.is_empty(), "a kind the lists have is not recorded")
-	var plain: String = str(known["m"])
-	for index: int in range(ShaderWarmup.RECORD_MOST + 10):
-		warmup.note({"m": "res://made/up_%d.gdshader" % index, "f": 3, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false})
-	check(warmup.recorded.size() == ShaderWarmup.RECORD_MOST, "a kind they lack is, at most %d of them" % ShaderWarmup.RECORD_MOST)
-	warmup.save_record()
-	var again := ShaderWarmup.new()
-	again.shipped_path = warmup.shipped_path
-	again.record_path = warmup.record_path
-	again.read_kinds()
-	check(again.kinds.size() == before + ShaderWarmup.RECORD_MOST and again.recorded_count == ShaderWarmup.RECORD_MOST
-		and again.shipped_count == before and again.known.has("res://made/up_%d.gdshader#3#3#0" % (ShaderWarmup.RECORD_MOST + 9))
-		and not again.known.has("res://made/up_0.gdshader#3#3#0"),
-		"and the next run's set has them, the newest kept (%d kinds, %d recorded; %s)" % [again.kinds.size(), again.recorded_count, plain.left(20)])
-	# A shader made in code is known by a hash the next start cannot make: not recorded (FIX.821 P3).
-	check(not warmup.note({"m": ShaderWarmup.CODE + "12345", "f": 3, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false}),
-		"a shader made in code is not recorded")
-	# A recorded kind that cannot be made leaves the record.
-	var gone: Dictionary = again.recorded.back()
-	again.forget(gone)
-	check(again.recorded.size() == ShaderWarmup.RECORD_MOST - 1 and not again.recorded.has(gone), "a recorded kind that cannot be made is forgotten")
-	# Which kinds hold a first start (ShaderWarmup.held_and_later(), ADR 0243): the shipped ones; the twins, then the
-	# recorded ones, newest first, after the view; all held where the twins are not after.
-	var shipped_kind: Dictionary = {"m": "res://a.gdshader", "f": 3, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false}
-	var old_mine: Dictionary = {"m": "res://b.gdshader", "f": 3, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false}
-	var new_mine: Dictionary = {"m": "res://c.gdshader", "f": 3, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false}
-	var twin: Dictionary = {"m": "res://a.gdshader#twin", "f": 3, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false}
-	var drawable: Array[Dictionary] = [shipped_kind, old_mine, new_mine, twin]
-	var record_list: Array[Dictionary] = [old_mine, new_mine]
-	var twins_made: Array[Dictionary] = [twin]
-	var parts: Array = ShaderWarmup.held_and_later(drawable, record_list, twins_made, true)
-	check(str(parts[0]) == str([shipped_kind]) and str(parts[1]) == str([twin, new_mine, old_mine]),
-		"a first start holds the shipped kinds only; the twins, then the record newest first, after the view: %s" % str(parts))
-	var all_held: Array = ShaderWarmup.held_and_later(drawable, record_list, twins_made, false)
-	check(str(all_held[0]) == str(drawable) and (all_held[1] as Array).is_empty(), "without the tail every kind holds")
+	check(not warmup.note(known) and warmup.unheld == 0, "a kind the held set has is no miss")
+	var missed: Dictionary = {"m": "res://made/up.gdshader", "f": 3, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false}
+	check(warmup.note(missed) and warmup.unheld == 1 and warmup.recorded.is_empty() and not warmup.note(missed) and warmup.unheld == 1,
+		"a kind it lacks is a miss, named once, and nothing is recorded for the next start")
+	var walk := ShaderWarmup.new()
+	walk.shipped_path = ""
+	walk.record_all = true
+	walk.record_path = folder + "/walk.json"
+	DirAccess.make_dir_recursive_absolute(folder)
+	walk.read_kinds()
+	check(walk.note(known) and walk.recorded.size() == 1 and walk.unheld == 0, "a walk that records (--warm-record) keeps every kind met")
+	walk.save_record()
+	check(ShaderWarmup.read_file(walk.record_path).size() == 1, "and writes them for tools/warm_kinds.sh")
+	var figure: Dictionary = {"m": "res://a.gdshader", "f": 3, "p": Mesh.PRIMITIVE_TRIANGLES, "i": true, "s": ShaderWarmup.FIGURE}
+	var walked: Dictionary = {"m": "res://b.gdshader", "f": 3, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false, "s": ShaderWarmup.WALKED}
+	var listed: Dictionary = {"m": "res://c.gdshader", "f": 3, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false, "s": ShaderWarmup.CATALOGUE}
+	var twin: Dictionary = {"m": "res://d.gdshader", "f": 3, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false, "s": ShaderWarmup.TWIN}
+	var drawable: Array[Dictionary] = [walked, twin, listed, figure]
+	var parts: Array = ShaderWarmup.held_and_later(drawable, true)
+	check(str(parts[0]) == str([figure, walked, listed]) and str(parts[1]) == str([twin]),
+		"a first start holds every kind but the twins, the figures' first; the twins after the view: %s" % str(parts))
+	var all_held: Array = ShaderWarmup.held_and_later(drawable, false)
+	check((all_held[0] as Array).size() == drawable.size() and (all_held[1] as Array).is_empty(), "without the tail every kind holds")
 	warmup.free()
-	again.free()
+	walk.free()
 	for name: String in DirAccess.get_files_at(folder):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(folder + "/" + name))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(folder))
@@ -645,9 +572,6 @@ func in_the_game(map_path: String) -> void:
 	current_scene = app
 	await process_frame
 	var warmup: ShaderWarmup = app.startup_watch.warmup
-	# Every kind met is looked at, and nothing is written.
-	warmup.record_all = true
-	warmup.record_path = ""
 	app.initial_reference = "local:117089"
 	app.startup.log_path = ""
 	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
@@ -677,18 +601,14 @@ func in_the_game(map_path: String) -> void:
 		waited += 1
 	if drawn:
 		check(not warmup.progress()["active"] and not root.disable_3d, "the pass is over and the view shown: %s" % warmup.summary())
-	var unknown_before: int = warmup.recorded.size()
 	var asked_before: int = CompileWait.pipelines_asked()
 	var draw_before: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW)
 	await visit(space_holding(app.catalogue.layout, BREE_ROOM), 10, 24)
 	await visit(space_holding(app.catalogue.layout, MORIA_ROOM), 10, 24)
 	await settle_scene()
-	var unknown: Array[Dictionary] = warmup.recorded.slice(unknown_before)
-	for kind: Dictionary in warmup.recorded:
-		print("  a kind the shipped list lacks: %s" % ShaderWarmup.kind_id(kind).left(160))
-	if warmup.recorded.size() > UNKNOWN_MOST:
-		print("WARNING: the start and the walks into Bree and Moria's gate meet %d kinds the shipped list lacks, more than %d (%d of them in the walks): record the list again" % [
-			warmup.recorded.size(), UNKNOWN_MOST, unknown.size()])
+	var ceiling: int = int((JsonFile.read(UNHELD_RATCHET) as Dictionary)["unheld_kinds"])
+	check(warmup.unheld <= ceiling, "the start and the walks into Bree and Moria's gate meet %d kinds the held set lacks, at most %d (%s, a ceiling that only falls)" % [
+		warmup.unheld, ceiling, UNHELD_RATCHET])
 	if drawn:
 		var asked: int = CompileWait.pipelines_asked() - asked_before
 		var at_draw: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW) - draw_before

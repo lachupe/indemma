@@ -416,7 +416,7 @@ func begin_stats() -> void:
 		"built_most": 0, "pipelines0": pipelines(), "resources0": int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)),
 		"copies0": MaterialLibrary.copies(), "work_worst": 0.0, "work_blocked_worst": 0.0, "asked0": CompileWait.pipelines_asked(),
 		"draw0": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW),
-		"kinds0": app.startup_watch.warmup.recorded.size()}
+		"kinds0": met_kinds()}
 	_seen_created = app.window.created_count
 	_seen_freed = app.window.cache.freed
 
@@ -494,7 +494,7 @@ func end_stats(place: String, round: int, rooms: int) -> void:
 		float(stats["work_worst"]), float(stats["work_blocked_worst"]), pipelines() - int(stats["pipelines0"]),
 		CompileWait.pipelines_asked() - int(stats["asked0"]),
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW) - int(stats["draw0"]),
-		app.startup_watch.warmup.recorded.size() - int(stats["kinds0"]),
+		met_kinds() - int(stats["kinds0"]),
 		int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)) - int(stats["resources0"]),
 		MaterialLibrary.copies() - int(stats["copies0"]), MaterialLibrary.twins(), MaterialLibrary.kept(), MaterialLibrary.pinned(),
 		str(stats["worst_top"])])
@@ -800,3 +800,6 @@ func panel_words() -> String:
 	for ms: float in sorted:
 		total += ms
 	return "%d/%.1f/%.1f/%.1f/%.0f" % [sorted.size(), sorted[sorted.size() / 2], sorted[int(sorted.size() * 0.9)], sorted[sorted.size() - 1], total]
+
+func met_kinds() -> int:
+	return app.startup_watch.warmup.unheld + app.startup_watch.warmup.recorded.size()

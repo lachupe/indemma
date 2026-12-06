@@ -33,10 +33,10 @@ has left built and hidden, and builds ahead what the body can reach. The distant
 | `src/shared/ground/ground_model.gd`, `ground_raster.gd`, `ground_takeup.gd`, `ground_diff.gd`, `road_facts.gd`, `secret_ways.gd`, `ground_jobs.gd` | level 0's ground as data: the table, the base raster, the jobs and their take-up, the diff of a relayout |
 | `src/runtime/world/world_terrain.gd`, `ground_textures.gd`, `ground_discovery.gd` | the land node, its textures, and the incremental paths for discoveries and relayouts |
 | `src/shared/map/world_surface.gd`, `src/runtime/map/land_paint.gd` | the bake's outputs read on the loader thread (see "The bake's outputs at runtime") |
-| `src/runtime/render/shader_warmup.gd` | `ShaderWarmup`: the Forward+ and Mobile warm-up, its record of kinds and its sentinel |
+| `src/runtime/render/shader_warmup.gd` | `ShaderWarmup`: the Forward+ and Mobile warm-up, its detector of kinds drawn but not held, and its sentinel |
 | `src/runtime/render/shape_library.gd`, `src/runtime/rooms/prop_detail.gd` | shared prop meshes; which prop pieces cast shadows and how far they are drawn |
 | `src/runtime/render/renderer_choice.gd`, `src/runtime/render/render_path.gd` | the renderer chosen per adapter, the frame cap and render scale; which renderer runs and the sun's gain |
-| `data/render/warm_kinds.json`, `user://warm_kinds.json` | the warm-up's shipped kinds and those this machine met |
+| `data/render/warm_kinds.json`, `tools/warm_kinds.sh`, `tools/warm_kinds_census.gd` | the warm-up's held set, generated (ADR 0271) |
 | `user://renderer.cfg` | the project-settings override: renderer, frame cap, scale, memory settings |
 | `tools/perf_probe.gd`, `crossing_probe.gd`, `reach_probe.gd`, `long_frames_probe.gd`, `batch_probe.gd`, `bake_probe.gd`, `pipeline_probe.gd`, `thread_bench.gd`, `export_bench.sh`, `export_runner.gd` | probes that print the numbers; none is a test |
 | `tools/room_fingerprint.gd`, `tools/batch_captures.sh`, `tools/capture_diff.py` | a room's whole build as text; batching on and off as captures, and their diff |
@@ -292,14 +292,21 @@ and Mobile. Colours are authored in sRGB and converted once (`src/runtime/world/
 **Forward+ and Mobile** (`ShaderWarmup`, begun in `StartupWatch.begin_warmup()` beside the loader):
 
 - The pass shows each *kind* on a hidden stage. A kind is a material or shader on a surface format and primitive.
-  The kinds are `data/render/warm_kinds.json` plus `user://warm_kinds.json`, the kinds this machine met (up to
-  `RECORD_MOST` = 256; no shader made in code; a recorded kind that cannot be made is forgotten). Each batch is
+  The kinds are `data/render/warm_kinds.json`, the held set, written only by `tools/warm_kinds.sh` (ADR 0271): every
+  player body and creature model through `EntityView` (`figure`), the kits' and weapons' models through their owners
+  with their own materials and the palette's (`catalogue`), a headless walk of the six places for the geometry built
+  in code (`walk`, rerecorded with `--walk`), and the twins of each (`twin`, `MaterialLibrary.twins_of()`: the
+  see-through copy, the depth pre-pass copy, the nearest copy with its `front_depth` pass, the palette's faded twin).
+  A kind that cannot be made is left out and named. `--check` and `tests/warm_kinds_smoke.gd` fail when the file is
+  stale. Nothing of earlier play feeds the pass: a kind drawn that the set lacks is the log line "drawn but not held"
+  and the long-frame log's `unheld_kinds`; the tour reports `unheld`, and `tests/unheld_kinds_ratchet.json` holds a
+  ceiling for the walks into Bree and Moria that only falls. Each batch is
   about as many pipelines as the worker pool has threads (the kinds a batch binds learn the pipelines per kind from
   the asked counter, a meter), and it is shown once the shared proof (`CompileWait.shared()`) says everything asked
   before it is done. The materials are made the same way, a pool's worth at a time. No frame-time pacing, pause or
   settle (PERF.18).
-- Only the shipped kinds hold the load (`held_and_later()`, ADR 0243); the twins, then the recorded kinds (newest
-  first), compile in the tail after the first view.
+- Every kind but the twins holds the load, the figures' first (`held_and_later()`, ADR 0271); the twins compile in
+  the tail after the first view.
 - A pass gone through uncapped writes a stamp (`user://warm_up_stamp.json`, by device: Godot, build and shipped kinds,
   device, view settings, shader cache files, pipeline cache present). A start whose stamp matches (`warm_by()`) holds
   nothing: every kind goes to the tail and the world is built at once (ADR 0242). A tail that grows the shader cache
@@ -309,11 +316,10 @@ and Mobile. Colours are authored in sRGB and converted once (`src/runtime/world/
   `default_on()`, which is on for Mobile and Forward+ on every adapter.
 - An Intel adapter defaults to `--warm-hold=hidden` and a pipeline-cache chunk of `INTEL_CHUNK_MB` = 64. Other
   adapters default to the `blind` hold and the project's chunk. Other flags: `--warm-pass`, `--warm-scale`,
-  `--warm-free-view`, `--pipeline-cache-chunk`, `--warm-record`, `--warm-twins`.
-- The twins (`twins()`: see-through and faded copies that play swaps onto standing pieces, and kept materials on
-  guessed formats) do not hold the load: they are compiled after the first view opens, by a tail with its own view
+  `--warm-free-view`, `--pipeline-cache-chunk`, `--warm-record` (a walk that writes every kind it meets to `user://warm_walk.json`, for `tools/warm_kinds.sh --walk`), `--warm-twins`.
+- The twins (see-through and faded copies that play swaps onto standing pieces) do not hold the load: they are compiled after the first view opens, by a tail with its own view
   (`--warm-twins=after`, the default since 2026-10-29; `held` puts them back in the held set). No first view draws
-  them; on a start with no record they are 54 of 122 kinds (FEAT.154).
+  them.
 - The sentinel: `user://warm_up.pending` is left during the pass, and a start that died leaves it behind.
   `DEATHS_MOST` = 2 deaths in a row for one renderer, adapter and driver (`user://warm_up.json`) switch the pass off
   there.

@@ -4015,20 +4015,49 @@
   },
   {
    "id": "start.held_kinds",
-   "sees": "which shader kinds a first start waits for (the shipped ones) and which compile after the view (the twins, this machine's record newest first)",
+   "sees": "which shader kinds a first start compiles before the world is shown and which after the view: every kind of the generated held set but the twins, the figures' first; the twins after the view. Nothing from earlier play: a kind drawn that the set lacks is a log line (\"drawn but not held\") and the long-frame log's unheld_kinds, never a record the next start reads (ADR 0271)",
    "stage": "game runtime",
    "owner": "src/runtime/render/shader_warmup.gd:held_and_later",
-   "record": "user://warm_kinds.json (the record; no shader made in code, unmakeable kinds forgotten)",
+   "record": "data/render/warm_kinds.json (written by tools/warm_kinds.sh only, from tools/warm_kinds_census.gd: figures, catalogues, the walk, the twins by MaterialLibrary.twins_of())",
    "readers": [
-    "src/runtime/render/shader_warmup.gd"
+    "src/runtime/render/shader_warmup.gd",
+    "tools/warm_kinds_census.gd",
+    "tools/perf_tour.gd"
    ],
    "mirrors": [],
-   "forbid": [],
-   "guards": [
-    "tests/shader_warmup_smoke.gd"
+   "forbid": [
+    {
+     "pattern": "user://warm_kinds",
+     "paths": [
+      "src/**/*.gd",
+      "tools/*.gd",
+            "tests/*.gd"
+     ],
+     "allow": [
+      "src/runtime/render/shader_warmup.gd"
+     ],
+     "known": [],
+     "removed_by": ""
+    },
+    {
+     "pattern": "TRANSPARENCY_ALPHA_DEPTH_PRE_PASS",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/render/material_library.gd"
+     ],
+     "known": [],
+     "removed_by": ""
+    }
    ],
-   "drawn_check": "tests/shader_warmup_smoke.gd (no recorded kind in the held part; twins then the record newest first in the tail; all held without the tail)",
-   "ticket": "PERF.18",
+   "guards": [
+    "tests/shader_warmup_smoke.gd",
+    "tests/warm_kinds_smoke.gd",
+    "tests/figure_stage_smoke.gd"
+   ],
+   "drawn_check": "tests/warm_kinds_smoke.gd (the file is what the census writes); tests/shader_warmup_smoke.gd (every held kind can be made; figures first, twins after the view, all held without the tail; a kind the set lacks is a miss named once and recorded nowhere; the walks into Bree and Moria meet no more unheld kinds than tests/unheld_kinds_ratchet.json)",
+   "ticket": "PERF.18 (DESIGN-REVIEW 1.3 A; D2 decided by Fable, ADR 0271)",
    "state": "settled"
   },
   {
