@@ -12,7 +12,7 @@ const SeedMaps = preload("res://tests/seed_maps.gd")
 # fixture tests/fixtures/relief_scale.json (a layer's rooms); a nook drawn as a miniature at half size south of the first room,
 # which anchors it; a room a hand scaled to 0.5 in the north-east corner. The fixture gives the nook's rooms, its
 # anchor and the hand-scaled room 0.8 as well, which they must ignore. Loaded first without the fixture, then with it
-# adopted in place (OverlayDocument.adopt_overlay()), so each check compares the same rooms before and after:
+# baked with the fixture and loaded again, so each check compares the same rooms before and after:
 #
 # - the scaled rooms: scale_of() and MapWindow.drawn_scale() 0.8, every neighbour of the block the same; their views
 #   drawn 0.8 east and north and 1 up (RectIndex.size_basis()), what stands in them drawn in toward the middle;
@@ -64,7 +64,7 @@ func seconds(time: float) -> void:
 func settle_scene() -> void:
 	for i: int in range(4):
 		await process_frame
-	await await_until(func() -> bool: return not (app.document.busy() or not app.window.pending.is_empty()
+	await await_until(func() -> bool: return not (not app.window.pending.is_empty()
 		or not app.window.retiring.is_empty()), 300.0, "the window settled")
 	for i: int in range(3):
 		await process_frame
@@ -207,6 +207,9 @@ func checks() -> void:
 	root.add_child(app)
 	current_scene = app
 	await frames(2)
+	var baked_folder: String = BakedFixture.folder_for("relief_scale")
+	check_eq(BakedFixture.bake(xml_path, overlay_path, baked_folder), "", "the made-up map is baked for the game to load")
+	BakedFixture.use(baked_folder)
 	app.startup_watch.begin_load(xml_path, overlay_path)
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
 		return
@@ -236,25 +239,28 @@ func checks() -> void:
 		kept_before[id] = window.placement(id) if window.view_of(id) != null else null
 	await pictures("before")
 
-	# The fixture adopted: its rooms over the overlay in use. Read as a layer.
-	var candidate := MapOverlay.new()
-	candidate.seeding = RoomSeeding.seeded_items
 	check(OverlaySchema.FIELDS.has("relief_scale"), "The schema declares relief_scale")
 	for good: float in [0.7, 0.85, 1.0]:
 		check(OverlaySchema.valid_value("relief_scale", good), "relief_scale %.2f is accepted" % good)
 	for bad: Variant in [0.5, 1.2, "0.8", NAN]:
 		check(not OverlaySchema.valid_value("relief_scale", bad), "relief_scale %s is refused" % str(bad))
-	var paths: Array[String] = OverlayMerge.stack(overlay_path)
-	if true:
-		var layer: Dictionary = OverlaySchema.empty()
-		layer["rooms"] = fixture_rooms()
-		var layer_path: String = "user://relief-scale-layer-%d.json" % OS.get_process_id()
-		scratch.append(layer_path)
-		check(AtomicFile.write_text(layer_path, OverlayIO.layout(layer)) == OK, "The fixture's layer is written")
-		paths.insert(paths.size() - 1, layer_path)
-	check(OverlayMerge.load_files(candidate, paths, app.catalogue), "The overlay reads: %s" % candidate.error)
-	check(is_equal_approx(ReliefScale.asked(candidate.data["rooms"].get("112")), SCALE), "The fixture's 112 asks for 0.8")
-	app.document.adopt_overlay(candidate, Callable(), true)
+	var after_file: Dictionary = OverlaySchema.empty()
+	after_file["rooms"] = fixture_rooms()
+	MapOverlay.layer(after_file, made_up_overlay())
+	for key: Variant in made_up_overlay():
+		if not str(key) in OverlaySchema.GROUPS:
+			after_file[key] = made_up_overlay()[key]
+	var after_path: String = "user://relief-scale-after-%d.json" % OS.get_process_id()
+	scratch.append(after_path)
+	check(AtomicFile.write_text(after_path, OverlayIO.layout(after_file)) == OK, "The fixture's rooms under the made-up overlay are written")
+	var after_folder: String = BakedFixture.folder_for("relief_scale_after")
+	check_eq(BakedFixture.bake(xml_path, after_path, after_folder), "", "the made-up map with the fixture is baked")
+	BakedFixture.use(after_folder)
+	app.startup_watch.begin_load(xml_path, after_path)
+	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load with the fixture"):
+		return
+	check(is_equal_approx(ReliefScale.asked(app.overlay.data["rooms"].get("112")), SCALE), "The fixture's 112 asks for 0.8")
+	window = app.window
 	await settle_scene()
 	app.navigator.request_room("112", true)
 	await settle_scene()

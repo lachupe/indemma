@@ -85,12 +85,17 @@ func run() -> void:
 		quit(1)
 		return
 	if not (plan["adopt"] as Array).is_empty():
-		var laid := MapOverlay.new()
-		if not OverlayMerge.load_files(laid, plan["adopt"], app.catalogue, true):
-			push_error(laid.error)
+		var layers: Array[String] = []
+		layers.assign(plan["adopt"])
+		var folder: String = BakedFixture.folder_for("capture")
+		var why: String = BakedFixture.bake(map_path, "", folder, layers)
+		if not why.is_empty():
+			push_error(why)
 			quit(1)
 			return
-		app.document.adopt_overlay(laid, Callable(), true)
+		BakedFixture.use(folder)
+		app.startup_watch.begin_load(map_path, str(plan["load"]))
+		while app.loading: await process_frame
 	console = CaptureConsole.new(app, self, out)
 	console.watchdog_seconds = float(HeadlessWorld.argument("watchdog", "120"))
 	console.fixed_step = fixed

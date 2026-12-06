@@ -1,4 +1,4 @@
-"""The room facts of a map a Godot test builds in memory (tests/room_fact_fixture.gd): its rooms, overlay and layout pieces in, the
+"""The room facts of a map a Godot test builds in memory (tools/lib/room_fact_fixture.gd): its rooms, overlay and layout pieces in, the
 facts table out, made by the same rules as the bake.
 
     python3 -m bake.room_facts.fixture --in=MAP.json --out=FACTS.json"""

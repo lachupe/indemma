@@ -464,37 +464,6 @@ func miniature_cover(map: MapCatalogue, knowledge: ProfileKnowledge) -> void:
 
 ## On the real map: a space's model stands once the room it is entered from is discovered and the way
 ## in is no secret still to find.
-## The overlay reloaded from disk on its thread (take_overlay_laid_out()), which works the vertical ways out reading
-## the catalogue's Discovery policy (package 1.12c), and Discovery mode switched on while it runs: the reload is taken
-## up first, its ways still taken, and the layout is the load's.
-func reload_race(map: MapCatalogue) -> void:
-	var before: MapLayout = map.layout
-	var loaded := LayoutPipeline.LayoutResult.new()
-	loaded.catalogue = map
-	loaded.overlay = app.overlay
-	loaded.layout = before
-	var expected: String = LayoutPipeline.fingerprint(loaded)
-	app.document.take_overlay_laid_out()
-	var worker: Thread = app.document.overlay_worker
-	check(worker != null and worker.is_alive(), "the overlay reload runs on its thread")
-	var mode: Variant = app.profile.get("mode")
-	app.profile["mode"] = "explorer"
-	app.discovery.refresh_discovery(true)
-	check(app.document.overlay_worker == null and map.layout != before, "Discovery switched on takes the running reload up first")
-	check(map.discovery.enabled, "and then switches the mode on")
-	# Read from the layout, not the clock: 200 ms failed under a load of 8-10 (coordinator's gate, 2026-10-17: 285 ms).
-	check(map.layout.seat_took_prepared, "the reload's ways were taken, not worked out again (seated in %.0f ms)" % map.layout.seat_ms)
-	loaded.overlay = app.overlay
-	loaded.layout = map.layout
-	check(LayoutPipeline.fingerprint(loaded) == expected, "the layout reloaded is the load's")
-	if mode == null:
-		app.profile.erase("mode")
-	else:
-		app.profile["mode"] = mode
-	app.discovery.refresh_discovery(true)
-	check(not map.discovery.enabled, "the mode switched back off")
-	await settle(4)
-
 func space_checks(map_path: String) -> void:
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
@@ -524,7 +493,6 @@ func space_checks(map_path: String) -> void:
 		elif plain.is_empty():
 			plain = space
 	check(not plain.is_empty() and not hidden.is_empty(), "the map has spaces entered openly and by a secret door")
-	await reload_race(map)
 	layout = map.layout
 	var knowledge := ProfileKnowledge.new()
 	knowledge.persist = false
