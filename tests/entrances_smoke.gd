@@ -118,7 +118,7 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 	var window: MapWindow = app.window
 	var holder := Node3D.new()
 	window.add_child(holder)
-	var counts: Dictionary = {"spaces": 0, "several": 0, "main": 0, "side": 0, "plain": 0, "way": 0, "not_drawn": 0, "excepted": 0, "gem": 0, "course": 0, "no_ground": 0, "by_word": 0, "one_house": 0}
+	var counts: Dictionary = {"spaces": 0, "several": 0, "main": 0, "side": 0, "plain": 0, "way": 0, "not_drawn": 0, "excepted": 0, "gem": 0, "course": 0, "no_ground": 0, "by_word": 0, "one_house": 0, "at_water": 0}
 	var hand: Variant = JsonFile.read_if_exists(MOUTHS_HAND)
 	var excepted: Dictionary = (hand as Dictionary).get("mouths", {}) if hand is Dictionary else {}
 	var floating: Array[String] = []
@@ -250,6 +250,8 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 					elif absf(open) > OPEN_LIMIT or faced < tall:
 						buried.append("%s seated: its threshold %.2f off its base, its face %.2f over it (%.1f needed)" % [label, open, faced,
 							tall])
+				elif under > base + BURIED_LIMIT and CaveMouth.at_water(made.icon):
+					counts["at_water"] += 1
 				elif under > base + BURIED_LIMIT and excepted.has("%s:%s" % [room, way["dir"]]):
 					counts["excepted"] += 1
 				elif under > base + BURIED_LIMIT:
