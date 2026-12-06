@@ -377,7 +377,11 @@ static func on_afflicted(dir: CombatDirector, who: String, state: String, _event
 
 static func on_affect(dir: CombatDirector, who: String, effect: String, phase: String, _event: Dictionary) -> void:
 	var view: EntityView = dir.figure(who)
-	if view == null or effect.is_empty():
+	if effect.is_empty():
+		return
+	if not effect in CombatFeed.HARMS and (phase == "up" or (phase == "refresh" and effect == "heal")):
+		dir.fx.play(FxPlayer.affect_cue(effect), {"target": view, "yours": CombatFeed.is_you(who)})
+	if view == null:
 		return
 	var spoken: String = effect.substr(0, 1).to_upper() + effect.substr(1)
 	if effect in CombatFeed.HARMS:
@@ -387,10 +391,6 @@ static func on_affect(dir: CombatDirector, who: String, effect: String, phase: S
 		"up", "refresh":
 			if effect != "heal":
 				view.marks.set_affect(effect, true)
-			if phase == "up" or effect == "heal":
-				var cue: String = FxPlayer.affect_cue(effect)
-				if not cue.is_empty():
-					dir.fx.play(cue, {"target": view})
 			view.marks.pulse(affect_colour(effect))
 		"down":
 			view.marks.set_affect(effect, false)

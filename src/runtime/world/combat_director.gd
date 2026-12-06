@@ -195,7 +195,6 @@ var _casts: Dictionary = {}
 ## from the start of the action until it goes off, is broken or is given up on. A ring whose ending
 ## is playing is out of here already and frees itself.
 var _rings: Dictionary = {}
-## When a spell was last released on each figure, by instance id, on the ticks clock: see release().
 var _released: Dictionary = {}
 ## MUME's word for the player's position as last applied to their figure: see on_vitals().
 var _actor_position: String = ""
@@ -640,6 +639,8 @@ func process_frame_work(delta: float) -> void:
 			if is_instance_valid(gone):
 				(gone as EntityView).set_casting(false)
 				end_ring(gone as EntityView, "fading")
+			elif key is String:
+				fx.let_go(null, false, key)
 	prune_rings()
 
 func update_tether() -> void:
@@ -684,6 +685,7 @@ func on_cast(event: Dictionary) -> void:
 	var name: String = str(event.get("actor", ""))
 	var view: EntityView = figure(name)
 	if view == null:
+		on_unseen_cast(name, event)
 		return
 	var key: int = view.get_instance_id()
 	match str(event.get("phase", "")):
@@ -692,22 +694,21 @@ func on_cast(event: Dictionary) -> void:
 			_casts[key] = [view, Time.get_ticks_msec() / 1000.0 + CastRing.CAST_TIMEOUT]
 			start_ring(view)
 			CombatBlows.face_off(self, view, foe_view(view))
-			fx.play("cast/gather", {"caster": view})
+			fx.play("cast/gather", {"caster": view, "who": name})
 		"step":
-			# The spinner still turning says the action is still under way: its timeout starts again.
 			if _casts.has(key):
 				_casts[key][1] = maxf(float(_casts[key][1]), Time.get_ticks_msec() / 1000.0 + CastRing.CAST_TIMEOUT)
 			step_ring(view)
 		"done":
 			var words: String = str(event.get("detail", ""))
-			CombatBlows.release(self, view, words.to_lower())
+			CombatBlows.release(self, view, words.to_lower(), name)
 			if not words.is_empty():
 				CombatBlows.say(self, view, "'%s'" % words, BYSTANDER)
 		"broken":
 			_casts.erase(key)
 			view.set_casting(false)
 			var backfired: bool = str(event.get("detail", "")) == "backfire"
-			fx.play("cast/backfire" if backfired else "cast/fizzle", {"caster": view})
+			fx.play("cast/backfire" if backfired else "cast/fizzle", {"caster": view, "who": name})
 			end_ring(view, "broken")
 			if backfired:
 				view.marks.pulse(BACKFIRE_WASH)
@@ -716,6 +717,25 @@ func on_cast(event: Dictionary) -> void:
 			else:
 				view.actions.act("cast_break")
 			CombatBlows.say(self, view, "Interrupted", INCOMING)
+
+func on_unseen_cast(name: String, event: Dictionary) -> void:
+	if name.is_empty():
+		return
+	var now: float = Time.get_ticks_msec() / 1000.0
+	var yours: bool = CombatFeed.is_you(name)
+	match str(event.get("phase", "")):
+		"started":
+			_casts[name] = [null, now + CastRing.CAST_TIMEOUT]
+			fx.play("cast/gather", {"who": name, "yours": yours})
+		"step":
+			if _casts.has(name):
+				_casts[name][1] = maxf(float(_casts[name][1]), now + CastRing.CAST_TIMEOUT)
+		"done":
+			_casts.erase(name)
+			CombatBlows.release(self, null, str(event.get("detail", "")).to_lower(), name)
+		"broken":
+			_casts.erase(name)
+			fx.play("cast/backfire" if str(event.get("detail", "")) == "backfire" else "cast/fizzle", {"who": name, "yours": yours})
 
 ## The player's cast refused before it began: "You can't concentrate enough while resting." Nothing
 ## was being held, so nothing is let go; any cast still held is over, and a few words say why.
@@ -845,19 +865,17 @@ func forget() -> void:
 		if is_instance_valid(caster):
 			(caster as EntityView).set_casting(false)
 	_casts.clear()
-	# Every ring goes, those playing their ending included.
 	for child: Node in get_children():
 		if child is CastRing:
 			(child as CastRing).clear()
 	_rings.clear()
-	fx.clear()
+	fx.forget()
 	_released.clear()
 	_own.clear()
 	_gone.clear()
 	_washed.clear()
 	CombatGroup.clear_ways(self)
 	CombatTethers.clear_pairs(self)
-	# What was on the player is not known any more either.
 	if actor != null and is_instance_valid(actor):
 		actor.marks.clear_affects()
 

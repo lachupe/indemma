@@ -5138,19 +5138,21 @@
   },
   {
    "id": "fx.event_look",
-   "sees": "what an event looks like: the spell and fight effects drawn for a cast's gather, release, fizzle and backfire, an attack spell's carrier and impact, a heal, a parry's sparks, an earthquake's wave, debris and dust, the moment sanctuary, armour or shield takes hold, and an attack spell's kill variant (FEAT.521: a death line lands the spell at once as a kill, FxPlayer.slain()) (data/fx/effects.json: cue -> look, school colour and level; the level alone gives the scale). Played by FxPlayer.play(), called by CombatDirector and its helpers with the figures they resolved and the impact time they computed; the fx layer listens to nothing, resolves no names and queues no blows. Particles and effect quads of events are made only in the fx layer",
+   "sees": "what an event looks like: the spell and fight effects drawn for a cast's gather, release, fizzle and backfire, an attack spell's carrier and impact, a heal, a parry's sparks, an earthquake's wave, debris and dust, the moment sanctuary, armour or shield takes hold, and an attack spell's kill variant (FEAT.521: a death line lands the spell at once as a kill, FxPlayer.slain()) (data/fx/effects.json: cue -> look, and a tint for a cue that names no spell; a spell's school, which gives the colour, and its level, which alone gives the scale, come from the spell table, fact spell.identity). Played by FxPlayer.play(), called by CombatDirector and its helpers with the figures they resolved and the impact time they computed; the fx layer listens to nothing, resolves no names and queues no blows. Particles and effect quads of events are made only in the fx layer. Every cue's moments are a record whether or not anything is drawn (FxCue): FxPlayer.sounded(cue, phase, source, at, facts) gives gather, release, fizzle, backfire, carrier, impact, kill and ended before the look-up, the Spell effects setting and the budget, for casters with no figure too (FEAT.536); blows and the parry's sparks never sound through it",
    "stage": "game runtime",
    "owner": "src/runtime/world/fx_player.gd:play",
    "record": "data/fx/effects.json",
    "readers": [
-    "src/runtime/world/combat_director.gd:on_cast",
-    "src/runtime/world/combat_blows.gd:strike",
-    "src/runtime/world/combat_blows.gd:release",
-    "src/runtime/world/combat_states.gd:on_affect",
-    "tools/long_frames_probe.gd:play_effects",
     "src/runtime/world/combat_blows.gd:on_earthquake",
+    "src/runtime/world/combat_blows.gd:release",
+    "src/runtime/world/combat_blows.gd:strike",
+    "src/runtime/world/combat_director.gd:on_cast",
+    "src/runtime/world/combat_director.gd:on_unseen_cast",
+    "src/runtime/world/combat_states.gd:on_affect",
+    "src/runtime/world/combat_states.gd:on_death",
     "src/runtime/world/combat_states.gd:on_self",
-    "src/runtime/world/combat_states.gd:on_death"
+    "tools/fx_capture.gd",
+    "tools/long_frames_probe.gd:play_effects"
    ],
    "mirrors": [],
    "forbid": [
@@ -5190,10 +5192,68 @@
     }
    ],
    "guards": [
-    "tests/fx_player_smoke.gd"
+    "tests/fx_player_smoke.gd",
+    "tests/spell_sounds_smoke.gd"
    ],
    "drawn_check": "tests/fx_player_smoke.gd (plays the cues through CombatDirector and reads what the shows draw: the carrier between hands and target before the impact time and at the target then, a higher level larger, nothing under off, the gather gone with the ring)",
    "ticket": "FEAT.520",
+   "state": "settled"
+  },
+  {
+   "id": "spell.identity",
+   "sees": "what a spell is: its name and the other names MUME or MMapper give it, its guild, its level and its school (the family of its look and its sound): the colour and size of its effects and the school and level its sound moments carry (FxPlayer.sounded facts). data/spells/spells.json from MUME's help pages, read only through Spells; no other table or code holds a spell-to-school or spell-to-level map",
+   "stage": "game runtime",
+   "owner": "src/runtime/data/spells.gd",
+   "record": "data/spells/spells.json",
+   "readers": [
+    "src/runtime/world/fx_player.gd:play",
+    "src/runtime/world/fx_player.gd:school_of",
+    "src/runtime/world/fx_player.gd:spell_cue",
+    "src/runtime/world/fx_player.gd:_draw"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "[\"']school[\"']\\s*:",
+     "paths": [
+      "src/**/*.gd",
+      "tools/**/*.gd",
+      "tools/**/*.py",
+      "bake/**/*.py"
+     ],
+     "allow": [
+      "src/runtime/data/spells.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.536"
+    },
+    {
+     "pattern": "[\"']level[\"']\\s*:",
+     "paths": [
+      "src/runtime/world/fx_*.gd",
+      "src/runtime/audio/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.536"
+    },
+    {
+     "pattern": "combat-help-skills\\.tsv",
+     "paths": [
+      "src/**/*.gd",
+      "tools/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.536"
+    }
+   ],
+   "guards": [
+    "tests/spell_sounds_smoke.gd",
+    "tests/test_spell_table.py"
+   ],
+   "drawn_check": "tests/spell_sounds_smoke.gd (reads what is drawn and what sounds: a fireball's show takes the fire colour of the spell table; a spell with no look and an affect with no look sound with the table's school and level; an alias sounds as its spell)",
+   "ticket": "FEAT.536",
    "state": "settled"
   },
   {

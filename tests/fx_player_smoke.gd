@@ -16,23 +16,23 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func table_checks() -> void:
-	var schools: Dictionary = FxPlayer.table().get("schools", {})
+	var schools: Dictionary = FxPlayer.schools()
 	check(not FxPlayer.cues().is_empty(), "the effects table has cues")
 	for cue: String in FxPlayer.cues():
 		var spec: Dictionary = FxPlayer.effect(cue)
 		check(str(spec.get("look", "")) in FxShow.LOOKS, "%s names a look the shows know: %s" % [cue, spec.get("look")])
-		check(schools.has(str(spec.get("school", ""))), "%s names a school with a colour" % cue)
-		check(spec.has("level"), "%s has a level" % cue)
+		check(not spec.has("school") and not spec.has("level"), "%s leaves its school and level to the spell table" % cue)
+		check(FxPlayer.spell_of(cue).is_empty() != spec.has("tint"), "%s has a tint exactly when it names no spell" % cue)
+		check(schools.has(FxPlayer.school_of(cue)), "%s has a school with a colour" % cue)
 	for spell: String in CombatDirector.SPELLS:
-		check(not FxPlayer.spell_cue(spell).is_empty() or FxPlayer.undrawn().has(spell),
+		check(not Spells.named(spell).is_empty(), "the blows' spell %s is in the spell table" % spell)
+		check(FxPlayer.drawn(FxPlayer.spell_cue(spell)) or FxPlayer.undrawn().has(spell),
 			"the spell %s has a look or is listed as undrawn" % spell)
 	for spell: Variant in FxPlayer.undrawn():
-		check(FxPlayer.spell_cue(str(spell)).is_empty(), "an undrawn spell has no look: %s" % spell)
-	for spell: Variant in (FxPlayer.table().get("aliases", {}) as Dictionary):
-		check(str(spell) in CombatDirector.SPELLS, "an alias names a spell the blows know: %s" % spell)
+		check(not FxPlayer.drawn(FxPlayer.spell_cue(str(spell))), "an undrawn spell has no look: %s" % spell)
 	for word: String in BodyMarks.SHELL_ORDER:
 		check(word in CombatFeed.AFFECTS, "a shell is an affect MUME names: %s" % word)
-		check(not FxPlayer.affect_cue(word).is_empty(), "and its taking hold has a look: %s" % word)
+		check(FxPlayer.drawn(FxPlayer.affect_cue(word)), "and its taking hold has a look: %s" % word)
 
 func warm_kinds_checks() -> void:
 	var shipped: Dictionary[String, bool] = {}
@@ -69,7 +69,7 @@ func carrier_checks() -> void:
 	var orc: EntityView = room["occupants"].views[10]
 	orc.global_position = actor.global_position + Vector3(0.0, 0.0, -4.0)
 	var fx: FxPlayer = director.fx
-	var show: FxShow = fx.play("spell/fireball", {"caster": actor, "target": orc, "lands_at": 100.3})
+	var show: FxShow = fx.play("spell/fireball", {"caster": actor, "target": orc, "lands_at": 100.3}).show
 	check(show != null and show.live, "a fireball plays")
 	var hands: Vector3 = FxShow.hands_of(actor)
 	var chest: Vector3 = FxShow.struck_at(orc, hands)
@@ -90,7 +90,7 @@ func carrier_checks() -> void:
 	fx.advance(100.0 + 0.3 + FxShow.AFTER["fireball"] + 0.01)
 	check(not show.live and not show.visible, "and is over soon after")
 	check(not show.sparks.emitting and not show.puffs.emitting, "and its dots stop with it")
-	show = fx.play("spell/magic missile", {"caster": actor, "target": orc, "lands_at": 100.5})
+	show = fx.play("spell/magic missile", {"caster": actor, "target": orc, "lands_at": 100.5}).show
 	fx.advance(100.45)
 	check(show.flight(100.45) > 0.5 and show.glow.global_position.distance_to(hands) > 0.5,
 		"a carrier with little time left is drawn already under way")
@@ -110,7 +110,7 @@ func level_and_setting_checks() -> void:
 	var sizes: Dictionary[String, float] = {}
 	var full_size: float = 0.0
 	for cue: String in ["spell/fireball", "spell/magic missile"]:
-		var show: FxShow = fx.play(cue, {"caster": actor, "target": orc, "lands_at": 100.0})
+		var show: FxShow = fx.play(cue, {"caster": actor, "target": orc, "lands_at": 100.0}).show
 		fx.advance(100.1)
 		sizes[cue] = glow_size(show) * float((show.glow.material_override as ShaderMaterial).get_shader_parameter("strength"))
 		if cue == "spell/fireball":
@@ -119,19 +119,19 @@ func level_and_setting_checks() -> void:
 	check(sizes["spell/fireball"] > sizes["spell/magic missile"] * 1.4,
 		"a fireball's impact is grander than a magic missile's: %s" % sizes)
 	fx.set_mode("reduced")
-	var reduced: FxShow = fx.play("spell/fireball", {"caster": actor, "target": orc, "lands_at": 100.0})
+	var reduced: FxShow = fx.play("spell/fireball", {"caster": actor, "target": orc, "lands_at": 100.0}).show
 	fx.advance(100.1)
 	check(glow_size(reduced) < full_size * 0.8, "reduced draws smaller: %.2f of %.2f" % [glow_size(reduced), full_size])
 	fx.clear()
 	fx.set_mode("off")
-	check(fx.play("spell/fireball", {"caster": actor, "target": orc, "lands_at": 100.3}) == null
+	check(fx.play("spell/fireball", {"caster": actor, "target": orc, "lands_at": 100.3}).show == null
 		and fx.live_shows().is_empty(), "off draws nothing")
 	fx.set_mode("full")
 	fx.most = 3
 	for index: int in range(8):
 		fx.play("spell/lightning bolt", {"caster": orc, "target": room["occupants"].views[11], "lands_at": 100.3})
 	check(fx.live_shows().size() <= 3, "never more effects live than the budget: %d" % fx.live_shows().size())
-	var own: FxShow = fx.play("spell/fireball", {"caster": actor, "target": orc, "lands_at": 100.3})
+	var own: FxShow = fx.play("spell/fireball", {"caster": actor, "target": orc, "lands_at": 100.3}).show
 	for index: int in range(4):
 		fx.play("spell/lightning bolt", {"caster": orc, "target": room["occupants"].views[11], "lands_at": 100.3})
 	check(own.live and own.caster == actor, "the player's own effect outlasts bystanders' over the budget")
@@ -140,7 +140,7 @@ func level_and_setting_checks() -> void:
 	for cue: String in FxPlayer.cues():
 		if str(FxPlayer.effect(cue)["look"]) == "gather":
 			continue
-		var show: FxShow = fx.play(cue, {"caster": actor, "target": orc, "lands_at": 100.3, "point": Vector3.ZERO})
+		var show: FxShow = fx.play(cue, {"caster": actor, "target": orc, "lands_at": 100.3, "point": Vector3.ZERO}).show
 		check(show != null and show.until - 100.0 <= 2.0, "%s is short" % cue)
 		fx.clear()
 	await end_fight(room)
@@ -224,20 +224,20 @@ func kill_checks() -> void:
 		if not look in FxShow.CARRIERS:
 			continue
 		check(FxShow.KILL_AFTER.has(look), "%s has a kill variant" % cue)
-		var show: FxShow = fx.play(cue, {"caster": actor, "target": orc, "lands_at": 100.3})
+		var show: FxShow = fx.play(cue, {"caster": actor, "target": orc, "lands_at": 100.3}).show
 		var plain_until: float = show.until
 		fx.slain(orc, 100.2)
 		check(show.kill and is_equal_approx(show.lands_at, 100.2), "%s: a death lands it at once as a kill" % cue)
 		check(show.until > plain_until - 0.1 + 0.001, "%s: the kill lasts longer than the plain impact" % cue)
 		check(show.until - 100.0 <= 2.0, "%s: and is still short (%.2f s)" % [cue, show.until - 100.0])
 		fx.clear()
-	var other: FxShow = fx.play("spell/harm", {"caster": actor, "target": orc, "lands_at": 100.3})
+	var harmed: FxCue = fx.play("spell/harm", {"caster": actor, "target": orc, "lands_at": 100.3})
+	var other: FxShow = harmed.show
 	fx.slain(actor, 100.1)
 	check(not other.kill, "a death of somebody else leaves the show as it is")
-	var stale: int = other.serial
 	fx.clear()
-	var reused: FxShow = fx.play("spell/fireball", {"caster": actor, "target": orc, "lands_at": 100.5})
-	fx.land(other, stale, 100.2)
+	var reused: FxShow = fx.play("spell/fireball", {"caster": actor, "target": orc, "lands_at": 100.5}).show
+	fx.land(harmed, 100.2)
 	check(reused != other or is_equal_approx(reused.lands_at, 100.5), "a landing for a show since reused changes nothing")
 	fx.clear()
 	await end_fight(room)
@@ -250,7 +250,7 @@ func impact_first_checks() -> void:
 	orc.global_position = actor.global_position + Vector3(0.0, 0.0, -4.0)
 	var fx: FxPlayer = director.fx
 	for cue: String in ["spell/harm", "spell/dispel evil"]:
-		var show: FxShow = fx.play(cue, {"caster": actor, "target": orc, "lands_at": 100.3})
+		var show: FxShow = fx.play(cue, {"caster": actor, "target": orc, "lands_at": 100.3}).show
 		fx.advance(100.35)
 		var near: int = 0
 		var drawn: int = 0
@@ -263,7 +263,7 @@ func impact_first_checks() -> void:
 		fx.clear()
 	var lv: Dictionary[String, float] = {}
 	for cue: String in ["spell/harm", "spell/chill touch", "spell/smother"]:
-		var show: FxShow = fx.play(cue, {"caster": actor, "target": orc, "lands_at": 100.0})
+		var show: FxShow = fx.play(cue, {"caster": actor, "target": orc, "lands_at": 100.0}).show
 		lv[cue] = show.size
 		fx.clear()
 	check(lv["spell/harm"] > lv["spell/chill touch"] * 1.4 and lv["spell/harm"] > lv["spell/smother"] * 1.4,

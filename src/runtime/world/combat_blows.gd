@@ -124,7 +124,7 @@ static func strike(dir: CombatDirector, event: Dictionary, attacker: EntityView,
 	var attempt: bool = str(event.get("phase", "")) == "attempt" and outcome == "hit"
 	var weight: float = blow_weight(event)
 	if is_spell(event):
-		release(dir, attacker, spell_of(event))
+		release(dir, attacker, spell_of(event), attacker_name)
 		swung = attacker != null and attacker.actions.acting == "cast_release"
 	else:
 		if attacker != null:
@@ -149,12 +149,12 @@ static func strike(dir: CombatDirector, event: Dictionary, attacker: EntityView,
 		if dir._answered.has(key):
 			answer_at = maxf(answer_at, float(dir._answered[key]) + REACT_SPACING)
 		dir._answered[key] = answer_at
-	var show: FxShow = null
-	if is_spell(event) and outcome == "hit" and not FxPlayer.spell_cue(spell_of(event)).is_empty():
-		show = dir.fx.play(FxPlayer.spell_cue(spell_of(event)), {"caster": attacker, "target": defender, "lands_at": answer_at})
-	var serial: int = show.serial if show != null else -1
+	var carried: FxCue = null
+	if is_spell(event) and outcome == "hit":
+		carried = dir.fx.play(FxPlayer.spell_cue(spell_of(event)), {"caster": attacker, "target": defender,
+			"who": attacker_name, "lands_at": answer_at, "yours": yours or CombatFeed.is_you(attacker_name) or CombatFeed.is_you(target_name)})
 	later(dir, answer_at, [attacker, defender], func() -> void:
-		dir.fx.land(show, serial, now_seconds(dir))
+		dir.fx.land(carried, now_seconds(dir))
 		answer(dir, event, attacker if is_instance_valid(attacker) else null,
 			defender if is_instance_valid(defender) else null, jolting))
 	if outcome == "parry" and defender != null and not is_spell(event):
@@ -399,9 +399,11 @@ static func on_earthquake(dir: CombatDirector, event: Dictionary) -> void:
 		return
 	dir.quake.emit(CombatDirector.QUAKE)
 	var caster: EntityView = dir.figure(caster_name)
-	release(dir, caster, "earthquake")
+	release(dir, caster, "earthquake", caster_name)
+	var quake: Dictionary = {"caster": caster, "who": caster_name, "yours": CombatFeed.is_you(caster_name)}
 	if caster != null:
-		dir.fx.play("area/earthquake", {"caster": caster, "point": caster.global_position})
+		quake["point"] = caster.global_position
+	dir.fx.play("area/earthquake", quake)
 	for view: EntityView in room_figures(dir):
 		if view != caster:
 			view.actions.act("totter")
@@ -515,19 +517,21 @@ static func blow_size(event: Dictionary) -> float:
 		return FloatingText.SMALL
 	return 1.0
 
-static func release(dir: CombatDirector, view: EntityView, spell: String = "") -> void:
-	if view == null:
+static func release(dir: CombatDirector, view: EntityView, spell: String = "", who: String = "") -> void:
+	if view == null and who.is_empty():
 		return
-	var key: int = view.get_instance_id()
+	var key: Variant = view.get_instance_id() if view != null else who
 	var now: float = Time.get_ticks_msec() / 1000.0
-	dir._casts.erase(key)
-	view.set_casting(false)
-	dir.end_ring(view, "done")
+	if view != null:
+		dir._casts.erase(key)
+		view.set_casting(false)
+		dir.end_ring(view, "done")
 	if dir._released.has(key) and now - float(dir._released[key]) < RELEASE_WINDOW:
 		return
 	dir._released[key] = now
-	view.actions.act("cast_release")
-	dir.fx.play("cast/release", {"caster": view, "spell": FxPlayer.spell_cue(spell)})
+	if view != null:
+		view.actions.act("cast_release")
+	dir.fx.play("cast/release", {"caster": view, "who": who, "spell": spell, "yours": CombatFeed.is_you(who)})
 
 ## What floats beside the blow: MUME's own words for how hard it landed, "Extremely hard and
 ## shatters it!", or just "Parry", "Block", "Intercept", "Dodge", "Miss"; for a spell with nothing
