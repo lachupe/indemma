@@ -1,6 +1,13 @@
 extends Node
 
 const SHADER: Shader = preload("res://src/runtime/world/shaders/world_terrain.gdshader")
+const VARIANT_MATERIALS: Dictionary[String, String] = {
+	"": "res://src/runtime/world/land_materials/world_terrain.tres",
+	"LAND_LIT": "res://src/runtime/world/land_materials/world_terrain_lit.tres",
+	"LAND_BAKE": "res://src/runtime/world/land_materials/world_terrain_bake.tres",
+	"LAND_SAMPLED": "res://src/runtime/world/land_materials/world_terrain_sampled.tres",
+	"LAND_SAMPLED LAND_LIT": "res://src/runtime/world/land_materials/world_terrain_sampled_lit.tres",
+}
 const LandRingsScript = preload("res://src/runtime/world/land_rings.gd")
 const LEVEL_UNITS: Array[float] = [64.0, 192.0, 512.0, 2048.0, 8192.0, 32768.0]
 const NEAR_LEVELS: int = 3
@@ -67,11 +74,16 @@ var _marker: int = -1
 var _marker_low: int = -1
 var _marked: bool = false
 
+static func variant_material(define: String, lit: bool = false) -> ShaderMaterial:
+	var defines := PackedStringArray()
+	if not define.is_empty():
+		defines.append(define)
+	if lit:
+		defines.append("LAND_LIT")
+	return load(VARIANT_MATERIALS[" ".join(defines)]) as ShaderMaterial
+
 static func variant(define: String, lit: bool = false) -> Shader:
-	var shader := Shader.new()
-	var defines: String = "#define %s" % define + ("\n#define LAND_LIT" if lit else "")
-	shader.code = SHADER.code.replace("shader_type spatial;", "shader_type spatial;\n" + defines)
-	return shader
+	return variant_material(define, lit).shader
 
 static func level_texels(index: int, detail_texels: int) -> int:
 	return detail_texels if index < NEAR_LEVELS else FAR_TEXELS
@@ -161,9 +173,7 @@ static func warm_materials() -> Array[ShaderMaterial]:
 	var made: Array[ShaderMaterial] = []
 	var natural: bool = GraphicsSettings.live_land_light() == "natural"
 	for define: String in ["LAND_BAKE", "LAND_SAMPLED"]:
-		var material := ShaderMaterial.new()
-		material.shader = variant(define, natural and define == "LAND_SAMPLED")
-		made.append(material)
+		made.append(variant_material(define, natural and define == "LAND_SAMPLED"))
 	return made
 
 func setup(ring_materials: Array[ShaderMaterial], detail_texels: int, ring_mesh: Mesh) -> void:

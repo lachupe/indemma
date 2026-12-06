@@ -13,7 +13,8 @@ Current state, every load test and every change: [perf/progress.md](../perf/prog
 
 | Path | Role |
 |---|---|
-| `src/runtime/world/shaders/world_terrain.gdshader` | the land's shader: ring 0's vertex stage (cut snapping, heights, band, skirt), the pictures, the bake's variants (`LAND_BAKE`, `LAND_SAMPLED`) |
+| `src/runtime/world/shaders/world_terrain_body.gdshaderinc` | the land's shader: ring 0's vertex stage (cut snapping, heights, band, skirt), the pictures, the bake's variants (`LAND_BAKE`, `LAND_SAMPLED`, `LAND_LIT`) |
+| `src/runtime/world/shaders/world_terrain*.gdshader`, `src/runtime/world/land_materials/*.tres` | the land shader's five variants as files (a `#define` and the body's include), each with a saved material: the export's shader baker bakes them, `LandBake.variant()` loads them (PERF.18 1.6, PERF.39 notes item 4) |
 | `src/runtime/world/shaders/mountain_surface.gdshaderinc`, `ground_surface.gdshaderinc` | the rock, scree and snow surface (biplanar); the ground's hex-tiled pictures |
 | `src/runtime/world/world_terrain.gd` | the land node: the 8 rings (`build_rings()`, `follow_point()`), Land mesh (`ring0_cut_frame()`), Land detail (`land_bake_frame()`) |
 | `src/runtime/world/land_bake.gd` | `LandBake`: the land's colour, normal and cover baked into 6 wrap-round levels round the camera, a chunk a frame; every ring draws from them (PERF.38) |
