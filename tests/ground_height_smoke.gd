@@ -18,7 +18,7 @@ extends "res://tests/test_support.gd"
 #   d  a bake without the fine grid: a world folder whose world.json names no height_fine, or whose height.bin is not
 #      detail_baked, is refused by WorldSurface.load_file() (`error` set, no ground on it), and a fine-less surface is no land
 #      to GroundHeight (BAKE.15: no coarse reading);
-#   f  the mesh: WorldTerrain.ring_arrays() of ring 0 (GRID_FINE quads, FINEST apart) with its vertices raised to the grid's
+#   f  the mesh: LandRings.arrays() of ring 0 (GRID_FINE quads, FINEST apart) with its vertices raised to the grid's
 #      points, as the vertex shader raises them, is the very surface at() answers: at() equals the mesh's own triangle at
 #      fixed points on both diagonals, the vertices stand on the grid's points, and the parity of a quad is the grid's;
 #   e  the real map with a grid made of today's heights, four times finer: floor_of() of a room is at() at its middle and
@@ -28,7 +28,7 @@ extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
-const WorldTerrain = preload("res://src/runtime/world/world_terrain.gd")
+const LandRings = preload("res://src/runtime/world/land_rings.gd")
 
 var failed: bool = false
 var temp: String = "user://ground_height_smoke_%d" % OS.get_process_id()
@@ -331,15 +331,14 @@ func part_f() -> void:
 	var surface: WorldSurfaceScript = made_surface(0, 119, 130, 120)
 	var ground := GroundHeight.new()
 	ground.attach(surface)
-	var grid: int = WorldTerrain.GRID_FINE
-	var spacing: float = WorldTerrain.FINEST
-	var arrays: Array = WorldTerrain.ring_arrays(grid, spacing)
+	var grid: int = LandRings.GRID_FINE
+	var spacing: float = LandRings.FINEST
+	var arrays: Array = LandRings.arrays(grid, spacing, Rect2i())
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 	check(vertices.size() == (grid + 1) * (grid + 1) + 4 * (grid + 1) and indices.size() == grid * grid * 6 + 4 * grid * 12,
 		"ring 0 is %d x %d quads (%d units), with a skirt of four loops: %d vertices, %d triangles" % [grid, grid, int(grid * spacing), vertices.size(), indices.size() / 3])
-	# The ring's centre at WorldTerrain.LATTICE + 4 m on each axis, in the world's own units from cell (0, 0)'s middle.
-	var centre := Vector2(WorldTerrain.LATTICE + 4.0 * 150.0, WorldTerrain.LATTICE - 4.0 * 250.0)
+	var centre := Vector2(LandRings.LATTICE + 4.0 * 150.0, LandRings.LATTICE - 4.0 * 250.0)
 	var on_points: bool = true
 	var parity_ok: bool = true
 	var side: int = grid + 1
@@ -395,28 +394,29 @@ func part_f() -> void:
 		for i: int in range(80):
 			lworst = maxf(lworst, absf(lattice[j * 80 + i] - mesh_height(arrays, grid, spacing, centre, origin.x + i * 0.9, origin.y + j * 0.9)))
 	check(lworst < 0.001, "and so does lattice(), 80 x 80 points off the grid's points (worst %.5f)" % lworst)
-	# The rings out of ring 0 are cut the same way: ring 1 (8 apart) round a centre at LATTICE + 16 m.
-	var outer: Array = WorldTerrain.ring_arrays(WorldTerrain.GRID, WorldTerrain.NEXT_SPACING)
+	var outer: Array = LandRings.arrays(LandRings.grid(1), LandRings.spacing(1), LandRings.hole(1))
 	var outer_vertices: PackedVector3Array = outer[Mesh.ARRAY_VERTEX]
 	var outer_indices: PackedInt32Array = outer[Mesh.ARRAY_INDEX]
+	var outer_half: float = LandRings.half(1)
+	var step: float = LandRings.spacing(1)
 	var odd_cut: bool = false
 	var even_cut: bool = false
-	var side1: int = WorldTerrain.GRID + 1
-	for quad: Array in [[0, 0], [1, 0], [0, 1], [5, 6]]:
-		var first: int = (quad[1] * WorldTerrain.GRID + quad[0]) * 6
-		var a: int = quad[1] * side1 + quad[0]
-		var even: bool = ((quad[0] + quad[1]) & 1) == 0
-		# An even quad's two triangles share the north-west and south-east corners (a and d), an odd one's the north-east
-		# and south-west corners (b and c).
-		var shared: Array = [outer_indices[first], outer_indices[first + 1], outer_indices[first + 2], outer_indices[first + 3], outer_indices[first + 4], outer_indices[first + 5]]
-		var has_a: bool = a in shared and (a + side1 + 1) in shared and shared.count(a) == 2 and shared.count(a + side1 + 1) == 2
-		var has_b: bool = (a + 1) in shared and (a + side1) in shared and shared.count(a + 1) == 2 and shared.count(a + side1) == 2
+	for quad: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(5, 6)]:
+		var north_west := Vector2(quad.x * step - outer_half, quad.y * step - outer_half)
+		var diagonal: Array[Vector2] = quad_diagonal(outer_vertices, outer_indices, north_west, step)
+		var even: bool = ((quad.x + quad.y) & 1) == 0
+		var wanted: Array[Vector2] = []
 		if even:
-			even_cut = even_cut or has_a
+			wanted.append_array([north_west, north_west + Vector2(step, step)])
 		else:
-			odd_cut = odd_cut or has_b
-		check(has_a if even else has_b, "ring 1's quad (%d, %d) is cut %s" % [quad[0], quad[1], "north-west to south-east" if even else "north-east to south-west"])
-	check(even_cut and odd_cut and outer_vertices.size() == side1 * side1 + 4 * side1, "ring 1 has both cuts and its skirt")
+			wanted.append_array([north_west + Vector2(step, 0.0), north_west + Vector2(0.0, step)])
+		var cut: bool = diagonal.size() == 2 and wanted.has(diagonal[0]) and wanted.has(diagonal[1])
+		if even:
+			even_cut = even_cut or cut
+		else:
+			odd_cut = odd_cut or cut
+		check(cut, "ring 1's quad (%d, %d) is cut %s" % [quad.x, quad.y, "north-west to south-east" if even else "north-east to south-west"])
+	check(even_cut and odd_cut, "ring 1 has both cuts")
 	# Front faces: every triangle of the surface (not the skirt) runs clockwise seen from above (+y).
 	var clockwise: bool = true
 	for t: int in range(grid * grid * 2):
@@ -426,6 +426,30 @@ func part_f() -> void:
 		# Seen from above with east to the right and south down the screen: clockwise is a positive cross of (b - a) x (c - a).
 		clockwise = clockwise and ((b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x)) > 0.0
 	check(clockwise, "and every face of the surface looks up (clockwise from above)")
+
+static func quad_diagonal(vertices: PackedVector3Array, indices: PackedInt32Array, north_west: Vector2, step: float) -> Array[Vector2]:
+	var inside := Rect2(north_west - Vector2.ONE * 0.001, Vector2.ONE * (step + 0.002))
+	var seen: Dictionary[Vector2, int] = {}
+	var triangles: int = 0
+	for t: int in range(indices.size() / 3):
+		var corners: Array[Vector2] = []
+		for k: int in range(3):
+			var v: Vector3 = vertices[indices[t * 3 + k]]
+			corners.append(Vector2(v.x, v.z))
+		if not (inside.has_point(corners[0]) and inside.has_point(corners[1]) and inside.has_point(corners[2])):
+			continue
+		if corners[0] == corners[1] or corners[1] == corners[2] or corners[0] == corners[2]:
+			continue
+		triangles += 1
+		for corner: Vector2 in corners:
+			seen[corner] = seen.get(corner, 0) + 1
+	var shared: Array[Vector2] = []
+	if triangles != 2:
+		return shared
+	for corner: Vector2 in seen:
+		if seen[corner] == 2:
+			shared.append(corner)
+	return shared
 
 # --- d: a bake without the fine grid is refused ---------------------------------------------------------------------------
 

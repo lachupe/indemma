@@ -7,6 +7,7 @@ const LandPaintScript = preload("res://src/runtime/map/land_paint.gd")
 const WaterReachesScript = preload("res://src/runtime/world/water_reaches.gd")
 const LandBakeScript = preload("res://src/runtime/world/land_bake.gd")
 const Ring0TilesScript = preload("res://src/runtime/world/ring0_tiles.gd")
+const LandRingsScript = preload("res://src/runtime/world/land_rings.gd")
 const MOUNTAIN_MAPS: Dictionary[String, String] = {
 	"ms_rock_map": "res://assets/mountain/rock_albedo_height.png",
 	"ms_scree_map": "res://assets/mountain/scree_albedo_height.png",
@@ -19,12 +20,6 @@ const GROUND_MAPS: Dictionary[String, String] = {
 }
 const RAMP_NEAR: float = 200.0
 const RAMP_FAR: float = 600.0
-const GRID: int = 96
-const GRID_FINE: int = 192
-const FINEST: float = 2.0
-const NEXT_SPACING: float = 8.0
-const LEVELS: int = 8
-const LATTICE: float = 1.0
 const SKIRT_FINE: float = 2.0
 const SKIRT_MOST: float = 24.0
 const REACH: float = 340.0
@@ -217,71 +212,6 @@ static func palette_for(overlay: MapOverlay) -> Dictionary:
 		result["marsh_color"] = Color(str(terrains["SHALLOW"]["ground_color"])) * MARSH_TURN
 	return result
 
-static func ring_spacing(index: int) -> float:
-	return FINEST if index == 0 else NEXT_SPACING * pow(2.0, index - 1)
-
-static func ring_grid(index: int) -> int:
-	return GRID_FINE if index == 0 else GRID
-
-static func ring_coarse(index: int) -> float:
-	return ring_spacing(index + 1) if index + 1 < LEVELS else ring_spacing(index) * 2.0
-
-static func ring_arrays(grid: int, spacing: float) -> Array:
-	var side: int = grid + 1
-	var half: float = spacing * grid * 0.5
-	var vertices := PackedVector3Array()
-	var colours := PackedColorArray()
-	vertices.resize(side * side)
-	colours.resize(side * side)
-	for j: int in range(side):
-		for i: int in range(side):
-			vertices[j * side + i] = Vector3(i * spacing - half, 0.0, j * spacing - half)
-			colours[j * side + i] = Color(0.0, 0.0, 0.0, 1.0)
-	var indices := PackedInt32Array()
-	indices.resize(grid * grid * 6)
-	var at: int = 0
-	for j: int in range(grid):
-		for i: int in range(grid):
-			var a: int = j * side + i
-			var b: int = a + 1
-			var c: int = a + side
-			var d: int = c + 1
-			var tris: Array[int]
-			if ((i + j) & 1) == 0:
-				tris = [a, b, d, a, d, c]
-			else:
-				tris = [a, b, c, b, d, c]
-			for k: int in range(6):
-				indices[at + k] = tris[k]
-			at += 6
-	var border: Array[PackedInt32Array] = []
-	for edge: int in range(4):
-		var line := PackedInt32Array()
-		for k: int in range(side):
-			match edge:
-				0: line.append(k)
-				1: line.append(grid * side + k)
-				2: line.append(k * side)
-				3: line.append(k * side + grid)
-		border.append(line)
-	for line: PackedInt32Array in border:
-		var first: int = vertices.size()
-		for k: int in range(side):
-			vertices.append(vertices[line[k]])
-			colours.append(Color(1.0, 0.0, 0.0, 1.0))
-		for k: int in range(side - 1):
-			var p: int = line[k]
-			var q: int = line[k + 1]
-			var dp: int = first + k
-			var dq: int = first + k + 1
-			indices.append_array(PackedInt32Array([p, q, dp, q, dq, dp, p, dp, q, q, dp, dq]))
-	var arrays: Array = []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = vertices
-	arrays[Mesh.ARRAY_COLOR] = colours
-	arrays[Mesh.ARRAY_INDEX] = indices
-	return arrays
-
 const RING0_SUB: int = 4
 
 static func ring0_arrays(grid: int, spacing: float, sub: int = RING0_SUB) -> Array:
@@ -363,17 +293,17 @@ func build_rings() -> void:
 	var mountain_maps: Dictionary[String, Texture] = mountain_surface_maps()
 	var ground_maps: Dictionary[String, Texture] = ground_surface_maps()
 	_ring0_sub = ring0_sub_of(GraphicsSettings.live_land_mesh())
-	for index: int in range(LEVELS):
-		var spacing: float = ring_spacing(index)
-		var grid: int = ring_grid(index)
+	for index: int in range(LandRingsScript.LEVELS):
+		var spacing: float = LandRingsScript.spacing(index)
+		var grid: int = LandRingsScript.grid(index)
 		var mesh := ArrayMesh.new()
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ring0_arrays(grid, spacing, _ring0_sub) if index == 0 else ring_arrays(grid, spacing))
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ring0_arrays(grid, spacing, _ring0_sub) if index == 0 else LandRingsScript.arrays(grid, spacing, LandRingsScript.hole(index)))
 		var extent: float = spacing * grid
 		mesh.custom_aabb = AABB(Vector3(-extent / 2.0, -REACH, -extent / 2.0), Vector3(extent, REACH * 2.0, extent))
 		var material := ShaderMaterial.new()
 		material.shader = SHADER
 		material.set_shader_parameter("spacing", spacing)
-		material.set_shader_parameter("coarse", ring_coarse(index))
+		material.set_shader_parameter("coarse", LandRingsScript.coarse(index))
 		material.set_shader_parameter("ring_half", extent / 2.0)
 		material.set_shader_parameter("skirt_depth", SKIRT_FINE if index == 0 else minf(spacing * 1.5, SKIRT_MOST))
 		material.set_shader_parameter("split_on", index == 0)
@@ -503,16 +433,16 @@ func ring0_cut_frame() -> void:
 			ring0_tiles.queue_free()
 			ring0_tiles = null
 		rings[0].visible = not tiled
-		var spacing: float = ring_spacing(0)
+		var spacing: float = LandRingsScript.spacing(0)
 		var sub: int = ring0_sub_of(cut)
 		if sub != _ring0_sub:
 			_ring0_sub = sub
 			var mesh := ArrayMesh.new()
-			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ring0_arrays(ring_grid(0), spacing, sub))
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ring0_arrays(LandRingsScript.grid(0), spacing, sub))
 			mesh.custom_aabb = rings[0].mesh.custom_aabb
 			rings[0].mesh = mesh
 		materials[0].set_shader_parameter("ring0_step", spacing / float(RING0_SUB if tiled else sub))
-		materials[0].set_shader_parameter("ring_half", Ring0TilesScript.square_half() if tiled else spacing * ring_grid(0) / 2.0)
+		materials[0].set_shader_parameter("ring_half", LandRingsScript.half(0, tiled))
 		if _followed != Vector2.INF:
 			_centre = Vector2.INF
 			follow_point(_followed)
@@ -580,27 +510,22 @@ func follow_near(at: Vector2) -> void:
 
 func follow_point(at: Vector2) -> void:
 	_followed = at
-	var lattice := Vector2.ONE * LATTICE
-	var snapped := ((at - lattice) / (FINEST * 2.0)).floor() * FINEST * 2.0 + lattice
+	var snapped: Vector2 = LandRingsScript.centre(0, at)
 	if snapped == _centre:
 		return
 	_centre = snapped
+	var tiled: bool = ring0_tiles != null
+	if tiled:
+		ring0_tiles.show_square(Ring0TilesScript.tile_of(at))
 	var previous := Vector4.ZERO
 	var world := Vector2(global_position.x, global_position.z)
 	for index: int in range(rings.size()):
-		var spacing: float = ring_spacing(index)
-		var centre := ((at - lattice) / (spacing * 2.0)).floor() * spacing * 2.0 + lattice
-		var half: float = spacing * ring_grid(index) / 2.0
-		if index == 0 and ring0_tiles != null:
-			var tile: Vector2i = Ring0TilesScript.tile_of(at)
-			centre = Ring0TilesScript.square_centre(tile)
-			half = Ring0TilesScript.square_half()
-			ring0_tiles.show_square(tile)
+		var centre: Vector2 = LandRingsScript.centre(index, at, tiled)
+		var square: Rect2 = LandRingsScript.square(index, at, tiled)
 		rings[index].position = Vector3(centre.x, 0.0, centre.y)
-		materials[index].set_shader_parameter("inner", previous if index > 0 else Vector4.ZERO)
+		materials[index].set_shader_parameter("inner", previous)
 		materials[index].set_shader_parameter("ring_centre", centre + world)
-		previous = Vector4(centre.x - half, centre.y - half, centre.x + half, centre.y + half) \
-			+ Vector4(global_position.x, global_position.z, global_position.x, global_position.z)
+		previous = Vector4(square.position.x + world.x, square.position.y + world.y, square.end.x + world.x, square.end.y + world.y)
 
 const MOST_CUTS: int = 16
 const CELL_EDGE: float = 0.01
