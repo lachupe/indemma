@@ -6,8 +6,8 @@
 OUT gets one number: the largest resident set, in KB, that the command or any process it waited for reached (the
 kernel's ru_maxrss of the child, which takes in its waited-for descendants: tools/godot_slot.sh's timeout, run.sh and
 the Godot under them). tools/godot_slot.sh writes it as `peak=` (MB) on the command's line in godot-slots/runs.log, so
-what a kind of Godot really takes can be read from the log (tools/slot_peaks.py) and charged (machine key HEADLESS_GB)
-instead of a guess. A signal this process gets is passed to the command; the exit code is the command's (128 + N
+what a kind of Godot really takes can be read from the log (tools/slot_peaks.py), and godot_slot.sh charges each command
+its own measured peak (tools/lib/slot_charge.py). A signal this process gets is passed to the command; the exit code is the command's (128 + N
 when a signal ended it). Nothing is written when the command could not be started.
 """
 from __future__ import annotations

@@ -34,6 +34,8 @@
 		{"name": "murals", "format": 1, "store": ["murals"]},
 		{"name": "zones", "format": 1, "store": ["zones"],
 		 "about": "the Zone cards' paintings (Freyja) and the area music (Lewis Buckingham, CC BY-SA 4.0), FEAT.439"},
+		{"name": "sounds", "format": 1, "store": ["sounds"],
+		 "about": "the ambience beds and the world's sounds (CC0 recordings, assets/sounds/LICENSE.md), FEAT.530"},
 		{"name": "nature", "format": 1, "store": ["nature"]},
 		{"name": "props", "format": 1, "store": ["props"]},
 		{"name": "texture_variants", "format": 1, "store": ["texture_variants"]},
