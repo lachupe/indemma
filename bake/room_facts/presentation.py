@@ -68,6 +68,35 @@ def secret_door(entry):
     return "DOOR" in entry.get("flags", ()) and "HIDDEN" in entry.get("door_flags", ())
 
 
+SEAMLESS_DOOR = ("NO_BLOCK", "NO_BREAK", "NO_PICK")
+SECRET_MARK = "\u25c7 "
+
+
+def door_flags_both(entry):
+    return entry.get("flags_both", entry.get("door_flags", ()))
+
+
+def seamless_door(entry):
+    flags = door_flags_both(entry)
+    return all(flag in flags for flag in SEAMLESS_DOOR)
+
+
+def delayed_door(entry):
+    return "DELAYED" in door_flags_both(entry)
+
+
+def named_door(w, rid, direction, entry):
+    if not entry or str(entry.get("door_name", "")):
+        return entry
+    name = door_name(w, rid, direction)
+    return dict(entry, door_name=name) if name else entry
+
+
+def door_label(entry):
+    name = str(entry.get("door_name", ""))
+    return SECRET_MARK + name if name and secret_door(entry) else name
+
+
 def shifting_exit(entry):
     flags = entry.get("flags", ())
     return "RANDOM" in flags or "SPECIAL" in flags
