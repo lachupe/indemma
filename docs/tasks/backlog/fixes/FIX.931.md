@@ -1,13 +1,15 @@
 ---
 id: "FIX.931"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "ac450dc2068f 2026-12-06"
+stage: "shots"
 branch: "wide12/caves-wayfloor"
+stage_note: "landed 2026-12-06; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.931 — A way's arrow stands under a cave shell's top (the closed shell raised it over 6 arrows)
@@ -84,3 +86,22 @@ not the estimated 28; ceiling lowered 92 -> 44 (tests/way_plate_ratchet.json). S
   either the shell spot lies under the cap, or the hollow is cut short of it.
 
 Next action: slice 5 (A, C and D: the hollow reaches every way's arrow, one rule beside arrow_boxes()), then slice 6 (B).
+
+### Slice 6 (2026-12-05, Blue Mountains, after wide16bake)
+
+The census over the landed world (046365b4b): arrow_buried 44 rooms. Slice 5 cleared 108048, 111525, 116782, 12033, 19821 (one end)
+and 7314; five ways up read newly buried (115697, 116042, 123187, 16441, 17668), all under the rock's rim. Three causes, one fact:
+the rim and top over an arrow were cut for ways down only (`arrow_boxes()`), beside a second list for the hollow (`arrow_reach()`);
+the shell's way list (way_records.shell_spots()) held ways up and the ways its rock's rule placed, not the ways down `linked` or
+`default` placed (24 of the 44, all 11 under a raised floor); and a hidden way's arrow was left in rock for a patch that only level
+exits have (secrets.py; 10333, 111037, 60828, 118674, 115995).
+Change: shell_spots() holds every way up or down of a shell room (`seat_only`: not cut; `linked` also by placed_by "linked", so
+seat_ups() moves it with its way up as set_shell() moves its record); one ways.arrow_boxes(place, storey) for every way, hidden too,
+read by the hollow alone at ARROW_HOLLOW 2.0; the cut of the rim and top over a way down's arrow (ARROW_PARTS, ARROW_CLEAR) and
+arrow_reach() deleted; facts row shell.way_clear forbids them. Measured by dry runs of the shell step over the 32 affected caves
+(<storage>/caves/arrows16), against main's shell census on those caves (rim_step 155, open_edge 50, stray_shard 55):
+a cut of the rim over every arrow gave arrow_buried 0 but rim_step 184 and open_edge 53 (notches); the hollow alone at 1.0 left 20
+buried; the hollow alone at 2.0 gives 0 buried, rim_step 146, open_edge 50, stray_shard 54. piece_into_neighbour's ceiling lowered
+to 3.
+
+Next action: after the bake, the census over the whole world; arrow_buried to 0 and into the ratchet's `fail` list.

@@ -1212,7 +1212,7 @@
   },
   {
    "id": "face.wall",
-   "sees": "what stands on each face of a way beside its window (a kit wall, a course of a kind, a model's doorway, the land, or nothing), the window's depth in it, and the one face a leaf hangs on (its seat: a model's face, the one face that closes, the door's word, face a)",
+   "sees": "what stands on each face of a way beside its window (a kit wall, a course of a kind, a model's doorway, the land, or nothing), the window's depth in it, and the one face a leaf hangs on (its seat: a model's face, the face of an in-place miniature's room, the one face that closes, the door's word, face a)",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces.py:face_walls",
    "record": "data/world/ways.json.gz#sides (faces.*.wall, faces.*.window.depth, leaf.hinge; written by bake/way_records.py:set_walls, after the side stage)",
@@ -4033,20 +4033,54 @@
   },
   {
    "id": "start.batch_through",
-   "sees": "when a warm-up batch's pipelines are through and the next batch may go: every worker thread broken off once since the marker on a start proven warm, no long run for CLEAR_MS on a cold one",
+   "sees": "when the pipelines asked for are through: the warm-up's next batch may go, a figure stage may show its new figure; every worker thread broken off once since the marker where the caches are proven warm (or, for a figure, nothing new was asked), no long run for CLEAR_MS otherwise, a timed settle where the threads' clocks cannot be read",
    "stage": "game runtime",
-   "owner": "src/runtime/render/shader_warmup.gd:_compiles_through",
+   "owner": "src/runtime/render/compile_wait.gd:through",
    "record": "the warm-up summary's pace (batches, bound, marker, quiet, paused)",
    "readers": [
+    "src/runtime/render/figure_stage.gd",
     "src/runtime/render/shader_warmup.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/shader_warmup_smoke.gd"
+    "tests/shader_warmup_smoke.gd",
+    "tests/figure_stage_smoke.gd"
    ],
    "drawn_check": "tests/shader_warmup_smoke.gd (WorkerClock.through(): an idle pool is through within looks; a held worker keeps it false; true once the run ends)",
-   "ticket": "FIX.821",
+   "ticket": "FIX.821; PERF.52 (moved out of ShaderWarmup into CompileWait, the one owner both wait on)",
+   "state": "settled"
+  },
+  {
+   "id": "figure.stage",
+   "sees": "the stage a figure preview draws on (the profile editor's body, the equipment doll's figure): a world of its own, its light and ambient, no multisampling (the warm-up's sample count), and when a newly chosen figure is shown: once its pipelines are through, the figure before it staying until then (PERF.52)",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/figure_stage.gd:present",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/equipment_doll.gd",
+    "src/runtime/hud/profile_screen.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "own_world_3d\\s*=\\s*true|msaa_3d\\s*=\\s*Viewport\\.MSAA_(2X|4X|8X)",
+     "paths": [
+      "src/runtime/hud/*.gd",
+      "src/runtime/bodies/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.52: the profile editor's and the equipment doll's own SubViewport setups (MSAA 4x, a pipeline key no warm-up draw covers) deleted for FigureStage"
+    }
+   ],
+   "guards": [
+    "tests/figure_stage_smoke.gd",
+    "tests/inventory_smoke.gd",
+    "tests/profiles_smoke.gd"
+   ],
+   "drawn_check": "tests/figure_stage_smoke.gd (both previews stand on a FigureStage with no MSAA; a presented figure stays hidden while its pipelines compile and the one shown stays until it is through; every player body ProfileRaces lists draws only kinds in the warm-up's held set) and tools/figure_preview_probe.gd (pipelines and the longest frame per body in the editor's own preview, cold and warmed)",
+   "ticket": "PERF.52",
    "state": "settled"
   },
   {
@@ -4547,7 +4581,7 @@
   },
   {
    "id": "house.model_stands",
-   "sees": "whether a building model (DoorLook.building_model(): a hand's house_model, a building in place, a hut) stands over a room at all: only where the run time stands a lid over it (FIX.934 slice 1c; the bake gave the ways of a ruined cottage, 2227, and an open camp, 15690, to models the game never stood; the user: \"I esp. did not like the conclusion, that we do the same things at multiple plaes and only fix one when something breaks\")",
+   "sees": "whether a building model (DoorLook.building_model(): a hand's house_model, a building in place, a hut) stands over a room at all: only where the run time stands a lid over it, or over a ruin (MapBuildings.ruined()) one of whose rooms has a chosen model (MapBuildings.chosen(): a hand's house_model, a building in place or a hut, the one reading of those lines; DoorLook.building_model() resolves its file), which stands as the building in place of a lid (the user, 2026-12-05: \"ruin models - i guess let ruins stand chosen models\", FIX.934 slice 4) (FIX.934 slice 1c; the bake gave the ways of a ruined cottage, 2227, and an open camp, 15690, to models the game never stood; the user: \"I esp. did not like the conclusion, that we do the same things at multiple plaes and only fix one when something breaks\")",
    "stage": "shared rule (the edge step and the window read it alike)",
    "owner": "src/shared/map/map_buildings.gd:stands",
    "record": "data/world/edges.json.gz#models (EdgeTable.building_models(): every room of every house record, DoorLook.room_house() where MapBuildings.stands(): key_of()'s building, or a legend's home's house, fact house.front; FIX.934 slice 3: no room asks its own model; EdgeWays.house_stands() asks the same for a legend home's house and a read arch before a house), read by the side stage (bake/side_small.py model_rooms(), bake/model_doors.py Faces) and bake/house_pads.py",
@@ -4966,6 +5000,41 @@
    "state": "open"
   },
   {
+   "id": "shell.way_clear",
+   "sees": "which ways of a cave's rooms the shell keeps its rock off and how: every way up or down of a shell room (the ways its rock's rule placed and every other, hidden too, linked ones under the way up they are seen from), its footprint, and the hollow reaching its arrow far enough that neither the rock nor its rim stands over it",
+   "stage": "3 bake Python",
+   "owner": "bake/way_records.py:shell_spots",
+   "record": "the way records' `shell_cut` and seated `at`; the shell's tiles",
+   "readers": [
+    "bake/cave_shell/rooms.py",
+    "bake/cave_shell/ways.py",
+    "bake/cave_shell/field.py",
+    "bake/cave_shell/mesh.py",
+    "bake/cave_shell/step.py",
+    "tools/vertical_ways_census.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\barrow_reach\\b|\\bARROW_PARTS\\b|\\bARROW_CLEAR\\b",
+     "paths": [
+      "bake/*.py",
+      "bake/*/*.py",
+      "tools/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.931 slice 6 (a way's arrow had two lists: the hollow's, and a cut of the rim and top over ways down the shell cut, which left notches; ways up and the ways other rules placed kept the rim over their arrow)"
+    }
+   ],
+   "guards": [
+    "tests/test_cave_shell_ways.py"
+   ],
+   "drawn_check": "tools/vertical_ways_census.py arrow_buried over the baked world (tests/way_plate_ratchet.json): no way's arrow under the shell's ground, rim or cap",
+   "ticket": "FIX.931 slice 6",
+   "state": "settled"
+  },
+  {
    "id": "sight.deck_over_body",
    "sees": "what stands over the body's room and is seen through while the body is there: the bridge over the river it runs under or a deck in its cell well over its floor (LayoutLand.deck_over()), and every room of a storey drawn over the body's (MapWindow.shown_storey(), read only) whose rectangle shares area with the body's room: the deck over the Greyflood (11530 over 11595, Under the Bridge), drawn from the water with the town over both banks (FIX.908 R6); seen through at DECK_OPACITY, solid again once the body leaves",
    "stage": "game runtime",
@@ -5004,6 +5073,47 @@
    "drawn_check": "tools/plate_cut_check.gd --frames-only (a frame's footprint cells that rooms of the footprint stand in: no point cut by InstanceSurround.footprint_cut() and under no plate; 13 cells before FIX.893, 0 after); --world-only for the world's land, red until its cut reads plate_rects() (Caves, round 6), so out of the gate's tiers until then",
    "ticket": "FIX.893 (frames: InstanceSurround.footprint_cut() reads it; the world's land: Caves, round 6: show_owned()'s world_owned and the mask (mark_rect()/GroundRaster.mark_in()) cut a plated storey-0 room by GroundHeight.plate_rects(), not its whole cell)",
    "state": "open"
+  },
+  {
+   "id": "launcher.fresh_start",
+   "sees": "what a first start depends on and what the launcher's \"Reset to a fresh start…\" (and --wipe-settings / --wipe-game) deletes: the shared user folder's contents (its packs/ only with the game), the pre-rename folder, the launcher's settings; with the game, the release's files but the launcher's program, its manifest, .previous/ and .update/ (not the lock)",
+   "stage": "launcher",
+   "owner": "src/runtime/launcher/launcher_wipe.gd:targets",
+   "record": "",
+   "readers": [
+    "src/runtime/launcher/launcher_window.gd:ask_reset",
+    "src/runtime/launcher/launcher_window.gd:wipe_from_command_line"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/launcher_wipe_smoke.gd",
+    "tests/test_launcher_export.py"
+   ],
+   "drawn_check": "tests/launcher_wipe_smoke.gd (a fake install and user folder: settings, caches, hidden files and links gone; the downloaded packs kept; with the game, the packs gone and the launcher's program kept; nothing outside the folders touched, links not followed; a running game refuses)",
+   "ticket": "FEAT.510",
+   "state": "settled"
+  },
+  {
+   "id": "start.logo_screen",
+   "sees": "the logo screen's look (ADR 0209 decision 1): INDEMMA in Cinzel Decorative, the tengwar under it and smaller, the one Quenya line in italic Cormorant Garamond, the short start-up bar, on the warm vignette; the launcher's window backdrop and the boot splash's picture",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/logo_screen.gd",
+   "record": "assets/boot/splash.png and assets/brand/indemma-tengwar.png (drawn by tools/make_boot_splash.py from the owner's constants)",
+   "readers": [
+    "src/runtime/launcher/launcher_window.gd",
+    "tools/make_boot_splash.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/logo_screen_smoke.gd",
+    "tests/test_logo_screen.py",
+    "tests/test_launcher_export.py"
+   ],
+   "drawn_check": "tests/logo_screen_smoke.gd (laid out at a full screen and in the launcher's window: INDEMMA, the tengwar, the Quenya line and the bar each drawn, centred, in order, inside the logo's area, no MUME line; the launcher's status under it and its bar the logo's)",
+   "ticket": "FEAT.441",
+   "state": "settled"
   },
   {
    "id": "figure.skin_ties",

@@ -148,8 +148,7 @@ var for_character: String = ""
 ## for by another window (Play offline's New profile…), which comes back.
 var back_cancels: bool = false
 var preview := TextureRect.new()
-var preview_viewport := SubViewport.new()
-var preview_camera := Camera3D.new()
+var preview_viewport := FigureStage.new()
 var preview_body: EntityView
 ## The pose buttons under the preview (POSES), and the pose shown now.
 var pose_row := HFlowContainer.new()
@@ -391,49 +390,26 @@ func add_field(grid: GridContainer, text: String, control: Control, tall: bool =
 		HudStyle.keep_keys_away(dropdown)
 	grid.add_child(control)
 
-## The small stage the chosen body stands on: a world of its own, so that nothing of the map is
-## drawn into it and it costs one small figure, lit from the front.
 func build_preview() -> void:
 	preview.name = "Preview"
 	preview.custom_minimum_size = Vector2(PREVIEW_SIZE)
 	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	preview.stretch_mode = TextureRect.STRETCH_SCALE
 	preview.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	# A drag across the stage turns the figure.
 	preview.mouse_filter = Control.MOUSE_FILTER_STOP
 	preview.mouse_default_cursor_shape = Control.CURSOR_DRAG
 	preview.gui_input.connect(preview_input)
-	# A SubViewportContainer resizes its viewport to the control's display size. Display its
-	# texture directly instead, keeping this stage supersampled even at a low world render scale.
 	preview_viewport.size = Vector2i(Vector2(PREVIEW_SIZE) * RENDER_SCALE_LARGE)
-	preview_viewport.scaling_3d_scale = 1.0
-	preview_viewport.msaa_3d = Viewport.MSAA_4X
-	preview_viewport.own_world_3d = true
-	preview_viewport.transparent_bg = true
-	preview_viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
+	preview_viewport.lit(Vector3(-0.6, 0.5, 0.0), 1.3, Color(0.72, 0.74, 0.78), 0.45)
+	preview_viewport.camera.fov = 35.0
+	preview_viewport.presented.connect(frame_preview)
 	preview.add_child(preview_viewport)
 	preview.texture = preview_viewport.get_texture()
 	preview.resized.connect(resize_preview)
-	preview_camera.fov = 35.0
-	preview_viewport.add_child(preview_camera)
-	var light := DirectionalLight3D.new()
-	light.rotation = Vector3(-0.6, 0.5, 0.0)
-	light.light_energy = 1.3
-	preview_viewport.add_child(light)
-	var environment := Environment.new()
-	environment.background_mode = Environment.BG_CLEAR_COLOR
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.72, 0.74, 0.78)
-	# Less uniform fill leaves the armour and facial shape readable under the key light.
-	environment.ambient_light_energy = 0.45
-	var world := WorldEnvironment.new()
-	world.environment = environment
-	preview_viewport.add_child(world)
 	pose_row.name = "Poses"
 	pose_row.add_theme_constant_override("h_separation", 4)
 	pose_row.add_theme_constant_override("v_separation", 4)
 	pose_row.alignment = FlowContainer.ALIGNMENT_CENTER
-	# FIX.776 P4: the poses are toggles in one group, the one shown pressed (show_pose(), the cycle too).
 	var poses_group := ButtonGroup.new()
 	for word: String in POSES:
 		var button := Button.new()
@@ -1042,23 +1018,26 @@ func seed_class_files(profile: Dictionary, groups: PackedStringArray) -> void:
 # -- The preview ----------------------------------------------------------------------------
 
 func update_preview() -> void:
-	clear_preview()
+	_cycle.stop()
 	var path: String = chosen_body()
 	if path.is_empty() or not visible:
+		clear_preview()
 		return
 	var height: float = races.height(current(race, race_ids))
 	preview_body = EntityView.new()
 	preview_body.high_quality_preview = true
-	preview_viewport.add_child(preview_body)
+	preview_viewport.present(preview_body)
 	preview_body.configure_creature({"model": path, "height": height, "tint": ring_tint}, "")
 	preview_body.rotation.y = preview_turn
 	show_pose(preview_pose)
 	if _cycle.is_inside_tree():
 		_cycle.start()
-	# Framed to the figure's own height, so that a hobbit and a troll both fill the stage.
-	var distance: float = height * 2.1
-	preview_camera.position = Vector3(0.0, height * 0.52, distance)
-	preview_camera.look_at(Vector3(0.0, height * 0.48, 0.0))
+
+func frame_preview(figure: Node3D) -> void:
+	var height: float = (figure as EntityView).figure_height()
+	preview_viewport.camera.position = Vector3(0.0, height * 0.52, height * 2.1)
+	preview_viewport.camera.look_at(Vector3(0.0, height * 0.48, 0.0))
+	figure.rotation.y = preview_turn
 
 ## Shows one of POSES on the preview figure: standing, walking in place, sitting, resting, on guard, a blow, a spell
 ## held and let go. A figure whose body has no clip for it keeps what it shows.
@@ -1116,15 +1095,15 @@ func preview_input(event: InputEvent) -> void:
 		return
 	touch()
 	preview_turn = wrapf(preview_turn + drag.relative.x * DRAG_TURN, -PI, PI)
-	if preview_body != null:
-		preview_body.rotation.y = preview_turn
+	for figure: Variant in [preview_viewport.shown, preview_body]:
+		if is_instance_valid(figure):
+			(figure as Node3D).rotation.y = preview_turn
 	accept_event()
 
 func clear_preview() -> void:
 	_cycle.stop()
-	if preview_body != null:
-		preview_body.queue_free()
-		preview_body = null
+	preview_viewport.clear()
+	preview_body = null
 
 # -- Keys -----------------------------------------------------------------------------------
 

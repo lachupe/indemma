@@ -1,11 +1,15 @@
 ---
 id: "FEAT.441"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+landed: "a27833ebd048 2026-12-05"
+stage: "shots"
+branch: "feat/logo-screen"
+stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.441 — Indemma: the player-facing places that still say mume3d (window title, launcher, releases, about) (ADR 0192)
@@ -89,6 +93,17 @@ Validation: the grep above; quick gate on this branch
 Next action: none; a look at the launcher and game window titles comes with the first release build (FEAT.418)
 Blockers / unverified: none for players: no release under the old names was ever installed, so no install has
 mume3d.* files for the launcher to replace
+
+Slice 2 (feat/logo-screen, 2026-12-05; ADR 0209 decision 1, slice 1): the user on v0.0.1, 2026-12-05: "Why is the
+  launch sreen still stating 3d window to mume, no quenya logo?" The logo screen, src/runtime/core/logo_screen.gd (+
+  .tscn): INDEMMA in Cinzel Decorative, the tengwar (assets/brand/indemma-tengwar.png, docs/brand's tinted) under it
+  and smaller, the Quenya line in italic Cormorant Garamond, a short bar, on the warm vignette (the approved draft
+  <storage>/guide-draft/render/00-logo-screen.png). Fonts from google/fonts (OFL, fetched 2026-12-05) in assets/fonts
+  with their OFL text; provenance rows; CREDITS.md now ships the OFL texts (credits.py license_file). The launcher's
+  window stands on it (FEAT.424). tools/make_boot_splash.py draws assets/boot/splash.png from the screen's own
+  constants; boot_splash/bg_color is the vignette's edge. The web export's description now gives the Quenya line.
+  Facts row start.logo_screen. Not in this slice: the game showing the logo screen after the splash, Play waiting,
+  the guide (decisions 2-4). Pictures: <storage>/logo-screen/.
 
 ## Unstaged 2026-12-02 (FIX.791)
 

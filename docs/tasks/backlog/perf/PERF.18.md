@@ -60,3 +60,15 @@ warm caches: worst 1.0 s. docs/perf/godot-features-study-2026-11-27.md section 3
 
 Part of PERF.50 (one frame budget, a long-frame breaker, a ratchet); the C++ client engine is on hold, so this is the route. Priority raised to P1. 
 The user, 2026-12-04 ~19:50: "About the C++ engine, lets no push this right now. Points: * transcript stays an issue * keybinds are ugly * networking is in c++ already, client directly should not have any issues, i guess? * engine in C++ will requre a rewrite in case we manage to go web, right? webassembly wont work, right? So, we got to focus on frame time, async processing and similar things. Frame time may be high, but blocked frame time must be below 15ms or so. If we will not manage to get that - then we need C++ engine etc. Write everything down in tickets (update PERF tickets), align with laptop and second agent on arch. Push for stabilization, but we shall place this topic higher on priority list." Earlier: "Player keypresses MUST be processed instantly."
+
+### 2026-12-05: the profile editor's figures (PERF.52)
+
+The figure previews draw at MSAA 4x in their own worlds, a sample count the warm-up's view never draws at, so warmed
+kinds compile again there (18 pipelines over 59 bodies against 8 without MSAA, worst frame 59 ms against 35 ms); cold,
+the first body's frame is about a second. Numbers and the proposed fix: PERF.52, "Later findings (2026-12-05)".
+
+### Slice 2026-12-05 (perf/warm-figures-1205, PERF.52)
+
+The figure previews' share: FigureStage (no MSAA, a figure shown once its pipelines are through) and CompileWait (the
+warm-up's "compiled" rule, one owner) landed with PERF.52; Medieval_Woman's kind added to the held set; a check that
+every player body's kinds are held. The tour's "no pipeline after the start" is not measured here: PERF.18 stays open.
