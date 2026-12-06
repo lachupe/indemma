@@ -46,6 +46,9 @@ the load test tour (PERF yardstick, PERF.1) before and after, on the ThinkPad an
   measurement shows every front end under 5 ms; no material RID before the proof.
 - Fable, same file: at least 10 of the cold tour's 15 blocking pipelines (Bree's last bridge) are not census misses;
   they are named first (the tour's RISE lines: which counter rose and the pieces that entered the tree just before).
+- The implementer's correction to Q1, accepted by the coordinator 2026-12-06: the room source builds each room through
+  MapWindow.make_room(), not MapRoomView.build_map_room() alone; make_room() also lays the props, gem, bridge ends,
+  lava and ice coat, so only it is "exactly what play draws", Fable's own reason for the source.
 - Measuring tools for that window: tools/perf_tour.gd prints a RISE line for each frame whose mesh, surface or draw
   counter rose; tools/kick_cost_probe.gd measures, cold and one shader a frame, the main thread's cost of making the
   held set's materials and of WarmMaterials.all() (`perf` is not on the test machine); tools/room_census_sample.gd
