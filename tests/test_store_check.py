@@ -394,14 +394,13 @@ class StoreRepo(unittest.TestCase):
 
     def test_a_verify_that_failed_after_the_manifest_is_refused(self):
         """FIX.686: release step 9 writes the manifest before step 10 verifies; a run that failed or stopped in verify left a
-        coherent, input-fresh world with no stamp of its manifest: world-pending refuses it and says to rerun the verify."""
+        coherent, input-fresh world with no stamp of its manifest: world-pending refuses it and says to bake it again."""
         self.pushed_then(b'GRID-TWO')
         os.remove(os.path.join(self.a.root, 'data/world', store_check.VERIFIED))
         code, line = self.a.call(store_check.world_pending)[0]
         self.assertEqual(code, 4, line)
         self.assertIn('not verified', line)
-        self.assertIn('--from=10', line)
-        self.assertIn('without --resume', line)
+        self.assertIn('land.sh --bake', line)
 
     def test_a_stamp_of_this_manifest_is_accepted(self):
         """FIX.686: verify passed on this manifest (its stamp): the world is pending publication."""
