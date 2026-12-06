@@ -184,8 +184,6 @@ KNOWN_MAP_HASH_DATA = {
     "data/overlays/readings_light.json",
     "data/overlays/readings_materials.json",
     "data/world/pandora_match.json",
-    "data/world/readings/index.json",
-    "data/world/readings/sides/index.json",
     "data/world/relief.json",
     "data/world/terrain_facts.json",
     "data/world/world.json",

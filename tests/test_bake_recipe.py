@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -43,56 +44,149 @@ class ReleaseDryRun(unittest.TestCase):
         cls.steps, cls.every = dry_run()
 
     def paths(self):
-        work = [word for word in self.steps[4] if word.startswith("--facts=")][0].split("=", 1)[1].rsplit("/", 1)[0]
-        return work, os.path.join(work, "settle_input.json"), os.path.join(work, "census_storyoff.json")
+        inputs = [word for word in self.steps[4] if word.startswith("--facts=")][0].split("=", 1)[1].rsplit("/", 1)[0]
+        return os.path.dirname(inputs), inputs
+
+    def recipe_of(self, tier, out, **more):
+        work, inputs = self.paths()
+        return recipe.command(tier, MAP, out, arda=store_paths.arda(), settle=inputs + "/settle_input.json", census=inputs + "/census_storyoff.json",
+                              edges=inputs + "/edges.json.gz", readings=inputs + "/reading_facts.json", resume=work + "/surface",
+                              desolation=os.path.realpath(os.path.join(ROOT, "data", "world")), people=recipe.people_file(inputs),
+                              front_stairs=recipe.front_stairs_file(inputs), **more)
 
     def test_stage_one_and_two_are_the_recipes(self):
-        work, settle, census = self.paths()
-        arda = store_paths.arda()
-        one = recipe.command("release-land", MAP, work + "/land", arda=arda, settle=settle, census=census, edges=work + "/edges.json.gz", resume=work + "/surface",
-                             world=os.path.realpath(os.path.join(ROOT, "data", "world")),
-                             people=recipe.people_file(work), front_stairs=recipe.front_stairs_file(work))
-        self.assertEqual(after(self.steps[5], "python3"), one)
-        # data/world keeps its release (FEAT.163): stage 2 keeps its snapshots too, both stages' runs in the keep folder
-        two = recipe.command("release-world", MAP, "", arda=arda, settle=settle, census=census, edges=work + "/edges.json.gz", resume=work + "/surface",
-                             ledges=work + "/ledges.json", snapshot_run=work + "/runs/<stage 1's run>", snapshots=True,
-                             ways=work + "/ways.json.gz", people=recipe.people_file(work),
-                             front_stairs=recipe.front_stairs_file(work), edge_land=work + "/edges_land.json.gz")
+        work, inputs = self.paths()
+        self.assertEqual(after(self.steps[5], "python3"), self.recipe_of("release-land", work + "/land"))
+        two = self.recipe_of("release-world", work + "/world", ledges=inputs + "/ledges.json", snapshot_run=work + "/runs/<stage 1's run>",
+                             ways=inputs + "/ways.json.gz", edge_land=inputs + "/edges_land.json.gz")
         self.assertEqual(after(self.steps[7], "python3"), two)
         self.assertEqual(self.steps[7][:2], ["env", "MUME_BAKE_RUNS=" + work + "/runs"])
 
     def test_both_stages_plan_on_one_desolation_record(self):
-        """Stage 2 reads stage 1's surface back (--surface-resume) only where both planned the same ridges, and the coarse bodies' ridges follow
-        the desolation record of a folder: stage 1 names the folder stage 2 bakes into (the release's stage 2 solved the surface again, every time,
-        while stage 1 read no record and stage 2 the release's)."""
-        def named(words, flag, default):
-            return os.path.realpath(words[words.index(flag) + 1]) if flag in words else default
+        def named(words):
+            return os.path.realpath(words[words.index("--desolation-of") + 1])
+        self.assertEqual(named(self.steps[5]), named(self.steps[7]))
+
+    def test_release_writes_only_its_folder(self):
+        work, _inputs = self.paths()
         world = os.path.realpath(os.path.join(ROOT, "data", "world"))
-        two_out = named(self.steps[7], "--out", world)                 # world_bake.py's default --out is data/world
-        self.assertEqual(named(self.steps[5], "--desolation-of", named(self.steps[5], "--out", world)), named(self.steps[7], "--desolation-of", two_out))
+        place = max(self.every)
+        for number, commands in self.every.items():
+            for words in commands:
+                if words[:3] == ["python3", "-m", "bake.place"]:
+                    place = number
+                    self.assertEqual(words[3], work + "/world")
+                    self.assertEqual(os.path.realpath(os.path.join(ROOT, words[4])), world)
+        for number, commands in self.every.items():
+            if number >= place:
+                continue
+            for words in commands:
+                for at, word in enumerate(words):
+                    value = word.split("=", 1)[1] if "=" in word else word
+                    if at and words[at - 1] == "--desolation-of":
+                        continue
+                    path = os.path.realpath(os.path.join(ROOT, value)) if "/" in value else ""
+                    self.assertFalse(path == world or path.startswith(world + os.sep), (number, words))
+        writers = {"tools/world_bake.py": "--out", "tools/transform_facts.py": "--out=", "tools/found.gd": "MUME_WORLD_FINE="}
+        for number, commands in self.every.items():
+            for words in commands:
+                for script, flag in writers.items():
+                    if script not in words or "--verify" in words:
+                        continue
+                    named = [words[at + 1] for at, w in enumerate(words) if w == flag] if not flag.endswith("=") else \
+                        [w.split("=", 1)[1] for w in words if w.startswith(flag)]
+                    if script == "tools/found.gd" and "land" not in words:
+                        continue
+                    self.assertTrue(named and named[0].startswith(work + "/"), (number, words))
 
     def test_the_inputs_are_the_recipes(self):
-        work, _, _ = self.paths()
-        made = recipe.inputs(MAP, work)
+        work, inputs = self.paths()
+        made = recipe.inputs(MAP, inputs, inputs + "/reading_facts.json")
         self.assertEqual(len(made), 4)
         for number, (_, argv) in zip((2, 2, 3, 4), made):
-            # (under the store, on by default, release.sh adds --no-ingest: the driver's `begin` ingested the inputs once)
             self.assertIn(argv, [[w for w in after(words, argv[0]) if w != "--no-ingest"] for words in self.every[number] if argv[0] in words])
-        # O1 (Fable's order): the people of every room are written before any Godot step, into the scratch folder the bake reads them from
         self.assertEqual(made[1][1][:3], ["python3", "-m", "bake.transform_people"])
-        self.assertEqual(made[0][1][:2], ["python3", "tools/transform_facts.py"], "the reading facts on the piece store (ADR 0256)")
-        self.assertIn("--out=%s" % recipe.people_file(work), made[1][1])
-        # O1 slice 2: both Godot steps read that record (PlacePeople's --people), never the committed copy or a culture of their own
-        self.assertIn("--people=%s" % recipe.people_file(work), made[2][1])
-        self.assertIn("--people=%s" % recipe.people_file(work), made[3][1])
+        self.assertEqual(made[0][1][:2], ["python3", "tools/transform_facts.py"])
+        self.assertIn("--out=%s" % recipe.people_file(inputs), made[1][1])
+        self.assertIn("--people=%s" % recipe.people_file(inputs), made[2][1])
+        self.assertIn("--people=%s" % recipe.people_file(inputs), made[3][1])
         godot = made[3][1]
-        self.assertTrue(all(word in godot for word in ("tools/found.gd", "bake-input", "--facts=%s/settle_input.json" % work, "--census=%s/census_storyoff.json" % work)))
+        self.assertTrue(all(word in godot for word in ("tools/found.gd", "bake-input", "--facts=%s/settle_input.json" % inputs, "--census=%s/census_storyoff.json" % inputs)))
         self.assertEqual(self.steps[6], ["python3", "-m", "bake.transform_edge_land", "--map=" + MAP, "--land=" + work + "/land",
-                                         "--out=" + work + "/edges_land.json.gz"])
+                                         "--out=" + inputs + "/edges_land.json.gz"])
         self.assertNotIn("env", godot)
         runs = [after(words, "env") for words in self.every[6] if "env" in words]
-        self.assertEqual(runs, [recipe.ways(MAP, work + "/land", work + "/.ways.json.gz", work + "/shell_rooms.json", work + "/edges_land.json.gz",
-                                            recipe.people_file(work), work + "/ledges.json")])
+        self.assertEqual(runs, [recipe.ways(MAP, work + "/land", inputs + "/.ways.json.gz", inputs + "/shell_rooms.json", inputs + "/edges_land.json.gz",
+                                            recipe.people_file(inputs), inputs + "/ledges.json")])
+
+
+class ReleaseScratchAndLogs(unittest.TestCase):
+    """release.sh --run in a stub project whose recipe has two input steps, the second failing: a dead run's scratch folder goes
+    before the run starts, and every step's log is kept under <storage>/bake-logs by the run's stamp, the newest five folders."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = tmp.name
+        self.project = os.path.join(self.tmp, "project")
+        self.scratch = os.path.join(self.tmp, "scratch")
+        self.storage = os.path.join(self.tmp, "storage")
+        files = {
+            "bake/release.sh": Path(ROOT, "bake/release.sh").read_text(),
+            "map.conf": "MUME_MAP=data/map\n",
+            "data/map/map.txt": "",
+            "tools/machine.sh": "NICE=0\n",
+            "tools/godot_slot.sh": "#!/usr/bin/env bash\nexit 1\n",
+            "tools/store_paths.py": "import sys\nprint(%r if sys.argv[1] == 'storage' else '/nowhere')\n" % self.storage,
+            "bake/__init__.py": "",
+            "bake/bake_store_driver.py": "",
+            "bake/recipe.py": "print('reading facts\\techo facts')\nprint('people\\techo people')\nprint('census\\tfalse')\n",
+        }
+        for name, text in files.items():
+            path = os.path.join(self.project, name)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w") as handle:
+                handle.write(text)
+        os.chmod(os.path.join(self.project, "tools/godot_slot.sh"), 0o755)
+        os.makedirs(self.scratch)
+
+    def release(self):
+        env = {**os.environ, "SCRATCH": self.scratch, "BAKE_LOCK": os.path.join(self.tmp, "bake.lock")}
+        env.pop("BAKE_LOCK_HELD", None)
+        env.pop("LANDING_QUEUE_HELD", None)
+        return subprocess.run(["bash", os.path.join(self.project, "bake/release.sh"), "--run", "--no-found", "--no-push"],
+                              capture_output=True, text=True, env=env, timeout=60)
+
+    def test_a_dead_runs_scratch_is_removed_and_none_is_left(self):
+        dead = os.path.join(self.scratch, "release-bake.dead01")
+        os.makedirs(os.path.join(dead, "runs"))
+        done = self.release()
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertEqual([n for n in os.listdir(self.scratch) if n.startswith("release-bake.")], [])
+
+    def test_every_steps_log_is_kept_after_a_failed_step(self):
+        done = self.release()
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        logs = os.path.join(self.storage, "bake-logs")
+        kept = os.listdir(logs)
+        self.assertEqual(len(kept), 1)
+        self.assertTrue(kept[0].endswith("-world"), kept)
+        self.assertEqual(sorted(os.listdir(os.path.join(logs, kept[0]))), ["step2.log", "step2p.log", "step3.log"])
+        with open(os.path.join(logs, kept[0], "step2.log")) as handle:
+            self.assertIn("facts", handle.read())
+        self.assertIn(os.path.join(logs, kept[0]), done.stderr)
+
+    def test_the_newest_five_log_folders_stay(self):
+        logs = os.path.join(self.storage, "bake-logs")
+        for day in range(1, 7):
+            old = os.path.join(logs, "2026010%d-000000-world" % day)
+            os.makedirs(old)
+            os.utime(old, (day * 1000, day * 1000))
+        self.release()
+        kept = sorted(os.listdir(logs))
+        self.assertEqual(len(kept), 5)
+        self.assertNotIn("20260101-000000-world", kept)
+        self.assertNotIn("20260102-000000-world", kept)
 
 
 class Tiers(unittest.TestCase):

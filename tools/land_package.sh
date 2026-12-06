@@ -5,10 +5,8 @@
 #   tools/land_package.sh NAME [--alone] [--allow-stale-tools] [--changelog-file=FILE] [--spec-order=FILE] [--sides-probe=warn:REASON] BRANCH [BRANCH ...]
 #   tools/land_package.sh --resume NAME [--dry-run] [--sides-probe=warn:REASON] [BRANCH ...]     a failed package continues (FEAT.326): land/NAME, its worktree and
 #                         its bake stay; the listed branches' new commits (the fixes) are merged on top, land.sh merges main if it
-#                         moved, bake/stale.py decides which bake steps that makes stale (none for a test or docs fix), the gate runs
+#                         moved, bake/needs.py decides whether that needs a bake (none for a test or docs fix), the gate runs
 #                         again, then it lands. No land/NAME: exit 5. --dry-run prints the steps and changes nothing.
-#   tools/land_package.sh NAME --bake-from=OUT [--changelog-file=FILE] BRANCH     the topic mode: one branch, alone, landed on the
-#                         preview bake it was checked with (tools/land.sh --bake-from; refused there, exit 5, when OUT cannot stand)
 #
 # In order, all of it under `tools/godot_slot.sh --package=NAME` (packages first: other sessions' jobs wait, trials are refused):
 #   1. the landing worktree (LAND_WORKTREE, default ../indemma-landing beside the shared checkout; made once with
@@ -29,7 +27,7 @@
 #      so the package fails before one (s1126a, 2026-11-26: two such reds came only after a 33-min bake, a resume each);
 #   5c. the band dry run: data/count_bands.json rows the package changed, judged on today's shipped world (a warning, bake/band_dry_run.py);
 #   5b. the props layer is baked here when the world needs no bake but the layer is stale (branches need not carry it);
-#   6. tools/land.sh --session=Coordinator --gate --bake: it decides whether a bake is needed (bake/stale.py), bakes when it
+#   6. tools/land.sh --session=Coordinator --gate --bake: it decides whether a bake is needed (bake/needs.py), bakes when it
 #      is, runs the quick gate once and lands. No full tests: those are the verifier's, when the user asks for it.
 #      A red gate whose new reds belong to some branches (tools/package_culprit.py) drops them; the same package resumes
 #      with the rest, first in the queue (FIX.791 9c).
@@ -54,7 +52,7 @@ resume=0 dry=0
 [[ "${1:-}" != --resume ]] || { resume=1; shift; }
 [[ $# -ge $(( resume ? 1 : 2 )) ]] || { sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'; exit 5; }
 name="$1"; shift
-changelogs=() orders=() alone=0 bake_from="" allow_stale=0 sides_warn=""
+changelogs=() orders=() alone=0 allow_stale=0 sides_warn=""
 branches=()
 for argument in "$@"; do
   case "$argument" in
@@ -67,14 +65,12 @@ for argument in "$@"; do
     # for a red the kept world gives and the bake will not (a new plan or edge format, new rooms, a frame whose land the package brings)
     --sides-probe=warn:?*) sides_warn="${argument#--sides-probe=warn:}" ;;
     --sides-probe=*) echo "land_package.sh: --sides-probe=warn:REASON (the reason is recorded in steps.log)" >&2; exit 5 ;;
-    --bake-from=*) bake_from="$(realpath "${argument#--bake-from=}")" alone=1 ;;
     -*) echo "land_package.sh: unknown argument $argument" >&2; exit 5 ;;
     *) branches+=("$argument") ;;
   esac
 done
 (( ${#branches[@]} || resume )) || { echo "land_package.sh: name at least one branch" >&2; exit 5; }
 (( ! dry || resume )) || { echo "land_package.sh: --dry-run goes with --resume" >&2; exit 5; }
-[[ -z "$bake_from" ]] || (( ! resume )) || { echo "land_package.sh: --resume and --bake-from do not go together (the kept bake is what is reused)" >&2; exit 5; }
 (( ! resume )) || alone=1
 # --resume: the failed package's branch must be there; its worktree is the one that has it checked out, else the landing worktree.
 wt="${LAND_WORKTREE:-$(python3 "$here/tools/store_paths.py" sibling indemma-landing)}"
@@ -96,21 +92,18 @@ if (( dry )); then
   done
   (( ${#branches[@]} )) || echo "  2. no branch listed: only what main brought"
   echo "  2b. after a failure in land, bake or publish: tools/publish_pending.sh (a verified world's store push again; a world whose"
-  echo "      release verify did not pass is verified here when its inputs are unchanged, else land.sh bakes the stale stages and verifies; FIX.852;"
-  echo "      a release that failed part way is continued from its kept stages, bake/stale.py plan: FIX.880)"
+  echo "      release verify did not pass is baked and verified again by land.sh --bake, which replays what did not move)"
   [[ ! -d "$wt" ]] || echo "      data/world now: $(cd "$wt" && python3 tools/store_check.py world-pending 2>&1 | head -n 1)"
   echo "  3. main: $(git -C "$here" rev-list --count "land/$name..origin/main") new commit(s) since land/$name (land.sh merges them)"
   if [[ -d "$wt" ]]; then
-    echo "  4. bake/stale.py on the worktree as it stands (land.sh asks again after the merges): $(cd "$wt" && python3 bake/stale.py 2>&1 | head -n 1)"
+    echo "  4. bake/needs.py on the worktree as it stands (land.sh asks again after the merges): $(cd "$wt" && python3 -m bake.needs 2>&1 | head -n 1)"
   fi
   echo "  5. specs, found and props steps as in a plain run, over what the new commits changed (the whole package when the failed run stopped before its landing step)"
   echo "  5a. preflight after the found step (tools/preflight.sh --dry-run, the specs step 5 applies added):"
   (cd "$here" && tools/preflight.sh --dry-run) | sed -n '2,$p' | sed 's/^preflight: */        /'
-  echo "  6. tools/land.sh --gate --bake: bakes only if stale (release.sh starts at the earliest stale stage), then the gate, then lands"
+  echo "  6. tools/land.sh --gate --bake: bakes only when bake/needs.py says so, then the gate, then lands"
   exit 0
 fi
-[[ -z "$bake_from" || ${#branches[@]} == 1 ]] || { echo "land_package.sh: --bake-from lands one branch (its preview bake is of that branch alone)" >&2; exit 5; }
-[[ -z "$bake_from" || -f "$bake_from/preview.stamp" ]] || { echo "land_package.sh: --bake-from=$bake_from: no preview.stamp there" >&2; exit 5; }
 # Only the designated integrator lands (ROLE in machine.conf, AGENTS.md "Integrate"): exit 5 before any merge, lock or bake.
 source "$here/tools/lib/machine.sh"
 require_integrator land_package.sh
@@ -231,7 +224,7 @@ feed_tied() {   # after LANDED: the tied tickets whose rooms changed go to shots
 # the red test, else those whose own change picks it), THE SAME PACKAGE goes on without them (skill indemma-run-batch step 6:
 # resumed, never a new one): land/NAME is merged again from the main it started on with the rest, the failed phase is set to
 # `merge` and `--resume NAME` goes first in the landing queue, so specs, found, props and the preflight are checked again and
-# bake/stale.py bakes only what is stale (data/world stays). The dropped branches go back to their sessions (the channel line).
+# the release replays what did not move (data/world stays). The dropped branches go back to their sessions (the channel line).
 # On 2026-12-02 one room of one branch stopped six packages in a row. A red no merged branch reaches, one every branch
 # reaches, or a merge of the rest that does not go cleanly fails the package as before, land/NAME as it was.
 drop_red_branches() {
@@ -353,9 +346,6 @@ if [[ -f docs/contracts/facts.json && -f tools/facts.py ]]; then
   python3 tools/facts.py check > "$log_dir/facts-check.log" 2>&1 || fail "tools/facts.py check on the merged branches (facts-check.log)"
 fi
 
-# 2b. FIX.671: a failed run whose release verified but whose store push failed is published before the sync, which would put
-# the store's older world pack under the new world.json (tools/publish_pending.sh). A push that fails again stops here, and so
-# does (FIX.686) a world whose release verify never passed: it is neither published nor landed as a fresh world.
 if (( resume )) && [[ "$last" == land || "$last" == bake || "$last" == publish ]]; then
   phase=publish
   keep_log "$log_dir/publish.log"
@@ -363,13 +353,9 @@ if (( resume )) && [[ "$last" == land || "$last" == bake || "$last" == publish ]
   tools/publish_pending.sh "$name" > "$log_dir/publish.log" 2>&1; published=$?
   case "$published" in
     0) ;;
-    # FIX.686/852: a world no passed release verify stamped neither publishes nor lands as fresh. publish_pending.sh runs the verify
-    # itself when the inputs are unchanged (or leaves a stale world to land.sh's bake); 2 is that verify failing again.
-    2) fail "data/world failed its release verify again: $(tail -n 1 "$log_dir/publish.log" | sed 's/^publish: [^:]*: //') (publish.log); data/world and land/$name are kept" ;;
     3) fail "the store push went out but its record was not committed (publish.log); data/world and land/$name are kept" ;;
     *) fail "the store push of the verified world failed again (publish.log); data/world and land/$name are kept" ;;
   esac
-  # each `publish:` line is a step: a verify run here (FIX.852) shows in the package's step list, not only in publish.log
   while IFS= read -r line; do step "$line"; done < <(grep -E '^publish: ' "$log_dir/publish.log")
 fi
 
@@ -451,7 +437,7 @@ fi
 # props.json.gz conflict kept main's, above) would land a stale layer and fail its gate on tests.test_props_layer_fresh. So
 # branches need not carry props.json.gz at all: the package bakes it.
 phase=props
-if [[ -f bake/stale.py && -f tests/test_props_layer_fresh.py ]] && python3 bake/stale.py > /dev/null 2>&1 \
+if [[ -f bake/needs.py && -f tests/test_props_layer_fresh.py ]] && python3 -m bake.needs > /dev/null 2>&1 \
    && ! python3 -m unittest tests.test_props_layer_fresh > "$log_dir/props-fresh.log" 2>&1; then
   step "props layer stale and no world bake to renew it: tools/props_bake.sh"
   tools/props_bake.sh > "$log_dir/props-bake.log" 2>&1 || fail "props bake (props-bake.log)"
@@ -472,17 +458,15 @@ if (( ! resume )) && [[ -f bake/band_dry_run.py ]] && ! git diff --quiet "$befor
   done < <(grep -E '^warn: ' "$log_dir/bands-dry-run.log")
 fi
 
-# 6. land.sh: the bake when needed, the quick gate, the landing. (--resume: land.sh merges a moved main itself, asks bake/stale.py on
-# the result and bakes only what is stale; with data/world kept, none for a test or docs fix.)
+# 6. land.sh: the bake when needed, the quick gate, the landing. (--resume: land.sh merges a moved main itself, asks bake/needs.py on
+# the result and bakes when it says so; none for a test or docs fix.)
 phase=land
-step "land.sh --gate ${bake_from:+--bake-from=$bake_from }--bake (merged: ${merged[*]}${dropped:+; dropped: ${dropped[*]}})"
+step "land.sh --gate --bake (merged: ${merged[*]}${dropped:+; dropped: ${dropped[*]}})"
 # The CHANGELOG: the one file when nothing was dropped, else the merged branches' own trailers (land.sh's default).
 changelog=""
 if (( ${#changelogs[@]} == 1 && ${#dropped[@]} == 0 )); then changelog="${changelogs[0]}"
 elif (( ${#changelogs[@]} )); then step "CHANGELOG: ${#changelogs[@]} file(s) NOT used (${dropped:+dropped: ${dropped[*]}; }only the merged branches' Changelog: trailers land); check the entry after the landing"; fi
-# --bake-from: the branch's tip is what its preview baked (the package's merge commit is not it); land.sh holds the rest by freshness
 bake=(--bake)
-[[ -z "$bake_from" ]] || bake=("--bake-from=$bake_from" "--bake-from-tip=$(git rev-parse "origin/${merged[0]}")")
 keep_log "$log_dir/land.log"
 tools/land.sh --session="Coordinator" --gate "${bake[@]}" ${changelog:+"--changelog-file=$changelog"} > "$log_dir/land.log" 2>&1
 code=$?

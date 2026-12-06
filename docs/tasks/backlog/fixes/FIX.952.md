@@ -19,7 +19,7 @@ panels, over a grass floor. A gate or door panel is drawn as a closed side where
 room's own wall). Find why a closing piece picks a gate panel (the side kit's choice or the way-side drawer filling a closed
 side with a leaf piece) and remove that path; FIX.793's one owner per stretch of side is the place it belongs.
 
-Fact and owner: to look up first (tools/facts.py who); a new row if none" adds the row>
+Fact and owner: to look up first (tools/facts.py who); a new row if none
 
 ## Acceptance
 

@@ -4,7 +4,7 @@ move script and failed 13 minutes into a bake. Read statically, so no bake runs:
   - in every tools/*.py and bake/*.py, each os.path.join(...) or `/` chain that evaluates (module-level anchors such as HERE, ROOT,
     PROJECT, TOOLS and __file__) to a .py/.sh/.gd path under the project;
   - the repo paths (tools|bake|src|tests/....py|sh|gd) named in the string literals of the bake's runners (world_bake.py, recipe.py,
-    manifest.py, stale.py, planes_faces_stage.py) and in the non-comment lines of the shell scripts that drive the bake;
+    manifest.py, needs.py, planes_faces_stage.py) and in the non-comment lines of the shell scripts that drive the bake;
   - manifest.GODOT_CODE's scripts and manifest.CODE's entry modules."""
 import ast
 import glob
@@ -18,7 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 SCRIPT = (".py", ".sh", ".gd")
 PATH_IN_TEXT = re.compile(r"(?<![\w/.\-])((?:tools|bake|src|tests)/[\w/.\-]*\.(?:py|sh|gd))\b")
-RUNNERS = ("tools/world_bake.py", "bake/recipe.py", "bake/manifest.py", "bake/stale.py", "tools/planes_faces_stage.py", "tools/terrain_facts.py")
+RUNNERS = ("tools/world_bake.py", "bake/recipe.py", "bake/manifest.py", "bake/needs.py", "tools/planes_faces_stage.py", "tools/terrain_facts.py")
 SHELLS = ("bake/release.sh", "bake/baseline.sh", "tools/props_bake.sh", "tools/found_refresh.sh", "tools/height_quick_world.sh")
 NOT_FILES = ("X.py", "NAME.", "X_smoke")   # placeholders in usage lines
 

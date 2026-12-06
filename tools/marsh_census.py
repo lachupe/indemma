@@ -3,7 +3,7 @@
 
     python3 tools/marsh_census.py --world=DIR --planes=KEEP/planes1 [--rooms=ID,ID] [--json=FILE]
 
-The rects come from a kept bake's planes tiles (release-keep/<run>/planes1 or release-keep/trials/<preview>/planes1, the tile
+The rects come from a kept bake's planes tiles (a bake's planes1 folder, the tile
 pickles' game.rooms[rid].rect, the points formula of planes_faces' marsh pass). Counts, per room: own points (labels of its own reach),
 foreign points (another reach's water inside its rect, with that reach's level against the room's), and the design share
 (round(share * points of the rect)). Prints: marsh rooms, dry (0 own points), under a quarter of the design share, rooms and points

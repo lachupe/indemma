@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'tools'))
 sys.path.insert(0, os.path.dirname(HERE))  # the project, for the package bake
 import store_check  # noqa: E402
-from bake import paths as store_paths  # noqa: E402
+from bake import map_seed, paths as store_paths  # noqa: E402
 
 
 def md5(b): return hashlib.md5(b).hexdigest()
@@ -395,14 +395,13 @@ class StoreRepo(unittest.TestCase):
 
     def test_a_verify_that_failed_after_the_manifest_is_refused(self):
         """FIX.686: release step 9 writes the manifest before step 10 verifies; a run that failed or stopped in verify left a
-        coherent, input-fresh world with no stamp of its manifest: world-pending refuses it and says to rerun the verify."""
+        coherent, input-fresh world with no stamp of its manifest: world-pending refuses it and says to bake it again."""
         self.pushed_then(b'GRID-TWO')
         os.remove(os.path.join(self.a.root, 'data/world', store_check.VERIFIED))
         code, line = self.a.call(store_check.world_pending)[0]
         self.assertEqual(code, 4, line)
         self.assertIn('not verified', line)
-        self.assertIn('--from=10', line)
-        self.assertIn('without --resume', line)
+        self.assertIn('land.sh --bake', line)
 
     def test_a_stamp_of_this_manifest_is_accepted(self):
         """FIX.686: verify passed on this manifest (its stamp): the world is pending publication."""
@@ -673,16 +672,12 @@ class Packs(StoreRepo):
         self.assertTrue(os.path.exists(os.path.join(b.repo, 'packs/props/kit/rock_Image_0.png')), 'the library keeps it')
         self.assertEqual(b.read('indemma-store/packs/props/kit/rock.glb'), b'G3' * 100)
 
-    def test_a_world_pushed_before_its_twins_gets_them_on_pull_and_a_release_pull_keeps_them(self):
+    def test_a_pull_writes_no_twin(self):
         self.pushed()
         b = self.other()
-        b.store_set = 'release'
-        for kind in (None, 'release', 'release'):
-            with mock.patch.object(store_check.release_set, 'set_mode'):
-                code, stop, out = b.call(store_check.pull, kind=kind)
-            self.assertEqual((code, stop), (0, ''), out)
-            self.assertTrue(os.path.exists(os.path.join(b.root, 'data/world/world.var')), out)
-            self.assertNotIn('parked', out)
+        code, stop, out = b.call(store_check.pull)
+        self.assertEqual((code, stop), (0, ''), out)
+        self.assertFalse(os.path.exists(os.path.join(b.root, 'data/world/world.var')), 'the bake is the twins\' one writer')
 
     def test_a_push_records_only_the_packs_it_sent(self):
         self.pushed()
@@ -910,7 +905,8 @@ class TheRepositorysRecord(unittest.TestCase):
         if made['grid_sha256'] and not world.get('branch'):
             self.assertTrue(store_check.by_sha(files, 'world/', made['grid_sha256']), 'world.json\'s grid is in the store')
         if made['map_sha256']:
-            self.assertTrue(store_check.by_sha(files, 'maps/', made['map_sha256']), 'world.json\'s map is in the store')
+            self.assertEqual(made['map_sha256'], map_seed.file_digest(os.path.join(os.path.dirname(HERE), 'data', 'map'), 'sha256'),
+                             'world.json\'s map is the repository\'s map seed, data/map')
 
     def test_the_world_entry_and_the_grid_agree(self):
         """data/store.json's world entry against the world branch and world.json's grid: one line naming both where they
@@ -947,3 +943,26 @@ class PackFolderLinks(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class SeedMapPlaced(unittest.TestCase):
+    def root(self, folder, map_sha256):
+        os.makedirs(os.path.join(folder, 'data', 'map', 'rooms'))
+        os.makedirs(os.path.join(folder, 'data', 'world'))
+        with open(os.path.join(folder, 'data', 'map', 'map.txt'), 'w') as f: f.write('type mmapper2xml\nversion 1.0.0\n')
+        with open(os.path.join(folder, 'data', 'map', 'rooms', '000.txt'), 'w') as f: f.write('room mm:1\nid 1\nname A\n')
+        with open(os.path.join(folder, 'data', 'world', 'world.json'), 'w') as f:
+            json.dump({'map': {'file': 'map', 'sha256': map_sha256 or store_check.seed_digest(folder)}}, f)
+        return folder
+
+    def test_a_world_baked_from_the_repositorys_seed_places_no_map_from_the_store(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.root(folder, None)
+            self.assertEqual([e for e in store_check.placed(root, {'files': {}}) if e.get('why')], [])
+
+    def test_a_world_of_another_map_is_named(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.root(folder, 'f' * 64)
+            why = [e['why'] for e in store_check.placed(root, {'files': {}}) if e.get('why')]
+            self.assertEqual(len(why), 1)
+            self.assertIn('neither data/map', why[0])

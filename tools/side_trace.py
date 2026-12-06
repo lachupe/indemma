@@ -3,7 +3,7 @@
 
     python3 tools/side_trace.py TRIAL A B [--along=0.25,0.5,0.75] [--reach=8] [--out=WORLD]
 
-TRIAL is a kept trial (bake/release.sh --out: <storage>/release-keep/trials/<name>/, kept with its snapshot runs and planes tiles).
+TRIAL is a bake's scratch folder kept by hand, with its snapshot runs and planes tiles.
 A and B are two rooms whose cells share a side (the same z). For lines across that side (at the fractions --along of it), each reaching
 --reach points into both cells, it prints the land:
   - in the planes tile that solved the side (TRIAL/planes*/tile_*.pkl, planes_region.outputs_step()'s result): the face band's weight

@@ -40,7 +40,7 @@ static func room_records(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 	var shown: Dictionary = RoomLayout.placed_ways(catalogue, overlay, id, [], cache)
 	var own: Dictionary = {}
 	for direction: String in ["up", "down"]:
-		if not exits.has(direction) and not direction in fronts:
+		if not direction in fronts:
 			continue
 		var anchor: Dictionary = shown.get(direction, {})
 		if anchor.is_empty():
@@ -83,5 +83,5 @@ static func ends(catalogue: MapCatalogue, id: String, asked: Array[String]) -> D
 	var result: Dictionary = {}
 	for direction: String in ["down", "up"]:
 		if own.has(direction) and (MapPresentation.visible_exit(exits.get(direction, {})) or direction in asked):
-			result[direction] = WayRecords.decode(own[direction])
+			result[direction] = WayRecords.decode(own[direction], direction)
 	return result

@@ -63,7 +63,11 @@ KINDS = [
     Kind("flowstone_wall", "wall", 1.6, 3.0, 0.4, (0.6, 1.0), 1.0, (0.1, 0.5, 0.7), 4.0),
 ]
 STONE = Kind("stones", "floor", 0.8, 0.25, 0.1, (0.6, 1.2), 1.2, (0, 0, 0))
-INDEX = {k.name: i for i, k in enumerate(KINDS + [STONE])}
+RIM = Kind("rim_stones", "floor", 0.8, 0.25, 0.0, (0.5, 1.0), 1.0, (0, 0, 0))
+INDEX = {k.name: i for i, k in enumerate(KINDS + [STONE, RIM])}
+RIM_OUT = 0.3
+RIM_COUNT = 6
+MOUTH_SECTOR = 0.9
 
 
 def size_of(place, r):
@@ -188,9 +192,47 @@ def plan_room(f, r):
     return out
 
 
+def rim_stones(f, r):
+    """The stones on the rim of each opening the shell cuts in room `r`'s floor (ways.shaft_boxes()): just outside its outline
+    (ways.opening_field() = RIM_OUT), none in the sector of the way's mouth, where one steps off."""
+    from bake import way_records
+    from bake.cave_shell import ways
+    out = []
+    for (k, direction), anchor in getattr(f.place, "way_spots", {}).items():
+        if k != r.id or direction != "down" or anchor.get("hidden") or anchor.get("seat_only"):
+            continue
+        box = ways.hole_box(anchor, r)
+        mx, my = (box[0] + box[2]) / 2.0, (box[1] + box[3]) / 2.0
+        ax, ay = way_records.arrow_spot(anchor, r.way_frame)
+        mouth = np.arctan2(ay - my, ax - mx)
+        rng = np.random.default_rng(zlib.crc32(("rim:" + r.id + ":" + direction).encode()))
+        start = rng.uniform(0.0, TAU)
+        for i in range(RIM_COUNT):
+            angle = start + TAU * (i + rng.uniform(-0.25, 0.25)) / RIM_COUNT
+            if abs((angle - mouth + np.pi) % TAU - np.pi) < MOUTH_SECTOR:
+                continue
+            dx, dy = np.cos(angle), np.sin(angle)
+            lo, hi = 0.0, max(box[2] - box[0], box[3] - box[1]) + 2.0
+            for _ in range(24):
+                mid = (lo + hi) / 2.0
+                lo, hi = (mid, hi) if ways.opening_field(mx + dx * mid, my + dy * mid, box) < RIM_OUT else (lo, mid)
+            x, y = np.array([mx + dx * lo]), np.array([my + dy * lo])
+            if f(x, y)[0] > 0.0:
+                continue
+            ground = float(mesh.floor_field(f, x, y, f(x, y), mesh.SEED)[0]) - r.floor
+            scale = float(rng.uniform(RIM.least[0], RIM.least[1]))
+            out.append({"kind": RIM.name, "x": round(float(x[0]) - r.centre[0], 3), "z": round(r.centre[1] - float(y[0]), 3),
+                        "y": round(ground - SINK, 3), "yaw": round(float(rng.uniform(0.0, TAU)), 3), "scale": round(scale, 3), "stretch": 1.0})
+    return out
+
+
+def room_pieces(f, r):
+    return plan_room(f, r) + rim_stones(f, r)
+
+
 def plan(f):
     """{room id: its pieces} of a storey."""
-    return {r.id: plan_room(f, r) for r in f.members}
+    return {r.id: room_pieces(f, r) for r in f.members}
 
 
 def aprons(f, plans):

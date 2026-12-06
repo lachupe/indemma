@@ -1,6 +1,6 @@
 """The transformers' rules on the piece store (option A, ADR 0256; FEAT.514): on a made-up map, for each scripted edit the incremental
 export (the edit run on the base store) == the cold export (an empty store) == the whole-map run of the rules, both files, in every order
-of runs (the bake's: facts, then people; people first; people alone, as bake/release.sh --probe runs it, then both: Fable's review F1);
+of runs (the bake's: facts, then people; people first; people alone, then both: Fable's review F1);
 a move that makes a neighbour's phrase name a second place of the same word; a changed data table the facts rules read (terrain kinds,
 bake.json's step_max) changes the facts with no piece changed (F2), and every data file the facts step opens is a bake input; a new code
 key wakes every call and changes nothing. And principle 1 (ratchet 0): people.json and reading_facts.json have one writer each, the
@@ -101,7 +101,7 @@ def write_inputs(folder, rooms, readings, layers):
 
 
 BAKE_ORDER = ("facts", "people")             # bake/recipe.py inputs()
-ORDERS = (BAKE_ORDER, ("people", "facts"), ("people", "facts", "people"))   # the last: release.sh --probe's people alone, then a bake
+ORDERS = (BAKE_ORDER, ("people", "facts"), ("people", "facts", "people"))
 
 
 def run(store_path, inputs, out, people=transform_people, facts=transform_facts, order=BAKE_ORDER):

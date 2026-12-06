@@ -59,31 +59,10 @@ ride the batch; landing-tool and bake-pipeline branches land alone between packa
 When git refuses (a file in the way) or the sync does not finish, the landing stands but ends with `land.sh: RED:` lines (git's
 words, where the checkout and origin are, the command to finish) and exit 7 (FIX.740); land_package.sh takes 7 as landed.
 
-**The bake is decided, not chosen** (2026-11-07). After the merge `bake/stale.py` says whether `data/world` is fresh against
-the merge result: fresh lands with the gate alone; stale needs `--bake` (the release bake with its own verify, the props
+**The bake is decided, not chosen** (2026-11-07). After the merge `bake/needs.py` says whether `data/world` is fresh against
+the merge result: fresh lands with the gate alone; otherwise it needs `--bake` (the release bake with its own verify, the props
 layer, one commit of their outputs, then the gate), and without it land.sh stops with exit 5. No full tests at a landing:
 they are the verifier's, run when the user asks.
-
-**Topic mode: land on a previewed bake (`--bake-from`)** (the user, 2026-11-18: "run only them, in one branch ... bake like
-once"). The coordinator's look-first path (ADR 0140: workers do not bake), used only when the user wants to see a change
-before it lands. One branch, alone; its preview bake becomes the release, so the landing does not bake again:
-
-```
-tools/preview_bake.sh --steps=land --then=capture:ROOMS      # in the branch's worktree, committed and clean; OUT printed
-# the user looks at the pictures; fix, commit, bake again until accepted
-tests/run_all.sh ... / tools/quick_gate.sh                   # fix the tests (commit; a new commit means: bake again)
-tools/preview_bake.sh --verify                               # the bake's checks and the map tier on the SAME OUT; leaves OUT/preview.verified
-tools/land_package.sh NAME --bake-from=OUT BRANCH            # or, in the worktree: tools/land.sh --session=... --gate --bake-from=OUT
-```
-
-`--bake-from=OUT` is `--bake` with the release taken from OUT. `tools/bake_from.py check` accepts OUT only when its stamp is a
-`steps=land` bake at the branch tip or an earlier commit of it (later commits, such as a test fixed after the look, are held
-by the freshness check below) on a clean tracked tree, `OUT/preview.verified` is that bake's passed `--verify`, and OUT's
-manifest is fresh against the merge result (`bake/stale.py`, the map held): main, and in a package the found refresh, moved no bake
-input. Else exit 5 before the gate, nothing pushed: land it with `--bake`. Accepted, the outputs are copied into `data/world`
-(`bake_from.py adopt`, held by sum), `readings_sides.json` is built again, and the release goes on from its verify
-(`bake/release.sh --from=10`: `world_bake.py --verify`, the store push), the props layer when stale, one commit, the gate. A branch
-with a hand edit lands through `land_package.sh` (it refreshes found.json, as the preview did); `land.sh` alone refuses it.
 
 **Packages.** `tools/land_package.sh NAME [--changelog-file=F] [--spec-order=F] BRANCH...` lands several handed-over branches in
 one run, under `tools/godot_slot.sh --package` (packages first: bakes and imports from outside wait, `bake/release.sh` refuses trials, so does `tools/preview_bake.sh`; plain tests and gates run beside it in the free slots, `GODOT_SLOT_PACKAGE_RESERVE` (2) kept for the package): one
@@ -111,8 +90,7 @@ modules that check the rest), and `place_by_hand.py check` of the specs the pack
 exits that do not meet are counted), and two pre-bake probes (Fable's exits3 review R4): the bake's input guards
 (`python3 tools/input_guards.py`, a second: every stage's refusal of an input, such as found.json without `facts.masonry`) and the side
 rules T0-T10 with the package's code on the kept release's world (`tools/preflight.py sides`, about 140 s beside the Python tier; the
-bake-only files come by their recorded sums from `<storage>/preflight-sides/<key>/`, which release.sh writes after a verified release,
-else from the release keep). The probe runs only when `bake/stale.py` says data/world is not fresh against the tree (a bake
+bake-only files come by their recorded sums from `<storage>/preflight-sides/<key>/`, which release.sh writes after a verified release). The probe runs only when `bake/needs.py` says data/world is not the bake of this tree (a bake
 follows); a package that needs no bake gets the line `sides: no bake needed` instead (2026-12-06: the probe was 2-3 of the 8-10
 minutes of every no-bake package). Its line names the world it ran on; when it cannot run, the last line says `SIDES PROBE NOT RUN (why)`. A
 false red of new code on the old world's files (a new plan or edge format, new rooms) has one recorded way out, the coordinator's
@@ -124,15 +102,15 @@ cheap half runs here (`tests/test_house_walls.py`, `tests/test_house_walls_baked
 preflight tier that passed on the same tree (its line says how many); a module outside the tier, or any change to the tree, runs again.
 **Resume (FEAT.326).** A failed package keeps `land/NAME`, its worktree and its bake (a failed run commits tracked leftovers there as
 a WIP commit, so the next package cannot reset them). `tools/land_package.sh --resume NAME [BRANCH...]` continues it instead of starting
-from main: the listed branches' new commits (the fixes) are merged on top, `land.sh` merges `origin/main` if it moved, `bake/stale.py`
-decides what that makes stale (a test, ticket or docs fix: no bake step; a data fix: `release.sh` restarts at the earliest stale
-stage), then the gate and the landing. When the failed run stopped before its landing step (`<storage>/packages/NAME/failed-phase`),
+from main: the listed branches' new commits (the fixes) are merged on top, `land.sh` merges `origin/main` if it moved, `bake/needs.py`
+decides whether that needs a bake (a test, ticket or docs fix: none; a data or bake-code fix: a release, which replays from the piece
+store what did not move), then the gate and the landing. When the failed run stopped before its landing step (`<storage>/packages/NAME/failed-phase`),
 specs, found and props are checked over the whole package again. No `land/NAME`: exit 5. `--dry-run` prints the steps and the
 branch's new commits and changes nothing. A plain run (no `--resume`) starts again from `origin/main`, as before; use it to drop a package.
 A release that verified but whose store push failed (a GitHub timeout; FIX.671) is published before the resume's sync:
 `tools/publish_pending.sh` pushes the world pack again, or only records it where GitHub took the earlier push, and commits
-`data/store.json`; a world that is not one bake (`tools/store.sh world-pending` exit 3) or whose inputs changed is never sent, and
-`bake/stale.py` calls a world whose fine grid is not the one its `world.json` names stale. A push that fails again stops the resume before the sync.
+`data/store.json`; a world that is not one bake (`tools/store.sh world-pending` exit 3) or whose inputs changed is never sent, nor one no passed verify stamped
+(world-pending 4): `land.sh --bake` bakes and verifies it. A push that fails again stops the resume before the sync.
 The fact registry is checked on the merged package (`tools/facts.py check`, FIX.900: two branches can each pass the unchecked-row
 ceiling and fail it together) before found, the preflight and a bake, and land.sh checks it again after each merge of main.
 
@@ -251,13 +229,9 @@ The standing rules behind the skill indemma-run-batch (moved from AGENTS.md, 202
   One exception the package makes itself (FIX.791 9c): a gate red that only some branches reach (tools/package_culprit.py:
   the branch that edits the red test, else those whose change picks it) drops those branches, merges land/NAME again with
   the rest and queues `--resume NAME` first (tools/landing_queue.py resume); the dropped branches go back to their sessions.
-- **Trial look before landing** (the coordinator's call, ADR 0140), only when the user wants to see a change before it
-  lands: topic mode above, run by the coordinator on the test machine or delegated to the edit machine over the channel
-  (the edit machine's trial bakes are looks, never releases). It follows the user's 11-16 rule ("run bake, take pictures
-  until you reach the desired result, then only run tests"): `preview_bake.sh` on only the needed `--steps` with
-  `--then=capture`, never `--verify`, until the pictures are right, then the checks once; any commit after that bake (even
-  a test) forces a rebake (2026-11-21: 8 bakes for 3 tickets on that path). The full suite is the verifier's, run when
-  the user asks.
+- **No trial bakes** (the user, 2026-12-06: "Seems like a waste of time and resources. Better review the code better"): a
+  bake-changing branch gets a careful code review before PLEASE LAND (the change read against the post-bake tests it will
+  meet and against the bake's inputs and keys); the landing package's bake is the only bake.
 - **Pipeline stages** (`tools/task_index.py stage ID... STAGE`, view [pipeline](../tasks/pipeline.md)): `fixing` → `gate`
   → `package` → `baking` → `shots` → `live` → `user`; the user's OK sets done. Workers set fixing and gate, the
   coordinator package and baking; the landing itself sets shots. FIX.791: `shots`, `live` and `user` need `landed:` (written
@@ -305,7 +279,7 @@ refused and named); `store.sh check` passes; the import is newer than the merge;
 passed gate record exists for HEAD with no red beyond main's; the branch holds no claim (`claim.sh --release`). On success
 it prints the hand-over line: branch, SHA, gate line, reds shared
 with main, what is left, and the notes: `NEEDS BAKE` (the checks of the baked world that wait for the package's bake: the
-plain gate passes with them when `bake/stale.py` says the branch needs the bake) and `CONTAINS` (another unlanded branch
+plain gate passes with them when `bake/needs.py` says the branch needs the bake) and `CONTAINS` (another unlanded branch
 merged into this one). **See** on a fresh worktree: `FAIL: no gate record for HEAD ...: run tools/quick_gate.sh`.
 **Traps**: commit as `lachupe@gmail.com`, stage named files, put reason, result and the unverified parts in the commit
 body, and never push main yourself.

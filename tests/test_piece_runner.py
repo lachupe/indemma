@@ -90,6 +90,19 @@ class Runner(unittest.TestCase):
         self.assertEqual(touched, [])
         self.assertTrue(all(p != pid for p in got.values()))
 
+    def test_a_killed_worker_fails_the_run(self):
+        import signal
+        from concurrent.futures.process import BrokenProcessPool
+
+        def fn(k):
+            if k == 3:
+                os.kill(os.getpid(), signal.SIGKILL)
+            return k
+        with self.assertRaises(BrokenProcessPool):
+            piece_runner.compute("t", range(16), fn, workers=4)
+        with self.assertRaises(BrokenProcessPool):
+            list(piece_runner.imap(fn, range(16), 4))
+
     def test_workers_for_budget(self):
         with mock.patch.dict(os.environ, {piece_runner.ENV: ""}), mock.patch.object(piece_runner, "jobs", return_value=12), \
                 mock.patch.object(piece_runner, "_mem_available_mb", return_value=piece_runner.RESERVE_MB + 2000):

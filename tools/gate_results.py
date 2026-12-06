@@ -194,7 +194,7 @@ def main() -> int:
     parser.add_argument("--line", default="")
     parser.add_argument("--main")
     parser.add_argument("--dirty", action="store_true")
-    parser.add_argument("--needs-bake", default="")   # bake/stale.py's line when the branch's own bake is pending
+    parser.add_argument("--needs-bake", default="")
     parser.add_argument("--bake-reds", default="")    # the red checks that wait for that bake (quick_gate.sh, NEEDS BAKE)
     args = parser.parse_args()
     if args.command == "main-put":
