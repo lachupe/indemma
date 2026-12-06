@@ -372,8 +372,8 @@ static func band_line_setup(view: MapRoomView, ctx: Dictionary, into: float, bes
 	var minus_ok: bool = far_ok if into > 0.0 else near_ok
 	var plus_ways: bool = mine if into > 0.0 else theirs
 	var minus_ways: bool = theirs if into > 0.0 else mine
-	var reach_plus: float = (BAND_LINE_MOST if not plus_ways else WayShape.WALL_NATURAL) if plus_ok else float(ctx["high"])
-	var reach_minus: float = (BAND_LINE_MOST if not minus_ways else WayShape.WALL_NATURAL) if minus_ok else -float(ctx["low"])
+	var reach_plus: float = (BAND_LINE_MOST if not plus_ways else WayShape.wall_natural()) if plus_ok else float(ctx["high"])
+	var reach_minus: float = (BAND_LINE_MOST if not minus_ways else WayShape.wall_natural()) if minus_ok else -float(ctx["low"])
 	var line: Dictionary = {"mode": "two", "plus": 0.0, "minus": 0.0, "land": false}
 	if shore_only:
 		line["plus"] = BAND_LINE_SHORE
@@ -390,7 +390,7 @@ static func band_line_setup(view: MapRoomView, ctx: Dictionary, into: float, bes
 	else:
 		line["mode"] = "one"
 		var ways: bool = plus_ways if plus_ok else minus_ways
-		var most: float = (BAND_LINE_ONE if beside.is_empty() else BAND_LINE_BY) if not ways else WayShape.WALL_NATURAL - BAND_REACH
+		var most: float = (BAND_LINE_ONE if beside.is_empty() else BAND_LINE_BY) if not ways else WayShape.wall_natural() - BAND_REACH
 		line["plus"] = most if plus_ok else 0.0
 		line["minus"] = most if minus_ok else 0.0
 		line["land"] = beside.is_empty()

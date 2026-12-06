@@ -110,18 +110,18 @@ def text(value):
 def rows_of(doc):
     """{section: {row key: row}} of a way records file: every end is a row of its rule's section ("ends RULE", the row "ROOM DIRECTION"),
     every side way a row of "sides", every other value a section of its own."""
-    out = {}
+    sections = {}
     for key, value in doc.items():
         if key == "ends":
             continue
         if key == "sides" and isinstance(value, dict):
-            out["sides"] = dict(value.get("rows", {}))
+            sections[key] = dict(value.get("rows", {}))
             for field, held in value.items():
                 if field != "rows":
-                    out["sides." + field] = held
+                    sections[key + "." + field] = held
             continue
-        out[key] = value
-    return out
+        sections[key] = value
+    return sections
 
 
 def ends_of(doc):

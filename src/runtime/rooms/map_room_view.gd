@@ -843,7 +843,7 @@ func soften_seams(surface: Node3D, side: int, plane: Vector3, key: String, towar
 		for seam: float in [-4.0, 4.0]:
 			var rng := RandomNumberGenerator.new()
 			rng.seed = ("%s:%s:seam:%.1f" % [key, looking, seam * run]).hash()
-			if rng.randf() > 0.55 or (gap.y > 0.0 and absf(seam - gap.x) < gap.y * 0.5 + WayShape.SEAM_HALF):
+			if rng.randf() > 0.55 or (gap.y > 0.0 and absf(seam - gap.x) < gap.y * 0.5 + WayShape.seam_half()):
 				continue
 			var size: float = rng.randf_range(0.28, 0.42)
 			var node := MeshInstance3D.new()

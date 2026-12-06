@@ -61,7 +61,7 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 static func way(direction: String, kind: String) -> Dictionary:
-	var anchor: Dictionary = (WayShape.EXITS[direction] as Dictionary).duplicate(true)
+	var anchor: Dictionary = WayShape.exit_place(direction)
 	anchor["way"] = kind
 	anchor["size"] = [WayShape.size_of({"way": kind}).x, WayShape.size_of({"way": kind}).y]
 	anchor["placed_by"] = "default"

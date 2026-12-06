@@ -48,7 +48,6 @@ var app: Node3D
 func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
-	# A prop wider than the deck has no place on it: a miss, not a negative Rect2 (the engine's error, every room built).
 	check(not PropSlots.on_deck(null, {"yaw": 0.0}, {"position": Vector3.ZERO}, 100.0),
 		"a prop wider than the deck does not stand on it")
 	check(not PropSlots.on_deck(null, {"yaw": 0.0, "turn": 1}, {"position": Vector3.ZERO}, 100.0),
@@ -68,7 +67,7 @@ func run() -> void:
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
 		end_test(1)
 		return
-	check(WayShape.DECK_WIDTH < 12.0, "The deck is narrower than the 12 it was: %.1f" % WayShape.DECK_WIDTH)
+	check(WayShape.deck_width() < 12.0, "The deck is narrower than the 12 it was: %.1f" % WayShape.deck_width())
 	app.occupants.party = func() -> Dictionary: return {"players": PLAYERS, "followers": [FOLLOWER]}
 	var measured: int = 0
 	for id: String in ROOMS:

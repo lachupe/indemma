@@ -369,7 +369,7 @@ class Solver:
 				if entry is Dictionary and (entry as Dictionary).has("climb") and (entry as Dictionary)["climb"] == null:
 					return false
 		for way: Dictionary in pair["ways"]:
-			if str(RoomWays.way_of(catalogue, overlay, str(way["from"]), str(way["dir"]))["kind"]) in WayShape.CLIMBED:
+			if str(RoomWays.way_of(catalogue, overlay, str(way["from"]), str(way["dir"]))["kind"]) in WayShape.climbed():
 				return false
 		return classify(pair) == "terrain"
 

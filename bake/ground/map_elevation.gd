@@ -149,7 +149,7 @@ static func controls(catalogue: MapCatalogue, id: String) -> PackedFloat32Array:
 	return kept_controls(result, raised)
 
 static func abutment_half() -> float:
-	return WayShape.DECK_WIDTH / 2.0 + 0.3
+	return WayShape.deck_width() / 2.0 + 0.3
 
 static func abutment(catalogue: MapCatalogue, id: String, side: int, other: String, watery: bool) -> bool:
 	if watery or other.is_empty():

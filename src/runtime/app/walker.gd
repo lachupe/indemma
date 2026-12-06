@@ -461,7 +461,7 @@ func walk_through(figure: EntityView, doors: PackedVector3Array, goal: Vector3, 
 		reached.append(walked)
 		at = stop
 	var seconds: float = clampf(duration * walked / maxf(figure.position.distance_to(goal), 1.0), duration,
-		maxf(duration, WayShape.LONGEST_STEP))
+		maxf(duration, WayShape.longest_step()))
 	if not into.is_empty() and ports.map.catalogue() != null and ports.map.catalogue().rooms.has(into):
 		var door: int = doors.size() - 1 if PlayScale.figure(ports.map.window(), into) < figure.scale.x else 0
 		size_at_door(figure, into, seconds * reached[door] / maxf(walked, 0.001))
@@ -691,7 +691,7 @@ func come_out_of_way(figure: EntityView, id: String, direction: String, goal: Ve
 	figure.snap(points[0])
 	var off: Vector3 = goal - points[points.size() - 2]
 	off.y = 0.0
-	var climbed: bool = str(climb_anchor["way"]) in WayShape.CLIMBED
+	var climbed: bool = str(climb_anchor["way"]) in WayShape.climbed()
 	var facing: Vector3 = Basis(Vector3.UP, WayShape.exit_turn(climb_direction, climb_anchor)) \
 		* WayShape.climb_facing(climb_anchor, climb_direction)
 	if climbed:
@@ -783,7 +783,7 @@ static func cell_offset(cell: Vector2i, side: int, crossing: PathRecord.Crossing
 	return clampf(along * Grid.SIZE, -reach, reach)
 
 static func path_width() -> float:
-	var width: float = WayShape.TRAIL["width"]
+	var width: float = WayShape.trail()["width"]
 	return width
 
 func cell_middle(cell: Vector2i, storey: int) -> Vector3:

@@ -55,7 +55,7 @@ static func ledge_course(layout: MapLayout, way: Dictionary) -> PackedVector3Arr
 		var at: Vector2 = from + up_line * along
 		if not land:
 			return Vector3(at.x, h, at.y)
-		var inner: Vector2 = at - out * WayShape.LEDGE_INTO
+		var inner: Vector2 = at - out * WayShape.ledge_into()
 		var y: float = minf(ground.at(at.x, at.y) + LEDGE_OVER, ground.at(inner.x, inner.y) + 0.03)
 		return Vector3(at.x, y, at.y)
 	course.append(foot)

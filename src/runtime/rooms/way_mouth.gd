@@ -369,4 +369,4 @@ static func solid_to(st: SurfaceTool, p: Array[Vector3], colour: Color) -> void:
 				st.add_vertex(v)
 
 static func reach() -> float:
-	return CLEAR + BAND - WayShape.OPENING_MARGIN + 0.35
+	return CLEAR + BAND - WayShape.opening_margin() + 0.35

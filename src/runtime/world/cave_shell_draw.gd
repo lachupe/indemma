@@ -37,7 +37,7 @@ const BED_SHARE: float = 0.6
 const LOAD_REACH: float = 208.0
 ## Tiles on their way at once, and taken up a frame.
 const ASKED_MOST: int = 4
-## The floor holes one material holds (cave_shell_top.gdshader); a hole runs WayShape.OPENING_MARGIN past a way's footprint.
+## The floor holes one material holds (cave_shell_top.gdshader); a hole runs WayShape.opening_margin() past a way's footprint.
 const MOST_HOLES: int = 16
 const TAKEN_A_FRAME: int = 2
 ## The ground is the rock worn to dust: paler than its walls, so the floor reads from the map camera.
@@ -210,13 +210,13 @@ func cut_holes(views: Dictionary, here: Vector3) -> void:
 			continue
 		if view.room_build != null and view.room_build.catalogue.discovery != null \
 				and view.room_build.catalogue.discovery.secret_unknown(view.room_build.catalogue, view.id, "down"):
-			continue   # a hidden way down: the floor stays whole
+			continue
 		var anchor: Dictionary = view.anchors["exit:down"]
 		if WayShape.arrow_only(anchor):
 			continue
 		if RoomSpots.baked(anchor):
-			continue   # the bake cut this way's shaft through the shell (its record's shell_cut, ADR 0185); a hidden way's floor is whole in the file, so found, it is cut here
-		var rect: Rect2 = RoomSpots.hole_rect(anchor).grow(WayShape.OPENING_MARGIN)
+			continue
+		var rect: Rect2 = RoomSpots.hole_rect(anchor).grow(WayShape.opening_margin())
 		var a: Vector3 = view.to_global(Vector3(rect.position.x, 0.0, rect.position.y))
 		var b: Vector3 = view.to_global(Vector3(rect.end.x, 0.0, rect.end.y))
 		found.append([a.distance_squared_to(here), Vector4(minf(a.x, b.x), minf(a.z, b.z), maxf(a.x, b.x), maxf(a.z, b.z))])

@@ -177,4 +177,4 @@ static func quad(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vecto
 		tool.add_vertex(corners[index])
 
 static func reach() -> float:
-	return WayShape.DECK_WIDTH / 2.0 - 0.3
+	return WayShape.deck_width() / 2.0 - 0.3

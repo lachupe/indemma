@@ -1054,7 +1054,7 @@ func ground_of(record: Dictionary, look: Dictionary) -> Dictionary:
 	return found
 
 func build_stair_head(stairwell: Dictionary, look: Dictionary, place: String = "") -> void:
-	var size: Vector2 = stairwell.get("size", WayShape.SIZES["stairs"])
+	var size: Vector2 = stairwell.get("size", WayShape.size("stairs"))
 	var hole: Rect2 = stairwell.get("hole", Rect2(-size / 2.0, size))
 	if str(stairwell.get("way", "down")) == "down" and place in NATURAL_PLACES:
 		StoneRing.build(self, hole, look, true)

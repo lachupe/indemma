@@ -1085,7 +1085,7 @@
      "known": [
       "src/shared/map/height/plate_rim.gd"
      ],
-     "removed_by": "FIX.795 steps 1-2 (one opening in the record; one plate margin RoomGround.HOLE_MARGIN, one cut margin WayShape.OPENING_MARGIN)"
+     "removed_by": "FIX.795 steps 1-2 (one opening in the record; one plate margin RoomGround.HOLE_MARGIN, one cut margin WayShape.opening_margin())"
     },
     {
      "pattern": "\\bTHROUGH_DECK\\b|\\boff_deck\\b",
@@ -1207,12 +1207,12 @@
   },
   {
    "id": "way.shape_table",
-   "sees": "how big each kind of way up or down is and where its opening, lid, stand, mouth and walk lie in it, with the ways' shared numbers (the deck's width, the opening's margin, the walls' depths, the exits' default places): one table of numbers the game's WayShape, the Python way rules and the rooms step's reading of a way all read; no script holds a number of it, and nothing reads WayShape's numbers while a script loads (a static initializer would read them before the table is in)",
+   "sees": "how big each kind of way up or down is and where its opening, lid, stand, mouth and walk lie in it, with the ways' shared numbers (the deck's width, the opening's margin, the walls' depths, the exits' default places): one table of numbers the game's WayShape, the Python way rules and the rooms step's reading of a way all read; no script holds a number of it, WayShape included: it keeps no static variable and answers each question through a function over the file, parsed once a process (JsonFile.fixed())",
    "stage": "shared data",
    "owner": "data/props/way_shapes.json",
    "record": "",
    "readers": [
-    "src/shared/map/way_shape.gd:_static_init",
+    "src/shared/map/way_shape.gd:_table",
     "bake/ways/shape.py:read",
     "bake/room_facts/ways.py:shapes"
    ],
@@ -1251,10 +1251,10 @@
      "removed_by": "WAYS-PYTHON S2a (the kinds of way and the built spaces are rows of the table, never a list in a script)"
     },
     {
-     "pattern": "^\\s*static\\s+var\\b[^=\\n]*=.*\\bWayShape\\.[A-Z]",
+     "pattern": "^\\s*static\\s+var\\b[^=\\n]*=.*\\bWayShape\\.\\w",
      "allow": [],
      "known": [],
-     "removed_by": "WAYS-PYTHON S2a (a number built on WayShape's is a function, asked when used)"
+     "removed_by": "WAYS-PYTHON S2a (a value built on WayShape's answers is a function, asked when used, never a static variable holding a copy)"
     }
    ],
    "guards": [
@@ -3876,10 +3876,10 @@
   },
   {
    "id": "way.opening",
-   "sees": "the outline of a way down's opening: the well's lining, the hole the land cuts over a covered way (way.land_hole), the cut in the room's own floor, the lid over it shut or hidden; the record's `opening` is that outline cut WayShape.OPENING_MARGIN past (the plate fit, the cave shell's cut)",
+   "sees": "the outline of a way down's opening: the well's lining, the hole the land cuts over a covered way (way.land_hole), the cut in the room's own floor, the lid over it shut or hidden; the record's `opening` is that outline cut WayShape.opening_margin() past (the plate fit, the cave shell's cut)",
    "stage": "shared rule",
    "owner": "src/shared/map/way_shape.gd:hole",
-   "record": "data/world/ways.json.gz (the end's `opening`: the outline turned and grown by WayShape.OPENING_MARGIN, WayRecords.encode())",
+   "record": "data/world/ways.json.gz (the end's `opening`: the outline turned and grown by WayShape.opening_margin(), WayRecords.encode())",
    "readers": [
     "src/shared/map/room_spots.gd:hole_rect",
     "src/shared/map/way_records.gd:encode",

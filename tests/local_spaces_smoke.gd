@@ -503,7 +503,7 @@ func check_rules_real(layout: MapLayout, rules: SpaceRules, map: MapCatalogue, v
 		if way.is_empty() or str(record["display"]) == SpaceSchema.LEGEND_HOME or not BankMouth.way_of(map, id, record, layout.front_way(id)).is_empty():
 			continue
 		stairs += 1
-		var spot: Array = WayShape.EXITS[way]["at"]
+		var spot: Array = WayShape.exit_place(way)["at"]
 		var seated: bool = bool(record.get("seated", false))
 		var by_hand: bool = record["footprint_by"] == "hand"
 		var at_stairwell: bool = (record["footprint_by"] == "stairwell" or by_hand) and bool(record["inside"]) and SpaceSchema.front_side(record) == -1 \

@@ -177,7 +177,7 @@ func check_schema() -> void:
 	check(OverlaySchema.item_name("list:archway:worked@south#2") == "archway:worked@south" and OverlaySchema.item_ordinal("list:archway:worked@south#2") == 2,
 		"An id's name keeps its look and side")
 	var legacy: Array[Rect2] = [Rect2(-8, -8, 1.1, 16), Rect2(-4.3, -8, 12.3, 16), Rect2(-6.9, -8, 2.6, 1.8), Rect2(-6.9, -2.8, 2.6, 10.8)]
-	var around: Array[Rect2] = MapTerrain.floor_around(RoomSpots.hole_rect(WayShape.EXITS["down"]))
+	var around: Array[Rect2] = MapTerrain.floor_around(RoomSpots.hole_rect(WayShape.exit_place("down")))
 	var same_floor: bool = around.size() == legacy.size()
 	for i: int in range(mini(around.size(), legacy.size())):
 		same_floor = same_floor and around[i].position.is_equal_approx(legacy[i].position) and around[i].size.is_equal_approx(legacy[i].size)
@@ -331,7 +331,7 @@ func check_editor(map: MapCatalogue, overlay: MapOverlay, user_file: String, rea
 	editor.select("4", "exit:up")
 	await frames(2)
 	var choice: OptionButton = editor.panel.way_choice
-	check(editor.panel.way_row.visible and choice.item_count == WayShape.KINDS.size() + 1 and choice.selected == 0,
+	check(editor.panel.way_row.visible and choice.item_count == WayShape.kinds().size() + 1 and choice.selected == 0,
 		"The way up offers the words' own kind and every kind, the words' chosen: %d items, %d" % [choice.item_count, choice.selected])
 	var ladder: int = -1
 	for index: int in range(choice.item_count):

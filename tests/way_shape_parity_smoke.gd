@@ -36,13 +36,13 @@ func run() -> void:
 			if str(answer.get(name, "")) != str(ours[name]) and apart.size() < 12:
 				apart.append("%s of %s: WayShape %s, Python %s" % [name, anchor, ours[name], answer.get(name, "none")])
 	check(apart.is_empty(), "A shape is the same number in the game and in the Python rules, bit for bit: %s" % ["\n".join(apart)])
-	check(not WayShape.KINDS.is_empty() and WayShape.SIZES.size() > 0 and WayShape.DECK_WIDTH > 0.0 and WayShape.STAIR_MOST > Grid.LEVEL_HEIGHT,
-		"The table is read before anything asks it")
+	check(not WayShape.kinds().is_empty() and WayShape.size("stairs").y > 0.0 and WayShape.deck_width() > 0.0 and WayShape.stair_most() > Grid.LEVEL_HEIGHT,
+		"WayShape answers from the table: kinds, a size, the deck's width, the highest stair")
 	end_test(1 if failed else 0)
 
 func made_up() -> Array:
 	var anchors: Array = []
-	for kind: Variant in KINDS + Array(WayShape.KINDS):
+	for kind: Variant in KINDS + Array(WayShape.kinds()):
 		for size: Variant in SIZES:
 			for facing: Variant in FACINGS:
 				for at: Variant in SPOTS:

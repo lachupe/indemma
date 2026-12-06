@@ -75,7 +75,7 @@ func synthetic_checks() -> void:
 		"The storey is entered up, the cellar down, and the closet from the storey: %s %s %s" % [SpaceSchema.front_stair(tower), SpaceSchema.front_stair(cellar),
 			layout.space(&"closet").get("parent")])
 	for record: Dictionary in [tower, cellar]:
-		var spot: Array = WayShape.EXITS[SpaceSchema.front_stair(record)]["at"]
+		var spot: Array = WayShape.exit_place(SpaceSchema.front_stair(record))["at"]
 		var middle: Vector3 = RectIndex.room_transform(layout, SpaceSchema.front_into(record), MapLayout.WORLD).origin
 		var centre: Vector3 = record["footprint_centre"]
 		check(not bool(record["seated"]) and (LayoutPlacement.fit_in_units(record)["at"] as Vector2).is_equal_approx(Vector2(float(spot[0]), float(spot[1])))
