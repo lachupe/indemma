@@ -309,10 +309,12 @@ two-stage recipe is `release.sh`'s, and no check runs it yet.
 Every step writes into one scratch folder (`$SCRATCH/release-bake.*`): `inputs/` (the reading facts, the people, the edge table, the
 settle input, the census, the ledges, the ways), `land/` (stage 1), `runs/` (the snapshots) and `world/`, the release folder stage 2,
 found land and the manifest fill. Nothing under `data/world` is written while the bake runs; after the verify passed on the release
-folder, `bake/place.py` copies its outputs (manifest.OUTPUTS) into `data/world/.next/` and renames them in one by one, `manifest.json`
+folder, `bake/place.py` copies its outputs (manifest.OUTPUTS) into a `.next` folder inside `data/world` (emptied first) and renames them in one by one, `manifest.json`
 and `verified.json` last (`verified.json` of the old world goes first): a world stopped half way has no stamp, which
 `tools/store_check.py world-pending` refuses. The scratch folder goes at the end, a failed run's too: every step runs in every release
-and replays from the piece store what its inputs did not move, so a failed release needs no keep.
+and replays from the piece store what its inputs did not move, so a failed release needs no keep. Every step's log is kept in
+`<storage>/bake-logs/<stamp>-<target>/` (the newest five), on success and failure; a run the kernel killed leaves its scratch
+folder, which the next release removes under the bake lock before it starts.
 
 **The Godot reach (BAKE.10 C3, G1).** The Godot steps' code is the full static reach of their entry scripts
 (`manifest.godot_reach()`: class names, `extends`, `preload`/`load` literals at every level, autoloads, `project.godot`), its own gate kind
