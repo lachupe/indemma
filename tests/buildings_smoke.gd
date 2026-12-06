@@ -338,6 +338,26 @@ func house_record_checks(catalogue: MapCatalogue) -> void:
 	var empty := MapBuildings.new()
 	empty.configure(catalogue, MapOverlay.new())
 	check(DoorLook.house_record(catalogue, MapOverlay.new(), empty.building(empty.key_of("70")).get("house", {})).is_empty(), "No house record where no model stands")
+	taken_off_checks(catalogue, modelled, chosen, own_inside)
+
+func taken_off_checks(catalogue: MapCatalogue, modelled: MapOverlay, chosen: MapOverlay, own_inside: MapOverlay) -> void:
+	check(KitFace.model_taken_off(catalogue, modelled, "70") and KitFace.model_taken_off(catalogue, modelled, "71")
+		and not KitFace.model_taken_off(catalogue, chosen, "80") and not KitFace.model_taken_off(catalogue, own_inside, "70")
+		and not KitFace.model_taken_off(catalogue, MapOverlay.new(), "70"),
+		"A closed house's model is taken off with the body inside; a kept ruin, a model that is its rooms' inside and a house with no model are not")
+	var houses: Array = EdgeTable.house_records(catalogue, chosen) + EdgeTable.house_records(catalogue, own_inside)
+	var kept: Array[String] = EdgeTable.inside_models(catalogue, chosen, EdgeTable.house_records(catalogue, chosen))
+	check("80" in kept and not "70" in kept and "70" in EdgeTable.inside_models(catalogue, own_inside, EdgeTable.house_records(catalogue, own_inside))
+		and not houses.is_empty(), "The edge bake's kept models are MapBuildings.keeps_inside()'s: a ruin's chosen model, a model that is its rooms' inside: %s" % [kept])
+	for id: String in ["70", "71"]:
+		for side: int in range(Grid.SIDES.size()):
+			var face: Dictionary = KitFace.of(catalogue, modelled, id, side)
+			check(bool(face.get("built", false)) and str(face.get("cause", "")) == "building",
+				"Every face of a room whose model is taken off is a built kit face (%s %s): %s" % [id, Grid.SIDES[side], face])
+			var record: Dictionary = KitFace.side_record(catalogue, modelled, id, side)
+			if catalogue.exits_of(id).has(Grid.SIDES[side]):
+				check(record.get("doorway") is Dictionary and (record.get("doorway") as Dictionary).has("piece"),
+					"Every way of a room whose model is taken off has the edge bake's doorway (%s %s): %s" % [id, Grid.SIDES[side], record.get("doorway")])
 
 func angmar_checks(world: MapCatalogue, visuals: MapOverlay, index: MapBuildings) -> void:
 	for id: String in ["102812", "102813"]:

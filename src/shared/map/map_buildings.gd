@@ -29,6 +29,23 @@ var overlay: MapOverlay
 var _keys: Dictionary[String, String] = {}
 ## Building key -> {"rooms", "cells", "anchor", "ridge_x"}.
 var _buildings: Dictionary[String, Dictionary] = {}
+var stamp: PackedInt64Array = PackedInt64Array()
+var lock := Mutex.new()
+
+static func of(catalogue_data: MapCatalogue, overlay_data: MapOverlay) -> MapBuildings:
+	if catalogue_data == null or overlay_data == null or catalogue_data.layout == null:
+		return null
+	var layout: MapLayout = catalogue_data.layout
+	var now: PackedInt64Array = RoomDataCache.stamp_of(layout, catalogue_data, overlay_data)
+	var held: MapBuildings = layout.buildings as MapBuildings
+	if held != null and held.catalogue == catalogue_data and held.stamp == now:
+		return held
+	var made := MapBuildings.new()
+	made.catalogue = catalogue_data
+	made.overlay = overlay_data
+	made.stamp = now
+	layout.buildings = made
+	return made
 
 ## Starts over for a map and an overlay. The window does this whenever it is rebuilt after the
 ## overlay changed, and a stated sky can move a pocket of rooms under rock or out from under

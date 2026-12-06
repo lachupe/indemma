@@ -25,31 +25,53 @@ const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
 const PARAPET_LOW: float = 1.6
 const CREST_LOW: float = 1.2
 
-## The facts of room `id`'s face of side `side` (the face that looks into `id`), {} where no kit walls the side:
-##   cause      "cave" (rock a cave kit builds), "building" (dressed stone of a built room: `built`) or
-##              "stone" (dressed stone of a room of the open land)
-##   family     the kit's family (CaveRule.FAMILIES: "natural" rock, "worked" stone): the cave's, else the room's masonry
-##   hewn       the room's rock was cut by hand (MapRoomView.hewn: every piece the plain one, upright, a little flatter)
-##   plain      the face is the family's own pieces in the room's palette: no wall kit, no wall look and no tint
-##   built      a roofed room faces the side, this one or one across (roofed_side(), Fable E2): a building's wall, room-high (a wall over a drop stands on its floor)
-##   town       (only where true) the built side is a town's own side with no way out and no roofed room at it (FIX.530's town wall): its look is the bake's (FEAT.271 1b)
-##   kit        the wall kit the room wears (MapRoomView.wall_kit: its `wall_kit`, the roofed one under a roof), "" for none
-##   roofed     a roof or rock is over the room (MapRoomView.walls_roofed)
-##   look       its walls' look where it is not the kit's (MaterialRule.wall_look(): timber, rough, earth, canvas, leather)
-##   tint       the tint its walls take over the kit's pieces (MaterialRule.wall_tint()), [r, g, b]
-##   palette    the room's palette colour, "" for the country's (Palette.for_room()); saturation, -1 for the default
-## `narrowed`: the side is a tunnel's way into a cavern (narrows()), walled though its boundary is "none".
 static func of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, narrowed: bool = false) -> Dictionary:
 	if id.is_empty() or side < 0 or side >= Grid.SIDES.size() or not catalogue.rooms.has(id):
 		return {}
 	var layout: MapLayout = catalogue.layout
-	# A fall's bottom room (a deathtrap whose words say fall, MapLayout.fall_cell()) is undrawn, wholly: no wall of it on any side (the user,
-	# 2026-11-25: "I would make all DT bottom rooms undrawn"); the way into it is the land's drop, the skull post at its lip.
 	if RoomFacts.stands_aloft(catalogue, overlay, id) or (layout != null and layout.rooms.has(id) and layout.fall_cell(id)):
 		return {}
-	# FIX.664 (decided by Fable, 2026-11-26; ADR 0144): a den's or a perch's room (FoundFamily.natural(): a stump, a hollow trunk, a lair,
-	# under the wagon; a flet, a tree house) is the land's own ground, no house: no kit wall on any side. Its closed side is the land's, as a
-	# world room's rock side is.
+	var face: Dictionary = room_face(catalogue, overlay, id, side, narrowed)
+	if not model_taken_off(catalogue, overlay, id):
+		return face
+	if face.is_empty():
+		return model_face(catalogue, overlay, id)
+	if str(face["cause"]) == "stone":
+		face["cause"] = "building"
+	face["built"] = true
+	face.erase("town")
+	return face
+
+static func model_taken_off(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
+	var buildings: MapBuildings = MapBuildings.of(catalogue, overlay)
+	if buildings == null:
+		return false
+	buildings.lock.lock()
+	var house: Dictionary = DoorLook.room_house(catalogue, overlay, id, buildings)
+	buildings.lock.unlock()
+	if str(house.get("model", "")).is_empty():
+		return false
+	var rooms: Array[String] = []
+	rooms.assign(house.get("rooms", []))
+	return not MapBuildings.keeps_inside(catalogue, overlay, rooms)
+
+static func model_face(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Dictionary:
+	var patch: Dictionary = overlay.resolve(catalogue, id)
+	var wears: Dictionary = room_kit(catalogue, overlay, id, patch, "worked")
+	var kit: String = str(wears["kit"])
+	var look: String = str(wears["look"])
+	var tint: Color = MaterialRule.wall_tint(patch.get("materials"), PlacePeople.read_culture(catalogue, id))
+	var face: Dictionary = {"cause": "building", "family": "worked", "hewn": bool(patch.get("hewn", false)),
+		"plain": kit.is_empty() and look.is_empty() and tint == Color.WHITE, "built": true, "kit": kit, "roofed": bool(wears["roofed"]), "look": look,
+		"tint": rgb(tint), "palette": str(patch.get("palette", "")), "saturation": float(patch.get("saturation", -1.0))}
+	if not str(wears["walls"]).is_empty():
+		face["walls"] = str(wears["walls"])
+	if not str(wears["culture"]).is_empty():
+		face["culture"] = str(wears["culture"])
+	return face
+
+static func room_face(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, narrowed: bool) -> Dictionary:
+	var layout: MapLayout = catalogue.layout
 	if layout != null and layout.rooms.has(id) and FoundFamily.natural(layout.family_of(layout.space_of(id))):
 		return {}
 	var beside: Array = layout.beside(id, side)
@@ -62,33 +84,18 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: i
 		return {}
 	var patch: Dictionary = overlay.resolve(catalogue, id)
 	var terrain: String = str(catalogue.field(id, "terrain", "FIELD"))
-	# Fable E2 (2026-11-12): a side is a building's wall only where a roofed room faces it, this one or one across (is_indoor(): the sky
-	# rule, so a room MMapper calls INDOORS that the game draws under the open sky, outdoors(), is none). A street, a bridge, a green or a
-	# gate square is no building by its CITY terrain: it took a room-high town wall on every side without an exit (110559, 1122, Tharbad).
-	# A "stone" side between two open rooms is the low field wall, not the room-high one (S4 B5).
-	# FIX.530 (decided by Fable, 2026-11-15; the user at Tharbad's streets, 11507, 11535, 11547: "where is northern wall???", "wall east
-	# missing"): a town's own side with no way out (boundary()'s `town_side`: nothing else closes it) is the town's wall, its houses' backs,
-	# room-high as the walls beside it; an open place of the town (Settlements.open_place(): a balcony, a terrace, a garden) keeps a low one (`low`).
-	# FEAT.271 1b (decided by Fable, 2026-11-25): such a side with no roofed room at it is `town` in the facts; the bake decides its look (bake/side_houses.py:
-	# a row of house models, the words' course, or nothing), never a kit wall on the open land. The game keeps reading it as built.
 	var town_wall: bool = kind == "stone" and bool(said.get("town_side", false))
 	var roofed_here: bool = roofed_side(catalogue, overlay, id, beside)
 	var built: bool = roofed_here or town_wall
 	var cause: String = "cave"
 	var family: String = MapPresentation.cave_masonry(catalogue, overlay, id, side, beside)
 	if family.is_empty() or not CaveRule.available(family):
-		# Above ground a "stone" side is something built, dressed stone in the room's masonry; so is a closed "rock" side under a roof
-		# no cave kit claims (build_side(), FIX.333).
 		family = str(patch.get("masonry", CaveRule.default_family(terrain)))
 		if not (kind == "stone" or kind == "rock" and MapPresentation.is_indoor(catalogue, overlay, id)) or not CaveRule.available(family):
 			return {}
 		cause = "building" if built else "stone"
 	var wears: Dictionary = room_kit(catalogue, overlay, id, patch, family)
 	var roofed: bool = bool(wears["roofed"])
-	# No kit wall in the open world (the user, 2026-11-25; 15279 Mountain Trail by the Redhorn: "walls of kit all twisted on the western
-	# side"): no room of the world grid has a cave kit face, whatever its roof. Its closed side is the land's own (its boundary's rock lip or
-	# face where its words or terrain say rock, its course elsewhere, a fall's chasm: 15252 at the Redhorn's foot); a cave is an instance the
-	# shell draws (tools/world_caves_spec.py), a cellar or a hollow trunk its building's or model's.
 	if cause == "cave" and layout.frame_of(id) == MapLayout.WORLD:
 		return {}
 	var kit: String = str(wears["kit"])
@@ -104,8 +111,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: i
 	if not stated.is_empty():
 		face["walls"] = stated
 	if not str(wears["culture"]).is_empty():
-		face["culture"] = str(wears["culture"])        # whose doors these are (WaySides.folk_of(): a hobbit's or a troll's door size)
-	# A closed "stone" side of a wall top is a low parapet, of the green earth wall's top a low crest, never a room-high wall (FIX.441).
+		face["culture"] = str(wears["culture"])
 	if kind == "stone":
 		if MapPresentation.earth_wall_top(catalogue, overlay, id, layout):
 			face["low"] = CREST_LOW

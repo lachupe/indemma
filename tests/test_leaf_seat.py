@@ -278,7 +278,7 @@ class TakenOffModel(unittest.TestCase):
         rooms = {"a": dict(room(0, 0), terrain="INDOORS"), "b": room(1, 0)}
         world = cb.make_world(rooms)
         world["plates"], world["over"] = {}, {"a": "building"}
-        way = dict(door_way(), doorway={"piece": "", "file": ""})
+        way = dict(door_way(), kit_a=tk.stone("building", "dwarven", roofed=True), side_kit="dwarven", doorway={"piece": "gate", "file": "wallkits/dwarven/gate", "family": "worked", "kit": "dwarven", "arch": "wallkits/dwarven/gate", "of": "gate"})
         composed = sc.compose(world, [way])
         doc = {"sides": composed["sides"], "runs": composed["runs"]}
         ground = tk.ground_of(lambda X, Y: np.full(X.shape, 10.0))

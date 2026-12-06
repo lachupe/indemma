@@ -11,6 +11,7 @@ from bake import side_kits as sk
 from bake import side_miniature as smi
 from bake import side_pieces as sp
 from bake import side_small as sm
+from tests import test_side_kits as tk
 
 
 class HoldProofs(unittest.TestCase):
@@ -142,20 +143,26 @@ class Stage(unittest.TestCase):
 
     def test_a_built_rooms_model_side_with_no_exit_is_unseen_and_laid_as_its_inside_wall(self):
         world = self.world({"hut": "building"}, {"yard": "FIELD"})
-        lone = {"key": "hut:west|", "a": "hut", "dir_a": "west", "kind": "closed"}
+        lone = {"key": "hut:west|", "a": "hut", "dir_a": "west", "kind": "closed", "kit_a": tk.stone("building", "dwarven", roofed=True)}
         self.assertEqual(sm.model_unseen(world, lone, world["over"]), ["hut"])
         rec = sk.inside_record(world, lone)
-        self.assertEqual((rec["blocker"], rec["faces"]["a"]["built"]), (sk.KIT, True))      # the room's own kind: a building's wall
-        pair = {"key": "hut:north|yard:south", "a": "hut", "dir_a": "north", "b": "yard", "dir_b": "south", "kind": "closed"}
-        self.assertEqual(sm.model_unseen(world, pair, world["over"]), ["hut"])               # the yard sees the model
-        self.assertFalse(sk.inside_record(world, pair)["faces"]["b"]["built"])
+        self.assertEqual((rec["blocker"], rec["faces"]["a"]["built"], rec["faces"]["a"]["kit"]), (sk.KIT, True, "dwarven"))
+        pair = {"key": "hut:north|yard:south", "a": "hut", "dir_a": "north", "b": "yard", "dir_b": "south", "kind": "closed",
+                "kit_a": tk.stone("building", "dwarven", roofed=True)}
+        self.assertEqual(sm.model_unseen(world, pair, world["over"]), ["hut"])
+        yard = sk.inside_record(world, pair)["faces"]["b"]
+        self.assertEqual((yard["built"], yard.get("outer")), (False, True))
+        across = {"key": "yard:north|hut:south", "a": "yard", "dir_a": "north", "b": "hut", "dir_b": "south", "kind": "closed",
+                  "kit_b": tk.stone("building", "dwarven", roofed=True)}
+        faces = sk.inside_record(world, across)["faces"]
+        self.assertEqual((faces["a"].get("outer"), faces["b"]["built"]), (True, True))
 
     def test_a_way_of_a_taken_off_building_is_unseen_inside_and_laid_with_its_doorway(self):
         world = self.world({"hut": "building"}, {"yard": "FIELD"})
         way = {"key": "hut:north|yard:south", "a": "hut", "dir_a": "north", "b": "yard", "dir_b": "south", "kind": "opening", "exit_a": True, "exit_b": True}
         plan = {"entrance": {"type": "doorway", "width": 1.2, "at": [0.0, 0.0], "along": 0.0}, "secret": False, "frame": "land"}
         self.assertEqual(sm.model_unseen(world, way, world["over"], plan), ["hut"])
-        given = dict(way, doorway={"piece": "gate", "file": "wallkits/mannish/gate"})
+        given = dict(way, kit_a=tk.stone("building", "dwarven", roofed=True), doorway={"piece": "gate", "file": "wallkits/dwarven/gate"})
         rec = sk.inside_record(world, given, plan)
         self.assertEqual((rec["blocker"], rec["faces"]["a"]["built"], rec["doorway"]), (sk.KIT, True, given["doorway"]))
         self.assertEqual(rec["entrance"]["width"], sk.WAY_GAP)

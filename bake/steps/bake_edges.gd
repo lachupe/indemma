@@ -55,7 +55,7 @@ func run() -> void:
 	table["world"] = FrameGeometry.world_moved(laid.catalogue)
 	table["houses"] = EdgeTable.house_records(laid.catalogue, laid.overlay)
 	table["models"] = EdgeTable.building_models(table["houses"])
-	table["models_inside"] = EdgeTable.inside_models(laid.catalogue, laid.overlay, table["models"])   # ... and those whose model is their inside (ADR 0093)
+	table["models_inside"] = EdgeTable.inside_models(laid.catalogue, laid.overlay, table["houses"])
 	var rows: Dictionary = {}
 	for record: Dictionary in table["edges"]:
 		LandAsk.begin()
