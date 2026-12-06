@@ -104,11 +104,16 @@ class Comparer(unittest.TestCase):
 
 
 class Carried(unittest.TestCase):
-    TABLE = {"sides": {"schema": 3, "rows": {"1:east|2:west": {"kind": "door", "by": {"kind": "words"}, "disagree": ["x"], "faces": {"a": {"room": "1"}}}}}}
+    TABLE = {"sides": {"schema": 3.0, "rows": {"1:east|2:west": {"kind": "door", "by": {"kind": "words"}, "disagree": ["x"], "faces": {"a": {"room": "1"}}}}}}
 
     def test_a_row_is_carried_less_its_prose_and_nothing_else(self):
         section = carried.sides(self.TABLE)
         self.assertEqual(section, {"schema": 3, "rows": {"1:east|2:west": {"kind": "door", "faces": {"a": {"room": "1"}}}}})
+
+    def test_every_number_is_carried_as_a_real_and_a_flag_stays_a_flag(self):
+        table = {"sides": {"schema": 1, "rows": {"k": {"opening": {"width": 2, "at": [8, 0.5]}, "secret": False, "cover": None}}}}
+        self.assertEqual(ways_parity.text(carried.sides(table)),
+                         '{"rows":{"k":{"cover":null,"opening":{"at":[8.0,0.5],"width":2.0},"secret":false}},"schema":1.0}')
 
     def test_the_edge_table_is_left_as_it_was(self):
         before = copy.deepcopy(self.TABLE)
