@@ -110,7 +110,7 @@ func _post_round() -> void:
 	_rounds += 1
 	_topped_frame = Engine.get_process_frames()
 	var generation: int = _generation
-	for index: int in range(_threads):
+	for index: int in range(maxi(_threads - seen(), 1)):
 		_posted.append(Workers.start(_mark.bind(generation), null, true, "CompileWait marker"))
 
 
@@ -128,7 +128,7 @@ func _reap() -> void:
 func _mark(generation: int) -> void:
 	var thread: int = OS.get_thread_caller_id()
 	_lock.lock()
-	if generation != _marking or _seen.has(thread):
+	if generation != _marking:
 		_lock.unlock()
 		return
 	_seen[thread] = true

@@ -346,9 +346,9 @@ and Mobile. Colours are authored in sRGB and converted once (`src/runtime/world/
 
 **The proof** (`CompileWait`, fact `start.batch_through`): `ticket()` names the next generation; `through(ticket)`
 posts it (one high-priority marker task per pool thread) and answers true once every pool thread has run a marker
-of a generation at least that new. Each marker notes its thread; a marker on a thread not yet seen holds it up to
-`HOLD_USEC` so the others spread over the remaining threads, one on a seen thread returns at once; a round whose
-markers all ran short of the count is posted again in a later frame, the threads seen so far still counting. Since a
+of a generation at least that new. Each marker notes its thread and holds it up to `HOLD_USEC`, or until every thread
+is seen, so the others spread over the remaining threads; a round whose markers all ran short of the count is posted
+again in a later frame, one marker per thread not yet seen, the threads seen so far still counting. Since a
 thread takes tasks in queue order and finishes one before taking the next, a thread that ran a marker had finished
 everything it took before, and everything queued before the generation was taken before its first marker. What it
 does not cover: low-priority tasks still waiting for promotion (specialised pipelines, decision D1), and a task in a
