@@ -19,6 +19,7 @@ import sys
 
 from bake import godot_variant
 from bake.common import PROJECT
+from bake.room_facts.layout import WORLD
 from bake.transform import PER_CALL
 
 NAME = "rooms"
@@ -90,7 +91,7 @@ def wakes(changed, tx, got):
             spaces.setdefault(view["space"], set()).add(key)
     for key in list(rooms):
         view = layouts.get(key)
-        if isinstance(view, dict) and view.get("space", "world") != "world":
+        if isinstance(view, dict) and view.get("space", WORLD) != WORLD:
             rooms.update(spaces.get(view["space"], ()))
     for key, read in tx.all(READS).items():
         if tokens.intersection(read):

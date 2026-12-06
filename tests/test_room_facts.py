@@ -18,7 +18,7 @@ sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 from bake import transform, transform_rooms  # noqa: E402
 from bake.room_facts import overlay as overlay_mod, reads  # noqa: E402
 from bake.room_facts.catalogue import Catalogue  # noqa: E402
-from bake.room_facts.layout import Layout  # noqa: E402
+from bake.room_facts.layout import WORLD, Layout  # noqa: E402
 from bake.room_facts.overlay import Overlay  # noqa: E402
 from bake.room_facts.people import People  # noqa: E402
 from bake.room_facts.world import World  # noqa: E402
@@ -101,7 +101,7 @@ def layout_views(catalogue):
                 side = ("west", "north", "east", "south").index(direction) if direction in ("west", "north", "east", "south") else -1
                 adjacent = target in beside[side] if side >= 0 else (tx, ty) == (x, y) and tz - z == (1 if direction == "up" else -1)
                 steps.setdefault(direction, {})[target] = {"adjacent": adjacent, "rise": 3.0 * (tz - z)}
-        views[catalogue.keys[rid]] = {"frame": "world", "space": "world", "family": "", "walls": "", "parents": [], "group": "world",
+        views[catalogue.keys[rid]] = {"frame": WORLD, "space": WORLD, "family": "", "walls": "", "parents": [], "group": WORLD,
                                       "cell": [x, y, z], "centre": [x, y], "size": [1, 1], "scale": 1.0, "realised": False, "floor": 0.0,
                                       "beside": beside, "around": [list(catalogue.cells.get((x + a, y + b, z), ())) for a, b in AROUND],
                                       "side_door": [False] * 4, "door_only": [""] * 4, "outer_portal": [""] * 4,
