@@ -80,7 +80,7 @@ func run() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--map="):
 			map_path = argument.trim_prefix("--map=")
-	if map_path.is_empty() or not FileAccess.file_exists(map_path):
+	if map_path.is_empty() or not MapSeed.is_seed(map_path):
 		print("Terrain facts smoke: no map (%s): the rooms of adra.xml are not checked" % ("none named" if map_path.is_empty() else map_path))
 	else:
 		check_map(map_path)
@@ -692,7 +692,7 @@ const KNOWN_ROOMS: int = 29991
 
 func check_map(path: String) -> void:
 	var map := MapCatalogue.new()
-	check(map.load_xml(path), "The map loads: %s" % path)
+	check(map.load_map(path), "The map loads: %s" % path)
 	if map.rooms.is_empty():
 		return
 	var layout: MapLayout = map.layout

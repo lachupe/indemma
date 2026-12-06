@@ -6,6 +6,14 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-06 — The launcher's Reset no longer reports its own log as not deleted on Windows.
+
+## 2026-12-06 — The world is built by the new bake: the map is now kept as text in the project (data/map), and a small map edit rebuilds only what it touches. It is the same world, loaded from the bake's binary files (faster loads). Four wrong down exits are gone and the map's exit corrections are kept. Front stairs before spaces entered only up or down no longer depend on the land (FIX.927)
+
+## 2026-12-06 — Spells now have one table (guild, level, school) and every cast, drawn or not, gives the sound engine its moments
+
+## 2026-12-06 — A fresh overlay compile with unplaced keys no longer stops on a script error.
+
 ## 2026-12-06 — Spells now show their impact on the one struck: harm and dispel evil gather and burst round the target, colour spray, chill touch, smother, black breath and call lightning have their own looks, earthquakes shake dust from the floor and drop debris indoors, killing spells end bigger, and sanctuary, armour and shield glow faintly around whoever has them.
 
 ## 2026-12-06 — Spells now land with a visible impact: a fireball bursts and engulfs its target in muted flames, lightning flashes and crackles over the body, each magic missile dart flares as it strikes, burning hands licks flames over the target's front and shocking grasp jolts with sparks; casters turn to their foe and a broken cast fizzles away in a soft puff.
@@ -289,11 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-04 — A release bake that fails part way now keeps its stages: the resume after a fix bakes only what the fix makes stale.
 
 ## 2026-12-04 — A made-up test map laid out like the game's takes its ways up and down from the rules, never from the real map's way records
-
-## 2026-12-04 — Props sunk into the ground on purpose (pools, springs, ice mounds) stay sunk while flat props clear the floor.
-
-## 2026-12-04 — Every room and place given a model by hand or census now draws it.
-
-## 2026-12-04 — Exits to unmapped rooms keep their wall with a doorway gap instead of losing the whole side, and the exit census now checks exactly the ways the side builder kept clear.
-
-## 2026-12-04 — Exits to unmapped rooms keep their wall with a doorway gap instead of losing the whole side, and the exit census now checks exactly the ways the side builder kept clear.

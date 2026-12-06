@@ -77,6 +77,8 @@ _BOUNDS = {}
 
 def model_size(path):
     """(x, y, z) size of the model file `path` (res://...glb) through its nodes' transforms, as MapRoof.file_parts() reads it; None where unreadable."""
+    if sk.READ is not None:
+        sk.READ.add(("size", path))
     if path in _BOUNDS:
         return _BOUNDS[path]
     import json
@@ -346,8 +348,9 @@ def under_mouth(e, laid, ends, west, north, knobs=()):
     of rocks and no heap leaf across the opening (5533 W, 7645 N, re-check 2026-11-12). `knobs` (mouth_knobs_of()): the ways the game draws as
     the small closed rock: their own face is held alike (the rock is that way, no course or bank along the line under it)."""
     from bake.mouth_land import SIDES
+    faces_, owners = _mouth_index(laid, knobs)
     face, _, other = str(e.get("key", "")).partition("|")
-    if ":" in face and not other and (face.split(":")[0], SIDES.get(face.split(":")[1], "")) in set(laid or ()) | set(knobs or ()):
+    if ":" in face and not other and (face.split(":")[0], SIDES.get(face.split(":")[1], "")) in faces_:
         return True
     if not laid:
         return False
@@ -359,7 +362,26 @@ def under_mouth(e, laid, ends, west, north, knobs=()):
     for t in (0.25, 0.5, 0.75):
         x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
         marks.append((int(math.floor((north + 0.5 - y / CELL_UNITS) * FINE)), int(math.floor((x / CELL_UNITS - west + 0.5) * FINE))))
-    return any(all(mark in points for mark in marks) for points in laid.values())
+    first = owners.get(marks[0])
+    return bool(first) and any(all(i in (owners.get(m) or ()) for m in marks[1:]) for i in first)
+
+
+_MOUTHS = {}
+
+
+def _mouth_index(laid, knobs):
+    """under_mouth()'s reading of `laid` and `knobs`, made once for the same two objects (the pass reads them for every side)."""
+    key = (id(laid), id(knobs))
+    got = _MOUTHS.get(key)
+    if got is None or got[0] is not laid or got[1] is not knobs:
+        owners = {}
+        for i, points in enumerate((laid or {}).values()):
+            for pt in points:
+                owners.setdefault(pt, set()).add(i)
+        got = _MOUTHS[key] = (laid, knobs, set(laid or ()) | set(knobs or ()), owners)
+        while len(_MOUTHS) > 8:
+            _MOUTHS.pop(next(iter(_MOUTHS)))
+    return got[2], got[3]
 
 
 KNOB = "knob"      # the header's `held` reason of a cave way's own face the game draws as the small closed rock (mouth_knobs_of()): the rock is that way

@@ -37,9 +37,17 @@ FACE_ICONS = ("cave",)          # the models set into a face: the land across is
 FACE_TOP = 6.5                  # a cave mouth's face over the door's floor: PortalIcon's rock round the mouth (MOUTH_ROCK_TALLEST 6.0) and a cover over it
 FACE_DEEP = 11.0                # units behind the side over which the face's top fades back into the land as it was
 FACE_SAMPLE = 0.75              # the land across a portal's side: this quantile of B over the half of the footprint nearest the door
-TILE_CELLS = 16
-OVERLAP_CELLS = 5
-CG_ITERATIONS = 700
+# The release tiles (ADR 0261): 8-cell cores with 4 cells of overlap (a 16-cell window: a one-room edit stops there), blended by
+# smooth ramps read at wandered coordinates (surface_window.tile_weight(), the one owner): no straight blend line. The ramp's half width is
+# OVERLAP - BLEND_WANDER points, so that a wandered ramp stays inside the overlap. The solve stops by its tolerance (CG_TOL); CG_ITERATIONS
+# is a cap no tile should meet (a WARN names one that does).
+TILE_CELLS = 8
+OVERLAP_CELLS = 4
+BLEND_WANDER = 6.0              # points: the blend's ramps are read at coordinates moved by up to this (one noise for the whole map)
+BLEND_WAVE = 23.0               # points: the wander's wavelength (about 3 cells)
+CG_ITERATIONS = 3000
+CG_TOL = 1e-6
+LAND_BLOCK_CELLS = 8            # the land leaves the tiles as blocks of 8 x 8 cells on the height grid (bake/solver.py on_grid()) (surface_bake.blend_blocks(), pieces `land_block`)
 SOR_SWEEPS = 30
 SOR_OMEGA = 1.7
 GORGE_DEPTH = 12.0

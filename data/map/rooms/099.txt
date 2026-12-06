@@ -1,0 +1,2373 @@
+room mume:8156261
+id 99000
+name Earile's Garden of Meditation
+fingerprint 46285ffab0a5
+area Rivendell
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 402 -26 0
+exit south
+  to 8045
+  exitflag DOOR
+description
+|Along the path to the fields, travellers often find this humble garden awaits
+|them inviting those who pass near to sit down and relax. Often times a gentle
+|breeze passes through causing the flowers and grass sway softly. The sound of
+|birds singing quitely high in the trees and fluttering of butterflies and
+|buzzing of bees are also common sights and sounds as they fly among the Alfirn.
+|The whole place seems to have been designed to create a soothing ambience. This
+|garden is clearly filled with the magic of its elven caretakers.
+|
+contents
+|A humble man stands here, ready to help you with your things.
+|
+
+room mume:6901163
+id 99001
+name The Entrance Hall
+fingerprint d6d8d54d6e7d
+area Rivendell
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 404 -33 0
+loadflag WATER
+exit east
+  to 8020
+  exitflag DOOR
+exit up
+  to 99002
+description
+|There is a dazzling display of magic in this room. All around the fountain there
+|are balls of fire, ice and lightning flying around or flashing in and out of
+|existence. Nice trick...
+|
+contents
+|A well-crafted white fountain is here, water pouring forth from it.
+|A doorwarden stands here ready to obey his master's wishes.
+|Staub the Dwarf, wielding the Axe of Durin, is standing here.
+|
+
+room mume:12150175
+id 99002
+name Megazz' Magic Study
+fingerprint b339d34feb60
+area Rivendell
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 403 -33 0
+exit north
+  to 103763
+exit down
+  to 99001
+description
+|The walls of this room are covered with bookshelves, some of which seem to have
+|been burned recently. Inspecting a bit closer, the only thing that appears
+|unscathed is the huge table, covered with stacks of scrolls and books, in the
+|middle of the room. This has to be the room where the mistress of the house
+|works on her new spells. Maybe not the safest place to be...
+|
+contents
+|Staub the Dwarf, wielding the Axe of Durin, is standing here.
+|
+
+room mm:99003
+id 99003
+name A Cold Crypt
+fingerprint bd59a4946171
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 451 -141 0
+loadflag WEAPON
+loadflag ATTENTION
+mobflag AGGRESSIVE_MOB
+exit up
+  doorname ceiling
+  to 98731
+  doorflag HIDDEN
+  doorflag NO_PICK
+  exitflag DOOR
+description
+|This room has the shape of a beehive, and its six walls are decorated in a
+|honeycomb pattern. In the centre of the chamber a huge, richly decorated stone
+|chest is set. Everything is covered by a fine film of ice crystals. The air in
+|this crypt is extremely cold.
+|
+contents
+|A large stone chest is here.
+|A stone statue of a bear looks very lively.
+|
+note
+|Room does damage to players over time ("The unnatural cold bites into your skin.").
+|
+
+room mume:9909145
+id 99004
+name A Hidden Storage Chamber
+fingerprint 113227619899
+area the Lorien Surroundings
+light DARK
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 471 -146 0
+loadflag FOOD
+exit west
+  to 98881
+  exitflag DOOR
+description
+|This tiny chamber was created to an excavation inside the cairn. The cleverly
+|hidden entrance shows that this room was built with the intention to keep it
+|concealed. The ceiling arches low, forming a durable roof for this room. Some
+|old, musty supply items are still lying here, waiting for decay to destroy them.
+|
+contents
+|A musty loaf of bread has been left here.
+|A musty loaf of bread has been left here.
+|A small barrel stands on the ground.
+|A small vicious black rat squeaks at you for disturbing it.
+|
+
+room mume:591796
+id 99008
+name The Sacrificial Hall
+fingerprint 23dd60a9a407
+area the Barrow-downs
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 190 -141 0
+exit north
+  to 99010
+exit south
+  to 17841
+  exitflag NO_MATCH
+exit east
+  to 17846
+exit west
+  to 99009
+description
+|The hall, about thirty yards by thirty yards, seems to be a collection point for
+|sacrifices. Littered all about the stonefloor are skeletons and pieces of ragged
+|clothes, rusted armours and dented weapons. The eastern exit is adorned with a
+|large portal while the western exit is framed with golden glowing sculptures of
+|snakes. North there is a small underground beach.
+|
+contents
+|A mighty wight-noble is watching you.
+|
+
+room mume:6293493
+id 99009
+name The White Room
+fingerprint 2a11b429a750
+area the Barrow-downs
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 189 -141 0
+exit east
+  to 99008
+  exitflag RANDOM
+exit west
+  to 17841
+description
+|This is a small room, painted all in white, with grey runes on all the walls. A
+|small portal leads eastwards, and the western exit is framed with golden glowing
+|sculptures of snakes. A veil of shadows conceils what is hidden behind the
+|exits.
+|
+contents
+|A copper penny lies on the ground.
+|A stocky mountain mule is here, waiting to serve.
+|
+
+room mume:7424440
+id 99010
+name The Underground Beach
+fingerprint caeeb2d883dd
+area the Barrow-downs
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 190 -140 0
+loadflag WATER
+exit south
+  to 99008
+exit east
+  to 95233
+description
+|A swift stream of cold water passes by following its course eastwards. There is
+|no space to stand on either side of the water, except here on the craggy beach.
+|The water flows quickly and moving west upstreams is impossible, although it is
+|shallow enough to allow travel downstreams without a boat or raft. A large hall
+|extends south of here, a part of an old underground system.
+|
+contents
+|A small campfire burns here, its low flames giving off only a little light.
+|Bulg (pukespy), wielding a great warsword, is standing here.
+|Drazud (freshmeat), holding a black metal staff, is sleeping here.
+|Gaakt, wielding a black runed dagger, is standing here.
+|
+
+room mume:9771817
+id 99020
+name Grassy Field
+fingerprint b294a1239e4b
+area the Shire
+terrain FIELD
+coord 177 -73 0
+exit south
+  to 99023
+exit east
+  to 99021
+exit west
+  to 2644
+description
+|The field is big and full of grass. Sometimes it is even hard to walk. All
+|around it is silent and you can feel some animals hiding from you. Like
+|everything in the Shire this place is quite peaceful.
+|
+
+room mume:7241934
+id 99021
+name Grassy Field
+fingerprint 546bcf6f774b
+area the Shire
+terrain FIELD
+coord 178 -73 0
+exit east
+  to 99022
+exit west
+  to 99020
+description
+|The field is quite large and filled with grass. Sometimes it is even hard to
+|walk. All around it is silent, and you can feel some animals hiding from you as
+|you draw near. Like everything in the Shire, this place is quite peaceful.
+|
+contents
+|A cute rabbit is here.
+|
+
+room mume:8867985
+id 99022
+name Vegetable Field
+fingerprint aaaebaa20f4b
+area the Shire
+terrain FIELD
+coord 179 -73 0
+loadflag FOOD
+exit south
+  to 99028
+exit east
+  to 2636
+exit west
+  to 99021
+description
+|The fields here are furrowed and healthy vegetables grow in them. North the
+|natural fields continue, but a fence prevents you from going there. East the
+|cultivated fields continue.
+|
+
+room mume:5431195
+id 99023
+name Grassy Field
+fingerprint 80aacb1320f0
+area the Shire
+terrain FIELD
+coord 177 -74 0
+exit north
+  to 99020
+exit south
+  to 99024
+exit west
+  to 2645
+description
+|The field is big and full of grass. Sometimes it is even hard to walk. All
+|around it is silent and you can feel some animals hiding from you. Like
+|everything in the Shire this place is quite peaceful.
+|
+contents
+|A duck is here, quacking happily.
+|
+
+room mume:9419386
+id 99024
+name Grassy Field
+fingerprint cee5acad8087
+area the Shire
+sundeath SUNDEATH
+terrain FIELD
+coord 177 -75 0
+exit north
+  to 99023
+exit south
+  to 2660
+exit east
+  to 99025
+exit west
+  to 2656
+description
+|The field is big and full of grass. Sometime it is even hard to walk. All around
+|it is silent and you can feel some animals hiding from you. Like everything in
+|the Shire this place is quite peaceful.
+|
+contents
+|A sturdy pack horse is standing here.
+|A duck is here, quacking happily.
+|
+
+room mume:13748363
+id 99025
+name The Backyard
+fingerprint 092165c6986b
+area the Shire
+sundeath SUNDEATH
+terrain FIELD
+coord 178 -75 0
+exit north
+  to 99026
+  exitflag DOOR
+exit south
+  to 2665
+exit east
+  to 99027
+exit west
+  to 99024
+description
+|You are now behind the house. This is a large yard, almost a field, where the
+|grass doesn't grow quite well. On the ground you can see some implements for
+|cultivation. To the south, you see The Water flowing quietly.
+|
+contents
+|A Bounder is here, patrolling the Shire and watching for evil.
+|
+
+room mume:12342787
+id 99026
+name A Very Small House
+fingerprint b23c94d2ddf9
+area the Shire
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 178 -74 0
+exit south
+  to 99025
+  exitflag DOOR
+exit east
+  to 99028
+  exitflag DOOR
+description
+|Here is where the farmer comes when he is taking a rest along with his workers.
+|On a tiny table you can see some tools and the remainder of a recent meal.
+|Through the small, round windows... you can see the fields.
+|
+contents
+|A Bounder is here, patrolling the Shire and watching for evil.
+|
+
+room mume:10147578
+id 99027
+name Vegetable Field
+fingerprint c946bd8a35a7
+area the Shire
+terrain FIELD
+coord 179 -75 0
+exit north
+  to 99028
+exit west
+  to 99025
+description
+|The fields here are furrowed and healthy vegetables grow in them. A fence
+|prevents anyone from entering from the east, and leads right up to the river,
+|which flows quietly to the south.
+|
+contents
+|A Bounder is here, patrolling the Shire and watching for evil.
+|
+
+room mume:11494165
+id 99028
+name Small Farm Yard
+fingerprint 6b16980ef307
+area the Shire
+terrain FIELD
+coord 179 -74 0
+loadflag FOOD
+loadflag HERB
+exit north
+  to 99022
+exit south
+  to 99027
+exit east
+  to 2640
+exit west
+  to 99026
+  exitflag DOOR
+description
+|Here, you can see a little house, in whose yard you are now. Everything seems
+|quite small for any race, except hobbits. Around you, you can see vegetables
+|growing healthily. The house is rather poor, so you think it could be just a
+|room for tools and implements.
+|
+contents
+|A dark green cabbage is growing here.
+|There are two turnips here.
+|A small evergreen plant grows here, its woody stems reaching two feet.
+|A hobbit farmer is here, thinking about seeds and vegetables.
+|
+note
+|Herb: tarragon
+|
+
+room mume:14793085
+id 99104
+name Subterranean Cavern
+fingerprint d7be020ab936
+area the Lorien Surroundings
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 465 -146 0
+exit south
+  to 99105
+exit up
+  to 98823
+  exitflag DOOR
+description
+|Colossal stalagmites stand like guardians while stalactites loom ominously
+|overhead, lending a distinct feeling of being within the jaws of some
+|prodigious, sinister creature. Scintillating crystal formations sparkle when
+|light catches them, bringing the ordinary rocks to life - like flowers do in
+|grassy fields. In the middle of the cave is a rude camp, just some dirty mats
+|around an old fireplace.
+|
+contents
+|An uruk of the Morgundul tribe is here commanding his soldiers.
+|An orc-guard of the Morgundul is on patrol here.
+|
+
+room mume:4812040
+id 99105
+name Subterranean Tunnel
+fingerprint 14223b761534
+area the Lorien Surroundings
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 465 -147 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 99104
+exit west
+  to 99106
+description
+|Fluorescent moss on the walls emits a faint light, bathing the tunnel with an
+|eerie green glow. This illuminated passage winds and eventually begins to curve
+|sharply northwards, leading into a large cavern. A freshwater spring is here,
+|trickling and collecting where the water has eroded a small basin in the rock.
+|Innumerable bones litter the floor near the cavern's entrance.
+|
+
+room mume:565361
+id 99106
+name Underground Entrance
+fingerprint bd308b73e221
+area the Lorien Surroundings
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 464 -147 0
+loadflag BOAT
+exit north
+  to 98938
+  exitflag DOOR
+exit east
+  to 99105
+description
+|The cave has numerous small, dark ponds that were probably filled by water
+|finding its way in during times when the river swelled. Some of the walls are a
+|little moist, encouraging growths of moss. Water drips from the ceiling and
+|echoes across the cave. This, combined with the muted cacophony of the river
+|pounding against the cliffs, produces a watery orchestra.
+|
+contents
+|A raft has been left here.
+|A canoe has been left here.
+|
+
+room mume:5166601
+id 99107
+name Branching Tunnels
+fingerprint 93dcb955984e
+area Dunland
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 332 -219 0
+exit north
+  to 14160
+exit south
+  to 14164
+exit east
+  to 14162
+description
+|These small intersections are nearly the only signs by which to orientate
+|yourself in these confusingly similar grey tunnels. Smoke from fires has made
+|the ceiling black with soot, indicating that the passage has been in use for
+|many years. Corridors branch in all quarters except west.
+|
+contents
+|A snaga orc stares at you with interest.
+|
+
+room mume:4064678
+id 99108
+name Entrance to the Tunnels
+fingerprint aa8ae77accbb
+area Dunland
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 331 -218 0
+exit south
+  to 99109
+exit east
+  to 14160
+  exitflag DOOR
+exit west
+  to 14156
+description
+|Scalps and other mutilated trophies of reckless intruders decorate the walls of
+|the intersection, which divides into a network of tunnels. The floor is covered
+|with neatly placed grey tiles, much too well-laid to have been built by orkish
+|hands. Time and much passage has worn them, but the original pattern is still
+|very evident.
+|
+contents
+|The corpse of an orkish nurse is lying here.
+|
+
+room mume:11565753
+id 99109
+name The Slanting Cavern
+fingerprint 690b9cf4c09c
+area Dunland
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 331 -219 0
+exit north
+  to 99108
+exit south
+  to 14176
+exit west
+  to 14159
+exit up
+  to 14150
+  exitflag CLIMB
+description
+|Above a gigantic natural fissure extends, the sky barely visible a long way
+|above. Among all the fallen rock debris some paths north and west have been
+|cleared to ease movement, but elsewhere it is a slow clamber over countless
+|stones. The walls bear signs of merciless tools, parts of the rock having been
+|crudely hacked away without much skill.
+|
+
+room mume:8650957
+id 99113
+name High in the Mountains
+fingerprint 3edb4f7e47f5
+area Dunland
+sundeath SUNDEATH
+terrain MOUNTAINS
+coord 329 -216 0
+exit south
+  to 14150
+exit down
+  to 99114
+  exitflag CLIMB
+description
+|Here, far above the plains west of you, a chilly wind blows through the thin
+|air. It is extremely hard to travel here and the rocks and boulders strewn on
+|the steep mountain side forces you to move slowly. The mountain peaks still loom
+|far above you east of here.
+|
+contents
+|There is a lot of water on the ground.
+|A rock lizard is here, motionless as it observes you.
+|
+
+room mume:2903819
+id 99114
+name Path on the Slope of the Misty Mountains
+fingerprint 6f846205fd61
+area Dunland
+sundeath SUNDEATH
+terrain MOUNTAINS
+coord 330 -216 0
+exit north
+  to 14103
+  exitflag DOOR
+  exitflag ROAD
+exit east
+  to 14152
+  exitflag ROAD
+exit west
+  to 99113
+  exitflag NO_MATCH
+exit up
+  to 99113
+  exitflag CLIMB
+description
+|This tiny path is twisting through the high slopes of the Misty Mountains,
+|across ridges and through valleys. It is surrounded by low birches and bushes,
+|moss growing only a couple of yards up their stems. Rocks and large boulders are
+|strewn everywhere, sometimes causing the path itself to change direction.
+|
+contents
+|A Dunlending huntsman is here.
+|A pack horse (Rood) is standing here, ridden by you.
+|
+
+room mume:10109843
+id 99129
+name Riverbluff Walk
+fingerprint 6f317fd65486
+area Ost-in-Edhil
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain HILLS
+coord 296 -202 0
+exit north
+  to 13291
+exit south
+  to 99150
+exit east
+  to 13293
+  exitflag ROAD
+exit up
+  to 13289
+  exitflag ROAD
+description
+|There are several directions to chose from at this junction in the river bluff
+|walk. The walk curves a bit to the north, aiming travellers toward a decaying
+|structure. To the east one can ascend an aged causeway over the bluff. The sound
+|of river water beckons to the south and this scenic walk continues upward. A
+|plethora of choices in which one can walk in the long ago forgotten footsteps of
+|this once grand city's residents. There is a sticky substance covering the
+|ground to the north.
+|
+
+room mume:11812692
+id 99150
+name Receding Pier
+fingerprint 3b5dd059ca65
+area Ost-in-Edhil
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain SHALLOW
+coord 296 -203 0
+exit north
+  to 99129
+exit east
+  to 99151
+description
+|Five rectangular stone pillars coming out of the water look to be part of an
+|ancient pier. A sixth pillar must have existed at some point but it is gone now,
+|either crumbled or washed away. It is easy to imagine planks of wood running
+|between these stones creating an S-shape landing stretching out over the river.
+|
+contents
+|A snowy-white egret stands here alertly.
+|
+
+room mume:768729
+id 99151
+name Empty Harbour
+fingerprint 344a310d6caf
+area Ost-in-Edhil
+sundeath SUNDEATH
+terrain WATER
+coord 297 -203 0
+loadflag HERB
+mobflag AGGRESSIVE_MOB
+exit south
+  to 12742
+exit east
+  to 99152
+exit west
+  to 99150
+description
+|A long metal chain with links so strong they have withstood the centuries
+|extends from a stone column into the depths of the river. Several other stone
+|columns extend out in a line several feet into the river. The various water
+|stages of the river have left their marks on the columns by eroding and
+|discolouring the granite. One can imagine that in the past the citizens of this
+|ancient city docked their ships in this safe river harbour.
+|
+contents
+|A blooming water-lily floats on the surface of the water.
+|A large pike is lurking in the mud by the bottom.
+|A large pike is lurking in the mud by the bottom.
+|
+
+room mume:1032292
+id 99152
+name Flooded Pier
+fingerprint c7ba67df7b48
+area Ost-in-Edhil
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain SHALLOW
+coord 298 -203 0
+exit north
+  to 13294
+exit west
+  to 99151
+description
+|A few stone posts and some badly rusted chains are all that is left of this
+|abandoned pier. So old is the chain, one good tug from a small child would
+|surely loosen several links. Much of the bluff has eroded over the centuries
+|leaving some portions totally surrounded by water. Each time the river rises
+|much of the southern section of this area floods leaving everything here
+|knee-deep under water.
+|
+contents
+|A snowy-white egret stands here alertly.
+|A sturdy pack horse is standing here.
+|
+
+room mume:15546659
+id 99183
+name Quiet Hollow
+fingerprint 6bda2e918847
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 234 -165 0
+exit north
+  to 11365
+  exitflag ROAD
+exit south
+  to 11368
+  exitflag ROAD
+exit east
+  to 99289
+description
+|Nestling in the lee of a small hillock to the east, this quiet hollow is quite
+|sheltered, and fed by the waters of the nearby river its fertile soil is
+|carpeted by thick grass and wildflowers. A faint trail can barely be discerned
+|among the lush vegetation, but it seems that someone often travels north and
+|south through this area.
+|
+contents
+|Yellow flowers, with grey-green foliage, grow in clusters here.
+|Some delicious wild strawberries grow on the ground.
+|A cute rabbit is here.
+|
+
+room mume:4518192
+id 99265
+name Deep in the Forest
+fingerprint 38a6a686e81d
+area the Road to Tharbad
+terrain FOREST
+coord 229 -171 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 11368
+  exitflag RANDOM
+exit south
+  to 99266
+  exitflag RANDOM
+exit east
+  to 99270
+  exitflag RANDOM
+exit west
+  to 99270
+  exitflag RANDOM
+description
+|This forest must be one of the last remnants of a far greater woodland, which
+|once covered all Minhiriath, before the devastating deforestations by the men of
+|Numenor, who sought wood for their shipwrights, and to build their haven at Lond
+|Daer, far away on the coast. Tall and ancient trees completely surround you,
+|their long branches forming a leafy canopy overhead, but it seems that to the
+|north, the woodland thins out somewhat.
+|
+
+room mume:492590
+id 99266
+name Deep in the Forest
+fingerprint abf419267602
+area the Road to Tharbad
+terrain FOREST
+coord 229 -172 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 99265
+  exitflag RANDOM
+exit south
+  to 99267
+  exitflag RANDOM
+exit east
+  to 99269
+  exitflag RANDOM
+exit west
+  to 99269
+  exitflag RANDOM
+description
+|This forest must be one of the last remnants of a far greater woodland, which
+|once covered all Minhiriath, before the devastating deforestations by the men of
+|Numenor, who sought wood for their shipwrights, and to build their haven at Lond
+|Daer, far away on the coast. Tall and ancient trees completely surround you,
+|their long branches forming a leafy canopy overhead, and amid the dense, knotted
+|tangle of underbrush, any pathway is rapidly swallowed up, making it a difficult
+|task indeed to find a way through the woods.
+|
+contents
+|A cluster of dark green, feathery fronds flourishes in the shade.
+|A beautiful and docile horse is standing here.
+|A nightingale is here, chirping a sweet melody.
+|A nightingale is here, chirping a sweet melody.
+|A huge, black wolf is here, ready to devour.
+|
+
+room mume:5126870
+id 99267
+name Deep in the Forest
+fingerprint c7602b38f8b0
+area the Road to Tharbad
+terrain FOREST
+coord 229 -173 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 99266
+  exitflag RANDOM
+exit south
+  exitflag NO_EXIT
+  exitflag RANDOM
+exit east
+  to 99268
+  exitflag RANDOM
+exit west
+  to 99268
+  exitflag RANDOM
+description
+|This forest must be one of the last remnants of a far greater woodland, which
+|once covered all Minhiriath, before the devastating deforestations by the men of
+|Numenor, who sought wood for their shipwrights, and to build their haven at Lond
+|Daer, far away on the coast. Tall and ancient trees completely surround you,
+|their long branches forming a leafy canopy overhead, and amid the dense, knotted
+|tangle of underbrush, any pathway is rapidly swallowed up, making it a difficult
+|task indeed to find a way through the woods.
+|
+contents
+|A cluster of dark green, feathery fronds flourishes in the shade.
+|Some thick writhing vines whip all around you.
+|A sturdy guardsman is here, his weapon at the ready.
+|
+
+room mume:3225070
+id 99268
+name Deep in the Forest
+fingerprint cb793cba8373
+area the Road to Tharbad
+terrain FOREST
+coord 230 -173 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 99269
+  exitflag RANDOM
+exit south
+  to 99278
+  exitflag RANDOM
+exit east
+  to 99267
+  exitflag RANDOM
+exit west
+  to 99267
+  exitflag RANDOM
+description
+|This forest must be one of the last remnants of a far greater woodland, which
+|once covered all Minhiriath, before the devastating deforestations by the men of
+|Numenor, who sought wood for their shipwrights, and to build their haven at Lond
+|Daer, far away on the coast. Tall and ancient trees completely surround you,
+|their long branches forming a leafy canopy overhead, but it seems that to the
+|south, the woodland thins out somewhat.
+|
+
+room mume:16169081
+id 99269
+name Deep in the Forest
+fingerprint abf419267602
+area the Road to Tharbad
+terrain FOREST
+coord 230 -172 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 99270
+  exitflag RANDOM
+exit south
+  to 99268
+  exitflag RANDOM
+exit east
+  to 99266
+  exitflag RANDOM
+exit west
+  to 99266
+  exitflag RANDOM
+description
+|This forest must be one of the last remnants of a far greater woodland, which
+|once covered all Minhiriath, before the devastating deforestations by the men of
+|Numenor, who sought wood for their shipwrights, and to build their haven at Lond
+|Daer, far away on the coast. Tall and ancient trees completely surround you,
+|their long branches forming a leafy canopy overhead, and amid the dense, knotted
+|tangle of underbrush, any pathway is rapidly swallowed up, making it a difficult
+|task indeed to find a way through the woods.
+|
+contents
+|A cluster of dark green, feathery fronds flourishes in the shade.
+|A domesticated pony, beast of burden to many, stands here.
+|A bear is here, covered with coarse black fur.
+|An old, yet beautiful woman looks piercingly at you.
+|A nightingale is here, chirping a sweet melody.
+|
+
+room mume:13915972
+id 99270
+name Deep in the Forest
+fingerprint de1ee62db911
+area the Road to Tharbad
+terrain FOREST
+coord 230 -171 0
+mobflag AGGRESSIVE_MOB
+exit south
+  to 99269
+  exitflag RANDOM
+exit east
+  to 99265
+  exitflag RANDOM
+exit west
+  to 99265
+  exitflag RANDOM
+description
+|This forest must be one of the last remnants of a far greater woodland, which
+|once covered all Minhiriath, before the devastating deforestations by the men of
+|Numenor, who sought wood for their shipwrights, and to build their haven at Lond
+|Daer, far away on the coast. Tall and ancient trees completely surround you,
+|their long branches forming a leafy canopy overhead, and amid the dense, knotted
+|tangle of underbrush, any pathway is rapidly swallowed up, making it a difficult
+|task indeed to find a way through the woods.
+|
+contents
+|A cluster of dark green, feathery fronds flourishes in the shade.
+|A tree-snake lies wrapped around one of the tree branches.
+|A huge, black wolf is here, ready to devour.
+|
+
+room mume:16178894
+id 99278
+name Forest Border
+fingerprint be400ca1883a
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 230 -174 0
+loadflag FOOD
+exit north
+  to 99268
+exit south
+  to 99279
+  exitflag ROAD
+description
+|A few scattered trees mark the border of a forest, which stretches north from
+|here, rapidly thickening. Though thinly spread, the trees here are old and
+|gnarled, yet still strong and healthy. Perhaps this is one of the few remnants
+|of the massive forests which once covered the lands, before they were laid bare
+|to provide wood for the mighty Numenorean fleets.
+|
+contents
+|A cluster of dark green, feathery fronds flourishes in the shade.
+|There are two piles of pine nuts here.
+|Furdul (FF) is here, riding a trained horse.
+|
+
+room mume:16421366
+id 99279
+name At the Old Well
+fingerprint 6978be5d4a83
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 230 -175 0
+exit north
+  to 99278
+  exitflag ROAD
+exit east
+  to 11446
+  exitflag ROAD
+description
+|An old stone well stands at the centre of a small glade of trees. In contrast to
+|the ancient woodland north of here, these trees seem to have been planted and
+|cultivated on purpose, though they appear to have been left untended for many
+|years, judging by the thick weeds which have sprung up around them. The well
+|itself is surrounded by a broad pathway of heavy stone paving, but even this is
+|in a poor state of repair, with many of the blocks cracked and weeds poking up
+|between them.
+|
+contents
+|A large beautiful rose bush is blooming here.
+|Deep inside the bush, there are two red roses with leaves and thorny stems.
+|
+
+room mume:12774006
+id 99289
+name At the Top of a Small Hillock
+fingerprint aa7f6dc0a593
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 235 -165 0
+exit north
+  to 11240
+  exitflag CLIMB
+exit south
+  to 11369
+exit east
+  to 99290
+  exitflag CLIMB
+exit west
+  to 99183
+description
+|This small hill rises only a little above the height of the surrounding lands,
+|but it nonetheless offers a commanding view of the countryside, as the terrain
+|is low and flat in all directions. A small river flows by to the east of here,
+|its waters keeping the land lush and fertile, and further in the distance a wide
+|road can be seen.
+|
+
+room mume:16240470
+id 99290
+name Sparkling Waters of a Small River
+fingerprint dd38a92d9617
+area the Road to Tharbad
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain WATER
+coord 236 -165 0
+exit north
+  to 11241
+exit south
+  to 11370
+  exitflag CLIMB
+exit east
+  to 11243
+  exitflag FLOW
+exit west
+  to 99289
+  exitflag CLIMB
+description
+|The river is surrounded by leafy bushes and weeds, which plunge some of their
+|stalks and branches low, creating small whirling eddies in the current. The
+|water here is deep, but very clear, so that it is still possible to see the
+|riverbed, but further to the east the river grows wider and shallower, with
+|large rocks and boulders breaking the surface of the water, creating waves and
+|small sections of whitewater.
+|
+contents
+|A bass swims here.
+|A fat carp swims here.
+|
+
+room mume:4644741
+id 99313
+name On an Overgrown Pathway
+fingerprint ef8e5d10fac8
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 252 -161 0
+exit north
+  to 11935
+  exitflag DOOR
+exit south
+  to 12077
+  exitflag ROAD
+description
+|Perhaps this was once a much-used path, but now it is cracked and over- grown
+|with weeds. Loose stones are scattered about, and it is hard to tell for certain
+|where the path ends, and the garden begins. And the garden itself, lying to
+|either side of the trail, is also choked with rough weeds, apparently not tended
+|to in many months. Even the barn to the north, to which the pathway leads,
+|stands in a state of disrepair.
+|
+contents
+|Farmer Black is standing here, looking very angry and crazed.
+|A small, loyal beagle is here, eager to please.
+|
+
+room mume:12417625
+id 99326
+name Glanduin Delta
+fingerprint 52dbfc7652c7
+area the Swanfleet
+terrain SHALLOW
+coord 253 -168 -1
+exit south
+  to 11856
+exit west
+  to 99327
+description
+|The waters of the Glanduin have made a kind of flooded valley here. The land is
+|not overused by the small animals here and is not very comfortable to walk
+|across.
+|
+contents
+|A cute rabbit is here.
+|
+
+room mume:11414570
+id 99327
+name Glanduin Delta
+fingerprint df958b0ab6df
+area the Swanfleet
+terrain SHALLOW
+coord 252 -168 -1
+exit south
+  to 11855
+exit east
+  to 99326
+exit west
+  to 99328
+description
+|This area of the valley is much more peaceful than the expanses of lush
+|vegetation filled with excited birds and other wildlife. The river is almost
+|still here. The water seems to be used by animals for refreshment and it is
+|perfectly clear and looks quite safe to drink.
+|
+
+room mume:11139465
+id 99328
+name Under the Bridge across the Hoarwell
+fingerprint 6645107327fe
+area the Swanfleet
+terrain WATER
+coord 251 -168 -1
+exit north
+  to 11885
+exit south
+  to 11854
+  exitflag FLOW
+exit east
+  to 99327
+exit up
+  to 11924
+description
+|The river Hoarwell flows under a worn wooden bridge, that casts a thick shade on
+|the water. The river itself flows from the north to the south at a steady pace
+|and the sounds of two great rivers mixing their waters comes from the east.
+|
+contents
+|A bass swims here.
+|A salmon swims here.
+|A salmon swims here.
+|A bass swims here.
+|A salmon swims here.
+|
+
+room mume:4342177
+id 99341
+name Mouth of a Culvert
+fingerprint 0fbf432e9227
+area Eregion
+terrain SHALLOW
+coord 273 -170 -1
+exit north
+  to 99342
+exit south
+  to 12361
+description
+|A low stone-walled passage leads northward from the river into the levee which
+|carries the old dwarven road. Its floor is awash with mud, slime, and river
+|water; soft, scaleless living things brush past your feet.
+|
+
+room mume:16187040
+id 99342
+name In a Culvert
+fingerprint da2898952450
+area Eregion
+terrain INDOORS
+coord 273 -169 -1
+loadflag ARMOUR
+exit south
+  to 99341
+description
+|This stone passage formerly carried the waters of a stream through the levee
+|supporting the elevated road. Something has blocked the culvert at the north
+|end, however, leaving it dry. Silent, isolated, thirty feet beneath the solid
+|stones of the ancient pavement, and completely black, the empty passage seems
+|untenanted except by small animals who have left their tracks here and there in
+|the dried mud on the floor.
+|
+contents
+|A little stone lies on the ground.
+|
+note
+|Eq: whetstone
+|
+
+room mume:14828063
+id 99343
+name Forglanduin River
+fingerprint 945eadea50ee
+area Eregion
+sundeath SUNDEATH
+terrain SHALLOW
+coord 277 -171 0
+exit north
+  to 95762
+exit south
+  to 12364
+exit east
+  to 12379
+exit west
+  to 12362
+description
+|Here the Forglanduin is a broad, shallow expanse, with exposed gravel bars
+|running parallel to the east-west current. Clumps of grass have sprung up from
+|some of the higher mounds of sand. To the north, standing on stone columns forty
+|feet tall, an ancient causeway carries the Road of the Smiths.
+|
+contents
+|A heron is stalking the area, looking for fish.
+|
+
+room mume:6634841
+id 99350
+name Under the Causeway
+fingerprint 9903584463a3
+area Eregion
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 277 -171 -1
+exit north
+  to 95760
+exit east
+  to 99352
+exit west
+  to 12379
+description
+|Here in the permanent shadow of the ancient causeway is a long dark expanse of
+|apparently lifeless mud and earth. The smell of decaying leaves fills the
+|blackness. On the outside of the columns, nearest the light of the rising and
+|setting sun, the stone is covered with a thin blanket of moss.
+|
+contents
+|A green frog is here, hopping around.
+|
+
+room mume:10463514
+id 99351
+name Road of the Smiths
+fingerprint d655e2b3ff59
+area Eregion
+sundeath SUNDEATH
+terrain ROAD
+coord 280 -172 0
+exit north
+  to 99352
+exit south
+  to 12134
+  exitflag ROAD
+exit east
+  to 12186
+exit west
+  to 12131
+  exitflag ROAD
+description
+|This ancient stone road follows the outside of a bend in the Glanduin here as it
+|curves from the south to the west. The road is elevated a few feet above the
+|surrounding flat, moist terrain here. In the cracks between the stone, grasses
+|and weeds have begun to sprout. Built five thousand years ago and more, today it
+|is nearly unused.
+|
+contents
+|A large rabbit looks peacefully at you, ready to dart away.
+|
+
+room mume:11143931
+id 99352
+name Oak Grove
+fingerprint 777b19a66772
+area Eregion
+sundeath SUNDEATH
+terrain FOREST
+coord 280 -171 0
+exit north
+  to 12118
+exit south
+  to 99351
+exit east
+  to 12187
+  exitflag CLIMB
+exit west
+  to 99350
+description
+|Here the ground is moist and fertile; tall grass and leafy bushes grow thickly,
+|and some great old oak trees stand in clumps. In the daytime songbirds might be
+|heard twittering in their branches. A small stream trickles out of the rocks to
+|the east, winding about and emptying into the fens to the north.
+|
+contents
+|A fallow deer is grazing peacefully here.
+|
+
+room mume:16494404
+id 99368
+name Thick Scrub
+fingerprint fc6d98812310
+area Eregion
+ridable RIDABLE
+sundeath SUNDEATH
+terrain FIELD
+coord 269 -165 0
+mobflag RATTLESNAKE
+exit north
+  to 12326
+exit south
+  to 12324
+exit east
+  to 12328
+exit west
+  to 12314
+description
+|Small bushes eke out a meagre existence on this patch of barren ground. Thorny
+|vines intertwined among the thin brown branches of the bushes make the thought
+|of trampling them an undesirable option. The ground is cracked and parched in
+|some places, a good indication that this area either does not receive much
+|moisture or that it does not retain it well.
+|
+contents
+|A holly bush with dark green leaves is growing here.
+|Partly covered by the bush's green leaves, there are two piles of inkberries.
+|A diamond-back rattlesnake is coiled here, ready to strike.
+|A small brown snake is slithering around here.
+|A black raven flies in the sky searching for flesh to prey upon.
+|
+
+room mume:13855005
+id 99383
+name Thorny Brush
+fingerprint 73cd6035f8b8
+area the Old East Road
+ridable RIDABLE
+sundeath SUNDEATH
+terrain BRUSH
+coord 281 -74 0
+exit north
+  to 5330
+exit south
+  to 5159
+  doorflag DELAYED
+  exitflag DOOR
+  exitflag DAMAGE
+  door_kept FIX.927: the brush lets you in, not out; the door back is closed and hard to open (the user, 2026-12-05)
+exit east
+  to 5327
+exit west
+  to 99384
+  doorflag DELAYED
+  exitflag DOOR
+  exitflag DAMAGE
+  door_kept FIX.927: the brush lets you in, not out; the door back is closed and hard to open (the user, 2026-12-05)
+description
+|You find yourself amid a stand of thorny bushes which tear your clothes and skin
+|as you try to wade through it. It is at times so thick and dense that you wonder
+|whether you will become stuck in it. But, fortunately, your constant pain pays
+|off as your limbs move you, albeit slow and painfully, through this sea of
+|thorns.
+|
+contents
+|A giant rat patters against you, squeaking maliciously.
+|
+
+room mume:3012319
+id 99384
+name Thorny Brush
+fingerprint 038fc1080f22
+area the Old East Road
+ridable RIDABLE
+sundeath SUNDEATH
+terrain BRUSH
+coord 280 -74 0
+exit north
+  to 116177
+exit south
+  to 5158
+  exitflag DOOR
+  door_kept FIX.927: the brush lets you in, not out; the door back is closed and hard to open (the user, 2026-12-05)
+exit east
+  to 99383
+exit west
+  doorname brush
+  to 5334
+  exitflag DOOR
+  door_kept FIX.927: the brush lets you in, not out; the door back is closed and hard to open (the user, 2026-12-05)
+exit down
+  doorname thornymat
+  to 99388
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|You find yourself amid a stand of thorny bushes which tear your clothes and skin
+|as you try to wade through it. It is at times so thick and dense that you wonder
+|whether you will become stuck in it. But, fortunately, your constant pain pays
+|off as your limbs move you, albeit slow and painfully, through this sea of
+|thorns.
+|
+
+room mume:12844686
+id 99388
+name Thorny Cavern
+fingerprint 6c328716a41c
+area the Old East Road
+light LIT
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 278 -70 0
+exit south
+  to 99390
+exit up
+  to 99384
+  exitflag DOOR
+description
+|This is the valley of a small, muddy stream, the banks of which have become so
+|overgrown with a jungle of thorny bushes and vines that the walls of vegetation
+|have met overhead to form a ceiling of interlaced canes and creepers. There is
+|no direct sunlight here at all; when it is noon outside and above, it is
+|twilight here. The streambed is flat and stony; otherwise thornbushes would be
+|growing everywhere, and this vacuity would not exist. The water trickles
+|mournfully from pool to pool.
+|
+
+room mume:14255637
+id 99390
+name A Dark and Muddy Culvert
+fingerprint b7333eb87dd5
+area the Old East Road
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain SHALLOW
+coord 278 -71 0
+exit north
+  to 99388
+exit south
+  to 5213
+description
+|This is a long, stone-vaulted passage, now sunk hip-deep in sand and peaty mud,
+|leading under the East Road and carrying a trickle of water southward. The
+|roof-stones seem sturdy, but trickles of water leak around them here and there,
+|and pale dribbles of lime have solidified as dirty, fragile stalactites. Strange
+|footprints can be seen in the mud - almost human, yet smaller, and clawed.
+|
+
+room mume:4211872
+id 99412
+name Old East Road
+fingerprint fa7dff530442
+area the Old East Road
+ridable RIDABLE
+sundeath SUNDEATH
+terrain ROAD
+coord 278 -76 0
+exit north
+  to 5156
+  exitflag ROAD
+exit south
+  to 5174
+exit west
+  to 5154
+  exitflag ROAD
+description
+|Here the battered reminants of the road twist north and west, retreating from a
+|stand of spiney bushes and dark gnarled trees. You hear no sounds of birds
+|besides those of carrion birds circling constantly above and you see no animal
+|but only insects which attack your skin and attempt to blight your food and
+|water. A sense of foreboding washes over you and you wonder if you will ever
+|leave this barren place.
+|
+
+room mume:12757268
+id 99414
+name Gentle Slope
+fingerprint 4221002f17ab
+area the Old East Road
+sundeath SUNDEATH
+terrain FIELD
+coord 246 -82 0
+exit south
+  to 4609
+exit east
+  to 4611
+exit west
+  to 4607
+description
+|You can now walk with ease on this nice path. At last, you feel a nice wind
+|blowing in your hair. You can smell the fine perfume of the flowering bushes
+|growing next to you; a sensation of freedom fills your body. Isn't life
+|beautiful?
+|
+
+room mume:4336835
+id 99415
+name Hedge Trail
+fingerprint 8536fe12803b
+area the Old East Road
+sundeath SUNDEATH
+terrain FIELD
+coord 241 -80 0
+exit south
+  to 99418
+exit east
+  to 99416
+  exitflag ROAD
+exit west
+  to 4593
+  exitflag ROAD
+description
+|As a trustworthy companion, the trail follows the hedge closely in every small
+|twist and turn. Like an elder brother the hedge guides the trail west and east
+|towards bree and the lands beyond Weathertop. South of here lie bleak sandy
+|plains, the south downs.
+|
+
+room mume:11645315
+id 99416
+name Hedge Trail
+fingerprint 695bec7a5f41
+area the Old East Road
+sundeath SUNDEATH
+terrain FIELD
+coord 242 -80 0
+exit south
+  to 99417
+exit west
+  to 99415
+  exitflag ROAD
+description
+|South of here is the eastern end of the barren lands called the south downs, a
+|long stretch of sand where few living creatures and plants will be found. The
+|earth around here is more hard soil, brown and cracked. The hedge grows fairly
+|thin a few yards north of here, with large burnt areas for some reason.
+|
+
+room mume:6931021
+id 99417
+name The Edge
+fingerprint ec83d3147637
+area the Old East Road
+sundeath SUNDEATH
+terrain FIELD
+coord 242 -81 0
+exit north
+  to 99416
+exit west
+  to 99418
+description
+|This is where the downs seem to end. You can see the hedge far north, while the
+|hilly, sandy plains stretch out to the west. The snakes and worms around this
+|place are not exactly the sort of company most people prefer, and the area seems
+|desolate and uninhabited.
+|
+contents
+|A worm is here slithering around.
+|
+
+room mume:14247865
+id 99418
+name The South Downs
+fingerprint f3055fad778e
+area the Old East Road
+sundeath SUNDEATH
+terrain FIELD
+coord 241 -81 0
+exit north
+  to 99415
+exit east
+  to 99417
+exit west
+  to 4580
+description
+|Around here the downs are somewhat sandy and hilly, with bleached grass growing
+|in sparse tufts. Small traces on the ground gives evidence of snakes that
+|inhabit the area, dousing on the small flat rocks on hot sunny days.
+|
+
+room mume:12364308
+id 99419
+name Midgewater Marshes
+fingerprint a8e4897a7e11
+area the Old East Road
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain SHALLOW
+coord 226 -75 0
+exit north
+  to 99459
+exit south
+  to 4396
+exit east
+  to 4406
+exit west
+  to 99441
+description
+|It is difficult to walk here, as the thick black mud underfoot grabs and holds
+|feet, and the reeds -- some more than an inch in diameter -- press close on
+|every side. To the north, the stand of reeds becomes even more tangled, while in
+|every other direction they gradually peter out into the standard vegetation of
+|the marsh.
+|
+
+room mume:6148830
+id 99436
+name Midgewater Marshes
+fingerprint e56f012ee4dd
+area the Old East Road
+sundeath SUNDEATH
+terrain SHALLOW
+coord 224 -75 0
+exit north
+  to 99508
+  exitflag RANDOM
+exit south
+  to 4394
+  exitflag RANDOM
+exit east
+  to 99441
+  exitflag RANDOM
+exit west
+  to 117897
+  exitflag RANDOM
+description
+|The frequent stretches of deep mud and black ponds makes it impossible to travel
+|in a given direction with any certainty. On all sides the marshes reign
+|unchallenged, providing a home to ravenous hordes of biting and stinging
+|insects, who in turn sustain a huge population of frogs and other less familiar
+|predators.
+|
+contents
+|A neekerbreeker is standing here.
+|A frog is standing here.
+|
+
+room mume:5523123
+id 99441
+name Midgewater Marshes
+fingerprint e56f012ee4dd
+area the Old East Road
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain SHALLOW
+coord 225 -75 0
+exit north
+  to 99454
+exit south
+  to 4395
+exit east
+  to 99419
+exit west
+  to 99436
+description
+|The frequent stretches of deep mud and black ponds makes it impossible to travel
+|in a given direction with any certainty. On all sides the marshes reign
+|unchallenged, providing a home to ravenous hordes of biting and stinging
+|insects, who in turn sustain a huge population of frogs and other less familiar
+|predators.
+|
+contents
+|A frog is standing here.
+|
+
+room mume:3947678
+id 99454
+name Midgewater Marshes
+fingerprint f3d792f6c958
+area the Old East Road
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain SHALLOW
+coord 225 -74 0
+exit north
+  to 99510
+exit south
+  to 99441
+exit east
+  to 99459
+exit west
+  to 99508
+description
+|The frequent stretches of deep mud and black ponds makes it impossible to travel
+|in a given direction with any certainty. On all sides the marshes reign
+|unchallenged, providing a home to ravenous hordes of biting and stinging
+|insects, who in turn sustain a huge population of frogs and other less familiar
+|predators.
+|
+contents
+|A frog is standing here.
+|A frog is standing here.
+|
+
+room mume:7059263
+id 99459
+name Dense Reeds
+fingerprint b098e711f4e4
+area the Old East Road
+ridable RIDABLE
+sundeath SUNDEATH
+terrain SHALLOW
+coord 226 -74 0
+exit north
+  to 99507
+  exitflag RANDOM
+exit south
+  to 99419
+  exitflag RANDOM
+exit east
+  to 99460
+  exitflag RANDOM
+exit west
+  to 99454
+  exitflag RANDOM
+description
+|The reeds in this area are dense almost beyond belief. Each step requires a huge
+|effort to clear a path, and after passage the resilient reeds spring back as if
+|no one had been there at all.
+|
+contents
+|A sturdy pack horse is standing here.
+|A stocky mountain mule is here, waiting to serve.
+|
+
+room mume:11684001
+id 99460
+name Dense Reeds
+fingerprint 2dcaa83f59bf
+area the Old East Road
+ridable RIDABLE
+sundeath SUNDEATH
+terrain SHALLOW
+coord 227 -74 0
+exit north
+  to 99503
+  exitflag RANDOM
+exit south
+  to 4406
+  exitflag RANDOM
+exit east
+  to 99461
+  exitflag RANDOM
+exit west
+  to 99459
+  exitflag RANDOM
+description
+|The reeds press in on all sides, obscuring vision in every direction. The ground
+|is covered with a foot of black water, and below the water, thick mud sucks at
+|each footstep. Occasionally the incessant hum of the insects is broken by the
+|splash of something falling into the water.
+|
+
+room mume:2392838
+id 99461
+name Sedges
+fingerprint c5bd13d478db
+area the Old East Road
+ridable RIDABLE
+sundeath SUNDEATH
+terrain SHALLOW
+coord 228 -74 0
+exit north
+  to 99642
+  exitflag RANDOM
+exit south
+  to 4405
+  exitflag RANDOM
+exit east
+  to 99462
+  exitflag RANDOM
+exit west
+  to 99460
+  exitflag RANDOM
+description
+|The soil in this dense stand of sedges is very moist, but not so much that it
+|sticks to boots. All around the buzzing of hordes of insects fills the air. To
+|the south a thick blanket of mist covers the ground, but in every other
+|direction the marsh continues.
+|
+contents
+|A sturdy pack horse is standing here.
+|
+
+room mume:10021841
+id 99462
+name Sedges
+fingerprint 440c8e4da87a
+area the Old East Road
+ridable RIDABLE
+sundeath SUNDEATH
+terrain SHALLOW
+coord 229 -74 0
+exit north
+  to 99471
+  exitflag RANDOM
+exit south
+  to 4404
+  exitflag RANDOM
+exit east
+  to 4375
+  exitflag RANDOM
+exit west
+  to 99461
+  exitflag RANDOM
+description
+|This is a dense stand of sedges mixed with various species of marsh plants. The
+|noise of multitudes of insects is omnipresent -- a constant reminder of why this
+|place was called the Midgewater.
+|
+
+room mume:6795025
+id 99471
+name Sedges
+fingerprint f99b500d881f
+area the Old East Road
+ridable RIDABLE
+terrain SHALLOW
+coord 229 -73 0
+exit north
+  to 99646
+exit south
+  to 99462
+exit east
+  to 4362
+exit west
+  to 99642
+description
+|In every direction, the marshes continue unchallenged. It is nearly impos- sible
+|to move consistently in a given direction, as every few feet some obstacle or
+|another presents itself. Here the primary obstruction are dense impassable
+|growths of sedges that cluster together on may small islets.
+|
+contents
+|A swarm of mosquitoes is here, humming around you.
+|
+
+room mume:3421819
+id 99503
+name Midgewater Marshes
+fingerprint 715b7e156cd5
+area the Old East Road
+ridable NOT_RIDABLE
+terrain SHALLOW
+coord 227 -73 0
+exit north
+  to 99503
+exit south
+  to 99460
+exit east
+  to 99642
+exit west
+  to 99507
+description
+|Much of the open water here is covered with green algae that hides the murky
+|depths beneath. The odour of marsh gas and rotten vegetation is prominent, and
+|the smell seems to cling to everything. The black mud has the consistency of
+|thick soup, and care must be taken not to step into the sporadic deep pockets of
+|it.
+|
+
+room mume:6810739
+id 99507
+name Midgewater Marshes
+fingerprint ca887f26616e
+area the Old East Road
+ridable NOT_RIDABLE
+terrain SHALLOW
+coord 226 -73 0
+exit north
+  to 99507
+exit south
+  to 99459
+exit east
+  to 99503
+exit west
+  to 99510
+description
+|Deep pockets of mud and frequent stretches of murky water make travel here an
+|arduous ordeal. Each step must be taken with care, for who knows how far one may
+|sink into the muck. The incessant droning of throngs of insects cannot drown out
+|the occasional splash of some larger creature taking to the water.
+|
+contents
+|A sturdy pack horse is standing here.
+|A sturdy pack horse is standing here.
+|A stocky mountain mule is here, waiting to serve.
+|
+
+room mume:7248537
+id 99508
+name Midgewater Marshes
+fingerprint c67457b973b4
+area the Old East Road
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain SHALLOW
+coord 224 -74 0
+exit north
+  to 99509
+exit south
+  to 99436
+exit east
+  to 99454
+exit west
+  to 117908
+description
+|The frequent stretches of deep mud and black ponds make it impossible to travel
+|in a given direction with any certainty. On all sides the marshes reign
+|unchallenged, providing a home to ravenous hordes of biting and stinging
+|insects, who in turn sustain a huge population of frogs and other less familiar
+|predators.
+|
+
+room mume:4066375
+id 99509
+name Midgewater Marshes
+fingerprint ece06aec69d6
+area the Old East Road
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain SHALLOW
+coord 224 -73 0
+exit north
+  to 4333
+exit south
+  to 99508
+exit east
+  to 99510
+description
+|The frequent stretches of deep mud and black ponds makes it impossible to travel
+|in a given direction with any certainty. On all sides the marshes reign
+|unchallenged, providing a home to ravenous hordes of biting and stinging
+|insects, who in turn sustain a huge population of frogs and other less familiar
+|predators.
+|
+
+room mume:6847621
+id 99510
+name Midgewater Marshes
+fingerprint e56f012ee4dd
+area the Old East Road
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain SHALLOW
+coord 225 -73 0
+exit north
+  to 99510
+exit south
+  to 99454
+exit east
+  to 99507
+exit west
+  to 99509
+description
+|The frequent stretches of deep mud and black ponds makes it impossible to travel
+|in a given direction with any certainty. On all sides the marshes reign
+|unchallenged, providing a home to ravenous hordes of biting and stinging
+|insects, who in turn sustain a huge population of frogs and other less familiar
+|predators.
+|
+
+room mume:15929569
+id 99544
+name Midgewater Marshes
+fingerprint e56f012ee4dd
+area the Midgewaters
+ridable NOT_RIDABLE
+terrain SHALLOW
+coord 228 -71 0
+exit north
+  to 99573
+  exitflag RANDOM
+exit south
+  to 99667
+  exitflag RANDOM
+exit east
+  to 4349
+  exitflag RANDOM
+exit west
+  to 99544
+  exitflag RANDOM
+description
+|The frequent stretches of deep mud and black ponds makes it impossible to travel
+|in a given direction with any certainty. On all sides the marshes reign
+|unchallenged, providing a home to ravenous hordes of biting and stinging
+|insects, who in turn sustain a huge population of frogs and other less familiar
+|predators.
+|
+contents
+|A swarm of mosquitoes is here, humming around you.
+|A frog is standing here.
+|
+
+room mume:9999779
+id 99573
+name Midgewater Marshes
+fingerprint a78d40c0b7b0
+area the Midgewaters
+ridable RIDABLE
+terrain SHALLOW
+coord 228 -70 0
+loadflag HERB
+exit north
+  to 4352
+exit south
+  to 99544
+exit east
+  to 4350
+exit west
+  to 99573
+description
+|To the north, the dense tangles of chaotic vegetation are not as frequent. Here,
+|each movement is a struggle against the green tendrils of plant life that always
+|seem to be thickest in the direction one travels. Many frogs and less familiar
+|amphibians have grown fat and bloated on the abundant insect life, and their
+|expressionless eyes can be seen everywhere.
+|
+contents
+|A neekerbreeker is standing here.
+|
+note
+|Herb: water-lily
+|
+
+room mume:14800831
+id 99642
+name Sedges
+fingerprint f7bd24f91d80
+area the Old East Road
+terrain SHALLOW
+coord 228 -73 0
+exit north
+  to 99667
+exit south
+  to 99461
+exit east
+  to 99471
+exit west
+  to 99503
+description
+|Travel through this area forces a difficult choice on the wanderer -- whether to
+|slog through the murky water or to fight through the tangled knots of sedges
+|that completely cover every inch of exposed land. The hordes of insects that
+|fill the air gleefully dive at every bit of skin left uncovered, inflicting
+|annoying bites and stings.
+|
+contents
+|A sturdy trained horse is standing here.
+|A sturdy pack horse is standing here.
+|A neekerbreeker is standing here.
+|
+
+room mume:13427502
+id 99646
+name Midgewater Marshes
+fingerprint f0f10cf91cdb
+area the Midgewaters
+ridable NOT_RIDABLE
+terrain SHALLOW
+coord 229 -72 0
+exit north
+  to 4349
+exit south
+  to 99471
+exit east
+  to 4361
+exit west
+  to 99667
+description
+|The frequent stretches of deep mud and black ponds makes it impossible to travel
+|in a given direction with any certainty. On all sides the marshes reign
+|unchallenged, providing a home to ravenous hordes of biting and stinging
+|insects, who in turn sustain a huge population of frogs and other less familiar
+|predators.
+|
+
+room mume:4205549
+id 99667
+name Midgewater Marshes
+fingerprint f0f10cf91cdb
+area the Midgewaters
+ridable NOT_RIDABLE
+terrain SHALLOW
+coord 228 -72 0
+loadflag HERB
+exit north
+  to 99544
+exit south
+  to 99642
+exit east
+  to 99646
+exit west
+  to 99667
+description
+|The frequent stretches of deep mud and black ponds makes it impossible to travel
+|in a given direction with any certainty. On all sides the marshes reign
+|unchallenged, providing a home to ravenous hordes of biting and stinging
+|insects, who in turn sustain a huge population of frogs and other less familiar
+|predators.
+|
+contents
+|A swarm of mosquitoes is here, humming around you.
+|A swarm of mosquitoes is here, humming around you.
+|A swarm of midges is here, humming around you.
+|
+note
+|Herb: figwort
+|
+
+room mume:1997401
+id 99833
+name Midgewater Marshes
+fingerprint e56f012ee4dd
+area the Midgewaters
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain SHALLOW
+coord 224 -70 0
+exit north
+  to 4331
+  exitflag RANDOM
+exit south
+  to 4332
+  exitflag RANDOM
+exit east
+  to 99833
+  exitflag RANDOM
+exit west
+  to 117915
+  exitflag RANDOM
+description
+|The frequent stretches of deep mud and black ponds makes it impossible to travel
+|in a given direction with any certainty. On all sides the marshes reign
+|unchallenged, providing a home to ravenous hordes of biting and stinging
+|insects, who in turn sustain a huge population of frogs and other less familiar
+|predators.
+|
+
+room mume:2682081
+id 99862
+name Midgewater Marshes
+fingerprint e56f012ee4dd
+area the Midgewaters
+ridable NOT_RIDABLE
+terrain SHALLOW
+coord 225 -69 0
+loadflag HERB
+exit north
+  to 4303
+  exitflag RANDOM
+exit south
+  to 99862
+  exitflag RANDOM
+exit east
+  to 4354
+  exitflag RANDOM
+exit west
+  to 4331
+  exitflag RANDOM
+description
+|The frequent stretches of deep mud and black ponds makes it impossible to travel
+|in a given direction with any certainty. On all sides the marshes reign
+|unchallenged, providing a home to ravenous hordes of biting and stinging
+|insects, who in turn sustain a huge population of frogs and other less familiar
+|predators.
+|
+contents
+|A domesticated pony, beast of burden to many, stands here.
+|A buzzing dumbledor is here, flying around you in close circles.
+|
+note
+|Herb: milkweed
+|
+
+room mume:90835
+id 99911
+name The Small Spring
+fingerprint 016419e5e823
+area the Ettenmoors
+sundeath SUNDEATH
+terrain FIELD
+coord 400 -76 0
+loadflag WATER
+loadflag HERB
+loadflag HORSE
+exit north
+  to 99912
+exit south
+  to 7298
+  exitflag DOOR
+exit east
+  to 7284
+exit west
+  to 7282
+description
+|You are standing in front of a small lodge to the south. North is the river
+|Bruinen, hidden behind a grassy slope. Another slope, to the west, leads to a
+|high plateau overlooking the surroundings. To the east, you see a hill.
+|
+contents
+|There are two woody, stemmed plants here.
+|A clear spring babbles as cool water trickles out of the ground.
+|A domesticated pony, beast of burden to many, stands here.
+|A black snake hurries towards you with sly intentions.
+|
+note
+|Herb: tarragon
+|
+
+room mume:8937643
+id 99912
+name Sloping Grounds
+fingerprint a9393700c574
+area the Ettenmoors
+sundeath SUNDEATH
+terrain HILLS
+coord 400 -75 0
+exit south
+  to 99911
+exit east
+  to 7276
+exit west
+  to 7278
+description
+|A rather steep grassy slope carries you up to some high cliffs extending north,
+|over the river. You can reach the riverside by going down, to the east. From the
+|south, you hear the sound of water running in a small spring in front of a
+|wooden lodge.
+|
+contents
+|A wolf cub happily plays here.
+|
+
+room mume:2869401
+id 99936
+name Vast Plains
+fingerprint 975b90712df0
+area the Ettenmoors
+sundeath SUNDEATH
+terrain FIELD
+coord 400 -78 0
+loadflag HERB
+exit north
+  to 7285
+exit south
+  to 7289
+exit east
+  to 7287
+exit west
+  to 7296
+description
+|You are standing in the middle of a grassy sea. Vast plains stretches in all
+|directions, and you see nothing exciting anywhere. Only to the east, something
+|disturbs the flat view - the Misty Mountains towering over the world, hiding
+|it's secrets.
+|
+contents
+|There are two handfuls of clover here.
+|
+note
+|Herb: clover
+|
+
+room mume:869518
+id 99965
+name Rocky Plains
+fingerprint c34c46f1d72a
+area the Ettenmoors
+ridable RIDABLE
+sundeath SUNDEATH
+terrain FIELD
+coord 401 -79 0
+loadflag HERB
+exit north
+  to 7289
+exit south
+  to 7163
+exit east
+  to 7266
+exit west
+  to 7289
+description
+|Rocks fill these plains, and make it very hard to move. To the east, you see a
+|black hole, extending into a hill. Dare you enter to check what that snoring
+|sound comes from? Turning to the south, you notice a small, nearly overgrown
+|trail leading east and west. West and north is nothing but vast plains.
+|
+contents
+|A small cluster of clover grows here.
+|A small cluster of clover grows here.
+|
+note
+|Herb: clover
+|
+
+room mume:14447451
+id 99972
+name Narrow Tunnel
+fingerprint 9ad2ca6d20d5
+area the Ettenmoors
+light DARK
+ridable NOT_RIDABLE
+terrain TUNNEL
+coord 401 -77 0
+exit east
+  to 99973
+description
+|What is this? You have found a very dark and narrow tunnel leading east. You
+|suddenly notice that you have no possibility what so ever to turn back west -
+|the only way to go seems to be on. Making your weapon ready for any unexpected
+|encounters, you crawl on...
+|
+
+room mume:4712106
+id 99973
+name A Lonely Hill
+fingerprint 4b390fb33fcd
+area the Ettenmoors
+light LIT
+ridable RIDABLE
+sundeath SUNDEATH
+terrain HILLS
+coord 402 -77 0
+mobflag AGGRESSIVE_MOB
+exit south
+  doorname rock
+  to 7268
+  doorflag HIDDEN
+  exitflag DOOR
+exit west
+  to 99972
+description
+|You have found a small hill, not reachable from any direction except the small
+|tunnel to the west. Something gives you a feeling that this place had better be
+|left undisturbed. As you look around, to see what the origin of that particular
+|feeling is, you see a small stone standing on the hill. Thick bushes and rocks
+|stops you from moving north, east and south.
+|

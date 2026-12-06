@@ -1,0 +1,781 @@
+room mume:8880047
+id 79965
+name A Musty Food Cellar
+fingerprint a3eca5e9bce0
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain TUNNEL
+coord 329 -236 0
+exit up
+  to 78443
+  exitflag DOOR
+description
+|This small musty room is dug from the earth, with no stone walls. There are
+|shelves that line the walls, and some hooks in the ceiling to hang some meat on.
+|The shelves hold some foods in jars, preserved from the farm garden. There is a
+|small sturdy ladder leaning against one wall, which leads out of this cellar.
+|
+
+room mume:5567152
+id 79970
+name Inside the Cairn
+fingerprint 890337046f6d
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 267 -55 0
+exit up
+  doorname door
+  to 4960
+  doorflag HIDDEN
+  exitflag DOOR
+exit down
+  to 79971
+description
+|This small chamber is hemispherical in shape and built from thick limestone
+|blocks which show a few lichens on their pale surface. This is no tomb for
+|burial and there are no markings on the walls or floor. No light enters this
+|place save the strong light which climbs up the narrow stairs from below casting
+|strong shadows on the inside of the cairn.
+|
+
+room mume:5390092
+id 79971
+name The Antechamber
+fingerprint dbd6db6085a7
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 267 -56 0
+exit east
+  doorname runedoor
+  to 79972
+  doorflag HIDDEN
+  exitflag DOOR
+exit up
+  to 79970
+description
+|This is a small circular chamber of simple faced-stone, while the ground is a
+|series of flagstones. A remarkable portal faces eastwards and is covered in
+|unusual runes and glyphs. These symbols emit a quiet hum and shed a strong light
+|into the room.
+|
+
+room mume:5040501
+id 79972
+name Beyond the Runed Door
+fingerprint 1ffa7457fb47
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 268 -56 0
+exit east
+  to 79973
+exit west
+  to 79971
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|This room east of the runed door marks the beginning of a narrow passage. The
+|door on this side is similar to the side in the antechamber but with far fewer
+|glyphs and no visible lock. This side of the door, the floor continues to be
+|paved with small flagstones. However, the walls of the room are of an irregular
+|nature with large blocks of rough stone protruding. Perhaps these blocks are the
+|former foundations of the Tower of Amon Sul.
+|
+
+room mume:12449752
+id 79973
+name The Narrow Passage
+fingerprint 32426f55f6b0
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 269 -56 0
+exit east
+  to 79974
+exit west
+  to 79972
+description
+|The passage runs straight in an east-west direction even though large stone
+|columns protrude into the tunnel. A sconce is fixed to the south wall although
+|it contains no torch as the fixture has been twisted beyond repair. The ceiling
+|above continues to be low for a tunnel of mannish construction.
+|
+
+room mume:10822941
+id 79974
+name A Narrow Passage
+fingerprint 2b9eede9e7f5
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 270 -56 0
+exit north
+  to 79975
+exit east
+  to 79976
+exit west
+  to 79973
+description
+|The passage goes from west to east, but the continuity of the north wall is at
+|one point broken by a thin opening from roof to floor. A few small flinders of
+|wood also litter the floor.
+|
+
+room mume:8588004
+id 79975
+name An Alcove
+fingerprint 854d4fca8ab3
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 270 -55 0
+exit south
+  to 79974
+description
+|This small chamber is oft visited, as indicated by the large number of small
+|prints in the dirt on the floor. The floor is also littered with several nests
+|made of all manner of debris, which have been purposely dumped here. The walls
+|and ceiling are severely blackened suggesting some kind of fire in the past.
+|
+contents
+|A small rat runs about, oblivious to your presence.
+|
+
+room mume:2816628
+id 79976
+name A Wide Passageway
+fingerprint e96563a04274
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 271 -56 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 79977
+exit west
+  to 79974
+description
+|The passage here increases in width and becomes more worked compared to the
+|passage west. The walls show signs of fittings which have since been removed so
+|no light illuminates the surfaces and probably hasn't for centuries. The floor
+|has a circle of small blue and greenish stones inlaid into it, although many of
+|the tiles have been shattered by something. Finally, the ceiling of the passage
+|is finished with fine traceries, a product of the high skill of the Dunedain.
+|
+contents
+|A spirit floats towards you and howls with an evil laughter.
+|
+
+room mume:5876932
+id 79977
+name The Junction
+fingerprint 9048802c5841
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 272 -56 0
+exit south
+  to 79978
+exit east
+  to 79979
+exit west
+  to 79976
+description
+|Here three rather different passageways come together. The floor, walls and
+|ceiling are a strange blending of the qualities of all three. Depending upon
+|ones views, this blending is the work of a crude and unfocussed artisan, or a
+|glorious balance of all three elements into a greater whole.
+|
+
+room mume:3157644
+id 79978
+name The Vaulted Hallway
+fingerprint 3d1376e4fd04
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 272 -57 0
+exit north
+  to 79977
+exit south
+  to 79989
+description
+|This splendid hallway of silver-veined marble goes north-south. Grand pilasters
+|and ornate statuary adorn the entire length. An elaborate pointed vault,
+|textured by marble roots, resist the mass of earth sleeping above. Under the
+|vault, the floor is a complicated weave of flowing mosaic depicting men on a
+|hill. A few sculptures lie broken but otherwise the area is undamaged.
+|
+
+room mume:14199693
+id 79979
+name The Hallway
+fingerprint 9e22e9af62c5
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 273 -56 0
+exit east
+  to 79980
+exit west
+  to 79977
+description
+|This hallway looks to have been some kind of gallery long ago. Although the
+|pictures and paintings that might have stood here have long gone, the frames
+|remain, being an integral part of the wall.
+|
+
+room mume:11409804
+id 79980
+name Before the Sundered Doors
+fingerprint 9adc429f6e1f
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 274 -56 0
+exit south
+  to 79985
+exit east
+  to 79981
+exit west
+  to 79979
+description
+|To the south of this hallway is a room which was once secured by a pair of
+|thick, riveted doors. They were not sufficient for the task, as some great force
+|has smote the wood, sundering the portals. These doors now lie strewn on the
+|floor. Picture frames of stone in a variety of sizes line the north wall of the
+|hallway, though several directly opposite the doorway have been smashed.
+|
+
+room mume:12397361
+id 79981
+name Before the Great Portal
+fingerprint 39865ab521bb
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 275 -56 0
+exit east
+  to 79982
+  exitflag DOOR
+exit west
+  to 79980
+description
+|The hallway ends at a great steel door, which is framed by stout black pillars.
+|The door is completely devoid of any markings excepting a great lock on the
+|right edge of the door. A lintel of silvery metal hangs over the portal with
+|small inscriptions on it. The walls and ceiling are covered with a thin layer of
+|soot, this soot on the floor revealing footprints both large and small.
+|
+
+room mume:4727809
+id 79982
+name The Rubble-filled Cellar
+fingerprint 81e9923c4230
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 276 -56 0
+exit south
+  to 80004
+exit west
+  to 79981
+  exitflag DOOR
+description
+|This looks like a cellar of old, before the destruction was wrought upon it.
+|Huge blocks of white stone have fallen through the ceiling from above, bringing
+|down much of the roof. An open circular stair can be glimpsed leading upwards
+|into what probably was the Tower of Amon Sul. In the west of the chamber a steel
+|door is held between great black pillars. Stairs lead further down. The last
+|route is southwards through a broken doorway.
+|
+contents
+|A large pile of boulders is sitting here, probably debris from a rockslide.
+|
+
+room mume:1116136
+id 79983
+name The Hidden Storeroom
+fingerprint 7ebf75a9cd6c
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 276 -57 0
+loadflag ARMOUR
+loadflag WEAPON
+exit west
+  doorname seal
+  to 79984
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|Here behind the wall of the armoury is a secret cache of arms and armour, which
+|have lain untouched in a long time. Although unremarkable in appearance, the
+|sealed nature of the stone room has preserved the contents of the room from the
+|ravages of time, since the seal was last broken.
+|
+contents
+|A solid ironbound chest is here.
+|
+
+room mume:5495737
+id 79984
+name The Remains of an Armoury
+fingerprint a613e47fcc30
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 275 -57 0
+exit south
+  to 79987
+  exitflag DOOR
+exit east
+  doorname fireplace
+  to 79983
+  doorflag HIDDEN
+  exitflag DOOR
+exit west
+  to 79985
+description
+|Fallen torso dummies and large racks suggest that this was once a grand armoury.
+|Now there are few signs of what might have once occupied the shelves, except the
+|length of the racks. A small hearth in the east wall contains coals and a few
+|instruments for shaping metal. The paved floor has several man-sized skeletons,
+|bodies without flesh nor finery.
+|
+
+room mume:3900239
+id 79985
+name The Ruined Room
+fingerprint 3e8c0b0c2c7e
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 274 -57 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 79980
+exit south
+  to 79986
+exit east
+  to 79984
+description
+|The chamber, once protected by heavy doors to the north, has been breached and
+|the portals have fallen into this room. Large pieces of furniture have been
+|smashed in the ensuing conflict, many of them also having the black stain of
+|ancient blood. All of this must have taken place a long time ago.
+|
+
+room mume:12302940
+id 79986
+name The Ransacked Weapons-room
+fingerprint 18a475eecd6d
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 274 -58 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 79985
+exit east
+  to 79987
+  exitflag DOOR
+description
+|The racks and cases in this room obviously were former weapon-holders but they
+|are gone. Locks on several cabinets have been smashed suggesting that the place
+|was looted. Many man-sized skeletons litter the floor, devoid of any flesh or
+|apparel. An anvil and cold-drop still remain although there seems to be no
+|source of heating to complement the process.
+|
+
+room mume:9485414
+id 79987
+name Barracks
+fingerprint 0e92e7e0e93a
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 275 -58 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 79984
+  exitflag DOOR
+exit west
+  to 79986
+  exitflag DOOR
+description
+|The scene left by this room is all too easy to interpret. Many pieces of
+|furniture are piled near both of these doors as some kind of makeshift
+|barricade. They failed. Valiant or desperate, the men fell defending this place.
+|Skeletons lie scattered between the bunks and debris, some man-size, some more
+|bow-legged and shorter. The only other worthy feature is the lockers and
+|cabinets of the room. These have been pried open and their contents removed.
+|
+
+room mume:11457638
+id 79988
+name The Blocked Tunnel
+fingerprint 8365d74df308
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 276 -60 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 80004
+exit west
+  to 79992
+description
+|Few remarkable features have been placed along this bending section of tunnel
+|apart from a couple of crude sconces for shedding illumination. The dirty tunnel
+|is however blocked. Large rocks have either been placed here to shut off the
+|area beyond, or the tunnel has collapsed under the strain of the rock above. It
+|is possible to get through, but the passage will be hard won.
+|
+
+room mume:13446205
+id 79989
+name The Vaulted Hallway
+fingerprint 84f6ab1037d1
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 272 -58 0
+exit north
+  to 79978
+exit south
+  to 79990
+description
+|The grandiose hallway of marble goes north and south. Delicate sculptures adorn
+|the edge of the walkway, either side of a stunning mosaic on the floor. Ornate
+|fluted pilasters project from the face of the wall. Above, swirling vines and
+|creepers of marble flow across the high-pointed arches. Apart from some deep
+|scratches in the pattern of the floor, this corridor is very well preserved.
+|
+
+room mume:4189157
+id 79990
+name The Vaulted Hallway
+fingerprint d397309932fa
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 272 -59 0
+exit north
+  to 79989
+exit south
+  to 79991
+description
+|Throughout this hall, marble clads the walls, fine veins of green and grey
+|creating a lush environment from harsh stone. Great rock vaulting stretches up
+|into the heights of the passageway. Upon these upper structures are carved a
+|jungle of foliage. Small niches containing robust earthen vessels line either
+|side of the intricate floor mosaic. Between the niches, empty sconces are
+|attached by curling brackets to the veined-stoned.
+|
+
+room mume:7984713
+id 79991
+name The Intersection
+fingerprint e20800a9c48c
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 272 -60 0
+exit north
+  to 79990
+exit south
+  to 79993
+exit east
+  to 79992
+exit down
+  to 5118
+  exitflag CLIMB
+description
+|At this point the great hallway which runs north-south intersects two passages.
+|Amongst the splendour of the large hall, these are very spartan but functional
+|exits. The one heading east is roughly circular in cross-section, and in
+|contrast to the hallway has no outstanding features. To the west, a steep set of
+|stairs descends sharply, the floor, wall and ceiling of basic stone cladding.
+|
+
+room mume:14933144
+id 79992
+name The Dirty Tunnel
+fingerprint 5867bdcebe86
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 273 -60 0
+exit east
+  to 79988
+exit west
+  to 79991
+description
+|This rough tunnel is in contrast with the hallway with which it intersects to
+|the west. Devoid of anything more than simple features, the tunnel is cut out of
+|the hill in a roughly circular cross-section. On the walls, torchbearers are
+|supported but there is scarcely any wood in them to provide a light.
+|
+
+room mume:823249
+id 79993
+name The Vaulted Hallway
+fingerprint bbcef4ac89e9
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 272 -61 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 79991
+exit south
+  to 79994
+description
+|The great marbled hallway continues north and south. Above the height of statues
+|lining this walkway, an ornate entablature connects the wall with the great
+|arches of the centre of the corridor. Over the architrave, a wonderfully carved
+|frieze shows numerous buildings in relief. Principal amongst them is the Citadel
+|of Fornost and the great tower that once stood above this place. Higher than
+|this scene is the cornice, consisting of intricate stone scrolling.
+|
+
+room mume:8634851
+id 79994
+name Before the Great Hall
+fingerprint 9b6993cb7f92
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain CITY
+coord 272 -62 0
+exit north
+  to 79993
+exit south
+  to 79995
+description
+|The great hallway comes to an end before a great entrance. Once this way was
+|guarded by a huge pair of riveted iron valves. Now they lie forlorn on the
+|ground between the hall and the chamber beyond. The upper parts of the valves,
+|which lie in the great room beyond, cannot be made out. A swirling curtain of
+|darkness clouds that room from one's vision.
+|
+
+room mume:7422774
+id 79995
+name Entrance to the Great Hall
+fingerprint 3bf98577d407
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 272 -63 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 79994
+  exitflag GUARDED
+exit south
+  to 80003
+exit east
+  to 80002
+exit west
+  to 79996
+description
+|This is a huge hall which one can only perceive a small part of. Lying on the
+|ground are the great doors which once stood in the stone entranceway, their
+|lower halves beyond the darkness. Framing this entrance is a vast arch that
+|rises towards the high roof of the chamber. Large slate slabs pave the floor.
+|
+contents
+|A skeleton of some humanoid lies in the dust.
+|
+
+room mume:16468046
+id 79996
+name The Great Hall of Celepharn
+fingerprint 4f6a5d25dc7c
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 271 -63 0
+mobflag AGGRESSIVE_MOB
+exit south
+  to 79997
+exit east
+  to 79995
+description
+|This is a huge hall that you can only perceive a small part of. To the north and
+|west are great carved walls that arch up to high stone struts in the far ceiling
+|overhead. To the southeast is a black basalt column of stout girth that supports
+|the vaulting. The floor consists of large slate flagstones.
+|
+
+room mume:711796
+id 79997
+name The Great Hall of Celepharn
+fingerprint fe4ab610d6b1
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 271 -64 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 79996
+exit south
+  to 79998
+exit east
+  to 80003
+description
+|This is a huge hall which one can only perceive a small part of. West is the
+|great, carved wall that arches up to high stone struts in the ceiling overhead.
+|Towards the centre of the Great Hall are two black basalt columns of stout
+|girth, which support the vaulting. This vaulting would impress even a dwarf.
+|
+contents
+|A skeleton of some humanoid lies in the dust.
+|A skeleton of some humanoid lies in the dust.
+|A skeleton of some humanoid lies in the dust.
+|
+
+room mume:5094712
+id 79998
+name The Great Hall of Celepharn
+fingerprint 72f40872f072
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 271 -65 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 79997
+exit east
+  to 79999
+description
+|This is a huge hall that you can only perceive a small part of. To the south and
+|west are great, carved walls that arch up to high stone struts in the far
+|ceiling overhead. To the northeast is a black basalt column of stout girth that
+|supports the vaulting. The floor consists of large slate flagstones.
+|
+contents
+|A whip is on the ground.
+|
+
+room mume:9176388
+id 79999
+name End of the Great Hall
+fingerprint 497d4be8a099
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 272 -65 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 80003
+exit east
+  to 80000
+exit west
+  to 79998
+description
+|Central to the southern end of the Great Hall, a sunken floor ten yards in
+|diameter circles a round depression. From the centre of the Great Hall, a
+|low-gradient ramp leads down towards this central depression, flanked by a pair
+|of sable columns. Around the circumference of the dais, the sunken floor is
+|built to seat an audience facing inwards towards this centre, so obviously
+|something is missing from the current scene.
+|
+contents
+|A black metal shield has been left here.
+|

@@ -62,7 +62,7 @@ static func on_flee(dir: CombatDirector, event: Dictionary) -> void:
 static func hurry(dir: CombatDirector, view: EntityView) -> void:
 	if view == null:
 		return
-	dir._hurry_until = Time.get_ticks_msec() / 1000.0 + CombatDirector.HURRY_SECONDS
+	dir._hurry_until = CombatBlows.now_seconds(dir) + CombatDirector.HURRY_SECONDS
 	dir._hurry_stepped = false
 	for runner: EntityView in [view, RoomOccupants.mover(view)]:
 		runner.set_hurry(true)
@@ -349,7 +349,7 @@ static func on_death(dir: CombatDirector, event: Dictionary) -> void:
 	CombatBlows.say(dir, view, "Dead", CombatDirector.INCOMING if view == dir.actor else CombatDirector.BYSTANDER, FloatingText.LARGE)
 	if view == dir.actor:
 		dir._own_dead = true
-		dir._own_dead_at = Time.get_ticks_msec() / 1000.0
+		dir._own_dead_at = CombatBlows.now_seconds(dir)
 		dir._knocked_at = -1.0
 		dir._casts.erase(dir.actor.get_instance_id())
 		dir.actor.set_casting(false)
@@ -377,7 +377,11 @@ static func on_afflicted(dir: CombatDirector, who: String, state: String, _event
 
 static func on_affect(dir: CombatDirector, who: String, effect: String, phase: String, _event: Dictionary) -> void:
 	var view: EntityView = dir.figure(who)
-	if view == null or effect.is_empty():
+	if effect.is_empty():
+		return
+	if not effect in CombatFeed.HARMS and (phase == "up" or (phase == "refresh" and effect == "heal")):
+		dir.fx.play(FxPlayer.affect_cue(effect), {"target": view, "yours": CombatFeed.is_you(who)})
+	if view == null:
 		return
 	var spoken: String = effect.substr(0, 1).to_upper() + effect.substr(1)
 	if effect in CombatFeed.HARMS:
@@ -387,10 +391,6 @@ static func on_affect(dir: CombatDirector, who: String, effect: String, phase: S
 		"up", "refresh":
 			if effect != "heal":
 				view.marks.set_affect(effect, true)
-			if phase == "up" or effect == "heal":
-				var cue: String = FxPlayer.affect_cue(effect)
-				if not cue.is_empty():
-					dir.fx.play(cue, {"target": view})
 			view.marks.pulse(affect_colour(effect))
 		"down":
 			view.marks.set_affect(effect, false)

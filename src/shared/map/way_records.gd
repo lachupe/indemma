@@ -122,11 +122,9 @@ static func read(named: String = "") -> WayRecords:
 	if named.is_empty():
 		named = BakeFolder.named(NAME)
 	file.path = named
-	if not FileAccess.file_exists(named):
+	if not WorldPack.exists(named):
 		return file
-	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(named)
-	var text: String = bytes.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP).get_string_from_utf8() if bytes.size() > 0 else ""
-	var doc: Variant = JSON.parse_string(text)
+	var doc: Variant = WorldPack.read(named)    # its binary twin, ways.var (FEAT.519)
 	if not doc is Dictionary or int((doc as Dictionary).get("schema", 0)) != SCHEMA:
 		push_warning("WayRecords: %s is not a way records file of schema %d" % [named, SCHEMA])
 		return file
@@ -138,7 +136,7 @@ static func read(named: String = "") -> WayRecords:
 
 ## Whether a record file exists in the bake folder.
 static func present() -> bool:
-	return FileAccess.file_exists(BakeFolder.named(NAME))
+	return WorldPack.exists(BakeFolder.named(NAME))
 
 var path: String = ""
 var found: bool = false

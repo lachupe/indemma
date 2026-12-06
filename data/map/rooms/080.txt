@@ -1,0 +1,434 @@
+room mume:14160765
+id 80000
+name The Great Hall of Celepharn
+fingerprint 1628c2d2d0ef
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 273 -65 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 80001
+exit west
+  to 79999
+description
+|This is a huge hall that you can only perceive a small part of. To the north and
+|west are great, carved walls which arch up to high stone struts in the far
+|ceiling overhead. To the northwest is a black basalt column of stout girth,
+|which supports the vaulting. The floor consists of large slate flagstones.
+|
+contents
+|A skeleton of some humanoid lies in the dust.
+|A skeleton of some humanoid lies in the dust.
+|A skeleton of some humanoid lies in the dust.
+|
+
+room mume:9196156
+id 80001
+name The Great Hall of Celepharn
+fingerprint 14ea653d3dee
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 273 -64 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 80002
+exit south
+  to 80000
+exit west
+  to 80003
+description
+|The huge hall if responsibly lit would be an impressive sight, but in the gloom
+|its grandeur designed for King Celepharn of Arnor is lost. The stone carvings on
+|dark granite depict scenes from the lives of the Dunedain nobility. The floor is
+|more mundane, consisting of large closely fitting flagstones of slate.
+|
+contents
+|The Dead Knight stands before you wielding a great sword.
+|A Skeletal Warrior is staring angrily at the surroundings.
+|A Skeletal Warrior is staring angrily at the surroundings.
+|A Skeletal Warrior is staring angrily at the surroundings.
+|
+
+room mume:7478318
+id 80002
+name The Great Hall of Celepharn
+fingerprint f9909d5f6261
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 273 -63 0
+mobflag AGGRESSIVE_MOB
+exit south
+  to 80001
+exit west
+  to 79995
+description
+|This is a huge hall that you can only perceive a small part of. To the north and
+|east are great carved walls that arch up to high stone struts in the far ceiling
+|overhead. To the southwest is a black basalt column of stout girth that supports
+|the vaulting. The floor consists of large slate flagstones.
+|
+
+room mume:12919162
+id 80003
+name Rubbish Heap
+fingerprint 14b6d4a536cd
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 272 -64 0
+exit north
+  to 79995
+exit south
+  to 79999
+exit east
+  to 80001
+exit west
+  to 79997
+exit down
+  doorname flagstone
+  to 80005
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|Here in the centre of the Great Hall, one has to struggle to move amongst the
+|debris. The floor is so covered that the slate cannot be seen below one's feet.
+|Between the four black pillars that support the vaulting, are strewn debris of
+|all kinds: wood, rags, rusted mail, broken blades and skeletons of fallen men.
+|
+contents
+|A metal helmet is on the ground.
+|A metal shield is on the ground.
+|A metal shield is on the ground.
+|A skeleton of some humanoid lies in the dust.
+|A skeleton of some humanoid lies in the dust.
+|A skeleton of some humanoid lies in the dust.
+|A skeleton of some humanoid lies in the dust.
+|Tordol the Dwarf (t), wielding a mighty dwarven axe, is resting here.
+|Floi the Dwarf, wielding a sharp thorn, is standing here.
+|
+
+room mume:5668898
+id 80004
+name The Storerooms
+fingerprint dff81bb5ef02
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 276 -59 0
+exit north
+  to 79982
+exit south
+  to 79988
+description
+|One passes through a sequence of rooms that once stored supplies for the
+|fortress. Each door in turn has been broken, and a trail of destruction leads
+|north and south as if some vengeful giant has taken his frustration out on the
+|inanimate objects.
+|
+
+room mume:12956394
+id 80005
+name The Maze of Glass and Mirrors
+fingerprint a24311d3ef1f
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 275 -64 0
+exit up
+  doorname flagstone
+  to 80003
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|Within this enormous glass structure it is very hard to tell one's exact
+|position. Although the room is lit there is no obvious illumination save the
+|bright lights that leak through the glass walls and reflect off the mirrored
+|surfaces. One has to feel in front of oneself to tell where solid structures are
+|as one's visual perception cannot be trusted to guide.
+|
+contents
+|A skeleton of some humanoid lies in the dust.
+|Provost the Dwarf (PP), wielding the fine silvery morningstar, is standing here.
+|
+
+room mume:6485291
+id 80006
+name The Oak Gallery
+fingerprint 98b19030b09e
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 268 -63 0
+exit north
+  to 80007
+exit west
+  to 95812
+description
+|The length of this gallery has been inlayed with oak panels, dyed a distinctive
+|crimson. Gilding on the wood depicts a long chain of mountains capped with snow
+|at their summits. Bathing the chamber with an orange glow, mock suns hanging
+|from the upper ceiling give the room a volcanic feel. The floor is paved with
+|irregularly shaped stones of varying types: granite, marble, slate, sandstone
+|and many more beside. Standing upon a basalt flagstone at the north end of a
+|gallery, is another of those pillars of marble.
+|
+
+room mume:10148362
+id 80007
+name The Eastern Hall of Heraldry
+fingerprint 1d9e6e81be3a
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 268 -62 0
+exit north
+  to 80008
+exit south
+  to 80006
+exit west
+  to 80012
+description
+|This hallway depicts the standards and crests of a miscellany of institutions
+|and lesser houses of the Arthadan. How they appear depends mainly on what it is
+|they represent, be it tapestry, shield or crest. Much of the more perishable
+|displays have done so, but that leaves several that can be examined. Between the
+|displays, the western entrance has a caryatid, the statues either side. The
+|upreaching arms of the stone pair support a thick stone rod. Opposite the
+|caryatid, a low marble column is the only other notable feature of the hall.
+|
+contents
+|The corpse of a brass hound is lying here.
+|
+
+room mume:575840
+id 80008
+name The Hold
+fingerprint 4eac7797181f
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 268 -61 0
+exit south
+  to 80007
+exit west
+  to 80009
+description
+|In the confines of this room are stored many crates and boxes, chests and cases:
+|storage for items from a bygone age. Much of the walls are covered by these, but
+|where not covered, granite blocks can be seen to dress the walls. Notable is the
+|fact that in the north part of the ceiling, a block became dislodged and crashed
+|to the floor, exposing chalk behind. Water seeping in through this breach has
+|ruined many of the containers here, leaving few intact. In a pool of dirty water
+|in the centre of the slate floor another of those marble pillars stands, a metal
+|statue of a large hound atop.
+|
+
+room mume:4334288
+id 80009
+name The North Hall
+fingerprint fb2a670bafe2
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 267 -61 0
+exit south
+  to 80012
+exit east
+  to 80008
+exit west
+  to 80010
+description
+|This hallway leading east and west is tiled in ceramic of varying hues of blue,
+|across the floor and halfway up the walls. Above this line, the wall and arched
+|ceiling are plastered in a cloudy grey, creating a horizon. Mid-way along the
+|hall, a passage of dark ochre opens up, leading south. Beside this passage
+|stands a marble column, perhaps a plinth for a statue.
+|
+contents
+|The corpse of a brass hound is lying here.
+|The corpse of a brass hound is lying here.
+|The corpse of a brass hound is lying here.
+|The corpse of a brass hound is lying here.
+|
+
+room mume:12772890
+id 80010
+name The White Vault
+fingerprint 623a41d5278f
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 266 -61 0
+exit south
+  to 80011
+exit east
+  to 80009
+description
+|The white plaster on the walls and arches of this room give this vault a stark
+|appearance, especially as it is lit by four smokeless light-sources hung from
+|the ceiling. A small pool is sunk into the centre of the floor here, the water
+|quite cloudy with the years with foam spread across the surface. Standing by the
+|corner of the pool is a short marble pillar, some two feet in height.
+|
+
+room mume:6713267
+id 80011
+name The Western Hall of Heraldry
+fingerprint 6e1956a12379
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 266 -62 0
+exit north
+  to 80010
+exit south
+  to 80013
+exit east
+  to 80012
+description
+|This hall is designed to connect the rooms to the north and south. The walls are
+|hung with tapestries but most of them have decayed, their detail lost. However,
+|still hanging from the walls are the crests of the noble houses of Arthedain, a
+|kingdom of the northern Dunedain. These crests are displayed upon oversized
+|shields, four on the west wall, three on the east. Between two of the shields on
+|the east wall an entranceway marks another passage, a caryatid supporting the
+|low arch. Beside the caryatid stands a low marble column.
+|
+
+room mume:8242961
+id 80012
+name The Dome of Constellations
+fingerprint d0301f38c808
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 267 -62 0
+exit north
+  to 80009
+exit south
+  to 80015
+exit east
+  to 80007
+exit west
+  to 80011
+description
+|This large chamber is remarkable for its huge hemispherical dome of blue-black
+|stone. Encrusted into this ceiling are innumerable glowing crystals providing
+|the illumination of a twilit evening. These crystals show a pattern of stars in
+|their constellations. The floor, an inky-black sheet of fused glass, seems to
+|reflect the world above, yet seven stars in a ring shine unusually bright when
+|compared to the heavens above. Four cardinal exits lead to hallways.
+|
+
+room mume:449644
+id 80013
+name The Elm Walkway
+fingerprint 9a83d54ffb1d
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 266 -63 0
+exit north
+  to 80011
+exit east
+  to 95812
+description
+|This walkway is panelled entirely with oiled elm along its entire length. Carved
+|into the wood are multitudes of nautical scenes, depicting the great ships of
+|Numenor before it was ruined. Above the walls hang yellow lights that cast
+|ominous shadows on some of the sections of the wood. A now familiar marble
+|column has been placed at the north end of the walkway.
+|
+contents
+|The corpse of a brass hound is lying here.
+|
+
+room mume:2901992
+id 80015
+name The Processional Path
+fingerprint 42712f5e3303
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 264 -62 0
+exit north
+  to 80012
+exit south
+  to 95812
+description
+|This hall connects the shadowy dome to the north to a large hall that runs
+|east-west. Carved torch-brackets and pegs holding long gowns suggest that some
+|significant religious event was prepared for here. The floor is a series of
+|small tiles, illustrating begowned men and women walking south.
+|
+
+room mume:11032159
+id 80016
+name Eibon's Chamber
+fingerprint a1c3ba227a44
+area Weathertop
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 267 -64 0
+exit north
+  to 95812
+  exitflag DOOR
+description
+|Entering this chamber one is faced with three identical exits leaving east, west
+|and south. Within the chamber, a single lanthorn hangs from a long metal chain
+|from the ceiling above. The light from it reflects off an inscribed brass plaque
+|secured to a flagstone at the centre of the room. Of the identical exits, they
+|are shrouded in an inky-blackness, leaving little trace of which each would
+|reveal.
+|

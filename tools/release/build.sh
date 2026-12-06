@@ -73,7 +73,7 @@ case "$out/" in "$PWD"/*) echo "build.sh: $out is inside the project" >&2; rmdir
 [[ -z "$(git status --porcelain --untracked-files=no)" ]] \
   || echo "build.sh: note: uncommitted changes go into the build" >&2
 map="$(python3 tools/store_paths.py map)"
-[[ -f "$map" ]] || { echo "build.sh: no map at $map" >&2; exit 1; }
+[[ -f "$map/map.txt" ]] || { echo "build.sh: no map at $map" >&2; exit 1; }
 full="$(mktemp -d "${SCRATCH:-/tmp}/release-export.XXXXXX")"
 trap 'rm -rf "$full"' EXIT
 if [[ -z "$native" ]]; then
