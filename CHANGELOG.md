@@ -6,6 +6,12 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-06 — Arrows of ways up and down in caves no longer sit inside the rock or under its rim.
+
+## 2026-12-06 — Ruined cottages, houses and cabins that were given a ruin model now show it instead of standing as bare floors.
+
+## 2026-12-06 — Doors into small buildings and ruins standing on the land now hang inside their own doorway instead of as a full-size door in the open field beside them.
+
 ## 2026-12-05 — Choosing a body in the profile editor no longer freezes the window while shaders compile: the new figure appears once it is ready.
 
 ## 2026-12-05 — The launcher and the boot splash show the Indemma logo screen: the name, its tengwar and what the Quenya means
@@ -291,9 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-04 — Checked the caves on steep land (Dark Cave, Goblin-town, Troll Cave, A Dank Grotto): their rooms are drawn apart, and their mouths stand open on the land.
 
 ## 2026-12-04 — The Entranceway's door (Far Downs) is held by the floating-model check again; it stands on its ground.
-
-## 2026-12-04 — The check that no entrance model stands in water now knows the rock at the water of a cave entered from a river (A Small Water Cave by the Green River).
-
-## 2026-12-04 — A cave entered by climbing up out of a river now has its dark mouth cut into the cliff over the water, at the height the climb reaches, instead of a rock standing in the stream.
-
-## 2026-12-04 — Hold Keypad Enter (or press and hold OB · DB · PB) to see MUME's stat in the lower right, with the effect icons beside each effect; it stays at least 3 seconds and goes when you let go.
