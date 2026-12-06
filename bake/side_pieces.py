@@ -1873,7 +1873,7 @@ def stage(map_path, out_dir, overlays_dir, frames_to=None, book=None, memo=None)
     result["listing"] = sf.listing_of(result, framed, edges, doc, sf.ringed_sides(table))
     result["receipts"] = hand_lines(result, framed, overlays_dir, hand_receipts.new_book() if book is None else book)
     if memo is not None:
-        memo.finish()       # the model files this run read: the next run's view of their sizes (bake/side_keys.py)
+        memo.finish()
     return result, framed, whole_report(result, framed, table)
 
 
