@@ -169,7 +169,7 @@ func main(arguments: PackedStringArray) -> Dictionary:
 		return failure("geo does not know the command %s.\n%s" % [" ".join(words), USAGE_TEXT])
 	var stack: Dictionary = stack_for(arguments)
 	if command != "undo" or not map_arg.is_empty():
-		if map_arg.is_empty() or not FileAccess.file_exists(map_arg):
+		if map_arg.is_empty() or not MapSeed.is_seed(map_arg):
 			return failure("geo %s needs --map=<the MMapper XML map>%s" % [command, "" if map_arg.is_empty() else "; not found: " + map_arg])
 		if command == "render":
 			# The capture loads the map itself, in its own process.
@@ -180,7 +180,7 @@ func main(arguments: PackedStringArray) -> Dictionary:
 			# Only the catalogue: the files are read as they are, old keys and all, not laid out.
 			var started: int = Time.get_ticks_msec()
 			var map := MapCatalogue.new()
-			if not map.load_xml(map_arg):
+			if not map.load_map(map_arg):
 				return failure(map.error)
 			catalogue = map
 			map_path = map_arg

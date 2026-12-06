@@ -14,12 +14,34 @@ Three entry points over the same node update (a node's value is the weighted mea
   end stands too far over its lower: the river's falls);
 - `settle()`: each node brought into a window its callback reads from the nodes round it, swept until none moves (the silent
   rooms' step limits, the story's dips).
+
+The heights' grid and the stop of their spread (ADR 0260, FEAT.518; the user: "We likely need a way to stop spread when changes drip
+below certain threshold"): a height leaves its solve on a grid of 1/GRID unit (`on_grid()`, the one owner); a part of the graph is
+solved by itself with its own stop (`parts()`, `gauss_seidel(per_part=True)`); two heights pieces are the same when no value moved by the
+threshold (`same_heights()`); an incremental result is the cold one's when no value differs by more than the deviation margin
+(`same_holding()`, `drift()`; the user: "same holding given threshold and deviations margin").
 """
 from __future__ import annotations
 
 import collections
+import heapq
+import math
 
 import numpy as np
+
+GRID = 1024                     # a height leaves its solve on a grid of 1/GRID unit (0.98 mm): exact in binary floats, no decimal ties
+THRESHOLD = 1.0 / GRID          # the threshold: a change under it is no change (same_heights())
+SLOPE_GRID = 8192               # a room plane's two slopes (units a unit) on 1/SLOPE_GRID
+DEVIATION_MARGIN = 3.0 / GRID   # the largest |incremental - cold| of one height that still holds as the same (same_holding()), measured
+                                # on the first solve (FEAT.518 probe): 15 one-room edits at most 3 steps, ten edits in a row at most 2
+SLOPE_MARGIN = 8.0 / SLOPE_GRID  # the same for a room plane's slope (same_planes_holding()): B2's one-room edit, incremental against cold, moved
+                                # two slopes by 7 steps of 1/8192 (under 2 mm over a room's half width), the heights by at most 2/1024
+STEP_BAND = DEVIATION_MARGIN    # the dead band round a step limit where a yes/no test picks which steps a later solve holds (story_enforce()'s
+                                # kept steps): a step within it of its limit is on the limit (kept), the same in every run; the first solve's
+                                # clamps leave many steps exactly at their limit, where the grid's step would flip the test (the user: "go
+                                # with bands"). Never round a continuous move (the clamps, the rivers' profile): a band there would add a jump
+STEP_TIE = 1e-6                 # a release's (cold) kept-steps test: within its limit to float noise (BAKE.21), as before ADR 0260's bands
+STORY_TOLERANCE_COLD = 1e-4     # a release's story sweeps wake a room that moved more than this, as before
 
 
 def gauss_seidel(order, value, around, anchors, *, ties=None, sweeps=1, tolerance=None, mean=False, divide_by=None):
@@ -137,11 +159,25 @@ def clamp_steps(height, steps, *, slack=0.0, passes=400, rising=False):
     over or under a, the excess is taken off by moving the ends half each, or the free end the whole of it where the other is held
     (both held: left). `rising`: only where b stands over a, the excess (b - a - limit) taken off where it is over `slack` (a river's
     fall: b the room above, a the room below). Swept in order, in place in `height`, until a sweep moves nothing or `passes` sweeps
-    were made. Returns (the sweeps made, the largest excess the last sweep took off: 0.0 when it moved nothing)."""
+    were made. Returns (the sweeps made, the largest excess the last sweep took off: 0.0 when it moved nothing).
+
+    Each sweep visits only the steps an end of which moved since the step was last looked at (R2-C): a step whose two heights are
+    as they were when it was last looked at does nothing again, so the visited steps, in the same order, do exactly what the full
+    sweep does (the same bits, the same sweeps made)."""
+    at = collections.defaultdict(list)
+    for k, step in enumerate(steps):
+        at[step[0]].append(k)
+        if step[1] != step[0]:
+            at[step[1]].append(k)
     made, worst = 0, 0.0
+    current = list(range(len(steps)))
     for made in range(1, passes + 1):
         moved, worst = False, 0.0
-        for a, b, limit, held_a, held_b in steps:
+        queued, later = set(current), set()
+        heap = current
+        while heap:
+            k = heapq.heappop(heap)
+            a, b, limit, held_a, held_b = steps[k]
             d = height[b] - height[a]
             if rising:
                 excess = d - limit
@@ -155,15 +191,27 @@ def clamp_steps(height, steps, *, slack=0.0, passes=400, rising=False):
                 continue
             if held_a:
                 height[b] -= excess
+                ends = (b,)
             elif held_b:
                 height[a] += excess
+                ends = (a,)
             else:
                 height[a] += excess / 2
                 height[b] -= excess / 2
+                ends = (a, b)
             worst = max(worst, abs(excess))
             moved = True
+            for node in ends:
+                for j in at[node]:
+                    if j > k:
+                        if j not in queued:
+                            queued.add(j)
+                            heapq.heappush(heap, j)
+                    else:
+                        later.add(j)
         if not moved:
             break
+        current = sorted(later)
     return made, worst
 
 
@@ -253,3 +301,124 @@ class SweepsKernel:
         for k in sorted(np.nonzero(self.flag)[0].tolist(), key=lambda k: int(self.seq[k])):
             self.wanted[self.order[k]] = float(self.value[k])
         return int(sweeps)
+
+
+def grid_value(value, grid=GRID):
+    """One number on the grid of 1/`grid`: round half up, the same in Python and numpy."""
+    return math.floor(value * grid + 0.5) / grid
+
+
+def on_grid(values, grid=GRID):
+    """Heights as they leave a solve, on the grid of 1/`grid` unit, in place: a dict's values or a float array; returns `values`.
+    The one owner of rounding a height (tests/test_height_grid.py forbids another): idempotent, and a float16 floor (the game's) of one
+    unit or more is on it already, float16's step being 1/1024 or coarser there."""
+    if isinstance(values, np.ndarray):
+        np.floor(values * grid + 0.5, out=values)
+        values /= grid
+        values += 0.0                       # (a -0 becomes 0: the same height is the same bytes, a land block read back is the blended one)
+        return values
+    for key, value in values.items():
+        values[key] = math.floor(value * grid + 0.5) / grid
+    return values
+
+
+def same_heights(old, new, threshold=THRESHOLD):
+    """Option 4, the tolerance compare of a heights piece (heights, planes, reach levels; never another kind): the same rooms, and no
+    value moved by `threshold` or more. Values are numbers or a plane's (h, gx, gy): its h against
+    the threshold, its slopes against the threshold scaled to their grid (1/SLOPE_GRID at the default)."""
+    if old.keys() != new.keys():
+        return False
+    for key, a in old.items():
+        b = new[key]
+        if isinstance(a, (tuple, list)):
+            slope = threshold * GRID / SLOPE_GRID
+            if abs(a[0] - b[0]) >= threshold or any(abs(x - y) >= slope for x, y in zip(a[1:], b[1:])):
+                return False
+        elif abs(a - b) >= threshold:
+            return False
+    return True
+
+
+def drift(incremental, cold, margin=DEVIATION_MARGIN, threshold=THRESHOLD, edited=None):
+    """The drift report of an incremental result against the cold one, {room: height} each: the rooms of one only, the largest
+    difference, how many differ at all, by the threshold or more and by more than the margin, and the worst rooms. `edited` (the rooms
+    the edit changed in the cold result, when known): how many over the margin lie outside them ("over_margin_outside")."""
+    keys = incremental.keys() & cold.keys()
+    d = sorted(((abs(incremental[k] - cold[k]), k) for k in keys if incremental[k] != cold[k]), reverse=True)
+    report = {"rooms": len(keys), "one_side_only": len(incremental.keys() ^ cold.keys()), "max": d[0][0] if d else 0.0,
+              "differ": len(d), "at_threshold": sum(1 for v, _ in d if v >= threshold), "over_margin": sum(1 for v, _ in d if v > margin),
+              "worst": [(k, v) for v, k in d[:8]], "threshold": threshold, "margin": margin}
+    if edited is not None:
+        report["over_margin_outside"] = sum(1 for v, k in d if v > margin and k not in edited)
+    return report
+
+
+def same_holding(incremental, cold, margin=DEVIATION_MARGIN, threshold=THRESHOLD):
+    """The safety net (the user: "same holding given threshold and deviations margin"): an incremental result is the cold one when both
+    hold the same rooms and no height differs by more than `margin`. Returns (holds, drift())."""
+    report = drift(incremental, cold, margin, threshold)
+    return report["one_side_only"] == 0 and report["over_margin"] == 0, report
+
+
+def same_planes_holding(incremental, cold, margin=DEVIATION_MARGIN, slope_margin=SLOPE_MARGIN):
+    """same_holding() for room planes {room: (h, gx, gy)}: h within `margin`, each slope within `slope_margin`. Returns (holds,
+    {"h": drift(), "gx": drift(), "gy": drift()})."""
+    reports = {}
+    for k, part in enumerate(("h", "gx", "gy")):
+        reports[part] = drift({i: v[k] for i, v in incremental.items()}, {i: v[k] for i, v in cold.items()},
+                              margin if k == 0 else slope_margin, THRESHOLD if k == 0 else 1.0 / SLOPE_GRID)
+    return all(r["one_side_only"] == 0 and r["over_margin"] == 0 for r in reports.values()), reports
+
+
+def near_tie(excess, band=STEP_BAND):
+    """A yes/no test against a limit within the dead band: |excess| (the value less its limit) no more than `band`."""
+    return abs(excess) <= band
+
+
+def step_band():
+    """The band of a step-limit or story-bound test: STEP_TIE, the kept steps' float noise."""
+    return STEP_TIE
+
+
+def story_wake():
+    """The story sweeps' wake tolerance."""
+    return STORY_TOLERANCE_COLD
+
+
+def stands(gap, need, band=None):
+    """A yes/no test whether a story bound stands (a face, a canyon wall, a hand drop: `gap` at least `need`), within `band` (none by default)."""
+    return gap >= need - (band if band is not None else 0.0)
+
+
+def parts(order, around):
+    """The connected parts of `order` through the springs `around[i]` = [(j, ...)] between nodes of `order` (a spring to a node outside
+    it joins nothing): lists in `order`'s order, the parts by their first node."""
+    member = set(order)
+    seen, out = {}, []
+    for start in order:
+        if start in seen:
+            continue
+        part, stack = len(out), [start]
+        seen[start] = part
+        while stack:
+            i = stack.pop()
+            for spring in around.get(i, ()) if hasattr(around, "get") else around[i]:
+                j = spring[0]
+                if j in member and j not in seen:
+                    seen[j] = part
+                    stack.append(j)
+        out.append([])
+    for i in order:
+        out[seen[i]].append(i)
+    return out
+
+
+def gauss_seidel_parts(order, value, around, anchors, *, tolerance, sweeps, **options):
+    """Option 2: gauss_seidel() over each connected part of `order` by itself, each with its own stop under `tolerance`, so the
+    sweeps one part needs do not depend on another (a stop on the whole map's largest change would carry an edit to every part).
+    Returns (the most sweeps a part made, the largest last change)."""
+    made = most = 0.0
+    for part in parts(order, around):
+        m, w = gauss_seidel(part, value, around, anchors, sweeps=sweeps, tolerance=tolerance, **options)
+        made, most = max(made, m), max(most, w)
+    return int(made), most

@@ -1,0 +1,515 @@
+room mm:101
+id 101
+name A Road
+coord 0 0 0
+terrain ROAD
+description A dirt road runs east and west through open country.
+exit north
+  to 111
+exit east
+  to 102
+exit south
+  to 166
+
+room mm:102
+id 102
+name A Road
+coord 1 0 0
+terrain ROAD
+description A dirt road runs east and west through open country.
+exit north
+  to 112
+exit east
+  to 103
+exit west
+  to 101
+
+room mm:103
+id 103
+name A Road
+coord 2 0 0
+terrain ROAD
+description A dirt road runs east and west through open country.
+exit north
+  to 113
+exit east
+  to 104
+exit west
+  to 102
+
+room mm:104
+id 104
+name A Road
+coord 3 0 0
+terrain ROAD
+description A dirt road runs east and west through open country.
+exit north
+  to 114
+exit east
+  to 105
+exit south
+  to 141
+exit west
+  to 103
+
+room mm:105
+id 105
+name A Road
+coord 4 0 0
+terrain ROAD
+description A dirt road runs east and west through open country.
+exit east
+  to 106
+exit west
+  to 104
+
+room mm:106
+id 106
+name A Road
+coord 5 0 0
+terrain ROAD
+description A dirt road runs east and west through open country.
+exit north
+  to 151
+exit east
+  to 107
+exit west
+  to 105
+
+room mm:107
+id 107
+name A Road
+coord 6 0 0
+terrain ROAD
+description A dirt road runs east and west through open country.
+exit east
+  to 171
+exit south
+  exitflag DOOR
+  to 191
+exit west
+  to 106
+
+room mm:111
+id 111
+name Open Fields
+coord 0 1 0
+terrain FIELD
+description Grass and wild flowers stretch away on every side.
+exit north
+  to 121
+exit south
+  to 101
+
+room mm:112
+id 112
+name Open Fields
+coord 1 1 0
+terrain FIELD
+description Grass and wild flowers stretch away on every side.
+exit north
+  to 122
+exit south
+  to 102
+
+room mm:113
+id 113
+name Open Fields
+coord 2 1 0
+terrain FIELD
+description Grass and wild flowers stretch away on every side.
+exit north
+  to 123
+exit south
+  to 103
+
+room mm:114
+id 114
+name Open Fields
+coord 3 1 0
+terrain FIELD
+description Grass and wild flowers stretch away on every side.
+exit north
+  to 124
+exit south
+  to 104
+
+room mm:121
+id 121
+name A Light Forest
+coord 0 2 0
+terrain FOREST
+description Birches and young oaks stand about a mossy floor.
+exit north
+  to 131
+exit east
+  to 122
+exit south
+  to 111
+
+room mm:122
+id 122
+name A Light Forest
+coord 1 2 0
+terrain FOREST
+description Birches and young oaks stand about a mossy floor.
+exit north
+  to 132
+exit east
+  to 123
+exit south
+  to 112
+exit west
+  to 121
+
+room mm:123
+id 123
+name A Light Forest
+coord 2 2 0
+terrain FOREST
+description Birches and young oaks stand about a mossy floor.
+exit east
+  exitflag DOOR
+  exitflag ROAD
+  doorflag HIDDEN
+  to 124
+exit south
+  to 113
+exit west
+  to 122
+
+room mm:124
+id 124
+name Brushland
+coord 3 2 0
+terrain BRUSH
+description Thorny bushes and bracken grow thick here.
+exit north
+  to 155
+exit south
+  to 114
+exit west
+  exitflag DOOR
+  exitflag ROAD
+  doorflag HIDDEN
+  to 123
+
+room mm:131
+id 131
+name A Clearing
+coord 0 5 0
+terrain FIELD
+description A small clearing opens among the trees.
+exit east
+  to 132
+exit south
+  to 121
+
+room mm:132
+id 132
+name A Clearing
+coord 1 5 0
+terrain FIELD
+description A small clearing opens among the trees.
+exit south
+  to 122
+exit west
+  to 131
+
+room mm:141
+id 141
+name Hamlet Green
+coord 3 -1 0
+terrain FIELD
+description A village green with a well in the middle.
+exit north
+  to 104
+exit east
+  exitflag ROAD
+  to 142
+exit south
+  to 144
+
+room mm:142
+id 142
+name Hamlet Lane
+coord 4 -1 0
+terrain CITY
+description A cobbled lane between a few houses.
+exit south
+  exitflag DOOR
+  to 143
+exit west
+  exitflag ROAD
+  to 141
+
+room mm:143
+id 143
+name A Small Cottage
+coord 4 -2 0
+terrain INDOORS
+description A snug cottage with a low beamed ceiling.
+sundeath NO_SUNDEATH
+exit north
+  exitflag DOOR
+  to 142
+exit west
+  to 144
+
+room mm:144
+id 144
+name Hamlet Square
+coord 3 -2 0
+terrain CITY
+description A little paved square.
+exit north
+  to 141
+exit east
+  to 143
+
+room mm:151
+id 151
+name The River
+coord 5 1 0
+terrain WATER
+description The river flows swiftly southwards between grassy banks.
+exit north
+  to 152
+exit south
+  to 106
+
+room mm:152
+id 152
+name The River
+coord 5 2 0
+terrain WATER
+description The river flows swiftly southwards between grassy banks.
+exit north
+  to 153
+exit south
+  to 151
+exit west
+  to 155
+
+room mm:153
+id 153
+name The River
+coord 5 3 0
+terrain WATER
+description The river flows swiftly southwards between grassy banks.
+exit north
+  to 154
+exit south
+  to 152
+
+room mm:154
+id 154
+name The River
+coord 5 4 0
+terrain WATER
+description The river flows swiftly southwards between grassy banks.
+exit south
+  to 153
+
+room mm:155
+id 155
+name A Riverbank
+coord 4 2 0
+terrain FIELD
+description A grassy bank slopes down to the river's edge.
+exit east
+  to 152
+exit west
+  to 124
+
+room mm:161
+id 161
+name A Lake
+coord 0 -2 0
+terrain WATER
+description The calm waters of the lake lie still and dark.
+exit north
+  to 166
+exit east
+  to 162
+exit south
+  to 163
+
+room mm:162
+id 162
+name A Lake
+coord 1 -2 0
+terrain WATER
+description The calm waters of the lake lie still and dark.
+exit east
+  to 165
+exit south
+  to 164
+exit west
+  to 161
+
+room mm:163
+id 163
+name A Lake
+coord 0 -3 0
+terrain WATER
+description The calm waters of the lake lie still and dark.
+exit north
+  to 161
+exit east
+  to 164
+
+room mm:164
+id 164
+name A Lake
+coord 1 -3 0
+terrain WATER
+description The calm waters of the lake lie still and dark.
+exit north
+  to 162
+exit west
+  to 163
+
+room mm:165
+id 165
+name Lake Shore
+coord 2 -2 0
+terrain SHALLOW
+description Reeds grow in the shallow water by the lake's shore.
+exit west
+  to 162
+
+room mm:166
+id 166
+name Meadow by the Lake
+coord 0 -1 0
+terrain FIELD
+description Lush grass grows down towards a lake.
+exit north
+  to 101
+exit south
+  to 161
+
+room mm:171
+id 171
+name Foothills
+coord 7 0 0
+terrain HILLS
+description The land climbs steeply into rolling hills.
+exit north
+  to 173
+exit east
+  to 172
+exit west
+  to 107
+
+room mm:172
+id 172
+name Foothills
+coord 8 0 0
+terrain HILLS
+description Rolling hills rise towards the mountains.
+exit north
+  to 174
+exit south
+  to 181
+exit west
+  to 171
+
+room mm:173
+id 173
+name Foothills
+coord 7 1 0
+terrain HILLS
+description Rolling hills rise towards the mountains.
+exit east
+  to 174
+exit south
+  to 171
+
+room mm:174
+id 174
+name A Rocky Outcrop
+coord 8 1 0
+terrain MOUNTAINS
+description A bare outcrop of grey rock juts above the hills.
+exit south
+  to 172
+exit west
+  to 173
+
+room mm:181
+id 181
+name Below a Cliff
+coord 8 -1 0
+terrain HILLS
+description A sheer cliff rises to the east; a dark opening gapes at its foot.
+exit north
+  to 172
+exit east
+  to 182
+
+room mm:182
+id 182
+name A Cave Mouth
+coord 9 -1 0
+terrain TUNNEL
+description The mouth of a cave opens in the rock. Daylight fades behind you.
+exit east
+  to 183
+exit west
+  to 181
+
+room mm:183
+id 183
+name A Dark Cave
+coord 10 -1 0
+terrain TUNNEL
+description Rough rock walls close in around you in the darkness of the cave.
+exit south
+  to 184
+exit west
+  to 182
+exit down
+  to 185
+
+room mm:184
+id 184
+name A Damp Cavern
+coord 10 -2 0
+terrain CAVERN
+description Water drips from the roof of a wide cavern.
+exit north
+  to 183
+
+room mm:185
+id 185
+name Deep Cavern
+coord 10 -1 -1
+terrain CAVERN
+description Far below the hills, a still cavern.
+exit up
+  to 183
+
+room mm:191
+id 191
+name A Shop
+coord 6 -1 0
+terrain INDOORS
+description Shelves line the walls of a cluttered shop.
+sundeath NO_SUNDEATH
+exit north
+  exitflag DOOR
+  to 107
+exit south
+  to 192
+
+room mm:192
+id 192
+name Back of the Shop
+coord 6 -2 0
+terrain INDOORS
+description A dusty storeroom behind the shop.
+sundeath NO_SUNDEATH
+exit north
+  to 191

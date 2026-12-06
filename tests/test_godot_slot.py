@@ -787,8 +787,7 @@ SCREEN=bogus
 
 class MachineLib(unittest.TestCase):
     """tools/lib/machine.sh, the helpers the gate scripts share (AGT.7): a fixture machine.conf, made-up processes."""
-    KEYS = ("GODOT_SLOTS", "GODOT_SLOT_GB", "HEADLESS_GB", "GODOT_SLOT_LOAD", "GODOT_SLOT_PACKAGE_RESERVE", "PLAYER_RESERVE_GB", "PRESSURE_MAX", "WORK_SLICE", "WORK_CPU_WEIGHT", "WORK_IO_WEIGHT",
-            "PLAYER_NICE", "DISK_FLOOR_GB", "GATE_JOBS", "STAGGER", "PYTHON_JOBS", "NICE", "SCRATCH", "BAKE_WORKERS", "BAKE_JOBS", "DEV_MODE", "GODOT_BIN", "BLENDER_BIN", "SCREEN", "CAPTURES", "ROLE", "TEST_HOST")
+    KEYS = tuple(re.search(r"for machine_key in (GODOT_SLOTS [A-Z_ ]+); do", (ROOT / "tools/machine.sh").read_text()).group(1).split())
 
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="machine-lib-test-"))
@@ -850,7 +849,7 @@ class MachineLib(unittest.TestCase):
 
     def test_machine_export_resolves_every_key_with_its_default(self):
         exported = dict(line.split("=", 1) for line in self.sh("machine_export").splitlines())
-        self.assertEqual(list(exported), list(self.KEYS))
+        self.assertEqual(sorted(exported), sorted(self.KEYS))
         self.assertEqual((exported["GODOT_SLOTS"], exported["NICE"], exported["STAGGER"], exported["GATE_JOBS"]), ("5", "7", "3", "4"))
         self.assertEqual((exported["PYTHON_JOBS"], exported["BAKE_WORKERS"], exported["SCRATCH"], exported["GODOT_BIN"]), ("6", "", "/x/y", "/opt/godot"))
         # role and screen facts (AGT.3): a valid value is read, an invalid one falls back to the safe default

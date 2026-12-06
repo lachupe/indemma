@@ -1,0 +1,200 @@
+room mume:1676006
+id 75954
+name Inside a Ruined Tower
+fingerprint 0c853ca19e9b
+area the Old East Road
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 289 -71 0
+mobflag AGGRESSIVE_MOB
+exit south
+  to 5284
+  doorflag HIDDEN
+  exitflag DOOR
+exit up
+  to 75957
+exit down
+  to 75955
+description
+|You are standing on the main level of an ancient ruined tower. Judging by the
+|style of the construction and furniture remains, this tower was built by the
+|ancient Numenoreans. There does not seem to have been any sign of a battle, yet
+|it seems that some tragedy has befallen this place. Ancient, crumbling stairs
+|lead up and down from here. There is also a door leading out to the south.
+|
+contents
+|An intact skeleton of a man is walking around here.
+|The shadowy wight of a bodyguard stands here.
+|
+
+room mume:11152791
+id 75955
+name Stairs to the Cellar
+fingerprint a104164897d6
+area the Old East Road
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 288 -71 0
+loadflag ATTENTION
+exit up
+  to 75954
+exit down
+  to 75956
+description
+|You are standing on the stairs leading down to the cellar of the tower. The
+|sense of decay and abandonment grows stronger the further down you go, seeping
+|into the very stone you stand on. You're afraid that if you linger here much
+|longer, the ancient stone will give way, plunging you down into the darkness.
+|
+
+room mume:4755320
+id 75956
+name Ruined Cellar
+fingerprint e92768276a0c
+area the Old East Road
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 287 -71 0
+exit up
+  to 75955
+description
+|There is a sense of death and decay down in this tower's cellar that comes from
+|more than just the remains of barrels and sacks that once held fresh supplies.
+|Not a single ray of light reaches this place making it extremely difficult to
+|see just what is here. The air is stale and the surroundings dismal. Those that
+|find themselves here want to leave this evil place but might hesitate, afraid to
+|risk the stairs.
+|
+contents
+|A mountain mule is sitting here.
+|A domesticated pony, beast of burden to many, stands here.
+|
+
+room mume:822975
+id 75957
+name Stairs to the Gallery
+fingerprint 75da31b0c56f
+area the Old East Road
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 290 -71 0
+loadflag ATTENTION
+exit up
+  to 75958
+exit down
+  to 75954
+description
+|You are on the stairs leading from the main level of the tower to its upper
+|gallery. All around you, the beautiful stonework...what was that? Did the floor
+|just shift? Maybe you should get off these stairs before they give way.
+|
+contents
+|The shadowy wight of a bodyguard stands here.
+|The shadowy wight of a bodyguard stands here.
+|
+
+room mume:11935949
+id 75958
+name Ruined Upper Gallery
+fingerprint 5bd5e3094400
+area the Old East Road
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 291 -71 0
+exit up
+  to 75959
+exit down
+  to 75957
+description
+|You are standing in the upper gallery of the tower. Judging by the furnishings
+|surrounding you, the floor served as the living quarters for the soldiers
+|stationed here. Stairs lead up and down from here. The evil presence that you
+|have been feeling seems to be coming from up the stairs.
+|
+contents
+|A simple wooden chest is here.
+|
+
+room mume:7595630
+id 75959
+name Stairs to the Roof
+fingerprint 4d81e86cf9a3
+area the Old East Road
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 292 -71 0
+loadflag ATTENTION
+exit up
+  to 75960
+  doorflag HIDDEN
+  exitflag DOOR
+exit down
+  to 75958
+description
+|You are on the stairs leading from the tower's upper gallery to the roof. All
+|around you, the signs of decay are obvious, including these stairs. The stairs
+|feel as if they are about to give way at any moment. Travel upwards is impeded
+|by a closed hatch in the ceiling.
+|
+contents
+|A wight bodyguard is here, fighting YOU.
+|Sza (smurfette), wielding a great warsword, is standing here.
+|Drazud (freshmeat), wielding a great warsword, is standing here.
+|Klaees (thedon), wielding a heavy morningstar, is standing here.
+|Bulg (pukespy), wielding a great warsword, is here, fighting a wight bodyguard.
+|
+
+room mume:2176593
+id 75960
+name Roof of a Ruined Tower
+fingerprint 83a457fd05e4
+area the Old East Road
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 293 -71 0
+loadflag TOWER
+mobflag SUPER_MOB
+exit down
+  to 75959
+  exitflag DOOR
+description
+|You are standing on the roof of the ancient tower. Some magical force has
+|managed to cloak the roof in darkness, even in the full light of day. Oddly
+|enough, you can still see the surrounding lands. This tower was obviously set
+|here to watch over the road. Looking around, you see that the only way to leave
+|the roof is by the hatch set in the floor.
+|
+contents
+|An old-looking ring, covered with runes, lies here.
+|Kostilam, wielding a battle axe, is here, fighting a wight bodyguard.
+|Iarion the Elf, wielding an engraved broadsword, is here, fighting a wight bodyguard.
+|A wight bodyguard is here, fighting Kostilam.
+|

@@ -148,6 +148,7 @@ Python tools call `store_paths.machine(KEY)`. An environment variable of the sam
 |---|---|---|
 | `GODOT_SLOTS` | most Godots at once, all sessions together (`tools/godot_slot.sh`) | 2 |
 | `GATE_JOBS` | tests a quick gate / `land.sh --gate` runs at once | min(GODOT_SLOTS, 6) |
+| `VERIFY_TIMEOUT` | seconds the one Godot of `tools/verify_capture.sh` may run (a slow laptop: 1500) | 600 |
 | `STAGGER` | seconds between two Godot starts (heat guard) | 0 |
 | `NICE` | niceness of tests, probes, builds, bakes (PLAYER_NICE takes over while the user's game runs) | 0 |
 | `PLAYER_RESERVE_GB` | GB kept for the user's game and desktop: the work slice's MemoryHigh is MemTotal less this, and beside a busy slot another Godot starts only while MemAvailable less this holds one (FIX.827) | 8 |

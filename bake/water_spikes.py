@@ -47,17 +47,19 @@ def load(folder):
         return doc, runs_labels(runs, (int((runs[:, 0]).max()) + 1, int((runs[:, 1] + runs[:, 2]).max())))
 
 
-def sheet_of(labels, model):
-    """The sheet (float32, NaN dry) over a window of labels: the bake's, or the reach's level where no reach there is in a group."""
+def sheet_of(labels, model, sheets=None):
+    """The sheet (float32, NaN dry) over a window of labels: the bake's, or the reach's level where no reach there is in a group. `sheets`:
+    a water_verdict.WindowSheets (a window worked out once, kept in the store)."""
     lab = labels.astype(np.int64)
     if (lab > 0).any() and model.big[lab[lab > 0]].any():
-        return water_verdict.sheet_window(lab, model)[0]
+        return water_verdict.window_sheet(lab, model, sheets)
     return np.where(lab > 0, model.level[lab], np.nan).astype(np.float32)
 
 
-def sheet_points(folder, points, steps=None):
+def sheet_points(folder, points, steps=None, sheets=None):
     """The sheet at fine points [(i, j)]: {(i, j): its height, None where the point is dry}, each worked out in a window of its own
-    CHUNK (MARGIN points round it). `steps`, where given, stand for water.json's (the same water with other steps parted)."""
+    CHUNK (MARGIN points round it). `steps`, where given, stand for water.json's (the same water with other steps parted). `sheets`: a
+    water_verdict.WindowSheets shared by the calls (a window whose water the other steps leave alone is worked out once)."""
     doc, labels = load(folder)
     if steps is not None:
         doc["steps"] = steps
@@ -69,7 +71,7 @@ def sheet_points(folder, points, steps=None):
     for key in sorted(wanted):
         j0, i0 = max(key[1] * CHUNK - MARGIN, 0), max(key[0] * CHUNK - MARGIN, 0)
         window = labels[j0:(key[1] + 1) * CHUNK + MARGIN, i0:(key[0] + 1) * CHUNK + MARGIN]
-        sheet = sheet_of(window, model)
+        sheet = sheet_of(window, model, sheets)
         for i, j in wanted[key]:
             out[(i, j)] = float(sheet[j - j0, i - i0]) if window[j - j0, i - i0] > 0 else None
     return out

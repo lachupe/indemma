@@ -25,7 +25,7 @@ func run() -> void:
 	out_path = HeadlessWorld.argument("out", out_path)
 	only = HeadlessWorld.list("rooms", only)
 	var catalogue := MapCatalogue.new()
-	catalogue.load_xml(map_path)
+	catalogue.load_map(map_path)
 	var overlay := MapOverlay.new()
 	OverlayIO.load_files(overlay, MapOverlay.DEFAULTS, catalogue)
 	var file := FileAccess.open(out_path, FileAccess.WRITE)

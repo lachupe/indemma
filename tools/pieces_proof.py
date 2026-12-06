@@ -77,24 +77,25 @@ def say_counts(counts):
 
 
 # --- the edits --------------------------------------------------------------------------------------------------------
-def edit_room(map_path, out, room_id, fn):
-    """A copy of the map with the <room id="room_id"> block passed through fn(text)."""
-    text = open(map_path, encoding="utf-8").read()
-    m = re.search(r'    <room id="%d" .*?</room>\n' % room_id, text, re.S)
-    if not m:
+def edit_room(map_path, out, room_id, tag, fn):
+    from bake import map_seed
+    seed = map_seed.read(map_path)
+    room = seed.by_id().get(room_id)
+    if room is None:
         raise SystemExit("no room %d in %s" % (room_id, map_path))
-    block = fn(m.group(0))
-    if block == m.group(0):
+    at = next(n for n, (t, _) in enumerate(room.items) if t == tag)
+    value = fn(room.items[at][1])
+    if value == room.items[at][1]:
         raise SystemExit("the edit of room %d changed nothing" % room_id)
-    with open(out, "w", encoding="utf-8") as handle:
-        handle.write(text[:m.start()] + block + text[m.end():])
+    room.items[at] = (tag, value)
+    map_seed.write(out, seed)
     return out
 
 
 def room_id_of(map_path, server_id):
-    text = open(map_path, encoding="utf-8").read()
-    m = re.search(r'<room id="(\d+)" server_id="%s"' % server_id, text)
-    return int(m.group(1)) if m else None
+    from bake import map_seed
+    room = map_seed.read_cached(map_path).by_key().get(map_seed.SERVER_PREFIX + server_id)
+    return room.id if room else None
 
 
 def project_copy(scratch, name):
@@ -138,14 +139,14 @@ def main(argv=None):
         cliff = room_id_of(base, "13348933")
         dusty = room_id_of(base, "4670506")
         edits = [
-            ("moved room 11998 1N", lambda d: (edit_room(base, os.path.join(d, "map.xml"), moved, lambda b: re.sub(
-                r'(<coord x="-?\d+" y=")(-?\d+)"', lambda m: '%s%d"' % (m.group(1), int(m.group(2)) + 1), b, count=1)), PROJECT), None),
-            ("area of A Dusty Trail to the Shire", lambda d: (edit_room(base, os.path.join(d, "map.xml"), dusty, lambda b: b.replace(
-                "<area>the Grey Havens</area>", "<area>the Shire</area>")), PROJECT), FILES[0]),
-            ("Cliff Brink renamed Brink", lambda d: (edit_room(base, os.path.join(d, "map.xml"), cliff, lambda b: b.replace(
-                'name="Cliff Brink"', 'name="Brink"')), PROJECT), FILES[1]),
-            ("Cliff Brink moved x+100", lambda d: (edit_room(base, os.path.join(d, "map.xml"), cliff, lambda b: re.sub(
-                r'<coord x="(-?\d+)"', lambda m: '<coord x="%d"' % (int(m.group(1)) + 100), b, count=1)), PROJECT), FILES[1]),
+            ("moved room 11998 1N", lambda d: (edit_room(base, os.path.join(d, "map"), moved, "coord", lambda c: "%s %d %s" % (
+                c.split(" ")[0], int(c.split(" ")[1]) + 1, c.split(" ")[2])), PROJECT), None),
+            ("area of A Dusty Trail to the Shire", lambda d: (edit_room(base, os.path.join(d, "map"), dusty, "area", lambda v: v.replace(
+                "the Grey Havens", "the Shire")), PROJECT), FILES[0]),
+            ("Cliff Brink renamed Brink", lambda d: (edit_room(base, os.path.join(d, "map"), cliff, "name", lambda v: v.replace(
+                "Cliff Brink", "Brink")), PROJECT), FILES[1]),
+            ("Cliff Brink moved x+100", lambda d: (edit_room(base, os.path.join(d, "map"), cliff, "coord", lambda c: "%d %s" % (
+                int(c.split(" ")[0]) + 100, " ".join(c.split(" ")[1:]))), PROJECT), FILES[1]),
             ("layout_hand culture on a room", lambda d: (base, hand_room(d)), FILES[0]),
             ("instances_hand spaces row", lambda d: (base, hand_group(d)), FILES[0]),
         ]

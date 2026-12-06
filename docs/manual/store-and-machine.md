@@ -123,6 +123,7 @@ source tools/machine.sh              # in a script: sets NICE, SCRATCH, TMPDIR, 
 | `GODOT_SLOTS` | most Godots at once, for all sessions together (default 2); the environment may only lower it |
 | `GATE_JOBS` | tests a quick gate or `land --gate` runs at once (min(GODOT_SLOTS, 6)) |
 | `PYTHON_JOBS` | Python test modules at once, a process each, in `tools/py_tests.sh` (python_unittests and the gate's Python step; no slot) (6) |
+| `VERIFY_TIMEOUT` | seconds the one Godot of `tools/verify_capture.sh` may run (600; a slow laptop uses 1500) |
 | `STAGGER` | seconds between two Godot starts, a heat guard (0; a laptop that runs hot uses 20) |
 | `NICE` | niceness of tests, probes, builds, bakes (0) |
 | `SCRATCH` | where temporary files go; `TMPDIR` is set to it (the storage folder beside the checkout, never `/tmp`) |

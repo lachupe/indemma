@@ -34,6 +34,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 
 import map_rekey  # noqa: E402
 from bake import keys, paths  # noqa: E402
+from bake import map_seed  # noqa: E402
 from bake.pandora_survey import load_mmapper  # noqa: E402
 
 # The old forms: `local:` then a 64-hex export hash or a lower-case salt, then the map id; and `fp:` and a fingerprint. Not part
@@ -54,7 +55,7 @@ def lineage_record(mm, name, map_path):
                       "export of this lineage. A map whose rooms at these map ids carry other server ids (or none) is of another "
                       "lineage: its `mm:` keys name nothing, loudly (MapCatalogue.check_lineage(), bake/keys.py lineage()).",
                       "Made by tools/fix915_rekey.py --lineage from the export named in `made_from`; anchors {map id: server id}."],
-            "lineage": name, "made_from": os.path.basename(map_path), "anchors": anchors}
+            "lineage": name, "made_from": map_seed.file_name(map_path), "anchors": anchors}
 
 
 def old_fingerprint_keys(mm):

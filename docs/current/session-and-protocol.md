@@ -267,8 +267,17 @@ nothing. CombatDirector and its helpers call `fx.play(cue, {caster, target, land
 they resolved and the impact time they computed: `on_cast()` the gather glow in the hands (neutral for everybody, gone
 with the ring: `end_ring()`), the fizzle and the backfire; `CombatBlows.release()` the finish burst, once per cast
 (`RELEASE_WINDOW`); `CombatBlows.strike()` a spell's carrier, arriving at the answer's impact time; `on_affect()` the
-heal; `clang()` a parry's sparks. `data/fx/effects.json` maps each cue to a look, a school colour and the spell's level,
-which alone gives the scale. Each effect is one pooled `FxShow` (a glow, a ring, three strips, four flames, sparks,
+heal; `clang()` a parry's sparks. `data/fx/effects.json` maps each cue to a look (a `tint` for a cue that names no
+spell); a spell's school (its colour) and level (which alone gives the scale) come from the spell table
+`data/spells/spells.json`, read through `Spells` (facts row `spell.identity`, FEAT.536).
+
+Each played cue is also a record (`FxCue`), drawn or not: `FxPlayer.sounded(cue, phase, source, at, facts)` gives its
+moments, gather, release, fizzle, backfire, carrier, impact, kill and ended, before the look-up, the Spell effects
+setting and the budget. `facts` holds `yours`, `spell`, `school`, `level`, `lands_at` and `serial` (gather and its
+ended share one, as do a carrier's moments; `to` at the carrier). A caster with no figure still sounds (`source` null,
+`at` the target, else the caster, else the listener); `CombatDirector.on_unseen_cast()` keeps such casts by name with
+the ring's timeout. Blows and the parry's sparks never sound through it: they are CombatBlows' own. The sound engine
+listens through `ctx.ui.combat.fx.sounded` (FEAT.532). Each effect is one pooled `FxShow` (a glow, a ring, three strips, four flames, sparks,
 puffs) in three shaders of the project's (`fx_glow`, `fx_ring`, `fx_beam`), the fires' flame and their particle
 materials; a show's dots live no longer than the show and stop with it; at most 12 live on
 Forward+, 6 on Mobile or an Intel adapter, 3 on Compatibility, the player's own kept longest. Settings › Comfort ›

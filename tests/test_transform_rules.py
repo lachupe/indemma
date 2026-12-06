@@ -74,14 +74,16 @@ def write_map(path, rooms):
             out.append('        <exit dir="%s">%s</exit>' % (d, "".join("<to>%d</to>" % t for t in targets)))
         out.append("    </room>")
     out.append("</map>")
-    with open(path, "w", encoding="utf-8") as handle:
+    with open(path + ".xml", "w", encoding="utf-8") as handle:
         handle.write("\n".join(out) + "\n")
+    import map_import
+    map_import.fresh_seed(path + ".xml", path)
 
 
 def write_inputs(folder, rooms, readings, layers):
     """The map, the readings folder and a project holding the layers: (map, readings, project)."""
     os.makedirs(folder)
-    map_path = os.path.join(folder, "map.xml")
+    map_path = os.path.join(folder, "map")
     write_map(map_path, rooms)
     rdir = os.path.join(folder, "readings")
     os.makedirs(rdir)
@@ -149,6 +151,8 @@ class Rules(unittest.TestCase):
         with contextlib.ExitStack() as stack:
             for patch in data:
                 stack.enter_context(patch)
+            if data:    # a changed data table is a changed file: the facts step's code key holds the bytes of its data files (DATA)
+                stack.enter_context(mock.patch.object(transform_facts, "code", lambda: "a data table changed"))
             counts = None
             for n, order in enumerate(ORDERS):
                 shutil.copyfile(self.store, os.path.join(d, "inc%d.sqlite" % n))

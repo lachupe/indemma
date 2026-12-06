@@ -155,7 +155,6 @@ class NoHashKeys(unittest.TestCase):
 # that names the map's hash fails here. data/store.json is the store's catalogue of its files, not a stamp: not scanned.
 MAP_HASH_IN_CODE = re.compile(r"source_hash|(file_hash|sha256_of|sha1_of|get_sha256)\([^)]*map")
 KNOWN_MAP_HASH_CODE = {
-    "bake/common.py",
     "bake/knowledge.py",
     "bake/masonry.py",
     "bake/pandora_match.py",
@@ -183,7 +182,6 @@ KNOWN_MAP_HASH_DATA = {
     "data/overlays/props.json.gz",
     "data/overlays/readings_light.json",
     "data/overlays/readings_materials.json",
-    "data/world/manifest.json",
     "data/world/pandora_match.json",
     "data/world/readings/index.json",
     "data/world/readings/sides/index.json",

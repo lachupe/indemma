@@ -1,0 +1,4 @@
+type mmapper2xml
+version 1.0.0
+position 77 -76 0
+base maps/nazgum-faine-2026-11-25-541dc62a.xml

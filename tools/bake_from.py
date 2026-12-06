@@ -6,9 +6,6 @@ the same OUT), instead of baking again after the merge.
     python3 tools/bake_from.py check OUT --tip=SHA [--map=MAP]   may OUT's bake stand for this landing? exit 0 yes, 5 no (each reason said)
     python3 tools/bake_from.py adopt OUT [--world=data/world]    copy OUT's outputs (its manifest's) and manifest.json into the world
                                                                 folder; every output's sum held against the manifest after the copy
-    python3 tools/bake_from.py readings-sides [--map=MAP]        data/overlays/readings_sides.json built again on data/world's land: the
-                                                                last step of a bake into data/world (world_bake.py rebuild_readings_sides(),
-                                                                the same function), which a bake into OUT leaves out
 
 check runs in the landing worktree on the merge result. OUT stands for the release only when ALL hold:
   1. OUT/preview.stamp is a full land bake (`steps=land`) made at the branch tip being landed (--tip), on a clean tracked tree
@@ -157,13 +154,7 @@ def main(argv=None):
     take = sub.add_parser("adopt", help="OUT's outputs and manifest into the world folder")
     take.add_argument("out")
     take.add_argument("--world", default=os.path.join(PROJECT, "data", "world"))
-    sides = sub.add_parser("readings-sides", help="readings_sides.json again on data/world's land")
-    sides.add_argument("--map", default=None)
     args = parser.parse_args(argv)
-    if args.command == "readings-sides":
-        import world_bake     # tools/, beside this file: the release's own writer, not a copy of it
-        world_bake.rebuild_readings_sides(args.map or world_bake.default_map())
-        return 0
     out = os.path.realpath(args.out)
     if args.command == "check":
         tip = subprocess.run(["git", "rev-parse", "--verify", "-q", args.tip + "^{commit}"], capture_output=True, text=True).stdout.strip()

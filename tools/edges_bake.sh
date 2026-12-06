@@ -14,16 +14,17 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 source tools/machine.sh
-map="" report=() out="" people=()
+map="" report=() out="" people=() stairs=()
 for argument in "$@"; do
   case "$argument" in
     --map=*) map="${argument#--map=}" ;;
     --out=*) out="${argument#--out=}" ;;
     --report=*) report=("$argument") ;;
     --people=*) people=("$argument") ;;
+    --front-stairs=*) stairs=("$argument") ;;
     *) echo "edges_bake.sh: unknown argument $argument" >&2; exit 2 ;;
   esac
 done
 [[ -n "$map" ]] || map="$(python3 tools/store_paths.py map)"
-[[ -f "$map" ]] || { echo "edges_bake.sh: no map at $map (--map=...)" >&2; exit 2; }
-exec python3 -m bake.transform_edges "--map=$map" "--out=${out:-$PWD/data/world/edges.json.gz}" "${report[@]}" "${people[@]}"
+[[ -f "$map/map.txt" ]] || { echo "edges_bake.sh: no map at $map (--map=...)" >&2; exit 2; }
+exec python3 -m bake.transform_edges "--map=$map" "--out=${out:-$PWD/data/world/edges.json.gz}" "${report[@]}" "${people[@]}" "${stairs[@]}"

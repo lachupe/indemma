@@ -610,7 +610,6 @@ class Solver:
 			var reader := Solver.new(catalogue, overlay, layout, true)
 			reader.texts = texts.duplicate()
 			readers.append(reader)
-		# FanOut reads the first chunk here before the pool starts (godot#124010), as for MapCatalogue.read_chunks().
 		FanOut.run(Solver.read_chunk.bind(chunks, readers), pieces, "MapElevation words")
 		for reader: Solver in readers:
 			for room: String in reader.cut:

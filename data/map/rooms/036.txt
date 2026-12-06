@@ -1,0 +1,394 @@
+room mume:7400983
+id 36309
+name A Ceremonial Hall
+fingerprint fcf8af725550
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 117 -175 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 36310
+exit west
+  to 36311
+exit up
+  to 36314
+exit down
+  to 34322
+description
+|Tall, gilded pillars support slender arches, which rise gracefully to the high
+|ceiling of this large chamber. A raised dais stands at the northern end of the
+|hall, whilst to the south, an ornate staircase climbs to some unseen room,
+|above. A smaller stair, half-hidden in a narrow alcove in the north- western
+|corner of the hall, descends, almost unnoticed.
+|
+contents
+|An eyeless white rat with nasty teeth scurries about.
+|An eyeless white rat with nasty teeth scurries about.
+|An eyeless white rat with nasty teeth scurries about.
+|An orkish warrior of the Durghash is here, with a cruel glint in his eye.
+|An orc, of the Durghash tribe, crouches here.
+|A lurg leader, with markings of the Durghash tribe, stands here.
+|An orkish warrior of the Durghash is here, with a cruel glint in his eye.
+|
+
+room mume:7817204
+id 36310
+name Mahal's Way
+fingerprint 675ce158b6bf
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 118 -175 0
+exit east
+  to 36312
+exit west
+  to 36309
+description
+|The metallic skeleton of what was once an ornate chandelier sits squarely in the
+|middle of the hall, but anything of value has long ago been scavenged from its
+|remains. It is impossible to tell from what great height it might have fallen,
+|for the ceiling is lost in the omnipresent darkness far overhead.
+|
+
+room mume:10827730
+id 36311
+name Mahal's Way
+fingerprint f49455c85f25
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 116 -175 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 36309
+exit west
+  to 36313
+description
+|At intervals along this broad passageway, large, smoothly arched alcoves have
+|been carved into the southern wall. Most now hold little more than dust and
+|rubble, but in some stand the half-shattered remains of what must once have been
+|magnificent sculptures.
+|
+
+room mume:11358125
+id 36312
+name Mahal's Way
+fingerprint 39529afeefbc
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 119 -175 0
+exit east
+  to 37450
+exit west
+  to 36310
+description
+|Alcoves are occasionally cut in the walls of this large road, completely empty
+|except for little piles of alabaster shards -- remnants of shattered statues.
+|Deep darkness hides the top portions of the pillars and arches that reach up
+|toward the ceiling.
+|
+
+room mume:6122813
+id 36313
+name Mahal's Way
+fingerprint 802e7d1eb097
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain TUNNEL
+coord 115 -175 0
+exit east
+  to 36311
+exit west
+  to 37444
+description
+|A shattered sculpture is housed in the alcove before you. The entire top half of
+|the statue has been destroyed, leaving a rough and jagged surface, covered in
+|dust and splintered fragments of stone. Chunks of polished marble lie about the
+|base of the statue, and also litter the floor of the passageway itself.
+|
+
+room mume:3694677
+id 36314
+name Stair Chamber
+fingerprint 79b4606f8654
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 108 -157 0
+exit north
+  to 36315
+exit south
+  to 36319
+exit down
+  to 36309
+description
+|A ghostly echo seems to linger here, in homage to the days when this chamber
+|stood at an important intersection in the dwarven kingdom of Moria. To the
+|north, Narvi's Smelting Hall now stands broken and unused, and below a great
+|Ceremonial Hall now lies silent. Dust and debris litter a floor, which must once
+|have seen a ceaseless passage of feet, and ancient torches hang useless in their
+|brackets, their precious oils long-since evaporated.
+|
+
+room mume:15551440
+id 36315
+name Narvi's Smelting Hall
+fingerprint dfe5b119e98f
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 108 -156 0
+exit north
+  to 37203
+exit south
+  to 36314
+exit east
+  to 36316
+description
+|The road seems to come to an abrupt end as it enters this huge cavern. But, in
+|truth, this hall offers only a brief respite from the monotony of endless travel
+|along Azaghal's Way, which stretches onward, north and east from here. Standing
+|all around, are the forges of Narvi. Cold, and covered with the grease and grime
+|of long disuse, the great black forges somehow seem to retain a memory of the
+|volcanic heat, which once erupted from their hearts. Sooty- faced artisans once
+|scurried hither and thither, from anvil to master, seeking approval for their
+|work, before moving on to yet another task. However, now all is still and
+|silent. No more will the riches of Khazad-dum be processed here, and no hammer
+|will strike anvil in this place again.
+|
+
+room mume:9960214
+id 36316
+name Azaghal's Way
+fingerprint 2fdd4ee41e7e
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 109 -156 0
+exit south
+  to 36317
+exit west
+  to 36315
+description
+|Blackened by the soot of Narvi's ancient black forges, the walls here tell the
+|tale of ancient times, when the smelting hall, to the west, swarmed with
+|activity, day and night. But now, all is still, and a chilly silence fills the
+|air.
+|
+
+room mume:14133057
+id 36317
+name Azaghal's Way
+fingerprint cabca05d5780
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 109 -157 0
+exit north
+  to 36316
+exit east
+  to 36318
+description
+|The realisation that a mountain of stone hangs overhead is perhaps a little
+|disconcerting to any but the children of Aule. However, reassurance can be
+|found, in the strong, straight walls, and the smooth stone floor; this proud
+|roadway is clearly a construction of Durin's folk.
+|
+
+room mume:5661663
+id 36318
+name Azaghal's Way
+fingerprint 52c8a47c29e8
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 110 -157 0
+exit east
+  to 37215
+exit west
+  to 36317
+description
+|In the happier days, before the dwarves closed their doors against the legions
+|of Sauron, Khazad-dum was frequently visited by the elves of Eregion. And so,
+|although built by the dwarves, this roadway was not one constructed solely for
+|their use, as evidenced by the grand proportions of this tunnel.
+|
+
+room mume:12952139
+id 36319
+name Dark Passage
+fingerprint ca48368d13e5
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 108 -158 0
+exit north
+  to 36314
+exit south
+  to 36320
+description
+|Massive flag-stones comprise the floor of this passageway, which was obviously
+|built with heavy use in mind. The ceiling is high above your head, and even the
+|span of two men's arms would not bridge from wall to wall. But it seems that
+|this tunnel has seen little recent use, judging by the fine film of dust which
+|carpets the ground.
+|
+
+room mume:4951441
+id 36320
+name Dark Passage
+fingerprint 475df03e3f6a
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 108 -164 0
+exit north
+  to 36319
+exit west
+  to 36321
+description
+|In the all-enveloping darkness, it would be easy to walk into the wall as this
+|passage swings from west to north. The deathly silence here seems to add to the
+|darkness, making it almost tangible, and the warm motionless air gives a
+|dismaying sense of claustrophobia to even the stout-hearted.
+|
+
+room mume:5723445
+id 36321
+name Dark Passage
+fingerprint 2a276e38a551
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 107 -164 0
+exit east
+  to 36320
+exit west
+  to 36322
+description
+|The floor here is quite level, and paved with huge stone flags, as if to
+|reinforce it for the passage of heavy loads. An abandoned and rather badly
+|damaged mine car rests against the smooth stone wall, its ancient load of ore
+|long ago plundered, leaving only a small pile of worthless rubble beside it.
+|
+
+room mume:6793867
+id 36322
+name Dark Sloping Passage
+fingerprint d62b1dc1189a
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 106 -164 0
+exit east
+  to 36321
+exit west
+  to 36323
+description
+|Like a dark and long scar, this tunnel cuts a bold path through the mountain,
+|leading downward to the west of here, and levelling out to the east. Never
+|deviating from its straight course, the passageway stretches onward as far as
+|you can see.
+|
+
+room mume:14380578
+id 36323
+name Dark Sloping Passage
+fingerprint 0a1ac5416818
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 105 -164 0
+exit east
+  to 36322
+exit west
+  to 36324
+description
+|Although finely crafted, the utilitarian nature of this tunnel is obvious in the
+|unadorned and neatly squared tunnel walls, and the heavily flagged stone floor.
+|But the days in which it saw the energetic activities of a hoard of dwarven
+|miners are long gone, and today a crushing silence fills the air, save only for
+|the repeating echoes of your own footfalls.
+|
+
+room mume:5314061
+id 36324
+name Dark Sloping Passage
+fingerprint 2fa4e718f96e
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 104 -164 0
+exit east
+  to 36323
+exit west
+  to 37317
+description
+|The shattered and rotten remains of an old mine car litter the floor here, and
+|its once-treasured cargo lies scattered about it, with all valuables long- since
+|plundered. But this senseless act of destruction has made no impact on the
+|tunnel itself, which retains its imposing strength and clean lines.
+|

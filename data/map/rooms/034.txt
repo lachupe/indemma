@@ -1,0 +1,4960 @@
+room mume:6962274
+id 34061
+name Hall of the Eastern Gate
+fingerprint 3b494300305c
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 138 -207 0
+exit north
+  to 34066
+  exitflag NO_MATCH
+exit east
+  to 17903
+  doorflag HIDDEN
+  exitflag DOOR
+exit west
+  to 34062
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|To the east, housed in a great arch and flanked by huge doorposts, lie the great
+|eastern gates of Khazad-dum. There are several shafts cut in the east- ern wall
+|above the gates, so this area is flooded with daylight whenever the sun shines.
+|To the north lies what must be a guardroom, though it is impos- sible to tell if
+|the current inhabitants of Moria make use of it. Orcs must come here sometimes,
+|however, for the evidence of their crude attempts to block the shafts with
+|debris lies scattered about.
+|
+
+room mume:4264416
+id 34062
+name First Hall of Moria
+fingerprint ee48ee4840cb
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 137 -207 0
+exit east
+  to 34061
+  exitflag DOOR
+exit west
+  to 34063
+description
+|To the east, the high ceiling plunges abruptly toward the floor, forming a stone
+|wall from which hang some broken stone doors. The wall above the doors is
+|pierced with several great shafts which open onto the mountainside, and fresh
+|air pours from them down into the passage. This area seems to have been shunned
+|by the orcs, probably because of the light that must pour through the shafts
+|whenever the sun rises above Lothlorien and the Anduin to the east. To the west,
+|the darkness beckons with promises of secret treasure hidden in the ancient
+|Dwarven mansions.
+|
+
+room mume:15590473
+id 34063
+name First Hall of Moria
+fingerprint 24a373d90cc7
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 136 -207 0
+exit north
+  to 34269
+exit east
+  to 34062
+exit west
+  to 34064
+description
+|The great hall running from east to west is met here by a smaller passage that
+|leads north. East and west, the roof soars high above, supported by lofty arches
+|seemingly too slender to support the mountain above them. The air is almost
+|fresh here, lacking the stale musty quality of underground areas that have been
+|infested with orcs.
+|
+
+room mume:2991500
+id 34064
+name First Hall of Moria
+fingerprint 31a421fbfcdd
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 135 -207 0
+exit east
+  to 34063
+exit west
+  to 34065
+description
+|The First Hall ends here in a broad stair leading down to the west. To the east
+|it runs in quiet splendour, for the most part unused by the orcs. The ceiling is
+|very high here, and there seems to be a slight breeze from the east gambolling
+|among the lofty arches.
+|
+
+room mume:8209770
+id 34065
+name Broad Stair
+fingerprint 6e76078f2747
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 134 -207 0
+exit east
+  to 34064
+exit west
+  to 34274
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|These grand stairs lead upward to the east. They are very wide, and have been
+|cut in such a way that both dwarves and larger races can use them with little
+|discomfort. At the foot of the stairs is a great door, built for defensive
+|purposes by the dwarves in their heyday. At the top of the stairs to the east a
+|wide hall begins, presumably leading to the eastern gate.
+|
+
+room mume:15379911
+id 34066
+name Chamber of the Eastern Guard
+fingerprint 03117eaf7a44
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 138 -206 0
+exit south
+  to 34061
+description
+|Crude lice-infested pallets are scattered about, all currently unoccupied, but
+|obviously frequently used. This area is home to the orcs unfortunate enough to
+|be assigned the duty of guarding the eastern gate, for the shafts in the ceiling
+|frequently fill these halls with bright sunlight. To the south lies the gateroom
+|itself, and the exit to the Dimrill Dale and the lands beyond. Apparently this
+|area is not well guarded, for since the great battle of Azan- ulbizar no one has
+|brought an army strong enough to pose a serious threat to the great evil that
+|lies deep underneath the mountains.
+|
+
+room mume:1110953
+id 34269
+name Outer Passage
+fingerprint 55baf8f517dc
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 136 -206 0
+exit north
+  to 34270
+exit south
+  to 34063
+description
+|Lined with huge blocks of dark black rock, this passage leaves a major hall to
+|the south and goes into the darkness to the north. There is a thick coating of
+|dust resting on every surface -- obviously this place is not frequently visited.
+|
+
+room mume:14734627
+id 34270
+name Outer Passage
+fingerprint 4696dfba6b36
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 136 -205 0
+exit south
+  to 34269
+exit east
+  to 34271
+description
+|The passage turns to the east here, becoming slightly narrower. The blocks that
+|form the walls and floor are made of a dark basalt-like substance, and have
+|somehow been welded together almost seamlessly. The passage opens into a chamber
+|a short distance to the east, and this whole area has the appearance of having
+|been long abandoned.
+|
+
+room mume:16011864
+id 34271
+name Small Chamber
+fingerprint d60107a4bf0f
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 137 -205 0
+exit north
+  to 34272
+exit east
+  to 34273
+exit west
+  to 34270
+description
+|Its purpose lost in antiquity, this room has lain abandoned for many years. The
+|passage to the west is made of large blocks of black stone so cunningly crafted
+|that the joints between contiguous blocks are barely discernible. A similar
+|passage leads north, but it appears to quickly fill with rubble. From the east
+|an unpleasant odour is carried on a slight breeze -- there seems to be another
+|chamber in that direction.
+|
+
+room mume:7423967
+id 34272
+name Choked Passage
+fingerprint 710c09f8ed31
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 137 -204 0
+exit south
+  to 34271
+description
+|For a short distance it is possible to squeeze between the heavy blocks that
+|have collapsed inward from the walls, but after a little ways all space is taken
+|by the debris. Perhaps this passage once led to more chambers to the north, but
+|for now they must remain lost.
+|
+contents
+|A sturdy pack horse is standing here.
+|
+
+room mume:1054704
+id 34273
+name Small Dome
+fingerprint 1846d937b396
+area Moria
+align NEUTRAL
+light LIT
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 138 -205 0
+mobflag AGGRESSIVE_MOB
+exit west
+  to 34271
+description
+|A significant portion of the ceiling of this high-domed room has collapsed,
+|revealing an irregularly shaped patch of open sky on the other side of the short
+|passage created by the mishap. The pile of rubble on the floor is too short to
+|allow one to exit through the tunnel without aid of wings, but the quantity of
+|feathers and faeces coating the debris indicate that this room is shelter for
+|several foul birds, content to live in their own filth.
+|
+contents
+|A big, nasty vulture is sitting here, protecting its nest.
+|A big, nasty vulture is sitting here, protecting its nest.
+|
+
+room mume:2263107
+id 34274
+name A Great Hall
+fingerprint 02e2c31d0d6c
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 133 -207 0
+exit east
+  to 34065
+  exitflag DOOR
+exit west
+  to 34275
+description
+|This flat area was part of the Dwarven defensive scheme should their mansions
+|ever be invaded from the eastern gate. The imposing door to the east was built
+|of reinforced iron to resist battering rams, and even if it should ever be
+|compromised, the dwarves would simply retreat to the west, destroying the narrow
+|bridge behind them. Any enemies trapped on this side would then be exposed to
+|merciless crossbow fire from the opposite side.
+|
+
+room mume:7824588
+id 34275
+name Durin's Bridge
+fingerprint 6501be6f5b00
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 132 -207 0
+exit north
+  to 34445
+exit south
+  to 34445
+exit east
+  to 34274
+exit west
+  to 34276
+description
+|This extremely slender bridge was constructed by the dwarves as a last defence
+|should the Eastern Gate and First Hall of Moria be taken. In a single great
+|spring of fifty feet, the narrow stone bridge arcs over the abyss. No guardrails
+|are present to prevent the careless adventurer misstepping and plummeting to his
+|death in the yawning darkness.
+|
+contents
+|A great black orc stands here, eager for combat.
+|A dark-skinned orc, born of the tunnels, draws his weapon.
+|A dark-skinned orc, born of the tunnels, draws his weapon.
+|A dark-skinned orc, born of the tunnels, draws his weapon.
+|A dark orkish archer is wielding a very vicious-looking bow.
+|A dark orkish archer is wielding a very vicious-looking bow.
+|A dark orkish archer is wielding a very vicious-looking bow.
+|
+
+room mume:4124987
+id 34276
+name A Great Hall
+fingerprint 80da068c1967
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 131 -207 0
+exit south
+  doorname statuary
+  to 38018
+  doorflag HIDDEN
+  exitflag DOOR
+exit east
+  to 34275
+exit west
+  to 34277
+description
+|Two parallel lines of large pillars march down the centre of this major road,
+|continuing as far as can be seen to the west. To the east, a wide chasm cuts
+|across the road, bridged by a single slender bridge of stone. The road marches
+|right to the edge of the chasm -- there are no signs of guardrails -- so it is
+|possible to peer over the edge into the blackness.
+|
+
+room mume:1439374
+id 34277
+name A Great Hall
+fingerprint 8a171775a560
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 130 -207 0
+exit north
+  to 34279
+exit east
+  to 34276
+exit west
+  to 34278
+description
+|Running down the centre of this magnificent hallway are two parallel rows of
+|carved pillars, stretching both east and west in perfect rank and file. The
+|floor here is made of a glossy black stone -- as are the pillars -- and any
+|light is dully reflected off of the exposed rock. There is little dust here, so
+|apparently this hall is frequently in use by the current inhabitants of the
+|depths. To the north is a low archway, and beyond is another hall.
+|
+
+room mume:4687989
+id 34278
+name Durin's Way
+fingerprint b4dd8353c5c8
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 129 -207 0
+exit east
+  to 34277
+exit west
+  to 34284
+description
+|This is a large avenue that stretches from the Gate of Durin to the Dimrill
+|Gate. It is a very large, arched tunnel and is constructed of grey granite and
+|white marble. Littered across the floor are broken weapons, armour, and bone
+|fragments. Inhuman corpses lay rotting along the north wall in a pool of blood.
+|It appears that there was a battle here recently.
+|
+
+room mume:8429168
+id 34279
+name Before a Low Archway
+fingerprint 92783bf5d5a4
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 130 -206 0
+exit north
+  to 34280
+exit south
+  to 34277
+description
+|Directly to the south is a low archway, and through it can be seen a major
+|passage -- surely one of the major arteries of Khazad-dum. The keystone of the
+|arch bears a small inscription -- still legible but faded with time -- that
+|labels the road to the south 'Durin's Way'. To the north, the passage continues,
+|but darkness precludes any details from being ascertained.
+|
+
+room mume:4808881
+id 34280
+name A Passageway
+fingerprint 2ad6c7204008
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain TUNNEL
+coord 130 -205 0
+exit north
+  to 34281
+exit south
+  to 34279
+description
+|Another passageway once intersected this one here, but earthquakes or other
+|tumults have caused it to collapse so it only possible to continue north. The
+|north-south passage is still relatively clear of rubble, but whether that is due
+|to blind chance or superior construction cannot be determined.
+|
+
+room mume:16362738
+id 34281
+name A Passageway
+fingerprint 52263238febb
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain TUNNEL
+coord 130 -204 0
+exit north
+  to 34282
+exit south
+  to 34280
+description
+|This passage is worn, but it does not appear to be used at all by the orcs that
+|inhabit this area of Moria. A coating of dust and small cobwebs covers the
+|floor, and from time to time small spiders dart across the floor and quickly
+|scurry back into cracks in the masonry.
+|
+
+room mume:5963771
+id 34282
+name A Passageway
+fingerprint 318599663fcb
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain TUNNEL
+coord 130 -203 0
+exit north
+  doorname panel
+  to 34464
+  doorflag HIDDEN
+  exitflag DOOR
+exit south
+  to 34281
+exit east
+  to 34283
+description
+|This nondescript passageway turns south to east here. To the east much of the
+|passage has already succumbed to the passage of time, and the accumu- lated
+|rubble would make progress in that direction difficult. To the south the passage
+|is clear of debris. The walls of this passage are covered with flat slate panels
+|-- fairly thin judging by the many panels that have fallen to the east.
+|
+
+room mume:13216356
+id 34283
+name Collapsed Passage
+fingerprint 5fb4067bc2bd
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain TUNNEL
+coord 131 -203 0
+exit west
+  to 34282
+description
+|According to the knowledge passed on through generations of dwarves since the
+|halls of Moria were abandoned, a great many dwarves made their homes in this
+|area of Khazad-dum. These dwelling places have now been sealed off from the
+|outside world, as the passage east has been totally destroyed -- perhaps in the
+|tumults following the awakening of Durin's Bane, or perhaps deliberately brought
+|down by malicious vandals.
+|
+
+room mume:7359367
+id 34284
+name Durin's Way
+fingerprint 6e740ddc0e71
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 128 -207 0
+exit east
+  to 34278
+exit west
+  to 34285
+description
+|This is a large avenue that stretches all the way from the Gate of Durin to the
+|Dimrill Gate. It is a very large tunnel, arched, and constructed of grey granite
+|and white marble. The lanterns, hanging from rings in the ceiling, are broken
+|and useless.
+|
+
+room mume:14397803
+id 34285
+name The Central Gathering Hall
+fingerprint b83be88c8c95
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 127 -207 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 34309
+exit south
+  to 34286
+exit east
+  to 34284
+exit west
+  to 34444
+exit down
+  to 38943
+  exitflag CLIMB
+  exitflag GUARDED
+description
+|This is a huge octagonal chamber with smooth, slime-covered walls of glittering
+|basalt and black obsidian. The ceiling rises to a shallow peak and sits on two
+|rows of massive lamp-shaped pillars. At the centre of each pillar is an enormous
+|lamp, wrought of gold and silver, which are now broken and burned. There is a
+|very musty odour in this room, and the floor is so damp it is almost slippery.
+|An odd well occupies the centre of the room.
+|
+contents
+|A huge water-drake is coiled here.
+|
+
+room mume:6639858
+id 34286
+name Granite Hallway
+fingerprint b2175538b744
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 127 -208 0
+exit north
+  to 34285
+exit south
+  to 34287
+exit west
+  to 34457
+  exitflag DOOR
+description
+|This wide arched hallway branches south from the large hall to the north. Dank
+|and musty the granite hall is covered in filth and garbage. Kicked to the side
+|of the hall, broken weapons and other scrapes of wood lie forgotten, while the
+|middle of the hall is fairly clear of debris.
+|
+
+room mume:13415129
+id 34287
+name Granite Hallway
+fingerprint 399162d20d91
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 127 -209 0
+exit north
+  to 34286
+exit south
+  to 34288
+exit east
+  to 37072
+description
+|The granite hallway continues to the north and south while a smaller hallway
+|breaks off to the east. The air is dank and musty. Slime and dirt form a fairly
+|thick casing over the granite walls and more garbage and broken weapons clutter
+|the floor along the eastern wall. The rest of the passage is disgustingly
+|filthy.
+|
+
+room mume:12992393
+id 34288
+name Granite Hallway
+fingerprint c10e2e6cd4d5
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 127 -210 0
+exit north
+  to 34287
+exit south
+  to 34289
+exit west
+  to 37202
+  exitflag DOOR
+description
+|This wide, arched tunnel is carved from grey granite. Blood stains the floor and
+|the skeletal remains of some hapless victim lie piled in the corner. The tall
+|and plain grey walls continue to the north and south.
+|
+
+room mume:4837815
+id 34289
+name Chamber of Meditation
+fingerprint aa153b1caf12
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 127 -211 0
+loadflag FOOD
+exit north
+  to 34288
+exit east
+  doorname panel
+  to 37083
+  doorflag HIDDEN
+  exitflag DOOR
+exit west
+  to 34290
+description
+|This circular chamber is lined with pallets for seating - presumably it is some
+|sort of gathering place. The place has a musty smell, and it feels damp. Several
+|species of fungus seem to have taken advantage of the favourable conditions and
+|flourished here.
+|
+contents
+|Some tough lichen grows on the rocks.
+|A large and somewhat round fungus grows from the floor.
+|A pale bulbous mushroom grows here.
+|A dark orc crouches quietly, staring into the distance.
+|A dark orc crouches quietly, staring into the distance.
+|A dark orc crouches quietly, staring into the distance.
+|
+
+room mume:7819203
+id 34290
+name A Musty Hallway
+fingerprint 45836fe2246b
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 126 -211 0
+exit north
+  to 37202
+  doorflag HIDDEN
+  exitflag DOOR
+exit east
+  to 34289
+exit west
+  to 34291
+description
+|A guardroom lies just to the north, while to the east a larger room of some sort
+|opens up. The passage is dank, and in many places fungi have found purchase in
+|nooks and crannies in the walls. The passageway leading west seems to be but a
+|continuation of this one.
+|
+contents
+|A dark-skinned orc, born of the tunnels, draws his weapon.
+|
+
+room mume:7720953
+id 34291
+name A Musty Hallway
+fingerprint 76ff55015b28
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 125 -211 0
+exit east
+  to 34290
+exit west
+  to 34292
+description
+|This narrow passageway becomes decidedly damper to the east. In that direction,
+|the walls have been invaded by lichen and fungi that have begun the task of
+|crumbling the quarried stone. To the west, the passage is dry, but nothing more
+|can be made out.
+|
+
+room mume:4680715
+id 34292
+name A Musty Hallway
+fingerprint 8182c5f59711
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 124 -211 0
+exit north
+  to 34310
+  doorflag HIDDEN
+  exitflag DOOR
+exit east
+  to 34291
+exit west
+  to 34293
+description
+|To the north is a small chamber, probably used to house orkish guards. To the
+|west, the passage opens into a large room that appears to be filled with round,
+|ivory objects. To the east, the passageway continues, becoming dank and musty
+|with each passing step.
+|
+contents
+|A dark-skinned orc, born of the tunnels, draws his weapon.
+|
+
+room mume:10177597
+id 34293
+name Chamber of Skulls
+fingerprint a231bf1ef2ca
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 123 -211 0
+exit north
+  to 34294
+exit east
+  to 34292
+description
+|This room is filled with the cleanly polished skulls of dozens of orcs. The
+|bones have been bleached to a pristine white, and runes of brilliant crimson
+|have been carefully inscribed in the centre of the low, sloping foreheads. The
+|skulls seem to have been deliberately placed -- there is none of the usual
+|haphazard scattering associated with orcs -- so perhaps they have some
+|ritualistic function.
+|
+contents
+|A dark female of the Burzruth glares with yellow eyes at you.
+|
+
+room mume:4942598
+id 34294
+name A Marble Tunnel
+fingerprint e0b1ad8b6080
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 123 -210 0
+exit north
+  to 34295
+exit south
+  to 34293
+exit east
+  to 34310
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|Cracked marble slabs line this corridor, which appears to have been damaged by
+|an explosion of great force. To the east is an old Dwarven guardroom, perhaps
+|still used by the orcs, while to the south is a chamber of some type.
+|
+
+room mume:3922264
+id 34295
+name A Marble Tunnel
+fingerprint 765b6760e79f
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 123 -209 0
+exit north
+  to 34296
+exit south
+  to 34294
+description
+|The walls here are covered by a thin layer of dark soot that diminishes the
+|beauty with which they once shone. In the few places where the soot has been
+|brushed away, white marble banded with ribbons of polished grey granite are
+|revealed.
+|
+
+room mume:7119716
+id 34296
+name A Marble Tunnel
+fingerprint 05b8591a045e
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 123 -208 0
+exit north
+  to 34297
+exit south
+  to 34295
+exit east
+  to 34458
+  exitflag DOOR
+description
+|This is a wide and arched tunnel, constructed of white marble with bands of grey
+|granite. The walls have been blackened by soot -- it appears to be deliberate --
+|and smeared in the black ash are crude runes of burning red.
+|
+contents
+|A dark-skinned orc, born of the tunnels, draws his weapon.
+|
+
+room mume:7575961
+id 34297
+name Western Gathering Hall
+fingerprint 87f8899fb098
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 123 -207 0
+exit north
+  to 34298
+exit south
+  to 34296
+exit east
+  to 34442
+exit west
+  to 34311
+description
+|This is a huge square chamber with smooth, glimmering walls of diamond-
+|patterned basalt and black obsidian. The ceiling rises to a shallow peak and
+|sits on two lines of massive tree-shaped pillars. Crystal lamps, now blackened
+|and broken, hang from the high ceiling. Bones and broken weapons are piled up
+|against the pillars.
+|
+contents
+|A dark-skinned orc, born of the tunnels, draws his weapon.
+|
+
+room mume:9720255
+id 34298
+name A Marble Tunnel
+fingerprint ae49bb1f79b3
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 123 -206 0
+exit north
+  to 34299
+exit south
+  to 34297
+exit east
+  to 34460
+  exitflag DOOR
+description
+|This is a wide tunnel carved from milky white marble, stained with blood and
+|ashes. Several rows of skulls are lined up on top of the pipes adorning the
+|walls. The tunnel continues to the north and opens up into a wide hall to the
+|south.
+|
+
+room mume:2483553
+id 34299
+name A Marble Tunnel
+fingerprint b182c8253756
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain TUNNEL
+coord 123 -205 0
+exit north
+  to 34300
+exit south
+  to 34298
+description
+|This is a wide tunnel lined with large slabs of white marble. Some of the once
+|bright slabs have fallen into the corridor, shattering on the floor. In the
+|cavities revealed by the fallen marble, a series of ancient pipes can be seen.
+|The tunnel continues to the north and south.
+|
+
+room mume:15482140
+id 34300
+name A Marble Tunnel
+fingerprint 69c3ffd36223
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain TUNNEL
+coord 123 -204 0
+exit north
+  to 34301
+exit south
+  to 34299
+exit east
+  to 34461
+  exitflag DOOR
+description
+|This wide tunnel was once lined with milky-white marble that now has mostly
+|cracked and fallen away. A series of pipes have been revealed behind the marble
+|facade. The tunnel continues to the south, while opening into a larger chamber
+|to the north. There is also a doorway to the east.
+|
+
+room mume:26964
+id 34301
+name A Ceremonial Chamber
+fingerprint 30f94719416e
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain CAVERN
+coord 123 -203 0
+exit south
+  to 34300
+exit east
+  to 34302
+description
+|This is an enormous room set with a high arching, rib-vaulted ceiling adorned
+|with gold filigree and silver leaf. There are seven wide white marble columns
+|spaced throughout the room. Ten rows of obsidian-lined niches ring the walls at
+|even intervals, each of which house a bronze lamp. This room, now burned and its
+|lamps broken, has an evil feel to it.
+|
+
+room mume:13834783
+id 34302
+name A Crumbling Tunnel
+fingerprint 5829f368b411
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain TUNNEL
+coord 124 -203 0
+exit south
+  to 34461
+  exitflag DOOR
+exit east
+  to 34303
+exit west
+  to 34301
+description
+|The tunnel is wide, arched and constructed from band-patterned grey granite and
+|white marble. The battered walls are cracked and weak from whatever battle took
+|place here. Bits of rock and dirt fall from the ceiling and you don't know if it
+|will cave in or not. A series of pipes lines the cracked walls.
+|
+
+room mume:4111397
+id 34303
+name A Crumbling Tunnel
+fingerprint 98b50be8e912
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain TUNNEL
+coord 125 -203 0
+exit east
+  to 34304
+exit west
+  to 34302
+description
+|This wide, arched tunnel is constructed of grey granite and white marble woven
+|in a band pattern. Stones and dirt fall from the decaying ceiling and walls into
+|piles on the floor. Occasionally you can hear the sounds of the walls settling,
+|and it seems as if the tunnel will collapse at any minute. A set of pipes runs
+|along the walls.
+|
+
+room mume:12869193
+id 34304
+name A Crumbling Tunnel
+fingerprint 28239ca1e1ae
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain TUNNEL
+coord 126 -203 0
+exit north
+  doorname accessway
+  to 37605
+  doorflag HIDDEN
+  exitflag DOOR
+exit south
+  to 34462
+  exitflag DOOR
+exit east
+  to 34305
+exit west
+  to 34303
+description
+|This wide, arched tunnel is constructed of grey granite and white marble. The
+|walls are battered and cracked from some great battle fought here. The sounds of
+|the walls creaking and settling make you wary of a cave-in. Stones and dust fall
+|from the ceiling and settle into piles on the floor. The tunnel continues to the
+|west or opens into a large hall to the east. There appears to be some kind of
+|guard room to the south.
+|
+
+room mume:6714610
+id 34305
+name A Gathering Hall
+fingerprint b908e344f9f6
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain CAVERN
+coord 127 -203 0
+exit south
+  to 34307
+exit east
+  to 34306
+exit west
+  to 34304
+description
+|This is a huge rectangular chamber with smooth, glimmering walls of diamond-
+|patterned basalt and black obsidian. The ceiling rises to shallow peaks and sits
+|on two lines of tree-shaped or lamp-shaped pillars. A set of huge crystal
+|chandeliers hang from the ceiling, but they are broken and burned.
+|
+
+room mume:1560834
+id 34306
+name A Stairwell
+fingerprint df8f1f6250d0
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain TUNNEL
+coord 128 -203 0
+exit west
+  to 34305
+description
+|This is a spiral stairwell connecting this level of the city to those above and
+|below it. The stairs, cut shallow to suit the travel of dwarves, are awkward for
+|most people to travel.
+|
+contents
+|A pair of tiny eyes gleam at you from the shadows.
+|
+
+room mume:11649963
+id 34307
+name An Ebony Hallway
+fingerprint b27a521fc589
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 127 -204 0
+exit north
+  to 34305
+exit south
+  to 34308
+exit west
+  to 34462
+  exitflag DOOR
+description
+|This is a wide tunnel cut from jet-black ebony. The walls seem to absorb what
+|little light you can produce. There is an ominous sense of evil here and you
+|want to leave. The hallway opens into a large chamber to the north and continues
+|to the south. There is a guard chamber to the west. A series of pipes lines the
+|walls.
+|
+
+room mume:10276011
+id 34308
+name An Ebony Hallway
+fingerprint 91fd50e9167d
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 127 -205 0
+exit north
+  to 34307
+exit south
+  to 34309
+exit east
+  to 38019
+exit west
+  to 37617
+description
+|This is a wide tunnel cut from jet-black rock. Although once they must have been
+|polished to a lustrous sheen, now the walls seem to absorb whatever light is
+|present. The tunnel continues north and south and a smaller passage opens up to
+|the east. West of here a larger chamber can be seen, and from this direction the
+|unmistakable odour of trolls can be detected.
+|
+
+room mume:10101459
+id 34309
+name An Ebony Hallway
+fingerprint fa85dcf1ec2d
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 127 -206 0
+exit north
+  to 34308
+exit south
+  to 34285
+exit west
+  to 34459
+  exitflag DOOR
+description
+|This wide tunnel of cut from black rock leads north from the great passage to
+|the south. To the west is an old Dwarven guardroom -- perhaps used by the orcs
+|for the same purpose. Once these walls would have been kept polished until they
+|gleamed like polished ebony, but now the dull black colour simply seems to
+|absorb all light.
+|
+
+room mume:4583718
+id 34310
+name Guard Chamber
+fingerprint b39ec1aabb87
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 124 -210 0
+exit south
+  to 34292
+  doorflag HIDDEN
+  exitflag DOOR
+exit west
+  to 34294
+  exitflag DOOR
+description
+|This nondescript chamber houses a portion of the Burzruth militia. There are
+|three straw pallets in the back of the room - crawling with ticks by the looks
+|of them. The guardroom has an excellent view of the passageways to the south and
+|west.
+|
+contents
+|A dark-skinned orc, born of the tunnels, draws his weapon.
+|A dark-skinned orc, born of the tunnels, draws his weapon.
+|
+
+room mume:14329881
+id 34311
+name Durin's Way
+fingerprint a55315a4b97a
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 122 -207 0
+exit north
+  to 37101
+  exitflag DOOR
+exit east
+  to 34297
+exit west
+  to 34312
+description
+|This is the famous Durin's Way which passes through the heart of the mountain.
+|There are several solid stone blocks scattered here amid smaller piles of rocks
+|and rubble, perhaps due to a small cave-in which occurred not long ago. Heavy
+|ironwood beams have been used in a slip-shod attempt to shore up some of the
+|walls near here, but they appear to be quite ineffective in preventing further
+|collapse. Durin's Way continues east and west, but your attention is especially
+|drawn to a sturdy stonedoor in the north wall here.
+|
+
+room mume:6403693
+id 34312
+name Durin's Way
+fingerprint cb823a5841f7
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 121 -207 0
+exit east
+  to 34311
+exit west
+  to 34313
+description
+|Durin's Way continues to progress both east and west through the stony heart of
+|Caradhras. The roadway is in good condition here and the air seems fresh. The
+|Dwarves of Moria must have spent years of effort carving the surrounding stone
+|with great precision to create this perfect passageway.
+|
+contents
+|A pair of tiny eyes gleam at you from the shadows.
+|
+
+room mume:7256844
+id 34313
+name Durin's Way
+fingerprint 8af09e88b2bf
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 120 -207 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 34312
+exit west
+  to 34314
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|Durin's Way is blocked here by a large barricade, complete with a crude door of
+|obvious orkish manufacture. A large wooden table lies against the wall to the
+|north, and several pallets have been placed along the southern wall. This place
+|perhaps serves as a guardpost of some kind.
+|
+contents
+|A dark-skinned orc, born of the tunnels, draws his weapon.
+|A dark orkish archer is aiming a vicious bow at you.
+|A dark orkish archer is aiming a vicious bow at you.
+|A squat and filthy troll lurks in the darkness.
+|A dark-skinned orc, born of the tunnels, draws his weapon.
+|A dark-skinned orc, born of the tunnels, draws his weapon.
+|A dark troll, black as night, rushes forth from the shadows.
+|
+
+room mume:7983605
+id 34314
+name Durin's Chimney
+fingerprint a15a2b0bfad5
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 119 -207 0
+exit east
+  to 34313
+  exitflag DOOR
+exit west
+  to 34315
+description
+|One of the largest bridges in Moria crossed Durin's Chimney here, but it fell
+|into ruin long ago and now only a small portion of it can be seen on the eastern
+|edge of the chimney. In its place, the orcs have a erected a ramshackle span
+|that appears none too sturdy. To the east, the main thoroughfare has been
+|blocked with a formidable barricade - probably demarcating a boundary between
+|two tribes. To the west, the bridge continues, and beyond the passageway appears
+|clear.
+|
+
+room mume:11013865
+id 34315
+name Durin's Chimney
+fingerprint b67fc0fb3ba4
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 118 -207 0
+exit east
+  to 34314
+exit west
+  to 34316
+description
+|This spindly bridge - obviously not of Dwarven make - spans the wide shaft of
+|Durin's Chimney. To the west, a wide road pushes onward toward the western
+|portion of Khazad-dum, while to the east the narrow bridge comes to an end in
+|front of an imposing barricade.
+|
+
+room mume:16254392
+id 34316
+name Before Durin's Chimney
+fingerprint d3a2bc23f7d9
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 117 -207 0
+exit north
+  to 34428
+exit south
+  to 34427
+exit east
+  to 34315
+exit west
+  to 34317
+description
+|Here, Durin's Way intersects another large Avenue. The markings indicate that
+|this north-south passage is dedicated to Yavanna, the wife of Aule the Maker. To
+|the east, the rock walls suddenly disappear and Durin's Way meets the Chimney of
+|Durin -- a great open area in the heart of Caradhras. Apparently a great bridge
+|once spanned this abyss, but it has long been destroyed, and in its place a
+|shoddy bridge of orkish manufacturer connects both sides of the Chimney.
+|
+
+room mume:13313934
+id 34317
+name Durin's Way
+fingerprint 0d59f4010827
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 116 -207 0
+exit north
+  doorname greydoor
+  to 38021
+  doorflag HIDDEN
+  exitflag DOOR
+exit east
+  to 34316
+exit west
+  to 34318
+description
+|This section of Durin's Way is cloaked in utter darkness. Although the stretch
+|of road ahead of you appears silent and barren, you get a strong feeling that
+|something is watching your every move. The Way travels both east and west
+|through the gloom here.
+|
+contents
+|A dark orkish archer is wielding a very vicious-looking bow.
+|
+
+room mume:11456606
+id 34318
+name Durin's Way
+fingerprint 44740ce431d7
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 115 -207 0
+exit east
+  to 34317
+exit west
+  to 34319
+description
+|Durin's Way continues to progress both east and west through the heart of the
+|mountain. Battered walls and defiled statuary lend silent witness to the most
+|recent outrages committed by the current occupants against once-proud Moria.
+|
+contents
+|A pair of tiny eyes gleam at you from the shadows.
+|
+
+room mume:6437583
+id 34319
+name Durin's Way
+fingerprint f6e0b174dff1
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 113 -207 0
+exit north
+  to 34441
+exit south
+  to 34414
+exit east
+  to 34318
+exit west
+  to 34320
+description
+|The once glorious road known as Durin's Way intersects a large, ruined avenue
+|here. Even in the darkness, you can see signs of the grandeur and majesty that
+|Moria once possessed, lessened now by time and ill-fortune. Durin's Way runs
+|east-west through the mountain, while the avenue stretches north into some
+|boulders and south from here.
+|
+
+room mume:4017922
+id 34320
+name Durin's Way
+fingerprint bb1780af5351
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 112 -207 0
+exit east
+  to 34319
+exit west
+  to 34321
+description
+|Both to the east and west, Durin's Way stretches grandly into the darkness. The
+|cold and hard stone floor has been worn down by countless feet, first Naugrim
+|and now Orkish. The walls stare at you, unchanging and featureless.
+|
+
+room mume:12371186
+id 34321
+name Durin's Way
+fingerprint 78f7e970d9d6
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 111 -207 0
+exit north
+  to 37100
+  exitflag DOOR
+exit east
+  to 34320
+exit west
+  to 34322
+description
+|You walk along the once mighty and glorious road known as Durin's Way. Only a
+|hint of its past grandeur now remains, but the sheer scale of this work is
+|awe-inspiring. The Way continues east and west, but your attention is drawn to a
+|wide stone door just north of here.
+|
+
+room mume:13878664
+id 34322
+name The Cavern Crossroads
+fingerprint ba308c7bbc71
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 110 -207 0
+exit east
+  to 34321
+exit west
+  to 34323
+exit up
+  to 36309
+exit down
+  to 37443
+description
+|You have entered a cavernous complex of rooms. Stretching away on all sides,
+|small rooms are carved into the stone walls. A myriad of walkways, ledges and
+|stairs provide access to these rooms. Roads converge on this place from all
+|directions indicating a major junction. The high domed ceiling rises far above
+|you and sometimes disappears from sight, either rushing up into impenetrable
+|blackness, or vanishing behind huge stone columns. Twisting and turning, the
+|passages and rooms are truly impressive and you marvel at the magnificence of it
+|all.
+|
+
+room mume:13702308
+id 34323
+name Durin's Way
+fingerprint 260ac059edc6
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 109 -207 0
+exit east
+  to 34322
+exit west
+  to 34324
+description
+|The huge underground passageway slowly bores deeper and deeper into the depths
+|of the mountain and you marvel at the size of this immense tunnel. What once was
+|the dwarves' major highway is now silent except for the echoing sound your boots
+|make as they strike the stony ground. The road disappears into darkness to the
+|west and to the east you can make out a distinct opening in the otherwise
+|endless tunnel.
+|
+
+room mume:1370173
+id 34324
+name Durin's Way
+fingerprint 01b0e0de8cf6
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 108 -207 0
+exit east
+  to 34323
+exit west
+  to 34325
+description
+|Continuing its east-west passage, the wide avenue ploughs on under the great
+|mountain. At times you have to strain your eyes to make out the ceiling high
+|above you, and at some places it even disappears completely in the darkness
+|above. As you peer westwards it seems the hard rock walls open up even more,
+|maybe to make way for another passageway.
+|
+
+room mume:8955762
+id 34325
+name Durin's Way
+fingerprint 86d980c07720
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 107 -207 0
+exit north
+  to 34393
+exit south
+  to 34392
+exit east
+  to 34324
+exit west
+  to 34326
+description
+|Here the two giant roadways Durin's Way and Roin's Scar meet up with another.
+|While the size of Durin's Way alone is impressive, the joining of these two
+|great underground avenues makes a truly magnificent sight. Huge, echoing chasms
+|and towering walls of rock extend north and south while a wide avenue swings out
+|across the chasms on a series of massive stone bridges. The vast tunnel that was
+|once the major highway of the dwarves opens up to the east and west.
+|
+
+room mume:9179599
+id 34326
+name Durin's Way
+fingerprint a866e2d1a9f9
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 106 -207 0
+exit north
+  to 34327
+exit east
+  to 34325
+exit west
+  to 34402
+description
+|A large chamber straddles the grand avenue. Large, defaced columns line the
+|walls and most seem to have been carved with Dwarven warriors caparisoned for
+|war. These illustrations must once have been a beautiful sight, but now the
+|passage of time and the desecration done by the caverns' current inhabitants
+|have made them look worn and abraded. The avenue of Durin exits east and north,
+|and to the west a narrow, seemingly bottomless, chute descends into the deeps.
+|
+
+room mume:6392701
+id 34327
+name Durin's Way
+fingerprint 24b1db0f66da
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 106 -206 0
+exit south
+  to 34326
+exit west
+  to 34328
+description
+|The road tunnels on through the depths, bending from west to south. The hard
+|ground is strewn with small rocks and boulders on either side of the roadway, as
+|if a minor cave-in has been cleared up recently. Looking closer you realise the
+|rocks must come from a fallen stone column now laying pushed to one side of the
+|cavernous tunnel.
+|
+
+room mume:3914793
+id 34328
+name Durin's Way
+fingerprint be8802ffb8f7
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 105 -206 0
+exit north
+  to 34329
+exit east
+  to 34327
+description
+|The grand roadway slowly bends from north to east, plunging onward through the
+|dark deeps. The air is slightly chilly and damp, sending a small shiver down
+|your spine. You hear the sound of dripping water, and looking closer at the rock
+|walls you see tiny streams of water trickling down from the ceiling to disappear
+|through near invisible cracks in the floor. Though the mining of these caves has
+|long since ceased, you can see distinct signs of the work that once filled these
+|regions with the din of mine-working.
+|
+
+room mume:9347457
+id 34329
+name Durin's Way
+fingerprint a49b9a9a305e
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 105 -205 0
+exit north
+  to 34330
+exit south
+  to 34328
+exit west
+  doorname rockslab
+  to 38199
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|The huge avenue lumbers onward under the mountain, running north and south.
+|Looking in either direction all you see is utter darkness and you wonder if this
+|road is ever going to end. Broken and long-since useless mining tools lie tossed
+|into a cleft in the east wall of the tunnel and a pile of boulders and large
+|rocks rest against the western part of the cavern wall. Clearly, whoever now
+|inhabits these underground passageways cares nothing for keeping this grand
+|creation of the dwarves in good condition, leaving things in disarray, with
+|never a thought to set things straight.
+|
+
+room mume:2492346
+id 34330
+name Durin's Way
+fingerprint d0a5174101d1
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 105 -204 0
+exit south
+  to 34329
+exit west
+  to 34331
+description
+|Winding away under the mighty Silvertine, the avenue ponderously bends west to
+|south in this huge chamber. The silent, brooding atmosphere is broken only by
+|the sounds you make yourself and the occasional muffled clattering sound coming
+|from the distant west. You pause to try and discern the source of the sound, but
+|hear nothing except deep silence.
+|
+contents
+|An orkish warrior of the Durghash is here, with a cruel glint in his eye.
+|
+
+room mume:1278181
+id 34331
+name Durin's Way
+fingerprint 96cb274eb448
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 104 -204 0
+exit north
+  to 34401
+exit east
+  to 34330
+exit west
+  to 34332
+description
+|A great chamber, hewn by the forces of nature and by the industrious hands of
+|the dwarves is served by three main roadways. Running east is the widest avenue,
+|north a narrower road disappears into the gloom, and west, Durin's Way runs its
+|course onward toward some distant goal.
+|
+
+room mume:13836559
+id 34332
+name Durin's Way
+fingerprint 91cf9fc3fc7c
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 103 -204 0
+exit south
+  to 34333
+exit east
+  to 34331
+description
+|Here the wide avenue twists from south to east, slowly winding onward into the
+|heart of the mountain. Your footsteps echo through the cavern, but that is all
+|you can hear in this dark and foreboding place. A faint breeze carries a damp
+|smell through the air, suggesting that it must have been a very long times since
+|fires warmed these underground caverns.
+|
+
+room mume:15809773
+id 34333
+name Durin's Way
+fingerprint 0bd3559e3726
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 103 -205 0
+exit north
+  to 34332
+exit west
+  to 34334
+description
+|This majestic, huge tunnel, the major thoroughfare of Moria, turns from west to
+|north here. What once must have been a well kept and magnificent roadway now
+|lies disused. The dwarves that once lived here are no longer around to keep
+|things in good condition, and who or whatever now inhabits these dungeons
+|clearly seem to enjoy destroying its surroundings much more than expanding upon
+|them, or even maintaining them.
+|
+
+room mume:133683
+id 34334
+name Durin's Way
+fingerprint bce48549b87e
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 102 -205 0
+exit south
+  doorname rubbledoor
+  to 38129
+  doorflag HIDDEN
+  exitflag DOOR
+exit east
+  to 34333
+exit west
+  to 34335
+description
+|This area of the huge tunnel is filled with several small tunnels darting off in
+|different directions, narrow clefts bored into the rock and the like. The major
+|roadway of Durin's Way runs through the cavern east-west. Even before entering
+|any of the small passageways that depart from the main roadway here, you notice
+|that fallen rubble has filled all of them, making them all impossible to travel.
+|
+
+room mume:11805615
+id 34335
+name Durin's Way
+fingerprint def27c49a735
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 101 -205 0
+exit south
+  to 34336
+exit east
+  to 34334
+description
+|Looking around this large natural cavern you notice a small dried out pool lying
+|directly below an opening in the western wall, where the water must have once
+|tumbled down. As you look closer, you see that this small spring was probably
+|once fed by a small underground stream emerging from the rock just above the
+|pool, forming a small but beautiful waterfall. Now only scattered drops of water
+|form at the mouth of the hole and fall down into the shallow spring. The remains
+|of a torn waterskin lie beside the now empty pool, as well as a smashed wooden
+|cup. Winding onward under the peaks, Durin's Way turns gently in its path, from
+|east to south.
+|
+
+room mume:14673194
+id 34336
+name Durin's Way
+fingerprint f27ba59e4543
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 101 -206 0
+exit north
+  to 34335
+exit west
+  to 34337
+description
+|Slowly turning from west to north, Durin's Way leads on through the darkness.
+|The roadway is somewhat narrower here, but the ceiling still looms high
+|overhead. As you look at the blackened rock walls, you think that you catch a
+|faint glint of gold. Upon closer inspection, you realise that it was nothing
+|more than your mind playing a trick on you. No veins of gold are visible in this
+|part of the tunnel, and you realise that this part of the caverns was never
+|mined, and was only used as a thoroughfare.
+|
+
+room mume:10967240
+id 34337
+name Durin's Way
+fingerprint fc2952924d06
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 100 -206 0
+exit south
+  to 34338
+exit east
+  to 34336
+description
+|The roadway passes through a large cavern, split by a narrow, black chasm. A
+|couple of stone steps lead up to a wide stone arch, on which the great road
+|spans the huge gap of the yawning abyss below. The road exits the chamber east
+|and south. Two towering stone pillars frame the archway on either side of the
+|chasm. All of these columns show signs of recent attempted destruction. The
+|vandals have hacked away at the pillars with great force, leaving them ragged
+|and hacked, but still intact.
+|
+
+room mume:3568719
+id 34338
+name Durin's Way
+fingerprint 769881dac9d5
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 100 -207 0
+exit north
+  to 34337
+exit south
+  to 34339
+description
+|The grand, wide avenue of Durin bores on through the mountain's fastness,
+|running north-south. Once worn by the passage of thousands of dwarves, the
+|ground at the centre of the tunnel shows only faint signs of abrasion. These
+|tunnels have now long since been abandoned by those who built them. Still, you
+|are reminded that they are far from empty by the sound of drums beating in
+|rhythm far in the distance. Continually building and fading like a giant heart,
+|the ominous sound appears to come steadily closer. As the deep beating suddenly
+|disappears completely, the tunnel is left in an eerie silence.
+|
+
+room mume:12537373
+id 34339
+name Durin's Way
+fingerprint df9e3099c76b
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 100 -208 0
+exit north
+  to 34338
+exit west
+  to 34340
+description
+|The grand roadway underneath the mountain, Durin's way, drives onward in this
+|low-ceilinged part of the tunnel. It bends in its course, veering from west to
+|north. The ceiling dips low in the middle of the passageway, and framing this
+|natural arch are two statues. Depicting a pair of great Dwarven warriors, these
+|two images of stone have been the victims of brute vandalism. Both have had
+|their hands and arms cut off where these protruded from the main body. The heads
+|of both statues have been violently smashed from atop the torso, and to one side
+|of the corridor, you find one of the heads, badly battered.
+|
+
+room mume:744997
+id 34340
+name Curving Underground Avenue
+fingerprint fe2c0ea28e9b
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 99 -208 0
+exit south
+  to 34341
+exit east
+  to 34339
+description
+|The broad once-beautiful avenue bends from south to east, flanked on the outside
+|of the curve by an ornamental marble colonnade. Behind the columns there was
+|once a monumental bas-relief. Someone has taken an exceptional dislike to this
+|work; it has been systematically chiselled away, and marble chips litter the
+|floor of the tunnel.
+|
+
+room mume:9302444
+id 34341
+name Bend in Durin's Way
+fingerprint d01d9a87b528
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 99 -209 0
+exit north
+  to 34340
+exit east
+  to 34378
+exit west
+  to 95065
+description
+|The underground avenue identified as Durin's Way makes a broad bend to the
+|north, from the point of view of an eastbound traveller. East of the bend is a
+|squarish side chamber parallel to the road, possibly a siding for the unloading
+|of freight. Some large stone bins are here with runners on the bottoms. In the
+|east wall are four stone openings large enough for the bins to fit within.
+|
+
+room mume:10818130
+id 34343
+name Bend in an Underground Road
+fingerprint 63de175fbcbe
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 97 -209 0
+exit north
+  to 34344
+exit east
+  to 95065
+description
+|A broad underground road makes a turn here from westward to northward. The walls
+|have been much battered and pitted, but it seems that some mosaics showing the
+|industry of the dwarves and the victories they had won with their axes still
+|remain visible on the tunnel's walls.
+|
+
+room mume:2254835
+id 34344
+name Underground Square
+fingerprint 61b56c79793b
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 97 -208 0
+exit south
+  to 34343
+exit west
+  to 34345
+exit up
+  doorname stonesquare
+  to 38071
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|This is the end of an underground road which comes from the south and stops here
+|in a square chamber, broad though low, with a strong-looking metal door in the
+|north wall. The four corners of the chamber bear lamps mounted on struts which
+|lean toward the centre. A plain corridor departs westward.
+|
+
+room mume:4038770
+id 34345
+name Narrow Way
+fingerprint e091793e3bce
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 96 -208 0
+exit east
+  to 34344
+exit west
+  to 34346
+description
+|The level corridor continues straight east and west through the mountain. Above
+|you there is a great hole in the ceiling; not the result of a collapse, but a
+|tunnel of the same dimensions as this one, which seems to ascend straight
+|upwards. The air that blows down from above is cooler, but it bears a mixture of
+|pungent animal smells.
+|
+
+room mume:5621522
+id 34346
+name Narrow Way
+fingerprint d060b8ecf2e2
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 95 -208 0
+exit east
+  to 34345
+exit west
+  to 34347
+description
+|This tunnel is like a narrow corridor which has been delved through the stone in
+|an east-west direction. Its walls, floor, and ceiling are flat and meet at
+|precise right angles, but there is little ornamentation. Perhaps it was awaiting
+|further work when the dwarves were driven from Khazad-dum long ago.
+|
+
+room mume:8012109
+id 34347
+name Intersection of Roads
+fingerprint 826d70325f63
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 94 -208 0
+exit north
+  to 34375
+exit east
+  to 34346
+exit west
+  to 34348
+exit up
+  to 37399
+exit down
+  to 37873
+description
+|You are in a draughty, high-ceilinged chamber where a passage from the west
+|divides into three eastward-trending ways. To the left, a wide road descends a
+|ramp; to the right, a similar road ascends into blackness. Connecting the upward
+|and downward paths is a curved patch of stone floor which was actually worn down
+|about two inches by the traffic long ago. Between the two, a narrower level
+|passage proceeds straight eastward. On the walls are mounted some lamps in
+|pairs. This was apparently a well- travelled junction once. There is a low
+|archway in the north wall of the chamber.
+|
+
+room mume:13953678
+id 34348
+name Level Tunnel
+fingerprint e32d0efb59f9
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 93 -208 0
+exit east
+  to 34347
+exit west
+  to 34349
+exit down
+  to 95073
+exit unknown
+  to 95073
+description
+|A deep fissure has opened in the rock here, perpendicular to the direction of
+|the tunnel. In the ceiling it is a noticeable crack; on the walls it is about a
+|foot wide. Where it crosses the path you are on, it makes a four- foot gap.
+|However, at the moment the gap is bridged by a huge flat stone slab which
+|someone has placed across it.
+|
+
+room mume:555660
+id 34349
+name Level Tunnel
+fingerprint f759f05edf2b
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 92 -208 0
+exit east
+  to 34348
+exit west
+  to 34350
+description
+|The road continues eastward into the darkness. On the north and south the way is
+|marked by the openings of ore-chutes, by uninviting stairways, and by black
+|doorways whose doors swing vacantly wide. Cracks are beginning to appear in the
+|walls and floor, and every so often a chunk of the roadway is found to have
+|collapsed inward into some vacancy of unknown depth.
+|
+
+room mume:15712174
+id 34350
+name Intersection of Four Ways
+fingerprint a7f142e88916
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 91 -208 0
+exit north
+  to 34364
+exit south
+  to 34360
+exit east
+  to 34349
+exit west
+  to 34351
+description
+|A circular chamber about forty feet across with a central stone pier has been
+|excavated at the intersection of four ways. The floors of the circle and of the
+|four tunnels are very flat and coated with dried mud. The tunnels leading
+|outward are about sixteen feet in width; about two feet above the floor narrow
+|walkways have been cut on either side.
+|
+
+room mume:5528819
+id 34351
+name East-West Tunnel
+fingerprint 28622fc4db3c
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 90 -208 0
+exit east
+  to 34350
+exit west
+  to 34352
+description
+|The east-west passage continues as before. On the north and south sides are some
+|bays or sidings, some of which contain stone bins or notches for partitions. To
+|the east, the passageway opens out into a large intersection.
+|
+
+room mume:5246578
+id 34352
+name East-West Tunnel
+fingerprint cd050240053f
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 89 -208 0
+exit east
+  to 34351
+exit west
+  to 34353
+description
+|The east-west tunnel continues through the stone of the mountain, ascending to
+|the west, descending to the east. Here and there the roof of the tunnel is
+|marked by the black opening of a vent or chute. Stairways, ladders, and doorways
+|are frequently encountered, but in this part of the tunnel they are usually
+|blocked or damaged.
+|
+
+room mume:10099881
+id 34353
+name East-West Tunnel
+fingerprint 0294ffdc83ce
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 88 -208 0
+exit south
+  to 34359
+exit east
+  to 34352
+exit west
+  to 34354
+description
+|An east-west tunnel is hewn through the solid stone here. Its walls and ceiling
+|are unadorned; its floor is caked with dirt. At irregular intervals, the mouths
+|of smaller tunnels open to either side of the main passage. The air is
+|soundless, warm and oppressive.
+|
+
+room mume:5448170
+id 34354
+name A Bend in the Underground Road
+fingerprint abc7e67c3644
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 87 -208 0
+exit north
+  to 34355
+exit east
+  to 34353
+description
+|You are following an underground road or tunnel which winds through the rock in
+|great sloping bends. North of here the course is generally upward; to the east,
+|downward. Here and there great bays open in the rock, in which large lampposts
+|stand, stone benches, offer rest to the traveller, and doors and windows signal
+|the presence of an inn, an eating-place, a public store. Now all are of course
+|abandoned. In the lightless gloom the bays are silent and watchful, and the
+|absolute blackness of the doors and windows is like that of the eyes of skulls.
+|
+
+room mume:11110875
+id 34355
+name The Ruined Plaza
+fingerprint 0839c7cd6701
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 87 -207 0
+exit south
+  to 34354
+exit west
+  to 34356
+description
+|You have arrived at a broad plaza whose surface is formed of heavy hexagonal
+|stone slabs - white, black, and pink marble, greenish gabbro, and other types
+|you do not recognise. A white marble stairway, the width of the entire plaza,
+|descends to the west. At the top of the stair are two damaged statues. To the
+|north and east you dimly perceive what seem to be white trees. Above them you
+|see some carvings on the walls which rise out of sight in great vaulting curves,
+|skilfully designed to bear the unimaginable weight of the mountain which rises
+|far above you.
+|
+
+room mume:5742422
+id 34356
+name On the Great Stairway
+fingerprint 3ed0f3d955f9
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 86 -207 0
+exit east
+  to 34355
+exit west
+  to 34357
+description
+|You are on a monumental stairway, two hundred feet wide, which ascends eastward.
+|The steps are strewn with rubble. You cannot make out a landing either below or
+|above, no matter how hard you peer into the darkness. A great ornamental window
+|can be dimly seen above you to the west. The north and south walls are lined
+|with rune-carved panels, with sconces above them; you also notice some odd holes
+|in the walls.
+|
+contents
+|An eyeless white rat with nasty teeth scurries about.
+|An eyeless white rat with nasty teeth scurries about.
+|An eyeless white rat with nasty teeth scurries about.
+|
+
+room mume:14605767
+id 34357
+name Inside Durin's Gate
+fingerprint 5dc907ae0fda
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 85 -207 0
+exit south
+  to 34358
+exit east
+  to 34356
+exit west
+  to 14967
+  exitflag DOOR
+description
+|This is a great, once-magnificent entrance hall, whose farthest reaches are
+|shrouded in impenetrable blackness. Sconces and lamps, unused now for centuries,
+|can be dimly seen on the walls nearest to you. In the west wall are the great
+|portals of the Doors of Durin. Opposite them, across a broad marble floor, a
+|wide stairway rises into the gloom and vanishes. The air is still and stale; the
+|echoes of your footfalls are weak, and all sounds are hushed by the immensities
+|of space and age. Once, long ago, this hall was well-lit, festive, and
+|companionable, a meeting-place for elves and dwarves and the gateway to the
+|glory of Khazad-dum. Today it is dark, bleak, and watchful. Some bones lie
+|scattered against the base of the north wall.
+|
+
+room mume:10671542
+id 34358
+name Cargo Road
+fingerprint 3b3af9c16210
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 85 -208 0
+exit north
+  to 34357
+exit east
+  to 34359
+description
+|You are where a broad underground road widens into an underground chamber, whose
+|roof is supported by a line of square pillars on either side of the roadway. The
+|edges of the chamber are lined with low loading platforms and freight docks.
+|Beyond them, in the darkness the black doorways of vacant looted warehouses can
+|be vaguely seen.
+|
+
+room mume:13827771
+id 34359
+name Warehouse
+fingerprint a62833f10f47
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 88 -209 0
+exit north
+  to 34353
+exit west
+  to 34358
+description
+|The ceiling soars upward and the pillars lining the road disappear in the gloom
+|above, as the road passes directly through a huge underground room - obviously a
+|warehouse. The upper levels are wider than the lower ones, and a ramp spirals
+|upward along the west, north, and east wall, reaching the top level just above
+|the east entrance. In the great days of the Dwarves, this warehouse was full of
+|goods received from all the peoples of the world. Now it is empty, still, and
+|black.
+|
+contents
+|An eyeless white rat with nasty teeth scurries about.
+|An eyeless white rat with nasty teeth scurries about.
+|An eyeless white rat with nasty teeth scurries about.
+|
+
+room mume:16088693
+id 34360
+name Dark Road
+fingerprint 652df7b95a14
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 91 -209 0
+exit north
+  to 34350
+exit south
+  to 34361
+description
+|This road is surfaced with a very dark stone, black flecked with green. So are
+|the walls up to about the height of a dwarf. The ceiling is covered with small
+|rectangular tiles of a much lighter stone. Other than floor and ceiling, there
+|is not much to see in this tunnel, which slopes downward to the south.
+|
+
+room mume:11327211
+id 34361
+name Dark Road
+fingerprint 9be45d29332c
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+terrain TUNNEL
+coord 91 -210 0
+exit north
+  to 34360
+exit south
+  to 34362
+description
+|The dark-surfaced road slopes upward to the north and downward to the south.
+|Water drips from around some of the ceiling tiles; some have become detached,
+|revealing wet cracked stone. The drips form a rivulet which runs down the base
+|of the east wall of the tunnel, meandering and depositing a layer of silt. There
+|seem to be some bipedal tracks there, but the silt does not hold the outline
+|well.
+|
+
+room mume:10370771
+id 34362
+name Bend in the Dark Road
+fingerprint 9c8168661197
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+terrain TUNNEL
+coord 91 -211 0
+exit north
+  to 34361
+exit east
+  to 34363
+description
+|The dark road bends here, turning left in its downward course. The floor of the
+|tunnel has become coated with silt and slime and is quite slippery. The stones
+|of the walls are also wet. Clearly this location is partially submerged from
+|time to time.
+|
+
+room mume:15671204
+id 34363
+name Edge of an Underground Lake
+fingerprint 976fa1c6784c
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+terrain CAVERN
+coord 92 -211 0
+exit north
+  to 95056
+exit west
+  to 34362
+description
+|Here a dark-surfaced underground road comes to an abrupt end at the shore of a
+|subterranean lake - at least that is your first impression. In fact, the
+|pavement continues eastward beneath the surface, dropping rapidly off into
+|unknown depths. A great void has opened up above you. Perhaps the cave-in that
+|created this cavern also blocked the drainage somehow so as to form the lake.
+|
+
+room mume:3362089
+id 34364
+name A Dark Road
+fingerprint 8ce9d078eec6
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 91 -207 0
+exit north
+  to 34365
+exit south
+  to 34350
+description
+|This roadway is surfaced with a smooth dark stone, which also lines the walls to
+|a height of three feet. Above that level the unfinished surface of the hard
+|stone through which the road is bored arches overhead in broken curves.
+|
+
+room mume:12524632
+id 34365
+name A Dark Road
+fingerprint a51e0bd8307c
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+terrain CAVERN
+coord 91 -206 0
+exit south
+  to 34364
+exit east
+  to 34366
+description
+|The hard dark-surfaced road bends here, seemingly to avoid a great mass of white
+|crystalline rock on the northwest side of the passage. From this point it
+|ascends to the east and descends to the south.
+|
+
+room mume:13037701
+id 34366
+name A Dark Road
+fingerprint e960d81d0a66
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+terrain CAVERN
+coord 92 -206 0
+exit north
+  to 34367
+exit west
+  to 34365
+description
+|The road bends here, following the path of a natural crevice in the rock which
+|scars the roof of the tunnel, zigzagging from one side to the other and back.
+|The rock here is a dark grey shot through with bright crystalline veins. Some of
+|the outcroppings of the lighter stone in the walls of the tunnel have been
+|crudely chipped and dug into.
+|
+contents
+|A small white snake slithers along the ground.
+|A small white snake slithers along the ground.
+|
+
+room mume:8044253
+id 34367
+name The Mines of Khulakal
+fingerprint 7a59131b5b68
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+terrain CAVERN
+coord 92 -205 0
+exit north
+  to 34368
+exit south
+  to 34366
+exit east
+  to 34370
+description
+|The roof and west wall of the tunnel have disappeared. The road hugs the face of
+|a west-facing precipice; above and westward are only a lightless void. Yet you
+|are still underground. The wall to your east does not look like part of any
+|natural cave. There are no natural sounds; all around is black and still. A curb
+|half a foot high guards the western edge of the roadway.
+|
+
+room mume:11658018
+id 34368
+name The Mines of Khulakal
+fingerprint 6973a8b6f9b5
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain CAVERN
+coord 92 -204 0
+exit south
+  to 34367
+exit east
+  to 34369
+description
+|A tremendous cave-in has happened here. A dark-surfaced road arrives from the
+|south, begins an eastward turn, and at that point disappears completely, running
+|at an angle into a great rock face. A second look shows that the rock is a
+|single great slab of the mountain which has fallen from above, obliterating the
+|road. The precipice to the west is too steep to descend, but there is a footpath
+|which climbs up to the east and north along the junction between the fallen rock
+|and the cliff above where the road used to be. The rock here is veined with
+|blue-white quartz.
+|
+
+room mume:9838681
+id 34369
+name A Partly Buried Path
+fingerprint 8f15011d1864
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain CAVERN
+coord 93 -204 0
+exit south
+  to 34370
+exit west
+  to 34368
+description
+|This path winds over, around, between, and under massive slabs of fallen stone.
+|Here it leads through a crack between two boulders each the size of a hill.
+|There it burrows under a great stone through a pile of fine rubble. And there
+|again the roof opens out exposing you to the awesome blackness overhead, which
+|might collapse on you at any time, of course.
+|
+
+room mume:10906528
+id 34370
+name The Mines of Khulakal
+fingerprint 439efd64a2e6
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain CAVERN
+coord 93 -205 0
+exit north
+  to 34369
+exit east
+  to 34371
+exit west
+  to 34367
+description
+|A great supporting column of the mine lies here, broken like the stem of a
+|goblet. Its base juts up just here; the rest of it lies here, extended northward
+|along a rock face. The column was hewn from the stone by the Dwarves; it is
+|smoothly tapered and bent to carry and distribute the weight of the shoulder of
+|the mountain overhead, as if it were an ornamental column in a king's palace.
+|The base, however, shows signs of a later, less skilful mining operation.
+|
+
+room mume:6678784
+id 34371
+name Narrow Walk
+fingerprint b19774dce02f
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain CAVERN
+coord 94 -205 0
+exit east
+  to 34372
+exit west
+  to 34370
+description
+|You are on a slender, railless, east-west path surrounded by nothingness in all
+|directions. All around you is a great black vacancy, the central digging of a
+|Dwarven mine. The path runs along the top of a structural buttress, and is not
+|designed for ease of travel. Travelling between two elevated points, it makes a
+|long downward curve, at the low point of which you are.
+|
+
+room mume:2272867
+id 34372
+name Base of a Pillar
+fingerprint 1bcc266f59ff
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain CAVERN
+coord 95 -205 0
+exit north
+  to 34373
+exit west
+  to 34371
+description
+|You are at the base of a mighty supporting column in a Dwarven mine. Because of
+|their peerless science of stone and force, the Khazad were able to delve
+|incredible caverns such as this within the northwest shoulder of the peak called
+|Silvertine. The column and the buttresses that lead away from it are carefully
+|shaped to bear the weight of the rock above and transmit it into the roots of
+|the mountain. Doubtless they left behind no more ore- bearing rock than they had
+|to; if anyone were to become greedy and dig more, it would produce a
+|catastrophe.
+|
+
+room mume:12648685
+id 34373
+name Dark Road
+fingerprint 1b8ee55bdf3c
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+terrain CAVERN
+coord 95 -204 0
+exit south
+  to 34372
+exit east
+  to 34374
+description
+|A road surfaced with smooth dark stone abruptly becomes impassable here, as it
+|and the rock supporting it have collapsed into the depths below. The road may be
+|followed back to the east, and a plain side road follows a spur of the walls
+|southward. Surrounding you is the oppressive and threatening blackness of the
+|interior of the mountain.
+|
+contents
+|A small white snake slithers along the ground.
+|
+
+room mume:3011816
+id 34374
+name The Mines of Khulakal
+fingerprint af4318638ba6
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain CAVERN
+coord 96 -204 0
+exit south
+  doorname stonypath
+  to 38534
+  doorflag HIDDEN
+  exitflag DOOR
+exit west
+  to 34373
+exit up
+  to 37421
+description
+|You are at the working face of the Mine of Khulakal. Shallow tunnels are dug
+|into the stone. Some are precisely hewn in Dwarvish fashion for part of their
+|length, then become clumsy and misshapen. The ground drops off sharply to the
+|southwest, heaped with mounds of stone. A narrow road slithers precariously up
+|the face, northward and eastward. A larger road, surfaced in dark stone, begins
+|here and goes west along the north wall of the great excavation.
+|
+contents
+|A long rope, with a hook at one end, has been left here.
+|A rusty pickaxe with a broken handle lies discarded here.
+|
+
+room mume:14044530
+id 34375
+name Guardroom
+fingerprint 956663388397
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 94 -207 0
+exit south
+  to 34347
+description
+|This plain stone room was apparently once used for the housing of guards who
+|watched over the intersection outside. Near the door is a well-mouth surrounded
+|by a stone curb. The heavy stone lid lies nearby. On the western wall is an
+|ancient empty weapons-rack, and in the north wall are niches that served as
+|beds.
+|
+contents
+|A small bat is standing here (hidden).
+|
+
+room mume:4400368
+id 34377
+name Dark Road
+fingerprint 162048b1cdff
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 98 -208 0
+exit north
+  to 38128
+exit south
+  to 95065
+description
+|A broad dark-surfaced underground road or tunnel runs north and south here. On
+|either side is a narrow walkway about two feet above the pavement. The roof here
+|is the native rock of the mountain.
+|
+
+room mume:1782136
+id 34378
+name At the Bottom of a Chute
+fingerprint 8a148793cf14
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 100 -209 0
+exit east
+  to 34379
+description
+|The narrow passage comes to a halt as the only apparent exit, besides east,
+|rises up into darkness. The round chute that soars upwards from this small
+|chamber looks impossible to ascend, even to the most adept climber. As you stand
+|staring up into the deep blackness above, a small drop of water comes falling
+|out of it, landing on your forehead. You turn to search for other plausible
+|exits, but find none.
+|
+contents
+|An orkish warrior of the Durghash is here, with a cruel glint in his eye.
+|An orkish warrior of the Durghash is here, with a cruel glint in his eye.
+|A lurg leader, with markings of the Durghash tribe, stands here.
+|A great wolf with a sable coat glares around with red eyes.
+|
+
+room mume:5151629
+id 34379
+name Narrow Accessway
+fingerprint be5638b4f830
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain TUNNEL
+coord 101 -209 0
+exit east
+  to 34380
+exit west
+  to 34378
+description
+|This cramped passage runs due east-west, widening slightly to the east and
+|becoming even more narrow going west. It has a slight decline downwards to the
+|west and as you look in that direction, the grim darkness makes it look as if
+|the tunnel suddenly dropped out of sight. Carefully coming closer, you see that
+|the passage actually continues there, the solid rock at your feet not plunging
+|into any grim abyss, as you had first thought.
+|
+contents
+|A lurg leader, with markings of the Durghash tribe, stands here.
+|A great wolf with a sable coat glares around with red eyes.
+|
+
+room mume:9161111
+id 34380
+name Narrow Accessway
+fingerprint 165508597e8b
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain TUNNEL
+coord 102 -209 0
+exit east
+  to 34381
+exit west
+  to 34379
+description
+|This very narrow passage runs due east-west and has the look of a little used
+|mining tunnel. To the east it would appear to emerge into a cavern of sorts.
+|Signs of the work of the Dwarven miners can still be faintly seen, as they once
+|burrowed their way into the mountain.
+|
+
+room mume:7707600
+id 34381
+name A Large Junction Chamber
+fingerprint 4f547e66432a
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 103 -209 0
+exit north
+  to 38117
+exit south
+  to 37442
+exit east
+  to 34382
+exit west
+  to 34380
+description
+|Standing in the southwestern quarter of a large chamber, this place is dominated
+|by the wide road entering from the south. A narrower passage runs away west and
+|to the east and north, the cavern stretches away into darkness. In the corner of
+|this section of the huge cave rests a couple of mid-sized boulders that, upon
+|closer inspection, make an excellent place to sit down and rest your weary
+|bones.
+|
+contents
+|A lurg leader, with markings of the Durghash tribe, stands here.
+|A great wolf with a sable coat glares around with red eyes.
+|A great wolf with a sable coat glares around with red eyes.
+|A great wolf with a sable coat glares around with red eyes.
+|An orkish warrior of the Durghash is here, with a cruel glint in his eye.
+|An orkish warrior of the Durghash is here, with a cruel glint in his eye.
+|An orkish warrior of the Durghash is here, with a cruel glint in his eye.
+|
+
+room mume:7815438
+id 34382
+name A Large Junction Chamber
+fingerprint f680998f7eb7
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 104 -209 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 34404
+exit south
+  to 34405
+exit east
+  to 34383
+exit west
+  to 34381
+description
+|You stand at the southeastern corner of a huge chamber. The ceiling rises up
+|into dizzying heights and is soon lost from sight. Judging by the angle of the
+|natural rock walls, and the eerie echoing in this chamber, you wonder if there
+|is a ceiling at all. To the east a wide roadway enters and to the south a crude,
+|narrowish passage runs away. As you look around to examine your surroundings,
+|you cannot help but notice a faint but nevertheless disgusting smell coming from
+|the south tunnel.
+|
+
+room mume:9372131
+id 34383
+name Gently Sloping Roadway
+fingerprint f966aa2f6b05
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 105 -209 0
+exit east
+  to 34384
+exit west
+  to 34382
+description
+|The road upon which you stand runs climbing from west to east. Well crafted, the
+|road has groove marks in it indicating some importance in past times. While the
+|corridor climbing into darkness in the east seems to look exactly the same as
+|the one in which you are standing now, the exit to the west appears to open into
+|a large cave of some sort; much larger than the simple tunnel you are now
+|standing in.
+|
+contents
+|A pair of tiny eyes gleam at you from the shadows.
+|
+
+room mume:4082077
+id 34384
+name Gently Sloping Roadway
+fingerprint d20721616c85
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 106 -209 0
+exit south
+  to 34385
+exit west
+  to 34383
+description
+|Bending from west to south, the roadway travels onwards and upwards - or
+|downwards to the west, depending on which way you should decide to go. A faint
+|whiff of some sickly smell drifts past you in the gentle breeze that floats
+|through here. Shifting your gaze from the ground in front of you to the walls at
+|your sides, you notice something you either have not encountered earlier on this
+|road, or simply have not paid attention to: Placed at regular intervals in this
+|cavernous tunnel are the remains of several iron sconces. These appear heavily
+|rusted and most of them are unusable, smashed and broken by trolls or orcs.
+|
+
+room mume:4024493
+id 34385
+name Gently Sloping Roadway
+fingerprint d1adc0294d7a
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 106 -210 0
+exit north
+  to 34384
+exit south
+  to 34386
+description
+|The road runs onwards, north-south, and continues at a steady incline as it
+|traverses the dark depths. You hear a muted shuffling sound coming from the
+|north, where the roadway slowly descends into blackness. You peer intently ahead
+|of you, trying to make out anything distinct, but the darkness seem endless and
+|you see nothing.
+|
+
+room mume:3778897
+id 34386
+name Gently Sloping Roadway
+fingerprint 40b68a3f676c
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 106 -211 0
+exit north
+  to 34385
+exit east
+  to 34387
+description
+|The road upon which you stand turns sharply here, from north to east. To the
+|east it climbs, and northwards it descends into the Deeps. The rough rock walls
+|of the tunnel rise at a sharp angle, making this part of the corridor almost
+|V-shaped.
+|
+
+room mume:10153395
+id 34387
+name Gently Sloping Roadway
+fingerprint 67c8a4f7011f
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 107 -211 0
+exit east
+  to 34388
+exit west
+  to 34386
+description
+|To the east of this tunnel the passageway opens up to what you think must be a
+|much wider set of caverns. At the eastern end of this cave, you notice that the
+|echoing your feet make as they strike the ground change; it clearly indicates a
+|sizeable enlargement of the tunnel, and since the continual darkness of this
+|place has made you rely more on your sense of hearing, you are inclined to trust
+|your conclusions. The road you are walking on runs due east-west and has a
+|steady incline up to the east.
+|
+
+room mume:8907509
+id 34388
+name Roin's Scar
+fingerprint 59c44433a87b
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 108 -211 0
+exit north
+  to 34389
+exit west
+  to 34387
+description
+|You are at the southern end of a great cavern, its northern extremes lost in the
+|darkness. A wide road stands out amongst the myriad of narrow stairs and
+|bridges, running away to the north. To the south the road immediately turns west
+|and enters a tunnel. A slight breeze is in the air and in the distance you hear
+|something sounding like a coarse scream echoing through the caverns.
+|
+contents
+|A lurg leader, with markings of the Durghash tribe, stands here.
+|A great wolf with a sable coat glares around with red eyes.
+|A great wolf with a sable coat glares around with red eyes.
+|An orkish warrior of the Durghash is here, with a cruel glint in his eye.
+|An orkish warrior of the Durghash is here, with a cruel glint in his eye.
+|An orkish warrior of the Durghash is here, with a cruel glint in his eye.
+|An orkish warrior of the Durghash is here, with a cruel glint in his eye.
+|An orkish warrior of the Durghash is here, with a cruel glint in his eye.
+|
+
+room mume:15078090
+id 34389
+name Roin's Scar
+fingerprint 22802e22739c
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 108 -210 0
+exit north
+  to 34390
+exit south
+  to 34388
+description
+|You stand in the midst of a vast underground canyon. Below, the ground plunges
+|away into unseen depths. A wide roadway traverses the caverns north-south,
+|running along on a series of arches, hopping from pillar to pillar. Giant
+|stalagmites, many of which support the arched walkways, stand everywhere in the
+|caverns - those at the end of your field of vision looking like ghosts of
+|hulking giants. Staring intently at one of these huge columns, you seem to make
+|out movement at a distance. When you blink your eyes, it disappears, not to be
+|seen again.
+|
+
+room mume:4242196
+id 34390
+name Roin's Scar
+fingerprint 6bd244a2f6ae
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 108 -209 0
+exit south
+  to 34389
+exit west
+  to 34391
+description
+|At the northern end of a colossal cavern, part of the great fault know as Roin's
+|Scar, the road upon which you travel turns from west to south. The air is cold
+|and damp and almost completely silent. The faint, soft sound of dripping water
+|forms a continuous background to other, periodical sounds like the occasional
+|falling rock or the strange rumbling or clattering from some unknown source.
+|
+
+room mume:12086200
+id 34391
+name Roin's Scar
+fingerprint f3c64e132157
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 107 -209 0
+exit north
+  to 34392
+exit east
+  to 34390
+description
+|You are in a great cavern, travelling upon a wide roadway. The broad shelf upon
+|which you stand plunges into unseen depths just to the northeast. The road
+|arching out east over the depths also runs north, hugging the western wall.
+|Carved out of the solid rock, these walkways traverse large parts of the great
+|fault-line known as Roin's Scar.
+|
+
+room mume:5687103
+id 34392
+name Roin's Scar
+fingerprint 808157ef58f0
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 107 -208 0
+exit north
+  to 34325
+exit south
+  to 34391
+description
+|Far above, the ceiling is lost in the dark; below, the distant sounds of water
+|gurgling and splashing in the great depths of the caverns echo. The road on
+|which you stand runs from north to south along the western edge of the chasm.
+|The walkways are made of smooth rock and you cannot help but marvel at the
+|ingenuity of the dwarves that once built this roadway. Whatever few handrails
+|there once might have been have long since been destroyed. You find evidence of
+|such railings, but seemingly, someone have torn them all apart.
+|
+
+room mume:9999330
+id 34393
+name Roin's Scar
+fingerprint d34b7c600e32
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 107 -206 0
+exit north
+  to 95002
+exit south
+  to 34325
+description
+|Vast echoing chasms drop away on either side as you stand on a wide platform.
+|The road arches away south on a great span. To the north it continues to run
+|along the ridge. Giant towering stalagmites reach up from the depths below,
+|while equally large stalactites loom from the hard rock ceiling above you.
+|
+
+room mume:10305237
+id 34396
+name Roin's Scar
+fingerprint 61e58b31ee2d
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 106 -204 0
+exit north
+  to 104261
+exit south
+  doorname seal
+  to 38546
+  doorflag HIDDEN
+  exitflag DOOR
+  exitflag NO_MATCH
+exit east
+  to 104258
+description
+|You are on a wide ledge at the south-westernmost point of this part of the
+|system of caverns and passages. Two huge stalagmites loom high above you, like a
+|pair of giant statues, welded to the southern rockface. The roadway continues
+|its progress north and east. Below you, and to the west, the gaping black depths
+|of the mountain seem like a bottomless abyss.
+|
+
+room mume:7202181
+id 34399
+name Roin's Scar
+fingerprint 2e47654c799f
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 105 -202 0
+exit east
+  to 104262
+exit west
+  to 34400
+exit down
+  to 38049
+description
+|Vast, eerily echoing darkness dominates all else. The floor simply disappears to
+|the north, making the mountain's heartrock at your back, south and west, seem
+|even more reassuringly solid. The road that emerges from the western rockface
+|runs away east, hugging the southern wall of the chasm. A narrow stair clings to
+|the precipice just north, winding its way down, presumably towards the echoing
+|thunder of some underground torrent. A roaring sound is rising from the depths
+|below, as well as a fine watery mist.
+|
+
+room mume:8336806
+id 34400
+name Dark Road
+fingerprint 9838eeec352a
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 104 -202 0
+exit south
+  to 34401
+exit east
+  to 34399
+description
+|The glum road bends from south to east as it travels under the mighty peaks of
+|the mountain above. You get a definite feeling that the air is colder here than
+|in other parts of the underground complex you have been passing through. An
+|eerie echoing rumble is coming from the east.
+|
+
+room mume:16757492
+id 34401
+name Dark Road
+fingerprint 8159d9e75f19
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 104 -203 0
+exit north
+  to 34400
+exit south
+  to 34331
+description
+|You stand on a wide, dark road whose smooth rock surface is pitted only in a few
+|scattered places. The tunnel twists and bends slightly during its north-south
+|course and the otherwise silent air is mingled with a faint rumbling sound,
+|coming from the north.
+|
+
+room mume:5606185
+id 34402
+name At the Bottom of a Chute
+fingerprint e6357673801d
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 105 -207 0
+mobflag AGGRESSIVE_MOB
+exit west
+  to 34403
+description
+|You are standing in a small damp cavern, feeling a gentle breeze drift from the
+|chute above and out through the only other exit west of here. Critically
+|appraising the smooth rock walls climbing up into darkness at a steep angle you
+|realise that ascending would be impossible. The slight trickling of water,
+|running down the walls of the circular shaft, make nothing to improve that
+|situation.
+|
+contents
+|A strange bat-like creature is flitting around.
+|A strange bat-like creature is flitting around.
+|A strange bat-like creature is flitting around.
+|A strange bat-like creature is flitting around.
+|A strange bat-like creature is flitting around.
+|A strange bat-like creature is flitting around.
+|A strange bat-like creature is flitting around.
+|A strange bat-like creature is flitting around.
+|An orkish warrior of the Durghash is here, with a cruel glint in his eye.
+|
+
+room mume:2501777
+id 34403
+name Narrow Accessway
+fingerprint 6df81b19f70a
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 104 -207 0
+exit south
+  to 34404
+exit east
+  to 34402
+description
+|This small tunnel makes a sharp bend from the south to the east. You are forced
+|to watch your step to make sure you do not stumble and fall on any of the sharp
+|rocks that are strewn about this passage. The air is stirred by a steady, though
+|barely noticeable breeze coming from the east.
+|
+
+room mume:8995115
+id 34404
+name A Large Junction Chamber
+fingerprint 6db3c0774839
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 104 -208 0
+exit north
+  to 34403
+exit south
+  to 34382
+exit east
+  doorname ironlock
+  to 38115
+  doorflag HIDDEN
+  exitflag DOOR
+exit west
+  to 38117
+description
+|You are at the northeastern corner of a large chamber. A narrow passage runs off
+|to the north, while wide flagstone extend south and west across the chamber
+|floor. The cavern itself looks to be natural but the ground has clearly seen
+|some extensive work, judging by the large flagstone tiles. The rough, rocky
+|walls look otherwise undisturbed by mortal hand. Standing in this huge cavern,
+|you suddenly hear a faint, high pitched scream echo through the tunnels from
+|somewhere in the distance.
+|
+
+room mume:3833979
+id 34405
+name Smelly Passage
+fingerprint 9a5a77fc4a42
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 104 -210 0
+exit north
+  to 34382
+exit south
+  to 34406
+description
+|This fairly narrow tunnel has scarred walls and bits of trash all about. The
+|faint but readily discernible odour of something rotten pervades the air. The
+|nooks and crannies in the rough walls of this tunnel makes you shift your gaze
+|constantly. It would seem they make excellent places of hiding, and you dare not
+|leave any side unguarded, should something creep up on you.
+|
+contents
+|A large bat is here, hanging in the darkness.
+|A large bat is here, hanging in the darkness.
+|A large bat is here, hanging in the darkness.
+|A large bat is here, hanging in the darkness.
+|A large bat is here, hanging in the darkness.
+|A large bat is here, hanging in the darkness.
+|A large bat is here, hanging in the darkness.
+|A large bat is here, hanging in the darkness.
+|
+
+room mume:11357505
+id 34406
+name Smelly Passage
+fingerprint d3875ec6852b
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 104 -211 0
+exit north
+  to 34405
+exit west
+  to 34407
+description
+|The passage bends west to north, debris still scattered all about the floor. The
+|foul stench is getting stronger with every step towards the west and while it is
+|not yet insufferable, you wonder how any kind of creature could live in this
+|awful environment. You draw a quick breath of relief as a sudden gust of wind
+|blows through the tunnel, temporarily dispersing the foul fumes.
+|
+
+room mume:7416196
+id 34407
+name Smelly Passage
+fingerprint ddb69e389484
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 103 -211 0
+exit east
+  to 34406
+exit west
+  to 34408
+description
+|This smallish tunnel continues its course from east to west. Faeces are
+|noticeable among the various bits of cloth and bone that lie scattered about and
+|you start to realise where the putrid smell is coming from. Even though the
+|smell is what occupies most of your thoughts, your mind staggers at the sight of
+|what lies in a corner of the passageway: the rotting corpse of what once must
+|have been a small humanoid creature, maybe a hobbit, lies carelessly tossed at
+|the southern wall. Its head has been removed and in its place a much too large
+|Dwarven head made of stone has been set, obviously taken from a statue
+|somewhere. The image is a cruel mockery to all that is good and you fight for
+|control as a wave of nausea sweeps violently over you at the gruesome sight.
+|
+
+room mume:15722240
+id 34408
+name The Southern End of a Large Cavern
+fingerprint d46096bfd43d
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 102 -211 0
+exit north
+  to 34411
+exit east
+  to 34407
+exit west
+  to 34409
+description
+|You are at the southern end of a cavern. Trash of all types and manner is strewn
+|about and the stench is really strong. This is obviously part of a lair whose
+|inhabitants do not care about tidiness... A narrowish passage runs east-west
+|through this part of the cavern and to the north, the chamber opens up into the
+|darkness.
+|
+contents
+|A powerful young troll stares at you.
+|A powerful young troll stares at you.
+|
+
+room mume:12775349
+id 34409
+name Narrow Accessway
+fingerprint dcdec9a0e438
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 101 -211 0
+exit east
+  to 34408
+exit west
+  to 34410
+description
+|The litter seems somewhat less in evidence here as the passage narrows and runs
+|away west. This tunnel has obviously seen less use than the one east of here,
+|and the moisture of the walls and the ceiling becomes more apparent as they are
+|now only a few feet from your face.
+|
+
+room mume:8684318
+id 34410
+name Narrow Accessway
+fingerprint 8d65fba4b23e
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 100 -211 0
+exit east
+  to 34409
+description
+|The narrow passage suddenly comes to an abrupt end as solid rock walls block all
+|directions except back east, from where you came. It is probable that this might
+|be an old abandoned mining tunnel.
+|
+
+room mume:4052097
+id 34411
+name A Large Dirty Cavern
+fingerprint d2f6502c12d3
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 102 -210 0
+mobflag AGGRESSIVE_MOB
+exit south
+  to 34408
+exit east
+  to 34412
+exit west
+  to 34413
+description
+|A stinking pile of garbage is stacked up against the northern wall and a fading
+|cooking fire is in the centre of this chamber. Foul odours waft about in this
+|large domed cavern and a thin greasy film of brownish liquid covers the floor.
+|Each step makes a small sucking sound and you are disgusted as you imagine what
+|the stuff comes from. Large ugly looking flies of some sort buzz around you,
+|doing nothing to ease the discomfort of your battered senses. The cavern
+|continues to the south, while two tunnels exit to the east and west.
+|
+contents
+|A large mean-looking troll is here.
+|
+
+room mume:2984098
+id 34412
+name Cavern of Fun
+fingerprint 6b9652396637
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 103 -210 0
+mobflag AGGRESSIVE_MOB
+exit west
+  to 34411
+description
+|Carcasses of various natures lie about the feet of the walls of this natural
+|cave. Crude instruments of torture dot the floor and the large boulders that are
+|placed throughout the place. Bits of some unfortunate creature still seem to be
+|attached to these tools in some cases and rough pliers seem to dominate the
+|horrid collection. Propped against a rock in the far corner of the cavern you
+|see the badly beaten corpse of a hobbit. Horrible gaping wounds cover its body
+|and you catch a glimpse of severed fingers before you avert your eyes.
+|
+contents
+|A rotten corpse is hanging here.
+|A stone-grey troll advances toward you, with fury in its eyes.
+|A stone-grey troll advances toward you, with fury in its eyes.
+|
+
+room mume:7996912
+id 34413
+name Sleeping Area
+fingerprint b25743b0c0f2
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 101 -210 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 34411
+exit west
+  doorname recess
+  to 96172
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|This cave would seem to serve as the sleeping pit for the troll residents. Warg
+|furs and other skins lie strewn across the floor. The smell is terrible and you
+|cover your nose and mouth as you wander about this room. You can make out
+|several crude cots and also find a worn-out pot thrown into a corner. Rotten and
+|roughly jagged wooden planks stand against the natural rock walls and lie
+|scattered on the ground, their use a mystery. A few boulders also fill the
+|cavern and you quickly discard the idea of resting against one them, the awful
+|smell and general mess of this place effectively dissuading you.
+|
+contents
+|The corpse of a troll infant is lying here.
+|The corpse of a troll infant is lying here.
+|The corpse of a troll infant is lying here.
+|The corpse of a troll bitch is lying here.
+|The corpse of a large troll is lying here.
+|A large mean-looking troll is here.
+|An infant troll, baring its teeth, snarls here.
+|An infant troll, baring its teeth, snarls here.
+|An infant troll, baring its teeth, snarls here.
+|A nasty troll female crouches here, with a feral look in her eyes.
+|
+
+room mume:7544983
+id 34414
+name Ruined Avenue
+fingerprint bb4e5a298c6d
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 113 -208 0
+loadflag ATTENTION
+exit north
+  to 34319
+exit south
+  to 34415
+description
+|The condition of the wide avenue has slightly improved at this point. Only a few
+|small blocks have fallen from the high roof to splinter on the floor below, the
+|walls here show no large cracks and the rest of the roof appears to be quite
+|stable. Still, one can never be too cautious when dealing with tons of stone
+|overhead, so you had better keep quiet and move along quickly. The avenue meets
+|Durin's Way just to the north and also steadily continues into the south.
+|
+
+room mume:9491140
+id 34415
+name Ruined Avenue
+fingerprint e1f9d6942d97
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 113 -209 0
+loadflag ATTENTION
+exit north
+  to 34414
+exit south
+  to 34416
+description
+|This section of the ancient avenue is in no better condition than those you have
+|seen before. Huge cracks cover the walls and some overhead stoneblocks seem
+|ready to drop at any moment. This is definitely not the place for shouting or
+|loud talk, unless you enjoy the feeling of being crushed to death. The ruined
+|avenue runs north and south from here.
+|
+
+room mume:13493156
+id 34416
+name Ruined Avenue
+fingerprint 0a29a7a8fc60
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 113 -210 0
+exit north
+  to 34415
+exit south
+  to 34417
+description
+|An interesting pattern formed by the cracks covering one of the walls here
+|attracts attention. The pattern appears to spell out the word D-O-O-M. Perhaps
+|this is mere coincidence or evidence of an overly active imagination, but it
+|does make one wonder. The avenue here was once wide and grand, and it does
+|appear to have met with great destruction a long time ago. You can follow the
+|ruined avenue north or proceed south through a portal into a large hall.
+|
+
+room mume:5941771
+id 34417
+name Iron Hall
+fingerprint 47b408a99b31
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 113 -211 0
+exit north
+  to 34416
+exit east
+  to 34418
+description
+|This once magnificent great hall now lies in ruins. Large chunks of grey stone
+|have plummeted from the roof to block most of the hall, and shards of rusted
+|metal lie everywhere underfoot. The air here is both damp and dust-filled, a
+|most unpleasant combination which is difficult to breathe for long periods of
+|time. What used to be a wide avenue bends through the middle of this hall then
+|continues through large sculptured portals centred in the north and east walls.
+|
+
+room mume:2159343
+id 34418
+name Avenue of Iron
+fingerprint f89589401662
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 114 -211 0
+exit east
+  to 34419
+exit west
+  to 34417
+description
+|The damp air here lends a shiny lustre to the dark walls that border this wide
+|avenue. You wonder how long this place has existed, and exactly what happened
+|here that allowed orcs to destroy what must have been one of the most
+|magnificent places on Arda. There are bone fragments scattered everywhere here
+|that crack under your feet with every step you take. The avenue leads west
+|through an elaborately carved portal and continues east as far as the eye can
+|see.
+|
+contents
+|A large cave troll sniffs the air, sensing an intruder is near.
+|A large cave troll sniffs the air, sensing an intruder is near.
+|
+
+room mume:3449135
+id 34419
+name Avenue of Iron
+fingerprint 4aac77f48e88
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 115 -211 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 34420
+exit west
+  to 34418
+description
+|Blasted ruins of iron sprawl out from both sides of this wide avenue. Once-
+|proud Dwarven homes lie crushed beneath immense iron pillars which have been
+|toppled like tenpins. Twisted and melted iron statuary leers out from behind an
+|overturned fountain which blocks the centre of the avenue ahead. Many of the
+|standing structures are covered with strange marks which make no sense at all to
+|you. By skirting the ruins, it is possible to travel east or west from here.
+|
+
+room mume:5933743
+id 34420
+name Avenue of Iron
+fingerprint 760cbf5e0cb4
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 116 -211 0
+exit east
+  to 34421
+exit west
+  to 34419
+description
+|A fierce battle must have raged here within the past day, judging from the blood
+|and flesh that is strewn about this part of the Avenue. There are no humanoid
+|limbs or bodies here, but you do spot a pile of gigantic old bones and some huge
+|sharp teeth piled near a stone pillar just north of the road. Some large, dark
+|pools of water north of the pillar ripple ominously as you approach, and you
+|quickly decide to return to the relative safety of Iron Avenue. The Avenue leads
+|east and west from here, as it ever has.
+|
+
+room mume:11063712
+id 34421
+name Iron Hall
+fingerprint 55b36908cb29
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 117 -211 0
+exit north
+  to 114813
+exit east
+  to 34422
+exit west
+  to 34420
+description
+|The massive strength displayed in the design of this great hall forms the
+|overwhelming impression upon you. The walls here are jet black, polished and
+|smooth as glass, and the vast roof far above is upheld by many mighty pillars of
+|stone. There are three dark black arches which lead out of this place onto wide
+|avenues travelling east, west and north.
+|
+
+room mume:1248616
+id 34422
+name Avenue of Iron
+fingerprint da47269a5ba2
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 118 -211 0
+exit east
+  to 34423
+exit west
+  to 34421
+description
+|This narrow portion of the Avenue is choked by the many toppled black walls and
+|crumbling stone dwellings that once bordered the road. A large, rust-covered
+|iron dome which used to crown a small building nearby rests upside-down directly
+|in front of you. Everything here is covered by a fine layer of dust, and the air
+|is stale-smelling and very still. There has been no activity near this place in
+|many months at the very least. To the west lies a huge, rusted iron archway
+|which opens into a dark hall, while to the east there is much more debris
+|cluttering the Avenue.
+|
+
+room mume:8973230
+id 34423
+name Avenue of Iron
+fingerprint 0ed035c9fe34
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 119 -211 0
+exit east
+  to 34424
+exit west
+  to 34422
+description
+|The Avenue of Iron has fallen into ruin and utter disrepair here, meaning that
+|your progress through here will be difficult at best. Many huge pits and chasms
+|open up in the roadway in front of you, and much of the surrounding overhead
+|stonework has worked its way loose then crashed down in great chunks. Because of
+|the obvious dangers present here, minions avoid travelling this way if possible,
+|and you should also exercise caution when you decide to continue onward to the
+|east or west.
+|
+
+room mume:1305066
+id 34424
+name Avenue of Iron
+fingerprint adc1c59ecf43
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 120 -211 0
+exit west
+  to 34423
+description
+|The Avenue of Iron comes to an abrupt end in a most unexpected manner here. It
+|runs directly east to the base of a massive solid steel wall which completely
+|blocks any passage to or from the east. You search every inch of the wall and
+|find no secret doors or keyholes, but do notice several points where the wall
+|seems to have been dented from the other side! What force did this wall serve to
+|hold back? Some mysteries are perhaps better left unsolved. The Avenue leads
+|back west from here.
+|
+
+room mume:11427103
+id 34426
+name Yavanna's Avenue
+fingerprint bd8cccc659a9
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 117 -209 0
+exit north
+  to 34427
+exit south
+  to 114813
+description
+|The environs here are shrouded in complete darkness. The road under your feet
+|still feels firm, but you tread cautiously in hope of avoiding any unseen crack
+|or pitfall. The air here is damp and warm, and carries the slight smell of
+|decaying flesh. Though you cannot see exactly where you are headed, you can make
+|your way along the Avenue generally north or south from this point.
+|
+contents
+|A squat and filthy troll lurks in the darkness.
+|A misshapen troll stands here, stooped over on his twisted legs.
+|
+
+room mume:16062240
+id 34427
+name Yavanna's Avenue
+fingerprint b565b1595609
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 117 -208 0
+exit north
+  to 34316
+exit south
+  to 34426
+description
+|This section of Yavanna's Avenue is wide and clear of all debris. There are many
+|tracks here in the dust indicating that this way receives a lot of use, but
+|there does not seem to be too much activity here now. The road leads north
+|towards a huge chasm and south into darkness.
+|
+contents
+|A pair of tiny eyes gleam at you from the shadows.
+|
+
+room mume:1753050
+id 34428
+name Yavanna's Avenue
+fingerprint 23cb4f56ccd1
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 117 -206 0
+exit north
+  to 34429
+exit south
+  to 34316
+description
+|The Avenue is very wide here and shows several subtle signs of graceful wear
+|from many years of hard use. Several now-abandoned structures near here appear
+|to be storehouses for goods, mining tools and stone destined for trade or sale.
+|Apparently, a lot of activity has taken place near here over the centuries, and
+|perhaps you are approaching a well-used nexus in the city. The road continues
+|south from here towards a huge chasm or runs north into some dim light.
+|
+
+room mume:7081128
+id 34429
+name Yavanna's Avenue
+fingerprint 875c951ed7e1
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 117 -205 0
+exit north
+  to 34430
+exit south
+  to 34428
+description
+|The Avenue receives some scant light from somewhere above here which illuminates
+|some fine stonework characteristic of the Moria dwarves. Many large faces or
+|masks holding a range of expressions have been sculpted in relief into the walls
+|bordering the road. This strikes you as curious, but serves to lighten your
+|mood. The way continues to the north and south into deeper shadow.
+|
+
+room mume:1130790
+id 34430
+name Yavanna's Avenue
+fingerprint aa6c761c5c69
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 117 -204 0
+exit north
+  to 34431
+exit south
+  to 34429
+description
+|This wide avenue leads directly north to the foot of a gigantic brass portal
+|which opens into a huge hall. The thoroughfare is still in excellent condition
+|to the south, and the seamless stonework here provides a fine example of the
+|supreme mastery the dwarves held in the art of roadbuilding.
+|
+
+room mume:5886501
+id 34431
+name Bronze Hall
+fingerprint 34519c6d1abf
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 117 -203 0
+exit south
+  to 34430
+exit east
+  to 34432
+exit west
+  to 34435
+description
+|The scale and splendour of this titanic bronze greathall inspires wonder and
+|beggars description. Two rows of immense sculpted bronze columns support a great
+|copper-clad vaulted roof, now green with great age. Each thick column holds the
+|shattered remains of a great crystal lamp, whose radiance once bathed
+|gemstone-studded murals and walls with soft, warm light. Much beauty here has
+|been despoiled or ruined by age and decay, but enough remains to validate the
+|reputation of Moria dwarves as the most skilled masters of stonecraft and
+|metalwork ever to walk on Arda. The Bronze Hall stretches into the west, and you
+|can pass through wide bronze portals east and south onto wide avenues.
+|
+
+room mume:13573303
+id 34432
+name Bronze Avenue
+fingerprint 800dde48b253
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 118 -203 0
+exit north
+  doorname rock
+  to 38921
+  doorflag HIDDEN
+  exitflag DOOR
+exit east
+  to 34433
+exit west
+  to 34431
+description
+|The wide and stately Bronze Avenue shows no signs of any frequent use nearby
+|recently. The air here is damp, still and carries no scent, and the surroundings
+|are silent and gloomy. You see a huge bronze arch to the west and more roadway
+|vanishing into the darkness east.
+|
+
+room mume:9805225
+id 34433
+name Bronze Avenue
+fingerprint 3f39b951a2c5
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 119 -203 0
+exit north
+  doorname boulder
+  to 41095
+  doorflag HIDDEN
+  exitflag DOOR
+exit east
+  to 34434
+exit west
+  to 34432
+description
+|It has quickly become very dark here, almost as if something was actively
+|absorbing any light that chanced into this vicinity. You are certain that you
+|are travelling on Bronze Avenue because of the familiar pattern of the
+|interlocking stonework under your feet here, but there is nothing else that
+|provides any clues as to what may lie about you in the darkness. There is a
+|layer of undisturbed dust covering everything that you can see, so it appears
+|that no one has been through here recently. The Avenue leads east and west.
+|
+
+room mume:7888633
+id 34434
+name Bronze Avenue
+fingerprint 19730269bfa0
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 120 -203 0
+exit west
+  to 34433
+description
+|This place is now so dark that you feel smothered, as if trapped in a giant
+|black fist which is slowly crushing all within it. You inch along to the east
+|past some huge blocks of dark stone and come upon an obstacle that you cannot
+|surmount: a colossal pile of rubble hundreds of feet high which completely fills
+|the Avenue. It would take an army of Dwarves a month to clear a path through
+|this mess. There is no other choice but to travel west from here.
+|
+
+room mume:6769213
+id 34435
+name Bronze Hall
+fingerprint 9d9c92f93485
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 116 -203 0
+exit east
+  to 34431
+exit west
+  to 34436
+description
+|The sheer size and regal beauty of this titanic hall are such that all who first
+|visit here are struck dumb with wonder. The great vault of the roof overhead is
+|supported by twin rows of immense bronze columns, each as thick and tall as an
+|ancient mallorn. Many raised platforms support the shattered remnants of golden,
+|many-tiered fountains which once spouted laughing streams of water down
+|spillways into a large central pool. In the bottom of this now cracked and empty
+|pit, a halo of seven silver stars shines back at any who gaze there. Amidst all
+|of this faded splendour, signs of the wrack and ruin brought here by the orcs
+|can be found. Everything of any possible value has been plundered or destroyed,
+|and a faint smell of decay still lingers here. The Bronze Hall stretches into
+|darkness to the east, or you can pass through a gigantic bronze portal to the
+|west.
+|
+
+room mume:7007055
+id 34436
+name Breakdown
+fingerprint 9bb7094903b8
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 115 -203 0
+exit east
+  to 34435
+exit west
+  to 34437
+description
+|A large earth tremor must have taken place in this vicinity causing most of the
+|roof here to cave-in. Huge boulders and blocks of dark granite cover a large
+|part of the avenue, but it is still possible to pass east or west through the
+|mass of dark rubble. The possibility of another tremor sobers you.
+|
+
+room mume:9216922
+id 34437
+name Bronze Avenue
+fingerprint 0b19b82dc6dd
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 114 -203 0
+exit east
+  to 34436
+exit west
+  to 34438
+description
+|For a brief moment, the shadows disappear and reveal a long and mighty avenue,
+|and you get a sense of the glory and greatness that this place once possessed.
+|The gloom quickly returns, however, and only a short section of the avenue
+|remains in view. You can proceed east or west along Bronze Avenue.
+|
+
+room mume:5346012
+id 34438
+name Bronze Hall
+fingerprint d8da628c355e
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 113 -203 0
+exit south
+  to 34439
+exit east
+  to 34437
+exit west
+  to 38179
+description
+|This titanic hall sprawls out in grand majesty in every direction about you. Its
+|roof and walls seem to be miles in the distance, making you imagine that you
+|have somehow wandered outside under a still and moonless night sky. The floor
+|here consists of brightly coloured mosaic tiles laid out to show scenes from the
+|founding of Moria. The wide Bronze Avenue bends through the centre of this
+|magnificent place, then exits through gigantic carved portals to the east and
+|south. There is also a rough opening chopped through a mural in the west wall.
+|
+contents
+|A pair of tiny eyes gleam at you from the shadows.
+|
+
+room mume:7829274
+id 34439
+name Ruined Avenue
+fingerprint a2f2f793dd34
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 113 -204 0
+loadflag ATTENTION
+exit north
+  to 34438
+exit south
+  to 34440
+exit east
+  to 37577
+description
+|As is the case with most of the other ancient avenues near here, this one is in
+|extremely poor condition. It probably isn't a good idea to speak loudly or stand
+|here for long due to danger from the unstable stonework. The avenue continues
+|north and south, and you cannot help noticing a large black opening torn into a
+|sturdy wall to the east. Even your sharp eyes cannot penetrate the blackness
+|there, and fear vies with curiosity as you try to decide what to do next.
+|
+contents
+|A squat and filthy troll lurks in the darkness.
+|
+
+room mume:8942747
+id 34440
+name Ruined Avenue
+fingerprint 4dbac5a95eb6
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 113 -205 0
+loadflag ATTENTION
+exit north
+  to 34439
+exit south
+  to 34441
+description
+|What was once a stately, wide avenue has now become a cracked and pit- filled
+|obstacle field. Man-sized blocks of grey stone have crashed to the floor from
+|the vaulted ceiling high above, crushing walls and cracking stonework all around
+|you. It would be best to remain silent, walk nimbly, and leave here as soon as
+|possible, following the remnant of the avenue either north or south from this
+|point.
+|
+contents
+|A squat and filthy troll lurks in the darkness.
+|
+
+room mume:10458447
+id 34441
+name Ruined Avenue
+fingerprint 992c479a4d63
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 113 -206 0
+loadflag ATTENTION
+exit north
+  to 34440
+exit south
+  to 34319
+description
+|The avenue that you had expected to find here simply does not exist anymore: it
+|has been replaced by a rubble-filled boulder field. Making through progress
+|appears to be almost impossible, as every potential passage looks completely
+|choked by huge piles of stone and dirt. Whatever you decide, this is certainly
+|not the place for loud talk or hasty movements due to the extremely unstable
+|nature of the stone here. It may be possible to win your way north or south with
+|a lot of luck and persistence, and you certainly do not want to remain here for
+|very long.
+|
+
+room mume:4056638
+id 34442
+name Mustering Stairs
+fingerprint 65760a357b45
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 124 -207 0
+exit north
+  to 34460
+  exitflag DOOR
+exit south
+  to 34458
+  exitflag DOOR
+exit east
+  to 34443
+exit west
+  to 34297
+exit up
+  to 37814
+exit down
+  to 37815
+description
+|A large stairway winds down from above, pauses at a landing, and then continues
+|downward. To the north and south, rooms that were surely used to station guards
+|flank the wide hallway. East and west, Durin's Way continues its journey beneath
+|the mountains.
+|
+
+room mume:4377023
+id 34443
+name Durin's Way
+fingerprint 990e5fbd0513
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 125 -207 0
+exit south
+  to 34455
+exit east
+  to 34444
+exit west
+  to 34442
+description
+|This is a large Avenue that stretches from the Gates of Durin to the Dimrill
+|gate. It is a very large tunnel, arched, and constructed of a band-pattern weave
+|of grey granite and white marble. There are broken lanterns hanging from rings
+|in the ceiling.
+|
+
+room mume:16352524
+id 34444
+name Durin's Way
+fingerprint 48fe49b41210
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 126 -207 0
+exit north
+  to 34459
+  exitflag DOOR
+exit south
+  to 34457
+  exitflag DOOR
+exit east
+  to 34285
+exit west
+  to 34443
+description
+|This is a large Avenue that stretches from the westernmost part of Khazad-dum to
+|the Dimrill Gates. It is a very large tunnel, arched, and constructed of grey
+|granite and white marble. The lanterns that should light the passage hang broken
+|and useless from the ceiling.
+|
+
+room mume:13213970
+id 34445
+name The Chasm of Moria
+fingerprint 2785ef7d315f
+align NEUTRAL
+light DARK
+portable PORTABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 132 -206 0
+loadflag DEATHTRAP
+exit south
+  to 34275
+description
+|You fall without concept of time, beyond all light and deep into the earth.
+|Eventually, your body is broken on a jagged rock wall, before it is plunged into
+|icy-cold water to rot.
+|
+
+room mm:34446
+id 34446
+name The Chasm of Moria
+fingerprint e17476c553df
+align NEUTRAL
+light DARK
+portable PORTABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 132 -208 0
+loadflag DEATHTRAP
+exit north
+  to 34275
+description
+|You fall without concept of time, beyond all light and deep into the earth.
+|Eventually, your body is broken on a jagged rock wall, before it is plunged into
+|icy-cold water to rot.
+|
+
+room mume:6194637
+id 34455
+name A Short Passageway
+fingerprint 108ba8ebfda0
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 125 -208 0
+exit north
+  to 34443
+exit south
+  to 34456
+description
+|This passageway is about half the size of the Avenues running through
+|Khazad-dum. The walls and ceiling are smooth and flat, bearing no decorations or
+|inscriptions. Broken torch-brackets line the walls.
+|
+
+room mume:10120487
+id 34456
+name Abandoned Armoury
+fingerprint c4b224f67352
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain TUNNEL
+coord 125 -209 0
+exit north
+  to 34455
+description
+|This armoury lies quiet and empty - abandoned now for hundreds of years. There
+|is hardly a sign left from the days when the dwarves inhabited this place. The
+|weapons and armour that were once stockpiled here were plundered or destroyed
+|long ago.
+|
+
+room mume:9331981
+id 34457
+name A Guard Room
+fingerprint a515dc2b9a90
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 126 -208 0
+exit north
+  to 34444
+  doorflag HIDDEN
+  exitflag DOOR
+exit east
+  to 34286
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|This is a small guard room used by the guards to watch over the Central
+|Gathering Hall. This lower room is where guards stand ready to run out and crush
+|whatever opponent may be in the Hall. This room is filthy and there is a rotting
+|corpse in the corner. There is a window in the northeast corner of the room
+|looking into the Hall.
+|
+
+room mume:4472611
+id 34458
+name Lower Guard Room
+fingerprint ded71f8cc0d7
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 124 -208 0
+exit north
+  to 34442
+  doorflag HIDDEN
+  exitflag DOOR
+exit west
+  to 34296
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|This is a small room where guards can stand watch over the Western Gathering
+|Hall, ready to rush out and crush whatever enemy may be there. There is a window
+|in the northwest corner looking into the Hall. Bones lay strewn about the room
+|and there is a rotting corpse in the middle of the room.
+|
+
+room mume:10055468
+id 34459
+name A Guard Room
+fingerprint 4333bb9c662d
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 126 -206 0
+exit south
+  to 34444
+  doorflag HIDDEN
+  exitflag DOOR
+exit east
+  to 34309
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|This small room is the lower room used by armed guards, who stand watch over the
+|Central Gathering Hall, ready to rush out and crush whatever enemy may enter.
+|The chamber is filthy, and a heap of bones lies in one corner, whilst in the
+|opposite corner a window looks out into the hall.
+|
+
+room mume:16086173
+id 34460
+name Lower Guard Room
+fingerprint edd667e6e629
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 124 -206 0
+exit south
+  to 34442
+  doorflag HIDDEN
+  exitflag DOOR
+exit west
+  to 34298
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|This small chamber serves as a guard room, home to those who stand watch over
+|the Western Gathering Hall, ready to rush out and mercilessly crush whatever
+|enemy who may be foolish enough to enter. A large window in the southwest corner
+|of the room looks out onto the hall, affording a clear view, and piles of bones
+|lie strewn all about.
+|
+
+room mume:3407172
+id 34461
+name Guard Chamber
+fingerprint 2705319dc24f
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain CAVERN
+coord 124 -204 0
+exit north
+  to 34302
+  doorflag HIDDEN
+  exitflag DOOR
+exit west
+  to 34300
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|This is a small room where guards can keep watch over the Ceremonial Hall. There
+|is a small window in the northwest corner of the room and a row of arrow slits
+|where guards can use bows to support their comrades if there is trouble in the
+|Hall. This room is filthy, and there is a pile of bones in the corner that
+|probably belonged to the Dwarves who first owned this city.
+|
+contents
+|A dark-skinned orc, born of the tunnels, draws his weapon.
+|
+
+room mume:15068594
+id 34462
+name Guard Chamber
+fingerprint 233dfceaf7e5
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain TUNNEL
+coord 126 -204 0
+exit north
+  to 34304
+  doorflag HIDDEN
+  exitflag DOOR
+exit east
+  to 34307
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|This is a small guard room used to keep watch over the Gathering Hall. There is
+|a small window and a number of arrow slits in the northeast corner of the room.
+|This room is filthy and a stench of death seems to hang over this place. There
+|is a pile of bones in the corner.
+|
+
+room mume:12917016
+id 34463
+name Dead-end Passage
+fingerprint 6c66fb42e7f5
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain TUNNEL
+coord 129 -202 0
+exit east
+  to 34464
+description
+|This passage quickly ends in a wall of rubble to the west. The small portion
+|that has survived looks like it was once very elegant -- somehow pristine white
+|marble and some type of glossy black basalt were made to seamlessly melt into
+|one another, creating a striking contrast on the floors and walls. A small
+|inscribed plaque on the northern wall still bears some runes.
+|
+
+room mume:8116162
+id 34464
+name Foot of Stair
+fingerprint 25a3cbb74817
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain TUNNEL
+coord 130 -202 0
+exit south
+  to 34282
+  exitflag DOOR
+exit west
+  to 34463
+exit up
+  to 37186
+description
+|These wide stairs quickly narrow and begin to spiral up through the shaft above.
+|The stairs lack ornamentation of any sort, as does the corridor in which they
+|terminate, suggesting that perhaps this area was not for public use. A small
+|bronze plaque, upon which runes are visible, is prominently displayed on the
+|wall next to the stairs.
+|

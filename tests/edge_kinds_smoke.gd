@@ -191,6 +191,7 @@ func run() -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_buffer(EdgeTable.encode(table))
 	file.close()
+	_test_paths.append(write_twin(path))
 	var again: Array = make_map()
 	var reader: EdgeWays = EdgeWays.of(again[0], again[1])
 	check(reader.use_baked(path), "the table reads for the same map")

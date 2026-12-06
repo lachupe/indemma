@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const SeedMaps = preload("res://tests/seed_maps.gd")
+
 # The found tool's `land` verb on a baked land (BAKE.16 step 1; was step 6, TODO FIX.217): the placement answers (a space's fit)
 # are searched with the land under the rooms, and written as found_land.json into the bake folder; the game reads them and searches nothing. found.json
 # holds none of them and no land stamp. On the made-up map of tests/local_spaces_maps.gd with a made-up land (a step in the ground,
@@ -51,7 +53,7 @@ func cellar_map() -> String:
 	rooms.append(LocalSpaces.room_xml("30", "", "Kitchen", Vector3i(1, 1, 0), "INDOORS", {"south": "2", "down": "20"}))
 	rooms.append(LocalSpaces.room_xml("20", "", "Cellar", Vector3i(40, 4, -1), "INDOORS", {"up": "30", "east": "21"}))
 	rooms.append(LocalSpaces.room_xml("21", "", "Cellar Store", Vector3i(41, 4, -1), "INDOORS", {"west": "20"}))
-	return '<map type="mmapper2xml" version="1.0.0">' + "".join(rooms) + "</map>"
+	return SeedMaps.join(rooms)
 
 func stairwells(land_file: Dictionary) -> Array:
 	var ids: Array = []
@@ -76,9 +78,7 @@ func run() -> void:
 	var layer_path: String = dir + "/spaces.json"
 	var found_path: String = dir + "/found.json"
 	var work: String = dir + "/work"
-	var file := FileAccess.open(map_path, FileAccess.WRITE)
-	file.store_string(cellar_map())
-	file.close()
+	SeedMaps.write(map_path, cellar_map())
 	var spaces_layer: Dictionary = OverlaySchema.empty()
 	check(AtomicFile.write_text(layer_path, OverlayIO.layout(spaces_layer)) == OK, "the spaces layer is written")
 	base = PackedStringArray(["--map=" + map_path, "--found=" + found_path, "--spaces=" + layer_path, "--layers=" + layer_path,

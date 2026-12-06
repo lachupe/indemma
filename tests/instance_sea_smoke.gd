@@ -1,6 +1,8 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
+const SeedMaps = preload("res://tests/seed_maps.gd")
+
 # The instance sea (FIX.69): the surround round an instance runs out to the sea beside its open water and beyond its
 # waterfronts' water sides (InstanceSurround, the third kind besides rock and ground), a flat sheet at the frame's sea
 # level (SeaLevel.sea_level()), and GroundField.surface() answers OPEN water there.
@@ -172,11 +174,7 @@ func check_pond_frame() -> void:
 	var xml_path: String = "user://instance-sea-test-%d.xml" % OS.get_process_id()
 	var overlay_path: String = "user://instance-sea-test-%d.json" % OS.get_process_id()
 	var room := func(id: String, name: String, cell: Vector2i, terrain: String, words: String, exits: Dictionary) -> String:
-		var text: String = '<room id="%s" name="%s"><coord x="%d" y="%d" z="0"/><terrain>%s</terrain><description>%s</description>' % [
-			id, name, cell.x, cell.y, terrain, words]
-		for direction: String in exits:
-			text += '<exit dir="%s"><to>%s</to></exit>' % [direction, exits[direction]]
-		return text + "</room>"
+		return SeedMaps.room(id, "", name, Vector3i(cell.x, cell.y, 0), terrain, exits, [["description", words]])
 	var rooms: PackedStringArray = [
 		room.call("1", "Field", Vector2i(0, 0), "FIELD", "Grass.", {"north": "60", "east": "2"}),
 		room.call("2", "Field by the Harbour Gate", Vector2i(1, 0), "FIELD", "Grass.", {"west": "1", "north": "70"}),
@@ -184,9 +182,7 @@ func check_pond_frame() -> void:
 		room.call("61", "Sandy Bank", Vector2i(51, 50), "FIELD", "A sandy bank.", {"west": "60"}),
 		room.call("70", "Harbour Water", Vector2i(80, 50), "WATER", "The salty water of the harbour heaves.", {"south": "2", "east": "71"}),
 		room.call("71", "Quayside", Vector2i(81, 50), "FIELD", "Stone flags.", {"west": "70"})]
-	var file := FileAccess.open(xml_path, FileAccess.WRITE)
-	file.store_string('<map type="mmapper2xml" version="1.0.0">' + "".join(rooms) + "</map>")
-	file.close()
+	SeedMaps.write(xml_path, SeedMaps.join(rooms))
 	var spaces: Dictionary = SpaceFixture.file({
 		"inst:pond": {"rooms": ["60", "61"], "front": "1 north", "origin": "hand", "display": "instance",
 			"evidence": "a pond and its bank (made up)"},
@@ -194,7 +190,7 @@ func check_pond_frame() -> void:
 			"evidence": "a harbour's water and its quay (made up)"}})
 	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(spaces)) == OK, "The made-up overlay is written")
 	var map := MapCatalogue.new()
-	check(map.load_xml(xml_path), map.error)
+	check(map.load_map(xml_path), map.error)
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, OverlayIO.stack(overlay_path), map), "The overlay loads: " + overlay.error)
 	map.layout.apply_spaces(overlay.spaces())

@@ -138,6 +138,11 @@ class Earliest(unittest.TestCase):
         self.assertEqual(stale.moved_before("planes", {"data/overlays/regions.json": "a"}, {"data/overlays/regions.json": "b"}),
                          ["data/overlays/regions.json"])
 
+    def test_stage_two_takes_stage_ones_land_whatever_the_land_answered_edges_say(self):
+        kept = {"arg:edges": "no land", "arg:edge_land": "missing"}
+        self.assertEqual(stale.moved_before("fine_field", kept, {"arg:edges": "no land", "arg:edge_land": "answered"}), [])
+        self.assertEqual(stale.moved_before("fine_field", kept, {"arg:edges": "other", "arg:edge_land": "answered"}), ["arg:edges"])
+
 
 class Code(unittest.TestCase):
     def test_the_world_step_stops_at_the_planes_stage(self):
@@ -583,14 +588,6 @@ class Probe(PlanFixture):
             self.assertEqual(calls, [3, 75, 1, 0])
         finally:
             stale.keep_root = real_root
-
-    def test_the_hand_heights_fast_path_ignores_the_godot_code(self):
-        import json
-        record = stale.load(self.world)
-        record["code"]["settle"] = "other"
-        write(os.path.join(self.world, "manifest.json"), json.dumps(record))
-        write(os.path.join(self.project, stale._heights_statements()), '{"edit": 1}\n')
-        self.assertTrue(stale.heights_only(self.world, self.keep, {"settle": self.settle, "ledges": self.ledges}, project=self.project))
 
 
 class KeptTrials(PlanFixture):
