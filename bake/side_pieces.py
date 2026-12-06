@@ -980,9 +980,10 @@ def prepare(world, edges, doc, ground, flat=(), bridges=()):
                 covered = chk.holds_cover(model_taken, g0.L)
                 reach = {(r, d): covered for r, d in ((e.get("a"), e.get("dir_a")), (e.get("b"), e.get("dir_b"))) if r}
         if e and not rec.get("same_as") and sm.under_model(e, rec, over, inside, key, reach, unreached):
-            if not sm.model_unseen(world, e, over, rec):
+            unseen = sm.model_unseen(world, e, over, rec)
+            if not unseen or not sk.kitted(e, unseen):
                 held[key] = "model"
-                counts["model_room_sides"] += 1
+                counts["model_room_sides" if not unseen else "model_sides_unkitted"] += 1
                 continue
             rec = sides[key] = sk.inside_record(world, e, rec)
             inside[key] = sorted(r for r in sm.rooms_of(e) if r in over)

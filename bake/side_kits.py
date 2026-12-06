@@ -314,7 +314,9 @@ def record(world, e):
     or a room across whose side no kit walls: the yard before a building model's room) is the outer face of the other: plain, its kit's outside.
     A battlement face (bake/battlements.py) keeps its `battlement` (run or kerb) and its `low`: parapet() lays it, never a room-high wall (FEAT.322)."""
     e = bl.with_facts(world, e)
-    given = {k: e["kit_" + k] for k in ("a", "b") if e.get("kit_" + k) and (k == "a" or e.get("b"))} or {"a": e["kit_a"]}
+    given = {k: e["kit_" + k] for k in ("a", "b") if e.get("kit_" + k) and (k == "a" or e.get("b"))}
+    if not given:
+        raise ValueError("kit edge %s has no kit facts on either face (KitFace.of()): the edge bake owns them" % e.get("key"))
     family = family_of(list(given.values()))
     faces = {}
     for k, f in given.items():
@@ -343,6 +345,13 @@ def outer_face(face, outside, bare):
     return {"look": [face["look"][0], face["look"][1], "" if outside else face["look"][2], [1.0, 1.0, 1.0]], "built": False, "kit": str(outside or ""),
             "bare": bare, "outer": True, "under_rock": face["under_rock"], "walls": face["walls"], "family": face["family"], "pack": face["pack"],
             "rock_behind": bool(face["under_rock"])}
+
+
+def kitted(e, rooms):
+    """Whether the edge bake gave every face of edge `e` whose room is in `rooms` its kit facts (KitFace.of(): a room under a building model the
+    client takes off has a built kit face on every side, unless the edge bake draws the room nowhere): the one decider of an inside wall; a face
+    without them stays the model's, and the stage's proof (side_pieces.unproven_holds()) names it."""
+    return bool(rooms) and all(e.get("kit_" + k) for k in ("a", "b") if e.get(k) in rooms)
 
 
 def inside_record(world, e, rec=None):

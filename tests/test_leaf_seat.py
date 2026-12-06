@@ -297,6 +297,23 @@ class TakenOffModel(unittest.TestCase):
         self.assertEqual((faces["a"]["wall"], faces["b"]["wall"]), ("kit", "model:world"))
         self.assertEqual((unseated, unlaid), ([], []))
 
+    def test_a_way_the_edge_bake_gave_no_kit_face_stays_the_models_and_the_proof_names_it(self):
+        rooms = {"a": dict(room(0, 0), terrain="INDOORS"), "b": room(1, 0)}
+        world = cb.make_world(rooms)
+        world["plates"], world["over"] = {}, {"a": "building"}
+        way = door_way()
+        composed = sc.compose(world, [way])
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        ground = tk.ground_of(lambda X, Y: np.full(X.shape, 10.0))
+        result = sp.run(world, [way], doc, ground)
+        self.assertEqual(result["held"].get(KEY), "model")
+        self.assertNotIn(KEY, result.get("inside") or {})
+        self.assertEqual([k for k, _ in sp.unproven_holds(result, world, [way])], [KEY])
+
+    def test_record_refuses_an_edge_with_no_kit_facts(self):
+        with self.assertRaises(ValueError):
+            sk.record(cb.make_world({"a": room(0, 0), "b": room(1, 0)}), door_way())
+
 
 class Ratchet(unittest.TestCase):
     """The drawn check on the baked rows (data/world/ways.json.gz, stamped by the side stage): leaf ways whose seat stands no wall stay under
