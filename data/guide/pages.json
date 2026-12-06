@@ -238,7 +238,7 @@
       "id": "quick_words",
       "chapter": "good_to_know",
       "headline": "Tell, reply, and your own aliases",
-      "footer": "G tells your group, Alt+R replies, Alt+T tells. #alias, #var and #bind make your own. Hold Alt to see every control's key.",
+      "footer": "G tells your group, Alt+R replies, Alt+T tells. #alias, #var and #bind make your own. Hold Alt to see every control's key. F11 reports a bug: say what went wrong, and it goes to the Indemma project.",
       "picture": "res://assets/guide/quick_words.webp"
     },
     {
