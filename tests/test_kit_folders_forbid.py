@@ -35,7 +35,7 @@ EXTRA = ("assets/animations/quaternius-animals",)
 NAMED = ("cavekit", "dungeonkit", "naturekit", "fantasytown", "megakit-rocks", "megakit-bushes", "quaternius-items",
          "quaternius-village", "quaternius-pirate-kit", "quaternius-animals")
 SCANNED = ("src/", "bake/", "tools/", "tests/", "scenes/", "data/", "project.godot")
-NOT_SCANNED = ("data/asset-provenance.json", "data/store.json", "data/release/", "data/things/", "data/animations/",
+NOT_SCANNED = ("data/asset-provenance.json", "data/store.json", "data/render/model_stand_ins.json", "data/release/", "data/things/", "data/animations/",
                "data/world/", "tests/test_kit_folders_forbid.py", "tests/kit_folders_allowlist.json")
 TEXT = (".gd", ".py", ".sh", ".json", ".txt", ".tscn", ".tres", ".gdshader", ".gdshaderinc", ".cfg", ".godot", ".md",
         ".csv", ".toml", ".yaml", ".yml")

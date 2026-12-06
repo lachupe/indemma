@@ -15,6 +15,9 @@ func _initialize() -> void:
 
 func run() -> void:
 	var out: String = HeadlessWorld.argument("out")
+	if not HeadlessWorld.require_drawing("stand_in_sheet"):
+		quit(1)
+		return
 	var catalogue := CreatureCatalogue.load_default()
 	var stage := Node3D.new()
 	root.add_child(stage)

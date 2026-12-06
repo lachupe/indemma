@@ -50,11 +50,11 @@ func _leaves_fit_frames() -> void:
 func _loading_shapes() -> void:
 	for shape: String in StandIns.SHAPES:
 		var made: Mesh = StandIns.shape_mesh(shape)
-		check(made != null and made.get_surface_count() == 1 and made.surface_get_material(0) == StandIns.material(),
+		check(made != null and made.get_surface_count() == 1 and made.surface_get_material(0) == StandInMesh.material(),
 			"world shape %s: one surface in the stand-in material" % shape)
 	for shape: String in Silhouettes.SHAPES:
 		var made: Mesh = Silhouettes.mesh(shape)
-		check(made != null and made.get_surface_count() == 1 and made.surface_get_material(0) == StandIns.material(),
+		check(made != null and made.get_surface_count() == 1 and made.surface_get_material(0) == StandInMesh.material(),
 			"silhouette %s: one surface in the stand-in material" % shape)
 		if made == null:
 			continue

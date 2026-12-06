@@ -265,7 +265,7 @@ func installed_checks() -> void:
 		and bool(catalogue.resolve("a green dragon").get("stand_in", false)), "a green dragon is Mithnaur's body, standing in")
 	check(str(catalogue.resolve("a balrog")["model"]).get_file() == "Flame_Of_Udun_Tripo.glb", "a balrog is the Balrog's body")
 	for archetype: String in catalogue.archetypes:
-		check(not catalogue.silhouette_of(archetype).is_empty(), "%s names a silhouette of Silhouettes.SHAPES" % archetype)
+		check(str(catalogue.silhouette_of(archetype).get("shape", "")) in Silhouettes.SHAPES, "%s names a silhouette of Silhouettes.SHAPES" % archetype)
 	check(str(catalogue.silhouette_of("").get("shape", "")) in Silhouettes.SHAPES, "the townsfolk name a silhouette")
 	for pair: Array in [["a thick mist", "cloud"]]:
 		var shaped: Dictionary = catalogue.resolve(str(pair[0]))

@@ -70,7 +70,7 @@ const LEAFY: PackedStringArray = ["thicket"]
 ## distance dial keeps (the user at 11836, 2026-11-17: "Suddenly big trees disappear and you see very small ones").
 const TREES: Array[String] = ["tree_broadleaf", "tree_broadleaf_b", "tree_broadleaf_c", "tree_broadleaf_d",
 	"tree_broadleaf", "tree_broadleaf_b", "tree_broadleaf_c", "tree_broadleaf_d",
-	"tree_broadleaf", "tree_broadleaf_b", "tree_broadleaf_c", "tree_broadleaf_d", "tree_conifer", "tree_conifer_b", "tree_conifer_c", "tree_conifer"]
+	"tree_broadleaf", "tree_broadleaf_b", "tree_broadleaf_c", "tree_broadleaf_d", "tree_pine", "tree_pine_b", "tree_pine_c", "tree_pine"]
 ## Undergrowth (bramble, thicket, hedge, tussock) is drawn no darker than this value (HSV): the bake's dark leaf colours read black from above;
 ## and no more saturated than UNDERGROWTH_SATURATION, so the lift makes no bright lime of a dark green (trial 7, the user: muted Tolkien look).
 const UNDERGROWTH: PackedStringArray = ["tuft", "thicket"]
@@ -1059,7 +1059,7 @@ static func low_tone(drawn: String) -> Array:
 ## The scale that makes the file's footprint diameter and height of `mesh_name` fit `shape`: x for both ground axes, y for the height. A stand-in
 ## by its facts; any other mesh (a model, the box) by its bounds.
 static func fit_of(mesh_name: String, shape: Mesh) -> Vector2:
-	var facts: Dictionary = (shape as StandIns.Shape).facts if shape is StandIns.Shape else {}
+	var facts: Dictionary = (shape as StandInMesh.Shape).facts if shape is StandInMesh.Shape else {}
 	if facts.is_empty():
 		var box: AABB = shape.get_aabb() if shape != null else AABB(Vector3.ZERO, Vector3.ONE)
 		var long: float = box.size.x if mesh_name in LINEAR else maxf(box.size.x, box.size.z)

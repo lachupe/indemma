@@ -6,17 +6,16 @@ const SKIPPED: PackedStringArray = ["res://assets/creatures", "res://assets/anim
 const EXTENSIONS: PackedStringArray = ["glb", "gltf", "fbx", "obj", "tscn", "scn"]
 const PIECES: String = "res://data/props/imported_pieces.json"
 const HASH_CHARS: int = 16
-const FIELDS: Array[Array] = [["tree", "tree_broad"], ["entrance", "house"], ["picture", "panel"], ["gem", "block"],
+const FIELDS: Array[Array] = [["tree", "broadleaf"], ["entrance", "house"], ["picture", "panel"], ["gem", "block"],
 	["hangs", "post"]]
 const FOLDERS: Array[Array] = [["res://assets/town/", "house"], ["res://assets/wallkits/", "wall"],
-	["res://assets/weapons/", "item"], ["res://assets/murals/", "panel"], ["res://assets/doors/", "door_leaf"],
-	["res://assets/cavekit/", "block"], ["res://assets/dungeonkit/", "block"]]
+	["res://assets/weapons/", "item"], ["res://assets/murals/", "panel"], ["res://assets/doors/", "door_leaf"]]
 const WORDS: Array[Array] = [
 	[["table", "bench", "chair", "stool", "crate", "barrel", "pot", "jug", "cart", "wagon", "altar", "anvil", "workbench",
 		"rack", "bed", "chest", "box", "basket", "sack", "bag", "candle", "candelabra", "chandelier", "cauldron", "book",
 		"shelf", "cabinet", "throne", "coffin", "tomb", "sarcophagus", "hay", "haystack", "chain"], "block"],
-	[["pine", "fir", "spruce", "conifer", "cedar", "larch", "yew"], "tree_conifer"],
-	[["tree", "oak", "birch", "willow", "ash", "elm", "beech", "maple", "mallorn", "trunk"], "tree_broad"],
+	[["pine", "fir", "spruce", "conifer", "cedar", "larch", "yew"], "conifer"],
+	[["tree", "oak", "birch", "willow", "ash", "elm", "beech", "maple", "mallorn", "trunk"], "broadleaf"],
 	[["bush", "shrub", "hedge", "bramble", "thicket"], "bush"],
 	[["grass", "tuft", "flower", "herb", "fern", "reed", "plant", "mushroom", "fungus", "weed", "clover", "lily", "rosette", "plantain", "thistle", "nettle", "heather"], "tuft"],
 	[["smial", "barrow", "mound", "burrow"], "mound"],
@@ -65,7 +64,7 @@ static func shape_of(path: String, piece: Dictionary) -> String:
 		return own
 	for field: Array in FIELDS:
 		if piece.has(field[0]) and _says(piece[field[0]]):
-			return _tree_kind(path) if field[1] == "tree_broad" else str(field[1])
+			return _tree_kind(path) if field[1] == "broadleaf" else str(field[1])
 	for folder: Array in FOLDERS:
 		if path.begins_with(str(folder[0])):
 			return str(folder[1])
@@ -91,9 +90,9 @@ static func _says(value: Variant) -> bool:
 static func _tree_kind(path: String) -> String:
 	var tokens: PackedStringArray = _tokens(path.get_file().get_basename())
 	for token: String in tokens:
-		if _word_shape(token) == "tree_conifer":
-			return "tree_conifer"
-	return "tree_broad"
+		if _word_shape(token) == "conifer":
+			return "conifer"
+	return "broadleaf"
 
 static func _tokens(text: String) -> PackedStringArray:
 	var spaced: String = ""

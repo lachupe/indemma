@@ -30,6 +30,7 @@ const FALLBACK_TINT: Color = Color(0.55, 0.53, 0.48)
 ## `girth` widens it, for a stand-in that should read heavier than what it borrows. They belong
 ## to one model, so none of them outlives a change of model: see with_model().
 const LOOK_KEYS: Array[String] = ["body_tint", "clips", "rise", "turn", "girth"]
+const SILHOUETTE_PREFIX: String = "silhouette:"
 
 var archetypes: Dictionary[String, Dictionary] = {}
 ## Every model found under CREATURE_ROOT.
@@ -262,7 +263,7 @@ func appearance_of(archetype: String, variation: String) -> Dictionary:
 	if str(appearance["model"]).is_empty() and beast:
 		var spec: Dictionary = silhouette_of(archetype)
 		if not spec.is_empty():
-			appearance["model"] = Silhouettes.path_of(str(spec["shape"]))
+			appearance["model"] = SILHOUETTE_PREFIX + str(spec["shape"])
 			appearance["silhouette"] = true
 			for key: String in LOOK_KEYS:
 				appearance.erase(key)
@@ -278,7 +279,7 @@ func silhouette_of(archetype: String) -> Dictionary:
 	var entry: Dictionary = archetypes.get(archetype, neutral)
 	var shape: Variant = entry.get("silhouette", "")
 	var spec: Dictionary = TypedRead.dict_of(shape).duplicate() if shape is Dictionary else {"shape": str(shape)}
-	return spec if str(spec.get("shape", "")) in Silhouettes.SHAPES else {}
+	return spec if not str(spec.get("shape", "")).is_empty() else {}
 
 func size_of(mob_name: String, archetype: String = "") -> float:
 	var entry: Dictionary = archetypes.get(archetype, {})

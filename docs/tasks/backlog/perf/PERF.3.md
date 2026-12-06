@@ -78,14 +78,14 @@ slots held by the landing package); before/after numbers still owed.
 
 Design: Fable, <storage>/perf/fable-standins-1206/DESIGN.md (sections 1 and 4, row S0). PERF.12 (the always-loaded stand-in
 kit) is folded into PERF.3: its kit is this slice.
-Done: one shader and material for every stand-in (src/runtime/world/shaders/stand_in.gdshader, StandIns.material(): vertex
-colour times the instance's `tint`, matte, flat). World pieces: StandIns gains 13 kinds (tree_broad, tree_conifer, bush,
+Done: one shader and material for every stand-in (src/runtime/world/shaders/stand_in.gdshader, StandInMesh.material(): vertex
+colour times the instance's `tint`, matte, flat). World pieces: StandIns gains 13 kinds (broadleaf, conifer, bush,
 tuft, house, tower, tent, ship, deck, post, panel, item, block) and StandIns.SHAPES, the 20 loading shapes (fence, door_leaf
 and arch are the existing fence_post_rail, door_leaf_planks and arch_built); shape_mesh(). Figures: Silhouettes
 (src/runtime/bodies/silhouettes.gd), 24 shapes made in code (the design's table lists 24: man, elf, dwarf, hobbit, orc,
 troll, mount with its `saddle` point, quadruped, hound, bird, and the 14 old ones), model path `silhouette:<shape>`,
 BodyModel.load_scene()/exists() resolve it, EntityView paints the archetype's tint. The 14 silhouette .tscn and
-tools/make_silhouettes.gd are deleted (the .tscn live in the store's creatures pack: drop them there at landing).
+tools/make_silhouettes.gd are deleted (the .tscn retired from the release set, data/release/creatures.txt; they stay in the store's library). The shared mesh helpers and the one material moved to StandInMesh (src/runtime/render), below both owners.
 Facts rows figure.silhouette (every archetype and the townsfolk name one, 42 added; CreatureCatalogue.silhouette_of()) and
 model.stand_in (tools/model_stand_ins.gd writes data/render/model_stand_ins.json: 1,454 model files, path to shape, box
 min, box size, file hash; creatures, animations and texture variants are outside it: a figure's stand-in is its silhouette).
