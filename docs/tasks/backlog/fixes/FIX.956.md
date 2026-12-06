@@ -1,11 +1,14 @@
 ---
 id: "FIX.956"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "tools"
 renamed_from: []
-owner: "release-train"
+owner: "unassigned"
+landed: "24e67960c8c4 2026-12-06"
+stage: "shots"
+stage_note: "landed 2026-12-06; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.956 — headless_gpu_run: cage's headless output paces at 60 Hz, so off-screen frame times floor at 16 ms
