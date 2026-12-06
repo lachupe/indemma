@@ -91,3 +91,13 @@ all of src/ in the game), the sha256 of the layers, space_ids.json and data/prop
 it (`OverlayCompiled.holds()`); a release whose binding does not hold lists the keys and loads. Tools and bake steps merge fresh
 (no code key). The payload is groups of entries, a room under its stable key, provenance per entry (shape in the handoff file).
 pick_tests requires overlay_compiled_smoke for edits of `OverlayCompiled.MERGE_CODE`; the smoke removes a file it finds wrong.
+
+Slice 1 dropped (2026-12-06, RIP6 on feat/split, coordinator agreed), reason "one merge path": the runtime cache of slice 1
+and 2 (LoadProduct, `user://cache/products/overlay`, OverlayCompiled.take/covered/stamp, tools/overlay_compile.gd,
+tools/overlay_split_probe.gd) kept a second way to an overlay beside the merge. Deleted. Instead the bake's layout step (the found
+tool's layout write, after layout.json) merges and translates the shipped layers once (OverlayIO.merge_layer, the one merge) and
+writes `overlay.var` (OverlayBake.write: Godot's store_var, deflate) beside the other baked files, printing every key it cannot
+place (step 4). The game (BakedMapLoad) fills its overlay from that file only (OverlayCompiled.fill, map identity by room ids);
+tests/overlay_compiled_smoke.gd holds the baked file equal to the merge. Left: the editor's load of a user's layer
+(`--overlay=`, overlay_document) still merges the stack in the game, and the map tests merge their own layers (an open design
+question on feat/split, RIP.md RIP6).

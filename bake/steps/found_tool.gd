@@ -1197,7 +1197,7 @@ func write_layout(map_path: String) -> String:
 	var text: String = JSON.stringify(BakedLayout.state_of(laid.catalogue), "", true, true)
 	if AtomicFile.write_text(BakedLayout.path_in(land_dir), text) != OK:
 		return "Could not write " + BakedLayout.path_in(land_dir)
-	return ""
+	return OverlayBake.write(laid.overlay, laid.catalogue, land_dir)
 
 ## The map laid out on the land from the file `file` (found_land.json as written): every fit answer (to the bit) must be the
 ## search's. The differences, "" lines none.

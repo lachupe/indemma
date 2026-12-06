@@ -4735,14 +4735,14 @@
   },
   {
    "id": "overlay.merged",
-   "sees": "every look, place and reading the overlay layers state for a room, as a load has them: the shipped layers merged field by field, their room keys translated to the map's ids",
+   "sees": "every look, place and reading the overlay layers state for a room, as the game has them: the shipped layers merged field by field, their room keys translated to the map's ids, once, by the bake's layout step",
    "stage": "1-2 hand and found layer",
    "owner": "src/shared/map/overlay_io.gd:merge_layer",
-   "record": "user://cache/products/overlay/<stamp key>-<binding tag>.bin (OverlayCompiled, a LoadProduct: the stamp never names the map, the header holds the binding of every key to the map's ids; a release: data/world/overlay.bin)",
+   "record": "data/world/overlay.var (OverlayBake.write in the found tool's layout write, beside layout.json; read by OverlayCompiled.fill, the game's one overlay load; every key the merge cannot place is printed by the bake)",
    "readers": [
     "src/shared/map/overlay_compiled.gd",
-    "src/shared/core/load_product.gd",
-    "tools/overlay_compile.gd"
+    "bake/layout/overlay_bake.gd",
+    "src/runtime/app/baked_map_load.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -4758,7 +4758,7 @@
    "guards": [
     "tests/overlay_compiled_smoke.gd"
    ],
-   "drawn_check": "tests/overlay_compiled_smoke.gd (the compiled overlay a load reads equals the fresh merge field by field and type by type on the real map; a changed layer file changes the stamp; a key bound otherwise breaks the binding; a file found wrong is removed)",
+   "drawn_check": "tests/overlay_compiled_smoke.gd (the baked overlay the game fills equals the merge field by field and type by type on the real map; a baked overlay of another map is refused)",
    "ticket": "PERF.51",
    "state": "settled"
   },
