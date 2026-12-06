@@ -389,6 +389,10 @@ func follow_discovery() -> void:
 				affected[tile] = true
 	rebuild_tiles(affected.keys())
 
+func _renew_tile(tile: Vector4i, node: Node3D) -> void:
+	if built.get(tile) == node:
+		rebuild_tiles([tile])
+
 func rebuild_tiles(tiles: Array) -> void:
 	forget_asked()   # a tile posed by a worker for the sight before this one is not taken up
 	if async:
@@ -903,6 +907,7 @@ func take_tile(tile: Vector4i, posed: Dictionary) -> void:
 	add_child(node)
 	FrameBudget.end(&"side_draw.add")
 	built[tile] = node
+	KitLoad.when_in(ModelMeshes.under(node), _renew_tile.bind(tile, node))
 	_tiles_version += 1
 
 ## The earth bank records round tile `tile` that show (shows(), main thread): those of the tile and its eight neighbours, [Vector2i tile, record]

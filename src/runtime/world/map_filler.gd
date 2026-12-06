@@ -505,6 +505,13 @@ func build_chunk(_window: MapWindow, chunk: Vector2i, wanted: Dictionary) -> voi
 	if left_out > 0:
 		capped[chunk] = left_out
 	chunk_builds += 1
+	KitLoad.when_in(ModelMeshes.under(node), _renew_chunk.bind(chunk, node))
+
+func _renew_chunk(chunk: Vector2i, node: Node3D) -> void:
+	if chunks.get(chunk) != node:
+		return
+	free_chunk(chunk)
+	build_chunk(null, chunk, detail_now())
 
 ## The side of the square cells a chunk's layers are cut in (FarLevels.cells_of()): each cell is culled and takes its far level
 ## by its own box (FIX.578). 32 units: two rooms, a quarter of a chunk's side.

@@ -44,6 +44,9 @@ func run() -> void:
 	late_equals_early(pieces, reader, early)
 	KitLoad.settle(false)
 	KitLoad.mode = KitLoad.Mode.OFFLINE
+	rooms_late_equal_early(reader)
+	KitLoad.settle(false)
+	KitLoad.mode = KitLoad.Mode.OFFLINE
 	KitLoad.reader = was
 	end_test(1 if failed else 0)
 
@@ -130,3 +133,82 @@ func late_equals_early(pieces: Array[String], reader: HeldReader, early: Diction
 	var swapped: Node = holder.get_child(0) if holder.get_child_count() > 0 else null
 	check(swapped != null and swapped != holder.get_meta(&"placed"), "instance(): the stand-in node replaced by the real one")
 	holder.free()
+
+const TERRAINS: Array[String] = ["FOREST", "FIELD", "HILLS", "MOUNTAINS", "BRUSH", "CITY", "INDOORS", "CAVERN", "TUNNEL", "SHALLOW", "ROAD"]
+const RENEW_ROUNDS: int = 6
+
+func room_map() -> MapCatalogue:
+	var map := MapCatalogue.new()
+	for i: int in range(TERRAINS.size()):
+		var exits: Dictionary = {}
+		if i > 0:
+			exits["west"] = {"flags": ["EXIT"], "outgoing": [str(i - 1)], "door_name": "", "door_flags": [], "fields": {}}
+		if i < TERRAINS.size() - 1:
+			exits["east"] = {"flags": ["EXIT"], "outgoing": [str(i + 1)], "door_name": "", "door_flags": [], "fields": {}}
+		map.index_room({"room_id": str(i), "server_id": "", "name": "Room %d" % i, "attributes": {},
+			"map_position_enu": [i, 0, 0], "fields": {"terrain": [TERRAINS[i]], "description": ["Trees and rocks and a house."]},
+			"exits": exits})
+	return map
+
+func built_window(map: MapCatalogue) -> MapWindow:
+	var window := MapWindow.new()
+	root.add_child(window)
+	window.configure(map, MapOverlay.new(), "0")
+	window.settle_now()
+	return window
+
+func signature(window: MapWindow) -> Dictionary[String, Array]:
+	var found: Dictionary[String, Array] = {}
+	for id: String in window.views:
+		var rows: Array[String] = []
+		for node: Node in (window.views[id] as Node).find_children("*", "GeometryInstance3D", true, false):
+			var mesh: Mesh = null
+			var count: int = 1
+			if node is MeshInstance3D:
+				mesh = (node as MeshInstance3D).mesh
+			elif node is MultiMeshInstance3D and (node as MultiMeshInstance3D).multimesh != null:
+				mesh = (node as MultiMeshInstance3D).multimesh.mesh
+				count = (node as MultiMeshInstance3D).multimesh.instance_count
+			if mesh == null:
+				continue
+			var at: Vector3 = (node as Node3D).global_transform.origin.snappedf(0.01)
+			var box: AABB = mesh.get_aabb()
+			rows.append("%s %s %s %s %d %d" % [node.get_class(), at, box.position.snappedf(0.01), box.size.snappedf(0.01), mesh.get_surface_count(), count])
+		rows.sort()
+		found[id] = rows
+	return found
+
+func rooms_late_equal_early(reader: HeldReader) -> void:
+	var map: MapCatalogue = room_map()
+	ModelMeshes.forget("")
+	var early_window: MapWindow = built_window(map)
+	var early: Dictionary[String, Array] = signature(early_window)
+	early_window.free()
+	ModelMeshes.forget("")
+	reader.done = false
+	reader.waited = 0
+	KitLoad.reader = reader
+	KitLoad.mode = KitLoad.Mode.PLAY
+	var before: Dictionary = KitLoad.counts()
+	var window: MapWindow = built_window(map)
+	check_eq(reader.waited, 0, "rooms: the reader was never waited on while the window was built")
+	check(not ModelMeshes.under(window).is_empty() or int(KitLoad.counts()["stand_ins"]) == int(before["stand_ins"]),
+		"rooms: a room built while its files are read holds stand-ins")
+	reader.done = true
+	for _round: int in range(RENEW_ROUNDS):
+		var polls: int = 0
+		while (KitLoad.pending() > 0 or KitLoad.in_flight() > 0) and polls < POLLS_MOST:
+			KitLoad.poll()
+			polls += 1
+		window.settle_now()
+		if ModelMeshes.under(window).is_empty() and KitLoad.pending() == 0:
+			break
+	check_eq(KitLoad.pending(), 0, "rooms: every replacement delivered")
+	check_eq(Array(ModelMeshes.under(window)), [], "rooms: nothing in the window is a stand-in once its files are in")
+	var late: Dictionary[String, Array] = signature(window)
+	check_eq(late.keys(), early.keys(), "rooms: the same rooms late as early")
+	for id: String in early:
+		if late.has(id):
+			check(late[id] == early[id], "room %s (%s): late equals early, every piece real with the same bounds (%d pieces early, %d late)" % [
+				id, TERRAINS[int(id)], (early[id] as Array).size(), (late[id] as Array).size()])
+	window.free()

@@ -10,6 +10,7 @@ var resting_pool: RestingPool = RestingPool.new(self)
 var local_spaces: LocalSpaces = LocalSpaces.new(self)
 var roofing: WindowRoofs = WindowRoofs.new(self)
 var wall_fade: WallFade = WallFade.new(self)
+var stand_in_renew: StandInRenew = StandInRenew.new(self)
 ## Which rooms are the inside of one building, and the lid each of those buildings wears.
 ## The index belongs here rather than to a room: a room cannot see the others it is joined
 ## to, and the window is what knows which of them are resident.
@@ -735,6 +736,10 @@ func stream(delta: float) -> void:
 		if pending.is_empty():
 			local_spaces.build_waiting_spaces(func(done: int) -> bool: return done == 0, true)
 		at = charge_split(SPACES, at, left)
+	if stand_in_renew.waiting() > 0:
+		budget.open(&"fill.stand_ins")
+		stand_in_renew.step(Time.get_ticks_usec() + StandInRenew.SLICE_USEC)
+		budget.close(&"fill.stand_ins")
 	left = budget.take(FILL, PRIORITY_FILL)
 	var were_retiring: bool = not retiring.is_empty()
 	budget.open(&"fill.retire")
@@ -1104,6 +1109,7 @@ func settle_now() -> void:
 				and horizon.prefetch(catalogue, overlay, origin, 0):
 			continue
 		local_spaces.apply_shells()
+		stand_in_renew.step(-1)
 		if settled():
 			return
 
@@ -2021,6 +2027,22 @@ func make_room(id: String, ways_cache: Dictionary, frame: StringName, shown: boo
 		timer.note(id)
 		view.phases = null
 	return view
+
+func renew_stand_ins(node: Node) -> void:
+	if node is MapRoof:
+		roofing.renew_roof(node as MapRoof)
+	elif node is LocalSpaceRoot:
+		local_spaces.renew_root(node as LocalSpaceRoot)
+	elif node is MapRoomView:
+		var view: MapRoomView = node as MapRoomView
+		if views.get(view.id) == view:
+			_stale[view.id] = true
+			if not view.id in pending:
+				pending.append(view.id)
+		elif resting_pool.resting.get(view.id) == view:
+			retire(view)
+			resting_pool.resting.erase(view.id)
+			reach_preload.replan_ahead()
 
 ## Builds these rooms again from the map and the overlay as they now stand, and leaves the
 ## rest of the window as it is. What an edit to one room's props costs, instead of the whole

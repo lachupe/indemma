@@ -257,6 +257,7 @@ static func stand_in(path: String) -> PackedScene:
 	var mesh: Mesh = fitted_mesh(str(row[0]), _vector(row[1]), _vector(row[2]))
 	var root := Node3D.new()
 	root.name = path.get_file().get_basename().validate_node_name()
+	mesh.set_meta(STAND_IN, path)
 	var drawn := MeshInstance3D.new()
 	drawn.name = "StandIn"
 	drawn.mesh = mesh
@@ -272,7 +273,33 @@ static func stand_in(path: String) -> PackedScene:
 
 static func stand_in_mesh(path: String) -> Mesh:
 	var row: Array = _row_of(path)
-	return fitted_mesh(str(row[0]), _vector(row[1]), _vector(row[2]))
+	var mesh: Mesh = fitted_mesh(str(row[0]), _vector(row[1]), _vector(row[2]))
+	mesh.set_meta(STAND_IN, path)
+	return mesh
+
+static func paths_of(resource: Resource) -> PackedStringArray:
+	if resource == null or not resource.has_meta(STAND_IN):
+		return PackedStringArray()
+	var value: Variant = resource.get_meta(STAND_IN)
+	if value is PackedStringArray:
+		return value
+	var path: String = str(value)
+	return PackedStringArray([path]) if path.begins_with("res://") else PackedStringArray()
+
+static func when_in(paths: PackedStringArray, call: Callable) -> void:
+	var waited: PackedStringArray = PackedStringArray()
+	for path: String in paths:
+		if not path in waited and ResourceLoader.exists(path):
+			waited.append(path)
+	if waited.is_empty():
+		return
+	var left: Array[int] = [waited.size(), 0]
+	for path: String in waited:
+		late(path, func(got: Resource) -> void:
+			left[0] -= 1
+			left[1] += int(got != null)
+			if left[0] == 0 and left[1] > 0 and call.is_valid():
+				call.call())
 
 static func fitted_mesh(shape: String, low: Vector3, size: Vector3) -> Mesh:
 	var source: Mesh = StandIns.shape_mesh(shape)

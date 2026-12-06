@@ -919,18 +919,19 @@ static func watch_eyes(room: MapRoomView, rng: RandomNumberGenerator, chance: fl
 	room.add_child(batch)
 
 static var _canopies: Dictionary[String, Mesh] = {}
-## A tree's mesh with its materials the crowns' twins (Palette.canopy(); not `from_above`, the leaves', Palette.foliage()), toned
-## for the room's palette as toned_mesh() does: see-through from above (leaves: in front of the room), solid in first person.
 static func canopy_mesh(room: MapRoomView, mesh: Mesh, from_above: bool = true) -> Mesh:
+	var make: Callable = func() -> Mesh:
+		var copy: Mesh = GpuReadback.copy(mesh)
+		for surface: int in range(copy.get_surface_count()):
+			var own: ShaderMaterial = room.kit_surface_material(mesh, surface)
+			copy.surface_set_material(surface, Palette.crowned(Palette.canopy(own) if from_above else Palette.foliage(own), mesh, surface))
+		return copy
+	if ModelMeshes.is_stand_in(mesh):
+		return ModelMeshes.derived(mesh, make)
 	var key: String = "%d|%s|%.3f|%s" % [mesh.get_instance_id(), room.kit_tint.to_html(), room.kit_saturation, from_above]
-	if _canopies.has(key):
-		return _canopies[key]
-	var copy: Mesh = GpuReadback.copy(mesh)
-	for surface: int in range(copy.get_surface_count()):
-		var own: ShaderMaterial = room.kit_surface_material(mesh, surface)
-		copy.surface_set_material(surface, Palette.crowned(Palette.canopy(own) if from_above else Palette.foliage(own), mesh, surface))
-	_canopies[key] = copy
-	return copy
+	if not _canopies.has(key):
+		_canopies[key] = make.call()
+	return _canopies[key]
 
 ## Open grassland: tufts everywhere, thickest in drifts along the edges, a bush or two where
 ## the plough never reached, flowers in a meadow and stones in stony ground.
@@ -1165,20 +1166,19 @@ static func settle_on_ground(placements: Array, relief: PackedFloat32Array, kind
 		# SLOPE (Placement): on the ground, let down by the slope under its reach, a stone a little further.
 		placements[i] = Placement.lay_pose(pose, ground, pose.origin.y - sink)
 
-## A copy of a multi-coloured pack mesh with each of its surfaces drawn through the room's
-## palette, for a batch: a MultiMesh has no per-surface overrides, and one material over a
-## whole Nature Kit tree painted its trunk the colour of its leaves. Shared between rooms that
-## ask for the same palette, as the materials are.
 static var _toned: Dictionary[String, Mesh] = {}
 static func toned_mesh(room: MapRoomView, mesh: Mesh) -> Mesh:
+	var make: Callable = func() -> Mesh:
+		var copy: Mesh = GpuReadback.copy(mesh)
+		for surface: int in range(copy.get_surface_count()):
+			copy.surface_set_material(surface, room.kit_surface_material(mesh, surface))
+		return copy
+	if ModelMeshes.is_stand_in(mesh):
+		return ModelMeshes.derived(mesh, make)
 	var key: String = "%d|%s|%.3f" % [mesh.get_instance_id(), room.kit_tint.to_html(), room.kit_saturation]
-	if _toned.has(key):
-		return _toned[key]
-	var copy: Mesh = GpuReadback.copy(mesh)
-	for surface: int in range(copy.get_surface_count()):
-		copy.surface_set_material(surface, room.kit_surface_material(mesh, surface))
-	_toned[key] = copy
-	return copy
+	if not _toned.has(key):
+		_toned[key] = make.call()
+	return _toned[key]
 
 ## True when an object of this footprint at this point may stand: off the room's active area and its ways (`area`,
 ## ActiveArea.allows(): a piece no taller than ActiveArea.LOW, `height`, may stand on them, thinned) and off `roads` (a

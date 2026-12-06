@@ -28,18 +28,24 @@ static func of(key: String, make: Callable) -> Mesh:
 		return null
 	_m.made[key] = made
 	if not paths.is_empty():
-		if not made.has_meta(KitLoad.STAND_IN):
-			made.set_meta(KitLoad.STAND_IN, paths[0])
+		mark(made, paths)
 		_wait(key, make, paths)
 	return made
 
 static func keep(cache: Dictionary, key: Variant, make: Callable) -> Variant:
 	if cache.has(key):
+		KitLoad.note_stand_ins(_paths_in(cache[key]))
 		return cache[key]
 	KitLoad.open_scope()
 	var made: Variant = make.call()
 	var paths: PackedStringArray = KitLoad.close_scope()
 	cache[key] = made
+	if made is Mesh:
+		mark(made, paths)
+	elif made is Array:
+		for each: Variant in made:
+			if each is Mesh:
+				mark(each, paths)
 	for path: String in paths:
 		KitLoad.late(path, func(_real: Resource) -> void:
 			if cache.has(key) and is_same(cache[key], made):
@@ -65,6 +71,47 @@ static func has(key: String) -> bool:
 
 static func is_stand_in(mesh: Mesh) -> bool:
 	return mesh != null and mesh.has_meta(KitLoad.STAND_IN)
+
+static func mark(mesh: Mesh, paths: PackedStringArray) -> void:
+	if mesh == null or paths.is_empty():
+		return
+	var all: PackedStringArray = KitLoad.paths_of(mesh)
+	for path: String in paths:
+		if not path in all:
+			all.append(path)
+	mesh.set_meta(KitLoad.STAND_IN, all)
+
+static func derived(source: Mesh, make: Callable) -> Mesh:
+	var made: Mesh = make.call()
+	if is_stand_in(source) and made != null and made != source:
+		mark(made, KitLoad.paths_of(source))
+	KitLoad.note_stand_ins(KitLoad.paths_of(source))
+	return made
+
+static func under(node: Node) -> PackedStringArray:
+	var paths: PackedStringArray = PackedStringArray()
+	if node == null:
+		return paths
+	for found: Node in node.find_children("*", "GeometryInstance3D", true, false):
+		var mesh: Mesh = null
+		if found is MeshInstance3D:
+			mesh = (found as MeshInstance3D).mesh
+		elif found is MultiMeshInstance3D and (found as MultiMeshInstance3D).multimesh != null:
+			mesh = (found as MultiMeshInstance3D).multimesh.mesh
+		for path: String in KitLoad.paths_of(mesh):
+			if not path in paths:
+				paths.append(path)
+	return paths
+
+static func _paths_in(value: Variant) -> PackedStringArray:
+	if value is Mesh:
+		return KitLoad.paths_of(value)
+	var paths: PackedStringArray = PackedStringArray()
+	if value is Array:
+		for each: Variant in value:
+			if each is Mesh:
+				paths.append_array(KitLoad.paths_of(each))
+	return paths
 
 static func current(mesh: Mesh) -> Mesh:
 	var at: Mesh = mesh
