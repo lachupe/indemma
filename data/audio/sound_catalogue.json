@@ -5,61 +5,122 @@
    "what": "cave room tone, far drips, low rumble, echo",
    "loop": true,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "beds/cave.ogg"
+   ],
    "bus": "ambience",
    "priority": 1,
    "spatial": "2d",
    "fade_s": 5.0,
-   "gain_db": 0.0
+   "gain_db": 0.0,
+   "source": "https://opengameart.org/content/loopable-dungeon-ambience",
+   "licence": "CC0",
+   "open_air": false,
+   "roofed": false
   },
   "bed.field": {
    "what": "open grass: soft wind, grass insects, distant birds; night: crickets, an owl",
    "loop": true,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "beds/field_day.ogg"
+   ],
    "bus": "ambience",
    "priority": 1,
    "spatial": "2d",
    "fade_s": 5.0,
-   "gain_db": 0.0
+   "gain_db": 0.0,
+   "source": "https://opengameart.org/content/park-ambiences",
+   "licence": "CC0",
+   "open_air": true,
+   "roofed": false
+  },
+  "bed.field.night": {
+   "what": "night over open land: crickets",
+   "loop": true,
+   "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
+   "status": "chosen",
+   "files": [
+    "beds/field_night.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 1,
+   "spatial": "2d",
+   "fade_s": 5.0,
+   "gain_db": 0.0,
+   "source": "https://opengameart.org/content/crickets-ambient-noise-loopable",
+   "licence": "CC0"
   },
   "bed.forest": {
    "what": "leaves in the wind, many birds, a woodpecker; night: owls, crickets",
    "loop": true,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
+   "status": "chosen",
+   "files": [
+    "beds/forest.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 1,
+   "spatial": "2d",
+   "fade_s": 5.0,
+   "gain_db": 0.0,
+   "source": "https://opengameart.org/content/forest-ambience",
+   "licence": "CC0",
+   "open_air": true,
+   "roofed": false
+  },
+  "bed.forest.night": {
+   "what": "night in a wood: owls, crickets",
+   "loop": true,
+   "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
    "files": [],
    "bus": "ambience",
    "priority": 1,
    "spatial": "2d",
    "fade_s": 5.0,
-   "gain_db": 0.0
+   "gain_db": 0.0,
+   "fallback": "bed.field.night"
   },
   "bed.forest_dark": {
    "what": "creaking trunks, few birds, low wind, odd rustles; uneasy",
    "loop": true,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "beds/forest_dark.ogg"
+   ],
    "bus": "ambience",
    "priority": 1,
    "spatial": "2d",
    "fade_s": 5.0,
-   "gain_db": 0.0
+   "gain_db": 0.0,
+   "source": "https://opengameart.org/content/windy-ambient-noise",
+   "licence": "CC0",
+   "open_air": true,
+   "roofed": false,
+   "gap": "creaks and odd rustles wanted over the low wind"
   },
   "bed.forest_dead": {
    "what": "wind through bare branches, crows, no small birds",
    "loop": true,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "beds/wind_bare.ogg"
+   ],
    "bus": "ambience",
    "priority": 1,
    "spatial": "2d",
    "fade_s": 5.0,
-   "gain_db": 0.0
+   "gain_db": 0.0,
+   "source": "https://opengameart.org/content/wind-whoosh-loop",
+   "licence": "CC0",
+   "open_air": true,
+   "roofed": false,
+   "gap": "crows wanted over the wind"
   },
   "bed.forest_elven": {
    "what": "soft wind in high leaves, light birdsong, far water",
@@ -71,10 +132,31 @@
    "priority": 1,
    "spatial": "2d",
    "fade_s": 5.0,
-   "gain_db": 0.0
+   "gain_db": 0.0,
+   "fallback": "bed.forest",
+   "open_air": true,
+   "roofed": false
   },
   "bed.hills": {
    "what": "open wind, sparse birds, a hawk now and then",
+   "loop": true,
+   "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
+   "status": "chosen",
+   "files": [
+    "beds/hills.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 1,
+   "spatial": "2d",
+   "fade_s": 5.0,
+   "gain_db": 0.0,
+   "source": "https://opengameart.org/content/park-ambiences",
+   "licence": "CC0",
+   "open_air": true,
+   "roofed": false
+  },
+  "bed.hills.night": {
+   "what": "night on the hills: crickets, a far owl",
    "loop": true,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
@@ -83,7 +165,8 @@
    "priority": 1,
    "spatial": "2d",
    "fade_s": 5.0,
-   "gain_db": 0.0
+   "gain_db": 0.0,
+   "fallback": "bed.field.night"
   },
   "bed.indoors": {
    "what": "room tone, muffled outside",
@@ -95,7 +178,9 @@
    "priority": 1,
    "spatial": "2d",
    "fade_s": 5.0,
-   "gain_db": 0.0
+   "gain_db": 0.0,
+   "open_air": false,
+   "roofed": true
   },
   "bed.inn": {
    "what": "crowd murmur, mugs, a hearth fire",
@@ -107,10 +192,31 @@
    "priority": 1,
    "spatial": "2d",
    "fade_s": 5.0,
-   "gain_db": 0.0
+   "gain_db": 0.0,
+   "fallback": "bed.indoors",
+   "open_air": false,
+   "roofed": true
   },
   "bed.marsh": {
    "what": "frogs, insects, slow water, bubbling",
+   "loop": true,
+   "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
+   "status": "chosen",
+   "files": [
+    "beds/marsh.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 1,
+   "spatial": "2d",
+   "fade_s": 5.0,
+   "gain_db": 0.0,
+   "source": "https://opengameart.org/content/swamp-environment-audio",
+   "licence": "CC0",
+   "open_air": true,
+   "roofed": false
+  },
+  "bed.marsh.night": {
+   "what": "night in a marsh: frogs and insects",
    "loop": true,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "wanted",
@@ -119,7 +225,8 @@
    "priority": 1,
    "spatial": "2d",
    "fade_s": 5.0,
-   "gain_db": 0.0
+   "gain_db": 0.0,
+   "fallback": "bed.field.night"
   },
   "bed.mine": {
    "what": "cave tone, distant picks, a cart",
@@ -131,31 +238,47 @@
    "priority": 1,
    "spatial": "2d",
    "fade_s": 5.0,
-   "gain_db": 0.0
+   "gain_db": 0.0,
+   "fallback": "bed.cave",
+   "open_air": false,
+   "roofed": false
   },
   "bed.mountain": {
    "what": "strong wind and gusts, cold air",
    "loop": true,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "beds/mountain.ogg"
+   ],
    "bus": "ambience",
    "priority": 1,
    "spatial": "2d",
    "fade_s": 5.0,
-   "gain_db": 0.0
+   "gain_db": 0.0,
+   "source": "https://opengameart.org/content/windy-ambient-noise",
+   "licence": "CC0",
+   "open_air": true,
+   "roofed": false
   },
   "bed.ruin": {
    "what": "wind through stone, crows, a loose stone",
    "loop": true,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "beds/wind_bare.ogg"
+   ],
    "bus": "ambience",
    "priority": 1,
    "spatial": "2d",
    "fade_s": 5.0,
-   "gain_db": 0.0
+   "gain_db": -2.0,
+   "source": "https://opengameart.org/content/wind-whoosh-loop",
+   "licence": "CC0",
+   "open_air": true,
+   "roofed": false,
+   "gap": "crows and a loose stone wanted over the wind"
   },
   "bed.shore": {
    "what": "surf and waves, gulls, wind",
@@ -167,31 +290,46 @@
    "priority": 1,
    "spatial": "2d",
    "fade_s": 5.0,
-   "gain_db": 0.0
+   "gain_db": 0.0,
+   "fallback": "bed.hills",
+   "open_air": true,
+   "roofed": false
   },
   "bed.snow": {
    "what": "muffled wind, snow hush",
    "loop": true,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "beds/snow.ogg"
+   ],
    "bus": "ambience",
    "priority": 1,
    "spatial": "2d",
    "fade_s": 5.0,
-   "gain_db": 0.0
+   "gain_db": 0.0,
+   "source": "https://opengameart.org/content/windy-ambient-noise",
+   "licence": "CC0",
+   "open_air": true,
+   "roofed": false
   },
   "bed.tomb": {
    "what": "near silence, a low drone, a far drip",
    "loop": true,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "beds/tomb.ogg"
+   ],
    "bus": "ambience",
    "priority": 1,
    "spatial": "2d",
    "fade_s": 5.0,
-   "gain_db": 0.0
+   "gain_db": -6.0,
+   "source": "https://opengameart.org/content/4-atmospheric-ghostly-loops",
+   "licence": "CC0",
+   "open_air": false,
+   "roofed": false
   },
   "bed.town": {
    "what": "murmur of people, a cart, a dog far off; night: quiet streets",
@@ -203,19 +341,28 @@
    "priority": 1,
    "spatial": "2d",
    "fade_s": 5.0,
-   "gain_db": 0.0
+   "gain_db": 0.0,
+   "fallback": "bed.field",
+   "open_air": true,
+   "roofed": false
   },
   "bed.wasteland": {
    "what": "dry wind, sand or ash hiss, nothing alive",
    "loop": true,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "beds/wind_bare.ogg"
+   ],
    "bus": "ambience",
    "priority": 1,
    "spatial": "2d",
    "fade_s": 5.0,
-   "gain_db": 0.0
+   "gain_db": 0.0,
+   "source": "https://opengameart.org/content/wind-whoosh-loop",
+   "licence": "CC0",
+   "open_air": true,
+   "roofed": false
   },
   "cast.broken": {
    "what": "a fizzle",
@@ -1525,13 +1672,17 @@
    "what": "rain; on leaves in forests, on roofs indoors (muffled)",
    "loop": true,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "beds/rain.ogg"
+   ],
    "bus": "ambience",
    "priority": 1,
    "spatial": "2d",
    "fade_s": 5.0,
-   "gain_db": 0.0
+   "gain_db": -3.0,
+   "source": "https://opengameart.org/content/30-cc0-sfx-loops",
+   "licence": "CC0"
   },
   "weather.snow": {
    "what": "snowfall hush",
@@ -1555,7 +1706,8 @@
    "priority": 1,
    "spatial": "2d",
    "fade_s": 5.0,
-   "gain_db": 0.0
+   "gain_db": 0.0,
+   "fallback": "weather.rain"
   },
   "weather.thunder": {
    "what": "a thunder clap",
@@ -1568,18 +1720,7 @@
    "spatial": "2d",
    "fade_s": 0.0,
    "gain_db": 0.0
-  },
-  "weather.wind": {
-   "what": "strong wind layer",
-   "loop": true,
-   "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
-   "bus": "ambience",
-   "priority": 1,
-   "spatial": "2d",
-   "fade_s": 5.0,
-   "gain_db": 0.0
   }
- }
+ },
+ "_beds": "FEAT.530: a bed's files are under assets/sounds (the sounds pack, tools/sound_loops.py makes them from keep's CC0 downloads); an id with no files plays its `fallback` (followed until one has files, else silence); `open_air` beds never play in a room indoors or under rock (bed.indoors, under rock bed.cave instead); `roofed` beds hear the weather muffled; `<bed>.night` is mixed in by the dark (WorldClock.daylight()). Which room plays which bed: data/audio/room_sounds.json.gz (tools/readings_sound.py), BedChoice."
 }
