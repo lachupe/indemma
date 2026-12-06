@@ -185,7 +185,10 @@
       "tools/props_flag_sets.py",
       "tools/room_notes.py",
       "tools/separator_audit.py",
-      "src/shared/map/height/ground_kinds.gd"
+      "src/shared/map/height/ground_kinds.gd",
+      "bake/room_facts/look.py",
+      "bake/room_facts/sky.py",
+      "bake/room_facts/water.py"
      ],
      "removed_by": "FIX.800 step 5"
     }
@@ -1927,7 +1930,9 @@
      "paths": [
       "bake/*.py"
      ],
-     "known": [],
+     "known": [
+      "bake/room_facts/look.py"
+     ],
      "removed_by": "FIX.800 step 7 (b): the bake reads the street the game lays"
     }
    ],
@@ -3166,7 +3171,8 @@
       "tools/house_waves.py",
       "tools/model_census.py",
       "tools/asset_names.py",
-      "bake/manifest.py"
+      "bake/manifest.py",
+      "bake/room_facts/overlay.py"
      ],
      "known": [],
      "removed_by": "FIX.797 H1: the census has one writer, house_waves.write_census(); others read it through the overlay stack or house_waves.read_census()"
@@ -4352,7 +4358,9 @@
       "tools/*.py"
      ],
      "allow": [],
-     "known": [],
+     "known": [
+      "bake/room_facts/presentation.py"
+     ],
      "removed_by": "FIX.872 (bake/entrance_fronts.py homes(), the Python veto that knew only named homes, deleted)"
     }
    ],

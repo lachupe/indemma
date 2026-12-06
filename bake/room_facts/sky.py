@@ -5,13 +5,14 @@ The water bodies are filled once over the whole map, in the map's order (water()
 rooms it reached the answer its first room's fill gave, the same for every chunk and every edit."""
 from __future__ import annotations
 
+from bake import vocab
 from bake.room_facts import reads, words
 
 OPEN, ROOFED, UNDERGROUND = "open", "roofed", "underground"
 SKIES = (OPEN, ROOFED, UNDERGROUND)
 CAVE_TERRAIN = ("TUNNEL", "CAVERN")
 TOWN_TERRAIN = ("CITY", "INDOORS")
-WATER_TERRAIN = ("WATER", "SHALLOW", "RAPIDS", "UNDERWATER")
+WATER_TERRAIN = tuple(vocab.terrain("water_and_under"))
 INDOOR_TERRAIN = ("INDOORS", "TUNNEL", "CAVERN")
 WAYS = ("north", "east", "south", "west", "up", "down")
 POCKET_ROOMS = 6

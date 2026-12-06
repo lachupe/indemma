@@ -6,12 +6,13 @@ import json
 import os
 import re
 
+from bake import vocab
 from bake.common import PROJECT
 from bake.room_facts import presentation as p, reads, words
 
 RULES = "data/props/ways.json"
 KINDS = ("stairs", "winding", "ladder", "rope", "rope_ladder", "trapdoor", "slope", "climb", "tree", "hole", "water", "ledge")
-WATER_TERRAINS = ("WATER", "SHALLOW", "RAPIDS", "UNDERWATER")
+WATER_TERRAINS = tuple(vocab.terrain("water_and_under"))
 OWN_KIND = {"ledge": "slope"}
 NATURAL_LAND = ("FOREST", "HILLS", "MOUNTAINS", "FIELD", "BRUSH", "SHALLOW")
 BUILT_SPACES = ("house", "compact", "keep", "village", "quarter", "stack", "tower")

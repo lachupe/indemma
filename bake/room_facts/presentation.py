@@ -2,14 +2,15 @@
 facts read). Each function reads a World (world.py)."""
 from __future__ import annotations
 
+from bake import vocab
 from bake.room_facts import look, sky as sky_mod, words
 from bake.room_facts.world import is_span, kind_of
 
 SIDES = ("west", "north", "east", "south")
 OPPOSITE = {"west": "east", "east": "west", "north": "south", "south": "north", "up": "down", "down": "up"}
 WATERY = sky_mod.WATER_TERRAIN
-WATER_STILL = ("WATER", "SHALLOW")
-WATER_AND_UNDER = ("WATER", "SHALLOW", "RAPIDS", "UNDERWATER")
+WATER_STILL = tuple(vocab.terrain("water_still"))
+WATER_AND_UNDER = tuple(vocab.terrain("water_and_under"))
 ROCK_LOOK = ("HILLS", "MOUNTAINS", "TUNNEL", "CAVERN", "WATER", "RAPIDS", "SHALLOW", "UNDERWATER")
 SEA_EDGE, OPEN_WATER = "sea_edge", "open_water"
 DECK_FRONTS = ("pier", "jetty", "dock", "landing", "vessel")
@@ -119,7 +120,7 @@ def over_water(w, rid):
 
 def water_kind(w, rid):
     t = terrain(w, rid)
-    return "swim" if t in ("WATER", "RAPIDS") else "dive" if t == "UNDERWATER" else ""
+    return "swim" if t in vocab.terrain("open_water") else "dive" if t == "UNDERWATER" else ""
 
 
 def water_kinds(w, rid):

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 
+from bake import vocab
 from bake.room_facts import overlay as overlay_mod, sky as sky_mod, words
 
 MASONRY = ("natural", "worked", "hewn")
@@ -51,8 +52,8 @@ TOWN_CARVED_KITS = ("elven", "elven_house", "elven_ruined", "elven_house_ruined"
                     "dwarven_defiled", "dwarven_cut")
 HEWN_KITS = {"": "cut_rock", "dwarven": "dwarven_cut"}
 CORRIDOR_NOUNS = ("corridor", "passage", "passageway", "hallway", "gallery")
-WATER_AND_UNDER = ("WATER", "SHALLOW", "RAPIDS", "UNDERWATER")
-ENCLOSED = ("INDOORS", "TUNNEL", "CAVERN", "UNDERWATER")
+WATER_AND_UNDER = tuple(vocab.terrain("water_and_under"))
+ENCLOSED = tuple(vocab.terrain("enclosed"))
 
 
 def cave(terrain):
