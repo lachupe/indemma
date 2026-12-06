@@ -183,8 +183,14 @@ func walk_rules(registry: MenuRegistry) -> void:
 	for at: int in range(later.order.size()):
 		later.at = at
 		later._show()
+		await settle(2)
 		check(not later.view.setting_box.get_children().any(func(node: Node) -> bool: return node is BaseButton),
 			"the slide show offers no setting (%s)" % later.current())
+		if later.view.frame.visible and later.view.body.get_child_count() > 0:
+			var last: Control = later.view.body.get_child(later.view.body.get_child_count() - 1)
+			check(later.view.body.position.y + last.position.y + last.get_combined_minimum_size().y <= later.view.frame.size.y + 1.0,
+				"a page's own lines stand inside its frame (%s: frame %s, body at %s, last line %s %s, %d lines)" % [later.current(),
+				later.view.frame.size, later.view.body.position, last.position, last.get_combined_minimum_size(), later.view.body.get_child_count()])
 	later.queue_free()
 	guide.queue_free()
 	backdrop.queue_free()

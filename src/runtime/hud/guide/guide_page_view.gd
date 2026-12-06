@@ -83,7 +83,7 @@ var chapter: Label
 var headline: Label
 var picture := TextureRect.new()
 var frame := Panel.new()
-var body := VBoxContainer.new()
+var body := Control.new()
 var words := VBoxContainer.new()
 var footer: Label
 var row := HBoxContainer.new()
@@ -125,7 +125,6 @@ func _init() -> void:
 	frame.add_theme_stylebox_override("panel", edge)
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	content.add_child(frame)
-	body.alignment = BoxContainer.ALIGNMENT_CENTER
 	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.add_child(body)
 	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -331,7 +330,7 @@ func _layout() -> void:
 		var wide: float = minf(area.size.x, area.size.y * PICTURE_ASPECT)
 		var sheet := Rect2(area.position.x + (area.size.x - wide) / 2.0, area.position.y, wide, area.size.y)
 		place.call(picture, sheet)
-		var tight: float = wide / PICTURE_ASPECT
+		var tight: float = area.size.y if body.get_child_count() > 0 else wide / PICTURE_ASPECT
 		place.call(frame, Rect2(sheet.position.x, sheet.position.y + (sheet.size.y - tight) / 2.0, wide, tight))
 	_layout_body(k)
 	place.call(row, row_rect)
@@ -346,18 +345,43 @@ func _layout_question(area: Rect2, place: Callable, k: float) -> void:
 	var pic_w: float = minf(area.size.x * 0.42, area.size.y * aspect)
 	place.call(picture, Rect2(area.position.x, area.position.y, pic_w, area.size.y))
 	var left: float = area.position.x + pic_w + 48.0
-	place.call(words, Rect2(left, area.position.y, area.position.x + area.size.x - left, area.size.y))
+	var words_w: float = area.position.x + area.size.x - left
 	words.add_theme_constant_override("separation", roundi(8.0 * k))
 	for label: Node in words.get_children():
 		var size_now: float = WORDS_HEADING if (label as Label).has_meta(&"heading") else WORDS_SIZE
 		(label as Label).add_theme_font_size_override("font_size", maxi(1, roundi(size_now * k)))
+		(label as Label).custom_minimum_size.x = roundf(words_w * k)
+	words.size = Vector2.ZERO
+	place.call(words, Rect2(left, area.position.y, words_w, area.size.y))
 	words.visible = words.get_child_count() > 0
 
 
 func _layout_body(k: float) -> void:
 	var inset: float = 48.0 * k
+	var inner := Vector2(maxf(1.0, frame.size.x - 2.0 * inset), maxf(1.0, frame.size.y - 2.0 * inset))
+	var gap: float = roundf(10.0 * k)
+	var font_size: int = maxi(1, roundi((BODY_SIZE * (0.8 if _commands else 1.0)) * k))
+	var tall: float = 0.0
+	while true:
+		tall = 0.0
+		for label: Node in body.get_children():
+			tall += _text_height(label as Label, inner.x, font_size) + gap
+		if tall <= inner.y or font_size <= HudStyle.SMALL_SIZE:
+			break
+		font_size -= 1
 	body.position = Vector2(inset, inset)
-	body.size = Vector2(maxf(1.0, frame.size.x - 2.0 * inset), maxf(1.0, frame.size.y - 2.0 * inset))
-	body.add_theme_constant_override("separation", roundi(10.0 * k))
+	body.size = inner
+	var y: float = roundf(maxf(0.0, (inner.y - tall + gap) / 2.0))
 	for label: Node in body.get_children():
-		(label as Label).add_theme_font_size_override("font_size", maxi(1, roundi((BODY_SIZE * (0.8 if _commands else 1.0)) * k)))
+		var line: Label = label
+		var high: float = _text_height(line, inner.x, font_size)
+		line.add_theme_font_size_override("font_size", font_size)
+		line.custom_minimum_size.x = inner.x
+		line.position = Vector2(0.0, y)
+		line.size = Vector2(inner.x, high)
+		y += high + gap
+
+
+static func _text_height(line: Label, width: float, font_size: int) -> float:
+	var font: Font = line.get_theme_font("font")
+	return ceilf(font.get_multiline_string_size(line.text, HORIZONTAL_ALIGNMENT_LEFT, width, font_size).y)

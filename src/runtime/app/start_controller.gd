@@ -121,9 +121,9 @@ func proxy_open(kind: String) -> bool:
 func hide_link_line() -> void:
 	ports.ui.hud.link.visible = not blocking()
 
-## Whether the start window stands over the game, taking the keys the world would.
 func blocking() -> bool:
-	return (screen != null and screen.visible) or (offline_screen != null and offline_screen.visible)
+	return (screen != null and screen.visible) or (offline_screen != null and offline_screen.visible) \
+		or (guide != null and guide.walking())
 
 func open_start(why: String = "") -> void:
 	setup()
@@ -148,7 +148,9 @@ func open_start(why: String = "") -> void:
 		guide.at_start(ports.ui.hud.gate.veil)
 	if guide != null and guide.walking():
 		look_for_mmapper()
+		hide_link_line()
 		guide.walk_ended.connect(func() -> void:
+			hide_link_line()
 			if phase == "choose" and not screen.visible:
 				screen.open(why)
 				look_for_mmapper(), CONNECT_ONE_SHOT)

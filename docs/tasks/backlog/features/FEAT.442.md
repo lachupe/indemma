@@ -6,6 +6,9 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "feat/guide-shell-442"
+stage_note: "slice 1: shell and walk; needs the user's look"
 ---
 
 # FEAT.442 — Newcomer guide: an illustrated wizard during the first shader compile, with a few settings, reachable later from the menu
