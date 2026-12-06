@@ -19,7 +19,7 @@
 		{"name": "launcher", "format": 1,
 		 "about": "the launcher (FEAT.424): its own export (preset Launcher in export_presets.cfg), launcher.pck beside the executable, run by launcher.x86_64 / launcher.exe (an engine file: a copy of the executable, since Godot loads the pck named as its executable and release templates refuse --main-pack) on the Compatibility renderer; never loaded by the game; written by the export, not from repository files"},
 		{"name": "code", "format": 1, "accepts": {"playdata": [1], "world": [1]},
-		 "about": "scripts, scenes, shaders, project settings, UI art and the small data the client reads; everything a script preloads"},
+		 "about": "scripts, scenes, shaders, project settings, UI art and the small data the client reads; everything a script preloads; the shaders the export baked for Forward+ on Vulkan (.godot/shader_cache, the same bytes for Linux and Windows, ADR 0269)"},
 		{"name": "playdata", "format": 1, "owns": ["data/items/items.json", "data/mobs/mobs.json", "data/world/exits.json"],
 		 "about": "the files reviewed updates replace (FEAT.417, ADR 0175); the packer stamps their top-level \"version\""},
 		{"name": "world", "format": 1, "store": ["world"], "extra": ["map"],

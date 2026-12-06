@@ -56,6 +56,11 @@ const MATTE: int = 32
 ## Turned about the vertical to face the eye (a Y billboard): a mark standing upright over a way up or down that reads
 ## from every side (OneWayMark).
 const BILLBOARD_Y: int = 64
+const FLAGS_ALL: int = 127
+const GLOWS: int = 128
+const KINDS_DIR: String = "res://data/render/material_kinds"
+const KINDS_INDEX: String = "res://data/render/material_kinds/index.json"
+const INDEX: String = "kind_index|"
 
 static var _cache: Dictionary[String, RefCounted] = {}
 ## The prefixes of the cache's keys: a configuration, a see-through twin and the material it is of, a material kept
@@ -102,8 +107,6 @@ const SHADER_PROPERTIES: PackedStringArray = ["transparency", "blend_mode", "cul
 	"billboard_keep_scale", "grow", "fixed_size", "use_point_size", "use_particle_trails", "use_z_clip_scale",
 	"use_fov_override", "proximity_fade_enabled", "distance_fade_mode", "stencil_mode", "stencil_flags", "stencil_compare"]
 
-## The shared material of this configuration: `albedo` authored in sRGB, as every colour is, and `emission`
-## switched on where it is not black. Never change what this returns (see above).
 static func standard(albedo: Color, roughness: float = 1.0, flags: int = 0, metallic: float = 0.0,
 		emission: Color = Color.BLACK, emission_energy: float = 1.0) -> StandardMaterial3D:
 	assert(Threads.main(), "MaterialLibrary is main-thread only")
@@ -113,10 +116,91 @@ static func standard(albedo: Color, roughness: float = 1.0, flags: int = 0, meta
 	var found: StandardMaterial3D = _cache.get(key) as StandardMaterial3D
 	if found != null:
 		return found
-	var made := StandardMaterial3D.new()
+	var made := _from_kind(standard_kind(flags, glows)) as StandardMaterial3D
 	made.albedo_color = albedo
 	made.roughness = roughness
 	made.metallic = metallic
+	if glows:
+		made.emission = emission
+		made.emission_energy_multiplier = emission_energy
+	_cache[key] = made
+	keep(made)
+	return made
+
+static func textured(name: String, albedo: Texture2D, normal: Texture2D = null) -> StandardMaterial3D:
+	assert(Threads.main(), "MaterialLibrary is main-thread only")
+	var key: String = "textured|%s|%s" % [albedo.resource_path, normal.resource_path if normal != null else "-"]
+	var found: StandardMaterial3D = _cache.get(key) as StandardMaterial3D
+	if found != null:
+		return found
+	var made := _from_kind(textured_kind(normal != null)) as StandardMaterial3D
+	made.resource_name = name
+	made.albedo_texture = albedo
+	made.normal_texture = normal
+	_cache[key] = made
+	keep(made)
+	return made
+
+static func standard_kind(flags: int, glows: bool) -> String:
+	return "standard_%d" % (flags | (GLOWS if glows else 0))
+
+static func textured_kind(normal: bool) -> String:
+	return "textured_%d" % int(normal)
+
+static func front_depth_kind(cull: BaseMaterial3D.CullMode) -> String:
+	return "front_depth_%d" % cull
+
+static func kind_path(kind: String) -> String:
+	return KINDS_DIR.path_join(kind + ".tres")
+
+static func _from_kind(kind: String) -> BaseMaterial3D:
+	var template := load(kind_path(kind)) as BaseMaterial3D
+	assert(template != null, "MaterialLibrary: no saved kind %s (tools/material_kinds.sh)" % kind)
+	return template.duplicate() as BaseMaterial3D
+
+static func kinds() -> Dictionary[String, BaseMaterial3D]:
+	var made: Dictionary[String, BaseMaterial3D] = {}
+	for flags: int in range(FLAGS_ALL + 1):
+		for glows: bool in [false, true]:
+			made[standard_kind(flags, glows)] = _standard_features(flags, glows)
+	for normal: bool in [false, true]:
+		var plain := StandardMaterial3D.new()
+		plain.normal_enabled = normal
+		made[textured_kind(normal)] = plain
+	for cull: BaseMaterial3D.CullMode in [BaseMaterial3D.CULL_BACK, BaseMaterial3D.CULL_FRONT, BaseMaterial3D.CULL_DISABLED]:
+		made[front_depth_kind(cull)] = _front_depth_features(cull)
+	var keys: Dictionary[String, bool] = {}
+	for kind: String in made:
+		keys[shader_key(made[kind])] = true
+	for kind: String in made.keys():
+		if kind.begins_with("front_depth_"):
+			continue
+		for front_only: bool in [false, true]:
+			var twin: BaseMaterial3D = _see_through_copy(made[kind], 1.0, front_only, false)
+			var twin_key: String = shader_key(twin)
+			if not keys.has(twin_key):
+				keys[twin_key] = true
+				made["%s_%s" % [kind, "front" if front_only else "all"]] = twin
+	return made
+
+static func kind_index() -> Dictionary:
+	if not _cache.has(INDEX):
+		var index := KindIndex.new()
+		var read: Variant = JSON.parse_string(FileAccess.get_file_as_string(KINDS_INDEX))
+		if read is Dictionary:
+			index.by_key = read
+		_cache[INDEX] = index
+	return (_cache[INDEX] as KindIndex).by_key
+
+static func kind_for_key(key: String) -> BaseMaterial3D:
+	var kind: String = str(kind_index().get(key, ""))
+	return null if kind.is_empty() else _from_kind(kind)
+
+class KindIndex extends RefCounted:
+	var by_key: Dictionary = {}
+
+static func _standard_features(flags: int, glows: bool) -> StandardMaterial3D:
+	var made := StandardMaterial3D.new()
 	if flags & CULL_OFF:
 		made.cull_mode = BaseMaterial3D.CULL_DISABLED
 	if flags & UNSHADED:
@@ -133,32 +217,18 @@ static func standard(albedo: Color, roughness: float = 1.0, flags: int = 0, meta
 	if flags & BILLBOARD_Y:
 		made.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
 		made.billboard_keep_scale = true
-	if glows:
-		made.emission_enabled = true
-		made.emission = emission
-		made.emission_energy_multiplier = emission_energy
-	_cache[key] = made
-	# Its shader stays whatever becomes of the pieces drawn in it (see the header).
-	keep(made)
+	made.emission_enabled = glows
 	return made
 
-## The shared material of a texture `albedo` and its normal map `normal` (null for none), named `name`: a source for
-## Palette.shade() (a tree room's deck planks, RoomTrees.build_deck()). Never change what this returns (see above).
-static func textured(name: String, albedo: Texture2D, normal: Texture2D = null) -> StandardMaterial3D:
-	assert(Threads.main(), "MaterialLibrary is main-thread only")
-	var key: String = "textured|%s|%s" % [albedo.resource_path, normal.resource_path if normal != null else "-"]
-	var found: StandardMaterial3D = _cache.get(key) as StandardMaterial3D
-	if found != null:
-		return found
-	var made := StandardMaterial3D.new()
-	made.resource_name = name
-	made.albedo_texture = albedo
-	if normal != null:
-		made.normal_enabled = true
-		made.normal_texture = normal
-	_cache[key] = made
-	keep(made)
-	return made
+static func _front_depth_features(cull: BaseMaterial3D.CullMode) -> StandardMaterial3D:
+	var depth := StandardMaterial3D.new()
+	depth.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	depth.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	depth.albedo_color = Color(0.0, 0.0, 0.0, 0.0)
+	depth.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_ALWAYS
+	depth.cull_mode = cull
+	depth.render_priority = FRONT_DEPTH_PRIORITY
+	return depth
 
 ## The shared material of a shader whose whole look is its code, its uniforms' defaults and the vertex colours of what
 ## is drawn in it (a waterfall's sheet, src/runtime/world/waterfalls.gd): one per shader, kept, so the shader stays. Never set a
@@ -234,19 +304,11 @@ static func _see_through_copy(plain: BaseMaterial3D, opacity: float, front_only:
 		twin.next_pass = front_depth(plain.cull_mode)
 	return twin
 
-## The pass that writes a `nearest` model's depth and no colour, one per cull mode: it draws after the world's other see-through things (the
-## water behind a house stays) and before every such model's colour, whichever piece is nearer, so each pixel takes only the nearest surface.
 static func front_depth(cull: BaseMaterial3D.CullMode) -> StandardMaterial3D:
 	var key: String = FRONT_DEPTH + str(cull)
 	if _cache.has(key):
 		return _cache[key] as StandardMaterial3D
-	var depth := StandardMaterial3D.new()
-	depth.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	depth.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	depth.albedo_color = Color(0.0, 0.0, 0.0, 0.0)
-	depth.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_ALWAYS
-	depth.cull_mode = cull
-	depth.render_priority = FRONT_DEPTH_PRIORITY
+	var depth := _from_kind(front_depth_kind(cull)) as StandardMaterial3D
 	_cache[key] = depth
 	return depth
 

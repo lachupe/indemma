@@ -51,6 +51,7 @@ PLAYDATA = "playdata"
 ENGINE = "engine"
 LAUNCHER = "launcher"
 GODOT_DIR = ".godot/"
+BAKED_SHADERS = ".godot/shader_cache/SceneForwardClusteredShaderRD/"
 TARGET = re.compile(r'^\s*(?:path(?:\.[a-z0-9_]+)?|dest_files)\s*=\s*(.+)$', re.M)
 RES = re.compile(r'"res://([^"]+)"')
 

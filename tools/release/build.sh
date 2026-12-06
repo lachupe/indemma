@@ -86,7 +86,10 @@ echo "build.sh: exporting the whole project (minutes)" >&2
 # copy it (no icon or version resources: application/modify_resources is off), and the DLLs are native.sh's.
 export_kind=--export-release export_to="$full/$binary"
 [[ "$platform" == windows ]] && export_kind=--export-pack export_to="$full/indemma.pck"
-nice -n "$NICE" timeout -k 30 "${INDEMMA_TIMEOUT:-2400}" tools/godot_slot.sh ./run.sh --headless \
+rm -rf .godot/exported
+env -u DISPLAY -u WAYLAND_DISPLAY nice -n "$NICE" timeout -k 30 "${INDEMMA_TIMEOUT:-2400}" \
+  xvfb-run -a -s "-screen 0 1280x720x24" tools/godot_slot.sh ./run.sh --display-driver x11 \
+  --rendering-driver vulkan --rendering-method forward_plus \
   "$export_kind" "$preset" "$export_to" > "$out/export.log" 2>&1 \
   || { echo "build.sh: the export failed; see $out/export.log" >&2; exit 1; }
 if [[ "$platform" == windows ]]; then
@@ -207,5 +210,8 @@ named = {c["file"] for p in manifest["packs"] for item in (p.get("parts") or [p]
 loose += ["chunks/" + f for f in os.listdir(os.path.join(out, "chunks")) if f not in named]
 if loose:
     sys.exit("build.sh: loose files in the release: " + ", ".join(loose))
+_, code_files = packer.read_pck(os.path.join(out, packer.CODE_FILE))
+if not any(f.path.startswith(packer.BAKED_SHADERS) for f in code_files):
+    sys.exit("build.sh: the code pack holds no baked Forward+ shaders (" + packer.BAKED_SHADERS + ")")
 CHECK
 echo "build.sh: done: $out (release $release)" >&2
