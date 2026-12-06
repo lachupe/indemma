@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
 ---
 
 # FEAT.542 — Spell groups and caster voices for sound: spells.json group, CasterVoice, sounded facts
