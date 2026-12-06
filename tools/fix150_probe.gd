@@ -6,7 +6,7 @@ extends SceneTree
 # pictures of several views for a pixel reading. Nothing is written outside --out.
 #
 #   tools/godot_slot.sh tools/headless_gpu_run.sh --out=/tmp/opencode/fix150 --method=forward_plus \
-#       --display=cage --size=1280x800 --timeout=1200 -- --script res://tools/fix150_probe.gd -- \
+#       --gpu=auto --size=1280x800 --timeout=1200 -- --script res://tools/fix150_probe.gd -- \
 #       --map=$(tools/store_paths.py map) --room=33
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
