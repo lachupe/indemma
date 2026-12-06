@@ -190,7 +190,10 @@ Testers open the unsigned app once through System Settings › Privacy & Securit
 
 Steps 2-3 in one command, ending in the upload's dry run: `tools/release/update.sh vX.Y.Z --base=vA.B.C
 [--from=<checkout at the tag>]`. It builds both platforms against `<storage>/releases/vA.B.C/<platform>` into
-`<storage>/releases/vX.Y.Z` (a platform whose signed build is there already is kept, so a stopped run goes on), merges
+`<storage>/releases/vX.Y.Z` (a platform whose signed build is there already is kept, so a stopped run goes on): the
+first platform against the base's build, each further one against the first platform's new build, so a pack whose
+content is the same on both platforms has the same bytes (Godot draws a scene's `node_ids` afresh in every export, and
+merge.py refuses a pack that differs between platforms); it merges
 under the release name `X.Y.Z`, signs, gathers both platforms' chunks into one folder, makes the delta and runs
 `publish.py` without `--apply`. The upload stays a separate step after the user's go.
 

@@ -27,6 +27,7 @@ head="$(git -C "$from" rev-parse HEAD)"
 mkdir -p "$out"
 manifests=()
 IFS=, read -r -a wanted <<< "$platforms"
+previous=""
 for platform in "${wanted[@]}"; do
   [[ -d "$base_dir/$platform" ]] || { echo "update.sh: the base has no $platform build" >&2; exit 2; }
   if [[ -f "$out/$platform/packs/manifest.json.sig" ]]; then
@@ -34,10 +35,11 @@ for platform in "${wanted[@]}"; do
   else
     rm -rf "${out:?}/$platform"
     echo "update.sh: building $platform (log $out/$platform.build.log)" >&2
-    "$from/tools/release/build.sh" --platform="$platform" "$out/$platform" --previous="$base_dir/$platform" \
+    "$from/tools/release/build.sh" --platform="$platform" "$out/$platform" --previous="${previous:-$base_dir/$platform}" \
       > "$out/$platform.build.log" 2>&1 || { tail -20 "$out/$platform.build.log" >&2; exit 1; }
   fi
   manifests+=("$out/$platform/packs/manifest.json")
+  previous="${previous:-$out/$platform}"
 done
 python3 tools/release/merge.py --out "$out/manifest.json" --release "${version#v}" "${manifests[@]}"
 python3 tools/release/sign.py sign "$out/manifest.json" >&2
