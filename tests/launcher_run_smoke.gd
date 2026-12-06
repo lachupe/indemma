@@ -48,6 +48,7 @@ func run() -> void:
 	await failure_then_retry(install, base, releases)
 	await updates_on_a_click(install, base, releases)
 	refuses_plain_http(releases)
+	takes_app_config(releases)
 	print("launcher_run_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
 	end_test(1 if failed else 0)
 
@@ -265,6 +266,23 @@ func refuses_plain_http(releases: String) -> void:
 	var folder: String = releases.path_join("plain")
 	write_config(folder, "http://127.0.0.1:9/release", "")
 	check("plain http" in LauncherConfig.read(folder).problem, "launcher.cfg's plain http is refused")
+
+
+func takes_app_config(releases: String) -> void:
+	var resources: String = releases.path_join("Indemma.app/Contents/Resources")
+	var root: String = releases.path_join("app-install")
+	write_config(resources, "https://example.org/base", "")
+	var launcher := LauncherRun.new(root, PLATFORM, false)
+	check_eq(launcher.take_app_config(resources), "", "the app's launcher.cfg is placed in the install root")
+	check_eq(LauncherConfig.read(root).base, "https://example.org/base", "the install root reads the app's sources")
+	write_config(resources, "https://example.org/moved", "")
+	check_eq(launcher.take_app_config(resources), "", "a changed app configuration replaces the placed one")
+	check_eq(LauncherConfig.read(root).base, "https://example.org/moved", "the app's sources win")
+	check_eq(launcher.take_app_config(releases.path_join("none")), "", "an app without launcher.cfg changes nothing")
+	check_eq(LauncherConfig.read(root).base, "https://example.org/moved", "the placed one stays")
+	check(not launcher.start_from_app(PackedStringArray()), "a launcher outside an app bundle runs in place")
+	check_eq(LauncherWindow.handed_over(PackedStringArray(["--headless", LauncherWindow.WIPE_FLAG, "x"])),
+		PackedStringArray([LauncherWindow.WIPE_FLAG]), "the installed launcher gets the wipe flags only")
 
 
 func settled(launcher: LauncherRun) -> bool:

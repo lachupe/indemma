@@ -93,3 +93,8 @@ Slice 1 (Sound, 2026-12-06, feat/zone-music-529): the zone music, built to the s
 - Tests: tests/music_fade_smoke.gd (S2.4's rules), tests/music_player_smoke.gd (the drawn check of sound.area_track).
 - Credit (S2.5): the Zone card's credit line names the music (data/zones/zones.json, checked by tests/zones_smoke.gd).
 - Unverified: the user's listen (no sound is heard in tests: the dummy audio driver).
+
+### Licence 2026-12-06 (ADR 0274)
+The user, asked by the Coordinator before landing (verbatim): "Yes, use it / I am ok to take the risk, while alpha testing
+only." The CC BY-SA 4.0 tracks ship in the base release while the game is in alpha testing only; before any wider release
+the licence goes back to the user.

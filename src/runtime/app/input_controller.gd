@@ -518,10 +518,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	# is being typed into.
 	press_in(key, InputBindings.PLAY, true)
 
-## The groups whose keys always answer: moving, the camera and the windows. The others (a game line, the fight's
-## cells and targets) wait while a window shades the world, and a key that would type a character waits while a
-## line is being typed (FightKeys.line_busy(): the command line holds text), as the fight's keys always did.
-const ALWAYS_ANSWER: Array[String] = ["Moving", "Camera", "Windows", "Text", "Rules", "Developer", "Project"]
+const ALWAYS_ANSWER: Array[String] = ["Moving", "Camera", "Windows", "Text", "Sound", "Rules", "Developer", "Project"]
 
 func may_press(command: String, key: InputEventKey) -> bool:
 	if bindings().group(command) in ALWAYS_ANSWER:

@@ -71,7 +71,7 @@ func carrier_checks() -> void:
 	var fx: FxPlayer = director.fx
 	var show: FxShow = fx.play("spell/fireball", {"caster": actor, "target": orc, "lands_at": 100.3}).show
 	check(show != null and show.live, "a fireball plays")
-	var hands: Vector3 = FxShow.hands_of(actor)
+	var hands: Vector3 = actor.hand_anchor()
 	var chest: Vector3 = FxShow.struck_at(orc, hands)
 	fx.advance(100.15)
 	var mid: Vector3 = show.glow.global_position
@@ -200,6 +200,16 @@ func gather_checks() -> void:
 	var fx: FxPlayer = director.fx
 	feed.receive("MMapper.Combat.Event", cast_event("started", "a tall man"))
 	check(fx.holding(man), "somebody else's cast gathers light too")
+	check(man.has_action("cast_start") and EntityView.anchor_of(man.animator.current_animation) == EntityView.BETWEEN,
+		"the wind-up's clip row names its anchor between the hands: %s" % man.animator.current_animation)
+	var between: Vector3 = (man.hand_point(EntityView.LEFT) + man.hand_point(EntityView.RIGHT)) * 0.5
+	var gathered: FxShow = null
+	for show: FxShow in fx.live_shows():
+		if show.caster == man:
+			gathered = show
+	check(gathered != null and gathered.origin().distance_to(between) < 0.001
+		and man.hand_point(EntityView.LEFT).distance_to(man.hand_point(EntityView.RIGHT)) > 0.01,
+		"and the gather glows there, between the hands, not at either: %s" % between)
 	director.end_ring(man, "fading")
 	check(not fx.holding(man), "and the ring's end lets it go")
 	fx.advance(Time.get_ticks_msec() / 1000.0 + FxShow.LET_GO + 0.05)

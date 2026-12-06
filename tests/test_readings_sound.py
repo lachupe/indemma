@@ -64,8 +64,49 @@ class ReadingsSound(unittest.TestCase):
                 at = sounds[at].get('fallback', '')
             if at:
                 self.assertIn(at, sounds, sid + ': falls back to an id the catalogue lacks')
-            for name in entry.get('files') or [] if sid.startswith(('bed.', 'weather.')) else []:
+            for name in entry.get('files') or [] if sid.startswith(('bed.', 'weather.', 'pt.')) else []:
                 self.assertTrue(name.endswith('.ogg'), sid + ': a bed or weather file is Ogg Vorbis')
+
+    def test_points(self):
+        sound = lambda source, side, loud='faint': ('ambience', 'sound', {'source': source, 'side': side, 'loudness': loud}, 'stated')
+        self.assertEqual(rs.points_of(reading('a', features=[sound('forge', 'south', 'loud')])), [['pt.forge', 'south', 'loud']])
+        self.assertEqual(rs.points_of(reading('b', features=[sound('water', 'north'), ('water', 'current', 'fast', 'stated')])),
+                         [['pt.stream_fast', 'north', 'faint']])
+        self.assertEqual(rs.points_of(reading('c', features=[('water', 'kind', 'river', 'stated'),
+                                                             ('water', 'where', 'beside_east', 'stated')])),
+                         [['pt.stream', 'east', 'faint']])
+        self.assertEqual(rs.points_of(reading('d', features=[sound('bells', 'overhead')])), [['pt.bells', 'above', 'faint']])
+        self.assertEqual(rs.points_of(reading('e', features=[sound('birds', 'everywhere')])), [['pt.birds', 'around', 'faint']])
+        self.assertEqual(rs.points_of(reading('f', summary='Wolves bay in the hills.', features=[sound('howling', 'west')])),
+                         [['pt.wolves', 'west', 'faint']])
+        self.assertEqual(rs.points_of(reading('g', summary='The wind moans.', features=[sound('howling', 'west')])),
+                         [['pt.wind_howl', 'west', 'faint']])
+        self.assertEqual(rs.points_of(reading('h', features=[('place', 'kind', 'smithy', 'stated')])), [['pt.forge', 'around', 'faint']])
+        self.assertEqual(rs.points_of(reading('i', features=[sound('forge', 'east'), ('place', 'kind', 'smithy', 'stated')])),
+                         [['pt.forge', 'east', 'faint']])
+        self.assertEqual(rs.points_of(reading('j', features=[sound('chanting', 'north')])), [])
+
+    def test_drawn_sources_never_in_the_table(self):
+        drawn = ('waterfall', 'drips', 'fire', 'torches')
+        made = reading('k', features=[('ambience', 'sound', {'source': s, 'side': 'north', 'loudness': 'loud'}, 'stated')
+                                      for s in drawn] + [('water', 'feature', 'waterfall', 'stated')])
+        self.assertEqual(rs.points_of(made), [])
+        self.assertEqual(rs.points_of(reading('l', features=[('water', 'kind', 'lava', 'stated')])), [])
+
+    def test_point_entries(self):
+        with open(CATALOGUE, encoding='utf-8') as fh:
+            sounds = json.load(fh)['sounds']
+        for sid, entry in sounds.items():
+            if not sid.startswith('pt.'):
+                continue
+            self.assertIn(entry.get('emitter'), ('nearest', 'calls'), sid)
+            self.assertEqual(entry['emitter'] == 'nearest', bool(entry.get('loop')), sid + ': a loop sits at its nearest source')
+            self.assertEqual(entry.get('bus'), 'ambience', sid)
+            self.assertGreater(entry.get('unit_size', 0), 0, sid)
+            self.assertGreaterEqual(entry.get('max_distance', 0), entry['unit_size'], sid)
+            if entry['emitter'] == 'calls':
+                low, high = entry['interval_s']
+                self.assertTrue(0 < low <= high, sid)
 
 
 if __name__ == '__main__':

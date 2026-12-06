@@ -31,6 +31,7 @@ var ground_loot: GroundLoot
 var examine_popup: ExaminePopup
 var engine := CommandEngine.new()
 var prompt := PromptField.new()
+var tellers: PackedStringArray = []
 ## The Hold of the key binding now running (FEAT.478: a `hold:` binding's command is told its release through it,
 ## HeldKeys.Hold.on_end()); null for anything else (a typed line, a click, a menu entry).
 var holding: HeldKeys.Hold = null
@@ -67,6 +68,7 @@ var _bound_about: Dictionary = {}
 
 func _init(explorer_ports: Contexts) -> void:
 	ports = explorer_ports
+	audio = AudioCommand.new(explorer_ports)
 	engine.send = send_line
 	engine.game_var = game_var
 	engine.var_set = on_var_set
@@ -145,6 +147,10 @@ func _init(explorer_ports: Contexts) -> void:
 		var why: String = input_controller.developer_window(args)
 		if not why.is_empty():
 			engine.said.emit("#dev: " + why, true), "Developer", "Developer")
+	add("tellto", "#tellto [NAME]: the tell field, a box for whom (NAME, or a pick of who told you something) and one for the words", func(args: String, _c: Dictionary) -> void:
+		prompt.ask_whom("tell", "tell $0", args.strip_edges(), tellers), "Text", "Tell")
+	add("reply", "#reply: the tell field, with whom told you something last", func(_a: String, _c: Dictionary) -> void:
+		prompt.ask_whom("tell", "tell $0", tellers[0] if not tellers.is_empty() else "", tellers), "Text", "Reply")
 	add("prompt", "#prompt LABEL: COMMAND: a field labelled LABEL; Enter runs COMMAND with what was typed as $0, $1 ...", ask, "Text", "Prompt")
 	add("send", "#send TEXT: to MUME as it is, no alias or variable", func(args: String, _c: Dictionary) -> void: session_controller.sink.send(args), "Text", "Send")
 	add("card", "#card [WORD]: the card of the clicked thing, or of the figure WORD names", card, "Things", "Card")
@@ -158,7 +164,6 @@ func _init(explorer_ports: Contexts) -> void:
 	add("import", "#import [FILE]: take in the #alias, #bind, #var, #action and #gag lines"
 		+ " of a file (import.txt in the rules folder)", func(args: String, _c: Dictionary) -> void: import_file(args), "Rules", "Import")
 	add("export", "#export [FILE]: write every rule to one file (export.txt in the rules folder)", func(args: String, _c: Dictionary) -> void: export_file(args), "Rules", "Export")
-	# The client's own words that were bare before FEAT.364: a word without `#` only goes to MUME.
 	add("goto", "#goto ID: the view to a room by its MMapper id (mume:N and fp: keys too); in a game, the view only", func(args: String, _c: Dictionary) -> void:
 		ports.ui.console.write_notice(session_controller.navigator.goto_command(args)), "Moving", "Go to")
 	add("createticket", "#createticket TEXT: file a bug or a request for the room viewed, sent to the Indemma project", func(args: String, _c: Dictionary) -> void:
@@ -170,7 +175,6 @@ func _init(explorer_ports: Contexts) -> void:
 	add("scouting", "#scouting [here|ZONE|status|missing|stop]: the zone scouting", func(args: String, _c: Dictionary) -> void:
 		session_controller.scouting(args), "Developer", "Scouting")
 	add("rules", "#rules: open the rules folder", func(_a: String, _c: Dictionary) -> void: open_folder(), "Rules", "Rules folder")
-	# Off the menu since FEAT.386 (ADR 0165), kept as commands.
 	add("loadmap", "#loadmap [FILE]: play on another MMapper XML map (no FILE: pick one); at launch, --map=FILE", func(args: String, _c: Dictionary) -> void:
 		load_map(args), "Developer", "Load map XML")
 	add("savemobs", "#savemobs: write the mob database now (it saves itself a minute after a change and at the session's end)",
@@ -179,6 +183,11 @@ func _init(explorer_ports: Contexts) -> void:
 	add("unslot", "#unslot N: empty cell N of the action bar", func(args: String, _c: Dictionary) -> void: put_slot(args.strip_edges() + " " + EMPTY_SLOT), "Slots", "Empty a cell")
 	add("show", "#show ZONE [TEXT]: TEXT (in an action, the line it matched where none is given) shown in ZONE: log, comms, combat,"
 		+ " group, info (the console's tabs), notice (beside the player frame), banner (over the fight band), status (the status line)", show, "Text", "Show")
+	add("audio", AudioCommand.help_lines(), func(args: String, _c: Dictionary) -> void:
+		var reply: AudioCommand.Reply = audio.run(args)
+		engine.said.emit(reply.text, reply.bad), "Sound", "Audio")
+
+var audio: AudioCommand
 
 ## Where #show puts its line (FEAT.368), made with the HUD's places once they are there.
 var zones := OutputZones.new()
@@ -593,6 +602,14 @@ func ask(args: String, context: Dictionary) -> void:
 	# The label's variables are filled as it opens ("tell $tell:" reads "tell Kili:"); the Command's when it runs.
 	prompt.ask(engine.substitute(args.substr(0, colon + 1).strip_edges(), context, false),
 		CommandEngine.unbrace(args.substr(colon + 1).strip_edges()))
+
+func told_by(named: String) -> void:
+	var index: int = tellers.find(named)
+	if index >= 0:
+		tellers.remove_at(index)
+	tellers.insert(0, named)
+	if tellers.size() > 8:
+		tellers.resize(8)
 
 func close_dialog() -> bool:
 	return DialogStack.close_top(ports.ui.viewport().get_tree())

@@ -64,6 +64,25 @@ func run() -> void:
 	app.main_menu.load_key_layers()
 	app.remote_echo = true
 	var engine: CommandEngine = app.commands.engine
+	var prompt: PromptField = app.commands.prompt
+
+	link.sent.clear()
+	await press("Alt+R")
+	check(prompt.visible and prompt.whom_row.visible and prompt.whom.text == "" and prompt.whom_pick.disabled,
+		"Alt+R before any tell: the tell field with an empty name box and nobody to pick")
+	prompt.field.text = "hello"
+	prompt.submit(prompt.field.text)
+	await settle()
+	check(prompt.visible and link.sent.is_empty(), "with no name nothing is sent and the field stays: %s" % [link.sent])
+	prompt.cancel()
+
+	await press("Alt+T")
+	check(prompt.visible and prompt.caption.text == "tell:" and prompt.whom_row.visible, "Alt+T: tell, a name box and a words box")
+	prompt.whom.text = "Kili"
+	prompt.field.text = "wait for me"
+	prompt.submit(prompt.field.text)
+	await settle()
+	check(link.sent == ["tell Kili wait for me"] and not prompt.visible, "Enter tells them: %s" % [link.sent])
 
 	# A tell comes: its markup through the link, as MMapper sends it.
 	link.package_received.emit("MMapper.Xml.Element", tell("Kili tells you 'meet me at the ford'", "Kili"))
@@ -79,8 +98,10 @@ func run() -> void:
 	# Alt+R: the field labelled with the teller; Enter tells them.
 	link.sent.clear()
 	await press("Alt+R")
-	var prompt: PromptField = app.commands.prompt
-	check(prompt.visible and prompt.caption.text == "tell Ellara:", "Alt+R opens the field labelled with the teller: '%s'" % prompt.caption.text)
+	check(prompt.visible and prompt.whom.text == "Ellara", "Alt+R fills in the last teller: '%s'" % prompt.whom.text)
+	var picks: PopupMenu = prompt.whom_pick.get_popup()
+	check(picks.item_count == 2 and picks.get_item_text(0) == "Ellara" and picks.get_item_text(1) == "Kili",
+		"the pick lists who told you something, newest first, never the keeper: %d" % picks.item_count)
 	prompt.field.text = "yes, at the ford"
 	prompt.submit(prompt.field.text)
 	await settle()
@@ -102,5 +123,5 @@ func run() -> void:
 	app.queue_free()
 	await settle(2)
 	if not failed:
-		print("PASS: a tell received sets $tell from MUME's markup or Comm.Channel.Text (not a keeper's quote, not the player's own); Alt+R opens 'tell <name>:' and tells them, as `te` does; G opens 'gtell:'")
+		print("PASS: a tell received sets $tell from MUME's markup or Comm.Channel.Text (not a keeper's quote, not the player's own); Alt+R opens the tell field with the last teller and a pick of the others, and tells them, as `te` does; Alt+T has a name box and a words box; G opens 'gtell:'")
 	end_test(1 if failed else 0)

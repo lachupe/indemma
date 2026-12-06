@@ -141,6 +141,24 @@ class Packer(unittest.TestCase):
         files = export()
         self.assertEqual(release.missing(files, packer.sources(files)), ["assets/props/gone.png", "assets/props/kit.gltf"])
 
+    def test_a_store_file_no_release_ships_is_not_asked_of_the_export(self):
+        held = {"data/world/height.bin", "tools/world_fixture.json"}
+        self.assertEqual(packer.shipped(held, RULES), {"data/world/height.bin"})
+
+    def test_flat_names_with_other_bytes_are_named(self):
+        entries = [{"file": "packs/x.pck", "sha256": "1"}, {"file": "x.pck", "sha256": "2"},
+                   {"file": "y.pck", "sha256": "3"}, {"file": "packs/y.pck", "sha256": "3"}]
+        self.assertEqual(packer.flat_clashes(entries), ["x.pck"])
+
+    def test_engines_are_given_per_platform_in_order(self):
+        engines = packer.engines_by_platform(["linux.x86_64=indemma.x86_64", "windows.x86_64=indemma.exe",
+                                              "linux.x86_64=libband_body.so", "windows.x86_64=band_body.dll"])
+        self.assertEqual(engines, {"linux.x86_64": ["indemma.x86_64", "libband_body.so"],
+                                   "windows.x86_64": ["indemma.exe", "band_body.dll"]})
+        self.assertEqual(packer.engine_name("linux.x86_64"), "engine-linux.x86_64")
+        with self.assertRaises(SystemExit):
+            packer.engines_by_platform(["indemma.x86_64"])
+
     def test_closed_sources_are_counted_per_pack(self):
         files = export()
         grouped, _, _ = packer.assign(files, RULES)
@@ -170,11 +188,13 @@ class Packer(unittest.TestCase):
             for name, data in (("indemma.x86_64", b"exe"), ("libmumecore_godot.so", b"library")):
                 with open(os.path.join(tmp, name), "wb") as handle:
                     handle.write(data)
-            entry = packer.engine_entry(tmp, ["indemma.x86_64", "libmumecore_godot.so"], "2026.12.01", {}, 1, "4.7.2")
+            entry = packer.engine_entry(tmp, ["indemma.x86_64", "libmumecore_godot.so"], "2026.12.01", {}, 1, "4.7.2",
+                                         "linux.x86_64")
             self.assertEqual([p["file"] for p in entry["parts"]], ["indemma.x86_64", "libmumecore_godot.so"])
             self.assertEqual(entry["parts"][1]["bytes"], 7)
             self.assertEqual(entry["parts"][1]["sha256"], packer.sha256_of(os.path.join(tmp, "libmumecore_godot.so")))
             self.assertEqual((entry["file"], entry["sha256"]), ("indemma.x86_64", entry["parts"][0]["sha256"]))
+            self.assertEqual(entry["name"], "engine-linux.x86_64")
 
     def test_the_launcher_keeps_its_version_while_its_files_are_the_same(self):
         with tempfile.TemporaryDirectory() as tmp:

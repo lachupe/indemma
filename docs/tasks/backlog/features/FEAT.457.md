@@ -70,3 +70,7 @@ Open for the user: how a single rule is written switched off (tt++ has no flag);
 `Alt+Left` as the written arrow name. Next: the GDExtension binding and the powwow -> tt++ converter (with .bak).
 Answered 2026-12-02 (the user: "questions 1 and 2 - agree"): a single rule off is `#nop {off} #action {...}`, a powwow
 label becomes a `#class` (closed = off); arrows written `Alt+ArrowLeft`. ADR 0214 items 8-9.
+
+### 2026-12-06 (Fable client review)
+
+- Fable's client review (<storage>/ui/client-review-fable.md, 5.2 items 1 and 8, 5.4 step 1): slice 3 is step 1 of the client-language plan, first; no new verb is built before it (`#audio` was the last in the old engine; its brace splitter `CommandEngine.arguments` goes in this slice). The owner of the track is now Spells and skills (the Coordinator's routing). The clashes `#list` and `#button` are settled here by `TtLanguage.check_verb` run over the whole registry (rename ours, keep tt++'s meaning free). Steps 2-8 follow as FEAT.545, FEAT.546, FEAT.547, FEAT.548, FIX.961, FEAT.549 (FEAT.541 is step 3).

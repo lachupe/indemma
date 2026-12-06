@@ -20,6 +20,7 @@ signal log_in_pressed
 signal offline_pressed
 signal try_again_pressed
 signal cancel_pressed
+signal exit_pressed
 ## The link chosen in the picker (FEAT.415): "websocket" (a separate MMapper) or "embedded" (the built-in core).
 signal link_chosen(kind: String)
 
@@ -41,6 +42,7 @@ var log_in_button := Button.new()
 var offline_button := Button.new()
 var try_again_button := Button.new()
 var cancel_button := Button.new()
+var exit_button := Button.new()
 ## Which MMapper to play through (FEAT.415): a separate patched MMapper, or the core built into the game.
 var link_picker := OptionButton.new()
 ## Why the built-in core cannot be chosen here; hidden where it can.
@@ -116,7 +118,9 @@ func _init() -> void:
 	offline_button.focus_mode = Control.FOCUS_ALL
 	HudStyle.window_button(cancel_button, "Cancel", &"", func() -> void: cancel_pressed.emit())
 	cancel_button.visible = false
-	choices = HudStyle.window_foot([cancel_button] as Array[Button])
+	HudStyle.window_button(exit_button, "Exit", &"", func() -> void: exit_pressed.emit())
+	exit_button.name = "Exit"
+	choices = HudStyle.window_foot([exit_button, cancel_button] as Array[Button])
 	column.add_child(choices)
 
 ## A choice's head: its outcome in a dim line at the left, its button at the right.
@@ -190,6 +194,7 @@ func refresh() -> void:
 	offline_button.visible = choosing
 	offline_choice.visible = choosing
 	cancel_button.visible = not choosing
+	exit_button.visible = choosing
 	link_picker.disabled = not choosing
 	if not choosing:
 		try_again_button.visible = false
