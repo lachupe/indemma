@@ -1123,7 +1123,7 @@ def loose_edges(f, parts, cut=(), names=HOLLOW, folds=True):
 def declared(f, px, py, cut=()):
     """Whether plan points lie on a declared opening of the storey, within DECLARED_NEAR: a side a way crosses into a built room
     (fields.openings()) and the jambs along it (fields.closing_rows()), a void's column (rooms.Place.open_over()), a built room of the storey
-    or over it (in_built(), under_built_above()), a box of `cut`, a window's border (a hidden way's patch, cropped there)."""
+    or over it (in_built(), under_built_above()), a box of `cut` or an open room a mouth opens into (in_open()), a window's border (a hidden way's patch, cropped there)."""
     out = np.zeros(np.shape(px), bool)
     lines = list(getattr(f, "openings", []))
     lines += [side for _step, side, _built, _ways in fields.closing_rows(f.place, f.storey)]
@@ -1131,7 +1131,9 @@ def declared(f, px, py, cut=()):
         out |= f.near_lines(px, py, lines) < DECLARED_NEAR
     from bake.cave_shell import ways
     wide = ways.OPENING_WOBBLE + 3.0 * GRID - DECLARED_NEAR
-    rects = list(f.place.open_over(f.storey)) + [(x0 - wide, y0 - wide, x1 + wide, y1 + wide) for x0, y0, x1, y1 in cut]
+    opened = list(cut) + [(o.centre[0] - o.half[0], o.centre[1] - o.half[1], o.centre[0] + o.half[0], o.centre[1] + o.half[1])
+                          for _r, _d, o in getattr(f, "mouths", [])]
+    rects = list(f.place.open_over(f.storey)) + [(x0 - wide, y0 - wide, x1 + wide, y1 + wide) for x0, y0, x1, y1 in opened]
     rects += [(o.centre[0] - o.half[0], o.centre[1] - o.half[1], o.centre[0] + o.half[0], o.centre[1] + o.half[1]) for o in f.place.rooms.values()
               if o.storey >= f.storey and not o.shell and o not in f.place.voids]
     for x0, y0, x1, y1 in rects:
