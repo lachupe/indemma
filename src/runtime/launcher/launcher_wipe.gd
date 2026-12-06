@@ -8,6 +8,7 @@ var install_root: String = ""
 var user_folder: String = ""
 var old_folder: String = ""
 var with_game: bool = false
+var held: PackedStringArray = PackedStringArray()
 
 
 static func for_release(install: String, game_too: bool) -> LauncherWipe:
@@ -20,6 +21,17 @@ func _init(install: String, user: String, game_too: bool = false) -> void:
 	var old: String = UserDataMigration.old_folder(user_folder)
 	old_folder = old.simplify_path() if not old.is_empty() else ""
 	with_game = game_too
+	held = own_open_files()
+
+
+static func own_open_files() -> PackedStringArray:
+	var out := PackedStringArray()
+	var logging: bool = ProjectSettings.get_setting("debug/file_logging/enable_file_logging", false)
+	if logging:
+		var log_path: String = ProjectSettings.get_setting("debug/file_logging/log_path", "")
+		if not log_path.is_empty():
+			out.append(ProjectSettings.globalize_path(log_path).simplify_path())
+	return out
 
 
 func refusal() -> String:
@@ -36,9 +48,9 @@ func targets() -> PackedStringArray:
 	var out := PackedStringArray()
 	for name: String in _entries(user_folder):
 		if name != USER_PACKS or with_game:
-			out.append(user_folder.path_join(name))
+			_collect(user_folder.path_join(name), out)
 	if not old_folder.is_empty() and _safe_root(old_folder) and _there(old_folder):
-		out.append(old_folder)
+		_collect(old_folder, out)
 	var settings: String = install_root.path_join(LauncherRun.SETTINGS)
 	if _there(settings):
 		out.append(settings)
@@ -53,6 +65,9 @@ func kept() -> PackedStringArray:
 		out.append("the downloaded game in %s" % install_root)
 		if _there(user_folder.path_join(USER_PACKS)):
 			out.append(user_folder.path_join(USER_PACKS))
+	for path: String in held:
+		if path.begins_with(user_folder.trim_suffix("/") + "/"):
+			out.append("the launcher's own open file %s" % path)
 	out.append("the launcher's program and launcher.cfg in %s" % install_root)
 	return out
 
@@ -66,6 +81,26 @@ func wipe() -> PackedStringArray:
 	for path: String in targets():
 		_remove(path, failed)
 	return failed
+
+
+func _collect(path: String, out: PackedStringArray) -> void:
+	var simple: String = path.simplify_path()
+	if simple in held:
+		return
+	if _holds_open(simple) and DirAccess.dir_exists_absolute(simple) and not _dangling_link(simple):
+		var parent: DirAccess = DirAccess.open(simple.get_base_dir())
+		if parent == null or not parent.is_link(simple):
+			for name: String in _entries(simple):
+				_collect(simple.path_join(name), out)
+			return
+	out.append(path)
+
+
+func _holds_open(folder: String) -> bool:
+	for path: String in held:
+		if path.begins_with(folder.trim_suffix("/") + "/"):
+			return true
+	return false
 
 
 func _game_targets() -> PackedStringArray:
