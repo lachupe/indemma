@@ -157,7 +157,7 @@ crack 5); the two legs again: 15 (9 and 6). Every one of them is in a RISE line.
 | Leg | Frame | mesh | surface | Not held among the kinds entering | Cause |
 |---|---|---|---|---|---|
 | Bree's last bridge | 2913 | 0 | 1 | none | a held kind still asked for (to find) |
-| Bree's last bridge | 2916 | 4 | 1 | LandBake's land shader (`code:` on format 9) | mesh: a global render feature met late (design item F); surface: the land |
+| Bree's last bridge | 2916 | 4 | 1 | LandBake's land shader (`code:` on format 9) | mesh: not a global feature (design item F does not apply): the MESH counter counts a mesh resource loaded with its own materials; the rerun (12-06 11:29, cage, frame 6316, mesh 4) names the kit models first loaded in the three frames before: wall.glb, Crops_Wheat_Patch.glb, rock_tallE.glb, Thicket_Forest_Edge_Dense.glb (and grass_large.glb, Rustic_Bush_D.glb made from loaded scenes); their kinds count as held (the line's unheld lists only the land's code shader), so the held kind does not cover what the engine compiles for a mesh loaded with its own materials (Fable's cause 3, to find); surface: the land |
 | Bree's last bridge | 2923 | 0 | 2 | the land shader | the land (PERF.38) |
 | Bree's last bridge | 2946 | 0 | 1 | the land shader | the land (PERF.38) |
 | Mirkwood's crack | 3583 | 0 | 1 | the land shader; the cobweb silk (standard, format 7) | census (room source) or the land |
