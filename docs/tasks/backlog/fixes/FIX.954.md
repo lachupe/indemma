@@ -1,0 +1,45 @@
+---
+id: "FIX.954"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "Blue Mountains"
+---
+
+# FIX.954 — Straight edges at cave ways and walls: 119854 square slope plate with loose cubes, 113650 upright board by a straight hole, 99388 rectangular window in the rock
+## Goal and scope
+
+Seen in the development pictures of wide16bake (storage `verify/new-1205c`, FIX.926/924 and FIX.942 sheets) while judging those tickets on the whole room, 2026-12-06. The Coordinator: "Fix the cause in the shell so no cut can be straight." Nothing in a cave stands on a straight line (the user's rule: no straight lines in nature).
+
+What the pictures show, and what draws each (read from the records of bc898b161 and the code):
+
+1. 119854 Very Steep Passage, way down (way `slope`, placed_by shell, shell_cut): a flat square dark plate on the cave floor with cube stones on and round it. The shell cuts and lines a round opening (bake/cave_shell/ways.py opening_field(), lining()); the game then lays the slope's own piece over it, the scree ramp stretched to the 2.4 x 3.4 footprint or the bare wedge (src/runtime/rooms/room_ways_builder.gd, "slope"), and WayMouth's rim stones (src/runtime/rooms/way_mouth.gd opening()). Two drawers of one opening: the shell's round hole and a square piece over it.
+2. 113650 Hidden Storage Cavern, way down (way `hole`, way_door true, placed_by shell, shell_cut): an upright plain board (the way's door leaf) beside a hole with a straight edge. Same two drawers, plus a leaf hung on a hole whose words are a stream's crack.
+3. 99388 Thorny Cavern (orbit 180): a rectangular window in the rock wall showing the water room south of it. 99390 (SHALLOW) is a built room of the storey; the shell's field is cut by every built room's own rectangle (bake/cave_shell/field.py cut_into(): `max(d, -rounded_rect(..., 0.01))`, and mesh.off_built()), so the rock ends on that rectangle's straight sides.
+
+Fact and owner: way.mouth (src/runtime/rooms/way_mouth.gd) for 1 and 2; shell.way_clear / the shell's field (bake/cave_shell/field.py) for 3. Check both with `tools/facts.py who` before the change.
+
+## Acceptance
+
+- A way's opening in a cave the shell cut has one drawer: no square piece, plate or straight edge lies over the shell's round opening.
+- Where the shell rock meets a built room, the rock's edge follows a natural line, not the built room's rectangle.
+- The whole room is judged in a picture of each of the three rooms.
+
+## Validation
+
+Python tests of bake/cave_shell; quick_gate; a whole-map shell dry run with tools/cave_shell_census.py against main.
+
+## Decisions and evidence
+
+The three are not one cause; 1 and 2 are the game's way pieces over a shell opening, 3 is the shell's field against built rooms.
+
+## Handoff / resume
+
+Updated: 2026-12-06
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: the scope with the Coordinator (three causes), then 3 in the shell first.
+Blockers / unverified: whether 113650's door leaf is right by the map's door flag.
