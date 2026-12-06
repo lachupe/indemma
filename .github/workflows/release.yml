@@ -362,7 +362,7 @@ jobs:
           path: |
             ${{ runner.temp }}/import.log
             ${{ runner.temp }}/export*.log
-            ${{ runner.temp }}/check/*.log
+            ${{ runner.temp }}/check/*.log*
             ${{ runner.temp }}/check/*.json
             ${{ runner.temp }}/check/r1/export*.log
           retention-days: 14
@@ -455,7 +455,7 @@ jobs:
           path: |
             ${{ runner.temp }}/import.log
             ${{ runner.temp }}/export.log
-            ${{ runner.temp }}/app-*.log
+            ${{ runner.temp }}/app-*.log*
           retention-days: 14
           if-no-files-found: ignore
 
