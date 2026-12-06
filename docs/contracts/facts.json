@@ -5116,6 +5116,24 @@
    "state": "settled"
   },
   {
+   "id": "figure.skin_ties",
+   "sees": "which bone moves a figure's face and beard: on every body the library animates that has a Head bone, the skin in front of the neck above the neck joint (face, mouth, chin, the beard's root) is the head's own, fading to the body's own weights at the shoulders' line, so the mouth and the beard turn with the face (FIX.917)",
+   "stage": "game runtime",
+   "owner": "src/runtime/bodies/head_ties.gd:tie",
+   "record": "",
+   "readers": [
+    "src/runtime/bodies/retargeted_body.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/head_ties_smoke.gd"
+   ],
+   "drawn_check": "tests/head_ties_smoke.gd (every installed body the library animates: every vertex held by the head at least as much as its reach; in the cast clips the face's skin stays where the head carries it, within 0.002 of the body's height)",
+   "ticket": "FIX.917",
+   "state": "open"
+  },
+  {
    "id": "sound.mix",
    "sees": "how loud each kind of sound is heard and whether it is heard at all: the master volume and mute, music on or off and its volume, ambience on or off and its volume, effects and notifications; silent in an agent's or a test's game run",
    "stage": "game runtime",
