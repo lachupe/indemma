@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake reshaping"
 ---
 
 # PERF.37 — Land rings as hollow squares: no coarser ring rasterised and discarded under the finer one (Terrain3D's ring meshes)
@@ -37,6 +37,9 @@ PERF.1 tour before and after on the ThinkPad and arch; a smoke over every snap o
 vertices, no T-junction); quick gate.
 
 ## Decisions and evidence
+
+Assigned 2026-12-06 to Bake reshaping, with a Fable advisory review before implementation and after. The user, 2026-12-06 (verbatim): "I want the following tickets to be tackled: perf 14, perf 11, perf 3, perf 10, perf 2, and in the end perf 50 / release train should take: perf 18 perf 24 / bake reshaping takes: perf 15, perf 38 and perf 37 / Do a fable advisory review before implementation and after"
+
 
 [Terrain3D study](../../../reviews/terrain3d-study-2026-11-27.md), item 2. Rings 1-7 cost ~3 ms at play zoom
 ([performance](../../../current/performance.md#the-lands-cost)); the gain is likelier zoomed out (FEAT.198).

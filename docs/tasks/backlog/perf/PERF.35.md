@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Blue Mountains"
 ---
 
 # PERF.35 — install and wire the 2026-11-21 model set (trees, greenery, rocks, fences, gates, barriers; full and light), retire the outdated models
@@ -103,6 +103,9 @@ tools/quick_gate.sh, tools/handover_check.sh; the tour before and after; a previ
 solo work on arch allows (the user, 2026-11-21: do not disturb the solo warrior building).
 
 ## Decisions and evidence
+
+Assigned 2026-12-06 to Blue Mountains, a Fable review first. The user, 2026-12-06 (verbatim), on PERF.26, 27, 28, 29, 9, 30, 31, 32, 35, 6 and 7: "All this to blue mountains, do a fable review first"
+
 
 PERF.34 ("The models first", "The light versions: a low-poly picture of their own", "Two levels", "Light set
 results"). Renders of every take: storage/perf/models-2026-11-21/ on the laptop (three views each; batch2-5,
