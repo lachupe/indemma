@@ -190,10 +190,7 @@ class RealGraph(unittest.TestCase):
         "transform_edges.py": "the edge step's Python half (FEAT.516): a Godot step for stale.py, keyed by file in manifest.GODOT_CODE['edges']",
         "edge_pieces.py": "the edge table's layout in the store (FEAT.516): keyed by file in manifest.GODOT_CODE['edges']",
         "transform_edge_land.py": "the edges on the land (FEAT.517), between the land stages: keyed by file in manifest.GODOT_CODE['edge_land']",
-        # FEAT.517: the store's wrapper around the steps (release.sh BAKE_STORE_WRAP=1): it exports each file's own bytes back, shapes none
-        "bake_store_driver.py": "the store's wrapper (FEAT.517): splits each step's files into pieces and writes the same bytes back",
-        "file_pieces.py": "the wrapper's table over piece_formats.py (FEAT.517), shapes no byte",
-        "piece_formats.py": "split/join of every bake output (FEAT.517 Wave 0): join(split(f)) == f, shapes no byte",
+        "bake_store_driver.py": "the bake's ingest and change log in the store, and the two-bake compare: shapes no byte",
     }
 
     @classmethod

@@ -65,7 +65,9 @@ from PIL import Image, ImageDraw, ImageFilter  # noqa: E402
 
 Image.MAX_IMAGE_PIXELS = None
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [p for p in (os.path.dirname(HERE), HERE) if p not in sys.path]  # the project (the package bake), then tools/
+sys.path[:0] = [p for p in (os.path.dirname(HERE), HERE) if p not in sys.path]
+from bake import reads  # noqa: E402
+PROCESS_READS = reads.start() if __name__ == "__main__" else None
 from bake import house_solve, map_seed, paths as store_paths, surface_resume  # noqa: E402
 from bake.common import (COMPASS, env, ENCLOSED, ENCLOSED_TERRAIN, OUTDOOR, PROJECT, WATERY, f16_at_least, f16_at_most,  # noqa: E402,F401
                          log, sha1_of, sha256_of, write_deflated)
@@ -139,6 +141,7 @@ class BakeContext:
     story_shifts: Optional[dict] = None           # --story-shifts: the floor shifts of the pass before
     planes_dump: Optional[str] = None             # the surface's inputs the planes stage reads
     started: float = dataclasses.field(default_factory=time.time)
+    reads: Any = None
     stage_marks: list = dataclasses.field(default_factory=lambda: [("start", stage_clocks.note_mark("start") or time.monotonic())])     # (with its CPU, for the cores)
     # read: the recipe and Arda's paths, the map's rooms, the local spaces and where the rooms stand
     recipe: Any = None
@@ -374,6 +377,7 @@ def bake(argv, made):
             args.surface_dump = os.path.join(made[-1], "surface_inputs.pkl")
         planes_dump = args.surface_dump
     ctx = BakeContext(args, story_shifts, planes_dump)
+    ctx.reads = PROCESS_READS
     run = snapshots.Run.new(sys.argv[1:] if argv is None else argv, args.snapshot_label,
                             inputs=manifest.input_sums(manifest_arguments(args))) if args.snapshots else None
     return run_stages(ctx, STAGES, run)
@@ -473,6 +477,7 @@ def bake_from(args, argv, made):
         if moved:
             log("  warning (--force): the snapshot was made from other inputs: %s" % ", ".join(moved))
     ctx = snapshots.load_ctx(BakeContext, args, folder)
+    ctx.reads = PROCESS_READS
     ctx.planes_dump = None
     if args.planes_faces != "off" or args.surface != "off":
         if not args.surface_dump:
@@ -561,6 +566,43 @@ def fit_stage(ctx):
     ctx.arda, ctx.fit_report, ctx.box, ctx.grid = arda, fit_report, box, grid
 
 
+WINDOW_BY_ARDA = ("arda", "fit_report", "box", "grid")
+NOT_INPUTS = ("started", "stage_marks", "planes_dump", "reads", "rooms")
+
+
+def _handed(value):
+    return isinstance(value, str) and (os.sep in value or os.path.exists(value))
+
+
+def handed_paths(ctx):
+    """{path: name} of the files and folders the bake was handed (its arguments, Arda's paths): a window's reads name them so."""
+    out = {getattr(ctx, name): "ctx:" + name for name in ("dem_path", "gis_root") if _handed(getattr(ctx, name))}
+    out.update((value, "arg:" + name) for name, value in sorted(vars(ctx.args).items()) if _handed(value))
+    return {os.path.abspath(p): n for p, n in out.items()}
+
+
+def window_leave(args):
+    """The files whose content a window is handed as keyed values only, per room: the map and the landform objects."""
+    return [args.map] + [os.path.join(args.out, name) for name in (landform_field.GROUPS, landform_field.ROOMS)]
+
+
+def window_shared(ctx):
+    """What every window of the solve is handed whole: every field the stages before it set (Arda's by its key, the rooms per room in
+    window_keys(), the paths by what is read through them), the arguments' values and the code key."""
+    out = {"code": manifest.code_key(*manifest.CODE["world"], stop=manifest.CODE_STOP["world"])}
+    for field in dataclasses.fields(ctx):
+        name, value = field.name, getattr(ctx, field.name)
+        if name in NOT_INPUTS or value is None:
+            continue
+        if name in WINDOW_BY_ARDA:
+            out[name] = ctx.arda["key"]
+        elif name == "args":
+            out[name] = {k: (None if _handed(v) else v) for k, v in sorted(vars(value).items())}
+        else:
+            out[name] = None if _handed(value) else value
+    return out
+
+
 def solve_stage(ctx, region=None):
     """The rooms' heights: the main body, the knowledge layer, the readings, the story's solve, and laid() and blended(), which
     lay them on the land. Every room of the main body takes its heights from its block's window (bake/solve_regions.py: the same
@@ -603,18 +645,12 @@ def solve_stage(ctx, region=None):
         keys = store = None
         if getattr(args, "tile_pieces", None):
             from bake.store import Store, store_path
-            files = [args.statements, args.readings or os.path.join(PROJECT, "data", "world", "reading_facts.json"), args.pandora_areas,
-                     args.pandora_match, args.facts, args.facts_hand, args.relief, args.settle, args.map,
-                     os.path.join(hand_layers.OVERLAYS, "sides_hand.json"), os.path.join(PROJECT, "data", "props", "imported_pieces.json")]
-            shared = {"code": manifest.code_key(*manifest.CODE["world"], stop=manifest.CODE_STOP["world"]), "recipe": recipe, "args": {name: getattr(args, name, None) for name in ("areas", "set", "readings_set", "no_story")},
-                      "files": {str(f): (manifest._file_sha(f) if f and os.path.isfile(f) else None) for f in files},
-                      "spaces": spaces, "spaces_source": spaces_source, "paths": paths, "arda": arda.get("key"),
-                      "moved": moved, "shaped": shaped, "story_shifts": story_shifts}
-            shared["files"][str(args.map)] = None
-            shared["files"] = {os.path.basename(str(f)) + "#%d" % n: v for n, (f, v) in enumerate(shared["files"].items())}
-            keys = solve_regions.window_keys(solve_regions.blocks(rooms, body), rooms, body, landform_field.load(args.out), shared)
+            keys = solve_regions.window_keys(solve_regions.blocks(rooms, body), rooms, body, landform_field.load(args.out), window_shared(ctx))
             store = Store(store_path())
-        regions = solve_regions.Regions(solve_stage, ctx, rooms, body, keys=keys, store=store)
+        regions = solve_regions.Regions(solve_stage, ctx, rooms, body, keys=keys, store=store, before=ctx.reads, leave=window_leave(args),
+                                        names=handed_paths(ctx))
+        if ctx.reads is not None:
+            reads.stop(ctx.reads)
     clock.lap("main_body")
     if spaces is None:
         sys.exit("cannot read the spaces of %s (--spaces FILE)" % args.spaces)
