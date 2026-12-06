@@ -35,11 +35,15 @@ Python tests of bake/cave_shell; quick_gate; a whole-map shell dry run with tool
 
 The three are not one cause; 1 and 2 are the game's way pieces over a shell opening, 3 is the shell's field against built rooms.
 
+Facts (tools/facts.py who, 2026-12-06): way.mouth is owned by src/runtime/rooms/way_mouth.gd:opening, and room_ways_builder.gd reads it, so 1 and 2 change in its owner: one drawer per way end. The shell's clip by built rooms has no row yet; a new row goes in with the change.
+99388's frame (space:thorny-cavern, edge table of bc898b161) has two rooms: 99388 CAVERN under rock, and 99390 SHALLOW, sky `open`, a lake. rooms.built_on() takes every non-shell room of the storey as built, so an open natural room is clipped as if it were a building's walls. That is the root of 3: "built" has to mean kit-built, and an open natural room beside the rock needs a natural mouth.
+The Coordinator, 2026-12-06: take all three; branch from main after nb1206b (the new bake) lands.
+
 ## Handoff / resume
 
 Updated: 2026-12-06
 Commit: none
 Implemented: nothing yet
 Validation: none
-Next action: the scope with the Coordinator (three causes), then 3 in the shell first.
+Next action: after nb1206b lands, a fresh branch from main; 3 first (what built_on() takes as built), then the one drawer of a way end.
 Blockers / unverified: whether 113650's door leaf is right by the map's door flag.
