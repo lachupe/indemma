@@ -65,6 +65,7 @@ func run() -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_string(JSON.stringify(baked))
 	file.close()
+	var twin: String = write_twin(path)
 	story = HeightStory.read(path)
 	sources.story = story
 	check(story.loaded, "the file is read")
@@ -96,6 +97,7 @@ func run() -> void:
 	check("== Height ==" in RoomDossier.to_text(yard, true) and not "== Height ==" in RoomDossier.to_text(yard, false), "the Height section is a developer's section")
 
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(twin))
 	check_side_tables()
 	end_test(1 if failed else 0)
 

@@ -19,7 +19,7 @@
 #                 output is the shipped data/world, linked). Only side rules changed: sides; the edge step's code: edges,sides;
 #                 a Godot-only change (the probe is a release.sh matter): edges,sides; any input (a hand layer, layout_hand): land.
 #   --rooms       refused (FEAT.516, ADR 0257): the edge step is the whole map, on the piece store; its rooms mode is gone. Every
-#                 step is map-wide (the land limits itself to the touched tiles for a height edit). Name a capture's rooms in --then.
+#                 step is map-wide (under the store, BAKE_STORE_WRAP, the tiled steps compute only the parts whose inputs changed). Name a capture's rooms in --then.
 #   --area=NAME   the rooms of an MMapper area (<area> of the map, case ignored, "the " optional): the capture's rooms.
 #   --then=SPEC   after the bake, ONE look: a smoke (NAME or NAME_smoke, tests/NAME.gd) on the output, or an off-screen capture
 #                 `capture[:ROOM,ROOM[:DIR]]` (tools/render_capture_set.sh; rooms default to the first four of --area, DIR
@@ -139,7 +139,7 @@ for name in "${want[@]}"; do
 done
 (( land )) && edges=0 sides=0 play=0     # the whole trial bake includes them
 
-[[ -f "$map" ]] || { echo "preview_bake.sh: no map at $map (--map=)" >&2; exit 2; }
+[[ -f "$map/map.txt" ]] || { echo "preview_bake.sh: no map at $map (--map=)" >&2; exit 2; }
 
 if [[ -n "$area" ]]; then
   # the area's rooms (bake/mapxml.py, the one reader of the map)
@@ -175,6 +175,7 @@ esac
 logs="$out/logs"
 cmd_land=(bake/release.sh --run "--out=$out" "--map=$map" --no-verify)
 cmd_edges=(tools/edges_bake.sh "--map=$map" "--out=$out/edges.json.gz")
+cmd_edge_land=(python3 -m bake.transform_edge_land "--map=$map" "--land=$root/data/world" "--out=$out/edges.json.gz")
 # the shipped land's coarse-body marks onto the edge step's table (the land is not baked again: its bodies stand as shipped)
 cmd_edge_marks=(python3 -m bake.coarse_bodies carry "$root/data/world/edges.json.gz" "$out/edges.json.gz" "$out/edges.json.gz")
 cmd_compose=(python3 -m bake.side_compose --map "$map" --edges "$out/edges.json.gz" --heights "$out/heights.json" --out "$out/sides.json")
@@ -200,7 +201,7 @@ else echo "preview_bake: bake: ${plan:-nothing} ($reason)"; fi
 if (( dry )); then
   echo "preview_bake: dry run, planned commands (nothing is written):"
   if (( land )); then plain "${cmd_land[@]}"; fi
-  if (( edges )); then plain "${cmd_edges[@]}"; plain "${cmd_edge_marks[@]}"; fi
+  if (( edges )); then plain "${cmd_edges[@]}"; plain "${cmd_edge_land[@]}"; plain "${cmd_edge_marks[@]}"; fi
   if (( sides )); then plain "${cmd_compose[@]}"; plain "${cmd_pieces[@]}"; fi
   [[ -n "$smoke_name" ]] && show "${cmd_smoke[@]}"
   [[ -n "$capture" ]] && { printf '    CAPTURE_VIEWS=%q MUME_WORLD_FINE=%q' "${CAPTURE_VIEWS:-play,wide}" "$out"; printf ' %q' "${cmd_capture[@]}"; echo; }
@@ -310,7 +311,7 @@ if (( land || edges || sides || play )); then
     link_world
   else
     link_world
-    if (( edges )); then unlink_output edges.json.gz; run_step edges "${cmd_edges[@]}"; run_step edge_marks "${cmd_edge_marks[@]}"; fi
+    if (( edges )); then unlink_output edges.json.gz; run_step edges "${cmd_edges[@]}"; run_step edge_land "${cmd_edge_land[@]}"; run_step edge_marks "${cmd_edge_marks[@]}"; fi
     if (( sides )); then
       [[ -f "$out/edges.json.gz" && ! -L "$out/edges.json.gz" ]] || echo "preview_bake: sides on the shipped edge table (no edge step in this output)"
       unlink_output sides.json side_pieces.bin side_ways.json.gz frame_land.bin
@@ -335,6 +336,10 @@ elif [[ -n "$plan" || ( $only_verify == 0 && $nobake == 0 ) ]]; then
 else
   link_world
 fi
+
+# The binary twins the client reads (FEAT.519): a step that wrote a JSON file here without its twin (play_zones.json, the edge marks),
+# or a linked twin older than the JSON a step wrote, gets one from bake/godot_variant.py, the twins' one writer.
+python3 -m bake.godot_variant missing "$out" > /dev/null || fail "the binary twins of $out (python3 -m bake.godot_variant missing)"
 
 # --- one look --------------------------------------------------------------------------------------------------------------
 verdict="baked"

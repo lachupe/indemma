@@ -314,32 +314,29 @@ class Stores(unittest.TestCase):
             self.assertEqual(store_paths.store(name), os.path.join(beside, "keep", name))
         self.assertIn(store_paths.downloads(), (os.path.join(beside, "manual_downloads"),
                                                 os.path.join(beside, "manual-downloads")))
-        # As map.conf finds the map: the store's current map (S1), else adra.xml beside; map_path() the same.
         env = {k: v for k, v in os.environ.items() if k not in ("MUME_MAP", "MUME_STORE_REPO")}
         conf = subprocess.run(["bash", "-c", "source ./map.conf && echo \"$MUME_MAP\""], cwd=ROOT,
                               capture_output=True, text=True, env=env)
         with mock.patch.dict(os.environ, env, clear=True):
             self.assertEqual(conf.stdout.strip(), store_paths.map_path())
-        self.assertIn(os.path.dirname(conf.stdout.strip()), (beside, os.path.join(store_paths.store_repo(), "maps")))
+        self.assertEqual(conf.stdout.strip(), store_paths.seed_dir())
 
-    def test_map_conf_reads_the_stores_current_map(self):
+    def test_map_conf_reads_the_seed_whatever_the_store_holds(self):
         with tempfile.TemporaryDirectory() as tmp:
             maps = os.path.join(tmp, "maps"); os.makedirs(maps)
             env = {**{k: v for k, v in os.environ.items() if k != "MUME_MAP"}, "MUME_STORE_REPO": tmp}
             def conf():
                 return subprocess.run(["bash", "-c", "source ./map.conf && echo \"$MUME_MAP\""], cwd=ROOT,
                                       capture_output=True, text=True, env=env).stdout.strip()
-            beside = store_paths.beside_checkout()
-            self.assertEqual(conf(), os.path.join(beside, "adra.xml"), "no current.txt: adra.xml beside")
+            self.assertEqual(conf(), os.path.join(ROOT, "data", "map"))
             with open(os.path.join(maps, "current.txt"), "w") as f: f.write("adra-2026-10-21-12345678.xml\n")
-            self.assertEqual(conf(), os.path.join(beside, "adra.xml"), "current.txt names a file not there")
             open(os.path.join(maps, "adra-2026-10-21-12345678.xml"), "w").close()
-            self.assertEqual(conf(), os.path.join(maps, "adra-2026-10-21-12345678.xml"))
+            self.assertEqual(conf(), os.path.join(ROOT, "data", "map"), "an export in the store is imported, never read")
             with mock.patch.dict(os.environ, env, clear=True):
                 self.assertEqual(store_paths.map_path(), conf())
                 self.assertEqual(store_paths.pandora(), os.path.join(tmp, "maps", store_paths.PANDORA_FILE))
-            env["MUME_MAP"] = "/elsewhere/x.xml"
-            self.assertEqual(conf(), "/elsewhere/x.xml")
+            env["MUME_MAP"] = "/elsewhere/seed"
+            self.assertEqual(conf(), "/elsewhere/seed")
 
     def test_reports_and_readings_runs_are_in_storage_not_docs(self):
         with tempfile.TemporaryDirectory() as tmp:

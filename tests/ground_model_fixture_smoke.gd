@@ -1,29 +1,9 @@
 # tier: fast
 extends "res://tests/ground_model_smoke.gd"
 
-# The ground's frozen digests on a fixed test map (tests/ground_model_smoke.gd's step 8, frozen()): the user, 2026-10-04,
-# "Yes, fixture". Frozen on adra.xml with the shipped layers, every data landing moved them; here the input is fixed,
-# so only a change of the ground's code (or of the code that lays the map out and makes the ground's table) moves them.
-#
-#   ./run.sh --headless --script tests/ground_model_fixture_smoke.gd [-- --refreeze-ok]
-#
-# No map is needed; a --map is ignored. The fixture: tests/fixtures/ground_map.xml (42 made-up rooms: a road, fields, a
-# forest and brush, a secret door, a path over two free cells, a river and a lake with its shore, a hamlet drawn as a
-# miniature in its own cells, a shop behind a door as a portal with the footprint the layout fits it, hills on the
-# land's rise and an outcrop raised by hand, a cave's mouth with its rooms behind and under it), laid out with
-# tests/fixtures/ground_map.json as its only layer -- no shipped layer, no found.json -- on a land made up here
-# (fixture_surface(): a box round the rooms, a plain with a rise in the east, the river's channel and the lake's dip;
-# no file of data/world is read for it). Loaded as the game loads (LayoutPipeline.load() on a thread, then
-# MapExplorer.finish_load()), the base the land took from the worker after the load (the paths on), the base worked
-# out again with the paths off, and on again, are held to FROZEN_PATHS and FROZEN (frozen(), paths_turned_on()). It
-# checks first that the fixture still holds every kind it is there for, so that a change to the layout's rules which
-# empties one of them says so rather than freezing less.
-#
-# A session that changes the input on purpose runs this with --refreeze-ok (or INDEMMA_GROUND_REFREEZE=1), checks that
-# nothing but the input changed, pastes the values it prints below and says old and new input hashes in the CHANGELOG.
 
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
-const FIXTURE_MAP: String = "res://tests/fixtures/ground_map.xml"
+const FIXTURE_MAP: String = "res://tests/fixtures/ground_map"
 const FIXTURE_LAYER: String = "res://tests/fixtures/ground_map.json"
 ## The made-up land's box, in MMapper cells (inclusive), and its texels to a cell.
 const BOX := Rect2i(-6, -8, 22, 18)

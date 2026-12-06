@@ -89,7 +89,7 @@ func run() -> void:
 			cells = Rect2i(low, high - low + Vector2i.ONE)
 		elif not argument.begins_with("--overlay="):
 			return usage("unknown argument %s" % argument)
-	if map_path.is_empty() or not FileAccess.file_exists(map_path):
+	if map_path.is_empty() or not MapSeed.is_seed(map_path):
 		return usage("give --map=<the MMapper XML map>%s" % ("" if map_path.is_empty() else "; not found: " + map_path))
 	if out.is_empty():
 		return usage("give --out=FILE")

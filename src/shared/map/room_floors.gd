@@ -7,9 +7,9 @@ extends RefCounted
 
 const FILE: String = "room_floors.json"
 
-## The records ({room id: floor name}) of the bake's folder ({} without the file): JsonFile.cached() keeps the parse while the file is unchanged.
+## The records ({room id: floor name}) of the bake's folder ({} without the file): WorldPack.cached() keeps the twin read while the file is unchanged.
 static func rooms() -> Dictionary:
-	var parsed: Variant = JsonFile.cached(BakeFolder.named(FILE))
+	var parsed: Variant = WorldPack.cached(BakeFolder.named(FILE))
 	return (parsed as Dictionary).get("rooms", {}) if parsed is Dictionary else {}
 
 ## Room `id`'s floor name ("" without a record).

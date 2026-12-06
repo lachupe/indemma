@@ -192,26 +192,35 @@ def carve_sides(surface, width, rows, water, room_cells, texels, box):
     land = np.asarray(surface, np.float64).reshape(rows, width)
     keep = near_rooms((rows, width), box, room_cells, texels)
     texel = FINE * UNIT / texels
-    level = np.where(river, land, np.inf)
     reach = int(math.ceil(LIMIT / texel))
-    out = land.copy()
-    for dy in range(-reach, reach + 1):
-        for dx in range(-reach, reach + 1):
-            dist = math.hypot(dy, dx) * texel
-            if not (0 < dist <= LIMIT):
-                continue
-            src = np.full(land.shape, np.inf)
-            src[max(dy, 0):rows + min(dy, 0), max(dx, 0):width + min(dx, 0)] = level[max(-dy, 0):rows + min(-dy, 0), max(-dx, 0):width + min(-dx, 0)]
-            out = np.minimum(out, gentle(land, src, dist))
-    take = ~river & ~keep & (out < land - 1e-3)
+    level = np.pad(np.where(river & np.isfinite(land), land, np.inf), reach, constant_values=np.inf)
+    offsets = [(dy, dx, math.hypot(dy, dx) * texel) for dy in range(-reach, reach + 1) for dx in range(-reach, reach + 1)]
+    offsets = [(dy, dx, bank(dist)) for dy, dx, dist in offsets if 0 < dist <= LIMIT]
     flat = land.ravel()
-    flat[take.ravel()] = out.ravel()[take.ravel()]
-    for k in np.flatnonzero(take.ravel()):
-        surface[k] = float(flat[k])
-    return int(take.sum())
+    taken = 0
+    for y0 in range(0, rows, SIDE_BLOCK):
+        for x0 in range(0, width, SIDE_BLOCK):
+            y1, x1 = min(y0 + SIDE_BLOCK, rows), min(x0 + SIDE_BLOCK, width)
+            if not np.isfinite(level[y0:y1 + 2 * reach, x0:x1 + 2 * reach]).any():
+                continue
+            want = np.full((y1 - y0, x1 - x0), np.inf)
+            for dy, dx, rise in offsets:
+                want = np.minimum(want, level[y0 + reach - dy:y1 + reach - dy, x0 + reach - dx:x1 + reach - dx] + rise)
+            here = land[y0:y1, x0:x1]
+            out = np.maximum(np.minimum(here, want), here - CUT_MOST)
+            take = ~river[y0:y1, x0:x1] & ~keep[y0:y1, x0:x1] & (out < here - 1e-3)
+            for j, i in zip(*np.nonzero(take)):
+                k = (y0 + j) * width + x0 + i
+                flat[k] = out[j, i]
+                surface[k] = float(flat[k])
+            taken += int(take.sum())
+    return taken
 
 
-def settle_courses(bank_rule, land, final, sheet, held, doc, plates, box, inputs=None):
+SIDE_BLOCK = 128
+
+
+def settle_courses(bank_rule, land, final, sheet, held, doc, plates, box, inputs=None, pieces=None):
     """The bank rule (bank_rule.settle()) with the plain hand courses' raise falling gently, then cut() beside their water, both off the land
     near_rooms() of every room (the surface `inputs`' room_cells, a space's rooms too) and of the `plates` (surface.json, their middles
     `c`): the planes stage's last change to the land beside water. Returns
@@ -221,7 +230,7 @@ def settle_courses(bank_rule, land, final, sheet, held, doc, plates, box, inputs
     from bake.hand import read_hand_rivers
     plain = {c["id"] for c in read_hand_rivers() if not c.get("canyon")}       # (a canyon keeps its walls; a gorge's or a step's course is no hand course)
     courses = [r for r in doc["reaches"] if r.get("kind") == "course" and r.get("course") in plain]
-    report = bank_rule.settle(land, final, sheet, held, gentle=[int(r["id"]) for r in courses], away=~keep)
+    report = bank_rule.settle(land, final, sheet, held, gentle=[int(r["id"]) for r in courses], away=~keep, pieces=pieces)
     report["valley_cut"] = cut(land, final, sheet, held | keep, [int(r["id"]) for r in courses], [r["bbox"] for r in courses if r.get("bbox")])
     return report
 

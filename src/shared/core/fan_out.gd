@@ -1,23 +1,6 @@
 class_name FanOut
 extends RefCounted
 
-# Work split into numbered items and run on WorkerThreadPool's threads, the calling thread waiting for all of them:
-# the one place that hands a group of items to the pool (the map's chunked parse, MapCatalogue.read_chunks(); the
-# elevation's words, MapElevation's Solver.read_all()), so that two rules are kept here and not at each call.
-#
-# 1. Item 0 runs on the calling thread before the pool starts on the others. GDScript keeps, in each untyped operator
-#    of a function (a `match` pattern is one), the evaluator it found the first time the operator ran. It writes the
-#    operand types that evaluator is for before the evaluator itself, without ordering the two: a second thread that
-#    runs the same operator for the first time at that moment can take the types and call an evaluator not written
-#    yet, a jump to nowhere (signal 11; godot#124010, still so in 4.7.2's gdscript_vm.cpp). Once an operator has run
-#    on one thread its cache is filled for the process. Items of one fan-out run the same code, so one item run here
-#    first fills the caches that every other item then only reads (the crash of 2026-10-01, CHANGELOG; the guard is
-#    tests/parse_stress_smoke.gd). It costs one item's time on the calling thread, about 1/count of the work.
-# 2. Never from one of the pool's own tasks (may_fan_out()): a task waiting for others holds its pool thread while
-#    it waits, and nested waits can deadlock the pool. There, and on a machine of one core, run() runs every item on
-#    the calling thread, in order.
-#
-# Nothing is static but the functions: there is no state.
 
 ## Whether the calling thread may hand work to WorkerThreadPool and wait for it: not from one of the pool's own tasks,
 ## whose wait would hold a pool thread while it waits on the others (a nested wait can deadlock), and not on a

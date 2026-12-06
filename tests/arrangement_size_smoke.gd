@@ -85,7 +85,7 @@ func run() -> void:
 ## Cargo Road (34358), drawn 2 by 2 by the shipped layers, "columns" along its walls.
 func check_cargo_road(map_path: String) -> void:
 	var catalogue := MapCatalogue.new()
-	check(catalogue.load_xml(map_path), "The map loads: " + catalogue.error)
+	check(catalogue.load_map(map_path), "The map loads: " + catalogue.error)
 	check(RoomProps.load_rules(), "The prop rules load: " + RoomProps.error)
 	var overlay := MapOverlay.new()
 	overlay.seeding = RoomSeeding.seeded_items

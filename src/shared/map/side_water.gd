@@ -29,9 +29,8 @@ static func words_over_bar(catalogue: MapCatalogue, overlay: MapOverlay, laid: M
 ## words are rock, else the shore's bank ("hedge", as a river's side onto land). "none" for any other side (Fable E1: nothing closes it).
 ## A hand's sea edge (side_kinds sea_edge) still opens it in MapPresentation.local_boundary(); a hand's "none" in boundary().
 static func shore_kind(catalogue: MapCatalogue, laid: MapLayout, id: String, side: int, terrain: String) -> String:
-	if terrain in Vocab.terrain("water") or laid == null or not laid.has_land() or laid.frame_of(id) != MapLayout.WORLD \
-			or not laid.beside(id, side).is_empty():
+	if terrain in Vocab.terrain("water") or laid == null or laid.frame_of(id) != MapLayout.WORLD or not laid.beside(id, side).is_empty():
 		return "none"
-	if not LandClasses.is_sea(LayoutLand.land_kind(laid, laid.cell_of(id) + MapPresentation.OFFSETS[side])):
+	if not LandAsk.sea_at(laid, id, side, laid.cell_of(id) + MapPresentation.OFFSETS[side]):
 		return "none"
 	return "rock" if terrain in Vocab.terrain("rock_look") or MapPresentation.rocky_bank(catalogue, id) else "hedge"

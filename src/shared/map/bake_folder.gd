@@ -18,8 +18,9 @@ extends RefCounted
 #   MUME_LAND_PAINT=off   reads no paint (the land as before R6, LandPaint).
 #   MUME_WATER=off|sheets draws no water, or the sheets without the steps' falls (WaterReaches; the before of a capture).
 #
+# Every JSON file of the bake the game reads is read from its binary twin (WorldPack, FEAT.519: NAME.var beside NAME.json).
 # The parsed world.json is the caller's own copy (WorldSurface writes into it); the parsed heights.json is SHARED, kept by
-# JsonFile.cached() so the loader's two readers (HeightStory.read(), WorldSurface.load_fine()) parse it once: read it, never
+# WorldPack.cached() so the loader's two readers (HeightStory.read(), WorldSurface.load_fine()) parse it once: read it, never
 # write into it. Any thread.
 
 const DATA: String = "res://data/world"
@@ -66,7 +67,7 @@ static func world_path(in_folder: String = "") -> String:
 
 ## The world.json at `path` (folder()'s when "") as parsed (the caller's own copy), null where there is none or it does not parse.
 static func read_world(path: String = "") -> Variant:
-	var parsed: Variant = JsonFile.cached(path if not path.is_empty() else world_path())
+	var parsed: Variant = WorldPack.cached(path if not path.is_empty() else world_path())
 	return (parsed as Dictionary).duplicate(true) if parsed is Dictionary else parsed
 
 ## heights.json in `in_folder` (folder() when "").
@@ -75,7 +76,7 @@ static func heights_path(in_folder: String = "") -> String:
 
 ## The heights.json at `path` as parsed, SHARED (read only), null where there is none or it does not parse.
 static func read_heights(path: String) -> Variant:
-	return JsonFile.cached(path)
+	return WorldPack.cached(path)
 
 ## heights.json of `in_folder` (folder() when "") as parsed: read_heights(heights_path(in_folder)).
 static func heights_of(in_folder: String = "") -> Variant:

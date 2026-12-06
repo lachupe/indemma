@@ -1,0 +1,1302 @@
+room mume:3891549
+id 122007
+name Moist Tunnel
+fingerprint 77e6a9dbb192
+area the Road to Tharbad
+terrain TUNNEL
+coord 215 -130 0
+exit north
+  to 121983
+exit south
+  to 122009
+description
+|The worn and uneven walls of the tunnel are moist, with liquid dripping along
+|the wall and collecting into small puddles on the ground. The tunnel opens up to
+|the north, revealing a large canyon with steep limestone walls to either side.
+|To the south, the tunnel grows darker and narrower.
+|
+contents
+|A swarthy, little bandit advances forward.
+|
+
+room mume:5488644
+id 122009
+name Damp Tunnel
+fingerprint d3bd19acea14
+area the Road to Tharbad
+terrain TUNNEL
+coord 215 -131 0
+exit north
+  to 122007
+exit east
+  to 122013
+description
+|The low tunnel turns a sharp corner to the east and ends abruptly at a wooden
+|construction of sorts. To the north, the tunnel's ceiling grows higher and
+|higher, opening up into the wide canyon. The ground here is damp, with shallow
+|puddles of water lining the walls.
+|
+
+room mume:10190665
+id 122013
+name Barricaded Tunnel
+fingerprint ddf5e8ee6f99
+area the Road to Tharbad
+terrain TUNNEL
+coord 216 -131 0
+exit south
+  doorname flimsydoor
+  to 122037
+  doorflag HIDDEN
+  exitflag DOOR
+exit west
+  to 122009
+description
+|Wooden boards and beams of various sizes have been nailed together to form a
+|surprisingly sturdy-looking wall, only a single crude door in the middle of it
+|blocking passage south. The bottom of the barricade looks half-rotten, as a
+|shallow puddle of water seems to have collected here from the dampness of the
+|surrounding caves.
+|
+
+room mume:7561329
+id 122037
+name Dark Storage Cellar
+fingerprint b0cf450def5e
+area the Road to Tharbad
+terrain INDOORS
+coord 216 -132 0
+exit north
+  doorname boards
+  to 122013
+  doorflag HIDDEN
+  exitflag DOOR
+exit up
+  to 122053
+  exitflag DOOR
+description
+|A dilapidated wooden staircase leads from the large trapdoor in the ceiling to
+|the uneven floor of the cellar. Piles of crates and large barrels line the walls
+|here. A somewhat fresh-looking trail of dirt leads from the staircase to the
+|northern wall.
+|
+contents
+|A simple wooden chest is here.
+|A small barrel made of aged oak and strong iron hoops stands here.
+|A small barrel stands on the ground.
+|
+
+room mume:10781013
+id 122053
+name Dimly-lit Room
+fingerprint a934515055f7
+area the Road to Tharbad
+terrain INDOORS
+coord 217 -132 0
+exit north
+  to 122069
+  exitflag DOOR
+exit south
+  doorname board
+  to 122914
+  doorflag HIDDEN
+  exitflag DOOR
+exit down
+  to 122037
+  exitflag DOOR
+description
+|A roughly rectangular room is built at the end of the tunnel here, worn boards
+|mounted between a line of support beams that probably keep the whole tunnel from
+|collapsing. A large table sits in the middle of the room, covered in a pile of
+|old maps, mostly depicting the surrounding area. More maps and documents cover
+|the walls. In the corner, a large trapdoor is built into the floor.
+|
+contents
+|A large, sturdy table made from oak is sitting here.
+|On the table, there are a piece of cheese, a map of Bree, and a map of Tharbad.
+|
+
+room mume:11356748
+id 122069
+name End of the Tunnel
+fingerprint 1f01daec6ebe
+area the Road to Tharbad
+terrain TUNNEL
+coord 217 -131 0
+exit north
+  to 122071
+exit south
+  to 122053
+  exitflag DOOR
+description
+|The passage south is blocked by a sturdy-looking wooden wall, with a large
+|reinforced door in the middle. Wooden supports line the walls to the east and
+|south, along with a wooden walkway leading into the dark tunnel to the north.
+|
+contents
+|A wiry smuggler is here, attempting to avoid being seen.
+|
+
+room mume:8479569
+id 122071
+name Dark Tunnel
+fingerprint 3305a6c2ab7b
+area the Road to Tharbad
+terrain TUNNEL
+coord 217 -130 0
+exit south
+  to 122069
+exit west
+  to 122075
+description
+|A few wooden support beams are propped up to hold the northeastern corner of the
+|cave from collapsing. A rough wooden walkway provides a somewhat more stable
+|surface to walk on, leading south along the main tunnel. To the west, a dimly
+|lit cave can be seen in the distance.
+|
+
+room mume:8507158
+id 122075
+name Dark Tunnel
+fingerprint 1e3d8b5c0c16
+area the Road to Tharbad
+terrain TUNNEL
+coord 216 -130 0
+exit north
+  to 122083
+exit east
+  to 122071
+description
+|An intersection of tunnels sits on a slight slope, with larger passages leading
+|up to the northern caves, another larger passage branching off to the east and
+|an even narrower tunnel leading south and turning sharply to the west. A barely
+|burning torch is mounted into a wall sconce on the western cavern wall,
+|providing dim light.
+|
+
+room mume:8127113
+id 122083
+name Dark Tunnel
+fingerprint 55347bb13024
+area the Road to Tharbad
+terrain TUNNEL
+coord 216 -129 0
+exit north
+  to 122163
+exit south
+  to 122075
+exit east
+  to 122147
+description
+|A wooden walkway connects the northern and southern tunnels, with another side
+|passage branching off to the east. Various smaller cracks and crevices lead to
+|even narrower crevices, all snaking back into the main tunnels, creating quite a
+|maze.
+|
+contents
+|An experienced husky smuggler is here, plotting his illicit ventures.
+|
+
+room mume:1503318
+id 122147
+name Dark Tunnel
+fingerprint 45c4882badae
+area the Road to Tharbad
+terrain TUNNEL
+coord 217 -129 0
+exit west
+  to 122083
+description
+|After a few twists and turns, the tunnel ends at a cave-in, blocking further
+|passage to the east. A few broken crates and the remains of a smashed barrel lie
+|in a pile in the middle of the cave. Beyond a wide crack in the cave wall to the
+|south, a narrow side tunnel leads farther into the rock.
+|
+
+room mume:3960368
+id 122163
+name Dark Tunnel
+fingerprint 9f8f185cfe45
+area the Road to Tharbad
+terrain TUNNEL
+coord 216 -128 0
+exit south
+  to 122083
+exit up
+  doorname crack
+  to 122179
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|The walls and ceiling of the tunnel are rough and uneven, with cracks of various
+|sizes running through them at odd angles. The tunnel ends abruptly to the north
+|with a sharp upward turn. A wooden ladder is mounted to the wall, providing
+|access to the opening. To the south, the tunnel leads farther into the rock.
+|
+
+room mume:16144848
+id 122179
+name End of a Narrow Tunnel
+fingerprint c115ccfbe7a2
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain TUNNEL
+coord 217 -128 0
+exit north
+  to 122191
+exit down
+  doorname rockfloor
+  to 122163
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|The tunnel comes to an abrupt end here, with dark walls closing in from all
+|directions save the north. The faint footpath visible in the dirt floor ends
+|abruptly toward the back of the tunnel, next to some smooth rock. Very little
+|dust covers that area of the tunnel.
+|
+
+room mume:7365946
+id 122191
+name Very Narrow Tunnel
+fingerprint 162979ce7904
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain TUNNEL
+coord 217 -127 0
+exit south
+  to 122179
+exit west
+  to 120981
+description
+|This narrow tunnel angles downward to the south. A barely noticeable footpath
+|has been beaten down into the tunnel floor. A few spots of earth are scorched,
+|perhaps from fires or a hot lantern. To the west, the tunnel opens up into a
+|wide field.
+|
+contents
+|A grey wolf is here, thin from starvation.
+|A grey wolf is here, thin from starvation.
+|A fierce boar is here, making grunting noises.
+|A boar cub is playing here, and exploring the wide world.
+|
+
+room mume:2277665
+id 122277
+name Tunnel End
+fingerprint a5f05bb911e7
+area the Road to Tharbad
+terrain TUNNEL
+coord 224 -112 0
+exit east
+  to 122293
+exit up
+  to 120809
+  exitflag DOOR
+description
+|This tunnel appears man-made with walls having clear marks from picks and
+|shovels. The floor is plain dirt, and the ceiling is supported by beams and
+|rafters. Some larger stones, apparently left over from the excavation, have been
+|pushed against the walls. A ladder leads up to a trap door in the ceiling.
+|
+contents
+|A ruffian is sneaking around here, looking for some mischief to do.
+|
+
+room mume:15826667
+id 122293
+name Living Chamber
+fingerprint 7f1161aa5e3a
+area the Road to Tharbad
+terrain CAVERN
+coord 225 -112 0
+exit north
+  to 122307
+exit east
+  to 122295
+exit west
+  to 122277
+description
+|This large, carved-out chamber could comfortably house several people. Several
+|cots are arranged around a central fire, and cooking equipment is scattered
+|nearby. The air is thick with smoke and filth, and a pile of trash and debris
+|has been heaped against the south wall. Torches hang from the walls.
+|
+
+room mume:16379009
+id 122295
+name Cluttered Storeroom
+fingerprint e9030fd975b9
+area the Road to Tharbad
+terrain CAVERN
+coord 226 -112 0
+mobflag AGGRESSIVE_MOB
+exit south
+  doorname crack
+  to 123118
+  doorflag HIDDEN
+  exitflag DOOR
+exit west
+  to 122293
+description
+|This small room appears to be the storage room for smoked meats, berries and
+|several barrels of beer. Some cooking utensils and spare equipment lie in the
+|dirt. The walls have the familiar cuts from human workmanship. The ceiling
+|supports here look the least stable in the tunnels.
+|
+contents
+|There are three canoes here.
+|There are two torches here.
+|A scuffed and worn leather satchel has been left here.
+|A beer barrel has been left here.
+|A pan is here, ready for use.
+|A butcher knife is lying here.
+|
+
+room mume:13340299
+id 122307
+name Sloping Tunnel
+fingerprint 8ba3f2dcc2fe
+area the Road to Tharbad
+terrain TUNNEL
+coord 225 -111 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 122331
+exit south
+  to 122293
+description
+|The ceiling is taller than the tunnel is wide. Some rough beams and stones help
+|support the ceiling and walls but their placement appears reactionary rather
+|than as sophisticated architecture. To the south is a messy living area. The
+|tunnel slopes down towards the north where some dark water covers the floor.
+|
+contents
+|A ruffian is sneaking around here, looking for some mischief to do.
+|
+
+room mume:12660008
+id 122331
+name Watery Tunnel
+fingerprint 6ef484dc5dc7
+area the Road to Tharbad
+terrain WATER
+coord 225 -110 0
+exit south
+  to 122307
+exit east
+  to 122347
+description
+|The tunnel is completely filled with water. The tunnel walls visible above the
+|water are smooth for a couple inches and then show shovel and pick marks from
+|manual excavation. The water is very clear, revealing dark green algae growing
+|under the surface.
+|
+
+room mume:12294817
+id 122347
+name Waterlogged Tunnel Bend
+fingerprint 3d8dea465050
+area the Road to Tharbad
+terrain WATER
+coord 226 -110 0
+exit north
+  to 122363
+exit west
+  to 122331
+description
+|The tunnel bends in a smooth arc to the west and north here. The jagged ceiling
+|is quite low in some areas leaving less than a yard between the water and the
+|rocks above. Algae softens the surfaces beneath the surface of the water in some
+|places.
+|
+
+room mume:6813307
+id 122363
+name Watery Passage
+fingerprint 4b71ed5341f8
+area the Road to Tharbad
+terrain WATER
+coord 226 -109 0
+exit north
+  to 122379
+exit south
+  to 122347
+description
+|The tunnel widens here compared to the narrower sections to the north and south.
+|The widest part is around seven yards from wall to wall. Under the clear water
+|the bottom of the tunnel is covered in a soft, powdery mud. When disturbed, the
+|dirt particles slowly drift back down to rest on the tunnel floor.
+|
+contents
+|A black catfish is here, lurking in the mud.
+|
+
+room mume:8958444
+id 122379
+name Watery Junction
+fingerprint c1df04c36215
+area the Road to Tharbad
+terrain WATER
+coord 226 -108 0
+exit north
+  to 122443
+exit south
+  to 122363
+exit west
+  to 122395
+description
+|The water-filled tunnel continues to the north and south. The tunnel wall opens
+|to the west into what appears to be a room large enough to stand up in. The wall
+|to the east may have once also led to another room but is now boarded up with
+|old-looking wood.
+|
+
+room mume:14254304
+id 122395
+name Decrepit Temple
+fingerprint 6aa1ad65c547
+area the Road to Tharbad
+terrain TUNNEL
+coord 225 -108 0
+mobflag AGGRESSIVE_MOB
+exit south
+  to 122411
+exit east
+  to 122379
+description
+|This chamber appears to have been a temple. A large arrangement of candles crowd
+|on the floor around a tall altar. Piles of melted wax shroud whatever implements
+|hold the unlit candlesticks upright on the floor. The altar is jet black stone
+|and is covered in elaborate and delicate runes. A thick, putrid smell hangs in
+|the air.
+|
+contents
+|A black candle burns in a silver stand, giving off little light.
+|A pewter candlestick is standing here.
+|An intact skeleton of a man is walking around here.
+|
+
+room mume:16637320
+id 122411
+name Musty Corridor
+fingerprint aa8af4b22f6b
+area the Road to Tharbad
+terrain TUNNEL
+coord 225 -109 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 122395
+exit west
+  to 122427
+  exitflag DOOR
+description
+|The tunnel is narrow and winding. It weaves back and forth as if avoiding
+|obstacles hidden behind the earthen walls. Empty torch holders are attached to
+|the walls at regular intervals. The tunnel leads to an open room to the north
+|and an ordinary metal door at the south west end.
+|
+contents
+|An ancient spirit, dressed in the arms of a soldier, challenges you.
+|
+note
+|black candle
+|
+
+room mume:8884730
+id 122427
+name Damp Cave
+fingerprint 0709b3cf2435
+area the Road to Tharbad
+terrain CAVERN
+coord 224 -109 0
+exit east
+  to 122411
+  exitflag DOOR
+exit west
+  to 123218
+  exitflag DAMAGE
+description
+|The large cavern is mostly empty save for some broken wooden crates and other
+|debris. Some of the items may have been clothing or eating equipment but has
+|degraded beyond identification. Several small tunnel openings line the walls but
+|only one to the west could potentially be entered.
+|
+contents
+|A skeletal warrior is staring angrily at the surroundings.
+|
+
+room mume:15017645
+id 122443
+name Watery Chamber
+fingerprint 2643e419c75b
+area the Road to Tharbad
+terrain WATER
+coord 226 -107 0
+mobflag AGGRESSIVE_MOB
+exit south
+  to 122379
+description
+|The tunnel ends here in a larger section of open space. The ceiling is higher
+|than in other parts of the watery tube although it appears entirely natural
+|without markings from digging equipment. There is a small hole in the eastern
+|wall on level with the surface of the water which extends into darkness.
+|
+contents
+|A water moccasin slithers out of sight just below the surface of the water.
+|A water moccasin slithers out of sight just below the surface of the water.
+|A water moccasin slithers out of sight just below the surface of the water.
+|
+
+room mume:7815854
+id 122636
+name Uneven Hillside
+fingerprint 39498a900ccb
+area the Road to Tharbad
+terrain BRUSH
+coord 211 -129 0
+exit north
+  to 121000
+exit west
+  to 121002
+exit down
+  doorname dirthill
+  to 122639
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|The rocky hillside slopes towards the southeast, its uneven terrain covered with
+|thick vegetation. Tall grass and a thick bushes bushes form a canopy over the
+|rocks and boulders that litter the landscape. The hillside looks to be slightly
+|more even to the west, running below a tree-covered ledge.
+|
+contents
+|A magpie is flying around looking for some food.
+|
+
+room mume:13885517
+id 122639
+name Cramped Cave
+fingerprint 09278adcd0a8
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain TUNNEL
+coord 213 -129 0
+mobflag AGGRESSIVE_MOB
+exit up
+  doorname dirt
+  to 122636
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|Short, narrow walls, and a drooping, root-covered ceiling make this dirt-carved
+|cave extremely cramped. The confined space also accentuates the pungent smell of
+|damp fur, making the musty odour the most prominent feature of this dirty abode.
+|
+contents
+|A brown bear is sleeping here.
+|A brown bear is sleeping here.
+|
+
+room mume:790342
+id 122683
+name Inside an Earthy Hole
+fingerprint 29f47a7e5f02
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain CAVERN
+coord 213 -134 0
+mobflag AGGRESSIVE_MOB
+exit up
+  doorname tangledroots
+  to 121007
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|Soft earth comprises the walls and floor of this hole, which is apparently home
+|to wild animals. Tufts of fur and a few small bones are scattered here and
+|there, but the den has an almost wholesome feeling about it, with no sign of
+|droppings or rotting matter to be found.
+|
+
+room mume:10474578
+id 122699
+name Grassy Ridge
+fingerprint 92c5033ebc06
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 204 -129 0
+mobflag RATTLESNAKE
+exit east
+  to 120943
+description
+|This grass-covered, narrow ridge rises up above the round hills that lie far
+|below to the west. Beyond the hills, a stretch of thick brushland covers most of
+|the ground to the southwest. The ground here slopes downward to the southeast
+|towards the Greenway that makes its way through a pass there.
+|
+contents
+|Some small rocks have been piled into a mound here.
+|A brown fox is here, looking for some rabbits to chew up.
+|
+
+room mume:14372264
+id 122715
+name Dell amongst the Bushes
+fingerprint 64c303f2d93f
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 205 -137 0
+exit north
+  doorname bushes
+  to 120911
+  doorflag HIDDEN
+  doorflag DELAYED
+  exitflag DOOR
+exit south
+  to 121319
+exit west
+  to 121310
+description
+|This place appears to be a dell or hollow and, emerging from the northern slope,
+|where it was taking an underground route, a small stream of water makes a few
+|small pools as it flows gently east. As it reaches the eastern slope, it forms a
+|larger pool, but it is not clear where, if anywhere, the water goes next.
+|Growing on the eastern slope, blackthorn, with its dense spiny branches, has
+|formed a hedge-like barrier. There are many bushes in all directions and
+|particularly dense undergrowth to the north.
+|
+contents
+|A clean fragrance drifts up from a thick clump of leaves.
+|A clear spring babbles as cool water trickles out of the ground.
+|A robin is here, carrying small pieces of wood to its nest.
+|
+
+room mume:2125613
+id 122716
+name Root-lined Tunnel
+fingerprint bad07434f80d
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain TUNNEL
+coord 199 -124 0
+mobflag AGGRESSIVE_MOB
+exit west
+  to 122718
+exit up
+  doorname roots
+  to 120861
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|An odd tunnel has been formed here underground, and it continues off to the
+|west. The walls and ceiling are lined with roots, and the ground is bare and
+|dusty. Peculiar noises emanate from the west, echoing quietly throughout the
+|tunnel. The roots lining the ceiling above appear to block passage in that
+|direction.
+|
+contents
+|A furtive footpad is here waiting for his prey.
+|
+note
+|hack roots
+|
+
+room mume:4167395
+id 122718
+name Western End of a Root-lined Tunnel
+fingerprint 540d4e8dc982
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain TUNNEL
+coord 198 -124 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 122716
+exit up
+  to 122719
+description
+|A narrow, cramped tunnel has been formed underground here, spanning off to the
+|east. The walls and ceiling are covered in roots, but the floor is bare dirt.
+|The roots above can be moved easily to expose an accessway to a brush-filled
+|valley above.
+|
+
+room mume:13134865
+id 122719
+name Brush-filled Valley
+fingerprint ce653f19419c
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 198 -123 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 122720
+exit down
+  to 122718
+description
+|Steep, rocky walls rise up in the west, south, and east, covered in hanging
+|vines and roots. The terrain opens to the north, where the vegetation becomes
+|thicker. A carpet of thick roots on the ground blocks a passageway below. A
+|strong gust of wind blows into the valley from the north.
+|
+contents
+|Some thick writhing vines whip all around you.
+|
+
+room mume:5890447
+id 122720
+name Brush-filled Valley
+fingerprint 95bf52aa613e
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 198 -122 0
+exit south
+  to 122719
+exit west
+  to 122721
+description
+|The valley walls bend southward and westward. Dense, thorny brush grows high
+|overhead with thorny vines hanging down. Vines and roots creep down the rocky
+|walls of the valley. The ground is dry and cracked, and strong wind gusts blow
+|in from the west.
+|
+
+room mume:12171880
+id 122721
+name Brush-filled Valley
+fingerprint ff9a317bcd9c
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 197 -122 0
+exit north
+  to 122722
+exit east
+  to 122720
+exit west
+  to 122724
+description
+|The brush-filled valley branches and splits off to the north, west, and east.
+|Dense, thorny brush grows abundantly all about. The valley walls are rocky and
+|steep, with roots protruding through the rocks here and there. The ground is
+|bare dirt and covered in roots. A blustery wind blows in from the west.
+|
+
+room mume:1894019
+id 122722
+name Brush-filled Valley
+fingerprint bb3abd5cd152
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 197 -121 0
+mobflag SUPER_MOB
+exit north
+  to 122723
+exit south
+  to 122721
+exit west
+  to 122727
+description
+|The valley continues to the north, south, and west, with a tall, rocky, earthen
+|wall to the east. Blue thistle flowers grow all throughout the dense vegetation
+|here, which is covered in sharp thorns and spines that hang down. The ground
+|here is cracked, dry and bare.
+|
+contents
+|Prickly, white-stemmed plants, with blue flower heads grow in abundance.
+|
+
+room mume:16062588
+id 122723
+name Deep Brush
+fingerprint 975f50e6d41e
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 197 -120 0
+exit south
+  to 122722
+exit east
+  to 122729
+exit west
+  to 122728
+description
+|The brush here is thick and dense, and travel is daunting and perilous. Adding
+|to the difficulty of travel, roots cover the ground, waiting to ensnare unaware
+|travellers. Creeping thistle weeds, with bright blue heads, grow all around in
+|sporadic patches.
+|
+contents
+|Prickly, white-stemmed plants, with blue flower heads grow in abundance.
+|A black snake, with red markings, is lying here.
+|
+
+room mume:1408584
+id 122724
+name Brush-filled Valley
+fingerprint 279210502699
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 196 -122 0
+exit south
+  to 122725
+exit east
+  to 122721
+exit west
+  to 122726
+description
+|The valley branches off to the west, east, and south. The vegetation here is dry
+|and dense, filled with thorns and spines. The earthen valley walls are dry and
+|covered in dirt and crumbling rock, with the occasional roots sticking out. A
+|strong gust of wind blows in from west to east.
+|
+contents
+|A monstrous, creeping thistle shifts about on thick vines.
+|A snake slithers towards you.
+|
+
+room mume:2461468
+id 122725
+name Brush-filled Dead-end
+fingerprint 5bc2d255977c
+area the Road to Tharbad
+terrain BRUSH
+coord 196 -123 0
+exit north
+  to 122724
+description
+|The valley dead-ends to the south, but opens to the north. Dense, dry vegetation
+|fills the landscape all around. The ground underfoot is bare dirt. Clumps of
+|dirt and rock tumble down the valley walls, and blue thistle flowers grow all
+|over the valley floor.
+|
+contents
+|Prickly, white-stemmed plants, with blue flower heads grow in abundance.
+|
+
+room mume:1540485
+id 122726
+name Brush-filled Valley
+fingerprint 8731fd12259a
+area the Road to Tharbad
+terrain BRUSH
+coord 195 -122 0
+exit east
+  to 122724
+description
+|The valley dead-ends here, but opens to the east. Patches of grass form here,
+|breaking up the otherwise dull landscape. Dry vegetation is seen all about, and
+|clumps of dirt tumble down the valley walls to the ground below. Thick roots
+|cover the ground, even where grass is growing.
+|
+contents
+|A black snake, with red markings, is lying here.
+|
+
+room mume:2769137
+id 122727
+name Brush-filled Dead-end
+fingerprint 88b9adca5dcf
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 196 -121 0
+exit east
+  to 122722
+description
+|The valley dead-ends to the west, north, and south, but opens up to the east.
+|Dense, dry vegetation, covered in thorns, fills the landscape and hinders
+|travel. The ground is dry and cracked, and the walls of the valley are earthen
+|and covered in rocks, which occasionally tumble down to the valley floor.
+|
+contents
+|A snarl of creeping vines is here, thorny and tangled.
+|A snarl of creeping vines is here, covered in thick bark.
+|
+
+room mume:7848399
+id 122728
+name Thick Brush
+fingerprint d1ba59a8dbd0
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 196 -120 0
+exit east
+  to 122723
+description
+|The thickness of the brush obscures the view in most directions. The earthen
+|wall to the north, west, and south only becomes noticeable when in immediate
+|proximity. The valley opens to the east, where the brush, while still thick,
+|thins slightly. All about, blue thistle flowers grow in abundance.
+|
+contents
+|Prickly, white-stemmed plants, with blue flower heads grow in abundance.
+|A snake slithers towards you.
+|
+
+room mume:11345931
+id 122729
+name Brushy Dead-end
+fingerprint b4282f5fbe40
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 198 -120 0
+exit west
+  to 122723
+description
+|The brushy valley comes to a dead-end in every direction except to the west,
+|where it opens up into a dense, brushy landscape. The vegetation here is thin
+|and grass grows on the ground in patches. Vines and roots hang down from the
+|earthen valley walls, and a tree grows horizontally, high above from the wall to
+|the east.
+|
+contents
+|A snarl of creeping vines is here, grasping around.
+|
+
+room mume:7482496
+id 122730
+name Pool of Swirling Water
+fingerprint fb7fb3bb48a2
+area the Road to Tharbad
+terrain WATER
+coord 219 -140 0
+exit north
+  to 122731
+exit east
+  to 121064
+exit down
+  doorname slab
+  to 121073
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|The brown water of this pool swirls in a muddy torrent of dangerous energy. The
+|walls and ceiling covered in a thick layer of dark, wet earth, dotted with
+|pockets that seem to connect below the surface. The pool continues to the north,
+|while the walls close in from every other direction.
+|
+contents
+|Vibes, wielding an ornamented sabre, is standing here (shrouded).
+|Tjemara the Elf, wielding an engraved broadsword, is standing here (shrouded).
+|Baelish the Dwarf, wielding a burnished hewing-spear, is standing here (glowing).
+|
+
+room mume:14393380
+id 122731
+name Dank and Cavernous Pool
+fingerprint 4dfb778b4077
+area the Road to Tharbad
+terrain WATER
+coord 219 -139 0
+mobflag SUPER_MOB
+exit south
+  to 122730
+exit west
+  to 122732
+  exitflag SPECIAL
+  exitflag NO_MATCH
+description
+|Water swirls around this cavern in a powerful current of darkness. The walls are
+|thick with mud. Deep, black holes spot the muddy walls in a speckled pattern.
+|The holes seem to connect, perhaps as a home for some gigantic, burrowing
+|creature. The brown water of the pool is entirely opaque, hiding what lies
+|beneath the surface.
+|
+contents
+|A massive, deformed leech floats on the surface of the water.
+|A large leech is moving close to you, searching for blood.
+|A large leech is moving close to you, searching for blood.
+|A large leech is moving close to you, searching for blood.
+|A large leech is moving close to you, searching for blood.
+|A large leech is moving close to you, searching for blood.
+|A large leech is moving close to you, searching for blood.
+|
+
+room mume:16115890
+id 122732
+name Massive Pile of Bones
+fingerprint 57ef375f2421
+area the Road to Tharbad
+terrain TUNNEL
+coord 218 -139 0
+exit east
+  to 122731
+description
+|Polished white bones cover every inch of this chamber. Each bone gleams, having
+|been sucked clean of every vestige of flesh and muscle. To the east, a dark pool
+|splashes against the shore, washing the bones with every shift of current.
+|
+contents
+|A humongous pile of polished bones covers the cavern floor.
+|Baelish the Dwarf, wielding a black metal staff, is standing here (glowing).
+|Vibes, wielding an ornamented sabre, is standing here.
+|Tjemara the Elf, wielding an engraved broadsword, is standing here.
+|
+
+room mm:122733
+id 122733
+name Low Tunnel
+fingerprint 6b6db867f296
+terrain TUNNEL
+coord 201 -118 0
+exit east
+  to 122734
+exit west
+  doorname masonry
+  to 120946
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|Even a halfling would have to crawl to make use of this tunnel. The earthen roof
+|hangs low, giving only a few feet of clearance. To the west, the tunnel ends in
+|a wall of masonry, while to the east it enters a chamber of some sort.
+|
+
+room mm:122734
+id 122734
+name Mass Grave
+fingerprint b3a1183b891a
+terrain TUNNEL
+coord 202 -118 0
+mobflag ELITE_MOB
+exit west
+  to 122733
+description
+|This small hemispherical chamber is literally packed with the skeletal remains
+|of humans. From the sizes, it appears most of them belonged to women and
+|children. The roof of the chamber is hardened earth, and upon closer inspection,
+|it appears that whoever these people were, they were desperately trying to dig
+|their way out. One skeleton lies alone in a corner, propped in a sitting
+|position.
+|
+contents
+|A skeleton of some humanoid lies in the dust.
+|An arcane spirit floats around, making strange magical gestures (glowing).
+|A spirit floats towards you and howls with an evil laughter.
+|A spirit floats towards you and howls with an evil laughter.
+|
+
+room mume:15737617
+id 122735
+name Burial Chamber
+fingerprint 2b67e15cd94b
+area the Road to Tharbad
+terrain TUNNEL
+coord 213 -120 0
+mobflag AGGRESSIVE_MOB
+exit south
+  doorname stoneblock
+  to 123222
+  doorflag HIDDEN
+  exitflag DOOR
+exit up
+  doorname cairn
+  to 120977
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|This chamber is lined with blocks of grey stone and appears to have been hastily
+|built, judging from the great cracks that have formed between adjacent blocks.
+|Scattered about the floor are the remains of several human skeletons along with
+|bits of armour and weapons. None of the refuse appears to be of use. Perhaps
+|this place was looted some time in the distant past.
+|
+contents
+|A skeleton of some humanoid lies in the dust.
+|
+
+room mume:4626904
+id 122736
+name Earthen Barrow
+fingerprint a6f492ed5ea1
+area the Road to Tharbad
+terrain INDOORS
+coord 202 -114 0
+exit south
+  to 122752
+exit east
+  doorname ferns
+  to 120832
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|This room is about six feet tall, and is recessed into the earth. The upper half
+|of this structure is built of logs and mortar. The walls of the lower half are
+|made of stones pressed into the earth. The floor is flat, dry, compact dirt. A
+|stone slab rises a foot high in the centre of the room. Scattered about are
+|bones and shards of clay pottery. A portion of the southern wall has collapsed,
+|exposing a passage.
+|
+contents
+|A tiny spider is here, eating a tiny bug.
+|
+
+room mume:4517450
+id 122752
+name Dry Earthy Hollow
+fingerprint 85b399f8c053
+area the Road to Tharbad
+terrain INDOORS
+coord 202 -115 0
+mobflag ELITE_MOB
+exit north
+  to 122736
+description
+|Unlike the barrow to the north, this earthy hollow was not made by man. Roots
+|have forced their way through the smooth dirt ceiling and walls in several
+|places, providing many places for spiders to build their webs and small animals
+|to burrow and hide.
+|
+contents
+|A dark werewolf paces the floor and growls deeply.
+|A sturdy pack horse is standing here.
+|
+
+room mume:10749353
+id 122914
+name Hidden Cache
+fingerprint 100d2fecf0d2
+area the Road to Tharbad
+terrain INDOORS
+coord 217 -133 0
+exit north
+  doorname board
+  to 122053
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|A small square-shaped room is dug into the rock here, hidden behind the
+|reinforced wall to the north. Various wooden crates, musty sacks and barrels are
+|stacked against the walls. A flickering torch sits in a wall sconce, providing
+|dim light.
+|
+contents
+|A small barrel made of aged oak and strong iron hoops stands here.
+|There are two stout barrels here.
+|A solid ironbound chest is here.
+|A sturdy crate made of nailed wooden planks sits on the floor.
+|
+
+room mume:13685888
+id 122930
+name Narrow Chamber within a Hill
+fingerprint 4e3a9c0eb9a9
+area the Road to Tharbad
+terrain INDOORS
+coord 202 -105 0
+exit west
+  doorname greyslab
+  to 120720
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|A short tunnel from the west opens to a narrow chamber that was dug within the
+|surrounding hill ages ago. Flat, grey stones hold the earth at bay. Water has
+|seeped in creating trails of mud running down the walls in several places. A
+|flattened mound of smooth rocks, roughly six feet long and three feet wide,
+|marks what was meant to be the final resting place of an ancient noble. It now
+|sits empty.
+|
+contents
+|Several shards of broken glass lie scattered about the ground.
+|A large stone chest is here.
+|
+
+room mume:15072706
+id 122946
+name Slate Tunnel
+fingerprint 2bc238c08ad6
+area the Road to Tharbad
+terrain TUNNEL
+coord 202 -124 0
+exit west
+  to 122962
+exit up
+  to 120941
+  exitflag DOOR
+exit down
+  exitflag NO_EXIT
+  exitflag NO_MATCH
+description
+|The tunnel's walls are composed of dark, jagged layers of slate, fractured and
+|sharp in places. Thin sheets have peeled away over time, leaving shards
+|scattered across the uneven floor. A faint metallic scent lingers in the cool,
+|still air, mingled with the sound of occasional drips echoing softly.
+|
+contents
+|A black snake hurries towards you with sly intentions.
+|
+
+room mume:9433446
+id 122962
+name Slate Tunnel
+fingerprint 9837a8a78469
+area the Road to Tharbad
+terrain TUNNEL
+coord 201 -124 0
+mobflag RATTLESNAKE
+exit east
+  to 122946
+description
+|The tunnel widens into a rough chamber where large slabs of slate have fallen
+|from the ceiling, forming jagged piles. The walls are irregular, their layers
+|tilting at odd angles, revealing the forces that shaped them long ago. Moisture
+|clings to the stone, highlighting the deep grey and bluish tones of the rock.
+|
+contents
+|A small mushroom grows nearby.
+|A black snake hurries towards you with sly intentions.
+|
+
+room mume:4346274
+id 122978
+name Low Tunnel
+fingerprint a7ca9e2461af
+area the Road to Tharbad
+terrain TUNNEL
+coord 202 -125 0
+exit west
+  to 122994
+exit up
+  doorname wood
+  to 120940
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|The tunnel bends in a wide arc, its walls flowing smoothly as though shaped by a
+|river's patient hand. Shallow grooves mark the sandstone, their patterns
+|mirroring the curve. Sand drifts collect at the base of the walls, disturbed
+|only by faint draughts.
+|
+
+room mume:280998
+id 122994
+name Winding Tunnel
+fingerprint cccdb8e2b9d8
+area the Road to Tharbad
+terrain TUNNEL
+coord 201 -125 0
+mobflag AGGRESSIVE_MOB
+exit south
+  to 123010
+exit east
+  to 122978
+description
+|The passage grows tight as it twists sharply, its walls pressing closer together
+|with jagged edges from uneven erosion. No natural light nor vegetation are
+|present here, and the atmosphere is stale and dark. A faint trickling sound
+|echoes, hinting at unseen water deeper within.
+|
+contents
+|A huge, venomous spider is here.
+|

@@ -1,6 +1,8 @@
 # tier: parked
 extends "res://tests/test_support.gd"
 
+const SeedMaps = preload("res://tests/seed_maps.gd")
+
 # Stable keys for the rooms MUME gave no id, and the hand's positions that no longer match
 # (docs/current/map-layout.md, "The grid and the catalogue"; docs/current/editor-and-map-edits.md, "Changes that no longer match").
 #
@@ -115,7 +117,7 @@ func run() -> void:
 	else:
 		print("no --map= given: the checks on the real map were skipped")
 	for path: String in scratch:
-		DirAccess.remove_absolute(path)
+		SeedMaps.remove(path)
 	print("PASS: stable keys for rooms without a MUME id, old keys read and rekeyed, dead and re-pointed positions, positions by MUME's id" if not failed
 		else "FAIL: overlay keys")
 	end_test(1 if failed else 0)
@@ -150,23 +152,16 @@ func mmapper_vectors() -> void:
 		"MMapper's second vector, UTF-8 in the name, gives cdd8f56ca945: " + map.room_fingerprint("5"))
 	check(MapCatalogue.fingerprint_text(map.rooms, "6") == "A forest path\n\nFOREST\n\n" and map.room_fingerprint("6") == "a7793e150db4",
 		"MMapper's third vector, no description and no exits, gives a7793e150db4: " + map.room_fingerprint("6"))
-	# The same through the XML: entities decoded, an exit marked NO_EXIT and the "unknown" direction left
-	# out, an exit without a <to> counted, and an exit to several rooms naming its first <to>, the lowest
-	# map id, whatever order the list is in.
-	var path: String = "user://overlay-keys-vectors-%d.xml" % OS.get_process_id()
-	write(path, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<map type=\"mmapper2xml\" version=\"1.0.0\">\n"
-		+ "    <room id=\"5\" name=\"N&#233;n Hithoel\">\n        <terrain>WATER</terrain>\n        <coord x=\"0\" y=\"0\" z=\"0\"/>\n"
-		+ "        <exit dir=\"west\">\n            <exitflag>NO_EXIT</exitflag>\n        </exit>\n"
-		+ "        <exit dir=\"unknown\">\n            <to>6</to>\n        </exit>\n"
-		+ "        <description>Mist rises from the lake.\n</description>\n    </room>\n"
-		+ "    <room id=\"6\" name=\"A &amp; B\">\n        <terrain>FIELD</terrain>\n        <coord x=\"1\" y=\"0\" z=\"0\"/>\n"
-		+ "        <exit dir=\"east\">\n            <to>9</to>\n            <to>7</to>\n        </exit>\n"
-		+ "        <exit dir=\"up\"/>\n    </room>\n"
-		+ "    <room id=\"7\" name=\"Seven\">\n        <coord x=\"2\" y=\"0\" z=\"0\"/>\n    </room>\n"
-		+ "    <room id=\"9\" name=\"Nine\" fingerprint=\"ABCDEF012345\">\n        <coord x=\"3\" y=\"0\" z=\"0\"/>\n    </room>\n</map>\n")
+	var path: String = "user://overlay-keys-vectors-%d" % OS.get_process_id()
+	SeedMaps.write(path, SeedMaps.join([
+		"room mm:5\nid 5\nname N\u00e9n Hithoel\nterrain WATER\ncoord 0 0 0\nexit west\n  exitflag NO_EXIT\nexit unknown\n  to 6\n"
+			+ "description\n|Mist rises from the lake.\n|\n",
+		"room mm:6\nid 6\nname A & B\nterrain FIELD\ncoord 1 0 0\nexit east\n  to 9\n  to 7\nexit up\n",
+		"room mm:7\nid 7\nname Seven\ncoord 2 0 0\n",
+		"room mm:9\nid 9\nname Nine\nfingerprint ABCDEF012345\ncoord 3 0 0\n"]))
 	var read := MapCatalogue.new()
-	check(read.load_xml(path), read.error)
-	check(read.room_fingerprint("5") == "cdd8f56ca945", "Read from the XML, entities decoded and only real exits counted, it is the same: " + read.room_fingerprint("5"))
+	check(read.load_map(path), read.error)
+	check(read.room_fingerprint("5") == "cdd8f56ca945", "Read from the seed, only real exits counted, it is the same: " + read.room_fingerprint("5"))
 	check(MapCatalogue.fingerprint_text(read.rooms, "6") == "A & B\n\nFIELD\nE,U\nSeven\n",
 		"An exit without a <to> counts, and one to several rooms names the lowest: %s" % MapCatalogue.fingerprint_text(read.rooms, "6").c_escape())
 	check(read.room_fingerprint("9") == "abcdef012345" and read.fingerprints_carried == 1, "MMapper's attribute is taken, in lower case")
@@ -646,7 +641,7 @@ func room_key_checks() -> void:
 func real_map_checks(map_path: String) -> void:
 	var map := MapCatalogue.new()
 	var started: int = Time.get_ticks_msec()
-	check(map.load_xml(map_path), map.error)
+	check(map.load_map(map_path), map.error)
 	if not map.error.is_empty():
 		return
 	print("%s loaded in %d ms" % [map_path.get_file(), Time.get_ticks_msec() - started])

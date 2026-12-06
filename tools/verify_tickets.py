@@ -508,14 +508,14 @@ def shown(path: Path) -> bool:
     return path.exists() and path.stat().st_size >= BLANK_BYTES
 
 
-def run_capture(out: Path, local: bool, timeout: int) -> int:
+def run_capture(out: Path, local: bool, timeout: int | None) -> int:
     """One Godot for every view in OUT/views.txt, here or on the test machine; the pictures end in OUT/<ID>/."""
     script = ROOT / "tools/verify_capture.sh"
     index = json.loads((out / "index.json").read_text())
     if not index["views"]:
         print("no views to take (no ticket with a room)")
         return 0
-    env = {**os.environ, "VERIFY_TIMEOUT": str(timeout)}
+    env = {**os.environ, **({"VERIFY_TIMEOUT": str(timeout)} if timeout else {})}
     if local:
         p = subprocess.run(["bash", str(script), str(out / "views.txt"), str(out / "raw"), str(ROOT)], env=env,
                            capture_output=True, text=True)
@@ -527,7 +527,7 @@ def run_capture(out: Path, local: bool, timeout: int) -> int:
         rout = f"{rdir}/../storage/ticket-shots/{out.name}"
         subprocess.run([*ssh, f"mkdir -p {rout}"], check=True)
         subprocess.run([*ssh, f"cat > {rout}/views.txt"], input=(out / "views.txt").read_text(), text=True, check=True)
-        p = subprocess.run([*ssh, f"VERIFY_TIMEOUT={timeout} bash -s -- {rout}/views.txt {rout}/raw {rdir}"],
+        p = subprocess.run([*ssh, f"{f'VERIFY_TIMEOUT={timeout} ' if timeout else ''}bash -s -- {rout}/views.txt {rout}/raw {rdir}"],
                            stdin=script.open(), capture_output=True, text=True)
         log = p.stdout + p.stderr
         host = ssh[-1]
@@ -817,7 +817,7 @@ def main() -> int:
     ap.add_argument("--stage", help="capture: every active ticket at this pipeline stage (shots)")
     ap.add_argument("--plan-only", action="store_true", help="capture: write the plan, take no pictures")
     ap.add_argument("--local", action="store_true", help="capture: run the Godot here, not on VERIFY_SSH")
-    ap.add_argument("--timeout", type=int, default=600, help="capture: seconds for the Godot run")
+    ap.add_argument("--timeout", type=int, default=None, help="capture: seconds for the Godot run (default: the machine's VERIFY_TIMEOUT)")
     ap.add_argument("--max-views", type=int, default=0, help="capture: at most this many pictures per ticket (0: all)")
     ap.add_argument("--python-tests", action="store_true")
     ap.add_argument("--run-smokes", action="store_true", help="run the machine-bucket records' named smokes through tests/run_all.sh")

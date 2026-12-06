@@ -30,7 +30,7 @@ func run() -> void:
 		skip("no --map= given: the props are asked of a real map")
 		return
 	var catalogue := MapCatalogue.new()
-	check(catalogue.load_xml(map_path), "The map loads: " + catalogue.error)
+	check(catalogue.load_map(map_path), "The map loads: " + catalogue.error)
 	check(RoomProps.load_rules(), "The prop rules load: " + RoomProps.error)
 	var overlay := MapOverlay.new()
 	# Given its seeding as the game's overlays are (MapOverlay.seeding); room_items() holding none fails below by name.

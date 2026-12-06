@@ -14,6 +14,8 @@ sys.path.insert(0, os.path.join(ROOT, "tools", "readings_cloud"))
 import check_heights as ch  # noqa: E402
 import find_candidates as fc  # noqa: E402
 import propose_heights as ph  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import map_import  # noqa: E402
 
 ROOMS = [
     (1, "Great Hall", "INDOORS", "The vaulted ceiling is lost in the darkness. This room is at least sixty feet high.", {"east": (2, False)}),
@@ -35,10 +37,13 @@ def world():
     lines.append('</map>')
     with tempfile.NamedTemporaryFile('w', suffix='.xml', delete=False, encoding='utf-8') as handle:
         handle.write('\n'.join(lines))
+    seed = map_import.fresh_seed(handle.name)
     try:
-        return fc.World(handle.name, readings='', found='')
+        return fc.World(seed, readings='', found='')
     finally:
+        import shutil
         os.unlink(handle.name)
+        shutil.rmtree(seed, ignore_errors=True)
 
 
 def record(**changes):

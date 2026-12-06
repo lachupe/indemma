@@ -131,16 +131,13 @@ static func by_hand(key: String, anchor: Dictionary, hand: Dictionary) -> Dictio
 		result["facing"] = fposmod(snappedf(float(result.get("facing", 180.0)), 90.0), 360.0)
 	return result
 
-## Where a room's ways up and down stand: "up" and "down" -> the way's place, as resolve() lists it (the way's kind, footprint, facing, the
-## rule that placed it, `placed_by`), of every way the room's exits show and any of `asked`. The bake decided them once (FIX.795): its
-## records (WayRecords, data/world/ways.json.gz) are read for the map laid out (WayRecords.applies()); a bake step laying the map out in the
-## rules' mode, and a catalogue of made-up rooms (a test's), run the rules themselves (WayRules.placed_ways(): what they are and in what
-## order they apply). `cache` and `on` are the rules' (WayRules).
 static func placed_ways(catalogue: MapCatalogue, overlay: MapOverlay, id: String, asked: Array[String] = [],
 		cache: Dictionary = {}, on: MapLayout = null) -> Dictionary:
-	if not WayRecords.applies(catalogue):
-		return WayRules.placed_ways(catalogue, overlay, id, asked, cache, on)
-	return WayRecords.ends(catalogue, id, asked)
+	if WayRecords.applies(catalogue):
+		return WayRecords.ends(catalogue, id, asked)
+	if FrontStairs.holds(catalogue, id):
+		return FrontStairs.ends(catalogue, id, asked)
+	return WayRules.placed_ways(catalogue, overlay, id, asked, cache, on)
 
 ## Whether the bake's cave shell cut way `anchor`'s opening through its rock (the record's `shell_cut`, bake/way_records.py): the game
 ## cuts no hole of its own there.

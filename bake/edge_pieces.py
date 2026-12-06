@@ -15,6 +15,7 @@ never a bare map id; the VALUES keep the map ids the file holds (a, b, key, far,
 | frame       | the frame id as written (exact match only)           | `frames[id]`                                  |
 | world_moved | `K(room)`                                            | `world[room]`                                 |
 | model       | `K(room)`                                            | `models[room]`                                |
+| edge_land   | the edge's piece key                                 | `land_if[edge key]`: the record under each land answer (FEAT.517) |
 | edge_table  | order / kit_table / models_inside / unplaced / meta  | edge piece keys in the table's order (D7) / ... / {schema, rooms, sides_schema} |
 `counts` is no piece: join() counts the edges by kind. The file's text is json.dumps(sort_keys, no spaces, UTF-8): every dict of the
 table is sorted by Godot's encoder too, and the one list whose order is the table's own (`edges`) is the `order` piece.
@@ -25,8 +26,10 @@ import json
 import zlib
 
 TABLE = "edge_table"
-KINDS = ("edge", "door", "side_row", "frame", "world_moved", "model", TABLE)
-SECTIONS = ("schema", "rooms", "counts", "edges", "doors", "unplaced", "kit_table", "frames", "world", "models", "models_inside", "houses", "sides")
+LAND = "edge_land"
+KINDS = ("edge", "door", "side_row", "frame", "world_moved", "model", LAND, TABLE)
+SECTIONS = ("schema", "rooms", "counts", "edges", "doors", "unplaced", "kit_table", "frames", "world", "models", "models_inside", "houses", "sides",
+            "land_if")
 
 
 class NoRoomKey(ValueError):
@@ -90,6 +93,10 @@ def split(table, keys):
         if file_key not in by_file_key:
             raise ValueError("edge table: side row %s has no edge" % file_key)
         put("side_row", by_file_key[file_key], row)
+    for file_key, value in table["land_if"].items():
+        if file_key not in by_file_key:
+            raise ValueError("edge table: land_if %s has no edge" % file_key)
+        put(LAND, by_file_key[file_key], value)
     for frame, value in table["frames"].items():
         put("frame", frame, value)
     for room, value in table["world"].items():
@@ -132,11 +139,12 @@ def table_of(pieces, keys):
         room, direction = key.rsplit(":", 1)
         doors["%s:%s" % (room_of(room), direction)] = door
     rows = {by["edge"][key]["key"]: row for key, row in by["side_row"].items()}
+    land_if = {by["edge"][key]["key"]: value for key, value in by[LAND].items()}
     return {"schema": meta["schema"], "rooms": meta["rooms"], "counts": counts, "edges": edges, "doors": doors,
             "unplaced": table["unplaced"], "kit_table": table["kit_table"], "frames": dict(by["frame"]),
             "world": {room_of(k): v for k, v in by["world_moved"].items()},
             "models": {room_of(k): v for k, v in by["model"].items()}, "models_inside": table["models_inside"],
-            "houses": table["houses"], "sides": {"schema": meta["sides_schema"], "rows": rows}}
+            "houses": table["houses"], "sides": {"schema": meta["sides_schema"], "rows": rows}, "land_if": land_if}
 
 
 def text(table):

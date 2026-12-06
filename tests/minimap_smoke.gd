@@ -596,7 +596,7 @@ func behind_checks(minimap: Minimap) -> void:
 ## past where z 1's rooms stop.
 func mine_checks(path: String) -> void:
 	var world := MapCatalogue.new()
-	check(world.load_xml(path), world.error)
+	check(world.load_map(path), world.error)
 	var visuals := MapOverlay.new()
 	check(OverlayIO.load_files(visuals, MapOverlay.DEFAULTS, world), visuals.error)
 	if not world.rooms.has("744"):

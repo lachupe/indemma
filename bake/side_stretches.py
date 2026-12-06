@@ -338,15 +338,46 @@ def plan_rank(e, rooms, rec, built):
     return (rec.get("blocker") == sk.KIT, -scale, bool(built(rec)), shared, tuple(-ord(c) for c in e["key"]))
 
 
-def way_spans(rooms, by_key, ways, line, joined=None):
+class Lines:
+    """line_of() of each key of one `by_key` over one `rooms` (and plan()'s `joined`, FIX.934), read once, and the keys of each line, sorted: the scans below (others(),
+    covered(), way_spans(), unclosed()) read the keys on one line, never every key's line again per call (11 M line_of() calls a bake
+    before: 80 s of the side stage's profile). One Lines serves one (rooms, by_key) pair, built after both are final."""
+
+    def __init__(self, rooms, by_key, joined=None):
+        self.rooms, self.by_key, self.joined, self._line, self._on = rooms, by_key, joined, {}, None
+
+    def of(self, key):
+        """line_of() of key `key`'s edge (None: no edge in by_key, or no straight stretch)."""
+        if key not in self._line:
+            e = self.by_key.get(key)
+            self._line[key] = line_of(self.rooms, e, self.joined) if e is not None else None
+        return self._line[key]
+
+    def on(self, line):
+        """The keys of by_key whose line is `line` (line_of()'s first part), sorted."""
+        if self._on is None:
+            self._on = {}
+            for k in sorted(self.by_key):
+                ln = self.of(k)
+                if ln is not None:
+                    self._on.setdefault(ln[0], []).append(k)
+        return self._on.get(line, ())
+
+
+def lines_of(rooms, by_key, lines=None, joined=None):
+    """`lines` when given (a caller's Lines of the same rooms, by_key and joined), else a fresh Lines."""
+    return lines if lines is not None else Lines(rooms, by_key, joined)
+
+
+def way_spans(rooms, by_key, ways, line, joined=None, lines=None):
     """The spans (lattice units) of `line` (line_of()'s first part) that a real exit's corridor crosses: `ways` {key: corridor} (side_pieces'
     corridor_of(), the corridor every layer clears its pieces from, side_pieces.clear_ways()) of the keys whose edge stands on that line. Open
-    floor, never a gap of the line (unclosed(), covered())."""
+    floor, never a gap of the line (unclosed(), covered()). `joined`: plan()'s (FIX.934); `lines`: a Lines of `rooms`, `by_key` and `joined` (lines_of())."""
     out = []
-    for k, w in (ways or {}).items():
-        e = by_key.get(k)
-        ln = line_of(rooms, e, joined) if e else None
-        if ln is not None and ln[0] == line:
+    ways = ways or {}
+    for k in lines_of(rooms, by_key, lines, joined).on(line):
+        w = ways.get(k)
+        if w is not None:
             t, r = along(line[0], _Pt(w["cx"], w["cy"])), w["hw"] / cb.CELL
             out.append((t - r, t + r))
     return merged(out)
@@ -368,23 +399,23 @@ def minus(spans, cut):
     return out
 
 
-def unclosed(rooms, by_key, pieces, ceded, ways=None, joined=None):
+def unclosed(rooms, by_key, pieces, ceded, ways=None, joined=None, lines=None):
     """[(key, (lo, hi))]: the spans a key ceded (plan()) on which no other key laid a closing piece (its way's furniture left out), a real
     exit's corridor on the line left out (way_spans()): an owner that laid nothing on a stretch it owns. T0's (side_pieces.run()); nothing is
     laid again for it (the coordinator, 2026-12-03). `joined`: plan()'s."""
     out = []
+    lines = lines_of(rooms, by_key, lines, joined)
     for key, spans in sorted(ceded.items()):
-        e = by_key.get(key)
-        ln = line_of(rooms, e, joined) if e else None
+        ln = lines.of(key)
         if ln is None:
             continue
         others = []
-        for k, ps in pieces.items():
-            o = by_key.get(k)
-            if k != key and ps and o is not None and (line_of(rooms, o, joined) or (None,))[0] == ln[0]:
+        for k in lines.on(ln[0]):
+            ps = pieces.get(k)
+            if k != key and ps:
                 others += cover(ln[0][0], ps, ln[1], ln[2])
         got = merged(others)
-        for a, b in minus(merged(spans), way_spans(rooms, by_key, ways, ln[0], joined)):
+        for a, b in minus(merged(spans), way_spans(rooms, by_key, ways, ln[0], joined, lines)):
             if b - a > LEAST and not any(min(b, y) - max(a, x) > EPS for x, y in got):
                 out.append((key, (round(a, 3), round(b, 3))))
     return out
@@ -511,32 +542,34 @@ def twin_holds(world, sides, by_key, city, pieces, lone=None, held=None, ceded=(
     return out
 
 
-def others(rooms, by_key, pieces, key, joined=None):
+def others(rooms, by_key, pieces, key, joined=None, lines=None):
     """Rows (lo, hi, owner) of key `key`'s line (lattice units) the other keys' pieces lay (their islands()), each with the key laying it: where
-    another key's course stands on it, and whose (plan()'s rows for a key that lays nothing: side_pieces.owners_before()'s quiet keys)."""
-    e = by_key.get(key)
-    ln = line_of(rooms, e, joined) if e else None
+    another key's course stands on it, and whose (plan()'s rows for a key that lays nothing: side_pieces.owners_before()'s quiet keys).
+    `joined`: plan()'s (FIX.934); `lines`: a Lines of `rooms`, `by_key` and `joined` (lines_of())."""
+    lines = lines_of(rooms, by_key, lines, joined)
+    ln = lines.of(key)
     if ln is None:
         return []
     (line, lo, hi), rows = ln, []
-    for k, ps in sorted(pieces.items()):
-        other = by_key.get(k)
-        if k != key and ps and other is not None and (line_of(rooms, other, joined) or (None,))[0] == line:
+    for k in lines.on(line):
+        ps = pieces.get(k)
+        if k != key and ps:
             rows += [(a, b, k) for a, b in islands(line[0], ps, lo, hi)]
     return owner_rows(rows)
 
 
-def covered(rooms, by_key, pieces, key, share, ways=None, extra=(), joined=None):
+def covered(rooms, by_key, pieces, key, share, ways=None, extra=(), joined=None, lines=None):
     """Whether key `key`'s line (its stretch) is closed by the other keys' pieces on it (their islands(): the stretches plan() gives them and
     T10 reads), a real exit's corridor counted open floor (way_spans()), and `extra` (lattice spans of the line its own record leaves closed by
     no stone: water, a town wall beside it, a mouth's or plot's span: side_pieces' wall_extra, the spans its gap check counts closed), over
-    `share` of it (side_checks.COVER_MOST: one bar): the proof of a HELD side (side_pieces.owners_before(), unproven_holds(); side_frames)."""
-    e = by_key.get(key)
-    ln = line_of(rooms, e, joined) if e else None
+    `share` of it (side_checks.COVER_MOST: one bar): the proof of a HELD side (side_pieces.owners_before(), unproven_holds(); side_frames).
+    `joined`: plan()'s (FIX.934); `lines`: a Lines of `rooms`, `by_key` and `joined` (lines_of())."""
+    lines = lines_of(rooms, by_key, lines, joined)
+    ln = lines.of(key)
     if ln is None:
         return False
-    (line, lo, hi), spans = ln, spans_of(others(rooms, by_key, pieces, key, joined))
-    spans += [(max(lo, a), min(hi, b)) for a, b in list(way_spans(rooms, by_key, ways, line, joined)) + list(extra) if min(hi, b) > max(lo, a)]
+    (line, lo, hi), spans = ln, spans_of(others(rooms, by_key, pieces, key, joined, lines))
+    spans += [(max(lo, a), min(hi, b)) for a, b in list(way_spans(rooms, by_key, ways, line, joined, lines)) + list(extra) if min(hi, b) > max(lo, a)]
     return sum(b - a for a, b in merged(spans)) >= share * (hi - lo) - SHARE_SLACK * (hi - lo)
 
 
@@ -569,18 +602,15 @@ def wall_over(world, lines, e):
     return ""
 
 
-def seat(walls, word=None):
-    """FIX.907 (Fable, 2026-12-04; fact face.wall): the one face of a way with a leaf the leaf hangs on, its seat. `walls` {"a"|"b": face.wall
-    of that face ("kit" | "course:<kind>" | "model:<space>" | "land" | "none")}, `word` the door's own face word (the edge's door `face`). The
-    first that applies: (1) the face a miniature, an instance or a way walked through owns (`model:`: the model's doorway is the frame; the user:
-    "the miniatore or instance should always take ownership"); (2) the one face whose side closes (a wall, a course, the land); (3) the door's
-    word; (4) face a. Pure: side_pieces.face_walls() asks it for every leaf way."""
+def seat(walls, word=None, owner=None):
     faces = [f for f in ("a", "b") if f in walls]
     if not faces:
         return "a"
     for f in faces:
         if str(walls[f]).startswith("model:"):
             return f
+    if owner in faces:
+        return owner
     closed = [f for f in faces if walls[f] != "none"]
     if len(closed) == 1:
         return closed[0]

@@ -1,6 +1,8 @@
 # tier: parked
 extends "res://tests/test_support.gd"
 
+const SeedMaps = preload("res://tests/seed_maps.gd")
+
 # The map report (tools/map_report.gd, src/runtime/map/map_measures.gd, docs/current/testing-and-tools.md, "The map report").
 #
 # A made-up map of two areas, loaded the way the tool loads a map, the rules' spaces and all, with
@@ -53,11 +55,7 @@ func run() -> void:
 
 ## One room as MMapper writes it, with an area.
 static func room(id: String, name: String, cell: Vector3i, area: String, exits: Dictionary) -> String:
-	var text: String = '<room id="%s" name="%s"><area>%s</area><coord x="%d" y="%d" z="%d"/><terrain>FIELD</terrain>' % [
-		id, name, area, cell.x, cell.y, cell.z]
-	for direction: String in exits:
-		text += '<exit dir="%s"><to>%s</to></exit>' % [direction, exits[direction]]
-	return text + "</room>"
+	return SeedMaps.room(id, "", name, cell, "FIELD", exits, [["area", area]])
 
 static func made_up_map() -> String:
 	var rooms: PackedStringArray = []
@@ -98,7 +96,7 @@ static func made_up_map() -> String:
 	rooms.append(room("51", "Hall", Vector3i(13, -1, 0), "Otherland", {"west": "50", "up": "52"}))
 	rooms.append(room("52", "Loft", Vector3i(12, -4, 0), "Otherland", {"east": "53", "down": "50"}))
 	rooms.append(room("53", "Loft", Vector3i(13, -4, 0), "Otherland", {"west": "52"}))
-	return '<map type="mmapper2xml" version="1.0.0">' + "".join(rooms) + "</map>"
+	return SeedMaps.join(rooms)
 
 ## The user's overlay of the made-up map: the huts, the shed and the hall as spaces, the lean-to put
 ## into the last room's cell, the knoll kept where it is, and two positions the layout cannot apply.
@@ -121,9 +119,7 @@ func made_up() -> void:
 	var overlay_path: String = "user://map-report-%d.json" % OS.get_process_id()
 	var json_path: String = "user://map-report-%d.out.json" % OS.get_process_id()
 	scratch.append_array([xml_path, overlay_path, json_path])
-	var xml := FileAccess.open(xml_path, FileAccess.WRITE)
-	xml.store_string(made_up_map())
-	xml.close()
+	SeedMaps.write(xml_path, made_up_map())
 	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(made_up_overlay())) == OK, "The made-up overlay is written")
 	var laid: Array[String] = [overlay_path]
 	var loaded: Dictionary = MapReportTool.load_map(xml_path, MapSource.stack(laid))
@@ -264,10 +260,8 @@ func off_grid() -> void:
 		var xml_path: String = "user://map-report-grid-%d-%d.xml" % [OS.get_process_id(), int(half)]
 		var overlay_path: String = "user://map-report-grid-%d-%d.json" % [OS.get_process_id(), int(half)]
 		scratch.append_array([xml_path, overlay_path])
-		var xml := FileAccess.open(xml_path, FileAccess.WRITE)
-		xml.store_string('<map type="mmapper2xml" version="1.0.0">' + room("1", "Hall", Vector3i(0, 0, 0), "Testland", {"east": "2"})
-			+ room("2", "Hall", Vector3i(1, 0, 0), "Testland", {"west": "1", "east": "3"}) + room("3", "Hall", Vector3i(4, 0, 0), "Testland", {"west": "2"}) + "</map>")
-		xml.close()
+		SeedMaps.write(xml_path, SeedMaps.join([room("1", "Hall", Vector3i(0, 0, 0), "Testland", {"east": "2"}),
+			room("2", "Hall", Vector3i(1, 0, 0), "Testland", {"west": "1", "east": "3"}), room("3", "Hall", Vector3i(4, 0, 0), "Testland", {"west": "2"})]))
 		var file: Dictionary = OverlaySchema.empty()
 		file["rooms"] = {"2": {"position": {"at": [1.5, 0]}}, "3": {"position": {"at": [2.0 if half else 2.5, 0]}}}
 		check(AtomicFile.write_text(overlay_path, OverlayIO.layout(file)) == OK, "The off-grid overlay is written")

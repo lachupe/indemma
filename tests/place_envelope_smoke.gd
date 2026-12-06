@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const SeedMaps = preload("res://tests/seed_maps.gd")
+
 # The envelope of a vast place (TODO FEAT.29, phase 2; src/runtime/world/place_envelope.gd).
 #
 # On a made-up map: a field, and an instance entered north from it: a tunnel of two rooms, then a cavern of four rooms
@@ -43,12 +45,12 @@ static func made_up_map() -> String:
 	rooms.append(LocalSpaces.room_xml("20", "", "Sloping Corridor", Vector3i(50, 52, 0), "TUNNEL", {"west": "21", "south": "10"}))
 	rooms.append(LocalSpaces.room_xml("10", "", "Vast Cavern", Vector3i(50, 51, 0), "CAVERN", {"north": "20", "south": "11", "east": "13"}))
 	rooms.append(LocalSpaces.room_xml("13", "", "Vast Cavern", Vector3i(51, 51, 0), "CAVERN", {"west": "10", "south": "12"}) \
-		.replace("</room>", '<exit dir="east"><to>14</to><exitflag>DOOR</exitflag></exit></room>'))
+		+ "exit east\n  to 14\n  exitflag DOOR\n")
 	rooms.append(LocalSpaces.room_xml("11", "", "Vast Cavern", Vector3i(50, 50, 0), "CAVERN", {"north": "10", "east": "12"}))
 	rooms.append(LocalSpaces.room_xml("12", "", "Vast Cavern", Vector3i(51, 50, 0), "CAVERN", {"west": "11", "north": "13"}))
 	rooms.append(LocalSpaces.room_xml("14", "", "Back Cave", Vector3i(52, 51, 0), "CAVERN", {}) \
-		.replace("</room>", '<exit dir="west"><to>13</to><exitflag>DOOR</exitflag></exit></room>'))
-	return '<map type="mmapper2xml" version="1.0.0">' + "".join(rooms) + "</map>"
+		+ "exit west\n  to 13\n  exitflag DOOR\n")
+	return SeedMaps.join(rooms)
 
 ## Each cavern room's sides as the real cavern's (tools/place_envelopes.py): near walls west and north, the north-east
 ## room's north with three blocked mouths and its east door a boulder, the south-east room's south and east a rim.
@@ -480,9 +482,7 @@ func check_explorer() -> void:
 	var xml_path: String = "user://place-envelope-test-%d.xml" % OS.get_process_id()
 	var overlay_path: String = "user://place-envelope-test-%d.json" % OS.get_process_id()
 	scratch.append_array([xml_path, overlay_path])
-	var file := FileAccess.open(xml_path, FileAccess.WRITE)
-	file.store_string(made_up_map())
-	file.close()
+	SeedMaps.write(xml_path, made_up_map())
 	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(made_up_overlay())) == OK, "The made-up overlay is written")
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
