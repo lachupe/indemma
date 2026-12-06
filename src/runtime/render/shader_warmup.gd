@@ -1196,7 +1196,7 @@ func _advance(frame_ms: float) -> void:
 				_making = false
 				_mark(Stage.KICK, 0)
 				return
-			_take(_maker.take())
+			_hold_made(_maker.take())
 			var asked: Array = _next_asked()
 			if asked.is_empty():
 				stage = Stage.ATTACH
@@ -1552,9 +1552,9 @@ func _make_material(id: String) -> void:
 	if _materials.has(id):
 		return
 	if id.begins_with(STD):
-		_take([MaterialLibrary.kind_for_key(id.trim_prefix(STD))])
+		_hold_made([MaterialLibrary.kind_for_key(id.trim_prefix(STD))])
 	elif id.begins_with("res://") and ResourceLoader.exists(id):
-		_take([load(id)])
+		_hold_made([load(id)])
 	_piece = _short(id)
 
 func _next_asked() -> Array:
@@ -1576,7 +1576,7 @@ func _next_asked() -> Array:
 		asked.append(_given.pop_front())
 	return asked
 
-func _take(made: Array) -> void:
+func _hold_made(made: Array) -> void:
 	for item: Variant in made:
 		var material: Material = null
 		if item is BaseMaterial3D:
@@ -1617,7 +1617,7 @@ func _provided() -> void:
 	for item: Variant in shaders_provider.call():
 		made.append(item if item is Shader else load(str(item)))
 	shaders_provider = Callable()
-	_take(made)
+	_hold_made(made)
 
 ## A kind's name for the panel: the shader's file, or "standard material".
 static func _short(id: String) -> String:

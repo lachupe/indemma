@@ -107,6 +107,19 @@ func pieces() -> void:
 	label.free()
 	warmup.free()
 
+func stamp_across_scales(make: Callable) -> void:
+	var probe: ShaderWarmup = make.call()
+	var own: float = root.scaling_3d_scale
+	var views: PackedStringArray = []
+	for scale: float in [1.0, 0.7, 0.5]:
+		RenderScale.choose(root, scale, "forward_plus")
+		await process_frame
+		views.append(str(probe.stamp_now()["view"]))
+	RenderScale.choose(root, own)
+	check(views[0] == views[1] and views[1] == views[2] and not views[0].is_empty(),
+		"the stamp's view is the same at every live render scale and mode: %s" % ", ".join(views))
+	probe.queue_free()
+
 func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	var now: Dictionary = {"engine": "e1", "build": "b1", "device": "d1", "view": "msaa=0", "shader_cache_files": 50,
 		"pipeline_cache": "present"}
