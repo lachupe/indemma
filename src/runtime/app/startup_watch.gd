@@ -68,8 +68,10 @@ func begin_load(path: String, visual_path: String = "") -> void:
 		Prof.end("map_load")
 		if not laid.error.is_empty():
 			return {"error": laid.error}
+		laid.overlay.features()
 		return {"catalogue": laid.catalogue, "overlay": laid.overlay, "map_path": path, "overlay_path": visual_path,
-			"surface": laid.surface, "ground": laid.ground, "land_pictures": laid.land_pictures}
+			"surface": laid.surface, "ground": laid.ground, "land_pictures": laid.land_pictures,
+			"landmarks": LandmarkRegistry.read()}
 	))
 	if not ports.start.worker().is_started():
 		ports.map.set_loading(false)
@@ -104,6 +106,7 @@ func finish_load(result: Dictionary) -> void:
 		return
 	startup.begin("view")
 	warmup.view_opening(ports.ui.viewport())
+	FrameBudget.begin(&"view.adopt")
 	ports.ui.results.clear()
 	var loaded_catalogue: MapCatalogue = result["catalogue"]
 	ports.map.set_catalogue(loaded_catalogue)
@@ -111,21 +114,28 @@ func finish_load(result: Dictionary) -> void:
 	DiscoveryPolicy.of(ports.map.catalogue()).configure(ports.map.catalogue(), ports.session.knowledge().data if ports.session.knowledge() != null else {}, discovery.discovery_enabled())
 	zones.count_found(ports.map.catalogue(), ports.session.knowledge())
 	mob_panel.discovery_mode = DiscoveryPolicy.of(ports.map.catalogue()).enabled
+	FrameBudget.end(&"view.adopt")
 	var loaded_overlay: MapOverlay = result["overlay"]
 	var loaded_map_path: String = result["map_path"]
 	var loaded_overlay_path: String = result["overlay_path"]
 	ports.map.set_overlay(loaded_overlay)
 	ports.map.set_map_path(loaded_map_path)
 	ports.map.set_overlay_path(loaded_overlay_path)
+	FrameBudget.begin(&"view.commit")
 	BakedMapLoad.commit(ports.map.catalogue(), ports.map.overlay())
+	FrameBudget.end(&"view.commit")
+	FrameBudget.begin(&"view.link")
 	ports.session.link_now().use_map(ports.map.catalogue())
+	FrameBudget.end(&"view.link")
 	var previous_grid: String = ports.map.window().grid_mode
 	var previous_targets: Array[Node3D] = ports.map.window().extra_tooltip_targets
 	var previous_mobs: bool = ports.ui.theory_mobs()
+	FrameBudget.begin(&"view.window")
 	var fresh := MapWindow.new()
 	fresh.grid_mode = previous_grid
 	fresh.extra_tooltip_targets = previous_targets
 	ports.map.replace_window(fresh)
+	FrameBudget.end(&"view.window")
 	ports.ui.set_theory_mobs(previous_mobs)
 	ports.map.window().horizon.level_made.connect(distant_level_made)
 	var first: String = navigator.resolve_reference(ports.start.initial_reference())
@@ -137,28 +147,43 @@ func finish_load(result: Dictionary) -> void:
 	var ground_held: Object = result.get("ground")
 	var ground_input: GroundInput = ground_held as GroundInput
 	ports.map.window().horizon.take_ground(ground_input)
+	FrameBudget.begin(&"view.configure")
 	ports.map.window().configure(ports.map.catalogue(), ports.map.overlay(), first)
+	FrameBudget.end(&"view.configure")
 	ports.map.window().maze_mist.lighting = ports.ui.lighting
+	FrameBudget.begin(&"view.horizon")
 	ports.map.horizon_view.build(ports.map.catalogue(), ports.map.overlay())
+	FrameBudget.end(&"view.horizon")
 	var loaded_surface: WorldSurfaceScript = result.get("surface")
 	ports.map.set_world_surface(loaded_surface)
 	var fitting: WorldSurfaceScript = ports.map.world_surface() if ports.map.world_surface() != null and ports.map.world_surface().fits(ports.map.catalogue()) else null
 	ports.map.terrain.take_pictures(TypedRead.dict(result, "land_pictures"))
-	Prof.begin("terrain.configure")
+	FrameBudget.begin(&"view.terrain")
 	ports.map.terrain.configure(fitting, ports.map.window(), [ports.map.window().horizon.material, ports.map.horizon_view.material])
-	Prof.end("terrain.configure")
+	FrameBudget.end(&"view.terrain")
 	ports.map.terrain.take_ground(ground_input)
 	ports.map.horizon_view.set_ranges(not ports.map.terrain.absolute)
+	FrameBudget.begin(&"view.cover")
 	ports.ui.ground_cover.window = ports.map.window()
 	ports.ui.ground_cover.set_catalogue(ports.map.catalogue())
+	FrameBudget.end(&"view.cover")
+	FrameBudget.begin(&"view.body")
 	ports.body_view.forget()
 	ports.body.ghost.visible = false
 	ports.body_view.confirm_body(ports.session.link_open() and not live.is_empty() and live == first)
 	session_controller.update_body_look()
-	ports.ui.hud.minimap.registry = ports.map.read_landmarks()
+	FrameBudget.end(&"view.body")
+	FrameBudget.begin(&"view.minimap")
+	var registry: LandmarkRegistry = result["landmarks"]
+	ports.ui.hud.minimap.registry = ports.map.take_landmarks(registry)
 	ports.ui.hud.minimap.show_map(ports.map.catalogue(), ports.map.overlay())
+	FrameBudget.end(&"view.minimap")
+	FrameBudget.begin(&"view.confirm")
 	navigator.confirm_room(first, true)
+	FrameBudget.end(&"view.confirm")
+	FrameBudget.begin(&"view.camera")
 	camera_controller.set_view_mode(camera_controller.orbit_mode())
+	FrameBudget.end(&"view.camera")
 	if not ports.session.game_away().is_empty():
 		ports.body_view.confirm_body(false)
 		session_controller.update_body_look()
@@ -173,10 +198,12 @@ func finish_load(result: Dictionary) -> void:
 	if not start_mode.is_empty():
 		ports.start.set_start_view_mode(&"")
 		camera_controller.set_view_mode(start_mode)
+	FrameBudget.begin(&"view.settle")
 	ports.ui.remember_settings()
 	editor.forget()
 	editor.offer_recovery()
 	ports.ui.update_room_details()
+	FrameBudget.end(&"view.settle")
 	startup.end("view", {"done": ports.map.catalogue().rooms.size()})
 	begin_settling()
 

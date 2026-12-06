@@ -487,4 +487,4 @@ static func show_ceilings(window: MapWindow, roof: MapRoof, inside: bool) -> voi
 	for id: String in roof.rooms:
 		var view: MapRoomView = window.views.get(id) as MapRoomView if window != null else null
 		if view != null:
-			view.set_ceiling(window.ceilings_shown() and inside and not roof.house_inside)     # the model is its ceiling (ADR 0093)
+			view.set_ceiling(window.ceilings_shown() and inside and not roof.keeps_inside)

@@ -21,9 +21,9 @@ func place_of(cand: Dictionary) -> Vector3:
 		y = layout.ground.at(cell.x * Grid.SIZE, -cell.y * Grid.SIZE)
 	return Vector3((cell.x - origin.x) * Grid.SIZE, y + PlaceLabelView.LIFT, -(cell.y - origin.y) * Grid.SIZE)
 
-func read_landmarks() -> LandmarkRegistry:
-	landmarks = LandmarkRegistry.read()
-	place_labels.set_places(PlaceLabels.candidates(landmarks, catalogue) if catalogue != null and catalogue.layout != null else [])
+func take_landmarks(registry: LandmarkRegistry) -> LandmarkRegistry:
+	landmarks = registry
+	place_labels.set_places(PlaceLabels.candidates(registry, catalogue) if catalogue != null and catalogue.layout != null else [])
 	return landmarks
 
 const ExitLinesScript = preload("res://src/runtime/world/exit_lines.gd")
@@ -60,6 +60,7 @@ var startup := StartupMonitor.new(RendererChoice.summary)
 var loading_panel := LoadingPanel.new()
 var readers := SessionReaders.build()
 var startup_watch: StartupWatch = StartupWatch.new(contexts)
+var render_scale := RenderScale.new()
 var auto_load: bool = true
 var persist_settings: bool = true
 var renderer_choice: String = "auto"
@@ -169,6 +170,8 @@ func _ready() -> void:
 		var io: IoQueue = IoQueue.install(get_tree().root)
 		io.quiet_source = func() -> bool:
 			return not link.is_open() or vitals.position() in ["resting", "sleeping"]
+	render_scale.watch(get_tree(), func() -> bool: return not contexts.map.starting())
+	render_scale.set_dynamic(RenderScale.dynamic_for_run(OS.get_cmdline_user_args()))
 	var session: Contexts.SessionContext = contexts.session
 	session.link = link
 	session.room_objects = room_objects
@@ -261,6 +264,7 @@ func _ready() -> void:
 		return not loading and not startup_watch.warmup.holds_play() and not startup.running_besides(StartupMonitor.GRAPHICS)
 	contexts.map.host_start_progress = func() -> float: return StartupMonitor.progress_of(startup.snapshot())
 	contexts.map.terrain = world_terrain
+	contexts.map.zones = zones.book
 	contexts.ui.combat = combat
 	contexts.ui.sound = SoundEngine.new(SoundSettings.new(GraphicsSettings.CFG, persist_settings))
 	contexts.ui.host_flash = flash
@@ -393,7 +397,7 @@ func _fill_editor_context(ed: Contexts.EditorContext) -> void:
 	ed.host_request_room = func(id: String, relocate: bool) -> bool: return navigator.request_room(id, relocate)
 	ed.host_focus_room = func() -> void: camera_controller.reset_view()
 	ed.host_show_minimap = func() -> void:
-		hud.minimap.registry = read_landmarks()
+		hud.minimap.registry = take_landmarks(LandmarkRegistry.read())
 		hud.minimap.show_map(catalogue, overlay)
 	ed.host_has_session = func() -> bool: return session_controller != null
 	ed.host_run_line = func(text: String, echo_it: bool) -> void: session_controller.run_line(text, echo_it)
@@ -736,6 +740,7 @@ var _quitting: bool = false
 
 func _exit_tree() -> void:
 	QuitClock.mark("the playground leaves the tree (its children have)")
+	render_scale.unwatch()
 	if worker != null: worker.wait_to_finish()
 	if document != null and document.overlay_worker != null: document.overlay_worker.wait_to_finish()
 	zones.finish()

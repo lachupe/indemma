@@ -6,6 +6,14 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-06 — The world has a sound of its own: fields, woods, hills, mountains, marshes, caves and tombs each play their ambience, with crickets at night and rain over them, crossfading as you walk.
+
+## 2026-12-06 — Each area now has its own music (Lewis Buckingham's), fading slowly from one area's track into the next; Settings > Sound sets the fade length.
+
+## 2026-12-06 — Release builds ship with their shaders compiled ahead: a first start is a few seconds shorter, and later starts no longer stall on shader loads (worst frame 958 → 175 ms); the download grows by about 80 MB (PERF.39)
+
+## 2026-12-06 — Graphics > Dynamic resolution (off by default): the render scale steps down a notch while the graphics card falls behind, and back up when it has room (PERF.24)
+
 ## 2026-12-06 — The launcher's Reset no longer reports its own log as not deleted on Windows.
 
 ## 2026-12-06 — The world is built by the new bake: the map is now kept as text in the project (data/map), and a small map edit rebuilds only what it touches. It is the same world, loaded from the bake's binary files (faster loads). Four wrong down exits are gone and the map's exit corrections are kept. Front stairs before spaces entered only up or down no longer depend on the land (FIX.927)
@@ -289,11 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-04 — A room's stone, its pale elven tint and a Dunlending village's earth streets now follow the same people as its walls and doors.
 
 ## 2026-12-04 — Who built a room is decided once, before the bake: walls, arches, doors, roofs and huts all follow the same people.
-
-## 2026-12-04 — A room's builders are decided once (bake/folk.py, data/world/people.json): the towers, gates and huts follow that one answer.
-
-## 2026-12-04 — A way down in the open land now gets room for at least a small trapdoor or hole on its flat ground where the land beside it is already level, instead of finding no place at all.
-
-## 2026-12-04 — A release bake that fails part way now keeps its stages: the resume after a fix bakes only what the fix makes stale.
-
-## 2026-12-04 — A made-up test map laid out like the game's takes its ways up and down from the rules, never from the real map's way records

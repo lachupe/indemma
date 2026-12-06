@@ -44,7 +44,8 @@ static func roof_facts(catalogue_data: MapCatalogue, overlay_data: MapOverlay, r
 	return {"ways": ways_out(catalogue_data, rooms, cells, cells), "smial": Settlements.is_smial(catalogue_data, overlay_data, own),
 		"elven_roof": Settlements.nearest_named(catalogue_data, near, func(room: String) -> String: return overlay_data.stated(catalogue_data, room, "elven_roof")),
 		"culture_around": Settlements.culture_around(catalogue_data, overlay_data, near),
-		"house": DoorLook.house_record(catalogue_data, overlay_data, house_plan(catalogue_data, rooms, cells))}
+		"house": DoorLook.house_record(catalogue_data, overlay_data, house_plan(catalogue_data, rooms, cells)),
+		"keeps_inside": keeps_inside(catalogue_data, overlay_data, own)}
 
 func forget_buildings() -> void:
 	_keys.clear()
@@ -260,6 +261,11 @@ func register(group: Array[String]) -> void:
 			_keys[room] = own
 
 const RUIN_NAMES: Array[String] = ["ruin", "ruins", "ruined", "roofless"]
+
+static func keeps_inside(catalogue_data: MapCatalogue, overlay_data: MapOverlay, rooms: Array[String]) -> bool:
+	if Settlements.house_inside(catalogue_data, overlay_data, rooms):
+		return true
+	return ruined(catalogue_data, rooms) and rooms.any(func(room: String) -> bool: return not chosen(catalogue_data, overlay_data, room).is_empty())
 
 static func ruined(catalogue_data: MapCatalogue, rooms: Array[String]) -> bool:
 	for room: String in rooms:

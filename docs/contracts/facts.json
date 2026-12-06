@@ -395,6 +395,36 @@
    "state": "settled"
   },
   {
+   "id": "land.pictures",
+   "sees": "the land's mountain country and regions' rock pictures (WorldTerrain.show_country()) and on which layout they were made: land_pictures() may run on the loader's thread (BakedMapLoad.Options.land_prep) before commit(), so each set carries the layout's stamp (WorldTerrain.layout_stamp(): the layout, its places, surface and elevation versions, and the cells of the miniature rooms realised in the world) and show_country() takes it only where the committed layout still has that stamp, else makes them again (F10, the FIX.947 class). Same rule as edges.baked_in_use: what the loader thread makes of the uncommitted layout is checked against the committed map before use; layout-free reads (noise, the paint files, the feature catalogue, the landmark registry) need no stamp, and the place labels' candidates are made on the committed map, never on the loader",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/world_terrain.gd:land_pictures",
+   "record": "",
+   "readers": [
+    "src/runtime/app/startup_watch.gd",
+    "src/runtime/app/baked_map_load.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "PlaceLabels\\.candidates\\(|country_image\\(|region_rock_image\\(",
+     "paths": [
+      "src/runtime/app/startup_watch.gd",
+      "src/runtime/app/baked_map_load.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.54"
+    }
+   ],
+   "guards": [
+    "tests/side_one_drawer_smoke.gd"
+   ],
+   "drawn_check": "tests/side_one_drawer_smoke.gd (m) (on the shipped map loaded as the game loads it: the country picture shown equals country_image() of the committed layout)",
+   "ticket": "PERF.54",
+   "state": "settled"
+  },
+  {
    "id": "side_pieces.drawn_edges",
    "sees": "which edges of the bake's side pieces the game draws (SidePieces.closed): every edge the edge table calls no closed course, void, opening or drawn way left out, and a closed side off the land or an opening no single frame frames; judged on the main thread on the layout as it stands (its version), never on the loader's thread: there the file is only read ahead (SidePieces.read_ahead(), PERF.54, FIX.947)",
    "stage": "game runtime",
@@ -4059,6 +4089,26 @@
    "state": "settled"
   },
   {
+   "id": "render.material_kinds",
+   "sees": "which shader each shared material draws in: every feature combination MaterialLibrary can hand out (standard() flags and glow, textured() with or without a normal map, front_depth() by cull, and the see-through twins of each), saved as the resources the release export bakes (Forward+, ADR 0269) and the warm-up takes",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/material_library.gd:kinds",
+   "record": "data/render/material_kinds/ (one .tres a kind and index.json by shader key; written by tools/material_kinds.sh)",
+   "readers": [
+    "src/runtime/render/material_library.gd",
+    "src/runtime/render/shader_warmup.gd",
+    "tools/material_kinds.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/material_kinds_smoke.gd"
+   ],
+   "drawn_check": "tests/material_kinds_smoke.gd (the saved kinds equal MaterialLibrary.kinds(); every flag combination, its twins, textured() and front_depth() land on a saved kind; the warm-up takes the saved one)",
+   "ticket": "PERF.39",
+   "state": "settled"
+  },
+  {
    "id": "start.batch_through",
    "sees": "when the pipelines asked for are through: the warm-up's next batch may go, a figure stage may show its new figure; every worker thread broken off once since the marker where the caches are proven warm (or, for a figure, nothing new was asked), no long run for CLEAR_MS otherwise, a timed settle where the threads' clocks cannot be read",
    "stage": "game runtime",
@@ -4415,6 +4465,45 @@
    ],
    "drawn_check": "tests/frame_budget_smoke.gd (held = work + the drawing's own CPU; a frame held past 25 ms is written with held_ms; the minute's median, worst and counts past 15/33/100 ms)",
    "ticket": "PERF.50",
+   "state": "settled"
+  },
+  {
+   "id": "render.scale",
+   "sees": "the share of the window the main view's 3D is drawn at this frame, and how it is scaled up (FSR 1 below 100 % on Forward+, bilinear otherwise): the Render scale setting as the ceiling, lowered a step of the menu's shares (floor 50 %) by Dynamic resolution while the main view's GPU time is over the frame's budget",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/render_scale.gd:choose",
+   "record": "user://renderer.cfg ([rendering] scaling_3d/scale, the ceiling; [indemma] dynamic_scale)",
+   "readers": [
+    "src/runtime/render/renderer_choice.gd",
+    "src/runtime/hud/graphics_dialog.gd",
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/core/frame_budget.gd",
+    "tools/perf_tour.gd",
+    "tools/render_probe.gd",
+    "tools/frame_cost_probe.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "scaling_3d_(scale|mode)\\s*=[^=]",
+     "paths": [
+      "src/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [
+      "src/runtime/render/render_scale.gd",
+      "src/runtime/render/figure_stage.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.24 (RendererChoice.apply_scale(), ShaderWarmup's --warm-scale and the probes' own writes moved to the owner or deleted; FigureStage sets its own SubViewport, not the main view)"
+    }
+   ],
+   "guards": [
+    "tests/render_scale_smoke.gd",
+    "tests/shader_warmup_smoke.gd"
+   ],
+   "drawn_check": "tests/render_scale_smoke.gd (a share chosen reaches the root viewport with its mode through the owner; one sample a drawn frame: slow drawn frames step down one step after the window and the gap, frames that draw nothing or a GPU time of 0 give no sample and no step; the step rule on a synthetic GPU load settles with no change in its second half, never under the floor or over the ceiling; tests/shader_warmup_smoke.gd: the warm stamp is the same at every live scale)",
+   "ticket": "PERF.24",
    "state": "settled"
   },
   {
@@ -5237,6 +5326,60 @@
    "state": "settled"
   },
   {
+   "id": "sound.area_track",
+   "sees": "which music plays: the track of the area the body stands in (the map's area field, never the room looked at), fading slowly into the next area's over the Music fade setting (25 s by default, 10 to 60), turning back from where it is when the body returns mid-fade, fading out where a room has no area, and leaving the music as it is where an area's track is missing; silent in an agent's or a test's game run",
+   "stage": "game runtime",
+   "owner": "src/runtime/audio/music_player.gd:track_of",
+   "record": "assets/zones/areas/<key>.mp3 (store pack zones, ZoneBook.music_path)",
+   "readers": [
+    "src/runtime/audio/loop_voices.gd",
+    "src/runtime/audio/music_fade.gd",
+    "src/runtime/map/zone_book.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/music_fade_smoke.gd",
+    "tests/music_player_smoke.gd",
+    "tests/test_audio_no_game_text.py"
+   ],
+   "drawn_check": "tests/music_player_smoke.gd (a made catalogue with two areas: the player on the Music bus holds the track of the body's area at full after the fade, the other track stopped with its place kept; looking at another room changes nothing; a silent engine plays nothing)",
+   "ticket": "FEAT.529",
+   "state": "settled"
+  },
+  {
+   "id": "sound.bed",
+   "sees": "which ambience bed plays under everything: the bed of the body's room by its own reading, else the bed most (two thirds) of its Space's read rooms share, else its terrain's (the biome), else the default; an open-air bed never in a room indoors (the indoor bed) or under rock (the cave bed); an id with no file plays its catalogue fallback, else nothing; the bed's night loop mixed in by the dark, the weather's loop (rain, storm, snow) over it where the sky is seen, heard muffled under a roof; a few seconds' crossfade on a change; paused while ambience is off; silent in an agent's or a test's game run",
+   "stage": "game runtime",
+   "owner": "src/runtime/audio/bed_choice.gd:bed_of",
+   "record": "data/audio/room_sounds.json.gz (tools/readings_sound.py from data/world/readings: rooms, terrain, default); data/audio/sound_catalogue.json (files, fallback, open_air, roofed, <bed>.night); assets/sounds (store pack sounds)",
+   "readers": [
+    "src/runtime/audio/bed_player.gd",
+    "src/runtime/audio/sound_catalogue.gd",
+    "src/runtime/audio/loop_voices.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "room_sounds\\.json",
+     "allow": [
+      "src/runtime/audio/bed_choice.gd",
+      "tools/readings_sound.py"
+     ],
+     "known": [],
+     "removed_by": ""
+    }
+   ],
+   "guards": [
+    "tests/bed_player_smoke.gd",
+    "tests/test_readings_sound.py",
+    "tests/test_audio_no_game_text.py"
+   ],
+   "drawn_check": "tests/bed_player_smoke.gd (a made catalogue, table and three-room map: the Ambience player's stream is the catalogue file of bed_of()'s answer for the body's room after the fade; walking on crossfades to the next room's file)",
+   "ticket": "FEAT.530",
+   "state": "settled"
+  },
+  {
    "id": "fx.event_look",
    "sees": "what an event looks like: the spell and fight effects drawn for a cast's gather, release, fizzle and backfire, an attack spell's carrier and impact, a heal, a parry's sparks, an earthquake's wave, debris and dust, the moment sanctuary, armour or shield takes hold, and an attack spell's kill variant (FEAT.521: a death line lands the spell at once as a kill, FxPlayer.slain()) (data/fx/effects.json: cue -> look, and a tint for a cue that names no spell; a spell's school, which gives the colour, and its level, which alone gives the scale, come from the spell table, fact spell.identity). Played by FxPlayer.play(), called by CombatDirector and its helpers with the figures they resolved and the impact time they computed; the fx layer listens to nothing, resolves no names and queues no blows. Particles and effect quads of events are made only in the fx layer. Every cue's moments are a record whether or not anything is drawn (FxCue): FxPlayer.sounded(cue, phase, source, at, facts) gives gather, release, fizzle, backfire, carrier, impact, kill and ended before the look-up, the Spell effects setting and the budget, for casters with no figure too (FEAT.536); blows and the parry's sparks never sound through it",
    "stage": "game runtime",
@@ -5387,6 +5530,38 @@
    ],
    "drawn_check": "tests/fx_player_smoke.gd (shell_checks: a tint and the sanctuary shell are one overlay with the shell its next pass, the shell alone once the tint goes, nothing left once it ends; the budget keeps the player's and the target's shells)",
    "ticket": "FEAT.521",
+   "state": "settled"
+  },
+  {
+   "id": "house.inside",
+   "sees": "what stands round the body inside a building whose model stands: the model kept (a ruin with its chosen model, roofless; a model that is its rooms' inside, ADR 0093), with no room ceiling, no kit walls seen from inside and no room sides under it; or the model taken off, with the rooms' kit walls seen from inside and their ceilings (FIX.951: the user's ruins stood under a plank ceiling inside, 1020 and 2227)",
+   "stage": "bake (layout: the buildings' roof facts)",
+   "owner": "bake/rooms/map_buildings.gd:keeps_inside",
+   "record": "data/world/layout.json buildings.clusters[key].roof.keeps_inside (MapBuildings.roof_facts)",
+   "readers": [
+    "src/runtime/world/building_index.gd",
+    "src/runtime/rooms/map_roof.gd",
+    "src/runtime/world/map_window.gd",
+    "src/runtime/world/window_roofs.gd",
+    "src/runtime/world/side_draw.gd",
+    "src/runtime/render/map_lighting.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bhouse_inside\\b",
+     "paths": [
+      "src/runtime/**/*.gd"
+     ],
+     "allow": []
+    }
+   ],
+   "guards": [
+    "tests/buildings_smoke.gd",
+    "tests/smial_roofs_smoke.gd"
+   ],
+   "drawn_check": "tests/smial_roofs_smoke.gd (a lid that keeps its inside stays up with the body inside; one that does not is put away) and tests/buildings_smoke.gd (a ruin with a chosen model and a house_inside model keep their inside, a closed house does not)",
+   "ticket": "FIX.951",
    "state": "settled"
   },
   {

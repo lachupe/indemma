@@ -117,7 +117,7 @@ if [[ -n "$project_name" && -d "$user_spaces" && ! -d "$seeded/spaces" ]]; then
   mkdir -p "$seeded" && cp -a "$user_spaces" "$seeded/"
 fi
 width="${size%x*}" height="${size#*x}"
-mode="${width}x$((height + deco))"
+mode="${width}x$((height + deco))@1000Hz"
 
 # The output's mode is set from inside the compositor, before Godot starts.
 cat > "$out/inner.sh" <<EOF

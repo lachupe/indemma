@@ -152,8 +152,16 @@ func _init() -> void:
 	edges.name = "Edges"; add_child(edges)
 	for layer: String in ["cover", "grass"]: var cover: WindowHook = preload("res://src/runtime/world/cover_clutter.gd").new(); cover.set("layer", layer); cover.attach(self); add_child(cover)
 	add_child(chimney_shaft)
-	for mark: FrameMarks in FrameMarks.pair(budget):
+	_marks = FrameMarks.pair(budget)
+	for mark: FrameMarks in _marks:
 		add_child(mark)
+
+var _marks: Array[FrameMarks] = []
+
+func take_budget(handed: FrameBudget) -> void:
+	budget = handed
+	for mark: FrameMarks in _marks:
+		mark.budget = handed
 
 func link_subsystems() -> void:
 	reach_preload.resting_pool = resting_pool
@@ -1675,19 +1683,27 @@ func carries_roof(larger: String, smaller: String) -> bool:
 			return false
 	return true
 
-func turf_walled(id: String) -> bool:
+func lid_of(id: String) -> MapRoof:
 	var key: String = buildings.key_of(id)
 	if not key.is_empty() and roofing.roofs.has(key):
 		var lid: MapRoof = roofing.roofs[key]
-		return is_instance_valid(lid) and lid.has_meta("turf_model") and (lid.house_inside or not lid.holds(current))
+		return lid if is_instance_valid(lid) else null
 	var root: LocalSpaceRoot = local_spaces.space_roots.get(catalogue.layout.space_of(id)) as LocalSpaceRoot if catalogue != null else null
 	if root == null or not is_instance_valid(root):
-		return false
+		return null
 	for lid_key: Variant in root.roofs:
 		var lid: MapRoof = root.roofs[lid_key]
 		if is_instance_valid(lid) and id in lid.rooms:
-			return lid.has_meta("turf_model") and (lid.house_inside or not lid.holds(current))
-	return false
+			return lid
+	return null
+
+func turf_walled(id: String) -> bool:
+	var lid: MapRoof = lid_of(id)
+	return lid != null and lid.has_meta("turf_model") and (lid.keeps_inside or not lid.holds(current))
+
+func inside_room() -> String:
+	var lid: MapRoof = lid_of(current)
+	return "" if lid != null and lid.has_meta("turf_model") and lid.keeps_inside else current
 
 func edge_context() -> EdgeContext:
 	var context := EdgeContext.new()

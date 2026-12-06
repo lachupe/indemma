@@ -177,6 +177,7 @@ static func build_details(room: MapRoomView, catalogue: MapCatalogue, patch: Dic
 	var tree_scale: float = float(patch.get("tree_scale", 0.8))
 	var ground_tint := Color(str(patch.get("ground_color", MapRoomView.COLORS.get(terrain, "73796c"))))
 	accent_draws(patch, rng, dressing_area(), dressing_roads())
+	FrameBudget.begin(&"dress.plan")
 	var positions: Array[Vector3] = []
 	for i: int in range(64):
 		var point: Vector3 = lean_point(border_open, rng, 6.7)
@@ -230,10 +231,16 @@ static func build_details(room: MapRoomView, catalogue: MapCatalogue, patch: Dic
 			for i: int in range(mini(8, positions.size())):
 				plant(groups, "reed", positions[i], 0.3 * rng.randf_range(0.7, 1.3), rng.randf_range(0, TAU))
 	if tier == Canopy.LONE: CanopyWood.dress(groups, room, rng, catalogue, tier)
+	FrameBudget.end(&"dress.plan")
+	FrameBudget.begin(&"dress.sides")
 	SideDressing.dress(groups, room, catalogue)
+	FrameBudget.end(&"dress.sides")
 	if clean_top(str(catalogue.rooms.get(room.id, {}).get("name", ""))) or RoomGround.is_marsh(catalogue, room.id): drop_rocks(groups)
 	var dial: bool = DialRanks.on_dial(room, catalogue)
+	FrameBudget.begin(&"dress.lay")
 	lay_groups(room, catalogue, groups, rng, deep or tier != Canopy.NONE, ground_tint, "Terrain_", dial)
+	FrameBudget.end(&"dress.lay")
+	FrameBudget.begin(&"dress.features")
 	if overlay != null and FeatureDressing.wanted():
 		var features: Dictionary[String, Array] = {}
 		if FeatureDressing.dress(features, room, catalogue, overlay) > 0 \
@@ -241,11 +248,14 @@ static func build_details(room: MapRoomView, catalogue: MapCatalogue, patch: Dic
 			var feature_rng := RandomNumberGenerator.new()
 			feature_rng.seed = (OverlayKeys.stable_key(catalogue, room.id) + ":features-v1").hash()
 			lay_groups(room, catalogue, features, feature_rng, false, ground_tint, FeatureDressing.BATCH_PREFIX)
+	FrameBudget.end(&"dress.features")
+	FrameBudget.begin(&"dress.close")
 	if tier != Canopy.NONE: CanopyWood.close(room, rng, catalogue, tier, groups)
 	if deep:
 		close_canopy(room, rng, patch, catalogue, groups)
 		hang_webs(room, rng, groups, int(patch.get("cobwebs", 0)))
 		watch_eyes(room, rng, float(patch.get("eyes", 0.0)))
+	FrameBudget.end(&"dress.close")
 	_dressing_room = null; SideDressing.end()
 	room.remove_meta(BORDER_OPEN)
 

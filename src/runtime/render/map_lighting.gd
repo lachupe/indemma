@@ -233,7 +233,7 @@ func on_weather_event(event: Dictionary) -> void:
 
 func enter(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool = false) -> void:
 	stepped()
-	var wanted: String = BakedRooms.OPEN if BakedRooms.house_inside(catalogue, [id]) else BakedRooms.look_sky(catalogue, id)
+	var wanted: String = BakedRooms.OPEN if BuildingIndex.keeps_inside(catalogue, id) else BakedRooms.look_sky(catalogue, id)
 	in_instance = catalogue.layout != null and catalogue.rooms.has(id) and catalogue.layout.frame_of(id) != MapLayout.WORLD
 	mouth = mouth_share(catalogue, overlay, id) if wanted == BakedRooms.UNDERGROUND else 0.0
 	looking_out = in_instance and overlay != null and overlay.resolve(catalogue, id).get("looks_out", null) is Dictionary

@@ -135,8 +135,10 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	active = false
 	visible = false
 	absolute = surface != null and surface.loaded and window.catalogue != null and window.catalogue.layout.has_land()
+	FrameBudget.begin(&"terrain.rings")
 	if rings.is_empty():
 		build_rings()
+	FrameBudget.end(&"terrain.rings")
 	bound = []
 	bound.append_array(materials)
 	bound.append_array(others)
@@ -148,19 +150,31 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	var started: int = Time.get_ticks_msec()
 	_land_catalogue = window.catalogue
 	_land_overlay = window.overlay
+	var made_noise: Variant = _pictures.get("noise")
+	var made_paint: Variant = _pictures.get("paint")
+	FrameBudget.begin(&"terrain.settled")
 	show_settled()
+	FrameBudget.end(&"terrain.settled")
+	FrameBudget.begin(&"terrain.country")
 	show_country()
+	FrameBudget.end(&"terrain.country")
+	FrameBudget.begin(&"terrain.textures")
 	surface.textures()
+	FrameBudget.end(&"terrain.textures")
+	FrameBudget.begin(&"terrain.noise")
 	if noise_texture == null:
-		var noise: Image = noise_image()
+		var noise: Image = made_noise if made_noise is Image else noise_image()
 		noise_texture = ImageTexture.create_from_image(noise)
 		GpuReadback.keep_image(noise_texture, noise)
 		RenderingServer.global_shader_parameter_set("sea_noise", noise_texture)
 		RenderingServer.global_shader_parameter_set("cover_tables", CoverCodecs.tables_texture())
+	FrameBudget.end(&"terrain.noise")
+	FrameBudget.begin(&"terrain.bind")
 	for each: ShaderMaterial in bound:
 		surface.bind(each)
 		each.set_shader_parameter("world_origin", Vector2(origin.x, origin.y))
 	water.configure(surface, window.catalogue, origin)
+	FrameBudget.end(&"terrain.bind")
 	var palette: Dictionary = palette_for(window.overlay)
 	for each: ShaderMaterial in materials:
 		each.set_shader_parameter("world_classes", surface.classes_texture)
@@ -182,13 +196,20 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	textures.sight_texture = null
 	for each: ShaderMaterial in materials:
 		each.set_shader_parameter("sight_on", false)
-	paint.take(surface)
+	FrameBudget.begin(&"terrain.paint")
+	if made_paint is LandPaintScript and (made_paint as LandPaintScript).read_for(surface):
+		paint = made_paint
+	else:
+		paint.take(surface)
+	FrameBudget.end(&"terrain.paint")
 	stats["paint_ms"] = paint.load_ms
 	for each: ShaderMaterial in materials:
 		paint.bind(each)
 	stats["configure_ms"] = Time.get_ticks_msec() - started
+	FrameBudget.begin(&"terrain.push")
 	push()
 	land_changed()
+	FrameBudget.end(&"terrain.push")
 
 const PALETTE: Dictionary = {
 	"grass_color": "6a7357", "meadow_color": "6f7659", "brush_color": "646c55", "forest_color": "485c45",
@@ -961,11 +982,26 @@ static func land_pictures(catalogue: MapCatalogue, layout: MapLayout, overlay: M
 	if catalogue == null or layout == null or loaded == null or not loaded.loaded or not layout.has_land():
 		return {}
 	var palette: Dictionary = palette_for(overlay)
-	return {"catalogue": catalogue, "overlay": overlay, "surface": loaded, "country": country_image(catalogue, loaded, layout),
-		"rock": RegionRock.region_rock_image(catalogue, overlay, loaded, palette["rock_color"], null, layout)}
+	return {"catalogue": catalogue, "overlay": overlay, "surface": loaded, "stamp": layout_stamp(layout),
+		"country": country_image(catalogue, loaded, layout),
+		"rock": RegionRock.region_rock_image(catalogue, overlay, loaded, palette["rock_color"], null, layout), "noise": noise_image(),
+		"paint": LandPaintScript.read(loaded)}
 
 func take_pictures(made: Dictionary) -> void:
 	_pictures = made
+
+static func layout_stamp(layout: MapLayout) -> PackedInt64Array:
+	var drawn := PackedStringArray()
+	for room: String in layout.rects.realised:
+		if layout.rects.realised[room] == MapLayout.WORLD:
+			drawn.append("%s@%s" % [room, layout.cell_of(room)])
+	drawn.sort()
+	return PackedInt64Array([layout.get_instance_id(), layout.places.version, layout.surface_version, layout.elevation_version,
+		"|".join(drawn).hash()])
+
+static func pictures_hold(made: Dictionary, catalogue: MapCatalogue, overlay: MapOverlay, loaded: WorldSurfaceScript) -> bool:
+	return not made.is_empty() and made["catalogue"] == catalogue and made["overlay"] == overlay and made["surface"] == loaded \
+		and catalogue.layout != null and made["stamp"] == layout_stamp(catalogue.layout)
 
 func show_country() -> void:
 	var on: bool = surface != null and surface.loaded and _land_catalogue != null and _land_catalogue.layout != null \
@@ -973,7 +1009,7 @@ func show_country() -> void:
 	if on:
 		var made: Dictionary = _pictures
 		_pictures = {}
-		if made.is_empty() or made["catalogue"] != _land_catalogue or made["overlay"] != _land_overlay or made["surface"] != surface:
+		if not pictures_hold(made, _land_catalogue, _land_overlay, surface):
 			made = land_pictures(_land_catalogue, _land_catalogue.layout, _land_overlay, surface)
 		country = made["country"]
 		country_texture = ImageTexture.create_from_image(country)

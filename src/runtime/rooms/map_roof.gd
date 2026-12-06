@@ -119,7 +119,7 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 	named_model = str(house.get("model", ""))
 	if not named_model.is_empty():
 		covering = "turf"
-		house_inside = BakedRooms.house_inside(catalogue, rooms)
+		keeps_inside = TypedRead.flag(roof_facts, "keeps_inside")
 	var index: int = (cluster["rooms"] as Array).find(str(cluster["anchor"]))
 	var anchor: Vector3i = cells[maxi(index, 0)]
 	var capped: Array = cluster.get("capped", [])
@@ -315,7 +315,7 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 			var box: AABB = view.transform * (part[0] as Mesh).get_aabb()
 			turf_extent = box if turf_extent.size.is_zero_approx() else turf_extent.merge(box)
 		var turf: Color = turf_colour if turf_colour != Color.TRANSPARENT else Smial.TURF
-		var apron: bool = not house_inside and dug_in and not on_house_floor()
+		var apron: bool = not keeps_inside and dug_in and not on_house_floor()
 		if apron: add_mesh(Smial.apron_mesh(area, turf_extent, normal, level, anchor_id),
 			Palette.shade(null, turf, 1.0, 0.0, Palette.DETAIL_NONE), "TurfApron")
 		if apron: add_mesh(Smial.worn_mesh(turf_extent, normal, level, anchor_id), Palette.shade(null, Smial.WORN, 1.0, 0.0,
@@ -340,7 +340,7 @@ const TURF_MODEL: String = "TurfModel"
 
 var named_model: String = ""
 var house: Dictionary = {}
-var house_inside: bool = false
+var keeps_inside: bool = false
 var dug_in: bool = false
 
 static func file_parts(path: String) -> Array[Array]:
@@ -969,16 +969,16 @@ func add_mesh(mesh: Mesh, material: Material, label: String) -> void:
 	labels.append(label)
 
 func take_off(inside: bool) -> void:
-	if house_inside or turf_front.is_empty():
-		visible = house_inside or not inside
+	if keeps_inside or turf_front.is_empty():
+		visible = keeps_inside or not inside
 		return
 	visible = true
 	for piece: MeshInstance3D in pieces:
 		piece.visible = not inside or label_of(piece) in FRONT_PARTS
 
 func front_blocks(eye: Vector3, focus: Vector3) -> bool:
-	if house_inside or turf_front.is_empty():
-		return house_inside and ModelSight.covers(pieces, eye, focus)
+	if keeps_inside or turf_front.is_empty():
+		return keeps_inside and ModelSight.covers(pieces, eye, focus)
 	var at: Vector3 = global_transform * _front_at
 	var out: Vector3 = (global_transform.basis * _front_out).normalized()
 	return (eye - at).dot(out) > 0.0 and (focus - at).dot(out) < 0.0

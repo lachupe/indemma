@@ -40,6 +40,14 @@ func eave_reaches(beside: Vector3i, own: Array[Vector3i], frame: StringName = Ma
 			return false
 	return true
 
+static func keeps_inside(map_data: MapCatalogue, id: String) -> bool:
+	if map_data == null or map_data.layout == null:
+		return false
+	var held: Dictionary = map_data.layout.buildings
+	var key: String = TypedRead.text(TypedRead.dict(held, "keys"), id)
+	var cluster: Dictionary = TypedRead.dict(TypedRead.dict(held, "clusters"), key)
+	return TypedRead.flag(TypedRead.dict(cluster, "roof"), "keeps_inside")
+
 static func ways_out(roof: Dictionary, from: Array) -> Array[Array]:
 	var found: Array[Array] = []
 	for way: Variant in roof.get("ways", []):

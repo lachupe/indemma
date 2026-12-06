@@ -435,6 +435,7 @@ class MapContext extends RefCounted:
 	var host_start_progress: Callable
 	var terrain: WorldTerrainScript = null
 	var horizon_view: HorizonViewScript = null
+	var zones: ZoneBook = null
 
 	func bind_ports(catalogue_port: Callable, overlay_port: Callable, window_port: Callable) -> void:
 		_catalogue = catalogue_port
@@ -451,7 +452,7 @@ class MapContext extends RefCounted:
 	var host_replace_window: Callable
 	var host_world_surface: Callable
 	var host_set_world_surface: Callable
-	var host_read_landmarks: Callable
+	var host_take_landmarks: Callable
 
 	func map_path() -> String:
 		return str(host_map_path.call()) if host_map_path.is_valid() else ""
@@ -489,8 +490,8 @@ class MapContext extends RefCounted:
 	func set_world_surface(surface: WorldSurfaceScript) -> void:
 		if host_set_world_surface.is_valid(): host_set_world_surface.call(surface)
 
-	func read_landmarks() -> Variant:
-		return host_read_landmarks.call() if host_read_landmarks.is_valid() else null
+	func take_landmarks(registry: LandmarkRegistry) -> Variant:
+		return host_take_landmarks.call(registry) if host_take_landmarks.is_valid() else null
 
 	func set_overlay(overlay: MapOverlay) -> void:
 		if host_set_overlay.is_valid(): host_set_overlay.call(overlay)
