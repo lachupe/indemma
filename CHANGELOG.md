@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-06 — Release builds no longer stop on the world files the game stopped shipping on 12-05.
+
+## 2026-12-06 — A small fix can now be released the same day: a quick-fix release skips the two-hour map test, and an update is built with one command.
+
 ## 2026-12-06 — The start window has Exit; before you enter the game its corner holds only the sound buttons, and they and Details respond.
 
 ## 2026-12-06 — Alt+T opens a tell with a box for the name and one for the words; Alt+R fills in whoever told you last, with a list of the others to pick from.
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-04 — A side facing a cell a room moved out of is laid on that cell's land when its own pieces cannot stand, in the bake as in trials.
 
 ## 2026-12-04 — Hobbiton's small holes and Combe's quarter-cell rooms keep their whole flat floor beside their neighbours
-
-## 2026-12-04 — Cave mouths up out of a river are counted by the seat census and entrance report, and a torn bank pocket is the rock at the water, not an unlaid way.
-
-## 2026-12-04 — A building whose main door has a hand-made model no longer splits off its plain second door as a second building.
