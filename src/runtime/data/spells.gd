@@ -7,10 +7,7 @@ const NEUTRAL: String = "neutral"
 static var _by_word: Dictionary[String, String] = {}
 
 static func rows() -> Dictionary:
-	var data: Variant = TABLE.data
-	if data is Dictionary:
-		return (data as Dictionary).get("spells", {})
-	return {}
+	return TypedRead.dict(TypedRead.dict_of(TABLE.data), "spells")
 
 static func names() -> PackedStringArray:
 	var found := PackedStringArray()
@@ -20,24 +17,24 @@ static func names() -> PackedStringArray:
 
 static func named(word: String) -> String:
 	if _by_word.is_empty():
-		for spell: Variant in rows().keys():
+		var table: Dictionary = rows()
+		for spell: Variant in table.keys():
 			_by_word[str(spell)] = str(spell)
-			for alias: Variant in (rows()[spell] as Dictionary).get("aliases", []):
-				_by_word[str(alias)] = str(spell)
+			for alias: String in TypedRead.strings(TypedRead.dict(table, spell), "aliases"):
+				_by_word[alias] = str(spell)
 	return _by_word.get(word.strip_edges().to_lower(), "")
 
 static func row(word: String) -> Dictionary:
-	return rows().get(named(word), {})
+	return TypedRead.dict(rows(), named(word))
 
 static func school_of(word: String) -> String:
-	return str(row(word).get("school", NEUTRAL))
+	return TypedRead.text(row(word), "school", NEUTRAL)
 
 static func level_of(word: String) -> int:
-	var level: Variant = row(word).get("level", null)
-	return int(level) if level is float or level is int else -1
+	return TypedRead.int_of(row(word), "level", -1)
 
 static func class_of(word: String) -> String:
-	return str(row(word).get("class", ""))
+	return TypedRead.text(row(word), "class")
 
 static func identity(word: String) -> Dictionary:
 	return {"spell": named(word), "school": school_of(word), "level": level_of(word)}

@@ -22,7 +22,7 @@ func table_checks() -> void:
 		var spec: Dictionary = FxPlayer.effect(cue)
 		check(str(spec.get("look", "")) in FxShow.LOOKS, "%s names a look the shows know: %s" % [cue, spec.get("look")])
 		check(not spec.has("school") and not spec.has("level"), "%s leaves its school and level to the spell table" % cue)
-		check(FxPlayer.spell_of(cue).is_empty() != spec.has("tint"), "%s has a tint exactly when it names no spell" % cue)
+		check(FxPlayer.spell_of(cue).is_empty() == spec.has("tint"), "%s has a tint exactly when it names no spell" % cue)
 		check(schools.has(FxPlayer.school_of(cue)), "%s has a school with a colour" % cue)
 	for spell: String in CombatDirector.SPELLS:
 		check(not Spells.named(spell).is_empty(), "the blows' spell %s is in the spell table" % spell)
@@ -94,7 +94,7 @@ func carrier_checks() -> void:
 	fx.advance(100.45)
 	check(show.flight(100.45) > 0.5 and show.glow.global_position.distance_to(hands) > 0.5,
 		"a carrier with little time left is drawn already under way")
-	fx.clear()
+	fx.forget()
 	await end_fight(room)
 
 func glow_size(show: FxShow) -> float:
@@ -115,14 +115,14 @@ func level_and_setting_checks() -> void:
 		sizes[cue] = glow_size(show) * float((show.glow.material_override as ShaderMaterial).get_shader_parameter("strength"))
 		if cue == "spell/fireball":
 			full_size = glow_size(show)
-		fx.clear()
+		fx.forget()
 	check(sizes["spell/fireball"] > sizes["spell/magic missile"] * 1.4,
 		"a fireball's impact is grander than a magic missile's: %s" % sizes)
 	fx.set_mode("reduced")
 	var reduced: FxShow = fx.play("spell/fireball", {"caster": actor, "target": orc, "lands_at": 100.0}).show
 	fx.advance(100.1)
 	check(glow_size(reduced) < full_size * 0.8, "reduced draws smaller: %.2f of %.2f" % [glow_size(reduced), full_size])
-	fx.clear()
+	fx.forget()
 	fx.set_mode("off")
 	check(fx.play("spell/fireball", {"caster": actor, "target": orc, "lands_at": 100.3}).show == null
 		and fx.live_shows().is_empty(), "off draws nothing")
@@ -136,13 +136,13 @@ func level_and_setting_checks() -> void:
 		fx.play("spell/lightning bolt", {"caster": orc, "target": room["occupants"].views[11], "lands_at": 100.3})
 	check(own.live and own.caster == actor, "the player's own effect outlasts bystanders' over the budget")
 	fx.most = -1
-	fx.clear()
+	fx.forget()
 	for cue: String in FxPlayer.cues():
 		if str(FxPlayer.effect(cue)["look"]) == "gather":
 			continue
 		var show: FxShow = fx.play(cue, {"caster": actor, "target": orc, "lands_at": 100.3, "point": Vector3.ZERO}).show
 		check(show != null and show.until - 100.0 <= 2.0, "%s is short" % cue)
-		fx.clear()
+		fx.forget()
 	await end_fight(room)
 
 func director_checks_fx() -> void:
@@ -230,16 +230,16 @@ func kill_checks() -> void:
 		check(show.kill and is_equal_approx(show.lands_at, 100.2), "%s: a death lands it at once as a kill" % cue)
 		check(show.until > plain_until - 0.1 + 0.001, "%s: the kill lasts longer than the plain impact" % cue)
 		check(show.until - 100.0 <= 2.0, "%s: and is still short (%.2f s)" % [cue, show.until - 100.0])
-		fx.clear()
+		fx.forget()
 	var harmed: FxCue = fx.play("spell/harm", {"caster": actor, "target": orc, "lands_at": 100.3})
 	var other: FxShow = harmed.show
 	fx.slain(actor, 100.1)
 	check(not other.kill, "a death of somebody else leaves the show as it is")
-	fx.clear()
+	fx.forget()
 	var reused: FxShow = fx.play("spell/fireball", {"caster": actor, "target": orc, "lands_at": 100.5}).show
 	fx.land(harmed, 100.2)
 	check(reused != other or is_equal_approx(reused.lands_at, 100.5), "a landing for a show since reused changes nothing")
-	fx.clear()
+	fx.forget()
 	await end_fight(room)
 
 func impact_first_checks() -> void:
@@ -260,12 +260,12 @@ func impact_first_checks() -> void:
 				if RoomOccupants.flat_distance(piece.global_position, orc.global_position) < 0.8:
 					near += 1
 		check(drawn > 0 and near == drawn, "%s at its impact is drawn round the one struck (%d of %d)" % [cue, near, drawn])
-		fx.clear()
+		fx.forget()
 	var lv: Dictionary[String, float] = {}
 	for cue: String in ["spell/harm", "spell/chill touch", "spell/smother"]:
 		var show: FxShow = fx.play(cue, {"caster": actor, "target": orc, "lands_at": 100.0}).show
 		lv[cue] = show.size
-		fx.clear()
+		fx.forget()
 	check(lv["spell/harm"] > lv["spell/chill touch"] * 1.4 and lv["spell/harm"] > lv["spell/smother"] * 1.4,
 		"harm is grander than chill touch and smother: %s" % lv)
 	var feed: CombatFeed = room["feed"]

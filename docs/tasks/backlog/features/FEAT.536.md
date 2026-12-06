@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "Spells and skills"
+stage: "gate"
 ---
 
 # FEAT.536 — Spell table and FxPlayer's sounded signal: every spell and cast names its sound moments, drawn or not

@@ -143,7 +143,7 @@ func set_mode(chosen: String) -> void:
 		return
 	mode = chosen
 	if mode == "off":
-		clear()
+		_stop_shows()
 	settings_changed.emit()
 
 func settings() -> Dictionary:
@@ -280,12 +280,12 @@ func holding(view: EntityView, who: String = "") -> bool:
 	var record: FxCue = _held.get(_holder(_figure(view), who), null)
 	return record != null and record.live
 
-func clear() -> void:
+func _stop_shows() -> void:
 	for show: FxShow in _pool:
 		show.stop()
 
 func forget() -> void:
-	clear()
+	_stop_shows()
 	_held.clear()
 	for record: FxCue in _cues.duplicate():
 		_end(record)

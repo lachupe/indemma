@@ -167,7 +167,7 @@ func drawn_or_not_checks() -> void:
 	var shown: FxShow = fx.play(FxPlayer.spell_cue("fireball"), {"caster": man, "target": orc, "lands_at": 100.3}).show
 	check(shown != null and shown.colour.is_equal_approx(Color.html(str(FxPlayer.schools()["fire"]))),
 		"what is drawn takes the spell table's school colour")
-	fx.clear()
+	fx.forget()
 	fx.set_mode("off")
 	var off: PackedStringArray = scripted(fx, man, orc)
 	check(off == full, "with spell effects off the same moments sound: %s" % [off])
