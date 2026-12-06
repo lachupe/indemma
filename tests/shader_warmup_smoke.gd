@@ -170,46 +170,6 @@ func pieces() -> void:
 	label.free()
 	warmup.free()
 
-## The pass over a made-up set, in this tree: forced, since headless wants none.
-## The stamp (ShaderWarmup.warm_by(), ADR 0242): a start whose stamp matches holds nothing, every kind in the tail;
-## one field changed, fewer shader cache files, the pipeline cache gone, or no stamp: the load is held. A warm start
-## whose tail compiles a shader from its source deletes its stamp; one gone through cleanly writes it.
-## WorkerClock.through() (FIX.821 P2): with the pool idle it is true within a few frames, not CLEAR_MS on; while a
-## worker thread is held in one unbroken run (a compile's shape) it stays false, and turns true once that run ends.
-func clock_through() -> void:
-	var clock := WorkerClock.new()
-	if not clock.readable():
-		print("WorkerClock: the threads' clocks cannot be read here; through() not checked")
-		return
-	clock.restart()
-	var frames: int = 0
-	while not clock.through() and frames < 600:
-		await process_frame
-		frames += 1
-	check(clock.through(), "an idle pool is through within a few looks (%d frames)" % frames)
-	var stop: Array[bool] = [false]
-	var tasks: Array[int] = []
-	for index: int in range(OS.get_processor_count() * 2):
-		tasks.append(WorkerThreadPool.add_task(func() -> void:
-			var until: int = Time.get_ticks_msec() + 800
-			while Time.get_ticks_msec() < until and not stop[0]:
-				pass))
-	await process_frame
-	clock.restart()
-	var early: bool = false
-	var started: int = Time.get_ticks_msec()
-	while Time.get_ticks_msec() - started < 300:
-		early = early or clock.through()
-		await process_frame
-	check(not early, "while every worker is in one long run, through() is false")
-	for task: int in tasks:
-		WorkerThreadPool.wait_for_task_completion(task)
-	frames = 0
-	while not clock.through() and frames < 600:
-		await process_frame
-		frames += 1
-	check(clock.through(), "once the runs end, through() is true (%d frames)" % frames)
-
 func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	var now: Dictionary = {"engine": "e1", "build": "b1", "device": "d1", "view": "msaa=0", "shader_cache_files": 50,
 		"pipeline_cache": "present"}
@@ -275,13 +235,10 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 		frames += 1
 	check(warm.tail_done and warm.stamp_stale and not ShaderWarmup.read_stamps(stamp).has("test|device"),
 		"a warm start whose tail grew the shader cache deletes its stamp")
-	# A warm tail waits on WorkerClock.through(), not CLEAR_MS a batch (a timing: a warning, not a check), and only after
-	# its last batch: the batches before it go on without a marker (ShaderWarmup._overlaps()).
 	var tail_pace: Dictionary = warm.pace["tail"]
-	check(int(tail_pace["batches"]) > 2 and int(tail_pace["marks"]) == 2,
-		"a warm tail of %d batches waits on two markers, its materials' and its last batch's (%d)" % [int(tail_pace["batches"]), int(tail_pace["marks"])])
-	if int(tail_pace["quiet"]) >= WorkerClock.CLEAR_MS * maxi(int(tail_pace["batches"]), 1):
-		push_warning("the warm tail still waited %d ms over %d batches: %s" % [int(tail_pace["quiet"]), int(tail_pace["batches"]), ShaderWarmup.pace_words("tail", tail_pace)])
+	check(int(tail_pace["batches"]) > 0 and int(tail_pace["marks"]) > int(tail_pace["batches"]),
+		"every batch of a warm tail is shown only after the proof, its materials' too (%d batches, %d proofs)" % [
+		int(tail_pace["batches"]), int(tail_pace["marks"])])
 	print(ShaderWarmup.pace_words("warm tail", tail_pace))
 	warm.queue_free()
 	# A stamp of another build: held again.
@@ -350,8 +307,9 @@ func pass_spreads() -> void:
 	check(warmup.shown == wanted - 1 - twins and warmup.skipped == 1 and int(warmup.progress()["left"]) == twins,
 		"the load is let go with the twins left for after the view: %d shown, %d left, the one that cannot be made counted (%d)" % [
 		warmup.shown, int(warmup.progress()["left"]), warmup.skipped])
-	check(most_in_frame <= ShaderWarmup.STEP_MOST and frames >= 6,
-		"spread over frames: at most %d kinds in one (%d)" % [ShaderWarmup.STEP_MOST, most_in_frame])
+	var in_flight: int = ShaderWarmup.batch_kinds(CompileWait.shared().threads(), 1.0)
+	check(most_in_frame <= in_flight and frames >= 6,
+		"spread over frames: at most a batch of %d kinds, the pool's threads, in one (%d)" % [in_flight, most_in_frame])
 	# A warning only on a big drop (the user, 2026-10-21): the frame's own script over twice SCRIPT_MS.
 	if warmup.worst_script_usec / 1000.0 > 2.0 * SCRIPT_MS:
 		print("WARNING: a warm-up frame's own script took %.1f ms, over twice %.0f ms" % [warmup.worst_script_usec / 1000.0, SCRIPT_MS])
@@ -383,7 +341,6 @@ func pass_spreads() -> void:
 		and not ShaderWarmup.cold_by(true, -1, -1) and ShaderWarmup.cold_by(false, -1, -1),
 		"a set is cold with no stamp or where the shader cache grew, warm otherwise")
 	await warm_stamp(list, folder, wanted)
-	await clock_through()
 	# `--warm-twins=held`: the twins are in the set that holds the load, as before 2026-10-29.
 	var held_modes: Dictionary = ShaderWarmup.modes_by(PackedStringArray(["--warm-twins=held"]))
 	check(not bool(held_modes["twins_after"]) and bool(ShaderWarmup.modes_by(PackedStringArray())["twins_after"]),

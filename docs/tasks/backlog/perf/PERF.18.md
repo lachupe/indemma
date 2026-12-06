@@ -31,6 +31,13 @@ the load test tour (PERF yardstick, PERF.1) before and after, on the ThinkPad an
 
 ## Decisions and evidence
 
+- D1, 2026-12-06, the user ("I guess it is ok"): the acceptance becomes "no pipeline a frame waits for after the
+  start; the background specialised ones counted and reported".
+- D2, 2026-12-06, decided by Fable (the user: "Let fable be the lead, judge and designer."): once the shipped held
+  set is generated, the per-machine record stops feeding the warm-up and becomes a log line naming the missed kind;
+  a new ADR supersedes that part of ADR 0243 (in the branch that generates the set).
+- Design: `<storage>/fable-perf18-24/DESIGN-REVIEW.md` section 1 (Fable, 2026-12-06).
+
 storage/perf/laptop-7fps-2026-11-20/NOTES.md step 4; FIX.572/573 (the land's variants).
 Filed from the performance draft of 2026-11-21 (the user's list, in the user's order, and the additions); to refine, with a
 Fable adviser where a design call stops it.

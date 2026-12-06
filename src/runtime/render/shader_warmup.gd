@@ -1,99 +1,6 @@
 class_name ShaderWarmup
 extends Node3D
 
-# The shader warm-up of the RenderingDevice renderers, Forward+ and Mobile (archive: tasks/igpu-rerun/TASK.md (git tag docs-archive-2026-10-21),
-# "followups: the warm-up, 2026-10-02"). With no shader cache the renderer compiles what it draws in the frame it
-# first draws it: one frame of 134 s at the start on an integrated GPU, and most of a second entering a town on a
-# discrete one. The same compiling done ahead, while the map loads and the loading panel moves, a few kinds a frame.
-#
-# What the engine does (Godot 4.7.2; read in its source by an adviser and measured with tools/pipeline_probe.gd):
-#   - A pipeline belongs to a shader and a vertex format: the arrays a mesh's surface has, how they are packed, and
-#     whether a skeleton moves it. A box drawn in a shader warms nothing for a wall drawn in it. So the set here is
-#     of KINDS: a material (the feature combination of a StandardMaterial3D, MaterialLibrary.shader_key(); or a
-#     shader of the project's) on a surface format and primitive, read off the game's own pieces as they are built.
-#   - The renderer compiles a surface's pipelines on the worker threads as soon as an instance of it stands in the
-#     world, hidden or out of every camera's sight, provided some viewport draws 3D at all. A draw that needs one
-#     still being compiled waits for it: that wait is the long frame. Shown 20 s after it was made a piece costs no
-#     frame anything; shown in the frame it is made, all of its compiling.
-#   - A material bound to a mesh whose shader is still being compiled (source to SPIR-V) holds the next frame too. A
-#     material made and bound to nothing starts that compiling and waits for nothing.
-#   - The engine's counters (CompileWait.pipelines_asked()) count a pipeline when it is asked for, not when it is done, and
-#     nothing says when the workers are through. Their queue is first in, first out, so a task of ours put behind
-#     them (the marker, one at each priority) has run only once every compile asked for before it was taken up;
-#     taken up is not done, and one pipeline of a large shader takes a thread seconds, so after the marker the
-#     worker threads' own clocks are watched until they stand still (WorkerClock; Linux), or a time is waited.
-#
-# So the pass, a frame at a time (_advance()):
-#   1. a small view off to the side (the "pump": it keeps the world drawn while the root's 3D is off, and it is the
-#      camera the pieces are shown to), an empty frame of it;
-#   2. the materials of the set made, a few a frame, bound to nothing; the marker waited for;
-#   3. the kinds put on the stage in batches, hidden: a triangle of the kind's vertex format in its material; the
-#      marker waited for; the batch before it then shown to the view, a few a frame (its pipelines were asked for a
-#      whole batch earlier, so they are done: the marker alone only says they were taken up), which waits out what
-#      may be left and has the renderer make the specialised pipelines of the scene's lights and fog in the
-#      background; where a frame that showed some was long all the same, the next wait and come singly;
-#   4. the load held meanwhile (holding_load(): the loader thread is usually done first on a cold start);
-#   5. on a cold start the first view is opened with the root's 3D off (view_opening()), so that the window's own
-#      rooms, whatever they are, are compiled the same way before they are drawn; switched on once they are built
-#      and the marker has run (view_built());
-#   6. then the twins (twins(): the see-through and faded ones play swaps onto a piece already standing, and the
-#      kept materials put on guessed formats), the same way over again with a view and a stage of their own, the
-#      game playable meanwhile (the tail, `--warm-twins=after`, the default since 2026-10-29). No first view draws
-#      them, and they were 54 of the 122 kinds of a start with no record and about 40 % of its pipelines (Mobile,
-#      measured: storage/tmp/warmup, FEAT.154 L1), which a cold start held the load for. A twin swapped on before
-#      the tail has reached it is compiled when first drawn, as without the pass. `--warm-twins=held` puts them
-#      back in the set that holds the load; the plain pass always has them there.
-# Nothing is persisted here but the list of kinds: the engine keeps its shader cache (user://shader_cache) and
-# pipeline cache (user://vulkan), and the driver its own, and a pass gone through leaves its stamp (STAMP): a start
-# whose stamp matches (warm_by()) holds nothing and runs every kind in the tail after the view (ADR 0242).
-#
-# The record (the list heals itself). Every GeometryInstance3D that enters the tree is looked at a few frames later
-# if the renderer was asked for a pipeline meanwhile (_examine()): a kind neither shipped nor recorded goes into
-# RECORD, at most RECORD_MOST of them, and is warmed at the next start. So do the feature combinations the library
-# keeps (MaterialLibrary.kept_materials()) that no piece's kind has: a material swapped onto a piece already
-# standing. `--warm-record` records every kind met, with or without a renderer, none taken as known: SHIPPED is
-# made so, headless
-# (tools/long_frames_probe.gd over the towns, the caves and a crowd).
-#
-# Where it runs (wanted(), default_on()): on Mobile and on Forward+ by default (Forward+ since 2026-10-02, the
-# user's yes), on every adapter; on an Intel one with the hidden hold, and the pipeline cache's chunk is
-# INTEL_CHUNK_MB there (default_hold(), default_chunk(); since 2026-10-07). Intel on by default since 2026-10-09 (the
-# user's yes): the release 20e8c90b on the ThinkPad hung the GPU with the warm-up OFF, on a start cold for the day's
-# shaders, and started clean with it on (TODO P.14), so off was no safer than on. History: on
-# 2026-10-02 the pass with the blind hold hung the ThinkPad's Intel iGPU on every cold Mobile start (3 of 3: i915 GPU
-# HANG, the Vulkan device lost, a crash 50-90 s in; archive: tasks/igpu-rerun/TASK.md (git tag docs-archive-2026-10-21), "First: the shader warm-up hangs
-# the iGPU"), so Intel was off; the round of 2026-10-07 on the same Mesa and kernel hung in none of its six runs, and
-# the hidden hold was the one with no long frame at all (docs/current/world-streaming.md, "Start-up, renderers and the shader warm-up"). The hang was not
-# reproduced, not explained, on the same driver; the sentinel below is what catches it if it comes back. `--warm-up=on|off` after `--` forces it either way. The Compatibility renderer keeps MapLighting's own pass. Main thread only.
-#
-# The modes (docs/current/world-streaming.md, "Start-up, renderers and the shader warm-up"). On the ThinkPad a cold start without the pass is one frame of 30 to 47 s; with
-# the pass and warm caches it is clean; with the pass, cold, and the blind hold the GPU hung on 2026-10-02 in the
-# frame that shows the held view, where the whole first view is culled in at once after everything was compiled in
-# the background. What differs between those is switched by flags after `--`, each overriding the adapter's default
-# (adopt_device()):
-#   --warm-hold=blind|none|hidden (Hold). blind: step 5 above. none: the view opens after a cold pass as after a
-#       warm one. hidden: the root's 3D stays on and its camera sees nothing of the world (cull mask 0: the sky is
-#       still drawn, no shadow is) while the first view is built, the pass's own view and stage freed before that;
-#       then the world is let in by steps, the camera's far plane brought out from STEP_FAR_FIRST by doubling, paced
-#       by the frame's time as the batches are; before each step one flushed line (`WARM step N far=...
-#       objects=...`), so that a hang names its step.
-#   --warm-pass=background|plain (Pass). plain: no view of its own and nothing compiled ahead: each kind's piece is
-#       made and shown in the main view in one frame, a few pixels at the screen's centre (under the loading panel
-#       where that stands in the middle; it does not cover the screen), one kind every second frame, so that each
-#       compile is the in-frame kind that does not hang there. No hold after it.
-#   --warm-scale=F: the root's 3D scale in the frame the view is shown and SCALE_FRAMES after it.
-#   --warm-free-view=early|late: the pass's own view freed in the frame the held view is shown, or (late) four
-#       frames after.
-#   --pipeline-cache-chunk=MB: the engine writes the whole pipeline cache out, under the device's lock, every time
-#       it has grown by rendering_device/pipeline_cache/save_chunk_size_mb (0.25 in this project, read at every
-#       pipeline made: rendering_device.cpp:8643), so on a driver whose pipelines are 0.4 MB each nearly every one
-#       saves 130 MB and more. The flag is the chunk from the load's beginning until the start has settled.
-# The sentinel (always): a start that dies in or right after the pass (a hung GPU takes the program with it, and so
-# does a kill or a crash of anything else meanwhile) leaves PENDING behind; the next start finds it and counts it in
-# VERDICTS for that renderer, adapter and driver. One death is tried again; DEATHS_MOST in a row, with no cold pass
-# gone through between them, and the pass is off there until one of the three changes, RETRY_HOURS go by or
-# `--warm-up=on` forces a try (sentinel_start(), sentinel_passed()).
-
 ## The kinds shipped with the game, and those this machine's play met beyond them.
 const SHIPPED: String = "res://data/render/warm_kinds.json"
 const RECORD: String = "user://warm_kinds.json"
@@ -126,16 +33,6 @@ const PIPELINE_CACHE_SETTING: String = "rendering/rendering_device/pipeline_cach
 ## driver's disk cache wrote nothing, the engine's file did not grow), and the line said "compiled" at 2129 ms each.
 ## Where most of the set's frames were such, the line says so instead of "compiled" (summary()); `cold` is as before.
 const OUT_OF_SIGHT_MS: Vector2 = Vector2(900.0, 1150.0)
-## A frame this short lets the next step take twice as many; one this long halves it.
-const QUICK_MS: float = 40.0
-const SLOW_MS: float = 100.0
-const STEP_MOST: int = 16
-## The kinds bound in one batch, at first, at the least and at the most: the frame after binds their materials and
-## builds their surfaces (15-20 ms each with a cold cache on a discrete card, next to nothing with a warm one), so
-## the next batch is half as large after a long such frame and twice after a short one.
-const BATCH_FIRST: int = 8
-const BATCH_LEAST: int = 4
-const BATCH_MOST: int = 32
 ## The bits of a surface's format that make its vertex format: the arrays but the index, their custom formats, and
 ## how they are packed.
 const FORMAT_BITS: int = Mesh.ARRAY_FORMAT_VERTEX | Mesh.ARRAY_FORMAT_NORMAL | Mesh.ARRAY_FORMAT_TANGENT \
@@ -303,10 +200,6 @@ var tail_kinds: int = 0
 var tail_ms: int = 0
 var tail_pipelines: int = 0
 var tail_done: bool = false
-## Where the pass's time goes, for the summary (FIX.821 P2: ~150 ms a pipeline with nothing compiled), the set's and
-## the tail's apart: "batches"; "bound" the bind frames' time (the pipelines asked for, made there from the caches);
-## "marker" the wait for the marker; "quiet" the wait after it (the settle and WorkerClock.compiled()); "paused" the
-## waits after a long frame of showing; "least" the batches at BATCH_LEAST.
 var pace: Dictionary[String, Dictionary] = {"set": pace_zero(), "tail": pace_zero()}
 var _tail_started_ms: int = 0
 var _tail_pipelines0: int = 0
@@ -324,20 +217,11 @@ var _skin: Skin = null
 ## What is still to be made: the materials' ids, then the kinds.
 var _kick: Array[String] = []
 var _queue: Array[Dictionary] = []
-## The batch on the stage, hidden, whose pipelines are being compiled, and the one before it, being shown; how many
-## the next step makes, and the next shows; whether the last frame showed any, and until when none are shown.
 var _batch: Array[Node3D] = []
-var _showing: Array[Node3D] = []
-var _step: int = 2
-var _batch_size: int = BATCH_FIRST
-var _bind_ms: float = SLOW_MS
-var _show: int = 1
-var _showed: bool = false
-var _pause_until_ms: int = 0
-var _since_ms: int = 0
+var _bound: int = 0
+var _per_kind: float = 1.0
 var _asked_since: int = 0
-var _settle: bool = false
-var _wait: CompileWait = null
+var _ticket: int = 0
 var _marker_wait: int = 0
 var _after_mark: Stage = Stage.OFF
 var _wait_since_ms: int = 0
@@ -778,8 +662,6 @@ func _exit_tree() -> void:
 	_unscale()
 	restore_chunk()
 	_remove_pending()
-	if _wait != null:
-		_wait.finish()
 
 # --- The kinds ----------------------------------------------------------------------------------------------------
 
@@ -1148,8 +1030,6 @@ func begin(force: bool = false) -> void:
 	if pass_mode == Pass.PLAIN:
 		# Each material is made with its piece, in the piece's frame.
 		_kick.clear()
-	_wait = CompileWait.new()
-	_wait.cap_ms = VIEW_CAP_MS
 	_cache_files0 = cache_files.call()
 	_started_ms = Time.get_ticks_msec()
 	_pipelines0 = pipelines_all()
@@ -1264,7 +1144,6 @@ func _plain_place() -> Transform3D:
 func _free_view() -> void:
 	_building = true
 	_batch.clear()
-	_showing.clear()
 	_plain_piece = null
 	if _view != null:
 		_view.free()
@@ -1298,9 +1177,6 @@ func view_opening(viewport: Viewport) -> void:
 			_hidden.disable_3d = true
 		_view_built = false
 		_hold_started_ms = Time.get_ticks_msec()
-		_since_ms = _hold_started_ms
-		_asked_since = CompileWait.pipelines_asked()
-		_wait_since_ms = _hold_started_ms
 		_piece = "the first view"
 		stage = Stage.HOLD
 	else:
@@ -1429,7 +1305,7 @@ func _say_step(word: String, far: float, frame_ms: float) -> void:
 ## or came from the caches; `holding` whether the first view is held (the world not drawn yet).
 func progress() -> Dictionary:
 	var waiting: bool = stage in [Stage.MARK, Stage.HOLD, Stage.OPEN, Stage.STEP]
-	return {"active": stage != Stage.OFF, "left": _queue.size() + _batch.size() + _showing.size() + _later.size(), "warmed": begun, "wanted": true,
+	return {"active": stage != Stage.OFF, "left": _queue.size() + _batch.size() + _later.size(), "warmed": begun, "wanted": true,
 		"piece": _piece, "piece_ms": Time.get_ticks_msec() - _wait_since_ms if waiting else 0, "capped": capped,
 		"counted": false, "pipelines": pipelines_all(), "cold": cold or _cold_so_far(), "holding": holding_view()}
 
@@ -1479,7 +1355,6 @@ func _advance(frame_ms: float) -> void:
 		_end_set()
 		return
 	if tail and stage != Stage.CLOSE and now - _tail_started_ms > SET_CAP_MS:
-		# What is left of the twins compiles when first seen.
 		_kick.clear()
 		_queue.clear()
 		tail_capped = true
@@ -1487,91 +1362,55 @@ func _advance(frame_ms: float) -> void:
 		return
 	match stage:
 		Stage.PUMP:
-			# The view, two frames after the pass began (the program's first frame is long by itself), then two empty
-			# frames of it: the sky and the tone mapping are made, and what the scene's lights ask of every pipeline is
-			# known before the first surface.
 			_wait_frames += 1
 			if _wait_frames == 2 and pass_mode == Pass.PLAIN:
 				_make_plain_stage()
 			elif _wait_frames == 2:
 				_make_view()
 			elif _wait_frames >= 5:
-				_since_ms = now
 				stage = Stage.PLAIN if pass_mode == Pass.PLAIN else Stage.KICK
 		Stage.KICK:
-			_pace(frame_ms)
-			for index: int in range(mini(_step, _kick.size())):
+			for index: int in range(mini(_in_flight(), _kick.size())):
 				_make_material(_kick.pop_front())
 			if _kick.is_empty():
-				# The provider's own (the shaders made in code) are made here, a frame before the first is bound.
 				_provided()
-				_mark(Stage.ATTACH, 1, true)
+				_mark(Stage.ATTACH, 1)
+			else:
+				_mark(Stage.KICK, 0)
 		Stage.MARK:
-			if _after_mark == Stage.REVEAL:
-				_bind_ms = maxf(_bind_ms, frame_ms)
-				if _marker_wait > 0:
-					_paced("bound", int(frame_ms))
 			if _marker_wait > 0:
+				if _after_mark == Stage.REVEAL:
+					_paced("bound", int(frame_ms))
 				_marker_wait -= 1
-			elif _overlaps():
-				stage = _after_mark
-			elif not _wait.begun():
+				return
+			if _ticket == 0:
+				_ticket = CompileWait.shared().ticket()
 				_paced("marks", 1)
-				_wait.begin(_since_ms, _asked_since, _wait_since_ms, _settle, _after_mark == Stage.ATTACH, warm_start)
-			elif _wait.through(now):
-				_paced("marker", _wait.marker_ms)
-				_paced("quiet", _wait.quiet_ms)
+			if CompileWait.shared().through(_ticket):
+				_paced("marker", now - _wait_since_ms)
+				_ticket = 0
 				stage = _after_mark
 		Stage.ATTACH:
-			_since_ms = now
 			_asked_since = CompileWait.pipelines_asked()
-			if _bind_ms > SLOW_MS:
-				_batch_size = maxi(_batch_size / 2, BATCH_LEAST)
-			elif _bind_ms < QUICK_MS:
-				_batch_size = mini(_batch_size * 2, BATCH_MOST)
-			_bind_ms = 0.0
 			_paced("batches", 1)
-			if _batch_size == BATCH_LEAST:
-				_paced("least", 1)
-			for index: int in range(mini(_batch_size, _queue.size())):
+			_bound = mini(batch_kinds(_in_flight(), _per_kind), _queue.size())
+			for index: int in range(_bound):
 				var piece: Node3D = _make_piece(_queue.pop_front())
 				if piece != null:
 					_batch.append(piece)
-			# The frame after binds the materials and has the renderer asked for the pipelines; the marker goes behind them.
-			# The batch is shown after the next one's marker; the last of all after a wait of its own.
-			_mark(Stage.REVEAL, 2, _queue.is_empty())
+			_mark(Stage.REVEAL, 2)
 		Stage.REVEAL:
-			# The batch before the one just bound: its pipelines were asked for a whole batch earlier. A frame that was
-			# long after pieces were shown waited for theirs all the same: the next ones wait a while, and come singly.
-			if _showed and frame_ms > SLOW_MS:
-				_show = 1
-				_pause_until_ms = now + clampi(int(frame_ms * 2.0), 200, 4000)
-				_paced("paused", _pause_until_ms - now)
-			elif _showed and frame_ms < QUICK_MS:
-				_show = mini(_show * 2, STEP_MOST)
-			_showed = false
-			if now < _pause_until_ms:
-				return
-			for index: int in range(mini(_show, _showing.size())):
-				(_showing.pop_front() as Node3D).visible = true
+			_per_kind = per_kind(CompileWait.pipelines_asked() - _asked_since, _bound, _per_kind)
+			for piece: Node3D in _batch:
+				piece.visible = true
 				shown += 1
-				_showed = true
-			if _showed:
-				_step_name = "showing %d of a batch" % mini(_show, STEP_MOST)
-			if _showing.is_empty():
-				if not _batch.is_empty() and _queue.is_empty():
-					# The last batch, which has had its own wait: shown next.
-					_showing = _batch
-					_batch = []
-				elif not _queue.is_empty():
-					_showing = _batch
-					_batch = []
-					stage = Stage.ATTACH
-				else:
-					_end_set()
+			_step_name = "showing a batch of %d" % _batch.size()
+			_batch = []
+			if _queue.is_empty():
+				_end_set()
+			else:
+				stage = Stage.ATTACH
 		Stage.PLAIN:
-			# A kind a frame, made and shown in it in the main view: what it needs compiled is compiled in that frame's
-			# drawing, as on a start without the pass. Then a frame of rest, whose length paces nothing; then the next.
 			_provided()
 			if _plain_piece != null:
 				_plain_piece.visible = false
@@ -1589,8 +1428,6 @@ func _advance(frame_ms: float) -> void:
 					shown += 1
 					_step_name = "making and showing one kind in the main view"
 		Stage.CLEAR:
-			# Hold.HIDDEN: the last pieces shown get their frames of the pass's view, as before the view goes late; then it
-			# and the stage are freed, and only then is the load let on to build the first view.
 			_wait_frames += 1
 			if _wait_frames == 4:
 				_free_view()
@@ -1601,13 +1438,11 @@ func _advance(frame_ms: float) -> void:
 		Stage.HOLD:
 			if _view_built or now - _hold_started_ms > VIEW_CAP_MS:
 				capped = capped or not _view_built
-				_mark(Stage.OPEN, 2, true)
+				_mark(Stage.OPEN, 2)
 		Stage.OPEN:
 			held_ms = now - _hold_started_ms
 			if hold == Hold.HIDDEN:
 				_step_number = 0
-				_showed = false
-				_pause_until_ms = 0
 				stage = Stage.STEP
 				return
 			var viewport: Viewport = _hidden if _hidden != null and is_instance_valid(_hidden) else null
@@ -1620,14 +1455,6 @@ func _advance(frame_ms: float) -> void:
 			_wait_frames = 0
 			stage = Stage.CLOSE
 		Stage.STEP:
-			# Hold.HIDDEN: the world let in, the camera's far plane out by doubling up to its own. Paced as the batches
-			# are shown: the next step in the frame after a step, a wait after a frame that was long. The line before
-			# each step is in the log before the step is drawn.
-			if _showed and frame_ms > SLOW_MS:
-				_pause_until_ms = now + clampi(int(frame_ms * 2.0), 200, 4000)
-			_showed = false
-			if now < _pause_until_ms:
-				return
 			if _step_number > 0 and _step_far >= _far_own:
 				_say_step("done", _far_own, frame_ms)
 				steps = _step_number
@@ -1641,32 +1468,30 @@ func _advance(frame_ms: float) -> void:
 			if _step_number == 1:
 				_released(_hidden)
 				_stepping = true
-			_showed = true
 			_step_name = "step %d of the first view" % _step_number
+			_mark(Stage.STEP, 2)
 		Stage.CLOSE:
-			# A few frames more of the view, for the pieces shown last; then it goes, and what was made stays held.
 			_wait_frames += 1
 			if _wait_frames >= 4:
 				_close()
 
-## The next step's size by the last frame's length.
-func _pace(frame_ms: float) -> void:
-	if frame_ms < QUICK_MS:
-		_step = mini(_step * 2, STEP_MOST)
-	elif frame_ms > SLOW_MS:
-		_step = maxi(_step / 2, 1)
+func _in_flight() -> int:
+	return maxi(CompileWait.shared().threads(), 1)
 
-func _mark(next: Stage, wait: int, settle: bool = false) -> void:
+static func batch_kinds(threads: int, pipelines_each: float) -> int:
+	return maxi(1, int(round(float(threads) / maxf(pipelines_each, 1.0))))
+
+static func per_kind(asked: int, bound: int, before: float) -> float:
+	if bound <= 0 or asked <= 0:
+		return before
+	return float(asked) / float(bound)
+
+func _mark(next: Stage, wait: int) -> void:
 	_after_mark = next
 	_marker_wait = wait
-	_settle = settle
+	_ticket = 0
 	_wait_since_ms = Time.get_ticks_msec()
 	stage = Stage.MARK
-
-## Whether a batch goes on to the next without waiting for the marker (FIX.821 P2): on a start proven warm by its
-## stamp, between batches only (not after the last, not before the materials are bound, and never with `--warm-trace`).
-func _overlaps() -> bool:
-	return warm_start and not trace and _after_mark == Stage.REVEAL and not _settle
 
 ## Whether the set is cold as far as is known while it runs: a set with no stamp for this device is (cold_by()).
 func _cold_so_far() -> bool:
@@ -1747,10 +1572,6 @@ func _begin_tail() -> void:
 	_later = []
 	tail_kinds = _queue.size()
 	_kick = materials_of(_queue)
-	_batch_size = BATCH_FIRST
-	_bind_ms = SLOW_MS
-	_show = 1
-	_step = 2
 	_tail_started_ms = Time.get_ticks_msec()
 	_tail_pipelines0 = pipelines_all()
 	_wait_frames = 0
@@ -1878,21 +1699,16 @@ func summary() -> String:
 		said += "; %s" % flags()
 	return said + "."
 
-## A pace with nothing counted yet.
 static func pace_zero() -> Dictionary:
-	return {"batches": 0, "least": 0, "marks": 0, "bound": 0, "marker": 0, "quiet": 0, "paused": 0}
+	return {"batches": 0, "marks": 0, "bound": 0, "marker": 0}
 
-## Counts `amount` into the pace of the set, or of the tail while it runs.
 func _paced(key: String, amount: int) -> void:
 	var part: Dictionary = pace["tail" if tail else "set"]
 	part[key] = int(part[key]) + amount
 
-## A pace in the summary's words: "the set paced: 32 batches (30 at the least), bound 9.1 s, waits: marker 4.0 s,
-## quiet 52.3 s, paused 3.2 s".
 static func pace_words(part: String, counted: Dictionary) -> String:
-	return "the %s paced: %d batches (%d at the least, %d markers), bound %.1f s, waits: marker %.1f s, quiet %.1f s, paused %.1f s" % [
-		part, int(counted["batches"]), int(counted["least"]), int(counted.get("marks", 0)), int(counted["bound"]) / 1000.0,
-		int(counted["marker"]) / 1000.0, int(counted["quiet"]) / 1000.0, int(counted["paused"]) / 1000.0]
+	return "the %s paced: %d batches, %d proofs, bound %.1f s, waits for the proof %.1f s" % [
+		part, int(counted["batches"]), int(counted["marks"]), int(counted["bound"]) / 1000.0, int(counted["marker"]) / 1000.0]
 
 ## What the line says of the pipelines' time: compiled, from the caches, or neither known where the window was out of
 ## sight for most of the set (out_of_sight()).

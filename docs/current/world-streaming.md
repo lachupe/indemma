@@ -293,8 +293,11 @@ and Mobile. Colours are authored in sRGB and converted once (`src/runtime/world/
 
 - The pass shows each *kind* on a hidden stage. A kind is a material or shader on a surface format and primitive.
   The kinds are `data/render/warm_kinds.json` plus `user://warm_kinds.json`, the kinds this machine met (up to
-  `RECORD_MOST` = 256; no shader made in code; a recorded kind that cannot be made is forgotten). The pass waits for
-  the worker threads to go idle, then shows the batch.
+  `RECORD_MOST` = 256; no shader made in code; a recorded kind that cannot be made is forgotten). Each batch is
+  about as many pipelines as the worker pool has threads (the kinds a batch binds learn the pipelines per kind from
+  the asked counter, a meter), and it is shown once the shared proof (`CompileWait.shared()`) says everything asked
+  before it is done. The materials are made the same way, a pool's worth at a time. No frame-time pacing, pause or
+  settle (PERF.18).
 - Only the shipped kinds hold the load (`held_and_later()`, ADR 0243); the twins, then the recorded kinds (newest
   first), compile in the tail after the first view.
 - A pass gone through uncapped writes a stamp (`user://warm_up_stamp.json`, by device: Godot, build and shipped kinds,
@@ -316,6 +319,41 @@ and Mobile. Colours are authored in sRGB and converted once (`src/runtime/world/
   there.
 - Caps: the load is held at most `SET_CAP_MS` = 300 s and the first view `VIEW_CAP_MS` = 120 s. A pass is cold with no
   stamp for its device or where the shader cache gained a file during the set; a pipeline's time is no verdict.
+
+**What the engine does** (Godot 4.7.2, read in its source; PERF.18 DESIGN-REVIEW 1.1, `<storage>/fable-perf18-24/`):
+
+- A pipeline belongs to a shader and a vertex format (the arrays a surface has, how they are packed, whether a
+  skeleton moves it): a box drawn in a shader warms nothing for a wall drawn in it. So the warm-up's set is of kinds.
+- The renderer asks for a surface's pipelines on the worker threads as soon as an instance of it stands in the world,
+  hidden or out of sight, provided some viewport draws 3D. A draw first asks for the specialised pipeline without
+  waiting; if it is not there it takes the ubershader pipeline and waits for it (render_forward_clustered.cpp:505-533;
+  pipeline_hash_map_rd.h:147-211). Only that path blocks a frame; specialised pipelines are background work.
+- The counters (`CompileWait.pipelines_asked()`, FrameBudget's `PIPELINE_MONITORS`) count requests, not completions.
+  Per surface the renderer compiles one pipeline per pass and per global feature met so far (sample count,
+  separate specular, motion vectors, normal-roughness for SSAO/SSIL/SDFGI, shadow kinds, reflection probes); a
+  feature met late recompiles every surface.
+- Ubershader pipelines and shader compiles are high-priority tasks in the one WorkerThreadPool queue, which is first
+  in, first out (core/object/worker_thread_pool.cpp `_thread_function`); specialised pipelines are low priority,
+  held in a second queue beyond `max_low_priority_threads` and appended later. A main-thread wait for one new
+  compile lasts as long as everything queued before it. A pool thread's `wait_for_task_completion` runs other
+  queued tasks while it waits (`_wait_collaboratively`); a group wait does not. No compile task waits
+  collaboratively.
+- The pool has `threading/worker_pool/max_threads` threads, -1 meaning the processor count (main.cpp:2144); GDScript
+  has no binding for the count, so `CompileWait.pool_threads()` derives it the same way, and
+  tests/compile_wait_smoke.gd checks it against the threads that run tasks.
+- Each pipeline made may write the whole pipeline cache under the rendering device's lock, whenever it grew by
+  `save_chunk_size_mb` (0.25 in project.godot; rendering_device.cpp:8617-8672).
+
+**The proof** (`CompileWait`, fact `start.batch_through`): `ticket()` names the next generation; `through(ticket)`
+posts it (one high-priority marker task per pool thread) and answers true once every pool thread has run a marker
+of a generation at least that new. Each marker notes its thread; a marker on a thread not yet seen holds it up to
+`HOLD_USEC` so the others spread over the remaining threads, one on a seen thread returns at once; a round whose
+markers all ran short of the count is posted again in a later frame, the threads seen so far still counting. Since a
+thread takes tasks in queue order and finishes one before taking the next, a thread that ran a marker had finished
+everything it took before, and everything queued before the generation was taken before its first marker. What it
+does not cover: low-priority tasks still waiting for promotion (specialised pipelines, decision D1), and a task in a
+collaborative wait on whose thread a marker runs (none of the engine's compile tasks waits so). No clock, settle
+time or cap; a hold that times out is "not yet".
 
 **Compatibility** keeps `MapLighting.warm_up()`: pieces drawn in the load's frames, capped at `WARM_CAP_MS` = 20 s.
 It is needed because GL builds a program per light and fog combination. For the same reason `MapLighting` never
