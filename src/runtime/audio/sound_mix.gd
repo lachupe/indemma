@@ -15,6 +15,9 @@ const SLIDER_OF: Dictionary[StringName, StringName] = {
 	WORLD: SoundSettings.EFFECTS, NOTIFY: SoundSettings.NOTIFY,
 }
 const SILENT_DB: float = -80.0
+const BUS_OF: Dictionary[String, StringName] = {
+	"master": MASTER, "music": MUSIC, "ambience": AMBIENCE, "world": WORLD, "notify": NOTIFY,
+}
 
 static func gain(slider: float) -> float:
 	var at: float = clampf(slider, 0.0, 1.0)

@@ -39,6 +39,9 @@ func path_of(id: String) -> String:
 	var held: PackedStringArray = files(id)
 	return folder.path_join(held[0]) if not held.is_empty() else ""
 
+func bus_of(id: String) -> StringName:
+	return SoundMix.BUS_OF.get(TypedRead.text(entry(id), "bus"), SoundMix.WORLD)
+
 func fade_of(id: String) -> float:
 	return TypedRead.num(entry(id), "fade_s")
 

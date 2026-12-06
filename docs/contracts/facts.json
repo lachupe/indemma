@@ -5366,6 +5366,27 @@
    "state": "settled"
   },
   {
+   "id": "sound.command",
+   "sees": "what the player's #audio command does, typed, on a key or a button, or in an #action body: play a catalogue id once or looped (at most 4 loops from commands, the fifth refused) on the catalogue's bus, 2d at the listener, an id with no file through its fallback; stop one id or all; list the ids with what each is, its status and whether it has a file; set a bus's volume (master, music, ambience, effects, notify; 0-100) and mute or unmute all, the music or the ambience through SoundSettings, so the strip and Settings > Sound show it at once; an unknown id, bus or subcommand answered with a message; nothing plays in an agent's or a test's silent run; the command's sounds stop when the link ends",
+   "stage": "game runtime",
+   "owner": "src/runtime/app/audio_command.gd:run",
+   "record": "data/audio/sound_catalogue.json (ids, files, fallback, bus, gain_db); user://renderer.cfg [indemma] sound_* (SoundSettings)",
+   "readers": [
+    "src/runtime/audio/command_voices.gd",
+    "src/runtime/app/command_runner.gd",
+    "src/runtime/hud/command_engine.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/audio_command_smoke.gd",
+    "tests/test_audio_no_game_text.py"
+   ],
+   "drawn_check": "tests/audio_command_smoke.gd (a made catalogue under the dummy driver: play puts the catalogue file's stream on the catalogue's bus, once; a fallback id plays its fallback's file; four loops loop and the fifth is refused; stop ID and stop all; an unknown id and a file-less id say so; volume and mute move the values the strip and the Sound page show at once; an #action body plays; a silent run plays nothing)",
+   "ticket": "FEAT.535",
+   "state": "settled"
+  },
+  {
    "id": "fx.event_look",
    "sees": "what an event looks like: the spell and fight effects drawn for a cast's gather, release, fizzle and backfire, an attack spell's carrier and impact, a heal, a parry's sparks, an earthquake's wave, debris and dust, the moment sanctuary, armour or shield takes hold, and an attack spell's kill variant (FEAT.521: a death line lands the spell at once as a kill, FxPlayer.slain()) (data/fx/effects.json: cue -> look, and a tint for a cue that names no spell; a spell's school, which gives the colour, and its level, which alone gives the scale, come from the spell table, fact spell.identity). Played by FxPlayer.play(), called by CombatDirector and its helpers with the figures they resolved and the impact time they computed; the fx layer listens to nothing, resolves no names and queues no blows. Particles and effect quads of events are made only in the fx layer. Every cue's moments are a record whether or not anything is drawn (FxCue): FxPlayer.sounded(cue, phase, source, at, facts) gives gather, release, fizzle, backfire, carrier, impact, kill and ended before the look-up, the Spell effects setting and the budget, for casters with no figure too (FEAT.536); blows and the parry's sparks never sound through it",
    "stage": "game runtime",
