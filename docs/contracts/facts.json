@@ -4088,6 +4088,43 @@
    "state": "settled"
   },
   {
+   "id": "render.shader_files",
+   "sees": "which spatial shaders the game draws with: every one a .gdshader file under src/runtime/world/shaders (variants by #define and #include), loaded by path, so the warm-up's list and the release's shader baker see them; none built from text in code",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/warm_materials.gd:all",
+   "record": "src/runtime/world/shaders/*.gdshader",
+   "readers": [
+    "src/runtime/render/shader_warmup.gd",
+    "tests/shader_compile_smoke.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bShader\\.new\\(\\)",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [],
+     "known": [
+      "src/runtime/bodies/cast_ring.gd",
+      "src/runtime/ground/tuft_shader.gd",
+      "src/runtime/world/maze_mist.gd",
+      "src/runtime/world/place_envelope_shell.gd",
+      "src/runtime/world/instance_surround.gd",
+      "src/runtime/world/place_envelope.gd",
+      "src/runtime/world/land_bake.gd"
+     ],
+     "removed_by": "PERF.18 (the code-made shaders outside LandBake become files); land_bake.gd: PERF.38 (LandBake's variants as files)"
+    }
+   ],
+   "guards": [
+    "tests/shader_compile_smoke.gd"
+   ],
+   "drawn_check": "tests/shader_compile_smoke.gd (every .gdshader under src/ compiles; WarmMaterials.all() takes every spatial one in src/runtime/world/shaders)",
+   "ticket": "PERF.18 (RC6: a shader made in code has no id a list can hold, DESIGN-REVIEW 1.3 D)",
+   "state": "open"
+  },
+  {
    "id": "figure.stage",
    "sees": "the stage a figure preview draws on (the profile editor's body, the equipment doll's figure): a world of its own, its light and ambient, no multisampling (the warm-up's sample count), and when a newly chosen figure is shown: once the shared proof (CompileWait.shared()) says everything asked by its bind frames is done, the figure before it staying until then; the first figure's stage stands empty meanwhile (PERF.52, PERF.18)",
    "stage": "game runtime",

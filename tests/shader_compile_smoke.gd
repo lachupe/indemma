@@ -169,8 +169,6 @@ func built_shaders() -> Array[Dictionary]:
 	var sources := {
 		"maze_mist.gd SHADER": func() -> String: return load("res://src/runtime/world/maze_mist.gd").SHADER,
 		"cast_ring.gd SHADER_CODE": func() -> String: return load("res://src/runtime/bodies/cast_ring.gd").SHADER_CODE,
-		"exit_lines.gd shader_code(false)": func() -> String: return load("res://src/runtime/world/exit_lines.gd").shader_code(false),
-		"exit_lines.gd shader_code(true)": func() -> String: return load("res://src/runtime/world/exit_lines.gd").shader_code(true),
 		# The land bake's two variants of the land's shader (LandBake.variant()), which the start's warm-up compiles too.
 		"land_bake.gd variant(LAND_BAKE)": func() -> String: return load("res://src/runtime/world/land_bake.gd").variant("LAND_BAKE").code,
 		"land_bake.gd variant(LAND_SAMPLED)": func() -> String: return load("res://src/runtime/world/land_bake.gd").variant("LAND_SAMPLED").code,
