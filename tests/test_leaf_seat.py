@@ -308,7 +308,9 @@ class TakenOffModel(unittest.TestCase):
         result = sp.run(world, [way], doc, ground)
         self.assertEqual(result["held"].get(KEY), "model")
         self.assertNotIn(KEY, result.get("inside") or {})
-        self.assertEqual([k for k, _ in sp.unproven_holds(result, world, [way])], [KEY])
+        self.assertEqual(sp.unproven_holds(result, world, [way]), [], "edges of an older table predate the rule: counted, not a gap")
+        world["taken_off_kitted"] = True
+        self.assertEqual([k for k, _ in sp.unproven_holds(result, world, [way])], [KEY], "edges that promise kit faces: a gap the proof names")
 
     def test_record_refuses_an_edge_with_no_kit_facts(self):
         with self.assertRaises(ValueError):

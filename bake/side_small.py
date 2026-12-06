@@ -194,6 +194,16 @@ def model_spans(boxes, e, g):
     return side_takers.spans_on(g, [(boxes[r], "model " + r) for r in rooms_of(e) if r in boxes])
 
 
+TAKEN_OFF_KITTED = 2
+
+
+def taken_off_kitted(table):
+    """Whether edge table `table` gives every face of a taken-off building room its kit facts (EdgeTable.SCHEMA 2, FIX.951): then a side such a
+    room's body sees nothing on and that has no kit facts is a gap the stage's proof names (side_pieces.unproven_holds()); an older table's edges
+    predate the rule (the kept world a preflight runs on) and only count it."""
+    return int(table.get("schema") or 1) >= TAKEN_OFF_KITTED
+
+
 def table_over(table):
     """model_rooms() of a whole edge table (its `models`, its rooms' scales and every way's portal): what the land pass, its storeys and the frames
     hold, since a storey's or a frame's edges alone miss a portal laid in another one (the Dunland huts round Central Hearth 13232 in their frame)."""

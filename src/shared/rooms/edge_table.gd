@@ -8,8 +8,9 @@ extends RefCounted
 ##
 ## The file: {"schema", "rooms", "counts" (edges by kind), "edges": [EdgeWay.to_dict() without `evidence`], "doors":
 ## {"room:direction": door} for every face EdgeWays.door() answers, "unplaced": the exits with no side (unplaced(), FIX.833)}.
+## Schema 2 (FIX.951): every face of a room under a building model the client takes off is a kit face (KitFace.of()).
 
-const SCHEMA: int = 1
+const SCHEMA: int = 2
 
 ## The table of `owner`'s layout: every side once (EdgeWays.sides()), and the door of every face.
 static func build(owner: EdgeWays, catalogue: MapCatalogue) -> Dictionary:
