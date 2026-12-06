@@ -104,7 +104,7 @@ var renderer_choice: String = "auto"
 ## Where every setting is kept and when it is written (Settings; its sections: ExplorerRoot.register_settings()).
 var settings := Settings.new()
 ## The map a release ships in its world pack (tools/release/build.sh).
-const SHIPPED_MAP: String = "res://data/world/map.xml"
+const SHIPPED_MAP: String = "res://data/map"
 var map_path: String = ""
 var overlay_path: String = ""
 var initial_reference: String = ""
@@ -456,8 +456,8 @@ func _ready() -> void:
 		input_debug = true
 	if auto_load:
 		settings.restore(Settings.USER, kept)
-		if not FileAccess.file_exists(map_path):
-			map_path = SHIPPED_MAP if FileAccess.file_exists(SHIPPED_MAP) else OS.get_environment("HOME") + "/data/arda.xml"
+		if not MapSeed.is_seed(map_path):
+			map_path = SHIPPED_MAP
 		for argument: String in OS.get_cmdline_user_args():
 			if argument.begins_with("--map="): map_path = argument.trim_prefix("--map=")
 			elif argument == "--developer": hud.menu.registry.set_developer(true)
@@ -467,12 +467,13 @@ func _ready() -> void:
 		print(MemoryBudget.words(MemoryBudget.read()))
 		if RendererChoice.check_at_start(self, kept): # Game > Renderer: starting again on another renderer, no load
 			pass
-		elif FileAccess.file_exists(map_path):
+		elif MapSeed.is_seed(map_path):
 			startup_watch.begin_load(map_path, overlay_path)
 		else:
 			contexts.ui.tell("Map not found. Type #loadmap to choose a file.")
 	profiles_controller.start_profiles()
 	lighting.settings_changed.connect(remember_settings)
+	combat.fx.settings_changed.connect(remember_settings)
 	hud.frame.show_vitals(vitals)
 	update_status()
 
@@ -1047,12 +1048,12 @@ func setup_ui() -> void:
 		add_child(picker)
 	var popup: PopupMenu = results.get_popup()
 	popup.window_input.connect(input_controller.popup_input.bind(popup))
-	map_picker.filters = PackedStringArray(["*.xml ; MMapper XML map"])
+	map_picker.file_mode = FileDialog.FILE_MODE_OPEN_DIR
 	overlay_picker.filters = PackedStringArray(["*.json ; Visual overlay"])
 	save_picker.filters = overlay_picker.filters
 	save_picker.file_mode = FileDialog.FILE_MODE_SAVE_FILE
 	save_picker.current_file = "mume-overlay.json"
-	map_picker.file_selected.connect(func(path: String) -> void:
+	map_picker.dir_selected.connect(func(path: String) -> void:
 		editor.confirm_discard(func() -> void: startup_watch.begin_load(path, overlay_path), "load another map"))
 	overlay_picker.file_selected.connect(func(path: String) -> void:
 		editor.confirm_discard(func() -> void: document.load_overlay(path), "load another overlay"))

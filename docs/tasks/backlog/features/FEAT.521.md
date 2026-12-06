@@ -6,6 +6,8 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "feat/fx-521"
 ---
 
 # FEAT.521 — The rest of the spell effects that already arrive (client only)
@@ -46,8 +48,30 @@ Dependencies: FEAT.520.
 ## Handoff / resume
 
 Updated: 2026-12-05 CET
-Commit: none yet (record only)
-Implemented: nothing; ticket written from the study.
-Validation: none yet
-Next action: pick up when its dependencies allow.
-Blockers / unverified: none
+Commit: feat/fx-521 (on feat/fx-520)
+Implemented (both parts, (a) and (b), in one branch):
+  - Looks: harm (impact first: a ring closes at the feet, then a violet column through the one struck, a burst, dark
+    smoke), dispel evil (impact first: light gathers on the chest with a faint short light from the hands, then a
+    warm-white burst and a ring, sparks peeling off), colour spray (three muted coloured rays, a flashing impact,
+    coloured motes), chill touch (a small cold touch, frost motes), smother (dark wisps closing on the head, a
+    contracting ring), black breath (dark wind from the mouth along the caster's facing), call lightning (a ground
+    ring, sparks and scorch at the feet; the sky's flash stays MapLighting's), earthquake: the wave and dust on the
+    floor round the caster (area/earthquake), debris and dust falling on the one struck by "Some debris falls on you
+    from above." (spell/earthquake, no caster), dust where "You fall, and hit yourself!" throws the player (self/fell).
+    "color spray" and "dark powers" are aliases (data/fx/effects.json); every one of CombatDirector.SPELLS has a look.
+  - Kill variants for every attack look (FxShow.KILL_AFTER): a death line flushes the blows on the dead, and the
+    answer lands the spell with it (FxPlayer.land(), FxPlayer.slain()): no second clock for impacts.
+  - Shells: sanctuary, armour, shield drawn by BodyMarks as the overlay's next pass (body_shell.gdshader, a vertex
+    grow), faded in four steps of shared materials; budget per renderer (FxPlayer.SHELLS), player, target, then
+    nearest (FxPlayer.fit_shells() from CombatDirector's 0.2 s tick); none with effects off. The moment one takes
+    hold: affect/sanctuary (a bloom), affect/armour (a ring climbing the body), affect/shield (a disc in front).
+  - Facts row body.overlay (one writer of material_overlay), ADR 0268.
+Validation: `./run.sh --headless --script tests/fx_player_smoke.gd` OK (spells mapped, kills, impact-first, quake
+  and debris through the feed, shells: one overlay, budget, warm kinds).
+Pictures: <storage>/fx521/pictures (mobile, fx_capture.gd).
+Next action: the user's look at the pictures; perf tour (Mobile).
+Blockers / unverified: the cold "less lively" tint of chill touch and the dark wash of harm/black breath on the
+  body are not drawn (a body wash from the fx layer would race CombatGroup.friend_wash's pulse; needs a decision on
+  who owns a spell's wash). The earthquake felt from nearby draws nothing (no indoor fact at hand). Shell warm-up
+  kinds were added for the five skinned formats in the shipped list, not recorded by a tour. Seen only in fx_capture
+  pictures, not in a fight in the game.

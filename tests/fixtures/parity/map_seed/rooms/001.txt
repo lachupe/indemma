@@ -1,0 +1,15 @@
+room mume:77
+id 1004
+name Far Room
+area
+terrain ROAD
+coord -3 12 2
+loadflag DEATHTRAP
+exit down
+  to 3
+  exitflag CLIMB
+  exitflag NO_MATCH
+
+room mm:1005
+id 1005
+coord 0 0 0

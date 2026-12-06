@@ -215,8 +215,6 @@ func _init() -> void:
 	layout = MapLayout.new(self)
 	maze = MazeRule.new(self)
 
-## What sibling() shares: everything load_xml() reads from the file and the indexes made from it once, never written
-## after the load (the fingerprints' indexes fill under their shared lock).
 const SHARED_WITH_SIBLING: Array[String] = ["rooms", "server_ids", "cells", "source_path", "source_hash", "xml_version",
 	"warnings", "load_ms", "markers", "mob_marks", "fingerprints_carried", "fingerprint_census", "_fingerprints", "_keys",
 	"_keys_for", "_by_fingerprint", "_by_fingerprint_for", "_fingerprint_lock", "rule_settings", "lineage_state",
@@ -235,340 +233,74 @@ func sibling() -> MapCatalogue:
 	other.maze = MazeRule.new(other)
 	return other
 
-## How many rooms load_xml() reads between calls of its `counter`.
 const COUNT_EVERY: int = 500
 
-## Reads an MMapper XML export. `counter`, where given, is called with the number of rooms read so far every
-## COUNT_EVERY rooms, on the thread that reads (the start-up monitor's count, StartupMonitor). With `parallel` (and
-## from a thread that may wait on the worker pool, FanOut.may_fan_out()) a large export is read in chunks on the pool's
-## threads and indexed here in the file's order (read_chunks()), with the same rooms, cells, markers, warnings and
-## orders as one reading; anything a chunk cannot judge alone reads the file again whole, so the errors are that
-## reading's too.
-func load_xml(path: String, counter: Callable = Callable(), parallel: bool = true) -> bool:
+func load_map(path: String, counter: Callable = Callable(), parallel: bool = true) -> bool:
 	var started: int = Time.get_ticks_msec()
 	source_path = path
-	if not FileAccess.file_exists(path):
+	if not MapSeed.is_seed(path):
 		return fail("Cannot open map: " + path)
-	var hashed: bool = false
-	if parallel and FanOut.may_fan_out() and rooms.is_empty() and markers.is_empty() and warnings.is_empty():
-		hashed = read_chunks(path, counter)
-	if not hashed:
-		var parser := XMLParser.new()
-		if parser.open(path) != OK:
-			return fail("Cannot open map: " + path)
-		var reading := Reading.new()
-		if not read_nodes(parser, reading, self, counter):
-			return false
-		if reading.end != ERR_FILE_EOF or not reading.stack.is_empty() or not reading.closed_map or rooms.is_empty():
-			return fail("Incomplete or malformed map XML")
+	var head: MapSeed.Parsed = MapSeed.parse_items(FileAccess.get_file_as_string(path.path_join(MapSeed.MAP_FILE)), MapSeed.MAP_FILE)
+	if not head.error.is_empty():
+		return fail(head.error)
+	for item: Array in head.items:
+		if item[0] == "version":
+			xml_version = item[1]
+	var hashing := HashingContext.new()
+	hashing.start(HashingContext.HASH_SHA256)
+	var map_bytes: PackedByteArray = FileAccess.get_file_as_bytes(path.path_join(MapSeed.MAP_FILE))
+	_hash_file(hashing, MapSeed.MAP_FILE, map_bytes)
+	var markers_path: String = path.path_join(MapSeed.MARKERS_FILE)
+	if FileAccess.file_exists(markers_path):
+		var marker_bytes: PackedByteArray = FileAccess.get_file_as_bytes(markers_path)
+		_hash_file(hashing, MapSeed.MARKERS_FILE, marker_bytes)
+		var marks: MapSeed.Parsed = MapSeed.parse_markers(marker_bytes.get_string_from_utf8(), MapSeed.MARKERS_FILE)
+		if not marks.error.is_empty():
+			return fail(marks.error)
+		for marker: Dictionary in marks.items:
+			markers.append(marker)
+	var files: PackedStringArray = MapSeed.room_files(path)
+	var texts: Array[PackedByteArray] = []
+	for file: String in files:
+		texts.append(FileAccess.get_file_as_bytes(file))
+		_hash_file(hashing, MapSeed.ROOMS_FOLDER + "/" + file.get_file(), texts[-1])
+	var parsed: Array[MapSeed.Parsed] = []
+	parsed.resize(files.size())
+	if parallel and FanOut.may_fan_out() and files.size() > 1:
+		FanOut.run(MapCatalogue._parse_file.bind(files, texts, parsed), files.size(), "MapCatalogue seed files")
+	else:
+		for k: int in range(files.size()):
+			_parse_file(k, files, texts, parsed)
+	for k: int in range(files.size()):
+		if parsed[k] == null:
+			return fail("Cannot read " + files[k])
+		if not parsed[k].error.is_empty():
+			return fail(parsed[k].error)
+		var block: String = files[k].get_file().get_basename()
+		for room: Dictionary in parsed[k].rooms:
+			var id: String = room["room_id"]
+			if not block.is_valid_int() or int(id) / MapSeed.BLOCK != int(block) or rooms.has(id):
+				return fail("Missing, invalid or duplicate local room ID: %s (%s)" % [id, files[k].get_file()])
+			if not index_room(room):
+				return false
+			if counter.is_valid() and rooms.size() % COUNT_EVERY == 0:
+				counter.call(rooms.size())
+	if rooms.is_empty():
+		return fail("The map seed holds no room: " + path)
+	source_hash = hashing.finish().hex_encode()
 	place_mob_marks()
-	if not hashed:
-		source_hash = FileAccess.get_sha256(path)
 	# The keys of the rooms without a MUME id, here on the loader thread: about 80 ms for the 2,611 of adra.xml.
 	index_fingerprints()
 	check_lineage()
 	load_ms = Time.get_ticks_msec() - started
 	return true
 
-## Where one reading of the export stands between its nodes: the whole file (load_xml()), or one chunk of it
-## (read_chunks()), which keeps what it read in `records`, in the file's order, for the calling thread to index.
-class Reading:
-	extends RefCounted
-	var stack: Array[String] = []
-	var texts: Array[String] = []
-	var room: Dictionary = {}
-	var exit_data: Dictionary = {}
-	var direction: String = ""
-	var marker: Dictionary = {}
-	var found_map: bool = false
-	var closed_map: bool = false
-	## The parser's last answer: ERR_FILE_EOF once it read to the end.
-	var end: Error = OK
-	## A chunk's: its map's version, where the chunk opens the map; every room and marker it read, as [true, room]
-	## or [false, marker], not indexed; and whether it read to its end with nothing only a whole reading can judge.
-	var chunked: bool = false
-	var xml_version: String = ""
-	var records: Array[Array] = []
-	var ok: bool = false
+static func _parse_file(index: int, files: PackedStringArray, texts: Array[PackedByteArray], parsed: Array[MapSeed.Parsed]) -> void:
+	parsed[index] = MapSeed.parse_rooms(texts[index].get_string_from_utf8(), MapSeed.ROOMS_FOLDER + "/" + files[index].get_file())
 
-## The exports smaller than this are read whole: the pool's overhead would eat what the chunks save.
-const CHUNKED_FROM: int = 1 << 20
-## How many chunks per core: the rooms' sizes vary (the markers at the end read faster), and smaller chunks spread
-## them more evenly over the threads.
-const CHUNKS_PER_CORE: int = 3
-
-## load_xml()'s parallel reading (docs/current/architecture.md, "Rules a change keeps" 6): the file cut before a <room> of the map
-## into chunks, each read by read_nodes() into its own Reading (the first here, the others then on the pool), the
-## file's SHA-256 beside them; then the rooms and markers indexed here in the file's order, which gives every id, list
-## and warning the order one reading gives. False, with nothing kept, where the file is small, holds a NUL, cannot be
-## cut cleanly, or where a chunk or the index meets anything irregular: load_xml() then reads it whole and says what
-## is wrong as it always did.
-func read_chunks(path: String, counter: Callable) -> bool:
-	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(path)
-	# A whole reading stops at the first NUL; a chunk would stop only its own part.
-	if bytes.size() < CHUNKED_FROM or bytes.find(0) != -1:
-		return false
-	var cuts: PackedInt64Array = chunk_cuts(bytes, OS.get_processor_count() * CHUNKS_PER_CORE)
-	if cuts.size() < 4:
-		return false
-	var chunks: Array[PackedByteArray] = []
-	var readings: Array[Reading] = []
-	for k: int in range(0, cuts.size(), 2):
-		chunks.append(bytes.slice(cuts[k], cuts[k + 1]))
-		var reading := Reading.new()
-		reading.chunked = true
-		if k > 0:
-			# Inside the map, between two of its elements, as a whole reading stands there.
-			reading.stack.append("map")
-			reading.texts.append("")
-			reading.found_map = true
-		readings.append(reading)
-	var hashed: Dictionary = {}
-	var hashing: int = Workers.start(MapCatalogue.hash_file.bind(path, hashed), null, true, "MapCatalogue sha256")
-	# FanOut reads chunk 0 here before the pool's threads start on the others (godot#124010, the crash of
-	# 2026-10-01): chunk 0 holds the prolog, the <map>, rooms, exits and their fields, everything every chunk then runs.
-	FanOut.run(MapCatalogue.read_chunk.bind(chunks, readings), readings.size(), "MapCatalogue chunks")
-	WorkerThreadPool.wait_for_task_completion(hashing)
-	var last: int = readings.size() - 1
-	for k: int in range(readings.size()):
-		var reading: Reading = readings[k]
-		var inside: bool = reading.stack.size() == 1 and reading.stack[0] == "map"
-		if not reading.ok or reading.end != ERR_FILE_EOF or not reading.found_map \
-				or (k < last and (not inside or reading.closed_map)) \
-				or (k == last and (not reading.stack.is_empty() or not reading.closed_map)):
-			return start_over()
-	xml_version = readings[0].xml_version
-	for reading: Reading in readings:
-		for record: Array in reading.records:
-			if not bool(record[0]):
-				markers.append(record[1])
-				continue
-			var room: Dictionary = record[1]
-			if rooms.has(str(room["room_id"])) or not index_room(room):
-				return start_over()
-			if counter.is_valid() and rooms.size() % COUNT_EVERY == 0:
-				counter.call(rooms.size())
-	if rooms.is_empty():
-		return start_over()
-	source_hash = str(hashed.get("sha256", ""))
-	return true
-
-## What read_chunks() kept, forgotten for the whole reading after it: the tables emptied in place, since the layout
-## holds them. False, for read_chunks() to return.
-func start_over() -> bool:
-	rooms.clear()
-	server_ids.clear()
-	cells.clear()
-	markers.clear()
-	warnings.clear()
-	fingerprints_carried = 0
-	xml_version = ""
-	error = ""
-	return false
-
-## Where read_chunks() cuts `bytes` into about `pieces` chunks, as [start, end, start, end, ...]: each chunk after the
-## first starts at a "<room" of the map, and the one before it ends just after the ">" before that, where only
-## spaces, tabs and line breaks stand between (a short gap of whitespace left at a chunk's end reads as its last node
-## again; anything else there -- a tag cut short, an instruction -- is left to the whole reading). A '<' is never
-## a byte of a longer UTF-8 character, nor in a well-formed text or attribute; a cut inside a comment or a CDATA is
-## found by the chunk reading it (read_nodes()). [] where the file cannot be cut.
-static func chunk_cuts(bytes: PackedByteArray, pieces: int) -> PackedInt64Array:
-	var starts: PackedInt64Array = [0]
-	for k: int in range(1, pieces):
-		var from: int = maxi(floori(bytes.size() * float(k) / pieces), starts[starts.size() - 1] + 1)
-		var at: int = next_room(bytes, from)
-		if at < 0:
-			break
-		starts.append(at)
-	var cuts: PackedInt64Array = []
-	for k: int in range(starts.size()):
-		cuts.append(starts[k])
-		if k + 1 == starts.size():
-			cuts.append(bytes.size())
-			continue
-		var close: int = starts[k + 1] - 1
-		while close > starts[k] and bytes[close] in [32, 9, 10, 13]:
-			close -= 1
-		if close <= starts[k] or bytes[close] != 62:
-			return PackedInt64Array()
-		cuts.append(close + 1)
-	return cuts
-
-## The first "<room" followed by a space, a tab or a line break at or after `from`; -1 where there is none.
-static func next_room(bytes: PackedByteArray, from: int) -> int:
-	var at: int = bytes.find(60, from)
-	while at >= 0 and at + 5 < bytes.size():
-		if bytes[at + 1] == 114 and bytes[at + 2] == 111 and bytes[at + 3] == 111 and bytes[at + 4] == 109 \
-				and bytes[at + 5] in [32, 9, 10, 13]:
-			return at
-		at = bytes.find(60, at + 1)
-	return -1
-
-## One chunk of read_chunks(), on a pool thread (the first on the calling thread, FanOut.run()): its own Reading only,
-## which it marks `ok` last, so that a chunk stopped by an error of the script is read as not ok too.
-static func read_chunk(index: int, chunks: Array[PackedByteArray], readings: Array[Reading]) -> void:
-	var reading: Reading = readings[index]
-	var parser := XMLParser.new()
-	if parser.open_buffer(chunks[index]) != OK:
-		return
-	if read_nodes(parser, reading, null, Callable()):
-		reading.ok = true
-
-## The file's SHA-256 into `into`, beside the chunks.
-static func hash_file(path: String, into: Dictionary) -> void:
-	into["sha256"] = FileAccess.get_sha256(path)
-
-## Reads the nodes of `parser` to its end from where `reading` stands. A whole reading (`map` the catalogue read into)
-## indexes each room as it closes and says what is wrong through map.fail(), as load_xml() always did. A chunk (`map`
-## null, reading.chunked) keeps its rooms and markers in `reading.records` and stops, false, at anything irregular
-## that only the whole reading can judge: a comment, a CDATA or an instruction inside the map, an element under an
-## exit or a marker that is not where a map-level one would have it (a whole reading carries the last exit and marker
-## on into the next room; a chunk starts without them).
-static func read_nodes(parser: XMLParser, reading: Reading, map: MapCatalogue, counter: Callable) -> bool:
-	# Another object's members are read through locals only: from a worker thread every `reading.member` queues for
-	# the other threads (TODO P.11, about 50x on 8 threads). They are written back once, where the loop ends.
-	var stack: Array[String] = reading.stack
-	var texts: Array[String] = reading.texts
-	var records: Array[Array] = reading.records
-	var chunked: bool = reading.chunked
-	var found_map: bool = reading.found_map
-	var closed_map: bool = reading.closed_map
-	var room: Dictionary = reading.room
-	var exit_data: Dictionary = reading.exit_data
-	var direction: String = reading.direction
-	var marker: Dictionary = reading.marker
-	var xml_version: String = reading.xml_version
-	var has_map: bool = map != null
-	var finished: bool = true
-	var result: Error = parser.read()
-	while result == OK:
-		match parser.get_node_type():
-			XMLParser.NODE_ELEMENT:
-				var tag: String = parser.get_node_name()
-				var attrs: Dictionary = attributes(parser)
-				var parent: String = stack.back() if not stack.is_empty() else ""
-				if chunked and ((parent == "exit" and not (stack.size() == 3 and stack[1] == "room"))
-						or (parent == "marker" and stack.size() != 2)):
-					finished = false
-					break
-				if stack.is_empty():
-					if found_map or tag != "map" or attrs.get("type") != "mmapper2xml":
-						finished = stop(map, "Expected one mmapper2xml map")
-						break
-					found_map = true
-					if has_map:
-						map.xml_version = str(attrs.get("version", ""))
-					else:
-						xml_version = str(attrs.get("version", ""))
-				elif parent == "map" and tag == "room":
-					var id: String = str(attrs.get("id", ""))
-					if not id.is_valid_int() or int(id) < 0 or int(id) >= 4294967295 or str(int(id)) != id \
-							or (has_map and map.rooms.has(id)):
-						finished = stop(map, "Missing, invalid or duplicate local room ID: " + id)
-						break
-					room = {"room_id": id, "server_id": str(attrs.get("server_id", "")), "name": str(attrs.get("name", "")), "attributes": attrs, "fields": {}, "exits": {}}
-				elif parent == "room" and tag == "coord":
-					var bad_axis: bool = false
-					for axis: String in ["x", "y", "z"]:
-						if not str(attrs.get(axis, "")).is_valid_int():
-							bad_axis = true
-							break
-					if bad_axis:
-						finished = stop(map, "Invalid coordinate in room " + str(room.get("room_id")))
-						break
-					room["map_position_enu"] = [int(attrs["x"]), int(attrs["y"]), int(attrs["z"])]
-				elif parent == "room" and tag == "exit":
-					direction = str(attrs.get("dir", ""))
-					if direction.is_empty() or room["exits"].has(direction):
-						finished = stop(map, "Missing or duplicate exit direction")
-						break
-					exit_data = {"outgoing": [], "door_name": str(attrs.get("doorname", "")), "flags": [], "door_flags": [], "fields": {}, "attributes": attrs}
-				elif parent == "map" and tag == "marker":
-					marker = {"type": str(attrs.get("type", "")), "class": str(attrs.get("class", "")), "text": "",
-						"angle": float(str(attrs.get("angle", "0"))) if str(attrs.get("angle", "0")).is_valid_float() else 0.0}
-				elif parent == "marker" and (tag == "pos1" or tag == "pos2"):
-					marker["at" if tag == "pos1" else "to"] = Vector3(float(str(attrs.get("x", "0"))), float(str(attrs.get("y", "0"))), float(str(attrs.get("z", "0")))) / Vector3(100.0, 100.0, 1.0)
-				stack.append(tag)
-				texts.append("")
-				if parser.is_empty():
-					if tag == "room" and parent == "map":
-						finished = stop(map, "Room has no coordinates")
-						break
-					if tag == "exit" and parent == "room":
-						finish_exit(room, direction, exit_data)
-					elif parent == "room" and tag != "coord":
-						append_field(room["fields"], tag, "")
-					stack.pop_back()
-					texts.pop_back()
-			XMLParser.NODE_TEXT:
-				if not texts.is_empty():
-					texts[-1] += parser.get_node_data()
-			XMLParser.NODE_CDATA:
-				if chunked:
-					finished = false
-					break
-				if not texts.is_empty():
-					texts[-1] += parser.get_node_name()
-			XMLParser.NODE_COMMENT, XMLParser.NODE_UNKNOWN:
-				# Outside the map (the prolog, a DOCTYPE) as in a whole reading; inside it, a chunk may have been cut in one.
-				if chunked and not stack.is_empty():
-					finished = false
-					break
-			XMLParser.NODE_ELEMENT_END:
-				var tag: String = parser.get_node_name()
-				if stack.is_empty() or stack.back() != tag:
-					finished = stop(map, "Unbalanced XML element " + tag)
-					break
-				var value: String = texts.pop_back()
-				stack.pop_back()
-				var parent: String = stack.back() if not stack.is_empty() else ""
-				if parent == "exit":
-					match tag:
-						"to": exit_data["outgoing"].append(value.strip_edges())
-						"exitflag": exit_data["flags"].append(value.strip_edges())
-						"doorflag": exit_data["door_flags"].append(value.strip_edges())
-						_: append_field(exit_data["fields"], tag, value)
-				elif parent == "room":
-					if tag == "exit":
-						finish_exit(room, direction, exit_data)
-					elif tag != "coord":
-						append_field(room["fields"], tag, value)
-				elif parent == "marker" and tag == "text":
-					marker["text"] = value.strip_edges()
-				elif tag == "marker" and parent == "map":
-					if marker.has("at"):
-						if has_map:
-							map.markers.append(marker)
-						else:
-							records.append([false, marker])
-				elif tag == "room" and parent == "map":
-					if not has_map:
-						records.append([true, room])
-					else:
-						if not map.index_room(room):
-							finished = false
-							break
-						if counter.is_valid() and map.rooms.size() % COUNT_EVERY == 0:
-							counter.call(map.rooms.size())
-				elif tag == "map":
-					closed_map = true
-		result = parser.read()
-	reading.found_map = found_map
-	reading.closed_map = closed_map
-	reading.room = room
-	reading.exit_data = exit_data
-	reading.direction = direction
-	reading.marker = marker
-	reading.xml_version = xml_version
-	if finished:
-		reading.end = result
-	return finished
-
-## A whole reading's error, said on the catalogue (fail()); a chunk's only stops it. False either way.
-static func stop(map: MapCatalogue, message: String) -> bool:
-	if map != null:
-		map.fail(message)
-	return false
+static func _hash_file(hashing: HashingContext, name: String, bytes: PackedByteArray) -> void:
+	hashing.update((name + "\n" + str(bytes.size()) + "\n").to_utf8_buffer())
+	hashing.update(bytes)
 
 func index_room(room: Dictionary) -> bool:
 	if not room.has("map_position_enu"):
@@ -624,12 +356,6 @@ func place_mob_marks() -> void:
 ## The MOB infomarks filed under a room.
 func marks_of(id: String) -> PackedStringArray:
 	return mob_marks.get(id, PackedStringArray())
-
-static func attributes(parser: XMLParser) -> Dictionary:
-	var result: Dictionary = {}
-	for i: int in range(parser.get_attribute_count()):
-		result[parser.get_attribute_name(i)] = parser.get_attribute_value(i)
-	return result
 
 static func append_field(fields: Dictionary, key: String, value: String) -> void:
 	if not fields.has(key):
@@ -754,11 +480,6 @@ func room_fingerprint(id: String) -> String:
 	_fingerprint_lock.unlock()
 	return known
 
-## Gives every room without a MUME id the fingerprint that tells it apart (told_fingerprint(), for the profile's Discovery
-## records, never a room key): its own where no other such room has the same; for the rooms that share one, the one with
-## their neighbours' descriptions counted too, where that is theirs alone; where even that is shared, none (counted
-## "ambiguous" in the census). Done once at the end of load_xml(), and again for a map built room by room once rooms
-## were added since.
 func index_fingerprints() -> void:
 	_fingerprint_lock.lock()
 	if _keys_for == rooms.size():
@@ -822,6 +543,9 @@ func stable_key(id: String) -> String:
 ## File > Merge (merged-in rooms) give new ids: then such keys name nothing, and are reported unplaced (check_lineage(),
 ## unresolved_keys). Never the map file's hash, never the room's content. bake/keys.py unserved_key() is the same.
 func unserved_key(id: String) -> String:
+	return lineage_key(id)
+
+static func lineage_key(id: String) -> String:
 	return LINEAGE_PREFIX + id
 
 ## The fingerprint that tells a room without a MUME id apart (index_fingerprints()), twelve hex characters: DiscoveryPolicy's
@@ -868,11 +592,6 @@ func unresolved(key: String, why: String) -> String:
 			" (more go to MapCatalogue.unresolved_keys)" if count == UNRESOLVED_TOLD else ""])
 	return ""
 
-## How this map stands against the lineage the `mm:` keys of data/ are of (`record` as LINEAGE_FILE holds it; read from
-## there where not given): sets `lineage_state` and `lineage_why`, the same verdict as bake/keys.py lineage(). A map of
-## another lineage -- another player's map, or one MMapper renumbered (`map compact-ids`) -- is said in `warnings` and pushed
-## as a warning. Only on "same" do the shipped data's `mm:` keys name rooms (room_of_key(), FIX.941). Called by
-## load_xml(); a map built room by room stays "unchecked".
 func check_lineage(record: Dictionary = {}) -> String:
 	if record.is_empty() and FileAccess.file_exists(LINEAGE_FILE):
 		var parsed: Variant = JsonFile.read_quiet(LINEAGE_FILE)

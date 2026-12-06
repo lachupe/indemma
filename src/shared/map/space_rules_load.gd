@@ -215,6 +215,8 @@ static func for_load(catalogue: MapCatalogue, overlay: MapOverlay, use_cache: bo
 	var layers: Dictionary = top.get("layers", {}) if top.get("layers") is Dictionary else {}
 	var made_with: String = str(layers.get("rule_inputs", ""))
 	var stored: SpaceRules = from_found(found, catalogue)
+	if stored.entries.is_empty() and not (found.get("spaces", {}) as Dictionary).is_empty():
+		return _computed(catalogue, overlay, use_cache, "found.json's spaces bind in no room of this map", false)
 	var wanted: Array[String] = unheld_entries(overlay, stored)
 	var unheld_note: String = unheld_text(wanted)
 	var rules_note: String = " (%s)" % check["why"] if state == "rules changed" else ""

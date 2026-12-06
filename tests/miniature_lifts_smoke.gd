@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const SeedMaps = preload("res://tests/seed_maps.gd")
+
 # A miniature standing on the land, on a made-up map and a made-up land the surface owns (MAPEDIT.120-124, 2026-10-25):
 #
 # - A room of it lifted off its ground (a storey of the miniature over its entrance's) is not the land's: it lays its own
@@ -34,7 +36,7 @@ static func yard_map() -> String:
 	rooms.append(Maps.room_xml("11", "", "Ledge", Vector3i(40, 40, 1), "MOUNTAINS", {"down": "10"}))
 	rooms.append(Maps.room_xml("12", "", "Lane", Vector3i(41, 40, 0), "FIELD", {"west": "10", "up": "13"}))
 	rooms.append(Maps.room_xml("13", "", "Crag", Vector3i(41, 41, 1), "MOUNTAINS", {"down": "12"}))
-	return '<map type="mmapper2xml" version="1.0.0">' + "".join(rooms) + "</map>"
+	return SeedMaps.join(rooms)
 
 ## A land of `wide` x `deep` cells from (west, north) the surface owns whole, its fine grid a slope with a ripple: the land
 ## under a room's middle is not the mean of the cells round it.
@@ -67,14 +69,12 @@ static func made_land(west: int, north: int, wide: int, deep: int) -> WorldSurfa
 func run() -> void:
 	var xml_path: String = test_path("miniature-lifts.xml")
 	var overlay_path: String = test_path("miniature-lifts.json")
-	var file := FileAccess.open(xml_path, FileAccess.WRITE)
-	file.store_string(yard_map())
-	file.close()
+	SeedMaps.write(xml_path, yard_map())
 	var spaces: Dictionary = SpaceFixture.file({"yard:test": {"rooms": ["10", "11", "12", "13"], "front": "2 north", "origin": "hand",
 		"display": "miniature", "scale": 0.5}})
 	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(spaces)) == OK, "The made-up overlay is written")
 	var map := MapCatalogue.new()
-	check(map.load_xml(xml_path), map.error)
+	check(map.load_map(xml_path), map.error)
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, OverlayIO.stack(overlay_path), map), "The made-up overlay loads: " + overlay.error)
 	var layout: MapLayout = map.layout

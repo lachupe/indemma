@@ -196,10 +196,11 @@ class StoreRepo(unittest.TestCase):
             self.assertFalse(store_check.report(b.root)['ok'])
         code, stop, out = b.call(store_check.pull)
         self.assertEqual((code, stop), (0, ''), out)
-        # The map is not copied out (S1): map.conf and store_paths.map_path() read the store's current one.
         self.assertFalse(os.path.exists(os.path.join(b.beside, 'adra.xml')))
         with b.here():
-            self.assertEqual(open(store_paths.map_path(), 'rb').read(), self.map)
+            with open(os.path.join(b.repo, 'maps', 'current.txt')) as handle:
+                current = handle.read().strip()
+            self.assertEqual(open(os.path.join(b.repo, 'maps', current), 'rb').read(), self.map)
             self.assertEqual(store_paths.pandora(), os.path.join(b.repo, 'maps', store_paths.PANDORA_FILE))
         self.assertEqual(b.read('indemma/data/world/height_fine.bin'), self.grid)
         self.assertEqual(b.read('arda-in/me-gis/Coast.shp'), b'coast')
@@ -670,6 +671,17 @@ class Packs(StoreRepo):
         self.pushed(b, only=['props'])
         self.assertTrue(os.path.exists(os.path.join(b.repo, 'packs/props/kit/rock_Image_0.png')), 'the library keeps it')
         self.assertEqual(b.read('indemma-store/packs/props/kit/rock.glb'), b'G3' * 100)
+
+    def test_a_world_pushed_before_its_twins_gets_them_on_pull_and_a_release_pull_keeps_them(self):
+        self.pushed()
+        b = self.other()
+        b.store_set = 'release'
+        for kind in (None, 'release', 'release'):
+            with mock.patch.object(store_check.release_set, 'set_mode'):
+                code, stop, out = b.call(store_check.pull, kind=kind)
+            self.assertEqual((code, stop), (0, ''), out)
+            self.assertTrue(os.path.exists(os.path.join(b.root, 'data/world/world.var')), out)
+            self.assertNotIn('parked', out)
 
     def test_a_push_records_only_the_packs_it_sent(self):
         self.pushed()

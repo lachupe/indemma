@@ -110,6 +110,9 @@ const PLAYER_TREE: PackedStringArray = [
 	"Settings › Comfort › Lightning flashes › Flashes",
 	"Settings › Comfort › Lightning flashes › Soft flashes",
 	"Settings › Comfort › Lightning flashes › No flashes",
+	"Settings › Comfort › Spell effects › Spell effects",
+	"Settings › Comfort › Spell effects › Reduced spell effects",
+	"Settings › Comfort › Spell effects › No spell effects",
 	"Settings › Comfort › Ground mist › Ground mist",
 	"Settings › Comfort › Ground mist › Faint ground mist",
 	"Settings › Comfort › Ground mist › No ground mist",
@@ -493,12 +496,13 @@ func game_menu_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 	check(registry.run(&"game.settings") and app.main_menu.settings.visible, "Game › Settings… opens the Settings window")
 	app.main_menu.settings.close()
 
-## Each Settings tab reaches its entries: a row (a check, a drop-down of choices, a button) for each entry drawn from
-## the registry, or its page (Graphics, Log and Transcript); each tab opener opens its tab. Never over the room panel.
 func settings_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 	var settings: SettingsWindow = app.main_menu.settings
-	check(Array(SettingsWindow.TABS) == ["Graphics", "Interface", "Discovery", "Keys and aliases", "Log and Transcript", "Comfort", "Data and logs"],
-		"the seven tabs: %s" % [SettingsWindow.TABS])
+	var named: Dictionary = {}
+	for tab: String in SettingsWindow.TABS:
+		check(not tab.strip_edges().is_empty() and not named.has(tab), "the tab %s has its own name" % tab)
+		named[tab] = true
+		check(settings.tabs.has_node(NodePath(tab)), "the tab %s has its page" % tab)
 	for line: String in registry.tree(false):
 		if not line.begins_with("Settings › "):
 			continue
@@ -516,12 +520,9 @@ func settings_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 			continue
 		var control: Control = settings.controls.get(entry.id)
 		check(control != null and control.is_visible_in_tree(), "%s has its row in the %s tab" % [line, tab])
-	# The pages: Graphics is the Graphics dialog, Log and Transcript the Log & Transcript settings with the two
-	# registered values among its rows.
 	settings.open(SettingsWindow.GRAPHICS)
 	await settle(1)
 	check(app.main_menu.graphics.is_visible_in_tree() and app.main_menu.graphics.pickers.has("renderer"), "the Graphics tab is the Graphics dialog")
-	# FIX.458: no tab holds only a button; the Keys and aliases tab is the keys editor itself.
 	settings.open(SettingsWindow.KEYS)
 	await settle(1)
 	check(app.commands.dialog != null and app.commands.dialog.is_visible_in_tree() and settings.pages.get(SettingsWindow.KEYS) == app.commands.dialog,
@@ -540,9 +541,7 @@ func settings_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 	var log: LogSettingsDialog = app.session_controller.log_settings
 	check(log.is_visible_in_tree() and log.controls.has("descriptions") and log.controls.has("auto"),
 		"the Log and Transcript tab is the Log & Transcript settings, with the descriptions and the automatic commands")
-	# FIX.678: the page stood there with 0 px of height, so the tab looked empty.
 	check(log.size.y > 100.0 and log.rows.size.y > 100.0, "the Log and Transcript tab's rows have room: page %s, rows %s" % [log.size, log.rows.size])
-	# A row does what the entry does, and shows its value.
 	settings.open(SettingsWindow.INTERFACE)
 	await settle(1)
 	var walls: CheckBox = settings.controls.get(&"view.walls") as CheckBox

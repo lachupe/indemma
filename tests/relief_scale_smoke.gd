@@ -1,6 +1,8 @@
 # tier: fast own
 extends "res://tests/test_support.gd"
 
+const SeedMaps = preload("res://tests/seed_maps.gd")
+
 # The mild miniature (TODO R.2 L4-B, ReliefScale): a room of steep country the overlay gives a `relief_scale` is drawn
 # that much smaller about its cell's middle -- its walls, its props, its people, the camera's closeness -- while its
 # ground keeps the land's scale, so the mountains round it read bigger ("It might be even great to make such rooms
@@ -70,13 +72,7 @@ func settle_scene() -> void:
 # --- The made-up map ---------------------------------------------------------------------------
 
 static func room_xml(id: String, name: String, cell: Vector3i, terrain: String, exits: Dictionary) -> String:
-	var text: String = '<room id="%s" name="%s"><coord x="%d" y="%d" z="%d"/><terrain>%s</terrain>' % [id, name,
-		cell.x, cell.y, cell.z, terrain]
-	if terrain == "INDOORS":
-		text += "<sundeath>NO_SUNDEATH</sundeath>"
-	for direction: String in exits:
-		text += '<exit dir="%s"><to>%s</to></exit>' % [direction, exits[direction]]
-	return text + "</room>"
+	return SeedMaps.room(id, "", name, cell, terrain, exits, [["sundeath", "NO_SUNDEATH"]] if terrain == "INDOORS" else [])
 
 ## Room 100 + 10 y + x of the block, MMapper's y north.
 static func block_id(x: int, y: int) -> String:
@@ -95,7 +91,7 @@ static func made_up_map() -> String:
 			rooms.append(room_xml(block_id(x, y), "Steep Slope", Vector3i(x, y, 0), "MOUNTAINS", exits))
 	rooms.append(room_xml("60", "Nook", Vector3i(40, 40, 0), "INDOORS", {"north": "100", "east": "61"}))
 	rooms.append(room_xml("61", "Back of the Nook", Vector3i(41, 40, 0), "INDOORS", {"west": "60"}))
-	return '<map type="mmapper2xml" version="1.0.0">' + "".join(rooms) + "</map>"
+	return SeedMaps.join(rooms)
 
 static func made_up_overlay() -> Dictionary:
 	return SpaceFixture.file({
@@ -203,9 +199,7 @@ func checks() -> void:
 	var xml_path: String = "user://relief-scale-%d.xml" % OS.get_process_id()
 	var overlay_path: String = "user://relief-scale-%d.json" % OS.get_process_id()
 	scratch.append_array([xml_path, overlay_path])
-	var file := FileAccess.open(xml_path, FileAccess.WRITE)
-	file.store_string(made_up_map())
-	file.close()
+	SeedMaps.write(xml_path, made_up_map())
 	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(made_up_overlay())) == OK, "The made-up overlay is written")
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false

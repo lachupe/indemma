@@ -1,0 +1,215 @@
+{
+ "what": "The map seed tests/fixtures/parity/map_seed/ as both readers give it (bake/map_seed.py neutral(); MapSeed through MapCatalogue.load_map(), tests/map_seed_smoke.gd). ADR 0265.",
+ "rooms": [
+  {
+   "id": "3",
+   "key": "mume:8494939",
+   "server": "8494939",
+   "name": "Vig's \"Shop\" & Forge",
+   "x": 25,
+   "y": -35,
+   "z": 0,
+   "fields": {
+    "area": [
+     "the Blue Mountains"
+    ],
+    "align": [
+     "NEUTRAL"
+    ],
+    "terrain": [
+     "CITY"
+    ],
+    "mobflag": [
+     "SHOP",
+     "QUEST_MOB"
+    ],
+    "description": [
+     "This dim tunnel is <unfinished>,\n  indented here,\n\nand after an empty line.\n"
+    ],
+    "contents": [
+     "A notice.\n"
+    ],
+    "note": [
+     "drink water -> dream"
+    ]
+   },
+   "exits": [
+    {
+     "dir": "north",
+     "to": [
+      "4"
+     ],
+     "flags": [
+      "DOOR",
+      "DAMAGE",
+      "EXIT"
+     ],
+     "door_flags": [
+      "HIDDEN",
+      "NO_PICK"
+     ],
+     "door_name": "stone panel",
+     "fields": {
+      "door_kept": [
+       "FIX.927: the brush lets you in, not out (made up)"
+      ]
+     }
+    },
+    {
+     "dir": "east",
+     "to": [
+      "1004",
+      "4"
+     ],
+     "flags": [
+      "EXIT"
+     ],
+     "door_flags": [],
+     "door_name": "",
+     "fields": {}
+    },
+    {
+     "dir": "west",
+     "to": [],
+     "flags": [],
+     "door_flags": [],
+     "door_name": "",
+     "fields": {}
+    },
+    {
+     "dir": "up",
+     "to": [],
+     "flags": [
+      "EXIT"
+     ],
+     "door_flags": [],
+     "door_name": "",
+     "fields": {}
+    },
+    {
+     "dir": "unknown",
+     "to": [
+      "4"
+     ],
+     "flags": [
+      "EXIT"
+     ],
+     "door_flags": [],
+     "door_name": "",
+     "fields": {}
+    }
+   ]
+  },
+  {
+   "id": "4",
+   "key": "mm:4",
+   "server": "",
+   "name": "",
+   "x": 26,
+   "y": -35,
+   "z": -1,
+   "fields": {
+    "terrain": [
+     "FIELD"
+    ],
+    "sundeath": [
+     "NO_SUNDEATH"
+    ],
+    "description": [
+     "One line, no break"
+    ]
+   },
+   "exits": [
+    {
+     "dir": "south",
+     "to": [
+      "3"
+     ],
+     "flags": [
+      "DOOR",
+      "EXIT"
+     ],
+     "door_flags": [],
+     "door_name": "",
+     "fields": {}
+    }
+   ]
+  },
+  {
+   "id": "1004",
+   "key": "mume:77",
+   "server": "77",
+   "name": "Far Room",
+   "x": -3,
+   "y": 12,
+   "z": 2,
+   "fields": {
+    "area": [
+     ""
+    ],
+    "terrain": [
+     "ROAD"
+    ],
+    "loadflag": [
+     "DEATHTRAP"
+    ]
+   },
+   "exits": [
+    {
+     "dir": "down",
+     "to": [
+      "3"
+     ],
+     "flags": [
+      "CLIMB",
+      "NO_MATCH",
+      "EXIT"
+     ],
+     "door_flags": [],
+     "door_name": "",
+     "fields": {}
+    }
+   ]
+  },
+  {
+   "id": "1005",
+   "key": "mm:1005",
+   "server": "",
+   "name": "",
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "fields": {},
+   "exits": []
+  }
+ ],
+ "markers": [
+  {
+   "type": "TEXT",
+   "class": "RIVER",
+   "text": "Lhun",
+   "angle": 90.0,
+   "at": [
+    68.52,
+    -50.24,
+    0.0
+   ]
+  },
+  {
+   "type": "ARROW",
+   "class": "GENERIC",
+   "text": "",
+   "angle": 0.0,
+   "at": [
+    0.5,
+    1.5,
+    -1.0
+   ],
+   "to": [
+    3.5,
+    1.5,
+    -1.0
+   ]
+  }
+ ]
+}

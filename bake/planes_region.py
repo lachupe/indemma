@@ -32,7 +32,7 @@ class RegionContext:
     # run_region()'s arguments (C: the surface's context the stage built for the tile's window)
     key: str                         # the region (ctx.pc.regions)
     inputs: dict                     # the surface's inputs (world_bake.py --surface-dump)
-    descs: dict                      # room id -> (name, description, ...) (pf.load_descs(out, map_path))
+    descs: dict
     today: tuple                     # (the land, water.json, the water levels, the water runs) as the bake left them (pf.load_today(keep))
     # window_step: the constraints of the bake for the window, the window's points and its rooms
     t_start: float

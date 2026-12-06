@@ -235,7 +235,7 @@ func run() -> void:
 		if argument.begins_with("--map="): map_path = argument.trim_prefix("--map=")
 	if not map_path.is_empty():
 		var world := MapCatalogue.new()
-		check(world.load_xml(map_path), world.error)
+		check(world.load_map(map_path), world.error)
 		if world.error.is_empty():
 			var visuals := MapOverlay.new()
 			visuals.seeding = RoomSeeding.seeded_items

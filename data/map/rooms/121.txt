@@ -1,0 +1,5201 @@
+room mume:7900259
+id 121000
+name Steep Hillside
+fingerprint e87f4ec9aa61
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain BRUSH
+coord 211 -128 0
+exit south
+  to 122636
+exit east
+  to 120999
+description
+|The uneven hillside slopes down into a bushy valley to the southeast, but this
+|particular ledge is still high enough to provide a view over the northwestern
+|terrain. A steep canyon can be seen far to the northwest, surrounded by grassy
+|ledges.
+|
+
+room mume:16397025
+id 121002
+name Gap in the Hills
+fingerprint 4d64b6b0e92b
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain BRUSH
+coord 210 -129 0
+exit south
+  to 121003
+exit east
+  to 122636
+description
+|Part of the western hillside has eroded away, leaving behind a small gap between
+|a higher ledge to the north and a wood-covered hilltop to the southwest
+|overlooking this valley. Beyond the gap lies another bush-covered valley,
+|leading towards the Greenway far to the west.
+|
+
+room mume:7793683
+id 121003
+name Bushy Drop
+fingerprint c51552f2beb7
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain BRUSH
+coord 210 -130 0
+exit north
+  to 121002
+exit south
+  to 121004
+description
+|To the east, the hillside seems to abruptly drop down into the low, bush-covered
+|valley. A somewhat level path runs along the bottom of a tree-covered ledge to
+|the west, meandering between boulders and bushes of various sizes.
+|
+contents
+|A rabbit is here eyeing your presence warily.
+|
+
+room mume:5552416
+id 121004
+name Concealed Nook
+fingerprint 8aba74679c14
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain BRUSH
+coord 210 -131 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 121003
+exit east
+  to 121005
+description
+|The steep ledge to the west makes a sharp turn to the southwest, creating a
+|little concealed nook. A somewhat large and round boulder seems to have made
+|this into its nest, resting against the ledge as if having taken a breather
+|before continuing down into the valley to the northeast.
+|
+contents
+|An ancient fungus smothers the boulders.
+|An ancient fungus smothers the boulders.
+|A huge black fungus is here, exuding a foul stench.
+|A black wolf pads restlessly, looking for its next prey.
+|
+
+room mume:10122362
+id 121005
+name Hillside below a Ledge
+fingerprint c2c6988bb79e
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain BRUSH
+coord 211 -131 0
+exit south
+  to 121006
+exit east
+  to 121450
+exit west
+  to 121004
+description
+|The hillside continues to spiral downward to the northeast, meeting the dark,
+|bush-covered floor below. A sharp ledge stands to the southwest, overlooking the
+|hillside, patches of tall grass peering down from up above. An uneven path leads
+|uphill to the south, away from the valley.
+|
+contents
+|A white wolf is here, prowling for something to eat.
+|
+
+room mume:8321970
+id 121006
+name Bushy Slope
+fingerprint 55dc3e604471
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain BRUSH
+coord 211 -132 0
+exit north
+  to 121005
+exit south
+  to 121007
+description
+|Below a steep ledge to the west, a narrow path snakes down towards the valley
+|towards the northeast, zig-zagging between boulders and bushes. Another steep
+|drop leads into a deep crevice to the east, its floor covered with even thicker
+|bushes.
+|
+
+room mume:5987154
+id 121007
+name Edge of an Expanse of Scrubland
+fingerprint fcd48bd63a75
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 211 -133 0
+exit north
+  to 121006
+exit south
+  to 121008
+exit east
+  to 121435
+exit west
+  to 121011
+exit down
+  doorname tangledroots
+  to 122683
+  doorflag HIDDEN
+  exitflag DOOR
+  exitflag NO_MATCH
+description
+|This is the edge of an expanse of scrubland with thorn and other types of bush
+|and shrub hampering movement. To the north the scrubland thickens noticeably.
+|Further south the bushes and shrubs have tried to conquer the plains, but have
+|largely failed, leaving them dominated by short grass.
+|
+
+room mume:11472540
+id 121008
+name Near an Expanse of Scrubland
+fingerprint d214fde1019b
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 211 -134 0
+exit north
+  to 121007
+exit south
+  to 121009
+exit east
+  to 121436
+exit west
+  to 121016
+description
+|The scrubland to the north and east thins down to an occasional bush here. Short
+|grass dominates this almost barren grassland. The reason for the scarcity of
+|vegetation is perhaps the dryness of the ground, which makes it difficult for
+|plants to grow here. To the south-east one can see some brambles, but the land
+|is quite featureless to the south and west.
+|
+
+room mume:2510444
+id 121009
+name Short Grass near Some Brambles
+fingerprint cb6ac27708bc
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 211 -135 0
+exit north
+  to 121008
+exit south
+  to 121010
+exit east
+  to 121437
+exit west
+  to 121017
+description
+|Short grass covers the terrain, rocking in the wind. In the distance to the east
+|and south-east, some brambles add texture to the landscape. There are wide-open
+|fields to the south and west as far as the eye can see. To the north and
+|north-east, there's the hint of the odd bush or shrub
+|
+
+room mume:5449473
+id 121010
+name Short Grass near Some Brambles
+fingerprint 58a82b8af810
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 211 -136 0
+exit north
+  to 121009
+exit south
+  to 121024
+exit east
+  to 121022
+exit west
+  to 121021
+description
+|Short, dry grass here sways gently in the breeze. Thick, prickly brambles can be
+|seen to the north-east, extending in a sprawling mass as far as the eye can see
+|in that direction. The view stretches out for miles in other directions over the
+|grass, with nothing of significance to be seen.
+|
+contents
+|A large rabbit looks peacefully at you, ready to dart away.
+|
+
+room mume:6196585
+id 121011
+name Edge of an Expanse of Scrubland
+fingerprint 03239a3bcbe8
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 210 -133 0
+exit north
+  to 121438
+exit south
+  to 121016
+exit east
+  to 121007
+exit west
+  to 121012
+description
+|This is the edge of an expanse of scrubland. Bushes and shrubs make travelling
+|in a straight line for any distance impossible. The scrubland thickens
+|considerably further north, while to the south the bushes disperse, eventually
+|vanishing into the gently sloping plains. More scrubland covers the land to the
+|east and the west.
+|
+contents
+|A small animal, all covered in spines, snuffles amongst the undergrowth.
+|
+
+room mume:12792022
+id 121012
+name Edge of an Expanse of Scrubland
+fingerprint 05c75990053e
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 209 -133 0
+exit north
+  to 121439
+exit south
+  to 121015
+exit east
+  to 121011
+exit west
+  to 121013
+description
+|Bushes are scattered about, some of them tall, but their low density creates an
+|incomplete canopy, through which the sky can clearly be seen. The scrubland
+|stretches onward to the east and north but thins out to the west and south,
+|where grassy plains dominate the landscape.
+|
+
+room mume:16615742
+id 121013
+name Fields beside the Greenway
+fingerprint 97fc0d856de2
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 208 -133 0
+exit north
+  to 121440
+exit south
+  to 121014
+exit east
+  to 121012
+exit west
+  to 120540
+description
+|Green grass grows tall beside the roadway, with some small bushes and shrubs
+|breaking up the uniformity. Eastward, the ground begins to slope gently upwards
+|and there are more bushes and shrubs, whilst to the north and south, the
+|grassland continues uninterrupted.
+|
+contents
+|A lone hawk soars high above you.
+|
+
+room mume:15960071
+id 121014
+name Grassland beside the Greenway
+fingerprint 219ae3db6c27
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 208 -134 0
+exit north
+  to 121013
+exit south
+  to 121019
+exit east
+  to 121015
+exit west
+  to 120541
+description
+|A flat, almost featureless grassy plain parallels the Greenway, as it travels
+|south through the countryside. Here and there, an occasional bush or flimsy
+|sapling stand, bent in the wind. To the east, the plains rise slightly, but
+|north and south, the endless grassland stretches out into the distance.
+|
+
+room mume:4881631
+id 121015
+name Grassy Plain
+fingerprint 51aab0c3bb67
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 209 -134 0
+exit north
+  to 121012
+exit south
+  to 121018
+exit east
+  to 121016
+exit west
+  to 121014
+description
+|Short dry grass and moss cover the ground here. A few hardy bushes are trying to
+|colonize this area, but the wind and poor soil keep out most of the potential
+|invaders. The ground falls away slightly to the west too, perhaps draining heavy
+|rainfall that way. Tall bushes are visible to the north, but elsewhere the
+|grassy plain continues.
+|
+contents
+|A lone hawk soars high above you.
+|
+
+room mume:11991829
+id 121016
+name Grassy Plain
+fingerprint 71effd69580e
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 210 -134 0
+exit north
+  to 121011
+exit south
+  to 121017
+exit east
+  to 121008
+exit west
+  to 121015
+description
+|The scrubland to the north has diminished to the point where there are just a
+|few shrubs and bushes amongst the grassy plain here. The land continues
+|similarly to the west, south and east, with short dry grass predominating.
+|
+contents
+|A wild sheep with a short, greyish coat grazes here.
+|A wild sheep with a short, greyish coat grazes here.
+|A wild sheep with a short, greyish coat grazes here.
+|A garden snake slithers harmlessly here.
+|
+
+room mume:12141251
+id 121017
+name Grassy Plain
+fingerprint 9051131a61c3
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 210 -135 0
+exit north
+  to 121016
+exit south
+  to 121021
+exit east
+  to 121009
+exit west
+  to 121018
+description
+|Short grass, interspersed with green moss, covers the ground here. In all
+|directions, an uninterrupted view is offered for miles around as the land here
+|is nearly flat and there isn't much else growing. West and south, the grassy
+|lowland plains flank a wide road, running from north to south, snaking through
+|the countryside. The plains also continue to the north and east.
+|
+contents
+|A robin is here, carrying small pieces of wood to its nest.
+|
+
+room mume:16342693
+id 121018
+name Barren Plain
+fingerprint 98a10c8fed8f
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 209 -135 0
+exit north
+  to 121015
+exit south
+  to 121020
+exit east
+  to 121017
+exit west
+  to 121019
+description
+|The grass within this vicinity has nearly perished entirely. What scant patches
+|endure are fragmented into small clusters, displaying a sickly, malnourished
+|demeanour. These barren fields find themselves practically surrounded by a dry
+|plain, albeit with scrubland visible to the south and enclosing a roadway to the
+|south-west.
+|
+
+room mume:10293567
+id 121019
+name Plain beside the Greenway
+fingerprint ddc4c2c4d22c
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 208 -135 0
+exit north
+  to 121014
+exit south
+  to 120544
+exit east
+  to 121018
+exit west
+  to 120542
+description
+|The tall grasses of the plains to the north fade here as the land becomes less
+|fertile, and the ground hardens. There is scrubland to the west and south and a
+|wide road can be seen cutting a path through the bushes and trees. To the east,
+|the plains stretch onward, rising slightly.
+|
+contents
+|A wolf spider is here, on the prowl.
+|A wolf spider is here, on the prowl.
+|
+
+room mume:6587258
+id 121020
+name Bushes Bordering a Road
+fingerprint 7ec65d9e280e
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 209 -136 0
+exit north
+  to 121018
+exit south
+  to 121026
+exit east
+  to 121021
+exit west
+  to 120544
+description
+|North and east, there is nothing to be seen except for a desolate plain, but
+|here there are numerous bushes and shrubs, including some bramble bushes. To the
+|west, there is a wide road skirting scrubland on the other side. To the south,
+|the bramble bushes become increasingly dense.
+|
+contents
+|The corpse of a green snake is lying here.
+|A sprawling green bush of stinging nettle grows here.
+|A nightingale is here, chirping a sweet melody.
+|
+
+room mume:915950
+id 121021
+name Short Grass
+fingerprint db0713338471
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 210 -136 0
+exit north
+  to 121017
+exit south
+  to 121025
+exit east
+  to 121010
+exit west
+  to 121020
+description
+|The plain here is dry and the ground hard. Small patches of short grass and the
+|occasional boulder are the only features in this barren place. The ground gently
+|rises over the plain towards the east. To the south the plain becomes more
+|lifeless and drier, while the north looks greener. Numerous bushes and shrubs
+|are visible to the west and south-west.
+|
+
+room mume:10079904
+id 121022
+name South of a Bramble Hedge
+fingerprint 82c597085fd8
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 212 -136 0
+exit south
+  to 121023
+exit west
+  to 121010
+description
+|Small holes in the ground punctuate the grass here, but it is the wall or mound
+|of brambles to the north that are most striking. It would be impossible to get
+|through those mature and overgrown brambles, but the leaves, flowers and
+|blackberries probably keep a lot of animals happy. To the west, the brambles die
+|out, while the grass continues, also to the south.
+|
+contents
+|A large thorny branched shrub is growing here.
+|
+
+room mume:8528934
+id 121023
+name Dry Plain
+fingerprint be5ca16a4ac6
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 212 -137 0
+exit north
+  to 121022
+exit south
+  to 121027
+exit west
+  to 121024
+description
+|A dry plain is all that can be seen in the west, whilst to the north the horizon
+|is dominated by an apparent line of vegetation of some kind. The ground here
+|seems parched and quite unable to sustain life, as indicated by the thin wisps
+|of unhealthy grass that seem barely able to cling to life. To the south, a gully
+|cuts a deep scar across the countryside.
+|
+
+room mume:3060372
+id 121024
+name Dry Plain
+fingerprint 03d8f65cb8d2
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 211 -137 0
+exit north
+  to 121010
+exit south
+  to 121028
+  exitflag CLIMB
+exit east
+  to 121023
+exit west
+  to 121025
+description
+|A little thin and unhealthy grass clings to life here, on this parched plain. To
+|the south, a rather deep gully runs from east to west, perhaps the bed of some
+|ancient river, now long ago dried up and forgotten. The plain stretches onward
+|north, east and west from here, with perhaps some scrubland beyond to the west.
+|
+
+room mume:9379955
+id 121025
+name Dry Plain
+fingerprint 70c32414dc05
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 210 -137 0
+exit north
+  to 121021
+exit south
+  to 121029
+  exitflag CLIMB
+exit east
+  to 121024
+exit west
+  to 121026
+description
+|The grass is almost non-existent on this desolate plain. The soil is parched and
+|thin. A river must once have passed just south of here, for a wide and deep
+|gully cuts into the earth, making a scar that runs from east to west across the
+|land. Whilst travel to the south would be made difficult by this feature, it
+|seems that progress in that direction might still be possible. The plain
+|continues to the north and east, but to the west bushes and shrubs are growing.
+|
+
+room mume:13046813
+id 121026
+name Amongst the Brambles
+fingerprint 1af4025b8e96
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 209 -137 0
+exit north
+  to 121020
+exit east
+  to 121025
+description
+|Dense bramble bushes have taken hold in this area, particularly to the west
+|where their density and height mean nothing is visible on the other side of
+|them. To the north, the brambles become increasingly sparse, and some other
+|bushes and shrubs are making a living. To the east, the land seems to noticeably
+|open up, while to the south there is a very deep gully.
+|
+contents
+|A large thorny branched shrub is growing here.
+|On the shrub, there are five piles of blackberries.
+|A bee flies around here, collecting nectar from the flowers.
+|A nightingale is here, chirping a sweet melody.
+|
+
+room mume:6504688
+id 121027
+name Shallow Gully
+fingerprint 41b51aef00ff
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 212 -138 0
+exit north
+  to 121023
+exit south
+  to 121167
+exit west
+  to 121028
+description
+|A river must once have cut this mighty scar in the countryside, but now it
+|stands quite dry. Though shallow here, it deepens markedly to the west, and the
+|way eastward is blocked by a huge pile of fallen boulders. The dry plain
+|continues to the north and south.
+|
+
+room mume:12111102
+id 121028
+name Deepening Gully
+fingerprint ee75da528953
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 211 -138 0
+exit south
+  to 121168
+exit east
+  to 121027
+exit west
+  to 121029
+description
+|This is quite a deep gully here, but it gets shallower to the east and continues
+|to deepen to the west. It is impossible to see out beyond the slopes, where some
+|hardy bushes cling to life amongst the stones and dry, cracked mud. A river must
+|have made this deep gully centuries ago and any torrential rainfall surely comes
+|this way.
+|
+
+room mume:16744883
+id 121029
+name Deep Gully
+fingerprint 68833ae2d6a3
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 210 -138 0
+exit south
+  to 121031
+exit east
+  to 121028
+exit west
+  to 121030
+exit down
+  doorname muddybush
+  to 121044
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|The river, which once cut this mighty channel through the land, may have gone
+|south from here through a dark gulch. Here the gully is deep, becoming shallower
+|to the west and east, and narrower and steeper also to the west. Dry, cracked
+|mud hints at occasional water on the surface and some bushes growing here must
+|have found it beneath.
+|
+contents
+|A skeleton of some humanoid lies in the dust.
+|
+
+room mume:7653568
+id 121030
+name End of a Gully
+fingerprint 3a89947cb18d
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 209 -138 0
+exit east
+  to 121029
+exit west
+  doorname vegetation
+  to 120547
+  doorflag HIDDEN
+  exitflag DOOR
+exit down
+  doorname coveredhatch
+  to 121139
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|The gully becomes narrower and steeper here, and shallower to the west, where it
+|seems to reach a dead end in a mass of vegetation. To the east, it becomes quite
+|deep and wide as it cuts across the countryside. To the north and south, the
+|smooth rock walls are not suitable for climbing up out of the gully.
+|
+contents
+|The remains of a thick tangle of vines lie here in a heap of rotting compost.
+|A cluster of dark green, feathery fronds flourishes in the shade.
+|
+
+room mume:493760
+id 121031
+name Dark Gulch
+fingerprint 9d729c684aa1
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 210 -139 0
+exit north
+  to 121029
+exit south
+  to 121032
+description
+|The gulch cleaves a north-to-south gash through the landscape, its towering
+|walls curving towards each other, creating a tunnel-like passage that conceals
+|the sky from below. The ground underfoot is cracked, and some plants have taken
+|root, struggling to thrive in the dim light. The walls of the gulch are of cold,
+|smooth stone.
+|
+
+room mume:12523606
+id 121032
+name Shadowed Gulch
+fingerprint e24abf9abc58
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 210 -140 0
+exit north
+  to 121031
+exit east
+  to 121033
+exit up
+  to 121196
+  exitflag CLIMB
+description
+|The gulch cuts a deep, twisting pathway through the plain, where once a seasonal
+|stream meandered. The waterway has long ago dried up, to leave only some shrubs
+|and a deep chasm, with steep high walls of stones, many of them precariously
+|left behind during previous floods due to the bend here. Some of the shrubs have
+|taken root down here, while the roots of one of the others above hang down into
+|the gulch.
+|
+
+room mume:14093602
+id 121033
+name Shadowed Gulch
+fingerprint 84d7c0625d1a
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 211 -140 0
+exit south
+  to 121034
+exit west
+  to 121032
+description
+|Cleaving a deep gouge through the wilderness, the gulch turns here from a
+|westerly to a southerly course. The stone walls are cold and smooth, rising
+|vertically for many feet. A few hardy shrubs reach upwards, striving for the
+|light of the sun.
+|
+
+room mume:10505993
+id 121034
+name Deep Gulch
+fingerprint 1e70163a34d1
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 211 -141 0
+exit north
+  to 121033
+exit east
+  to 121035
+description
+|Smooth stone walls trace the path of this deep gulch through the wilderness.
+|Rising tall, they seem to offer no hand or footholds, and like the ground
+|underfoot, they are made predominantly of cold, hard rock. High on the south
+|wall, a thin covering of earth can be seen, through which a few coarse roots
+|poke.
+|
+
+room mume:2809799
+id 121035
+name Deep Gulch
+fingerprint 942577f79f6a
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 212 -141 0
+exit west
+  to 121034
+exit down
+  doorname riverbed
+  to 121036
+  doorflag HIDDEN
+  exitflag DOOR
+  exitflag NO_MATCH
+description
+|The gulch cleaves a mighty cleft, from east to west, through the land. The
+|smooth stone walls rise high above the bottom, with no visible handholds to make
+|an ascent easier. This place is deeply shaded, with nothing much growing in this
+|dried river bed, though a tree branch, bearing brown, dried-out leaves, dangles
+|down from above out of reach.
+|
+contents
+|A shrub with maple-like leaves is growing here.
+|
+
+room mume:5161944
+id 121036
+name Muddy Junction
+fingerprint 33f76939e2af
+area the Road to Tharbad
+terrain TUNNEL
+coord 225 -140 0
+exit south
+  to 121040
+exit east
+  to 121039
+exit west
+  to 121037
+exit up
+  to 121035
+  exitflag DOOR
+description
+|The tunnel splits here, with a small passage leading to the south while the main
+|tunnel continues to the east and west. Mud lies in all directions, damp and
+|brown. A few roots poke through the ceiling, but fauna is otherwise lacking.
+|
+
+room mume:4978348
+id 121037
+name Muddy Tunnel by an Underground River
+fingerprint effe9a82280d
+area the Road to Tharbad
+terrain TUNNEL
+coord 224 -140 0
+exit north
+  to 121041
+exit east
+  to 121036
+exit west
+  to 121038
+description
+|The dark river creeps out over the tunnel floor here like blood oozing from a
+|deep wound. Large grooves line the walls, indicating the river is far from its
+|high water mark. To the east and west, the tunnel continues its way through the
+|mud.
+|
+
+room mume:10173086
+id 121038
+name Wet and Narrow Tunnel
+fingerprint 7e77b4ea6d47
+area the Road to Tharbad
+terrain TUNNEL
+coord 223 -140 0
+exit east
+  to 121037
+exit west
+  to 121095
+description
+|The muddy walls close in here, giving room for only three to walk abreast. The
+|floor is squishy, with water seeping in from all over the walls and trickling
+|down to the floor in a constant, dripping flow. The passage widens to the east
+|and west.
+|
+contents
+|There are two toadstools here.
+|
+
+room mume:16396039
+id 121039
+name Muddy Tunnel
+fingerprint 8df270bffdf5
+area the Road to Tharbad
+terrain TUNNEL
+coord 226 -140 0
+mobflag AGGRESSIVE_MOB
+exit west
+  to 121036
+description
+|Slick mud covers the walls, floor, and ceiling of this dank tunnel. Deep grooves
+|have been carved through the mud by the passage of water over time. A few
+|burrows can be seen in the walls, apparently home to some creatures who prefer
+|the damp and dark.
+|
+contents
+|A large toadstool grows nearby.
+|A huge black fungus is here, exuding a foul stench.
+|A huge black fungus is here, exuding a foul stench.
+|An ancient fungus smothers the boulders.
+|An ancient fungus smothers the boulders.
+|An ancient fungus smothers the boulders.
+|
+
+room mume:4381890
+id 121040
+name Mud-slick Cave
+fingerprint e563ee0a5f43
+area the Road to Tharbad
+terrain TUNNEL
+coord 225 -141 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 121036
+description
+|A round, muddy cave has hollowed out here, perhaps the result of some occasional
+|flooding. The mud-covered walls are still slick and wet, and dank air penetrates
+|the senses. A small bit of water has pooled on the floor, but barely a handful
+|in any particular spot.
+|
+contents
+|A grizzly cub is sleeping here.
+|A grizzly cub is sleeping here.
+|A grizzly bear is sleeping here.
+|A grizzly bear is sleeping here.
+|
+
+room mume:12119062
+id 121041
+name Narrow Watery Passage
+fingerprint c6d341c90542
+area the Road to Tharbad
+terrain WATER
+coord 224 -139 0
+exit north
+  to 121042
+exit south
+  to 121037
+description
+|The underground river narrows here as the walls close in on both sides. To the
+|north, the river opens up to a wider passage. To the south, the shore of a dark
+|tunnel marks the edge of the river. The walls are smooth, apparently polished
+|that way by significantly more water than flows today.
+|
+
+room mume:8147965
+id 121042
+name Underground River
+fingerprint e91d14a4824b
+area the Road to Tharbad
+terrain WATER
+coord 224 -138 0
+mobflag AGGRESSIVE_MOB
+exit south
+  to 121041
+exit east
+  to 121051
+exit west
+  to 121043
+description
+|The river flows on and on here, with slick brown walls guiding it on either
+|side. A few holes can be seen in various spots in the wall. Perhaps the homes of
+|some small creatures. The river is deep, and no light can penetrate to the
+|bottom.
+|
+contents
+|A water moccasin slithers out of sight just below the surface of the water.
+|A water moccasin slithers out of sight just below the surface of the water.
+|A water moccasin slithers out of sight just below the surface of the water.
+|
+
+room mume:9133554
+id 121043
+name Underground River
+fingerprint 6629568d8d8b
+area the Road to Tharbad
+terrain WATER
+coord 223 -138 0
+exit north
+  to 121044
+exit east
+  to 121042
+description
+|An underground river flows through the dank tunnel here. The source is hidden,
+|apparently stemming from beneath the rocks. The river continues to the east,
+|while the shoreline of the tunnel can be found to the north. Brown, mud-slick
+|walls prevent passage in any other direction.
+|
+
+room mume:13230273
+id 121044
+name Dank Tunnel
+fingerprint e2521986ebab
+area the Road to Tharbad
+terrain TUNNEL
+coord 223 -137 0
+exit south
+  to 121043
+exit west
+  to 121123
+exit up
+  doorname roots
+  to 121029
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|The air is heavy here with the smell of wet dirt and cave fungus. To the south,
+|the tunnel floor gives way to the shoreline of an underground river. The water
+|is moving, though only a small ripple can be heard. To the west, the tunnel
+|continues on.
+|
+contents
+|An albino salamander is here, perched on some rocks.
+|An albino salamander is here, perched on some rocks.
+|An albino salamander is here, perched on some rocks.
+|A black snake hurries towards you with sly intentions.
+|A snake slithers towards you.
+|
+
+room mume:10142875
+id 121051
+name Bends of an Underground River
+fingerprint f4f6488cf6b5
+area the Road to Tharbad
+terrain WATER
+coord 225 -138 0
+exit north
+  to 121052
+exit west
+  to 121042
+description
+|The river twists and turns here, with the tunnel walls bulging in a hazardous
+|fashion. A few stalactites hang from the ceiling, almost dipping into the water
+|and providing further obstacles to safe passage. The current of murky water is
+|steady.
+|
+
+room mume:7330770
+id 121052
+name Underground River
+fingerprint 9d06316daf23
+area the Road to Tharbad
+terrain WATER
+coord 225 -137 0
+exit north
+  to 121053
+exit south
+  to 121051
+description
+|The walls close in on the river here, leaving little room for air in the damp
+|passage. The current is steady, but only the occasional splash against the wall
+|can be heard. The river continues to the south, but to the north it runs below a
+|rocky outcropping.
+|
+
+room mume:9609189
+id 121053
+name Short Outcropping
+fingerprint e55d4148e371
+area the Road to Tharbad
+terrain TUNNEL
+coord 225 -136 0
+exit south
+  to 121052
+exit west
+  to 121054
+description
+|A jagged slab of rock juts out from the wall here to form a rocky outcropping
+|above the water. The floor is slick, making sure footing tough to come by. The
+|river flows by to the south, while a pool of water sits to the west. A dank
+|smell permeates the air.
+|
+contents
+|A large leech is moving close to you, searching for blood.
+|A large leech is moving close to you, searching for blood.
+|
+
+room mume:8876453
+id 121054
+name Underground Pool
+fingerprint d1eb5533cd96
+area the Road to Tharbad
+terrain WATER
+coord 224 -136 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 121055
+exit east
+  to 121053
+description
+|The water here forms a large pool, surrounded by rock on all sides. Although no
+|source is visible, a barely perceptible movement in the water indicates this
+|pool is not stagnant. No bottom is visible, and the only ways out appear to be
+|some rocky ledges to the north and east.
+|
+contents
+|A long slender eel glides along the water, its body coiled to strike.
+|A long slender eel glides along the water, its body coiled to strike.
+|
+
+room mume:13384288
+id 121055
+name Water-soaked Ledge
+fingerprint 7428f42c5c88
+area the Road to Tharbad
+terrain TUNNEL
+coord 224 -135 0
+mobflag AGGRESSIVE_MOB
+exit south
+  to 121054
+exit west
+  to 121056
+description
+|Thick mud covers the floor of this ledge, making each step squish and squick. A
+|few large boulders line the walls, but there is little else here. A large pool
+|sits to the south, while the ledge continues to the west. The faint sound of
+|moving water fills the air.
+|
+contents
+|A giant slug is here, oozing around.
+|
+
+room mume:13372387
+id 121056
+name Ledge along an Underground River
+fingerprint b0a9492e1d6e
+area the Road to Tharbad
+terrain TUNNEL
+coord 223 -135 0
+exit east
+  to 121055
+exit west
+  to 121057
+description
+|This ledge is narrow and sloped, with its floor wet with the overflow of the
+|underground river. Short burrows line the walls, apparently the home of some
+|reptilian beasts. The ledge continues to the east, while it descends into the
+|river to the west.
+|
+
+room mume:14531217
+id 121057
+name Underground River
+fingerprint 438dec2b4504
+area the Road to Tharbad
+terrain WATER
+coord 222 -135 0
+mobflag AGGRESSIVE_MOB
+exit south
+  to 121058
+exit east
+  to 121056
+description
+|This river is deep, with the bottom far out of reach. The walls curve into the
+|ceiling, and are covered with a thick layer of grime. A steady current flows,
+|though neither its source nor destination are apparent. To the east, the shore
+|rises up out of the water.
+|
+contents
+|A hairy black spider wraps up a silken package with her hind legs.
+|A hairy black spider wraps up a silken package with her hind legs.
+|A hairy black spider wraps up a silken package with her hind legs.
+|A large sturgeon swims slowly along the bottom.
+|A large sturgeon swims slowly along the bottom.
+|
+
+room mume:1905342
+id 121058
+name Underground River
+fingerprint 81b0569283dc
+area the Road to Tharbad
+terrain WATER
+coord 222 -136 0
+exit north
+  to 121057
+exit south
+  to 121123
+exit west
+  to 121059
+description
+|The ceiling hangs low over this underground river, leaving little space to
+|breathe. The current is not very strong, but it is steady, and it seems to pull
+|down below the walls. The babble of the river is a faint noise in the background
+|of cave.
+|
+
+room mume:7041216
+id 121059
+name Abrupt End of the River
+fingerprint 0696d99c2ef3
+area the Road to Tharbad
+terrain WATER
+coord 221 -136 0
+exit north
+  to 121060
+exit east
+  to 121058
+description
+|The water stops abruptly here as it reaches the tunnel shore to the north. The
+|undercurrent seems to continue beyond, though exactly where is unclear. A few
+|notches in the wall demonstrate that something, or someone, has disturbed the
+|mud.
+|
+
+room mume:5875710
+id 121060
+name Shore of the Underground River
+fingerprint 9bb6e5d2fb06
+area the Road to Tharbad
+terrain TUNNEL
+coord 221 -135 0
+exit south
+  to 121059
+exit west
+  to 121061
+description
+|The muddy passageway leads into the black depths of the underground river here,
+|leaving a only a wet route to the south. To the west, the mud continues into the
+|darkness. It is unclear where the water leads, as the current seems to flow
+|below the surface and into the walls.
+|
+
+room mume:2397518
+id 121061
+name Above a Steep Drop
+fingerprint 2fcd95aac814
+area the Road to Tharbad
+terrain TUNNEL
+coord 220 -135 0
+exit north
+  to 121062
+exit east
+  to 121060
+exit down
+  to 121063
+description
+|At the western end of the passage, the ground drops abruptly into a slick, muddy
+|ramp. A few trickles of water flow doing the ramp, though not nearly enough to
+|have formed the passage. The tunnel continues to the east, while a dark hollow
+|has been carved in the northern wall.
+|
+
+room mume:15896988
+id 121062
+name Dark Hollow
+fingerprint f52caf093041
+area the Road to Tharbad
+terrain TUNNEL
+coord 220 -134 0
+exit south
+  to 121061
+description
+|This hollow in the side of the tunnel is relatively dry, setting it apart from
+|dankness around. A depression at one end of the the tunnel has been covered in
+|leaves and small branches, evidently the home of some cave-dwelling creature. A
+|few deep marks have been gouged into the walls, apparently made by some sharp
+|claws.
+|
+contents
+|A brown bear is sleeping here.
+|A brown bear is sleeping here.
+|A brown bear is sleeping here.
+|
+
+room mume:2980289
+id 121063
+name Slope in the Tunnel
+fingerprint 814cb5996330
+area the Road to Tharbad
+terrain TUNNEL
+coord 220 -138 0
+exit south
+  to 121064
+exit up
+  to 121061
+description
+|The tunnel slopes steeply here as the muddy passage winds upward. Deep grooves
+|are carved into the curved walls, apparently caused by some massive rush of
+|water. At the base of the slope, the burrow turns to the south as it stretches
+|into the darkness.
+|
+
+room mume:8513960
+id 121064
+name Dripping Tunnel
+fingerprint 17450014b9dd
+area the Road to Tharbad
+terrain TUNNEL
+coord 220 -139 0
+exit north
+  to 121063
+exit south
+  to 121065
+description
+|Brown, muddy water streams from the ceiling in a constant pitter patter of tiny
+|droplets. Stalactites have been begun to form overhead, while small pools have
+|rest below the flows, dotting the floor like shiny speckles. The dank tunnel
+|continues its muddy path to the north and south.
+|
+contents
+|There are two toadstools here.
+|
+
+room mume:4162968
+id 121065
+name Damp and Dark Passage
+fingerprint ed6724a0af11
+area the Road to Tharbad
+terrain TUNNEL
+coord 220 -140 0
+exit north
+  to 121064
+exit south
+  to 121066
+description
+|The air here is thick with moisture with the faint scent of earth and mildew
+|hanging heavily. Water droplets cling to the muddy walls, dripping rhythmically
+|down to the wet floor. The dark passage continues its muddy way to the north and
+|south.
+|
+contents
+|A large bat is here, hanging in the darkness.
+|A large bat is here, hanging in the darkness.
+|
+
+room mume:6765166
+id 121066
+name Wet Curving Passage
+fingerprint 28c7c227130d
+area the Road to Tharbad
+terrain TUNNEL
+coord 220 -141 0
+exit north
+  to 121065
+exit east
+  to 121067
+exit west
+  to 121071
+description
+|The tunnel twists at a sharp angle, the walls growing wetter and more uneven as
+|it bends out of sight. A low, steady drip echoes through the air, mingling with
+|the trickles of water that cross the uneven floor. The passage seems to have
+|been carved from some great rush of water, though that seems to have been some
+|time ago.
+|
+contents
+|A small black vicious rat squeaks at you for disturbing it.
+|
+
+room mume:8773573
+id 121067
+name Muddy Tunnel-bend
+fingerprint 2c881f508011
+area the Road to Tharbad
+terrain TUNNEL
+coord 221 -141 0
+exit south
+  to 121068
+exit west
+  to 121066
+description
+|The tunnel curves sharply and the winding floor is caked in thick, sucking mud.
+|The walls, slick with moisture, are streaked with dark, wet marks where they
+|have been disturbed by some unknown creature. The air is heavy with the the
+|scent of mud and grime, and every possible path seems to be swallowed quickly by
+|the oppressive darkness.
+|
+contents
+|A large toadstool grows nearby.
+|A large bat is here, hanging in the darkness.
+|A large bat is here, hanging in the darkness.
+|A small black vicious rat squeaks at you for disturbing it.
+|
+
+room mume:3514170
+id 121068
+name Winding Tunnel
+fingerprint 645dc094ae8a
+area the Road to Tharbad
+terrain TUNNEL
+coord 221 -142 0
+exit north
+  to 121067
+exit east
+  to 121069
+description
+|The tunnel turns here, leading off to the north and east. The ground is moist
+|and soft with small trickles of water pushing up through the mud. The walls and
+|ceiling are pockmarked with deep indentations, apparently made by some burrowing
+|creature.
+|
+contents
+|A small reptile with large eyes scurries along the walls.
+|A small black vicious rat squeaks at you for disturbing it.
+|
+
+room mume:4731953
+id 121069
+name Steep Muddy Tunnel
+fingerprint 4c8058f1ac6c
+area the Road to Tharbad
+terrain TUNNEL
+coord 222 -142 0
+exit west
+  to 121068
+exit up
+  to 121112
+description
+|The muddy tunnel slopes upward here in a banked, twisting ramp. To the west, the
+|passage widens as it spits off to the north and south. The walls are smooth, as
+|if carved from the very waters of the earth. A faint trickle of water flows down
+|here, heading to the west.
+|
+
+room mume:15493030
+id 121071
+name Swirling Pool
+fingerprint 2cf8f3765d1d
+area the Road to Tharbad
+terrain WATER
+coord 219 -141 0
+exit east
+  to 121066
+exit down
+  to 121072
+description
+|This water of this murky pool churns in a spiral of brown and red muck. It seems
+|to be deep, with no bottom visible from the surface. The shoreline of the muddy
+|tunnel lies to the east, while wet walls of dirt and clay surround the rest of
+|the pool.
+|
+contents
+|A small leech is here, floating in the water.
+|
+
+room mume:3353509
+id 121072
+name Submerged Passage
+fingerprint fe54d741ab46
+area the Road to Tharbad
+terrain UNDERWATER
+coord 218 -141 0
+exit north
+  to 121073
+exit up
+  to 121071
+description
+|Umber-coloured water is all that can be seen in every direction. A soft current
+|traverses this passage way, though neither the source nor the destination can be
+|discerned. Even the exit is difficult to make out, though the water seems to
+|come to a surface far above.
+|
+
+room mume:768812
+id 121073
+name Submerged Passage
+fingerprint 29a123e21a6d
+area the Road to Tharbad
+terrain UNDERWATER
+coord 218 -140 0
+exit south
+  to 121072
+exit up
+  doorname slab
+  to 122730
+  doorflag HIDDEN
+  doorflag DELAYED
+  exitflag DOOR
+description
+|This muddy passage is narrow, with the muck-covered walls closing in from all
+|sides save the south. Dark circles dot the floor of this underground river,
+|apparently the nesting ground for some fish or amphibian. The water has a
+|current to it, though the source is difficult to pinpoint.
+|
+contents
+|A large leech is moving close to you, searching for blood.
+|A large leech is moving close to you, searching for blood.
+|A large leech is moving close to you, searching for blood.
+|A large leech is moving close to you, searching for blood.
+|A large leech is moving close to you, searching for blood.
+|
+
+room mume:12400869
+id 121095
+name Bend in the Wet Tunnel
+fingerprint c00f51f68474
+area the Road to Tharbad
+terrain TUNNEL
+coord 222 -140 0
+exit north
+  to 121112
+exit east
+  to 121038
+description
+|The muddy tunnel bends sharply here, with the walls banked at an angle that
+|makes footing precarious. A rough path has been trod into the bank, though only
+|a single handspan wide. A faint trickle of water runs along the inside edge,
+|with a low, constant burble.
+|
+
+room mume:14677100
+id 121112
+name Sloping Passageway
+fingerprint 93e1bab1c546
+area the Road to Tharbad
+terrain TUNNEL
+coord 222 -139 0
+exit south
+  to 121095
+exit down
+  to 121069
+description
+|The tunnel slopes sharply here as it curves down into the depths. The banked
+|walls seem to have been formed by a massive flow of water. A few pockets line
+|the muddy walls, appparently the home to some subterranean creatures. The sound
+|of flowing water can be heard from below.
+|
+
+room mume:5514595
+id 121123
+name Deep, Dank Tunnel
+fingerprint 4387053f8411
+area the Road to Tharbad
+terrain TUNNEL
+coord 222 -137 0
+exit north
+  to 121058
+exit east
+  to 121044
+exit west
+  to 121124
+exit down
+  to 121126
+description
+|The floor here is wet and squishy, with a coating of slick mud covering every
+|visible surface. The faint burble of rushing water can be heard to the north,
+|washing out most other sounds. The tunnel continues to the west, with a few
+|boreholes marring the walls, evidently the homes of some small creatures. A dirt
+|ramp leads down into the darkness.
+|
+
+room mume:1263918
+id 121124
+name Wet Tunnel Bend
+fingerprint cdd338d3c757
+area the Road to Tharbad
+terrain TUNNEL
+coord 221 -137 0
+exit south
+  to 121125
+exit east
+  to 121123
+description
+|The damp tunnel turns here, and the ceiling drops abruptly with the bend. A few
+|pools of water dot the floor, each with a faint gurgle indicating they are not
+|stagnant. But the source of the water is not immediately visible. The tunnel
+|continues to the east and south.
+|
+
+room mume:13384665
+id 121125
+name End of a Wet Tunnel
+fingerprint e7d73a3f3398
+area the Road to Tharbad
+terrain TUNNEL
+coord 221 -138 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 121124
+description
+|The dank tunnel comes to a wet end here, with mud and grime the main
+|distinguishing feature. A few bulbous stalactites hang from the ceiling, but
+|they look less than stable as evidenced by the broken pile of white rock
+|covering the floor.
+|
+contents
+|A huge black fungus is here, exuding a foul stench.
+|A giant, strange looking green fungus is here, ready to devour you in seconds.
+|A black snake hurries towards you with sly intentions.
+|
+
+room mume:1459732
+id 121126
+name Dirt-carved Ramp
+fingerprint 26cacf77515a
+area the Road to Tharbad
+terrain TUNNEL
+coord 216 -135 0
+exit up
+  to 121123
+exit down
+  to 121127
+description
+|A dirt ramp spirals around the walls of this vertical tunnel. Off the ramp, the
+|bottom of the tunnel can be seen far below. A few groves are carved into the
+|centre of the ramp, indicating where something has been dragged up and down. A
+|couple of brass lanterns hang from hooks in the wall.
+|
+
+room mume:8242394
+id 121127
+name Base of a Muddy Ramp
+fingerprint 528d8ef245f9
+area the Road to Tharbad
+terrain TUNNEL
+coord 216 -136 0
+exit south
+  to 121128
+exit up
+  to 121126
+description
+|A ramp of smooth dirt and mud curves up around the tunnel walls here. A few
+|lines of dirt mark the centre of the ramp, perhaps caused by dragging some
+|sledge through the damp floor. A few torches line the walls, bathing the room in
+|shadows.
+|
+
+room mume:14698830
+id 121128
+name Hewn Tunnel-bend
+fingerprint d59560762fde
+area the Road to Tharbad
+terrain TUNNEL
+coord 216 -137 0
+exit north
+  to 121127
+exit east
+  to 121129
+description
+|This curving passage has been hacked through the clay and earth, with pick marks
+|scarring every wall. A trodden path leads from north to east, forming a slight
+|trench through the muddy ground. Crude iron sconces line the walls, each
+|flickering with a small flame.
+|
+
+room mume:6731012
+id 121129
+name Rough-cut Tunnel
+fingerprint 2118ddeaf3c4
+area the Road to Tharbad
+terrain TUNNEL
+coord 217 -137 0
+exit south
+  to 121130
+  exitflag DOOR
+exit west
+  to 121128
+description
+|The walls of this tunnel are covered in bulges and pits that show the excavators
+|cared little for making clearn lines. A small lantern in a hollow of the eastern
+|wall casts a wan light over the chamber. The tunnel continues to the east, while
+|a thick door blocks passage to the south.
+|
+
+room mume:10771168
+id 121130
+name Hollowed Chamber
+fingerprint 61ce081d0ef7
+area the Road to Tharbad
+terrain CAVERN
+coord 217 -138 0
+exit north
+  to 121129
+  exitflag DOOR
+exit west
+  to 121131
+description
+|This circular chamber of dirt and rock has been hollowed out from the
+|surrounding earth. A latern hangs from a hook in the eastern wall, giving a
+|pale, dancing light. A thick door is framed in the northern wall of the chamber.
+|
+contents
+|A brigand, looking at your nice purse, is sneaking here (hidden).
+|
+
+room mume:7096858
+id 121131
+name Junction in the Caverns
+fingerprint 5f665574393f
+area the Road to Tharbad
+terrain CAVERN
+coord 216 -138 0
+exit south
+  to 121132
+exit east
+  to 121130
+exit west
+  to 121133
+description
+|The excavated tunnels form a junction here, with passages leading out to the
+|west, east, and south. A large lantern hangs from the ceiling, almost like a
+|chandelier. Wooden supports keep the keep the ceiling from caving in, though by
+|the look of them that may not be for long.
+|
+contents
+|A malicious thug is here, threatening you.
+|A malicious thug is here, threatening you.
+|A ruffian is sneaking around here, looking for some mischief to do.
+|A ruffian is sneaking around here, looking for some mischief to do.
+|
+
+room mume:6117856
+id 121132
+name Mud-walled Chamber
+fingerprint 72e3c54a8916
+area the Road to Tharbad
+terrain CAVERN
+coord 216 -139 0
+exit north
+  to 121131
+exit west
+  to 121135
+description
+|A thick layer of packed mud coats the walls of this chamber. A path through the
+|mud, beaten down by the tread of countless boots, leads to the west and the
+|north. A few torches are tied to wooden posts and stuck into the floor, casting
+|warm glow over the wet earth.
+|
+
+room mume:9844631
+id 121133
+name Excavated Passageway
+fingerprint 0f0b58eba520
+area the Road to Tharbad
+terrain CAVERN
+coord 215 -138 0
+exit north
+  to 121134
+exit east
+  to 121131
+description
+|A large passage has been cut through the earth and rock here. Rubble lines the
+|edges of the cavern, leftovers from the mining. A few wooden braces are all that
+|keep the walls from collapsing. A few torches sit in iron sconces, giving
+|flickering light to the bending cavern.
+|
+
+room mume:3990115
+id 121134
+name Base of an Earthen Stairway
+fingerprint 9bc4d7af8276
+area the Road to Tharbad
+terrain CAVERN
+coord 215 -137 0
+exit south
+  to 121133
+exit west
+  to 121136
+  exitflag DOOR
+exit up
+  to 121138
+description
+|A roughly fashioned stairwell of earth and packed rock has been built here. The
+|steps curve in a spiral up the wall, supported by thin beams of timber. This
+|cavern is wide, and appears a mix of natural cavities and excavated earth. A
+|pair of lanterns hang along one wall, lighting the chamber.
+|
+contents
+|A wiry smuggler is here, attempting to avoid being seen.
+|
+
+room mume:3724254
+id 121135
+name Makeshift Office
+fingerprint 9dc54169c059
+area the Road to Tharbad
+terrain CAVERN
+coord 215 -139 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 121132
+description
+|This cavern has been made into an office of sorts, complete with desk, cabinets
+|and a chair. Stacks of ledgers, maps, and other papers lie on crates and barrels
+|around the chamber. A couple lanterns are set in brass holders in the wall,
+|providing plenty of light by which to work.
+|
+contents
+|A sturdy crate made of nailed wooden planks sits on the floor.
+|A beer barrel has been left here.
+|A small barrel made of aged oak and strong iron hoops stands here.
+|A heavy desk, made of solid oak, stands here.
+|The chief of smugglers is here, planning his next move.
+|
+
+room mume:12765698
+id 121136
+name Dingy Storage Room
+fingerprint a0a98eda1fc2
+area the Road to Tharbad
+terrain CAVERN
+coord 214 -137 0
+exit south
+  to 121137
+exit east
+  to 121134
+  exitflag DOOR
+description
+|Water drips from the ceiling of this dingy storage room. Crates and shelves line
+|the walls, though most appear to be filled with rubbish. The storage room
+|continues to the south, and a door fashioned from planks provides egress to the
+|east.
+|
+contents
+|There are three beer bottles here.
+|There are two stout barrels here.
+|There are three sacks of flour here.
+|A water barrel has been left here.
+|A sturdy crate made of nailed wooden planks sits on the floor.
+|
+
+room mume:4313113
+id 121137
+name Cluttered Storage Area
+fingerprint eb875d4f9055
+area the Road to Tharbad
+terrain CAVERN
+coord 214 -138 0
+exit north
+  to 121136
+description
+|Crates, jars, barrels, and sacks cover almost every inch of this cavern. A few
+|shelves have been set into the dirt walls, though they are covered in a thick
+|layer of grime. A small brass lantern hangs from the ceiling, provide a dim
+|light to illuminate the mess.
+|
+contents
+|A large sack is on the ground.
+|A small oaken table has been set here.
+|On the table, there is a sturdy rope.
+|A wooden chest stands in the corner.
+|
+
+room mume:13590147
+id 121138
+name Narrow, Winding Stairway
+fingerprint 9d10a023f1bd
+area the Road to Tharbad
+terrain TUNNEL
+coord 215 -136 0
+exit up
+  to 121139
+exit down
+  to 121134
+description
+|The earthen stairwell winds its way around this dark excavation. Wooden rafters
+|support the structure from below, though they seem barely sufficient to
+|withstand the load. Torches have been stuff into pockets in the walls, casting
+|flickering shadows throughout the chamber.
+|
+
+room mume:8606371
+id 121139
+name Steep Staircase of Packed Earth
+fingerprint 603911e33c07
+area the Road to Tharbad
+terrain TUNNEL
+coord 215 -135 0
+exit up
+  to 121030
+  exitflag DOOR
+exit down
+  to 121138
+description
+|A narrow staircase of packed earth has been carved into the wall of this
+|vertical tunnel. There is no railing, and the steep drop-off at the inside edge
+|of the steps seems dangerous. At the top, the stairs lead right into a wooden
+|hatch set in the earthen ceiling. A lantern hangs near the hatch, lightning the
+|tunnel below.
+|
+contents
+|An experienced husky smuggler is here, plotting his illicit ventures.
+|An experienced husky smuggler is here, plotting his illicit ventures.
+|
+
+room mume:11110326
+id 121167
+name Dry Plain
+fingerprint b482cb19884d
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 212 -139 0
+exit north
+  to 121027
+exit south
+  to 121169
+exit west
+  to 121168
+description
+|The plain here is rather dry and dead. A few patches of grass are all the life
+|to be found. This plain could once have been flourishing with life but must have
+|died away when the river to the north-west dried out. The dry plain continues to
+|the north, south and west.
+|
+
+room mume:7964371
+id 121168
+name Dry Plain
+fingerprint 080d52485db7
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 211 -139 0
+mobflag RATTLESNAKE
+exit north
+  to 121028
+exit south
+  to 121033
+  exitflag CLIMB
+exit east
+  to 121167
+exit west
+  to 121031
+  exitflag CLIMB
+description
+|This spur of land stands between two deep scars in the dry plains, all that now
+|appears to remain of an old river. Long ago this formed a gully to the north and
+|a narrower and even deeper gulch to the west and south. The dry plain continues
+|to the east.
+|
+contents
+|A diamondback rattlesnake is coiled here, ready to strike.
+|
+
+room mume:14250919
+id 121169
+name Dry Plain
+fingerprint b3efe6496135
+area the Road to Tharbad
+terrain FIELD
+coord 212 -140 0
+exit north
+  to 121167
+exit south
+  to 121035
+  exitflag CLIMB
+exit west
+  to 121033
+  exitflag CLIMB
+description
+|The plain here is rather dry and dead, with a few sickly patches of grass the
+|only life to be seen. This land might once have flourished with life, but all
+|has become barren with the passing of the days since a significant river cut its
+|way down into a gulch, taking the water further and further away. The deep gulch
+|passes to the southwest of here. To the west, it is possible to climb down into
+|the chasm, but to the south it has become so deep that it would be necessary to
+|search out handholds with great care.
+|
+
+room mume:12624123
+id 121196
+name Dry Plain near a Gulch
+fingerprint 4943f4f616f7
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 210 -141 0
+exit south
+  to 121218
+exit east
+  to 121034
+  exitflag CLIMB
+exit west
+  to 121197
+exit down
+  to 121032
+  exitflag CLIMB
+description
+|The dry plain stretches out to the west and south as far as the eye can see,
+|with sparse vegetation and short, coarse grass underfoot. A steep-sided gulch
+|cuts through the terrain to the north, north-east and east. Scrubby vegetation
+|lines its banks, with one particularly tall shrub to the north.
+|
+
+room mume:14244173
+id 121197
+name Dry Plain
+fingerprint 8fb5ef044f37
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 209 -141 0
+exit north
+  to 121271
+exit south
+  to 121231
+exit east
+  to 121196
+exit west
+  to 120580
+description
+|The plain is rather dry and desolate. There is little vegetation, with the
+|exception of some short grass. Some small anthills further add to the arid
+|appearance. To the west, there is a road running north and south. To the north,
+|east and south, the dry plain continues.
+|
+contents
+|A colony of red ants is here. The ants seem to ignore you.
+|
+
+room mume:5134840
+id 121218
+name Dry Plain
+fingerprint 1585aef975d1
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 210 -142 0
+exit north
+  to 121196
+exit east
+  to 121219
+exit west
+  to 121231
+description
+|The plain is dry and desolate. There is little vegetation to be seen. The ground
+|seems inhospitable to any plant life. Stones and rocks are abundant. A similar
+|landscape extends in every direction. There is a hushed soundscape, with the
+|occasional soft skittering of a lizard's footsteps, the gentle sighs of the wind
+|as it weaves its way through the barren expanse, and the occasional distant
+|rattle of loose stones tumbling in the stillness.
+|
+contents
+|A rock lizard is here, motionless as it observes you.
+|
+
+room mume:2361392
+id 121219
+name Dry Plain
+fingerprint 4581787c373b
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 211 -142 0
+exit north
+  to 121034
+  exitflag CLIMB
+exit south
+  to 10939
+exit east
+  to 121220
+exit west
+  to 121218
+description
+|The arid plain is devoid of vegetation. Rocks of various shapes and sizes are
+|scattered across the landscape. A deep gulch runs along its northern boundary,
+|making northward journeys hazardous. Some bushes grow at the edges of the gulch.
+|
+contents
+|A sturdy pack horse is standing here.
+|
+
+room mume:7856277
+id 121220
+name Dry Plain
+fingerprint f0923a3910f5
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 212 -142 0
+exit north
+  to 121035
+  exitflag CLIMB
+exit west
+  to 121219
+description
+|The land all around seems dry and desolate, with little vegetation maintaining a
+|foothold in the parched soil. Rocks and stones of various sizes lie all about,
+|scattered among the thin and sickly tufts of grass, but there is little else to
+|be seen. To the north, a deep cleft cuts across the landscape, where once a
+|rapid river flowed.
+|
+contents
+|A brown snake watches you.
+|
+
+room mume:4391872
+id 121231
+name Dry Plain
+fingerprint 31fc85b586e8
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 209 -142 0
+exit north
+  to 121197
+exit east
+  to 121218
+exit west
+  to 120581
+description
+|The plain is arid and barren. Little vegetation is seen, except some short
+|grass. Rocks of various sizes decorate the plain. A road runs north-south in the
+|distance to the west. The dry plain continues in all other directions.
+|
+contents
+|A rock lizard is here, motionless as it observes you.
+|
+
+room mume:6577308
+id 121271
+name Arid Plain near a Road
+fingerprint a3974751da41
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 209 -140 0
+exit north
+  to 121292
+exit south
+  to 121197
+exit east
+  to 121032
+exit west
+  to 120579
+description
+|An arid plain stretches both north and south, sandwiched between a north-south
+|road to the west and a north-south gulch to the east. Seemingly, this was once
+|the course of a notable waterway, which has long ago dried up. Scattered hardy
+|shrubs can be seen at the lip of the gulch.
+|
+
+room mume:8826269
+id 121292
+name Barren Field near a Road
+fingerprint c0dbbaae6737
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 209 -139 0
+exit south
+  to 121271
+exit west
+  to 120578
+description
+|This dry and barren field comes to an abrupt end to the east where it meets the
+|rim of a gulch cutting a scar across the landscape. The walls of this chasm are
+|almost vertical, and comprised of smooth, dark rock, impossible to climb safely.
+|Apparently, this was once the course of a substantial waterway, which has long
+|ago dried up and been forgotten. The steep, narrow gully that leads to the gulch
+|is to the north. To the west, a wide road makes its way south through the plain,
+|which continues to the south.
+|
+
+room mume:8462766
+id 121293
+name Dry Plain
+fingerprint 4e633ede4b82
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 207 -142 0
+exit north
+  to 121294
+exit south
+  to 11109
+exit east
+  to 120581
+exit west
+  to 121302
+description
+|A few straggly patches of thin, dry yellow grass grow here and there in the
+|parched soil. To the north, the ground looks more fertile, the grass greener and
+|there is some light vegetation, but here the overall impression is one of an
+|unnatural pallor. The grass seems to almost die out to the west, while to the
+|east it seems there is a road.
+|
+
+room mume:2580493
+id 121294
+name Grassy Plain
+fingerprint f8436d788112
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 207 -141 0
+exit north
+  to 121295
+exit south
+  to 121293
+exit east
+  to 120580
+exit west
+  to 121301
+description
+|Though this plain is dry, it is covered with grass and light vegetation. To the
+|east, a road cleaves the parched plain, which appears to be even more desolate
+|on the far side of the thoroughfare. The plain continues to the north, and also
+|the south and west where the dry grass looks yellow and sickly.
+|
+
+room mume:15713234
+id 121295
+name Grassy Plain
+fingerprint 08006c7df3d2
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 207 -140 0
+exit north
+  to 121296
+exit south
+  to 121294
+exit east
+  to 120579
+exit west
+  to 121300
+description
+|Tall grass, rather dry looking, occupies this area and as far east and south as
+|the horizon, not terribly far away. Some small, hardy bushes cling to life. To
+|the north, abandoned fields are visible, while to the west this plain looks
+|unhealthily yellow.
+|
+
+room mume:14972487
+id 121296
+name Abandoned Fields
+fingerprint bdea37ba9167
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 207 -139 0
+exit north
+  to 121297
+exit south
+  to 121295
+exit east
+  to 120578
+exit west
+  to 121299
+description
+|Perhaps once part of a farm, these fields may have been used for grazing
+|livestock, though they seem to have been abandoned by the people that once lived
+|in this area. Brambles, more prevalent to the north, seem to be encroaching now
+|here too. There is the merest hint of a trail or track leading to the west and
+|the road to the east.
+|
+contents
+|The corpse of a black bear is lying here.
+|A grey bird with a bright orange-red belly sits here, singing a melodic tune.
+|A nightingale is here, chirping a sweet melody.
+|A restless rabbit bounces around.
+|A rabbit is here eyeing your presence warily.
+|
+
+room mume:8143869
+id 121297
+name Amongst Brambles
+fingerprint 1d484ae94f25
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 207 -138 0
+exit south
+  to 121296
+exit west
+  to 121298
+description
+|This place is overrun with bramble bushes, a fact that makes getting anywhere
+|fast a bit difficult. The brambles have created particularly solid hedges around
+|the north and east of here, whereas to the south and west fields broken up by
+|invading shrubs seem like the obvious destination.
+|
+contents
+|A large thorny branched shrub is growing here.
+|On the shrub, there are eight piles of blackberries.
+|A bee flies around here, collecting nectar from the flowers.
+|A wolf cub happily plays here.
+|A small grasshopper clings to a blade of grass, ready to spring.
+|A colourful butterfly is fluttering around here.
+|
+
+room mume:14873744
+id 121298
+name Broken Fields
+fingerprint 66a3e23175ea
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 206 -138 0
+exit north
+  doorname thornybush
+  to 120920
+  doorflag HIDDEN
+  doorflag DELAYED
+  exitflag DOOR
+  exitflag NO_MATCH
+exit south
+  to 121299
+exit east
+  to 121297
+exit west
+  to 121319
+description
+|Here the fields are broken up by invading shrubs: mostly thorny bushes and
+|brambles, as the fields are surrounded by scrubland on three sides: west, where
+|the colourful common broom is invading from, north, where thick, thorny, shrubs
+|and bushes obstruct any travel, and east, where more bramble bushes are visible.
+|The broken fields continue to the south.
+|
+contents
+|A large thorny branched shrub is growing here.
+|A bee flies around here, collecting nectar from the flowers.
+|A stocky mountain mule is here, waiting to serve.
+|A sparrow is flapping around on the ground.
+|A fierce boar is here, making grunting noises.
+|
+
+room mume:10094892
+id 121299
+name Broken Fields
+fingerprint b30cbc932996
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 206 -139 0
+exit north
+  to 121298
+exit south
+  to 121300
+exit east
+  to 121296
+exit west
+  to 121318
+description
+|Once a part of a forest, now only decayed tree stumps linger, breaking up the
+|fields. Bushes, predominantly clustered to the north-west, seem to be
+|encroaching here. Elsewhere, fields continue in all directions. A faint trace of
+|a trail or track is discernible leading eastward and to a dilapidated structure
+|to the west.
+|
+contents
+|A huge black fungus is here, exuding a foul stench.
+|A fierce boar is here, making grunting noises.
+|A great black and silver wolf is standing here, at the head of the pack.
+|A grey wolf is here, snarling aggressively.
+|A grey wolf is here, snarling aggressively.
+|A huge, black wolf is here, ready to devour.
+|A wolf cub happily plays here.
+|A wolf cub happily plays here.
+|
+
+room mume:4458400
+id 121300
+name Unhealthy Plain
+fingerprint 21ce0c62654d
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 206 -140 0
+exit north
+  to 121299
+exit south
+  to 121301
+exit east
+  to 121295
+exit west
+  to 121305
+description
+|The plains are covered by weeds and tall clumps of unhealthy yellowing grasses.
+|The monotony of the scene is relieved by a few small bushes and a scattering of
+|small boulders. To the north, the land looks more fertile judging by the colour
+|of the grass.
+|
+contents
+|A small brown snake is slithering around here.
+|
+
+room mume:1725249
+id 121301
+name Unhealthy Plain
+fingerprint 3f13ab722cb5
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 206 -141 0
+exit north
+  to 121300
+exit south
+  to 121302
+exit east
+  to 121294
+exit west
+  to 121304
+description
+|The plain seems to stretch endlessly in all directions. The grass here appears
+|yellow and sickly, but further to the south the land seems even more
+|unwholesome. To the west, the plain looks greener. Here and there, an anthill is
+|visible amongst the grass.
+|
+
+room mume:14699436
+id 121302
+name Pond in the Plain
+fingerprint 56379951da69
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 206 -142 0
+exit north
+  to 121301
+exit east
+  to 121293
+exit west
+  to 121303
+description
+|The grass is almost non-existent here. The soil seems dry, almost like dust. A
+|little stream of water descends from the south, from the side of a small hill.
+|It trickles into a little pond, barely nine feet across. The plain extends to
+|the north, east and west.
+|
+contents
+|A brown pond between old branches and roots is here.
+|
+
+room mume:5623046
+id 121303
+name Grassy Plain
+fingerprint 7126b0b0796c
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 205 -142 0
+exit north
+  to 121304
+exit south
+  to 11113
+exit east
+  to 121302
+exit west
+  to 121317
+description
+|The plain extends in all directions, yet the grass appears drier and less
+|verdant compared to the western regions. Moving east, the vegetation becomes
+|increasingly scarce, and notably, the usual sounds of nature seem notably absent
+|in this region.
+|
+
+room mume:2420038
+id 121304
+name Green Plain
+fingerprint 4d9b90d53da2
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 205 -141 0
+exit north
+  to 121305
+exit south
+  to 121303
+exit east
+  to 121301
+exit west
+  to 121306
+description
+|The plain stretches out into the distance, in all directions. The grass exhibits
+|varying shades of green; while lush in this vicinity, it appears drier and less
+|vibrant as one heads further south, transitioning to a yellow and somewhat
+|wilted appearance toward the east.
+|
+contents
+|A brown fox is here, looking for some rabbits to chew up.
+|
+
+room mume:4873924
+id 121305
+name Abandoned Field near a Building
+fingerprint e7143b3f5f8e
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 205 -140 0
+exit south
+  to 121304
+exit east
+  to 121300
+description
+|A decaying building lies to the north and west of this abandoned field. The roof
+|of the building, apparently planks of wood, does not look in great shape, the
+|wood rotting, and probably leaky when it rains. The field here is grass, fairly
+|healthy looking, in contrast with the grass to the east. Similar grassland lies
+|to the south.
+|
+contents
+|A wild sheep with a short, greyish coat grazes here.
+|A wild sheep with a short, greyish coat grazes here.
+|A wild sheep with a short, greyish coat grazes here.
+|A black crow flies low to the ground here, looking for carrion to eat.
+|A sparrow is flapping around on the ground.
+|A fierce boar is here, making grunting noises.
+|
+
+room mume:2231762
+id 121306
+name Grassy Plain
+fingerprint bc1b6b8cee80
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 204 -141 0
+exit north
+  to 121307
+exit south
+  to 121317
+exit east
+  to 121304
+exit west
+  to 121315
+description
+|Life seems to flourish abundantly in this tranquil corner of the countryside,
+|where nature's symphony fills the air with its harmonious melodies. The verdant
+|landscape is adorned with a thick carpet of lush, green grass, a testament to
+|the vitality of the earth. Amongst this verdant expanse, an array of small
+|flowers blooms in a kaleidoscope of colours, adding splashes of vibrancy to the
+|scene.
+|
+
+room mume:4425619
+id 121307
+name Broken Fields
+fingerprint 89000dffda1d
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 204 -140 0
+exit north
+  to 121308
+exit south
+  to 121306
+exit west
+  to 121314
+description
+|These fields are covered by weeds and grasses, as well as a few scattered bushes
+|and shrubs that add texture to the view. Further south, the land takes on a
+|healthier appearance, the grass growing greener and taller, the bushes wider and
+|thicker. A decaying building lies to the east, but there's no entrance on this
+|side.
+|
+contents
+|A small evergreen plant grows here, its woody stems reaching two feet.
+|A small brown snake is slithering around here.
+|A robin is here, carrying small pieces of wood to its nest.
+|
+
+room mume:11900187
+id 121308
+name Broken Fields
+fingerprint c8c8d587b70b
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 204 -139 0
+exit north
+  to 121309
+exit south
+  to 121307
+exit east
+  to 121318
+exit west
+  to 121313
+description
+|These fields must have once been a part of a forest. Now, however, the land is
+|littered with the decaying remains of tree stumps, which lie amid a few sickly
+|bushes and patches of yellowing grass. To the north, the bushes look healthier
+|and more prevalent.
+|
+contents
+|A large toadstool grows nearby.
+|A wolf cub happily plays here.
+|A grey bird with a bright orange-red belly sits here, singing a melodic tune.
+|A grey wolf is here, salivating profusely.
+|
+
+room mume:15610558
+id 121309
+name Amongst Common Broom
+fingerprint 73c3dc5e71ab
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 204 -138 0
+exit north
+  to 121310
+exit south
+  to 121308
+exit east
+  to 121319
+exit west
+  to 121312
+description
+|There are many different types of shrubs here, but the common broom is
+|particularly noticeable for its prevalence, substantial size, and, in spring and
+|summer, the profuse golden yellow flowers that cover it. To the north, west, and
+|east the land is covered with similar-sized bushes and shrubby plants, but to
+|the south the land opens up with little growing.
+|
+contents
+|A low and wide-spread tree grows here.
+|On the tree's branches, there are two juicy plums.
+|
+
+room mume:10073990
+id 121310
+name Near a Mass of Brambles
+fingerprint 91c2c57e9d62
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 204 -137 0
+exit south
+  to 121309
+exit east
+  to 122715
+exit west
+  to 121311
+description
+|A mass of brambles lies to the north and runs towards the west where it meets
+|other thorny shrubs. It is both far too high and too deep to jump and too dense
+|to push through. With the right equipment, someone might be able to cut a way
+|through, but it would take hours and the brambles seem to diminish towards the
+|east anyway. Elsewhere, smaller bramble bushes and other bushes and low plants
+|dot the landscape.
+|
+contents
+|A large thorny branched shrub is growing here.
+|On the shrub, there are three piles of blackberries.
+|A brown fox is here, looking for some rabbits to chew up.
+|A brown fox is here, looking for some rabbits to chew up.
+|
+
+room mume:6860893
+id 121311
+name Thorny Scrubland
+fingerprint 7d443727180e
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 203 -137 0
+exit south
+  to 121312
+exit east
+  to 121310
+description
+|Thornbushes are the dominant plant species of note here, with various types
+|doing well including blackberry bushes and blackthorn. A mix of these provides a
+|barrier to the north. Some sea buckthorn grows to the south, but elsewhere there
+|is little change to the flora.
+|
+contents
+|A large thorny branched shrub is growing here.
+|On the shrub, there are three piles of blackberries.
+|A bee flies around here, collecting nectar from the flowers.
+|A restless rabbit bounces around.
+|A sparrow is flapping around on the ground.
+|
+
+room mume:7095358
+id 121312
+name Near the Edge of an Expanse of Scrubland
+fingerprint fa60df68703d
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 203 -138 0
+exit north
+  to 121311
+exit south
+  to 121313
+exit east
+  to 121309
+description
+|Hardy sea buckthorn grows here near the edge of this expanse of scrubland, the
+|shrubs becoming smaller in the southerly direction, hinting at a gradual
+|invasion of the plains beyond. Towards the north, there are more numerous
+|blackberry bushes and blackthorn bushes.
+|
+contents
+|A rabbit is here eyeing your presence warily.
+|A sparrow is flapping around on the ground.
+|
+
+room mume:5427691
+id 121313
+name Broken Fields
+fingerprint 6b9477492a26
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 203 -139 0
+exit north
+  to 121312
+exit south
+  to 121314
+exit east
+  to 121308
+description
+|These fields must once have been a part of a forest. Now only rotten roots and
+|trunks, hidden among a few stunted trees and small shrubs remain. To the south,
+|the scene is even more bleak, as the landscape opens out into a vast,
+|featureless plain. To the north, shrubs have grown up.
+|
+contents
+|A black crow flies low to the ground here, looking for carrion to eat.
+|A grey bird with a bright orange-red belly sits here, singing a melodic tune.
+|
+
+room mume:9138108
+id 121314
+name Sparse Plain
+fingerprint 088728642af6
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 203 -140 0
+exit north
+  to 121313
+exit south
+  to 121315
+exit east
+  to 121307
+description
+|Though the grass is quite green, it is spread sparsely, among a scattering of
+|rocks and stones, lending a desolate appearance to the area. The plain stretches
+|onwards in all directions, though to the north there are also some small shrubs
+|and stunted trees.
+|
+
+room mume:14043352
+id 121315
+name Grassy Plain
+fingerprint e43c1e20cf91
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 203 -141 0
+exit north
+  to 121314
+exit south
+  to 121316
+exit east
+  to 121306
+description
+|The plain here is teeming with vitality. The air is filled with the sound of
+|chirping and the bustling activity of numerous tiny creatures. Abundant flowers
+|adorn the plain, flourishing amidst the luxuriant, verdant grass. The expansive
+|plain stretches endlessly into the distance.
+|
+contents
+|A rabbit is here eyeing your presence warily.
+|
+
+room mume:7589354
+id 121316
+name Flowering Plain
+fingerprint 37ba954a05e2
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 203 -142 0
+exit north
+  to 121315
+exit east
+  to 121317
+description
+|Delicate flowers of every hue flourish among the tall, verdant grasses of this
+|fertile plain. Abundant small bushes and shrubs provide habitats for numerous
+|tiny creatures, whose constant chatter fills the air. Far to the east, the
+|Greenway cuts across the plain.
+|
+contents
+|A colourful butterfly is fluttering around here.
+|A nightingale is here, chirping a sweet melody.
+|
+
+room mume:12147745
+id 121317
+name Lush and Grassy Plain
+fingerprint 8d743291a660
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 204 -142 0
+exit north
+  to 121306
+exit east
+  to 121303
+exit west
+  to 121316
+description
+|The plains here exude lushness and vitality. Natural sounds animate the air,
+|contributing to the vibrant atmosphere. The grass stands tall and verdant,
+|painting the landscape with its rich green hue. A diverse array of flowers
+|thrives in this fertile environment, while small bushes and shrubs proliferate
+|throughout the area.
+|
+
+room mume:15053074
+id 121318
+name Broken Fields
+fingerprint e97e1976527f
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 205 -139 0
+exit north
+  to 121319
+exit south
+  to 121320
+  exitflag DOOR
+exit east
+  to 121299
+exit west
+  to 121308
+description
+|These fields must have once been a part of a great forest as rotten tree stumps
+|are all over the place. Beyond a decaying building, plains stretch out to the
+|south and more fields can be seen to the east and the west. To the north, young
+|trees and bushes are visible.
+|
+
+room mume:14608817
+id 121319
+name Near the Edge of an Expanse of Scrubland
+fingerprint a65f5e197abc
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 205 -138 0
+exit north
+  to 122715
+exit south
+  to 121318
+exit east
+  to 121298
+exit west
+  to 121309
+description
+|This place seems to be near the edge of an expanse of scrubland, extending as it
+|is from here to the north and west, but with broken fields to the south and
+|east. A variety of shrubs grow here, most noticeably common broom is encroaching
+|from the west, but there are also some small trees and saplings suggesting that
+|this area may have been a forest that was cleared some years ago.
+|
+contents
+|A brown fox is here, looking for some rabbits to chew up.
+|A restless rabbit bounces around.
+|
+
+room mume:683199
+id 121320
+name Inside a Decaying Building
+fingerprint 25dac9275817
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 202 -142 0
+exit north
+  to 121318
+  exitflag DOOR
+exit down
+  doorname planks
+  doorflag HIDDEN
+  exitflag DOOR
+  exitflag UNMAPPED
+description
+|The interior of this building is dank and dusty, smelling of rotting wood and
+|other unidentifiable decaying matter. Six chairs, now broken and useless, sit in
+|the centre of the room, around an old wooden table, and an assortment of ruined
+|and rusted tools lie, broken, beside the door.
+|
+contents
+|An old wooden table has been set here.
+|A large, dusty alcove sits in a wall, smelling of soot.
+|A dirty shovel is lying on the ground here.
+|A coil of rope is lying here.
+|
+
+room mm:121323
+id 121323
+name Dirt-carved Ramp
+fingerprint 66f9e93a919e
+terrain TUNNEL
+coord 209 -138 -1
+exit up
+  exitflag UNMAPPED
+exit down
+  to 121324
+description
+|A dirt ramp spirals around the walls of this vertical tunnel. Off the ramp, the
+|bottom of the tunnel can be seen far below. A few groves are carved into the
+|centre of the ramp, indicating where something has been dragged up and down. A
+|couple of brass lanterns hang from hooks in the wall.
+|
+
+room mm:121324
+id 121324
+name Base of a Muddy Ramp
+fingerprint 733b5679b7e5
+terrain TUNNEL
+coord 209 -138 -2
+exit south
+  exitflag UNMAPPED
+exit up
+  to 121323
+description
+|A ramp of smooth dirt and mud curves up around the tunnel walls here. A few
+|lines of dirt mark the centre of the ramp, perhaps caused by dragging some
+|sledge through the damp floor. A few torches line the walls, bathing the room in
+|shadows.
+|
+
+room mume:665811
+id 121435
+name Densely Growing Evergreen Shrubs
+fingerprint d9c92b2e6073
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 212 -133 0
+exit south
+  to 121436
+exit west
+  to 121007
+description
+|Evergreen shrubs grow densely in this area, creating thick and intricate
+|vegetation that tree saplings have a hard time breaking through. The air is
+|scented, filled with the smell of the plants. Tall thorn bushes and new-growth
+|trees are discernible to the north, while to the west and south the land appears
+|more open.
+|
+contents
+|A woody evergreen plant grows here, with many stems reaching upward.
+|A fallow deer is grazing peacefully here.
+|
+
+room mume:7405106
+id 121436
+name Edge of an Expanse of Scrubland
+fingerprint 87a54fce3031
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 212 -134 0
+loadflag HERB
+exit north
+  to 121435
+exit south
+  to 121437
+exit west
+  to 121008
+description
+|It is clear that this is the boundary of a larger area of scrubland: a variety
+|of small bushes and shrubs dot this landscape, with the occasional bramble bush
+|too, but to the north the bushes and shrubs are more developed, with less grass
+|visible between them. However, grass predominates to the west and south.
+|
+contents
+|A low, many-branched shrub covers the ground here.
+|
+note
+|thyme
+|
+
+room mume:2612234
+id 121437
+name North of a Bramble Hedge
+fingerprint c86ac2c1a9f9
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 212 -135 0
+exit north
+  to 121436
+exit west
+  to 121009
+description
+|Long grass here could provide cover for a variety of small animals. There are
+|also some bramble bushes, but these seem to form a massive wall or hedge to the
+|south, and nothing can be seen beyond them. To the west, the long grass
+|continues, while to the north lie small bushes and shrubs.
+|
+contents
+|A large thorny branched shrub is growing here.
+|On the shrub, there are three piles of blackberries.
+|
+
+room mume:324980
+id 121438
+name Dark Bushes
+fingerprint 1410965af63b
+area the Road to Tharbad
+terrain BRUSH
+coord 210 -132 0
+exit south
+  to 121011
+exit west
+  to 121439
+description
+|Clumps of dense bushes line a steep, grass-covered ledge, overlooking a
+|bush-covered valley to the northeast. Some small boulders and piles of rocks are
+|nearly hidden in the grass, providing ample cover for small animal burrows.
+|
+
+room mume:8983247
+id 121439
+name Dark Brush
+fingerprint 661419f88329
+area the Road to Tharbad
+terrain BRUSH
+coord 209 -132 0
+exit north
+  to 121441
+exit south
+  to 121012
+exit east
+  to 121438
+exit west
+  to 121440
+description
+|Clumps of tangled bushes dot the landscape here, amidst patches of tall grass.
+|To the west, the bushes grow gradually smaller until it's just rolling plains
+|running along the Greenway far to the west. The ground slopes downward to the
+|northeast into a dark valley.
+|
+
+room mume:5393415
+id 121440
+name Grasses by the Greenway
+fingerprint 31d5c067b259
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 208 -132 0
+exit north
+  to 121443
+exit south
+  to 121013
+exit east
+  to 121439
+exit west
+  to 120539
+description
+|Fields of tall grass stretch out to the southeast, next to the passing Greenway.
+|To the east, the grasses are gradually replaced by groups of bushes and
+|transition into a dark brushland. Another patch of dense brushland stands across
+|the grass-covered road to the west.
+|
+
+room mume:10421571
+id 121441
+name Overgrown Ledge
+fingerprint c9367684b70f
+area the Road to Tharbad
+terrain BRUSH
+coord 209 -131 0
+exit north
+  to 121442
+exit south
+  to 121439
+exit west
+  to 121443
+description
+|Bushes and grass cover the undergrowth, thick tree trunks towering above them
+|along a ledge to the east, overlooking a dark, bush-covered valley beyond. To
+|the southwest, the bushes grow thinner, revealing fields of grass and a glimpse
+|of the Greenway in the distance.
+|
+contents
+|A squirrel scampers around here, looking for nuts from the trees.
+|
+
+room mume:12183761
+id 121442
+name Trees above a Bushy Glen
+fingerprint bd29acbde7d1
+area the Road to Tharbad
+terrain BRUSH
+coord 209 -130 0
+exit north
+  doorname trunk
+  to 120989
+  doorflag HIDDEN
+  exitflag DOOR
+exit south
+  to 121441
+exit west
+  to 121444
+description
+|Below this tree-covered slope to the north, a secluded, bush-covered glen stands
+|between the thick brushland to the southeast and the Greenway far in the
+|distance to the northwest. Rows of strong trunks and thick branches form a
+|natural barrier on the edge of this slope.
+|
+
+room mume:462862
+id 121443
+name Tangled Rockfall
+fingerprint b41586e4caba
+area the Road to Tharbad
+terrain BRUSH
+coord 208 -131 0
+exit south
+  to 121440
+exit east
+  to 121441
+exit west
+  to 121447
+description
+|A thick tangle of bushes and tall grass grows around a pile of large boulders to
+|the north, probably fallen from the ridge to the northwest. The brush continues
+|on to the east, meeting a line of trees overlooking a steep ledge.
+|
+
+room mume:2850975
+id 121444
+name Wooded Rockfall
+fingerprint 73becb94bcc0
+area the Road to Tharbad
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain BRUSH
+coord 208 -130 0
+exit east
+  to 121442
+exit west
+  to 121445
+description
+|Treetrunks and thick bushes grow out from beneath a massive rockfall, boulders
+|and smaller rocks strewn all about the undergrowth. To the northwest, a rocky
+|ridge rises up and sits between the thick brushland to the southeast and the
+|Greenway to the northwest.
+|
+contents
+|A small and well-kept fire lights and warms the room.
+|A mean looking robber is here, demanding money from you.
+|
+
+room mume:16017885
+id 121445
+name Grasses below a Ridge
+fingerprint 2fcdd1cb983d
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 207 -130 0
+exit north
+  to 121446
+exit south
+  to 121447
+exit east
+  to 121444
+description
+|To the west, the Greenway can be seen running inside a narrow pass, meeting the
+|southern grasslands near a thick brush. To the east, similar brush covers the
+|landscape, obscuring terrain and wildlife from this vantage point. The grassy
+|ledge slopes even farther up to the north, ending at a steep ridge overlooking
+|the pass.
+|
+
+room mume:7225924
+id 121446
+name Ridge above the Greenway
+fingerprint 8b1661d959a8
+area the Road to Tharbad
+terrain FIELD
+coord 207 -129 0
+exit south
+  to 121445
+exit down
+  to 121448
+description
+|This grass-covered ridge stands high above the pass to the northwest, with the
+|grass-covered Greenway running into it from the northern grasslands. To the
+|east, a vast brush covers the whole landscape. Carved into the ridge, a small
+|crevice leads down into the rock.
+|
+
+room mume:14226704
+id 121447
+name Grasses by the Greenway
+fingerprint 590ed17d436d
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain FIELD
+coord 207 -131 0
+exit north
+  to 121445
+exit south
+  to 120539
+exit east
+  to 121443
+exit west
+  to 120537
+description
+|Tall grass surrounds the Greenway from this side, with a thick brush covering
+|the other side to the southwest. To the east, the grass is completely overtaken
+|by yet another swath of thick brush, bushes and smaller trees completely
+|obscuring the lands beyond.
+|
+
+room mume:8530247
+id 121448
+name Jagged Crevice
+fingerprint 2cd74fb034b2
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain TUNNEL
+coord 202 -133 0
+mobflag AGGRESSIVE_MOB
+exit up
+  to 121446
+description
+|A narrow, natural-looking crevice leads into a wider tunnel inside the ridge.
+|Jagged rocks jut out from the walls at odd angles. At the bottom of the tunnel,
+|the ground is moist, with rotting remains of small animals scattered around a
+|small pool of water.
+|
+contents
+|A large bat is here, hanging in the darkness.
+|A large bat is here, hanging in the darkness.
+|A huge bat is here, emitting piercing squeaks.
+|
+
+room mume:5476345
+id 121449
+name Narrow Ledge
+fingerprint c1170d8b92ae
+area the Road to Tharbad
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain BRUSH
+coord 210 -128 0
+exit north
+  to 120985
+description
+|This steep ledge is overlooking a small bushy grove to the southwest, with grass
+|and small bushes covering its uneven surface. The edges look sharp and uneven,
+|eroded by wind and rainfall over the years. To the east, there's a steep
+|limestone wall, overgrown with vines.
+|
+contents
+|A nest is here.
+|A cute young hawk is sitting here waiting for his mother to feed him.
+|A cute young hawk is sitting here waiting for his mother to feed him.
+|A large mother hawk is here looking for prey to feed her young.
+|
+
+room mume:2980819
+id 121450
+name Bottom of a Valley
+fingerprint 2266397ff444
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain BRUSH
+coord 212 -131 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 121454
+exit south
+  to 121451
+exit west
+  to 121005
+description
+|The uneven valley floor here is covered with bushes, tufts of grass and piles of
+|rocks, having settled here after tumbling down from above. To the south, the
+|ground seems to slope even further down into a round basin, its floor completely
+|covered with rockfall.
+|
+contents
+|Some thick writhing vines whip all around you.
+|A black wolf pads restlessly, looking for its next prey.
+|A bear is here, covered with coarse black fur.
+|
+
+room mume:8610366
+id 121451
+name Collapsed Sinkhole
+fingerprint 65d2f25154cc
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain BRUSH
+coord 212 -132 0
+exit north
+  to 121450
+exit east
+  to 121452
+exit down
+  doorname roothatch
+  to 123182
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|This lower part of the valley floor is almost circular in shape, hinting there
+|was a sinkhole here ages ago. Now, it has almost completely filled in with
+|rockfall from above. From between the fallen boulders, vines and bushes reach up
+|towards the sky.
+|
+
+room mume:11360944
+id 121452
+name Boulder-strewn Cave
+fingerprint 523339a0fba6
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain TUNNEL
+coord 213 -132 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 121453
+exit west
+  to 121451
+description
+|Boulders large and small line the walls of this cave of packed dirt and stone. A
+|few roots peak out from the ceiling, low enough to cause taller adventurers to
+|duck. A small opening in the western wall leads out into the dark brush beyond.
+|
+contents
+|A grizzly bear is here, pacing around the cave.
+|
+
+room mume:12083387
+id 121453
+name Spacious Bear Den
+fingerprint 8af29ad0b015
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain TUNNEL
+coord 213 -131 0
+mobflag AGGRESSIVE_MOB
+exit south
+  to 121452
+description
+|This walls of this large cave are marked with deep gouges, evidently made by
+|some massive claws. The floor is dirt, but packed hard as stone by the tread of
+|hefty paws. A deep depression at the end of the cavern is apparently where some
+|hulking beasts have made their bed.
+|
+contents
+|A grizzly bear is here, pacing around the cave.
+|A grizzly cub is here, snarling loudly.
+|A grizzly cub is here, snarling loudly.
+|
+
+room mume:12418746
+id 121454
+name Peculiar Boulder
+fingerprint 826535cb7d79
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain BRUSH
+coord 212 -130 0
+exit north
+  to 121455
+exit south
+  to 121450
+exit west
+  to 121456
+description
+|A particularly large and round boulder sits right in the middle of the valley
+|floor here, surrounded by bushes and clumps of tall grass. A narrow, barely
+|visible footpath seems to lead away from the boulder towards the upward slope to
+|the southwest. Some weather-worn scratches and markings can be barely seen on
+|the surface of the boulder.
+|
+contents
+|A fierce boar is here, making grunting noises.
+|
+
+room mume:13728581
+id 121455
+name Bottom of a Cliff
+fingerprint a31a893fcbd4
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain BRUSH
+coord 212 -129 0
+mobflag AGGRESSIVE_MOB
+exit south
+  to 121454
+description
+|The ground is covered with bushes and grass, boulders and rubble littered among
+|them, doubtlessly fallen from atop the nigh-vertical cliffside to the north.
+|Animal droppings and splinters of bone lie half-hidden in the grass, hinting at
+|some somewhat recent animal activity in the area.
+|
+contents
+|A great, dark wolf stands here, sniffing the air.
+|A magpie is flying around looking for some food.
+|
+
+room mume:12865190
+id 121456
+name Dense Brushland
+fingerprint 093f8e6a9922
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain BRUSH
+coord 211 -130 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 121454
+description
+|Steep cliffs stretch upward to the west, overlooking this somewhat secluded part
+|of the valley. Most of the ground here is evenly covered with bushes and grass,
+|some of it so thick that it makes any passage through impossible.
+|
+contents
+|A wolf cub happily plays here.
+|A wolf cub happily plays here.
+|The mother wolf stands here, protecting her young cubs.
+|A great black and silver wolf is standing here, at the head of the pack.
+|A huge, black wolf is here, ready to devour.
+|A huge, black wolf is here, ready to devour.
+|
+
+room mume:13661102
+id 121457
+name Thorny Thistles
+fingerprint 019d7b741810
+area the Road to Tharbad
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain BRUSH
+coord 211 -115 0
+exit north
+  to 121462
+exit south
+  to 121476
+exit east
+  to 121474
+exit west
+  to 120516
+description
+|Thorny thistles dominate the landscape, their spiky leaves a constant threat.
+|The dense vegetation grows thinner towards the ground, allowing for the
+|occasional glimpse of animal paths and tracks. It is a wild and untamed place,
+|one that humbles even the bravest of travellers. The air is still and quiet, the
+|only sound the rustling of the thistles as some unseen creature passes by.
+|
+contents
+|Prickly, white-stemmed plants, with blue flower heads grow in abundance.
+|
+
+room mume:854997
+id 121458
+name Stand of Trees
+fingerprint 6d81723b9d76
+area the Road to Tharbad
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain BRUSH
+coord 209 -115 0
+loadflag HERB
+exit north
+  to 121459
+  exitflag DOOR
+exit east
+  to 120516
+exit west
+  to 120849
+description
+|Tree lines have formed here in the north and the south. There is a
+|peculiar-looking decayed tree that stands out from the rest of the in the thin
+|line to the north. Otherwise, bushy vegetation grows all around, but thins to
+|the east as it approaches the Greenway. Blue thistle flowers dot the
+|surroundings, breaking up the monotonous terrain with splashes of colour.
+|
+contents
+|Prickly, white-stemmed plants, with blue flower heads grow in abundance.
+|A black snake hurries towards you with sly intentions.
+|
+note
+|prickly plant
+|
+
+room mume:4119350
+id 121459
+name Inside a Tree
+fingerprint 6d937aaf5feb
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain BRUSH
+coord 209 -114 0
+exit north
+  to 121460
+  exitflag DOOR
+exit south
+  to 121458
+  exitflag DOOR
+description
+|The hollow trunk of the rotten tree opens up into a surprisingly vast space.
+|There are thousands of tiny holes in the bark walls, with some small creatures
+|moving throughout them. Scraping and scratching can be heard throughout,
+|emanating from within the walls. There is a large hole in the northern wall.
+|
+contents
+|A giant termite is here, crushing skulls and bones.
+|A small termite is running around making strange sounds.
+|A small termite is running around making strange sounds.
+|A small termite is running around making strange sounds.
+|
+
+room mume:485131
+id 121460
+name Hole in a Tree
+fingerprint 77b878a80d14
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain BRUSH
+coord 202 -116 0
+exit south
+  to 121459
+  exitflag DOOR
+description
+|Inside this opening in a tree, there are thousands of tiny holes in the walls.
+|It seems as though this is some sort of a nest for some small creatures who can
+|move inside these holes. On the ground, there are a lot of small white eggs.
+|This space is so tight and cramped, it is almost impossible to manoeuvre around.
+|
+contents
+|A small termite is running around making strange sounds.
+|
+
+room mume:13484851
+id 121461
+name In a Thistle Patch
+fingerprint 3f37ea84f1d4
+area the Road to Tharbad
+terrain BRUSH
+coord 202 -117 0
+exit north
+  to 120843
+description
+|A steep cliff overlooking the Greenway drops off to the east. There is a deep,
+|muddy hole that has been formed here, which has turned into a dark, putrid, and
+|stagnant pond. Bullfrogs croak and splash into the pond every now and then.
+|Dense, but thin vegetation grows here, with vines hanging down. Blue thistle
+|flowers grow all around.
+|
+contents
+|Prickly, white-stemmed plants, with blue flower heads grow in abundance.
+|A brown pond between old branches and roots is here.
+|A large brown snake with black patches is coiled here.
+|A large brown snake with black patches is coiled here.
+|A large bullfrog croaks loudly.
+|
+
+room mume:3253111
+id 121462
+name Thorny Thistles
+fingerprint 52e5d001b235
+area the Road to Tharbad
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain BRUSH
+coord 211 -114 0
+mobflag AGGRESSIVE_MOB
+exit south
+  to 121457
+exit east
+  to 121463
+description
+|Almost all of the vegetation is covered in thorns, making it difficult to move
+|through the dense underbrush. Vines hang low, tangling around ankles and
+|tripping up those who are not careful. Roots snake across the ground, hidden
+|beneath the thick foliage. Thistles are everywhere, their spiky leaves a
+|constant threat. It is a wild and untamed place, one that demands respect and
+|caution from all who enter.
+|
+contents
+|Prickly, white-stemmed plants, with blue flower heads grow in abundance.
+|Some thick writhing vines whip all around you.
+|Some thick writhing vines whip all around you.
+|
+
+room mume:13585713
+id 121463
+name Dense, Thorn-covered Thistles
+fingerprint 11d4a2c316ab
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain BRUSH
+coord 212 -114 0
+exit north
+  to 121464
+exit east
+  to 121466
+exit west
+  to 121462
+description
+|The dense underbrush is covered in thorns and spines, making it difficult to
+|navigate. Thick roots blanket the ground, tripping up those who are not careful.
+|Creeping thistle weeds with blue heads add to the treacherous terrain, their
+|spiky leaves a constant threat. It is a dense and unforgiving place, one that
+|requires careful footing and a brave heart.
+|
+contents
+|Prickly, white-stemmed plants, with blue flower heads grow in abundance.
+|
+
+room mume:7192039
+id 121464
+name Dense, Thorn-covered Thickets
+fingerprint 214d8f2b1d6d
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain BRUSH
+coord 212 -113 0
+mobflag RATTLESNAKE
+exit south
+  to 121463
+exit east
+  to 121465
+description
+|The dense, dry brush seems to go on forever, thick thistles poking out at every
+|turn. Animal tracks and paths crisscross the dry, grassy ground, evidence of the
+|many creatures that call this place home. It is a wild and untamed place, with a
+|certain rugged beauty that draws the eye.
+|
+contents
+|A diamondback rattlesnake is coiled here, ready to strike.
+|A mass of wriggling vines drops on you from the trees.
+|
+
+room mume:16575841
+id 121465
+name Thistle Patch
+fingerprint 3d592c69a9e2
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain BRUSH
+coord 213 -113 0
+exit south
+  to 121466
+exit west
+  to 121464
+description
+|The branches in this thorny orchard are gnarled and twisted like the ancient
+|roots of the earth. The foliage has moved high up towards the sun, leaving lower
+|branches without leaves. Amidst the trees in the orchard stands a strange arch,
+|its ancient stones weathered by time and forgotten by history. The brush
+|surrounding the arch is thick and tangled, almost as if it were alive. A
+|slightly musty smell surrounds the damp darkness in the heart of the arch.
+|
+contents
+|A snake slithers towards you.
+|
+
+room mume:12349962
+id 121466
+name Thistles
+fingerprint ce86cbf2e9b6
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain BRUSH
+coord 213 -114 0
+exit north
+  to 121465
+exit east
+  to 121467
+exit west
+  to 121463
+description
+|The thistles, tall and proud, stand in a regal display of blue-purple hues. This
+|thistle patch is mixed with thorny weeds with jagged leaves and small white
+|flowers that add to the overall beauty of the patch. Thorny bushes provide a
+|natural barrier around the perimeter of the patch. The bushes are tall and
+|spindly, with sharp thorns protruding from their branches in all directions.
+|
+contents
+|An ancient fungus smothers the boulders.
+|An ancient fungus smothers the boulders.
+|
+
+room mume:14254390
+id 121467
+name Thistle Patch
+fingerprint a3c75d24e346
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain BRUSH
+coord 214 -114 0
+mobflag AGGRESSIVE_MOB
+exit south
+  to 121472
+exit east
+  to 121468
+exit west
+  to 121466
+description
+|Nestled between the rolling hills and misty forests, lies a vast expanse of blue
+|thistle. For two miles in every direction, the land is covered in a sea of these
+|enchanting flowers, with their spiny stems reaching up to the sky and their
+|delicate blooms swaying in the breeze. The blue thistle leaves are a shimmering
+|blue-grey, and their flowers are like delicate snowflakes, each one containing a
+|small steel-blue, white, or rose-colour blossom with a cone centre.
+|
+contents
+|Some thick writhing vines whip all around you.
+|
+
+room mume:10311186
+id 121468
+name Thistle Patch
+fingerprint 0e9cabed58f6
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain BRUSH
+coord 215 -114 0
+exit south
+  to 121470
+exit east
+  to 121469
+exit west
+  to 121467
+description
+|Amidst the thistles, bracken grows in abundance, creating a lush and vibrant
+|undergrowth. The scent of the thistles and the bracken is strong and sweet,
+|filling the air with a heady perfume. At the heart of the thistle patch, there
+|is a limestone outcrop, rising from the ground like a great natural sculpture.
+|In the scrubland around the thistles, sparse vegetation struggles to survive,
+|with dead oak leaves littering the ground in abundance.
+|
+contents
+|There are two prickly plants with blue flower heads here.
+|A tall rock, shaped like a tooth, stretches toward the sky.
+|
+
+room mume:8621472
+id 121469
+name Rim of a Plateau
+fingerprint f1fcf74d0f1f
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain HILLS
+coord 216 -114 0
+exit west
+  to 121468
+exit down
+  to 121488
+description
+|The rim of the plateau offers breathtaking views of the surrounding landscape,
+|miles in every direction. Large stands of tall, thick grasses cover many of the
+|lower slopes. The rocky terrain can be treacherous for the unwary traveller, as
+|hidden beneath the thick growth of grass and foliage lie hidden crevices and
+|sinkholes.
+|
+
+room mume:2716169
+id 121470
+name Thistle Patch
+fingerprint 3ec036d64b44
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain BRUSH
+coord 215 -115 0
+exit north
+  to 121468
+exit south
+  to 121483
+exit east
+  to 121471
+exit west
+  to 121472
+description
+|The blue thistle patch stretches as far as the eye can see. Thorny vines with
+|pale prickly stems seem to wrap themselves around anything in their path.
+|Despite its rough exterior, the thistle patch is teeming with life. Snails and
+|slugs are drawn to the thistles, feasting on their leaves and using their spiny
+|stems for protection. Deeper into the landscape, the scrubland becomes more
+|rugged and rocky.
+|
+contents
+|A feral billy goat stands here, angrily chewing on some thistle.
+|
+
+room mume:1984649
+id 121471
+name Tangled Thistle Patch in the Scrubland
+fingerprint 6cf9b961ce1d
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain BRUSH
+coord 216 -115 0
+exit west
+  to 121470
+description
+|The thistles themselves are a deep shade of blue, their spiky stems jutting out
+|in all directions, daring any unwary traveller to approach too closely. The
+|patch stretches out as far as the eye can see, a sea of prickly blue. The
+|scrubland surrounding the thistle patch is treacherous, full of dense thickets
+|overgrown with vines. The scent of thistles in the air becomes denser when
+|approaching the thistle patch. It is a powerful combination of sweetness and
+|sharpness that invades the senses.
+|
+contents
+|Prickly, white-stemmed plants, with blue flower heads grow in abundance.
+|
+
+room mume:14467501
+id 121472
+name Clearing in the Thistle Patch
+fingerprint b99f960199c9
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain BRUSH
+coord 214 -115 0
+exit north
+  to 121467
+exit south
+  to 121484
+exit east
+  to 121470
+exit west
+  to 121473
+description
+|Deep in the thistle canopy lies a woodland clearing, where the air is filled
+|with the scent of pine and wildflowers. The blue thistles are poking through the
+|tangle of brambles, growing even taller, their spines reaching up to the sky
+|like spears.
+|
+contents
+|A hollow tree is growing upright here.
+|A small black vicious rat squeaks at you for disturbing it.
+|
+
+room mume:9062015
+id 121473
+name Deep inside a Thistle Patch
+fingerprint eb0914b4349f
+area the Road to Tharbad
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain BRUSH
+coord 213 -115 0
+exit south
+  to 121486
+exit east
+  to 121472
+exit west
+  to 121474
+description
+|The blue thistles seem to glow with an otherworldly light, and the rustling of
+|the brambles takes on a haunting melody. The thistle patch presents a prickly
+|embrace of thorny brambles to those who approach it. A closer examination of the
+|thistle patch reveals an intricate network of vines and brambles that function
+|to hold it all together. The ground beneath the thistle patch is covered in a
+|thick layer of soft, damp earth.
+|
+contents
+|A gigantic thistle lies rotting on the ground.
+|A grey wolf is here, salivating profusely.
+|
+
+room mume:462975
+id 121474
+name Dense Thistles
+fingerprint 92f3d7886942
+area the Road to Tharbad
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain BRUSH
+coord 212 -115 0
+exit south
+  to 121475
+exit east
+  to 121473
+exit west
+  to 121457
+description
+|Spiky thistles fill the air, their dense foliage a constant obstacle. Animal
+|tracks and paths can be seen amongst the dense, thorny vegetation, evidence of
+|the diverse creatures that call this place home. The ground is barren, covered
+|in a blanket of dead leaves, adding to the sense of desolation in this wild and
+|untamed place. It is a harsh and unforgiving environment, one that requires
+|careful footing. Despite the challenges it presents, it is a place of great
+|beauty, with a sense of ruggedness that cannot be denied.
+|
+contents
+|Prickly, white-stemmed plants, with blue flower heads grow in abundance.
+|
+
+room mume:16466437
+id 121475
+name Dense Thistles
+fingerprint f7122e49cd5f
+area the Road to Tharbad
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain BRUSH
+coord 212 -116 0
+exit north
+  to 121474
+exit south
+  to 121482
+exit east
+  to 121486
+exit west
+  to 121476
+description
+|The dense brush stretches out all around, a tangle of twisted branches and sharp
+|thorns. Blue thistle flowers peek out from among the gnarled branches, with
+|spiky petals. The ground beneath the brush is hard and rocky, making it
+|difficult to navigate through the dense undergrowth. Despite the beauty of the
+|thistle flowers, there is an undeniable feeling of danger lurking in this place.
+|
+contents
+|Prickly, white-stemmed plants, with blue flower heads grow in abundance.
+|
+
+room mume:11329723
+id 121476
+name Dense Thistles
+fingerprint 44ba1712e997
+area the Road to Tharbad
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain BRUSH
+coord 211 -116 0
+exit north
+  to 121457
+exit south
+  to 121477
+exit east
+  to 121475
+description
+|The brush is dense and impenetrable, stretching out in all directions as far as
+|the eye can see. The tangled branches and sharp thorns make it difficult to
+|navigate through the undergrowth. The ground beneath the brush is hard and
+|rocky, making it difficult to move through the dense tangle of branches. Despite
+|the beauty of the thistle flowers, there is an air of danger lurking in this
+|place, a sense that something unseen is waiting just beyond the reach of the
+|brush.
+|
+contents
+|Prickly, white-stemmed plants, with blue flower heads grow in abundance.
+|
+
+room mume:7391378
+id 121477
+name Patch of Thistles
+fingerprint b91fd97a4c91
+area the Road to Tharbad
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain BRUSH
+coord 211 -117 0
+exit north
+  to 121476
+exit south
+  to 121479
+exit east
+  to 121482
+exit west
+  to 121478
+description
+|The underbrush is a dense and treacherous landscape, where thick roots twist and
+|tangle beneath the surface. A riot of thorns and thistles sprout from the earth,
+|their spiky leaves and stems reaching up toward the sky. The air is heavy with
+|the scent of verdant growth, and the rustling of leaves is the only sound that
+|breaks the silence. It is a place that beckons the adventurer, but also one that
+|requires caution and attentiveness.
+|
+contents
+|Prickly, white-stemmed plants, with blue flower heads grow in abundance.
+|A crude shelter is here, built of woven vines and thatched with thistle stalks.
+|
+
+room mume:4733850
+id 121478
+name Patch of Thistles
+fingerprint 20fba4e62494
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain BRUSH
+coord 210 -117 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 121477
+description
+|The landscape here is dominated by a thicket of thorns and spines, a formidable
+|barrier to those attempting to pass through. The ground is covered in a tangle
+|of roots and vines, making it difficult to find solid footing. Animal paths wind
+|through the underbrush, but they are narrow and perilous, often overgrown and
+|hard to follow. Blue thistle flowers are abundant, their spiky petals a constant
+|threat to those who stray too far from the path.
+|
+contents
+|Prickly, white-stemmed plants, with blue flower heads grow in abundance.
+|A huge, venomous spider is here.
+|A huge, venomous tarantula extends her legs to you.
+|A black raven flies in the sky searching for flesh to prey upon.
+|
+
+room mume:170117
+id 121479
+name Thick Thistles
+fingerprint 9268bb7e13bc
+area the Road to Tharbad
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain BRUSH
+coord 211 -118 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 121477
+exit east
+  to 121480
+description
+|The dense brush is thick with roots and vines covered in sharp thorns and
+|spines, a formidable obstacle to navigate. Animal paths provide some respite,
+|but even they are treacherous, winding through the underbrush with abandon. The
+|ground beneath is hard and barren, with only the occasional blue thistle flower
+|providing a splash of colour.
+|
+contents
+|Prickly, white-stemmed plants, with blue flower heads grow in abundance.
+|A large brown snake with black patches is coiled here.
+|
+
+room mume:4280088
+id 121480
+name Patch of Dense Thistles
+fingerprint 1ed19397bb5f
+area the Road to Tharbad
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain BRUSH
+coord 212 -118 0
+exit north
+  to 121482
+exit east
+  to 121481
+exit west
+  to 121479
+description
+|Animal paths and trails wind their way through the dense growth, providing a
+|hint of civilisation in this wild and untamed place. The sound of rustling
+|leaves fills the air, as the plants and flowers move in the breeze. Amidst the
+|green foliage, the vivid blue of thistle flowers can be seen, their spiky petals
+|adding a splash of colour to the otherwise monochromatic landscape.
+|
+contents
+|Prickly, white-stemmed plants, with blue flower heads grow in abundance.
+|
+
+room mume:11490670
+id 121481
+name Thick Flowery Brambles
+fingerprint e468040f9d91
+area the Road to Tharbad
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain BRUSH
+coord 213 -118 0
+loadflag ATTENTION
+mobflag AGGRESSIVE_MOB
+exit west
+  to 121480
+description
+|Amid a wild, untamed field lies a large thistle patch, with thick flowery
+|brambles and overgrown grass swaying in the wind. The thistles rise above the
+|brambles, creating a maze-like canopy. The rich, blue thistles are towering and
+|impressive, with sharp, pointed leaves that seem to reach for the sky. The air
+|is filled with the scent of lichen.
+|
+contents
+|A brown pond between old branches and roots is here.
+|A great, dark wolf stands here, sniffing the air.
+|A small, dense tangle of roots covers the ground.
+|
+
+room mume:7067354
+id 121482
+name Thick Patch of Thistles
+fingerprint e40f04961cae
+area the Road to Tharbad
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain BRUSH
+coord 212 -117 0
+exit north
+  to 121475
+exit south
+  to 121480
+exit west
+  to 121477
+description
+|The underbrush is a tangled mass of thorns and vines, with thick roots snaking
+|their way through the earth. The air is heavy with the scent of green, growing
+|things, and the rustle of leaves is the only sound to be heard. The ground
+|underfoot is uneven, treacherous with twisted roots and hidden thorns waiting to
+|catch the unwary. It is a place of danger, but also of beauty, as the vines
+|twist and curl in a riot of greenery. It is a place that begs to be explored,
+|but also one that demands caution and care.
+|
+contents
+|A mass of wriggling vines drops on you from the trees.
+|
+
+room mume:7448808
+id 121483
+name Thistles and Gorse Shrubs
+fingerprint 722d2dd1d02a
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain BRUSH
+coord 215 -116 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 121470
+description
+|The thistle patch is abundant with a profusion of tall, spiny thistles, standing
+|proud and majestic in their deep indigo hue, like a sea of blue fire that dances
+|in the breeze. Pearl-bordered fritillaries with their distinctive black chevrons
+|on the edge of their wings flutter around the patch, seemingly enchanted by the
+|vibrant blue blooms. The gorse shrubs, with their prickly thorns and fragrant
+|yellow blossoms, provide a contrasting yellow accent to the sea of blue
+|thistles. The sharp fragrance of the gorse shrubs intermingles with the sweet
+|scent of the thistles, creating a unique aroma that is both heady and
+|invigorating.
+|
+contents
+|A large, venomous-looking green snake is coiled up here.
+|A large, venomous-looking green snake is coiled up here.
+|A small black vicious rat squeaks at you for disturbing it.
+|
+
+room mume:1598464
+id 121484
+name Thistle-covered Dune Slack
+fingerprint 73dd3ee01e91
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain BRUSH
+coord 214 -116 0
+exit north
+  to 121472
+exit south
+  to 121485
+exit west
+  to 121486
+description
+|Inside the dune slack, the blue thistles grow in abundance despite the harsh
+|winds and shifting sands. Here, the thistle flowers are smaller but no less
+|vibrant, their colours standing out against the pale landscape. A babbling brook
+|and a forgotten ruin are hidden among the thistles, a reminder of the long
+|history of this land. Birds nest among the thistles, using their sharp spines as
+|a natural defence against predators.
+|
+
+room mume:5546537
+id 121485
+name Thistle Patch in the Moorlands
+fingerprint 768c185d323f
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain BRUSH
+coord 214 -117 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 121484
+description
+|The blue thistles grow in clusters amid the heather and bracken in the
+|moorlands. The land is wild and untamed, the perfect home for these hardy and
+|resilient plants. The thistles themselves are remarkably resilient, able to
+|survive in even the harshest conditions. The blue thistles are not the only
+|inhabitants of this patch of wilderness. Also, a few solitary trees can be seen
+|in the distance.
+|
+contents
+|Prickly, white-stemmed plants, with blue flower heads grow in abundance.
+|A giant, strange looking green fungus is here, ready to devour you in seconds.
+|A huge black fungus is here, exuding a foul stench.
+|
+
+room mume:8803993
+id 121486
+name Thistle Patch
+fingerprint ced8cbe7da9a
+area the Road to Tharbad
+ridable NOT_RIDABLE
+sundeath SUNDEATH
+terrain BRUSH
+coord 213 -116 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 121473
+exit south
+  to 121487
+exit east
+  to 121484
+exit west
+  to 121475
+description
+|The thistles are tall and majestic, towering over the other flora in the area.
+|Their vivid blue hue is so intense that it appears almost luminescent. The
+|thistles are not to be approached lightly, for they are covered in sharp thorns
+|that are capable of inflicting great pain. The thorns are arranged in a
+|spiralling pattern along the stems.
+|
+contents
+|A black spider crawls here, a shiny red spot visible on its belly.
+|A black spider crawls here, a shiny red spot visible on its belly.
+|A small boar with big yellow tusks looks eager to fight.
+|A boar cub is playing here, and exploring the wide world.
+|A boar cub is playing here, and exploring the wide world.
+|A fierce boar is here, making grunting noises.
+|
+
+room mume:191114
+id 121487
+name Patch of Thistles and Nettles
+fingerprint 287a8690643c
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain BRUSH
+coord 213 -117 0
+exit north
+  to 121486
+description
+|Amidst the blue thistles, there are stinging nettles that seem to compete with
+|the thistles for dominance. The surrounding foliage is dense and varied. The
+|nettles have a pale green colour and tiny hairs that can cause a painful sting
+|to anyone who dares to touch them. Caution should be exercised when entering the
+|thistle patch since the thorns and nettles within it may prick or sting.
+|
+contents
+|There are two stinging nettles here.
+|Prickly, white-stemmed plants, with blue flower heads grow in abundance.
+|A feral billy goat stands here, angrily chewing on some thistle.
+|A small black vicious rat squeaks at you for disturbing it.
+|
+
+room mume:9126645
+id 121488
+name Musty Tunnel
+fingerprint 17828cd83a06
+area the Road to Tharbad
+terrain TUNNEL
+coord 217 -115 0
+exit east
+  to 121489
+exit up
+  to 121469
+description
+|A mixture of stale air and the scent of wild animal gives this tunnel a musty
+|odour. Every shade of brown is represented in the clay and earth that makes up
+|the walls. The natural beauty is only broken by the fine strands of root hanging
+|down from above like hair from a curly, shaggy dog.
+|
+
+room mume:3353786
+id 121489
+name End of a Musty Tunnel
+fingerprint f513c72fbc98
+area the Road to Tharbad
+terrain TUNNEL
+coord 218 -115 0
+mobflag AGGRESSIVE_MOB
+exit west
+  to 121488
+description
+|Long gashes mar ever inch of the earthen walls of this tunnel, evidently gouged
+|by some long, sharp claws. A musty stench of fur permeates the space, giving the
+|impression that something must live here. The only way out seems to be to the
+|west.
+|
+contents
+|A brown bear is sleeping here.
+|A brown bear is sleeping here.
+|A bear cub is sleeping here.
+|A bear cub is sleeping here.
+|
+
+room mume:3511799
+id 121490
+name Narrow Tunnel
+fingerprint 76050a4cc6d5
+area the Road to Tharbad
+terrain TUNNEL
+coord 203 -100 0
+exit east
+  to 121491
+description
+|A narrow tunnel, only a few feet wide in parts, travels on a zig-zagging course
+|through the earth east of here. The walls are a mix of rocks and compact dirt.
+|Roots from bushes and trees above criss cross the tunnel throughout, making it
+|challenging to traverse.
+|
+contents
+|A big, brown, angry-looking bear is here.
+|A big, brown, angry-looking bear is here.
+|
+
+room mume:9771174
+id 121491
+name Rock Tunnel
+fingerprint 3deb71e1e92f
+area the Road to Tharbad
+terrain TUNNEL
+coord 204 -100 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 121492
+exit west
+  to 121490
+description
+|Sharp, bare rock covers all sides of this cylindrical tunnel. A few scratches
+|mark the walls, probably caused by some largel animal sharpening its claws. The
+|tunnel continues to the west and east, and a small draft of musty air passes
+|that way.
+|
+contents
+|A big, brown, angry-looking bear is here.
+|
+
+room mume:11917517
+id 121492
+name Rock-filled Tunnel
+fingerprint a44cff8217da
+area the Road to Tharbad
+terrain TUNNEL
+coord 205 -100 0
+exit south
+  to 121493
+exit west
+  to 121491
+description
+|Rubble and rock cover the floor of this narrow tunnel. A small path has been
+|cleared around the tunnel bend, apparently by the pacing of some large creature.
+|The ceiling is low, making each step a potential hazard for the tallest beings.
+|
+
+room mume:12650301
+id 121493
+name Rocky Cavern
+fingerprint 5d6c6bbbebdf
+area the Road to Tharbad
+terrain CAVERN
+coord 205 -101 0
+exit north
+  to 121492
+exit up
+  doorname rock
+  to 120481
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|A tear-shaped cavern is here beneath the earth. It narrows to a point to the
+|north, where a slim tunnel heads in that direction. From there, walls of earth
+|and rock curve around to create a room nearly twenty feet in diameter and eight
+|feet tall near its centre. The floor slants towards the east. It is covered in
+|rocks and loose soil, looking to have been recently disturbed in places.
+|
+
+room mume:3306239
+id 121510
+name Ruined Stables
+fingerprint a50929276391
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain CITY
+coord 218 -118 0
+exit west
+  to 120781
+description
+|Partially broken water troughs and piles of collapsed wood on rotting hay
+|indicate this was once where travellers tied their horses while they attended to
+|business in the town. It is a convenient distance to the well to the west for
+|keeping the water troughs full of water.
+|
+contents
+|A furtive footpad is here waiting for his prey.
+|
+
+room mume:13003487
+id 121511
+name Remains of an Inn
+fingerprint 677202220869
+area the Road to Tharbad
+terrain INDOORS
+coord 219 -119 0
+mobflag ELITE_MOB
+exit west
+  to 120786
+description
+|Walls that once separated the area into rooms for privacy have almost completely
+|been destroyed. The remains of several simple beds lie broken in the debris.
+|Torn linens grow mould in the corners. The exterior walls are intact enough to
+|prevent things from entering except from the old tavern to the west. A section
+|of roof attached to the tavern still covers part of the interior. The ceiling
+|nearest to the east edge of the building is completely missing.
+|
+contents
+|A mass of tattered fabric lies here in a heap.
+|A broken cabinet rests against a partial wall.
+|A wiry smuggler is here, attempting to avoid being seen.
+|An experienced husky smuggler is here, plotting his illicit ventures.
+|An experienced husky smuggler is here, plotting his illicit ventures.
+|A wiry smuggler is here, attempting to avoid being seen.
+|
+
+room mume:3796674
+id 121512
+name End of the Road
+fingerprint d8feb563c8f3
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain CITY
+coord 216 -120 0
+exit south
+  to 121513
+exit east
+  to 120783
+  exitflag ROAD
+description
+|The road running through town ends here with more open space in front of the
+|ruins of several buildings. A wagon with all the wheels broken lies in the dirt
+|next to a ruined building to the south that appears to have been a large home.
+|Other buildings at the end of the road have been turned to piles of rotting wood
+|and squared stones.
+|
+
+room mume:15576431
+id 121513
+name Demolished House
+fingerprint be393121bf16
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain INDOORS
+coord 216 -121 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 121512
+exit down
+  doorname floorboards
+  to 121537
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|Perhaps this house once belonged to the most powerful person of Andrath at one
+|point in time. Tall columns partially stand in front of the house and some
+|detailed carvings are still visible on wooden beams lying on the floor. The
+|walls of the home have lost significant integrity and lean to the west as if the
+|next strong wind could blow everything down.
+|
+contents
+|The remains of a black fungus lie here in a heap of rotting compost.
+|An ancient fungus smothers the boulders.
+|
+
+room mume:16307071
+id 121514
+name Roofless Storeroom
+fingerprint 4ad746efa13f
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain INDOORS
+coord 217 -121 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 120783
+description
+|Against the eastern wall, a row of large barrels stand in various states of
+|disrepair. Despite being empty, they still smell strongly of wine. A few crushed
+|wooden boxes are scattered on the otherwise empty floor. Like other buildings in
+|the village, the roof has long been absent and allowed the elements to begin
+|wearing away the interior.
+|
+contents
+|A sturdy bandit bodyguard stands here, eager to hack you to pieces.
+|A sturdy bandit bodyguard stands here, eager to hack you to pieces.
+|A thief is here looking for some stranger to rob.
+|
+
+room mume:2399021
+id 121530
+name Crude Root Cellar
+fingerprint 14af6caf19b0
+area the Road to Tharbad
+terrain TUNNEL
+coord 215 -119 0
+exit north
+  to 121545
+exit south
+  to 121536
+exit west
+  to 121546
+exit up
+  doorname hatch
+  to 120784
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|Baskets and small barrels with rusting bands are stacked around the room. An
+|expansive layer of mould grows in soft tufts on the remains of vegetables and
+|potatoes. The floor is dry dirt and mostly level as it seems the most care was
+|taken there as opposed to the roughly-carved walls. Narrow tunnels to the north,
+|east and south are obscured in darkness.
+|
+contents
+|A pale ghost advances forward, shimmering with a pale light (hidden).
+|
+
+room mume:605228
+id 121536
+name Curving Tunnel
+fingerprint 1d94868a507e
+area the Road to Tharbad
+terrain TUNNEL
+coord 215 -120 0
+exit north
+  to 121530
+exit south
+  to 121537
+  exitflag DOOR
+description
+|The tunnel generally curves between the north and south but meanders back and
+|forth between those points. Most of the tunnel is large enough for one or two
+|persons side-by-side with one area that is large enough to accommodate a group
+|of people. Muddy puddles formed in the large room where the depth of the tunnel
+|apparently bumps against the water table.
+|
+contents
+|A spirit floats towards you and howls with an evil laughter.
+|
+
+room mume:15031799
+id 121537
+name Dirty Tunnel
+fingerprint 995c5dab8664
+area the Road to Tharbad
+terrain TUNNEL
+coord 215 -121 0
+mobflag AGGRESSIVE_MOB
+exit north
+  doorname woodendoor
+  to 121536
+  exitflag DOOR
+exit up
+  doorname floorboards
+  to 121513
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|The ceiling in this tunnel consists of the floorboards and support beams for the
+|building above. Tiny flecks of dust waft slowly down from between the boards on
+|to the dirt floor. The walls are rough with marks from picks and shovels. The
+|floor is exceptionally flat.
+|
+contents
+|A giant, strange looking green fungus is here, ready to devour you in seconds.
+|A huge black fungus is here, exuding a foul stench.
+|An ancient fungus smothers the boulders.
+|
+
+room mume:10419218
+id 121545
+name Low Tunnel
+fingerprint b05ddc6f1467
+area the Road to Tharbad
+terrain TUNNEL
+coord 215 -118 0
+mobflag AGGRESSIVE_MOB
+exit south
+  to 121530
+description
+|The roof of the tunnel is low enough to make stooping necessary for most
+|individuals traversing the area. Some areas are narrow while others expand into
+|larger round rooms. It seems most of the tunnel was formed naturally as the
+|walls are mostly smooth rock and dirt. The tunnel ends abruptly with only some
+|small unusual iron tools partially buried at the bottom of the final wall.
+|
+contents
+|A wooden chest stands in the corner.
+|An arcane spirit floats around, making strange magical gestures (glowing).
+|
+
+room mume:1487330
+id 121546
+name Choking Darkness
+fingerprint 676c2b98a8fe
+area the Road to Tharbad
+terrain TUNNEL
+coord 214 -119 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 121530
+description
+|A short tunnel leads to an unusually large room with impenetrable darkness. The
+|gloom intrudes the senses with a heavy weight. It is hard to find the walls of
+|the area as they are indistinguishable from the blackness of the air. A thick
+|smell of damp decay makes breathing difficult.
+|
+contents
+|A shadowy haunt floats here, oblivious to your presence.
+|A spirit floats towards you and howls with an evil laughter.
+|
+
+room mume:3744772
+id 121548
+name Large Farmhouse
+fingerprint e3c30ccecb29
+area the Road to Tharbad
+light DARK
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 225 -90 0
+exit north
+  to 110311
+  exitflag DOOR
+exit south
+  to 121581
+  exitflag DOOR
+exit east
+  to 121575
+exit west
+  to 121626
+description
+|This farmhouse is much larger than most of its kind, and is divided into several
+|rooms. Open doorways lead west and east, while a door of pine that has been
+|stained a pale golden colour stands in the south wall. The floor is made from
+|heavy wooden boards, but much of it is covered in a thick woolen carpet. A
+|fireplace has been set at an angle in the southeast corner.
+|
+contents
+|A large stone fireplace with a roaring fire warms the room.
+|A peaceful farmer is here, whistling merrily.
+|
+
+room mume:3427432
+id 121575
+name Messy Kitchen
+fingerprint ae5f3fe99ccc
+area the Road to Tharbad
+light DARK
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 226 -90 0
+exit west
+  to 121548
+exit down
+  doorname boards
+  to 123190
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|This kitchen is a mess. A wide counter runs almost the full length of the east
+|wall. It is covered in half-prepared food and dirty pots and pans. Shelves and
+|cabinets line half of the south wall and much of the west. They bear a wide
+|variety of items that can be incorporated into meals, but there seems to be no
+|rhyme or reason to how things are arranged. Small windows in every wall but the
+|west allow in a good amount of light and breeze.
+|
+contents
+|A stove stands against one wall here.
+|A large cabinet capable of storing goods is here.
+|In the cabinet, there are a casserole, a sack of flour, a chunk of salt, and a bulb of garlic.
+|The farmer's wife is bustling busily around.
+|A young girl is smiling at life.
+|A peaceful farmer is here, whistling merrily.
+|
+
+room mume:15029078
+id 121581
+name Spacious Bedroom
+fingerprint efeb362698bc
+area the Road to Tharbad
+light DARK
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 225 -91 0
+exit north
+  to 121548
+  exitflag DOOR
+exit west
+  doorname hiddenpanel
+  to 123189
+  doorflag HIDDEN
+  exitflag DOOR
+  exitflag NO_MATCH
+exit up
+  to 121719
+description
+|This bedroom is much larger than those found in most farmhouses. A broad bed
+|skilfully crafted from dark wood sits against the east wall. A narrow table
+|stands opposite it, bearing a comb, razor, and a pair of brushes. A polished
+|sheet of metal is attached to the wall above it to serve as a mirror. An angled
+|wall of bricks fills the northeast corner, no doubt part of a fireplace and
+|providing some heat to this room on chilly winter nights. A polished wooden door
+|leads into the main room, while a narrow staircase leads upward.
+|
+contents
+|A sturdy bed made from solid oak lies here, covered in warm blankets.
+|On the bed, there is a warm blanket.
+|A young girl is smiling at life.
+|
+
+room mume:9663280
+id 121626
+name Farmhands' Quarters
+fingerprint 586fa5cdc77f
+area the Road to Tharbad
+light DARK
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 224 -90 0
+exit east
+  to 121548
+exit west
+  to 110312
+  exitflag DOOR
+exit up
+  to 121703
+description
+|This room is small and unadorned, but very tidy. A door in the west wall leads
+|outside, allowing the farmhands to come and go without disturbing the farmer and
+|his family. An open doorway least east into the main house, while a narrow
+|ladder extends through a hole in the ceiling. A small table and a couple of
+|chairs are almost the only furnishings.
+|
+contents
+|A small oaken table has been set here.
+|On the table, there is a die.
+|
+
+room mume:4805701
+id 121703
+name Small Loft
+fingerprint a7929bea2a21
+area the Road to Tharbad
+light DARK
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 224 -89 0
+exit down
+  to 121626
+description
+|This tight room is squeezed between a plain wooden floor and the sloping sides
+|of the peaked roof overhead. A single window in the western wall stands open,
+|but stout shutters on either side stand ready to close off the room from the
+|weather. Two narrow cots fill most of the available area. A ladder leads down
+|through a hole in the floor to the room below.
+|
+contents
+|A plain pair of pants are on the ground.
+|A chequered shirt lies here.
+|
+
+room mume:4307822
+id 121719
+name Airy Loft
+fingerprint b6c3ac979136
+area the Road to Tharbad
+light DARK
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 226 -91 0
+exit down
+  to 121581
+description
+|This room is large, but its ceiling is low and sloped, coming to within two feet
+|of the floor at the east and west walls. Two large windows stand open in the
+|south wall, allowing in plenty of fresh air, as well as ample light during the
+|day. Two small but comfortable-looking beds are set up near the north wall, with
+|a small box of toys set between them.
+|
+contents
+|A small box has been left here.
+|A young girl is smiling at life.
+|
+
+room mume:10093152
+id 121735
+name Steep Hillside
+fingerprint d4ee52bb4f0a
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain HILLS
+coord 216 -95 0
+exit north
+  to 120272
+exit east
+  to 120270
+description
+|The hills drop off sharply to the west and south, giving an expansive view of
+|the wide valley between the Downs. The ridge continues to the north and east,
+|giving an elevated path through the terrain. A few rocks dot the hills, giving
+|it a pockmarked look among the otherwise green landscape.
+|
+contents
+|A reddish-brown shrub with purplish-pink flowers grows here.
+|Inside the shrub, there are two clusters of purplish-pink flowers.
+|A long-necked bird, with a fairly short spear-like bill stands here.
+|A large elk is standing here, chewing grass and leaves.
+|
+
+room mume:3790139
+id 121751
+name Choked Underbrush
+fingerprint abaa15add33e
+area the Road to Tharbad
+terrain TUNNEL
+coord 212 -93 0
+exit south
+  to 121767
+exit up
+  to 120395
+  exitflag DOOR
+description
+|Thickets of thorns and brambles tangle themselves into a living labyrinth in
+|this underground cavern. The walls and floor are covered in a chaotic tapestry
+|of rotting leaves and various mosses. The decay adds a sickly sweetness to the
+|air, punctuated by the acrid tang of fungi. The leaves underfoot are damp and
+|spongy, muffling any sound of passage. The underground choked underbrush extends
+|to the south.
+|
+contents
+|A large bat is here, hanging in the darkness.
+|A large bat is here, hanging in the darkness.
+|
+
+room mume:3557221
+id 121767
+name Underground Tunnel
+fingerprint 4c8697db2906
+area the Road to Tharbad
+terrain TUNNEL
+coord 212 -94 0
+exit north
+  to 121751
+exit south
+  to 121769
+description
+|In the tunnel, the constant rustling sounds echo from deep within the wall
+|foliage, their sources concealed by the enveloping darkness. Luminous patches of
+|bioluminescent fungus speckle the ground, casting an eerie, ghostly glow upon
+|their surroundings. Small sinkholes, long since abandoned by the burrowing
+|creatures who created them, lurk beneath the surface, waiting to swallow the
+|foot of the unwary. There are openings in the bushes towards the north and the
+|south.
+|
+contents
+|A huge bat is here, emitting piercing squeaks.
+|A huge bat is here, emitting piercing squeaks.
+|A large bat is here, hanging in the darkness.
+|
+
+room mume:10494553
+id 121769
+name Deep Muddy Cavern
+fingerprint 345cf98f59c1
+area the Road to Tharbad
+terrain CAVERN
+coord 212 -95 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 121767
+description
+|The walls and ceiling of the tunnel are composed of pitch-black soil. Puddles of
+|stagnant water lie pooled upon the muddy floor which provides sustenance to the
+|malicious poison ivy that creeps and twines its way through the underbrush, its
+|sinister tendrils reaching out. As the cavern continues northward, the way
+|becomes choked with loose rocks and forest debris, remnants of the ancient
+|forest that once stood here.
+|
+contents
+|A huge, venomous spider is here.
+|A huge, venomous spider is here.
+|A huge, venomous tarantula extends her legs to you.
+|
+
+room mume:14923419
+id 121787
+name Within a Massive Hornet Nest
+fingerprint 25b32922b0c6
+area the Road to Tharbad
+terrain INDOORS
+coord 207 -100 0
+exit down
+  to 120492
+  exitflag CLIMB
+description
+|Walls of dried, papery wood pulp and mud surround a large central chamber. They
+|are covered with millions of hexagon shaped cells where eggs are lain. It is
+|difficult to find solid footing on the sloped, spongy floor. There is a loud
+|buzzing coming from all directions. In one corner, the pulp and mud seems to
+|form a faint outline of a body.
+|
+contents
+|A swarm of hornets is coming out of its nest.
+|A swarm of hornets is coming out of its nest.
+|A swarm of hornets is coming out of its nest.
+|A swarm of hornets is coming out of its nest.
+|A swarm of hornets is coming out of its nest.
+|A swarm of hornets is coming out of its nest.
+|A swarm of hornets is coming out of its nest.
+|A swarm of hornets is coming out of its nest.
+|A swarm of hornets is coming out of its nest.
+|
+
+room mume:11632824
+id 121803
+name Smelly Cave
+fingerprint f6cbba97110c
+area the Road to Tharbad
+ridable NOT_RIDABLE
+terrain CAVERN
+coord 219 -114 0
+mobflag AGGRESSIVE_MOB
+exit up
+  doorname log
+  to 120813
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|The curving walls of this cave resemble a large egg. The air is damp although no
+|water source can be seen. Some water droplets slowly drip down exposed rocks in
+|the sides of the cave. Old bones with teeth and claw marks blend with the
+|decaying corpses of small animals.
+|
+contents
+|A brown bear is sleeping here.
+|A brown bear is sleeping here.
+|
+
+room mume:1936867
+id 121819
+name Corner of a Huge Cavern
+fingerprint 1c237a870255
+area the Road to Tharbad
+terrain CAVERN
+coord 214 -123 0
+exit south
+  to 121909
+exit east
+  to 121835
+exit up
+  doorname boulder
+  to 120980
+  doorflag HIDDEN
+  doorflag DELAYED
+  exitflag DOOR
+description
+|The northwestern corner of the huge cavern ends with a narrow crevice, almost
+|hidden behind a large round boulder standing neatly on the floor. To the
+|southeast, large stalagmites jut out from the uneven cavern floor, concealing
+|the rest of the cavern.
+|
+contents
+|A huge black fungus is here, exuding a foul stench.
+|A giant, strange looking green fungus is here, ready to devour you in seconds.
+|
+
+room mume:7527580
+id 121835
+name Damp Limestone Pillar
+fingerprint f9cb1f3a6e0c
+area the Road to Tharbad
+terrain CAVERN
+coord 215 -123 0
+exit south
+  to 121849
+exit east
+  to 121837
+exit west
+  to 121819
+description
+|A particularly large pillar of stone stands here, seemingly holding up the whole
+|cavern, surrounded by smaller stalagmites and stalactites on either side. Tiny
+|streams of water make their way around the rock formations, forming small
+|puddles on the ground.
+|
+contents
+|A white centipede is here.
+|
+
+room mume:6345922
+id 121837
+name Puddle among the Stalagmites
+fingerprint 6eb527a95d6a
+area the Road to Tharbad
+terrain CAVERN
+coord 216 -123 0
+exit south
+  to 121841
+exit west
+  to 121835
+description
+|Nestled between a pair of huge stalagmites, a shallow puddle of clear water
+|covers the floor here, fed by a number of tiny streams of water dripping down
+|along the walls and rock formations. The cavern ceiling is too high to be seen,
+|with only a few sharp ends of stalactites hinting at its position.
+|
+
+room mume:11678918
+id 121841
+name Broken Stalagmite
+fingerprint 1eb6e277f7d3
+area the Road to Tharbad
+terrain CAVERN
+coord 216 -124 0
+exit north
+  to 121837
+exit west
+  to 121849
+description
+|The end of a large stalagmite seems to have been completely severed from its
+|trunk, lying sideways within a shallow puddle on the ground. The cavern seems to
+|lead into a narrower section to the southwest and the ground hints at a slight
+|upward slope in that direction.
+|
+contents
+|A thick, broken stalagmite rises up from the floor.
+|
+
+room mume:5993625
+id 121849
+name Forest of Stalagmites
+fingerprint fd0cbfae06b7
+area the Road to Tharbad
+terrain CAVERN
+coord 215 -124 0
+exit north
+  to 121835
+exit south
+  to 121866
+exit east
+  to 121841
+exit west
+  to 121909
+description
+|Rock formations of various sizes fill this part of the cavern, with huge
+|stalagmites being especially dominant like some sort of an underground rocky
+|forest of sorts. A quite smooth walkway seems to be worn into the ground,
+|leading towards the northwestern corner of the cavern. A narrow tunnel branches
+|off from the cavern to the south.
+|
+
+room mume:12859486
+id 121866
+name Dark Limestone Tunnel
+fingerprint b3f655f4fe77
+area the Road to Tharbad
+terrain TUNNEL
+coord 215 -125 0
+exit north
+  to 121849
+exit down
+  doorname staircase
+  to 121961
+  exitflag DOOR
+description
+|A huge set of stone stairs has been carved into the soft limestone in the
+|southern end of the cavern, leading down toward an opening in the cavern's
+|floor. To the north, the cavern grows a lot wider and higher, with huge
+|stalagmites and stalactites forming a semblance of an enormous maw.
+|
+
+room mume:1264437
+id 121909
+name Huge Limestone Cavern
+fingerprint b51728ab100d
+area the Road to Tharbad
+terrain CAVERN
+coord 214 -124 0
+exit north
+  to 121819
+exit east
+  to 121849
+description
+|A somewhat even pathway meanders between huge stalagmites extending out from the
+|otherwise uneven ground here. The cavern ceiling is quite high above, with only
+|the pointy ends of some huge stalactites peering out from the darkness.
+|
+
+room mume:2028597
+id 121961
+name Dark Cave
+fingerprint ba4ea6ff6431
+area the Road to Tharbad
+terrain CAVERN
+coord 215 -126 0
+exit south
+  to 121977
+exit up
+  doorname stoneslab
+  to 121866
+  exitflag DOOR
+description
+|The cavern walls are quite smooth and damp, with tiny streams of water running
+|along the ground, leaving behind deep crevices and grooves. To the north, the
+|ground seems to slope upward slightly until ending abruptly at a large stone
+|slab blocking further passage. A wide crack to the south opens up into a narrow
+|canyon.
+|
+contents
+|A patch of moss grows here on a wet, flat stone.
+|
+
+room mume:2561176
+id 121977
+name At the Entrance of a Cave
+fingerprint 44f3079208c9
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 215 -127 0
+exit north
+  to 121961
+exit south
+  to 121979
+description
+|The walls of the canyon are pretty close to each other now, with only about six
+|feet separating the two. To the north, the walls meet completely at a narrow
+|crevice, leading into a dark limestone cavern. To the south, there seems to be a
+|small camping spot below an outcropping in the eastern wall.
+|
+
+room mume:14884171
+id 121979
+name At the Bottom of the Canyon
+fingerprint 63c655098ad2
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 215 -128 0
+mobflag ELITE_MOB
+exit north
+  to 121977
+exit south
+  to 121983
+description
+|A few worn wooden blocks are placed around the remains of a campfire next to the
+|eastern wall of the canyon, right below a small outcropping that provides some
+|cover from above. A few weather-worn sleeping bags are placed next to the
+|campfire. To the north, the canyon seems to grow a bit narrower.
+|
+contents
+|A worn sleeping bag is here.
+|A beer bottle has been left here.
+|A ruffian is sneaking around here, looking for some mischief to do.
+|A ruffian is sneaking around here, looking for some mischief to do.
+|
+
+room mume:2713166
+id 121983
+name In a Narrow Canyon
+fingerprint aa814def4129
+area the Road to Tharbad
+sundeath SUNDEATH
+terrain BRUSH
+coord 215 -129 0
+exit north
+  to 121979
+exit south
+  to 122007
+description
+|The flat floor of the canyon is riddled with puddles of water. The walls are
+|steep and quite smooth, with tiny streams of water dripping down along cracks
+|and crevices in the surface. A huge pile of worn ropes sits in a mess along the
+|western wall, next to a harness and some empty crates.
+|
+contents
+|A sturdy crate made of nailed wooden planks sits on the floor.
+|

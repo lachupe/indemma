@@ -269,18 +269,32 @@ def gem_keys(world, edges):
     2026-11-30)."""
     from bake import coarse_bodies as cb
     out = set()
-    for cells, members in world.get("gem_sides") or ():
-        out |= {e["key"] for e in edges if e.get("a") in members or e.get("b") in members}
+    gems = world.get("gem_sides") or ()
+    if not gems:
+        return out
+    by_room, lines = {}, []
+    for e in edges:
+        for k in ("a", "b"):
+            if e.get(k):
+                by_room.setdefault(e.get(k), []).append(e)
+        room = world["rooms"].get(e.get("a"))
+        if room is None or e.get("dir_a") not in cb.SIDES:
+            continue
+        p, q = cb.corners_of(room, e["dir_a"])
+        lines.append((e, p[0] * CELL - CELL / 2, p[1] * CELL - CELL / 2, q[0] * CELL - CELL / 2, q[1] * CELL - CELL / 2))
+    for cells, members in gems:
+        out |= {e["key"] for r in members for e in by_room.get(r, ())}
         if not cells:
             continue
-        for e in edges:
-            room = world["rooms"].get(e.get("a"))
-            if room is None or e.get("dir_a") not in cb.SIDES:
+        reach = GEM_MARGIN + CELL
+        x0, x1 = min(c[0] for c in cells) * CELL - reach, max(c[0] for c in cells) * CELL + reach
+        y0, y1 = min(c[1] for c in cells) * CELL - reach, max(c[1] for c in cells) * CELL + reach
+        for e, px, py, qx, qy in lines:
+            if max(px, qx) < x0 or min(px, qx) > x1 or max(py, qy) < y0 or min(py, qy) > y1:
                 continue
             if any((e.get("kit_" + k) or {}).get("built") for k in ("a", "b") if e.get(k) and e.get(k) not in members):
                 continue
-            p, q = cb.corners_of(room, e["dir_a"])
-            if along_dist(cells, p[0] * CELL - CELL / 2, p[1] * CELL - CELL / 2, q[0] * CELL - CELL / 2, q[1] * CELL - CELL / 2, GEM_MARGIN) <= GEM_MARGIN:
+            if along_dist(cells, px, py, qx, qy, GEM_MARGIN) <= GEM_MARGIN:
                 out.add(e["key"])
     return out
 
@@ -300,6 +314,8 @@ def along_dist(cells, px, py, qx, qy, margin=MARGIN):
     that meets the city only at a corner, or runs away from it, is inf."""
     best = math.inf
     eps = 1e-6
+    if isinstance(cells, (set, frozenset)) and len(cells) > 16:      # only the cells within reach can be along it: those, not every footprint cell
+        cells = cells_within(cells, px, py, qx, qy, margin)
     for cx, cy in cells:
         x0, x1, y0, y1 = cx * CELL - CELL / 2, cx * CELL + CELL / 2, cy * CELL - CELL / 2, cy * CELL + CELL / 2
         if abs(py - qy) < eps:          # an east-west side: along the square's south or north side
@@ -309,6 +325,17 @@ def along_dist(cells, px, py, qx, qy, margin=MARGIN):
             if min(py, qy) < y1 - eps and max(py, qy) > y0 + eps:
                 best = min(best, abs(px - x0), abs(px - x1))
     return best if best <= margin else math.inf
+
+
+def cells_within(cells, px, py, qx, qy, margin):
+    """The cells of `cells` whose square (CELL wide about the cell's number times CELL) comes within `margin` of the box of side (p, q): the
+    only ones along_dist() can find along it, so the same answer as all of them."""
+    reach = margin + CELL
+    i0, i1 = int(math.floor((min(px, qx) - reach) / CELL)), int(math.ceil((max(px, qx) + reach) / CELL))
+    j0, j1 = int(math.floor((min(py, qy) - reach) / CELL)), int(math.ceil((max(py, qy) + reach) / CELL))
+    if (i1 - i0 + 1) * (j1 - j0 + 1) > len(cells):
+        return cells
+    return [(i, j) for i in range(i0, i1 + 1) for j in range(j0, j1 + 1) if (i, j) in cells]
 
 
 def near_keys(world, edges, margin=MARGIN):

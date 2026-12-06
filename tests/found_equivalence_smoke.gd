@@ -275,11 +275,6 @@ static func loaded(map_path: String, layers: Array[String], use_found: bool, pre
 	options.prepare_vertical = prepare
 	return LayoutPipeline.load(map_path, layers, options)
 
-## lay() for each of `calls` ([layers, use_found, prepare, live]) at once, each loaded on a worker thread and then
-## committed here in their order; null for one that failed. Through Workers.start() under one key (FIX.855): the key's
-## first load runs alone and the others start once it has finished, so that no two threads run the load's code for the
-## first time at once (godot#124010: two first parses side by side crashed this test with signal 11 in
-## MapCatalogue.read_nodes() now and then); the later calls of this test then run side by side, warm.
 const LOAD_KEY: String = "found_equivalence_smoke load"
 
 func lay_beside(calls: Array, map_path: String) -> Array:

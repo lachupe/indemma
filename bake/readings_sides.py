@@ -692,10 +692,9 @@ def layer(rooms, report):
 
 
 def build(map_path, readings_path=rr.READINGS):
-    """The layer's rooms and the report for the map, from the shipped inputs: the stored readings, every shipped overlay
-    but this generated layer itself (the hand sides), the waterfronts and the baked land (`world_dir`'s height.bin, default
-    data/world). The land moves with every bake: the bake's side-kinds stage builds it on its own land (side_kinds.stage()), and the
-    shipped layer is built again after a release bake (tests/test_readings_sides.py checks it is what this builds)."""
+    """The layer's rooms and the report for the map, from clean inputs alone: the stored readings, every shipped overlay but this
+    layer (the hand sides), the waterfronts and the found layer's skies; no baked land. Every layout reads the layer, so it is built
+    before the bake (bake/release.sh step 1, or by hand on a branch) and tests/test_readings_sides.py holds it fresh."""
     mm = room_sky.stamp(rd.load_drawn(map_path))
     keys, _ = rr.by_key(mm)
     readings = rr.stored_readings([readings_path])

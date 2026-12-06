@@ -208,9 +208,9 @@ func candidates(group: int, text: String) -> Array[Array]:
 	return found
 
 ## Every body the game draws a figure with, read from its own tables each time the list is shown, so it is never behind
-## them: the kinds' pools and the townsfolk (CreatureCatalogue), the named mobs' models (the game's NotableMobs table)
-## and the player bodies (data/races.json). Each body once, labelled by its file and up to three of its uses, and stood
-## up drawn with that very model, at the height of its first use.
+## them: the kinds' pools and the townsfolk (CreatureCatalogue), the named mobs' looks (the game's NotableMobs
+## look_of()), the models made for mobs (MadeFor) and the player bodies (data/races.json). Each body once, labelled by
+## its file and up to three of its uses, and stood up drawn with that very model, at the height of its first use.
 func game_bodies() -> Array[Array]:
 	var uses: Dictionary[String, Array] = {}
 	var heights: Dictionary[String, float] = {}
@@ -230,11 +230,13 @@ func game_bodies() -> Array[Array]:
 				note_use(uses, heights, path, "kind " + key + " stand-in", TypedRead.num(stand, "height", TypedRead.num(entry, "height")))
 	for path: String in catalogue.fallback_models:
 		note_use(uses, heights, path, "townsfolk", TypedRead.num(catalogue.neutral, "height"))
-	var table: Dictionary = notable_table()
-	for key: String in table:
-		var entry: Dictionary = table[key]
-		for path: Variant in entry.get("models", []):
-			note_use(uses, heights, str(path), "named " + key, TypedRead.num(entry, "height"))
+	var notables: NotableMobsScript = notable_feature()
+	if notables != null:
+		for key: String in notables.notables:
+			var look: Dictionary = notables.look_of(key)
+			note_use(uses, heights, str(look.get("model", "")), "named " + key, TypedRead.num(look, "height"))
+	for key: String in app.mob_db.made_for.by_mob:
+		note_use(uses, heights, str(app.mob_db.made_for.by_mob[key]), "made for " + key, 0.0)
 	var races: Variant = JsonFile.read(RACES)
 	if races is Dictionary:
 		var race_table: Dictionary = races
@@ -289,12 +291,17 @@ func specials() -> Array[Array]:
 		found.append([title, title, "", look])
 	return found
 
-## The game's own notable table, from its NotableMobs feature.
-func notable_table() -> Dictionary:
+## The game's own NotableMobs feature, or null.
+func notable_feature() -> NotableMobsScript:
 	for feature: Node in app.features:
 		if feature.get_script() == NotableMobsScript and feature != proposals:
-			return feature.get("notables")
-	return {}
+			return feature
+	return null
+
+## The game's own notable table, from its NotableMobs feature.
+func notable_table() -> Dictionary:
+	var feature: NotableMobsScript = notable_feature()
+	return feature.notables if feature != null else {}
 
 func social_table() -> Array:
 	if _socials.is_empty():

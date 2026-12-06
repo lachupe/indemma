@@ -94,6 +94,7 @@ func seed_floors(name: String, records: Dictionary) -> String:
 	var file := FileAccess.open(folder.path_join(RoomFloors.FILE), FileAccess.WRITE)
 	file.store_string(JSON.stringify({"rooms": records}))
 	file.close()
+	write_twin(folder.path_join(RoomFloors.FILE))
 	var before: String = OS.get_environment(BakeFolder.WORLD_FINE_ENV)
 	OS.set_environment(BakeFolder.WORLD_FINE_ENV, folder)
 	return before

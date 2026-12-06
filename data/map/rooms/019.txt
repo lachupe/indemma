@@ -1,0 +1,483 @@
+room mume:4399225
+id 19003
+name A Break in the Great Hedge
+fingerprint a9316bfea5dd
+area the Old East Road
+ridable RIDABLE
+sundeath SUNDEATH
+terrain FIELD
+coord 265 -78 0
+exit north
+  to 5032
+exit south
+  to 5054
+exit east
+  to 5057
+exit down
+  doorname hole
+  to 5102
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|A sudden opening in the great hedge allows one to pass through the dense
+|vegetation. Some humanoid tracks, among others, leading north and south are easy
+|to spot in the grass in between the high bushes. A few miles to the south a
+|castle rises above the landscape.
+|
+contents
+|A large flat rock lies here, its surface etched with markings.
+|
+
+room mume:12341401
+id 19023
+name Cellar of the Fallen Inn
+fingerprint fb7e6b98c4a5
+area Weathertop
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 246 -60 0
+mobflag AGGRESSIVE_MOB
+exit north
+  doorname curtain
+  to 19024
+  doorflag HIDDEN
+  exitflag DOOR
+exit up
+  to 4725
+  exitflag DOOR
+description
+|Upon descending the rotting steps to the cellar, clouds of putrid air fill your
+|nostrils. Smells of both decay and mustiness are here, all making your fight
+|against vomiting difficult to say the least. As you entered, many of the new
+|inhabitants of the Fallen Inn were stirred from their normal business. High
+|pitched squeaks and the shuffling of small feet fill the room, adding to your
+|disgust.
+|
+contents
+|A giant rat patters against you, squeaking maliciously.
+|A giant rat patters against you, squeaking maliciously.
+|A giant rat patters against you, squeaking maliciously.
+|A bear is here, covered with coarse black fur.
+|
+
+room mume:10690541
+id 19024
+name Back of the Cellar
+fingerprint b89ae91b859b
+area Weathertop
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 246 -59 0
+loadflag TREASURE
+mobflag AGGRESSIVE_MOB
+exit south
+  doorname curtain
+  to 19023
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|Spiders and dust shroud just about everything in this dimly lit room. In the
+|centre is a small round wooden table, with hard chairs arranged around it.
+|Various footprints in the thick dust suggest that this may be a meeting room.
+|
+contents
+|Several silver coins lie scattered about here.
+|Several silver coins lie scattered about here.
+|Several silver coins lie scattered about here.
+|Several silver coins lie scattered about here.
+|An experienced smuggler is here, conspiring with his cohorts.
+|An experienced smuggler is here, conspiring with his cohorts.
+|An experienced smuggler is here, conspiring with his cohorts.
+|A smuggler is here, angry at having been seen.
+|
+
+room mume:2842892
+id 19029
+name Inside a Large Water Cave
+fingerprint 62fc87ddd548
+area the Midgewaters
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 246 -54 0
+mobflag AGGRESSIVE_MOB
+exit north
+  doorname hole
+  to 101296
+  doorflag HIDDEN
+  exitflag DOOR
+exit down
+  to 4745
+description
+|It is rather dark and damp inside this cave. You can see some stirring in the
+|back of the cave. You can feel the presence of something else inside the cave
+|along with you, but with all the signs of snake presence around, most likely it
+|is no more than another snake. There are some rocks towards the side that appear
+|to move slightly as if something live was hiding between them.
+|
+contents
+|A water moccasin slithers out of sight just below the surface of the water.
+|
+
+room mume:14378775
+id 19452
+name A Deserted Smial
+fingerprint eb3d525d18b2
+area the Shire
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 158 -55 0
+exit east
+  to 2457
+  exitflag DOOR
+description
+|This smial doesn't look very sturdy. The walls need painting, the floor needs a
+|deep cleaning, and the roof is in disrepair. It appears that the room will not
+|offer much protection if a storm comes. The dust and cobwebs lead you to believe
+|the place has been abandoned.
+|
+
+room mume:6072286
+id 19479
+name Low Shrubs
+fingerprint 25425f42c805
+area the Shire
+terrain FIELD
+coord 154 -76 0
+exit north
+  to 2397
+exit south
+  to 2392
+exit east
+  to 18061
+exit west
+  to 2395
+description
+|Due to excessive moisture from the nearby bog, only a few larger bushes have
+|been able to hold their root in the wet soil long enough to gain size. The
+|taller they grow, the higher becomes the risk of a strong autumn wind simply
+|pulling them up from the loose ground.
+|
+contents
+|A swarm of mosquitoes is here, humming around you.
+|
+
+room mume:13951347
+id 19486
+name Inside a Smial
+fingerprint 65642aa3624c
+area the Shire
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 158 -69 0
+loadflag WEAPON
+exit up
+  to 18121
+  exitflag DOOR
+description
+|It is obvious that this smial was built with children and their play in mind.
+|Plenty of open space has been left in the centre of the round main hall and
+|everything that might be dangerous to little ones has probably been put safely
+|away in the closets and cabinets that line the walls. A few steps of stairs lead
+|outside.
+|
+contents
+|A large stone fireplace with a roaring fire warms the room.
+|A large cabinet capable of storing goods is here.
+|A smiling hobbit child is playing around here.
+|A smiling hobbit child is playing around here.
+|A busy hobbit female is here worrying about the home labours.
+|
+
+room mume:4321308
+id 19798
+name The Southern Hill
+fingerprint 684db4278f8e
+area the Shire
+terrain HILLS
+coord 183 -71 0
+exit north
+  to 2771
+description
+|You have come to the southern end of the Hills of Scary. Here, the terrain seems
+|rockier, and there is a noticeable thinning of the grass which covers the
+|ground. In some places there are only occasional spots of grass between larger
+|patches of bare soil. Looking down the steep western slope, you see what appears
+|to be a quarry, but there is no way down. On your east and south are sheer drops
+|down to a flat stretch of grass.
+|
+contents
+|A waist-high evergreen shrub grows here, with thick, reaching branches.
+|On the shrub, there are two piles of grey-green leaves.
+|A rabbit is here eyeing your presence warily.
+|
+
+room mume:16279962
+id 19814
+name A Dim Hallway
+fingerprint af3f2f5effd5
+area the Road to Grey Havens
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 118 -82 0
+exit east
+  to 19815
+exit west
+  to 19816
+exit up
+  to 2109
+  exitflag DOOR
+description
+|This hallway is dimly lit by a few torches mounted along the walls. Below your
+|feet an ornamental carpet rests atop a floor of thick, hardened rock. A strange
+|bubbling sound seems to come from below. To the west lies a passage of polished
+|marble leading to a well-lit gallery, while to your east a hallway leads towards
+|the sleeping quarters.
+|
+
+room mume:1982542
+id 19815
+name The Sleeping Quarters
+fingerprint 295ad702de27
+area the Road to Grey Havens
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 119 -82 0
+exit west
+  to 19814
+description
+|These quarters have been built to provide a relaxing environment for the warrior
+|Ganon to rest. There is a large bed in the centre of the room, draped with soft
+|blankets and pillows of various sizes and colours. An ivory bookcase lined with
+|many old novels sits alongside the bed. A few torches have been installed over
+|the entryway to provide soft lighting at night. By day, a large glass skylight
+|lets the sun into the room.
+|
+contents
+|A sturdy bed made from solid oak lies here, covered in warm blankets.
+|A humble man stands here, ready to help you with your things.
+|
+
+room mume:15090526
+id 19816
+name The Entertainment Gallery
+fingerprint 0bc8fdde7b3b
+area the Road to Grey Havens
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 117 -82 0
+exit east
+  to 19814
+description
+|Large torches mounted in metal holders and a roaring fireplace in the centre
+|light the chamber brightly. Paintings line the north and south walls, flanking a
+|great mural along the west side of the room. Skilled artists have drawn these
+|paintings, each of which portrays an epic battle. From time to time, stories of
+|these battles are told here. Around the room various chairs and tables are
+|arranged, some of them containing an old book or a table game of some kind.
+|
+contents
+|A large bookshelf sits against the wall.
+|
+
+room mume:12656293
+id 19817
+name The Treehouse Hallway
+fingerprint 20e8f711196d
+area the Road to Grey Havens
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 125 -81 0
+exit north
+  to 19818
+exit west
+  to 19819
+exit down
+  to 2109
+  exitflag DOOR
+description
+|In this room, the tree's bark runs from bottom to top. Small baskets of flowers
+|and plants hang from the branches which spread through the ceiling of this large
+|natural hallway. Seats made of wood, with pillows made of leaves are placed at
+|each corner of the room, serving as resting spots for the folk that pass by
+|here.
+|
+contents
+|A doorkeep stands here ready to obey his master's wishes.
+|
+
+room mume:7201019
+id 19818
+name The Training Yard
+fingerprint 7f620dba8719
+area the Road to Grey Havens
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 125 -80 0
+exit south
+  to 19817
+description
+|A rack of weapons stands tall on the Eastern side of this room. From time to
+|time, swords, axes, spears, daggers, and myriad other types of weapons are
+|stored here. On the Western side of the room, leather, metal, and various
+|assortments of personal protection are hung against the wall. Use of this
+|equipment is reserved for the frequent practice and training battles which occur
+|here.
+|
+
+room mume:4614520
+id 19819
+name Gaulgon's Headquarters
+fingerprint 07c65010e2a8
+area the Road to Grey Havens
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 124 -81 0
+exit east
+  to 19817
+description
+|Cracked walls, shaded windows and an old and noisy door compose this room. This
+|seems to be the bedroom of a great dwarven warrior, weapons hanging on the
+|walls, shields and pieces of armour over the chair. On the walls there are some
+|pictures of the fallen people of Arda. In the most comfortable corner there is a
+|sturdy bed where great dreams about glory and victory are made every night. By
+|its side, there is a little table full of beard-combs, mauve petals and wooden
+|pipes.
+|
+contents
+|A sturdy bed made from solid oak lies here, covered in warm blankets.
+|The Housekeeper looks fed up with her job. She scowls at you unhappily.
+|
+
+room mume:6259284
+id 19820
+name Underneath a Hatch
+fingerprint 44c99888f593
+area the Road to Grey Havens
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 128 -86 0
+exit up
+  to 2127
+  exitflag DOOR
+exit down
+  to 19821
+description
+|This is apparenly the underside of a great hill. The room is lit up a bit by
+|some light that has filtered through the sides of the hatch above. The
+|surrounding walls are made of damp brown dirt and the quarters are quite cramped
+|with not much room for movement. Looking down its possible to see the dark
+|depths of the hill.
+|
+
+room mume:16773595
+id 19821
+name A Long Passage Down
+fingerprint 24d382f441b0
+area the Road to Grey Havens
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 129 -86 0
+exit up
+  to 19820
+exit down
+  to 19822
+description
+|This is a long, dark, narrow tunnel leading even further down into the hill. The
+|walls are made of the same dirt as was seen underneath the hatch now far above.
+|Other than a few parts of the wall still lit up by the light coming from above,
+|the surroundings are difficult to see. However, further down there is a sense of
+|life coming from the chamber below, though from this vantage point it is still
+|shrouded in darkness.
+|
+
+room mume:15889012
+id 19822
+name Nagoroth's Mighty Vault
+fingerprint 280bb4096b08
+area the Road to Grey Havens
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 130 -86 0
+exit up
+  to 19821
+description
+|After travelling down from the damp tight tunnel above, there is finally enough
+|room for a full-grown person to stretch out their limbs. Looking back up through
+|the black tunnel, all that can be seen now is what looks like a tiny hatch far
+|above with light creeping through the sides. This is apparently very core of the
+|bottom of a great hill. The room is lit by a set of dim magical lights floating
+|around the room. From afar, the lights look like small faeries, but they seem to
+|avoid closer examination by floating away if anything draws near. The walls are
+|made of a silver metal accented with engravings of great armour and weapons
+|carved into the sides. This chamber clearly is the home of a great dwarf, who
+|might not appreciate the intrusion.
+|
+contents
+|A humble man stands here, ready to help you with your things.
+|
+
+room mm:19823
+id 19823
+name Glimli's Private Room
+fingerprint 840e4e0ba537
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 129 -93 0
+exit up
+  to 17873
+description
+|This bedchamber is most inviting after a long adventure. There is a big bed,
+|which looks quite comfortable. There are pegs and shelves about the room to
+|store weapons and equipment.
+|
+contents
+|A humble man stands here, ready to help you with your things.
+|
+
+room mm:19847
+id 19847
+name Hillside by the Brandywine
+fingerprint ee3c949c12bf
+ridable NOT_RIDABLE
+terrain HILLS
+coord 191 -71 0
+exit south
+  to 108367
+  exitflag DOOR
+description
+|Ah, The lovely Brandywine! As you step out of the door you are standing on the
+|top of a hill. The end of the hill drops sharply into the banks of the river.
+|Standing here you feel relaxed. Watching the babbling Brandywine flow smoothly
+|down the track, several fisherhobbits are making their way up and down the river
+|hoping to catch some fish. Looking around the place, you realise that this must
+|be Torque's place of relaxation. There are a few scattered tables and chairs,
+|but for the most part, it is a tidy place. Along the edge of the hill, you see a
+|couple of fishing rods, perhaps put there by Torque after catching his dinner.
+|By the doorway, you see a small counter with an attendant lazily standing behind
+|it. Above the doorway behind you, there is a huge fish, mounted to the wood
+|behind it.
+|

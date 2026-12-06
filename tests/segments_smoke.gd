@@ -1,6 +1,8 @@
 # tier: parked
 extends "res://tests/test_support.gd"
 
+const SeedMaps = preload("res://tests/seed_maps.gd")
+
 # Walls, openings and boundaries per segment (docs/current/room-rendering.md, "What bounds a side"): a side of a
 # room's rectangle is cut by the stretches the rooms beside it share, and each segment is a wall against
 # them, an opening where a way joins it to one of them, or a boundary where nobody stands.
@@ -172,12 +174,10 @@ func made_up(big: String, plain: String, joined: String) -> void:
 func miniature_edges() -> void:
 	var xml_path: String = "user://segments-nook-%d.xml" % OS.get_process_id()
 	var overlay_path: String = "user://segments-nook-%d.json" % OS.get_process_id()
-	var file := FileAccess.open(xml_path, FileAccess.WRITE)
-	file.store_string(LocalSpaces.side_ways_map())
-	file.close()
+	SeedMaps.write(xml_path, LocalSpaces.side_ways_map())
 	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(LocalSpaces.side_ways_spaces())) == OK, "The nook's overlay is written")
 	var map := MapCatalogue.new()
-	check(map.load_xml(xml_path), map.error)
+	check(map.load_map(xml_path), map.error)
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, OverlayIO.stack(overlay_path), map), "The nook's overlay loads: " + overlay.error)
 	var layout: MapLayout = map.layout
@@ -234,7 +234,7 @@ func miniature_edges() -> void:
 	for view: MapRoomView in views.values():
 		view.free()
 	window.free()
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(xml_path))
+	SeedMaps.remove(xml_path)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(overlay_path))
 
 ## On the real map: every piece of every side built in pieces lies in its side, end to end, and an opening lies
