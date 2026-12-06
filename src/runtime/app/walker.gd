@@ -783,7 +783,8 @@ static func cell_offset(cell: Vector2i, side: int, crossing: PathRecord.Crossing
 	return clampf(along * Grid.SIZE, -reach, reach)
 
 static func path_width() -> float:
-	return float(WayShape.TRAIL["width"])
+	var width: float = WayShape.TRAIL["width"]
+	return width
 
 func cell_middle(cell: Vector2i, storey: int) -> Vector3:
 	var origin: Vector3i = ports.map.window().origin

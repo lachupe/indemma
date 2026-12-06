@@ -1206,6 +1206,59 @@
    "state": "settled"
   },
   {
+   "id": "way.shape_table",
+   "sees": "how big each kind of way up or down is and where its opening, lid, stand, mouth and walk lie in it, with the ways' shared numbers (the deck's width, the opening's margin, the walls' depths, the exits' default places): one table of numbers the game's WayShape and the Python way rules both read; no script holds a number of it, and nothing reads WayShape's numbers while a script loads (a static initializer would read them before the table is in)",
+   "stage": "shared data",
+   "owner": "data/props/way_shapes.json",
+   "record": "",
+   "readers": [
+    "src/shared/map/way_shape.gd:_static_init",
+    "bake/ways/shape.py:read"
+   ],
+   "mirrors": [
+    {
+     "file": "bake/ways/shape.py",
+     "of": "src/shared/map/way_shape.gd",
+     "parity": "tests/way_shape_parity_smoke.gd"
+    }
+   ],
+   "forbid": [
+    {
+     "pattern": "^\\s*(const\\s+|static\\s+var\\s+|var\\s+)?(WALL_KIT|WALL_NATURAL|WALL_CANOPY|WALL_OPEN|SEAM_AT|SEAM_HALF|SEAM_DEPTH|EMERGE_CLIMB|EMERGE_WALK|LONGEST_STEP|TOP_GAP|OPENING_MARGIN|WAY_STEP|WAY_MOST|DECK_WIDTH|HOLE_RIM|WINDING_STEPS|LADDER_LEAN|MODEL_WIDEST|STAIR_MOST|PATH_GRADE|LEDGE_INTO|LEAST_REACH|FLAT_CLIMB|WINDING_RADIUS|WALK_DOWN_START|DECK_HALF|BRIDGE_HALF|ABUT_HALF|ABUTMENT_HALF)\\s*(:\\s*\\w+\\s*)?:?=\\s*-?[\\d.]",
+     "allow": [],
+     "known": [
+      "bake/planes_faces.py",
+      "bake/surface_recipe.py",
+      "tools/two_surfaces_census.py"
+     ],
+     "removed_by": "the ways step's switch to Python (WAYS-PYTHON): half the deck's width read from bake/ways/shape.py, once the coordinator says the land stages may take the table as an input"
+    },
+    {
+     "pattern": "(?<![\\w.\\[-])(?!(?:0|1|2)(?:\\.0)?\\b|0\\.5\\b)\\d+(?:\\.\\d+)?\\b",
+     "paths": [
+      "src/shared/map/way_shape.gd",
+      "bake/ways/shape.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "WAYS-PYTHON S2a (a number of a shape is a row of the table, never a literal in its readers)"
+    },
+    {
+     "pattern": "^\\s*static\\s+var\\b[^=\\n]*=.*\\bWayShape\\.[A-Z]",
+     "allow": [],
+     "known": [],
+     "removed_by": "WAYS-PYTHON S2a (a number built on WayShape's is a function, asked when used)"
+    }
+   ],
+   "guards": [
+    "tests/test_way_shapes.py",
+    "tests/way_shape_parity_smoke.gd"
+   ],
+   "drawn_check": "tests/way_openings_smoke.gd (a way's opening is cut and its lid drawn where the table's rows put them, through WayShape.hole() and hatch())",
+   "ticket": "WAYS-PYTHON S2a (the ways step in Python: the coordinator's answer 2, 2026-12-06)",
+   "state": "settled"
+  },
+  {
    "id": "way.side",
    "sees": "a way through a side: its window, leaf and state",
    "stage": "4 bake Godot steps",

@@ -334,10 +334,10 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 	var drawn: Rect2 = rect
 	if not ruin:
 		if direction == "down":
-			drawn = drawn.merge(RoomSpots.hole_rect(anchor).grow(WayShape.OPENING_MARGIN + WayMouth.REACH))
+			drawn = drawn.merge(RoomSpots.hole_rect(anchor).grow(WayShape.OPENING_MARGIN + WayMouth.reach()))
 	if not drawn.grow(0.15).encloses(flat):
 		problems.append("outside its footprint %s by %s" % [rect, flat])
-	if not Rect2(-8, -8, 16, 16).grow(WayMouth.REACH if direction == "down" and not ruin else 0.0).encloses(flat):
+	if not Rect2(-8, -8, 16, 16).grow(WayMouth.reach() if direction == "down" and not ruin else 0.0).encloses(flat):
 		problems.append("outside the room %s" % flat)
 	if not ruin and direction == "up" and (box.end.y < h - 0.25 or box.end.y > h + 0.05):
 		problems.append("reaches %.2f, not a storey" % box.end.y)

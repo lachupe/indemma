@@ -1015,11 +1015,14 @@ static func fit_on_plate(catalogue: MapCatalogue, overlay: MapOverlay, layout: M
 
 const SMALL_KIND: String = "trapdoor"
 const SMALL_NATURAL: String = "hole"
-const SMALL_HOLE: Vector2 = Vector2(1.1 + WayShape.HOLE_RIM, 0.95 + WayShape.HOLE_RIM)
+
+static func small_hole() -> Vector2:
+	var cut: Dictionary = WayShape.HOLES[SMALL_KIND]
+	return Vector2(float(cut["width"]) + WayShape.HOLE_RIM, float(cut["depth"]) + WayShape.HOLE_RIM)
 
 static func small_kind(finish: String, door: bool = false) -> Dictionary:
 	if finish == WayShape.FINISH_NATURAL and not door:
-		return {"way": SMALL_NATURAL, "size": SMALL_HOLE}
+		return {"way": SMALL_NATURAL, "size": small_hole()}
 	return {"way": SMALL_KIND, "size": WayShape.SIZES[SMALL_KIND]}
 
 static func small_plate_reach() -> float:

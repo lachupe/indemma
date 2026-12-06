@@ -5,6 +5,7 @@ import argparse
 import gzip
 import json
 import os
+import struct
 import subprocess
 import sys
 
@@ -12,6 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT]
 from bake import paths, way_records, ways  # noqa: E402
+from bake.ways import shape  # noqa: E402
 
 EDGES = "bake/steps/bake_edges.gd"
 PRODUCER = "bake/steps/bake_ways.gd"
@@ -217,14 +219,40 @@ def passes(report, whole):
     return all(found["state"] in wanted for found in report.values())
 
 
+LOCAL = (1.0, 0.5, -2.0)
+OFFSETS = (0.3, 0.1, 1.7, 0.9)
+
+
+def bits(numbers):
+    return struct.pack("<%dd" % len(numbers), *numbers).hex()
+
+
+def shape_values(anchor):
+    """What tests/way_shape_parity_smoke.gd asks of one made-up anchor, each answer the bits of its numbers."""
+    out = {"arrow_only": bits([1.0 if shape.arrow_only(anchor) else 0.0]), "size_of": bits(shape.size_of(anchor)),
+           "footprint": bits(shape.footprint(anchor)), "hole": bits(shape.hole(anchor)), "mouth": bits(shape.mouth(anchor)),
+           "point": bits(shape.point(anchor))}
+    for direction in ("up", "down"):
+        turn = shape.exit_turn(direction, anchor)
+        out["exit_turn " + direction] = bits([turn])
+        out["in_room " + direction] = bits(shape.in_room(direction, anchor, LOCAL))
+        out["stairwell_rect " + direction] = bits(shape.stairwell_rect(direction, anchor))
+        out["turned_rect " + direction] = bits(shape.turned_rect(shape.rect(OFFSETS), shape.point(anchor), turn))
+    return out
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser()
-    parser.add_argument("what", choices=("ref", "compare"))
+    parser.add_argument("what", choices=("ref", "compare", "shapes"))
     parser.add_argument("map")
     parser.add_argument("--name", default=None)
     parser.add_argument("--whole", action="store_true")
     a = parser.parse_args(argv)
     name = a.name or os.path.basename(os.path.normpath(a.map))
+    if a.what == "shapes":
+        with open(a.map, encoding="utf-8") as handle:
+            print(json.dumps([shape_values(anchor) for anchor in json.load(handle)]))
+        return 0
     if a.what == "ref":
         print(make_reference(a.map, name))
         return 0

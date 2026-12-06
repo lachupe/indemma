@@ -56,7 +56,7 @@ static func natural_room(catalogue: MapCatalogue, id: String) -> bool:
 ## The looks of the ways over the ground the map draws (FEAT.103; tools/ways_census.gd --looks, tests/way_looks_smoke.gd): one row
 ## per pair drawn, {"pair", "area", "mountain" (either end MOUNTAINS or HILLS), "piece", "look" (as drawn: drawn_look()), "look_by",
 ## "planned" (GroundWays.look_of()'s)}. `cache` as RoomLayout.placed_ways() takes it.
-static func looks(catalogue: MapCatalogue, overlay: MapOverlay, cache: Dictionary = {}) -> Array[Dictionary]:
+static func looks(catalogue: MapCatalogue, _overlay: MapOverlay, _cache: Dictionary = {}) -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	var ids: Array = catalogue.rooms.keys()
 	ids.sort()
@@ -812,7 +812,6 @@ static func quads(st: SurfaceTool, c: Vector3, x: Vector3, y: Vector3, z: Vector
 ## How far a laid stair model's foot is sunk into the ground under it, and how wide a hand's model is laid at most (under the
 ## room's 16, with ground either side: the marble stair's 9 before part E, RoomWaysBuilder.ledge_stair() then).
 const MODEL_BED: float = 0.25
-const MODEL_WIDEST: float = WayShape.MODEL_WIDEST
 
 ## The stair model that draws the way over the ground of `anchor` (the room's way `direction`, GroundWays.anchor_for()), "" for the
 ## plain pieces: a hand's model (GroundWays' "model" piece, the marble stair of Moria's east gate), else for steps whose way the
@@ -872,7 +871,7 @@ static func laid_stair(view: MapRoomView, parent: Node3D, points: PackedVector3A
 	var rise: float = head.y - holder.position.y
 	var across: float = float(way.get("across", NatureKit.width_of(piece)))
 	var model_run: float = float(way.get("run", 1.0))
-	var width: float = minf(run * across / model_run, MODEL_WIDEST) if hand else WayShape.WIDTH
+	var width: float = minf(run * across / model_run, WayShape.MODEL_WIDEST) if hand else WayShape.WIDTH
 	var along_x: bool = str(way.get("run_axis", "z")) == "x"
 	var toward: float = float(way.get("rise_toward", 1.0))
 	# Basis(UP, φ) takes +X to (cos φ, 0, -sin φ): -90° brings +X to +Z, 90° brings -X there, 180° turns -Z to +Z: the model rising

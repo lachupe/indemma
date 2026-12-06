@@ -22,7 +22,7 @@ static func path_offset_byte(side: int, offset: float, width: float) -> int:
 static func rows(catalogue: MapCatalogue, layout: MapLayout) -> Array[GroundPath]:
 	var found: Array[GroundPath] = []
 	var seen: Dictionary[PathRecord, bool] = {}
-	var width: float = float(WayShape.TRAIL["width"])
+	var width: float = WayShape.TRAIL["width"]
 	for key: String in layout.paths:
 		var record: PathRecord = layout.paths[key]
 		if seen.has(record):
