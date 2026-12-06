@@ -11,8 +11,9 @@ var _land_spans_set: bool = false
 var _cell := Vector3i.MAX
 
 static func of(room: Object) -> RoomGroundFacts:
-	var kept: Variant = room.get("ground_facts") if room != null else null
-	return kept as RoomGroundFacts if kept is RoomGroundFacts else RoomGroundFacts.new()
+	var kept: Object = room.get("ground_facts") if room != null else null
+	var facts: RoomGroundFacts = kept as RoomGroundFacts
+	return facts if facts != null else RoomGroundFacts.new()
 
 func has_relief() -> bool:
 	return not relief.is_empty()

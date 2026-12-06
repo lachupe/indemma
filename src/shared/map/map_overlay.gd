@@ -562,7 +562,6 @@ func snapshot() -> MapOverlay:
 	copy.sources = sources.duplicate()
 	copy.found = found
 	copy.found_land = found_land
-	copy._features = _features
 	copy.warnings = warnings.duplicate()
 	copy.bound_to = bound_to
 	copy.seeding = seeding

@@ -1,7 +1,7 @@
 # Special objects: sockets and gems, the design before building (2026-11-20)
 
 Design note, read-only study of main `0b32d5c8d`. No code changed, no bake, no Godot run.
-It follows FEAT.287 step 1 (landed: `bake/socket_bed.py`, `bake/socket_fit.py`, `src/runtime/map/gem_schema.gd`,
+It follows FEAT.287 step 1 (landed: `bake/socket_bed.py`, `bake/socket_fit.py`, `src/runtime/world/gem_schema.gd`,
 `src/runtime/world/gem_stand.gd`, `data/overlays/gems_hand.json`) and its note `STEP1-DESIGN.md` beside this file.
 Each section keeps **Exists today** apart from **To build**. Points the user has to decide are marked **OPEN**.
 

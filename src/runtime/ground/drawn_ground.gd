@@ -12,25 +12,28 @@ static func in_room(room: Node, local: Vector3) -> float:
 static func drawn_in_room(room: Node, local: Vector3) -> float:
 	if room == null:
 		return 0.0
-	if room.get("surfaced") == true and room.get("_catalogue") != null:
-		var layout: MapLayout = (room.get("_catalogue") as MapCatalogue).layout
+	var catalogue: MapCatalogue = catalogue_of(room)
+	if room.get("surfaced") == true and catalogue != null:
+		var layout: MapLayout = catalogue.layout
 		var placed: Transform3D = RectIndex.room_transform(layout, str(room.get("id")))
 		var world: Vector3 = placed * Vector3(local.x, 0.0, local.z)
 		return layout.ground.at(world.x, world.z) - placed.origin.y
 	if room.get("surfaced") == true and room.has_meta(KEPT_LAND):
 		var kept: Dictionary = room.get_meta(KEPT_LAND)
-		var land: GroundHeight = kept.get("ground") as GroundHeight
+		var held: Object = kept.get("ground")
+		var land: GroundHeight = held as GroundHeight
 		var at_placed: Transform3D = kept.get("placed", Transform3D.IDENTITY)
 		var point: Vector3 = at_placed * Vector3(local.x, 0.0, local.z)
 		return land.at(point.x, point.z) - at_placed.origin.y
 	if not RoomGroundFacts.of(room).has_relief():
 		return 0.0
 	var at := Vector2(local.x, local.z) * RoomGroundFacts.of(room).relief_scale
-	var mesh: Variant = room.get_meta("floor_mesh") if room.has_meta("floor_mesh") else null
-	if mesh is ArrayMesh and (mesh as ArrayMesh).has_meta("floor_grid"):
-		return RoomRelief.grid_height((mesh as ArrayMesh).get_meta("floor_grid"), at)
-	if mesh is ArrayMesh and (mesh as ArrayMesh).has_meta(RoomRelief.FLOOR_INPUTS):
-		return RoomRelief.deferred_height((mesh as ArrayMesh).get_meta(RoomRelief.FLOOR_INPUTS), at)
+	var held_mesh: Object = room.get_meta("floor_mesh") if room.has_meta("floor_mesh") else null
+	var mesh: ArrayMesh = held_mesh as ArrayMesh
+	if mesh != null and mesh.has_meta("floor_grid"):
+		return RoomRelief.grid_height(TypedRead.dict_of(mesh.get_meta("floor_grid")), at)
+	if mesh != null and mesh.has_meta(RoomRelief.FLOOR_INPUTS):
+		return RoomRelief.deferred_height(TypedRead.arr_of(mesh.get_meta(RoomRelief.FLOOR_INPUTS)), at)
 	return ReliefHeight.drawn_height(RoomGroundFacts.of(room).relief, RoomGroundFacts.of(room).land_edge, at)
 
 static func swum_level(room: Node, local: Vector3 = Vector3.ZERO) -> float:
@@ -39,13 +42,15 @@ static func swum_level(room: Node, local: Vector3 = Vector3.ZERO) -> float:
 	var ground: GroundHeight = null
 	var placed := Transform3D.IDENTITY
 	var id: String = str(room.get("id"))
-	if room.get("_catalogue") != null:
-		var layout: MapLayout = (room.get("_catalogue") as MapCatalogue).layout
+	var catalogue: MapCatalogue = catalogue_of(room)
+	if catalogue != null:
+		var layout: MapLayout = catalogue.layout
 		ground = layout.ground
 		placed = RectIndex.room_transform(layout, id)
 	elif room.has_meta(KEPT_LAND):
 		var kept: Dictionary = room.get_meta(KEPT_LAND)
-		ground = kept.get("ground") as GroundHeight
+		var held: Object = kept.get("ground")
+		ground = held as GroundHeight
 		placed = kept.get("placed", Transform3D.IDENTITY)
 	var map: MapLayout = ground.layout() if ground != null else null
 	if map == null or not map.rooms.has(id) or not map.terrain_of(id) in SWUM_TERRAINS:
@@ -77,8 +82,14 @@ static func deck_lift(view: Node3D, point: Vector3) -> float:
 	if view == null or not view.has_meta(DECK_ARCH):
 		return 0.0
 	var record: Dictionary = view.get_meta(DECK_ARCH)
-	var length: float = float(record.get("length", 0.0))
+	var length: float = TypedRead.num(record, "length")
 	if length <= 0.0:
 		return 0.0
-	var from: Vector3 = view.global_transform.affine_inverse() * point - Vector3(record.get("origin", Vector3.ZERO))
-	return float(record.get("rise", 0.0)) * deck_profile(from.dot(record.get("along", Vector3.RIGHT)) / length + 0.5)
+	var origin: Vector3 = record.get("origin", Vector3.ZERO)
+	var along: Vector3 = record.get("along", Vector3.RIGHT)
+	var from: Vector3 = view.global_transform.affine_inverse() * point - origin
+	return TypedRead.num(record, "rise") * deck_profile(from.dot(along) / length + 0.5)
+
+static func catalogue_of(room: Node) -> MapCatalogue:
+	var held: Object = room.get("_catalogue")
+	return held as MapCatalogue

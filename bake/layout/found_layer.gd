@@ -48,7 +48,7 @@ static func validate(file: Dictionary) -> String:
 		return "Found layer is not for the mume world"
 	if not OverlaySchema.finite_number(file.get("schema")) or not int(file["schema"]) in [OverlaySchema.SCHEMA_V3, OverlaySchema.SCHEMA]:
 		return "Expected overlay schema %d or %d in the found layer" % [OverlaySchema.SCHEMA_V3, OverlaySchema.SCHEMA]
-	if not is_found(file):
+	if not OverlaySchema.is_found(file):
 		return "Found layer has no header"
 	var format: Variant = (file["found"] as Dictionary).get("format", FORMAT)
 	if not OverlaySchema.finite_number(format) or int(format) > FORMAT:
@@ -141,7 +141,7 @@ static func spread(value: Variant, depth: int, indent: int) -> String:
 
 
 static func check(found: Dictionary, rules_hash: String = "") -> Dictionary:
-	if not is_found(found):
+	if not OverlaySchema.is_found(found):
 		return {"state": "missing", "why": "no found layer"}
 	var top: Dictionary = found["found"]
 	if not rules_hash.is_empty() and str(top.get("rules", "")) != rules_hash:

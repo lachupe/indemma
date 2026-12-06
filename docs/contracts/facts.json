@@ -217,33 +217,33 @@
    "id": "hand.valid",
    "sees": "whether a hand row (a gem, an envelope) is taken or dropped",
    "stage": "1 hand",
-   "owner": "src/runtime/map/gem_schema.gd:gem_fault",
+   "owner": "src/runtime/world/gem_schema.gd:gem_fault",
    "record": "",
    "readers": [],
    "mirrors": [
     {
      "file": "bake/hand_layers.py:gem_fault",
-     "of": "src/runtime/map/gem_schema.gd",
+     "of": "src/runtime/world/gem_schema.gd",
      "parity": "tests/test_gems.py"
     },
     {
      "file": "bake/hand_layers.py:hedge_open_ok",
-     "of": "src/runtime/map/gem_schema.gd",
+     "of": "src/runtime/world/gem_schema.gd",
      "parity": "tests/test_hand_parity.py"
     },
     {
      "file": "bake/hand_layers.py:part_ok",
-     "of": "src/runtime/map/gem_schema.gd",
+     "of": "src/runtime/world/gem_schema.gd",
      "parity": "tests/test_hand_parity.py"
     },
     {
      "file": "bake/curtain_walls.py:fault",
-     "of": "src/runtime/map/gem_schema.gd",
+     "of": "src/runtime/world/gem_schema.gd",
      "parity": "tests/test_hand_parity.py"
     },
     {
      "file": "bake/socket_fit.py:ditch_fault",
-     "of": "src/runtime/map/gem_schema.gd",
+     "of": "src/runtime/world/gem_schema.gd",
      "parity": "tests/test_hand_parity.py"
     },
     {
@@ -1881,7 +1881,7 @@
    "record": "data/course_heights.json",
    "readers": [
     "bake/course_heights.py",
-    "src/runtime/map/course_heights.gd",
+    "src/runtime/rooms/course_heights.gd",
     "bake/side_pieces.py",
     "bake/side_bodies.py",
     "src/runtime/rooms/room_borders.gd"

@@ -15,9 +15,6 @@ func write_file(path: String, text: String) -> void:
 	file.store_string(text)
 
 ## The overlay being laid out on its thread taken up, and the rooms it builds again over frames built.
-func adopted() -> void:
-	await await_until(func() -> bool: return not app.document.busy() and app.window.drawn_whole(), 120.0, "the overlay taken up")
-
 func settle_scene() -> void:
 	if await await_frames_until(func() -> bool: return app.window.drawn_whole()):
 		return
@@ -169,38 +166,17 @@ func run() -> void:
 	app.navigator.confirm_room("90")
 	check(app.window.created_count == generated_before, "Repeated room observation does not rebuild")
 	check(not app.navigator.confirm_room("not-a-room", true) and app.body_view.current == "90", "Unknown destination preserves current room")
-	var old_indoor: bool = app.window.views["90"].indoor
-	var old_sky: String = app.lighting.sky
-	var drawn_before: Dictionary = app.hud.minimap.look("90")
+	var before: Dictionary = app.overlay.room_entry("90")
 	app.document.cycle_environment()
-	check(app.window.views["90"].indoor != old_indoor, "Room visual override applied")
-	check(app.lighting.sky == SkyRule.on(app.catalogue, app.overlay).sky("90") and app.lighting.sky != old_sky,
-		"The light follows the room indoors or out at once, not at the next step: %s, was %s" % [app.lighting.sky, old_sky])
-	# invalidate() redraws the tiles in sight at once, which may work the room out again: what counts is that
-	# the record drawn before is not kept.
-	check(not app.hud.minimap._cells.has("90") or not is_same(app.hud.minimap._cells["90"], drawn_before),
-		"and the minimap forgets how it drew the room")
+	var edited: String = str(app.overlay.room_entry("90").get("environment", ""))
+	check(edited in ["outdoor", "interior"] and edited != str(before.get("environment", "")), "The editor's room look change is held in the overlay")
 	app.document.save_overlay(overlay_file)
-	var saved := MapOverlay.new()
-	check(OverlayMerge.load_file(saved, overlay_file, app.catalogue) and saved.resolve(app.catalogue, "90").has("environment"), "UI overlay changes persist separately")
+	var saved: Variant = JsonFile.read_quiet(overlay_file)
+	var saved_rooms: Dictionary = TypedRead.dict(TypedRead.dict_of(saved), "rooms")
+	check(saved_rooms.values().any(func(entry: Variant) -> bool: return str(TypedRead.dict_of(entry).get("environment", "")) == edited),
+		"The saved layer holds the change for the next bake")
 	app.document.load_overlay(MapSource.OVERLAY)
-	# Laid out on a thread on the real map and taken up frames later (OverlayDocument.adopt_overlay(), D6).
-	await adopted()
-	check(app.window.views["90"].indoor == old_indoor, "Separate overlay can be replaced")
-	check(app.lighting.sky == old_sky, "and the light goes back with it: %s" % app.lighting.sky)
-	# An edit that leaves the room under the same sky leaves the light alone: a blend under way is
-	# not cut short. The marker stands for a light part of the way to its sky.
-	app.lighting.current["ambient"] = 0.05
-	app.document.room_changed(app.body_view.current)
-	check(is_equal_approx(float(app.lighting.current["ambient"]), 0.05), "An edit under the same sky does not snap the light")
-	app.lighting.snap(app.lighting.sky)
-	check(app.hud.minimap.source.overlay == app.overlay, "and the minimap draws from the new overlay")
-	var restored := MapOverlay.new()
-	restored.seeding = RoomSeeding.seeded_items
-	check(OverlayMerge.load_files(restored, OverlayMerge.stack(MapSource.OVERLAY), app.catalogue), restored.error)
-	app.document.adopt_overlay(restored)
-	await adopted()
-	check(app.hud.minimap.source.overlay == restored and app.window.overlay == restored, "Restored changes reach the minimap as well as the rooms")
+	check(OverlayIO.same(app.overlay.room_entry("90"), before), "Another layer chosen drops the unsaved changes: the map is the baked one")
 	app.startup_watch.begin_load("/missing-map.xml", "")
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
 		return

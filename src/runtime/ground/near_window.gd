@@ -27,7 +27,8 @@ var _wide: int = 0
 var _deep: int = 0
 
 static func of(ground: GroundHeight) -> NearWindow:
-	var held: NearWindow = ground.get_meta(HELD) as NearWindow if ground.has_meta(HELD) else null
+	var meta: Object = ground.get_meta(HELD) if ground.has_meta(HELD) else null
+	var held: NearWindow = meta as NearWindow
 	if held == null:
 		held = NearWindow.new()
 		ground.set_meta(HELD, held)

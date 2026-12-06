@@ -26,7 +26,7 @@ func run() -> void:
 	same_strict(baked.unplaced, fresh.unplaced, "unplaced", diffs)
 	same_strict(plain(baked.warnings), plain(fresh.warnings), "warnings", diffs)
 	check(diffs.is_empty(), "the baked overlay equals the merge field by field (%d differ: %s)" % [diffs.size(), "; ".join(diffs.slice(0, 12))])
-	check(not baked.data.is_same(baked.base), "data and base are two copies")
+	check(not is_same(baked.data, baked.base), "data and base are two copies")
 	var other: MapCatalogue = MapCatalogue.new()
 	other.rooms["no-such-room"] = {}
 	check(not OverlayCompiled.fill(MapOverlay.new(), other, OverlayCompiled.read(folder)).is_empty(), "a baked overlay of another map is refused")

@@ -1,7 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The room card's Drawn / Missing lines (src/runtime/map/room_notes.gd, tools/room_record.py notes), no map:
+# The room card's Drawn / Missing lines (src/runtime/features/room_notes.gd, tools/room_record.py notes), no map:
 #   - RoomNotes.of() gives a shipped room its two lists and an unknown key nothing;
 #   - the card shows the lines with the Developer menu on or in free travel, and neither in normal play;
 #   - a line with nothing in it is hidden; the next room clears them.

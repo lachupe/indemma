@@ -74,7 +74,8 @@ static func relief_lines(holes: Array[Rect2]) -> Array:
 static func deferred_height(inputs: Array, at: Vector2) -> float:
 	var relief: PackedFloat32Array = inputs[0]
 	var holes: Array[Rect2] = []
-	holes.assign(inputs[1])
+	var listed: Array = inputs[1]
+	holes.assign(listed)
 	var land_edge: PackedFloat32Array = inputs[4]
 	var lines: Array = relief_lines(holes)
 	var xs: PackedFloat32Array = lines[0]
