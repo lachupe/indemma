@@ -1,0 +1,52 @@
+---
+id: "FEAT.553"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "feature"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FEAT.553 — Ambience stingers: a quiet steady bed per biome plus random single sounds by biome, time of day and season, placed in 3D
+## Goal and scope
+
+Parent: [FEAT.454](FEAT.454.md); follows FEAT.530 (beds) and FEAT.532 (the voice pool and spot placement).
+
+The user, 2026-12-06 (verbatim): "bed.forest-dark is way too loud, i think too packed with strange noise. How do we do it? Do we have one 30seconds tracks cycled for each ambient bed? Or do we compose this of random ambient sounds fitting for the zone, time, time of the year? Like with some probability in caves the water drop is heard. With some other probability loud noise of rocks falling in the distance." Then: "Add the background bed and stingers idea as a ticket for next steps".
+
+Today a bed is one looped file per kind of place (FEAT.530); a loop packed with distinct noises repeats audibly. Two layers instead:
+1. **Bed:** a quiet, steady, near-featureless loop per biome (wind, room tone, distant leaves). The distinct sounds (creaks, rustles, a bird, a water drop, rocks falling far off) leave the loop.
+2. **Stingers:** a data table per bed or biome of single sounds, each with a chance per minute, a minimum gap, a time-of-day filter (day, night), a season where the client knows one, weather filter, a level, and a placement (random bearing and distance, a spot voice from FEAT.532's pool, so it is directional). A cave drips often and drops rocks far away rarely. Stingers follow the bed that plays (room > subzone > biome, FEAT.530); the timing draws from one seeded clock passed in (testable), never from a MUME line.
+
+Whether the client knows the time of year is unchecked: the season column stays unused until a reader gives it (a ticket, not a guess).
+
+Fact and owner: new: sound.stinger (which stingers a bed has and when one fires), one owner in src/runtime/audio/ beside BedChoice; drawn check in the branch.
+
+
+
+## Acceptance
+
+- A bed's loop holds no single identifiable event; a stinger is a separate catalogue id with its own file and level.
+- Over a long run in a made bed the stingers fire at their stated rate (a rule test with the clock and chance injected), never two within the gap, never more than the voice budget.
+- A stinger comes from its bearing and distance in third and first person; night and weather filters hold.
+- Every stinger and the layer have a switch in Settings > Sound (ambience channel) and `#audio`.
+
+## Validation
+
+Rule tests on made beds with an injected clock and chance; placement test; quick_gate; the user listens (FEAT.454).
+
+## Decisions and evidence
+
+The user's design question of 2026-12-06 answered by the Sound track lead: one loop per bed is what exists; the composed layering is the recommendation. Needs sound files (CC0 stingers) the user picks on the demo page. Depends on FEAT.532a (the pool). Level fitting of the beds themselves is FIX.965.
+
+## Handoff / resume
+
+Updated: 2026-12-06 CET
+Commit: none
+<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
+     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
+Implemented: nothing
+Validation: none
+Next action: see Acceptance
+Blockers / unverified: none
