@@ -185,6 +185,8 @@ func check_calls() -> void:
 	check(within, "a call sounds between its unit_size and half its max_distance, after its interval")
 	check(louder, "a loud call carries twice as far")
 	check(fallen, "a call that falls back to another file keeps the asked id's reach")
+	root.add_child(points)
+	points.set_process(false)
 	points.callers = {"pt.wolves": 1.0}
 	points.call_round(ear)
 	points.clock = 100.0
