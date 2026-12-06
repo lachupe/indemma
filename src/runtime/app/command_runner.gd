@@ -31,6 +31,7 @@ var ground_loot: GroundLoot
 var examine_popup: ExaminePopup
 var engine := CommandEngine.new()
 var prompt := PromptField.new()
+var tellers: PackedStringArray = []
 ## The Hold of the key binding now running (FEAT.478: a `hold:` binding's command is told its release through it,
 ## HeldKeys.Hold.on_end()); null for anything else (a typed line, a click, a menu entry).
 var holding: HeldKeys.Hold = null
@@ -146,6 +147,10 @@ func _init(explorer_ports: Contexts) -> void:
 		var why: String = input_controller.developer_window(args)
 		if not why.is_empty():
 			engine.said.emit("#dev: " + why, true), "Developer", "Developer")
+	add("tellto", "#tellto [NAME]: the tell field, a box for whom (NAME, or a pick of who told you something) and one for the words", func(args: String, _c: Dictionary) -> void:
+		prompt.ask_whom("tell", "tell $0", args.strip_edges(), tellers), "Text", "Tell")
+	add("reply", "#reply: the tell field, with whom told you something last", func(_a: String, _c: Dictionary) -> void:
+		prompt.ask_whom("tell", "tell $0", tellers[0] if not tellers.is_empty() else "", tellers), "Text", "Reply")
 	add("prompt", "#prompt LABEL: COMMAND: a field labelled LABEL; Enter runs COMMAND with what was typed as $0, $1 ...", ask, "Text", "Prompt")
 	add("send", "#send TEXT: to MUME as it is, no alias or variable", func(args: String, _c: Dictionary) -> void: session_controller.sink.send(args), "Text", "Send")
 	add("card", "#card [WORD]: the card of the clicked thing, or of the figure WORD names", card, "Things", "Card")
@@ -597,6 +602,14 @@ func ask(args: String, context: Dictionary) -> void:
 	# The label's variables are filled as it opens ("tell $tell:" reads "tell Kili:"); the Command's when it runs.
 	prompt.ask(engine.substitute(args.substr(0, colon + 1).strip_edges(), context, false),
 		CommandEngine.unbrace(args.substr(colon + 1).strip_edges()))
+
+func told_by(named: String) -> void:
+	var index: int = tellers.find(named)
+	if index >= 0:
+		tellers.remove_at(index)
+	tellers.insert(0, named)
+	if tellers.size() > 8:
+		tellers.resize(8)
 
 func close_dialog() -> bool:
 	return DialogStack.close_top(ports.ui.viewport().get_tree())
