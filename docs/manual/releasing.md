@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-04
+checked: 2026-12-06
 ---
 # Releasing Indemma: base releases, updates, bug fixes, rollback
 
@@ -59,9 +59,9 @@ took (rollback protection); a delta made for another base is ignored; a file who
 | choose the commit and version | the release owner | any | map-tier result of the commit: `tools/gate_results.py` |
 | move `release`, tag `vX.Y.Z` | the integrator | test machine | `python3 tools/release/promote.py SHA vX.Y.Z [--allow-reds=..] --apply` |
 | native libraries into the store | GitHub Actions | GitHub | starts by itself on the tag (`.github/workflows/release.yml`) |
-| build both platforms | the release owner | test machine | `tools/release/build.sh --platform=linux OUT/linux [--previous=BASE/linux]`, same for windows |
+| build the three platforms | the release owner | test machine | `tools/release/build.sh --platform=linux OUT/linux [--previous=BASE/linux]`, same for windows and macos |
 | one manifest, signed | the release owner | test machine | `tools/release/merge.py`, `tools/release/sign.py sign` |
-| base: attach to the draft | the release owner | test machine | `python3 tools/release/publish_base.py --manifest .. --dir OUT/linux --dir OUT/windows --tag vX.0.0 [--apply]` |
+| base: attach to the draft | the release owner | test machine | `python3 tools/release/publish_base.py --manifest .. --dir OUT/linux --dir OUT/windows --dir OUT/macos --tag vX.0.0 [--apply]` |
 | base: make it public | **the user** | GitHub | publish the draft (it becomes "latest") |
 | delta: make it | the release owner | test machine | `python3 tools/release/delta.py --base BASE/manifest.json --new NEW/manifest.json --chunks .. --out DELTA` |
 | delta: upload | the release owner, **after the user's go** | test machine | `python3 tools/release/publish.py DELTA [--apply]` (Cloudflare login of the test machine) |
@@ -134,15 +134,47 @@ no build folder. CI then loads them in the official Godot 4.7.2 macOS editor, he
 (`tools/release/macos/loadcheck.sh`). `gh workflow run release.yml --ref BRANCH -f rebuild=true` builds even when the
 store holds the libraries and compares the bytes.
 
+### The macOS release (ADR 0278)
+
+The packs are the same bytes on every platform: `build.sh --platform=macos` exports with the "Linux release" preset
+(Godot refuses a universal macOS export without ETC2/ASTC, and a Linux editor bakes no Metal). The macOS build folder
+holds the engine `engine-macos.universal` unbundled, like Linux's: `indemma` (Godot 4.7.2's universal release template
+from `macos.zip`, both halves signed by Apple's linker), `launcher` (its copy), the three universal dylibs from the
+store, override.cfg, CREDITS.md and LICENSE.txt; and `indemma-launcher-macos.zip`, the app a player downloads.
+
+The app (`Indemma.app`: the template binary, the launcher's pack as `Contents/Resources/Indemma.pck`, launcher.cfg,
+credits, licence) can only be signed on a Mac: the workflow's `macos-launcher` job exports the launcher's pack, makes
+the app, signs it ad hoc (`codesign --sign -`), starts it headless natively and under Rosetta 2 and stores it on
+`ci-native` as `launcher-macos-<key16>.zip` (`tools/release/macapp/launcher_app.py`; the key covers the launcher
+preset's files, project.godot, export_presets.cfg, data/services.json, the credits' sources and the tool). build.sh
+fetches it by key; with no stored app for the checkout's key it stops: run the workflow on that commit
+(`gh workflow run release.yml --ref BRANCH`; a `v*` tag runs it anyway).
+
+On a Mac the launcher installs into `~/Library/Application Support/indemma-game` (never into the signed app); the app
+copies its launcher.cfg there and, once an installed launcher is there, starts it and quits, so the launcher updates
+itself as on Linux.
+
+`gh workflow run release.yml --ref BRANCH -f macos_check=true` proves the chain on the runner
+(`tools/release/macapp/release_check.sh`): the CC0 part of the store (`app_data.py`), a headless export of the packs and
+the launcher, a test signing key (`sign.py keygen` on the runner, its public half added to the runner's launcher), a
+macOS release through build.sh, merge.py, sign.py and publish_base.py's staging, served on 127.0.0.1; then the app
+installs it, starts the installed launcher, a second start fetches nothing, a second release that changes one pack
+fetches that pack alone, and the installed game loads its map headless, natively and under Rosetta 2.
+`-f macos_app=true` also exports the whole game as one test `Indemma.app` (ETC2/ASTC, the dylibs in
+Contents/Frameworks) and starts it headless.
+
+Testers open the unsigned app once through System Settings › Privacy & Security › "Open Anyway" (README).
+
 ## The six cases
 
 ### 1. First release (v1.0.0, a base)
 1. Pick a `main` commit with a recorded map-tier result; name its reds or fix them.
 2. `promote.py SHA v1.0.0 --apply`: `release` and the tag go up together; CI builds (or finds) the native libraries in
    the store, which build.sh then fetches.
-3. `build.sh` for linux and windows (no `--previous`), `merge.py`, `sign.py sign`.
+3. `build.sh` for linux, windows and macos (no `--previous`), `merge.py` of the three manifests, `sign.py sign`.
 4. `publish_base.py ... --tag v1.0.0 --apply`: chunks, manifest, signature, SHA256SUMS and the two launcher downloads
-   (`indemma-launcher-linux.tar.gz`, `indemma-launcher-windows.zip`: what a player fetches) on the draft.
+   (`indemma-launcher-linux.tar.gz`, `indemma-launcher-windows.zip`, `indemma-launcher-macos.zip`: what a player
+   fetches) on the draft.
 5. Check: install from the draft's files into an empty folder (launcher, local folder source), start the game.
 6. The user publishes the draft. Players' launchers now install v1.0.0.
 
@@ -200,9 +232,8 @@ launcher goes on as usual. A running game refuses the wipe.
 - **Bug fix without what else is on `main`**: a fix branch off a tag is not supported; decide whether it is needed.
 - **indemma-libs is not pinned**: CI builds the core from indemma-libs `main` (or `libs_ref`), the test machine from
   its checkout; a release should name its libs commit (a pin file the landing moves) so a tag rebuilds the same core.
-- **macOS**: the native libraries are built and stored (FEAT.426); the Godot export for macOS (the .app with the
-  libraries in Contents/Frameworks), the launcher, and signing beyond ad hoc (Gatekeeper: testers right-click Open, or
-  an Apple developer account for notarization, the user's call) are not.
+- **macOS**: signing beyond ad hoc (notarization needs an Apple Developer Program membership, the user's call); a
+  Metal shader bake (`shaders-macos`, ADR 0269/0278); a run on a real Mac.
 - **Licences before a public release**: `python3 tools/assets.py release` must show no "no provenance row" and no
   UNRECORDED licence (2026-12-04: the user's own models recorded, the treant and town/hi3d out). Every build ships
   CREDITS.md (tools/release/credits.py: attributions, the source offer, Godot's notice) and LICENSE.txt.
