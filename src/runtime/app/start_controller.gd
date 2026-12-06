@@ -298,8 +298,11 @@ func set_in_game(on: bool) -> void:
 	sync_map()
 	if entering and session_controller != null and session_controller.console != null:
 		session_controller.console.write_notice(BUG_KEY_LINE)
+		if phase == "offline":
+			session_controller.console.write_notice(ONLINE_LINE)
 
 const BUG_KEY_LINE: String = "F11 reports a bug: say what went wrong and press Enter; it goes to the Indemma project with this room."
+const ONLINE_LINE: String = "You are offline. Game › Play online, or a click on the link mark at the top, connects to MUME through MMapper."
 
 ## Tells the HUD the state: online and not yet in (connecting, or logged in at MUME's login or account menu), the transcript stands.
 func sync_map() -> void:
@@ -321,7 +324,7 @@ func connecting_words() -> String:
 
 ## The link's state. While connecting, a link that failed brings the choices back with the reason. After logging in
 ## (phase "in"), the link closing -- MMapper gone, or the player dropping it -- brings the start window back (the
-## user's decision 4). A link opened by hand (Game > MMapper link) after Play offline counts as logged in.
+## user's decision 4). A link opened by hand (Game > Play online) after Play offline counts as logged in.
 func on_link_state(state: String) -> void:
 	if state == "connecting" and phase == "offline":
 		phase = "in"
