@@ -7,7 +7,6 @@ var fade: MusicFade = MusicFade.new()
 var voices: Array[AudioStreamPlayer] = []
 var pending: Array[String] = []
 var starts: Array[float] = []
-var abandoned: Array[String] = []
 var room: String = ""
 var map: MapCatalogue = null
 
@@ -62,24 +61,18 @@ func start(order: MusicFade.Order) -> void:
 	if not path.begins_with("res://"):
 		begin(order.slot, AudioStreamMP3.load_from_file(path))
 		return
-	if ResourceLoader.load_threaded_request(path, "AudioStream") != OK:
-		fade.loaded(order.slot, false)
-		return
+	KitLoad.request(path)
 	pending[order.slot] = path
 
 func poll() -> void:
+	KitLoad.poll()
 	for index: int in pending.size():
-		if not pending[index].is_empty() and not busy(pending[index]):
-			var path: String = pending[index]
-			pending[index] = ""
-			begin(index, ResourceLoader.load_threaded_get(path) as AudioStream)
-	for path: String in abandoned.duplicate():
-		if not busy(path):
-			ResourceLoader.load_threaded_get(path)
-			abandoned.erase(path)
-
-static func busy(path: String) -> bool:
-	return ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS
+		var path: String = pending[index]
+		if path.is_empty() or KitLoad.reading(path):
+			continue
+		pending[index] = ""
+		var stream: AudioStream = KitLoad.take(path) as AudioStream
+		begin(index, stream if stream != null else load(path) as AudioStream)
 
 func begin(index: int, stream: AudioStream) -> void:
 	if stream == null:
@@ -97,7 +90,7 @@ func begin(index: int, stream: AudioStream) -> void:
 func stop(order: MusicFade.Order) -> void:
 	var voice: AudioStreamPlayer = voices[order.slot]
 	if not pending[order.slot].is_empty():
-		abandoned.append(pending[order.slot])
+		KitLoad.release(pending[order.slot])
 		pending[order.slot] = ""
 	elif voice.stream != null:
 		fade.keep(order.key, voice.get_playback_position())
