@@ -43,3 +43,11 @@ Implemented: nothing
 Validation: none
 Next action: find the owner of the fact and fix the cause
 Blockers / unverified: the pictures predate nb1206a (bc898b161); recheck on a retake first
+
+### Slice A 2026-12-06 (branch fix/model-inside-951): one owner decides whether a building keeps its model inside
+MapBuildings.keeps_inside() (a house whose model is its inside, or a ruin with a chosen model) is the one answer for
+MapRoof.take_off(), the room ceiling (turf_walled, window_roofs), the inside-only kit walls (MapWindow.inside_room())
+and the room's sky (map_lighting); fact house.inside in docs/contracts/facts.json. Fixes 1020 and 2227 (ceiling under
+a kept ruin). Left for slice B (bake, needs a coordinator bake): a way under a taken-off building model is held
+"model" and side_small.model_unseen() skips ways, so nothing frames the doorway inside (118096 north, 19 sides).
+Views: 1020:eyes:0, 2227:eyes:0, 113746:orbit:0:0.5:14, 118096:eyes:0.

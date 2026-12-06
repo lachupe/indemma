@@ -562,7 +562,7 @@ class MapContext extends RefCounted:
 	var host_replace_window: Callable
 	var host_world_surface: Callable
 	var host_set_world_surface: Callable
-	var host_read_landmarks: Callable
+	var host_take_landmarks: Callable
 
 	## The map file and the overlay file the explorer has open ("" for none yet); the document sets the overlay's.
 	func map_path() -> String:
@@ -611,9 +611,8 @@ class MapContext extends RefCounted:
 	func set_world_surface(surface: WorldSurfaceScript) -> void:
 		if host_set_world_surface.is_valid(): host_set_world_surface.call(surface)
 
-	## The landmarks the minimap draws (the explorer's `read_landmarks()`).
-	func read_landmarks() -> Variant:
-		return host_read_landmarks.call() if host_read_landmarks.is_valid() else null
+	func take_landmarks(registry: LandmarkRegistry) -> Variant:
+		return host_take_landmarks.call(registry) if host_take_landmarks.is_valid() else null
 
 	## Makes `overlay` the one in use (the open document's adopt and reload).
 	func set_overlay(overlay: MapOverlay) -> void:

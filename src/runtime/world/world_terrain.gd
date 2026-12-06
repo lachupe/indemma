@@ -183,8 +183,6 @@ func _init() -> void:
 	takeup.spaces_index = GroundDiscovery.spaces_index
 	takeup.foot_of = GroundDiscovery.foot_of
 
-## Takes up a loaded surface for a window, after every map load: the window, its origin and its
-## distant map are new each time. `others` are the other materials that stand on the surface.
 func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[ShaderMaterial]) -> void:
 	surface = loaded
 	origin = window.origin
@@ -193,7 +191,6 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	_cuts_version += 1
 	_cuts_pushed = []
 	_holes_key = []
-	# Every map gets a new window (StartupWatch): its surround stands its views on this land (InstanceSurround.front_height()).
 	window.surround.terrain = self
 	_near_bound = -1
 	_horizon = window.horizon
@@ -205,22 +202,14 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	textures.sight_on = false
 	_preparing = {}
 	takeup._asking = null
-	# The jobs here go one at a time with the new distant map's batch, in its lane (GroundJobs). A job of the map
-	# before still at work is in the lane before: it is let finish first, so that none of the land's jobs for this map
-	# runs beside it (a few ms of the load's own frame, and only where a map is loaded over one whose ground was still
-	# being made). The new batch, started just before this, may have run beside it: the two share known_roads() alone.
 	if not is_same(takeup.ground_jobs, _horizon.ground_jobs):
 		takeup.jobs.drain()
 		takeup.ground_jobs = _horizon.ground_jobs
-	# A job for the map before is dropped, and the base worked out for this one goes to the land whole.
 	takeup.jobs.bump(GroundTakeup.GROUND_JOBS)
 	takeup.jobs.bump(GroundTakeup.GROUND_BASE)
 	takeup._base_asked = null
 	takeup._built = {}
 	takeup._base_table = null
-	# The distant map makes its level 0 from the load's table on a worker (MapHorizon.start_batch()): the base is made
-	# from the same table by a job started with it (seek_base(); one after the other, in the lane), and the level is
-	# kept back until both are there (base_pending()).
 	meter = _horizon.meter
 	_horizon.ground_wait = takeup.base_pending
 	if not _horizon.ground_started.is_connected(seek_base):
@@ -236,8 +225,10 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	active = false
 	visible = false
 	absolute = surface != null and surface.loaded and window.catalogue != null and window.catalogue.layout.has_land()
+	FrameBudget.begin(&"terrain.rings")
 	if rings.is_empty():
 		build_rings()
+	FrameBudget.end(&"terrain.rings")
 	bound = []
 	bound.append_array(materials)
 	bound.append_array(others)
@@ -249,31 +240,37 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	var started: int = Time.get_ticks_msec()
 	_land_catalogue = window.catalogue
 	_land_overlay = window.overlay
+	var made_noise: Variant = _pictures.get("noise")
+	var made_paint: Variant = _pictures.get("paint")
+	FrameBudget.begin(&"terrain.settled")
 	show_settled()
+	FrameBudget.end(&"terrain.settled")
+	FrameBudget.begin(&"terrain.country")
 	show_country()
+	FrameBudget.end(&"terrain.country")
+	FrameBudget.begin(&"terrain.textures")
 	surface.textures()
+	FrameBudget.end(&"terrain.textures")
+	FrameBudget.begin(&"terrain.noise")
 	if noise_texture == null:
-		var noise: Image = noise_image()
+		var noise: Image = made_noise if made_noise is Image else noise_image()
 		noise_texture = ImageTexture.create_from_image(noise)
-		GpuReadback.keep_image(noise_texture, noise)     # the walker reads it back for the land's height (Walker.land_now()), no GPU
-		# Handed once (a global texture set again sets up every material reading it anew): the sea rooms' noise (terrain.gdshader's
-		# sea_noise, TODO FIX.112), and the cover's kind tables for the land (cover_codecs.gdshaderinc cover_table(), FIX.572).
+		GpuReadback.keep_image(noise_texture, noise)
 		RenderingServer.global_shader_parameter_set("sea_noise", noise_texture)
 		RenderingServer.global_shader_parameter_set("cover_tables", CoverCodecs.tables_texture())
+	FrameBudget.end(&"terrain.noise")
+	FrameBudget.begin(&"terrain.bind")
 	for each: ShaderMaterial in bound:
 		surface.bind(each)
 		each.set_shader_parameter("world_origin", Vector2(origin.x, origin.y))
 	water.configure(surface, window.catalogue, origin)
+	FrameBudget.end(&"terrain.bind")
 	var palette: Dictionary = palette_for(window.overlay)
 	for each: ShaderMaterial in materials:
 		each.set_shader_parameter("world_classes", surface.classes_texture)
-		# The sea apart from the lakes (FEAT.54): null leaves the shader's white default, all the water the sea.
 		each.set_shader_parameter("world_sea_mask", surface.sea_mask_texture)
-		# The faces' kinds (FEAT.91 package 6) and the land cover (FEAT.290): both the bake's, the shader only draws them
 		surface.bind_faces_and_cover(each)
 		each.set_shader_parameter("noise_map", noise_texture)
-		# How far the land lies under its own heights: LAND_UNDER is defined once (TerrainFacts), and LandHeight's copy
-		# reads it too (R.3 P1; the shader's default was the same number written out).
 		each.set_shader_parameter("base", -TerrainFacts.LAND_UNDER)
 		for key: String in palette:
 			each.set_shader_parameter(key, palette[key])
@@ -289,14 +286,20 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	textures.sight_texture = null
 	for each: ShaderMaterial in materials:
 		each.set_shader_parameter("sight_on", false)
-	# R6: the ground's paint (LandPaint, land_paint.gdshaderinc).
-	paint.take(surface)
+	FrameBudget.begin(&"terrain.paint")
+	if made_paint is LandPaintScript and (made_paint as LandPaintScript).read_for(surface):
+		paint = made_paint
+	else:
+		paint.take(surface)
+	FrameBudget.end(&"terrain.paint")
 	stats["paint_ms"] = paint.load_ms
 	for each: ShaderMaterial in materials:
 		paint.bind(each)
 	stats["configure_ms"] = Time.get_ticks_msec() - started
+	FrameBudget.begin(&"terrain.push")
 	push()
 	land_changed()
+	FrameBudget.end(&"terrain.push")
 
 ## The land's colours: the land ones are MapRoomView.COLORS, the rest data/world/bake.json's palette but for the mountains'
 ## rock, scree and snow (E26b, the user 2026-10-18: "may be grey needs to be a bit darker?"): the rock darker (it is the
@@ -1270,28 +1273,29 @@ static func country_image(catalogue: MapCatalogue, loaded: WorldSurfaceScript, o
 ## were made of the map, the overlay and the land show_country() draws; else it makes them itself, in the frame.
 var _pictures: Dictionary = {}
 
-## The mountains' country (country_image()) and the regions' rock (RegionRock.region_rock_image()) of the map laid out on `layout`, as
-## show_country() wants them, or {} where it would draw none. Pure: reads the map, the layout, the overlay and the land, writes
-## nothing, so a loader's thread may make them before `layout` is the catalogue's (StartupWatch, LayoutPipeline.Options.land_prep).
 static func land_pictures(catalogue: MapCatalogue, layout: MapLayout, overlay: MapOverlay, loaded: WorldSurfaceScript) -> Dictionary:
 	if catalogue == null or layout == null or loaded == null or not loaded.loaded or not layout.has_land():
 		return {}
 	var palette: Dictionary = palette_for(overlay)
-	return {"catalogue": catalogue, "overlay": overlay, "surface": loaded, "country": country_image(catalogue, loaded, layout),
-		"rock": RegionRock.region_rock_image(catalogue, overlay, loaded, palette["rock_color"], null, layout)}
+	return {"catalogue": catalogue, "overlay": overlay, "surface": loaded, "stamp": layout.world_stamp(),
+		"country": country_image(catalogue, loaded, layout),
+		"rock": RegionRock.region_rock_image(catalogue, overlay, loaded, palette["rock_color"], null, layout), "noise": noise_image(),
+		"paint": LandPaintScript.read(loaded)}
 
-## Keeps land_pictures()' result for the next show_country().
 func take_pictures(made: Dictionary) -> void:
 	_pictures = made
 
-## Hands the land's rings the mountains' country of the map (country_image()) and the regions' rock (region_rock_image()), or none.
+static func pictures_hold(made: Dictionary, catalogue: MapCatalogue, overlay: MapOverlay, loaded: WorldSurfaceScript) -> bool:
+	return not made.is_empty() and made["catalogue"] == catalogue and made["overlay"] == overlay and made["surface"] == loaded \
+		and catalogue.layout != null and made["stamp"] == catalogue.layout.world_stamp()
+
 func show_country() -> void:
 	var on: bool = surface != null and surface.loaded and _land_catalogue != null and _land_catalogue.layout != null \
 		and _land_catalogue.layout.has_land()
 	if on:
 		var made: Dictionary = _pictures
 		_pictures = {}
-		if made.is_empty() or made["catalogue"] != _land_catalogue or made["overlay"] != _land_overlay or made["surface"] != surface:
+		if not pictures_hold(made, _land_catalogue, _land_overlay, surface):
 			made = land_pictures(_land_catalogue, _land_catalogue.layout, _land_overlay, surface)
 		country = made["country"]
 		country_texture = ImageTexture.create_from_image(country)

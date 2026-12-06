@@ -33,6 +33,9 @@ FEAT.527's yaw smoke extended to the new rows; quick_gate; close pictures of a t
 Decided by Fable while the user was away, 2026-12-06 (mume3d-knowledge readings/animation-clips-2026-12-06/decisions-fable.md, section 2); measurements in stance.md beside it.
 Waits on: FEAT.99 (the animation library wired in), FEAT.527 landed and looked at, and the user's word that Kevin's
 non-redistributable files may ship baked inside the game (Fable did not decide this).
+The user, 2026-12-06, asked "may Kevin's animation files, which can't be redistributed, ship baked inside the game?":
+"Yes". This confirms ADR 0198 (Kevin Iglesias clips are closed: kept in indemma-closed, they reach players only inside
+the built packs); no new ADR.
 
 ## Handoff / resume
 
@@ -40,5 +43,5 @@ Updated: 2026-12-06 (Europe)
 Commit: none
 Implemented: nothing yet
 Validation: none
-Next action: the user's word on shipping Kevin's files baked into the game
-Blockers / unverified: the user's licence word; FEAT.99; FEAT.527
+Next action: wait for FEAT.99 (the animation library wired in) and FEAT.527's look; then build
+Blockers / unverified: FEAT.99; FEAT.527 landed and looked at

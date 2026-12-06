@@ -5,8 +5,8 @@
 
 Reads godot-slots/runs.log (beside the git common dir, or --log) and prints, per command (the script a Godot ran, or the
 command's first words), how many runs had a peak= figure and their median, 95th percentile and largest peak in MB, then
-the same over every --script run. HEADLESS_GB in machine.conf is set from this table (a little over the 95th percentile
-of the test scripts), never from a guess. Lines older than the peak= column carry none and are skipped.
+the same over every --script run. What a command is charged comes from tools/lib/slot_charge.py's record, not from this
+table. Lines older than the peak= column carry none and are skipped.
 """
 from __future__ import annotations
 
