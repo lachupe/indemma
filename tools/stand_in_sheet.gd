@@ -2,7 +2,7 @@ extends SceneTree
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const CELL: float = 2.6
-const FIT: float = 1.9
+const FIT: float = 1.6
 const FIGURE_TINTS: Dictionary[String, String] = {
 	"man": "man", "elf": "elf", "dwarf": "dwarf", "hobbit": "hobbit", "orc": "orc", "troll": "troll", "mount": "horse",
 	"quadruped": "cattle", "hound": "wolf", "bird": "bird", "fowl": "fowl", "bat": "bat", "serpent": "snake",
@@ -62,7 +62,10 @@ func _place(stage: Node3D, mesh: Mesh, tint: Color, label: String, cell: Vector3
 	name.font_size = 48
 	name.outline_size = 10
 	name.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	name.position = cell * CELL + Vector3(0.0, -0.25, 0.9)
+	name.no_depth_test = true
+	name.modulate = Color(0.1, 0.1, 0.12)
+	name.outline_modulate = Color(0.95, 0.95, 0.95)
+	name.position = cell * CELL + Vector3(0.0, 0.05, 1.05)
 	stage.add_child(name)
 
 func _light(stage: Node3D) -> void:
