@@ -408,19 +408,9 @@ stop_hangs() {
 }
 
 held=() why="" hot_from=-1 hot_said=0
-charges() {
-  local i pid at gb sum=0
-  for i in "$@"; do
-    pid="" at="" gb=""
-    { read -r pid at gb < "$dir/charge.$i"; } 2>/dev/null
-    [[ -n "$pid" && -n "$at" && "$(born "$pid")" == "$at" && "$gb" =~ ^[0-9]+(\.[0-9]+)?$ ]] || gb="$godot_gb"
-    sum="$(awk -v a="$sum" -v b="$gb" 'BEGIN { print a + b }')"
-  done
-  echo "$sum"
-}
 release() { local i fd; for i in "${!held[@]}"; do fd="${held[$i]}"; exec {fd}>&-; done; held=(); }
 attempt() {
-  local i fd lock busy=0 count=4 highest ok=1 first=1 room busy_slots=() charged
+  local i fd lock busy=0 count=4 highest ok=1 first=1 room busy_slots=()
   exec {lock}>> "$dir/start.lock"
   if ! flock -w 10 "$lock"; then exec {lock}>&-; why="another start is being decided"; return 1; fi
   effective
@@ -440,11 +430,9 @@ attempt() {
     if (( busy >= count_limit )); then why="$busy of $count_limit slots taken$limit_why"; ok=0
     elif (( beside && busy >= count_limit - package_reserve )); then
       why="package $pkg_name runs: $busy of $count_limit slots taken, $package_reserve kept for it"; ok=0
-    elif (( busy > 0 )) && [[ -n "$budget_gb" ]]; then
-      charged="$(charges "${busy_slots[@]}")"
-      if awk -v c="$charged" -v own="$charge_gb" -v b="$budget_gb" 'BEGIN { exit !(c + own > b) }'; then
-        why="$charged GB charged to $busy running, no room for this $charge_gb GB ($what) in the $budget_gb GB budget"; ok=0
-      fi
+    elif (( busy > 0 )) && [[ -n "$budget_gb" ]] \
+        && ! room="$(python3 -I "$(dirname "$0")/lib/slot_charge.py" admit "$dir" "$charge_gb" "$budget_gb" "$reserve_gb" "$godot_gb" "$meminfo" "${busy_slots[@]}")"; then
+      why="$what: $room"; ok=0
     fi
     for i in "${!held[@]}"; do
       if (( first && ok )); then first=0; else fd="${held[$i]}"; exec {fd}>&-; unset "held[$i]"; fi
@@ -452,10 +440,6 @@ attempt() {
   fi
   if (( ok )) && ! load_ok; then why="the load is over $max_load"; ok=0; fi
   if (( ok )) && ! mem_ok; then why="under $min_mem_gb GB of memory available"; ok=0; fi
-  if (( ok && ! exclusive && busy > 0 )) && [[ "$godot_gb" != 0 ]]; then
-    room="$(free_slots "$charge_gb")"
-    if [[ "$room" =~ ^[0-9]+$ ]] && (( room < 1 )); then why="no room for this $charge_gb GB Godot beside the $reserve_gb GB kept for the player"; ok=0; fi
-  fi
   if (( ok )) && ! pressure_ok; then why="the memory pressure is over PRESSURE_MAX (/proc/pressure/memory some avg10)"; ok=0; fi
   if thermal_ok; then
     hot_from=-1

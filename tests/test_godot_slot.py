@@ -168,8 +168,8 @@ class GodotSlot(unittest.TestCase):
             self.assertEqual(out.stdout.strip(), "12", f"GODOT_SLOT_GB={gb}: {out.stderr}")
 
     def test_beside_a_busy_slot_another_starts_only_into_free_memory(self):
-        """FIX.827: the second Godot waits while MemAvailable less the player's reserve holds no GODOT_SLOT_GB, and starts once it
-        does; into empty slots one always starts."""
+        """The second Godot waits while MemAvailable less the player's reserve and less the growth the first still owes (its
+        charge less what it holds now) is under its own charge, and starts once it fits; into empty slots one always starts."""
         meminfo = self.root / "meminfo"
         meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   12582912 kB\n")   # 12 GB free: 8 kept, 4 left
         self.limit(3)
@@ -182,7 +182,10 @@ class GodotSlot(unittest.TestCase):
         second = self.marked("second", 0, **env)
         time.sleep(1.0)
         self.assertNotIn(("second", "start"), self.events(), "the second started into 4 GB beside the player's 8")
-        meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   15728640 kB\n")   # 15 GB: 7 left
+        meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   15728640 kB\n")
+        time.sleep(1.0)
+        self.assertNotIn(("second", "start"), self.events(), "15 GB less 8 kept less the 4.5 GB the first still owes is under 4.5")
+        meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   18874368 kB\n")
         self.finish(first, second)
         got = self.events()
         self.assertLess(got[("second", "start")], got[("first", "end")], "the second waited for the first instead of the memory")

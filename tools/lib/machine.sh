@@ -33,8 +33,6 @@
 #                            instead (tests)
 #   work_priority            sets $work_prio, the words that lower a command while the user plays: `nice -n PLAYER_NICE
 #                            ionice -c 3` (never below NICE), else `nice -n NICE`
-#   free_slots GB            how many more Godots of GB each fit beside the player's reserve now: (MemAvailable -
-#                            PLAYER_RESERVE_GB) / GB (meminfo: GODOT_SLOT_MEMINFO, else /proc/meminfo)
 #   pressure_ok              fails while the memory pressure (`some avg10` of GODOT_SLOT_PRESSURE, else /proc/pressure/memory)
 #                            is over PRESSURE_MAX percent; no file or PRESSURE_MAX 0: no gate
 #   ready_or_stop FILE [WHO] in a worktree: the import cache, the packs and the native libraries must be there, else run
@@ -220,11 +218,6 @@ work_priority() {
   work_prio=(nice -n "$n")
   command -v ionice > /dev/null 2>&1 && work_prio+=(ionice -c 3)
   return 0
-}
-free_slots() {
-  machine_resolve PLAYER_RESERVE_GB
-  awk -v gb="$1" -v r="$machine_value" '/^MemAvailable:/ { if (gb > 0) { n = int(($2 - r * 1048576) / (gb * 1048576)); print (n < 0 ? 0 : n) } }' \
-    "${GODOT_SLOT_MEMINFO:-/proc/meminfo}" 2>/dev/null
 }
 pressure_ok() {
   machine_resolve PRESSURE_MAX

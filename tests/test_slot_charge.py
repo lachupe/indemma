@@ -1,5 +1,6 @@
 """tools/lib/slot_charge.py: a command's slot charge is its own measured peak."""
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -41,6 +42,24 @@ class SlotCharge(unittest.TestCase):
             self.assertEqual(slot_charge.main(["x", "note", record, "tests/b_smoke.gd", "1200"]), 0)
             self.assertEqual(slot_charge.main(["x", "seed", record, str(runs)]), 0)
             self.assertEqual(json.loads(Path(record).read_text()), {"tests/a_smoke.gd": [3000], "tests/b_smoke.gd": [1200]})
+
+    def test_a_start_fits_the_budget_and_what_is_really_left(self):
+        self.assertEqual(slot_charge.admit([], 13.0, 24.0, 8.0, 22.0), "")
+        self.assertIn("budget", slot_charge.admit([(13.0, 13.0)], 11.6, 24.0, 8.0, 30.0))
+        self.assertEqual(slot_charge.admit([(10.0, 10.0)], 5.0, 24.0, 8.0, 14.0), "")
+        self.assertIn("still owed", slot_charge.admit([(10.0, 2.0)], 5.0, 24.0, 8.0, 14.0))
+        self.assertIn("still owed", slot_charge.admit([(4.0, 4.0)], 5.0, 24.0, 8.0, 12.0))
+
+    def test_a_holder_gone_or_unknown_counts_the_default_with_nothing_grown(self):
+        with tempfile.TemporaryDirectory() as folder:
+            Path(folder, "charge.0").write_text("999999999 1 3.0\n")
+            self.assertEqual(slot_charge.holder(folder, "0", 8.0), (8.0, 0.0))
+            self.assertEqual(slot_charge.holder(folder, "1", 8.0), (8.0, 0.0))
+            me = os.getpid()
+            Path(folder, "charge.2").write_text(f"{me} {slot_charge.start_time(me)} 3.0\n")
+            charge, grown = slot_charge.holder(folder, "2", 8.0)
+            self.assertEqual(charge, 3.0)
+            self.assertGreater(grown, 0.0)
 
 
 if __name__ == "__main__":
