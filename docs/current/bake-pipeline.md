@@ -325,7 +325,9 @@ folder, which the next release removes under the bake lock before it starts.
 **A step's code key (A4).** Every step of the piece store takes its code key from one table, `manifest.STEP_CODE` (`step_code()`:
 the import graph of its entry modules, docstrings and comments left out, its Godot reach and data files where it has them); `Dirty`
 refuses a step without a row, a dotted step takes its prefix's row (`planes.land.join.banks`: `planes`). A step's graph never reaches
-`bake/tools/` (the bake-only tools: a change there bakes nothing).
+`bake/tools/` (the bake-only tools: a change there bakes nothing). A check is not a step: the verdict cache of a check (the release
+verify's) takes its key from a second table, `manifest.TOOL_CODE` (`tool_code()`, the same rows), whose graphs may hold bake tools; a
+name has a row in exactly one of the two tables, and a change of a check's own file moves its key and no step's.
 
 **The Godot reach (BAKE.10 C3, G1).** The Godot steps' code is the full static reach of their entry scripts
 (`manifest.godot_reach()`: class names, `extends`, `preload`/`load` literals at every level, autoloads, `project.godot`), its own gate kind

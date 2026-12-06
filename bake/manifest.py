@@ -184,10 +184,14 @@ STEP_CODE = {
     "land": StepCode(CODE["world"], CODE_STOP["world"]),
     "surface": StepCode(CODE["world"], CODE_STOP["world"]),
     "mountain": StepCode(("bake.mountain",)),
-    "verify": StepCode(("bake.verify",), ("bake.needs", "bake.manifest")),
     "side_view": _SIDES, "side_first": _SIDES, "side_plan": _SIDES, "side_laid": _SIDES, "side_models": _SIDES,
     "frame_land": _SIDES, "frame_land_view": _SIDES, "frame_storeys": _SIDES, "frame_storeys_view": _SIDES,
     "side_census": _SIDES, "side_census_view": _SIDES,
+}
+
+
+TOOL_CODE = {
+    "verify": StepCode(("bake.verify",), ("bake.needs", "bake.manifest")),
 }
 
 
@@ -195,14 +199,34 @@ class UnknownStep(KeyError):
     pass
 
 
+def code_row(name):
+    """(table, row) of a store name: its own row, else the row of the longest dotted prefix (planes.land.join.banks: planes), in
+    STEP_CODE (a step: it shapes bytes) or TOOL_CODE (a check: its verdict cache). A name with a row in both, or in neither, raises."""
+    prefix = name
+    while prefix:
+        held = [table for table in (STEP_CODE, TOOL_CODE) if prefix in table]
+        if len(held) > 1:
+            raise UnknownStep("%r has a row in manifest.STEP_CODE and in manifest.TOOL_CODE: a name is a step or a check, not both" % prefix)
+        if held:
+            return held[0], held[0][prefix]
+        prefix = prefix.rpartition(".")[0]
+    raise UnknownStep("the step %r has no row in manifest.STEP_CODE or manifest.TOOL_CODE (name the code it runs)" % name)
+
+
 def step_row(step):
-    """STEP_CODE's row of a step: its own, else the row of the longest dotted prefix (planes.land.join.banks: planes)."""
-    name = step
-    while name:
-        if name in STEP_CODE:
-            return STEP_CODE[name]
-        name = name.rpartition(".")[0]
-    raise UnknownStep("the step %r has no row in manifest.STEP_CODE (name the code it runs)" % step)
+    """STEP_CODE's row of a step (code_row()); a check's name raises."""
+    table, row = code_row(step)
+    if table is not STEP_CODE:
+        raise UnknownStep("%r is a check (manifest.TOOL_CODE), not a step" % step)
+    return row
+
+
+def tool_row(name):
+    """TOOL_CODE's row of a check (code_row()); a step's name raises."""
+    table, row = code_row(name)
+    if table is not TOOL_CODE:
+        raise UnknownStep("%r is a step (manifest.STEP_CODE), not a check" % name)
+    return row
 
 
 def ingested_files():
@@ -221,10 +245,28 @@ def step_files(step, root=ROOTS):
     return files
 
 
+def tool_files(name, root=ROOTS):
+    """The Python files a check's key holds (its TOOL_CODE row's import graph): bake tools and the bake modules they read."""
+    row = tool_row(name)
+    return code_files(*row.python, root=root, stop=row.stop) if row.python else []
+
+
+def tool_code(name, root=ROOTS, project=PROJECT):
+    """The code key of a check's verdict cache: its TOOL_CODE row's Python graph, Godot reach and data files."""
+    return _row_code(tool_row(name), root, project)
+
+
 def step_code(step, root=ROOTS, project=PROJECT):
-    """The code key of a store step (bake/dirty.py Dirty): its row's Python graph (code_key()), Godot reach and data files."""
-    row = step_row(step)
+    """The code key of a store name (bake/dirty.py Dirty): a step's by its STEP_CODE row (no bake tool in its graph: step_files()),
+    a check's by tool_code()."""
+    table, row = code_row(step)
+    if table is TOOL_CODE:
+        return tool_code(step, root, project)
     step_files(step, root)
+    return _row_code(row, root, project)
+
+
+def _row_code(row, root, project):
     python = code_key(*row.python, root=root, stop=row.stop) if row.python else ""
     if not row.godot and not row.data:
         return python
