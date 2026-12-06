@@ -402,6 +402,9 @@ def bake_output(data):
         return data == WORLD_DATA
     return "%" in data or os.path.basename(data) in OUTPUTS
 _GD_AUTOLOAD = re.compile(r'^(\w+)="\*?res://([^"]+\.(?:gd|tscn))"', re.M)
+_GD_BOOT_SETTING = re.compile(r'^(?:boot_splash/image|theme/custom\w*)="res://([^"]+)"', re.M)
+_GD_ENGINE_LOADER = re.compile(r'^\s*extends\s+(?:ResourceFormatLoader|ResourceFormatSaver)\b', re.M)
+GODOT_EXTENSION_LIST = ".godot/extension_list.cfg"
 _GD_TOKENS = re.compile(r'"""[\s\S]*?"""|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|#.*')
 GODOT_PROJECT = "project.godot"
 _GD_CLASS = re.compile(r"^\s*class_name\s+(\w+)", re.M)
@@ -462,6 +465,29 @@ def _gd_autoloads(root):
     return dict(_GD_AUTOLOAD.findall(section.group(1))) if section else {}
 
 
+def _gd_boot(root, classes):
+    """What the engine reads at the start of any script run besides the autoloads: (scripts, files). The class_name scripts that extend
+    ResourceFormatLoader or ResourceFormatSaver (the engine registers every such global class), project.godot's boot splash and theme,
+    and the extensions the engine's extension list names."""
+    scripts = []
+    for rel in sorted(set(classes.values())):
+        with open(os.path.join(root, rel), encoding="utf-8", errors="replace") as handle:
+            if _GD_ENGINE_LOADER.search(_gd_strip(handle.read(), True)):
+                scripts.append(rel)
+    files = []
+    try:
+        with open(os.path.join(root, GODOT_PROJECT), encoding="utf-8") as handle:
+            files += _GD_BOOT_SETTING.findall(handle.read())
+    except OSError:
+        pass
+    try:
+        with open(os.path.join(root, GODOT_EXTENSION_LIST), encoding="utf-8") as handle:
+            files += [line.strip()[len("res://"):] for line in handle if line.strip().startswith("res://")]
+    except OSError:
+        pass
+    return scripts + [rel for rel in files if rel.endswith(".tres")], [rel for rel in files if not rel.endswith(".tres")]
+
+
 def gd_files(*scripts, root=PROJECT):
     """The Godot steps' reach (BAKE.10 C3, G1): the scripts, and every script any of them names, at every level and without a depth
     limit, sorted (paths under `root`): a class by its class_name (outside comments and strings), an autoload by its name, `extends`
@@ -474,8 +500,9 @@ def gd_files(*scripts, root=PROJECT):
     autoloads = _gd_autoloads(root)
     for name, rel in autoloads.items():
         classes.setdefault(name, rel)
-    seen = {}
-    stack = list(scripts) + sorted(autoloads.values())
+    boot_scripts, boot_files = _gd_boot(root, classes)
+    seen = {rel: True for rel in boot_files if os.path.isfile(os.path.join(root, rel))}
+    stack = list(scripts) + sorted(autoloads.values()) + boot_scripts
     while stack:
         rel = stack.pop()
         path = os.path.join(root, rel)
