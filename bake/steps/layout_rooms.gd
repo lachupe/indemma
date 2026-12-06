@@ -1,0 +1,153 @@
+extends SceneTree
+
+const SCHEMA: int = 1
+const SIDES: Array[String] = ["west", "north", "east", "south"]
+const DIRECTIONS: Array[String] = ["west", "north", "east", "south", "up", "down"]
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func run() -> void:
+	var map_path: String = BakeLoad.map_argument()
+	var out: String = BakeLoad.argument("emit")
+	if map_path.is_empty() or out.is_empty():
+		push_error("layout_rooms: --map=SEED and --emit=FILE are required (bake/transform_layout_rooms.py)")
+		quit(2)
+		return
+	if BakeFolder.story_on() or FileAccess.file_exists(BakeFolder.named(BakeFolder.WORLD)) or BakeFolder.trial().is_empty():
+		push_error("layout_rooms: reads no land: run it with MUME_WORLD_FINE=<an empty folder> INDEMMA_HEIGHTS=off (bake/transform_layout_rooms.py)")
+		quit(2)
+		return
+	LandAsk.asking({})
+	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, false, false, BakeLoad.argument("overlay"))
+	if not laid.error.is_empty():
+		push_error(laid.error)
+		quit(1)
+		return
+	var layout: MapLayout = laid.catalogue.layout
+	layout.build_incoming()
+	var rooms: Dictionary = {}
+	for key: Variant in laid.catalogue.rooms:
+		rooms[str(key)] = room_of(laid.catalogue, layout, str(key))
+	var file := FileAccess.open(out, FileAccess.WRITE)
+	if file == null:
+		push_error("layout_rooms: cannot write " + out)
+		quit(1)
+		return
+	file.store_string(JSON.stringify({"schema": SCHEMA, "paths_drawn": layout.paths_drawn, "rooms": rooms}))
+	file.close()
+	print("layout_rooms: %d rooms -> %s" % [rooms.size(), out])
+	quit(0)
+
+static func room_of(catalogue: MapCatalogue, layout: MapLayout, id: String) -> Dictionary:
+	var frame: StringName = layout.frame_of(id)
+	var space: StringName = layout.space_of(id)
+	var cell: Vector3i = layout.cell_of(id)
+	var parents: Array = []
+	var up: StringName = space
+	for step: int in range(64):
+		if up == MapLayout.WORLD:
+			break
+		up = layout.parent_of(up)
+		parents.append(str(up))
+	var beside: Array = []
+	var side_doors: Array = []
+	var door_only: Array = []
+	var outer: Array = []
+	var inner: Array = []
+	var door_inside: Array = []
+	var homes: Array = []
+	var edge_rooms: Array = []
+	var stacked: Array = []
+	var footprints: Array = []
+	for side: int in range(4):
+		beside.append(layout.beside(id, side))
+		side_doors.append(not layout.side_door(id, side).is_empty())
+		door_inside.append(bool(layout.side_door(id, side).get("inside", false)))
+		door_only.append(str(layout.door_only(id, side)))
+		homes.append(space_record(layout, layout.door_only(id, side)) if not str(layout.door_only(id, side)).is_empty() else {})
+		outer.append(str(SpaceNesting.outer_portal(layout, id, side)))
+		inner.append(not SpaceRead.inner_footprint(layout, id, side).is_empty())
+		var on_edge: Array = []
+		for edge_cell: Vector3i in layout.edge_cells(id, side):
+			on_edge.append(layout.rooms_at(frame, edge_cell).map(func(m: Variant) -> String: return str(m)))
+		edge_rooms.append(on_edge)
+		stacked.append(stacked_rooms(layout, id, side))
+		var printed: Variant = SpaceRead.footprints(layout, MapLayout.WORLD).get(cell + Grid.OFFSETS[side]) if frame == MapLayout.WORLD else null
+		footprints.append(space_record(layout, StringName(str(printed))) if printed != null else {})
+	var around: Array = []
+	for y: int in range(-1, 2):
+		for x: int in range(-1, 2):
+			if x != 0 or y != 0:
+				around.append(layout.rooms_at(frame, cell + Vector3i(x, y, 0)))
+	var steps: Dictionary = {}
+	for direction: String in DIRECTIONS:
+		var side: int = SIDES.find(direction)
+		var each: Dictionary = {}
+		for target: String in ExitRule.of_room(catalogue.rooms, id, direction):
+			var adjacent: bool = RectIndex.adjacent(layout, id, target, side) if side >= 0 \
+				else layout.frame_of(id) == layout.frame_of(target) and layout.cell_of(target) - cell == Vector3i(0, 0, 1 if direction == "up" else -1)
+			var origin: Vector3i = layout.cell_of(id)
+			var rise: float = RectIndex.room_transform(layout, target, frame, origin).origin.y - RectIndex.room_transform(layout, id, frame, origin).origin.y
+			each[target] = {"adjacent": adjacent, "rise": rise}
+		if not each.is_empty():
+			steps[direction] = each
+	var paths: Array = []
+	for record: PathRecord in layout.paths_touching(id):
+		var crossings: Array = []
+		for crossing: PathRecord.Crossing in record.crossings:
+			crossings.append([crossing.cell.x, crossing.cell.y, crossing.side, crossing.offset])
+		paths.append({"from": record.from, "to": record.to, "pivot": record.pivot, "dir": record.dir, "kind": record.kind,
+			"river": record.river, "enter_side": record.enter_side, "crossings": crossings})
+	var in_space: Rect2 = layout.rect_in(id, space)
+	var under: Array = []
+	for other: String in layout.taken_by(in_space, space, cell.z - 1):
+		under.append(other)
+	var level: Array = []
+	for other: String in layout.taken_by(in_space, space, cell.z, [id]):
+		level.append([other, layout.ground.room_floor(other)])
+	var village: StringName = Settlements.settlement_of(layout, id)
+	var settlement: Dictionary = space_record(layout, village) if village != MapLayout.WORLD else {}
+	var placed: Transform3D = RectIndex.room_transform(layout, id, MapLayout.WORLD)
+	var front: Dictionary = layout.front_way(space)
+	var flow: Vector2 = WaterFlow.flow(catalogue, id)
+	var cell_rooms: Array = []
+	for south: int in range(-1, 2):
+		for east: int in range(-1, 2):
+			cell_rooms.append(id if east == 0 and south == 0 else GroundEdges.cell_room(layout, id, east, south))
+	return {"deck_over": LayoutLand.deck_over(layout, id), "under_bridge": LandRead.under_bridge(layout, id),
+		"river_under": MapLayout.river_under(layout, id), "deck_banks": LandRead.deck_banks(layout, id), "flow": [flow.x, flow.y], "by_cell": ElevationRead.by_cell(layout, id), "cell_rooms": cell_rooms, "settlement": settlement,
+		"frame": str(frame), "space": str(space), "family": layout.family_of(space), "walls": str((layout.space(space).get("entry", {}) as Dictionary).get("walls", "")), "parents": parents, "group": str(layout.group_of(id)),
+		"cell": [cell.x, cell.y, cell.z], "centre": [layout.centre_of(id).x, layout.centre_of(id).y], "size": [layout.dims_of(id).x, layout.dims_of(id).y],
+		"scale": layout.scale_of(id), "realised": layout.realised(id), "floor": layout.ground.room_floor(id), "beside": beside,
+		"around": around, "side_door": side_doors, "door_only": door_only, "outer_portal": outer, "inner_footprint": inner,
+		"side_models": (layout.side_models_of(id).keys() as Array), "incoming": layout.frames.incoming.get(id, []), "steps": steps,
+		"paths": paths, "under": under, "level": level, "side_door_inside": door_inside, "homes": homes, "edge_rooms": edge_rooms,
+		"stacked": stacked, "footprint_beside": footprints, "is_deck": layout.is_deck(id), "fronts_from": layout.frames.fronts_from.has(id),
+		"has_side_doors": layout.doors.has_side_doors(id), "own_space": space_record(layout, space), "space_door_only": SpaceSchema.door_only(layout.space(space)),
+		"front_way": {"room": str(front.get("room", "")), "to": str(front.get("to", "")), "dir": str(front.get("dir", ""))},
+		"world": [placed.origin.x, placed.origin.z, placed.basis.x.x, placed.basis.x.z, placed.basis.z.x, placed.basis.z.z]}
+
+static func space_record(layout: MapLayout, space: StringName) -> Dictionary:
+	var record: Dictionary = layout.space(space)
+	return {"space": str(space), "family": str(record.get("family", "")), "display": str(record.get("display", "")),
+		"door_look": str(record.get("door_look", "")), "front_to": str(layout.front_way(space).get("to", "")),
+		"members": (record.get("members", []) as Array).map(func(m: Variant) -> String: return str(m)),
+		"front": str((record.get("front", {}) as Dictionary).get("room", "")),
+		"claimed": (record.get("claimed", []) as Array).map(func(m: Variant) -> String: return str(m)),
+		"has_claimed": record.has("claimed")}
+
+static func stacked_rooms(layout: MapLayout, id: String, side: int) -> Array:
+	var rect: Rect2 = layout.rect_of(id)
+	var storey: int = layout.storey_of(id)
+	var frame: StringName = layout.frame_of(id)
+	var offset: Vector3i = Grid.OFFSETS[side]
+	var probe: Rect2 = Rect2(rect.position + Vector2(maxf(offset.x, 0.0) * rect.size.x + minf(offset.x, 0.0) * 0.5, maxf(offset.y, 0.0) * rect.size.y + minf(offset.y, 0.0) * 0.5),
+			Vector2(rect.size.x if offset.x == 0 else 0.5, rect.size.y if offset.y == 0 else 0.5))
+	var found: Array = []
+	for other_storey: int in range(storey - Settlement.STACK_REACH, storey + Settlement.STACK_REACH + 1):
+		if other_storey == storey:
+			continue
+		for other: String in layout.taken_by(probe, frame, other_storey) + (layout.taken_by(rect, frame, other_storey) if other_storey > storey else []):
+			found.append(other)
+	return found

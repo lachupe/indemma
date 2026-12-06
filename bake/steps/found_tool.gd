@@ -1191,7 +1191,7 @@ func layout_only(map_path: String) -> Dictionary:
 	return {"code": DONE, "out": "found layout: %s\n" % BakedLayout.path_in(land_dir), "err": ""}
 
 func write_layout(map_path: String) -> String:
-	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, false)
+	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, false, OverlaySchema.GAME_OVERLAY)
 	if not laid.error.is_empty():
 		return "found land could not lay the map out as the game draws it: " + laid.error
 	var text: String = JSON.stringify(BakedLayout.state_of(laid.catalogue), "", true, true)

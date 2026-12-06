@@ -74,32 +74,18 @@ func run() -> void:
 	var all: Array[Dictionary] = await survey(self, app, rooms, count)
 	quit(1 if report(all, threshold) > 0 else 0)
 
-## Merges a relief_scale layer's rooms into the explorer's overlay (tools/relief_capture.gd's way) and waits for the
-## window to be built again.
 static func merge_relief(tree: SceneTree, explorer: Node3D, path: String) -> void:
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if not parsed is Dictionary:
-		push_error("No relief layer read from " + path)
+	var app: MapExplorer = explorer as MapExplorer
+	var folder: String = BakedFixture.folder_for("figures_relief")
+	var why: String = BakedFixture.bake(app.map_path, path, folder)
+	if not why.is_empty():
+		push_error(why)
 		return
-	var candidate := MapOverlay.new()
-	candidate.seeding = RoomSeeding.seeded_items
-	if not OverlayMerge.load_files(candidate, HeadlessWorld.stack([]), explorer.catalogue, true):
-		push_error(candidate.error)
-		return
-	var rooms: Dictionary = candidate.data.get("rooms", {})
-	var given: Dictionary = (parsed as Dictionary).get("rooms", {})
-	var bound: int = 0
-	for key: String in given:
-		var id: String = SpaceIds.bound_key(key, explorer.catalogue)
-		if not explorer.catalogue.rooms.has(id) or not given[key] is Dictionary or not (given[key] as Dictionary).has("relief_scale"):
-			continue
-		if not rooms.has(id):
-			rooms[id] = {}
-		(rooms[id] as Dictionary)["relief_scale"] = clampf(float(given[key]["relief_scale"]), 0.7, 1.0)
-		bound += 1
-	candidate.data["rooms"] = rooms
-	explorer.document.adopt_overlay(candidate, Callable(), true)
-	print("figures_ground_probe: %d relief_scale rooms merged from %s" % [bound, path])
+	BakedFixture.use(folder)
+	app.startup_watch.begin_load(app.map_path, path)
+	while app.loading:
+		await tree.process_frame
+	print("figures_ground_probe: the map baked and loaded with %s" % path)
 	await settle(tree, explorer)
 
 static func settle(tree: SceneTree, explorer: Node3D) -> void:

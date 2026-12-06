@@ -226,24 +226,6 @@ func play(result: Dictionary) -> bool:
 	var reveals: PackedStringArray = HeadlessWorld.argument("reveal", "").split(",", false)
 	if not reveals.is_empty():
 		await discovery_legs(reveals, window, catalogue)
-	if HeadlessWorld.flag("reload-overlay"):
-		var reload: Callable = func() -> bool:
-			if app.get("document") == null:
-				return false
-			app.document.take_overlay_laid_out()
-			return true
-		await leg("reload_", "", window, catalogue, reload, 20000)
-	if HeadlessWorld.flag("adopt-overlay"):
-		var explorer: MapExplorer = app as MapExplorer
-		var candidate := MapOverlay.new()
-		candidate.seeding = RoomSeeding.seeded_items
-		var read: bool = explorer != null and OverlayMerge.load_files(candidate, OverlayMerge.stack(explorer.overlay_path), catalogue)
-		var adopt: Callable = func() -> bool:
-			if not read:
-				return false
-			explorer.document.adopt_overlay(candidate)
-			return true
-		await leg("adopt_", "", window, catalogue, adopt, 20000)
 	window.set_process(false)
 	await walk(catalogue, window, int(HeadlessWorld.argument("steps", "40")))
 	profile("walk_")
@@ -295,8 +277,6 @@ func distant_check(window: Node) -> void:
 		distant_ready_ms = ms_since(_finish_started)
 
 func busy(window: Node) -> bool:
-	if app != null and app.document.overlay_worker != null:
-		return true
 	if not (window.get("pending") as Array).is_empty() or not (window.get("retiring") as Array).is_empty():
 		return true
 	for part: String in ["surround", "horizon"]:

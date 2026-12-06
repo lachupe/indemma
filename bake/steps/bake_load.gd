@@ -40,13 +40,14 @@ static func argument(name: String) -> String:
 ## user's overlay file laid over the shipped layers (the door re-bake of a hand edit, FEAT.207 step 3); never the full bake's.
 ## The ways up and down stand where the bake folder's records say (WayRecords, as the game reads them); `rules` (bake_ways.gd, which
 ## writes those records), or a folder with none yet, lays the map out with the rules themselves (WayRules.use_rules()).
-static func load(map_path: String, story: bool, plan_ledges: bool, edited_overlay: String = "", rules: bool = false) -> LayoutPipeline.LayoutResult:
+static func load(map_path: String, story: bool, plan_ledges: bool, edited_overlay: String = "", rules: bool = false, layers: Array[String] = []) -> LayoutPipeline.LayoutResult:
 	WayRules.use_rules(rules or not WayRecords.present())
 	var options := LayoutPipeline.Options.new()
 	options.check_edits = false
 	options.apply_story = story
 	options.plan_ledges = plan_ledges
-	var laid: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, OverlayMerge.stack(edited_overlay) if not edited_overlay.is_empty() else MapOverlay.DEFAULTS.duplicate(), options)
+	var stack: Array[String] = layers.duplicate() if not layers.is_empty() else OverlayMerge.stack(edited_overlay) if not edited_overlay.is_empty() else MapOverlay.DEFAULTS.duplicate()
+	var laid: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, stack, options)
 	if laid.error.is_empty():
 		LayoutPipeline.commit(laid)
 		EdgeWays.owner_for(laid.catalogue, laid.overlay)

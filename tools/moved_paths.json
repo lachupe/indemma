@@ -887,5 +887,6 @@
  "src/shared/map/found_layer.gd": "bake/layout/found_layer.gd",
  "src/shared/map/rule_settings.gd": "bake/layout/rule_settings.gd",
  "src/shared/map/cave_room_field.gd": "src/runtime/rooms/cave_room_field.gd",
- "src/shared/map/feature_layer.gd": "src/runtime/rooms/feature_layer.gd"
+ "src/shared/map/feature_layer.gd": "src/runtime/rooms/feature_layer.gd",
+ "src/shared/map/canopy.gd": "src/runtime/rooms/canopy.gd"
 }

@@ -111,9 +111,11 @@ def inputs(map, work, facts_out=None):
     edges = ["tools/edges_bake.sh", "--map=%s" % map, "--out=%s" % os.path.join(work, "edges.json.gz"), "--people=%s" % people_file(work),
              "--front-stairs=%s" % front_stairs_file(work)]
     people = [PYTHON, "-m", "bake.transform_people", "--map=%s" % map, "--out=%s" % people_file(work)]
-    rooms = [PYTHON, "-m", "bake.transform_rooms", "--map=%s" % map, "--out=%s" % rooms_file(work), "--people=%s" % people_file(work)]
+    layout_rooms = [PYTHON, "-m", "bake.transform_layout_rooms", "--map=%s" % map]
+    rooms = [PYTHON, "-m", "bake.transform_rooms", "--map=%s" % map, "--out=%s" % rooms_file(work)]
     return [("reading facts", facts), ("people: who built each room (bake/folk.py)", people),
-            ("edges: every side one edge with its kind", edges), ("rooms: every room's facts (bake/transform_rooms.py)", rooms),
+            ("edges: every side one edge with its kind", edges), ("rooms layout: the layout the room facts read (bake/transform_layout_rooms.py)", layout_rooms),
+            ("rooms: every room's facts (bake/transform_rooms.py)", rooms),
             ("bake facts: settle input and census (story off)", godot)]
 
 
