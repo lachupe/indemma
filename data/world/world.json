@@ -4,11 +4,11 @@
 	"tool": "tools/world_bake.py",
 	"recipe": "data/world/bake.json",
 	"map": {
-		"file": "nazgum-faine-2026-11-25-541dc62a.xml",
+		"file": "map",
 		"rooms": 30035,
-		"sha1": "a338b2e7e30dafe8a3552b60983dfc7dc77b2460",
-		"sha256": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
-		"bytes": 29888471
+		"sha1": "9f71b21f4b0f3fcc2255788fa18dacdc453e2092",
+		"sha256": "1653f686a3d9d01658ad0911276e0f0210cc2ee285cad770d03caf90dd3fcb53",
+		"bytes": 20139086
 	},
 	"found": {
 		"rules": "e65163506d073bc3a4ac3f69ab6028c9",
@@ -7451,7 +7451,7 @@
 				607,
 				-14
 			],
-			"seconds": 5.7,
+			"seconds": 10.8,
 			"classes": {
 				"file": "paint_classes.bin",
 				"width": 1160,
@@ -7504,15 +7504,15 @@
 			"cuts: cut_joins": 0.1,
 			"cuts: lip_cuts": 0.1,
 			"tile_index": 0.1,
-			"read_back": 2.9,
+			"read_back": 3.0,
 			"blades": 0.0,
 			"notch": 0.0,
-			"outputs": 1.0,
-			"paint": 2.0,
-			"total": 6.2,
+			"outputs": 0.6,
+			"paint": 0.6,
+			"total": 4.3,
 			"tiles": 889,
 			"tiles_cached": 889,
-			"tile_seconds_sum": 25.5,
+			"tile_seconds_sum": 27.3,
 			"cg_iterations_mean": 0.0,
 			"cg_residual_max": 0.0
 		},
@@ -229253,7 +229253,7 @@
 							"storey": 0
 						},
 						"dropped": {
-							"a room of the space, which has no height on the land": 0
+							"a room of the space, which has no height on the land": 1
 						},
 						"vetoed": []
 					},

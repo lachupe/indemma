@@ -6,7 +6,7 @@
     folk_of(word)   the row a culture word names (`words`, else the word itself where it is a row), "" for none
 
 The people of a room (place.people, O1): the rules (build_people()); the release's people step runs them on the piece store and
-writes people.json (bake/transform_people.py, ADR 0256). Its freshness is the bake's one answer (bake/stale.py, `arg:people` held by
+writes people.json (bake/transform_people.py, ADR 0256). Its freshness is the bake's one answer (bake/needs.py, `arg:people` held by
 content); the record carries no input stamps.
 """
 from __future__ import annotations
@@ -104,7 +104,7 @@ RECORD = os.path.join(PROJECT, "data", "world", PEOPLE_FILE)
 
 class PeopleStale(RuntimeError):
     """people.json is missing: the reader refuses rather than read no people (the 5 Shire houses that turned to Men's timber,
-    2026-12-03, read a missing file as "no people"). Whether it is current is the bake's question (bake/stale.py), not the reader's."""
+    2026-12-03, read a missing file as "no people"). Whether it is current is the bake's question (bake/needs.py), not the reader's."""
 
 
 def people_word(word, doc=None):

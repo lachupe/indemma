@@ -31,11 +31,7 @@ class NoKeep:
         pass
 
 
-# ---------------------------------------------------------------------------------------------------------------------------------
-# FEAT.517 (bake reshaping, worker B2): the tiles' outcomes as pieces in the store, solved again where an input piece they read changed
-# (bake/tile_pieces.py): no tolerance compare, no touched area, no seal by a file's hash (the old keep folder, deleted in the final merge).
-# ---------------------------------------------------------------------------------------------------------------------------------
-MARGIN_CELLS = 32           # a changed room or ledge reaches this far (bake/touched.py MARGIN_CELLS: floors within 6 cells, land within 25)
+MARGIN_CELLS = 32
 
 
 def tile_key(cells):
@@ -55,14 +51,19 @@ def _cell_pairs(v):
         isinstance(c, (list, tuple)) and len(c) == 2 and all(isinstance(x, (int,)) or hasattr(x, "__index__") for x in c) for c in v)
 
 
-def _rooms_of(x):
-    """The rooms a record names (its `rooms`: a list or a dict keyed by room; or its `room`), as strings; empty: none."""
-    rooms = x.get("rooms")
-    if isinstance(rooms, dict):
-        return {str(r) for r in rooms}
-    if isinstance(rooms, (list, tuple)) and rooms and all(isinstance(r, (str, int)) for r in rooms):
-        return {str(r) for r in rooms}
-    return {str(x["room"])} if isinstance(x.get("room"), (str, int)) else set()
+def _rooms_of(x, ids):
+    """The rooms of `ids` a record names anywhere in it (keys and values at any depth, as strings)."""
+    out, todo = set(), [x]
+    while todo:
+        value = todo.pop()
+        if isinstance(value, dict):
+            out.update(str(k) for k in value if str(k) in ids)
+            todo.extend(value.values())
+        elif isinstance(value, (list, tuple, set, frozenset)):
+            todo.extend(value)
+        elif isinstance(value, (str, int)) and not isinstance(value, bool) and str(value) in ids:
+            out.add(str(value))
+    return out
 
 
 class Inputs:
@@ -86,10 +87,10 @@ class Inputs:
             self.fields[name] = {x: True for x in value}
         elif isinstance(value, list) and value and all(isinstance(x, dict) and str(x.get("id")) in ids for x in value):
             self.fields[name] = {str(x["id"]): x for x in value}
-        elif isinstance(value, list) and value and all(isinstance(x, dict) and _rooms_of(x) and _rooms_of(x) <= ids for x in value):
-            by_room = {}                 # a list of records each naming its rooms (sockets, ridges, lakes...): each record is its rooms'
-            for n, x in enumerate(value):
-                for r in _rooms_of(x):
+        elif isinstance(value, list) and value and all(isinstance(x, dict) and _rooms_of(x, ids) for x in value):
+            by_room = {}
+            for x in value:
+                for r in _rooms_of(x, ids):
                     by_room.setdefault(r, []).append(x)
             self.fields[name] = by_room
         elif _cell_pairs(value):
@@ -114,6 +115,24 @@ class Inputs:
         for n, s in self.cells.items():
             out["c." + n] = digest_of(sorted(c for c in s if x0 - margin <= c[0] <= x1 + margin and y0 - margin <= c[1] <= y1 + margin))
         return out
+
+
+KEYED_APART = {
+    "world": "a folder: the tiles read its documents, keyed below",
+    "world_out": "the folder the stage writes",
+    "out": "the stage's scratch folder",
+    "mapxml": "the map: its rooms reach the tiles as the `map` input, per room",
+    "keep": "the stage's keep object",
+    "regions": "the tiles themselves: ctx `tiles`",
+    "global_planes": "the room planes: the `plane` field, per room",
+    "abrupt_faces": "keyed per room of each face's pair",
+}
+
+
+def context_fields(pc):
+    """Every field of the planes context a tile reads, but those KEYED_APART: a field added to PlanesContext is keyed without a word here."""
+    import dataclasses
+    return [f.name for f in dataclasses.fields(pc) if f.name not in KEYED_APART]
 
 
 class PieceKeep:
@@ -149,8 +168,8 @@ class PieceKeep:
         got.add("heights.rooms", hdoc.get("rooms", {}))
         got.add("plane", {str(k): [float(x) for x in v] for k, v in pc.global_planes.items()})
         got.add("water.level", {str(r): levels.get(int(n)) for r, n in wdoc.get("rooms", {}).items()})
-        for name in ("side_facts", "rock_edges", "hold", "waded", "vacated_cells", "footprint_cells", "land_shapes", "aprons", "sea"):
-            value = getattr(pc, name, None)
+        for name in context_fields(pc):
+            value = getattr(pc, name)
             if value is not None:
                 got.add("pc." + name, value if not isinstance(value, set) or not value or not all(isinstance(x, str) for x in value)
                         else sorted(value))
@@ -171,7 +190,7 @@ class PieceKeep:
                 rec["_rect"] = [int(v) for v in core]
             else:
                 r = (inputs.get("map") or {}).get(room, {}).get("rect")
-                if r:          # (x, y, w, h) cells, centre-based: the cells it covers
+                if r:
                     x, y, w, h = r
                     rec["_rect"] = list(touched.points_of((int(np.floor(x + 0.5)), int(np.floor(y + 0.5)),
                                                            int(np.ceil(x + w - 0.5)), int(np.ceil(y + h - 0.5))), box))
@@ -181,10 +200,10 @@ class PieceKeep:
                 for x in json.load(handle).get("ledges", []):
                     if x.get("course"):
                         ledges[digest_of(touched._ledge_key(x))] = {"rooms": [str(r) for r in x.get("rooms", [])], "course": x["course"]}
-        except (OSError, ValueError):
+        except FileNotFoundError:
             pass
         self._rooms_new = rooms
-        self._planes = {str(k): [float(x) for x in v] for k, v in pc.global_planes.items()}     # the room planes, this step's output piece
+        self._planes = {str(k): [float(x) for x in v] for k, v in pc.global_planes.items()}
         tile_in = {k: got.tile_in(c, box) for k, c in zip(self.keys, self.cells)}
         by_key = dict(zip(self.keys, range(len(self.keys))))
 
@@ -252,11 +271,11 @@ class PieceKeep:
                 with open(path + ".pkz", "rb") as handle:
                     outcomes[t] = handle.read()
                 continue
-            replayed += 1                                # (replayed in a tile's process: self.replayed is that process's)
+            replayed += 1
             if self.rec.source == self.rec.step:
-                outcomes[t] = None                       # replayed from this step's own piece: it stands
+                outcomes[t] = None
             else:
-                outcomes[t] = self.rec.replay_bytes(t)   # replayed from the base step's: this step's piece now
+                outcomes[t] = self.rec.replay_bytes(t)
         order = [[t, (rows.get(k) or {}).get("write", {}).get("reaches_added"), (rows.get(k) or {}).get("write", {}).get("steps_added")]
                  for k, t in enumerate(self.keys)]
         d = self.rec.d

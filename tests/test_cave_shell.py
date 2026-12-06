@@ -491,16 +491,12 @@ class Rules(unittest.TestCase):
                     view = C.from_parts(mesh.build(StoreyField(p, 0)))
                     self.assertEqual(C.cut_end_gaps(p, 0, view), {}, "%s at %s, %s way: the void shows beside it" % (owner, (x, y), word))
 
-    def test_the_shell_closes_a_side_into_a_built_room_up_to_its_ceiling_unless_its_kit_walls_it(self):
-        # Block B1 (MAPEDIT.1294, 119145 -> 119144 Shattered Forge): the jambs stood only where the rock met the side and up to the rock's cap;
-        # the built room's vault reached higher, and over and beside them the room looked into the void. Now the rock faces the room over the
-        # whole side, from under the lower floor up to the built room's ceiling, cut only by the way's hollow (a lintel over it), the part over
-        # the cap seen only from inside; a side the room's kit walls gets no face of the shell's. Any finish, floors level or stepped.
+    def test_the_shell_closes_a_side_into_a_built_room_up_to_its_ceiling_whatever_its_kit(self):
         from tools import cave_shell_census as C
         for owner in ("natural", "rough"):
             for x, y, lift in ((10, 10, 0.0), (23, 7, 2.0)):
                 cave = room(1, x, y, owner=owner)
-                hall = R.Room("2", "Shattered Forge", "INDOORS", x - 0.5, y + 0.5, 1.0, 1.0, 0, lift, "dwarven_ruined", "built", False, sides="----")
+                hall = R.Room("2", "Shattered Forge", "INDOORS", x - 0.5, y + 0.5, 1.0, 1.0, 0, lift, "dwarven_ruined", "built", False)
                 p = place([cave, hall])
                 p.stubs.append(("1", R.STEP["north"], "open", "2"))
                 parts = mesh.build(StoreyField(p, 0))
@@ -520,9 +516,58 @@ class Rules(unittest.TestCase):
                 mid = v[tri].mean(axis=1)
                 on = np.abs(-mid[:, 2] - side) < 0.1
                 self.assertLess(float(mid[on, 1].max()), lift + mesh.BUILT_CEILING - 0.5, "what stands over the cap is seen only from inside")
-                hall.kit, hall.sides = "dwarven", "---k"        # its kit walls its south side: its own wall stands there
-                self.assertEqual([len(t) for _v, t in mesh.jambs(StoreyField(p, 0))], [0, 0],
-                                 "%s at %s: a second face of the shell's stands on the kit's wall" % (owner, (x, y)))
+                hall.kit = "dwarven"
+                self.assertGreater(len(mesh.jambs(StoreyField(p, 0))[0][1]), 0, "%s at %s: the face stands whatever the kit" % (owner, (x, y)))
+
+    def test_a_room_under_the_sky_is_no_built_room_and_a_way_into_it_ends_open(self):
+        cave = room(1, 10, 10)
+        hall = R.Room("2", "Hall", "INDOORS", 10.5, 9.5, 1.0, 1.0, 0, 0.0, "dwarven", "built", False, sky="roofed")
+        lake = R.Room("3", "Lake", "SHALLOW", 9.5, 8.5, 1.0, 1.0, 0, 0.0, "numenorean", "built", False, sky="open")
+        p = place([cave, hall, lake])
+        self.assertEqual(p.built_on(0), [hall])
+        self.assertEqual(p.open_on(0), [lake])
+        self.assertEqual([R.end_of(p, "1", o) for o in ("2", "3", "99")], [R.ROOM_END, R.OPEN_END, R.OUT_END])
+
+    def test_the_rock_ends_on_its_own_edge_toward_a_room_under_the_sky_with_the_way_a_mouth(self):
+        from tools import cave_shell_census as C
+        from bake.cave_shell import field as fields
+        for owner in ("natural", "rough", "finished"):
+            for x, y, lift in ((10, 10, 0.0), (23, 7, 0.0), (41, 30, -0.8)):
+                for way in (True, False):
+                    cave = room(1, x, y, owner=owner)
+                    lake = R.Room("2", "Lake", "SHALLOW", x - 0.5, y - 1.5, 1.0, 1.0, 0, lift, "numenorean", "built", False, sky="open")
+                    p = place([cave, lake])
+                    if way:
+                        p.stubs.append(("1", R.STEP["south"], "ford", "2"))
+                    parts = mesh.build(StoreyField(p, 0))
+                    view = C.from_parts(parts)
+                    (cx, cy), (hx, hy) = cave.centre, cave.half
+                    side = cy - hy
+                    what = "%s at %s, %s" % (owner, (x, y, lift), "a way" if way else "no way")
+                    for name in ("cap", "rim", "walls"):
+                        v, _n, tri = parts[name]
+                        e = np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]])
+                        e.sort(axis=1)
+                        u, count = np.unique(e, axis=0, return_counts=True)
+                        b = u[count == 1]
+                        a, z = v[b[:, 0]], v[b[:, 1]]
+                        on = (np.abs(-a[:, 2] - side) < 0.05) & (np.abs(-z[:, 2] - side) < 0.05) & (np.hypot(a[:, 0] - z[:, 0], a[:, 2] - z[:, 2]) > 0.5)
+                        self.assertFalse(on.any(), "%s: the %s ends straight on the side's line" % (what, name))
+                    for name, (v, _n, tri) in parts.items():
+                        corners = v[tri]
+                        deep = (-corners[:, :, 2].max(axis=1) < side - fields.MOUTH_REACH - mesh.EDGE_OUT) & (np.abs(corners[:, :, 0].mean(axis=1) - cx) < hx)
+                        deep &= corners[:, :, 1].max(axis=1) > lift + 0.15
+                        self.assertFalse(deep.any(), "%s: the shell's %s stands over the open room's floor" % (what, name))
+                    for along in (-6.0, -4.0, 4.0, 6.0):
+                        for eye in (0.6, 1.6):
+                            seen = C.sight((cx + along, lift + eye, -(side - 6.0)), (cx + along, lift + eye, -(side + 3.0)), view, C.SEEN)
+                            self.assertTrue(seen, "%s: the void shows from the open room at %.1f, %.1f up" % (what, along, eye))
+                    if way:
+                        for eye in (0.4, 1.2, 2.4):
+                            for name in ("walls", "walls_high", "rim", "cap"):
+                                v, _n, tri = parts[name]
+                                hit = C.segment_hits((cx, eye, -cy), (cx, lift + eye, -(side - 3.0)), v, tri)
+                                self.assertFalse(hit.any(), "%s: the %s closes the mouth at %.1f up" % (what, name, eye))
 
     def test_a_far_exit_cuts_no_tunnel_through_the_rooms_between(self):
         a, mid, b = room(1, 10, 10), room(2, 12, 10), room(3, 14, 10)

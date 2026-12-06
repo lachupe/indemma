@@ -10,7 +10,7 @@ TOOLS = os.path.join(HERE, "..", "tools")
 BAKE = os.path.join(HERE, "..", "bake")
 
 # file -> allowed count of path hacks (remove an entry when it reaches 0). bake/ imports no tools/ module at all: no ceiling.
-HACK_CEILING = {'compare.py': 1, 'face_kinds.py': 1, 'held_over_drops.py': 1, 'influence.py': 1, 'landmarks.py': 1, 'manifest.py': 1, 'paint_stage.py': 1, 'pits.py': 1, 'stage_bisect.py': 1, 'stale.py': 1, 'straight_faces.py': 1, 'touched.py': 1, 'water_verdict.py': 1}
+HACK_CEILING = {'compare.py': 1, 'face_kinds.py': 1, 'held_over_drops.py': 1, 'influence.py': 1, 'landmarks.py': 1, 'manifest.py': 1, 'paint_stage.py': 1, 'pits.py': 1, 'straight_faces.py': 1, 'touched.py': 1, 'water_verdict.py': 1}
 
 
 def tops():

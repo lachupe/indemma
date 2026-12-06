@@ -186,9 +186,8 @@ stage again (264 s). Then the steps only stage 2 runs:
 
 ## How a bake knows what to redo
 
-- `bake/stale.py` compares the kept bake's manifest with the tree and names the first stale stage.
-- A release keeps its snapshots and tiles in `<storage>/release-keep/`; the next one continues there.
-- The Godot steps always run and their outputs are compared by content: unchanged outputs make nothing stale.
+- `bake/needs.py` compares the bake's manifest with the tree and names the steps a change wakes (NEEDS BAKE).
+- Every step runs in every release and replays from the piece store what its inputs did not move; nothing is kept between releases.
 - `bake/reach.py` names the rooms a change reaches where the input is read room by room; `bake/touched.py` turns
   moved floors into the tiles to solve again. Code changes are not bounded.
 - Intended rule for every input of the bake: no number taken from a previous bake's land, so that a bake is a

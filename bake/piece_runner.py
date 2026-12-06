@@ -1,31 +1,14 @@
-"""One parallel runner for the per-piece work inside a step (FEAT.517 bake reshaping, round 2, worker P).
+"""The bake's one fork pool for the per-piece work inside a step: fn(key) over the keys on N forked workers, the values back in key order.
 
-The user (2026-12-05): "I was actually mainly talking about processing one step in parallel, i.e. run 12 transformers of the same stage at
-once, not one."
-
-    from bake import piece_runner
-    fresh = piece_runner.compute("side_first", dirty_keys, lambda k: one(k))     # {key: value}, in the order of the keys given
-    for k in sorted(fresh):
-        d.put(KIND, k, fresh[k])                                                   # the parent alone writes (bake/dirty.py)
-
-compute() runs fn(key) for every key in a fork pool of N workers. Each worker inherits the step's whole read-only state copy-on-write (the
-fine grid, the side context, the step's closures: nothing of it is pickled); only the keys' indices go to a worker and only fn's return
-values (the output bytes, small) come back. The parent is the only process that writes to SQLite: a step puts what compute() returned in
-key order, so the store, the change log (the journal) and the WrongOwner / SecondWrite guards are those of the sequential run. A worker
-must not touch the store (its connection is the parent's: never used across a fork).
-
-fn must be a pure function of its key and the state at the fork: a key's value may not depend on which other keys the same process
-computed before it (a cache filled by an earlier key is fine when it holds the same values). Process-wide side state a key registers
-(model sizes read, prop depths) goes back with its value and is merged by the parent in key order, never left in the worker.
-
-N (workers_for()): BAKE_PIECE_WORKERS in the environment (the proofs: N=1, 4, 12), else BAKE_JOBS of machine.conf (all cores by default),
-capped by memory: (MemAvailable - RESERVE_MB) / the step's worker peak (STEP_MB, measured: R2-P.md; a worker's private memory, the pages
-it wrote, since the inherited state is shared). N=1, a daemon process (a pool's worker cannot fork a pool of its own) or fewer keys than
-MIN_KEYS run in the parent, one key after another: the same values.
+Workers inherit the step's state by the fork (nothing pickled in); only fn's values come back and the parent alone writes the store. fn is
+a pure function of its key and the state at the fork. A worker that dies (killed for memory) fails the run with BrokenProcessPool.
+N: BAKE_PIECE_WORKERS, else machine.conf's BAKE_JOBS, capped by memory (STEP_MB a worker) and the keys; one worker, fewer than MIN_KEYS
+keys or a call inside a worker run in this process.
 """
 from __future__ import annotations
 
 import multiprocessing as mp
+from concurrent.futures import ProcessPoolExecutor
 import os
 import time
 
@@ -88,11 +71,21 @@ def _private_mb():
 
 
 _JOB = None
+_IN_WORKER = False
+
+
+def _enter_worker(job):
+    global _JOB, _IN_WORKER
+    _JOB, _IN_WORKER = job, True
 
 
 def _run_chunk(index):
     fn, chunks = _JOB
     return [fn(k) for k in chunks[index]], _private_mb()
+
+
+def _executor(workers, job):
+    return ProcessPoolExecutor(max_workers=workers, mp_context=mp.get_context("fork"), initializer=_enter_worker, initargs=(job,))
 
 
 def chunks_of(items, n):
@@ -102,8 +95,8 @@ def chunks_of(items, n):
 
 
 def in_worker():
-    """True in a pool's worker (a daemon process): it cannot fork a pool of its own."""
-    return mp.current_process().daemon
+    """True in a pool's worker: it runs nested work in its own process."""
+    return _IN_WORKER
 
 
 def imap(fn, items, workers, step="pmap", chunk=None, isolate=False, min_items=MIN_KEYS):
@@ -112,7 +105,6 @@ def imap(fn, items, workers, step="pmap", chunk=None, isolate=False, min_items=M
     values in order (and alone writes what it keeps). Sequential in this process for one worker, fewer than MIN_KEYS items or inside a
     pool's worker. `chunk`: items a part (default: about four parts a worker). `isolate`: fn leaves state behind in its process (the surface's
     tile jobs): always in a forked worker, one at least, never in this process (unless this is a pool's worker already)."""
-    global _JOB
     items = list(items)
     t0 = time.time()
     if in_worker() or (not isolate and (workers <= 1 or len(items) < min_items)):
@@ -121,15 +113,16 @@ def imap(fn, items, workers, step="pmap", chunk=None, isolate=False, min_items=M
         RUNS.append((step, len(items), 1, time.time() - t0, 0))
         return
     chunks = [items[k:k + chunk] for k in range(0, len(items), chunk)] if chunk else chunks_of(items, workers)
-    saved, _JOB = _JOB, (fn, chunks)
     peak = 0
+    pool = _executor(max(1, min(workers, len(chunks))), (fn, chunks))
     try:
-        with mp.get_context("fork").Pool(max(1, min(workers, len(chunks)))) as pool:
-            for part, mb in pool.imap(_run_chunk, range(len(chunks))):
-                peak = max(peak, mb)
-                yield from part
+        futures = [pool.submit(_run_chunk, index) for index in range(len(chunks))]
+        for future in futures:
+            part, mb = future.result()
+            peak = max(peak, mb)
+            yield from part
     finally:
-        _JOB = saved
+        pool.shutdown(wait=True, cancel_futures=True)
     RUNS.append((step, len(items), workers, time.time() - t0, peak))
 
 
@@ -168,30 +161,24 @@ class Pending:
     """start()'s run: the values of fn over the keys as of the moment start() was called, taken with take()."""
 
     def __init__(self, step, keys, fn, workers, isolate):
-        global _JOB
         self.step, self.keys, self.t0 = step, list(keys), time.time()
-        self.values, self.pool, self.async_, self.workers = None, None, None, workers
+        self.values, self.pool, self.futures, self.workers = None, None, None, workers
         if not self.keys or in_worker() or (not isolate and (workers <= 1 or len(self.keys) < MIN_KEYS)):
             self.values = [fn(k) for k in self.keys]
             self.workers = 1
             return
         chunks = chunks_of(self.keys, workers)
-        saved, _JOB = _JOB, (fn, chunks)
-        try:
-            self.pool = mp.get_context("fork").Pool(max(1, min(workers, len(chunks))))
-        finally:
-            _JOB = saved
-        self.async_ = self.pool.map_async(_run_chunk, range(len(chunks)), chunksize=1)
+        self.pool = _executor(max(1, min(workers, len(chunks))), (fn, chunks))
+        self.futures = [self.pool.submit(_run_chunk, index) for index in range(len(chunks))]
 
     def take(self):
         """{key: fn(key)} in the keys' order."""
         peak = 0
         if self.values is None:
             try:
-                parts = self.async_.get()
+                parts = [future.result() for future in self.futures]
             finally:
-                self.pool.close()
-                self.pool.join()
+                self.pool.shutdown(wait=True, cancel_futures=True)
             self.values = [v for part, _ in parts for v in part]
             peak = max((mb for _, mb in parts), default=0)
         RUNS.append((self.step, len(self.keys), self.workers, time.time() - self.t0, peak))
