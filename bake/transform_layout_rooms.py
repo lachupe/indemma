@@ -22,7 +22,7 @@ SKIPPABLE = True
 INPUTS = ("room", "exit", "cell", "entry")
 OUTPUT = "layout_room"
 PRODUCER = "bake/steps/layout_rooms.gd"
-SCHEMA = 1
+SCHEMA = 2
 META = "meta"
 RUN = {"map": None, "overlay": None}
 
@@ -80,7 +80,7 @@ def produce(map_path, project=PROJECT, say=print):
 
 def pieces(made, keys):
     out = {(OUTPUT, keys[mm_id]): view for mm_id, view in made["rooms"].items() if mm_id in keys}
-    out[(OUTPUT, META)] = {"paths_drawn": bool(made.get("paths_drawn", True))}
+    out[(OUTPUT, META)] = {"paths_drawn": bool(made.get("paths_drawn", True)), "has_elevation": bool(made.get("has_elevation", False))}
     return out
 
 

@@ -1,6 +1,6 @@
 extends SceneTree
 
-const SCHEMA: int = 1
+const SCHEMA: int = 2
 const SIDES: Array[String] = ["west", "north", "east", "south"]
 const DIRECTIONS: Array[String] = ["west", "north", "east", "south", "up", "down"]
 
@@ -34,7 +34,7 @@ func run() -> void:
 		push_error("layout_rooms: cannot write " + out)
 		quit(1)
 		return
-	file.store_string(JSON.stringify({"schema": SCHEMA, "paths_drawn": layout.paths_drawn, "rooms": rooms}))
+	file.store_string(JSON.stringify({"schema": SCHEMA, "paths_drawn": layout.paths_drawn, "has_elevation": layout.has_elevation(), "rooms": rooms}))
 	file.close()
 	print("layout_rooms: %d rooms -> %s" % [rooms.size(), out])
 	quit(0)
@@ -60,6 +60,7 @@ static func room_of(catalogue: MapCatalogue, layout: MapLayout, id: String) -> D
 	var edge_rooms: Array = []
 	var stacked: Array = []
 	var footprints: Array = []
+	var raised: Array = []
 	for side: int in range(4):
 		beside.append(layout.beside(id, side))
 		side_doors.append(not layout.side_door(id, side).is_empty())
@@ -73,6 +74,7 @@ static func room_of(catalogue: MapCatalogue, layout: MapLayout, id: String) -> D
 			on_edge.append(layout.rooms_at(frame, edge_cell).map(func(m: Variant) -> String: return str(m)))
 		edge_rooms.append(on_edge)
 		stacked.append(stacked_rooms(layout, id, side))
+		raised.append(MapPresentation.raised_face(catalogue, id, side, layout))
 		var printed: Variant = SpaceRead.footprints(layout, MapLayout.WORLD).get(cell + Grid.OFFSETS[side]) if frame == MapLayout.WORLD else null
 		footprints.append(space_record(layout, StringName(str(printed))) if printed != null else {})
 	var around: Array = []
@@ -98,7 +100,10 @@ static func room_of(catalogue: MapCatalogue, layout: MapLayout, id: String) -> D
 		for crossing: PathRecord.Crossing in record.crossings:
 			crossings.append([crossing.cell.x, crossing.cell.y, crossing.side, crossing.offset])
 		paths.append({"from": record.from, "to": record.to, "pivot": record.pivot, "dir": record.dir, "kind": record.kind,
-			"river": record.river, "enter_side": record.enter_side, "crossings": crossings})
+			"river": record.river, "enter_side": record.enter_side, "crossings": crossings, "steep": record.steep, "climb": record.climb})
+	var portal_dirs: Array = []
+	for found: Dictionary in layout.portals_from(id):
+		portal_dirs.append(str(found.get("dir", "")))
 	var in_space: Rect2 = layout.rect_in(id, space)
 	var under: Array = []
 	for other: String in layout.taken_by(in_space, space, cell.z - 1):
@@ -123,7 +128,7 @@ static func room_of(catalogue: MapCatalogue, layout: MapLayout, id: String) -> D
 		"around": around, "side_door": side_doors, "door_only": door_only, "outer_portal": outer, "inner_footprint": inner,
 		"side_models": (layout.side_models_of(id).keys() as Array), "incoming": layout.frames.incoming.get(id, []), "steps": steps,
 		"paths": paths, "under": under, "level": level, "side_door_inside": door_inside, "homes": homes, "edge_rooms": edge_rooms,
-		"stacked": stacked, "footprint_beside": footprints, "is_deck": layout.is_deck(id), "fronts_from": layout.frames.fronts_from.has(id),
+		"stacked": stacked, "footprint_beside": footprints, "raised_face": raised, "portal_dirs": portal_dirs, "is_deck": layout.is_deck(id), "fronts_from": layout.frames.fronts_from.has(id),
 		"has_side_doors": layout.doors.has_side_doors(id), "own_space": space_record(layout, space), "space_door_only": SpaceSchema.door_only(layout.space(space)),
 		"front_way": {"room": str(front.get("room", "")), "to": str(front.get("to", "")), "dir": str(front.get("dir", ""))},
 		"world": [placed.origin.x, placed.origin.z, placed.basis.x.x, placed.basis.x.z, placed.basis.z.x, placed.basis.z.z]}
@@ -135,7 +140,7 @@ static func space_record(layout: MapLayout, space: StringName) -> Dictionary:
 		"members": (record.get("members", []) as Array).map(func(m: Variant) -> String: return str(m)),
 		"front": str((record.get("front", {}) as Dictionary).get("room", "")),
 		"claimed": (record.get("claimed", []) as Array).map(func(m: Variant) -> String: return str(m)),
-		"has_claimed": record.has("claimed")}
+		"has_claimed": record.has("claimed"), "origin": str(record.get("origin", ""))}
 
 static func stacked_rooms(layout: MapLayout, id: String, side: int) -> Array:
 	var rect: Rect2 = layout.rect_of(id)

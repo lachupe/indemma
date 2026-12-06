@@ -16,14 +16,14 @@ class Step(World):
     @classmethod
     def of_seed(cls, map_folder, layout):
         catalogue = Catalogue.read(map_folder)
-        step = cls(catalogue, Overlay.load(catalogue), People.read(catalogue), Layout(layout["rooms"], bool(layout.get("paths_drawn", True))))
+        step = cls(catalogue, Overlay.load(catalogue), People.read(catalogue), Layout(layout["rooms"], bool(layout.get("paths_drawn", True)), bool(layout.get("has_elevation", False))))
         step.prepare()
         return step
 
     def portal_way(self, rid, side):
         direction = SIDES[side]
         layout = self.layout
-        if direction in layout.of(rid).get("portal_dirs", ()) or side in layout.side_models(rid):
+        if direction in layout.portal_dirs(rid) or side in layout.side_models(rid):
             return True
         far = p.far_end(self, rid, direction)
         if not far:
@@ -34,7 +34,7 @@ class Step(World):
         across = p.far_end(self, far, back)
         if across and across != rid:
             return False
-        return back in layout.of(far).get("portal_dirs", ()) or (side + 2) % 4 in layout.side_models(far)
+        return back in layout.portal_dirs(far) or (side + 2) % 4 in layout.side_models(far)
 
     def face_secret(self, rid, direction):
         if direction in SIDES:

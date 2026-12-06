@@ -22,10 +22,11 @@ CORNER_CLEAR = 0.5
 class Layout:
     WORLD = WORLD
 
-    def __init__(self, rooms, paths_drawn=True):
+    def __init__(self, rooms, paths_drawn=True, has_elevation=False):
         from bake.room_facts.reads import Tracked
         self.rooms = Tracked(rooms)
         self.paths_drawn = paths_drawn
+        self.has_elevation = has_elevation
         self._spaces = None
 
     def of(self, rid):
@@ -89,6 +90,13 @@ class Layout:
     def inner_footprint(self, rid, side):
         found = self.of(rid).get("inner_footprint")
         return bool(found[side]) if found else False
+
+    def raised_face(self, rid, side):
+        found = self.of(rid).get("raised_face")
+        return bool(found[side]) if found else False
+
+    def portal_dirs(self, rid):
+        return self.of(rid).get("portal_dirs") or []
 
     def side_models(self, rid):
         return [int(s) for s in self.of(rid).get("side_models", ())]

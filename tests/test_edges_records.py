@@ -107,6 +107,29 @@ class WorldFrame(unittest.TestCase):
         self.assertTrue(boundary.edge_of_space(step, "1", 1))
 
 
+class RaisedFace(unittest.TestCase):
+    def side(self, raised, has_elevation):
+        step = step_of({"1": {}})
+        step.layout.rooms["1"]["raised_face"] = [raised, False, False, False]
+        step.layout.has_elevation = has_elevation
+        return boundary.boundary(step, "1", 0)["kind"]
+
+    def test_a_side_nobody_stated_under_a_raised_face_is_rock(self):
+        self.assertEqual(self.side(True, True), "rock")
+
+    def test_a_side_with_no_raised_face_stays_as_it_was(self):
+        self.assertEqual(self.side(False, True), self.side(False, False))
+
+    def test_a_map_with_no_elevation_raises_no_face(self):
+        self.assertEqual(self.side(True, False), self.side(False, False))
+
+    def test_the_way_through_a_portals_side_leads_into_a_space(self):
+        step = step_of({"1": {"east": way(["2"])}, "2": {"west": way(["1"])}}, [("1", "east", "2")])
+        step.layout.rooms["1"]["portal_dirs"] = ["east"]
+        edge = made_of(step)["1:east|2:west"]
+        self.assertEqual((edge["passage"], edge["kind"]), ("into-space", kinds.DRAWN))
+
+
 class Accents(unittest.TestCase):
     def test_a_field_side_is_a_hedge_or_a_fence_by_its_edge(self):
         step = step_of({"1": {}})

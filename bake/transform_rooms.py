@@ -109,7 +109,7 @@ def world_of(tx, got, project=None):
     ids = catalogue.ids
     views = tx.all(LAYOUT)
     meta = views.pop("meta", {}) or {}
-    layout = Layout({ids[k]: v for k, v in views.items() if k in ids}, bool(meta.get("paths_drawn", True)))
+    layout = Layout({ids[k]: v for k, v in views.items() if k in ids}, bool(meta.get("paths_drawn", True)), bool(meta.get("has_elevation", False)))
     people = People({ids[k]: [str(v.get("people", "")), str(v.get("by", ""))] for k, v in tx.all("people").items() if k in ids})
     world = World(catalogue, Overlay.load(catalogue, got.project if project is None else project), people, layout)
     world.prepare()

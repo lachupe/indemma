@@ -25,7 +25,7 @@ def table(given):
     catalogue = Catalogue({rid: room_of(rid, room) for rid, room in given["rooms"].items()})
     data = overlay_mod.empty()
     overlay_mod.layer(data, given.get("overlay") or {})
-    layout = Layout(given.get("layout") or {}, bool(given.get("paths_drawn", True)))
+    layout = Layout(given.get("layout") or {}, bool(given.get("paths_drawn", True)), bool(given.get("has_elevation", False)))
     world = World(catalogue, overlay_mod.Overlay(data, {}), People({}), layout)
     world.prepare()
     return {"schema": SCHEMA, "rooms": {rid: facts.room_of(world, rid) for rid in catalogue.rooms}}

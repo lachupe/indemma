@@ -48,7 +48,8 @@ DIRECTION = words.compile_pattern(r"(?<![a-z-])(north|south|east|west)(?:ern|war
 
 
 class NoLand:
-    has_elevation = False
+    def has_elevation(self, w):
+        return w.layout.has_elevation
 
     def land_at(self, w, rid, side, cell):
         return False
@@ -60,7 +61,7 @@ class NoLand:
         return ""
 
     def face(self, w, rid, side):
-        return False
+        return w.layout.raised_face(rid, side)
 
 
 NO_LAND = NoLand()
@@ -846,7 +847,7 @@ def boundary(w, rid, side, land=NO_LAND, across=None, own_way=True):
         result["kind"] = p.stated_kind(w, rid)
     unstated = result["kind"] == "none" and bool(result.get("unstated", False))
     result.pop("unstated", None)
-    if (result["kind"] == "hedge" or unstated) and not result["opening"] and land.has_elevation and not result.get("town_edge", False) \
+    if (result["kind"] == "hedge" or unstated) and not result["opening"] and land.has_elevation(w) and not result.get("town_edge", False) \
             and SIDES[side] not in boundaries(w, rid):
         if land.face(w, rid, side):
             result["kind"] = "rock"
