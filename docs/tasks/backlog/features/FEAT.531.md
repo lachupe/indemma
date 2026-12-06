@@ -100,3 +100,30 @@ Slice 1 (Sound, 2026-12-06, feat/room-sounds-531): room-word sounds from their s
 ### Decision 2026-12-06 (the Sound session, on Fable's review S4): room sounds on the Ambience bus
 The brief said World; Fable's review puts point sounds on Ambience, and the user's "ambient on or off" should silence a
 waterfall too. The voices and every pt.* entry are on Ambience; the Effects slider (World) keeps the fight and world sounds.
+
+Slice 2 (Sound, 2026-12-06, feat/room-sounds-531): Fable's fourth review (<storage>/ui/sound-review-fable-4.md), Build
+next step 1: P1, P2, P4, P3, P6 before the user's first listen.
+- P1 heard rooms: one rule for marks and rows, PointSounds.hears(): a room is heard when it is reached by exits within
+  two rooms or stands on the body's storey of its frame; a mark also only while `is_visible_in_tree()` (hidden lamps,
+  storeys, rooms not shown are silent). A mark's room is MapWindow.room_of(node): the room its drawer names through
+  SoundMarks.mark(node, group, room) (lamps, particles, waterfalls), else the MapRoomView it is built under, else the
+  body's room for a figure's or a thing's fire. No plain-distance pick through a floor.
+- P2 areas: a table row is its room's drawn rectangle (window.placement, so the room's size and a miniature's scale),
+  a side word its half, a corner word its quarter, above and below lifted at the room's scale; the voice sounds from
+  the point nearest the ear, followed every frame (at the ear inside the room). INSET, place_of and RoomLamps.FROM left
+  the audio; the 0.3 s glide stays for marks.
+- P4 one curve: SoundMix.heard(unit, reach, distance) (whole within unit_size, unit/distance, tapering to 0 at
+  max_distance) is the gain for ranking and volume (new fact sound.distance). SoundEngine.spot_voice() turns Godot's
+  model off (ATTENUATION_DISABLED, max_distance 0, max_db 0); the high shelf is set each frame by SoundMix.shelf_db()
+  so it equals the distance's dulling (-9 dB at the reach) whatever the fade and gain_db.
+- P3: a call lies between its entry's unit_size and half its max_distance (doubled when loud); CALL_NEAR/FAR deleted.
+- P6: Source keeps the asked id (reach, gain) and the playing id (file); loops and calls.
+- Godot 4.7.2 checked in scene/3d/audio_stream_player_3d.cpp: the linear taper to max_distance, max_db +3 default and
+  the shelf following the whole gain incl. volume_db are as the review says; with ATTENUATION_DISABLED the shelf still
+  follows volume_db, hence shelf_db().
+- Also (the user via the coordinator): Settings › Sound ticks for Effects and Notifications (sound_effects_on,
+  sound_notify_on: mute World and Notify in SoundMix.levels), `#audio {mute|unmute} {effects|notify}`; the #audio loop
+  help and refusal say up to 4 sounds loop at once, each until #audio {stop}.
+- Tests: point_sounds_smoke (heard rooms on made storeys and exits, hidden node silent, areas on made rectangles, one
+  curve, players' attenuation off, call reach, fallback reach), sound_mix_smoke (effects/notify off), audio_command_smoke
+  (mute effects|notify).

@@ -112,6 +112,14 @@ func check_settings() -> void:
 	audio.run("{unmute} {all}")
 	audio.run("{unmute} {music}")
 	check(not engine.settings.on(SoundSettings.MUTE) and engine.settings.on(SoundSettings.MUSIC_ON), "unmute turns them on again")
+	audio.run("{mute} {effects}")
+	audio.run("{mute} {notify}")
+	check(not page.ticks[SoundSettings.EFFECTS_ON].button_pressed and not page.ticks[SoundSettings.NOTIFY_ON].button_pressed
+		and AudioServer.is_bus_mute(AudioServer.get_bus_index(SoundMix.WORLD)) and AudioServer.is_bus_mute(AudioServer.get_bus_index(SoundMix.NOTIFY)),
+		"mute effects and mute notify silence their buses and show on the page")
+	audio.run("{unmute} {effects}")
+	audio.run("{unmute} {notify}")
+	check(engine.settings.on(SoundSettings.EFFECTS_ON) and engine.settings.on(SoundSettings.NOTIFY_ON), "unmute effects and notify turn them on again")
 	check(audio.run("{volume} {thunder} {50}").bad and audio.run("{volume} {music} {150}").bad and audio.run("{mute} {thunder}").bad,
 		"an unknown bus or a volume past 100 is refused")
 	strip.queue_free()

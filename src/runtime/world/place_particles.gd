@@ -196,7 +196,7 @@ func emitter_of(window: MapWindow, id: String, entry: Dictionary, share: float) 
 	var dots := CPUParticles3D.new()
 	dots.name = "Particles_" + family
 	if SoundMarks.PARTICLES.has(family):
-		dots.add_to_group(SoundMarks.PARTICLES[family])
+		SoundMarks.mark(dots, SoundMarks.PARTICLES[family], id)
 	dots.amount = mini(AMOUNT_MOST, maxi(2, int(roundf(float(spec["amount"]) * share))))
 	dots.lifetime = float(spec["life"])
 	dots.preprocess = float(spec["life"])

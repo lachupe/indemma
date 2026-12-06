@@ -694,7 +694,7 @@ func draw_fall(window: MapWindow, fall: Dictionary, spray: bool) -> Node3D:
 	var sound := Node3D.new()
 	sound.name = "Sound"
 	sound.position = face_point(fall)
-	sound.add_to_group(SoundMarks.WATERFALL)
+	SoundMarks.mark(sound, SoundMarks.WATERFALL, str((fall["rooms"] as Array)[0]))
 	node.add_child(sound)
 	var own: bool = not bool(fall.get("reaches", false))
 	if own:

@@ -59,6 +59,10 @@ func stream_voice(bus: StringName) -> AudioStreamPlayer:
 func spot_voice(bus: StringName) -> AudioStreamPlayer3D:
 	var voice := AudioStreamPlayer3D.new()
 	voice.bus = bus
+	voice.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED
+	voice.max_distance = 0.0
+	voice.max_db = 0.0
+	voice.attenuation_filter_cutoff_hz = SoundMix.CUTOFF_HZ
 	return voice
 
 static func make_buses() -> void:

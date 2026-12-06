@@ -7,33 +7,51 @@ const PICK_EVERY: float = 0.5
 const MOVE: float = 0.3
 const FADE: float = 1.0
 const RINGS: int = 2
-const INSET: float = 5.6
 const ABOVE: float = 4.0
 const BELOW: float = 2.0
 const LOUD_REACH: float = 2.0
-const CALL_NEAR: float = 6.0
-const CALL_FAR: float = 14.0
-const CUTOFF_HZ: float = 5000.0
 const NEAREST: String = "nearest"
 const CALLS: String = "calls"
 const LOUD: String = "loud"
-const AROUND: String = "around"
 const UP: String = "above"
 const DOWN: String = "below"
+const SIDES: Dictionary[String, Vector2] = {
+	"north": Vector2(0.0, -1.0), "south": Vector2(0.0, 1.0), "east": Vector2(1.0, 0.0), "west": Vector2(-1.0, 0.0),
+	"northeast": Vector2(1.0, -1.0), "northwest": Vector2(-1.0, -1.0), "southeast": Vector2(1.0, 1.0),
+	"southwest": Vector2(-1.0, 1.0),
+}
 
 class Source:
 	var id: String = ""
+	var playing: String = ""
 	var at: Vector3 = Vector3.ZERO
-	var reach: float = 1.0
+	var across: Vector3 = Vector3.ZERO
+	var along: Vector3 = Vector3.ZERO
+	var scale: float = 1.0
 
-	func _init(sound: String, place: Vector3, scale: float = 1.0) -> void:
+	func _init(sound: String, place: Vector3, reach: float = 1.0, half_across: Vector3 = Vector3.ZERO,
+			half_along: Vector3 = Vector3.ZERO) -> void:
 		id = sound
 		at = place
-		reach = scale
+		scale = reach
+		across = half_across
+		along = half_along
+
+	func spread() -> bool:
+		return across != Vector3.ZERO or along != Vector3.ZERO
+
+	func nearest(ear: Vector3) -> Vector3:
+		var off: Vector3 = ear - at
+		return at + across * Source.share(off, across) + along * Source.share(off, along)
+
+	static func share(off: Vector3, axis: Vector3) -> float:
+		var size: float = axis.length_squared()
+		return clampf(off.dot(axis) / size, -1.0, 1.0) if size > 0.0 else 0.0
 
 class Voice:
 	var player: AudioStreamPlayer3D
-	var id: String = ""
+	var source: Source = null
+	var sound: String = ""
 	var path: String = ""
 	var gain: float = 0.0
 	var want: float = 0.0
@@ -53,7 +71,7 @@ var since: float = PICK_EVERY
 var due: Dictionary[String, float] = {}
 var clock: float = 0.0
 var near: Array[Source] = []
-var callers: PackedStringArray = PackedStringArray()
+var callers: Dictionary[String, float] = {}
 var streams: Dictionary[String, AudioStream] = {}
 
 func _init(owner_engine: SoundEngine, contexts: Contexts, catalogue: SoundCatalogue = null, table: Variant = null) -> void:
@@ -67,22 +85,24 @@ func _init(owner_engine: SoundEngine, contexts: Contexts, catalogue: SoundCatalo
 		var voice := Voice.new()
 		voice.player = engine.spot_voice(SoundMix.AMBIENCE)
 		voice.player.name = "Voice%d" % index
-		voice.player.attenuation_filter_cutoff_hz = CUTOFF_HZ
 		add_child(voice.player)
 		if index < LOOPED:
 			loops.append(voice)
 		else:
 			calls.append(voice)
 
-static func place_of(centre: Vector3, side: String) -> Vector3:
-	if side == UP:
-		return centre + Vector3.UP * ABOVE
-	if side == DOWN:
-		return centre + Vector3.DOWN * BELOW
-	var across: Vector2 = Vector2.ZERO
-	if RoomLamps.FROM.has(side):
-		across = RoomLamps.FROM[side]
-	return centre + Vector3(across.x, 0.0, across.y) * INSET
+static func area(sound: String, placed: Transform3D, side: String, floor_y: float, size: float, scale: float) -> Source:
+	var half: float = Grid.SIZE * 0.5
+	var toward: Vector2 = SIDES.get(side, Vector2.ZERO)
+	var middle := Vector3(toward.x, 0.0, toward.y) * half * 0.5
+	var across: Vector3 = placed.basis * Vector3(half * (0.5 if toward.x != 0.0 else 1.0), 0.0, 0.0)
+	var along: Vector3 = placed.basis * Vector3(0.0, 0.0, half * (0.5 if toward.y != 0.0 else 1.0))
+	var at: Vector3 = placed * middle
+	var lift: float = ABOVE * size if side == UP else (-BELOW * size if side == DOWN else 0.0)
+	at.y = floor_y + SoundEngine.HEAD + lift
+	across.y = 0.0
+	along.y = 0.0
+	return Source.new(sound, at, scale, across, along)
 
 func reach_of(id: String) -> float:
 	return TypedRead.num(sounds.entry(id), "max_distance")
@@ -90,13 +110,11 @@ func reach_of(id: String) -> float:
 func near_of(id: String) -> float:
 	return TypedRead.num(sounds.entry(id), "unit_size")
 
+func closeness(source: Source, distance: float) -> float:
+	return SoundMix.heard(near_of(source.id) * source.scale, reach_of(source.id) * source.scale, distance)
+
 func heard(source: Source, ear: Vector3) -> float:
-	var near_at: float = near_of(source.id) * source.reach
-	var far: float = reach_of(source.id) * source.reach
-	var distance: float = source.at.distance_to(ear)
-	if distance > far or near_at <= 0.0:
-		return 0.0
-	return sounds.gain_of(source.id) * minf(1.0, near_at / maxf(distance, 0.001))
+	return sounds.gain_of(source.id) * closeness(source, source.nearest(ear).distance_to(ear))
 
 func chosen(sources: Array[Source], ear: Vector3) -> Array[Source]:
 	var best: Dictionary[String, Source] = {}
@@ -106,26 +124,16 @@ func chosen(sources: Array[Source], ear: Vector3) -> Array[Source]:
 			continue
 		if heard(source, ear) <= 0.0:
 			continue
+		source.playing = playing
 		var kept: Source = best[playing] if best.has(playing) else null
-		if kept == null or source.at.distance_squared_to(ear) < kept.at.distance_squared_to(ear):
-			best[playing] = Source.new(playing, source.at, source.reach)
+		if kept == null or source.nearest(ear).distance_squared_to(ear) < kept.nearest(ear).distance_squared_to(ear):
+			best[playing] = source
 	var out: Array[Source] = []
 	out.assign(best.values())
 	out.sort_custom(func(a: Source, b: Source) -> bool: return heard(a, ear) > heard(b, ear))
 	return out.slice(0, LOOPED)
 
-func marked() -> Array[Source]:
-	var out: Array[Source] = []
-	if not is_inside_tree():
-		return out
-	for group: StringName in SoundMarks.ALL:
-		for node: Node in get_tree().get_nodes_in_group(group):
-			var spot := node as Node3D
-			if spot != null and spot.is_inside_tree():
-				out.append(Source.new(String(group), spot.global_position))
-	return out
-
-func rooms_near(map: MapCatalogue, here: String, rings: int) -> Array[String]:
+static func rooms_near(map: MapCatalogue, here: String, rings: int) -> Array[String]:
 	var seen: Array[String] = [here]
 	var edge: Array[String] = [here]
 	for ring: int in rings:
@@ -139,26 +147,48 @@ func rooms_near(map: MapCatalogue, here: String, rings: int) -> Array[String]:
 		edge = next
 	return seen
 
+static func hears(map: MapCatalogue, here: String, reached: Array[String], id: String) -> bool:
+	if id.is_empty() or not map.rooms.has(id) or not map.rooms.has(here):
+		return false
+	if reached.has(id):
+		return true
+	return map.layout.frame_of(id) == map.layout.frame_of(here) and map.layout.storey_of(id) == map.layout.storey_of(here)
+
+func marked(map: MapCatalogue, window: MapWindow, here: String, reached: Array[String]) -> Array[Source]:
+	var out: Array[Source] = []
+	if not is_inside_tree() or map == null or window == null:
+		return out
+	for group: StringName in SoundMarks.ALL:
+		for node: Node in get_tree().get_nodes_in_group(group):
+			var spot := node as Node3D
+			if spot == null or not spot.is_inside_tree() or not spot.is_visible_in_tree():
+				continue
+			if hears(map, here, reached, window.room_of(spot)):
+				out.append(Source.new(String(group), spot.global_position))
+	return out
+
 func rows_of(map: MapCatalogue, id: String) -> Array:
 	return TypedRead.arr(points, RoomKey.of(map, id, RoomKey.Purpose.PORTABLE))
 
-func centre_of(window: MapWindow, id: String) -> Vector3:
-	var at: Vector3 = window.to_global(window.center(id))
+func floor_of(window: MapWindow, id: String) -> float:
 	var view: MapRoomView = window.view_of(id)
-	var floor_y: float = view.global_position.y + FigureWalk.offset_of(view) if view != null else at.y
-	return Vector3(at.x, floor_y + SoundEngine.HEAD, at.z)
+	if view != null:
+		return view.global_position.y + FigureWalk.offset_of(view)
+	return window.to_global(window.center(id)).y
 
-func written(map: MapCatalogue, window: MapWindow, here: String) -> Array[Source]:
+func written(map: MapCatalogue, window: MapWindow, here: String, reached: Array[String]) -> Array[Source]:
 	var out: Array[Source] = []
-	callers = PackedStringArray()
+	callers = {}
 	if map == null or window == null or not map.rooms.has(here):
 		return out
 	var close: Array[String] = rooms_near(map, here, 1)
-	for id: String in rooms_near(map, here, RINGS):
+	for id: String in reached:
 		var rows: Array = rows_of(map, id)
 		if rows.is_empty():
 			continue
-		var centre: Vector3 = centre_of(window, id)
+		var placed: Transform3D = window.global_transform * window.placement(id)
+		var floor_y: float = floor_of(window, id)
+		var size: float = window.drawn_scale(id)
 		for row: Variant in rows:
 			if not row is Array:
 				continue
@@ -168,10 +198,10 @@ func written(map: MapCatalogue, window: MapWindow, here: String) -> Array[Source
 			var id_of: String = str(line[0])
 			var scale: float = LOUD_REACH if str(line[2]) == LOUD else 1.0
 			if TypedRead.text(sounds.entry(id_of), "emitter") == CALLS:
-				if close.has(id) and not callers.has(id_of):
-					callers.append(id_of)
+				if close.has(id):
+					callers[id_of] = maxf(scale, callers[id_of] if callers.has(id_of) else 0.0)
 				continue
-			out.append(Source.new(id_of, place_of(centre, str(line[1])), scale))
+			out.append(PointSounds.area(id_of, placed, str(line[1]), floor_y, size, scale))
 	return out
 
 func _process(delta: float) -> void:
@@ -184,53 +214,59 @@ func tick(delta: float) -> void:
 		return
 	clock += delta
 	since += delta
+	var ear: Vector3 = engine.listener.global_position
 	var here: String = ports.body_view.body_room
 	if here != room or since >= PICK_EVERY:
 		since = 0.0
 		room = here
+		var map: MapCatalogue = ports.map.catalogue()
 		var window: MapWindow = ports.map.window()
-		var sources: Array[Source] = marked()
-		sources.append_array(written(ports.map.catalogue(), window, here))
-		near = chosen(sources, engine.listener.global_position)
+		var reached: Array[String] = rooms_near(map, here, RINGS) if map != null and map.rooms.has(here) else []
+		var sources: Array[Source] = marked(map, window, here, reached)
+		sources.append_array(written(map, window, here, reached))
+		near = chosen(sources, ear)
 		hold(near)
-	call_round(engine.listener.global_position)
-	glide(delta)
+	call_round(ear)
+	glide(delta, ear)
 
 func hold(wanted: Array[Source]) -> void:
 	var ids: Dictionary[String, Source] = {}
 	for source: Source in wanted:
-		ids[source.id] = source
+		ids[source.playing] = source
 	for voice: Voice in loops:
-		if not ids.has(voice.id):
+		if not ids.has(voice.sound):
 			voice.want = 0.0
-	for id: String in ids:
-		var source: Source = ids[id]
-		var voice: Voice = voice_of(id)
+	for playing: String in ids:
+		var source: Source = ids[playing]
+		var voice: Voice = voice_of(playing)
 		if voice == null:
 			voice = free_voice(loops)
 			if voice == null:
 				continue
-			start(voice, id, sounds.path_of(id), source.at, source.reach, true)
-		elif not voice.to.is_equal_approx(source.at):
-			voice.from = voice.player.global_position
-			voice.to = source.at
-			voice.moved = 0.0
+			start(voice, source, sounds.path_of(playing), source.at, true)
+		else:
+			voice.source = source
+			if not source.spread() and not voice.to.is_equal_approx(source.at):
+				voice.from = voice.player.global_position
+				voice.to = source.at
+				voice.moved = 0.0
 		voice.want = 1.0
 
-func voice_of(id: String) -> Voice:
+func voice_of(playing: String) -> Voice:
 	for voice: Voice in loops:
-		if voice.id == id:
+		if voice.sound == playing:
 			return voice
 	return null
 
 func free_voice(pool: Array[Voice]) -> Voice:
 	for voice: Voice in pool:
-		if voice.id.is_empty():
+		if voice.sound.is_empty():
 			return voice
 	return null
 
-func start(voice: Voice, id: String, path: String, at: Vector3, scale: float, looped: bool) -> void:
-	voice.id = id
+func start(voice: Voice, source: Source, path: String, at: Vector3, looped: bool) -> void:
+	voice.source = source
+	voice.sound = source.playing
 	voice.path = path
 	voice.gain = 0.0 if looped else 1.0
 	voice.want = 1.0
@@ -238,8 +274,6 @@ func start(voice: Voice, id: String, path: String, at: Vector3, scale: float, lo
 	voice.to = at
 	voice.moved = 1.0
 	voice.player.global_position = at
-	voice.player.unit_size = near_of(id) * scale
-	voice.player.max_distance = reach_of(id) * scale
 	voice.player.stream = null
 	KitLoad.request(path)
 
@@ -274,7 +308,10 @@ func call_round(ear: Vector3) -> void:
 		if voice == null:
 			continue
 		due[id] = clock + wait_of(playing)
-		start(voice, playing, file_of(playing), call_place(ear), 1.0, false)
+		var source := Source.new(id, Vector3.ZERO, callers[id])
+		source.playing = playing
+		source.at = call_place(ear, source)
+		start(voice, source, file_of(playing), source.at, false)
 
 func wait_of(id: String) -> float:
 	var span: Array = TypedRead.arr(sounds.entry(id), "interval_s")
@@ -284,33 +321,40 @@ func file_of(id: String) -> String:
 	var held: PackedStringArray = sounds.files(id)
 	return sounds.folder.path_join(held[rng.randi_range(0, held.size() - 1)]) if not held.is_empty() else ""
 
-func call_place(ear: Vector3) -> Vector3:
+func call_place(ear: Vector3, source: Source) -> Vector3:
 	var bearing: float = rng.randf_range(0.0, TAU)
-	var distance: float = rng.randf_range(CALL_NEAR, CALL_FAR)
+	var distance: float = rng.randf_range(near_of(source.id) * source.scale, reach_of(source.id) * source.scale * 0.5)
 	return ear + Vector3(sin(bearing), 0.0, cos(bearing)) * distance
 
-func glide(delta: float) -> void:
+func glide(delta: float, ear: Vector3) -> void:
 	for voice: Voice in loops:
-		if voice.id.is_empty():
+		if voice.sound.is_empty():
 			continue
 		voice.gain = move_toward(voice.gain, voice.want, delta / FADE)
-		if voice.moved < 1.0:
+		if voice.source.spread():
+			voice.moved = 1.0
+			voice.to = voice.source.nearest(ear)
+			voice.player.global_position = voice.to
+		elif voice.moved < 1.0:
 			voice.moved = minf(1.0, voice.moved + delta / MOVE)
 			voice.player.global_position = voice.from.lerp(voice.to, smoothstep(0.0, 1.0, voice.moved))
 		if voice.gain <= 0.0 and voice.want <= 0.0:
 			silence(voice)
 			continue
-		sound(voice, true)
+		sound(voice, ear, true)
 	for voice: Voice in calls:
-		if voice.id.is_empty():
+		if voice.sound.is_empty():
 			continue
 		var was: bool = voice.player.stream != null
-		sound(voice, false)
+		sound(voice, ear, false)
 		if was and not voice.player.playing:
 			silence(voice)
 
-func sound(voice: Voice, looped: bool) -> void:
-	voice.player.volume_db = linear_to_db(maxf(voice.gain * sounds.gain_of(voice.id), 0.0001))
+func sound(voice: Voice, ear: Vector3, looped: bool) -> void:
+	var close: float = closeness(voice.source, voice.player.global_position.distance_to(ear))
+	var volume: float = voice.gain * sounds.gain_of(voice.source.id) * close
+	voice.player.volume_db = linear_to_db(maxf(volume, 0.0001))
+	voice.player.attenuation_filter_db = SoundMix.shelf_db(SoundMix.dull_db(close), volume)
 	if voice.player.stream != null:
 		return
 	var stream: AudioStream = stream_of(voice.path, looped)
@@ -322,7 +366,8 @@ func sound(voice: Voice, looped: bool) -> void:
 func silence(voice: Voice) -> void:
 	voice.player.stop()
 	voice.player.stream = null
-	voice.id = ""
+	voice.source = null
+	voice.sound = ""
 	voice.path = ""
 	voice.gain = 0.0
 	voice.want = 0.0

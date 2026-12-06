@@ -8,16 +8,17 @@ const VOLUMES: Dictionary[String, StringName] = {
 }
 const MUTES: Dictionary[String, Array] = {
 	"all": [SoundSettings.MUTE, true], "music": [SoundSettings.MUSIC_ON, false], "ambience": [SoundSettings.AMBIENCE_ON, false],
+	"effects": [SoundSettings.EFFECTS_ON, false], "notify": [SoundSettings.NOTIFY_ON, false],
 }
 const ABOUT: String = "#audio {play|loop|stop|list|volume|mute|unmute} ...: the sounds of the catalogue and the mix (#help sound: each)"
 const PAGES: Dictionary[String, String] = {
 	"play": "#audio {play} {ID}: the catalogue's sound ID once, on its bus (#audio {list} gives the ids)",
-	"loop": "#audio {loop} {ID}: the sound ID over and over, until #audio {stop}; at most 4 at once",
+	"loop": "#audio {loop} {ID}: the sound ID looping until #audio {stop} {ID}; up to 4 sounds can loop at once",
 	"stop": "#audio {stop} {ID|all}: the sound ID stopped, or every sound a command started",
 	"list": "#audio {list} [{TEXT}]: the catalogue's ids (those holding TEXT), with what each is, whether it has a file and whether it sounds now",
 	"volume": "#audio {volume} {master|music|ambience|effects|notify} {0-100}: a volume, as Settings › Sound sets it",
-	"mute": "#audio {mute} {all|music|ambience}: every sound, the music or the ambience off, as the strip's buttons do",
-	"unmute": "#audio {unmute} {all|music|ambience}: on again",
+	"mute": "#audio {mute} {all|music|ambience|effects|notify}: every sound, the music, the ambience, the effects or the notifications off, as Settings › Sound does",
+	"unmute": "#audio {unmute} {all|music|ambience|effects|notify}: on again",
 }
 
 class Reply:
@@ -72,7 +73,7 @@ func start(voices: CommandVoices, rest: PackedStringArray, looped: bool) -> Repl
 		CommandVoices.Start.NO_FILE:
 			return Reply.new("#audio %s: %s has no sound file yet (%s)." % [verb, id, TypedRead.text(voices.sounds.entry(id), "status")], true)
 		CommandVoices.Start.FULL:
-			return Reply.new("#audio loop: %d sounds loop already, the most there may be (#audio {stop} {ID} first)." % CommandVoices.LOOPS, true)
+			return Reply.new("#audio loop: up to %d sounds can loop at once and all %d loop now; each loops until #audio {stop} {ID}, so stop one first." % [CommandVoices.LOOPS, CommandVoices.LOOPS], true)
 		CommandVoices.Start.SILENT:
 			return Reply.new("#audio %s: sound is off in this run." % verb, true)
 	return Reply.new("#audio: %s %s." % [id, "loops" if looped else "plays"])
