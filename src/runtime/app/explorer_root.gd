@@ -228,8 +228,9 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	map.host_set_catalogue = func(catalogue: MapCatalogue) -> void: explorer.catalogue = catalogue
 	map.host_world_surface = func() -> Variant: return explorer.world_surface
 	map.host_set_world_surface = func(surface: Variant) -> void: explorer.world_surface = surface
-	map.host_read_landmarks = explorer.read_landmarks
+	map.host_take_landmarks = explorer.take_landmarks
 	map.host_replace_window = func(fresh: MapWindow) -> void:
+		fresh.take_budget(explorer.window.budget)
 		explorer.remove_child(explorer.window)
 		explorer.window.queue_free()
 		explorer.window = fresh

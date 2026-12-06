@@ -236,8 +236,10 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	active = false
 	visible = false
 	absolute = surface != null and surface.loaded and window.catalogue != null and window.catalogue.layout.has_land()
+	FrameBudget.begin(&"terrain.rings")
 	if rings.is_empty():
 		build_rings()
+	FrameBudget.end(&"terrain.rings")
 	bound = []
 	bound.append_array(materials)
 	bound.append_array(others)
@@ -249,21 +251,33 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	var started: int = Time.get_ticks_msec()
 	_land_catalogue = window.catalogue
 	_land_overlay = window.overlay
+	var made_noise: Variant = _pictures.get("noise")
+	var made_paint: Variant = _pictures.get("paint")
+	FrameBudget.begin(&"terrain.settled")
 	show_settled()
+	FrameBudget.end(&"terrain.settled")
+	FrameBudget.begin(&"terrain.country")
 	show_country()
+	FrameBudget.end(&"terrain.country")
+	FrameBudget.begin(&"terrain.textures")
 	surface.textures()
+	FrameBudget.end(&"terrain.textures")
+	FrameBudget.begin(&"terrain.noise")
 	if noise_texture == null:
-		var noise: Image = noise_image()
+		var noise: Image = made_noise if made_noise is Image else noise_image()
 		noise_texture = ImageTexture.create_from_image(noise)
 		GpuReadback.keep_image(noise_texture, noise)     # the walker reads it back for the land's height (Walker.land_now()), no GPU
 		# Handed once (a global texture set again sets up every material reading it anew): the sea rooms' noise (terrain.gdshader's
 		# sea_noise, TODO FIX.112), and the cover's kind tables for the land (cover_codecs.gdshaderinc cover_table(), FIX.572).
 		RenderingServer.global_shader_parameter_set("sea_noise", noise_texture)
 		RenderingServer.global_shader_parameter_set("cover_tables", CoverCodecs.tables_texture())
+	FrameBudget.end(&"terrain.noise")
+	FrameBudget.begin(&"terrain.bind")
 	for each: ShaderMaterial in bound:
 		surface.bind(each)
 		each.set_shader_parameter("world_origin", Vector2(origin.x, origin.y))
 	water.configure(surface, window.catalogue, origin)
+	FrameBudget.end(&"terrain.bind")
 	var palette: Dictionary = palette_for(window.overlay)
 	for each: ShaderMaterial in materials:
 		each.set_shader_parameter("world_classes", surface.classes_texture)
@@ -290,13 +304,20 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	for each: ShaderMaterial in materials:
 		each.set_shader_parameter("sight_on", false)
 	# R6: the ground's paint (LandPaint, land_paint.gdshaderinc).
-	paint.take(surface)
+	FrameBudget.begin(&"terrain.paint")
+	if made_paint is LandPaintScript and (made_paint as LandPaintScript).read_for(surface):
+		paint = made_paint
+	else:
+		paint.take(surface)
+	FrameBudget.end(&"terrain.paint")
 	stats["paint_ms"] = paint.load_ms
 	for each: ShaderMaterial in materials:
 		paint.bind(each)
 	stats["configure_ms"] = Time.get_ticks_msec() - started
+	FrameBudget.begin(&"terrain.push")
 	push()
 	land_changed()
+	FrameBudget.end(&"terrain.push")
 
 ## The land's colours: the land ones are MapRoomView.COLORS, the rest data/world/bake.json's palette but for the mountains'
 ## rock, scree and snow (E26b, the user 2026-10-18: "may be grey needs to be a bit darker?"): the rock darker (it is the
@@ -1278,7 +1299,8 @@ static func land_pictures(catalogue: MapCatalogue, layout: MapLayout, overlay: M
 		return {}
 	var palette: Dictionary = palette_for(overlay)
 	return {"catalogue": catalogue, "overlay": overlay, "surface": loaded, "country": country_image(catalogue, loaded, layout),
-		"rock": RegionRock.region_rock_image(catalogue, overlay, loaded, palette["rock_color"], null, layout)}
+		"rock": RegionRock.region_rock_image(catalogue, overlay, loaded, palette["rock_color"], null, layout), "noise": noise_image(),
+		"paint": LandPaintScript.read(loaded)}
 
 ## Keeps land_pictures()' result for the next show_country().
 func take_pictures(made: Dictionary) -> void:

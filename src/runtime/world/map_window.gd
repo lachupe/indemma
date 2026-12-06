@@ -251,9 +251,16 @@ func _init() -> void:
 	edges.name = "Edges"; add_child(edges) # One barrier per edge (FEAT.91 package 11).
 	for layer: String in ["cover", "grass"]: var cover: WindowHook = preload("res://src/runtime/world/cover_clutter.gd").new(); cover.set("layer", layer); cover.attach(self); add_child(cover) # The land cover's near pieces (FEAT.290: crops, plants, tufts) and the near grass (FEAT.298).
 	add_child(chimney_shaft) # Durin's Chimney hook (MAPEDIT.22). The Endless Stair is its rooms' own (SpiralStair, MAPEDIT.17).
-	# Where the nodes' _process begins and ends in a frame, for the long-frame log's phases (FrameBudget, FrameMarks).
-	for mark: FrameMarks in FrameMarks.pair(budget):
+	_marks = FrameMarks.pair(budget)
+	for mark: FrameMarks in _marks:
 		add_child(mark)
+
+var _marks: Array[FrameMarks] = []
+
+func take_budget(handed: FrameBudget) -> void:
+	budget = handed
+	for mark: FrameMarks in _marks:
+		mark.budget = handed
 
 ## Hands each subsystem the others it works with, once: they do not reach each other through the window (ARCH.14).
 func link_subsystems() -> void:

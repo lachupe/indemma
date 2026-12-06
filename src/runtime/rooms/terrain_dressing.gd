@@ -254,6 +254,7 @@ static func build_details(room: MapRoomView, catalogue: MapCatalogue, patch: Dic
 	accent_draws(patch, rng, dressing_area(), dressing_roads())
 	# Candidates only: whether one is usable depends on how large the object placed there
 	# turns out to be, so the clearance test happens in add().
+	FrameBudget.begin(&"dress.plan")
 	var positions: Array[Vector3] = []
 	for i: int in range(64):
 		var point: Vector3 = lean_point(border_open, rng, 6.7)
@@ -315,15 +316,21 @@ static func build_details(room: MapRoomView, catalogue: MapCatalogue, patch: Dic
 			for i: int in range(mini(8, positions.size())):
 				plant(groups, "reed", positions[i], 0.3 * rng.randf_range(0.7, 1.3), rng.randf_range(0, TAU))
 	if tier == GroundCanopy.LONE: CanopyWood.dress(groups, room, rng, catalogue, tier)
+	FrameBudget.end(&"dress.plan")
+	FrameBudget.begin(&"dress.sides")
 	SideDressing.dress(groups, room, catalogue)
+	FrameBudget.end(&"dress.sides")
 	# The top of a single boulder or rock (clean_top()) carries no stone (the user at 101929: "remove ALL rocks from the top of the boulder"),
 	# nor a marsh (RoomGround.is_marsh(), FIX.547: "rocks in the marshes"; a stone its words name is the features', below).
 	if clean_top(str(catalogue.rooms.get(room.id, {}).get("name", ""))) or RoomGround.is_marsh(catalogue, room.id): drop_rocks(groups)
 	# On the distance dial (DialRanks), a dark wood's and a CanopyWood room's trunks too (FEAT.295; their crowns: WoodCrowns).
 	var dial: bool = DialRanks.on_dial(room, catalogue)
+	FrameBudget.begin(&"dress.lay")
 	lay_groups(room, catalogue, groups, rng, deep or tier != GroundCanopy.NONE, ground_tint, "Terrain_", dial)
+	FrameBudget.end(&"dress.lay")
 	# What the rooms' words name on the land (the feature catalogue's dressing, FeatureDressing), behind its setting: drawn
 	# after the terrain's own draws and from each entry's own seed, so the terrain stays as it was; through the same keep-outs.
+	FrameBudget.begin(&"dress.features")
 	if overlay != null and FeatureDressing.wanted():
 		var features: Dictionary[String, Array] = {}
 		if FeatureDressing.dress(features, room, catalogue, overlay) > 0 \
@@ -331,11 +338,14 @@ static func build_details(room: MapRoomView, catalogue: MapCatalogue, patch: Dic
 			var feature_rng := RandomNumberGenerator.new()
 			feature_rng.seed = (OverlayKeys.stable_key(catalogue, room.id) + ":features-v1").hash()
 			lay_groups(room, catalogue, features, feature_rng, false, ground_tint, FeatureDressing.BATCH_PREFIX)
+	FrameBudget.end(&"dress.features")
+	FrameBudget.begin(&"dress.close")
 	if tier != GroundCanopy.NONE: CanopyWood.close(room, rng, catalogue, tier, groups)
 	if deep:
 		close_canopy(room, rng, patch, catalogue, groups)
 		hang_webs(room, rng, groups, int(patch.get("cobwebs", 0)))
 		watch_eyes(room, rng, float(patch.get("eyes", 0.0)))
+	FrameBudget.end(&"dress.close")
 	_dressing_room = null; SideDressing.end()
 	room.remove_meta(BORDER_OPEN)
 

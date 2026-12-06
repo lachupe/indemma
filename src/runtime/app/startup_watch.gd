@@ -98,8 +98,10 @@ func begin_load(path: String, visual_path: String = "") -> void:
 		Prof.end("map_load")
 		if not laid.error.is_empty():
 			return {"error": laid.error}
+		laid.overlay.features()
 		return {"catalogue": laid.catalogue, "overlay": laid.overlay, "map_path": path, "overlay_path": visual_path,
-			"stale": laid.stale, "dead_positions": laid.dead, "surface": laid.surface, "laid": laid}
+			"stale": laid.stale, "dead_positions": laid.dead, "surface": laid.surface, "laid": laid,
+			"landmarks": MapExplorer.read_places(laid.catalogue)}
 	))
 	if not ports.start.worker().is_started():
 		ports.map.set_loading(false)
@@ -147,6 +149,7 @@ func finish_load(result: Dictionary) -> void:
 	startup.begin("view")
 	# On a cold start the view opens with the root's 3D off, until what its rooms are drawn in is compiled.
 	warmup.view_opening(ports.ui.viewport())
+	FrameBudget.begin(&"view.adopt")
 	ports.ui.results.clear()
 	var loaded_catalogue: MapCatalogue = result["catalogue"]
 	ports.map.set_catalogue(loaded_catalogue)
@@ -156,6 +159,7 @@ func finish_load(result: Dictionary) -> void:
 	# The Zones of the rooms found before count silently (FEAT.6, decision 8).
 	zones.count_found(ports.map.catalogue(), ports.session.knowledge())
 	mob_panel.discovery_mode = ports.map.catalogue().discovery.enabled
+	FrameBudget.end(&"view.adopt")
 	var loaded_overlay: MapOverlay = result["overlay"]
 	var loaded_map_path: String = result["map_path"]
 	var loaded_overlay_path: String = result["overlay_path"]
@@ -171,18 +175,24 @@ func finish_load(result: Dictionary) -> void:
 		laid.catalogue = ports.map.catalogue()
 		laid.overlay = ports.map.overlay()
 		laid.layout = ports.map.catalogue().layout
+	FrameBudget.begin(&"view.commit")
 	LayoutPipeline.commit(laid)
+	FrameBudget.end(&"view.commit")
 	# The built-in MMapper core's position sync reads this map (FEAT.414); a separate MMapper is told nothing.
+	FrameBudget.begin(&"view.link")
 	ports.session.link_now().use_map(ports.map.catalogue())
+	FrameBudget.end(&"view.link")
 	# A new window for the new map, which keeps what was asked of the old one: the grid, and the
 	# pile on the floor among what its tooltip names.
 	var previous_grid: String = ports.map.window().grid_mode
 	var previous_targets: Array[Node3D] = ports.map.window().extra_tooltip_targets
 	var previous_mobs: bool = ports.ui.theory_mobs()
+	FrameBudget.begin(&"view.window")
 	var fresh := MapWindow.new()
 	fresh.grid_mode = previous_grid
 	fresh.extra_tooltip_targets = previous_targets
 	ports.map.replace_window(fresh)
+	FrameBudget.end(&"view.window")
 	# Game > Mobs where they belong, as it was: before the window's first room is built.
 	ports.ui.set_theory_mobs(previous_mobs)
 	# The level the load starts on is made over the next frames (MapHorizon.build_level()): the land and the
@@ -201,10 +211,14 @@ func finish_load(result: Dictionary) -> void:
 	# The ground floor's rooms as a table, made on the loader thread: the distant map makes its level 0 from it on a worker.
 	var ground_input := laid.ground as GroundModel.GroundInput
 	ports.map.window().horizon.take_ground(ground_input)
+	FrameBudget.begin(&"view.configure")
 	ports.map.window().configure(ports.map.catalogue(), ports.map.overlay(), first)
+	FrameBudget.end(&"view.configure")
 	# The misty places' ground mist reads the hour, the weather's fog and the player's setting there (TODO Y.11).
 	ports.map.window().maze_mist.lighting = ports.ui.lighting
+	FrameBudget.begin(&"view.horizon")
 	ports.map.horizon_view.build(ports.map.catalogue(), ports.map.overlay()) # horizon: once per map, its meshes on a worker
+	FrameBudget.end(&"view.horizon")
 	# The land around and between the rooms, and the heights the distant map and the horizon
 	# stand on: the window and its distant map are new with every map.
 	var loaded_surface: WorldSurfaceScript = result.get("surface")
@@ -212,25 +226,36 @@ func finish_load(result: Dictionary) -> void:
 	# Only the map the land was baked for gets it: a made-up map or another world stays as it was.
 	var fitting: WorldSurfaceScript = ports.map.world_surface() if ports.map.world_surface() != null and ports.map.world_surface().fits(ports.map.catalogue()) else null
 	ports.map.terrain.take_pictures(laid.land_pictures)
-	Prof.begin("terrain.configure")   # a Tracy zone when profiling (src/shared/core/prof.gd)
+	FrameBudget.begin(&"view.terrain")
 	ports.map.terrain.configure(fitting, ports.map.window(), [ports.map.window().horizon.material, ports.map.horizon_view.material])
-	Prof.end("terrain.configure")
+	FrameBudget.end(&"view.terrain")
 	# The roads' offsets of level 0, worked out on the loader thread (LayoutResult.ground).
 	ports.map.terrain.take_ground(ground_input)
 	# With the rooms on the land the mountains are there at every distance; the horizon's own ranges,
 	# which sink as they are approached, would only stand beside them.
 	ports.map.horizon_view.set_ranges(not ports.map.terrain.absolute)
+	FrameBudget.begin(&"view.cover")
 	ports.ui.ground_cover.window = ports.map.window()
 	ports.ui.ground_cover.set_catalogue(ports.map.catalogue())
+	FrameBudget.end(&"view.cover")
+	FrameBudget.begin(&"view.body")
 	ports.body_view.forget()
 	ports.body.ghost.visible = false
 	ports.body_view.confirm_body(ports.session.link_open() and not live.is_empty() and live == first)
 	session_controller.update_body_look()
-	ports.ui.hud.minimap.registry = ports.map.read_landmarks()
+	FrameBudget.end(&"view.body")
+	FrameBudget.begin(&"view.minimap")
+	var places: Dictionary = TypedRead.dict(result, "landmarks") if result.has("landmarks") else MapExplorer.read_places(ports.map.catalogue())
+	ports.ui.hud.minimap.registry = ports.map.take_landmarks(places)
 	ports.ui.hud.minimap.show_map(ports.map.catalogue(), ports.map.overlay())
+	FrameBudget.end(&"view.minimap")
+	FrameBudget.begin(&"view.confirm")
 	navigator.confirm_room(first, true)
+	FrameBudget.end(&"view.confirm")
 	# The orbit mode shown, at the tilt and zoom it was left at (the profile's, FEAT.291).
+	FrameBudget.begin(&"view.camera")
 	camera_controller.set_view_mode(camera_controller.orbit_mode())
+	FrameBudget.end(&"view.camera")
 	if not ports.session.game_away().is_empty():
 		ports.body_view.confirm_body(false)
 		session_controller.update_body_look()
@@ -246,10 +271,12 @@ func finish_load(result: Dictionary) -> void:
 	if not start_mode.is_empty():
 		ports.start.set_start_view_mode(&"")
 		camera_controller.set_view_mode(start_mode)
+	FrameBudget.begin(&"view.settle")
 	ports.ui.remember_settings()
 	editor.forget()
 	editor.offer_recovery()
 	ports.ui.update_room_details()
+	FrameBudget.end(&"view.settle")
 	startup.end("view", {"done": ports.map.catalogue().rooms.size()})
 	begin_settling()
 
