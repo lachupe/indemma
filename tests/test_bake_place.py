@@ -58,6 +58,17 @@ class Place(unittest.TestCase):
                 place.place(release, target)
             self.assertFalse(os.path.exists(os.path.join(target, "verified.json")))
 
+    def test_a_killed_places_leftovers_do_not_stop_the_next(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            release, target = os.path.join(tmp, "release"), os.path.join(tmp, "world")
+            for name in ("height.bin", "manifest.json", "verified.json"):
+                write(os.path.join(release, name), "new " + name)
+            write(os.path.join(target, place.NEXT, "world.json"), "half copied")
+            placed = place.place(release, target)
+            self.assertEqual(placed, ["height.bin", "manifest.json", "verified.json"])
+            self.assertFalse(os.path.exists(os.path.join(target, place.NEXT)))
+            self.assertFalse(os.path.exists(os.path.join(target, "world.json")))
+
     def test_a_folder_without_a_manifest_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             write(os.path.join(tmp, "release", "height.bin"), "x")

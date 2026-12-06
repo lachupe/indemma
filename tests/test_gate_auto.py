@@ -4,13 +4,15 @@
 """
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
 import gate_auto  # noqa: E402
 import gate_results  # noqa: E402
 
@@ -31,12 +33,23 @@ class Plan(unittest.TestCase):
             chosen = gate_auto.plan([path], picker=fake_picker)
             self.assertEqual((chosen["kind"], chosen["bake"], chosen["tests"]), ("bake", True, []), path)
 
-    def test_a_godot_script_is_its_own_kind_and_plans_the_trial(self):
+    def test_a_godot_script_is_its_own_kind_and_needs_a_bake(self):
         for path in ("src/shared/map/height/ground_ways.gd", "bake/steps/bake_load.gd", "src/shared/map/map_overlay.gd"):
             self.assertEqual(gate_auto.kind_of(path), "godot", path)
             chosen = gate_auto.plan([path], picker=fake_picker)
             self.assertEqual((chosen["kind"], chosen["bake"]), ("bake", True), path)
-            self.assertTrue(any(line.startswith("godot:") for line in chosen["why"]))
+            self.assertTrue(any("needs a bake (the package bakes)" in line for line in chosen["why"]))
+
+    def test_no_plan_holds_a_trial_bake(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            changed = Path(tmp, "changed.txt")
+            changed.write_text("bake/pits.py\nsrc/shared/map/map_overlay.gd\n")
+            done = subprocess.run([sys.executable, str(ROOT / "tools/gate_auto.py"), f"--files-from={changed}",
+                                   f"--write={tmp}/auto"], capture_output=True, text=True, cwd=ROOT)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertIn("needs a bake (the package bakes)", done.stdout)
+            self.assertNotIn("trial", done.stdout)
+            self.assertEqual(sorted(p.name for p in Path(tmp, "auto").iterdir()), ["plan.json", "plan.txt", "tests.txt"])
 
     def test_an_output_or_a_play_written_file_is_not_a_trigger(self):
         for path in ("data/world/world.json", "data/world/height.bin", "data/world/exits.json", "bake/needs.py"):

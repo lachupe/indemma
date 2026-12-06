@@ -226,13 +226,9 @@ The standing rules behind the skill indemma-run-batch (moved from AGENTS.md, 202
   One exception the package makes itself (FIX.791 9c): a gate red that only some branches reach (tools/package_culprit.py:
   the branch that edits the red test, else those whose change picks it) drops those branches, merges land/NAME again with
   the rest and queues `--resume NAME` first (tools/landing_queue.py resume); the dropped branches go back to their sessions.
-- **Trial look before landing** (the coordinator's call, ADR 0140), only when the user wants to see a change before it
-  lands: topic mode above, run by the coordinator on the test machine or delegated to the edit machine over the channel
-  (the edit machine's trial bakes are looks, never releases). It follows the user's 11-16 rule ("run bake, take pictures
-  until you reach the desired result, then only run tests"): `preview_bake.sh` on only the needed `--steps` with
-  `--then=capture`, never `--verify`, until the pictures are right, then the checks once; any commit after that bake (even
-  a test) forces a rebake (2026-11-21: 8 bakes for 3 tickets on that path). The full suite is the verifier's, run when
-  the user asks.
+- **No trial bakes** (the user, 2026-12-06: "Seems like a waste of time and resources. Better review the code better"): a
+  bake-changing branch gets a careful code review before PLEASE LAND (the change read against the post-bake tests it will
+  meet and against the bake's inputs and keys); the landing package's bake is the only bake.
 - **Pipeline stages** (`tools/task_index.py stage ID... STAGE`, view [pipeline](../tasks/pipeline.md)): `fixing` → `gate`
   → `package` → `baking` → `shots` → `live` → `user`; the user's OK sets done. Workers set fixing and gate, the
   coordinator package and baking; the landing itself sets shots. FIX.791: `shots`, `live` and `user` need `landed:` (written

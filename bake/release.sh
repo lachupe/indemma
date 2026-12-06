@@ -56,9 +56,22 @@ if (( run )) && [[ "${BAKE_LOCK_HELD:-}" != 1 ]]; then
   export BAKE_LOCK_HELD=1
 fi
 arda="$(python3 tools/store_paths.py arda)"
+keep_logs() {
+  local kept="$logs/$stamp-$(basename "$(realpath -m "$target")")"
+  compgen -G "$work/step*.log" > /dev/null || return 0
+  mkdir -p "$kept" && cp "$work"/step*.log "$kept/" || { echo "release bake: the step logs were not kept" >&2; return 0; }
+  ls -1dt "$logs"/*/ | tail -n +6 | xargs -r rm -rf --
+  echo "release bake: step logs kept in $kept" >&2
+}
 if (( run )); then
+  for dead in "$SCRATCH"/release-bake.*/; do
+    [[ -d "$dead" ]] || continue
+    echo "release.sh: removing $dead, the scratch of a release that did not end"
+    rm -rf -- "$dead"
+  done
+  logs="$(python3 tools/store_paths.py storage)/bake-logs" stamp="$(date +%Y%m%d-%H%M%S)"
   work="$(mktemp -d "$SCRATCH/release-bake.XXXXXX")"
-  trap 'rm -rf "$work"' EXIT
+  trap 'keep_logs; rm -rf "$work"' EXIT
 else
   work="$SCRATCH/release-bake.XXXXXX"
 fi
@@ -84,7 +97,6 @@ step() {
   if (( code != 0 )); then
     echo "    FAILED (exit $code after $wall s); the end of its log:" >&2
     tail -n 25 "$log" | sed 's/^/      /' >&2
-    cp "$log" "$SCRATCH/release-bake-step$number.log" 2>/dev/null && echo "    the whole log: $SCRATCH/release-bake-step$number.log" >&2
     exit 1
   fi
   echo "    done in $wall s"

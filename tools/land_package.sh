@@ -346,9 +346,6 @@ if [[ -f docs/contracts/facts.json && -f tools/facts.py ]]; then
   python3 tools/facts.py check > "$log_dir/facts-check.log" 2>&1 || fail "tools/facts.py check on the merged branches (facts-check.log)"
 fi
 
-# 2b. FIX.671: a failed run whose release verified but whose store push failed is published before the sync, which would put
-# the store's older world pack under the new world.json (tools/publish_pending.sh). A push that fails again stops here, and so
-# does (FIX.686) a world whose release verify never passed: it is neither published nor landed as a fresh world.
 if (( resume )) && [[ "$last" == land || "$last" == bake || "$last" == publish ]]; then
   phase=publish
   keep_log "$log_dir/publish.log"
@@ -356,13 +353,9 @@ if (( resume )) && [[ "$last" == land || "$last" == bake || "$last" == publish ]
   tools/publish_pending.sh "$name" > "$log_dir/publish.log" 2>&1; published=$?
   case "$published" in
     0) ;;
-    # FIX.686/852: a world no passed release verify stamped neither publishes nor lands as fresh. publish_pending.sh runs the verify
-    # itself when the inputs are unchanged (or leaves a stale world to land.sh's bake); 2 is that verify failing again.
-    2) fail "data/world failed its release verify again: $(tail -n 1 "$log_dir/publish.log" | sed 's/^publish: [^:]*: //') (publish.log); data/world and land/$name are kept" ;;
     3) fail "the store push went out but its record was not committed (publish.log); data/world and land/$name are kept" ;;
     *) fail "the store push of the verified world failed again (publish.log); data/world and land/$name are kept" ;;
   esac
-  # each `publish:` line is a step: a verify run here (FIX.852) shows in the package's step list, not only in publish.log
   while IFS= read -r line; do step "$line"; done < <(grep -E '^publish: ' "$log_dir/publish.log")
 fi
 

@@ -565,11 +565,11 @@ for round in 1 2 3; do
     stale="$(python3 -m bake.needs "${stale_map[@]}" 2>&1)"; fresh=$?
     if (( fresh == 0 )) && [[ -f tools/store_check.py ]]; then
       pending_line="$(python3 tools/store_check.py world-pending 2>&1)"; pending=$?
-      # 4: no passed verify stamped this world; 0: verified but data/store.json does not record it yet (FIX.671): either way main
-      # would get the new world's tracked files beside the old pack's record, so neither lands as fresh (the Fable read of FIX.900).
-      if (( pending == 4 || pending == 0 )); then
+      if (( pending == 3 || pending == 4 )); then
+        fresh=1; stale="data/world is ${pending_line%%$'\n'*}"
+      elif (( pending == 0 )); then
         note "REFUSED: data/world is fresh against the merge result but ${pending_line%%$'\n'*}" >&2
-        note "a world that is not verified and published never lands as fresh: tools/publish_pending.sh NAME publishes a verified one, land.sh --bake bakes and verifies an unverified one; nothing pushed" >&2
+        note "a verified world the store does not record yet never lands as fresh: tools/publish_pending.sh NAME publishes it; nothing pushed" >&2
         exit 5
       fi
     fi

@@ -26,13 +26,11 @@ out, retry, land asap." (Also 2026-11-30: "focus on fixing without rebaking and 
    branch), commit, push. Never drop the batch, never start a new package, never throw a bake away, never hand the red
    back to a worker and wait. Drop a branch only when it cannot be fixed within the hour (docs/COORDINATOR.md "2. Packages:
    batch, always").
-4. **Retry the same package.** `tools/land_package.sh --resume NAME` (Commands 6): bake/needs.py decides whether the fix needs a bake; the release replays what did not move
-   stale; a test or docs fix bakes nothing.
+4. **Retry the same package.** `tools/land_package.sh --resume NAME` (Commands 6): bake/needs.py decides whether the fix needs a bake; the release replays what did not move;
+   a test or docs fix bakes nothing.
 5. **Land as soon as it is green.** A trial bake before it: `python3 tools/room_changes.py trial NAME --world=OUT BRANCH...` keeps the tied and Fixes: tickets' prints on the trial by ticket; verdicts on the trial's pictures (`verify_tickets.py apply --trial`) stand after the landing where the landed print equals the trial's.
    Landing: No extra look, no second bake, no waiting for more branches; pictures come after the
-   landing (Commands 7). Then the next batch. The one exception, topic mode: when the user wants to see a change before
-   it lands, preview and verify that one branch and land it on that bake, `tools/land_package.sh NAME --bake-from=OUT
-   BRANCH` (docs/manual/landing.md "land.sh (the integrator)", its topic-mode paragraph; exit 5: queue it normally).
+   landing (Commands 7). Then the next batch.
 
 ## Commands
 

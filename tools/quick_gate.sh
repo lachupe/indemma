@@ -14,10 +14,9 @@
 # a fetch that fails warns and goes on with the ref as last fetched).
 #
 # AUTO (docs/tasks/agent-efficiency/PLAN.md, A): --auto adds the tests tools/gate_auto.py picks from the diff to those
-# named. A change to the bake (bake/, world_bake.py, data/world/) also runs a trial bake (tools/preview_bake.sh --stale --verify,
-# ending in world_bake.py --verify) and the map tier against it (MUME_WORLD_FINE, no cache), and says which reds are
-# new on the branch and which main has too (tools/gate_results.py: main's map-tier result, kept per main commit and tree outside
-# the repo; --record-main stores it). Docs only: no test. --dry-run (it implies --auto) prints only what it would run and why.
+# named. A change to the bake (bake/, world_bake.py, data/world/, the Godot steps' scripts) needs a bake: the gate says so and the
+# package bakes; no trial bake (the user, 2026-12-06). Docs only: no test. --dry-run (it implies --auto) prints only what it
+# would run and why.
 # Every run leaves a record for HEAD (`<git common dir>/gate-results/<sha>.json`: tools/handover_check.sh reads it).
 #
 # It checks, for the files this branch changes against its merge base with origin/main (as last fetched; --base names
@@ -152,13 +151,13 @@ in_phase() {
 
 # NEEDS BAKE (2026-11-15: branch gates were red on checks of the shipped world each time the branch itself needed the bake,
 # and each time someone decided by hand that "it's the bake"). When bake/needs.py says data/world is not this tree's bake
-# (exit 1), a plain gate (no phase, no --auto trial) still runs every check, but a red one that reads the baked world
+# (exit 1), a gate outside a landing phase still runs every check, but a red one that reads the baked world
 # (reads_world) is the bake's to settle: it is listed as waiting for the package's bake and does not fail the gate. The props
 # layer's freshness check (tests.test_props_layer_fresh) waits likewise whenever it is red: the package bakes the layer
 # (tools/land_package.sh). The landing holds every one of them after its bake (land.sh's `after` phase), so nothing is let
 # through; the record says needs_bake and bake_reds, which tools/handover_check.py prints in the hand-over line.
 needs_bake="" bake_reds=()
-if [[ -z "$phase" && "$auto" == 0 && -f bake/needs.py ]]; then
+if [[ -z "$phase" && -f bake/needs.py ]]; then
   python3 -m bake.needs > "$out/needs.txt" 2>&1
   (( $? == 1 )) && needs_bake="$(tail -n 1 "$out/needs.txt")"
 fi
@@ -411,31 +410,13 @@ fi
 
 if (( godot_code != 0 && godot_code != 75 )); then status=1; fi
 
-# A (bake): a trial bake of the branch, the map tier against it, its reds set beside main's (F). Not when something already failed.
-if [[ -f "$out/auto/bake" ]]; then
-  if (( status != 0 )); then
-    echo "quick_gate: trial bake: skipped, an earlier check failed"
-  else
-    trial="$out/trial"
-    echo "quick_gate: trial bake into $trial (tools/preview_bake.sh --stale --verify)"
-    tools/preview_bake.sh --stale --verify "--out=$trial" ${map:+"--map=${map#--map=}"} > "$out/trial-bake.log" 2>&1
-    trial_code=$?
-    grep '^preview_bake:' "$out/trial-bake.log" | sed 's/^preview_bake:/quick_gate: trial/'
-    [[ -s "$trial/verify-map/results.txt" ]] && cp "$trial/verify-map/results.txt" "$out/results-all.txt"
-    case "$trial_code" in
-      0) ;;
-      75) godot_code=75 ;;
-      *) status=1; echo "quick_gate: FAILED: trial bake or its map tier (the end of $out/trial-bake.log):"
-         tail -n 15 "$out/trial-bake.log" | sed 's/^/quick_gate:   /' ;;
-    esac
-  fi
-fi
 if (( status == 0 && godot_code == 75 )); then status=75; fi
 wall=$(( $(date +%s) - began ))
 case "$status" in
   0) if (( ${#bake_reds[@]} )); then
        echo "quick_gate: NEEDS BAKE: ${#bake_reds[@]} check(s) of the baked world are red and wait for the package's bake (${bake_reds[*]}); ${needs_bake:-the props layer is stale}"
-       echo "quick_gate: PASSED in $wall s, ${#bake_reds[@]} waiting for the bake (${bake_reds[*]}); logs in $out"
+       echo "quick_gate: PASSED in $wall s, ${#bake_reds[@]} waiting for the bake (${bake_reds[*]}); needs a bake (the package bakes); logs in $out"
+     elif [[ -n "$needs_bake" ]]; then echo "quick_gate: PASSED in $wall s; needs a bake (the package bakes); logs in $out"
      else echo "quick_gate: PASSED in $wall s; logs in $out"; fi ;;
   75) echo "quick_gate: NO SLOT in $wall s (not a failure: no Godot slot came; run it again); logs in $out" ;;
   *) echo "quick_gate: FAILED in $wall s; logs in $out" ;;
@@ -447,7 +428,7 @@ dirty=(); [[ -z "$(git status --porcelain --untracked-files=no)" ]] || dirty=(--
 python3 tools/gate_json.py gate "$out" --status="$status" --wall="$wall" --kind="$plan_kind" --tests-line="$tests_line" \
   --changed="$changed_count" ${dirty[@]+"${dirty[@]}"} 2> "$out/gate-json.err" || true
 # The record for this commit (B reads it): the verdict, the reds, which of them main has too.
-[[ -f "$out/results-all.txt" ]] || cp "$out/tests/results.txt" "$out/results-all.txt" 2>/dev/null || : > "$out/results-all.txt"
+cp "$out/tests/results.txt" "$out/results-all.txt" 2>/dev/null || : > "$out/results-all.txt"
 python3 tools/gate_results.py record "--kind=$plan_kind" \
   "--status=$status" "--line=${tests_line:+$tests_line; }$(tail -n 1 "$out/gate.line" 2>/dev/null | sed 's/^quick_gate: //; s/; logs in .*//')" --results "$out/results-all.txt" ${dirty[@]+"${dirty[@]}"} \
   "--needs-bake=$needs_bake" "--bake-reds=${bake_reds[*]-}" > /dev/null 2> "$out/record.err" || true

@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -116,6 +117,75 @@ class ReleaseDryRun(unittest.TestCase):
         runs = [after(words, "env") for words in self.every[6] if "env" in words]
         self.assertEqual(runs, [recipe.ways(MAP, work + "/land", inputs + "/.ways.json.gz", inputs + "/shell_rooms.json", inputs + "/edges_land.json.gz",
                                             recipe.people_file(inputs), inputs + "/ledges.json")])
+
+
+class ReleaseScratchAndLogs(unittest.TestCase):
+    """release.sh --run in a stub project whose recipe has two input steps, the second failing: a dead run's scratch folder goes
+    before the run starts, and every step's log is kept under <storage>/bake-logs by the run's stamp, the newest five folders."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = tmp.name
+        self.project = os.path.join(self.tmp, "project")
+        self.scratch = os.path.join(self.tmp, "scratch")
+        self.storage = os.path.join(self.tmp, "storage")
+        files = {
+            "bake/release.sh": Path(ROOT, "bake/release.sh").read_text(),
+            "map.conf": "MUME_MAP=data/map\n",
+            "data/map/map.txt": "",
+            "tools/machine.sh": "NICE=0\n",
+            "tools/godot_slot.sh": "#!/usr/bin/env bash\nexit 1\n",
+            "tools/store_paths.py": "import sys\nprint(%r if sys.argv[1] == 'storage' else '/nowhere')\n" % self.storage,
+            "bake/__init__.py": "",
+            "bake/bake_store_driver.py": "",
+            "bake/recipe.py": "print('reading facts\\techo facts')\nprint('people\\techo people')\nprint('census\\tfalse')\n",
+        }
+        for name, text in files.items():
+            path = os.path.join(self.project, name)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w") as handle:
+                handle.write(text)
+        os.chmod(os.path.join(self.project, "tools/godot_slot.sh"), 0o755)
+        os.makedirs(self.scratch)
+
+    def release(self):
+        env = {**os.environ, "SCRATCH": self.scratch, "BAKE_LOCK": os.path.join(self.tmp, "bake.lock")}
+        env.pop("BAKE_LOCK_HELD", None)
+        env.pop("LANDING_QUEUE_HELD", None)
+        return subprocess.run(["bash", os.path.join(self.project, "bake/release.sh"), "--run", "--no-found", "--no-push"],
+                              capture_output=True, text=True, env=env, timeout=60)
+
+    def test_a_dead_runs_scratch_is_removed_and_none_is_left(self):
+        dead = os.path.join(self.scratch, "release-bake.dead01")
+        os.makedirs(os.path.join(dead, "runs"))
+        done = self.release()
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertEqual([n for n in os.listdir(self.scratch) if n.startswith("release-bake.")], [])
+
+    def test_every_steps_log_is_kept_after_a_failed_step(self):
+        done = self.release()
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        logs = os.path.join(self.storage, "bake-logs")
+        kept = os.listdir(logs)
+        self.assertEqual(len(kept), 1)
+        self.assertTrue(kept[0].endswith("-world"), kept)
+        self.assertEqual(sorted(os.listdir(os.path.join(logs, kept[0]))), ["step2.log", "step2p.log", "step3.log"])
+        with open(os.path.join(logs, kept[0], "step2.log")) as handle:
+            self.assertIn("facts", handle.read())
+        self.assertIn(os.path.join(logs, kept[0]), done.stderr)
+
+    def test_the_newest_five_log_folders_stay(self):
+        logs = os.path.join(self.storage, "bake-logs")
+        for day in range(1, 7):
+            old = os.path.join(logs, "2026010%d-000000-world" % day)
+            os.makedirs(old)
+            os.utime(old, (day * 1000, day * 1000))
+        self.release()
+        kept = sorted(os.listdir(logs))
+        self.assertEqual(len(kept), 5)
+        self.assertNotIn("20260101-000000-world", kept)
+        self.assertNotIn("20260102-000000-world", kept)
 
 
 class Tiers(unittest.TestCase):

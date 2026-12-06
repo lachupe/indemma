@@ -313,7 +313,7 @@ def argument_parser():
                         "what they read and the code they run, and skip the passes when the key matches (bake/story_cache.py); off: run them every time")
     parser.add_argument("--story-check", action="store_true", help="--story-passes: run the passes even when the story cache has their shifts, and fail unless the bytes are the same")
     parser.add_argument("--snapshots", action="store_true",
-                        help="keep each stage's snapshot in a run folder <storage>/bake-runs/<when>-<label> (bake/snapshots.py; the last BAKE_SNAPSHOT_KEEP runs kept)")
+                        help="keep each stage's snapshot in a run folder <storage>/bake-runs/<when>-<label> (bake/snapshots.py; MUME_BAKE_RUNS moves it; nothing prunes it)")
     parser.add_argument("--snapshot-label", default="bake", metavar="LABEL", help="the run folder's label (default bake)")
     parser.add_argument("--from-stage", default=None, choices=snapshots.ORDER[1:], metavar="NAME",
                         help="run from stage NAME on the snapshot of the stage before it (the newest run that has one, or --snapshot-run); no story passes: the snapshot holds their shifts")

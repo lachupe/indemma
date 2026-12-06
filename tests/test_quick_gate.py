@@ -809,7 +809,8 @@ class Gate(Scratch):
         code, said = self.gate("--dry-run")
         self.assertEqual(code, 0, said)
         self.assertIn("plan = bake", said)
-        self.assertIn("trial bake: yes", said)
+        self.assertIn("needs a bake (the package bakes)", said)
+        self.assertNotIn("trial", said)
         self.assertEqual(self.engine_ran(), [])
 
     def test_auto_runs_the_picked_tests_and_the_record_names_them(self):

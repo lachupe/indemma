@@ -73,7 +73,8 @@ queue it normally with `--bake`.
   one after the other, the second cut after the first landed. `tools/claim.sh` holds the paths meanwhile.
 - A worker stops at the gate: plain `quick_gate.sh`, then `handover_check.sh`. "NEEDS BAKE: N checks wait for the package's
   bake" is a pass, not a red to argue about. A branch behind main needs no merge when the check says it merges cleanly.
-- Workers never run `preview_bake.sh`; a trial look is the coordinator's ([landing](manual/landing.md#coordinator-rules-and-lessons)).
+- Workers never run `preview_bake.sh`; no trial bakes at all (the user, 2026-12-06): a bake-changing branch gets a careful code
+  review instead ([landing](manual/landing.md#coordinator-rules-and-lessons)).
   Preview and props bakes wait for a package by themselves; nobody restarts them by hand while a package runs.
 - A fresh session per bug or tight package of bugs on the same files (the user, 2026-10-04: "start new sessions for every
   bug, where you can see the benefit of getting fresh context"). Reuse a running session only for a direct follow-up of

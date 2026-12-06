@@ -160,22 +160,22 @@ stage's parts in seconds, also its log's last lines).
 ## Bake map
 
 Where a land fault comes from: each snapshot point of a bake (`--snapshots`, below), the code that runs up to it, what it makes and
-which check reads it. A worker places a fault with `bake/stage_bisect.py` and then reads only that row's code.
+which check reads it.
 
 | Snapshot | Code | What it makes | Checks that cover it |
 |---|---|---|---|
 | `read` | `world_bake.read_stage`, `bake/mapxml.py`, `bake/spaces.py` | rooms, spaces, positions, rects, trodden paths | `found_bake()` refuses a stale `bake` section; `tests.test_world_bake_found` |
 | `fit` | `fit_stage`, `bake/warp.py`, `bake/arda_cache.py`, `bake/arda.py` | the warp, Arda bent to the cells (height field: Arda's level) | the warp's folds (stops the bake); `world.json` `fit` |
-| `solve` | `solve_stage`, `bake/room_heights.py`, `knowledge.py`, `area_solve.py`, `readings.py`, `story.py` | every room's height, the story (height field: the prior) | `BAKE_STOP_AFTER=story`; `tests.test_room_heights`; statements (stage_bisect) |
+| `solve` | `solve_stage`, `bake/room_heights.py`, `knowledge.py`, `area_solve.py`, `readings.py`, `story.py` | every room's height, the story (height field: the prior) | `BAKE_STOP_AFTER=story`; `tests.test_room_heights`; statements |
 | `land` | `land_stage`, `bake/relief_land.py`, `bake/hand.py` (rivers, summits), the coast carve | the coarse land, `ground`, `classes` | `relist_rising()` (FLOW exits, logged); `tests.test_world_bake` |
-| `fine_field.stamped` | `bake/fine_stage.py`, `bake/fine.py`, `bake/settle.py`, `bake/mountain.py` | the rooms stamped on the fine grid, the mountains' field | floors, plates (stage_bisect) |
-| `fine_field` | `tools/surface_bake.py` and `bake/surface_*.py`, `bake/water_bake.py` | the solved surface, the water, the paint | plates, floors, banks, pits (stage_bisect); `tests.test_water_bake`; contract 8 (quick bake) |
+| `fine_field.stamped` | `bake/fine_stage.py`, `bake/fine.py`, `bake/settle.py`, `bake/mountain.py` | the rooms stamped on the fine grid, the mountains' field | floors, plates |
+| `fine_field` | `tools/surface_bake.py` and `bake/surface_*.py`, `bake/water_bake.py` | the solved surface, the water, the paint | plates, floors, banks, pits; `tests.test_water_bake`; contract 8 (quick bake) |
 | `write` | `write_stage`, `bake/doors.py` `hold()`, `bake/fineio.py` | the world's files | `--verify` (sha256, derivation, doors, ledges, parity) |
-| `planes.tiles` | `tools/planes_faces_stage.py` steps 1-5, `bake/planes_region.py`, `room_planes.py`, `side_facts.py`, `land_features.py` | the land solved again tile by tile | pits, plates, floors (stage_bisect); side facts measured (`planes_faces.json`) |
+| `planes.tiles` | `tools/planes_faces_stage.py` steps 1-5, `bake/planes_region.py`, `room_planes.py`, `side_facts.py`, `land_features.py` | the land solved again tile by tile | pits, plates, floors; side facts measured (`planes_faces.json`) |
 | `planes.massifs` | `tools/massifs.py` (massifs, up/down steps) | massifs, steps | `tests.test_massifs`, `tests.test_updown_steps` |
 | `planes.word_cliffs` | `tools/word_cliffs.py` | word cliffs | `tests.test_word_cliffs` |
-| `planes.beds` | `planes_join.join_tiles()`: steps between tiles' reaches, `water_verdict.sheet_beds()` | the beds under the client's sheet | banks (stage_bisect); `tests.test_water_spikes` |
-| `planes.pits` | `bake/pits.py` `fill()` in the join | hollows filled to their spill | pits (stage_bisect, `--verify`) |
+| `planes.beds` | `planes_join.join_tiles()`: steps between tiles' reaches, `water_verdict.sheet_beds()` | the beds under the client's sheet | banks; `tests.test_water_spikes` |
+| `planes.pits` | `bake/pits.py` `fill()` in the join | hollows filled to their spill | pits (`--verify`) |
 | `planes` | the join's `doors.hold()`, the banks, the side land, `pits.fill()` again after them (a rim those passes closed leaves no pit: FIX.442; held there the doors' thresholds where whole, `doors.whole_mask()`), `contract()`, the sea mask | the shipped world | all of `--verify`; the map tier (`quick_gate.sh --auto`: `height_invariants`, `ways_ends`, `placement_contract`, ...) |
 
 ## Stage snapshots
@@ -190,7 +190,6 @@ the height field only (`snapshots.probe()`). Nothing goes into the repo.
 |---|---|
 | `world_bake.py FLAGS --snapshots --out DIR` | A bake that keeps its snapshots (the same bytes as without) |
 | `world_bake.py FLAGS --from-stage=NAME --out DIR [--snapshot-run=RUN]` | NAME and the stages after it, from the snapshot of the stage before (the newest run that has one); no story passes (the snapshot holds their shifts). Give the same FLAGS: a difference is logged, not refused |
-| `bake/stage_bisect.py [RUN] [--checks=pits,doors,plates,floors,statements,banks] [--at=NAME] [--json]` | The land checks on every snapshot with a fine grid (laid beside the write snapshot's metadata up to `write`, the run's `--out` after) and the first snapshot of each failing check's last run of failures |
 
 ## Inputs
 
@@ -455,7 +454,6 @@ On the desktop (12 cores, nice from machine.conf, 8 surface workers), the full t
 | `--from-stage=land` | 411 s | EQUAL |
 | `--from-stage=solve` | 450 s | EQUAL |
 | `--from-stage=fit` | 513 s | EQUAL |
-| `stage_bisect.py` on the run (13 snapshots, 6 checks) | 73 s | pits filled at `planes.pits`, doors held in the final join: all pass at the end |
 
 A fix loop on the planes stage (the pits, the faces, the join) is 266 s instead of 642 s for the bake (the release recipe's two-stage
 bake is longer still); a surface fix 424 s; placing a fault 73 s instead of reading the pipeline.
@@ -504,7 +502,6 @@ the file. The planes stage now: tiles about 124 s, word cliffs 19 s, room planes
 | `height_invariants_smoke`, `ways_ends_smoke`, `elevation_frames_smoke`, `placement_contract_smoke` | map tier; nightly variants `@quick` (height_invariants, ways_ends) and `@full` (placement_contract) |
 | `tools/shape_checks.py CENSUS --world=DIR [--compare=OTHER]` | By hand after a rebake |
 | `bake/baseline.sh check fast\|full` | Before and after a bake refactor |
-| `python3 bake/stage_bisect.py [RUN]` | After a `--snapshots` trial: which stage a land fault appears at |
 | `python3 -m unittest tests.test_bake_snapshots` | `python_unittests` |
 
 ## History

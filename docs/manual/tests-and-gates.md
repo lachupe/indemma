@@ -17,7 +17,7 @@ needs (those whose imports, runs or written paths reach a changed file: `tools/p
 tools/quick_gate.sh                          # what the branch changed against origin/main
 tools/quick_gate.sh editor_smoke clashes_smoke   # plus these (names without .gd, from tests/)
 tools/quick_gate.sh --auto --dry-run         # prints the tests tools/gate_auto.py would choose; runs nothing
-tools/quick_gate.sh --auto                   # the coordinator's only (its trial bake is preview_bake.sh --stale --verify); workers gate plain (ADR 0140)
+tools/quick_gate.sh --auto                   # the picked tests; a bake change says "needs a bake (the package bakes)", no trial bake; workers gate plain (ADR 0140)
 ```
 
 **See**: a verdict line last; logs in the folder the last line names. Exit codes:
@@ -45,7 +45,7 @@ Never `pkill -f` a pattern your own command line contains: it kills your shell (
 scratch, building on the kept trial and the incremental stages; never the found refresh, the store push, a census or a suite.
 Then ONE look, the one you name with `--then` (a smoke, or an off-screen capture); `--verify` later runs the bake's checks and
 the map tier on the SAME output. The full checks stay with the landing package. The one trial: `release.sh --out` trials, the
-old scratch edge bake plus python side pass and `INDEMMA_SIDE_PIECES` are folded into it (`quick_gate --auto` calls it).
+old scratch edge bake plus python side pass and `INDEMMA_SIDE_PIECES` are folded into it.
 What each step costs: [bake pipeline, "The preview bake"](../current/bake-pipeline.md#the-preview-bake-feat222).
 
 ```
