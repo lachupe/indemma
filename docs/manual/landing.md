@@ -90,8 +90,7 @@ modules that check the rest), and `place_by_hand.py check` of the specs the pack
 exits that do not meet are counted), and two pre-bake probes (Fable's exits3 review R4): the bake's input guards
 (`python3 tools/input_guards.py`, a second: every stage's refusal of an input, such as found.json without `facts.masonry`) and the side
 rules T0-T10 with the package's code on the kept release's world (`tools/preflight.py sides`, about 140 s beside the Python tier; the
-bake-only files come by their recorded sums from `<storage>/preflight-sides/<key>/`, which release.sh writes after a verified release,
-else from the release keep). The probe runs only when `bake/stale.py` says data/world is not fresh against the tree (a bake
+bake-only files come by their recorded sums from `<storage>/preflight-sides/<key>/`, which release.sh writes after a verified release). The probe runs only when `bake/needs.py` says data/world is not the bake of this tree (a bake
 follows); a package that needs no bake gets the line `sides: no bake needed` instead (2026-12-06: the probe was 2-3 of the 8-10
 minutes of every no-bake package). Its line names the world it ran on; when it cannot run, the last line says `SIDES PROBE NOT RUN (why)`. A
 false red of new code on the old world's files (a new plan or edge format, new rooms) has one recorded way out, the coordinator's
