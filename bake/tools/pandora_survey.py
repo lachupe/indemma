@@ -9,10 +9,10 @@ or version 2 of 2026), pairs rooms whose name and whitespace-normalised descript
   joins    exits of a MMapper box leaving it (the long joins of a displaced sheet such as NOC's)
   sample   a few paired rooms of an area with both coordinates
 
-  tools/pandora_survey.py stats   [--map=adra.xml] [--pandora=mume.xml]
-  tools/pandora_survey.py regions [--pandora=...]
-  tools/pandora_survey.py joins   --box=425,469,-110,-78
-  tools/pandora_survey.py sample  --area="the Redhorn Pass"
+  bake/tools/pandora_survey.py stats   [--map=adra.xml] [--pandora=mume.xml]
+  bake/tools/pandora_survey.py regions [--pandora=...]
+  bake/tools/pandora_survey.py joins   --box=425,469,-110,-78
+  bake/tools/pandora_survey.py sample  --area="the Redhorn Pass"
 
 The Pandora file the plan uses is pandoramapper210_530/mume.xml (2015) from
 pandoramapper210_530.7z (see tools/store_paths.py pandora); extract it with
@@ -23,9 +23,8 @@ import argparse
 import collections
 import os
 import sys
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import paths as store_paths  # noqa: E402  (the default map, S1)
-from bake.pandora_survey import DIRS, key, load_mmapper, load_pandora, pair  # noqa: E402,F401
+from bake import paths as store_paths
+from bake.pandora_survey import DIRS, key, load_mmapper, load_pandora, pair  # noqa: F401
 
 
 def main():

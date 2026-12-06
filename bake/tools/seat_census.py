@@ -1,7 +1,7 @@
 """The seat census on a world folder (bake/seat_census.py, which says what each class counts): every model on the land at a way, flagged
 where its sill, size, footing or door is off. Read-only.
 
-    python3 tools/seat_census.py WORLD_DIR [--json=FILE] [--top=15] [--rooms=ID:side,...]
+    python3 -m bake.tools.seat_census WORLD_DIR [--json=FILE] [--top=15] [--rooms=ID:side,...]
 """
 from __future__ import annotations
 
@@ -9,8 +9,7 @@ import json
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake.seat_census import CLASSES, census, counts  # noqa: E402
+from bake.seat_census import CLASSES, census, counts
 
 
 def main(argv):

@@ -186,7 +186,7 @@
       "tools/place_culture.py",
       "tools/props_flag_sets.py",
       "tools/room_notes.py",
-      "tools/separator_audit.py"
+      "bake/tools/separator_audit.py"
      ],
      "removed_by": "FIX.800 step 5"
     }
@@ -344,7 +344,7 @@
     "tools/place_walls_census.py",
     "tools/side_closers_census.py",
     "tools/asset_list.py",
-    "tools/doors_census.py"
+    "bake/tools/doors_census.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -2624,7 +2624,7 @@
     "bake/water_bake.py",
     "bake/dock_water.py",
     "bake/frame_land.py",
-    "tools/two_surfaces_census.py"
+    "bake/tools/two_surfaces_census.py"
    ],
    "mirrors": [],
    "forbid": [

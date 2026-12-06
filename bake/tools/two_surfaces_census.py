@@ -16,7 +16,7 @@ What the client separates by a constant is modelled, so it is not counted as a f
 (TerrainFacts.LAND_UNDER), a frame's land lies UNDER_ROOM under every room's floor (FrameLand.UNDER_ROOM), a deck is DECK_THICKNESS thick.
 The raw ties those constants clear are counted apart (`cleared`).
 
-    python3 tools/two_surfaces_census.py [--world=DIR] [--map=FILE] [--room=ID ...] [--gap=0.032] [--json] [--tickets]
+    python3 -m bake.tools.two_surfaces_census [--world=DIR] [--map=FILE] [--room=ID ...] [--gap=0.032] [--json] [--tickets]
 
 The map-wide counts are report-only bands in data/count_bands.json (two_surfaces_*): a line each, never a failure.
 """
@@ -34,11 +34,10 @@ from collections import defaultdict
 
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import frame_land as fl  # noqa: E402
-from bake.land_codecs import DECK_THICKNESS  # noqa: E402
-from bake.paths import ROOT  # noqa: E402
-from bake.world_io import WorldFolder, runs_labels  # noqa: E402
+from bake import frame_land as fl
+from bake.land_codecs import DECK_THICKNESS
+from bake.paths import ROOT
+from bake.world_io import WorldFolder, runs_labels
 
 CLASSES = ("deck_vs_land", "deck_vs_water", "deck_vs_deck", "plate_vs_deck", "plate_vs_plate", "plate_vs_land", "plate_vs_water",
            "pad_vs_plate", "water_vs_land", "frame_water_vs_land", "frame_room_vs_water", "frame_deck_vs_water", "frame_room_vs_room")
@@ -48,7 +47,7 @@ MIN_POINTS = 4             # fine points (a quarter of 1/16 cell squared... a sl
 MIN_AREA = 0.02            # cells squared two room rectangles must share (flicker_census's frame check)
 LAND_UNDER = 0.3           # TerrainFacts.LAND_UNDER: the world's land lies this far under every plate
 UNDER_ROOM = 0.03          # FrameLand.UNDER_ROOM: a frame's land lies this far under a room's floor
-from bake.grid import CELL_UNITS as GRID  # noqa: E402  (FIX.800: the one home; Grid.SIZE: units a cell)
+from bake.grid import CELL_UNITS as GRID
 BRIDGE_HALF = 3.5          # bake/surface_recipe.py BRIDGE_HALF: a bridge's plate is a strip as wide as its deck (units)
 PLATE_KINDS = ("built", "floor")
 DECK_KINDS = ("deck", "bridge")

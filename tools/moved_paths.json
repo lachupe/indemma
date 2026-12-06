@@ -786,5 +786,11 @@
  "tools/marsh_census.py": "bake/tools/marsh_census.py",
  "tools/road_looks_census.py": "bake/tools/road_looks_census.py",
  "tools/door_shapes_check.py": "bake/tools/door_shapes_check.py",
- "tools/water_spikes.py": "bake/tools/water_spikes.py"
+ "tools/water_spikes.py": "bake/tools/water_spikes.py",
+ "tools/doors_census.py": "bake/tools/doors_census.py",
+ "tools/separator_audit.py": "bake/tools/separator_audit.py",
+ "tools/seat_census.py": "bake/tools/seat_census.py",
+ "tools/pandora_survey.py": "bake/tools/pandora_survey.py",
+ "tools/two_surfaces_census.py": "bake/tools/two_surfaces_census.py",
+ "tools/materials_census.py": "bake/tools/materials_census.py"
 }

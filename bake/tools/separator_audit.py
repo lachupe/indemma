@@ -3,7 +3,7 @@ mentioned even only in the room names and not being used"): the rooms whose name
 (SEPARATOR), and how their sides are drawn in a baked world's sides.json: land (a cliff, bank, ledge, crevice, gully, slope, ridge or
 escarpment body), boulders, built (walls, fences, a building's back), plants, open or nothing.
 
-    python3 tools/separator_audit.py [--world=data/world] [--map=MAP]
+    python3 -m bake.tools.separator_audit [--world=data/world] [--map=MAP]
 
 tests/test_separator_audit.py holds the shares to tests/separator_ratchet.json, which may only improve (land up, boulders and built down)."""
 import argparse
@@ -13,11 +13,10 @@ import os
 import re
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import paths as store_paths  # noqa: E402
+from bake import paths as store_paths
 ROOT = store_paths.ROOT
 
-from bake import lexicon  # noqa: E402
+from bake import lexicon
 SEPARATOR = lexicon.separator()
 INDOOR = ("INDOORS", "CITY", "TUNNEL", "CAVERN", "UNDERWATER")
 LAND = {"cliff_face", "earth_bank", "bank", "ledge", "crevice", "gully", "ditch", "steep_hillside", "scree", "ridge", "rockfall", "stream_bed", "dune", "crag"}

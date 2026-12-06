@@ -32,7 +32,7 @@ Classes (a room once a class per material; each row names the room, its frame, o
 Materials the game has NO class or texture for at all (listed by the report: model/texture requests, not bake rules): ice rock in the cave
 shell and in a wall kit, an ice or frozen ground floor (FLOOR_KINDS has none), a frozen water surface, hewn stone as a shell material.
 
-    python3 tools/materials_census.py [--world=DIR] [--map=FILE] [--room=ID ...] [--material=NAME ...] [--json]
+    python3 -m bake.tools.materials_census [--world=DIR] [--map=FILE] [--room=ID ...] [--material=NAME ...] [--json]
 """
 from __future__ import annotations
 
@@ -44,14 +44,11 @@ import re
 import sys
 import time
 
-TOOLS = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.dirname(TOOLS))
-sys.path.insert(0, TOOLS)
-from bake.paths import ROOT  # noqa: E402
-from bake import words as W  # noqa: E402
-from bake.cave_shell import rooms as R  # noqa: E402
-from bake.cave_shell import tone as T  # noqa: E402
-from bake import room_floors as RF  # noqa: E402
+from bake.paths import ROOT
+from bake import words as W
+from bake.cave_shell import rooms as R
+from bake.cave_shell import tone as T
+from bake import room_floors as RF
 
 ICE_ROOM = re.compile(r"\b(?:ice|icy|icicles?|frozen|glaciers?|permafrost|frost\w*|rime)\b", re.I)
 FROZEN_WATER = re.compile(r"\b(?:frozen (?:pools?|ponds?|lakes?|streams?|rivers?|water|brooks?|puddles?|surface)"
@@ -64,7 +61,7 @@ MATERIALS = ("ice", "frozen_pool", "hewn_stone", "pale_rock", "floor")
 NO_CLASS = {   # materials the game has no class or texture for at all: a model/texture request (docs/model-requests.md), not a bake rule
     "ice": ["ice rock for the cave shell (the shell's rock takes soot, damp, rust and pale tints only: tone.TONES)",
             "ice in a wall kit (no ice kit among the people's kits)",
-            "ice or frozen ground as a floor (material_rule.gd FLOOR_KINDS has none)"],
+            "ice or frozen ground as a floor (data/floor_kinds.json has none)"],
     "frozen_pool": ["a frozen water surface (no water stage reads frozen or ice: a frozen pool is a plain water plate)"],
     "hewn_stone": ["hewn / worked stone as a shell rock material (the shell has finishes natural, rough, finished, and no hewn texture)"],
 }

@@ -33,7 +33,7 @@ Classes (a way counted once per face, a room and a direction):
   b_sunk           doors and arches sunk into or floating over the ground: measured on built rooms, not here (tests/entrances_smoke.gd,
                    tools/door_objects_census.gd); counted as "-" so the table names every class
 
-    python3 tools/doors_census.py [--map=MAP] [--world=DIR] [--out=DIR] [--examples=N] [--rooms=ID,ID,...] [--json]
+    python3 -m bake.tools.doors_census [--map=MAP] [--world=DIR] [--out=DIR] [--examples=N] [--rooms=ID,ID,...] [--json]
 
 --world is the folder with edges.json.gz and side_pieces.bin (default MUME_WORLD_FINE, else data/world); with no side_pieces.bin there (a worktree
 before its store pull) d_open_no_exit is "-".
@@ -49,9 +49,8 @@ import json
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import mapxml  # noqa: E402
-from bake import paths as store_paths  # noqa: E402
+from bake import mapxml
+from bake import paths as store_paths
 ROOT = store_paths.ROOT
 
 SIDES = ("west", "north", "east", "south")

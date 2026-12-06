@@ -1,4 +1,4 @@
-"""FIX.512: the doors and exits census (tools/doors_census.py). The rule on made-up faces (a door the words read as a gate, bars or a portcullis
+"""FIX.512: the doors and exits census (bake/tools/doors_census.py). The rule on made-up faces (a door the words read as a gate, bars or a portcullis
 shown as a hidden door's look is a defect, whatever HIDDEN says), and the shipped edge table (data/world/edges.json.gz) against
 tests/doors_census_ratchet.json: each class only falls, by the user's word only up.
 
@@ -10,9 +10,9 @@ import sys
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "tools"))
+sys.path.insert(0, ROOT)
 
-import doors_census as dc  # noqa: E402
+from bake.tools import doors_census as dc  # noqa: E402
 
 
 def exit_(direction="west", door=True, hidden=False, to="2"):
@@ -65,7 +65,7 @@ class Ratchet(unittest.TestCase):
                 low, high = band[cls]
                 self.assertTrue(low <= n <= high, "%s: %d faces outside the sanity band %d..%d: a side builder broke" % (cls, n, low, high))
             if cls in most and n > most[cls]:
-                print("doors census: %s %d faces > %d (report only; tools/doors_census.py lists them)" % (cls, n, most[cls]), file=sys.stderr)
+                print("doors census: %s %d faces > %d (report only; bake/tools/doors_census.py lists them)" % (cls, n, most[cls]), file=sys.stderr)
 
 
 if __name__ == "__main__":

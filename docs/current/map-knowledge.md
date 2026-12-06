@@ -21,7 +21,7 @@ leave behind. The bake that turns some of it into land is in [bake-pipeline.md](
 | `tools/readings_*.py` | Generators of the `data/overlays/readings_*.json` layers; `readings_dryrun_*.py` and `readings_stats.py` write reports only |
 | `tools/terrain_facts.py`, `tools/terrain_facts.gd` | The bake's knowledge layer: facts on rooms' heights; MapElevation's word records dumped headless |
 | `tools/pandora_match.py`, `tools/pandora_place.py` | Pandora rooms matched to MMapper's; an area's first positions seeded from Pandora |
-| `tools/pandora_spaces.py`, `tools/pandora_survey.py` | The client's layout ported to Python (place readings use it), a survey of the Pandora map |
+| `tools/pandora_spaces.py`, `bake/tools/pandora_survey.py` | The client's layout ported to Python (place readings use it), a survey of the Pandora map |
 | `tools/relief_read.py`, `tools/relief_show.py`, `tools/relief_reading_sides.py` | The relief reading, its pictures, and the readings' side cues for it |
 | `tools/room_scout.py`, `src/runtime/session/zone_scout.gd` | Zone scouting: what a player's walk records for the reading |
 | `tools/found.gd`, `bake/steps/found_tool.gd`, `tools/found_refresh.sh` | The found tool and its refresh |
