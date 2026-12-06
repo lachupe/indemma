@@ -131,9 +131,6 @@ class Census(unittest.TestCase):
         self.assertEqual(sorted(C.classify(p, 0, view(floor, roof, back, *caps))["cut_end_gap"]), ["1"])
 
     def test_the_void_over_the_jambs_under_a_built_rooms_ceiling_is_over_jamb(self):
-        # MAPEDIT.1294 (119144 Shattered Forge): the jambs stop at the rock's cap, the built room's vault reaches higher; over the jambs the
-        # room looks into the void. Faces up to the cap: over_jamb; faces up to the built room's ceiling: none; a side the built room's kit
-        # walls (its frame row's letter) is not the shell's to close.
         low, low_view = opening(3.85)
         self.assertEqual(C.cut_end_gaps(low, 0, low_view), {})
         self.assertEqual(sorted(C.over_jambs(low, 0, low_view)), ["1"])
@@ -142,13 +139,9 @@ class Census(unittest.TestCase):
         lid = (C.HIGH, quad((-3, 5.0, -2.0), (3, 5.0, -2.0), (3, 5.0, -8.0), (-3, 5.0, -8.0)))     # the way's roof over the eyes too
         roofed = view(*[(b, part) for b, part in tall_view.items()], lid)
         self.assertEqual(C.over_jambs(tall, 0, roofed), {})
-        low.rooms["2"].kit, low.rooms["2"].sides = "dwarven", "kkkk"
-        self.assertEqual(C.over_jambs(low, 0, low_view), {}, "the kit's own wall stands on the side")
-        self.assertEqual(C.cut_end_gaps(low, 0, view(*[(b, part) for b, part in low_view.items() if b != C.WALLS])), {},
-                         "nor is it cut_end_gap's")
-        low.rooms["2"].kit = "dwarven_ruined"
-        self.assertEqual(sorted(C.over_jambs(low, 0, low_view)), ["1"], "a ruined kit's wall has gaps: the shell closes it")
-        low.rooms["2"].kit, low.rooms["2"].sides = "", ""
+        for kit in ("dwarven", "dwarven_ruined", ""):
+            low.rooms["2"].kit = kit
+            self.assertEqual(sorted(C.over_jambs(low, 0, low_view)), ["1"], "a %r kit draws nothing on a way side beside the shell" % kit)
         self.assertEqual(sorted(C.classify(low, 0, low_view)["over_jamb"]), ["1"])
 
     def test_a_hole_in_the_lid_is_a_lid_hole(self):

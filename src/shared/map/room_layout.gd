@@ -135,14 +135,10 @@ static func placed_ways(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 		cache: Dictionary = {}, on: MapLayout = null) -> Dictionary:
 	if WayRecords.applies(catalogue):
 		return WayRecords.ends(catalogue, id, asked)
+	var result: Dictionary = WayRules.placed_ways(catalogue, overlay, id, asked, cache, on)
 	if FrontStairs.holds(catalogue, id):
-		return FrontStairs.ends(catalogue, id, asked)
-	return WayRules.placed_ways(catalogue, overlay, id, asked, cache, on)
-
-## Whether the bake's cave shell cut way `anchor`'s opening through its rock (the record's `shell_cut`, bake/way_records.py): the game
-## cuts no hole of its own there.
-static func baked(anchor: Dictionary) -> bool:
-	return bool(anchor.get("shell_cut", false))
+		result.merge(FrontStairs.ends(catalogue, id, asked), true)
+	return result
 
 ## Whether an id names one of these places rather than a prop.
 static func is_place(key: String) -> bool:

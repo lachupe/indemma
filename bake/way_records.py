@@ -9,7 +9,7 @@ nowhere else, and write it back (write()):
                  WayRules.fit_on_plate() put it, in the small kind, `small_kind`, where the plate held only its opening: FIX.518, FIX.606,
                  FIX.795 step 5; nothing here recomputes it);
   shell_spots()  the cave shell: the ways of its rooms, which it cuts (the ones its rock's rule placed, `shell_rule`) and seats in its
-                 hollow (seat_ups() in bake/cave_shell/ways.py), then set_shell() writes their seated spots and `shell_cut` back.
+                 hollow (seat() in bake/cave_shell/ways.py), then set_shell() writes their seated spots and `shell_cut` back.
 
 Each end carries its shape as the game made it (WayRecords.encode()): `footprint_off` (the way's floor, boxed square), `opening_off` (the
 hole it cuts: a way down's in the floor, a way up's in the ceiling) and `arrow_off`, offsets from its spot in the way's own units. No shape and
@@ -18,7 +18,7 @@ no margin is computed here.
 An end's `at` is in its room's own frame, which the game draws stretched over the room's rectangle; its shape is drawn at the room's scale
 about the spot (FIX.905). RoomFrame is the ONE reading of a spot or a shape in plan units, and its inverse: every reader of where a way
 stands in plan (placed(), piece_box(), hole_box(), arrow_spot()) takes one, and a stage that moves a way in plan writes the spot back
-through it (bake/cave_shell/ways.py seat_ups()).
+through it (bake/cave_shell/ways.py seat()).
 
 The file is made of named sections; bake/steps/bake_ways.gd is its ONE writer ("ends": the ways up and down; FIX.794's side ways come as a
 section of their own through it). This module reads and adjusts the "ends" section and keeps any other. Nothing in Python decides where a way stands: the rules are
@@ -156,6 +156,18 @@ def piece_box(direction, anchor, frame):
 def hole_box(anchor, frame, grow=0.0):
     """A way's opening (a way down's RoomLayout.hole_rect(), a way up's in the ceiling) at its spot, in plan units, grown by `grow`."""
     return placed(anchor, "opening_off", frame, grow)
+
+
+def set_arrow(anchor, frame, point):
+    """The way's arrow (its mouth) set on plan point `point` (east, north), its spot kept: the record's `arrow_off` from the spot, in the
+    spot's units (RoomFrame.from_plan()), what the game reads as its mouth (WayRecords.decode(), RoomWays.mouth())."""
+    local, at = frame.from_plan(point), anchor["at"]
+    anchor["arrow_off"] = (round(local[0] - float(at[0]), 2), round(local[1] - float(at[1]), 2))
+
+
+def arrow_of(anchor):
+    """{"arrow_off": ...} of a way whose arrow the shell set (set_arrow()), for set_shell(); {} for one that keeps the rules' own."""
+    return {"arrow_off": anchor["arrow_off"]} if anchor.get("arrow_off") is not None else {}
 
 
 def arrow_spot(anchor, frame):
@@ -358,7 +370,7 @@ def shell_spots(doc, rooms, hidden):
             a["linked"] = bool(end.get("shell_linked")) or end.get("placed_by") == "linked"
             a["seat_only"] = not end.get("shell_rule")
             a["far"] = end.get("far", "")
-            a["seated"] = bool(end.get("keep_spot"))
+            a["kept"] = bool(end.get("keep_spot"))
             if (end.get("support") or {}).get("normal"):
                 a["support"] = dict(end["support"])
             out[(k, d)] = a
@@ -384,9 +396,13 @@ def shell_passages(doc, rooms, hidden):
     return out
 
 
+SEATED_BY = "seated_by"
+
+
 def set_shell(doc, seated):
     """The cave shell's seated spots written into the records: {(room, direction): anchor} as shell_spots() gave them and the shell seated
-    them; an end whose opening the shell cut is `shell_cut` (the game cuts none of its own there)."""
+    them; an end whose opening the shell cut is `shell_cut` (the game cuts none of its own there); every end the shell seats, and a linked way down
+    that follows its way up, carries SEATED_BY "shell": its spot, support and arrow are the shell's, not the rules' or the front stairs'."""
     moved = {}
     for (k, d), a in seated.items():
         end = doc["ends"].get(k, {}).get(d)
@@ -398,10 +414,13 @@ def set_shell(doc, seated):
         end["at"] = at + list(end["at"][2:])
         if a.get("support") and end.get("support"):
             end["support"] = a["support"]
+        if a.get("arrow_off") is not None:
+            end["arrow_off"] = [round(float(a["arrow_off"][0]), 2), round(float(a["arrow_off"][1]), 2)]
         if not a.get("seat_only") and not a.get("hidden"):
             end["shell_cut"] = True
         else:
             end.pop("shell_cut", None)
+        end[SEATED_BY] = "shell"
     # A way down linked to a way up the shell moved (RoomWays.linked(): the same way seen from the top, in a room over it the shell may not
     # draw) stands where that way up now stands.
     for _k, d, end in ends(doc):
@@ -410,6 +429,7 @@ def set_shell(doc, seated):
             column = (doc["ends"].get(end["far"]) or {}).get("up") or {}
             if column.get("support") and end.get("support"):
                 end["support"] = dict(column["support"], column=True)
+            end[SEATED_BY] = "shell"
 
 
 def shell_members(edges_path, map_path=None):

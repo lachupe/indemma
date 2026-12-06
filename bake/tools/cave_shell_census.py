@@ -16,8 +16,7 @@
               draws no side there, the shell closes it): looking out of the built room across the side, low and level or from above as
               the map camera does, a sight line whose first shell face shows its back, or that meets none and does not end in the cave's
               hollow (floor under, roof over), looks into the void (MAPEDIT.1218: black holes beside the way into the Hewn Halls 109770, where the cut wall's
-              ends meet the hall). A side the built room's kit walls (field.kit_closes(), the bake's test) is skipped: its wall stands on
-              the line. Counted by the shell room.
+              ends meet the hall). Counted by the shell room.
   rim_step    the rock's top standing in the air over its edge (FIX.655: saw-toothed flaps along 110035's outer rim, the rim of the vine
               veil's patch flying over its rolled-down rock): an edge of the top (wall, rim and cap, welded) used by one triangle, not
               upright (that is open_edge's), past which, a little out, the highest of the shell's floor, walls and top lies more than
@@ -40,8 +39,7 @@
   over_jamb   the void over the jambs of a side a way crosses from the shell into a built room (MAPEDIT.1294, 119144 Shattered Forge:
               "tearing, broken connection" under its vault): level lines out of the built room at JAMB_EYES over its floor, above
               cut_end_gap's GAP_EYES and under the built room's ceiling, that meet no face and end out of the hollow or over its roof, or
-              meet a back face. A side the built room's kit walls (field.kit_closes()) is skipped, as by cut_end_gap. Counted by the
-              shell room.
+              meet a back face. Counted by the shell room.
 
 It reads the world's own files, as the bake and the game do: cave_shell.bin through bake/cave_shell/checks.read_header() and
 packing.unpack_tile() (the reader tests/test_cave_shell.py's ShellFile test uses), and the rooms, rectangles and exits of each frame
@@ -63,7 +61,7 @@ import numpy as np
 
 from bake.paths import ROOT
 from bake.cave_shell import checks, mesh, packing, rooms as R
-from bake.cave_shell.field import STUB_PAST, inward, kit_closes, opening_rows, openings, way_end
+from bake.cave_shell.field import STUB_PAST, inward, opening_rows, openings, way_end
 
 CLASSES = ("no_hollow", "open_edge", "in_built", "way_uncut", "cut_end_gap", "rim_step", "stray_shard", "lid_hole", "exit_uncut",
            "water_tunnel", "over_jamb")
@@ -507,8 +505,6 @@ def cut_end_gaps(place, storey, view):
     not end in the cave's hollow, looks into the void."""
     out = {}
     for k, other, side in opening_rows(place, storey):
-        if kit_closes(place, k, other, side):
-            continue
         r, o = place.rooms[k], place.rooms[other]
         dx, dy = inward(place, k, side)
         x0, y0, x1, y1 = side
@@ -724,14 +720,11 @@ def roof_over(x, z, h, view):
 
 
 def over_jambs(place, storey, view):
-    """{shell room id: lines} (the class over_jamb): along each side a way crosses from the shell into a built room (opening_rows()) whose
-    built room's kit does not wall it (field.kit_closes(), rooms.kit_walls(): the bake's own test), every GAP_STEP,
+    """{shell room id: lines} (the class over_jamb): along each side a way crosses from the shell into a built room (opening_rows()), every GAP_STEP,
     level lines out of the built room at JAMB_EYES over its floor that meet a back face first, or none and end where no hollow with a roof
     over the line is."""
     out = {}
     for k, other, side in opening_rows(place, storey):
-        if kit_closes(place, k, other, side):
-            continue
         r, o = place.rooms[k], place.rooms[other]
         dx, dy = inward(place, k, side)
         x0, y0, x1, y1 = side
