@@ -5155,6 +5155,24 @@
    "state": "settled"
   },
   {
+   "id": "figure.skin_ties",
+   "sees": "which bone moves a figure's face and beard: on every body the library animates that has a Head bone, the skin in front of the neck above the neck joint (face, mouth, chin, the beard's root) is the head's own, fading to the body's own weights at the shoulders' line, so the mouth and the beard turn with the face (FIX.917)",
+   "stage": "game runtime",
+   "owner": "src/runtime/bodies/head_ties.gd:tie",
+   "record": "",
+   "readers": [
+    "src/runtime/bodies/retargeted_body.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/head_ties_smoke.gd"
+   ],
+   "drawn_check": "tests/head_ties_smoke.gd (every installed body the library animates: every vertex held by the head at least as much as its reach; in the cast clips the face's skin stays where the head carries it, within 0.002 of the body's height)",
+   "ticket": "FIX.917",
+   "state": "open"
+  },
+  {
    "id": "sound.mix",
    "sees": "how loud each kind of sound is heard and whether it is heard at all: the master volume and mute, music on or off and its volume, ambience on or off and its volume, effects and notifications; silent in an agent's or a test's game run",
    "stage": "game runtime",
@@ -5173,6 +5191,99 @@
    ],
    "drawn_check": "tests/sound_mix_smoke.gd (with made settings, each bus's volume and mute on the AudioServer are SoundMix.levels()'; the strip and the Sound page show a change made by the other; a non-persisting host is silent)",
    "ticket": "FEAT.528",
+   "state": "settled"
+  },
+  {
+   "id": "fx.event_look",
+   "sees": "what an event looks like: the spell and fight effects drawn for a cast's gather, release, fizzle and backfire, an attack spell's carrier and impact, a heal, a parry's sparks, an earthquake's wave, debris and dust, the moment sanctuary, armour or shield takes hold, and an attack spell's kill variant (FEAT.521: a death line lands the spell at once as a kill, FxPlayer.slain()) (data/fx/effects.json: cue -> look, school colour and level; the level alone gives the scale). Played by FxPlayer.play(), called by CombatDirector and its helpers with the figures they resolved and the impact time they computed; the fx layer listens to nothing, resolves no names and queues no blows. Particles and effect quads of events are made only in the fx layer",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/fx_player.gd:play",
+   "record": "data/fx/effects.json",
+   "readers": [
+    "src/runtime/world/combat_director.gd:on_cast",
+    "src/runtime/world/combat_blows.gd:strike",
+    "src/runtime/world/combat_blows.gd:release",
+    "src/runtime/world/combat_states.gd:on_affect",
+    "tools/long_frames_probe.gd:play_effects",
+    "src/runtime/world/combat_blows.gd:on_earthquake",
+    "src/runtime/world/combat_states.gd:on_self",
+    "src/runtime/world/combat_states.gd:on_death"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(CPU|GPU)Particles3D\\.new\\(",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/world/fx_show.gd",
+      "src/runtime/bodies/fire_view.gd",
+      "src/runtime/render/weather_view.gd",
+      "src/runtime/world/place_particles.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.520"
+    },
+    {
+     "pattern": "shaders/fx_(glow|ring|beam)\\.gdshader",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/world/fx_show.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.520"
+    },
+    {
+     "pattern": "\\b(CombatFeed|blow_pair|figure_id_of)\\b",
+     "paths": [
+      "src/runtime/world/fx_*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.520"
+    }
+   ],
+   "guards": [
+    "tests/fx_player_smoke.gd"
+   ],
+   "drawn_check": "tests/fx_player_smoke.gd (plays the cues through CombatDirector and reads what the shows draw: the carrier between hands and target before the impact time and at the target then, a higher level larger, nothing under off, the gather gone with the ring)",
+   "ticket": "FEAT.520",
+   "state": "settled"
+  },
+  {
+   "id": "body.overlay",
+   "sees": "what is laid over a figure's body: a condition's tint, an affect's pulse, and the shell of sanctuary, armour or shield (the shell the overlay's next pass, a vertex grow; FEAT.521), and which figures wear a shell within the budget (player, target, then nearest; FxPlayer.fit_shells())",
+   "stage": "game runtime",
+   "owner": "src/runtime/bodies/body_marks.gd:refresh_overlay",
+   "record": "",
+   "readers": [
+    "src/runtime/world/fx_player.gd:fit_shells",
+    "src/runtime/world/combat_director.gd:process_frame_work"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bmaterial_overlay\\s*=[^=]",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/bodies/body_marks.gd",
+      "src/runtime/bodies/rig_pool.gd",
+      "src/runtime/rooms/ice_coat.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.521"
+    }
+   ],
+   "guards": [
+    "tests/fx_player_smoke.gd"
+   ],
+   "drawn_check": "tests/fx_player_smoke.gd (shell_checks: a tint and the sanctuary shell are one overlay with the shell its next pass, the shell alone once the tint goes, nothing left once it ends; the budget keeps the player's and the target's shells)",
+   "ticket": "FEAT.521",
    "state": "settled"
   }
  ],

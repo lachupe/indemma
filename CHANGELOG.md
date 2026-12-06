@@ -6,6 +6,18 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-06 — Spells now show their impact on the one struck: harm and dispel evil gather and burst round the target, colour spray, chill touch, smother, black breath and call lightning have their own looks, earthquakes shake dust from the floor and drop debris indoors, killing spells end bigger, and sanctuary, armour and shield glow faintly around whoever has them.
+
+## 2026-12-06 — Spells now land with a visible impact: a fireball bursts and engulfs its target in muted flames, lightning flashes and crackles over the body, each magic missile dart flares as it strikes, burning hands licks flames over the target's front and shocking grasp jolts with sparks; casters turn to their foe and a broken cast fizzles away in a soft puff.
+
+## 2026-12-06 — Spells now show restrained effects: light gathers in the caster's hand and the caster turns to its foe, a fireball flies as a glowing ball with a trailing tail and engulfs its target in muted flames, magic missile fires bright darts, burning hands throws a cone of fire onto the target, shocking grasp crackles at the touch, and broken casts fizzle or backfire.
+
+## 2026-12-06 — Spells now show restrained effects: light gathers in the caster's hand, a fireball flies as a burning orb and engulfs its target in flames, magic missile fires bright darts, burning hands and shocking grasp have their own fire and crackle, and broken casts fizzle or backfire.
+
+## 2026-12-06 — Spells now show effects: light gathering in the caster's hands, a burst when the spell goes off, a fizzle or backfire when it breaks, and their own looks for fireball, magic missile, lightning bolt, burning hands, shocking grasp and heal.
+
+## 2026-12-06 — A dwarf casting a spell keeps a whole face: the mouth, chin and beard now turn with the head instead of twisting under it, on every body.
+
 ## 2026-12-06 — Settings has a Sound tab, and the row above the minimap has sound switches: mute, music, ambience and volume. Nothing plays yet; the area music comes next.
 
 ## 2026-12-06 — Arrows of ways up and down in caves no longer sit inside the rock or under its rim.
@@ -285,15 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-04 — Exits to unmapped rooms keep their wall with a doorway gap instead of losing the whole side, and the exit census now checks exactly the ways the side builder kept clear.
 
 ## 2026-12-04 — Exits to unmapped rooms keep their wall with a doorway gap instead of losing the whole side, and the exit census now checks exactly the ways the side builder kept clear.
-
-## 2026-12-04 — Flower beds, fountains, rugs and chessboards no longer flicker where they meet the floor; scattered bones and other littered props grow in number as you zoom in and thin out as you zoom out.
-
-## 2026-12-04 — The side census now fails any wall, cliff or other closing piece drawn across a real exit's opening, map-wide; exits with an unknown direction are listed in the edge bake's report
-
-## 2026-12-04 — From inside a house, a neighbouring house's walls no longer stand round its model; a building's inner walls show from its own rooms.
-
-## 2026-12-04 — Mobs and keepers stand by one floor rule: a keeper stands in front of his counter and keeps out of the doorway; a figure's size comes from one table.
-
-## 2026-12-04 — A well, fountain, ruin or tent seen from the next room is no longer drawn twice.
-
-## 2026-12-04 — Checked the caves on steep land (Dark Cave, Goblin-town, Troll Cave, A Dank Grotto): their rooms are drawn apart, and their mouths stand open on the land.
