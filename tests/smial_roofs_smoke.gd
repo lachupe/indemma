@@ -257,10 +257,9 @@ func model_checks(roof: MapRoof, label: String) -> void:
 		"%s: inside, the model is put away" % label)
 	roof.take_off(false)
 	check(roof.pieces.all(func(piece: MeshInstance3D) -> bool: return piece.visible), "%s: outside, it stands again" % label)
-	# ADR 0093: a model that is its room's own interior (`house_inside`: Durin's Tower 38004) stays up inside, as the room's walls
-	roof.house_inside = true
+	roof.keeps_inside = true
 	roof.take_off(true)
-	check(roof.pieces.all(func(piece: MeshInstance3D) -> bool: return piece.is_visible_in_tree()), "%s: a house_inside model stays up inside" % label)
-	roof.house_inside = false
+	check(roof.pieces.all(func(piece: MeshInstance3D) -> bool: return piece.is_visible_in_tree()), "%s: a model that keeps its inside stays up inside" % label)
+	roof.keeps_inside = false
 
 func _initialize() -> void: call_deferred("run")

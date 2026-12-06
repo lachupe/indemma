@@ -243,7 +243,7 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 	named_model = str(house.get("model", ""))
 	if not named_model.is_empty():
 		covering = "turf"
-		house_inside = Settlements.house_inside(catalogue, overlay, rooms)
+		keeps_inside = MapBuildings.keeps_inside(catalogue, overlay, rooms)
 	var index: int = (cluster["rooms"] as Array).find(str(cluster["anchor"]))
 	var anchor: Vector3i = cells[maxi(index, 0)]
 	var capped: Array = cluster.get("capped", [])
@@ -466,7 +466,7 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 		# floor, which hung in the air over a small hill and tore the land at its edge (the user, 2026-11-26, west of 692), and stood as pale
 		# square pads under Bree's miniature houses (FIX.703).
 		var turf: Color = turf_colour if turf_colour != Color.TRANSPARENT else Smial.TURF
-		var apron: bool = not house_inside and dug_in and not on_house_floor()
+		var apron: bool = not keeps_inside and dug_in and not on_house_floor()
 		if apron: add_mesh(Smial.apron_mesh(area, turf_extent, normal, level, anchor_id),
 			Palette.shade(null, turf, 1.0, 0.0, Palette.DETAIL_NONE), "TurfApron")
 		if apron: add_mesh(Smial.worn_mesh(turf_extent, normal, level, anchor_id), Palette.shade(null, Smial.WORN, 1.0, 0.0,
@@ -495,7 +495,7 @@ const TURF_MODEL: String = "TurfModel"
 ## fairy-tale cottage: "I wanted it to use in full size, for real places like alchemic shop or house" (the garden cottages).
 var named_model: String = ""
 var house: Dictionary = {}
-var house_inside: bool = false
+var keeps_inside: bool = false
 ## Whether the lid is a hole dug into its hill (Settlements.is_smial()): only then does a model stand in a turf apron (build_turf_model()).
 var dug_in: bool = false
 
@@ -1335,8 +1335,8 @@ func add_mesh(mesh: Mesh, material: Material, label: String) -> void:
 ## Takes the lid off for the character standing under it, or puts it back. A smial keeps its front, its way out (the user: "the way
 ## out is not rendered. Only when i start walking out, the door and only door appears for a moment.").
 func take_off(inside: bool) -> void:
-	if house_inside or turf_front.is_empty():
-		visible = house_inside or not inside
+	if keeps_inside or turf_front.is_empty():
+		visible = keeps_inside or not inside
 		return
 	visible = true
 	for piece: MeshInstance3D in pieces:
@@ -1345,8 +1345,8 @@ func take_off(inside: bool) -> void:
 ## Whether a smial's front stands between the camera at `eye` and the character inside at `focus`: the
 ## camera out in front of it and the character behind it, which is when a wall fades too.
 func front_blocks(eye: Vector3, focus: Vector3) -> bool:
-	if house_inside or turf_front.is_empty():
-		return house_inside and ModelSight.covers(pieces, eye, focus)
+	if keeps_inside or turf_front.is_empty():
+		return keeps_inside and ModelSight.covers(pieces, eye, focus)
 	var at: Vector3 = global_transform * _front_at
 	var out: Vector3 = (global_transform.basis * _front_out).normalized()
 	return (eye - at).dot(out) > 0.0 and (focus - at).dot(out) < 0.0

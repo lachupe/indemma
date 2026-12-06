@@ -217,7 +217,7 @@ func _process(_delta: float) -> void:
 			FrameBudget.begin(&"side_draw.follow")
 			follow_discovery()
 			follow_body(window.current)
-			follow_inside(window.current)
+			follow_inside(window.inside_room())
 			FrameBudget.end(&"side_draw.follow")
 			build_near(Vector2(here.x + _origin.x * Grid.SIZE, -here.z + _origin.y * Grid.SIZE), TILES_PER_FRAME)
 			FrameBudget.begin(&"side_draw.fade")

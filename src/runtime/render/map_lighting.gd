@@ -485,7 +485,8 @@ func on_weather_event(event: Dictionary) -> void:
 ## fade would only be the map admitting it had been somewhere else.
 func enter(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool = false) -> void:
 	stepped()
-	var wanted: String = RoomSky.OPEN if Settlements.house_inside(catalogue, overlay, [id]) else RoomSky.look_sky_of(catalogue, overlay, id)   # in its own house model (ADR 0093): the day through its openings
+	var one: Array[String] = [id]
+	var wanted: String = RoomSky.OPEN if MapBuildings.keeps_inside(catalogue, overlay, one) else RoomSky.look_sky_of(catalogue, overlay, id)
 	in_instance = catalogue.layout != null and catalogue.rooms.has(id) and catalogue.layout.frame_of(id) != MapLayout.WORLD
 	mouth = mouth_share(catalogue, overlay, id) if wanted == RoomSky.UNDERGROUND else 0.0
 	looking_out = in_instance and overlay != null and overlay.resolve(catalogue, id).get("looks_out", null) is Dictionary

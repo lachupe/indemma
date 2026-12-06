@@ -2382,22 +2382,27 @@ func carries_roof(larger: String, smaller: String) -> bool:
 			return false
 	return true
 
-## Whether room `id` is under a standing hobbit-house model (MapRoof.build_turf_model()): its building's lid has one and
-## the body is not in the building, so its walls are not drawn round the model.
-func turf_walled(id: String) -> bool:
+func lid_of(id: String) -> MapRoof:
 	var key: String = buildings.key_of(id)
 	if not key.is_empty() and roofing.roofs.has(key):
 		var lid: MapRoof = roofing.roofs[key]
-		return is_instance_valid(lid) and lid.has_meta("turf_model") and (lid.house_inside or not lid.holds(current))
-	# A miniature's lids are its root's (LocalSpaceRoot): Maggot's Farm's hobbit house.
+		return lid if is_instance_valid(lid) else null
 	var root: LocalSpaceRoot = local_spaces.space_roots.get(catalogue.layout.space_of(id)) as LocalSpaceRoot if catalogue != null else null
 	if root == null or not is_instance_valid(root):
-		return false
+		return null
 	for lid_key: Variant in root.roofs:
 		var lid: MapRoof = root.roofs[lid_key]
 		if is_instance_valid(lid) and id in lid.rooms:
-			return lid.has_meta("turf_model") and (lid.house_inside or not lid.holds(current))
-	return false
+			return lid
+	return null
+
+func turf_walled(id: String) -> bool:
+	var lid: MapRoof = lid_of(id)
+	return lid != null and lid.has_meta("turf_model") and (lid.keeps_inside or not lid.holds(current))
+
+func inside_room() -> String:
+	var lid: MapRoof = lid_of(current)
+	return "" if lid != null and lid.has_meta("turf_model") and lid.keeps_inside else current
 
 ## What the rooms' edge rule reads of this window (EdgeLayer.owns_side()).
 func edge_context() -> EdgeContext:
