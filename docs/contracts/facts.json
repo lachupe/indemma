@@ -5366,6 +5366,27 @@
    "state": "settled"
   },
   {
+   "id": "sound.command",
+   "sees": "what the player's #audio command does, typed, on a key or a button, or in an #action body: play a catalogue id once or looped (at most 4 loops from commands, the fifth refused) on the catalogue's bus, 2d at the listener, an id with no file through its fallback; stop one id or all; list the ids with what each is, its status and whether it has a file; set a bus's volume (master, music, ambience, effects, notify; 0-100) and mute or unmute all, the music or the ambience through SoundSettings, so the strip and Settings > Sound show it at once; an unknown id, bus or subcommand answered with a message; nothing plays in an agent's or a test's silent run; the command's sounds stop when the link ends",
+   "stage": "game runtime",
+   "owner": "src/runtime/app/audio_command.gd:run",
+   "record": "data/audio/sound_catalogue.json (ids, files, fallback, bus, gain_db); user://renderer.cfg [indemma] sound_* (SoundSettings)",
+   "readers": [
+    "src/runtime/audio/command_voices.gd",
+    "src/runtime/app/command_runner.gd",
+    "src/runtime/hud/command_engine.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/audio_command_smoke.gd",
+    "tests/test_audio_no_game_text.py"
+   ],
+   "drawn_check": "tests/audio_command_smoke.gd (a made catalogue under the dummy driver: play puts the catalogue file's stream on the catalogue's bus, once; a fallback id plays its fallback's file; four loops loop and the fifth is refused; stop ID and stop all; an unknown id and a file-less id say so; volume and mute move the values the strip and the Sound page show at once; an #action body plays; a silent run plays nothing)",
+   "ticket": "FEAT.535",
+   "state": "settled"
+  },
+  {
    "id": "sound.points",
    "sees": "what a room's words say sounds there and where it is heard from: a drawn fire, torch, lava, waterfall, drips, spray or falling leaves sounds from its drawn node (SoundMarks group, no call from the drawer); a sound the words name but nothing draws (water by its current, forge, picks, bells, birds, voices, creaking...) sounds from the room's middle moved towards the side the words give, or round the listener as a call; six looped ids at most, each from its nearest source, the quietest at the listener dropped, and two calls; heard faintly from the next rooms by distance; on the Ambience bus; silent in an agent's or a test's game run",
    "stage": "game runtime",

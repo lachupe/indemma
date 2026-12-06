@@ -796,3 +796,4 @@ music_fade_smoke fast
 music_player_smoke fast
 bed_player_smoke fast
 point_sounds_smoke fast
+audio_command_smoke fast

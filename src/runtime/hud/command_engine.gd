@@ -178,6 +178,28 @@ static func unbrace(text: String) -> String:
 		return text.substr(1, text.length() - 2)
 	return text
 
+static func arguments(text: String) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var at: int = 0
+	while at < text.length():
+		if text[at] == " " or text[at] == "\t":
+			at += 1
+			continue
+		if text[at] == "{":
+			var close: int = matching_brace(text, at)
+			if close < 0:
+				out.append(text.substr(at + 1).strip_edges())
+				break
+			out.append(text.substr(at + 1, close - at - 1).strip_edges())
+			at = close + 1
+			continue
+		var end: int = at
+		while end < text.length() and text[end] != " " and text[end] != "\t" and text[end] != "{":
+			end += 1
+		out.append(text.substr(at, end - at))
+		at = end
+	return out
+
 static func matching_brace(text: String, at: int) -> int:
 	var depth: int = 0
 	var i: int = at
@@ -932,8 +954,7 @@ func _help(args: String = "") -> void:
 		return
 	said.emit("Client commands, typed with # (#help GROUP: one page; %s):\n%s" % [", ".join(GROUPS), "\n".join(lines)], false)
 
-## The groups of built-in commands, each one help page (spec, "Built-in commands").
-const GROUPS: Array[String] = ["Things", "Moving", "Camera", "Windows", "Text", "Rules", "Slots", "Project", "Developer"]
+const GROUPS: Array[String] = ["Things", "Moving", "Camera", "Windows", "Text", "Sound", "Rules", "Slots", "Project", "Developer"]
 
 ## The group of a command line's first word: "" for a word that is no Client command (it goes to MUME), "Rules" for
 ## the language's own.

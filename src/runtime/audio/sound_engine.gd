@@ -11,6 +11,7 @@ var listener: AudioListener3D = null
 var music: MusicPlayer = null
 var beds: BedPlayer = null
 var points: PointSounds = null
+var commands: CommandVoices = null
 var _body: Contexts.BodyContext = null
 var _view: BodyView = null
 
@@ -35,6 +36,9 @@ func bind_contexts(contexts: Contexts) -> void:
 	if points == null:
 		points = PointSounds.new(self, contexts)
 		add_child(points)
+	if commands == null:
+		commands = CommandVoices.new(self)
+		add_child(commands)
 	if contexts.ui.hud != null:
 		contexts.ui.hud.bind_sound(settings)
 
@@ -112,3 +116,7 @@ static func ear(body: Contexts.BodyContext, peeking: bool = false) -> Transform3
 		at = figure.global_position + Vector3.UP * HEAD
 	var yaw: float = body.rig.yaw if body.rig != null else 0.0
 	return Transform3D(Basis(Vector3.UP, yaw), at)
+
+func forget() -> void:
+	if commands != null:
+		commands.stop_all()

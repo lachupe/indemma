@@ -67,6 +67,7 @@ var _bound_about: Dictionary = {}
 
 func _init(explorer_ports: Contexts) -> void:
 	ports = explorer_ports
+	audio = AudioCommand.new(explorer_ports)
 	engine.send = send_line
 	engine.game_var = game_var
 	engine.var_set = on_var_set
@@ -158,7 +159,6 @@ func _init(explorer_ports: Contexts) -> void:
 	add("import", "#import [FILE]: take in the #alias, #bind, #var, #action and #gag lines"
 		+ " of a file (import.txt in the rules folder)", func(args: String, _c: Dictionary) -> void: import_file(args), "Rules", "Import")
 	add("export", "#export [FILE]: write every rule to one file (export.txt in the rules folder)", func(args: String, _c: Dictionary) -> void: export_file(args), "Rules", "Export")
-	# The client's own words that were bare before FEAT.364: a word without `#` only goes to MUME.
 	add("goto", "#goto ID: the view to a room by its MMapper id (mume:N and fp: keys too); in a game, the view only", func(args: String, _c: Dictionary) -> void:
 		ports.ui.console.write_notice(session_controller.navigator.goto_command(args)), "Moving", "Go to")
 	add("createticket", "#createticket TEXT: file a bug or a request for the room viewed, sent to the Indemma project", func(args: String, _c: Dictionary) -> void:
@@ -170,7 +170,6 @@ func _init(explorer_ports: Contexts) -> void:
 	add("scouting", "#scouting [here|ZONE|status|missing|stop]: the zone scouting", func(args: String, _c: Dictionary) -> void:
 		session_controller.scouting(args), "Developer", "Scouting")
 	add("rules", "#rules: open the rules folder", func(_a: String, _c: Dictionary) -> void: open_folder(), "Rules", "Rules folder")
-	# Off the menu since FEAT.386 (ADR 0165), kept as commands.
 	add("loadmap", "#loadmap [FILE]: play on another MMapper XML map (no FILE: pick one); at launch, --map=FILE", func(args: String, _c: Dictionary) -> void:
 		load_map(args), "Developer", "Load map XML")
 	add("savemobs", "#savemobs: write the mob database now (it saves itself a minute after a change and at the session's end)",
@@ -179,6 +178,11 @@ func _init(explorer_ports: Contexts) -> void:
 	add("unslot", "#unslot N: empty cell N of the action bar", func(args: String, _c: Dictionary) -> void: put_slot(args.strip_edges() + " " + EMPTY_SLOT), "Slots", "Empty a cell")
 	add("show", "#show ZONE [TEXT]: TEXT (in an action, the line it matched where none is given) shown in ZONE: log, comms, combat,"
 		+ " group, info (the console's tabs), notice (beside the player frame), banner (over the fight band), status (the status line)", show, "Text", "Show")
+	add("audio", AudioCommand.help_lines(), func(args: String, _c: Dictionary) -> void:
+		var reply: AudioCommand.Reply = audio.run(args)
+		engine.said.emit(reply.text, reply.bad), "Sound", "Audio")
+
+var audio: AudioCommand
 
 ## Where #show puts its line (FEAT.368), made with the HUD's places once they are there.
 var zones := OutputZones.new()
