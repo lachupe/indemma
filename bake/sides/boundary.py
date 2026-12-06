@@ -6,11 +6,11 @@ from __future__ import annotations
 
 from bake import vocab
 from bake.room_facts import look, presentation as p, words
+from bake.room_facts.layout import WORLD
 from bake.sides import door_models
 
 SIDES = p.SIDES
 OFFSETS = ((-1, 0), (0, 1), (1, 0), (0, -1))
-WORLD = "world"
 BOUNDARY_RANK = {"none": 0, "fence": 1, "hedge": 2, "rock": 3, "stone": 4}
 WATER = tuple(vocab.terrain("water"))
 WET = tuple(vocab.terrain("water_and_under"))

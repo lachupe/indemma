@@ -42,6 +42,9 @@ BASE = {
 }
 
 
+WRITTEN_WORLD = ""
+
+
 def edited():
     rooms = {k: list(v) for k, v in BASE.items()}
     rooms[9][5] = {"west": [7], "north": [10]}
@@ -101,7 +104,7 @@ def layout_views(catalogue):
                 side = ("west", "north", "east", "south").index(direction) if direction in ("west", "north", "east", "south") else -1
                 adjacent = target in beside[side] if side >= 0 else (tx, ty) == (x, y) and tz - z == (1 if direction == "up" else -1)
                 steps.setdefault(direction, {})[target] = {"adjacent": adjacent, "rise": 3.0 * (tz - z)}
-        views[catalogue.keys[rid]] = {"frame": "world", "space": "world", "family": "", "walls": "", "parents": [], "group": "world",
+        views[catalogue.keys[rid]] = {"frame": WRITTEN_WORLD, "space": WRITTEN_WORLD, "family": "", "walls": "", "parents": [], "group": WRITTEN_WORLD,
                                       "cell": [x, y, z], "centre": [x, y], "size": [1, 1], "scale": 1.0, "realised": False, "floor": 0.0,
                                       "beside": beside, "around": [list(catalogue.cells.get((x + a, y + b, z), ())) for a, b in AROUND],
                                       "side_door": [False] * 4, "door_only": [""] * 4, "outer_portal": [""] * 4,
@@ -156,6 +159,12 @@ class Rules(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def test_a_room_of_the_world_is_at_no_edge_of_a_space(self):
+        from bake.sides import boundary
+        for rid in self.w.catalogue.rooms:
+            for side in range(4):
+                self.assertFalse(boundary.edge_of_space(self.w, rid, side), "%s side %d" % (rid, side))
 
     def test_caves_are_underground(self):
         self.assertEqual(self.w.sky.sky("1"), "underground")
@@ -230,6 +239,18 @@ class Step(unittest.TestCase):
         run_rooms(cold, edit, project, os.path.join(self.tmp, "c", "rooms.json.gz"))
         self.assertLessEqual(counts["woken"], 4)
         self.assertEqual(self.bytes_of(os.path.join(self.tmp, "b", "rooms.json.gz")), self.bytes_of(os.path.join(self.tmp, "c", "rooms.json.gz")))
+
+    def test_an_edit_of_one_room_of_the_world_does_not_wake_the_world(self):
+        rooms = {k: list(v) for k, v in BASE.items()}
+        rooms[9][7] = "A cosy shop with a new sign."
+        base, edit = os.path.join(self.tmp, "base"), os.path.join(self.tmp, "edit")
+        write_map(base, BASE)
+        write_map(edit, rooms)
+        project = os.path.join(self.tmp, "project")
+        store = os.path.join(self.tmp, "store.sqlite")
+        run_rooms(store, base, project, os.path.join(self.tmp, "a", "rooms.json.gz"))
+        counts = run_rooms(store, edit, project, os.path.join(self.tmp, "b", "rooms.json.gz"))
+        self.assertLess(counts["woken"], len(BASE) // 2)
 
     def test_an_edit_reaching_far_is_the_cold_run(self):
         rooms = edited()
