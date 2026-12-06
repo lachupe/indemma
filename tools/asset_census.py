@@ -90,6 +90,8 @@ LOW_VARIANTS = "data/meshy_texture_variants.json"
 CHARACTER_TIERS = "data/character_texture_tiers.json"
 CREATURE_TABLE = "data/creature_catalogue.json"
 ZONES = "data/zones/zones.json"
+SOUNDS = "data/audio/sound_catalogue.json"
+SOUND_FILES = "assets/sounds"
 MOBS = "data/mobs/mobs.json"
 # Read by a resolver of their own, never as plain references (they name every file of their kind).
 RESOLVED_FILES = (PIECES, LOW_VARIANTS, CHARACTER_TIERS, CREATURE_TABLE)
@@ -117,8 +119,10 @@ LISTERS = {
     "quit_exit": ("src/runtime/core/quit_exit.gd", "the pipeline cache", "no pack file"),
 }
 RESOLVERS = {
-    "zone_book": ("src/runtime/map/zone_book.gd", "assets/zones/areas/<key or painting>.jpg from data/zones/zones.json "
-                  "(no code plays the area music)"),
+    "zone_book": ("src/runtime/map/zone_book.gd", "assets/zones/areas/<key or painting>.jpg and <key>.mp3 from "
+                  "data/zones/zones.json (the painting on the Zone card, the music by MusicPlayer)"),
+    "sound_catalogue": ("src/runtime/audio/sound_catalogue.gd", "assets/sounds/<file> of every sound id's `files` in "
+                        "data/audio/sound_catalogue.json (the beds and weather by BedPlayer)"),
     "asset_list": ("tools/asset_list.py", "prop pieces drawn, may or named (the release bake's list)"),
 }
 STRING_DQ = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
@@ -631,12 +635,21 @@ def apply_asset_list(census, pieces, asset_list):
 
 
 def apply_zones(census, root):
-    """ZoneBook.painting_path(): assets/zones/areas/<the entry's painting, or key.jpg>."""
     zones = (json_of(os.path.join(root, ZONES), {}) or {}).get("zones", {})
     n = 0
     for key, entry in zones.items():
         named = str(entry.get("painting", key + ".jpg")) if isinstance(entry, dict) else key + ".jpg"
         n += census.use("%s/%s" % (ZONE_PAINTINGS, named), "resolver:zone_book", "painting of zone '%s' (%s)" % (key, ZONES))
+        n += census.use("%s/%s.mp3" % (ZONE_PAINTINGS, key), "resolver:zone_book", "music of zone '%s' (%s)" % (key, ZONES))
+    return n
+
+
+def apply_sounds(census, root):
+    sounds = (json_of(os.path.join(root, SOUNDS), {}) or {}).get("sounds", {})
+    n = 0
+    for sid, entry in sounds.items():
+        for name in (entry.get("files") or []) if isinstance(entry, dict) else []:
+            n += census.use("%s/%s" % (SOUND_FILES, name), "resolver:sound_catalogue", "file of sound '%s' (%s)" % (sid, SOUNDS))
     return n
 
 
@@ -797,6 +810,7 @@ def census_of(root, packs, world=(), not_in=(), tracked=None, asset_list=None, l
     notes = {"roots": len(roots), "templates": len(c.templates), "suffixes": sorted(c.suffixes)}
     notes["asset_list"] = apply_asset_list(c, pieces, asset_list)
     notes["zones"] = apply_zones(c, root)
+    notes["sounds"] = apply_sounds(c, root)
     notes["creatures"] = apply_creatures(c, root)
     c.run()
     primary = set(c.parent)

@@ -1,11 +1,15 @@
 ---
 id: "FEAT.529"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Sound"
+owner: "unassigned"
+landed: "6c8db6de4303 2026-12-06"
+stage: "shots"
+branch: "feat/zone-music-529"
+stage_note: "landed 2026-12-06; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.529 — Zone music: each area's track with slow crossfades
@@ -55,10 +59,12 @@ Rule tests under the dummy audio driver; quick_gate; the user listens before the
 
 The order of steps is the user's of 2026-12-06 (FEAT.454 "Refinement 2026-12-06").
 
-## Question for the user
+## Decisions (Fable's, overnight 2026-12-06)
 
-The zone music adds 132 MB to every release (43 tracks, Lewis Buckingham, CC BY-SA 4.0). Recommended: ship it in the
-base release; updates are signed deltas, so it is paid once. Asked before this branch lands.
+The user made Fable the decision maker while asleep (the user, verbatim: "Let fable be the lead, judge and designer. Use as
+advisor, reviewer and decision maker."). Fable decided Q5: the zone music ships in the base release, no optional download;
+deltas pay the 132 MB once per install, and an optional download would be a second delivery path. If the first download's
+size ever matters, re-encode the 43 tracks. Recorded in <storage>/coordinator/FABLE-DECISIONS-1206.md.
 
 ## Handoff / resume
 
@@ -68,3 +74,22 @@ Implemented: nothing
 Validation: none
 Next action: after FEAT.528
 Blockers / unverified: none
+
+Slice 1 (Sound, 2026-12-06, feat/zone-music-529): the zone music, built to the second review's S2.
+- Data: data/release/zones.txt lists the 43 tracks (+132 MB a release, Fable's Q5: in the base release);
+  tools/asset_census.py knows the track's use; ZoneBook.music_path(key) is the one owner of a track's path.
+- MusicFade (pure, time passed in): two slots, equal-power gains, typed Order (load, stop); the wanted track rises at
+  delta/fade, the others fall at the same rate; a third area mid-fade drops the quieter slot at the quick 2 s rate
+  until free; a load that fails leaves the music as it is; places kept per track.
+- MusicPlayer (src/runtime/audio/music_player.gd), the engine's child made in bind_contexts: reads body_view.body_room
+  (never `current`), skips while the map loads, the track by MusicPlayer.track_of() (the one owner of fact
+  sound.area_track: the area's ZoneBook key), the path through the typed `zones` port on Contexts.MapContext (the
+  ZoneController's book); res:// tracks load threaded and are polled, looped in code; players from
+  SoundEngine.stream_voice(bus) (the audio_player ratchet's one maker) on the Music bus; paused (stream_paused) while
+  music is off or muted; nothing while the engine is silent.
+- Settings: sound_music_fade, seconds, 25 by default, 10 to 60 (its own range); a "Music fade" row on Settings > Sound.
+- Ratchet: tests/test_audio_no_game_text.py refuses patterns and quoted sentences in src/runtime/audio/ (ADR 0272
+  decision 3).
+- Tests: tests/music_fade_smoke.gd (S2.4's rules), tests/music_player_smoke.gd (the drawn check of sound.area_track).
+- Credit (S2.5): the Zone card's credit line names the music (data/zones/zones.json, checked by tests/zones_smoke.gd).
+- Unverified: the user's listen (no sound is heard in tests: the dummy audio driver).
