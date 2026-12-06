@@ -26,7 +26,7 @@
 #               bake against the planner's file, which went with that folder)
 #
 # The piece store (FEAT.517): every release runs on the checkout's bake store (bake/store.py store_path(), MUME_BAKE_STORE): each step's
-# files put as pieces (bake/bake_store_driver.py), the tiled steps and the side keys computed again only where what they read changed
+# the tiled steps and the side keys computed again only where what they read changed
 # (world_bake --tile-pieces). Every global solve starts clean (the user: "we always start clean, from clean inputs").
 #
 # The incremental start (FEAT.163 step 2). Where DIR (data/world) holds a bake whose manifest key a keep folder names, the run
@@ -283,18 +283,8 @@ step() {
   (( run )) || return 0
   current="$number"
   local log="$work/step${log_tag:-$number}.log" start=$(date +%s) code
-  python3 -m bake.bake_store_driver before "--title=$title" "--work=$work" "--out=$world" > "$log" 2>&1; code=$?
-  if (( code == 10 )); then
-    grep '^store: ' "$log" | sed 's/^/    /'
-    times+=("[$number] $title: skipped (nothing it reads changed)"); echo "    skipped (nothing it reads changed)"; return 0
-  fi
-  (( code == 0 )) || { cat "$log" >&2; exit 1; }
   nice -n "$NICE" "$@" > "$log" 2>&1
   code=$?
-  if (( code == 0 )); then
-    python3 -m bake.bake_store_driver after "--title=$title" "--work=$work" "--out=$world" >> "$log" 2>&1 || code=$?
-    grep '^store: ' "$log" | tail -n 3 | sed 's/^/    /'
-  fi
   local wall=$(( $(date +%s) - start ))
   times+=("[$number] $title: $wall s")
   if (( code != 0 )); then
