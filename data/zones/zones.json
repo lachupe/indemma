@@ -1,6 +1,6 @@
 {
  "about": "FEAT.6 (d): one description per Zone (MMapper's area), shown on the Zone card under Freyja's painting. Three short paragraphs: the land, the old tales up to MUME's Third Age, rumours and dangers; vague, in MUME's style, for any traveller from any side; no mob names with their rooms, levels or loot. Keyed by the painting's normalised name (A.11: lowercase, leading 'the ' dropped, spaces to '-'). Drafted 2026-10-16 for the user's review.",
- "credit": "Painting: Freyja",
+ "credit": "Painting: Freyja · Music: Lewis Buckingham, CC BY-SA 4.0",
  "zones": {
   "ancient-broken-road": {
    "name": "the Ancient Broken Road",
