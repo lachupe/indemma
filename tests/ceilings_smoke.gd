@@ -264,8 +264,8 @@ func run() -> void:
 		visuals.seeding = RoomSeeding.seeded_items
 		check(OverlayIO.load_files(visuals, MapOverlay.DEFAULTS, world), visuals.error)
 		var counts: Dictionary = {}
-		# Roofed rooms whose roof nothing says of itself, by what the building round them decided (the tool, ARCH.26).
 		var silent: Dictionary = {}
+		var strays: Array = []
 		for id: String in world.rooms:
 			var sky: String = RoomSky.sky_of(world, visuals, id)
 			if sky == RoomSky.OPEN:
@@ -273,24 +273,27 @@ func run() -> void:
 			var terrain: String = world.field(id, "terrain", "")
 			var kind: String = RoomCeiling.ceiling_kind(world, visuals, id)
 			counts[kind] = int(counts.get(kind, 0)) + 1
-			if sky == RoomSky.ROOFED and not bool(RoomCeiling.roof_of(visuals.resolve(world, id).get("materials"))[1]):
+			var patch: Dictionary = visuals.resolve(world, id)
+			var roof: Array = RoomCeiling.roof_of(patch.get("materials"))
+			if sky == RoomSky.ROOFED and not bool(roof[1]):
 				silent[kind] = int(silent.get(kind, 0)) + 1
+				if RoomSky.look_sky_of(world, visuals, id) == RoomSky.ROOFED and not Storeys.open_above(world.layout, id):
+					var masonry: String = str(patch.get("masonry", ""))
+					var wanted: Array = [RoomCeiling.TIMBER]
+					if masonry == "natural":
+						wanted = [RoomCeiling.ROCK, RoomCeiling.CUT]
+					elif masonry == "worked" or str(roof[0]) == RoomCeiling.VAULT:
+						wanted = [RoomCeiling.VAULT]
+					if not kind in wanted:
+						strays.append("%s %s masonry '%s' roof '%s'" % [id, kind, masonry, roof[0]])
 			if CaveRule.applies_to(terrain) and sky == RoomSky.UNDERGROUND:
-				# A ceiling is read over the sky the room is DRAWN under (RoomCeiling.ceiling_kind(), RoomSky.look_sky_of()). The look-only sky of
-				# 2026-10-10 (package 3b, commit 8788bee0, the user's "Look-only sky") drew P3's stopped lines as their reading says for the look
-				# alone, so a cave room a reading calls a built place carries the built ceiling its words give it: the Cluster of Cocoons (109236) of
-				# the spider place inside-a-dark-trunk, whose P3 sky line was stopped (it took rooms out of a hand or Pandora frame) and landed as
-				# `look_sky: "roofed"`, drawn roofed under its cocoon webs over the tunnel's rock. A room the look leaves under rock still takes no
-				# built ceiling.
 				var drawn_under: String = RoomSky.look_sky_of(world, visuals, id)
 				check(kind != RoomCeiling.TIMBER and kind != RoomCeiling.VAULT or drawn_under != RoomSky.UNDERGROUND,
 					"Cave %s has a built ceiling" % id)
 		print("Ceilings over the map: %s; roofs the words say nothing of: %s" % [counts, silent])
 		for kind: String in [RoomCeiling.ROCK, RoomCeiling.HEWN, RoomCeiling.VAULT, RoomCeiling.TIMBER]:
 			check(int(counts.get(kind, 0)) > 20, "Some rooms have %s over them" % kind)
-		# A silent roof is stone where the building or its area is, and still timber mostly.
-		check(int(silent.get(RoomCeiling.VAULT, 0)) > 50 and int(silent.get(RoomCeiling.TIMBER, 0)) > int(silent.get(RoomCeiling.VAULT, 0)),
-			"Silent roofs go to stone where the building is stone, and stay timber elsewhere: %s" % silent)
+		check(strays.is_empty(), "A silent roof takes its building's masonry: stone vaults, natural rock, timber otherwise: %d do not, %s" % [strays.size(), strays.slice(0, 8)])
 		# The rooms of a building joined without a door: the Loft and the Attic by hand, the farmhouse on the
 		# road to the Grey Havens by the rule (its living room and bedroom, one name and another).
 		for pair: Array in [["982", 3, "17692"], ["1361", -1, "1387"]]:
