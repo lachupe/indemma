@@ -146,3 +146,26 @@ Next:
 - the pass spreads the materials' shader compiles by what they cost, not by a count a frame;
 - rerun the before cold start and the warm tours, then the second run of each; then the acceptance (D1): no
   blocking pipeline after the start.
+
+### 2026-12-06 08:33-08:43: the blocking pipelines named (second window)
+
+The tour prints a RISE line for each frame whose mesh, surface or draw counter rose, with the kinds that entered the
+tree in the three frames before. Cold, full preset, Forward+, off screen: 14 blocking (Bree's last bridge 9, Mirkwood's
+crack 5); the two legs again: 15 (9 and 6). Every one of them is in a RISE line.
+
+| Leg | Frame | mesh | surface | Not held among the kinds entering | Cause |
+|---|---|---|---|---|---|
+| Bree's last bridge | 2913 | 0 | 1 | none | a held kind still asked for (to find) |
+| Bree's last bridge | 2916 | 4 | 1 | LandBake's land shader (`code:` on format 9) | mesh: a global render feature met late (design item F); surface: the land |
+| Bree's last bridge | 2923 | 0 | 2 | the land shader | the land (PERF.38) |
+| Bree's last bridge | 2946 | 0 | 1 | the land shader | the land (PERF.38) |
+| Mirkwood's crack | 3583 | 0 | 1 | the land shader; the cobweb silk (standard, format 7) | census (room source) or the land |
+| Mirkwood's crack | 3588 | 0 | 4 | the silk; eyes.gdshader on format 23; the land shader | census (room source) and the land |
+| Mirkwood's crack | 3598 | 0 | 1 | the silk; eyes; palette_fade.gdshader on format 17; the land shader | census and the land |
+
+The land's code shader goes to the Bake reshaping session (PERF.38: LandBake's variants as files, design 1.6).
+Measured in the same window: making a material, one shader a frame, cold: standard materials median 0.1 ms (largest
+1.5), twelve at once 16 ms; shader files median 7 ms, 18 of 24 over 5 ms, terrain_land 313 ms; WarmMaterials.all()
+in one frame 127 ms. By Fable's rule (any front end 5 ms or more) the pass makes its shaders in a worker job (option
+C). A sample of 500 rooms through MapWindow.make_room(): 23 ms a room, 5.8 to 6.5 GB, the whole map about 11 minutes;
+7 kinds not held (the silk, eyes, lava, ice_coat on four formats).
