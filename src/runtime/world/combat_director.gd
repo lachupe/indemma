@@ -117,6 +117,7 @@ const QUAKE_FAR: float = 0.3
 ## slight, and a death is told by the figure falling and the words, not by a harder shake.
 const JOLT: float = 0.3
 const AFFECT_FADE_SECONDS: float = 0.9
+const BACKFIRE_WASH := Color(0.36, 0.22, 0.48, 0.35)
 ## How long a bash that missed shows the lunge before the one who tried it goes down.
 const LUNGE_FALL_SECONDS: float = 0.4
 ## How long the player lies after falling off a climb, before getting up again on their own: MUME
@@ -172,6 +173,7 @@ var group: GroupState:
 ## last mark_group(): a figure taken out of the room is looked up here.
 var _own: Dictionary[int, int] = {}
 var _marked_at: float = -1.0
+var _shelled_at: float = -1.0
 ## The group's id -> {"at": seconds, "fought": whether it was in a fight, "name": as lines call it} of those whose
 ## figure has just left the room.
 var _gone: Dictionary[int, Dictionary] = {}
@@ -217,6 +219,7 @@ var _pending: Array[Dictionary] = []
 var _busy: Dictionary = {}
 var _striking: Dictionary = {}
 var _answered: Dictionary = {}
+var fx := FxPlayer.new()
 
 func _init() -> void:
 	targets.picked.connect(on_picked)
@@ -232,6 +235,7 @@ func _init() -> void:
 	_tether.visible = false
 	add_child(_tether)
 	_pair_strip.size = Vector3(1.0, 0.012, 1.0)
+	add_child(fx)
 
 func bind(source: CombatFeed, state: CharVitals, room: RoomChars, crowd: RoomOccupants,
 		player: EntityView) -> void:
@@ -240,6 +244,7 @@ func bind(source: CombatFeed, state: CharVitals, room: RoomChars, crowd: RoomOcc
 	chars = room
 	occupants = crowd
 	actor = player
+	fx.player = actor
 	feed.blow.connect(func(event: Dictionary) -> void: CombatBlows.on_blow(self, event))
 	feed.flee.connect(func(event: Dictionary) -> void: CombatStates.on_flee(self, event))
 	feed.refused.connect(func(_event: Dictionary) -> void: CombatStates.on_refused(self, _event))
@@ -612,6 +617,9 @@ func process_frame_work(delta: float) -> void:
 	if group != null and now - _marked_at >= MARK_EVERY:
 		CombatGroup.mark_group(self)
 		CombatGroup.clear_ways(self, true)
+	if now - _shelled_at >= MARK_EVERY:
+		_shelled_at = now
+		fx.fit_shells(CombatBlows.room_figures(self), occupants.view_of(targets.selected) if occupants != null and targets.selected >= 0 else null)
 	if _own_dead and now - _own_dead_at > DEATH_HOLD_SECONDS:
 		revive()
 	if not _hurried.is_empty() and (now > _hurry_until or _hurry_stepped):
@@ -627,8 +635,6 @@ func process_frame_work(delta: float) -> void:
 			_hurry_stepped = false
 	for key: Variant in _casts.keys():
 		if now > float(_casts[key][1]):
-			# Read untyped and taken out first: a caster freed meanwhile (walked out, died, drawn again) cannot be
-			# assigned to an EntityView, and the error left the entry in place to fail again every frame.
 			var gone: Variant = _casts[key][0]
 			_casts.erase(key)
 			if is_instance_valid(gone):
@@ -661,6 +667,19 @@ func update_tether() -> void:
 
 # -- Delayed actions -------------------------------------------------------------------
 
+func foe_view(view: EntityView) -> EntityView:
+	if occupants == null or view == null:
+		return null
+	if view == actor:
+		return occupants.view_of(targets.opponent_id())
+	var id: int = occupants.id_of(view)
+	if id < 0:
+		return null
+	var foe: int = occupants.foe_of(id)
+	if foe == RoomChars.PLAYER:
+		return actor
+	return occupants.view_of(foe) if foe >= 0 else null
+
 func on_cast(event: Dictionary) -> void:
 	var name: String = str(event.get("actor", ""))
 	var view: EntityView = figure(name)
@@ -672,24 +691,30 @@ func on_cast(event: Dictionary) -> void:
 			view.set_casting(true)
 			_casts[key] = [view, Time.get_ticks_msec() / 1000.0 + CastRing.CAST_TIMEOUT]
 			start_ring(view)
+			CombatBlows.face_off(self, view, foe_view(view))
+			fx.play("cast/gather", {"caster": view})
 		"step":
 			# The spinner still turning says the action is still under way: its timeout starts again.
 			if _casts.has(key):
 				_casts[key][1] = maxf(float(_casts[key][1]), Time.get_ticks_msec() / 1000.0 + CastRing.CAST_TIMEOUT)
 			step_ring(view)
 		"done":
-			CombatBlows.release(self, view)
-			# The spell: the words as MUME gave them where the player understands the caster's
-			# language, and where not, the spell MMapper names from its table of incantations
-			# (or the garbled words, for one the table does not know).
 			var words: String = str(event.get("detail", ""))
+			CombatBlows.release(self, view, words.to_lower())
 			if not words.is_empty():
 				CombatBlows.say(self, view, "'%s'" % words, BYSTANDER)
 		"broken":
 			_casts.erase(key)
 			view.set_casting(false)
+			var backfired: bool = str(event.get("detail", "")) == "backfire"
+			fx.play("cast/backfire" if backfired else "cast/fizzle", {"caster": view})
 			end_ring(view, "broken")
-			view.actions.act("cast_break")
+			if backfired:
+				view.marks.pulse(BACKFIRE_WASH)
+				if not view.actions.act("flinch"):
+					view.actions.act("cast_break")
+			else:
+				view.actions.act("cast_break")
 			CombatBlows.say(self, view, "Interrupted", INCOMING)
 
 ## The player's cast refused before it began: "You can't concentrate enough while resting." Nothing
@@ -701,6 +726,7 @@ func on_cast_refused(reason: String, _event: Dictionary) -> void:
 		_casts.erase(actor.get_instance_id())
 		actor.set_casting(false)
 	end_ring(actor, "fading")
+	fx.let_go(actor, true)
 	actor.actions.act("cast_break")
 	var words: String = "Cannot concentrate"
 	match reason:
@@ -715,9 +741,6 @@ func on_cast_refused(reason: String, _event: Dictionary) -> void:
 # or Char.Vitals' waiting going back to no, whichever comes first (release()) -- and shatters red
 # when the cast is broken. One that nobody reported the end of, or that the caster's death, a
 # refusal or the victim leaving ended, fades. A figure leaving the room takes its ring with it.
-#
-# MMapper does not report MUME's spinner yet, so every ring runs indeterminate; a `cast` event of
-# phase `step` (a name proposed for MMapper, not sent by it) lights one arc per spinner character.
 
 ## The ring over `view` while its action runs, or null.
 func ring_of(view: EntityView) -> CastRing:
@@ -742,8 +765,8 @@ func step_ring(view: EntityView) -> void:
 	if ring != null:
 		ring.step()
 
-## Ends `view`'s ring: `how` is done (the flash), broken (the shatter) or fading.
 func end_ring(view: EntityView, how: String) -> void:
+	fx.let_go(view)
 	var ring: CastRing = ring_of(view)
 	if view != null:
 		_rings.erase(view.get_instance_id())
@@ -767,6 +790,8 @@ func prune_rings() -> void:
 		if gone:
 			_rings.erase(key)
 			if ring != null:
+				if is_instance_valid(view):
+					fx.let_go(view)
 				ring.clear()
 
 # -- The player's body ------------------------------------------------------------------
@@ -825,6 +850,7 @@ func forget() -> void:
 		if child is CastRing:
 			(child as CastRing).clear()
 	_rings.clear()
+	fx.clear()
 	_released.clear()
 	_own.clear()
 	_gone.clear()

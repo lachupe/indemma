@@ -11,6 +11,7 @@ extends "res://tests/test_support.gd"
 const EXPECTED_ORDER: PackedStringArray = [
 	"res://src/runtime/session/char_modes.gd",
 	"res://src/runtime/features/notable_mobs.gd",
+	"res://src/runtime/audio/sound_engine.gd",
 	"res://src/runtime/features/fight_hooks.gd",
 	"res://src/runtime/features/container_view.gd",
 	"res://src/runtime/session/room_contents.gd",

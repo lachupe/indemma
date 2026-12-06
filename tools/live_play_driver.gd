@@ -59,6 +59,7 @@ func note(line: String) -> void:
 	logf.flush()
 
 func start() -> void:
+	OS.set_environment(SoundEngine.QUIET_ENV, "0")
 	app = (load("res://scenes/world.tscn") as PackedScene).instantiate()
 	root.add_child(app)
 	await process_frame

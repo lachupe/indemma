@@ -32,6 +32,13 @@ Man_Warrior_Male_Fists_Meshy), Quaternius modular people 6 (fingers), Tripo Mixa
 no fingers), Tripo rig v3 unreal 1 (Noldo_Warden_Tripo, fingers), UAL rig 1 (Puglin, fingers). 54 animals and
 beasts play only their own clips.
 
+Face and beard (FIX.917, `HeadTies`, fact `figure.skin_ties`): Tripo's and Meshy's auto-rigs skin the chin, mouth and
+beard partly (about 0.6 on the dwarves) to the neck, chest and collarbones, so a clip that turns the head left the mouth
+and beard behind under a turned face. As a body is built for the retarget, its skin in front of the neck above the neck
+joint becomes the head's, fading back to the rig's own weights at the shoulders' line; measured per body from its own
+joints (Head, the joint it stands on, the upper arms) and the skin the head already holds. Once per mesh, in the game
+(about 10 ms for a dwarf); the model files are not changed. `tests/head_ties_smoke.gd` holds it over every installed body.
+
 ## What we have (2026-10-24)
 
 1701 clips, 1208 on the humanoid library rig (892 distinct after folding Kevin's repeated idles/walks and
