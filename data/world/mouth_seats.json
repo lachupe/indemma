@@ -7900,7 +7900,7 @@
 		"9944:west": "houses_ruined_cabin"
 	},
 	"entrance_unseated": {
-		"101635:east": "another's land under it (a walk, water or a stand area); nor inside against the wall: another's land under it (a walk, a door or a stand area)",
+		"101635:east": "another's land under it (a walk, water or a stand area); nor inside against the wall: its box would stand over the miniature house of 101638",
 		"103000:south": "the room has no plate on the land",
 		"103004:west": "the room has no plate on the land",
 		"10359:north": "the room has no plate on the land",
@@ -7939,7 +7939,7 @@
 		"116888:west": "another's land under it (a walk, water or a stand area); nor inside against the wall: its box would stand over the miniature house of 116897",
 		"117131:west": "the land beyond falls away 4.9 under the floor; nor inside against the wall: its box would stand over the miniature house of 117162",
 		"117487:east": "the room has no plate on the land",
-		"117588:east": "another's land under it (a walk, water or a stand area); nor inside against the wall: another's land under it (a walk, a door or a stand area)",
+		"117588:east": "another's land under it (a walk, water or a stand area); nor inside against the wall: its box would stand over the miniature house of 117589",
 		"117632:east": "the room has no plate on the land",
 		"117639:west": "the room has no plate on the land",
 		"117651:west": "the room has no plate on the land",

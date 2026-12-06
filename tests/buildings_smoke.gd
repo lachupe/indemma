@@ -87,6 +87,10 @@ func run() -> void:
 	ruin["name"] = "Ruined Gatehouse"
 	catalogue.index_room(ruin)
 	catalogue.index_room(inside("62", [32, 0, 0], {"west": "61"}))
+	var roofless: Dictionary = room("80", "FIELD", [50, 0, 0], {}, "SUNDEATH")
+	roofless["name"] = "Ruined Cottage"
+	catalogue.index_room(roofless)
+	catalogue.index_room(room("81", "FIELD", [52, 0, 0], {}, "SUNDEATH"))
 	catalogue.index_room(inside("63", [30, -1, 0], {"south": "60"}))
 	catalogue.index_room(street("72", [40, 1, 0], {"south": "71"}))
 	catalogue.index_room(street("73", [40, -2, 0], {"north": "70"}))
@@ -273,7 +277,8 @@ func run() -> void:
 				if not key.is_empty():
 					var rooms: Array[String] = []
 					rooms.assign(world_index.building(key)["rooms"])
-					check(not MapBuildings.ruined(world, rooms), "The building %s of room %s is a ruin's and has a lid" % [key, id])
+					check(not MapBuildings.ruined(world, rooms) or world_index.chosen_in(rooms),
+						"The building %s of room %s is a ruin's with no chosen model and has a lid" % [key, id])
 			var sealed_in: Array[String] = []
 			for key: String in found:
 				var street: bool = false
@@ -311,6 +316,17 @@ func house_record_checks(catalogue: MapCatalogue) -> void:
 	check(records[0] == records[1] and str(records[0].get("model", "")) == cabin, "One house record whichever room is asked first")
 	check(front.size() > 4 and str(front[4]) == "70" and int(front[1]) == 3 and str(front[2]) == "73" and bool(front[3]),
 		"The house's front is the first door out in id order (70 south), not the lid's pick: %s" % [front])
+	var chosen := MapOverlay.new()
+	for id: String in ["61", "80", "81"]:
+		chosen.data["rooms"][id] = {"house_model": cabin}
+	var ruins := MapBuildings.new()
+	ruins.configure(catalogue, chosen)
+	check(ruins.key_of("61") == "61" and ruins.key_of("62") == "61" and ruins.stands("62"),
+		"A ruin with a chosen model stands it, one building over its rooms")
+	check(str(DoorLook.house_record(catalogue, chosen, ruins.building("61").get("house", {})).get("model", "")) == cabin,
+		"A ruin's chosen model is its house record's")
+	check(ruins.stands("80") and not ruins.stands("81"),
+		"A roofless ruin stands its chosen model; open ground that is no ruin stands none")
 	var empty := MapBuildings.new()
 	empty.configure(catalogue, MapOverlay.new())
 	check(DoorLook.house_record(catalogue, MapOverlay.new(), empty.building(empty.key_of("70")).get("house", {})).is_empty(), "No house record where no model stands")
