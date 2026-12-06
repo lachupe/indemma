@@ -479,18 +479,14 @@ func on_weather_event(event: Dictionary) -> void:
 	else:
 		distant_strike(side)
 
-## The character has arrived somewhere. The light starts moving towards that room's sky.
-##
-## A step through a door blends; a relocation jumps, because nothing walked anywhere and a
-## fade would only be the map admitting it had been somewhere else.
 func enter(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool = false) -> void:
 	stepped()
-	var wanted: String = RoomSky.OPEN if Settlements.house_inside(catalogue, overlay, [id]) else RoomSky.look_sky_of(catalogue, overlay, id)   # in its own house model (ADR 0093): the day through its openings
+	var one: Array[String] = [id]
+	var wanted: String = RoomSky.OPEN if MapBuildings.keeps_inside(catalogue, overlay, one) else RoomSky.look_sky_of(catalogue, overlay, id)
 	in_instance = catalogue.layout != null and catalogue.rooms.has(id) and catalogue.layout.frame_of(id) != MapLayout.WORLD
 	mouth = mouth_share(catalogue, overlay, id) if wanted == RoomSky.UNDERGROUND else 0.0
 	looking_out = in_instance and overlay != null and overlay.resolve(catalogue, id).get("looks_out", null) is Dictionary
 	outside_seen = sees_outside(wanted, mouth, looking_out, catalogue, overlay, id)
-	# Over a void too on a storey of Durin's Chimney (ChimneyLevels, MAPEDIT.22): its shaft is open under the level.
 	over_void = in_instance and (Storeys.below_shown(catalogue.layout, catalogue.layout.frame_of(id))
 		or not ChimneyLevels.on_storey(catalogue, catalogue.layout.frame_of(id), catalogue.layout.storey_of(id)).is_empty())
 	void_floor = catalogue.layout.ground.stand_height(id) if over_void else 0.0

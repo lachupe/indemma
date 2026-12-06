@@ -51,6 +51,12 @@ PLAYDATA = "playdata"
 ENGINE = "engine"
 LAUNCHER = "launcher"
 GODOT_DIR = ".godot/"
+BAKED_SHADERS = ".godot/shader_cache/SceneForwardClusteredShaderRD/"
+SHADER_CACHE = ".godot/shader_cache/"
+SHADER_CACHE_HEADER = (b"GDSC", 4)
+SHADER_CONTAINER = (b"GRSC", 2)
+CONTAINER_HEADER_BYTES = 20
+REFLECTION_PADDING = (60, 64)
 TARGET = re.compile(r'^\s*(?:path(?:\.[a-z0-9_]+)?|dest_files)\s*=\s*(.+)$', re.M)
 RES = re.compile(r'"res://([^"]+)"')
 
@@ -297,6 +303,30 @@ def canonical(path, data):
     return bytes(out)
 
 
+def baked_shader_bytes(path, data):
+    """A baked shader cache file with the padding Godot copies uninitialized (the tail of each variant's ReflectionData,
+    RenderingShaderContainer::to_bytes) zeroed, so one bake gives one set of bytes on every export."""
+    data = bytes(data)
+    magic, version, count = data[:4], *struct.unpack_from("<2I", data, 4)
+    if (magic, version) != SHADER_CACHE_HEADER:
+        raise SystemExit(f"packer: {path} is no shader cache of version {SHADER_CACHE_HEADER[1]}")
+    out = bytearray(data)
+    at = 12
+    for _ in range(count):
+        (size,) = struct.unpack_from("<I", out, at)
+        at += 4
+        if size:
+            container = (bytes(out[at:at + 4]), struct.unpack_from("<I", out, at + 4)[0])
+            if container != SHADER_CONTAINER:
+                raise SystemExit(f"packer: {path} holds a shader container other than {SHADER_CONTAINER}")
+            start = at + CONTAINER_HEADER_BYTES
+            out[start + REFLECTION_PADDING[0]:start + REFLECTION_PADDING[1]] = bytes(REFLECTION_PADDING[1] - REFLECTION_PADDING[0])
+        at += size
+    if at != len(out):
+        raise SystemExit(f"packer: {path} does not end where its variants do")
+    return bytes(out)
+
+
 def content_sum(files):
     """A pack's identity apart from its version stamp and Godot's random node ids (canonical): its paths and bytes,
     order kept."""
@@ -410,6 +440,9 @@ def main(argv):
     extras = {"assets/emaceart/": "emaceart"} if "emaceart" in rules.packs and \
         "emaceart" in rules.packs["emaceart"].get("extra", []) else {}
     release_set = None if args.whole else load_release_set(rules)
+    for entry in files:
+        if entry.path.startswith(SHADER_CACHE):
+            entry.data = baked_shader_bytes(entry.path, entry.data)
     grouped, left_out, outside = assign(files, rules, extras, release_set)
     made_from = sources(files)
     if release_set is not None:

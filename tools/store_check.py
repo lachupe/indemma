@@ -131,6 +131,7 @@ PACKS = (
     # The Zones' pictures and music (FEAT.439): Freyja's 43 area paintings (DALL-E 3; shipping beyond our own builds
     # waits for her OK) and Lewis Buckingham's 43 area tracks (CC BY-SA 4.0, credit him), as MMapper's assets/areas.
     ('zones', 'assets/zones', None),
+    ('sounds', 'assets/sounds', None),
     ('nature', 'assets/nature', None),
     ('props', 'assets/props', None),
     ('texture_variants', 'assets/texture_variants', None),
