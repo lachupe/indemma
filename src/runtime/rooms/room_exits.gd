@@ -580,11 +580,9 @@ static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction:
 	var door_lid: Dictionary = WayLid.lid_of(view, direction) if found_lid.is_empty() else found_lid
 	if str(door_lid.get("leaf", "")).is_empty():
 		WayLid.count(view, WayLid.UNBAKED)
-	if not hang_lid(view, hatch, door_lid, direction, center, opening):
+	if not hang_lid(view, hatch, door_lid, direction, center, opening) and WayMouth.stand_in_lid(anchor):
 		for edge: float in ([] if seamless else [-1.0, 1.0]):
 			view.box(hatch, center + Vector3.RIGHT * edge * (opening.x / 2.0 + 0.07), Vector3(0.14, 0.16, opening.y), material)
-		# The leaf lies shut across the two rails, hinged along the far one; open, it stands up and leans
-		# back past upright.
 		var leaf := view.box(hatch, Vector3.ZERO, Vector3(opening.x, 0.1, opening.y), lid_material(view, door_lid, direction, seamless, not found_lid.is_empty()))
 		leaf.name = "DoorLeaf"
 		WayLid.hang_leaf(view, leaf, Transform3D.IDENTITY, Vector3.FORWARD, center + Vector3(opening.x / 2.0, 0.08, 0.0), Vector3.ONE,

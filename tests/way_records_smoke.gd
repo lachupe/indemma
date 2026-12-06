@@ -26,7 +26,7 @@ func run() -> void:
 	var seated: Dictionary = WayRecords.decode(moved)
 	check(seated["at"] == [2.0, -1.0, 0.4], "The record's own spot wins over the anchor's: %s" % [seated["at"]])
 	moved["shell_cut"] = true
-	check(RoomLayout.baked(WayRecords.decode(moved)) and not RoomLayout.baked(back), "The cave shell's cut is read off the record")
+	check(RoomWays.shell_cut(WayRecords.decode(moved)) and not RoomWays.shell_cut(back), "The cave shell's cut is read off the record")
 	check(not WayRecords.rules_on(), "The game reads the records: the rules' mode is a bake step's alone")
 	var made_up := MapCatalogue.new()
 	check(not WayRecords.applies(made_up), "A catalogue of made-up rooms is no map the bake saw: the rules stand its ways")

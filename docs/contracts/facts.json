@@ -1117,7 +1117,7 @@
   },
   {
    "id": "way.lid",
-   "sees": "where a way up or down's lid (hatch, trapdoor) lies: on the way's end, as the way's record stands it; a way down's over exactly its opening (way.opening), shut or hidden (a hidden one's cover until found)",
+   "sees": "where a way up or down's lid (hatch, trapdoor) lies: on the way's end, as the way's record stands it; a way down's over exactly its opening (way.opening; over the shell's hole where the shell cut it), shut or hidden (a hidden one's cover until found)",
    "stage": "6 game",
    "owner": "src/shared/map/room_ways.gd:hatch",
    "record": "data/world/ways.json.gz (the end's at and facing: the way's frame the lid lies in)",
@@ -3739,7 +3739,7 @@
   },
   {
    "id": "way.mouth",
-   "sees": "what the end of a way up or down looks like: its opening (an irregular dark ring in natural rooms, the straight kerbed well in rough and built ones, none of the game's where the cave shell cut it), the stones on its rim, the piece standing over the rim or hanging from the roof, and the arrow on the floor pointing at it",
+   "sees": "what the end of a way up or down looks like: where the record says shell_cut the cave shell is the one drawer of the opening (its edge on its own round line, its lining, its dark bottom and the stones on its rim) and the game draws only what one goes by inside it, the arrow and a lid the bake gave the door (never a natural slope's ramp, never a stand-in hatch); elsewhere its opening (an irregular dark ring in natural rooms, the straight kerbed well in rough and built ones), the stones on its rim, the piece standing over the rim or hanging from the roof, and the arrow on the floor pointing at it",
    "stage": "6 game",
    "owner": "src/runtime/rooms/way_mouth.gd:opening",
    "record": "data/world/ways.json.gz (the end's kind, opening, arrow point via RoomWays.mouth(), material, shell_cut)",
@@ -5090,7 +5090,7 @@
   },
   {
    "id": "shell.way_clear",
-   "sees": "which ways of a cave's rooms the shell keeps its rock off and how: every way up or down of a shell room (the ways its rock's rule placed and every other, hidden too, linked ones under the way up they are seen from), its footprint, and the hollow reaching its arrow far enough that neither the rock nor its rim stands over it",
+   "sees": "which ways of a cave's rooms the shell keeps its rock off and how: every way up or down of a shell room (the ways its rock's rule placed and every other, hidden too, linked ones under the way up they are seen from), its footprint, and each way seated so that its spot and its mouth stand on the hollow's open floor inside its room (ways.seat(), a linked pair as one column); the rock is never moved for a way's arrow; the opening it cuts ends on the opening's own outline (ways.cut_shafts(), never the grid), its lining starts there, and its rim's stones are the shell's (formations.rim_stones())",
    "stage": "3 bake Python",
    "owner": "bake/way_records.py:shell_spots",
    "record": "the way records' `shell_cut` and seated `at`; the shell's tiles",
@@ -5114,6 +5114,18 @@
      "allow": [],
      "known": [],
      "removed_by": "FIX.931 slice 6 (a way's arrow had two lists: the hollow's, and a cut of the rim and top over ways down the shell cut, which left notches; ways up and the ways other rules placed kept the rim over their arrow)"
+    },
+    {
+     "pattern": "\\bARROW_HOLLOW\\b|\\barrow_boxes\\b|\\bseat_ups\\b",
+     "paths": [
+      "bake/*.py",
+      "bake/*/*.py",
+      "tools/*.py",
+      "tests/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.954 B (a hollow carved round every arrow opened ribs, F02's nine; every way is seated on the open floor instead)"
     }
    ],
    "guards": [
@@ -5121,6 +5133,42 @@
    ],
    "drawn_check": "tools/vertical_ways_census.py arrow_buried over the baked world (tests/way_plate_ratchet.json): no way's arrow under the shell's ground, rim or cap",
    "ticket": "FIX.931 slice 6",
+   "state": "settled"
+  },
+  {
+   "id": "shell.side_end",
+   "sees": "how the cave shell's rock ends where a shell room meets a room the shell does not draw and where a way leaves the shell: at a room under a roof or rock on its line, with the shell's own face over the whole side cut only by the way; toward a room under the open sky as the rock's own wandering edge, the way a round mouth through it; out of the frame as a way out's flat end; never by a kit wall expected from the neighbour",
+   "stage": "3 bake Python",
+   "owner": "bake/cave_shell/rooms.py:end_of",
+   "record": "the shell's tiles",
+   "readers": [
+    "bake/cave_shell/field.py",
+    "bake/cave_shell/mesh.py",
+    "tools/cave_shell_census.py",
+    "src/runtime/rooms/side_pieces.gd:shell_drawn"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bkit_walls\\b|\\bkit_closes\\b",
+     "paths": [
+      "bake/*.py",
+      "bake/*/*.py",
+      "tools/*.py",
+      "tests/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.954 slice 1 (the shell trusted a frame letter for a kit wall that the game never draws beside the shell, and left a window where an open room met its rock)"
+    }
+   ],
+   "guards": [
+    "tests/test_cave_shell.py",
+    "tests/test_cave_shell_census.py",
+    "tests/side_one_drawer_smoke.gd"
+   ],
+   "drawn_check": "tests/test_cave_shell.py test_the_rock_ends_on_its_own_edge_toward_a_room_under_the_sky_with_the_way_a_mouth (no straight edge on the open side's line, the mouth open at three heights, no rock over the open room's floor past the lap, no void seen from it) and test_the_shell_closes_a_side_into_a_built_room_up_to_its_ceiling_whatever_its_kit; tests/side_one_drawer_smoke.gd: where drawer_of() says `shell`, no side piece and no wall of the room's own stands",
+   "ticket": "FIX.954",
    "state": "settled"
   },
   {
