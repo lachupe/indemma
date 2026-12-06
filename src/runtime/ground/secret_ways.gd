@@ -29,7 +29,8 @@ func offsets_of(catalogue: MapCatalogue, id: String, cell: Vector2i, widths: Col
 			_ground_key = key
 	var known: String = "%s|%s" % [id, widths]
 	if _ground.sensitive.has(id):
-		known += "|" + secrets_known(catalogue, _ground.sensitive[id]["near"])
+		var near: PackedStringArray = _ground.sensitive[id]["near"]
+		known += "|" + secrets_known(catalogue, near)
 	if _offsets_known.has(known):
 		return _offsets_known[known]
 	var values: PackedByteArray = RoadOffsets.zero()

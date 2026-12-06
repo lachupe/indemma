@@ -48,7 +48,8 @@ static func of(catalogue: MapCatalogue) -> GroundTable:
 	table.rank_count = rank
 	for z: int in sorted:
 		table.level_rooms[z] = PackedStringArray(sorted[z])
-	var ids := PackedStringArray(sorted.get(0, []))
+	var first: Array = sorted.get(0, [])
+	var ids := PackedStringArray(first)
 	table.ids = ids
 	var count: int = ids.size()
 	table.rects.resize(count * 2)
@@ -66,7 +67,7 @@ static func of(catalogue: MapCatalogue) -> GroundTable:
 		table.rects[row * 2 + 1] = at.size
 		var ground: Array = layout.ground.tile_ground(id)
 		table.colours[row] = ground[0]
-		table.kinds[row] = int(ground[1])
+		table.kinds[row] = TypedRead.int_val(ground[1])
 		table.roads[row] = ground[2]
 		table.secret[row] = 1 if ground[3] else 0
 		table.secret_sides[row] = layout.ground.secret_sides(id)
