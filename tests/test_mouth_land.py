@@ -2,7 +2,7 @@
 
 A flat room (floor 15) with a raising mouth on each side in turn: the land beyond the side reaches the rule's height (RISE over the floor
 in the middle of the cell beyond, the front at the room's edge at the floor), water and walks kept, another room's stand area held, the foot
-line wanders, rock cuts and a hump does not; bake/verify.py's rule (mouth_faults) agrees. On a slope already over the floor at the side,
+line wanders, rock cuts and a hump does not; the mouths' rule (bake/mouth_faults.py) agrees. On a slope already over the floor at the side,
 the terrace cuts a notch to the floor before the face (irregular, only inside it, never under a way or another room's floor). A bank mouth
 (a water room's shore rising before it) gets the same terrace at the water's level, its seat at the shore. Where the cell beyond holds
 another room (E12) the mouth is a lip on the side line, never on that room's land, and its footprint holds that closed side in the side bake.
@@ -24,7 +24,7 @@ from bake import mouth_land as ml  # noqa: E402
 from bake import vocab  # noqa: E402
 from bake.grid import FINE, east_cells, north_cells  # noqa: E402
 from bake.mouth_choice import HAND_DEEPEST  # noqa: E402
-from bake.verify import mouth_faults  # noqa: E402
+from bake.mouth_faults import mouth_faults  # noqa: E402
 
 BOX = {"west": 0, "north": 10}
 PLATE = {"c": [5.0, 5.0], "f": 15.0, "tilt": [0.0, 0.0], "part": [16.0, 16.0]}

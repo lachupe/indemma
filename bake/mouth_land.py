@@ -195,7 +195,7 @@ def world_mouths(world, edges, doc=None):
 
 
 def checked_mouths(mouths, doc):
-    """The mouths of `mouths` the mouths' check holds (bake/verify.py mouth_faults(), laid_check()): every edge's; a way up out of a river only
+    """The mouths of `mouths` the mouths' check holds (bake/mouth_faults.py, laid_check()): every edge's; a way up out of a river only
     where its seat was laid (`doc` seats): one with none is the rock at the water, no mouth of the land's (up_bank_mouths())."""
     names = vocab.names(4)
     seats = doc.get("seats") or {}
@@ -1329,12 +1329,12 @@ def write_seats(world, rows, looks=None, sites=None):
 
 
 def laid_check(world, fine, plates, box, mouths):
-    """The mouths' check (bake/verify.py mouth_faults()) on the land as just laid, written to mouth_seats.json `faults_laid` ({way key:
+    """The mouths' check (bake/mouth_faults.py) on the land as just laid, written to mouth_seats.json `faults_laid` ({way key:
     why}): the contract --verify holds the final land to (no later pass breaks a laid mouth; Held), read as the world stores it (stored())."""
-    from bake import verify
+    from bake.mouth_faults import mouth_faults
     doc = world.load(SEATS)
-    _checked, faults = verify.mouth_faults(mouth_relief.as_laid(checked_mouths(mouths, doc), doc), plates, stored(fine), box, doc.get("seats", {}), None, set(doc.get("unlaid", {})),
-                                           {m["key"] for m in mouths if m.get("crawl")}, doc.get("frames"))
+    _checked, faults = mouth_faults(mouth_relief.as_laid(checked_mouths(mouths, doc), doc), plates, stored(fine), box, doc.get("seats", {}), None, set(doc.get("unlaid", {})),
+                                    {m["key"] for m in mouths if m.get("crawl")}, doc.get("frames"))
     doc["faults_laid"] = dict(sorted(faults))
     world.dump(SEATS, doc, end="\n", indent="\t", ensure_ascii=False)
     return doc["faults_laid"]
@@ -1352,7 +1352,7 @@ def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None, pieces
     (tools/planes_join.py) passes its land `fine` (float32, changed in place, not written: the join writes it) and its water `wet` (bool):
     the mouths are laid there once the rooms of water stand at their reaches' levels and the closed sides' banks and the beds are made (the
     floors they ship at: 12361 N's water rose 0.5 after a mouth laid before the join), and held from there on (Held). After laying, the
-    mouths' own check (bake/verify.py mouth_faults()) is written to mouth_seats.json `faults_laid`: --verify's on the final land must equal it.
+    mouths' own check (bake/mouth_faults.py) is written to mouth_seats.json `faults_laid`: --verify's on the final land must equal it.
     `doors`: the portals' doors (bake/doors.py doors_of(), held before the mouths): the thresholds of all but the mouths' own are kept
     (7642 N's door beside 7645 N's mouth, the bake re-check). `canyon`: the join's abrupt_face.Guard (FEAT.227): the mouth owns the land
     behind its room (Fable E7/E12): the canyon's points in a laid footprint are let go, the rest are its own cliff (lay_all()). `pieces`:
