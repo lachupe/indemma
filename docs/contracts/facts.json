@@ -394,6 +394,36 @@
    "state": "settled"
   },
   {
+   "id": "land.pictures",
+   "sees": "the land's mountain country and regions' rock pictures (WorldTerrain.show_country()) and on which layout they were made: land_pictures() may run on the loader's thread (LayoutPipeline.Options.land_prep) before commit(), so each set carries the layout's world stamp (MapLayout.world_stamp(): the layout, its places, surface and elevation versions, and the cells of the miniature rooms realised in the world, the part commit()'s seating moves) and show_country() takes it only where the committed layout still has that stamp, else makes them again (F10, the FIX.947 class). Same rule as edges.baked_in_use: what the loader thread makes of the uncommitted layout is checked against the committed map before use; layout-free reads (noise, the paint files, the feature catalogue, the landmark registry) need no stamp, and the place labels' candidates are made on the committed map, never on the loader",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/world_terrain.gd:land_pictures",
+   "record": "",
+   "readers": [
+    "src/runtime/app/startup_watch.gd",
+    "src/shared/map/layout_pipeline.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "PlaceLabels\\.candidates\\(|country_image\\(|region_rock_image\\(",
+     "paths": [
+      "src/runtime/app/startup_watch.gd",
+      "src/shared/map/layout_pipeline.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.54"
+    }
+   ],
+   "guards": [
+    "tests/side_one_drawer_smoke.gd"
+   ],
+   "drawn_check": "tests/side_one_drawer_smoke.gd (m) (on the shipped map loaded as the game loads it: the country picture shown equals country_image() of the committed layout)",
+   "ticket": "PERF.54",
+   "state": "settled"
+  },
+  {
    "id": "side_pieces.drawn_edges",
    "sees": "which edges of the bake's side pieces the game draws (SidePieces.closed): every edge the edge table calls no closed course, void, opening or drawn way left out, and a closed side off the land or an opening no single frame frames; judged on the main thread on the layout as it stands (its version), never on the loader's thread: there the file is only read ahead (SidePieces.read_ahead(), PERF.54, FIX.947)",
    "stage": "game runtime",
@@ -4085,6 +4115,26 @@
    "state": "settled"
   },
   {
+   "id": "render.material_kinds",
+   "sees": "which shader each shared material draws in: every feature combination MaterialLibrary can hand out (standard() flags and glow, textured() with or without a normal map, front_depth() by cull, and the see-through twins of each), saved as the resources the release export bakes (Forward+, ADR 0269) and the warm-up takes",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/material_library.gd:kinds",
+   "record": "data/render/material_kinds/ (one .tres a kind and index.json by shader key; written by tools/material_kinds.sh)",
+   "readers": [
+    "src/runtime/render/material_library.gd",
+    "src/runtime/render/shader_warmup.gd",
+    "tools/material_kinds.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/material_kinds_smoke.gd"
+   ],
+   "drawn_check": "tests/material_kinds_smoke.gd (the saved kinds equal MaterialLibrary.kinds(); every flag combination, its twins, textured() and front_depth() land on a saved kind; the warm-up takes the saved one)",
+   "ticket": "PERF.39",
+   "state": "settled"
+  },
+  {
    "id": "start.batch_through",
    "sees": "when the pipelines asked for are through: the warm-up's next batch may go, a figure stage may show its new figure; every worker thread broken off once since the marker where the caches are proven warm (or, for a figure, nothing new was asked), no long run for CLEAR_MS otherwise, a timed settle where the threads' clocks cannot be read",
    "stage": "game runtime",
@@ -4438,6 +4488,45 @@
    ],
    "drawn_check": "tests/frame_budget_smoke.gd (held = work + the drawing's own CPU; a frame held past 25 ms is written with held_ms; the minute's median, worst and counts past 15/33/100 ms)",
    "ticket": "PERF.50",
+   "state": "settled"
+  },
+  {
+   "id": "render.scale",
+   "sees": "the share of the window the main view's 3D is drawn at this frame, and how it is scaled up (FSR 1 below 100 % on Forward+, bilinear otherwise): the Render scale setting as the ceiling, lowered a step of the menu's shares (floor 50 %) by Dynamic resolution while the main view's GPU time is over the frame's budget",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/render_scale.gd:choose",
+   "record": "user://renderer.cfg ([rendering] scaling_3d/scale, the ceiling; [indemma] dynamic_scale)",
+   "readers": [
+    "src/runtime/render/renderer_choice.gd",
+    "src/runtime/hud/graphics_dialog.gd",
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/core/frame_budget.gd",
+    "tools/perf_tour.gd",
+    "tools/render_probe.gd",
+    "tools/frame_cost_probe.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "scaling_3d_(scale|mode)\\s*=[^=]",
+     "paths": [
+      "src/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [
+      "src/runtime/render/render_scale.gd",
+      "src/runtime/render/figure_stage.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.24 (RendererChoice.apply_scale(), ShaderWarmup's --warm-scale and the probes' own writes moved to the owner or deleted; FigureStage sets its own SubViewport, not the main view)"
+    }
+   ],
+   "guards": [
+    "tests/render_scale_smoke.gd",
+    "tests/shader_warmup_smoke.gd"
+   ],
+   "drawn_check": "tests/render_scale_smoke.gd (a share chosen reaches the root viewport with its mode through the owner; one sample a drawn frame: slow drawn frames step down one step after the window and the gap, frames that draw nothing or a GPU time of 0 give no sample and no step; the step rule on a synthetic GPU load settles with no change in its second half, never under the floor or over the ceiling; tests/shader_warmup_smoke.gd: the warm stamp is the same at every live scale)",
+   "ticket": "PERF.24",
    "state": "settled"
   },
   {
@@ -5429,6 +5518,37 @@
    ],
    "drawn_check": "tests/fx_player_smoke.gd (shell_checks: a tint and the sanctuary shell are one overlay with the shell its next pass, the shell alone once the tint goes, nothing left once it ends; the budget keeps the player's and the target's shells)",
    "ticket": "FEAT.521",
+   "state": "settled"
+  },
+  {
+   "id": "house.inside",
+   "sees": "what stands round the body inside a building whose model stands: the model kept (a ruin with its chosen model, roofless; a model that is its rooms' inside, ADR 0093), with no room ceiling, no kit walls seen from inside and no room sides under it; or the model taken off, with the rooms' kit walls seen from inside and their ceilings (FIX.951: the user's ruins stood under a plank ceiling inside, 1020 and 2227)",
+   "stage": "game runtime",
+   "owner": "src/shared/map/map_buildings.gd:keeps_inside",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/map_roof.gd",
+    "src/runtime/world/map_window.gd",
+    "src/runtime/world/window_roofs.gd",
+    "src/runtime/world/side_draw.gd",
+    "src/runtime/render/map_lighting.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bhouse_inside\\b",
+     "paths": [
+      "src/runtime/**/*.gd"
+     ],
+     "allow": []
+    }
+   ],
+   "guards": [
+    "tests/buildings_smoke.gd",
+    "tests/smial_roofs_smoke.gd"
+   ],
+   "drawn_check": "tests/smial_roofs_smoke.gd (a lid that keeps its inside stays up with the body inside; one that does not is put away) and tests/buildings_smoke.gd (a ruin with a chosen model and a house_inside model keep their inside, a closed house does not)",
+   "ticket": "FIX.951",
    "state": "settled"
   }
  ],

@@ -1188,6 +1188,14 @@ func drawn_frame(space: StringName) -> StringName:
 func realised_any() -> bool:
 	return not rects.realised.is_empty()
 
+func world_stamp() -> PackedInt64Array:
+	var drawn := PackedStringArray()
+	for room: String in rects.realised:
+		if rects.realised[room] == WORLD:
+			drawn.append("%s@%s" % [room, cell_of(room)])
+	drawn.sort()
+	return PackedInt64Array([get_instance_id(), places.version, surface_version, elevation_version, "|".join(drawn).hash()])
+
 ## Takes every room of a miniature out of the frame it was drawn in and back to where its miniature's own
 ## layout has it, as place_spaces() left it (realise() does it again).
 func unrealise() -> void:

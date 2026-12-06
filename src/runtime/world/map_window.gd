@@ -236,24 +236,29 @@ func _init() -> void:
 	add_child(surround)
 	for hook: WindowHook in [exit_lines, maze_mist, waterfalls, place_cover, place_particles, place_envelope, map_filler, chimney_shaft]:
 		hook.attach(self)
-	# The surround keeps what it gathered for the frames the cache keeps, and no longer for one it let go.
 	cache.released.connect(surround.forget)
-	# A frame let go of may have held rooms built ahead: the plan is made again.
 	cache.released.connect(reach_preload.on_cache_released)
 	tooltip.name = "PropTooltip"
 	add_child(tooltip)
-	add_child(exit_lines) # Exit lines hook.
-	add_child(maze_mist) # Maze mist hook.
-	add_child(waterfalls) # Waterfalls hook.
-	add_child(place_cover); add_child(place_particles) # Place cover hook (Y.12).
-	add_child(place_envelope) # The vast places' envelopes (FEAT.29).
-	add_child(map_filler); var sides := SideDraw.new(); sides.async = true; sides.attach(self); add_child(sides) # Forest band hook (2.13); the bake's side pieces (P1.6).
-	edges.name = "Edges"; add_child(edges) # One barrier per edge (FEAT.91 package 11).
-	for layer: String in ["cover", "grass"]: var cover: WindowHook = preload("res://src/runtime/world/cover_clutter.gd").new(); cover.set("layer", layer); cover.attach(self); add_child(cover) # The land cover's near pieces (FEAT.290: crops, plants, tufts) and the near grass (FEAT.298).
-	add_child(chimney_shaft) # Durin's Chimney hook (MAPEDIT.22). The Endless Stair is its rooms' own (SpiralStair, MAPEDIT.17).
-	# Where the nodes' _process begins and ends in a frame, for the long-frame log's phases (FrameBudget, FrameMarks).
-	for mark: FrameMarks in FrameMarks.pair(budget):
+	add_child(exit_lines)
+	add_child(maze_mist)
+	add_child(waterfalls)
+	add_child(place_cover); add_child(place_particles)
+	add_child(place_envelope)
+	add_child(map_filler); var sides := SideDraw.new(); sides.async = true; sides.attach(self); add_child(sides)
+	edges.name = "Edges"; add_child(edges)
+	for layer: String in ["cover", "grass"]: var cover: WindowHook = preload("res://src/runtime/world/cover_clutter.gd").new(); cover.set("layer", layer); cover.attach(self); add_child(cover)
+	add_child(chimney_shaft)
+	_marks = FrameMarks.pair(budget)
+	for mark: FrameMarks in _marks:
 		add_child(mark)
+
+var _marks: Array[FrameMarks] = []
+
+func take_budget(handed: FrameBudget) -> void:
+	budget = handed
+	for mark: FrameMarks in _marks:
+		mark.budget = handed
 
 ## Hands each subsystem the others it works with, once: they do not reach each other through the window (ARCH.14).
 func link_subsystems() -> void:
@@ -2382,22 +2387,27 @@ func carries_roof(larger: String, smaller: String) -> bool:
 			return false
 	return true
 
-## Whether room `id` is under a standing hobbit-house model (MapRoof.build_turf_model()): its building's lid has one and
-## the body is not in the building, so its walls are not drawn round the model.
-func turf_walled(id: String) -> bool:
+func lid_of(id: String) -> MapRoof:
 	var key: String = buildings.key_of(id)
 	if not key.is_empty() and roofing.roofs.has(key):
 		var lid: MapRoof = roofing.roofs[key]
-		return is_instance_valid(lid) and lid.has_meta("turf_model") and (lid.house_inside or not lid.holds(current))
-	# A miniature's lids are its root's (LocalSpaceRoot): Maggot's Farm's hobbit house.
+		return lid if is_instance_valid(lid) else null
 	var root: LocalSpaceRoot = local_spaces.space_roots.get(catalogue.layout.space_of(id)) as LocalSpaceRoot if catalogue != null else null
 	if root == null or not is_instance_valid(root):
-		return false
+		return null
 	for lid_key: Variant in root.roofs:
 		var lid: MapRoof = root.roofs[lid_key]
 		if is_instance_valid(lid) and id in lid.rooms:
-			return lid.has_meta("turf_model") and (lid.house_inside or not lid.holds(current))
-	return false
+			return lid
+	return null
+
+func turf_walled(id: String) -> bool:
+	var lid: MapRoof = lid_of(id)
+	return lid != null and lid.has_meta("turf_model") and (lid.keeps_inside or not lid.holds(current))
+
+func inside_room() -> String:
+	var lid: MapRoof = lid_of(current)
+	return "" if lid != null and lid.has_meta("turf_model") and lid.keeps_inside else current
 
 ## What the rooms' edge rule reads of this window (EdgeLayer.owns_side()).
 func edge_context() -> EdgeContext:
