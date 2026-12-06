@@ -119,21 +119,13 @@ def built_parts(f, place, storey):
 
 SPLIT_ROOMS = 100       # a frame with at least this many rooms in the edge table is baked a storey and a hidden way at a time
 PLAN_ROOMS = 25         # a split frame's storey plans its formations this many rooms a task
-WORKER_GB = 1.0         # memory a worker may take at most (PERF.48: the whole step with 12 workers peaked at 3.0 GB PSS with its parent)
+POOL_STEP = "cave_shell"
 
 
 def workers(jobs=None):
-    """The pool's processes: `jobs`, else BAKE_JOBS of machine.conf (ctx.machine_jobs()), lowered so that what is free now (MemAvailable)
-    keeps room for one capture Godot (GODOT_SLOT_GB of machine.conf, 8 GB by default) beside WORKER_GB a worker. At least 1."""
-    from bake import ctx, paths
-    want = jobs if jobs else ctx.machine_jobs()
-    try:
-        with open("/proc/meminfo") as handle:
-            free = next(int(line.split()[1]) for line in handle if line.startswith("MemAvailable:")) / 1048576.0
-    except (OSError, StopIteration):
-        return max(1, want)
-    keep = float(paths.machine("GODOT_SLOT_GB", "") or 8)
-    return max(1, min(want, int((free - keep) / WORKER_GB)))
+    """The pool's processes: `jobs`, else BAKE_JOBS of machine.conf, as the bake's one memory rule allows (piece_runner.workers_for())."""
+    from bake import piece_runner
+    return piece_runner.workers_for(POOL_STEP, want=jobs)
 
 
 def placed(place_bytes, spots):
@@ -253,7 +245,8 @@ def _call(task):
     fn, args = task
     started = time.perf_counter()
     result, files = call_cache.recorded(lambda: fn(*args))
-    return result, time.perf_counter() - started, files
+    from bake import piece_runner
+    return result, time.perf_counter() - started, files, piece_runner.private_mb()
 
 
 # The task store (bake-speed 2026-12-03, bake/call_cache.py TaskStore): a storey's tasks are pure functions of their arguments (the frame as loaded,
@@ -351,11 +344,13 @@ class Bake:
                 # process made them all), so the tasks it opens pickled to other argument bytes, and other store keys, than in a pool or
                 # read back from the store: a bake whose pool was lowered to one process by free memory kept its storeys under keys no
                 # later bake asked for (the landing gate of 2026-12-04: 9 read back, 2 baked again)
-                self.done(key, *pickle.loads(pickle.dumps(_call(task), protocol=pickle.HIGHEST_PROTOCOL)))
+                self.done(key, *pickle.loads(pickle.dumps(_call(task)[:3], protocol=pickle.HIGHEST_PROTOCOL)))
             return
         import multiprocessing as mp
+        from bake import piece_runner
         results = queue.Queue()
         running = 0
+        peak = 0
         with mp.get_context("fork").Pool(jobs) as pool:
             while self.waiting:
                 while self.ready and running < jobs:
@@ -367,7 +362,9 @@ class Bake:
                 running -= 1
                 if error is not None:
                     raise RuntimeError("cave shell: task %s failed: %r" % (key, error)) from error
-                self.done(key, *got)
+                peak = max(peak, got[3])
+                self.done(key, *got[:3])
+        piece_runner.note_peak(POOL_STEP, peak)
 
     def frame(self, frame):
         """(prep, {storey: (storey_task, [secret_task in place.secrets' order])}) of a frame, however it was baked."""

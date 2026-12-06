@@ -91,13 +91,25 @@ class Runner(unittest.TestCase):
         self.assertTrue(all(p != pid for p in got.values()))
 
     def test_workers_for_budget(self):
-        with mock.patch.dict(os.environ, {piece_runner.ENV: ""}), mock.patch.object(piece_runner, "jobs", return_value=12), \
-                mock.patch.object(piece_runner, "_mem_available_mb", return_value=piece_runner.RESERVE_MB + 2000):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {piece_runner.ENV: ""}), \
+                mock.patch.object(piece_runner, "jobs", return_value=12), \
+                mock.patch.object(piece_runner, "record_path", return_value=os.path.join(folder, "peaks.json")), \
+                mock.patch.object(piece_runner, "reserve_mb", return_value=3000), \
+                mock.patch.object(piece_runner, "_mem_available_mb", return_value=3000 + 2400):
             self.assertEqual(piece_runner.workers_for("x"), 2)
-            self.assertEqual(piece_runner.workers_for("people"), 10)
+            piece_runner.note_peak("people", 200)
+            self.assertEqual(piece_runner.workers_for("people"), 7)
             self.assertEqual(piece_runner.workers_for("people", 3), 3)
+            self.assertEqual(piece_runner.workers_for("people", want=4), 4)
+            piece_runner.note_peak("people", 1200)
+            self.assertEqual(piece_runner.workers_for("people"), 1)
         with mock.patch.dict(os.environ, {piece_runner.ENV: "12"}):
             self.assertEqual(piece_runner.workers_for("x"), 12)
+
+    def test_a_pool_is_held_to_the_memory_rule(self):
+        with mock.patch.object(piece_runner, "workers_for", return_value=1) as rule:
+            self.assertEqual(piece_runner.map_ordered(lambda k: k * 2, list(range(20)), 8, "memory_rule_case"), [k * 2 for k in range(20)])
+        rule.assert_called()
 
     def test_parts_cover_the_calls(self):
         got = piece_runner.parts("people", set(range(50)), lambda part: {k: -k for k in part})

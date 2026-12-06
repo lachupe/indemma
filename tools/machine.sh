@@ -37,7 +37,9 @@
 #                 bake/baseline.sh pins 8 (MUME_BAKE_WORKERS) for determinism and keeps it.
 #   BAKE_JOBS     processes of the bake's one-core passes run side by side (FEAT.107: the planes stage's tiles, each
 #                 forked when the tiles before it that it reaches are written; the bytes are the same for any count).
-#                 Default: all cores; a machine that runs hot sets fewer in its file (thermal).
+#                 Default: all cores; a machine that runs hot sets fewer in its file (thermal). Every bake pool takes at most
+#                 what memory allows beside it (bake/piece_runner.py workers_for(): MemAvailable less PLAYER_RESERVE_GB, over
+#                 each step's measured worker peak in <git common dir>/bake-pools/peaks.json), whatever this says (PERF.2).
 #   GODOT_BIN     the Godot 4.7.2 executable (run.sh, tools/headless_gpu_run.sh). Default ~/.local/share/godot-4.7.2/...
 #   BLENDER_BIN   the Blender executable (the tools/blender scripts, skill indemma-blender). Default ~/opt/blender/blender.
 #   DEV_MODE      1: the game starts in developer mode (the Developer menu and the map editor's commands, FEAT.77), on

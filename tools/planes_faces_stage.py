@@ -70,11 +70,13 @@ def whole_block(inputs):
     return int(min(xs)) - 1, int(max(xs)) + 1, int(min(ys)) - 1, int(max(ys)) + 1
 
 
+TILES_STEP = "planes_tiles"
+
+
 def bake_jobs():
-    """BAKE_JOBS of machine.conf (tools/machine.sh): the processes the tiles may use at once; default all cores."""
-    from bake import paths as store_paths
-    value = store_paths.machine("BAKE_JOBS", "")
-    return max(1, int(value)) if value.isdigit() else (os.cpu_count() or 1)
+    """The processes the tiles may use at once: BAKE_JOBS of machine.conf, as the bake's one memory rule allows (piece_runner.workers_for())."""
+    from bake import piece_runner
+    return piece_runner.workers_for(TILES_STEP)
 
 
 def tiles_side_by_side(tiles, jobs, solve, commit, reach):
@@ -102,7 +104,8 @@ def tiles_side_by_side(tiles, jobs, solve, commit, reach):
         outcome = solve(k)
         if outcome[0] == "solved":
             outcome = outcome[:3] + (None,)          # the world the parent commits on is its own
-        outcome += (time.time() - began,)
+        from bake import piece_runner
+        outcome += (time.time() - began, piece_runner.private_mb())
         try:
             conn.send(outcome)
         except Exception as e:                      # a result that cannot be sent: the parent stops the stage
@@ -110,7 +113,7 @@ def tiles_side_by_side(tiles, jobs, solve, commit, reach):
         conn.close()
 
     committed, started, done, running = set(), set(), {}, {}
-    clock = {"solve": 0.0, "commit": 0.0, "wait": 0.0, "most": 0}
+    clock = {"solve": 0.0, "commit": 0.0, "wait": 0.0, "most": 0, "peak_mb": 0}
     try:
         while len(committed) < len(tiles):
             for k in range(len(tiles)):
@@ -146,8 +149,9 @@ def tiles_side_by_side(tiles, jobs, solve, commit, reach):
                 process.join()
                 if outcome[0] == "lost":
                     raise RuntimeError(outcome[1])
-                clock["solve"] += outcome[-1]
-                done[k] = (outcome[:-1], t, outcome[-1])
+                clock["solve"] += outcome[-2]
+                clock["peak_mb"] = max(clock["peak_mb"], outcome[-1])
+                done[k] = (outcome[:-2], t, outcome[-2])
     finally:
         for receive, (_k, process, _t) in running.items():
             process.kill()
@@ -561,6 +565,8 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         ended = False
         try:
             clock = tiles_side_by_side(tiles, jobs, solve, commit, pf.MARGIN + pf.SUB_EXTRA + 4)
+            from bake import piece_runner
+            piece_runner.note_peak(TILES_STEP, clock["peak_mb"])
             ended = True
         finally:
             ahead.close(ended)

@@ -19,9 +19,12 @@ computed before it (a cache filled by an earlier key is fine when it holds the s
 (model sizes read, prop depths) goes back with its value and is merged by the parent in key order, never left in the worker.
 
 N (workers_for()): BAKE_PIECE_WORKERS in the environment (the proofs: N=1, 4, 12), else BAKE_JOBS of machine.conf (all cores by default),
-capped by memory: (MemAvailable - RESERVE_MB) / the step's worker peak (STEP_MB, measured: R2-P.md; a worker's private memory, the pages
-it wrote, since the inherited state is shared). N=1, a daemon process (a pool's worker cannot fork a pool of its own) or fewer keys than
-MIN_KEYS run in the parent, one key after another: the same values.
+capped by memory: (MemAvailable - PLAYER_RESERVE_GB) / the step's worker charge. The charge is the step's own measured worker peak (a
+worker's private memory, the pages it wrote, since the inherited state is shared), kept per step in <git common dir>/bake-pools/peaks.json
+by tools/lib/slot_charge.py's rule (the largest of the last runs, with its margin), as godot_slot.sh charges a Godot; DEFAULT_MB for a
+step never measured on this machine (PERF.2). Every pool of the bake is sized here: imap(), start() and the callers that fork their own
+processes (the planes tiles, the cave shell) ask workers_for(). N=1, a daemon process (a pool's worker cannot fork a pool of its own) or
+fewer keys than MIN_KEYS run in the parent, one key after another: the same values.
 """
 from __future__ import annotations
 
@@ -29,18 +32,10 @@ import multiprocessing as mp
 import os
 import time
 
-STEP_MB = {
-    "side_first": 400,
-    "side_laid": 400,
-    "frame_land": 300,
-    "frame_storeys": 600,
-    "people": 200,
-    "pmap": 1000,
-}
-DEFAULT_MB = 1000
-RESERVE_MB = 3000
+DEFAULT_MB = 1200
 MIN_KEYS = 8
 ENV = "BAKE_PIECE_WORKERS"
+RECORD = os.path.join("bake-pools", "peaks.json")
 
 RUNS = []
 
@@ -65,20 +60,66 @@ def jobs():
     return ctx.machine_jobs()
 
 
-def workers_for(step, count=None):
-    """N for `step` with `count` keys: jobs(), capped by the memory budget and by the keys (at least 1)."""
-    n = jobs()
+def _slot_charge():
+    import importlib.util
+    from bake import paths
+    spec = importlib.util.spec_from_file_location("slot_charge", os.path.join(paths.ROOT, "tools", "lib", "slot_charge.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def record_path():
+    """<git common dir>/bake-pools/peaks.json, '' outside git."""
+    from bake import paths
+    common = paths.common_dir()
+    return os.path.join(common, RECORD) if common else ""
+
+
+def reserve_mb():
+    """PLAYER_RESERVE_GB of machine.conf in MB: the memory a pool leaves free, as godot_slot.sh leaves it for the player."""
+    from bake import paths
+    value = paths.machine("PLAYER_RESERVE_GB", "") or "8"
+    try:
+        return int(float(value) * 1024)
+    except ValueError:
+        return 8 * 1024
+
+
+def worker_mb(step):
+    """What one worker of `step` is charged, MB: its measured peak with the margin, else DEFAULT_MB."""
+    record = record_path()
+    if not record:
+        return DEFAULT_MB
+    charge = _slot_charge()
+    return int(charge.charge(charge.load(record), step, DEFAULT_MB / 1024.0) * 1024)
+
+
+def note_peak(step, peak_mb):
+    """Keeps a pool's measured worker peak for `step` (the parent, after the pool)."""
+    record = record_path()
+    if not record or peak_mb <= 0:
+        return
+    os.makedirs(os.path.dirname(record), exist_ok=True)
+    charge = _slot_charge()
+    charge.update(record, lambda peaks: charge.kept_after(peaks, step, int(peak_mb)))
+
+
+def workers_for(step, count=None, want=None):
+    """N for `step` with `count` keys: `want` (else jobs()), capped by the memory budget and by the keys (at least 1)."""
+    n = want if want else jobs()
     if os.environ.get(ENV, "").isdigit():
+        n = int(os.environ[ENV])
         return max(1, min(n, count if count is not None else n))
     free = _mem_available_mb()
     if free is not None:
-        n = min(n, max(1, (free - RESERVE_MB) // STEP_MB.get(step, DEFAULT_MB)))
+        n = min(n, max(1, (free - reserve_mb()) // worker_mb(step)))
     if count is not None:
         n = min(n, count)
     return max(1, n)
 
 
-def _private_mb():
+def private_mb():
     try:
         with open("/proc/self/smaps_rollup") as f:
             kb = sum(int(line.split()[1]) for line in f if line.startswith(("Private_Clean:", "Private_Dirty:")))
@@ -92,7 +133,7 @@ _JOB = None
 
 def _run_chunk(index):
     fn, chunks = _JOB
-    return [fn(k) for k in chunks[index]], _private_mb()
+    return [fn(k) for k in chunks[index]], private_mb()
 
 
 def chunks_of(items, n):
@@ -120,6 +161,7 @@ def imap(fn, items, workers, step="pmap", chunk=None, isolate=False, min_items=M
             yield fn(item)
         RUNS.append((step, len(items), 1, time.time() - t0, 0))
         return
+    workers = min(workers, workers_for(step, len(items), want=workers)) if workers > 1 else 1
     chunks = [items[k:k + chunk] for k in range(0, len(items), chunk)] if chunk else chunks_of(items, workers)
     saved, _JOB = _JOB, (fn, chunks)
     peak = 0
@@ -130,6 +172,7 @@ def imap(fn, items, workers, step="pmap", chunk=None, isolate=False, min_items=M
                 yield from part
     finally:
         _JOB = saved
+    note_peak(step, peak)
     RUNS.append((step, len(items), workers, time.time() - t0, peak))
 
 
@@ -175,6 +218,8 @@ class Pending:
             self.values = [fn(k) for k in self.keys]
             self.workers = 1
             return
+        workers = min(workers, workers_for(step, len(self.keys), want=workers)) if workers > 1 else 1
+        self.workers = workers
         chunks = chunks_of(self.keys, workers)
         saved, _JOB = _JOB, (fn, chunks)
         try:
@@ -194,6 +239,7 @@ class Pending:
                 self.pool.join()
             self.values = [v for part, _ in parts for v in part]
             peak = max((mb for _, mb in parts), default=0)
+            note_peak(self.step, peak)
         RUNS.append((self.step, len(self.keys), self.workers, time.time() - self.t0, peak))
         return dict(zip(self.keys, self.values))
 
