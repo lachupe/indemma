@@ -59,7 +59,7 @@ static func _static_init() -> void:
 	var numbers: Dictionary = table["numbers"]
 	KINDS.assign(table["kinds"])
 	CLIMBED.assign(table["climbed"])
-	WATER_TERRAINS.assign(table["water_terrains"])
+	WATER_TERRAINS = Vocab.terrain("water_and_under")
 	BUILT_SPACES.assign(table["built_spaces"])
 	TITLES = table["titles"]
 	TRAIL = table["trail"]

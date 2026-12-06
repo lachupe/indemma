@@ -12,7 +12,8 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
-from bake import manifest  # noqa: E402
+from bake import manifest, transform_rooms  # noqa: E402
+from bake.room_facts import ways as room_ways  # noqa: E402
 from bake.ways import shape  # noqa: E402
 
 READER = "src/shared/map/way_shape.gd"
@@ -28,6 +29,9 @@ def inside(inner, outer):
 class Table(unittest.TestCase):
     def setUp(self):
         self.table = shape.read()
+
+    def test_the_rooms_step_reads_the_same_table(self):
+        self.assertEqual(room_ways.shapes(), self.table)
 
     def test_every_row_is_of_a_known_kind(self):
         kinds = set(self.table["kinds"])
@@ -103,6 +107,16 @@ class Keys(unittest.TestCase):
             after = {step: manifest.key(manifest.godot_sums(scripts, project=project)) for step, scripts in readers.items()}
         for step in readers:
             self.assertNotEqual(before[step], after[step], step)
+
+    def test_an_edit_of_the_table_moves_the_key_of_the_rooms_step(self):
+        with tempfile.TemporaryDirectory() as project:
+            for rel in transform_rooms.DATA:
+                os.makedirs(os.path.dirname(os.path.join(project, rel)), exist_ok=True)
+                shutil.copy(os.path.join(ROOT, rel), os.path.join(project, rel))
+            before = transform_rooms.code(project)
+            with open(os.path.join(project, shape.TABLE), "a", encoding="utf-8") as handle:
+                handle.write("\n")
+            self.assertNotEqual(before, transform_rooms.code(project))
 
     def test_a_python_step_that_reads_the_table_names_it_as_an_input(self):
         for step, entries in manifest.CODE.items():

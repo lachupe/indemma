@@ -11,7 +11,6 @@
 		"ladder": [1.4, 1.3], "rope": [1.2, 1.4], "rope_ladder": [1.4, 1.2], "trapdoor": [1.6, 1.4], "climb": [2.2, 1.3],
 		"hole": [2.0, 2.0], "tree": [2.2, 2.2], "winding": [3.2, 3.2], "stairs": [1.8, 5.0], "slope": [2.4, 5.0], "water": [2.2, 2.2]
 	},
-	"water_terrains": ["WATER", "SHALLOW", "RAPIDS", "UNDERWATER"],
 	"built_spaces": ["house", "compact", "keep", "village", "quarter", "stack", "tower"],
 	"trail": {"classification": "trail", "style": "trail", "width": 1.6},
 	"numbers": {

@@ -1207,13 +1207,14 @@
   },
   {
    "id": "way.shape_table",
-   "sees": "how big each kind of way up or down is and where its opening, lid, stand, mouth and walk lie in it, with the ways' shared numbers (the deck's width, the opening's margin, the walls' depths, the exits' default places): one table of numbers the game's WayShape and the Python way rules both read; no script holds a number of it, and nothing reads WayShape's numbers while a script loads (a static initializer would read them before the table is in)",
+   "sees": "how big each kind of way up or down is and where its opening, lid, stand, mouth and walk lie in it, with the ways' shared numbers (the deck's width, the opening's margin, the walls' depths, the exits' default places): one table of numbers the game's WayShape, the Python way rules and the rooms step's reading of a way all read; no script holds a number of it, and nothing reads WayShape's numbers while a script loads (a static initializer would read them before the table is in)",
    "stage": "shared data",
    "owner": "data/props/way_shapes.json",
    "record": "",
    "readers": [
     "src/shared/map/way_shape.gd:_static_init",
-    "bake/ways/shape.py:read"
+    "bake/ways/shape.py:read",
+    "bake/room_facts/ways.py:shapes"
    ],
    "mirrors": [
     {
@@ -1242,6 +1243,12 @@
      "allow": [],
      "known": [],
      "removed_by": "WAYS-PYTHON S2a (a number of a shape is a row of the table, never a literal in its readers)"
+    },
+    {
+     "pattern": "^\\s*(const\\s+|static\\s+var\\s+)?(KINDS|CLIMBED|BUILT_SPACES)\\b[^=\\n]*=\\s*[\\[(]\\s*\"(stairs|ladder|house)\"",
+     "allow": [],
+     "known": [],
+     "removed_by": "WAYS-PYTHON S2a (the kinds of way and the built spaces are rows of the table, never a list in a script)"
     },
     {
      "pattern": "^\\s*static\\s+var\\b[^=\\n]*=.*\\bWayShape\\.[A-Z]",

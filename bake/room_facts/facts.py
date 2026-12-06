@@ -49,7 +49,6 @@ def exit_of(w, rid, direction, entry):
 
 
 INDOOR_LOOKS = {"hobbit": "timber", "silvan": "timber", "trollish": "rough"}
-BUILT_SPACES = ("house", "compact", "keep", "village", "quarter", "stack", "tower")
 
 
 def room_kit(w, rid, patch, family):
@@ -74,7 +73,7 @@ def room_kit(w, rid, patch, family):
 def natural_ground(w, rid, terrain):
     if terrain in ("CITY", "INDOORS"):
         return False
-    return w.layout.family_of(w.layout.space_of(rid)) not in BUILT_SPACES
+    return w.layout.family_of(w.layout.space_of(rid)) not in ways.shapes()["built_spaces"]
 
 
 def colour(value):

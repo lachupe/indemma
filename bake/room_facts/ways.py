@@ -11,11 +11,10 @@ from bake.common import PROJECT
 from bake.room_facts import presentation as p, reads, words
 
 RULES = "data/props/ways.json"
-KINDS = ("stairs", "winding", "ladder", "rope", "rope_ladder", "trapdoor", "slope", "climb", "tree", "hole", "water", "ledge")
+SHAPES = "data/props/way_shapes.json"
 WATER_TERRAINS = tuple(vocab.terrain("water_and_under"))
 OWN_KIND = {"ledge": "slope"}
 NATURAL_LAND = ("FOREST", "HILLS", "MOUNTAINS", "FIELD", "BRUSH", "SHALLOW")
-BUILT_SPACES = ("house", "compact", "keep", "village", "quarter", "stack", "tower")
 DIRECTION_REACH = 48
 DIRECTION = re.compile(r"(?<![a-z-])(north|south|east|west)(?:ern|wards?)?(?![a-z-])", re.ASCII)
 BREAKS = (", ", "; ", " while ", " whereas ", " but ")
@@ -30,6 +29,12 @@ def rules(project=PROJECT):
             "up": words.compile_pattern(str(doc.get("up", r"\bup\b"))), "down": words.compile_pattern(str(doc.get("down", r"\bdown\b"))),
             "doors": [{"kind": str(row["kind"]), "name": words.compile_pattern(str(row["name"]))} for row in doc.get("doors", [])],
             "materials": {m: words.compile_pattern(str(v)) for m, v in doc.get("materials", {}).items()}}
+
+
+@functools.lru_cache(maxsize=None)
+def shapes(project=PROJECT):
+    with open(os.path.join(project, SHAPES), encoding="utf-8") as handle:
+        return json.load(handle)
 
 
 def directions_in(text):
@@ -221,7 +226,7 @@ def derive(w, rid, direction):
                 break
         result["origin"] = "terrain"
         result["evidence"] = "the words say nothing; the default for %s" % " and ".join(terrains)
-    result["kind"] = kind if kind in KINDS else "stairs"
+    result["kind"] = kind if kind in shapes()["kinds"] else "stairs"
     result["material"] = material_for(result["kind"], "", terrains)
     return result
 
@@ -232,13 +237,13 @@ def derived_way(w, rid, direction):
 
 def hand_kind(w, rid, direction):
     own = str((w.resolve(rid).get("ways") or {}).get(direction, ""))
-    if own in KINDS:
+    if own in shapes()["kinds"]:
         return own
     other = p.far_end(w, rid, direction)
     if not other:
         return ""
     theirs = str((w.resolve(other).get("ways") or {}).get(p.OPPOSITE[direction], ""))
-    return theirs if theirs in KINDS else ""
+    return theirs if theirs in shapes()["kinds"] else ""
 
 
 def worked(w, rid, direction):
@@ -253,7 +258,7 @@ def worked(w, rid, direction):
         t = w.catalogue.field(room, "terrain")
         if t in ("CITY", "INDOORS", "ROAD"):
             return True
-        if w.layout.family_of(w.layout.space_of(room)) in BUILT_SPACES:
+        if w.layout.family_of(w.layout.space_of(room)) in shapes()["built_spaces"]:
             return True
         said = words.joined(w.catalogue, room)
         if words.rx("room_ways.WORKED_WORDS").search(said):
