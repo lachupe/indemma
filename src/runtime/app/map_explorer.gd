@@ -286,11 +286,7 @@ func _enter_tree() -> void:
 		_error_ring_added = true
 
 func _ready() -> void:
-	# The game's one writer of files in play (IoQueue, TODO P.18), first, so that nothing below writes on the main
-	# thread. Its quiet moments, when the databases may save sooner: resting, sleeping or not connected. Only for the
-	# game itself (the main scene): a test that builds this node keeps writing at once, and reads what it wrote.
 	if get_tree().current_scene == self:
-		# The user folder under the project's old name moved over, once, before anything reads it (FEAT.441).
 		var migrated: String = UserDataMigration.at_start(GraphicsSettings.SECTION)
 		if not migrated.is_empty():
 			print(migrated)
@@ -300,8 +296,6 @@ func _ready() -> void:
 	render_scale.watch(get_tree(), func() -> bool: return not contexts.map.starting())
 	render_scale.share()
 	render_scale.set_dynamic(RenderScale.dynamic_for_run(OS.get_cmdline_user_args()))
-	# The typed contexts the features and the controllers read instead of this node's members by name, filled
-	# first: every member they hold exists from its initializer, and tests swap `link` before now.
 	var session: Contexts.SessionContext = contexts.session
 	session.link = link
 	session.room_objects = room_objects
@@ -310,12 +304,10 @@ func _ready() -> void:
 	session.group = group
 	session.collector = collector
 	session.vitals = vitals
-	# The sun's warning signs are a troll's (DiscoveryController.follow_race()).
 	vitals.status_changed.connect(discovery.follow_race)
 	session.char_sheet = char_sheet
 	session.char_modes = char_modes
 	session.skills = session_controller.skills
-	# The session readers in one registry, made with the explorer (ARCH.5): the forget and the clock go through it.
 	session.readers = readers
 	session.quiet = session_controller.quiet
 	session.mob_db = mob_db
@@ -344,7 +336,6 @@ func _ready() -> void:
 	body._player_spot = walker.player_spot
 	var ui: Contexts.UiContext = contexts.ui
 	ui.hud = hud
-	# The normal view's exit lines take the palette's map_exit_line, as the minimap's do (FEAT.501): now and at each change.
 	var paint_exit_lines := func() -> void: window.exit_lines.set_colour(UiTheme.live(ExitLinesScript.COLOUR_TOKEN))
 	hud.palette.changed.connect(paint_exit_lines)
 	paint_exit_lines.call()
@@ -392,16 +383,13 @@ func _ready() -> void:
 	contexts.map._window = func() -> MapWindow: return window
 	contexts.map.host_current = func() -> String: return body_view.current
 	contexts.map.host_loading = func() -> bool: return loading
-	# Not settled yet also before the run has begun: a start that restarts into another renderer
-	# (RendererChoice.check_at_start()) quits before its load, and nothing may ask in that process (FIX.730).
 	contexts.map.host_starting = func() -> bool: return loading or not startup.is_settled()
 	contexts.map.host_world_ready = func() -> bool:
-		# No run in progress: none begun (nothing to wait for), or settled, a failed load included.
-		# ADR 0242 item 9: the warm-up holds Play only while it compiles (ShaderWarmup.holds_play()); a warm start's pass runs on.
 		return not loading and not startup_watch.warmup.holds_play() and not startup.running_besides(StartupMonitor.GRAPHICS)
 	contexts.map.host_start_progress = func() -> float: return StartupMonitor.progress_of(startup.snapshot())
 	contexts.map.terrain = world_terrain
 	contexts.ui.combat = combat
+	contexts.ui.sound = SoundEngine.new(SoundSettings.new(GraphicsSettings.CFG, persist_settings))
 	contexts.ui.host_flash = flash
 	contexts.ui.host_update_room_details = update_room_details
 	_fill_editor_context(contexts.editor)
@@ -410,8 +398,6 @@ func _ready() -> void:
 	add_child(rig)
 	add_child(fps)
 	if get_tree().current_scene == self:
-		# The player's window only: no drawing while it is not seen, the link at its rate (FIX.898). Tools, probes and
-		# tests that build an explorer of their own (off-screen captures, perf probes) keep drawing every frame.
 		add_child(UnseenWindow.new())
 	add_child(horizon_view) # horizon
 	add_child(world_terrain)
@@ -422,10 +408,7 @@ func _ready() -> void:
 	rig.rock = camera_controller.rock_between
 	rig.room_context_requested.connect(room_menu.show_room_context)
 	add_child(actor)
-	# Nothing floats over the player's own head: the camera already says which figure it is.
 	actor.configure(Color(0.24, 0.8, 0.82), "")
-	# The trial's lantern in the character's hand (FEAT.373) until MUME lists the equipment: from then on the light it
-	# really carries, or none (CarriedLight, RoomOccupantsBodies.set_player_equipment()).
 	if GraphicsSettings.trial_lantern():
 		actor.set_carried_light(CarriedLight.TRIAL)
 	actor.visible = false
@@ -436,12 +419,9 @@ func _ready() -> void:
 	add_child(occupants)
 	occupants.visible = false
 	occupants.database = mob_db
-	# FEAT.125: a description learnt takes the creature's mark off its nameplate and its row.
 	mob_db.changed.connect(func(_key: String) -> void:
 		occupants.mark_all()
 		refresh_present())
-	# In play a model new to the room is made ready over some frames, and a spare of each kind built ahead
-	# (RigPool); a bare RoomOccupants, as the tests make it, builds every body in the call.
 	occupants.rigs.spread = true
 	occupants.zones.open(occupants, persist_settings, func() -> String: return body_view.body_room, func() -> MapCatalogue: return catalogue, func() -> MapWindow: return window) # each zone's models, recorded from play and made ready ahead (ZonePreload)
 	add_child(objects_view)
@@ -455,8 +435,6 @@ func _ready() -> void:
 			auto_connect = true
 		elif argument.begins_with("--mobs="):
 			mobs_path = argument.trim_prefix("--mobs=")
-	# The link's transport (LinkChoice, ADR 0170): one start-log line says which and why. A test's link keeps its own.
-	# The user settings (Settings), read once here; a game that keeps no state of its own reads them only to start from.
 	settings.persist = persist_settings
 	var kept: Dictionary = settings.load_user() if persist_settings or auto_load else {}
 	ExplorerRoot.register_settings(self)
@@ -467,31 +445,22 @@ func _ready() -> void:
 	mob_db.persist = persist_settings
 	mob_db.load_file(mobs_path)
 	add_child(mob_db)
-	# What was sent from the command line is kept between runs, tab by tab, by a run that keeps
-	# state of its own; a test run keeps it for the run only.
 	if persist_settings:
 		console.load_history(ConsolePanel.HISTORY_FILE)
 	setup_lighting()
 	setup_ui()
 	session_controller.setup_link()
-	# Last, so that it is offered a click on the world before the camera rig and this node are.
 	editor.bind_contexts(contexts)
-	# Kept against a crash only when this explorer may keep state of its own, which a test run
-	# does not: it must never overwrite, or be offered, what a real session left behind.
 	editor.recovery_path = OverlayEditor.RECOVERY if persist_settings else ""
 	add_child(editor)
-	# The features, built in one place and one order (src/runtime/app/explorer_root.gd).
 	ExplorerRoot.add_features(self)
-	# Closing the window asks first when the overlay has changes that are not saved.
 	get_tree().auto_accept_quit = false
 	if "--input-debug" in OS.get_cmdline_user_args():
 		get_viewport().gui_focus_changed.connect(func(node: Control) -> void:
 			print("[focus] -> ", node.get_class(), " ", node.name))
 		input_debug = true
 	if auto_load:
-		# Every section takes its settings back, in the order registered (ExplorerRoot.register_settings()).
 		settings.restore(Settings.USER, kept)
-		# A release ships its map inside the world pack (FEAT.418); it is the map unless another one is remembered and there.
 		if not FileAccess.file_exists(map_path):
 			map_path = SHIPPED_MAP if FileAccess.file_exists(SHIPPED_MAP) else OS.get_environment("HOME") + "/data/arda.xml"
 		for argument: String in OS.get_cmdline_user_args():
@@ -500,7 +469,6 @@ func _ready() -> void:
 			elif argument == "--theory-mobs": set_theory_mobs(true)
 			elif argument.begins_with("--overlay="): overlay_path = argument.trim_prefix("--overlay=")
 			elif argument.begins_with("--room="): initial_reference = argument.trim_prefix("--room=")
-		# How many rooms this machine keeps built beyond need (the frame cache, the reach preload): said once, for the log.
 		print(MemoryBudget.words(MemoryBudget.read()))
 		if RendererChoice.check_at_start(self, kept): # Game > Renderer: starting again on another renderer, no load
 			pass
@@ -508,10 +476,7 @@ func _ready() -> void:
 			startup_watch.begin_load(map_path, overlay_path)
 		else:
 			contexts.ui.tell("Map not found. Type #loadmap to choose a file.")
-	# Who is playing: asked for while the map goes on loading. See start_profiles().
 	profiles_controller.start_profiles()
-	# Only once what was saved has been taken back, so that taking it back is not saved again; and
-	# outside the load above, so that the Sky menu's choice is kept however the explorer started.
 	lighting.settings_changed.connect(remember_settings)
 	hud.frame.show_vitals(vitals)
 	update_status()

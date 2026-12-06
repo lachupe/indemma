@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: ["FEAT.331"]
-owner: "unassigned"
+owner: "Coordinator"
 ---
 
 # PERF.3 — asynchronous model loading with cheap stand-ins: never wait for a file in a frame
@@ -35,6 +35,9 @@ file.
 the load test tour (PERF yardstick, PERF.1) before and after, on the ThinkPad and on arch; the numbers in this ticket; quick gate.
 
 ## Decisions and evidence
+
+Assigned 2026-12-06 to Coordinator, with a Fable advisory review before implementation and after. The user, 2026-12-06 (verbatim): "I want the following tickets to be tackled: perf 14, perf 11, perf 3, perf 10, perf 2, and in the end perf 50 / release train should take: perf 18 perf 24 / bake reshaping takes: perf 15, perf 38 and perf 37 / Do a fable advisory review before implementation and after"
+
 
 Frame 13648 of the cold run 2026-11-20: kit.load 5258 ms, of it 5171 ms hrtimer_nanosleep. Design call (how a stand-in swaps without a pop) for a Fable adviser if it stops the ticket.
 Filed from the performance draft of 2026-11-21 (the user's list, in the user's order, and the additions); to refine, with a

@@ -5153,6 +5153,27 @@
    "drawn_check": "tests/logo_screen_smoke.gd (laid out at a full screen and in the launcher's window: INDEMMA, the tengwar, the Quenya line and the bar each drawn, centred, in order, inside the logo's area, no MUME line; the launcher's status under it and its bar the logo's)",
    "ticket": "FEAT.441",
    "state": "settled"
+  },
+  {
+   "id": "sound.mix",
+   "sees": "how loud each kind of sound is heard and whether it is heard at all: the master volume and mute, music on or off and its volume, ambience on or off and its volume, effects and notifications; silent in an agent's or a test's game run",
+   "stage": "game runtime",
+   "owner": "src/runtime/audio/sound_mix.gd:levels",
+   "record": "user://renderer.cfg [indemma] sound_* (SoundSettings)",
+   "readers": [
+    "src/runtime/audio/sound_engine.gd",
+    "src/runtime/hud/sound_strip.gd",
+    "src/runtime/hud/sound_page.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/sound_mix_smoke.gd",
+    "tests/architecture_smoke.gd"
+   ],
+   "drawn_check": "tests/sound_mix_smoke.gd (with made settings, each bus's volume and mute on the AudioServer are SoundMix.levels()'; the strip and the Sound page show a change made by the other; a non-persisting host is silent)",
+   "ticket": "FEAT.528",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

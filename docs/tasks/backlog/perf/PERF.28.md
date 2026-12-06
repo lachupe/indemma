@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Blue Mountains"
 ---
 
 # PERF.28 — roofs and ceilings as models, parts of the kit
@@ -24,6 +24,9 @@ Roofs (map_roof.gd: the lid over a building) and ceilings (room_ceiling.gd) are 
 The load test tour (PERF.1) before and after, on the ThinkPad and on arch; quick gate.
 
 ## Decisions and evidence
+
+Assigned 2026-12-06 to Blue Mountains, a Fable review first. The user, 2026-12-06 (verbatim), on PERF.26, 27, 28, 29, 9, 30, 31, 32, 35, 6 and 7: "All this to blue mountains, do a fable review first"
+
 
 The user, 2026-11-21: "We for sure need this as models and parts of the kit." Part of PERF.9.
 
