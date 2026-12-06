@@ -3974,7 +3974,7 @@
     "tests/combat_smoke.gd",
     "tests/head_ties_smoke.gd"
    ],
-   "drawn_check": "tests/cast_stance_smoke.gd (every installed body the library animates, posed through the clips the cast rows resolve to: hip and chest yaw against the root within 5 degrees of the idle's own range in all four cast clips; every cast row's clip names its hand anchor)",
+   "drawn_check": "tests/cast_stance_smoke.gd (every installed body the library animates, posed through the clips the cast rows resolve to: hip and chest yaw against the root no more than 5 degrees further from the target than the idle's own turn in all four cast clips; every cast row's clip names its hand anchor)",
    "ticket": "FEAT.527",
    "state": "settled"
   },
