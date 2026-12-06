@@ -17,10 +17,10 @@ func rule_checks() -> void:
 		"a man of the shadow is black, a dwarf of the free side west")
 	check(CasterVoice.of_race("man", "") == plain, "a man of no side is plain")
 	check(CasterVoice.of_race("bird", "neutral") == plain and CasterVoice.of_race("", "") == plain, "an unknown gives plain")
-	check(CasterVoice.of_name("*Kråka the Orc*") == "orc", "a race word after the name: orc")
-	check(CasterVoice.of_name("*an Elf*") == "elven", "an enemy elf by race: elven")
-	check(CasterVoice.of_name("*a Black Númenórean*") == "black", "a Black Númenórean: black")
-	check(CasterVoice.of_name("a hidden mage").is_empty() and CasterVoice.of_name("").is_empty(), "no race word, no voice by name")
+	check(CasterVoice.new().of_name("*Kråka the Orc*") == "orc", "a race word after the name: orc")
+	check(CasterVoice.new().of_name("*an Elf*") == "elven", "an enemy elf by race: elven")
+	check(CasterVoice.new().of_name("*a Black Númenórean*") == "black", "a Black Númenórean: black")
+	check(CasterVoice.new().of_name("a hidden mage").is_empty() and CasterVoice.new().of_name("").is_empty(), "no race word, no voice by name")
 	check(CasterVoice.of_kind(CasterVoice.ENEMY, "free") == "black" and CasterVoice.of_kind(CasterVoice.ALLY, "free") == "west",
 		"an enemy of the free side is black, an ally west")
 	check(CasterVoice.of_kind(CasterVoice.ENEMY, "shadow") == "west" and CasterVoice.of_kind("neutral", "free") == plain,

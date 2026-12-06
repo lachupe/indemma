@@ -596,9 +596,8 @@ func mob_key(mob: Dictionary) -> String:
 	return ctx.session.mob_db.filed_under(key) if ctx != null and ctx.session.mob_db != null else key
 
 func character_standing() -> Dictionary:
-	var table: ProfileRaces = ctx.session.race_table()
 	var status: Dictionary = ctx.session.vitals.status if ctx.session.vitals != null else {}
-	return (table if table != null else ProfileRaces.shared()).standing(status, ctx.session.profile())
+	return ProfileRaces.standing(ctx.session.race_table(), status, ctx.session.profile())
 
 ## Stub: whether the character is welcome in the town of `room_id`, by `info`'s "You are welcome in
 ## <towns>" line. MMapper reads that line (CharLines' g_sheetInfoOnly) but does not publish it yet,

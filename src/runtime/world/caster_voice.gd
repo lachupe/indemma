@@ -11,6 +11,7 @@ var vitals: CharVitals = null
 var chars: RoomChars = null
 var occupants: RoomOccupants = null
 var profile: Callable = func() -> Dictionary: return {}
+var races: ProfileRaces = ProfileRaces.new()
 
 static func table() -> Dictionary:
 	return TypedRead.dict_of(TABLE.data)
@@ -40,7 +41,7 @@ static func of_kind(kind: String, own_side: String) -> String:
 			return of_side(TypedRead.text(TypedRead.dict(table(), "enemy_of"), own_side))
 	return fallback()
 
-static func race_word(name: String) -> String:
+func race_word(name: String) -> String:
 	var given: String = name.strip_edges()
 	while given.length() > 2 and given.begins_with("*") and given.ends_with("*"):
 		given = given.substr(1, given.length() - 2).strip_edges()
@@ -52,22 +53,21 @@ static func race_word(name: String) -> String:
 	for article: String in ["the ", "a ", "an "]:
 		if lower.begins_with(article):
 			words.append(given.substr(article.length()))
-	var races: ProfileRaces = ProfileRaces.shared()
 	for word: String in words:
 		var found: String = races.race_for_mume(word)
 		if not found.is_empty():
 			return found
 	return ""
 
-static func of_name(name: String) -> String:
+func of_name(name: String) -> String:
 	var race: String = race_word(name)
 	if race.is_empty():
 		return ""
-	return of_race(race, str(ProfileRaces.shared().race(race).get("side", "")))
+	return of_race(race, str(races.race(race).get("side", "")))
 
 func own_standing() -> Dictionary:
 	var status: Dictionary = vitals.status if vitals != null else {}
-	return ProfileRaces.shared().standing(status, TypedRead.dict_of(profile.call()) if profile.is_valid() else {})
+	return ProfileRaces.standing(races, status, TypedRead.dict_of(profile.call()) if profile.is_valid() else {})
 
 func own() -> String:
 	var standing: Dictionary = own_standing()
