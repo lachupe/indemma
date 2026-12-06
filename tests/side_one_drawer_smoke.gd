@@ -51,7 +51,7 @@ const SideNodes = preload("res://tools/lib/side_nodes.gd")
 ## Commander's Tent, a miniature's ground floor in an instance with floors over and under it (f).
 ## 255 and 606: land rooms with one-way floors (`open` sides, g). 761 (Dank Grove, a storey under the land) and 11350 (an Attic, a storey
 ## over it): the world's rooms off storey 0, whose kit walls SideDraw draws at their storey (FEAT.67 S4 B2: (a) and (b) there).
-const PLACES: Array[String] = ["2840", "117864", "110445", "1589", "34062", "18808", "255", "606", "761", "11350"]
+const PLACES: Array[String] = ["2840", "117864", "110445", "1589", "34062", "18808", "255", "606", "761", "11350", "99388"]
 const SHOWN: int = 8
 ## Node names the old opening builders gave what they stood on a side (FenceDoors' run and posts, a kit's arch, the stone wall's gate);
 ## the group of a natural bank or hedge run (RoomBorders.BARRIER). None stands on a side the bake draws (S2).
@@ -254,6 +254,8 @@ func run() -> void:
 	var by_old: Dictionary[String, int] = {}
 	var old_seen: Dictionary[String, bool] = {}
 	var kit_doors: int = 0
+	var shell_shown: Array[String] = []
+	var shell_count: int = 0
 	var off_arch: Array[String] = []
 	var local_bake: int = 0
 	var local_drawn: int = 0
@@ -302,6 +304,13 @@ func run() -> void:
 							stands.append("%d nodes" % own.size())
 						if not stands.is_empty():
 							old_decides.append("%s:%s (%s) %s" % [id, Grid.SIDES[side], map.rooms[id].get("name", ""), ", ".join(stands)])
+				if exits.has(Grid.SIDES[side]) and SidePieces.drawer_of(map, window.overlay, id, side) == "shell" \
+						and not ways_seen.has(id + ":" + str(side)):
+					ways_seen[id + ":" + str(side)] = true
+					shell_count += 1
+					var on_shell: PackedStringArray = drawers_of(window, view, id, side, present)
+					if not on_shell.is_empty() or not wall_nodes(view, side).is_empty():
+						shell_shown.append("%s:%s (%s) %s" % [id, Grid.SIDES[side], map.rooms[id].get("name", ""), "+".join(on_shell)])
 				if exits.has(Grid.SIDES[side]) and not ways_seen.has(id + ":" + str(side)) \
 						and SidePieces.drawer_of(map, window.overlay, id, side) == "bake":
 					ways_seen[id + ":" + str(side)] = true
@@ -337,7 +346,11 @@ func run() -> void:
 						open_built.append(label + " " + ", ".join(own_nodes.slice(0, 4).map(func(n: Node) -> String: return str(view.get_path_to(n)))))
 				if category == "bake" and not wall_nodes(view, side).is_empty():
 					old_on_bake.append(label)
-				if not category in ["bake", "city", "open", "sea_cliff"]:
+				if category == "shell":
+					shell_count += 1
+					if not shown.is_empty() or not wall_nodes(view, side).is_empty():
+						shell_shown.append(label)
+				if not category in ["shell", "bake", "city", "open", "sea_cliff"]:
 					not_small.append(label)
 				# A sea cliff's edge (FIX.617 item 5): the cliff room's SeaCliffs face is its one drawer; the room of water across shows nothing.
 				if category == "sea_cliff":
@@ -381,7 +394,10 @@ func run() -> void:
 		ways_old.size(), ways_old.slice(0, SHOWN)])
 	check(old_on_bake.is_empty(), "No node of the room's own builders stands on a side the bake draws, wherever the room is drawn (%d do): %s" % [
 		old_on_bake.size(), old_on_bake.slice(0, SHOWN)])
-	check(not_small.is_empty(), "Every closed side is owned by the bake, a city, an open floor or a sea cliff's face (%d are not): %s" % [
+	print("Sides the cave shell draws: %d, with a side piece or a room's own wall: %d" % [shell_count, shell_shown.size()])
+	check(shell_shown.is_empty(), "Where the cave shell draws a side, no side piece and no wall of the room's own stands (%d do): %s" % [
+		shell_shown.size(), shell_shown.slice(0, SHOWN)])
+	check(not_small.is_empty(), "Every closed side is owned by the cave shell, the bake, a city, an open floor or a sea cliff's face (%d are not): %s" % [
 		not_small.size(), not_small.slice(0, SHOWN)])
 	check(sea_cliff_wrong.is_empty(), "A sea cliff's edge is drawn by its cliff room's SeaCliffs face alone (%d are not): %s" % [
 		sea_cliff_wrong.size(), sea_cliff_wrong.slice(0, SHOWN)])

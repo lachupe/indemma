@@ -16,7 +16,7 @@ GRID = 1.0          # the ceiling's and cap's grid
 HEIGHT = {"passage": 3.5, "chamber": 4.3, "high": 5.6}
 UNDER_ROOM = 4.3    # the highest a ceiling stands under a room of the storey above
 HIGH = ("high ", "great ", "vast ", "huge ")
-MASSIF_GROW = 1.0
+MASSIF_GROW = fields.MASSIF_GROW
 CAP_OVER = 0.25
 UNSEEN_HEIGHT = 18.0   # a ceiling lost in darkness: walls fade into the dark sheet there
 LOW_ROWS = 7           # wall rows up to the rock's top
@@ -51,7 +51,7 @@ BUILT_CEILING = 4.5  # units over a built room's floor a jamb rises to: past its
                      # the storey above (LEVEL)
 LINTEL_LAP = 0.15    # units a jamb's lintel over a way's hollow reaches down past the cave's roof there, so that no seam shows between them
 WAY_AT = 0.2         # units off a gap's ends along the side a way's crossing may lie and still be that way's hollow (jamb_runs())
-EDGE_IN, EDGE_OUT = 2.5, 1.5   # units inside and outside the rock's edge over which its top rolls down
+EDGE_IN, EDGE_OUT = 2.5, fields.EDGE_OUT   # units inside and outside the rock's edge over which its top rolls down
 SHELF_HEIGHT, SHELF_DEPTH = 1.9, 0.42   # the ledges of a natural wall: units from one to the next, and how far they stand out
 FLOOR_GRAIN = 0.2      # how rough the ground is, away from where figures walk
 WATER_DEPTH = 1.2      # how far under a room of water's face its bed lies
@@ -111,7 +111,18 @@ def heights(f, px, py):
             under = (np.abs(px - cx) < hx + 0.5) & (np.abs(py - cy) < hy + 0.5)
             top = UNDER_ROOM if o.storey == f.storey + 1 else (o.storey - f.storey) * LEVEL - 0.3
             ce = np.where(under, np.minimum(ce, fl + top), ce)
+    fl, ce = toward_open(f, px, py, fl, ce)
     return ramped(f, px, py, fl, ce)
+
+
+def toward_open(f, px, py, fl, ce):
+    for o in getattr(f, "open", []):
+        (cx, cy), (hx, hy) = o.centre, o.half
+        share = 1.0 - np.clip(past_box((cx - hx, cy - hy, cx + hx, cy + hy), px, py) / OPEN_LEVEL, 0.0, 1.0)
+        tall = ce - fl
+        fl = fl + (o.floor - fl) * share
+        ce = fl + tall
+    return fl, ce
 
 
 PASSAGE_FADE = 2.0     # units past a side passage's hollow over which its ramp eases out to the storey's own floor and roof
@@ -209,7 +220,7 @@ def floor_field(f, X, Y, CF, seed):
     if cut:            # a hidden way's patch: its way walked flat, as the tiles' ways are (it is no walking line to the wander, fields.StoreyField)
         t = np.clip((f.near_lines(X, Y, cut) - fields.CLEAR_FROM) / (fields.CLEAR_TO - fields.CLEAR_FROM), 0.0, 1.0)
         free = np.minimum(free, t * t * (3 - 2 * t))
-    lines = getattr(f, "openings", []) + getattr(f, "way_ends", [])
+    lines = getattr(f, "openings", []) + getattr(f, "way_ends", []) + [fields.mouth_line(r, d) for r, d, _o in getattr(f, "mouths", [])]
     if lines:          # level with the built room's floor at a side a way crosses into it: no step, and no void under the cave floor's edge;
         # level at a way out's flat end, where it walks on out (FIX.655: the vine veil's mouth at 110035 heaped into mounds there, its last
         # row standing up out of the rock as shards)
@@ -492,6 +503,14 @@ def open_at(f, px, py):
     them, the built room's own door and kit walls standing there."""
     lines = getattr(f, "openings", [])
     return f.near_lines(px, py, lines) < OPEN_NEAR if lines else np.zeros(np.shape(px), bool)
+
+
+def in_open(f, px, py):
+    out = np.zeros(np.shape(px), bool)
+    for _r, _d, o in getattr(f, "mouths", []):
+        (cx, cy), (hx, hy) = o.centre, o.half
+        out |= (np.abs(px - cx) < hx) & (np.abs(py - cy) < hy)
+    return out
 
 
 def upright_at(f, px, py):
@@ -841,7 +860,7 @@ def walls(f, loops, seed):
         if rows > 0:
             high = [row(top + (ce - top) * r / rows) for r in range(rows + 1)]
             high_v.append(np.concatenate(high))
-            high_i.append(without_open(quads(high_n, rows, n), high_n, n, gap))
+            high_i.append(without_open(quads(high_n, rows, n), high_n, n, gap | in_open(f, px, py)))
             high_n += (rows + 1) * n
         back = np.empty(n, np.int64)
         back[order] = np.arange(n)
