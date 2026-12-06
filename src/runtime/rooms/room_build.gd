@@ -22,7 +22,7 @@ func edge_at(id: String, side: int) -> EdgeWay:
 
 ## Whether SideDraw draws room `id`'s side `side` (SidePieces.drawn_in()): a closed course, or an opening's enclosure and frame.
 func drawn_by_bake(id: String, side: int) -> bool:
-	return in_shell(id) or SidePieces.drawn_in(catalogue, overlay, id, side)
+	return in_shell(id) or SidePieces.shell_drawn(catalogue, overlay, id, side) or SidePieces.drawn_in(catalogue, overlay, id, side)
 
 ## Whether a cave shell (FEAT.212 POC) walls and roofs room `id`: its own builders stand down.
 func in_shell(id: String) -> bool:
