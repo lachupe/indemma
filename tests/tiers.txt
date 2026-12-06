@@ -791,3 +791,5 @@ figure_stage_smoke fast
 front_stairs_smoke map
 sound_mix_smoke fast
 spell_sounds_smoke map
+music_fade_smoke fast
+music_player_smoke fast

@@ -5223,6 +5223,27 @@
    "state": "settled"
   },
   {
+   "id": "sound.area_track",
+   "sees": "which music plays: the track of the area the body stands in (the map's area field, never the room looked at), fading slowly into the next area's over the Music fade setting (25 s by default, 10 to 60), turning back from where it is when the body returns mid-fade, fading out where a room has no area, and leaving the music as it is where an area's track is missing; silent in an agent's or a test's game run",
+   "stage": "game runtime",
+   "owner": "src/runtime/audio/music_player.gd:track_of",
+   "record": "assets/zones/areas/<key>.mp3 (store pack zones, ZoneBook.music_path)",
+   "readers": [
+    "src/runtime/audio/music_fade.gd",
+    "src/runtime/map/zone_book.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/music_fade_smoke.gd",
+    "tests/music_player_smoke.gd",
+    "tests/test_audio_no_game_text.py"
+   ],
+   "drawn_check": "tests/music_player_smoke.gd (a made catalogue with two areas: the player on the Music bus holds the track of the body's area at full after the fade, the other track stopped with its place kept; looking at another room changes nothing; a silent engine plays nothing)",
+   "ticket": "FEAT.529",
+   "state": "settled"
+  },
+  {
    "id": "fx.event_look",
    "sees": "what an event looks like: the spell and fight effects drawn for a cast's gather, release, fizzle and backfire, an attack spell's carrier and impact, a heal, a parry's sparks, an earthquake's wave, debris and dust, the moment sanctuary, armour or shield takes hold, and an attack spell's kill variant (FEAT.521: a death line lands the spell at once as a kill, FxPlayer.slain()) (data/fx/effects.json: cue -> look, and a tint for a cue that names no spell; a spell's school, which gives the colour, and its level, which alone gives the scale, come from the spell table, fact spell.identity). Played by FxPlayer.play(), called by CombatDirector and its helpers with the figures they resolved and the impact time they computed; the fx layer listens to nothing, resolves no names and queues no blows. Particles and effect quads of events are made only in the fx layer. Every cue's moments are a record whether or not anything is drawn (FxCue): FxPlayer.sounded(cue, phase, source, at, facts) gives gather, release, fizzle, backfire, carrier, impact, kill and ended before the look-up, the Spell effects setting and the budget, for casters with no figure too (FEAT.536); blows and the parry's sparks never sound through it",
    "stage": "game runtime",

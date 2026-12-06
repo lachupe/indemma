@@ -6,6 +6,8 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "Sound"
+stage: "gate"
+branch: "feat/zone-music-529"
 ---
 
 # FEAT.529 — Zone music: each area's track with slow crossfades
@@ -70,3 +72,22 @@ Implemented: nothing
 Validation: none
 Next action: after FEAT.528
 Blockers / unverified: none
+
+Slice 1 (Sound, 2026-12-06, feat/zone-music-529): the zone music, built to the second review's S2.
+- Data: data/release/zones.txt lists the 43 tracks (+132 MB a release, Fable's Q5: in the base release);
+  tools/asset_census.py knows the track's use; ZoneBook.music_path(key) is the one owner of a track's path.
+- MusicFade (pure, time passed in): two slots, equal-power gains, typed Order (load, stop); the wanted track rises at
+  delta/fade, the others fall at the same rate; a third area mid-fade drops the quieter slot at the quick 2 s rate
+  until free; a load that fails leaves the music as it is; places kept per track.
+- MusicPlayer (src/runtime/audio/music_player.gd), the engine's child made in bind_contexts: reads body_view.body_room
+  (never `current`), skips while the map loads, the track by MusicPlayer.track_of() (the one owner of fact
+  sound.area_track: the area's ZoneBook key), the path through the typed `zones` port on Contexts.MapContext (the
+  ZoneController's book); res:// tracks load threaded and are polled, looped in code; players from
+  SoundEngine.stream_voice(bus) (the audio_player ratchet's one maker) on the Music bus; paused (stream_paused) while
+  music is off or muted; nothing while the engine is silent.
+- Settings: sound_music_fade, seconds, 25 by default, 10 to 60 (its own range); a "Music fade" row on Settings > Sound.
+- Ratchet: tests/test_audio_no_game_text.py refuses patterns and quoted sentences in src/runtime/audio/ (ADR 0272
+  decision 3).
+- Tests: tests/music_fade_smoke.gd (S2.4's rules), tests/music_player_smoke.gd (the drawn check of sound.area_track).
+- Credit (S2.5): the Zone card's credit line names the music (data/zones/zones.json, checked by tests/zones_smoke.gd).
+- Unverified: the user's listen (no sound is heard in tests: the dummy audio driver).

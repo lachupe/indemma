@@ -10,6 +10,18 @@ class Slot:
 	var level: float = 0.0
 	var loading: bool = false
 
+class Order:
+	var verb: StringName
+	var slot: int
+	var key: String
+	var at: float
+
+	func _init(what: StringName, index: int, track: String, place: float = 0.0) -> void:
+		verb = what
+		slot = index
+		key = track
+		at = place
+
 var slots: Array[Slot] = [Slot.new(), Slot.new()]
 var wanted: String = ""
 var places: Dictionary[String, float] = {}
@@ -20,13 +32,12 @@ func want(key: String) -> void:
 
 func loaded(index: int, ok: bool) -> void:
 	var slot: Slot = slots[index]
+	slot.loading = false
 	if ok:
-		slot.loading = false
 		return
 	missing[slot.key] = true
 	slot.key = ""
 	slot.level = 0.0
-	slot.loading = false
 
 func keep(key: String, at: float) -> void:
 	if not key.is_empty():
@@ -41,21 +52,27 @@ func holding(key: String) -> int:
 			return index
 	return -1
 
-func step(delta: float, fade_seconds: float) -> Array[Dictionary]:
-	var orders: Array[Dictionary] = []
+func free_slot() -> int:
+	for index: int in slots.size():
+		if slots[index].key.is_empty():
+			return index
+	return -1
+
+func step(delta: float, fade_seconds: float) -> Array[Order]:
+	var orders: Array[Order] = []
 	if missing.has(wanted):
 		return orders
-	var rate: float = delta / maxf(fade_seconds, 0.001)
+	var rate: float = delta / fade_seconds
 	var rising: int = holding(wanted)
 	var hurry: int = -1
 	if rising < 0 and not wanted.is_empty():
-		var free: int = holding_nothing()
-		if free >= 0:
-			slots[free].key = wanted
-			slots[free].level = 0.0
-			slots[free].loading = true
-			orders.append({"do": LOAD, "slot": free, "key": wanted, "at": places.get(wanted, 0.0)})
-			rising = free
+		rising = free_slot()
+		if rising >= 0:
+			var slot: Slot = slots[rising]
+			slot.key = wanted
+			slot.level = 0.0
+			slot.loading = true
+			orders.append(Order.new(LOAD, rising, wanted, places[wanted] if places.has(wanted) else 0.0))
 		else:
 			hurry = 0 if slots[0].level <= slots[1].level else 1
 	if rising >= 0 and slots[rising].loading:
@@ -69,13 +86,7 @@ func step(delta: float, fade_seconds: float) -> Array[Dictionary]:
 			continue
 		slot.level = maxf(slot.level - (delta / QUICK if index == hurry else rate), 0.0)
 		if slot.level <= 0.0:
-			orders.append({"do": STOP, "slot": index, "key": slot.key})
+			orders.append(Order.new(STOP, index, slot.key))
 			slot.key = ""
 			slot.loading = false
 	return orders
-
-func holding_nothing() -> int:
-	for index: int in slots.size():
-		if slots[index].key.is_empty():
-			return index
-	return -1

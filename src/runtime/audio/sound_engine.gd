@@ -8,6 +8,7 @@ const QUIET_ARG: String = "--no-sound"
 var settings: SoundSettings
 var silent: bool = false
 var listener: AudioListener3D = null
+var music: MusicPlayer = null
 var _body: Contexts.BodyContext = null
 var _view: BodyView = null
 
@@ -23,6 +24,9 @@ static func quiet_asked() -> bool:
 func bind_contexts(contexts: Contexts) -> void:
 	_body = contexts.body
 	_view = contexts.body_view
+	if music == null:
+		music = MusicPlayer.new(self, contexts)
+		add_child(music)
 	if contexts.ui.hud != null:
 		contexts.ui.hud.bind_sound(settings)
 
@@ -34,6 +38,11 @@ func _enter_tree() -> void:
 		listener.name = "Listener"
 		add_child(listener)
 	listener.make_current()
+
+func stream_voice(bus: StringName) -> AudioStreamPlayer:
+	var voice := AudioStreamPlayer.new()
+	voice.bus = bus
+	return voice
 
 static func make_buses() -> void:
 	for bus: StringName in SoundMix.BUSES:
