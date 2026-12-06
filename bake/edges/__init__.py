@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from bake.edges import accents, exits, kinds, one_way, records
+from bake.edges import accents, doors as door_rules, exits, kinds, one_way, records
 from bake.room_facts import presentation as p
 from bake.room_facts.catalogue import OPPOSITE, SIDES, Catalogue
 from bake.room_facts.layout import Layout
@@ -36,17 +36,6 @@ class Step(World):
             return False
         return back in layout.portal_dirs(far) or (side + 2) % 4 in layout.side_models(far)
 
-    def face_secret(self, rid, direction):
-        if direction in SIDES:
-            side = SIDES.index(direction)
-            if direction in (self.resolve(rid).get("one_sided_doors") or {}):
-                return True
-            back = OPPOSITE[direction]
-            if any(n in self.catalogue.rooms and back in (self.resolve(n).get("one_sided_doors") or {}) for n in self.layout.beside(rid, side)):
-                return False
-        own = self.catalogue.exits_of(rid).get(direction, {})
-        return p.visible_exit(own) and p.secret_door(own)
-
     def through(self, edge):
         if edge["passage"] == "water":
             return True
@@ -60,7 +49,7 @@ class Step(World):
                 return True
         return False
 
-    def decide(self, edge, own):
+    def decide(self, edge, own, doors):
         c = self.catalogue
         vertical = edge["dir_a"] not in SIDES
         if edge["one_way"]:
@@ -78,15 +67,21 @@ class Step(World):
             portal_a = self.portal_way(edge["a"], side_a)
             water = kinds.crosses_water(self.floors.terrain_of(edge["a"]), self.floors.terrain_of(edge["b"]))
             edge["passage"] = "into-space" if portal_a else "water" if water else "climb" if p.climb_side(self, edge["a"], side_a) else "level"
+            edge["door"] = doors.door(edge["a"], edge["dir_a"])
+            edge["doorway_prop"] = doors.doorway_prop(edge)
             accent = str(edge["closure_a"].get("accent", "")) or str(edge["closure_b"].get("accent", ""))
-            edge["way_kind"] = kinds.way_kind_of(accent, water, "", portal_a, False) or "open"
+            door_class = ("hidden" if str(edge["door"].get("cover", "")) else "door") if edge["door"] else ""
+            doorway = bool(edge["doorway_prop"])
+            edge["way_kind"] = kinds.way_kind_of(accent, water, door_class, portal_a, doorway) or "open"
+            if edge["way_kind"] == "open" and not edge["door"] and edge["passage"] != "water":
+                edge["way_kind"] = door_rules.arch_named(self, edge, doorway and not portal_a) or "open"
         hidden = secret = False
         for rid, direction in ((edge["a"], edge["dir_a"]), (edge["b"], edge["dir_b"])):
             entry = c.exits_of(rid).get(direction, {})
             hidden = hidden or "HIDDEN" in entry.get("door_flags", ())
             secret = secret or p.secret_door(entry)
-        edge["discovery"] = {"secret": secret, "hidden": hidden, "secret_a": secret and self.face_secret(edge["a"], edge["dir_a"]),
-                             "secret_b": secret and bool(edge["b"]) and self.face_secret(edge["b"], edge["dir_b"])}
+        edge["discovery"] = {"secret": secret, "hidden": hidden, "secret_a": secret and doors.face_secret(edge["a"], edge["dir_a"]),
+                             "secret_b": secret and bool(edge["b"]) and doors.face_secret(edge["b"], edge["dir_b"])}
         edge["class_pair"] = "%s>%s/%s" % (kinds.group(c.field(edge["a"], "terrain", "")), kinds.group(c.field(edge["b"], "terrain", "")),
                                           edge["passage"])
         leads = edge["exit_a"] or edge["exit_b"]

@@ -438,8 +438,8 @@ def way_sentences(w, rid, direction):
     return [s for s in text.split(".") if s and way.search(s.lower())]
 
 
-def door_look(w, rid, side):
-    name = p.door_name(w, rid, SIDES[side])
+def door_look(w, rid, side, named=None):
+    name = p.door_name(w, rid, SIDES[side]) if named is None else named
     made = door_family(name)
     across = outdoor_edge(w, rid, side)
     stated = str(stated_side(w, "door_looks", rid, side, across, ""))

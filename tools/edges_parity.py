@@ -123,6 +123,12 @@ def rows_of(section, value):
     return None, None
 
 
+def parts_of(field, ours, theirs):
+    if not isinstance(ours, dict) or not isinstance(theirs, dict) or not ours or not theirs:
+        return []
+    return ["%s.%s" % (field, part) for part in sorted(set(ours) | set(theirs)) if text(ours.get(part)) != text(theirs.get(part))]
+
+
 def compare_section(section, ours, theirs):
     if text(ours) == text(theirs):
         return {"state": "EQUAL"}
@@ -141,6 +147,8 @@ def compare_section(section, ours, theirs):
             for field in sorted(set(a) | set(b)):
                 if text(a.get(field)) != text(b.get(field)):
                     fields[field] = fields.get(field, 0) + 1
+                    for part in parts_of(field, a.get(field), b.get(field)):
+                        fields[part] = fields.get(part, 0) + 1
                     if len(samples) < SAMPLES:
                         samples.append("%s.%s: %s against %s" % (key, field, text(a.get(field))[:60], text(b.get(field))[:60]))
         else:

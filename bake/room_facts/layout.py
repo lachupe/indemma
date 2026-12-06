@@ -98,6 +98,13 @@ class Layout:
     def portal_dirs(self, rid):
         return self.of(rid).get("portal_dirs") or []
 
+    def portals(self, rid):
+        return self.of(rid).get("portals") or []
+
+    def model_portal_dirs(self, rid):
+        return [str(found.get("dir", "")) for found in self.portals(rid)
+                if str(found.get("look", "")) == "model" and str(found.get("icon", "")) != "path"]
+
     def side_models(self, rid):
         return [int(s) for s in self.of(rid).get("side_models", ())]
 

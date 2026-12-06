@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from bake.edges import doors
 from bake.room_facts import presentation as p
 from bake.room_facts.catalogue import DIRECTIONS, OPPOSITE, SIDES
 
@@ -42,6 +43,7 @@ class Records:
         self.closed = []
         self.made_from = {}
         self._into = None
+        self.doors = doors.Doors(step, self)
 
     def leads(self, rid, direction, to):
         entry = self.catalogue.exits_of(rid).get(direction, {})
@@ -103,7 +105,7 @@ class Records:
         edge["exit_a"] = self.leads(edge["a"], edge["dir_a"], edge["b"])
         edge["exit_b"] = self.leads(edge["b"], edge["dir_b"], edge["a"])
         edge["one_way"] = edge["exit_a"] != edge["exit_b"]
-        self.step.decide(edge, own)
+        self.step.decide(edge, own, self.doors)
         if own:
             edge["far"], edge["bent"], edge["loop"] = edge["b"], own != LOOP, own == LOOP
             edge["b"], edge["dir_b"], edge["exit_b"], edge["closure_b"] = "", "", False, {}
