@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Compare two bake output dirs (tools/world_bake.py --out): are they the same bake?
 
-    python3 bake/compare.py A B [--quiet]
+    python3 -m bake.tools.compare A B [--quiet]
 
 Every *.bin (height_fine.bin too) is compared by sha256. Every *.json and *.json.gz is loaded and normalised before
 it is compared: the keys that change from run to run are dropped wherever they stand (timings, timing, seconds,
-tile_seconds_sum, made, cg_*, *_seconds, and the run's own paths: see VOLATILE_KEYS, PATH_KEYS), and every string that names either dir
+tile_seconds_sum, made, cg_*, *_seconds, and the run's own paths: bake/volatile.py), and every string that names either dir
 reads `<OUT>`; what is left is dumped canonically (sorted keys) and hashed. Any other file (but *.log, *.pkl, *.stamp)
 is compared by sha256. A file in one dir only is a difference.
 
@@ -21,42 +21,16 @@ import json
 import os
 import sys
 
-# Keys whose value is the run's, not the bake's: wall time, the day, the conjugate-gradient solver's iteration counts
-# and the paths of a run (the map's and the dump's are where this run put them, not what was baked).
-VOLATILE_KEYS = {"timings", "timing", "seconds", "tile_seconds_sum", "made", "kernel", "kernel_why"}
-VOLATILE_PREFIXES = ("cg_",)
-VOLATILE_SUFFIXES = ("_seconds",)      # a stage's own clock (heights.json report.mountain.clearance_seconds, unpit_seconds)
-# Dropped only where the value is a string (a path); a `path` that is a list of cells is the bake's.
-PATH_KEYS = {"path", "dump", "out", "inputs", "map_path", "spaces_from"}
+from bake import needs
+from bake.volatile import canonical, normalise
+
 SKIP_SUFFIXES = (".log", ".pkl", ".stamp")
-
-
-def volatile(key, value=None):
-    return key in VOLATILE_KEYS or key.startswith(VOLATILE_PREFIXES) or key.endswith(VOLATILE_SUFFIXES) or (key in PATH_KEYS and isinstance(value, str))
-
-
-def normalise(value, roots):
-    """The value with the volatile keys dropped at every depth and the dirs' names replaced by <OUT>."""
-    if isinstance(value, dict):
-        return {k: normalise(v, roots) for k, v in value.items() if not volatile(str(k), v)}
-    if isinstance(value, list):
-        return [normalise(v, roots) for v in value]
-    if isinstance(value, str):
-        for root in roots:
-            if root in value:
-                value = value.replace(root, "<OUT>")
-        return value
-    return value
 
 
 def load_json(path):
     opener = gzip.open if path.endswith(".gz") else open
     with opener(path, "rt", encoding="utf-8") as handle:
         return json.load(handle)
-
-
-def canonical(value):
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 
 
 def sha256(path):
@@ -146,8 +120,6 @@ def compare(a, b):
 
 def made_of(a, b):
     """The line saying whether bakes `a` and `b` were made of the same inputs, code and knobs (their manifest.json), or None."""
-    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    from bake import needs
     ma, mb = needs.record(a), needs.record(b)
     if ma is None or mb is None:
         return None

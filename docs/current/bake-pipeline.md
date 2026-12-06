@@ -41,7 +41,7 @@ The plain step-by-step description (inputs, outputs, grain, why, time) is in [ba
 | `bake/held_over_drops.py` | `--verify`'s graph numbers held over the land solved apart (FIX.266, FIX.267): a built floor plate over a drop, a room of water drawn under its level by another water body's sheet |
 | `bake/grid.py`, `bake/noise.py` | Texel and fine-point grids (`FINE`, `UNIT`, `east_cells`/`north_cells`, `Upsampler`, `shift`, `extreme_filter`, the rect predicates, the step limits from `bake.json`); the hashed lattice noise shared with `layout_land.gd` |
 | `bake/words.py` | The word vocabularies the stages share (`SHEER`, `MARSH`, `WET_NAMES`, the face materials, `NATURAL_WALL`); a stage that needs more words builds its list from the alternations (`pattern()`); `tests/test_world_bake.py` lints a new copy |
-| `bake/compare.py`, `bake/baseline.sh` | Two bakes compared; the frozen-input baseline harness |
+| `bake/tools/compare.py`, `bake/baseline.sh` | Two bakes compared; the frozen-input baseline harness |
 | `bake/snapshots.py` | The stage snapshots (`--snapshots`, `--from-stage`; in the code keys): stage 2 of a release starts from stage 1's (below, "Stage snapshots") |
 | `bake/release.sh`, `bake/place.py` | The release bake's recipe as one script: a dry run of the commands, `--run` runs them with each step's wall time into one scratch folder; the verified release folder is then placed into `data/world` (or `--out=DIR`) by `bake/place.py`, `manifest.json` and `verified.json` last (below, "The release folder") |
 | `bake/needs.py` | NEEDS BAKE, the one answer: a bake folder's `manifest.json` against the tree (`python3 -m bake.needs [DIR]`), as the steps and why (code, inputs, knobs). `land.sh`, `land_package.sh`, `quick_gate.sh`, `publish_pending.sh`, `preview_bake.sh` and `compare.py` ask it |
@@ -425,7 +425,7 @@ within noise of building live; nothing ships it.
 | `baseline.sh ref fast\|full` | The reference bake of a tier |
 | `baseline.sh check fast\|full` | bake into scratch, `--verify`, compare with the reference |
 | `baseline.sh run fast\|full OUT` | Bake the frozen inputs into `OUT/world` |
-| `python3 bake/compare.py A B` | Any two bake dirs: exit 0 equal, 1 differ |
+| `python3 -m bake.tools.compare A B` | Any two bake dirs: exit 0 equal, 1 differ |
 
 - fast: `--surface quick --story-passes 1 --planes-faces off --surface-dump OUT/inputs.pkl`.
 - full: the release flags.
@@ -455,7 +455,7 @@ B7 (`docs/tasks/optimize/B7.md`) made the same bytes faster: the Arda cache (abo
 On the desktop (12 cores, nice from machine.conf, 8 surface workers), the full tier's flags on the frozen inputs e04fe9f8, branch
 `db/agent-efficiency-cde` 206136f03 (`storage/tmp/feat94/proof.txt`):
 
-| Run | Wall | Result (`bake/compare.py`) |
+| Run | Wall | Result (`bake/tools/compare.py`) |
 |---|---|---|
 | full bake, no snapshots | 652 s | the reference |
 | full bake with `--snapshots` (13 snapshots, 2.9 GB, written in about 5 s together) | 642 s | EQUAL to the reference (24 files) |

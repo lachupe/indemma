@@ -7,7 +7,7 @@
 #   bake/baseline.sh run fast|full OUT    bake the frozen inputs into OUT/world (logs, wall time in OUT)
 #   bake/baseline.sh ref fast|full        run into $BASE/ref-<tier>-<sha8>/ (the reference; refuses to overwrite)
 #   bake/baseline.sh check fast|full      bake into a scratch dir, --verify it and
-#                                               compare it (bake/compare.py) with the reference
+#                                               compare it (bake/tools/compare.py) with the reference
 #
 # $BASE is MUME_BAKE_BASELINE, else storage/bake-baseline beside the main checkout. <sha8> is the commit the inputs
 # were frozen at, read from $BASE/CURRENT (written by freeze) unless MUME_BAKE_INPUTS=<sha8> names another; the
@@ -137,7 +137,7 @@ case "$command" in
     bake "$tier" "$scratch" || exit $?
     nice -n "$NICE" python3 tools/world_bake.py --verify "$scratch/world" > "$scratch/verify.log" 2>&1 && say "world_bake.py --verify ok" \
       || { say "FAILED: world_bake.py --verify ($scratch/verify.log)"; status=1; }
-    python3 bake/compare.py --quiet "$ref/world" "$scratch/world" || status=1
+    python3 -m bake.tools.compare --quiet "$ref/world" "$scratch/world" || status=1
     say "reference $(sed -n 's/^wall_seconds //p' "$ref/run.txt") s, this run $(sed -n 's/^wall_seconds //p' "$scratch/run.txt") s; scratch kept in $scratch"
     (( status == 0 )) && say "check $tier: EQUAL" || say "check $tier: FAILED"
     exit $status ;;
