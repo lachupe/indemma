@@ -76,8 +76,8 @@ const PLACES: Dictionary = {
 	"weathertop": "patch:mume:16715582",
 }
 
-## A room of each town, which finds its space where the id above went stale (tests/long_frames_smoke.gd's rooms).
-const PLACE_ROOMS: Dictionary = {"bree": "mume:5449420", "fornost": "mume:2205711", "moria": "mume:14605767"}
+const PLACE_ROOMS: Dictionary = {"bree": "mume:5449420", "fornost": "mume:2205711", "moria": "mume:14605767",
+	"havens": "mume:10673363", "rivendell": "mume:15593793"}
 
 var app: MapExplorer
 var link: MumeLink

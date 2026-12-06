@@ -294,7 +294,7 @@ and Mobile. Colours are authored in sRGB and converted once (`src/runtime/world/
 - The pass shows each *kind* on a hidden stage. A kind is a material or shader on a surface format and primitive.
   The kinds are `data/render/warm_kinds.json`, the held set, written only by `tools/warm_kinds.sh` (ADR 0271): every
   player body and creature model through `EntityView` (`figure`), the kits' and weapons' models through their owners
-  with their own materials and the palette's (`catalogue`), a headless walk of the six places for the geometry built
+  with their own materials and the palette's (`catalogue`), a headless walk of five places (Bree, Fornost, the Grey Havens, Moria, Rivendell) for the geometry built
   in code (`walk`, rerecorded with `--walk`), and the twins of each (`twin`, `MaterialLibrary.twins_of()`: the
   see-through copy, the depth pre-pass copy, the nearest copy with its `front_depth` pass, the palette's faded twin).
   A kind that cannot be made is left out and named. `--check` and `tests/warm_kinds_smoke.gd` fail when the file is

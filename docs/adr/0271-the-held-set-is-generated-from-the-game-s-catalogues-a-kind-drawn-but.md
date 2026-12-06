@@ -20,7 +20,7 @@ set lacked. A record per machine hid the gaps: every player paid the first stall
 1. `data/render/warm_kinds.json` is written by `tools/warm_kinds.sh` only (`--check` and `tests/warm_kinds_smoke.gd`
    fail when it is stale). Each kind names its source: `figure` (every player body and creature model through
    `EntityView`), `catalogue` (the kits' and weapons' models through their owners, their own materials and the palette's
-   through `Palette.shade()`), `walk` (a headless recording of the six places, `--walk`, for the geometry built in code
+   through `Palette.shade()`), `walk` (a headless recording of five places, `--walk`, for the geometry built in code
    until the bake lists it), `twin` (derived by `MaterialLibrary.twins_of()`, the one twin rule).
 2. A first start holds every kind but the twins, the figures' first; the twins compile in the tail after the view
    (`ShaderWarmup.held_and_later()`). The plain pass and `--warm-twins=held` hold them all.
