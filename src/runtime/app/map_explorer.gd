@@ -10,9 +10,9 @@ var layout: MapLayout:
 	get:
 		return catalogue.layout if catalogue != null else null
 var overlay := MapOverlay.new()
-## FEAT.137 P5: the landmark registry the place labels are chosen from, read again at each load (read_landmarks()).
+## FEAT.137 P5: the landmark registry the place labels are chosen from, read on the loader thread at each load (take_landmarks()).
 var landmarks: LandmarkRegistry = LandmarkRegistry.new()
-## FEAT.137 P5: the far map's place names, over the land (read_landmarks() hands the candidates).
+## FEAT.137 P5: the far map's place names, over the land (take_landmarks() hands the candidates).
 var place_labels := PlaceLabelView.new()
 
 ## Whether a space's name may be written on the far map: its way in is drawn (DiscoveryPolicy.space_drawn()).
@@ -30,10 +30,9 @@ func place_of(cand: Dictionary) -> Vector3:
 		y = layout.ground.at(cell.x * Grid.SIZE, -cell.y * Grid.SIZE)
 	return Vector3((cell.x - origin.x) * Grid.SIZE, y + PlaceLabelView.LIFT, -(cell.y - origin.y) * Grid.SIZE)
 
-## Reads the registry once for a load and keeps it, for the minimap and the far map's labels.
-func read_landmarks() -> LandmarkRegistry:
-	landmarks = LandmarkRegistry.read()
-	place_labels.set_places(PlaceLabels.candidates(landmarks, catalogue) if catalogue != null and catalogue.layout != null else [])
+func take_landmarks(registry: LandmarkRegistry) -> LandmarkRegistry:
+	landmarks = registry
+	place_labels.set_places(PlaceLabels.candidates(registry, catalogue) if catalogue != null and catalogue.layout != null else [])
 	return landmarks
 
 const ExitLinesScript = preload("res://src/runtime/world/exit_lines.gd")
@@ -98,6 +97,7 @@ var loading_panel := LoadingPanel.new()
 var readers := SessionReaders.build()
 # -- StartupWatch (src/runtime/app/startup_watch.gd): callers use it directly (FEAT.88).
 var startup_watch: StartupWatch = StartupWatch.new(contexts)
+var render_scale := RenderScale.new()
 var auto_load: bool = true
 var persist_settings: bool = true
 ## Game > Renderer: "auto" or a rendering method (RendererChoice.CHOICES), kept in the user settings.
@@ -294,6 +294,8 @@ func _ready() -> void:
 		var io: IoQueue = IoQueue.install(get_tree().root)
 		io.quiet_source = func() -> bool:
 			return not link.is_open() or vitals.position() in ["resting", "sleeping"]
+	render_scale.watch(get_tree(), func() -> bool: return not contexts.map.starting())
+	render_scale.set_dynamic(RenderScale.dynamic_for_run(OS.get_cmdline_user_args()))
 	var session: Contexts.SessionContext = contexts.session
 	session.link = link
 	session.room_objects = room_objects
@@ -481,7 +483,6 @@ func _ready() -> void:
 	hud.frame.show_vitals(vitals)
 	update_status()
 
-## What the editors read and call of this node (Contexts.EditorContext, ARCH.17): each port reads the member of the moment.
 func _fill_editor_context(ed: Contexts.EditorContext) -> void:
 	ed.host_catalogue = func() -> MapCatalogue: return catalogue
 	ed.host_overlay = func() -> MapOverlay: return overlay
@@ -523,7 +524,7 @@ func _fill_editor_context(ed: Contexts.EditorContext) -> void:
 		return world_terrain.discovery.take_relayout(catalogue, overlay, window, ground)
 	ed.host_follow_ground = func() -> void: world_terrain.follow(catalogue, window, str(body_view.current))
 	ed.host_show_minimap = func() -> void:
-		hud.minimap.registry = read_landmarks()
+		hud.minimap.registry = take_landmarks(LandmarkRegistry.read())
 		hud.minimap.show_map(catalogue, overlay)
 	ed.host_has_session = func() -> bool: return session_controller != null
 	ed.host_run_line = func(text: String, echo_it: bool) -> void: session_controller.run_line(text, echo_it)
@@ -961,6 +962,7 @@ var _quitting: bool = false
 
 func _exit_tree() -> void:
 	QuitClock.mark("the playground leaves the tree (its children have)")
+	render_scale.unwatch()
 	if worker != null: worker.wait_to_finish()
 	if document != null and document.overlay_worker != null: document.overlay_worker.wait_to_finish()
 	zones.finish()
