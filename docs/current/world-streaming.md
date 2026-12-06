@@ -305,7 +305,7 @@ and Mobile. Colours are authored in sRGB and converted once (`src/runtime/world/
 - `wanted()`: never headless or on Compatibility. `--warm-up=on|off` wins, then Game > Graphics…, then
   `default_on()`, which is on for Mobile and Forward+ on every adapter.
 - An Intel adapter defaults to `--warm-hold=hidden` and a pipeline-cache chunk of `INTEL_CHUNK_MB` = 64. Other
-  adapters default to the `blind` hold and the project's chunk. Other flags: `--warm-pass`, `--warm-scale`,
+  adapters default to the `blind` hold and the project's chunk. Other flags: `--warm-pass`,
   `--warm-free-view`, `--pipeline-cache-chunk`, `--warm-record`, `--warm-twins`.
 - The twins (`twins()`: see-through and faded copies that play swaps onto standing pieces, and kept materials on
   guessed formats) do not hold the load: they are compiled after the first view opens, by a tail with its own view
