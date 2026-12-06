@@ -10,7 +10,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT]
-from bake import edge_pieces, edges, map_seed, paths  # noqa: E402
+from bake import edge_pieces, edges, map_seed, paths, transform_layout_rooms  # noqa: E402
 
 PRODUCER = "bake/steps/bake_edges.gd"
 KEYED_LISTS = {"edges": "key"}
@@ -47,6 +47,30 @@ def make_reference(map_folder, name):
     if status != 0 or not os.path.isfile(out):
         raise SystemExit("edges_parity: the producer exited %d (%s)" % (status, log))
     return out
+
+
+def layout_path(name):
+    return os.path.join(folder_of(name), "layout.json")
+
+
+def make_layout(map_folder, name):
+    out = layout_path(name)
+    if os.path.exists(out):
+        os.remove(out)
+    log = os.path.join(folder_of(name), "layout.log")
+    with open(log, "wb") as handle:
+        status = subprocess.call(transform_layout_rooms.producer(os.path.abspath(map_folder), out), cwd=ROOT, stdout=handle, stderr=subprocess.STDOUT)
+    if status != 0 or not os.path.isfile(out):
+        raise SystemExit("edges_parity: the layout producer exited %d (%s)" % (status, log))
+    return out
+
+
+def read_layout(name):
+    path = layout_path(name)
+    if not os.path.isfile(path):
+        raise SystemExit("edges_parity: no layout for %s: run `ref` first" % name)
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle)
 
 
 def read_reference(name):
@@ -160,7 +184,7 @@ def say(report):
 
 def main(argv=None):
     parser = argparse.ArgumentParser()
-    parser.add_argument("what", choices=("ref", "compare", "cut"))
+    parser.add_argument("what", choices=("ref", "layout", "compare", "cut"))
     parser.add_argument("map")
     parser.add_argument("--name", default=None)
     parser.add_argument("--whole", action="store_true")
@@ -175,8 +199,12 @@ def main(argv=None):
         return 0
     if a.what == "ref":
         print(make_reference(a.map, name))
+        print(make_layout(a.map, name))
         return 0
-    report = compare(edges.table(a.map), read_reference(name))
+    if a.what == "layout":
+        print(make_layout(a.map, name))
+        return 0
+    report = compare(edges.table(a.map, read_layout(name)), read_reference(name))
     say(report)
     wanted = ("EQUAL",) if a.whole else ("EQUAL", "NOT PORTED")
     return 0 if all(found["state"] in wanted for found in report.values()) else 1

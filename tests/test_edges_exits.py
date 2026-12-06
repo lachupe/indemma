@@ -4,7 +4,8 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
-from bake import edges  # noqa: E402
+import types  # noqa: E402
+
 from bake.edges import exits  # noqa: E402
 from bake.room_facts.catalogue import Catalogue  # noqa: E402
 
@@ -17,7 +18,7 @@ def step_of(rooms):
     made = {}
     for at, (rid, ways) in enumerate(sorted(rooms.items(), key=lambda kv: int(kv[0]))):
         made[rid] = {"room_id": rid, "server_id": "", "name": "", "fields": {}, "exits": ways, "coord": (at, 0, 0), "key": "mm:" + rid}
-    return edges.Step(Catalogue(made))
+    return types.SimpleNamespace(catalogue=Catalogue(made))
 
 
 class ExitDoors(unittest.TestCase):
