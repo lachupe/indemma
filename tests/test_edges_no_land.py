@@ -7,6 +7,7 @@ make the map reproducible"). Run by hand without the empty folder, the producer 
 
     python3 -m unittest tests.test_edges_no_land
 """
+# runs: godot
 import os
 import shutil
 import subprocess

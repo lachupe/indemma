@@ -299,7 +299,8 @@ else
   echo "quick_gate: uid: none untracked"
 fi
 
-# 3. The Python test modules, beside the Godot.
+# 3. The Python test modules, beside the Godot; a module whose header says `# runs: godot` starts a Godot of its own, so it runs
+#    after the Godot tests, when a slot is free (it waited for one behind them and ran out of its own time).
 python_pid="" modules=()
 if [[ -s "$out/changed.txt" ]]; then
   if python3 tools/pick_tests.py --python-modules "--files-from=$out/changed.txt" > "$out/python-modules.txt" 2> "$out/python-pick.log"; then
@@ -312,10 +313,25 @@ if [[ -s "$out/changed.txt" ]]; then
     sed 's/^/quick_gate:   /' "$out/python-pick.log"
   fi
 fi
+rm -f "$out/godot.done"
+py_batch() { tools/py_tests.sh "$@"; }
 if (( ${#modules[@]} )); then
-  # tools/py_tests.sh, the one Python runner (run_all's python_unittests too): a process per module, PYTHON_JOBS at
-  # a time (machine.conf), each with its own timeout.
-  tools/py_tests.sh "$out/python" "${modules[@]}" > "$out/python-runner.log" 2>&1 &
+  besides=() after=()
+  for m in "${modules[@]}"; do
+    file="tests/${m#tests.}"; file="${file%.py}.py"
+    if grep -q -m 1 -E '^# runs: godot$' "$file" 2>/dev/null; then after+=("$m"); else besides+=("$m"); fi
+  done
+  (
+    code=0
+    if (( ${#besides[@]} )); then py_batch "$out/python" "${besides[@]}" || code=1; else mkdir -p "$out/python"; fi
+    if (( ${#after[@]} )); then
+      while [[ ! -e "$out/godot.done" ]] && kill -0 "$$" 2>/dev/null; do sleep 2; done
+      py_batch "$out/python-godot" "${after[@]}" || code=1
+      for f in failed.txt killed.txt times.txt; do cat "$out/python-godot/$f" >> "$out/python/$f" 2>/dev/null; done
+      cp "$out"/python-godot/test_*.py.log "$out/python/" 2>/dev/null
+    fi
+    exit "$code"
+  ) > "$out/python-runner.log" 2>&1 &
   python_pid=$!
 fi
 
@@ -388,6 +404,7 @@ if (( ${#tests[@]} )); then
 else
   echo "quick_gate: tests: none changed, none named, no script or data changed"
 fi
+touch "$out/godot.done"
 
 if [[ -n "$python_pid" ]]; then
   if wait "$python_pid"; then
