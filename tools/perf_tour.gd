@@ -95,7 +95,14 @@ func apply_preset(name: String) -> bool:
 func new_stats() -> Dictionary:
 	return {"walk": [], "stay": [], "held": [], "gpu": [], "draws": [], "prims": [], "lat": [], "late": 0, "steps": 0, "over50": 0, "over250": 0, "owners": {},
 		"kit_usec": 0, "kit_worst": 0, "walk_s": 0.0, "stay_s": 0.0, "arrive_s": 0.0, "settle_s": 0.0, "rooms": 0,
-		"pipelines0": pipelines(), "proc0": proc_numbers(), "io0": io_total_usec(), "unheld0": unheld()}
+		"pipelines0": pipelines(), "proc0": proc_numbers(), "io0": io_total_usec(), "unheld0": unheld(), "split0": FrameBudget.pipelines()}
+
+static func split_words(before: PackedInt64Array) -> String:
+	var now: PackedInt64Array = FrameBudget.pipelines()
+	var rose: PackedInt64Array = []
+	for index: int in range(now.size()):
+		rose.append(now[index] - (before[index] if index < before.size() else 0))
+	return "pipelines_blocking=%d pipelines_specialised=%d pipelines_canvas=%d" % [rose[1] + rose[2] + rose[3], rose[4], rose[0]]
 
 func unheld() -> int:
 	return app.startup_watch.warmup.unheld if app != null and app.startup_watch != null else 0
@@ -262,7 +269,7 @@ func print_leg(name: String, start: String, s: Dictionary) -> void:
 	for owner: Variant in names.slice(0, 4):
 		owner_words.append("%s:%.0f" % [owner, float(owners[owner])])
 	var bake: Node = app.world_terrain.land_bake
-	print("TOUR %s leg=%s start=%s rooms=%d arrive_s=%.1f settle_s=%.1f steps=%d late_steps=%d step_median=%.0f step_worst=%.0f walk_fps=%.1f stay_fps=%.1f median=%.1f p90=%.1f p99=%.1f worst=%.1f over50=%d over250=%d stay_median=%.1f gpu_ms=%.2f draws=%.0f prims=%.0f kit_ms=%.0f kit_worst=%.0f pipelines=%d rss_mb=%.0f swap_mb=%.0f majflt=%d io_wait_s=%.1f main_cpu_s=%.1f worker_cpu_s=%.1f land_stage=%d unheld=%d %s owners=%s" % [
+	print("TOUR %s leg=%s start=%s rooms=%d arrive_s=%.1f settle_s=%.1f steps=%d late_steps=%d step_median=%.0f step_worst=%.0f walk_fps=%.1f stay_fps=%.1f median=%.1f p90=%.1f p99=%.1f worst=%.1f over50=%d over250=%d stay_median=%.1f gpu_ms=%.2f draws=%.0f prims=%.0f kit_ms=%.0f kit_worst=%.0f pipelines=%d rss_mb=%.0f swap_mb=%.0f majflt=%d io_wait_s=%.1f main_cpu_s=%.1f worker_cpu_s=%.1f land_stage=%d unheld=%d %s %s owners=%s" % [
 		label, name, start, int(s["rooms"]), float(s["arrive_s"]), float(s["settle_s"]), int(s["steps"]), int(s["late"]),
 		pct(s["lat"], 0.5), pct(s["lat"], 1.0), fps(s["walk"], float(s["walk_s"])), fps(s["stay"], float(s["stay_s"])),
 		pct(frames, 0.5), pct(frames, 0.9), pct(frames, 0.99), pct(frames, 1.0), int(s["over50"]), int(s["over250"]),
@@ -270,7 +277,7 @@ func print_leg(name: String, start: String, s: Dictionary) -> void:
 		int(s["kit_worst"]) / 1000.0, pipelines() - int(s["pipelines0"]), rss_mb(), swap_mb(),
 		int(proc["majflt"]) - int(proc0["majflt"]), (io_total_usec() - int(s["io0"])) / 1000000.0,
 		float(proc["main"]) - float(proc0["main"]), float(proc["workers"]) - float(proc0["workers"]),
-		int(bake.warm_stage) if bake != null else -1, unheld() - int(s["unheld0"]), held_words(s["held"]),
+		int(bake.warm_stage) if bake != null else -1, unheld() - int(s["unheld0"]), split_words(s["split0"]), held_words(s["held"]),
 		",".join(owner_words) if not owner_words.is_empty() else "-"])
 
 ## The held times' fields of a TOUR line (PERF.50): median, p99, worst, and how many past 15, 33 and 100 ms.

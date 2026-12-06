@@ -61,13 +61,19 @@ func watch(phase: String, quiet: int, most: int) -> void:
 		still = 0 if rose else still + 1
 		worst = maxf(worst, ms)
 		if rose or ms > 50.0:
-			print("FRAME %s %s frame=%d ms=%.1f canvas=%d mesh=%d surface=%d draw=%d specialization=%d" % [label, phase, frames, ms,
-				seen[0], seen[1], seen[2], seen[3], seen[4]])
+			frame_line(phase, frames, ms, seen)
 		last = seen
 	var end: PackedInt32Array = counts()
 	print("PHASE %s %s frames=%d ms=%d worst_ms=%.1f canvas=+%d mesh=+%d surface=+%d draw=+%d specialization=+%d cached_scene=%d cached_all=%d pipeline_cache_kb=%d" % [label, phase, frames,
 		Time.get_ticks_msec() - began, worst, end[0] - start[0], end[1] - start[1], end[2] - start[2], end[3] - start[3], end[4] - start[4],
 		files_under("user://shader_cache", "Scene"), files_under("user://shader_cache", ""), bytes_under("user://vulkan") / 1024])
+
+func frame_line(phase: String, frames: int, ms: float, seen: PackedInt32Array) -> void:
+	var view: RID = root.get_viewport_rid()
+	print("FRAME %s %s frame=%d ms=%.1f render_cpu_ms=%.2f gpu_ms=%.2f canvas=%d mesh=%d surface=%d draw=%d specialization=%d" % [label,
+		phase, frames, ms, RenderingServer.viewport_get_measured_render_time_cpu(view)
+		+ RenderingServer.get_frame_setup_time_cpu(), RenderingServer.viewport_get_measured_render_time_gpu(view),
+		seen[0], seen[1], seen[2], seen[3], seen[4]])
 
 ## How many files the shader cache holds under the folders whose name begins with `prefix`.
 func files_under(path: String, prefix: String) -> int:
@@ -91,18 +97,22 @@ func bytes_under(path: String) -> int:
 	return sum
 
 func proven() -> void:
-	await process_frame
-	await process_frame
-	var wanted: int = CompileWait.shared().ticket()
 	var began: int = Time.get_ticks_msec()
 	var frames: int = 0
 	var worst: float = 0.0
-	while not CompileWait.shared().through(wanted):
+	stamp = Time.get_ticks_usec()
+	var wanted: int = 0
+	while wanted == 0 or not CompileWait.shared().through(wanted):
 		await process_frame
 		frames += 1
 		var now: int = Time.get_ticks_usec()
-		worst = maxf(worst, (now - stamp) / 1000.0)
+		var ms: float = (now - stamp) / 1000.0
+		worst = maxf(worst, ms)
 		stamp = now
+		if ms > 50.0:
+			frame_line("proof", frames, ms, counts())
+		if frames == 2:
+			wanted = CompileWait.shared().ticket()
 	var seen: PackedInt32Array = counts()
 	print("PROOF %s frames=%d ms=%d worst_ms=%.1f rounds=%d threads=%d mesh=%d surface=%d draw=%d specialization=%d" % [label, frames,
 		Time.get_ticks_msec() - began, worst, CompileWait.shared().rounds(), CompileWait.shared().threads(), seen[1], seen[2],
@@ -117,6 +127,7 @@ func run() -> void:
 	create_timer(float(HeadlessWorld.argument("limit", "600"))).timeout.connect(func() -> void: quit(2))
 	if DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
 	print("ENV label=%s method=%s adapter=%s unseen=%s show=%s low_priority_ratio=%s" % [label, RenderingServer.get_current_rendering_method(),
 		RenderingServer.get_video_adapter_name().replace(" ", "_"), unseen, show,
 		str(ProjectSettings.get_setting("threading/worker_pool/low_priority_thread_ratio"))])
