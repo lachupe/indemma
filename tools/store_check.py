@@ -337,6 +337,13 @@ def by_sha(files, prefix, sha):
     return next((p for p, v in sorted(files.items()) if p.startswith(prefix) and v['sha256'] == sha), None)
 
 
+def seed_digest(root=ROOT):
+    """The sha256 of the checkout's map seed, data/map (ADR 0265: the map is the repository's own); None where there is none."""
+    from bake import map_seed
+    path = os.path.join(root, 'data', 'map')
+    return map_seed.file_digest(path, 'sha256') if map_seed.is_seed(path) else None
+
+
 def placed(root=ROOT, record=None):
     """The files pull copies out of the store, as entries {where: 'placed', path (in the store), file (the copy),
     sha256, bytes}; an entry with `why` and no path where world.json names a map the record lacks."""
@@ -344,7 +351,8 @@ def placed(root=ROOT, record=None):
     files, made, out = record.get('files', {}), world_made(root), []
     def add(path, file):
         out.append({'where': 'placed', 'store': 'placed', 'path': path, 'file': file, **files[path]})
-    m = by_sha(files, 'maps/', made['map_sha256']) if made['map_sha256'] else None
+    m = 'data/map' if made['map_sha256'] and seed_digest(root) == made['map_sha256'] else None
+    m = m or (by_sha(files, 'maps/', made['map_sha256']) if made['map_sha256'] else None)
     if not m and not made['map_sha256'] and made['map_sha1']:
         # A bake from before 2026-10-18 names its map by sha1 only (world.json is a land file: found.json's stamp
         # changes with it, so it is not edited by hand): the store's map of that sha1.
@@ -358,7 +366,7 @@ def placed(root=ROOT, record=None):
     # a bake's map the store lacks is named here.
     if not m and made['map_sha256']:
         out.append({'where': 'placed', 'store': 'placed', 'path': f'maps/ (sha256 {made["map_sha256"]})', 'file': map_file(),
-                    'sha256': made['map_sha256'], 'why': 'no map of this sha256 in data/store.json'})
+                    'sha256': made['map_sha256'], 'why': 'neither data/map nor a map of data/store.json has this sha256'})
     # The grid is a file of the world pack (BAKE.14): pull_packs() puts it, pack_report() checks it. A record from before
     # the world branch (its world entry has no `branch`) still names it apart, as world/height_fine-<sha8>.bin of the
     # main tree or its history: until the release that moves the world to the branch lands everywhere.
