@@ -419,7 +419,6 @@ charges() {
   echo "$sum"
 }
 release() { local i fd; for i in "${!held[@]}"; do fd="${held[$i]}"; exec {fd}>&-; done; held=(); }
-# One look by the first in line: 0 with the slot (or every slot) held, every gate passed and the start written down.
 attempt() {
   local i fd lock busy=0 count=4 highest ok=1 first=1 room busy_slots=() charged
   exec {lock}>> "$dir/start.lock"
@@ -453,9 +452,6 @@ attempt() {
   fi
   if (( ok )) && ! load_ok; then why="the load is over $max_load"; ok=0; fi
   if (( ok )) && ! mem_ok; then why="under $min_mem_gb GB of memory available"; ok=0; fi
-  # FIX.827: from what is free now, not the whole RAM: beside a running Godot or bake, another starts only while it fits in
-  # MemAvailable less the player's reserve, and none while the memory pressure is high. Into an empty set of slots one may
-  # always start (the work slice's MemoryHigh holds it back from the player's memory).
   if (( ok && ! exclusive && busy > 0 )) && [[ "$godot_gb" != 0 ]]; then
     room="$(free_slots "$charge_gb")"
     if [[ "$room" =~ ^[0-9]+$ ]] && (( room < 1 )); then why="no room for this $charge_gb GB Godot beside the $reserve_gb GB kept for the player"; ok=0; fi
@@ -485,7 +481,7 @@ attempt() {
       for i in "${!held[@]}"; do echo "$$ $(born $$) $charge_gb" > "$dir/charge.$i"; done
     fi
   elif (( ! exclusive || ! inside )); then
-    release   # a waiter holds nothing between two looks; an exclusive one too (from inside a slot it keeps the free ones)
+    release
   fi
   exec {lock}>&-
   (( ok ))
