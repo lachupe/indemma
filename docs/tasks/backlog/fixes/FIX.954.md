@@ -37,6 +37,9 @@ The three are not one cause; 1 and 2 are the game's way pieces over a shell open
 
 Facts (tools/facts.py who, 2026-12-06): way.mouth is owned by src/runtime/rooms/way_mouth.gd:opening, and room_ways_builder.gd reads it, so 1 and 2 change in its owner: one drawer per way end. The shell's clip by built rooms has no row yet; a new row goes in with the change.
 99388's frame (space:thorny-cavern, edge table of bc898b161) has two rooms: 99388 CAVERN under rock, and 99390 SHALLOW, sky `open`, a lake. rooms.built_on() takes every non-shell room of the storey as built, so an open natural room is clipped as if it were a building's walls. That is the root of 3: "built" has to mean kit-built, and an open natural room beside the rock needs a natural mouth.
+Taken in with this ticket (the Coordinator, 2026-12-06, from <storage>/fable-review-1206/FINDINGS.md):
+- F09: tests/test_way_supports.py skips "every way stands inside its room" whenever 98609 up fails (a pinned id, a loosened check). The skip goes; the check passes or fails.
+- F02: arrow_boxes() (ARROW_HOLLOW 2.0) is carved after the ribs, so ribs lose the last word. Probe over the 602 frames of bc898b161 (scratch ribprobe.py): 21 arrow boxes reach a rib, 9 open it (field < 0 on the rib's line): 13975/13976 private tomb (hidden), 8144, 7466, 115134, 60210, 6888 (hidden), 109704, 38167. Each arrow stands 1.05 to 1.95 from its rib's line, inside its room (RIB_HALF 0.8). The fix: ribs and built rooms after the arrows, the clear distance read from the rim's own reach (one constant), a rule test that a rib beside an arrow still closes, then the whole-map census for arrow_buried 0. The open decision: a hidden way's arrow hollow is an alcove that gives the secret away.
 The Coordinator, 2026-12-06: take all three; branch from main after nb1206b (the new bake) lands.
 
 ## Handoff / resume
