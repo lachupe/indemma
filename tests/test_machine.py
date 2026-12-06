@@ -64,6 +64,22 @@ class MachineSettings(unittest.TestCase):
         self.assertIn(str(self.conf), out)
 
 
+    def test_verify_timeout_is_a_machine_key_with_one_owner(self):
+        self.assertEqual(self.sh("machine_resolve VERIFY_TIMEOUT; echo $machine_value"), "600")
+        self.conf.write_text("VERIFY_TIMEOUT=1500\n")
+        self.assertEqual(self.sh("machine_resolve VERIFY_TIMEOUT; echo $machine_value"), "1500")
+        self.assertEqual(self.sh("machine_resolve VERIFY_TIMEOUT; echo $machine_value", VERIFY_TIMEOUT="90"), "90")
+        out = subprocess.run([str(ROOT / "tools/machine.sh"), "--show"], env=self.env, capture_output=True, text=True).stdout
+        self.assertRegex(out, r"VERIFY_TIMEOUT +1500 ")
+
+    def test_no_tool_defaults_the_verify_timeout_itself(self):
+        """The capture's time limit is decided by machine.sh alone; a tool may pass one it was given, never a default."""
+        pattern = re.compile(r"\$\{VERIFY_TIMEOUT:-|VERIFY_TIMEOUT[\"']\)\s+or\b|TIMEOUT = int\(os\.environ")
+        offenders = [str(path.relative_to(ROOT)) for path in (ROOT / "tools").rglob("*")
+                     if path.suffix in (".py", ".sh") and path.is_file() and path.name != "machine.sh"
+                     and "lib" not in path.parts and pattern.search(path.read_text(errors="replace"))]
+        self.assertEqual(offenders, [])
+
     def test_test_host_is_one_helper(self):
         """orga review 9: the test machine's ssh name comes from TEST_HOST (environment, else the file), one fallback."""
         self.conf.write_text("TEST_HOST=boxa\n")
