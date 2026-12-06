@@ -61,6 +61,7 @@ func lay_sheet(stage: Node3D, sheet: Dictionary) -> int:
 			var piece: Node3D = make(item)
 			if piece == null:
 				failed += 1
+				print("model_gallery: MISSING %s in %s" % [item_name(item), sheet["name"]])
 				stage.add_child(label("MISSING\n" + item_name(item), at + Vector3.UP, 0.6, Color(1.0, 0.3, 0.3)))
 				continue
 			stage.add_child(piece)
