@@ -48,8 +48,27 @@ func stand_in_body() -> String:
 	return ""
 
 ## The race's entry, or an empty one.
+static var _shared: ProfileRaces = null
+
+static func shared() -> ProfileRaces:
+	if _shared == null:
+		_shared = ProfileRaces.new()
+	return _shared
+
 func race(id: String) -> Dictionary:
 	return find(races, id)
+
+func standing(status: Dictionary, profile: Dictionary) -> Dictionary:
+	var found: String = ""
+	for word: String in [str(status.get("race", "")), str(status.get("subrace", ""))]:
+		if found.is_empty() and not word.is_empty():
+			found = race_for_mume(word)
+	if found.is_empty():
+		found = str(profile.get("race", ""))
+	var side: String = str(race(found).get("side", "")) if not found.is_empty() else ""
+	if side.is_empty():
+		side = str(profile.get("side", ""))
+	return {"race": found, "side": side}
 
 func side(id: String) -> Dictionary:
 	return find(sides, id)

@@ -793,3 +793,4 @@ sound_mix_smoke fast
 material_kinds_smoke fast
 spell_sounds_smoke map
 cast_stance_smoke map
+caster_voice_smoke map
