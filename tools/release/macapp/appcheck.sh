@@ -18,6 +18,7 @@ else
   binary="$target"
 fi
 [[ -n "$binary" && -x "$binary" ]] || { echo "appcheck.sh: no executable at $target" >&2; exit 1; }
+binary="$(cd "$(dirname "$binary")" && pwd)/$(basename "$binary")"
 log="${APPCHECK_LOG:-$(mktemp -t appcheck)}"
 (cd "$(dirname "$binary")" && exec arch -"$arch" "$binary" --headless) > "$log" 2>&1 &
 pid=$!
