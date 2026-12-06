@@ -231,7 +231,8 @@ func check_owner() -> void:
 	RenderScale.choose(root, 0.85)
 	owner.watch(self)
 	owner.share()
-	check(is_equal_approx(owner.ceiling, 0.85) and Array(owner.steps) == [0.85, 0.75, 0.7, 0.5], "the owner takes the root's share as its ceiling")
+	check(is_equal_approx(owner.ceiling, 0.85) and same(owner.steps, [0.85, 0.75, 0.7, 0.5]),
+		"the owner takes the root's share as its ceiling: %s" % str(owner.steps))
 	RenderScale.choose(root, 1.0)
 	check(is_equal_approx(owner.ceiling, 1.0) and is_equal_approx(root.scaling_3d_scale, 1.0) and owner.step == 0,
 		"a share chosen goes through the owner: its ceiling and the root's")
@@ -246,3 +247,11 @@ func check_owner() -> void:
 	owner.unwatch()
 	owner.unshare()
 	check(RenderScale.shared() != owner, "unshared")
+
+func same(found: Array[float], wanted: Array) -> bool:
+	if found.size() != wanted.size():
+		return false
+	for index: int in found.size():
+		if not is_equal_approx(found[index], float(wanted[index])):
+			return false
+	return true
