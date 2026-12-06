@@ -2,6 +2,7 @@ extends SceneTree
 
 const Census = preload("res://tools/warm_kinds_census.gd")
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
+const MaterialKinds = preload("res://tools/material_kinds.gd")
 const RATCHET: String = "res://tests/unheld_kinds_ratchet.json"
 
 
@@ -42,12 +43,17 @@ func run() -> void:
 	if checking:
 		var stale: bool = not rooms_held(rooms) if built_rooms else FileAccess.get_file_as_string(ShaderWarmup.SHIPPED) != text
 		print("warm_kinds: ", "stale, run tools/warm_kinds.sh --rooms" if stale else "current", " (%d kinds)" % census.found.size())
-		quit(1 if stale or failed else 0)
+		var kinds_stale: bool = not MaterialKinds.differences().is_empty()
+		if kinds_stale:
+			print("warm_kinds: the saved material kinds are stale, run tools/material_kinds.sh")
+		quit(1 if stale or failed or kinds_stale else 0)
 		return
 	var out := FileAccess.open(ShaderWarmup.SHIPPED, FileAccess.WRITE)
 	out.store_string(text)
 	out.close()
 	print("warm_kinds: %d kinds written (%s)" % [census.found.size(), census.counts()])
+	if not MaterialKinds.differences().is_empty():
+		print("warm_kinds: now run tools/material_kinds.sh (the held standard materials are saved kinds)")
 	quit(1 if failed else 0)
 
 

@@ -3,16 +3,20 @@ extends RefCounted
 ## The materials the shader warm-up draws (given by the explorer's StartupWatch). Start-up only: moved out of MapLighting so that
 ## the bake's Godot reach does not take in the instance surround's shaders (ARCH.22).
 
-## One material of each shader of the project's that draws in 3D, and a plain StandardMaterial3D as ObjectView and the
-## lids make them: what the warm-up draws.
-static func all() -> Array[Material]:
-	var found: Array[Material] = []
-	const FOLDER: String = "res://src/runtime/world/shaders"
+const FOLDER: String = "res://src/runtime/world/shaders"
+
+static func shader_files() -> Array:
+	var found: Array = []
 	for file: String in DirAccess.get_files_at(FOLDER):
 		var name: String = file.trim_suffix(".remap")
-		if not name.ends_with(".gdshader"):
-			continue
-		var shader := load(FOLDER + "/" + name) as Shader
+		if name.ends_with(".gdshader"):
+			found.append(FOLDER.path_join(name))
+	return found
+
+static func all() -> Array[Material]:
+	var found: Array[Material] = []
+	for path: String in shader_files():
+		var shader := load(path) as Shader
 		if shader == null or shader.get_mode() != Shader.MODE_SPATIAL:
 			continue
 		var material := ShaderMaterial.new()

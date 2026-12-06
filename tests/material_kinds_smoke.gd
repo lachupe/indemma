@@ -28,7 +28,12 @@ func run() -> void:
 	var kept: BaseMaterial3D = MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.UNSHADED)
 	var id: String = ShaderWarmup.id_of(kept)
 	check(MaterialLibrary.kind_for_key(MaterialLibrary.shader_key(kept)) != null, "a library kind is found by its shader key")
-	var warm: BaseMaterial3D = ShaderWarmup.plain_from(id)
+	var warm: BaseMaterial3D = MaterialLibrary.kind_for_key(id.trim_prefix(ShaderWarmup.STD))
 	check(warm != null and ShaderWarmup.id_of(warm) == id, "the warm-up makes a library kind from the saved set")
+	var unsaved: PackedStringArray = []
+	for key: String in MaterialLibrary.held_keys():
+		if MaterialLibrary.kind_for_key(key) == null:
+			unsaved.append(key.left(40))
+	check(unsaved.is_empty(), "every standard material the warm-up holds is a saved kind (tools/warm_kinds.sh, then tools/material_kinds.sh): %s" % [unsaved])
 	print("material_kinds_smoke: ", "FAILED" if failed else "passed")
 	end_test(1 if failed else 0)

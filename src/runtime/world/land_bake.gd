@@ -30,7 +30,7 @@ extends Node
 # its compiles are through (a marker task, then WorkerClock.compiled(): no worker thread in a long unbroken run),
 # however long that takes: ring 0 draws live meanwhile. Never a time cap (FIX.573): Godot cannot cancel a compile, and
 # the first bake draw would block on it (for good on the laptop, 2026-11-20: "waited out at 90 s", then no frame). The start's
-# shader warm-up has the same materials (StartupWatch.warm_materials()) and, once a run has shown their pieces, their
+# shader warm-up has the same shaders (StartupWatch.warm_shaders()) and, once a run has shown their pieces, their
 # kinds (ShaderWarmup's record), so a later start compiles them while the map loads.
 #
 # The land's shader writes to_output() (linear) of colours it works in sRGB, and the viewport stores sRGB: the textures
@@ -176,16 +176,11 @@ static func frame(terrain: Node3D, hidden: bool) -> void:
 static func available() -> bool:
 	return RenderingServer.get_rendering_device() != null
 
-## The two variants of the land's shader, each on a material of its own: what the start's warm-up is handed
-## (StartupWatch.warm_materials()).
-static func warm_materials() -> Array[ShaderMaterial]:
-	var made: Array[ShaderMaterial] = []
-	# In Natural (Graphics > Land light, FEAT.382 C) ring 0 samples through the lit variant: that one is warmed instead.
+static func warm_shaders() -> Array[Shader]:
+	var made: Array[Shader] = []
 	var natural: bool = GraphicsSettings.live_land_light() == "natural"
 	for define: String in ["LAND_BAKE", "LAND_SAMPLED"]:
-		var material := ShaderMaterial.new()
-		material.shader = variant(define, natural and define == "LAND_SAMPLED")
-		made.append(material)
+		made.append(variant(define, natural and define == "LAND_SAMPLED"))
 	return made
 
 ## Set up on ring 0's material and mesh, its levels `detail_texels` across; the variants start compiling.

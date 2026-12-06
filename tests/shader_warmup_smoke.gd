@@ -70,7 +70,7 @@ func pieces() -> void:
 	var twin_ids: Array = MaterialLibrary.twins_of(base).map(func(made: Material) -> String: return ShaderWarmup.id_of(made))
 	check(twin_ids.has(ShaderWarmup.id_of(twin)) and not twin_ids.has(id),
 		"the see-through twin's id is among the library's twins of its material")
-	var again: BaseMaterial3D = ShaderWarmup.plain_from(ShaderWarmup.id_of(twin))
+	var again := ShaderWarmup.material_of(ShaderWarmup.id_of(twin)) as BaseMaterial3D
 	check(again != null and again.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and ShaderWarmup.id_of(again) == ShaderWarmup.id_of(twin),
 		"and a plain material made from an id has that id's combination of features")
 	var warmup := ShaderWarmup.new()
@@ -138,7 +138,7 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 		made.hold = ShaderWarmup.Hold.NONE
 		made.pipeline_cache_folder = pipes
 		made.cache_files = func() -> int: return files[0]
-		made.materials_provider = WarmMaterials.all
+		made.shaders_provider = WarmMaterials.shader_files
 		root.add_child(made)
 		return made
 	await stamp_across_scales(make)
@@ -228,7 +228,7 @@ func pass_spreads() -> void:
 	var warmup := ShaderWarmup.new()
 	warmup.shipped_path = list
 	warmup.record_path = folder + "/record.json"
-	warmup.materials_provider = WarmMaterials.all
+	warmup.shaders_provider = WarmMaterials.shader_files
 	root.add_child(warmup)
 	check(not warmup.holding_load() and not warmup.progress()["active"], "before it begins nothing is held")
 	warmup.begin(true)
@@ -291,7 +291,7 @@ func pass_spreads() -> void:
 	held.shipped_path = list
 	held.record_path = ""
 	held.twins_after = false
-	held.materials_provider = WarmMaterials.all
+	held.shaders_provider = WarmMaterials.shader_files
 	root.add_child(held)
 	held.begin(true)
 	frames = 0
@@ -305,7 +305,7 @@ func pass_spreads() -> void:
 	var cold := ShaderWarmup.new()
 	cold.shipped_path = list
 	cold.record_path = ""
-	cold.materials_provider = WarmMaterials.all
+	cold.shaders_provider = WarmMaterials.shader_files
 	root.add_child(cold)
 	cold.begin(true)
 	frames = 0
@@ -335,7 +335,7 @@ func made(list: String) -> ShaderWarmup:
 	var warmup := ShaderWarmup.new()
 	warmup.shipped_path = list
 	warmup.record_path = ""
-	warmup.materials_provider = WarmMaterials.all
+	warmup.shaders_provider = WarmMaterials.shader_files
 	root.add_child(warmup)
 	return warmup
 

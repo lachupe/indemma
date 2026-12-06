@@ -182,7 +182,44 @@ static func kinds() -> Dictionary[String, BaseMaterial3D]:
 			if not keys.has(twin_key):
 				keys[twin_key] = true
 				made["%s_%s" % [kind, twin_key_name(plain)]] = plain
+	for key: String in held_keys():
+		if keys.has(key):
+			continue
+		var held: BaseMaterial3D = from_key(key)
+		if held != null:
+			keys[key] = true
+			made[held_kind(key)] = held
 	return made
+
+static func held_kind(key: String) -> String:
+	return "held_" + key.md5_text().left(12)
+
+static func held_keys() -> PackedStringArray:
+	var found: PackedStringArray = []
+	var read: Variant = JsonFile.read(ShaderWarmup.SHIPPED)
+	if not read is Dictionary:
+		return found
+	for kind: Variant in (read as Dictionary).get("kinds", []):
+		var id: String = str((kind as Dictionary).get("m", "")) if kind is Dictionary else ""
+		if id.begins_with(ShaderWarmup.STD) and not found.has(id.trim_prefix(ShaderWarmup.STD)):
+			found.append(id.trim_prefix(ShaderWarmup.STD))
+	found.sort()
+	return found
+
+static func from_key(key: String) -> BaseMaterial3D:
+	var parts: PackedStringArray = key.split("|")
+	if parts.size() != SHADER_PROPERTIES.size() + 1 or not ClassDB.is_parent_class(parts[0], "BaseMaterial3D") \
+			or not ClassDB.can_instantiate(parts[0]):
+		return null
+	var material := ClassDB.instantiate(parts[0]) as BaseMaterial3D
+	for index: int in range(SHADER_PROPERTIES.size()):
+		var value: String = parts[index + 1]
+		var property: String = SHADER_PROPERTIES[index]
+		if value == "true" or value == "false":
+			material.set(property, value == "true")
+		elif value.is_valid_int():
+			material.set(property, value.to_int())
+	return material if shader_key(material) == key else null
 
 static func twins_of(material: Material) -> Array[Material]:
 	var found: Array[Material] = []

@@ -113,9 +113,7 @@ const STAGE_NAMES: Dictionary[Stage, String] = {Stage.OFF: "", Stage.PUMP: "the 
 	Stage.HOLD: "the first view's rooms being built", Stage.OPEN: "showing the first view",
 	Stage.STEP: "waiting between two steps of the first view", Stage.CLOSE: "the first view shown"}
 
-## The ShaderMaterials of the project's shaders and of those made in code, one each, asked for once the shaders are
-## made (WarmMaterials.all(), given by the explorer's StartupWatch).
-var materials_provider: Callable = Callable()
+var shaders_provider: Callable = Callable()
 var record_all: bool = false
 ## `--warm-trace`: the pass says what each long frame followed.
 var trace: bool = false
@@ -218,6 +216,9 @@ var _piece: String = ""
 ## By material id: the material; and what is held for good (the shaders must not be freed while they compile, nor
 ## after: MaterialLibrary's header).
 var _materials: Dictionary[String, Material] = {}
+var _maker: ShaderMaker = ShaderMaker.new()
+var _making: bool = false
+var _given: Array = []
 var _held: Array[Resource] = []
 var _meshes: Dictionary[String, Mesh] = {}
 var _started_ms: int = 0
@@ -623,6 +624,7 @@ func _ready() -> void:
 		read_kinds()
 
 func _exit_tree() -> void:
+	_maker.finish()
 	save_record()
 	if _hidden != null and is_instance_valid(_hidden):
 		_hidden.disable_3d = false
@@ -738,24 +740,6 @@ static func id_needs_tangents(id: String) -> bool:
 		var shader := load(id) as Shader
 		return shader != null and code_needs_tangents(shader.code)
 	return false
-
-static func plain_from(id: String) -> BaseMaterial3D:
-	var kind: BaseMaterial3D = MaterialLibrary.kind_for_key(id.trim_prefix(STD))
-	if kind != null:
-		return kind
-	var parts: PackedStringArray = id.trim_prefix(STD).split("|")
-	if parts.size() != MaterialLibrary.SHADER_PROPERTIES.size() + 1 or not ClassDB.is_parent_class(parts[0], "BaseMaterial3D") \
-			or not ClassDB.can_instantiate(parts[0]):
-		return null
-	var material := ClassDB.instantiate(parts[0]) as BaseMaterial3D
-	for index: int in range(MaterialLibrary.SHADER_PROPERTIES.size()):
-		var value: String = parts[index + 1]
-		var property: String = MaterialLibrary.SHADER_PROPERTIES[index]
-		if value == "true" or value == "false":
-			material.set(property, value == "true")
-		elif value.is_valid_int():
-			material.set(property, value.to_int())
-	return material if STD + MaterialLibrary.shader_key(material) == id else null
 
 ## The kinds of one piece: each surface's format and primitive with each material it is drawn in (the override, the
 ## surface's, the mesh's own, their next passes and the overlay). A Label3D and a Sprite3D are a kind by themselves.
@@ -1206,13 +1190,19 @@ func _advance(frame_ms: float) -> void:
 			elif _wait_frames >= 5:
 				stage = Stage.PLAIN if pass_mode == Pass.PLAIN else Stage.KICK
 		Stage.KICK:
-			for index: int in range(mini(_in_flight(), _kick.size())):
-				_make_material(_kick.pop_front())
-			if _kick.is_empty():
-				_provided()
-				_mark(Stage.ATTACH, 1)
-			else:
+			if _maker.running():
+				return
+			if _making:
+				_making = false
 				_mark(Stage.KICK, 0)
+				return
+			_take(_maker.take())
+			var asked: Array = _next_asked()
+			if asked.is_empty():
+				stage = Stage.ATTACH
+				return
+			_maker.start(asked)
+			_making = true
 		Stage.MARK:
 			if _marker_wait > 0:
 				if _after_mark == Stage.REVEAL:
@@ -1558,28 +1548,52 @@ func verdict_words() -> String:
 func out_of_sight() -> bool:
 	return out_of_sight_frames >= 10 and out_of_sight_frames * 2 >= set_frames
 
-## Makes the material of an id, bound to nothing: its shader starts compiling, and nothing waits for it.
 func _make_material(id: String) -> void:
 	if _materials.has(id):
 		return
 	if id.begins_with(STD):
-		var plain: BaseMaterial3D = plain_from(id)
-		if plain != null:
-			# One of each combination stays for good (the library's own keeping), and with it the shader.
-			MaterialLibrary.keep(plain)
-			_held.append(plain)
-			_materials[id] = plain
-	elif id.begins_with("res://"):
-		var shaded := material_of(id) as ShaderMaterial
-		if shaded != null:
-			shaded.shader.get_rid()
-			_held.append(shaded)
-			_materials[id] = shaded
+		_take([MaterialLibrary.kind_for_key(id.trim_prefix(STD))])
+	elif id.begins_with("res://") and ResourceLoader.exists(id):
+		_take([load(id)])
 	_piece = _short(id)
+
+func _next_asked() -> Array:
+	if shaders_provider.is_valid():
+		_given.append_array(shaders_provider.call())
+		shaders_provider = Callable()
+	var asked: Array = []
+	while asked.size() < _in_flight() and not _kick.is_empty():
+		var id: String = _kick.pop_front()
+		if _materials.has(id):
+			continue
+		if id.begins_with(STD):
+			var kind: String = str(MaterialLibrary.kind_index().get(id.trim_prefix(STD), ""))
+			if not kind.is_empty():
+				asked.append(MaterialLibrary.kind_path(kind))
+		elif id.begins_with("res://"):
+			asked.append(id)
+	while asked.size() < _in_flight() and not _given.is_empty():
+		asked.append(_given.pop_front())
+	return asked
+
+func _take(made: Array) -> void:
+	for item: Variant in made:
+		var material: Material = null
+		if item is BaseMaterial3D:
+			material = item as BaseMaterial3D
+			MaterialLibrary.keep(material as BaseMaterial3D)
+		elif item is Shader and (item as Shader).get_mode() == Shader.MODE_SPATIAL:
+			material = MaterialLibrary.shaded(item as Shader)
+		var id: String = id_of(material) if material != null else ""
+		if id.is_empty() or _materials.has(id):
+			continue
+		_materials[id] = material
+		_held.append(material)
+		_piece = _short(id)
 
 static func material_of(id: String) -> Material:
 	if id.begins_with(STD):
-		return plain_from(id)
+		return MaterialLibrary.from_key(id.trim_prefix(STD))
 	if id.begins_with("res://") and ResourceLoader.exists(id):
 		var shader := load(id) as Shader
 		if shader != null and shader.get_mode() == Shader.MODE_SPATIAL:
@@ -1596,19 +1610,14 @@ static func unmakeable(kind: Dictionary) -> String:
 		return "no mesh of this format"
 	return ""
 
-## The ShaderMaterials of the provider, by id, asked for once.
 func _provided() -> void:
-	if not materials_provider.is_valid():
+	if not shaders_provider.is_valid():
 		return
-	var given: Array = materials_provider.call()
-	materials_provider = Callable()
-	for entry: Variant in given:
-		var material := entry as ShaderMaterial
-		if material != null:
-			var id: String = id_of(material)
-			if not id.is_empty() and not _materials.has(id):
-				_materials[id] = material
-				_held.append(material)
+	var made: Array = []
+	for item: Variant in shaders_provider.call():
+		made.append(item if item is Shader else load(str(item)))
+	shaders_provider = Callable()
+	_take(made)
 
 ## A kind's name for the panel: the shader's file, or "standard material".
 static func _short(id: String) -> String:

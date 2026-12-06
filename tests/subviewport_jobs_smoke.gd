@@ -56,7 +56,7 @@ func warm_up_pass() -> void:
 	warmup.stamp_path = folder + "/stamp.json"
 	warmup.pending_path = folder + "/pending.json"
 	warmup.verdicts_path = folder + "/verdicts.json"
-	warmup.materials_provider = WarmMaterials.all
+	warmup.shaders_provider = WarmMaterials.shader_files
 	root.add_child(warmup)
 	warmup.begin(true)
 	var during: bool = false
