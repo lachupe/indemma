@@ -98,11 +98,13 @@ class Runner(unittest.TestCase):
                 mock.patch.object(piece_runner, "_mem_available_mb", return_value=3000 + 2400):
             self.assertEqual(piece_runner.workers_for("x"), 2)
             piece_runner.note_peak("people", 200)
-            self.assertEqual(piece_runner.workers_for("people"), 7)
+            self.assertEqual(piece_runner.workers_for("people"), 10)
             self.assertEqual(piece_runner.workers_for("people", 3), 3)
             self.assertEqual(piece_runner.workers_for("people", want=4), 4)
             piece_runner.note_peak("people", 1200)
             self.assertEqual(piece_runner.workers_for("people"), 1)
+            piece_runner.note_peak("people", 100)
+            self.assertEqual(piece_runner.workers_for("people"), 1, "a smaller run never lowers the charge")
         with mock.patch.dict(os.environ, {piece_runner.ENV: "12"}):
             self.assertEqual(piece_runner.workers_for("x"), 12)
 

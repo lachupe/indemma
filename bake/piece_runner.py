@@ -20,19 +20,24 @@ computed before it (a cache filled by an earlier key is fine when it holds the s
 
 N (workers_for()): BAKE_PIECE_WORKERS in the environment (the proofs: N=1, 4, 12), else BAKE_JOBS of machine.conf (all cores by default),
 capped by memory: (MemAvailable - PLAYER_RESERVE_GB) / the step's worker charge. The charge is the step's own measured worker peak (a
-worker's private memory, the pages it wrote, since the inherited state is shared), kept per step in <git common dir>/bake-pools/peaks.json
-by tools/lib/slot_charge.py's rule (the largest of the last runs, with its margin), as godot_slot.sh charges a Godot; DEFAULT_MB for a
-step never measured on this machine (PERF.2). Every pool of the bake is sized here: imap(), start() and the callers that fork their own
+worker's private memory, the pages it wrote, since the inherited state is shared), the most ever, kept per step in <git common dir>/
+bake-pools/peaks.json, with MARGIN, as godot_slot.sh charges a Godot its measured peak; DEFAULT_MB for a step never measured on this
+machine (PERF.2). Every pool of the bake is sized here: imap(), start() and the callers that fork their own
 processes (the planes tiles, the cave shell) ask workers_for(). N=1, a daemon process (a pool's worker cannot fork a pool of its own) or
 fewer keys than MIN_KEYS run in the parent, one key after another: the same values.
 """
 from __future__ import annotations
 
+import fcntl
+import json
+import math
 import multiprocessing as mp
 import os
+import tempfile
 import time
 
 DEFAULT_MB = 1200
+MARGIN = 1.15
 MIN_KEYS = 8
 ENV = "BAKE_PIECE_WORKERS"
 RECORD = os.path.join("bake-pools", "peaks.json")
@@ -60,20 +65,16 @@ def jobs():
     return ctx.machine_jobs()
 
 
-def _slot_charge():
-    import importlib.util
-    from bake import paths
-    spec = importlib.util.spec_from_file_location("slot_charge", os.path.join(paths.ROOT, "tools", "lib", "slot_charge.py"))
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+_RECORD = []
 
 
 def record_path():
-    """<git common dir>/bake-pools/peaks.json, '' outside git."""
-    from bake import paths
-    common = paths.common_dir()
-    return os.path.join(common, RECORD) if common else ""
+    """<git common dir>/bake-pools/peaks.json, '' outside git (asked once a process)."""
+    if not _RECORD:
+        from bake import paths
+        common = paths.common_dir()
+        _RECORD.append(os.path.join(common, RECORD) if common else "")
+    return _RECORD[0]
 
 
 def reserve_mb():
@@ -86,23 +87,40 @@ def reserve_mb():
         return 8 * 1024
 
 
+def _peaks(record):
+    try:
+        with open(record, encoding="utf-8") as handle:
+            data = json.load(handle)
+    except (OSError, ValueError):
+        return {}
+    return {k: int(v) for k, v in data.items() if isinstance(v, (int, float))} if isinstance(data, dict) else {}
+
+
 def worker_mb(step):
-    """What one worker of `step` is charged, MB: its measured peak with the margin, else DEFAULT_MB."""
+    """What one worker of `step` is charged, MB: the most it was ever measured to take, with MARGIN; DEFAULT_MB where never measured. The
+    most ever, not the last runs': a test's pool of the same step on a small map must not lower a real bake's charge."""
     record = record_path()
-    if not record:
-        return DEFAULT_MB
-    charge = _slot_charge()
-    return int(charge.charge(charge.load(record), step, DEFAULT_MB / 1024.0) * 1024)
+    peak = _peaks(record).get(step) if record else None
+    return int(math.ceil(peak * MARGIN)) if peak else DEFAULT_MB
 
 
 def note_peak(step, peak_mb):
-    """Keeps a pool's measured worker peak for `step` (the parent, after the pool)."""
+    """Keeps a pool's measured worker peak for `step` where it is the largest yet (the parent, after the pool)."""
     record = record_path()
     if not record or peak_mb <= 0:
         return
-    os.makedirs(os.path.dirname(record), exist_ok=True)
-    charge = _slot_charge()
-    charge.update(record, lambda peaks: charge.kept_after(peaks, step, int(peak_mb)))
+    folder = os.path.dirname(record)
+    os.makedirs(folder, exist_ok=True)
+    with open(record + ".lock", "a", encoding="utf-8") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        peaks = _peaks(record)
+        if peaks.get(step, 0) >= peak_mb:
+            return
+        peaks[step] = int(peak_mb)
+        handle, temporary = tempfile.mkstemp(dir=folder, prefix=".peaks.")
+        with os.fdopen(handle, "w", encoding="utf-8") as out:
+            json.dump(peaks, out, indent=0, sort_keys=True)
+        os.replace(temporary, record)
 
 
 def workers_for(step, count=None, want=None):
