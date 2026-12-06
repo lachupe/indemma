@@ -197,14 +197,23 @@ func _process(_delta: float) -> void:
 	FrameBudget.begin(&"side_draw")
 	var window: MapWindow = attached
 	if window != null and window.catalogue != null and window.overlay != null:
+		FrameBudget.begin(&"side_draw.table")
 		var ways: EdgeWays = EdgeWays.of(window.catalogue, window.overlay)
-		take_pieces(SidePieces.of(ways) if ways != null and ways.baked_loaded() else null)
+		var table: SidePieces = SidePieces.of(ways) if ways != null and ways.baked_loaded() else null
+		FrameBudget.end(&"side_draw.table")
+		FrameBudget.begin(&"side_draw.index")
+		take_pieces(table)
+		FrameBudget.end(&"side_draw.index")
 		catalogue = window.catalogue
+		FrameBudget.begin(&"side_draw.trees")
 		follow_trees()
+		FrameBudget.end(&"side_draw.trees")
 		visible = shown and window.details_shown
 		if visible and pieces != null:
+			FrameBudget.begin(&"side_draw.place")
 			follow_frame(pieces.frames.find(str(window.active_frame)), window.storeys_drawn())
 			follow_origin(window.origin)
+			FrameBudget.end(&"side_draw.place")
 			FrameBudget.begin(&"side_draw.shell")
 			pieces.use_shells(CaveShellFile.of(window.catalogue))
 			var here: Vector3 = window.center(window.current) if window.catalogue.rooms.has(window.current) else Vector3.ZERO
@@ -490,9 +499,11 @@ func reach_now() -> float:
 func build_near(here: Vector2, most: int) -> void:
 	var reach: float = reach_now()
 	var half: float = SidePieces.TILE * 0.5
+	FrameBudget.begin(&"side_draw.free")
 	for tile: Vector4i in built.keys():
 		if tile.x == _frame and centre_of(tile).distance_to(here) > reach + half * 1.5 + KEEP_MARGIN:
 			free_tile(tile)
+	FrameBudget.end(&"side_draw.free")
 	if _frame < 0:
 		return
 	_here = here
@@ -528,7 +539,9 @@ func took(posed: Dictionary, tile: Vector4i) -> void:
 		return
 	var names: PackedStringArray = posed["missing"]
 	if not names.is_empty():
+		FrameBudget.begin(&"side_draw.learn")
 		learn(names)
+		FrameBudget.end(&"side_draw.learn")
 		ask_tile(tile)
 		return
 	if again:

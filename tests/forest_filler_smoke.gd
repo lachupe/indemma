@@ -182,9 +182,9 @@ func synthetic() -> void:
 				low = low.min(Vector2(pose.origin.x, pose.origin.z))
 				high = high.max(Vector2(pose.origin.x, pose.origin.z))
 			check(poses.size() == layer.multimesh.instance_count, "A filler layer keeps its poses")
-			if high.x - low.x > MapFillerScript.LAYER_CELL or high.y - low.y > MapFillerScript.LAYER_CELL:
+			if high.x - low.x > FillerPose.LAYER_CELL or high.y - low.y > FillerPose.LAYER_CELL:
 				wide += 1
-	check(wide == 0, "No filler layer wider than a cell of %.0f units: %d" % [MapFillerScript.LAYER_CELL, wide])
+	check(wide == 0, "No filler layer wider than a cell of %.0f units: %d" % [FillerPose.LAYER_CELL, wide])
 	# Every tier with Tree shadows off: no chunk and no shadow layer casts.
 	filler.tree_shadows = "off"
 	for word: String in ["near", "normal", "far"]:

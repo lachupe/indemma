@@ -252,15 +252,13 @@ static func settled(tree: SceneTree, app: MapExplorer, frames: int = 3) -> void:
 # -- Waiting on the game ----------------------------------------------------------------------------------------------
 # Each waits for one named thing; a tool takes the one that is the condition it measures.
 
-## Whether anything is still being built, freed or made: the window's streaming (MapWindow.settled()), the surround's
-## mesh, the distant map's level, the land's base worked out ahead, the overlay laid out again, the side tiles out with a worker.
 static func busy(app: MapExplorer) -> bool:
 	var window: MapWindow = app.window
 	if not window.settled() or window.surround.building or window.horizon.building:
 		return true
-	var sides := window.get_node_or_null(^"SideDraw") as SideDraw
-	if sides != null and sides.building():
-		return true   # PERF.14: side tiles posed on workers, not yet taken up
+	for hook: Node in window.get_children():
+		if hook is WindowHook and (hook as WindowHook).building():
+			return true
 	if app.world_terrain.progress().y > 0:
 		return true
 	return app.document.overlay_worker != null
