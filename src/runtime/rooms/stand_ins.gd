@@ -1,45 +1,35 @@
 class_name StandIns
 extends RefCounted
-## Procedural stand-in models for the border kinds that have no real model yet (docs borders design 2026-11-03, section 6;
-## slice A2; the user: "For the missing models, just place a real simple generated one ... We have to iterate fast here.").
-## Coverage first, looks later: each kind is one plain generator (rock, log, wall, five fences, mound, reed, snow, ice).
-##
-## mesh(kind, seed) is deterministic and built once per kind and seed bucket (BUCKETS of them; the seed is folded into a
-## bucket), shared through MaterialLibrary.shapes().built() like BarrierRocks.mesh(); never made per piece. The bucket picks the
-## height inside the kind's range, so a few sizes of each kind exist. The mesh stands on y 0, centred on x and z by its
-## bounds, flat shaded white (the tint is a fact: the caller colours it), every mesh scaled so its height is exactly `height`.
-##
-## facts(kind, seed) is what placement needs (the mesh, a Shape, carries them as `facts`):
-##   kind, bucket, tint,
-##   height      the mesh's height (inside HEIGHT[kind]),
-##   extent      the bounds' size (x, y, z),
-##   radius      the footprint radius: the farthest a vertex lies from the origin on the ground plane,
-##   Openings (StandInOpenings.KINDS; kinds beside KINDS) add passage_width, passage_height, passage_center, axis, facing and,
-##   for a door leaf, leaf_size, hinge_side, hinge_point, states; see stand_in_openings.gd.
-##   seat        underside points (Vector3, in mesh space): the lowest vertex in each of 8 sectors round the origin,
-##               the one nearest the middle and the lowest of all, all within SEAT_BAND of the base; A3 sinks the piece until these
-##               meet the land ("nothing floats or is buried").
 
-## The mesh of a stand-in, with its placement facts.
 class Shape extends ArrayMesh:
 	var facts: Dictionary = {}
 
 const KINDS: PackedStringArray = ["rock", "log", "wall", "fence_post_rail", "fence_split_rail", "fence_wattle",
-	"fence_palisade", "fence_gate", "mound", "reed", "snow", "ice"]
+	"fence_palisade", "fence_gate", "mound", "reed", "snow", "ice", "tree_broad", "tree_conifer", "bush", "tuft", "house",
+	"tower", "tent", "ship", "deck", "post", "panel", "item", "block"]
+const SHAPES: Dictionary[String, String] = {
+	"tree_broad": "tree_broad", "tree_conifer": "tree_conifer", "bush": "bush", "tuft": "tuft", "rock": "rock", "log": "log",
+	"mound": "mound", "wall": "wall", "fence": "fence_post_rail", "door_leaf": "door_leaf_planks", "arch": "arch_built",
+	"house": "house", "tower": "tower", "tent": "tent", "ship": "ship", "deck": "deck", "post": "post", "panel": "panel",
+	"item": "item", "block": "block",
+}
+const SHADER: Shader = preload("res://src/runtime/world/shaders/stand_in.gdshader")
 const BUCKETS: int = 8
-## The height range of each kind, metres; a mesh's height lies inside it.
 const HEIGHT: Dictionary[String, Vector2] = {
 	"rock": Vector2(0.3, 8.0), "log": Vector2(0.3, 1.4), "wall": Vector2(0.6, 2.0),
 	"fence_post_rail": Vector2(0.8, 1.6), "fence_split_rail": Vector2(0.8, 1.6), "fence_wattle": Vector2(0.8, 1.6),
 	"fence_palisade": Vector2(1.5, 3.0), "fence_gate": Vector2(1.0, 2.0), "mound": Vector2(0.6, 2.5),
 	"reed": Vector2(1.5, 2.5), "snow": Vector2(1.5, 4.0), "ice": Vector2(0.5, 2.5),
-	# openings (StandInOpenings.KINDS)
 	"arch_built": Vector2(2.2, 3.5), "arch_natural": Vector2(2.5, 4.0), "arch_grown": Vector2(2.5, 4.0),
 	"gate_frame": Vector2(1.8, 2.6), "stile": Vector2(0.9, 1.3), "door_leaf_planks": Vector2(1.6, 2.4),
 	"door_leaf_slab": Vector2(1.6, 2.4), "door_leaf_bars": Vector2(1.6, 2.4), "door_leaf_hide": Vector2(1.6, 2.4),
 	"tunnel_mouth": Vector2(2.4, 3.4), "cave_mouth": Vector2(1.2, 3.6), "portal_front": Vector2(2.4, 4.0),
 	"ford_stones": Vector2(0.15, 0.4), "ornament_lantern": Vector2(1.6, 2.6), "ornament_carved": Vector2(1.2, 2.2),
 	"ornament_cairn": Vector2(0.4, 1.2),
+	"tree_broad": Vector2(3.0, 8.0), "tree_conifer": Vector2(4.0, 10.0), "bush": Vector2(0.5, 1.5), "tuft": Vector2(0.2, 0.6),
+	"house": Vector2(4.0, 7.0), "tower": Vector2(8.0, 16.0), "tent": Vector2(2.0, 4.0), "ship": Vector2(3.0, 8.0),
+	"deck": Vector2(0.8, 1.5), "post": Vector2(2.0, 4.0), "panel": Vector2(1.0, 3.0), "item": Vector2(0.6, 1.2),
+	"block": Vector2(0.5, 1.5),
 }
 const TINT: Dictionary[String, Color] = {
 	"rock": Color(0.66, 0.66, 0.67), "log": Color(0.38, 0.28, 0.2), "wall": Color(0.6, 0.58, 0.54),
@@ -52,19 +42,27 @@ const TINT: Dictionary[String, Color] = {
 	"tunnel_mouth": Color(0.4, 0.3, 0.2), "cave_mouth": Color(0.55, 0.55, 0.56), "portal_front": Color(0.58, 0.56, 0.52),
 	"ford_stones": Color(0.6, 0.6, 0.58), "ornament_lantern": Color(0.4, 0.32, 0.22), "ornament_carved": Color(0.5, 0.38, 0.26),
 	"ornament_cairn": Color(0.64, 0.64, 0.65),
+	"tree_broad": Color(0.33, 0.42, 0.24), "tree_conifer": Color(0.22, 0.34, 0.22), "bush": Color(0.35, 0.45, 0.26),
+	"tuft": Color(0.5, 0.56, 0.3), "house": Color(0.62, 0.52, 0.36), "tower": Color(0.6, 0.58, 0.54),
+	"tent": Color(0.66, 0.58, 0.44), "ship": Color(0.42, 0.32, 0.22), "deck": Color(0.5, 0.4, 0.28),
+	"post": Color(0.45, 0.36, 0.26), "panel": Color(0.55, 0.5, 0.42), "item": Color(0.52, 0.5, 0.48),
+	"block": Color(0.55, 0.48, 0.38),
 }
-## Underside points lie within this fraction of the height (plus SEAT_FLAT) above the base.
 const SEAT_BAND: float = 0.15
 const SEAT_FLAT: float = 0.02
 
-## The shared mesh of `kind` for `seed`; an unknown kind gives null.
 static func mesh(kind: String, seed: int) -> Mesh:
 	if not HEIGHT.has(kind):
 		return null
 	var bucket: int = posmod(seed, BUCKETS)
 	return MaterialLibrary.shapes().built("stand_in:%s:%d" % [kind, bucket], func() -> Mesh: return _make(kind, bucket))
 
-## The placement facts of mesh(kind, seed) (see the header); empty for an unknown kind.
+static func shape_mesh(shape: String) -> Mesh:
+	return mesh(SHAPES[shape], 0) if SHAPES.has(shape) else null
+
+static func material() -> Material:
+	return MaterialLibrary.shaded(SHADER)
+
 static func facts(kind: String, seed: int) -> Dictionary:
 	var made: Mesh = mesh(kind, seed)
 	if made == null:
@@ -96,10 +94,22 @@ static func _make(kind: String, bucket: int) -> Mesh:
 			_drift(tris, rng, bucket)
 			smooth = true
 		"ice": _ice(tris, rng)
+		"tree_broad": _tree_broad(tris, rng)
+		"tree_conifer": _tree_conifer(tris, rng)
+		"bush": _bush(tris, rng)
+		"tuft": _tuft(tris, rng)
+		"house": _house(tris, rng)
+		"tower": _tower(tris, rng)
+		"tent": _tent(tris, rng)
+		"ship": _ship(tris, rng)
+		"deck": _deck(tris, rng)
+		"post": _post(tris, rng)
+		"panel": _panel(tris, rng)
+		"item": _item(tris, rng)
+		"block": _block(tris, rng)
 		_: meta = StandInOpenings.build(kind, rng, bucket, tris)
 	return _finish(kind, bucket, tris, tall, smooth, meta)
 
-## Centres `tris` on x and z, stands it on y 0, scales it to `tall`, builds the mesh and its facts.
 static func _finish(kind: String, bucket: int, tris: PackedVector3Array, tall: float, smooth: bool, meta: Dictionary = {}) -> Mesh:
 	var low := Vector3(INF, INF, INF)
 	var high := Vector3(-INF, -INF, -INF)
@@ -118,12 +128,13 @@ static func _finish(kind: String, bucket: int, tris: PackedVector3Array, tall: f
 	var bounds_high := Vector3(-INF, -INF, -INF)
 	for p: Vector3 in tris:
 		tool.set_uv(Vector2(p.x, p.z))
+		tool.set_color(Color.WHITE)
 		tool.add_vertex(p)
 		radius = maxf(radius, Vector2(p.x, p.z).length())
 		bounds_low = bounds_low.min(p)
 		bounds_high = bounds_high.max(p)
 	tool.generate_normals()
-	tool.set_material(MaterialLibrary.standard(Color.WHITE))
+	tool.set_material(material())
 	var made := Shape.new()
 	tool.commit(made)
 	made.facts = ({"kind": kind, "bucket": bucket, "tint": TINT[kind], "height": bounds_high.y - bounds_low.y,
@@ -131,7 +142,6 @@ static func _finish(kind: String, bucket: int, tris: PackedVector3Array, tall: f
 	StandInOpenings.add_facts(made.facts, meta, shift, scale)
 	return made
 
-## The underside points: the lowest vertex of each of 8 sectors among those in the base band, plus the one nearest the middle.
 static func _seat(tris: PackedVector3Array, tall: float) -> PackedVector3Array:
 	var band: float = tall * SEAT_BAND + SEAT_FLAT
 	var best: Array[Vector3] = []
@@ -158,7 +168,6 @@ static func _seat(tris: PackedVector3Array, tall: float) -> PackedVector3Array:
 	out.append(lowest)
 	return out
 
-# ---- soup helpers: a part is triangles round a reference point inside it, wound so the front face (clockwise) looks out ----
 
 static func _tri(tris: PackedVector3Array, a: Vector3, b: Vector3, c: Vector3, inside: Vector3) -> void:
 	var outward: Vector3 = (a + b + c) / 3.0 - inside
@@ -171,7 +180,6 @@ static func _quad(tris: PackedVector3Array, a: Vector3, b: Vector3, c: Vector3, 
 	_tri(tris, a, b, c, inside)
 	_tri(tris, a, c, d, inside)
 
-## A box of half size `half` at `at`, turned `yaw` about y and leaned `lean` about z, each corner moved by up to `jitter` of it.
 static func _box(tris: PackedVector3Array, rng: RandomNumberGenerator, at: Vector3, half: Vector3, yaw: float = 0.0,
 		jitter: float = 0.0, lean: float = 0.0) -> void:
 	var basis := Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, lean)
@@ -183,7 +191,6 @@ static func _box(tris: PackedVector3Array, rng: RandomNumberGenerator, at: Vecto
 	for f: Array in [[0, 1, 3, 2], [4, 5, 7, 6], [0, 1, 5, 4], [2, 3, 7, 6], [0, 2, 6, 4], [1, 3, 7, 5]]:
 		_quad(tris, c[f[0]], c[f[1]], c[f[2]], c[f[3]], at)
 
-## A tapered cylinder from `a` (radius ra) to `b` (radius rb); rb 0 makes a point (a stake's tip).
 static func _rod(tris: PackedVector3Array, a: Vector3, b: Vector3, ra: float, rb: float, sides: int = 6) -> void:
 	var axis: Vector3 = (b - a).normalized()
 	var side: Vector3 = axis.cross(Vector3.UP if absf(axis.y) < 0.95 else Vector3.RIGHT).normalized()
@@ -199,8 +206,6 @@ static func _rod(tris: PackedVector3Array, a: Vector3, b: Vector3, ra: float, rb
 		if rb > 0.0:
 			_tri(tris, b, b + d0 * rb, b + d1 * rb, middle)
 
-## A noise-displaced icosphere of radii `radii`, divided `depth` times, its underside cut flat at y `floor_y` (in radii);
-## `bumps` the displacement. Rock, mound, snow and the root disc are this.
 static func _blob(tris: PackedVector3Array, rng: RandomNumberGenerator, radii: Vector3, bumps: float, depth: int,
 		floor_y: float, at: Vector3 = Vector3.ZERO, chip: bool = false) -> void:
 	var points: PackedVector3Array = []
@@ -256,13 +261,10 @@ static func _half(points: PackedVector3Array, halves: Dictionary[int, int], a: i
 	halves[key] = points.size() - 1
 	return points.size() - 1
 
-# ---- the kinds (nominal units about a metre; _finish scales each to its height) ----
 
-## A chipped, squashed icosphere with a flat underside: wider than tall, sunk a little.
 static func _rock(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
 	_blob(tris, rng, Vector3(rng.randf_range(0.9, 1.5), 1.0, rng.randf_range(0.8, 1.3)), 0.18, 2, -0.6, Vector3.ZERO, true)
 
-## A tapered trunk lying along x, a flattened root disc standing at one end, a snag stub up from the middle.
 static func _log(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
 	var length: float = rng.randf_range(4.0, 7.0)
 	var r: float = 0.5
@@ -278,10 +280,7 @@ static func _log(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
 	var base := Vector3(length * 0.55, y + r * 0.5, 0.0)
 	_rod(tris, base, base + Vector3(0.3, 1.1, rng.randf_range(-0.3, 0.3)), r * 0.22, r * 0.12, 5)
 
-## Stacked jittered blocks in courses, each course shorter than the last (stepped), upper blocks knocked out here and there.
 static func _wall(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
-	# FIX.439: every course spans the whole run (5 long), the joints staggered by a shorter first stone on the odd courses. The courses used to
-	# shorten toward the top, so the shape fitted to a wall piece was a stepped pile whose pieces stood apart as columns with sky between them.
 	var courses: int = rng.randi_range(3, 5)
 	var row_h: float = 0.32
 	for j: int in range(courses):
@@ -297,17 +296,14 @@ static func _wall(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
 				Vector3(w * 0.5, row_h * 0.5, rng.randf_range(0.22, 0.32)), rng.randf_range(-0.12, 0.12), 0.08)
 			x += w
 
-## Square posts and two rails between them.
 static func _post_rail(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
 	var bays: int = rng.randi_range(2, 3)
 	var gap: float = 1.6
 	for i: int in range(bays + 1):
 		_box(tris, rng, Vector3(float(i) * gap, 0.5, 0.0), Vector3(0.12, 0.5 + rng.randf_range(0.0, 0.08), 0.12), 0.0, 0.1)
-	# Stout posts and rails (MAPEDIT.901, the user 2026-11-16: the fence "thicker"): the old 0.07 posts and 0.035 rails read as a thread.
 	for level: float in [0.35, 0.75]:
 		_box(tris, rng, Vector3(float(bays) * gap * 0.5, level, 0.14), Vector3(float(bays) * gap * 0.5, 0.06, 0.05), 0.0, 0.05)
 
-## Rails laid in a zigzag, three high, crossing at the ends.
 static func _split_rail(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
 	var bays: int = rng.randi_range(2, 3)
 	for level: int in range(3):
@@ -317,7 +313,6 @@ static func _split_rail(tris: PackedVector3Array, rng: RandomNumberGenerator) ->
 			var b := Vector3(float(i + 1) * 1.5 + 0.2, 0.15 + float(level) * 0.25, 0.3 * sign_z)
 			_rod(tris, a, b, 0.06, 0.05, 5)
 
-## A woven panel: stakes with horizontal bands passing in front and behind in turn.
 static func _wattle(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
 	var stakes: int = rng.randi_range(6, 8)
 	var width: float = float(stakes - 1) * 0.28
@@ -329,7 +324,6 @@ static func _wattle(tris: PackedVector3Array, rng: RandomNumberGenerator) -> voi
 			_box(tris, rng, Vector3((float(i) + 0.5) * 0.28, 0.12 + float(k) * 0.16, z), Vector3(0.14, 0.04, 0.025), 0.0, 0.1)
 	_box(tris, rng, Vector3(width * 0.5, 0.01, 0.0), Vector3(width * 0.5, 0.01, 0.03))
 
-## Close-set pointed stakes of uneven height.
 static func _palisade(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
 	for i: int in range(rng.randi_range(8, 11)):
 		var x: float = float(i) * 0.3
@@ -337,7 +331,6 @@ static func _palisade(tris: PackedVector3Array, rng: RandomNumberGenerator) -> v
 		_rod(tris, Vector3(x, 0.0, rng.randf_range(-0.03, 0.03)), Vector3(x, top, 0.0), 0.13, 0.13, 6)
 		_rod(tris, Vector3(x, top, 0.0), Vector3(x, top + 0.35, 0.0), 0.13, 0.0, 6)
 
-## A gate leaf: two stiles, three rails and a diagonal brace.
 static func _gate(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
 	var w: float = rng.randf_range(1.4, 1.8)
 	for x: float in [0.0, w]:
@@ -346,12 +339,10 @@ static func _gate(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
 		_box(tris, rng, Vector3(w * 0.5, y, 0.0), Vector3(w * 0.5, 0.05, 0.03), 0.0, 0.05)
 	_rod(tris, Vector3(0.0, 0.15, 0.04), Vector3(w, 0.95, 0.04), 0.035, 0.035, 4)
 
-## A noise blob in leaf or thorn colour: bucket 0 mod 3 a hedge chunk (long), 1 a bramble (wide, low), 2 a thicket core (tall).
 static func _mound(tris: PackedVector3Array, rng: RandomNumberGenerator, bucket: int) -> void:
 	var radii: Vector3 = [Vector3(1.8, 1.0, 0.8), Vector3(1.5, 0.7, 1.5), Vector3(0.9, 1.4, 0.9)][bucket % 3]
 	_blob(tris, rng, radii, 0.3, 2, -0.5)
 
-## A clump of thin leaning blades, each a narrow quad tapering to a tip, drawn from both sides.
 static func _reed(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
 	for i: int in range(rng.randi_range(9, 14)):
 		var foot := Vector3(rng.randf_range(-0.35, 0.35), 0.0, rng.randf_range(-0.35, 0.35))
@@ -365,8 +356,6 @@ static func _reed(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
 		tris.append_array([foot + side, foot - side, mid - side * 0.7, foot + side, mid - side * 0.7, mid + side * 0.7])
 		tris.append_array([mid + side * 0.7, mid - side * 0.7, tip])
 
-## A long wind-shaped drift along x: a gentle windward slope (-z), one steep lee face (+z), low at its ends; the higher buckets
-## carry a cornice lip overhanging the lee side at the crest. Tall enough to close a side.
 static func _drift(tris: PackedVector3Array, rng: RandomNumberGenerator, bucket: int) -> void:
 	var first: int = tris.size()
 	_blob(tris, rng, Vector3(3.2, 1.0, 1.2), 0.1, 3, -0.25)
@@ -382,9 +371,110 @@ static func _drift(tris: PackedVector3Array, rng: RandomNumberGenerator, bucket:
 	if bucket >= 4:
 		_blob(tris, rng, Vector3(1.8, 0.22, 0.45), 0.08, 2, -1.0, Vector3(rng.randf_range(-0.5, 0.5), 0.88, 0.3))
 
-## A faceted pale block: two or three jittered, leaning prisms together.
 static func _ice(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
 	for i: int in range(rng.randi_range(2, 3)):
 		var h: float = rng.randf_range(0.6, 1.0) if i == 0 else rng.randf_range(0.3, 0.7)
 		_box(tris, rng, Vector3(float(i) * 0.5 - 0.3, h, rng.randf_range(-0.2, 0.2)), Vector3(rng.randf_range(0.3, 0.5), h, rng.randf_range(0.25, 0.4)),
 			rng.randf_range(0.0, PI), 0.18, rng.randf_range(-0.25, 0.25))
+
+static func _tree_broad(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
+	var crown: float = rng.randf_range(1.2, 1.6)
+	_rod(tris, Vector3.ZERO, Vector3(0.0, 1.6, 0.0), 0.22, 0.16, 6)
+	_blob(tris, rng, Vector3(crown, crown * 0.85, crown), 0.15, 1, -0.7, Vector3(0.0, 1.6 + crown * 0.6, 0.0))
+
+static func _tree_conifer(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
+	_rod(tris, Vector3.ZERO, Vector3(0.0, 1.0, 0.0), 0.18, 0.14, 6)
+	var y: float = 0.7
+	var r: float = rng.randf_range(1.0, 1.3)
+	for k: int in range(3):
+		_rod(tris, Vector3(0.0, y, 0.0), Vector3(0.0, y + r * 1.6, 0.0), r, 0.0, 8)
+		y += r * 0.9
+		r *= 0.75
+
+static func _bush(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
+	_blob(tris, rng, Vector3(0.6, 0.5, 0.6), 0.2, 1, -0.6, Vector3(0.0, 0.3, 0.0))
+	_blob(tris, rng, Vector3(0.45, 0.4, 0.45), 0.2, 1, -0.6, Vector3(0.5, 0.25, 0.15))
+	_blob(tris, rng, Vector3(0.4, 0.35, 0.4), 0.2, 1, -0.6, Vector3(-0.4, 0.22, -0.2))
+
+static func _tuft(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
+	for i: int in range(6):
+		var turn: float = TAU * float(i) / 6.0 + rng.randf_range(-0.3, 0.3)
+		var foot := Vector3(cos(turn), 0.0, sin(turn)) * 0.08
+		var tip: Vector3 = foot * 4.0 + Vector3(0.0, rng.randf_range(0.7, 1.0), 0.0)
+		var side := Vector3(-sin(turn), 0.0, cos(turn)) * 0.06
+		tris.append_array([foot - side, foot + side, tip, foot + side, foot - side, tip])
+
+static func _house(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
+	var w: float = rng.randf_range(1.0, 1.4)
+	var d: float = rng.randf_range(0.8, 1.1)
+	var eaves: float = 1.0
+	var ridge: float = eaves + rng.randf_range(0.6, 0.9)
+	_box(tris, rng, Vector3(0.0, eaves * 0.5, 0.0), Vector3(w, eaves * 0.5, d))
+	var inside := Vector3(0.0, (eaves + ridge) * 0.5, 0.0)
+	var a := Vector3(-w - 0.1, eaves, -d - 0.1)
+	var b := Vector3(w + 0.1, eaves, -d - 0.1)
+	var c := Vector3(w + 0.1, eaves, d + 0.1)
+	var e := Vector3(-w - 0.1, eaves, d + 0.1)
+	var top_a := Vector3(-w - 0.1, ridge, 0.0)
+	var top_b := Vector3(w + 0.1, ridge, 0.0)
+	_quad(tris, a, b, top_b, top_a, inside)
+	_quad(tris, e, c, top_b, top_a, inside)
+	_tri(tris, a, e, top_a, inside)
+	_tri(tris, b, c, top_b, inside)
+	_quad(tris, a, b, c, e, inside)
+
+static func _tower(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
+	var r: float = rng.randf_range(0.8, 1.0)
+	_rod(tris, Vector3.ZERO, Vector3(0.0, 4.0, 0.0), r, r * 0.92, 6)
+	_rod(tris, Vector3(0.0, 4.0, 0.0), Vector3(0.0, 4.3, 0.0), r * 1.15, r * 1.15, 6)
+	_rod(tris, Vector3(0.0, 4.3, 0.0), Vector3(0.0, 5.6, 0.0), r * 1.15, 0.0, 6)
+
+static func _tent(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
+	_rod(tris, Vector3.ZERO, Vector3(0.0, rng.randf_range(1.0, 1.3), 0.0), 1.0, 0.0, 8)
+
+static func _ship(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
+	var length: float = rng.randf_range(2.6, 3.4)
+	var half: float = length * 0.5
+	var inside := Vector3(0.0, 0.3, 0.0)
+	var keel_a := Vector3(-half * 0.8, 0.0, 0.0)
+	var keel_b := Vector3(half * 0.8, 0.0, 0.0)
+	var bow := Vector3(half, 0.6, 0.0)
+	var stern := Vector3(-half, 0.6, 0.0)
+	var port_a := Vector3(-half * 0.7, 0.6, -0.5)
+	var port_b := Vector3(half * 0.7, 0.6, -0.5)
+	var star_a := Vector3(-half * 0.7, 0.6, 0.5)
+	var star_b := Vector3(half * 0.7, 0.6, 0.5)
+	_quad(tris, keel_a, keel_b, port_b, port_a, inside)
+	_quad(tris, keel_a, keel_b, star_b, star_a, inside)
+	_tri(tris, keel_b, port_b, bow, inside)
+	_tri(tris, keel_b, star_b, bow, inside)
+	_tri(tris, keel_a, port_a, stern, inside)
+	_tri(tris, keel_a, star_a, stern, inside)
+	_quad(tris, port_a, port_b, star_b, star_a, inside)
+	_tri(tris, port_b, bow, star_b, inside)
+	_tri(tris, port_a, stern, star_a, inside)
+	_rod(tris, Vector3(0.0, 0.6, 0.0), Vector3(0.0, 2.6, 0.0), 0.06, 0.04, 5)
+	_box(tris, rng, Vector3(0.0, 1.8, 0.0), Vector3(0.05, 0.6, 0.7))
+
+static func _deck(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
+	var length: float = rng.randf_range(2.5, 3.5)
+	_box(tris, rng, Vector3(0.0, 0.1, 0.0), Vector3(length * 0.5, 0.1, 0.6))
+	for z: float in [-0.55, 0.55]:
+		_box(tris, rng, Vector3(0.0, 0.9, z), Vector3(length * 0.5, 0.04, 0.04))
+		for x: float in [-length * 0.45, 0.0, length * 0.45]:
+			_box(tris, rng, Vector3(x, 0.5, z), Vector3(0.05, 0.4, 0.05))
+
+static func _post(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
+	_rod(tris, Vector3.ZERO, Vector3(0.0, 2.6, 0.0), 0.09, 0.07, 6)
+	_box(tris, rng, Vector3(0.0, 2.7, 0.0), Vector3(0.16, 0.14, 0.16))
+
+static func _panel(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
+	_box(tris, rng, Vector3(0.0, 0.7, 0.0), Vector3(rng.randf_range(0.5, 0.8), 0.7, 0.04))
+
+static func _item(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
+	_box(tris, rng, Vector3(0.0, 0.6, 0.0), Vector3(0.05, 0.6, 0.02))
+	_box(tris, rng, Vector3(0.0, 0.32, 0.0), Vector3(0.18, 0.03, 0.04))
+
+static func _block(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
+	_box(tris, rng, Vector3(0.0, 0.42, 0.0), Vector3(0.5, 0.42, 0.5))
+	_box(tris, rng, Vector3(0.0, 0.9, 0.0), Vector3(0.44, 0.06, 0.44))

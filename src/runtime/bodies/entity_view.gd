@@ -603,8 +603,11 @@ func configure_creature(appearance: Dictionary, title: String) -> void:
 	var height: float = TypedRead.num(appearance, "height", HEIGHT)
 	_height = height
 	weapons.side = str(appearance.get("side", ""))
-	if not BodyModel.build_model(self, str(appearance.get("model", "")), height):
+	var path: String = str(appearance.get("model", ""))
+	if not BodyModel.build_model(self, path, height):
 		BodyModel.build_capsule(self, material)
+	elif Silhouettes.is_path(path):
+		Silhouettes.paint(model, tint)
 	var own: Variant = appearance.get("clips", {})
 	if own is Dictionary:
 		var own_clips: Dictionary = own

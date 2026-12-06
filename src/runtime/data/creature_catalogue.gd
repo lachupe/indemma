@@ -30,8 +30,6 @@ const FALLBACK_TINT: Color = Color(0.55, 0.53, 0.48)
 ## `girth` widens it, for a stand-in that should read heavier than what it borrows. They belong
 ## to one model, so none of them outlives a change of model: see with_model().
 const LOOK_KEYS: Array[String] = ["body_tint", "clips", "rise", "turn", "girth"]
-## Where the plain silhouettes are, one scene per shape (tools/make_silhouettes.gd).
-const SILHOUETTE_ROOT: String = "res://assets/creatures/silhouettes"
 
 var archetypes: Dictionary[String, Dictionary] = {}
 ## Every model found under CREATURE_ROOT.
@@ -228,16 +226,6 @@ func townsfolk(mob_name: String) -> Dictionary:
 		"tint": Color(str(neutral.get("tint", FALLBACK_TINT.to_html(false)))),
 	}
 
-## What an archetype looks like, named directly rather than found by matching a creature's
-## name. `variation` only decides which of several equally good models is used, so that a
-## given creature keeps its appearance; it is not matched against archetype words.
-##
-## The archetype's own models come first, its `female_models` first of all for a name that says
-## a woman. Only when none is installed is its declared stand-in used, with the stand-in's own
-## height, body tint and clips, and `stand_in` set in the result. Failing both, a humanoid
-## archetype takes one of the townsfolk and a beast its plain silhouette, with `silhouette` set.
-## A creature named tiny, young or huge is drawn that much smaller or larger (`size_words`); none is drawn with its
-## longest side under SMALLEST (BodyModel.fit_factor()).
 func appearance_of(archetype: String, variation: String) -> Dictionary:
 	var entry: Dictionary = archetypes.get(archetype, {})
 	var model: String = ""
@@ -255,7 +243,6 @@ func appearance_of(archetype: String, variation: String) -> Dictionary:
 		"tint": Color(str(entry.get("tint", "#8a8377"))),
 	}
 	if entry.has("side"):
-		# Whose side the creature is on, "evil" or none: what it may carry (WeaponProps.model_path()).
 		appearance["side"] = str(entry["side"])
 	add_looks(appearance, entry)
 	var stand_in: Variant = entry.get("stand_in", {})
@@ -268,17 +255,14 @@ func appearance_of(archetype: String, variation: String) -> Dictionary:
 			appearance["stand_in"] = true
 			if substitute.has("height"):
 				appearance["height"] = TypedRead.num(substitute, "height")
-			# The archetype's clips were written for its proper model, not the substitute.
 			for key: String in LOOK_KEYS:
 				appearance.erase(key)
 			add_looks(appearance, substitute)
 	var beast: bool = not TypedRead.flag(entry, "fallback", true)
 	if str(appearance["model"]).is_empty() and beast:
-		var shape: Variant = entry.get("silhouette", "")
-		var spec: Dictionary = shape if shape is Dictionary else {"shape": str(shape)}
-		var path: String = SILHOUETTE_ROOT.path_join(str(spec.get("shape", "")) + ".tscn")
-		if not str(spec.get("shape", "")).is_empty() and ResourceLoader.exists(path):
-			appearance["model"] = path
+		var spec: Dictionary = silhouette_of(archetype)
+		if not spec.is_empty():
+			appearance["model"] = Silhouettes.path_of(str(spec["shape"]))
 			appearance["silhouette"] = true
 			for key: String in LOOK_KEYS:
 				appearance.erase(key)
@@ -287,11 +271,14 @@ func appearance_of(archetype: String, variation: String) -> Dictionary:
 		appearance["model"] = pick_fallback(variation)
 		for key: String in LOOK_KEYS:
 			appearance.erase(key)
-	# Every kind, beasts and people alike (the user, 2026-10-09, TODO FIX.122: "For now, probably every kind"): a young
-	# troll is smaller than his comrades. Nothing is drawn under SMALLEST, so a snake or an ant can be seen: that is
-	# BodyModel.fit_factor()'s, on the body's longest side, since a flat body's height says little of its size.
 	appearance["height"] = TypedRead.num(appearance, "height") * size_of(variation, archetype)
 	return appearance
+
+func silhouette_of(archetype: String) -> Dictionary:
+	var entry: Dictionary = archetypes.get(archetype, neutral)
+	var shape: Variant = entry.get("silhouette", "")
+	var spec: Dictionary = TypedRead.dict_of(shape).duplicate() if shape is Dictionary else {"shape": str(shape)}
+	return spec if str(spec.get("shape", "")) in Silhouettes.SHAPES else {}
 
 func size_of(mob_name: String, archetype: String = "") -> float:
 	var entry: Dictionary = archetypes.get(archetype, {})

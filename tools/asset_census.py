@@ -103,7 +103,6 @@ RECORD_KEYS = {"record", "records", "prompt", "prompts", "reference", "reference
 TIER_CAPS = {"player": "high", "big": "medium"}
 TIER_ORDER = ("low", "medium", "high")
 CREATURE_ROOT = "assets/creatures"
-SILHOUETTE_ROOT = "assets/creatures/silhouettes"
 ZONE_PAINTINGS = "assets/zones/areas"
 # Every folder lister of the game (DirAccess listings) and what the census does with it.
 LISTERS = {
@@ -729,12 +728,6 @@ class Creatures:
             borrowed = self.reach(stand.get("models", []), stand.get("exclude", []), False, sexed=False)
             for p in borrowed:
                 out.setdefault(p, "archetype '%s' stand-in" % name)
-            if borrowed or entry.get("fallback", True) is not False:
-                continue
-            shape = entry.get("silhouette", "")
-            shape = shape.get("shape", "") if isinstance(shape, dict) else str(shape)
-            if shape:
-                out.setdefault("%s/%s.tscn" % (SILHOUETTE_ROOT, shape), "archetype '%s' silhouette" % name)
         neutral = self.table.get("neutral", {})
         for p in self.pool(neutral.get("models", []), neutral.get("exclude", [])):
             out.setdefault(p, "townsfolk (neutral)")

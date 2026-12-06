@@ -73,3 +73,26 @@ by the Coordinator; the study found a null piece would be cached for good as a f
 WallPieces (MaterialLibrary.shapes().built()), RoomWaysBuilder and NatureKit.clump(), so it needs one cache guard
 (KitLoad.misses()) and a forbid check first: <storage>/houses-sides-1202/perf3/PLAN.md. Measurement: no tour run (arch's
 slots held by the landing package); before/after numbers still owed.
+
+### Slice S0 (2026-12-06, branch perf/3-standins-s0): the stand-in set and its two owners
+
+Design: Fable, <storage>/perf/fable-standins-1206/DESIGN.md (sections 1 and 4, row S0). PERF.12 (the always-loaded stand-in
+kit) is folded into PERF.3: its kit is this slice.
+Done: one shader and material for every stand-in (src/runtime/world/shaders/stand_in.gdshader, StandIns.material(): vertex
+colour times the instance's `tint`, matte, flat). World pieces: StandIns gains 13 kinds (tree_broad, tree_conifer, bush,
+tuft, house, tower, tent, ship, deck, post, panel, item, block) and StandIns.SHAPES, the 20 loading shapes (fence, door_leaf
+and arch are the existing fence_post_rail, door_leaf_planks and arch_built); shape_mesh(). Figures: Silhouettes
+(src/runtime/bodies/silhouettes.gd), 24 shapes made in code (the design's table lists 24: man, elf, dwarf, hobbit, orc,
+troll, mount with its `saddle` point, quadruped, hound, bird, and the 14 old ones), model path `silhouette:<shape>`,
+BodyModel.load_scene()/exists() resolve it, EntityView paints the archetype's tint. The 14 silhouette .tscn and
+tools/make_silhouettes.gd are deleted (the .tscn live in the store's creatures pack: drop them there at landing).
+Facts rows figure.silhouette (every archetype and the townsfolk name one, 42 added; CreatureCatalogue.silhouette_of()) and
+model.stand_in (tools/model_stand_ins.gd writes data/render/model_stand_ins.json: 1,454 model files, path to shape, box
+min, box size, file hash; creatures, animations and texture variants are outside it: a figure's stand-in is its silhouette).
+The catalogue's `stand_in` keeps its meaning (a substitute real body).
+Rules: tests/stand_ins_smoke.gd _loading_shapes(), tests/creatures_smoke.gd (every archetype names a silhouette),
+tests/test_model_stand_ins.py (every model file has a row written from its current bytes).
+Behaviour now: a beast with no installed model and no silhouette before (wolf, spider, bear...) is drawn as its silhouette
+instead of nothing. Nothing else uses the set yet (S1-S3).
+Next action: the user's look at <storage>/perf/standins-s0/sheet.png (matte one colour, recommended; or half see-through),
+then S1 (KitLoad never waits).

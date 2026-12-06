@@ -157,7 +157,7 @@ func installed_checks() -> void:
 			var model: String = str(catalogue.appearance_of(archetype, archetype + variation)["model"])
 			for word: String in banned:
 				check(not word in model, "%s never resolves to %s (%s)" % [archetype, word, model])
-			check(model.is_empty() or ResourceLoader.exists(model), "%s resolved to a model that exists" % archetype)
+			check(model.is_empty() or BodyModel.exists(model), "%s resolved to a model that exists" % archetype)
 	for name: String in ["Bob", "Broga", "a thing from beyond", "an obsessed man searches", "a clerk"]:
 		var model: String = str(catalogue.resolve(name)["model"])
 		for word: String in banned:
@@ -264,9 +264,12 @@ func installed_checks() -> void:
 	check(str(catalogue.resolve("a green dragon")["model"]).get_file() == "Mithnaur_Tripo.glb"
 		and bool(catalogue.resolve("a green dragon").get("stand_in", false)), "a green dragon is Mithnaur's body, standing in")
 	check(str(catalogue.resolve("a balrog")["model"]).get_file() == "Flame_Of_Udun_Tripo.glb", "a balrog is the Balrog's body")
+	for archetype: String in catalogue.archetypes:
+		check(not catalogue.silhouette_of(archetype).is_empty(), "%s names a silhouette of Silhouettes.SHAPES" % archetype)
+	check(str(catalogue.silhouette_of("").get("shape", "")) in Silhouettes.SHAPES, "the townsfolk name a silhouette")
 	for pair: Array in [["a thick mist", "cloud"]]:
 		var shaped: Dictionary = catalogue.resolve(str(pair[0]))
-		check(bool(shaped.get("silhouette", false)) and str(shaped["model"]).get_file() == str(pair[1]) + ".tscn",
+		check(bool(shaped.get("silhouette", false)) and Silhouettes.shape_of(str(shaped["model"])) == str(pair[1]),
 			"%s is drawn as the %s silhouette, not %s" % [pair[0], pair[1], shaped["model"]])
 		var figure := EntityView.new()
 		root.add_child(figure)

@@ -1,18 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The border stand-in models' rules (slice A2 of the borders design, 2026-11-03), read off StandIns for every kind and several seeds:
-#   built       every kind makes a non-empty mesh with finite bounds, standing on y 0;
-#   height      the height lies in the kind's range and equals the fact;
-#   same seed   the same seed gives the same vertices, and one shared mesh object; seeds in one bucket share it;
-#   facts       extent is the bounds' size, radius lies between half the larger side and half the diagonal, and
-#               the seat points are inside the bounds, near the base, and not empty.
-#   openings    (StandInOpenings.KINDS, every seed) all vertices are finite; a frame's passage is positive, smaller than the frame,
-#               and inside the extent, its axis and facing are unit and square; a door leaf has a hinge on the side it names,
-#               all three states, a closed state that is the identity, and fits every frame's passage within a sane scale;
-#               ford stones and ornaments carry no passage.
-#
-#   ./run.sh --headless --script tests/stand_ins_smoke.gd
 
 var failed: bool = false
 const SEEDS: Array[int] = [0, 1, 2, 3, 5, 7, 11, 100, 12345, -4]
@@ -48,7 +36,6 @@ func _opening(kind: String, tag: String, f: Dictionary, box: AABB) -> void:
 	var facing: Vector3 = f["facing"]
 	check(absf(axis.length() - 1.0) < EPS and absf(facing.length() - 1.0) < EPS and absf(axis.dot(facing)) < EPS, "%s: axis and facing are square" % tag)
 
-## A leaf of every kind, scaled to the passage of every frame, stays within a sane scale and not wider than the frame.
 func _leaves_fit_frames() -> void:
 	for frame: String in ["arch_built", "arch_natural", "arch_grown", "gate_frame", "tunnel_mouth", "portal_front"]:
 		for leaf: String in ["door_leaf_planks", "door_leaf_slab", "door_leaf_bars", "door_leaf_hide"]:
@@ -59,6 +46,39 @@ func _leaves_fit_frames() -> void:
 				check(fit.x > 0.4 and fit.x < 2.5 and fit.y > 0.4 and fit.y < 2.5, "%s/%s/%d: leaf fits the passage (scale %s)" % [leaf, frame, seed, fit])
 				var size: Vector2 = (lf["leaf_size"] as Vector2) * fit
 				check(size.x <= float(ff["passage_width"]) + EPS and size.y <= float(ff["passage_height"]) + EPS, "%s/%s/%d: leaf not larger than the passage" % [leaf, frame, seed])
+
+func _loading_shapes() -> void:
+	for shape: String in StandIns.SHAPES:
+		var made: Mesh = StandIns.shape_mesh(shape)
+		check(made != null and made.get_surface_count() == 1 and made.surface_get_material(0) == StandIns.material(),
+			"world shape %s: one surface in the stand-in material" % shape)
+	for shape: String in Silhouettes.SHAPES:
+		var made: Mesh = Silhouettes.mesh(shape)
+		check(made != null and made.get_surface_count() == 1 and made.surface_get_material(0) == StandIns.material(),
+			"silhouette %s: one surface in the stand-in material" % shape)
+		if made == null:
+			continue
+		var box: AABB = made.get_aabb()
+		var triangles: int = int(Silhouettes.facts(shape)["triangles"])
+		check(triangles >= 12 and triangles <= 400, "silhouette %s: %d triangles" % [shape, triangles])
+		check(absf(box.position.y) < EPS and box.size.y > 0.0 and box.size.is_finite(), "silhouette %s stands on y 0" % shape)
+		check(Silhouettes.mesh(shape) == made, "silhouette %s: shared, not made again" % shape)
+		var scene: PackedScene = BodyModel.load_scene(Silhouettes.path_of(shape))
+		var body: Node3D = scene.instantiate() as Node3D if scene != null else null
+		check(body != null and BodyModel.measure(body).size.is_equal_approx(box.size), "silhouette %s: its path draws it" % shape)
+		if body != null:
+			body.free()
+	var saddle: Vector3 = Silhouettes.facts("mount")["saddle"]
+	check(Silhouettes.mesh("mount").get_aabb().grow(EPS).has_point(saddle), "the mount's saddle lies on it")
+	var record: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/render/model_stand_ins.json"))
+	var rows: Dictionary = TypedRead.dict(record, "models") if record is Dictionary else {}
+	check(not rows.is_empty(), "the model stand-in record reads")
+	var unknown: PackedStringArray = []
+	for path: Variant in rows:
+		if not StandIns.SHAPES.has(str((rows[path] as Array)[0])):
+			unknown.append(str(path))
+	check(unknown.is_empty(), "every model's stand-in is a shape of StandIns.SHAPES: %s" % ", ".join(unknown.slice(0, 5)))
+	check(Silhouettes.mesh("nothing") == null and StandIns.shape_mesh("nothing") == null, "an unknown shape gives null")
 
 func run() -> void:
 	var kinds: PackedStringArray = StandIns.KINDS + StandInOpenings.KINDS
@@ -102,7 +122,6 @@ func run() -> void:
 				finite = finite and v.is_finite()
 			check(finite, "%s: every vertex finite" % tag)
 			if kind == "wall":
-				# FIX.439: a wall is as long at its top as at its foot (no stepped pile): the vertices of its top fifth reach across most of its length
 				var top_low: float = INF
 				var top_high: float = -INF
 				for v: Vector3 in vertices:
@@ -112,14 +131,13 @@ func run() -> void:
 				check(top_high - top_low >= extent.x * 0.85, "%s: the top course runs the wall's length (%.2f of %.2f)" % [tag, top_high - top_low, extent.x])
 			if StandInOpenings.KINDS.has(kind):
 				_opening(kind, tag, f, box)
-			# same seed, same mesh; made once and shared
 			check(StandIns.mesh(kind, seed) == made, "%s: shared, not made again" % tag)
 			check(StandIns.mesh(kind, seed + StandIns.BUCKETS) == made, "%s: a bucket's seeds share a mesh" % tag)
-		# determinism across a fresh build (the cache bypassed)
 		var again: Mesh = StandIns._make(kind, 3)
 		var first: Mesh = StandIns.mesh(kind, 3)
 		check((again.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array) == (first.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array),
 			"%s: the same seed builds the same vertices" % kind)
 	_leaves_fit_frames()
+	_loading_shapes()
 	check(StandIns.mesh("nothing", 1) == null, "an unknown kind gives null")
 	end_test(1 if failed else 0)
