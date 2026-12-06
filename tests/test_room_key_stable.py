@@ -182,7 +182,6 @@ KNOWN_MAP_HASH_DATA = {
     "data/overlays/props.json.gz",
     "data/overlays/readings_light.json",
     "data/overlays/readings_materials.json",
-    "data/world/manifest.json",
     "data/world/pandora_match.json",
     "data/world/readings/index.json",
     "data/world/readings/sides/index.json",

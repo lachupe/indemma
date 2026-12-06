@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://bake/steps/bake_step.gd"
 
 # The way bake (FIX.795 step 1): where every way up and down stands, decided ONCE, by the rules (WayRules), on the map laid out as the
 # game lays it (BakeLoad, the shipped layers, the story on) over the land of BakeFolder (release.sh: the stage-1 land, beside the ledges;
@@ -29,39 +29,39 @@ func run() -> void:
 	var out: String = BakeLoad.argument("out")
 	if map_path.is_empty() or out.is_empty():
 		push_error("bake_ways: --map= and --out= are needed")
-		quit(2)
+		done(2)
 		return
 	var started: int = Time.get_ticks_msec()
 	var ledges: String = BakeLoad.argument("ledges")
 	if ledges.is_empty() and not give_shell():
-		quit(1)
+		done(1)
 		return
 	if not FileAccess.file_exists(BakeFolder.named(FrontStairs.NAME)):
 		push_error("bake_ways: %s has no %s (the edge step's, copied in by the land bake)" % [BakeFolder.folder(), FrontStairs.NAME])
-		quit(1)
+		done(1)
 		return
 	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, not ledges.is_empty(), "", true)
 	if not laid.error.is_empty():
 		push_error(laid.error)
-		quit(1)
+		done(1)
 		return
 	if not ledges.is_empty():
 		if not LedgeInput.write(laid.catalogue, laid.overlay, map_path, ledges) or not give_shell():
-			quit(1)
+			done(1)
 			return
 		laid.catalogue.layout.plan_ledges = false
 	var counts: Dictionary = {}
 	var ends: Dictionary = records(laid.catalogue, laid.overlay, counts)
 	var sides: Variant = _sides(counts)
 	if sides == null:
-		quit(1)
+		done(1)
 		return
 	var text: String = JSON.stringify({"schema": WayRecords.SCHEMA, "tool": "bake/steps/bake_ways.gd", "ends": ends, "sides": sides}, "", false)
 	DirAccess.make_dir_recursive_absolute(out.get_base_dir())
 	var written := FileAccess.open(out, FileAccess.WRITE)
 	if written == null:
 		push_error("bake_ways: cannot write %s" % out)
-		quit(1)
+		done(1)
 		return
 	written.store_buffer(text.to_utf8_buffer().compress(FileAccess.COMPRESSION_GZIP))   # a plain gzip file: Python's gzip reads it
 	written.close()
@@ -78,7 +78,7 @@ func run() -> void:
 	if nowhere.size() > most:
 		push_error("bake_ways: %d ways down fit on no spot of their plate, not even a trapdoor's opening, more than the %d of %s (grow the plate or move the way by hand)" % [
 			nowhere.size(), most, RATCHET])
-		quit(3)
+		done(3)
 		return
 	var keys: Array = counts.keys()
 	keys.sort()
@@ -88,7 +88,7 @@ func run() -> void:
 	var side_rows: int = ((sides as Dictionary)["rows"] as Dictionary).size()
 	print("bake_ways: %d rooms' ways, %d side ways (%s) -> %s (%.1f s)" % [ends.size(), side_rows, ", ".join(by), out,
 		(Time.get_ticks_msec() - started) / 1000.0])
-	quit(0)
+	done(0)
 
 static func give_shell() -> bool:
 	var shell: String = BakeLoad.argument("shell-rooms")
