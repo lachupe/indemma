@@ -38,6 +38,14 @@ Sources of the events (ADR 0272: sounds start from typed events; no MUME text in
 
 Fact and owner: new: sound.action (which action sound plays for an event and where), one owner in src/runtime/audio/; drawn check in the branch.
 
+### 2026-12-06: your own scream falling into a deathtrap
+The user (verbatim): "Your own scream when falling into a death trap (use that famiust movie scream!)". Id
+`you.fall_scream`: a long falling scream on the deathtrap's fall, from the body, with the room's echo (FEAT.552),
+fading as you drop, then a thud and silence. The shipped file is a CC0 Wilhelm-style scream, not the Wilhelm scream
+itself: that recording is Warner Bros' (Distant Drums, 1951), never released under a free licence, and copies online
+are of unclear status. A player who wants the real one puts `you.fall_scream.ogg` in their own sounds folder
+(FEAT.544); nothing a player adds is shipped.
+
 ## Acceptance
 
 - Walking plays steps in time with the figure's feet, by the ground under it; swimming and wading sound in water; sneaking is silent.

@@ -248,7 +248,8 @@ Follow-ups and open points:
   kept CC0 library, Sonniss or AI-made sounds if the user asks.
 - Ideas the user named, all in the tickets above: picking items, buying, mending, dialogs, walking and swimming, classic
   RPG sounds (FEAT.550); mobs when hit, attacked, damaged and in special attacks (FEAT.551); footsteps in halls with
-  echo (FEAT.552); the player's own music and sounds (FEAT.544).
+  echo (FEAT.552); the player's own music and sounds (FEAT.544); your own scream falling into a deathtrap, Wilhelm-style
+  (FEAT.550; the real Wilhelm scream only from the player's own folder, FEAT.544).
 
 ## Handoff / resume
 
