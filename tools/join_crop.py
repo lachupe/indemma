@@ -17,7 +17,8 @@ border is cut whole. Then
   with its name, so a new field never rides along stale.
 
 Carried: the files the join reads (DOCUMENTS, GZIPPED, RASTERS, the sea mask, the runs); one the source lacks is listed in crop.json
-`missing` and the join's pass that reads it stops on the crop. Not carried: what the join writes anew (water_sheet.bin, mouth_seats.json, side_land.json)
+`missing` and the join's pass that reads it stops on the crop. A source that holds a file the join reads when it is there and the crop has no rule for
+yet (NO_RULE_YET: sides.json, corridors.bin, the arguments' join_args.pkl) stops the crop. Not carried: what the join writes anew (water_sheet.bin, mouth_seats.json, side_land.json)
 and what it never reads; world.json still names those. Two crops of one folder are byte-equal."""
 from __future__ import annotations
 
@@ -378,7 +379,7 @@ WORLD = fields(doors=fields(list=rows(fields(room=room))), anchors=rows(fields(r
                surface=fields(areas=cell_rects), fit=drop, heights=drop)
 
 WRITTEN_BY_THE_JOIN = ("water_sheet.bin", "mouth_seats.json", "side_land.json")
-UNREAD = ("sides.json",)
+NO_RULE_YET = ("sides.json", "corridors.bin", "join_args.pkl")
 
 
 def _read(folder, name):
@@ -498,7 +499,7 @@ def crop(source, out, block):
     if os.path.isdir(out) and os.listdir(out):
         raise ValueError("%s is not empty" % out)
     os.makedirs(out, exist_ok=True)
-    for name in UNREAD:
+    for name in NO_RULE_YET:
         if os.path.exists(os.path.join(source, name)):
             raise NoRule("%s: no crop rule for this file" % name)
     meta = json.loads(_read(source, "world.json"))

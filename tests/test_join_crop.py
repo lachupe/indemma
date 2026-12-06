@@ -365,6 +365,14 @@ class JoinCropTest(unittest.TestCase):
             del doc["a_new_field"]
             dump(self.source, name, doc)
 
+    def test_a_file_the_join_reads_with_no_rule_stops_the_crop(self):
+        for name in join_crop.NO_RULE_YET:
+            put(self.source, name, b"x")
+            with self.assertRaises(join_crop.NoRule) as raised:
+                join_crop.crop(self.source, os.path.join(self.tmp.name, "refused_" + name), BLOCK)
+            self.assertIn(name, str(raised.exception))
+            os.remove(os.path.join(self.source, name))
+
     def test_a_block_outside_the_box_is_refused(self):
         with self.assertRaises(ValueError):
             join_crop.crop(self.source, os.path.join(self.tmp.name, "outside"), (9, 14, -2, -1))
