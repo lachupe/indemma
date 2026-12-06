@@ -4,6 +4,7 @@
 class_name SurroundCover
 extends RefCounted
 
+const TUFT_SHADER: Shader = preload("res://src/runtime/world/shaders/tuft.gdshader")
 ## The tufts on the ground near the rooms: how far out, how far apart their places are, and what share
 ## of those places take one (by the share of green country round the anchor).
 const COVER_REACH: float = 40.0
@@ -18,7 +19,7 @@ const STONES: Array[String] = ["rock_small", "rock_small_a", "rock_small_flat"]
 ## camera pulled far back draws none. The batches hold only the tufts within reach of the focus, filled
 ## again when the focus has moved TUFT_STEP (fill_cover()), and each batch is left out whole past
 ## TUFT_EYE_FAR + 2 TUFT_FAR from the camera (visibility_range_end; the Compatibility renderer does not
-## fade a visibility range, so the sinking is done in the tufts' own shader, tuft_shader()).
+## fade a visibility range, so the sinking is done in the tufts' own shader, tuft.gdshader).
 const TUFT_NEAR: float = 26.0
 const TUFT_FAR: float = 42.0
 const TUFT_SINK: float = 6.0
@@ -125,15 +126,10 @@ func tufts_drawn() -> int:
 func tufts_made() -> int:
 	return tuft_count
 
-## A tuft's material: the palette's, as Palette.shade() makes it, on the tufts' own shader when it can be
-## made (tuft_shader()), which sinks each one by its distance from the focus and from the camera.
 func tuft_material(source: StandardMaterial3D, tint: Color) -> Material:
 	var base: ShaderMaterial = Palette.shade(source, tint, 0.45)
-	var shader: Shader = TuftShader.tuft_shader()
-	if shader == null:
-		return base
 	var material := ShaderMaterial.new()
-	material.shader = shader
+	material.shader = TUFT_SHADER
 	for uniform: Dictionary in base.shader.get_shader_uniform_list():
 		var value: Variant = base.get_shader_parameter(str(uniform["name"]))
 		if value != null:

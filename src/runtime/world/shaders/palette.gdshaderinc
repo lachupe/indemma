@@ -120,8 +120,13 @@ vec4 surface_weight(int part, int a, int b, float share) {
 }
 #endif
 
+#ifdef TUFT_SINK
+#include "res://src/runtime/world/shaders/tuft_sink.gdshaderinc"
+#endif
 void vertex() {
-	// MultiMesh passes a per-instance colour here; a plain mesh passes white.
+#ifdef TUFT_SINK
+	VERTEX *= tuft_keep(MODEL_MATRIX[3].xyz, INV_VIEW_MATRIX[3].xyz);
+#endif
 	instance_tint = COLOR;
 #ifdef PALETTE_SURFACES
 	int surface_a = clamp(int(round(CUSTOM0.r * 255.0)), 0, 11);

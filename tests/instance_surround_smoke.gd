@@ -81,7 +81,7 @@ func check_tufts(cover: Dictionary) -> void:
 		var batch: MultiMesh = (node as MultiMeshInstance3D).multimesh
 		check((node as GeometryInstance3D).visibility_range_end > 0.0, "A batch of tufts is left out far from the camera")
 		check((node as GeometryInstance3D).material_override is ShaderMaterial
-			and ((node as GeometryInstance3D).material_override as ShaderMaterial).shader == TuftShader.tuft_shader(),
+			and ((node as GeometryInstance3D).material_override as ShaderMaterial).shader == SurroundCover.TUFT_SHADER,
 			"A batch of tufts sinks them by distance in its own shader")
 		# Read from the buffer, which the headless renderer keeps (get_instance_transform() it does not): a row
 		# is the transform's three rows, basis then origin.

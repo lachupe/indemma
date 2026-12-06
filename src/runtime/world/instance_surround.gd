@@ -146,8 +146,8 @@ const ROUND_LIP: float = 0.5
 ## binds the same to the distant map and the horizon; world_surface.gdshaderinc).
 const LAND_UNIFORMS: Array[String] = ["world_height", "world_box", "world_origin", "world_classes", "world_sea_mask",
 	"world_country", "noise_map"]
-const TileShader: Shader = preload("res://src/runtime/world/shaders/horizon.gdshader")
-const ReliefShader: Shader = preload("res://src/runtime/world/shaders/horizon_relief.gdshader")
+const TILE_WEDGE_SHADER: Shader = preload("res://src/runtime/world/shaders/horizon_wedge.gdshader")
+const RELIEF_WEDGE_SHADER: Shader = preload("res://src/runtime/world/shaders/horizon_relief_wedge.gdshader")
 ## How many surrounds are kept for going back to, the least lately used dropped first: more than the frames the
 ## window's cache usually keeps (FrameCache), which tells when it lets one go (forget()).
 const CACHE_MOST: int = 16
@@ -868,9 +868,7 @@ func add_views(wanted: Array) -> void:
 		views[room] = node
 		var wedge: Dictionary = entry["wedge"]
 		var tiles := ShaderMaterial.new()
-		tiles.shader = wedge_shader(TileShader, "world_point")
-		if tiles.shader == null:
-			continue
+		tiles.shader = TILE_WEDGE_SHADER
 		# The front room's ground under the batch, so that past the map's last rooms the land goes on into the
 		# fog rather than ending in a hard edge over the void. Only seen through the wedge: everywhere else
 		# the rock stands over it, and the view is hidden while the rock is see-through.
@@ -907,9 +905,7 @@ func add_views(wanted: Array) -> void:
 		if horizon == null or not bool(horizon.get("built")):
 			continue
 		var relief := ShaderMaterial.new()
-		relief.shader = wedge_shader(ReliefShader, "world.xz")
-		if relief.shader == null:
-			continue
+		relief.shader = RELIEF_WEDGE_SHADER
 		var source: ShaderMaterial = horizon.get("material")
 		for name: String in ["ramp_near", "ramp_far", "max_angle", "haze_distance", "haze_cap", "base", "shade"]:
 			relief.set_shader_parameter(name, source.get_shader_parameter(name))
@@ -1004,42 +1000,6 @@ func set_wedge(material: ShaderMaterial, wedge: Dictionary) -> void:
 	material.set_shader_parameter("wedge_cos", WEDGE_COS)
 	material.set_shader_parameter("wedge_lip", ROUND_LIP if wedge.has("half") else LIP + 3.0)
 	material.set_shader_parameter("wedge_half", wedge.get("half", Vector2.ZERO))
-
-static var _wedge_shaders: Dictionary[String, Shader] = {}
-
-## A shader of the distant map's or the horizon's, drawing only inside a wedge: the same code with a test
-## at the top of its fragment, so that it keeps to what they draw as they change.
-static func wedge_shader(source: Shader, point: String) -> Shader:
-	var key: String = source.resource_path
-	if _wedge_shaders.has(key):
-		return _wedge_shaders[key]
-	var test: String = """uniform vec2 wedge_apex = vec2(0.0);
-uniform vec2 wedge_side = vec2(0.0);
-uniform vec2 wedge_facing = vec2(1.0, 0.0);
-uniform float wedge_cos = 0.866;
-uniform float wedge_lip = 2.0;
-uniform vec2 wedge_half = vec2(0.0);
-// Drawn only past the lip of a room's opening and inside its wedge (InstanceSurround, looks_out); for a room that
-// looks out all round (wedge_half set), only past the lip all round its rectangle.
-bool outside_wedge(vec2 p) {
-	if (wedge_half.x > 0.0) {
-		return length(max(abs(p - wedge_apex) - wedge_half, vec2(0.0))) < wedge_lip;
-	}
-	vec2 v = p - wedge_apex;
-	return dot(p - wedge_side, wedge_facing) < wedge_lip || dot(v, wedge_facing) < wedge_cos * length(v);
-}
-void fragment() {
-	if (outside_wedge(%s)) {
-		discard;
-	}""" % point
-	var shader := Shader.new()
-	if source.code.count("void fragment() {") != 1:
-		# Unpatched, the view would show through the rock: none is drawn (add_views() checks).
-		push_warning("InstanceSurround: %s has no single fragment() to clip to a wedge; no view is drawn" % key)
-		return null
-	shader.code = source.code.replace("void fragment() {", test)
-	_wedge_shaders[key] = shader
-	return shader
 
 ## Each frame the views are drawn: their light, as the distant map's and the horizon's are lit (MapLighting,
 ## HorizonView.update_light()), but for the open sky whatever the room's own sky.

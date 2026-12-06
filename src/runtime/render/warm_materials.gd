@@ -18,14 +18,6 @@ static func all() -> Array[Material]:
 		var material := ShaderMaterial.new()
 		material.shader = shader
 		found.append(material)
-	# And the instance surround's, which it makes as it runs from the palette's and the distant map's: the tufts', and
-	# the views' through a room's opening. Made here once, they are the same shaders the surround takes up later.
-	for made: Shader in [TuftShader.tuft_shader(), InstanceSurround.wedge_shader(InstanceSurround.TileShader, "world_point"),
-			InstanceSurround.wedge_shader(InstanceSurround.ReliefShader, "world.xz")]:
-		if made != null:
-			var material := ShaderMaterial.new()
-			material.shader = made
-			found.append(material)
 	var plain := StandardMaterial3D.new()
 	plain.albedo_color = Color(0.6, 0.6, 0.6)
 	plain.roughness = 0.85
