@@ -171,7 +171,7 @@ func show_page(model: Dictionary, fade: bool = false) -> void:
 	var texture: Texture2D = model.get("picture") as Texture2D
 	picture.texture = texture
 	picture.visible = texture != null
-	_fill_body(model.get("body", PackedStringArray()))
+	_fill_body(PackedStringArray() if compact and texture != null else model.get("body", PackedStringArray()))
 	frame.visible = texture == null or body.get_child_count() > 0
 	footer.add_theme_color_override("font_color", LogoScreen.TITLE_COLOUR if compact else LogoScreen.TEXT_COLOUR)
 	_fill_words(model.get("words", []))
@@ -366,11 +366,6 @@ func _layout() -> void:
 
 func _layout_picture_and_body(area: Rect2, place: Callable) -> void:
 	var aspect: float = float(picture.texture.get_width()) / maxf(1.0, float(picture.texture.get_height()))
-	if compact:
-		var high: float = minf(area.size.x / aspect, area.size.y * 0.5)
-		place.call(picture, Rect2(area.position.x, area.position.y, area.size.x, high))
-		place.call(frame, Rect2(area.position.x, area.position.y + high + PICTURE_GAP / 2.0, area.size.x, area.size.y - high - PICTURE_GAP / 2.0))
-		return
 	var wide: float = minf(area.size.x * PICTURE_SHARE, area.size.y * aspect)
 	var high_pic: float = wide / aspect
 	place.call(picture, Rect2(area.position.x, area.position.y + (area.size.y - high_pic) / 2.0, wide, high_pic))
