@@ -43,3 +43,19 @@ Implemented: nothing
 Validation: none
 Next action: find the owner of the fact and fix the cause
 Blockers / unverified: the pictures predate nb1206a (bc898b161); recheck on a retake first
+
+### Slice B 2026-12-06 (branch fix/model-ways-951, WIP: not for landing)
+A way of a built room under a building model the client takes off was held "model" (side_small.model_unseen() exempted
+every way), so inside nothing framed the doorway, and T0 (side_pieces.unproven_holds()) skipped it. Done on the branch:
+model_unseen() no longer exempts ways (T0 now counts them); side_kits.inside_record(world, e, rec) is the one owner of
+what such a side shows inside (fact side.inside_wall): a way's record is the kit wall with the edge bake's doorway
+(KitFace.doorway()), re-looked as a kit way; side_pieces.verify() reads T7/T8 on the laid way record; face_walls() gives
+the face whose room does not see the inside-only pieces "model:". Rule tests: tests/test_side_holds.py,
+tests/test_leaf_seat.py TakenOffModel. Left (why WIP): 5 of the 7 ways have no kit facts and no doorway from the edge
+bake (101674 N, 2427|2431, 9082|9211, 9083|9211, 21052|97154; 118096 N and 18534 N have one). Python may not make a
+doorway up (fact wall.wears forbids writing `["doorway"] =` after the edge bake), so the edge bake must own it: the faces
+of a room under a taken-off building model are kit faces (DERIVED_FACTS moves from inside_record() into KitFace.of()),
+and KitFace.annotate() gives their ways a doorway. Until then this branch stops the bake on those 5 (inside_record()
+needs the edge's doorway). The closed model-room sides the census finds open (tools/side_closers_census.py on main: 31
+sides) are another class: own_off_line, the room's kit pieces laid at another floor than the room is drawn at (storeys,
+cellars 6169/9175, towers 17767-17769, 14410), plus 18761 south (held stretch) and 18548 east (partly).

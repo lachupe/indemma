@@ -150,11 +150,23 @@ class Stage(unittest.TestCase):
         self.assertEqual(sm.model_unseen(world, pair, world["over"]), ["hut"])               # the yard sees the model
         self.assertFalse(sk.inside_record(world, pair)["faces"]["b"]["built"])
 
-    def test_a_way_is_the_models_door_never_a_wall(self):
-        world = self.world({"hut": "building"})
+    def test_a_way_of_a_taken_off_building_is_unseen_inside_and_laid_with_its_doorway(self):
+        world = self.world({"hut": "building"}, {"yard": "FIELD"})
         way = {"key": "hut:north|yard:south", "a": "hut", "dir_a": "north", "b": "yard", "dir_b": "south", "kind": "opening", "exit_a": True, "exit_b": True}
-        self.assertEqual(sm.model_unseen(world, way, world["over"]), [])
-        self.assertEqual(sm.model_unseen(world, {"key": "hut:west|", "a": "hut"}, world["over"], {"entrance": {}}), [])
+        plan = {"entrance": {"type": "doorway", "width": 1.2, "at": [0.0, 0.0], "along": 0.0}, "secret": False, "frame": "land"}
+        self.assertEqual(sm.model_unseen(world, way, world["over"], plan), ["hut"])
+        given = dict(way, doorway={"piece": "gate", "file": "wallkits/mannish/gate"})
+        rec = sk.inside_record(world, given, plan)
+        self.assertEqual((rec["blocker"], rec["faces"]["a"]["built"], rec["doorway"]), (sk.KIT, True, given["doorway"]))
+        self.assertEqual(rec["entrance"]["width"], sk.WAY_GAP)
+        result = {"held": {way["key"]: "model"}, "sides": {way["key"]: plan}, "pieces": {}, "inside": {}}
+        self.assertEqual([k for k, _ in sp.unproven_holds(result, world, [way])], [way["key"]])
+
+    def test_a_legend_homes_street_face_sees_the_house(self):
+        world = self.world({"hut": "building"})
+        face = {"key": "yard:north|", "a": "yard", "dir_a": "north", "kind": "opening", "exit_a": True, "edge": "hut:south|yard:north",
+                "home": {"house": "model", "face": "a"}}
+        self.assertEqual(sm.model_unseen(world, face, world["over"], {"entrance": {}}), [])
 
     def test_open_air_rooms_under_a_model_keep_the_hold(self):
         world = self.world({"top": "storey"}, {"top": "MOUNTAINS"})

@@ -261,11 +261,12 @@ def under_model(e, rec, over, inside=None, key=None, reach=None, unreached=None)
 
 def model_unseen(world, e, over, rec=None):
     """The rooms of side `e` (record `rec`) for which a "model" hold (under_model()) is no closer (side_checks.holder_stands(), B5): a built room
-    whose model the client takes off with the body inside (side_checks.TAKEN_OFF), so a body there sees nothing on the side. A room in the open
-    air under a model (a battlement, a yard) is the land's and none of these; a model that is the room's inside is seen. A way (an exit, an
-    entrance) is the model's door, never a wall: none. The street's face before a legend home's house sees the house (legend_house_face())."""
+    whose model the client takes off with the body inside (side_checks.TAKEN_OFF), so a body there sees nothing on the side, a way's as much as
+    a wall's (FIX.951: the model is the way's door from outside only; inside, the room's own wall frames it, side_kits.inside_record()). A room
+    in the open air under a model (a battlement, a yard) is the land's and none of these; a model that is the room's inside is seen. The
+    street's face before a legend home's house sees the house (legend_house_face())."""
     from bake import side_checks as chk
-    if e.get("exit_a") or e.get("exit_b") or "entrance" in (rec or {}) or legend_house_face(e):
+    if legend_house_face(e):
         return []
     rooms = world.get("rooms") or {}
     over, faces = over or {}, [r for r in (e.get("a"), e.get("b")) if r]

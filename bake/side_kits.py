@@ -354,17 +354,26 @@ DERIVED_FACTS = {"built": True, "cause": "building", "face_kit": "", "family": "
                  "plain": False, "roofed": True, "saturation": -1.0, "tint": [1.0, 1.0, 1.0]}
 
 
-def inside_record(world, e):
-    """The kit wall record of side `e` seen from inside a building model whose model the client takes off with the body inside (B5,
-    side_pieces.run(): a "model" hold no body in the room sees): record() of the edge's own kit facts, else of DERIVED_FACTS for each face
-    whose room is under a model (side_small.model_rooms(): `over`), the face across (a yard, a street) plain and unbuilt."""
+def inside_record(world, e, rec=None):
+    """The kit wall record of side `e` (the plan's record `rec`) seen from inside a building model whose model the client takes off with the body
+    inside (B5, side_pieces.run(): a "model" hold no body in the room sees): record() of the edge's own kit facts, else of DERIVED_FACTS for each
+    face whose room is under a model (side_small.model_rooms(): `over`), the face across (a yard, a street) plain and unbuilt. A way's (`rec`
+    with an entrance) is that wall with the way's doorway (way_through()): the edge bake's, KitFace.doorway() the one chooser of its piece
+    (FIX.951: 118096's north, a door under the Village_Timber model, stood with nothing round it inside)."""
     over = world.get("over") or {}
     given = dict(e)
     for k in ("a", "b"):
         room = e.get(k)
         if room and not e.get("kit_" + k):
             given["kit_" + k] = dict(DERIVED_FACTS, derived=True) if room in over else dict(DERIVED_FACTS, built=False, cause="stone")
-    return dict(record(world, given), by="kit", derived=not (e.get("kit_a") and (e.get("kit_b") or not e.get("b"))))
+    derived = not (e.get("kit_a") and (e.get("kit_b") or not e.get("b")))
+    if "entrance" not in (rec or {}):
+        return dict(record(world, given), by="kit", derived=derived)
+    plan = dict(rec, entrance={k: v for k, v in rec["entrance"].items() if k not in ENTRANCE_LOOK})
+    return sc.with_look(given, dict(way_through(world, given, plan), by="kit", derived=derived))
+
+
+ENTRANCE_LOOK = ("frame", "leaf", "material", "opening", "found_leaf", "found_material")
 
 
 def way_through(world, e, opening):
