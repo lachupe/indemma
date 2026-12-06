@@ -110,6 +110,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0217 — Releases come from the release branch and v tags; main builds nothing](0217-releases-come-from-the-release-branch-and-v-tags-main-builds-nothing.md) · accepted · release, tooling
 - [0282 — A quick-fix release may skip the map tier](0282-a-quick-fix-release-may-skip-the-map-tier.md) · accepted · release, tooling
 - [0283 — Before 1.0 a release that adds a platform is a new base](0283-before-1-0-a-release-that-adds-a-platform-is-a-new-base.md) · accepted · release
+- [0284 — A release is built once; each platform adds only its engine](0284-a-release-is-built-once-each-platform-adds-only-its-engine.md) · accepted · release, tooling
 - [0239 — The bake builds only what a change reaches, kept by everything it reads](0239-the-bake-builds-only-what-a-change-reaches-kept-by-everything-it-reads.md) · accepted · bake, architecture, process
 - [0242 — A start proven warm by its stamp does not hold the world for the shader warm-up](0242-a-start-proven-warm-by-its-stamp-does-not-hold-the-world-for-the-shade.md) · accepted · start-up, render, perf
 - [0243 — A first start waits for the shipped kinds and its first view; kinds from earlier play compile after the view](0243-a-first-start-waits-for-the-shipped-kinds-and-its-first-view-kinds-fro.md) · accepted · start-up, render, perf
@@ -393,7 +394,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **ratchets**: 0032
 - **readings**: 0008, 0047, 0052, 0055, 0060, 0061, 0065, 0103, 0107, 0118, 0119, 0120, 0130, 0131, 0202, 0211
 - **references**: 0075, 0124
-- **release**: 0177, 0178, 0179, 0181, 0182, 0183, 0189, 0193, 0196, 0197, 0198, 0199, 0207, 0209, 0217, 0220, 0221, 0254, 0256, 0262, 0269, 0274, 0278, 0282, 0283
+- **release**: 0177, 0178, 0179, 0181, 0182, 0183, 0189, 0193, 0196, 0197, 0198, 0199, 0207, 0209, 0217, 0220, 0221, 0254, 0256, 0262, 0269, 0274, 0278, 0282, 0283, 0284
 - **render**: 0242, 0243, 0269
 - **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270
 - **repositories**: 0096, 0141, 0188
@@ -416,7 +417,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **surface**: 0261
 - **tests**: 0015, 0020, 0021, 0025, 0032, 0037, 0048, 0049, 0063, 0070, 0080, 0118, 0132, 0137, 0149, 0173, 0212, 0218, 0223
 - **tickets**: 0222
-- **tooling**: 0022, 0143, 0173, 0177, 0178, 0182, 0189, 0193, 0196, 0197, 0198, 0217, 0278, 0282
+- **tooling**: 0022, 0143, 0173, 0177, 0178, 0182, 0189, 0193, 0196, 0197, 0198, 0217, 0278, 0282, 0284
 - **tools**: 0220
 - **tripo**: 0112
 - **ui**: 0011, 0016, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0194, 0195, 0209, 0213, 0214, 0224, 0225, 0226, 0227, 0235, 0236, 0238, 0250, 0276, 0277
