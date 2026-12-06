@@ -2,7 +2,7 @@
 """The door shapes check (FIX.448): over a bake's sides.json, every entrance that hangs a leaf has a material and a leaf whose shape
 matches its frame's (arched with arched, square with square), and no leaf is generic or grey (no material, or an unknown leaf).
 
-  python3 tools/door_shapes_check.py [--world=DIR] [--list=N]      DIR holds sides.json and edges.json.gz (default data/world)
+  python3 -m bake.tools.door_shapes_check [--world=DIR] [--list=N]      DIR holds sides.json and edges.json.gz (default data/world)
 
 Exit 0 with zero mismatches, 1 otherwise. Prints the counts by (frame shape, leaf shape) and the first N offenders.
 """
@@ -13,8 +13,7 @@ import json
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import paths as store_paths  # noqa: E402
+from bake import paths as store_paths
 ROOT = store_paths.ROOT
 ARCHED_FRAMES = ("arch", "arch_open", "kit_doorway")
 SQUARE_FRAMES = ("posts", "posts_lintel", "flush", "recess")

@@ -139,7 +139,7 @@ class RealGraph(unittest.TestCase):
         "place.py": "places a finished release folder, shapes no byte",
         "verify.py": "NO_BYTES", "recipe.py": "a command-line tool",
         "seat_census.py": "the read-only seat census (tools/seat_census.py, verify_seats()), shapes no byte",
-        "ground_census.py": "the verify's ground censuses (NO_BYTES with it) and tools/ground_spikes.py's, shapes no byte",
+        "ground_census.py": "the verify's ground censuses (NO_BYTES with it) and bake/tools/ground_spikes.py's, shapes no byte",
         "needles.py": "the word needle's one owner (FEAT.517 tiles): read by ground_census.py and the rule tests, shapes no byte",
         "transform_edges.py": "the edge step's Python half (FEAT.516): a Godot step, keyed by file in manifest.GODOT_CODE['edges']",
         "edge_pieces.py": "the edge table's layout in the store (FEAT.516): keyed by file in manifest.GODOT_CODE['edges']",

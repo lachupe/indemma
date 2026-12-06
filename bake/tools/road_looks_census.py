@@ -19,7 +19,7 @@ A road is the rooms of terrain CITY joined by exits that bear one name (all of "
 Where a road's words change (paving into earth, a stretch of broken stones) the look changes too, at that room: the
 census counts those, but only the two-pavings rows are a fault.
 
-  python3 tools/road_looks_census.py [--map=...] [--list=N] [--json]
+  python3 -m bake.tools.road_looks_census [--map=...] [--list=N] [--json]
 """
 import argparse
 import collections
@@ -27,10 +27,9 @@ import json
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import room_reading as rr  # noqa: E402
-from bake import paths as store_paths  # noqa: E402
-from bake import road_surfaces  # noqa: E402
+from bake import room_reading as rr
+from bake import paths as store_paths
+from bake import road_surfaces
 
 OVERLAYS = os.path.join(rr.ROOT, 'data', 'overlays')
 PAVINGS = ('flags', 'cobbles')

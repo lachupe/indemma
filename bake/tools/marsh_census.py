@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Marsh pools census (FIX.474): every marsh room (water.json `marsh`) against the shipped water labels (water.bin) in its rect.
 
-    python3 tools/marsh_census.py --world=DIR --planes=KEEP/planes1 [--rooms=ID,ID] [--json=FILE]
+    python3 -m bake.tools.marsh_census --world=DIR --planes=KEEP/planes1 [--rooms=ID,ID] [--json=FILE]
 
 The rects come from a kept bake's planes tiles (a bake's planes1 folder, the tile
 pickles' game.rooms[rid].rect, the points formula of planes_faces' marsh pass). Counts, per room: own points (labels of its own reach),
@@ -18,11 +18,9 @@ import sys
 
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import marsh  # noqa: E402
-from bake.world_io import WorldFolder  # noqa: E402
-
-FINE = 8
+from bake import marsh
+from bake.grid import FINE
+from bake.world_io import WorldFolder
 
 
 def rects_of(planes):

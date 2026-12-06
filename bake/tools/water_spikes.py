@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Water spikes CLI: python3 tools/water_spikes.py [--folder data/world] [--banks] [--top 20] [--json]
+"""Water spikes CLI: python3 -m bake.tools.water_spikes [--folder data/world] [--banks] [--top 20] [--json]
 
 The logic is bake/water_spikes.py (the bake imports that); this file is the command line only."""
 import argparse
@@ -10,13 +10,13 @@ import sys
 
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake.water_spikes import BED_OVER, OVER_LEAST, spikes  # noqa: E402
+from bake.common import PROJECT
+from bake.water_spikes import BED_OVER, OVER_LEAST, spikes
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--folder", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "world"))
+    ap.add_argument("--folder", default=os.path.join(PROJECT, "data", "world"))
     ap.add_argument("--top", type=int, default=20)
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--banks", action="store_true", help="also the banks overflowed (reads the fine grid)")

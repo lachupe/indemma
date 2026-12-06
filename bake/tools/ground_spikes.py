@@ -1,7 +1,7 @@
 """The land's ground censuses on a world folder (bake/ground_census.py, which says what each counts): sides (a peak on the walk of an
 exit), cells, stand, seams, set_in.
 
-    python3 tools/ground_spikes.py WORLD_DIR [--rise=3] [--rooms=ID,...] [--top=20] [--hand=FILE] [--json=F]
+    python3 -m bake.tools.ground_spikes WORLD_DIR [--rise=3] [--rooms=ID,...] [--top=20] [--hand=FILE] [--json=F]
 """
 from __future__ import annotations
 
@@ -9,8 +9,7 @@ import json
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake.ground_census import (RISE, cell_peaks, floor_seams, read_cuts, read_plates, read_wet, read_world, set_in_unmet, spikes,  # noqa: E402
+from bake.ground_census import (RISE, cell_peaks, floor_seams, read_cuts, read_plates, read_wet, read_world, set_in_unmet, spikes,
                                 stand_intrusions, summary, walked_sides)
 
 

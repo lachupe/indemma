@@ -3,7 +3,7 @@ across" that a drawn room touches, room_land neighbours that are not beside the 
 off their drawn cell. Reads the shipped map and found.json's `bake` (the drawn layout) and WORLD_DIR's edges.json.gz,
 room_land.json.gz and landform_groups.json; bakes nothing.
 
-    python3 tools/land_faces_census.py [WORLD_DIR] [--top=10] [--rooms=ID,...] [--json=FILE]
+    python3 -m bake.tools.land_faces_census [WORLD_DIR] [--top=10] [--rooms=ID,...] [--json=FILE]
 """
 from __future__ import annotations
 
@@ -12,9 +12,8 @@ import json
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import drawn_sides  # noqa: E402
-from bake import paths as store_paths  # noqa: E402
+from bake import drawn_sides
+from bake import paths as store_paths
 
 
 def _read(path):

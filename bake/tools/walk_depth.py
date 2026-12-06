@@ -3,7 +3,7 @@ walker.room_water() wades a SHALLOW room, never swims it) is measured on the shi
 stepping in stands on (walker.player_spot(): PLAYER_INSET from the middle toward each side, at the room's scale). The water there is the shipped sheet
 (water_sheet.bin) over the drawn land (height_fine.bin). A room whose deepest spot is over WADE_MOST is a figure in water over its knees.
 
-    python3 tools/walk_depth.py [world folder]       the count and the deepest rooms (a report)
+    python3 -m bake.tools.walk_depth [world folder]       the count and the deepest rooms (a report)
 
 tests/test_walk_depth_ratchet.py holds the count to a ceiling that may only fall (bake/wade.py walked_beds() takes it to the pier, 110713).
 """
@@ -13,14 +13,13 @@ import sys
 
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import paths as store_paths  # noqa: E402
-from bake.wade import PLAYER_INSET  # noqa: E402,F401  (walker.gd's, one home)
+from bake import paths as store_paths
+from bake.wade import PLAYER_INSET  # noqa: F401
 
 ROOT = store_paths.ROOT
 
 SWUM = ('WATER', 'RAPIDS', 'UNDERWATER')
-from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home; units a map cell)
+from bake.grid import CELL_UNITS as CELL
 WADE_MOST = 0.8             # units: SHALLOW's channel depth (bake/planes_faces.CHANNEL, 0.7) and a hair for the float16 land
 
 

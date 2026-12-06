@@ -779,5 +779,12 @@
  "tools/ledge_input.gd": "bake/steps/ledge_input.gd",
  "src/runtime/rooms/kit_load.gd": "src/runtime/render/kit_load.gd",
  "bake/influence.py": "bake/tools/influence.py",
- "bake/band_dry_run.py": "bake/tools/band_dry_run.py"
+ "bake/band_dry_run.py": "bake/tools/band_dry_run.py",
+ "tools/ground_spikes.py": "bake/tools/ground_spikes.py",
+ "tools/land_faces_census.py": "bake/tools/land_faces_census.py",
+ "tools/walk_depth.py": "bake/tools/walk_depth.py",
+ "tools/marsh_census.py": "bake/tools/marsh_census.py",
+ "tools/road_looks_census.py": "bake/tools/road_looks_census.py",
+ "tools/door_shapes_check.py": "bake/tools/door_shapes_check.py",
+ "tools/water_spikes.py": "bake/tools/water_spikes.py"
 }

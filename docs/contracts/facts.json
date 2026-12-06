@@ -2424,7 +2424,7 @@
       "tools/readings_land.py",
       "tools/readings_stats.py",
       "tools/rim_rocks_census.gd",
-      "tools/walk_depth.py"
+      "bake/tools/walk_depth.py"
      ],
      "removed_by": "FIX.800 step 5 widened to the water tuples; a set that differs on purpose gets a named set in terrain_kinds.json (afloat, banked, shores, no_cover)"
     }

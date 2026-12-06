@@ -14,7 +14,7 @@ with some length in common (several where narrow rooms share one wide side).
     layout.cell(id)                          # (x, y, z): the drawn cell (the one holding the rectangle's middle)
     drawn_of(map_rooms, positions, rects)    # a DrawnLayout of world_bake's rooms ({id: {"x", "y", "z"}}) and client_spaces()'s answers
 
-census() counts on a world folder what this rule forbids (tools/land_faces_census.py)."""
+census() counts on a world folder what this rule forbids (bake/tools/land_faces_census.py)."""
 from __future__ import annotations
 
 import collections
@@ -152,7 +152,7 @@ def read_drawn(map_path=None, found_path=None, given=None, allow_stale=True):
 
 # ---------------------------------------------------------------------------------------------------------------- the census
 def census(layout, edges=(), room_land=None, crests=()):
-    """{name: [rows]} of what the drawn rule forbids, on a world folder's files (tools/land_faces_census.py):
+    """{name: [rows]} of what the drawn rule forbids, on a world folder's files (bake/tools/land_faces_census.py):
       touched_alone   a closed side of the edge table (edges.json: kind closed, one face, no `beside`) that a drawn room touches: a
                       side with "nothing across" although a room lies beside it (sides.json makes it a crevice or a cliff face)
       nb_off          a closed side of room_land.json's edges whose neighbour `nb` does not touch that side where the rooms are drawn

@@ -34,7 +34,7 @@ class StepKind(unittest.TestCase):
         self.assertFalse(water_model.is_fall({"drop": 5.0, "named": False, "across": False}))
 
     def test_no_other_module_keeps_the_numbers(self):
-        for path in ("bake/water_bake.py", "tools/water_spikes.py", "bake/water_spikes.py", "bake/landmarks.py", "tools/planes_faces_stage.py"):
+        for path in ("bake/water_bake.py", "bake/tools/water_spikes.py", "bake/water_spikes.py", "bake/landmarks.py", "tools/planes_faces_stage.py"):
             with open(os.path.join(ROOT, path)) as handle:
                 text = handle.read()
             for line in text.splitlines():
