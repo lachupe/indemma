@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """The readings census (FEAT.126 stage 0; FEAT.28's props_census.py counts drawn rooms, this counts what the readings name): what the readings name and what becomes of it. Read-only; writes only to SCRATCH.
 
-  python3 tools/readings_census.py              by kind: the registry's decision per reading kind and per prop; the
+  python3 -m bake.tools.readings_census              by kind: the registry's decision per reading kind and per prop; the
                                              undecided kinds; no map needed
   (the by-prop view of the old readings layer went with the earlier readings props tool: tools/props_bake.py's bake report
    counts every reading prop by outcome)
-  python3 tools/readings_census.py --models     the kinds decided `none` (to build), ranked by rooms: the models list
-  python3 tools/readings_census.py --json=FILE  also write the numbers (default: SCRATCH/readings_census.json)
+  python3 -m bake.tools.readings_census --models     the kinds decided `none` (to build), ranked by rooms: the models list
+  python3 -m bake.tools.readings_census --json=FILE  also write the numbers (default: SCRATCH/readings_census.json)
 """
 import argparse
 import collections
@@ -15,10 +15,11 @@ import os
 import re
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
+from bake import room_reading as rr
+from bake.paths import ROOT
+
+sys.path.insert(0, os.path.join(ROOT, "tools"))
 import props_registry as pr  # noqa: E402
-from bake import room_reading as rr  # noqa: E402
 
 MATERIAL = re.compile(r'\b(stone|stones|rock|marble|granite|wood|wooden|timber|oak|iron|bronze|brass|silver|gold|golden|'
                       r'clay|brick|bone|bones|crystal|glass|mithril|copper|steel|earth|mud|turf|leather|cloth|wicker|'

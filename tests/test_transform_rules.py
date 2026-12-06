@@ -23,7 +23,7 @@ from xml.sax.saxutils import escape, quoteattr
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
-import pieces_proof  # noqa: E402
+from bake.tools import pieces_proof  # noqa: E402
 import terrain_facts  # noqa: E402
 import transform_facts  # noqa: E402
 from unittest import mock  # noqa: E402

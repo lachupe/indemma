@@ -2,7 +2,7 @@
 """The real-map proof of the edge step on the piece store (FEAT.516, ADR 0257; per change FEAT.517 C). Not a unit test: Godot runs of
 the map (one at a time, through the slot) and real data. Prints PROOF lines; exit 1 on any difference.
 
-    python3 tools/edges_proof.py [--work=DIR] [--proofs=2,3] [--reuse] [--map=MAP]
+    python3 -m bake.tools.edges_proof [--work=DIR] [--proofs=2,3] [--reuse] [--map=MAP]
 
 The base: the step into an empty store (the producer on the whole map). For each edit, three tables of the edited map:
   the whole emit   the producer on the whole map (Godot), its own encoding;
@@ -29,11 +29,10 @@ import shutil
 import sys
 import time
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
-sys.path[:0] = [ROOT, HERE]
-from bake import edge_pieces, paths, transform, transform_edges, transform_people  # noqa: E402
-from bake.store import Store  # noqa: E402
+from bake import edge_pieces, paths, transform, transform_edges, transform_people
+from bake.store import Store
+
+sys.path.insert(0, os.path.join(paths.ROOT, "tools"))
 
 MOVED = "11998"
 failures = []

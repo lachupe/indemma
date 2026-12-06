@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Two sides readings (sd-2) of the same rooms side by side: which reader to use for the bulk run.
 
-  tools/sides_compare.py --map=MAP REF_OUT OTHER_OUT [--show=N --seed=S]
+  bake/tools/sides_compare.py --map=MAP REF_OUT OTHER_OUT [--show=N --seed=S]
 
 REF_OUT and OTHER_OUT are run folders' `out` directories (the readers' raw JSONL). Each line goes through
 tools/room_reading.py's own check (sides_checked), so what is compared is what `store` would keep. Reports, per reader:
@@ -20,11 +20,9 @@ import os
 import random
 import re
 import sys
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake import paths as store_paths  # noqa: E402  (the default map, S1)
+from bake import paths as store_paths
 
 ROOT = store_paths.ROOT
-sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 FAMILY = {"sheer_cliff": "face", "steep_slope": "slope", "slope": "slope", "gentle_slope": "slope", "scree": "scree",
           "ledge": "ledge", "chasm": "cut", "gorge": "cut", "waterfall": "water", "bank": "bank", "water": "water",

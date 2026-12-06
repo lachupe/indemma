@@ -799,5 +799,10 @@
  "tools/vertical_ways_census.py": "bake/tools/vertical_ways_census.py",
  "tools/ways_census.py": "bake/tools/ways_census.py",
  "tools/closed_opened_census.py": "bake/tools/closed_opened_census.py",
- "tools/place_walls_census.py": "bake/tools/place_walls_census.py"
+ "tools/place_walls_census.py": "bake/tools/place_walls_census.py",
+ "tools/masonry_census.py": "bake/tools/masonry_census.py",
+ "tools/readings_census.py": "bake/tools/readings_census.py",
+ "tools/sides_compare.py": "bake/tools/sides_compare.py",
+ "tools/pieces_proof.py": "bake/tools/pieces_proof.py",
+ "tools/edges_proof.py": "bake/tools/edges_proof.py"
 }

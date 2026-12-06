@@ -1,7 +1,7 @@
 """FIX.816 step 2: who draws each room, the owner's answer (tools/masonry_census.gd: MasonryRule.drawer(), what found.json
 `facts.masonry` will hold) against the cave shell's own rule today (bake/cave_shell/rooms.py frame_rooms()), room by room.
 
-    python3 tools/masonry_census.py --owner=FILE [--out=FILE.json]
+    python3 -m bake.tools.masonry_census --owner=FILE [--out=FILE.json]
 
 Prints the counts of each (shell's, owner's) pair and writes every room whose drawer or form changes, with its name and words' head.
 """
@@ -11,8 +11,7 @@ import json
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake.paths import ROOT  # noqa: E402
+from bake.paths import ROOT
 
 
 def main():

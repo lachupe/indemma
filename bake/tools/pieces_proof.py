@@ -1,7 +1,7 @@
 """The real-map proof of the piece store's slice 1 (FEAT.514, ADR 0256; the slice plan's proof, storage bake-model). Not a unit test: real
 data, about two minutes. Prints PROOF lines; exit 1 on any difference.
 
-    python3 tools/pieces_proof.py [--map=M] [--keep]
+    python3 -m bake.tools.pieces_proof [--map=M] [--keep]
 
 - cold: an empty store's exports == the whole-map run of the rules (build_people() / reading_facts() over the whole map, in the
   files' form), byte for byte, both files. (At FEAT.514's commit B it also equalled the old whole-map writers, since deleted.)
@@ -23,14 +23,14 @@ import shutil
 import sys
 import time
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.dirname(HERE), HERE]
+from bake import folk, ingest, paths, pandora_match as pm, room_reading, transform, transform_people
+from bake.common import PROJECT
+from bake.readings import load_readings
+from bake.store import Store
+
+sys.path.insert(0, os.path.join(PROJECT, "tools"))
 import terrain_facts as tf  # noqa: E402
 import transform_facts  # noqa: E402
-from bake import folk, ingest, paths, pandora_match as pm, room_reading, transform, transform_people  # noqa: E402
-from bake.common import PROJECT  # noqa: E402
-from bake.readings import load_readings  # noqa: E402
-from bake.store import Store  # noqa: E402
 
 READINGS = os.path.join(PROJECT, "data", "world", "readings")
 QUIET = lambda *a, **k: None    # noqa: E731
