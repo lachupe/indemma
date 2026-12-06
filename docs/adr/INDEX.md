@@ -114,6 +114,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0255 — A room is keyed by its server id, else its MMapper id; never by the map file's hash or the room's words](0255-a-room-is-keyed-by-its-server-id-else-its-mmapper-id-never-by-the-map-hash.md) · accepted · overlays, keys, mmapper, architecture
 - [0256 — Bake results live in a local piece store; inputs stay text in git](0256-bake-results-live-in-a-local-piece-store-inputs-stay-text-in-git.md) · accepted · bake, architecture, store, release
 - [0257 — Edges are pieces of the store; edges.json.gz has one writer, a Python exporter; the rooms mode and its merge are deleted](0257-edges-are-pieces-of-the-store-edges-json-gz-has-one-writer-a-python-ex.md) · accepted · bake, architecture, store, edges
+- [0269 — Releases bake the Forward+ shaders on Vulkan; Windows is pinned to Vulkan](0269-releases-bake-forward-shaders-on-vulkan-windows-pinned-to-vulkan.md) · accepted · release, render, perf, start-up
 
 ## Land, layout and sides
 
@@ -361,7 +362,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **openings**: 0038
 - **overlays**: 0010, 0020, 0130, 0232, 0255
 - **pandora**: 0004, 0005, 0008, 0020, 0118, 0119
-- **perf**: 0242, 0243, 0244, 0251, 0258
+- **perf**: 0242, 0243, 0244, 0251, 0258, 0269
 - **performance**: 0031, 0078
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210
@@ -373,8 +374,8 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **ratchets**: 0032
 - **readings**: 0008, 0047, 0052, 0055, 0060, 0061, 0065, 0103, 0107, 0118, 0119, 0120, 0130, 0131, 0202, 0211
 - **references**: 0075, 0124
-- **release**: 0177, 0178, 0179, 0181, 0182, 0183, 0189, 0193, 0196, 0197, 0198, 0199, 0207, 0209, 0217, 0220, 0221, 0254, 0256
-- **render**: 0242, 0243
+- **release**: 0177, 0178, 0179, 0181, 0182, 0183, 0189, 0193, 0196, 0197, 0198, 0199, 0207, 0209, 0217, 0220, 0221, 0254, 0256, 0269
+- **render**: 0242, 0243, 0269
 - **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258
 - **repositories**: 0096, 0141, 0188
 - **roads**: 0076
@@ -388,7 +389,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **spaces**: 0002, 0110, 0138, 0144, 0147
 - **special-places**: 0036, 0082, 0083, 0088, 0093, 0103, 0105, 0129, 0155, 0171
 - **spending**: 0026, 0058, 0111, 0112
-- **start-up**: 0209, 0242, 0243
+- **start-up**: 0209, 0242, 0243, 0269
 - **store**: 0024, 0028, 0153, 0181, 0193, 0196, 0197, 0198, 0254, 0256, 0257
 - **streaming**: 0244
 - **studies**: 0204
