@@ -101,7 +101,7 @@ class ReadingsSound(unittest.TestCase):
                 continue
             self.assertIn(entry.get('emitter'), ('nearest', 'calls'), sid)
             self.assertEqual(entry['emitter'] == 'nearest', bool(entry.get('loop')), sid + ': a loop sits at its nearest source')
-            self.assertEqual(entry.get('bus'), 'world', sid)
+            self.assertEqual(entry.get('bus'), 'ambience', sid)
             self.assertGreater(entry.get('unit_size', 0), 0, sid)
             self.assertGreaterEqual(entry.get('max_distance', 0), entry['unit_size'], sid)
             if entry['emitter'] == 'calls':
