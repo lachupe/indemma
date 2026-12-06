@@ -3,7 +3,7 @@
 # off screen, then tools/perf_tour.py adds its rows to docs/perf/tour-results.md (--no-table: not).
 #
 #   tools/perf_tour.sh --mode=gpu|headless [--preset=laptop|balanced|full] [--cold] [--label=PERF.7-before] \
-#       [--legs=shire,mirkwood] [--no-table] [--size=1920x1080] [--method=forward_plus|mobile|gl_compatibility] [--display=window]
+#       [--legs=shire,mirkwood] [--no-table] [--size=1920x1080] [--method=forward_plus|mobile|gl_compatibility] [--display=window] [--dynamic=on|off]
 #
 # --mode=gpu (the deciding one): a real renderer off screen through tools/headless_gpu_run.sh in cage, on the NVIDIA
 #   driver where its ICD is installed, else on the Intel render node; Xvfb with the NVIDIA ICD where cage is missing. --display=window instead: a
@@ -21,7 +21,7 @@
 set -uo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
-mode="" preset="laptop" cold=0 label="run" legs="" table=1 size="1920x1080" method="" window=0
+mode="" preset="laptop" cold=0 label="run" legs="" table=1 size="1920x1080" method="" window=0 dynamic=""
 for arg in "$@"; do
   case "$arg" in
     --mode=*) mode="${arg#*=}" ;;
@@ -33,6 +33,7 @@ for arg in "$@"; do
     --size=*) size="${arg#*=}" ;;
     --method=*) method="${arg#*=}" ;;
     --display=window) window=1 ;;
+    --dynamic=on|--dynamic=off) dynamic="${arg#*=}" ;;
     *) echo "perf_tour: unknown $arg" >&2; exit 2 ;;
   esac
 done
@@ -58,6 +59,7 @@ mkdir -p "$state/data" "$state/cache" "$out"
 export INDEMMA_TOUR_DATA="$state/data"
 args=(--map="$map" --tour=res://tools/perf_tour.json --preset="$preset" --label="$label")
 [[ -n "$legs" ]] && args+=(--legs="$legs")
+[[ -n "$dynamic" ]] && args+=(--dynamic-scale="$dynamic")
 echo "perf_tour: renderer $([[ $mode == gpu ]] && echo "$method" || echo "none (headless draws nothing; the game runs $method)") $mode $preset $caches -> $out"
 
 if [[ "$mode" == gpu ]]; then

@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/local_spaces_base.gd"
 
+const SeedMaps = preload("res://tests/seed_maps.gd")
+
 # Local spaces, phases 1, 4 and 5 (docs/current/map-layout.md, "Frames and local spaces"), on made-up maps: no map is read. The half of
 # tests/local_spaces_smoke.gd that needs none, a test of its own in the fast tier since 2026-10-15 (FEAT.37, the user:
 # "I like moving the fast part of the test"); the real map's half is local_spaces_smoke.
@@ -221,12 +223,10 @@ func check_side_ways() -> void:
 	var xml_path: String = "user://local-spaces-side-%d.xml" % OS.get_process_id()
 	var overlay_path: String = "user://local-spaces-side-%d.json" % OS.get_process_id()
 	scratch.append_array([xml_path, overlay_path])
-	var file := FileAccess.open(xml_path, FileAccess.WRITE)
-	file.store_string(Maps.side_ways_map())
-	file.close()
+	SeedMaps.write(xml_path, Maps.side_ways_map())
 	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(Maps.side_ways_spaces())) == OK, "The nook's overlay is written")
 	var map := MapCatalogue.new()
-	check(map.load_xml(xml_path), map.error)
+	check(map.load_map(xml_path), map.error)
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, OverlayIO.stack(overlay_path), map), "The nook's overlay loads: " + overlay.error)
 	map.layout.apply_spaces(overlay.spaces())
@@ -361,14 +361,12 @@ func check_rules() -> void:
 	var rules_path: String = "user://local-spaces-rules2-%d.xml" % OS.get_process_id()
 	scratch.append_array([xml_path, rules_path])
 	for pair: Array in [[xml_path, Maps.made_up_map()], [rules_path, Maps.rules_map()]]:
-		var file := FileAccess.open(str(pair[0]), FileAccess.WRITE)
-		file.store_string(str(pair[1]))
-		file.close()
+		SeedMaps.write(str(pair[0]), str(pair[1]))
 	var overlay := MapOverlay.new()
 	OverlayIO.load_files(overlay, [], null, false)
 	# Phase 1's made-up map, the rules alone.
 	var map := MapCatalogue.new()
-	check(map.load_xml(xml_path), map.error)
+	check(map.load_map(xml_path), map.error)
 	var rules: SpaceRules = SpaceRulesLoad.derive(map, overlay, false)
 	map.layout.apply_spaces({}, rules)
 	var layout: MapLayout = map.layout
@@ -411,7 +409,7 @@ func check_rules() -> void:
 
 	# The rules map: ways up and down, a merge, a frame keeping its way in.
 	var second := MapCatalogue.new()
-	check(second.load_xml(rules_path), second.error)
+	check(second.load_map(rules_path), second.error)
 	var found: SpaceRules = SpaceRulesLoad.derive(second, overlay, false)
 	second.layout.apply_spaces({}, found)
 	layout = second.layout
@@ -614,12 +612,10 @@ func synthetic() -> void:
 	var xml_path: String = "user://local-spaces-test-%d.xml" % OS.get_process_id()
 	var overlay_path: String = "user://local-spaces-test-%d.json" % OS.get_process_id()
 	scratch.append_array([xml_path, overlay_path])
-	var file := FileAccess.open(xml_path, FileAccess.WRITE)
-	file.store_string(Maps.made_up_map())
-	file.close()
+	SeedMaps.write(xml_path, Maps.made_up_map())
 	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(Maps.made_up_spaces())) == OK, "The made-up overlay is written")
 	var map := MapCatalogue.new()
-	check(map.load_xml(xml_path), map.error)
+	check(map.load_map(xml_path), map.error)
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, OverlayIO.stack(overlay_path), map), "The made-up overlay loads: " + overlay.error)
 	var started: int = Time.get_ticks_usec()

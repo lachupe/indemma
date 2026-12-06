@@ -166,7 +166,7 @@ if (( test_script )) && [[ -z "${INDEMMA_CODE_KEY:-}" ]]; then
   export INDEMMA_CODE_KEY
 fi
 if (( supply_map )); then
-  if [[ ! -f "$MUME_MAP" ]]; then
+  if [[ ! -f "$MUME_MAP/map.txt" ]]; then
     echo "Default map not found: $MUME_MAP (edit map.conf or set MUME_MAP)" >&2
   fi
   (( separator )) || set -- "$@" --

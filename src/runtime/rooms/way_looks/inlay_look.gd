@@ -63,7 +63,7 @@ const LINES_NODE: String = "InlayLines"
 
 ## The land stage's row (mouth_seats.json `buildings`) of a door in the rock on `room`'s side `dir`: {} where there is none.
 static func baked_row(room: String, dir: String) -> Dictionary:
-	var seats: Variant = JsonFile.cached(BakeFolder.named("mouth_seats.json"))
+	var seats: Variant = WorldPack.cached(BakeFolder.named("mouth_seats.json"))
 	var row: Variant = ((seats as Dictionary).get("buildings", {}) as Dictionary).get("%s:%s" % [room, dir]) if seats is Dictionary else null
 	if not row is Dictionary or str((row as Dictionary).get("piece", "")) != "rockdoor":
 		return {}

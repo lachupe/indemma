@@ -1274,17 +1274,10 @@ static func exit_between(catalogue: MapCatalogue, from: String, to: String) -> D
 	return {}
 
 static func building_model(catalogue: MapCatalogue, overlay: MapOverlay, room: String) -> String:
-	if catalogue == null or overlay == null or not catalogue.rooms.has(room):
-		return ""
-	var said: Dictionary = overlay.resolve(catalogue, room)
-	var path: String = str(said.get("house_model", ""))
-	if not path.is_empty() and ResourceLoader.exists(path):
-		return path
-	var in_place: Dictionary = TypedRead.dict(said, "house_in_place")
-	if not in_place.is_empty():
-		return building_in_place(catalogue, overlay, room, in_place)
-	var one: Array[String] = [room]
-	return Settlements.hut_model(catalogue, overlay, one)
+	var line: Dictionary = MapBuildings.chosen(catalogue, overlay, room)
+	if line.has("house_in_place"):
+		return building_in_place(catalogue, overlay, room, line["house_in_place"])
+	return str(line.get("house_model", line.get("hut", "")))
 
 static func house_record(catalogue: MapCatalogue, overlay: MapOverlay, plan: Dictionary) -> Dictionary:
 	if catalogue == null or overlay == null:

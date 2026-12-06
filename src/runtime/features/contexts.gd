@@ -307,7 +307,6 @@ class BodyContext extends RefCounted:
 	func has_player_spot() -> bool:
 		return _player_spot.is_valid()
 
-	## Where the player stands in a room, having come from `came_from`.
 	func player_spot(id: String, came_from: String) -> Vector3:
 		return _player_spot.call(id, came_from)
 
@@ -320,6 +319,7 @@ class UiContext extends RefCounted:
 	var context_providers: Array[Object] = []
 	## The fight's director (the explorer's `combat`): what FightHooks listens to and clears.
 	var combat: CombatDirector = null
+	var sound: SoundEngine = null
 	## The explorer's own array, the same reference: a feature appends the words it adds to a room's flags.
 	var flag_sources: Array[Callable] = []
 	## The Log and its notices.
@@ -562,7 +562,7 @@ class MapContext extends RefCounted:
 	var host_replace_window: Callable
 	var host_world_surface: Callable
 	var host_set_world_surface: Callable
-	var host_read_landmarks: Callable
+	var host_take_landmarks: Callable
 
 	## The map file and the overlay file the explorer has open ("" for none yet); the document sets the overlay's.
 	func map_path() -> String:
@@ -611,9 +611,8 @@ class MapContext extends RefCounted:
 	func set_world_surface(surface: WorldSurfaceScript) -> void:
 		if host_set_world_surface.is_valid(): host_set_world_surface.call(surface)
 
-	## The landmarks the minimap draws (the explorer's `read_landmarks()`).
-	func read_landmarks() -> Variant:
-		return host_read_landmarks.call() if host_read_landmarks.is_valid() else null
+	func take_landmarks(registry: LandmarkRegistry) -> Variant:
+		return host_take_landmarks.call(registry) if host_take_landmarks.is_valid() else null
 
 	## Makes `overlay` the one in use (the open document's adopt and reload).
 	func set_overlay(overlay: MapOverlay) -> void:

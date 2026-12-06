@@ -27,7 +27,7 @@ func _initialize() -> void:
 	var out: String = ""
 	map_path = HeadlessWorld.argument("map", map_path)
 	out = HeadlessWorld.argument("out", out)
-	if map_path.is_empty() or out.is_empty() or not FileAccess.file_exists(map_path):
+	if map_path.is_empty() or out.is_empty() or not MapSeed.is_seed(map_path):
 		push_error("exits_today.gd needs --map=<MMapper XML> --out=<file>")
 		quit(1)
 		return

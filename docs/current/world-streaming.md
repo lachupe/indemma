@@ -315,7 +315,7 @@ and Mobile. Colours are authored in sRGB and converted once (`src/runtime/world/
 - `wanted()`: never headless or on Compatibility. `--warm-up=on|off` wins, then Game > Graphics…, then
   `default_on()`, which is on for Mobile and Forward+ on every adapter.
 - An Intel adapter defaults to `--warm-hold=hidden` and a pipeline-cache chunk of `INTEL_CHUNK_MB` = 64. Other
-  adapters default to the `blind` hold and the project's chunk. Other flags: `--warm-pass`, `--warm-scale`,
+  adapters default to the `blind` hold and the project's chunk. Other flags: `--warm-pass`,
   `--warm-free-view`, `--pipeline-cache-chunk`, `--warm-record` (a walk that writes every kind it meets to `user://warm_walk.json`, for `tools/warm_kinds.sh --walk`), `--warm-twins`.
 - The twins (see-through and faded copies that play swaps onto standing pieces) do not hold the load: they are compiled after the first view opens, by a tail with its own view
   (`--warm-twins=after`, the default since 2026-10-29; `held` puts them back in the held set). No first view draws
@@ -367,6 +367,27 @@ hides a light (`IDLE_ENERGY`) and keeps fog on at zero density.
 
 `StartupMonitor.follow_graphics()` counts pipelines on Forward+ and Mobile ("Compiling shaders · N so far"). The step
 ends after `QUIET_MS` = 1.5 s with none, or is capped at 5 minutes.
+
+### Render scale and Dynamic resolution
+
+- Only the root viewport's 3D is drawn at a share of the window and scaled up; the HUD, its text and every
+  SubViewport (the minimap's cache, the profile portrait, the figure stage, the warm-ups' views) stay at full size.
+- Godot 4.7.2 has FSR 1 on Forward+ only: below 100 % Forward+ scales with FSR, Mobile and Compatibility bilinear (asked
+  for on Mobile, FSR warns "FSR1 3D scaling is only available when using the Forward+ renderer" and draws bilinear;
+  the user saw it, 2026-10-09). At 100 % the mode is bilinear (nothing is scaled).
+- The setting (Graphics > Render scale, `[rendering] scaling_3d/scale` in `user://renderer.cfg`) defaults to 70 % on an
+  integrated GPU or a CPU device and 100 % elsewhere (the user, 2026-11-20, after the laptop's pictures at 1.0 and 0.7:
+  Bree 34 -> 18 ms of GPU); a start's own default is marked `[indemma] auto_render_scale` and decided again on other
+  hardware, a share chosen or written by hand is kept. `--render-scale=S` after `--` wins for one run.
+- One owner sets the share and its mode: `RenderScale` (src/runtime/render/render_scale.gd, facts.json `render.scale`,
+  ADR 0270). The setting is its ceiling. Graphics > Dynamic resolution (`[indemma] dynamic_scale`, off as shipped,
+  `--dynamic-scale=on|off` for one run) lets it lower the share a step of the menu's shares (floor 50 %) while the
+  main view's GPU time is over the frame's budget, and raise it again, one drawn frame one sample.
+- The share drawn is the `scale` field of each frames.jsonl line; the tour (`tools/perf_tour.sh --dynamic=on|off`)
+  reports `scale_median`, `scale_changes` and `stay_changes` a leg. The warm stamp reads neither the share nor the mode.
+- At the start the renderer's restart notice is said three times (on the command line, in the notice line and in the
+  middle of the screen long enough to read), since a window that closed by itself at the first start was taken for a
+  crash (the user, release build, 2026-10-01).
 
 ## Contracts
 
@@ -430,6 +451,7 @@ Timing checks skip with "SKIPPED: machine busy" (`test_support.timing_check()`).
 | `INDEMMA_KIT_WARM=0\|1` | kit file warming |
 | `INDEMMA_ROOM_BUDGET_GB`, `--room-budget-gb`, `--cache-ram=`, `--cache-max=` | the memory budget |
 | `INDEMMA_PROP_DETAIL=off` | every prop piece casts a shadow |
+| `--render-scale=S`, `--dynamic-scale=on\|off` | the render scale and Dynamic resolution, for one run |
 | `--warm-up=on\|off`, `--warm-hold=`, `--warm-pass=`, `--warm-twins=`, `--pipeline-cache-chunk=` | the shader warm-up |
 
 ## History

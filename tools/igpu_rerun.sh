@@ -73,7 +73,7 @@ for a in "$@"; do
     *) echo "igpu_rerun: unknown option $a" >&2; exit 2 ;;
   esac
 done
-[[ -f "$map" ]] || { echo "igpu_rerun: no map at '$map' (pass --map=)" >&2; exit 2; }
+[[ -f "$map/map.txt" ]] || { echo "igpu_rerun: no map at '$map' (pass --map=)" >&2; exit 2; }
 [[ -x "$godot" ]] || { echo "igpu_rerun: no Godot at $godot (set GODOT=)" >&2; exit 2; }
 case "$round" in
   2) : "${variants:=p1,c350,c393,p3,main,t-gain1,t-noglow,t-split,t-nofog,t-noshadow}" ;;

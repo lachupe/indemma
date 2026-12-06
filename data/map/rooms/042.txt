@@ -1,0 +1,863 @@
+room mume:16419120
+id 42127
+name Dark Sloping Avenue
+fingerprint 6492e3e61177
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 127 -235 0
+exit east
+  to 42128
+exit west
+  to 38535
+description
+|As one ascends along this ancient tunnel, cautiously climbing from the west to
+|the east, the sound of clanking boots and of clashing swords becomes more and
+|more pronounced. While, further to the west, only the strongest sounds can be
+|heard - for instance, the occasional war cries - here even some smaller details
+|are perceivable, a sign that the source of the noise is near.
+|
+
+room mume:11209978
+id 42128
+name Dark Sloping Avenue
+fingerprint 8d451b0e26ec
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 128 -235 0
+exit east
+  to 42129
+exit west
+  to 42127
+description
+|An obscure passage deep below the lake of Kheled-Zaram and the Silverlode ends
+|in an even darker chamber to the east. Westwards, the tunnel slopes gently down,
+|its ancient cracked walls and the its floor - made totally smooth by age -
+|disappearing quickly into the ever deeper gloom. Nauseating smells and menacing
+|sounds coming from the east overflow this place, strongly suggesting it is at
+|least unwise to spend here more time than needed.
+|
+
+room mume:16274436
+id 42129
+name Blackened Hall
+fingerprint d3340b4c98f5
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 129 -235 0
+exit south
+  to 42130
+exit east
+  to 42131
+exit west
+  to 42128
+description
+|A wide chamber, delved centuries ago in the hard stone of the Misty Mountains,
+|reaches its northwestern corner here. The room's walls, as can be seen by some
+|deep scratches here and there, were once white, but now a thick layer of black
+|soot almost completely covers them, soaking the chamber in darkness. The
+|disgusting smell usually associated with the minions of darkness also fills this
+|place, and seems to get stronger to the southeast, where a huge, hulking shape
+|seems to be waiting for someone to fall inside its clutches' reach.
+|
+
+room mume:12181778
+id 42130
+name Blackened Hall
+fingerprint c2c1a781a414
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 129 -236 0
+exit north
+  to 42129
+exit south
+  to 41099
+exit east
+  to 42138
+exit west
+  to 42132
+description
+|The western side of this wide chamber seems to have been part of a major route
+|inside ancient Khazad-dum, judging from the worn track leading north and south,
+|towards the gaping mouths of old tunnels. Another passage begins here and heads
+|resolutely west; there is something, about its carved walls, that makes one
+|think they have somewhat changed with the coming of the shadow to Moria. To the
+|east, a huge black statue seems to support the weight of the ceiling.
+|
+
+room mume:4840467
+id 42131
+name Blackened Hall
+fingerprint 76e22269a0b9
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 130 -235 0
+exit north
+  to 42142
+exit south
+  to 42138
+exit east
+  to 42141
+exit west
+  to 42129
+description
+|You have reached the midpoint of the northern wall of a large, dark chamber,
+|filled with a nasty smell and with the echos of tramping boots. The hall
+|continues to the south, soon vanishing into the deep gloom; a massive, dark
+|figure stands, frozen in its place, towards the centre of the room. To the north
+|a tunnel, which seems severely damaged - and is, with no shadow of doubt,
+|extremely smelly - leaves the chamber.
+|
+
+room mume:14520454
+id 42132
+name Dreadful Avenue
+fingerprint 2fc0785e16b3
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 128 -236 0
+exit east
+  to 42130
+exit west
+  to 42133
+description
+|A ghastly line of bleached white skulls has been fixed along the walls of the
+|easternmost part of a long, carved tunnel, by means of a long spike hammered
+|through the brow and into the rock beyond. The Dwarves of Khazad-dum evidently
+|did not think that someone might have so perverted the beauty of their halls.
+|The corridor continues to the west, while to the east the walls of a large dark
+|hall stretch away.
+|
+
+room mume:2184109
+id 42133
+name Dreadful Avenue
+fingerprint f51e6c47d841
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 127 -236 0
+exit east
+  to 42132
+exit west
+  to 42134
+description
+|The corridor continues its journey in a west-east direction, its shape never
+|changing, its slope almost null. An almost palpable feeling of dread and sheer
+|evil pervades the place, seemingly having its source to the west. East of here
+|the geometric carvings on the walls seem to have been "adorned" in some way by
+|the Uruks, perhaps as a warning of what lies at the end of this passage.
+|
+
+room mume:11173650
+id 42134
+name Dreadful Avenue
+fingerprint 704f4cf89d56
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 126 -236 0
+exit east
+  to 42133
+exit west
+  to 42135
+description
+|The monotonous geometric shapes which the Dwarves carved on the walls here
+|abruptly stop, the smooth walls to the east giving place to a larger, rough
+|tunnel to the west. Did the Dwarves stumble upon a pre-existing tunnel in their
+|building of Khazad-dum, or did someone else enlarge the dwarven corridor for
+|some unknown purpose?
+|
+
+room mume:14662409
+id 42135
+name Dreadful Avenue
+fingerprint a5d13b4c33b7
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 125 -236 0
+exit east
+  to 42134
+exit west
+  to 42136
+description
+|A rough tunnel in the darkness of Moria seems to have almost reached its western
+|end. At the first sight, the walls seem to end in nothingness, and it takes a
+|long time to perceive, although barely, the jet black walls of the hall to the
+|west. It might only be an impression, but an unnaturally chilly air current
+|seems to flow in and out of the room, as the malevolent breath of a spawn of
+|Morgoth's.
+|
+
+room mume:4598738
+id 42136
+name Obsidian Hall
+fingerprint 837a62799b19
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 124 -236 0
+mobflag SUPER_MOB
+exit north
+  to 42155
+  exitflag GUARDED
+exit east
+  to 42135
+description
+|Utter darkness enfolds this black-walled room: only the hard floor beneath your
+|feet dispels the illusion of floating in an endless void. A jagged arch of
+|obsidian on the eastern wall and a corridor leading north are the only exits.
+|The air is chilly and - is it mere imagination? - echoes with shrill, tremulous
+|voices lusting for fresh blood.
+|
+contents
+|The corpse of Hshkhlahk the Dark Claw is lying here.
+|A small campfire burns here, its low flames giving off only a little light.
+|Kostilam, wielding a battle axe, is standing here.
+|Rohal, wielding a blackened dwarven axe, is standing here.
+|Iarion the Elf, wielding a steel-tipped spear, is standing here.
+|Feera the Half-Elf, wielding an engraved broadsword, is standing here trying to concentrate.
+|The shadow of Hshkhlahk the Dark Claw is floating here.
+|
+
+room mume:2674694
+id 42137
+name Blackened Hall
+fingerprint 053be265fbe8
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 130 -237 0
+exit north
+  to 42138
+exit east
+  to 42139
+exit west
+  to 41099
+description
+|A vast, dark chamber extends itself to the north. Due to the gloom and the size
+|of the hall, it is not possible to see the other side of the hall. From the east
+|a chilly air current, carrying the smell of decay and of burnt wood, flows west,
+|towards one of the gaping holes in the chamber's west wall. North of here,
+|enormous in size, a black statue holds up the ceiling of the hall.
+|
+
+room mume:14667306
+id 42138
+name Obsidian Statue
+fingerprint e638451a5dd5
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 130 -236 0
+exit north
+  to 42131
+exit south
+  to 42137
+exit east
+  to 42140
+exit west
+  to 42130
+description
+|A huge statue, made of black stone, dominates the centre of the hall. Standing
+|firmly on its feet, the statue supports with its strong arms the weight of the
+|ceiling, which might otherwise have collapsed as many of the nearby tunnels.
+|Judging from the build, the statue might have represented a giant-sized Dwarf;
+|however, its face was utterly destroyed by some patient Orc or Troll, by
+|hammering on it and smashing it with a pick. The crumbled remains, mixed with
+|rotten food, lies at the statue's feet. Gloom enfolds the surrounding chamber in
+|all directions.
+|
+contents
+|A stone-grey troll advances toward you, with fury in its eyes.
+|An uruk-hai is here, growling to himself.
+|A stone-grey troll advances toward you, with fury in its eyes.
+|An uruk-hai is here, growling to himself.
+|
+
+room mume:12387563
+id 42139
+name Blackened Hall
+fingerprint 43bb744d0c1a
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 131 -237 0
+exit north
+  to 42140
+exit west
+  to 42137
+description
+|This is the southeastern corner of an old, gloomy chamber with soot-encrusted
+|walls. A few half-burned logs lie scattered on the ground, as if some sort of
+|fire was lit and then hastily put off here. Chill air flows into the room from a
+|small crack in the floor; the gentle whistling of the wind, however, is totally
+|covered by the echos of heavy steps and, occasionally, by some harsh shouted
+|words, too garbled to be understandable.
+|
+
+room mume:16492833
+id 42140
+name Blackened Hall
+fingerprint 11dc3b083f1a
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 131 -236 0
+exit north
+  to 42141
+exit south
+  to 42139
+exit west
+  to 42138
+description
+|Here, in the middle of the chamber's eastern wall, in the old days of Durin the
+|Sixth a corridor used to leave the hall and venture into long forgotten places.
+|Perhaps it was the wrath of the Balrog, perhaps lack of maintenance, perhaps the
+|orkish rampage; whatever the reason, now the wooden supports have crumbled to
+|useless shards, and the passage caves in a few paces outside the hall. The room
+|extends itself to the west; a large, dark statue connects floor and ceiling in
+|the middle of the chamber.
+|
+
+room mume:5124038
+id 42141
+name Blackened Hall
+fingerprint 2bdc82ee5598
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 131 -235 0
+exit south
+  to 42140
+exit west
+  to 42131
+description
+|The large, dark, echoing hall meets here its northeastern corner. The smooth
+|eastern wall curves sharply, and gradually becomes more and more cracked as it
+|runs northeast towards the beginning of a tunnel. The floor is littered with
+|some remains of many gruesome meals; the leftover seems to become less sparse as
+|one walks towards the enormous frozen shape to the southwest.
+|
+
+room mume:3124508
+id 42142
+name Foul Road
+fingerprint 794309e9b16b
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 130 -234 0
+exit north
+  to 42143
+exit south
+  to 42131
+description
+|An old corridor, badly damaged by the passage of time, by lack of manutention
+|and - probably - by some ancient conflagration, continues to the north. Its
+|cracked walls seem to have withstood a terrific blow: had it been made by anyone
+|else but Dwarves, the tunnel would have certainly collapsed by now. A foul
+|stench pervades the air, coming from both directions.
+|
+
+room mume:8369926
+id 42143
+name Foul Road
+fingerprint e2a9860b76ee
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 130 -233 0
+exit north
+  to 42147
+exit south
+  to 42142
+description
+|Each time one walks through this section of the tunnel, dust and a few small
+|rocks fall down from the ruined ceiling, adding to the layer of gravel on the
+|floor. The supports which once made this a safe passage lie now, shattered and
+|half-burnt, among the gravel. In its current situation, the tunnel is very
+|frail: the ceiling might collapse any time, crushing everything below.
+|
+
+room mume:11303222
+id 42144
+name Foul Road
+fingerprint fde260fe509c
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 129 -233 0
+exit north
+  to 42148
+exit west
+  to 42145
+description
+|This is the western end of an ancient passage, carved through a layer of grey
+|rock with dull green stripes. The walls and ceiling are full of cracks; as one
+|looks northeast, towards a bend in the tunnel, the conditions of the passage
+|seem to worsen. Yet, the dangers of a cave-in might be less than those of
+|meeting the hordes of orcs that, judging on the noise and the smell, live in the
+|cavern to the west.
+|
+
+room mume:3313191
+id 42145
+name Foul Chamber
+fingerprint 3ef7377a9f9a
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 128 -233 0
+mobflag AGGRESSIVE_MOB
+exit south
+  to 42146
+exit east
+  to 42144
+exit west
+  to 42149
+description
+|This is the eastern part of a medium-sized, filthy chamber. Though it was
+|originally a natural cavern, either the Dwarves or, more probably, the current
+|inhabitants partially reshaped it to suit their needs, smoothing the walls and
+|digging a narrow tunnel leading south. A pile of heavy stones, perhaps the
+|remains of the tunnel's construction, lies in a corner.
+|
+contents
+|The corpse of an uruk-hai is lying here.
+|The corpse of an uruk-hai is lying here.
+|The corpse of an uruk-hai is lying here.
+|
+
+room mume:6345230
+id 42146
+name Uruk Cave
+fingerprint c53b7af200c5
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 128 -234 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 42145
+description
+|The narrow, crude tunnel soon reaches a dead end in another chamber, smaller
+|than the main Uruk cavern but still filled with signs of the Uruks' continuous
+|presence. In the middle of the room, a large, rough column carved from the same
+|stone of the walls supports the ceiling. A half dozen sets of chains and
+|manacles hang from the southern wall; one of those sets holds an old skeleton.
+|
+contents
+|The corpse of an uruk-hai is lying here.
+|The corpse of an uruk-hai is lying here.
+|The corpse of an uruk-hai is lying here.
+|
+
+room mume:10436638
+id 42147
+name Ruined Hall
+fingerprint 5c2655fb37c3
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 130 -232 0
+exit south
+  to 42143
+exit west
+  to 42148
+description
+|A very long time ago, perhaps with the awakening of Durin's Bane, this section
+|of Khazad-dum was severely damaged. Some of the corridors, as the ones to the
+|south and southwest, suffered major damage but were not utterly destroyed. This
+|was not the fate of this chamber: only a narrow passage along its southern wall
+|survives. The rest of the room is now completely filled with the crumbled
+|remains of the ceiling. A stone stair used to lead up, but the steps now end
+|against a wall of fallen rocks.
+|
+
+room mume:6689052
+id 42148
+name Foul Road
+fingerprint 0237b861b23f
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 129 -232 0
+exit south
+  to 42144
+exit east
+  to 42147
+description
+|Black runes have been inscribed with a piece of coal on the grey-green, cracked
+|walls of this old passage. The floor slopes down gently as the tunnel approaches
+|the source of the foul smell to the southwest.
+|
+
+room mume:9151319
+id 42149
+name Foul Chamber
+fingerprint e95e31c0cc2e
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 127 -233 0
+mobflag AGGRESSIVE_MOB
+exit south
+  to 42150
+exit east
+  to 42145
+exit west
+  to 42151
+description
+|You have reached the western end of a natural chamber, smaller than many other
+|rooms that can be found in Moria. The main body of the cavern lies east of here;
+|a smaller alcove to the south is cloaked in darkness. The entire floor is
+|littered with remains of orkish meals and with the trophies - mostly small,
+|worthless items - the Uruks have taken from their victims. The smell of orcs is
+|the strongest you have ever felt: either there is a very large number of the
+|foul servants of darkness living here, or they are particularly smelly - even
+|for an orc.
+|
+contents
+|The corpse of a grey troll is lying here.
+|The corpse of an uruk-hai is lying here.
+|The corpse of an uruk-hai is lying here.
+|The corpse of an uruk-hai is lying here.
+|
+
+room mume:6680356
+id 42150
+name Uruk Cave
+fingerprint f910c83b4b8d
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 127 -234 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 42149
+description
+|The southern end of the cavern looks like a meeting place for the Uruks of the
+|Black Chasm. Small niches in the walls hold the skulls of vanquished foes and,
+|sometimes, other remains. The ever-present smell of orc fills and contaminates
+|the air all around.
+|
+contents
+|The corpse of an uruk-hai is lying here.
+|The corpse of an uruk-hai is lying here.
+|The corpse of an uruk-hai is lying here.
+|
+
+room mume:2508273
+id 42151
+name Doom's Way
+fingerprint ec063a73972f
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 126 -233 0
+exit east
+  to 42149
+exit west
+  to 42152
+description
+|An old passage in the depths of the Misty Mountains leads west, where it
+|vanishes in the gloom, and ends in a natural cavern to the east. The utter
+|silence and darkness of the western tunnel contrast sharply with the guttural
+|voices and the glinting of metal inside the chamber. A foul, sickening smell
+|permeates the air, getting even worse to the east.
+|
+
+room mume:12225600
+id 42152
+name Doom's Way
+fingerprint 5e7dfb689d1a
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 125 -233 0
+exit south
+  to 42153
+exit east
+  to 42151
+description
+|Here the tunnel bends slightly, from the east to the southwest. Judging on what
+|one can perceive from this place, both directions look dangerous. From the east
+|comes the stomping noise of metal boots, added to the stench one has learned, by
+|now, to associate with the Uruks of Moria. In the other direction the air is
+|becoming hotter, and an almost palpable aura of corruption and evil - even worse
+|than that of the Orcs - can be felt.
+|
+
+room mume:9591368
+id 42153
+name Doom's Way
+fingerprint 21a5741dc090
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 125 -234 0
+exit north
+  to 42152
+exit west
+  to 42154
+description
+|This is the southwestern end of a narrow corridor, with smooth granite walls and
+|a slightly slippery floor. The air is uncomfortably hot, but it becomes cooler
+|as one follows the tunnel northeast. A faint, dull red trail, perhaps dried
+|blood, can be barely seen on the ground.
+|
+
+room mume:2077422
+id 42154
+name Road of Terror
+fingerprint fe78b6502037
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 124 -234 0
+exit north
+  to 42156
+exit south
+  to 42155
+exit east
+  to 42153
+description
+|Here a narrow, winding tunnel departs in a northeasterly direction from a much
+|wider grey-walled road running north and south. The air is difficult to breathe,
+|due to the fierce heat and the strong smell of brimstone getting stronger with
+|each pace to the north. From time to time, a muffled explosion, similar to a
+|distant thunder, can be heard northwards, followed by a cloud of dusty hot air.
+|
+contents
+|Tordol the Dwarf (t) is standing here.
+|Crone the Elf is standing here.
+|Kalisto the Woman, wielding a blackened spear, is standing here.
+|Oguga the Dwarf, wielding a bejewelled oak staff, is standing here trying to concentrate.
+|
+
+room mume:1649211
+id 42155
+name Road of Terror
+fingerprint 309b2622e423
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 124 -235 0
+exit north
+  to 42154
+exit south
+  to 42136
+description
+|The wide, grey-walled corridor stretches on to the north, and abruptly ceases
+|against a wall of blackness to the south. As one walks northward, one can feel
+|the noteworthy gradient of temperature: from the extreme, deadly chill to the
+|south, the road leads to a region of fierce heat filled with the smell of
+|brimstone. Both directions seem equally fearsome, which is a good reason to call
+|this place the Road of Terror.
+|
+
+room mume:5579278
+id 42156
+name Before the Dread Portal
+fingerprint 6980c6f85883
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain INDOORS
+coord 124 -233 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 96469
+  exitflag GUARDED
+exit south
+  to 42154
+description
+|The wide corridor to the south ends here, in front of a majestic, awe- inspiring
+|portal. Nearly unbearable waves of heat sweep the room from the north to the
+|south, as if the orange-red glow coming from behind the gaping portal were the
+|fiery breath of one of the ancient Dragons of Morgoth. Two carved columns flank
+|the opening to the north, one on each side; ominous symbols, foreboding a
+|dreadful doom, are inscribed above the portal.
+|
+contents
+|A large arrow lies on the ground.
+|A large arrow lies on the ground.
+|The corpse of a dragon column is lying here.
+|The corpse of a dragon column is lying here.
+|
+
+room mume:14933153
+id 42184
+name Shaghosh's Chambers
+fingerprint b84926f17e8a
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 115 -190 0
+loadflag KEY
+mobflag SUPER_MOB
+exit south
+  to 38531
+  exitflag DOOR
+exit down
+  doorname secretstair
+  to 42186
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|This is a suite of three oblong rooms which are interconnected through wide
+|stone archways. The large entry chamber contains stone tables which are
+|overladen with food and drink, along with a good supply of rotting bones. The
+|eastern chamber is crammed full with battle trophies and displays of gargantuan
+|teeth and broken skulls. There are many shattered weapons and shredded banners,
+|a large tentacle, and also a white cave-bear fur hanging upon the walls over
+|there. The western chamber holds a large stone table covered with maps,
+|battleplans and old parchments. There are several small orc statues which are
+|arranged on a large table map, apparently with some significance for a coming
+|battle or campaign. A faint breeze ripples through a black curtain emblazoned
+|with the Red Eye that drapes from the chamber roof to cover most of the south
+|wall here.
+|
+contents
+|A great wolf with a sable coat glares around with red eyes.
+|A great wolf with a sable coat glares around with red eyes.
+|Shaghosh, chieftain of the Durghash tribe, is here.
+|A bulky cave troll is here, looking like a massive pile of stone.
+|A bulky cave troll is here, looking like a massive pile of stone.
+|
+
+room mume:5164389
+id 42185
+name Durghash Treasure Vault
+fingerprint a2caa1e316c8
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 114 -191 0
+loadflag TREASURE
+loadflag ARMOUR
+exit east
+  to 38531
+  exitflag DOOR
+description
+|The lead-lined walls here provide security and isolation from any prying eyes or
+|hands. The Durghash have taken pains to make this place impervious to all
+|unauthorised entry, especially from thieves among their own race.
+|
+contents
+|A sparkling golden necklace has been left here.
+|A perfectly formed emerald is here, sparkling.
+|A pair of shining chain mail leggings lie here.
+|A fire opal catches the light.
+|A large warhammer is on the ground.
+|A fortune in gold lies in a heap.
+|A lovely silver ring has been left here.
+|
+
+room mume:9276536
+id 42186
+name Secret Pit
+fingerprint 316123440ca2
+area Moria
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 114 -190 0
+exit up
+  to 42184
+  exitflag DOOR
+description
+|Shaghosh has established a refuge from common orcs here in a deep pit which has
+|been cleverly concealed beneath his public reception chambers. Every surface
+|here is covered by sewn carpets of black warg fur, excepting a bare stone
+|staircase which climbs up the eastern wall. A large bed consisting of many kinds
+|of animal pelts stacked inside a heavy wooden frame in the centre of the room
+|appears to have been the eye of a recent storm of debauchery. A few casks of
+|potent wine, several jars of strong perfumes and small bowls of mind-addling
+|drugs lie scattered about the room for the enjoyment of Shaghosh's guests. A set
+|of iron cuffs is fastened to the south wall next to a large metal cage used to
+|hold unwilling participants in the fun.
+|
+contents
+|A black warg fur is here lying on the ground.
+|A small barrel made of aged oak and strong iron hoops stands here.
+|A scuffed and worn leather satchel has been left here.
+|

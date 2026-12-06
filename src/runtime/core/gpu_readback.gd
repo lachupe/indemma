@@ -358,20 +358,7 @@ static func copy(mesh: Mesh) -> Mesh:
 			var kept_levels: Dictionary = levels[surface]
 			result.add_surface_from_arrays(source.surface_get_primitive_type(surface), kept_arrays, [], kept_levels)
 	else:
-		var surfaces: Variant = source.get_meta(SURFACES) if source.has_meta(SURFACES) else null
-		if not surfaces is Array or TypedRead.arr_of(surfaces).size() != source.get_surface_count():
-			surfaces = _source_surfaces(source)
-		if not surfaces is Array or TypedRead.arr_of(surfaces).size() != source.get_surface_count():
-			_lock.lock()
-			_tally[3] += source.get_surface_count()
-			_lock.unlock()
-			if logging():
-				print("READBACK copy %s surfaces=%d frame=%d" % [_named(source), source.get_surface_count(), Engine.get_process_frames()] + _callers())
-			FrameBudget.begin(&"gpu.readback")
-			surfaces = source.get(&"_surfaces")
-			FrameBudget.end(&"gpu.readback")
-			source.set_meta(SURFACES, surfaces)
-		result.set(&"_surfaces", surfaces)
+		result.set(&"_surfaces", surfaces_of(source))
 		result.blend_shape_mode = source.blend_shape_mode
 	for surface: int in range(source.get_surface_count()):
 		result.surface_set_material(surface, source.surface_get_material(surface))
@@ -394,6 +381,51 @@ static func copy(mesh: Mesh) -> Mesh:
 			carried = value_table.duplicate()
 		result.set_meta(key, carried)
 	return result
+
+static func surfaces_of(source: ArrayMesh) -> Array:
+	var surfaces: Variant = source.get_meta(SURFACES) if source.has_meta(SURFACES) else null
+	if not surfaces is Array or TypedRead.arr_of(surfaces).size() != source.get_surface_count():
+		surfaces = _source_surfaces(source)
+	if not surfaces is Array or TypedRead.arr_of(surfaces).size() != source.get_surface_count():
+		_lock.lock()
+		_tally[3] += source.get_surface_count()
+		_lock.unlock()
+		if logging():
+			print("READBACK copy %s surfaces=%d frame=%d" % [_named(source), source.get_surface_count(), Engine.get_process_frames()] + _callers())
+		FrameBudget.begin(&"gpu.readback")
+		surfaces = source.get(&"_surfaces")
+		FrameBudget.end(&"gpu.readback")
+		source.set_meta(SURFACES, surfaces)
+	var listed: Array = surfaces
+	return listed
+
+static func reskin(mesh: ArrayMesh, skins: Dictionary) -> bool:
+	var given: Array = surfaces_of(mesh)
+	var surfaces: Array = []
+	for surface: int in range(given.size()):
+		var entry: Dictionary = given[surface]
+		surfaces.append(entry.duplicate())
+	for surface: Variant in skins:
+		var at: int = TypedRead.int_val(surface)
+		var skin: Array = skins[surface]
+		if at < 0 or at >= surfaces.size():
+			return false
+		var entry: Dictionary = surfaces[at]
+		var binds: PackedInt32Array = skin[0]
+		var weights: PackedFloat32Array = skin[1]
+		var made: Dictionary = ImportedSource.reskinned(entry, binds, weights)
+		if made.is_empty():
+			return false
+		surfaces[at] = made
+	mesh.set(&"_surfaces", surfaces)
+	mesh.set_meta(SURFACES, surfaces)
+	for surface: Variant in skins:
+		var at: int = TypedRead.int_val(surface)
+		var entry: Dictionary = surfaces[at]
+		var read: Array = ImportedSource.decode(entry)
+		if not read.is_empty():
+			keep(mesh, at, read)
+	return true
 
 ## An imported model's mesh's `_surfaces` from its imported file (ImportedSource), as ArrayMesh._get_surfaces() gives
 ## them from the GPU (its materials and names put in), kept on it (SURFACES) for its later copies; null when not read so.

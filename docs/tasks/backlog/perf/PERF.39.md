@@ -183,9 +183,20 @@ run each, beside a landing package's bake (load average about 7). Compare the ro
 | plain warm | 18,743 | 51,332 | 1,988 | 136/137, 0.0 | 958 (kit.load 495) | 495 / 1,224 |
 | baked warm | 20,797 | 55,084 | 2,006 | 136/137, 0.0 | 175 (draw 73) | 18 / 61 |
 
-Cold pair: not measured cleanly yet. Three attempts each ran beside another session's gate or package and were
-discarded (raw logs in <storage>/perf39-arch/discarded/). Rerun it in a quiet window with
-`<storage>/perf39-arch/seq_cold.sh` (plain then baked, back to back), then the gate.
+Cold pair, 2026-12-06 03:24-03:32, in a quiet window (no gate or package beside it), plain then baked back to back,
+empty XDG_DATA_HOME and XDG_CACHE_HOME. Under Xvfb about 37 ms of each frame is the NVIDIA driver's copy-back (Blue
+Mountains' measurement, <storage>/advice-2026-12-06/perf-models-measure.md), so medians are not scene cost; the stalls
+of seconds compare fairly:
+
+| Run | Load ms | Settled ms | Worst start frame ms | Warm-up kinds, set s, view held s | Walk worst ms (owner) | kit.load worst / sum ms | shader_cache files after |
+|---|---|---|---|---|---|---|---|
+| plain cold | 79,940 | 131,771 | 1,834 | 123/124, 72.2, 15.4 | 1,233 (draw 904, cave_shell 310) | 183 / 770 | 152 |
+| baked cold | 71,473 | 129,129 | 1,810 | 123/124, 64.5, 19.5 | 1,294 (draw 911, cave_shell 365) | 272 / 495 | 56 |
+
+Reading: on this discrete GPU the baker shortens a first start a little (load 8.5 s less, the warm-up's set 7.7 s
+less) and leaves the cold walk's worst frame where it was (drawing and the cave shell, not compiles). The clear gain is
+on every later start: kit loads drop from 1.2 s to 0.06 s summed and the walk's worst frame from 958 to 175 ms. The
+first-start gaps left are PERF.18's (the held set and the code-made shaders). Raw logs <storage>/perf39-arch/runs/.
 
 ### Note from PERF.18 (2026-12-06, Fable's design review section 3)
 
@@ -198,6 +209,6 @@ readers. Not done in PERF.18's branch; a follow-up for this ticket.
 
 Updated: 2026-12-06 CET
 Implemented: the items above, on branch perf/39-baked-release (WIP commits)
-Validation: material_kinds_smoke and material_library_smoke passed; python test_release_packer and test_release_packs passed; warm pair measured
-Next action: the cold pair in a quiet window, then tools/quick_gate.sh (GATE_JOBS=1) and tools/handover_check.sh
-Blockers / unverified: the cold pair; the full gate; the size cost (+80 MB download) waits on the user's yes
+Validation: material_kinds_smoke and material_library_smoke passed; python test_release_packer and test_release_packs passed; warm and cold pairs measured
+Next action: tools/quick_gate.sh (GATE_JOBS=1) and tools/handover_check.sh; no PLEASE LAND without the user's word (2026-12-06: "Do not land perf tickets yet")
+Blockers / unverified: the full gate; the size cost (+80 MB download) waits on the user's yes

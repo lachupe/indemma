@@ -344,23 +344,23 @@ def take_in(world_dir, given=None, say=print):
 # --- the cave shell ---------------------------------------------------------------------------------------------------------------------
 
 def shell_spots(doc, rooms, hidden):
-    """{(room, direction): anchor} the cave shell cuts and seats, of the ends of `rooms` (its frame's shell rooms): the ways its rock's rule
-    placed (`shell_rule`: cut, seated), and any other way up of a shell room drawn here (`seat_only`: seated in the hollow, nothing
-    cut; a way over the ground and an arrow alone are not). `hidden` the (room, direction) of hidden ways: their opening is not cut."""
+    """{(room, direction): anchor} of every way up or down of `rooms` (its frame's shell rooms) the shell draws round: the ways its rock's
+    rule placed (`shell_rule`: cut, seated) and every other (`seat_only`: a way up seated in the hollow, nothing cut). Each keeps rock
+    off its footprint and its arrow; a way over the ground, an arrow alone and a spiral's steps are not ways here. `hidden` the (room,
+    direction) of hidden ways: their opening is not cut. A way down `linked` stands under the way up it is seen from (RoomWays.linked())."""
     out = {}
     for k in rooms:
         for d, end in (doc["ends"].get(k) or {}).items():
-            shelled = bool(end.get("shell_rule"))      # placed by the rock's rule (WayRules.shell_placed()), arrange()d or not
-            if end.get("ground") or end.get("arrow") or end.get("spiral") or not (shelled or d == "up"):     # a spiral's steps are its way
+            if end.get("ground") or end.get("arrow") or end.get("spiral"):
                 continue
             a = anchor_of(end)
             a["hidden"] = (k, d) in hidden
-            a["linked"] = bool(end.get("shell_linked"))
-            a["seat_only"] = not shelled
+            a["linked"] = bool(end.get("shell_linked")) or end.get("placed_by") == "linked"
+            a["seat_only"] = not end.get("shell_rule")
             a["far"] = end.get("far", "")
-            a["seated"] = bool(end.get("keep_spot"))      # a way into a space a hand placed: its ends meet where the rules put them
+            a["seated"] = bool(end.get("keep_spot"))
             if (end.get("support") or {}).get("normal"):
-                a["support"] = dict(end["support"])       # FIX.795 step 4: what a climbed way leans on (ways.seat_ups() keeps it there)
+                a["support"] = dict(end["support"])
             out[(k, d)] = a
     return out
 
@@ -419,11 +419,13 @@ def shell_members(edges_path, map_path=None):
     table, names = room_data.sources(edges_path, map_path or room_data.default_map())
     with open(step.PILOT) as handle:
         pilot = json.load(handle)
+    from bake import masonry
+    forms, chambers = masonry.forms(map_path), masonry.chambers(map_path)    # once: each call asked paths.map_path() (a git process)
     out = set()
     for frame in step.wave_frames(table=table):
         rows = (table.get("frames", {}).get(frame) or {}).get("rooms")
         if rows:
-            out.update(k for k, r in room_data.frame_rooms(table, rows, names, pilot).items() if r.shell)
+            out.update(k for k, r in room_data.frame_rooms(table, rows, names, pilot, forms, chambers).items() if r.shell)
     return sorted(out, key=lambda k: (len(k), k))
 
 

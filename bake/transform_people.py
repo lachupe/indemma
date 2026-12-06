@@ -15,11 +15,12 @@ import json
 import os
 import sys
 
-from bake import folk
+from bake import folk, godot_variant
 from bake.transform import PER_CALL
 
 NAME = "people"
 REACH = PER_CALL
+POOLED = True
 INPUTS = ("room.rr", "entry")
 OUTPUT = "people"
 ## the sections whose entries are keyed by the room they speak for
@@ -87,6 +88,7 @@ def dump(document, path):
     with open(path, "w", encoding="utf-8") as handle:
         json.dump(document, handle, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
         handle.write("\n")
+    godot_variant.write_twin(path)      # people.var, the record the game and the Godot steps read (FEAT.519)
 
 
 def export(tx, got, out, say=print):

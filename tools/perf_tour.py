@@ -23,7 +23,8 @@ COLUMNS = ["date", "commit", "label", "machine", "mode", "preset", "caches", "le
            "settle_s", "gpu_ms", "draws", "prims", "kit_ms", "pipelines", "rss_mb", "swap_mb", "majflt",
            "main_cpu_s", "worker_cpu_s", "io_wait_s", "stamp", "owners",
            "held_median", "held_p99", "held_worst", "held_over15", "held_over33", "held_over100",
-           "method", "unheld", "pipelines_blocking", "pipelines_specialised", "pipelines_canvas"]
+           "method", "unheld", "pipelines_blocking", "pipelines_specialised", "pipelines_canvas",
+           "scale_median", "scale_changes", "stay_changes"]
 # The renderer of the rows from before the method column: perf_tour.sh's default then.
 OLD_METHOD = "mobile"
 # The deciding numbers and which way is better: (column, lower is better).

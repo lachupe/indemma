@@ -92,12 +92,12 @@ func apply_preset(name: String) -> bool:
 	if not GraphicsSettings.write_cascades(TOUR_CASCADES):
 		push_error("perf_tour: shadow cascades not written")
 		return false
-	get_root().scaling_3d_scale = float(GraphicsSettings.PRESETS[name]["scale"])
+	RenderScale.choose(get_root(), float(GraphicsSettings.PRESETS[name]["scale"]))
 	print("PRESET %s %s cascades=%d" % [name, JSON.stringify(GraphicsSettings.PRESETS[name]), GraphicsSettings.live_cascades()])
 	return true
 
 func new_stats() -> Dictionary:
-	return {"walk": [], "stay": [], "held": [], "gpu": [], "draws": [], "prims": [], "lat": [], "late": 0, "steps": 0, "over50": 0, "over250": 0, "owners": {},
+	return {"walk": [], "stay": [], "held": [], "gpu": [], "scale": [], "changes0": scale_changes(), "stay_changes": 0, "stay_scale": -1.0, "draws": [], "prims": [], "lat": [], "late": 0, "steps": 0, "over50": 0, "over250": 0, "owners": {},
 		"kit_usec": 0, "kit_worst": 0, "walk_s": 0.0, "stay_s": 0.0, "arrive_s": 0.0, "settle_s": 0.0, "rooms": 0,
 		"pipelines0": pipelines(), "proc0": proc_numbers(), "io0": io_total_usec(), "unheld0": unheld(), "split0": FrameBudget.pipelines()}
 
@@ -305,15 +305,20 @@ func sample(part: String) -> void:
 		owners[owner] = float(owners.get(owner, 0.0)) + ms
 	if ms > 250.0:
 		_leg["over250"] = int(_leg["over250"]) + 1
+	if not part.is_empty():
+		(_leg["scale"] as Array).append(get_root().scaling_3d_scale)
 	if part == "stay":
+		if float(_leg["stay_scale"]) > 0.0 and not is_equal_approx(float(_leg["stay_scale"]), get_root().scaling_3d_scale):
+			_leg["stay_changes"] = int(_leg["stay_changes"]) + 1
+		_leg["stay_scale"] = get_root().scaling_3d_scale
 		(_leg["gpu"] as Array).append(RenderingServer.viewport_get_measured_render_time_gpu(get_root().get_viewport_rid()))
 		(_leg["draws"] as Array).append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 		(_leg["prims"] as Array).append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 
 func merge_total(leg: Dictionary) -> void:
-	for key: String in ["walk", "stay", "held", "gpu", "draws", "prims", "lat"]:
+	for key: String in ["walk", "stay", "held", "gpu", "scale", "draws", "prims", "lat"]:
 		(_total[key] as Array).append_array(leg[key])
-	for key: String in ["late", "steps", "over50", "over250", "kit_usec", "rooms"]:
+	for key: String in ["late", "steps", "over50", "over250", "kit_usec", "rooms", "stay_changes"]:
 		_total[key] = int(_total[key]) + int(leg[key])
 	_total["kit_worst"] = maxi(int(_total["kit_worst"]), int(leg["kit_worst"]))
 	for key: String in ["walk_s", "stay_s", "arrive_s", "settle_s"]:
@@ -334,7 +339,7 @@ func print_leg(name: String, start: String, s: Dictionary) -> void:
 	for owner: Variant in names.slice(0, 4):
 		owner_words.append("%s:%.0f" % [owner, float(owners[owner])])
 	var bake: Node = app.world_terrain.land_bake
-	print("TOUR %s leg=%s start=%s rooms=%d arrive_s=%.1f settle_s=%.1f steps=%d late_steps=%d step_median=%.0f step_worst=%.0f walk_fps=%.1f stay_fps=%.1f median=%.1f p90=%.1f p99=%.1f worst=%.1f over50=%d over250=%d stay_median=%.1f gpu_ms=%.2f draws=%.0f prims=%.0f kit_ms=%.0f kit_worst=%.0f pipelines=%d rss_mb=%.0f swap_mb=%.0f majflt=%d io_wait_s=%.1f main_cpu_s=%.1f worker_cpu_s=%.1f land_stage=%d unheld=%d %s %s owners=%s" % [
+	print("TOUR %s leg=%s start=%s rooms=%d arrive_s=%.1f settle_s=%.1f steps=%d late_steps=%d step_median=%.0f step_worst=%.0f walk_fps=%.1f stay_fps=%.1f median=%.1f p90=%.1f p99=%.1f worst=%.1f over50=%d over250=%d stay_median=%.1f gpu_ms=%.2f draws=%.0f prims=%.0f kit_ms=%.0f kit_worst=%.0f pipelines=%d rss_mb=%.0f swap_mb=%.0f majflt=%d io_wait_s=%.1f main_cpu_s=%.1f worker_cpu_s=%.1f land_stage=%d unheld=%d %s %s scale_median=%.2f scale_changes=%d stay_changes=%d owners=%s" % [
 		label, name, start, int(s["rooms"]), float(s["arrive_s"]), float(s["settle_s"]), int(s["steps"]), int(s["late"]),
 		pct(s["lat"], 0.5), pct(s["lat"], 1.0), fps(s["walk"], float(s["walk_s"])), fps(s["stay"], float(s["stay_s"])),
 		pct(frames, 0.5), pct(frames, 0.9), pct(frames, 0.99), pct(frames, 1.0), int(s["over50"]), int(s["over250"]),
@@ -343,6 +348,7 @@ func print_leg(name: String, start: String, s: Dictionary) -> void:
 		int(proc["majflt"]) - int(proc0["majflt"]), (io_total_usec() - int(s["io0"])) / 1000000.0,
 		float(proc["main"]) - float(proc0["main"]), float(proc["workers"]) - float(proc0["workers"]),
 		int(bake.warm_stage) if bake != null else -1, unheld() - int(s["unheld0"]), split_words(s["split0"]), held_words(s["held"]),
+		pct(s["scale"], 0.5), scale_changes() - int(s["changes0"]), int(s["stay_changes"]),
 		",".join(owner_words) if not owner_words.is_empty() else "-"])
 
 ## The held times' fields of a TOUR line (PERF.50): median, p99, worst, and how many past 15, 33 and 100 ms.
@@ -351,6 +357,10 @@ static func held_words(held: Array) -> String:
 	for mark: int in HeldMeter.OVER_MS:
 		counts.append("held_over%d=%d" % [mark, held.filter(func(value: Variant) -> bool: return float(value) > mark).size()])
 	return "held_median=%.1f held_p99=%.1f held_worst=%.1f %s" % [pct(held, 0.5), pct(held, 0.99), pct(held, 1.0), " ".join(counts)]
+
+static func scale_changes() -> int:
+	var owner: RenderScale = RenderScale.owner_of((Engine.get_main_loop() as SceneTree).root)
+	return owner.changes if owner != null else 0
 
 static func pct(values: Array, share: float) -> float:
 	if values.is_empty():

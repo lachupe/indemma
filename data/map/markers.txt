@@ -1,0 +1,3982 @@
+marker
+  type TEXT
+  class MOB
+  pos1 37702 -18056 0
+  text Berel
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 53520 -7861 0
+  text Trees
+
+marker
+  type TEXT
+  class MOB
+  pos1 19503 -11858 0
+  text Monstrous, creeping thistle
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2126 -6546 0
+  text CI
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 1641 -8818 0
+  text Valinor
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 33135 -6555 0
+  text Black Altar
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 18771 -13334 0
+  text Wight Lord zone
+
+marker
+  type TEXT
+  class MOB
+  pos1 20066 -11412 0
+  text dark werewolf
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 24040 -17560 0
+  text Black Altar
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 23757 -7691 0
+  text OER by Rock
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 11359 -17360 0
+  text MAHAL'S WAY
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 13198 -8525 0
+  text Michel Delving
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 23201 -634 0
+  text Minas Brethil
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 22725 -7096 0
+  text to Bill Ferny
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 10005 -16057 0
+  text BULAG AREA
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 18770 -13391 0
+  text DD SES DD ESS
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1833 -6254 0
+  text WT
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 7464 -5542 0
+  text Elostirion
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 31950 -15847 0
+  text Overseer
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 51829 -8060 0
+  text DT up
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 40749 -4635 0
+  text 5
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 45014 -8182 0
+  text New Orc Caves
+
+marker
+  type TEXT
+  class MOB
+  pos1 61023 -8154 0
+  text Kral
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 17434 -12280 0
+  text 4
+
+marker
+  type TEXT
+  class RIVER
+  pos1 59026 -6962 0
+  text to Shabarakh
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 55533 -8431 0
+  text Trees
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 26936 -5854 0
+  text MAZE - libram
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 17127 -11666 0
+  text 11
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 32215 -20539 0
+  text loads branch
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1625 -6746 0
+  text VC
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 40430 -5041 0
+  text 1
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2807 -6294 0
+  text DC - Dark Corner
+
+marker
+  type TEXT
+  class OBJECT
+  pos1 32738 -20740 0
+  text Vellum scroll
+
+marker
+  type TEXT
+  class MOB
+  pos1 56646 -7131 0
+  text Frychra
+
+marker
+  type TEXT
+  class MOB
+  pos1 49670 -12870 0
+  text Rostam
+
+marker
+  type TEXT
+  class MOB
+  pos1 35982 -16066 0
+  text Kraken (and tentacles)
+
+marker
+  type TEXT
+  class MOB
+  pos1 25959 -8778 0
+  text Necromancer
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 44266 -8208 0
+  text out via crack
+
+marker
+  type TEXT
+  class MOB
+  pos1 34435 -13878 0
+  text Bruzhor
+
+marker
+  type ARROW
+  class GENERIC
+  pos1 48951 -6652 -1
+  pos2 48972 -7069 -1
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 36106 -16375 0
+  text 2
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 27731 -8286 0
+  text Dark Clump in the Trees
+
+marker
+  type TEXT
+  class MOB
+  pos1 42032 -3881 0
+  text Half-Elven Cut-Throat
+
+marker
+  type TEXT
+  class MOB
+  pos1 10446 -8052 0
+  text Aldereon
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1432 -6655 0
+  text WPs
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2126 -6440 0
+  text OM
+
+marker
+  type TEXT
+  class MOB
+  pos1 42689 -3866 0
+  text Blood Wight
+
+marker
+  type TEXT
+  class MOB
+  pos1 13228 -17152 0
+  text Commanding orc
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 19139 -8558 0
+  text Bucklebury
+
+marker
+  type TEXT
+  class MOB
+  pos1 34225 -18672 0
+  text Wyrdda
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1632 -6554 0
+  text NP
+
+marker
+  type TEXT
+  class MOB
+  pos1 46355 -7273 0
+  text Sad Farmer's kids
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 4517 -3860 0
+  text from 3 out: wwn
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1732 -6355 0
+  text WMT
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 12380 -20662 0
+  text MUSTERING STAIRS
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 50710 -17270 0
+  text Morgundul Encampment
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 1237 -9878 0
+  text Sun pool (+5 ob)
+
+marker
+  type TEXT
+  class MOB
+  pos1 5537 -9567 0
+  text Holgó the bandit ringleader
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 40559 -4635 0
+  text 3
+
+marker
+  type TEXT
+  class MOB
+  pos1 36714 -933 0
+  text Squaretooth
+
+marker
+  type LINE
+  class GENERIC
+  pos1 10640 -9393 0
+  pos2 10986 -9345 0
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 2508 -8754 0
+  text Ferry
+
+marker
+  type ARROW
+  class GENERIC
+  pos1 3124 -6666 0
+  pos2 3228 -6450 0
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 39619 -2059 0
+  text Rivendell
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 12292 -23719 0
+  text disables lightsources
+
+marker
+  type TEXT
+  class RIVER
+  pos1 15964 -7592 0
+  text to hobbiton
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1731 -6655 0
+  text NP
+
+marker
+  type ARROW
+  class GENERIC
+  pos1 13396 -8648 0
+  pos2 13167 -8528 0
+
+marker
+  type TEXT
+  class MOB
+  pos1 58636 -5553 0
+  text Shabarakh
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1433 -6754 0
+  text DWF
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 36003 -5527 0
+  text sodmat
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 45138 -11715 0
+  text The log jam is not permanent, it will vanish at times.
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1636 -6655 0
+  text TP
+
+marker
+  type TEXT
+  class RIVER
+  pos1 34266 -16768 0
+  text Sirannon
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1933 -6355 0
+  text AM
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 37160 -1828 0
+  text daylight here
+
+marker
+  type TEXT
+  class RIVER
+  pos1 60508 -7964 0
+  text to Durbuk
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1533 -6454 0
+  text OM
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 -1857 -5944 0
+  text Theddin's Mines
+
+marker
+  type TEXT
+  class RIVER
+  pos1 47428 -8567 0
+  text Gladden
+
+marker
+  type TEXT
+  class MOB
+  pos1 17449 -9484 0
+  text "hermit"
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2807 -6244 0
+  text BMS - entrance
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 26878 -17947 0
+  text delayed doors
+
+marker
+  type TEXT
+  class OBJECT
+  pos1 19135 -8663 0
+  text infusion
+
+marker
+  type ARROW
+  class GENERIC
+  pos1 36560 -22148 0
+  pos2 36403 -22531 0
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 34388 -8712 0
+  text knock sturdydoor to enter
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 38547 -7487 0
+  text 6
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 21148 -7758 0
+  text OERMG
+
+marker
+  type TEXT
+  class MOB
+  pos1 25332 -6979 0
+  text Dunadan Ranger
+
+marker
+  type TEXT
+  class RIVER
+  pos1 59477 -6665 0
+  text to Gloomy Randoms
+
+marker
+  type TEXT
+  class OBJECT
+  pos1 9105 -17668 0
+  text circlet/crown
+
+marker
+  type TEXT
+  class RIVER
+  pos1 11452 -18865 0
+  text to wheels
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 9879 -18764 0
+  text Timed DT!
+
+marker
+  type TEXT
+  class MOB
+  pos1 44045 -12249 0
+  text Witch-King
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 13342 -19852 0
+  text MORGUL BLADE AREA
+
+marker
+  type TEXT
+  class MOB
+  pos1 57450 -8942 0
+  text Ghagul
+
+marker
+  type TEXT
+  class MOB
+  pos1 16457 -7657 0
+  text Harle
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1833 -6353 0
+  text WMT
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2227 -6541 0
+  text TF
+
+marker
+  type TEXT
+  class OBJECT
+  pos1 39772 -5025 0
+  text Strange Black Helmet
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 24510 -9000 0
+  text Combe
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 17406 -8054 0
+  text Woodhall
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 34067 -5953 0
+  text Warrens Tower
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 33036 -15473 0
+  text Tall Orc
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2035 -6254 0
+  text ODT
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 12672 -21187 0
+  text PANEL
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 11003 -20587 0
+  text CARVEN CROSSROAD
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 40628 -4783 0
+  text 6
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 30826 -7674 0
+  text Windswept
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2136 -6051 0
+  text ODT
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 36253 -3677 0
+  text opening - noflee !!!
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1332 -6755 0
+  text DTF
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1532 -6351 0
+  text OM
+
+marker
+  type TEXT
+  class MOB
+  pos1 48422 -11678 0
+  text Niuldor the Herbalist
+
+marker
+  type TEXT
+  class MOB
+  pos1 12775 -8146 0
+  text Hermit
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 35883 -9532 0
+  text Black Altar
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2030 -6752 0
+  text DkP
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 31449 -6363 0
+  text webs
+
+marker
+  type TEXT
+  class MOB
+  pos1 11313 -18975 0
+  text Shaghosh
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 40730 -4652 0
+  text GC IN: NS EE NE SN EW
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 45912 -19510 0
+  text Hidden island
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 51567 -13332 0
+  text Dragon Hoard
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 21403 -7644 0
+  text Staddle
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 36129 -16967 0
+  text 4
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2807 -6344 0
+  text EDL - Entrance of Dark Lair
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2032 -6455 0
+  text AM
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 9337 -19279 0
+  text lever
+
+marker
+  type TEXT
+  class RIVER
+  pos1 9610 -19359 0
+  text to wgate
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 30845 -17765 0
+  text drown corpses
+
+marker
+  type TEXT
+  class MOB
+  pos1 51194 -16324 0
+  text Adragor
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 44570 -3147 0
+  text Zaugurz Orc Caves (ZOC)
+
+marker
+  type TEXT
+  class MOB
+  pos1 44576 -7162 0
+  text Mithnaur the Dragon
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 1857 -9665 0
+  text Create focus
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1731 -6950 0
+  text MT
+
+marker
+  type TEXT
+  class MOB
+  pos1 39200 -20827 0
+  text Beechbone
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1631 -6952 0
+  text MT
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 36122 -16671 0
+  text 3
+
+marker
+  type TEXT
+  class OBJECT
+  pos1 22464 -10684 0
+  text black candle
+
+marker
+  type TEXT
+  class MOB
+  pos1 21335 -12568 0
+  text Big John
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1636 -6455 0
+  text OM
+
+marker
+  type TEXT
+  class MOB
+  pos1 52032 -16217 0
+  text Magus
+
+marker
+  type TEXT
+  class ACTION
+  pos1 32623 -20645 0
+  text put star hole
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 36640 -7660 0
+  text SSC
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1731 -6753 0
+  text WC
+
+marker
+  type TEXT
+  class RIVER
+  pos1 27921 -16754 0
+  text Forglanduin
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2134 -6155 0
+  text BMS
+
+marker
+  type ARROW
+  class GENERIC
+  pos1 31876 -20533 0
+  pos2 32192 -20542 0
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 38740 -7802 0
+  text 2
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1935 -6153 0
+  text ODT
+
+marker
+  type TEXT
+  class MOB
+  pos1 51409 -4555 0
+  text Ushurg
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 17923 -12375 0
+  text Sign
+
+marker
+  type TEXT
+  class RIVER
+  pos1 60920 -7161 0
+  text to Kral
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 21351 -7744 0
+  text Bree
+
+marker
+  type TEXT
+  class MOB
+  pos1 11013 -9546 0
+  text Nagrorh
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 21329 -16550 0
+  text Tree Village
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 46038 -17857 0
+  text Lórien Outpost
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 11148 -20052 0
+  text 17s
+
+marker
+  type TEXT
+  class RIVER
+  pos1 17807 -7544 0
+  text The Water
+
+marker
+  type ARROW
+  class GENERIC
+  pos1 17726 -12438 0
+  pos2 17846 -12280 0
+
+marker
+  type TEXT
+  class ACTION
+  pos1 32437 -6811 0
+  text 'pull crank'
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 4273 -3985 0
+  text 2
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 51742 -13765 0
+  text put bone hole
+
+marker
+  type TEXT
+  class ACTION
+  pos1 40882 -4454 0
+  text out: spam s,w
+
+marker
+  type TEXT
+  class MOB
+  pos1 57056 -7660 0
+  text Werewolves
+
+marker
+  type TEXT
+  class RIVER
+  pos1 36150 -21960 0
+  text Entwash
+
+marker
+  type TEXT
+  class MOB
+  pos1 20689 -13551 0
+  text Morthan Blacksoul
+
+marker
+  type TEXT
+  class RIVER
+  pos1 11520 -20356 0
+  text to Umuk
+
+marker
+  type TEXT
+  class MOB
+  pos1 37641 -14703 0
+  text Sage
+
+marker
+  type ARROW
+  class GENERIC
+  pos1 25479 -8567 0
+  pos2 25666 -8654 0
+
+marker
+  type TEXT
+  class RIVER
+  pos1 9999 -15382 0
+  text to circlet
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1831 -6552 0
+  text NP
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 17653 -11787 0
+  text Tom's House
+
+marker
+  type TEXT
+  class RIVER
+  pos1 30716 -17463 0
+  text Sir Lantalaith
+
+marker
+  type TEXT
+  class MOB
+  pos1 12360 -23663 0
+  text Hshkhlahk
+
+marker
+  type ARROW
+  class GENERIC
+  pos1 32457 -22770 0
+  pos2 32640 -22671 0
+
+marker
+  type TEXT
+  class RIVER
+  pos1 43069 -16457 0
+  text Celebrant
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 50647 -16941 0
+  text Black Altar
+
+marker
+  type TEXT
+  class MOB
+  pos1 13656 -15531 0
+  text Mezagor
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 20451 -10959 0
+  text Burial Grounds
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 40563 -4383 0
+  text 7
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2224 -6445 0
+  text OM
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 31810 -7150 0
+  text Last Bridge Fortress
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 29333 -8997 0
+  text Stoor Village
+
+marker
+  type TEXT
+  class MOB
+  pos1 10143 -17074 0
+  text Worms
+
+marker
+  type TEXT
+  class RIVER
+  pos1 59830 -6537 0
+  text to Broodmother
+
+marker
+  type TEXT
+  class OBJECT
+  pos1 55826 -9147 0
+  text oil in skeleton
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 36414 -15690 0
+  text West Moria gates (say 'friend' to enter)
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 6658 -9780 0
+  text Find safe passage over bridges
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 25984 -16720 0
+  text timed DT !!!
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 39113 -4877 0
+  text Hillmen Village
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 55963 -7459 0
+  text w e w
+
+marker
+  type TEXT
+  class RIVER
+  pos1 25871 -7564 0
+  text Nen-i-Sul
+
+marker
+  type TEXT
+  class MOB
+  pos1 41699 -13270 0
+  text Celeborn
+
+marker
+  type TEXT
+  class MOB
+  pos1 37676 -18168 0
+  text Jeraton
+
+marker
+  type TEXT
+  class MOB
+  pos1 28940 -6895 0
+  text Wight Captain
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 40530 -4785 0
+  text 7
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 7374 -10241 0
+  text Thingol's Tomb
+
+marker
+  type TEXT
+  class OBJECT
+  pos1 32801 -23035 0
+  text battering ram
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 11921 -9339 0
+  text Greenholm
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1329 -7151 0
+  text BL
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2229 -6344 0
+  text OM
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 52012 -6185 0
+  text Ingrove
+
+marker
+  type TEXT
+  class RIVER
+  pos1 40736 -16655 0
+  text Celebrant
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 11863 -20583 0
+  text DURINS WAY
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 32420 -23247 0
+  text Rohan Tower
+
+marker
+  type TEXT
+  class OBJECT
+  pos1 32869 -23165 0
+  text mithril key
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 1517 -9138 0
+  text Istari quest
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 41558 -14449 0
+  text Caras Galadhon
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1932 -6554 0
+  text ST
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1333 -6152 0
+  text DM
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 36326 -16668 0
+  text 8
+
+marker
+  type TEXT
+  class MOB
+  pos1 21843 -12070 0
+  text Thief/Spirit Camp
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 10572 -15345 0
+  text AZGHAL WAY
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 32640 -6883 0
+  text muddled rooms
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2807 -6394 0
+  text SC - Storage Chamber
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1831 -6854 0
+  text MP
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 50409 -7031 0
+  text Small Village
+
+marker
+  type TEXT
+  class RIVER
+  pos1 31745 -7770 0
+  text Mitheithel
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 46640 -8770 0
+  text out via slag
+
+marker
+  type TEXT
+  class MOB
+  pos1 56454 -9061 0
+  text Bald orc
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1932 -6850 0
+  text DP
+
+marker
+  type TEXT
+  class RIVER
+  pos1 58328 -5774 0
+  text to Kral
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 40728 -4727 0
+  text GC OUT: WS EW
+
+marker
+  type TEXT
+  class OBJECT
+  pos1 34532 -16582 0
+  text Branch
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 27351 -17062 0
+  text Great Causeway
+
+marker
+  type TEXT
+  class MOB
+  pos1 57867 -5878 0
+  text Durbuk-urdan
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 57565 -6530 0
+  text Ledge
+
+marker
+  type TEXT
+  class PLACE
+  pos1 33329 -16655 0
+  text to Tall Orc
+
+marker
+  type TEXT
+  class MOB
+  pos1 61299 -5434 0
+  text Orgolk
+
+marker
+  type TEXT
+  class OBJECT
+  pos1 46257 -4577 0
+  text loads branch
+
+marker
+  type TEXT
+  class RIVER
+  pos1 9250 -18869 0
+  text to shag
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 32151 -6157 0
+  text weight!!
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1526 -6746 0
+  text VC
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1434 -6053 0
+  text DM
+
+marker
+  type TEXT
+  class MOB
+  pos1 19356 -14072 0
+  text Wight Lord
+
+marker
+  type TEXT
+  class MOB
+  pos1 34952 -17764 0
+  text Rushak
+
+marker
+  type TEXT
+  class RIVER
+  pos1 3889 -4506 0
+  text Nan Duin
+
+marker
+  type TEXT
+  class RIVER
+  pos1 9054 -23564 0
+  text to shag
+
+marker
+  type TEXT
+  class RIVER
+  pos1 39651 -16158 0
+  text Nimrodel
+
+marker
+  type LINE
+  class GENERIC
+  pos1 13147 -15756 0
+  pos2 13641 -15525 0
+
+marker
+  type ARROW
+  class GENERIC
+  pos1 17423 -8089 0
+  pos2 17733 -8349 0
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 9125 -16142 0
+  text weight dt!
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 17705 -12467 0
+  text Hunting Place
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 57920 -7646 0
+  text to Ghagul
+
+marker
+  type TEXT
+  class OBJECT
+  pos1 45151 -3258 0
+  text cart
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 45412 -17646 0
+  text ferry
+
+marker
+  type TEXT
+  class RIVER
+  pos1 17941 -11070 0
+  text to wandering path
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 38547 -7402 0
+  text 5
+
+marker
+  type ARROW
+  class GENERIC
+  pos1 35910 -16058 0
+  pos2 35961 -16065 0
+
+marker
+  type TEXT
+  class MOB
+  pos1 54741 -7404 0
+  text Vurgl
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1933 -6452 0
+  text AM
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 17226 -12178 0
+  text 8
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1824 -6447 0
+  text CM
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 48635 -10744 0
+  text pull lever down (close)
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 8797 -16141 0
+  text timed dt!
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 16871 -8839 0
+  text Tanner Maze
+
+marker
+  type TEXT
+  class RIVER
+  pos1 1916 -5536 0
+  text to Theddin's Mines
+
+marker
+  type TEXT
+  class ACTION
+  pos1 38619 -21691 0
+  text "reveal bowl"
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1330 -6256 0
+  text DM
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 32632 -20942 0
+  text Black Altar
+
+marker
+  type TEXT
+  class OBJECT
+  pos1 32813 -22952 0
+  text BHSB
+
+marker
+  type TEXT
+  class MOB
+  pos1 23210 -5550 0
+  text Scarred
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 4517 -3989 0
+  text from 5 out: wn
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 18910 -12708 0
+  text sign -> hatch: e s w e
+
+marker
+  type TEXT
+  class RIVER
+  pos1 49250 -5969 0
+  text Anduin
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 19022 -8065 0
+  text Newbury
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 54848 -8169 0
+  text exits change over time
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2807 -6444 0
+  text SR - a Supply Room within the Mine
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2229 -6945 0
+  text DC
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1433 -6355 0
+  text OM
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 36323 -16369 0
+  text 1
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 3076 -8444 0
+  text White Ship
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1731 -7057 0
+  text WP
+
+marker
+  type TEXT
+  class MOB
+  pos1 22543 -4174 0
+  text Manthor
+
+marker
+  type ARROW
+  class GENERIC
+  pos1 37655 -6250 0
+  pos2 37630 -6132 0
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 51315 -3278 0
+  text fall !!!
+
+marker
+  type TEXT
+  class MOB
+  pos1 23609 -5842 0
+  text Bill Ferny
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 38634 -7789 0
+  text 1
+
+marker
+  type TEXT
+  class OBJECT
+  pos1 56180 -9048 0
+  text oil in crate
+
+marker
+  type TEXT
+  class OBJECT
+  pos1 14334 -8679 0
+  text infusion
+
+marker
+  type TEXT
+  class RIVER
+  pos1 11299 -20178 0
+  text to shag
+
+marker
+  type TEXT
+  class MOB
+  pos1 23537 -17301 0
+  text Maladil
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 21869 -2760 0
+  text Fornost
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2222 -6750 0
+  text BP
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 12543 -19000 0
+  text Black Altar
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 47403 -4262 0
+  text Noc entrance via slab
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 55286 -7546 0
+  text to random
+
+marker
+  type TEXT
+  class RIVER
+  pos1 34019 -23021 0
+  text Isen
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 52016 -9567 0
+  text Timed DT!
+
+marker
+  type TEXT
+  class MOB
+  pos1 34139 -11236 0
+  text Osbert
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 11148 -19852 0
+  text 10s
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 9072 -15393 0
+  text Patrols come till here
+
+marker
+  type TEXT
+  class MOB
+  pos1 47802 -15872 0
+  text Throulhuk
+
+marker
+  type TEXT
+  class OBJECT
+  pos1 13870 -16166 0
+  text fine silvery star
+
+marker
+  type TEXT
+  class MOB
+  pos1 39443 -11564 0
+  text Gukk
+
+marker
+  type TEXT
+  class RIVER
+  pos1 16282 -7568 0
+  text to hobbiton
+
+marker
+  type TEXT
+  class OBJECT
+  pos1 47246 -5415 0
+  text loads branch
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 13567 -17485 0
+  text MAHAL'S WAY
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 12401 -17381 0
+  text MAHAL'S WAY
+
+marker
+  type TEXT
+  class OBJECT
+  pos1 38039 -20549 0
+  text branch
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 18756 -5937 0
+  text Dwaling
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 54847 -7560 0
+  text Spiders, random exits
+
+marker
+  type LINE
+  class GENERIC
+  pos1 20595 -8039 0
+  pos2 21000 -8403 0
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 36393 -4567 0
+  text retired trolls
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 3685 -7624 0
+  text Grey Havens
+
+marker
+  type TEXT
+  class MOB
+  pos1 49453 -15252 0
+  text Dolion
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 2608 -4089 0
+  text Blue Mountains
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1526 -6847 0
+  text MC
+
+marker
+  type LINE
+  class GENERIC
+  pos1 21159 -4592 0
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1732 -6154 0
+  text WMT
+
+marker
+  type ARROW
+  class GENERIC
+  pos1 3578 -4160 0
+  pos2 3727 -4542 0
+
+marker
+  type TEXT
+  class RIVER
+  pos1 60369 -8269 0
+  text to Morass
+
+marker
+  type TEXT
+  class OBJECT
+  pos1 43018 -4637 0
+  text branch
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 4517 -3794 0
+  text from 2 out: nwn
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 38561 -10371 0
+  text Black Altar
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 19515 -7952 0
+  text Wandering Path
+
+marker
+  type TEXT
+  class MOB
+  pos1 41674 -18247 0
+  text Taurion - makes elven bows from orkish, just give it to him
+
+marker
+  type TEXT
+  class MOB
+  pos1 31401 -6756 0
+  text Mormaeg
+
+marker
+  type TEXT
+  class RIVER
+  pos1 8921 -19376 0
+  text to shag
+
+marker
+  type TEXT
+  class RIVER
+  pos1 11839 -24163 0
+  text to egate
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1934 -6052 0
+  text ODT
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 21632 -7544 0
+  text Combe
+
+marker
+  type ARROW
+  class GENERIC
+  pos1 30685 -17737 0
+  pos2 31259 -17111 0
+
+marker
+  type ARROW
+  class GENERIC
+  pos1 12913 -8319 0
+  pos2 12725 -8149 0
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1634 -6352 0
+  text OM
+
+marker
+  type TEXT
+  class RIVER
+  pos1 11717 -24569 0
+  text to mustering
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 18151 -9773 0
+  text Maggot's Farm
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1533 -6553 0
+  text TP
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 2085 -9161 0
+  text Star pool (spell)
+
+marker
+  type TEXT
+  class MOB
+  pos1 48636 -10690 0
+  text Azra-Zaira
+
+marker
+  type TEXT
+  class MOB
+  pos1 31042 -19135 0
+  text Wuda
+
+marker
+  type TEXT
+  class MOB
+  pos1 37299 -20660 0
+  text Leaflock
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 40751 -3860 0
+  text Blood Wight key
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 8380 -20568 0
+  text WEST GATE MORIA
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 37824 -7970 0
+  text FORD
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 22763 -3583 0
+  text Alcove
+
+marker
+  type TEXT
+  class MOB
+  pos1 41849 -15365 0
+  text Fletcher
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2035 -6155 0
+  text ODT
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 54042 -7681 0
+  text to Rakhu
+
+marker
+  type ARROW
+  class GENERIC
+  pos1 42382 -5245 0
+  pos2 42474 -5157 0
+
+marker
+  type TEXT
+  class MOB
+  pos1 20091 -7179 0
+  text Druid
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 4373 -3885 0
+  text 3
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 21106 -4189 0
+  text max 2 on bridge
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1526 -6946 0
+  text MC
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 18597 -11033 0
+  text to lord: sesws
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 40736 -4783 0
+  text 5
+
+marker
+  type TEXT
+  class MOB
+  pos1 19967 -2107 0
+  text Kraken (and tentacles)
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 18597 -11080 0
+  text to Bree: nnn
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 13026 -19610 0
+  text HIDDEN STAIRS
+
+marker
+  type TEXT
+  class MOB
+  pos1 30078 -17181 0
+  text Cinard the thief
+
+marker
+  type TEXT
+  class MOB
+  pos1 37537 -20473 0
+  text Ent
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 35226 -5766 0
+  text escape
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 38736 -7404 0
+  text 8
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 55536 -9255 0
+  text Webs! Fall damage.
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1333 -6053 0
+  text DM
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2234 -6151 0
+  text ODT
+
+marker
+  type TEXT
+  class MOB
+  pos1 38489 -8347 0
+  text Ohurk Chief
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 29171 -19011 0
+  text Ost-in-Edhil
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1624 -6843 0
+  text MC
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 17028 -9243 0
+  text timed DT
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 4515 -3929 0
+  text from 4 out: swn
+
+marker
+  type ARROW
+  class GENERIC
+  pos1 9160 -15397 0
+  pos2 9165 -15552 0
+
+marker
+  type TEXT
+  class RIVER
+  pos1 10269 -21412 0
+  text Whirlpool
+
+marker
+  type TEXT
+  class RIVER
+  pos1 30160 -17870 0
+  text Estelin
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 49003 -7064 -1
+  text skeleton with spearhead
+
+marker
+  type TEXT
+  class ACTION
+  pos1 38387 -19574 0
+  text one person only on bridge!
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1630 -7154 0
+  text EDL
+
+marker
+  type TEXT
+  class MOB
+  pos1 34764 -23171 0
+  text Throkrath
+
+marker
+  type TEXT
+  class MOB
+  pos1 12516 -20432 0
+  text Karcarak
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 41238 -4552 0
+  text Dark Tower
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 40751 -4383 0
+  text 9
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 19975 -5345 0
+  text Golden Cave
+
+marker
+  type TEXT
+  class MOB
+  pos1 24354 -4914 0
+  text Mewlip Cave
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 25532 -6958 0
+  text up leads to Necromancer treasure room
+
+marker
+  type TEXT
+  class MOB
+  pos1 35388 -21573 0
+  text Treebeard
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 25480 -8568 0
+  text randoms
+
+marker
+  type TEXT
+  class MOB
+  pos1 50441 -14147 0
+  text Druidess
+
+marker
+  type TEXT
+  class MOB
+  pos1 33261 -21732 0
+  text Mordrath
+
+marker
+  type TEXT
+  class MOB
+  pos1 43897 -3454 0
+  text Ice Demon
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 4317 -7991 0
+  text Harlond
+
+marker
+  type TEXT
+  class RIVER
+  pos1 22917 -15860 0
+  text Nen Kalthar
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 48148 -5060 0
+  text Vale Tower
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 40536 -5039 0
+  text 2
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 40653 -4635 0
+  text 4
+
+marker
+  type TEXT
+  class PLACE
+  pos1 33846 -19746 0
+  text top level
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 21030 -18572 0
+  text Tharbad
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1633 -6152 0
+  text WMT
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2134 -6251 0
+  text MT
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1632 -6054 0
+  text DT
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 37655 -6127 0
+  text canyon floor - corpses from DT are here!
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 59865 -4850 0
+  text Misty Swamp
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 10336 -16563 0
+  text Black Altar
+
+marker
+  type ARROW
+  class GENERIC
+  pos1 27696 -8282 0
+  pos2 27974 -8066 0
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 5670 -5275 0
+  text tie rope tree
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 11827 -18899 0
+  text to mura
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 26578 -6041 0
+  text AFTER ENTERING MIROR
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 50835 -6471 0
+  text Home of Beorn
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 12001 -21564 0
+  text MUSTERING STAIRS
+
+marker
+  type ARROW
+  class GENERIC
+  pos1 25477 -8565 0
+  pos2 25572 -8654 0
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 4073 -3785 0
+  text 1
+
+marker
+  type TEXT
+  class RIVER
+  pos1 25436 -17160 0
+  text Glanduin
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 39567 -20449 0
+  text spider area
+
+marker
+  type TEXT
+  class RIVER
+  pos1 47930 -8550 0
+  text Anduin
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 17631 -12378 0
+  text 1
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 16146 -5893 0
+  text Hobbiton
+
+marker
+  type TEXT
+  class RIVER
+  pos1 9522 -23567 0
+  text to CC
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1332 -6653 0
+  text WF
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 48637 -10810 0
+  text pull lever up (open)
+
+marker
+  type TEXT
+  class MOB
+  pos1 37338 -13458 0
+  text Bhogh
+
+marker
+  type TEXT
+  class PLACE
+  pos1 34134 -19737 0
+  text lift
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 4113 -3633 0
+  text Maze
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 40384 -4647 0
+  text 1
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 38430 -7487 0
+  text 7
+
+marker
+  type TEXT
+  class OBJECT
+  pos1 9888 -8052 0
+  text infusion
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1834 -6952 0
+  text MT
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 18758 -7694 0
+  text Brandywine Bridge
+
+marker
+  type TEXT
+  class RIVER
+  pos1 10699 -18959 0
+  text to circlet
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 18306 -8846 0
+  text Standelf
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2118 -6850 0
+  text SR
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 18931 -8868 0
+  text Stock
+
+marker
+  type TEXT
+  class RIVER
+  pos1 31280 -17761 0
+  text Sirannon
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2126 -6640 0
+  text CP
+
+marker
+  type TEXT
+  class MOB
+  pos1 38742 -9114 0
+  text Brolg
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1532 -6253 0
+  text DM
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 46933 -16866 0
+  text tie/untie rope to unlock
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 36526 -16960 0
+  text 6
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1734 -6053 0
+  text DT
+
+marker
+  type TEXT
+  class MOB
+  pos1 61057 -6306 0
+  text Urumurk
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 9388 -15441 0
+  text AZGHAL WAY
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 20762 -8254 0
+  text fissures -> hatch: s, e, n, w, s, e,  n, 3e
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2033 -6652 0
+  text NC
+
+marker
+  type TEXT
+  class MOB
+  pos1 40408 -16168 0
+  text Tethel
+
+marker
+  type TEXT
+  class MOB
+  pos1 3581 -5146 0
+  text Carpenter
+
+marker
+  type TEXT
+  class MOB
+  pos1 49132 -5365 0
+  text Waulfa
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 3447 -8060 0
+  text Ferry
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 24087 -9006 0
+  text Staddle
+
+marker
+  type TEXT
+  class RIVER
+  pos1 39704 -15870 0
+  text Silverlode
+
+marker
+  type LINE
+  class GENERIC
+  pos1 55757 -8081 0
+  pos2 55848 -7959 0
+
+marker
+  type TEXT
+  class MOB
+  pos1 30657 -24658 0
+  text Broghha
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 2698 -8629 0
+  text Moon pool (+5 db)
+
+marker
+  type LINE
+  class GENERIC
+  pos1 12048 -19051 0
+  pos2 12621 -19014 0
+
+marker
+  type TEXT
+  class PLACE
+  pos1 24899 -10587 0
+  text Bree
+
+marker
+  type TEXT
+  class MOB
+  pos1 46782 -7432 0
+  text Nagash
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1935 -6754 0
+  text LP
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 21654 -18054 0
+  text high damage falls
+
+marker
+  type TEXT
+  class MOB
+  pos1 37130 -21246 0
+  text "sad tree"
+
+marker
+  type TEXT
+  class RIVER
+  pos1 19092 -13827 0
+  text to waterfall
+
+marker
+  type TEXT
+  class RIVER
+  pos1 58859 -6652 0
+  text to Morass
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 38672 -7404 0
+  text 4
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 18597 -11127 0
+  text all rooms: snwene
+
+marker
+  type TEXT
+  class RIVER
+  pos1 58951 -6755 0
+  text to Morass
+
+marker
+  type TEXT
+  class MOB
+  pos1 46766 -9746 0
+  text Guardian
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1438 -6254 0
+  text DM
+
+marker
+  type TEXT
+  class MOB
+  pos1 50629 -13668 0
+  text Fell Drake
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2036 -6052 0
+  text ODT
+
+marker
+  type ARROW
+  class GENERIC
+  pos1 47130 -5545 0
+  pos2 47219 -5416 0
+
+marker
+  type TEXT
+  class RIVER
+  pos1 11813 -19663 0
+  text to boulder
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 34813 -22157 0
+  text damage on opening
+
+marker
+  type TEXT
+  class MOB
+  pos1 22804 -2644 0
+  text Witch
+
+marker
+  type TEXT
+  class RIVER
+  pos1 37974 -7632 0
+  text Bruinen
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1730 -6553 0
+  text NP
+
+marker
+  type LINE
+  class GENERIC
+  pos1 3460 -8146 0
+  pos2 2985 -7977 0
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 53320 -7922 0
+  text randoms
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 -1537 -7214 0
+  text Lair of the Spiders
+
+marker
+  type TEXT
+  class RIVER
+  pos1 10699 -15661 0
+  text to CC
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 23667 -9006 0
+  text Archet
+
+marker
+  type ARROW
+  class GENERIC
+  pos1 27698 -8286 0
+  pos2 27379 -8166 0
+
+marker
+  type TEXT
+  class RIVER
+  pos1 45019 -16658 0
+  text Anduin
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 3078 -6701 0
+  text pull handle
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 59242 -5977 0
+  text Black Pool
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 35506 -3732 0
+  text Warrens
+
+marker
+  type TEXT
+  class RIVER
+  pos1 1908 -5178 0
+  text to Theddin's Mines
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2227 -6642 0
+  text DF
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 5692 -5352 0
+  text throw rope stump
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 2819 -6587 0
+  text Mystical ring
+
+marker
+  type TEXT
+  class OBJECT
+  pos1 14825 -7678 0
+  text Infusion
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 36323 -16964 0
+  text 5
+
+marker
+  type TEXT
+  class MOB
+  pos1 22352 -3650 0
+  text Hermit
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 20345 -1362 0
+  text Old Fornost Castle
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 21963 -1246 0
+  text Fornost
+
+marker
+  type TEXT
+  class RIVER
+  pos1 9402 -20570 0
+  text to azghal
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 18597 -10980 0
+  text In the bushes:
+
+marker
+  type TEXT
+  class RIVER
+  pos1 18122 -8244 0
+  text Stockbrook
+
+marker
+  type ARROW
+  class GENERIC
+  pos1 43362 -4760 0
+  pos2 43070 -4634 0
+
+marker
+  type TEXT
+  class OBJECT
+  pos1 51640 -7052 0
+  text chunk of metal
+
+marker
+  type TEXT
+  class MOB
+  pos1 20650 -19774 0
+  text Chief of Tharbad
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 35565 -19115 0
+  text Unqalome area
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1433 -6554 0
+  text TP
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 11146 -19750 0
+  text 7s
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 10672 -24464 0
+  text Endless Stair
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2233 -6051 0
+  text ODT
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 10615 -23352 0
+  text Muranog area
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 12863 -15150 0
+  text MEZAGOR AREA
+
+marker
+  type TEXT
+  class MOB
+  pos1 47414 -14880 0
+  text A Cloud of Black, Icy Shards
+
+marker
+  type TEXT
+  class PLACE
+  pos1 33549 -19582 0
+  text middle level (fall)
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 51060 -5855 0
+  text Honey Village
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 9686 -4853 0
+  text Black Hill Village
+
+marker
+  type TEXT
+  class RIVER
+  pos1 16154 -7680 0
+  text to hobbiton
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 5519 -9641 0
+  text zone layout varies
+
+marker
+  type TEXT
+  class RIVER
+  pos1 25466 -16457 0
+  text Hoarwell
+
+marker
+  type TEXT
+  class RIVER
+  pos1 8506 -23338 0
+  text to wgate
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 17333 -12377 0
+  text 6
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 11146 -19649 0
+  text 4s
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 45471 -11465 0
+  text Log Jam (Only holds one person at a time.)
+
+marker
+  type TEXT
+  class MOB
+  pos1 20073 -14421 0
+  text Spirit Knight
+
+marker
+  type TEXT
+  class ACTION
+  pos1 40874 -4858 0
+  text out: spam e,w
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2234 -6252 0
+  text MT
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 17377 -7741 0
+  text Frogmotion
+
+marker
+  type TEXT
+  class OBJECT
+  pos1 42463 -4166 0
+  text HSB
+
+marker
+  type ARROW
+  class GENERIC
+  pos1 18284 -8837 0
+  pos2 18504 -8651 0
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1634 -7055 0
+  text CT
+
+marker
+  type TEXT
+  class MOB
+  pos1 40344 -15672 0
+  text Ithildir
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1333 -6353 0
+  text DM
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2224 -6845 0
+  text BP
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2126 -6345 0
+  text OM
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 9380 -18981 0
+  text wheels trap - 150hps
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 13974 -20564 0
+  text EAST GATE MORIA
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 5163 -3877 0
+  text Amon Othar
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 11308 -19765 0
+  text Boulder
+
+marker
+  type TEXT
+  class RIVER
+  pos1 8661 -15558 0
+  text to wgate
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 20451 -15281 0
+  text pick to dig in SK
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 38745 -7695 0
+  text 3
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 33824 -20342 0
+  text ceiling (can be bashed)
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2033 -6553 0
+  text ST
+
+marker
+  type TEXT
+  class RIVER
+  pos1 59533 -6830 0
+  text to Broodmother
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 36428 -22531 0
+  text FALL!!!
+
+marker
+  type TEXT
+  class MOB
+  pos1 34239 -21971 0
+  text Yerik the Sage
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1533 -6053 0
+  text DT
+
+marker
+  type LINE
+  class GENERIC
+  pos1 21281 -4161 0
+  pos2 21605 -4109 0
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 10404 -9396 0
+  text Black Altar
+
+marker
+  type TEXT
+  class ACTION
+  pos1 32672 -22662 0
+  text pull lever from inside
+
+marker
+  type TEXT
+  class RIVER
+  pos1 10137 -20765 0
+  text to boulder
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 12456 -24985 0
+  text Devastation
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 36524 -16672 0
+  text 7
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 31528 -17972 0
+  text Wuda
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 40649 -4383 0
+  text 8
+
+marker
+  type TEXT
+  class MOB
+  pos1 45790 -12167 0
+  text Luxzúm the Morgundul Shaman
+
+marker
+  type TEXT
+  class MOB
+  pos1 11239 -22945 0
+  text Muranog
+
+marker
+  type TEXT
+  class MOB
+  pos1 23336 -18665 0
+  text Master Assassin
+
+marker
+  type TEXT
+  class MOB
+  pos1 9812 -23938 0
+  text Worms
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 42178 -17956 0
+  text kill all and drag corpses to center room, then go up
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2025 -6939 0
+  text LT
+
+marker
+  type TEXT
+  class MOB
+  pos1 26660 -8661 0
+  text Barbaras
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 26626 -6568 0
+  text CHOSE A PATH - w s e
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1834 -6154 0
+  text WMT
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 13230 -20677 0
+  text DURIN'S BRIDGE
+
+marker
+  type TEXT
+  class MOB
+  pos1 36905 -16254 0
+  text Crazed dwarf
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2027 -6342 0
+  text OM
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 55550 -7574 0
+  text random exits
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1532 -6654 0
+  text TP
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2126 -6742 0
+  text DkP
+
+marker
+  type TEXT
+  class RIVER
+  pos1 32848 -18567 0
+  text Gladuin
+
+marker
+  type ARROW
+  class GENERIC
+  pos1 42345 -17756 0
+  pos2 42155 -17959 0
+
+marker
+  type TEXT
+  class MOB
+  pos1 33804 -6844 0
+  text Bill, Bert, Tom
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 30963 -17567 0
+  text fallen corpses
+
+marker
+  type TEXT
+  class MOB
+  pos1 23645 -8169 0
+  text Old Wight
+
+marker
+  type TEXT
+  class RIVER
+  pos1 29305 -17564 0
+  text Glanduin
+
+marker
+  type TEXT
+  class MOB
+  pos1 32595 -6954 0
+  text Scaly Beast
+
+marker
+  type TEXT
+  class MOB
+  pos1 62098 -7413 0
+  text Broodmother
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 10176 -7892 0
+  text Elven Village
+
+marker
+  type TEXT
+  class RIVER
+  pos1 38661 -19657 0
+  text Limlight
+
+marker
+  type TEXT
+  class MOB
+  pos1 36416 -14565 0
+  text Khuzur
+
+marker
+  type ARROW
+  class GENERIC
+  pos1 36264 -15965 0
+  pos2 36397 -15690 0
+
+marker
+  type TEXT
+  class PLACE
+  pos1 33582 -20158 0
+  text bottom level
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1535 -6151 0
+  text OM
+
+marker
+  type TEXT
+  class MOB
+  pos1 12799 -24873 0
+  text Worms
+
+marker
+  type TEXT
+  class ACTION
+  pos1 38619 -21765 0
+  text lever jar
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 46433 -17564 0
+  text Statues block down
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 21414 -7444 0
+  text Archet
+
+marker
+  type TEXT
+  class MOB
+  pos1 49025 -3768 0
+  text Narv
+
+marker
+  type TEXT
+  class MOB
+  pos1 36277 -19703 0
+  text Unqalome
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 35176 -10962 0
+  text Black Altar
+
+marker
+  type TEXT
+  class MOB
+  pos1 58901 -5880 0
+  text Mother Eagle
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2132 -6942 0
+  text LT
+
+marker
+  type TEXT
+  class OBJECT
+  pos1 47904 -12670 0
+  text branch
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1334 -6454 0
+  text DSP
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 21643 -2644 0
+  text Old Fornost
+
+marker
+  type TEXT
+  class MOB
+  pos1 33940 -25571 0
+  text Rengold the Bard
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1935 -6256 0
+  text WT
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1732 -6256 0
+  text WT
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1731 -6851 0
+  text BP
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 17533 -12277 0
+  text 3
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 11144 -19950 0
+  text 13s
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 50833 -7030 0
+  text Razed Village
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 4273 -3729 0
+  text 4
+
+marker
+  type TEXT
+  class RIVER
+  pos1 24517 -17569 0
+  text Greyflood
+
+marker
+  type TEXT
+  class PLACE
+  pos1 32747 -17750 0
+  text to Wyrdda
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 40461 -4383 0
+  text 6
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 18910 -12659 0
+  text Lord entrance
+
+marker
+  type TEXT
+  class MOB
+  pos1 51324 -3061 0
+  text Eblees
+
+marker
+  type TEXT
+  class MOB
+  pos1 20917 -9474 0
+  text horse thieves
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2027 -6845 0
+  text DP
+
+marker
+  type TEXT
+  class MOB
+  pos1 20382 -9252 0
+  text Bandit Camp
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 25592 -8442 0
+  text high climb needed
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 19229 -13958 0
+  text Beach
+
+marker
+  type TEXT
+  class RIVER
+  pos1 7255 -7421 0
+  text Wild River
+
+marker
+  type TEXT
+  class MOB
+  pos1 13745 -21852 0
+  text Umuk
+
+marker
+  type TEXT
+  class MOB
+  pos1 23376 -4598 0
+  text Thief Camp
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 34388 -8670 0
+  text Caravanserai
+
+marker
+  type TEXT
+  class MOB
+  pos1 13724 -16052 0
+  text Spectyre
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 12796 -18351 0
+  text watch egate
+
+marker
+  type TEXT
+  class ACTION
+  pos1 58711 -8842 0
+  text hack bushes
+
+marker
+  type TEXT
+  class MOB
+  pos1 24177 -5654 0
+  text Gilded ghost
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 37584 -15259 0
+  text ! are move drains
+
+marker
+  type TEXT
+  class PLACE
+  pos1 37722 -14368 0
+  text OOC
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1831 -6654 0
+  text LP
+
+marker
+  type TEXT
+  class RIVER
+  pos1 11146 -19457 0
+  text to wheels
+
+marker
+  type TEXT
+  class PLACE
+  pos1 22792 -18126 0
+  text Sewers
+
+marker
+  type TEXT
+  class MOB
+  pos1 46639 -16320 0
+  text Lazrria
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 46931 -16758 0
+  text weight trap!
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1933 -6953 0
+  text WtT
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 26603 -5439 0
+  text ENTER DK AREA
+
+marker
+  type TEXT
+  class MOB
+  pos1 28528 -17064 0
+  text Amanrandil
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 3550 -4135 0
+  text way out to worn trail - seeswnw, to check all rooms - wwww
+
+marker
+  type TEXT
+  class RIVER
+  pos1 59856 -6305 0
+  text to Misty Swamp
+
+marker
+  type ARROW
+  class GENERIC
+  pos1 46566 -7455 0
+  pos2 46426 -7380 0
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1433 -6454 0
+  text OMT
+
+marker
+  type TEXT
+  class MOB
+  pos1 58649 -8774 0
+  text Scarred Fell Beast area
+
+marker
+  type TEXT
+  class RIVER
+  pos1 18321 -8554 0
+  text Brandywine
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1334 -6554 0
+  text TP
+
+marker
+  type TEXT
+  class OBJECT
+  pos1 35659 -12958 0
+  text loads branch
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 14463 -7946 0
+  text Great Smials
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 17431 -12380 0
+  text 5
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 12584 -20077 0
+  text ACCESSWAY
+
+marker
+  type TEXT
+  class PLACE
+  pos1 2662 -9373 0
+  text White Ship
+
+marker
+  type LINE
+  class GENERIC
+  pos1 3879 -8261 0
+  pos2 3506 -8165 0
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 16769 -11330 0
+  text Old Forest
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 2975 -7358 0
+  text Forlond
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1835 -6053 0
+  text ODT
+
+marker
+  type TEXT
+  class RIVER
+  pos1 9805 -20568 0
+  text to wheels
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 20540 -13608 -1
+  text MORTHAN BLACKSOUL
+
+marker
+  type TEXT
+  class MOB
+  pos1 21727 -14165 0
+  text Massive, Deformed Leech
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1634 -6252 0
+  text OM
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1731 -6455 0
+  text CMT
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 39420 -20591 0
+  text damage fall
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 17629 -12280 0
+  text 2
+
+marker
+  type TEXT
+  class MOB
+  pos1 17364 -7651 0
+  text Harle
+
+marker
+  type TEXT
+  class MOB
+  pos1 40136 -4175 0
+  text Ghostly Captain
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 40384 -4554 0
+  text 2
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 17232 -12380 0
+  text 7
+
+marker
+  type TEXT
+  class MOB
+  pos1 12782 -22563 0
+  text Balrog
+
+marker
+  type TEXT
+  class MOB
+  pos1 13740 -17083 0
+  text Spectyre
+
+marker
+  type TEXT
+  class MOB
+  pos1 55530 -6944 0
+  text Oakscar
+
+marker
+  type TEXT
+  class RIVER
+  pos1 17034 -12060 0
+  text Withywindle
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 42421 -8283 0
+  text Halls of the Morruhk
+
+marker
+  type TEXT
+  class MOB
+  pos1 53941 -6863 0
+  text Rahku
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 17036 -11770 0
+  text 9
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1833 -6751 0
+  text MP
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1930 -6654 0
+  text LP
+
+marker
+  type TEXT
+  class MOB
+  pos1 46934 -16967 0
+  text Rikurr
+
+marker
+  type TEXT
+  class ACTION
+  pos1 42492 -5150 0
+  text no flee!
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 44430 -17860 0
+  text elves can call or climb ladder
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -1433 -6153 0
+  text DM
+
+marker
+  type TEXT
+  class RIVER
+  pos1 6852 -5024 0
+  text Lhun
+
+marker
+  type TEXT
+  class OBJECT
+  pos1 15031 -8870 0
+  text chocolate
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 13075 -20732 0
+  text to mura
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 17600 -8935 0
+  text Rushey
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 13888 -21656 0
+  text UMUK AREA
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 18909 -12763 0
+  text hatch -> sign: w n e s
+
+marker
+  type TEXT
+  class LOCALITY
+  pos1 41055 -6085 0
+  text Pineforest
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 17031 -11668 0
+  text 10
+
+marker
+  type TEXT
+  class GENERIC
+  pos1 -2807 -6194 0
+  text BC - Bottom of the Chute
+
+marker
+  type TEXT
+  class COMMENT
+  pos1 4517 -3731 0
+  text from 1 out: n
+
+marker
+  type TEXT
+  class RIVER
+  pos1 18756 -13037 0
+  text to hatch

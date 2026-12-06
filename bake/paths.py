@@ -40,8 +40,7 @@ absolute path. tests/test_store_paths.py fails on either committed under data/.
                                          the main checkout), for a shell:
                                          cp kit.glb "$(tools/store_paths.py meshy)/kits/<kit>/kit.glb"
 
-`map` is the map ./run.sh and the tools load (map_path(): MUME_MAP, else the store's current map
-maps/<maps/current.txt>, else adra.xml beside the checkout; map.conf asks this `map`); `arda` the Arda inputs the bake
+`arda` the Arda inputs the bake
 reads (arda(), the one resolver, BAKE.7); `pandora` the Pandora
 map (PANDORA_MAP, else maps/pandora-mume-8d2c37dc-2026-10-21-c992f9f4.xml in the store checkout).
 """
@@ -216,9 +215,11 @@ def reports(name='', create=True):
 
 
 def map_path():
-    """The map ./run.sh and the tools load, as map.conf finds it: MUME_MAP, else the store's current map
-    (current_map(), S1), else adra.xml beside the checkout (before the store checkout is there)."""
-    return os.environ.get('MUME_MAP') or current_map() or os.path.join(beside_checkout(), 'adra.xml')
+    return os.environ.get('MUME_MAP') or seed_dir()
+
+
+def seed_dir():
+    return os.path.join(ROOT, 'data', 'map')
 
 
 def read_json(path, missing_ok=False, default=None):
@@ -376,16 +377,6 @@ def downloads():
 # The Pandora map (pandoramapper210_530/mume.xml of 2015) with its 28,160 region entries cut to the 55 distinct ones
 # (each had been saved 512 times over; the rooms are byte for byte the original 8ce36dc8, which stays in the store).
 PANDORA_FILE = 'pandora-mume-8d2c37dc-2026-10-21-c992f9f4.xml'
-
-
-def current_map():
-    """The store's current map, maps/<maps/current.txt> in the store checkout; None where there is none."""
-    try:
-        with open(os.path.join(store_repo(), 'maps', 'current.txt')) as f: name = f.read().strip()
-    except OSError:
-        return None
-    path = os.path.join(store_repo(), 'maps', name)
-    return path if name and os.path.isfile(path) else None
 
 
 def pandora():

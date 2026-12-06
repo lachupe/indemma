@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Blue Mountains"
 ---
 
 # PERF.29 — doors, ways up and down and openings as models
@@ -24,6 +24,9 @@ Doors (room_doors.gd, fence_doors.gd, inlay_door.gd, burrow_door.gd), the ways u
 The load test tour (PERF.1) before and after, on the ThinkPad and on arch; quick gate.
 
 ## Decisions and evidence
+
+Assigned 2026-12-06 to Blue Mountains, a Fable review first. The user, 2026-12-06 (verbatim), on PERF.26, 27, 28, 29, 9, 30, 31, 32, 35, 6 and 7: "All this to blue mountains, do a fable review first"
+
 
 The user, 2026-11-21: "This are ugly quite often and should be replaced". Door models go through the model process (docs/model-requests.md). Part of PERF.9.
 

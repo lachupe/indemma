@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "m821"
+owner: "Coordinator"
 ---
 
 # PERF.54 — The first room build at start freezes 5-7 s: the bake's edge table is read on the main thread
@@ -32,6 +32,9 @@ scripts_compile smokes; quick gate.
 
 ## Decisions and evidence
 
+Assigned 2026-12-06 to Coordinator, with a Fable advisory review before implementation and after. The user, 2026-12-06 (verbatim): "I want the following tickets to be tackled: perf 14, perf 11, perf 3, perf 10, perf 2, and in the end perf 50 / release train should take: perf 18 perf 24 / bake reshaping takes: perf 15, perf 38 and perf 37 / Do a fable advisory review before implementation and after"
+
+
 - Measured 2026-12-05 on the test machine, main c04bc1109, headless probe (<storage>/fix821/NOTES.md):
   start's worst frame 7372 / 5167 / 4942 ms before (room.build 4419 / 3335 / 3205 ms, memory +1126 MB in the frame);
   after 2313 ms (room.build 699 ms, memory +400 MB).
@@ -57,3 +60,16 @@ two pictures on the loader (Options.land_prep) and ring 0 cut once.
 Next: the rest of the view's frame (MapWindow.configure with the first room build 1664 ms, commit 226, landmarks 192),
 then room.dressing in steps.
 Validation: probe before/after above; smokes and gate below.
+
+Slice 2 (2026-12-06, perf/freeze-rest-1205): the view's frame named (view.*, terrain.*, minimap.*, dress.* scopes; the
+frame budget handed to the new window, so the swap frame is logged whole) and lightened: read on the loader's thread
+the feature catalogue (190 ms), the landmark registry, the land's noise (72 ms) and its baked paint (98 ms). F10 (the
+FIX.947 class): the loader's country and rock pictures carry MapLayout.world_stamp() and show_country() takes them only
+where the committed layout has the same stamp (layout.version alone moves at every commit: 3 -> 4 on the shipped map,
+the pictures identical); the place labels' candidates read the claims seating moves and are made on the committed map
+(about 150 ms back in the frame). Facts row land.pictures, drawn check side_one_drawer_smoke (m). Gate passed.
+A/B 2026-12-06 09:0x (quiet slot, headless long_frames_probe at the Dwarven Halls, main b4b6e9782 vs d1f8a787f): start's
+worst frame 1597 / 1577 -> 1309 / 1322 ms; load 25.5 / 21.5 -> 21.9 / 22.3 s (noise). In the swap frame room.dressing
+134-143 ms (features) and most of the unnamed 600-650 ms are gone; left: body_room 342, view.minimap 151 (candidates),
+view.commit 146-156, terrain.rings 123, other 180 ms.
+Next: item 2, room.dressing in steps (see <storage>/perf/freeze-rest-1205/NOTES.md); terrain.rings, view.commit.

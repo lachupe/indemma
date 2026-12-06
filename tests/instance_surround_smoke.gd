@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const SeedMaps = preload("res://tests/seed_maps.gd")
+
 # What surrounds an instance (TODO 1.16, docs/current/world-streaming.md, "The instance surround").
 #
 # On a made-up map: a street of two fields, and an instance entered north from the second of them, a
@@ -33,7 +35,7 @@ static func made_up_map() -> String:
 	rooms.append(LocalSpaces.room_xml("2", "", "Field by a Door", Vector3i(1, 0, 0), "FIELD", {"west": "1", "north": "60"}))
 	rooms.append(LocalSpaces.room_xml("60", "", "Deep Hall", Vector3i(50, 50, 0), "TUNNEL", {"south": "2", "east": "61"}))
 	rooms.append(LocalSpaces.room_xml("61", "", "Open Court", Vector3i(52, 50, 0), "FIELD", {"west": "60"}))
-	return '<map type="mmapper2xml" version="1.0.0">' + "".join(rooms) + "</map>"
+	return SeedMaps.join(rooms)
 
 static func made_up_spaces() -> Dictionary:
 	return SpaceFixture.file({
@@ -249,9 +251,7 @@ func check_explorer() -> void:
 	var xml_path: String = "user://instance-surround-test-%d.xml" % OS.get_process_id()
 	var overlay_path: String = "user://instance-surround-test-%d.json" % OS.get_process_id()
 	scratch.append_array([xml_path, overlay_path])
-	var file := FileAccess.open(xml_path, FileAccess.WRITE)
-	file.store_string(made_up_map())
-	file.close()
+	SeedMaps.write(xml_path, made_up_map())
 	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(made_up_spaces())) == OK, "The made-up overlay is written")
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false

@@ -21,7 +21,7 @@ func run() -> void:
 	if map_path.is_empty():
 		return
 	var map := MapCatalogue.new()
-	check(map.load_xml(map_path), map.error)
+	check(map.load_map(map_path), map.error)
 	var overlay := MapOverlay.new()
 	var started: int = Time.get_ticks_usec()
 	check(OverlayIO.load_files(overlay, MapSource.layers(), map), overlay.error)

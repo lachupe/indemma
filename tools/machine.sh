@@ -27,6 +27,8 @@
 #                 slot's), with the idle I/O class (ionice -c 3); never below NICE. Default 15.
 #   DISK_FLOOR_GB free GB a landing keeps: below it land.sh and land_package.sh make no new worktree and start no bake,
 #                 and say so (FIX.789: the disk filled twice on 2026-12-01). Default 40; 0 turns the floor off.
+#   VERIFY_TIMEOUT  seconds the one Godot of tools/verify_capture.sh may run (a cold start of the full map takes minutes).
+#                 Default 600; a slow laptop sets 1500.
 #   GATE_JOBS     tests a quick gate / land --gate runs at once (tests/run_all.sh --jobs). Default min(GODOT_SLOTS, 6).
 #   STAGGER       seconds between two Godot starts (heat guard; 0 = none). Default 0.
 #   PYTHON_JOBS   Python test modules at a time (tools/py_tests.sh: python_unittests and the gate's Python step; they need
@@ -78,7 +80,7 @@ export NICE SCRATCH TMPDIR="$SCRATCH" MACHINE_CONF
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
   if [[ "${1:-}" == --show ]]; then
     echo "machine settings (file: ${MACHINE_CONF:-none}$([[ -f "$MACHINE_CONF" ]] || echo ", not there"))"
-    for machine_key in GODOT_SLOTS GODOT_SLOT_GB HEADLESS_GB GODOT_SLOT_LOAD GODOT_SLOT_PACKAGE_RESERVE PLAYER_RESERVE_GB PRESSURE_MAX WORK_SLICE WORK_CPU_WEIGHT WORK_IO_WEIGHT PLAYER_NICE DISK_FLOOR_GB STAGGER GATE_JOBS PYTHON_JOBS NICE SCRATCH BAKE_WORKERS BAKE_JOBS DEV_MODE GODOT_BIN BLENDER_BIN SCREEN CAPTURES ROLE TEST_HOST; do
+    for machine_key in GODOT_SLOTS GODOT_SLOT_GB HEADLESS_GB GODOT_SLOT_LOAD GODOT_SLOT_PACKAGE_RESERVE PLAYER_RESERVE_GB PRESSURE_MAX WORK_SLICE WORK_CPU_WEIGHT WORK_IO_WEIGHT PLAYER_NICE DISK_FLOOR_GB VERIFY_TIMEOUT STAGGER GATE_JOBS PYTHON_JOBS NICE SCRATCH BAKE_WORKERS BAKE_JOBS DEV_MODE GODOT_BIN BLENDER_BIN SCREEN CAPTURES ROLE TEST_HOST; do
       machine_resolve "$machine_key"
       shown="$machine_value"
       case "$machine_key" in

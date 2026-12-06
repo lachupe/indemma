@@ -12,7 +12,7 @@ extends SceneTree
 #       [--enter=117184] [--fps] [--limit=900] [--render-scale=0.75] [--alpha]
 #       [--alt-shader=res://a.gdshader[,res://b.gdshader]] [--shot=DIR] [--props=near|normal|far]
 #
-# --render-scale=S: the root viewport's 3D drawn at the share S (RendererChoice.apply_scale(): FSR 1 below 1.0 on
+# --render-scale=S: the root viewport's 3D drawn at the share S (RenderScale.choose(): FSR 1 below 1.0 on
 # Forward+, bilinear on Mobile and Compatibility), the game's own flag; without it the probe draws at 1.0 (its
 # user:// is the run's own, so no saved choice reaches it). The `FC project` line gives the scale and the mode.
 #
@@ -87,7 +87,7 @@ func run() -> void:
 		RenderingServer.get_video_adapter_vendor(), RenderingServer.get_current_rendering_method(),
 		RenderingServer.get_current_rendering_driver_name(), str(DisplayServer.window_get_size()), str(root.size)])
 	var scale: float = RendererChoice.scale_from(OS.get_cmdline_user_args())
-	RendererChoice.apply_scale(root, scale if scale > 0.0 else 1.0)
+	RenderScale.choose(root, scale if scale > 0.0 else 1.0)
 	print("FC project msaa=%s shadow_size=%s soft=%s lod_threshold=%s scaling=%s scaling_mode=%d" % [
 		str(ProjectSettings.get_setting("rendering/anti_aliasing/quality/msaa_3d")),
 		str(ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/size")),
@@ -592,7 +592,7 @@ func measure_room() -> void:
 	rows.append(["shadow_map_2048", func() -> void: RenderingServer.directional_shadow_atlas_set_size(2048, true),
 		func() -> void: RenderingServer.directional_shadow_atlas_set_size(
 			int(ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/size")), true)])
-	rows.append(["half_resolution", func() -> void: root.scaling_3d_scale = 0.5, func() -> void: root.scaling_3d_scale = 1.0])
+	rows.append(["half_resolution", func() -> void: RenderScale.choose(root, 0.5), func() -> void: RenderScale.choose(root, 1.0)])
 	rows.append(["ring0_hidden", land_rings.bind(true, false), land_rings.bind(true, true)])
 	# --mesh-rows: Land mesh switched for a row, to 4x4 and to 2x2, from the --land-mesh the run has (adaptive: the tiles),
 	# so the cuts compare under one GPU clock; each switch waits for the tiles and, with --bake, the bake again.

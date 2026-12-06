@@ -1,4 +1,3 @@
-class_name FullTextures
 extends ResourceFormatLoader
 
 ## Graphics > Full-quality textures (FEAT.148): on, a model's pictures are built at the start from the original files on the
@@ -10,7 +9,7 @@ extends ResourceFormatLoader
 ## same answer. A picture not beside a .glb (the UI, the ground), or one whose source file is not there (an exported
 ## build has the imported files only), is left to Godot's loader: the compressed one; the first such miss is logged.
 
-static var installed: FullTextures = null
+static var installed: ResourceFormatLoader = null
 static var lock := Mutex.new()
 
 var _models: Dictionary[String, PackedStringArray] = {}  # folder -> the .glb stems in it
@@ -21,7 +20,7 @@ var _missing_logged: bool = false
 static func install_if_on() -> bool:
 	lock.lock()
 	if installed == null and GraphicsSettings.live_full_textures():
-		installed = FullTextures.new()
+		installed = (load("res://src/runtime/render/full_textures.gd") as GDScript).new()
 		ResourceLoader.add_resource_format_loader(installed, true)
 	lock.unlock()
 	return installed != null

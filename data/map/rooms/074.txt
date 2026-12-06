@@ -1,0 +1,27 @@
+room mume:8271923
+id 74858
+name In a Cramped Antechamber
+fingerprint 222f8f9009b0
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 233 -186 0
+exit east
+  to 11636
+description
+|Less extravagant than the larger chamber adjoining it, this room seems to be of
+|a strictly utilitarian design. The floorboards are bare of carpeting, and the
+|torches mounted upon each wall are held in the simplest of iron sconces.
+|Nevertheless it is apparent that this room sees frequent use; scuffed foot-
+|prints disturb the thin later of sawdust covering the ground, and the air hangs
+|heavy with the odour of sweat.
+|
+contents
+|The corpse of a strong bodyguard is lying here.
+|The corpse of a strong bodyguard is lying here.
+|A small oaken table has been set here.
+|A neat straw pallet is lying here.
+|A neat straw pallet is lying here.
+|

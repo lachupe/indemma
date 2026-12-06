@@ -10,7 +10,7 @@
 # NAME" without its "package NAME ENDED" (VERIFY_PACKAGE_WAIT seconds, default 7200), announces itself there and its end.
 # VERIFY_FLAGS adds set-ups for every view (--hour=H, --theory-mobs, --third-person, --doors=open ...).
 # The data program's banner never opens under a --script run (FindsShare.offer_on_start, FIX.514). The Godot
-# goes through tools/godot_slot.sh and stops after VERIFY_TIMEOUT seconds (default 600). Prints `VERIFY HEAD <sha>`.
+# goes through tools/godot_slot.sh and stops after VERIFY_TIMEOUT seconds (machine.conf key, default 600). Prints `VERIFY HEAD <sha>`.
 set -uo pipefail
 views="$(realpath "$1")"; out="$(realpath -m "$2")"
 checkout="${3:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." 2>/dev/null && pwd)}"
@@ -18,7 +18,7 @@ cd "$checkout" || { echo "verify_capture.sh: no checkout $checkout" >&2; exit 5;
 source ./map.conf
 storage="$(python3 tools/store_paths.py storage)"
 channel="$storage/laptop-channel/FROM-LAPTOP.md"
-timeout_s="${VERIFY_TIMEOUT:-600}"
+source ./tools/machine.sh; machine_resolve VERIFY_TIMEOUT; timeout_s="${machine_value:-600}"
 count="$(grep -cv -e '^\s*$' -e '^#' -e '^@' "$views")"
 pending_package() {
   [[ -f "$channel" ]] || return 1

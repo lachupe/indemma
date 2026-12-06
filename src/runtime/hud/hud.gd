@@ -74,7 +74,6 @@ const HERO_SCALE: float = 0.88
 static func hero_portrait(height: float) -> float:
 	return roundf(UnitFrame.portrait_for(height) * HERO_SCALE)
 
-## The hero's bars keep the length they had before the portrait was made smaller.
 static func hero_bars(height: float) -> float:
 	return roundf(UnitFrame.portrait_for(height) * UnitFrame.HERO_BARS)
 ## The frame's foot after the last layout (dock_limits()).
@@ -129,6 +128,7 @@ var menu_layer := CanvasLayer.new()
 var top := CanvasLayer.new()
 var info := InfoBar.new()
 var menu := EdgeMenu.new()
+var sound_strip := SoundStrip.new()
 ## Whether the group's column stands under the player's frame (View › Group frames): the one switch for
 ## the whole column, where a frame's own menu hides one member.
 var group_shown: bool = true
@@ -379,7 +379,6 @@ func _init() -> void:
 func _ready() -> void:
 	for layer: CanvasLayer in [base, log_layer, menu_layer, top]:
 		add_child(layer)
-	# Over everything, the windows too, and taking no pointer.
 	hints_layer.name = "HintsLayer"
 	hints_layer.layer = 9
 	add_child(hints_layer)
@@ -387,33 +386,25 @@ func _ready() -> void:
 	hints.scope = self
 	add_child(peeks)
 	peeks.add(hints.peek())
-	# FEAT.485: the times at the Transcript's and the Log's lines, in Alt's reveal before the hints.
 	peeks.add(TimeGutter.peek(func() -> ConsolePanel: return console))
 	hints_layer.add_child(cycle_strip)
 	cycle_strip.follow(bindings.cycles)
 	stats.own_cycles(bindings.cycles)
-	# The frame first, so that everything added to the layer later draws over it: the transcript,
-	# the room panel and the left and side panels (the editor).
 	mode_row = stats.split_modes()
-	# Room and avatar occupy separate parts of the left column.
 	grounds.hud = self
 	for control: Control in [grounds, marker, info, frame, group, messages, bars, crosshair, status_corner, highlight_notice]:
 		base.add_child(control)
 	status_corner.hold(system, mode_row, stats, effects, modes, notices)
-	# The stat peek (FEAT.479): Keypad Enter held (`#peek stat`), or the figures held, the screen's Stat button.
 	peeks.add(status_corner.stat.peek())
 	status_corner.stat.bind(null, stats.press_stat, effects)
 	for cell: Button in stats.figure_cells.values():
 		cell.button_down.connect(func() -> void: peeks.watch_button("stat", cell))
 	mode_row.visible = stats.visible
-	# The settings' cells are as wide as their words on the bare row (the play-test, 2026-10-16): a word that changes
-	# changes the row's width, which stands right-aligned.
 	mode_row.minimum_size_changed.connect(queue_layout)
 	stats.visibility_changed.connect(func() -> void:
 		mode_row.visible = stats.visible
 		queue_layout())
 	system.bind(menu.registry, func(command: String) -> String: return menu.bindings.hint(command) if menu.bindings != null else "")
-	# The collector's and the capture's words in the log's header are a developer's.
 	menu.registry.developer_changed.connect(func(on: bool) -> void:
 		if console != null:
 			console.side_status.visible = on)
@@ -421,13 +412,11 @@ func _ready() -> void:
 	frame_effects.icons = icons
 	effects.icons = icons
 	frame.hero = true
-	# Round 4: no experience bar on the hero's frame (the user: "remove the xp bar from avatar bars").
 	frame.with_xp = false
 	frame.tooltip_text = ""
 	group.across = true
 	frame.hold_effects(frame_effects)
 	frame_effects.minimum_size_changed.connect(func() -> void: layout())
-	# The troubles' column grows and shrinks a row at a time; the notices over it move with it.
 	effects.minimum_size_changed.connect(func() -> void: layout())
 	menu_layer.add_child(menu)
 	top.add_child(minimap)
@@ -440,6 +429,7 @@ func _ready() -> void:
 	apply_palette()
 	top.add_child(strip)
 	top.add_child(game_clock)
+	top.add_child(sound_strip)
 	game_clock.minimum_size_changed.connect(queue_layout)
 	top_status.name = "TopStatus"
 	top_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -449,7 +439,6 @@ func _ready() -> void:
 	top_status.minimum_size_changed.connect(queue_layout)
 	strip.bind(smart)
 	get_viewport().size_changed.connect(func() -> void: layout())
-	# Showing or hiding the description changes how low the window may be dragged.
 	info.minimum_size_changed.connect(queue_layout)
 	layout.call_deferred()
 	add_overlay(HoverCard.new()) # what is known of the figure under a resting pointer (TODO 12.7); it wires itself
@@ -471,6 +460,10 @@ func attach_capture_mark(mark: Control) -> void:
 ## The game's clock for the time under the minimap.
 func bind_clock(clock: WorldClock) -> void:
 	game_clock.bind(clock)
+
+func bind_sound(settings: SoundSettings) -> void:
+	sound_strip.bind(settings)
+	queue_layout()
 
 ## Takes in the transcript and the side panels, which are built by their owners.
 func attach(transcript: ConsolePanel, panels: Array[Control]) -> void:
@@ -892,18 +885,14 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	map_corner = Rect2(size.x - map_side, GAME_TIME_HEIGHT + 4.0, map_side, map_side)
 	top_status.size = Vector2(top_status.get_combined_minimum_size().x, GAME_TIME_HEIGHT)
 	top_status.position = Vector2((size.x - top_status.size.x) * 0.5, 2.0)
-	# The game menu and the magnifier in the very corner, on the game time's row over the minimap (FEAT.59; HIT high, FIX.452).
 	var corner_buttons: Vector2 = menu.get_combined_minimum_size()
 	menu.size = Vector2(corner_buttons.x, maxf(GAME_TIME_HEIGHT, corner_buttons.y))
-	# The game clock in the very corner, the glyphs left of it (FEAT.266; the user, 2026-11-12: "yes" to the clock moving).
 	game_clock.size = Vector2(game_clock.get_combined_minimum_size().x, GAME_TIME_HEIGHT)
 	game_clock.position = Vector2(size.x - EDGE_PAD - game_clock.size.x, 2.0)
 	menu.position = Vector2(game_clock.position.x - EDGE_PAD - corner_buttons.x, clampf(map_corner.position.y - menu.size.y, 0.0, 2.0))
+	sound_strip.size = Vector2(sound_strip.get_combined_minimum_size().x, menu.size.y)
+	sound_strip.position = Vector2(menu.position.x - EDGE_PAD - sound_strip.size.x, menu.position.y)
 
-	# Open left panels stand next to one another from the left edge, from under the menu to over the
-	# log. They draw over the room and the player's frame, which are hidden while one is open.
-	# The player's frame is laid out once, first, its good effects' row inside it: the log's highest reach stands under
-	# its foot (dock_limits()). Only its place depends on what follows.
 	frame.layout_for(hero_portrait(size.y), hero_bars(size.y))
 	frame_bottom = EDGE_PAD + frame.size.y
 	var height: float = dock_height(size)
@@ -919,7 +908,6 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 		left_edge += width + margin
 	var free_left: bool = left_edge <= margin
 
-	# The room below the avatar, growing downward as far as the log's top.
 	var room_width: float = room_card_width()
 	info.position = Vector2(0.0, frame_bottom + EDGE_PAD)
 	info.size.x = room_width
@@ -931,19 +919,14 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	info.size = Vector2(room_width, room_height_now)
 	info.visible = free_left
 
-	# The player's frame in the top-left corner.
 	frame.position = Vector2(frame_left() if free_left else left_edge + margin, EDGE_PAD)
 	frame.visible = free_left
-	# A level-3 Highlight's notice: right of the frame (where it stands, also while open panels hide it), under the
-	# game time, short of the minimap.
 	var notice_left: float = frame.get_rect().end.x + margin
 	highlight_notice.position = Vector2(notice_left, maxf(frame.position.y, GAME_TIME_HEIGHT + 6.0))
 	highlight_notice.size = Vector2(maxf(minf(460.0, map_corner.position.x - margin - notice_left), 0.0), HighlightNotice.height_for())
-	# Clear any cover left by an earlier layout.
 	var over: Rect2 = frame.get_rect().intersection(info.get_rect())
 	info.set_cover(Rect2(over.position - info.position, over.size) if free_left and over.has_area() else Rect2())
 
-	# The log and command line, bottom left, standing on the bottom inset.
 	var log_width: float = window_width(log_width_share, LOG_SHARE)
 	if console != null and console.expanded:
 		log_width = reader_width(size, log_width)
@@ -952,13 +935,10 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 		console.size = Vector2(log_width, height)
 	var log_right: float = INSET + log_width if console != null and console.visible else INSET
 	grip.cover(INSET, dock_top, log_width)
-	# Only over a log that shows: offline the log is hidden and its border with it.
 	grip.visible = console != null and console.visible
 	place_resize_grips(room_grips, info.get_rect(), false, info.visible)
 	place_resize_grips(log_grips, console.get_rect() if console != null else Rect2(), true, grip.visible)
 
-	# The lower right (StatusCorner): its rows on the right edge, standing on the bottom inset, the troubles' column
-	# reaching up to MARGIN under the minimap, at most CORNER_SHARE of the window wide.
 	var corner_width: float = clampf(size.x * CORNER_SHARE, 240.0, 420.0)
 	var corner_floor: float = map_corner.end.y + MARGIN
 	status_corner.size = size
@@ -967,24 +947,19 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	var corner_left: float = status_corner.left()
 	var corner_top: float = status_corner.top()
 
-	# The action block in the middle of the screen, standing on the bottom inset, clear of the log and the corner.
 	var bar_left: float = log_right + margin
 	var bar_height: float = place_bars(corner_left - margin - bar_left, size.x * 0.5 - bar_left)
 	bars.position = Vector2(bar_left, size.y - BOTTOM_INSET - bar_height)
-	# No figure's name shows through the cells (FIX.455): a plate over the fight row fades out (Nameplate.covered).
 	Nameplate.covered = Rect2(bars.position + fight_row.position, fight_row.size).grow(4.0) if bars.visible and fight_row.visible else Rect2()
 	var bars_top: float = bars.position.y if bars.visible else size.y - BOTTOM_INSET
 
-	# The group across the top, from the frame's right to the minimap's left.
 	var group_left: float = frame.get_rect().end.x + REGION_GAP
 	var group_width: float = maxf(map_corner.position.x - 56.0 - REGION_GAP - group_left, 0.0)
 	var group_top: float = top_status.get_rect().end.y + EDGE_PAD
-	# Down to the minimap's foot at most: a large group is a roster of columns, never a column down the screen.
 	var band_bottom: float = minf(maxf(map_corner.end.y, frame.get_rect().end.y), bars_top - margin) if group.across else bars_top - margin
 	group.place(Vector2(group_left, group_top), group_width, band_bottom, frame.portrait_side)
 	group.visible = frame.visible and group_shown
 
-	# Open side panels stand next to one another, the first against the right edge, down to the lower right.
 	var side_top: float = under_map() + margin
 	var side_bottom: float = minf(corner_top, bars_top) - margin
 	var edge: float = size.x - EDGE_PAD
@@ -996,23 +971,20 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 		panel.size = Vector2(width, maxf(side_bottom - side_top, 120.0))
 		edge -= width + margin
 
-	# A centred map overlay, independent of the others. Closing restores the corner.
 	if map_large:
 		var map_size: Vector2 = size * LARGE_MAP_SHARE
 		minimap.place(Rect2((size - map_size) * 0.5, map_size),
 			true, map_side / float(Minimap.RADIUS * 2 + 1) * Minimap.LARGE_SCALE)
 	else:
 		minimap.place(map_corner, false)
-	compass.position = Vector2(minf(map_corner.position.x, menu.position.x) - 56.0, 2.0)
+	var row_left: float = sound_strip.position.x if sound_strip.visible else menu.position.x
+	compass.position = Vector2(minf(map_corner.position.x, row_left) - 56.0, 2.0)
 	compass.size = Vector2(50, 50)
 	compass.visible = minimap.visible and not map_large
 	compass.queue_redraw()
-	# The quick actions over the action block, in the middle (HUD v1's provisional place, the mockup's "Bash [1] |
-	# Flee [2]"), as wide as the minimap.
 	var strip_top: float = (bars_top if bars.visible else size.y - BOTTOM_INSET) - STRIP_GAP - QuickStrip.HEIGHT
 	strip.place(Rect2(size.x * 0.5 - map_side * 0.5, strip_top, map_side, QuickStrip.HEIGHT), map_large)
 
-	# The messages float over the world above the action block, in the middle; clear of an opened-up log.
 	var message_width: float = clampf(size.x * 0.32, 260.0, 560.0)
 	var message_top: float = size.y * 0.45
 	var message_left: float = (size.x - message_width) * 0.5
@@ -1025,10 +997,7 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 
 	crosshair.centre_on(size * 0.5)
 	var top_band: float = maxf(frame.get_rect().end.y if frame.visible else EDGE_PAD, map_corner.end.y)
-	# The world's free part ends over the action block at rest (action_rest_top()): the camera frames by it.
 	var free_bottom: float = action_rest_top()
-	# The lower panels' top for a full dialog: the quick strip counted where it stands over the block at rest, so that a
-	# fight growing the block does not move an open dialog (A3).
 	lower_top = size.y - BOTTOM_INSET
 	var strip_rest: float = free_bottom - STRIP_GAP - QuickStrip.HEIGHT
 	for top: float in [dock_top if console != null and console.visible else lower_top, strip_rest, corner_top]:

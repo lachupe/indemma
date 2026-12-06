@@ -1,0 +1,265 @@
+room mume:13408172
+id 78443
+name Kitchen
+fingerprint ddff925cdab0
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 328 -236 0
+exit north
+  to 14335
+  exitflag DOOR
+exit south
+  to 78444
+exit west
+  to 78448
+  doorflag HIDDEN
+  exitflag DOOR
+exit down
+  to 79965
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|The kitchen looks tidy and well kept. A long table lines the east wall and a
+|collection of primitive cooking tools are laid upon it. There are also a couple
+|of chests that probably contain food or supplies here. To the west a curtain can
+|be seen hanging down that can be closed for added privacy.
+|
+contents
+|A large stone fireplace with a roaring fire warms the room.
+|A small oaken table has been set here.
+|A Dunlending woman is here tending to her children.
+|
+
+room mume:13107156
+id 78444
+name Front Hall
+fingerprint eee262854651
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 328 -237 0
+loadflag ARMOUR
+exit north
+  to 78443
+exit south
+  to 116167
+  exitflag DOOR
+exit west
+  to 78445
+description
+|This is the front entry hall of the farmhouse. It serves as a place for the
+|family to hang up their coats and wipe their feet. There are some pictures on
+|the wall, and a kitchen visible through the doorway north. West a dining area
+|can be seen. It is a large home, fit to house many.
+|
+contents
+|A coil of rope is lying here.
+|A small hatchet has been left on the ground.
+|A small child is here playing happily.
+|A small child is here playing happily.
+|
+note
+|rope
+|
+
+room mume:5707488
+id 78445
+name Family Dining Room
+fingerprint d2d1890e4795
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 327 -237 0
+exit east
+  to 78444
+description
+|Entering this room from the front hall directly east, it is noticeable that this
+|is where food is eaten. There is a cupboard with plates, cups and eating
+|utensils. The floor is made of wood, polished to a shine. There is a small
+|window here, which looks out over the front yard and to the barn.
+|
+
+room mume:5535809
+id 78446
+name Animal Pen
+fingerprint d389b84926db
+area Dunland
+align NEUTRAL
+light LIT
+portable PORTABLE
+ridable RIDABLE
+sundeath SUNDEATH
+terrain FIELD
+coord 324 -239 0
+exit north
+  to 116167
+  exitflag DOOR
+exit south
+  to 78447
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|This is a quite dirty animal pen for common farm animals. Tracks of pigs, cows
+|and hens can be seen on the ground. There is a muddy pool in one corner of the
+|fenced area, where the pigs like to stay, and a small wooden barn where the
+|animals can seek shelter. To the north, behind the fence, is the farmhouse, a
+|large building with many rooms.
+|
+contents
+|A goat is here, grazing happily.
+|A goat is here, grazing happily.
+|A sturdy billy goat stands here, proudly protecting his goats.
+|A pig is here, covered in mud.
+|A pig is here, covered in mud.
+|A brown cow is here, contemplating a higher reality whilst chewing slowly.
+|A brown cow is here, contemplating a higher reality whilst chewing slowly.
+|A hen is standing here.
+|A hen is standing here.
+|
+
+room mume:3234602
+id 78447
+name A Small Barn
+fingerprint 79575ef74f7e
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 324 -240 0
+loadflag ARMOUR
+exit north
+  to 78446
+  exitflag DOOR
+exit south
+  to 14379
+  exitflag DOOR
+description
+|This small and dusty barn is the perfect place to house some of the animals for
+|the farm. Also kept here is animal feed and farming tools. There is a line of
+|stalls along the west wall where the horses are kept. Hanging near these stalls
+|are the bridles, and on a stand below that some saddles.
+|
+contents
+|A saddle lies here on the ground.
+|A saddlecloth lies here on the ground.
+|A worn leather saddlebag has been left on the ground.
+|A black-haired farmhand is here.
+|
+note
+|Equipment: saddle, saddlecloth, saddlebag
+|
+
+room mume:786863
+id 78448
+name Bedroom
+fingerprint 12b2c3394a04
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 327 -236 0
+exit east
+  to 78443
+  exitflag DOOR
+exit up
+  to 78449
+description
+|This is a very homely room. On the back wall there is a rather large bed with
+|thick, soft blankets and a wooden bedside table next to it. A candle has been
+|placed there to give light when needed. On the northern wall of this bedroom a
+|narrow ladder can be seen leading upstairs. South a window shows a glimpse of
+|the path leading to the farmhouse.
+|
+
+room mume:14666315
+id 78449
+name The Bedroom Loft
+fingerprint 7cb9a1f09a03
+area Dunland
+align NEUTRAL
+light DARK
+portable PORTABLE
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 326 -236 0
+exit down
+  to 78448
+description
+|This room has been divided into two halves by a hanging curtain of vines, with a
+|single bed on each side. A small ladder can be seen leading downstairs into the
+|master bedroom below. Judging by the toys and small articles of clothing that
+|are scattered around, this must be where the children sleep.
+|
+contents
+|A wooden chest stands in the corner.
+|A small child is here playing happily.
+|
+
+room mume:10177948
+id 78758
+name Among the Boulders
+fingerprint 09adfe550a9b
+area the Ancient Broken Road
+align NEUTRAL
+light LIT
+portable PORTABLE
+sundeath SUNDEATH
+terrain FIELD
+coord 376 -105 1
+exit north
+  to 15987
+exit south
+  to 16006
+exit east
+  to 15999
+exit west
+  to 16001
+description
+|A few extremely narrow fissures cleave the ground, stretching off to the north
+|between the massive boulders. The rest of the landscape is strewn with the
+|colossal stones and almost no vegetation is to be seen here. The few hardy weeds
+|which have tried to take hold in the thin soil have been beaten down by the
+|smaller rocks and pebbles which cover the land between the boulders.
+|
+
+room mume:15554820
+id 78823
+name Up an Old Pine
+fingerprint 818135e75622
+area the Trollshaws
+align NEUTRAL
+light LIT
+portable PORTABLE
+sundeath SUNDEATH
+terrain FOREST
+coord 345 -62 0
+loadflag KEY
+exit down
+  to 6154
+  exitflag CLIMB
+description
+|A big bird's nest between two branches makes climbing higher impossible, but the
+|view is good enough from here. Especially in the south.
+|
+contents
+|A black raven flies in the sky searching for flesh to prey upon.
+|

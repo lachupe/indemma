@@ -99,13 +99,12 @@ def built_parts(f, place, storey):
     """The mesh parts of one storey whose ways up are seated: the shell's, a void's column left open down, a way down's shaft cut through ground
     and lid (ways.cut_shafts(), B10b: the one place the vertical ways' footprint is cut, at the spot the way records give), and a way up's
     opening through the ceiling (B10c, ADR 0185)."""
-    parts = mesh.open_voids(mesh.build(f), place.open_over(storey))     # a void (a fall nobody draws) keeps its column open down
+    parts = mesh.open_voids(mesh.build(f), place.open_over(storey))
     downs = [box for _k, box in ways.shaft_boxes(place, storey)]
     ups = [box for _k, box in ways.up_boxes(place, storey)]
     parts = ways.cut_shafts(parts, downs)
-    parts = ways.cut_shafts(parts, [box for _k, box in ways.arrow_boxes(place, storey)], ways.ARROW_PARTS)   # FIX.931: no rock over its arrow
-    parts = ways.cut_shafts(parts, ups, ways.CEILING_PARTS)     # ADR 0185: a way up opens the rock over it
-    return ways.lined(f, ways.lined(f, parts, downs, "down"), ups, "up")     # FIX.779/780: rock round each opening, no void through it
+    parts = ways.cut_shafts(parts, ups, ways.CEILING_PARTS)
+    return ways.lined(f, ways.lined(f, parts, downs, "down"), ups, "up")
 
 
 # The pool (PERF.48 A1+A2). A frame is baked as tasks: frame_prep() loads it and seats its ways up a storey at a time, in the storeys' order
@@ -201,9 +200,8 @@ def tiles_task(place_bytes, spots, storey, plans, aprons):
     f.aprons = aprons
     parts = built_parts(f, place, storey)
     out = {"halls": mesh.hearts(f), "clears": {}, "triangles": sum(len(tri) for _, _, tri in parts.values()), "tiles": []}
-    cut = [box for _k, box in ways.shaft_boxes(place, storey)] + [box for _k, box in ways.up_boxes(place, storey)] \
-        + [box for _k, box in ways.arrow_boxes(place, storey)]
-    out["loose"] = [[round(float(c), 1) for c in m] for m in mesh.loose_edges(f, parts, cut, folds=False)]   # FIX.796 step 3: no hole
+    cut = [box for _k, box in ways.shaft_boxes(place, storey)] + [box for _k, box in ways.up_boxes(place, storey)]
+    out["loose"] = [[round(float(c), 1) for c in m] for m in mesh.loose_edges(f, parts, cut, folds=False)]
     out["folds"] = len(mesh.loose_edges(f, parts, cut)) - len(out["loose"])
     for key, door in place.doors.items():
         room = place.rooms[key.split(":")[0]]

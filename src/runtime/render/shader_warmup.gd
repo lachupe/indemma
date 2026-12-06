@@ -85,9 +85,6 @@ const INTEL_CHUNK_MB: float = 64.0
 const CHUNK_SETTING: String = "rendering/rendering_device/pipeline_cache/save_chunk_size_mb"
 ## How far the camera sees at the first step of Hold.HIDDEN's release; every step doubles it, up to its own.
 const STEP_FAR_FIRST: float = 8.0
-## For how many frames after the view is shown `--warm-scale` holds, and `--warm-trace` writes a line a frame (or
-## for TRACE_AFTER_MS, whichever ends first).
-const SCALE_FRAMES: int = 30
 const TRACE_AFTER_FRAMES: int = 120
 const TRACE_AFTER_MS: int = 20000
 ## Pass.PLAIN's pieces: how much smaller than the stage's, and how far beyond the camera's near plane.
@@ -142,8 +139,6 @@ var shipped_path: String = SHIPPED
 ## test sets them by hand.
 var hold: Hold = Hold.BLIND
 var pass_mode: Pass = Pass.BACKGROUND
-## `--warm-scale`: the root's 3D scale while the view is first shown, 0 for none.
-var scale_3d: float = 0.0
 ## `--warm-free-view=early`.
 var free_early: bool = false
 ## `--warm-twins=after|held`: the twins compiled after the first view is open (the tail, header step 6), or in the set
@@ -248,12 +243,8 @@ var steps: int = 0
 var step_lines: PackedStringArray = []
 ## Pass.PLAIN: the piece shown in the frame just drawn.
 var _plain_piece: Node3D = null
-## Since the view was shown: the frames (-1: not shown yet, or all done) and when; the viewport whose scale is
-## lowered and its own scale; the pipeline counters at the last frame; whether this run wrote PENDING.
 var _released_frames: int = -1
 var _released_ms: int = 0
-var _scaled: Viewport = null
-var _scale_own: float = 1.0
 var _counted: Dictionary[String, int] = {}
 var _pending_written: bool = false
 var _sentinel_looked: bool = false
@@ -311,13 +302,9 @@ static func flag_value(arguments: PackedStringArray, name: String) -> String:
 			return argument.trim_prefix("--%s=" % name)
 	return ""
 
-## The modes the command line asks for: {hold: Hold, pass: Pass, scale: the 3D scale or 0, free_early, chunk_mb: the
-## megabytes or -1, said: a line for each value that is none of its flag's, which then has its default}. The hold and
-## the chunk where no flag names them are `hold_by_default` and `chunk_by_default` (the adapter's: default_hold(),
-## default_chunk()). The plain pass has no hold: nothing was compiled behind the view's back.
 static func modes_by(arguments: PackedStringArray, hold_by_default: Hold = Hold.BLIND, chunk_by_default: float = -1.0) -> Dictionary:
 	var said: PackedStringArray = []
-	var modes: Dictionary = {"hold": hold_by_default, "pass": Pass.BACKGROUND, "scale": 0.0, "free_early": false, "chunk_mb": chunk_by_default,
+	var modes: Dictionary = {"hold": hold_by_default, "pass": Pass.BACKGROUND, "free_early": false, "chunk_mb": chunk_by_default,
 		"twins_after": true}
 	var given: String = flag_value(arguments, "warm-hold")
 	var hold_given: bool = HOLD_NAMES.has(given)
@@ -330,11 +317,6 @@ static func modes_by(arguments: PackedStringArray, hold_by_default: Hold = Hold.
 		modes["pass"] = PASS_NAMES[given]
 	elif not given.is_empty():
 		said.append("--warm-pass=%s is neither background nor plain: background, the default, is used" % given)
-	given = flag_value(arguments, "warm-scale")
-	if given.is_valid_float() and given.to_float() >= 0.1 and given.to_float() <= 1.0:
-		modes["scale"] = given.to_float()
-	elif not given.is_empty():
-		said.append("--warm-scale=%s is no scale from 0.1 to 1: none is set" % given)
 	given = flag_value(arguments, "warm-free-view")
 	if given in ["early", "late"]:
 		modes["free_early"] = given == "early"
@@ -361,8 +343,6 @@ static func modes_by(arguments: PackedStringArray, hold_by_default: Hold = Hold.
 func flags() -> String:
 	var words: PackedStringArray = ["warm-up=%s" % (forced if not forced.is_empty() else "default"),
 		"hold=%s" % HOLD_NAMES.find_key(hold), "pass=%s" % PASS_NAMES.find_key(pass_mode)]
-	if scale_3d > 0.0:
-		words.append("scale=%s" % number(scale_3d))
 	if free_early:
 		words.append("free-view=early")
 	if chunk_mb > 0.0:
@@ -377,7 +357,7 @@ static func number(value: float) -> String:
 
 ## Whether every mode is this adapter's default: the log then says nothing of them.
 func modes_default() -> bool:
-	return hold == hold_default and pass_mode == Pass.BACKGROUND and scale_3d <= 0.0 and not free_early and twins_after \
+	return hold == hold_default and pass_mode == Pass.BACKGROUND and not free_early and twins_after \
 		and ((chunk_mb <= 0.0 and chunk_default <= 0.0) or is_equal_approx(chunk_mb, chunk_default))
 
 ## What the start-up log's graphics step says of this start beyond its own (StartupMonitor.graphics_extra): the modes
@@ -628,7 +608,6 @@ func _init() -> void:
 	var modes: Dictionary = modes_by(OS.get_cmdline_user_args())
 	hold = modes["hold"]
 	pass_mode = modes["pass"]
-	scale_3d = modes["scale"]
 	free_early = modes["free_early"]
 	chunk_mb = modes["chunk_mb"]
 	twins_after = modes["twins_after"]
@@ -648,7 +627,6 @@ func _exit_tree() -> void:
 	if _hidden != null and is_instance_valid(_hidden):
 		_hidden.disable_3d = false
 	_let_go()
-	_unscale()
 	restore_chunk()
 	_remove_pending()
 
@@ -948,7 +926,7 @@ func _begin_warm() -> void:
 	pipelines = 0
 	print("Shader warm-up: this start is proven warm (its stamp matches); the world is not held, %d kinds after the view." % _later.size())
 	if _view_opened:
-		_released(get_viewport())
+		_released()
 		stage = Stage.CLOSE
 	else:
 		stage = Stage.AWAIT_VIEW
@@ -1055,7 +1033,7 @@ func view_opening(viewport: Viewport) -> void:
 		_piece = "the first view"
 		stage = Stage.HOLD
 	else:
-		_released(viewport)
+		_released()
 		_wait_frames = 0
 		stage = Stage.CLOSE
 
@@ -1112,28 +1090,14 @@ func _let_go() -> void:
 	if RenderingServer.frame_pre_draw.is_connected(_mask):
 		RenderingServer.frame_pre_draw.disconnect(_mask)
 
-## The first view is shown from this frame on: `--warm-scale`, the trace's lines a frame and the sentinel's wait count
-## from here. Once a run.
-func _released(viewport: Viewport) -> void:
+func _released() -> void:
 	if _released_frames >= 0:
 		return
 	_released_frames = 0
 	_released_ms = Time.get_ticks_msec()
 	for counter: String in COUNTERS:
 		_counted[counter] = RenderingServer.get_rendering_info(COUNTERS[counter])
-	if scale_3d > 0.0 and viewport != null:
-		_scaled = viewport
-		_scale_own = viewport.scaling_3d_scale
-		viewport.scaling_3d_scale = scale_3d
 
-func _unscale() -> void:
-	if _scaled != null and is_instance_valid(_scaled):
-		_scaled.scaling_3d_scale = _scale_own
-	_scaled = null
-
-## A frame after the view was shown (`frame_ms`: the one just ended): with `--warm-trace` a line with its length and
-## what the renderer was asked for in it, each of the five kinds of pipeline apart; the scale back after SCALE_FRAMES;
-## after SENTINEL_FRAMES the start is taken as gone through.
 func _after_release(frame_ms: float) -> void:
 	_released_frames += 1
 	if trace and _released_frames <= TRACE_AFTER_FRAMES and Time.get_ticks_msec() - _released_ms <= TRACE_AFTER_MS:
@@ -1143,11 +1107,8 @@ func _after_release(frame_ms: float) -> void:
 			rose.append("%s=+%d" % [counter, count - int(_counted.get(counter, count))])
 			_counted[counter] = count
 		print("WARM released=%d t=%d frame_ms=%.0f %s" % [_released_frames, Time.get_ticks_msec() - _started_ms, frame_ms, " ".join(rose)])
-	if _released_frames > SCALE_FRAMES:
-		_unscale()
 	if _released_frames >= maxi(SENTINEL_FRAMES, TRACE_AFTER_FRAMES):
 		_released_frames = -1
-		_unscale()
 		if _pending_written:
 			_pending_written = false
 			sentinel_passed(pending_path, verdicts_path, sentinel_key, cold)
@@ -1326,7 +1287,7 @@ func _advance(frame_ms: float) -> void:
 			if viewport != null:
 				viewport.disable_3d = false
 			_hidden = null
-			_released(viewport)
+			_released()
 			_wait_frames = 0
 			stage = Stage.CLOSE
 		Stage.STEP:
@@ -1341,7 +1302,7 @@ func _advance(frame_ms: float) -> void:
 			_step_far = minf(STEP_FAR_FIRST if _step_number == 1 else _step_far * 2.0, _far_own)
 			_say_step(str(_step_number), _step_far, frame_ms)
 			if _step_number == 1:
-				_released(_hidden)
+				_released()
 				_stepping = true
 			_step_name = "step %d of the first view" % _step_number
 			_mark(Stage.STEP, 2)
@@ -1415,7 +1376,7 @@ func _end_set() -> void:
 		_write_pending()
 	# A view opened before the set was through (a load that did not wait) is not hidden after the fact.
 	if _view_opened:
-		_released(get_viewport())
+		_released()
 		stage = Stage.CLOSE
 	elif hold == Hold.HIDDEN and _view != null:
 		stage = Stage.CLEAR
@@ -1491,9 +1452,8 @@ func stamp_now() -> Dictionary:
 	var view: String = ""
 	var root: Viewport = get_tree().root if is_inside_tree() else null
 	if root != null:
-		view = "msaa=%d ssaa=%d taa=%s scale=%s mode=%d deband=%s atlas=%d/%s" % [root.msaa_3d, root.screen_space_aa,
-			root.use_taa, number(root.scaling_3d_scale), root.scaling_3d_mode, root.use_debanding,
-			root.positional_shadow_atlas_size, root.positional_shadow_atlas_16_bits]
+		view = "msaa=%d ssaa=%d taa=%s deband=%s atlas=%d/%s" % [root.msaa_3d, root.screen_space_aa, root.use_taa,
+			root.use_debanding, root.positional_shadow_atlas_size, root.positional_shadow_atlas_16_bits]
 	return {"engine": str(Engine.get_version_info().get("hash", "")), "build": build, "device": sentinel_key,
 		"view": view, "shader_cache_files": cache_files.call(), "pipeline_cache": pipeline_cache_state(pipeline_cache_folder),
 		"kinds": total}

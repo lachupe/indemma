@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: ["FEAT.346"]
-owner: "unassigned"
+owner: "Release train"
 stage: "gate"
 branch: "fix/821-start-round1"
 ---
@@ -31,6 +31,7 @@ the load test tour (PERF yardstick, PERF.1) before and after, on the ThinkPad an
 
 ## Decisions and evidence
 
+Assigned 2026-12-06 to Release train, with a Fable advisory review before implementation and after. The user, 2026-12-06 (verbatim): "I want the following tickets to be tackled: perf 14, perf 11, perf 3, perf 10, perf 2, and in the end perf 50 / release train should take: perf 18 perf 24 / bake reshaping takes: perf 15, perf 38 and perf 37 / Do a fable advisory review before implementation and after"
 - D1, 2026-12-06, the user ("I guess it is ok"): the acceptance becomes "no pipeline a frame waits for after the
   start; the background specialised ones counted and reported".
 - D2, 2026-12-06, decided by Fable (the user: "Let fable be the lead, judge and designer."): once the shipped held

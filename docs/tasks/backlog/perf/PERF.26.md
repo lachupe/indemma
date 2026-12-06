@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Blue Mountains"
 ---
 
 # PERF.26 — stone walls as models: room_borders, low_wall_run, wall_pieces replaced by kit pieces
@@ -24,6 +24,9 @@ The walls the room's words ask for (room_borders.gd: natural or built), the low 
 The load test tour (PERF.1) before and after, on the ThinkPad and on arch; quick gate.
 
 ## Decisions and evidence
+
+Assigned 2026-12-06 to Blue Mountains, a Fable review first. The user, 2026-12-06 (verbatim), on PERF.26, 27, 28, 29, 9, 30, 31, 32, 35, 6 and 7: "All this to blue mountains, do a fable review first"
+
 
 The user, 2026-11-21: "We got to start with this!" First of the code-made replacements (PERF.9).
 

@@ -785,7 +785,7 @@ static func keep_clear_of_spaces(view: MapRoomView, catalogue: MapCatalogue) -> 
 ## tree of 101718 stood through the hobbit's home). None off the world's land.
 static func inside_fronts(layout: MapLayout, room: String) -> Array[Rect2]:
 	var found: Array[Rect2] = []
-	var seats: Variant = JsonFile.cached(BakeFolder.named(CaveMouth.SEATS))
+	var seats: Variant = WorldPack.cached(BakeFolder.named(CaveMouth.SEATS))
 	if not seats is Dictionary:
 		return found
 	for side: int in range(4):
@@ -807,7 +807,7 @@ const MOUTH_APPROACH: float = 4.0
 ## stands before an opening (MAPEDIT.606: a grey boulder of 116709's south side stood in front of its mouth's opening).
 static func mouth_approaches(layout: MapLayout, room: String) -> Array[Rect2]:
 	var found: Array[Rect2] = []
-	var seats: Variant = JsonFile.cached(BakeFolder.named(CaveMouth.SEATS))
+	var seats: Variant = WorldPack.cached(BakeFolder.named(CaveMouth.SEATS))
 	if not seats is Dictionary:
 		return found
 	for side: int in range(4):

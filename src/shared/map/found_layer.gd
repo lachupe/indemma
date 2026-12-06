@@ -533,11 +533,11 @@ static func most_shared(members: Dictionary, sets: Dictionary, candidates: Array
 static func placement_inputs(data: Dictionary) -> String:
 	return JSON.stringify(data, "", true).md5_text().left(12)
 
-## The land the placement answers were searched on: the hash of the baked land's files (world.json and the images it
+## The land the placement answers were searched on: the hash of the baked land's files (world.json's and heights.json's twins and the images it
 ## names), which the world bake writes from the found layer's spaces; so the answers are made after the bake, by the
 ## `land` verb of the found tool, and stamped in found_land.json's header (`land`). "none" where the files are not
 ## there. `dir` is the bake folder (BakeFolder.folder() when "").
-const LAND_FILES: Array[String] = ["world.json", "height.bin", "height_fine.bin", "heights.json", "ground.bin", "classes.bin"]
+const LAND_FILES: Array[String] = ["world.var", "height.bin", "height_fine.bin", "heights.var", "ground.bin", "classes.bin"]
 static func land_stamp(dir: String = "") -> String:
 	if dir.is_empty():
 		dir = BakeFolder.folder()

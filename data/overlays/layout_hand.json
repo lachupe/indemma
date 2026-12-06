@@ -3135,8 +3135,7 @@
 			"note": "from ways reading U049 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:14056024": {
-			"house_in_place": {"icon": "house", "with": "mume:14056024"},
-			"no_exits": {"down": "MAPEDIT.1253, the user 2026-11-25: \"there is not exit down, override, remove\""}
+			"house_in_place": {"icon": "house", "with": "mume:14056024"}
 		},
 		"mume:14062611": {
 			"elevation": 0.0
@@ -3189,9 +3188,6 @@
 			"elevation": 0.299,
 			"local": {"at": [111.0, -207.0, 14.0], "evidence": "from ways reading S21 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S21 (flat today): \"rising steadily in its eastward progression.\" (stated: up gentle, mume:6652182 east mume:5434879) [from (111, -207) at +66.7 to (111, -207) at +64.7, units over the main floor; Pandora's line: pandora:mume2015:4226]", "origin": "reading", "space": "space:moria", "was": [111.0, -207.0, 14.0]},
 			"note": "from ways reading S21 (readings_ways.json, retired 2026-10-24): elevation"
-		},
-		"mume:14135707": {
-			"no_exits": {"down": "MAPEDIT.888, the user 2026-11-16: \"actually override - there is NO exit down here. This is a result of broken mapping.\""}
 		},
 		"mume:14137690": {
 			"position": {"at": [398.0, -56.0, 0.0], "evidence": "Dark Forest (7562) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [399.0, -56.0, 0.0]}
@@ -5169,9 +5165,6 @@
 			"local": {"at": [130.5, -208.0, 0.0], "evidence": "from ways reading R070 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope R070 (flat today): \"The upper end of an old stone stair\" (implied: down stair, mume:11760109 west mume:2305560) [from (130.5, -208) at -2.3 to (130.5, -208) at -5.3, units over the main floor; Pandora's line: pandora:mume2015:16350; moved (+0, +0) cells and +1 storeys with its piece of 9 rooms, as the area says, behind its door: south of mume:4124987]", "origin": "reading", "space": "space:moria", "was": [130.5, -208.0, 0.0]},
 			"note": "from ways reading R070 (readings_ways.json, retired 2026-10-24): elevation"
 		},
-		"mume:2321585": {
-			"no_exits": {"down": "MAPEDIT.1183, the user 2026-11-25: \"there is no exit down, override\""}
-		},
 		"mume:2325168": {
 			"elevation": -4.6,
 			"local": {"at": [440.333, -65, 0.0], "evidence": "MAPEDIT.127 (the user, 2026-10-26: \"we could place this western branch, where the exit into the goblin cave is, just a layer below the upper branch and use cliff drops\"; \"The steep slope is actually even 3-4 levels piece [...] reuse the peak for the highest rooms\"; the plan taken the same day): moved so the Eyrie chain stands at the foot of the peak and Hidden Perch on it (MAPEDIT.127, mapedit127-steep-slope)", "origin": "hand", "space": "space:a-steep-slope", "was": [438.0, -64.0, 0.0]},
@@ -5808,8 +5801,7 @@
 			"note": "from ways reading C037 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:3473277": {
-			"elevation": 0.0,
-			"no_exits": {"down": "MAPEDIT.956, the user 2026-11-17: \"override - there is no exit down. this most likely was also a troll hole, temporary\""}
+			"elevation": 0.0
 		},
 		"mume:3473458": {
 			"position": {"at": [458.0, -61.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): On Top of a Mountain (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [458.0, -65.0, 0.0]}

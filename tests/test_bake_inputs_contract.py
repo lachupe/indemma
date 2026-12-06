@@ -30,9 +30,7 @@ def _source(rel):
         return handle.read()
 
 
-# generated files the bake WRITES after a release and does not read (BAKE.12: its side-kinds stage builds the same kinds in memory on its
-# own land): committed for the client's overlay, never a bake input
-GENERATED_NOT_READ = ("data/overlays/readings_sides.json",)
+GENERATED_INPUTS = ("data/overlays/readings_sides.json",)
 
 
 # BAKE.16 step 1: found.json holds no `placed` answer and no `layers.land` stamp any more (they are found_land.json, a bake output),
@@ -115,9 +113,12 @@ class InputsAreNotOutputs(unittest.TestCase):
         for rel in ("data/sides/barrier_words.json", "data/overlays/sides_hand.json"):    # what the stage reads, declared
             self.assertIn(rel, manifest.INPUTS)
 
-    def test_a_generated_file_the_bake_does_not_read_is_no_input(self):
-        for rel in GENERATED_NOT_READ:
-            self.assertNotIn(rel, manifest.INPUTS)
+    def test_a_layer_built_before_the_bake_is_an_input_every_godot_step_holds(self):
+        for rel in GENERATED_INPUTS:
+            self.assertIn(rel, manifest.INPUTS)
+            self.assertNotIn(rel, manifest.NOT_READ)
+            for step, scripts in manifest.GODOT_CODE.items():
+                self.assertIn(rel, manifest.godot_sums(scripts), step)
 
 
 if __name__ == "__main__":

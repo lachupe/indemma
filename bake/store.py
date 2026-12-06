@@ -9,7 +9,14 @@ never hashed, never compared as a file. Inputs stay text in git; the ingest (bak
 
 Tables: `piece` (kind, key) -> hash, canonical value, seq, writer; `step` a transformer's code key and cursor; `journal` every real
 change by hash (D9: hashes, not values; never pruned in this slice); `made` the outputs index (step, call) -> (kind, key); `meta`.
-Where it lives: store_path() (D3), one store a checkout.
+Where it lives: store_path() (D3), one store a checkout. `piece` is a rowid table (FEAT.517, Fable's slice 2 review): WITHOUT ROWID
+with values up to a few hundred KB left 176 of 412 MB unused; a store made before keeps its table (both work the same).
+
+The guard (FEAT.517, Fable's concept review section 3): a piece kind has ONE owner step (the `by` of its rows): a put or removal by
+another step raises WrongOwner, so two steps can never mutate the same pieces one after another; the later one reads the earlier one's
+pieces and writes its own kind. Inside one transaction a second put or removal of one (kind, key) with other bytes raises SecondWrite
+(both writers named); with the same bytes it is counted in `Tx.twice` (waste, not a fault). The transaction then rolls back.
+`put_bytes` stores raw bytes (a binary tile, a span of a file) under the same hash, seq and journal, without canon().
 """
 from __future__ import annotations
 
@@ -21,7 +28,7 @@ import sqlite3
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS piece (kind TEXT NOT NULL, key TEXT NOT NULL, hash BLOB, value BLOB, seq INTEGER NOT NULL, by TEXT NOT NULL,
-                                  PRIMARY KEY (kind, key)) WITHOUT ROWID;
+                                  PRIMARY KEY (kind, key));
 CREATE INDEX IF NOT EXISTS piece_changed ON piece (kind, seq);
 CREATE TABLE IF NOT EXISTS step (name TEXT PRIMARY KEY, code TEXT NOT NULL, seen INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS journal (seq INTEGER NOT NULL, kind TEXT NOT NULL, key TEXT NOT NULL, by TEXT NOT NULL, old_hash BLOB, new_hash BLOB);
@@ -74,12 +81,52 @@ def digest(data):
     return hashlib.sha256(data).digest()
 
 
+class WrongOwner(RuntimeError):
+    """A step put or removed a piece of a kind another step owns (one owner a kind)."""
+
+    def __init__(self, kind, key, owner, by):
+        super().__init__("piece (%s, %s) belongs to step %s; step %s may not write it (one owner a kind: write your own kind)"
+                         % (kind, key, owner, by))
+        self.kind, self.key, self.owner, self.by = kind, key, owner, by
+
+
+class SecondWrite(RuntimeError):
+    """One (kind, key) written twice in one transaction with different bytes."""
+
+    def __init__(self, kind, key, first_by, second_by):
+        super().__init__("piece (%s, %s) written twice in one transaction with different bytes: first by %s, then by %s"
+                         % (kind, key, first_by, second_by))
+        self.kind, self.key, self.first_by, self.second_by = kind, key, first_by, second_by
+
+
 class Tx:
     """One transaction: every put, removal, outputs-index line and cursor of it carries the same seq, or none does."""
 
     def __init__(self, db, seq):
         self.db, self.seq = db, seq
         self.puts = {"changed": 0, "same": 0, "removed": 0}
+        self.written = {}       # (kind, key) -> (hash or None, by): this transaction's puts and removals (the guard)
+        self.twice = 0          # the same piece put again with the same bytes in this transaction
+        self.owners = {}        # kind -> its owner step (None: no row yet), read once a transaction
+
+    def _owner(self, kind):
+        if kind not in self.owners:
+            row = self.db.execute("SELECT by FROM piece WHERE kind=? LIMIT 1", (kind,)).fetchone()
+            self.owners[kind] = row[0] if row is not None else None
+        return self.owners[kind]
+
+    def _guard(self, kind, key, new, by):
+        """One owner a kind, one write a piece a transaction (module doc): raises, never repairs."""
+        owner = self._owner(kind)
+        if owner is not None and owner != by:
+            raise WrongOwner(kind, key, owner, by)
+        self.owners[kind] = by
+        first = self.written.get((kind, key))
+        if first is not None:
+            if first[0] != new:
+                raise SecondWrite(kind, key, first[1], by)
+            self.twice += 1
+        self.written[(kind, key)] = (new, by)
 
     def _hash(self, kind, key):
         row = self.db.execute("SELECT hash FROM piece WHERE kind=? AND key=?", (kind, key)).fetchone()
@@ -87,8 +134,13 @@ class Tx:
 
     def put(self, kind, key, value, by):
         """Read-on-write: equal bytes do nothing (False); different bytes replace the value and move its seq to this one's (True)."""
-        data = canon(value)
+        return self.put_bytes(kind, key, canon(value), by)
+
+    def put_bytes(self, kind, key, data, by):
+        """put() of raw bytes (FEAT.517: a tile of a binary file, a span of a text file): no canon(), the same hash, seq and journal."""
+        data = bytes(data)
         new = digest(data)
+        self._guard(kind, key, new, by)
         old = self._hash(kind, key)
         if old == new:
             self.puts["same"] += 1
@@ -100,6 +152,7 @@ class Tx:
 
     def remove(self, kind, key, by):
         """A piece gone: its row stays with no hash, so changed() shows the removal. False where there was none."""
+        self._guard(kind, key, None, by)
         old = self._hash(kind, key)
         if old is None:
             return False
@@ -111,6 +164,15 @@ class Tx:
     def get(self, kind, key):
         row = self.db.execute("SELECT value FROM piece WHERE kind=? AND key=?", (kind, key)).fetchone()
         return load(row[0]) if row is not None and row[0] is not None else None
+
+    def get_bytes(self, kind, key):
+        """The stored bytes of a piece (put_bytes' or canon()'s), None for none or a removed one."""
+        row = self.db.execute("SELECT value FROM piece WHERE kind=? AND key=?", (kind, key)).fetchone()
+        return bytes(row[0]) if row is not None and row[0] is not None else None
+
+    def all_bytes(self, kind):
+        """{key: bytes} of every live piece of a kind."""
+        return {k: bytes(v) for k, v in self.db.execute("SELECT key, value FROM piece WHERE kind=? AND hash IS NOT NULL", (kind,))}
 
     def keys(self, kind):
         return [r[0] for r in self.db.execute("SELECT key FROM piece WHERE kind=? AND hash IS NOT NULL ORDER BY key", (kind,))]

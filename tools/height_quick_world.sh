@@ -31,7 +31,7 @@ for argument in "$@"; do
   esac
 done
 map="$MUME_MAP"
-[[ -f "$map" ]] || { echo "height_quick_world.sh: no map at $map (map.conf)" >&2; exit 1; }
+[[ -f "$map/map.txt" ]] || { echo "height_quick_world.sh: no map at $map (map.conf)" >&2; exit 1; }
 [[ -f data/world/height_fine.bin ]] || { echo "height_quick_world.sh: data/world/height_fine.bin is missing (tools/store.sh pull)" >&2; exit 1; }
 stamp="$(python3 bake/manifest.py stamp --map "$map" data/world/heights.json | cut -c1-16)"
 [[ -n "$stamp" ]] || { echo "height_quick_world.sh: no stamp (bake/manifest.py stamp failed)" >&2; exit 1; }

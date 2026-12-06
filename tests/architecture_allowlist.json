@@ -22,6 +22,7 @@
 			"res://src/runtime/rooms/room_sides.gd": 2
 		},
 		"static_var": {
+			"res://src/shared/map/land_ask.gd": 3,
 			"res://src/shared/map/place_people.gd": 5,
 			"res://src/runtime/rooms/land_holes.gd": 1,
 			"res://src/shared/core/prof.gd": 3,
@@ -36,6 +37,7 @@
 			"res://src/runtime/rooms/frame_land_file.gd": 3,
 			"res://src/shared/core/workers.gd": 2,
 			"res://src/shared/core/json_file.gd": 2,
+			"res://src/shared/map/world_pack.gd": 2,
 			"res://src/runtime/core/script_keeper.gd": 1,
 			"res://src/shared/map/layout_pipeline.gd": 2,
 			"res://src/shared/map/room_sky.gd": 1,
@@ -121,6 +123,7 @@
 		"placements_meta": {},
 		"material_new": {
 			"res://tools/gpu_sync_probe.gd": 1,
+			"res://src/runtime/world/fx_show.gd": 1,
 			"res://tools/land_compile_probe.gd": 1,
 			"res://src/runtime/world/land_bake.gd": 3,
 			"res://src/runtime/world/water_reaches.gd": 1,
@@ -608,6 +611,7 @@
 			"res://src/shared/map/room_props.gd": "Not a space: a prop's record and the `side` of the room it stands by."
 		},
 		"material_new": {
+			"res://src/runtime/world/fx_show.gd": "One ShaderMaterial per piece of a pooled spell effect (FEAT.520; the user, 2026-12-05: 'Allow, with reason'): its colour, strength and shape uniforms change every frame, which MaterialLibrary forbids, and per-instance uniforms were ruled out for Compatibility. Made once per show of FxPlayer's pool, never per hit: at most 12 shows (the Forward+ budget) of five pieces each, as CastRing and FireView make theirs.",
 			"res://tools/land_compile_probe.gd": "The land shader's variants compiled one at a time from hand-built code (a variant's define, a bisect's switches, a trivial control) to time the driver's compile (FIX.572): no library material carries such code.",
 			"res://src/runtime/world/land_bake.gd": "The land bake's three pass materials (the laptop's frame cost, 2026-10-23): each a copy of ring 0's, refreshed from it before every chunk with its own bake_pass, which MaterialLibrary.shaded() forbids; and the two variants' own materials, for the start's warm-up (warm_materials()) and for their hidden pieces while they compile (warm_step()).",
 			"res://src/runtime/world/water_reaches.gd": "The reaches' water sheet (bake/water_bake.py, 2026-10-18): one material, bound to the world surface (box, heights, origin) per window as the land's rings are, which MaterialLibrary.shaded() forbids.",
@@ -620,6 +624,7 @@
 		},
 		"static_var": {
 			"res://src/runtime/rooms/land_holes.gd": "The marks' version (ADR 0247, FIX.879): a counter bumped on the main thread whenever a room view's way-down mark is set or dropped (mark(), forget()), so the land (WorldTerrain, the one owner of its cuts) gathers the window's marks again only then; the marks themselves live on the views (meta), the counter only says they changed. Main thread only, never reset.",
+			"res://src/shared/map/land_ask.gd": "The edge bake's land questions (FEAT edges without land): set by bake/steps/bake_edges.gd alone (asking(), stop()) before it builds the edge table, so the side rules deep in MapPresentation and SideWater record which land facts they read instead of reading the land; the game never sets it and its calls fall through to the land. One process, one thread (the edge step), reset by stop(). Goes with the edge step's Python rewrite.",
 			"res://src/shared/map/place_people.gd": "The people step's record (data/world/people.json or --people, facts.json place.people) read once a process, and its index by map id of one catalogue, built once per catalogue: PlacePeople is asked by MapOverlay.resolve() on any thread with no context to carry it; written behind the file's own Mutex (_lock), then only read; a test's own record (use_record()) until reset().",
 			"res://src/shared/map/way_records.gd": "The rules' mode (FIX.795): set once a process by a bake step before it lays the map out (BakeLoad.load(), bake_ways.gd; the layout places the ways while the catalogue is made, so no catalogue exists to carry it yet), read after; the game never sets it and reads the way records.",
 			"res://src/shared/rooms/kit_face.gd": "The lock round the one memo of side_record() (FIX.793 r8a): an edge made live (no baked facts) is annotated once per edge object and its facts kept on that object (EdgeWay.kit_facts); room builds on worker threads may ask for one edge at once, so the read and the write of the memo go behind this Mutex. Holds no state of its own.",
@@ -633,6 +638,7 @@
 			"res://src/runtime/render/full_textures.gd": "The one installed loader and the lock that makes ModelTextures.resolve() install it once from any loader thread (FEAT.148, Graphics > Full-quality textures); a ResourceFormatLoader is registered with the engine and has no owner node.",
 			"res://src/shared/core/workers.gd": "The keys whose first run has started (ARCH.23, 2026-10-29; it was JobQueue's _first_runs): the engine's evaluator cache is the process's (godot#124010), so one table for every queue; main thread only, one entry per key, never cleared. And the task ids waited through Workers (FIX.423): a first run waited by another queue frees its id, which the owning queue must not ask the pool about again; dropped by forget() when the job leaves its queue.",
 			"res://src/runtime/core/gpu_readback.gd": "The count of GPU read backs (FEAT.154, 2026-10-29) and its lock: written from the main thread and BarrierPreload's worker, never reset (read as a difference); a RefCounted tally in Engine's meta crashed Godot on exit.",
+			"res://src/shared/map/world_pack.gd": "The world pack's binary twins read, kept by path and modified time (WorldPack.cached(), FEAT.519): the bake's world.json, heights.json and the rest read once for every loader; behind its own lock (_lock), any thread; the kept values are read only; reset by WorldPack.forget().",
 			"res://src/shared/core/json_file.gd": "The parsed JSON files kept by path and modified time (JsonFile.cached(), R1 of docs/tasks/optimize/PLAN.md, 2026-10-22): the bake's heights.json read once for HeightStory and WorldSurface on the loader thread; behind its own lock (_kept_lock), any thread; the kept values are read only; reset by JsonFile.forget().",
 			"res://src/runtime/session/spider_comfort.gd": "Settings > Comfort > Spiders as ladybirds (FEAT.10, 2026-10-17): one bool for the whole process, set only on the main thread by ProfilesController.switch_spiders(), read where webs, cocoons and figures are built (RoomObjectView, TerrainDressing, RoomDoors' shared veil, RoomOccupantsBodies), which carry no context to hand it in.",
 			"res://src/runtime/core/script_keeper.gd": "The scripts held only from a test's _finalize() to the engine's exit (FIX.165, 2026-10-15): written once on the main thread as the process ends, never read; the engine's exit clears it last.",
