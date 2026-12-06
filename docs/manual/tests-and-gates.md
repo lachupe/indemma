@@ -11,7 +11,7 @@ Policy: [AGENTS.md, Verify](../../AGENTS.md#verify). Machine limits (slots, jobs
 
 **For**: all a session runs before a hand-over: JSON parses, every script compiles, the Python modules the change
 needs (those whose imports, runs or written paths reach a changed file: `tools/pick_tests.py --python-modules --explain
---files=...` says why; run by `tools/py_tests.sh`, a process per module), the tests the branch changed or you name, the always pair (architecture, overlay sources), no untracked `.uid`.
+--files=...` says why; run by `tools/py_tests.sh`, a process per module; a module of the preflight tier that already passed on this same clean tree is not run again), the tests the branch changed or you name, the always pair (architecture, overlay sources), no untracked `.uid`.
 
 ```
 tools/quick_gate.sh                          # what the branch changed against origin/main

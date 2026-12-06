@@ -25,7 +25,7 @@ source tools/machine.sh   # NICE, SCRATCH (TMPDIR), PYTHON_JOBS
 (( $# >= 1 )) || { echo "usage: tools/py_tests.sh OUT MODULE..." >&2; exit 5; }
 out="$1"; shift
 mkdir -p "$out" || exit 5
-rm -f "$out/times.txt" "$out/failed.txt" "$out/killed.txt" "$out"/test_*.py.log "$out/python.log"
+rm -f "$out/times.txt" "$out/failed.txt" "$out/killed.txt" "$out/reused.txt" "$out"/test_*.py.log "$out/python.log"
 modules=()
 for argument in "$@"; do
   module="${argument#tests/}"; module="${module#tests.}"; [[ "$module" == *.py ]] || module="$module.py"
@@ -36,34 +36,55 @@ done
 started=$(date +%s)
 limit="${PY_TEST_TIMEOUT:-300}"
 [[ "$limit" =~ ^[1-9][0-9]*$ ]] || { echo "py_tests.sh: PY_TEST_TIMEOUT must be a positive number of seconds" >&2; exit 5; }
-durations="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null || echo "$out")/python-durations"
-printf '%s\n' "${modules[@]}" | awk '!seen[$0]++' | while read -r module; do
-  seconds="$(awk -v m="$module" '$2 == m { print $1 }' "$durations" 2>/dev/null | tail -n 1)"
-  echo "${seconds:-100000} $module"
-done | sort -k1,1nr | awk '{ print $2 }' \
-  | NICE="$NICE" LIMIT="$limit" xargs -P "$PYTHON_JOBS" -I{} sh -c '
-      a=$(date +%s)
-      nice -n "$NICE" timeout -k 10 "$LIMIT" python3 -m unittest discover -s tests -p "$1" > "$2/$1.log" 2>&1; c=$?
-      [ "$c" = 124 ] && echo "py_tests.sh: $1 timed out after $LIMIT s" >> "$2/$1.log"
-      echo "$(( $(date +%s) - a )) $1" >> "$2/times.txt"
-      case "$c" in 124|129|130|137|143) echo "$1 $c" >> "$2/killed.txt" ;; esac   # stopped from outside (quick_gate: KILLED)
-      [ "$c" = 0 ] || echo "$1" >> "$2/failed.txt"' _ {} "$out"
+common="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null || echo "$out")"
+durations="$common/python-durations"
+passes="$common/python-passes"
+tree_key() { [[ -z "$(git status --porcelain --untracked-files=no 2>/dev/null)" ]] && git rev-parse -q --verify 'HEAD^{tree}' 2>/dev/null; }
+tree="$(tree_key)"
+reused=()
+if [[ -n "$tree" && -f "$passes/$tree" ]]; then
+  mapfile -t reusable < <(python3 tools/preflight.py modules 2>/dev/null | grep -xF -f <(git ls-files tests | sed 's|^tests/||') | grep -xF -f "$passes/$tree")
+  left=()
+  for module in "${modules[@]}"; do
+    if printf '%s\n' "${reusable[@]}" | grep -qxF "$module"; then reused+=("$module"); else left+=("$module"); fi
+  done
+  modules=("${left[@]}")
+  printf '%s\n' "${reused[@]}" | grep . > "$out/reused.txt"
+fi
+if (( ${#modules[@]} )); then
+  printf '%s\n' "${modules[@]}" | awk '!seen[$0]++' | while read -r module; do
+    seconds="$(awk -v m="$module" '$2 == m { print $1 }' "$durations" 2>/dev/null | tail -n 1)"
+    echo "${seconds:-100000} $module"
+  done | sort -k1,1nr | awk '{ print $2 }' \
+    | NICE="$NICE" LIMIT="$limit" xargs -P "$PYTHON_JOBS" -I{} sh -c '
+        a=$(date +%s)
+        nice -n "$NICE" timeout -k 10 "$LIMIT" python3 -m unittest discover -s tests -p "$1" > "$2/$1.log" 2>&1; c=$?
+        [ "$c" = 124 ] && echo "py_tests.sh: $1 timed out after $LIMIT s" >> "$2/$1.log"
+        echo "$(( $(date +%s) - a )) $1" >> "$2/times.txt"
+        case "$c" in 124|129|130|137|143) echo "$1 $c" >> "$2/killed.txt" ;; esac
+        [ "$c" = 0 ] || echo "$1" >> "$2/failed.txt"' _ {} "$out"
+fi
 code=0
 [[ -s "$out/failed.txt" ]] && code=1
-# A module that never wrote its time did not run to the end (xargs itself failed): not a pass.
 for module in "${modules[@]}"; do
   awk -v m="$module" '$2 == m { found = 1 } END { exit !found }' "$out/times.txt" 2>/dev/null \
     || { code=1; grep -qxF "$module" "$out/failed.txt" 2>/dev/null || echo "$module" >> "$out/failed.txt"; }
 done
+if [[ -n "$tree" && "$(tree_key)" == "$tree" ]] && (( ${#modules[@]} )); then
+  mkdir -p "$passes"
+  printf '%s\n' "${modules[@]}" | grep -vxF -f <(cat "$out/failed.txt" 2>/dev/null; echo /) >> "$passes/$tree"
+  ls -t "$passes" | tail -n +41 | sed "s|^|$passes/|" | xargs -r rm -f
+fi
 for log in "$out"/test_*.py.log; do [[ -f "$log" ]] && { echo "=== ${log##*/}"; cat "$log"; }; done > "$out/python.log"
 [[ -s "$out/failed.txt" ]] && { echo "=== FAILED modules:"; cat "$out/failed.txt"; } >> "$out/python.log"
 if [[ -s "$out/times.txt" ]]; then
-  # Merge, newest wins; written beside and moved, so a gate in another worktree never reads half a file.
   merged="$durations.$$"
   { cat "$out/times.txt"; cat "$durations" 2>/dev/null || true; } \
     | awk '$2 ~ /^test_.*\.py$/ && !seen[$2]++ { print }' \
     | while read -r seconds module; do [[ ! -f "tests/$module" ]] || echo "$seconds $module"; done > "$merged" \
     && mv -f "$merged" "$durations" 2>/dev/null || rm -f "$merged"
 fi
-echo "py_tests.sh: ${#modules[@]} modules, $(cat "$out/failed.txt" 2>/dev/null | wc -l) failed, $(( $(date +%s) - started )) s (PYTHON_JOBS=$PYTHON_JOBS)"
+again=""
+(( ${#reused[@]} )) && again="; ${#reused[@]} not run again, passed on this tree (tools/preflight.py modules)"
+echo "py_tests.sh: ${#modules[@]} modules, $(cat "$out/failed.txt" 2>/dev/null | wc -l) failed, $(( $(date +%s) - started )) s (PYTHON_JOBS=$PYTHON_JOBS)$again"
 exit "$code"
