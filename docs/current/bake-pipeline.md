@@ -190,6 +190,8 @@ which check reads it.
 surface's inputs, the `write` one the written folder (`world/`). The points inside a stage (`fine_field.stamped`, `planes.*`) keep
 the height field only (`snapshots.probe()`). Nothing goes into the repo.
 
+A join case: `MUME_BAKE_JOIN_CASE=<new folder>` on a bake makes the planes stage copy its held world folder there right before the join and write `join_args.pkl` beside it (`planes_faces_stage.write_join_case()`; the join's arguments, `join_args()`); a run knob, no key moves, the bake goes on unchanged. The case is the input of a join run outside a bake.
+
 | Command | What |
 |---|---|
 | `world_bake.py FLAGS --snapshots --out DIR` | A bake that keeps its snapshots (the same bytes as without) |

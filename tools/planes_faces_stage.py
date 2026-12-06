@@ -241,6 +241,46 @@ def write_sea_mask(world, cspec):
     return sm["sea_texels"]
 
 
+JOIN_ARGS_FILE = "join_args.pkl"
+JOIN_RUN_ARGS = ("store", "store_base")
+
+
+def join_args(waded, descs, rooms_seen, reaches_before, door_list, inputs, falls, map_path, held_faces, keep=None):
+    """What the stage gives planes_join.join_tiles() beside the modules and the held folder, by parameter name: the one definition, for
+    the call and for a join case (write_join_case()). JOIN_RUN_ARGS are this run's store, no part of a case."""
+    return {"waded": waded, "descs": descs, "rooms_seen": rooms_seen, "reaches_before": reaches_before, "door_list": door_list,
+            "inputs": inputs, "falls": falls, "map_path": map_path, "held_faces": held_faces,
+            "store": (keep or {}).get("store"), "store_base": (keep or {}).get("base")}
+
+
+def join_case_folder():
+    """The folder MUME_BAKE_JOIN_CASE names for this run's join case (None: no case asked). A folder that holds anything is refused,
+    here at the stage's start: a case is one run's files, never a mix of two."""
+    case = env("MUME_BAKE_JOIN_CASE")
+    if not case:
+        return None
+    if os.path.isdir(case) and os.listdir(case):
+        raise ValueError("MUME_BAKE_JOIN_CASE: %s holds files already; name a new or an empty folder" % case)
+    return case
+
+
+def write_join_case(case, folder, args):
+    """A join case in the folder `case` (the input of a join run outside a bake): the held world folder `folder` as the join is about to
+    find it, every file copied, and JOIN_ARGS_FILE, `args` (join_args()) without JOIN_RUN_ARGS. The held files are written to the disk
+    first (folder.flush()); the join then goes on in the same folder. Returns the names of the files written."""
+    import shutil
+    folder.flush()
+    os.makedirs(case, exist_ok=True)
+    names = sorted(name for name in os.listdir(folder.folder) if os.path.isfile(folder.path(name)))
+    if JOIN_ARGS_FILE in names:
+        raise ValueError("%s holds a %s of its own" % (folder.folder, JOIN_ARGS_FILE))
+    for name in names:
+        shutil.copyfile(folder.path(name), os.path.join(case, name))
+    with open(os.path.join(case, JOIN_ARGS_FILE), "wb") as handle:
+        pickle.dump({name: value for name, value in args.items() if name not in JOIN_RUN_ARGS}, handle)
+    return names + [JOIN_ARGS_FILE]
+
+
 def run(world, inputs_path, map_path, block=MISTY_BLOCK, size=35, say=print, readings=None, statements=None, keep=None, footprints=None):
     """The stage (run_in() below) with its scratch folder, in store_paths.scratch(), removed when it ends."""
     import shutil
@@ -263,6 +303,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     the hand's height statements (the bake's --statements FILE; None: the shipped layer, bake.hand_layers.path_of("heights"))."""
     from bake import hand_layers
     statements = statements or hand_layers.path_of("heights")
+    join_case = join_case_folder()
     os.environ["PYTHONHASHSEED"] = "0"
     from bake.common import CpuLaps
     parts, lapped = {}, [time.time()]           # the stage's own clock, by part (planes_faces.json `timing`, logged at the end)
@@ -635,8 +676,11 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     door_list = doors_of(inputs.get("entrances"), {s["id"]: s["rect"] for s in inputs["specs"]})
     from bake import gem_fronts
     gem_fronts.mark_doors(door_list, gem_fronts.hand_fronts(map_path))      # a gem's ways in: their thresholds stop at the side line
-    report["joined"] = planes_join.join_tiles(pf, sb, folder, pc.waded, descs, rooms_seen, reaches_before, door_list, inputs, falls=getattr(sb.ctx.fork_context(), "falls", None) or [], map_path=map_path,
-                                             held_faces=held_faces, store=(keep or {}).get("store"), store_base=(keep or {}).get("base"))
+    joining = join_args(pc.waded, descs, rooms_seen, reaches_before, door_list, inputs, getattr(sb.ctx.fork_context(), "falls", None) or [], map_path,
+                        held_faces, keep)
+    if join_case:
+        say("planes and faces: join case: %d files in %s" % (len(write_join_case(join_case, folder, joining)), join_case))
+    report["joined"] = planes_join.join_tiles(pf, sb, folder, **joining)
     report["mouth_land"] = report["joined"].pop("mouth_land", None)
     say("planes and faces: doors: %(doors)d portal doors, %(held)d thresholds held at their floors (%(points_moved)d points, the most "
         "%(most).2f)" % report["joined"]["doors"])
