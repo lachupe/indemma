@@ -43,17 +43,30 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: i
 	return face
 
 static func model_taken_off(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
-	var buildings: MapBuildings = MapBuildings.of(catalogue, overlay)
-	if buildings == null:
+	var layout: MapLayout = catalogue.layout
+	if layout == null or overlay == null:
 		return false
-	buildings.lock.lock()
+	var now: PackedInt64Array = RoomDataCache.stamp_of(layout, catalogue, overlay)
+	layout.taken_off_lock.lock()
+	if layout.taken_off_stamp != now:
+		layout.taken_off.clear()
+		layout.taken_off_stamp = now
+	var known: bool = layout.taken_off.has(id)
+	var answer: bool = layout.taken_off.get(id, false)
+	layout.taken_off_lock.unlock()
+	if known:
+		return answer
+	var buildings := MapBuildings.new()
+	buildings.catalogue = catalogue
+	buildings.overlay = overlay
 	var house: Dictionary = DoorLook.room_house(catalogue, overlay, id, buildings)
-	buildings.lock.unlock()
-	if str(house.get("model", "")).is_empty():
-		return false
 	var rooms: Array[String] = []
 	rooms.assign(house.get("rooms", []))
-	return not MapBuildings.keeps_inside(catalogue, overlay, rooms)
+	answer = not str(house.get("model", "")).is_empty() and not MapBuildings.keeps_inside(catalogue, overlay, rooms)
+	layout.taken_off_lock.lock()
+	layout.taken_off[id] = answer
+	layout.taken_off_lock.unlock()
+	return answer
 
 static func model_face(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Dictionary:
 	var patch: Dictionary = overlay.resolve(catalogue, id)

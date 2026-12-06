@@ -143,7 +143,9 @@ var ground: GroundHeight
 ## The owner of this layout's edge records (EdgeWays, FEAT.142, a higher layer's: kept untyped here, as LayoutResult.ground);
 ## made on the first ask (EdgeWays.of()). A new layout starts without one, so a relayout's records are its own.
 var edge_ways: RefCounted = null
-var buildings: RefCounted = null
+var taken_off: Dictionary[String, bool] = {}
+var taken_off_stamp: PackedInt64Array = PackedInt64Array()
+var taken_off_lock := Mutex.new()
 ## Bumped whenever the land the rooms stand on is handed over again (set_land(), set_decks()): what is memoised from it
 ## (RoomDataCache, the water's way) starts over.
 var surface_version: int = 0
