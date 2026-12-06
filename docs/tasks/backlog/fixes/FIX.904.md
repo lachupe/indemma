@@ -54,3 +54,11 @@ Rooms from this record's own evidence, for tools/verify_tickets.py capture.
 
 Capture rooms: 11595 7349 (Tharbad's north side and the other's south side: the opening in the abutment)
 Capture set-up: #hour 12.5
+
+## 2026-12-07: the tests no longer judge the abutment opening as a land door
+
+entrances_smoke counted 7349 S (drawn `abutment_opening`, unlaid "under a bridge") as a door under the land (front's ground 23.94 over
+its base 16.15), on main since v0.0.1; it stopped package nb1206z after its bake. The user: "Fix test like rules_build". One rule,
+CaveMouth.at_water() (a mouth whose sill is the water: the bake's `bank` mouth, the BANK and ABUTMENT looks), read by rules_build_smoke
+(its on-water check) and entrances_smoke (its buried check). The one look at 7349 S stays open here: nothing judges that opening now.
+
