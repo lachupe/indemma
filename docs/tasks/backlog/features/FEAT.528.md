@@ -82,3 +82,20 @@ Implemented: nothing
 Validation: none
 Next action: build it on branch feat/sound-engine-528
 Blockers / unverified: none
+
+Slice 1 (Cities, 2026-12-06, feat/sound-engine-528): the engine and the controls, nothing that plays yet.
+- src/runtime/audio/: SoundSettings (eight values in renderer.cfg [indemma], one `changed` signal, written only when the
+  host persists, sliders stored on drag end), SoundMix.levels() (the one owner of fact sound.mix: perceptual curve, mute
+  on Master, music and ambience off on their buses, silent for a non-persisting host or INDEMMA_SOUND=0), SoundEngine
+  (buses Master > Music, Ambience, World, Notify found-or-added, a hard limiter on Master, its own AudioListener3D: the
+  eyes in first person, the figure's head with the rig's yaw otherwise, the ghost while peeking), in Contexts.UiContext.sound,
+  added first after NotableMobs in ExplorerRoot.
+- The strip: SoundStrip in the row over the minimap, left of the menu glyphs (mute, music, ambience, volume with a slider
+  and the wheel), new glyphs in EdgeMenu.GlyphButton; the compass moves left of it. Settings > Sound: SoundPage (a page,
+  rows by SettingsWindow.row()); HSlider styled in UiTheme.
+- Ratchets audio_player and audio_server (owner sound_engine.gd, counted in src/ and tools/); facts row sound.mix with its
+  drawn check; tools/live_play_driver.gd runs silent.
+- Validation: quick_gate PASSED in 164 s (6 tests, 157 Python modules); tests/sound_mix_smoke.gd 27+ checks;
+  settings_window, explorer_root, hud_targets, architecture, scripts_compile smokes pass. tooltips_smoke is red on main
+  before this branch (87 > 85, measured on its base), handed to Release train.
+- Not heard yet: nothing plays until FEAT.529 (the music); the user's first listen is 528 + 529 together (review S6).
