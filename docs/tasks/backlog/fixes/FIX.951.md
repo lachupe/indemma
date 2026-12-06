@@ -83,3 +83,9 @@ buildings_smoke taken_off_checks, test_side_holds, test_leaf_seat TakenOffModel.
 ~200 kit ways under building models: kept, the model frames the door outside. After the bake look at 118096:eyes:0,
 118095:eyes:0, 101674:eyes:0, 9211:eyes:0, 2431:eyes:0, 1020:eyes:0, 2227:eyes:0 and run tools/model_door_check.gd.
 Open: inside a hollow tree (9211) or a fallen trunk (97154) the walls are the room's built_of() kit, no longer B5's timber.
+
+### Decisions on slice B2 (2026-12-06, the Sound/Cities session, Fable leading design while the user is away)
+- Den and eased-way rules give way inside a taken-off model: the room needs its walls there.
+- Inside walls of a taken-off natural model (a hollow tree 9211, a fallen trunk 97154) are the room's own kit by
+  KitFace.room_kit() (the one chooser, reading the room's materials); no special timber rule. Look at 9211 and 97154 after the bake.
+- The 31 open model-room sides on another floor are FIX.957.
