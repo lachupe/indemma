@@ -1,4 +1,4 @@
-"""Block B2: the cave owner census (tools/cave_owner_census.py) on made-up rooms modelled on the proof rooms: who draws a cave room and
+"""Block B2: the cave owner census (bake/tools/cave_owner_census.py) on made-up rooms modelled on the proof rooms: who draws a cave room and
 where a ruined kit's gaps look into the void. Rules of the classifier, not the map's numbers.
 
     python3 -m unittest tests.test_cave_owner_census
@@ -9,8 +9,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-sys.path.insert(0, os.path.join(ROOT, "tools"))
-import cave_owner_census as C  # noqa: E402
+from bake.tools import cave_owner_census as C  # noqa: E402
 from bake.cave_shell import rooms as R  # noqa: E402
 
 RUINED = frozenset(("dwarven_ruined", "mannish_ruined"))

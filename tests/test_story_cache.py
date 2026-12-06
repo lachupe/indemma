@@ -96,7 +96,7 @@ class Record(Fixture):
         self.assertEqual(len(self.record().files), 2)
 
     def test_the_key_machinery_is_not_code(self):
-        files = story_cache.code_of([os.path.join(ROOT, "bake", "manifest.py"), os.path.join(ROOT, "bake", "verify.py")])
+        files = story_cache.code_of([os.path.join(ROOT, "bake", "manifest.py"), os.path.join(ROOT, "bake", "needs.py")])
         names = {story_cache._rel(p) for p in files}
         self.assertFalse(names & set(story_cache.KEY_MACHINERY))
         self.assertIn("bake/story_cache.py", names)

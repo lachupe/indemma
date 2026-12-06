@@ -1,11 +1,11 @@
-"""tools/separator_audit.py: the natural separators the rooms name reach the land (a ratchet: tests/separator_ratchet.json may only improve)."""
+"""bake/tools/separator_audit.py: the natural separators the rooms name reach the land (a ratchet: tests/separator_ratchet.json may only improve)."""
 # reads: world
 import sys
 import json
 import os
 import unittest
 
-from tools import separator_audit as sa
+from bake.tools import separator_audit as sa
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 

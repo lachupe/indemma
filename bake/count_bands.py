@@ -1,7 +1,7 @@
 """Counting checks in two bands, rule checks hard (FEAT.358; the user, 2026-11-25: "counting verify checks get a warn band + fail
 band (faces, pit counts, found flags, registry kinds); hand statements, map match, keys/staleness stay hard").
 
-One table, data/count_bands.json, read by the release verify (bake/verify.py), the package's found step (tools/land_package.sh, through
+One table, data/count_bands.json, read by the release verify (bake/tools/verify.py), the package's found step (tools/land_package.sh, through
 this module's command line, run as `python3 -m bake.count_bands` from the project), the props bake (tools/props_bake.py) and its registry test:
 - `rule`: the checks where each listed item is a defect by itself, so any map must satisfy them (an unsaid pit, a hand statement not
   held, a file that does not match its record, a door off its floor): they fail on the first item. {name: why}.
@@ -10,7 +10,7 @@ this module's command line, run as `python3 -m bake.count_bands` from the projec
   side is held against `warn` (up to it: ok, quiet) and `fail` (up to it: a "warn:" line that does not fail; past it: FAIL; null:
   never fails, report only). A slack is a number of items or "N%" of `base`. `basis` says what `base` is: "landed" (the value of the
   last landed bake) or "limit" (a stated limit).
-A changed row is judged on today's shipped world before a package's bake (bake/band_dry_run.py: a base set past today's count warns,
+A changed row is judged on today's shipped world before a package's bake (bake/tools/band_dry_run.py: a base set past today's count warns,
 unless the row says `lowers`: why the package's code moves the count).
 Every verify check is declared in one of the two (tests/test_count_bands.py), so a new check has to choose. A band widens, and a
 base on the wrong side moves, only by the user's word (AGENTS.md: a ratchet or limit never rises to land a package).

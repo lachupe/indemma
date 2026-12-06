@@ -71,7 +71,7 @@ def contract(census, world):
         water = "water" in p
         if not water and not is_deck(p) and not p.get("afloat"):
             # (a room of water's plate is its water's level, the land under it the bed: not a plate of the land; a dock's is its deck over
-            # the water, the land under it the shore: world_bake.verify_fine() skips both alike)
+            # the water, the land under it the shore: verify.verify_fine() skips both alike)
             plates += 1
             v = shape_checks.sample(fine, box, p["c"][0], p["c"][1])
             if abs(v - p["f"]) > 0.05:

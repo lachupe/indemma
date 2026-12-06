@@ -62,7 +62,7 @@ class NoLand(unittest.TestCase):
 
     def test_every_file_it_opens_is_in_its_key(self):
         key = set(manifest.godot_sums(manifest.GODOT_CODE["edges"]))
-        inputs = transform_edges.ingested_files() | GIVEN | map_files()
+        inputs = manifest.ingested_files() | GIVEN | map_files()
         missing = sorted(rel for rel in self.opened if not rel.startswith(ENGINE_CACHE) and rel not in key and rel not in inputs)
         self.assertEqual(missing, [], "the edge producer read files no key of the Godot steps holds")
 

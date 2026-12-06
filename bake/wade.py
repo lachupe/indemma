@@ -11,7 +11,7 @@ Two writes, one rule (a walked spot is never deeper than wading depth under the 
   river's point inside a narrow room stood deeper too). Round the middle of every room the client stands on its bed (walked()), out to where
   its figure arrives (walker.player_spot(): PLAYER_INSET from the middle, at the room's scale) and WALK_MARGIN more, every wet point's bed
   is at most `depth` under the drawn sheet (water_verdict.sheet_grid(): a ramp's sheet under the level is what is drawn). Only raises.
-tools/walk_depth.py measures it on the shipped world; tests/test_walk_depth_ratchet.py holds the count."""
+bake/tools/walk_depth.py measures it on the shipped world; tests/test_walk_depth_ratchet.py holds the count."""
 import numpy as np
 
 from bake.common import f16_up

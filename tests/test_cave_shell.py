@@ -452,7 +452,7 @@ class Rules(unittest.TestCase):
     def test_no_wall_stands_across_a_way_leaving_the_shell(self):
         # MAPEDIT.1218 (the Hewn Halls 109770): the shell's wall stood along a built room's side across the way into it, its foot leaning
         # into the cave; a way out's flat end leaned over the way's last stretch. Any finish, anywhere on the noise.
-        from tools import cave_shell_census as C
+        from bake.tools import cave_shell_census as C
         for owner in ("natural", "rough", "finished"):
             for x, y in ((10, 10), (23, 7), (41, 30)):
                 cave, hall = room(1, x, y, owner=owner), room(2, x + 1, y, name="Hewn Halls", owner="built")
@@ -479,7 +479,7 @@ class Rules(unittest.TestCase):
         # MAPEDIT.1218 (the Hewn Halls 109770): the built room draws no side where a way from the shell crosses into it, and the shell's
         # rock beside the way's hollow had no face there: from the room, low or from above, black holes into the void either side of the
         # way, where the cut wall's ends met the side. A hidden way's side is all rock until its patch is shown. Any finish, anywhere.
-        from tools import cave_shell_census as C
+        from bake.tools import cave_shell_census as C
         for owner in ("natural", "rough", "finished"):
             for x, y in ((10, 10), (23, 7), (41, 30)):
                 for word in ("open", "secret"):
@@ -493,7 +493,7 @@ class Rules(unittest.TestCase):
                     self.assertEqual(C.cut_end_gaps(p, 0, view), {}, "%s at %s, %s way: the void shows beside it" % (owner, (x, y), word))
 
     def test_the_shell_closes_a_side_into_a_built_room_up_to_its_ceiling_whatever_its_kit(self):
-        from tools import cave_shell_census as C
+        from bake.tools import cave_shell_census as C
         for owner in ("natural", "rough"):
             for x, y, lift in ((10, 10, 0.0), (23, 7, 2.0)):
                 cave = room(1, x, y, owner=owner)
@@ -530,7 +530,7 @@ class Rules(unittest.TestCase):
         self.assertEqual([R.end_of(p, "1", o) for o in ("2", "3", "99")], [R.ROOM_END, R.OPEN_END, R.OUT_END])
 
     def test_the_rock_ends_on_its_own_edge_toward_a_room_under_the_sky_with_the_way_a_mouth(self):
-        from tools import cave_shell_census as C
+        from bake.tools import cave_shell_census as C
         from bake.cave_shell import field as fields
         for owner in ("natural", "rough", "finished"):
             for x, y, lift in ((10, 10, 0.0), (23, 7, 0.0), (41, 30, -0.8)):
@@ -620,7 +620,7 @@ class Rules(unittest.TestCase):
         # stood off the tiles' round its cut (seams the void showed through) and its cap ran flat at full height to its far end, past where
         # the tiles' rock rolls down (saw-toothed flaps, a gap onto the ground outside). The patch is the tiles' field with the way cut: its
         # walls meet theirs, and at its far end its rock stands no higher than theirs. Any finish, anywhere, a way out or into a shell room.
-        from tools import cave_shell_census as C
+        from bake.tools import cave_shell_census as C
         for owner in ("natural", "rough", "finished"):
             for x, y in ((10, 10), (23, 7), (41, 30)):
                 for other in ("9", "4"):
@@ -661,9 +661,9 @@ class Rules(unittest.TestCase):
     def test_the_rocks_top_rolls_down_to_its_foot_at_its_edge(self):
         # FIX.655 (110035, the second round): the cap was kept cell by cell, so its outer edge stepped in saw-teeth a unit high against the
         # void, and the walls and their rim stood at full height wherever the rock's top had rolled down (by a way out, at a hidden way's far
-        # end), flying over it as flaps. The top is one surface: the census sees no step in it (tools/cave_shell_census.py rim_step), on the
+        # end), flying over it as flaps. The top is one surface: the census sees no step in it (bake/tools/cave_shell_census.py rim_step), on the
         # tiles nor on a hidden way's patch laid in as the game lays it, whatever the finish, a way out or a hidden way out.
-        from tools import cave_shell_census as C
+        from bake.tools import cave_shell_census as C
         for owner in ("natural", "rough", "finished"):
             for x, y in ((10, 10), (23, 7)):
                 rooms = [room(1, x, y, owner=owner), room(2, x, y + 1, owner=owner), room(3, x - 1, y, owner=owner)]
@@ -731,7 +731,7 @@ class Rules(unittest.TestCase):
     def test_the_shell_closes_behind_a_ruined_kit_and_nowhere_else(self):
         # Block B2 rule 2 (MAPEDIT.1264, 118914 Low Roofed Tunnel): behind a ruined kit's gaps the shell's rock faces the built room, so no sight
         # line out of the room looks into the void; a whole kit, a side with a way or a built room across gets no face.
-        from tools import cave_shell_census as C
+        from bake.tools import cave_shell_census as C
         for owner in ("natural", "rough"):
             for x, y in ((10, 10), (23, 7)):
                 cave = room(1, x, y, owner=owner)

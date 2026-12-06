@@ -1096,13 +1096,13 @@ class BakeConstantsOnce(unittest.TestCase):
                   (re.compile(r"^\s*(?:def _side_touch|def sides_touch|def rects_touch|def rects_overlap|class Upsampler|class FineLand\(\)|def _extreme)\b", re.M), "a copy of a grid helper"),
                   (re.compile(r'\["west"\] - 0\.5 \+ \([^\n]*\+ 0\.5\) /|\["north"\] \+ 0\.5 - \([^\n]*\+ 0\.5\) /'), "the inline box-to-point formula (grid.east_cells / north_cells)")]
         files = []
-        for folder in ("tools", "bake"):
+        for folder in ("tools", "bake", "bake/tools"):
             for name in sorted(os.listdir(os.path.join(ROOT, folder))):
                 if name.endswith(".py"):
                     files.append("%s/%s" % (folder, name))
         # tools/ files unrelated to the bake that name their own UNIT or SHEER (a reading regex, a study) are out of scope
         scope = [f for f in files if f.startswith("bake/") or os.path.basename(f) in (
-            "water_spikes.py", "massifs.py", "word_cliffs.py", "land_features.py", "room_planes.py",
+            "massifs.py", "word_cliffs.py", "land_features.py", "room_planes.py",
             "side_facts.py", "side_kinds.py")]
         found = []
         for rel in scope:
@@ -1122,10 +1122,10 @@ class BakeConstantsOnce(unittest.TestCase):
         import ast
         import re
         scope = []
-        for folder in ("tools", "bake"):
+        for folder in ("tools", "bake", "bake/tools"):
             for name in sorted(os.listdir(os.path.join(ROOT, folder))):
-                if name.endswith(".py") and (folder == "bake" or name in (
-                        "water_spikes.py", "massifs.py", "word_cliffs.py", "land_features.py",
+                if name.endswith(".py") and (folder != "tools" or name in (
+                        "massifs.py", "word_cliffs.py", "land_features.py",
                         "room_planes.py", "side_facts.py", "side_kinds.py")):
                     scope.append("%s/%s" % (folder, name))
         found = []

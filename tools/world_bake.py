@@ -89,7 +89,6 @@ from bake import course_joins, gem_fronts, gem_nodes, land_pieces, manifest, sto
 from bake.rect_points import rect_of  # noqa: E402
 from bake.spaces import (FOUND_PATH, land_cells, apply_positions, apply_rects, mmapper_cells, bake_paths, client_spaces, found_bake, placed_cell,  # noqa: E402,F401
                          spaces_of, drawn_floors, off_land, story_rows, vacated_cells, lay_vacated, land_spaces, way_in_of)
-from bake.verify import STATEMENT_SHORT, statement_faults, verify_fine  # noqa: E402,F401
 from bake import godot_variant, stage_clocks  # noqa: E402
 from bake.common import flow_order  # noqa: E402,F401
 from bake.ctx import configured_workers  # noqa: E402
@@ -216,25 +215,6 @@ def room_land(surface, box, texels, width):
     return texels_of, land_at
 
 
-def pieces_on_support(folder):
-    """The pack check of FIX.792 (step 5, release step 10 and the Python gate's tests/test_pieces_on_support.py): nothing in DIR/side_pieces.bin
-    hangs, every piece of the world's storey 0 stands on the support surface (bake/support.py: the drawn land) or on a piece of its side that does
-    (tools/pieces_hang.py, the one rule read from the files alone). A rule, zero failures, no band: on 2026-12-02 45,000 pieces hung while every
-    land.log said "T1 failures: 0". A folder with no side pieces (a lean land stage) is noted, not failed. Returns verify_fine()'s record."""
-    if not os.path.exists(os.path.join(folder, "side_pieces.bin")):
-        line = "      pieces on support: no side_pieces.bin here (a land stage without the side pass): not checked"
-        print(line)
-        return {"check": "support", "ok": True, "count": None, "line": line}
-    from tools import pieces_hang
-    counted, left, c, air = pieces_hang.hanging(folder)
-    worst = left[np.argsort(-air[left])][:6] if len(left) else []
-    line = "pieces on support: %d of %d side pieces (world, storey 0, no canopy) hang on %d sides%s" % (
-        len(left), counted, len(set(c["edge"][left].tolist())),
-        (", e.g. " + ", ".join("edge %d at (%.0f, %.0f) %.2f over" % (c["edge"][i], c["x"][i], c["y"][i], air[i]) for i in worst)) if len(left) else "")
-    print(("ok:   " if not len(left) else "FAIL: ") + line)
-    return {"check": "support", "ok": not len(left), "count": int(len(left)), "line": line}
-
-
 def main(argv=None):
     """The bake's command line. Its scratch (the story passes' shifts, the planes stage's surface inputs) lives under
     store_paths.scratch() and is removed when the bake ends, finished or not (B7b, 2026-10-21)."""
@@ -273,8 +253,6 @@ def argument_parser():
                         "plan read (bake/desolation.py load_states(); default: OUT, as the bake before left it). A release's stage 1 names stage 2's folder "
                         "(bake/release.sh): both stages then plan the same ridges, and stage 2 reads stage 1's surface back (--surface-resume)")
     parser.add_argument("--settle", default=None, metavar="FILE", help="what `bake/steps/bake_facts.gd` wrote: the layout's finds that settle_surface()'s rules need (rivers under bridges, decks, vessels, deathtraps, ...). With it the floors the fine grid stamps are settled by those rules (height-field step 2a)")
-    parser.add_argument("--verify", default=None, metavar="DIR", help="only check a bake's fine grid in DIR: the file's sha256 and round trip, height.bin derived from it, floors flat to 0, "
-                        "the ledges shipped against those planned (with --ledges FILE: against that file too), and no side piece hanging off the support (pieces_on_support())")
     parser.add_argument("--areas", default=None, help="the areas of the knowledge layer to apply, by name, with commas (default: every area of pandora_areas.json that is not a draft; 'none' for none). A draft area is applied only when named, and never into data/world")
     parser.add_argument("--pandora-areas", default=os.path.join(PROJECT, "data", "world", "pandora_areas.json"))
     parser.add_argument("--pandora-match", default=os.path.join(PROJECT, "data", "world", "pandora_match.json"))
@@ -326,14 +304,6 @@ def bake(argv, made):
     parser = argument_parser()
     args = parser.parse_args(argv)
     args.front_stairs = args.front_stairs or os.path.join(os.path.dirname(os.path.abspath(args.edges)), "front_stairs.json")
-    if args.verify:
-        from bake import verify
-        pieces = verify.Verdicts()
-        rows = verify_fine(args.verify, args.ledges, pieces=pieces)
-        pieces.run("support", lambda: rows.append(pieces_on_support(args.verify)), rows, verify.function_code(pieces_on_support, "tools.pieces_hang"))
-        pieces.done()
-        log("  verify: %d checks' verdicts reused (every file they read unchanged), %d ran: %s" % (len(pieces.reused), len(pieces.ran), pieces.ran))
-        return 0 if all(row["ok"] for row in rows) else 1
     if args.manifest_only:
         write_twins(args.out)
         return log("  manifest: written again, key %s (nothing baked)" % manifest.write(args.out, manifest_arguments(args), say=log)["key"][:12]) or 0
@@ -1371,7 +1341,7 @@ def write_stage(ctx):
                         "units": "world units above the sea", "min": round(fine_values[0], 3), "max": round(fine_values[1], 3),
                         "sha256": fine_sha, "bytes": fine_size},
         "doors": {"what": "the portals' doors (bake/doors.py doors_of()): each threshold lies at its room's floor (doors.hold()), which "
-                          "world_bake.py --verify reads back (doors.faults())", "list": door_list, "held": door_report},
+                          "bake/tools/verify.py reads back (doors.faults())", "list": door_list, "held": door_report},
         "surface": surface_entry,
         "ground": {"file": "ground.bin", "width": ground_mume.size[0], "height": ground_mume.size[1],
                    "row_order": "north to south", "texels_per_room": per_room, **land_codecs.ground_spec()},
@@ -1386,8 +1356,8 @@ def write_stage(ctx):
     }
     # The ledges the notch was cut for, shipped beside the grid (fix10 round 4): the client draws exactly these and plans none
     # (WorldSurface.ledges, GroundWays.between()); a bake without --ledges ships none, and the client then draws a ladder up those faces.
-    # `planned` (null without --ledges) and `left_to_ladders` say why `count` may be short of what the planner found: --verify holds
-    # count + left_to_ladders == planned and no planned ledges shipping none (bake/verify.py ledge_faults()).
+    # `planned` (null without --ledges) and `left_to_ladders` say why `count` may be short of what the planner found: the verify holds
+    # count + left_to_ladders == planned and no planned ledges shipping none (bake/tools/verify.py ledge_faults()).
     shipped = read_ledges(args.ledges)
     planned = len(planned_ledges(args.ledges)) if args.ledges else None
     world["ledges"] = {"file": "ledges.json", "count": len(shipped), "planned": planned,
@@ -1415,9 +1385,6 @@ def write_stage(ctx):
         preview.save(args.preview)
     log("wrote %s: height %dx%d, ground and classes %dx%d, heights %.1f..%.1f units (%.0fs)" % (
         args.out, width, rows, ground_mume.size[0], ground_mume.size[1], values[0], values[-1], time.time() - started))
-    faults, held = statement_faults(args.out)
-    log("  the hand's statements in the world written: %d held, %d NOT HELD %s" % (len(held), len(faults), faults) if faults else
-        "  the hand's statements in the world written: all %d held" % len(held))
 
 
 def planes_stage(ctx):

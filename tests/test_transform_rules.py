@@ -24,12 +24,13 @@ from xml.sax.saxutils import escape, quoteattr
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
-import pieces_proof  # noqa: E402
+from bake.tools import pieces_proof  # noqa: E402
 import terrain_facts  # noqa: E402
 import transform_facts  # noqa: E402
 from unittest import mock  # noqa: E402
 from bake import landform_facts, manifest, transform, transform_people  # noqa: E402
 from bake.store import Store  # noqa: E402
+from tests.step_codes import codes  # noqa: E402
 
 QUIET = lambda *a, **k: None    # noqa: E731
 FILES = ("people.json", "reading_facts.json")
@@ -152,8 +153,8 @@ class Rules(unittest.TestCase):
         with contextlib.ExitStack() as stack:
             for patch in data:
                 stack.enter_context(patch)
-            if data:    # a changed data table is a changed file: the facts step's code key holds the bytes of its data files (DATA)
-                stack.enter_context(mock.patch.object(transform_facts, "code", lambda: "a data table changed"))
+            if data:
+                stack.enter_context(codes({"facts": "a data table changed"}, real=True))
             counts = None
             for n, order in enumerate(ORDERS):
                 shutil.copyfile(self.store, os.path.join(d, "inc%d.sqlite" % n))
@@ -286,17 +287,8 @@ class Rules(unittest.TestCase):
         os.makedirs(d)
         shutil.copyfile(self.store, os.path.join(d, "s.sqlite"))
 
-        class Other:
-            pass
-        moved = []
-        for T in (transform_people, transform_facts):
-            o = Other()
-            for name in ("NAME", "INPUTS", "REACH", "OUTPUT", "all_calls", "wakes", "compute", "makers", "export"):
-                if hasattr(T, name):
-                    setattr(o, name, getattr(T, name))
-            o.code = lambda: "another code key"
-            moved.append(o)
-        counts = run(os.path.join(d, "s.sqlite"), self.base, os.path.join(d, "out"), *moved)
+        with codes({"people": "another code key", "facts": "another code key"}):
+            counts = run(os.path.join(d, "s.sqlite"), self.base, os.path.join(d, "out"))
         for name, c in counts.items():
             self.assertEqual(c["woken"], len(BASE), name)
             self.assertEqual(c["changed"], 0, name)

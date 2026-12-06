@@ -200,7 +200,7 @@ class OwnStretch(unittest.TestCase):
 
     def test_the_shipped_sides_have_no_piece_past_their_stretch(self):
         import os
-        from tools import place_walls_census as census
+        from bake.tools import place_walls_census as census
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         path = os.path.join(os.environ.get("MUME_WORLD_FINE") or os.path.join(root, "data", "world"), "side_pieces.bin")
         if not os.path.exists(path):

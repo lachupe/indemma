@@ -119,7 +119,7 @@ def face_line_receipts(book, file, lines, refused, rooms, floors):
     """The receipts of the hand's face lines (sides_hand.json, bake/side_hand.py face_lines(): FIX.798 call C, a face line is a height
     statement across its side), one a side (row "<line> <room> <side>", field `face_line`). Where a room stands across on the land
     (side_hand.faces_across()), the line is taken where the floors stand its step and moved (by how much they do) where they do not; with no
-    room across, or a way across that wins, it waits for the land beyond (bake/side_facts.py, frame_land.lay_faces()), which bake/verify.py
+    room across, or a way across that wins, it waits for the land beyond (bake/side_facts.py, frame_land.lay_faces()), which bake/tools/verify.py
     reads back; a line refused (no way, no height) waits for its fix. `rooms` {id: {x, y, z, exits}}, `floors` {room: floor}."""
     from bake import side_hand
     for name, why in refused or ():
