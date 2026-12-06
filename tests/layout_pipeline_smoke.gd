@@ -1,4 +1,4 @@
-# tier: map
+# tier: map own
 extends "res://tests/test_support.gd"
 
 const SeedMaps = preload("res://tests/seed_maps.gd")

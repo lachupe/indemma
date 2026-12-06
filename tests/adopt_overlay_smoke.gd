@@ -1,4 +1,4 @@
-# tier: map
+# tier: map own
 extends "res://tests/test_support.gd"
 
 # An overlay adopted in place of the one in use (OverlayDocument.adopt_overlay(), package D6: laid out through

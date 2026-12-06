@@ -1,4 +1,4 @@
-# tier: map
+# tier: map own
 extends "res://tests/test_support.gd"
 
 # The land's ground of level 0 kept in memory (docs/current/world-streaming.md, "Level 0 residency"; WorldTerrain

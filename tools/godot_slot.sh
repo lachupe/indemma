@@ -216,6 +216,7 @@ headless=0
 for a in "$@"; do [[ "$a" == --headless ]] && { headless=1; break; }; done
 command_key() {
   local words=() a previous="" key=""
+  [[ -n "${GODOT_SLOT_KEY:-}" ]] && { echo "$GODOT_SLOT_KEY"; return; }
   for a in "$@"; do
     case "$previous|$a" in --script\|*|-s\|*) key="$a" ;; *\|--script=*) key="${a#--script=}" ;; *\|--import) [[ -n "$key" ]] || key="import" ;; esac
     [[ "$a" == -- ]] && break
