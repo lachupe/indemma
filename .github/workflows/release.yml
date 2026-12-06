@@ -334,6 +334,7 @@ jobs:
           godot_bin="$(tools/release/macapp/godot.sh "$RUNNER_TEMP/godot" "$RUNNER_TEMP/godot-templates")"
           echo "GODOT_BIN=$godot_bin" >> "$GITHUB_ENV"
           command -v zstd || brew install zstd
+          python3 -m pip install -q numpy
           python3 tools/release/macapp/app_data.py fetch .
           python3 tools/release/sign.py keygen --key "$RUNNER_TEMP/test-key/manifest-key.pem"
           echo "RELEASE_SIGNING_KEY=$RUNNER_TEMP/test-key/manifest-key.pem" >> "$GITHUB_ENV"
