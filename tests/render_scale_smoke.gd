@@ -243,8 +243,9 @@ func check_owner() -> void:
 	owner.clock = func() -> int: return now[0]
 	owner.gpu_source = func() -> int: return gpu[0]
 	RenderScale.choose(root, 0.85)
-	owner.watch(self)
-	owner.share()
+	check(owner.watch(self), "the owner watches the root")
+	var second := RenderScale.new()
+	check(not second.watch(self) and RenderScale.owner_of(root) == owner, "a second owner of the same root is refused")
 	check(is_equal_approx(owner.ceiling, 0.85) and same(owner.steps, RenderScale.steps_under(0.85)),
 		"the owner takes the root's share as its ceiling: %s" % str(owner.steps))
 	RenderScale.choose(root, 1.0)
@@ -283,8 +284,7 @@ func check_owner() -> void:
 	owner.set_dynamic(false)
 	check(owner.step == 0 and is_equal_approx(root.scaling_3d_scale, 1.0), "switched off: back at the ceiling")
 	owner.unwatch()
-	owner.unshare()
-	check(RenderScale.shared() != owner, "unshared")
+	check(RenderScale.owner_of(root) == null, "unwatched: the root has no owner")
 
 func same(found: Array[float], wanted: Array) -> bool:
 	if found.size() != wanted.size():

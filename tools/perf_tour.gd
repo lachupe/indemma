@@ -284,7 +284,7 @@ static func held_words(held: Array) -> String:
 	return "held_median=%.1f held_p99=%.1f held_worst=%.1f %s" % [pct(held, 0.5), pct(held, 0.99), pct(held, 1.0), " ".join(counts)]
 
 static func scale_changes() -> int:
-	var owner: RenderScale = RenderScale.shared()
+	var owner: RenderScale = RenderScale.owner_of((Engine.get_main_loop() as SceneTree).root)
 	return owner.changes if owner != null else 0
 
 static func pct(values: Array, share: float) -> float:

@@ -439,8 +439,9 @@ func picked(key: String, index: int) -> void:
 			said.emit("Render scale: %s" % pickers[key].get_item_text(index))
 		"dynamic_scale":
 			GraphicsSettings.write_dynamic_scale(bool(value), path)
-			if path == GraphicsSettings.CFG and RenderScale.shared() != null:
-				RenderScale.shared().set_dynamic(bool(value))
+			var owner: RenderScale = RenderScale.owner_of(get_viewport())
+			if path == GraphicsSettings.CFG and owner != null:
+				owner.set_dynamic(bool(value))
 			said.emit("Dynamic resolution: %s" % pickers[key].get_item_text(index))
 		"warm":
 			GraphicsSettings.write_warm_up(str(value), path)

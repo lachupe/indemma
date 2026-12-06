@@ -1,7 +1,7 @@
 class_name RenderScale
 extends RefCounted
 
-const SHARED: StringName = &"render_scale"
+const OWNER_META: StringName = &"render_scale"
 const FLOOR: float = 0.5
 const GPU_SHARE: float = 0.85
 const HEADROOM: float = 0.8
@@ -40,15 +40,15 @@ static func _write(target: Viewport, scale: float, method: String) -> void:
 	target.scaling_3d_mode = mode_for(running, scale)
 	target.scaling_3d_scale = scale
 
-static func shared() -> RenderScale:
-	if not Engine.has_meta(SHARED):
+static func owner_of(target: Viewport) -> RenderScale:
+	if target == null or not target.has_meta(OWNER_META):
 		return null
-	var owner: RenderScale = Engine.get_meta(SHARED)
+	var owner: RenderScale = target.get_meta(OWNER_META)
 	return owner
 
 static func choose(target: Viewport, scale: float, method: String = "") -> void:
-	var owner: RenderScale = shared()
-	if owner != null and target != null and owner.viewport == target:
+	var owner: RenderScale = owner_of(target)
+	if owner != null:
 		owner.set_ceiling(scale, method)
 		return
 	_write(target, scale, method)
@@ -103,30 +103,28 @@ static func dynamic_for_run(arguments: PackedStringArray) -> bool:
 func live() -> float:
 	return steps[step]
 
-func share() -> void:
-	if not Engine.has_meta(SHARED):
-		Engine.set_meta(SHARED, self)
-
-func unshare() -> void:
-	if Engine.has_meta(SHARED) and Engine.get_meta(SHARED) == self:
-		Engine.remove_meta(SHARED)
-
-func watch(tree: SceneTree, is_ready: Callable = Callable()) -> void:
+func watch(tree: SceneTree, is_ready: Callable = Callable()) -> bool:
 	unwatch()
+	var root: Viewport = tree.root if tree != null else null
+	if root == null or owner_of(root) != null:
+		return false
 	ready = is_ready
-	viewport = tree.root if tree != null else null
-	if viewport != null:
-		ceiling = viewport.scaling_3d_scale
-		steps = steps_under(ceiling)
-		step = 0
-		RenderingServer.frame_post_draw.connect(on_drawn)
-		_watching = true
+	viewport = root
+	viewport.set_meta(OWNER_META, self)
+	ceiling = viewport.scaling_3d_scale
+	steps = steps_under(ceiling)
+	step = 0
+	RenderingServer.frame_post_draw.connect(on_drawn)
+	_watching = true
+	return true
 
 func unwatch() -> void:
 	if _watching and RenderingServer.frame_post_draw.is_connected(on_drawn):
 		RenderingServer.frame_post_draw.disconnect(on_drawn)
 	_watching = false
 	ready = Callable()
+	if viewport != null and is_instance_valid(viewport) and owner_of(viewport) == self:
+		viewport.remove_meta(OWNER_META)
 
 func set_ceiling(scale: float, method: String = "") -> void:
 	ceiling = scale
