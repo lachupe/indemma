@@ -82,8 +82,10 @@ func drop(voice: AudioStreamPlayer) -> void:
 	voice.queue_free()
 
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"audio.commands")
 	if not pending.is_empty():
 		poll()
+	FrameBudget.end(&"audio.commands")
 
 func poll() -> void:
 	KitLoad.poll()
