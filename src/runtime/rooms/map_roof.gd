@@ -393,11 +393,6 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 ## stretches it would need across and deep) and still stand over them: past it, the hill.
 const TURF_MODEL_ASPECT: float = 1.5
 
-## One of the Shire's hobbit-house models (SmialModel) over the rooms `specs` of a smial with one way out, its front
-## (+Z in the file) to `normal`, scaled alike every way to cover the rooms and a wall's thickness round them, its foot
-## on `level`: by a hash of the house among those whose shape suits the rooms' (TURF_MODEL_ASPECT). Named
-## TURF_MODEL, no front part: take_off() puts it all away while the character is inside, and the rooms are seen.
-## False, adding nothing, where none suits or none is installed.
 func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -> bool:
 	var area := Rect2()
 	for spec: Dictionary in specs:
@@ -433,15 +428,11 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 			continue
 		var wide: float = across / size.x
 		var long: float = deep / size.z
-		# A hand's model stands whatever its shape; the pool's only where it suits the rooms.
 		if named_model.is_empty() and maxf(wide, long) / minf(wide, long) > TURF_MODEL_ASPECT:
 			continue
 		if parts.is_empty():
 			continue
-		# Covering the rooms, but no taller than a kit house of one storey (SmialModel.house_scale(), E8): a hand's model smaller than
-		# its rooms stands in their middle.
 		var scale: float = SmialModel.house_scale(maxf(wide, long), size.y)
-		# The pool's only where, so held, it still covers the rooms (a tall model held to a kit house's height left their floor round it).
 		if named_model.is_empty() and scale < maxf(wide, long) * SmialModel.HOUSE_COVER:
 			continue
 		var turn := Basis(Vector3.UP, atan2(normal.x, normal.z))
@@ -453,18 +444,10 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 			add_mesh(part[0], part[2], TURF_MODEL)
 			var view: MeshInstance3D = pieces.back()
 			view.transform = seat * (part[1] as Transform3D)
-			# A leaf of the model's door (PortalIcon.model_meshes(): its node's name) hangs as the way's door (adopt_door())
 			if part.size() > 3 and not str(part[3]).is_empty():
 				view.set_meta(HouseDoor.LEAF, str(part[3]))
 			var box: AABB = view.transform * (part[0] as Mesh).get_aabb()
 			turf_extent = box if turf_extent.size.is_zero_approx() else turf_extent.merge(box)
-		# Set into the land: a turf apron round the model's foot, banked against its sides, worn bare at its door (Smial.apron_mesh()); the rooms' floor
-		# is put away while it stands. None round a model that is its room's inside (ADR 0093): it stood as a dark box on a grey slab round Durin's Tower.
-		# The apron is a hole's only (`dug_in`: Settlements.is_smial()), the hill it is dug into. A building model stands on its own ground,
-		# world land or a miniature's: the ground is levelled under it and keeps the land's own surface (MapLayout.house_floor(),
-		# bake/house_pads.py, FIX.668; a miniature's house too, FIX.703/FIX.689). The apron was a flat green square of the rooms' size at the
-		# floor, which hung in the air over a small hill and tore the land at its edge (the user, 2026-11-26, west of 692), and stood as pale
-		# square pads under Bree's miniature houses (FIX.703).
 		var turf: Color = turf_colour if turf_colour != Color.TRANSPARENT else Smial.TURF
 		var apron: bool = not keeps_inside and dug_in and not on_house_floor()
 		if apron: add_mesh(Smial.apron_mesh(area, turf_extent, normal, level, anchor_id),
@@ -1332,8 +1315,6 @@ func add_mesh(mesh: Mesh, material: Material, label: String) -> void:
 	pieces.append(view)
 	labels.append(label)
 
-## Takes the lid off for the character standing under it, or puts it back. A smial keeps its front, its way out (the user: "the way
-## out is not rendered. Only when i start walking out, the door and only door appears for a moment.").
 func take_off(inside: bool) -> void:
 	if keeps_inside or turf_front.is_empty():
 		visible = keeps_inside or not inside
@@ -1342,8 +1323,6 @@ func take_off(inside: bool) -> void:
 	for piece: MeshInstance3D in pieces:
 		piece.visible = not inside or label_of(piece) in FRONT_PARTS
 
-## Whether a smial's front stands between the camera at `eye` and the character inside at `focus`: the
-## camera out in front of it and the character behind it, which is when a wall fades too.
 func front_blocks(eye: Vector3, focus: Vector3) -> bool:
 	if keeps_inside or turf_front.is_empty():
 		return keeps_inside and ModelSight.covers(pieces, eye, focus)

@@ -318,10 +318,6 @@ func register(group: Array[String]) -> void:
 ## often the land outside the window as the house itself.
 const RUIN_NAMES: Array[String] = ["ruin", "ruins", "ruined", "roofless"]
 
-## Whether a building's rooms are a ruin's: a room of it is named so (RUIN_NAMES: the Ruined Gatehouse 5579, the Ruined Tower 5588 of
-## the Last Bridge Fortress). A ruin keeps its walls and its rooms' skies (Settlements.roofless_building(), KitFace) but gets no lid:
-## a whole pitched roof over it is an intact hall, which its words deny. Its rooms stand open on top, as every room the window draws
-## without a lid; a room of it its words roof keeps its ceiling in the first-person view (WindowRoofs.set_ceilings(), per room).
 static func keeps_inside(catalogue_data: MapCatalogue, overlay_data: MapOverlay, rooms: Array[String]) -> bool:
 	if Settlements.house_inside(catalogue_data, overlay_data, rooms):
 		return true
