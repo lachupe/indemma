@@ -27,6 +27,7 @@ flowchart LR
   vs base image. No chains. Old gone, new uploaded."). Budget 5 GB of the free 10 GB.
 - **Versions**: `vMAJOR.MINOR.PATCH`. A new MAJOR is a new base (`v2.0.0`); MINOR is an update, PATCH a bug fix, both
   deltas over the base of their MAJOR (`v1.3.0`, `v1.3.1`).
+  Before 1.0 a release that adds a platform is a new base under its own version (ADR 0283: v0.1.0 brought macOS).
 
 ## Where the launcher finds the files
 
