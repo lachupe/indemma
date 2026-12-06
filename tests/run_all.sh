@@ -145,9 +145,11 @@ case "$tier" in
   *) echo "run_all.sh: unknown tier $tier" >&2; exit 5 ;;
 esac
 [[ -n "$out" ]] || { echo "run_all.sh: --out must name a directory" >&2; exit 5; }
-if [[ -n "${SHARED_GROUPS:-}" && ! "$SHARED_GROUPS" =~ ^[1-9][0-9]*$ ]]; then
-  echo "run_all.sh: SHARED_GROUPS must be a positive integer" >&2; exit 5
-fi
+for groups_var in SHARED_GROUPS MAP_GROUPS; do
+  if [[ -n "${!groups_var:-}" && ! "${!groups_var}" =~ ^[1-9][0-9]*$ ]]; then
+    echo "run_all.sh: $groups_var must be a positive integer" >&2; exit 5
+  fi
+done
 # A test's tier, once even where tiers.txt lists it twice (offline_avatar_smoke, 2026-11-06).
 tier_of() { awk -v n="$1" '$1 == n { t = $2 } END { print (t == "" ? "map" : t) }' tests/tiers.txt; }
 export -f tier_of
@@ -342,7 +344,7 @@ by_length() {
 word_of() { awk -v n="$1" -v w="$2" '$1 == n { for (i = 3; i <= NF; i++) { if ($i == "--") break; if ($i == w) found = 1 } } END { exit !found }' tests/tiers.txt; }
 serial_of() { word_of "$1" serial; }
 idle_of() { word_of "$1" idle; }
-shared_of() { awk -v n="$1" 'BEGIN { ok = 1 } $1 == n { t = $2; ok = 1; for (i = 3; i <= NF; i++) { if ($i == "--") break; if ($i == "serial" || $i == "own" || $i == "idle" || (t == "map" && NF >= 3)) ok = 0 } } END { exit !(ok && (t == "" || t == "fast" || t == "map")) }' tests/tiers.txt; }
+shared_of() { awk -v n="$1" 'BEGIN { ok = 0 } $1 == n { t = $2; ok = (t == "map" && NF >= 3) ? 0 : 1; for (i = 3; i <= NF; i++) { if ($i == "--") break; if ($i == "serial" || $i == "own" || $i == "idle") ok = 0 } } END { exit !(ok && (t == "fast" || t == "map")) }' tests/tiers.txt; }
 # Waits until the machine is idle for a test that checks wall-clock time (the header's `idle`), at most TEST_IDLE_WAIT
 # seconds; says what it waited for. Never fails: a test run on a busy machine skips its timing checks itself.
 idle_wait() {

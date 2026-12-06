@@ -229,6 +229,7 @@ command_key() {
   echo "$key"
 }
 what="$(command_key "$@")"
+unset GODOT_SLOT_KEY
 peaks_record="$dir/peaks.json"
 charge_gb="$godot_gb"
 if [[ "$godot_gb" != 0 ]] && (( ! exclusive )) && command -v python3 > /dev/null 2>&1; then

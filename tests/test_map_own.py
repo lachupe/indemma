@@ -35,6 +35,11 @@ class MapOwn(unittest.TestCase):
         lines = [line("2026-10-01T10:00:00", "big_smoke", 40, 20000)]
         self.assertEqual(map_own.runs(lines, "2026-11-20"), {})
 
+    def test_a_resident_size_alone_picks_by_peak_and_never_by_time(self):
+        found = {"big_smoke": [(float("nan"), 12000)], "small_smoke": [(float("nan"), 3000)]}
+        picked = map_own.chosen(found, self.tests, 8500, 200.0)
+        self.assertEqual([row[0] for row in picked], ["big_smoke"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Which map tests run in a Godot of their own (PERF.57): the ones the machine's own record says do not fit a shared one.
 
-    tools/map_own.py [--log=PATH] [--since=YYYY-MM-DD] [--peak-mb=9000] [--seconds=200] [--apply]
+    tools/map_own.py [--log=PATH] [--since=YYYY-MM-DD] [--peak-mb=8500] [--seconds=200] [--apply]
 
 Reads godot-slots/runs.log (beside the git common directory, or --log: a machine's copy), the passed runs of each
 tests/NAME.gd that carry a peak= figure, and names every map-tier test whose median peak is over --peak-mb or whose
@@ -56,7 +56,8 @@ def chosen(found: dict[str, list[tuple[float, int]]], tests: Path, peak_mb: int,
         words = declared(tests / f"{name}.gd")
         if not words or words[0] != "map" or BARE & set(words[1:]):
             continue
-        median_s = statistics.median(v[0] for v in values)
+        timed = [v[0] for v in values if v[0] == v[0]]
+        median_s = statistics.median(timed) if timed else 0.0
         median_mb = int(statistics.median(v[1] for v in values))
         if median_mb > peak_mb or median_s > seconds:
             picked.append((name, median_s, median_mb))
@@ -76,7 +77,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--log", type=Path)
     parser.add_argument("--since", default="")
-    parser.add_argument("--peak-mb", type=int, default=9000)
+    parser.add_argument("--peak-mb", type=int, default=8500)
     parser.add_argument("--seconds", type=float, default=200.0)
     parser.add_argument("--rss", type=Path, nargs="*", default=[], help="OUT/rss.txt files of pooled runs (NAME MB a line)")
     parser.add_argument("--apply", action="store_true")
@@ -87,7 +88,7 @@ def main() -> int:
         for entry in rss_file.read_text().splitlines():
             words = entry.split()
             if len(words) == 2 and words[1].isdigit():
-                found.setdefault(words[0], []).append((0.0, int(words[1])))
+                found.setdefault(words[0], []).append((float("nan"), int(words[1])))
     picked = chosen(found, ROOT / "tests", args.peak_mb, args.seconds)
     for name, seconds, megabytes in picked:
         print(f"{name} median {seconds:.0f} s, {megabytes} MB")
