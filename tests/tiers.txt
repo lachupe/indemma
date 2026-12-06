@@ -783,8 +783,10 @@ subviewport_jobs_smoke map
 wimpy_bar_smoke fast
 way_piece_rooms_smoke fast
 world_pack_twins_smoke fast
+fx_player_smoke map
 effect_events_smoke fast
 exit_rule_smoke fast
+head_ties_smoke map
 figure_stage_smoke fast
 front_stairs_smoke map
 sound_mix_smoke fast
