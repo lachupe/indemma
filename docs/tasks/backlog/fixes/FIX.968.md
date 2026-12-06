@@ -37,6 +37,11 @@ quick_gate.sh with each test named (map tier); one full map tier record on main 
 
 ## Decisions and evidence
 
+- Item 4 (2026-12-07 ~01:1x, arch worker, the user off for the night): a bake fault (the hut front at 17751:east is laid dry in the land
+  stage; 17751's marsh sheet, water.json body 2178, is painted later over its pad). It goes in the one bake batch (the user: "one big bake
+  as before"), not in nb1206z's resume. So fix/entrances-abutment moves only entrances_smoke onto CaveMouth.at_water(); rules_build_smoke
+  moves onto it with the item 4 fix (it would fail the resume on the islet otherwise). Root-cause advice: <storage>/bake-model/switch/HIDDEN-ISLET-ADVICE.md.
+
 None yet. The eight reds already red at v0.0.1 (chasm, entrances, float, ground_edges, height_invariants,
 sloping_runs, terrain, ways_ends) are not part of this ticket.
 
