@@ -10,7 +10,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT]
-from bake import edge_pieces, edges, paths  # noqa: E402
+from bake import edge_pieces, edges, map_seed, paths  # noqa: E402
 
 PRODUCER = "bake/steps/bake_edges.gd"
 KEYED_LISTS = {"edges": "key"}
@@ -55,6 +55,36 @@ def read_reference(name):
         raise SystemExit("edges_parity: no reference for %s: run `ref` first" % name)
     with open(path, "rb") as handle:
         return json.loads(edge_pieces.ungz(handle.read()))
+
+
+def rooms_near(seed, centre, steps):
+    by_id = seed.by_id()
+    if centre not in by_id:
+        raise SystemExit("edges_parity: room %d is not on the map" % centre)
+    back = {}
+    for room in seed.rooms:
+        for way in room.exits:
+            for target in way.to:
+                back.setdefault(int(target), []).append(room.id)
+    found, edge = {centre}, [centre]
+    for _ in range(steps):
+        reached = []
+        for rid in edge:
+            near = [int(target) for way in by_id[rid].exits for target in way.to] + back.get(rid, [])
+            for other in near:
+                if other in by_id and other not in found:
+                    found.add(other)
+                    reached.append(other)
+        edge = reached
+    return found
+
+
+def cut(map_folder, centre, steps, name):
+    seed = map_seed.read(map_folder)
+    kept = rooms_near(seed, centre, steps)
+    out = os.path.join(folder_of(name), "map")
+    map_seed.write(out, map_seed.Seed(seed.info, [room for room in seed.rooms if room.id in kept], []))
+    return out, len(kept)
 
 
 def text(value):
@@ -130,12 +160,19 @@ def say(report):
 
 def main(argv=None):
     parser = argparse.ArgumentParser()
-    parser.add_argument("what", choices=("ref", "compare"))
+    parser.add_argument("what", choices=("ref", "compare", "cut"))
     parser.add_argument("map")
     parser.add_argument("--name", default=None)
     parser.add_argument("--whole", action="store_true")
+    parser.add_argument("--room", type=int, default=None)
+    parser.add_argument("--steps", type=int, default=8)
     a = parser.parse_args(argv)
     name = a.name or os.path.basename(os.path.normpath(a.map))
+    if a.what == "cut":
+        if a.room is None or not a.name:
+            raise SystemExit("edges_parity: cut needs --room=ID and --name=NAME")
+        print("%s (%d rooms)" % cut(a.map, a.room, a.steps, name))
+        return 0
     if a.what == "ref":
         print(make_reference(a.map, name))
         return 0

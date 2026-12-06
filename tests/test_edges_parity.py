@@ -69,5 +69,37 @@ class Parity(unittest.TestCase):
         self.assertEqual(edges_parity.compare(ours, REFERENCE)["rooms"]["state"], "DIFFERENT")
 
 
+class Way:
+    def __init__(self, to):
+        self.to = [str(target) for target in to]
+
+
+class Room:
+    def __init__(self, rid, to):
+        self.id, self.exits = rid, [Way(to)]
+
+
+class Seed:
+    def __init__(self, ways):
+        self.rooms = [Room(rid, to) for rid, to in ways.items()]
+
+    def by_id(self):
+        return {room.id: room for room in self.rooms}
+
+
+class Cut(unittest.TestCase):
+    def test_a_cut_holds_the_rooms_within_its_steps(self):
+        seed = Seed({1: [2], 2: [3], 3: [4], 4: []})
+        self.assertEqual(edges_parity.rooms_near(seed, 1, 2), {1, 2, 3})
+
+    def test_a_room_that_only_leads_in_is_near(self):
+        seed = Seed({1: [], 2: [1], 3: [2]})
+        self.assertEqual(edges_parity.rooms_near(seed, 1, 1), {1, 2})
+
+    def test_a_way_to_a_room_off_the_map_adds_none(self):
+        seed = Seed({1: [9], 2: []})
+        self.assertEqual(edges_parity.rooms_near(seed, 1, 3), {1})
+
+
 if __name__ == "__main__":
     unittest.main()
