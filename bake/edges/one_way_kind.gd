@@ -16,7 +16,6 @@ static func of(catalogue: MapCatalogue, from: String, direction: String, to: Str
 	if not catalogue.rooms.has(from) or not catalogue.rooms.has(to) or from == to or back.is_empty() \
 			or from in ExitRule.of_room(catalogue.rooms, to, back):
 		return {"kind": ""}
-	var settings: RuleSettings = RuleSettings.of_map(catalogue)
 	var room_a: Dictionary = catalogue.rooms[from]
 	var room_b: Dictionary = catalogue.rooms[to]
 	var entry: Dictionary = (room_a["exits"] as Dictionary).get(direction, {})
@@ -30,9 +29,9 @@ static func of(catalogue: MapCatalogue, from: String, direction: String, to: Str
 	said.append(str(room_a.get("name", "")))
 	var there: PackedStringArray = sentences(MapCatalogue.first_field(room_b, "description"))
 	there.append(str(room_b.get("name", "")))
-	var words_a: Dictionary = words_of(settings, said)
-	var words_b: Dictionary = words_of(settings, there)
-	var arrival: bool = settings.regex("oneway_arrival").search(RoomWords.normalize(MapCatalogue.first_field(room_b, "description"))) != null
+	var words_a: Dictionary = words_of(said)
+	var words_b: Dictionary = words_of(there)
+	var arrival: bool = WordLists.rx("one_way_kind.ARRIVAL").search(RoomWords.normalize(MapCatalogue.first_field(room_b, "description"))) != null
 	var at_a: Vector3i = catalogue.coordinate(from)
 	var at_b: Vector3i = catalogue.coordinate(to)
 	var off: Vector3i = at_b - at_a
@@ -101,10 +100,10 @@ static func _strong_slide(found: Array) -> bool:
 				return true
 	return false
 
-static func words_of(settings: RuleSettings, said: PackedStringArray) -> Dictionary:
+static func words_of(said: PackedStringArray) -> Dictionary:
 	var found: Dictionary = {}
 	for kind: String in ["water", "chute", "slide", "drop", "magic", "guard", "growth"]:
-		var pattern: RegEx = settings.regex("oneway_" + kind)
+		var pattern: RegEx = WordLists.rx("one_way_kind." + kind.to_upper())
 		var hits: Dictionary[String, bool] = {}
 		for sentence: String in said:
 			for hit: RegExMatch in pattern.search_all(RoomWords.normalize(sentence)):

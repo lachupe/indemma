@@ -10,9 +10,7 @@ extends "res://tests/test_support.gd"
 #
 # No map is needed. The broken file it makes is under user://, removed at the end.
 
-## The word lists outside the digest (RuleSettings.opening_words: "Not in KEYS: a drawing rule"); FEAT.158's one-way kinds likewise.
-const UNKEYED_WORDS: Array[String] = ["opening_words", "opening_away", "opening_far", "gap_words", "oneway_water", "oneway_chute",
-	"oneway_slide", "oneway_drop", "oneway_magic", "oneway_guard", "oneway_growth", "oneway_arrival"]
+const UNKEYED_WORDS: Array[String] = ["opening_words", "opening_away", "opening_far", "gap_words"]
 
 var failed: bool = false
 

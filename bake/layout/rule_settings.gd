@@ -108,14 +108,6 @@ var opening_words: String = "\\b(?:gates?|gateways?|doorways?|archways?|wicket)\
 var opening_away: String = "\\b(?:in front of|before|outside|beyond|past|from|near|leaves?|leaving|towards?|to|approach(?:es|ing)?|of) (?:the |a |an |its |this |that )?(?:[a-z'-]+ ){0,2}$"
 var opening_far: String = "\\b(?:can (?:be )?(?:seen|spotted|see)|you (?:can )?see|see|seen|ahead|in the distance|distant|far|some way|nearby|lies?|looms?)\\b"
 var gap_words: String = "\\b(?:gaps?|openings?|passages?|breach|breaks?|ways?|gates?|gateways?|archways?|doors?|doorways?) (?:in|through) (?!its\\b)(?:the |a |an |this |that )?(?:[a-z'-]+ ){0,2}(walls?|palisades?|hedges?|hedgerows?|fences?|stockades?|ramparts?)\\b"
-var oneway_water: String = "\\b(?:current|currents|rapids?|torrent\\w*|swept|sweeps?|carr(?:y|ies|ied)\\b.{0,20}\\b(?:water|stream|river)|waterfall|cascad\\w*|whirlpool|undertow|flume|races?|rushing|swift(?:ly)?|downstream|weir|spillway)\\b"
-var oneway_chute: String = "\\b(?:trap ?doors?|trap-doors?|chutes?|hatch(?:es|way)?|shafts?|pits?|holes?|wells?|funnel|gullet|flue|drain|sluice|crevices?|cracks?|fissures?)\\b"
-var oneway_slide: String = "\\b(?:slid(?:e|es|ing)?|slipper\\w*|slick|slips?|slipping|slither\\w*|scree|loose (?:stones?|gravel|rocks?|earth|shale)|shale|toboggan|tumbl\\w*|chute|slopes?|sloping|steep(?:ly)?|incline)\\b"
-var oneway_drop: String = "\\b(?:drops?|dropping|ledges?|jump\\w*|leap\\w*|fall(?:s|ing|en)?|fell (?:down|into|off|from)|plummet\\w*|plunge\\w*|cliffs?|precipice\\w*|sheer|brink|edge of (?:the|a) (?:cliff|drop|precipice|chasm|gorge|ledge)|lower yourself|far below|overhang\\w*|bluffs?|escarpment|climb(?:ing)? down|not climb back|none too easy to climb)\\b"
-var oneway_magic: String = "\\b(?:portals?|magic\\w*|shimmer\\w*|vanish\\w*|teleport\\w*|enchant\\w*|spells?|glow\\w*|mirrors?|swirl\\w*|rift|vortex|illusion\\w*|dream\\w*|wraith\\w*|ghostly|sorcer\\w*|curse\\w*|stone circle|haze|mists?)\\b"
-var oneway_guard: String = "\\b(?:guards?|guarded|sentr\\w+|gatekeeper|warden|turnstile|one[- ]way|no way back|cannot return|can't return|no return|only from|from the other side|locked behind)\\b"
-var oneway_growth: String = "\\b(?:thickets?|(?:dense|thick) (?:undergrowth|bushes|brush|growth|thorns?|thicket|vegetation|shrubs?|foliage)|brambles?|briars?|thorn ?bush\\w*|thorns?|undergrowth|entangled|tangled|tangle|overgrown|impenetrable|close[sd]? (?:in )?behind)\\b"
-var oneway_arrival: String = "\\b(?:you (?:land|fall|slide|slid|tumble|are (?:swept|carried|thrown))|landed|after your fall|you find yourself|bruised|splash)\\b"
 var kinds: Array[Array] = [
 	["dark tower", "\\b(?:dark|black|evil|shadowy|sinister) (?:tower|spire|keep|fortress)\\b"],
 	["tower", "\\b(?:tower|lighthouse|spire|turret|watchtower|belfry|minaret|steeple)\\b"],
@@ -230,7 +222,7 @@ const KEYS: Dictionary[String, String] = {
 	"words.open_way_words": "open_way_words",
 	"words.building_look": "building_look_names"
 }
-const PATTERNS: Array[String] = ["tower_hint", "tree_words", "cliff_words", "maze_name", "front_words", "proper_of", "roadish", "camp_names", "stacked_words", "bank_words", "way_words", "roofed_words", "under_rock_words", "sunless_words", "open_way_names", "building_names", "open_way_words", "opening_words", "opening_away", "opening_far", "gap_words", "building_look_names", "oneway_water", "oneway_chute", "oneway_slide", "oneway_drop", "oneway_magic", "oneway_guard", "oneway_growth", "oneway_arrival"]
+const PATTERNS: Array[String] = ["tower_hint", "tree_words", "cliff_words", "maze_name", "front_words", "proper_of", "roadish", "camp_names", "stacked_words", "bank_words", "way_words", "roofed_words", "under_rock_words", "sunless_words", "open_way_names", "building_names", "open_way_words", "opening_words", "opening_away", "opening_far", "gap_words", "building_look_names"]
 
 static func of_map(map: MapCatalogue) -> RuleSettings:
 	if map == null:
