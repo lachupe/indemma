@@ -60,3 +60,13 @@ two pictures on the loader (Options.land_prep) and ring 0 cut once.
 Next: the rest of the view's frame (MapWindow.configure with the first room build 1664 ms, commit 226, landmarks 192),
 then room.dressing in steps.
 Validation: probe before/after above; smokes and gate below.
+
+Slice 2 (2026-12-06, perf/freeze-rest-1205): the view's frame named (view.*, terrain.*, minimap.*, dress.* scopes; the
+frame budget handed to the new window, so the swap frame is logged whole) and lightened: read on the loader's thread
+the feature catalogue (190 ms), the landmark registry, the land's noise (72 ms) and its baked paint (98 ms). F10 (the
+FIX.947 class): the loader's country and rock pictures carry MapLayout.world_stamp() and show_country() takes them only
+where the committed layout has the same stamp (layout.version alone moves at every commit: 3 -> 4 on the shipped map,
+the pictures identical); the place labels' candidates read the claims seating moves and are made on the committed map
+(about 150 ms back in the frame). Facts row land.pictures, drawn check side_one_drawer_smoke (m). Gate passed.
+A/B (2 base + 2 after, named scopes' main-thread time and load time): pending a quiet slot on the test machine.
+Next: item 2, room.dressing in steps (see <storage>/perf/freeze-rest-1205/NOTES.md); terrain.rings, view.commit.
