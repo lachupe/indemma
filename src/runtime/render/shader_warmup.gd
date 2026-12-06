@@ -946,14 +946,14 @@ static func id_needs_tangents(id: String) -> bool:
 		return shader != null and code_needs_tangents(shader.code)
 	return false
 
-## The plain material of an id (its class and its SHADER_PROPERTIES set as the id says), null where the id does not
-## give that combination back. Its colours and textures are the class's own: they choose no shader.
 static func plain_from(id: String) -> BaseMaterial3D:
+	var kind: BaseMaterial3D = MaterialLibrary.kind_for_key(id.trim_prefix(STD))
+	if kind != null:
+		return kind
 	var parts: PackedStringArray = id.trim_prefix(STD).split("|")
 	if parts.size() != MaterialLibrary.SHADER_PROPERTIES.size() + 1 or not ClassDB.is_parent_class(parts[0], "BaseMaterial3D") \
 			or not ClassDB.can_instantiate(parts[0]):
 		return null
-	# By its class's name, which is the id's first word: a StandardMaterial3D or an ORMMaterial3D.
 	var material := ClassDB.instantiate(parts[0]) as BaseMaterial3D
 	for index: int in range(MaterialLibrary.SHADER_PROPERTIES.size()):
 		var value: String = parts[index + 1]
