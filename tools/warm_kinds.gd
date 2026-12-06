@@ -31,7 +31,7 @@ func run() -> void:
 			return
 		var app: MapExplorer = await HeadlessWorld.boot(self, map_path) as MapExplorer
 		await HeadlessWorld.settle_quiet(self, app, 1200)
-		rooms = Census.room_kinds(app.window)
+		rooms = await Census.room_kinds(app.window)
 	var census := Census.new()
 	var text: String = census.held_set(root, rooms, walked)
 	for line: String in census.dropped:

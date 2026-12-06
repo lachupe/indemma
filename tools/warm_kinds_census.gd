@@ -6,6 +6,7 @@ const WeaponProps = preload("res://src/runtime/bodies/weapon_props.gd")
 const ORDER: PackedStringArray = [ShaderWarmup.FIGURE, ShaderWarmup.CATALOGUE, ShaderWarmup.ROOM, ShaderWarmup.WALKED,
 	ShaderWarmup.TWIN]
 const ROOMS_A_CLEAR: int = 250
+const ROOMS_A_FRAME: int = 10
 const ROOMS_A_LINE: int = 1000
 const SPATIAL: String = "shader_type spatial"
 
@@ -53,6 +54,8 @@ static func room_kinds(window: MapWindow) -> Array[Dictionary]:
 			room_read(window, id, reader, seen)
 			SpiderComfort.ladybirds = false
 		built += 1
+		if built % ROOMS_A_FRAME == 0:
+			await window.get_tree().process_frame
 		if built % ROOMS_A_CLEAR == 0:
 			MaterialLibrary.clear()
 		if built % ROOMS_A_LINE == 0:
