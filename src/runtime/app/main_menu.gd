@@ -453,6 +453,10 @@ func build_places(menu: EdgeMenu) -> void:
 		graphics.lighting_chosen.connect(ports.ui.lighting.refresh_lighting)
 	graphics.embed(settings.close)
 	settings.add_page(SettingsWindow.GRAPHICS, graphics)
+	if ports.ui.sound != null:
+		var sound_page := SoundPage.new()
+		sound_page.bind(ports.ui.sound.settings)
+		settings.add_page(SettingsWindow.SOUND, sound_page)
 	# The Keys and aliases tab is the editor itself (FIX.458, decided by Fable 2026-11-12, user asleep).
 	var keys: KeysDialog = commands.keys_page()
 	keys.embed(settings.close)

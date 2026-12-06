@@ -320,6 +320,7 @@ class UiContext extends RefCounted:
 	var context_providers: Array[Object] = []
 	## The fight's director (the explorer's `combat`): what FightHooks listens to and clears.
 	var combat: CombatDirector = null
+	var sound: SoundEngine = null
 	## The explorer's own array, the same reference: a feature appends the words it adds to a room's flags.
 	var flag_sources: Array[Callable] = []
 	## The Log and its notices.

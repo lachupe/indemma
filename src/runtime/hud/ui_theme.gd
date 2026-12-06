@@ -422,6 +422,9 @@ static func _write_base_controls(theme: Theme, tokens: Dictionary[StringName, Co
 	theme.set_color(&"checkbox_unchecked_color", &"CheckBox", dim)
 	theme.set_color(&"button_checked_color", &"CheckButton", _c(tokens, &"good"))
 	theme.set_color(&"button_unchecked_color", &"CheckButton", dim)
+	_box(theme, &"slider", &"HSlider", _c(tokens, &"button_pressed"), outline, 1, _radius(&"control"), Vector2(0.0, 2.0))
+	_box(theme, &"grabber_area", &"HSlider", Color(accent, accent.a * 0.7), Color.TRANSPARENT, 0, _radius(&"control"), Vector2(0.0, 2.0))
+	_box(theme, &"grabber_area_highlight", &"HSlider", accent, Color.TRANSPARENT, 0, _radius(&"control"), Vector2(0.0, 2.0))
 	# Fields: a sunk ground with an edge, the focus edge over it.
 	_box(theme, &"normal", &"LineEdit", _c(tokens, &"button_pressed"), outline, 1, _radius(&"control"), _pad(&"field"))
 	_box(theme, &"read_only", &"LineEdit", Color.TRANSPARENT, outline, 1, _radius(&"control"), _pad(&"field"))

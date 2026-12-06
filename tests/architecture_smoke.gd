@@ -248,6 +248,8 @@ const OWNERS: Dictionary[String, String] = {
 	"session_time": "res://src/runtime/session/session_clock.gd",
 	"regex_new": "res://src/shared/map/word_lists.gd",
 	"net_casts": "res://src/runtime/session/protocol_decoder.gd",
+	"audio_player": "res://src/runtime/audio/sound_engine.gd",
+	"audio_server": "res://src/runtime/audio/sound_engine.gd",
 }
 ## The directories a kind is counted in, where it is not counted everywhere under ROOTS.
 const COUNTED_DIRS: Dictionary[String, Array] = {
@@ -255,6 +257,7 @@ const COUNTED_DIRS: Dictionary[String, Array] = {
 	"profile_write": ["res://src/"], "window_internal": ["res://src/"], "space_anchor": ["res://src/"],
 	"gpu_readback": ["res://src/"], "kit_read": ["res://src/"], "model_read": ["res://src/"], "session_parse": ["res://src/"], "package_gate": ["res://src/"],
 	"room_id": ["res://src/"],
+	"audio_player": ["res://src/", "res://tools/"], "audio_server": ["res://src/", "res://tools/"],
 	"mmapper_map_identity": ["res://src/", "res://tools/"],
 	"hud_router": ["res://src/runtime/hud/"],
 	"net_casts": ["res://src/runtime/session/", "res://src/runtime/hud/", "res://src/runtime/features/", "res://src/runtime/app/"],
@@ -320,6 +323,8 @@ const KINDS: Dictionary[String, String] = {
 	# ARCH.5: the session's time is read from SessionClock, which a test moves; never the engine's Time.
 	"session_time": "\\bTime\\.get_(?:ticks_msec|ticks_usec|unix_time_from_system)\\(",
 	"static_var": "^\\s*static var\\b",
+	"audio_player": "\\bAudio(?:StreamPlayer(?:2D|3D)?|Listener3D)\\.new\\(",
+	"audio_server": "\\bAudioServer\\.(?:set_bus_|add_bus|remove_bus|move_bus|add_bus_effect|remove_bus_effect|set_bus_layout|lock|unlock)",
 	"runtime_edge_deciders": "\\b(?:RoomBorders\\.build_natural_boundary|LowWallRun\\.build|RoomBands\\.build_band|RoomTrees\\.build_canopy_boundary)\\(",
 	# ARCH.27 (2026-10-29): which thread a call is on is asked of Threads alone; Engine's meta is a global channel, counted.
 	"thread_id": "\\bOS\\.get_(?:thread_caller|main_thread)_id\\(",

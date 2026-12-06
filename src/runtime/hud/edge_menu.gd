@@ -335,6 +335,7 @@ class GlyphButton extends Button:
 	var on: bool = false
 	## The grid's soft mode (FEAT.385): on, but half lit (the ground fainter, the lines dimmer).
 	var soft: bool = false
+	var fill: float = 1.0
 
 	func _init() -> void:
 		flat = true
@@ -368,6 +369,36 @@ class GlyphButton extends Button:
 			draw_colored_polygon(cloth, Color(colour, 0.55))
 			draw_polyline(cloth + PackedVector2Array([head]), colour, 1.4, true)
 			return
+		if glyph == &"speaker" or glyph == &"volume":
+			draw_speaker(centre, half, colour)
+			if glyph == &"speaker" and on:
+				draw_line(centre + Vector2(-half * 0.9, half * 0.9), centre + Vector2(half * 0.9, -half * 0.9), colour, 1.8, true)
+			if glyph == &"volume":
+				for bar: int in 3:
+					var lit: bool = fill > float(bar) / 3.0
+					var x: float = centre.x + half * (0.25 + 0.28 * float(bar))
+					var tall: float = half * (0.35 + 0.25 * float(bar))
+					draw_line(Vector2(x, centre.y + tall), Vector2(x, centre.y - tall), colour if lit else Color(colour, 0.3), 1.6, true)
+			return
+		if glyph == &"note":
+			var stem: float = centre.x + half * 0.35
+			draw_line(Vector2(stem, centre.y + half * 0.55), Vector2(stem, centre.y - half * 0.9), colour, 1.6, true)
+			draw_line(Vector2(stem, centre.y - half * 0.9), Vector2(stem + half * 0.5, centre.y - half * 0.6), colour, 1.6, true)
+			draw_circle(Vector2(stem - half * 0.32, centre.y + half * 0.6), half * 0.34, colour)
+			if not on:
+				draw_line(centre + Vector2(-half * 0.9, half * 0.9), centre + Vector2(half * 0.9, -half * 0.9), colour, 1.6, true)
+			return
+		if glyph == &"wind":
+			for row: int in 3:
+				var y: float = centre.y + (float(row) - 1.0) * half * 0.6
+				var wave := PackedVector2Array()
+				for step: int in 7:
+					var x: float = centre.x - half * 0.8 + half * 1.6 * float(step) / 6.0
+					wave.append(Vector2(x, y + sin(float(step) * 1.2 + float(row)) * half * 0.15))
+				draw_polyline(wave, colour, 1.4, true)
+			if not on:
+				draw_line(centre + Vector2(-half * 0.9, half * 0.9), centre + Vector2(half * 0.9, -half * 0.9), colour, 1.6, true)
+			return
 		if glyph == &"search":
 			var lens: Vector2 = centre + Vector2(-half * 0.18, -half * 0.18)
 			draw_arc(lens, half * 0.55, 0.0, TAU, 20, colour, 1.6, true)
@@ -377,3 +408,11 @@ class GlyphButton extends Button:
 		for row: int in 3:
 			var y: float = centre.y + (float(row) - 1.0) * half * 0.6
 			draw_line(Vector2(centre.x - half * 0.7, y), Vector2(centre.x + half * 0.7, y), colour, 1.6, true)
+
+	func draw_speaker(centre: Vector2, half: float, colour: Color) -> void:
+		var left: float = centre.x - half * 0.85
+		var body: PackedVector2Array = [Vector2(left, centre.y - half * 0.3), Vector2(left + half * 0.4, centre.y - half * 0.3),
+			Vector2(left + half * 0.9, centre.y - half * 0.75), Vector2(left + half * 0.9, centre.y + half * 0.75),
+			Vector2(left + half * 0.4, centre.y + half * 0.3), Vector2(left, centre.y + half * 0.3)]
+		draw_colored_polygon(body, Color(colour, 0.55))
+		draw_polyline(body + PackedVector2Array([body[0]]), colour, 1.2, true)

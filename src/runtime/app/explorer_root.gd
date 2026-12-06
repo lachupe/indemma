@@ -22,6 +22,7 @@ static func add_features(explorer: MapExplorer) -> void:
 	var keepers: NotableMobsScript = NotableMobsScript.new()
 	explorer.keepers = keepers
 	explorer.add_feature(keepers) # named NPCs, keepers, shop and guild words
+	explorer.add_feature(explorer.contexts.ui.sound)
 	explorer.add_feature(preload("res://src/runtime/features/fight_hooks.gd").new()) # refused steps on the room panel's line; the fight forgets on disconnect
 	explorer.thing_card.containers = preload("res://src/runtime/features/container_view.gd").new()
 	explorer.thing_card.containers.card = explorer.thing_card # a tied fixture's menu takes the card's verbs (FEAT.189)

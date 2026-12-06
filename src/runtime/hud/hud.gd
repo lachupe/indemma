@@ -129,6 +129,7 @@ var menu_layer := CanvasLayer.new()
 var top := CanvasLayer.new()
 var info := InfoBar.new()
 var menu := EdgeMenu.new()
+var sound_strip := SoundStrip.new()
 ## Whether the group's column stands under the player's frame (View › Group frames): the one switch for
 ## the whole column, where a frame's own menu hides one member.
 var group_shown: bool = true
@@ -440,6 +441,7 @@ func _ready() -> void:
 	apply_palette()
 	top.add_child(strip)
 	top.add_child(game_clock)
+	top.add_child(sound_strip)
 	game_clock.minimum_size_changed.connect(queue_layout)
 	top_status.name = "TopStatus"
 	top_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -471,6 +473,10 @@ func attach_capture_mark(mark: Control) -> void:
 ## The game's clock for the time under the minimap.
 func bind_clock(clock: WorldClock) -> void:
 	game_clock.bind(clock)
+
+func bind_sound(settings: SoundSettings) -> void:
+	sound_strip.bind(settings)
+	queue_layout()
 
 ## Takes in the transcript and the side panels, which are built by their owners.
 func attach(transcript: ConsolePanel, panels: Array[Control]) -> void:
@@ -899,6 +905,8 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	game_clock.size = Vector2(game_clock.get_combined_minimum_size().x, GAME_TIME_HEIGHT)
 	game_clock.position = Vector2(size.x - EDGE_PAD - game_clock.size.x, 2.0)
 	menu.position = Vector2(game_clock.position.x - EDGE_PAD - corner_buttons.x, clampf(map_corner.position.y - menu.size.y, 0.0, 2.0))
+	sound_strip.size = Vector2(sound_strip.get_combined_minimum_size().x, menu.size.y)
+	sound_strip.position = Vector2(menu.position.x - EDGE_PAD - sound_strip.size.x, menu.position.y)
 
 	# Open left panels stand next to one another from the left edge, from under the menu to over the
 	# log. They draw over the room and the player's frame, which are hidden while one is open.
@@ -1003,7 +1011,8 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 			true, map_side / float(Minimap.RADIUS * 2 + 1) * Minimap.LARGE_SCALE)
 	else:
 		minimap.place(map_corner, false)
-	compass.position = Vector2(minf(map_corner.position.x, menu.position.x) - 56.0, 2.0)
+	var row_left: float = sound_strip.position.x if sound_strip.visible else menu.position.x
+	compass.position = Vector2(minf(map_corner.position.x, row_left) - 56.0, 2.0)
 	compass.size = Vector2(50, 50)
 	compass.visible = minimap.visible and not map_large
 	compass.queue_redraw()

@@ -75,8 +75,8 @@ func run() -> void:
 	var names: Array[String] = []
 	for index: int in window.tabs.get_tab_count():
 		names.append(window.tabs.get_tab_title(index))
-	check(names == ["Graphics", "Interface", "Discovery", "Keys and aliases", "Log and Transcript", "Comfort", "Data and logs"],
-		"seven tabs in their order: %s" % [names])
+	check(names == ["Graphics", "Interface", "Sound", "Discovery", "Keys and aliases", "Log and Transcript", "Comfort", "Data and logs"],
+		"eight tabs in their order: %s" % [names])
 
 	window.open(SettingsWindow.INTERFACE)
 	await process_frame
@@ -231,6 +231,6 @@ func run() -> void:
 	await process_frame
 	await process_frame
 	if not failed:
-		print("PASS: seven tabs; settings rows drawn from the registry, in headed groups, controls in one column, keys right;"
+		print("PASS: eight tabs; settings rows drawn from the registry, in headed groups, controls in one column, keys right;"
 			+ " a row does its entry and shows its value; greyed rows off; pages; toggle and close; the Workspace size")
 	end_test(1 if failed else 0)
