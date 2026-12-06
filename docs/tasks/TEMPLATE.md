@@ -9,7 +9,7 @@ Branch / worktree: <when assigned>
 
 <Observable behavior; owned paths; relevant contract/design links.>
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: <id>" adds the row>
+Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 

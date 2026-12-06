@@ -16,7 +16,7 @@ GRID = 1.0          # the ceiling's and cap's grid
 HEIGHT = {"passage": 3.5, "chamber": 4.3, "high": 5.6}
 UNDER_ROOM = 4.3    # the highest a ceiling stands under a room of the storey above
 HIGH = ("high ", "great ", "vast ", "huge ")
-MASSIF_GROW = 1.0
+MASSIF_GROW = fields.MASSIF_GROW
 CAP_OVER = 0.25
 UNSEEN_HEIGHT = 18.0   # a ceiling lost in darkness: walls fade into the dark sheet there
 LOW_ROWS = 7           # wall rows up to the rock's top
@@ -36,6 +36,8 @@ VEIL_STEP = 5.0
 VEIL_CLEAR = 5.0        # units they keep off the walkable rooms
 VEIL_LEAST = 5          # points; a shorter scrap is no bank
 HEART_PAST = 14.0
+FOOT_LEAN = 0.7
+HEAD_LEAN = 1.9
 DOME = 0.14            # how far a tall wall curves in, per unit of height past the plain cave's
 VOID_NEAR = 3.0      # units from an open shaft over which a wall comes upright and its rim narrows to nothing
 OPEN_NEAR = 0.5      # units off a side into a built room a point of the outline counts as on it (fields.openings()): no wall there
@@ -51,7 +53,7 @@ BUILT_CEILING = 4.5  # units over a built room's floor a jamb rises to: past its
                      # the storey above (LEVEL)
 LINTEL_LAP = 0.15    # units a jamb's lintel over a way's hollow reaches down past the cave's roof there, so that no seam shows between them
 WAY_AT = 0.2         # units off a gap's ends along the side a way's crossing may lie and still be that way's hollow (jamb_runs())
-EDGE_IN, EDGE_OUT = 2.5, 1.5   # units inside and outside the rock's edge over which its top rolls down
+EDGE_IN, EDGE_OUT = 2.5, fields.EDGE_OUT   # units inside and outside the rock's edge over which its top rolls down
 SHELF_HEIGHT, SHELF_DEPTH = 1.9, 0.42   # the ledges of a natural wall: units from one to the next, and how far they stand out
 FLOOR_GRAIN = 0.2      # how rough the ground is, away from where figures walk
 WATER_DEPTH = 1.2      # how far under a room of water's face its bed lies
@@ -111,7 +113,18 @@ def heights(f, px, py):
             under = (np.abs(px - cx) < hx + 0.5) & (np.abs(py - cy) < hy + 0.5)
             top = UNDER_ROOM if o.storey == f.storey + 1 else (o.storey - f.storey) * LEVEL - 0.3
             ce = np.where(under, np.minimum(ce, fl + top), ce)
+    fl, ce = toward_open(f, px, py, fl, ce)
     return ramped(f, px, py, fl, ce)
+
+
+def toward_open(f, px, py, fl, ce):
+    for o in getattr(f, "open", []):
+        (cx, cy), (hx, hy) = o.centre, o.half
+        share = 1.0 - np.clip(past_box((cx - hx, cy - hy, cx + hx, cy + hy), px, py) / OPEN_LEVEL, 0.0, 1.0)
+        tall = ce - fl
+        fl = fl + (o.floor - fl) * share
+        ce = fl + tall
+    return fl, ce
 
 
 PASSAGE_FADE = 2.0     # units past a side passage's hollow over which its ramp eases out to the storey's own floor and roof
@@ -209,7 +222,7 @@ def floor_field(f, X, Y, CF, seed):
     if cut:            # a hidden way's patch: its way walked flat, as the tiles' ways are (it is no walking line to the wander, fields.StoreyField)
         t = np.clip((f.near_lines(X, Y, cut) - fields.CLEAR_FROM) / (fields.CLEAR_TO - fields.CLEAR_FROM), 0.0, 1.0)
         free = np.minimum(free, t * t * (3 - 2 * t))
-    lines = getattr(f, "openings", []) + getattr(f, "way_ends", [])
+    lines = getattr(f, "openings", []) + getattr(f, "way_ends", []) + [fields.mouth_line(r, d) for r, d, _o in getattr(f, "mouths", [])]
     if lines:          # level with the built room's floor at a side a way crosses into it: no step, and no void under the cave floor's edge;
         # level at a way out's flat end, where it walks on out (FIX.655: the vine veil's mouth at 110035 heaped into mounds there, its last
         # row standing up out of the rock as shards)
@@ -285,10 +298,14 @@ def way_floors(f, X, Y):
 
 def stands_flat(f, X, Y):
     """0 over the footprint of every way up or down of the storey, hidden ones too (Place.way_spots: ways.piece_box(), ways.hole_box()), and
-    over every door's threshold (thresholds()), rising to 1 at WAY_LEVEL from them: the share of the ground's roll and rise that shows."""
+    its arrow (ways.arrow_points(): where a foot leaves it, the arrow on the floor there), and over every door's threshold (thresholds()),
+    rising to 1 at WAY_LEVEL from them: the share of the ground's roll and rise that shows."""
+    from bake.cave_shell import ways
     out = np.ones(X.shape)
     for _room, box in way_boxes(f):
         out = np.minimum(out, np.clip((past_box(box, X, Y) - WAY_APRON) / WAY_LEVEL, 0.0, 1.0))
+    for ax, ay in ways.arrow_points(f.place, f.storey):
+        out = np.minimum(out, np.clip((np.hypot(X - ax, Y - ay) - ways.ARROW_HALF) / WAY_LEVEL, 0.0, 1.0))
     for r, foot, head, span in getattr(f, "passages", []):     # a side passage (FIX.795 step 3): its whole hollow is its ramp, no roll on it
         _ramp, off = fields.passage_ramp(X, Y, foot, head, span)
         out = np.minimum(out, np.clip((off - fields.WAY_NARROW * r.size.way) / WAY_LEVEL, 0.0, 1.0))
@@ -494,10 +511,29 @@ def open_at(f, px, py):
     return f.near_lines(px, py, lines) < OPEN_NEAR if lines else np.zeros(np.shape(px), bool)
 
 
+def in_open(f, px, py):
+    out = np.zeros(np.shape(px), bool)
+    for _r, _d, o in getattr(f, "mouths", []):
+        (cx, cy), (hx, hy) = o.centre, o.half
+        out |= (np.abs(px - cx) < hx) & (np.abs(py - cy) < hy)
+    return out
+
+
 def upright_at(f, px, py):
     """1 on a way out's flat end (fields.way_end()), falling to 0 at END_NEAR from it: the wall there stands upright, never leaning into the way."""
     lines = getattr(f, "way_ends", [])
     return np.clip(1.0 - f.near_lines(px, py, lines) / END_NEAR, 0.0, 1.0) if lines else np.zeros(np.shape(px))
+
+
+def lean_off_arrows(f, px, py):
+    """How far each wall point may be pushed into the cave and keep off every way's arrow of the storey (ways.arrow_points()): its plan
+    distance to the nearest arrow less ways.ARROW_HALF, so no wall, and no rim on its head, stands over an arrow (fact shell.way_clear)."""
+    from bake.cave_shell import ways
+    arrows = ways.arrow_points(f.place, f.storey)
+    if not len(arrows):
+        return np.full(np.shape(px), np.inf)
+    d = np.min(np.hypot(px[:, None] - arrows[None, :, 0], py[:, None] - arrows[None, :, 1]), axis=1)
+    return np.maximum(d - ways.ARROW_HALF, 0.0)
 
 
 def upright_by_opening(f, px, py):
@@ -811,15 +847,16 @@ def walls(f, loops, seed):
         rim_kept = kept.copy()               # at a side into a built room the cut wall stands upright, its rim still covering the rock's top
         kept = kept * (1.0 - upright_by_opening(f, px, py))
         gap = open_at(f, px, py)
+        clear = lean_off_arrows(f, px, py)
 
         def row(h):
             t = np.clip((h - fl + SINK) / np.maximum(tall + SINK, 0.1), 0.0, 1.0)
-            lean = natural * (0.7 * (1 - t) ** 3 + 1.9 * t ** 2.5) + (1 - natural) * (0.1 * (1 - t) ** 3 + 0.3 * t ** 3)
+            lean = natural * (FOOT_LEAN * (1 - t) ** 3 + HEAD_LEAN * t ** 2.5) + (1 - natural) * (0.1 * (1 - t) ** 3 + 0.3 * t ** 3)
             lean = lean + natural * DOME * np.maximum(tall - 5.0, 0.0) * t ** 2
             bump = (value_noise(px / 2.9 + h * 0.21 + seed, py / 2.9 - h * 0.17) - 0.5) * 1.6 \
                 + (value_noise(px / 1.1 + 5.3, py / 1.1 + h * 0.6) - 0.5) * 0.5
             push = (lean + rough * (bump + shelf(px, py, h) * SHELF_DEPTH) * (0.4 + 0.6 * np.sin(np.pi * t))) * kept
-            push = np.minimum(push, room)
+            push = np.minimum(np.minimum(push, room), clear)
             push = off_built_push(f, px, py, nx, ny, push)
             return np.stack([px - nx * push, h, -(py - ny * push)], axis=1)
 
@@ -841,7 +878,7 @@ def walls(f, loops, seed):
         if rows > 0:
             high = [row(top + (ce - top) * r / rows) for r in range(rows + 1)]
             high_v.append(np.concatenate(high))
-            high_i.append(without_open(quads(high_n, rows, n), high_n, n, gap))
+            high_i.append(without_open(quads(high_n, rows, n), high_n, n, gap | in_open(f, px, py)))
             high_n += (rows + 1) * n
         back = np.empty(n, np.int64)
         back[order] = np.arange(n)
@@ -1103,17 +1140,17 @@ def loose_edges(f, parts, cut=(), names=HOLLOW, folds=True):
 def declared(f, px, py, cut=()):
     """Whether plan points lie on a declared opening of the storey, within DECLARED_NEAR: a side a way crosses into a built room
     (fields.openings()) and the jambs along it (fields.closing_rows()), a void's column (rooms.Place.open_over()), a built room of the storey
-    or over it (in_built(), under_built_above()), a box of `cut`, a window's border (a hidden way's patch, cropped there)."""
+    or over it (in_built(), under_built_above()), a box of `cut` or an open room a mouth opens into (in_open()), a window's border (a hidden way's patch, cropped there)."""
     out = np.zeros(np.shape(px), bool)
     lines = list(getattr(f, "openings", []))
     lines += [side for _step, side, _built, _ways in fields.closing_rows(f.place, f.storey)]
     if lines:
         out |= f.near_lines(px, py, lines) < DECLARED_NEAR
     from bake.cave_shell import ways
-    # a way's lining stands LINING_OUT past its box (ways.lining()), and ways.cut_shafts() takes a whole triangle with a corner in its opening:
-    # the open edge it leaves lies up to a triangle's reach past it (a ceiling cell stretched to a wall's head: 2.6 units at Dol Guldur 115693)
-    wide = ways.LINING_OUT + ways.OPENING_WOBBLE + 3.0 * GRID - DECLARED_NEAR
-    rects = list(f.place.open_over(f.storey)) + [(x0 - wide, y0 - wide, x1 + wide, y1 + wide) for x0, y0, x1, y1 in cut]
+    wide = ways.OPENING_WOBBLE + 3.0 * GRID - DECLARED_NEAR
+    opened = list(cut) + [(o.centre[0] - o.half[0], o.centre[1] - o.half[1], o.centre[0] + o.half[0], o.centre[1] + o.half[1])
+                          for _r, _d, o in getattr(f, "mouths", [])]
+    rects = list(f.place.open_over(f.storey)) + [(x0 - wide, y0 - wide, x1 + wide, y1 + wide) for x0, y0, x1, y1 in opened]
     rects += [(o.centre[0] - o.half[0], o.centre[1] - o.half[1], o.centre[0] + o.half[0], o.centre[1] + o.half[1]) for o in f.place.rooms.values()
               if o.storey >= f.storey and not o.shell and o not in f.place.voids]
     for x0, y0, x1, y1 in rects:

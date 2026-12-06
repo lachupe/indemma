@@ -15,7 +15,7 @@
 #   4. the bake's input guards (python3 tools/input_guards.py, under a second): every stage's refusal of an input it cannot trust, run on
 #      the tree as the found step left it (Fable's exits3 review R4 (a): attempt 2 stopped 13 minutes into its bake on found.json
 #      without facts.masonry, which this says at once);
-#   5. when bake/stale.py says data/world is not fresh against this tree (a bake follows), the side rules T0-T10 with this tree's code
+#   5. when bake/needs.py says data/world is not the bake of this tree (a bake follows), the side rules T0-T10 with this tree's code
 #      on the kept release's world (tools/preflight.py sides, about two and a half minutes, beside the Python tier; a fresh world needs
 #      no bake, so the probe would only repeat the last one: the line says "sides: no bake needed"; R4 (b): attempt 1 stopped 33 minutes in on T10, which this says in the same words). A branch that changes
 #      the land itself can still fail only in the bake: the rest risk. Its line names the world it ran on (the release's key, or data/world
@@ -49,7 +49,7 @@ if (( dry )); then
   if (( ${#specs[@]} )); then for s in "${specs[@]}"; do echo "preflight:   3. tools/place_by_hand.py check $s"; done
   else echo "preflight:   3. no spec applied: no place_by_hand check"; fi
   echo "preflight:   4. python3 tools/input_guards.py (the bake's input guards)"
-  echo "preflight:   5. tools/preflight.py sides (the side rules T0-T10 with this code on the kept release's world) when bake/stale.py says a bake follows$( (( sides_warn )) && echo "; red held as a WARN (--sides-probe=warn)")"
+  echo "preflight:   5. tools/preflight.py sides (the side rules T0-T10 with this code on the kept release's world) when bake/needs.py says a bake follows$( (( sides_warn )) && echo "; red held as a WARN (--sides-probe=warn)")"
   exit 0
 fi
 out="${out:-$TMPDIR/indemma-preflight-$$}"
@@ -58,8 +58,8 @@ status=0
 tools/py_tests.sh "$out/python" "${modules[@]}" > "$out/python-runner.log" 2>&1 &
 python_pid=$!
 sides_pid=""
-if python3 bake/stale.py ${map:+"--map=$map"} > "$out/stale.log" 2>&1; then
-  echo "preflight: sides: no bake needed, data/world is fresh against this tree (bake/stale.py): probe not run"
+if python3 -m bake.needs ${map:+"--map=$map"} > "$out/needs.log" 2>&1; then
+  echo "preflight: sides: no bake needed, data/world is the bake of this tree (bake/needs.py): probe not run"
 else
   nice -n "$NICE" python3 tools/preflight.py sides ${map:+"--map=$map"} "--scratch=$out/sides" > "$out/sides.log" 2>&1 &
   sides_pid=$!

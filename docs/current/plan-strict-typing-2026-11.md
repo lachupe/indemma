@@ -244,7 +244,7 @@ changes) fails on any new warning there from then on. No new test is needed for 
 
 Total for `src/`, `bake` and `tools`: about 30 packages, roughly 80-100 worker hours; Sonnet suffices (mechanical,
 rules in the brief), Opus only for step 0 and step 1's reader API. Packages under `src/shared` and `bake` can make
-`bake/stale.py` ask for a bake: collect them into one batched baked landing, like other code that feeds the bake.
+`bake/needs.py` ask for a bake: collect them into one batched baked landing, like other code that feeds the bake.
 Conflict risk: low per package if a package is taken only when `git log --since=3.days -- FOLDER` on `origin/main`
 and the open branches are quiet; a conflict is only typing lines, re-done on the fresh base.
 

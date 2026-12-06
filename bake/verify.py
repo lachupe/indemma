@@ -51,7 +51,7 @@ _QUIET = False
 
 
 def say(*parts):
-    """print(), unless verify_fine(quiet=True) runs (stage_bisect reads the records, not the text)."""
+    """print(), unless verify_fine(quiet=True) runs."""
     if not _QUIET:
         print(*parts)
 
@@ -221,7 +221,7 @@ def verify_fine(folder, ledges_file=None, quiet=False, pieces=None):
     box's dimensions; height.bin equal to the mean of the points under each texel; every stamped room's flat core flat
     to 0 (rooms in `overlaps` apart); the range; the ledges shipped against those planned (ledge_faults(); with `ledges_file`,
     the release's ledge_input.gd file, against it too). Prints each check and returns its records, [{"check", "ok", "count", "line"}] in
-    order (`check` names the land checks stage_bisect.CHECKS lists: pits, doors, plates, floors, statements, banks; None for the rest;
+    order (`check` names the land checks: pits, doors, plates, floors, statements, banks; None for the rest;
     `count` its faults; banks, a report, also `share`): the caller reads the records, not the printed words (BAKE.22).
     `pieces` (Verdicts): each check's verdict a piece of the store, reused where every file it read has the bytes it had (FEAT.517);
     None: every check runs (the whole verify, the nightly run's)."""

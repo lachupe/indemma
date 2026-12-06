@@ -110,7 +110,7 @@ from bake.fine import (FineLand, attach_deck_fronts, attach_house_floors, attach
 from bake import landform_field, paint_stage; import land_compile  # noqa: E401,E402,F401  (paint_after_planes() runs paint_stage; the manifest follows its code)
 from bake.surface_io import surface_entrances, surface_inputs, surface_stage, write_paint, write_surface  # noqa: E402,F401
 from bake.fine_stage import fine_stage  # noqa: E402,F401
-from bake import call_cache, cave_shell, coarse_bodies, hand_layers, hand_receipts, horns, side_hand, side_pieces, snapshots, solver, stale  # noqa: E402
+from bake import call_cache, cave_shell, coarse_bodies, hand_layers, hand_receipts, horns, side_hand, side_pieces, snapshots, solver  # noqa: E402
 from bake import sea_cliffs, solve_regions  # noqa: E402
 from bake.open_sides import hand_open_sides  # noqa: E402
 from bake.settle import (AFLOAT_DECK, ARCH_LEAST, BANK_SHARE, BRIDGE_CLEARANCE, BRIDGE_CLEARANCE_MIN, BUILT_OR_DUG,  # noqa: E402,F401
@@ -313,15 +313,12 @@ def argument_parser():
                         "what they read and the code they run, and skip the passes when the key matches (bake/story_cache.py); off: run them every time")
     parser.add_argument("--story-check", action="store_true", help="--story-passes: run the passes even when the story cache has their shifts, and fail unless the bytes are the same")
     parser.add_argument("--snapshots", action="store_true",
-                        help="keep each stage's snapshot in a run folder <storage>/bake-runs/<when>-<label> (bake/snapshots.py; the last BAKE_SNAPSHOT_KEEP runs kept)")
+                        help="keep each stage's snapshot in a run folder <storage>/bake-runs/<when>-<label> (bake/snapshots.py; MUME_BAKE_RUNS moves it; nothing prunes it)")
     parser.add_argument("--snapshot-label", default="bake", metavar="LABEL", help="the run folder's label (default bake)")
     parser.add_argument("--from-stage", default=None, choices=snapshots.ORDER[1:], metavar="NAME",
                         help="run from stage NAME on the snapshot of the stage before it (the newest run that has one, or --snapshot-run); no story passes: the snapshot holds their shifts")
     parser.add_argument("--snapshot-run", default=None, metavar="DIR", help="the run folder --from-stage reads (default: the newest with that snapshot)")
     parser.add_argument("--manifest-only", action="store_true", help="bake nothing: OUT/manifest.json again (release.sh: stage 2 read nothing that changed)")
-    parser.add_argument("--force", action="store_true", help="--from-stage: run even when an input the snapshot was made from has changed (bake/manifest.py)")
-    parser.add_argument("--status", nargs="?", const=os.path.join(PROJECT, "data", "world"), default=None, metavar="DIR",
-                        help="only say whether DIR's bake (default data/world) is fresh (bake/stale.py; --map holds the map too). Exit 0 fresh, 1 stale")
     return parser
 
 
@@ -329,10 +326,6 @@ def bake(argv, made):
     parser = argument_parser()
     args = parser.parse_args(argv)
     args.front_stairs = args.front_stairs or os.path.join(os.path.dirname(os.path.abspath(args.edges)), "front_stairs.json")
-    if args.status:
-        result = stale.status(args.status, {"map": args.map} if "--map" in (sys.argv[1:] if argv is None else argv) else None)
-        print("bake %s: %s" % (args.status, result["reason"]))
-        return 0 if result["fresh"] else 1
     if args.verify:
         from bake import verify
         pieces = verify.Verdicts()
@@ -386,7 +379,7 @@ def bake(argv, made):
 def hold_people(args):
     """The people of every room (O1, place.people): the release's people step wrote them before any Godot step (bake/folk.py write, from
     stage 0-2 inputs). Held here before any stage runs, a bake from a stage's snapshot too (a missing or stale record stops the bake: no
-    stage reads "no people"; whether it is current is bake/stale.py's answer), and shipped as OUT/people.json, which the land's fronts read."""
+    stage reads "no people"; whether it is current is bake/needs.py's answer), and shipped as OUT/people.json, which the land's fronts read."""
     from bake import folk
     os.makedirs(args.out, exist_ok=True)
     people = folk.load_record(args.people)
@@ -443,8 +436,6 @@ def run_stages(ctx, stages, run):
                 log("  snapshot %s: %s (%.0fs)" % (name, run.path, summary["snapshot_seconds"]))
     finally:
         snapshots.ACTIVE = None
-        if run is not None:
-            snapshots.prune(snapshots.keep_count(), say=log)
     if (write_stage in stages or planes_stage in stages) and not ctx.args.story_shifts_only and os.path.isdir(ctx.args.out):
         write_twins(ctx.args.out)
         record = manifest.write(ctx.args.out, manifest_arguments(ctx.args), say=log)
@@ -466,16 +457,6 @@ def bake_from(args, argv, made):
     if said != asked:
         log("  warning: the snapshot was made with %s" % " ".join(said))
     now_inputs = manifest.input_sums(manifest_arguments(args))
-    kept_inputs = parent.record.get("inputs")
-    if kept_inputs is None:
-        log("  warning: the snapshot's run recorded no inputs (made before BAKE.2): they cannot be held")
-    else:
-        moved = stale.moved_before(args.from_stage, kept_inputs, now_inputs)
-        if moved and not args.force:
-            sys.exit("--from-stage %s refused: the snapshot was made from other inputs read before it: %s (bake again, or --force)"
-                     % (args.from_stage, ", ".join(moved)))
-        if moved:
-            log("  warning (--force): the snapshot was made from other inputs: %s" % ", ".join(moved))
     ctx = snapshots.load_ctx(BakeContext, args, folder)
     ctx.reads = PROCESS_READS
     ctx.planes_dump = None

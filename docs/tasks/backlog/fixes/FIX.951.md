@@ -19,7 +19,7 @@ ceiling over open land, logs and trees on every side: no wall of the model and n
 inside lets the walls go and draws nothing for them: either the model's walls stay (cut only toward the camera) or the rooms' own
 sides are laid. Look up the owner first (tools/facts.py who house.model_stands, the lid and fade code in MapRoof).
 
-Fact and owner: to look up first (tools/facts.py who); a new row if none" adds the row>
+Fact and owner: to look up first (tools/facts.py who); a new row if none
 
 ## Acceptance
 

@@ -88,9 +88,8 @@ def verify(out):
 
 
 def storey_parts(f, place, storey):
-    """The mesh parts of one storey as the file carries them (built_parts()), its ways up seated first (ways.seat_ups(): the bake's own order
-    seats them a storey at a time, frame_prep())."""
-    ways.seat_ups(f, place, storey)       # a way up stood in off the wall, before anything is cut or written by its spot
+    """The mesh parts of one storey as the file carries them (built_parts()), its ways seated first (ways.seat())."""
+    ways.seat({storey: f}, place)
     return built_parts(f, place, storey)
 
 
@@ -106,9 +105,8 @@ def built_parts(f, place, storey):
     return ways.lined(f, ways.lined(f, parts, downs, "down"), ups, "up")
 
 
-# The pool (PERF.48 A1+A2). A frame is baked as tasks: frame_prep() loads it and seats its ways up a storey at a time, in the storeys' order
-# (seat_ups() moves the way down under a way up, on another storey, so each storey sees the seats of the storeys before it and not of those
-# after, as the loop over the storeys always did); then each storey's plan_task() (its formations and the floor's aprons; in a split frame
+# The pool (PERF.48 A1+A2). A frame is baked as tasks: frame_prep() loads it and seats all its ways against every storey's field at once
+# (ways.seat(): the field does not depend on the ways); then each storey's plan_task() (its formations and the floor's aprons; in a split frame
 # plan_part()s of PLAN_ROOMS rooms, joined in the parent in the rooms' order), its tiles_task()
 # (tiles, halls, doors' clearance), rooms_task() (zones, room fields, formations) and each hidden way's secret_task(), all from the frame as loaded and the
 # ways as seated when that storey's turn came. A small frame is one task (whole_task()) that runs the same functions in turn. The parent
@@ -159,10 +157,8 @@ def frame_prep(frame, edges, map_path):
     info = {"rock": rock, "rooms": sorted(r.id for r in place.rooms.values() if r.shell),
             "forms": {r.id: r.owner for r in place.rooms.values() if r.shell}}
     doors = copy.deepcopy(place.doors)
-    spots = []
-    for storey in place.storeys():
-        ways.seat_ups(StoreyField(place, storey), place, storey)
-        spots.append((storey, copy.deepcopy(place.way_spots)))
+    ways.seat({storey: StoreyField(place, storey) for storey in place.storeys()}, place)
+    spots = [(storey, copy.deepcopy(place.way_spots)) for storey in place.storeys()]
     hidden = {storey: [i for i, row in enumerate(place.secrets) if place.rooms[row[0]].storey == storey] for storey, _ in spots}
     return {"frame": frame, "place": loaded, "info": info, "doors": doors, "spots": spots, "ways": ways.seated(place), "secrets": hidden,
             "members": {storey: len(place.on(storey)) for storey, _ in spots}}
@@ -176,9 +172,9 @@ def plan_task(place_bytes, spots, storey):
 
 
 def plan_part(place_bytes, spots, storey, lo, hi):
-    """[(room id, its pieces)] of the storey's rooms lo..hi (formations.plan_room(): each room's pieces are its own, from its own seed)."""
+    """[(room id, its pieces)] of the storey's rooms lo..hi (formations.room_pieces(): each room's pieces are its own, from its own seed)."""
     f = StoreyField(placed(place_bytes, spots), storey)
-    return [(r.id, formations.plan_room(f, r)) for r in f.members[lo:hi]]
+    return [(r.id, formations.room_pieces(f, r)) for r in f.members[lo:hi]]
 
 
 def joined_plan(place_bytes, spots, storey, parts):

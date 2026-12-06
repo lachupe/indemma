@@ -731,8 +731,6 @@
  "tools/bake/snapshots.py": "bake/snapshots.py",
  "tools/bake/solver.py": "bake/solver.py",
  "tools/bake/spaces.py": "bake/spaces.py",
- "tools/bake/stage_bisect.py": "bake/stage_bisect.py",
- "tools/bake/stale.py": "bake/stale.py",
  "tools/bake/steps.py": "bake/steps.py",
  "tools/bake/story.py": "bake/story.py",
  "tools/bake/story_cache.py": "bake/story_cache.py",

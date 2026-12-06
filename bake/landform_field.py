@@ -1,5 +1,5 @@
 """The landform field (FEAT.226): the bake's one reader of land_compile's objects (tools/land_compile.py writes
-data/world/landform_groups.json and room_land.json; bake/manifest.py lists both as inputs, so bake/stale.py sees them change).
+data/world/landform_groups.json and room_land.json; bake/manifest.py lists both as inputs, so bake/needs.py sees them change).
 
 The user's rule 1 (2026-11-12): the land's shape follows passability; height is only a means. Per hill (one body of connected hill
 rooms, land_compile's `hill` object):
