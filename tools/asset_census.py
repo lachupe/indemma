@@ -117,8 +117,8 @@ LISTERS = {
     "quit_exit": ("src/runtime/core/quit_exit.gd", "the pipeline cache", "no pack file"),
 }
 RESOLVERS = {
-    "zone_book": ("src/runtime/map/zone_book.gd", "assets/zones/areas/<key or painting>.jpg from data/zones/zones.json "
-                  "(no code plays the area music)"),
+    "zone_book": ("src/runtime/map/zone_book.gd", "assets/zones/areas/<key or painting>.jpg and <key>.mp3 from "
+                  "data/zones/zones.json (the painting on the Zone card, the music by MusicPlayer)"),
     "asset_list": ("tools/asset_list.py", "prop pieces drawn, may or named (the release bake's list)"),
 }
 STRING_DQ = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
@@ -631,12 +631,12 @@ def apply_asset_list(census, pieces, asset_list):
 
 
 def apply_zones(census, root):
-    """ZoneBook.painting_path(): assets/zones/areas/<the entry's painting, or key.jpg>."""
     zones = (json_of(os.path.join(root, ZONES), {}) or {}).get("zones", {})
     n = 0
     for key, entry in zones.items():
         named = str(entry.get("painting", key + ".jpg")) if isinstance(entry, dict) else key + ".jpg"
         n += census.use("%s/%s" % (ZONE_PAINTINGS, named), "resolver:zone_book", "painting of zone '%s' (%s)" % (key, ZONES))
+        n += census.use("%s/%s.mp3" % (ZONE_PAINTINGS, key), "resolver:zone_book", "music of zone '%s' (%s)" % (key, ZONES))
     return n
 
 
