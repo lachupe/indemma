@@ -59,3 +59,7 @@ One path per piece, no run-time switch; a missing model is an error; the losing 
 ### Fable's decision after slice 0 (2026-12-06; <storage>/advice-2026-12-06/perf-models-decisions.md, from perf-models-measure.md)
 
 Models measure the same as code-drawn pieces; the set is look work plus one speed track (the forest). This ticket: rescope to the forest cost track (Mirkwood 8778: greenery 209 draws, 514 k primitives in view, 14.5 M triangles built): first the split per mesh and whether import LODs are chosen (probe, arch and the laptop preset), then distance through draw_reach.gd's dial ranks, then LOD fixed for the whole set at import, density last and only as a question to the user with pictures. A laptop run is needed before any forest change is judged. No paid models now (Q4): each slice's reuse pass first, priced, the user's yes. Status changes once the user has seen the measurement.
+
+### Fable's decision after the laptop run (2026-12-06; <storage>/advice-2026-12-06/perf-models-decisions.md, <storage>/perf/models-1206/laptop/SUMMARY.md)
+
+The laptop draws the forest easily (Mirkwood, laptop preset, Mobile: 13.7 ms standing, 42.8 fps walking, 377 draws, 114 k primitives, 0 late steps); the slow frames are explorer.areas, crowd and the HUD, not greenery. Close: distance, LOD or density buy nothing here, density would cost the look. The numbers this ticket and PERF.6 owed go in from what is measured; no new run. Supersedes the rescope above.
