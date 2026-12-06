@@ -58,7 +58,7 @@ func map_checks(map_path: String) -> void:
 		if not (rooms.get(room, {}) as Dictionary).has(way):
 			continue
 		var ways: Dictionary = Storeys.vertical_ways(catalogue, laid.overlay, catalogue.layout.space(space), {}, catalogue.layout)
-		var wanted: Dictionary = WayRecords.decode((rooms[room] as Dictionary)[way])
+		var wanted: Dictionary = WayRecords.decode((rooms[room] as Dictionary)[way], way)
 		check((ways.get("outside", {}) as Dictionary).get("at", []) == wanted["at"],
 			"%s's seat stands at %s's way %s as the file says: %s vs %s" % [space, room, way, (ways.get("outside", {}) as Dictionary).get("at", []), wanted["at"]])
 		seats += 1

@@ -37,6 +37,7 @@ VEIL_CLEAR = 5.0        # units they keep off the walkable rooms
 VEIL_LEAST = 5          # points; a shorter scrap is no bank
 HEART_PAST = 14.0
 FOOT_LEAN = 0.7
+HEAD_LEAN = 1.9
 DOME = 0.14            # how far a tall wall curves in, per unit of height past the plain cave's
 VOID_NEAR = 3.0      # units from an open shaft over which a wall comes upright and its rim narrows to nothing
 OPEN_NEAR = 0.5      # units off a side into a built room a point of the outline counts as on it (fields.openings()): no wall there
@@ -297,10 +298,14 @@ def way_floors(f, X, Y):
 
 def stands_flat(f, X, Y):
     """0 over the footprint of every way up or down of the storey, hidden ones too (Place.way_spots: ways.piece_box(), ways.hole_box()), and
-    over every door's threshold (thresholds()), rising to 1 at WAY_LEVEL from them: the share of the ground's roll and rise that shows."""
+    its arrow (ways.arrow_points(): where a foot leaves it, the arrow on the floor there), and over every door's threshold (thresholds()),
+    rising to 1 at WAY_LEVEL from them: the share of the ground's roll and rise that shows."""
+    from bake.cave_shell import ways
     out = np.ones(X.shape)
     for _room, box in way_boxes(f):
         out = np.minimum(out, np.clip((past_box(box, X, Y) - WAY_APRON) / WAY_LEVEL, 0.0, 1.0))
+    for ax, ay in ways.arrow_points(f.place, f.storey):
+        out = np.minimum(out, np.clip((np.hypot(X - ax, Y - ay) - ways.ARROW_HALF) / WAY_LEVEL, 0.0, 1.0))
     for r, foot, head, span in getattr(f, "passages", []):     # a side passage (FIX.795 step 3): its whole hollow is its ramp, no roll on it
         _ramp, off = fields.passage_ramp(X, Y, foot, head, span)
         out = np.minimum(out, np.clip((off - fields.WAY_NARROW * r.size.way) / WAY_LEVEL, 0.0, 1.0))
@@ -518,6 +523,17 @@ def upright_at(f, px, py):
     """1 on a way out's flat end (fields.way_end()), falling to 0 at END_NEAR from it: the wall there stands upright, never leaning into the way."""
     lines = getattr(f, "way_ends", [])
     return np.clip(1.0 - f.near_lines(px, py, lines) / END_NEAR, 0.0, 1.0) if lines else np.zeros(np.shape(px))
+
+
+def lean_off_arrows(f, px, py):
+    """How far each wall point may be pushed into the cave and keep off every way's arrow of the storey (ways.arrow_points()): its plan
+    distance to the nearest arrow less ways.ARROW_HALF, so no wall, and no rim on its head, stands over an arrow (fact shell.way_clear)."""
+    from bake.cave_shell import ways
+    arrows = ways.arrow_points(f.place, f.storey)
+    if not len(arrows):
+        return np.full(np.shape(px), np.inf)
+    d = np.min(np.hypot(px[:, None] - arrows[None, :, 0], py[:, None] - arrows[None, :, 1]), axis=1)
+    return np.maximum(d - ways.ARROW_HALF, 0.0)
 
 
 def upright_by_opening(f, px, py):
@@ -831,15 +847,16 @@ def walls(f, loops, seed):
         rim_kept = kept.copy()               # at a side into a built room the cut wall stands upright, its rim still covering the rock's top
         kept = kept * (1.0 - upright_by_opening(f, px, py))
         gap = open_at(f, px, py)
+        clear = lean_off_arrows(f, px, py)
 
         def row(h):
             t = np.clip((h - fl + SINK) / np.maximum(tall + SINK, 0.1), 0.0, 1.0)
-            lean = natural * (FOOT_LEAN * (1 - t) ** 3 + 1.9 * t ** 2.5) + (1 - natural) * (0.1 * (1 - t) ** 3 + 0.3 * t ** 3)
+            lean = natural * (FOOT_LEAN * (1 - t) ** 3 + HEAD_LEAN * t ** 2.5) + (1 - natural) * (0.1 * (1 - t) ** 3 + 0.3 * t ** 3)
             lean = lean + natural * DOME * np.maximum(tall - 5.0, 0.0) * t ** 2
             bump = (value_noise(px / 2.9 + h * 0.21 + seed, py / 2.9 - h * 0.17) - 0.5) * 1.6 \
                 + (value_noise(px / 1.1 + 5.3, py / 1.1 + h * 0.6) - 0.5) * 0.5
             push = (lean + rough * (bump + shelf(px, py, h) * SHELF_DEPTH) * (0.4 + 0.6 * np.sin(np.pi * t))) * kept
-            push = np.minimum(push, room)
+            push = np.minimum(np.minimum(push, room), clear)
             push = off_built_push(f, px, py, nx, ny, push)
             return np.stack([px - nx * push, h, -(py - ny * push)], axis=1)
 

@@ -795,7 +795,12 @@ static func opening(anchor: Dictionary) -> Vector3:
 	return Vector3(middle.x, 0.0, middle.z)
 
 ## Where a foot leaves the way for the room, in the way's frame.
+const MOUTH_AT: String = "mouth_at"
+
 static func mouth(anchor: Dictionary) -> Vector3:
+	var at: Variant = anchor.get(MOUTH_AT)
+	if at is Array and (at as Array).size() == 2:
+		return Vector3(float(at[0]), 0.0, float(at[1]))
 	return Vector3(0.0, 0.0, -size_of(anchor).y / 2.0 - MOUTH)
 
 ## A point of the way's frame in the room's.

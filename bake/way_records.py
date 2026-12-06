@@ -158,6 +158,18 @@ def hole_box(anchor, frame, grow=0.0):
     return placed(anchor, "opening_off", frame, grow)
 
 
+def set_arrow(anchor, frame, point):
+    """The way's arrow (its mouth) set on plan point `point` (east, north), its spot kept: the record's `arrow_off` from the spot, in the
+    spot's units (RoomFrame.from_plan()), what the game reads as its mouth (WayRecords.decode(), RoomWays.mouth())."""
+    local, at = frame.from_plan(point), anchor["at"]
+    anchor["arrow_off"] = (round(local[0] - float(at[0]), 2), round(local[1] - float(at[1]), 2))
+
+
+def arrow_of(anchor):
+    """{"arrow_off": ...} of a way whose arrow the shell set (set_arrow()), for set_shell(); {} for one that keeps the rules' own."""
+    return {"arrow_off": anchor["arrow_off"]} if anchor.get("arrow_off") is not None else {}
+
+
 def arrow_spot(anchor, frame):
     """The plan point (east, north) of the way's arrow (its mouth, WayBuilder) at its spot; the spot itself where the end has none."""
     off = anchor.get("arrow_off") or (0.0, 0.0)
@@ -358,7 +370,7 @@ def shell_spots(doc, rooms, hidden):
             a["linked"] = bool(end.get("shell_linked")) or end.get("placed_by") == "linked"
             a["seat_only"] = not end.get("shell_rule")
             a["far"] = end.get("far", "")
-            a["seated"] = bool(end.get("keep_spot"))
+            a["kept"] = bool(end.get("keep_spot"))
             if (end.get("support") or {}).get("normal"):
                 a["support"] = dict(end["support"])
             out[(k, d)] = a
@@ -398,6 +410,8 @@ def set_shell(doc, seated):
         end["at"] = at + list(end["at"][2:])
         if a.get("support") and end.get("support"):
             end["support"] = a["support"]
+        if a.get("arrow_off") is not None:
+            end["arrow_off"] = [round(float(a["arrow_off"][0]), 2), round(float(a["arrow_off"][1]), 2)]
         if not a.get("seat_only") and not a.get("hidden"):
             end["shell_cut"] = True
         else:

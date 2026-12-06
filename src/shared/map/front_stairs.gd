@@ -83,5 +83,5 @@ static func ends(catalogue: MapCatalogue, id: String, asked: Array[String]) -> D
 	var result: Dictionary = {}
 	for direction: String in ["down", "up"]:
 		if own.has(direction) and (MapPresentation.visible_exit(exits.get(direction, {})) or direction in asked):
-			result[direction] = WayRecords.decode(own[direction])
+			result[direction] = WayRecords.decode(own[direction], direction)
 	return result
