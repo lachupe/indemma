@@ -67,6 +67,13 @@ carries it too: read the change against the frames before it.
   counters are quiet for 120 frames before the first step; the next run decides whether `mode=` returns to the stamp
   (read from the setting) with one FSR frame drawn behind the logo screen.
 
+**The first FSR change, cold** (job perf24-fsr2, fresh caches, 1080p, the probe waiting for 120 frames of quiet counters
+first: 36.9 s, 670 pipelines asked by then; raw `<storage>/perf24/runs/fsr-first-cold/rp/events.txt`): 1.0 -> 0.85 asked
+**0 pipelines** (and 1.0 -> 1.0 and 0.85 -> 0.75 none). So no FSR warm frame and `mode=` stays out of the stamp. The same
+change cost the renderer's CPU 19.3 ms on its second frame (0.7 ms before and after; the wall 66.5 ms on the first): a
+one-time cost of the first FSR frame of a run (likely FSR's own compute shader, which the five counters do not count),
+seen once; later FSR changes in the warm runs cost at most 5 ms.
+
 Not measured yet: 4K (the runs of the first window predate the probe fix), M-b (the tour off/on), M-c (the laptop's
 iGPU, Mobile), the user's look for pumping.
 
@@ -79,5 +86,5 @@ Updated: 2026-12-06
 Commit: branch perf/24-render-scale
 Implemented: the owner, the rule, the switch (off), the stamp without the live scale, M-a at 1080p
 Validation: M-a (above); smokes and quick gate pending
-Next action: the quiet-counter M-a run for the first FSR change; M-b on the test machine; M-c and the look on the laptop
-Blockers / unverified: whether the first FSR frame asks a pipeline; 4K; the laptop
+Next action: M-b on the test machine; M-c and the look on the laptop
+Blockers / unverified: the first FSR frame's one-time 19 ms of renderer CPU (cold); 4K; the laptop
