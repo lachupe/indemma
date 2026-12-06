@@ -577,11 +577,12 @@ func look_of(piece: String, tint: Color, pick: float = 0.0) -> Array:
 		# one of the present models by the piece's own hash (its yaw): A, B, C of a kind side by side
 		var name: String = models[mini(int(pick * models.size()), models.size() - 1)]
 		var key: String = "model|" + name
-		if not _meshes.has(key):
+		var made: Mesh = ModelMeshes.keep(_meshes, key, func() -> Mesh:
 			var mesh: Mesh = NatureKit.mesh(name)
-			if mesh == null:
-				return []
-			_meshes[key] = toned(name, mesh)
+			return toned(name, mesh) if mesh != null else null)
+		if made == null:
+			_meshes.erase(key)
+			return []
 		var own: bool = name.begins_with("lcplants_") or name.begins_with("desolation_models_")    # installed at their real size (FEAT.318)
 		var per: float = float(spec.get("size", 1.0)) / middle if own else NatureKit.scale_for(name, 1.0)
 		var sink: float = float(NatureKit.entry_of(name).get("sink", 0.0)) + NatureKit.base_of(name)

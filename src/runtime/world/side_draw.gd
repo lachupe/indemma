@@ -997,8 +997,9 @@ func canopy_material(shape: Mesh) -> Material:
 
 ## The mesh drawing the file's mesh `name`: a StandIns shape (seed 0) or a made-here box; null for an unknown name.
 func mesh_of(mesh_name: String) -> Mesh:
-	if _meshes.has(mesh_name):
-		return _meshes[mesh_name]
+	return ModelMeshes.keep(_meshes, mesh_name, _make_mesh.bind(mesh_name))
+
+func _make_mesh(mesh_name: String) -> Mesh:
 	var made: Mesh = null
 	if mesh_name == BankMesh.MESH:
 		made = null   # an earth bank is one mesh a tile (bank_of()), no stand-in
@@ -1021,7 +1022,6 @@ func mesh_of(mesh_name: String) -> Mesh:
 	elif KIND_OF.has(mesh_name):
 		var kind: String = KIND_OF[mesh_name]
 		made = StandIns.mesh(kind, 0) if not kind.is_empty() else box()
-	_meshes[mesh_name] = made
 	return made
 
 ## The holder of part `part` of tile node `node` ("Part_x_z", made the first time): what one part's layers stand under.

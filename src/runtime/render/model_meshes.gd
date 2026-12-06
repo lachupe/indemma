@@ -27,6 +27,19 @@ static func of(key: String, make: Callable) -> Mesh:
 		_wait(key, make, paths)
 	return made
 
+static func keep(cache: Dictionary, key: Variant, make: Callable) -> Variant:
+	if cache.has(key):
+		return cache[key]
+	KitLoad.open_scope()
+	var made: Variant = make.call()
+	var paths: PackedStringArray = KitLoad.close_scope()
+	cache[key] = made
+	for path: String in paths:
+		KitLoad.late(path, func(_real: Resource) -> void:
+			if cache.has(key) and is_same(cache[key], made):
+				cache.erase(key))
+	return made
+
 static func found(key: String) -> Mesh:
 	if not _made.has(key):
 		return null

@@ -1295,13 +1295,9 @@ static func mesh_for(kind: String) -> Mesh:
 	if shared_meshes.has(kind): return shared_meshes[kind]
 	if kind == "tree_dead":
 		return dead_tree_mesh()
-	# Every kind the scatter places is a semantic name from the pack. The sphere below is
-	# the fallback for a checkout without the assets, and for anything a future terrain adds
-	# before it has a piece of its own.
 	if NatureKit.has(kind):
 		var supplied: Mesh = NatureKit.mesh(kind)
 		if supplied != null:
-			shared_meshes[kind] = supplied
 			return supplied
 	var sphere := ShapeLibrary.make_sphere(1.0, 1.5, 7, 3)
 	var material := StandardMaterial3D.new()

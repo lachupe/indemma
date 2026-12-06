@@ -225,16 +225,19 @@ static func counts() -> Dictionary[String, float]:
 	return found
 
 static func open_scope() -> void:
-	_scopes.append({})
+	if Threads.main():
+		_scopes.append({})
 
 static func close_scope() -> PackedStringArray:
+	if not Threads.main() or _scopes.is_empty():
+		return PackedStringArray()
 	var closed: Dictionary = _scopes.pop_back()
 	if not _scopes.is_empty():
 		_scopes.back().merge(closed)
 	return PackedStringArray(closed.keys())
 
 static func note_stand_in(path: String) -> void:
-	if not _scopes.is_empty():
+	if Threads.main() and not _scopes.is_empty():
 		_scopes.back()[path] = true
 
 static func note_stand_ins(paths: PackedStringArray) -> void:

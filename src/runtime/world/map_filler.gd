@@ -591,8 +591,9 @@ func make_layer(key: String, dial: bool = false) -> MultiMeshInstance3D:
 ## A region's mesh of a kind, toned by its palette (Palette.for_room() of its block in regions.json), its crowns
 ## opening from above in a dark wood (Palette.canopy()). Shared by the chunks.
 func mesh_for(key: String) -> Mesh:
-	if _meshes.has(key):
-		return _meshes[key]
+	return ModelMeshes.keep(_meshes, key, _make_mesh.bind(key))
+
+func _make_mesh(key: String) -> Mesh:
 	var region: String = key.get_slice("|", 0)
 	var kind: String = key.get_slice("|", 1)
 	var source: Mesh = TerrainDressing.mesh_for(kind)
@@ -609,7 +610,6 @@ func mesh_for(key: String) -> Mesh:
 			copy.surface_set_material(surface, Palette.crowned(Palette.canopy(shaded), source, surface))
 		else:
 			copy.surface_set_material(surface, Palette.crowned(Palette.foliage(shaded), source, surface) if kind == "crown" or NatureKit.is_tree(kind) else shaded)
-	_meshes[key] = copy
 	return copy
 
 ## Tree shadows "near": the pieces of the built chunks within `cells` of the player's cell, in a layer per kind that
