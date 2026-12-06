@@ -20,6 +20,7 @@ func bind(source: SoundSettings) -> void:
 	HudStyle.group_heading(self, "Music")
 	tick(SoundSettings.MUSIC_ON, "Music", "Each area's own music")
 	slider(SoundSettings.MUSIC, "Music volume")
+	slider(SoundSettings.MUSIC_FADE, "Music fade", "Seconds one area's music takes to turn into the next", 1.0)
 	HudStyle.group_heading(self, "Ambience")
 	tick(SoundSettings.AMBIENCE_ON, "Ambience", "The sound of the land and the room")
 	slider(SoundSettings.AMBIENCE, "Ambience volume")
@@ -38,12 +39,13 @@ func tick(key: StringName, words: String, note: String = "") -> void:
 	add_child(SettingsWindow.row(words, box, note))
 	ticks[key] = box
 
-func slider(key: StringName, words: String, note: String = "") -> void:
+func slider(key: StringName, words: String, note: String = "", step: float = 0.01) -> void:
 	var bar := HSlider.new()
+	var span: Vector2 = SoundSettings.range_of(key)
 	bar.name = String(key)
-	bar.min_value = 0.0
-	bar.max_value = 1.0
-	bar.step = 0.01
+	bar.min_value = span.x
+	bar.max_value = span.y
+	bar.step = step
 	bar.custom_minimum_size = Vector2(SLIDER_WIDTH, HudStyle.HIT)
 	HudStyle.keep_keys_away(bar)
 	bar.value_changed.connect(func(at: float) -> void: settings.set_value(key, at, false))

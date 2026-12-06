@@ -11,11 +11,14 @@ const NOTIFY: StringName = &"sound_notify"
 const MUTE: StringName = &"sound_mute"
 const MUSIC_ON: StringName = &"sound_music_on"
 const AMBIENCE_ON: StringName = &"sound_ambience_on"
+const MUSIC_FADE: StringName = &"sound_music_fade"
 const LEVELS: Array[StringName] = [MASTER, MUSIC, AMBIENCE, EFFECTS, NOTIFY]
 const DEFAULTS: Dictionary[StringName, Variant] = {
 	MASTER: 0.7, MUSIC: 0.5, AMBIENCE: 0.6, EFFECTS: 0.8, NOTIFY: 0.7,
-	MUTE: false, MUSIC_ON: true, AMBIENCE_ON: true,
+	MUTE: false, MUSIC_ON: true, AMBIENCE_ON: true, MUSIC_FADE: 25.0,
 }
+const RANGES: Dictionary[StringName, Vector2] = {MUSIC_FADE: Vector2(10.0, 60.0)}
+const LEVEL_RANGE: Vector2 = Vector2(0.0, 1.0)
 
 var path: String = GraphicsSettings.CFG
 var persist: bool = true
@@ -55,4 +58,8 @@ func store(key: StringName) -> void:
 func _typed(key: StringName, raw: Variant) -> Variant:
 	if DEFAULTS[key] is bool:
 		return TypedRead.flag_of(raw)
-	return clampf(TypedRead.num_of(raw), 0.0, 1.0)
+	var span: Vector2 = range_of(key)
+	return clampf(TypedRead.num_of(raw), span.x, span.y)
+
+static func range_of(key: StringName) -> Vector2:
+	return RANGES[key] if RANGES.has(key) else LEVEL_RANGE

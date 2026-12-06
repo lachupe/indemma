@@ -794,3 +794,6 @@ material_kinds_smoke fast
 spell_sounds_smoke map
 cast_stance_smoke map
 caster_voice_smoke map
+music_fade_smoke fast
+music_player_smoke fast
+bed_player_smoke fast

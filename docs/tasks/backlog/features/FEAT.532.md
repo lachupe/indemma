@@ -61,6 +61,31 @@ Rule tests under the dummy audio driver; quick_gate; the user listens before the
 
 The order of steps is the user's of 2026-12-06 (FEAT.454 "Refinement 2026-12-06").
 
+## Spell and cast sounds: FxPlayer's cues (agreed with the Spells and skills session, 2026-12-06)
+
+The user (to both sessions): "Align with sounds session to get sound effects for all spells, casts etc".
+- One clock: spell and cast sounds hang off FxPlayer's cues (src/runtime/world/fx_player.gd, fact fx.event_look, ADR 0264) at the
+  moments it draws. FxPlayer emits `sounded(cue, phase, source: Node3D, at: Vector3, facts)` for gather, release, fizzle, backfire,
+  carrier, impact, kill and ended (ended stops a gather loop or a flying carrier); the SoundEngine subscribes through
+  ctx.ui.combat. A signal because audio is the features layer and FxPlayer the world layer.
+- Emitted before the Settings > Comfort > Spell effects check: sound is independent of the visuals.
+- The sound catalogue is keyed by the cue and phase ("spell/fireball:release"), with the school as fallback; data/fx/effects.json
+  stays visual only. The spells' sound replaces this ticket's own spell hooks (no second hook on CombatBlows.release()).
+- FEAT.523-526 (portals, arrivals, mushroom, icy ring, skills, stealth, watch room) reuse the same signal.
+
+## Review 3 corrections (Fable, 2026-12-06: <storage>/ui/sound-review-fable-3.md, section A; agreed by Spells and skills)
+
+These override "Spell and cast sounds" above where they differ:
+- `sounded` comes from FxPlayer's cue record, emitted before the look-up, the mode and the budget checks: with effects
+  off, the budget full, a spell with no effects.json row, or no figure resolved (source null, `at` the best place known).
+  The rule test pairs gather with ended, also with effects off and the budget full.
+- Blows go on the blow signals only, clang included; spells on `sounded` only; never both for one event (an attack
+  spell's hit is not sounded twice).
+- facts carries yours, school, level, lands_at and serial.
+- The spell's school comes from data/spells/spells.json (fact spell.identity, Spells and skills' owner, one loader in
+  src/shared/data/), not from effects.json.
+- Each built-in sound names its one source event in sound_catalogue.json (`on`), read by one mapper (ADR 0272).
+
 ## Handoff / resume
 
 Updated: 2026-12-06 CET

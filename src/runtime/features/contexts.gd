@@ -545,6 +545,7 @@ class MapContext extends RefCounted:
 	var terrain: WorldTerrainScript = null
 	## The distant ground seen from the room looked at (the explorer's `horizon_view`, made once).
 	var horizon_view: HorizonViewScript = null
+	var zones: ZoneBook = null
 
 	## Gives the three ports at once, for a host that is not the explorer (a test).
 	func bind_ports(catalogue_port: Callable, overlay_port: Callable, window_port: Callable) -> void:

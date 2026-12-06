@@ -119,8 +119,8 @@ func check_strip_and_page() -> void:
 	strip.wheel(wheel)
 	check(is_equal_approx(settings.level(SoundSettings.MASTER), 0.35) and is_equal_approx(page.sliders[SoundSettings.MASTER].value, 0.35),
 		"the wheel over the volume glyph moves Master by a step, on the page too")
-	check(page.is_in_group(SettingsWindow.ROWS_PAGE) and page.ticks.size() == 3 and page.sliders.size() == 5,
-		"the Sound page: mute, music and ambience ticks, five sliders")
+	check(page.is_in_group(SettingsWindow.ROWS_PAGE) and page.ticks.size() == 3 and page.sliders.size() == 6,
+		"the Sound page: mute, music and ambience ticks, five level sliders and the fade")
 	strip.queue_free()
 	page.queue_free()
 	await settle()
