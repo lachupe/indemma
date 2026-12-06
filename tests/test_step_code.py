@@ -1,9 +1,14 @@
 """bake/manifest.py STEP_CODE: a store step is woken by the code it runs, no step runs a bake tool, Dirty knows no step without a row.
+bake/tools/ holds the checks, censuses and reports: an edit there is no bake, and a moved tool has one home.
 
     python3 -m unittest tests.test_step_code
 """
+import ast
 import inspect
+import json
 import os
+import re
+import subprocess
 import sys
 import tempfile
 import time
@@ -45,6 +50,66 @@ class Rows(unittest.TestCase):
         for step in manifest.STEP_CODE:
             files = manifest.step_files(step)
             self.assertEqual([f for f in files if manifest.module_name(f).startswith(manifest.BAKE_TOOLS)], [], step)
+
+
+def tracked(*patterns):
+    out = subprocess.run(["git", "-C", ROOT, "ls-files", "-z", "--"] + list(patterns), check=True, capture_output=True).stdout
+    return [p for p in out.decode().split("\0") if p]
+
+
+def moved_tools():
+    """{old path: new path} of every file that moved into bake/tools/ (tools/moved_paths.json)."""
+    with open(os.path.join(ROOT, "tools", "moved_paths.json")) as handle:
+        return {old: new for old, new in json.load(handle).items() if new.startswith(manifest.BAKE_TOOLS) and old.endswith(".py")}
+
+
+def old_names(old):
+    """The module names a file was imported by at its old path: tools/x.py is `x` and `tools.x`, bake/x.py is `bake.x`."""
+    dotted = old[:-3].replace("/", ".")
+    return {dotted, dotted.split(".", 1)[1]} if dotted.startswith("tools.") else {dotted}
+
+
+def imported(path):
+    with open(os.path.join(ROOT, path), encoding="utf-8") as handle:
+        tree = ast.parse(handle.read(), path)
+    names = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names.update(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            names.add(node.module)
+            names.update(node.module + "." + alias.name for alias in node.names)
+    return names
+
+
+class BakeTools(unittest.TestCase):
+    def test_an_edit_of_a_bake_tool_is_no_bake(self):
+        tools = tracked(manifest.BAKE_TOOLS)
+        self.assertTrue(tools)
+        triggers, reach = manifest.trigger_paths(), manifest.godot_reach()
+        self.assertEqual([p for p in tools if manifest.kind_of_path(p, triggers, reach) != "not"], [])
+
+    def test_a_moved_tool_left_nothing_at_its_old_path(self):
+        self.assertEqual([old for old in moved_tools() if os.path.exists(os.path.join(ROOT, old))], [])
+
+    def test_no_code_imports_a_moved_tool_by_its_old_name(self):
+        old = {name: path for path in moved_tools() for name in old_names(path)}
+        found = []
+        for path in tracked("*.py"):
+            names = imported(path) & set(old)
+            found += ["%s imports %s (%s moved)" % (path, name, old[name]) for name in sorted(names)]
+        self.assertEqual(found, [])
+
+    def test_no_script_runs_a_moved_tool_at_its_old_path(self):
+        moved = moved_tools()
+        run = re.compile(r"(?<![\w./-])(%s)(?![\w-])" % "|".join(re.escape(p) for p in sorted(moved, key=len, reverse=True)))
+        modules = re.compile(r"-m (%s)(?![\w.])" % "|".join(re.escape(p[:-3].replace("/", ".")) for p in moved if p.startswith("bake/")))
+        found = []
+        for path in tracked("*.sh"):
+            with open(os.path.join(ROOT, path), encoding="utf-8", errors="replace") as handle:
+                text = handle.read()
+            found += ["%s runs %s" % (path, hit) for hit in sorted(set(run.findall(text)) | set(modules.findall(text)))]
+        self.assertEqual(found, [])
 
 
 class Keys(unittest.TestCase):
