@@ -13,7 +13,7 @@ outer, east -1..1 inner, the room itself in the middle, "" for none); settlement
 enclosed space it stands in, Settlements.settlement_of(), as the layout holds it; {} in the world)."""
 from __future__ import annotations
 
-WORLD = "world"
+WORLD = ""
 GRID_SIZE = 16.0
 UNDER = "UNDER"
 CORNER_CLEAR = 0.5

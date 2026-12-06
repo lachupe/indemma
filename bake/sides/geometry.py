@@ -7,6 +7,7 @@ import math
 
 import numpy as np
 
+from bake.room_facts.layout import WORLD
 from bake.settle import BUILT_OR_DUG
 
 F = np.float32
@@ -19,7 +20,6 @@ CROSSING_ROOM = F(5.8)
 CMP_EPSILON = 0.00001
 HORIZONTAL = ("west", "north", "east", "south")
 NORMALS = ((-1.0, 0.0), (0.0, -1.0), (1.0, 0.0), (0.0, 1.0))
-WORLD = "world"
 
 
 def piece_rect(layout, rid):
