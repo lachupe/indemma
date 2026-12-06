@@ -5374,6 +5374,25 @@
    "drawn_check": "tests/fx_player_smoke.gd (shell_checks: a tint and the sanctuary shell are one overlay with the shell its next pass, the shell alone once the tint goes, nothing left once it ends; the budget keeps the player's and the target's shells)",
    "ticket": "FEAT.521",
    "state": "settled"
+  },
+  {
+   "id": "guide.walk",
+   "sees": "whether a start walks the newcomer guide (FEAT.442) and from which page, or shows its slide show: the first start walks every page of data/guide/pages.json in its order, an interrupted walk resumes at the page reached, later starts and the time after the walk show the slide show (least seen first, no settings, no data question); none in a start that restarts for its renderer, nor in a test or tool run",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/guide/guide.gd:at_start",
+   "record": "user://map-loader.json guide_walked, guide_page, guide_seen (Settings section guide, fact settings.store); the data question's answer stays FindsShare's (install.cfg asked/enabled)",
+   "readers": [
+    "src/runtime/app/start_controller.gd",
+    "src/runtime/app/explorer_root.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/guide_smoke.gd"
+   ],
+   "drawn_check": "tests/guide_smoke.gd (the walk's pages in the data's order on the logo screen; the page reached kept and resumed; the data question's two answers drawn the same size and role, unfocused, Enter and the arrows doing nothing there; the slide show drawing no setting; no guide in a start that restarts)",
+   "ticket": "FEAT.442",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

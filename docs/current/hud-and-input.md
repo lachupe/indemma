@@ -383,6 +383,26 @@ rows 20 (FIX.452; `tests/hud_targets_smoke.gd`).
 7. Game › Log off… (also under the system buttons' "…"; `LogOffController`)
    offers Rent at an inn, else Disconnect from MUME or Quit and drop equipment (confirmed twice).
 
+**The logo screen and the newcomer guide** (ADR 0209, FEAT.442 slice 1). `MapGate`'s veil is the logo screen
+(`LogoScreen`): until a character is in, it stands behind the start window, the login and the character select. The
+guide (`Guide`, `src/runtime/hud/guide/`) stands on it. Its pages are data, `data/guide/pages.json`, in the order
+there; pictures under `assets/guide/`, a page without one shows an empty frame (and its listed lines, if any).
+- **First start**: the guide walks every page in the data's order before the start window opens (`StartController`
+  holds it until `walk_ended`); Next, Enter and the right arrow go on, Back and the left arrow go back. A page's setting
+  is the game's own: it names registry entries (`choices`: a submenu's radio entries; `check`: one tick shown as two
+  words; `tick`: one tick), shows what is chosen and writes through `MenuRegistry.run()`, at once. The data question
+  page shows `DataProgramDialog`'s words with Not now and Join, the same size and role, neither focused; Enter, the
+  arrows, Next and Back do nothing there; the answer goes through `FindsShare.answer_offer()` and is asked once per
+  install (an answered install's walk leaves it out). The page reached is kept (Settings section `guide`), so an
+  interrupted walk resumes there. No guide opens in a start that restarts for its renderer (`MapExplorer.restarting`),
+  nor in a test or tool run.
+- **Later starts** (and after the walk): the slide show, in the left third beside the windows: least seen first, 12 s a
+  page with a cross-fade, the arrows flip, the pointer over it pauses it; no settings, a dim "Change it in …" line with
+  the registry path instead; never the data question.
+- **Game › Guide…** opens the walk's form over the game, every page but the question, the dots clickable, Escape or
+  Close leaves it. **Game › Proxy** holds the link choice (MMapper or the integrated core), the start window's Proxy
+  line's twin through `StartController.choose_link()`; the guide's MMapper page writes it.
+
 `ProfileScreen` makes or edits a profile: name, MUME character name, sex, side, race and subrace
 (`data/races.json`), class, body, and the Discovery section. The body stands on a 320x440 stage left of the fields
 (160x220 where the room is narrow): a drag turns it, a row of buttons shows it standing, walking, sitting, resting, on

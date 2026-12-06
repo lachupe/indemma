@@ -92,3 +92,14 @@ Implemented: none
 Validation: none
 Next action: slice 1, the guide shell on the logo screen with the sixteen pages of guide-draft-2/DRAFT.md and its code-made pictures (after the ADR 0209 logo screen lands)
 Blockers / unverified: FEAT.422 (the warm-up progress) for the timing
+
+Slice 1 (2026-12-06, branch feat/guide-shell-442): the shell and the walk. MapGate's veil is the logo screen; the guide
+(src/runtime/hud/guide/) stands on it; pages are data (data/guide/pages.json, the user's order of DRAFT.md sections 7+8,
+26 pages; chapters placed by the builder: I Arriving 1-7, II Finding your feet 8-14, III Making it yours 15-18, IV Good
+to know 19-26); six pictures cut from render2.py's pages (assets/guide/), the rest an empty frame or their listed lines.
+Settings are registry entries (palette, room description, third-person mouse tick, Game › Proxy new for the link).
+First start walks every page before the start window; the data question (page 7) asked once per install; the walk
+resumes at its page; later starts the slide show; Game › Guide…. Fact guide.walk; tests/guide_smoke.gd.
+Open: the views page's "Start in" (question to Fable, <storage>/guide-draft-2/QUESTION-FABLE.md: today the profile
+decides the start view); the logo screen's own bar stays hidden in the game (the loading line is the one bar until
+FEAT.436 folds it in); the palette page's picture shows three palettes that are not in the game yet (FEAT.493).

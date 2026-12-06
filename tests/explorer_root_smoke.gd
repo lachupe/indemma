@@ -24,6 +24,7 @@ const EXPECTED_ORDER: PackedStringArray = [
 	"res://src/runtime/features/far_ways.gd",
 	"res://src/runtime/hud/live_capture.gd",
 	"res://src/runtime/features/finds_share.gd",
+	"res://src/runtime/hud/guide/guide.gd",
 	"res://src/runtime/hud/group_asks.gd",
 	"res://src/runtime/features/demo_entry.gd",
 ]

@@ -1,0 +1,59 @@
+extends SceneTree
+
+const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
+
+const PAGES: PackedStringArray = ["this_is_indemma", "choose_your_look", "help_the_map_grow", "the_built_in_client"]
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	if not HeadlessWorld.require_drawing("guide_pictures"):
+		quit(2)
+		return
+	var out: String = HeadlessWorld.argument("out")
+	if out.is_empty():
+		printerr("guide_pictures: --out=FOLDER [--pages=ID,ID] [--slides]")
+		quit(2)
+		return
+	DirAccess.make_dir_recursive_absolute(out)
+	var wanted: PackedStringArray = PAGES
+	if not HeadlessWorld.argument("pages").is_empty():
+		wanted = HeadlessWorld.argument("pages").split(",", false)
+	root.size = Vector2i(1920, 1080)
+	var app: MapExplorer = load("res://scenes/world.tscn").instantiate()
+	app.auto_load = false
+	app.persist_settings = false
+	root.add_child(app)
+	for i: int in range(5):
+		await process_frame
+	app.start_controller.setup()
+	app.start_controller.phase = "choose"
+	app.start_controller.set_in_game(false)
+	var guide: Guide = app.guide
+	guide.opens_by_itself = true
+	guide.save = func() -> void: pass
+	guide.at_start(app.hud.gate.veil)
+	for id: String in wanted:
+		var at: int = guide.order.find(id)
+		if at < 0:
+			printerr("guide_pictures: no page %s in the walk" % id)
+			continue
+		guide.at = at
+		guide._show()
+		await _save(out.path_join("%02d-%s.png" % [at + 1, id]))
+	if "--slides" in OS.get_cmdline_user_args():
+		guide.finish_walk()
+		app.start_controller.screen.open()
+		await _save(out.path_join("slides-%s.png" % guide.current()))
+	quit(0)
+
+
+func _save(path: String) -> void:
+	for i: int in range(8):
+		await process_frame
+	await RenderingServer.frame_post_draw
+	var err: Error = root.get_texture().get_image().save_png(path)
+	print("guide_pictures: %s (%s)" % [path, error_string(err)])

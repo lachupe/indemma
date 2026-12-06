@@ -235,6 +235,8 @@ var navigator: Navigator = Navigator.new(contexts) # src/runtime/app/navigator.g
 var profiles_controller: ProfilesController = ProfilesController.new(contexts)
 # -- StartController (src/runtime/app/start_controller.gd): the start window, Log in or Play offline (TODO 11.10).
 var start_controller: StartController = StartController.new(contexts)
+var guide := Guide.new()
+var restarting: bool = false
 ## Where the profiles are kept. It writes nothing while persist_settings is false.
 var profiles: ProfileStoreScript
 ## The profile being played: its profile.json, with its `slug`. Empty until one is chosen.
@@ -466,7 +468,8 @@ func _ready() -> void:
 			elif argument.begins_with("--overlay="): overlay_path = argument.trim_prefix("--overlay=")
 			elif argument.begins_with("--room="): initial_reference = argument.trim_prefix("--room=")
 		print(MemoryBudget.words(MemoryBudget.read()))
-		if RendererChoice.check_at_start(self, kept): # Game > Renderer: starting again on another renderer, no load
+		restarting = RendererChoice.check_at_start(self, kept)
+		if restarting:
 			pass
 		elif MapSeed.is_seed(map_path):
 			startup_watch.begin_load(map_path, overlay_path)

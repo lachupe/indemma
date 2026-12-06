@@ -1,0 +1,363 @@
+class_name GuidePageView
+extends Control
+
+signal next_pressed
+signal back_pressed
+signal close_pressed
+signal dot_pressed(index: int)
+signal choice_pressed(index: int)
+signal answered(join: bool)
+
+const FULL := Vector2(1920.0, 1080.0)
+const COMPACT := Vector2(960.0, 1080.0)
+const WORDMARK_SIZE: float = 28.0
+const CHAPTER_SIZE: float = 20.0
+const HEADLINE_SIZE: float = 54.0
+const HEADLINE_COMPACT: float = 40.0
+const FOOTER_SIZE: float = 30.0
+const FOOTER_COMPACT: float = 25.0
+const BODY_SIZE: float = 28.0
+const WORDS_SIZE: float = 19.0
+const WORDS_HEADING: float = 15.0
+const SIDE: float = 120.0
+const PICTURE_ASPECT: float = 1.96
+const FADE_SECONDS: float = 0.6
+const DOT: float = 5.0
+const DOT_STEP: float = 18.0
+const CHAPTER_GAP: float = 14.0
+const FRAME_EDGE := Color(LogoScreen.ACCENT, 0.35)
+const WORDS_FONT: FontFile = preload("res://assets/fonts/CormorantGaramond-Italic.ttf")
+
+class Dots extends Control:
+	signal picked(index: int)
+	var marks: Array[Dictionary] = []
+	var clickable: bool = false
+	var unit: float = 1.0
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_STOP
+
+	func centres() -> Array[Vector2]:
+		var out: Array[Vector2] = []
+		var x: float = 0.0
+		var last: int = -1
+		for mark: Dictionary in marks:
+			var chapter: int = int(mark.get("chapter", 0))
+			if last >= 0 and chapter != last:
+				x += CHAPTER_GAP * unit
+			last = chapter
+			out.append(Vector2(x, size.y / 2.0))
+			x += DOT_STEP * unit
+		var width: float = x - DOT_STEP * unit
+		for at: int in range(out.size()):
+			out[at].x += (size.x - width) / 2.0
+		return out
+
+	func _draw() -> void:
+		var at: int = 0
+		for centre: Vector2 in centres():
+			var current: bool = bool(marks[at].get("current", false))
+			draw_circle(centre, DOT * unit * (1.3 if current else 1.0),
+				LogoScreen.TITLE_COLOUR if current else Color(LogoScreen.ACCENT, 0.55))
+			at += 1
+
+	func _gui_input(event: InputEvent) -> void:
+		if not clickable or not event is InputEventMouseButton:
+			return
+		var click: InputEventMouseButton = event
+		if not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
+			return
+		var at: int = 0
+		for centre: Vector2 in centres():
+			if absf(click.position.x - centre.x) <= DOT_STEP * unit / 2.0:
+				picked.emit(at)
+				accept_event()
+				return
+			at += 1
+
+var compact: bool = false
+var page_id: String = ""
+var content := Control.new()
+var wordmark: Label
+var chapter: Label
+var headline: Label
+var picture := TextureRect.new()
+var frame := Panel.new()
+var body := VBoxContainer.new()
+var words := VBoxContainer.new()
+var footer: Label
+var row := HBoxContainer.new()
+var setting_box := HBoxContainer.new()
+var where_line: Label
+var back_button := Button.new()
+var next_button := Button.new()
+var close_button := Button.new()
+var not_now_button := Button.new()
+var join_button := Button.new()
+var dots := Dots.new()
+var setting: GuideSetting = null
+var _title_font := FontVariation.new()
+var _commands: bool = false
+var _question: bool = false
+var _fade: Tween = null
+
+
+func _init() -> void:
+	name = "GuidePageView"
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_title_font.base_font = LogoScreen.TITLE_FONT
+	content.mouse_filter = Control.MOUSE_FILTER_PASS
+	add_child(content)
+	wordmark = _label(LogoScreen.TITLE_TEXT, _title_font, LogoScreen.TEXT_COLOUR)
+	chapter = _label("", _title_font, Color(LogoScreen.ACCENT, 0.95))
+	headline = _label("", _title_font, LogoScreen.TITLE_COLOUR)
+	headline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	headline.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(picture)
+	var edge := StyleBoxFlat.new()
+	edge.bg_color = Color(LogoScreen.INNER, 0.55)
+	edge.border_color = FRAME_EDGE
+	edge.set_border_width_all(1)
+	edge.set_corner_radius_all(6)
+	frame.add_theme_stylebox_override("panel", edge)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(frame)
+	body.alignment = BoxContainer.ALIGNMENT_CENTER
+	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(body)
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(words)
+	footer = _label("", WORDS_FONT, LogoScreen.TEXT_COLOUR)
+	footer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	footer.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	row.add_theme_constant_override("separation", 8)
+	content.add_child(row)
+	setting_box.add_theme_constant_override("separation", 8)
+	setting_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(setting_box)
+	where_line = HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
+	HudStyle.window_button(close_button, "Close", &"", func() -> void: close_pressed.emit())
+	HudStyle.window_button(back_button, "‹ Back", &"", func() -> void: back_pressed.emit())
+	HudStyle.window_button(next_button, "Next ›", &"primary", func() -> void: next_pressed.emit())
+	HudStyle.window_button(not_now_button, "Not now", &"", func() -> void: answered.emit(false))
+	HudStyle.window_button(join_button, "Join", &"", func() -> void: answered.emit(true))
+	var widest: float = maxf(not_now_button.get_combined_minimum_size().x, join_button.get_combined_minimum_size().x)
+	for button: Button in [not_now_button, join_button]:
+		button.custom_minimum_size.x = widest
+	for button: Button in [close_button, back_button, not_now_button, join_button, next_button]:
+		row.add_child(button)
+	dots.picked.connect(func(index: int) -> void: dot_pressed.emit(index))
+	content.add_child(dots)
+	resized.connect(_layout)
+
+
+func show_page(model: Dictionary, fade: bool = false) -> void:
+	page_id = str(model.get("id", ""))
+	_question = bool(model.get("question", false))
+	_commands = bool(model.get("commands", false))
+	chapter.text = str(model.get("chapter_line", ""))
+	headline.text = str(model.get("headline", ""))
+	footer.text = str(model.get("footer", ""))
+	var texture: Texture2D = model.get("picture") as Texture2D
+	picture.texture = texture
+	picture.visible = texture != null
+	frame.visible = texture == null
+	_fill_body(model.get("body", PackedStringArray()))
+	_fill_words(model.get("words", []))
+	setting = model.get("setting") as GuideSetting
+	_fill_setting(str(model.get("where", "")))
+	close_button.visible = bool(model.get("close", false))
+	back_button.visible = bool(model.get("back", false)) and not _question
+	next_button.visible = bool(model.get("next", false)) and not _question
+	next_button.text = str(model.get("next_words", "Next ›"))
+	not_now_button.visible = _question
+	join_button.visible = _question
+	row.visible = _question or close_button.visible or back_button.visible or next_button.visible or setting_box.get_child_count() > 0
+	dots.marks.assign(model.get("dots", []))
+	dots.clickable = bool(model.get("dots_click", false))
+	dots.mouse_filter = Control.MOUSE_FILTER_STOP if dots.clickable else Control.MOUSE_FILTER_IGNORE
+	_layout()
+	dots.queue_redraw()
+	if fade:
+		if _fade != null:
+			_fade.kill()
+		content.modulate.a = 0.0
+		_fade = create_tween()
+		_fade.tween_property(content, "modulate:a", 1.0, FADE_SECONDS)
+	else:
+		content.modulate.a = 1.0
+
+
+func refresh_setting() -> void:
+	if setting == null:
+		return
+	setting.refresh()
+	var at: int = 0
+	for control: Node in setting_box.get_children():
+		if control is BaseButton and at < setting.choices.size():
+			var button: BaseButton = control
+			button.set_pressed_no_signal(setting.choices[at].chosen)
+			button.disabled = not setting.choices[at].enabled
+			at += 1
+
+
+func design() -> Vector2:
+	return COMPACT if compact else FULL
+
+
+func scale_now() -> float:
+	var room: Vector2 = design()
+	return minf(size.x / room.x, size.y / room.y)
+
+
+func _fill_body(lines: Variant) -> void:
+	for old: Node in body.get_children():
+		old.queue_free()
+		body.remove_child(old)
+	for line: Variant in lines:
+		var label := Label.new()
+		label.text = str(line) if _commands else "·  " + str(line)
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.add_theme_color_override("font_color", LogoScreen.TEXT_COLOUR)
+		label.add_theme_font_override("font", HudStyle.monospace() if _commands else WORDS_FONT)
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		body.add_child(label)
+
+
+func _fill_words(parts: Variant) -> void:
+	for old: Node in words.get_children():
+		old.queue_free()
+		words.remove_child(old)
+	for part: Variant in parts:
+		var pair: Array = part
+		if not str(pair[0]).is_empty():
+			var heading := Label.new()
+			heading.text = str(pair[0]).to_upper()
+			heading.add_theme_color_override("font_color", LogoScreen.ACCENT)
+			heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			heading.set_meta(&"heading", true)
+			words.add_child(heading)
+		var said := Label.new()
+		said.text = str(pair[1])
+		said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		said.add_theme_color_override("font_color", LogoScreen.TEXT_COLOUR)
+		said.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		words.add_child(said)
+	words.visible = words.get_child_count() > 0
+
+
+func _fill_setting(where: String) -> void:
+	for old: Node in setting_box.get_children():
+		setting_box.remove_child(old)
+		if old != where_line:
+			old.queue_free()
+	if not where.is_empty():
+		where_line.text = where
+		setting_box.add_child(where_line)
+		return
+	if setting == null:
+		return
+	var at: int = 0
+	for choice: GuideSetting.Choice in setting.choices:
+		var index: int = at
+		var control: BaseButton
+		if setting.form == GuideSetting.TICK:
+			var tick := CheckBox.new()
+			tick.text = choice.words
+			tick.focus_mode = Control.FOCUS_NONE
+			control = tick
+		else:
+			var button := Button.new()
+			HudStyle.window_button(button, choice.words)
+			button.toggle_mode = true
+			control = button
+		control.set_pressed_no_signal(choice.chosen)
+		control.disabled = not choice.enabled
+		control.pressed.connect(func() -> void: choice_pressed.emit(index))
+		setting_box.add_child(control)
+		at += 1
+
+
+func _label(text: String, font: Font, colour: Color) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_override("font", font)
+	label.add_theme_color_override("font_color", colour)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(label)
+	return label
+
+
+func _layout() -> void:
+	if size.x <= 0.0 or size.y <= 0.0:
+		return
+	content.size = size
+	var room: Vector2 = design()
+	var k: float = scale_now()
+	var origin := Vector2((size.x - room.x * k) / 2.0, (size.y - room.y * k) / 2.0)
+	var place := func(control: Control, rect: Rect2) -> void:
+		control.position = (origin + rect.position * k).round()
+		control.size = (rect.size * k).round()
+	wordmark.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	wordmark.add_theme_font_size_override("font_size", maxi(1, roundi(WORDMARK_SIZE * k)))
+	place.call(wordmark, Rect2(56.0, 26.0, 400.0, 40.0))
+	chapter.add_theme_font_size_override("font_size", maxi(1, roundi(CHAPTER_SIZE * k)))
+	place.call(chapter, Rect2(0.0, 30.0, room.x, 30.0))
+	var head_size: float = HEADLINE_COMPACT if compact else HEADLINE_SIZE
+	var head_lines: float = 2.0 if compact else 1.0
+	headline.add_theme_font_size_override("font_size", maxi(1, roundi(head_size * k)))
+	var head_h: float = head_size * 1.35 * head_lines
+	place.call(headline, Rect2(40.0, 64.0, room.x - 80.0, head_h))
+	var bottom: float = room.y - 60.0
+	var dots_rect := Rect2(0.0, bottom - 16.0, room.x, 16.0)
+	var row_h: float = maxf(44.0, (row.get_combined_minimum_size().y + 8.0) / k)
+	var row_rect := Rect2(SIDE * (0.4 if compact else 1.0), dots_rect.position.y - 22.0 - row_h, room.x - SIDE * (0.8 if compact else 2.0), row_h)
+	var foot_size: float = FOOTER_COMPACT if compact else FOOTER_SIZE
+	var foot_h: float = foot_size * 1.3 * (3.0 if compact else 2.0)
+	var foot_w: float = minf(room.x - (60.0 if compact else 260.0), 1400.0)
+	var foot_rect := Rect2((room.x - foot_w) / 2.0, row_rect.position.y - 14.0 - foot_h, foot_w, foot_h)
+	footer.add_theme_font_size_override("font_size", maxi(1, roundi(foot_size * k)))
+	place.call(footer, foot_rect)
+	var top: float = 64.0 + head_h + 20.0
+	var area := Rect2(SIDE * (0.3 if compact else 1.0), top, room.x - SIDE * (0.6 if compact else 2.0), foot_rect.position.y - 18.0 - top)
+	if _question:
+		_layout_question(area, place, k)
+	else:
+		words.visible = false
+		var wide: float = minf(area.size.x, area.size.y * PICTURE_ASPECT)
+		var sheet := Rect2(area.position.x + (area.size.x - wide) / 2.0, area.position.y, wide, area.size.y)
+		place.call(picture, sheet)
+		var tight: float = wide / PICTURE_ASPECT
+		place.call(frame, Rect2(sheet.position.x, sheet.position.y + (sheet.size.y - tight) / 2.0, wide, tight))
+	_layout_body(k)
+	place.call(row, row_rect)
+	place.call(dots, dots_rect)
+	dots.unit = k
+
+
+func _layout_question(area: Rect2, place: Callable, k: float) -> void:
+	var aspect: float = 0.945
+	if picture.texture != null:
+		aspect = float(picture.texture.get_width()) / maxf(1.0, float(picture.texture.get_height()))
+	var pic_w: float = minf(area.size.x * 0.42, area.size.y * aspect)
+	place.call(picture, Rect2(area.position.x, area.position.y, pic_w, area.size.y))
+	var left: float = area.position.x + pic_w + 48.0
+	place.call(words, Rect2(left, area.position.y, area.position.x + area.size.x - left, area.size.y))
+	words.add_theme_constant_override("separation", roundi(8.0 * k))
+	for label: Node in words.get_children():
+		var size_now: float = WORDS_HEADING if (label as Label).has_meta(&"heading") else WORDS_SIZE
+		(label as Label).add_theme_font_size_override("font_size", maxi(1, roundi(size_now * k)))
+	words.visible = words.get_child_count() > 0
+
+
+func _layout_body(k: float) -> void:
+	var inset: float = 48.0 * k
+	body.position = Vector2(inset, inset)
+	body.size = Vector2(maxf(1.0, frame.size.x - 2.0 * inset), maxf(1.0, frame.size.y - 2.0 * inset))
+	body.add_theme_constant_override("separation", roundi(10.0 * k))
+	for label: Node in body.get_children():
+		(label as Label).add_theme_font_size_override("font_size", maxi(1, roundi((BODY_SIZE * (0.8 if _commands else 1.0)) * k)))

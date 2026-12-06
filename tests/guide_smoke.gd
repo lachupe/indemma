@@ -1,0 +1,221 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+var app: Node3D
+var failed: bool = false
+
+
+func _initialize() -> void:
+	call_deferred("run")
+
+
+func run() -> void:
+	root.size = Vector2i(1920, 1080)
+	app = load("res://scenes/world.tscn").instantiate()
+	app.auto_load = false
+	app.persist_settings = false
+	var link := OfflineLink.new()
+	link.attached = false
+	link.driving = false
+	link.open_state = ""
+	app.link.free()
+	app.link = link
+	root.add_child(app)
+	await settle(5)
+	var registry: MenuRegistry = app.hud.menu.registry
+	app.start_controller.setup()
+	app.start_controller.phase = "choose"
+	await book_follows_data()
+	await settings_write_through_registry(registry)
+	await walk_rules(registry)
+	await not_twice_after_restart(registry)
+	await opens_from_menu(registry)
+	app.queue_free()
+	await settle()
+	print("guide_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
+	end_test(1 if failed else 0)
+
+
+func data_ids() -> PackedStringArray:
+	var doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GuideBook.PATH))
+	var out := PackedStringArray()
+	for row: Dictionary in doc["pages"]:
+		out.append(str(row["id"]))
+	return out
+
+
+func question_ids(book: GuideBook) -> PackedStringArray:
+	var out := PackedStringArray()
+	for row: Dictionary in book.pages:
+		if GuideBook.is_question(row):
+			out.append(str(row["id"]))
+	return out
+
+
+func book_follows_data() -> void:
+	var book := GuideBook.read()
+	check(book.problems.is_empty(), "the guide's data reads without a problem: %s" % [book.problems])
+	check(book.ids() == data_ids(), "the pages stand in the data file's order")
+	check(book.walk(false) == data_ids(), "a first walk shows every page in the data's order")
+	var asked: PackedStringArray = question_ids(book)
+	check(asked.size() == 1, "the data question is one page of the book")
+	for id: String in asked:
+		check(not id in book.walk(true), "once answered, the walk leaves the question out")
+		check(not id in book.slides(), "the slide show never shows the question")
+	var seen: Dictionary = {book.slides()[0]: 3}
+	check(GuideBook.least_seen_first(book.slides(), seen)[-1] == book.slides()[0], "the slide show puts the most seen page last")
+
+
+func settings_write_through_registry(registry: MenuRegistry) -> void:
+	var book := GuideBook.read()
+	var with_setting: int = 0
+	for row: Dictionary in book.pages:
+		if not row.has("setting"):
+			continue
+		with_setting += 1
+		var setting: GuideSetting = GuideSetting.of(row["setting"], registry)
+		check(setting != null, "page %s's setting names entries the game's menu registry has" % row["id"])
+		if setting == null:
+			continue
+		check(not setting.where.is_empty(), "page %s says where its setting lives: %s" % [row["id"], setting.where])
+		var chosen_before: int = -1
+		var shown_chosen: int = 0
+		for at: int in range(setting.choices.size()):
+			if setting.choices[at].chosen:
+				shown_chosen += 1
+				chosen_before = at
+		check(shown_chosen >= 1 or setting.form == GuideSetting.TICK, "page %s shows the state the game has chosen" % row["id"])
+		for at: int in range(setting.choices.size()):
+			if not setting.choices[at].enabled:
+				continue
+			var id: StringName = setting.choices[at].id
+			var ticked_before: bool = registry.find(id).is_ticked()
+			setting.choose(at)
+			var ticked: bool = registry.find(id).is_ticked()
+			match setting.form:
+				GuideSetting.CHOICES:
+					check(ticked and setting.choices[at].chosen, "page %s: choosing %s writes the game's own setting" % [row["id"], setting.choices[at].words])
+				GuideSetting.CHECK:
+					check(ticked == setting.choices[at].on, "page %s: %s writes the game's own setting" % [row["id"], setting.choices[at].words])
+				GuideSetting.TICK:
+					check(ticked != ticked_before, "page %s: the tick turns the game's own setting" % row["id"])
+					setting.choose(at)
+		if chosen_before >= 0:
+			setting.choose(chosen_before)
+	check(with_setting > 0, "some pages carry a setting")
+
+
+func make_guide(registry: MenuRegistry) -> Guide:
+	var guide := Guide.new()
+	guide.registry = registry
+	guide.opens_by_itself = true
+	guide.save = func() -> void: pass
+	root.add_child(guide)
+	return guide
+
+
+func key(keycode: Key) -> InputEventKey:
+	var event := InputEventKey.new()
+	event.keycode = keycode
+	event.pressed = true
+	return event
+
+
+func walk_rules(registry: MenuRegistry) -> void:
+	var backdrop := LogoScreen.new()
+	root.add_child(backdrop)
+	var guide: Guide = make_guide(registry)
+	var answered: Array = []
+	var asked := [false]
+	guide.question_answered = func() -> bool: return asked[0]
+	guide.answer_question = func(join: bool) -> void:
+		answered.append(join)
+		asked[0] = true
+	var ended := [false]
+	guide.walk_ended.connect(func() -> void: ended[0] = true)
+	guide.at_start(backdrop)
+	await settle()
+	check(guide.walking() and guide.current() == guide.book.ids()[0], "a first start walks, from the first page")
+	check(guide.view.is_visible_in_tree() and guide.view.get_parent() == backdrop, "the guide stands on the logo screen")
+	guide._unhandled_key_input(key(KEY_ENTER))
+	check(guide.current() == guide.book.ids()[1], "Enter is Next")
+	guide._unhandled_key_input(key(KEY_RIGHT))
+	check(guide.current() == guide.book.ids()[2], "the right arrow is Next")
+	guide._unhandled_key_input(key(KEY_LEFT))
+	check(guide.current() == guide.book.ids()[1], "the left arrow is Back")
+	check(guide.page == guide.book.ids()[1], "the page reached is kept")
+	var resumed: Guide = make_guide(registry)
+	resumed.restore_settings(guide.settings())
+	resumed.at_start(backdrop)
+	check(resumed.walking() and resumed.current() == guide.book.ids()[1], "an interrupted walk resumes at its page")
+	resumed.queue_free()
+	await settle()
+	guide.view.get_parent().remove_child(guide.view)
+	guide.begin_walk(backdrop)
+	var question: String = question_ids(guide.book)[0]
+	while guide.current() != question and guide.at < guide.order.size() - 1:
+		guide.next()
+	await settle()
+	var view: GuidePageView = guide.view
+	check(guide.current() == question, "the walk reaches the data question")
+	check(view.not_now_button.is_visible_in_tree() and view.join_button.is_visible_in_tree(), "the question shows its two answers")
+	check(view.not_now_button.size == view.join_button.size, "the two answers are the same size")
+	check(view.not_now_button.theme_type_variation == view.join_button.theme_type_variation
+		and view.not_now_button.get_meta(HudStyle.ROLE, &"") == view.join_button.get_meta(HudStyle.ROLE, &""), "and the same weight and colour")
+	check(view.not_now_button.focus_mode == Control.FOCUS_NONE and view.join_button.focus_mode == Control.FOCUS_NONE
+		and not view.not_now_button.has_focus() and not view.join_button.has_focus(), "neither answer is focused")
+	check(not view.back_button.is_visible_in_tree() and not view.next_button.is_visible_in_tree(), "no Back or Next skips the question")
+	for pressed: Key in [KEY_ENTER, KEY_KP_ENTER, KEY_RIGHT, KEY_LEFT]:
+		guide._unhandled_key_input(key(pressed))
+	guide.next()
+	guide.back()
+	check(guide.current() == question and answered.is_empty(), "Enter, the arrows, Next and Back do nothing on the question")
+	view.not_now_button.pressed.emit()
+	check(answered == [false] and guide.current() != question, "Not now answers through the program's path and goes on")
+	while guide.walking():
+		guide.next()
+	check(ended[0] and guide.walked and guide.page.is_empty(), "the walk's last Next ends it, and it is kept as walked")
+	check(guide.mode == Guide.SLIDES and not question in guide.order, "the slide show follows, without the question")
+	var later: Guide = make_guide(registry)
+	later.restore_settings(guide.settings())
+	later.at_start(backdrop)
+	check(later.mode == Guide.SLIDES, "a later start shows the slide show")
+	for at: int in range(later.order.size()):
+		later.at = at
+		later._show()
+		check(not later.view.setting_box.get_children().any(func(node: Node) -> bool: return node is BaseButton),
+			"the slide show offers no setting (%s)" % later.current())
+	later.queue_free()
+	guide.queue_free()
+	backdrop.queue_free()
+	await settle()
+
+
+func not_twice_after_restart(registry: MenuRegistry) -> void:
+	var backdrop := LogoScreen.new()
+	root.add_child(backdrop)
+	var guide: Guide = make_guide(registry)
+	guide.restarting = func() -> bool: return true
+	guide.at_start(backdrop)
+	check(guide.mode == &"" and guide.view.get_parent() == null, "a start that restarts for its renderer opens no guide")
+	guide.restarting = func() -> bool: return false
+	var quiet: Guide = make_guide(registry)
+	quiet.opens_by_itself = false
+	quiet.at_start(backdrop)
+	check(quiet.mode == &"", "a test or tool run opens no guide by itself")
+	guide.queue_free()
+	quiet.queue_free()
+	backdrop.queue_free()
+	await settle()
+
+
+func opens_from_menu(registry: MenuRegistry) -> void:
+	check(registry.find(&"help.guide") != null and registry.find(&"help.guide").path == "Game", "Game › Guide… is in the game menu")
+	var guide: Guide = app.guide
+	registry.run(&"help.guide")
+	await settle()
+	check(guide.mode == Guide.MENU and guide.view.is_visible_in_tree(), "Game › Guide… opens the walk's form")
+	check(guide.order == guide.book.slides(), "with every page but the question")
+	check(guide.view.dots.clickable, "any page reachable from the dots")
+	guide._unhandled_key_input(key(KEY_ESCAPE))
+	check(guide.mode == &"", "Escape closes it")
