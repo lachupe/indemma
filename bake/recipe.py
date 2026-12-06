@@ -36,7 +36,7 @@ STORY_OFF = {"INDEMMA_HEIGHTS": "off"}
 
 def command(tier, map, out, *, arda=None, settle=None, census=None, edges=None, readings=None, resume=None, ledges=None,
             snapshots=False, label=None, snapshot_run=None, workers=None, dump=None, from_stage=None,
-            ways=None, world=None, people=None, front_stairs=None):
+            ways=None, world=None, people=None, front_stairs=None, edge_land=None):
     """The argv of one world_bake.py run of `tier` (module doc) into `out`. Paths are written as given; the flags a tier
     does not take are ignored (`workers` and `dump` are the baseline's, `resume` the release's). `world` (release-land): the folder stage 2 bakes
     into, whose desolation record stage 1 reads too (--desolation-of), so that both stages plan one land before the notch."""
@@ -71,7 +71,8 @@ def command(tier, map, out, *, arda=None, settle=None, census=None, edges=None, 
     if snapshots:
         argv += ["--snapshots", "--snapshot-label", label or "release-world"]
     argv += ["--ledges", ledges]
-    argv += ["--ways", ways] if ways else []      # FIX.795: the way records planned on stage 1's land (bake/steps/bake_ways.gd)
+    argv += ["--ways", ways] if ways else []
+    argv += ["--edge-land", edge_land] if edge_land else []      # FIX.795: the way records planned on stage 1's land (bake/steps/bake_ways.gd)
     if out:
         argv += ["--out", out]
     return argv + ["--from-stage", from_stage or "fine_field", "--snapshot-run", snapshot_run]
@@ -125,7 +126,7 @@ def main(argv=None):
     one = sub.add_parser("command")
     one.add_argument("tier", choices=TIERS)
     for name in ("map", "out", "arda", "settle", "census", "edges", "readings", "resume", "ledges", "label", "snapshot-run", "workers", "dump",
-                 "from-stage", "ways", "world", "people", "front-stairs"):
+                 "from-stage", "ways", "world", "people", "front-stairs", "edge-land"):
         one.add_argument("--" + name)
     one.add_argument("--snapshots", action="store_true")
     two = sub.add_parser("inputs")
@@ -142,7 +143,7 @@ def main(argv=None):
         lines = command(a.tier, a.map, a.out, arda=a.arda, settle=a.settle, census=a.census, edges=a.edges, readings=a.readings, resume=a.resume,
                         ledges=a.ledges, snapshots=a.snapshots, label=a.label, snapshot_run=a.snapshot_run, workers=a.workers, dump=a.dump,
                         from_stage=a.from_stage, ways=a.ways, world=a.world, front_stairs=a.front_stairs,
-                        people=a.people)
+                        people=a.people, edge_land=a.edge_land)
         print("\n".join(lines))
     elif a.what == "inputs":
         for name, line in inputs(a.map, a.work, a.facts_out):
