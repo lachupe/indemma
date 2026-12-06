@@ -18,7 +18,7 @@ a piece too: a room whose view moved and that the run did not decide wakes a
 second run with it (at most TRIES, then the whole map). The table's order is the records' ranks (EdgeWays.rank_of(), a piece each).
 Checks every run, the step stops on any: the whole emit split and joined gives back its own bytes (NotTheEmit) and its ranks its order;
 no face in two records, every side of every decided room in one (FaceHole). Nothing is put before every check passed; the export is
-the pieces joined, byte-equal to the producer's own encoding of the whole map (tools/edges_proof.py proves it).
+the pieces joined, byte-equal to the producer's own encoding of the whole map (bake/tools/edges_proof.py proves it).
 """
 from __future__ import annotations
 

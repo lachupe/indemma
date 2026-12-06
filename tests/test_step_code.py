@@ -151,7 +151,8 @@ class Keys(unittest.TestCase):
         write(os.path.join(t, "bake", "__init__.py"), "")
         write(os.path.join(t, "bake", "tools", "__init__.py"), "")
         write(os.path.join(t, "bake", "tools", "t.py"), "from pkg import b\n\nX = 1\n")
-        rows = {"s": manifest.StepCode(("pkg.a",), stop=()), "uses_tool": manifest.StepCode(("pkg.d",), stop=())}
+        rows = {"s": manifest.StepCode(("pkg.a",), stop=()), "uses_tool": manifest.StepCode(("pkg.d",), stop=()),
+                "godot_step": manifest.StepCode(godot=("pkg/b.py",), stop=())}
         for table, held in ((manifest.STEP_CODE, rows), (manifest.TOOL_CODE, {"check": manifest.StepCode(("bake.tools.t",), stop=())})):
             patch = mock.patch.dict(table, held)
             patch.start()
@@ -174,6 +175,17 @@ class Keys(unittest.TestCase):
         before = self.key()
         write(os.path.join(self.tmp.name, "pkg", "b.py"), '"""A docstring."""\n\n\ndef g():\n    """Another."""\n    return 1  # a comment\n')
         self.assertEqual(self.key(), before)
+
+    def godot_key(self):
+        with mock.patch.object(manifest, "godot_engine", return_value="engine"):
+            return manifest.step_code("godot_step", root=(self.tmp.name,), project=self.tmp.name)
+
+    def test_a_python_file_of_a_godot_row_is_summed_as_code(self):
+        before = self.godot_key()
+        write(os.path.join(self.tmp.name, "pkg", "b.py"), '"""A docstring."""\n\n\ndef g():\n    """Another."""\n    return 1  # a comment\n')
+        self.assertEqual(self.godot_key(), before)
+        write(os.path.join(self.tmp.name, "pkg", "b.py"), "def g():\n    return 2\n")
+        self.assertNotEqual(self.godot_key(), before)
 
     def tool_key(self):
         return manifest.tool_code("check", root=(self.tmp.name,))

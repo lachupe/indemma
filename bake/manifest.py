@@ -698,9 +698,9 @@ def code_key(*entries, root=ROOTS, stop=()):
     return key
 
 
-def _godot_step(scripts):
-    """A Godot step's files: its reach and project.godot."""
-    return sorted(set(gd_files(*scripts)) | {GODOT_PROJECT})
+def _godot_step(scripts, project=PROJECT):
+    """A Godot step's files under `project`: its reach and project.godot."""
+    return sorted(set(gd_files(*scripts, root=project)) | {GODOT_PROJECT})
 
 
 GODOT_ENGINE = "godot engine"
@@ -725,7 +725,7 @@ def godot_engine():
 def godot_sums(scripts, skip=(), project=PROJECT):
     """{file under the project: _code_sha()} of a Godot step's files (_godot_step()) but `skip`, and the engine (GODOT_ENGINE): what
     every Godot step's key and code sums hold."""
-    sums = {rel: _code_sha(os.path.join(project, rel)) for rel in _godot_step(scripts) if rel not in skip}
+    sums = {rel: _code_sha(os.path.join(project, rel)) for rel in _godot_step(scripts, project) if rel not in skip}
     sums[GODOT_ENGINE] = godot_engine()
     return sums
 
@@ -821,12 +821,14 @@ def _project_sha(path):
 
 
 def _code_sha(path):
-    """The sum of one file of a Godot step: project.godot by project_bytes(), a script by gd_code(), any other file by its bytes;
-    "missing" where it is not there."""
+    """The sum of one file of a Godot step: project.godot by project_bytes(), a script by gd_code(), a Python module by source_bytes()
+    (its syntax tree without docstrings, as code_key() holds it), any other file by its bytes; "missing" where it is not there."""
     if not os.path.isfile(path):
         return "missing"
     if os.path.basename(path) == GODOT_PROJECT:
         return _project_sha(path)
+    if path.endswith(".py"):
+        return hashlib.sha256(source_bytes(path)).hexdigest()
     if path.endswith(".gd"):
         with open(path, encoding="utf-8", errors="replace") as handle:
             return hashlib.sha256(gd_code(handle.read()).encode("utf-8")).hexdigest()
