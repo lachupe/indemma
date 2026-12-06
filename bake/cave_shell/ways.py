@@ -54,8 +54,33 @@ def up_boxes(place, storey):
     return out
 
 
-SEAT_CLEAR, SEAT_MOST, SEAT_STEP, SEAT_PROBE = 1.4, 4.0, 0.5, 0.25
+SEAT_CLEAR, SEAT_MOST, SEAT_STEP, SEAT_RAYS = 1.4, 4.0, 0.5, 16
 ARROW_HALF = 0.35
+
+def nearest_clear(spot, clearance, inside):
+    """`spot` where `clearance` holds there, else the nearest point inside the room (`inside`) where it does, on rings SEAT_STEP apart out to
+    SEAT_MOST (the clearest on the first ring that has one); with none, the clearest point seen."""
+    best = (clearance(spot[0], spot[1]), list(spot))
+    if best[0] >= 0.0:
+        return list(spot)
+    radius = SEAT_STEP
+    while radius <= SEAT_MOST + 1e-9:
+        found = None
+        for i in range(SEAT_RAYS):
+            angle = 2.0 * np.pi * i / SEAT_RAYS
+            x, y = spot[0] + np.cos(angle) * radius, spot[1] + np.sin(angle) * radius
+            if not inside(x, y):
+                continue
+            c = clearance(x, y)
+            if c > best[0]:
+                best = (c, [x, y])
+            if c >= 0.0 and (found is None or c > found[0]):
+                found = (c, [x, y])
+        if found is not None:
+            return found[1]
+        radius += SEAT_STEP
+    return best[1]
+
 
 def mouth_clear():
     from bake.cave_shell import mesh
@@ -65,9 +90,9 @@ def mouth_clear():
 def seat(fields, place):
     """Every way of a shell room whose storey has a field in `fields` ({storey: StoreyField}), up and down, hidden and seat_only too, seated
     once: clear where its spot stands SEAT_CLEAR deep in the hollow and its mouth (way_records.arrow_spot(), where a foot leaves it and its
-    arrow lies) mouth_clear() deep inside its own room; else moved toward the deeper hollow in SEAT_STEPs up to SEAT_MOST, then leant back
-    to its support (lean_back()). A way up with a linked way down over it is one column: the down end's mouth is read in its own storey's
-    field and the down end follows. Nothing is carved for a way: one with no clear seat stays where it came closest."""
+    arrow lies) mouth_clear() deep inside its own room; else moved to the nearest point where it is (nearest_clear()), then leant back to
+    its support (lean_back()). A way up with a linked way down over it is one column, its spot the same in both rooms' frames: the down
+    end's mouth is read in its own room's frame and storey's field, and the down end follows. Nothing is carved for a way: one with no clear seat stays where it came closest."""
     from bake import way_records
     clear = mouth_clear()
     for (k, direction), anchor in place.way_spots.items():
@@ -80,16 +105,10 @@ def seat(fields, place):
         anchor["seated"] = True
         frame = room.way_frame
         spot = frame.in_plan(anchor["at"])
-        mouth = way_records.arrow_spot(anchor, frame)
-        ox, oy = mouth[0] - spot[0], mouth[1] - spot[1]
-        ends = [(f, room, ox, oy)]
+        ends = [(f, room, anchor)]
         linked = [(place.rooms[other], place.way_spots[(other, "down")]) for _r, _d, other, _kind in place.vertical
                   if _r == k and _d == "up" and direction == "up" and (other, "down") in place.way_spots and place.way_spots[(other, "down")].get("linked")]
-        for upper, under in linked:
-            if upper.storey in fields:
-                far = way_records.arrow_spot(dict(under, at=anchor["at"]), upper.way_frame)
-                near = upper.way_frame.in_plan(anchor["at"])
-                ends.append((fields[upper.storey], upper, far[0] - near[0], far[1] - near[1]))
+        ends += [(fields[upper.storey], upper, under) for upper, under in linked if upper.storey in fields]
 
         def depth(x, y, field=f):
             return float(-field(np.array([x]), np.array([y]))[0])
@@ -99,19 +118,14 @@ def seat(fields, place):
             return min(hx - abs(x - cx), hy - abs(y - cy))
 
         def clearance(x, y):
+            local = frame.from_plan((x, y))
             out = depth(x, y) - SEAT_CLEAR
-            for field, r, dx, dy in ends:
-                out = min(out, depth(x + dx, y + dy, field) - clear, in_own(r, x + dx, y + dy))
+            for field, r, end in ends:
+                mx, my = way_records.arrow_spot(dict(end, at=local), r.way_frame)
+                out = min(out, depth(mx, my, field) - clear, in_own(r, mx, my))
             return out
         inside = in_room(anchor, frame)
-        at, moved = list(spot), 0.0
-        while clearance(at[0], at[1]) < 0.0 and moved < SEAT_MOST:
-            gx = clearance(at[0] + SEAT_PROBE, at[1]) - clearance(at[0] - SEAT_PROBE, at[1])
-            gy = clearance(at[0], at[1] + SEAT_PROBE) - clearance(at[0], at[1] - SEAT_PROBE)
-            n = (gx * gx + gy * gy) ** 0.5
-            if n <= 0.001 or not inside(at[0] + gx / n * SEAT_STEP, at[1] + gy / n * SEAT_STEP):
-                break
-            at[0], at[1], moved = at[0] + gx / n * SEAT_STEP, at[1] + gy / n * SEAT_STEP, moved + SEAT_STEP
+        at = nearest_clear(spot, clearance, inside)
         lean_back(depth, anchor, at, frame, inside)
         back = frame.from_plan(at)
         anchor["at"] = (round(back[0], 2), round(back[1], 2))

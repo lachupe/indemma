@@ -351,6 +351,24 @@ class WaysSeatedOnOpenFloor(unittest.TestCase):
                 (cx, cy), (hx, hy) = r.centre, r.half
                 self.assertTrue(abs(mx - cx) <= hx and abs(my - cy) <= hy, what)
 
+    def test_a_linked_pair_in_rooms_apart_is_seated_with_both_mouths_on_open_floor(self):
+        from bake import way_records
+        lower = R.Room("2", "Cavern", "CAVERN", 9.5, 9.5, 1.0, 1.0, -1, 0.0, "", "natural", True)
+        upper = R.Room("1", "Cavern", "CAVERN", 9.25, 9.5, 1.0, 1.0, 0, 0.0, "", "natural", True)
+        p = R.Place("test", {"1": upper, "2": lower})
+        p.vertical += [("1", "down", "2", "stairs"), ("2", "up", "1", "stairs")]
+        down = record("down", "stairs", at=(-5.5, 3.5), shell_linked=True)
+        down["arrow_off"] = [0.0, -2.4]
+        doc = {"schema": 1, "ends": {"1": {"down": down}, "2": {"up": record("up", "stairs", at=(-5.5, 3.5))}}}
+        R.spot_ways(p, doc, set())
+        fields = {-1: StoreyField(p, -1), 0: StoreyField(p, 0)}
+        ways.seat(fields, p)
+        self.assertEqual(p.way_spots[("1", "down")]["at"], p.way_spots[("2", "up")]["at"])
+        for k, d, storey in (("2", "up", -1), ("1", "down", 0)):
+            a, r = p.way_spots[(k, d)], p.rooms[k]
+            mx, my = way_records.arrow_spot(a, r.way_frame)
+            self.assertGreaterEqual(float(-fields[storey](np.array([mx]), np.array([my]))[0]), ways.mouth_clear() - 0.05, (k, d))
+
     def test_the_rock_does_not_answer_to_a_way(self):
         p = cave("down", "hole", at=(0.0, 7.0))
         xs, ys = np.meshgrid(np.linspace(150.0, 170.0, 21), np.linspace(150.0, 170.0, 21))
