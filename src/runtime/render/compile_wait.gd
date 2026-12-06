@@ -77,7 +77,8 @@ func through(wanted: int) -> bool:
 func _advance() -> void:
 	_reap()
 	if _threads <= 0:
-		_proven = _next - 1
+		_proven = _next
+		_next += 1
 		return
 	if _generation == 0:
 		_generation = _next

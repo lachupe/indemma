@@ -5,11 +5,6 @@
 #   tools/perf_tour.sh --mode=gpu|headless [--preset=laptop|balanced|full] [--cold] [--label=PERF.7-before] \
 #       [--legs=shire,mirkwood] [--no-table] [--size=1920x1080] [--method=forward_plus|mobile|gl_compatibility] [--display=window] [--dynamic=on|off]
 #
-# --mode=gpu (the deciding one): a real renderer off screen through tools/headless_gpu_run.sh in cage, on the NVIDIA
-#   driver where its ICD is installed, else on the Intel render node; Xvfb with the NVIDIA ICD where cage is missing. --display=window instead: a
-#   full-screen window on the caller's desktop (DISPLAY / WAYLAND_DISPLAY), the way the game is played; it shows on the
-#   user's screen, so only with their yes. Arch's PERF runs use it: Xvfb caps arch near 50 fps (PERF.1). --mode=headless: draws nothing,
-#   the scripts' cost alone.
 # --method: the renderer; without it the game's own (tools/game_renderer.sh, project.godot), and the first line says which.
 # --preset: the preset's rows written into the tour's own user:// (default laptop; a PERF ticket runs the machine's own:
 #   laptop on the ThinkPad, full on arch). The frame cap is off in every run.

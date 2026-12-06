@@ -23,16 +23,6 @@ extends Node
 # texels shown until then. Not done: the detail mask (the rooms built in detail round the character, every step) bakes
 # no change; the levels have no mipmaps (the shader picks the level by the pixel's size instead).
 #
-# Its two shader variants are the land's whole shader: on the ThinkPad's Intel GPU, drawn the first time with nothing
-# compiled, one frame of 29.7 s (2026-10-23). So nothing is baked until they are compiled (warm_step()): their
-# materials made, bound to nothing (the shaders compile to SPIR-V on the worker threads), then a hidden piece of each
-# on the mesh it draws (ring 0's, the bake's grid: their pipelines compile there too), each stage waited out until
-# its compiles are through (a marker task, then WorkerClock.compiled(): no worker thread in a long unbroken run),
-# however long that takes: ring 0 draws live meanwhile. Never a time cap (FIX.573): Godot cannot cancel a compile, and
-# the first bake draw would block on it (for good on the laptop, 2026-11-20: "waited out at 90 s", then no frame). The start's
-# shader warm-up has the same shaders (StartupWatch.warm_shaders()) and, once a run has shown their pieces, their
-# kinds (ShaderWarmup's record), so a later start compiles them while the map loads.
-#
 # The land's shader writes to_output() (linear) of colours it works in sRGB, and the viewport stores sRGB: the textures
 # hold the shader's own values, read back as they are (read through a UNORM view where the viewport's format is sRGB).
 

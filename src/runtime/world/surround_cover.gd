@@ -12,14 +12,6 @@ const COVER_STEP: float = 3.2
 const COVER_SHARE: float = 0.32
 const TUFTS: Array[String] = ["grass", "grass_large", "grass_leafs", "fern"]
 const STONES: Array[String] = ["rock_small", "rock_small_a", "rock_small_flat"]
-## The tufts are drawn only round what the camera looks at (TODO FIX.2: in Bree they were 42% of the
-## frame). Each is at full size within TUFT_NEAR of the focus and sinks into the ground, over TUFT_SINK, at
-## a distance of its own between TUFT_NEAR and TUFT_FAR, so that the cover thins out and no ring shows
-## where it ends; by the camera's own distance the same between TUFT_EYE_NEAR and TUFT_EYE_FAR, so that a
-## camera pulled far back draws none. The batches hold only the tufts within reach of the focus, filled
-## again when the focus has moved TUFT_STEP (fill_cover()), and each batch is left out whole past
-## TUFT_EYE_FAR + 2 TUFT_FAR from the camera (visibility_range_end; the Compatibility renderer does not
-## fade a visibility range, so the sinking is done in the tufts' own shader, tuft.gdshader).
 const TUFT_NEAR: float = 26.0
 const TUFT_FAR: float = 42.0
 const TUFT_SINK: float = 6.0

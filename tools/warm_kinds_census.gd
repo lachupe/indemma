@@ -8,7 +8,6 @@ const ORDER: PackedStringArray = [ShaderWarmup.FIGURE, ShaderWarmup.CATALOGUE, S
 const ROOMS_A_CLEAR: int = 250
 const ROOMS_A_FRAME: int = 10
 const ROOMS_A_LINE: int = 1000
-const SPATIAL: String = "shader_type spatial"
 
 var root: Node
 var warm: ShaderWarmup
@@ -110,7 +109,7 @@ static func spatial_shader_files(folder: String) -> PackedStringArray:
 	var files: PackedStringArray = []
 	for file: String in DirAccess.get_files_at(folder):
 		var path: String = folder.path_join(file)
-		if file.get_extension() == "gdshader" and FileAccess.get_file_as_string(path).contains(SPATIAL):
+		if file.get_extension() == "gdshader" and (load(path) as Shader).get_mode() == Shader.MODE_SPATIAL:
 			files.append(path)
 	for sub: String in DirAccess.get_directories_at(folder):
 		files.append_array(spatial_shader_files(folder.path_join(sub)))

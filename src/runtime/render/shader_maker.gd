@@ -38,12 +38,13 @@ func _settle() -> void:
 
 static func make_all(asked: Array, out: Array[Resource]) -> void:
 	for item: Variant in asked:
+		var made: Resource = null
 		if item is Shader:
-			(item as Shader).get_rid()
-			out.append(item as Shader)
-			continue
-		var made: Resource = load(str(item))
-		if made is Shader:
+			made = item as Shader
+		else:
+			made = load(str(item))
+		if made is BaseMaterial3D:
+			out.append(made)
+		elif made is Shader and (made as Shader).get_mode() == Shader.MODE_SPATIAL:
 			(made as Shader).get_rid()
-		if made != null:
 			out.append(made)
