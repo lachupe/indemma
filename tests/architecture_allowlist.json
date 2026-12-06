@@ -22,6 +22,7 @@
 			"res://src/runtime/rooms/room_sides.gd": 2
 		},
 		"static_var": {
+			"res://src/shared/map/land_ask.gd": 3,
 			"res://src/shared/map/place_people.gd": 5,
 			"res://src/runtime/rooms/land_holes.gd": 1,
 			"res://src/shared/core/prof.gd": 3,
@@ -623,6 +624,7 @@
 		},
 		"static_var": {
 			"res://src/runtime/rooms/land_holes.gd": "The marks' version (ADR 0247, FIX.879): a counter bumped on the main thread whenever a room view's way-down mark is set or dropped (mark(), forget()), so the land (WorldTerrain, the one owner of its cuts) gathers the window's marks again only then; the marks themselves live on the views (meta), the counter only says they changed. Main thread only, never reset.",
+			"res://src/shared/map/land_ask.gd": "The edge bake's land questions (FEAT edges without land): set by bake/steps/bake_edges.gd alone (asking(), stop()) before it builds the edge table, so the side rules deep in MapPresentation and SideWater record which land facts they read instead of reading the land; the game never sets it and its calls fall through to the land. One process, one thread (the edge step), reset by stop(). Goes with the edge step's Python rewrite.",
 			"res://src/shared/map/place_people.gd": "The people step's record (data/world/people.json or --people, facts.json place.people) read once a process, and its index by map id of one catalogue, built once per catalogue: PlacePeople is asked by MapOverlay.resolve() on any thread with no context to carry it; written behind the file's own Mutex (_lock), then only read; a test's own record (use_record()) until reset().",
 			"res://src/shared/map/way_records.gd": "The rules' mode (FIX.795): set once a process by a bake step before it lays the map out (BakeLoad.load(), bake_ways.gd; the layout places the ways while the catalogue is made, so no catalogue exists to carry it yet), read after; the game never sets it and reads the way records.",
 			"res://src/shared/rooms/kit_face.gd": "The lock round the one memo of side_record() (FIX.793 r8a): an edge made live (no baked facts) is annotated once per edge object and its facts kept on that object (EdgeWay.kit_facts); room builds on worker threads may ask for one edge at once, so the read and the write of the memo go behind this Mutex. Holds no state of its own.",

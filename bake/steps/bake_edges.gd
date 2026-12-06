@@ -162,9 +162,6 @@ static func view_of(layout: MapLayout, id: String) -> String:
 		beside.append(layout.beside(id, side))
 	return var_to_str([layout.rect_of(id), layout.storey_of(id), layout.frame_of(id), layout.group_of(id), layout.scale_of(id), beside]).md5_text()
 
-static func answers_of(question: String) -> Array:
-	return LandAsk.answers_of(question)
-
 static func land_if(owner: EdgeWays, laid: LayoutPipeline.LayoutResult, made: Array[EdgeWay], table: Dictionary) -> Dictionary:
 	var records: Dictionary = {}
 	for record: Dictionary in table["edges"]:
@@ -200,14 +197,14 @@ static func land_alternatives(owner: EdgeWays, laid: LayoutPipeline.LayoutResult
 	for question: String in questions:
 		var grown: Array = []
 		for combo: Dictionary in combos:
-			for answer: Variant in answers_of(question):
+			for answer: Variant in LandAsk.answers_of(question):
 				grown.append(combo.merged({question: answer}))
 		combos = grown
 	var alternatives: Array = []
 	for combo: Dictionary in combos:
 		var hypothesis: Dictionary = {}
 		for question: String in combo:
-			if combo[question] != answers_of(question)[0]:
+			if combo[question] != LandAsk.answers_of(question)[0]:
 				hypothesis[question] = combo[question]
 		var again: Array = made_under(owner, laid, edge, hypothesis)
 		if again.is_empty():
