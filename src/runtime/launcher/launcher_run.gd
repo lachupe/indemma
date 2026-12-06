@@ -41,6 +41,7 @@ const LAUNCHER_RENDERER: String = "gl_compatibility"
 ## The launcher's own settings beside the install (not the game's user folder, not in the manifest: they survive
 ## updates): [update] automatic.
 const SETTINGS: String = "launcher-settings.cfg"
+const MACOS_PLATFORM: String = "macos.universal"
 
 signal changed
 
@@ -95,8 +96,9 @@ func _init(install_root: String, run_platform: String = this_platform(), on_wind
 	automatic = read_automatic(root)
 
 
-## The platform as the release names it (packer.py --platform): "linux.x86_64", "windows.x86_64".
 static func this_platform() -> String:
+	if OS.has_feature("macos"):
+		return MACOS_PLATFORM
 	return "%s.%s" % [OS.get_name().to_lower(), Engine.get_architecture_name()]
 
 
@@ -287,6 +289,38 @@ func play() -> bool:
 	return true
 
 
+func start_from_app(arguments: PackedStringArray) -> bool:
+	if not LauncherInstaller.in_app_bundle():
+		return false
+	var problem_now: String = take_app_config(LauncherInstaller.app_resources())
+	if not problem_now.is_empty():
+		_fail(problem_now)
+		return true
+	var command: PackedStringArray = launcher_command()
+	if command.is_empty():
+		return false
+	command.append_array(arguments)
+	if not _start(command, Step.RESTARTING, "the installed launcher"):
+		return true
+	quit.call()
+	return true
+
+
+func take_app_config(resources: String) -> String:
+	var bundled: String = resources.path_join(LauncherConfig.FILE)
+	if not FileAccess.file_exists(bundled):
+		return ""
+	var text: String = FileAccess.get_file_as_string(bundled)
+	var placed: String = root.path_join(LauncherConfig.FILE)
+	if FileAccess.file_exists(placed) and FileAccess.get_file_as_string(placed) == text:
+		return ""
+	DirAccess.make_dir_recursive_absolute(root)
+	var err: Error = AtomicFile.write_text(placed, text)
+	if err != OK:
+		return "%s could not be written (%s)" % [placed, error_string(err)]
+	return ""
+
+
 ## Starts the newly installed launcher and ends this one.
 func restart() -> bool:
 	OS.set_environment(RESTARTED_ENV, "1")
@@ -352,5 +386,7 @@ func _fail(why: String) -> void:
 
 
 func _go(next: Step) -> void:
+	if next != step:
+		print("launcher: step %s" % Step.keys()[next])
 	step = next
 	changed.emit()

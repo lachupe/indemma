@@ -36,6 +36,10 @@ on:
         description: "also export a TEST macOS .app of the game (a workflow artifact, never a release; FEAT.426)"
         type: boolean
         default: false
+      macos_check:
+        description: "also build a test macOS release on the Mac, serve it locally, install, update and start it (FEAT.426)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write   # the ci-native store draft
@@ -226,10 +230,135 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
-  # The macOS TEST app (FEAT.426): the game exported on the Mac runner as one universal Indemma.app, ad-hoc signed, as a
-  # workflow artifact for a tester (never a release, never on a draft). Only by hand: -f macos_app=true. Its data is the
-  # part of the private store CI may hold (tools/release/macapp/app_data.py: the baked world, the map, the CC0 ground,
-  # mountain and nature packs), fetched from the ci-native draft; the models are not in it.
+  macos-launcher:
+    name: macOS launcher app
+    runs-on: macos-15
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Godot (the macOS editor)
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot
+          key: godot-4.7.2-macos-universal
+      - name: Godot's macOS export template
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-templates
+          key: godot-4.7.2-templates-macos
+      - name: Godot and the template
+        run: |
+          echo "SCRATCH=$RUNNER_TEMP/scratch" >> "$GITHUB_ENV"
+          echo "GODOT_BIN=$(tools/release/macapp/godot.sh "$RUNNER_TEMP/godot" "$RUNNER_TEMP/godot-templates" | tail -1)" >> "$GITHUB_ENV"
+      - name: import
+        run: |
+          started=$SECONDS
+          "$GODOT_BIN" --headless --path . --import > "$RUNNER_TEMP/import.log" 2>&1 || echo "import exit $?"
+          echo "import: $(( SECONDS - started )) s, $(grep -c '^ERROR' "$RUNNER_TEMP/import.log" || true) ERROR lines"
+      - name: the launcher's pack, the app, signed ad hoc
+        run: |
+          mkdir -p build
+          "$GODOT_BIN" --headless --path . --export-pack Launcher build/launcher.pck > "$RUNNER_TEMP/export-launcher.log" 2>&1 \
+            || { tail -40 "$RUNNER_TEMP/export-launcher.log"; exit 1; }
+          python3 tools/release/macapp/launcher_app.py cfg build/launcher.cfg
+          cat build/launcher.cfg
+          python3 tools/release/macapp/launcher_app.py make build/launcher.pck build/launcher.cfg build/indemma-launcher-macos.zip
+          echo "key $(python3 tools/release/macapp/launcher_app.py key)"
+      - name: start the app headless (arm64, then x86_64 under Rosetta 2)
+        run: |
+          mkdir -p "$RUNNER_TEMP/app" && ditto -x -k build/indemma-launcher-macos.zip "$RUNNER_TEMP/app"
+          for arch in arm64 x86_64; do
+            log="$RUNNER_TEMP/launcher-$arch.log"
+            arch -$arch "$RUNNER_TEMP/app/Indemma.app/Contents/MacOS/Indemma" --headless > "$log" 2>&1 &
+            pid=$!
+            for _ in $(seq 60); do grep -q "^launcher: step" "$log" && break; sleep 1; done
+            kill "$pid" 2> /dev/null || true
+            cat "$log"
+            grep -q "^launcher: step" "$log" || { echo "the launcher app did not run ($arch)"; exit 1; }
+          done
+          rm -rf "$HOME/Library/Application Support/indemma-game"
+      - name: store the app by key
+        run: python3 tools/release/macapp/launcher_app.py store build/indemma-launcher-macos.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: indemma-launcher-macos
+          path: build/indemma-launcher-macos.zip
+          retention-days: 30
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: macos-launcher-logs
+          path: |
+            ${{ runner.temp }}/import.log
+            ${{ runner.temp }}/export-launcher.log
+            ${{ runner.temp }}/launcher-*.log
+          retention-days: 14
+          if-no-files-found: ignore
+
+  macos-check:
+    name: macOS release check
+    if: github.event_name == 'workflow_dispatch' && inputs.macos_check
+    needs: [native-macos]
+    runs-on: macos-15
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-macos
+          path: ${{ runner.temp }}/native-macos
+      - name: Godot (the macOS editor)
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot
+          key: godot-4.7.2-macos-universal
+      - name: Godot's macOS export template
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-templates
+          key: godot-4.7.2-templates-macos
+      - name: Godot, the template, zstd, the app data, a test signing key
+        run: |
+          echo "SCRATCH=$RUNNER_TEMP/scratch" >> "$GITHUB_ENV"
+          export SCRATCH="$RUNNER_TEMP/scratch"
+          echo "GODOT_BIN=$(tools/release/macapp/godot.sh "$RUNNER_TEMP/godot" "$RUNNER_TEMP/godot-templates" | tail -1)" >> "$GITHUB_ENV"
+          command -v zstd || brew install zstd
+          python3 tools/release/macapp/app_data.py fetch .
+          python3 tools/release/sign.py keygen --key "$RUNNER_TEMP/test-key/manifest-key.pem"
+          echo "RELEASE_SIGNING_KEY=$RUNNER_TEMP/test-key/manifest-key.pem" >> "$GITHUB_ENV"
+      - name: import
+        run: |
+          started=$SECONDS
+          "$GODOT_BIN" --headless --path . --import > "$RUNNER_TEMP/import.log" 2>&1 || echo "import exit $?"
+          echo "import: $(( SECONDS - started )) s, $(grep -c '^ERROR' "$RUNNER_TEMP/import.log" || true) ERROR lines"
+      - name: export the packs and the launcher (headless, no shader bake)
+        run: |
+          mkdir -p "$RUNNER_TEMP/exported"
+          "$GODOT_BIN" --headless --path . --export-pack "Linux release" "$RUNNER_TEMP/exported/full.pck" > "$RUNNER_TEMP/export.log" 2>&1 \
+            || { tail -60 "$RUNNER_TEMP/export.log"; exit 1; }
+          "$GODOT_BIN" --headless --path . --export-pack Launcher "$RUNNER_TEMP/exported/launcher.pck" > "$RUNNER_TEMP/export-launcher.log" 2>&1 \
+            || { tail -60 "$RUNNER_TEMP/export-launcher.log"; exit 1; }
+          ls -la "$RUNNER_TEMP/exported"
+      - name: build, publish locally, install, update and start (tools/release/macapp/release_check.sh)
+        run: |
+          tools/release/macapp/release_check.sh --native="$RUNNER_TEMP/native-macos/out" \
+            --exported="$RUNNER_TEMP/exported" --work="$RUNNER_TEMP/check"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: macos-check-logs
+          path: |
+            ${{ runner.temp }}/import.log
+            ${{ runner.temp }}/export*.log
+            ${{ runner.temp }}/check/*.log
+            ${{ runner.temp }}/check/*.json
+            ${{ runner.temp }}/check/r1/export*.log
+          retention-days: 14
+          if-no-files-found: ignore
+
   macos-app:
     name: macOS test app
     if: github.event_name == 'workflow_dispatch' && inputs.macos_app
@@ -237,80 +366,52 @@ jobs:
     runs-on: macos-15
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      GODOT: "4.7.2"
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
         with:
           name: native-macos
           path: ${{ runner.temp }}/native-macos
-      - name: the project's data (native libraries, the app data from the draft, the release settings)
+      - name: Godot (the macOS editor)
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot
+          key: godot-4.7.2-macos-universal
+      - name: Godot's macOS export template
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-templates
+          key: godot-4.7.2-templates-macos
+      - name: Godot, the template, the native libraries, the app data, the release settings
         run: |
           echo "SCRATCH=$RUNNER_TEMP/scratch" >> "$GITHUB_ENV"
           export SCRATCH="$RUNNER_TEMP/scratch"
+          echo "GODOT_BIN=$(tools/release/macapp/godot.sh "$RUNNER_TEMP/godot" "$RUNNER_TEMP/godot-templates" | tail -1)" >> "$GITHUB_ENV"
           mkdir -p native/bin
           cp "$RUNNER_TEMP"/native-macos/out/*.dylib native/bin/
           python3 tools/release/macapp/app_data.py fetch .
-          # As build.sh's override.cfg, without the pack loader (one pack here): the embedded MMapper core, its own user
-          # folder. The preset packs it; Godot reads res://override.cfg at start.
           printf '[application]\n\nconfig/use_custom_user_dir=true\nconfig/custom_user_dir_name="indemma"\n\n[indemma]\n\nlink/default="embedded"\n' > override.cfg
-          # Godot exports for arm64 (so universal) only with ETC2/ASTC textures: imported here only, beside S3TC/BPTC (a
-          # checkout imports no ASTC; the Mac runner's import takes the time)
           python3 - <<'PY'
           text = open("project.godot").read()
           assert "\n[rendering]\n" in text
           open("project.godot", "w").write(text.replace("\n[rendering]\n", "\n[rendering]\n\ntextures/vram_compression/import_etc2_astc=true\n", 1))
           PY
           du -sh data/world assets/ground assets/mountain assets/nature native/bin
-      - name: Godot ${{ env.GODOT }} (the macOS editor)
-        uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/godot
-          key: godot-${{ env.GODOT }}-macos-universal
-      - name: Godot ${{ env.GODOT }}'s macOS export template
-        uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/godot-templates
-          key: godot-${{ env.GODOT }}-templates-macos
-      - name: Godot and the template
-        run: |
-          godot_dir="$RUNNER_TEMP/godot"
-          if [[ ! -x "$godot_dir/Godot.app/Contents/MacOS/Godot" ]]; then
-            mkdir -p "$godot_dir"
-            curl -fsSL -o "$godot_dir/godot.zip" \
-              "https://github.com/godotengine/godot/releases/download/$GODOT-stable/Godot_v$GODOT-stable_macos.universal.zip"
-            (cd "$godot_dir" && unzip -q godot.zip && rm godot.zip)
-          fi
-          templates="$RUNNER_TEMP/godot-templates"
-          if [[ ! -s "$templates/macos.zip" ]]; then
-            mkdir -p "$templates"
-            curl -fsSL -o "$templates/all.tpz" \
-              "https://github.com/godotengine/godot/releases/download/$GODOT-stable/Godot_v$GODOT-stable_export_templates.tpz"
-            unzip -q -j "$templates/all.tpz" templates/macos.zip -d "$templates"
-            rm "$templates/all.tpz"
-          fi
-          installed="$HOME/Library/Application Support/Godot/export_templates/$GODOT.stable"
-          mkdir -p "$installed"
-          cp "$templates/macos.zip" "$installed/"
-          echo "$GODOT.stable" > "$installed/version.txt"
-          echo "GODOT_BIN=$godot_dir/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
-          arch -x86_64 /usr/bin/true 2> /dev/null || sudo softwareupdate --install-rosetta --agree-to-license > /dev/null
       - name: import
         run: |
           started=$SECONDS
           "$GODOT_BIN" --headless --path . --import > "$RUNNER_TEMP/import.log" 2>&1 || echo "import exit $?"
-          grep -c '^ERROR' "$RUNNER_TEMP/import.log" || true
-          grep '^ERROR' "$RUNNER_TEMP/import.log" | sort | uniq -c | sort -rn | head -30 || true
-          echo "import: $(( SECONDS - started )) s"
+          echo "import: $(( SECONDS - started )) s, $(grep -c '^ERROR' "$RUNNER_TEMP/import.log" || true) ERROR lines"
       - name: export Indemma.app
         run: |
           mkdir -p build
           "$GODOT_BIN" --headless --path . --export-release macOS build/Indemma.app > "$RUNNER_TEMP/export.log" 2>&1 \
             || { tail -60 "$RUNNER_TEMP/export.log"; exit 1; }
-          grep -E '^ERROR|WARNING' "$RUNNER_TEMP/export.log" | sort | uniq -c | sort -rn | head -30 || true
           [[ -d build/Indemma.app ]] || { tail -60 "$RUNNER_TEMP/export.log"; exit 1; }
           find build/Indemma.app -maxdepth 3 | sort
           du -sh build/Indemma.app
+          ls build/Indemma.app/Contents/Frameworks/libband_body.dylib build/Indemma.app/Contents/Frameworks/libgag_index.dylib \
+            build/Indemma.app/Contents/Frameworks/libmumecore_godot.dylib
       - name: sign (ad hoc) and verify
         run: |
           codesign --force --deep --sign - --timestamp=none build/Indemma.app
@@ -318,7 +419,6 @@ jobs:
           for file in build/Indemma.app/Contents/MacOS/* build/Indemma.app/Contents/Frameworks/*.dylib; do
             echo "== $(basename "$file"): $(lipo -archs "$file")"
           done
-          # Gatekeeper refuses an app that is not notarized (no Apple Developer account): expected
           spctl --assess --type execute --verbose=4 build/Indemma.app 2>&1 || echo "spctl: refused (expected: not notarized)"
       - name: start it headless (arm64, then x86_64 under Rosetta 2)
         run: |
@@ -329,7 +429,6 @@ jobs:
         run: |
           [[ -d build/Indemma.app ]] || exit 0
           ditto -c -k --keepParent build/Indemma.app "build/Indemma-macos-test-${GITHUB_SHA::8}.zip"
-          ls -la build/*.zip
       - uses: actions/upload-artifact@v4
         with:
           name: indemma-macos-test-app

@@ -1,39 +1,18 @@
 #!/usr/bin/env python3
-"""The data of the macOS test app (FEAT.426): the part of the private store a CI runner can be given. (Beside, not in,
-tools/release/macos: that folder is part of the native libraries' key, native_store.py SOURCES.)
-
-The store (indemma-store) is a private repository; a workflow's GITHUB_TOKEN reads only its own repository, so CI cannot
-pull it. The test machine packs a small, freely redistributable part of it and keeps it on the `ci-native` draft (never a
-release) beside the native libraries; CI's macOS app job fetches it by key:
-
-    app_data.py key                    print the key: data/store.json's store commit, world pack and the PACKS' versions
-    app_data.py store                  (the test machine) pack them from the store clone's git objects (not a checkout's
-                                       files: nothing on disk is read but git) and upload when the draft lacks them
-    app_data.py pack <tarball>         only write the tarball
-    app_data.py fetch <checkout>       (CI) put the stored data into a checkout, sums and key checked; exit 1 when the
-                                       draft holds none for this key (run `store` on the test machine)
-
-What it holds: the baked world pack (data/world, the bake's outputs), the map the release loads (data/world/map.xml,
-maps/current.txt of the store commit) and the CC0 packs PACKS (ground: the land's textures; mountain: rock, scree, snow
-and cave stone; nature: Kenney's and Quaternius's trees and rocks). Not the models (props, creatures, items, town,
-wallkits, weapons, murals, zones, animations, texture_variants, emaceart): about 3 GB, some not ours to redistribute
-(emaceart), and hours of import on a runner. Rooms draw without their models.
-"""
 import argparse, gzip, hashlib, io, json, os, shutil, subprocess, sys, tarfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.dirname(HERE))
-import native_store as ns  # noqa: E402
+import native_store as ns
 
 PACKS = ("ground", "mountain", "nature")
 PREFIX = "appdata-"
 FORMAT = 1
-MAP = "data/world/map.xml"  # map_explorer.gd SHIPPED_MAP
+MAP = "data/world/map.xml"
 
 
 def parts(root=ROOT):
-    """What decides the data's bytes, all read from data/store.json (CI has nothing else)."""
     with open(os.path.join(root, "data", "store.json")) as f:
         record = json.load(f)
     packs = record["packs"]
@@ -52,7 +31,6 @@ def git(repo, *args):
 
 
 def members(repo, p):
-    """[(path in the checkout, commit, path in the store)] of every file, the pack manifests checked against store.json."""
     out = []
     sources = [(p["world"], p["world"]["commit"])] + [(pack, p["store_commit"]) for pack in p["packs"].values()]
     for pack, commit in sources:
@@ -68,7 +46,6 @@ def members(repo, p):
 
 
 def pack(repo, tarball, p=None):
-    """The tarball: every member at its checkout path plus key.json; byte-identical for the same store commits."""
     p = p or parts()
     raw = io.BytesIO()
     with tarfile.open(fileobj=raw, mode="w", format=tarfile.PAX_FORMAT) as tar:
@@ -86,7 +63,6 @@ def pack(repo, tarball, p=None):
 
 
 def allowed(name, p):
-    """A member may only land in the folders the data names (or be the key file)."""
     if name.startswith("/") or ".." in name.split("/"):
         return False
     folders = [p["world"]["folder"]] + [pack["folder"] for pack in p["packs"].values()]
@@ -165,7 +141,7 @@ def store_repo_default():
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser = argparse.ArgumentParser(description="The macOS test app's data on the ci-native draft: key | pack TARBALL | store | fetch CHECKOUT")
     parser.add_argument("command", choices=("key", "pack", "store", "fetch"))
     parser.add_argument("paths", nargs="*")
     parser.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY") or ns.REPO)

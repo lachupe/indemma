@@ -54,6 +54,8 @@ const GAME_MARK: String = ".game-running"
 ## next start; one that does not match (a power cut before the disk had the data) is deleted, so the plan fetches it.
 const UNPROVEN: String = "unproven.json"
 const PART: String = ".part"
+const MACOS_INSTALL_FOLDER: String = "indemma-game"
+const APP_PROGRAM_FOLDER: String = ".app/Contents/MacOS"
 const CHUNK: int = 1 << 20
 ## A hash yields a frame every this many chunks.
 const HASH_CHUNKS_PER_FRAME: int = 8
@@ -129,9 +131,18 @@ func _init(install_root: String) -> void:
 	root = install_root
 
 
-## The install root of a release: the folder of the running executable.
 static func install_root() -> String:
+	if in_app_bundle():
+		return OS.get_data_dir().path_join(MACOS_INSTALL_FOLDER)
 	return OS.get_executable_path().get_base_dir()
+
+
+static func in_app_bundle() -> bool:
+	return OS.has_feature("macos") and OS.get_executable_path().get_base_dir().ends_with(APP_PROGRAM_FOLDER)
+
+
+static func app_resources() -> String:
+	return OS.get_executable_path().get_base_dir().get_base_dir().path_join("Resources")
 
 
 ## Reads the remote manifests, fetches what changed and switches it in. `delta` may be null (no delta source). With
@@ -952,29 +963,15 @@ func _lock_settled() -> String:
 	return ""
 
 
-## Whether process `pid` lives and runs the executable `name` (a lock or a game mark left by a process that ended, its
-## number since given to another program, does not count: the 2026-12-01 review, F4). With no name, or when the
-## system cannot say (no ps), whether it lives.
 static func process_named(pid: int, name: String) -> bool:
-	if not process_alive(pid):
-		return false
-	if name.is_empty():
-		return true
+	if OS.has_feature("windows"):
+		var image: String = windows_image(pid)
+		return not image.is_empty() and (name.is_empty() or image == name.to_lower())
 	var output: Array = []
-	if OS.has_feature("windows"):
-		return windows_image(pid) == name.to_lower()
-	if OS.execute("ps", ["-o", "comm=", "-p", str(pid)], output) != 0 or output.is_empty():
-		return true
-	var comm: String = str(output[0]).strip_edges()
-	return comm.is_empty() or name.begins_with(comm) or comm.begins_with(name)
-
-
-## Whether process `pid` lives (OS.is_process_running knows only this process's children): /proc off Windows, the
-## task list on Windows.
-static func process_alive(pid: int) -> bool:
-	if OS.has_feature("windows"):
-		return not windows_image(pid).is_empty()
-	return DirAccess.dir_exists_absolute("/proc/%d" % pid)
+	if OS.execute("ps", ["-o", "comm=", "-p", str(pid)], output) != 0:
+		return false
+	var comm: String = str(output[0]).strip_edges().get_file() if not output.is_empty() else ""
+	return name.is_empty() or comm.is_empty() or name.begins_with(comm) or comm.begins_with(name)
 
 
 ## The executable name (lower case) of Windows process `pid` from the whole task list, "" when no process has that

@@ -607,6 +607,8 @@ func guards_and_holds() -> void:
 	OS.kill(game)
 	check(LauncherInstaller.process_named(OS.get_process_id(), OS.get_executable_path().get_file()),
 		"this process is named as its executable")
+	check(LauncherInstaller.process_named(OS.get_process_id(), ""), "this process lives")
+	check(not LauncherInstaller.process_named(2147483632, ""), "a number no process holds does not live")
 	var tasks: String = "\"start.exe\",\"32\",\"Console\",\"1\",\"15,940 K\"\r\n\"Indemma.exe\",\"4120\",\"Console\",\"1\",\"1,200 K\"\r\n"
 	check(LauncherInstaller.image_in_task_list(tasks, 4120) == "indemma.exe" and LauncherInstaller.image_in_task_list(tasks, 32) == "start.exe"
 		and LauncherInstaller.image_in_task_list(tasks, 41) == "" and LauncherInstaller.image_in_task_list("", 32) == "",
