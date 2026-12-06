@@ -1,13 +1,15 @@
 ---
 id: "FEAT.531"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Sound"
-stage: "gate"
+owner: "unassigned"
+landed: "3ee6c8501ab8 2026-12-06"
+stage: "shots"
 branch: "feat/room-sounds-531"
+stage_note: "landed 2026-12-06; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.531 — Room-word sounds: what a room's description names sounds from where it is (water, fire, forge, bells, birds)
