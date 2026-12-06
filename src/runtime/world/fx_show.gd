@@ -171,7 +171,7 @@ func begin(now: float) -> void:
 		until = maxf(lands_at, now) + float(AFTER[look])
 	else:
 		until = now + float(AFTER.get(look, 0.5))
-	_from = hands_of(caster) if caster != null else point
+	_from = caster.hand_anchor() if caster != null else point
 
 func let_go(now: float) -> void:
 	if live and let_go_at < 0.0:
@@ -191,22 +191,6 @@ func stop() -> void:
 	for dots: CPUParticles3D in emitters():
 		dots.restart()
 		dots.emitting = false
-
-static func hands_of(view: EntityView) -> Vector3:
-	var right: Vector3 = CombatBlows.hand_of(view)
-	var skeleton: Skeleton3D = view.skeleton
-	if skeleton != null and is_instance_valid(skeleton):
-		var bone: int = skeleton.find_bone("LeftHand")
-		if bone >= 0:
-			var left: Vector3 = skeleton.global_transform * skeleton.get_bone_global_pose(bone).origin
-			if left.distance_to(right) < height_of(view) * 0.35:
-				return (left + right) * 0.5
-			return left if reach_of(view, left) > reach_of(view, right) else right
-	return right
-
-static func reach_of(view: EntityView, hand: Vector3) -> float:
-	var out: Vector3 = hand - view.global_position
-	return Vector2(out.x, out.z).length() + out.y
 
 static func height_of(view: EntityView) -> float:
 	var height: float = view.figure_height() * view.global_transform.basis.get_scale().y
@@ -238,7 +222,7 @@ func _aim() -> Vector3:
 
 func _hands() -> Vector3:
 	if _alive(caster):
-		_from = hands_of(caster)
+		_from = caster.hand_anchor()
 	return _from
 
 func advance(now: float) -> bool:

@@ -3926,6 +3926,59 @@
    "state": "settled"
   },
   {
+   "id": "figure.cast",
+   "sees": "how a figure casts: the clips of the wind-up, the held cast pose, the release, the exit, a lost concentration (the head shake, then the exit) and a cast broken by a blow or a backfire (the chest hit, then the exit) -- the UAL Spell_Double set, standing as square to the target as the idle stands (FEAT.527: no Spell_Simple clip, no turn added anywhere); which one-shot an action's end leads into (FOLLOWED_BY); a self spell's release goes straight to the exit, a target or area spell throws (the spell's aim, fact spell.identity); and the hand a cast's effects start from, named by the clip row (left, right or between the hands)",
+   "stage": "game runtime",
+   "owner": "src/runtime/bodies/entity_view.gd",
+   "record": "EntityView.POSE_CLIPS and ACTION_CLIPS cast rows, FOLLOWED_BY, HAND_ANCHORS (EntityView.hand_anchor())",
+   "readers": [
+    "src/runtime/bodies/body_model.gd",
+    "src/runtime/bodies/body_actions.gd",
+    "src/runtime/world/combat_blows.gd:release",
+    "src/runtime/world/combat_director.gd:on_cast",
+    "src/runtime/world/fx_show.gd",
+    "src/runtime/world/fx_player.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "(?i)spell_simple_",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.527"
+    },
+    {
+     "pattern": "find_bone\\(\"(Left|Right)Hand\"",
+     "paths": [
+      "src/runtime/world/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.527"
+    },
+    {
+     "pattern": "\\b(look_at|face_off)\\(",
+     "paths": [
+      "src/runtime/world/fx_*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.527"
+    }
+   ],
+   "guards": [
+    "tests/cast_stance_smoke.gd",
+    "tests/combat_smoke.gd",
+    "tests/head_ties_smoke.gd"
+   ],
+   "drawn_check": "tests/cast_stance_smoke.gd (every installed body the library animates, posed through the clips the cast rows resolve to: hip and chest yaw against the root within 5 degrees of the idle's own range in all four cast clips; every cast row's clip names its hand anchor)",
+   "ticket": "FEAT.527",
+   "state": "settled"
+  },
+  {
    "id": "start.memory",
    "sees": "the memory a start reports: resident, swapped, Godot's own and video on every startup.jsonl line, the settle line's words, and the warning over half the RAM",
    "stage": "game runtime",
@@ -5156,7 +5209,7 @@
   },
   {
    "id": "fx.event_look",
-   "sees": "what an event looks like: the spell and fight effects drawn for a cast's gather, release, fizzle and backfire, an attack spell's carrier and impact, a heal, a parry's sparks, an earthquake's wave, debris and dust, the moment sanctuary, armour or shield takes hold, and an attack spell's kill variant (FEAT.521: a death line lands the spell at once as a kill, FxPlayer.slain()) (data/fx/effects.json: cue -> look, and a tint for a cue that names no spell; a spell's school, which gives the colour, and its level, which alone gives the scale, come from the spell table, fact spell.identity). Played by FxPlayer.play(), called by CombatDirector and its helpers with the figures they resolved and the impact time they computed; the fx layer listens to nothing, resolves no names and queues no blows. Particles and effect quads of events are made only in the fx layer. Every cue's moments are a record whether or not anything is drawn (FxCue): FxPlayer.sounded(cue, phase, source, at, facts) gives gather, release, fizzle, backfire, carrier, impact, kill and ended before the look-up, the Spell effects setting and the budget, for casters with no figure too (FEAT.536); blows and the parry's sparks never sound through it",
+   "sees": "what an event looks like: the spell and fight effects drawn for a cast's gather, release, fizzle and backfire, an attack spell's carrier and impact, a heal, a parry's sparks, an earthquake's wave, debris and dust, the moment sanctuary, armour or shield takes hold, and an attack spell's kill variant (FEAT.521: a death line lands the spell at once as a kill, FxPlayer.slain()) (data/fx/effects.json: cue -> look, and a tint for a cue that names no spell; a spell's school, which gives the colour, and its level, which alone gives the scale, come from the spell table, fact spell.identity). Played by FxPlayer.play(), called by CombatDirector and its helpers with the figures they resolved and the impact time they computed; the fx layer listens to nothing, resolves no names and queues no blows. Particles and effect quads of events are made only in the fx layer. A cast's gather and release start at the caster's hand anchor, which the fx layer reads from the body (EntityView.hand_anchor(), fact figure.cast) and never decides; the fx layer turns no figure. Every cue's moments are a record whether or not anything is drawn (FxCue): FxPlayer.sounded(cue, phase, source, at, facts) gives gather, release, fizzle, backfire, carrier, impact, kill and ended before the look-up, the Spell effects setting and the budget, for casters with no figure too (FEAT.536); blows and the parry's sparks never sound through it",
    "stage": "game runtime",
    "owner": "src/runtime/world/fx_player.gd:play",
    "record": "data/fx/effects.json",
@@ -5219,7 +5272,7 @@
   },
   {
    "id": "spell.identity",
-   "sees": "what a spell is: its name and the other names MUME or MMapper give it, its guild, its level and its school (the family of its look and its sound): the colour and size of its effects and the school and level its sound moments carry (FxPlayer.sounded facts). data/spells/spells.json from MUME's help pages, read only through Spells; no other table or code holds a spell-to-school or spell-to-level map",
+   "sees": "what a spell is: its name and the other names MUME or MMapper give it, its guild, its level, its school (the family of its look and its sound) and its aim (self, target or area: whether the caster throws it, FEAT.527): the colour and size of its effects and the school and level its sound moments carry (FxPlayer.sounded facts). data/spells/spells.json from MUME's help pages, read only through Spells; no other table or code holds a spell-to-school or spell-to-level map",
    "stage": "game runtime",
    "owner": "src/runtime/data/spells.gd",
    "record": "data/spells/spells.json",
@@ -5227,7 +5280,9 @@
     "src/runtime/world/fx_player.gd:play",
     "src/runtime/world/fx_player.gd:school_of",
     "src/runtime/world/fx_player.gd:spell_cue",
-    "src/runtime/world/fx_player.gd:_draw"
+    "src/runtime/world/fx_player.gd:_draw",
+    "src/runtime/world/combat_blows.gd:release",
+    "src/runtime/world/combat_states.gd:on_affect"
    ],
    "mirrors": [],
    "forbid": [
@@ -5268,7 +5323,8 @@
    ],
    "guards": [
     "tests/spell_sounds_smoke.gd",
-    "tests/test_spell_table.py"
+    "tests/test_spell_table.py",
+    "tests/combat_smoke.gd"
    ],
    "drawn_check": "tests/spell_sounds_smoke.gd (reads what is drawn and what sounds: a fireball's show takes the fire colour of the spell table; a spell with no look and an affect with no look sound with the table's school and level; an alias sounds as its spell)",
    "ticket": "FEAT.536",
