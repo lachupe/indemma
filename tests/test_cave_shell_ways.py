@@ -289,6 +289,7 @@ class Cut(unittest.TestCase):
         self.assertNotIn("shell_cut", doc["ends"]["1"]["up"])
         self.assertNotIn("shell_cut", doc["ends"]["3"]["down"])
         self.assertTrue(doc["ends"]["1"]["down"]["shell_cut"])
+        self.assertTrue(all(doc["ends"][k][d].get("seated_by") == "shell" for k, d in spots), "every end the shell seats says so")
 
     def test_a_linked_way_down_follows_the_way_up_seated_under_it(self):
         upper = R.Room("1", "Cavern", "CAVERN", 9.5, 9.5, 1.0, 1.0, 0, 0.0, "", "natural", True)

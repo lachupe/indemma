@@ -396,9 +396,13 @@ def shell_passages(doc, rooms, hidden):
     return out
 
 
+SEATED_BY = "seated_by"
+
+
 def set_shell(doc, seated):
     """The cave shell's seated spots written into the records: {(room, direction): anchor} as shell_spots() gave them and the shell seated
-    them; an end whose opening the shell cut is `shell_cut` (the game cuts none of its own there)."""
+    them; an end whose opening the shell cut is `shell_cut` (the game cuts none of its own there); every end the shell seats, and a linked way down
+    that follows its way up, carries SEATED_BY "shell": its spot, support and arrow are the shell's, not the rules' or the front stairs'."""
     moved = {}
     for (k, d), a in seated.items():
         end = doc["ends"].get(k, {}).get(d)
@@ -416,6 +420,7 @@ def set_shell(doc, seated):
             end["shell_cut"] = True
         else:
             end.pop("shell_cut", None)
+        end[SEATED_BY] = "shell"
     # A way down linked to a way up the shell moved (RoomWays.linked(): the same way seen from the top, in a room over it the shell may not
     # draw) stands where that way up now stands.
     for _k, d, end in ends(doc):
@@ -424,6 +429,7 @@ def set_shell(doc, seated):
             column = (doc["ends"].get(end["far"]) or {}).get("up") or {}
             if column.get("support") and end.get("support"):
                 end["support"] = dict(column["support"], column=True)
+            end[SEATED_BY] = "shell"
 
 
 def shell_members(edges_path, map_path=None):
