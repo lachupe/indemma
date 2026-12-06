@@ -1,13 +1,15 @@
 ---
 id: "FIX.931"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "ac450dc2068f 2026-12-06"
+stage: "shots"
 branch: "wide12/caves-wayfloor"
+stage_note: "landed 2026-12-06; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.931 — A way's arrow stands under a cave shell's top (the closed shell raised it over 6 arrows)
