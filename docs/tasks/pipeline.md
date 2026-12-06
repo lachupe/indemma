@@ -4,7 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 80, gate 23, package 0, baking 0, shots 107, live 0, user 16 (226 in flight).
+Counts: fixing 80, gate 23, package 0, baking 0, shots 108, live 0, user 16 (227 in flight).
 
 ## fixing (80) — a worker is on it
 
@@ -123,7 +123,7 @@ none
 
 none
 
-## shots (107) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (108) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
 - [FEAT.468](../../docs/tasks/backlog/features/FEAT.468.md) The verification feed, slice 1: tied edits feed themselves from the p… (needs-verification, P0) — feat/tied-feed-1 — landed 2026-12-03, test-only: python3 tools/verify_tickets.py prove FEAT.468 (no pictures)
 - [FIX.818](../../docs/tasks/backlog/fixes/FIX.818.md) Crash (signal 11) in EquipmentDoll.place_cells on opening the invento… (needs-verification, P0) — fix/doll-crash-818 — test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FIX.818 on a main checkout with a Godot slot
@@ -230,6 +230,7 @@ none
 - [FIX.940](../../docs/tasks/backlog/fixes/FIX.940.md) Main reds 2026-12-05: view_modes, presentation and rectangles smokes… (needs-verification, P2) — fix/main-reds-1205 — landed 2026-12-05, test-only: python3 tools/verify_tickets.py prove FIX.940 (no pictures)
 - [FIX.941](../../docs/tasks/backlog/fixes/FIX.941.md) The shipped layers' mm: keys bind to a made-up map's rooms (body_scal… (needs-verification, P2) — no branch — landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.942](../../docs/tasks/backlog/fixes/FIX.942.md) A vertical space seated with its entrance's way past its cell claims… (needs-verification, P2) — no branch — landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.956](../../docs/tasks/backlog/fixes/FIX.956.md) headless_gpu_run: cage's headless output paces at 60 Hz, so off-scree… (needs-verification, P2) — no branch — landed 2026-12-06; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.41](../../docs/tasks/backlog/perf/PERF.41.md) one rule for visibility ranges: by size, by preset, following the zoo… (needs-verification, P2) — perf/41-visibility — landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.49](../../docs/tasks/backlog/perf/PERF.49.md) CommandEngine: gag_of() and hear() rebuild effective_actions() for ev… (needs-verification, P2) — perf/49-actions-once — landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 
