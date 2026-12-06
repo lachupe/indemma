@@ -10,6 +10,15 @@ description: >-
 
 Runs: this session ([agent workflow, "Fresh agents and models"](../../../docs/agent-workflow.md#fresh-agents-and-models)).
 
+**The coordinator, after every landing** (the user, 2026-12-06: "Add task to clean up disk after each bake landing, all
+worktrees, scratch files, temp files etc" / "In the skill"): run steps 1-5 over the whole test machine, not only its own
+work. Every worktree whose branch is on origin/main, with no dirty files and no process working in it (no process's cwd
+inside it), is removed with its branch, whichever session made it; its storage/tmp folders go with it. Then the tool
+logs (`~/.local/share/indemma-tools/logs`, INDEMMA_TOOL_LOGS: closed logs over 1 GB cut to head and tail samples, the
+owner told why the run looped), finished gate run folders (`storage/tmp/indemma-gate-*` whose process is dead), and
+`import_cache.py dedupe --all-worktrees --apply`. Unlanded worktrees stay; list them in the LANDED report so their
+owners clear what is finished. Report freed space with `df -h /` before and after.
+
 Rules: AGENTS.md "Integrate" (never remove another's worktree or lock; delete nothing in keep/; storage/ is scratch); docs/manual/landing.md ("land.sh --cleanup").
 
 Where each kind of file belongs, and so what may go: the indemma-where-files-go skill. Only what you can tie to your own work. When in doubt, ask the owner (the coordinator, the session named in the worktree's branch, the other machine's agent over the channel) and leave it.
