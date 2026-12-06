@@ -37,6 +37,19 @@ the load test tour (PERF yardstick, PERF.1) before and after, on the ThinkPad an
   set is generated, the per-machine record stops feeding the warm-up and becomes a log line naming the missed kind;
   a new ADR supersedes that part of ADR 0243 (in the branch that generates the set).
 - Design: `<storage>/fable-perf18-24/DESIGN-REVIEW.md` section 1 (Fable, 2026-12-06).
+- Q1, 2026-12-06, decided by Fable (`<storage>/perf18/FABLE-DECISION-Q1-Q2.md`): the census's geometry built in
+  code comes from a source "room" (every room through its owner, headless), owner functions for builders outside
+  rooms, the walk a remainder that only shrinks; guards: every spatial shader file held on a format (a ratchet from
+  15 to 0), rooms a subset, not a snapshot.
+- Q2, 2026-12-06, decided by Fable (same file): no shader is made on the main thread; a worker job makes the kick's
+  shaders and the proof's ticket is taken after the job ends, behind a spike; one new shader a frame only if the
+  measurement shows every front end under 5 ms; no material RID before the proof.
+- Fable, same file: at least 10 of the cold tour's 15 blocking pipelines (Bree's last bridge) are not census misses;
+  they are named first (the tour's RISE lines: which counter rose and the pieces that entered the tree just before).
+- Measuring tools for that window: tools/perf_tour.gd prints a RISE line for each frame whose mesh, surface or draw
+  counter rose; tools/kick_cost_probe.gd measures, cold and one shader a frame, the main thread's cost of making the
+  held set's materials and of WarmMaterials.all() (`perf` is not on the test machine); tools/room_census_sample.gd
+  builds a spread of rooms through MapWindow.make_room() and reports seconds a room, memory and the kinds not held.
 
 storage/perf/laptop-7fps-2026-11-20/NOTES.md step 4; FIX.572/573 (the land's variants).
 Filed from the performance draft of 2026-11-21 (the user's list, in the user's order, and the additions); to refine, with a

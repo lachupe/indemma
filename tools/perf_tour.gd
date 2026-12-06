@@ -28,6 +28,11 @@ var _leg: Dictionary = {}
 var _total: Dictionary = {}
 var _step_at: int = -1
 var _quiet_run: int = 0
+var _counted: PackedInt64Array = []
+var _entered: Array[PackedInt64Array] = []
+var _held_ids: Dictionary[String, bool] = {}
+const RISE_FRAMES: int = 3
+const RISE_NAMED: int = 12
 
 func run() -> void:
 	label = HeadlessWorld.argument("label", "run")
@@ -44,7 +49,6 @@ func run() -> void:
 	tour = parsed
 	var legs: Array = tour["legs"]
 	var only: PackedStringArray = HeadlessWorld.list("legs")
-	# Without --legs the tour is the road legs; the "extra" legs (the old wanders in towns) run only when named.
 	legs = legs.filter(func(leg: Dictionary) -> bool:
 		return str(leg["name"]) in only if not only.is_empty() else not bool(leg.get("extra", false)))
 	if not apply_preset(HeadlessWorld.argument("preset", "")):
@@ -55,8 +59,6 @@ func run() -> void:
 	if not await load_world(str(legs[0]["start"])):
 		return
 	Engine.max_fps = 0
-	# --display=window: full screen on the desktop, whatever the saved window or the compositor chose (on the ThinkPad's
-	# Hyprland --fullscreen alone left a tiled 760x922 window, 2026-11-21); the size is logged to check.
 	if OS.get_environment("INDEMMA_TOUR_FULLSCREEN") == "1":
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 		for frame: int in 30:
@@ -64,6 +66,7 @@ func run() -> void:
 	print("WINDOW %s size=%s mode=%d viewport=%s" % [label, DisplayServer.window_get_size(), DisplayServer.window_get_mode(),
 		get_root().get_visible_rect().size])
 	_total = new_stats()
+	watch_rises()
 	for index: int in range(legs.size()):
 		await run_leg(legs[index], index == 0)
 	print_leg("total", "-", _total)
@@ -115,12 +118,10 @@ func run_leg(leg: Dictionary, first: bool) -> void:
 		print("TOUR %s leg=%s: no room %s" % [label, leg["name"], leg["start"]])
 		return
 	_leg = new_stats()
-	# Arrive: the first leg is the spawn (the game opened there); the others are relocations, as a recall.
+	_leg["name"] = str(leg["name"])
 	if not first:
 		go(start, true)
 	_leg["arrive_s"] = await until_quiet(float(tour.get("arrive_s", 30.0)), "")
-	# Walk: one step every step_s by the clock. A leg with "to" walks the shortest way there (a road from A to B, the
-	# user 2026-11-21: the wander stayed inside miniatures); without it, the next room is the one walked least.
 	var visits: Dictionary[String, int] = {start: 1}
 	var step_s: float = float(tour.get("step_s", 1.0))
 	var way: PackedStringArray = []
@@ -146,7 +147,6 @@ func run_leg(leg: Dictionary, first: bool) -> void:
 			await sample("walk")
 	_leg["walk_s"] = (Time.get_ticks_usec() - began) / 1000000.0
 	_leg["rooms"] = visits.size()
-	# Settle, then stay: the steady picture starts when the window is quiet (Fable, 2026-11-21).
 	_leg["settle_s"] = await until_quiet(float(tour.get("settle_s", 15.0)), "walk")
 	close_step(false)
 	began = Time.get_ticks_usec()
@@ -215,13 +215,64 @@ func next_room(here: String, visits: Dictionary[String, int]) -> String:
 	return best
 
 ## One frame: its time into `part` ("" arriving, "walk", "stay"); long frames by owner; kit.load; the GPU in the stay.
+func watch_rises() -> void:
+	for kind: Dictionary in ShaderWarmup.read_file(ShaderWarmup.SHIPPED):
+		_held_ids[ShaderWarmup.kind_id(kind)] = true
+	_counted = FrameBudget.pipelines()
+	node_added.connect(func(node: Node) -> void:
+		if node is GeometryInstance3D:
+			_entered.append(PackedInt64Array([Engine.get_process_frames(), node.get_instance_id()])))
+
+func note_rise(part: String) -> void:
+	var now: PackedInt64Array = FrameBudget.pipelines()
+	var frame: int = Engine.get_process_frames()
+	var keep_from: int = 0
+	while keep_from < _entered.size() and _entered[keep_from][0] < frame - RISE_FRAMES - 1:
+		keep_from += 1
+	if keep_from > 0:
+		_entered = _entered.slice(keep_from)
+	if _counted.is_empty() or now.size() < 4:
+		_counted = now
+		return
+	var mesh: int = now[1] - _counted[1]
+	var surface: int = now[2] - _counted[2]
+	var draw: int = now[3] - _counted[3]
+	_counted = now
+	if mesh + surface + draw <= 0:
+		return
+	var by_script: Dictionary[String, int] = {}
+	var unheld_words: PackedStringArray = []
+	var held_words: PackedStringArray = []
+	var warm: ShaderWarmup = app.startup_watch.warmup if app.startup_watch != null else null
+	for entry: PackedInt64Array in _entered:
+		var piece := instance_from_id(entry[1]) as GeometryInstance3D
+		if piece == null or not piece.is_inside_tree():
+			continue
+		var script: Script = piece.get_script() as Script
+		var owner_node: Node = piece.owner if piece.owner != null else piece.get_parent()
+		var who: String = "%s/%s" % [owner_node.name if owner_node != null else "-", script.resource_path.get_file() if script != null else piece.get_class()]
+		by_script[who] = by_script.get(who, 0) + 1
+		if warm == null:
+			continue
+		for kind: Dictionary in warm.kinds_of(piece):
+			var id: String = ShaderWarmup.kind_id(kind)
+			var words: String = "%s %s" % [piece.name, id.get_file() if id.begins_with("res://") else id.left(60)]
+			if not _held_ids.has(id):
+				if unheld_words.size() < RISE_NAMED and not unheld_words.has(words):
+					unheld_words.append(words)
+			elif held_words.size() < RISE_NAMED and not held_words.has(words):
+				held_words.append(words)
+	print("RISE %s leg=%s part=%s frame=%d mesh=%d surface=%d draw=%d entered=%d by=%s unheld=[%s] held=[%s]" % [label,
+		_leg.get("name", "-"), part, frame, mesh, surface, draw, _entered.size(), JSON.stringify(by_script),
+		"; ".join(unheld_words), "; ".join(held_words)])
+
 func sample(part: String) -> void:
 	await process_frame
+	note_rise(part)
 	var last: Dictionary = app.window.budget.last_frame
 	var ms: float = int(last.get("frame_usec", 0)) / 1000.0
 	if not part.is_empty():
 		(_leg[part] as Array).append(ms)
-		# PERF.50: how long the frame held the main thread (FrameBudget.held_usec()), where it was measured.
 		var held: int = int(last.get("held_usec", -1))
 		if held >= 0:
 			(_leg["held"] as Array).append(held / 1000.0)
