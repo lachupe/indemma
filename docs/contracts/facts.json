@@ -5318,6 +5318,7 @@
    "owner": "src/runtime/audio/music_player.gd:track_of",
    "record": "assets/zones/areas/<key>.mp3 (store pack zones, ZoneBook.music_path)",
    "readers": [
+    "src/runtime/audio/loop_voices.gd",
     "src/runtime/audio/music_fade.gd",
     "src/runtime/map/zone_book.gd"
    ],
@@ -5330,6 +5331,38 @@
    ],
    "drawn_check": "tests/music_player_smoke.gd (a made catalogue with two areas: the player on the Music bus holds the track of the body's area at full after the fade, the other track stopped with its place kept; looking at another room changes nothing; a silent engine plays nothing)",
    "ticket": "FEAT.529",
+   "state": "settled"
+  },
+  {
+   "id": "sound.bed",
+   "sees": "which ambience bed plays under everything: the bed of the body's room by its own reading, else the bed most (two thirds) of its Space's read rooms share, else its terrain's (the biome), else the default; an open-air bed never in a room indoors (the indoor bed) or under rock (the cave bed); an id with no file plays its catalogue fallback, else nothing; the bed's night loop mixed in by the dark, the weather's loop (rain, storm, snow) over it where the sky is seen, heard muffled under a roof; a few seconds' crossfade on a change; paused while ambience is off; silent in an agent's or a test's game run",
+   "stage": "game runtime",
+   "owner": "src/runtime/audio/bed_choice.gd:bed_of",
+   "record": "data/audio/room_sounds.json.gz (tools/readings_sound.py from data/world/readings: rooms, terrain, default); data/audio/sound_catalogue.json (files, fallback, open_air, roofed, <bed>.night); assets/sounds (store pack sounds)",
+   "readers": [
+    "src/runtime/audio/bed_player.gd",
+    "src/runtime/audio/sound_catalogue.gd",
+    "src/runtime/audio/loop_voices.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "room_sounds\\.json",
+     "allow": [
+      "src/runtime/audio/bed_choice.gd",
+      "tools/readings_sound.py"
+     ],
+     "known": [],
+     "removed_by": ""
+    }
+   ],
+   "guards": [
+    "tests/bed_player_smoke.gd",
+    "tests/test_readings_sound.py",
+    "tests/test_audio_no_game_text.py"
+   ],
+   "drawn_check": "tests/bed_player_smoke.gd (a made catalogue, table and three-room map: the Ambience player's stream is the catalogue file of bed_of()'s answer for the body's room after the fade; walking on crossfades to the next room's file)",
+   "ticket": "FEAT.530",
    "state": "settled"
   },
   {

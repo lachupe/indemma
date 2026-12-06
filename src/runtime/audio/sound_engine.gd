@@ -9,6 +9,7 @@ var settings: SoundSettings
 var silent: bool = false
 var listener: AudioListener3D = null
 var music: MusicPlayer = null
+var beds: BedPlayer = null
 var _body: Contexts.BodyContext = null
 var _view: BodyView = null
 
@@ -27,6 +28,9 @@ func bind_contexts(contexts: Contexts) -> void:
 	if music == null:
 		music = MusicPlayer.new(self, contexts)
 		add_child(music)
+	if beds == null:
+		beds = BedPlayer.new(self, contexts)
+		add_child(beds)
 	if contexts.ui.hud != null:
 		contexts.ui.hud.bind_sound(settings)
 
@@ -52,11 +56,24 @@ static func make_buses() -> void:
 		var index: int = AudioServer.bus_count - 1
 		AudioServer.set_bus_name(index, bus)
 		AudioServer.set_bus_send(index, SoundMix.MASTER)
+	make_muffled()
 	var master: int = AudioServer.get_bus_index(SoundMix.MASTER)
 	for at: int in AudioServer.get_bus_effect_count(master):
 		if AudioServer.get_bus_effect(master, at) is AudioEffectHardLimiter:
 			return
 	AudioServer.add_bus_effect(master, AudioEffectHardLimiter.new())
+
+static func make_muffled() -> void:
+	if AudioServer.get_bus_index(SoundMix.MUFFLED) >= 0:
+		return
+	AudioServer.add_bus()
+	var index: int = AudioServer.bus_count - 1
+	AudioServer.set_bus_name(index, SoundMix.MUFFLED)
+	AudioServer.set_bus_send(index, SoundMix.AMBIENCE)
+	AudioServer.set_bus_volume_db(index, SoundMix.MUFFLED_DB)
+	var low := AudioEffectLowPassFilter.new()
+	low.cutoff_hz = SoundMix.MUFFLED_CUTOFF_HZ
+	AudioServer.add_bus_effect(index, low)
 
 func apply() -> void:
 	var levels: Dictionary[StringName, Dictionary] = SoundMix.levels(settings, silent)

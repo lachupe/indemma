@@ -3,10 +3,7 @@ extends Node
 
 var engine: SoundEngine
 var ports: Contexts
-var fade: MusicFade = MusicFade.new()
-var voices: Array[AudioStreamPlayer] = []
-var pending: Array[String] = []
-var starts: Array[float] = []
+var track: LoopVoices
 var room: String = ""
 var map: MapCatalogue = null
 
@@ -14,18 +11,16 @@ func _init(owner_engine: SoundEngine, contexts: Contexts) -> void:
 	name = "Music"
 	engine = owner_engine
 	ports = contexts
-	for index: int in fade.slots.size():
-		var voice: AudioStreamPlayer = engine.stream_voice(SoundMix.MUSIC)
-		voice.name = "Voice%d" % index
-		voices.append(voice)
-		pending.append("")
-		starts.append(0.0)
-		add_child(voice)
+	track = LoopVoices.new(engine, SoundMix.MUSIC, "Track", path_of)
+	add_child(track)
 
 static func track_of(catalogue: MapCatalogue, id: String) -> String:
 	if catalogue == null or id.is_empty() or not catalogue.rooms.has(id):
 		return ""
 	return ZoneBook.key_of(catalogue.field(id, "area"))
+
+func path_of(key: String) -> String:
+	return ports.map.zones.music_path(key) if ports.map.zones != null else ""
 
 func _process(delta: float) -> void:
 	FrameBudget.begin(&"audio.music")
@@ -40,59 +35,6 @@ func tick(delta: float) -> void:
 	if here != room or catalogue != map:
 		room = here
 		map = catalogue
-		fade.want(track_of(catalogue, here))
-	poll()
-	for order: MusicFade.Order in fade.step(delta, engine.settings.level(SoundSettings.MUSIC_FADE)):
-		if order.verb == MusicFade.LOAD:
-			start(order)
-		else:
-			stop(order)
+		track.want(track_of(catalogue, here))
 	var off: bool = not engine.settings.on(SoundSettings.MUSIC_ON) or engine.settings.on(SoundSettings.MUTE)
-	for index: int in voices.size():
-		voices[index].volume_linear = fade.gain(index)
-		voices[index].stream_paused = off
-
-func start(order: MusicFade.Order) -> void:
-	var path: String = ports.map.zones.music_path(order.key) if ports.map.zones != null else ""
-	if path.is_empty():
-		fade.loaded(order.slot, false)
-		return
-	starts[order.slot] = order.at
-	if not path.begins_with("res://"):
-		begin(order.slot, AudioStreamMP3.load_from_file(path))
-		return
-	KitLoad.request(path)
-	pending[order.slot] = path
-
-func poll() -> void:
-	KitLoad.poll()
-	for index: int in pending.size():
-		var path: String = pending[index]
-		if path.is_empty() or KitLoad.reading(path):
-			continue
-		pending[index] = ""
-		var stream: AudioStream = KitLoad.take(path) as AudioStream
-		begin(index, stream if stream != null else load(path) as AudioStream)
-
-func begin(index: int, stream: AudioStream) -> void:
-	if stream == null:
-		fade.loaded(index, false)
-		return
-	if stream is AudioStreamMP3:
-		(stream as AudioStreamMP3).loop = true
-	elif stream is AudioStreamOggVorbis:
-		(stream as AudioStreamOggVorbis).loop = true
-	var voice: AudioStreamPlayer = voices[index]
-	voice.stream = stream
-	voice.play(starts[index])
-	fade.loaded(index, true)
-
-func stop(order: MusicFade.Order) -> void:
-	var voice: AudioStreamPlayer = voices[order.slot]
-	if not pending[order.slot].is_empty():
-		KitLoad.release(pending[order.slot])
-		pending[order.slot] = ""
-	elif voice.stream != null:
-		fade.keep(order.key, voice.get_playback_position())
-	voice.stop()
-	voice.stream = null
+	track.tick(delta, engine.settings.level(SoundSettings.MUSIC_FADE), 1.0, off)

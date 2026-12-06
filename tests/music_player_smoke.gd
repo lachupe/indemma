@@ -34,12 +34,12 @@ func walk_to(engine: SoundEngine, contexts: Contexts, id: String) -> void:
 	engine.music.tick(0.0)
 	await await_until(func() -> bool:
 		engine.music.tick(0.0)
-		return engine.music.fade.slots.all(func(slot: MusicFade.Slot) -> bool: return not slot.loading), 30.0, "the track's load")
+		return engine.music.track.settled(), 30.0, "the track's load")
 	for count: int in 3:
 		engine.music.tick(6.0)
 
 func voice_of(engine: SoundEngine, key: String) -> AudioStreamPlayer:
-	for voice: AudioStreamPlayer in engine.music.voices:
+	for voice: AudioStreamPlayer in engine.music.track.voices:
 		if voice.stream != null and voice.stream.resource_path.get_file() == key + ".mp3":
 			return voice
 	return null
@@ -62,7 +62,7 @@ func check_drawn(map: MapCatalogue) -> void:
 	var angmar: AudioStreamPlayer = voice_of(engine, "angmar")
 	check(angmar != null and angmar.bus == SoundMix.MUSIC and is_equal_approx(angmar.volume_linear, 1.0) and voice_of(engine, "shire") == null,
 		"walking into the other area leaves its track alone at full after the fade")
-	check(engine.music.fade.places.has("shire"), "the old track's place is kept")
+	check(engine.music.track.fade.places.has("shire"), "the old track's place is kept")
 	engine.settings.set_value(SoundSettings.MUSIC_ON, false, false)
 	engine.music.tick(0.1)
 	check(angmar != null and angmar.stream_paused and angmar.stream != null, "music off pauses the track and keeps it")
@@ -76,6 +76,6 @@ func check_silent(map: MapCatalogue) -> void:
 	for count: int in 5:
 		engine.music.tick(6.0)
 		await process_frame
-	check(engine.music.voices.all(func(voice: AudioStreamPlayer) -> bool: return voice.stream == null), "a silent engine plays no music")
+	check(engine.music.track.voices.all(func(voice: AudioStreamPlayer) -> bool: return voice.stream == null), "a silent engine plays no music")
 	engine.queue_free()
 	await settle()

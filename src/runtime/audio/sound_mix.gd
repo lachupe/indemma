@@ -6,6 +6,9 @@ const MUSIC: StringName = &"Music"
 const AMBIENCE: StringName = &"Ambience"
 const WORLD: StringName = &"World"
 const NOTIFY: StringName = &"Notify"
+const MUFFLED: StringName = &"AmbienceMuffled"
+const MUFFLED_DB: float = -9.0
+const MUFFLED_CUTOFF_HZ: float = 900.0
 const BUSES: Array[StringName] = [MASTER, MUSIC, AMBIENCE, WORLD, NOTIFY]
 const SLIDER_OF: Dictionary[StringName, StringName] = {
 	MASTER: SoundSettings.MASTER, MUSIC: SoundSettings.MUSIC, AMBIENCE: SoundSettings.AMBIENCE,

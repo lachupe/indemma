@@ -90,6 +90,8 @@ LOW_VARIANTS = "data/meshy_texture_variants.json"
 CHARACTER_TIERS = "data/character_texture_tiers.json"
 CREATURE_TABLE = "data/creature_catalogue.json"
 ZONES = "data/zones/zones.json"
+SOUNDS = "data/audio/sound_catalogue.json"
+SOUND_FILES = "assets/sounds"
 MOBS = "data/mobs/mobs.json"
 # Read by a resolver of their own, never as plain references (they name every file of their kind).
 RESOLVED_FILES = (PIECES, LOW_VARIANTS, CHARACTER_TIERS, CREATURE_TABLE)
@@ -119,6 +121,8 @@ LISTERS = {
 RESOLVERS = {
     "zone_book": ("src/runtime/map/zone_book.gd", "assets/zones/areas/<key or painting>.jpg and <key>.mp3 from "
                   "data/zones/zones.json (the painting on the Zone card, the music by MusicPlayer)"),
+    "sound_catalogue": ("src/runtime/audio/sound_catalogue.gd", "assets/sounds/<file> of every sound id's `files` in "
+                        "data/audio/sound_catalogue.json (the beds and weather by BedPlayer)"),
     "asset_list": ("tools/asset_list.py", "prop pieces drawn, may or named (the release bake's list)"),
 }
 STRING_DQ = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
@@ -640,6 +644,15 @@ def apply_zones(census, root):
     return n
 
 
+def apply_sounds(census, root):
+    sounds = (json_of(os.path.join(root, SOUNDS), {}) or {}).get("sounds", {})
+    n = 0
+    for sid, entry in sounds.items():
+        for name in (entry.get("files") or []) if isinstance(entry, dict) else []:
+            n += census.use("%s/%s" % (SOUND_FILES, name), "resolver:sound_catalogue", "file of sound '%s' (%s)" % (sid, SOUNDS))
+    return n
+
+
 def tokens_of(path):
     """CreatureCatalogue.tokens_of(): the words of the folder's and the file's names, runs of capitals starting a word."""
     source = os.path.basename(os.path.dirname(path)) + " " + os.path.splitext(os.path.basename(path))[0]
@@ -797,6 +810,7 @@ def census_of(root, packs, world=(), not_in=(), tracked=None, asset_list=None, l
     notes = {"roots": len(roots), "templates": len(c.templates), "suffixes": sorted(c.suffixes)}
     notes["asset_list"] = apply_asset_list(c, pieces, asset_list)
     notes["zones"] = apply_zones(c, root)
+    notes["sounds"] = apply_sounds(c, root)
     notes["creatures"] = apply_creatures(c, root)
     c.run()
     primary = set(c.parent)

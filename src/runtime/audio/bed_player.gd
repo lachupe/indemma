@@ -1,0 +1,92 @@
+class_name BedPlayer
+extends Node
+
+const FADE: float = 5.0
+const WEATHER: Dictionary[String, String] = {"rain": "weather.rain", "storm": "weather.storm", "snow": "weather.snow"}
+
+class Mix:
+	var bed: String = ""
+	var night: String = ""
+	var weather: String = ""
+	var muffled: String = ""
+	var day_gain: float = 1.0
+	var night_gain: float = 0.0
+
+var engine: SoundEngine
+var ports: Contexts
+var sounds: SoundCatalogue
+var choice: BedChoice
+var bed: LoopVoices
+var night: LoopVoices
+var weather: LoopVoices
+var muffled: LoopVoices
+var room: String = ""
+var map: MapCatalogue = null
+var chosen: String = ""
+var now: Mix = Mix.new()
+
+func _init(owner_engine: SoundEngine, contexts: Contexts, catalogue: SoundCatalogue = null, table: BedChoice = null) -> void:
+	name = "Beds"
+	engine = owner_engine
+	ports = contexts
+	sounds = catalogue if catalogue != null else SoundCatalogue.shipped()
+	choice = table if table != null else BedChoice.shipped(sounds)
+	bed = layer(SoundMix.AMBIENCE, "Bed", day_part)
+	night = layer(SoundMix.AMBIENCE, "Night")
+	weather = layer(SoundMix.AMBIENCE, "Weather")
+	muffled = layer(SoundMix.MUFFLED, "WeatherMuffled")
+
+func layer(bus: StringName, label: String, gains: Callable = Callable()) -> LoopVoices:
+	var voices := LoopVoices.new(engine, bus, label, sounds.path_of, gains if gains.is_valid() else sounds.gain_of)
+	add_child(voices)
+	return voices
+
+static func mix(catalogue: SoundCatalogue, wanted: String, daylight: float, sky: String, exposed: bool) -> Mix:
+	var out := Mix.new()
+	out.bed = catalogue.playable(wanted)
+	out.night = catalogue.playable(catalogue.night_of(out.bed))
+	out.day_gain = sin(clampf(daylight, 0.0, 1.0) * PI * 0.5)
+	out.night_gain = sin(clampf(1.0 - daylight, 0.0, 1.0) * PI * 0.5)
+	var falling: String = catalogue.playable(str(WEATHER.get(sky, "")))
+	if exposed:
+		out.weather = falling
+	elif catalogue.roofed(wanted):
+		out.muffled = falling
+	return out
+
+func _process(delta: float) -> void:
+	FrameBudget.begin(&"audio.beds")
+	tick(delta)
+	FrameBudget.end(&"audio.beds")
+
+func tick(delta: float) -> void:
+	if engine.silent or ports.map.loading():
+		return
+	var here: String = ports.body_view.body_room
+	var catalogue: MapCatalogue = ports.map.catalogue()
+	if here != room or catalogue != map:
+		room = here
+		map = catalogue
+		chosen = choice.bed_of(catalogue, ports.map.overlay(), here)
+	var readers: SessionReaders = ports.session.readers
+	var clock: WorldClock = readers.world_clock
+	var sky: WeatherState = readers.weather
+	now = mix(sounds, chosen, clock.daylight() if clock != null else 1.0, sky.sky if sky != null else "",
+		sky.exposed if sky != null else true)
+	bed.want(now.bed)
+	night.want(now.night)
+	weather.want(now.weather)
+	muffled.want(now.muffled)
+	var off: bool = not engine.settings.on(SoundSettings.AMBIENCE_ON) or engine.settings.on(SoundSettings.MUTE)
+	bed.tick(delta, fade_of(now.bed), 1.0, off)
+	night.tick(delta, fade_of(now.night), now.night_gain, off)
+	weather.tick(delta, fade_of(now.weather), 1.0, off)
+	muffled.tick(delta, fade_of(now.muffled), 1.0, off)
+
+func day_part(id: String) -> float:
+	var night_falls: bool = not sounds.playable(sounds.night_of(id)).is_empty()
+	return sounds.gain_of(id) * (now.day_gain if night_falls else 1.0)
+
+func fade_of(id: String) -> float:
+	var seconds: float = sounds.fade_of(id)
+	return seconds if seconds > 0.0 else FADE
