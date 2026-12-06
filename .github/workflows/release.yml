@@ -250,7 +250,8 @@ jobs:
       - name: Godot and the template
         run: |
           echo "SCRATCH=$RUNNER_TEMP/scratch" >> "$GITHUB_ENV"
-          echo "GODOT_BIN=$(tools/release/macapp/godot.sh "$RUNNER_TEMP/godot" "$RUNNER_TEMP/godot-templates" | tail -1)" >> "$GITHUB_ENV"
+          godot_bin="$(tools/release/macapp/godot.sh "$RUNNER_TEMP/godot" "$RUNNER_TEMP/godot-templates")"
+          echo "GODOT_BIN=$godot_bin" >> "$GITHUB_ENV"
       - name: import
         run: |
           started=$SECONDS
@@ -324,7 +325,8 @@ jobs:
         run: |
           echo "SCRATCH=$RUNNER_TEMP/scratch" >> "$GITHUB_ENV"
           export SCRATCH="$RUNNER_TEMP/scratch"
-          echo "GODOT_BIN=$(tools/release/macapp/godot.sh "$RUNNER_TEMP/godot" "$RUNNER_TEMP/godot-templates" | tail -1)" >> "$GITHUB_ENV"
+          godot_bin="$(tools/release/macapp/godot.sh "$RUNNER_TEMP/godot" "$RUNNER_TEMP/godot-templates")"
+          echo "GODOT_BIN=$godot_bin" >> "$GITHUB_ENV"
           command -v zstd || brew install zstd
           python3 tools/release/macapp/app_data.py fetch .
           python3 tools/release/sign.py keygen --key "$RUNNER_TEMP/test-key/manifest-key.pem"
@@ -386,7 +388,8 @@ jobs:
         run: |
           echo "SCRATCH=$RUNNER_TEMP/scratch" >> "$GITHUB_ENV"
           export SCRATCH="$RUNNER_TEMP/scratch"
-          echo "GODOT_BIN=$(tools/release/macapp/godot.sh "$RUNNER_TEMP/godot" "$RUNNER_TEMP/godot-templates" | tail -1)" >> "$GITHUB_ENV"
+          godot_bin="$(tools/release/macapp/godot.sh "$RUNNER_TEMP/godot" "$RUNNER_TEMP/godot-templates")"
+          echo "GODOT_BIN=$godot_bin" >> "$GITHUB_ENV"
           mkdir -p native/bin
           cp "$RUNNER_TEMP"/native-macos/out/*.dylib native/bin/
           python3 tools/release/macapp/app_data.py fetch .
