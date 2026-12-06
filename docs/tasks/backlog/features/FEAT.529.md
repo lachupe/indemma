@@ -55,10 +55,12 @@ Rule tests under the dummy audio driver; quick_gate; the user listens before the
 
 The order of steps is the user's of 2026-12-06 (FEAT.454 "Refinement 2026-12-06").
 
-## Question for the user
+## Decisions (Fable's, overnight 2026-12-06)
 
-The zone music adds 132 MB to every release (43 tracks, Lewis Buckingham, CC BY-SA 4.0). Recommended: ship it in the
-base release; updates are signed deltas, so it is paid once. Asked before this branch lands.
+The user made Fable the decision maker while asleep (the user, verbatim: "Let fable be the lead, judge and designer. Use as
+advisor, reviewer and decision maker."). Fable decided Q5: the zone music ships in the base release, no optional download;
+deltas pay the 132 MB once per install, and an optional download would be a second delivery path. If the first download's
+size ever matters, re-encode the 43 tracks. Recorded in <storage>/coordinator/FABLE-DECISIONS-1206.md.
 
 ## Handoff / resume
 

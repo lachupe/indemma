@@ -73,6 +73,19 @@ The user (to both sessions): "Align with sounds session to get sound effects for
   stays visual only. The spells' sound replaces this ticket's own spell hooks (no second hook on CombatBlows.release()).
 - FEAT.523-526 (portals, arrivals, mushroom, icy ring, skills, stealth, watch room) reuse the same signal.
 
+## Review 3 corrections (Fable, 2026-12-06: <storage>/ui/sound-review-fable-3.md, section A; agreed by Spells and skills)
+
+These override "Spell and cast sounds" above where they differ:
+- `sounded` comes from FxPlayer's cue record, emitted before the look-up, the mode and the budget checks: with effects
+  off, the budget full, a spell with no effects.json row, or no figure resolved (source null, `at` the best place known).
+  The rule test pairs gather with ended, also with effects off and the budget full.
+- Blows go on the blow signals only, clang included; spells on `sounded` only; never both for one event (an attack
+  spell's hit is not sounded twice).
+- facts carries yours, school, level, lands_at and serial.
+- The spell's school comes from data/spells/spells.json (fact spell.identity, Spells and skills' owner, one loader in
+  src/shared/data/), not from effects.json.
+- Each built-in sound names its one source event in sound_catalogue.json (`on`), read by one mapper (ADR 0272).
+
 ## Handoff / resume
 
 Updated: 2026-12-06 CET
