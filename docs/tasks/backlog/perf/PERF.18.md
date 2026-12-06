@@ -92,3 +92,41 @@ every player body's kinds are held. The tour's "no pipeline after the start" is 
   long-frame log's unheld_kinds, the tour's `unheld` column, tests/unheld_kinds_ratchet.json.
 - Not yet: the census of items, portal/mouth/door models, smial, ship, gem leaves, bridges, herbs (the walk and the
   detector cover them); the measurements M1-M6; the tour's pipeline column split.
+
+### 2026-12-06 07:23-08:02: first timing window (the test machine, Forward+, NVIDIA, off screen under Xvfb)
+
+Main-thread held time and counters, not frame length (Xvfb's copy-back is about 37 ms a frame). Before = e8b6088d77
+(the old warm-up, on PERF.39's base); after = this branch at 5e7cd24ea3. One run each; the second runs are still owed.
+
+Cold start, walk from 1578 into Bree (tools/long_frames_probe.gd, warm-up on), empty Godot and driver caches:
+
+| Run | Kinds shown | Pass, held part | Pipelines in it | First view held | Tail (twins) | Loading / settled | Walk's worst frame | Draw-time pipelines in the walk |
+|---|---|---|---|---|---|---|---|---|
+| after (run.sh) | 177 / 177 | 54.2 s | 420 | 12.5 s | 315 in 19.4 s | 63.4 / 94.4 s | 320 ms | 1 |
+| after, baked export | 177 / 177 | 49.8 s | 419 | 11.9 s | 315 in 19.0 s | 56.1 / 86.2 s | 491 ms (cave_shell) | 1 |
+| before, PERF.39's baked build | 123 / 124 | 60.7 s | 303 | 15.2 s | 195 in 36.7 s | 67.5 / 118.3 s | 1237 ms (draw 1069) | 1 |
+| before (run.sh) | failed: the before worktree lacked its land file; to rerun | | | | | | | |
+
+No long frame of any walk's frame log had a blocking pipeline in it.
+
+The load test tour, full preset, cold caches:
+
+| Run | Blocking pipelines (mesh + surface + draw) | Specialised | Unheld kinds | Frames held past 100 ms | Held p99 | Held worst | GPU |
+|---|---|---|---|---|---|---|---|
+| after | 15 (Bree's last bridge 10, Mirkwood's crack 5) | 100 | 2 | 348 | 371 ms | 740 ms | 9.25 ms |
+| before | 36 | 113 | - | 351 | 359 ms | 866 ms | 9.24 ms |
+
+The warm tours of this window are not comparable (one cache folder for both: each warm run sat on the other's
+caches); rerun each right after its own cold one.
+
+The two long frames explained: the 2.2 s frame of the proof check (975 ms this time) is the proof's first frame,
+render CPU 947 ms with the surface counter +124: the renderer compiling the new materials' shaders on the main
+thread in one frame. The warm-up's 563 ms frame is the same: its slowest steps are "making the materials" (591 to
+753 ms). Not a pipeline wait.
+
+Next:
+- why eyes.gdshader (format 23) and one standard-material kind escape the census (the tour's log names them; also
+  LandBake's two shaders made in code, PERF.38);
+- the pass spreads the materials' shader compiles by what they cost, not by a count a frame;
+- rerun the before cold start and the warm tours, then the second run of each; then the acceptance (D1): no
+  blocking pipeline after the start.
