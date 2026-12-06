@@ -1,13 +1,11 @@
-"""One region (a tile) of the planes-and-faces stage: bake/planes_faces.py run_region() as a sequence of named steps (STEPS) over a
+"""One region (a tile) of the planes-and-faces stage: run(), a sequence of named steps (STEPS) over a
 RegionContext, in the order the steps run: the window and its rooms, the classes and the words, the rooms' planes, the side kinds,
 the stand areas, the face bands, the ledges, the side strips, the soft targets, the held points, the membrane solve, the water, the
 style, the report (the side facts met) and the outputs.
 
 Each step reads the fields the steps before it set and sets its own (a field read before it is set raises AttributeError). The
 tunables stay in bake/planes_faces.py and are read here as
-`pf.NAME` when a step runs, the stage's facts (HOLD, SIDE_FACTS, GLOBAL_PLANES, ...) are ctx.pc's, as run_region() read them (the world's paths, keep, sea and aprons: ctx.pc); planes_faces imports this module when a region runs.
-
-Moved from bake/planes_faces.py run_region() (docs/tasks/optimize/PLAN.md B6): the steps' code is run_region's, cut at its sections."""
+`pf.NAME` when a step runs, the stage's facts (HOLD, SIDE_FACTS, GLOBAL_PLANES, ...) are ctx.pc's (the world's paths, keep, sea and aprons: ctx.pc). The stage (tools/planes_faces_stage.py) calls run(); planes_faces does not import this module: only the planes step's code key holds it."""
 from __future__ import annotations
 
 import collections
@@ -28,8 +26,7 @@ from bake.spaces import cells_mask
 
 
 class RegionContext:
-    """What the steps of one region hand each other (planes_faces.run_region()). The fields are set by the step named above them."""
-    # run_region()'s arguments (C: the surface's context the stage built for the tile's window)
+    """What the steps of one region hand each other (run()). The fields are set by the step named above them."""
     key: str                         # the region (ctx.pc.regions)
     inputs: object
     descs: dict
@@ -1462,7 +1459,9 @@ STEPS = (window_step, classes_and_words_step, planes_step, side_kinds_step, stan
 
 
 def run(pc, C, key, inputs, descs, today):
-    """planes_faces.run_region(): the steps over a new RegionContext; returns (the report, the result)."""
+    """One region (a tile of the stage): the rooms' planes, the faces, one membrane solve, the water and the style, as the steps over a
+    new RegionContext. Returns (the report: side facts, door openings, solve; the result: the window, its core, the new land with and
+    without style, the game's records and the debug fields)."""
     ctx = RegionContext(pc, C, key, inputs, descs, today)
     for step in STEPS:
         step(ctx)

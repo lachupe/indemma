@@ -156,7 +156,7 @@ def tiles_side_by_side(tiles, jobs, solve, commit, reach):
 
 
 def build_window(pf, inputs, cells):
-    """The surface's context (the one fork context) of today's bake for a tile's window, which the stage hands to pf.run_region()."""
+    """The surface's context (the one fork context) of today's bake for a tile's window, which the stage hands to planes_region.run()."""
     return sb.build_constraints(pf.sub_inputs(inputs, cells, pf.MARGIN + pf.SUB_EXTRA), 1, lambda m: None)
 
 
@@ -316,7 +316,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         lapped[0] = now
     os.environ.setdefault("PF_OUT", scratch)
     sys.path[:0] = [os.path.dirname(HERE), HERE]  # the project (the package bake), then tools/
-    from bake import planes_faces as pf
+    from bake import planes_faces as pf, planes_region
     from bake.planes_context import PlanesContext, WorldKeep
     pc = PlanesContext(world, world, env("PF_OUT"), map_path, WorldKeep(world))     # (a stage that fails keeps nothing for the next: the keep is this one's)
     # the sea the tiles and the word cliffs keep off (planes_faces.load_sea()): this bake's own, from the classes it wrote, never a
@@ -520,7 +520,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
             if built:
                 C = build_window(pf, tile_inputs, tiles[k][0])
             windowed = time.time()
-            rep, res = pf.run_region(pc, C, "T%03d" % k, tile_inputs, descs, today)
+            rep, res = planes_region.run(pc, C, "T%03d" % k, tile_inputs, descs, today)
             saving = time.time()
             kept.save(k, ("solved", rep, res), land)
             if isinstance(rep.get("timing"), dict):
