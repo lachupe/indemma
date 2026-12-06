@@ -172,8 +172,8 @@ def lean_back(depth, anchor, at, frame, inside=None):
 
 OPENING_ROUND = 0.9
 OPENING_WOBBLE = 0.22
-LINING_OUT = 1.5
 LINING_RING = 32
+EDGE_PASSES = 3
 LINING_DOWN = 4.6
 LINING_UP = 3.0
 LINING_ROWS = 4
@@ -190,30 +190,51 @@ def opening_field(px, py, box):
     return d + (value_noise(px / 0.9 + 3.1, py / 0.9 + 8.3) - 0.5) * 2.0 * OPENING_WOBBLE
 
 
+def openings_field(px, py, rects):
+    d = np.full(np.shape(px), 1e9)
+    for box in rects:
+        d = np.minimum(d, opening_field(px, py, box))
+    return d
+
+
 def cut_shafts(parts, rects, cut=CUT_PARTS):
-    """`parts` with every triangle of `cut` (CUT_PARTS: a way down's) that has a point inside one of `rects`' openings (opening_field())
-    left out: the shaft a way down leaves open through the storey's ground and lid, so that its opening and its arrow stand clear; a way
-    up's opening through the ceiling (CEILING_PARTS). A triangle over the opening's middle goes too, so the middle is always bare."""
+    """`parts` with `cut` (CUT_PARTS: a way down's) opened over each of `rects`' openings (opening_field() < 0): every triangle with a corner
+    inside goes, and every corner the opening's new edge runs through is drawn onto its outline (mesh.onto_line()), so the edge is the
+    opening's own round line, never the grid's. A triangle over an opening's middle goes too, so the middle is always bare."""
+    from bake.cave_shell import mesh
     if not rects:
         return parts
     out = {}
     for name, (v, n, tri) in parts.items():
         if name in cut and len(tri):
-            px, py = v[tri][:, :, 0], -v[tri][:, :, 2]
-            hit = np.zeros(len(tri), bool)
-            for box in rects:
-                x0, y0, x1, y1 = box
+            px, py = v[:, 0], -v[:, 2]
+            inside = openings_field(px, py, rects) < 0
+            corners_x, corners_y = px[tri], py[tri]
+            drop = inside[tri].any(axis=1)
+            for x0, y0, x1, y1 in rects:
                 mx, my = (x0 + x1) / 2.0, (y0 + y1) / 2.0
-                hit |= (opening_field(px, py, box) < 0).any(axis=1)
-                hit |= (px.max(axis=1) > mx) & (px.min(axis=1) < mx) & (py.max(axis=1) > my) & (py.min(axis=1) < my)
-            tri = tri[~hit]
+                drop |= (corners_x.max(axis=1) >= mx) & (corners_x.min(axis=1) <= mx) & (corners_y.max(axis=1) >= my) & (corners_y.min(axis=1) <= my)
+            edge = np.zeros(len(v), bool)
+            edge[np.unique(tri[drop])] = True
+            kept = tri[~drop]
+            used = np.zeros(len(v), bool)
+            used[np.unique(kept)] = True
+            edge &= used & ~inside
+            if edge.any():
+                v = v.copy()
+                qx, qy = px[edge], py[edge]
+                for _ in range(EDGE_PASSES):
+                    qx, qy = mesh.onto_line(lambda x, y: openings_field(x, y, rects), 0.0, qx, qy, True)
+                    qx, qy = mesh.onto_line(lambda x, y: openings_field(x, y, rects), 0.0, qx, qy, False)
+                v[edge, 0], v[edge, 2] = qx, -qy
+            tri = kept
         if len(tri):
             out[name] = (v, n, tri)
     return out
 
 
 def lining(f, box, direction):
-    """{"walls": (v, tri), "lid": (v, tri)} of one opening's lining: a ring LINING_OUT outside its opening, from just under the floor down
+    """{"walls": (v, tri), "lid": (v, tri)} of one opening's lining: a ring on its opening's outline (cut_shafts()' edge), from just under the floor down
     LINING_DOWN (a way down) or from just over the ceiling up LINING_UP (a way up), facing in, closed at its far end by a dark lid that
     faces back toward the room."""
     from bake.cave_shell import mesh
@@ -221,10 +242,10 @@ def lining(f, box, direction):
     mx, my = (x0 + x1) / 2.0, (y0 + y1) / 2.0
     angle = np.linspace(0.0, 2.0 * np.pi, LINING_RING, endpoint=False)
     dx, dy = np.cos(angle), np.sin(angle)
-    lo, hi = np.zeros(LINING_RING), np.full(LINING_RING, max(x1 - x0, y1 - y0) + 2.0 * LINING_OUT + 2.0)
-    for _ in range(24):      # the radius along each ray where the opening's field reaches LINING_OUT
+    lo, hi = np.zeros(LINING_RING), np.full(LINING_RING, max(x1 - x0, y1 - y0) + 2.0)
+    for _ in range(24):
         mid = (lo + hi) / 2.0
-        inside = opening_field(mx + dx * mid, my + dy * mid, box) < LINING_OUT
+        inside = opening_field(mx + dx * mid, my + dy * mid, box) < 0.0
         lo, hi = np.where(inside, mid, lo), np.where(inside, hi, mid)
     px, py = mx + dx * lo, my + dy * lo
     fl, ce = mesh.heights(f, px, py)

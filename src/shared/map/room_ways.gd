@@ -882,6 +882,9 @@ static func reach(direction: String) -> float:
 ## are cut to. Over the top of a way up, just under the floor above; in the floor round a way down; a way over the ground's
 ## (GroundWays) at its mouth. The one place a way's lid is put (RoomExits.build_vertical_door() lays it in the way's own frame,
 ## the way record's spot and facing; FIX.795 round 3: no spot of its own in the game, facts.json way.lid).
+static func shell_cut(anchor: Dictionary) -> bool:
+	return bool(anchor.get("shell_cut", false))
+
 static func hatch(anchor: Dictionary, direction: String) -> Dictionary:
 	if anchor.has("ground_way"):
 		return {"center": Vector3(0.0, 0.12, 0.0), "size": Vector2(1.6, 1.2)}
@@ -898,9 +901,7 @@ static func hatch(anchor: Dictionary, direction: String) -> Dictionary:
 			"tree":
 				return {"center": Vector3(0.0, top, -0.3), "size": Vector2(1.1, 0.9)}
 		return {"center": Vector3(0.0, top, back - 0.55), "size": Vector2(1.1, 0.9)}
-	# A way down's lid lies over exactly its opening (FIX.795 step 5): the outline the throat is built on (hole(): the lining, the land's
-	# cut, WayMouth's ring) and the record's `opening` is cut OPENING_MARGIN past. Shut or hidden it covers the whole of it, never a part.
-	var cut: Rect2 = hole(anchor)
+	var cut: Rect2 = hole(anchor).grow(OPENING_MARGIN) if shell_cut(anchor) else hole(anchor)
 	return {"center": Vector3(cut.get_center().x, -0.02, cut.get_center().y), "size": cut.size}
 
 ## A room's finish, as its walls have it (FIX.795 B2 step 1, WayMouth; moved here in step 5 so the bake's rules read the same one): rock

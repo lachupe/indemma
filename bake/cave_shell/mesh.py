@@ -1129,9 +1129,7 @@ def declared(f, px, py, cut=()):
     if lines:
         out |= f.near_lines(px, py, lines) < DECLARED_NEAR
     from bake.cave_shell import ways
-    # a way's lining stands LINING_OUT past its box (ways.lining()), and ways.cut_shafts() takes a whole triangle with a corner in its opening:
-    # the open edge it leaves lies up to a triangle's reach past it (a ceiling cell stretched to a wall's head: 2.6 units at Dol Guldur 115693)
-    wide = ways.LINING_OUT + ways.OPENING_WOBBLE + 3.0 * GRID - DECLARED_NEAR
+    wide = ways.OPENING_WOBBLE + 3.0 * GRID - DECLARED_NEAR
     rects = list(f.place.open_over(f.storey)) + [(x0 - wide, y0 - wide, x1 + wide, y1 + wide) for x0, y0, x1, y1 in cut]
     rects += [(o.centre[0] - o.half[0], o.centre[1] - o.half[1], o.centre[0] + o.half[0], o.centre[1] + o.half[1]) for o in f.place.rooms.values()
               if o.storey >= f.storey and not o.shell and o not in f.place.voids]

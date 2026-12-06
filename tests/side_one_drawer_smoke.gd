@@ -75,6 +75,20 @@ func drawers_of(window: MapWindow, view: MapRoomView, id: String, side: int, pre
 		shown.append("edge")
 	return shown
 
+func drawn_edges(draw: SideDraw) -> Dictionary[int, bool]:
+	var out: Dictionary[int, bool] = {}
+	if draw == null or draw.pieces == null or not draw.is_visible_in_tree():
+		return out
+	for tile: Vector4i in draw.built:
+		if not draw.built[tile].is_visible_in_tree():
+			continue
+		var span: Vector2i = draw.span_of(tile)
+		for at: int in range(span.x, span.x + span.y):
+			var edge: int = draw.pieces.data.decode_u32(at * SidePieces.RECORD + 17)
+			if not draw.pieces.shell_gap(edge, tile.x) and not draw.pieces.shell_wall(at) and draw.shows(edge):
+				out[edge] = true
+	return out
+
 ## The index of room `id`'s side `side`'s edge in the bake's file, where SideDraw draws it (SidePieces.draws()); -1 where it does not. The
 ## face's own key where the bake keyed that face alone (SidePieces.key_of(): a plank door's wall, a kit wall whose room across keeps its side).
 func edge_of(window: MapWindow, id: String, side: int) -> int:
@@ -287,6 +301,7 @@ func run() -> void:
 		await await_until(func() -> bool: return draw.waiting().is_empty(), 60.0, "SideDraw's tiles round %s" % place)
 		var present: Dictionary[int, bool] = SideNodes.side_draw_edges(draw)
 		left_out.append_array(walls_left_out(draw, map, window.current))
+		var really: Dictionary[int, bool] = drawn_edges(draw)
 		var in_frame: Dictionary[int, bool] = edges_drawn(draw, false)
 		var in_reach: Dictionary[int, bool] = edges_drawn(draw, true)
 		for id: String in window.views:
@@ -308,7 +323,7 @@ func run() -> void:
 						and not ways_seen.has(id + ":" + str(side)):
 					ways_seen[id + ":" + str(side)] = true
 					shell_count += 1
-					var on_shell: PackedStringArray = drawers_of(window, view, id, side, present)
+					var on_shell: PackedStringArray = drawers_of(window, view, id, side, really)
 					if not on_shell.is_empty() or not wall_nodes(view, side).is_empty():
 						shell_shown.append("%s:%s (%s) %s" % [id, Grid.SIDES[side], map.rooms[id].get("name", ""), "+".join(on_shell)])
 				if exits.has(Grid.SIDES[side]) and not ways_seen.has(id + ":" + str(side)) \
@@ -348,8 +363,9 @@ func run() -> void:
 					old_on_bake.append(label)
 				if category == "shell":
 					shell_count += 1
-					if not shown.is_empty() or not wall_nodes(view, side).is_empty():
-						shell_shown.append(label)
+					var on_side: PackedStringArray = drawers_of(window, view, id, side, really)
+					if not on_side.is_empty() or not wall_nodes(view, side).is_empty():
+						shell_shown.append(label + " " + "+".join(on_side))
 				if not category in ["shell", "bake", "city", "open", "sea_cliff"]:
 					not_small.append(label)
 				# A sea cliff's edge (FIX.617 item 5): the cliff room's SeaCliffs face is its one drawer; the room of water across shows nothing.

@@ -177,9 +177,9 @@ def plan_task(place_bytes, spots, storey):
 
 
 def plan_part(place_bytes, spots, storey, lo, hi):
-    """[(room id, its pieces)] of the storey's rooms lo..hi (formations.plan_room(): each room's pieces are its own, from its own seed)."""
+    """[(room id, its pieces)] of the storey's rooms lo..hi (formations.room_pieces(): each room's pieces are its own, from its own seed)."""
     f = StoreyField(placed(place_bytes, spots), storey)
-    return [(r.id, formations.plan_room(f, r)) for r in f.members[lo:hi]]
+    return [(r.id, formations.room_pieces(f, r)) for r in f.members[lo:hi]]
 
 
 def joined_plan(place_bytes, spots, storey, parts):
