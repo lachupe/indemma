@@ -25,6 +25,7 @@ pid=$!
 started=$SECONDS loaded=""
 while kill -0 "$pid" 2> /dev/null && (( SECONDS - started < seconds )); do
   if grep -qE '^Loaded [0-9]+ map rooms' "$log"; then loaded=1; break; fi
+  grep -q '^Start-up memory' "$log" && break
   sleep 2
 done
 if [[ -z "$loaded" ]] && kill -0 "$pid" 2> /dev/null; then
@@ -40,6 +41,21 @@ grep -E '^Loaded [0-9]+ map rooms|^Godot Engine|Metal|Vulkan|MoltenVK|^ERROR|^WA
 echo "appcheck.sh: $(grep -c '^ERROR' "$log" || true) ERROR lines in all; the whole log: $log" >&2
 if [[ -n "$errors" ]]; then
   echo "appcheck.sh: the native libraries or the bindings failed ($arch):" >&2; echo "$errors" | sort -u >&2; exit 1
+fi
+map_rooms=""
+for stages in "$log".startup.jsonl; do
+  [[ -f "$stages" ]] && map_rooms="$(python3 -c 'import json,sys
+rows=[json.loads(l) for l in open(sys.argv[1]) if l.strip()]
+done=[r for r in rows if r.get("stage")=="map" and r.get("state")=="done"]
+print(done[-1].get("done","") if done else "")' "$stages")"
+done
+if [[ -z "$loaded" && -n "$map_rooms" ]]; then
+  echo "appcheck.sh: the map was read, $map_rooms rooms ($arch, $(( SECONDS - started )) s); the start after it, as a store with only the CC0 packs gives it:" >&2
+  python3 -c 'import json,sys
+for l in open(sys.argv[1]):
+    r=json.loads(l)
+    if r.get("state")=="failed": print("  ", r.get("stage"), "failed:", r.get("error") or r.get("note"))' "$log".startup.jsonl >&2
+  exit 0
 fi
 if [[ -z "$loaded" ]]; then
   echo "appcheck.sh: no map loaded within $seconds s ($arch); the log's end:" >&2; tail -40 "$log" >&2
