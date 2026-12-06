@@ -388,26 +388,15 @@ static func hedge_noise(p: Vector2) -> float:
 	return lerpf(near, far, f.y) * 2.0 - 1.0
 
 
-## A hedgerow's piece in this room's colours at one of NatureKit.HEDGE_SHADES, in its leaves' material where it has one
-## (a tree drawn whole), remembered as shaded_material() remembers its own: Palette shares the material between rooms
-## asking for the same.
 static func hedge_material(view: MapRoomView, mesh: Mesh, shade: int) -> ShaderMaterial:
 	var step: int = clampi(shade, 0, NatureKit.HEDGE_SHADES.size() - 1)
-	if not _hedge_shaded.has(mesh):
-		_hedge_shaded[mesh] = {}
-	var known: Dictionary = _hedge_shaded[mesh]
-	var key := Vector3i(view.kit_tint.to_rgba32(), roundi(view.kit_saturation * 1000.0), step)
-	if not known.has(key):
-		var source := mesh.surface_get_material(0) as StandardMaterial3D
-		for surface: int in range(mesh.get_surface_count()):
-			var candidate := mesh.surface_get_material(surface) as StandardMaterial3D
-			if candidate != null and candidate.resource_name.begins_with("leafs"):
-				source = candidate
-				break
-		known[key] = Palette.shade(source, view.kit_tint * NatureKit.HEDGE_SHADES[step], view.kit_saturation)
-	return known[key]
-
-static var _hedge_shaded: Dictionary[Mesh, Dictionary] = {}
+	var source := mesh.surface_get_material(0) as StandardMaterial3D
+	for surface: int in range(mesh.get_surface_count()):
+		var candidate := mesh.surface_get_material(surface) as StandardMaterial3D
+		if candidate != null and candidate.resource_name.begins_with("leafs"):
+			source = candidate
+			break
+	return Palette.shade(source, view.kit_tint * NatureKit.HEDGE_SHADES[step], view.kit_saturation)
 
 ## The shade a batched piece's material is made at (BarrierBatch, hedge_run()); the piece's own shade goes in its colour
 ## (hedge_colour()), as a growth barrier's (RoomBorders.GROWTH_SHADE).

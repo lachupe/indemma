@@ -38,7 +38,7 @@ const BANK_STEPS: Array[String] = ["rock_flat", "grey_slab", "rock_small_flat"]
 
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 
-static var _meshes: Dictionary = {}
+const MESHES_MOST: int = 1024
 
 ## The way materials that are rock or stone: a model in one of them is drawn as the walls' rock in a cave (build()).
 const ROCK_MATERIALS: Array[String] = ["stone", "rock"]
@@ -113,13 +113,14 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		+ ("|%s" % [anchor["lining_tops"]] if anchor.has("lining_tops") else "") \
 		+ "|%s|%d|%s|%s|%.2f" % [anchor[WayMouth.FINISH], anchor[WayMouth.SEED], RoomLayout.baked(anchor), anchor.get(WayMouth.TOPS, ""),
 			float(anchor.get(WayMouth.ARROW_Y, 0.0))]
-	if not _meshes.has(key):
+	var memo: ResourceMemo = meshes_memo()
+	if not memo.has(key):
 		var mesher := Mesher.new(kit, RoomCeiling.swatch(family) if kit else Vector2.ZERO)
 		mesher.own_normals = walled
 		shape(mesher, kind, direction, size, material, lining, door, anchor)
-		_meshes[key] = [mesher.solid_mesh(), mesher.plain_mesh(), mesher.rough_mesh(), mesher.model, mesher.timber_mesh(), mesher.dark_mesh(), mesher.shaft_mesh(),
-			mesher.colour_of(mesher.shaft_stuff)]
-	var meshes: Array = _meshes[key]
+		memo.keep(key, [mesher.solid_mesh(), mesher.plain_mesh(), mesher.rough_mesh(), mesher.model, mesher.timber_mesh(), mesher.dark_mesh(), mesher.shaft_mesh(),
+			mesher.colour_of(mesher.shaft_stuff)])
+	var meshes: Array = memo.at(key)
 	if meshes[2] != null:
 		# A ledge's rock, in the rock of the face it climbs (MapRoomView.build_face()), so that the two are one cliff.
 		var rock := MeshInstance3D.new()
@@ -179,13 +180,14 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 	# The arrow on the floor at the way's arrow point, pointing at it (WayMouth.arrow()): beside the way's pieces, not one of them.
 	if kind != "water" and parent.get_parent() is Node3D:
 		var arrow_key: String = "arrow|%s|%s|%.2f,%.2f|%.2f" % [kind, direction, size.x, size.y, float(anchor.get(WayMouth.ARROW_Y, 0.0))]
-		if not _meshes.has(arrow_key):
+		if not memo.has(arrow_key):
 			var drawn := Mesher.new(false, Vector2.ZERO)
 			WayMouth.arrow(drawn, anchor, WayMouth.arrow_target(anchor, direction))
-			_meshes[arrow_key] = drawn.plain_mesh()
+			memo.keep(arrow_key, drawn.plain_mesh())
 		var arrow := MeshInstance3D.new()
 		arrow.name = "Arrow"
-		arrow.mesh = _meshes[arrow_key]
+		var arrow_key_mesh: Mesh = memo.at(arrow_key)
+		arrow.mesh = arrow_key_mesh
 		arrow.transform = parent.transform
 		arrow.material_override = WayMaterial.plain(view.kit_tint, WayMaterial.STONE)
 		DrawReach.none(arrow)
@@ -476,9 +478,11 @@ static func way_model(piece: String, up: bool, h: float, size: Vector2) -> MeshI
 	# A turn about Y by φ takes atan2(z, x) down by φ: φ = start + 90 brings the first tread to -90. The mirror (z -> -z)
 	# comes first, so the turn is about the mirrored model: φ' = -φ in its own frame.
 	var key: String = "model|%s|%s" % [piece, up]
-	if not _meshes.has(key):
-		_meshes[key] = turned(NatureKit.mesh(piece), deg_to_rad(start + 90.0) * mirror)
-	node.mesh = _meshes[key]
+	var memo: ResourceMemo = meshes_memo()
+	if not memo.has(key):
+		memo.keep(key, turned(NatureKit.mesh(piece), deg_to_rad(start + 90.0) * mirror))
+	var key_mesh: Mesh = memo.at(key)
+	node.mesh = key_mesh
 	node.scale = Vector3(spread, tall, spread * mirror)
 	return node
 
@@ -1198,3 +1202,7 @@ class Mesher:
 			for k: int in range(3):
 				var at := Vector3(-half + 0.3, 0.18, start + 0.6 + k * 1.1)
 				box(at, Vector3(0.45 - 0.08 * k, 0.36 - 0.06 * k, 0.5), stuff, 0.5 * k)
+
+
+static func meshes_memo() -> ResourceMemo:
+	return ResourceMemo.named("room_ways", MESHES_MOST)

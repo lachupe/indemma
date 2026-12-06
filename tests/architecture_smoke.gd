@@ -223,6 +223,7 @@ const OWNERS: Dictionary[String, String] = {
 	"protocol": "res://src/runtime/session/protocol.gd",
 	"load_order": "res://src/shared/map/layout_pipeline.gd",
 	"material_new": "res://src/runtime/render/material_library.gd",
+	"resource_static": "res://src/runtime/core/resource_memo.gd",
 	"group_task": "res://src/shared/core/fan_out.gd",
 	"add_task": "res://src/shared/core/workers.gd",
 	"thread_new": "res://src/shared/core/workers.gd",
@@ -323,6 +324,7 @@ const KINDS: Dictionary[String, String] = {
 	# ARCH.5: the session's time is read from SessionClock, which a test moves; never the engine's Time.
 	"session_time": "\\bTime\\.get_(?:ticks_msec|ticks_usec|unix_time_from_system)\\(",
 	"static_var": "^\\s*static var\\b",
+	"resource_static": "^\\s*static var \\w+\\s*:\\s*(?:Dictionary\\[[^\\]]*\\b(?:\\w*Mesh|\\w*Material3D|ShaderMaterial|\\w*Texture\\w*|Shader|Resource)\\b|\\w*Mesh\\b|\\w*Material3D\\b|ShaderMaterial\\b|\\w*Texture\\w*\\b|Shader\\b)",
 	"audio_player": "\\bAudio(?:StreamPlayer(?:2D|3D)?|Listener3D)\\.new\\(",
 	"audio_server": "\\bAudioServer\\.(?:set_bus_|add_bus|remove_bus|move_bus|add_bus_effect|remove_bus_effect|set_bus_layout|lock|unlock)",
 	"runtime_edge_deciders": "\\b(?:RoomBorders\\.build_natural_boundary|LowWallRun\\.build|RoomBands\\.build_band|RoomTrees\\.build_canopy_boundary)\\(",

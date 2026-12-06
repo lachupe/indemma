@@ -510,6 +510,6 @@ static func count(prefix: String) -> int:
 			found += 1
 	return found
 
-## Forgets every configuration, twin, kept material, pinned scene and shared shape. The pieces already built keep what they hold.
 static func clear() -> void:
 	_cache.clear()
+	ResourceMemo.clear_all()

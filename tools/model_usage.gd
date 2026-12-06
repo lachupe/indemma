@@ -116,8 +116,9 @@ func run() -> void:
 				# A flight is the piece's own mesh; a spiral a turned copy RoomWaysBuilder keeps ("model|<piece>|<up>").
 				var named: Variant = by_mesh.get(drawn.mesh.get_instance_id())
 				var stair: String = str(named[1]) if named is Array else "?"
-				for kept: Variant in RoomWaysBuilder._meshes:
-					if str(kept).begins_with("model|") and RoomWaysBuilder._meshes[kept] == drawn.mesh:
+				var kept_meshes: Dictionary = RoomWaysBuilder.meshes_memo().items()
+				for kept: Variant in kept_meshes:
+					if str(kept).begins_with("model|") and kept_meshes[kept] == drawn.mesh:
 						stair = str(kept).get_slice("|", 1)
 				bump(ways, stair, seen)
 				continue

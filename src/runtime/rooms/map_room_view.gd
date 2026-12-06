@@ -1025,42 +1025,22 @@ static func cell_edge_key(cell: Vector3i, side: int) -> String:
 ## and a region still batches.
 const SHADES: Array[Color] = Palette.WALL_SHADES
 
-## A pack mesh in this room's colours, at one of the SHADES and in `tone` (bank_tone()). Remembered by mesh, colour,
-## shade and tone, since a room asks for the same few dozens of times and Palette works its key out as text.
-##
-## A piece of a wall kit that keeps its own colours (WallKitRule.own_colour()) is drawn in them, in white at full
-## saturation, its shade and tone still applied: the region's rock tint greyed the pale carved stone.
-##
-## `country` (round 10, a cliff's rock: face_material()): in the country's palette (Palette.COUNTRY, Palette.SATURATION)
-## whatever the room's region -- the land's rock, which a cliff is one rock with, takes no region's palette, and in a
-## region with a dark one (Mirkwood's) a cliff stood darker than the land's scarp it runs into.
 func shaded_material(mesh: Mesh, shade: int, tone: Color = Color.WHITE, country: bool = false) -> ShaderMaterial:
 	var step: int = clampi(shade, 0, SHADES.size() - 1)
-	if not _shaded.has(mesh):
-		_shaded[mesh] = {}
-	var known: Dictionary = _shaded[mesh]
 	var own: bool = WallKitRule.own_colour(CaveKit.kit_of(mesh))
 	var room_tint: Color = WallKitRule.tint_of(CaveKit.kit_of(mesh)) if own else (Palette.COUNTRY if country else kit_tint)
 	var room_saturation: float = 1.0 if own else (Palette.SATURATION if country else kit_saturation)
-	# The tone by its hash: to_rgba32() takes every tone over 1 (the cliff's) for white.
-	var key := Vector4i(room_tint.to_rgba32(), roundi(room_saturation * 1000.0), step, hash(tone) & 0x7fffffff)
-	if not known.has(key):
-		# A rock is drawn in its rock, not in whatever its first surface is: some of the kit's
-		# small stones list their mossy top first, and came out as green lumps.
-		var source := mesh.surface_get_material(0) as StandardMaterial3D
-		for surface: int in range(mesh.get_surface_count()):
-			var candidate := mesh.surface_get_material(surface) as StandardMaterial3D
-			if candidate != null and candidate.resource_name in Palette.ROCK_MATERIALS:
-				source = candidate
-				break
-		known[key] = Palette.shade(source, room_tint * SHADES[step] * tone, room_saturation)
-	return known[key]
+	var source := mesh.surface_get_material(0) as StandardMaterial3D
+	for surface: int in range(mesh.get_surface_count()):
+		var candidate := mesh.surface_get_material(surface) as StandardMaterial3D
+		if candidate != null and candidate.resource_name in Palette.ROCK_MATERIALS:
+			source = candidate
+			break
+	return Palette.shade(source, room_tint * SHADES[step] * tone, room_saturation)
 
 ## The tint a wall kit's piece that keeps its own colours is drawn in (WallKitRule.own_colour()): white, its texture
 ## as it is.
 const OWN_COLOUR := WallKitRule.OWN_COLOUR
-
-static var _shaded: Dictionary[Mesh, Dictionary] = {}
 
 ## Rock walls from the cave kit, in place of the boxes and blobs used above ground.
 ##

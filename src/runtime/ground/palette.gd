@@ -95,19 +95,14 @@ const DETAIL_PAVING: int = 5
 const ROCK_MATERIALS: Array[String] = ["dirt", "dirtDark", "stone", "stoneDark"]
 const ROCK_PACKS: Array[String] = ["/cavekit/", "/dungeonkit/"]
 
-static var _materials: Dictionary[String, ShaderMaterial] = {}
 ## A source material's own share of colour, times the room's saturation in shade(): a piece whose texture's hue is what makes
 ## it (a bush's green leaves, NatureKit's `saturation`), muted to a fifth it read as burned.
 const SATURATION_META: StringName = &"palette_saturation"
 ## What a twin (faded(), canopy(), both()) takes over from the palette material it copies.
 const SHARED_PARAMETERS: Array[String] = ["use_texture", "source_texture", "tint", "saturation", "lift", "detail_kind",
 	"use_normal_map", "normal_texture", "normal_depth"]
-## The see-through twins (faded()), by the source material's instance id and the opacity.
-static var _faded: Dictionary[String, ShaderMaterial] = {}
 ## How much of a faded wall shows: palette_fade.gdshader's own default.
 const FADE_OPACITY: float = 0.24
-static var _canopies: Dictionary[int, ShaderMaterial] = {}
-static var _both: Dictionary[int, ShaderMaterial] = {}
 
 ## A material that draws `source`'s texture in `tint`, at `saturation`.
 ##
@@ -132,17 +127,17 @@ static func shade(source: StandardMaterial3D, tint: Color,
 		var brightness: float = base.r * 0.2126 + base.g * 0.7152 + base.b * 0.0722
 		base = Color(brightness, brightness, brightness, base.a).lerp(base, saturation)
 	var combined := Color(tint.r * base.r, tint.g * base.g, tint.b * base.b, tint.a * base.a)
-	# The tint as it is, not as eight bits a channel: to_html() takes everything over 1 for ff, and a tint that lifts a
-	# dark texture to another's brightness (as_colour()) is over 1.
-	# The source's normal map, where it has one and uses it (palette.gdshaderinc, normal_texture).
 	var normal: Texture2D = source.normal_texture if source != null and source.normal_enabled else null
 	var cut: bool = source != null and texture != null and source.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	var key: String = "%s|%s|%.3f|%.3f|%d|%s|%.2f|%s" % [
-		texture.resource_path if texture != null else "flat", str(combined), saturation, lift, detail,
+		texture.resource_path if texture != null else "flat", "%d,%d,%d,%d" % [roundi(combined.r * 255.0), roundi(combined.g * 255.0), roundi(combined.b * 255.0),
+		roundi(combined.a * 255.0)], saturation, lift, detail,
 		normal.resource_path if normal != null else "", source.normal_scale if normal != null else 0.0,
 		str(source.alpha_scissor_threshold) if cut else ""]
-	if _materials.has(key):
-		return _materials[key]
+	var known: ResourceMemo = ResourceMemo.named("palette")
+	if known.has(key):
+		var found: ShaderMaterial = known.at(key)
+		return found
 	var material := ShaderMaterial.new()
 	material.shader = CUTOUT_SHADER if cut else SHADER
 	if cut:
@@ -158,7 +153,7 @@ static func shade(source: StandardMaterial3D, tint: Color,
 	if normal != null:
 		material.set_shader_parameter("normal_texture", normal)
 		material.set_shader_parameter("normal_depth", source.normal_scale)
-	_materials[key] = material
+	known.keep(key, material)
 	return material
 
 ## `material` with the parallax of a wall kit's own painted stone (palette.gdshader `relief`). Not on the cave and dungeon kits, whose picture is a strip of flat
@@ -276,14 +271,16 @@ static func for_room(patch: Dictionary) -> Array:
 ## every wall and tree in the world is drawn with this.
 static func faded(material: ShaderMaterial, opacity: float = FADE_OPACITY) -> ShaderMaterial:
 	var key: String = "%d|%.3f" % [material.get_instance_id(), opacity]
-	if _faded.has(key):
-		return _faded[key]
+	var known: ResourceMemo = ResourceMemo.named("palette_faded")
+	if known.has(key):
+		var found: ShaderMaterial = known.at(key)
+		return found
 	var copy := ShaderMaterial.new()
 	copy.shader = FADE_SHADER
 	for name: String in SHARED_PARAMETERS:
 		copy.set_shader_parameter(name, material.get_shader_parameter(name))
 	copy.set_shader_parameter("opacity", opacity)
-	_faded[key] = copy
+	known.keep(key, copy)
 	return copy
 
 ## The crowns' twin of a palette material, for the trees of a dark wood: the same colours, opened up
@@ -291,14 +288,16 @@ static func faded(material: ShaderMaterial, opacity: float = FADE_OPACITY) -> Sh
 ## shared, so a wood's trees still batch. Not `from_above`: the leaves' twin (foliage()), kept under the negated id.
 static func canopy(material: ShaderMaterial, from_above: bool = true) -> ShaderMaterial:
 	var key: int = material.get_instance_id() * (1 if from_above else -1)
-	if _canopies.has(key):
-		return _canopies[key]
+	var known: ResourceMemo = ResourceMemo.named("palette_canopies")
+	if known.has(key):
+		var found: ShaderMaterial = known.at(key)
+		return found
 	var copy := ShaderMaterial.new()
 	copy.shader = CANOPY_SHADER
 	for name: String in SHARED_PARAMETERS:
 		copy.set_shader_parameter(name, material.get_shader_parameter(name))
 	copy.set_shader_parameter("from_above", from_above)
-	_canopies[key] = copy
+	known.keep(key, copy)
 	return copy
 
 ## The leaves' twin of a palette material, for every tree, crown and clump of leaves that is not a dark wood's roof (which
@@ -370,13 +369,15 @@ static func surface_box(mesh: Mesh, surface: int) -> AABB:
 ## either side, as a smial's front is from the lane and from inside. One per material, shared.
 static func both(material: ShaderMaterial) -> ShaderMaterial:
 	var key: int = material.get_instance_id()
-	if _both.has(key):
-		return _both[key]
+	var known: ResourceMemo = ResourceMemo.named("palette_both")
+	if known.has(key):
+		var found: ShaderMaterial = known.at(key)
+		return found
 	var copy := ShaderMaterial.new()
 	copy.shader = BOTH_SHADER
 	for name: String in SHARED_PARAMETERS:
 		copy.set_shader_parameter(name, material.get_shader_parameter(name))
-	_both[key] = copy
+	known.keep(key, copy)
 	return copy
 
 ## Whether `shader` is one of the palette's, whose vertex() is palette.gdshaderinc's (the distance dial reads its pieces'

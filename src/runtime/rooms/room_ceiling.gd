@@ -120,7 +120,7 @@ const PLAIN_STONE := Color(0.44, 0.43, 0.40)
 ## frame: west, north, east, south.
 const NORMALS: Array[Vector3] = [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK]
 
-static var _meshes: Dictionary[String, ArrayMesh] = {}
+const MESHES_MOST: int = 512
 static var _swatches: Dictionary[String, Vector2] = {}
 ## Outlines worked out from the map during one frame, which is when a window asks for its
 ## rooms' ceilings; kept no longer, so an edit to the map is seen on the next build.
@@ -1082,8 +1082,6 @@ static func turn_rect(rect: Rect2, quarters: int) -> Rect2:
 		result = Rect2(flat, Vector2.ZERO) if i == 0 else result.expand(flat)
 	return result
 
-## The mesh for a plan, shared between rooms asking for the same one. A room with a way up
-## has a shaft of its own where its stairs are, so its mesh is its own.
 static func mesh_for(plan: Dictionary) -> ArrayMesh:
 	var hole: Rect2 = plan["hole"]
 	# Everything but the skirts is laid out in the mesh's own frame, so the turn is part of the
@@ -1096,8 +1094,10 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 		plan.get("skirts", []), plan.get("sides", []), plan.get("through", []), plan.get("hall", Rect2()),
 		plan.get("tops", []) if skirted else "-"] + ("|unseen" if bool(plan.get("unseen", false)) else "") \
 		+ ("|painted" if bool(plan.get("painted", false)) else "")
-	if not hole.has_area() and _meshes.has(key):
-		return _meshes[key]
+	var memo: ResourceMemo = ResourceMemo.named("room_ceiling", MESHES_MOST)
+	if not hole.has_area() and memo.has(key):
+		var found: ArrayMesh = memo.at(key)
+		return found
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var uv: Vector2 = swatch(str(plan["family"]))
@@ -1150,7 +1150,7 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 				var painted: ArrayMesh = surface.commit()
 				stone.commit(painted)
 				if not hole.has_area():
-					_meshes[key] = painted
+					memo.keep(key, painted)
 				return painted
 			build_vault(surface, plan, uv)
 		_:
@@ -1158,7 +1158,7 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 	add_skirts(surface, plan, uv)
 	var mesh: ArrayMesh = surface.commit()
 	if not hole.has_area():
-		_meshes[key] = mesh
+		memo.keep(key, mesh)
 	return mesh
 
 ## What the ceiling is drawn with. Rock and stone take the material the room's own walls are
