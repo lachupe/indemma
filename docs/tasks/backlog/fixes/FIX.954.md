@@ -50,3 +50,7 @@ Implemented: nothing yet
 Validation: none
 Next action: after nb1206b lands, a fresh branch from main; 3 first (what built_on() takes as built), then the one drawer of a way end, F09, F02's order fix; then slice B (arrows on the open floor).
 Blockers / unverified: whether 113650's door leaf is right by the map's door flag.
+
+Read 2026-12-06 (game code, main 530f98387):
+- 113650's upright board is the hatch over a way down with a door (src/runtime/rooms/room_exits.gd, the Hatch_ node): with no lid of its own (WayLid.lid_of() empty, counted WayLid.UNBAKED) the game draws two rails and a flat box leaf of the opening's rectangle (RoomWays.hatch()), hinged, standing open in the pictures (doors_open). A second, straight-edged drawer of the opening beside the shell's round one, and a code fallback beside the lid models (way.lid, owner room_ways.gd:hatch).
+- 119854's plate is the slope's piece (room_ways_builder.gd shape(), "slope": the scree ramp stretched to the footprint, else the bare wedge) over the shell's round opening; WayMouth.opening() already draws no second well where the shell cut it (RoomLayout.baked()), but the kind's own piece still stands there.
