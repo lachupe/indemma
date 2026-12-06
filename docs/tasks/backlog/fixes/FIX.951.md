@@ -59,3 +59,10 @@ and KitFace.annotate() gives their ways a doorway. Until then this branch stops 
 needs the edge's doorway). The closed model-room sides the census finds open (tools/side_closers_census.py on main: 31
 sides) are another class: own_off_line, the room's kit pieces laid at another floor than the room is drawn at (storeys,
 cellars 6169/9175, towers 17767-17769, 14410), plus 18761 south (held stretch) and 18548 east (partly).
+### Slice A 2026-12-06 (branch fix/model-inside-951): one owner decides whether a building keeps its model inside
+MapBuildings.keeps_inside() (a house whose model is its inside, or a ruin with a chosen model) is the one answer for
+MapRoof.take_off(), the room ceiling (turf_walled, window_roofs), the inside-only kit walls (MapWindow.inside_room())
+and the room's sky (map_lighting); fact house.inside in docs/contracts/facts.json. Fixes 1020 and 2227 (ceiling under
+a kept ruin). Left for slice B (bake, needs a coordinator bake): a way under a taken-off building model is held
+"model" and side_small.model_unseen() skips ways, so nothing frames the doorway inside (118096 north, 19 sides).
+Views: 1020:eyes:0, 2227:eyes:0, 113746:orbit:0:0.5:14, 118096:eyes:0.
