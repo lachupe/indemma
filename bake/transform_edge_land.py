@@ -38,13 +38,6 @@ class NoAlternative(ValueError):
     """A record's land answers pick an alternative whose key is not the record's: the table's order would break (the step stops)."""
 
 
-def code():
-    from bake import manifest
-    parts = manifest.godot_sums((PRODUCER,))
-    parts["python"] = manifest.code_key("bake.transform_edge_land")
-    return manifest.key(parts)
-
-
 def no_land_answer(question):
     kind = question.split("|", 1)[0]
     return question.endswith("|1") if kind == "face" else NO_LAND[kind]
@@ -67,16 +60,23 @@ def answers_of(questions, map_path, land, scratch):
         return json.load(handle)
 
 
+class UnlistedAnswer(ValueError):
+    """The land's answers to a record's questions are neither an alternative's nor among those under which the table's record stands
+    (`base`): the producer and the land disagree on what an answer can be (the step stops)."""
+
+
 def pick(entry, answers):
-    """The alternative of one land_if entry {"questions", "if"} the answers choose: (record, row), or None where they are all "no land"
-    or no listed alternative differs from the table's record for them."""
+    """The alternative of one land_if entry {"questions", "if", "base"} the answers choose: (record, row), or None where they are all
+    "no land" or `base` lists them (the table's record stands). Answers listed nowhere raise UnlistedAnswer."""
     said = {q: answers[q] for q in entry["questions"] if answers[q] != no_land_answer(q)}
     if not said:
         return None
     for alternative in entry["if"]:
         if alternative["answers"] == said:
             return alternative["record"], alternative["row"]
-    return None
+    if said in entry["base"]:
+        return None
+    raise UnlistedAnswer("edge_land: %s" % ", ".join("%s=%r" % kv for kv in sorted(said.items())))
 
 
 def answered(table, answers):
@@ -115,7 +115,7 @@ def run_step(store, map_path, land, out, scratch=None, say=print, answers=None):
     from bake import keys as keys_mod, paths, room_reading
     from bake.dirty import Dirty
     keys = {str(i): k for i, k in keys_mod.overlay_keys(room_reading.load(map_path)).items()}
-    d = Dirty(NAME, INPUTS, store=store, code=code())
+    d = Dirty(NAME, INPUTS, store=store)
     from bake.store import load
     pieces = {(kind, key): load(data) for kind in edge_pieces.KINDS for key, data in d.all_bytes(kind).items()}
     if not pieces:
@@ -166,7 +166,7 @@ def main(argv=None):
     store = Store(a.store or store_path())
     try:
         run_step(store, a.map, a.land, a.out)
-    except (AnswersFailed, NoAlternative) as error:
+    except (AnswersFailed, NoAlternative, UnlistedAnswer) as error:
         print("edge_land: %s; nothing put, no file written" % error, file=sys.stderr)
         return getattr(error, "code", 1)
     finally:

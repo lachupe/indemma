@@ -99,7 +99,7 @@ def fault(out, along, over, seat, before=None):
     """Why the bare opening at `seat` does not hold on `over` (the land minus the door's floor), None where it does: the land before it at
     the floor (mouth_land.LIP; a dip, more than OPEN_LOW under it, refused), its floor row on the floor (LIP), its walls (beside its floor
     row and the row behind it) TOP over the floor; `before`: the land as it stood (the bake's check): none beside its trough (REACH) under
-    the floor. The bake's own check (mouth_land lay_once()) and --verify's (verify.mouth_faults()). Pure."""
+    the floor. The bake's own check (mouth_land lay_once()) and --verify's (bake/mouth_faults.py). Pure."""
     from bake.mouth_land import LIP, MOUTH_IN, OPEN_LOW, TOLERANCE
     a = _a(along, seat)
     lo, end = sill_of(seat)

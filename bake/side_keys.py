@@ -33,7 +33,6 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-import os
 import pickle
 
 import numpy as np
@@ -74,17 +73,6 @@ def row_order(row):
 def unpack(data):
     from compression import zstd
     return zstd.decompress(data)
-
-
-def code_key():
-    """The bake code's key: every bake/*.py file's bytes (a change anywhere in the bake recomputes every key)."""
-    here = os.path.dirname(os.path.abspath(__file__))
-    h = hashlib.sha256()
-    for name in sorted(os.listdir(here)):
-        if name.endswith(".py"):
-            with open(os.path.join(here, name), "rb") as handle:
-                h.update(name.encode() + b"\0" + handle.read() + b"\0")
-    return h.hexdigest()
 
 
 def plain(o):
@@ -304,8 +292,8 @@ class Memo:
     """The four steps over one store (bake/dirty.py's Dirty each). One Memo a stage() run: view() after prepare() and plan_ring(),
     first() for run()'s `first`, laid() for the keys `given`. `report` gathers what was computed and read."""
 
-    def __init__(self, store, code=None):
-        self.store, self.code = store, code or code_key()
+    def __init__(self, store):
+        self.store = store
         self.report = {"computed_first": 0, "kept_first": 0, "computed_laid": 0, "kept_laid": 0, "dirty_by": {}, "global_tables": []}
         self.dirty = None
         self.deps = {}
@@ -335,7 +323,7 @@ class Memo:
             wide = (box[0] - MARGIN, box[1] - MARGIN, box[2] + MARGIN, box[3] + MARGIN)
             self.deps[k] = ({"%d,%d" % t for t in land_tile_range(ground, *wide)}, {"%d,%d" % t for t in world_tile_range(*wide)})
         self.land_sign = land_tiles(ground)
-        d = Dirty(VIEW, [], store=self.store, code=self.code)
+        d = Dirty(VIEW, [], store=self.store)
         try:
             for kind, pieces in ((K_KEY, keys), (K_LAND, self.land_sign), (K_WORLD, wtiles), (K_GLOBAL, {"": glob})):
                 old = set(d.all_bytes(kind))
@@ -389,7 +377,7 @@ class Memo:
     # .......................................................................................................... side_first
     def first(self, c, sp, keys):
         """{key: candidates(c, key)} for `keys` in order: computed for the dirty ones, the rest from the store."""
-        d = Dirty(FIRST, VIEW_KINDS, store=self.store, code=self.code)
+        d = Dirty(FIRST, VIEW_KINDS, store=self.store)
         try:
             dirty = self._dirty(d, keys)
             kept = d.all_bytes(K_FIRST)
@@ -416,7 +404,7 @@ class Memo:
     def laid(self, c, sp, given):
         """{key: candidates(c, key, given[key])} for every key of `given`: computed for a dirty key or one whose `given` changed, the rest
         from the store."""
-        p = Dirty(PLAN, [], store=self.store, code=self.code)
+        p = Dirty(PLAN, [], store=self.store)
         try:
             old = set(p.all_bytes(K_GIVEN))
             for k in sorted(given):
@@ -426,7 +414,7 @@ class Memo:
             self.report["plan"] = p.done()
         finally:
             p.close()
-        d = Dirty(LAID, VIEW_KINDS + (K_GIVEN,), store=self.store, code=self.code)
+        d = Dirty(LAID, VIEW_KINDS + (K_GIVEN,), store=self.store)
         try:
             moved = d.keys(K_GIVEN)
             dirty = self._dirty(d, sorted(given)) | (set(given) if moved is ALL else set(moved))
@@ -458,7 +446,7 @@ class Memo:
         pool). The frames' land (frame_land.make_all()) and the frames' storeys (side_frames.lay_storeys()) run through this."""
         vstep, vkind, okind = step + "_view", step + "_view:in", step + ":out"
         ckind = step + "_view:common"
-        v = Dirty(vstep, [], store=self.store, code=self.code)
+        v = Dirty(vstep, [], store=self.store)
         try:
             old = set(v.all_bytes(vkind))
             for k in sorted(views):
@@ -469,7 +457,7 @@ class Memo:
             v.done()
         finally:
             v.close()
-        d = Dirty(step, [vkind, ckind], store=self.store, code=self.code)
+        d = Dirty(step, [vkind, ckind], store=self.store)
         try:
             moved, moved_common = d.keys(vkind), d.keys(ckind)
             dirty = set(views) if moved is ALL or moved_common or self.models_changed() else set(moved)
@@ -518,7 +506,7 @@ class Memo:
     def finish(self):
         """Puts the size of every model file this process read (step side_models, one piece a file): what models_changed() compares next run."""
         from bake import side_kits as sk, side_small as sm
-        d = Dirty(MODELS, [], store=self.store, code=self.code)
+        d = Dirty(MODELS, [], store=self.store)
         try:
             for f, v in sorted(sk._BOXES.items()):
                 d.put(K_MODELS, "box:" + f, pack(canon(v)))

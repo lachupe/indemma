@@ -2,6 +2,7 @@
 
     python3 -m unittest tests.test_room_record_report
 """
+# reads: world
 from __future__ import annotations
 
 import json

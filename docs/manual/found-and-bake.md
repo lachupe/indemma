@@ -89,8 +89,8 @@ when a step needs it (`baseline.sh check` reads the reference), one release per 
 dropped), then hashed.
 
 ```
-python3 bake/compare.py $SCRATCH/trial-a $SCRATCH/trial-b            # table: same | DIFF | only A | only B
-python3 bake/compare.py A B --quiet
+python3 -m bake.tools.compare $SCRATCH/trial-a $SCRATCH/trial-b            # table: same | DIFF | only A | only B
+python3 -m bake.tools.compare A B --quiet
 ```
 
 **See**: one row per file and, for the first JSON difference, the key path. Exit 0 same, 1 differs, 2 usage.
@@ -100,7 +100,7 @@ python3 bake/compare.py A B --quiet
 ```
 bake/baseline.sh freeze [--force]      # frozen Godot inputs, once, at HEAD's sha8
 bake/baseline.sh ref fast              # the reference (refuses to overwrite)
-bake/baseline.sh check fast            # bake the frozen inputs, --verify, compare with the reference (about 3 min)
+bake/baseline.sh check fast            # bake the frozen inputs, verify, compare with the reference (about 3 min)
 bake/baseline.sh check full            # the release settings (about 10 min)
 ```
 

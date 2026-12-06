@@ -6,6 +6,7 @@ is never laid there, and a people with no town house has a row in docs/model-req
 
     python3 -m unittest tests.test_town_houses
 """
+# reads: world
 import json
 import os
 import sys

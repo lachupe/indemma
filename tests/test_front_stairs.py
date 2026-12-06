@@ -6,6 +6,7 @@ records as the file says: in a bake folder holding both files, every room of fro
 
     python3 -m unittest tests.test_front_stairs
 """
+# reads: world
 import gzip
 import json
 import os

@@ -399,7 +399,11 @@ func timing_check(condition: bool, message: String) -> void:
 
 ## Ends the test with `code`: quit(code) when it runs alone; under the shared runner, the end of this test only (the
 ## runner then calls _finalize()). As quit(), it does not stop the caller, which returns.
+func mem(stage: String) -> void:
+	ProcessMemory.ledger("test." + stage)
+
 func end_test(code: int = 0) -> void:
+	mem("end")
 	if Engine.has_meta(RUNNER_META):
 		(Engine.get_meta(RUNNER_META) as Object).call(&"test_finished", code)
 	else:

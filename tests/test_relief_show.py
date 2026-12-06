@@ -6,6 +6,7 @@ pictures become panels. The charts need matplotlib and the pictures Pillow; with
 
     python3 -m unittest tests.test_relief_show
 """
+# reads: world
 import json
 import os
 import sys

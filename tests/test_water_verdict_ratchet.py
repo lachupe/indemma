@@ -4,6 +4,7 @@ is today's count, not a golden: a lower count passes, a higher one fails, and `-
 
   patterns  the old ways of deciding the water, counted in src/ (.gd) and tools/ (.py): each is deleted by a later stage
   rules     bake/water_verdict.py's fault counts on the shipped data/world (skipped when the pack is not there)"""
+# reads: world
 import json
 import os
 import re

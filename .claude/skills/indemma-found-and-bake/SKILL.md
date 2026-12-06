@@ -18,5 +18,5 @@ Owners (ADR 0212): a new bake stage is a writer; it adds its row to docs/contrac
 2. Does a branch need a bake: `python3 -m bake.needs` (the one NEEDS BAKE answer; land.sh asks it). Tools, tests and docs land without one.
 3. found.json has one writer: `tools/found_refresh.sh --map=$(tools/store_paths.py map) --dry-run`, then without it; exit 1 lists unexplained entries and leaves the file untouched. Never hand-merge found.json: take either side and refresh.
 4. The release bake runs inside `tools/land_package.sh` (merge, found refresh, `land.sh --gate --bake`); one bake per package, batched. Wait with `tools/wait_for.sh package-NAME`. A red: fix on the branch and `land_package.sh --resume NAME BRANCH`.
-5. A bake refactor that should change no byte: `bake/baseline.sh check fast`; two bakes: `python3 bake/compare.py A B`.
+5. A bake refactor that should change no byte: `bake/baseline.sh check fast`; two bakes: `python3 -m bake.tools.compare A B`.
 6. The world pack: `tools/store.sh push --only=world` (land_package does it; on a failed push `--resume` publishes the pending pack first).
