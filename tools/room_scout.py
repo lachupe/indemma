@@ -259,7 +259,7 @@ def cmd_prepare(a):
                 merged += 1
             records.append(out)
         batch = {'schema': rr.SCHEMA, 'zone': a.zone, 'scout': os.path.basename(scout_path(a)),
-                 'map': {'file': os.path.basename(a.map), 'sha1': rr.pm.file_hash(a.map, 'sha1')}, 'rooms': records}
+                 'map': {'file': rr.pm.map_seed.file_name(a.map), 'sha1': rr.pm.file_hash(a.map, 'sha1')}, 'rooms': records}
         batches += 1
         path = os.path.join(a.out_dir, '%s-%03d.json' % (slug(a.zone), batches))
         with open(path, 'w', encoding='utf-8') as f:

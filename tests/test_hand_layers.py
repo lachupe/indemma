@@ -13,6 +13,7 @@
 import ast
 import json
 import os
+import shutil
 import sys
 import tempfile
 import unittest
@@ -42,6 +43,13 @@ class Layer(unittest.TestCase):
             handle.write(text if isinstance(text, str) else json.dumps(text))
         self.addCleanup(lambda: (os.unlink(path), os.rmdir(folder)))
         return path
+
+    def empty_seed(self):
+        from bake import map_seed
+        folder = tempfile.mkdtemp(dir=store_paths.scratch())
+        self.addCleanup(shutil.rmtree, folder)
+        map_seed.write(folder, map_seed.Seed([("type", "mmapper2xml"), ("version", "1.0.0")], [], []))
+        return folder
 
     def stops(self, path, *words):
         """Every reader of the statements stops on `path`, the message naming the file and each of `words`."""
@@ -169,7 +177,7 @@ class ReadingFacts(Layer):
 
     def test_a_fact_off_the_map_is_skipped_not_a_stamp_checked(self):
         from bake import readings
-        map_path = self.file("<map/>", "map.xml")
+        map_path = self.empty_seed()
         fact = {"id": "ro:mume:1>mume:2", "kind": "order", "a": "mume:1", "b": "mume:2", "value": 0.5, "tier": "exit"}
         reading = self.file({"facts": [fact]}, "reading_facts.json")
         self.assertEqual(readings.exit_orders(map_path, reading), [])
@@ -178,7 +186,7 @@ class ReadingFacts(Layer):
         self.assertEqual(got["report"]["skipped"], {"a room that is not in the map": 1})
 
     def test_broken_hand_facts_stop_both(self):
-        map_path = self.file("<map/>", "map.xml")
+        map_path = self.empty_seed()
         reading = self.file({"facts": []}, "reading_facts.json")
         hand_path = self.file('{"veto": [}', "terrain_facts_hand.json")
         for reader in self.readers(map_path, reading, hand_path):

@@ -69,8 +69,9 @@ def make_rooms(inputs):
     land_rooms = inputs.get("land_rooms") or {}
     miniatures = inputs.get("miniatures") or {}
     rooms, trap_rooms = {}, {}
-    for order, spec in enumerate(inputs["specs"]):
+    for spec in inputs["specs"]:
         i = spec["id"]
+        order = int(i) if str(i).isdigit() else 0       # the room's identity, never its place in the list (ADR 0261: an edit stays local)
         m = mp[i]
         w, s, ww, hh = spec["rect"]
         rec = {"id": i, "name": m.get("name", ""), "terrain": m.get("terrain") or "FIELD", "desc": m.get("desc", ""), "cls": class_of(m, spec),

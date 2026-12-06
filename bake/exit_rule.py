@@ -3,7 +3,7 @@
 The map's <exit> rows are read raw (bake/mapxml.py: flags as MMapper writes them, no synthetic EXIT). Every reader in bake/ and tools/
 asks this module whether a row is an exit and which rooms it leads to, never a flag literal of its own (docs/contracts/facts.json
 `exit.is_exit` forbids one). tests/test_exit_rule.py and tests/exit_rule_smoke.gd hold both languages to the same made-up map,
-tests/fixtures/parity/exit_rule.xml, one exit for each flag MMapper writes.
+tests/fixtures/parity/exit_rule/ (a map seed), one exit for each flag MMapper writes.
 
 - An exit is every <exit> MMapper does not flag NO_EXIT (MMapper keeps EXIT inverted, as NO_EXIT: tools/mm2_xml.py).
 - NO_MATCH is an exit like any other: MMapper sets it when MUME's exits line did not list a way it has mapped (a dark room, a stale

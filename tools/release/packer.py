@@ -2,7 +2,7 @@
 """Splits one full Godot export into the release's packs and writes their manifest (FEAT.418, ADR 0177).
 
     python3 tools/release/packer.py --pck FULL.pck --out DIR --platform linux.x86_64 --engine FILE [--engine FILE..]
-        [--launcher launcher.pck] [--map MAP.xml] [--previous OLD/packs/manifest.json] [--date YYYY.MM.DD] [--release NAME]
+        [--launcher launcher.pck] [--map SEED] [--previous OLD/packs/manifest.json] [--date YYYY.MM.DD] [--release NAME]
 
 One export of the whole project (tools/release/build.sh) gives one .pck that is known to start. This reads its
 directory and gives every file to the pack tools/release/packs.json names for its source: an imported file's `.import`
@@ -10,7 +10,6 @@ and the files under .godot/imported it names go with the source, a converted res
 .godot/exported it names likewise, and the rest of .godot (project.binary, the uid and class caches, the extension
 list) stays in the code pack, the one Godot loads at start. A file whose source no release ships (`never`) is left out
 and counted. The code pack is written as DIR/indemma.pck, beside the executable, the others as DIR/packs/<name>.pck.
-The map (`--map`) goes into the world pack as res://data/world/map.xml, the map a release opens (map_explorer.gd).
 playdata's files get their top-level "version" set to the pack's version (FEAT.417 reads it as the base of a player's
 overlay).
 
@@ -38,6 +37,7 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(1, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 import packs as pack_rules  # noqa: E402
 
 MAGIC = 0x43504447  # "GDPC"
@@ -46,7 +46,7 @@ FORMAT = 4
 REL_FILEBASE = 2
 ALIGN = 16  # as Godot aligns them
 CODE_FILE = "indemma.pck"
-SHIPPED_MAP = "data/world/map.xml"
+SHIPPED_MAP = "data/map"
 PLAYDATA = "playdata"
 ENGINE = "engine"
 LAUNCHER = "launcher"
@@ -418,8 +418,10 @@ def main(argv):
             raise SystemExit(f"packer: {len(missing)} release-set files are not in the export (not pulled?), e.g. "
                              f"{', '.join(missing[:5])}")
     if args.map:
-        with open(args.map, "rb") as handle:
-            grouped.setdefault("world", []).append(Entry(SHIPPED_MAP, handle.read()))
+        from bake import map_seed
+        for rel in map_seed.files(args.map):
+            with open(os.path.join(args.map, rel), "rb") as handle:
+                grouped.setdefault("world", []).append(Entry(SHIPPED_MAP + "/" + rel, handle.read()))
     previous = {}
     previous_release = ""
     previous_dir = ""  # the previous build's folder (the manifest is <folder>/packs/manifest.json)

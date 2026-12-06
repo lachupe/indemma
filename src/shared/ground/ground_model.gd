@@ -299,13 +299,6 @@ static func add_table(input: GroundInput, overlay: MapOverlay) -> void:
 ## How many of the map's first rooms warm_stage() reads.
 const WARM_ROOMS: int = 64
 
-## What prepare_for() and table_for() ask of each room, asked of the map's first WARM_ROOMS rooms on the calling
-## thread: for whoever hands the ground's stage to another thread while its own goes on with the map (LayoutPipeline's
-## ground stage on the pool beside the water and the hand's checks), to call just before it does (godot#124010, as
-## MapCatalogue.read_chunks() reads chunk 0 first). The stage reads the map through the layout's, the catalogue's and
-## MapPresentation's accessors, which the other stages call at the same time, and GDScript's first run of an untyped
-## operator is not safe for two threads at once. Read here first, the operators on the ground's way through that shared
-## code have run before the other thread starts. Nothing is kept. The thread that owns the layout and the overlay.
 static func warm_stage(catalogue: MapCatalogue, layout: MapLayout, overlay: MapOverlay) -> void:
 	var data: Dictionary = overlay.data if overlay != null else {}
 	var left: int = WARM_ROOMS

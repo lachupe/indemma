@@ -742,6 +742,8 @@ def shared_ways(world, row, edges):
     if here is None:
         return []
     rect = rect_of(here)
+    if not any(r != row["room"] and all(abs(u - v) < 1e-3 for u, v in zip(rect_of(rooms[r]), rect)) for r in rooms_near_rect(rooms, rect)):
+        return []       # no other room on this rectangle: no way of one (the scan below finds the same nothing)
     out = []
     for e in list(world.get("storey_edges") or ()) + list(edges):
         if e.get("kind") not in WAY_KINDS or e["key"] in out:
@@ -752,6 +754,21 @@ def shared_ways(world, row, edges):
                 out.append(e["key"])
                 break
     return out
+
+
+_RECTS = {}        # id(rooms) -> (rooms, its size, {floor(west): [room]}): rooms_near_rect()'s index (one world a process, as coarse_bodies._NEAR)
+
+
+def rooms_near_rect(rooms, rect):
+    """The rooms whose rectangle's west lies within one unit of `rect`'s: the only ones shared_ways() can find on the same rectangle."""
+    held = _RECTS.get(id(rooms))
+    if held is None or held[0] is not rooms or held[1] != len(rooms):
+        index = {}
+        for rid, r in rooms.items():
+            index.setdefault(int(math.floor(rect_of(r)[0])), []).append(rid)
+        held = _RECTS[id(rooms)] = (rooms, len(rooms), index)
+    f = int(math.floor(rect[0]))
+    return [rid for k in (f - 1, f, f + 1) for rid in held[2].get(k, ())]
 
 
 def clear(pieces, ways, ground):

@@ -46,17 +46,9 @@ CAVE_TERRAIN = ("CAVERN", "TUNNEL")
 
 
 def read_map(path):
-    """{id: {name, terrain, flags, exits: {dir: to}}} of the MMapper map."""
-    out = {}
-    text = open(path, encoding="utf-8").read()
-    for m in re.finditer(r'<room id="(\d+)"([^>]*)>(.*?)</room>', text, re.S):
-        attrs, body = m.group(2), m.group(3)
-        named = re.search(r'name="([^"]*)"', attrs)
-        server = re.search(r'server_id="(\d+)"', attrs)
-        terrain = re.search(r"<terrain>(\w+)</terrain>", body)
-        exits = {d: t for d, t in re.findall(r'<exit dir="(\w+)"[^>]*>\s*<to>(\d+)</to>', body)}
-        out[m.group(1)] = {"name": named.group(1) if named else "", "server": server.group(1) if server else "", "terrain": terrain.group(1) if terrain else "", "body": body, "exits": exits}
-    return out
+    from bake import mapxml
+    return {r.id: {"name": r.name, "server": r.server, "terrain": r.terrain, "loadflags": r.loadflags,
+                   "exits": {e.dir: e.to[0] for e in r.exits if e.to and e.to[0].isdigit()}} for r in mapxml.rooms_of(path)}
 
 
 # An INDOORS room is a cave by its name only (MasonryRule.INDOOR_CAVE, src/shared/map/masonry_rule.gd: the owner of who draws a room, FIX.816;
@@ -70,7 +62,7 @@ def is_cave(room) -> bool:
 
 
 def is_trap(room) -> bool:
-    return "DEATHTRAP" in room["body"]
+    return "DEATHTRAP" in room["loadflags"]
 
 
 def slug(text):

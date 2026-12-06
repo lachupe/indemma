@@ -21,13 +21,11 @@ def falls():
     """The fall deathtraps' rooms of the map (the DEATHTRAP flag, bake/falls.py is_fall() on their words): the rooms one lands and dies in."""
     from bake import falls as falls_rules
     from bake.cave_shell import rooms as shell_rooms
-    text = open(shell_rooms.default_map(), encoding="utf-8").read()
+    from bake import mapxml
     out = set()
-    for m in re.finditer(r'<room id="(\d+)"([^>]*)>(.*?)</room>', text, re.S):
-        named = re.search(r'name="([^"]*)"', m.group(2))
-        desc = re.search(r"<description>(.*?)</description>", m.group(3), re.S)
-        if "DEATHTRAP" in m.group(3) and falls_rules.is_fall(named.group(1) if named else "", desc.group(1) if desc else ""):
-            out.add(m.group(1))
+    for r in mapxml.rooms_of(shell_rooms.default_map()):
+        if "DEATHTRAP" in r.loadflags and falls_rules.is_fall(r.name, r.desc):
+            out.add(r.id)
     return out
 
 

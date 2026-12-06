@@ -62,7 +62,7 @@ static func make(arguments: PackedStringArray) -> Dictionary:
 			summary = true
 		elif not argument.begins_with("--overlay="):
 			return {"error": "map_report does not know %s; see the header of tools/map_report.gd" % argument}
-	if map_path.is_empty() or not FileAccess.file_exists(map_path):
+	if map_path.is_empty() or not MapSeed.is_seed(map_path):
 		return {"error": "map_report needs --map=<path to the MMapper XML map>%s" % ("" if map_path.is_empty() else "; not found: " + map_path)}
 	var overlays: Array[String] = HeadlessWorld.overlays(arguments)
 	var layers: Array[String] = HeadlessWorld.stack(overlays)

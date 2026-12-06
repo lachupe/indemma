@@ -22,7 +22,7 @@ const ROW_KEYS: Array[String] = ["along", "back", "depth", "gap", "gate", "insid
 	"width", "with"]
 
 static func of(way: Dictionary) -> Dictionary:
-	var seats: Variant = JsonFile.cached(BakeFolder.named(SEATS))
+	var seats: Variant = WorldPack.cached(BakeFolder.named(SEATS))
 	if not seats is Dictionary:
 		return {}
 	var found: Variant = ((seats as Dictionary).get("buildings", {}) as Dictionary).get("%s:%s" % [str(way.get("room", "")), str(way.get("dir", ""))])
@@ -46,7 +46,7 @@ static func shown_of(shown: Dictionary, front: Dictionary) -> Dictionary:
 ## The piece the bake picked for the way `way` ({"room", "dir"}) from its look (the seats file's `entrances`, bake/entrance_fronts.py table(): a
 ## row or none, a cave's door, a small room's), "" where it picked none or the file is absent.
 static func entrance_of(way: Dictionary) -> String:
-	var seats: Variant = JsonFile.cached(BakeFolder.named(SEATS))
+	var seats: Variant = WorldPack.cached(BakeFolder.named(SEATS))
 	if not seats is Dictionary:
 		return ""
 	return str(((seats as Dictionary).get("entrances", {}) as Dictionary).get("%s:%s" % [str(way.get("room", "")), str(way.get("dir", ""))], ""))
