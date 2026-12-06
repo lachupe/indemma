@@ -719,6 +719,15 @@ func scale_steps() -> void:
 	var repeats: int = int(HeadlessWorld.argument("repeats", "2"))
 	RenderScale.choose(root, 1.0)
 	await settle("scale_settle", 4.0)
+	var quiet: int = 0
+	var counted: int = pipelines_total()
+	var waited: int = Time.get_ticks_msec()
+	while quiet < 120 and Time.get_ticks_msec() - waited < 90000:
+		await process_frame
+		var now: int = pipelines_total()
+		quiet = quiet + 1 if now == counted else 0
+		counted = now
+	ev("pipeline counters quiet for %d frames after %.1f s (total %d)" % [quiet, (Time.get_ticks_msec() - waited) / 1000.0, counted])
 	ev("scale steps: viewport %s, method %s, frame budget %s" % [str(root.size), RenderingServer.get_current_rendering_method(),
 		"shared" if FrameBudget.shared() != null else "NONE (held and work unmeasured)"])
 	for turn: int in repeats:

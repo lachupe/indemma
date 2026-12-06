@@ -8,7 +8,7 @@ const HEADROOM: float = 0.8
 const DOWN_SAMPLES: int = 30
 const UP_SAMPLES: int = 120
 const LAG_FRAMES: int = 3
-const LEAST_GAP_MSEC: int = 2000
+const LEAST_GAP_MSEC: int = 3000
 const FALLBACK_HZ: float = 60.0
 const DYNAMIC_ARGUMENT: String = "--dynamic-scale="
 
