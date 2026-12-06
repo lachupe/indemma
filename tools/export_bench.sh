@@ -19,7 +19,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source tools/machine.sh   # the machine's settings: NICE, SCRATCH (TMPDIR), GATE_JOBS (tools/machine.sh)
-(( $# )) || { echo "usage: tools/export_bench.sh <out_dir> [release] [debug]" >&2; exit 2; }
+preset="Linux probe" baked=""
+case "${1:-}" in
+  --baked=forward_plus|--baked=mobile) baked="${1#--baked=}"; preset="Linux probe baked"; shift ;;
+  --baked*) echo "export_bench.sh: --baked=forward_plus|mobile" >&2; exit 2 ;;
+esac
+(( $# )) || { echo "usage: tools/export_bench.sh [--baked=forward_plus|mobile] <out_dir> [release] [debug]" >&2; exit 2; }
 mkdir -p "$1"
 out="$(cd "$1" && pwd)"
 shift
@@ -34,8 +39,19 @@ for kind in "${kinds[@]}"; do
     *) echo "export_bench.sh: $kind is neither release nor debug" >&2; exit 2 ;;
   esac
   echo "export_bench.sh: exporting the $kind build to $out (minutes)" >&2
-  nice -n "$NICE" timeout -k 30 "${INDEMMA_TIMEOUT:-900}" ./run.sh --headless "--export-$kind" "Linux probe" "$out/indemma_$kind.x86_64" > "$out/export_$kind.log" 2>&1 \
-    || { echo "export_bench.sh: the $kind export failed; see $out/export_$kind.log" >&2; exit 1; }
+  if [[ -n $baked ]]; then
+    rm -rf .godot/exported
+    display=(env -u DISPLAY -u WAYLAND_DISPLAY xvfb-run -a -s "-screen 0 1280x720x24")
+    godot_args=(--display-driver x11 --rendering-driver vulkan --rendering-method "$baked")
+  else
+    display=() godot_args=(--headless)
+  fi
+  cp project.godot "$out/project.godot.kept"
+  exported=0
+  ${display[@]+"${display[@]}"} nice -n "$NICE" timeout -k 30 "${INDEMMA_TIMEOUT:-900}" ./run.sh "${godot_args[@]}" "--export-$kind" "$preset" "$out/indemma_$kind.x86_64" > "$out/export_$kind.log" 2>&1 \
+    || exported=$?
+  mv "$out/project.godot.kept" project.godot
+  (( exported == 0 )) || { echo "export_bench.sh: the $kind export failed; see $out/export_$kind.log" >&2; exit 1; }
   [[ -x "$out/indemma_$kind.x86_64" && -s "$out/indemma_$kind.pck" ]] \
     || { echo "export_bench.sh: no $kind build came out; see $out/export_$kind.log" >&2; exit 1; }
 done

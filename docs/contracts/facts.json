@@ -4062,6 +4062,26 @@
    "state": "settled"
   },
   {
+   "id": "render.material_kinds",
+   "sees": "which shader each shared material draws in: every feature combination MaterialLibrary can hand out (standard() flags and glow, textured() with or without a normal map, front_depth() by cull, and the see-through twins of each), saved as the resources the release export bakes (Forward+, ADR 0269) and the warm-up takes",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/material_library.gd:kinds",
+   "record": "data/render/material_kinds/ (one .tres a kind and index.json by shader key; written by tools/material_kinds.sh)",
+   "readers": [
+    "src/runtime/render/material_library.gd",
+    "src/runtime/render/shader_warmup.gd",
+    "tools/material_kinds.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/material_kinds_smoke.gd"
+   ],
+   "drawn_check": "tests/material_kinds_smoke.gd (the saved kinds equal MaterialLibrary.kinds(); every flag combination, its twins, textured() and front_depth() land on a saved kind; the warm-up takes the saved one)",
+   "ticket": "PERF.39",
+   "state": "settled"
+  },
+  {
    "id": "start.batch_through",
    "sees": "when the pipelines asked for are through: the warm-up's next batch may go, a figure stage may show its new figure; every worker thread broken off once since the marker where the caches are proven warm (or, for a figure, nothing new was asked), no long run for CLEAR_MS otherwise, a timed settle where the threads' clocks cannot be read",
    "stage": "game runtime",
@@ -4415,6 +4435,45 @@
    ],
    "drawn_check": "tests/frame_budget_smoke.gd (held = work + the drawing's own CPU; a frame held past 25 ms is written with held_ms; the minute's median, worst and counts past 15/33/100 ms)",
    "ticket": "PERF.50",
+   "state": "settled"
+  },
+  {
+   "id": "render.scale",
+   "sees": "the share of the window the main view's 3D is drawn at this frame, and how it is scaled up (FSR 1 below 100 % on Forward+, bilinear otherwise): the Render scale setting as the ceiling, lowered a step of the menu's shares (floor 50 %) by Dynamic resolution while the main view's GPU time is over the frame's budget",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/render_scale.gd:choose",
+   "record": "user://renderer.cfg ([rendering] scaling_3d/scale, the ceiling; [indemma] dynamic_scale)",
+   "readers": [
+    "src/runtime/render/renderer_choice.gd",
+    "src/runtime/hud/graphics_dialog.gd",
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/core/frame_budget.gd",
+    "tools/perf_tour.gd",
+    "tools/render_probe.gd",
+    "tools/frame_cost_probe.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "scaling_3d_(scale|mode)\\s*=[^=]",
+     "paths": [
+      "src/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [
+      "src/runtime/render/render_scale.gd",
+      "src/runtime/render/figure_stage.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.24 (RendererChoice.apply_scale(), ShaderWarmup's --warm-scale and the probes' own writes moved to the owner or deleted; FigureStage sets its own SubViewport, not the main view)"
+    }
+   ],
+   "guards": [
+    "tests/render_scale_smoke.gd",
+    "tests/shader_warmup_smoke.gd"
+   ],
+   "drawn_check": "tests/render_scale_smoke.gd (a share chosen reaches the root viewport with its mode through the owner; one sample a drawn frame: slow drawn frames step down one step after the window and the gap, frames that draw nothing or a GPU time of 0 give no sample and no step; the step rule on a synthetic GPU load settles with no change in its second half, never under the floor or over the ceiling; tests/shader_warmup_smoke.gd: the warm stamp is the same at every live scale)",
+   "ticket": "PERF.24",
    "state": "settled"
   },
   {

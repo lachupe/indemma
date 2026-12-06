@@ -39,6 +39,7 @@ const NOTE_TEXTURES: String = "Sharper buildings and things; applies on restart"
 ## Character textures (FEAT.102): player-race bodies only; mobs stay at 1024 px, big ones 2048 at most.
 const NOTE_CHARACTERS: String = "Sharper player characters; applies on restart"
 const NOTE_CHARACTERS_WEB: String = "This renderer always draws Low"
+const NOTE_DYNAMIC_SCALE: String = "Lowers the render scale when the graphics card falls behind; the render scale is the most"
 const NOTE_FULL_TEXTURES: String = "Sharper textures everywhere, four times the memory; applies on restart"
 const NOTE_WARM: String = "Fewer stutters the first time a place is seen; applies at the next start"
 const NOTE_FOR_THIS_RUN: String = "Set for this run"
@@ -102,9 +103,6 @@ var title := HudStyle.label("Graphics", HudStyle.WINDOW_SIZE, &"title")
 ## The groups' headings and rows, in order.
 var row_box := VBoxContainer.new()
 var close_button := Button.new()
-## Each row's drop-down and note, by the row's key: "preset", "renderer", "window", "size", "fps", "dim", "scale",
-## "textures", "characters", "full_textures", "warm", "shadows", "cascades", "props", "trees", "tree_shadows", "water", "features", "barrier",
-## "land", "land_mesh", "fine", "clouds", and the Lighting rows (GraphicsSettings.LIGHTING_ROWS).
 var pickers: Dictionary[String, OptionButton] = {}
 var notes: Dictionary[String, Label] = {}
 ## The rows whose change waits for a restart (their notes say so), and what each stood at when this run first filled
@@ -154,6 +152,7 @@ func _init() -> void:
 	add_row("fps", "Frame rate cap")
 	add_row("dim", "Dim when unused")
 	add_row("scale", "Render scale")
+	add_row("dynamic_scale", "Dynamic resolution")
 	add_heading("Performance")
 	add_row("textures", "Model textures")
 	add_row("characters", "Character textures")
@@ -284,10 +283,13 @@ func refresh() -> void:
 	var scale: Variant = "auto" if held <= 0.0 or RendererChoice.scale_automatic(path) else held
 	fill("scale", scale_values, scale_names, scale)
 	var flagged: float = RendererChoice.scale_from(OS.get_cmdline_user_args())
-	# Godot 4.7.2 scales up with FSR 1 on Forward+ alone; Mobile and Compatibility draw bilinear (RendererChoice.scale_mode()).
 	var fsr: bool = RenderingServer.get_current_rendering_method() == "forward_plus"
 	notes["scale"].text = noted(NOTE_SCALE, "FSR" if fsr else "bilinear, FSR is Forward+ only") if flagged <= 0.0 \
 		else noted(NOTE_FOR_THIS_RUN, "%s on the command line" % RendererChoice.scale_name(flagged))
+	fill("dynamic_scale", [false, true], ["Off", "On"], GraphicsSettings.dynamic_scale_in(path))
+	var dynamic_flag: String = RenderScale.dynamic_from(OS.get_cmdline_user_args())
+	notes["dynamic_scale"].text = NOTE_DYNAMIC_SCALE if dynamic_flag.is_empty() \
+		else noted(NOTE_FOR_THIS_RUN, "%s on the command line" % dynamic_flag)
 	var default_on: bool = ShaderWarmup.default_on(RenderPath.method(), RenderingServer.get_video_adapter_vendor(),
 		RenderingServer.get_video_adapter_name())
 	fill("textures", GraphicsSettings.TEXTURE_CHOICES, ["High (up to 1024 px)", "Low (up to 256 px)"],
@@ -433,8 +435,14 @@ func picked(key: String, index: int) -> void:
 			var scale: float = RendererChoice.default_scale(RenderingServer.get_video_adapter_type()) if value is String \
 				else float(value)
 			RendererChoice.write_scale(scale, path, value is String)
-			RendererChoice.apply_scale(get_viewport(), scale)
+			RenderScale.choose(get_viewport(), scale)
 			said.emit("Render scale: %s" % pickers[key].get_item_text(index))
+		"dynamic_scale":
+			GraphicsSettings.write_dynamic_scale(bool(value), path)
+			var owner: RenderScale = RenderScale.owner_of(get_viewport())
+			if path == GraphicsSettings.CFG and owner != null:
+				owner.set_dynamic(bool(value))
+			said.emit("Dynamic resolution: %s" % pickers[key].get_item_text(index))
 		"warm":
 			GraphicsSettings.write_warm_up(str(value), path)
 			said.emit("Shader warm-up: %s. %s" % [pickers[key].get_item_text(index), NOTE_WARM])
@@ -499,7 +507,7 @@ func choose_preset(name: String) -> void:
 	var preset: Dictionary = GraphicsSettings.PRESETS[name]
 	GraphicsSettings.store_preset(name, path)
 	Engine.max_fps = int(preset["fps"])
-	RendererChoice.apply_scale(get_viewport(), float(preset["scale"]))
+	RenderScale.choose(get_viewport(), float(preset["scale"]))
 	shadows_chosen.emit(bool(preset["shadows"]))
 	cascades_chosen.emit(int(preset["cascades"]))
 	said.emit("Graphics: %s" % GraphicsSettings.PRESET_NAMES[name])
