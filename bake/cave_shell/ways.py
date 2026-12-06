@@ -24,7 +24,8 @@ def hole_box(anchor, room):
     return way_records.hole_box(anchor, room.way_frame)
 
 
-CUT_PARTS = ("floor", "rim", "cap", "bed")     # what a shaft down is cut through: the ground, the rock's rim and top over it, the bed under the rock
+CUT_PARTS = ("floor", "rim", "cap", "bed")
+PULLED_PARTS = ("floor", "bed", "ceiling", "dark")
 
 
 def shaft_boxes(place, storey):
@@ -40,6 +41,14 @@ def shaft_boxes(place, storey):
 
 
 CEILING_PARTS = ("ceiling", "dark", "cap")
+
+
+def arrow_points(place, storey):
+    """(N, 2) plan points (east, north) of the arrows of every way of `storey`'s rooms, as seated: what no wall leans over (mesh.lean_off_arrows())."""
+    from bake import way_records
+    points = [way_records.arrow_spot(a, place.rooms[k].way_frame) for (k, _d), a in place.way_spots.items()
+              if k in place.rooms and place.rooms[k].storey == storey]
+    return np.array(points, float).reshape(-1, 2)
 
 
 def up_boxes(place, storey):
@@ -104,6 +113,9 @@ def seat(fields, place):
             continue
         anchor["seated"] = True
         frame = room.way_frame
+        if anchor.get("kept"):
+            place_arrow(f, room, anchor, clear)
+            continue
         spot = frame.in_plan(anchor["at"])
         ends = [(f, room, anchor)]
         linked = [(place.rooms[other], place.way_spots[(other, "down")]) for _r, _d, other, _kind in place.vertical
@@ -134,6 +146,25 @@ def seat(fields, place):
             under["seated"] = True
             if anchor.get("support") and under.get("support"):
                 under["support"] = dict(anchor["support"], column=True)
+
+
+def place_arrow(f, room, anchor, clear):
+    """A kept way's arrow (keep_spot: its spot is where its far end in a hand's space meets it, never moved) set on the nearest point of
+    its own room clear() deep in the field (nearest_clear()), its spot untouched (way_records.set_arrow())."""
+    from bake import way_records
+    frame = room.way_frame
+    mx, my = way_records.arrow_spot(anchor, frame)
+    (cx, cy), (hx, hy) = room.centre, room.half
+
+    def inside(x, y):
+        return abs(x - cx) <= hx and abs(y - cy) <= hy
+
+    def clearance(x, y):
+        return float(-f(np.array([x]), np.array([y]))[0]) - clear
+    target = nearest_clear((mx, my), clearance, inside)
+    if (target[0], target[1]) == (mx, my):
+        return
+    way_records.set_arrow(anchor, frame, target)
 
 
 LEAN_REACH, LEAN_CLEAR, LEAN_STEP = 0.5, 0.3, 0.1
@@ -202,6 +233,7 @@ OPENING_ROUND = 0.9
 OPENING_WOBBLE = 0.22
 LINING_RING = 32
 EDGE_PASSES = 3
+REACH_SAMPLES = 6
 LINING_DOWN = 4.6
 LINING_UP = 3.0
 LINING_ROWS = 4
@@ -225,10 +257,31 @@ def openings_field(px, py, rects):
     return d
 
 
+def reaches_in(corners_x, corners_y, rects):
+    """Per triangle (its plan corners, (T, 3) each), whether any point of it lies in one of `rects`' openings: its corners, its edges and its
+    inside sampled REACH_SAMPLES apart along each side, so a triangle that spans an opening's edge with no corner inside is found too."""
+    out = np.zeros(len(corners_x), bool)
+    lo_x, hi_x, lo_y, hi_y = corners_x.min(axis=1), corners_x.max(axis=1), corners_y.min(axis=1), corners_y.max(axis=1)
+    near = np.zeros(len(corners_x), bool)
+    for x0, y0, x1, y1 in rects:
+        near |= (hi_x >= min(x0, x1) - OPENING_WOBBLE) & (lo_x <= max(x0, x1) + OPENING_WOBBLE) \
+            & (hi_y >= min(y0, y1) - OPENING_WOBBLE) & (lo_y <= max(y0, y1) + OPENING_WOBBLE)
+    if not near.any():
+        return out
+    k = REACH_SAMPLES
+    weights = np.array([(i / k, j / k, 1.0 - (i + j) / k) for i in range(k + 1) for j in range(k + 1 - i)])
+    sx = corners_x[near] @ weights.T
+    sy = corners_y[near] @ weights.T
+    out[near] = (openings_field(sx.reshape(-1), sy.reshape(-1), rects) < 0).reshape(sx.shape).any(axis=1)
+    return out
+
+
 def cut_shafts(parts, rects, cut=CUT_PARTS):
     """`parts` with `cut` (CUT_PARTS: a way down's) opened over each of `rects`' openings (opening_field() < 0): every triangle with a corner
-    inside goes, and every corner the opening's new edge runs through is drawn onto its outline (mesh.onto_line()), so the edge is the
-    opening's own round line, never the grid's. A triangle over an opening's middle goes too, so the middle is always bare."""
+    inside, or any point of it (reaches_in()), goes, and every corner the opening's new edge runs through is drawn onto its outline
+    (mesh.onto_line()) in PULLED_PARTS, so the hole's edge seen from inside is the opening's own round line, never the grid's; the
+    rim and the cap over the rock keep their cut triangles whole, never dragged across the hollow onto a line at the floor. A triangle over an opening's middle goes too, so the
+    middle is always bare: no part keeps a triangle over any of the opening."""
     from bake.cave_shell import mesh
     if not rects:
         return parts
@@ -238,7 +291,7 @@ def cut_shafts(parts, rects, cut=CUT_PARTS):
             px, py = v[:, 0], -v[:, 2]
             inside = openings_field(px, py, rects) < 0
             corners_x, corners_y = px[tri], py[tri]
-            drop = inside[tri].any(axis=1)
+            drop = inside[tri].any(axis=1) | reaches_in(corners_x, corners_y, rects)
             for x0, y0, x1, y1 in rects:
                 mx, my = (x0 + x1) / 2.0, (y0 + y1) / 2.0
                 drop |= (corners_x.max(axis=1) >= mx) & (corners_x.min(axis=1) <= mx) & (corners_y.max(axis=1) >= my) & (corners_y.min(axis=1) <= my)
@@ -248,7 +301,7 @@ def cut_shafts(parts, rects, cut=CUT_PARTS):
             used = np.zeros(len(v), bool)
             used[np.unique(kept)] = True
             edge &= used & ~inside
-            if edge.any():
+            if edge.any() and name in PULLED_PARTS:
                 v = v.copy()
                 qx, qy = px[edge], py[edge]
                 for _ in range(EDGE_PASSES):
@@ -315,5 +368,7 @@ def lined(f, parts, rects, direction):
 
 def seated(place):
     """{(room, direction): anchor} of the frame's ways as seated: what the parent writes back into the way records (way_records.set_shell())."""
-    return {key: {"at": a["at"], "hidden": bool(a.get("hidden")), "seat_only": bool(a.get("seat_only")), "support": a.get("support")}
+    from bake import way_records
+    return {key: dict({"at": a["at"], "hidden": bool(a.get("hidden")), "seat_only": bool(a.get("seat_only")), "support": a.get("support")},
+                      **(way_records.arrow_of(a) if a.get("kept") else {}))
             for key, a in place.way_spots.items()}

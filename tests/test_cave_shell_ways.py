@@ -369,6 +369,45 @@ class WaysSeatedOnOpenFloor(unittest.TestCase):
             mx, my = way_records.arrow_spot(a, r.way_frame)
             self.assertGreaterEqual(float(-fields[storey](np.array([mx]), np.array([my]))[0]), ways.mouth_clear() - 0.05, (k, d))
 
+    def test_a_kept_way_keeps_its_spot_and_its_arrow_is_set_on_open_floor(self):
+        from bake import way_records
+        for direction, kind in (("up", "hole"), ("down", "hole")):
+            p = cave(direction, kind, at=(0.0, 7.0), placed_by="default")
+            anchor = p.way_spots[("1", direction)]
+            anchor["arrow_off"] = [0.0, 1.6]
+            anchor["kept"] = True
+            r = p.rooms["1"]
+            mx, my = way_records.arrow_spot(anchor, r.way_frame)
+            self.assertLess(self.depth(p, mx, my), 0.0, "the arrow starts in rock")
+            at = tuple(anchor["at"])
+            ways.seat({0: StoreyField(p, 0)}, p)
+            self.assertEqual(tuple(anchor["at"]), at, direction)
+            mx, my = way_records.arrow_spot(anchor, r.way_frame)
+            self.assertGreaterEqual(self.depth(p, mx, my), ways.ARROW_HALF, direction)
+            self.assertEqual(ways.seated(p)[("1", direction)]["arrow_off"], anchor["arrow_off"])
+
+    def test_no_wall_nor_rim_stands_over_an_arrow(self):
+        from bake import way_records
+        from bake.cave_shell import mesh
+        p = cave("up", "hole", at=(0.0, 7.0))
+        anchor = p.way_spots[("1", "up")]
+        anchor["kept"] = True
+        anchor["seated"] = True
+        f = StoreyField(p, 0)
+        for y in np.arange(1.0, -6.0, -0.1):
+            anchor["arrow_off"] = [0.0, round(float(y), 2)]
+            mx, my = way_records.arrow_spot(anchor, p.rooms["1"].way_frame)
+            if 0.5 < self.depth(p, mx, my) < 1.2:
+                break
+        self.assertTrue(0.5 < self.depth(p, mx, my) < 1.2, "an arrow on the floor beside the wall, under its lean")
+        parts = mesh.build(f)
+        floor = p.rooms["1"].floor
+        for name in ("walls", "walls_high", "rim"):
+            v = parts[name][0]
+            low = v[:, 1] < floor + 6.0
+            d = np.hypot(v[low, 0] - mx, -v[low, 2] - my)
+            self.assertGreaterEqual(float(d.min()), ways.ARROW_HALF - 0.01, name)
+
     def test_the_rock_does_not_answer_to_a_way(self):
         p = cave("down", "hole", at=(0.0, 7.0))
         xs, ys = np.meshgrid(np.linspace(150.0, 170.0, 21), np.linspace(150.0, 170.0, 21))
