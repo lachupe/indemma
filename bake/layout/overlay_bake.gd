@@ -11,7 +11,7 @@ static func state_of(overlay: MapOverlay, catalogue: MapCatalogue) -> Dictionary
 	warnings.assign(overlay.warnings)
 	var paths: Array = []
 	paths.assign(overlay.provenance_paths)
-	return {"version": OverlayCompiled.VERSION, "room_ids": ids, "data": overlay.data, "sources": sources, "found": overlay.found,
+	return {"version": OverlayCompiled.VERSION, "room_ids": ids, "data": overlay.data, "sources": sources, "found": overlay.found, "found_land": overlay.found_land,
 		"unplaced": overlay.unplaced, "warnings": warnings,
 		"provenance_index": overlay.provenance_index, "provenance_paths": paths}
 
@@ -35,7 +35,21 @@ static func write(overlay: MapOverlay, catalogue: MapCatalogue, folder: String) 
 	file.close()
 	if DirAccess.rename_absolute(path + ".part", path) != OK:
 		return "Could not move %s.part to %s" % [path, path]
-	print("overlay: %d layers merged into %s; %s" % [overlay.sources.size(), path, OverlayCompiled.unplaced_summary(overlay.unplaced)])
+	print("overlay: %d layers merged into %s; %s" % [overlay.sources.size(), path, unplaced_summary(overlay.unplaced)])
 	for line: String in unplaced_lines(overlay.unplaced):
 		print("overlay: not placed: " + line)
 	return ""
+
+
+static func unplaced_summary(unplaced: Dictionary) -> String:
+	if unplaced.is_empty():
+		return "every key placed"
+	var total: int = 0
+	var parts: PackedStringArray = []
+	var files: Array = unplaced.keys()
+	files.sort()
+	for file: Variant in files:
+		var counts: Dictionary = unplaced[file]
+		total += (counts["keys"] as Array).size()
+		parts.append("%s: mume %d, mm %d, old %d, spaces %d" % [file, counts.get("mume", 0), counts.get("mm", 0), counts.get("old", 0), counts.get("spaces", 0)])
+	return "%d keys not placed on this map (%s)" % [total, "; ".join(parts)]

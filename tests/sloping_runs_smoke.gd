@@ -27,7 +27,7 @@ func run() -> void:
 	var visuals: MapOverlay = laid.overlay
 	var layout: MapLayout = world.layout
 	var ways := MapOverlay.new()
-	check(OverlayIO.load_files(ways, [MapOverlay.SPACES], world), ways.error)
+	check(OverlayMerge.load_files(ways, [MapOverlay.SPACES], world), ways.error)
 	var of_ways: Dictionary = {}
 	for key: Variant in ways.data["rooms"]:
 		var line: Dictionary = ways.data["rooms"][key]

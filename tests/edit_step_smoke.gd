@@ -54,7 +54,7 @@ func world(heights_text: String) -> Dictionary:
 	AtomicFile.write_text(heights_file, heights_text)
 	var overlay := MapOverlay.new()
 	var files: Array[String] = [overlay_file]
-	check(OverlayIO.load_files(overlay, files, map), overlay.error)
+	check(OverlayMerge.load_files(overlay, files, map), overlay.error)
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, OverlayPositions.room_positions(overlay))
 	var tool := GeoTool.new()
 	tool.journal.dir = journal

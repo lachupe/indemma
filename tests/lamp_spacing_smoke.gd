@@ -109,7 +109,7 @@ func check_fornost(map_path: String, spacing: float) -> void:
 	check(catalogue.load_map(map_path), "The map loads: " + catalogue.error)
 	var overlay := MapOverlay.new()
 	overlay.seeding = RoomSeeding.seeded_items
-	check(OverlayIO.load_files(overlay, MapOverlay.DEFAULTS, catalogue), "The shipped layers load: " + overlay.error)
+	check(OverlayMerge.load_files(overlay, MapOverlay.DEFAULTS, catalogue), "The shipped layers load: " + overlay.error)
 	for id: String in FORNOST:
 		check(catalogue.rooms.has(id), "The map has Market Square's room %s" % id)
 		if not catalogue.rooms.has(id):

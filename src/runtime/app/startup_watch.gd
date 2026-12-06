@@ -49,7 +49,6 @@ func begin_load(path: String, visual_path: String = "") -> void:
 	var monitor: StartupMonitor = startup
 	monitor.start_run(path)
 	var opts := BakedMapLoad.Options.new()
-	opts.edited_path = visual_path
 	opts.surface = known_surface
 	opts.progress = monitor
 	opts.seeding = RoomSeeding.seeded_items

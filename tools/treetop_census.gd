@@ -14,7 +14,7 @@ func _initialize() -> void:
 	map_path = HeadlessWorld.argument("map", map_path)
 	var options := LayoutPipeline.Options.new()
 	options.check_edits = false
-	var result: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, OverlayIO.stack(MapOverlay.SPACES), options)
+	var result: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, OverlayMerge.stack(MapOverlay.SPACES), options)
 	if not result.error.is_empty():
 		printerr(result.error)
 		quit(2)

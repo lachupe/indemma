@@ -6,7 +6,6 @@ const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 
 class Options:
 	extends RefCounted
-	var edited_path: String = ""
 	var surface: WorldSurfaceScript = null
 	var progress: StartupMonitor = null
 	var seeding: Callable
@@ -50,12 +49,9 @@ static func load(map_path: String, opts: Options = null) -> Loaded:
 	loaded.layout = catalogue.layout
 	_end(loaded, progress, "map", "parse_ms", at, {"done": catalogue.rooms.size()})
 	at = _begin(progress, "overlay")
-	if opts.edited_path.is_empty():
-		var baked_overlay: String = OverlayCompiled.fill(loaded.overlay, catalogue, OverlayCompiled.read(opts.layout_folder), opts.layout_folder)
-		if not baked_overlay.is_empty():
-			return _failed(loaded, progress, "overlay", baked_overlay)
-	elif not OverlayIO.load_files(loaded.overlay, OverlayIO.stack(opts.edited_path), catalogue):
-		return _failed(loaded, progress, "overlay", loaded.overlay.error)
+	var baked_overlay: String = OverlayCompiled.fill(loaded.overlay, catalogue, OverlayCompiled.read(opts.layout_folder))
+	if not baked_overlay.is_empty():
+		return _failed(loaded, progress, "overlay", baked_overlay)
 	_end(loaded, progress, "overlay", "overlay_ms", at, {"done": loaded.overlay.sources.size(), "warnings": loaded.overlay.warnings.size()})
 	var surface: WorldSurfaceScript = opts.surface
 	if surface == null:

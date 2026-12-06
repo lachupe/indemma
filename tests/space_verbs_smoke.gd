@@ -78,7 +78,7 @@ func fresh(rooms: Dictionary = ROOMS, under: Dictionary = {}) -> Dictionary:
 	var edited: String = scratch_file({"schema": 3, "world": "mume", "rooms": {}, "spaces": {}})
 	files.append(edited)
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, files, map), overlay.error)
+	check(OverlayMerge.load_files(overlay, files, map), overlay.error)
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, OverlayPositions.room_positions(overlay))
 	var ops := GeometryOps.new(map, overlay, map.layout, Callable())
 	var sel := EditSelection.new()
@@ -520,7 +520,7 @@ func saved_in_schema_4() -> void:
 	check((pinned.get("local", {}) as Dictionary).get("space") == str(id) and not pinned.has("position"), "a pinned room's place in its space is its `local`: %s" % [pinned])
 	var reread := MapOverlay.new()
 	var again: MapCatalogue = made_up_catalogue(ROOMS)
-	check(OverlayIO.load_files(reread, [world["file"]], again), reread.error)
+	check(OverlayMerge.load_files(reread, [world["file"]], again), reread.error)
 	LayoutSpaces.apply_spaces(again.layout, reread.spaces(), null, OverlayPositions.room_positions(reread))
 	check(cells_of(again.layout, TUNNEL + ["30", "31"]) == before and (again.layout.front_portal(id).get("at", Vector2.ZERO) as Vector2).is_equal_approx(front["at"]),
 		"read back, the map is laid out as before: %s against %s" % [cells_of(again.layout, TUNNEL + ["30", "31"]), before])
@@ -529,7 +529,7 @@ func saved_in_schema_4() -> void:
 	check(OverlayIO.same(JSON.parse_string(resaved), file), "and saved again, the file says the same:\n%s" % resaved)
 	var twice: MapOverlay = MapOverlay.new()
 	AtomicFile.write_text(world["file"], resaved)
-	check(OverlayIO.load_files(twice, [world["file"]], again), twice.error)
+	check(OverlayMerge.load_files(twice, [world["file"]], again), twice.error)
 	check(OverlayIO.layout(OverlayIO.saved(twice)["file"]) == resaved, "and from then on byte for byte")
 
 # --- The shipped hand layer, read and saved (with --map= only) ----------------------------------------------------------
@@ -565,7 +565,7 @@ func shipped_round_trip() -> void:
 	var again := MapOverlay.new()
 	var layers_again: Array[String] = layers.duplicate()
 	layers_again[layers_again.size() - 1] = copy
-	check(OverlayIO.load_files(again, layers_again, result.catalogue), again.error)
+	check(OverlayMerge.load_files(again, layers_again, result.catalogue), again.error)
 	var differing: PackedStringArray = []
 	var shown: PackedStringArray = []
 	var ids: Dictionary = {}

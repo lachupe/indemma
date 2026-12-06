@@ -598,7 +598,7 @@ func mine_checks(path: String) -> void:
 	var world := MapCatalogue.new()
 	check(world.load_map(path), world.error)
 	var visuals := MapOverlay.new()
-	check(OverlayIO.load_files(visuals, MapOverlay.DEFAULTS, world), visuals.error)
+	check(OverlayMerge.load_files(visuals, MapOverlay.DEFAULTS, world), visuals.error)
 	if not world.rooms.has("744"):
 		check(false, "the map has no room 744")
 		return

@@ -86,7 +86,7 @@ func lay_out(path: String, visual_path: String) -> Dictionary:
 	started = Time.get_ticks_usec()
 	var visuals := MapOverlay.new()
 	visuals.seeding = RoomSeeding.seeded_items
-	if not OverlayIO.load_files(visuals, OverlayIO.stack(visual_path), map_data, not visual_path.is_empty()):
+	if not OverlayMerge.load_files(visuals, OverlayMerge.stack(visual_path), map_data, not visual_path.is_empty()):
 		return {"error": visuals.error}
 	perf("overlay_ms", ms_since(started))
 	started = Time.get_ticks_usec()
@@ -237,7 +237,7 @@ func play(result: Dictionary) -> bool:
 		var explorer: MapExplorer = app as MapExplorer
 		var candidate := MapOverlay.new()
 		candidate.seeding = RoomSeeding.seeded_items
-		var read: bool = explorer != null and OverlayIO.load_files(candidate, OverlayIO.stack(explorer.overlay_path), catalogue)
+		var read: bool = explorer != null and OverlayMerge.load_files(candidate, OverlayMerge.stack(explorer.overlay_path), catalogue)
 		var adopt: Callable = func() -> bool:
 			if not read:
 				return false

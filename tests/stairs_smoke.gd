@@ -485,7 +485,7 @@ func map_checks(map_path: String) -> void:
 	check(world.load_map(map_path), world.error)
 	var visuals := MapOverlay.new()
 	visuals.seeding = RoomSeeding.seeded_items
-	check(OverlayIO.load_files(visuals, MapOverlay.DEFAULTS, world), visuals.error)
+	check(OverlayMerge.load_files(visuals, MapOverlay.DEFAULTS, world), visuals.error)
 	var counts: Dictionary = {}
 	var origins: Dictionary = {}
 	var samples: Dictionary = {}

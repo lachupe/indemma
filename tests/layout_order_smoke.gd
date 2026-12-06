@@ -25,7 +25,7 @@ static func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: Str
 
 static func empty_overlay() -> MapOverlay:
 	var overlay := MapOverlay.new()
-	OverlayIO.load_files(overlay, [], null, false)
+	OverlayMerge.load_files(overlay, [], null, false)
 	return overlay
 
 static func near(a: float, b: float, tolerance: float = 0.001) -> bool:

@@ -82,7 +82,7 @@ func run() -> void:
 	write_json(user_file, {"schema": 2, "world": "mume", "rooms": {}})
 	var overlay := MapOverlay.new()
 	overlay.seeding = RoomSeeding.seeded_items
-	check(OverlayIO.load_files(overlay, [MapOverlay.REGIONS, reading_file, user_file], map), overlay.error)
+	check(OverlayMerge.load_files(overlay, [MapOverlay.REGIONS, reading_file, user_file], map), overlay.error)
 	PropsLayerFixture.lay(overlay, map)
 
 	var items: Array[Dictionary] = overlay.room_items(map, "4")
@@ -375,7 +375,7 @@ func check_editor(map: MapCatalogue, overlay: MapOverlay, user_file: String, rea
 		"The file holds the hand's changes and none of the reading's: " + str(square.keys()))
 	var again := MapOverlay.new()
 	again.seeding = RoomSeeding.seeded_items
-	check(OverlayIO.load_files(again, [MapOverlay.REGIONS, reading_file, user_file], map), again.error)
+	check(OverlayMerge.load_files(again, [MapOverlay.REGIONS, reading_file, user_file], map), again.error)
 	PropsLayerFixture.lay(again, map)
 	var live: Array[Dictionary] = overlay.room_items(map, "4")
 	var reread: Array[Dictionary] = again.room_items(map, "4")

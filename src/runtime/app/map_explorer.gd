@@ -387,9 +387,7 @@ func _fill_editor_context(ed: Contexts.EditorContext) -> void:
 		update_status()
 	ed.host_disk_changed = func() -> Dictionary: return document.disk_changed if document != null else {}
 	ed.host_save_overlay = func(path: String) -> bool: return document.save_overlay(path)
-	ed.host_adopt_overlay = func(candidate: MapOverlay, then: Callable) -> void: document.adopt_overlay(candidate, then)
 	ed.host_room_changed = func(id: String) -> void: document.room_changed(id)
-	ed.host_busy = func() -> bool: return document.busy()
 	ed.host_reload_from_disk = func() -> void: document.reload_overlay_from_disk()
 	ed.host_keep_unsaved = func() -> void: document.keep_unsaved_overlay()
 	ed.host_popup_save_picker = func() -> void: save_picker.popup_centered_ratio(0.7)
@@ -742,7 +740,6 @@ func _exit_tree() -> void:
 	QuitClock.mark("the playground leaves the tree (its children have)")
 	render_scale.unwatch()
 	if worker != null: worker.wait_to_finish()
-	if document != null and document.overlay_worker != null: document.overlay_worker.wait_to_finish()
 	zones.finish()
 	if _error_ring_added:
 		OS.remove_logger(error_ring)

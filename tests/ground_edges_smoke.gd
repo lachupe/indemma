@@ -109,7 +109,7 @@ func lay_made_up(map: MapCatalogue, overlay: MapOverlay, display: String) -> Dic
 	AtomicFile.write_text(file, JSON.stringify({"schema": 4, "world": "mume", "spaces": {"space:made-up": {"name": "Made Up", "family": "house",
 		"rooms": ["2"], "front": "1 north", "display": display, "origin": "hand",
 		"portals": {"1 north": {"at": [0, 1], "size": [1, 1]}}}}}))
-	check(OverlayIO.load_files(overlay, [file], map), "The made-up space loads: %s" % overlay.error)
+	check(OverlayMerge.load_files(overlay, [file], map), "The made-up space loads: %s" % overlay.error)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), OverlayPositions.room_positions(overlay))
 	return map.layout.space(&"space:made-up")

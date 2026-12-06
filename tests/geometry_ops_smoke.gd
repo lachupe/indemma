@@ -103,7 +103,7 @@ func run_all() -> void:
 	scratch.append(user_file)
 	AtomicFile.write_text(user_file, JSON.stringify({"schema": 2, "world": "mume", "rooms": {}}))
 	overlay = MapOverlay.new()
-	check(OverlayIO.load_files(overlay, [MapOverlay.REGIONS, user_file], map), overlay.error)
+	check(OverlayMerge.load_files(overlay, [MapOverlay.REGIONS, user_file], map), overlay.error)
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), OverlayPositions.room_positions(overlay))
 	ops = GeometryOps.new(map, overlay, map.layout, Callable())
 	# FEAT.83 step 6 (DESIGN 2.9) ended the space-structure freeze; sdoor went with the anchor, naming what replaces it.

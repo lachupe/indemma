@@ -170,7 +170,7 @@ func run() -> void:
 		check(world.load_map(map_path), world.error)
 		if world.error.is_empty():
 			var world_overlay := MapOverlay.new()
-			check(OverlayIO.load_files(world_overlay, MapOverlay.DEFAULTS, world), world_overlay.error)
+			check(OverlayMerge.load_files(world_overlay, MapOverlay.DEFAULTS, world), world_overlay.error)
 			var counts: Dictionary[String, int] = {}
 			for id: String in world.rooms:
 				var found: String = SkyRule.on(world, world_overlay).sky(id)

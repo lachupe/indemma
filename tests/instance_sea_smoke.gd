@@ -192,7 +192,7 @@ func check_pond_frame() -> void:
 	var map := MapCatalogue.new()
 	check(map.load_map(xml_path), map.error)
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, OverlayIO.stack(overlay_path), map), "The overlay loads: " + overlay.error)
+	check(OverlayMerge.load_files(overlay, OverlayMerge.stack(overlay_path), map), "The overlay loads: " + overlay.error)
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	check(not SeaLevel.open_water(map, "60", "", overlay), "A pond with waves and a sandy bank seeds no sea")
 	var pond: float = SeaLevel.sea_level(map, &"inst:pond", 0, overlay)

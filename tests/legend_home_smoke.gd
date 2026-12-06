@@ -62,7 +62,7 @@ func run() -> void:
 		"house:test:secret": {"rooms": ["120"], "front": "12 west", "origin": "hand", "portals": {"12 west": {"look": "door"}}}},
 		{"1": {"culture": "elven"}})))
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, [file], map), "the layer with the legends' homes loads: %s" % overlay.error)
+	check(OverlayMerge.load_files(overlay, [file], map), "the layer with the legends' homes loads: %s" % overlay.error)
 	PlacePeople.use_record({"rooms": {"1": ["elven", "spread"]}})
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), OverlayPositions.room_positions(overlay))
 	var layout: MapLayout = map.layout

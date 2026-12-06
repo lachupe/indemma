@@ -83,7 +83,7 @@ func old_layer_checks() -> void:
 			"entrances": [{"room": "1", "side": "north", "display": "plain"}]},
 		"space:shed": {"rooms": ["10"], "footprint": {"own": true}, "origin": "hand"}}}))
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, [path], map), "a layer of schema 3 loads: %s" % overlay.error)
+	check(OverlayMerge.load_files(overlay, [path], map), "a layer of schema 3 loads: %s" % overlay.error)
 	var hut: Dictionary = overlay.space_entry("space:hut")
 	check(old_words(hut).is_empty() and hut.get("front") == "1 west" and hut.get("into") == "10" and hut.get("display") == SpaceSchema.INSTANCE,
 		"its space is held in schema 4, its anchor its front and into, portal an instance: %s" % [hut])

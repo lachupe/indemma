@@ -76,7 +76,7 @@ func run() -> void:
 	var map := MapCatalogue.new()
 	check(map.load_map(xml_path), map.error)
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, OverlayIO.stack(overlay_path), map), "The made-up overlay loads: " + overlay.error)
+	check(OverlayMerge.load_files(overlay, OverlayMerge.stack(overlay_path), map), "The made-up overlay loads: " + overlay.error)
 	var layout: MapLayout = map.layout
 	LayoutSpaces.apply_spaces(layout, overlay.spaces())
 	var yard: StringName = &"yard:test"

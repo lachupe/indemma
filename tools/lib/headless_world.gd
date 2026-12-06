@@ -197,9 +197,7 @@ static func busy(app: MapExplorer) -> bool:
 	var sides := window.get_node_or_null(^"SideDraw") as SideDraw
 	if sides != null and sides.building():
 		return true
-	if app.world_terrain.progress().y > 0:
-		return true
-	return app.document.overlay_worker != null
+	return app.world_terrain.progress().y > 0
 
 static func settle_quiet(tree: SceneTree, app: MapExplorer, most: int, quiet_frames: int = 30) -> void:
 	var quiet: int = 0

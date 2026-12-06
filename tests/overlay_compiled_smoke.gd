@@ -10,7 +10,7 @@ func run() -> void:
 	if map == null:
 		return
 	var fresh := MapOverlay.new()
-	check(OverlayIO.load_files(fresh, MapOverlay.DEFAULTS.duplicate(), map, false), "the shipped layers merge: " + fresh.error)
+	check(OverlayMerge.load_files(fresh, MapOverlay.DEFAULTS.duplicate(), map, false), "the shipped layers merge: " + fresh.error)
 	var folder: String = test_path("overlay_baked")
 	DirAccess.make_dir_recursive_absolute(folder)
 	check_eq(OverlayBake.write(fresh, map, folder), "", "the bake writes the merged overlay")

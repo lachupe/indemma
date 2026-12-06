@@ -144,7 +144,7 @@ func check_real_map(map_path: String) -> void:
 		check(false, catalogue.error)
 		return
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, OverlayIO.stack(""), catalogue), "The shipped layers load: " + overlay.error)
+	check(OverlayMerge.load_files(overlay, OverlayMerge.stack(""), catalogue), "The shipped layers load: " + overlay.error)
 	var hut_room := RegEx.create_from_string("(?i)^inside |\\b(huts?|hovels?|shacks?|sheds?|cabins?|cottages?|shelter|lodge)$")
 	var huts: int = 0
 	for id: String in catalogue.rooms:

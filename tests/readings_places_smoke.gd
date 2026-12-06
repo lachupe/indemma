@@ -17,7 +17,7 @@ func run() -> void:
 	var map := MapCatalogue.new()
 	check(map.load_map(map_path), map.error)
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, MapOverlay.DEFAULTS, map), "The overlay loads: " + overlay.error)
+	check(OverlayMerge.load_files(overlay, MapOverlay.DEFAULTS, map), "The overlay loads: " + overlay.error)
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	var layer: Variant = JSON.parse_string(FileAccess.get_file_as_string(OverlaySchema.READINGS_PLACES_LAYER))
 	check(layer is Dictionary and (layer as Dictionary).get("rooms") is Dictionary, "The layer reads: %s" % OverlaySchema.READINGS_PLACES_LAYER)

@@ -249,7 +249,7 @@ func load_map(map_path: String) -> String:
 	for path: String in layer_paths:
 		if not FileAccess.file_exists(path):
 			return "Layer not found: " + path
-	if not OverlayIO.load_files(overlay, layer_paths, catalogue, false):
+	if not OverlayMerge.load_files(overlay, layer_paths, catalogue, false):
 		return overlay.error
 	return ""
 
@@ -1249,7 +1249,7 @@ func bake_layout(map_path: String) -> LayoutPipeline.LayoutResult:
 	if not FileAccess.file_exists(spaces_path):
 		stack.erase(spaces_path)
 	var layers := MapOverlay.new()
-	if not OverlayIO.load_files(layers, stack, catalogue, false):
+	if not OverlayMerge.load_files(layers, stack, catalogue, false):
 		failed.error = layers.error
 		return failed
 	var options := LayoutPipeline.Options.new()
@@ -1588,7 +1588,7 @@ func base_placements(since: String) -> String:
 		if FileAccess.file_exists(since.path_join(path.get_file())):
 			paths.append(since.path_join(path.get_file()))
 	var base := MapOverlay.new()
-	if not OverlayIO.load_files(base, paths, catalogue, false):
+	if not OverlayMerge.load_files(base, paths, catalogue, false):
 		return ""
 	return FoundLayer.placement_inputs(base.data)
 

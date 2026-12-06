@@ -27,7 +27,7 @@ func run() -> void:
 	var map := MapCatalogue.new()
 	check(map.load_map(map_path), map.error)
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, MapOverlay.DEFAULTS, map), "The overlay loads: " + overlay.error)
+	check(OverlayMerge.load_files(overlay, MapOverlay.DEFAULTS, map), "The overlay loads: " + overlay.error)
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	var skies: Dictionary = {}
 	var differ: Array[String] = []

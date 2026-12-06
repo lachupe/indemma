@@ -24,7 +24,7 @@ func run() -> void:
 	check(map.load_map(map_path), map.error)
 	var overlay := MapOverlay.new()
 	var started: int = Time.get_ticks_usec()
-	check(OverlayIO.load_files(overlay, MapSource.layers(), map), overlay.error)
+	check(OverlayMerge.load_files(overlay, MapSource.layers(), map), overlay.error)
 	var load_us: int = Time.get_ticks_usec() - started
 	var before: int = hash(var_to_str(overlay.data))
 

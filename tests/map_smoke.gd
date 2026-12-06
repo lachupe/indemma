@@ -65,7 +65,7 @@ func run() -> void:
 		"rooms": {"1": {"ground_color": "ffaa00", "server_id": "999"}},
 	}))
 	var visuals := MapOverlay.new()
-	check(OverlayIO.load_file(visuals, overlay_file, small), visuals.error)
+	check(OverlayMerge.load_file(visuals, overlay_file, small), visuals.error)
 	var resolved: Dictionary = visuals.resolve(small, "1")
 	check(resolved["tree_scale"] == 0.5, "Terrain level applies")
 	check(resolved["vegetation"] == 1.6, "Region overrides terrain")
@@ -78,7 +78,7 @@ func run() -> void:
 		"schema": 2, "world": "mume",
 		"terrain": {}, "regions": {"shire": {"vegetation": 0.2}}, "areas": {}, "rooms": {},
 	}))
-	check(OverlayIO.load_files(visuals, [overlay_file, local_file], small), visuals.error)
+	check(OverlayMerge.load_files(visuals, [overlay_file, local_file], small), visuals.error)
 	check(visuals.resolve(small, "1")["vegetation"] == 0.2, "A later file overrides one field")
 	check(visuals.data["regions"]["shire"]["ground_color"] == "558844", "and leaves the rest alone")
 	check(visuals.sources.size() == 2, "Both sources are recorded")
@@ -88,20 +88,20 @@ func run() -> void:
 	var reimport := MapCatalogue.new()
 	SeedMaps.write(fixture, text.replace("room mume:999", "room mume:777"))
 	check(reimport.load_map(fixture), "Reimport with a changed server id")
-	check(OverlayIO.load_files(visuals, [overlay_file], reimport), visuals.error)
+	check(OverlayMerge.load_files(visuals, [overlay_file], reimport), visuals.error)
 	check(visuals.warnings.size() == 1 and "777" in visuals.warnings[0], "Moved room is reported, not silently applied")
 	SeedMaps.write(fixture, text)
 
 	# Authored files are validated rather than partially applied.
 	write_file(local_file, '{"schema":2,"world":"mume","rooms":{"1":{"tree_scale":999}}}')
-	check(not OverlayIO.load_file(visuals, local_file, small), "Out-of-range value rejected")
+	check(not OverlayMerge.load_file(visuals, local_file, small), "Out-of-range value rejected")
 	write_file(local_file, '{"schema":2,"world":"mume","rooms":{"1":{"colour":"ff0000"}}}')
-	check(not OverlayIO.load_file(visuals, local_file, small), "Unknown field rejected")
+	check(not OverlayMerge.load_file(visuals, local_file, small), "Unknown field rejected")
 	check(visuals.resolve(small, "1")["ground_color"] == "ffaa00", "A rejected file does not replace loaded data")
 
 	# Schema 1 keyed rooms by server id, which cannot be rewritten into map-file ids here.
 	write_file(local_file, '{"schema_version":1,"world":"mume","profiles":{"FOREST":{"tree_scale":1.5}},"rooms":{"mume:999":{"note":"old"}}}')
-	check(OverlayIO.load_file(visuals, local_file, small), visuals.error)
+	check(OverlayMerge.load_file(visuals, local_file, small), visuals.error)
 	check(visuals.resolve(small, "1")["tree_scale"] == 1.5, "Schema 1 terrain profiles still load")
 	check(visuals.data["rooms"].is_empty(), "Schema 1 room keys are not guessed at")
 	check(visuals.warnings.size() == 1 and "schema-1" in visuals.warnings[0], "and the loss is reported")
@@ -182,7 +182,7 @@ func run() -> void:
 		"and the minimap forgets how it drew the room")
 	app.document.save_overlay(overlay_file)
 	var saved := MapOverlay.new()
-	check(OverlayIO.load_file(saved, overlay_file, app.catalogue) and saved.resolve(app.catalogue, "90").has("environment"), "UI overlay changes persist separately")
+	check(OverlayMerge.load_file(saved, overlay_file, app.catalogue) and saved.resolve(app.catalogue, "90").has("environment"), "UI overlay changes persist separately")
 	app.document.load_overlay(MapSource.OVERLAY)
 	# Laid out on a thread on the real map and taken up frames later (OverlayDocument.adopt_overlay(), D6).
 	await adopted()
@@ -197,7 +197,7 @@ func run() -> void:
 	check(app.hud.minimap.source.overlay == app.overlay, "and the minimap draws from the new overlay")
 	var restored := MapOverlay.new()
 	restored.seeding = RoomSeeding.seeded_items
-	check(OverlayIO.load_files(restored, OverlayIO.stack(MapSource.OVERLAY), app.catalogue), restored.error)
+	check(OverlayMerge.load_files(restored, OverlayMerge.stack(MapSource.OVERLAY), app.catalogue), restored.error)
 	app.document.adopt_overlay(restored)
 	await adopted()
 	check(app.hud.minimap.source.overlay == restored and app.window.overlay == restored, "Restored changes reach the minimap as well as the rooms")

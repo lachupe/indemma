@@ -81,7 +81,7 @@ static func reference(path: String, visual_path: String, known_surface: WorldSur
 	if not map_data.load_map(path):
 		return {"error": map_data.error}
 	WayRecords.mark_laid(map_data)
-	if not OverlayIO.load_files(visuals, OverlayIO.stack(visual_path), map_data, not visual_path.is_empty()):
+	if not OverlayMerge.load_files(visuals, OverlayMerge.stack(visual_path), map_data, not visual_path.is_empty()):
 		return {"error": visuals.error}
 	map_data.open_skies = RoomLook.open_skies(visuals)
 	var surface: WorldSurfaceScript = known_surface

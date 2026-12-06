@@ -47,7 +47,7 @@ func _initialize() -> void:
 	opts.use_rules_cache = not fresh
 	opts.hand_spaces = not rules_only
 	# The layers the explorer loads, the edited file the last only once it exists.
-	var stack: Array[String] = OverlayIO.stack(edited)
+	var stack: Array[String] = OverlayMerge.stack(edited)
 	if not FileAccess.file_exists(edited):
 		stack.erase(edited)
 	var result: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, stack, opts)

@@ -169,7 +169,7 @@ func check_side_ways() -> void:
 	var map := MapCatalogue.new()
 	check(map.load_map(xml_path), map.error)
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, OverlayIO.stack(overlay_path), map), "The nook's overlay loads: " + overlay.error)
+	check(OverlayMerge.load_files(overlay, OverlayMerge.stack(overlay_path), map), "The nook's overlay loads: " + overlay.error)
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	var layout: MapLayout = map.layout
 	var nook: Dictionary = layout.space(&"nook:test")
@@ -286,7 +286,7 @@ func check_rules() -> void:
 	for pair: Array in [[xml_path, Maps.made_up_map()], [rules_path, Maps.rules_map()]]:
 		SeedMaps.write(str(pair[0]), str(pair[1]))
 	var overlay := MapOverlay.new()
-	OverlayIO.load_files(overlay, [], null, false)
+	OverlayMerge.load_files(overlay, [], null, false)
 	var map := MapCatalogue.new()
 	check(map.load_map(xml_path), map.error)
 	var rules: SpaceRules = SpaceRulesLoad.derive(map, overlay, false)
@@ -380,7 +380,7 @@ func check_rules() -> void:
 	var layers: Array[String] = [overlay_path]
 	tool.layers = layers
 	var held := MapOverlay.new()
-	check(OverlayIO.load_files(held, layers, second), held.error)
+	check(OverlayMerge.load_files(held, layers, second), held.error)
 	LayoutSpaces.apply_spaces(second.layout, {}, found)
 	tool.use_world(second, held, overlay_path)
 	check(OverlayIO.save_file(held, overlay_path) == OK, "The empty overlay is saved as the game saves it")
@@ -510,7 +510,7 @@ func synthetic() -> void:
 	var map := MapCatalogue.new()
 	check(map.load_map(xml_path), map.error)
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, OverlayIO.stack(overlay_path), map), "The made-up overlay loads: " + overlay.error)
+	check(OverlayMerge.load_files(overlay, OverlayMerge.stack(overlay_path), map), "The made-up overlay loads: " + overlay.error)
 	var started: int = Time.get_ticks_usec()
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	print("Made-up spaces applied in %.1f ms" % ((Time.get_ticks_usec() - started) / 1000.0))

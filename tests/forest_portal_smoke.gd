@@ -112,7 +112,7 @@ func layout_checks() -> void:
 	scratch.append(file)
 	AtomicFile.write_text(file, JSON.stringify(SpaceFixture.file(spaces)))
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, [file], map), "the layer of made-up spaces loads: %s" % overlay.error)
+	check(OverlayMerge.load_files(overlay, [file], map), "the layer of made-up spaces loads: %s" % overlay.error)
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), OverlayPositions.room_positions(overlay))
 	for entry: Array in cases:
 		var record: Dictionary = map.layout.space(StringName("space:test:" + str(entry[0])))

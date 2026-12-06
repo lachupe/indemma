@@ -51,7 +51,7 @@ static func user_overlay() -> String:
 
 static func stack_for(arguments: PackedStringArray) -> Dictionary:
 	if "--shipped" in arguments:
-		return {"layers": OverlayIO.stack(MapOverlay.SPACES), "edited": MapOverlay.SPACES}
+		return {"layers": OverlayMerge.stack(MapOverlay.SPACES), "edited": MapOverlay.SPACES}
 	var named: Array[String] = HeadlessWorld.overlays(arguments)
 	if named.is_empty():
 		named = [HeadlessWorld.project_path(user_overlay())]
@@ -593,7 +593,7 @@ func reload_overlay() -> String:
 		laid.erase(edited)
 		editing = false
 	var fresh := MapOverlay.new()
-	if not OverlayIO.load_files(fresh, laid, catalogue, editing):
+	if not OverlayMerge.load_files(fresh, laid, catalogue, editing):
 		return fresh.error
 	use_world(catalogue, fresh, edited)
 	return ""

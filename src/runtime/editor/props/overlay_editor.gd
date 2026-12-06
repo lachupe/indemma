@@ -92,8 +92,8 @@ func set_enabled(on: bool) -> void:
 	refresh()
 
 func ready_to_edit() -> bool:
-	return ctx != null and ctx.catalogue() != null and not ctx.loading() and not ctx.current().is_empty() \
-		and not ctx.busy()
+	return ctx != null and ctx.catalogue() != null and not ctx.loading() and not ctx.current().is_empty()
+
 
 func refresh() -> void:
 	changed.emit()
@@ -825,7 +825,7 @@ func mark_saved() -> void:
 func write_recovery() -> Error:
 	if recovery_path.is_empty() or not dirty or ctx == null or ctx.overlay() == null:
 		return OK
-	var file: Dictionary = OverlayIO.saved(ctx.overlay())["file"]
+	var file: Dictionary = OverlayEdits.edits(ctx.overlay())["file"]
 	file["recovery"] = {"overlay": str(ctx.overlay_path()), "map": str(ctx.map_path()),
 		"written": Time.get_datetime_string_from_system(false, true)}
 	return AtomicFile.write_text(recovery_path, OverlayIO.layout(file))
@@ -870,19 +870,16 @@ func discard_offered() -> void:
 
 func restore_recovery() -> bool:
 	var source: String = _offered if not _offered.is_empty() else recovery_path
-	var candidate := MapOverlay.new()
-	candidate.seeding = RoomSeeding.seeded_items
-	if not OverlayIO.load_files(candidate, OverlayIO.stack(source), ctx.catalogue()):
-		ctx.set_notice("The recovered changes could not be read: " + candidate.error)
+	var parsed: Variant = JsonFile.read_quiet(source)
+	if not parsed is Dictionary:
+		ctx.set_notice("The recovered changes could not be read: " + source)
 		return false
 	_offered = ""
-	ctx.adopt_overlay(candidate, func(done: bool, _stale: Dictionary) -> void:
-		if not done:
-			return
-		if source != recovery_path and FileAccess.file_exists(source):
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(source))
-		set_dirty(true)
-		ctx.set_notice("Restored the changes that were never saved. Save the overlay to keep them."))
+	OverlayEdits.restore(ctx.overlay(), parsed as Dictionary, ctx.catalogue())
+	if source != recovery_path and FileAccess.file_exists(source):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(source))
+	set_dirty(true)
+	ctx.set_notice("Restored the changes that were never saved. Save the overlay to keep them.")
 	return true
 
 func forget() -> void:

@@ -240,7 +240,7 @@ func run() -> void:
 		if world.error.is_empty():
 			var visuals := MapOverlay.new()
 			visuals.seeding = RoomSeeding.seeded_items
-			check(OverlayIO.load_files(visuals, MapOverlay.DEFAULTS, world), visuals.error)
+			check(OverlayMerge.load_files(visuals, MapOverlay.DEFAULTS, world), visuals.error)
 			var world_index := MapBuildings.new()
 			world_index.configure(world, visuals)
 			var found: Dictionary[String, bool] = {}

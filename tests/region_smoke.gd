@@ -28,7 +28,7 @@ func run() -> void:
 		return
 
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_file(overlay, MapOverlay.REGIONS, catalogue), overlay.error)
+	check(OverlayMerge.load_file(overlay, MapOverlay.REGIONS, catalogue), overlay.error)
 
 	# Every area the map actually uses must name a region, or rooms there quietly fall back
 	# to the unregioned default and the world looks uniform again.

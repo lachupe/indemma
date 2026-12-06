@@ -25,7 +25,7 @@ func run() -> void:
 	var catalogue := MapCatalogue.new()
 	check(catalogue.load_map(map_path), "the map reads")
 	var shipped := MapOverlay.new()
-	check(OverlayIO.load_files(shipped, MapSource.layers(), catalogue, false), "the shipped layers read: " + shipped.error)
+	check(OverlayMerge.load_files(shipped, MapSource.layers(), catalogue, false), "the shipped layers read: " + shipped.error)
 	var stored: SpaceRules = SpaceRulesLoad.from_found(shipped.found, catalogue)
 	check(stored.entries.size() > 1000, "found.json holds the map's spaces: %d" % stored.entries.size())
 	var pony: Array[String] = []

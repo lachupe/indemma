@@ -146,7 +146,7 @@ func check_real_map(map_path: String) -> void:
 		check(false, catalogue.error)
 		return
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, OverlayIO.stack(""), catalogue), "The shipped layers load: " + overlay.error)
+	check(OverlayMerge.load_files(overlay, OverlayMerge.stack(""), catalogue), "The shipped layers load: " + overlay.error)
 	var count: Dictionary[String, int] = {}
 	for id: String in catalogue.rooms:
 		for item: Dictionary in overlay.room_items(catalogue, id, false):

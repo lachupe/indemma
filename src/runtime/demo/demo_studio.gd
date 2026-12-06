@@ -22,7 +22,6 @@ var stage: String = ""
 ## The overlay this studio edits: OVERLAY, or a test's own.
 var overlay: String = OVERLAY
 
-## Makes the studio's overlay file when there is none yet: MapOverlay.load_files() refuses a missing file.
 static func ensure_overlay(path: String = OVERLAY) -> void:
 	if FileAccess.file_exists(path):
 		return
@@ -34,7 +33,7 @@ static func load_result(path: String = OVERLAY) -> Dictionary:
 	var map: MapCatalogue = DemoStage.catalogue()
 	var overlay := MapOverlay.new()
 	overlay.seeding = RoomSeeding.seeded_items
-	if not OverlayIO.load_files(overlay, OverlayIO.stack(path), map):
+	if not OverlayEdits.read_layer(overlay, path, map):
 		return {"error": "The studio's overlay could not be read: " + overlay.error}
 	return {"catalogue": map, "overlay": overlay, "map_path": "", "overlay_path": path, "stale": {},
 		"landmarks": LandmarkRegistry.read()}

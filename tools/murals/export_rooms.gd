@@ -27,7 +27,7 @@ func run() -> void:
 	var catalogue := MapCatalogue.new()
 	catalogue.load_map(map_path)
 	var overlay := MapOverlay.new()
-	OverlayIO.load_files(overlay, MapOverlay.DEFAULTS, catalogue)
+	OverlayMerge.load_files(overlay, MapOverlay.DEFAULTS, catalogue)
 	var file := FileAccess.open(out_path, FileAccess.WRITE)
 	var count: int = 0
 	for id: String in catalogue.rooms:

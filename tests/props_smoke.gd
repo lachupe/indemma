@@ -378,7 +378,7 @@ func run() -> void:
 	keyed_out.store_string(keyed_text)
 	keyed_out.close()
 	var keyed := MapOverlay.new()
-	check(OverlayIO.load_file(keyed, keyed_file, map), keyed.error)
+	check(OverlayMerge.load_file(keyed, keyed_file, map), keyed.error)
 	check(str(keyed.room_props(map, "3")) == str(["well"]), "A mume: key resolves to the room with that server id")
 	check(str(keyed.data["rooms"].get("3", {}).get("server_id", "")) == "1003", "and records the server id it came from")
 	check(str(keyed.room_props(map, "2")) == str(["bench"]), "A map-file id still works as a key")
@@ -395,7 +395,7 @@ func run() -> void:
 	check(rooms_written.has("mume:1003") and rooms_written.has("mume:1007") and not rooms_written.has("3"), "A room read under mume: is written under mume:")
 	check(rooms_written.has("2") and rooms_written.has("5") and rooms_written.has("mume:424242"), "A bare id without a server id stays bare, and an unknown room is passed through")
 	var again := MapOverlay.new()
-	check(OverlayIO.load_file(again, keyed_file, map) and str(again.room_props(map, "1")) == str(["table"]), "and it all reads back")
+	check(OverlayMerge.load_file(again, keyed_file, map) and str(again.room_props(map, "1")) == str(["table"]), "and it all reads back")
 	DirAccess.remove_absolute(keyed_file)
 
 	check_package_one()
@@ -2378,7 +2378,7 @@ func check_real_map(map_path: String) -> void:
 
 	# The readings that ship with the project: rooms a reader judged, keyed by the game's ids.
 	var readings := MapOverlay.new()
-	check(OverlayIO.load_files(readings, MapOverlay.DEFAULTS, catalogue), "The default layers load: " + readings.error)
+	check(OverlayMerge.load_files(readings, MapOverlay.DEFAULTS, catalogue), "The default layers load: " + readings.error)
 	var spans: int = 0
 	var crossings: int = 0
 	var sided_arches: int = 0

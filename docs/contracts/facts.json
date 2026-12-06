@@ -4824,9 +4824,9 @@
   },
   {
    "id": "overlay.merged",
-   "sees": "every look, place and reading the overlay layers state for a room, as the game has them: the shipped layers merged field by field, their room keys translated to the map's ids, once, by the bake's layout step",
+   "sees": "every look, place and reading the overlay layers state for a room, as the game has them: the shipped layers merged field by field, their room keys translated to the map's ids, once, by the bake's layout step; the game merges no layers: its overlay editor saves the edits into its own layer (OverlayEdits.save) and the map shows that layer after the next bake",
    "stage": "1-2 hand and found layer",
-   "owner": "src/shared/map/overlay_io.gd:merge_layer",
+   "owner": "bake/layout/overlay_merge.gd:merge_layer",
    "record": "data/world/overlay.var (OverlayBake.write in the found tool's layout write, beside layout.json; read by OverlayCompiled.fill, the game's one overlay load; every key the merge cannot place is printed by the bake)",
    "readers": [
     "src/shared/map/overlay_compiled.gd",
@@ -4838,8 +4838,17 @@
     {
      "pattern": "^[^#]*\\bMapOverlay\\.layer\\(",
      "allow": [
-      "src/shared/map/overlay_io.gd"
+      "bake/layout/overlay_merge.gd"
      ],
+     "known": [],
+     "removed_by": "PERF.51"
+    },
+    {
+     "pattern": "^[^#]*\\bOverlayMerge\\.",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [],
      "known": [],
      "removed_by": "PERF.51"
     }

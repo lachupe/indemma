@@ -73,7 +73,7 @@ func run() -> void:
 	var catalogue := MapCatalogue.new()
 	catalogue.load_map(map_path)
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, MapOverlay.DEFAULTS, catalogue), "The default layers load: " + overlay.error)
+	check(OverlayMerge.load_files(overlay, MapOverlay.DEFAULTS, catalogue), "The default layers load: " + overlay.error)
 	var by_look: Dictionary = {}
 	var keys: Dictionary = {}
 	for id: String in catalogue.rooms:

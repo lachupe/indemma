@@ -60,7 +60,7 @@ func fresh() -> Dictionary:
 	var edited: String = scratch_file({"schema": 3, "world": "mume", "rooms": {}, "spaces": {}})
 	var overlay := MapOverlay.new()
 	var files: Array[String] = [edited]
-	check(OverlayIO.load_files(overlay, files, map), overlay.error)
+	check(OverlayMerge.load_files(overlay, files, map), overlay.error)
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, OverlayPositions.room_positions(overlay))
 	var ops := GeometryOps.new(map, overlay, map.layout, Callable())
 	var sel := EditSelection.new()

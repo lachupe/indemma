@@ -73,7 +73,7 @@ func run() -> void:
 		await take(view, "before")
 	var candidate := MapOverlay.new()
 	candidate.seeding = RoomSeeding.seeded_items
-	if not OverlayIO.load_files(candidate, HeadlessWorld.stack([]), app.catalogue, true):
+	if not OverlayMerge.load_files(candidate, HeadlessWorld.stack([]), app.catalogue, true):
 		push_error(candidate.error)
 		quit(1)
 		return

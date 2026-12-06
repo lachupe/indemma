@@ -179,7 +179,7 @@ func miniature_edges() -> void:
 	var map := MapCatalogue.new()
 	check(map.load_map(xml_path), map.error)
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, OverlayIO.stack(overlay_path), map), "The nook's overlay loads: " + overlay.error)
+	check(OverlayMerge.load_files(overlay, OverlayMerge.stack(overlay_path), map), "The nook's overlay loads: " + overlay.error)
 	var layout: MapLayout = map.layout
 	LayoutSpaces.apply_spaces(layout, overlay.spaces())
 	check(layout.realised("10") and is_equal_approx(layout.scale_of("10"), 0.5), "The nook's rooms are drawn at half scale in the world")

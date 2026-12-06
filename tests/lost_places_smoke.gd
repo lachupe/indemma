@@ -44,7 +44,7 @@ func fresh(rooms: Dictionary) -> Dictionary:
 	AtomicFile.write_text(path, JSON.stringify({"schema": 3, "world": "mume", "rooms": rooms, "spaces": {}}))
 	var overlay := MapOverlay.new()
 	var files: Array[String] = [path]
-	check(OverlayIO.load_files(overlay, files, map), overlay.error)
+	check(OverlayMerge.load_files(overlay, files, map), overlay.error)
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, OverlayPositions.room_positions(overlay))
 	var ops := GeometryOps.new(map, overlay, map.layout, Callable())
 	var sel := EditSelection.new()

@@ -64,7 +64,7 @@ func make_space(rooms: Dictionary = ROOMS) -> Dictionary:
 	scratch.append(user_file)
 	AtomicFile.write_text(user_file, JSON.stringify({"schema": 3, "world": "mume", "rooms": {}, "spaces": {}}))
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, [user_file], map), overlay.error)
+	check(OverlayMerge.load_files(overlay, [user_file], map), overlay.error)
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, OverlayPositions.room_positions(overlay))
 	var ops := GeometryOps.new(map, overlay, map.layout, Callable())
 	var sel := EditSelection.new()

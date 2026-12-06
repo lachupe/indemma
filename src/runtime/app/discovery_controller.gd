@@ -323,13 +323,7 @@ func refresh_discovery(full: bool = false, visited: Array[String] = [], learned:
 
 func refresh_discovery_now(full: bool = false, visited: Array[String] = [], learned: Array[String] = []) -> void:
 	_discovery_refresh_queued = false
-	# The overlay reload's thread reads this catalogue's Discovery policy while it works the vertical ways out
-	# (take_overlay_laid_out(), package 1.12c); configured here meanwhile, the two threads would write its tables at
-	# once. The reload is taken up first, waited for if need be: a rare stall, and its ways still hold, since the
-	# mode is still as it was when they were worked out.
 	if full:
-		document.settle()
-		# The minimap's rooms and whether it stands follow the mode and the profile's options, map or none.
 		apply_options()
 	if ports.map.catalogue() == null or ports.session.knowledge() == null:
 		return

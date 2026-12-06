@@ -32,7 +32,7 @@ func run() -> void:
 	var catalogue := MapCatalogue.new()
 	check(catalogue.load_map(map_path), "the map reads")
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, MapSource.layers(), catalogue, false), "the shipped layers read: " + overlay.error)
+	check(OverlayMerge.load_files(overlay, MapSource.layers(), catalogue, false), "the shipped layers read: " + overlay.error)
 	check(not overlay.found.is_empty(), "found.json is read with them, kept apart")
 	var state: Dictionary = FoundLayer.check(overlay.found, RulesHash.stamp(catalogue.rule_settings))
 	check(state["state"] == "fresh", "found.json is fresh for the code's rules: %s %s (if the rules' output changed with RULES_VERSION as stored: raise it)" % [state["state"], state["why"]])

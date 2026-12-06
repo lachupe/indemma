@@ -226,7 +226,7 @@ func format_checks() -> void:
 	overlay_file["rooms"] = {"mume:101": {"sky": "open"}}
 	check(AtomicFile.write_text(plain, OverlayIO.layout(overlay_file)) == OK, "the plain overlay writes")
 	var overlay := MapOverlay.new()
-	var loaded: bool = OverlayIO.load_files(overlay, [path, plain] as Array[String], map)
+	var loaded: bool = OverlayMerge.load_files(overlay, [path, plain] as Array[String], map)
 	check(loaded, "the found file loads with an overlay: %s" % overlay.error)
 	check((overlay.data["spaces"] as Dictionary).is_empty() and not overlay.data["rooms"].has("3") and overlay.data["rooms"].has("1"),
 		"nothing of the found file is in data: %s" % [overlay.data["rooms"].keys()])
@@ -242,7 +242,7 @@ func format_checks() -> void:
 		"rooms and facts are bound: %s" % [found["facts"]])
 	check(found["retired"] == ["cave:mume:5"], "retired stays as written")
 	check(overlay.snapshot().found == overlay.found, "a snapshot carries the found layer")
-	var reloaded: bool = OverlayIO.load_files(overlay, [plain] as Array[String], map)
+	var reloaded: bool = OverlayMerge.load_files(overlay, [plain] as Array[String], map)
 	check(reloaded and overlay.found.is_empty(), "a load without the found file has none")
 
 	# The layout's shape.

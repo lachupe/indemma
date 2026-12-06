@@ -533,9 +533,7 @@ class EditorContext extends RefCounted:
 	var host_set_notice: Callable
 	var host_disk_changed: Callable
 	var host_save_overlay: Callable
-	var host_adopt_overlay: Callable
 	var host_room_changed: Callable
-	var host_busy: Callable
 	var host_reload_from_disk: Callable
 	var host_keep_unsaved: Callable
 	var host_popup_save_picker: Callable
@@ -607,14 +605,8 @@ class EditorContext extends RefCounted:
 	func save_overlay(path: String) -> bool:
 		return bool(host_save_overlay.call(path))
 
-	func adopt_overlay(candidate: MapOverlay, then: Callable = Callable()) -> void:
-		host_adopt_overlay.call(candidate, then)
-
 	func room_changed(id: String) -> void:
 		host_room_changed.call(id)
-
-	func busy() -> bool:
-		return bool(host_busy.call())
 
 	func reload_overlay_from_disk() -> void:
 		host_reload_from_disk.call()

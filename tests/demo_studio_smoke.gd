@@ -69,7 +69,7 @@ func run() -> void:
 	check(MapOverlay.names_in(hand).has("bed"), "the editor put a bed in the hall: %s" % [hand])
 	app.editor.save()
 	var saved := MapOverlay.new()
-	check(OverlayIO.load_files(saved, [TEST_OVERLAY], app.catalogue), "the studio's overlay reads back")
+	check(OverlayMerge.load_files(saved, [TEST_OVERLAY], app.catalogue), "the studio's overlay reads back")
 	check(MapOverlay.names_in(saved.room_entry(DemoStage.room_of("indoor")).get("hand", [])).has("bed"), "with the bed in it")
 	# The Overlay menu's "Default overlay" is turned back to the studio's file.
 	app.overlay_path = OverlaySchema.GAME_OVERLAY

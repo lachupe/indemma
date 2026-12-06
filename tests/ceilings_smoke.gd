@@ -262,7 +262,7 @@ func run() -> void:
 		check(world.load_map(map_path), world.error)
 		var visuals := MapOverlay.new()
 		visuals.seeding = RoomSeeding.seeded_items
-		check(OverlayIO.load_files(visuals, MapOverlay.DEFAULTS, world), visuals.error)
+		check(OverlayMerge.load_files(visuals, MapOverlay.DEFAULTS, world), visuals.error)
 		var counts: Dictionary = {}
 		var silent: Dictionary = {}
 		var strays: Array = []
@@ -338,9 +338,9 @@ func run() -> void:
 				invalid.append("%s: %s" % [key, error])
 		check(raw_rooms.size() > 400 and invalid.is_empty(), "Every room of the readings' ceilings is valid (%d rooms): %s" % [raw_rooms.size(), invalid])
 		var read := MapOverlay.new()
-		check(OverlayIO.load_files(read, [OverlaySchema.READINGS_CEILINGS_LAYER], world), read.error)
+		check(OverlayMerge.load_files(read, [OverlaySchema.READINGS_CEILINGS_LAYER], world), read.error)
 		var by_hand := MapOverlay.new()
-		check(OverlayIO.load_files(by_hand, [MapOverlay.READINGS], world), by_hand.error)
+		check(OverlayMerge.load_files(by_hand, [MapOverlay.READINGS], world), by_hand.error)
 		var given: int = 0
 		var hand_wins: int = 0
 		var capped: Array[String] = []

@@ -75,9 +75,9 @@ static func load(map_path: String, overlay_paths: Array[String], opts: Options =
 	GroundChoice.take(result.layout)
 	result.layout.plan_ledges = opts.plan_ledges
 	_end(result, "map", "parse_ms", at, {"done": catalogue.rooms.size()})
-	var layers: Array[String] = overlay_paths if not overlay_paths.is_empty() else OverlayIO.stack(opts.edited_path)
+	var layers: Array[String] = overlay_paths if not overlay_paths.is_empty() else OverlayMerge.stack(opts.edited_path)
 	at = _begin("overlay")
-	if not OverlayIO.load_files(overlay, layers, catalogue, not opts.edited_path.is_empty()):
+	if not OverlayMerge.load_files(overlay, layers, catalogue, not opts.edited_path.is_empty()):
 		return _failed(result, "overlay", overlay.error)
 	_end(result, "overlay", "overlay_ms", at, {"done": overlay.sources.size(), "warnings": overlay.warnings.size()})
 	catalogue.open_skies = RoomLook.open_skies(overlay)

@@ -244,7 +244,7 @@ func checks() -> void:
 		check(OverlaySchema.valid_value("relief_scale", good), "relief_scale %.2f is accepted" % good)
 	for bad: Variant in [0.5, 1.2, "0.8", NAN]:
 		check(not OverlaySchema.valid_value("relief_scale", bad), "relief_scale %s is refused" % str(bad))
-	var paths: Array[String] = OverlayIO.stack(overlay_path)
+	var paths: Array[String] = OverlayMerge.stack(overlay_path)
 	if true:
 		var layer: Dictionary = OverlaySchema.empty()
 		layer["rooms"] = fixture_rooms()
@@ -252,7 +252,7 @@ func checks() -> void:
 		scratch.append(layer_path)
 		check(AtomicFile.write_text(layer_path, OverlayIO.layout(layer)) == OK, "The fixture's layer is written")
 		paths.insert(paths.size() - 1, layer_path)
-	check(OverlayIO.load_files(candidate, paths, app.catalogue), "The overlay reads: %s" % candidate.error)
+	check(OverlayMerge.load_files(candidate, paths, app.catalogue), "The overlay reads: %s" % candidate.error)
 	check(is_equal_approx(ReliefScale.asked(candidate.data["rooms"].get("112")), SCALE), "The fixture's 112 asks for 0.8")
 	app.document.adopt_overlay(candidate, Callable(), true)
 	await settle_scene()

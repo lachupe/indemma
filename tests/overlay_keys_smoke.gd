@@ -244,7 +244,7 @@ func fingerprint_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 	var own_file: String = "user://overlay-keys-own-%d.json" % OS.get_process_id()
 	write(own_file, JSON.stringify({"schema": 2, "world": "mume", "rooms": {"mm:3": {"elevation": 1.5, "note": "the made-up map's own"}}}))
 	var stacked := MapOverlay.new()
-	var loaded: bool = OverlayIO.load_files(stacked, [MapOverlay.SPACES, own_file], first)
+	var loaded: bool = OverlayMerge.load_files(stacked, [MapOverlay.SPACES, own_file], first)
 	var landed: Array = (stacked.data.get("rooms", {}) as Dictionary).keys().filter(func(key: Variant) -> bool: return first.rooms.has(str(key)))
 	check(loaded and landed == ["3"] and float((stacked.data["rooms"]["3"] as Dictionary).get("elevation", 0.0)) == 1.5,
 		"No shipped line lands on a made-up map's room; its own file's mm: line does: %s %s" % [landed, stacked.error])
@@ -278,7 +278,7 @@ func overlay_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 	var saved_file: String = "user://overlay-keys-saved-%d.json" % OS.get_process_id()
 	write(old_file, old_overlay(first))
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, [old_file], first), overlay.error)
+	check(OverlayMerge.load_files(overlay, [old_file], first), overlay.error)
 	check(overlay.room_entry("2").get("elevation") == 1.0 and overlay.room_entry("3").get("note") == "by the old key"
 		and SpaceSchema.place_frame(overlay.room_entry("6")) == "house:4",
 		"Old keys are read: map ids: %s" % [overlay.data["rooms"].keys()])
@@ -310,7 +310,7 @@ func overlay_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 	edited.rooms["2"]["fields"]["description"] = ["An old oak stands here, its bark scored.\n"]
 	edited.forget_fingerprints()
 	var again := MapOverlay.new()
-	check(OverlayIO.load_files(again, [saved_file], edited), again.error)
+	check(OverlayMerge.load_files(again, [saved_file], edited), again.error)
 	check(again.warnings.is_empty() and again.room_entry("2").get("elevation") == 1.0 and again.room_entry("3").get("note") == "by the old key"
 		and SpaceSchema.place_frame(again.room_entry("6")) == "house:4",
 		"A file written against the map reads against it edited, a room moved and one's words changed: %s %s" % [again.data["rooms"].keys(), again.warnings])
@@ -331,7 +331,7 @@ func overlay_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 	LayoutSpaces.apply_spaces(edited.layout, {})
 	# The old file against an export numbered afresh: its map ids name nothing there, and are kept and said.
 	var stale := MapOverlay.new()
-	check(OverlayIO.load_files(stale, [old_file], second), stale.error)
+	check(OverlayMerge.load_files(stale, [old_file], second), stale.error)
 	check(stale.data["rooms"].has("2") and stale.room_entry("103").is_empty() and stale.warnings.size() == 3,
 		"Old map ids against another export are kept and reported, not applied to whatever has those ids: %s" % [stale.warnings])
 	# A file with a room under both keys: the map id's line is the later word, and wins field by field.
@@ -339,7 +339,7 @@ func overlay_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 	write(both_file, JSON.stringify({"schema": 2, "world": "mume", "rooms": {oak: {"elevation": 1.0, "note": "kept"}, "2": {"elevation": 2.0}},
 		"spaces": {"house:" + garden: {"display": "portal", "name": "Kept"}, "house:4": {"display": "miniature"}}}))
 	var both := MapOverlay.new()
-	check(OverlayIO.load_files(both, [both_file], first), both.error)
+	check(OverlayMerge.load_files(both, [both_file], first), both.error)
 	check(both.room_entry("2").get("elevation") == 2.0 and both.room_entry("2").get("note") == "kept"
 		and both.space_entry("house:4").get("display") == "miniature" and both.space_entry("house:4").get("name") == "Kept",
 		"A room or a space named both ways in one file is merged, the map id's line winning: %s %s" % [both.room_entry("2"), both.space_entry("house:4")])
@@ -401,7 +401,7 @@ func knowledge_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 	var gained_file: String = "user://overlay-keys-gained-%d.json" % OS.get_process_id()
 	write(gained_file, JSON.stringify({"schema": 2, "world": "mume", "rooms": {fp_key: {"elevation": 1.5, "note": "before the id"}}}))
 	var gained := MapOverlay.new()
-	check(OverlayIO.load_files(gained, [gained_file], with_id), gained.error)
+	check(OverlayMerge.load_files(gained, [gained_file], with_id), gained.error)
 	var gained_rooms: Dictionary = OverlayIO.portable(gained).get("rooms", {})
 	check(gained.warnings.is_empty() and gained.room_entry("4").get("elevation") == 1.5 and gained_rooms.has("mume:9004")
 		and not gained_rooms.has(fp_key), "and its line applies and is saved under the MUME id: %s %s" % [gained.warnings, gained_rooms.keys()])
@@ -496,12 +496,12 @@ func auto_checks(first: MapCatalogue) -> void:
 		and not OverlaySchema.space_error({"state": "auto"}).is_empty() and not OverlaySchema.space_error({"footprint": "auto"}).is_empty(),
 		"The schema takes \"auto\" for a space's display, icon and scale, and nowhere else")
 	var shipped := MapOverlay.new()
-	check(OverlayIO.load_files(shipped, [shipped_file], first, false), shipped.error)
+	check(OverlayMerge.load_files(shipped, [shipped_file], first, false), shipped.error)
 	LayoutSpaces.apply_spaces(layout, shipped.spaces(), rules, {})
 	check(layout.space(&"house:4")["display"] == "portal" and layout.space(&"house:4")["display_by"] == "hand",
 		"The shipped layer's display holds on its own: %s" % [layout.space(&"house:4").get("display")])
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, [shipped_file, user_file], first), overlay.error)
+	check(OverlayMerge.load_files(overlay, [shipped_file, user_file], first), overlay.error)
 	var laid_out := func(which: MapOverlay) -> Dictionary:
 		LayoutSpaces.apply_spaces(layout, which.spaces(), rules, OverlayPositions.room_positions(which))
 		return layout.space(&"house:4").duplicate()
@@ -519,12 +519,12 @@ func auto_checks(first: MapCatalogue) -> void:
 	check(OverlayIO.same(written["spaces"].get(key, {}), {"display": "auto", "icon": "auto", "scale": "auto"}),
 		"and writes the three \"auto\" over the shipped values: %s" % [written["spaces"]])
 	var again := MapOverlay.new()
-	check(OverlayIO.load_files(again, [shipped_file, user_file], first), again.error)
+	check(OverlayMerge.load_files(again, [shipped_file, user_file], first), again.error)
 	laid = laid_out.call(again)
 	check(again.space_entry("house:4").get("display") == "auto" and alike.call(laid), "and so does it read back: %s" % [laid.get("display")])
 	# Over a layer that says nothing of the field, "auto" says nothing and is not written.
 	var bare := MapOverlay.new()
-	check(OverlayIO.load_files(bare, [user_file], first), bare.error)
+	check(OverlayMerge.load_files(bare, [user_file], first), bare.error)
 	check((OverlayIO.portable(bare)["spaces"] as Dictionary).is_empty(), "\"auto\" over nothing is not written: %s" % [OverlayIO.portable(bare)["spaces"]])
 	LayoutSpaces.apply_spaces(layout, {})
 
@@ -541,12 +541,12 @@ func rekey_checks(first: MapCatalogue) -> void:
 	var old_file: String = "user://overlay-keys-tool-%d.json" % OS.get_process_id()
 	write(old_file, old_overlay(first))
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, [old_file], first), overlay.error)
+	check(OverlayMerge.load_files(overlay, [old_file], first), overlay.error)
 	var tool_file: String = "user://overlay-keys-tool-out-%d.json" % OS.get_process_id()
 	write(tool_file, outcome["text"])
 	scratch.append(tool_file)
 	var tool_read := MapOverlay.new()
-	check(OverlayIO.load_files(tool_read, [tool_file], first), tool_read.error)
+	check(OverlayMerge.load_files(tool_read, [tool_file], first), tool_read.error)
 	check(OverlayIO.same(OverlayIO.portable(tool_read), OverlayIO.portable(overlay)),
 		"and writes what the game reads alike: %s\n%s" % [outcome["text"], OverlayIO.layout(OverlayIO.portable(overlay))])
 	# A file with nothing left to rekey comes back byte for byte, and is not written.
@@ -561,7 +561,7 @@ func rekey_checks(first: MapCatalogue) -> void:
 	write(old_file, old_overlay(first))
 	result = GeoTool.rekey_file(old_file, first)
 	var reread := MapOverlay.new()
-	check(bool(result["written"]) and FileAccess.get_file_as_string(old_file) == outcome["text"] and OverlayIO.load_files(reread, [old_file], first)
+	check(bool(result["written"]) and FileAccess.get_file_as_string(old_file) == outcome["text"] and OverlayMerge.load_files(reread, [old_file], first)
 		and SpaceSchema.place_frame(reread.room_entry("6")) == "house:4", "A file rekeyed is written and reads back the same: %s" % reread.error)
 	# A key the map cannot rewrite is kept and said.
 	var foreign: Dictionary = GeoTool.rekey_text(JSON.stringify({"schema": 2, "world": "mume", "rooms": {"4711": {"note": "elsewhere"}, "fp:abcdefabcdef": {"note": "elsewhere"}}}), first)
@@ -656,7 +656,7 @@ func real_map_checks(map_path: String) -> void:
 		keys[key] = id
 	# The hand's positions over the shipped layers and the fixture.
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, MapSource.layers(HAND), map), overlay.error)
+	check(OverlayMerge.load_files(overlay, MapSource.layers(HAND), map), overlay.error)
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), SpaceRulesLoad.derive(map, overlay), OverlayPositions.room_positions(overlay))
 	var dead: Array[Dictionary] = OverlayPositions.dead_positions(overlay, map.layout)
 	var positions: int = 0

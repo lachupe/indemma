@@ -47,7 +47,7 @@ func run() -> void:
 	catalogue = MapCatalogue.new()
 	check(catalogue.load_map(path), "The map loads")
 	overlay = MapOverlay.new()
-	check(OverlayIO.load_files(overlay, MapSource.layers(), catalogue, false), "The shipped layers load: " + overlay.error)
+	check(OverlayMerge.load_files(overlay, MapSource.layers(), catalogue, false), "The shipped layers load: " + overlay.error)
 	check_same_twice()
 	check_bank()
 	check_hedge()

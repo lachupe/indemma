@@ -52,7 +52,7 @@ func schema_checks() -> void:
 	var refused: Dictionary = SpaceFixture.file({"tower:test": {"model": "res://nowhere/Tower.glb"}})
 	AtomicFile.write_text(file, JSON.stringify(refused))
 	var overlay := MapOverlay.new()
-	check(not OverlayIO.load_files(overlay, [file], MapCatalogue.new()) and overlay.error.contains("'model'"),
+	check(not OverlayMerge.load_files(overlay, [file], MapCatalogue.new()) and overlay.error.contains("'model'"),
 		"a layer with a model that is no .glb is refused: %s" % overlay.error)
 
 ## A street room with a tower of two storeys north of it, and a house of one room east of the tower: the tower
@@ -76,7 +76,7 @@ func layout_checks() -> void:
 		"house:test": {"rooms": ["50"], "front": "2 north", "display": "instance", "icon": "house", "origin": "hand",
 			"portals": {"2 north": {"at": [1, 1], "size": [1, 1]}}}})))
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, [file], map), "the layer with the model loads: %s" % overlay.error)
+	check(OverlayMerge.load_files(overlay, [file], map), "the layer with the model loads: %s" % overlay.error)
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), OverlayPositions.room_positions(overlay))
 	var tower: Dictionary = map.layout.space(&"tower:test")
 	var house: Dictionary = map.layout.space(&"house:test")

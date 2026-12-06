@@ -83,7 +83,7 @@ static func merge_relief(tree: SceneTree, explorer: Node3D, path: String) -> voi
 		return
 	var candidate := MapOverlay.new()
 	candidate.seeding = RoomSeeding.seeded_items
-	if not OverlayIO.load_files(candidate, HeadlessWorld.stack([]), explorer.catalogue, true):
+	if not OverlayMerge.load_files(candidate, HeadlessWorld.stack([]), explorer.catalogue, true):
 		push_error(candidate.error)
 		return
 	var rooms: Dictionary = candidate.data.get("rooms", {})

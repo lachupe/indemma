@@ -64,7 +64,7 @@ func source() -> void:
 	var shipped: Array[String] = []
 	shipped.assign(MapOverlay.DEFAULTS)
 	check(MapSource.OVERLAY == "", "The tests' overlay is none: the shipped layers alone (%s)" % MapSource.OVERLAY)
-	check(OverlayIO.stack(MapSource.OVERLAY) == shipped, "which the game's own stack lays as the shipped layers")
+	check(OverlayMerge.stack(MapSource.OVERLAY) == shipped, "which the game's own stack lays as the shipped layers")
 	check(MapSource.stack([MapSource.OVERLAY]) == shipped, "and so does the tools' stack, which leaves an empty path out")
 	check(MapSource.layers() == shipped, "layers() is the shipped layers")
 	var fixture: String = MapSource.fixture("hobbiton_hand")
@@ -90,7 +90,7 @@ func guard() -> void:
 	check(_live_overlay_held().is_empty(), "An overlay read from nothing is not the live one")
 	holder.overlay.sources = MapSource.layers(MapSource.fixture("hobbiton_hand"))
 	check(_live_overlay_held().is_empty(), "nor the shipped layers under a fixture")
-	holder.overlay.sources = OverlayIO.stack(live)
+	holder.overlay.sources = OverlayMerge.stack(live)
 	check(not _live_overlay_held().is_empty(), "An explorer whose overlay was read from the live file is found: " + _live_overlay_held())
 	holder.overlay.sources = [ProjectSettings.globalize_path(live)]
 	check(not _live_overlay_held().is_empty(), "by its absolute path too")

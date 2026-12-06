@@ -445,7 +445,7 @@ func made_up_spaces() -> void:
 	var overlay := MapOverlay.new()
 	# The made-up map's own file alone: the shipped layers key the world's rooms (`mm:3` is a room of the Blue Mountains), not
 	# these made-up ones (FIX.915; the shipped layers binding on a made-up map is FIX.941).
-	check(OverlayIO.load_files(overlay, [overlay_path], map), "The made-up overlay loads: " + overlay.error)
+	check(OverlayMerge.load_files(overlay, [overlay_path], map), "The made-up overlay loads: " + overlay.error)
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	check(map.layout.space_of("30") != MapLayout.WORLD and map.layout.realised("30"), "The house is a space of its own, drawn in the world")
 	all_agree(map.layout, map.rooms.keys(), "made-up, spaces")
@@ -482,7 +482,7 @@ func made_up_sizes() -> void:
 	scratch.append(overlay_path)
 	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(file)) == OK, "The sized overlay is written")
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, [overlay_path], map), "The sized overlay loads (its own file alone, as above): " + overlay.error)
+	check(OverlayMerge.load_files(overlay, [overlay_path], map), "The sized overlay loads (its own file alone, as above): " + overlay.error)
 	var layout: MapLayout = map.layout
 	LayoutSpaces.apply_spaces(layout, overlay.spaces(), null, positions)
 	check(layout.size_of("11") == Vector2i(1, 3) and layout.size_of("8") == Vector2i(2, 1), "Rooms 11 and 8 are sized")
@@ -612,7 +612,7 @@ func converted() -> void:
 		"3": {"size": {"cells": [3, 1]}},
 		"4": {"position": {"at": [12, 12, 0], "was": [9, 9, 0]}}}, "spaces": {}}))
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, [path], map), "The schema-2 file loads: " + overlay.error)
+	check(OverlayMerge.load_files(overlay, [path], map), "The schema-2 file loads: " + overlay.error)
 	var entry: Dictionary = overlay.room_entry("1")
 	check(OverlayIO.same(entry["position"]["at"], [10.5, 1, 0]) and OverlayIO.same(overlay.room_entry("4")["position"]["at"], [12, 12, 0])
 		and str(overlay.room_entry("3")["size"].get("grow", "")) == "ne",
@@ -633,7 +633,7 @@ func converted() -> void:
 	check(written is Dictionary and int(written["schema"]) == OverlaySchema.SCHEMA and centres.size() == 1 and OverlayIO.same(centres[0], [10.5, 1, 0]),
 		"as the current schema, the centre written: %s" % [written])
 	var reread := MapOverlay.new()
-	check(OverlayIO.load_files(reread, [again], map), "The schema-3 file loads: " + reread.error)
+	check(OverlayMerge.load_files(reread, [again], map), "The schema-3 file loads: " + reread.error)
 	var second := MapCatalogue.new()
 	for id: String in ["1", "2", "3", "4"]:
 		second.index_room(map.rooms[id].duplicate(true))

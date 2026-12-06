@@ -72,7 +72,7 @@ func real_map(map_path: String) -> void:
 	check_rules_real(app.layout, SpaceRulesLoad.derive(app.catalogue, app.overlay), app.catalogue, app.overlay)
 	lap("the rules over the map")
 	var shipped := MapOverlay.new()
-	check(OverlayIO.load_files(shipped, OverlayIO.stack(""), app.catalogue, false), "The shipped layers load: " + shipped.error)
+	check(OverlayMerge.load_files(shipped, OverlayMerge.stack(""), app.catalogue, false), "The shipped layers load: " + shipped.error)
 	check_hand_places(shipped_layout(app.catalogue, shipped, app.layout), app.catalogue, shipped.spaces())
 	lap("the places a hand made")
 	for place: String in ["117063", "1191", "117078", "117651"]:
@@ -185,7 +185,7 @@ func check_tool_on_made_up_map() -> void:
 	var map := MapCatalogue.new()
 	check(map.load_map(xml_path), map.error)
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, OverlayIO.stack(overlay_path), map), "The made-up overlay loads: " + overlay.error)
+	check(OverlayMerge.load_files(overlay, OverlayMerge.stack(overlay_path), map), "The made-up overlay loads: " + overlay.error)
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	check_tool(map, overlay_path)
 
@@ -197,10 +197,10 @@ func check_tool(map: MapCatalogue, overlay_path: String) -> void:
 	var journal: String = "user://local-spaces-journal-%d" % OS.get_process_id()
 	var tool := GeoTool.new()
 	tool.journal.dir = journal
-	var layers: Array[String] = OverlayIO.stack(overlay_path)
+	var layers: Array[String] = OverlayMerge.stack(overlay_path)
 	tool.layers = layers
 	var held := MapOverlay.new()
-	check(OverlayIO.load_files(held, layers, map), held.error)
+	check(OverlayMerge.load_files(held, layers, map), held.error)
 	check(OverlayIO.save_file(held, overlay_path) == OK, "The made-up overlay is saved as the game saves it")
 	var before: String = FileAccess.get_file_as_string(overlay_path)
 	tool.use_world(map, held, overlay_path)
@@ -209,7 +209,7 @@ func check_tool(map: MapCatalogue, overlay_path: String) -> void:
 	var after: String = FileAccess.get_file_as_string(overlay_path)
 	check(differing_lines(before, after) == 1, "Setting a display writes one line: %d" % differing_lines(before, after))
 	var reread := MapOverlay.new()
-	check(OverlayIO.load_files(reread, OverlayIO.stack(overlay_path), map), reread.error)
+	check(OverlayMerge.load_files(reread, OverlayMerge.stack(overlay_path), map), reread.error)
 	LayoutSpaces.apply_spaces(map.layout, reread.spaces())
 	check(map.layout.space(&"cottage:test")["display"] == "portal" and map.layout.space(&"cottage:test")["display_by"] == "hand",
 		"and the cottage is a portal by hand")
@@ -218,7 +218,7 @@ func check_tool(map: MapCatalogue, overlay_path: String) -> void:
 	said = geo(tool, "space house:test\nssize 2 1")
 	after = FileAccess.get_file_as_string(overlay_path)
 	check(bool(said.get("ok", false)) and differing_lines(before, after) == 1 and '"size": [2.0, 1.0]' in after, "Sizing a footprint writes one line: %s" % [said])
-	OverlayIO.load_files(reread, OverlayIO.stack(overlay_path), map)
+	OverlayMerge.load_files(reread, OverlayMerge.stack(overlay_path), map)
 	LayoutSpaces.apply_spaces(map.layout, reread.spaces())
 	check((LayoutPlacement.fit_in_units(map.layout.space(&"house:test"))["size"] as Vector2).is_equal_approx(Vector2(32.0, 16.0))
 		and map.layout.space(&"house:test")["footprint_by"] == "hand", "and the house stands as large as it was sized")
@@ -226,7 +226,7 @@ func check_tool(map: MapCatalogue, overlay_path: String) -> void:
 	said = tool.run(PackedStringArray(["undo"]), PackedStringArray())
 	check(FileAccess.get_file_as_string(overlay_path) == before, "and geo undo takes the line out again: %s" % [said])
 	said = geo(tool, "space closet:test\nsreject")
-	OverlayIO.load_files(reread, OverlayIO.stack(overlay_path), map)
+	OverlayMerge.load_files(reread, OverlayMerge.stack(overlay_path), map)
 	LayoutSpaces.apply_spaces(map.layout, reread.spaces())
 	check(bool(said.get("ok", false)) and map.layout.space(&"closet:test").is_empty() and map.layout.frame_of("56") == &"tower:test",
 		"A rejected space is gone and its room back in the tower: %s" % [said])

@@ -173,7 +173,7 @@ func run() -> void:
 	AtomicFile.write_text(user_file, JSON.stringify({"schema": 2, "world": "mume", "rooms": {}}))
 	scratch.append(user_file)
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, [MapOverlay.REGIONS, user_file], map), overlay.error)
+	check(OverlayMerge.load_files(overlay, [MapOverlay.REGIONS, user_file], map), overlay.error)
 	var rules: SpaceRules = SpaceRulesLoad.derive(map, overlay, false)
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), rules, OverlayPositions.room_positions(overlay))
 	check(map.layout.cell_of("10") == Vector3i(3, 0, 0), "The backyard stands across the east end's side: %s" % map.layout.cell_of("10"))

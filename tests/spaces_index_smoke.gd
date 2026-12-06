@@ -76,7 +76,7 @@ func lay_out(path: String) -> Dictionary:
 		return {"error": map_data.error}
 	var visuals := MapOverlay.new()
 	visuals.seeding = RoomSeeding.seeded_items
-	if not OverlayIO.load_files(visuals, MapSource.layers(), map_data, not MapSource.OVERLAY.is_empty()):
+	if not OverlayMerge.load_files(visuals, MapSource.layers(), map_data, not MapSource.OVERLAY.is_empty()):
 		return {"error": visuals.error}
 	var surface := WorldSurfaceScript.new()
 	surface.load_file()

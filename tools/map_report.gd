@@ -115,7 +115,7 @@ static func prepare_again(loaded: Dictionary, layers: Array[String]) -> Dictiona
 	var base: MapCatalogue = loaded["catalogue"]
 	var catalogue: MapCatalogue = base.sibling()
 	var overlay := MapOverlay.new()
-	if not OverlayIO.load_files(overlay, layers, catalogue, false):
+	if not OverlayMerge.load_files(overlay, layers, catalogue, false):
 		return {"error": overlay.error}
 	var options := LayoutPipeline.Options.new()
 	options.check_edits = false

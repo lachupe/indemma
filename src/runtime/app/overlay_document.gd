@@ -24,27 +24,14 @@ func release() -> void:
 
 func load_overlay(path: String) -> void:
 	if ports.map.catalogue() == null or ports.map.loading(): return
-	var candidate := MapOverlay.new()
-	candidate.seeding = RoomSeeding.seeded_items
-	if not OverlayIO.load_files(candidate, OverlayIO.stack(path), ports.map.catalogue()):
-		ports.ui.tell(candidate.error)
-		ports.ui.update_status()
-		return
-	adopt_overlay(candidate, func(done: bool, stale: Dictionary) -> void:
-		if not done:
-			ports.ui.tell("The overlay was not loaded: a map load came first.")
-			ports.ui.update_status()
-			return
-		ports.map.set_overlay_path(path)
-		note_overlay_on_disk()
-		ports.ui.remember_settings()
-		editor.offer_recovery()
-		ports.ui.tell("Overlay loaded. %d unresolved room references." % candidate.warnings.size())
-		ports.ui.tell(ports.ui.notice() + (stale_notice(stale)))
-		ports.ui.update_status())
-	if busy():
-		ports.ui.tell("Laying the map out for the overlay...")
-		ports.ui.update_status()
+	OverlayEdits.revert(ports.map.overlay())
+	editor.forget()
+	ports.map.set_overlay_path(path)
+	note_overlay_on_disk()
+	ports.ui.remember_settings()
+	editor.offer_recovery()
+	ports.ui.tell("Edits go to %s; the map shows that layer after the next bake." % path)
+	ports.ui.update_status()
 
 func reset_overlay() -> void:
 	if ports.map.loading(): return
@@ -67,16 +54,12 @@ func save_overlay(path: String) -> bool:
 	if ports.map.catalogue() == null or ports.map.loading(): return false
 	path = save_target(path)
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
-	if busy():
-		ports.ui.tell("The overlay is still being laid out; save once it is taken up.")
-		ports.ui.update_status()
-		return false
 	var saved: bool = false
 	if not path.to_lower().ends_with(".json") or path == ports.map.map_path():
 		ports.ui.tell("Choose a separate .json file for the overlay.")
 	elif path == ports.map.overlay_path() and overlay_changed_on_disk():
 		save_overlay_beside(path)
-	elif OverlayIO.save_file(ports.map.overlay(), path) == OK:
+	elif OverlayEdits.save(ports.map.overlay(), path) == OK:
 		ports.map.set_overlay_path(path)
 		note_overlay_on_disk()
 		ports.ui.remember_settings()
@@ -95,7 +78,7 @@ func overlay_changed_on_disk() -> bool:
 
 func save_overlay_beside(path: String) -> void:
 	var beside: String = "%s.game-%s.json" % [path.get_basename(), Time.get_datetime_string_from_system().replace(":", "-")]
-	var wrote: bool = OverlayIO.save_file(ports.map.overlay(), beside) == OK
+	var wrote: bool = OverlayEdits.save(ports.map.overlay(), beside) == OK
 	var stamp: Dictionary = file_stamp(path)
 	disk_changed = {"time": stamp.get("time", 0), "size": stamp.get("size", 0), "md5": FileAccess.get_md5(path)}
 	ports.ui.tell("The overlay file changed on disk since the game read it, so it was not written over. %s The editor's File section offers Reload from disk and Keep mine." % (
@@ -131,13 +114,11 @@ func note_overlay_on_disk() -> void:
 	editor.refresh()
 
 func watch_overlay(delta: float) -> void:
-	if overlay_worker != null and not overlay_worker.is_alive():
-		settle()
 	overlay_watch_due -= delta
 	if overlay_watch_due > 0.0:
 		return
 	overlay_watch_due = overlay_watch_seconds
-	if ports.map.loading() or ports.map.catalogue() == null or ports.map.overlay_path().is_empty() or overlay_worker != null:
+	if ports.map.loading() or ports.map.catalogue() == null or ports.map.overlay_path().is_empty():
 		return
 	if str(_overlay_on_disk.get("path", "")) != ports.map.overlay_path():
 		note_overlay_on_disk()
@@ -151,7 +132,9 @@ func watch_overlay(delta: float) -> void:
 	if md5 == str(_overlay_on_disk.get("md5", "")) or md5 == str(disk_changed.get("md5", "")) or md5 == _overlay_unreadable:
 		return
 	if not editor.dirty:
-		take_overlay_laid_out()
+		note_overlay_on_disk()
+		ports.ui.tell("The overlay file changed on disk; the map shows it after the next bake.")
+		ports.ui.update_status()
 		return
 	disk_changed = {"time": now["time"], "size": now["size"], "md5": md5}
 	ports.ui.tell("The overlay file changed on disk, and there are unsaved changes here: the editor's File section offers Reload from disk and Keep mine.")
@@ -160,103 +143,13 @@ func watch_overlay(delta: float) -> void:
 	ports.ui.update_status()
 
 func take_overlay_from_disk() -> bool:
-	var candidate := MapOverlay.new()
-	candidate.seeding = RoomSeeding.seeded_items
-	if not OverlayIO.load_files(candidate, OverlayIO.stack(ports.map.overlay_path()), ports.map.catalogue()):
-		_overlay_unreadable = FileAccess.get_md5(ports.map.overlay_path())
-		ports.ui.tell("The overlay file changed on disk and could not be read: " + candidate.error)
-		ports.ui.console.write_notice(ports.ui.notice(), "#c4a000")
-		ports.ui.update_status()
-		return false
-	adopt_overlay(candidate, func(done: bool, stale: Dictionary) -> void:
-		if not done:
-			return
-		note_overlay_on_disk()
-		ports.ui.tell("Overlay reloaded from disk." + stale_notice(stale))
-		ports.ui.console.write_notice("Overlay reloaded from disk.")
-		ports.ui.update_status())
-	return true
-
-var overlay_worker: Thread = null
-var _job: Dictionary = {}
-
-func busy() -> bool:
-	return overlay_worker != null
-
-func settle() -> void:
-	if overlay_worker == null:
-		return
-	FrameBudget.begin(&"overlay.wait")
-	var result: Dictionary = overlay_worker.wait_to_finish()
-	FrameBudget.end()
-	overlay_worker = null
-	adopt_laid_out(result)
-
-func take_overlay_laid_out() -> void:
-	settle()
-	_lay_out("disk", null, Callable(), false)
-
-func _lay_out(kind: String, candidate: MapOverlay, then: Callable, wait: bool) -> void:
-	var map: MapCatalogue = ports.map.catalogue()
-	var path: String = ports.map.overlay_path()
-	_job = {"kind": kind, "then": then}
-	overlay_worker = Workers.thread(func() -> Dictionary:
-		var overlay: MapOverlay = candidate
-		if overlay == null:
-			overlay = MapOverlay.new()
-			overlay.seeding = RoomSeeding.seeded_items
-			if not OverlayIO.load_files(overlay, OverlayIO.stack(path), map):
-				return {"error": overlay.error, "catalogue": map, "path": path}
-		return {"overlay": overlay, "stale": overlay.check_edits(map), "catalogue": map, "path": path})
-	if wait or map.rooms.size() < 2000:
-		settle()
-
-func adopt_laid_out(result: Dictionary) -> void:
-	var job: Dictionary = _job
-	_job = {}
-	var kind: String = str(job.get("kind", "disk"))
-	var then: Callable = job.get("then", Callable())
-	if not is_same(result.get("catalogue"), ports.map.catalogue()) or ports.map.loading():
-		if then.is_valid():
-			then.call(false, {})
-		return
-	if kind == "disk":
-		if str(result.get("path", "")) != ports.map.overlay_path():
-			return
-		if result.has("error"):
-			_overlay_unreadable = FileAccess.get_md5(ports.map.overlay_path())
-			ports.ui.tell("The overlay file changed on disk and could not be read: " + str(result["error"]))
-			ports.ui.console.write_notice(ports.ui.notice(), "#c4a000")
-			ports.ui.update_status()
-			return
-		if editor.dirty:
-			var stamp: Dictionary = file_stamp(ports.map.overlay_path())
-			disk_changed = {"time": stamp.get("time", 0), "size": stamp.get("size", 0), "md5": FileAccess.get_md5(ports.map.overlay_path())}
-			ports.ui.tell("The overlay file changed on disk, and there are unsaved changes here: the editor's File section offers Reload from disk and Keep mine.")
-			ports.ui.console.write_notice(ports.ui.notice(), "#c4a000")
-			editor.refresh()
-			ports.ui.update_status()
-			return
-	var loaded: MapOverlay = result["overlay"]
-	take_up(loaded)
+	OverlayEdits.revert(ports.map.overlay())
 	editor.forget()
-	if kind == "disk":
-		note_overlay_on_disk()
-		ports.ui.tell("Overlay reloaded from disk." + stale_notice(TypedRead.dict(result, "stale")))
-		ports.ui.console.write_notice("Overlay reloaded from disk.")
-		ports.ui.update_status()
-	elif then.is_valid():
-		then.call(true, result.get("stale", {}))
-
-func take_up(overlay: MapOverlay) -> void:
-	FrameBudget.begin(&"overlay.take_up")
-	take_up_now(overlay)
-	FrameBudget.end()
-
-func take_up_now(overlay: MapOverlay) -> void:
-	ports.map.set_overlay(overlay)
-	ports.map.window().overlay = ports.map.overlay()
-	ports.ui.tell("The overlay changed; the map shows it after the next bake.")
+	note_overlay_on_disk()
+	ports.ui.tell("The changes here were dropped; the map shows the file on disk after the next bake.")
+	ports.ui.console.write_notice(ports.ui.notice())
+	ports.ui.update_status()
+	return true
 
 func reload_overlay_from_disk() -> void:
 	editor.confirm_discard(func() -> void: take_overlay_from_disk(), "reload the overlay from disk")
@@ -300,18 +193,6 @@ func cycle_environment() -> void:
 	editor.commit(ports.body_view.current, before, patch, "Indoor / outdoor")
 	ports.ui.tell("Current room appearance changed. Save overlay to keep it.")
 	ports.ui.update_status()
-
-static func stale_notice(report: Dictionary) -> String:
-	var count: int = TypedRead.int_of(report, "missing") + TypedRead.int_of(report, "changed")
-	if count == 0:
-		return ""
-	return " %d overlay changes in %d rooms no longer match what they were made to; the editor (Developer › Edit the overlay) shows them." % [
-		count, TypedRead.arr(report, "rooms").size()]
-
-func adopt_overlay(candidate: MapOverlay, then: Callable = Callable(), wait: bool = false) -> void:
-	settle()
-	editor.forget()
-	_lay_out("adopt", candidate, then, wait)
 
 func room_changed(id: String) -> void:
 	if ports.map.catalogue() == null or not ports.map.catalogue().rooms.has(id):

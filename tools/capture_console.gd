@@ -86,7 +86,7 @@ func run() -> void:
 		return
 	if not (plan["adopt"] as Array).is_empty():
 		var laid := MapOverlay.new()
-		if not OverlayIO.load_files(laid, plan["adopt"], app.catalogue, true):
+		if not OverlayMerge.load_files(laid, plan["adopt"], app.catalogue, true):
 			push_error(laid.error)
 			quit(1)
 			return

@@ -36,7 +36,7 @@ func run() -> void:
 	AtomicFile.write_text(path, JSON.stringify(FILE, "\t", false) + "\n")
 	var overlay := MapOverlay.new()
 	var files: Array[String] = []
-	check(OverlayIO.load_files(overlay, files, map), overlay.error)
+	check(OverlayMerge.load_files(overlay, files, map), overlay.error)
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, OverlayPositions.room_positions(overlay))
 	var story := HeightStory.new()
 	story.data = {"statements": [{"id": "HS.4", "held": true, "why": ""}]}
