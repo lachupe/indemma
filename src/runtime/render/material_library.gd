@@ -204,7 +204,7 @@ static func twin_key_name(twin: BaseMaterial3D) -> String:
 static func kind_index() -> Dictionary:
 	if not _cache.has(INDEX):
 		var index := KindIndex.new()
-		var read: Variant = JSON.parse_string(FileAccess.get_file_as_string(KINDS_INDEX))
+		var read: Variant = JsonFile.read(KINDS_INDEX)
 		if read is Dictionary:
 			index.by_key = read
 		_cache[INDEX] = index
