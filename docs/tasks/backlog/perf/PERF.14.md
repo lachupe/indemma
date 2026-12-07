@@ -85,3 +85,23 @@ ticket's rule): <storage>/perf/perf14c-fable/DESIGN-REVIEW.md. Branch perf/14c-d
 
 Measured before (arch, laptop preset, after FIX.991/992 on main 8390545124, RAN line): room.build 12.1 s, dress.lay.settle 5.6 s,
 dress.plan 5.0 s, cover_clutter 5.5 s, room.props 4.4 s, land 4.2 s, dress.lay.keep 2.0 s, dress.lay.mesh 1.6 s.
+
+### 2026-12-07 ~23:00: Fable's slices; S1 and S2 coded (arch worker)
+
+Fable's review (<storage>/perf/perf14c-fable/FABLE-ANSWER.md) set the order S1 batched settle, S2 repair the tail after the
+jobs, S3 the dressing's static room state into a DressSite, S4 build_details split in place, S5 a DressJob sliced on the main
+thread like SkirtJob, S6 measure, then a worker only for a pure settle kernel. Each slice lands alone, checked by
+tools/room_fingerprint.gd --out on main and --against on the branch (no room differs).
+
+- S1 (perf/14c-dressing-worker): settle_on_ground reads the ground of every piece's centre and footprint in one call
+  (Placement.land_heights / view_heights / each_point). land_hang_measure_smoke check_batched: batch equals point by point.
+- S2: RoomPlans.build() owns begin, body, end and tail for MapWindow.make_room and the fingerprint tool; the compensations
+  for jobs laid after the tail are deleted (order-3 mark_rock/IceCoat.again, SkirtJob.lay's, IceCoat.again); a pending room
+  of a cached frame shown again, or handed to doors by hidden_view(), is finished first; finish_ready() lays a further room
+  only where the recent lay cost (lay_usec) is left of the frame.
+- Still to check for S1+S2: the fingerprints, reach_preload_smoke, the tour's dress.lay.settle and long frames against main.
+- S3 for a fresh worker: TerrainDressing._dressing_room (read by dressing_roads/dressing_area), DialRanks.COUNTED and
+  BORDER_OPEN on the room's meta, SideDressing._edge/_wood (read by keeps, in_gap, band, lining, closed_sides, spilled,
+  edge_band, spill; called from terrain_dressing, forest_stand, canopy_wood, dial_ranks, side_dressing_wood_smoke) become
+  one DressSite made in build_details and passed down. Fingerprints equal; a tree-wide check forbids room state in the
+  dressing files' static vars (ratchet 0).
