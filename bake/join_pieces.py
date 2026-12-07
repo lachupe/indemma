@@ -79,17 +79,10 @@ def content_digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, default=_plain_json, separators=(",", ":")).encode("utf-8")).digest()[:DIGEST]
 
 
-def code_key():
-    """The planes stage's code (tools/planes_faces_stage.py, the join and everything they import; the tiles' pieces' key, so one process
-    reads the files once): one key for every pass's patches."""
-    from bake import manifest
-    return manifest.code_key("planes_faces_stage", stop=manifest.CODE_STOP["planes"])
-
-
 class Patches:
     """One pass's objects as pieces of kind `<step>.<name>` (module doc). `step` None: no store, get() always misses, nothing is kept."""
 
-    def __init__(self, step, name, base=None, store=None, code=None):
+    def __init__(self, step, name, base=None, store=None):
         self.kind = None if step is None else "%s.%s" % (step, name)
         self.base = None if step is None or not base else "%s.%s" % (base, name)
         self.hits = self.misses = self.from_base = 0
@@ -98,10 +91,9 @@ class Patches:
         if step is None:
             return
         from bake.dirty import Dirty
-        code = code_key() if code is None else code
-        self.d = Dirty(self.kind, [self.base] if self.base else [], store=store, code=code)
+        self.d = Dirty(self.kind, [self.base] if self.base else [], store=store)
         row = self.d.store.db.execute("SELECT code FROM step WHERE name=?", (self.base,)).fetchone() if self.base else None
-        self.base_ok = row is not None and row[0] == code
+        self.base_ok = row is not None and row[0] == self.d.code
 
     def _stored(self, kind, key, dig):
         data = self.d.get_bytes(kind, key)

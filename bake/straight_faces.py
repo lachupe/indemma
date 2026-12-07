@@ -14,7 +14,7 @@ Each run is filed by what lies across it (`between`): "rooms" (two natural rooms
 steps and word cliffs, which stand on face_line), "open land" (a natural room and a cell no room holds: the surface's FACED edge of a
 room over or under the land beside it, FIX.121's item 3, which the surface lays on the room's rect) and "water" (a room of water on
 either side: a fall's lip on its reaches' line, a flume's sheet ending on the cell line, bake/pits.py's straight banks).
-world_bake.py --verify lists the runs of HALF (half a cell) or more and fails on a run between rooms of RUN_FAIL (a cell's whole side,
+bake/tools/verify.py lists the runs of HALF (half a cell) or more and fails on a run between rooms of RUN_FAIL (a cell's whole side,
 16 units) or more; the other two classes are counted and listed, and the off-line runs (the same creases on the seven lines inside the
 cells) given for scale.
 

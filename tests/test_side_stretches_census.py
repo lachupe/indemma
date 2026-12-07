@@ -1,5 +1,5 @@
 """FIX.793 S3/T3: who is drawn together on one line (side_stretches.drawn_together()), the one rule of a twin's hold (twin_holds()) and the
-census of positions with two keys' pieces (tools/place_walls_census.pair_class()): rules any correct map satisfies, no map state."""
+census of positions with two keys' pieces (bake/tools/place_walls_census.py pair_class()): rules any correct map satisfies, no map state."""
 from __future__ import annotations
 
 import os
@@ -9,7 +9,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from bake import side_stretches as st  # noqa: E402
-from tools import place_walls_census as pw  # noqa: E402
+from bake.tools import place_walls_census as pw  # noqa: E402
 
 
 def lone(room, side):

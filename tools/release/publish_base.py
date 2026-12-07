@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Publishes a base release to the game repository's GitHub Releases as a DRAFT (FEAT.424/425, ADRs 0193 and 0199).
 
-    python3 tools/release/publish_base.py --manifest MERGED.json --dir LINUX_BUILD [--dir WINDOWS_BUILD]
+    python3 tools/release/publish_base.py --manifest BUILD/packs/manifest.json --dir BUILD
         [--repo OWNER/NAME] [--tag vRELEASE] [--stage DIR] [--apply]
 
 Dry run by default: gathers the assets into a staging folder (hard links), writes SHA256SUMS and prints the
@@ -10,12 +10,14 @@ on GitHub (the user's call; and only once the repository is public: a private re
 the launcher must never carry).
 
 The assets, all flat (a release page has no folders):
-  manifest.json, manifest.json.sig   the merged manifest (tools/release/merge.py, then compress.py and sign.py)
+  manifest.json, manifest.json.sig   the release's one manifest (tools/release/build.sh: packer.py, compress.py, sign.py)
   <file>.<sha12>.zst.<n>             every chunk of every entry (tools/release/compress.py), from the builds' chunks/
   indemma-launcher-linux.tar.gz     the launcher-only download, one archive per platform (a player fetches only
   indemma-launcher-windows.zip      this; the launcher installs the rest from the chunks): a folder "indemma" with
                                      launcher.x86_64 + launcher.sh (executable) or launcher.exe, launcher.pck,
                                      launcher.cfg, CREDITS.md and LICENSE.txt. Made here from the builds' files, the same bytes for the same files
+  indemma-launcher-macos.zip        Indemma.app, signed ad hoc on the CI Mac (tools/release/macapp/launcher_app.py),
+                                     taken as it is from the macOS build folder
   SHA256SUMS                         sha256 of every other asset
 Refused: a manifest whose signature does not verify, a chunk missing or not matching, two assets of one name with
 different bytes, more than GitHub's ASSET_LIMIT assets, an asset over 2 GiB.
@@ -49,6 +51,7 @@ LAUNCHERS = (("indemma-launcher-linux.tar.gz", (("launcher.x86_64", True), ("lau
                                                  ("launcher.pck", False), ("launcher.cfg", False)) + NOTICES),
              ("indemma-launcher-windows.zip", (("launcher.exe", True), ("launcher.pck", False),
                                                ("launcher.cfg", False)) + NOTICES))
+PREBUILT_LAUNCHERS = ("indemma-launcher-macos.zip",)
 ARCHIVE_FOLDER = "indemma"
 ARCHIVE_TIME = (2020, 1, 1, 0, 0, 0)  # a fixed time: the same files give the same archive bytes
 
@@ -136,6 +139,9 @@ def gather(manifest_path, dirs, stage, pem=None):
             path = os.path.join(made, f"{len(os.listdir(made))}-{name}")
             if launcher_archive(folder, name, files, path):
                 add(path, name)
+        for name in PREBUILT_LAUNCHERS:
+            if os.path.isfile(os.path.join(folder, name)):
+                add(os.path.join(folder, name), name)
     shutil.rmtree(made)
     if len(sums) + 1 > ASSET_LIMIT:
         raise Refused(f"publish_base.py: {len(sums) + 1} assets, over GitHub's {ASSET_LIMIT}")

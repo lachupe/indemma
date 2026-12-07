@@ -6,6 +6,208 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-07 — FIX.987 facts and two P3 tickets filed.
+
+## 2026-12-07 — docs: FIX.987 filed, the cause of float_smoke's red (ladder tops planned before the fine ground's last write)
+
+## 2026-12-07 — A pooled map list starts the tests the verifier named first before the rest, as unpooled runs do.
+
+## 2026-12-07 — tools: a ticket capture of many views runs as several Godot runs that each fit the 900 s light-job limit, instead of one run cut at 900 s
+
+## 2026-12-07 — client: engine errors sent with a bug report no longer carry the character's profile folder name
+
+## 2026-12-07 — tools: tools/job.sh start --when-free NAME -- CMD waits in one first-come queue (no package, low memory pressure); hand-written wait loops over job.sh list are refused
+
+## 2026-12-07 — docs: FIX.986 filed, the exit-leak regression that holds five tickets off prove
+
+## 2026-12-07 — tools: the verifier notices a finished test part at once (it waited up to 2 s), and test_quick_gate runs in about half the time
+
+## 2026-12-07 — docs: FIX.986 filed, the exit-leak regression that holds five tickets off prove
+
+## 2026-12-07 — docs: FIX.986 filed, the exit-leak regression that holds five tickets off prove
+
+## 2026-12-07 — docs: FIX.986 filed, the exit-leak regression that holds five tickets off prove
+
+## 2026-12-07 — tools: an off-screen capture Godot no longer runs on after its slot's time limit
+
+## 2026-12-07 — Pooled map tests: a header asking for more than the pool gives runs alone, and the slot key stays with its Godot.
+
+## 2026-12-07 — The map tier runs its tests in pooled shared Godots (one engine start and one parsed map per group instead of per test); the 14 tests over 8.5 GB or 200 s keep a Godot of their own.
+
+## 2026-12-07 — tools: a shared landing red must fail main's own checks
+
+## 2026-12-07 — A landing no longer takes a red as main's when the same test fails for another reason.
+
+## 2026-12-07 — Picture check of the last 9 arch tickets: FIX.370 sent back to fixing, 8 retakes; the debt is down to 25.
+
+## 2026-12-07 — Picture check of 10 more tickets: 3 passed to you, 2 sent back to fixing, 5 retakes.
+
+## 2026-12-07 — FIX.924 and FIX.917 proven by named tests and closed.
+
+## 2026-12-07 — Picture check of 10 more tickets: 1 passed to you, 3 sent back to fixing, 6 retakes; FIX.978 rewritten.
+
+## 2026-12-07 — Picture check of 10 more tickets: 1 passed to you, 1 sent back to fixing, 8 retakes.
+
+## 2026-12-07 — The land stage is computed in every bake pass again; the store no longer keeps or reads back its whole result.
+
+## 2026-12-07 — Ticket pictures start at noon and a map edit's first picture is taken from the player's own camera.
+
+## 2026-12-07 — 21 more tickets proven by their own tests and closed.
+
+## 2026-12-07 — Two bake-speed tickets and FIX.984 filed (the land stage bytes move with the hash seed in tests).
+
+## 2026-12-07 — The map-tier memory and sharing report is written; PERF.57-59 filed.
+
+## 2026-12-07 — A cave or house footprint beside a cliff the bake closes now stands at the cliff's far end instead of the room's floor.
+
+## 2026-12-07 — The same bake twice now writes the same world.json and heights.json: run timings, cache counts and the date are in the bake's log, not in the land's files.
+
+## 2026-12-07 — A bake of unchanged inputs reads its height windows back instead of solving all of them again in every pass.
+
+## 2026-12-07 — Front stairs stand on their room's flat ground instead of reaching past its edge.
+
+## 2026-12-07 — Front stairs stand on their room's flat ground instead of reaching past its edge.
+
+## 2026-12-07 — Front stairs stand on their room's flat ground instead of reaching past its edge.
+
+## 2026-12-07 — Proofs of the last bake batch written into FIX.970-972; FIX.981 filed: the landing rule should compare the failing check lines.
+
+## 2026-12-07 — A miniature room lifted off its ground keeps its own floor inside a stepped village terrace.
+
+## 2026-12-07 — The bake reads every data file it uses as an input of its key, so a changed file is never skipped.
+
+## 2026-12-07 — A building's ground no longer joins the field beside it as flat ground across a step; the bake decides which rooms meet it.
+
+## 2026-12-07 — A building's ground no longer joins the field beside it as flat ground across a step; the bake decides which rooms meet it.
+
+## 2026-12-07 — A place's ground beside a cliff now stands where the rooms really meet it, so cliffs the room text describes are drawn.
+
+## 2026-12-07 — An edit to the found layer's skies, masonry, chambers or spaces now rebakes what reads them.
+
+## 2026-12-07 — An edit to a waterfall in the overlays, or to the bake's word tables for falls, marshes, desolation, cover, rock ranges, smials, model doors or course heights, now rebakes what reads it.
+
+## 2026-12-07 — Cave floors between two linked rooms on different heights climb as a ramp a figure can walk, not a step at their side.
+
+## 2026-12-07 — Where a cave's rock room meets another room on a slope, the two floors now meet at their side instead of leaving a step.
+
+## 2026-12-07 — A raised room in a stepped village keeps its own height; the land no longer rises under it.
+
+## 2026-12-07 — The stepped houses of Combe stand on the ground drawn under them.
+
+## 2026-12-07 — Tickets filed: pictures drawn at the game clock (FIX.978), the cabin secret exit (FIX.979), the found/unfound capture set-up (FIX.980); three retakes asked for daylight.
+
+## 2026-12-07 — FIX.973 re-marked: the secret-door closure fault belongs to the split only.
+
+## 2026-12-07 — Picture check of 15 more tickets: 5 passed to you, 5 sent back to fixing, 5 retaken.
+
+## 2026-12-07 — A landing no longer stops on tests that are already red on main; it names each one in its log.
+
+## 2026-12-07 — FIX.975 filed: the land key changes on every bake because run timings sit in its files.
+
+## 2026-12-07 — A test of the land's cuts follows the rule that a miniature cuts only the cells its rooms take.
+
+## 2026-12-07 — A census names why 326 front stairs stand off their plate.
+
+## 2026-12-07 — The stored land and the stored height windows are made again after an upgrade of numpy, Pillow or Python (minor), not read back.
+
+## 2026-12-07 — Combe's stepped houses stand on the land under them.
+
+## 2026-12-07 — The little stepped houses of Combe stand exactly on their ground
+
+## 2026-12-07 — The little stepped houses of Combe stand exactly on their ground
+
+## 2026-12-07 — The stored land stage's tests also cover a bake with no surface areas and one with raised summits.
+
+## 2026-12-07 — A test proves that reading the land back leaves the piece store exactly as computing it again would.
+
+## 2026-12-07 — The stored land stage is guarded by a test that its computing changes nothing outside its result.
+
+## 2026-12-07 — The land stage keeps its result in the piece store and reads it back when nothing it reads has changed.
+
+## 2026-12-07 — The land stage logs a digest of everything it reads (one named part each); nothing is skipped on it yet.
+
+## 2026-12-07 — The land stage lays the rooms' heights with plain functions of one record (bake/land_lay.py) instead of closures kept in the bake's context; the land's bytes are unchanged.
+
+## 2026-12-07 — The story cache keeps no shifts of a pass that read height windows back from the store, as it keeps none of a pass that forked.
+
+## 2026-12-07 — A warm bake reads the solve's height windows back from the store: each of the three passes keeps its own.
+
+## 2026-12-07 — Picture check of the first 14 tickets: all retaken, the missing views named in their records.
+
+## 2026-12-07 — Test-only tickets proven and closed by their tests (23).
+
+## 2026-12-07 — Houses and caves keep their front stairs on a plate the land around them can carry
+
+## 2026-12-07 — The great eagle size test measures its drawn wingspan against the room
+
+## 2026-12-07 — The creature animation test draws each mob with the model made for it
+
+## 2026-12-07 — The sea colour test checks colours, not shader wording
+
+## 2026-12-07 — The map tool's room query is tested against today's room ids
+
+## 2026-12-07 — Huts and small houses by water no longer stand with a corner in the water (Hidden Islet)
+
+## 2026-12-07 — An edit of the planes stage's tile steps (bake/planes_region.py) now reruns the planes step only, not the land, surface, paint and side steps.
+
+## 2026-12-07 — Ways down from cave rooms to rooms below that are not caves stand over the way up again.
+
+## 2026-12-07 — none of its own; the entrance test fix above carries the entry.
+
+## 2026-12-07 — The entrance tests read a cave mouth at the water, as under a bridge, by one rule.
+
+## 2026-12-07 — Two bake tests know the bake tools now live in bake/tools/.
+
+## 2026-12-06 — Requests of 2026-12-06 filed: five map edits (MAPEDIT.1365-1369) and six reports held by the doors, double-wall and house-scale fixes.
+
+## 2026-12-06 — Two map tests (discovery, ground_build) hand finish_load the landmark registry again; FIX.968 lists six further map-tier reds.
+
+## 2026-12-06 — A main test result is now filed under the commit it tested, not under whatever main is when the run ends.
+
+## 2026-12-06 — A release is built once for all three platforms: the game's packs are made once and each platform adds only its program files.
+
+## 2026-12-06 — Planned for v0.2.0: the launcher updates itself first, then installs the rest with its new code.
+
+## 2026-12-06 — v0.1.0 is a full release for Linux, Windows and now macOS.
+
+## 2026-12-06 — The update build makes one launcher for both platforms again.
+
+## 2026-12-06 — Release builds no longer stop on the world files the game stopped shipping on 12-05.
+
+## 2026-12-06 — A small fix can now be released the same day: a quick-fix release skips the two-hour map test, and an update is built with one command.
+
+## 2026-12-06 — The start window has Exit; before you enter the game its corner holds only the sound buttons, and they and Details respond.
+
+## 2026-12-06 — Alt+T opens a tell with a box for the name and one for the words; Alt+R fills in whoever told you last, with a list of the others to pick from.
+
+## 2026-12-06 — Offline play can go online from Game › Play online (also a click on the link mark); the guide's door, tell and palette pages say what the game really does.
+
+## 2026-12-06 — Ambient sounds no longer blare: mountains, snow and dark forest were up to 20 dB louder than the rest; every bed now plays at one loudness.
+
+## 2026-12-06 — F11 opens a small prompt to report a bug to the Indemma project; the guide and the Log say so.
+
+## 2026-12-06 — Indemma now has a macOS build for Intel and Apple Silicon Macs, for testers: it is unsigned, so the first time open it from System Settings > Privacy & Security > Open Anyway.
+
+## 2026-12-06 — Room sounds no longer pass through floors, rivers sound as one steady sound along their rooms, one distance curve sets loudness and dullness, and effects and notifications can be switched off
+
+## 2026-12-06 — Rooms now sound of what their words describe, from where it is: streams, rapids and waterfalls, dripping water, forges, mines, creaking wood, bells and falling stones, louder as you walk up to them.
+
+## 2026-12-06 — #audio {play|loop|stop|list|volume|mute|unmute}: start and control sounds from the command line, keys and #action bodies
+
+## 2026-12-06 — A new report lists models nothing draws and the sides that draw one model nearly everywhere; fixes follow.
+
+## 2026-12-06 — The newcomer guide is complete: 26 illustrated pages, each picture drawn in a traveller's-notebook style from the game itself, walk you through what Indemma is, how the world is drawn (instances, miniatures), the views, walking, the interface, the room card, the Log and Transcript, the built-in client, the stat panel's mode letters, palettes, doors, skills, inventory, shops, the maps, quick tells and MMapper; the views page sets a new Settings › Interface › New characters start in (high view, third person or first person) and the third-person mouse; later starts show the pages as a larger, easier-to-read slide show beside the start window.
+
+## 2026-12-06 — Floors, mountain rock, ice and snow, weather and some kit rocks and leaves now load compressed for the graphics card: about 29 MB less video memory, with the mountain's maps in the high-quality format.
+
+## 2026-12-06 — A newcomer guide on the start-up screen: on the first start it walks through 26 illustrated pages (what Indemma is, how the world is drawn, the controls, the built-in client) with the game's own settings on them and the data collection question asked once; later starts show the pages as a slide show beside the start window, and Game › Guide… opens them any time.
+
+## 2026-12-06 — Casters face their target squarely with both hands raised (Spell_Double clips); self spells no longer throw; the spell glow sits between the hands
+
+## 2026-12-06 — The world has a sound of its own: fields, woods, hills, mountains, marshes, caves and tombs each play their ambience, with crickets at night and rain over them, crossfading as you walk.
+
+## 2026-12-06 — Each area now has its own music (Lewis Buckingham's), fading slowly from one area's track into the next; Settings > Sound sets the fade length.
+
 ## 2026-12-06 — Release builds ship with their shaders compiled ahead: a first start is a few seconds shorter, and later starts no longer stall on shader loads (worst frame 958 → 175 ms); the download grows by about 80 MB (PERF.39)
 
 ## 2026-12-06 — Graphics > Dynamic resolution (off by default): the render scale steps down a notch while the graphics card falls behind, and back up when it has room (PERF.24)
@@ -95,205 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-05 — Developer tests: a tour may not hold the game's main thread past 100 ms more often than today.
 
 ## 2026-12-05 — Developer tests: a tour may not hold the game's main thread past 100 ms more often than today.
-
-## 2026-12-05 — Tree shadows "Near" now stays round your character at every zoom (it vanished once you zoomed out a little), and small props and clutter no longer thin out round you when you zoom out; how far small pieces are drawn now follows their size.
-
-## 2026-12-05 — The game starts faster: the world's shipped edits are read as one ready file instead of being merged every start.
-
-## 2026-12-05 — Way-out-only fronts carry an allowed reason for drawing nothing
-
-## 2026-12-05 — A way down's arrow in a cave no longer hides in the rock
-
-## 2026-12-05 — Stairs and ladders no longer stick into a room drawn over part of their own
-
-## 2026-12-05 — No more blue strips beside rooms placed off their cell on the world's land
-
-## 2026-12-05 — A place whose name says village or town is drawn as one by the same words everywhere; a ruined farm's gate stays a gate
-
-## 2026-12-05 — A place you can only leave (the Lonely Hill and 20 others) no longer shows an entrance outside
-
-## 2026-12-05 — Places you set by hand as a house or hut keep that look even where their group says village
-
-## 2026-12-05 — Walking past walls and hedges stutters less: their pieces are prepared off the main thread.
-
-## 2026-12-05 — A press on your hit-point bar that you let go off the bar, or end with a right click or Escape, now changes nothing.
-
-## 2026-12-05 — A click on your hit-point bar sets your wimpy to the hit points at that point, and a new button beside the bar (bindable to a key) sets wimpy 999 to flee at the first blow.
-
-## 2026-12-05 — Developer tools: every part of the game that works each frame is named in the frame log.
-
-## 2026-12-05 — The bake's people and reading facts steps run on a local piece store (ADR 0256): a map or hand edit recomputes only the rooms it reaches.
-
-## 2026-12-05 — The game's frame log now records how long the graphics card took for each frame, for finding slow scenes.
-
-## 2026-12-05 — The game's frame log now says how long the graphics card took each frame, so slow frames can be told apart: the card's or the game's own work
-
-## 2026-12-05 — Developer tools only: perf tours and quick perf probes stop when the world loaded without its land, instead of measuring a world far lighter than the game's.
-
-## 2026-12-05 — A game window you are not using (another window has the keyboard and the pointer is outside it) now draws only 10 frames a second, so the graphics card rests; the game keeps reading MUME and the transcript as before, and draws fully again the moment you click, type or move the pointer into it.
-
-## 2026-12-05 — Developer tests only: the profile and HUD checks read the transcript the current way again.
-
-## 2026-12-05 — Closed doors and the rock covers of secret ways fade with their wall again when they stand between the camera and you
-
-## 2026-12-05 — Third person: the mouse turns the camera as shipped (Settings › Interface › "Mouse turns the camera in third person"; Escape frees the pointer).
-
-## 2026-12-05 — Hornets, queen bees, butterflies, merlins and every lion wear the bodies made for them; old superseded bodies no longer ship.
-
-## 2026-12-05 — Werewolves, lions, bees, toads, swarms, broomrape and two room-line wargs and uruks now wear the bodies made for them.
-
-## 2026-12-05 — A new worktree shares the main checkout's imported models by hard links instead of a 3.5 GB copy
-
-## 2026-12-05 — Test runs record how much memory each Godot really took, and the test machine's load and slot limits are its own settings, so tests wait less for a free slot
-
-## 2026-12-05 — A warm start lets you click Play as soon as the world is ready; the shader check goes on under the small progress line
-
-## 2026-12-05 — the town sides check counts a side a way is walked through (the side stage's corridor) as a way out, whoever walks it.
-
-## 2026-12-05 — kit doorways are the room's own kit's arch, never the dungeon kit's gate outside a stated dungeon
-
-## 2026-12-05 — No flat blue hole beside the Prancing Pony: where a building's rooms stand in a town's own frame off their cells, the ground round them now gives way only to their floors.
-
-## 2026-12-05 — kit doorways are the room's own kit's arch, never the dungeon kit's gate outside a stated dungeon
-
-## 2026-12-05 — A model made for a mob is now always the one drawn for it, and the release check fails on any shipped model nothing uses.
-
-## 2026-12-05 — A place a hand calls a village, or whose name says village or town, is drawn as a village, not a cottage; a one-level house no longer takes a two- or three-storey model.
-
-## 2026-12-05 — kit doorways are the room's own kit's arch, never the dungeon kit's gate outside a stated dungeon
-
-## 2026-12-05 — On a start whose shaders are already prepared, the shader warm-up no longer pauses between its batches.
-
-## 2026-12-05 — On a start whose shaders are already prepared, the shader warm-up after the first view no longer waits 1.5 seconds per batch, so online Play opens much sooner.
-
-## 2026-12-05 — kit doorways are the room's own kit's arch, never the dungeon kit's gate outside a stated dungeon
-
-## 2026-12-05 — FIX.793's record notes the lines a miniature or model owns but another key also lays.
-
-## 2026-12-05 — An upper storey's walls stand on its own floor and no longer hang down over the room below (FIX.793).
-
-## 2026-12-05 — Foam on lakes, rivers and banks is dark under rock, lit as the water is
-
-## 2026-12-05 — The wall round a plank door is built of its room's own wall kit, never the dungeon kit (FIX.793).
-
-## 2026-12-05 — A small room drawn over another keeps its walls on its own floor, not on the floor below (FIX.793).
-
-## 2026-12-05 — The default bindings' Alt peeks and the ghost's way home work on macOS (Godot calls Alt "Option" there); a release build's console lines are written at once.
-
-## 2026-12-05 — The minimap tints dark and no-sundeath rooms in MMapper's own default colours
-
-## 2026-12-05 — Cave shells bake again where a jamb's lintel is only two columns wide.
-
-## 2026-12-05 — The frame log now says how long each frame held the game's main thread, with a summary each minute, and the performance tour reports it.
-
-## 2026-12-05 — The land is cut for a room's own floor exactly where that floor is drawn, so a room placed in a building's own frame off its cell (the Prancing Pony's door) no longer leaves a flat blue hole beside it (once the land's cut reads it).
-
-## 2026-12-05 — A way down in the open land (stairs, slope, ladder, rope) is now seen through a real hole in the ground, with its well and stairs going down, instead of flat stairs painted over a black patch.
-
-## 2026-12-05 — The bake decides a twin wall's hold in one call (FIX.793).
-
-## 2026-12-05 — Doors on an instance's border stand in their wall: the gate's hedge, fence or stone course is laid on its own side instead of the leaf hanging alone.
-
-## 2026-12-05 — internal, FIX.792 leftovers (no change to what is laid).
-
-## 2026-12-05 — Cave ceilings, walls and floors now meet edge to edge, so the cave lid no longer tears open (118902 Lofty Cavern).
-
-## 2026-12-05 — Under rock the water's foam and the light through a water's surface go dark with the cave, every opening's dark takes its colours from the cave's own dark, and a closed room of an instance no longer shows a sky behind it.
-
-## 2026-12-05 — FIX.793 ticket: the S3-rest slice's measurements and hand-off
-
-## 2026-12-05 — From the river under Tharbad's bridges the bridge over you is seen through, as over any swimmer.
-
-## 2026-12-05 — Walls: two rooms side by side in one cell, or on lines a rounding apart, no longer lay two courses on one line; rock-cut kit faces no longer wear the dungeon kit
-
-## 2026-12-05 — A place a hand calls a village, or whose name says village or town, is drawn as a village, not a cottage; a one-level house no longer takes a two- or three-storey model.
-
-## 2026-12-05 — The vertical ways census now gates: its three classes and the unfitted plates are held to ceilings that only fall.
-
-## 2026-12-05 — The land under a room the hand moved half a cell or drew over two cells now follows where the room stands, not the cell it was authored on.
-
-## 2026-12-04 — From a river under a town's streets (Tharbad's Greyflood) the town, its bridges and banks are drawn, not the river alone in a bare plain.
-
-## 2026-12-04 — a door's wall, depth and seat are read only from the side stage's answer; the game refuses an unfinished bake's rows
-
-## 2026-12-04 — The data collection program now says what a bug ticket will send: the game's errors, versions and system information.
-
-## 2026-12-04 — a door's leaf hangs on the face whose wall the side stage laid (its seat); a kit door that cannot stand gets its course
-
-## 2026-12-04 — the registry names one owner for what stands on a way's faces (face.wall)
-
-## 2026-12-04 — a door's leaf hangs on the face whose wall the side stage laid (its seat), not on face a by default
-
-## 2026-12-04 — Rivers inside instances run as one body: Tharbad's Greyflood flows through its water gates and under its bridges with no dam of land or dry hole, between banks, and on past the town in a wandering course
-
-## 2026-12-04 — the side stage gets the one writer of what stands on a way's faces (face.wall), not yet called
-
-## 2026-12-04 — The layout pipeline smoke test is green again and checks that its reference loader marks the map the same way.
-
-## 2026-12-04 — The minimap draws the exits between rooms in the same yellow as the normal view.
-
-## 2026-12-04 — The minimap draws lines between rooms that are not a step apart, one-way arrowheads, stubs to other levels, and the map's own texts, lines and arrows as MMapper does
-
-## 2026-12-04 — Random exits keep their open side and arrow, with the magic mist at the exit (FIX.902); the mist is checked on ways to rooms not across their side.
-
-## 2026-12-04 — A cave entered from the river under a bridge now shows a dark opening in the bridge's stone abutment instead of a rock standing in the water (Tharbad's crack into A Dark Tunnel).
-
-## 2026-12-04 — Shire hobbit holes no longer wear a house's entrance, and the small turfed hobbit hole stands again, sunk into its hill.
-
-## 2026-12-04 — A way down from a room up in a tree is a ladder, never a slope or stairs taken from the words of the room below
-
-## 2026-12-04 — The cave shell cuts a way's opening where the game draws the way in rooms larger or smaller than one cell (104839's way up was cut 4.1 units off its rope).
-
-## 2026-12-04 — A way down from a room standing over a building (a tree's deck, a roof) is no longer covered by a pale slab under its floor.
-
-## 2026-12-04 — A keeper with no free spot in view no longer stands in a doorway.
-
-## 2026-12-04 — Landing refuses a verified world the store does not record yet, and a text landing no longer pays the fact-registry check.
-
-## 2026-12-04 — Landing tools: an unverified fresh world is refused, the fact registry is checked after each merge (FIX.900)
-
-## 2026-12-04 — the side stage's hand lines answer in the bake's one hand receipt book (hand_receipts.json), not a second record
-
-## 2026-12-04 — Every exit of the map keeps its way open and checked, and a doorway frame no longer stands alone where nothing walls its side.
-
-## 2026-12-04 — A hand spec's check no longer fails on a hand place already on the known lost list; it names it as known
-
-## 2026-12-04 — A side facing a cell a room moved out of is laid on that cell's land when its own pieces cannot stand, in the bake as in trials.
-
-## 2026-12-04 — Hobbiton's small holes and Combe's quarter-cell rooms keep their whole flat floor beside their neighbours
-
-## 2026-12-04 — Cave mouths up out of a river are counted by the seat census and entrance report, and a torn bank pocket is the rock at the water, not an unlaid way.
-
-## 2026-12-04 — A building whose main door has a hand-made model no longer splits off its plain second door as a second building.
-
-## 2026-12-04 — A house drawn inside a field or square keeps its whole floor; a building's storeys on one plot no longer split it between them.
-
-## 2026-12-04 — The shader warm-up's log line now says how its time splits between building and waiting.
-
-## 2026-12-04 — A map load that fails no longer keeps online Play waiting, and the room cache no longer drops every room after the game was once pushed into swap.
-
-## 2026-12-04 — A start whose shaders are proven ready builds the world at once; online Play waits, saying how far, until the world can run; the room cache's memory share now covers the whole game.
-
-## 2026-12-04 — The start-up log and its last line now say how much memory the game holds, and warn when it is over half the machine's RAM.
-
-## 2026-12-04 — Fixed a waterfront check that a new jetty reading turned red.
-
-## 2026-12-04 — Logging in while the game still loads no longer leaves the room card at "At the menu", and the away card's line shows once.
-
-## 2026-12-04 — Instances drawn on their own land (Harlond, Tharbad, Rivendell, Ost-in-Edhil) no longer end in a slab with stripes at the horizon: the land slopes down at its edge into a far plane, and the sea goes on to the horizon.
-
-## 2026-12-04 — The pale sand band no longer runs up the River Lhun's valley past its mouth: low land is sand only within about a cell of the sea.
-
-## 2026-12-04 — A figure or mount that was fidgeting when it walked off no longer keeps walking on the spot after it arrives.
-
-## 2026-12-04 — Window polish: the shop names its purse and always shows the total, empty lists say so in the middle, "Level 100" where a character's class is unknown, the creation form fits without a scroll with Discovery beside the figure, portrait cards lose their stray numbers, the sheet names the character before MUME does and its purse clears the scroll bar, Reset palette stands under its picker, trouble words stand clear of their rings, the hit point figures read across the bar's fill, and Trophies no longer shows a second, dim Refresh.
-
-## 2026-12-04 — Window polish: the shop names its purse and always shows the total, empty lists say so in the middle, "Level 100" where a character's class is unknown, the creation form's Discovery block lines up, portrait cards lose their stray numbers, the sheet names the character before MUME does and its purse clears the scroll bar, Reset palette stands under its picker, trouble words stand clear of their rings, the hit point figures read across the bar's fill, and Trophies no longer shows a second, dim Refresh.
-
-## 2026-12-04 — A room's stone, its pale elven tint and a Dunlending village's earth streets now follow the same people as its walls and doors.
-
-## 2026-12-04 — Who built a room is decided once, before the bake: walls, arches, doors, roofs and huts all follow the same people.
-
-## 2026-12-04 — A room's builders are decided once (bake/folk.py, data/world/people.json): the towers, gates and huts follow that one answer.
-
-## 2026-12-04 — A way down in the open land now gets room for at least a small trapdoor or hole on its flat ground where the land beside it is already level, instead of finding no place at all.

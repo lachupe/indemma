@@ -1,15 +1,13 @@
 ---
 id: "FEAT.479"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "ce9091487bab 2026-12-04"
-stage: "shots"
-branch: "feat/stat-peek-479"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "2bf649aadea6 2026-12-07 peeks_smoke,stat_peek_smoke"
 ---
 
 # FEAT.479 — Stat peek: a held button sends stat and turns the lower-right corner into MUME's stat text with our effect icons
@@ -66,3 +64,8 @@ Validation: tests/stat_peek_smoke.gd (lines, icons, the 3 s floor, release, the 
 restored); peeks_smoke covers the row through its registry loop.
 Next action: the user's look (Keypad Enter in play; the panel's width wraps MUME's long first line at the corner's width).
 Blockers / unverified: not seen live; a quiet `stat` hides the figures' click answer from the Transcript too (one sender).
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture at all: the lower-right corner turned into MUME's stat text with effect icons is not shown
+Missing view: not a room picture: HUD capture of the lower-right corner while the Stat button / Keypad Enter is held, showing the stat text with effect icons left of each effect line, and the corner back after release (min 3 s)

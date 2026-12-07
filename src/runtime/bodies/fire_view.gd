@@ -63,6 +63,8 @@ func build(fire_kind: String, width: float, height: float) -> void:
 	kind = fire_kind if KINDS.has(fire_kind) else "torch"
 	flame_size = Vector2(width, height)
 	name = "Fire"
+	if SoundMarks.FIRES.has(kind):
+		add_to_group(SoundMarks.FIRES[kind])
 	var spec: Dictionary = KINDS[kind]
 	var flame := MeshInstance3D.new()
 	flame.name = "Flame"

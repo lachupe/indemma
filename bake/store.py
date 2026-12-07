@@ -68,8 +68,22 @@ def _hook(d):
     return d
 
 
+def _string_keys(value):
+    todo = [value]
+    while todo:
+        v = todo.pop()
+        if isinstance(v, dict):
+            for k, item in v.items():
+                if not isinstance(k, str):
+                    raise TypeError("a piece's key %r is a %s: JSON gives it back a string" % (k, type(k).__name__))
+                todo.append(item)
+        elif isinstance(v, (list, tuple, set, frozenset)):
+            todo.extend(v)
+
+
 def canon(value):
     """A piece's canonical bytes: JSON, keys sorted, no spaces (the same value is the same bytes); a set as its sorted members."""
+    _string_keys(value)
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=_plain).encode("utf-8")
 
 
@@ -105,9 +119,9 @@ class Tx:
     def __init__(self, db, seq):
         self.db, self.seq = db, seq
         self.puts = {"changed": 0, "same": 0, "removed": 0}
-        self.written = {}       # (kind, key) -> (hash or None, by): this transaction's puts and removals (the guard)
-        self.twice = 0          # the same piece put again with the same bytes in this transaction
-        self.owners = {}        # kind -> its owner step (None: no row yet), read once a transaction
+        self.written = {}
+        self.twice = 0
+        self.owners = {}
 
     def _owner(self, kind):
         if kind not in self.owners:

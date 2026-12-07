@@ -1,6 +1,7 @@
 """The bake's B7 speedups give the same bytes as the code they replaced (docs/tasks/optimize/B7.md): the planes stage's world files kept
 in memory between tiles and flushed once (planes_faces.keep_world/flush_world), box_radii kept per size, and the Arda cache's key and
 copies (bake/arda_cache.py); the planes tiles side by side (FEAT.107, planes_faces_stage.tiles_side_by_side). The whole bake's proof is bake/baseline.sh check fast|full; these are the small cases."""
+# reads: world
 import inspect
 import json
 import os

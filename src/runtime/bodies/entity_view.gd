@@ -75,8 +75,7 @@ const POSE_CLIPS: Array[Array] = [
 	["combat_bow", "ranged_bow_idle"],
 	# Bare-handed, the fists up where the body has KayKit's guard; otherwise it stands (guard()).
 	["combat_unarmed", "unarmed_idle"],
-	# Holding a delayed action.
-	["cast", "spell_simple_idle"],
+	["cast", "spell_double_idle"],
 	# Lying down: asleep, knocked down, or hurt.
 	["sleep", "pose_lie"],
 	["bashed", "pose_lie"],
@@ -209,9 +208,11 @@ const ACTION_CLIPS: Array[Array] = [
 	["stab", "sword_dash", "sword_attack", "punch_jab", "attack-melee-right", "weapon", "attack",
 		"bite_front"],
 	["die", "death01", "death", "die", "dead"],
-	["cast_start", "spell_simple_enter"],
-	["cast_release", "spell_simple_shoot"],
-	["cast_break", "spell_simple_exit", "idle_no", "emote-no"],
+	["cast_start", "spell_double_enter"],
+	["cast_release", "spell_double_shoot"],
+	["cast_break", "spell_double_exit"],
+	["cast_lost", "idle_no", "emote-no"],
+	["cast_struck", "hit_chest"],
 	["sit_down", "sitting_enter"],
 	["stand_up", "sitting_exit"],
 	["get_up", "laytoidle"],
@@ -256,8 +257,16 @@ const STRIKES: Dictionary[String, Vector2] = {
 	"grip_sword_regular_b": Vector2(0.36, 0.47), "melee_hook": Vector2(0.45, 0.58),
 	"punch_cross": Vector2(0.17, 0.25), "sword_dash": Vector2(0.13, 0.185), "grip_sword_dash": Vector2(0.13, 0.19),
 	"sword_attack": Vector2(0.215, 0.27), "grip_sword_attack": Vector2(0.22, 0.27), "grip_2h_stab": Vector2(0.21, 0.29),
+	"spell_double_shoot": Vector2(0.0, 0.5),
 }
 const STRIKE_DEFAULT := Vector2(0.24, 0.4)
+const FOLLOWED_BY: Dictionary[String, String] = {"cast_release": "cast_break", "cast_lost": "cast_break",
+	"cast_struck": "cast_break"}
+const LEFT: String = "left"
+const RIGHT: String = "right"
+const BETWEEN: String = "between"
+const HAND_ANCHORS: Dictionary[String, String] = {"spell_double_enter": BETWEEN, "spell_double_idle": BETWEEN,
+	"spell_double_shoot": BETWEEN, "spell_double_exit": BETWEEN}
 ## How far each swing clip carries the upper body forward on its own, up to its follow-through, as a share of the
 ## figure's height: the head's travel, the most of three bodies measured (Knight, Army_Knight_Blue,
 ## Ironbound_Marauder; the orc's is the longest, its big head bending furthest). The lunging slashes, the hook and
@@ -823,6 +832,27 @@ var rigs: RigPool
 func retire() -> void:
 	BodyModel.surrender(self)
 	queue_free()
+
+static func anchor_of(clip: String) -> String:
+	return HAND_ANCHORS.get(clip.get_file().split("|")[-1].to_lower(), RIGHT)
+
+func hand_anchor() -> Vector3:
+	var clip: String = str(animator.current_animation) if animator != null else ""
+	match anchor_of(clip):
+		LEFT:
+			return hand_point(LEFT)
+		BETWEEN:
+			return (hand_point(LEFT) + hand_point(RIGHT)) * 0.5
+	return hand_point(RIGHT)
+
+func hand_point(side: String) -> Vector3:
+	if skeleton != null and is_instance_valid(skeleton):
+		var bone: int = skeleton.find_bone("LeftHand" if side == LEFT else "RightHand")
+		if bone < 0:
+			bone = skeleton.find_bone("RightHand")
+		if bone >= 0:
+			return skeleton.global_transform * skeleton.get_bone_global_pose(bone).origin
+	return global_position + Vector3.UP * figure_height() * global_transform.basis.get_scale().y * 0.6
 
 ## How long the clip a pose plays lasts, in seconds; 0 where the figure has none.
 func clip_length(pose: String) -> float:

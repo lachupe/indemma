@@ -7,9 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "0caef9a93255 2026-12-04"
-stage: "shots"
-stage_note: "test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FIX.864 on a main checkout with a Godot slot"
 prove_by: "startup_in_game_smoke"
+stage: "shots"
+stage_note: "prove red on 2bf649aade only on the exit LEAK count when run alone (checks pass); waits for FIX.986 (the exit walk stops before the script keeper)"
 ---
 
 # FIX.864 — Before login the start windows stand right of the middle: the hidden player's frame still takes the left of the window area

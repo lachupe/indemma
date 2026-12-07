@@ -3,7 +3,7 @@
 
     python3 tools/planes_tile_replay.py RUN INPUTS --cells=X0,X1,Y0,Y1 --dump=DIR [--readings=FILE] [--steps=a,b]
 
-RUN is a snapshot run of a land bake (bake/release.sh keeps it: <trial>/runs/<stamp>-release-land); its `write` snapshot (the world
+RUN is a snapshot run of a land bake (a release's scratch folder runs/<stamp>-release-land, kept by hand); its `write` snapshot (the world
 before the planes stage) is copied into a scratch folder and the planes stage (tools/planes_faces_stage.py run()) runs there over the
 one block --cells (a planes tile's cells, as planes_faces_stage.tiles_of() cuts them: a kept tile's file name tile_X0_X1_Y0_Y1.pkl),
 the surface's INPUTS (the bake's surface_inputs.pkl). After each step of bake/planes_region.py (STEPS), the region context's numpy

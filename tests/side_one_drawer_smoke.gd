@@ -52,7 +52,7 @@ const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
 ## Commander's Tent, a miniature's ground floor in an instance with floors over and under it (f).
 ## 255 and 606: land rooms with one-way floors (`open` sides, g). 761 (Dank Grove, a storey under the land) and 11350 (an Attic, a storey
 ## over it): the world's rooms off storey 0, whose kit walls SideDraw draws at their storey (FEAT.67 S4 B2: (a) and (b) there).
-const PLACES: Array[String] = ["2840", "117864", "110445", "1589", "34062", "18808", "255", "606", "761", "11350"]
+const PLACES: Array[String] = ["2840", "117864", "110445", "1589", "34062", "18808", "255", "606", "761", "11350", "99388"]
 const SHOWN: int = 8
 ## Node names the old opening builders gave what they stood on a side (FenceDoors' run and posts, a kit's arch, the stone wall's gate);
 ## the group of a natural bank or hedge run (RoomBorders.BARRIER). None stands on a side the bake draws (S2).
@@ -75,6 +75,20 @@ func drawers_of(window: MapWindow, view: MapRoomView, id: String, side: int, pre
 	if not SideNodes.edge_nodes(window, view, side, false).is_empty():
 		shown.append("edge")
 	return shown
+
+func drawn_edges(draw: SideDraw) -> Dictionary[int, bool]:
+	var out: Dictionary[int, bool] = {}
+	if draw == null or draw.pieces == null or not draw.is_visible_in_tree():
+		return out
+	for tile: Vector4i in draw.built:
+		if not draw.built[tile].is_visible_in_tree():
+			continue
+		var span: Vector2i = draw.span_of(tile)
+		for at: int in range(span.x, span.x + span.y):
+			var edge: int = draw.pieces.data.decode_u32(at * SidePieces.RECORD + 17)
+			if not draw.pieces.shell_gap(edge, tile.x) and not draw.pieces.shell_wall(at) and draw.shows(edge):
+				out[edge] = true
+	return out
 
 ## The index of room `id`'s side `side`'s edge in the bake's file, where SideDraw draws it (SidePieces.draws()); -1 where it does not. The
 ## face's own key where the bake keyed that face alone (SidePieces.key_of(): a plank door's wall, a kit wall whose room across keeps its side).
@@ -260,6 +274,8 @@ func run() -> void:
 	var by_old: Dictionary[String, int] = {}
 	var old_seen: Dictionary[String, bool] = {}
 	var kit_doors: int = 0
+	var shell_shown: Array[String] = []
+	var shell_count: int = 0
 	var off_arch: Array[String] = []
 	var local_bake: int = 0
 	var local_drawn: int = 0
@@ -291,6 +307,7 @@ func run() -> void:
 		await await_until(func() -> bool: return draw.waiting().is_empty(), 60.0, "SideDraw's tiles round %s" % place)
 		var present: Dictionary[int, bool] = SideNodes.side_draw_edges(draw)
 		left_out.append_array(walls_left_out(draw, map, window.current))
+		var really: Dictionary[int, bool] = drawn_edges(draw)
 		var in_frame: Dictionary[int, bool] = edges_drawn(draw, false)
 		var in_reach: Dictionary[int, bool] = edges_drawn(draw, true)
 		for id: String in window.views:
@@ -308,6 +325,13 @@ func run() -> void:
 							stands.append("%d nodes" % own.size())
 						if not stands.is_empty():
 							old_decides.append("%s:%s (%s) %s" % [id, Grid.SIDES[side], map.rooms[id].get("name", ""), ", ".join(stands)])
+				if exits.has(Grid.SIDES[side]) and SidePieces.drawer_of(map, window.overlay, id, side) == "shell" \
+						and not ways_seen.has(id + ":" + str(side)):
+					ways_seen[id + ":" + str(side)] = true
+					shell_count += 1
+					var on_shell: PackedStringArray = drawers_of(window, view, id, side, really)
+					if not on_shell.is_empty() or not wall_nodes(view, side).is_empty():
+						shell_shown.append("%s:%s (%s) %s" % [id, Grid.SIDES[side], map.rooms[id].get("name", ""), "+".join(on_shell)])
 				if exits.has(Grid.SIDES[side]) and not ways_seen.has(id + ":" + str(side)) \
 						and SidePieces.drawer_of(map, window.overlay, id, side) == "bake":
 					ways_seen[id + ":" + str(side)] = true
@@ -343,7 +367,12 @@ func run() -> void:
 						open_built.append(label + " " + ", ".join(own_nodes.slice(0, 4).map(func(n: Node) -> String: return str(view.get_path_to(n)))))
 				if category == "bake" and not wall_nodes(view, side).is_empty():
 					old_on_bake.append(label)
-				if not category in ["bake", "city", "open", "sea_cliff"]:
+				if category == "shell":
+					shell_count += 1
+					var on_side: PackedStringArray = drawers_of(window, view, id, side, really)
+					if not on_side.is_empty() or not wall_nodes(view, side).is_empty():
+						shell_shown.append(label + " " + "+".join(on_side))
+				if not category in ["shell", "bake", "city", "open", "sea_cliff"]:
 					not_small.append(label)
 				# A sea cliff's edge (FIX.617 item 5): the cliff room's SeaCliffs face is its one drawer; the room of water across shows nothing.
 				if category == "sea_cliff":
@@ -376,6 +405,20 @@ func run() -> void:
 	for label: String in twice.slice(0, SHOWN) + not_bake.slice(0, SHOWN) + lacking.slice(0, SHOWN) + ways_old.slice(0, SHOWN):
 		print("  " + label)
 	print("Local rooms: %d `bake` sides, %d shown by SideDraw alone" % [local_bake, local_drawn])
+	var drawn_sides: int = 0
+	var drawn_wrong: Array[String] = []
+	var map_ways: EdgeWays = EdgeWays.of(map, window.overlay)
+	for room: String in map.rooms:
+		for side: int in range(Grid.SIDES.size()):
+			var drawn_record: EdgeWay = map_ways.baked_record(room, Grid.SIDES[side])
+			if drawn_record == null or drawn_record.kind != EdgeWay.DRAWN:
+				continue
+			drawn_sides += 1
+			var drawer: String = SidePieces.drawer_of(map, window.overlay, room, side)
+			if drawer in ["no_record", "opening", "door"]:
+				drawn_wrong.append("%s %s: %s" % [room, Grid.SIDES[side], drawer])
+	check(drawn_wrong.is_empty(), "A side whose baked edge is DRAWN is the way in's or the bake's, never the room's own guess (%d of %d are): %s" % [
+		drawn_wrong.size(), drawn_sides, drawn_wrong.slice(0, SHOWN)])
 	check(local_bake == 0 or local_drawn > 0, "Where the bake draws a side of a room in a frame, SideDraw shows it there (%d of %d)" % [local_drawn, local_bake])
 	check(counted.size() >= 50, "The places hold closed sides to count (%d)" % counted.size())
 	check(twice.is_empty(), "No closed side is drawn by more than one drawer (%d are): %s" % [twice.size(), twice.slice(0, SHOWN)])
@@ -387,7 +430,10 @@ func run() -> void:
 		ways_old.size(), ways_old.slice(0, SHOWN)])
 	check(old_on_bake.is_empty(), "No node of the room's own builders stands on a side the bake draws, wherever the room is drawn (%d do): %s" % [
 		old_on_bake.size(), old_on_bake.slice(0, SHOWN)])
-	check(not_small.is_empty(), "Every closed side is owned by the bake, a city, an open floor or a sea cliff's face (%d are not): %s" % [
+	print("Sides the cave shell draws: %d, with a side piece or a room's own wall: %d" % [shell_count, shell_shown.size()])
+	check(shell_shown.is_empty(), "Where the cave shell draws a side, no side piece and no wall of the room's own stands (%d do): %s" % [
+		shell_shown.size(), shell_shown.slice(0, SHOWN)])
+	check(not_small.is_empty(), "Every closed side is owned by the cave shell, the bake, a city, an open floor or a sea cliff's face (%d are not): %s" % [
 		not_small.size(), not_small.slice(0, SHOWN)])
 	check(sea_cliff_wrong.is_empty(), "A sea cliff's edge is drawn by its cliff room's SeaCliffs face alone (%d are not): %s" % [
 		sea_cliff_wrong.size(), sea_cliff_wrong.slice(0, SHOWN)])

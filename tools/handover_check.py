@@ -60,7 +60,7 @@ def check_clean(root: Path) -> str | None:
 
 def scripted(path: str) -> bool:
     """A conflict tools/land_package.sh resolves by itself: task views and ticket records by tools/merge_task_views.py (the one
-    rule of what a landing merges by script for them), props.json.gz, the hand layers."""
+    rule of what a landing merges by script for them), props.json.gz, the hand layers, the ADR index (tools/adr_index.py merge)."""
     import merge_task_views  # noqa: PLC0415
     try:
         import facts  # noqa: PLC0415  (the registry merges by row, its page is regenerated: FIX.800)
@@ -68,7 +68,7 @@ def scripted(path: str) -> bool:
     except ImportError:  # a test's fixture repo carries no bake/
         by_facts = False
     return (by_facts or merge_task_views.is_view(path) or merge_task_views.is_record(path)
-            or path == "data/overlays/props.json.gz"
+            or path in ("data/overlays/props.json.gz", "docs/adr/INDEX.md")
             or (path.startswith("data/overlays/") and path.endswith("_hand.json")))
 
 
@@ -159,7 +159,9 @@ def check_gate(root: Path) -> tuple[str | None, dict]:
     if record.get("dirty"):
         return "the gate for HEAD ran on a dirty tree: commit, then gate again", record
     if record.get("status") != 0:
-        return f"the gate for HEAD did not pass (status {record.get('status')}): {record.get('line')}", record
+        accept = run(sys.executable, str(ROOT / "tools/gate_results.py"), "accept", "--head=" + head, root=root)
+        if accept.returncode != 0:
+            return f"the gate for HEAD did not pass (status {record.get('status')}): {record.get('line')}; {accept.stdout.strip()}", record
     own = tests_new_to_main(root, record.get("reds", [])) if record.get("needs_bake") else []
     record["own_reds"] = own
     new_reds = [n for n in record.get("new_reds", []) if n not in own]

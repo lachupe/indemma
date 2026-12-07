@@ -20,7 +20,7 @@ from bake.fineio import write_fine  # noqa: E402
 
 
 def looped(runs, shape, code=None):
-    """The readers' old loop (bake/face_kinds.py load_water(), bake/landmarks.py water_labels())."""
+    """The readers' old loop (bake/face_kinds.py load_water(), bake/tools/landmarks.py water_labels())."""
     labels, wet = np.zeros(shape, np.int32), np.zeros(shape, bool)
     for row, first, length, reach in runs.tolist():
         if not 0 <= row < shape[0]:

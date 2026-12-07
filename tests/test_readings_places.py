@@ -4,6 +4,7 @@ shipped layer against the accept list, the stored readings and the hand layers.
 
     python3 -m unittest tests/test_readings_places.py
 """
+# reads: world
 import json
 import os
 import sys

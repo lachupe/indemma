@@ -1,11 +1,13 @@
 ---
 id: "PERF.47"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+landed: "76c42b8ace26 2026-12-06"
+proven: "2bf649aadea6 2026-12-07 test_texture_imports.py"
 ---
 
 # PERF.47 — Texture compression: GPU-compress the 144 lossless Meshy rustic prop textures; BC7 for detailed colour-and-alpha textures; the install skills know the rule
@@ -57,11 +59,33 @@ machine's CAPTURES allows; never in parallel). Store push of the re-imported pac
 - Compression discussion 2026-12-01 (Release session): zstd on top of the GPU formats for downloads (FEAT.424
   slice 4); measured .ctex 37% with zstd -19, .scn 82%.
 
+- 2026-12-06 (release train): the 144 rustic textures were already VRAM-compressed by fc294ded50 (orphan pictures) and
+  the BC7 rule by 565f09ef31 (both 2026-12-01); the ticket was never closed. The gap left: the rule read only pictures
+  extracted beside a .glb. Pictures a .gltf links by uri (megakit rocks and foliage, the pirate kit's ship atlases),
+  and pictures the 3D layers' code loads by res:// path (floors, the mountain's maps, weather sprites, the emaceart
+  atlas) stayed lossless: 21 of them, 64.5 MB of RGBA8 video memory. Now `tools/texture_imports.py` reads .gltf too,
+  follows image uris, and scans the code of DRAWN_IN_3D (src/runtime rooms, render, world, ground, bodies, features;
+  src/shared) for `res://assets/...` pictures; a templated path (murals, icons, zone paintings) is not followed, so
+  those stay lossless as the user's 2D art. A code-named data map (height in alpha, normals the shaders read raw with
+  hint_default_white) imports BC7 like the ground's and the cave stones' already did, never as an engine normal map
+  (that keeps two channels). Texture arrays (2d_array_texture importer) are left to their importer. Lossless
+  exceptions are KEPT_LOSSLESS, each with its reason: the kits' palette colormaps (flat colour cells that mipmaps and
+  4x4 blocks bleed into each other, 1 MB each) and the 32x32 pirate palette atlases. The foliage BC7 pattern skipped
+  `Leaves_NormalTree_C.png` for the word "normal" in its name: the skip is now bark only, and a real normal map is
+  known from its model's material.
+- Measured after the re-import (arch, 2026-12-06): the 21 pictures' imported files 35.9 MB (9 BPTC, 12 S3TC, with
+  mipmaps) against 64.5 MB of RGBA8 before: 28.6 MB less video memory (44 %). `Atlas_Pirate.png` (1024x1024) is named
+  by no model and no code: never loaded, only pack bytes (PERF.25's unused-asset removal).
+- PERF.21 (every 3D texture compressed) is closed into this one (Fable's review of perf topic 2, 2026-12-06); its
+  per-view texture memory line moved to PERF.2.
+
 ## Handoff / resume
 
-Updated: 2026-12-01 CET
-Commit: none
-Implemented: the ticket
-Validation: none
-Next action: the laptop session takes it (channel), branch, gate, PLEASE LAND to the Coordinator
-Blockers / unverified: why the rustic textures escaped FEAT.148's rule
+Updated: 2026-12-06 CET
+Commit: branch perf/47-texture-compression
+Implemented: the rule covers every picture drawn in 3D; 21 .import files rewritten and re-imported; the five install
+skills name the wider rule; tests for .gltf uris, code-named pictures, texture arrays and the reasons of the exceptions
+Validation: tests/test_texture_imports.py (15 pass, the shipped-assets check included); texture_imports.py check: 0
+Next action: none (the coordinator pushes the changed .import files' packs to the store with the landing)
+Blockers / unverified: no before/after pictures (screenshots go to the laptop; the formats are those the ground and
+props already draw with)

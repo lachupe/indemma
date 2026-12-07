@@ -439,10 +439,16 @@ func keeper_checks() -> void:
 	var witch_king: Dictionary = RoomOccupantsBodies.appearance_for(occupants, npc("The Witch-King of Angmar"))
 	check(witch_king.get("archetype") == "wraith" and not "Zombie" in str(witch_king.get("clips", {})),
 		"the Witch-king does not walk like a zombie: " + str(witch_king.get("clips", {})))
-	# The Eagle is exported with its wings spread, so its height is on the catalogue's scale.
 	var eagle_look: Dictionary = RoomOccupantsBodies.appearance_for(occupants, npc("a great eagle"))
-	check(eagle_look.get("notable") == "great-eagle" and float(eagle_look.get("height", 9.0)) < 0.7,
-		"a great eagle is not drawn as wide as a room: %.2f" % float(eagle_look.get("height", 9.0)))
+	var eagle_scene: PackedScene = load(str(eagle_look.get("model", ""))) as PackedScene
+	var eagle_body: Node3D = eagle_scene.instantiate() as Node3D if eagle_scene != null else Node3D.new()
+	var eagle_bounds: AABB = BodyModel.measure(eagle_body)
+	var span: float = maxf(eagle_bounds.size.x, eagle_bounds.size.z) * BodyModel.fit_factor(eagle_bounds, float(eagle_look.get("height", EntityView.HEIGHT))) \
+		if eagle_bounds.size.y > 0.0 else 0.0
+	eagle_body.free()
+	var eagle_room: Rect2 = occupants.room_rect
+	check(eagle_look.get("notable") == "great-eagle" and span > 0.0 and span < minf(eagle_room.size.x, eagle_room.size.y),
+		"a great eagle is not drawn as wide as a room: its wings %.2f across a floor of %s" % [span, eagle_room.size])
 
 	# Whichever way the player faces, with the camera looking the same way, the keeper stays in front of them.
 	var rect: Rect2 = occupants.room_rect

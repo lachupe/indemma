@@ -926,5 +926,39 @@ class MachineLib(unittest.TestCase):
         self.assertEqual(self.sh("power_profile", PATH=f"{fake}:{self.env['PATH']}"), "performance")
 
 
+class GpuRunStopsItsGodot(unittest.TestCase):
+    """FIX.985: tools/headless_gpu_run.sh starts Godot in a session of its own (setsid); when godot_slot.sh's timeout
+    stops the runner, the Godot it started must end with it, or it runs on outside any slot."""
+
+    def test_a_stopped_runner_takes_its_godot_with_it(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            project = root / "project"
+            project.mkdir()
+            (project / "project.godot").write_text('config/name="stub"\n')
+            pidfile = root / "godot.pid"
+            godot = root / "godot"
+            godot.write_text(f'#!/usr/bin/env bash\necho $$ > "{pidfile}"\nexec sleep 60\n')
+            godot.chmod(0o755)
+            device = root / "device"
+            device.write_text("")
+            env = {**os.environ, "GODOT_SLOT_HELD": "1", "DISPLAY": ":0"}
+            runner = subprocess.Popen(
+                [str(Path(HELPER).parent / "headless_gpu_run.sh"), f"--out={root / 'out'}", "--method=forward_plus",
+                 "--display=window", f"--godot={godot}", f"--project={project}", f"--render-node={device}",
+                 f"--vk-icd={device}", f"--egl-vendor={device}", "--timeout=60"],
+                env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            deadline = time.time() + 20
+            while not (pidfile.exists() and pidfile.read_text().strip()) and time.time() < deadline:
+                time.sleep(0.1)
+            pid = int(pidfile.read_text())
+            runner.terminate()
+            runner.wait(timeout=20)
+            deadline = time.time() + 10
+            while Path(f"/proc/{pid}").exists() and time.time() < deadline:
+                time.sleep(0.1)
+            self.assertFalse(Path(f"/proc/{pid}").exists(), "the Godot outlived its stopped runner")
+
+
 if __name__ == "__main__":
     unittest.main()

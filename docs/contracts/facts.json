@@ -186,7 +186,7 @@
       "tools/place_culture.py",
       "tools/props_flag_sets.py",
       "tools/room_notes.py",
-      "tools/separator_audit.py"
+      "bake/tools/separator_audit.py"
      ],
      "removed_by": "FIX.800 step 5"
     }
@@ -341,10 +341,10 @@
    "owner": "bake/side_pieces_file.py:read",
    "record": "data/world/side_pieces.bin",
    "readers": [
-    "tools/place_walls_census.py",
+    "bake/tools/place_walls_census.py",
     "tools/side_closers_census.py",
     "tools/asset_list.py",
-    "tools/doors_census.py"
+    "bake/tools/doors_census.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -498,7 +498,7 @@
    "sees": "how high a room's floor stands; the story decides a land room's (storey 0), its frame's land a frame room's, its seat a miniature's land room's, and every later pass keeps what an earlier one guaranteed",
    "stage": "3 bake Python",
    "owner": "bake/story.py",
-   "record": "data/world/heights.json rooms[].floor; story.guarantees (every bound the story gave, read back by bake/verify.py guarantee_faults())",
+   "record": "data/world/heights.json rooms[].floor; story.guarantees (every bound the story gave, read back by bake/tools/verify.py guarantee_faults())",
    "readers": [
     "bake/fine_stage.py",
     "bake/hand.py",
@@ -510,11 +510,32 @@
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "bake/verify.py"
+    "bake/tools/verify.py"
    ],
-   "drawn_check": "tests/test_floor_guarantees.py (the bake's story records its guarantees; bake/verify.py reads each back from the final floors and lists the broken ones by kind)",
+   "drawn_check": "tests/test_floor_guarantees.py (the bake's story records its guarantees; bake/tools/verify.py reads each back from the final floors and lists the broken ones by kind)",
    "ticket": "FIX.365 (the later passes that still write floors: keep_statements, the water's levels, the planes solve; FIX.533, FIX.607, FIX.618, FIX.366 are kinds of the read-back's list)",
    "state": "open"
+  },
+  {
+   "id": "miniature.step_floor",
+   "sees": "how high a room of a miniature stepped on a slope stands (ADR 0180): each room at the land's height under it within the land's spread, two touching rooms at most STEP_MOST apart, a room the hand states at its own floor, a room lifted off its ground at its own plane with no step (the land does not rise to it, FIX.366); once the land is final, a stepped room whose centre the fine grid cannot hold (none of the four points read there on its plate) takes the floor the land reads at its centre, its plate, its step and its room's floor alike",
+   "stage": "3 bake Python",
+   "owner": "bake/surface_plates.py:terrace_steps",
+   "record": "data/world/surface.json terraces[].steps (and `held`); data/world/heights.json rooms[].floor; surface.json plates[].f",
+   "readers": [
+    "tools/room_planes.py",
+    "tools/planes_faces_stage.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/height_invariants_smoke.gd",
+    "tests/test_miniature_terraces.py",
+    "tests/test_stepped_floors_off.py"
+   ],
+   "drawn_check": "tests/height_invariants_smoke.gd: every plate's floor reads exactly at its centre (the stage contract's re-floor, surface_plates.refloor_unheld_steps(), is part of this owner's rule); every room of a stepped terrace stands in heights.json at its plate's floor (height_invariants.stepped_floors_off())",
+   "ticket": "FIX.968 (old red height_invariants: Combe's stepped rooms)",
+   "state": "settled"
   },
   {
    "id": "hand.face_line",
@@ -532,7 +553,7 @@
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "bake/verify.py"
+    "bake/tools/verify.py"
    ],
    "drawn_check": "tests/test_hand_face_lines.py",
    "ticket": "FIX.798 call C",
@@ -689,7 +710,7 @@
    "guards": [
     "tests/edge_kinds_smoke.gd"
    ],
-   "drawn_check": "tools/place_walls_census.py exit_windows() (tests/test_exit_windows.py, FIX.833 hole 2c): on side_pieces.bin, every corridor the side stage cleared and T3 held (side_ways.json.gz beside it, bake-only: side_frames.ways_doc(), side_pieces.way_row(): exit_way()'s rectangle and the keys T3 lets stand) is asked T3's own test (way_hits(), side_checks.corridor_hits(); across_ways(), the miniatures' closed_across_way too): no piece in it; every side with a flagged exit is counted windowed, over_wall (call A, reported) or with no window (reported). The records themselves: src/shared/rooms/edge_table.gd exit_problems() (T10), the edge bake stops on it",
+   "drawn_check": "bake/tools/place_walls_census.py exit_windows() (tests/test_exit_windows.py, FIX.833 hole 2c): on side_pieces.bin, every corridor the side stage cleared and T3 held (side_ways.json.gz beside it, bake-only: side_frames.ways_doc(), side_pieces.way_row(): exit_way()'s rectangle and the keys T3 lets stand) is asked T3's own test (way_hits(), side_checks.corridor_hits(); across_ways(), the miniatures' closed_across_way too): no piece in it; every side with a flagged exit is counted windowed, over_wall (call A, reported) or with no window (reported). The records themselves: src/shared/rooms/edge_table.gd exit_problems() (T10), the edge bake stops on it",
    "ticket": "FIX.833 (Fable's E1 and calls A, D, 2026-12-03)",
    "state": "open"
   },
@@ -702,7 +723,7 @@
    "readers": [
     "bake/city_ring.py",
     "bake/side_pieces.py",
-    "tools/place_walls_census.py"
+    "bake/tools/place_walls_census.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -752,7 +773,7 @@
     "bake/side_kits.py",
     "bake/side_pieces.py",
     "bake/side_compose.py",
-    "tools/place_walls_census.py"
+    "bake/tools/place_walls_census.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -802,7 +823,7 @@
     "tests/test_rooms_stacked.py",
     "tests/test_side_frames.py"
    ],
-   "drawn_check": "tools/place_walls_census.py --stretches (one_floor: two keys drawn apart by their floors whose laid pieces stand on one floor; double: two keys drawn together laying one line twice; both read the laid side_pieces.bin)",
+   "drawn_check": "bake/tools/place_walls_census.py --stretches (one_floor: two keys drawn apart by their floors whose laid pieces stand on one floor; double: two keys drawn together laying one line twice; both read the laid side_pieces.bin)",
    "ticket": "FIX.793 r8c (Fable review 2026-12-05 finding 7: four deciders of \"stacked\")",
    "state": "settled"
   },
@@ -1111,13 +1132,13 @@
     "tests/test_way_supports.py",
     "tests/way_openings_smoke.gd"
    ],
-   "drawn_check": "tools/vertical_ways_census.py (reads the records; the gate: ceilings in tests/way_plate_ratchet.json, tests/test_vertical_ways_census.py)",
+   "drawn_check": "bake/tools/vertical_ways_census.py (reads the records; the gate: ceilings in tests/way_plate_ratchet.json, tests/test_vertical_ways_census.py)",
    "ticket": "FIX.795: steps 1-2 here (the rules once, in WayRules, run by bake_ways.gd; game and Python read the records); step 3 the branch \"side passage\" (WayRules.side_passage(), GroundWays.passage(); the shell opens the record's passage); step 4 supports (WayRules.lean(), GroundWays.deck_ladder(), ADR 0228; the shell's seat keeps a climbed way against its rock, bake/cave_shell/ways.py lean_back()); step 5 a way down whose plate cannot hold its opening takes WayRules.small_kind() (`small_kind`; a way with a door the trapdoor with its leaf in any room, a natural hole only without a door), else a bake error naming the room (bake_ways.gd, tests/way_plate_ratchet.json); step 6 open",
    "state": "settled"
   },
   {
    "id": "way.lid",
-   "sees": "where a way up or down's lid (hatch, trapdoor) lies: on the way's end, as the way's record stands it; a way down's over exactly its opening (way.opening), shut or hidden (a hidden one's cover until found)",
+   "sees": "where a way up or down's lid (hatch, trapdoor) lies: on the way's end, as the way's record stands it; a way down's over exactly its opening (way.opening; over the shell's hole where the shell cut it), shut or hidden (a hidden one's cover until found)",
    "stage": "6 game",
    "owner": "src/shared/map/room_ways.gd:hatch",
    "record": "data/world/ways.json.gz (the end's at and facing: the way's frame the lid lies in)",
@@ -1438,12 +1459,12 @@
    "owner": "bake/mouth_land.py:lay_all",
    "record": "data/world/mouth_seats.json#seats",
    "readers": [
-    "bake/verify.py:mouth_faults",
+    "bake/mouth_faults.py:mouth_faults",
     "bake/mouth_choice.py:drawn_table",
     "src/runtime/rooms/cave_mouth.gd:seat_of",
     "src/runtime/world/model_footing.gd:inset",
     "src/runtime/rooms/room_exits.gd:mouth_approaches",
-    "bake/seat_census.py:census",
+    "bake/tools/seat_census.py:census",
     "tools/entrance_report.py:census"
    ],
    "mirrors": [],
@@ -1490,7 +1511,7 @@
     "tests/test_support_surface.py",
     "tests/test_pieces_on_support.py"
    ],
-   "drawn_check": "tools/pieces_hang.py hanging() over the folder's side_pieces.bin (world_bake.py --verify, pieces_on_support())",
+   "drawn_check": "tools/pieces_hang.py hanging() over the folder's side_pieces.bin (bake/tools/verify.py, pieces_on_support())",
    "ticket": "FIX.792 (bake side settled: steps 1-5; the game's ground functions, way-in seats and frame land are steps 6-8)",
    "state": "open"
   },
@@ -1533,13 +1554,19 @@
    "owner": "src/shared/map/height/plate_rim.gd",
    "record": "",
    "readers": [],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "bake/surface_plates.py",
+     "of": "src/shared/map/height/plate_rim.gd",
+     "parity": "tests/test_front_stair_plates.py"
+    }
+   ],
    "forbid": [],
    "guards": [
     "tests/test_rim_easing_owner.py"
    ],
    "drawn_check": "",
-   "ticket": "FIX.795 (way_records.py radius_toward(): no Python copy)",
+   "ticket": "FIX.795; the bake's one Python reading of a rim: surface_plates.rim_radius()",
    "state": "settled"
   },
   {
@@ -1591,7 +1618,7 @@
     "tests/test_plate_holds_opening.py",
     "tests/way_openings_smoke.gd"
    ],
-   "drawn_check": "tools/vertical_ways_census.py (holds_nowhere: the plated ways whose plate holds no opening, read from the records)",
+   "drawn_check": "bake/tools/vertical_ways_census.py (holds_nowhere: the plated ways whose plate holds no opening, read from the records)",
    "ticket": "FIX.731: the small kind's reach is WayRules.small_plate_reach() (the one owner of way sizes), handed to the planes stage in the settle input (bake_facts.gd way_down_reach)",
    "state": "settled"
   },
@@ -1733,13 +1760,19 @@
     "width",
     "with"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "bake/building_fronts.py",
+     "of": "src/runtime/world/model_footing.gd",
+     "parity": "tests/test_building_fronts.py"
+    }
+   ],
    "forbid": [],
    "guards": [
     "tests/test_building_fronts.py",
     "tests/building_front_row_smoke.gd"
    ],
-   "drawn_check": "bake/verify.py house faults: a hand-modelled front the game draws nothing at fails unless KNOWN_NO_MODEL (house_faults.faults() no_model)",
+   "drawn_check": "bake/tools/verify.py house faults: a hand-modelled front the game draws nothing at fails unless KNOWN_NO_MODEL (house_faults.faults() no_model)",
    "ticket": "MAPEDIT.1122 (21446 E, the elven boathouse); FIX.785 slice 2",
    "state": "settled"
   },
@@ -2073,6 +2106,62 @@
    "state": "open"
   },
   {
+   "id": "space.ground_level",
+   "sees": "how high a space standing in the world draws its ground and stands: a miniature on its FIX.366 level, a space by its front room on that room's floor, a footprint on the land where rooms meet it openly (the front room's floor where it is open toward it, else the open rooms' median where they agree within a step), never a mean of the land across a face",
+   "stage": "planes",
+   "owner": "bake/footprint_levels.py:levels",
+   "record": "heights.json `spaces` {space id: {\"level\"}}",
+   "readers": [
+    "src/shared/map/height/layout_land.gd:space_level",
+    "src/shared/map/world_surface.gd:load_fine"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "func unbaked\\(",
+     "paths": [
+      "src/shared/map/*.gd",
+      "src/shared/map/*/*.gd"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/test_footprint_levels.py",
+    "tests/miniature_lifts_smoke.gd"
+   ],
+   "drawn_check": "tests/ground_edges_smoke.gd (a room and a footprint beside it meet as one ground or with a seam)",
+   "ticket": "FIX.971",
+   "state": "settled"
+  },
+  {
+   "id": "space.meets_ground",
+   "sees": "whether a room and a world footprint beside it meet as one ground (the colours warp across) or keep a straight seam: the room's side toward the footprint is open (neither C nor L, after closed_sides and the exits rule) and its floor within a step of the footprint's level",
+   "stage": "planes",
+   "owner": "bake/footprint_levels.py:meets",
+   "record": "heights.json `spaces` {space id: {\"meets\": [room ids]}}",
+   "readers": [
+    "src/shared/map/height/layout_land.gd:space_meets",
+    "src/shared/map/layout_placement.gd:stand",
+    "src/shared/ground/ground_edges.gd:room_meets_foot"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "func open_toward\\(|func room_foot_gap\\(",
+     "paths": [
+      "src/shared/ground/*.gd"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/test_footprint_levels.py",
+    "tests/test_footprint_levels_baked.py"
+   ],
+   "drawn_check": "tests/ground_edges_smoke.gd (a room the bake says meets a footprint joins it as one ground where both blend)",
+   "ticket": "FIX.971",
+   "state": "settled"
+  },
+  {
    "id": "room.house_floor",
    "sees": "whether a room under a hand's building model stands on the land levelled under the model, in the land's own surface (no built square plate, no turf apron), on the world's land or in a miniature, when it is on its ground (room.on_ground)",
    "stage": "shared rule",
@@ -2170,7 +2259,7 @@
      ],
      "allow": [],
      "known": [
-      "tools/place_walls_census.py"
+      "bake/tools/place_walls_census.py"
      ],
      "removed_by": "FIX.800 step 8 with FIX.798 step 4"
     }
@@ -2424,7 +2513,7 @@
       "tools/readings_land.py",
       "tools/readings_stats.py",
       "tools/rim_rocks_census.gd",
-      "tools/walk_depth.py"
+      "bake/tools/walk_depth.py"
      ],
      "removed_by": "FIX.800 step 5 widened to the water tuples; a set that differs on purpose gets a named set in terrain_kinds.json (afloat, banked, shores, no_cover)"
     }
@@ -2624,7 +2713,7 @@
     "bake/water_bake.py",
     "bake/dock_water.py",
     "bake/frame_land.py",
-    "tools/two_surfaces_census.py"
+    "bake/tools/two_surfaces_census.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -3739,7 +3828,7 @@
   },
   {
    "id": "way.mouth",
-   "sees": "what the end of a way up or down looks like: its opening (an irregular dark ring in natural rooms, the straight kerbed well in rough and built ones, none of the game's where the cave shell cut it), the stones on its rim, the piece standing over the rim or hanging from the roof, and the arrow on the floor pointing at it",
+   "sees": "what the end of a way up or down looks like: where the record says shell_cut the cave shell is the one drawer of the opening (its edge on its own round line, its lining, its dark bottom and the stones on its rim) and the game draws only what one goes by inside it, the arrow and a lid the bake gave the door (never a natural slope's ramp, never a stand-in hatch); elsewhere its opening (an irregular dark ring in natural rooms, the straight kerbed well in rough and built ones), the stones on its rim, the piece standing over the rim or hanging from the roof, and the arrow on the floor pointing at it",
    "stage": "6 game",
    "owner": "src/runtime/rooms/way_mouth.gd:opening",
    "record": "data/world/ways.json.gz (the end's kind, opening, arrow point via RoomWays.mouth(), material, shell_cut)",
@@ -3870,7 +3959,7 @@
    "guards": [
     "tests/test_building_fronts.py"
    ],
-   "drawn_check": "tests/entrances_smoke.gd check_all(): a portal way standing no model is a door of one house only where the bake's row names (`with`) a front that stands one; bake/verify.py house faults `double` and `no_model`",
+   "drawn_check": "tests/entrances_smoke.gd check_all(): a portal way standing no model is a door of one house only where the bake's row names (`with`) a front that stands one; bake/tools/verify.py house faults `double` and `no_model`",
    "ticket": "FIX.707",
    "state": "settled"
   },
@@ -3913,7 +4002,7 @@
     "tests/moved_room_no_trace_smoke.gd",
     "tests/rules_build_smoke.gd"
    ],
-   "drawn_check": "tests/local_spaces_smoke.gd (every closed building the window stands in Bree's street is on a hole of its frame; every hole of every frame is a cell a room drawn in another frame left)",
+   "drawn_check": "tests/layout_rules.gd stray_holes(), held by tests/map_smoke.gd after every bake (every hole of every frame is a cell a room drawn in another frame left); tests/local_spaces_smoke.gd, nightly (every closed building the window stands in Bree's street is on a hole of its frame)",
    "ticket": "FIX.565 (ADR 0187 extended from the world to every frame)",
    "state": "settled"
   },
@@ -3953,6 +4042,59 @@
    ],
    "drawn_check": "tests/spammed_moves_gait_smoke.gd (the mount's and the rider's animation clip after moves spammed through the explorer's own step: no gait clip once the last walk ends)",
    "ticket": "FIX.867",
+   "state": "settled"
+  },
+  {
+   "id": "figure.cast",
+   "sees": "how a figure casts: the clips of the wind-up, the held cast pose, the release, the exit, a lost concentration (the head shake, then the exit) and a cast broken by a blow or a backfire (the chest hit, then the exit) -- the UAL Spell_Double set, standing as square to the target as the idle stands (FEAT.527: no Spell_Simple clip, no turn added anywhere); which one-shot an action's end leads into (FOLLOWED_BY); a self spell's release goes straight to the exit, a target or area spell throws (the spell's aim, fact spell.identity); and the hand a cast's effects start from, named by the clip row (left, right or between the hands)",
+   "stage": "game runtime",
+   "owner": "src/runtime/bodies/entity_view.gd",
+   "record": "EntityView.POSE_CLIPS and ACTION_CLIPS cast rows, FOLLOWED_BY, HAND_ANCHORS (EntityView.hand_anchor())",
+   "readers": [
+    "src/runtime/bodies/body_model.gd",
+    "src/runtime/bodies/body_actions.gd",
+    "src/runtime/world/combat_blows.gd:release",
+    "src/runtime/world/combat_director.gd:on_cast",
+    "src/runtime/world/fx_show.gd",
+    "src/runtime/world/fx_player.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "(?i)spell_simple_",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.527"
+    },
+    {
+     "pattern": "find_bone\\(\"(Left|Right)Hand\"",
+     "paths": [
+      "src/runtime/world/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.527"
+    },
+    {
+     "pattern": "\\b(look_at|face_off)\\(",
+     "paths": [
+      "src/runtime/world/fx_*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.527"
+    }
+   ],
+   "guards": [
+    "tests/cast_stance_smoke.gd",
+    "tests/combat_smoke.gd",
+    "tests/head_ties_smoke.gd"
+   ],
+   "drawn_check": "tests/cast_stance_smoke.gd (every installed body the library animates, posed through the clips the cast rows resolve to: hip and chest yaw against the root no more than 5 degrees further from the target than the idle's own turn in all four cast clips; every cast row's clip names its hand anchor)",
+   "ticket": "FEAT.527",
    "state": "settled"
   },
   {
@@ -5067,7 +5209,7 @@
    "readers": [
     "bake/cave_shell/outline.py",
     "bake/cave_shell/step.py",
-    "tools/cave_shell_census.py"
+    "bake/tools/cave_shell_census.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -5090,17 +5232,18 @@
   },
   {
    "id": "shell.way_clear",
-   "sees": "which ways of a cave's rooms the shell keeps its rock off and how: every way up or down of a shell room (the ways its rock's rule placed and every other, hidden too, linked ones under the way up they are seen from), its footprint, and the hollow reaching its arrow far enough that neither the rock nor its rim stands over it",
+   "sees": "which ways of a cave's rooms the shell keeps its rock off and how: every way up or down of a shell room (the ways its rock's rule placed and every other, hidden too, linked ones under the way up they are seen from), its footprint, and each way seated so that its spot and its mouth stand on the hollow's open floor inside its room (ways.seat(), a linked pair as one column); a way whose spot is kept (keep_spot: a front stair, a way into a hand's space) never moves: its opening is cut where it stands, the hollow opens round its footprint (field.kept_seats()) and only its arrow is set on the open floor inside its room (ways.place_arrow(), way_records.set_arrow()); no wall leans, and no rim stands, over a way's arrow: the wall's lean falls to upright as it nears the arrow (mesh.lean_off_arrows()), and the ground under the arrow is level (mesh.stands_flat()); the rock is never moved for a way's arrow; the opening it cuts ends on the opening's own outline in the floor, bed and ceiling (ways.cut_shafts(), PULLED_PARTS), the rim and cap over the rock lose the triangles that reach into it whole, its lining starts there, and its rim's stones are the shell's (formations.rim_stones())",
    "stage": "3 bake Python",
-   "owner": "bake/way_records.py:shell_spots",
-   "record": "the way records' `shell_cut` and seated `at`; the shell's tiles",
+   "owner": "bake/cave_shell/mesh.py:lean_off_arrows",
+   "record": "the way records' `shell_cut`, seated `at` and, for a kept spot, `arrow_off`; the shell's tiles",
    "readers": [
+    "bake/way_records.py",
     "bake/cave_shell/rooms.py",
     "bake/cave_shell/ways.py",
     "bake/cave_shell/field.py",
     "bake/cave_shell/mesh.py",
     "bake/cave_shell/step.py",
-    "tools/vertical_ways_census.py"
+    "bake/tools/vertical_ways_census.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -5114,13 +5257,61 @@
      "allow": [],
      "known": [],
      "removed_by": "FIX.931 slice 6 (a way's arrow had two lists: the hollow's, and a cut of the rim and top over ways down the shell cut, which left notches; ways up and the ways other rules placed kept the rim over their arrow)"
+    },
+    {
+     "pattern": "\\bARROW_HOLLOW\\b|\\barrow_boxes\\b|\\bseat_ups\\b",
+     "paths": [
+      "bake/*.py",
+      "bake/*/*.py",
+      "tools/*.py",
+      "tests/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.954 B (a hollow carved round every arrow opened ribs, F02's nine; every way is seated on the open floor instead)"
     }
    ],
    "guards": [
     "tests/test_cave_shell_ways.py"
    ],
-   "drawn_check": "tools/vertical_ways_census.py arrow_buried over the baked world (tests/way_plate_ratchet.json): no way's arrow under the shell's ground, rim or cap",
-   "ticket": "FIX.931 slice 6",
+   "drawn_check": "bake/tools/vertical_ways_census.py arrow_buried over the baked world (tests/way_plate_ratchet.json): no way's arrow under the shell's ground, rim or cap",
+   "ticket": "FIX.954 (addenda C, D)",
+   "state": "settled"
+  },
+  {
+   "id": "shell.side_end",
+   "sees": "how the cave shell's rock ends where a shell room meets a room the shell does not draw and where a way leaves the shell: at a room under a roof or rock on its line, with the shell's own face over the whole side cut only by the way; toward a room under the open sky as the rock's own wandering edge, the way a round mouth through it; out of the frame as a way out's flat end; never by a kit wall expected from the neighbour",
+   "stage": "3 bake Python",
+   "owner": "bake/cave_shell/rooms.py:end_of",
+   "record": "the shell's tiles",
+   "readers": [
+    "bake/cave_shell/field.py",
+    "bake/cave_shell/mesh.py",
+    "bake/tools/cave_shell_census.py",
+    "src/runtime/rooms/side_pieces.gd:shell_drawn"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bkit_walls\\b|\\bkit_closes\\b",
+     "paths": [
+      "bake/*.py",
+      "bake/*/*.py",
+      "tools/*.py",
+      "tests/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.954 slice 1 (the shell trusted a frame letter for a kit wall that the game never draws beside the shell, and left a window where an open room met its rock)"
+    }
+   ],
+   "guards": [
+    "tests/test_cave_shell.py",
+    "tests/test_cave_shell_census.py",
+    "tests/side_one_drawer_smoke.gd"
+   ],
+   "drawn_check": "tests/test_cave_shell.py test_the_rock_ends_on_its_own_edge_toward_a_room_under_the_sky_with_the_way_a_mouth (no straight edge on the open side's line, the mouth open at three heights, no rock over the open room's floor past the lap, no void seen from it) and test_the_shell_closes_a_side_into_a_built_room_up_to_its_ceiling_whatever_its_kit; tests/side_one_drawer_smoke.gd: where drawer_of() says `shell`, no side piece and no wall of the room's own stands",
+   "ticket": "FIX.954",
    "state": "settled"
   },
   {
@@ -5206,7 +5397,7 @@
   },
   {
    "id": "way.front_stair",
-   "sees": "where the ways of a space's front room and entrance stand when the space is entered up or down: the rules' placement on the map with no land, decided once before stage 1, so the seat (the space's display and fit) and the drawn stair are one answer in every load and the ways step",
+   "sees": "where the way into a space entered up or down stands (its front room's way into it, and its entrance's way back): the rules' placement on the map with no land, decided once before stage 1, so the seat (the space's display and fit) and the drawn stair are one answer in every load and the ways step; the front room's other ways are the rules' on the land, like any room's (FIX.960); a spot the rules chose stands with the stair's box the footing margin inside its room's block (FrontStairs.inside_block(), ADR 0287), a hand's spot as the hand set it",
    "stage": "4 bake Godot steps",
    "owner": "bake/steps/bake_edges.gd",
    "record": "front_stairs.json (the edge step's, beside edges.json.gz; shipped as data/world/front_stairs.json)",
@@ -5218,7 +5409,8 @@
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/test_front_stairs.py"
+    "tests/test_front_stairs.py",
+    "tests/front_stairs_smoke.gd"
    ],
    "drawn_check": "tests/test_front_stairs.py on a bake folder: every room of front_stairs.json has way records equal to its entry; tests/front_stairs_smoke.gd: every seat of a held front room stands at the file's spot",
    "ticket": "FEAT.517 S4b (feat/edges-no-land): the seat of a space entered up or down reads no land",
@@ -5292,14 +5484,15 @@
   },
   {
    "id": "sound.mix",
-   "sees": "how loud each kind of sound is heard and whether it is heard at all: the master volume and mute, music on or off and its volume, ambience on or off and its volume, effects and notifications; silent in an agent's or a test's game run",
+   "sees": "how loud each kind of sound is heard and whether it is heard at all: the master volume and mute, music on or off and its volume, ambience on or off and its volume, effects on or off and their volume, notifications on or off and their volume; silent in an agent's or a test's game run",
    "stage": "game runtime",
    "owner": "src/runtime/audio/sound_mix.gd:levels",
    "record": "user://renderer.cfg [indemma] sound_* (SoundSettings)",
    "readers": [
     "src/runtime/audio/sound_engine.gd",
     "src/runtime/hud/sound_strip.gd",
-    "src/runtime/hud/sound_page.gd"
+    "src/runtime/hud/sound_page.gd",
+    "src/runtime/app/audio_command.gd"
    ],
    "mirrors": [],
    "forbid": [],
@@ -5312,8 +5505,155 @@
    "state": "settled"
   },
   {
+   "id": "sound.area_track",
+   "sees": "which music plays: the track of the area the body stands in (the map's area field, never the room looked at), fading slowly into the next area's over the Music fade setting (25 s by default, 10 to 60), turning back from where it is when the body returns mid-fade, fading out where a room has no area, and leaving the music as it is where an area's track is missing; silent in an agent's or a test's game run",
+   "stage": "game runtime",
+   "owner": "src/runtime/audio/music_player.gd:track_of",
+   "record": "assets/zones/areas/<key>.mp3 (store pack zones, ZoneBook.music_path)",
+   "readers": [
+    "src/runtime/audio/loop_voices.gd",
+    "src/runtime/audio/music_fade.gd",
+    "src/runtime/map/zone_book.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/music_fade_smoke.gd",
+    "tests/music_player_smoke.gd",
+    "tests/test_audio_no_game_text.py"
+   ],
+   "drawn_check": "tests/music_player_smoke.gd (a made catalogue with two areas: the player on the Music bus holds the track of the body's area at full after the fade, the other track stopped with its place kept; looking at another room changes nothing; a silent engine plays nothing)",
+   "ticket": "FEAT.529",
+   "state": "settled"
+  },
+  {
+   "id": "sound.bed",
+   "sees": "which ambience bed plays under everything: the bed of the body's room by its own reading, else the bed most (two thirds) of its Space's read rooms share, else its terrain's (the biome), else the default; an open-air bed never in a room indoors (the indoor bed) or under rock (the cave bed); an id with no file plays its catalogue fallback, else nothing; the bed's night loop mixed in by the dark, the weather's loop (rain, storm, snow) over it where the sky is seen, heard muffled under a roof; a few seconds' crossfade on a change; paused while ambience is off; silent in an agent's or a test's game run",
+   "stage": "game runtime",
+   "owner": "src/runtime/audio/bed_choice.gd:bed_of",
+   "record": "data/audio/room_sounds.json.gz (tools/readings_sound.py from data/world/readings: rooms, terrain, default); data/audio/sound_catalogue.json (files, fallback, open_air, roofed, <bed>.night); assets/sounds (store pack sounds)",
+   "readers": [
+    "src/runtime/audio/bed_player.gd",
+    "src/runtime/audio/sound_catalogue.gd",
+    "src/runtime/audio/loop_voices.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "room_sounds\\.json",
+     "allow": [
+      "src/runtime/audio/bed_choice.gd",
+      "tools/readings_sound.py"
+     ],
+     "known": [],
+     "removed_by": ""
+    }
+   ],
+   "guards": [
+    "tests/bed_player_smoke.gd",
+    "tests/test_readings_sound.py",
+    "tests/test_audio_no_game_text.py"
+   ],
+   "drawn_check": "tests/bed_player_smoke.gd (a made catalogue, table and three-room map: the Ambience player's stream is the catalogue file of bed_of()'s answer for the body's room after the fade; walking on crossfades to the next room's file)",
+   "ticket": "FEAT.530",
+   "state": "settled"
+  },
+  {
+   "id": "sound.command",
+   "sees": "what the player's #audio command does, typed, on a key or a button, or in an #action body: play a catalogue id once or looped (at most 4 loops from commands, the fifth refused) on the catalogue's bus, 2d at the listener, an id with no file through its fallback; stop one id or all; list the ids with what each is, its status and whether it has a file; set a bus's volume (master, music, ambience, effects, notify; 0-100) and mute or unmute all, the music or the ambience through SoundSettings, so the strip and Settings > Sound show it at once; an unknown id, bus or subcommand answered with a message; nothing plays in an agent's or a test's silent run; the command's sounds stop when the link ends",
+   "stage": "game runtime",
+   "owner": "src/runtime/app/audio_command.gd:run",
+   "record": "data/audio/sound_catalogue.json (ids, files, fallback, bus, gain_db); user://renderer.cfg [indemma] sound_* (SoundSettings)",
+   "readers": [
+    "src/runtime/audio/command_voices.gd",
+    "src/runtime/app/command_runner.gd",
+    "src/runtime/hud/command_engine.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/audio_command_smoke.gd",
+    "tests/test_audio_no_game_text.py"
+   ],
+   "drawn_check": "tests/audio_command_smoke.gd (a made catalogue under the dummy driver: play puts the catalogue file's stream on the catalogue's bus, once; a fallback id plays its fallback's file; four loops loop and the fifth is refused; stop ID and stop all; an unknown id and a file-less id say so; volume and mute move the values the strip and the Sound page show at once; an #action body plays; a silent run plays nothing)",
+   "ticket": "FEAT.535",
+   "state": "settled"
+  },
+  {
+   "id": "sound.points",
+   "sees": "what a room's words say sounds there and where it is heard from: a drawn fire, torch, lava, waterfall, drips, spray or falling leaves sounds from its drawn node (SoundMarks group, no call from the drawer), while the node is shown; a sound the words name but nothing draws (water by its current, forge, picks, bells, birds, voices, creaking...) is an area: it sounds from the point of its room's drawn rectangle (or the half or quarter the words' side gives, lifted above or below at the room's scale) nearest the listener, at the listener inside it, or round the listener as a call between its own unit_size and half its max_distance (twice for a loud reading); only rooms heard sound: the body's storey of its frame, or reached by exits within two rooms, never through a floor; six looped ids at most, each from its nearest source, the quietest at the listener dropped, and two calls; an id with no file plays its fallback's file at its own reach and gain; on the Ambience bus; silent in an agent's or a test's game run",
+   "stage": "game runtime",
+   "owner": "src/runtime/audio/point_sounds.gd:chosen",
+   "record": "data/audio/room_sounds.json.gz points (tools/readings_sound.py points_of from data/world/readings); data/audio/sound_catalogue.json pt.* (emitter, unit_size, max_distance, interval_s, files, fallback); assets/sounds/points (store pack sounds)",
+   "readers": [
+    "src/runtime/audio/sound_catalogue.gd",
+    "src/runtime/audio/sound_engine.gd",
+    "src/runtime/audio/sound_mix.gd",
+    "src/runtime/bodies/fire_view.gd",
+    "src/runtime/core/sound_marks.gd",
+    "src/runtime/rooms/map_room_view.gd",
+    "src/runtime/world/map_window.gd",
+    "src/runtime/world/place_particles.gd",
+    "src/runtime/world/waterfalls.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bPointSounds\\b",
+     "paths": [
+      "src/runtime/world/**/*.gd",
+      "src/runtime/rooms/**/*.gd",
+      "src/runtime/bodies/**/*.gd",
+      "src/runtime/render/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": ""
+    }
+   ],
+   "guards": [
+    "tests/point_sounds_smoke.gd",
+    "tests/test_readings_sound.py",
+    "tests/test_audio_no_game_text.py"
+   ],
+   "drawn_check": "tests/point_sounds_smoke.gd (made rooms, storeys and marked nodes under the dummy driver: the 3D voice stands at the heard marked node nearest the listener and moves to the next nearest as it walks; a hearth a storey up with no way there and a hidden node are silent though nearer; a room up a way and one on the body's storey are heard; a stream area's place follows the ear along a sized room and stays in its rectangle, a side word's half, a miniature's small rectangle; a call lies within its own reach; a fallback keeps the asked id's reach; a seventh id drops the quietest; a silent engine plays nothing)",
+   "ticket": "FEAT.531",
+   "state": "settled"
+  },
+  {
+   "id": "sound.distance",
+   "sees": "how loud and how dull a placed sound is heard at a distance: whole within its unit_size, falling as unit_size over distance and tapering to nothing at its max_distance, its highs dulled by distance alone (never by a fade or the entry's gain_db); Godot's own distance model, its +3 dB inside unit_size and its fade-driven shelf are off on every 3D voice",
+   "stage": "game runtime",
+   "owner": "src/runtime/audio/sound_mix.gd:heard",
+   "record": "data/audio/sound_catalogue.json unit_size, max_distance",
+   "readers": [
+    "src/runtime/audio/point_sounds.gd",
+    "src/runtime/audio/sound_engine.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "attenuation_model|\\.max_distance\\s*=|\\.unit_size\\s*=",
+     "paths": [
+      "src/runtime/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/audio/sound_engine.gd"
+     ],
+     "known": [],
+     "removed_by": ""
+    }
+   ],
+   "guards": [
+    "tests/point_sounds_smoke.gd"
+   ],
+   "drawn_check": "tests/point_sounds_smoke.gd check_curve() and check_marked() (the spot voices' own attenuation off, max_db 0; the gain whole within unit_size, falling, nothing at max_distance; the effective shelf equals the distance's dulling for any fade and gain_db; a playing voice's volume_db is the curve at its distance)",
+   "ticket": "FEAT.531",
+   "state": "settled"
+  },
+  {
    "id": "fx.event_look",
-   "sees": "what an event looks like: the spell and fight effects drawn for a cast's gather, release, fizzle and backfire, an attack spell's carrier and impact, a heal, a parry's sparks, an earthquake's wave, debris and dust, the moment sanctuary, armour or shield takes hold, and an attack spell's kill variant (FEAT.521: a death line lands the spell at once as a kill, FxPlayer.slain()) (data/fx/effects.json: cue -> look, and a tint for a cue that names no spell; a spell's school, which gives the colour, and its level, which alone gives the scale, come from the spell table, fact spell.identity). Played by FxPlayer.play(), called by CombatDirector and its helpers with the figures they resolved and the impact time they computed; the fx layer listens to nothing, resolves no names and queues no blows. Particles and effect quads of events are made only in the fx layer. Every cue's moments are a record whether or not anything is drawn (FxCue): FxPlayer.sounded(cue, phase, source, at, facts) gives gather, release, fizzle, backfire, carrier, impact, kill and ended before the look-up, the Spell effects setting and the budget, for casters with no figure too (FEAT.536); blows and the parry's sparks never sound through it",
+   "sees": "what an event looks like: the spell and fight effects drawn for a cast's gather, release, fizzle and backfire, an attack spell's carrier and impact, a heal, a parry's sparks, an earthquake's wave, debris and dust, the moment sanctuary, armour or shield takes hold, and an attack spell's kill variant (FEAT.521: a death line lands the spell at once as a kill, FxPlayer.slain()) (data/fx/effects.json: cue -> look, and a tint for a cue that names no spell; a spell's school, which gives the colour, and its level, which alone gives the scale, come from the spell table, fact spell.identity). Played by FxPlayer.play(), called by CombatDirector and its helpers with the figures they resolved and the impact time they computed; the fx layer listens to nothing, resolves no names and queues no blows. Particles and effect quads of events are made only in the fx layer. A cast's gather and release start at the caster's hand anchor, which the fx layer reads from the body (EntityView.hand_anchor(), fact figure.cast) and never decides; the fx layer turns no figure. Every cue's moments are a record whether or not anything is drawn (FxCue): FxPlayer.sounded(cue, phase, source, at, facts) gives gather, release, fizzle, backfire, carrier, impact, kill and ended before the look-up, the Spell effects setting and the budget, for casters with no figure too (FEAT.536); blows and the parry's sparks never sound through it",
    "stage": "game runtime",
    "owner": "src/runtime/world/fx_player.gd:play",
    "record": "data/fx/effects.json",
@@ -5376,7 +5716,7 @@
   },
   {
    "id": "spell.identity",
-   "sees": "what a spell is: its name and the other names MUME or MMapper give it, its guild, its level and its school (the family of its look and its sound): the colour and size of its effects and the school and level its sound moments carry (FxPlayer.sounded facts). data/spells/spells.json from MUME's help pages, read only through Spells; no other table or code holds a spell-to-school or spell-to-level map",
+   "sees": "what a spell is: its name and the other names MUME or MMapper give it, its guild, its level, its school (the family of its look and its sound) and its aim (self, target or area: whether the caster throws it, FEAT.527): the colour and size of its effects and the school and level its sound moments carry (FxPlayer.sounded facts). data/spells/spells.json from MUME's help pages, read only through Spells; no other table or code holds a spell-to-school or spell-to-level map",
    "stage": "game runtime",
    "owner": "src/runtime/data/spells.gd",
    "record": "data/spells/spells.json",
@@ -5384,7 +5724,9 @@
     "src/runtime/world/fx_player.gd:play",
     "src/runtime/world/fx_player.gd:school_of",
     "src/runtime/world/fx_player.gd:spell_cue",
-    "src/runtime/world/fx_player.gd:_draw"
+    "src/runtime/world/fx_player.gd:_draw",
+    "src/runtime/world/combat_blows.gd:release",
+    "src/runtime/world/combat_states.gd:on_affect"
    ],
    "mirrors": [],
    "forbid": [
@@ -5425,7 +5767,8 @@
    ],
    "guards": [
     "tests/spell_sounds_smoke.gd",
-    "tests/test_spell_table.py"
+    "tests/test_spell_table.py",
+    "tests/combat_smoke.gd"
    ],
    "drawn_check": "tests/spell_sounds_smoke.gd (reads what is drawn and what sounds: a fireball's show takes the fire colour of the spell table; a spell with no look and an affect with no look sound with the table's school and level; an alias sounds as its spell)",
    "ticket": "FEAT.536",
@@ -5493,6 +5836,140 @@
    ],
    "drawn_check": "tests/smial_roofs_smoke.gd (a lid that keeps its inside stays up with the body inside; one that does not is put away) and tests/buildings_smoke.gd (a ruin with a chosen model and a house_inside model keep their inside, a closed house does not)",
    "ticket": "FIX.951",
+   "state": "settled"
+  },
+  {
+   "id": "guide.walk",
+   "sees": "whether a start walks the newcomer guide (FEAT.442) and from which page, or shows its slide show: the first start walks every page of data/guide/pages.json in its order, an interrupted walk resumes at the page reached, later starts and the time after the walk show the slide show (least seen first, no settings, no data question); none in a start that restarts for its renderer, nor in a test or tool run",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/guide/guide.gd:at_start",
+   "record": "user://map-loader.json guide_walked, guide_page, guide_seen (Settings section guide, fact settings.store); the data question's answer stays FindsShare's (install.cfg asked/enabled)",
+   "readers": [
+    "src/runtime/app/start_controller.gd",
+    "src/runtime/app/explorer_root.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/guide_smoke.gd"
+   ],
+   "drawn_check": "tests/guide_smoke.gd (the walk's pages in the data's order on the logo screen; the page reached kept and resumed; the data question's two answers drawn the same size and role, unfocused, Enter and the arrows doing nothing there; the slide show drawing no setting; no guide in a start that restarts)",
+   "ticket": "FEAT.442",
+   "state": "settled"
+  },
+  {
+   "id": "view.new_character",
+   "sees": "the view a character's profile starts in when it keeps no view of its own (a new profile): Settings › Interface › New characters start in (High view, Third person, First person; High view as shipped), which the newcomer guide's views page writes through the same registry entries; a profile with a view of its own keeps it",
+   "stage": "game runtime",
+   "owner": "src/runtime/app/profiles_controller.gd:restore_view_prefs",
+   "record": "user://map-loader.json view.new_characters (Settings section view, fact settings.store); a profile's prefs.view_mode once it has played",
+   "readers": [
+    "src/runtime/app/main_menu.gd",
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/app/explorer_root.gd",
+    "data/guide/pages.json"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/view_modes_smoke.gd",
+    "tests/guide_smoke.gd"
+   ],
+   "drawn_check": "tests/view_modes_smoke.gd (a new profile played with New characters start in at First person shows the eyes' camera; a profile with its own view keeps it)",
+   "ticket": "FEAT.442",
+   "state": "settled"
+  },
+  {
+   "id": "bake.run_timings",
+   "sees": "nothing in the game: what a bake run took and did (each part's seconds, the tiles and blocks read back from a cache or the store, the solver's iterations and residual, the day). The land's files (world.json, surface.json, heights.json and their twins) hold none of it, so two bakes of the same inputs write the same files and FoundLayer.land_stamp() is the same",
+   "stage": "3-4 bake",
+   "owner": "bake/common.py:durations_line",
+   "record": "the bake's log (its `clock ...` lines and each stage's own line); no shipped file",
+   "readers": [
+    "bake/stage_clocks.py",
+    "bake/surface_bake.py",
+    "bake/mountain.py",
+    "bake/paint_stage.py",
+    "tools/world_bake.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_land_files_same.py",
+    "tests/test_mountain_blocks.py"
+   ],
+   "drawn_check": "tests/test_land_files_same.py (what the surface stage and the mountains' field write and report, from a run that computes and a run that reads back on clocks of other rates: the same bytes)",
+   "ticket": "FIX.975",
+   "state": "settled"
+  },
+  {
+   "id": "floor.joined_side",
+   "sees": "how high the floors of two rooms beside each other stand where they meet at their side: halfway between the two floors, each room's ground sloping to it over its half of the cell; where one of the two holds its level whatever stands round it (MapElevation.holds_level(): a level floor on the land, a miniature's room drawn in the world, a room the cave shell draws, WayRules.shell_owns()), the other's ground comes up to that floor at their side, and the cave shell keeps its room's floor level to any side into a room it does not draw",
+   "stage": "shared rule",
+   "owner": "src/shared/map/height/map_elevation.gd:holds_level",
+   "record": "",
+   "readers": [
+    "src/shared/map/height/map_elevation.gd:side_height",
+    "src/shared/map/height/map_elevation.gd:corner_height",
+    "bake/cave_shell/mesh.py:heights"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\btoward_open\\b",
+     "paths": [
+      "bake/*.py",
+      "bake/*/*.py",
+      "tools/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.970 (the shell eased its floor to an open room's floor at their side while that room's relief ramped halfway to it)"
+    }
+   ],
+   "guards": [
+    "tests/sloping_runs_smoke.gd",
+    "tests/test_cave_shell.py"
+   ],
+   "drawn_check": "tests/sloping_runs_smoke.gd (the floors of two rooms joined by a slope meet at their side, where both are open floor)",
+   "ticket": "FIX.970",
+   "state": "settled"
+  },
+  {
+   "id": "floor.shell_link_grade",
+   "sees": "how steep the cave shell's floor climbs along the walking line between two linked shell rooms on different floors: the rooms' blended floors where they walk within the walk rule's grade (bake/side_checks.py WALK_STEP per 0.5), else a ramp along the line through the shared side's mouth, as long as the rise needs at that grade, with the roof keeping its headroom over it",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/mesh.py:graded",
+   "record": "",
+   "readers": [
+    "bake/cave_shell/mesh.py:heights"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_shell.py",
+    "tests/sloping_runs_smoke.gd"
+   ],
+   "drawn_check": "tests/sloping_runs_smoke.gd (the floors of two rooms joined by a slope meet at their side)",
+   "ticket": "FIX.970",
+   "state": "settled"
+  },
+  {
+   "id": "machine.job_start",
+   "sees": "when a recorded job may start on a machine: the one first-come job queue (no package, low memory pressure), never a loop over job names",
+   "stage": "machine tools",
+   "owner": "tools/lib/job.sh:job_queue_free",
+   "record": "",
+   "readers": [
+    "tools/job.sh"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_jobs_wait.py"
+   ],
+   "drawn_check": "tests/test_jobs_wait.py",
+   "ticket": "FIX.967",
    "state": "settled"
   },
   {
@@ -5567,10 +6044,10 @@
    "bake/landform_field.py",
    "bake/mouth_setin.py",
    "bake/story.py",
-   "bake/verify.py",
+   "bake/tools/cave_shell_census.py",
+   "bake/tools/verify.py",
    "tools/arrow_census.py",
    "tools/blender/tripo_quadruped_retarget.py",
-   "tools/cave_shell_census.py",
    "tools/entrance_report.py",
    "tools/pandora_spaces.py",
    "tools/pandora_spaces_show.py",

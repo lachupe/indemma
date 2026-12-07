@@ -1,5 +1,5 @@
 """The planes stage's world I/O (ARCH.11 S2): the paths, the kept world and the sea, built once by the stage (planes_faces_stage.run_in)
-before the first fork and passed down (run_region(pc, ...) -> RegionContext.pc, write_world(pc, ...)). The workers fork: nothing is pickled."""
+before the first fork and passed down (planes_region.run(pc, ...) -> RegionContext.pc, write_world(pc, ...)). The workers fork: nothing is pickled."""
 from __future__ import annotations
 
 import os
@@ -48,6 +48,7 @@ class PlanesContext:
     crests: list = field(default_factory=list)          # the crests (landform_field.Land.crests): bake/crest_planes.py sharpens their sides
     saddles: list = field(default_factory=list)         # the pass tops (landform_field.Land.saddles): one crest crossing each
     global_planes: dict = field(default_factory=dict)   # rid -> (f, gx, gy) of the whole map's plane solve (tools/room_planes.py)
+    front_stairs: dict = field(default_factory=dict)
 
     def start_keep(self):
         assert self.world_out is not None and os.path.realpath(self.world_out) == os.path.realpath(self.world)

@@ -5,10 +5,10 @@
  ],
  "areas": {},
  "inputs": {
-  "digest": "514251214bd9c58491564ab616726d8ce096e5e01fc526b8dddf989589ce638a",
+  "digest": "de5b709e5b855b8fe1313c026e2a91c6515ac4f24d40d1ecd8152bfc4bd0eb73",
   "files": {
    "bake/room_reading.py": "3d0d15bad66455bda0c4e0d44b7c64bfab26797773dbebc9ac535538902b417b",
-   "bake/sky.py": "e6e3297849c73a523bb0802256ea5e28cfcc127991c02fb8dee3d3d6e10d02c6",
+   "bake/sky.py": "f2d12b0b308c72f7c30e48f13f5feeddab9e93a0f6c7d40e78629ea2974b2598",
    "data/overlays/readings_places.json": "1f980e6e80ba72d1d7358916af21ac5b971e4940f9bb0588ecc7f0979c2c64e4",
    "data/overlays/regions.json": "2549dc004806ae691b028c7d198f2d8379f7bb86e4222ad5598ed69b4238753d",
    "data/vocab/dwarven_floor_words.json": "a1abd36696fbb0b986bee2dd930e7e143a88c8163595f0bc7fc891d34f110e6f",
@@ -729,7 +729,7 @@
    "data/world/readings/trollshaws.jsonl.gz": "9d46849c34ea3bf8c6fd167f77b8bff3e5eb0c078ca6986fd59432cb489c23da",
    "data/world/readings/valinor.jsonl.gz": "3b2aa187b5a8c0576a014e88c361b13e50b0e793b2ff4f0108e65272166494fe",
    "data/world/readings/weathertop.jsonl.gz": "9fbc8823295e0884441580afab296b434c50ef8f48aef2eab06772d08f2d64e2",
-   "map:nazgum-faine-2026-11-25-541dc62a.xml": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
+   "map:map": "1653f686a3d9d01658ad0911276e0f0210cc2ee285cad770d03caf90dd3fcb53",
    "tools/readings_materials.py": "db8c92b351a9954be22bc0763b37d02c65935c255dca2ecb2e328dbde65de275"
   }
  },

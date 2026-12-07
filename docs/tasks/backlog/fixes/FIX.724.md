@@ -54,3 +54,13 @@ instance of `tests/instance_surround_smoke.gd` the way out lies on the entrance'
 Rooms from this record's own evidence, for tools/verify_tickets.py capture.
 
 Capture rooms: 13414 13419 (the Obsidian Room: no plate over the void west of it; the shelter's way out)
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): unclear: the pale-green plate beside 13414 was read on brightened crops of a night picture; it cannot be told from frame land
+Missing view: 13414 in daylight (the plate's own storey, from the south-east, eye height and play camera), to see whether the loose flat plate is the way-out plate or frame land
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): unclear: the pale-green plate beside 13414's hall was read only on brightened copies of dark underground pictures
+Missing view: 13414 lit and in daylight terms (the plate's own storey, the plate's east and west side, eye height and play camera), to see whether the loose flat plate is the way-out plate or frame land and on which side of the hall it stands

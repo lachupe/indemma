@@ -67,3 +67,8 @@ Blockers / unverified: another player's riding in GMCP never captured; the ride 
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): No room and no pictures: riding is a live client behaviour (MUME's 'ridden by' room line feeding the mount pairing), which an off-screen still of a stored room cannot show.
 Missing view: Live capture: in room 3885 (Market Square), mount the pack horse and shoot at play eye height from the side, showing the own character seated in the saddle, then one moving step and one after dismount; plus another player seen riding if available.
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no room picture can show this: the off-screen still of 3885 (Market Square, daylight) has the player standing on foot beside the Pack horse (3885-close x545-610 y370-480), because no live 'ridden by you' line feeds a stored room. Riding is live client behaviour.
+Missing view: Live capture in 3885: mount the pack horse and shoot from the side at play eye height with the own character seated in the saddle, then one move and one dismount; plus another player seen riding. Or prove RoomChars.mount_pairs() on the 'ridden by you' / 'riding a ...' desc lines

@@ -1,9 +1,10 @@
 """The bake's rules on made-up land: eleven suites (check_*), each one test of BakeRules. They were `--self-check`
 (bake/selfcheck.py, with its own expect()); BAKE.13 made them unittests that read no shipped state (no data/world, no
-store pull). The shipped bake's own faults are `world_bake.py --verify`'s.
+store pull). The shipped bake's own faults are `bake/tools/verify.py`'s.
 
     python3 -m unittest tests.test_bake_rules
 """
+# reads: world
 from __future__ import annotations
 
 import hashlib
@@ -32,7 +33,7 @@ from bake.rect_points import rect_of
 from bake.spaces import placed_cell
 from bake.story import (STORY_CAP, STORY_STEP_DEFAULT, STORY_TOLERANCE, STORY_UPDOWN_LEAST, story_begin, story_clues, story_cycles,
                         story_links, story_reaches, story_solve, story_squeeze, story_step, unstacked_pairs)
-from bake.verify import ledge_faults
+from bake.tools.verify import ledge_faults
 
 
 def check_fine(expect):
@@ -455,7 +456,7 @@ def check_doors(expect):
 
 
 def check_ledges(expect):
-    """The release's ledge contract (bake/verify.py ledge_faults()) on made-up planner files and world.json entries: a whole zigzag kept,
+    """The release's ledge contract (bake/tools/verify.py ledge_faults()) on made-up planner files and world.json entries: a whole zigzag kept,
     one with a stretch steeper than a lane left to a ladder; planned ledges shipping none, a count short of the planned with nothing
     left to ladders, a planner file the bake did not read, or one with no ledge, each a fault."""
     import tempfile

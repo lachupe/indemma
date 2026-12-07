@@ -47,6 +47,10 @@ func run() -> void:
 		and not parent.contains("Room") , "an apostrophe in a word is no quote; the quoted names go: %s" % parent)
 	var doesnt: String = first_with(entries, "ring smoke it doesn't")
 	check(doesnt.contains("ring smoke it doesn't fit, nothing quoted"), "a message with only an apostrophe keeps its words: %s" % doesnt)
+	for said: String in ["ring smoke IoQueue", "ring smoke kept", "ring smoke windows"]:
+		var named: String = first_with(entries, said)
+		check(not named.is_empty() and not named.containsn("samwise") and named.contains(".json"),
+			"a profile's folder under user://profiles/ is blanked, its file kept: %s" % named)
 	var quoted: String = first_with(entries, "ring smoke quoted")
 	check(not quoted.is_empty() and not quoted.contains("Frodo") and not quoted.contains("hello there")
 		and not bad_call.contains("ring-smoke-missing"), "quoted values are blanked: %s | %s" % [quoted, bad_call])
@@ -128,6 +132,9 @@ func raise_errors(home: String, user_folder: String) -> void:
 	push_error("ring smoke quoted 'Frodo' said \"hello there\"")
 	push_error("Can't add child 'Frodo' to 'Room', already has a parent 'X'.")
 	push_warning("ring smoke it doesn't fit, nothing quoted")
+	push_warning("ring smoke IoQueue: could not write %s (%s)" % [user_folder.path_join("profiles/samwise/profile.json"), "ERR_FILE_CANT_WRITE"])
+	push_warning("ring smoke kept %s" % user_folder.path_join("profiles/.deleted/samwise-1796600000/knowledge.json"))
+	push_warning("ring smoke windows %s" % (user_folder.replace("/", "\\").trim_suffix("\\") + "\\profiles\\samwise\\profile.json"))
 	push_error("ring smoke links https://a.example http://b.example HTTPS://c.example https://d.example")
 	var thread := Thread.new()
 	thread.start(func() -> void:

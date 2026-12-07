@@ -630,7 +630,7 @@
 					"distinct_for_players": 2,
 					"fingers": 3,
 					"seconds": [
-						0.53,
+						0.63,
 						2.1
 					]
 				},
@@ -650,7 +650,7 @@
 					"distinct_for_players": 3,
 					"fingers": 5,
 					"seconds": [
-						0.5,
+						0.27,
 						0.97
 					]
 				},
@@ -690,7 +690,7 @@
 					"distinct_for_players": 2,
 					"fingers": 3,
 					"seconds": [
-						0.43,
+						0.63,
 						1.2
 					]
 				},

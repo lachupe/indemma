@@ -15,6 +15,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import texture_imports as rule  # noqa: E402
 
+ROOMS_CODE = ('const A := "res://assets/floors/stone.jpg"\nconst B := "res://assets/murals/%s.jpg"\n'
+              'const C := "res://assets/ui/button.png"\nconst D := "res://assets/rock/rock_normals.png"\n')
+HUD_CODE = 'const L := "res://assets/brand/logo.png"\n'
+GROUND_CODE = 'const G := "res://assets/ground/ground_albedo_height.webp"\n'
 LOSSLESS = ('[remap]\n\nimporter="texture"\nuid="uid://%s"\n\n[params]\n\ncompress/mode=0\ncompress/normal_map=0\n'
             'mipmaps/generate=false\nprocess/size_limit=0\ndetect_3d/compress_to=%d\n')
 
@@ -148,6 +152,61 @@ class Rule(unittest.TestCase):
         rule.compress_pictures(self.root / "props/Crate.glb")
         self.assertIn("compress/normal_map=1", self.text("props/Crate_Image_2.jpg"))
         self.assertIn("compress/mode=2", self.text("props/Crate_Image_0.jpg"))
+
+
+class Reach(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.project = pathlib.Path(self.tmp.name)
+        (self.project / "project.godot").write_text("")
+        self.root = self.project / "assets"
+
+    def make(self, name, compress_to=1, importer="texture"):
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"x")
+        text = LOSSLESS % (7, compress_to)
+        (self.root / (name + ".import")).write_text(text.replace('importer="texture"', 'importer="%s"' % importer))
+
+    def found(self):
+        return {p.relative_to(self.root).as_posix(): normal for p, _, normal in rule.scan(self.root)[0]}
+
+    def test_a_gltf_picture_named_by_its_uri_follows_the_rule(self):
+        (self.root / "kit").mkdir(parents=True)
+        (self.root / "kit/Rock.gltf").write_text(json.dumps({
+            "images": [{"uri": "Rock_Diffuse.png"}, {"uri": "Rock_Normal.png"}],
+            "textures": [{"source": 0}, {"source": 1}],
+            "materials": [{"normalTexture": {"index": 1}}]}))
+        self.make("kit/Rock_Diffuse.png")
+        self.make("kit/Rock_Normal.png")
+        self.assertEqual(self.found(), {"kit/Rock_Diffuse.png": False, "kit/Rock_Normal.png": True})
+
+    def test_a_picture_3d_code_names_follows_the_rule_even_with_compress_to_zero(self):
+        code = self.project / "src/runtime/rooms/floor.gd"
+        code.parent.mkdir(parents=True)
+        code.write_text(ROOMS_CODE)
+        hud = self.project / "src/runtime/hud/logo.gd"
+        hud.parent.mkdir(parents=True)
+        hud.write_text(HUD_CODE)
+        for name in ("floors/stone.jpg", "ui/button.png", "brand/logo.png", "rock/rock_normals.png"):
+            self.make(name, compress_to=0)
+        self.assertEqual(self.found(), {"floors/stone.jpg": False, "rock/rock_normals.png": False})
+        data = rule.code_pictures(self.root)
+        self.assertTrue(data[self.root / "rock/rock_normals.png"])
+        self.assertFalse(data[self.root / "floors/stone.jpg"])
+
+    def test_a_texture_array_is_left_to_its_own_importer(self):
+        code = self.project / "src/runtime/world/ground.gd"
+        code.parent.mkdir(parents=True)
+        code.write_text(GROUND_CODE)
+        self.make("ground/ground_albedo_height.webp", importer="2d_array_texture")
+        self.assertEqual(self.found(), {})
+
+    def test_every_lossless_exception_has_its_reason(self):
+        self.assertTrue(rule.KEPT_LOSSLESS)
+        for pattern, reason in rule.KEPT_LOSSLESS.items():
+            self.assertGreater(len(reason.split()), 4, pattern)
 
 
 class Remap(unittest.TestCase):

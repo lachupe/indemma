@@ -5,8 +5,8 @@
 #   tools/perf_tour.sh --mode=gpu|headless [--preset=laptop|balanced|full] [--cold] [--label=PERF.7-before] \
 #       [--legs=shire,mirkwood] [--no-table] [--size=1920x1080] [--method=forward_plus|mobile|gl_compatibility] [--display=window] [--dynamic=on|off]
 #
-# --mode=gpu (the deciding one): a real renderer off screen through tools/headless_gpu_run.sh, cage on the Intel render
-#   node where cage is installed (the ThinkPad), else Xvfb with the NVIDIA ICD (arch). --display=window instead: a
+# --mode=gpu (the deciding one): a real renderer off screen through tools/headless_gpu_run.sh --gpu=auto, which picks
+#   the GPU and the display (cage where installed); the table's display column says which ran. --display=window instead: a
 #   full-screen window on the caller's desktop (DISPLAY / WAYLAND_DISPLAY), the way the game is played; it shows on the
 #   user's screen, so only with their yes. Arch's PERF runs use it: Xvfb caps arch near 50 fps (PERF.1). --mode=headless: draws nothing,
 #   the scripts' cost alone.
@@ -63,23 +63,15 @@ args=(--map="$map" --tour=res://tools/perf_tour.json --preset="$preset" --label=
 echo "perf_tour: renderer $([[ $mode == gpu ]] && echo "$method" || echo "none (headless draws nothing; the game runs $method)") $mode $preset $caches -> $out"
 
 if [[ "$mode" == gpu ]]; then
-  if (( window )) && [[ -f /usr/share/vulkan/icd.d/nvidia_icd.json ]]; then
-    display=(--display=window --vk-icd=/usr/share/vulkan/icd.d/nvidia_icd.json
-      --egl-vendor=/usr/share/glvnd/egl_vendor.d/10_nvidia.json)
-  elif (( window )); then
-    display=(--display=window)   # headless_gpu_run's defaults: Intel's Vulkan and Mesa's EGL (the ThinkPad)
-  elif command -v cage >/dev/null; then
-    display=(--display=cage)
-  else
-    display=(--display=xvfb --vk-icd=/usr/share/vulkan/icd.d/nvidia_icd.json
-      --egl-vendor=/usr/share/glvnd/egl_vendor.d/10_nvidia.json)
-  fi
+  display=(--gpu=auto)
+  (( window )) && display+=(--display=window)
   "$root/tools/class_cache.sh" ensure "$root" || { echo "perf_tour: the class cache is still out of date" >&2; exit 3; }
   "$root/tools/godot_slot.sh" "$root/tools/headless_gpu_run.sh" --out="$out" --method="$method" --size="$size" \
     --data="$state/data" --cache="$state/cache" --timeout=1500 --done='^STAMP .* end ' "${display[@]}" \
     -- --script res://tools/perf_tour.gd -- "${args[@]}"
   code=$?
   log="$out/godot.log"
+  shown="$(awk '$1 == "display" {print $2}' "$out/meta.txt" 2>/dev/null)"
 else
   (cd "$root" && XDG_DATA_HOME="$state/data" XDG_CACHE_HOME="$state/cache" "$root/tools/godot_slot.sh" ./run.sh --headless \
     --script tools/perf_tour.gd -- "${args[@]}") > "$out/godot.log" 2>&1
@@ -94,5 +86,5 @@ if ! grep -q "leg=total" "$out/tour.txt"; then
 fi
 if (( table )); then
   python3 "$root/tools/perf_tour.py" add "$out/tour.txt" --commit="$(git -C "$root" rev-parse --short HEAD)" \
-    --machine="$host" --mode="$mode" --preset="$preset" --caches="$caches" --method="$method" --table="$root/docs/perf/tour-results.md"
+    --machine="$host" --mode="$mode" --preset="$preset" --caches="$caches" --method="$method" --display="${shown:-none}" --table="$root/docs/perf/tour-results.md"
 fi

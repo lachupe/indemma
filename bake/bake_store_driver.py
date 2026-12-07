@@ -1,27 +1,11 @@
 #!/usr/bin/env python3
-"""Every bake step's output in the piece store (FEAT.517, Fable's concept review, Wave 0/1): the wrapper around the old writers.
-Runs as `python3 -m bake.bake_store_driver VERB` from the project (bake/release.sh), never as a script.
+"""The bake's frame in the piece store: `begin` (the one ingest, the start seq), `end` (the change log since begin) and `compare` (two
+bakes' files, content by content). Runs as `python3 -m bake.bake_store_driver VERB` from the project (bake/release.sh).
 
-The user (2026-12-05): "Transformers shall be allowed to read inputs they need and write outputs they deem as changed. Change log will
-show what changes." Each wrapped step of bake/release.sh runs as today; after it, every file it wrote (a stat listing taken before and
-after: new or rewritten files) is split into pieces (bake/file_pieces.py) of the step's OWN kinds `<step>:<work|out>/<path>` (one owner
-a kind: bake/store.py's guard), put read-on-write in ONE transaction, and the export from the pieces is checked against the file (check only: the file is
-never written again; the next step reads the writer's bytes, which equal the pieces'). A file whose export is not its writer's bytes
-goes on the debug list (`debug.jsonl` beside the store). The journal since `begin` is the change log (`end`).
-
-    begin  --map MAP --work DIR --out DIR      the bake's one ingest (F3: inputs frozen at the start; a later step's own ingest that
-                                               still changes a piece is reported by `end`), the bake's start seq
-    before --title T --work DIR --out DIR      the stat listing before a step; exit 10 = skip it (STEP_SKIP: the step's input kinds did
-                                               not change since its cursor, its code key is equal, its files are back from the pieces)
-    after  --title T --work DIR --out DIR      split, put, export the step's files
+    begin  --map MAP --work DIR --out DIR      the bake's one ingest, its start seq
     end    --work DIR [--label L]              the change log per kind since `begin` (changes-<label>.json beside the store)
-    replay --from-store S --work W --out O     Proof 1: the bake's kept files into a fresh store (MUME_BAKE_STORE) == S's pieces
-    roundtrip PATH...                          Proof 0: join(split(f)) == f for every file (folders: their files)
-    compare A_WORK A_OUT B_WORK B_OUT          Proof 1: two bakes file by file, in bake order; the files that differ (heights.json:
-                                               HOLDS when its heights differ within threshold + margin, bake/solver.py)
-
-Not wrapped: the edge step (a transformer of its own, FEAT.516: its edge kinds own work/edges.json.gz); (Fable F11) found pass 1, the manifest written again, the verify, the store push. The step folders that are a step's private
-scratch (runs/ snapshots, surface/ resume state, planes and surface tile keeps) are not pieces: hidden channels, listed in PRIVATE.
+    compare A_WORK A_OUT B_WORK B_OUT          two bakes file by file; a heights.json whose heights differ within the solver's
+                                               margin HOLDS
 """
 from __future__ import annotations
 
@@ -29,59 +13,17 @@ import argparse
 import json
 import os
 import sys
-import time
+import zlib
 
-from bake import file_pieces
-from bake.store import Store, canon, store_path
+from bake.store import Store, store_path
 
-# release.sh step titles (prefix) -> the step's name, the owner of its kinds; None: not wrapped (a file tool, F11)
-STEPS = (
-    ("found pass 1", None),
-    ("reading facts", "facts"),
-    ("people", "people"),
-    ("bake facts", "bake_facts"),
-    ("edges", None),            # the edge step is a transformer (bake/transform_edges.py, FEAT.516): its kinds own edges.json.gz
-    ("land bake", "land"),
-    ("ledge courses", "ledges"),
-    ("the cave shell's rooms", "shell_rooms"),
-    ("way records", "ways"),
-    ("world bake", "world"),
-    ("found land", "found_land"),
-    ("manifest again", None),
-    ("verify", None),
-    ("store push", None),
-)
-BAKE_ORDER = [name for _, name in STEPS if name]
-# a step's private scratch, not pieces (hidden channels between steps, Fable F1/F4/F6): named so that the list is visible
-PRIVATE = {"runs": "world_bake snapshots (stage 2 starts from stage 1's: a hidden channel)",
-           "surface": "--surface-resume state (stage 1 -> stage 2: a hidden channel)",
-           ".store": "this driver's listings"}
-# Step skip (FEAT.517, worker D; the user: "Transformers shall be allowed to read inputs they need and write outputs they deem as changed"):
-# a wrapped step that lists here is not run when none of its input KINDS changed since its cursor (bake/dirty.py) and its key (the code it
-# runs, the data files it reads that are no piece) is equal; its files come back from the pieces. Only a step whose every input is a piece
-# kind, a data file named here or its code may list: a step that keeps private scratch (runs/, surface/: PRIVATE) or reads a file no
-# piece holds (the Godot steps read the map, the overlays and the land as files) must not, or it would skip on a change it cannot see.
-# kinds: the pieces it reads; code: modules whose code key it runs under; data: files under the project that are no piece.
-STEP_SKIP = {
-    # bake/way_records.py shell_members(): the edge table's edges (their order piece too) and frames, the map's room names and
-    # descriptions (`room`), the shell's pilot and waves tables, and the found layer's masonry answers (a file: found.json)
-    "shell_rooms": {"kinds": ("edge", "edge_table", "frame", "room"), "code": ("bake.way_records",),
-                    "data": ("data/overlays/found.json", "data/cave_shell_waves.json", "data/cave_shell_pilot.json")},
-}
-SKIP_EXIT = 10
 SKIP_FILES = ("manifest.json", "verified.json", "stage1.began")
 SKIP_SUFFIX = (".log", ".part", ".before", ".running")
-
-
-def step_of(title):
-    for prefix, name in STEPS:
-        if title.startswith(prefix):
-            return name
-    raise SystemExit("bake_store_driver: no step for the title %r (STEPS)" % title)
+PRIVATE = ("runs", "surface", ".store")
 
 
 def _listing(work, out):
-    """{"work/<rel>" or "out/<rel>": (size, mtime_ns, inode)} of every file a step may write."""
+    """{"work/<rel>" or "out/<rel>": (size, mtime_ns, inode)} of every file of a bake's two folders."""
     files = {}
     for root_name, root in (("work", work), ("out", out)):
         if not root or not os.path.isdir(root):
@@ -107,23 +49,6 @@ def _path(rel, work, out):
     return os.path.join(work if root == "work" else out, rest)
 
 
-def _listing_file(work, title):
-    return os.path.join(work, ".store", "before-%s.json" % step_of(title))
-
-
-def step_key(step):
-    """The key a skippable step runs under: its code key and the bytes of its data files (a changed one runs the step again)."""
-    import hashlib
-    from bake import manifest
-    from bake.common import PROJECT
-    spec = STEP_SKIP[step]
-    digest = hashlib.sha256(manifest.code_key(*spec["code"]).encode())
-    for rel in spec["data"]:
-        with open(os.path.join(PROJECT, rel), "rb") as f:
-            digest.update(b"\0" + rel.encode() + b"\0" + f.read())
-    return digest.hexdigest()
-
-
 def _store():
     return Store(store_path())
 
@@ -132,13 +57,22 @@ def _side(name):
     return os.path.join(os.path.dirname(os.path.abspath(store_path())), name)
 
 
-def _debug(entry):
-    with open(_side("debug.jsonl"), "a") as f:
-        f.write(json.dumps(entry, sort_keys=True) + "\n")
-    print("store: DEBUG %s: %s" % (entry["file"], entry["why"]))
+def content(name, data):
+    """What equality of a file is judged on: a .gz's decompressed bytes, else the bytes."""
+    if name.endswith(".gz"):
+        try:
+            return zlib.decompress(data, 31)
+        except zlib.error:
+            return data
+    return data
 
 
-# ------------------------------------------------------------------------------------------------------------------------- commands
+def first_difference(name, a, b):
+    ra, rb = content(name, a), content(name, b)
+    at = next((i for i, (x, y) in enumerate(zip(ra, rb)) if x != y), min(len(ra), len(rb)))
+    return "byte %d of %d/%d" % (at, len(ra), len(rb))
+
+
 def begin(map_path, work, out, readings=None):
     from bake import ingest
     store = _store()
@@ -153,145 +87,6 @@ def begin(map_path, work, out, readings=None):
     with open(os.path.join(work, ".store", "begin.json"), "w") as f:
         json.dump({"seq": seq, "map": map_path, "out": out}, f)
     print("store: bake begins at seq %d (%s)" % (seq, store_path()))
-    return 0
-
-
-def restore(step, work, out, say=print):
-    """The files the step made last time, from its pieces (written only where missing or different). False where a file or its pieces are
-    not there or the last run's export differed from its writer (`files:<step>` in the store's meta names the good ones)."""
-    store = _store()
-    try:
-        row = store.db.execute("SELECT value FROM meta WHERE name=?", ("files:" + step,)).fetchone()
-        if row is None:
-            return False
-        with store.tx() as tx:
-            made = {}
-            for rel in json.loads(row[0]):
-                stored = tx.all_bytes("%s:%s" % (step, rel))
-                if file_pieces.HEAD not in stored:
-                    return False
-                head = json.loads(stored.pop(file_pieces.HEAD))
-                made[rel] = file_pieces.join(head, stored)
-    finally:
-        store.close()
-    for rel, data in made.items():
-        path = _path(rel, work, out)
-        if os.path.exists(path):
-            with open(path, "rb") as f:
-                if f.read() == data:
-                    continue
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path + ".store-export", "wb") as f:
-            f.write(data)
-        os.replace(path + ".store-export", path)
-    say("store: %s: skipped, %d files back from the pieces" % (step, len(made)))
-    return True
-
-
-def before(title, work, out):
-    step = step_of(title)
-    if step is None:
-        return 0
-    os.makedirs(os.path.join(work, ".store"), exist_ok=True)
-    with open(_listing_file(work, title), "w") as f:
-        json.dump(_listing(work, out), f)
-    if step in STEP_SKIP:
-        from bake.dirty import Dirty
-        store = _store()
-        try:
-            d = Dirty(step, STEP_SKIP[step]["kinds"], store, step_key(step))
-            with open(os.path.join(work, ".store", "cursor-%s.json" % step), "w") as f:
-                json.dump({"seen": d.read_seq, "code": d.code}, f)
-            skip = d.skip
-        finally:
-            store.close()
-        if skip and restore(step, work, out):
-            return SKIP_EXIT
-    return 0
-
-
-def wrap(step, files, work, out, say=print, cursor=None):
-    """Split, put and export `files` (["work/<rel>", ...]) of `step` in one transaction; `gone` files' kinds emptied. Returns counts."""
-    t0 = time.time()
-    store = _store()
-    counts = {"files": 0, "pieces": 0, "changed": 0, "removed": 0, "debug": 0}
-    exports = {}
-    files_made = []
-    try:
-        with store.tx() as tx:
-            for rel in sorted(files):
-                kind = "%s:%s" % (step, rel)
-                path = _path(rel, work, out)
-                if not os.path.exists(path):
-                    for key in tx.keys(kind):
-                        tx.remove(kind, key, step)
-                    continue
-                with open(path, "rb") as f:
-                    data = f.read()
-                fmt, pieces = file_pieces.split(rel, data)
-                pieces[file_pieces.HEAD] = canon(fmt)
-                before = dict(tx.puts)
-                for key in sorted(pieces):
-                    tx.put_bytes(kind, key, pieces[key], step)
-                for key in tx.keys(kind):
-                    if key not in pieces:
-                        tx.remove(kind, key, step)
-                counts["files"] += 1
-                files_made.append(rel)
-                counts["pieces"] += len(pieces)
-                counts["changed"] += tx.puts["changed"] - before["changed"]
-                counts["removed"] += tx.puts["removed"] - before["removed"]
-                stored = tx.all_bytes(kind)
-                head = json.loads(stored.pop(file_pieces.HEAD))
-                exports[rel] = (path, data, head, stored)
-            counts["twice"] = tx.twice
-            if cursor:      # a skippable step: its cursor is the seq `before` read, its code key what it ran under (bake/dirty.py)
-                tx.db.execute("INSERT OR REPLACE INTO step VALUES (?,?,?)", (step, cursor["code"], cursor["seen"]))
-                tx.db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", ("files:" + step, json.dumps(sorted(files_made))))
-        for rel, (path, data, head, stored) in exports.items():
-            try:
-                made = file_pieces.join(head, stored)
-            except Exception as why:  # noqa: BLE001  (a join fault is a debug line, never a stopped bake)
-                made, fault = None, "join failed: %r" % why
-            else:
-                fault = None
-            if made is not None and made != data:
-                if file_pieces.content(rel, made) == file_pieces.content(rel, data):
-                    say("store: NOTE %s: the container differs, the content is equal" % rel)
-                else:
-                    fault = "export differs: " + file_pieces.first_difference(rel, data, made)
-            if fault:
-                counts["debug"] += 1
-                _debug({"file": rel, "step": step, "why": fault})
-            # check only (Fable 12-05 progress review, 3.3): an export equal to the writer's bytes is not written again; the file stays
-        if cursor and (counts["debug"] or not files_made):
-            with store.tx() as tx:      # the pieces do not reproduce a file of this step (or it made none): never skip it on the pieces
-                tx.db.execute("DELETE FROM step WHERE name=?", (step,))
-                tx.db.execute("DELETE FROM meta WHERE name=?", ("files:" + step,))
-    finally:
-        store.close()
-    say("store: %s: %d files, %d pieces, %d changed, %d removed, %d written twice, %d on the debug list (%.1fs)" % (
-        step, counts["files"], counts["pieces"], counts["changed"], counts["removed"], counts.get("twice", 0), counts["debug"],
-        time.time() - t0))
-    return counts
-
-
-def after(title, work, out):
-    step = step_of(title)
-    if step is None:
-        return 0
-    with open(_listing_file(work, title)) as f:
-        old = {k: tuple(v) for k, v in json.load(f).items()}
-    new = _listing(work, out)
-    files = [rel for rel, st in new.items() if old.get(rel) != st] + [rel for rel in old if rel not in new]
-    cursor = None
-    if step in STEP_SKIP:
-        try:
-            with open(os.path.join(work, ".store", "cursor-%s.json" % step)) as f:
-                cursor = json.load(f)
-        except OSError:
-            cursor = None
-    wrap(step, files, work, out, cursor=cursor)
     return 0
 
 
@@ -317,74 +112,12 @@ def end(work, label=None):
     print("store: change log since seq %d -> %s" % (seq, path))
     if late_ingest:
         print("store: WARNING an input changed during the bake: %d ingest changes after its start (F3)" % late_ingest)
-    for kind, e in sorted(log.items(), key=lambda kv: (BAKE_ORDER.index(kv[1]["by"]) if kv[1]["by"] in BAKE_ORDER else -1, kv[0])):
+    for kind, e in sorted(log.items(), key=lambda kv: (kv[1]["by"], kv[0])):
         print("  %-60s %-12s +%d ~%d -%d of %d" % (kind, e["by"], e["added"], e["changed"], e["removed"], e["pieces"]))
     return 0
 
 
-def replay(from_store, work, out):
-    """Proof 1 (Fable 12-05, 3.2): the wrapped files of a bake (work, out) put again into the store store_path() (a fresh one); its
-    wrapper pieces must equal `from_store`'s, the store that bake ran on. Prints the kinds that differ."""
-    import sqlite3
-    a = sqlite3.connect(from_store)
-    wrapped = sorted(set(a.execute("SELECT DISTINCT kind, by FROM piece WHERE instr(kind, ':') > 0 AND by IN (%s)" % ",".join("?" * len(BAKE_ORDER)),
-                                   BAKE_ORDER)))
-    by_step = {}
-    for kind, by in wrapped:
-        by_step.setdefault(by, []).append(kind.split(":", 1)[1])
-    for step in BAKE_ORDER:
-        if step in by_step:
-            wrap(step, by_step[step], work, out)
-    b = sqlite3.connect(store_path())
-
-    def live(db):
-        return {(k, key): h for k, key, h in db.execute("SELECT kind, key, hash FROM piece WHERE hash IS NOT NULL AND instr(kind, ':') > 0")}
-    pa, pb = live(a), live(b)
-    differ = {}
-    for pk in set(pa) | set(pb):
-        if pa.get(pk) != pb.get(pk):
-            differ[pk[0]] = differ.get(pk[0], 0) + 1
-    for kind, n in sorted(differ.items()):
-        print("DIFFERS  %s: %d pieces" % (kind, n))
-    print("replay: %d of %d wrapper kinds differ (%d pieces in the bake's store, %d replayed)" % (
-        len(differ), len({k for k, _ in pa}), len(pa), len(pb)))
-    return 1 if differ else 0
-
-
-def _files(paths):
-    for p in paths:
-        if os.path.isdir(p):
-            for folder, dirs, names in os.walk(p):
-                dirs[:] = sorted(d for d in dirs if d not in PRIVATE)
-                for name in sorted(names):
-                    yield os.path.join(folder, name)
-        else:
-            yield p
-
-
-def roundtrip(paths):
-    """Proof 0: join(split(f)) == f for every file; prints one line a file and the faults."""
-    bad = 0
-    for path in _files(paths):
-        with open(path, "rb") as f:
-            data = f.read()
-        t0 = time.time()
-        fmt, pieces = file_pieces.split(path, data)
-        pieces[file_pieces.HEAD] = canon(fmt)
-        head = json.loads(pieces.pop(file_pieces.HEAD))
-        made = file_pieces.join(head, pieces)
-        same = made == data
-        content = same or file_pieces.content(path, made) == file_pieces.content(path, data)
-        verdict = "EQUAL" if same else "CONTENT EQUAL (container differs)" if content else "DIFFERS"
-        bad += not content
-        why = json.loads(pieces[file_pieces.piece_formats.FORMAT]).get("why", "")
-        print("%-9s %-70s %10d bytes %7d pieces %-8s %s (%.1fs)" % (
-            verdict.split()[0], path, len(data), len(pieces), head["format"], why, time.time() - t0))
-    print("roundtrip: %d files differ" % bad)
-    return 1 if bad else 0
-
-
-HEIGHT_FIELDS = ("floor", "level")     # the solved heights of a room in heights.json (ADR 0260: on the 1/1024 grid)
+HEIGHT_FIELDS = ("floor", "level")
 
 
 def heights_hold(rel, da, db):
@@ -436,15 +169,15 @@ def compare(a_work, a_out, b_work, b_out, exclude=()):
             da = f.read()
         with open(_path(rel, b_work, b_out), "rb") as f:
             db = f.read()
-        if file_pieces.content(rel, da) == file_pieces.content(rel, db):
+        if content(rel, da) == content(rel, db):
             print("EQUAL    %s%s" % (rel, "" if da == db else " (container differs)"))
             continue
-        held = heights_hold(rel, file_pieces.content(rel, da), file_pieces.content(rel, db))
+        held = heights_hold(rel, content(rel, da), content(rel, db))
         if held is not None and held[0]:
             print("HOLDS    %s: %s" % (rel, held[1]))
             continue
         differ += 1
-        print("DIFFERS  %s: %s%s" % (rel, file_pieces.first_difference(rel, da, db), "" if held is None else " (" + held[1] + ")"))
+        print("DIFFERS  %s: %s%s" % (rel, first_difference(rel, da, db), "" if held is None else " (" + held[1] + ")"))
     print("compare: %d files differ" % differ)
     return 1 if differ else 0
 
@@ -455,34 +188,17 @@ def main(argv=None):
     b = sub.add_parser("begin")
     for name in ("map", "work", "out", "readings"):
         b.add_argument("--" + name)
-    for verb in ("before", "after"):
-        s = sub.add_parser(verb)
-        for name in ("title", "work", "out"):
-            s.add_argument("--" + name)
     e = sub.add_parser("end")
     e.add_argument("--work")
     e.add_argument("--label")
-    r = sub.add_parser("roundtrip")
-    r.add_argument("paths", nargs="+")
-    p = sub.add_parser("replay")
-    for name in ("from-store", "work", "out"):
-        p.add_argument("--" + name)
     c = sub.add_parser("compare")
     c.add_argument("dirs", nargs=4)
     c.add_argument("--exclude", action="append", default=[])
     a = parser.parse_args(argv)
     if a.what == "begin":
         return begin(a.map, a.work, a.out, a.readings)
-    if a.what == "before":
-        return before(a.title, a.work, a.out)
-    if a.what == "after":
-        return after(a.title, a.work, a.out)
     if a.what == "end":
         return end(a.work, a.label)
-    if a.what == "replay":
-        return replay(a.from_store, a.work, a.out)
-    if a.what == "roundtrip":
-        return roundtrip(a.paths)
     return compare(*a.dirs, exclude=set(a.exclude))
 
 

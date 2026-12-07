@@ -4,6 +4,7 @@
 
 The real-file class skips where the baked outputs (heights.json) are not in this checkout or the main one.
 """
+# reads: world
 from __future__ import annotations
 
 import collections

@@ -1,15 +1,13 @@
 ---
 id: "FEAT.510"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "1e3efec05ebc 2026-12-05"
-stage: "shots"
-branch: "feat/launcher-wipe"
-stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "2bf649aadea6 2026-12-07 launcher_wipe_smoke,test_launcher_export.py"
 ---
 
 # FEAT.510 — Launcher: wipe local settings for a fresh start
@@ -58,3 +56,8 @@ Implemented: LauncherWipe, the window's button, confirmation and flags, the smok
 Validation: launcher_wipe_smoke passed (53 checks); quick_gate below.
 Next action: land.
 Blockers / unverified: no exported-launcher click-through; Windows untested.
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture at all: the launcher's 'Reset to a fresh start' button and its confirmation are not shown
+Missing view: not a room picture: the launcher window idle with 'Reset to a fresh start...' beside the title, and the confirmation listing the deleted paths with the 'Also delete the downloaded game' box

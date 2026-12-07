@@ -1,4 +1,4 @@
-"""The road looks ratchet (FEAT.248, principle 1): tools/road_looks_census.py's counts of town roads that change their look
+"""The road looks ratchet (FEAT.248, principle 1): bake/tools/road_looks_census.py's counts of town roads that change their look
 from room to room, as ceilings that may only go down. A lower count passes, a higher one fails; `--lower-ratchet` writes
 the lower counts in (refused if one rose). Rises only by the user's word.
 
@@ -26,7 +26,7 @@ def map_path():
 
 
 def counts():
-    from tools import road_looks_census
+    from bake.tools import road_looks_census
     _, (found, _, _) = road_looks_census.run(map_path())
     return {k: found[k] for k in ROWS}
 

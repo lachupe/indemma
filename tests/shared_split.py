@@ -4,9 +4,9 @@
     shared_split.py LOG LIST EXIT_CODE OUT
 
 LOG is the runner's whole output, LIST the tests it was given (one name a line), EXIT_CODE the process's. Every test
-between "@@shared begin NAME" and "@@shared end NAME CODE SECONDS OBJECTS [ERRORS LATE]" gets OUT/NAME.log and a line
+between "@@shared begin NAME" and "@@shared end NAME CODE SECONDS OBJECTS [ERRORS LATE [RSS]]" gets OUT/NAME.log and a line
 "NAME CODE Ns [TIMEOUT] [errors=ERRORS] [late=LATE]" in OUT/results.txt (ERRORS: the engine's plain ERROR lines while
-it ran, which fail nothing; LATE: the SCRIPT ERRORs logged after its verdict, which the runner failed it for) (what came between two tests, the runner's drain, goes to OUT/shared-between.log), and "NAME OBJECTS 0 0" in OUT/leaks.txt (the objects it left alive, which is not
+it ran, which fail nothing; LATE: the SCRIPT ERRORs logged after its verdict, which the runner failed it for) (what came between two tests, the runner's drain, goes to OUT/shared-between.log), and "NAME OBJECTS 0 0" in OUT/leaks.txt, "NAME RSS_MB" in OUT/rss.txt (PERF.57) (the objects it left alive, which is not
 the engine's count at exit that a test of its own reports). A test begun and never ended ended the process: it gets
 the process's exit code (1 where that was 0), TIMEOUT where the process was killed for time. The tests not reached
 are written back to LIST, for run_all.sh to start the runner again; a process that ended before its first test
@@ -34,6 +34,7 @@ def main() -> int:
     done: list[str] = []
     results = []
     leaks = []
+    resident = []
 
     def keep(line: str) -> None:
         nonlocal kept, cut
@@ -60,6 +61,8 @@ def main() -> int:
                 words = line.split()
                 _, _, name, code, seconds, objects = words[:6]
                 errors, late = (int(w) if w.lstrip("-").isdigit() else 0 for w in (words[6:8] + ["0", "0"])[:2])
+                if len(words) > 8 and words[8].isdigit():
+                    resident.append(f"{name} {words[8]}\n")
                 sink.close()
                 sink = None
                 mark = " TIMEOUT" if code == "124" else ""
@@ -102,6 +105,9 @@ def main() -> int:
         f.writelines(results)
     with open(out / "leaks.txt", "a") as f:
         f.writelines(leaks)
+    if resident:
+        with open(out / "rss.txt", "a") as f:
+            f.writelines(resident)
     left = [n for n in names if n not in done]
     list_path.write_text("".join(n + "\n" for n in left))
     return 0

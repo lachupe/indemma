@@ -235,6 +235,8 @@ var navigator: Navigator = Navigator.new(contexts) # src/runtime/app/navigator.g
 var profiles_controller: ProfilesController = ProfilesController.new(contexts)
 # -- StartController (src/runtime/app/start_controller.gd): the start window, Log in or Play offline (TODO 11.10).
 var start_controller: StartController = StartController.new(contexts)
+var guide := Guide.new()
+var restarting: bool = false
 ## Where the profiles are kept. It writes nothing while persist_settings is false.
 var profiles: ProfileStoreScript
 ## The profile being played: its profile.json, with its `slug`. Empty until one is chosen.
@@ -386,6 +388,7 @@ func _ready() -> void:
 		return not loading and not startup_watch.warmup.holds_play() and not startup.running_besides(StartupMonitor.GRAPHICS)
 	contexts.map.host_start_progress = func() -> float: return StartupMonitor.progress_of(startup.snapshot())
 	contexts.map.terrain = world_terrain
+	contexts.map.zones = zones.book
 	contexts.ui.combat = combat
 	contexts.ui.sound = SoundEngine.new(SoundSettings.new(GraphicsSettings.CFG, persist_settings))
 	contexts.ui.host_flash = flash
@@ -468,7 +471,8 @@ func _ready() -> void:
 			elif argument.begins_with("--overlay="): overlay_path = argument.trim_prefix("--overlay=")
 			elif argument.begins_with("--room="): initial_reference = argument.trim_prefix("--room=")
 		print(MemoryBudget.words(MemoryBudget.read()))
-		if RendererChoice.check_at_start(self, kept): # Game > Renderer: starting again on another renderer, no load
+		restarting = RendererChoice.check_at_start(self, kept)
+		if restarting:
 			pass
 		elif MapSeed.is_seed(map_path):
 			startup_watch.begin_load(map_path, overlay_path)
@@ -571,7 +575,7 @@ func view_settings() -> Dictionary:
 	var kept_mode: StringName = view_mode if start_view_mode.is_empty() else start_view_mode
 	if profiles_controller.loader_view_mode != null:
 		kept_mode = StringName(TypedRead.text_of(profiles_controller.loader_view_mode))
-	return {"view_mode": String(kept_mode)}
+	return {"view_mode": String(kept_mode), "new_characters": String(profiles_controller.new_character_view)}
 
 ## Game > Mobs where they belong (RoomMobs; the user, 2026-10-09): the mobs the map and the mob database say belong in
 ## a room, standing in the rooms drawn, for testing their looks, their places and the engine. Off as shipped. They are

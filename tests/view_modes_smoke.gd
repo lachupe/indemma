@@ -181,6 +181,16 @@ func run() -> void:
 	await settle(3)
 	check(mode() == CameraController.THIRD_PERSON and is_equal_approx(app.rig.pitch, 0.18),
 		"played again, it is in third person at the tilt it was left at: %s %.2f" % [mode(), app.rig.pitch])
+	app.profiles_controller.new_character_view = CameraController.FIRST_PERSON
+	var fresh: Dictionary = app.profiles.create({"name": "Viewb", "side": "free", "race": "man", "class": "warrior", "mode": "explorer"})
+	check(not (fresh.get("prefs", {}) as Dictionary).has("view_mode"), "a new profile keeps no view of its own")
+	app.profiles_controller.apply_profile(app.profiles.load_profile(str(fresh["slug"])))
+	await settle(3)
+	check(mode() == CameraController.FIRST_PERSON and app.first_person,
+		"a new character starts in the view New characters start in names: %s" % mode())
+	app.profiles_controller.apply_profile(app.profiles.load_profile(str(made["slug"])))
+	await settle(3)
+	check(mode() == CameraController.THIRD_PERSON, "a profile with a view of its own keeps it: %s" % mode())
 	print("View modes smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
 

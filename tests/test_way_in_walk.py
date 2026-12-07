@@ -8,6 +8,7 @@ holds no baked heights.json (a worktree before the package bake).
 
     python3 -m unittest tests.test_way_in_walk
 """
+# reads: world
 import json
 import os
 import sys
