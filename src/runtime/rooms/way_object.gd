@@ -124,7 +124,7 @@ static func hang_all(view: Node3D, room_id: String, catalogue: MapCatalogue, ove
 		way.frame_node(Placement.view_ground(view))
 		if view is MapRoomView:
 			way.labelled(view as MapRoomView)
-		way.follow(catalogue, null, catalogue.discovery)
+		way.follow(catalogue, null, DiscoveryPolicy.of(catalogue))
 	if holder != null and view is MapRoomView:
 		for side: int in range(Grid.SIDES.size()):
 			InsideOnly.tag_leaves(view as MapRoomView, side)

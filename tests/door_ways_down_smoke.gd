@@ -105,7 +105,6 @@ func run() -> void:
 		await process_frame
 	var catalogue: MapCatalogue = app.catalogue
 	var overlay: MapOverlay = app.overlay
-	check(catalogue.discovery != null, "the map keeps what the character found")
 
 	var down: Dictionary = RoomLayout.placed_ways(catalogue, overlay, "60221").get("down", {})
 	var up: Dictionary = RoomLayout.placed_ways(catalogue, overlay, "60222").get("up", {})
@@ -153,14 +152,14 @@ func run() -> void:
 	var field: MapRoomView = app.window.views["12926"]
 	var darkness: Dictionary = MapPresentation.named_door(catalogue, "12926", "down", catalogue.exits_of("12926").get("down", {}))
 	var described: BakedEdges = BakedEdges.of(catalogue)
-	if MapPresentation.secret_door(darkness) and not catalogue.discovery.secret_found("12926", "down") \
+	if MapPresentation.secret_door(darkness) and not DiscoveryPolicy.of(catalogue).secret_found("12926", "down") \
 			and (described == null or not described.described("12926", "down")):
 		check(lid_node(field, RoomExits.COVER_NODE) != null and lid_node(field, "DoorLeaf") == null,
 			"12926's hidden way down shows its cover and no leaf until found")
 		covers_opening(field, RoomExits.COVER_NODE)
 		check(field.stair_frames.has("down") and not field.stair_frames["down"].is_visible_in_tree(),
 			"12926's hidden way down shows nothing but its cover until found (no piece, throat, ring or arrow)")
-		catalogue.discovery.learn("12926", "down")
+		DiscoveryPolicy.of(catalogue).learn("12926", "down")
 		await process_frame
 		check(lid_node(field, RoomExits.COVER_NODE) == null and lid_node(field, "DoorLeaf") != null,
 			"found, its cover goes at once and its lid lies there")

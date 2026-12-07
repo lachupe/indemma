@@ -93,7 +93,7 @@ func lay_out(path: String) -> Dictionary:
 
 func walked_spaces(catalogue: MapCatalogue, frame: StringName, holding: Dictionary[String, bool]) -> Array[StringName]:
 	var layout: MapLayout = catalogue.layout
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var found: Array[StringName] = []
 	var wanted: Dictionary[StringName, bool] = {}
 	var queue: Array[StringName] = RectIndex.spaces_in(layout, frame)
@@ -267,18 +267,18 @@ func discovery_checks(catalogue: MapCatalogue, window: MapWindow, windows: Array
 	knowledge.persist = false
 	for index: int in range(0, windows.size(), 2):
 		knowledge.record_visit(catalogue, str(windows[index]["room"]), "live")
-	catalogue.discovery.configure(catalogue, knowledge.data, true)
+	DiscoveryPolicy.of(catalogue).configure(catalogue, knowledge.data, true)
 	var fewer: int = 0
 	for seen: Dictionary in windows:
 		var holding: Dictionary[String, bool] = seen["holding"]
 		var walked: Array[StringName] = walked_spaces(catalogue, seen["frame"], holding)
 		var held: Array[StringName] = window.local_spaces.call("held_spaces", holding, seen["frame"])
 		check(held == walked, "With Discovery mode on at %s the index gives the walk's spaces: %s against %s" % [seen["room"], held, walked])
-		catalogue.discovery.enabled = false
+		DiscoveryPolicy.of(catalogue).enabled = false
 		fewer += walked_spaces(catalogue, seen["frame"], holding).size() - walked.size()
-		catalogue.discovery.enabled = true
+		DiscoveryPolicy.of(catalogue).enabled = true
 	print("TIMING discovery: %d windows compared, %d spaces fewer drawn with the mode on" % [windows.size(), fewer])
-	catalogue.discovery.configure(catalogue, knowledge.data, false)
+	DiscoveryPolicy.of(catalogue).configure(catalogue, knowledge.data, false)
 
 func first_person_checks(window: MapWindow, start: String) -> void:
 	check(bool(app.navigator.request_room(start, true)), "Back at %s" % start)

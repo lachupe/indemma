@@ -60,7 +60,7 @@ func run() -> void:
 	link.position_changed.emit({"serverId": 102})
 	link.package_received.emit("Room.Info", {"id": 102, "exits": {"w": {"id": 101}}})
 	await settle(4)
-	var policy: DiscoveryPolicy = map.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
 	app.update_room_details()
 	check(app.body_view.body_room == "2" and app.body_view.body_confirmed and policy.found_doors_only and policy.enabled,
 		"the character stands in room 2 in Discovery mode, hidden doors named only once found")

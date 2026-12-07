@@ -92,7 +92,7 @@ func run() -> void:
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
 		return
 	var map: MapCatalogue = app.catalogue
-	map.discovery.configure(map, {}, false)
+	DiscoveryPolicy.of(map).configure(map, {}, false)
 	for id: String in PLACES:
 		if not map.rooms.has(id):
 			skip("the map has no room %s" % id)

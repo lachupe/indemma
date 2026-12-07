@@ -87,7 +87,7 @@ func update(camera: Camera3D, views: Dictionary, catalogue: MapCatalogue, overla
 	# With Discovery mode on, a room seen from the character's eyes but not entered keeps its words to
 	# itself: its props are drawn, and not named from what the map says of it.
 	var named: Dictionary = views
-	if catalogue.discovery.enabled:
+	if DiscoveryPolicy.of(catalogue).enabled:
 		named = {}
 		for id: String in views:
 			if catalogue.mapped(id):

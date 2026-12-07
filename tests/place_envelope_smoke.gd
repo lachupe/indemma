@@ -636,9 +636,9 @@ func check_explorer() -> void:
 	check(surround.height_at(Vector2(window.center("20").x - 40.0, window.center("20").z - 40.0)) - hall_floor > -100.0,
 		"The surround stands round the tunnel too")
 	# Discovery: only the north-west room of the cavern (and the tunnel) entered.
-	app.catalogue.discovery.configure(app.catalogue, {}, true)
+	DiscoveryPolicy.of(app.catalogue).configure(app.catalogue, {}, true)
 	for id: String in ["2", "21", "20", "10"]:
-		app.catalogue.discovery.visit(id)
+		DiscoveryPolicy.of(app.catalogue).visit(id)
 	check(not app.catalogue.drawn("11") and not app.catalogue.drawn("13"), "The other rooms of the cavern are not drawn")
 	envelope_node.process_frame_work()
 	envelope_node.finish()
@@ -654,7 +654,7 @@ func check_explorer() -> void:
 		check(not view.open_wide(app.catalogue, app.overlay, {"opening": true}, ["11"])
 			and not view.open_wide(app.catalogue, app.overlay, {"opening": true}, ["13"]),
 			"Its sides toward the rooms not entered stay walled")
-	app.catalogue.discovery.visit("13")
+	DiscoveryPolicy.of(app.catalogue).visit("13")
 	envelope_node.process_frame_work()
 	envelope_node.finish()
 	plan = envelope_node.plans.values()[0] if envelope_node.plans.size() == 1 else {}
@@ -666,7 +666,7 @@ func check_explorer() -> void:
 		var joined: Dictionary = {"opening": true, "kind": "rock"}
 		view.open_to_envelope(app.catalogue, app.overlay, ["13"], joined)
 		check(str(joined["kind"]) == "none" and str(joined.get("envelope", "")) == "joined", "as one floor: %s" % [joined])
-	app.catalogue.discovery.configure(app.catalogue, {}, false)
+	DiscoveryPolicy.of(app.catalogue).configure(app.catalogue, {}, false)
 	app.navigator.request_room("2", true)
 	await settle_scene()
 	check(window.active_frame == MapLayout.WORLD and envelope_node.plans.is_empty(), "Back in the field no envelope stands")

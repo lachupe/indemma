@@ -56,7 +56,7 @@ static func open_to_footprint(view: MapRoomView, catalogue: MapCatalogue, overla
 	# With Discovery mode on, a miniature not drawn yet has no walls of its own there to close the side: it keeps its
 	# own closed side, a city street's wall, not a gap onto the land past the rooms (FIX.38, Guild Street in Fornost
 	# against the footprint of a house not found yet).
-	if not catalogue.discovery.building_drawn(catalogue, layout.frame_of(view.id), cell):
+	if not DiscoveryPolicy.of(catalogue).building_drawn(catalogue, layout.frame_of(view.id), cell):
 		return
 	boundary["kind"] = "none"
 

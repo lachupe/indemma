@@ -165,7 +165,7 @@ func window_rooms() -> void:
 	knowledge.persist = false
 	for id: String in ["1", "2", "6"]:
 		knowledge.record_visit(map, id, "live")
-	map.discovery.configure(map, knowledge.data, true)
+	DiscoveryPolicy.of(map).configure(map, knowledge.data, true)
 	await frames(3)
 	var only: bool = true
 	for id: String in cover.covered:
@@ -175,7 +175,7 @@ func window_rooms() -> void:
 		if not id in ["1", "2", "6"]:
 			only = false
 	check(only and cover.covered.size() > 0 and cover.skipped.get("3", "") == "not entered", "Discovery: only rooms entered: %s" % str(cover.covered))
-	map.discovery.configure(map, knowledge.data, false)
+	DiscoveryPolicy.of(map).configure(map, knowledge.data, false)
 	await frames(3)
 	check(cover.covered.size() > 10, "The mode off covers them all again")
 	window.details_shown = false

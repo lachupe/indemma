@@ -49,6 +49,7 @@ const OWNERS: Dictionary[String, String] = {
 	"net_casts": "res://src/runtime/session/protocol_decoder.gd",
 	"audio_player": "res://src/runtime/audio/sound_engine.gd",
 	"audio_server": "res://src/runtime/audio/sound_engine.gd",
+	"discovery_reach": "res://src/runtime/profile/discovery_policy.gd",
 }
 const COUNTED_DIRS: Dictionary[String, Array] = {
 	"json_read": ["res://src/"], "json_parse_string": ["res://src/"], "json_write": ["res://src/"], "file_write": ["res://src/"],
@@ -168,6 +169,7 @@ const KINDS: Dictionary[String, String] = {
 	"props_derived": "\\b\\w*overlay\\w*\\.derived\\(",
 	"bake_read": "",
 	"hud_colour_literal": "\\bColor\\.(?:html|from_hsv|from_string|hex)\\(|\\bColor8?\\(\\s*(?:[-+]?\\.?[0-9]|\"#?[0-9A-Fa-f]{3,8}\")|\\bColor\\.[A-Z][A-Z_]*\\b|#[0-9A-Fa-f]{6}(?:[0-9A-Fa-f]{2})?\\b",
+	"discovery_reach": "(?<!\\bapp)(?<!\\bexplorer)(?<!\\bedge)\\.discovery\\b(?!\\s*=[^=])|\\.discovery\\s*=\\s*DiscoveryPolicy\\b",
 	"hud_colour_const": "\\bHudStyle\\.(?:GROUND|DENSE|EDGE|TEXT|DIM|TITLE|WARNING|DANGER|ACCENT|SOFT|FAINT)\\b",
 }
 

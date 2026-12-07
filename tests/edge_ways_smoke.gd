@@ -177,10 +177,10 @@ func run() -> void:
 	check(not str(antechamber.evidence.get("doorway_prop", "")).is_empty() and not str(antechamber.evidence.get("way_kind", "")).is_empty(),
 		"each field keeps what said it: %s" % antechamber.evidence)
 
-	map.discovery.enabled = true
+	DiscoveryPolicy.of(map).enabled = true
 	var after: EdgeWay = owner.record("1", "east")
 	check(after != from_1, "a change of Discovery's mode drops the records")
-	map.discovery.enabled = false
+	DiscoveryPolicy.of(map).enabled = false
 
 	var old_layout: MapLayout = map.layout
 	map.layout = MapLayout.new(map)

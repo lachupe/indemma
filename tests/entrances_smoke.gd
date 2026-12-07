@@ -200,7 +200,7 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 				made.queue_free()
 				continue
 			if made.icon == null or made.icon.pieces.is_empty():
-				if catalogue.discovery.space_drawn(catalogue, id):
+				if DiscoveryPolicy.of(catalogue).space_drawn(catalogue, id):
 					bare.append(label)
 				else:
 					counts["not_drawn"] += 1

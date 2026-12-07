@@ -249,7 +249,7 @@ func run() -> void:
 		var drawn_now: Image = WorldTerrainScript.country_image(map, terrain.surface, map.layout)
 		check(terrain.country != null and terrain.country.get_data() == drawn_now.get_data(),
 			"(m) the land's country picture shown is the committed layout's (stamp %s), not one made on the loader's thread before commit()" % WorldTerrainScript.layout_stamp(map.layout))
-	map.discovery.configure(map, {}, false)
+	DiscoveryPolicy.of(map).configure(map, {}, false)
 	for id: String in PLACES:
 		if not map.rooms.has(id):
 			skip("the map has no room %s" % id)

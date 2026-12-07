@@ -89,9 +89,9 @@ func policy_checks() -> void:
 	var knowledge := ProfileKnowledge.new()
 	knowledge.persist = false
 	visit(knowledge, map, ["1"])
-	map.discovery.configure(map, knowledge.data, true)
+	DiscoveryPolicy.of(map).configure(map, knowledge.data, true)
 	check(map.mapped("1") and not map.mapped("2"), "only rooms entered are mapped")
-	map.discovery.look(map, "1", true, func(_id: String, _dir: String) -> bool: return false)
+	DiscoveryPolicy.of(map).look(map, "1", true, func(_id: String, _dir: String) -> bool: return false)
 	check(map.drawn("2") and not map.drawn("3") and not map.drawn("4"), "the eyes see the corridor and stop at the secret door")
 	check(not map.mapped("2") and knowledge.room_count() == 1, "what the eyes see is not discovered")
 	check(map.exits_of("2").get("east", {}).is_empty(), "a secret door not found is not an exit")
@@ -108,9 +108,9 @@ func policy_checks() -> void:
 	# as shipped; FEAT.11's death post), and not with it off; the room panel names it only once known either way.
 	check(ExitSigns.warning(map, "1", "north") == "DEATH" and not "deathtrap" in ExitSigns.flag_words(map, "1", "north"),
 		"deathtraps anyway: a deathtrap not entered is warned of at the room entered, and not named in the panel")
-	map.discovery.deathtraps_anyway = false
+	DiscoveryPolicy.of(map).deathtraps_anyway = false
 	check(ExitSigns.warning(map, "1", "north").is_empty(), "with the option off a deathtrap not entered is not warned of")
-	map.discovery.deathtraps_anyway = true
+	DiscoveryPolicy.of(map).deathtraps_anyway = true
 	check(ExitSigns.warning(map, "1", "south").is_empty() and not "oneway" in ExitSigns.flag_words(map, "1", "south"),
 		"a one-way exit into a room not entered is not marked")
 	check(ExitSigns.warning(map, "1", "west").is_empty(), "no return is not told from a room not entered")
@@ -118,28 +118,28 @@ func policy_checks() -> void:
 	mini.show_map(map, overlay)
 	check(mini.drawn(Vector3i(1, 0, 0)).is_empty(), "a room the eyes see stays off the minimap")
 	check(not mini.one_ways("1")[3], "the minimap marks no one-way exit into a room not entered")
-	map.discovery.look(map, "1", false, func(_id: String, _dir: String) -> bool: return false)
+	DiscoveryPolicy.of(map).look(map, "1", false, func(_id: String, _dir: String) -> bool: return false)
 	check(not map.drawn("2"), "from the map camera the eyes see nothing")
 	# The distant map: built with the mode off, then fogged when it comes on, never rebuilt for it.
-	map.discovery.configure(map, knowledge.data, false)
+	DiscoveryPolicy.of(map).configure(map, knowledge.data, false)
 	# With the mode off the whole map is shown, and the room panel and the exits list name every exit the map
 	# knows, hidden doors too, whatever the profile's "only once found" says (the user, 2026-10-01).
-	check(map.discovery.exit_said(map, "2", "east"), "the mode off names every exit, the hidden door too")
-	map.discovery.found_doors_only = true
-	check(map.discovery.exit_said(map, "2", "east") and map.discovery.exit_said(map, "3", "west")
-		and map.discovery.exit_said(map, "2", "west") and not map.discovery.secret_found("2", "east"),
+	check(DiscoveryPolicy.of(map).exit_said(map, "2", "east"), "the mode off names every exit, the hidden door too")
+	DiscoveryPolicy.of(map).found_doors_only = true
+	check(DiscoveryPolicy.of(map).exit_said(map, "2", "east") and DiscoveryPolicy.of(map).exit_said(map, "3", "west")
+		and DiscoveryPolicy.of(map).exit_said(map, "2", "west") and not DiscoveryPolicy.of(map).secret_found("2", "east"),
 		"with the mode off 'hidden doors only once found' hides nothing: the hidden door is named, found or not")
 	check(not map.exits_of("2").get("east", {}).is_empty(), "as the map itself, drawn whole, has it")
 	var horizon := MapHorizon.new()
 	horizon.build_level(map, overlay, "1", Vector3i.ZERO)
 	check(not hidden_slot(horizon, "4"), "with the mode off the distant map draws every room")
 	var road_off: float = secret_road(horizon, map, "2")[2]
-	map.discovery.configure(map, knowledge.data, true)
-	check(not map.discovery.exit_said(map, "2", "east") and not map.discovery.exit_said(map, "3", "west") and map.discovery.exit_said(map, "2", "west"),
+	DiscoveryPolicy.of(map).configure(map, knowledge.data, true)
+	check(not DiscoveryPolicy.of(map).exit_said(map, "2", "east") and not DiscoveryPolicy.of(map).exit_said(map, "3", "west") and DiscoveryPolicy.of(map).exit_said(map, "2", "west"),
 		"with the mode on and hidden doors only once found, a hidden door not found is not named, from either side; a plain way is")
-	map.discovery.found_doors_only = false
-	check(map.discovery.exit_said(map, "2", "east"), "and with that switch off it is")
-	map.discovery.found_doors_only = true
+	DiscoveryPolicy.of(map).found_doors_only = false
+	check(DiscoveryPolicy.of(map).exit_said(map, "2", "east"), "and with that switch off it is")
+	DiscoveryPolicy.of(map).found_doors_only = true
 	horizon.built = true
 	horizon.build_level(map, overlay, "1", Vector3i.ZERO)
 	check(horizon.indices.size() == 7 and hidden_slot(horizon, "4") and not hidden_slot(horizon, "1"),
@@ -147,7 +147,7 @@ func policy_checks() -> void:
 	check(horizon.minimum.is_equal_approx(Vector3(-8, 0, -8)) and horizon.maximum.is_equal_approx(Vector3(8, 0, 8))
 		and horizon.full_maximum.x > 100.0, "the whole-map view frames what was entered, the camera the whole level")
 	visit(knowledge, map, ["2"])
-	map.discovery.visit("2")
+	DiscoveryPolicy.of(map).visit("2")
 	horizon.apply_discovery(map)
 	check(not hidden_slot(horizon, "2") and road_off > 0.0 and secret_road(horizon, map, "2")[2] == 0.0,
 		"a room entered shows on the distant map, without its road through the secret door")
@@ -156,24 +156,24 @@ func policy_checks() -> void:
 	lines._catalogue = map
 	check(lines.shown_jumps("4").is_empty(), "no exit line leaves a room not entered")
 	visit(knowledge, map, ["4"])
-	map.discovery.visit("4")
+	DiscoveryPolicy.of(map).visit("4")
 	check(lines.shown_jumps("4").is_empty(), "no exit line leads to a room not entered")
 	visit(knowledge, map, ["8"])
-	map.discovery.visit("8")
+	DiscoveryPolicy.of(map).visit("8")
 	check(lines.shown_jumps("4").size() == 1, "an exit line joins two rooms entered")
 	# Entered, the room beyond says what it is.
 	visit(knowledge, map, ["5", "6", "7"])
 	for id: String in ["5", "6", "7"]:
-		map.discovery.visit(id)
+		DiscoveryPolicy.of(map).visit(id)
 	check(ExitSigns.warning(map, "1", "north") == "DEATH", "a deathtrap entered is warned of")
 	check(ExitSigns.warning(map, "1", "south") == "ONE WAY", "a one-way exit into a room entered is marked")
 	check(ExitSigns.warning(map, "1", "west") == "NO RETURN", "no return is told once the room is entered")
 	# Found, a secret door is a door, and its road runs through it.
 	knowledge.record_secret(map, "2", "east", "observed-open")
-	map.discovery.learn("2", "east")
-	check(map.discovery.secret_found("2", "east") and map.discovery.exit_said(map, "2", "east") and not map.discovery.exit_said(map, "3", "west"),
+	DiscoveryPolicy.of(map).learn("2", "east")
+	check(DiscoveryPolicy.of(map).secret_found("2", "east") and DiscoveryPolicy.of(map).exit_said(map, "2", "east") and not DiscoveryPolicy.of(map).exit_said(map, "3", "west"),
 		"found, the hidden door is named on the side it was found from")
-	map.discovery.found_doors_only = false
+	DiscoveryPolicy.of(map).found_doors_only = false
 	horizon.apply_discovery(map)
 	check(MapPresentation.boundary(map, overlay, "2", 2)["door"] and MapPresentation.door_name(map, "2", "east") == "slab",
 		"a secret door found is a named door")
@@ -191,9 +191,9 @@ func policy_checks() -> void:
 	reread.free()
 	DirAccess.remove_absolute(knowledge.path)
 	DirAccess.remove_absolute(folder)
-	map.discovery.configure(map, knowledge.data, false)
+	DiscoveryPolicy.of(map).configure(map, knowledge.data, false)
 	check(map.mapped("3") and not map.exits_of("3").get("west", {}).is_empty(), "with the mode off the whole map shows")
-	map.discovery.configure(map, reread_rooms(knowledge), true)
+	DiscoveryPolicy.of(map).configure(map, reread_rooms(knowledge), true)
 	check(not map.mapped("3") and map.mapped("2"), "the mode switched off and on grants nothing")
 	mini.free()
 	horizon.free()
@@ -248,7 +248,7 @@ func explorer_checks() -> void:
 	link.package_received.emit("Room.Info", {"id": 102, "exits": {"e": {"id": 103, "name": "slab", "flags": ["hidden", "closed"]}, "w": {"id": 101}}})
 	link.position_changed.emit({"serverId": 102})
 	await settle(4)
-	check(map.mapped("2") and map.discovery.secret_unknown(map, "2", "east"), "a hidden flag alone finds nothing")
+	check(map.mapped("2") and DiscoveryPolicy.of(map).secret_unknown(map, "2", "east"), "a hidden flag alone finds nothing")
 	app.navigator.step_target("2", "east")
 	check(app.contexts.ui.notice() == "No mapped exit east.", "a secret door not found says what a wall says: %s" % app.contexts.ui.notice())
 	# Search: the rooms discovered, and what it found stays as more is discovered.
@@ -258,9 +258,9 @@ func explorer_checks() -> void:
 	link.package_received.emit("Room.UpdateExits", {"e": {"id": 103, "name": "slab", "flags": ["hidden"]}})
 	link.package_received.emit("Room.UpdateExits", {"e": false})
 	await settle(4)
-	check(not map.discovery.secret_unknown(map, "2", "east") and not map.mapped("3"),
+	check(not DiscoveryPolicy.of(map).secret_unknown(map, "2", "east") and not map.mapped("3"),
 		"a secret door seen open is found, without mapping the room beyond")
-	check(not map.discovery.secret_unknown(map, "3", "west"), "the same door is found from the room beyond")
+	check(not DiscoveryPolicy.of(map).secret_unknown(map, "3", "west"), "the same door is found from the room beyond")
 	check(app.results.item_count == 2, "what the search found stays")
 	# A door with its leaf, and its name over it with a ◇ (the user, 2026-09-30).
 	var found_ways: Array[WayObject] = WayObject.of_view(app.window.views["2"]) if app.window.views.has("2") else ([] as Array[WayObject])
@@ -325,11 +325,11 @@ func found_doors(map: MapCatalogue) -> void:
 	# The whole map shown.
 	app.profile["mode"] = "cartographer"
 	app.discovery.refresh_discovery(true)
-	map.discovery.secrets.clear()
+	DiscoveryPolicy.of(map).secrets.clear()
 	app.navigator.request_room("2", true)
 	await settle(4)
 	app.update_room_details()
-	check(not map.discovery.enabled and app.discovery.found_doors_only() and app.discovery.secrets_early(),
+	check(not DiscoveryPolicy.of(map).enabled and app.discovery.found_doors_only() and app.discovery.secrets_early(),
 		"with the mode off the option stands at its default, off, and the whole map's secrets are named")
 	var said: String = exits_said()
 	check(said.contains("[lb]east[rb]") and said.contains("slab") and said.contains("hidden") and said.contains("East → ")
@@ -346,11 +346,11 @@ func found_doors(map: MapCatalogue) -> void:
 	app.discovery.refresh_discovery(true)
 	app.navigator.request_room("2", true)
 	await settle(4)
-	map.discovery.secrets.clear()
-	map.discovery._exits.clear()
+	DiscoveryPolicy.of(map).secrets.clear()
+	DiscoveryPolicy.of(map)._exits.clear()
 	app.update_room_details()
 	said = exits_said()
-	check(map.discovery.enabled and map.discovery.found_doors_only and secrets_entry() == [true, false],
+	check(DiscoveryPolicy.of(map).enabled and DiscoveryPolicy.of(map).found_doors_only and secrets_entry() == [true, false],
 		"in Discovery mode the option applies, live and unticked: %s" % [secrets_entry()])
 	check(not said.contains("East") and not said.contains("east") and not said.contains("slab") and not said.contains("hidden") and said.contains("West"),
 		"a hidden door not found is left out of the room panel and the exits list, the plain way named: '%s'" % said)
@@ -362,7 +362,7 @@ func found_doors(map: MapCatalogue) -> void:
 		"ticked, the door is named and nothing beyond it, and the profile keeps the choice: '%s'" % said)
 	toggle_secrets()
 	check(app.discovery.found_doors_only() and not exits_said().contains("East") and not exits_said().contains("east"), "and unticked, it is left out again")
-	map.discovery.learn("2", "east")
+	DiscoveryPolicy.of(map).learn("2", "east")
 	app.update_room_details()
 	said = exits_said()
 	check(said.contains("[lb]east[rb]") and said.contains("slab") and said.contains("hidden"), "found, it is named: '%s'" % said)
@@ -422,8 +422,8 @@ func miniature_cover(map: MapCatalogue, knowledge: ProfileKnowledge) -> void:
 	var member: String = SpaceSchema.front_into(record)
 	print("Discovery smoke: the miniature %s, its room %s" % [chosen, member])
 	visit(knowledge, map, [SpaceSchema.front_room(record)])
-	map.discovery.configure(map, knowledge.data, true)
-	check(map.discovery.space_drawn(map, chosen) and not map.discovery.visited.has(member),
+	DiscoveryPolicy.of(map).configure(map, knowledge.data, true)
+	check(DiscoveryPolicy.of(map).space_drawn(map, chosen) and not DiscoveryPolicy.of(map).visited.has(member),
 		"the miniature %s stands, its room %s not entered" % [chosen, member])
 	var cut: Callable = func() -> int:
 		terrain.build_mask_base(map, app.window, true)
@@ -445,21 +445,21 @@ func miniature_cover(map: MapCatalogue, knowledge: ProfileKnowledge) -> void:
 	var held: Callable = func() -> LocalSpaceRoot: return window.local_spaces.space_roots.get(chosen) as LocalSpaceRoot
 	check(held.call() != null and not member in (held.call() as LocalSpaceRoot).wanted,
 		"the window's root for %s draws nothing of its room %s not entered" % [chosen, member])
-	map.discovery.seen[member] = true
+	DiscoveryPolicy.of(map).seen[member] = true
 	window.local_spaces.resync_spaces()
 	check(held.call() != null and member in (held.call() as LocalSpaceRoot).wanted,
 		"seen from the eyes, the room %s is drawn by the root" % member)
-	map.discovery.seen.erase(member)
+	DiscoveryPolicy.of(map).seen.erase(member)
 	window.local_spaces.resync_spaces()
 	check(held.call() != null and not member in (held.call() as LocalSpaceRoot).wanted,
 		"seen then unseen, the root leaves nothing of the room %s" % member)
 	visit(knowledge, map, [member])
-	map.discovery.configure(map, knowledge.data, true)
+	DiscoveryPolicy.of(map).configure(map, knowledge.data, true)
 	window.local_spaces.resync_spaces()
 	check(held.call() != null and member in (held.call() as LocalSpaceRoot).wanted,
 		"entered later, the room %s is drawn by the root kept for its miniature" % member)
 	check(int(cut.call()) != 0, "once entered, the land gives way to the room %s" % member)
-	map.discovery.configure(map, knowledge.data, false)
+	DiscoveryPolicy.of(map).configure(map, knowledge.data, false)
 	await settle(4)
 
 ## On the real map: a space's model stands once the room it is entered from is discovered and the way
@@ -496,17 +496,17 @@ func space_checks(map_path: String) -> void:
 	layout = map.layout
 	var knowledge := ProfileKnowledge.new()
 	knowledge.persist = false
-	map.discovery.configure(map, knowledge.data, true)
-	check(not map.discovery.space_drawn(map, plain), "a space whose way in is not known stands nowhere")
+	DiscoveryPolicy.of(map).configure(map, knowledge.data, true)
+	check(not DiscoveryPolicy.of(map).space_drawn(map, plain), "a space whose way in is not known stands nowhere")
 	visit(knowledge, map, [SpaceSchema.front_room(layout.space(plain)), SpaceSchema.front_room(layout.space(hidden))])
-	map.discovery.configure(map, knowledge.data, true)
-	check(map.discovery.space_drawn(map, plain), "a space stands once the room it is entered from is discovered")
-	check(not map.discovery.space_drawn(map, hidden), "a space behind a secret door not found stands nowhere")
+	DiscoveryPolicy.of(map).configure(map, knowledge.data, true)
+	check(DiscoveryPolicy.of(map).space_drawn(map, plain), "a space stands once the room it is entered from is discovered")
+	check(not DiscoveryPolicy.of(map).space_drawn(map, hidden), "a space behind a secret door not found stands nowhere")
 	var anchor: String = SpaceSchema.front_room(layout.space(hidden))
 	var direction: String = MapPresentation.SIDES[SpaceSchema.front_side(layout.space(hidden))]
 	knowledge.record_secret(map, anchor, direction, "observed-open")
-	map.discovery.learn(anchor, direction)
-	check(map.discovery.space_drawn(map, hidden), "a space behind a secret door found stands")
+	DiscoveryPolicy.of(map).learn(anchor, direction)
+	check(DiscoveryPolicy.of(map).space_drawn(map, hidden), "a space behind a secret door found stands")
 	check(not layout.space(plain).get("members", []).any(func(id: String) -> bool: return map.mapped(id)),
 		"a space standing shows none of its rooms not entered")
 	await miniature_cover(map, knowledge)

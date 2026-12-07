@@ -235,11 +235,11 @@ func synthetic() -> void:
 	filler.build_all(window)
 	var knowledge := ProfileKnowledge.new()
 	knowledge.persist = false
-	map.discovery.configure(map, knowledge.data, true)
+	DiscoveryPolicy.of(map).configure(map, knowledge.data, true)
 	filler.build_all(window)
 	check(filler.piece_count() == 0 and filler.band.cells.is_empty(), "Discovery: nothing drawn with nothing entered: %d" % filler.piece_count())
 	knowledge.record_visit(map, "36", "live")
-	map.discovery.configure(map, knowledge.data, true)
+	DiscoveryPolicy.of(map).configure(map, knowledge.data, true)
 	await frames(2)
 	filler.build_all(window)
 	var seed := Vector2i(5, 5)
@@ -249,7 +249,7 @@ func synthetic() -> void:
 			round_seed = false
 	check(round_seed and filler.piece_count() > 0 and not filler.band.cells.has(Vector2i(-2, -2)),
 		"Discovery: the band only round the room entered: %d cells, %d pieces" % [filler.band.cells.size(), filler.piece_count()])
-	map.discovery.configure(map, knowledge.data, false)
+	DiscoveryPolicy.of(map).configure(map, knowledge.data, false)
 	filler.build_all(window)
 	check(filler.piece_count() >= normal * 0.9, "The mode off draws it all again: %d" % filler.piece_count())
 	race_with_editor(filler, map, overlay)
@@ -266,7 +266,7 @@ func race_with_editor(filler: Node, map: MapCatalogue, overlay: MapOverlay) -> v
 	var stale: int = 0
 	filler.threaded = true
 	for round: int in range(40):
-		filler.call("prepare", map.discovery)
+		filler.call("prepare", DiscoveryPolicy.of(map))
 		(regions["fangorn"] as Dictionary).erase("filler")
 		WorkerThreadPool.wait_for_task_completion(int(filler.get("_task")))
 		filler.set("_task", -1)

@@ -372,7 +372,7 @@ func terrain_colour(terrain: String) -> Color:
 	return Color(str(GroundKinds.COLOURS.get(terrain, GroundKinds.COLOUR_NONE)))
 
 func build_cap() -> void:
-	if wanted.is_empty() or not catalogue.discovery.space_drawn(catalogue, space):
+	if wanted.is_empty() or not DiscoveryPolicy.of(catalogue).space_drawn(catalogue, space):
 		return
 	var layout: MapLayout = catalogue.layout
 	var cells: Array[Vector2i] = []
@@ -732,7 +732,7 @@ static func leave(view: MapRoomView) -> void:
 func build_masses() -> void:
 	var level: int = int(record.get("front_level", 0))
 	for cell: Vector3i in SpaceRead.holes(catalogue.layout, space):
-		if cell.z != level or not catalogue.discovery.hole_drawn(catalogue, space, cell):
+		if cell.z != level or not DiscoveryPolicy.of(catalogue).hole_drawn(catalogue, space, cell):
 			continue
 		var mass := Node3D.new()
 		mass.name = "VacatedMass_%d_%d_%d" % [cell.x, cell.y, cell.z]
@@ -876,7 +876,7 @@ static func lays_footprint_ground(record: Dictionary, shown_as: String = "portal
 	return shown_as == "miniature" or str(record.get("icon", "")) != "cave"
 
 func build_ground() -> void:
-	if not lays_footprint_ground(record, display) or bool(record.get("inside", true)) or outside_room().is_empty() or not catalogue.discovery.space_drawn(catalogue, space) \
+	if not lays_footprint_ground(record, display) or bool(record.get("inside", true)) or outside_room().is_empty() or not DiscoveryPolicy.of(catalogue).space_drawn(catalogue, space) \
 			or (StringName(record["parent"]) != MapLayout.WORLD and FrameLandFile.has(StringName(record["parent"]))):
 		return
 	var layout: MapLayout = catalogue.layout

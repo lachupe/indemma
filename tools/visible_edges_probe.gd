@@ -59,7 +59,7 @@ func run() -> void:
 	app.startup_watch.begin_load(map_path, HeadlessWorld.OVERLAY)
 	while app.loading:
 		await process_frame
-	app.catalogue.discovery.configure(app.catalogue, {}, false)
+	DiscoveryPolicy.of(app.catalogue).configure(app.catalogue, {}, false)
 	var report: Dictionary = {}
 	for room: String in rooms:
 		if not app.catalogue.rooms.has(room):

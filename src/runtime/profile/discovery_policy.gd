@@ -2,7 +2,14 @@ class_name DiscoveryPolicy
 extends RefCounted
 
 static func of(catalogue: MapCatalogue) -> DiscoveryPolicy:
-	return catalogue.discovery as DiscoveryPolicy if catalogue != null else null
+	if catalogue == null:
+		return null
+	if catalogue.discovery == null:
+		catalogue.discovery_lock.lock()
+		if catalogue.discovery == null:
+			catalogue.discovery = DiscoveryPolicy.new()
+		catalogue.discovery_lock.unlock()
+	return catalogue.discovery as DiscoveryPolicy
 
 
 var enabled: bool = false

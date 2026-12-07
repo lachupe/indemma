@@ -126,7 +126,7 @@ func hand_over(which: int) -> void:
 	terrain.count("grounds_uploads")
 
 func update_sight(catalogue: MapCatalogue) -> void:
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var key: String = "%d|%s" % [policy.sight_revision, terrain._mask_key]
 	if key == _sight_key:
 		return

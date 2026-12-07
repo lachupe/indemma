@@ -99,7 +99,7 @@ func run() -> void:
 	for id: String in map.rooms:
 		for direction: String in map.rooms[id]["exits"]:
 			if "HIDDEN" in (map.rooms[id]["exits"][direction] as Dictionary).get("door_flags", []):
-				map.discovery.learn(id, direction)
+				DiscoveryPolicy.of(map).learn(id, direction)
 	# The gate of room 70 stands off the middle of its side, beside its way up (the row's window, as the bake lays it).
 	WayRecords.sides(map)["70:east|71:west"]["faces"]["a"]["window"]["at"] = [2.0, -3.0]
 	app = load("res://scenes/world.tscn").instantiate()
@@ -626,7 +626,7 @@ func check_lids(map: MapCatalogue) -> String:
 	var said: PackedStringArray = []
 	var rooms: Array[String] = ["100", "110", "120"]
 	for id: String in rooms:
-		map.discovery.learn(id, "down")
+		DiscoveryPolicy.of(map).learn(id, "down")
 	app.window.rebuild_rooms(rooms)
 	for pair: Array in [["100", "furniture"], ["110", "growth"], ["120", "cloth"]]:
 		if pair[1] != "cloth" and not NatureKit.available():
@@ -656,9 +656,9 @@ func check_lids(map: MapCatalogue) -> String:
 ## With Discovery mode on, a secret door called wall or bookcase not found is the plain wall: no opening, no leaf,
 ## no gap; found, it is the door again.
 func check_unfound_named(map: MapCatalogue, overlay: MapOverlay) -> String:
-	map.discovery.configure(map, {}, true)
+	DiscoveryPolicy.of(map).configure(map, {}, true)
 	for id: String in ["80", "81", "100", "101"]:
-		map.discovery.visit(id)
+		DiscoveryPolicy.of(map).visit(id)
 	for id: String in ["80", "100"]:
 		var edge: Dictionary = MapPresentation.boundary(map, overlay, id, 2)
 		check(not bool(edge["opening"]) and not bool(edge["door"]) and MapPresentation.door_entry(map, id, 2).is_empty(),
@@ -674,9 +674,9 @@ func check_unfound_named(map: MapCatalogue, overlay: MapOverlay) -> String:
 			and WayObject.of_view(view).all(func(one: WayObject) -> bool: return one.direction() != "east" or one.shown == WayObject.COVER),
 			"and the hall draws no leaf and no frame there, the cover only")
 		gap = "no leaf, no frame"   # its wall whole is the bake's (SideDraw); a made-up map has none
-	map.discovery.learn("80", "east")
+	DiscoveryPolicy.of(map).learn("80", "east")
 	check(bool(MapPresentation.boundary(map, overlay, "80", 2)["opening"]), "Found, the door by name opens its wall again")
-	map.discovery.configure(map, {}, false)
+	DiscoveryPolicy.of(map).configure(map, {}, false)
 	app.window.rebuild_rooms(["80", "100"] as Array[String])
 	await await_frames_until(func() -> bool: return app.window.drawn_whole())
 	for frame: int in range(4): await process_frame

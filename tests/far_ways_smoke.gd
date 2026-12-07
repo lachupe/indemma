@@ -255,12 +255,12 @@ func run() -> void:
 	check(way_of(far_ways(), "50", "north").get("text", "") == "north: Inside the Gate" and lines_between("50", "10") == 0, "The way back says where it leads, and has no line")
 	app.navigator.confirm_room("10")
 	await settle_scene()
-	map.discovery.enabled = true
-	map.discovery.visit("10")
-	map.discovery.visit("30")
+	DiscoveryPolicy.of(map).enabled = true
+	DiscoveryPolicy.of(map).visit("10")
+	DiscoveryPolicy.of(map).visit("30")
 	check(FarWays.words(map, "10", "up", "20").is_empty(), "With Discovery mode on, a floor not entered is not named")
 	check(FarWays.words(map, "10", "north", "30") == "north: A High Gallery, 2 storeys up", "and one entered is")
-	map.discovery.enabled = false
+	DiscoveryPolicy.of(map).enabled = false
 
 	print("Far ways smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)

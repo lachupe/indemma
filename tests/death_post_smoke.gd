@@ -201,16 +201,16 @@ func check_signs(window: MapWindow) -> void:
 		ladder += int(box != null and box.size.is_equal_approx(Vector3(0.07, 0.035, 1.5)))
 	check(ladder == 0, "No ladder lies on the floor of a climb")
 	# The sun's sign for a troll, at the way into the sun's reach; the portal's with the option on; at the way in only.
-	window.catalogue.discovery.troll = true
-	window.catalogue.discovery.portal_signs = true
+	DiscoveryPolicy.of(window.catalogue).troll = true
+	DiscoveryPolicy.of(window.catalogue).portal_signs = true
 	window.rebuild_rooms(["4", "N"])
 	window.settle_now()
 	check(sign_of(window, "4", "south", RoomExits.SIGN_SUNDEATH) != null and sign_of(window, "4", "south", RoomExits.SIGN_NO_PORTAL) != null,
 		"A troll sees the sun's sign at the way into its reach, and the portal's sign shows with its option on")
 	check(sign_of(window, "N", "north", RoomExits.SIGN_SUNDEATH) == null and sign_of(window, "N", "north", RoomExits.SIGN_NO_PORTAL) == null,
 		"but not at the way out of it")
-	window.catalogue.discovery.troll = false
-	window.catalogue.discovery.portal_signs = false
+	DiscoveryPolicy.of(window.catalogue).troll = false
+	DiscoveryPolicy.of(window.catalogue).portal_signs = false
 	window.rebuild_rooms(["4", "N"])
 	window.refresh("1")
 	window.settle_now()
@@ -356,15 +356,15 @@ func run() -> void:
 	knowledge.persist = false
 	for id: String in ["1", "2", "3", "4"]:
 		knowledge.record_visit(hidden, id, "live")
-	hidden.discovery.configure(hidden, knowledge.data, true)
-	check(hidden.discovery.deathtraps_anyway and not hidden.discovery.signs_early, "Discovery's options as shipped: deathtraps anyway on, signs early off")
+	DiscoveryPolicy.of(hidden).configure(hidden, knowledge.data, true)
+	check(DiscoveryPolicy.of(hidden).deathtraps_anyway and not DiscoveryPolicy.of(hidden).signs_early, "Discovery's options as shipped: deathtraps anyway on, signs early off")
 	check(ExitSigns.warning(hidden, "1", "north") == "DEATH", "Deathtraps anyway: a deadly exit of a room entered is warned of")
 	var fogged := MapWindow.new()
 	root.add_child(fogged)
 	fogged.configure(hidden, MapOverlay.new(), "1")
 	fogged.settle_now()
 	check(post_of(fogged, "1", "north") != null and post_of(fogged, "1", "down") != null, "and its posts stand, the deathtraps not entered")
-	hidden.discovery.deathtraps_anyway = false
+	DiscoveryPolicy.of(hidden).deathtraps_anyway = false
 	check(ExitSigns.warning(hidden, "1", "north") != "DEATH", "With the option off a deathtrap not entered is not warned of")
 	fogged.rebuild_rooms(["1"])
 	fogged.settle_now()
@@ -372,7 +372,7 @@ func run() -> void:
 	check(fogged.views.has("1") and post_of(fogged, "1", "north") == null and post_of(fogged, "1", "down") == null
 		and (unknown == null or str(unknown.get_meta("warning")) != "DEATH"), "and no post stands at the way to it")
 	knowledge.record_visit(hidden, "D1", "live")
-	hidden.discovery.visit("D1")
+	DiscoveryPolicy.of(hidden).visit("D1")
 	fogged.rebuild_rooms(["1"])
 	fogged.settle_now()
 	check(ExitSigns.warning(hidden, "1", "north") == "DEATH" and post_of(fogged, "1", "north") != null
@@ -387,23 +387,23 @@ func run() -> void:
 		"though the climb and the no-ride have signs to stand")
 	check(knowledge.record_exit_used(hidden, "3", "north") and not knowledge.record_exit_used(hidden, "3", "north"),
 		"A way walked is kept once in the profile's knowledge")
-	check(hidden.discovery.use("3", "north") and not hidden.discovery.use("3", "north"), "and the policy learns it once")
+	check(DiscoveryPolicy.of(hidden).use("3", "north") and not DiscoveryPolicy.of(hidden).use("3", "north"), "and the policy learns it once")
 	fogged.rebuild_rooms(["3"])
 	fogged.settle_now()
 	check(sign_of(fogged, "3", "north", RoomExits.SIGN_CLIMB) != null and sign_of(fogged, "4", "south", RoomExits.SIGN_NO_RIDE) == null,
 		"The climb used has its sign; the no-ride not used has none")
 	# Read again from the knowledge, as a profile opened again: the way stays learned; and a secret found later at the
 	# same way keeps it.
-	hidden.discovery.configure(hidden, knowledge.data, true)
-	check(hidden.discovery.signs_shown("3", "north") and not hidden.discovery.signs_shown("4", "south"), "Learned ways are read again from the knowledge")
-	hidden.discovery.signs_early = true
+	DiscoveryPolicy.of(hidden).configure(hidden, knowledge.data, true)
+	check(DiscoveryPolicy.of(hidden).signs_shown("3", "north") and not DiscoveryPolicy.of(hidden).signs_shown("4", "south"), "Learned ways are read again from the knowledge")
+	DiscoveryPolicy.of(hidden).signs_early = true
 	fogged.rebuild_rooms(["2", "4"])
 	fogged.settle_now()
 	check(sign_of(fogged, "2", "south", RoomExits.SIGN_FALL) != null and sign_of(fogged, "4", "south", RoomExits.SIGN_NO_RIDE) != null,
 		"Exit signs before learning: every sign stands at once")
-	check(not hidden.discovery.use("4", "south"), "and a way used then builds nothing again")
-	hidden.discovery.enabled = false
-	check(hidden.discovery.signs_shown("4", "east") and hidden.discovery.deathtrap_warned("N"), "Outside Discovery mode every sign and post shows")
+	check(not DiscoveryPolicy.of(hidden).use("4", "south"), "and a way used then builds nothing again")
+	DiscoveryPolicy.of(hidden).enabled = false
+	check(DiscoveryPolicy.of(hidden).signs_shown("4", "east") and DiscoveryPolicy.of(hidden).deathtrap_warned("N"), "Outside Discovery mode every sign and post shows")
 	fogged.queue_free()
 	await process_frame
 	print("Death post smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])

@@ -192,7 +192,7 @@ static func entries_of(map: MapCatalogue, overlay: MapOverlay) -> Dictionary[Str
 func stale(window: MapWindow) -> bool:
 	if not is_same(window.catalogue, _catalogue) or not is_same(window.overlay, _overlay):
 		return true
-	var policy: DiscoveryPolicy = window.catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
 	return window.catalogue.layout.version != _version or window.active_frame != _frame or window.origin != _origin \
 		or Vector2i(window.lowest_storey, window.drawn_storey) != _storeys or policy.map_revision != _discovered \
 		or policy.enabled != _discovery_on
@@ -204,7 +204,7 @@ func rebuild() -> void:
 		return
 	if not is_same(window.catalogue, _catalogue) or not is_same(window.overlay, _overlay):
 		_entries = entries_of(window.catalogue, window.overlay)
-	var policy: DiscoveryPolicy = window.catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
 	_catalogue = window.catalogue
 	_overlay = window.overlay
 	_version = window.catalogue.layout.version

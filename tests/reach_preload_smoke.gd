@@ -775,7 +775,7 @@ func discovering() -> void:
 	app.discovery.refresh_discovery(true)
 	if not await settle_reach("the window and its reach settling with Discovery mode on"):
 		return
-	var only_known: bool = catalogue.discovery.enabled
+	var only_known: bool = DiscoveryPolicy.of(catalogue).enabled
 	for id: String in window.reach_preload.reach.rooms:
 		only_known = only_known and catalogue.drawn(id)
 	for id: String in window.resting_pool.resting:
@@ -799,7 +799,7 @@ func discovering() -> void:
 	for id: String in DiscoveryNeighbours.beside(catalogue, found):
 		spoken[id] = true
 	knowledge.record_visit(catalogue, east[6], "live")
-	if catalogue.discovery.visit(east[6]):
+	if DiscoveryPolicy.of(catalogue).visit(east[6]):
 		app.discovery.queue_discovery_refresh(found)
 	app.navigator.request_room(east[6])
 	await process_frame

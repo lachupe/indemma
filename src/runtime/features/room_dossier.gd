@@ -438,9 +438,9 @@ static func who(sources: Sources, id: String) -> Dictionary:
 	return found
 
 static func discovery(sources: Sources, id: String) -> Dictionary:
-	var policy: DiscoveryPolicy = sources.catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(sources.catalogue)
 	var found: Dictionary = section("Discovery", false)
-	if policy == null or not policy.enabled:
+	if not policy.enabled:
 		return found
 	add(found, "Visited", policy.visited.has(id), "profile")
 	add(found, "Seen", policy.seen.has(id), "profile")

@@ -34,7 +34,6 @@ static func open_map(map_path: String, opts: Options = null) -> Loaded:
 	var progress: StartupMonitor = opts.progress
 	var loaded := Loaded.new()
 	loaded.catalogue = MapCatalogue.new()
-	loaded.catalogue.discovery = DiscoveryPolicy.new()
 	loaded.overlay = MapOverlay.new()
 	loaded.overlay.claim()
 	loaded.overlay.seeding = opts.seeding

@@ -53,6 +53,6 @@ static func leaves_of(view: MapRoomView, direction: String) -> Array[Node]:
 	for leaf: Node in view.get_tree().get_nodes_in_group(group_of(view.id, direction)):
 		var way: Dictionary = leaf.get_meta(WAY)
 		var map := (way["map"] as WeakRef).get_ref() as MapCatalogue
-		if map != null and (map.discovery == null or not map.discovery.secret_unknown(map, str(way["room"]), str(way["direction"]))):
+		if map != null and not DiscoveryPolicy.of(map).secret_unknown(map, str(way["room"]), str(way["direction"])):
 			found.append(leaf)
 	return found

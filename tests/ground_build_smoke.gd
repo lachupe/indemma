@@ -304,7 +304,7 @@ func check_map(map_path: String) -> void:
 	app.profile["mode"] = "explorer"
 	app.discovery.refresh_discovery(true)
 	await settle()
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	check(policy.enabled and policy.visited.size() == known.size(), "Discovery mode is on with %d rooms known, %d doors found" % [
 		known.size(), found.size()])
 	# Rooms entered and a door found while the workers are at it.
@@ -372,7 +372,7 @@ func compare(what: String, make: Callable) -> void:
 	var horizon: MapHorizon = app.window.horizon
 	var terrain: Node3D = app.world_terrain
 	var catalogue: MapCatalogue = app.catalogue
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var batches: int = horizon.level0_batches
 	var takeups: int = int(terrain.stats.get("base_takeups", 0))
 	var builds: int = int(terrain.stats.get("mask_builds", 0))

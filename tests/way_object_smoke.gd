@@ -86,13 +86,13 @@ func run() -> void:
 	holder.add_child(doors)
 	var secret: WayObject = WayObject.make(rows["3:north|4:south"], "a")
 	holder.add_child(secret)
-	secret.follow(catalogue, doors, catalogue.discovery)
+	secret.follow(catalogue, doors, DiscoveryPolicy.of(catalogue))
 	var hinge: WayObject = WayObject.make(rows["3:north|4:south"], "b")
 	holder.add_child(hinge)
-	hinge.follow(catalogue, doors, catalogue.discovery)
+	hinge.follow(catalogue, doors, DiscoveryPolicy.of(catalogue))
 	check(secret.shown == WayObject.COVER, "unknown: the cover stands")
 	var made: int = secret.made
-	catalogue.discovery.learn("4", "south")
+	DiscoveryPolicy.of(catalogue).learn("4", "south")
 	# The leaf hangs on the hinge face (b); the secret face's window empties behind it.
 	check(secret.shown == WayObject.NOTHING and secret.made == made + 1 and is_instance_valid(secret), "found from the other room: the cover goes at once, same node")
 	check(hinge.shown == WayObject.LEAF, "found and shut: the hinge face draws the leaf")
@@ -101,7 +101,7 @@ func run() -> void:
 	doors.changed.emit()
 	check(secret.shown == WayObject.NOTHING and parts(secret) == Vector2i.ZERO and hinge.shown == WayObject.NOTHING
 			and parts(hinge) == Vector2i.ZERO, "opened from the other room: nothing in the window")
-	catalogue.discovery.configure(catalogue, {}, true)
+	DiscoveryPolicy.of(catalogue).configure(catalogue, {}, true)
 	doors.opened.clear()
 	doors.changed.emit()
 	check(secret.shown == WayObject.COVER, "knowledge read again without the find, shut: the cover again")
@@ -117,7 +117,7 @@ func run() -> void:
 	check(one != null and WayObject.make(bent, "b") == null, "a one-face row: its one face draws it")
 	holder.add_child(one)
 	one.over_wall = "5:south|"
-	one.follow(catalogue, doors, catalogue.discovery)
+	one.follow(catalogue, doors, DiscoveryPolicy.of(catalogue))
 	var signs: Array[Node] = one.find_children("*", "Label3D", true, false)
 	var sign: Label3D = signs[0] as Label3D if not signs.is_empty() else null
 	check(one.shown == WayObject.MARKER and parts(one) == Vector2i.ZERO and sign != null and sign.text.contains("A Far Room"),

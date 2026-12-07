@@ -495,7 +495,7 @@ func neighbouring_building(catalogue: MapCatalogue, index: BuildingIndex, side: 
 			return true
 	if not SpaceRead.building_beside(catalogue.layout, id, side):
 		return false
-	return catalogue.discovery.building_drawn(catalogue, catalogue.layout.frame_of(id), catalogue.layout.cell_of(id) + Grid.OFFSETS[side])
+	return DiscoveryPolicy.of(catalogue).building_drawn(catalogue, catalogue.layout.frame_of(id), catalogue.layout.cell_of(id) + Grid.OFFSETS[side])
 
 func open_wide(catalogue: MapCatalogue, overlay: MapOverlay, boundary: Dictionary, across: Array) -> bool:
 	if not bool(boundary.get("opening", false)) or bool(boundary.get("door", false)) or bool(boundary.get("mouth", false)) \

@@ -356,9 +356,9 @@ func check_explorer() -> void:
 	surround.follow(app.catalogue, app.overlay, window, "60")
 	check(not surround.building and bool(surround.stats.get("kept", false)), "Made again from what was kept: %s" % [surround.stats])
 	# Discovery: with the mode on and only the hall entered, the court leaves no hole and no sky of its own.
-	app.catalogue.discovery.configure(app.catalogue, {}, true)
-	app.catalogue.discovery.visit("60")
-	app.catalogue.discovery.visit("2")
+	DiscoveryPolicy.of(app.catalogue).configure(app.catalogue, {}, true)
+	DiscoveryPolicy.of(app.catalogue).visit("60")
+	DiscoveryPolicy.of(app.catalogue).visit("2")
 	surround.key = ""
 	surround.follow(app.catalogue, app.overlay, window, "60")
 	surround.finish()
@@ -366,7 +366,7 @@ func check_explorer() -> void:
 		"With Discovery mode on a room not entered leaves no trace in the surround: %s" % [surround.counts])
 	check(surround.height_at(Vector2(court.x, court.z)) - court.y >= InstanceSurround.ROCK_EDGE - InstanceSurround.ROCK_ROUGH,
 		"rock stands over where it is: %.2f" % (surround.height_at(Vector2(court.x, court.z)) - court.y))
-	app.catalogue.discovery.configure(app.catalogue, {}, false)
+	DiscoveryPolicy.of(app.catalogue).configure(app.catalogue, {}, false)
 	surround.key = ""
 	app.navigator.request_room("61", true)
 	await settle_scene()

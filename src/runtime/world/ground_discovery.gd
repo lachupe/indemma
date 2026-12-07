@@ -15,7 +15,7 @@ func _init(land: WorldTerrainScript) -> void:
 	ways = land.ways
 
 func add_discoveries(catalogue: MapCatalogue, _ground: bool = true) -> bool:
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	for change: Array in policy.changes_since(takeup._mask_revision):
 		var id: String = change[2]
 		if change[1] == "visit":
@@ -44,7 +44,7 @@ func discovery_learned(catalogue: MapCatalogue, id: String) -> void:
 			paint_ground_room(catalogue, room, layout.rect_of(room))
 
 func reconcile(catalogue: MapCatalogue) -> bool:
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var rooms: Array[String] = []
 	if policy.enabled:
 		for id: String in takeup._ground_ids:

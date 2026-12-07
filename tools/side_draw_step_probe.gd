@@ -31,7 +31,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	policy.enabled = true
 	policy.visit(ROOM_A)
 	policy.visit(ROOM_B)

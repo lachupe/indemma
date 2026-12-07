@@ -473,7 +473,7 @@ func discovery_legs(reveals: PackedStringArray, window: Node, catalogue: MapCata
 	for index: int in range(reveals.size()):
 		var id: String = reveals[index].trim_prefix("local:")
 		await leg("reveal%d_" % (index + 1), id, window, catalogue, func() -> bool:
-			if not catalogue.rooms.has(id) or not catalogue.discovery.visit(id):
+			if not catalogue.rooms.has(id) or not DiscoveryPolicy.of(catalogue).visit(id):
 				return false
 			var ids: Array[String] = [id]
 			app.discovery.queue_discovery_refresh(ids)
@@ -500,7 +500,7 @@ func look_legs(look: String, window: Node, catalogue: MapCatalogue) -> void:
 		await leg(tag % ["on", index + 1], "", window, catalogue, func() -> bool:
 			app.camera_controller.set_first_person(true)
 			return bool(app.get("first_person")))
-		perf(tag % ["on", index + 1] + "seen", catalogue.discovery.seen.size())
+		perf(tag % ["on", index + 1] + "seen", DiscoveryPolicy.of(catalogue).seen.size())
 		await leg(tag % ["turn", index + 1], "", window, catalogue, func() -> bool:
 			var eyes: Variant = app.get("fps")
 			if not eyes is Object:
@@ -511,7 +511,7 @@ func look_legs(look: String, window: Node, catalogue: MapCatalogue) -> void:
 		await leg(tag % ["off", index + 1], "", window, catalogue, func() -> bool:
 			app.camera_controller.set_first_person(false)
 			return not bool(app.get("first_person")))
-		perf(tag % ["off", index + 1] + "seen", catalogue.discovery.seen.size())
+		perf(tag % ["off", index + 1] + "seen", DiscoveryPolicy.of(catalogue).seen.size())
 
 func shader_cache() -> Dictionary[String, int]:
 	var counts: Dictionary[String, int] = {"shader_files": 0, "shader_folders": 0, "pipeline_files": 0, "pipeline_kb": 0}

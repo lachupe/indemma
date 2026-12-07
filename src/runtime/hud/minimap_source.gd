@@ -64,11 +64,11 @@ func shown(id: String, everything: bool = false) -> bool:
 func secret_unknown(id: String, side: String) -> bool:
 	if not has(id):
 		return false
-	return _seed.discovery.secret_unknown(_seed, id, side)
+	return DiscoveryPolicy.of(_seed).secret_unknown(_seed, id, side)
 
 ## Whether a local space's name may be written: its way in drawn (every space with `everything`).
 func space_shown(space: StringName, everything: bool = false) -> bool:
-	return everything or _seed.discovery.space_drawn(_seed, space)
+	return everything or DiscoveryPolicy.of(_seed).space_drawn(_seed, space)
 
 func exit_shown(id: String, side: String) -> bool:
 	return has(id) and KnownExits.shown(_seed, id, side)

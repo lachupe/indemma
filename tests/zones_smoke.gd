@@ -175,9 +175,9 @@ func discovery() -> void:
 	var laid: Array = ZoneController.rows(map, ids, book)
 	var numbers: PackedByteArray = laid[1]
 	check(numbers[0] == book.number_of("shire") and numbers[2] == book.number_of("bree"), "with the mode off every room lays its Zone")
-	map.discovery.enabled = true
-	map.discovery.visited.clear()
-	map.discovery.visited["1"] = true
+	DiscoveryPolicy.of(map).enabled = true
+	DiscoveryPolicy.of(map).visited.clear()
+	DiscoveryPolicy.of(map).visited["1"] = true
 	numbers = ZoneController.rows(map, ids, book)[1]
 	check(numbers[0] != 0 and numbers[1] == 0 and numbers[2] == 0 and numbers[3] == 0, "in Discovery mode only the rooms entered")
 	var made: ZoneMap = ZoneController.build(Rect2i(-5, 5, 30, 10), ZoneController.rows(map, ids, book))
@@ -190,8 +190,8 @@ func found() -> void:
 	knowledge.persist = false
 	var zones := ZoneController.new(null, ZoneBook.load_from())
 	# Rooms found before: their Zones count silently.
-	map.discovery.visited["1"] = true
-	map.discovery.visited["2"] = true
+	DiscoveryPolicy.of(map).visited["1"] = true
+	DiscoveryPolicy.of(map).visited["2"] = true
 	check(zones.count_found(map, knowledge) == 1 and knowledge.zone_found("shire") and not zones.notice.visible
 		and int(knowledge.data["zones"]["shire"]["told"]) == 0, "the Zones of rooms found before count silently")
 	check(zones.count_found(map, knowledge) == 0, "and once")

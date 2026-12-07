@@ -852,7 +852,7 @@ var _whole_pass: bool = false
 var _shown_retired: Array[String] = []
 
 func stamp() -> Dictionary:
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	return {"catalogue": catalogue.get_instance_id(), "overlay": overlay.get_instance_id() if overlay != null else 0,
 		"version": catalogue.layout.version, "origin": origin, "revision": policy.map_revision, "enabled": policy.enabled,
 		"grid": grid_mode}
@@ -1068,7 +1068,7 @@ func restore(state: FrameState) -> void:
 	wall_fade.restore(state)
 
 func show_frame(entry: FrameCache.Entry, wanted: Dictionary[String, bool]) -> bool:
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var now: Dictionary = stamp()
 	var was: Dictionary = entry.stamp
 	if was.get("catalogue") != now["catalogue"] or was.get("origin") != now["origin"]:
@@ -1314,7 +1314,7 @@ func sync_masses(id: String) -> void:
 	var top: int = shown_storey(id)
 	for cell: Vector3i in SpaceRead.holes(layout, active_frame):
 		if houses and cell.z <= top and cell.z >= low and maxi(absi(cell.x - centre.x), absi(cell.y - centre.y)) <= reach \
-				and catalogue.discovery.hole_drawn(catalogue, active_frame, cell):
+				and DiscoveryPolicy.of(catalogue).hole_drawn(catalogue, active_frame, cell):
 			near_holes[cell] = true
 	for cell: Vector3i in masses.keys():
 		if near_holes.has(cell):

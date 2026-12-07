@@ -92,7 +92,7 @@ static func hang(view: MapRoomView, catalogue: MapCatalogue, doors: Node, row: D
 	holder.add_child(way)
 	way.stand_on(Placement.view_ground(view))
 	way.labelled(view)
-	way.follow(catalogue, doors, catalogue.discovery)
+	way.follow(catalogue, doors, DiscoveryPolicy.of(catalogue))
 	return way
 
 ## The pieces a way's leaf (or cover) draws: the meshes under WayLeaf (WayCover), the look's own children, not the plain board.

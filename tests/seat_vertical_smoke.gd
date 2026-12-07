@@ -159,10 +159,10 @@ func check_map(map_path: String) -> void:
 	check(LayoutPipeline.fingerprint(second) == expected_print, "the entry taken back, the layout is as it was")
 	# Discovery mode on: its hidden exits are the main thread's, so nothing is prepared and nothing prepared holds.
 	var before: Dictionary = Storeys.prepare_vertical(catalogue, overlay)
-	catalogue.discovery.enabled = true
+	DiscoveryPolicy.of(catalogue).enabled = true
 	check(Storeys.prepare_vertical(catalogue, overlay).is_empty() and not Storeys.prepared_holds(layout, catalogue, overlay, before, seating),
 		"with Discovery mode on nothing is prepared, and ways prepared before do not hold")
-	catalogue.discovery.enabled = false
+	DiscoveryPolicy.of(catalogue).enabled = false
 	check_relayout(second, expected_print, expected_met)
 
 ## LayoutPipeline.relayout() of `loaded` on a thread, as MapExplorer.take_overlay_laid_out() runs it, not committed.

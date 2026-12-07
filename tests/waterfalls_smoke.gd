@@ -181,10 +181,10 @@ func synthetic() -> void:
 	knowledge.persist = false
 	for id: String in ["1", "3", "5", "7", "8", "9", "10", "11", "12"]:
 		knowledge.record_visit(map, id, "live")
-	map.discovery.configure(map, knowledge.data, true)
+	DiscoveryPolicy.of(map).configure(map, knowledge.data, true)
 	await frames(3)
 	check(falls.falls_of("1").is_empty() and falls.falls.size() == 2, "No fall into a room not entered: %d" % falls.falls.size())
-	map.discovery.configure(map, knowledge.data, false)
+	DiscoveryPolicy.of(map).configure(map, knowledge.data, false)
 	await frames(3)
 	check(falls.falls.size() == 3, "The mode off draws it again")
 	window.details_shown = false

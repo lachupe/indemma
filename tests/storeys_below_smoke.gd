@@ -207,13 +207,13 @@ func run() -> void:
 	check(drawn() == all, "Back on the top the three storeys are drawn again: %s" % [drawn()])
 
 	# Discovery mode: nothing of a room not entered.
-	map.discovery.enabled = true
+	DiscoveryPolicy.of(map).enabled = true
 	for seen: String in ["1", "s-T1", "s-T2", "s-M2", "s-B1"]:
-		map.discovery.visit(seen)
+		DiscoveryPolicy.of(map).visit(seen)
 	window.refresh("s-T2")
 	await settle_scene()
 	check(drawn() == names("s-", ["T1", "T2", "M2", "B1"]), "With Discovery mode on only the rooms entered are drawn, on every storey: %s" % [drawn()])
-	map.discovery.enabled = false
+	DiscoveryPolicy.of(map).enabled = false
 	window.refresh("s-T2")
 	await settle_scene()
 	check(drawn() == all, "and off, all again")

@@ -195,7 +195,7 @@ func run(line: String, sel: EditSelection, allow_bare_ids: bool = false) -> OpRe
 		return refused(&"unknown_verb", "%s is not a command of the map scripts (GeometryOps.HELP lists them)." % words[0].to_lower(), [], chosen)
 	if catalogue == null or overlay == null or layout == null:
 		return refused(&"no_map", "no map is loaded to change.", [], chosen)
-	if catalogue.discovery.enabled:
+	if DiscoveryPolicy.of(catalogue).enabled:
 		return refused(&"discovery_mode", "turn off Discovery mode in the Map menu to edit the map.", [], chosen)
 	var rest: PackedStringArray = words.slice(1)
 	var target: StringName = target_space(chosen)

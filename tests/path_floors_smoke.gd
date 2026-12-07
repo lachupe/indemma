@@ -143,7 +143,7 @@ func run() -> void:
 	check(rooms == ["120", "121", "122"], "the rooms a K's course draws arms in: %s" % [rooms])
 
 	# Discovery: the from room's arm always, the rest once both rooms were entered and the secret door found.
-	var policy: DiscoveryPolicy = map.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
 	policy.enabled = true
 	policy.visited = {"120": true, "110": true, "130": true, "131": true}
 	check(arm(map, overlay, "120", "north").has("path"), "Discovery: the from room's arm shows with only it entered")

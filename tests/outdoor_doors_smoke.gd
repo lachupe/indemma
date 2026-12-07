@@ -223,8 +223,8 @@ func check_state(map: MapCatalogue, way: WayObject, id: String) -> void:
 ## its brush, no label over it; found, the way's leaf stands with its name "◇ burrow"; open, nothing. Not a plain board.
 func check_burrow(map: MapCatalogue, overlay: MapOverlay) -> String:
 	for id: String in ["10", "11", "100"]:
-		map.discovery.configure(map, {}, true)
-		map.discovery.visit(id)
+		DiscoveryPolicy.of(map).configure(map, {}, true)
+		DiscoveryPolicy.of(map).visit(id)
 		var way: WayObject = way_of(map, overlay, id)
 		var names: PackedStringArray = piece_names(way, WayObject.COVER_NODE)
 		check(way.shown == WayObject.COVER, "The unfound burrow of %s stands as its cover: %s" % [id, way.shown])
@@ -237,7 +237,7 @@ func check_burrow(map: MapCatalogue, overlay: MapOverlay) -> String:
 		check(mouth != null and mouth.material_override is ShaderMaterial and (mouth.material_override as ShaderMaterial).shader == OpeningDark.OpeningDarkShader,
 			"and the mouth is an opening's dark (OpeningDark, FIX.715) in %s" % id)
 		check(way.label == null or not way.label.visible, "and no words stand over the unfound one in %s" % id)
-		map.discovery.learn(id, "east" if int(id) % 2 == 0 else "west")
+		DiscoveryPolicy.of(map).learn(id, "east" if int(id) % 2 == 0 else "west")
 		check(way.shown == WayObject.LEAF and way.find_child(WayObject.COVER_NODE, true, false) == null and not WayFixture.pieces(way).is_empty(),
 			"Found, the cover is gone and the leaf stands in %s: %s" % [id, way.shown])
 		if id != "100":
@@ -252,7 +252,7 @@ func check_burrow(map: MapCatalogue, overlay: MapOverlay) -> String:
 				"and the map's name stands over it with a ◇ unless the words show one face only, in %s: %s" % [id, label_text(way)])
 		check_state(map, way, id)
 		free_view(way)
-	map.discovery.configure(map, {}, false)
+	DiscoveryPolicy.of(map).configure(map, {}, false)
 	return "burrow"
 
 ## The secret DELAYED boulder between two hills: a hidden door of rock reads as its barrier until found (FEAT.91 package 18, the user,
@@ -261,7 +261,7 @@ func check_burrow(map: MapCatalogue, overlay: MapOverlay) -> String:
 func check_boulder(map: MapCatalogue, overlay: MapOverlay) -> String:
 	for id: String in ["70", "71"]:
 		var way: WayObject = way_of(map, overlay, id)
-		map.discovery.learn(id, "east" if id == "70" else "west")
+		DiscoveryPolicy.of(map).learn(id, "east" if id == "70" else "west")
 		check(way.shown == WayObject.LEAF and WayFixture.looked(way), "The hidden boulder door draws its look of rocks in %s: %s" % [id, piece_names(way)])
 		check(WayFixture.pieces(way).all(func(leaf: MeshInstance3D) -> bool: return leaf.get_meta("made", "") == "rock" or leaf.get_meta("made", "") == ""),
 			"and nothing else but rock in %s" % id)
@@ -274,7 +274,7 @@ func check_boulder(map: MapCatalogue, overlay: MapOverlay) -> String:
 func check_gates(map: MapCatalogue, overlay: MapOverlay) -> String:
 	for id: String in ["30", "31", "90"]:
 		var way: WayObject = way_of(map, overlay, id)
-		map.discovery.learn(id, "east" if int(id) % 2 == 0 else "west")
+		DiscoveryPolicy.of(map).learn(id, "east" if int(id) % 2 == 0 else "west")
 		var view: MapRoomView = view_of(way)
 		var side: int = Grid.SIDES.find(way.direction())
 		check(view.boundary_styles[side] == "fence" and view.wall_groups[side].get_node_or_null("DoorArch") == null,
@@ -322,7 +322,7 @@ func check_review_doors(map: MapCatalogue, overlay: MapOverlay) -> String:
 	kit = chute.side_kits[2] if chute.side_kits.size() > 2 else ""
 	chute.free()
 	var rock: WayObject = way_of(map, overlay, "200")
-	map.discovery.learn("200", "east")
+	DiscoveryPolicy.of(map).learn("200", "east")
 	if not kit.is_empty():
 		check(not str(EdgeWays.door_on(map, overlay, "200", 2).get("leaf", "")) in ["boulder", "heap", "thicket"],
 			"A door of rock in the dwarven kit's masonry is the wall's own door, a stone leaf: %s on %s" % [EdgeWays.door_on(map, overlay, "200", 2).get("leaf", ""), kit])
@@ -336,14 +336,14 @@ func check_review_doors(map: MapCatalogue, overlay: MapOverlay) -> String:
 ## Discovery mode on, both rooms of each secret pair visited and the door not found: the side has no opening, and the way draws no leaf,
 ## mound, gate or label (a cover at most); found, the thicket is a door of growth again.
 func check_unfound(map: MapCatalogue, overlay: MapOverlay) -> String:
-	map.discovery.configure(map, {}, true)
+	DiscoveryPolicy.of(map).configure(map, {}, true)
 	var pairs: Array[String] = ["20", "10", "70", "90"]
 	var rooms: Array[String] = []
 	for id: String in pairs:
 		rooms.append(id)
 		rooms.append(str(int(id) + 1))
 	for id: String in rooms:
-		map.discovery.visit(id)
+		DiscoveryPolicy.of(map).visit(id)
 	for id: String in pairs:
 		var edge: Dictionary = MapPresentation.boundary(map, overlay, id, 2)
 		check(not bool(edge["opening"]) and not bool(edge["door"]) and MapPresentation.door_entry(map, id, 2).is_empty(),
@@ -357,8 +357,8 @@ func check_unfound(map: MapCatalogue, overlay: MapOverlay) -> String:
 			traces.append(id + " label")
 		free_view(way)
 	check(traces.is_empty(), "and no room draws anything of them: %s" % [traces])
-	map.discovery.learn("20", "east")
+	DiscoveryPolicy.of(map).learn("20", "east")
 	var found: Dictionary = MapPresentation.boundary(map, overlay, "20", 2)
 	check(bool(found["door"]) and str(found["kind"]) == "hedge", "Found, it is a door of growth in a hedge: %s" % [found])
-	map.discovery.configure(map, {}, false)
+	DiscoveryPolicy.of(map).configure(map, {}, false)
 	return "unfound: no trace (%s)" % ("none" if traces.is_empty() else ", ".join(traces))

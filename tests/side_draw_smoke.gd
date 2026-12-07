@@ -151,7 +151,7 @@ func run() -> void:
 		for id: String in [pieces.room_a[pick], pieces.room_b[pick]]:
 			if not id.is_empty():
 				map.rooms[id] = {}
-		map.discovery.enabled = true
+		DiscoveryPolicy.of(map).enabled = true
 		var hidden := SideDraw.new()
 		hidden.pieces = pieces
 		hidden.catalogue = map
@@ -161,7 +161,7 @@ func run() -> void:
 		hidden.build_tile(SideDraw.key_of(other))     # a tile with no pieces: built the real way, so free_tile finds it a child
 		hidden.follow_discovery()
 		check(hidden.built[SideDraw.key_of(best)].get_child_count() == 0, "no change in discovery: nothing is rebuilt")
-		map.discovery.visit(pieces.room_a[pick])
+		DiscoveryPolicy.of(map).visit(pieces.room_a[pick])
 		hidden.follow_discovery()
 		var wanted: int = 0
 		for at: int in range(span.x, span.x + span.y):
@@ -262,9 +262,9 @@ func check_incremental_discovery() -> void:
 	var map := MapCatalogue.new()
 	for id: String in ["a", "b", "c"]:
 		map.rooms[id] = {}
-	map.discovery.enabled = true
-	map.discovery.seen = {"a": true}
-	map.discovery.sight_revision += 1
+	DiscoveryPolicy.of(map).enabled = true
+	DiscoveryPolicy.of(map).seen = {"a": true}
+	DiscoveryPolicy.of(map).sight_revision += 1
 	var changed := SideDraw.new()
 	changed.pieces = made
 	changed.catalogue = map
@@ -276,8 +276,8 @@ func check_incremental_discovery() -> void:
 	var first_before: Node3D = changed.built[first]
 	var other_before: Node3D = changed.built[other]
 	var records_before: PackedInt32Array = changed.built_records(first)
-	map.discovery.seen = {"b": true}
-	map.discovery.sight_revision += 1
+	DiscoveryPolicy.of(map).seen = {"b": true}
+	DiscoveryPolicy.of(map).sight_revision += 1
 	changed.follow_discovery()
 	var records_after: PackedInt32Array = changed.built_records(first)
 	check(records_before.size() == 1 and records_after.size() == 1 and records_before != records_after,
@@ -294,12 +294,12 @@ func check_incremental_discovery() -> void:
 		"incremental sight has exactly the full recompute's shown records")
 	full.free()
 
-	map.discovery.configure(map, {}, false)
+	DiscoveryPolicy.of(map).configure(map, {}, false)
 	changed.follow_discovery()
 	var first_off: Node3D = changed.built[first]
 	var other_off: Node3D = changed.built[other]
-	map.discovery.seen["c"] = true
-	map.discovery.look(map, "a", true, func(_room: String, _direction: String) -> bool: return true)
+	DiscoveryPolicy.of(map).seen["c"] = true
+	DiscoveryPolicy.of(map).look(map, "a", true, func(_room: String, _direction: String) -> bool: return true)
 	changed.follow_discovery()
 	check(changed.built[first] == first_off and changed.built[other] == other_off,
 		"a sight revision while Discovery mode is off rechecks no side tile")
@@ -348,10 +348,10 @@ func check_lips() -> void:
 		"a city's sides and its interface are the city's to close (SidePieces.by_city(): no hedge prop of the room's words there)")
 	var map := MapCatalogue.new()
 	map.rooms["4411"] = {}
-	map.discovery.enabled = true
+	DiscoveryPolicy.of(map).enabled = true
 	check(not made.lit(0, map), "a lip does not show while its room is not drawn")
 	made.forget_lit()
-	map.discovery.visit("4411")
+	DiscoveryPolicy.of(map).visit("4411")
 	check(made.lit(0, map) and not made.lit(2, map), "a lip shows when its room is drawn")
 	var draw := SideDraw.new()
 	draw.pieces = made

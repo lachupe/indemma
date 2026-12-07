@@ -91,7 +91,7 @@ func shadows_now() -> String:
 	return tree_shadows if tree_shadows in GraphicsSettings.TREE_SHADOW_CHOICES else GraphicsSettings.live_tree_shadows()
 
 func refresh(window: MapWindow) -> void:
-	var policy: DiscoveryPolicy = window.catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
 	var layout: MapLayout = window.catalogue.layout
 	if _task >= 0 and (not threaded or WorkerThreadPool.is_task_completed(_task)):
 		WorkerThreadPool.wait_for_task_completion(_task)

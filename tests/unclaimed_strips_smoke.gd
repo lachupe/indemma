@@ -70,15 +70,15 @@ func geometry_exclusions() -> void:
 	map.layout.lifted.lifts["2"] = Grid.LEVEL_HEIGHT
 	check(SideGaps.runs(map.layout, "1", 2).is_empty(), "A room on another lift cannot make a ground-level cell occupied")
 	map.layout.lifted.lifts.clear()
-	map.discovery.enabled = true
-	map.discovery.visited["1"] = true
+	DiscoveryPolicy.of(map).enabled = true
+	DiscoveryPolicy.of(map).visited["1"] = true
 	check(SideGaps.runs(map.layout, "1", 2, map.drawn).is_empty(), "Hidden neighbour does not alter the visible boundary")
 	var hidden_view: MapRoomView = build(map, LayoutOrder.empty_overlay(), 2)
 	check(hidden_view.boundary_styles[2] != "none", "Discovery hides the unused strip's connection to an unentered room")
 	hidden_view.free()
-	map.discovery.visited["2"] = true
+	DiscoveryPolicy.of(map).visited["2"] = true
 	check(not SideGaps.runs(map.layout, "1", 2, map.drawn).is_empty(), "Entered neighbour enables the frame-ground treatment")
-	map.discovery.enabled = false
+	DiscoveryPolicy.of(map).enabled = false
 	# The short room leaves the whole side empty when it stands back from the street.
 	# This follows the whole-side rendering path rather than build_segments().
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {"2": {"at": [1.25, 0.25, 0],

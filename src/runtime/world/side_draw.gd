@@ -356,7 +356,7 @@ func follow_discovery() -> void:
 	if pieces == null:
 		return
 	index_pieces()
-	var policy: DiscoveryPolicy = catalogue.discovery if catalogue != null else null
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue) if catalogue != null else null
 	if policy == null:
 		if _policy == null and _map_revision == 0 and _sight_revision == 0:
 			return

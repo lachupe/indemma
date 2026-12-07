@@ -34,10 +34,10 @@ func run() -> void:
 	meadow.queue_free()
 	var cave: MapRoomView = built(map, overlay, "1")
 	check(cave.indoor and cave.sky == BakedRooms.UNDERGROUND, "The game draws what the bake says, not what the words say")
-	map.discovery.enabled = true
+	DiscoveryPolicy.of(map).enabled = true
 	check(KnownExits.door_name(map, "1", "east").is_empty() and KnownExits.target(map, "1", "east").is_empty(),
 		"Discovery hides the secret door not found")
-	map.discovery.secrets["1"] = {"east": true}
+	DiscoveryPolicy.of(map).secrets["1"] = {"east": true}
 	check(KnownExits.target(map, "1", "east") == "2", "and shows it once found")
 	held.rooms.erase("2")
 	check(BakedRooms.room(map, "2") == BakedRooms.PLAIN, "A room the bake never saw is plain")

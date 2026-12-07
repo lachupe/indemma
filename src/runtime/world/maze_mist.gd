@@ -289,7 +289,7 @@ func rebuild() -> void:
 	_seen.take(window)
 	_desired_seen = window.desired
 	_desired = window.desired.duplicate()
-	var policy: DiscoveryPolicy = window.catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
 	_rooms.clear()
 	_place_rooms.clear()
 	_place_on = place_allowed()

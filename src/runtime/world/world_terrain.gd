@@ -727,7 +727,7 @@ func follow_way_holes() -> void:
 	var window: MapWindow = _window.get_ref() as MapWindow if _window != null else null
 	if window == null:
 		return
-	var policy: DiscoveryPolicy = window.catalogue.discovery if window.catalogue != null else null
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue) if window.catalogue != null else null
 	if policy != null and not policy.secrets_changed.is_connected(_secret_found):
 		policy.secrets_changed.connect(_secret_found)
 	var key: Array = [LandHoles.marked_ids(window.views), LandHoles.version, window.origin]
@@ -821,7 +821,7 @@ func update_mask(catalogue: MapCatalogue, window: MapWindow) -> void:
 
 func update_mask_now(catalogue: MapCatalogue, window: MapWindow) -> void:
 	var ground: bool = level > 0 and window.horizon.ground_below.visible
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var key: String = "%d|%d|%d|%d|%s|%s|%d" % [catalogue.get_instance_id(), catalogue.layout.get_instance_id(), level,
 		catalogue.layout.version, ground, window.horizon.kept_level(0).get("ground_version", "none"), policy.map_revision]
 	if key == _mask_key:
@@ -916,7 +916,7 @@ func show_settled() -> void:
 	var settled: SettledLand = SettledLand.of(layout)
 	if settled == null:
 		return
-	var policy: DiscoveryPolicy = _land_catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(_land_catalogue)
 	var key := Vector3i(settled.generation, policy.map_revision, policy.configured_at)
 	if key != _hidden_key:
 		_hidden_key = key
@@ -1058,7 +1058,7 @@ func build_mask_base(catalogue: MapCatalogue, window: MapWindow, ground: bool) -
 
 static func level_rows(catalogue: MapCatalogue, horizon: MapHorizon, record: Dictionary, bare: PackedByteArray) -> GroundTable:
 	var layout: MapLayout = catalogue.layout
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var hidden: bool = policy.enabled
 	var visited: Dictionary = policy.visited
 	var ids: PackedStringArray = horizon.rooms_on(catalogue, 0)
@@ -1124,7 +1124,7 @@ static func level_rows(catalogue: MapCatalogue, horizon: MapHorizon, record: Dic
 	return table
 
 func keep_base(catalogue: MapCatalogue, window: MapWindow) -> void:
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	if takeup.base_key(catalogue, window.horizon.kept_level(0)) != takeup._mask_base_key \
 			or takeup.base.mask.size() != surface.width * surface.height * MASK_TEXELS * MASK_TEXELS:
 		var waiting: bool = not _base_later.is_empty() and takeup._built.is_empty() and takeup.jobs.busy(GroundTakeup.GROUND_BASE)
@@ -1195,7 +1195,7 @@ func ask_later(catalogue: MapCatalogue, window: MapWindow) -> bool:
 	var table: GroundTable = window.horizon.ground_table(catalogue)
 	if table == null:
 		return false
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var asked: bool = takeup._base_asked != null and is_same(takeup._base_asked.table, table) \
 		and takeup._base_asked.configured_at == policy.configured_at and takeup.jobs.busy(GroundTakeup.GROUND_BASE)
 	if not asked and not takeup.request_base(table):

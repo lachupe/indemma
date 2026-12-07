@@ -23,6 +23,7 @@ var mob_marks: Dictionary[String, PackedStringArray] = {}
 const MARK_REACH: float = 3.5
 var layout: MapLayout
 var discovery: RefCounted = null
+var discovery_lock := Mutex.new()
 var maze: RefCounted = null
 
 const FINGERPRINT_LETTERS: Dictionary[String, String] = {"north": "N", "south": "S", "east": "E", "west": "W", "up": "U", "down": "D"}

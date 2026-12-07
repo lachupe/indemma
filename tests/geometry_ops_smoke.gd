@@ -178,9 +178,9 @@ func check_words() -> void:
 	var read: Array[Dictionary] = GeometryOps.script_lines("# the east end\n\nselect mume:5003  # a comment after\nspace space:mume:5002#2\n  mincy 2\n")
 	check(read.size() == 3 and read[0]["line"] == 3 and read[0]["text"] == "mselect mume:5003" and read[1]["text"] == "sselect space:mume:5002#2"
 		and read[2]["line"] == 5 and read[2]["text"] == "mincy 2", "a script reads with its comments out, its aliases in and its line numbers: %s" % [read])
-	map.discovery.enabled = true
+	DiscoveryPolicy.of(map).enabled = true
 	refused("mincx", &"discovery_mode")
-	map.discovery.enabled = false
+	DiscoveryPolicy.of(map).enabled = false
 
 ## The room verbs: selection, moves typed ahead, sizes, heights, keeping and resetting, where a room stands.
 func check_rooms() -> void:
