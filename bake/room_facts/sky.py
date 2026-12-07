@@ -1,8 +1,9 @@
 """What is over a room: the one sky rule (SkyRule.OnLayout as RoomSky asked it), on the layout, water and sun read (Fable's
 recommended answer to the sky question of 2026-12-06, pending the user's word: one reader, here, for every caller).
 
-The water bodies are filled once over the whole map, in the map's order (water()): a body larger than WATER_ROOMS gives the
-rooms it reached the answer its first room's fill gave, the same for every chunk and every edit."""
+The water bodies are filled once over the whole map, in the map's order (prepare()), each from a room the rule asks the water about
+(asks_water()): a body larger than WATER_ROOMS gives the rooms it reached the answer its first room's fill gave, the same for every
+chunk and every edit."""
 from __future__ import annotations
 
 from bake import vocab
@@ -267,12 +268,15 @@ class Sky:
     def prepare(self):
         self._water = {}
         for other in self.catalogue.rooms:
-            if self.terrain(other) in WATER_TERRAIN and other not in self._water:
+            if self.asks_water(other) and other not in self._water:
                 reads.begin()
                 members = self._fill_water(other)
                 found = frozenset(reads.end())
                 for member in members:
                     self._water[member] = (self._water[member], found)
+
+    def asks_water(self, rid):
+        return self.terrain(rid) in WATER_TERRAIN and self.sky_said(rid) not in SKIES and not self.sunlit(rid)
 
     def sunless_water(self, rid):
         if self._water is None:

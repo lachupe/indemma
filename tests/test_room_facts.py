@@ -173,6 +173,42 @@ class Rules(unittest.TestCase):
     def test_water_walled_by_rock_is_sunless(self):
         self.assertEqual(self.w.sky.sky("2"), "underground")
 
+    def test_a_water_room_whose_sky_is_stated_or_sunlit_starts_no_water_body(self):
+        rooms = {
+            21: ["121", "A Fast River", "Moria", "WATER", (0, 0, 0), {"east": [22], "north": [23]}, {}, "The river runs fast."],
+            22: ["122", "A Wild River", "Moria", "WATER", (1, 0, 0), {"west": [21]}, {}, "The river runs wild."],
+            23: ["123", "A Rocky Passage", "Moria", "WATER", (0, 1, 0), {"south": [21], "west": [24]}, {}, "Water fills the passage."],
+            24: ["124", "A Ford", "Moria", "WATER", (-1, 1, 0), {"west": [25]}, {}, "A ford."],
+            25: ["125", "A Meadow", "Moria", "FIELD", (-2, 1, 0), {"east": [24]}, {}, "Grass."],
+        }
+        for stated, sundeath in (({"sky": "underground"}, ""), ({}, "SUNDEATH")):
+            tmp = tempfile.mkdtemp(prefix="room_facts_water_")
+            try:
+                write_map(os.path.join(tmp, "map"), rooms)
+                write_project(os.path.join(tmp, "project"))
+                catalogue = Catalogue.read(os.path.join(tmp, "map"))
+                views = layout_views(catalogue)
+                views.pop("meta")
+                overlay = Overlay.load(catalogue, os.path.join(tmp, "project"))
+                if stated:
+                    overlay.data["rooms"]["23"] = dict(stated)
+                if sundeath:
+                    catalogue.rooms["23"]["fields"]["sundeath"] = [sundeath]
+                w = World(catalogue, overlay, People({}), Layout({catalogue.ids[k]: v for k, v in views.items()}))
+                w.prepare()
+                lone = World(catalogue, overlay, People({}), Layout({catalogue.ids[k]: v for k, v in views.items()}))
+                lone.sky._water = {}
+                lone.sky._fill_water("21")
+                for rid in ("21", "22"):
+                    self.assertEqual(w.sky.sunless_water(rid), lone.sky._water[rid], (rid, stated, sundeath))
+                self.assertFalse(w.sky.sunless_water("23"))
+                self.assertFalse(w.sky.sunless_water("24"))
+                self.assertTrue(w.sky.asks_water("21"))
+                self.assertFalse(w.sky.asks_water("23"))
+                self.assertFalse(w.sky.asks_water("25"))
+            finally:
+                shutil.rmtree(tmp, ignore_errors=True)
+
     def test_a_random_exit_up_seeds_a_maze_and_spreads_to_namesakes(self):
         self.assertTrue(self.w.maze.is_maze("4"))
         self.assertFalse(self.w.maze.is_maze("7"))
