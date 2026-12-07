@@ -350,7 +350,7 @@ static func land_heights(land: GroundHeight, origin: Vector3i, to_window: Transf
 	var back: Transform3D = to_window.affine_inverse()
 	var east: float = origin.x * Grid.SIZE
 	var south: float = origin.y * Grid.SIZE
-	return func(points: PackedVector3Array) -> PackedFloat32Array:
+	return func(points: PackedVector3Array) -> PackedFloat64Array:
 		var flat := PackedVector3Array()
 		flat.resize(points.size())
 		for i: int in range(points.size()):
@@ -360,7 +360,7 @@ static func land_heights(land: GroundHeight, origin: Vector3i, to_window: Transf
 			var at: Vector3 = world[i]
 			world[i] = Vector3(at.x, land.land_at_point(at.x + east, at.z - south), at.z)
 		var home: PackedVector3Array = back * world
-		var out := PackedFloat32Array()
+		var out := PackedFloat64Array()
 		out.resize(home.size())
 		for i: int in range(home.size()):
 			out[i] = home[i].y
@@ -377,8 +377,8 @@ static func view_heights(view: Node) -> Callable:
 static func each_point(single: Callable) -> Callable:
 	if not single.is_valid():
 		return Callable()
-	return func(points: PackedVector3Array) -> PackedFloat32Array:
-		var out := PackedFloat32Array()
+	return func(points: PackedVector3Array) -> PackedFloat64Array:
+		var out := PackedFloat64Array()
 		out.resize(points.size())
 		for i: int in range(points.size()):
 			out[i] = float(single.call(points[i]))

@@ -1168,7 +1168,7 @@ static func settle_on_ground(placements: Array, relief: PackedFloat32Array, kind
 		per = foot.size() + 1
 		points.append(at)
 		points.append_array(PackedVector3Array(foot))
-	var ground_at := PackedFloat32Array()
+	var ground_at := PackedFloat64Array()
 	if heights.is_valid():
 		ground_at = heights.call(points)
 	else:

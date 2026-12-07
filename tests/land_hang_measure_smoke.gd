@@ -95,7 +95,7 @@ func check_batched() -> void:
 	var points := PackedVector3Array()
 	for i: int in range(200):
 		points.append(Vector3(rng.randf_range(-40.0, 40.0), rng.randf_range(-5.0, 5.0), rng.randf_range(-40.0, 40.0)))
-	var got: PackedFloat32Array = batched.call(points)
+	var got: PackedFloat64Array = batched.call(points)
 	var same: int = 0
 	for i: int in range(points.size()):
 		if got[i] == float(single.call(points[i])):
