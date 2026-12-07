@@ -88,3 +88,7 @@ def key(parts_):
 
 def line(parts_):
     return " ".join("%s=%s" % (name.replace(" ", ":"), sha[:8]) for name, sha in sorted(parts_.items()))
+
+
+def moved(before, parts_):
+    return sorted(name for name in set(before) | set(parts_) if before.get(name) != parts_.get(name))
