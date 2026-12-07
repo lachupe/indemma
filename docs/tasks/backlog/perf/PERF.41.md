@@ -9,7 +9,7 @@ owner: "unassigned"
 landed: "84bb82a0738e 2026-12-05"
 stage: "shots"
 branch: "perf/41-visibility"
-stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "acceptance question (range rule tested; a lit daylight capture at zoom 21/35/52 is not taken): on Balanced at Fangorn and Bree, are primitives down 20% or more and does nothing vanish when zooming out?"
 ---
 
 # PERF.41 — one rule for visibility ranges: by size, by preset, following the zoom (HLOD study, package 2)

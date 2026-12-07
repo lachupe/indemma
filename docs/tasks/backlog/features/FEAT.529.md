@@ -9,7 +9,7 @@ owner: "unassigned"
 landed: "6c8db6de4303 2026-12-06"
 stage: "shots"
 branch: "feat/zone-music-529"
-stage_note: "landed 2026-12-06; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "acceptance question (no test or picture can judge sound; rule tests pass): walking from one zone into another, does the music crossfade slowly (tens of seconds) and does Settings > Sound Music fade act on it? Open choices: the distance curve's shape and the -9 dB dulling at reach. Waits for the user's listen."
 ---
 
 # FEAT.529 — Zone music: each area's track with slow crossfades
