@@ -56,7 +56,7 @@ static func surface_box(mesh: Mesh, surface: int) -> AABB:
 	if (mesh is PrimitiveMesh or mesh.get_surface_count() == 1) and (not custom is AABB or custom == AABB()):
 		return mesh.get_aabb()
 	var boxes: Array = mesh.get_meta(BOXES) if mesh.has_meta(BOXES) else []
-	var count: int = mesh.surface_get_array_len(surface)
+	var count: int = (mesh as ArrayMesh).surface_get_array_len(surface) if mesh is ArrayMesh else -1
 	if surface < boxes.size() and boxes[surface] is Array and boxes[surface][1] == count:
 		return boxes[surface][0]
 	var points: PackedVector3Array = PackedVector3Array()
