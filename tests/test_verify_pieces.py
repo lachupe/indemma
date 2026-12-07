@@ -1,4 +1,4 @@
-"""A verify check's verdict is a piece of the store, reused only where every read it made is unchanged (bake/verify.py Verdicts, FEAT.517).
+"""A verify check's verdict is a piece of the store, reused only where every read it made is unchanged (bake/tools/verify.py Verdicts, FEAT.517).
 
 The user (2026-12-05): "Transformers shall be allowed to read inputs they need and write outputs they deem as changed."
 
@@ -15,7 +15,7 @@ from contextlib import redirect_stdout
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
-from bake import verify  # noqa: E402
+from bake.tools import verify  # noqa: E402
 from bake.store import Store  # noqa: E402
 
 

@@ -3,6 +3,7 @@ store.sh/run.sh/native_libs.py recording their calls, tools/merge_allowlist.py, 
 
     python3 -m unittest tests/test_landing.py
 """
+# reads: world
 import datetime
 import json
 import os
@@ -633,56 +634,43 @@ class LandFromSha(LandBase):
         self.assertFalse(self.made("x3").exists(), "nothing made while another landing holds the queue")
 
 
-class AFailedProbe(LandBase):
-    """Fable's review of fix/prebake-probes-r4 (F2): bake/stale.py --decide exit 4 is a Godot step of the bake that fails with the
-    branch's code (the probe failed); the landing stops before its bake, nothing pushed, and says so. A stub stale.py here."""
+class AWorldFreshButNotOneVerifiedBake(LandBase):
+    """bake/needs.py says fresh, tools/store_check.py world-pending says the world is not one bake (3) or no release verify stamped
+    it (4): both need a bake, never a fresh landing. 0 (verified, unpublished) is publish_pending's. Stub planner, store check and
+    release."""
 
-    def test_a_failed_probe_stops_the_landing_before_the_bake(self):
-        wt = self.worktree("probe-red")
-        self.commit(wt, "godot bake code\n\nChangelog: Code (T.9)", bake__stale_dot_py=(
-            "import sys\nprint('bake data/world: FAILED: a Godot step of the bake fails with this code (exit 1; probe.log)')\n"
-            "sys.exit(4 if '--decide' in sys.argv else 3)\n"))
-        before = git(self.scratch.origin, "rev-parse", "main").stdout
-        done = self.land(wt, "--gate", "--bake")
-        said = done.stdout + done.stderr
-        self.assertEqual(done.returncode, 1, said)
-        self.assertIn("a Godot step of the bake fails with this code", said)
-        self.assertIn("nothing baked, nothing pushed", said)
-        self.assertEqual(git(self.scratch.origin, "rev-parse", "main").stdout, before)
-
-
-class AnUnverifiedFreshWorld(LandBase):
-    """FIX.900 (FIX.686 at the lander): data/world fresh against the merge result but no passed release verify stamped it
-    (tools/store_check.py world-pending 4) never lands as fresh, whoever calls land.sh. Stub planner and store check."""
-
-    def land_with(self, pending):
+    def land_with(self, pending, *args):
         wt = self.worktree("world-%d" % pending)
-        self.commit(wt, "a change\n\nChangelog: Change (T.6)", bake__stale_dot_py="import sys\nsys.exit(0)\n",
+        release = wt / "bake/release.sh"
+        release.parent.mkdir(exist_ok=True)
+        release.write_text("#!/usr/bin/env bash\necho \"stub release $*\"\nexit 1\n")
+        release.chmod(0o755)
+        self.commit(wt, "a change\n\nChangelog: Change (T.6)", bake__needs_dot_py="import sys\nsys.exit(0)\n",
                     tools__store_check_dot_py="import sys\nprint('world says %d')\nsys.exit(%d)\n" % (pending, pending),
                     change_dot_txt="c")
         before = git(self.scratch.origin, "rev-parse", "main").stdout
-        done = self.land(wt, "--gate")
+        done = self.land(wt, "--gate", *args, DISK_FREE_GB="500")
         return done, git(self.scratch.origin, "rev-parse", "main").stdout != before
 
-    def test_world_pending_4_is_refused_and_nothing_pushed(self):
-        done, moved = self.land_with(4)
+    def test_not_one_world_needs_a_bake(self):
+        done, moved = self.land_with(3)
         self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
-        self.assertIn("world says 4", done.stderr)
+        self.assertIn("needs a bake", done.stderr)
+        self.assertIn("world says 3", done.stderr)
         self.assertFalse(moved)
 
-    def test_a_verified_world_the_store_does_not_record_yet_is_refused_too(self):
-        """world-pending 0 (FIX.671): verified, unpublished. Landing it as fresh puts the new world's tracked files on main beside the
-        old pack's record (the Fable read of FIX.900); the refusal names the publish tools, not a release.sh verify line."""
+    def test_an_unverified_world_is_baked_with_bake(self):
+        done, moved = self.land_with(4, "--bake")
+        self.assertIn("stub release --run --no-found", done.stdout + done.stderr)
+        self.assertIn("world says 4", done.stdout + done.stderr)
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertFalse(moved)
+
+    def test_a_verified_world_the_store_does_not_record_yet_is_refused(self):
         done, moved = self.land_with(0)
         self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
         self.assertIn("publish_pending.sh", done.stderr)
-        self.assertNotIn("--no-found --no-push --from=10", done.stderr)
         self.assertFalse(moved)
-
-    def test_not_one_world_lands_as_before(self):
-        done, moved = self.land_with(3)
-        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertTrue(moved)
 
     def test_a_published_world_lands(self):
         done, moved = self.land_with(1)
@@ -717,14 +705,14 @@ class FactsCheckScope(LandBase):
 
 class MainMovedByABakeInput(LandBase):
     """The Codex review (2026-11-28): main moved during the tests by a bake input this branch does not touch; the old fast path merged
-    it under the lock and pushed a world the planner had judged on round one's tree. bake/stale.py is a stub here: stale when
+    it under the lock and pushed a world the planner had judged on round one's tree. bake/needs.py is a stub here: a need when
     data/input.txt is not what data/world/stamp.txt says it was baked from."""
 
     def setUp(self):
         super().setUp()
         other = self.worktree("seed-bake")
         (other / "bake").mkdir(exist_ok=True)
-        (other / "bake/stale.py").write_text(
+        (other / "bake/needs.py").write_text(
             "import sys\nsys.exit(0 if open('data/input.txt').read() == open('data/world/stamp.txt').read() else 1)\n")
         self.commit(other, "a baked world", data__input_dot_txt="a", data__world__stamp_dot_txt="a")
         git(other, "push", "-q", "origin", "HEAD:main")

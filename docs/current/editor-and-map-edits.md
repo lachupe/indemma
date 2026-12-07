@@ -124,9 +124,9 @@ change without a fingerprint is taken on trust.
 
 ### Room keys and a new export
 
-A room with a MUME id is keyed `mume:<id>`; one without is keyed by its fingerprint `fp:<twelve hex>`
-(`OverlayKeys.stable_key()`), which outlasts a renumbering export. Older map-id keys are read and saved as
-fingerprints; `geo rekey` rewrites files the game does not save. These keys are the baked map's own: the live
+A room with a MUME id is keyed `mume:<id>`; one without is keyed by its MMapper lineage id `mm:<id>`
+(`OverlayKeys.stable_key()`, FIX.915). Older map-id keys are read and saved as
+these keys; `geo rekey` rewrites files the game does not save. These keys are the baked map's own: the live
 session places the body by MUME's `serverId` alone and does not compare MMapper's map with the loaded one (ADR 0169).
 
 ## The overlay file
@@ -178,11 +178,11 @@ verbs and their one-line help are `GeometryOps.HELP` and `HELP_KINDS`.
 - `sreject` turns a rule's space down or dissolves a hand's; `srestore` writes `accepted`; `sreset` drops the
   file's entry for the space.
 - `#goto ID` (`Navigator.goto_command()`, a client command, was `mgoto`) relocates the view to a room by MMapper id,
-  `mume:` or `fp:` key; it never enters a deathtrap or an undiscovered room, and in a game moves the view only.
+  `mume:` or `mm:` key; it never enters a deathtrap or an undiscovered room, and in a game moves the view only.
 - With no session attached, `n e s w u d` on the command line walk the explorer (`SessionController.run_line()`); with
   `offline-door` they are the only bare client words left (`ClientVerbs.ALLOWED`).
 
-Room ids in a line are `mume:<id>`, `map:<id>` or `fp:<hex>` (`MapLayout.resolve_key()`). A bare number is never taken
+Room ids in a line are `mume:<id>`, `map:<id>` or `mm:<id>` (`MapLayout.resolve_key()`). A bare number is never taken
 in a geo script (`allow_bare_ids` false). A refusal reads
 "Refused: why [the ids in the way]" with a code from `GeometryOps.CODES`; a written step says "Done: …".
 

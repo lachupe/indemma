@@ -3,7 +3,7 @@
 was the keep folder this replaced).
 
 A release's planes stage (tools/planes_faces_stage.py) solves its tiles in order, each on the land the tiles before it left, and
-commits each outcome (planes_region.run_region()'s report and result) into the world. An outcome names its reaches and steps by its
+commits each outcome (planes_region.run()'s report and result) into the world. An outcome names its reaches and steps by its
 own numbers; the commit gives them their ids in water.json (planes_faces._write_world(): `base + n`), so an outcome committed again
 on a world whose earlier tiles added more or fewer reaches is numbered as it would be there. PieceKeep (under world_bake --tile-pieces)
 replays a tile whose input pieces are unchanged (bake/tile_pieces.py); NoKeep solves every tile. Everything after the tiles (the
@@ -11,10 +11,13 @@ massifs, the word cliffs, the join, the contract, the face kinds) runs again on 
 """
 from __future__ import annotations
 
+import collections.abc
 import json
 import os
 import pickle
 import zlib
+
+from bake.named import rooms_named
 
 
 class NoKeep:
@@ -31,11 +34,7 @@ class NoKeep:
         pass
 
 
-# ---------------------------------------------------------------------------------------------------------------------------------
-# FEAT.517 (bake reshaping, worker B2): the tiles' outcomes as pieces in the store, solved again where an input piece they read changed
-# (bake/tile_pieces.py): no tolerance compare, no touched area, no seal by a file's hash (the old keep folder, deleted in the final merge).
-# ---------------------------------------------------------------------------------------------------------------------------------
-MARGIN_CELLS = 32           # a changed room or ledge reaches this far (bake/touched.py MARGIN_CELLS: floors within 6 cells, land within 25)
+MARGIN_CELLS = 32
 
 
 def tile_key(cells):
@@ -50,52 +49,168 @@ def fine_window(cells, box, margin):
             (x0 - margin - box["west"]) * FINE, (x1 + margin - box["west"] + 1) * FINE)
 
 
-def _cell_pairs(v):
-    return isinstance(v, (list, tuple, set, frozenset)) and len(v) > 0 and all(
-        isinstance(c, (list, tuple)) and len(c) == 2 and all(isinstance(x, (int,)) or hasattr(x, "__index__") for x in c) for c in v)
+ROOM, ROOMS_IN, PAIRS, CELLS, GRID, WHOLE, NOT_READ, APART = "room", "rooms_in", "pairs", "cells", "grid", "whole", "not_read", "apart"
 
 
-def _rooms_of(x):
-    """The rooms a record names (its `rooms`: a list or a dict keyed by room; or its `room`), as strings; empty: none."""
-    rooms = x.get("rooms")
-    if isinstance(rooms, dict):
-        return {str(r) for r in rooms}
-    if isinstance(rooms, (list, tuple)) and rooms and all(isinstance(r, (str, int)) for r in rooms):
-        return {str(r) for r in rooms}
-    return {str(x["room"])} if isinstance(x.get("room"), (str, int)) else set()
+def not_read(reader):
+    return (NOT_READ, reader)
+
+
+def apart(how):
+    return (APART, how)
+
+
+TILE_READS = {
+    "in.box": WHOLE,
+    "in.texels": WHOLE,
+    "in.coarse": GRID,
+    "in.water": GRID,
+    "in.detail": WHOLE,
+    "in.specs": ROOM,
+    "in.land_rooms": ROOM,
+    "in.info": ROOM,
+    "in.fixed": ROOM,
+    "in.deathtraps": ROOM,
+    "in.realised": ROOM,
+    "in.realised_over_cellars": ROOM,
+    "in.map": ROOM,
+    "in.deck_fronts": ROOM,
+    "in.open_sides": ROOM,
+    "in.canyon_members": ROOM,
+    "in.sea_rooms": ROOM,
+    "in.sea_water": ROOM,
+    "in.water_held": ROOM,
+    "in.miniatures": ROOM,
+    "in.under_water": ROOM,
+    "in.ridges": ROOMS_IN,
+    "in.lakes": ROOMS_IN,
+    "in.entrances": ROOMS_IN,
+    "in.falls": ROOMS_IN,
+    "in.canyon_gorges": ROOMS_IN,
+    "in.sea_cliffs": ROOMS_IN,
+    "in.houses": ROOMS_IN,
+    "in.sockets": ROOMS_IN,
+    "in.summits": WHOLE,
+    "in.rivers": WHOLE,
+    "in.mountain": WHOLE,
+    "in.sea_level": WHOLE,
+    "in.way_down_reach": WHOLE,
+    "in.way_hole_margin": WHOLE,
+    "in.land_cells": CELLS,
+    "in.room_cells": CELLS,
+    "in.levels": not_read("tools/room_planes.py (the whole map's plane solve); reaches a tile as `plane`"),
+    "in.water_of_the_land": not_read("tools/room_planes.py (a land room keeps its own floor); reaches a tile as `plane`"),
+    "in.fine_old": not_read("bake/surface_bake.py solve_all (the surface's land before it)"),
+    "in.ledges": not_read("bake/surface_bake.py build (notch_ledges); the tiles read the world's ledges.json, keyed as ledges"),
+    "in.waded": not_read("tools/planes_faces_stage.py run_in; reaches a tile as pc.waded"),
+    "in.sockets_refused": not_read("bake/surface_bake.py build (surface.json sockets)"),
+    "in.floor_sockets": not_read("bake/surface_bake.py build (surface.json sockets)"),
+    "pc.world": apart("a folder: the tiles read its documents, keyed as heights.*, water.* and ledges"),
+    "pc.world_out": apart("the folder the stage writes"),
+    "pc.out": apart("the stage's scratch folder"),
+    "pc.mapxml": apart("the map: its rooms reach the tiles as in.map"),
+    "pc.keep": apart("the stage's keep object"),
+    "pc.regions": apart("the tiles themselves: `tiles`"),
+    "pc.global_planes": apart("the room planes: `plane`"),
+    "pc.sea": GRID,
+    "pc.aprons": WHOLE,
+    "pc.hold": ROOM,
+    "pc.rock_edges": ROOM,
+    "pc.side_facts": ROOM,
+    "pc.land_shapes": ROOM,
+    "pc.waded": ROOM,
+    "pc.front_stairs": ROOM,
+    "pc.footprint_cells": CELLS,
+    "pc.vacated_cells": CELLS,
+    "pc.abrupt_faces": PAIRS,
+    "pc.canyons": ROOMS_IN,
+    "pc.crests": ROOMS_IN,
+    "pc.saddles": ROOMS_IN,
+    "heights.rooms": ROOM,
+    "plane": ROOM,
+    "water.level": ROOM,
+    "descs": ROOM,
+    "water.vessels": WHOLE,
+    "water.deck_fronts": WHOLE,
+    "water.decks": WHOLE,
+    "water.docks": WHOLE,
+    "water.courses": WHOLE,
+    "water.marsh": WHOLE,
+    "water.constants": WHOLE,
+    "water.marsh_steps": WHOLE,
+    "tiles": WHOLE,
+    "box": WHOLE,
+}
+
+
+class TileReadError(Exception):
+    pass
+
+
+def kind_of(name):
+    row = TILE_READS.get(name)
+    if row is None:
+        raise TileReadError("%s: no row in planes_keep.TILE_READS (name what a tile reads of it)" % name)
+    return row[0] if isinstance(row, tuple) else row
+
+
+def _by_room(name, value):
+    if isinstance(value, dict):
+        return {str(k): v for k, v in value.items()}
+    if isinstance(value, (list, tuple, set, frozenset)) and all(isinstance(x, str) for x in value):
+        return {x: True for x in value}
+    if isinstance(value, (list, tuple)) and all(isinstance(x, dict) and "id" in x for x in value):
+        return {str(x["id"]): x for x in value}
+    raise TileReadError("%s: TILE_READS says room, the value is neither {room: value}, [room] nor [{id}]" % name)
+
+
+def _cells(name, value):
+    out = set()
+    for c in value:
+        if not (isinstance(c, (list, tuple)) and len(c) == 2):
+            raise TileReadError("%s: TILE_READS says cells, %r is not a cell (x, y)" % (name, c))
+        out.add((int(c[0]), int(c[1])))
+    return out
 
 
 class Inputs:
-    """What the planes tiles read, sorted into the records bake/tile_pieces.py compares: `rooms` {room: {field: digest}}, `ctx`
-    {name: digest}, `windows` {name: grid} (windowed per tile), `cells` {name: set of (x, y)} (per tile, the cells in its window)."""
+    """What the planes tiles read, sorted by TILE_READS into the records bake/tile_pieces.py compares: `fields` {name: {room: value}},
+    `ctx` {name: digest}, `windows` {name: grid} (windowed per tile), `cells` {name: set of (x, y)} (per tile, the cells in its window)."""
 
     def __init__(self, room_ids, fine_shape):
         self.ids, self.fine_shape = set(room_ids), fine_shape
         self.fields, self.ctx, self.windows, self.cells = {}, {}, {}, {}
 
     def add(self, name, value):
-        """Sort one input: a dict keyed by rooms -> per room; a list of rooms -> membership per room; a list of {"id"} -> per room;
-        a grid over the fine land's box -> windowed; a list of cells -> per tile; anything else -> ctx (every tile reads it whole)."""
-        from bake.tile_pieces import digest_of, grid_like
-        ids = self.ids
-        if grid_like(value, self.fine_shape):
-            self.windows[name] = value
-        elif isinstance(value, dict) and value and all(str(k) in ids for k in value):
-            self.fields[name] = {str(k): v for k, v in value.items()}
-        elif isinstance(value, (list, tuple, set, frozenset)) and value and all(isinstance(x, str) and x in ids for x in value):
-            self.fields[name] = {x: True for x in value}
-        elif isinstance(value, list) and value and all(isinstance(x, dict) and str(x.get("id")) in ids for x in value):
-            self.fields[name] = {str(x["id"]): x for x in value}
-        elif isinstance(value, list) and value and all(isinstance(x, dict) and _rooms_of(x) and _rooms_of(x) <= ids for x in value):
-            by_room = {}                 # a list of records each naming its rooms (sockets, ridges, lakes...): each record is its rooms'
-            for n, x in enumerate(value):
-                for r in _rooms_of(x):
-                    by_room.setdefault(r, []).append(x)
-            self.fields[name] = by_room
-        elif _cell_pairs(value):
-            self.cells[name] = {(int(c[0]), int(c[1])) for c in value}
-        else:
+        from bake.tile_pieces import digest_of
+        kind = kind_of(name)
+        if kind in (NOT_READ, APART):
+            raise TileReadError("%s: TILE_READS says %s (%s), it keys no tile" % (name, kind, TILE_READS[name][1]))
+        if value is None or kind == WHOLE:
             self.ctx[name] = digest_of(value)
+        elif kind == GRID:
+            self.windows[name] = value
+        elif kind == CELLS:
+            self.cells[name] = _cells(name, value)
+        elif kind == ROOM:
+            self.fields[name] = _by_room(name, value)
+        elif kind == ROOMS_IN:
+            by_room, none = {}, []
+            for x in (value.values() if isinstance(value, dict) else value):
+                rooms = rooms_named(x, self.ids)
+                for r in rooms:
+                    by_room.setdefault(r, []).append(x)
+                if not rooms:
+                    none.append(x)
+            self.fields[name] = by_room
+            if none:
+                self.ctx[name] = digest_of(none)
+        elif kind == PAIRS:
+            by_room = {}
+            for pair, owner in value.items():
+                for r in pair:
+                    by_room.setdefault(str(r), []).append((sorted(str(x) for x in pair), owner))
+            self.fields[name] = {r: sorted(v) for r, v in by_room.items()}
 
     def rooms(self):
         from bake.tile_pieces import record
@@ -116,13 +231,44 @@ class Inputs:
         return out
 
 
+class TileInputs(collections.abc.Mapping):
+    """The surface's inputs as a tile sees them (RegionContext.inputs, its window's build): a name TILE_READS marks not_read raises,
+    a name it lacks raises, every name read is recorded in `read`. `over` replaces names (the window's own specs)."""
+
+    def __init__(self, inputs, over=None, read=None):
+        self._inputs, self._over = inputs, dict(over or {})
+        self.read = set() if read is None else read
+
+    def __getitem__(self, name):
+        kind = kind_of("in." + name)
+        if kind == NOT_READ:
+            raise TileReadError("in.%s: TILE_READS says not_read (%s), yet a tile read it" % (name, TILE_READS["in." + name][1]))
+        self.read.add(name)
+        return self._over[name] if name in self._over else self._inputs[name]
+
+    def __iter__(self):
+        return iter(set(self._inputs) | set(self._over))
+
+    def __len__(self):
+        return len(set(self._inputs) | set(self._over))
+
+    def replaced(self, **over):
+        return TileInputs(self._inputs, {**self._over, **over}, self.read)
+
+
+def context_fields(pc):
+    """Every field of the planes context TILE_READS keys as a tile's input (the others are keyed apart under another name)."""
+    import dataclasses
+    return [f.name for f in dataclasses.fields(pc) if kind_of("pc." + f.name) != APART]
+
+
 class PieceKeep:
     """The planes tiles against the store: the same face to planes_faces_stage.run_in() as Keep (keep, reuse, replayed, land_moved,
     replay(), save()), and finish() after the tiles (the pieces, the order piece, the cursor). `step` the step's name ("planes.land",
     "planes.world"), `base` the step whose pieces stand for "last time" where this one has none (release stage 2: "planes.land").
     `scratch` a folder the tiles' processes hand their outcomes back through."""
 
-    def __init__(self, step, base, scratch, cells, box, say, pc, inputs, descs, world, code, store=None):
+    def __init__(self, step, base, scratch, cells, box, say, pc, inputs, descs, world, store=None):
         import time
         import numpy as np
         from bake import tile_pieces, touched
@@ -133,7 +279,7 @@ class PieceKeep:
         self.keep = os.path.join(scratch, "tile-pieces")
         os.makedirs(self.keep, exist_ok=True)
         self.replayed, self.land_moved = set(), set()
-        self.rec = tile_pieces.TileRecords(step, code, base=base, store=store)
+        self.rec = tile_pieces.TileRecords(step, base=base, store=store)
         with open(os.path.join(world, "world.json")) as handle:
             meta = json.load(handle)
         fine_shape = (meta["height_fine"]["height"], meta["height_fine"]["width"])
@@ -145,25 +291,18 @@ class PieceKeep:
         ids = {str(k) for k in (inputs.get("map") or {})} | set(hdoc.get("rooms", {})) | {str(k) for k in pc.global_planes}
         got = Inputs(ids, fine_shape)
         for name, value in sorted(inputs.items()):
-            got.add("in." + name, value)
+            if kind_of("in." + name) != NOT_READ:
+                got.add("in." + name, value)
         got.add("heights.rooms", hdoc.get("rooms", {}))
         got.add("plane", {str(k): [float(x) for x in v] for k, v in pc.global_planes.items()})
         got.add("water.level", {str(r): levels.get(int(n)) for r, n in wdoc.get("rooms", {}).items()})
-        for name in ("side_facts", "rock_edges", "hold", "waded", "vacated_cells", "footprint_cells", "land_shapes", "aprons", "sea"):
-            value = getattr(pc, name, None)
-            if value is not None:
-                got.add("pc." + name, value if not isinstance(value, set) or not value or not all(isinstance(x, str) for x in value)
-                        else sorted(value))
-        by_room = {}
-        for pair, owner in (getattr(pc, "abrupt_faces", None) or {}).items():
-            for r in pair:
-                by_room.setdefault(str(r), []).append((sorted(str(x) for x in pair), owner))
-        got.fields["pc.abrupt_faces"] = {r: sorted(v) for r, v in by_room.items()}
-        got.fields["descs"] = {str(k): v for k, v in descs.items() if str(k) in ids}
+        for name in context_fields(pc):
+            got.add("pc." + name, getattr(pc, name))
+        got.add("descs", {str(k): v for k, v in descs.items() if str(k) in ids})
         for name in ("vessels", "deck_fronts", "decks", "docks", "courses", "marsh", "constants", "marsh_steps"):
-            got.ctx["water." + name] = digest_of(wdoc.get(name))
-        got.ctx["tiles"] = digest_of(self.cells)
-        got.ctx["box"] = digest_of(box)
+            got.add("water." + name, wdoc.get(name))
+        got.add("tiles", self.cells)
+        got.add("box", box)
         rooms = got.rooms()
         for room, rec in rooms.items():
             core = (hdoc.get("rooms", {}).get(room) or {}).get("core") or ((inputs.get("info") or {}).get(room) or {}).get("core")
@@ -171,7 +310,7 @@ class PieceKeep:
                 rec["_rect"] = [int(v) for v in core]
             else:
                 r = (inputs.get("map") or {}).get(room, {}).get("rect")
-                if r:          # (x, y, w, h) cells, centre-based: the cells it covers
+                if r:
                     x, y, w, h = r
                     rec["_rect"] = list(touched.points_of((int(np.floor(x + 0.5)), int(np.floor(y + 0.5)),
                                                            int(np.ceil(x + w - 0.5)), int(np.ceil(y + h - 0.5))), box))
@@ -181,10 +320,10 @@ class PieceKeep:
                 for x in json.load(handle).get("ledges", []):
                     if x.get("course"):
                         ledges[digest_of(touched._ledge_key(x))] = {"rooms": [str(r) for r in x.get("rooms", [])], "course": x["course"]}
-        except (OSError, ValueError):
+        except FileNotFoundError:
             pass
         self._rooms_new = rooms
-        self._planes = {str(k): [float(x) for x in v] for k, v in pc.global_planes.items()}     # the room planes, this step's output piece
+        self._planes = {str(k): [float(x) for x in v] for k, v in pc.global_planes.items()}
         tile_in = {k: got.tile_in(c, box) for k, c in zip(self.keys, self.cells)}
         by_key = dict(zip(self.keys, range(len(self.keys))))
 
@@ -252,11 +391,11 @@ class PieceKeep:
                 with open(path + ".pkz", "rb") as handle:
                     outcomes[t] = handle.read()
                 continue
-            replayed += 1                                # (replayed in a tile's process: self.replayed is that process's)
+            replayed += 1
             if self.rec.source == self.rec.step:
-                outcomes[t] = None                       # replayed from this step's own piece: it stands
+                outcomes[t] = None
             else:
-                outcomes[t] = self.rec.replay_bytes(t)   # replayed from the base step's: this step's piece now
+                outcomes[t] = self.rec.replay_bytes(t)
         order = [[t, (rows.get(k) or {}).get("write", {}).get("reaches_added"), (rows.get(k) or {}).get("write", {}).get("steps_added")]
                  for k, t in enumerate(self.keys)]
         d = self.rec.d

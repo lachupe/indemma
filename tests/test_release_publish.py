@@ -188,6 +188,17 @@ class PublishBaseTest(fake.FakeReleases, unittest.TestCase):
                               "indemma/launcher.exe", "indemma/launcher.pck"])
             self.assertEqual(archive.read("indemma/launcher.exe"), b"launcher.exe")
 
+    def test_the_macos_launcher_app_is_shipped_as_the_ci_mac_signed_it(self):
+        folder = os.path.join(self.tmp, "r1")
+        with open(os.path.join(folder, "indemma-launcher-macos.zip"), "wb") as handle:
+            handle.write(b"signed on the Mac")
+        sign.sign(self.base, self.key, self.pem)
+        stage = os.path.join(self.tmp, "stage-macos")
+        _, names = publish_base.gather(self.base, [folder], stage, self.pem)
+        self.assertIn("indemma-launcher-macos.zip", names)
+        with open(os.path.join(stage, "indemma-launcher-macos.zip"), "rb") as handle:
+            self.assertEqual(handle.read(), b"signed on the Mac")
+
     def test_the_workflows_draft_is_uploaded_into_and_a_published_release_never_written(self):
         names = ["manifest.json"]
         self.assertEqual(publish_base.command("o/r", "v1", "1", "s", names)[:4], ["gh", "release", "create", "v1"])

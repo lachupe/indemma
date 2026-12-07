@@ -19,7 +19,6 @@ choice there), or a required flag, and the method in the run label and the TOUR 
 ## Acceptance
 
 - A perf_tour run states its renderer in its TOUR line; Full/Balanced runs on a Forward+ machine use Forward+ unless asked otherwise.
-- perf_tour refuses or warns when a setting it is asked to measure draws nothing on the chosen renderer.
 
 ## Validation
 

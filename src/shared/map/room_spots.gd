@@ -9,9 +9,6 @@ const KEEPER_NEAREST: float = 2.5
 
 const KEEPER_RADIUS: float = 0.45
 
-static func baked(anchor: Dictionary) -> bool:
-	return bool(anchor.get("shell_cut", false))
-
 static func is_place(key: String) -> bool:
 	return key.begins_with("exit:") or key.begins_with("spot:") or key.begins_with("slot:")
 

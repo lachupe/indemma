@@ -1,16 +1,13 @@
 ---
 id: "FIX.940"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "19f714aea21d 2026-12-05"
-stage: "shots"
-branch: "fix/main-reds-1205"
-stage_note: "landed 2026-12-05, test-only: python3 tools/verify_tickets.py prove FIX.940 (no pictures)"
-prove_by: "body_scale_smoke,door_words_smoke,first_person_smoke,presentation_smoke,rectangles_smoke,vertical_entrance_smoke,view_modes_smoke,way_object_smoke"
+proven: "8876c97b1b79 2026-12-07 body_scale_smoke,door_words_smoke,first_person_smoke,presentation_smoke,rectangles_smoke,vertical_entrance_smoke,view_modes_smoke,way_object_smoke"
 ---
 
 # FIX.940 — Main reds 2026-12-05: view_modes, presentation and rectangles smokes held to the rules again

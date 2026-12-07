@@ -97,7 +97,7 @@ class NearerDoorMayNotHold(unittest.TestCase):
     """pkg-1112h5's release verify (107795 east, 1.47 under its floor): two rooms of a miniature half a cell apart, each with a door on its
     east side. Where two thresholds meet the nearer door wins a point (thresholds()), but a point in the other room's core margin is one
     the nearer door may not hold (Blocks): it falls to the other door, so every point of a threshold is held by some door, and the check
-    that leaves a laid cave mouth's door out (bake/verify.py) finds the other's threshold whole. The rooms as that bake had them."""
+    that leaves a laid cave mouth's door out (bake/tools/verify.py) finds the other's threshold whole. The rooms as that bake had them."""
 
     BOX = {"west": 540, "east": 546, "south": -80, "north": -74}
     DOORS = [{"space": "s", "room": "107793", "side": "east", "icon": "", "x": 543.5, "y": -76.25, "cx": 543.0, "cy": -76.25, "cells": []},

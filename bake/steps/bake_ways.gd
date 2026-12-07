@@ -161,17 +161,14 @@ static func records(catalogue: MapCatalogue, overlay: MapOverlay, counts: Dictio
 	for key: Variant in ids:
 		var id: String = str(key)
 		var front: Dictionary = FrontStairsRead.records_of(catalogue, id)
-		if not front.is_empty():
-			result[id] = front.duplicate(true)
-			for direction: String in front:
-				var named: String = str((front[direction] as Dictionary).get("placed_by", ""))
-				counts[named] = int(counts.get(named, 0)) + 1
-			continue
+		var own: Dictionary = front.duplicate(true)
+		for direction: String in front:
+			var named: String = str((front[direction] as Dictionary).get("placed_by", ""))
+			counts[named] = int(counts.get(named, 0)) + 1
 		var exits: Dictionary = catalogue.exits_of(id)
-		var own: Dictionary = {}
 		var shown: Dictionary = WayRules.placed_ways(catalogue, overlay, id, [], cache)
 		for direction: String in ["up", "down"]:
-			if not exits.has(direction):
+			if not exits.has(direction) or front.has(direction):
 				continue
 			var anchor: Dictionary = shown.get(direction, {})
 			if anchor.is_empty():

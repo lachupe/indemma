@@ -3,6 +3,7 @@ decide whether a line of a place reading is taken, and the committed table again
 
     python3 -m unittest tests/test_place_readings_apply.py
 """
+# reads: world
 import csv
 import os
 import sys

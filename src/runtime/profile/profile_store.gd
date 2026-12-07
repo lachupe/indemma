@@ -229,7 +229,7 @@ func create(fields: Dictionary) -> Dictionary:
 		"observed": {"name": "", "race": "", "subrace": "", "level": 0},
 		"created": now,
 		"last_used": now,
-		"prefs": {"view_mode": "high"},
+		"prefs": {},
 	}
 	# The create-profile dialog's Discovery section (FEAT.9): its options beside the mode.
 	if fields.get("discovery") is Dictionary:

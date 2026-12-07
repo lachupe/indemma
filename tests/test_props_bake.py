@@ -1,6 +1,7 @@
 """The props bake (FEAT.126 stage 2, tools/props_bake.py) on synthetic rooms: the precedence of the reading over the
 word rules, the closed outcome set, a doorway resolved once, an exit archway becoming the side's opening, and the ported
 rules of the old readings layer (where a prop stands, the Y.13 looks, frontage). Rules any correct data meets, not today's map."""
+# reads: world
 import copy
 import os
 import sys

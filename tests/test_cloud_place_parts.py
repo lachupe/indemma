@@ -1,6 +1,7 @@
 """tools/readings_cloud/make_parts.py: a large place cut by connection (the fallback of that task's
 TASK.md). Synthetic: no map. Two halls of rooms all joined to each other and one passage between them are cut at the
 passage, each part holds the room across its seam, and nothing is cut that fits."""
+# reads: world
 import os
 import sys
 import unittest

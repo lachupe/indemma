@@ -35,7 +35,7 @@ const FLOAT_KNOWN_TICKETS: Dictionary[String, String] = {
 }
 const BARE_KNOWN_TICKETS: Dictionary[String, String] = {
 }
-## The hand's exceptions to the cave-mouth rule (bake/verify.py MOUTHS_HAND): raising mouths the land stamp cannot hold, by "room:side"; their
+## The hand's exceptions to the cave-mouth rule (bake/tools/verify.py MOUTHS_HAND): raising mouths the land stamp cannot hold, by "room:side"; their
 ## doors are not asked (the one list the bake's verify reads too).
 const MOUTHS_HAND: String = "res://data/world/mouths_hand.json"
 ## A seated mouth (FEAT.224 E16: meta `inset`, the bake's pocket) is read at its threshold, OPEN_BEFORE before the inset's front (the
@@ -118,7 +118,7 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 	var window: MapWindow = app.window
 	var holder := Node3D.new()
 	window.add_child(holder)
-	var counts: Dictionary = {"spaces": 0, "several": 0, "main": 0, "side": 0, "plain": 0, "way": 0, "not_drawn": 0, "excepted": 0, "gem": 0, "course": 0, "no_ground": 0, "by_word": 0, "one_house": 0}
+	var counts: Dictionary = {"spaces": 0, "several": 0, "main": 0, "side": 0, "plain": 0, "way": 0, "not_drawn": 0, "excepted": 0, "gem": 0, "course": 0, "no_ground": 0, "by_word": 0, "one_house": 0, "at_water": 0}
 	var hand: Variant = JsonFile.read_if_exists(MOUTHS_HAND)
 	var excepted: Dictionary = (hand as Dictionary).get("mouths", {}) if hand is Dictionary else {}
 	var floating: Array[String] = []
@@ -250,6 +250,8 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 					elif absf(open) > OPEN_LIMIT or faced < tall:
 						buried.append("%s seated: its threshold %.2f off its base, its face %.2f over it (%.1f needed)" % [label, open, faced,
 							tall])
+				elif under > base + BURIED_LIMIT and CaveMouth.at_water(made.icon):
+					counts["at_water"] += 1
 				elif under > base + BURIED_LIMIT and excepted.has("%s:%s" % [room, way["dir"]]):
 					counts["excepted"] += 1
 				elif under > base + BURIED_LIMIT:

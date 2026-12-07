@@ -213,6 +213,18 @@ func places(id: String) -> Dictionary:
 func view_of(id: String) -> MapRoomView:
 	return views.get(id)
 
+func room_of(node: Node) -> String:
+	var at: Node = node
+	while at != null and at != self:
+		if at.has_meta(SoundMarks.ROOM):
+			return str(at.get_meta(SoundMarks.ROOM))
+		if at is MapRoomView:
+			return (at as MapRoomView).id
+		if at is EntityView:
+			return body_pin if not body_pin.is_empty() else current
+		at = at.get_parent()
+	return ""
+
 func drawn_views() -> Dictionary[String, MapRoomView]:
 	return views
 

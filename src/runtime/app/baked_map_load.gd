@@ -98,6 +98,7 @@ static func commit(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	assert(Threads.main(), "BakedMapLoad.commit() runs on the main thread")
 	overlay.claim()
 	overlay.forget_resolved()
+	ProcessMemory.ledger("load.commit")
 
 
 static func _begin(progress: StartupMonitor, id: String) -> int:
@@ -110,6 +111,7 @@ static func _begin(progress: StartupMonitor, id: String) -> int:
 static func _end(loaded: Loaded, progress: StartupMonitor, id: String, key: String, started: int, extra: Dictionary) -> void:
 	loaded.timings[key] = _ms_since(started)
 	Prof.end("load." + id)
+	ProcessMemory.ledger("load." + id)
 	if progress != null:
 		progress.end(id, extra)
 

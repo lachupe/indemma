@@ -55,3 +55,6 @@ Implemented: the modifier table, the parser's three modifier readers on it, keys
 Validation: see the branch's gate
 Next action: none (the macOS app job's rerun shows no bindings warning)
 Blockers / unverified: the macOS run itself (the coordinator reruns the job)
+
+Note 2026-12-06: the macOS test app and the installed game start with no "is not a key" line on arm64 and x86_64
+(run 47669328362; appcheck.sh fails on any such line).

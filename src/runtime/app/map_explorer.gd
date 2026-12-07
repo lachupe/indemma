@@ -136,6 +136,8 @@ const NotableMobsScript = preload("res://src/runtime/features/notable_mobs.gd")
 var navigator: Navigator = Navigator.new(contexts)
 var profiles_controller: ProfilesController = ProfilesController.new(contexts)
 var start_controller: StartController = StartController.new(contexts)
+var guide := Guide.new()
+var restarting: bool = false
 var profiles: ProfileStoreScript
 var profile: Dictionary = {}
 var knowledge: ProfileKnowledgeScript
@@ -347,7 +349,8 @@ func _ready() -> void:
 			elif argument.begins_with("--overlay="): overlay_path = argument.trim_prefix("--overlay=")
 			elif argument.begins_with("--room="): initial_reference = argument.trim_prefix("--room=")
 		print(MemoryBudget.words(MemoryBudget.read()))
-		if RendererChoice.check_at_start(self, kept):
+		restarting = RendererChoice.check_at_start(self, kept)
+		if restarting:
 			pass
 		elif MapSeed.is_seed(map_path):
 			startup_watch.begin_load(map_path, overlay_path)
@@ -432,7 +435,7 @@ func view_settings() -> Dictionary:
 	var kept_mode: StringName = view_mode if start_view_mode.is_empty() else start_view_mode
 	if profiles_controller.loader_view_mode != null:
 		kept_mode = StringName(TypedRead.text_of(profiles_controller.loader_view_mode))
-	return {"view_mode": String(kept_mode)}
+	return {"view_mode": String(kept_mode), "new_characters": String(profiles_controller.new_character_view)}
 
 func set_theory_mobs(on: bool) -> void:
 	window.set_theory_mobs(on)

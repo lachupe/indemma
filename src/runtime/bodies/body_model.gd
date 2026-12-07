@@ -220,25 +220,11 @@ static func build_capsule(view: EntityView, material: StandardMaterial3D) -> voi
 ## on every play, and it is what lets one pose name drive packs that agree on nothing.
 static func bind_clips(view: EntityView) -> void:
 	view.clips.clear()
-	var available: Dictionary[String, String] = {}
-	for clip: String in view.animator.get_animation_list():
-		# A glTF clip often arrives as "Library/Idle" or "Armature|Idle".
-		var bare: String = clip.get_file().split("|")[-1].to_lower()
-		if not available.has(bare):
-			available[bare] = clip
-	# An animal pack writes Spider_Walk and Rat_Idle; offered as walk and idle too, unless the
-	# model already has a clip by that name.
-	for bare: String in available.keys():
-		var cut: int = bare.find("_")
-		if cut > 0 and cut < bare.length() - 1 and not available.has(bare.substr(cut + 1)):
-			available[bare.substr(cut + 1)] = available[bare]
+	var available: Dictionary[String, String] = available_clips(view.animator.get_animation_list())
 	for row: Array in EntityView.POSE_CLIPS:
-		for index: int in range(1, row.size()):
-			var wanted: String = str(row[index])
-			if available.has(wanted):
-				view.clips[str(row[0])] = available[wanted]
-				break
-	# A pose the body has no clip for is shown by the nearest one it has.
+		var found: String = row_clip(row, available)
+		if not found.is_empty():
+			view.clips[str(row[0])] = found
 	for pose: String in EntityView.POSE_FALLBACK:
 		var fallback: String = EntityView.POSE_FALLBACK[pose]
 		var tried: Array[String] = [pose]
@@ -250,12 +236,9 @@ static func bind_clips(view: EntityView) -> void:
 	view.action_clips.clear()
 	view.variants.clear()
 	for row: Array in EntityView.ACTION_CLIPS:
-		for index: int in range(1, row.size()):
-			var wanted: String = str(row[index])
-			if available.has(wanted):
-				view.action_clips[str(row[0])] = available[wanted]
-				break
-		# Weapons: every clip the row finds, taken in turn (ROTATING).
+		var found_clip: String = row_clip(row, available)
+		if not found_clip.is_empty():
+			view.action_clips[str(row[0])] = found_clip
 		if str(row[0]) in EntityView.ROTATING:
 			var found: Array[String] = []
 			for index: int in range(1, row.size()):
@@ -264,7 +247,6 @@ static func bind_clips(view: EntityView) -> void:
 					found.append(clip)
 			if found.size() > 1:
 				view.variants[str(row[0])] = found
-	# The swings' follow-through: each clip's `_Rec` half, where the library has one (RECOVER_SPEED).
 	view.recoveries.clear()
 	for clip: String in view.action_clips.values():
 		var bare: String = clip.get_file().split("|")[-1].to_lower()
@@ -277,7 +259,6 @@ static func bind_clips(view: EntityView) -> void:
 				view.recoveries[str(clip)] = available[bare + "_rec"]
 	view.transitions.clear()
 	for row: Array in EntityView.TRANSITIONS:
-		# Only the library's bodies have these clips, and they have a clip of its own for every pose.
 		var clip: String = str(available.get(str(row[2]), ""))
 		if clip.is_empty():
 			continue
@@ -287,6 +268,24 @@ static func bind_clips(view: EntityView) -> void:
 		var from: float = row_from if row_from >= 0.0 else length
 		var to: float = row_to if row_to >= 0.0 else length
 		view.transitions["%s>%s" % [row[0], row[1]]] = [clip, from, to]
+
+static func available_clips(names: PackedStringArray) -> Dictionary[String, String]:
+	var available: Dictionary[String, String] = {}
+	for clip: String in names:
+		var bare: String = clip.get_file().split("|")[-1].to_lower()
+		if not available.has(bare):
+			available[bare] = clip
+	for bare: String in available.keys():
+		var cut: int = bare.find("_")
+		if cut > 0 and cut < bare.length() - 1 and not available.has(bare.substr(cut + 1)):
+			available[bare.substr(cut + 1)] = available[bare]
+	return available
+
+static func row_clip(row: Array, available: Dictionary[String, String]) -> String:
+	for index: int in range(1, row.size()):
+		if available.has(str(row[index])):
+			return available[str(row[index])]
+	return ""
 
 ## Takes a creature's own names for what it does, state or action to clip name (appearance["clips"]),
 ## over what bind_clips() found. A name the body has no clip by is ignored.

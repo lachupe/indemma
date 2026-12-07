@@ -13,6 +13,7 @@ static func placed_ways(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 		cache: Dictionary = {}, on: MapLayout = null) -> Dictionary:
 	if WayRules.records_apply(catalogue):
 		return WayRecords.ends(catalogue, id, asked)
+	var result: Dictionary = WayRules.placed_ways(catalogue, overlay, id, asked, cache, on)
 	if FrontStairsRead.holds(catalogue, id):
-		return FrontStairsRead.ends(catalogue, id, asked)
-	return WayRules.placed_ways(catalogue, overlay, id, asked, cache, on)
+		result.merge(FrontStairsRead.ends(catalogue, id, asked), true)
+	return result

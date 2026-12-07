@@ -16,7 +16,7 @@ looks like is in [room-rendering.md](room-rendering.md); the ground under it in 
 | `src/shared/map/map_catalogue.gd` | `MapCatalogue`: the map read (rooms, exits, cells, infomarks), room fingerprints and keys, made on the loader thread |
 | `src/shared/map/map_overlay.gd` | `MapOverlay`: the layered overlay, `resolve()` of a room's fields, `DEFAULTS` (the shipped layers) |
 | `src/shared/map/overlay_schema.gd` | `OverlaySchema`: sections, room fields (`FIELDS`), space fields (`SPACE_FIELDS`), valid values, `SCHEMA` 3 |
-| `src/shared/map/overlay_keys.gd` | `OverlayKeys`: room keys in a file (`mume:`, `fp:`, `local:`) bound to map ids on read, made portable on write |
+| `src/shared/map/overlay_keys.gd` | `OverlayKeys`: room keys in a file (`mume:`, `mm:`, `local:`) bound to map ids on read, made portable on write |
 | `src/shared/map/overlay_io.gd` | `OverlayIO`: the layer stack read, a file checked, schema 2 converted, a save of only what differs |
 | `src/shared/map/map_layout.gd` | `MapLayout`: the placement service; frames, rectangles, `apply_spaces()`, `realise()`, `seat_vertical()` |
 | `src/shared/map/rect_index.gd` | `RectIndex`: rectangle maths, `beside()`, `across()`, `pick()`, `adjacent()`, transforms |

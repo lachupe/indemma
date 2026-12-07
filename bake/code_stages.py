@@ -25,7 +25,7 @@ from bake import manifest
 ENTRY = "world_bake"
 FIRST = "read"
 TOP = "*"            # a module's top level: what runs when it is imported
-STOP = ("bake.stale",) + manifest.NO_BYTES
+STOP = ("bake.needs",) + manifest.NO_BYTES
 # Modules the entry runs without importing them: module -> (stage, why). A name no import tells is a gap of this static record.
 RUN_BY_PATH = {"bake.paint_stage": ("planes", "paint_after_planes() runs bake/paint_stage.py as a subprocess, from the planes stage")}
 _PARSED: dict = {}      # (root, path) -> (signature, info)

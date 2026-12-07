@@ -125,7 +125,7 @@ static func by_city(catalogue: MapCatalogue, overlay: MapOverlay, id: String, si
 
 var room_drawn := PackedStringArray()
 
-const DRAWERS: PackedStringArray = ["bake", "city", "open", "sea_cliff", "opening", "door", "aloft", "no_record", "no_bake"]
+const DRAWERS: PackedStringArray = ["shell", "bake", "city", "open", "way_in", "sea_cliff", "opening", "door", "aloft", "no_record", "no_bake"]
 
 static func drawer_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> String:
 	var ways: BakedEdges = BakedEdges.of(catalogue)
@@ -134,6 +134,8 @@ static func drawer_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 		return "no_bake"
 	var key: String = pieces.key_of(ways, id, side)
 	var listed: bool = pieces.edge_index.has(key)
+	if listed and pieces.shell_edge(CaveShellFile.of(catalogue), pieces.edge_index[key], str(catalogue.layout.frame_of(id))):
+		return "shell"
 	if listed and pieces.city_edges.has(key):
 		return "city"
 	if listed and str(pieces.held.get(key, "")) in pieces.room_drawn:
@@ -143,6 +145,8 @@ static func drawer_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 	var edge: EdgeWay = ways.record(id, Grid.SIDES[side])
 	if edge != null and edge.kind == EdgeWay.OPEN:
 		return "open"
+	if edge != null and edge.kind == EdgeWay.DRAWN:
+		return "way_in"
 	if BakedRooms.flag(catalogue, id, "aloft"):
 		return "aloft"
 	var way: Dictionary = ways.closure(id, side)
@@ -200,14 +204,25 @@ func shell_wall(at: int) -> bool:
 	return (room_a[edge].is_empty() or _shells.owns(room_a[edge])) and (room_b[edge].is_empty() or _shells.owns(room_b[edge]))
 
 func shell_gap(edge: int, frame: int = -1) -> bool:
-	if _shells == null or _shells.owned.is_empty():
+	return shell_edge(_shells, edge, frames[frame] if frame >= 0 and frame < frames.size() else "")
+
+func shell_edge(shells: CaveShellFile, edge: int, frame: String) -> bool:
+	if shells == null or shells.owned.is_empty():
 		return false
-	if not room_a[edge].is_empty() and not room_b[edge].is_empty() and _shells.owns(room_a[edge]) and _shells.owns(room_b[edge]):
+	if not room_a[edge].is_empty() and not room_b[edge].is_empty() and shells.owns(room_a[edge]) and shells.owns(room_b[edge]):
 		return true
-	if frame < 0 or frame >= frames.size():
+	if frame.is_empty():
 		return false
 	var own: String = edges[edge].get_slice(":", 0)
-	return not frames[frame].is_empty() and frames[frame] in [str(_shells.frame_of.get(room_a[edge], "")), str(_shells.frame_of.get(room_b[edge], "")), str(_shells.frame_of.get(own, ""))]
+	return frame in [str(shells.frame_of.get(room_a[edge], "")), str(shells.frame_of.get(room_b[edge], "")), str(shells.frame_of.get(own, ""))]
+
+static func shell_drawn(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> bool:
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
+	if pieces == null or side < 0 or side >= Grid.SIDES.size():
+		return false
+	var key: String = pieces.key_of(ways, id, side)
+	return pieces.edge_index.has(key) and pieces.shell_edge(CaveShellFile.of(catalogue), pieces.edge_index[key], str(catalogue.layout.frame_of(id)))
 
 func drawn_side(ways: BakedEdges, id: String, side: int) -> bool:
 	var key: String = key_of(ways, id, side)

@@ -7,10 +7,10 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "acdd4bccd32d 2026-12-03"
+prove_by: "link_frame_size_smoke,link_transports_smoke,offline_link_smoke,protocol_decoder_smoke,protocol_smoke,session_smoke"
 stage: "shots"
 branch: "fix/net-decoder-824-825"
-stage_note: "test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FIX.825 on a main checkout with a Godot slot"
-prove_by: "link_frame_size_smoke,link_transports_smoke,offline_link_smoke,protocol_decoder_smoke,protocol_smoke,session_smoke"
+stage_note: "prove on arch after the perf run: red on the laptop only because native/bin/libmumecore_godot.so is missing (2026-12-07)"
 ---
 
 # FIX.825 — ADR 0223 slice 4: one validating decoder at MumeLink.receive_package; unknown packages counted and dropped, no permanent entries

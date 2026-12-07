@@ -4,6 +4,7 @@ such a load must be on ALLOWED, with the reason it loads no script.
 
     python3 -m unittest tests.test_godot_reach
 """
+# reads: world
 import os
 import re
 import sys

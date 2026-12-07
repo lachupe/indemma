@@ -1,8 +1,8 @@
 """Every bake/ module with a `__main__` block is a script (`python3 bake/X.py`, as release.sh, land.sh and
-height_quick_world.sh call manifest.py, stale.py and recipe.py): run so, it has only bake/ on its path and must put
+height_quick_world.sh call manifest.py and recipe.py): run so, it has only bake/ on its path and must put
 the project there itself before its first `from bake import ...`. A guard that does so only inside `if __name__ == "__main__"`
 or main() comes after the module's own imports (manifest.py `commits` failed so after 68b5f2150, and release.sh's
-"commit by name" line, land.sh's stale-bake warning and height_quick_world's stamp read nothing). A module that says it
+"commit by name" line, height_quick_world's stamp read nothing). A module that says it
 runs as `python3 -m bake.X` (side_record) is run so, from the project, instead."""
 import glob
 import os

@@ -35,13 +35,6 @@ class ProducerFailed(Exception):
         self.code = code
 
 
-def code(project=PROJECT):
-    from bake import manifest
-    parts = manifest.godot_sums((PRODUCER,), project=project)
-    parts["python"] = manifest.code_key("bake.transform_layout_rooms", stop=manifest.CODE_STOP["rooms"])
-    return manifest.key(parts)
-
-
 def _scratch(name):
     from bake import paths
     folder = os.path.join(paths.scratch(), "layout_rooms")

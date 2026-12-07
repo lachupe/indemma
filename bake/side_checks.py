@@ -148,7 +148,7 @@ def check_footing(ground, X, Y, Z, R, H, BHI, HERO, LIFT, YAW=None, ALONG=None):
 
 def ANY_GROUND(x, y):
     """corridor_hits()'s ground under every piece at any height: every piece counts whatever its base (the drawn file's view: it keeps no ground;
-    side_pieces.verify() names the keys whose pieces stand over the way's head room in the header, tools/place_walls_census.py reads them)."""
+    side_pieces.verify() names the keys whose pieces stand over the way's head room in the header, bake/tools/place_walls_census.py reads them)."""
     return np.full(len(x), np.inf)
 
 

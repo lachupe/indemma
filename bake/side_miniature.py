@@ -4,7 +4,7 @@ A miniature is a found space the bake draws small, no cave: an IN-PLACE one (dis
 on the land at found's `realised` rects, drawn smaller than their cells) or a FRAME one (a table frame of kind `miniature` or `portal`: its
 rooms stand in the frame; on the land it is the model or icon on its found footprint). Its footprint is found's `footprint` (the cells it
 takes on the land, storey 0), the one footprint the client's ground (LayoutLand.ground_cells(), FIX.662), the bake's land cells
-(spaces.land_cells()) and the walls census (tools/place_walls_census.py --miniatures) read.
+(spaces.land_cells()) and the walls census (bake/tools/place_walls_census.py --miniatures) read.
 
 The rules, one function each, read by the side pass (bake/side_compose.py compose(), bake/side_pieces.run()) and the census alike:
   own_side()   an edge with a face that is a room of an in-place miniature is the miniature's own side: laid at the room's scale on its own

@@ -7,7 +7,7 @@
            that ramps it down is another water body's (rooms of water no exit joins, water.json `bodies`), the room is drawn in water
            it has no way to (7658 A Washed-out Trail in the river far below it, before FIX.267 made such a step a fall).
 
-world_bake.py --verify reports both lists and fails on a plate over a drop of PLATE_FAIL and on a room of water drawn SHEET_FAIL under its
+bake/tools/verify.py reports both lists and fails on a plate over a drop of PLATE_FAIL and on a room of water drawn SHEET_FAIL under its
 level by another body's water. The bake's rules (fine.natural_places(), water_bake.real_fall()) keep both at none.
 
     python3 bake/held_over_drops.py [WORLD] [--json]     the lists for a baked world (default data/world)

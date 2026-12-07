@@ -13,10 +13,8 @@ a fix loop reruns only the stages after the one it changes, and a land fault is 
 `world_bake.py --from-stage=NAME [--snapshot-run=DIR]` loads the snapshot of the stage before NAME (from DIR, else the newest run that
 has it) and runs NAME and the stages after it; with --snapshots the new run links the snapshots it starts from. The new command line
 should be the old one: the restored context holds what the old flags made; summary differences are logged, not refused.
-bake/stage_bisect.py runs the land checks on each snapshot. Runs beyond BAKE_SNAPSHOT_KEEP (machine.conf, default 3) are
-pruned, oldest first, never one a kept run links to (through any number of runs in between) nor one the keep folder's state.json or
-state.json.running names (FIX.680; bake/snapshot_retention.py, outside the code keys). This module is in them: Pixels feeds the
-terrain reading and the restart loads its contexts.
+A release keeps its runs in its own scratch folder (MUME_BAKE_RUNS) and removes them with it. This module is in the code keys: Pixels
+feeds the terrain reading and the restart loads its contexts.
 
 Nothing here changes what the bake makes: snapshots only read the context (a bake with them is byte-identical to one without,
 docs/current/bake-pipeline.md "Stage snapshots").
@@ -29,17 +27,12 @@ import os
 import pickle
 import shutil
 import subprocess
-import sys
 import time
-import types
 
 import numpy as np
 
 from bake import paths as store_paths
 from bake.common import env
-# the runs' folder and their retention (NO_BYTES: an edit of retention starts no stage); kept here by name for the callers
-from bake.snapshot_retention import (STATE_FILES, keep_count, named_runs, needed_runs, parents, prune,  # noqa: F401
-                                     resumable, runs, runs_root)
 
 # the stages world_bake.py runs, in order (STAGES); --from-stage takes any but the first
 ORDER = ("read", "fit", "solve", "land", "fine_field", "write", "planes")
@@ -47,38 +40,32 @@ SKIP_FIELDS = ("args", "fine")      # the new run's own flags; the fine grid goe
 ACTIVE = None                       # the run of this process (probe() writes into it)
 
 
+def runs_root():
+    return env("MUME_BAKE_RUNS") or os.path.join(store_paths.storage(), "bake-runs")
+
+
+def runs(root=None):
+    root = root or runs_root()
+    if not os.path.isdir(root):
+        return []
+    found = [os.path.join(root, name) for name in os.listdir(root) if os.path.exists(os.path.join(root, name, "run.json"))]
+    return sorted(found, key=lambda path: (os.path.getmtime(os.path.join(path, "run.json")), path))
+
+
+def resumable(run_path, stage):
+    try:
+        with open(os.path.join(run_path, "run.json")) as handle:
+            record = json.load(handle)
+    except (OSError, ValueError, TypeError):
+        return False
+    for entry in record.get("snapshots", []):
+        if entry.get("name") == stage:
+            return os.path.exists(os.path.join(run_path, entry["folder"], "ctx.pkl"))
+    return False
+
+
 def stage_name(function):
     return function.__name__[:-len("_stage")] if function.__name__.endswith("_stage") else function.__name__
-
-
-# --- the context's pickle: the solve's closures (laid(), blended()) kept by their code's place and their cells' values
-
-def _local_code(module, qualname):
-    """The code object of the local function `qualname` (outer.<locals>.inner...) of `module`."""
-    parts = qualname.split(".<locals>.")
-    code = getattr(sys.modules[module], parts[0]).__code__
-    for name in parts[1:]:
-        code = next(c for c in code.co_consts if isinstance(c, types.CodeType) and c.co_name == name)
-    return code
-
-
-def _rebuild_local(module, qualname, cells, defaults, kwdefaults):
-    code = _local_code(module, qualname)
-    function = types.FunctionType(code, sys.modules[module].__dict__, code.co_name, defaults,
-                                  tuple(types.CellType(value) for value in cells))
-    function.__kwdefaults__ = kwdefaults
-    function.__qualname__ = qualname
-    return function
-
-
-class _Pickler(pickle.Pickler):
-    def reducer_override(self, obj):
-        if isinstance(obj, types.FunctionType) and "<locals>" in obj.__qualname__:
-            if obj.__name__ == "<lambda>":
-                raise pickle.PicklingError("a lambda in the bake's context (%s) cannot be kept; name it" % obj.__qualname__)
-            return _rebuild_local, (obj.__module__, obj.__qualname__, tuple(c.cell_contents for c in obj.__closure__ or ()),
-                                    obj.__defaults__, obj.__kwdefaults__)
-        return NotImplemented
 
 
 def save_ctx(ctx, path):
@@ -87,7 +74,7 @@ def save_ctx(ctx, path):
     fields["stage_marks"] = [(name, at - base) for name, at in fields["stage_marks"]]
     fields["started"] = time.time() - fields["started"]           # seconds since the bake began
     with open(path + ".part", "wb") as handle:
-        _Pickler(handle, protocol=5).dump(fields)
+        pickle.dump(fields, handle, protocol=5)
     os.replace(path + ".part", path)
 
 

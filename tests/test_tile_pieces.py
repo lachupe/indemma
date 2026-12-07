@@ -14,6 +14,7 @@ sys.path.insert(0, ROOT)
 from bake import store as store_mod  # noqa: E402
 from bake.store import WrongOwner  # noqa: E402
 from bake.tile_pieces import TileRecords, digest_of, window_digest  # noqa: E402
+from tests.step_codes import codes  # noqa: E402
 
 TILES = ["a", "b", "c"]
 RECT = {"a": (0, 9, 0, 9), "b": (10, 19, 0, 9), "c": (20, 29, 0, 9)}       # a tile's rectangle (i0, i1, j0, j1)
@@ -35,7 +36,8 @@ class Records(unittest.TestCase):
         self.tmp.cleanup()
 
     def run_once(self, step="s", code="k", base=None, rooms=None, ctx=None, tile_in=None):
-        rec = TileRecords(step, code, base=base, store=self.store)
+        with codes({step: code}):
+            rec = TileRecords(step, base=base, store=self.store)
         rooms = self.rooms if rooms is None else rooms
         dirty = rec.plan(TILES, rooms=rooms, ctx=ctx or {"box": "1"}, tile_in=tile_in or self.tile_in, meets=meets,
                          room_rect=lambda r: [tuple(x["_rect"]) for x in (rooms.get(r), rec.prev["room"].get(r)) if x])
@@ -76,14 +78,16 @@ class Records(unittest.TestCase):
 
     def test_live_parts_checked_where_solved(self):
         self.run_once()
-        rec = TileRecords("s", "k", store=self.store)
+        with codes({"s": "k"}):
+            rec = TileRecords("s", store=self.store)
         rec.plan(TILES, rooms=self.rooms, ctx={"box": "1"}, tile_in=self.tile_in, meets=meets)
         self.assertTrue(rec.replay_ok("a", {"w.land": digest_of("a")}))
         self.assertFalse(rec.replay_ok("a", {"w.land": "other"}))
 
     def test_one_owner_a_kind(self):
         self.run_once(step="s")
-        rec = TileRecords("t", "k", store=self.store)
+        with codes({"t": "k"}):
+            rec = TileRecords("t", store=self.store)
         with self.assertRaises(WrongOwner):
             rec.d.put("s.tile", "a", b"x")
 

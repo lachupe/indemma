@@ -55,6 +55,7 @@ var _profile_doubt: String = ""
 ## The view mode the user settings asked for, kept aside while the profile screen holds the start back, so that the file
 ## keeps it until a profile decides. Null when nothing is held.
 var loader_view_mode: Variant = null
+var new_character_view: StringName = CameraController.HIGH_VIEW
 ## --no-profile: the run plays no profile, and none is played for the character the game names either.
 var _no_profile: bool = false
 
@@ -328,12 +329,9 @@ func apply_appearance(rebody: bool = true) -> void:
 func view_prefs() -> Dictionary:
 	return {"view_mode": String(ports.body.view_mode()), "camera": camera_controller.saved_view()}
 
-## Takes the profile's view back: the tilts and zooms first, then the mode, or from a profile saved before FEAT.291 its
-## "first_person" (CameraController.mode_in(); the old key, read once and dropped at the next save).
 func restore_view_prefs(prefs: Dictionary) -> void:
 	camera_controller.restore_view(prefs.get("camera"))
-	var wants: StringName = CameraController.mode_in(prefs)
-	# The profile decides the view from now on, and the user settings follow it again.
+	var wants: StringName = CameraController.mode_in(prefs, new_character_view)
 	loader_view_mode = null
 	if ports.map.catalogue() != null and not ports.map.loading() and not ports.body_view.current.is_empty():
 		camera_controller.set_view_mode(wants)

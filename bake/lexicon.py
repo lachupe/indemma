@@ -7,7 +7,7 @@ landform words; tests/test_one_land_owner.py forbids new ones.
     lexicon.hill_name()                # the regex of the hill forms (HILL_FORMS): "is this room named for a hill?"
     lexicon.name_facts("Top of a Hill")    # {"forms": ["hill"], "words": {"hill": "hill"}} or None (land_compile's name_facts)
     lexicon.family("hilltop")          # "high" / "low" / "cut" / "under" / "built" / None: one land or different land
-    lexicon.separator()                # the natural separators' regex (side_compose, tools/separator_audit.py)
+    lexicon.separator()                # the natural separators' regex (side_compose, bake/tools/separator_audit.py)
     lexicon.CANYON_FORMS               # the forms that make a room a canyon member (FEAT.227)
     lexicon.canyon_word("narrow")      # one regex of a `canyon_words` group (deep, shallow, narrow, wide, overhang)
     lexicon.FALL_DEPTH                 # {"crevice": 9.0, "cliff": 14.0, "drop": 12.0}: a fall's depth class in units (bake/falls.py)

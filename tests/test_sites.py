@@ -6,6 +6,7 @@ Both are held in tests/sites_ratchet.json: a rise fails, a fall says to lower th
 
     python3 -m unittest tests.test_sites
 """
+# reads: world
 import json
 import os
 import sys

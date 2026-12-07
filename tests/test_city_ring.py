@@ -207,7 +207,7 @@ class Corners(unittest.TestCase):
 
 
 class OneOwner(unittest.TestCase):
-    """The contract: the ring's models and its rules live in bake/city_ring.py; the ways FIX.535 deleted stay deleted."""
+    """The contract: the ring's models and its rules live in bake/city_ring.py (bake/tools/ only reads a bake); the ways FIX.535 deleted stay deleted."""
     MODELS = re.compile(r"Town_Wall_Stone_Module|Town_Wall_Corner_Tower|Tharbad_Gate_Tower|Palisade_Run_Village|Palisade_Ring_Corner")
     OLD = re.compile(r"\bring_pieces\(|\bWALL_EDGES\b|\bbuild_wall_tower\(|\bRING_INSET\b")
 
@@ -218,7 +218,8 @@ class OneOwner(unittest.TestCase):
                     yield os.path.join(base, name)
 
     def test_only_the_ring_lays_a_towns_wall_in_the_bake(self):
-        named = [os.path.relpath(p, ROOT) for p in self.files("bake", ".py") if self.MODELS.search(text(p))]
+        named = [os.path.relpath(p, ROOT) for p in self.files("bake", ".py")
+                 if not os.path.relpath(p, ROOT).startswith("bake/tools/") and self.MODELS.search(text(p))]
         self.assertEqual(named, ["bake/city_ring.py"])
 
     def test_the_old_ways_stay_deleted(self):

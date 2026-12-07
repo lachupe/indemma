@@ -1,5 +1,5 @@
 """A door's floor is the floor the game stands its room at (bake/doors.py game_floors(), GroundHeight.baked_floor()): a dock's or a pier's
-deck where water.json `decks` gives one, else heights.json's. The doors' hold (tools/planes_join.py) and the release's check (bake/verify.py)
+deck where water.json `decks` gives one, else heights.json's. The doors' hold (tools/planes_join.py) and the release's check (bake/tools/verify.py)
 both read it: 8557 E's hut was laid at its deck (47.91, building_fronts.deck_plate()) and read 1.07 under heights.json's 48.97. Rules over
 synthetic records.
 

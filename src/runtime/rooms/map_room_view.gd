@@ -361,6 +361,9 @@ func build_lamp() -> void:
 	lamp.visible = false
 	RoomLamps.mark(lamp, settings)
 	lamp.add_to_group(RenderLayers.LAMP_GROUP)
+	var named: String = TypedRead.text(lamp_source as Dictionary, "kind") if lamp_source is Dictionary else ""
+	if SoundMarks.LAMPS.has(named):
+		SoundMarks.mark(lamp, SoundMarks.LAMPS[named], id)
 	MapLighting.lamp_built()
 	lamp.omni_range = float(settings["range"])
 	lamp.omni_attenuation = float(settings["attenuation"])

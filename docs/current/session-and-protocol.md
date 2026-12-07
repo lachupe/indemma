@@ -81,7 +81,7 @@ One link, two ways to MMapper's packages (ADR 0170; `LinkTransport`). The parse,
 - **The embedded link's life**: Log in makes the core (once a process), subscribes (link "connected") and connects to
   MUME; MMapper.Session.State's `upstream` tells MUME's connection as on the WebSocket. MUME closing or failing is told
   to the core (`disconnected()` / `connection_failed()`), its last packages are delivered, and the link goes
-  "disconnected" with the reason; the start window comes back and Log in (or Game > MMapper link) opens it again on the
+  "disconnected" with the reason; the start window comes back and Log in (or Game > Play online) opens it again on the
   same core, which connects afresh. The core's close request (`take_close_request()`) ends the stream the same way.
 - **What the client keeps now that MMapper keeps nothing** (MMapper's CORE-BACKEND.md, "What Indemma has to take over"):
   the user's Log rules, in `user://log-rules.json` (`ImportantLog.RULES_FILE`: the user layer without ids and the

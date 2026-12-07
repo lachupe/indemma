@@ -44,3 +44,8 @@ Implemented: target_bar.gd: own HP (OwnHealth, CharVitals) before the target; "â
 Validation: tests/fight_prompt_smoke.gd (Gandalf tanking, you tanking, out of a fight, 1280 fit: 628 px fits unfolded); badges_smoke "â†’ you" colour
 Next action: land with feat/ux-package; picture check of the line in a fight
 Blockers / unverified: none
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture at all: the fight line (your HP, target and condition bar, tank and condition bar) is not shown
+Missing view: not a room picture: HUD capture of the fight line during a fight with another avatar tanking: own HP bar '66/66', target with six-step bar and word, tank with bar and word, in danger colours

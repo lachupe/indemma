@@ -101,3 +101,16 @@ Blockers / unverified: none
   a951bd16...). Signing: the app ad-hoc only; testers must allow it in System Settings > Privacy & Security ("Open
   Anyway"; macOS 15 dropped right-click Open). Notarization needs an Apple Developer Program membership, which is paid
   (99 USD a year): the user's call, nothing here needs it.
+
+### Slice 2026-12-06 (branch ci/macos-release)
+Built: the macOS release (ADR 0278): universal dylibs on the CI Mac, the launcher app (ad-hoc signed) stored by key,
+build.sh --platform=macos (the same packs as Linux; engine-macos.universal unbundled), the install root
+~/Library/Application Support/indemma-game, the app handing over to the installed launcher, NativeLoader allowing macOS.
+Proven: run 47669328362 (GitHub macos-15): release_check.sh installs, starts again without fetching, updates fetching only
+the changed pack, and the installed game reads its map (30035 rooms) on arm64 (23 s) and x86_64 under Rosetta 2 (63 s);
+the test app likewise. The runner's store is the CC0 part only, so the start after the map stops on edits naming paid
+packs' models (house_census, meshy-houses); appcheck reports that and passes on the map stage.
+Not proven (needs a real Mac): drawing on Metal, windows, keys, "Open Anyway", first-start shader time; the full
+content: next, a check that installs the real published release (full packs) with the launcher on the CI Mac, once a
+release carries engine-macos.universal (the user, 2026-12-06: the Mac should download the full packs from the real
+manifest). ProcessMemory reads /proc only: "Start-up memory: ?" on macOS and Windows.

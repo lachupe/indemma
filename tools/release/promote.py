@@ -2,13 +2,16 @@
 """Moves the `release` branch to a checked main commit and tags it (ADR 0217; the user, 2026-12-02: split main and
 release "Otherwise we will continuously rebuild main daily 200 times").
 
-    python3 tools/release/promote.py SHA vMAJOR.MINOR.PATCH [--allow-reds=TEST,...] [--apply]
+    python3 tools/release/promote.py SHA vMAJOR.MINOR.PATCH [--allow-reds=TEST,...] [--untested] [--apply]
 
 main is where every landing goes and builds nothing. `release` moves only here, fast-forward only, to a main commit whose
 map-tier result is recorded (tools/gate_results.py, storage/gate-results/main/); a commit with reds needs them named
 in --allow-reds, and they are written into the tag's message. The tag `v*` is what the release workflow
 (.github/workflows/release.yml) builds and publishes from. Without --apply nothing is pushed: it prints what it would
 do. Only the integrator (machine.conf ROLE=integrator) may --apply. Branch and tag go up in one atomic push.
+
+--untested is the quick-fix release (the user, 2026-12-06: "Build tools for quick fixes release. Do a release without
+the test."): no map-tier result is asked for, and the tag's message says the map tier was not run at this commit.
 """
 import argparse
 import os
@@ -40,7 +43,10 @@ def role():
     return "worker"
 
 
-def problems(sha, version, reds, allowed, release_head, is_ancestor, ff, tag_exists, nested=()):
+UNTESTED = "Quick-fix release: the map tier was not run at this commit."
+
+
+def problems(sha, version, reds, allowed, release_head, is_ancestor, ff, tag_exists, nested=(), untested=False):
     """What forbids the promotion (empty: it may go). `nested`: origin's branches under release/, which keep git from
     making the branch release itself (a ref cannot be both a file and a folder)."""
     found = []
@@ -55,9 +61,9 @@ def problems(sha, version, reds, allowed, release_head, is_ancestor, ff, tag_exi
         found.append(f"{sha[:9]} is not on origin/main")
     if release_head and not ff:
         found.append(f"origin/{BRANCH} ({release_head[:9]}) is not an ancestor of {sha[:9]}: release only moves forward")
-    if reds is None:
+    if reds is None and not untested:
         found.append(f"no map-tier result is recorded for {sha[:9]} (tools/gate_results.py; run the map tier on it)")
-    else:
+    elif reds is not None:
         unnamed = sorted(set(reds) - set(allowed))
         if unnamed:
             found.append(f"{len(unnamed)} red tests not named in --allow-reds: {', '.join(unnamed)}")
@@ -78,6 +84,7 @@ def main(argv=None):
     parser.add_argument("sha")
     parser.add_argument("version")
     parser.add_argument("--allow-reds", default="")
+    parser.add_argument("--untested", action="store_true")
     parser.add_argument("--apply", action="store_true")
     args = parser.parse_args(argv)
     git("fetch", "-q", "origin")
@@ -86,17 +93,20 @@ def main(argv=None):
     is_ancestor = subprocess.run(["git", "merge-base", "--is-ancestor", sha, "origin/main"]).returncode == 0
     ff = not release_head or subprocess.run(["git", "merge-base", "--is-ancestor", release_head, sha]).returncode == 0
     tag_exists = bool(git("ls-remote", "--tags", "origin", f"refs/tags/{args.version}", check=False))
-    reds = recorded_reds(sha)
+    reds = None if args.untested else recorded_reds(sha)
     allowed = [name.strip() for name in args.allow_reds.split(",") if name.strip()]
     nested = [line.split("refs/heads/", 1)[1] for line in
               git("ls-remote", "--heads", "origin", f"refs/heads/{BRANCH}/*", check=False).splitlines() if line]
-    found = problems(sha, args.version, reds, allowed, release_head, is_ancestor, ff, tag_exists, nested)
+    found = problems(sha, args.version, reds, allowed, release_head, is_ancestor, ff, tag_exists, nested,
+                     args.untested)
     if found:
         for line in found:
             print(f"promote.py: refused: {line}", file=sys.stderr)
         return 1
     message = f"Indemma {args.version} from main {sha[:9]}"
-    if reds:
+    if args.untested:
+        message += "\n\n" + UNTESTED
+    elif reds:
         message += "\n\nKnown reds of the map tier at this commit: " + ", ".join(sorted(reds))
     print(f"promote.py: {BRANCH} {release_head[:9] or '(new)'} -> {sha[:9]}, tag {args.version}")
     if not args.apply:
@@ -109,7 +119,7 @@ def main(argv=None):
     try:
         git("push", "--atomic", "origin", f"{sha}:refs/heads/{BRANCH}", f"refs/tags/{args.version}")
     except SystemExit:
-        git("tag", "-d", args.version, check=False)  # nothing went up (atomic): the next try makes the tag again
+        git("tag", "-d", args.version, check=False)
         raise
     print(f"promote.py: pushed {BRANCH} and {args.version}")
     return 0

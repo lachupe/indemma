@@ -155,7 +155,7 @@ class Room:
     overlays: dict = field(default_factory=dict)   # {overlay: 0..1} its words lay over its rock (tone.overlays_of_text(), FEAT.453)
     tint: tuple = (1.0, 1.0, 1.0)  # its surface's colour over the frame's rock, in linear light (tone.tint_of(); set by step.py)
     art_sides: tuple = ()        # the sides its wall art is on (data/props/murals.json): the shell prepares a flat face there (field.py)
-    sides: str = ""              # its frame row's side letters (SIDES order): KIT_LETTER where the kit stage walls that side (kit_walls())
+    sky: str = ""
     scale: float = 1.0           # its frame row's scale (MapLayout.scale_of()): what its contents, its ways' shapes, are drawn at
 
     @property
@@ -195,6 +195,11 @@ class Room:
     @property
     def shell(self):
         return self.owner != "built"
+
+    @property
+    def covered(self):
+        from bake import sky
+        return sky.covered(self.sky or sky.terrain_sky(self.terrain))
 
 
 @dataclass
@@ -238,7 +243,20 @@ class Place:
         return [r for r in self.rooms.values() if r.storey == storey and r.shell]
 
     def built_on(self, storey):
-        return [r for r in self.rooms.values() if r.storey == storey and not r.shell and r not in self.voids]
+        return [r for r in self.rooms.values() if r.storey == storey and not r.shell and r not in self.voids and r.covered]
+
+    def open_on(self, storey):
+        return [r for r in self.rooms.values() if r.storey == storey and not r.shell and r not in self.voids and not r.covered]
+
+
+ROOM_END, OPEN_END, OUT_END = "room", "open", "out"
+
+
+def end_of(place, k, other):
+    r, o = place.rooms[k], place.rooms.get(str(other))
+    if o is None or o.shell or o.storey != r.storey or o in place.voids or shared_side(r, o) is None:
+        return OUT_END
+    return ROOM_END if o.covered else OPEN_END
 
 
 def shared_side(a: Room, b: Room):
@@ -383,7 +401,7 @@ def frame_rooms(table, rows, names, pilot, forms=None, chambers=None, mine=None)
         name = names[k]["name"] if k in names else ""
         owner = finish.get(k) or forms(k)
         rooms[k] = Room(k, name, r[9], r[0], r[1], r[2], r[3], r[4], r[5], kit, owner, chambers(k), shapes.get(k, "rect"),
-                        sides=str(r[7]) if len(r) > 7 else "", scale=float(r[6]) if len(r) > 6 else 1.0)
+                        sky=str(r[8]) if len(r) > 8 else "", scale=float(r[6]) if len(r) > 6 else 1.0)
     for room in rooms.values():      # two rooms laid on one spot: a built one holds it, and the cave room is drawn with it
         if room.shell and any(o.owner == "built" and o.storey == room.storey and o.west < room.centre[0] / CELL < o.west + o.width
                               and o.south < room.centre[1] / CELL < o.south + o.height for o in rooms.values()):
@@ -417,16 +435,6 @@ KIT_LETTER = "k"           # a row's side letter for a side the kit stage walls 
 ACROSS = 0.05              # cells past a side a room across is looked for
 SURROUND_FACE = 0.25       # cells a face of the runtime surround's mesh spans (InstanceSurround.TILE 16 units, 4 faces a tile)
 CLOSE_STEP = SURROUND_FACE   # cells between the points along a side where closing_sides() decides
-
-
-def kit_walls(room, side) -> bool:
-    """Whether built room `room`'s kit stands a whole wall along its `side` ("west", ...): its frame row's letter there is KIT_LETTER and its kit
-    is not a ruined one (bake/side_kits.py RUINED_KITS: a ruined kit's wall has gaps the shell closes behind, closing_sides()). Where it does, the
-    kit's own wall (and its door) stands on the line and the shell stands no face of its own there (block B1: no double wall); anywhere else
-    along a side the shell's rock meets, the shell closes it (field.closing_rows()). One test for the bake and the census."""
-    from bake import side_kits
-    i = SIDES.index(side)
-    return len(room.sides) > i and room.sides[i] == KIT_LETTER and room.kit not in frozenset(side_kits.RUINED_KITS.values())
 
 
 def room_across(rooms, room, side, at):
@@ -489,7 +497,7 @@ def closing_sides(rooms, rows, edges, open_over=None) -> list:
     ways = ways_by_side(edges, rows)
     out = []
     for k, room in sorted(rooms.items()):
-        if room.shell or room.kit not in ruined or room.storey not in drawn:
+        if room.shell or room.kit not in ruined or room.storey not in drawn or not room.covered:
             continue
         letters = rows[k][7] if len(rows[k]) > 7 else ""
         shafts = open_over(room.storey) if open_over else []

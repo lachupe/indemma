@@ -58,3 +58,8 @@ Implemented: LauncherWipe, the window's button, confirmation and flags, the smok
 Validation: launcher_wipe_smoke passed (53 checks); quick_gate below.
 Next action: land.
 Blockers / unverified: no exported-launcher click-through; Windows untested.
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture at all: the launcher's 'Reset to a fresh start' button and its confirmation are not shown
+Missing view: not a room picture: the launcher window idle with 'Reset to a fresh start...' beside the title, and the confirmation listing the deleted paths with the 'Also delete the downloaded game' box

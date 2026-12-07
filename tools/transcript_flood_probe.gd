@@ -6,7 +6,7 @@ extends SceneTree
 # terminal handler, ConsolePanel.write() -- into the Main transcript, at today's size and stretched over the whole
 # window as transcript mode would. Off screen only, through the slots:
 #
-#   tools/godot_slot.sh tools/headless_gpu_run.sh --out=<storage>/flood/run --gpu=auto --display=xvfb \
+#   tools/godot_slot.sh tools/headless_gpu_run.sh --out=<storage>/flood/run --gpu=auto \
 #       --size=1920x1080 --done='^FLOOD done' -- --script res://tools/transcript_flood_probe.gd -- \
 #       --map=$(tools/store_paths.py map) [--rate=200] [--seconds=60] [--sizes=today,full] [--scrollback=1000] [--json=PATH]
 #

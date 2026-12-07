@@ -1,4 +1,4 @@
-# tier: map
+# tier: nightly
 extends "res://tests/test_support.gd"
 
 # The proof of R.4's landing 4 (docs/current/map-knowledge.md, "The found layer"): a load that reads the spaces from the shipped
@@ -58,10 +58,14 @@ func run() -> void:
 	if map_path.is_empty():
 		return
 	var shipped: LayoutPipeline.LayoutResult = compare(map_path, "the shipped layers", MapSource.layers(), "stored")
+	mem("compared shipped")
 	compare(map_path, "a hand's moved room over them", MapSource.layers(HAND), "live", true)
+	mem("compared hand")
 	if shipped != null:
 		guard(shipped)
+	mem("guard")
 	placements(map_path)
+	mem("placements")
 	print("Found equivalence smoke: %s (%d checks)" % ["FAILED" if failed else "ok", checks_run])
 	end_test(1 if failed else 0)
 

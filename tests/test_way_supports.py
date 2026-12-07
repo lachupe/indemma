@@ -12,6 +12,7 @@ missing or predates step 4 (no end names a support: it needs the bake).
 
     python3 -m unittest tests.test_way_supports
 """
+# reads: world
 import math
 import os
 import sys
@@ -166,9 +167,6 @@ class ClimbedWaysLean(unittest.TestCase):
         self.assertEqual(bad, [], "%d bridge ladders:\n%s" % (len(bad), "\n".join(bad[:40])))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class WaysStandInTheirRoom(unittest.TestCase):
     """FIX.942: a way up or down stands inside its own room: its record's spot (`at`, in the room's frame: half a cell, 8 units, each way
@@ -187,6 +185,8 @@ class WaysStandInTheirRoom(unittest.TestCase):
             at = end.get("at") or (0.0, 0.0)
             if max(abs(float(at[0])), abs(float(at[1]))) > 8.0 + 0.01:
                 out.append("%s %s %s (%s)" % (k, d, [round(float(v), 2) for v in at[:2]], end.get("placed_by", "")))
-        if any(line.startswith("98609 up ") for line in out):
-            self.skipTest("the world was baked before FIX.942: %d ways past their room's line (NEEDS BAKE)" % len(out))
         self.assertEqual(out, [], "ways standing past their room's line")
+
+
+if __name__ == "__main__":
+    unittest.main()

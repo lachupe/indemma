@@ -5,7 +5,7 @@ chunks, over the budget).
 
     python3 -m unittest tests.test_release_delta        (or tests/run_all.sh python_unittests)
 """
-# guards: tools/release/compress.py, tools/release/delta.py, tools/release/packer.py, tools/release/merge.py
+# guards: tools/release/compress.py, tools/release/delta.py, tools/release/packer.py
 import hashlib
 import json
 import os
@@ -21,7 +21,6 @@ sys.path.insert(0, os.path.join(ROOT, "tools/release"))
 
 import compress  # noqa: E402
 import delta  # noqa: E402
-import merge  # noqa: E402
 import packer  # noqa: E402
 import sign  # noqa: E402
 
@@ -169,11 +168,10 @@ class DeltaTest(FakeReleases, unittest.TestCase):
                    key=self.key, pem=self.pem, share=0.01, say=said.append)
         self.assertTrue(any("worst case" in line for line in said))
 
-    def test_merge_and_packer_see_chunk_name_clashes(self):
+    def test_the_packer_sees_chunk_name_clashes(self):
         entry = {"name": "a", "file": "a.pck", "sha256": "1", "chunks": [{"file": "x.zst.0", "sha256": "s1"}]}
         other = {"name": "b", "file": "b.pck", "sha256": "2", "chunks": [{"file": "x.zst.0", "sha256": "s2"}]}
         self.assertEqual(packer.flat_clashes([entry, other]), ["x.zst.0"])
-        self.assertIn("chunks", merge.SAME)
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from bake import mouth_land as ml  # noqa: E402
 from bake import mouth_sunk as ms  # noqa: E402
-from bake.verify import mouth_faults  # noqa: E402
+from bake.mouth_faults import mouth_faults  # noqa: E402
 from test_mouth_land import BOX, PLATE, seats_of  # noqa: E402
 from test_snug_body import window  # noqa: E402
 

@@ -36,7 +36,7 @@ static func room_records(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 	var shown: Dictionary = RoomLayout.placed_ways(catalogue, overlay, id, [], cache)
 	var own: Dictionary = {}
 	for direction: String in ["up", "down"]:
-		if not exits.has(direction) and not direction in fronts:
+		if not direction in fronts:
 			continue
 		var anchor: Dictionary = shown.get(direction, {})
 		if anchor.is_empty():

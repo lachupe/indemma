@@ -273,7 +273,11 @@ func timing_check(condition: bool, message: String) -> void:
 		timings_slow += 1
 		print("  WARNING: slow: " + message)
 
+func mem(stage: String) -> void:
+	ProcessMemory.ledger("test." + stage)
+
 func end_test(code: int = 0) -> void:
+	mem("end")
 	if Engine.has_meta(RUNNER_META):
 		(Engine.get_meta(RUNNER_META) as Object).call(&"test_finished", code)
 	else:

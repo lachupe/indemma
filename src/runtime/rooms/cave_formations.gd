@@ -37,6 +37,8 @@ const TIP_SHARE: float = 0.65
 const FOOT_LIFT: float = 0.3
 const VARY: float = 0.1
 ## The kinds GROWN_SIZE holds.
+const RIM_STONES: String = "rim_stones"
+const LOOSE: Array[String] = ["stones", RIM_STONES]
 const GROWN: Array[String] = ["stalagmite_tall", "stalagmite_stout", "stalagmite_cluster", "stalagmite_broken"]
 ## Each kind's cones: [x, z, wide radius, narrow radius, height]. Flat kinds lie along x.
 const SHAPES: Dictionary = {
@@ -48,6 +50,7 @@ const SHAPES: Dictionary = {
 	"flowstone_mound": [[0.0, 0.0, 1.5, 0.5, 0.45], [0.1, 0.1, 0.8, 0.25, 0.7]],
 	"rubble": [[0.5, 0.2, 0.7, 0.2, 0.9], [-0.6, 0.3, 0.6, 0.15, 0.7], [0.0, -0.6, 0.55, 0.15, 0.6]],
 	"stones": [[0.3, 0.2, 0.2, 0.08, 0.2], [-0.3, 0.3, 0.16, 0.06, 0.16], [0.1, -0.4, 0.22, 0.08, 0.22], [-0.5, -0.2, 0.12, 0.05, 0.12]],
+	"rim_stones": [[0.3, 0.2, 0.2, 0.08, 0.2], [-0.3, 0.3, 0.16, 0.06, 0.16], [0.1, -0.4, 0.22, 0.08, 0.22], [-0.5, -0.2, 0.12, 0.05, 0.12]],
 	"stalactite_slender": [[0.0, 0.0, 0.35, 0.03, 1.5]],
 	"stalactite_stout": [[0.0, 0.0, 0.7, 0.08, 1.4]],
 	"stalactite_long": [[0.0, 0.0, 0.4, 0.03, 2.6]],
@@ -79,7 +82,7 @@ static func footprints(room: MapRoomView) -> Array[Vector3]:
 		if field.pieces[at] >= kinds.size():
 			continue   # a kind the header does not name
 		var kind: String = str(kinds[field.pieces[at]])
-		if kind != "stones" and not kind.begins_with("stalactite"):
+		if not kind in LOOSE and not kind.begins_with("stalactite"):
 			out.append(Vector3(field.pieces.decode_s16(at + 2) / CaveRoomField.FLOOR_STEPS, field.pieces.decode_s16(at + 4) / CaveRoomField.FLOOR_STEPS,
 				radius_of(kind) * field.pieces[at + 8] / SCALE_STEPS))
 	return out
@@ -102,7 +105,7 @@ static func make(kind: String) -> Array:
 	var flat: float = 0.24 if kind in ["stalactite_curtain", "flowstone_wall"] else 1.0
 	for part: Array in SHAPES[kind]:
 		var rise: float = -float(part[4]) if down else float(part[4])
-		if kind == "stones":
+		if kind in LOOSE:
 			lump(points, normals, indices, Vector3(part[0], 0.0, part[1]), part[2], part[4])
 			continue
 		cone(points, normals, indices, Vector3(part[0], 0.0, part[1]), part[2], part[3], rise, flat)
@@ -112,9 +115,9 @@ static func make(kind: String) -> Array:
 	uvs.resize(points.size())
 	uvs.fill(in_cell(BLANK, Vector2(0.5, 0.5)))
 	var along: PackedFloat32Array = ramp(points)
-	if kind == "stones":
-		along.fill(0.0)    # all of it the floor's own grain
-	return [points, normals, indices, radius_of(kind), is_hanging(kind), uvs, along, tallest(points)]
+	if kind in LOOSE:
+		along.fill(0.0)
+	return [points, normals, indices, radius_of(kind), is_hanging(kind), uvs, along, tallest(points), kind == RIM_STONES]
 
 ## The installed model of `kind`: its root at y 0 (what hangs, below it), its planned size, its picture in its cell; [] where it is not installed.
 static func from_model(kind: String) -> Array:
