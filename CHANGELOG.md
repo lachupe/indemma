@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-07 — FIX.996 records that the macOS warm-up stops at 79 percent, the land shader suspected.
+
 ## 2026-12-07 — FIX.996 notes memory exhaustion as the likelier cause of the macOS start-up crash.
 
 ## 2026-12-07 — FIX.996 filed: the macOS release crash on a two-adapter Intel MacBook Pro.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-05 — Three town doorways whose city had no wall there (115146, 115198, 13228) now stand in a course of rock, hedge or fence with a gap the door fits.
 
 ## 2026-12-05 — The ways census's ceilings fall to the landed world's counts
-
-## 2026-12-05 — A way at the side of a sloping cave stands on its own room's floor, its arrow no longer under the ground
