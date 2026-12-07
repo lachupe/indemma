@@ -160,7 +160,7 @@ static func doorway_piece(view: MapRoomView, side: int) -> Dictionary:
 	return source
 
 ## The piece for a way through a wall, or "" for the bare gap. Pure:
-## - `family`: what the wall is built of (CaveKit.FAMILIES): dressed stone takes the arch; natural rock the rest;
+## - `family`: what the wall is built of (WallKits.packs()): dressed stone takes the arch; natural rock the rest;
 ## - `mined`: the bake called the higher room a mine's (way `mine`): the timbered opening;
 ## - `rise` a full storey, the way square to the side (not `on_face`): the cleft, from the lower floor;
 ## - else the narrow mouth; the wide one for a way too wide for it; the lintel over a bare gap for one wider still.
