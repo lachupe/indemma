@@ -10,6 +10,7 @@ land compiler step and the face families read them from there. Rules on made-up 
 
     python3 -m unittest tests.test_land_reading_first
 """
+# reads: world
 import glob
 import json
 import os

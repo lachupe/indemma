@@ -2,6 +2,7 @@
 archive pointers are not, and the standing reference documents have no broken link. Its stale-citation check: a
 missing `docs/….md` named in src, tools or tests is reported, archive pointers, archived folders and the exemption
 list are not, the repository has none, and every exemption is still needed."""
+# reads: world
 
 # The audit lists every tracked file with `git ls-files` and filters in code, which the picker cannot read.
 # guards: docs/*.md src/*.gd bake/*.py tools/*.py tests/*.py

@@ -1,14 +1,14 @@
 ---
 id: "FIX.460"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "beac4fdbf781 2026-12-04"
-stage: "shots"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage: "fixing"
+stage_note: "verification 2026-12-07: failed, see the record"
 ---
 
 # FIX.460 — Mounted room objects (a board mounted here, a fireplace) are drawn where the words put them, not as rows in the ground's heap
@@ -67,3 +67,17 @@ Rooms from this record's own evidence, for tools/verify_tickets.py capture.
 
 Capture rooms: 3926 (the Crown of Arnor Inn: the fireplace drawn once, no heap picture)
 Capture set-up: #ground bulletin board, fireplace
+
+## Verification 2026-12-07: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: at 3926 the fireplace is still drawn twice: a heap picture labelled 'fireplace' stands on the floor beside the character (3926-close at about x610 y470, also in 3926-play-south), while the words' hearth burns on the south wall (3926-play-south); the bulletin board is drawn on no wall
+
+Look at: 3926 floor beside the character and the south wall, close and play-south
+
+Pictures:
+- <storage>/ticket-shots/shots1207-v1/FIX.460/3926-play-north.png
+- <storage>/ticket-shots/shots1207-v1/FIX.460/3926-play-south.png
+- <storage>/ticket-shots/shots1207-v1/FIX.460/3926-overview.png
+- <storage>/ticket-shots/shots1207-v1/FIX.460/3926-close.png

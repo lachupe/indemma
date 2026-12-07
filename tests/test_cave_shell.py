@@ -2,6 +2,7 @@
 
     python3 -m unittest tests/test_cave_shell.py
 """
+# reads: world
 import os
 import sys
 import unittest
@@ -451,7 +452,7 @@ class Rules(unittest.TestCase):
     def test_no_wall_stands_across_a_way_leaving_the_shell(self):
         # MAPEDIT.1218 (the Hewn Halls 109770): the shell's wall stood along a built room's side across the way into it, its foot leaning
         # into the cave; a way out's flat end leaned over the way's last stretch. Any finish, anywhere on the noise.
-        from tools import cave_shell_census as C
+        from bake.tools import cave_shell_census as C
         for owner in ("natural", "rough", "finished"):
             for x, y in ((10, 10), (23, 7), (41, 30)):
                 cave, hall = room(1, x, y, owner=owner), room(2, x + 1, y, name="Hewn Halls", owner="built")
@@ -478,7 +479,7 @@ class Rules(unittest.TestCase):
         # MAPEDIT.1218 (the Hewn Halls 109770): the built room draws no side where a way from the shell crosses into it, and the shell's
         # rock beside the way's hollow had no face there: from the room, low or from above, black holes into the void either side of the
         # way, where the cut wall's ends met the side. A hidden way's side is all rock until its patch is shown. Any finish, anywhere.
-        from tools import cave_shell_census as C
+        from bake.tools import cave_shell_census as C
         for owner in ("natural", "rough", "finished"):
             for x, y in ((10, 10), (23, 7), (41, 30)):
                 for word in ("open", "secret"):
@@ -492,7 +493,7 @@ class Rules(unittest.TestCase):
                     self.assertEqual(C.cut_end_gaps(p, 0, view), {}, "%s at %s, %s way: the void shows beside it" % (owner, (x, y), word))
 
     def test_the_shell_closes_a_side_into_a_built_room_up_to_its_ceiling_whatever_its_kit(self):
-        from tools import cave_shell_census as C
+        from bake.tools import cave_shell_census as C
         for owner in ("natural", "rough"):
             for x, y, lift in ((10, 10, 0.0), (23, 7, 2.0)):
                 cave = room(1, x, y, owner=owner)
@@ -519,6 +520,70 @@ class Rules(unittest.TestCase):
                 hall.kit = "dwarven"
                 self.assertGreater(len(mesh.jambs(StoreyField(p, 0))[0][1]), 0, "%s at %s: the face stands whatever the kit" % (owner, (x, y)))
 
+    def test_a_shell_room_keeps_its_floor_to_its_side_into_a_room_it_does_not_draw(self):
+        for sky, lift in (("open", -0.8), ("open", 2.4), ("roofed", -1.5), ("roofed", 1.0)):
+            cave = room(1, 10, 10)
+            other = R.Room("2", "Beyond", "SHALLOW" if sky == "open" else "INDOORS", 9.5, 8.5, 1.0, 1.0, 0, lift, "dwarven", "built", False, sky=sky)
+            p = place([cave, other])
+            p.stubs.append(("1", R.STEP["south"], "open", "2"))
+            (cx, cy), (hx, hy) = cave.centre, cave.half
+            along = np.linspace(cx - hx * 0.9, cx + hx * 0.9, 9)
+            for depth in (0.0, 0.5, 2.0):
+                fl, _ce = mesh.heights(StoreyField(p, 0), along, np.full(along.shape, cy - hy + depth))
+                self.assertTrue(np.allclose(fl, cave.floor), "%s room %.1f off: the shell's floor %.2f in from its side is its own room's, not %s"
+                                % (sky, lift, depth, np.round(fl, 2)))
+
+    def test_two_shell_rooms_still_blend_their_floors_at_their_side(self):
+        low, high = room(1, 10, 10), room(2, 10, 9)
+        high.floor = 1.0
+        p = place([low, high], ways=[("1", "2")])
+        (cx, cy), (hx, hy) = low.centre, low.half
+        fl, _ce = mesh.heights(StoreyField(p, 0), np.array([cx]), np.array([cy - hy]))
+        self.assertTrue(0.2 < float(fl[0]) < 0.8, "two shell rooms meet between their floors: %.2f" % float(fl[0]))
+
+    def test_the_floor_between_two_linked_shell_rooms_is_never_steeper_than_the_walk(self):
+        for gap in (0.3, 2.3, 5.0, 11.5):
+            for x, y in ((10, 9), (11, 10), (10, 11)):
+                low, high = room(1, 10, 10), room(2, x, y)
+                high.floor = gap
+                p = place([low, high], ways=[("1", "2")])
+                f = StoreyField(p, 0)
+                pts = mesh.path_points(p.links[0][3])
+                fl, ce = mesh.heights(f, pts[:, 0], pts[:, 1])
+                run = np.hypot(*np.diff(pts, axis=0).T)
+                steepest = float((np.abs(np.diff(fl)) / run).max())
+                self.assertLessEqual(steepest, mesh.WALK_GRADE + 1e-6, "gap %.1f toward %s: the walk climbs at %.2f" % (gap, (x, y), steepest))
+                old_fl, old_ce = mesh.ramped(f, pts[:, 0], pts[:, 1], *mesh.blended(f, pts[:, 0], pts[:, 1]))
+                self.assertTrue(np.allclose(ce - fl, old_ce - old_fl), "gap %.1f: the roof follows the ramp, the headroom kept" % gap)
+
+    def test_a_door_on_a_ramped_side_stands_on_the_ramp(self):
+        low, high = room(1, 10, 10), room(2, 10, 9)
+        high.floor = 2.3
+        p = place([low, high], ways=[("1", "2")])
+        p.doors = {"1:south": {"leaf": "kit"}}
+        f = StoreyField(p, 0)
+        self.assertNotEqual(mesh.grades(f), [])
+        x0, y0, x1, y1 = mesh.thresholds(f)[0]
+        X, Y = np.meshgrid(np.linspace(x0, x1, 17), np.linspace(y0, y1, 17))
+        ground = mesh.floor_field(f, X, Y, f(X, Y), mesh.SEED)
+        base, _ce = mesh.heights(f, X, Y)
+        self.assertTrue(np.allclose(ground, base + mesh.FLOOR_OVER), "the threshold is the ramp itself, no roll on it")
+        (cx, cy), (hx, hy) = low.centre, low.half
+        along = np.linspace(cx - mesh.DOOR_HALF, cx + mesh.DOOR_HALF, 17)
+        sill = mesh.floor_field(f, along, np.full(along.shape, cy - hy), f(along, np.full(along.shape, cy - hy)), mesh.SEED)
+        self.assertLess(float(sill.max() - sill.min()), 0.02, "the leaf's foot along the side stands level on the ramp")
+
+    def test_two_linked_shell_rooms_within_the_walk_keep_their_blend(self):
+        low, high = room(1, 10, 10), room(2, 10, 9)
+        high.floor = 0.3
+        p = place([low, high], ways=[("1", "2")])
+        f = StoreyField(p, 0)
+        self.assertEqual(mesh.grades(f), [])
+        X, Y = np.meshgrid(np.linspace(4.0, 16.0, 49), np.linspace(-2.0, 16.0, 73))
+        fl, ce = mesh.heights(f, X, Y)
+        old_fl, old_ce = mesh.ramped(f, X, Y, *mesh.blended(f, X, Y))
+        self.assertTrue(np.array_equal(fl, old_fl) and np.array_equal(ce, old_ce))
+
     def test_a_room_under_the_sky_is_no_built_room_and_a_way_into_it_ends_open(self):
         cave = room(1, 10, 10)
         hall = R.Room("2", "Hall", "INDOORS", 10.5, 9.5, 1.0, 1.0, 0, 0.0, "dwarven", "built", False, sky="roofed")
@@ -529,7 +594,7 @@ class Rules(unittest.TestCase):
         self.assertEqual([R.end_of(p, "1", o) for o in ("2", "3", "99")], [R.ROOM_END, R.OPEN_END, R.OUT_END])
 
     def test_the_rock_ends_on_its_own_edge_toward_a_room_under_the_sky_with_the_way_a_mouth(self):
-        from tools import cave_shell_census as C
+        from bake.tools import cave_shell_census as C
         from bake.cave_shell import field as fields
         for owner in ("natural", "rough", "finished"):
             for x, y, lift in ((10, 10, 0.0), (23, 7, 0.0), (41, 30, -0.8)):
@@ -619,7 +684,7 @@ class Rules(unittest.TestCase):
         # stood off the tiles' round its cut (seams the void showed through) and its cap ran flat at full height to its far end, past where
         # the tiles' rock rolls down (saw-toothed flaps, a gap onto the ground outside). The patch is the tiles' field with the way cut: its
         # walls meet theirs, and at its far end its rock stands no higher than theirs. Any finish, anywhere, a way out or into a shell room.
-        from tools import cave_shell_census as C
+        from bake.tools import cave_shell_census as C
         for owner in ("natural", "rough", "finished"):
             for x, y in ((10, 10), (23, 7), (41, 30)):
                 for other in ("9", "4"):
@@ -660,9 +725,9 @@ class Rules(unittest.TestCase):
     def test_the_rocks_top_rolls_down_to_its_foot_at_its_edge(self):
         # FIX.655 (110035, the second round): the cap was kept cell by cell, so its outer edge stepped in saw-teeth a unit high against the
         # void, and the walls and their rim stood at full height wherever the rock's top had rolled down (by a way out, at a hidden way's far
-        # end), flying over it as flaps. The top is one surface: the census sees no step in it (tools/cave_shell_census.py rim_step), on the
+        # end), flying over it as flaps. The top is one surface: the census sees no step in it (bake/tools/cave_shell_census.py rim_step), on the
         # tiles nor on a hidden way's patch laid in as the game lays it, whatever the finish, a way out or a hidden way out.
-        from tools import cave_shell_census as C
+        from bake.tools import cave_shell_census as C
         for owner in ("natural", "rough", "finished"):
             for x, y in ((10, 10), (23, 7)):
                 rooms = [room(1, x, y, owner=owner), room(2, x, y + 1, owner=owner), room(3, x - 1, y, owner=owner)]
@@ -730,7 +795,7 @@ class Rules(unittest.TestCase):
     def test_the_shell_closes_behind_a_ruined_kit_and_nowhere_else(self):
         # Block B2 rule 2 (MAPEDIT.1264, 118914 Low Roofed Tunnel): behind a ruined kit's gaps the shell's rock faces the built room, so no sight
         # line out of the room looks into the void; a whole kit, a side with a way or a built room across gets no face.
-        from tools import cave_shell_census as C
+        from bake.tools import cave_shell_census as C
         for owner in ("natural", "rough"):
             for x, y in ((10, 10), (23, 7)):
                 cave = room(1, x, y, owner=owner)

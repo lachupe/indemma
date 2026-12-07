@@ -96,12 +96,20 @@ def mouth_clear():
     return mesh.FOOT_LEAN + ARROW_HALF
 
 
+def in_own(room, x, y):
+    """Units a plan point lies inside `room`'s own rectangle (negative outside it)."""
+    (cx, cy), (hx, hy) = room.centre, room.half
+    return min(hx - abs(x - cx), hy - abs(y - cy))
+
+
 def seat(fields, place):
     """Every way of a shell room whose storey has a field in `fields` ({storey: StoreyField}), up and down, hidden and seat_only too, seated
-    once: clear where its spot stands SEAT_CLEAR deep in the hollow and its mouth (way_records.arrow_spot(), where a foot leaves it and its
-    arrow lies) mouth_clear() deep inside its own room; else moved to the nearest point where it is (nearest_clear()), then leant back to
-    its support (lean_back()). A way up with a linked way down over it is one column, its spot the same in both rooms' frames: the down
-    end's mouth is read in its own room's frame and storey's field, and the down end follows. Nothing is carved for a way: one with no clear seat stays where it came closest."""
+    once (`seated`: this function's own mark, set nowhere else): clear where its spot stands SEAT_CLEAR deep in the hollow and its mouth
+    (way_records.arrow_spot(), where a foot leaves it and its arrow lies) mouth_clear() deep inside its own room; else moved to the nearest
+    point where it is (nearest_clear()), then leant back to its support (lean_back()). A way whose anchor `stays` (way_records.shell_spots()) never moves:
+    its arrow alone is set on open floor (place_arrow()). A way up with a linked way down over it is one column, its spot the same in both
+    rooms' frames: the down end's mouth is read in its own room's frame and storey's field, and the down end follows. Nothing is carved
+    for a way: one with no clear seat stays where it came closest."""
     from bake import way_records
     clear = mouth_clear()
     for (k, direction), anchor in place.way_spots.items():
@@ -113,7 +121,7 @@ def seat(fields, place):
             continue
         anchor["seated"] = True
         frame = room.way_frame
-        if anchor.get("kept"):
+        if anchor.get("stays"):
             place_arrow(f, room, anchor, clear)
             continue
         spot = frame.in_plan(anchor["at"])
@@ -124,10 +132,6 @@ def seat(fields, place):
 
         def depth(x, y, field=f):
             return float(-field(np.array([x]), np.array([y]))[0])
-
-        def in_own(r, x, y):
-            (cx, cy), (hx, hy) = r.centre, r.half
-            return min(hx - abs(x - cx), hy - abs(y - cy))
 
         def clearance(x, y):
             local = frame.from_plan((x, y))
@@ -149,18 +153,19 @@ def seat(fields, place):
 
 
 def place_arrow(f, room, anchor, clear):
-    """A kept way's arrow (keep_spot: its spot is where its far end in a hand's space meets it, never moved) set on the nearest point of
-    its own room clear() deep in the field (nearest_clear()), its spot untouched (way_records.set_arrow())."""
+    """The arrow of a way whose anchor `stays` (way_records.shell_spots(): a front stair, a way into a hand's space, a way down over a way
+    up the shell does not seat; the spot never moves) set on the nearest point inside its own room (in_own()) `clear` deep in the field (nearest_clear()), as seat() asks of
+    every way's mouth, its spot untouched (way_records.set_arrow()). The hollow opened round a kept way (field.kept_seats()) may run past
+    the room's side: an arrow there is not on its room's floor."""
     from bake import way_records
     frame = room.way_frame
     mx, my = way_records.arrow_spot(anchor, frame)
-    (cx, cy), (hx, hy) = room.centre, room.half
 
     def inside(x, y):
-        return abs(x - cx) <= hx and abs(y - cy) <= hy
+        return in_own(room, x, y) >= 0.0
 
     def clearance(x, y):
-        return float(-f(np.array([x]), np.array([y]))[0]) - clear
+        return min(float(-f(np.array([x]), np.array([y]))[0]) - clear, in_own(room, x, y))
     target = nearest_clear((mx, my), clearance, inside)
     if (target[0], target[1]) == (mx, my):
         return
@@ -369,6 +374,6 @@ def lined(f, parts, rects, direction):
 def seated(place):
     """{(room, direction): anchor} of the frame's ways as seated: what the parent writes back into the way records (way_records.set_shell())."""
     from bake import way_records
-    return {key: dict({"at": a["at"], "hidden": bool(a.get("hidden")), "seat_only": bool(a.get("seat_only")), "support": a.get("support")},
-                      **(way_records.arrow_of(a) if a.get("kept") else {}))
+    return {key: dict({"at": a["at"], "hidden": bool(a.get("hidden")), "seat_only": bool(a.get("seat_only")), "support": a.get("support"),
+                       "stays": bool(a.get("stays"))}, **(way_records.arrow_of(a) if a.get("stays") else {}))
             for key, a in place.way_spots.items()}

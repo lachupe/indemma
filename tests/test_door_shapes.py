@@ -1,10 +1,10 @@
-"""FIX.448: tools/door_shapes_check.judge() holds a door's leaf to its frame's shape and to a material; rules over made-up entrances."""
+"""FIX.448: bake/tools/door_shapes_check.py judge() holds a door's leaf to its frame's shape and to a material; rules over made-up entrances."""
 import os
 import sys
 import unittest
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
-import door_shapes_check as ck  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from bake.tools import door_shapes_check as ck  # noqa: E402
 
 
 def faults(frame, leaf, material="timber"):

@@ -1,5 +1,6 @@
 """BAKE.2 / SS-2: the bake's code is its entries' import graph (bake/manifest.py), and the quick tile cache
 (world_bake.py --surface-cache) misses when the code or anything a tile reads changes."""
+# reads: world
 import json
 import os
 import sys
@@ -61,18 +62,18 @@ class CodeKey(unittest.TestCase):
         self.assertIn("bake/surface_recipe.py", names)
         self.assertIn("bake/surface_blades.py", names)
         self.assertIn("bake/mountain.py", names)
-        self.assertNotIn("bake/verify.py", names)
+        self.assertNotIn("bake/tools/verify.py", names)
 
 
 class NoBytes(unittest.TestCase):
-    """C1 (bake speed): bake/manifest.py and bake/verify.py describe and check a bake after the fact and shape no baked byte, so no
-    bake code key and no cache's code graph holds them (manifest.NO_BYTES): an edit of either starts no stage and misses no cache."""
+    """C1 (bake speed): bake/manifest.py describes a bake after the fact and shapes no baked byte, so no bake code key and no cache's
+    code graph holds it (manifest.NO_BYTES): an edit of it starts no stage and misses no cache. The verify is a bake tool
+    (bake/tools/verify.py): no graph reaches it and its edit is no bake trigger."""
 
-    # what a file of the keys' graphs may take from the two modules: records and read-backs of the bake, never a value a byte is made of
-    ALLOWED = {"bake.verify": {"verify_fine", "statement_faults", "STATEMENT_SHORT"},
-               "manifest": {"ARGUMENT_INPUTS", "input_sums", "write", "NO_BYTES", "code_files", "code_key", "source_bytes",
+    # what a file of the keys' graphs may take from the manifest: records of the bake, never a value a byte is made of
+    ALLOWED = {"manifest": {"ARGUMENT_INPUTS", "input_sums", "write", "NO_BYTES", "code_files", "code_key", "source_bytes",
                             "INPUTS", "knobs", "PROJECT", "_file_sha", "_kernels",   # the last five: what bake/story_cache.py's key holds
-                            "CODE_STOP", "CODE"}}
+                            "CODE_STOP", "CODE", "step_code"}}
 
     def graphs(self):
         graphs = {step: manifest.code_files(*entries, stop=manifest.CODE_STOP[step]) for step, entries in manifest.CODE.items()}
@@ -88,13 +89,13 @@ class NoBytes(unittest.TestCase):
 
     def test_the_keys_really_leave_them_out(self):
         from bake import surface_resume
-        self.assertEqual(manifest.NO_BYTES, ("bake.manifest", "bake.verify"))
+        self.assertEqual(manifest.NO_BYTES, ("bake.manifest",))
         names = {os.path.basename(f) for f in surface_resume.surface_code()}
         self.assertNotIn("manifest.py", names)
         for step in manifest.CODE:
             self.assertTrue(set(manifest.NO_BYTES) <= set(manifest.CODE_STOP[step]), step)
-        self.assertIn("bake/manifest.py", manifest.trigger_paths())     # the gate still runs the bake's checks for them
-        self.assertIn("bake/verify.py", manifest.trigger_paths())
+        self.assertIn("bake/manifest.py", manifest.trigger_paths())
+        self.assertNotIn("bake/tools/verify.py", manifest.trigger_paths())
 
     def test_the_code_in_the_keys_takes_only_records_from_them(self):
         import ast
@@ -105,9 +106,8 @@ class NoBytes(unittest.TestCase):
                     if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "manifest":
                         if node.attr != "get":              # room_reading.py's own `manifest` dict, not the module
                             used.add(("manifest", node.attr, os.path.basename(path)))
-                    elif isinstance(node, ast.ImportFrom) and node.module in ("bake.verify", "bake.manifest"):
-                        used.update(("bake.verify" if node.module.endswith("verify") else "manifest", a.name, os.path.basename(path))
-                                    for a in node.names)
+                    elif isinstance(node, ast.ImportFrom) and node.module == "bake.manifest":
+                        used.update(("manifest", a.name, os.path.basename(path)) for a in node.names)
         for module, name, path in sorted(used):
             self.assertIn(name, self.ALLOWED[module], "%s takes %s.%s: if it shapes a baked byte it belongs in the keys" % (path, module, name))
 
@@ -142,14 +142,14 @@ class Declaration(unittest.TestCase):
         triggers = manifest.trigger_paths()
         for path in ("data/overlays/heights_hand.json", "data/overlays/land_hand.json", "data/overlays/found.json", "bake/water_bake.py",
                      "data/overlays/instances_hand.json", "bake/sites.py", "bake/instance_rules.py",
-                     "bake/planes_faces.py", "bake/verify.py", "bake/story_sweeps.c", "bake/mountain_kernels.cpp", "data/sides/barrier_words.json",
+                     "bake/planes_faces.py", "bake/story_sweeps.c", "bake/mountain_kernels.cpp", "data/sides/barrier_words.json",
                      "data/world/readings/bree.jsonl.gz"):
             self.assertTrue(manifest.is_bake(path, triggers), path)
         # BAKE.10 G1: the Godot reach is its own kind, not a bake trigger
         for path in ("src/shared/map/height/ground_ways.gd", "bake/steps/bake_load.gd", "src/shared/map/map_overlay.gd", "project.godot"):
             self.assertFalse(manifest.is_bake(path, triggers), path)
             self.assertEqual(manifest.kind_of_path(path, triggers), "godot", path)
-        for path in ("data/world/exits.json", "data/world/world.json", "data/world/height_fine.bin", "bake/needs.py",
+        for path in ("data/world/exits.json", "data/world/world.json", "data/world/height_fine.bin", "bake/needs.py", "bake/tools/verify.py",
                      "src/runtime/hud/hud.gd", "docs/current/bake-pipeline.md", "tests/map_source.gd"):
             self.assertFalse(manifest.is_bake(path, triggers), path)
         self.assertTrue(manifest.is_bake("data/overlays/readings_light.json", triggers))
@@ -229,12 +229,13 @@ class Declaration(unittest.TestCase):
 
     def test_a_found_rewrite_of_the_header_time_leaves_the_bake_fresh(self):
         """BAKE.16 step 1: found.json holds no land stamp and no placement answer (found_land.json is a bake output), so only the header's
-        time and the words the bake does not read may change under a fresh bake; a change of the `bake` section is stale."""
+        time and the facts the bake does not read (spaces.FOUND_FACTS) may change under a fresh bake; a change of the `bake` section, of
+        `spaces` or of a fact the bake reads is stale (FIX.972)."""
         import json
         from bake.spaces import found_read, found_bake
         found = {"found": {"made": "2026-10-29T01:19:36", "map": {"sha256": "m"}, "rules": "r",
                            "layers": {"layout_inputs": "L", "placements": "P", "bake": "L"}},
-                 "bake": {"layers": "L", "spaces": {"s": 1}}, "spaces": {"a": {"name": 1}}}
+                 "bake": {"layers": "L", "spaces": {"s": 1}}, "spaces": {"a": {"name": 1}}, "facts": {"sky": {"k": "OPEN"}, "unread": 1}}
         with tempfile.TemporaryDirectory() as project:
             for rel in manifest.INPUTS:
                 path = os.path.join(project, rel)
@@ -246,7 +247,7 @@ class Declaration(unittest.TestCase):
             manifest.write(out, {"map": None}, project=project)
             pass2 = json.loads(json.dumps(found))
             pass2["found"]["made"] = "2026-10-29T10:15:00"
-            pass2["spaces"]["a"]["name"] = 2
+            pass2["facts"]["unread"] = 2
             write(path, json.dumps(pass2))
             self.assertEqual(needs.needs_bake(project, out), [])
             self.assertEqual(found_read(found), found_read(pass2))
@@ -254,6 +255,12 @@ class Declaration(unittest.TestCase):
             bake["bake"]["spaces"]["s"] = 2
             write(path, json.dumps(bake))
             self.assertEqual(needs.needs_bake(project, out), [("world", "input data/overlays/found.json")])
+            for part, change in (("spaces", lambda d: d["spaces"]["a"].update(name=2)), ("facts", lambda d: d["facts"]["sky"].update(k="ROOFED"))):
+                read = json.loads(json.dumps(pass2))
+                change(read)
+                write(path, json.dumps(read))
+                self.assertEqual(needs.needs_bake(project, out), [("world", "input data/overlays/found.json")], part)
+            write(path, json.dumps(bake))
             # world.json's `found` (found_bake()'s record) carries no land stamp
             _bake, said = found_bake("map.xml", path)
             self.assertNotIn("land", said["layers"])
@@ -340,7 +347,7 @@ class TileCache(unittest.TestCase):
     @staticmethod
     def cached(out):
         import pickle
-        timing = out["document"]["timing"]
+        timing = out["timing"]
         return timing["tiles"], timing["tiles_cached"], pickle.dumps(out["fine"])
 
     def test_same_code_and_inputs_hit_with_the_same_bytes_and_a_change_misses(self):

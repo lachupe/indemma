@@ -24,6 +24,7 @@ extends "res://tests/test_support.gd"
 const MapSource = preload("res://tests/map_source.gd")
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 
 ## The rooms the windows are built round: Azaghal's Way west of the Chimney at three places, A Sloping Tunnel, the
 ## Great Stairway inside Durin's Gate, Hwain's Way.
@@ -38,6 +39,7 @@ func run() -> void:
 		if argument.begins_with("--map="):
 			map_path = argument.trim_prefix("--map=")
 	check_field()
+	check_shell_level()
 	if map_path.is_empty():
 		print("sloping_runs_smoke: no --map, the field alone")
 		end_test(1 if failed else 0)
@@ -151,9 +153,36 @@ func check_field() -> void:
 	field.sample(Vector2(17.0, -0.2))
 	check(absf(field.s_base - 0.5) < 0.4, "Beside its low end, the low end's (between it and the room next to it): %.2f" % field.s_base)
 
+static func level_land(_x: int, _y: int) -> float:
+	return 10.0
+
+func check_shell_level() -> void:
+	var map := MapCatalogue.new()
+	LayoutOrder.add_room(map, "1", Vector3i(0, 0, 1), "HILLS", {"east": "2"}, {}, "A Slope")
+	LayoutOrder.add_room(map, "2", Vector3i(1, 0, 1), "HILLS", {"west": "1"}, {}, "A Cave")
+	var layout: MapLayout = map.layout
+	LayoutLand.set_land(layout, level_land)
+	layout.apply_spaces({}, null, {})
+	LayoutLand.apply_elevation(layout, {"heights": {"2": 1.0}})
+	var east: int = 1 + Grid.SIDES.find("east")
+	var was_given: bool = WayRules.shell_given
+	var was_rooms: Dictionary = WayRules.shell_rooms
+	WayRules.shell_given = true
+	WayRules.shell_rooms = {}
+	check(is_equal_approx(MapElevation.controls(map, "1")[east], 0.5) and not MapElevation.controls(map, "2").is_empty(),
+		"Two rooms the relief draws meet halfway: %s" % [MapElevation.controls(map, "1")])
+	WayRules.shell_rooms = {"2": true}
+	var beside: PackedFloat32Array = MapElevation.controls(map, "1")
+	check(is_equal_approx(beside[east], 1.0), "Beside a room the cave shell draws, the ground comes up to its floor at their side: %s" % [beside])
+	check(MapElevation.controls(map, "2").is_empty(), "The shell's room keeps its own level: the relief lifts nothing in it")
+	WayRules.shell_rooms = {"1": true, "2": true}
+	check(MapElevation.controls(map, "1").is_empty() and MapElevation.controls(map, "2").is_empty(), "Two shell rooms: the shell alone shapes their floors")
+	WayRules.shell_given = was_given
+	WayRules.shell_rooms = was_rooms
+
 ## Round the rooms of a window that stand on another height than a room joined to them across a side.
 func survey(window: MapWindow, world: MapCatalogue) -> Dictionary:
-	var found: Dictionary = {"pairs": 0, "decks": 0, "floor_steps": 0, "floor_at": [], "open_sides": 0, "ceiling_gaps": 0, "ceiling_at": [],
+	var found: Dictionary = {"pairs": 0, "decks": 0, "floor_steps": 0, "in_rock": 0, "floor_at": [], "open_sides": 0, "ceiling_gaps": 0, "ceiling_at": [],
 		"pieces": 0, "posts_off": 0, "floating": 0, "floating_at": [], "walls": 0, "short": 0, "short_at": []}
 	var half: float = Grid.SIZE / 2.0
 	var sloping: Dictionary = {}
@@ -185,6 +214,9 @@ func survey(window: MapWindow, world: MapCatalogue) -> Dictionary:
 				var inside: Vector3 = normal * (half - 0.06) + tangent * along
 				var edge: Vector3 = view.global_transform * (normal * half + tangent * along)
 				var beyond: Vector3 = other.global_transform.affine_inverse() * (edge + normal * 0.06)
+				if CaveRoomField.in_rock(view, inside, 0.0) or CaveRoomField.in_rock(other, beyond, 0.0):
+					found["in_rock"] += 1
+					continue
 				var mine: float = view.global_position.y + GroundHeight.in_room(view, inside)
 				var theirs: float = other.global_position.y + GroundHeight.in_room(other, beyond)
 				if absf(mine - theirs) > 0.25:
@@ -289,7 +321,7 @@ func survey(window: MapWindow, world: MapCatalogue) -> Dictionary:
 ## The rock round the rooms of a window as InstanceSurround makes it for their storey: how steep its ground stands
 ## between two neighbouring points near the rooms, and whether at a room's edge it stands at that edge's floor.
 func survey_surround(window: MapWindow, world: MapCatalogue, visuals: MapOverlay) -> Dictionary:
-	var found: Dictionary = {"points": 0, "steepest": 0.0, "steepest_at": "", "edges": 0, "over_edges": 0, "over_at": [], "void_edges": 0}
+	var found: Dictionary = {"points": 0, "steepest": 0.0, "steepest_at": "", "edges": 0, "over_edges": 0, "over_at": [], "void_edges": 0, "shell_edges": 0}
 	var centre: String = window.current
 	var space: StringName = world.layout.frame_of(centre)
 	var state: Dictionary = InstanceSurround.gather_begin(world, visuals, window, space, world.layout.storey_of(centre), "test")
@@ -354,9 +386,12 @@ func survey_surround(window: MapWindow, world: MapCatalogue, visuals: MapOverlay
 					found["void_edges"] += 1
 					continue
 				field.sample(Vector2(edge.x, edge.z))
-				var floor_there: float = view.global_position.y + GroundHeight.in_room(view, normal * (half - 0.1) + tangent * along)
+				var inside: Vector3 = normal * (half - 0.1) + tangent * along
+				if field.s_shell or CaveRoomField.in_rock(view, inside, 0.0):
+					found["shell_edges"] += 1
+					continue
+				var floor_there: float = view.global_position.y + GroundHeight.in_room(view, inside)
 				found["edges"] += 1
-				# The rock's foot stands InstanceSurround.FOOT under the floor at the edge; over it, it would cover the floor.
 				if absf(field.s_base - floor_there) > 0.45:
 					found["over_edges"] += 1
 					if (found["over_at"] as Array).size() < 4:

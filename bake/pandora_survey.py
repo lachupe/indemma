@@ -1,5 +1,5 @@
 """The Pandora survey's readers: MMapper's rooms and the Pandora map as dicts, and the pairing by unique name and description
-(ARCH.11: moved from tools/pandora_survey.py, which is the command and imports them back)."""
+(ARCH.11: moved from bake/tools/pandora_survey.py, which is the command and imports them back)."""
 import collections
 import re
 

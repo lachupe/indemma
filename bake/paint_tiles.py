@@ -63,9 +63,9 @@ class Reader:
 class PaintPieces:
     """plan(C, jobs) -> the jobs to paint (the others' blocks in self.replayed); solved(win, paint, ways) for each painted one; finish()."""
 
-    def __init__(self, step, code, say=print, store=None):
+    def __init__(self, step, say=print, store=None):
         self.step, self.say = step, say
-        self.rec = tile_pieces.TileRecords(step, code, store=store)
+        self.rec = tile_pieces.TileRecords(step, store=store)
         self.replayed, self.outcomes = [], {}
 
     def plan(self, C, jobs):

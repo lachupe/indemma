@@ -1,15 +1,13 @@
 ---
 id: "FIX.866"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "46c9cb4081bc 2026-12-04"
-stage: "shots"
-stage_note: "test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FIX.866 on a main checkout with a Godot slot"
-prove_by: "combat_smoke"
+proven: "8876c97b1b79 2026-12-07 combat_smoke"
 ---
 
 # FIX.866 — After ZBLAM (thrown by the mount) the figure stays down about 15 s while the player can already walk

@@ -6,6 +6,12 @@
     tools/gate_results.py compare RESULTS.txt [--sha=REV]                   reds new on the branch / shared with main
     tools/gate_results.py record --kind=K --status=N --line=TEXT [--results RESULTS.txt] [--main=SHA] [--dirty]
     tools/gate_results.py show [--head=REV]                                 the record for a commit (exit 3: none)
+    tools/gate_results.py accept [--head=REV] [--since=EPOCH] [--record=PATH] whether a landing takes the gate (exit 0 yes, 1 no)
+
+ACCEPT (ADR 0285, the user 2026-12-07: "Land or merge asap, ignore red, fix them later"): a gate passes a landing when its record
+passed, or when it failed on test reds alone and main's stored result has every one of them (main known, no new red, no other check
+failed, the tree clean, recorded at or after --since). Each accepted red is said on its own line, "ACCEPTED shared red: <test> (main
+<sha>)"; any other failure stops the landing as before, with the reason.
 
 Main's map-tier result (F) is stored in storage/gate-results/main/ beside the main checkout (MUME_GATE_STORAGE names
 another folder) by its commit (<sha>.json) and by what a map-tier run reads (key-<key>.json, tree_key(): the commit's tree
@@ -130,6 +136,35 @@ def compare(sha: str, text: str) -> tuple[bool, list[str], list[str], str]:
     return True, [n for n in reds if n not in main_reds], [n for n in reds if n in main_reds], how
 
 
+def accepted(record: dict, since: int = 0) -> tuple[bool, list[str]]:
+    """(whether a landing takes the gate of `record`, the lines to say: the accepted reds, or why it does not)."""
+    if int(record.get("recorded") or 0) < since:
+        return False, [f"the gate record of {str(record.get('head', ''))[:9]} is older than this gate: the gate stopped before writing one"]
+    if record.get("status") == 0:
+        return True, []
+    reds, shared = list(record.get("reds") or []), set(record.get("shared_reds") or [])
+    main = str(record.get("main") or "")[:9]
+    why = []
+    if record.get("status") != 1:
+        why.append(f"status {record.get('status')}")
+    if record.get("dirty"):
+        why.append("the tree was dirty")
+    if record.get("checks_failed", True):
+        why.append("a check other than the tests failed")
+    if not record.get("main_known"):
+        why.append("no stored result of main to compare with")
+    if record.get("new_reds"):
+        why.append("new red(s): " + ", ".join(record["new_reds"]))
+    if not reds:
+        why.append("no test red to account for the failure")
+    unshared = [n for n in reds if n not in shared]
+    if unshared:
+        why.append("red(s) main does not share: " + ", ".join(unshared))
+    if why:
+        return False, ["the gate failed: " + "; ".join(why)]
+    return True, [f"ACCEPTED shared red: {n} (main {main})" for n in reds]
+
+
 def channel() -> Path:
     """The laptop channel's coordinator side (<storage>/laptop-channel/FROM-LAPTOP.md), beside the gate results."""
     return storage().parent / "laptop-channel" / "FROM-LAPTOP.md"
@@ -183,7 +218,7 @@ def main_red_alarm(sha: str, reds: list[str], complete: bool) -> list[str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("command", choices=["main-put", "main-get", "compare", "record", "show"])
+    parser.add_argument("command", choices=["main-put", "main-get", "compare", "record", "show", "accept"])
     parser.add_argument("results", nargs="?")
     parser.add_argument("--results", dest="results_opt")
     parser.add_argument("--sha")
@@ -195,7 +230,10 @@ def main() -> int:
     parser.add_argument("--main")
     parser.add_argument("--dirty", action="store_true")
     parser.add_argument("--needs-bake", default="")
-    parser.add_argument("--bake-reds", default="")    # the red checks that wait for that bake (quick_gate.sh, NEEDS BAKE)
+    parser.add_argument("--bake-reds", default="")
+    parser.add_argument("--checks-failed", type=int, default=1)
+    parser.add_argument("--since", type=int, default=0)
+    parser.add_argument("--record", dest="record_path")
     args = parser.parse_args()
     if args.command == "main-put":
         if not args.results or not args.sha:
@@ -238,11 +276,20 @@ def main() -> int:
             "head": head, "branch": git("rev-parse", "--abbrev-ref", "HEAD"), "kind": args.kind, "status": args.status,
             "line": args.line, "dirty": args.dirty, "main": main_sha, "main_known": known, "recorded": int(time.time()),
             "reds": reds_of(verdicts), "passed": sorted(n for n, code in verdicts.items() if code == 0), "new_reds": new, "shared_reds": shared,
-            "needs_bake": args.needs_bake, "bake_reds": bake_reds}, indent=1) + "\n")
+            "needs_bake": args.needs_bake, "bake_reds": bake_reds, "checks_failed": bool(args.checks_failed)}, indent=1) + "\n")
         print(path)
         if known and shared and main_sha:
             main_red_alarm(main_sha, shared, complete=False)
         return 0
+    if args.command == "accept":
+        path = Path(args.record_path) if args.record_path else records() / f"{resolve(args.head, 'HEAD')}.json"
+        if not path.is_file():
+            print(f"gate_results: no gate record {path.name}", file=sys.stderr)
+            return 1
+        ok, lines = accepted(json.loads(path.read_text()), args.since)
+        for line in lines:
+            print(line)
+        return 0 if ok else 1
     path = records() / f"{resolve(args.head, 'HEAD')}.json"
     if not path.is_file():
         return 3

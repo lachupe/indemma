@@ -8,6 +8,7 @@ include_filter and exclude_filter, matched as Godot does (`*` crosses folders).
 
     python3 -m unittest tests.test_export_filters
 """
+# reads: world
 import configparser
 import fnmatch
 import re

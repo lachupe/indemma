@@ -1,16 +1,13 @@
 ---
 id: "FIX.806"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "fd895d71ed7d 2026-12-04"
-stage: "shots"
-branch: "fix/lane7-figures"
-stage_note: "test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FIX.806 on a main checkout with a Godot slot"
-prove_by: "keeper_in_view_smoke,room_mobs_smoke,test_fact_owners.py"
+proven: "8876c97b1b79 2026-12-07 keeper_in_view_smoke,room_mobs_smoke,test_fact_owners.py"
 ---
 
 # FIX.806 — Where a mob or keeper stands: one floor rule and one keeper spot, not two placers

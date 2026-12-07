@@ -2,6 +2,7 @@
 tree (the readings, the registry, the word rules' inputs, the regions, the hand layers and, where there is one, the map).
 Fails the way found.json's stale refusal does: a change to an input without the bake run again is caught here, not
 by a room that lost a prop. The fix is `tools/props_bake.sh`."""
+# reads: world
 import gzip
 import json
 import os

@@ -38,7 +38,7 @@ reported. The client invents detail inside a state, never a state.
 | `src/runtime/world/shaders/horizon_relief.gdshader`, `horizon.gdshader` | the horizon's relief and landmarks; the distant map's tiles (`sky_tint`) |
 | `data/landmarks.json` | the horizon's landmarks (`ered_luin`, `fornost`) |
 | `data/overlays/readings_water.json` | per-room `water_pace` and `waterfall`, written by `tools/readings_water.py` |
-| `bake/water_bake.py`, `bake/sea.py`, `tools/water_spikes.py` | the bake's reaches and beds, the sea mask, a check for water spikes |
+| `bake/water_bake.py`, `bake/sea.py`, `bake/tools/water_spikes.py` | the bake's reaches and beds, the sea mask, a check for water spikes |
 | `tools/sky_capture.gd`, `tools/horizon_capture.gd`, `tools/water_depth_probe.gd` | off-screen pictures of the presets and the horizon; water depth by room |
 | `tools/weather_logs.py` | counts weather lines in MUME logs |
 
@@ -232,7 +232,7 @@ parts (`shape` ridge, line or box, `height`, `open`, `sight`) and seeing regions
 3. A room's water is drawn once: by its own floor, or by the land's reach where the land holds it
    (`WaterReaches._cell_drawn`, `GroundHeight.land_holds()`; no test names it).
 4. Joined reaches make one sheet with no vertical steps. A curtain hangs only at a named fall (`WaterSheet`;
-   `tests/water_sheet_smoke.gd`, `tests/water_flume_smoke.gd`, `tools/water_spikes.py` with
+   `tests/water_sheet_smoke.gd`, `tests/water_flume_smoke.gd`, `bake/tools/water_spikes.py` with
    `tests/test_water_spikes.py`).
 5. A figure in water is never sunk to the head (`tests/water_depth_smoke.gd`).
 6. Sea rooms, deep sea and the instance sea each take their own colour (`SeaLevel`; `tests/sea_colour_smoke.gd`,

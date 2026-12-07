@@ -25,7 +25,7 @@
 #      file, every map-bound file made from the map, `place_by_hand.py check` of the specs step 4 applied, the bake's input guards and the
 #      side rules with the package's code on the kept release's world (Fable's exits3 review R4). A red here needs no bake to show,
 #      so the package fails before one (s1126a, 2026-11-26: two such reds came only after a 33-min bake, a resume each);
-#   5c. the band dry run: data/count_bands.json rows the package changed, judged on today's shipped world (a warning, bake/band_dry_run.py);
+#   5c. the band dry run: data/count_bands.json rows the package changed, judged on today's shipped world (a warning, bake/tools/band_dry_run.py);
 #   5b. the props layer is baked here when the world needs no bake but the layer is stale (branches need not carry it);
 #   6. tools/land.sh --session=Coordinator --gate --bake: it decides whether a bake is needed (bake/needs.py), bakes when it
 #      is, runs the quick gate once and lands. No full tests: those are the verifier's, when the user asks for it.
@@ -446,12 +446,12 @@ fi
 
 # 5c. The band dry run (2026-11-29: s1129e and s1129i failed their release verify only because a branch set a count_bands base from
 # an older world): the verify limits the package changed, judged on the shipped world still in data/world, before the bake
-# (bake/band_dry_run.py, about two minutes, only when data/count_bands.json changed). A warning, never a stop: the package's code may
+# (bake/tools/band_dry_run.py, about two minutes, only when data/count_bands.json changed). A warning, never a stop: the package's code may
 # lower the count. Not on --resume (its data/world may already be the package's bake).
 phase=bands
-if (( ! resume )) && [[ -f bake/band_dry_run.py ]] && ! git diff --quiet "$before" HEAD -- data/count_bands.json; then
+if (( ! resume )) && [[ -f bake/tools/band_dry_run.py ]] && ! git diff --quiet "$before" HEAD -- data/count_bands.json; then
   step "band dry run: the changed verify limits against today's world (bands-dry-run.log)"
-  python3 -m bake.band_dry_run --old="$before" > "$log_dir/bands-dry-run.log" 2>&1
+  python3 -m bake.tools.band_dry_run --old="$before" > "$log_dir/bands-dry-run.log" 2>&1
   while IFS= read -r line; do
     step "$line"
     say "coordinator: package $name: $line"

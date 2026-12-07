@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from bake import story  # noqa: E402
 from bake.hand import keep_statements  # noqa: E402
-from bake.verify import refused_statements  # noqa: E402
+from bake.tools.verify import refused_statements  # noqa: E402
 
 
 def room(x, y, z, name, terrain, exits=()):

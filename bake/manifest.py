@@ -35,6 +35,7 @@ import json
 import os
 import re
 import sys
+from typing import NamedTuple
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.dirname(HERE)
@@ -106,6 +107,15 @@ INPUTS = {
     "data/props/murals.json": "planes",                    # FEAT.212: the sides wall art is on, where the shell dresses a flat face
     "data/world/features.json.gz": "planes",               # land_features.py
     "data/floor_kinds.json": "planes",                     # bake/room_floors.py: the table of the floors the game has a texture for
+    "data/world_overlay.json": "planes",
+    "data/overlays/readings_water.json": "planes",
+    "data/overlays/rock_hand.json": "planes",
+    "data/vocab/cover_areas.json": "planes",
+    "data/vocab/desolation_words.json": "planes",
+    "data/props/hobbit_holes.json": "planes",
+    "data/model_doors.json": "planes",
+    "data/vocab/room_words.json": "fine_field",
+    "data/course_heights.json": "read",
     "data/overlays/readings_materials.json": "read",       # bake/folk.py's people step (a room's own reading of its people), before Godot; bake/room_floors.py
 }
 # the hand's layers, named once in bake/hand_layers.py (BAKE.8: its LAYERS; the only module that names their files)
@@ -140,7 +150,7 @@ CODE = {
     "world": ("world_bake",),
     "planes": ("planes_faces_stage",),
 }
-NO_BYTES = ("bake.manifest", "bake.verify")
+NO_BYTES = ("bake.manifest",)
 CODE_STOP = {"world": ("planes_faces_stage", "bake.needs") + NO_BYTES, "facts": ("bake.needs",) + NO_BYTES,
              "planes": ("bake.needs",) + NO_BYTES, "people": ("bake.needs",) + NO_BYTES, "edges": ("bake.needs",) + NO_BYTES}
 GODOT_CODE = {
@@ -158,6 +168,124 @@ GODOT_CODE = {
     "ways": ("bake/steps/bake_ways.gd", "src/shared/map/way_rules.gd", "src/shared/map/way_records.gd"),
 }
 
+STOP = ("bake.needs",) + NO_BYTES
+BAKE_TOOLS = "bake/tools/"
+
+
+class StepCode(NamedTuple):
+    """One step's code: `python` entry modules (their import graph, `stop` not entered), `godot` scripts (godot_sums()), `data` files
+    by their bytes, `skip_ingested`: the Godot reach less the files the ingest holds as pieces (an input of the step, not its code)."""
+    python: tuple = ()
+    stop: tuple = STOP
+    godot: tuple = ()
+    data: tuple = ()
+    skip_ingested: bool = False
+
+
+_SIDES = StepCode(("bake.side_pieces",))
+STEP_CODE = {
+    "facts": StepCode(CODE["facts"], CODE_STOP["facts"], data=("data/vocab/directions.json", "data/vocab/terrain_kinds.json", "data/world/bake.json")),
+    "people": StepCode(CODE["people"], CODE_STOP["people"]),
+    "edges": StepCode(("bake.transform_edges",), CODE_STOP["edges"], godot=GODOT_CODE["edges"], skip_ingested=True),
+    "edge_land": StepCode(("bake.transform_edge_land",), godot=("bake/steps/edge_land.gd",)),
+    "planes": StepCode(CODE["planes"], CODE_STOP["planes"]),
+    "paint": StepCode(("bake.paint_stage",)),
+    "land": StepCode(CODE["world"], CODE_STOP["world"]),
+    "surface": StepCode(CODE["world"], CODE_STOP["world"]),
+    "mountain": StepCode(("bake.mountain",)),
+    "side_view": _SIDES, "side_first": _SIDES, "side_plan": _SIDES, "side_laid": _SIDES, "side_models": _SIDES,
+    "frame_land": _SIDES, "frame_land_view": _SIDES, "frame_storeys": _SIDES, "frame_storeys_view": _SIDES,
+    "side_census": _SIDES, "side_census_view": _SIDES,
+}
+
+
+TOOL_CODE = {
+    "verify": StepCode(("bake.tools.verify",), ("bake.needs", "bake.manifest")),
+}
+
+
+class UnknownStep(KeyError):
+    pass
+
+
+def code_row(name):
+    """(table, row) of a store name: its own row, else the row of the longest dotted prefix (planes.land.join.banks: planes), in
+    STEP_CODE (a step: it shapes bytes) or TOOL_CODE (a check: its verdict cache). A name with a row in both, or in neither, raises."""
+    prefix = name
+    while prefix:
+        held = [table for table in (STEP_CODE, TOOL_CODE) if prefix in table]
+        if len(held) > 1:
+            raise UnknownStep("%r has a row in manifest.STEP_CODE and in manifest.TOOL_CODE: a name is a step or a check, not both" % prefix)
+        if held:
+            return held[0], held[0][prefix]
+        prefix = prefix.rpartition(".")[0]
+    raise UnknownStep("the step %r has no row in manifest.STEP_CODE or manifest.TOOL_CODE (name the code it runs)" % name)
+
+
+def step_row(step):
+    """STEP_CODE's row of a step (code_row()); a check's name raises."""
+    table, row = code_row(step)
+    if table is not STEP_CODE:
+        raise UnknownStep("%r is a check (manifest.TOOL_CODE), not a step" % step)
+    return row
+
+
+def tool_row(name):
+    """TOOL_CODE's row of a check (code_row()); a step's name raises."""
+    table, row = code_row(name)
+    if table is not TOOL_CODE:
+        raise UnknownStep("%r is a step (manifest.STEP_CODE), not a check" % name)
+    return row
+
+
+def ingested_files():
+    """The files the ingest holds entry by entry (bake/ingest.py LAYERS, every section): pieces, not code."""
+    from bake import ingest
+    return {rel for rel, sections in ingest.LAYERS.items() if sections is None}
+
+
+def step_files(step, root=ROOTS):
+    """The Python files a step's key holds (its row's import graph); a file under bake/tools/ raises: no step runs a bake tool."""
+    row = step_row(step)
+    files = code_files(*row.python, root=root, stop=row.stop) if row.python else []
+    tools = [module_name(f, root) for f in files if module_name(f, root).startswith(BAKE_TOOLS)]
+    if tools:
+        raise UnknownStep("the step %r imports bake tools (%s): a bake tool shapes no byte" % (step, ", ".join(sorted(tools)[:4])))
+    return files
+
+
+def tool_files(name, root=ROOTS):
+    """The Python files a check's key holds (its TOOL_CODE row's import graph): bake tools and the bake modules they read."""
+    row = tool_row(name)
+    return code_files(*row.python, root=root, stop=row.stop) if row.python else []
+
+
+def tool_code(name, root=ROOTS, project=PROJECT):
+    """The code key of a check's verdict cache: its TOOL_CODE row's Python graph, Godot reach and data files."""
+    return _row_code(tool_row(name), root, project)
+
+
+def step_code(step, root=ROOTS, project=PROJECT):
+    """The code key of a store name (bake/dirty.py Dirty): a step's by its STEP_CODE row (no bake tool in its graph: step_files()),
+    a check's by tool_code()."""
+    table, row = code_row(step)
+    if table is TOOL_CODE:
+        return tool_code(step, root, project)
+    step_files(step, root)
+    return _row_code(row, root, project)
+
+
+def _row_code(row, root, project):
+    python = code_key(*row.python, root=root, stop=row.stop) if row.python else ""
+    if not row.godot and not row.data:
+        return python
+    parts = godot_sums(row.godot, skip=ingested_files() if row.skip_ingested else (), project=project) if row.godot else {}
+    for rel in row.data:
+        parts[rel] = _code_sha(os.path.join(project, rel))
+    parts["python"] = python
+    return key(parts)
+
+
 # The environment the bake's code reads (grep of os.environ in its graph, 2026-10-29). BAKE.9 restricts them to one reader.
 KNOBS = (
     "BAKE_STOP_AFTER", "BAKE_WORKERS", "BAKE_JOBS", "MUME_BAKE_NATIVE", "MUME_PLANES_IN_PROCESS",
@@ -165,13 +293,13 @@ KNOBS = (
     "PF_SIDE_FACTS", "PF_SIDE_STRIPS", "PF_STEPS", "PF_STEP_DEBUG", "PF_TERRAIN_MASS",
     "PF_WORD_CLIFFS",
     "PLACE_BY_HAND_LAYER", "SHAPE_LAND_ONLY", "PYTHONHASHSEED", "MUME_BAKE_ARDA_CACHE", "MUME_BAKE_CALL_CACHE",
-    "MUME_BAKE_TRACE", "MUME_BAKE_RUNS", "MUME_BAKE_SNAPSHOT_RUN",
+    "MUME_BAKE_TRACE", "MUME_BAKE_RUNS", "MUME_BAKE_SNAPSHOT_RUN", "MUME_BAKE_JOIN_CASE",
 )
 # The knobs that change how a bake runs, not what it makes (workers, traces, caches keyed by their own inputs, where snapshots go, the C
 # kernels with their Python twins), not recorded: two bakes of the same inputs differ by none of them (BAKE.17: a release's run folder
 # made the same bake's manifest.json differ). PYTHONHASHSEED stays: every entry pins it to 0.
 RUN_KNOBS = ("BAKE_WORKERS", "BAKE_JOBS", "MUME_BAKE_TRACE", "MUME_BAKE_RUNS", "MUME_BAKE_SNAPSHOT_RUN", "MUME_BAKE_ARDA_CACHE",
-             "MUME_BAKE_CALL_CACHE", "MUME_BAKE_NATIVE", "MUME_PLANES_IN_PROCESS")
+             "MUME_BAKE_CALL_CACHE", "MUME_BAKE_NATIVE", "MUME_PLANES_IN_PROCESS", "MUME_BAKE_JOIN_CASE")
 
 # name -> (kept: "world" the store's world pack, "git" committed, "bake" only in the bake's folder; whether the client loads it)
 OUTPUTS = {
@@ -231,7 +359,7 @@ OUTPUTS = {
     "play_zones_cave.json": ("bake", False),    # the cave shell's floors for the play zones (bake/cave_shell/zones.py, FEAT.212): read by bake/play_zones.py
     "side_pieces.bin": ("world", True),         # the pieces of every composed side on the final land (bake/side_pieces.py, P1.5): by tile, 21 bytes a piece; the client's SideDraw reads it (P1.6)
     "side_ways.json.gz": ("world", False),      # the corridors the side stage held (T3), beside side_pieces.bin (bake/side_frames.py ways_doc(), FIX.833): the
-                                                # census of the drawn file reads it (tools/place_walls_census.py, tests/test_exit_windows.py); no client reader
+                                                # census of the drawn file reads it (bake/tools/place_walls_census.py, tests/test_exit_windows.py); no client reader
     "frame_land.bin": ("world", True),          # each local frame's own land and water (bake/frame_land.py, FEAT.231): heights, faces, bodies; the client draws it (step C)
     "edges.json.gz": ("git", True),             # the edge table with the coarse marks (P1.1 writes it by Godot, the land stage adds `coarse`)
     "steps.json": ("git", True),
@@ -579,9 +707,9 @@ def code_key(*entries, root=ROOTS, stop=()):
     return key
 
 
-def _godot_step(scripts):
-    """A Godot step's files: its reach and project.godot."""
-    return sorted(set(gd_files(*scripts)) | {GODOT_PROJECT})
+def _godot_step(scripts, project=PROJECT):
+    """A Godot step's files under `project`: its reach and project.godot."""
+    return sorted(set(gd_files(*scripts, root=project)) | {GODOT_PROJECT})
 
 
 GODOT_ENGINE = "godot engine"
@@ -606,7 +734,7 @@ def godot_engine():
 def godot_sums(scripts, skip=(), project=PROJECT):
     """{file under the project: _code_sha()} of a Godot step's files (_godot_step()) but `skip`, and the engine (GODOT_ENGINE): what
     every Godot step's key and code sums hold."""
-    sums = {rel: _code_sha(os.path.join(project, rel)) for rel in _godot_step(scripts) if rel not in skip}
+    sums = {rel: _code_sha(os.path.join(project, rel)) for rel in _godot_step(scripts, project) if rel not in skip}
     sums[GODOT_ENGINE] = godot_engine()
     return sums
 
@@ -702,12 +830,14 @@ def _project_sha(path):
 
 
 def _code_sha(path):
-    """The sum of one file of a Godot step: project.godot by project_bytes(), a script by gd_code(), any other file by its bytes;
-    "missing" where it is not there."""
+    """The sum of one file of a Godot step: project.godot by project_bytes(), a script by gd_code(), a Python module by source_bytes()
+    (its syntax tree without docstrings, as code_key() holds it), any other file by its bytes; "missing" where it is not there."""
     if not os.path.isfile(path):
         return "missing"
     if os.path.basename(path) == GODOT_PROJECT:
         return _project_sha(path)
+    if path.endswith(".py"):
+        return hashlib.sha256(source_bytes(path)).hexdigest()
     if path.endswith(".gd"):
         with open(path, encoding="utf-8", errors="replace") as handle:
             return hashlib.sha256(gd_code(handle.read()).encode("utf-8")).hexdigest()
@@ -754,6 +884,17 @@ def _found_sum(path):
     return "read:" + key(found_read(found))
 
 
+def _waterfall_sum(path):
+    """An overlay by the rooms' `waterfall` alone (bake/mouth_water.py waterfalls()): the one part the bake reads of it."""
+    from bake.mouth_water import waterfalls
+    try:
+        with open(path) as handle:
+            doc = json.load(handle)
+    except ValueError:
+        return _file_sha(path)
+    return "falls:" + key(waterfalls(doc))
+
+
 def _hand_sides_sum(project):
     """The hand sides the planes stage's side kinds read (tools/readings_sides.py build(): every overlay's rooms' `boundaries` but its
     own layer's), as one key: an overlay edit outside its rooms' boundaries is no change of the bake's input."""
@@ -769,7 +910,8 @@ def _hand_sides_sum(project):
 
 
 # input -> its sum where the bake reads only a part of the file (the default: the file's sha256); a pattern's sum takes the project
-PART_SUMS = {"data/overlays/found.json": _found_sum}
+PART_SUMS = {"data/overlays/found.json": _found_sum, "data/world_overlay.json": _waterfall_sum,
+             "data/overlays/readings_water.json": _waterfall_sum}
 PATTERN_SUMS = {"data/overlays/*.json": _hand_sides_sum}
 ARGUMENT_PART_SUMS = {"found": _found_sum}
 
@@ -843,7 +985,6 @@ def trigger_paths():
     """Every path under the project whose change can change a bake: INPUTS (folders end in `/`) and the code of every step."""
     paths = set(INPUTS)
     for step, entries in CODE.items():
-        # the gate still runs the bake's checks for an edit of manifest.py or verify.py: they are triggers, though no key holds them
         files = code_files(*entries, stop=tuple(n for n in CODE_STOP.get(step, ()) if n not in NO_BYTES))
         paths.update(os.path.relpath(f, PROJECT).replace(os.sep, "/") for f in files + _kernels(files))
     return paths

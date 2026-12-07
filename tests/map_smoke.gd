@@ -4,6 +4,7 @@ extends "res://tests/test_support.gd"
 const CaptureDir = preload("res://tests/capture_dir.gd")
 const MapSource = preload("res://tests/map_source.gd")
 const SeedMaps = preload("res://tests/seed_maps.gd")
+const LayoutRules = preload("res://tests/layout_rules.gd")
 var failed: bool = false
 var app: Node3D
 
@@ -119,10 +120,14 @@ func run() -> void:
 	while app.loading and Time.get_ticks_msec() < deadline:
 		await process_frame
 	check(not app.loading and app.catalogue != null, "Full map loaded asynchronously: " + app.contexts.ui.notice())
+	mem("world loaded")
 	if app.catalogue == null: end_test(1); return
 	check(not app.catalogue.rooms.is_empty() and not app.catalogue.server_ids.is_empty(), "Full catalogue indexed")
 	if app.catalogue.server_ids.is_empty(): end_test(1); return
 	check(app.catalogue.server_ids.size() <= app.catalogue.rooms.size(), "Remote IDs index a subset of rooms")
+	for failure: String in LayoutRules.failures(app.layout, app.catalogue, app.overlay):
+		check(false, failure)
+	mem("layout rules")
 	check(app.objects_view.pile in app.window.extra_tooltip_targets, "The pile on the floor keeps its tooltip in the window a load builds")
 	var loaded_rooms: int = app.catalogue.rooms.size()
 	var remote_id: String = app.catalogue.server_ids.keys()[0]
@@ -184,8 +189,8 @@ func run() -> void:
 	var saved := MapOverlay.new()
 	check(OverlayIO.load_file(saved, overlay_file, app.catalogue) and saved.resolve(app.catalogue, "90").has("environment"), "UI overlay changes persist separately")
 	app.document.load_overlay(MapSource.OVERLAY)
-	# Laid out on a thread on the real map and taken up frames later (OverlayDocument.adopt_overlay(), D6).
 	await adopted()
+	mem("overlay laid out again")
 	check(app.window.views["90"].indoor == old_indoor, "Separate overlay can be replaced")
 	check(app.lighting.sky == old_sky, "and the light goes back with it: %s" % app.lighting.sky)
 	# An edit that leaves the room under the same sky leaves the light alone: a blend under way is

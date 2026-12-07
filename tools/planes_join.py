@@ -432,7 +432,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     water_verdict.write(world, meta, final, doc, say=lambda m: print("planes and faces: " + m, flush=True))
     lap("water_verdict.write")
     meta["doors"] = {"what": "the portals' doors (bake/doors.py doors_of()): each threshold lies at its room's floor (doors.hold()), which "
-                             "world_bake.py --verify reads back (doors.faults())", "list": list(door_list), "held": door_report}
+                             "bake/tools/verify.py reads back (doors.faults())", "list": list(door_list), "held": door_report}
     meta["surface"]["water"]["steps"] = len(doc["steps"])
     world.dump("world.json", meta, indent="\t", ensure_ascii=False)
     lap("world.json")

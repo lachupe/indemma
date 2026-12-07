@@ -35,3 +35,14 @@ static func parse(text: String) -> Dictionary:
 		if value.is_valid_int():
 			answer[FIELDS[line.substr(0, colon)]] = roundi(value.to_int() / 1024.0)
 	return answer
+
+static func ledger_on() -> bool:
+	return OS.get_environment("INDEMMA_MEM_LEDGER") == "1"
+
+static func ledger(stage: String) -> void:
+	if not ledger_on():
+		return
+	var own: Dictionary = read()
+	print("MEM " + JSON.stringify({"stage": stage, "rss_mb": own["rss_mb"], "peak_mb": own["peak_mb"],
+		"static_mb": snappedf(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, 0.1),
+		"objects": int(Performance.get_monitor(Performance.OBJECT_COUNT)), "ms": Time.get_ticks_msec()}))
