@@ -68,11 +68,12 @@ class TheKitTable(unittest.TestCase):
 class TheRoomsStepsKey(unittest.TestCase):
     def test_every_rule_data_file_its_code_names_is_in_its_key(self):
         named = set()
-        for path in manifest.code_files("bake.transform_rooms", "bake.room_facts", "bake.sides", stop=manifest.CODE_STOP[transform_rooms.NAME]):
+        row = manifest.STEP_CODE[transform_rooms.NAME]
+        for path in manifest.code_files(*row.python, stop=row.stop):
             with open(path, encoding="utf-8") as handle:
                 named.update(RULE_DATA.findall(handle.read()))
         self.assertIn("data/props/wall_kits.json", named)
-        self.assertFalse(sorted(named - set(transform_rooms.DATA)), "a rule data file read outside the step's key")
+        self.assertFalse(sorted(named - set(row.data)), "a rule data file read outside the step's key")
 
 
 if __name__ == "__main__":

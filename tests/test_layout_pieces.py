@@ -15,6 +15,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 from bake import transform, transform_layout_rooms as T  # noqa: E402
 from bake.store import Store  # noqa: E402
+from tests import step_codes  # noqa: E402
 from tests.test_room_facts import BASE, QUIET, write_map, write_project  # noqa: E402
 
 
@@ -57,7 +58,7 @@ class Runs(unittest.TestCase):
         write_project(os.path.join(self.tmp, "project"))
         self.store = Store(os.path.join(self.tmp, "store.db"))
         T.RUN.update(map=os.path.join(self.tmp, "map"))
-        self.code = mock.patch.object(T, "code", return_value="code")
+        self.code = step_codes.codes({T.NAME: "code"})
         self.code.start()
 
     def tearDown(self):

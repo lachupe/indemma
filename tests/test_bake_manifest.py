@@ -164,8 +164,8 @@ class Declaration(unittest.TestCase):
     def test_an_input_is_listed_no_later_than_the_first_stage_whose_code_names_it(self):
         import ast
         import fnmatch
-        from bake import code_stages
-        order = stale.WORLD
+        from bake import code_stages, snapshots
+        order = snapshots.ORDER
 
         def listed(rel):
             if rel in manifest.INPUTS:
