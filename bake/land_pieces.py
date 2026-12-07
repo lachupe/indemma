@@ -15,14 +15,18 @@ StepPieces(step) is surface_pieces.Pieces' interface (kept, live_key, put, done)
 from __future__ import annotations
 
 
+def pass_of(args):
+    """Which pass of a bake this is: `real`, or the story's trial pass without (`trial-a`) or with (`trial-b`) the shifts of one before.
+    Every step that runs once a pass names its pieces by it (step_of() here, solve_regions.step_of())."""
+    if getattr(args, "story_shifts_only", False):
+        return "trial-b" if getattr(args, "story_shifts", None) else "trial-a"
+    return "real"
+
+
 def step_of(args):
     """The coarse land stage's step for this pass, or None (no --tile-pieces: every part computed)."""
     stage = getattr(args, "tile_pieces", None)
-    if not stage:
-        return None
-    if getattr(args, "story_shifts_only", False):
-        return "land.%s.%s" % (stage, "trial-b" if getattr(args, "story_shifts", None) else "trial-a")
-    return "land.%s.real" % stage
+    return "land.%s.%s" % (stage, pass_of(args)) if stage else None
 
 
 class StepPieces:
