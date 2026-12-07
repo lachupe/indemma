@@ -50,3 +50,14 @@ The tester sent the game's logs and a third crash report (Radeon Pro 5300M, Open
 - **Suspect, now two drivers agreeing:** the land fragment shader (the LandBake variants and the land's draw) is too big or too complex for the AMD Radeon Pro 5300M drivers on macOS in both renderers. Not yet tried: Mobile (its variant of the land shader is smaller).
 - **Direction:** the ground's shaders cut down (PERF.15 plan, slices 1 and following, and the baked far rings of PERF.38), and a safe land-shader variant chosen for this adapter, plus the launcher's renderer choice. The tester's log also shows the warm-up guard working: a start that died in the pass is retried, then the warm-up is turned off.
 
+## The terminal output names the cause: a GPU timeout in the land bake's first draw (tester, 2026-12-08)
+
+Terminal output of a Vulkan run on the Radeon Pro 5300M (the pasted command ended at `--rendering-method`, so which method ran is not certain):
+
+`LandBake: the shader variants compiled in 55498 ms` / `[mvk-error] VK_INCOMPLETE: Error writing pipeline cache data: Failed to write 4 bytes to output stream! Wrote 0` / `LandBake: the viewports' format 36 (read as it is)` / `[mvk-error] VK_TIMEOUT: Lost VkDevice after MTLCommandBuffer "vkQueueSubmit MTLCommandBuffer on Queue 0-0" execution failed (code 2): Caused GPU Timeout Error (kIOAccelCommandBufferCallbackErrorTimeout)` then the fence error and `Vulkan device was lost` (line 3268), then `illegal hardware instruction`.
+
+So the crash is macOS's GPU watchdog: one command buffer, the land bake's first chunk draw (256 x 256 texels, three passes, the land shader's few hundred texture reads a pixel), ran longer than the driver allows, the device was lost and the engine trapped. Compiling was done (55 s) before it. Not memory, not the compiler. Also seen: the MoltenVK pipeline cache cannot be written (a file or folder it cannot write; separate, harmless here but the cache never fills).
+
+- Fix direction: the bake's unit of GPU work must stay far under a watchdog: smaller chunks or a split of one chunk over frames, measured per adapter (a first chunk timed, the size cut when it is slow), and the bake never first-drawn with a large chunk; where a chunk cannot be made short the land draws live (`land_detail` off). Never a trap on a lost device: report it and restart the renderer on a safe setting.
+- Test for the tester: `land_detail="off"` under `[indemma]` in `renderer.cfg`, then `low`.
+
