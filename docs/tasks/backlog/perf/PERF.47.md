@@ -1,14 +1,13 @@
 ---
 id: "PERF.47"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "76c42b8ace26 2026-12-06"
-stage: "shots"
-stage_note: "landed 2026-12-06; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "2bf649aadea6 2026-12-07 test_texture_imports.py"
 ---
 
 # PERF.47 — Texture compression: GPU-compress the 144 lossless Meshy rustic prop textures; BC7 for detailed colour-and-alpha textures; the install skills know the rule

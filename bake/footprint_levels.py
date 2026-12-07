@@ -14,6 +14,8 @@ over the cliff (the tunnel under Trail End, 8657 N and 123123 N). The bake gives
        (closed_sides.face_ends(): the floor and the face's rise, or less its fall): the front room's where it is beside, else the faces'
        median where their far ends agree within LAND_STEP, else the face of the room nearest the front Portal's spot;
     5. no room beside: the land at the front Portal's spot.
+Every rule reads the side letters as the last steps leave them (final(): closed_sides and the exits rule first): the front room
+of the tunnel under Trail End read open by the letter before closed_sides took rule 1, and closed_sides then shut that side (a cliff).
 A footprint none of these reach has no level and is listed: a bake defect the rule test counts. Each level's rule is in the bake's report
 (`by`), never in the game's file.
 
@@ -170,15 +172,19 @@ def meets(spec, rooms, blocks, box, storeys, out, by, lifts=None):
     return found
 
 
-def lay_meets(spaces, rooms, feet):
-    """Writes meets() into heights.json `spaces` (`spaces`, as stage() gave it) on the rooms' final side letters."""
-    for sid, ids in meets(feet["spec"], rooms, feet["blocks"], feet["box"], feet["storeys"], spaces, feet["by"], feet["lifts"]).items():
-        spaces[sid]["meets"] = ids
+def final(rooms, spec, miniatures, lifts, blocks, box, storeys, face_end, land_at, settle_sides):
+    """settle_sides(rooms) first, the last steps that write a side's letter (closed_sides, then the exits rule), then levels(), meets() and
+    left_off() on those final letters, in one go: no rule reads a letter a later step can change. Returns (heights.json `spaces` {id:
+    {"level", "meets"}}, what settle_sides returned, the report {"by", "unlevelled", "left_off"})."""
+    settled = settle_sides(rooms)
+    out, by, unlevelled = levels(spec, rooms, blocks, box, storeys, miniatures, face_end, land_at)
+    for sid, ids in meets(spec, rooms, blocks, box, storeys, out, by, lifts).items():
+        out[sid]["meets"] = ids
+    return out, settled, {"by": by, "unlevelled": unlevelled, "left_off": left_off(spec, rooms, blocks, box, storeys, out, by)}
 
 
-def stage(rooms, answer, miniatures, world, map_path):
-    """levels() on the final land of the world folder `world` and heights.json `rooms` as they stand before closed_sides measures the sides,
-    with the map's storeys. Returns (heights.json `spaces`, the report: `by` {space: rule}, `unlevelled`)."""
+def stage(rooms, answer, miniatures, world, map_path, settle_sides):
+    """final() on the final land of the world folder `world` and heights.json `rooms`, with the map's storeys."""
     import numpy as np
     from bake import mapxml, shape_checks
     box = world.load("world.json")["box"]
@@ -193,7 +199,5 @@ def stage(rooms, answer, miniatures, world, map_path):
     def land_at(east, north):
         return shape_checks.sample(fine, box, east, north)
 
-    spec = (answer or {}).get("spaces") or {}
-    out, by, unlevelled = levels(spec, rooms, blocks, box, storeys, miniatures, face_end, land_at)
-    return out, {"by": by, "unlevelled": unlevelled, "spec": spec, "blocks": blocks, "box": box, "storeys": storeys,
-                 "lifts": (answer or {}).get("rooms") or {}}
+    return final(rooms, (answer or {}).get("spaces") or {}, miniatures, (answer or {}).get("rooms") or {}, blocks, box, storeys, face_end,
+                 land_at, settle_sides)

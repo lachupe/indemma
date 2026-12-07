@@ -1,11 +1,15 @@
 ---
 id: "FIX.975"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "3bd28e04d303 2026-12-07"
+stage: "shots"
+branch: "fix/warm-read-back"
+stage_note: "landed 2026-12-07; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.975 — Identical bakes give different world.json and heights.json: run timings in the land's own files
@@ -50,7 +54,15 @@ taken between main's data/world (nb1207c) and the warm preview (<storage>/tmp/pr
 
 Updated: 2026-12-07 Europe
 Commit: none
-Implemented: nothing; filed by the arch worker for the Bake reshaping coordinator.
-Validation: none yet.
-Next action: move the timings out of world.json and heights.json.
-Blockers / unverified: none.
+Implemented: branch fix/warm-read-back. Out of the land's files: world.json `surface.timing` (the count of tiles stays as
+`surface.tiles`), `surface.paint.seconds` and `made`; surface.json `timing`; heights.json `made` and `report.mountain.seconds`,
+`clearance_seconds`, `unpit_seconds`, `blocks` (made / read back). They are said in the bake's log (the surface's and the mountains'
+lines, the `clock ...` lines); the mountains' are also on the field (`MountainField.run`), never in its state or report. Fact
+bake.run_timings (docs/contracts/facts.json). Readers moved: bake/tools/stage_twice.py (reads `surface.tiles`; its line of the
+surface's seconds is gone), tests/test_bake_manifest.py, tests/test_mountain_blocks.py, tests/test_surface_rim_both_modes.py.
+Validation: tests/test_land_files_same.py (a run that computes and a run that reads back, on clocks of other rates, write the same
+surface files and world.json entry and give the same mountain report). No bake run.
+Next action: the two preview bakes of Validation above; found_land.json `land` equal.
+Blockers / unverified: world.json and heights.json are put together inside world_bake.write_stage(), which no small test runs: that
+their `made` is gone and nothing else of the run is in them is by reading the code and the field diff above, to be shown by the two
+bakes. unstacked_ups.json and other files outside FoundLayer.LAND_FILES keep their `made`.

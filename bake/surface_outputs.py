@@ -113,7 +113,7 @@ def rock_channels(C, h):
     return np.stack([share, drop], axis=-1)
 
 
-def surface_documents(C, mode, pairs, stats, rivers_report, timing):
+def surface_documents(C, mode, pairs, stats, rivers_report):
     plates = {}
     beds = getattr(C, "beds", {})
     for p in C.plates:
@@ -142,8 +142,7 @@ def surface_documents(C, mode, pairs, stats, rivers_report, timing):
            "corridors": {"count": len(C.corridor_records), "bent": sum(1 for r in C.corridor_records if r.get("bend")), "touching": sum(1 for r in C.corridor_records if r.get("touching")),
                          "steep": len(steep), "file": "corridors.bin"},
            "stand_does_not_fit": sorted(i for i, p in plates.items() if p.get("stand_does_not_fit")),
-           "edge_content": {i: p["edge"] for i, p in plates.items() if p.get("edge")}, "deathtraps": sorted(C.traps, key=int),
-           "timing": timing}
+           "edge_content": {i: p["edge"] for i, p in plates.items() if p.get("edge")}, "deathtraps": sorted(C.traps, key=int)}
     return doc, corridor_rows(C)
 
 

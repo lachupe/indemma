@@ -1,15 +1,13 @@
 ---
 id: "FIX.925"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "896c3293e037 2026-12-05"
-stage: "shots"
-branch: "fix/exit-predicate-925"
-stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "2bf649aadea6 2026-12-07 exit_rule_smoke,test_exit_rule.py,test_side_record.py"
 ---
 
 # FIX.925 — One exit predicate for both languages: NO_MATCH is no exit in Python (side_record.py) and an exit in GDScript

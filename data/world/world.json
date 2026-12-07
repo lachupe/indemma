@@ -1,6 +1,5 @@
 {
 	"schema": 1,
-	"made": "2026-12-07",
 	"tool": "tools/world_bake.py",
 	"recipe": "data/world/bake.json",
 	"map": {
@@ -7451,7 +7450,6 @@
 				607,
 				-14
 			],
-			"seconds": 11.0,
 			"classes": {
 				"file": "paint_classes.bin",
 				"width": 1160,
@@ -7498,24 +7496,7 @@
 		},
 		"document": "surface.json",
 		"corridors": "corridors.bin",
-		"timing": {
-			"cuts: side cuts": 1.6,
-			"cuts: cut_cover": 0.2,
-			"cuts: cut_joins": 0.1,
-			"cuts: lip_cuts": 1.4,
-			"tile_index": 0.1,
-			"read_back": 2.9,
-			"blades": 0.0,
-			"notch": 0.0,
-			"outputs": 0.6,
-			"paint": 0.6,
-			"total": 4.3,
-			"tiles": 889,
-			"tiles_cached": 889,
-			"tile_seconds_sum": 26.8,
-			"cg_iterations_mean": 0.0,
-			"cg_residual_max": 0.0
-		},
+		"tiles": 889,
 		"plates": 21051,
 		"corridor_count": 32098,
 		"steep_walks": 606,

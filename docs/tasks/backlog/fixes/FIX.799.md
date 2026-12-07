@@ -1,14 +1,14 @@
 ---
 id: "FIX.799"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "d87dd699b719 2026-12-03"
-stage: "shots"
-stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage: "fixing"
+stage_note: "verification 2026-12-07: failed, see the record"
 ---
 
 # FIX.799 — Cave mouth holds: 266 lines held 'mouth' with no piece, prove them by spans (T4)
@@ -94,3 +94,25 @@ it fits; no other key on its line). Miniature/instance rank: 80 stretches change
 Rooms from this record's own evidence, for tools/verify_tickets.py capture.
 
 Capture rooms: 102652 1618 2422 (the DRAWER sides the E4 views read: south, west, west)
+
+## Verification 2026-12-07: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: 102652 still stands open. Its stone-paved floor has no wall on any side, the south included, and a black, undrawn square fills the east half of its rectangle (102652-close, 102652-play-south, both brightened). 1618's pier meets the shore land at the west (1618-close). 2422 is too dark to read (night).
+
+Look at: room 102652, eye height in daylight toward the south and the east; room 2422 in daylight, west side
+
+Pictures:
+- <storage>/ticket-shots/shots1207-r0/FIX.799/102652-play-north.png
+- <storage>/ticket-shots/shots1207-r0/FIX.799/102652-play-south.png
+- <storage>/ticket-shots/shots1207-r0/FIX.799/102652-overview.png
+- <storage>/ticket-shots/shots1207-r0/FIX.799/102652-close.png
+- <storage>/ticket-shots/shots1207-r0/FIX.799/1618-play-north.png
+- <storage>/ticket-shots/shots1207-r0/FIX.799/1618-play-south.png
+- <storage>/ticket-shots/shots1207-r0/FIX.799/1618-overview.png
+- <storage>/ticket-shots/shots1207-r0/FIX.799/1618-close.png
+- <storage>/ticket-shots/shots1207-r0/FIX.799/2422-play-north.png
+- <storage>/ticket-shots/shots1207-r0/FIX.799/2422-play-south.png
+- <storage>/ticket-shots/shots1207-r0/FIX.799/2422-overview.png
+- <storage>/ticket-shots/shots1207-r0/FIX.799/2422-close.png

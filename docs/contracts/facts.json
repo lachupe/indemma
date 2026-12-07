@@ -5397,7 +5397,7 @@
   },
   {
    "id": "way.front_stair",
-   "sees": "where the way into a space entered up or down stands (its front room's way into it, and its entrance's way back): the rules' placement on the map with no land, decided once before stage 1, so the seat (the space's display and fit) and the drawn stair are one answer in every load and the ways step; the front room's other ways are the rules' on the land, like any room's (FIX.960)",
+   "sees": "where the way into a space entered up or down stands (its front room's way into it, and its entrance's way back): the rules' placement on the map with no land, decided once before stage 1, so the seat (the space's display and fit) and the drawn stair are one answer in every load and the ways step; the front room's other ways are the rules' on the land, like any room's (FIX.960); a spot the rules chose stands with the stair's box the footing margin inside its room's block (FrontStairs.inside_block(), ADR 0287), a hand's spot as the hand set it",
    "stage": "4 bake Godot steps",
    "owner": "bake/steps/bake_edges.gd",
    "record": "front_stairs.json (the edge step's, beside edges.json.gz; shipped as data/world/front_stairs.json)",
@@ -5409,7 +5409,8 @@
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/test_front_stairs.py"
+    "tests/test_front_stairs.py",
+    "tests/front_stairs_smoke.gd"
    ],
    "drawn_check": "tests/test_front_stairs.py on a bake folder: every room of front_stairs.json has way records equal to its entry; tests/front_stairs_smoke.gd: every seat of a held front room stands at the file's spot",
    "ticket": "FEAT.517 S4b (feat/edges-no-land): the seat of a space entered up or down reads no land",
@@ -5879,6 +5880,29 @@
    "state": "settled"
   },
   {
+   "id": "bake.run_timings",
+   "sees": "nothing in the game: what a bake run took and did (each part's seconds, the tiles and blocks read back from a cache or the store, the solver's iterations and residual, the day). The land's files (world.json, surface.json, heights.json and their twins) hold none of it, so two bakes of the same inputs write the same files and FoundLayer.land_stamp() is the same",
+   "stage": "3-4 bake",
+   "owner": "bake/common.py:durations_line",
+   "record": "the bake's log (its `clock ...` lines and each stage's own line); no shipped file",
+   "readers": [
+    "bake/stage_clocks.py",
+    "bake/surface_bake.py",
+    "bake/mountain.py",
+    "bake/paint_stage.py",
+    "tools/world_bake.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_land_files_same.py",
+    "tests/test_mountain_blocks.py"
+   ],
+   "drawn_check": "tests/test_land_files_same.py (what the surface stage and the mountains' field write and report, from a run that computes and a run that reads back on clocks of other rates: the same bytes)",
+   "ticket": "FIX.975",
+   "state": "settled"
+  },
+  {
    "id": "floor.joined_side",
    "sees": "how high the floors of two rooms beside each other stand where they meet at their side: halfway between the two floors, each room's ground sloping to it over its half of the cell; where one of the two holds its level whatever stands round it (MapElevation.holds_level(): a level floor on the land, a miniature's room drawn in the world, a room the cave shell draws, WayRules.shell_owns()), the other's ground comes up to that floor at their side, and the cave shell keeps its room's floor level to any side into a room it does not draw",
    "stage": "shared rule",
@@ -5948,10 +5972,10 @@
    "bake/landform_field.py",
    "bake/mouth_setin.py",
    "bake/story.py",
+   "bake/tools/cave_shell_census.py",
    "bake/tools/verify.py",
    "tools/arrow_census.py",
    "tools/blender/tripo_quadruped_retarget.py",
-   "bake/tools/cave_shell_census.py",
    "tools/entrance_report.py",
    "tools/pandora_spaces.py",
    "tools/pandora_spaces_show.py",
