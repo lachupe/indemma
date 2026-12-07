@@ -47,6 +47,13 @@ Godot of its own): no LEAK. tools/quick_gate.sh.
   874e372909) are resolved while test_support.gd is analysed, possibly BEFORE its `const ScriptKeeper = preload(...)`,
   which would make them older than the keeper. Next: print the load order (or move the keeper's load ahead of every
   class reference, e.g. a first autoload or the runner) and rerun the four.
+- Weak lead: the empty smoke has the same test_support.gd analysis order and leaks nothing, so the order of
+  test_support's own class references alone is not it. Stronger lead: INNER classes are live scripts the keeper cannot
+  hold (not in ResourceLoader's cache) and can be freed mid-walk. Those whose base is a project script:
+  sky_rule.gd OnLayout extends SkyRule (in SkyRule's own file), space_rules_map.gd GridSky extends SkyRule,
+  group_frames.gd MemberFrame/RosterLine, unit_frame.gd Portrait, loot_dialog.gd LootRowControl, skills_window.gd SkillRow.
+  The map scripts command_engine_smoke loads reach sky_rule/space_rules_map. Next: hold inner classes too
+  (ScriptKeeper walks each held script's get_script_constant_map() for Script values), then rerun the four.
 - Alternative, if the walk order cannot be held: prove judges a fast test the way the gate does (shared runner). Not
   recommended: the leak rule exists for runs alone.
 
