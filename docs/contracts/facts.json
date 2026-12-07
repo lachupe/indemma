@@ -5853,6 +5853,25 @@
    "drawn_check": "tests/sloping_runs_smoke.gd (the floors of two rooms joined by a slope meet at their side, where both are open floor)",
    "ticket": "FIX.970",
    "state": "settled"
+  },
+  {
+   "id": "floor.shell_link_grade",
+   "sees": "how steep the cave shell's floor climbs along the walking line between two linked shell rooms on different floors: the rooms' blended floors where they walk within the walk rule's grade (bake/side_checks.py WALK_STEP per 0.5), else a ramp along the line through the shared side's mouth, as long as the rise needs at that grade, with the roof keeping its headroom over it",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/mesh.py:graded",
+   "record": "",
+   "readers": [
+    "bake/cave_shell/mesh.py:heights"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_shell.py",
+    "tests/sloping_runs_smoke.gd"
+   ],
+   "drawn_check": "tests/sloping_runs_smoke.gd (the floors of two rooms joined by a slope meet at their side)",
+   "ticket": "FIX.970",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

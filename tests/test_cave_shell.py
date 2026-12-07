@@ -541,6 +541,49 @@ class Rules(unittest.TestCase):
         fl, _ce = mesh.heights(StoreyField(p, 0), np.array([cx]), np.array([cy - hy]))
         self.assertTrue(0.2 < float(fl[0]) < 0.8, "two shell rooms meet between their floors: %.2f" % float(fl[0]))
 
+    def test_the_floor_between_two_linked_shell_rooms_is_never_steeper_than_the_walk(self):
+        for gap in (0.3, 2.3, 5.0, 11.5):
+            for x, y in ((10, 9), (11, 10), (10, 11)):
+                low, high = room(1, 10, 10), room(2, x, y)
+                high.floor = gap
+                p = place([low, high], ways=[("1", "2")])
+                f = StoreyField(p, 0)
+                pts = mesh.path_points(p.links[0][3])
+                fl, ce = mesh.heights(f, pts[:, 0], pts[:, 1])
+                run = np.hypot(*np.diff(pts, axis=0).T)
+                steepest = float((np.abs(np.diff(fl)) / run).max())
+                self.assertLessEqual(steepest, mesh.WALK_GRADE + 1e-6, "gap %.1f toward %s: the walk climbs at %.2f" % (gap, (x, y), steepest))
+                old_fl, old_ce = mesh.ramped(f, pts[:, 0], pts[:, 1], *mesh.blended(f, pts[:, 0], pts[:, 1]))
+                self.assertTrue(np.allclose(ce - fl, old_ce - old_fl), "gap %.1f: the roof follows the ramp, the headroom kept" % gap)
+
+    def test_a_door_on_a_ramped_side_stands_on_the_ramp(self):
+        low, high = room(1, 10, 10), room(2, 10, 9)
+        high.floor = 2.3
+        p = place([low, high], ways=[("1", "2")])
+        p.doors = {"1:south": {"leaf": "kit"}}
+        f = StoreyField(p, 0)
+        self.assertNotEqual(mesh.grades(f), [])
+        x0, y0, x1, y1 = mesh.thresholds(f)[0]
+        X, Y = np.meshgrid(np.linspace(x0, x1, 17), np.linspace(y0, y1, 17))
+        ground = mesh.floor_field(f, X, Y, f(X, Y), mesh.SEED)
+        base, _ce = mesh.heights(f, X, Y)
+        self.assertTrue(np.allclose(ground, base + mesh.FLOOR_OVER), "the threshold is the ramp itself, no roll on it")
+        (cx, cy), (hx, hy) = low.centre, low.half
+        along = np.linspace(cx - mesh.DOOR_HALF, cx + mesh.DOOR_HALF, 17)
+        sill = mesh.floor_field(f, along, np.full(along.shape, cy - hy), f(along, np.full(along.shape, cy - hy)), mesh.SEED)
+        self.assertLess(float(sill.max() - sill.min()), 0.02, "the leaf's foot along the side stands level on the ramp")
+
+    def test_two_linked_shell_rooms_within_the_walk_keep_their_blend(self):
+        low, high = room(1, 10, 10), room(2, 10, 9)
+        high.floor = 0.3
+        p = place([low, high], ways=[("1", "2")])
+        f = StoreyField(p, 0)
+        self.assertEqual(mesh.grades(f), [])
+        X, Y = np.meshgrid(np.linspace(4.0, 16.0, 49), np.linspace(-2.0, 16.0, 73))
+        fl, ce = mesh.heights(f, X, Y)
+        old_fl, old_ce = mesh.ramped(f, X, Y, *mesh.blended(f, X, Y))
+        self.assertTrue(np.array_equal(fl, old_fl) and np.array_equal(ce, old_ce))
+
     def test_a_room_under_the_sky_is_no_built_room_and_a_way_into_it_ends_open(self):
         cave = room(1, 10, 10)
         hall = R.Room("2", "Hall", "INDOORS", 10.5, 9.5, 1.0, 1.0, 0, 0.0, "dwarven", "built", False, sky="roofed")
