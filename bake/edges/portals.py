@@ -88,10 +88,6 @@ class Portals:
         icon, kind = str(entered.get("icon", "")), str(entered.get("kind", ""))
         wants = str(entered.get("display", "")) == "miniature" and str(entered.get("icon_by", "")) not in ("hand", "rule") \
             and kind != "path" and not entered.get("has_model", False) and front_way
-        parts = []
-        for told in (rid, inside):
-            parts.append(self.name(told))
-            parts.append(c.field(told, "description", "") if told in c.rooms else "")
         door = False
         named = str(edge["door"].get("named", ""))
         for face, way in ((edge["a"], edge["dir_a"]), (edge["b"], edge["dir_b"])):
@@ -118,7 +114,6 @@ class Portals:
                       "way_icon": str(entry.get("icon", "")), "dug": into in layout.rooms and self.terrain(into, UNPLACED_TERRAIN) in boundary.DUG,
                       "underground": into in c.rooms and step.sky.sky(into) == "underground",
                       "outside_open": rid in c.rooms and step.sky.sky(rid) == "open",
-                      "words": " . ".join(parts).lower(),
                       "open": inside in layout.rooms and self.terrain(inside, UNPLACED_TERRAIN) not in vocab.terrain("enclosed_terrain"), "front": wants,
                       "door": door, "named": named, "family": boundary.door_family(named),
                       "cave": kind in portal_look.MOUTH_KINDS and icon == "cave", "under": self.terrain(way_out) in sky.INDOOR_TERRAIN,
