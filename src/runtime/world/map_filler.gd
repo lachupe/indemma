@@ -461,8 +461,8 @@ func take_chunk(chunk: Vector2i, posed: Dictionary, wanted: Dictionary) -> void:
 	_shadows_stale = true
 	KitLoad.when_in(ModelMeshes.under(node), _renew_chunk.bind(chunk, node))
 
-func _renew_chunk(chunk: Vector2i, node: Node3D) -> void:
-	if chunks.get(chunk) != node:
+func _renew_chunk(chunk: Vector2i, node: Object) -> void:
+	if not is_instance_valid(node) or chunks.get(chunk) != node:
 		return
 	FrameBudget.begin(&"map_filler.renew")
 	var wanted: Dictionary = detail_now()
