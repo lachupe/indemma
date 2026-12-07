@@ -36,6 +36,7 @@ class State:
 	var fitted: Dictionary[String, PackedScene] = {}
 	var scopes: Array[Dictionary] = []
 	var record: Dictionary = {}
+	var stood_in: Dictionary[String, int] = {}
 	var swept_msec: int = 0
 	var hooked: bool = false
 	var counts: Dictionary[String, float] = {"real": 0.0, "stand_ins": 0.0, "read": 0.0, "asked": 0.0,
@@ -271,7 +272,13 @@ static func stand_in(path: String) -> PackedScene:
 	packed.set_meta(STAND_IN, path)
 	_s.fitted[resolved] = packed
 	_s.counts["stand_ins"] += 1
+	_s.stood_in[resolved] = int(_s.stood_in.get(resolved, 0)) + 1
 	return packed
+
+static func stood_in(most: int) -> Array:
+	var paths: Array = _s.stood_in.keys()
+	paths.sort_custom(func(a: String, b: String) -> bool: return _s.stood_in[a] > _s.stood_in[b])
+	return paths.slice(0, most).map(func(path: String) -> String: return "%s:%d" % [path.trim_prefix("res://"), _s.stood_in[path]])
 
 static func stand_in_mesh(path: String) -> Mesh:
 	var row: Array = _row_of(path)

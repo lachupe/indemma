@@ -253,6 +253,7 @@ func merge_total(leg: Dictionary) -> void:
 		owners[owner] = float(owners.get(owner, 0.0)) + float(leg["owners"][owner])
 
 func print_leg(name: String, start: String, s: Dictionary) -> void:
+	print("STANDINS %s leg=%s %s" % [label, name, " ".join(PackedStringArray(KitLoad.stood_in(15)))])
 	var frames: Array = (s["walk"] as Array).duplicate()
 	frames.append_array(s["stay"])
 	var proc: Dictionary = proc_numbers()
