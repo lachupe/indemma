@@ -352,8 +352,9 @@ func finish(view: MapRoomView, now: bool = true) -> bool:
 	# Children laid by a job before another in the same holder (a border's batches where the next border's would have stood).
 	var shifted: Dictionary = {}
 	var rocky: bool = false
+	var tail: Callable = entry.get("tail", Callable())
 	for order: int in range(by_order.size()):
-		if order == 3 and rocky:
+		if order == 3 and rocky and not tail.is_valid():
 			view.mark_rock()
 			# The bands' rock under the ice of the chasm of Unqalome as the rest of the room (TODO FEAT.50).
 			IceCoat.again(view)
@@ -382,6 +383,8 @@ func finish(view: MapRoomView, now: bool = true) -> bool:
 				floor_arrays = (use as FloorJob).arrays
 	if bake != null and (bake.recording or bake.checking):
 		bake.record(view.id, laid_outs, floor_arrays)
+	if tail.is_valid():
+		tail.call()
 	return true
 
 ## How often a room goes back to the worker for the bands that lacked a piece of the kit.
@@ -411,6 +414,13 @@ func _again(id: int, entry: Dictionary) -> bool:
 	_urgent.push_front(id)
 	_start_batch()
 	return true
+
+func then(view: MapRoomView, tail: Callable) -> void:
+	var entry: Dictionary = waiting.get(view.get_instance_id(), {})
+	if entry.is_empty():
+		tail.call()
+		return
+	entry["tail"] = tail
 
 ## The rooms that wait, laid at once (the tests' settling; nothing in play calls it).
 func finish_all() -> void:

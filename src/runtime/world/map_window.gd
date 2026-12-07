@@ -1961,12 +1961,6 @@ func create_room(id: String, ways_cache: Dictionary = {}) -> void:
 	wall_fade.look_again(id)
 	created_count += 1
 
-## Builds a room's view as a room of `frame` -- the frame drawn, or the frame a room built ahead of the body belongs
-## to (build_ahead()): it stands where that frame places it -- shown or hidden, and gives it back; whose it is (the
-## rooms drawn, the rooms at rest, an entry of the cache) is the caller's to say. `ways_cache` as create_room()'s.
-## `stepwise` (a room built out of sight): its bands' bodies and its floor's arrays are left to a worker thread
-## (RoomPlans) and laid when they are made (stream(), or wake() where the window comes to the room first); `urgent`:
-## a room the window draws, whose plan is made before those of the rooms built for the body's reach.
 func make_room(id: String, ways_cache: Dictionary, frame: StringName, shown: bool, ceiling: bool, stepwise: bool = false,
 		urgent: bool = false) -> MapRoomView:
 	var layout: MapLayout = catalogue.layout
@@ -1974,64 +1968,55 @@ func make_room(id: String, ways_cache: Dictionary, frame: StringName, shown: boo
 	if timer != null: timer.begin()
 	warmer.note_built(id)
 	var view := MapRoomView.new()
-	# A room of a miniature is built as the miniature built it (MapRoomView.miniature): no lamp but while the
-	# body is in it (welcome_body()), and its floor level, but for a perch over its foot.
 	view.miniature = layout.realised(id)
 	view.visible = shown
 	view.phases = timer
 	view.plans = plans
-	# The window's edge layer, known to the room while it rests out of the tree too (EdgeLayer.of(): a band laid then, RoomPlans).
 	view.edge_layer = edges; view.ground_facts.shaped = shaped
 	view.drawn_view_of = view_of; view.model_walled = turf_walled
 	add_child(view)
 	view.transform = RectIndex.room_transform(layout, id, frame, origin)
-	shaped.shaped_changed()  # where a room stands is what the surface index is keyed by
+	shaped.shaped_changed()
 	if timer != null: timer.lap(RoomPhases.NODE)
 	if stepwise:
 		plans.begin(view, urgent)
 		view.soil_near = resting_pool.soil_shared()
-	# The room's shell, its ground and what grows on it (room.dressing inside it), named in the long-frame log.
 	FrameBudget.begin(&"room.build", id)
 	view.build_map_room(catalogue, overlay, id, buildings, ways_cache)
 	FrameBudget.end(&"room.build")
 	view.soil_near = null
-	if stepwise:
-		plans.end(view)
-	# Its walls and floor in what the readings say they are made of (TODO Y.21): once its sides and floor stand.
+	if stepwise and plans.end(view):
+		if timer != null:
+			timer.note(id)
+			view.phases = null
+		plans.then(view, finish_room.bind(view, id, ceiling, null))
+		return view
+	return finish_room(view, id, ceiling, timer)
+
+func finish_room(view: MapRoomView, id: String, ceiling: bool, timer: RoomPhases) -> MapRoomView:
+	var layout: MapLayout = catalogue.layout
 	RoomMaterials.dress(view, catalogue, overlay)
-	# Its walls up to a ceiling that hangs higher than they stand (TODO FEAT.18, step 2): once they are dressed.
 	RoomSides.raise_walls(view, catalogue, overlay, buildings)
 	view.build_vault_fill(catalogue, overlay)
-	# After the room, so that props can see what the terrain put down and keep out of it.
 	FrameBudget.begin(&"room.props")
 	MapProps.build(view, catalogue, overlay)
-	GemStand.stand(view, catalogue); ZoneDressing.lay(view)   # the gem in its socket (FEAT.287); a play zone's dressing at its scale (FEAT.268)
+	GemStand.stand(view, catalogue); ZoneDressing.lay(view)
 	FrameBudget.end(&"room.props")
 	if timer != null: timer.lap(RoomPhases.PROPS)
-	# The walls at a raised bridge's ends, which read its prop's look (BridgeAbutment).
 	BridgeAbutment.build(view, catalogue, overlay)
-	# The mobs that belong in it (RoomMobs; Game > Mobs, off as shipped): each one's stand under the view, its body over its frames (stream()).
 	if mobs != null:
 		mobs.build(view, catalogue)
-	# A room drawn over a rectangle other than a cell is drawn stretched over it; what stands in it keeps its
-	# shape, at the room's scale (docs/current/map-layout.md, "Rooms as rectangles").
 	LocalSpaceRoot.unstretch_by(view, layout.dims_of(id), drawn_scale(id))
 	if view.miniature:
 		LocalSpaceRoot.quiet_labels(view, drawn_scale(id))
-	# The deck of a bridge whose banks cannot rise arches over its river (GroundHeight.deck_arch(), the bake's verdict): bent once its prop
-	# stands at its final scale, and the river's view told, for the walk.
 	BridgeArch.settle(view, catalogue)
-	# Molten rock over the floor of a room that is lava, and its red light (LavaPool).
 	LavaPool.build(view, catalogue, overlay)
 	view.mark_rock()
-	# The ice of the chasm of Unqalome over all of it (TODO FEAT.50): its rooms alone.
 	IceCoat.coat(view, catalogue)
 	view.overhead = over_head(view.id)
 	if ceiling:
 		view.set_ceiling(true)
 	if timer != null: timer.lap(RoomPhases.FINISH)
-	# The shaders of whatever it is drawn in stay when it goes (MaterialLibrary's header): a room's own material of
-	# a combination nothing else had took its shader with it as the room was freed, and the game waited.
 	MaterialLibrary.keep_under(view)
 	if timer != null:
 		timer.lap(RoomPhases.KEEP)
