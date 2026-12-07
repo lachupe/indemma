@@ -4934,7 +4934,7 @@
    ],
    "mirrors": [
     {
-     "file": "bake/doorway_openings.py",
+     "file": "bake/edges/doorway_openings.py",
      "of": "src/shared/map/doorway_openings.gd",
      "parity": "tests/test_wall_kits_parity.py"
     }

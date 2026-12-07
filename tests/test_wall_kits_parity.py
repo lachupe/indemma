@@ -6,7 +6,8 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import doorway_openings, wall_kits  # noqa: E402
+from bake import wall_kits  # noqa: E402
+from bake.edges import doorway_openings  # noqa: E402
 
 FIXTURE = os.path.join(ROOT, "tests", "fixtures", "parity", "wall_kits.json")
 

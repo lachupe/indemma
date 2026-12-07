@@ -4,8 +4,8 @@ import math
 
 import numpy as np
 
-from bake import doorway_openings, wall_kits
-from bake.edges import doors
+from bake import wall_kits
+from bake.edges import doors, doorway_openings
 from bake.room_facts import facts, look
 from bake.room_facts import presentation as p
 from bake.room_facts.catalogue import SIDES
