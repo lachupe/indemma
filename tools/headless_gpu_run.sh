@@ -220,6 +220,12 @@ setsid env "${keep_display[@]}" \
   timeout "$limit" nice -n "$NICE" "${launch[@]}" \
     --rendering-method "$method" --rendering-driver "$driver" --disable-vsync "$@" > "$out/godot.log" 2>&1 &
 runner=$!
+stop_runner() {
+  pkill -TERM -s $runner 2>/dev/null
+  sleep 3
+  pkill -KILL -s $runner 2>/dev/null
+}
+trap 'stop_runner; kill $sampler 2>/dev/null; exit 143' TERM INT HUP
 # Godot 4.7.2 can hang in quit() under this compositor (every thread in a futex wait, seen with Forward+ and with
 # Compatibility): once the log shows the probe's last line (--done), it gets 20 s to exit and is then killed.
 done_at=0 hung=0
@@ -228,9 +234,7 @@ while kill -0 $runner 2>/dev/null; do
   if [[ $done_at -eq 0 ]] && grep -qE "$done_re" "$out/godot.log" 2>/dev/null; then done_at=$SECONDS; fi
   if [[ $done_at -gt 0 && $((SECONDS - done_at)) -ge 20 ]]; then
     hung=1
-    pkill -TERM -s $runner 2>/dev/null
-    sleep 3
-    pkill -KILL -s $runner 2>/dev/null
+    stop_runner
     break
   fi
 done

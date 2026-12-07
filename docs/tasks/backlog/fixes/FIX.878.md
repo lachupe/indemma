@@ -60,3 +60,8 @@ with a plate-fitted way loses plate. Planes dry run of the block 204,238,-153,-1
 (before 5.12-5.24, the field's slope inside its walls); 34 points moved in the block, at most 0.07.
 NEEDS BAKE: bake_ways' plate_nowhere count (tests/way_plate_ratchet.json left at 14; lower it when the bake shows 12 or 13);
 the whole map's peel count read from the bake's planes report (plates_on_shared_cores).
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): unclear: the close view shows one flat floor but grass tufts show inside the west half and the play views are too dark to read
+Missing view: 121320 in daylight: close and play views over the floor, to see that no grass or ground shows through inside the Decaying Building and the trapdoor sits on one flat floor

@@ -53,3 +53,8 @@ Implemented: ExitRule.far() in both languages; far_end() asks it.
 Validation: test_exit_rule (parity, drawn check skipped until the bake), test_fact_owners, exit_rule_smoke (gate).
 Next action: the bake; then the drawn check must pass (6919:up|119854:down).
 Blockers / unverified: none
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no: the words ask that 6919 up pair with 119854 (whose down leads back), not a one-way climb into Dark Dip 6923; all five pictures (6919-up, play-north, play-south, overview, close) show only the cave floor of 6919 with a CLIMB marker and up arrow at its north wall; the room above is not drawn, so which target the climb reaches cannot be read
+Missing view: rooms 6919 and 119854 together: side view at the north wall of 6919 with the upper storey drawn, showing the climb arriving at 119854's way down (not at Dark Dip 6923), daylight; or prove by the drawn check 6919:up|119854:down in test_exit_rule after the bake

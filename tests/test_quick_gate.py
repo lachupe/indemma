@@ -52,6 +52,9 @@ while read -r _ verb path; do
   esac
 done < <(grep -E '^# (reads|lists|asks): ' "$script")
 [[ -z "${ENGINE_SLEEP:-}" ]] || { echo $$ > "$ENGINE_LOG.pid"; exec sleep "$ENGINE_SLEEP"; }
+if [[ -n "${ENGINE_HOLD:-}" && "$(basename "$script" .gd)" == "${ENGINE_HOLD_TEST:-}" ]]; then
+  until rm "$ENGINE_HOLD" 2>/dev/null; do sleep 0.05; done
+fi
 killed="$(sed -n 's/^# killed: //p' "$script")"
 [[ -z "$killed" ]] || exit "$killed"
 grep -q FAIL "$script" && exit 1
@@ -1061,15 +1064,19 @@ class Verifier(Scratch):
         heads_dir = self.repo / ".git/verifier/heads"
         seen = self.repo / ".git/verifier/last-seen"
         status = self.repo / ".git/verifier/status"
-        loop = subprocess.Popen(["tools/verifier.sh", "--poll=1"], cwd=self.repo, env={**self.env, "ENGINE_SLEEP": "3"},
+        release = self.tmp / "release"
+        loop = subprocess.Popen(["tools/verifier.sh", "--poll=1"], cwd=self.repo,
+                                env={**self.env, "ENGINE_HOLD": str(release), "ENGINE_HOLD_TEST": "gamma_smoke"},
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
             deadline = time.time() + 100
 
-            def wait_for(what, condition):
+            def wait_for(what, condition, releasing=False):
                 while not condition():
                     self.assertLess(time.time(), deadline, what)
                     self.assertIsNone(loop.poll(), "the loop ended")
+                    if releasing:
+                        release.touch()
                     time.sleep(0.05)
 
             def in_the_map_tier(sha):
@@ -1082,7 +1089,9 @@ class Verifier(Scratch):
                 wait_for(f"head {i} never reached its map tier", lambda: in_the_map_tier(heads[-1]))
                 (self.repo / f"src/more{i}.gd").write_text(f"# {i}\n")
                 heads.append(self.commit(f"landing {i}"))
-            wait_for("the last head was never verified", lambda: seen.exists() and seen.read_text().strip() == heads[-1])
+                release.touch()
+            wait_for("the last head was never verified", lambda: seen.exists() and seen.read_text().strip() == heads[-1],
+                     releasing=True)
             said = [(heads_dir / f"{h[:7]}.txt").read_text() for h in heads]
             self.assertIn("serial 1 not run this head (a newer head waited; 1 head(s) without)", said[0])
             self.assertIn("result: GREEN: fast 4 of 4, map 1 of 1, serial 1 not run", said[0])

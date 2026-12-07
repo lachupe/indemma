@@ -108,3 +108,8 @@ front `at` at the front room's middle), schema, reader (spaces.py), relief_of() 
 (off_storey_rows, drawn_floors, surface_io under_water, fall_beds), facts forbids. Python: the 14 side/house modules first failed only for
 store files missing in the fresh worktree; after tools/worktree_setup.sh all picked modules pass. Godot proof and quick_gate not run
 (the package bake held the memory). found.json is not regenerated here (its one writer is found_refresh.sh at landing).
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): The ask is that found.json's bake section stays identical between two lands when nothing is edited. A picture cannot show that. The 9211 bridge and the 110305 ruin look ordinary, but one bake's look cannot show drift between bakes.
+Missing view: No room view can show this: prove it instead. Run found_refresh twice on the same map and hand layers; the bake section (levels' lift and the spaces' relief_at) must be byte-identical, with the stairwell front spots at 9211 and 110305 unchanged.

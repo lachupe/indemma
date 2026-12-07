@@ -72,3 +72,8 @@ town rooms healed: 2429, 2430, 117734-117872, Combe's 118073-118158; none newly 
 cultivated 54 -> 54. plate_nowhere: none of the healed rooms has a plate-fitted way, so the estimate stays FIX.878's 12 (ratchet 14
 untouched).
 NEEDS BAKE: the planes report's plates_on_shared_cores count; bake_ways' plate_nowhere (expect 12, from FIX.878).
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): All 12 pictures are night. In 2429 Tembur's Pet Store, 2430 Small Hobbit Hole and 117734 Dirt Road the tiny floors are too dark and small to tell whether each floor is whole or cut back by its neighbour.
+Missing view: Daylight, close and steep from above at low height, over Hobbiton 2429, 2430 and 2431 side by side, and over Bree's 117734 and 117735: each room's floor should be seen whole up to its walls or edges, with no strip of the neighbour's land through it.

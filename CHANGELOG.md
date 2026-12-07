@@ -6,6 +6,40 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-07 — docs: FIX.987 filed, the cause of float_smoke's red (ladder tops planned before the fine ground's last write)
+
+## 2026-12-07 — A pooled map list starts the tests the verifier named first before the rest, as unpooled runs do.
+
+## 2026-12-07 — tools: a ticket capture of many views runs as several Godot runs that each fit the 900 s light-job limit, instead of one run cut at 900 s
+
+## 2026-12-07 — client: engine errors sent with a bug report no longer carry the character's profile folder name
+
+## 2026-12-07 — tools: tools/job.sh start --when-free NAME -- CMD waits in one first-come queue (no package, low memory pressure); hand-written wait loops over job.sh list are refused
+
+## 2026-12-07 — docs: FIX.986 filed, the exit-leak regression that holds five tickets off prove
+
+## 2026-12-07 — tools: the verifier notices a finished test part at once (it waited up to 2 s), and test_quick_gate runs in about half the time
+
+## 2026-12-07 — docs: FIX.986 filed, the exit-leak regression that holds five tickets off prove
+
+## 2026-12-07 — docs: FIX.986 filed, the exit-leak regression that holds five tickets off prove
+
+## 2026-12-07 — docs: FIX.986 filed, the exit-leak regression that holds five tickets off prove
+
+## 2026-12-07 — tools: an off-screen capture Godot no longer runs on after its slot's time limit
+
+## 2026-12-07 — Pooled map tests: a header asking for more than the pool gives runs alone, and the slot key stays with its Godot.
+
+## 2026-12-07 — The map tier runs its tests in pooled shared Godots (one engine start and one parsed map per group instead of per test); the 14 tests over 8.5 GB or 200 s keep a Godot of their own.
+
+## 2026-12-07 — tools: a shared landing red must fail main's own checks
+
+## 2026-12-07 — A landing no longer takes a red as main's when the same test fails for another reason.
+
+## 2026-12-07 — Picture check of the last 9 arch tickets: FIX.370 sent back to fixing, 8 retakes; the debt is down to 25.
+
+## 2026-12-07 — Picture check of 10 more tickets: 3 passed to you, 2 sent back to fixing, 5 retakes.
+
 ## 2026-12-07 — FIX.924 and FIX.917 proven by named tests and closed.
 
 ## 2026-12-07 — Picture check of 10 more tickets: 1 passed to you, 3 sent back to fixing, 6 retakes; FIX.978 rewritten.
@@ -263,37 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-05 — Developer tests: a tour may not hold the game's main thread past 100 ms more often than today.
 
 ## 2026-12-05 — Tree shadows "Near" now stays round your character at every zoom (it vanished once you zoomed out a little), and small props and clutter no longer thin out round you when you zoom out; how far small pieces are drawn now follows their size.
-
-## 2026-12-05 — The game starts faster: the world's shipped edits are read as one ready file instead of being merged every start.
-
-## 2026-12-05 — Way-out-only fronts carry an allowed reason for drawing nothing
-
-## 2026-12-05 — A way down's arrow in a cave no longer hides in the rock
-
-## 2026-12-05 — Stairs and ladders no longer stick into a room drawn over part of their own
-
-## 2026-12-05 — No more blue strips beside rooms placed off their cell on the world's land
-
-## 2026-12-05 — A place whose name says village or town is drawn as one by the same words everywhere; a ruined farm's gate stays a gate
-
-## 2026-12-05 — A place you can only leave (the Lonely Hill and 20 others) no longer shows an entrance outside
-
-## 2026-12-05 — Places you set by hand as a house or hut keep that look even where their group says village
-
-## 2026-12-05 — Walking past walls and hedges stutters less: their pieces are prepared off the main thread.
-
-## 2026-12-05 — A press on your hit-point bar that you let go off the bar, or end with a right click or Escape, now changes nothing.
-
-## 2026-12-05 — A click on your hit-point bar sets your wimpy to the hit points at that point, and a new button beside the bar (bindable to a key) sets wimpy 999 to flee at the first blow.
-
-## 2026-12-05 — Developer tools: every part of the game that works each frame is named in the frame log.
-
-## 2026-12-05 — The bake's people and reading facts steps run on a local piece store (ADR 0256): a map or hand edit recomputes only the rooms it reaches.
-
-## 2026-12-05 — The game's frame log now records how long the graphics card took for each frame, for finding slow scenes.
-
-## 2026-12-05 — The game's frame log now says how long the graphics card took each frame, so slow frames can be told apart: the card's or the game's own work
-
-## 2026-12-05 — Developer tools only: perf tours and quick perf probes stop when the world loaded without its land, instead of measuring a world far lighter than the game's.
-
-## 2026-12-05 — A game window you are not using (another window has the keyboard and the pointer is outside it) now draws only 10 frames a second, so the graphics card rests; the game keeps reading MUME and the transcript as before, and draws fully again the moment you click, type or move the pointer into it.
