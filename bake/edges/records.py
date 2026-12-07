@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from bake.edges import doors, portals
+from bake.edges import checks, doors, portals
 from bake.room_facts import presentation as p
 from bake.room_facts.catalogue import DIRECTIONS, OPPOSITE, SIDES
 
@@ -43,6 +43,7 @@ class Records:
         self.closed = []
         self.made_from = {}
         self.questions = {}
+        self.clashes = []
         self._into = None
         self.doors = doors.Doors(step, self)
         self.portals = portals.Portals(step)
@@ -125,6 +126,7 @@ class Records:
         if made is None:
             return None
         a_face = (made["a"], made["dir_a"])
+        self.clashes.extend(checks.clash(self.held_across(made), made, rid, direction))
         first = self.by_face.get(a_face)
         if first is None:
             first = made
@@ -136,6 +138,11 @@ class Records:
         self.by_face.setdefault(face, first)
         self.way_keys.setdefault(face, first["key"])
         return first
+
+    def held_across(self, made):
+        if not made["b"]:
+            return None
+        return self.by_face.get((made["a"], made["dir_a"])) or self.by_face.get((made["b"], made["dir_b"]))
 
     def note(self, key, asked):
         if not key or not asked:

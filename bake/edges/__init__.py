@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from bake.edges import accents, doors as door_rules, exits, frames, houses, kinds, kit_face, land_ask, land_if, one_way, portal_look, portals as portal_rules, records, runs, way_sides
+from bake.edges import accents, checks, doors as door_rules, exits, frames, houses, kinds, kit_face, land_ask, land_if, one_way, portal_look, portals as portal_rules, records, runs, way_sides
 from bake import wall_kits
 from bake.room_facts import presentation as p, ways, words
 from bake.room_facts.catalogue import OPPOSITE, SIDES, Catalogue
@@ -207,12 +207,21 @@ def decided(step):
     return held, made, edges, side_rows(held, edges)
 
 
-def table(map_folder, layout):
-    step = Step.of_seed(map_folder, layout)
+def run(map_folder, layout):
+    return of_step(Step.of_seed(map_folder, layout))
+
+
+def of_step(step):
     held, made, edges, sides = decided(step)
     stood = houses.records(step)
     standing = houses.models(stood)
-    return {"schema": SCHEMA, "rooms": len(step.catalogue.rooms), "counts": counts(edges), "edges": edges,
-            "doors": held.doors.section(), "exit_doors": exits.exit_doors(step), "frames": frames.frames(step), "houses": stood, "kit_table": kit_table(),
-            "land_if": asked_land(held, made, edges, sides["rows"]), "models": standing, "models_inside": houses.models_inside(step, standing),
-            "sides": sides, "unplaced": exits.unplaced(step), "world": frames.world_moved(step)}
+    whole = {"schema": SCHEMA, "rooms": len(step.catalogue.rooms), "counts": counts(edges), "edges": edges,
+             "doors": held.doors.section(), "exit_doors": exits.exit_doors(step), "frames": frames.frames(step), "houses": stood, "kit_table": kit_table(),
+             "land_if": asked_land(held, made, edges, sides["rows"]), "models": standing, "models_inside": houses.models_inside(step, standing),
+             "sides": sides, "unplaced": exits.unplaced(step), "world": frames.world_moved(step)}
+    checks.stop(checks.found(step.catalogue, made, edges, held.clashes))
+    return whole, checks.report(made, whole["unplaced"])
+
+
+def table(map_folder, layout):
+    return run(map_folder, layout)[0]

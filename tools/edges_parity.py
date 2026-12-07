@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -11,10 +12,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT]
 from bake import edge_pieces, edges, map_seed, paths, transform_layout_rooms  # noqa: E402
+from bake.edges import checks  # noqa: E402
 
 PRODUCER = "bake/steps/bake_edges.gd"
 KEYED_LISTS = {"edges": "key"}
 SAMPLES = 5
+REPORT_FIRST = re.compile(r"^edges: \d+$")
+REPORT_LINES = 8
+LAST_LINE = re.compile(r"^bake_edges: (\d+ edges, \d+ doors, \d+ asking the land) -> ")
+STOPPED = re.compile(r"bake_edges: (\d+ problems, nothing written)")
 
 
 def folder_of(name):
@@ -39,7 +45,7 @@ def make_reference(map_folder, name):
     out = reference_path(name)
     if os.path.exists(out):
         os.remove(out)
-    log = os.path.join(folder_of(name), "godot.log")
+    log = log_path(name)
     cmd = ["env", "MUME_WORLD_FINE=%s" % empty_folder(name), "INDEMMA_HEIGHTS=off", "tools/godot_slot.sh", "./run.sh", "--headless",
            "--script", PRODUCER, "--", "--map=%s" % os.path.abspath(map_folder), "--emit=%s" % out]
     with open(log, "wb") as handle:
@@ -79,6 +85,47 @@ def read_reference(name):
         raise SystemExit("edges_parity: no reference for %s: run `ref` first" % name)
     with open(path, "rb") as handle:
         return json.loads(edge_pieces.ungz(handle.read()))
+
+
+def log_path(name):
+    return os.path.join(folder_of(name), "godot.log")
+
+
+def said_by_godot(lines):
+    starts = [n for n, line in enumerate(lines) if REPORT_FIRST.match(line)]
+    last = [found.group(1) for found in map(LAST_LINE.match, lines) if found]
+    stopped = [found.group(1) for found in map(STOPPED.search, lines) if found]
+    return {"report": "\n".join(lines[starts[-1]:starts[-1] + REPORT_LINES]) if starts else None, "last": last[-1] if last else None,
+            "problems": stopped[-1] if stopped else "none"}
+
+
+def read_said(name):
+    path = log_path(name)
+    if not os.path.isfile(path):
+        raise SystemExit("edges_parity: no producer log for %s: run `ref` first" % name)
+    with open(path, encoding="utf-8", errors="replace") as handle:
+        return said_by_godot(handle.read().splitlines())
+
+
+def said_by_python(map_folder, layout):
+    try:
+        table, report = edges.run(map_folder, layout)
+    except checks.Problems as stopped:
+        return None, {"report": None, "last": None, "problems": str(stopped), "lines": stopped.said()}
+    return table, {"report": report, "last": checks.summary(table), "problems": "none"}
+
+
+def compare_said(ours, theirs):
+    found = {}
+    for part in ("report", "last", "problems"):
+        mine, ref = ours[part], theirs[part]
+        if mine == ref:
+            found["said." + part] = {"state": "EQUAL"}
+            continue
+        pairs = list(zip((mine or "").split("\n"), (ref or "").split("\n")))
+        samples = ["%s against %s" % (a[:90], b[:90]) for a, b in pairs if a != b][:SAMPLES]
+        found["said." + part] = {"state": "DIFFERENT", "samples": samples + list(ours.get("lines", ()))[:SAMPLES]}
+    return found
 
 
 def rooms_near(seed, centre, steps):
@@ -212,7 +259,9 @@ def main(argv=None):
     if a.what == "layout":
         print(make_layout(a.map, name))
         return 0
-    report = compare(edges.table(a.map, read_layout(name)), read_reference(name))
+    table, said = said_by_python(a.map, read_layout(name))
+    report = compare(table, read_reference(name)) if table is not None else {}
+    report.update(compare_said(said, read_said(name)))
     say(report)
     wanted = ("EQUAL",) if a.whole else ("EQUAL", "NOT PORTED")
     return 0 if all(found["state"] in wanted for found in report.values()) else 1
