@@ -520,6 +520,27 @@ class Rules(unittest.TestCase):
                 hall.kit = "dwarven"
                 self.assertGreater(len(mesh.jambs(StoreyField(p, 0))[0][1]), 0, "%s at %s: the face stands whatever the kit" % (owner, (x, y)))
 
+    def test_a_shell_room_keeps_its_floor_to_its_side_into_a_room_it_does_not_draw(self):
+        for sky, lift in (("open", -0.8), ("open", 2.4), ("roofed", -1.5), ("roofed", 1.0)):
+            cave = room(1, 10, 10)
+            other = R.Room("2", "Beyond", "SHALLOW" if sky == "open" else "INDOORS", 9.5, 8.5, 1.0, 1.0, 0, lift, "dwarven", "built", False, sky=sky)
+            p = place([cave, other])
+            p.stubs.append(("1", R.STEP["south"], "open", "2"))
+            (cx, cy), (hx, hy) = cave.centre, cave.half
+            along = np.linspace(cx - hx * 0.9, cx + hx * 0.9, 9)
+            for depth in (0.0, 0.5, 2.0):
+                fl, _ce = mesh.heights(StoreyField(p, 0), along, np.full(along.shape, cy - hy + depth))
+                self.assertTrue(np.allclose(fl, cave.floor), "%s room %.1f off: the shell's floor %.2f in from its side is its own room's, not %s"
+                                % (sky, lift, depth, np.round(fl, 2)))
+
+    def test_two_shell_rooms_still_blend_their_floors_at_their_side(self):
+        low, high = room(1, 10, 10), room(2, 10, 9)
+        high.floor = 1.0
+        p = place([low, high], ways=[("1", "2")])
+        (cx, cy), (hx, hy) = low.centre, low.half
+        fl, _ce = mesh.heights(StoreyField(p, 0), np.array([cx]), np.array([cy - hy]))
+        self.assertTrue(0.2 < float(fl[0]) < 0.8, "two shell rooms meet between their floors: %.2f" % float(fl[0]))
+
     def test_a_room_under_the_sky_is_no_built_room_and_a_way_into_it_ends_open(self):
         cave = room(1, 10, 10)
         hall = R.Room("2", "Hall", "INDOORS", 10.5, 9.5, 1.0, 1.0, 0, 0.0, "dwarven", "built", False, sky="roofed")

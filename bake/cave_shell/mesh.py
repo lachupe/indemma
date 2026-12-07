@@ -107,24 +107,13 @@ def heights(f, px, py):
         fl += w * r.floor
         ce += w * (r.floor + room_height(f.place, r))
     fl, ce = fl / total, ce / total
-    for o in f.place.rooms.values():      # under a built room of a storey above, the blend of a tall neighbour's ceiling stops too
+    for o in f.place.rooms.values():
         if o.storey > f.storey and not o.shell and o not in f.place.voids:
             (cx, cy), (hx, hy) = o.centre, o.half
             under = (np.abs(px - cx) < hx + 0.5) & (np.abs(py - cy) < hy + 0.5)
             top = UNDER_ROOM if o.storey == f.storey + 1 else (o.storey - f.storey) * LEVEL - 0.3
             ce = np.where(under, np.minimum(ce, fl + top), ce)
-    fl, ce = toward_open(f, px, py, fl, ce)
     return ramped(f, px, py, fl, ce)
-
-
-def toward_open(f, px, py, fl, ce):
-    for o in getattr(f, "open", []):
-        (cx, cy), (hx, hy) = o.centre, o.half
-        share = 1.0 - np.clip(past_box((cx - hx, cy - hy, cx + hx, cy + hy), px, py) / OPEN_LEVEL, 0.0, 1.0)
-        tall = ce - fl
-        fl = fl + (o.floor - fl) * share
-        ce = fl + tall
-    return fl, ce
 
 
 PASSAGE_FADE = 2.0     # units past a side passage's hollow over which its ramp eases out to the storey's own floor and roof
@@ -212,8 +201,8 @@ def normals(v, tri):
 def floor_field(f, X, Y, CF, seed):
     """The cave's ground. Flat on the walking lines, where figures stand and under every way up or down (stands_flat()), so nobody walks
     on a bump and a way reaches its storey; away from them it rolls, rises to
-    meet the wall, and past the rooms of a vast place it heaps into mounds. Never under the walked level. Level at a side a way crosses into
-    a built room (OPEN_LEVEL), whose floor it meets there, and at a way out's flat end."""
+    meet the wall, and past the rooms of a vast place it heaps into mounds. Never under the walked level. Level, at its own room's floor, at a side a way
+    crosses into a room it does not draw (OPEN_LEVEL), whose ground meets it there (MapElevation.holds_level()), and at a way out's flat end."""
     base, _ = heights(f, X, Y)
     share, own = way_floors(f, X, Y)
     base = base + share * (own - base)      # a way stands at its own room's floor, not at the blend of its neighbours' (FIX.931, 60833)
