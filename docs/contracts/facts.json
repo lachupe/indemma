@@ -1206,6 +1206,36 @@
    "state": "settled"
   },
   {
+   "id": "way.kind",
+   "sees": "what a way up or down is: its kind (stairs, a winding stair, a ladder, a rope, a slope, a tree, a hole, water ...), where the map said it (the room's words, the terrain, a door's name, a hand's line) and what it is made of; the edge record's `way`",
+   "stage": "4 edges",
+   "owner": "bake/room_facts/ways.py:way_of",
+   "record": "data/world/edges.json.gz (a vertical record's `way`: kind, material, origin)",
+   "readers": [
+    "bake/edges/__init__.py",
+    "bake/room_facts/facts.py",
+    "bake/edges/edge_ways.gd",
+    "bake/ways/way_rules.gd",
+    "bake/layout/space_elevation.gd",
+    "src/shared/rooms/edge_way.gd"
+   ],
+   "mirrors": [
+    {
+     "file": "bake/ways/room_ways.gd",
+     "of": "bake/room_facts/ways.py",
+     "parity": "tests/test_edges_ways.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_edges_ways.py",
+    "tests/stairs_smoke.gd"
+   ],
+   "drawn_check": "tests/stairs_smoke.gd (each kind set on a room builds that kind's way in the room's view and it fits; a hand's kind stands over the said one)",
+   "ticket": "the edges port, the way slice (EdgeWays._vertical's `way` in Python: Step.vertical_way() asks way_of; tools/edges_parity.py holds the two equal on the proof maps until the Godot step goes at the switch)",
+   "state": "settled"
+  },
+  {
    "id": "way.side",
    "sees": "a way through a side: its window, leaf and state",
    "stage": "4 bake Godot steps",
