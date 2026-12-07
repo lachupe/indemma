@@ -41,8 +41,7 @@ func start(id: String, looped: bool) -> Start:
 		voice.finished.connect(func() -> void: drop(voice))
 	var path: String = sounds.path_of(playable)
 	pending[voice] = path
-	KitLoad.request(path)
-	poll()
+	KitLoad.late(path, arrived.bind(voice, path))
 	return Start.PLAYING
 
 func stop(id: String) -> int:
@@ -81,21 +80,13 @@ func drop(voice: AudioStreamPlayer) -> void:
 	voice.stop()
 	voice.queue_free()
 
-func _process(_delta: float) -> void:
+func arrived(got: Resource, voice: AudioStreamPlayer, path: String) -> void:
+	if not is_instance_valid(voice) or pending.get(voice, "") != path:
+		return
+	pending.erase(voice)
 	FrameBudget.begin(&"audio.commands")
-	if not pending.is_empty():
-		poll()
+	begin(voice, got as AudioStream)
 	FrameBudget.end(&"audio.commands")
-
-func poll() -> void:
-	KitLoad.poll()
-	for voice: AudioStreamPlayer in pending.keys():
-		var path: String = pending[voice]
-		if KitLoad.reading(path):
-			continue
-		pending.erase(voice)
-		var held: AudioStream = KitLoad.take(path) as AudioStream
-		begin(voice, held if held != null else load(path) as AudioStream)
 
 func begin(voice: AudioStreamPlayer, stream: AudioStream) -> void:
 	if stream == null:

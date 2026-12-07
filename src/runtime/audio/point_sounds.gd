@@ -73,6 +73,7 @@ var clock: float = 0.0
 var near: Array[Source] = []
 var callers: Dictionary[String, float] = {}
 var streams: Dictionary[String, AudioStream] = {}
+var asked: Dictionary[String, bool] = {}
 
 func _init(owner_engine: SoundEngine, contexts: Contexts, catalogue: SoundCatalogue = null, table: Variant = null) -> void:
 	name = "Points"
@@ -275,21 +276,21 @@ func start(voice: Voice, source: Source, path: String, at: Vector3, looped: bool
 	voice.moved = 1.0
 	voice.player.global_position = at
 	voice.player.stream = null
-	KitLoad.request(path)
+	stream_of(path, looped)
 
 func stream_of(path: String, looped: bool) -> AudioStream:
 	if streams.has(path):
 		return streams[path]
-	KitLoad.poll()
-	if KitLoad.reading(path):
-		return null
-	var got: AudioStream = KitLoad.take(path) as AudioStream
-	if got == null:
-		got = load(path) as AudioStream
-	if got is AudioStreamOggVorbis:
-		(got as AudioStreamOggVorbis).loop = looped
-	streams[path] = got
-	return got
+	if not asked.has(path):
+		asked[path] = true
+		KitLoad.late(path, arrived.bind(path, looped))
+	return streams.get(path)
+
+func arrived(got: Resource, path: String, looped: bool) -> void:
+	var stream: AudioStream = got as AudioStream
+	if stream is AudioStreamOggVorbis:
+		(stream as AudioStreamOggVorbis).loop = looped
+	streams[path] = stream
 
 func call_round(ear: Vector3) -> void:
 	for id: String in due.keys():

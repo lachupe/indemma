@@ -105,10 +105,12 @@ static func is_stand_in(resource: Resource) -> bool:
 static func late(path: String, call: Callable) -> void:
 	if path.is_empty() or not ResourceLoader.exists(path):
 		return
-	if not playing():
-		call.call(scene(path))
-		return
 	var resolved: String = ModelTextures.resolve(path)
+	if not playing():
+		if Threads.main():
+			_s.counts["read"] += 1
+		call.call(ResourceLoader.load(resolved))
+		return
 	var found: Resource = _in_memory(resolved)
 	if found != null:
 		call.call(found)
