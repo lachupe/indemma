@@ -117,6 +117,15 @@ INPUTS = {
     "data/vocab/room_words.json": "fine_field",
     "data/course_heights.json": "read",
     "data/overlays/readings_materials.json": "read",       # bake/folk.py's people step (a room's own reading of its people), before Godot; bake/room_floors.py
+    "data/overlays/pandora_seed.json": "read",
+    "data/overlays/relief_climbs.json": "read",
+    "data/overlays/relief_scale.json": "read",
+    "data/overlays/props.json.gz": "read",
+    "data/overlays/readings_light.json": "read",
+    "data/overlays/readings_mist.json": "read",
+    "data/overlays/readings_ground.json": "read",
+    "data/overlays/places_envelopes.json": "read",
+    "data/overlays/readings_climbs.json": "read",
 }
 # the hand's layers, named once in bake/hand_layers.py (BAKE.8: its LAYERS; the only module that names their files)
 # (FEAT.137 P3: the landmarks layer is an input since its `fall` facts compile into the story's solve and the water stage, world_bake.py

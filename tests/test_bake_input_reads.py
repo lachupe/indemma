@@ -129,10 +129,32 @@ def used(statement, rel_module, local):
     return out
 
 
+def step_entries():
+    """Every entry module a step of the bake runs: world_bake.py's stages and each STEP_CODE row's Python (the piece-store transforms)."""
+    entries = [code_stages.ENTRY]
+    for row in manifest.STEP_CODE.values():
+        entries += [name for name in row.python if name not in entries]
+    return entries
+
+
+def walked():
+    """code_stages' walk from every step entry, merged: ({file: stage}, {file: {symbol: stage}}); a step's own entry runs no other step's
+    subprocess, so only world_bake.py's walk takes RUN_BY_PATH."""
+    stages, symbols = {}, {}
+    for entry in step_entries():
+        found, reached = code_stages._walked(entry) if entry == code_stages.ENTRY else code_stages._walked(entry, run_by_path={})
+        for path, stage in found.items():
+            stages.setdefault(path, stage if entry == code_stages.ENTRY else "%s %s" % (entry, stage))
+        for path, names in reached.items():
+            for name, stage in names.items():
+                symbols.setdefault(path, {}).setdefault(name, stage)
+    return stages, symbols
+
+
 class BakeInputReads(unittest.TestCase):
     def test_a_stage_whose_code_opens_a_data_file_lists_it(self):
         loose = []
-        stages, symbols = code_stages._walked()
+        stages, symbols = walked()
         for path, stage in sorted(stages.items()):
             if not path.endswith(".py"):
                 continue
@@ -148,7 +170,7 @@ class BakeInputReads(unittest.TestCase):
 
     def test_a_stage_reads_a_part_summed_file_through_its_selector(self):
         chosen = {rel: {where(manifest.PART_SUMS[rel], name) for name in names} for rel, names in selectors().items()}
-        stages, symbols = code_stages._walked()
+        stages, symbols = walked()
         defs = []
         for path in sorted(stages):
             if not path.endswith(".py"):
