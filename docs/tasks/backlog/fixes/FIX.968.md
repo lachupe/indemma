@@ -60,8 +60,10 @@ quick_gate.sh with each test named (map tier); one full map tier record on main 
   of Combe as a village that must step): six built plates of Combe's two stepped miniatures (fields-of-combe, dirt-road) read 0.06-0.26
   off the land at their centre. Their rim is 0.98 units, the fine grid 2 units: none of the four points the centre is read from lies on
   the plate, so the land there blends the neighbours' steps, and the stage contract re-floored only non-built plates. Fix (branch
-  fix/terrace-subgrid): surface_plates.centre_held() says whether those four points lie inside the plate; planes_faces_stage.contract()
-  re-floors a stepped terrace room whose centre is not held to the land read there and moves its step (surface.json terraces) alike.
+  fix/terrace-subgrid): surface_plates.centre_held() says whether those four points lie inside the plate; refloor_unheld_steps(), called
+  by planes_faces_stage.contract() once the land is final, gives a stepped terrace room whose centre is not held the floor the land reads
+  there, its plate f, its terrace step and its heights.json floor alike; a room the hand states (the terrace row's `held`) keeps its
+  floor (ADR 0180). Fact row miniature.step_floor (owner terrace_steps(), the re-floor part of its rule).
   On the 12-06 bake: 78 stepped rooms, 74 not held, every one of the 15 off by > 0.05 among them, none held and off.
 
 None yet. The eight reds already red at v0.0.1 (chasm, entrances, float, ground_edges, height_invariants,

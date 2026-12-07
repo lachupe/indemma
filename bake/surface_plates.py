@@ -447,6 +447,8 @@ def miniature_terraces(rooms, plate_by_id, held=()):
         row = {"rooms": sorted(members, key=int), "level": level}
         if steps:
             row["steps"] = {m: round(at[m] - level, 4) for m in sorted(members, key=int)}
+            if any(m in held for m in members):
+                row["held"] = sorted((m for m in members if m in held), key=int)
         out.append(row)
     return out
 
@@ -531,6 +533,9 @@ def plate_plane(p, dx, dy):
     return p["f"] + p["tilt"][0] * dx + p["tilt"][1] * dy
 
 
+FLOOR_READ = 0.05
+
+
 def centre_held(plate, box):
     """Whether the four fine points the land is read from at the plate's centre (bilinearly, as the game and the checks read it) all lie
     inside the plate's flat (its least rim radius): only then does the land at its centre read its floor. A plate narrower than the fine grid
@@ -540,3 +545,29 @@ def centre_held(plate, box):
     i0, j0 = math.floor(fx), math.floor(fy)
     reach = min(plate.get("rim") or [0.0])
     return all(math.hypot((i - fx) * UNIT, (j - fy) * UNIT) <= reach for i in (i0, i0 + 1) for j in (j0, j0 + 1))
+
+
+def refloor_unheld_steps(plates, terraces, floors, read, box):
+    """A stepped terrace room (`terraces`: surface.json's terraces list, its `steps`) whose centre the land cannot hold (centre_held()) takes
+    the floor the land reads there (`read(c)`: the land at a plate's centre, or None off the grid), once the land is final
+    (planes_faces_stage.contract()): its plate's `f`, its step in its terrace row and its room's floor (`floors`: heights.json rooms) move
+    together, so the game's floor, the plate and the land agree. A room the hand states (the row's `held`) keeps its floor (ADR 0180).
+    Returns the rooms moved."""
+    moved = []
+    for terrace in terraces:
+        steps = terrace.get("steps") or {}
+        held = set(terrace.get("held") or ())
+        for rid in sorted(steps, key=int):
+            plate = plates.get(rid)
+            if rid in held or plate is None or plate.get("kind") != "built" or centre_held(plate, box):
+                continue
+            value = read(plate["c"])
+            if value is None or abs(value - plate["f"]) <= FLOOR_READ:
+                continue
+            value = round(float(value), 4)
+            steps[rid] = round(float(steps[rid]) + value - float(plate["f"]), 4)
+            plate["f"] = value
+            if rid in floors and "floor" in floors[rid]:
+                floors[rid]["floor"] = value
+            moved.append(rid)
+    return moved

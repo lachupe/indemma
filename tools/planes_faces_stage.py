@@ -794,13 +794,8 @@ def contract(pf, world):
                 watered += 1
             plates[rid]["water"] = level_of[reach]
 
-    step_of = {}
-    for terrace in (surface.get("terraces") or {}).get("list") or ():
-        for rid in (terrace.get("steps") or {}):
-            step_of[rid] = terrace["steps"]
     for key, plate in plates.items():
-        stepped = plate.get("kind") == "built" and key in step_of and not surface_plates.centre_held(plate, box)
-        if plate.get("kind") in ("bridge", "built") and not stepped:
+        if plate.get("kind") in ("bridge", "built"):
             continue
         if "water" in plate or is_deck(plate):
             continue
@@ -813,10 +808,22 @@ def contract(pf, world):
         tx, ty = fx - i0, fy - j0
         value = (blk[0, 0] * (1 - tx) + blk[0, 1] * tx) * (1 - ty) + (blk[1, 0] * (1 - tx) + blk[1, 1] * tx) * ty
         if abs(value - plate["f"]) > 0.05:
-            if stepped:
-                step_of[key][key] = round(float(step_of[key][key]) + float(value) - float(plate["f"]), 4)
             plate["f"] = round(float(value), 4)
             refloored += 1
+
+    def read(c):
+        x = (c[0] - box["west"] + 0.5) * FINE - 0.5
+        y = (box["north"] + 0.5 - c[1]) * FINE - 0.5
+        i, j = int(np.floor(x)), int(np.floor(y))
+        cell = fine[j:j + 2, i:i + 2]
+        if i < 0 or j < 0 or cell.shape != (2, 2):
+            return None
+        tx, ty = x - i, y - j
+        return float((cell[0, 0] * (1 - tx) + cell[0, 1] * tx) * (1 - ty) + (cell[1, 0] * (1 - tx) + cell[1, 1] * tx) * ty)
+    hdoc = world.load("heights.json")
+    stepped = surface_plates.refloor_unheld_steps(plates, (surface.get("terraces") or {}).get("list") or (), hdoc["rooms"], read, box)
+    if stepped:
+        world.dump("heights.json", hdoc)
     house_solve.drop_plates(world, surface)     # FEAT.271: the last of the houses' rooms (bake/house_solve.py)
     world.dump("surface.json", surface, end="\n", separators=(",", ":"))
     # every room of water's bed lies under its water at its middle (height_invariants' floors: 98701 A Muddy Sinkhole stood 0.42 over its
@@ -845,7 +852,7 @@ def contract(pf, world):
     # the sea's mask again (bake/sea.py, FEAT.54): classes.bin's water is the tiles' now
     write_sea_mask(world, meta["classes"])
     world.dump("world.json", meta, indent="\t", ensure_ascii=False)
-    return {"plates_refloored": refloored, "plates_of_water": watered,
+    return {"plates_refloored": refloored, "stepped_refloored": stepped, "plates_of_water": watered,
             "water_rooms_bed_over_their_water": sorted(dry_over, key=lambda row: -row[1])}
 
 

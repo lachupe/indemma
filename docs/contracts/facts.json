@@ -517,6 +517,26 @@
    "state": "open"
   },
   {
+   "id": "miniature.step_floor",
+   "sees": "how high a room of a miniature stepped on a slope stands (ADR 0180): each room at the land's height under it within the land's spread, two touching rooms at most STEP_MOST apart, a room the hand states at its own floor; once the land is final, a stepped room whose centre the fine grid cannot hold (none of the four points read there on its plate) takes the floor the land reads at its centre, its plate, its step and its room's floor alike",
+   "stage": "3 bake Python",
+   "owner": "bake/surface_plates.py:terrace_steps",
+   "record": "data/world/surface.json terraces[].steps (and `held`); data/world/heights.json rooms[].floor; surface.json plates[].f",
+   "readers": [
+    "tools/room_planes.py",
+    "tools/planes_faces_stage.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_miniature_terraces.py",
+    "tests/height_invariants_smoke.gd"
+   ],
+   "drawn_check": "tests/height_invariants_smoke.gd: every plate's floor reads exactly at its centre (the stage contract's re-floor, surface_plates.refloor_unheld_steps(), is part of this owner's rule)",
+   "ticket": "FIX.968 (old red height_invariants: Combe's stepped rooms)",
+   "state": "settled"
+  },
+  {
    "id": "hand.face_line",
    "sees": "a hand cliff line's step: the land past its side stands its way (up or down) by its height",
    "stage": "3 bake Python",
