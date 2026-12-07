@@ -1,11 +1,15 @@
 ---
 id: "FIX.981"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "8ae58a572755 2026-12-07"
+stage: "shots"
+stage_note: "landed 2026-12-07, test-only: python3 tools/verify_tickets.py prove FIX.981 (no pictures)"
+prove_by: "float_smoke,ground_edges_smoke,test_gate_results.py,test_handover_check.py"
 ---
 
 # FIX.981 — The shared-reds rule compares the test name only: a red that changed its cause under the same name is accepted
