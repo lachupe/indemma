@@ -188,6 +188,10 @@ def module_stages(entry=ENTRY, root=manifest.ROOTS, stop=STOP, run_by_path=None)
     return dict(_walked(entry, root, stop, run_by_path)[0])
 
 
+def symbol_stages(entry=ENTRY, root=manifest.ROOTS, stop=STOP, run_by_path=None):
+    return {file: dict(names) for file, names in _walked(entry, root, stop, run_by_path)[1].items()}
+
+
 def _walked(entry=ENTRY, root=manifest.ROOTS, stop=STOP, run_by_path=None):
     """(module_stages()'s {file: stage}, {file: {symbol or TOP: stage}}), one walk kept while no file it read changed."""
     key = repr((entry, root, sorted(stop), sorted((RUN_BY_PATH if run_by_path is None else run_by_path).items())))

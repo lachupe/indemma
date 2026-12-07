@@ -172,6 +172,47 @@ class Declaration(unittest.TestCase):
         self.assertEqual(manifest.INPUTS.get("data/overlays/instances_hand.json"), "read")
         self.assertEqual(manifest.OUTPUTS["sites.json"], ("git", False))
 
+    def test_an_input_is_listed_no_later_than_the_first_stage_whose_code_names_it(self):
+        import ast
+        import fnmatch
+        from bake import code_stages
+        order = stale.WORLD
+
+        def listed(rel):
+            if rel in manifest.INPUTS:
+                return manifest.INPUTS[rel]
+            for name, stage in manifest.INPUTS.items():
+                if name.endswith("/") and rel.startswith(name) or "*" in name and fnmatch.fnmatch(rel, name):
+                    return stage
+            return None
+
+        def data_in(node):
+            return {n.value for n in ast.walk(node) if isinstance(n, ast.Constant) and isinstance(n.value, str)
+                    and n.value.startswith("data/") and n.value.endswith((".json", ".json.gz"))}
+
+        late, seen = [], set()
+        for file, reached in code_stages.symbol_stages().items():
+            if not file.endswith(".py"):
+                continue
+            with open(file, encoding="utf-8") as handle:
+                tree = ast.parse(handle.read())
+            held = {}
+            for node in tree.body:
+                if isinstance(node, (ast.Assign, ast.AnnAssign)) and data_in(node):
+                    held.update({n.id: data_in(node) for n in ast.walk(node) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)})
+            for node in tree.body:
+                if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) or reached.get(node.name) not in order:
+                    continue
+                named = data_in(node).union(*[held[n.id] for n in ast.walk(node) if isinstance(n, ast.Name) and n.id in held])
+                for rel in named:
+                    stage = listed(rel)
+                    if stage in order:
+                        seen.add(rel)
+                        if order.index(stage) > order.index(reached[node.name]):
+                            late.append((os.path.relpath(file, ROOT), node.name, reached[node.name], rel, stage))
+        self.assertIn("data/props/wall_kits.json", seen)
+        self.assertEqual(late, [])
+
     def test_every_input_and_every_entry_is_there(self):
         import glob
         for rel in manifest.INPUTS:
