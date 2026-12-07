@@ -45,7 +45,7 @@ CLASS = re.compile(r"^class_name\s+(\w+)", re.M)
 # src/ files that name a twinned file and keep other JSON reads, each counted (a ratchet: only down, never a new file): the line
 # counts of PARSE in the file and what they read.
 ALLOWED = {
-    "src/shared/rooms/edge_ways.gd": (1, "data/doors.json's door models (_door_model()), shipped data, no bake output"),
+    "bake/edges/edge_ways.gd": (1, "data/doors.json's door models (_door_model()), shipped data, no bake output"),
     "bake/layout/found_layer.gd": (2, "found.json (the found layer, an input in git) and found_land.json (the found tool's, not twinned)"),
 }
 

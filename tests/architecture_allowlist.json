@@ -278,7 +278,7 @@
 		"space_anchor": {
 			"res://src/shared/map/space_schema.gd": 2,
 			"res://src/runtime/features/notable_mobs.gd": 1,
-			"res://bake/rooms/room_props.gd": 1
+			"res://src/shared/map/prop_names.gd": 1
 		},
 		"private_reach": {
 			"res://tests/side_dial_smoke.gd": 1,
@@ -606,7 +606,7 @@
 		"space_anchor": {
 			"res://src/shared/map/space_schema.gd": "SpaceSchema.spaces_from_v3() (FEAT.83 step 5): a layer of schema 3 or older (a user's file, pandora.json) is read into schema 4 once, its `anchor` and `stands` read there and nowhere else.",
 			"res://src/runtime/features/notable_mobs.gd": "Not a space: a notable mob's record and its `side` (the race's side in the war).",
-			"res://bake/rooms/room_props.gd": "Not a space: a prop's record and the `side` of the room it stands by."
+			"res://src/shared/map/prop_names.gd": "Not a space: a prop's record and the `side` of the room it stands by."
 		},
 		"material_new": {
 			"res://src/runtime/world/fx_show.gd": "One ShaderMaterial per piece of a pooled spell effect (FEAT.520; the user, 2026-12-05: 'Allow, with reason'): its colour, strength and shape uniforms change every frame, which MaterialLibrary forbids, and per-instance uniforms were ruled out for Compatibility. Made once per show of FxPlayer's pool, never per hit: at most 12 shows (the Forward+ budget) of five pieces each, as CastRing and FireView make theirs.",

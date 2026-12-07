@@ -1,6 +1,6 @@
 """FEAT.364: the geometry editor is gone, and nothing names it again.
 
-The prop editor (OverlayEditor, its panel, SelectionMarker, OverlayRelayout) is all that is left under src/runtime/editor/.
+The prop editor (OverlayEditor, its panel, SelectionMarker, OverlayEdits) is all that is left under src/runtime/editor/.
 This forbids the old way across the tree: no src/ or tools/ GDScript file names a deleted editor class or file, and the
 editor's folder holds only the prop editor and its two shared pieces. Held at 0, no allowance.
 
@@ -21,8 +21,7 @@ DELETED = ["GeometryEditor", "GeometryPointer", "GeometryFields", "GeometryNear"
            "editor_extension", "editor_move_probe"]
 PATTERN = re.compile(r"\b(" + "|".join(DELETED) + r")\b")
 
-# What the editor's folder may hold: the prop editor (props/), the selection marker and the shared relayout.
-ALLOWED = {"props", "selection_marker.gd", "selection_marker.gd.uid", "overlay_relayout.gd", "overlay_relayout.gd.uid"}
+ALLOWED = {"props", "selection_marker.gd", "selection_marker.gd.uid", "overlay_edits.gd", "overlay_edits.gd.uid"}
 
 
 def gd_files():
@@ -32,7 +31,7 @@ def gd_files():
 class GeometryEditorIsGone(unittest.TestCase):
     def test_the_tree_has_files_to_scan(self):
         names = {p.name for p in gd_files()}
-        self.assertTrue({"overlay_editor.gd", "overlay_relayout.gd", "geometry_ops.gd"} <= names)
+        self.assertTrue({"overlay_editor.gd", "overlay_edits.gd", "geometry_ops.gd"} <= names)
 
     def test_no_file_names_the_deleted_editor(self):
         found = []
@@ -44,7 +43,7 @@ class GeometryEditorIsGone(unittest.TestCase):
 
     def test_the_editor_folder_holds_only_the_prop_editor(self):
         extra = sorted(p.name for p in EDITOR.iterdir() if p.name not in ALLOWED)
-        self.assertEqual(extra, [], "src/runtime/editor/ holds only props/, selection_marker.gd and overlay_relayout.gd")
+        self.assertEqual(extra, [], "src/runtime/editor/ holds only props/, selection_marker.gd and overlay_edits.gd")
 
 
 if __name__ == "__main__":

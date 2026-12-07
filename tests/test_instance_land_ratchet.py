@@ -12,7 +12,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SURROUND = os.path.join(ROOT, "src", "runtime", "world", "instance_surround.gd")
-SEA_LEVEL = os.path.join("src", "shared", "map", "sea_level.gd")
+SEA_LEVEL = os.path.join("bake", "ground", "sea_level.gd")
 SEA_LOOK = os.path.join("src", "runtime", "rooms", "map_terrain.gd")
 DECIDES_SEA = re.compile(r"SeaLevel\.(open_water|sea_sides|sea_level)\(|state\[\"has_sea\"\]\)\s*(and|:)")
 

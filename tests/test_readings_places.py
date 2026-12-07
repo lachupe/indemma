@@ -92,7 +92,7 @@ class Plan(unittest.TestCase):
         self.assertIn("already", plan([dict(rows[1], **{"with": {"masonry": "worked"}}), rows[0]])[1][0])
 
     def test_the_stone_tables_are_the_games(self):
-        with open(os.path.join(ROOT, "src", "shared", "map", "material_rule.gd"), encoding="utf-8") as handle:
+        with open(os.path.join(ROOT, "bake", "rooms", "material_rule.gd"), encoding="utf-8") as handle:
             text = handle.read()
         for name, table in (("FAMILY_OF_WALLS", rp.FAMILY_OF_WALLS), ("CULTURE_MASONRY", rp.CULTURE_MASONRY)):
             body = text.split("const %s: Dictionary = {" % name, 1)[1].split("}", 1)[0]

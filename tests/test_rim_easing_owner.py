@@ -29,7 +29,7 @@ class RimEasingOwner(unittest.TestCase):
             owner = handle.read()
         self.assertIn("static func radius_toward(", owner)
         self.assertRegex(owner, EASING)
-        for name in (("shared", "ground", "room_ground.gd"), ("shared", "map", "height", "ground_height.gd")):
+        for name in (("runtime", "ground", "room_ground.gd"), ("shared", "map", "height", "ground_height.gd")):
             with open(os.path.join(ROOT, "src", *name), encoding="utf-8") as handle:
                 self.assertIn("PlateRim.radius_toward(", handle.read(), name[-1])
 

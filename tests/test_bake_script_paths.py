@@ -93,7 +93,8 @@ class BakeScriptPaths(unittest.TestCase):
         missing = [s for scripts in manifest.GODOT_CODE.values() for s in scripts if not os.path.exists(os.path.join(ROOT, s))]
         for step, modules in manifest.CODE.items():
             for module in modules:
-                if not any(os.path.exists(os.path.join(base, module.replace(".", os.sep) + ".py")) for base in manifest.ROOTS):
+                places = [os.path.join(base, module.replace(".", os.sep)) for base in manifest.ROOTS]
+                if not any(os.path.exists(place + ".py") or os.path.exists(os.path.join(place, "__init__.py")) for place in places):
                     missing.append("%s: module %s" % (step, module))
         self.assertEqual(missing, [], "manifest steps that name no file")
 
