@@ -943,21 +943,20 @@ func make_distant() -> void:
 ## the next charge.
 func charge_split(owner: StringName, since: int, left: int) -> int:
 	var now: int = Time.get_ticks_usec()
-	# What a scope inside the stretch took is its owner's already (FrameBudget.attributed since lap()).
-	var spent: int = maxi(0, now - since - (budget.attributed - _lap_attributed))
-	var within: int = mini(spent, maxi(left, 0))
-	budget.spent(owner, within)
-	if spent > within:
-		budget.spent(owner, spent - within, true)
+	var elapsed: int = now - since
+	budget.stretch(owner, elapsed - (budget.attributed - _lap_attributed), elapsed - (budget.charged - _lap_charged), left)
 	_lap_attributed = budget.attributed
+	_lap_charged = budget.charged
 	return now
 
-## Starts a stretch charge_split() charges: now, with what the budget has attributed so far kept beside it.
+## Starts a stretch charge_split() charges: now, with what the budget has attributed and charged so far kept beside it.
 func lap() -> int:
 	_lap_attributed = budget.attributed
+	_lap_charged = budget.charged
 	return Time.get_ticks_usec()
 
 var _lap_attributed: int = 0
+var _lap_charged: int = 0
 
 ## The level drawn has its batch: the rooms and spaces built in detail are hidden in it, as update_boundaries() does.
 func distant_made() -> void:
