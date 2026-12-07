@@ -13,6 +13,15 @@ stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=sh
 ---
 
 # FIX.947 — instance_cache_smoke red: side pieces judged on the loader's layout before commit (PERF.54)
+
+## Shots proof handoff 2026-12-07
+
+The shots session has already recorded a successful proof in `claude/shots-proofs-1207` commit `381d5580d`: `proven: f346b0811c88 2026-12-07 body_scale_smoke,instance_cache_smoke,side_one_drawer_smoke`, with status done on that branch. The coordinator should integrate that result before scheduling any repeat.
+
+For any remaining evidence request, the named rule is cached == fresh in Fornost after an edit, room 3855 (`instance_cache_smoke`), plus the committed edge-table and drawn-side checks (`side_one_drawer_smoke`). A still of room 3855 does not compare the two states.
+
+This list records the existing handoff; proof execution and picture verdicts stay with the shots/proof session.
+
 ## Goal and scope
 
 tests/instance_cache_smoke.gd went red on main with wide12bake (6382f829c): "cached == fresh in Fornost, kept through
