@@ -31,11 +31,13 @@ def is_span(kind):
 
 
 class World:
-    def __init__(self, catalogue, overlay, people, layout):
+    def __init__(self, catalogue, overlay, people, layout, facts=None):
+        from bake.room_facts import reads
         self.catalogue, self.overlay, self.people, self.layout = catalogue, overlay, people, layout
-        self.floors = floor.Floors(catalogue, overlay, layout)
-        self.sky = sky_mod.Sky(catalogue, overlay, layout)
-        self.maze = maze.Maze(catalogue, self.sky)
+        self.facts = reads.Poured() if facts is None else facts
+        self.floors = floor.Floors(catalogue, overlay, layout, self.facts)
+        self.sky = sky_mod.Sky(catalogue, overlay, layout, self.facts)
+        self.maze = maze.Maze(catalogue, self.sky, self.facts)
         self._looks = {}
         self._trees = None
 

@@ -1,15 +1,17 @@
 from __future__ import annotations
 
 from bake import edge_pieces, edges
-from bake.edges import checks, exits, frames, houses, records, way_sides
+from bake.edges import accents, checks, exits, frames, houses, portals, records, runs, way_sides
 from bake.room_facts import presentation as p, reads
 from bake.room_facts.catalogue import STREET
 from bake.room_facts.layout import SPACE, WORLD
+from bake.sides import door_models
 
 ROOM = "edge_room"
 READS = "edge_reads"
 KEPT = "edge_kept"
-KINDS = edge_pieces.KINDS + (ROOM, READS, KEPT)
+FACTS = "edge_fact"
+KINDS = edge_pieces.KINDS + (ROOM, READS, KEPT, FACTS)
 BY_EDGE = ("edge", "side_row", edge_pieces.LAND)
 BY_FACE = ("door", "exit_door")
 BY_ROOM = ("world_moved", ROOM, KEPT)
@@ -19,6 +21,27 @@ UNKNOWN_ROOM = "room:"
 ROOM_TOKENS = (records.PAIRING, STREET)
 KIT_TABLE = "table:wall_kits"
 ALL = "*"
+FACT_TOKENS = reads.FACT + ":"
+ASKED = {
+    "sky": lambda step, rid: step.sky.sky(rid),
+    "look_sky": lambda step, rid: step.sky.look_sky(rid),
+    "indoor": lambda step, rid: step.sky.indoor(rid),
+    "under_rock": lambda step, rid: step.sky.under_rock(rid),
+    "roofed_words": lambda step, rid: step.sky.roofed_words(rid),
+    "floor_terrain": lambda step, rid: step.floors.terrain_of(rid),
+    "natural_terrain": lambda step, rid: step.floors.natural_terrain(rid),
+    "maze": lambda step, rid: step.maze.is_maze(rid),
+    "in_ruins": lambda step, rid: runs.in_ruins(step, rid),
+    "mountain_hills": lambda step, rid: accents.mountain_hills_of(step, rid),
+    "region_around": lambda step, rid: p.region_around(step, [rid]),
+    "palisaded": lambda step, rid: door_models.palisaded_round(step, rid),
+    portals.ENTERED: lambda step, rid, at: portals.Portals(step).of_entered(rid, int(at)),
+}
+
+
+def asked(step, rid, name):
+    rule, _, more = name.partition(".")
+    return ASKED[rule](step, rid, *((more,) if more else ()))
 
 
 class ReadsHole(ValueError):
@@ -26,12 +49,13 @@ class ReadsHole(ValueError):
 
 
 class Run:
-    def __init__(self, pieces, rooms, frames_made, records_made, tokens):
-        self.pieces, self.rooms, self.frames, self.records, self.tokens = pieces, rooms, frames_made, records_made, tokens
+    def __init__(self, pieces, rooms, frames_made, records_made, tokens, facts_made):
+        self.pieces, self.rooms, self.frames, self.records, self.tokens, self.facts = pieces, rooms, frames_made, records_made, tokens, facts_made
 
     def counts(self):
-        return {"rooms": len(self.rooms), "frames": len(self.frames), "records": self.records,
-                "records_held": sum(1 for kind, _key in self.pieces if kind == "edge")}
+        return {"rooms": len(self.rooms), "frames": len(self.frames), "records": self.records, "facts": self.facts,
+                "records_held": sum(1 for kind, _key in self.pieces if kind == "edge"),
+                "facts_held": sum(len(held) for (kind, _key), held in self.pieces.items() if kind == FACTS)}
 
 
 def room_key(step, rid):
@@ -47,7 +71,67 @@ def token_of(step, token):
         return "%s:%s" % (kind, keys.get(rest, UNKNOWN_ROOM + rest))
     if kind in ("cell", SPACE, "table"):
         return token
+    if kind == reads.FACT:
+        rid, _, name = rest.rpartition(":")
+        return reads.fact_token(keys.get(rid, UNKNOWN_ROOM + rid), name)
     return UNKNOWN_ROOM + token
+
+
+def fact_of(step, token):
+    subject, _, name = token[len(FACT_TOKENS):].rpartition(":")
+    c = step.catalogue
+    if subject in c.ids:
+        return c.ids[subject], subject, name
+    rid = subject[len(UNKNOWN_ROOM):]
+    return (rid if subject.startswith(UNKNOWN_ROOM) and rid not in c.keys else None), subject, name
+
+
+def kept_facts(before):
+    return {reads.fact_token(key, name): (value, read) for (kind, key), held in before.items() if kind == FACTS
+            for name, (value, read) in held.items()}
+
+
+def same_value(one, other):
+    return edge_pieces.text(one) == edge_pieces.text(other)
+
+
+def decided_again(step, kept, tokens):
+    seen = set()
+    grew = True
+    while grew:
+        grew = False
+        for token, (value, read) in kept.items():
+            if token in seen or tokens.isdisjoint(read):
+                continue
+            seen.add(token)
+            rid, _subject, name = fact_of(step, token)
+            if rid is None or not same_value(asked(step, rid, name), value):
+                tokens.add(token)
+                grew = True
+    return seen
+
+
+def facts_of(step, kept, again, pieces):
+    held = {token: fact for token, fact in kept.items() if token not in again}
+    for token, (value, found) in step.facts.held.items():
+        held[token_of(step, token)] = (value, read_of(step, found))
+    reached = set()
+    ahead = [token for (kind, _key), read in pieces.items() if kind == READS for token in read if token.startswith(FACT_TOKENS)]
+    while ahead:
+        token = ahead.pop()
+        if token in reached:
+            continue
+        if token not in held:
+            raise ReadsHole("edges: %s is read and no run kept it" % token)
+        reached.add(token)
+        ahead.extend(inner for inner in held[token][1] if inner.startswith(FACT_TOKENS))
+    out = {}
+    for token in reached:
+        _rid, subject, name = fact_of(step, token)
+        if name.partition(".")[0] not in ASKED:
+            raise ReadsHole("edges: the fact %s cannot be decided again: per_room.ASKED has no such name" % name)
+        out.setdefault((FACTS, subject), {})[name] = list(held[token])
+    return out
 
 
 def read_of(step, found):
@@ -238,6 +322,8 @@ def run(step, before=None, changed=ALL):
     before = {} if whole else before
     facts = {rid: kept_of(step, held, rid) for rid in c.rooms}
     tokens = set() if whole else changed_tokens(step, facts, before, changed)
+    kept = kept_facts(before)
+    again = decided_again(step, kept, tokens)
     rooms, frames_woken = woken(step, before, tokens)
     listed = {edge_key(step, made) for made in held.paired()}
     pieces = {piece: value for piece, value in before.items()
@@ -252,8 +338,9 @@ def run(step, before=None, changed=ALL):
     pieces.update(made)
     for rid, fact in facts.items():
         pieces[(KEPT, c.keys[rid])] = fact
+    pieces.update(facts_of(step, kept, again, pieces))
     pieces.update(sums(step, held, pieces, kit_table_of(before, tokens, whole)))
-    return Run(pieces, rooms, frames_woken, len(held._emitted), tokens)
+    return Run(pieces, rooms, frames_woken, len(held._emitted), tokens, len(step.facts.held))
 
 
 def table_of(step, pieces):

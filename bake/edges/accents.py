@@ -89,6 +89,10 @@ def accent_of_words(text, terrain, name=""):
 
 
 def mountain_hills_of(w, rid):
+    return w.facts.of("mountain_hills", rid, lambda: hills_of_mountains(w, rid))
+
+
+def hills_of_mountains(w, rid):
     said = words.normalize(words.SEAM.join((words.room_words(w.catalogue, rid)["name"], w.catalogue.field(rid, "area", ""))))
     if words.rx("room_borders.MOUNTAIN_WORDS").search(said):
         return True

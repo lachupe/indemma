@@ -15,7 +15,7 @@ SCHEMA = 1
 
 class Step(World):
     def __init__(self, catalogue, overlay, people, layout):
-        super().__init__(catalogue, overlay, people, layout)
+        super().__init__(catalogue, overlay, people, layout, reads.Valued())
         self.land = land_ask.Asked()
 
     @classmethod

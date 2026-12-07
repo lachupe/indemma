@@ -247,7 +247,7 @@ def ring_space(w, rid, side):
     claimed = record["claimed"] if record.get("has_claimed") else record.get("members") or []
     if any(other in claimed for other in w.layout.beside(rid, side)):
         return {}
-    return record if palisaded_space(w, record) else {}
+    return record if str(record.get("family", "")) in PALISADE_RING_FAMILIES and door_models.palisaded_round(w, rid) else {}
 
 
 def palisade_inner(w, rid, side):

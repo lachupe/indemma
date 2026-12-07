@@ -13,12 +13,13 @@ DIRECTIONS = ("west", "north", "east", "south", "up", "down")
 
 
 class Maze:
-    def __init__(self, catalogue, sky):
+    def __init__(self, catalogue, sky, facts=None):
         self.catalogue, self.sky = catalogue, sky
-        self._maze, self._core, self._seed, self._odd, self._near = {}, {}, {}, {}, {}
+        self.facts = reads.Poured() if facts is None else facts
+        self._core, self._seed, self._odd, self._near = {}, {}, {}, {}
 
     def is_maze(self, rid):
-        return reads.memo(self._maze, rid, lambda: self._maze_body(rid))
+        return self.facts.of("maze", rid, lambda: self._maze_body(rid))
 
     def _maze_body(self, rid):
         if rid not in self.catalogue.rooms:

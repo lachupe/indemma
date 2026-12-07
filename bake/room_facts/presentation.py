@@ -569,6 +569,12 @@ def nearest_named(w, rooms, reading):
 
 
 def region_around(w, rooms):
+    if len(rooms) == 1:
+        return w.facts.of("region_around", rooms[0], lambda: region_near(w, rooms))
+    return region_near(w, rooms)
+
+
+def region_near(w, rooms):
     return nearest_named(w, rooms, lambda room: w.overlay.region_of(w.catalogue, room))
 
 

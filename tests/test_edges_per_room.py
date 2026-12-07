@@ -9,7 +9,11 @@ sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 import edges_per_room as tool  # noqa: E402
 from bake import edge_pieces, wall_kits  # noqa: E402
 from bake.edges import per_room, records  # noqa: E402
-from bake.room_facts import overlay as overlay_mod  # noqa: E402
+from bake.room_facts import overlay as overlay_mod, reads  # noqa: E402
+from bake.room_facts.catalogue import Catalogue  # noqa: E402
+from bake.room_facts.layout import Layout  # noqa: E402
+from bake.room_facts.people import People  # noqa: E402
+from bake.room_facts.world import World  # noqa: E402
 from bake.room_facts.catalogue import OFFSETS, OPPOSITE, SIDES  # noqa: E402
 from bake.room_facts.layout import WORLD  # noqa: E402
 
@@ -126,6 +130,137 @@ class AnEdit(unittest.TestCase):
         for rid in only.rooms:
             read = base.pieces.get((per_room.READS, "mm:" + rid))
             self.assertTrue(read is None or rid in changed_rooms or only.tokens.intersection(read), "room %s was decided and read no changed token" % rid)
+
+
+def pocket():
+    spec = {str(1 + x): room((x, 0, 0), "CAVERN" if x in (0, 5) else "CITY", name="A Cave" if x in (0, 5) else "A Sunken Court") for x in range(6)}
+    for x in range(8, 20):
+        spec[str(1 + x)] = room((x, 0, 0))
+    return linked(spec)
+
+
+def across(base, rid):
+    key = "mm:" + rid
+    return {other[len("mm:"):] for kind, edge in base.pieces if kind == "edge" and key in per_room.rooms_of_edge(edge) for other in per_room.rooms_of_edge(edge)}
+
+
+def fact(run, rid, name):
+    return run.pieces[(per_room.FACTS, "mm:" + rid)][name]
+
+
+def facts_of(run):
+    return {reads.fact_token(key, name): edge_pieces.text(held[0]) for (kind, key), found in run.pieces.items() if kind == per_room.FACTS
+            for name, held in found.items()}
+
+
+def moved_facts(base, whole):
+    before, after = facts_of(base), facts_of(whole)
+    return {token for token in before if token in after and before[token] != after[token]}
+
+
+def said_moved(only):
+    return {token for token in only.tokens if token.startswith(per_room.FACT_TOKENS)}
+
+
+class ADerivedFact(AnEdit):
+    def test_a_room_of_a_rock_pocket_edited_wakes_no_reader_of_the_sky_it_left_as_it_was(self):
+        spec = pocket()
+        base, only, whole, _after = self.runs(spec, lambda s: s["3"].update(words="Moss grows between the flagstones."))
+        self.assertEqual(fact(base, "5", "sky")[0], "underground")
+        self.assertIn("mm:3", fact(base, "5", "sky")[1], "the pocket's flood from room 5 did not read room 3: the map tests nothing")
+        self.assertIn(reads.fact_token("mm:5", "look_sky"), base.pieces[(per_room.READS, "mm:5")])
+        self.assertEqual(fact(whole, "5", "sky"), fact(base, "5", "sky"))
+        self.assertFalse(moved_facts(base, whole))
+        self.assertFalse(said_moved(only))
+        self.assertLessEqual(only.rooms, across(base, "3"))
+        self.assertNotIn("5", only.rooms)
+
+    def test_a_pocket_opened_to_the_sky_wakes_the_readers_of_the_skies_that_moved(self):
+        spec = pocket()
+        base, only, whole, _after = self.runs(spec, lambda s: s["6"].update(terrain="FIELD", name="A Meadow"))
+        self.assertEqual((fact(base, "2", "sky")[0], fact(whole, "2", "sky")[0]), ("underground", "open"))
+        moved = moved_facts(base, whole)
+        self.assertIn(reads.fact_token("mm:2", "sky"), moved)
+        self.assertLessEqual(moved, said_moved(only))
+        still = facts_of(whole)
+        self.assertFalse([token for token in said_moved(only) - moved if token in still], "a fact whose value stayed was said to have moved")
+        self.assertNotIn("mm:6", base.pieces[(per_room.READS, "mm:2")], "room 2 reads room 6 itself: only its sky should reach it")
+        self.assertIn("2", only.rooms)
+        self.woken_by_a_token(base, only, {"6"})
+        self.assertFalse(only.rooms & {str(1 + x) for x in range(10, 20)})
+
+    def test_a_fact_is_decided_again_only_when_something_it_read_changed(self):
+        spec = pocket()
+        _base, only, _whole, _after = self.runs(spec, lambda s: s["15"].update(words="A lark sings."))
+        self.assertFalse([token for token in tool.step_of(inputs_of(spec)).facts.held])
+        before = inputs_of(spec)
+        base = per_room.run(tool.step_of(before))
+        after = inputs_of(edited(spec, lambda s: s["15"].update(words="A lark sings.")))
+        step = tool.step_of(after)
+        per_room.run(step, base.pieces, tool.changed(before, after))
+        self.assertFalse([token for token in step.facts.held if token.startswith(reads.fact_token("3", ""))], "a fact of the pocket was decided again for an edit far from it")
+        self.assertLess(only.facts, base.facts)
+
+    def test_a_fact_no_unit_reads_any_more_is_not_kept(self):
+        spec = pocket()
+        base, only, _whole, _after = self.runs(spec, lambda s: [s.pop(rid) for rid in ("1", "2", "3", "4", "5", "6")] and None)
+        self.assertIn((per_room.FACTS, "mm:3"), base.pieces)
+        self.assertFalse([key for kind, key in only.pieces if kind == per_room.FACTS and key in ("mm:%d" % n for n in range(1, 7))])
+
+    def test_a_fact_that_cannot_be_decided_again_by_its_name_stops_the_run(self):
+        known = {name: rule for name, rule in per_room.ASKED.items() if name != "sky"}
+        with mock.patch.object(per_room, "ASKED", known):
+            with self.assertRaises(per_room.ReadsHole):
+                per_room.run(tool.step_of(inputs_of(pocket())))
+
+    def test_a_kept_fact_whose_reads_are_lost_stops_the_run(self):
+        spec = pocket()
+        before = inputs_of(spec)
+        base = per_room.run(tool.step_of(before))
+        blind = dict(base.pieces)
+        del blind[(per_room.FACTS, "mm:5")]
+        after = inputs_of(edited(spec, lambda s: s["15"].update(words="A lark sings.")))
+        with self.assertRaises(per_room.ReadsHole):
+            per_room.run(tool.step_of(after), blind, tool.changed(before, after))
+
+
+class TheReads(unittest.TestCase):
+    def test_a_valued_fact_gives_its_asker_one_token_and_keeps_what_it_read(self):
+        facts = reads.Valued()
+        asked = []
+
+        def sky():
+            asked.append(1)
+            reads.touch("7")
+            reads.touch("8")
+            return "open"
+        reads.begin()
+        first = facts.of("sky", "7", sky)
+        found = reads.end()
+        self.assertEqual((first, found), ("open", {reads.fact_token("7", "sky")}))
+        self.assertEqual(facts.held[reads.fact_token("7", "sky")], ("open", frozenset({"7", "8"})))
+        reads.begin()
+        self.assertEqual(facts.of("sky", "7", sky), "open")
+        self.assertEqual(reads.end(), {reads.fact_token("7", "sky")})
+        self.assertEqual(len(asked), 1)
+
+    def test_a_poured_fact_gives_its_asker_everything_it_read_on_every_ask(self):
+        facts = reads.Poured()
+        for _ in range(2):
+            reads.begin()
+            facts.of("sky", "7", lambda: (reads.touch("7"), reads.touch("8"), "open")[2])
+            self.assertEqual(reads.end(), {"7", "8"})
+
+    def test_the_rooms_step_reads_the_rooms_a_fact_read(self):
+        inputs = inputs_of(pocket())
+        world = World(Catalogue(inputs.rooms), overlay_mod.Overlay({group: dict(held) for group, held in inputs.overlay.items()}, inputs.found),
+                      People(inputs.people), Layout(inputs.layout))
+        world.prepare()
+        reads.begin()
+        self.assertEqual(world.sky.sky("5"), "underground")
+        found = reads.end()
+        self.assertLessEqual({"2", "3", "4", "5"}, found)
+        self.assertFalse([token for token in found if str(token).startswith(reads.FACT)])
 
 
 class OnlyIsWhole(AnEdit):

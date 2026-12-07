@@ -44,10 +44,10 @@ def stated_in(data, rid, area, terrain, field):
 
 
 class Sky:
-    def __init__(self, catalogue, overlay, layout):
+    def __init__(self, catalogue, overlay, layout, facts=None):
         self.catalogue, self.overlay, self.layout = catalogue, overlay, layout
+        self.facts = reads.Poured() if facts is None else facts
         self._rock, self._walled, self._sealed, self._water, self._flanked = {}, [{}, {}, {}], {}, None, {}
-        self._sky, self._look = {}, {}
 
     def vessel_deck(self, rid):
         own = self.overlay.rooms().get(rid)
@@ -102,7 +102,7 @@ class Sky:
         return self.own_stated(rid, "environment") if self.sunlit(rid) else self.environment(rid)
 
     def look_sky(self, rid):
-        return reads.memo(self._look, rid, lambda: self._look_body(rid))
+        return self.facts.of("look_sky", rid, lambda: self._look_body(rid))
 
     def _look_body(self, rid):
         look = self.own_stated(rid, "look_sky")
@@ -114,7 +114,7 @@ class Sky:
         return self.sky(rid)
 
     def sky(self, rid):
-        return reads.memo(self._sky, rid, lambda: self._sky_body(rid))
+        return self.facts.of("sky", rid, lambda: self._sky_body(rid))
 
     def _sky_body(self, rid):
         stated = self.sky_said(rid)
@@ -157,7 +157,7 @@ class Sky:
         return best
 
     def indoor(self, rid):
-        return self.inside_of(rid, True)
+        return self.facts.of("indoor", rid, lambda: self.inside_of(rid, True))
 
     def built_indoor(self, rid):
         return self.inside_of(rid, False)
@@ -184,10 +184,10 @@ class Sky:
         return ground in WATER_TERRAIN and self.sunless_water(rid)
 
     def under_rock(self, rid):
-        return words.settings_rx("under_rock_words").search(self.words(rid)) is not None or self.flanked_by_rock(rid)
+        return self.facts.of("under_rock", rid, lambda: words.settings_rx("under_rock_words").search(self.words(rid)) is not None or self.flanked_by_rock(rid))
 
     def roofed_words(self, rid):
-        return words.settings_rx("roofed_words").search(self.words(rid)) is not None or self.flanked_by_rock(rid)
+        return self.facts.of("roofed_words", rid, lambda: words.settings_rx("roofed_words").search(self.words(rid)) is not None or self.flanked_by_rock(rid))
 
     def flanked_by_rock(self, rid):
         return reads.memo(self._flanked, rid, lambda: self._flanked_body(rid))
