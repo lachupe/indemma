@@ -145,9 +145,12 @@ func lids_drawn() -> Dictionary:
 func resync_local_spaces() -> void:
 	local_spaces.resync_spaces()
 
-## The view of a room the window keeps built and does not draw (RestingPool.kept_view()), or null.
+## The view of a room the window keeps built and does not draw (RestingPool.kept_view()), whole, or null.
 func hidden_view(id: String) -> MapRoomView:
-	return resting_pool.kept_view(id)
+	var view: MapRoomView = resting_pool.kept_view(id)
+	if view != null and view.plan_pending:
+		plans.finish(view)
+	return view
 
 ## How many rooms at rest are being woken (RestingPool.waking).
 func waking_count() -> int:
@@ -680,8 +683,6 @@ func stream(delta: float) -> void:
 		if done > 0:
 			_ceiling_cost = cost_after(_ceiling_cost, (Time.get_ticks_usec() - at) / done)
 		at = charge_split(FILL, at, left)
-	# The plans the worker has made are laid into their rooms (RoomPlans.finish_ready()): the floor's surface and the
-	# bands' batches, a fraction of a millisecond a room; one a frame whatever the budget says, more while it lasts.
 	if not stepped and plans.pending() > 0:
 		left = budget.take(FILL, PRIORITY_FILL)
 		plans.poll()
@@ -1580,6 +1581,8 @@ func show_frame(entry: FrameCache.Entry, wanted: Dictionary[String, bool]) -> bo
 			resting_pool.resting[id] = view
 			_shown_retired.append(id)
 			continue
+		if view.plan_pending:
+			plans.finish(view)
 		view.visible = details_shown and not local_spaces.under_shell(id)
 		# Its ceiling as the first-person view now wants it, which may have been toggled while it was hidden.
 		if view.ceiling != null:
@@ -1979,22 +1982,20 @@ func make_room(id: String, ways_cache: Dictionary, frame: StringName, shown: boo
 	shaped.shaped_changed()
 	if timer != null: timer.lap(RoomPhases.NODE)
 	if stepwise:
-		plans.begin(view, urgent)
 		view.soil_near = resting_pool.soil_shared()
-	FrameBudget.begin(&"room.build", id)
-	view.build_map_room(catalogue, overlay, id, buildings, ways_cache)
-	FrameBudget.end(&"room.build")
-	view.soil_near = null
-	if stepwise and plans.end(view):
-		if timer != null:
-			timer.note(id)
-			view.phases = null
-		plans.then(view, finish_room.bind(view, id, ceiling, null))
-		return view
-	return finish_room(view, id, ceiling, timer)
+	var body: Callable = func() -> void:
+		FrameBudget.begin(&"room.build", id)
+		view.build_map_room(catalogue, overlay, id, buildings, ways_cache)
+		FrameBudget.end(&"room.build")
+		view.soil_near = null
+	if RoomPlans.build(plans if stepwise else null, view, urgent, body, finish_room.bind(view, id, ceiling)) and timer != null:
+		timer.note(id)
+		view.phases = null
+	return view
 
-func finish_room(view: MapRoomView, id: String, ceiling: bool, timer: RoomPhases) -> MapRoomView:
+func finish_room(view: MapRoomView, id: String, ceiling: bool) -> void:
 	var layout: MapLayout = catalogue.layout
+	var timer: RoomPhases = view.phases
 	RoomMaterials.dress(view, catalogue, overlay)
 	RoomSides.raise_walls(view, catalogue, overlay, buildings)
 	view.build_vault_fill(catalogue, overlay)
@@ -2022,7 +2023,6 @@ func finish_room(view: MapRoomView, id: String, ceiling: bool, timer: RoomPhases
 		timer.lap(RoomPhases.KEEP)
 		timer.note(id)
 		view.phases = null
-	return view
 
 func renew_stand_ins(node: Node) -> void:
 	if node is MapRoof:

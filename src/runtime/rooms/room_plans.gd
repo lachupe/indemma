@@ -113,6 +113,18 @@ var bands_at_once: int = 0
 ## The most rooms that waited at once.
 var waiting_most: int = 0
 
+## Builds `view`: `body`, then `tail` once the room stands whole. With `plans`, what `body` hands plan() is left to the
+## worker and `tail` waits for it to be laid (finish()). Whether the room waits.
+static func build(plans: RoomPlans, view: MapRoomView, urgent: bool, body: Callable, tail: Callable) -> bool:
+	if plans != null:
+		plans.begin(view, urgent)
+	body.call()
+	if plans != null and plans.end(view):
+		plans.waiting[view.get_instance_id()]["tail"] = tail
+		return true
+	tail.call()
+	return false
+
 ## The room `view` is about to be built in steps: the jobs handed to plan() are collected for it.
 ## `urgent`: a room the window draws, whose plan is made before those of the rooms built for the body's reach.
 func begin(view: MapRoomView, urgent: bool = false) -> void:
@@ -301,12 +313,11 @@ const SKIRT_SLICE_USEC: int = 3000
 ## nothing was laid yet, and laid in a later frame where it is not whole by then.
 func finish_ready(until: int = -1) -> int:
 	var done: int = 0
-	while not ready.is_empty() and (until < 0 or done == 0 or Time.get_ticks_usec() < until):
+	while not ready.is_empty() and (until < 0 or done == 0 or Time.get_ticks_usec() + lay_usec < until):
 		var id: int = ready.pop_front()
 		var entry: Dictionary = waiting.get(id, {})
 		if entry.is_empty():
 			continue
-		# A room freed with the frame it was kept in (FrameCache's evictions free their rooms themselves).
 		if not is_instance_valid(entry["view"]):
 			waiting.erase(id)
 			dropped += 1
@@ -317,9 +328,16 @@ func finish_ready(until: int = -1) -> int:
 			if not skirt.step(slice_end):
 				ready.push_front(id)
 				break
+		var from: int = Time.get_ticks_usec()
 		if finish(entry["view"], false):
 			done += 1
+			var cost: int = Time.get_ticks_usec() - from
+			lay_usec = cost if cost > lay_usec else (lay_usec * 7 + cost) / 8
 	return done
+
+## What laying a room has cost lately (finish(): its jobs and its tail), the dearest at once, falling back slowly: a room
+## is laid in a frame only where that much is left of it (finish_ready()).
+var lay_usec: int = 2000
 
 ## Lays what was deferred of `view` into it: each job from its plan where the worker has made it, and made here (PlanJob.reset(),
 ## now()) where it has not yet (a room woken or shown before its plan came). Where a band's body on the worker lacked a
@@ -340,24 +358,14 @@ func finish(view: MapRoomView, now: bool = true) -> bool:
 		laid += 1
 	else:
 		finished_at_once += 1
-	# A job a worker holds is not read here (its data may still be written there): one of the same inputs is made instead.
 	var sent: Array[PlanJob] = entry["sent"]
-	# In the order a room built at once lays them: the floor, the bands, the borders, the skirt; each kind in the order deferred.
 	var by_order: Array = [[], [], [], []]
 	for job: PlanJob in entry["jobs"]:
 		(by_order[job.lay_order()] as Array).append(job)
 	var floor_arrays: Array = []
-	# What each band was laid from, for the bake: the context the body ran in (a copy where it ran here).
 	var laid_outs: Array = []
-	# Children laid by a job before another in the same holder (a border's batches where the next border's would have stood).
 	var shifted: Dictionary = {}
-	var rocky: bool = false
-	var tail: Callable = entry.get("tail", Callable())
 	for order: int in range(by_order.size()):
-		if order == 3 and rocky and not tail.is_valid():
-			view.mark_rock()
-			# The bands' rock under the ice of the chasm of Unqalome as the rest of the room (TODO FEAT.50).
-			IceCoat.again(view)
 		for job: PlanJob in by_order[order]:
 			if job is BorderSite and not is_instance_valid(job.holder):
 				continue
@@ -376,15 +384,11 @@ func finish(view: MapRoomView, now: bool = true) -> bool:
 				FrameBudget.end(owner)
 			if use is BandSite:
 				laid_outs.append((use as BandSite).ctx["out"])
-				rocky = true
-			elif use is BorderSite:
-				rocky = true
 			elif use is FloorJob:
 				floor_arrays = (use as FloorJob).arrays
 	if bake != null and (bake.recording or bake.checking):
 		bake.record(view.id, laid_outs, floor_arrays)
-	if tail.is_valid():
-		tail.call()
+	(entry["tail"] as Callable).call()
 	return true
 
 ## How often a room goes back to the worker for the bands that lacked a piece of the kit.
@@ -414,13 +418,6 @@ func _again(id: int, entry: Dictionary) -> bool:
 	_urgent.push_front(id)
 	_start_batch()
 	return true
-
-func then(view: MapRoomView, tail: Callable) -> void:
-	var entry: Dictionary = waiting.get(view.get_instance_id(), {})
-	if entry.is_empty():
-		tail.call()
-		return
-	entry["tail"] = tail
 
 ## The rooms that wait, laid at once (the tests' settling; nothing in play calls it).
 func finish_all() -> void:
