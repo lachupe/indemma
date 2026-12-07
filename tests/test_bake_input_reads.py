@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import ast
 import fnmatch
+import inspect
 import os
 import sys
 import unittest
@@ -68,6 +69,66 @@ def keyed(rel):
     return any(rel in step.data for table in (manifest.STEP_CODE, manifest.TOOL_CODE) for step in table.values())
 
 
+def selectors():
+    """{file: the names of the functions its part sum reads it through}: each PART_SUMS sum's own imports (manifest._found_sum's found_read,
+    _waterfall_sum's waterfalls)."""
+    out = {}
+    for rel, summed in manifest.PART_SUMS.items():
+        tree = ast.parse(inspect.getsource(summed))
+        out[rel] = {a.asname or a.name for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) for a in n.names}
+    return out
+
+
+def opens(statement):
+    """Whether code opens a file itself: open(), json.load() or a read_json()."""
+    return any(isinstance(n, ast.Call) and (getattr(n.func, "id", "") == "open" or getattr(n.func, "attr", "") in ("load", "read_json"))
+               for n in ast.walk(statement))
+
+
+def module_rel(dotted):
+    """The project path of a module named `dotted` (bake.spaces -> bake/spaces.py), "" where it is none of the project's."""
+    found = manifest.module_file(dotted, manifest.ROOTS)
+    return os.path.relpath(found, PROJECT).replace(os.sep, "/") if found else ""
+
+
+def where(summed, name):
+    """(module path, name) of a name a part sum imports."""
+    for node in ast.walk(ast.parse(inspect.getsource(summed))):
+        if isinstance(node, ast.ImportFrom):
+            for alias in node.names:
+                if (alias.asname or alias.name) == name:
+                    return (module_rel(node.module), alias.name)
+    return ("", name)
+
+
+def imported(tree):
+    """{local name: (module path, name or None)} of a module's imports, at any depth: a name from a module, or a module itself."""
+    out = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            for alias in node.names:
+                whole = module_rel(node.module + "." + alias.name)
+                out[alias.asname or alias.name] = (whole, None) if whole else (module_rel(node.module), alias.name)
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                out[alias.asname or alias.name.split(".")[0]] = (module_rel(alias.name), None)
+    return out
+
+
+def used(statement, rel_module, local):
+    """The (module path, name) a statement names: its own module's names, a name imported from a module, a module's attribute."""
+    out = set()
+    for node in ast.walk(statement):
+        if isinstance(node, ast.Name):
+            module, name = local.get(node.id, (rel_module, node.id))
+            out.add((module, name or node.id))
+        elif isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id in local:
+            module, name = local[node.value.id]
+            if name is None:
+                out.add((module, node.attr))
+    return out
+
+
 class BakeInputReads(unittest.TestCase):
     def test_a_stage_whose_code_opens_a_data_file_lists_it(self):
         loose = []
@@ -85,6 +146,38 @@ class BakeInputReads(unittest.TestCase):
                     loose.append("%s (%s, stage %s)" % (rel, rel_module, stage))
         self.assertEqual(loose, [], "files a bake stage reads that no input of the bake's key holds")
 
+    def test_a_stage_reads_a_part_summed_file_through_its_selector(self):
+        chosen = {rel: {where(manifest.PART_SUMS[rel], name) for name in names} for rel, names in selectors().items()}
+        stages, symbols = code_stages._walked()
+        defs = []
+        for path in sorted(stages):
+            if not path.endswith(".py"):
+                continue
+            rel_module = os.path.relpath(path, PROJECT).replace(os.sep, "/")
+            with open(path, encoding="utf-8") as handle:
+                tree = ast.parse(handle.read())
+            values = [s for s in tree.body if isinstance(s, (ast.Assign, ast.AnnAssign))]
+            local = imported(tree)
+            for statement in tree.body:
+                if isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and statement.name in symbols.get(path, {}):
+                    own = ast.Module(body=[statement] + values, type_ignores=[])
+                    defs.append(((rel_module, statement.name), statement, used(statement, rel_module, local),
+                                 named_paths(reached_statements(own, {statement.name: True})) & set(chosen)))
+        through = {rel: set(names) for rel, names in chosen.items()}
+        grown = True
+        while grown:
+            grown = False
+            for name, _statement, uses, _files in defs:
+                for rel in chosen:
+                    if name not in through[rel] and uses & through[rel]:
+                        through[rel].add(name)
+                        grown = True
+        loose = []
+        for name, statement, _uses, files in defs:
+            for rel in sorted(files):
+                if opens(statement) and name not in through[rel]:
+                    loose.append("%s in %s.%s, not through %s" % (rel, name[0], name[1], " or ".join(sorted(n for _m, n in chosen[rel]))))
+        self.assertEqual(loose, [], "a part-summed file read past the part its key holds")
 
 if __name__ == "__main__":
     unittest.main()

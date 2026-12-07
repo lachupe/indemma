@@ -8,10 +8,10 @@ room under a roof, under rock or open" asks sky_of() here, never a tuple of terr
 terrain_sky() mirrors SkyRule.terrain_sky() (the found run asks it, found_tool.gd skies()): tests/fixtures/parity/terrain_sky.json holds both to the same answers
 (tests/test_sky_parity.py here, tests/sky_parity_smoke.gd in the game).
 """
-import json
 import os
 
 from bake import keys
+from bake.spaces import found_part
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FOUND = os.path.join(ROOT, "data", "overlays", "found.json")
@@ -33,8 +33,7 @@ def terrain_sky(terrain):
 
 def recorded(found_path=FOUND):
     """The found layer's skies, by room key: the rule's answer where it is not the terrain's."""
-    with open(found_path, encoding="utf-8") as handle:
-        return dict(json.load(handle).get("facts", {}).get("sky", {}))
+    return dict(found_part(found_path)["facts"].get("sky", {}))
 
 
 def sky_of(key, terrain, skies):
