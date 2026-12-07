@@ -106,7 +106,7 @@ def built_parts(f, place, storey):
 
 
 # The pool (PERF.48 A1+A2). A frame is baked as tasks: frame_prep() loads it and seats all its ways against every storey's field at once
-# (ways.seat(): the field does not depend on the ways); then each storey's plan_task() (its formations and the floor's aprons; in a split frame
+# (ways.seat(): the field does not depend on the ways; a way whose anchor stays has its arrow alone seated); then each storey's plan_task() (its formations and the floor's aprons; in a split frame
 # plan_part()s of PLAN_ROOMS rooms, joined in the parent in the rooms' order), its tiles_task()
 # (tiles, halls, doors' clearance), rooms_task() (zones, room fields, formations) and each hidden way's secret_task(), all from the frame as loaded and the
 # ways as seated when that storey's turn came. A small frame is one task (whole_task()) that runs the same functions in turn. The parent

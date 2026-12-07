@@ -1533,13 +1533,19 @@
    "owner": "src/shared/map/height/plate_rim.gd",
    "record": "",
    "readers": [],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "bake/surface_plates.py",
+     "of": "src/shared/map/height/plate_rim.gd",
+     "parity": "tests/test_front_stair_plates.py"
+    }
+   ],
    "forbid": [],
    "guards": [
     "tests/test_rim_easing_owner.py"
    ],
    "drawn_check": "",
-   "ticket": "FIX.795 (way_records.py radius_toward(): no Python copy)",
+   "ticket": "FIX.795; the bake's one Python reading of a rim: surface_plates.rim_radius()",
    "state": "settled"
   },
   {
@@ -1733,7 +1739,13 @@
     "width",
     "with"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "bake/building_fronts.py",
+     "of": "src/runtime/world/model_footing.gd",
+     "parity": "tests/test_building_fronts.py"
+    }
+   ],
    "forbid": [],
    "guards": [
     "tests/test_building_fronts.py",
@@ -5143,7 +5155,7 @@
   },
   {
    "id": "shell.way_clear",
-   "sees": "which ways of a cave's rooms the shell keeps its rock off and how: every way up or down of a shell room (the ways its rock's rule placed and every other, hidden too, linked ones under the way up they are seen from), its footprint, and each way seated so that its spot and its mouth stand on the hollow's open floor inside its room (ways.seat(), a linked pair as one column); a way into a hand's space keeps its spot and only its arrow is set on the open floor (ways.place_arrow(), way_records.set_arrow()); no wall leans, and no rim stands, over a way's arrow: the wall's lean falls to upright as it nears the arrow (mesh.lean_off_arrows()), and the ground under the arrow is level (mesh.stands_flat()); the rock is never moved for a way's arrow; the opening it cuts ends on the opening's own outline in the floor, bed and ceiling (ways.cut_shafts(), PULLED_PARTS), the rim and cap over the rock lose the triangles that reach into it whole, its lining starts there, and its rim's stones are the shell's (formations.rim_stones())",
+   "sees": "which ways of a cave's rooms the shell keeps its rock off and how: every way up or down of a shell room (the ways its rock's rule placed and every other, hidden too, linked ones under the way up they are seen from), its footprint, and each way seated so that its spot and its mouth stand on the hollow's open floor inside its room (ways.seat(), a linked pair as one column); a way whose spot is kept (keep_spot: a front stair, a way into a hand's space) never moves: its opening is cut where it stands, the hollow opens round its footprint (field.kept_seats()) and only its arrow is set on the open floor inside its room (ways.place_arrow(), way_records.set_arrow()); no wall leans, and no rim stands, over a way's arrow: the wall's lean falls to upright as it nears the arrow (mesh.lean_off_arrows()), and the ground under the arrow is level (mesh.stands_flat()); the rock is never moved for a way's arrow; the opening it cuts ends on the opening's own outline in the floor, bed and ceiling (ways.cut_shafts(), PULLED_PARTS), the rim and cap over the rock lose the triangles that reach into it whole, its lining starts there, and its rim's stones are the shell's (formations.rim_stones())",
    "stage": "3 bake Python",
    "owner": "bake/cave_shell/mesh.py:lean_off_arrows",
    "record": "the way records' `shell_cut`, seated `at` and, for a kept spot, `arrow_off`; the shell's tiles",

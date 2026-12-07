@@ -58,7 +58,7 @@ The plain step-by-step description (inputs, outputs, grain, why, time) is in [ba
 | `bake/surface_blades.py`, `surface_rivers.py`, `surface_borders.py`, `surface_paint.py`, `surface_outputs.py` | The whole-grid passes (blades, crags, notches; rivers, drainage; room borders), the paint, the outputs |
 | `bake/water_bake.py` | Rivers as one shape each, lakes, beds, banks, the steps between reaches (`water_reaches`) |
 | `tools/planes_faces_stage.py`, `bake/planes_faces.py` | The planes-and-faces stage: the land solved again tile by tile, files rewritten in place |
-| `bake/planes_region.py` | One tile of the stage (`planes_faces.run_region`): `STEPS` over a `RegionContext` (window, words, planes, side kinds, stand areas, faces, ledges, side strips, targets, solve, water, style, measures, report) |
+| `bake/planes_region.py` | One tile of the stage (`planes_region.run`, called by the stage; only the planes step's code key holds it): `STEPS` over a `RegionContext` (window, words, planes, side kinds, stand areas, faces, ledges, side strips, targets, solve, water, style, measures, report) |
 | `tools/room_planes.py` | Every natural room's plane `(h, gx, gy)` solved map-wide before the tiles |
 | `tools/side_facts.py`, `tools/land_features.py`, `tools/massifs.py`, `tools/word_cliffs.py` | Side facts from words, catalogue land features, hand massifs and up/down steps, word cliffs: the stage's extra terms |
 | `bake/sea.py`, `tools/side_kinds.py`, `tools/readings_sides.py` | Stages of the planes stage on the bake's own land (BAKE.12, BAKE.16): the sea mask from this bake's classes, the side kinds (`side_kinds.json` in the out folder, the faces' families and the rock barrier masses read it) ; `readings_sides.json` is an input built from clean inputs alone (the readings, the hand layers, the found layer's skies; no land) before the bake, at release step 1 or by `tools/readings_sides.py` on a branch: every layout reads it |
@@ -140,7 +140,7 @@ between reaches are `foam`, `cascade` or `fall`. Output: `water.bin` and `water.
 2. reads side facts (`side_facts.facts_for_map`) and land features (`land_features.build`);
 3. solves every room's plane at once (`room_planes.solve`, with `story_orders()` from the bake's `--readings`);
 4. prepares massifs, up/down steps (`massifs.prepare_steps`) and word cliffs;
-5. solves 35-cell tiles north to south, west to east, each held at the land round it (`planes_faces.run_region`: the steps of
+5. solves 35-cell tiles north to south, west to east, each held at the land round it (`planes_region.run`: the steps of
    `bake/planes_region.py`; `write_world`, the world's files kept in memory between the tiles and written once after the last: `keep_world`, `flush_world`); a failing tile keeps its land and is listed in the report.
    With `BAKE_JOBS` over 1 (machine.conf, default all cores) the tiles run in forked processes, each as soon as the tiles before it
    within reach are committed, committed in order (`tiles_side_by_side`), and each tile's window constraints are built ahead

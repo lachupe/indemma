@@ -156,7 +156,7 @@ def tiles_side_by_side(tiles, jobs, solve, commit, reach):
 
 
 def build_window(pf, inputs, cells):
-    """The surface's context (the one fork context) of today's bake for a tile's window, which the stage hands to pf.run_region()."""
+    """The surface's context (the one fork context) of today's bake for a tile's window, which the stage hands to planes_region.run()."""
     return sb.build_constraints(pf.sub_inputs(inputs, cells, pf.MARGIN + pf.SUB_EXTRA), 1, lambda m: None)
 
 
@@ -316,7 +316,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         lapped[0] = now
     os.environ.setdefault("PF_OUT", scratch)
     sys.path[:0] = [os.path.dirname(HERE), HERE]  # the project (the package bake), then tools/
-    from bake import planes_faces as pf
+    from bake import planes_faces as pf, planes_region
     from bake.planes_context import PlanesContext, WorldKeep
     pc = PlanesContext(world, world, env("PF_OUT"), map_path, WorldKeep(world))     # (a stage that fails keeps nothing for the next: the keep is this one's)
     # the sea the tiles and the word cliffs keep off (planes_faces.load_sea()): this bake's own, from the classes it wrote, never a
@@ -324,6 +324,9 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     say("planes and faces: the sea before the tiles: %d texels" % write_sea_mask(world, json.load(open(os.path.join(world, "world.json")))["classes"]))
     pc.sea = pf.load_sea(pc.keep)                   # read once here, before the tiles fork, not in every tile's process
     pc.aprons = pf.load_aprons(pc.keep)
+    from bake import way_records
+    pc.front_stairs = way_records.front_stair_boxes(world)
+    say("planes and faces: the front stairs of %d rooms (%s): their plates are made where they stand" % (len(pc.front_stairs), way_records.FRONT_STAIRS))
     # the hand's height statements (the bake's --statements): their rooms keep the floors the bake's story gave them
     for row in hand_layers.statements(statements):
         pc.hold.update(str(r) for r in row.get("rooms", []))
@@ -520,7 +523,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
             if built:
                 C = build_window(pf, tile_inputs, tiles[k][0])
             windowed = time.time()
-            rep, res = pf.run_region(pc, C, "T%03d" % k, tile_inputs, descs, today)
+            rep, res = planes_region.run(pc, C, "T%03d" % k, tile_inputs, descs, today)
             saving = time.time()
             kept.save(k, ("solved", rep, res), land)
             if isinstance(rep.get("timing"), dict):
@@ -571,7 +574,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
                        "converged": bool((rep.get("solve") or {}).get("converged")),
                        "write": {q: wrep[q] for q in ("floors", "sides_changed", "cores", "reaches_added", "steps_added")},
                        "side_facts": rep.get("side_facts"), "door_openings": rep.get("door_openings", 0), "canyons": rep.get("canyons"), "crests": rep.get("crests"),
-                       "cores_narrowed": rep.get("cores_narrowed")}         # B7 step 4 (ADR 0168): the crest and canyon members' shrunk cores
+                       "front_stairs_unheld": rep.get("front_stairs_unheld") or [], "cores_narrowed": rep.get("cores_narrowed")}         # B7 step 4 (ADR 0168): the crest and canyon members' shrunk cores
             except Exception as e:                  # the tile keeps the land it had
                 import traceback
                 failed = (repr(e), traceback.format_exc()[-1500:])
@@ -732,6 +735,9 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     say("planes and faces: side facts met %(met)d, unmet %(unmet)d, skipped %(skipped)d" % report["side_facts"])
     # the portals' door openings the tiles kept clear of the side facts (planes_faces.door_openings(): "Doors beat side facts")
     report["door_openings"] = sum(int(r.get("door_openings") or 0) for r in report["tiles"])
+    report["front_stairs_unheld"] = sorted({rid for r in report["tiles"] for rid in r.get("front_stairs_unheld") or ()})
+    say("planes and faces: %d rooms whose front stairs no core holds (a defect: their stairs stand off the plate): %s"
+        % (len(report["front_stairs_unheld"]), report["front_stairs_unheld"][:20]))
     say("planes and faces: %d portal door openings kept clear" % report["door_openings"])
     lap("report")
     report["timing"] = parts

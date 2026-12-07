@@ -37,10 +37,25 @@ quick_gate.sh with each test named (map tier); one full map tier record on main 
 
 ## Decisions and evidence
 
+- Item 6 (2026-12-06, arch worker): a game fault, not a drifted test. In all 7 pairs the test names, the upper room is a cave-shell room
+  and the lower is not: the upper's way down (placed_by linked, at its partner's spot) was seated by the shell on its own
+  (`seated_by: shell`), and its way up below stayed. The shell carries a linked way down only when it seats the way up under it
+  (bake/cave_shell/ways.py seat(): `carried`), so a partner outside the shell left the way down free to move. Root fix in
+  bake/way_records.py shell_spots(): a linked way down whose way up is no shell room's keeps its spot (`keep_spot`: the hollow
+  opens round it, its arrow alone is seated), its cut as the record says. Test: test_cave_shell_ways
+  test_a_linked_way_down_over_a_way_up_the_shell_does_not_draw_stays_over_it. Branch feat/plates-follow-stairs (same code).
 - Item 4 (2026-12-07 ~01:1x, arch worker, the user off for the night): a bake fault (the hut front at 17751:east is laid dry in the land
   stage; 17751's marsh sheet, water.json body 2178, is painted later over its pad). It goes in the one bake batch (the user: "one big bake
   as before"), not in nb1206z's resume. So fix/entrances-abutment moves only entrances_smoke onto CaveMouth.at_water(); rules_build_smoke
   moves onto it with the item 4 fix (it would fail the resume on the islet otherwise). Root-cause advice: <storage>/bake-model/switch/HIDDEN-ISLET-ADVICE.md.
+- Item 4 cause and fix (2026-12-07, arch worker, adviser's call; branch fix/front-box-wet). The first reading above was wrong: no stage paints
+  over the pad. The bake judged a front's box dry from the fine points inside it, the game from 25 samples over the box, edges included,
+  each in its own classes.bin texel (ModelFooting.wet_points()). The 17751:east hut box ends 0.5 units into texel (505,1174), blue 255;
+  no fine point lies in that strip, 5 of the game's 25 samples do. The same miss stands under 7 small laid rows (1122 W, 118302 N,
+  118995 W, 12638 S, 17751 E, 3023 S, 877 W). building_fronts.box_wet() now reads the game's samples and texels (one rule, mirrored in
+  facts.json building.front_row), so a front whose box the game reads wet is not laid there. Guard:
+  tests/test_building_fronts.py reads every laid box as the game does. rules_build_smoke now asks CaveMouth.at_water(). Rebakes in the
+  one bake batch; the Bake reshaping session reviews.
 
 None yet. The eight reds already red at v0.0.1 (chasm, entrances, float, ground_edges, height_invariants,
 sloping_runs, terrain, ways_ends) are not part of this ticket.

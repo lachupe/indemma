@@ -7,10 +7,10 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "4c38177487ae 2026-12-04"
+prove_by: "goto_smoke,mgoto_smoke"
 stage: "shots"
 branch: "fix/lane1-small"
-stage_note: "test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FIX.464 on a main checkout with a Godot slot"
-prove_by: "goto_smoke,mgoto_smoke"
+stage_note: "record names mgoto_smoke, which does not exist in tests/: fix prove_by, then prove (2026-12-07)"
 ---
 
 # FIX.464 — mgoto view-only travel keeps the current room's panel and draws its people in the viewed room

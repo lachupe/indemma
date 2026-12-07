@@ -833,14 +833,6 @@ def classify(r, plate, descs):
     return "natural", ""
 
 
-def run_region(pc, C, key, inputs, descs, today):
-    """One region (REGIONS[key], a tile of the stage): the rooms' planes, the faces, one membrane solve, the water and the style. Returns
-    (the report: side facts, door openings, solve; the result: the window, its core, the new land with and without style, the game's
-    records and the debug fields). The steps are bake/planes_region.py's STEPS over a RegionContext."""
-    from bake import planes_region
-    return planes_region.run(pc, C, key, inputs, descs, today)
-
-
 # =================================================================================================================================
 # Water: carve and fill
 # =================================================================================================================================

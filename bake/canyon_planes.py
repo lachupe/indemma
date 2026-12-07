@@ -246,16 +246,19 @@ def canyon_step(ctx):
 
 def _take(ctx, jj, ii, v, p, walled, known, part, value, deck):
     """A body's profile (points jj, ii; values v, parts p) into the window's: the stands, a member's (`known`) narrowed to its bed on its
-    walled sides, another room's never taken, a bridge's plate no dam over the body (`deck`)."""
+    walled sides, another room's never taken, a bridge's plate no dam over the body (`deck`). A core made where its front stairs stand
+    (ctx.stair_cores) is neither narrowed nor taken: a front stair never moves, its plate stays whole."""
     C = ctx.C
     own = ctx.owner[jj, ii]
+    stairs = [C.plate_index[i] for i in sorted(getattr(ctx, "stair_cores", ()) or ()) if i in C.plate_index]
+    p = np.where(np.isin(own, stairs), abrupt_face.FREE, p).astype(np.int8)
     mine = np.zeros(len(jj), bool)
     for i in known:
         if i in C.plate_index:
             mine |= own == C.plate_index[i]
     is_deck = ctx.is_bridge[jj, ii]
     p = np.where((own < 0) | mine | is_deck, p, abrupt_face.FREE).astype(np.int8)
-    narrow = mine & walled & (p != abrupt_face.BED)
+    narrow = mine & walled & (p != abrupt_face.BED) & ~np.isin(own, stairs)
     ctx.owner[jj[narrow], ii[narrow]] = -1
     ctx.core_all[jj[narrow], ii[narrow]] = False
     for i in known:

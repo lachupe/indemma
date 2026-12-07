@@ -341,8 +341,8 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 	return result
 
 ## Whether the way from `id` to `far` leads into (or out of) a space a hand placed, its two rooms in different frames: its two ends meet
-## only where the room's own rules put it, so neither the shell's rule places it (shell_placed()) nor the shell seats it (bake_ways.gd
-## `keep_spot`, bake/way_records.py shell_spots()).
+## only where the room's own rules put it, so neither the shell's rule places it (shell_placed()) nor the shell moves its spot (bake_ways.gd
+## `keep_spot`; bake/way_records.py shell_spots() `stays`: its arrow alone is seated).
 static func into_hand_space(layout: MapLayout, id: String, far: String) -> bool:
 	if layout == null or not layout.rooms.has(id) or not layout.rooms.has(far) or layout.frame_of(far) == layout.frame_of(id):
 		return false
