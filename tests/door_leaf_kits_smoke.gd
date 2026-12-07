@@ -259,7 +259,7 @@ func check_leaves() -> void:
 	unhang(way)
 	var big := BoxMesh.new()
 	big.size = Vector3(3.0, 3.6, 0.8)
-	var too_big := WallKits.leaf_from({"file": "dwarven/door-leaf", "size": Vector3(3.0, 3.6, 0.8), "pair": false})
+	var too_big := WallKits.leaf_from({"file": "dwarven/door-leaf", "size": [3.0, 3.6, 0.8], "pair": false})
 	WayLid.hang_own_leaf(hall, surface, turn, false, clear, too_big, big)
 	var fitted: Array[MeshInstance3D] = leaves_of(way)
 	check(fitted.size() == 1, "The big leaf is hung")
