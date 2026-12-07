@@ -22,7 +22,7 @@ const BOXES: StringName = &"gpu_readback_boxes"
 ## worker. Never reset: count() is read as a difference (the tests, the long-frame probe). (A RefCounted tally in
 ## Engine's meta crashed Godot on exit.)
 static var _lock := Mutex.new()
-static var _tally: PackedInt64Array = PackedInt64Array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+static var _tally: PackedInt64Array = PackedInt64Array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
 
 ## Set to 1, every read back is printed ("READBACK mesh|image <resource> ... frame=N"): what still waits for the GPU.
 const LOG_ENV: String = "INDEMMA_READBACK_LOG"
@@ -360,9 +360,37 @@ static func kept(mesh: Mesh, surface: int = 0) -> bool:
 static func count() -> Dictionary:
 	_lock.lock()
 	var result: Dictionary = {"meshes": _tally[0], "images": _tally[1], "copies": _tally[2], "copy_reads": _tally[3],
-		"sources": _tally[8], "source_images": _tally[9], "source_copies": _tally[10], "held": _tally[11], "held_images": _tally[12]}
+		"sources": _tally[8], "source_images": _tally[9], "source_copies": _tally[10], "held": _tally[11], "held_images": _tally[12],
+		"appends": _tally[13], "append_usec": _tally[14], "triangles": _tally[15], "triangles_usec": _tally[16]}
 	_lock.unlock()
 	return result
+
+## SurfaceTool.append_from(): the engine reads `mesh`'s surface back from the GPU on every call, a primitive's too
+## (FIX.994); counted with its time ("appends", "append_usec").
+static func append(tool: SurfaceTool, mesh: Mesh, surface: int, place: Transform3D) -> void:
+	var at: int = Time.get_ticks_usec()
+	tool.append_from(mesh, surface, place)
+	_timed(13, Time.get_ticks_usec() - at)
+
+## Mesh.generate_triangle_mesh() (kept by the mesh after its first call, which reads every surface back from the GPU).
+static func triangles(mesh: Mesh) -> TriangleMesh:
+	var at: int = Time.get_ticks_usec()
+	var found: TriangleMesh = mesh.generate_triangle_mesh()
+	_timed(15, Time.get_ticks_usec() - at)
+	return found
+
+## Mesh.get_faces(): the triangles of generate_triangle_mesh() as a flat list.
+static func faces(mesh: Mesh) -> PackedVector3Array:
+	var at: int = Time.get_ticks_usec()
+	var found: PackedVector3Array = mesh.get_faces()
+	_timed(15, Time.get_ticks_usec() - at)
+	return found
+
+static func _timed(kind: int, usec: int) -> void:
+	_lock.lock()
+	_tally[kind] += 1
+	_tally[kind + 1] += usec
+	_lock.unlock()
 
 ## A copy of `mesh` to give other materials (a MultiMesh has no per-surface override, so a toned or a see-through tree
 ## is a mesh of its own: TerrainDressing.toned_mesh()/canopy_mesh(), NatureKit.as_rock(), MapFiller.mesh_for()): the one

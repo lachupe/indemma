@@ -9,7 +9,7 @@ extends RefCounted
 # the pass, the face under it and the cave's footprint, and the picture was a rock surface.
 #
 # Their builders mark them (mark(): the group GROUP), and the camera asks first() where such rock first stands on a
-# line: the meshes' own triangles (Mesh.generate_triangle_mesh(), the engine's own search tree, kept by the mesh),
+# line: the meshes' own triangles (GpuReadback.triangles(), the engine's own search tree, kept by the mesh),
 # so what is asked is what is drawn. A batch of rock (a side's border rocks, BarrierBatch, FEAT.91 package 2) is asked
 # piece by piece, from the placements and the box kept beside it (parts_of(), box_of()). Built things (walls, roofs, a portal's model) are not marked: they fade.
 #
@@ -93,7 +93,7 @@ func _crossed(entry: Array, a: Vector3, b: Vector3) -> Vector3:
 		var mesh: Mesh = entry[4]
 		if mesh == null or mesh.get_surface_count() == 0:
 			return Vector3.INF
-		entry[3] = mesh.generate_triangle_mesh()
+		entry[3] = GpuReadback.triangles(mesh)
 		if entry[3] == null:
 			return Vector3.INF
 	var triangles: TriangleMesh = entry[3]
