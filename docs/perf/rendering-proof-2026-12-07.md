@@ -208,3 +208,102 @@ already has a signature guard before its visual writes, but computes action fact
 before it. `ActionButtons.ask()` caches its answers and face redraws are guarded, but `refresh()` still repeatedly finds
 entries, describes commands and resolves hints. These source facts were shared so the follow-up measures work before
 the guards rather than assuming every frame rebuilds the visible HUD. No HUD timing or fix is claimed by this study.
+
+## 7. Other GPU stalls: implicit mesh reads (FIX.994)
+
+Follow-up user request: "Anything else, worth noting? shaders? other gpu stalls? models HLOD or LOD?"
+
+The engine helpers used by several runtime callers read GPU arrays internally, outside the shared readback owner:
+
+- `SightLand._crossed()`, `ModelSight.covers()` and `CaveKit.opening()` call `Mesh.generate_triangle_mesh()`.
+- `FloorClear.tops()` and `turned_tops()` call `Mesh.get_faces()`.
+- `MapRoof`, `TownModel`, `Smial`, `WayObject`, `RoomBorders`, `GrowthStems`, `WayOpenings`, `RoomPlinths` and
+  `TerrainDressing.limb()` contain `SurfaceTool.append_from()` calls.
+
+[Mesh::generate_triangle_mesh](https://github.com/godotengine/godot/blob/ed1daf0bf/scene/resources/mesh.cpp#L259)
+reads each applicable surface's arrays on first use and then caches the triangle mesh. `get_faces()` uses that cache too.
+[SurfaceTool::_create_list](https://github.com/godotengine/godot/blob/ed1daf0bf/scene/resources/surface_tool.cpp#L740),
+called by `append_from()`, asks the source mesh for its arrays on every call. Even
+[PrimitiveMesh::surface_get_arrays](https://github.com/godotengine/godot/blob/ed1daf0bf/scene/resources/3d/primitive_meshes.cpp#L162)
+reads through RenderingServer: it is not the primitive's separate CPU `get_mesh_arrays()` method used by GpuReadback.
+
+Controlled jobs `codex-implicit-idle1207` and `codex-implicit-pending1207` both exited 0 on main 151fe3ff5, installed
+Godot 4.7.2, Forward+, test machine, 640×360. The scratch probe again extends the existing GPU sync probe and uses nine
+timed calls after six discarded frames. The source ArrayMesh's CPU arrays are already kept by GpuReadback. First-use
+cases create a fresh mesh for each call; the upload-only control separates its allocation cost. The cached triangle
+case is prepared before measurement; appending uses the same prepared source repeatedly.
+
+| Call, median ms | No synthetic pending work | Pending dispatch (`--pending=200000`) |
+|---|---:|---:|
+| Control | 0.019 | 0.031 |
+| Fresh mesh upload | 0.151 | 0.186 |
+| Triangle mesh, first request | 5.371 | 31.997 |
+| Triangle mesh, cached | 0.012 | 0.015 |
+| Faces, first request | 5.417 | 31.636 |
+| Append from ArrayMesh | 1.862 | 27.351 |
+| Append from SphereMesh | 1.864 | 27.091 |
+| Kept CPU arrays | 0.014 | 0.019 |
+
+All readback counters remain zero, including the slow cases. This confirms another bypass class, even with cached CPU
+geometry available. It does not show how often each path runs in a tour or quantify its share of total stalling. The
+triangle helpers are not a readback every frame after their cache is filled. A new process or a newly constructed mesh
+needs its first triangle tree again, even if the tour is called warm because disk and shader caches are warm.
+
+FIX.994 records one follow-up for this class. Solutions should generate triangles and append geometry from the shared
+CPU geometry data, preserve surface/index/transform semantics, and cover implicit helper calls in the readback contract.
+Only forbidding direct `mesh_get_surface()` misses these engine-mediated reads. The proof and correction to the original
+expectation that PrimitiveMesh append would be cheap were sent to the other performance agents.
+
+Raw evidence: `implicit_readback_probe.gd`, `implicit-idle/`, `implicit-pending/` in the same scratch evidence directory.
+
+## 8. Shader candidates: source facts, no recovered-ms claim
+
+**Stone detail still computes after its visible contribution has faded out.** In
+`src/runtime/world/shaders/palette.gdshaderinc:254`, `surface_detail()` calculates a `near` multiplier that becomes zero
+at distance or small screen size, then evaluates six 3D noise expressions before mixing their result by `near`. There
+is no early return for that zero contribution. Keeping derivatives before any divergent branch matters when changing
+this path. This is a concrete arithmetic candidate for the existing shader-performance work, not a measured cause of
+Mirkwood's foliage cost: leaves normally use `detail_kind=0` and already return early.
+
+**Plain water still carries a screen-texture dependency.** `water_ssr.gdshaderinc` declares `ssr_screen` with
+`hint_screen_texture`; `water_ssr=0` returns from the reflection function at runtime. Both water surface shaders include
+it. In the exact engine's Forward+ renderer, visible surface flags drive `used_screen_texture`, which triggers
+[the screen backbuffer copy](https://github.com/godotengine/godot/blob/ed1daf0bf/servers/rendering/renderer_rd/forward_clustered/render_forward_clustered.cpp).
+The uniform changes fragment execution, not the compiled shader's screen-texture dependency. Thus Plain can retain the
+screen-copy requirement while skipping SSR rays. Its cost still needs a same-view compiled-no-SSR variant comparison.
+This is GPU copy/pass work, not evidence of another synchronous CPU readback. Depth-dependent shore rendering is a
+separate requirement and must not be removed with SSR.
+
+**Full adds genuinely expensive shader features together.** Water High permits 32 SSR steps, with hit refinement;
+volumetric clouds use a half-resolution ray march with density/light samples. Land has distinct baked/live compile
+variants, but the sampled variant still runs live cover/light and can shade steep mountain faces live. None of these
+can be assigned a millisecond share from the cross-preset tour. Pair variants/toggles against adjacent controls in one
+settled view. Also, the second warm Laptop-preset tour still reports 115 pipeline creations: warm is not compile-free,
+but that counter alone does not establish a compilation hitch. PERF.18 owns those gaps.
+
+## 9. Models, LOD and HLOD
+
+Ordinary mesh LOD is present, not absent: NatureKit's model path ends in `FarLevels.with_levels()` and optionally
+`FarTree.with_far()`; SideKitDraw also applies FarLevels. Up to five clustered index levels are retained when they reduce
+triangle count sufficiently; surfaces below 200 triangles receive no generated levels. Several special mesh types are
+excluded. `DrawReach` sets the Laptop threshold to 2 pixels versus 1 on the normal/far detail rows. A current census
+should measure actual eligible coverage, rather than repeat the older study's node counts as today's numbers (PERF.42).
+
+There are practical limits. One MultiMesh takes one LOD decision for its bounds, not a different level for each tree.
+Spatial subdivision helps: filler layers are already cut into 32-unit cells and side tiles into smaller parts.
+`FarLevels.bias_of()` uses the largest instance scale in a batch, so a large instance can keep smaller siblings more
+detailed. These are reasons to inspect batch distribution and actual drawn primitives before changing thresholds.
+Shader distance-dial shrinking does not remove submitted instances/vertices; hiding fully covered filler layers already
+provides one CPU-side saving. Do not equate visual disappearance with geometry culling.
+
+The current main has far land/room symbols and mesh LOD, but no `visibility_parent` HLOD hierarchy or OccluderInstance
+path. The missing HLOD is the intermediate region inside the detailed window: cheaper representations replacing groups
+of rooms/buildings/vegetation before all that detail is constructed (PERF.23/43 and the existing draw-cost topic).
+Merging a tile's detailed meshes into another full-detail batch is batching, not that replacement. Hiding an already
+built detailed room does not recover its construction or memory cost. Dynamic doors, discoveries, figures and exits
+must keep their behavior.
+
+LOD index levels do not unload full geometry or textures; they primarily reduce drawn triangle/vertex work. HLOD can
+reduce construction, nodes and memory only if it replaces the detailed representation and its lifetime. Far shadows
+also deserve their own measurement: Full draws all tree shadows across four cascades, whereas Laptop disables them.
+The earlier study's large shadow primitive shares are useful motivation, not a fresh GPU-time attribution for this main.
