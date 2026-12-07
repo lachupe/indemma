@@ -1261,6 +1261,62 @@
    "state": "settled"
   },
   {
+   "id": "frame.rooms",
+   "sees": "which rooms each local frame (an instance, a hidden place, a legend's home, a space entered up or down) holds and how each is drawn in the frame's own coordinates: its rectangle, storey, floor and scale, what walls each side (the land's course, the room's kit, a tree's canopy, a palisade ring), its sky and terrain, its water's kind by its words (a lone pool its floor draws marked `pool`), the world's water it opens on, the faces a way-in model stands on, whether it is a vessel, and the frame's front way with whether it leads in; the edge table's `frames`",
+   "stage": "4 bake Godot steps",
+   "owner": "bake/edges/frame_geometry.gd:of",
+   "record": "data/world/edges.json.gz#frames ({frame: {kind, vessel, rooms {room: [west, south, width, height, storey, floor, scale, walls, sky, terrain, water, opens]}, models, rings, front {room, dir, in}}})",
+   "readers": [
+    "bake/side_frames.py",
+    "bake/frame_land.py",
+    "bake/spaces.py",
+    "bake/mouth_choice.py",
+    "bake/side_bodies.py"
+   ],
+   "mirrors": [
+    {
+     "file": "bake/edges/frames.py",
+     "of": "bake/edges/frame_geometry.gd",
+     "parity": "tests/test_edges_frames.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_edges_frames.py",
+    "tests/test_side_frames.py"
+   ],
+   "drawn_check": "tests/test_frame_water_baked.py (after the bake: every frame of frame_land.bin, laid from these rows, keeps the five rule checks)",
+   "ticket": "the edges port, the frames slice (FrameGeometry.of / mark_pools and mark_fronts in Python: bake/edges/frames.py; the pool mark's ground answer is the layout piece's `grounds_differ` until the ground step is ported)",
+   "state": "open"
+  },
+  {
+   "id": "settlement.ring_inside",
+   "sees": "the palisade ring that stands inside a palisaded settlement entered as an instance, one a storey: its rectangle round the storey's rooms and the cells nested spaces take, the side its gate is on (where the front way comes in) and the room it comes into, its key, and which gate model it has (the bronze gate its words name, else its people's)",
+   "stage": "4 bake Godot steps",
+   "owner": "bake/rooms/settlements.gd:ring_inside",
+   "record": "data/world/edges.json.gz#frames[f].rings ([{storey, rect, gate, at, key, floor, gate_model {path, width, height, depth}}])",
+   "readers": [
+    "bake/edges/frame_geometry.gd",
+    "bake/city_ring.py",
+    "bake/side_frames.py"
+   ],
+   "mirrors": [
+    {
+     "file": "bake/sides/boundary.py",
+     "of": "bake/rooms/settlements.gd",
+     "parity": "tests/test_edges_frames.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_edges_frames.py",
+    "tests/test_side_frames.py"
+   ],
+   "drawn_check": "tests/test_side_frames.py (a palisaded frame's ring row lays its run, corners and gate)",
+   "ticket": "the edges port, the frames slice (Settlements.ring_inside / ring_gate in Python beside palisaded_space: bake/sides/boundary.py)",
+   "state": "open"
+  },
+  {
    "id": "way.side",
    "sees": "a way through a side: its window, leaf and state",
    "stage": "4 bake Godot steps",

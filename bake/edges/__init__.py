@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from bake.edges import accents, doors as door_rules, exits, houses, kinds, kit_face, one_way, portal_look, portals as portal_rules, records, runs, way_sides
+from bake.edges import accents, doors as door_rules, exits, frames, houses, kinds, kit_face, one_way, portal_look, portals as portal_rules, records, runs, way_sides
 from bake import wall_kits
 from bake.room_facts import presentation as p, ways, words
 from bake.room_facts.catalogue import OPPOSITE, SIDES, Catalogue
@@ -17,7 +17,8 @@ class Step(World):
     @classmethod
     def of_seed(cls, map_folder, layout):
         catalogue = Catalogue.read(map_folder)
-        step = cls(catalogue, Overlay.load(catalogue), People.read(catalogue), Layout(layout["rooms"], bool(layout.get("paths_drawn", True)), bool(layout.get("has_elevation", False))))
+        step = cls(catalogue, Overlay.load(catalogue), People.read(catalogue), Layout(layout["rooms"], bool(layout.get("paths_drawn", True)), bool(layout.get("has_elevation", False)),
+                                                                                      layout.get("spaces")))
         step.prepare()
         return step
 
@@ -173,6 +174,6 @@ def table(map_folder, layout):
     stood = houses.records(step)
     standing = houses.models(stood)
     return {"schema": SCHEMA, "rooms": len(step.catalogue.rooms), "counts": counts(edges), "edges": edges,
-            "doors": held.doors.section(), "exit_doors": exits.exit_doors(step), "houses": stood, "kit_table": kit_table(),
+            "doors": held.doors.section(), "exit_doors": exits.exit_doors(step), "frames": frames.frames(step), "houses": stood, "kit_table": kit_table(),
             "models": standing, "models_inside": houses.models_inside(step, standing),
             "sides": way_sides.section(step, edges), "unplaced": exits.unplaced(step)}

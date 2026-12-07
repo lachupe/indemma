@@ -7,7 +7,7 @@ from __future__ import annotations
 from bake import vocab
 from bake.room_facts import look, presentation as p, words
 from bake.room_facts.layout import WORLD
-from bake.sides import door_models
+from bake.sides import door_models, geometry
 
 SIDES = p.SIDES
 OFFSETS = ((-1, 0), (0, 1), (1, 0), (0, -1))
@@ -32,6 +32,9 @@ PALISADE_RING_GATE = 3
 PALISADE_RING_FAMILIES = ("patch", "enclosed")
 PALISADE_RING_MAX_ROOMS = 40
 RING_DISPLAYS = ("miniature", "instance", "portal")
+FOOTPRINT_DISPLAY = "miniature"
+F = geometry.F
+RING_GROW = F(0.5)
 CORRIDOR_NOUNS = ("corridor", "passage", "passageway", "hallway", "gallery")
 NATURAL_NAMES = ("cave", "caves", "cavern", "grotto", "lair", "den", "pit", "crevice", "cleft", "chasm", "mine")
 GROUND_DOOR_WORDS = ("burrow", "hole", "den", "lair", "warren", "tunnel", "underhill", "hollow", "dirtclump")
@@ -255,6 +258,55 @@ def palisade_inner(w, rid, side):
 def palisade_ring(w, rid, side):
     record = ring_space(w, rid, side)
     return bool(record) and not ring_on_footprint(record)
+
+
+def ring_key(space, room, storey):
+    return "ring:%s/%s#%d" % (space, room, storey)
+
+
+def ring_gate(w, record):
+    c = w.catalogue
+    bronze = words.rx("settlements.BRONZE_GATE")
+    rooms = list(record.get("members") or []) + [str((record.get("front_way") or {}).get("room", ""))]
+    return "bronze" if any(room in c.rooms and bronze.search(c.field(room, "description", "")) for room in rooms) else ""
+
+
+def merged(bounds, rect):
+    if bounds is None:
+        return rect
+    x, y = min(bounds[0], rect[0]), min(bounds[1], rect[1])
+    ex, ey = geometry.end(bounds)
+    ox, oy = geometry.end(rect)
+    return (x, y, max(ex, ox) - x, max(ey, oy) - y)
+
+
+def ring_inside(w, space, storey):
+    layout = w.layout
+    record = layout.space(space)
+    if str(record.get("display", "")) == FOOTPRINT_DISPLAY or not ring_on_footprint(record) or not palisaded_space(w, record):
+        return {}
+    bounds, anchor = None, ""
+    for rid in record.get("members") or []:
+        if layout.authored_storey(rid) != storey:
+            continue
+        anchor = anchor or rid
+        bounds = merged(bounds, geometry.piece_rect(layout, rid))
+    if bounds is None:
+        return {}
+    for x, y, z in record.get("footprints") or []:
+        if z == storey:
+            bounds = merged(bounds, (F(x) - F(0.5), F(y) - F(0.5), F(1.0), F(1.0)))
+    front = record.get("front_way") or {}
+    into = str(front.get("to", ""))
+    direction = str(front.get("dir", ""))
+    gated = direction in geometry.HORIZONTAL and into in w.catalogue.rooms
+    at = (F(0.0), F(0.0))
+    if gated:
+        x, y, wide, deep = geometry.piece_rect(layout, into)
+        at = (x + wide * F(0.5), y + deep * F(0.5))
+    return {"rect": (bounds[0] - RING_GROW, bounds[1] - RING_GROW, bounds[2] + RING_GROW * F(2.0), bounds[3] + RING_GROW * F(2.0)),
+            "gate": geometry.HORIZONTAL[(geometry.HORIZONTAL.index(direction) + 2) % 4] if gated else "", "at": at,
+            "room": into if gated else anchor}
 
 
 def ring_own_side(w, rid):
