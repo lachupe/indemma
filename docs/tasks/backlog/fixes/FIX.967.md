@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "arch worker"
 ---
 
 # FIX.967 — Hand-written until/grep wait loops match each other's job names and deadlock two gates
@@ -36,11 +36,18 @@ Filed by the Sounds+Spells track lead at the coordinator's request, 2026-12-06; 
 
 ## Handoff / resume
 
-Updated: 2026-12-06 CET
-Commit: none
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: nothing
-Validation: none
-Next action: build the queue in tools/job.sh
-Blockers / unverified: none
+Updated: 2026-12-07 CET (arch worker)
+Commit: branch fix/job-queue-when-free
+Implemented: `tools/job.sh run|start --when-free NAME -- CMD`. The job is recorded as usual. It then waits in
+`<storage>/jobs/queue/` (one file per waiter: a nanosecond ticket, its pid and kernel start, `waiting` or `running`) until
+it is the first live waiter, no package runs (`godot_slot.sh --package-status`) and memory pressure is low (`pressure_ok`).
+Order is first come, first served by the ticket, never by name. A waiter whose pid died is dropped when the queue is read.
+The entry goes when the job ends (job_end). `job.sh list` shows a waiter as `WAITING place/total`. `job.sh run|start`
+refuses a command that loops (until/while) over `job.sh list` and names --when-free. Docs: manual store-and-machine "Jobs",
+skill indemma-store-and-machine step 5. Facts row machine.job_start (owner tools/lib/job.sh:job_queue_free).
+Validation: tests/test_jobs_wait.py WhenFree, 3 new rule tests on made records: g47d and voices542-gate2 started together run
+one after the other in order, the second listed `WAITING 2/2`; a dead holder's entry does not block and is removed; the
+loop is refused with exit 2 and no record. The module passes (17 tests). Gate below.
+Next action: land. The godot_slot slots already bound Godot work inside a queued job, so the queue runs one queued job at a
+time (a second slot-sized rule was not added).
+Blockers / unverified: none.

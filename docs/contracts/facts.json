@@ -5953,6 +5953,24 @@
    "drawn_check": "tests/sloping_runs_smoke.gd (the floors of two rooms joined by a slope meet at their side)",
    "ticket": "FIX.970",
    "state": "settled"
+  },
+  {
+   "id": "machine.job_start",
+   "sees": "when a recorded job may start on a machine: the one first-come job queue (no package, low memory pressure), never a loop over job names",
+   "stage": "machine tools",
+   "owner": "tools/lib/job.sh:job_queue_free",
+   "record": "",
+   "readers": [
+    "tools/job.sh"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_jobs_wait.py"
+   ],
+   "drawn_check": "tests/test_jobs_wait.py",
+   "ticket": "FIX.967",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
