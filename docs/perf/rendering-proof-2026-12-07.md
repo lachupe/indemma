@@ -168,3 +168,36 @@ The next causal whole-tour comparison should change only the shared surface-boun
 Laptop-preset tour, renderer and display on each side. Compare actual exclusive scope totals and main-thread held tails,
 with readback coverage including every fallback. Budget accounting is separately reproducible and should get an invariant
 test that naming a scope cannot create more available time. Neither task is implemented by this study.
+
+## 6. Coordination and an independent check of the implementation branch
+
+The user subsequently requested cooperation with the existing performance agents on both machines. Findings, probes,
+the two open tickets and proposed source-level fixes were posted through `tools/channel.sh`. No duplicate runtime
+implementation was started here. The exposed Codex tools do not include the other agents' direct SendMessage endpoint;
+the channel posts request relay to the edit-machine agent and confirmation of implementation ownership.
+
+The test-machine agent committed a shared `GpuReadback.surface_box()` implementation at `839ba6fb00`, then removed the
+Palette forwarding wrapper at `8ac1e93fa2`. The independent job `codex-palette-fixed1207` exercised the same pending-work
+probe against that agent's worktree, after the job queue admitted it. It exited 0 in 13 s:
+
+| Warm call with the same pending dispatch | Main median ms | Implementation branch median ms |
+|---|---:|---:|
+| Surface bounds | 26.357 | 0.068 |
+| Cached crowned material | 26.384 | 0.057 |
+| Kit-tree dressing material | 27.419 | 1.139 |
+
+This verifies removal of the synchronous wait in the tested cached path, not a whole-tour speedup. The active branch
+advanced while/after the probe loaded its scripts: the probe successfully called the Palette forwarding wrapper, which
+exists before `8ac1e93fa2` and is deleted by it. Treat this as a behavioral check of the implementation with the wrapper
+present, not an exact-HEAD gate result. Raw output is `fixed-pending/godot.log` in the same scratch evidence directory.
+
+Two boundary conditions were sent back for the implementation's checks: custom culling bounds must not move the
+single-surface crown center, and cached surface bounds need appropriate invalidation when geometry is rebuilt in place.
+The existing multi-surface leaf check is useful. A readback-counter-only test would pass the original bypass; the
+architecture prohibition and behavioral pending-work check cover what that counter could not see.
+
+The agent also recorded FIX.993 (HUD action buttons and target bar). A bounded reading found that `TargetBar.refresh()`
+already has a signature guard before its visual writes, but computes action facts, labels, key hints and a long signature
+before it. `ActionButtons.ask()` caches its answers and face redraws are guarded, but `refresh()` still repeatedly finds
+entries, describes commands and resolves hints. These source facts were shared so the follow-up measures work before
+the guards rather than assuming every frame rebuilds the visible HUD. No HUD timing or fix is claimed by this study.

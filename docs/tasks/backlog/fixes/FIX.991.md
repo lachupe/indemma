@@ -28,6 +28,8 @@ alongside the kept geometry/readback path. Current caller deciding it: `Palette.
 
 - Repeated foliage material requests on a prepared mesh perform no synchronous GPU readback, including material-cache hits.
 - Multi-surface meshes preserve their correct leaf-surface bounds and crown lighting.
+- Custom culling bounds do not change a leaf surface's crown center; rebuilding a mesh in place invalidates its cached
+  surface bounds.
 - Any permitted fallback readback is counted and attributed through the single readback owner.
 - A contract forbids renderer surface retrieval bypasses elsewhere; meaningful runtime checks cover warm requests.
 
@@ -53,3 +55,11 @@ Validation: code and exact engine source traced; two serial off-screen microbenc
 `<storage>/perf/render-proof-1207/`
 Next action: implement the single CPU surface-bounds path and delete the bypass
 Blockers / unverified: corrected whole-tour gain and edit-machine microbenchmark are not measured
+
+### Implementation coordination, 2026-12-07
+
+The existing test-machine performance agent implemented shared bounds in 839ba6fb00 (PERF.14 branch), then removed the
+Palette forwarding wrapper in 8ac1e93fa2. Independent job `codex-palette-fixed1207` exited 0 and reduced the same warm
+pending-dispatch crowned-material call from 26.384 to 0.057 ms. The active branch advanced during/after script loading,
+so this is a behavioral corroboration with the wrapper present, not an exact-HEAD gate. Section 6 of the linked study
+records provenance and the custom-AABB/invalidation cases sent to the implementer. No duplicate fix should be built.
