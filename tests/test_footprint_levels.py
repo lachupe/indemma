@@ -116,6 +116,32 @@ class FootprintLevels(unittest.TestCase):
         self.assertEqual(self.meets(w, {"footprint": FOOT, "front": "1"}, lifts={"2": {"space": "x", "lift": 3.0}}), ["1"])
         self.assertEqual(self.meets(w, {"footprint": FOOT, "front": "1"}, lifts={"2": {"space": "x", "lift": 0.0}}), ["1", "2"])
 
+    def test_every_rule_reads_the_letters_the_last_side_step_leaves(self):
+        w = World().room("1", 0, 0, 10.0, end=7.0).room("2", 1, 0, 10.5)
+        spec = {"s": {"by": "cells", "display": "portal", "front": "1", "front_at": None, "footprint": FOOT}}
+
+        def shut_the_front(rooms):
+            rooms["1"]["sides"] = "CFFF"
+            return "closed"
+
+        out, settled, report = fl.final(w.rooms, spec, {}, {}, w.blocks, BOX, w.storeys, lambda r, s: w.ends.get(r, 0.0),
+                                        lambda e, n: 0.0, shut_the_front)
+        self.assertEqual(settled, "closed")
+        self.assertEqual(report["by"]["s"], "open agree")
+        self.assertEqual(out["s"], {"level": 10.5, "meets": ["2"]})
+
+    def test_a_front_room_the_last_side_step_shuts_all_round_takes_its_face(self):
+        w = World().room("1", 0, 0, 10.0, end=7.0)
+        spec = {"s": {"by": "cells", "display": "portal", "front": "1", "front_at": None, "footprint": FOOT}}
+
+        def shut_the_front(rooms):
+            rooms["1"]["sides"] = "CFFF"
+
+        out, _settled, report = fl.final(w.rooms, spec, {}, {}, w.blocks, BOX, w.storeys, lambda r, s: w.ends.get(r, 0.0),
+                                         lambda e, n: 0.0, shut_the_front)
+        self.assertEqual(report["by"]["s"], "face of the front room")
+        self.assertEqual(out["s"], {"level": 17.0, "meets": []})
+
 
 if __name__ == "__main__":
     unittest.main()
