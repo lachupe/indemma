@@ -15,6 +15,7 @@ never grows (a rise only by the user's word).
 
     python3 -m unittest tests.test_kit_folders_forbid
 """
+# reads: world
 import fnmatch
 import json
 import os

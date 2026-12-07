@@ -10,6 +10,7 @@
 
     python3 -m unittest tests.test_water_bake
 """
+# reads: world
 import json
 import os
 import sys

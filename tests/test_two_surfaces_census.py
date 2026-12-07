@@ -1,4 +1,4 @@
-"""The two-surfaces census's rules (tools/two_surfaces_census.py, block B8) on made-up layers: the tie rule, the slab's two faces, the
+"""The two-surfaces census's rules (bake/tools/two_surfaces_census.py, block B8) on made-up layers: the tie rule, the slab's two faces, the
 client's constants, the lattice; not the map's numbers.
 
     python3 -m pytest tests/test_two_surfaces_census.py
@@ -11,8 +11,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-sys.path.insert(0, os.path.join(ROOT, "tools"))
-import two_surfaces_census as T  # noqa: E402
+from bake.tools import two_surfaces_census as T  # noqa: E402
 
 GAP = T.GAP
 

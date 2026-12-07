@@ -89,7 +89,7 @@ class SheetBedsOnAStepsPieces(unittest.TestCase):
     def beds(self, path, land, labels, doc):
         store = Store(path)
         try:
-            pieces = land_pieces.StepPieces("join_sheet.test", store)
+            pieces = land_pieces.StepPieces("planes.test.join_sheet", store)
             out = land.copy()
             n = V.sheet_beds(out, labels, doc, pieces=pieces)
             pieces.done()

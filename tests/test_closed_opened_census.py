@@ -1,4 +1,4 @@
-"""tools/closed_opened_census.py (B5 gaps): a side with no exit drawn with a door-wide opening is found, and put down to the way of a room not
+"""bake/tools/closed_opened_census.py (B5 gaps): a side with no exit drawn with a door-wide opening is found, and put down to the way of a room not
 drawn with the side's room (a house's door over its cellar's wall); the whole wall the side pass lays since side_small.way_unseen() is not."""
 import os
 import sys
@@ -7,7 +7,7 @@ import unittest
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from tools import closed_opened_census as census  # noqa: E402
+from bake.tools import closed_opened_census as census  # noqa: E402
 
 TILE = 64.0
 DTYPE = np.dtype([("mesh", "u1"), ("role", "u1"), ("x", "<u2"), ("y", "<u2"), ("z", "<i2"), ("yaw", "<u2"), ("w", "<u2"), ("h", "<u2"),

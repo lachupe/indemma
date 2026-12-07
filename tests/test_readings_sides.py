@@ -5,6 +5,7 @@ hand layer's side, and a quoted rock row closing its side wherever it is (FEAT.2
 of Fornost as stone) and checked for what it may hold: the kinds drawn today, a note on every room, no stone from a
 natural word. With the map, it must be what the tool builds from the shipped inputs.
 """
+# reads: world
 import json
 import os
 import re

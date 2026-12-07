@@ -1,4 +1,5 @@
 """tools/lc_score.py on a hand-made answers file (rules only), and the dollar limit of claude_batch submit."""
+# reads: world
 import argparse
 import io
 import json

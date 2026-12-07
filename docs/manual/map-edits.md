@@ -121,7 +121,7 @@ used most:
 | `mstorey N`, `mheight above B [by U]` | `mheight above 1773 by 1` | height statements, drawn after the next bake |
 
 **Traps**: a refusal reads "Refused: why [ids]" and stops a script; a geo script names rooms with a prefix (`mume:`,
-`map:`, `fp:`), never a bare number; `geo plan` first for anything over a few rooms. In the game, `#createticket TEXT`
+`map:`, `mm:`), never a bare number; `geo plan` first for anything over a few rooms. In the game, `#createticket TEXT`
 files a ticket for the room viewed and `#goto ID` moves the view.
 
 ## Undo and provenance

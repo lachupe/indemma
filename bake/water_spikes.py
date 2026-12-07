@@ -10,7 +10,7 @@ its level (the pyramid of water round 8197's stand, 2026-10-21: "the water spike
               beside them: the water stands over its bank as a slab;
   beds over   (--banks) water points whose bed stands BED_OVER or more over the sheet: the water drawn under its own bed.
 
-    python3 tools/water_spikes.py [--folder data/world] [--banks] [--top 20] [--json]
+    python3 -m bake.tools.water_spikes [--folder data/world] [--banks] [--top 20] [--json]
 
 Exit status 0; the counts are the result.
 """

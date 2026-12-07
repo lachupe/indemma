@@ -3,6 +3,7 @@ is left in src/ outside src/shared/map/height_story.gd, and the shipped world's 
 
     python3 -m unittest tests.test_side_record
 """
+# reads: world
 import json
 import os
 import re

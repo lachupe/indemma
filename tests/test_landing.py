@@ -3,6 +3,7 @@ store.sh/run.sh/native_libs.py recording their calls, tools/merge_allowlist.py, 
 
     python3 -m unittest tests/test_landing.py
 """
+# reads: world
 import datetime
 import json
 import os

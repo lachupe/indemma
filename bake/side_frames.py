@@ -996,7 +996,7 @@ def ways_doc(result, framed=()):
     lets] (side_pieces.way_row(); frame the index into side_pieces.bin's header `frames`, as its tile rows; a frame laying nothing named after
     them), a face split() dropped `open` (result["way_through"]) under its far face's corridor too, and `decks` the deck of each key
     laid off deck 0 (storey_decks(): T3 asks a deck's corridors over its own pieces). The census of the drawn file
-    (tools/place_walls_census.py stage_ways()) reads it, never the game: it is no part of side_pieces.bin's header, which the game parses at
+    (bake/tools/place_walls_census.py stage_ways()) reads it, never the game: it is no part of side_pieces.bin's header, which the game parses at
     every start."""
     parts = [("", 0, 0, result)] + [(f["frame"], int(f["storey"]), int(f.get("deck") or 0), f["result"]) for f in framed]
     names = [""] + sorted({p[0] for p in parts[1:] if p[0] and any(p[3]["pieces"].values())})       # encode()'s `frames`
