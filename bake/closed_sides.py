@@ -268,8 +268,27 @@ def face_seated(fine, cuts, box, blocks, shifts):
 
 def face_parts(fine, cuts, box, blocks, owners):
     """face()'s profiles: (the (room, side) keys sorted, the steep part across the side at each of the CLIFF_ALONG points, (K, 5))."""
+    keys, rise, fall = face_profiles(fine, cuts, box, blocks, owners)
+    return keys, np.maximum(rise, fall)
+
+
+def face_ends(fine, cuts, box, blocks, owners):
+    """{(room, side): the far end of the face across the side, off the room's floor}: the steep part of face_parts() at the point where it is
+    largest, up where the land across rises (the far side the high one), down where it falls."""
+    keys, rise, fall = face_profiles(fine, cuts, box, blocks, owners)
+    out = {}
+    for k, key in enumerate(keys):
+        part = np.maximum(rise[k], fall[k])
+        p = int(np.argmax(part))
+        out[key] = float(rise[k][p]) if rise[k][p] >= fall[k][p] else -float(fall[k][p])
+    return out
+
+
+def face_profiles(fine, cuts, box, blocks, owners):
+    """The one measurement of a side's face: (the (room, side) keys sorted, the steep rise and the steep fall across the side from inside the
+    room to READ_ACROSS past it, at each of the CLIFF_ALONG points, (K, 5) each)."""
     if not owners:
-        return [], np.zeros((0, len(CLIFF_ALONG)))
+        return [], np.zeros((0, len(CLIFF_ALONG))), np.zeros((0, len(CLIFF_ALONG)))
     n_steps = max(1, int(np.ceil((READ_INSIDE + READ_ACROSS) / STEEP_DX)))
     dx = (READ_INSIDE + READ_ACROSS) / n_steps
     t = np.arange(n_steps + 1) / float(n_steps)
@@ -281,18 +300,17 @@ def face_parts(fine, cuts, box, blocks, owners):
         b = blocks[rid]
         east_c[k], north_c[k], scale_x[k], scale_z[k] = b[0], b[1], b[2], b[3]
         nx[k], nz[k] = NORMAL[side]
-    # the profile's points in the room's frame: from line - normal * READ_INSIDE to line + normal * READ_ACROSS, at each `along`
-    depth = -READ_INSIDE + t * (READ_INSIDE + READ_ACROSS)                        # (T,) along the normal from the line
+    depth = -READ_INSIDE + t * (READ_INSIDE + READ_ACROSS)
     local_x = (HALF + depth)[None, None, :] * nx[:, None, None] + along[None, :, None] * (-nz)[:, None, None]
     local_z = (HALF + depth)[None, None, :] * nz[:, None, None] + along[None, :, None] * nx[:, None, None]
     east = east_c[:, None, None] + local_x * scale_x[:, None, None] / CELL
     north = north_c[:, None, None] - local_z * scale_z[:, None, None] / CELL
-    heights = shape_checks.sample_drawn_many(fine, cuts, box, east, north)         # (K, 5, T)
+    heights = shape_checks.sample_drawn_many(fine, cuts, box, east, north)
     step = np.diff(heights, axis=2)
     steep = np.abs(step) >= STEEP_SLOPE * dx
     rise = np.where(steep & (step > 0), step, 0.0).sum(axis=2)
     fall = np.where(steep & (step < 0), -step, 0.0).sum(axis=2)
-    return keys, np.maximum(rise, fall)                                            # (K, 5)
+    return keys, rise, fall
 
 
 def held(fact):

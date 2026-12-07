@@ -171,3 +171,8 @@ tests/test_miniature_levels.py test_a_stand_under_the_rooms_own_land_is_not_writ
 ## Under FIX.365 (2026-12-03)
 
 Acceptance item of FIX.365 (P0, room.floor, one owner): this is a kind of bake/verify.py guarantee_faults()'s read-back list, closed when its kind reads 0 broken on a release.
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows the five spaces the words name (small-street, chieftain's lodge, east gate of Moria, log jam in the Anduin, below the cliff wall); the pictures are of 101581 (the damp chamber's front room) only, whose floor meets the hill land in 101581-down/close
+Missing view: each of space:small-street, space:chieftain-s-lodge, space:the-east-gate-of-moria, space:log-jam-in-the-anduin-river, space:below-the-cliff-wall: a side view at eye height along the edge of a held room, showing its floor against the land beside it

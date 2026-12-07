@@ -71,9 +71,6 @@ static func level_floor(layout: MapLayout, id: String) -> bool:
 	return layout.has_land() and layout.frame_of(id) == MapLayout.WORLD and layout.built_or_dug(id) \
 		and absf(layout.ground.raise_of(id)) <= SAME and not layout.deathtrap(id)
 
-static func holds_level(layout: MapLayout, id: String) -> bool:
-	return level_floor(layout, id) or layout.realised(id)
-
 static func joined_across(catalogue: MapCatalogue, id: String, side: int, other: String) -> bool:
 	return other in ExitRule.of_room(catalogue.rooms, id, Grid.SIDES[side]) \
 		or id in ExitRule.of_room(catalogue.rooms, other, Grid.SIDES[(side + 2) % 4])

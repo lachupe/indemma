@@ -13,10 +13,10 @@ The form (`finish`) is the owner's too (MasonryRule.drawer()): rock nobody cut i
 where the dwarves cut it, rough where others did (the user, 2026-11-25: "orc wall kit - that's also caves, isn't it?").
 """
 import functools
-import json
 import os
 
 from bake import keys
+from bake.spaces import found_part
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FOUND = os.path.join(ROOT, "data", "overlays", "found.json")
@@ -36,8 +36,7 @@ class NoRecord(SystemExit):
 
 def recorded(found_path=FOUND):
     """The found layer's masonry answers, by room key: those of the rooms the shell draws. Stops (NoRecord) where the found layer has none."""
-    with open(found_path, encoding="utf-8") as handle:
-        facts = json.load(handle).get("facts", {})
+    facts = found_part(found_path)["facts"]
     if not isinstance(facts.get("masonry"), dict):
         raise NoRecord("bake/masonry.py: %s holds no facts.masonry (FIX.816): run the found refresh before the bake" % found_path)
     return dict(facts["masonry"])
@@ -46,8 +45,7 @@ def recorded(found_path=FOUND):
 def recorded_chambers(found_path=FOUND):
     """The rooms the found layer records the shell hollows as chambers (found.json `facts.chamber`, MasonryRule.chamber()), by room key.
     Stops (NoRecord) where the found layer has none."""
-    with open(found_path, encoding="utf-8") as handle:
-        facts = json.load(handle).get("facts", {})
+    facts = found_part(found_path)["facts"]
     if not isinstance(facts.get("chamber"), list):
         raise NoRecord("bake/masonry.py: %s holds no facts.chamber (FIX.816 step 3): run the found refresh before the bake" % found_path)
     return frozenset(str(k) for k in facts["chamber"])

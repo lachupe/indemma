@@ -892,6 +892,12 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
     return planes
 
 
+def space_levels(levels):
+    """{space id: level} of the miniatures solve() levelled (FIX.366), read off LEVELS by the answer's `levels` `rooms` (their spaces)."""
+    rooms = (levels or {}).get("rooms") or {}
+    return {rooms[room]["space"]: level for room, (level, _floor, _stand) in sorted(LEVELS.items()) if room in rooms}
+
+
 def write_levels(rooms):
     """FIX.366: heights.json's `rooms` (in place): each room of a miniature gets its space's `level` (the client stands the space on it) and,
     but for a land room, its floor there where it is on its ground (the land follows it) and where it stands (`stand`) when that is another

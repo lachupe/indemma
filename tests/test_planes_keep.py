@@ -43,6 +43,20 @@ class Table(unittest.TestCase):
             view["levels"]
         self.assertEqual(view.read, {"info"})
 
+    def test_a_tiles_whole_build_reads_no_name_the_table_marks_not_read(self):
+        from bake import surface_bake as sb
+        box = {"west": 0, "east": 15, "south": 0, "north": 7}
+        rooms = [{"id": str(x), "x": x, "y": 3, "terrain": "FIELD", "f": 10.0, "exits": [], "sides": "FFFF", "name": "A Field"} for x in range(2, 6)]
+        made = sb.synthetic(box, rooms, land=10.0)
+        for name, row in planes_keep.TILE_READS.items():
+            if name.startswith("in.") and isinstance(row, tuple) and row[0] == planes_keep.NOT_READ:
+                made.setdefault(name[3:], {})
+        made["levels"] = {"rooms": {"3": {"space": "s", "lift": 3.0}}, "spaces": {}}
+        made["lifted"] = ["3"]
+        view = TileInputs(made)
+        sb.build_constraints(view, 1, lambda m: None)
+        self.assertIn("lifted", view.read)
+
     def test_a_not_read_name_keys_no_tile(self):
         with self.assertRaises(TileReadError):
             planes_keep.Inputs({"1"}, (4, 4)).add("in.levels", {})

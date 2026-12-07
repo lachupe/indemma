@@ -32,7 +32,7 @@ import zlib
 # One thread for OpenMP before numpy loads it: a forked child's large sort would wait on its parent's OpenMP team (world_bake.py).
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import abrupt_face, closed_sides, house_solve, landform_field, marsh as marsh_rule, side_record, surface_bake as sb, surface_plates  # noqa: E402
+from bake import abrupt_face, closed_sides, footprint_levels, house_solve, landform_field, marsh as marsh_rule, side_record, surface_bake as sb, surface_plates  # noqa: E402
 from bake.world_io import WorldFolder, as_folder  # noqa: E402
 from bake.common import env, is_deck  # noqa: E402
 
@@ -693,6 +693,9 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     from bake import fall_cliff, floor_cuts
     from bake.world_io import as_folder
     report["floor_cuts"] = floor_cuts.apply(as_folder(folder), say, skip=set(fall_cliff.falls_of(inputs or {})))
+    levelled = folder.load("heights.json")
+    room_planes.write_levels(levelled["rooms"])
+    folder.dump("heights.json", levelled)
     report["contract"] = contract(pf, folder)
     final = measure("contract")
     lap("contract")
@@ -711,7 +714,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         row = hdoc["rooms"].get(str(rid))
         if row is not None:
             row.setdefault("side_facts", {})[L] = [way, hgt, got]
-    closed_sides.keep_fact_words(hdoc["rooms"], pc.side_facts); room_planes.write_levels(hdoc["rooms"])      # the words' cliffs, held or not, for the last letter pass; FIX.366: the miniatures' levels
+    closed_sides.keep_fact_words(hdoc["rooms"], pc.side_facts)
     folder.dump("heights.json", hdoc)
     say("planes and faces: side facts met on the tiles %d, on the final land %d (lost %d, gained %d); by pass %s; the word cliffs' "
         "sides the stage left to the order: %d, the land holds %d" % (
@@ -746,8 +749,14 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     # BAKE.5's verdicts on the final land, the last change to heights.json before the folder is written: each bridge's arch
     from bake.settle import arch_verdicts
     hdoc = folder.load("heights.json")
-    was_closed = {rid: r.get("sides") for rid, r in hdoc["rooms"].items()}; report["closed_sides"] = closed_sides.stage(hdoc["rooms"], folder, map_path, landform_field.canyon_rooms(land))   # BAKE.5 S3 step 2: every closed side, on the final land
-    report["exit_sides"] = side_record.apply_map(hdoc["rooms"], map_path); report["opened_sides"] = side_record.opened_since(was_closed, hdoc["rooms"])   # the exits rule: the last word on a side's letter; borders design §7: the sides C before closed_sides and not now
+    was_closed = {rid: r.get("sides") for rid, r in hdoc["rooms"].items()}
+
+    def settle_sides(rooms):
+        return closed_sides.stage(rooms, folder, map_path, landform_field.canyon_rooms(land)), side_record.apply_map(rooms, map_path)
+
+    hdoc["spaces"], (report["closed_sides"], report["exit_sides"]), report["footprint_levels"] = footprint_levels.stage(
+        hdoc["rooms"], inputs.get("levels") or {}, room_planes.space_levels(inputs.get("levels")), folder, map_path, settle_sides)
+    report["opened_sides"] = side_record.opened_since(was_closed, hdoc["rooms"])
     report["arches"] = arch_verdicts(hdoc, folder.load("water.json"))
     folder.dump("heights.json", hdoc)
     say("planes and faces: %d bridges arched over their rivers (heights.json fixed `arch`): %s; sides by the map's exits %s" % (len(report["arches"]), json.dumps(report["arches"], sort_keys=True), json.dumps(report["exit_sides"], sort_keys=True)))

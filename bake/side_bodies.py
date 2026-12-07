@@ -385,14 +385,13 @@ MODEL_SIDES = {}       # path -> {"room:dir"}, read once
 def model_sides(path=None):
     """{"room:dir"} of every side a way-in model stands on (FIX.381): found.json `bake.spaces[*].portals` with look "model", the list the
     client's MapLayout.portals_from() draws the models from (openings: CaveMouth, HillDoor). The bake lays no mouth, frame or lintel there."""
-    import json
     import os
     from bake.common import PROJECT
     path = path or os.path.join(PROJECT, "data", "overlays", "found.json")
     if path not in MODEL_SIDES:
         try:
-            with open(path, encoding="utf-8") as handle:
-                spaces = (json.load(handle).get("bake") or {}).get("spaces") or {}
+            from bake.spaces import found_part
+            spaces = found_part(path)["bake"].get("spaces") or {}
         except (OSError, ValueError):
             spaces = {}
         MODEL_SIDES[path] = {"%s:%s" % (p.get("room"), p.get("dir")) for s in spaces.values() for p in s.get("portals") or ()

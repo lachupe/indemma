@@ -53,7 +53,7 @@ their own world (`auto_load = false`), but none of the three below exists for th
    its rooms; the full load stays in startup_monitor_smoke, the nightly tier and the verifier. Gain ~11 s per such test.
 8. **Map tests share one Godot.** extend shared_runner to the map tier: one engine start and one parsed map (and the PERF.51
    compiled overlay) per group of tests, a fresh world per test; a test that leaks state is marked to run alone. Gain ~6-8 s and one
-   slot per test.
+   slot per test. Designed and split 2026-12-06 into PERF.57 (pooling), PERF.58 (re-laying tests) and PERF.59 (a read-only world product); see docs/perf/map-tier-memory-and-sharing-2026-12-06.md.
 9. **A new worktree reuses the imported models.** `.godot/imported` (3.5 GB, 11,027 models) is shared between worktrees of one
    machine (keyed by the source file's hash, as Godot's import already is), so a fresh worktree or gate does not re-import; the
    2026-12-04 Caves gate began with a full import. Gain: minutes per new worktree, and disk.

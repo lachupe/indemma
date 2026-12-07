@@ -37,6 +37,13 @@ def own_class(edge, face):
     return pair.split(">")[0] if face == "a" else pair.split(">")[-1].split("/")[0]
 
 
+def waterfalls(doc):
+    """{room key: its `waterfall`} of an overlay document: all falls_sides() reads of OVERLAYS (and so the bake's key of them,
+    manifest PART_SUMS)."""
+    entries = doc.get("rooms") or {} if isinstance(doc, dict) else {}
+    return {str(k): e["waterfall"] for k, e in entries.items() if isinstance(e, dict) and isinstance(e.get("waterfall"), dict)}
+
+
 def falls_sides(root=None, rooms=None):
     """{room id: side letter} of every room whose overlay `waterfall` comes down on a side (`side`): the overlays OVERLAYS, keyed
     "mume:<server>", the room ids from the map (`rooms`: {id: server}; default the map ./run.sh loads)."""
@@ -47,11 +54,10 @@ def falls_sides(root=None, rooms=None):
         if not os.path.exists(path):
             continue
         with open(path) as handle:
-            entries = json.load(handle).get("rooms") or {}
-        for key, entry in entries.items():
-            fall = entry.get("waterfall") if isinstance(entry, dict) else None
-            if isinstance(fall, dict) and fall.get("side") in ("north", "east", "south", "west"):
-                sides[str(key)] = fall["side"][0]
+            falls = waterfalls(json.load(handle))
+        for key, fall in falls.items():
+            if fall.get("side") in ("north", "east", "south", "west"):
+                sides[key] = fall["side"][0]
     if not sides:
         return {}
     if rooms is None:

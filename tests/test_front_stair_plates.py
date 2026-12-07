@@ -115,16 +115,18 @@ class Bounds(unittest.TestCase):
 
 
 class InOrder(unittest.TestCase):
-    """cores_at_stairs(): only a core that moved is a stair core, a stair no core holds is named, a core moved first is where it moved."""
+    """cores_at_stairs(): every core that holds its stairs, moved or not, is a stair core, a stair no core holds is named, a core moved first is
+    where it moved."""
 
     def place(self, i, before, stairs, others):
         return R.core_holding_stairs(before, CI, CJ, stairs, MARGIN, flat, others=others)
 
-    def test_only_a_moved_core_counts_and_an_unheld_stair_is_named(self):
+    def test_every_holding_core_counts_and_an_unheld_stair_is_named(self):
         boxes = {"held": CORE, "moves": CORE, "lost": CORE, "none": CORE}
         stairs = {"held": [at(0.0, 0.0)], "moves": [at(6.7, 6.7)], "lost": [at(-20.0, 0.0), at(20.0, 0.0)]}
-        at_stairs, moved, unheld = R.cores_at_stairs(boxes, stairs, lambda i, b, s, o: self.place(i, b, s, []))
+        at_stairs, moved, held, unheld = R.cores_at_stairs(boxes, stairs, lambda i, b, s, o: self.place(i, b, s, []))
         self.assertEqual(moved, {"moves"})
+        self.assertEqual(held, {"held", "moves"})
         self.assertEqual(unheld, ["lost"])
         self.assertIsNone(at_stairs["lost"]["to"])
         self.assertNotIn("held", at_stairs)

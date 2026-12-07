@@ -72,39 +72,29 @@ func made_up() -> void:
 		"The merged side's easing fades out over EASE_TAPER from the faced one")
 	made_up_foot()
 
-## A room of fields on a made-up land of 5 and the footprint of a space standing in the world beside it: they meet as one
-## ground within JOIN_GAP, and stand apart past it (a side fact's drop, as at Rivendell's gate on the real map).
 func made_up_foot() -> void:
 	var map := MapCatalogue.new()
 	map.index_room({"room_id": "1", "server_id": "", "name": "A Field", "attributes": {}, "map_position_enu": [0, 0, 0],
 		"fields": {"terrain": ["FIELD"]}, "exits": {}})
 	var layout: MapLayout = map.layout
-	# The land is 5 under the field and `beside` under the cell the space stands in (north of it), which says how far
-	# the space's ground lies from the room's: its `land` (LayoutPlacement.stand()).
-	var beside: Array[float] = [6.5]
-	LayoutLand.set_land(layout, func(_x: int, y: int) -> float: return 5.0 if y <= 0 else beside[0])
+	LayoutLand.set_land(layout, func(_x: int, _y: int) -> float: return 5.0)
 	var overlay := MapOverlay.new()
-	# A space of one room north of the field, laid out as a real one is (apply_spaces() lists its Portals and front way).
 	map.index_room({"room_id": "2", "server_id": "", "name": "A Hut", "attributes": {}, "map_position_enu": [0, 1, 0],
 		"fields": {"terrain": ["BUILDING"]}, "exits": {"south": {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["1"]}}})
 	map.rooms["1"]["exits"]["north"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["2"]}
 	var id := &"space:made-up"
-	var instance: Dictionary = lay_made_up(map, overlay, "instance")
+	var instance: Dictionary = lay_made_up(map, overlay, "instance", 6.5, ["1"])
 	check(str(layout.front_way(id).get("room", "")) == "1", "The made-up space has its front way, outside at room 1")
-	var floor_: float = layout.ground.room_floor("1")
-	check(is_equal_approx(floor_, 5.0) and is_equal_approx(GroundEdges.room_foot_gap(map, overlay, "1", id), 1.5)
-		and GroundEdges.room_meets_foot(map, overlay, "1", id),
-		"A room and a footprint 1.5 apart meet as one ground: floor %.2f, gap %.2f, land %s" % [floor_, GroundEdges.room_foot_gap(map, overlay, "1", id), instance.get("land")])
-	beside[0] = 5.0 - GroundKinds.JOIN_GAP - 0.5
-	lay_made_up(map, overlay, "instance")
-	check(not GroundEdges.room_meets_foot(map, overlay, "1", id) and GroundEdges.room_foot_gap(map, overlay, "1", id) < INF,
-		"... and stand apart by their levels alone %.1f below it" % (GroundKinds.JOIN_GAP + 0.5))
-	lay_made_up(map, overlay, "miniature")
-	check(GroundEdges.room_foot_gap(map, overlay, "1", id) == INF, "A miniature's footprint never meets the land's ground, whatever the level")
+	check(GroundEdges.room_meets_foot(layout, "1", id) and GroundEdges.grounds_blend(map, overlay, "1", id),
+		"A room the bake says meets a footprint meets it as one ground: land %s, meets %s" % [instance.get("land"), instance.get("meets")])
+	lay_made_up(map, overlay, "instance", 6.5, [])
+	check(not GroundEdges.room_meets_foot(layout, "1", id), "... and one it leaves out does not, whatever the levels")
+	lay_made_up(map, overlay, "miniature", 5.0, ["1"])
+	check(not GroundEdges.grounds_blend(map, overlay, "1", id), "A miniature's footprint never blends with the land's ground")
 
 ## The made-up space, said as a hand's layer of schema 4 says it, loaded and laid out through the layout's own entry
 ## points (OverlayIO, apply_spaces()); returns its record.
-func lay_made_up(map: MapCatalogue, overlay: MapOverlay, display: String) -> Dictionary:
+func lay_made_up(map: MapCatalogue, overlay: MapOverlay, display: String, level: float, meets: Array) -> Dictionary:
 	var file: String = "user://ground-edges-%d.json" % OS.get_process_id()
 	AtomicFile.write_text(file, JSON.stringify({"schema": 4, "world": "mume", "spaces": {"space:made-up": {"name": "Made Up", "family": "house",
 		"rooms": ["2"], "front": "1 north", "display": display, "origin": "hand",
@@ -112,6 +102,8 @@ func lay_made_up(map: MapCatalogue, overlay: MapOverlay, display: String) -> Dic
 	check(OverlayMerge.load_files(overlay, [file], map), "The made-up space loads: %s" % overlay.error)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), OverlayPositions.room_positions(overlay))
+	map.layout.space(&"space:made-up")["land"] = level
+	map.layout.space(&"space:made-up")["meets"] = meets
 	return map.layout.space(&"space:made-up")
 
 func real_map() -> void:
@@ -156,13 +148,7 @@ func real_map() -> void:
 	var ledges: int = 0
 	var examples: Dictionary[String, Array] = {}
 	var edges: int = 0
-	# The sides the planes-and-faces stage held a face on (a side fact or the catalogue's wall): a footprint across one lies
-	# below or above its room as the words say (the coordinator, 2026-10-20: "the words win").
-	var faced: Dictionary = faced_sides()
-	var foot_straight: Dictionary[String, int] = {"with a fact": 0, "the way the fact says": 0, "beside a faced footprint": 0,
-		"without": 0, "never meet": 0, "ledge": 0}
-	var faced_feet: Dictionary[StringName, bool] = {}
-	var apart: Array[Dictionary] = []
+	var foot_straight: Dictionary[String, int] = {"not met by the bake": 0, "without": 0, "no blend": 0, "ledge": 0}
 	var unfaced: Array[String] = []
 	for cell: Vector3i in cells:
 		for side: int in range(4):
@@ -188,22 +174,16 @@ func real_map() -> void:
 				var room: String = str((a if room_first else b)["who"])
 				var space := StringName(str((b if room_first else a)["who"]))
 				var room_side: int = side if room_first else (side + 2) % 4
-				var way: String = str((faced.get(room, {}) as Dictionary).get(Grid.SIDES[room_side].left(1), ""))
-				if not way.is_empty():
-					faced_feet[space] = true
 				if here == GroundKinds.STRAIGHT or there == GroundKinds.STRAIGHT:
-					var gap: float = GroundEdges.room_foot_gap(catalogue, overlay, room, space)
 					if RoomFacts.climb_side(layout, room) == room_side:
 						foot_straight["ledge"] += 1
-					elif gap == INF:
-						foot_straight["never meet"] += 1
-					elif not way.is_empty():
-						foot_straight["with a fact"] += 1
-						var below: bool = float(layout.space(space).get("land", 0.0)) < layout.ground.room_floor(room)
-						if below == (way == "down"):
-							foot_straight["the way the fact says"] += 1
+					elif not GroundEdges.room_meets_foot(layout, room, space):
+						foot_straight["not met by the bake"] += 1
+					elif not GroundEdges.grounds_blend(catalogue, overlay, room, space):
+						foot_straight["no blend"] += 1
 					else:
-						apart.append({"space": space, "row": "%s %s (%s) | %s, %.2f apart" % [room, Grid.SIDES[room_side], layout.room_name(room), space, gap]})
+						foot_straight["without"] += 1
+						unfaced.append("%s %s (%s) | %s" % [room, Grid.SIDES[room_side], layout.room_name(room), space])
 			# A room of dry land under a bridge is ground only to the water on its course (GroundEdges.cell_room()), while
 			# the rooms beside it take its ground for theirs: the one disagreement the rules always had, under the deck.
 			var under_deck: bool = [a, b].any(func(g: Dictionary) -> bool:
@@ -255,21 +235,9 @@ func real_map() -> void:
 	for pair: String in seams:
 		check(false, "No seam between open grounds within %.1f: %s (%d)" % [SEAM_GAP, pair, seams[pair]])
 	print("  joins: %s" % [joins])
-	# A footprint meets its rooms as one ground wherever no side fact faces it (room_meets_foot(), the made-up case in
-	# made_up()): where they stand apart by their levels alone, a fact or the catalogue's wall on the room's side says so.
-	# A footprint a fact faces from one of its rooms stands where the words put it (below Rivendell's 119699 and 7487): the
-	# others of its rooms may stand apart from it, by their levels alone.
-	for row: Dictionary in apart:
-		if faced_feet.has(row["space"]):
-			foot_straight["beside a faced footprint"] += 1
-		else:
-			foot_straight["without"] += 1
-			unfaced.append(str(row["row"]))
-	print("  rooms and footprints apart (straight): %s; by their levels with no fact: %s" % [foot_straight, unfaced.slice(0, 12)])
-	if faced.is_empty():
-		check(int(joins.get("room|foot ground", 0)) > 0, "Rooms and footprints meet as one ground somewhere (a world with no planes-and-faces stage)")
-	else:
-		check(unfaced.is_empty(), "A room and a footprint stand apart only across a side a fact faces; these do not: %s" % [unfaced.slice(0, 12)])
+	print("  rooms and footprints apart (straight): %s; met by the bake: %s" % [foot_straight, unfaced.slice(0, 12)])
+	check(int(joins.get("room|foot ground", 0)) > 0, "Rooms and footprints meet as one ground somewhere")
+	check(unfaced.is_empty(), "A room and a footprint the bake says meet (heights.json spaces `meets`) join as one ground where both blend; these do not: %s" % [unfaced.slice(0, 12)])
 	print("  streets' paving meeting the ground beside it as one ground: %d edges" % street_blends)
 	check(street_blends > 0, "A street's paving blends with the ground beside it somewhere (L3b): %d" % street_blends)
 	await check_foot_roads(catalogue)
@@ -467,15 +435,6 @@ func check_eased_edges(catalogue: MapCatalogue) -> void:
 	check(alone_wrong.is_empty(), "A room with a face on a side eases on its merged sides only, and meets the rooms beside it: %s" % [alone_wrong.slice(0, 8)])
 
 ## Keeps the first few examples of a kind.
-## The planes-and-faces stage's `faced` (tools/planes_faces_stage.faced()): {room: {letter: "up"|"down"}} from the world's
-## planes_faces.json of the bake folder (BakeFolder.folder()); {} for a world the stage did not make.
-static func faced_sides() -> Dictionary:
-	var path: String = BakeFolder.folder().path_join("planes_faces.json")
-	if not FileAccess.file_exists(path):
-		return {}
-	var report: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-	return (report as Dictionary).get("faced", {}) if report is Dictionary else {}
-
 func note(examples: Dictionary[String, Array], key: String, what: String) -> void:
 	if not examples.has(key):
 		examples[key] = []

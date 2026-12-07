@@ -8,7 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "15cf0003580f 2026-12-04"
 stage: "shots"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "retake: dusk or night pictures (FIX.978); shoot again in daylight, the earlier fail rested on form alone"
 ---
 
 # FIX.703 — Houses: miniature houses near 118170 (Staddle, Combe, Village Trail) stand on pale-green square turf aprons - FIX.668's no-plate rule covers world-land houses only
@@ -93,3 +93,21 @@ Next look after the bake: 118170, 118088, 9904, 14379, 98914 play view.
 One rule (MapRoof.build_turf_model()): a turf apron is a hole's only (`dug_in`, Settlements.is_smial()); a building model, on world
 land or in a miniature, stands on its own ground with none. tests/smial_roofs_smoke.gd: every non-hole building model is checked
 for no TurfApron (`building_checks()`). To check live after the landing: 118170, 118088, 9904 play view.
+
+## Verification 2026-12-07: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: north-east of 118170 a group of miniature houses still stands on a large square plate with hard straight edges, a different shade from the land around it (118170-play-north, about x740-960 y245-370); the houses further south stand on the land
+
+Look at: 118170 north-east, daylight, play-north and an overview of Staddle/Combe/Village Trail
+
+Pictures:
+- <storage>/ticket-shots/shots1207-v1/FIX.703/118170-play-north.png
+- <storage>/ticket-shots/shots1207-v1/FIX.703/118170-play-south.png
+- <storage>/ticket-shots/shots1207-v1/FIX.703/118170-overview.png
+- <storage>/ticket-shots/shots1207-v1/FIX.703/118170-close.png
+
+## Retake 2026-12-07
+
+Missing view: the same views in daylight (hour 12.5). The 2026-12-07 pictures were taken at night or dusk (FIX.978), so the verifier judged form only; a fail on form alone is held as a retake until the daylight pictures exist.
