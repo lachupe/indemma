@@ -11,6 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake import store as store_mod  # noqa: E402
 from bake.dirty import ALL, Dirty  # noqa: E402
+from tests.step_codes import codes  # noqa: E402
 
 
 class DirtySet(unittest.TestCase):
@@ -26,7 +27,8 @@ class DirtySet(unittest.TestCase):
         self.tmp.cleanup()
 
     def dirty(self, code="c1", kinds=("edge",)):
-        return Dirty("s", kinds, self.store, code)
+        with codes({"s": code}):
+            return Dirty("s", kinds, self.store)
 
     def test_new_step_is_all_and_runs(self):
         d = self.dirty()
@@ -82,7 +84,8 @@ class DirtySet(unittest.TestCase):
         with self.store.tx() as tx:
             self.assertIsNone(tx.get_bytes("out", "x"))
         d.done()
-        other = Dirty("t", ["edge"], self.store, "c")
+        with codes({"t": "c"}):
+            other = Dirty("t", ["edge"], self.store)
         with self.assertRaises(store_mod.WrongOwner):
             other.put("out", "y", b"1")
         with self.assertRaises(store_mod.WrongOwner):
@@ -127,10 +130,6 @@ class TransformerSkip(unittest.TestCase):
             computed = 0
 
             @staticmethod
-            def code():
-                return "c1"
-
-            @staticmethod
             def all_calls(got):
                 return {"x"}
 
@@ -149,7 +148,7 @@ class TransformerSkip(unittest.TestCase):
 
         got = mock.Mock(keys={})
         s = store_mod.Store(store_mod.store_path())
-        with mock.patch.object(transform.ingest_mod, "ingest", return_value=got):
+        with mock.patch.object(transform.ingest_mod, "ingest", return_value=got), codes({"tt": "c1"}):
             transform.run(T, s, "m", "o", say=lambda *a: None)
             transform.run(T, s, "m", "o", say=lambda *a: None)
             self.assertEqual(T.computed, 1, "the second run computed nothing")

@@ -176,7 +176,7 @@ class Outside(unittest.TestCase):
         self.assertEqual(st.outside_of([], {held["key"]}), (None, []))
 
     def test_the_census_finds_a_course_on_an_outside_drawers_stretch(self):
-        from tools import place_walls_census as pw
+        from bake.tools import place_walls_census as pw
         rs = rooms(**{"86": (0, 0, 2, 1), "87": (0, 1, 2, 2), "88": (5, 0, 6, 1)})
         edges = {e["key"]: e for e in (lone("86", "north"), lone("87", "south"), lone("88", "north"))}
         held = {"86:north|": "model", "88:north|": "miniature"}

@@ -6,6 +6,7 @@ but the rooms tools/place_by_hand/house_exceptions.json names (a ratchet at 0, i
 
     python3 -m unittest tests.test_open_world_kits
 """
+# reads: world
 import gzip
 import json
 import os

@@ -1,7 +1,7 @@
 extends SceneTree
 
 # FIX.816 step 2: MasonryRule's drawer for every room of the map (the found tool's masonries(), what a found run writes to found.json
-# `facts.masonry`), written as JSON without a found run: what tools/masonry_census.py compares with the cave shell's own owner rule.
+# `facts.masonry`), written as JSON without a found run: what bake/tools/masonry_census.py compares with the cave shell's own owner rule.
 #
 #   tools/godot_slot.sh ./run.sh --headless --no-header --script tools/masonry_census.gd -- --map=$(tools/store_paths.py map) --out=FILE
 

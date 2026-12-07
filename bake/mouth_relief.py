@@ -143,7 +143,7 @@ def hillside(m):
 
 def as_laid(mouths, doc):
     """The mouths (mouths_of()) as mouth_seats.json `doc` laid them: a way laid into a small hill (`hill`) as the hump it is, for the
-    checks (bake/verify.py mouth_faults(), mouth_rims(): its pocket earth, its E21 range rim_most("hump"))."""
+    checks (bake/mouth_faults.py, mouth_rims(): its pocket earth, its E21 range rim_most("hump"))."""
     from bake import vocab
     names, hill = vocab.names(4), set(doc.get("hill") or ())
     return [dict(m, value="hump") if "%s:%s" % (m["room"], names[m["side"]]) in hill else m for m in mouths]

@@ -44,7 +44,7 @@ sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 
 import numpy as np  # noqa: E402
 
-import place_walls_census as walls  # noqa: E402
+from bake.tools import place_walls_census as walls  # noqa: E402
 from bake import mapxml, paths, shape_checks  # noqa: E402
 
 SLOPE = 1.0

@@ -10,7 +10,6 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 
 ## Verification and editor work first
 
-- [FEAT.468](docs/tasks/backlog/features/FEAT.468.md) The verification feed, slice 1: tied edits feed themselves from the package's prints; pass or fail… (needs-verification, P0)
 - [FIX.365](docs/tasks/backlog/fixes/FIX.365.md) The land code (room_planes, planes_faces) depends on Python's hash seed; make it order-independent (open, P0)
 - [FIX.791](docs/tasks/backlog/fixes/FIX.791.md) Pipeline: only landed, changed, pictured tickets reach the user; a move carries what is tied to it… (open, P0)
 - [FIX.800](docs/tasks/backlog/fixes/FIX.800.md) One fact, one writer: a registry of what the player sees and who decides it, the architecture map,… (open, P0)
@@ -73,8 +72,9 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [MAPEDIT.1344](docs/tasks/backlog/mapedits/MAPEDIT.1344.md) make this room and actual instance and put the room above then on top of a normal proper rock (open, P1)
 - [MAPEDIT.1345](docs/tasks/backlog/mapedits/MAPEDIT.1345.md) platform has to be higher, like twice (open, P1)
 - [MAPEDIT.1346](docs/tasks/backlog/mapedits/MAPEDIT.1346.md) The door is a flying black square piece of unknown material. Rocks are too small. place them in THIS (open, P1)
-- … 22 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
+- [MAPEDIT.1347](docs/tasks/backlog/mapedits/MAPEDIT.1347.md) this seems to be a crude stone house actually (open, P1)
+- … 21 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
 
 More: `python3 tools/task_index.py list --priority=P1`.
 
-Accounting: 2961 records; blocked=7; done=1382; needs-decision=8; needs-review=6; needs-verification=141; open=1234; parked=18; superseded=165.
+Accounting: 2967 records; blocked=7; done=1405; needs-decision=8; needs-review=6; needs-verification=118; open=1240; parked=18; superseded=165.

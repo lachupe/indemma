@@ -8,6 +8,7 @@ front room. Rules on made-up rooms, no map, through the bake's own solve (story_
 
     python3 -m unittest tests.test_cut_off_ways
 """
+# reads: world
 import json
 import os
 import sys

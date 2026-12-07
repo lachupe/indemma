@@ -3,6 +3,7 @@ pushes on none of them, in the first solve (room_heights()) and in the story's (
 
     python3 -m unittest tests/test_silent_rooms.py
 """
+# reads: world
 import json
 import os
 import sys

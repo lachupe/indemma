@@ -70,6 +70,7 @@ class Settling:
         self.waded = set(str(i) for i in facts.get("waded", []))
         # FIX.731: how far a way down's plate must reach to hold the small kind's opening (WayRules.small_plate_reach()); 0 in an older file
         self.way_down_reach = float(facts.get("way_down_reach", 0.0))
+        self.way_hole_margin = float(facts.get("way_hole_margin", 0.0))
         self.under = {}
         self.under_order = []
         for river, bridge, one, other in facts.get("under", []):

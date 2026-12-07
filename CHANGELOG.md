@@ -6,6 +6,64 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-07 — A landing no longer stops on tests that are already red on main; it names each one in its log.
+
+## 2026-12-07 — FIX.975 filed: the land key changes on every bake because run timings sit in its files.
+
+## 2026-12-07 — A test of the land's cuts follows the rule that a miniature cuts only the cells its rooms take.
+
+## 2026-12-07 — A census names why 326 front stairs stand off their plate.
+
+## 2026-12-07 — The stored land and the stored height windows are made again after an upgrade of numpy, Pillow or Python (minor), not read back.
+
+## 2026-12-07 — Combe's stepped houses stand on the land under them.
+
+## 2026-12-07 — The little stepped houses of Combe stand exactly on their ground
+
+## 2026-12-07 — The little stepped houses of Combe stand exactly on their ground
+
+## 2026-12-07 — The stored land stage's tests also cover a bake with no surface areas and one with raised summits.
+
+## 2026-12-07 — A test proves that reading the land back leaves the piece store exactly as computing it again would.
+
+## 2026-12-07 — The stored land stage is guarded by a test that its computing changes nothing outside its result.
+
+## 2026-12-07 — The land stage keeps its result in the piece store and reads it back when nothing it reads has changed.
+
+## 2026-12-07 — The land stage logs a digest of everything it reads (one named part each); nothing is skipped on it yet.
+
+## 2026-12-07 — The land stage lays the rooms' heights with plain functions of one record (bake/land_lay.py) instead of closures kept in the bake's context; the land's bytes are unchanged.
+
+## 2026-12-07 — The story cache keeps no shifts of a pass that read height windows back from the store, as it keeps none of a pass that forked.
+
+## 2026-12-07 — A warm bake reads the solve's height windows back from the store: each of the three passes keeps its own.
+
+## 2026-12-07 — Picture check of the first 14 tickets: all retaken, the missing views named in their records.
+
+## 2026-12-07 — Test-only tickets proven and closed by their tests (23).
+
+## 2026-12-07 — Houses and caves keep their front stairs on a plate the land around them can carry
+
+## 2026-12-07 — The great eagle size test measures its drawn wingspan against the room
+
+## 2026-12-07 — The creature animation test draws each mob with the model made for it
+
+## 2026-12-07 — The sea colour test checks colours, not shader wording
+
+## 2026-12-07 — The map tool's room query is tested against today's room ids
+
+## 2026-12-07 — Huts and small houses by water no longer stand with a corner in the water (Hidden Islet)
+
+## 2026-12-07 — An edit of the planes stage's tile steps (bake/planes_region.py) now reruns the planes step only, not the land, surface, paint and side steps.
+
+## 2026-12-07 — Ways down from cave rooms to rooms below that are not caves stand over the way up again.
+
+## 2026-12-07 — none of its own; the entrance test fix above carries the entry.
+
+## 2026-12-07 — The entrance tests read a cave mouth at the water, as under a bridge, by one rule.
+
+## 2026-12-07 — Two bake tests know the bake tools now live in bake/tools/.
+
 ## 2026-12-06 — Requests of 2026-12-06 filed: five map edits (MAPEDIT.1365-1369) and six reports held by the doors, double-wall and house-scale fixes.
 
 ## 2026-12-06 — Two map tests (discovery, ground_build) hand finish_load the landmark registry again; FIX.968 lists six further map-tier reds.
@@ -239,61 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-05 — The land is cut for a room's own floor exactly where that floor is drawn, so a room placed in a building's own frame off its cell (the Prancing Pony's door) no longer leaves a flat blue hole beside it (once the land's cut reads it).
 
 ## 2026-12-05 — A way down in the open land (stairs, slope, ladder, rope) is now seen through a real hole in the ground, with its well and stairs going down, instead of flat stairs painted over a black patch.
-
-## 2026-12-05 — The bake decides a twin wall's hold in one call (FIX.793).
-
-## 2026-12-05 — Doors on an instance's border stand in their wall: the gate's hedge, fence or stone course is laid on its own side instead of the leaf hanging alone.
-
-## 2026-12-05 — internal, FIX.792 leftovers (no change to what is laid).
-
-## 2026-12-05 — Cave ceilings, walls and floors now meet edge to edge, so the cave lid no longer tears open (118902 Lofty Cavern).
-
-## 2026-12-05 — Under rock the water's foam and the light through a water's surface go dark with the cave, every opening's dark takes its colours from the cave's own dark, and a closed room of an instance no longer shows a sky behind it.
-
-## 2026-12-05 — FIX.793 ticket: the S3-rest slice's measurements and hand-off
-
-## 2026-12-05 — From the river under Tharbad's bridges the bridge over you is seen through, as over any swimmer.
-
-## 2026-12-05 — Walls: two rooms side by side in one cell, or on lines a rounding apart, no longer lay two courses on one line; rock-cut kit faces no longer wear the dungeon kit
-
-## 2026-12-05 — A place a hand calls a village, or whose name says village or town, is drawn as a village, not a cottage; a one-level house no longer takes a two- or three-storey model.
-
-## 2026-12-05 — The vertical ways census now gates: its three classes and the unfitted plates are held to ceilings that only fall.
-
-## 2026-12-05 — The land under a room the hand moved half a cell or drew over two cells now follows where the room stands, not the cell it was authored on.
-
-## 2026-12-04 — From a river under a town's streets (Tharbad's Greyflood) the town, its bridges and banks are drawn, not the river alone in a bare plain.
-
-## 2026-12-04 — a door's wall, depth and seat are read only from the side stage's answer; the game refuses an unfinished bake's rows
-
-## 2026-12-04 — The data collection program now says what a bug ticket will send: the game's errors, versions and system information.
-
-## 2026-12-04 — a door's leaf hangs on the face whose wall the side stage laid (its seat); a kit door that cannot stand gets its course
-
-## 2026-12-04 — the registry names one owner for what stands on a way's faces (face.wall)
-
-## 2026-12-04 — a door's leaf hangs on the face whose wall the side stage laid (its seat), not on face a by default
-
-## 2026-12-04 — Rivers inside instances run as one body: Tharbad's Greyflood flows through its water gates and under its bridges with no dam of land or dry hole, between banks, and on past the town in a wandering course
-
-## 2026-12-04 — the side stage gets the one writer of what stands on a way's faces (face.wall), not yet called
-
-## 2026-12-04 — The layout pipeline smoke test is green again and checks that its reference loader marks the map the same way.
-
-## 2026-12-04 — The minimap draws the exits between rooms in the same yellow as the normal view.
-
-## 2026-12-04 — The minimap draws lines between rooms that are not a step apart, one-way arrowheads, stubs to other levels, and the map's own texts, lines and arrows as MMapper does
-
-## 2026-12-04 — Random exits keep their open side and arrow, with the magic mist at the exit (FIX.902); the mist is checked on ways to rooms not across their side.
-
-## 2026-12-04 — A cave entered from the river under a bridge now shows a dark opening in the bridge's stone abutment instead of a rock standing in the water (Tharbad's crack into A Dark Tunnel).
-
-## 2026-12-04 — Shire hobbit holes no longer wear a house's entrance, and the small turfed hobbit hole stands again, sunk into its hill.
-
-## 2026-12-04 — A way down from a room up in a tree is a ladder, never a slope or stairs taken from the words of the room below
-
-## 2026-12-04 — The cave shell cuts a way's opening where the game draws the way in rooms larger or smaller than one cell (104839's way up was cut 4.1 units off its rope).
-
-## 2026-12-04 — A way down from a room standing over a building (a tree's deck, a roof) is no longer covered by a pale slab under its floor.
-
-## 2026-12-04 — A keeper with no free spot in view no longer stands in a doorway.

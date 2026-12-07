@@ -1720,13 +1720,13 @@ def world_ready(root=ROOT):
 # stamp says that the candidate in the folder was verified: its manifest.json (every output by its sum), its world.json (git-kept,
 # not an output the manifest names) and the verifier's code, by the bake's own code key (bake/manifest.py code_key()).
 VERIFIED = 'verified.json'
-# The program step 10 runs (tools/world_bake.py --verify): its module and every module it imports (bake/verify.py among them).
-VERIFIER = 'world_bake'
+VERIFIER = 'verify'
 
 
 def verifier_key(root):
-    """The code key of VERIFIER as this checkout has it: each file it imports, recursively, by its syntax tree."""
-    return manifest.code_key(VERIFIER, root=(os.path.join(root, 'tools'), root))
+    """The code key of the check release step 10 runs (bake/tools/verify.py, its row VERIFIER of manifest.TOOL_CODE) as this checkout has
+    it: each file it imports, recursively, by its syntax tree."""
+    return manifest.tool_code(VERIFIER, root=(os.path.join(root, 'tools'), root), project=root)
 
 
 def verified_stamp(folder, root):
@@ -1755,7 +1755,7 @@ def unverified(folder, root=ROOT):
         return f'no {VERIFIED}'
     now = verified_stamp(folder, root)
     for field, what in (('manifest_sha256', 'another manifest.json'), ('world_json_sha256', 'another world.json'),
-                        ('verifier_key', 'another verifier (tools/world_bake.py or a module it imports)')):
+                        ('verifier_key', 'another verifier (bake/tools/verify.py or a module it imports)')):
         if stamp.get(field) != now[field]:
             return f'{VERIFIED} names {what}'
     return ''

@@ -15,7 +15,8 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from bake.surface_plates import STEP_MOST, miniature_terraces  # noqa: E402
+from bake.grid import FINE, UNIT  # noqa: E402
+from bake.surface_plates import STEP_MOST, centre_held, miniature_terraces, refloor_unheld_steps  # noqa: E402
 
 
 def room(i, west, south, floor, miniature=None):
@@ -81,8 +82,9 @@ class MiniatureTerraces(unittest.TestCase):
         self.assertEqual({plates[i]["f"] for i in ("1", "2", "3")}, {8.0}, "a place with a dug room keeps one level")
 
     def test_a_stated_room_keeps_its_floor(self):
-        _, floors = on_a_slope(held={"2"})
+        out, floors = on_a_slope(held={"2"})
         self.assertEqual(floors["2"], 8.0)
+        self.assertEqual(out[0]["held"], ["2"])
 
     def test_on_level_land_one_level(self):
         rooms = {r["id"]: r for r in (room("1", 0.0, 0.3, 8.0, "space:v"), room("2", 0.4, 0.3, 8.0, "space:v"))}
@@ -93,6 +95,96 @@ class MiniatureTerraces(unittest.TestCase):
         self.assertEqual({plates["1"]["f"], plates["2"]["f"]}, {8.0})
         self.assertNotIn("steps", out[0])
         self.assertNotIn("step", plates["1"])
+
+
+class CentreHeld(unittest.TestCase):
+    """A stepped room's floor is what the land reads at its centre only where the four fine points read there lie inside its plate
+    (centre_held()); the stage contract re-floors one that holds none (planes_faces_stage.contract(), FIX.968 old reds: Combe's rooms)."""
+
+    BOX = {"west": 0, "north": 10}
+
+    def plate(self, x, y, rim):
+        return {"c": [x, y], "rim": [rim] * 32}
+
+    def test_a_plate_narrower_than_the_grid_holds_no_centre(self):
+        self.assertFalse(centre_held(self.plate(5.0625, 5.0625, 0.98), self.BOX))
+
+    def test_a_plate_wider_than_a_grid_square_holds_its_centre(self):
+        self.assertTrue(centre_held(self.plate(5.0625, 5.0625, UNIT * 1.5), self.BOX))
+
+    def test_on_a_point_the_four_read_are_that_point_and_its_neighbours(self):
+        on_point = 0.5 / FINE
+        self.assertFalse(centre_held(self.plate(on_point, 10.0 - on_point, UNIT * 0.9), self.BOX))
+        self.assertTrue(centre_held(self.plate(on_point, 10.0 - on_point, UNIT * 1.5), self.BOX))
+
+
+
+class Refloor(unittest.TestCase):
+    """refloor_unheld_steps(): once the land is final, a stepped room whose centre the land cannot hold takes the floor the land reads
+    there, plate, step and room's floor alike; a held centre, a level built room, a bridge and a room the hand states are untouched."""
+
+    BOX = {"west": 0, "north": 10}
+
+    def land(self):
+        import numpy as np
+        rows = cols = 10 * FINE
+        east = np.arange(cols, dtype=float)[None, :] / FINE
+        return np.repeat(5.0 + 0.25 * east, rows, axis=0)
+
+    def read(self, fine):
+        import math
+
+        def at(c):
+            x = (c[0] - self.BOX["west"] + 0.5) * FINE - 0.5
+            y = (self.BOX["north"] + 0.5 - c[1]) * FINE - 0.5
+            i, j = math.floor(x), math.floor(y)
+            tx, ty = x - i, y - j
+            return float((fine[j, i] * (1 - tx) + fine[j, i + 1] * tx) * (1 - ty) + (fine[j + 1, i] * (1 - tx) + fine[j + 1, i + 1] * tx) * ty)
+        return at
+
+    def world(self):
+        plates = {"1": {"kind": "built", "c": [3.0625, 5.0625], "rim": [0.98] * 32, "f": 6.5},
+                  "2": {"kind": "built", "c": [3.3125, 5.0625], "rim": [0.98] * 32, "f": 5.7},
+                  "3": {"kind": "built", "c": [3.0625, 5.0625], "rim": [UNIT * 1.5] * 32, "f": 6.5},
+                  "4": {"kind": "built", "c": [3.0625, 5.0625], "rim": [0.98] * 32, "f": 6.5},
+                  "5": {"kind": "bridge", "c": [3.0625, 5.0625], "f": 6.5},
+                  "6": {"kind": "built", "c": [3.0625, 5.0625], "rim": [0.98] * 32, "f": 6.5}}
+        terraces = [{"rooms": ["1", "2", "3", "6"], "level": 6.0, "steps": {"1": 0.5, "2": -0.3, "3": 0.5, "6": 0.5}, "held": ["6"]},
+                    {"rooms": ["4"], "level": 6.5}]
+        floors = {k: {"floor": p["f"]} for k, p in plates.items()}
+        floors["2"]["stand"] = floors["2"]["floor"] + 1.5
+        return plates, terraces, floors
+
+    def test_an_unheld_stepped_room_takes_the_lands_floor_in_all_three_records(self):
+        fine = self.land()
+        plates, terraces, floors = self.world()
+        moved = refloor_unheld_steps(plates, terraces, floors, self.read(fine), self.BOX)
+        self.assertEqual(moved, ["1", "2"])
+        for rid in moved:
+            land = self.read(fine)(plates[rid]["c"])
+            self.assertAlmostEqual(plates[rid]["f"], land, places=3)
+            self.assertAlmostEqual(floors[rid]["floor"], plates[rid]["f"], places=6)
+            self.assertAlmostEqual(terraces[0]["level"] + terraces[0]["steps"][rid], plates[rid]["f"], places=3)
+        self.assertAlmostEqual(floors["2"]["stand"] - floors["2"]["floor"], 1.5, places=3)
+
+    def test_a_held_centre_a_level_room_a_bridge_and_a_stated_room_are_untouched(self):
+        fine = self.land()
+        plates, terraces, floors = self.world()
+        before = {k: dict(p) for k, p in plates.items()}
+        refloor_unheld_steps(plates, terraces, floors, self.read(fine), self.BOX)
+        for rid in ("3", "4", "5", "6"):
+            self.assertEqual(plates[rid], before[rid])
+            self.assertEqual(floors[rid]["floor"], before[rid]["f"])
+        self.assertEqual(terraces[0]["steps"]["6"], 0.5)
+
+    def test_after_the_refloor_the_steps_keep_their_bounds(self):
+        fine = self.land()
+        plates, terraces, floors = self.world()
+        refloor_unheld_steps(plates, terraces, floors, self.read(fine), self.BOX)
+        self.assertLessEqual(abs(plates["1"]["f"] - plates["2"]["f"]), STEP_MOST)
+        low, high = float(fine.min()), float(fine.max())
+        for rid in ("1", "2"):
+            self.assertTrue(low <= plates[rid]["f"] <= high)
 
 
 if __name__ == "__main__":

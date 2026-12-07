@@ -5,6 +5,7 @@ Synthetic rooms pin what is drawn (mist, fog) and what is not (dust, smoke, stea
 open-sky guard, one-room noise and the thicker density winning a place; the shipped layer is checked for what it may
 hold: only `mist` with density 0.15 or 0.30, sides "all", "water" or compass sides, and its evidence.
 """
+# reads: world
 import json
 import os
 import sys
