@@ -1,16 +1,13 @@
 ---
 id: "FEAT.470"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "cd78c7bed111 2026-12-03"
-stage: "shots"
-branch: "fix/net-fuzz-470"
-stage_note: "test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FEAT.470 on a main checkout with a Godot slot"
-prove_by: "net_fuzz_smoke"
+proven: "8876c97b1b79 2026-12-07 net_fuzz_smoke"
 ---
 
 # FEAT.470 — ADR 0223 slice 5: a GDScript fuzz of the package decoder and the readers behind it

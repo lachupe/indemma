@@ -1,16 +1,13 @@
 ---
 id: "FIX.867"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "e9fbad634eac 2026-12-04"
-stage: "shots"
-branch: "fix/run-in-place"
-stage_note: "test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FIX.867 on a main checkout with a Godot slot"
-prove_by: "spammed_moves_gait_smoke,test_fact_owners.py"
+proven: "8876c97b1b79 2026-12-07 spammed_moves_gait_smoke,test_fact_owners.py"
 ---
 
 # FIX.867 — Moves spammed on a mount: the figure reaches the last room in ~300 ms, then the horse keeps running on the spot

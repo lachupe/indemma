@@ -7,10 +7,10 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "cd78c7bed111 2026-12-03"
+prove_by: "net_fuzz_smoke,protocol_decoder_smoke"
 stage: "shots"
 branch: "fix/net-fuzz-470"
-stage_note: "test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FIX.838 on a main checkout with a Godot slot"
-prove_by: "net_fuzz_smoke,protocol_decoder_smoke"
+stage_note: "prove on arch after the perf run: red on the laptop only because native/bin/libmumecore_godot.so is missing (2026-12-07)"
 ---
 
 # FIX.838 — Link edge: invalid UTF-8 on the WebSocket decoded without engine noise, dropped and counted (audit A3)
