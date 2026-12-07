@@ -98,3 +98,8 @@ What stands on the land is each way in's mouth, and the rule that a mouth's fron
 (tests/entrances_smoke.gd `buried`, `floating`): no recent gate's run lists any of these fronts. The verifier's failure (night shots,
 yellow lines at 8437) asked for daylight pictures, not a change: shots of 8567, 8437, 8565 and 16243 in daylight from the side.
 No headless numbers were taken (the probe never got a Godot slot); the verdict rests on the hand records above and entrances_smoke.
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows it: the four 406831 pictures (the worst cave, +12.44) are missing, and 8567/8437 were taken at hour 22, so dark that the land's surface against the cave floor cannot be read (8567-close, 8437-close show only a dark rock mound in a dip)
+Missing view: daylight (hour 12): room 406831 play north/south and close; and 8567, 8437 (plus 8565, 16243 as the fix note asks) side view at eye height from the cave mouth looking uphill, showing the land's surface against the cave's floor and rock

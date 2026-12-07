@@ -1,14 +1,14 @@
 ---
 id: "FIX.337"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "5090c95968ca 2026-12-04"
-stage: "shots"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage: "fixing"
+stage_note: "verification 2026-12-07: failed, see the record"
 ---
 
 # FIX.337 — The world land's trees stand where the land paints water (104369 River Lhun): the tree scatter keeps off water
@@ -60,3 +60,17 @@ Development pictures of main from the laptop, 2026-12-04 01:01-01:17 (storage/wi
 trees337-c.png (104369 from above, near), wide-104369.png (wide). In none of them does a tree stand on water: the river and the pond east
 are clear, the trees and bushes stand on the land. No code changed; the water class the band and the dial filler already refuse
 (ForestBand.WATER_CLASS, FillerRanks.extras()) seems to have taken effect with the water work since 12-01. Judge on the pictures.
+
+## Verification 2026-12-07: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: a full tree crown still stands in open water west of the island at 104369 (104369-play-north upper left at about x340 y228; same tree in 104369-overview at about x505 y303), where the land paints water
+
+Look at: 104369, the water west of the island, play north
+
+Pictures:
+- <storage>/ticket-shots/shots1207-v1/FIX.337/104369-play-north.png
+- <storage>/ticket-shots/shots1207-v1/FIX.337/104369-play-south.png
+- <storage>/ticket-shots/shots1207-v1/FIX.337/104369-overview.png
+- <storage>/ticket-shots/shots1207-v1/FIX.337/104369-close.png
