@@ -61,6 +61,14 @@ func answer(ask: String, of: Array) -> Variant:
 			return leaf(WallKits.leaf_of(of[0], of[1]))
 		"hangs_leaf":
 			return WallKits.hangs_leaf(of[0])
+		"leaf_path":
+			return WallKits.leaf_from(of[0]).path
+		"leaf_models":
+			return WayOpening.leaf_models()
+		"model_fits":
+			return WayOpening.model_fits(of[0], of[1], of[2], of[3])
+		"fitted_leaf":
+			return WayOpening.fitted_leaf(of[0], of[1], (of[2] as Array).map(func(own: Variant) -> WallKits.Leaf: return WallKits.leaf_from(own)))
 		"look_row":
 			var row: Dictionary = WallKits.look_row(of[0])
 			return [row.get("has", []), bool(row.get("plain", false)), leaf(WallKits.leaf_from(row))]
@@ -72,7 +80,7 @@ func run() -> void:
 	check(not rows.is_empty(), "The fixture has rows")
 	JsonFile.forget()
 	JsonFile._kept["fixed:" + WallKits.TABLE] = [0, 0, fixture["table"]]
-	JsonFile._kept["fixed:" + DoorwayOpenings.TABLE] = [0, 0, {"openings": fixture["openings"]}]
+	JsonFile._kept["fixed:" + DoorwayOpenings.TABLE] = [0, 0, {"openings": fixture["openings"], "leaves": fixture["leaves"]}]
 	for row: Dictionary in rows:
 		var found: Variant = answer(str(row["ask"]), row["of"])
 		var wanted: Variant = row["is"]

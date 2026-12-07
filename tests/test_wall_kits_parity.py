@@ -7,7 +7,7 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake import wall_kits  # noqa: E402
-from bake.edges import doorway_openings  # noqa: E402
+from bake.edges import doorway_openings, way_opening  # noqa: E402
 
 FIXTURE = os.path.join(ROOT, "tests", "fixtures", "parity", "wall_kits.json")
 
@@ -21,12 +21,17 @@ def look_row(row):
 
 
 SHAPED = {"leaf_of": leaf, "tint_of": list, "look_row": look_row, "mixed": float}
-OPENINGS = {"opening_of": doorway_openings.of, "drawn_file": doorway_openings.drawn_file}
-HELPERS = {"table", "kits", "row", "leaf_from", "simplified", "snapped"}
+def fitted_leaf(kind, opening, owns):
+    return way_opening.fitted_leaf(kind, opening, [wall_kits.leaf_from(own) for own in owns])
+
+
+OPENINGS = {"opening_of": doorway_openings.of, "drawn_file": doorway_openings.drawn_file, "leaf_models": doorway_openings.leaves}
+FITTING = {"model_fits": way_opening.model_fits, "fitted_leaf": fitted_leaf}
+HELPERS = {"table", "kits", "row", "leaf_from", "simplified", "snapped", "document", "model_name"}
 
 
 def reader(ask):
-    return OPENINGS.get(ask) or getattr(wall_kits, ask)
+    return OPENINGS.get(ask) or FITTING.get(ask) or getattr(wall_kits, ask)
 
 
 def lookups(module):
@@ -39,7 +44,7 @@ class WallKitsParity(unittest.TestCase):
             fixture = json.load(handle)
         self.assertTrue(fixture["rows"])
         with mock.patch.object(wall_kits, "table", lambda: fixture["table"]), \
-                mock.patch.object(doorway_openings, "table", lambda: fixture["openings"]):
+                mock.patch.object(doorway_openings, "document", lambda: {"openings": fixture["openings"], "leaves": fixture["leaves"]}):
             for row in fixture["rows"]:
                 answer = reader(row["ask"])(*row["of"])
                 self.assertEqual(SHAPED.get(row["ask"], lambda found: found)(answer), row["is"], "%s%s" % (row["ask"], row["of"]))
@@ -47,9 +52,10 @@ class WallKitsParity(unittest.TestCase):
     def test_every_lookup_of_the_reader_has_a_row(self):
         with open(FIXTURE, encoding="utf-8") as handle:
             asked = {row["ask"] for row in json.load(handle)["rows"]}
-        named = lookups(wall_kits) | {ask for ask, held in OPENINGS.items() if held.__name__ in lookups(doorway_openings)}
+        named = lookups(wall_kits) | {ask for ask, held in OPENINGS.items() if held.__name__ in lookups(doorway_openings)} | set(FITTING)
         self.assertEqual(sorted(named - asked), [])
         self.assertEqual(len(OPENINGS), len(lookups(doorway_openings)))
+        self.assertEqual(sorted(FITTING), sorted(lookups(way_opening)))
 
 
 if __name__ == "__main__":

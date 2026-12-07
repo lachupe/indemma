@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from bake.edges import accents, doors as door_rules, exits, kinds, kit_face, one_way, portal_look, portals as portal_rules, records, runs
+from bake.edges import accents, doors as door_rules, exits, kinds, kit_face, one_way, portal_look, portals as portal_rules, records, runs, way_sides
 from bake import wall_kits
 from bake.room_facts import presentation as p, ways, words
 from bake.room_facts.catalogue import OPPOSITE, SIDES, Catalogue
@@ -172,4 +172,4 @@ def table(map_folder, layout):
     edges = [emitted(held, edge) for edge in held.sides()]
     return {"schema": SCHEMA, "rooms": len(step.catalogue.rooms), "counts": counts(edges), "edges": edges,
             "doors": held.doors.section(), "exit_doors": exits.exit_doors(step), "kit_table": kit_table(),
-            "unplaced": exits.unplaced(step)}
+            "sides": way_sides.section(step, edges), "unplaced": exits.unplaced(step)}

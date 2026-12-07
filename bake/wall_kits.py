@@ -133,6 +133,10 @@ def leaf_from(entry):
     return entry
 
 
+def leaf_path(leaf):
+    return ROOT % str(leaf["file"])
+
+
 def look_row(look):
     return table()["look_leaves"].get(look, {})
 

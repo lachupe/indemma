@@ -201,6 +201,28 @@ def way_cell(layout, rid, side, targets, cells):
     return (len(cells) - 1) // 2
 
 
+def way_stretch(w, rid, side):
+    on_side = w.layout.edge_rooms(rid, side)
+    leads = w.catalogue.targets(rid, HORIZONTAL[side])
+    for k, rooms in enumerate(on_side):
+        if any(target in rooms for target in leads):
+            return k
+    for k, rooms in enumerate(on_side):
+        if all(room == rid for room in rooms):
+            return k
+    return (len(on_side) - 1) // 2
+
+
+def door_local(w, rid, side):
+    half = GRID_SIZE * F(0.5)
+    x, z = F(NORMALS[side][0]) * half, F(NORMALS[side][1]) * half
+    if not w.layout.of(rid):
+        return (x, z)
+    stretches = len(w.layout.edge_rooms(rid, side))
+    along = ((way_stretch(w, rid, side) + 0.5) / stretches - 0.5) * float(GRID_SIZE)
+    return (x, z + F(-along)) if side % 2 == 0 else (x + F(along), z)
+
+
 def clamp(value, low, high):
     return min(max(value, low), high)
 

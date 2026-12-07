@@ -11,13 +11,22 @@ from bake.common import PROJECT
 
 TABLE = "data/doorway_openings.json"
 SQUARE = "square"
+ARCH = "arch"
 LOOK_ROOT = "look/"
 
 
 @functools.lru_cache(maxsize=None)
-def table(project=PROJECT):
+def document(project=PROJECT):
     with open(os.path.join(project, TABLE), encoding="utf-8") as handle:
-        return json.load(handle).get("openings", {})
+        return json.load(handle)
+
+
+def table():
+    return document().get("openings", {})
+
+
+def leaves():
+    return document().get("leaves", {})
 
 
 def simplified(file):

@@ -1271,7 +1271,13 @@
     "bake/way_records.py:sides",
     "bake/steps/bake_ways.gd:_sides"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "bake/edges/way_sides.py",
+     "of": "bake/edges/way_sides.gd",
+     "parity": "tests/test_edges_sides.py"
+    }
+   ],
    "forbid": [
     {
      "pattern": "\\[\\s*\"drawer\"\\s*\\]\\s*=",
@@ -2370,6 +2376,7 @@
    "record": "data/world/ways.json.gz#sides (a door's window)",
    "readers": [
     "bake/edges/way_sides.gd:door_window",
+    "bake/edges/way_sides.py:door_window",
     "bake/folk.py",
     "src/shared/core/folk_size.gd",
     "src/runtime/rooms/room_doors.gd",
@@ -4954,6 +4961,11 @@
      "file": "bake/edges/doorway_openings.py",
      "of": "src/shared/map/doorway_openings.gd",
      "parity": "tests/test_wall_kits_parity.py"
+    },
+    {
+     "file": "bake/edges/way_opening.py",
+     "of": "bake/edges/way_opening.gd",
+     "parity": "tests/test_wall_kits_parity.py"
     }
    ],
    "forbid": [
@@ -5103,6 +5115,33 @@
    "drawn_check": "tests/test_door_fit.py Ratchet: tools/door_fit.py misfits() on the shipped rows (each drawn leaf's size and shape against its edge's doorway.opening), under tests/door_fit_ratchet.json (only falls)",
    "ticket": "FIX.922 (slice 1: the owner, the doorway pieces; slice 2: a way with no piece, the side's cut; the named clear numbers and the header's leaf_size deleted)",
    "state": "open"
+  },
+  {
+   "id": "way.window_at",
+   "sees": "where on a room's side a way's window stands: the middle of the stretch of the side its exit leads across (a long side has a stretch a cell), else of the first stretch nobody else stands on, else of the middle stretch",
+   "stage": "shared rule (the layout, the edge step and the game read it alike)",
+   "owner": "src/shared/map/rect_index.gd:door_local",
+   "record": "data/world/edges.json.gz#sides (rows[].faces.a|b.window.at, WaySides.face_of(); carried into data/world/ways.json.gz#sides)",
+   "readers": [
+    "bake/edges/way_sides.gd",
+    "bake/edges/way_sides.py:face_of"
+   ],
+   "mirrors": [
+    {
+     "file": "bake/sides/geometry.py",
+     "of": "src/shared/map/rect_index.gd",
+     "parity": "tests/test_door_local_parity.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_door_local_parity.py",
+    "tests/door_local_parity_smoke.gd",
+    "tests/test_edges_sides.py"
+   ],
+   "drawn_check": "tests/far_ways_smoke.gd: a far way's drawn doorway stands at RectIndex.door_local() of its side",
+   "ticket": "the edges port (feat/edges-python, the sides slice): bake/sides/geometry.py door_local / way_stretch answer the shared rows of tests/fixtures/parity/door_local.json as RectIndex does, in single precision",
+   "state": "settled"
   },
   {
    "id": "light.cave_dark",

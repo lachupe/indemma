@@ -7,6 +7,7 @@ from bake.room_facts import words
 from bake.sides import boundary
 
 INLAID_LOOKS = ("inlay", "rockdoor")
+PICTURE_AREAS = ("moria",)
 MADE_LOOKS = ("growth", "rock", "ground", "fence", "log", "cloth", "barred") + INLAID_LOOKS
 HEAP_NAMES = "(rocks|boulders|rubble|rockslide|rockfall|debris|scree|stones|garbage|garbagepile|bones|corpsepile|detritus|collapse)$|^(rubble|rockslide|rockfall)"
 LOG_LENGTH = (9.0, 11.5)
@@ -282,6 +283,13 @@ def leaf_of(facts, by):
         return {"leaf": "iron_gate"}
     by["leaf"] = "no kit wall, nothing natural: a plain plank door between posts (WayObject.leaf_node())"
     return {"leaf": "plank"}
+
+
+def pictured(catalogue, rid, direction):
+    if rid not in catalogue.rooms:
+        return False
+    rooms = [rid] + [str(to) for to in catalogue.exits_of(rid).get(direction, {}).get("outgoing", ())]
+    return any(named in catalogue.field(room, "area", "").lower() for room in rooms if room in catalogue.rooms for named in PICTURE_AREAS)
 
 
 def furniture_of(name):
