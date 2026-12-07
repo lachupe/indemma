@@ -139,6 +139,7 @@ var mode: Mode = Mode.REST
 var _frame: int = -1
 var _frame_started: int = 0
 var _spent: Dictionary[StringName, int] = {}
+var ran: Dictionary[StringName, int] = {}
 var _forced: Dictionary[StringName, int] = {}
 var _total: int = 0
 ## The tree watched (watch()), and when the frame `_drawn_frame` reached its drawing (frame_pre_draw).
@@ -311,6 +312,7 @@ func close(owner: StringName = &"") -> int:
 	var closed: StringName = _closed_owner
 	var noted_so_far: int = _noted.get(closed, 0)
 	_noted[closed] = noted_so_far + own
+	ran[closed] = int(ran.get(closed, 0)) + own
 	attributed += own
 	if detail:
 		count_piece(closed, _closed_what, own)
@@ -325,6 +327,7 @@ func close_spent(forced: bool = false) -> int:
 	var closed: StringName = _closed_owner
 	var spent_so_far: int = _spent.get(closed, 0)
 	_spent[closed] = spent_so_far + own
+	ran[closed] = int(ran.get(closed, 0)) + own
 	if forced:
 		var forced_so_far: int = _forced.get(closed, 0)
 		_forced[closed] = forced_so_far + own
