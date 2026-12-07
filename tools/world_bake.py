@@ -531,8 +531,10 @@ def handed_paths(ctx):
 
 
 def window_leave(args):
-    """The files whose content a window is handed as keyed values only, per room: the map and the landform objects."""
-    return [args.map] + [os.path.join(args.out, name) for name in (landform_field.GROUPS, landform_field.ROOMS)]
+    """The files whose content a window is handed as keyed values only: the map and the landform objects, per room, and Arda's cache
+    (bake/arda_cache.py), whose entry every window takes from the context under its key (window_shared())."""
+    arda = arda_cache.cache_dir()
+    return [args.map] + [os.path.join(args.out, name) for name in (landform_field.GROUPS, landform_field.ROOMS)] + ([arda] if arda else [])
 
 
 def window_shared(ctx):
