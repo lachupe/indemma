@@ -80,7 +80,7 @@ skipped), and compares each count with `tests/architecture_allowlist.json`.
 | `add_task` | `WorkerThreadPool.add_task(` | `src/shared/core/workers.gd` |
 | `thread_new` | `Thread.new(` | `src/shared/core/workers.gd` |
 | `placement_y` | `position.y` / `origin.y` written | `src/runtime/ground/placement.gd` |
-| `height_source` | a height worked out by a ground module's function, or the old floor names | the `HEIGHT_IMPL` files (ARCH.13; in `src/shared/map/height/`, `src/runtime/ground/land_height.gd`, `src/runtime/rooms/ground_field.gd`; LandHeight and GroundField are in the kind); a sibling in `src/shared/ground/` and `src/runtime/ground/` is counted |
+| `height_source` | a height worked out by a ground module's function, or the old floor names | the `HEIGHT_IMPL` files (ARCH.13; in `src/shared/map/height/`, `src/runtime/ground/land_height.gd`, `src/runtime/rooms/ground_field.gd`; LandHeight and GroundField are in the kind); a sibling in `bake/ground/` and `src/runtime/ground/` is counted |
 | `json_read` | a JSON file read and parsed in place (`JSON.parse_string(FileAccess.get_file_as_string(`...), `src/` only | `src/shared/core/json_file.gd` (`JsonFile`) |
 | `json_write` | a JSON text written to a file in place (`IoQueue.replace`/`AtomicFile.write_text`/`store_string` of a `JSON.stringify`; ARCH.10), `src/` only | `src/shared/core/json_file.gd` (`JsonFile.write()`, `text()`) |
 | `file_write` | a file opened for writing in place (`FileAccess.open(.., WRITE/READ_WRITE)`; ARCH.10), `src/` only; saved state goes through `AtomicFile.write_text()`/`JsonFile.write()`, what stays (logs, appends, caches) is allowlisted with its reason | `src/shared/core/atomic_file.gd` |
@@ -185,10 +185,6 @@ ARCH.17: the `src/runtime/app/` controllers called each other and read the explo
    `OverlayDocument`, `StartupWatch` and `ProfilesController` (the map, overlay, window, world surface and path writes are `MapContext` setters, `MapContext.replace_window()` puts a loaded map's window in the tree; the loader thread, `start_first_person` and `initial_reference` are `Contexts.start`; the profile, store, knowledge and race-table writes are `SessionContext` setters; `ProfilesController` owns `xp_floors`). `release()` on predelete lets go of peers and ports.
    The status notice is `StatusNotice` (`src/runtime/hud/status_notice.gd`), held by `Contexts.UiContext` (`ports.ui.tell()`, `notice()`); the explorer keeps none. Left of ARCH.17: the geo_tool undo journal; the composition root is not counted.
 
-The relayout's take-up is one function for the document and the editor (`OverlayRelayout.take_up(ctx, laid,
-spread_distant, minimap, after_commit, mark)`, through `Contexts.EditorContext`); what differs is an argument
-(`tests/overlay_relayout_smoke.gd`).
-
 ## Core services
 
 | Service | File | Contract |
@@ -265,7 +261,7 @@ config to a made ctx and to what `RoomBands` assigns. The CPU hashes behind the 
    Enforced by `app_lookup`, `app_in`, `app_untyped`.
 4. **One owner per concern.** Protocol names live in `Protocol`, the load order in `LayoutPipeline`, materials in
    `MaterialLibrary`, pool group tasks in `FanOut`, a y on the land in `Placement.place()`, heights in
-   `src/shared/ground/` and `src/runtime/ground/` (`GroundHeight`). Enforced by the kinds in the table above.
+   `bake/ground/` and `src/runtime/ground/` (`GroundHeight`). Enforced by the kinds in the table above.
 5. **Every `static var` has a reset and a thread contract.** It is written on the main thread only, or kept behind
    its own lock, and the reason is in the allowlist's `reasons`: a file with a `static var` and no entry there fails
    (`static_var`). What is worked out from one map is that map's (`MapCatalogue.derived_get/keep/set`, one lock, freed
@@ -318,7 +314,7 @@ one-line property proxies) per file in `tests/architecture_allowlist.json`, whic
 `layout_placement`, `storeys`) and `bake/ground/layout_land.gd`. `MapOverlay`'s live in `src/map/overlay_{io,keys,schema}.gd`
 and `src/runtime/rooms/room_seeding.gd`. `SpaceRules`' live in `src/map/space_rules_{map,frames,finds}.gd`, and
 `GeometryOps`' in `src/features/edit/ops_*.gd`. The room view's builders live in `src/shared/rooms/` and `src/runtime/rooms/` and the terrain's
-helpers in `src/shared/ground/` and `src/runtime/ground/`, `src/shared/map/height/` and `src/world/ground_*.gd`. File sizes are reported by `tools/project_audit.py`; they are
+helpers in `bake/ground/` and `src/runtime/ground/`, `src/shared/map/height/` and `src/world/ground_*.gd`. File sizes are reported by `tools/project_audit.py`; they are
 not a gate.
 
 ## How to verify

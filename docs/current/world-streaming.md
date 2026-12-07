@@ -19,13 +19,11 @@ has left built and hidden, and builds ahead what the body can reach. The distant
 | `src/runtime/core/frame_budget.gd` | `FrameBudget`: one budget a frame for streaming work; the long-frame log `user://logs/frames.jsonl` |
 | `src/runtime/core/job_queue.gd` | `JobQueue`: worker jobs with owner stamps, taken up on the main thread; the first-run guard for godot#124010 |
 | `src/runtime/world/frame_cache.gd` | `FrameCache`: frames and storeys put away, built and hidden; eviction, pins, freeing a few nodes a frame |
-| `src/runtime/world/frame_diff.gd` | `FrameDiff.changed_frames()`: which kept frames a relayout or an overlay change invalidates |
 | `src/runtime/world/memory_budget.gd` | `MemoryBudget`: how many rooms may stay built beyond need, from RAM, settings and environment |
 | `src/runtime/map/reach.gd` | `Reach`: the rooms the body can be in within X seconds of spammed moves, searched in slices |
 | `src/runtime/session/move_queue.gd` | `MoveQueue`: moves sent to MUME and not yet answered, the line the reach raises |
 | `src/runtime/rooms/room_plans.gd` | `RoomPlans`: a room built in steps, its band bodies and floor arrays made on a worker |
 | `src/runtime/rooms/room_phases.gd`, `src/shared/core/build_clock.gd` | timing marks inside a room's build, for the probes |
-| `src/shared/map/room_data_cache.gd` | `RoomDataCache`: a memo of the map accessors a room build reads most, one per layout |
 | `src/runtime/world/kit_warmer.gd` | `KitWarmer`: the kits' model files read in the background before the rooms that stand them |
 | `src/runtime/world/zone_preload.gd`, `src/runtime/session/zone_models.gd` | the models of the zones in reach made ready before their figures come |
 | `src/runtime/world/instance_surround.gd` | `InstanceSurround`: ground, rock or sea round an instance's rooms; its mesh made on a worker and kept |
@@ -366,7 +364,7 @@ ends after `QUIET_MS` = 1.5 s with none, or is capped at 5 minutes.
    (`tests/ground_model_smoke.gd`, `tests/ground_build_smoke.gd`). The fixture map's digests are frozen in
    `tests/ground_model_fixture_smoke.gd`.
 9. A relayout invalidates only the frames `FrameDiff` names, and leaves level 0 kept unless `GroundDiff` says
-   `WHOLE` (`tests/instance_cache_smoke.gd`, `tests/ground_diff_smoke.gd`).
+   `WHOLE` (`tests/instance_cache_smoke.gd`).
 10. Every piece that should show is drawn once, never twice (`tests/block_batch_smoke.gd`).
 
 ## Budgets the tests enforce
