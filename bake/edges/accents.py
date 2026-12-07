@@ -137,7 +137,7 @@ def accent_of_place(w, rid, said, place, drop, edge):
 
 
 def accent_at(w, rid, side, kind, place, drop, edge, beside):
-    style = str(boundary.side_style(w, rid, side, beside, kind).get("kind", "")) if kind in STYLED_KINDS else ""
+    style = str(boundary.side_style(w, rid, side, beside, kind, w.land).get("kind", "")) if kind in STYLED_KINDS else ""
     return accent_of_style(kind, style) or accent_of_place(w, rid, accent_of_room_words(w, rid, side, place), place, drop, edge)
 
 
@@ -153,7 +153,7 @@ def edge_key(w, rid, side):
 
 
 def closure(w, rid, side):
-    said = boundary.boundary(w, rid, side)
+    said = boundary.boundary(w, rid, side, w.land)
     kind = str(said.get("kind", "none"))
     out = {"kind": kind, "opening": bool(said.get("opening", False)), "door": bool(said.get("door", False)),
            "mouth": bool(said.get("mouth", False)), "named": bool(said.get("named", False)), "bank": str(said.get("bank", "")),
@@ -169,7 +169,7 @@ def closure(w, rid, side):
     if outdoor and place and kind in ("rock", "hedge"):
         beside = w.layout.beside(rid, side)
         accent = accent_at(w, rid, side, kind, place, False, edge_key(w, rid, side), beside)
-        if accent == "hedge" and (terrain == "BRUSH" or str(boundary.side_style(w, rid, side, beside, kind).get("kind", "")) in GROWTH_STYLES):
+        if accent == "hedge" and (terrain == "BRUSH" or str(boundary.side_style(w, rid, side, beside, kind, w.land).get("kind", "")) in GROWTH_STYLES):
             accent = "growth"
         out["accent"] = accent
     return out

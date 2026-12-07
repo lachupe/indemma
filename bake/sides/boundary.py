@@ -878,10 +878,10 @@ def boundary(w, rid, side, land=NO_LAND, across=None, own_way=True):
     closed = not result["opening"] and not result["door"]
     if closed and hand_none(w, rid, side, neighbours):
         result.update({"kind": "none", "unstated": False, "open_by": "hand"})
-    bank = land.bank(w, rid, side, neighbours)
-    if not result["opening"] and not result["door"] and result["kind"] == "rock" and bank and not p.walled_in(w, rid) \
-            and not any(p.walled_in(w, n) for n in neighbours) and not words_over_bar(w, rid, side, neighbours, land):
-        result.update({"kind": "none", "bank": bank, "open_by": "bank"})
+    if not result["opening"] and not result["door"] and result["kind"] == "rock" and land.bank(w, rid, side, neighbours) \
+            and not p.walled_in(w, rid) and not any(p.walled_in(w, n) for n in neighbours) \
+            and not words_over_bar(w, rid, side, neighbours, land):
+        result.update({"kind": "none", "bank": land.bank(w, rid, side, neighbours), "open_by": "bank"})
     if result["door"] and not p.stated_boundary(w, rid, side) and palisade_gate(w, rid, side) > 0:
         result["kind"] = "fence"
     if doorless and result["kind"] == "none" and result["opening"] and not result["door"] and not p.stated_boundary(w, rid, side):

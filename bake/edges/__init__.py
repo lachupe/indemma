@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from bake.edges import accents, doors as door_rules, exits, frames, houses, kinds, kit_face, one_way, portal_look, portals as portal_rules, records, runs, way_sides
+from bake.edges import accents, doors as door_rules, exits, frames, houses, kinds, kit_face, land_ask, land_if, one_way, portal_look, portals as portal_rules, records, runs, way_sides
 from bake import wall_kits
 from bake.room_facts import presentation as p, ways, words
 from bake.room_facts.catalogue import OPPOSITE, SIDES, Catalogue
@@ -14,6 +14,10 @@ SCHEMA = 1
 
 
 class Step(World):
+    def __init__(self, catalogue, overlay, people, layout):
+        super().__init__(catalogue, overlay, people, layout)
+        self.land = land_ask.Asked()
+
     @classmethod
     def of_seed(cls, map_folder, layout):
         catalogue = Catalogue.read(map_folder)
@@ -167,13 +171,48 @@ def counts(edges):
     return out
 
 
+def noted(held, key, make):
+    held.step.land.begin()
+    made = make()
+    held.note(key, held.step.land.end())
+    return made
+
+
+def side_rows(held, edges):
+    rows = {}
+    for record in edges:
+        row = noted(held, record["key"], lambda: way_sides.row(held.step, record))
+        if row:
+            rows[str(record["key"])] = row
+    return {"schema": way_sides.SCHEMA, "rows": rows}
+
+
+def asked_land(held, made, edges, rows):
+    raw = {edge["key"]: edge for edge in made}
+
+    def remake(key):
+        again = held.remake(raw[key])
+        if again is None:
+            return None
+        record = emitted(held, again)
+        return record, way_sides.row(held.step, record)
+
+    return land_if.section(held.step, held.questions, {record["key"]: record for record in edges}, rows, remake)
+
+
+def decided(step):
+    held = records.Records(step)
+    made = held.sides()
+    edges = [noted(held, edge["key"], lambda: emitted(held, edge)) for edge in made]
+    return held, made, edges, side_rows(held, edges)
+
+
 def table(map_folder, layout):
     step = Step.of_seed(map_folder, layout)
-    held = records.Records(step)
-    edges = [emitted(held, edge) for edge in held.sides()]
+    held, made, edges, sides = decided(step)
     stood = houses.records(step)
     standing = houses.models(stood)
     return {"schema": SCHEMA, "rooms": len(step.catalogue.rooms), "counts": counts(edges), "edges": edges,
             "doors": held.doors.section(), "exit_doors": exits.exit_doors(step), "frames": frames.frames(step), "houses": stood, "kit_table": kit_table(),
-            "models": standing, "models_inside": houses.models_inside(step, standing),
-            "sides": way_sides.section(step, edges), "unplaced": exits.unplaced(step), "world": frames.world_moved(step)}
+            "land_if": asked_land(held, made, edges, sides["rows"]), "models": standing, "models_inside": houses.models_inside(step, standing),
+            "sides": sides, "unplaced": exits.unplaced(step), "world": frames.world_moved(step)}

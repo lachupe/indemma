@@ -527,7 +527,7 @@ class Doors:
         reading = next((row for row in self.door_words(rid, direction, far) if str(row.get("kind", "")) in door_look.KIND_FAMILIES), {})
         return {"door": held, "entry": door_entry(step, rid, side), "side_kind": kind, "kit": kit_face.of(step, rid, side), "wall_look": wall,
                 "palisade": boundary.palisade_gate(step, rid, side),
-                "hedge_gate": kind == "hedge" and bool(boundary.side_style(step, rid, side, beside, kind).get("gate", False)),
+                "hedge_gate": kind == "hedge" and bool(boundary.side_style(step, rid, side, beside, kind, step.land).get("gate", False)),
                 "plug": boundary.boulder_door(step, rid, side, beside), "log_big": log_big(step, rid, beside),
                 "faces": door_faces(step, rid, side, named), "model": door_model(named), "reading": reading,
                 "words": self.door_words(rid, direction, ""), "seen_gate": seen_gate(step.resolve(rid), side),

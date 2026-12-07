@@ -1340,6 +1340,37 @@
    "state": "open"
   },
   {
+   "id": "edge.land_if",
+   "sees": "what a side or way becomes once the land is known: the edge step reads no land, so for each record whose rules asked the land (a river's bank at the side, land beside a water room's free side, the sea at a shore, a raised face) it lists the questions, every set of answers under which the record or its side row is another (`if`: the answers, the record, the row) and every set under which it stays the table's (`base`); after stage 1 the land's own answers pick one, and a set nobody listed stops the bake",
+   "stage": "4 bake Godot steps",
+   "owner": "bake/steps/bake_edges.gd:land_if",
+   "record": "the edge step's table `land_if` ({edge key: {questions, if [{answers, record, row}], base [answers]}}; pieces of kind edge_land, bake/edge_pieces.py); answered and dropped by bake/transform_edge_land.py before data/world/edges.json.gz ships",
+   "readers": [
+    "bake/transform_edge_land.py",
+    "bake/edge_pieces.py"
+   ],
+   "mirrors": [
+    {
+     "file": "bake/edges/land_if.py",
+     "of": "bake/steps/bake_edges.gd",
+     "parity": "tests/test_edges_land_if.py"
+    },
+    {
+     "file": "bake/edges/land_ask.py",
+     "of": "bake/edges/land_ask.gd",
+     "parity": "tests/test_edges_land_if.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_edges_land_if.py",
+    "tests/test_transform_edge_land.py"
+   ],
+   "drawn_check": "bake/transform_edge_land.py pick(): the step stops (UnlistedAnswer) where the land's answers to a record's questions are neither an alternative's nor listed in `base`, and (NoAlternative) where the record they pick has another key",
+   "ticket": "the edges port, the land_if slice (bake_edges.gd land_if / land_alternatives / made_under and LandAsk in Python: bake/edges/land_if.py, bake/edges/land_ask.py; the Godot step is the writer until the switch)",
+   "state": "open"
+  },
+  {
    "id": "settlement.ring_inside",
    "sees": "the palisade ring that stands inside a palisaded settlement entered as an instance, one a storey: its rectangle round the storey's rooms and the cells nested spaces take, the side its gate is on (where the front way comes in) and the room it comes into, its key, and which gate model it has (the bronze gate its words name, else its people's)",
    "stage": "4 bake Godot steps",

@@ -65,7 +65,7 @@ def place_of(w, rid):
 
 
 def style_of(w, rid, side, rooms, kind):
-    found = dict(boundary.side_style(w, rid, side, rooms, kind))
+    found = dict(boundary.side_style(w, rid, side, rooms, kind, w.land))
     if not found:
         return found
     if str(found.get("evidence", "")) == boundary.TOWN_FENCE_EVIDENCE:
@@ -164,12 +164,12 @@ def segments(w, held, rid, direction):
 
     out = {WHOLE_SIDE: {"side": facts(beside)}}
     for rooms in run_sets(w, rid, side, beside):
-        way = boundary.boundary(w, rid, side, across=rooms, own_way=True)
-        still = boundary.boundary(w, rid, side, across=rooms, own_way=False)
+        way = boundary.boundary(w, rid, side, w.land, across=rooms, own_way=True)
+        still = boundary.boundary(w, rid, side, w.land, across=rooms, own_way=False)
         entry = {"way": way, "side": facts(rooms)}
         if still != way:
             entry["still"] = still
         out[",".join(rooms)] = entry
     if secret_on(w, rid, side, beside):
-        out[WHOLE_SIDE]["hidden"] = boundary.boundary(w, rid, side, across=beside, own_way=True)
+        out[WHOLE_SIDE]["hidden"] = boundary.boundary(w, rid, side, w.land, across=beside, own_way=True)
     return out

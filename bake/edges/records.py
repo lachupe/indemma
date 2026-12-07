@@ -42,6 +42,7 @@ class Records:
         self.way_keys = {}
         self.closed = []
         self.made_from = {}
+        self.questions = {}
         self._into = None
         self.doors = doors.Doors(step, self)
         self.portals = portals.Portals(step)
@@ -118,7 +119,9 @@ class Records:
         face = (rid, direction)
         if face in self.by_face:
             return self.by_face[face]
+        self.step.land.begin()
         made = self.compute(rid, direction)
+        self.note(made["key"] if made is not None else "", self.step.land.end())
         if made is None:
             return None
         a_face = (made["a"], made["dir_a"])
@@ -133,6 +136,27 @@ class Records:
         self.by_face.setdefault(face, first)
         self.way_keys.setdefault(face, first["key"])
         return first
+
+    def note(self, key, asked):
+        if not key or not asked:
+            return
+        self.questions[key] = sorted(set(self.questions.get(key, ())) | set(asked))
+
+    def noted(self, make):
+        self.step.land.begin()
+        edge = make()
+        self.note(edge["key"], self.step.land.end())
+        return edge
+
+    def remake(self, edge):
+        if edge["key"] not in self.made_from:
+            return self.compute(edge["a"], edge["dir_a"])
+        rid, direction = self.made_from[edge["key"]]
+        if not edge["b"] and edge["unmapped"]:
+            return self.single(rid, direction)
+        again = self.pair(rid, direction, edge["b"] if edge["a"] == rid else edge["a"])
+        again["beside"] = edge["beside"]
+        return again
 
     def has_face(self, rid, direction):
         held = self.record(rid, direction)
@@ -184,7 +208,7 @@ class Records:
                 if self.has_face(rid, direction):
                     continue
                 if p.visible_exit(exits.get(direction, {})):
-                    self.keep(self.single(rid, direction), rid, direction)
+                    self.keep(self.noted(lambda: self.single(rid, direction)), rid, direction)
                     continue
                 if direction not in SIDES:
                     continue
@@ -196,7 +220,7 @@ class Records:
                         partner = other
                         break
                     touching = touching or other
-                edge = self.pair(rid, direction, partner)
+                edge = self.noted(lambda: self.pair(rid, direction, partner))
                 if not partner:
                     edge["beside"] = touching
                 self.keep(edge, rid, direction)

@@ -161,7 +161,7 @@ class TheAccentOfABorder(unittest.TestCase):
 
     def test_a_town_fence_is_marked_on_the_style(self):
         fence = {"kind": "fence", "evidence": boundary.TOWN_FENCE_EVIDENCE}
-        with mock.patch.object(runs.boundary, "side_style", lambda _w, _rid, _side, _rooms, kind: dict(fence) if kind == "hedge" else {}):
+        with mock.patch.object(runs.boundary, "side_style", lambda _w, _rid, _side, _rooms, kind, _land: dict(fence) if kind == "hedge" else {}):
             got = facts(world(OPEN_PAIR, PAIR))
         self.assertEqual(got["style"], {"hedge": {"kind": "fence", "town_fence": True}})
 

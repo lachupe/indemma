@@ -79,7 +79,7 @@ class TheWallOfASide(unittest.TestCase):
         step = lone()
         if masonry:
             step.overlay.data["rooms"]["1"] = {"masonry": masonry}
-        with mock.patch.object(boundary, "boundary", lambda w, rid, side: {"kind": kind}), \
+        with mock.patch.object(boundary, "boundary", lambda w, rid, side, land: {"kind": kind}), \
                 mock.patch.object(presentation, "is_indoor", lambda w, rid: indoor), \
                 mock.patch.object(presentation, "cave_masonry", lambda w, rid, side: cave), \
                 mock.patch.object(presentation, "stands_aloft", lambda w, rid: aloft), \

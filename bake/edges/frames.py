@@ -32,7 +32,7 @@ def snapped(value):
 
 
 def cause_of(step, rid, side):
-    kind = str(boundary.boundary(step, rid, side).get("kind", "none"))
+    kind = str(boundary.boundary(step, rid, side, step.land).get("kind", "none"))
     if kind == "none":
         return ""
     family = p.cave_masonry(step, rid, side)

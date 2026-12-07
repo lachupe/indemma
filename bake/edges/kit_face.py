@@ -104,7 +104,7 @@ def of(step, rid, side, narrowed=False):
     beside = layout.beside(rid, side)
     if any(layout.eased(rid, other) and way_between(step, rid, other, side) for other in beside):
         return {}
-    said = boundary.boundary(step, rid, side)
+    said = boundary.boundary(step, rid, side, step.land)
     kind = str(said.get("kind", "none"))
     if kind == "none" and not narrowed:
         return {}
