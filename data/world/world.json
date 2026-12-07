@@ -84,7 +84,7 @@
 		"bytes": 52329760
 	},
 	"doors": {
-		"what": "the portals' doors (bake/doors.py doors_of()): each threshold lies at its room's floor (doors.hold()), which world_bake.py --verify reads back (doors.faults())",
+		"what": "the portals' doors (bake/doors.py doors_of()): each threshold lies at its room's floor (doors.hold()), which bake/tools/verify.py reads back (doors.faults())",
 		"list": [
 			{
 				"space": "space:a-bear-s-cave-in-the-ridge",
@@ -7451,7 +7451,7 @@
 				607,
 				-14
 			],
-			"seconds": 10.8,
+			"seconds": 10.9,
 			"classes": {
 				"file": "paint_classes.bin",
 				"width": 1160,
@@ -7499,22 +7499,22 @@
 		"document": "surface.json",
 		"corridors": "corridors.bin",
 		"timing": {
-			"cuts: side cuts": 0.6,
+			"cuts: side cuts": 1.6,
 			"cuts: cut_cover": 0.2,
 			"cuts: cut_joins": 0.1,
-			"cuts: lip_cuts": 0.1,
+			"cuts: lip_cuts": 1.5,
 			"tile_index": 0.1,
-			"read_back": 3.0,
+			"read_back": 2.9,
 			"blades": 0.0,
 			"notch": 0.0,
 			"outputs": 0.6,
-			"paint": 0.6,
+			"paint": 0.7,
 			"total": 4.3,
 			"tiles": 889,
-			"tiles_cached": 889,
-			"tile_seconds_sum": 27.3,
-			"cg_iterations_mean": 0.0,
-			"cg_residual_max": 0.0
+			"tiles_cached": 0,
+			"tile_seconds_sum": 217.1,
+			"cg_iterations_mean": 433.7,
+			"cg_residual_max": 9.99939584898834e-07
 		},
 		"plates": 21051,
 		"corridor_count": 32098,

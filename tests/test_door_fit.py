@@ -1,5 +1,6 @@
 """FIX.922 (MAPEDIT.1358): a door's leaf fits the opening its side cuts (tools/door_fit.py). Made rows hold the rule; the shipped rows stay under
 tests/door_fit_ratchet.json (only falls)."""
+# reads: world
 import glob
 import gzip
 import json
@@ -343,7 +344,7 @@ class Opening(unittest.TestCase):
 
     def test_the_shipped_openings_stay_under_the_ceiling(self):
         from bake import side_pieces_file
-        from tools import place_walls_census
+        from bake.tools import place_walls_census
         world = os.path.join(ROOT, "data", "world")
         paths = [os.path.join(world, n) for n in ("ways.json.gz", "side_pieces.bin", "side_ways.json.gz")]
         if not all(os.path.exists(p) for p in paths):

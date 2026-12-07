@@ -30,7 +30,8 @@ def asked_table():
     record = next(r for r in t["edges"] if r["key"] == "2:east|3:west")
     t["land_if"] = {record["key"]: {"questions": [BANK, SEA], "if": [
         {"answers": {SEA: True}, "record": dict(record, kind="opening"), "row": made.row(dict(record, kind="opening"))},
-        {"answers": {BANK: "cut"}, "record": dict(record, kind_by="the river's cut bank"), "row": {}}]}}
+        {"answers": {BANK: "cut"}, "record": dict(record, kind_by="the river's cut bank"), "row": {}}],
+        "base": [{BANK: "bar"}, {BANK: "cut", SEA: True}, {BANK: "bar", SEA: True}]}}
     return t
 
 
@@ -52,9 +53,17 @@ class Answered(unittest.TestCase):
         self.assertEqual(out["counts"]["opening"], t["counts"]["opening"] + 1)
         self.assertEqual([r["key"] for r in out["edges"]], [r["key"] for r in t["edges"]])
 
-    def test_an_unlisted_combination_is_the_tables_record(self):
+    def test_a_combination_under_base_is_the_tables_record(self):
         out, changed = tel.answered(asked_table(), {SEA: True, BANK: "bar"})
         self.assertEqual(changed, [])
+
+    def test_an_answer_nobody_listed_stops(self):
+        with self.assertRaises(tel.UnlistedAnswer):
+            tel.answered(asked_table(), {SEA: True, BANK: "a ford"})
+        t = asked_table()
+        t["land_if"]["2:east|3:west"]["base"].remove({BANK: "bar"})
+        with self.assertRaises(tel.UnlistedAnswer):
+            tel.answered(t, {SEA: False, BANK: "bar"})
 
     def test_a_key_the_alternative_does_not_keep_stops(self):
         t = asked_table()

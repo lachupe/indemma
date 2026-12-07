@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from bake import banks, join_pieces  # noqa: E402
 from bake import water_verdict as V  # noqa: E402
 from bake.store import Store  # noqa: E402
+from tests.step_codes import codes  # noqa: E402
 
 
 def world(seed=3, rows=700, columns=90):
@@ -38,7 +39,8 @@ class JoinPiecesTest(unittest.TestCase):
     def settle(self, land, final, sheet, held, step):
         out = land.copy()
         store = Store(self.path) if step else None
-        pieces = join_pieces.Patches(step, "banks", store=store, code="test") if step else None
+        with codes({step: "test"} if step else {}):
+            pieces = join_pieces.Patches(step, "banks", store=store) if step else None
         report = banks.settle(out, final, sheet, held, gentle=[2], pieces=pieces)
         counts = pieces.done() if pieces else None
         if store:
@@ -75,14 +77,17 @@ class JoinPiecesTest(unittest.TestCase):
 
     def test_base_read_only_under_the_same_code(self):
         store = Store(self.path)
-        p = join_pieces.Patches("planes.land.join", "x", store=store, code="c1")
+        with codes({"planes.land": "c1", "planes.world": "c1", "planes.world2": "c2"}):
+            p = join_pieces.Patches("planes.land.join", "x", store=store)
         p.put("k", b"d" * join_pieces.DIGEST, {"v": 1})
         p.done()
-        q = join_pieces.Patches("planes.world.join", "x", base="planes.land.join", store=store, code="c1")
+        with codes({"planes.land": "c1", "planes.world": "c1", "planes.world2": "c2"}):
+            q = join_pieces.Patches("planes.world.join", "x", base="planes.land.join", store=store)
         self.assertEqual(q.get("k", b"d" * join_pieces.DIGEST), {"v": 1})
         self.assertIsNone(q.get("k", b"e" * join_pieces.DIGEST))
         q.done()
-        r = join_pieces.Patches("planes.world2.join", "x", base="planes.land.join", store=store, code="c2")
+        with codes({"planes.land": "c1", "planes.world": "c1", "planes.world2": "c2"}):
+            r = join_pieces.Patches("planes.world2.join", "x", base="planes.land.join", store=store)
         self.assertIsNone(r.get("k", b"d" * join_pieces.DIGEST))
         r.done()
         store.close()

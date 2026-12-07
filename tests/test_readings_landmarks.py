@@ -3,6 +3,7 @@
 Pins which views name a place, the least-squares point of sight lines, the match against data/landmarks.json (a part
 of a landmark is it, a road named after one is not), and that the shipped list holds the Misty Mountains and Weathertop.
 """
+# reads: world
 import json
 import os
 import sys

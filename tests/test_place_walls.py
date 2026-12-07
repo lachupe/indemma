@@ -1,17 +1,18 @@
-"""The walls of places (FIX.532): tools/place_walls_census.py's rules on made rows, and the shipped bake's counts against
+"""The walls of places (FIX.532): bake/tools/place_walls_census.py's rules on made rows, and the shipped bake's counts against
 tests/place_walls_ratchet.json (each only falls): no side with no exit of a town or another place is left bare, lies on the interface
 beside a town, or has a kit wall cut for a way that is not its own.
 
     python3 -m unittest tests.test_place_walls
 """
+# reads: world
 import json
 import os
 import sys
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "tools"))
-import place_walls_census as census  # noqa: E402
+sys.path.insert(0, ROOT)
+from bake.tools import place_walls_census as census  # noqa: E402
 
 
 def closed(a, side, b="", **more):

@@ -421,6 +421,11 @@ static func build_cave(icon: PortalIcon, record: Dictionary, across: float, deep
 	if not str(icon.get_meta(HAND_MOUTH, "")).is_empty() and not icon.has_meta("model"):
 		push_warning("CaveMouth: the mouth model %s a hand gave space %s is not drawn in its look %s" % [icon.get_meta(HAND_MOUTH), icon.space, mouth["look"]])
 
+
+static func at_water(icon: Node) -> bool:
+	return str(icon.get_meta(MOUTH, "")) == "bank" or str(icon.get_meta(LOOK, "")) in [BANK, ABUTMENT]
+
+
 ## The dark opening in a bridge's abutment (ABUTMENT, the bake's `abutment_opening`; the user, 2026-12-04, FIX.904: "Dark opening in the
 ## abutment", over the rock at the waterline): the abutment's face stands BridgeAbutment.DEPTH into the river's cell from its bank's side
 ## line, so the opening is drawn on that face, its sill at the water, never standing free in it: the one upright dark opening's drawing

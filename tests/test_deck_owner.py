@@ -5,6 +5,7 @@ raised over its water). Rules over synthetic records, and over the shipped world
 
     python3 -m unittest tests.test_deck_owner
 """
+# reads: world
 import json
 import os
 import sys

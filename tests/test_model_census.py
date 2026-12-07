@@ -2,6 +2,7 @@
 
     python3 -m unittest tests.test_model_census
 """
+# reads: world
 import os
 import sys
 import unittest

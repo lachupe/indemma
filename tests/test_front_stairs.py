@@ -8,6 +8,7 @@ the cave shell seated it (`seated_by`).
 
     python3 -m unittest tests.test_front_stairs
 """
+# reads: world
 import gzip
 import json
 import os

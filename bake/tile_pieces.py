@@ -116,9 +116,9 @@ class TileRecords:
     """One run of a tiled step against the store (bake/dirty.py's contract). plan() says which tiles are dirty and why; replay_bytes()
     the kept outcome of a clean tile (in any process); finish() puts the step's pieces and moves its cursor (Dirty.done())."""
 
-    def __init__(self, step, code, base=None, store=None):
+    def __init__(self, step, base=None, store=None):
         self.step, self.base = step, base
-        self.d = Dirty(step, [], store=store, code=code)
+        self.d = Dirty(step, [], store=store)
         self.path = self.d.store.path
         db = self.d.store.db
         self.source = None                  # the step whose kinds are "last time" (this one, the base, or None: cold)
@@ -126,7 +126,7 @@ class TileRecords:
             self.source = step
         elif base:
             row = db.execute("SELECT code FROM step WHERE name=?", (base,)).fetchone()
-            if row is not None and row[0] == code:
+            if row is not None and row[0] == self.d.code:
                 self.source = base
         self.prev = {"room": {}, "ledge": {}, "ctx": {}, "tile_in": {}}
         if self.source:

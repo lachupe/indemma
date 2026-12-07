@@ -69,8 +69,8 @@ eye_height_smoke fast
 far_ways_smoke fast
 storeys_below_smoke fast
 floors_smoke fast
-# The ground's frozen digests on the fixture map (tests/fixtures/ground_map.*; R.3, 2026-10-04): ground_model_smoke on
-# adra.xml (map) prints them as a report.
+# The ground's frozen digests on the fixture map (tests/fixtures/ground_map.*; R.3, 2026-10-04). ground_model_smoke on the real
+# map (incremental == whole, the same code) is nightly since 2026-12-06: it judges no bake.
 ground_model_fixture_smoke fast
 frame_budget_smoke fast
 editor_move_layout_smoke fast
@@ -191,12 +191,10 @@ long_frames_smoke nightly
 # the user, 2026-10-21: "keep, but make it a warning, sort of load test" (its checks print WARNING and do not fail)
 reach_preload_smoke nightly serial
 map_smoke map
-# The real map's half since 2026-10-15 (FEAT.37): the made-up maps' is local_spaces_synthetic_smoke (fast). It was serial
-# from 2026-10-04 for its "rules' result taken again" budget (250 ms), which failed four times under load 11-14 beside
-# other tests (301-565 ms) while every other check passed: that budget and the layout's are held only by the nightly
-# variant (--perf), on an idle machine, with every room's identity and the whole grid of picks (--full).
-local_spaces_smoke map
-local_spaces_smoke@full nightly idle -- --full --perf
+# The real map's explorer half, nightly since 2026-12-06 (FEAT.37 budgets, idle): its layout rules are tests/layout_rules.gd,
+# held after every bake by map_smoke; its named places were map state and are gone; the geo tool's lines on the made-up map
+# are local_spaces_synthetic_smoke's.
+local_spaces_smoke nightly idle
 local_spaces_synthetic_smoke fast
 # A miniature on the land: its lifted rooms lay their own floors, it stands on the land under its rooms (MAPEDIT.120-124).
 miniature_lifts_smoke fast
@@ -283,7 +281,9 @@ found_tool_smoke fast
 shader_warmup_smoke map
 tangents_smoke map
 found_stale_smoke fast
-found_equivalence_smoke map
+# found_equivalence_smoke: the found writer's own check, run last by tools/found_refresh.sh and picked on rule code (pick_tests
+# RULE_TESTS); nightly for the rest since 2026-12-06.
+found_equivalence_smoke nightly
 found_live_area_smoke map
 found_fresh_smoke map
 block_batch_smoke fast
@@ -528,7 +528,7 @@ ground_diff_smoke map
 ground_edges_smoke map
 ground_field_smoke map
 ground_height_smoke map
-ground_model_smoke map
+ground_model_smoke nightly
 hooks_smoke map
 horizon_smoke map
 hud_smoke map

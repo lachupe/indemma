@@ -6,6 +6,7 @@ what is not the walls (a bridge's material, a floor's), MMapper's terrain as a h
 cave's rock floor and an outdoor field's grass not written), guesses dropped unless the region agrees, the building
 fill, and culture and state only where something is built; the shipped layer is checked against the vocabulary.
 """
+# reads: world
 import collections
 import json
 import os

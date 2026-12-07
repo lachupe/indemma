@@ -4,6 +4,7 @@ catches what it names.
 
     python3 -m unittest tests.test_release_packs        (or tests/run_all.sh python_unittests)
 """
+# reads: world
 # guards: tools/release/packs.json
 import os
 import sys

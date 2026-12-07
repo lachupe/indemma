@@ -3,6 +3,7 @@ drew contradicts what the room's words say (a gate drawn as a slab, thorns as a 
 is built fresh from the shipped files (tools/room_record.py build into a scratch folder, census()) and held against
 tests/room_record_ratchet.json: a count above its ceiling fails; a key the ratchet lacks allows none. When counts fall,
 `python3 tests/test_room_record_ratchet.py --lower-ratchet` writes them down. Reads data/world/ (a test of the baked world)."""
+# reads: world
 import json
 import os
 import sys

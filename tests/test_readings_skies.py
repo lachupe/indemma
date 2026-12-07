@@ -7,6 +7,7 @@ is checked for what it holds since the user's decision of 2026-10-04: skies and 
 keeps back, a note on every room. Also the Y.4 guard that keeps a tree
 out of any room under a roof or rock (bake/sky.py; tools/props_bake.py).
 """
+# reads: world
 import gzip
 import json
 import os

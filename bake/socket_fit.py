@@ -349,7 +349,7 @@ STEP_OF = {"east": (1, 0), "west": (-1, 0), "north": (0, 1), "south": (0, -1)}
 
 
 def threshold_faults(row, floors):
-    """R14, the one walk check of a door's sill, for the stage (socket_bed.lay()) and the release verify (bake/verify.py): the row's `threshold`
+    """R14, the one walk check of a door's sill, for the stage (socket_bed.lay()) and the release verify (bake/tools/verify.py): the row's `threshold`
     (its bed's level + sill x scale) meets the floor of its `sill_way` (`floors` {room: floor}) within THRESHOLD_TOL. No sill, no check."""
     if not row.get("sill"):
         return []

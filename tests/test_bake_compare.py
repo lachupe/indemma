@@ -1,4 +1,4 @@
-"""bake/compare.py on tiny made-up bake dirs: equal bakes whatever their timings, days and paths; a changed byte
+"""bake/tools/compare.py on tiny made-up bake dirs: equal bakes whatever their timings, days and paths; a changed byte
 of a .bin or a changed value of a .json(.gz) is named.
 
     python3 -m unittest tests.test_bake_compare        (or tests/run_all.sh python_unittests)
@@ -14,8 +14,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "bake"))
-import compare  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from bake.tools import compare  # noqa: E402
 
 
 def make_bake(root, made="2026-10-21", seconds=1.5, height=b"\x00\x01\x02", floor=3.25, path_cells=None):

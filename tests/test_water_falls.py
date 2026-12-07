@@ -1,5 +1,5 @@
 """The waterfalls the bake keeps (FEAT.137 P3, steps F1 and F2), on made-up rooms:
-  - landmarks.fall_facts(): every `fall` fact of the registry, whatever its status, with its landmark as the basis;
+  - water_falls.fall_facts(): every `fall` fact of the registry, whatever its status, with its landmark as the basis;
   - water_falls.water_falls_of(): the hand's waterfall readings at the default drop and the registry's facts at theirs, a fact winning on its pair;
   - story_begin(water_falls=...): the top over the foot by the drop, an edge of the solve; refused where an exit says the foot is above
     (fall_vs_exit); skipped off the land; a pair named twice keeps its larger drop; none given, none made;
@@ -21,7 +21,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from bake import landmarks, story, water_bake, water_falls, water_model  # noqa: E402
+from bake import story, water_bake, water_falls, water_model  # noqa: E402
 from bake.water_joins import fall_links, real_fall, lip_banks as fall_lip_banks  # noqa: E402
 
 
@@ -57,7 +57,7 @@ class Facts(unittest.TestCase):
             path = os.path.join(folder, "landmarks_hand.json")
             with open(path, "w") as handle:
                 json.dump(registry, handle)
-            self.assertEqual(landmarks.fall_facts(path), [{"top": "2", "foot": "3", "drop": 8.0, "basis": "LM.a"},
+            self.assertEqual(water_falls.fall_facts(path), [{"top": "2", "foot": "3", "drop": 8.0, "basis": "LM.a"},
                                                           {"top": "5", "foot": "6", "drop": 3.0, "basis": "LM.b"}])
 
     def test_a_fact_wins_over_the_reading_on_its_pair(self):

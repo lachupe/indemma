@@ -31,7 +31,7 @@ class RegionContext:
     """What the steps of one region hand each other (planes_faces.run_region()). The fields are set by the step named above them."""
     # run_region()'s arguments (C: the surface's context the stage built for the tile's window)
     key: str                         # the region (ctx.pc.regions)
-    inputs: dict                     # the surface's inputs (world_bake.py --surface-dump)
+    inputs: object
     descs: dict
     today: tuple                     # (the land, water.json, the water levels, the water runs) as the bake left them (pf.load_today(keep))
     # window_step: the constraints of the bake for the window, the window's points and its rooms
@@ -167,7 +167,10 @@ class RegionContext:
     result: dict
 
     def __init__(self, pc, C, key, inputs, descs, today):
-        self.pc, self.C, self.key, self.inputs, self.descs, self.today = pc, C, key, inputs, descs, today   # pc: the PlanesContext
+        from bake.planes_keep import TileInputs
+        if not isinstance(inputs, TileInputs):
+            raise TypeError("a tile reads its inputs through planes_keep.TileInputs, not %s" % type(inputs).__name__)
+        self.pc, self.C, self.key, self.inputs, self.descs, self.today = pc, C, key, inputs, descs, today
 
     def pv(self, i, x, y):
         """Room i's plane at the cell place (x, y)."""

@@ -21,7 +21,7 @@ leave behind. The bake that turns some of it into land is in [bake-pipeline.md](
 | `tools/readings_*.py` | Generators of the `data/overlays/readings_*.json` layers; `readings_dryrun_*.py` and `readings_stats.py` write reports only |
 | `tools/terrain_facts.py`, `tools/terrain_facts.gd` | The bake's knowledge layer: facts on rooms' heights; MapElevation's word records dumped headless |
 | `tools/pandora_match.py`, `tools/pandora_place.py` | Pandora rooms matched to MMapper's; an area's first positions seeded from Pandora |
-| `tools/pandora_spaces.py`, `tools/pandora_survey.py` | The client's layout ported to Python (place readings use it), a survey of the Pandora map |
+| `tools/pandora_spaces.py`, `bake/tools/pandora_survey.py` | The client's layout ported to Python (place readings use it), a survey of the Pandora map |
 | `tools/relief_read.py`, `tools/relief_show.py`, `tools/relief_reading_sides.py` | The relief reading, its pictures, and the readings' side cues for it |
 | `tools/room_scout.py`, `src/runtime/session/zone_scout.gd` | Zone scouting: what a player's walk records for the reading |
 | `tools/found.gd`, `bake/steps/found_tool.gd`, `tools/found_refresh.sh` | The found tool and its refresh |
@@ -197,8 +197,11 @@ a load reads it instead of finding again (`SpaceRules.for_load()`, `FoundLayer`)
 - **One writer.** Only the session that owns found.json refreshes it, with
   `tools/found_refresh.sh --map=MAP [--dry-run] [--base=REV]`. The script finds the layers found.json was made from,
   lists the commits since, and runs `found refresh`: run, explain every entry by a layer change, accept only when all
-  are explained, `bake-input`, `status`. Exit 0 fresh, 1 refused (review by hand), 2 usage, 75 no slot. It refuses
-  during a merge: never hand-merge found.json, take either side and refresh.
+  are explained, `bake-input`, `status`. Then the writer checks its own write: `tests/found_equivalence_smoke.gd` lays the
+  map out from the stored answers and from the rules and holds them equal (not after `--dry-run`; it left the landing gate
+  on 2026-12-06 and is otherwise nightly, and required by the picker when rule code changes). Exit 0 fresh, 1 refused or
+  stored != computed (review by hand), 2 usage, 75 no slot. It refuses during a merge: never hand-merge found.json, take
+  either side and refresh.
 - **Order with the bake.** found refresh → world bake → `land`. found.json holds nothing that depends on the baked land
   (no `placed`, no `layers.land`), so a bake never makes it stale. The land-dependent answers, each space's fit beside its
   anchor, are `found_land.json` in the bake folder

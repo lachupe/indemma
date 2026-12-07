@@ -4,6 +4,7 @@ edges, and on the shipped edges and heights.json: every such side stands under a
 
     python3 -m unittest tests.test_bridge_deck_sides
 """
+# reads: world
 import gzip
 import json
 import os

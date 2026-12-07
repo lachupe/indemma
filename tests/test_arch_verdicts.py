@@ -6,6 +6,7 @@ and no land stands in the river under it.
 
     python3 -m unittest tests.test_arch_verdicts
 """
+# reads: world
 import json
 import os
 import re
