@@ -371,26 +371,34 @@ static func count() -> Dictionary:
 static func append(tool: SurfaceTool, mesh: Mesh, surface: int, place: Transform3D) -> void:
 	var at: int = Time.get_ticks_usec()
 	var held: Array[Array] = [_cpu_arrays(mesh, surface)]
-	tool.append_from(CpuMesh.holding(held, PackedInt32Array([mesh.surface_get_primitive_type(surface)])), 0, place)
+	tool.append_from(CpuMesh.holding(held, PackedInt32Array([_primitive(mesh, surface)])), 0, place)
 	_timed(13, Time.get_ticks_usec() - at)
 
 static func triangles(mesh: Mesh) -> TriangleMesh:
 	var at: int = Time.get_ticks_usec()
 	var sizes: PackedInt32Array = _sizes(mesh)
-	var kept: Variant = mesh.get_meta(TRIANGLES) if mesh.has_meta(TRIANGLES) else null
-	if kept is Array and (kept as Array)[1] == sizes and not mesh is PrimitiveMesh:
-		_timed(15, Time.get_ticks_usec() - at)
-		return (kept as Array)[0]
+	if not mesh is PrimitiveMesh and mesh.has_meta(TRIANGLES):
+		var kept: Array = mesh.get_meta(TRIANGLES)
+		var kept_sizes: PackedInt32Array = kept[1]
+		if kept_sizes == sizes:
+			var known: TriangleMesh = kept[0]
+			_timed(15, Time.get_ticks_usec() - at)
+			return known
 	var held: Array[Array] = []
 	var primitives: PackedInt32Array = []
 	for surface: int in range(mesh.get_surface_count()):
 		held.append(_cpu_arrays(mesh, surface))
-		primitives.append(mesh.surface_get_primitive_type(surface))
+		primitives.append(_primitive(mesh, surface))
 	var found: TriangleMesh = CpuMesh.holding(held, primitives).generate_triangle_mesh()
 	if not mesh is PrimitiveMesh:
 		mesh.set_meta(TRIANGLES, [found, sizes])
 	_timed(15, Time.get_ticks_usec() - at)
 	return found
+
+static func _primitive(mesh: Mesh, surface: int) -> int:
+	if mesh is ArrayMesh:
+		return (mesh as ArrayMesh).surface_get_primitive_type(surface)
+	return Mesh.PRIMITIVE_TRIANGLES
 
 static func _sizes(mesh: Mesh) -> PackedInt32Array:
 	var sizes: PackedInt32Array = []
@@ -402,11 +410,12 @@ static func _sizes(mesh: Mesh) -> PackedInt32Array:
 static func _cpu_arrays(mesh: Mesh, surface: int) -> Array:
 	if mesh is PrimitiveMesh and surface == 0:
 		return (mesh as PrimitiveMesh).get_mesh_arrays()
-	var held: Variant = mesh.get_meta(KEPT) if mesh.has_meta(KEPT) else null
-	if held is Array and surface < (held as Array).size() and (held as Array)[surface] is Array:
-		var mine: Array = (held as Array)[surface]
-		if _fits(mine, mesh, surface):
-			return mine
+	if mesh.has_meta(KEPT):
+		var held: Array = mesh.get_meta(KEPT)
+		if surface < held.size() and held[surface] is Array:
+			var mine: Array = held[surface]
+			if _fits(mine, mesh, surface):
+				return mine
 	return arrays(mesh, surface)
 
 static func _timed(kind: int, usec: int) -> void:

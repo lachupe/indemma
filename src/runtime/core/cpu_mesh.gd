@@ -20,12 +20,18 @@ func _surface_get_primitive_type(index: int) -> int:
 	return _primitives[index]
 
 func _surface_get_array_len(index: int) -> int:
-	var points: Variant = _surfaces[index][Mesh.ARRAY_VERTEX]
-	return (points as PackedVector3Array).size() if points is PackedVector3Array else 0
+	var arrays: Array = _surfaces[index]
+	if not arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+		return 0
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	return points.size()
 
 func _surface_get_array_index_len(index: int) -> int:
-	var order: Variant = _surfaces[index][Mesh.ARRAY_INDEX]
-	return (order as PackedInt32Array).size() if order is PackedInt32Array else 0
+	var arrays: Array = _surfaces[index]
+	if not arrays[Mesh.ARRAY_INDEX] is PackedInt32Array:
+		return 0
+	var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	return order.size()
 
 func _surface_get_format(index: int) -> int:
 	var flags: Dictionary[int, int] = {Mesh.ARRAY_VERTEX: Mesh.ARRAY_FORMAT_VERTEX, Mesh.ARRAY_NORMAL: Mesh.ARRAY_FORMAT_NORMAL,
@@ -71,10 +77,10 @@ func _get_aabb() -> AABB:
 	var box := AABB()
 	var first: bool = true
 	for arrays: Array in _surfaces:
-		var points: Variant = arrays[Mesh.ARRAY_VERTEX]
-		if not points is PackedVector3Array:
+		if not arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array:
 			continue
-		for point: Vector3 in points as PackedVector3Array:
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for point: Vector3 in points:
 			box = AABB(point, Vector3.ZERO) if first else box.expand(point)
 			first = false
 	return box
