@@ -4,10 +4,9 @@ each layer read, its room keys bound to this map's ids, laid over the ones befor
 from __future__ import annotations
 
 import copy
-import gzip
-import json
 import os
 
+from bake import paths
 from bake.common import PROJECT
 
 FOUND = "data/overlays/found.json"
@@ -27,14 +26,6 @@ SCHEMA = 4
 
 def empty():
     return {group: {} for group in GROUPS}
-
-
-def read_json(path):
-    if path.endswith(".gz"):
-        with gzip.open(path, "rt", encoding="utf-8") as handle:
-            return json.load(handle)
-    with open(path, encoding="utf-8") as handle:
-        return json.load(handle)
 
 
 def _whole_or_float(value):
@@ -92,7 +83,7 @@ def room_from_v3(entry):
 
 
 def read_layer(path):
-    candidate = read_json(path)
+    candidate = paths.read_json(path)
     schema = int(candidate.get("schema", candidate.get("schema_version", 0)) or 0)
     if "found" in candidate:
         return candidate

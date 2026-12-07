@@ -21,7 +21,7 @@ from __future__ import annotations
 import collections
 import os
 
-from bake import folk
+from bake import folk, paths
 from bake.common import PROJECT
 
 BY = "ingest"
@@ -48,7 +48,7 @@ def _read(rel, project):
     if rel.endswith(".gz"):
         from bake.room_facts import overlay
         path = os.path.join(project, rel)
-        return overlay.read_json(path) if os.path.exists(path) else {}
+        return paths.read_json(path) if os.path.exists(path) else {}
     return folk._read(rel, project)
 
 
