@@ -52,8 +52,10 @@ Godot of its own): no LEAK. tools/quick_gate.sh.
   hold (not in ResourceLoader's cache) and can be freed mid-walk. Those whose base is a project script:
   sky_rule.gd OnLayout extends SkyRule (in SkyRule's own file), space_rules_map.gd GridSky extends SkyRule,
   group_frames.gd MemberFrame/RosterLine, unit_frame.gd Portrait, loot_dialog.gd LootRowControl, skills_window.gd SkillRow.
-  The map scripts command_engine_smoke loads reach sky_rule/space_rules_map. Next: hold inner classes too
-  (ScriptKeeper walks each held script's get_script_constant_map() for Script values), then rerun the four.
+  TRIED (not kept): ScriptKeeper also holding every Script in each held script's get_script_constant_map(), recursively
+  (inner classes and preloaded consts): command_engine_smoke still 88 objects, 22 resources. Inner classes ruled out.
+  Next: bisect what command_engine_smoke loads (its CommandEngine/InputProfile/GMCP/map-facts parts) to the one load that
+  brings the leak, and print Godot's script list order at exit (a debug engine build, or --verbose script lines).
 - Alternative, if the walk order cannot be held: prove judges a fast test the way the gate does (shared runner). Not
   recommended: the leak rule exists for runs alone.
 
