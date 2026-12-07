@@ -26,7 +26,7 @@ def door(to, name="", door_flags=(), flags=("EXIT", "DOOR")):
 def world(rooms, beside=(), said=None, hand=None, terrain="FIELD"):
     made, pieces = {}, {}
     for at, (rid, ways) in enumerate(sorted(rooms.items(), key=lambda kv: int(kv[0]))):
-        fields = {"terrain": [terrain]}
+        fields = {"terrain": [terrain.get(rid, "FIELD") if isinstance(terrain, dict) else terrain]}
         if said and rid in said:
             fields["description"] = [said[rid]]
         made[rid] = {"room_id": rid, "server_id": "", "name": "", "fields": fields, "exits": ways, "coord": (at * 5, 0, 0), "key": "mm:" + rid}

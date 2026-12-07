@@ -1,10 +1,6 @@
 from __future__ import annotations
 
-import functools
-import json
-import os
-
-from bake import model_pool, vocab
+from bake import hand_layers, model_pool, vocab
 from bake.common import PROJECT
 from bake.edges import door_look, doors
 from bake.room_facts import sky, words
@@ -61,7 +57,6 @@ MOUTH_READING_VALUES = {"rock_face": "rock_face", "outcrop": "outcrop", "arch": 
 MOUTH_HAND_VALUES = ("outcrop", "rock_face", "hump", "fissure", "hole", "bank")
 MOUTH_SEATED = ("outcrop", "rock_face", "hump", "fissure", "bank")
 MOUTH_ROCK_SIDES = ("rock", "cliff")
-HAND_SITES = "data/overlays/instances_hand.json"
 SHORT_SIDES = {"north": "n", "east": "e", "south": "s", "west": "w", "up": "u", "down": "d"}
 
 
@@ -336,14 +331,8 @@ def mouth_words(catalogue, outside, inside):
     return " ".join(mouth)
 
 
-@functools.lru_cache(maxsize=None)
-def hand_sites(project=PROJECT):
-    try:
-        with open(os.path.join(project, HAND_SITES), encoding="utf-8") as handle:
-            parsed = json.load(handle)
-    except (OSError, ValueError):
-        return {}
-    return parsed.get("spaces", {}) if isinstance(parsed, dict) else {}
+def hand_sites():
+    return hand_layers.read("instances").get("spaces") or {}
 
 
 def hand_mouth(space, rid, direction):
