@@ -62,3 +62,8 @@ The study probe and the tour before and after on both machines; quick gate. No b
 Updated: 2026-12-05
 Implemented: DrawReach (one owner, by size and preset, following the zoom) on perf/41-visibility
 Next action: land; pictures at sizes 21, 35, 52 (nothing vanishes when zooming out; Balanced's near tree shadows stay)
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture: the words ask that ranges follow the zoom (nothing vanishes when zooming out) and that the forest band has ranges again in first person; no room was named and no picture was taken
+Missing view: Fangorn (and Bree for props), daylight, one fixed spot: third-person at zoom sizes 21, 35 and 52 on the Balanced preset (nothing near vanishes, near tree shadows stay), plus Fangorn's first-person eye view showing the forest band drawn near and cut far
