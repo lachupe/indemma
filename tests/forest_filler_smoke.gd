@@ -61,7 +61,7 @@ func drawn_layers(filler: Node) -> PackedStringArray:
 		for child: Node in filler.chunks[chunk].get_children():
 			var layer := child as MultiMeshInstance3D
 			if layer != null:
-				found.append("%s %s %d %d %s" % [chunk, layer.name, layer.multimesh.instance_count, int(layer.get_meta(DialRanks.BASE, -1)), var_to_str(BatchPoses.of(layer))])
+				found.append("%s %s %d %d %s" % [chunk, str(layer.get_meta("key", "")), layer.multimesh.instance_count, int(layer.get_meta(DialRanks.BASE, -1)), var_to_str(BatchPoses.of(layer))])
 	found.sort()
 	return found
 
@@ -80,8 +80,17 @@ func worker_as_at_once(window: MapWindow, filler: Node) -> void:
 		filler.take_posed()
 		rounds += 1
 	filler.threaded = false
-	check(rounds > 0 and drawn_layers(filler) == at_once and filler.totals() == totals,
-		"Chunks posed on a worker are the chunks built at once: %d rounds, %d layers, %s vs %s" % [rounds, at_once.size(), filler.totals(), totals])
+	var on_worker: PackedStringArray = drawn_layers(filler)
+	var differ: PackedStringArray = []
+	for line: String in on_worker:
+		if not at_once.has(line) and differ.size() < 3:
+			differ.append("worker: " + line.left(300))
+	for line: String in at_once:
+		if not on_worker.has(line) and differ.size() < 6:
+			differ.append("at once: " + line.left(300))
+	check(rounds > 0 and on_worker == at_once and filler.totals() == totals,
+		"Chunks posed on a worker are the chunks built at once: %d rounds, %d layers (%d on the worker), %s vs %s; first differences %s" % [
+			rounds, at_once.size(), on_worker.size(), filler.totals(), totals, differ])
 
 func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String) -> void:
 	map.index_room({"room_id": id, "server_id": "", "name": "Room " + id, "attributes": {},

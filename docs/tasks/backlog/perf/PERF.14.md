@@ -56,3 +56,13 @@ The user, 2026-12-04 ~19:50: "About the C++ engine, lets no push this right now.
 ### Fable's decision after the laptop run (2026-12-06; <storage>/advice-2026-12-06/perf-models-decisions.md, <storage>/perf/models-1206/laptop/SUMMARY.md)
 
 The laptop's road_crack_mirkwood leg is load-bound and belongs here, not to the model set: 89 of 91 steps late, worst about 15 s; slow frames owned by room.dressing 32.5 s, draw 7.0 s, room.props 4.4 s, room.build 2.3 s (kit_ms 207, swap 0). First: split room.dressing (Prof zones, tools/tracy_capture.sh) into plan, MultiMesh fills and node creation. Goal on the laptop preset, same tour: late steps at most 5 of 91, room.dressing no longer the first owner, held_over100 under PERF.50's ratchet. Judged by late steps and owner seconds, never the leg's median or fps.
+
+### 2026-12-07: 14a handed over (arch worker)
+
+Branch perf/14a-filler, on top of perf/3-standins-s1 (PERF.3). The distant land filler's chunks are posed on a worker
+(FillerPose.pose_chunk via the window's JobQueue) and taken on the main thread under FrameBudget map_filler.take; a chunk
+built from stand-ins (PERF.3) is posed again from its kept pieces and swapped in place when its files come. Proof:
+forest_filler_smoke worker_as_at_once (chunks posed on the worker equal those built at once, layer by layer; layers named by
+key, not by the engine's node name). Next: room.dressing split into plan, MultiMesh fills and node creation (Fable's first
+step for the load-bound Mirkwood leg).
+
