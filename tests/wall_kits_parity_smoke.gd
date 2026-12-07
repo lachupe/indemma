@@ -14,6 +14,8 @@ func leaf(found: WallKits.Leaf) -> Variant:
 
 func answer(ask: String, of: Array) -> Variant:
 	match ask:
+		"look_gates":
+			return DoorwayOpenings.look_gates()
 		"packs":
 			return WallKits.packs()
 		"way_files":

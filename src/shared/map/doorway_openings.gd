@@ -3,13 +3,20 @@ extends RefCounted
 
 const TABLE: String = "res://data/doorway_openings.json"
 
-const LOOK_CLEAR_HALF: float = 1.35
+static func look_gates() -> Dictionary:
+	return WallKits.table()["look_gates"]
 
-const LOOK_CLEAR_TOP: float = 3.41
+static func look_clear_half() -> float:
+	return float(look_gates()["clear_half"])
 
-const LOOK_DEPTH: float = 1.12
+static func look_clear_top() -> float:
+	return float(look_gates()["clear_top"])
 
-const LOOK_MODELS: Dictionary = {"timber": "wallkits/timber/gate", "rough": "wallkits/rough/gate"}
+static func look_depth() -> float:
+	return float(look_gates()["depth"])
+
+static func look_models() -> Dictionary:
+	return look_gates()["models"]
 
 const ARCH: String = "arch"
 
@@ -23,7 +30,7 @@ static func of(file: String) -> Dictionary:
 		return {}
 	var drawn: String = drawn_file(file)
 	if drawn.is_empty():
-		return {"width": snappedf(2.0 * LOOK_CLEAR_HALF, 0.01), "height": LOOK_CLEAR_TOP, "shape": SQUARE, "depth": LOOK_DEPTH}
+		return {"width": snappedf(2.0 * look_clear_half(), 0.01), "height": look_clear_top(), "shape": SQUARE, "depth": look_depth()}
 	var got: Variant = table().get(drawn)
 	if not got is Dictionary:
 		return {}
@@ -33,7 +40,7 @@ static func drawn_file(file: String) -> String:
 	file = file.simplify_path()
 	if not file.begins_with("look/"):
 		return file
-	return str(LOOK_MODELS.get(file.get_slice("/", 1), ""))
+	return str(look_models().get(file.get_slice("/", 1), ""))
 
 static func clear(file: String) -> Vector3:
 	var got: Dictionary = of(file)
@@ -43,7 +50,8 @@ static func clear(file: String) -> Vector3:
 	return Vector3(float(got["width"]) * 0.5, float(got["height"]), float(got["depth"]) * 0.5)
 
 static func look_gate(look: String) -> String:
-	return "res://assets/%s.glb" % LOOK_MODELS[look] if LOOK_MODELS.has(look) else ""
+	var model: String = str(look_models().get(look, ""))
+	return "" if model.is_empty() else "res://assets/%s.glb" % model
 
 static func table() -> Dictionary:
 	var doc: Variant = JsonFile.fixed(TABLE)

@@ -159,9 +159,7 @@ func door_fit(layout: MapLayout, made: Dictionary) -> void:
 	cloak["door"].erase("kit")
 	cloak["doorway"] = {"piece": "gate", "kit": "", "file": "look/rough/gate", "of": "gate", "opening": DoorwayOpenings.of("look/rough/gate")}
 	var leaf: Dictionary = WaySides.row(layout, cloak)["leaf"]
-	# The rough look's doorway is a model (DoorwayOpenings.LOOK_MODELS, the one list WallPieces draws from: FIX.922 review F1): the leaf is the hole
-	# tools/doorway_openings.py measured on it (2.1 x 3.15 on 2026-12-05), never the built gate's 2.7 x 3.41.
-	var hole: Dictionary = DoorwayOpenings.table().get(str(DoorwayOpenings.LOOK_MODELS.get("rough", "")), {})
+	var hole: Dictionary = DoorwayOpenings.table().get(str(DoorwayOpenings.look_models().get("rough", "")), {})
 	check(not hole.is_empty() and leaf["kind"] == "plank" and is_equal_approx(float(leaf["size"][0]), float(hole["width"]))
 		and is_equal_approx(float(leaf["size"][1]), float(hole["height"])),
 		"The Cloak Room's door: a board filling the rough gate model's measured hole %s, not the built gate's nor the narrow arched leaf: %s" % [hole, leaf])

@@ -6,6 +6,7 @@
   "whole_files": "../whole/",
   "leaves": {"shared_gate": {"file": "shared/gate-leaf", "size": [1.5, 3.0, 0.25], "pair": true}},
   "look_leaves": {"planked": {"has": ["gate"], "plain": true, "leaf": "shared_gate"}, "barred": {"has": ["grate"], "file": "hall/leaf-bars", "size": [1.0, 2.0, 0.125]}},
+  "look_gates": {"clear_half": 1.25, "clear_top": 3.0, "depth": 0.5, "models": {"planked": "hall/gate-planked"}},
   "packs": {"natural": "rockpack", "worked": "hallpack"},
   "way_files": {"gate": "arch", "gate_open": "arch-open", "gate_rock": "arch-rock"},
   "kits": {
@@ -28,6 +29,7 @@
   }
  },
  "rows": [
+  {"ask": "look_gates", "of": [], "is": {"clear_half": 1.25, "clear_top": 3.0, "depth": 0.5, "models": {"planked": "hall/gate-planked"}}},
   {"ask": "packs", "of": [], "is": {"natural": "rockpack", "worked": "hallpack"}},
   {"ask": "way_files", "of": [], "is": {"gate": "arch", "gate_open": "arch-open", "gate_rock": "arch-rock"}},
   {"ask": "has", "of": ["hall"], "is": true},

@@ -850,7 +850,7 @@ class WayIn(unittest.TestCase):
 
 
 class DrawnLookGate(unittest.TestCase):
-    """FIX.922 (the wide12bake side_draw_smoke red, 2026-12-05): a look whose gate is a model (KitFace.doorway()'s `drawn`, WayOpening.LOOK_MODELS)
+    """FIX.922 (the wide12bake side_draw_smoke red, 2026-12-05): a look whose gate is a model (KitFace.doorway()'s `drawn`, DoorwayOpenings.look_models())
     names its piece by that model, so the header's kits table measures what SideKitDraw draws; a built look's gate keeps the look's name."""
 
     def test_a_modelled_look_gate_is_its_model(self):

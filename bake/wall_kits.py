@@ -23,6 +23,10 @@ def row(kit):
     return kits().get(kit, {})
 
 
+def look_gates():
+    return table()["look_gates"]
+
+
 def packs():
     return table()["packs"]
 
