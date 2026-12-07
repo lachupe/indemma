@@ -151,15 +151,18 @@ static func stand(layout: MapLayout, record: Dictionary, ground: Callable) -> vo
 		return
 	var front_room: String = str(layout.front_way(record["id"]).get("room", ""))
 	var land: float = 0.0
+	var meets: Array = []
 	if record["parent"] == MapLayout.WORLD:
 		var baked: float = LayoutLand.space_level(layout.ground, record["id"])
-		land = baked if not is_nan(baked) else SpaceGround.unbaked(layout, record, front_room)
+		land = baked if not is_nan(baked) else 0.0
+		meets = LayoutLand.space_meets(layout.ground, record["id"])
 	elif not layout.miniature_space(record["parent"]):
 		land = layout.ground.room_floor(front_room)
 	var relief: float = 0.0
 	if bool(level["on_ground"]) and ground.is_valid() and not layout.miniature_space(record["parent"]):
 		relief = float(ground.call(front_room, -((record["front_fit"] as Dictionary)["toward"] as Vector2)))
 	record["land"] = land
+	record["meets"] = meets
 	record["relief"] = relief
 	var lift := Transform3D(Basis.IDENTITY, Vector3.UP * (land + relief))
 	record["transform"] = lift * (level["transform"] as Transform3D)

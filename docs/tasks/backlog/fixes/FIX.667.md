@@ -7,9 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "bbbdc294121d 2026-12-04"
-stage: "shots"
+stage: "user"
 branch: "fix/cave-hand-ways-wide"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "verified by shots 2026-12-07: yes: the lamps of 113517 Excavated Tunnel stand at the rock: one at the left rock face north of the character, one under the right rock ledge, one at the left r"
 ---
 
 # FIX.667 — Wall lamps of shell room 113517 Excavated Tunnel hang off the rock (props_smoke)
@@ -49,3 +49,11 @@ Implemented: Cause: MapProps.arrange_along() (the words' "lamps" set along the w
 Validation: props_smoke (KNOWN line removed; check_sets_on_map() reads the rock in a shell room) in the branch's quick_gate.
 Next action: land with the package; no bake needed.
 Blockers / unverified: none
+
+## Verification 2026-12-07: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.667/2026-12-07-113517-play-north.png
+- <keep>/finds/after-pictures/FIX.667/2026-12-07-113517-play-south.png
+- <keep>/finds/after-pictures/FIX.667/2026-12-07-113517-overview.png
+- <keep>/finds/after-pictures/FIX.667/2026-12-07-113517-close.png

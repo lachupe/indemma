@@ -8,7 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "5c5d8727619d 2026-12-04"
 stage: "shots"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "retake: dusk or night pictures (FIX.978); shoot again in daylight, the earlier fail rested on form alone"
 ---
 
 # FIX.615 — 5245 south: a level step with a cut face in place of the walkable scree slope
@@ -40,3 +40,21 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Verification 2026-12-07: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: at 5245 south the hand line of boulders still closes the side and the ground in front of and behind it reads as one continuous surface, with no level step and no cut face (5245-side-south, 5245-play-south); pictures are at night but the side is lit enough to see the boulders and ground
+
+Look at: 5245 south side, daylight, from the side at eye height across the 5245-5257 boundary
+
+Pictures:
+- <storage>/ticket-shots/shots1207-v1/FIX.615/5245-play-south.png
+- <storage>/ticket-shots/shots1207-v1/FIX.615/5245-side-south.png
+- <storage>/ticket-shots/shots1207-v1/FIX.615/5245-overview.png
+- <storage>/ticket-shots/shots1207-v1/FIX.615/5245-close.png
+
+## Retake 2026-12-07
+
+Missing view: the same views in daylight (hour 12.5). The 2026-12-07 pictures were taken at night or dusk (FIX.978), so the verifier judged form only; a fail on form alone is held as a retake until the daylight pictures exist.

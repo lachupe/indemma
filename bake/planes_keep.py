@@ -73,6 +73,7 @@ TILE_READS = {
     "in.deathtraps": ROOM,
     "in.realised": ROOM,
     "in.realised_over_cellars": ROOM,
+    "in.lifted": ROOM,
     "in.map": ROOM,
     "in.deck_fronts": ROOM,
     "in.open_sides": ROOM,

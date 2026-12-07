@@ -385,12 +385,16 @@ static func baked_level(ground: GroundHeight, id: String) -> float:
 	return float((entry as Dictionary)["level"]) if entry is Dictionary and (entry as Dictionary).has("level") else NAN
 
 static func space_level(ground: GroundHeight, space: StringName) -> float:
-	var map: MapLayout = ground.layout()
-	for member: Variant in map.space(space).get("members", []) if map != null else []:
-		var level: float = baked_level(ground, str(member))
-		if not is_nan(level):
-			return level
-	return NAN
+	if ground.surface == null or ground.source != GroundHeight.Source.FINE:
+		return NAN
+	var entry: Variant = ground.surface.space_heights.get(str(space))
+	return float((entry as Dictionary)["level"]) if entry is Dictionary and (entry as Dictionary).has("level") else NAN
+
+static func space_meets(ground: GroundHeight, space: StringName) -> Array:
+	if ground.surface == null or ground.source != GroundHeight.Source.FINE:
+		return []
+	var entry: Variant = ground.surface.space_heights.get(str(space))
+	return (entry as Dictionary).get("meets", []) if entry is Dictionary and (entry as Dictionary).get("meets") is Array else []
 
 static func baked_floor(ground: GroundHeight, id: String) -> float:
 	var map: MapLayout = ground.layout()

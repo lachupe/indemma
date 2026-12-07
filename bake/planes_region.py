@@ -503,8 +503,9 @@ def core_holding_stairs(box, ci, cj, stairs, margin, level, within=None, faces=f
 def cores_at_stairs(core_box, stairs_of, place):
     """Every core made where its room's front stairs stand, in the rooms' order: `place(room, box, stairs, others)` is core_holding_stairs()
     with the room's bounds, `others` the other rooms' core boxes as they stand then (one moved before counts where it moved). Changes
-    `core_box` in place; returns ({room: {from, to}}, the rooms whose core moved, the rooms whose stairs no core holds: a defect, to None)."""
-    at_stairs, moved, unheld = {}, set(), []
+    `core_box` in place; returns ({room: {from, to}}, the rooms whose core moved, the rooms whose core holds their stairs, moved or not,
+    the rooms whose stairs no core holds: a defect, to None)."""
+    at_stairs, moved, held, unheld = {}, set(), set(), []
     for i, before in sorted(core_box.items()):
         stairs = stairs_of.get(i)
         if not stairs:
@@ -514,12 +515,13 @@ def cores_at_stairs(core_box, stairs_of, place):
             at_stairs[i] = {"from": [int(v) for v in before], "to": None}
             unheld.append(i)
             continue
+        held.add(i)
         if tuple(made) == tuple(before):
             continue
         moved.add(i)
         core_box[i] = tuple(made)
         at_stairs[i] = {"from": [int(v) for v in before], "to": [int(v) for v in made]}
-    return at_stairs, moved, unheld
+    return at_stairs, moved, held, unheld
 
 
 def core_follows(p, box):
@@ -702,8 +704,8 @@ def stand_areas_step(ctx):
                                    frozenset(face_sides.get(i, set())), others)
 
     stairs_of = {i: ctx.pc.front_stairs.get(i) for i in core_box if klass.get(i) != "water"}
-    at_stairs, stair_cores, stairs_unheld = cores_at_stairs(core_box, stairs_of, place)
-    for i in sorted(stair_cores):
+    at_stairs, moved, stair_cores, stairs_unheld = cores_at_stairs(core_box, stairs_of, place)
+    for i in sorted(moved):
         if klass.get(i) != "built":
             held_box[i] = core_box[i]
         core_follows(plates[i], core_box[i])

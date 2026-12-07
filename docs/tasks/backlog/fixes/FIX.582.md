@@ -60,3 +60,8 @@ Fix (fix/filler-seat-582): the band's trees stand on the land whatever their see
 open on the seed's storey and on the land's (ForestBand.open_for()). tests/forest_filler_smoke.gd: a tree-top seed on storey 1 beside a
 ground room; every piece the window draws on the land; no band cell on the ground room; the rule checks read open_for().
 Pictures for shots: 3185 low and north-west (the view of the study), and the tree-top rooms 118068, 118101.
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture looks north-west over the hills: side-north is blocked by near trees, side-west shows the west horizon at dusk (all trees have trunks), and the top-down views cannot show whether crowns float
+Missing view: 3185, low camera (the a-3185-low distance-dial view) facing north-west across the hills north-west of the Old Forest, daylight

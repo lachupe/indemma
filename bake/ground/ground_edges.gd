@@ -460,7 +460,8 @@ static func room_join(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 				return GroundKinds.STRAIGHT
 			return GroundKinds.GROUND
 		GroundKinds.FOOT:
-			return GroundKinds.GROUND if room_meets_foot(catalogue, overlay, id, StringName(str(across[1]))) else GroundKinds.STRAIGHT
+			var space := StringName(str(across[1]))
+			return GroundKinds.GROUND if room_meets_foot(layout, id, space) and grounds_blend(catalogue, overlay, id, space) else GroundKinds.STRAIGHT
 		GroundKinds.OPEN:
 			var key: String = "spans|" + id
 			if not memo.has(key):
@@ -495,7 +496,7 @@ static func foot_join(catalogue: MapCatalogue, overlay: MapOverlay, space: Strin
 				memo["claimed"] = SpaceRead.footprints(layout, MapLayout.WORLD)
 			return GroundKinds.LAND if land_sides_of(layout, cell, memo["claimed"])[side] > 0.5 else GroundKinds.STRAIGHT
 		GroundKinds.ROOM:
-			return GroundKinds.GROUND if room_meets_foot(catalogue, overlay, str(across[1]), space) else GroundKinds.STRAIGHT
+			return GroundKinds.GROUND if room_meets_foot(layout, str(across[1]), space) and grounds_blend(catalogue, overlay, str(across[1]), space) else GroundKinds.STRAIGHT
 		GroundKinds.FOOT:
 			var other := StringName(str(across[1]))
 			if other == space:
@@ -519,17 +520,11 @@ static func foot_ground(catalogue: MapCatalogue, overlay: MapOverlay, space: Str
 		else Color(str(overlay.resolve(catalogue, outside).get("ground_color", fallback)))
 	return [kind, colour, 0.0]
 
-static func room_meets_foot(catalogue: MapCatalogue, overlay: MapOverlay, id: String, space: StringName) -> bool:
-	return room_foot_gap(catalogue, overlay, id, space) <= GroundKinds.JOIN_GAP
+static func room_meets_foot(layout: MapLayout, id: String, space: StringName) -> bool:
+	return id in (layout.space(space).get("meets", []) as Array)
 
-static func room_foot_gap(catalogue: MapCatalogue, overlay: MapOverlay, id: String, space: StringName) -> float:
-	var layout: MapLayout = catalogue.layout
-	if id.is_empty() or layout.frame_of(id) != MapLayout.WORLD or layout.realised(id) \
-			or absf(layout.ground.raise_of(id)) > ElevationRead.SAME or blend_kind(catalogue, overlay, id) < 0:
-		return INF
-	if foot_ground(catalogue, overlay, space).is_empty():
-		return INF
-	return absf(layout.ground.room_floor(id) - float(layout.space(space).get("land", 0.0)))
+static func grounds_blend(catalogue: MapCatalogue, overlay: MapOverlay, id: String, space: StringName) -> bool:
+	return blend_kind(catalogue, overlay, id) >= 0 and not foot_ground(catalogue, overlay, space).is_empty()
 
 static func feet_meet(catalogue: MapCatalogue, overlay: MapOverlay, a: StringName, b: StringName) -> bool:
 	if a == b:
@@ -544,7 +539,7 @@ static func foot_across(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 	var space: Variant = SpaceRead.footprints(layout, MapLayout.WORLD).get(cell)
 	if space == null or not lays_ground(layout, StringName(str(space)), cell):
 		return []
-	if not room_meets_foot(catalogue, overlay, id, StringName(str(space))):
+	if not room_meets_foot(layout, id, StringName(str(space))) or blend_kind(catalogue, overlay, id) < 0:
 		return []
 	return foot_ground(catalogue, overlay, StringName(str(space)))
 
@@ -566,7 +561,7 @@ static func foot_cell_grounds(catalogue: MapCatalogue, overlay: MapOverlay, spac
 						if feet_meet(catalogue, overlay, space, StringName(str(there[1]))):
 							ground = foot_ground(catalogue, overlay, StringName(str(there[1])))
 					GroundKinds.ROOM:
-						if room_meets_foot(catalogue, overlay, str(there[1]), space):
+						if room_meets_foot(catalogue.layout, str(there[1]), space) and blend_kind(catalogue, overlay, str(there[1])) >= 0:
 							ground = blend_ground(catalogue, overlay, str(there[1]))
 			if ground.is_empty():
 				cells.append(Color(0.0, 0.0, 0.0, 0.0))

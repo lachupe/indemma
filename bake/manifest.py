@@ -107,6 +107,15 @@ INPUTS = {
     "data/props/murals.json": "planes",                    # FEAT.212: the sides wall art is on, where the shell dresses a flat face
     "data/world/features.json.gz": "planes",               # land_features.py
     "data/floor_kinds.json": "planes",                     # bake/room_floors.py: the table of the floors the game has a texture for
+    "data/world_overlay.json": "planes",
+    "data/overlays/readings_water.json": "planes",
+    "data/overlays/rock_hand.json": "planes",
+    "data/vocab/cover_areas.json": "planes",
+    "data/vocab/desolation_words.json": "planes",
+    "data/props/hobbit_holes.json": "planes",
+    "data/model_doors.json": "planes",
+    "data/vocab/room_words.json": "fine_field",
+    "data/course_heights.json": "read",
     "data/overlays/readings_materials.json": "read",       # bake/folk.py's people step (a room's own reading of its people), before Godot; bake/room_floors.py
 }
 # the hand's layers, named once in bake/hand_layers.py (BAKE.8: its LAYERS; the only module that names their files)
@@ -885,6 +894,17 @@ def _found_sum(path):
     return "read:" + key(found_read(found))
 
 
+def _waterfall_sum(path):
+    """An overlay by the rooms' `waterfall` alone (bake/mouth_water.py waterfalls()): the one part the bake reads of it."""
+    from bake.mouth_water import waterfalls
+    try:
+        with open(path) as handle:
+            doc = json.load(handle)
+    except ValueError:
+        return _file_sha(path)
+    return "falls:" + key(waterfalls(doc))
+
+
 def _hand_sides_sum(project):
     """The hand sides the planes stage's side kinds read (tools/readings_sides.py build(): every overlay's rooms' `boundaries` but its
     own layer's), as one key: an overlay edit outside its rooms' boundaries is no change of the bake's input."""
@@ -900,7 +920,8 @@ def _hand_sides_sum(project):
 
 
 # input -> its sum where the bake reads only a part of the file (the default: the file's sha256); a pattern's sum takes the project
-PART_SUMS = {"data/overlays/found.json": _found_sum}
+PART_SUMS = {"data/overlays/found.json": _found_sum, "data/world_overlay.json": _waterfall_sum,
+             "data/overlays/readings_water.json": _waterfall_sum}
 PATTERN_SUMS = {"data/overlays/*.json": _hand_sides_sum}
 ARGUMENT_PART_SUMS = {"found": _found_sum}
 

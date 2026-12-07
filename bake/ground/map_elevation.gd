@@ -72,13 +72,16 @@ static func face_step(layout: MapLayout, id: String, other: String) -> float:
 		rock = rock or terrain in ROCK_FACE_TERRAIN
 	return ROCK_FACE if rock else LAND_FACE
 
+static func holds_level(catalogue: MapCatalogue, layout: MapLayout, id: String) -> bool:
+	return ElevationRead.level_floor(layout, id) or layout.realised(id) or WayRules.shell_owns(catalogue, id)
+
 const FACE_CLEAR: float = 0.3
 
 static func squeezed(catalogue: MapCatalogue, id: String, other: String, on: MapLayout = null) -> bool:
 	var layout: MapLayout = on if on != null else catalogue.layout
 	if other.is_empty() or not (ReliefScale.lone(layout, id) or ReliefScale.lone(layout, other)):
 		return false
-	if ElevationRead.holds_level(layout, id) or ElevationRead.holds_level(layout, other) or ElevationRead.ledge_between(layout, id, other):
+	if holds_level(catalogue, layout, id) or holds_level(catalogue, layout, other) or ElevationRead.ledge_between(layout, id, other):
 		return false
 	for direction: String in ["up", "down"]:
 		if other in ExitRule.of_room(catalogue.rooms, id, direction) or id in ExitRule.of_room(catalogue.rooms, other, direction):
@@ -105,7 +108,7 @@ static func controls(catalogue: MapCatalogue, id: String) -> PackedFloat32Array:
 	var cell: Vector3i = layout.cell_of(id)
 	var raised: float = layout.ground.raise_of(id)
 	var own: float = layout.ground.room_floor(id)
-	if ElevationRead.holds_level(layout, id):
+	if holds_level(catalogue, layout, id):
 		return PackedFloat32Array()
 	var watery: bool = ElevationRead.water_level(layout, id)
 	var ground_of: Dictionary = {"own": own, "watery": watery}
@@ -174,7 +177,7 @@ static func side_height(catalogue: MapCatalogue, id: String, side: int, other: S
 		return 0.0
 	if not continuous(catalogue, id, side, other):
 		return 0.0
-	if not watery and (ElevationRead.holds_level(layout, other) or not MapLayout.river_under(layout, other).is_empty() or layout.is_deck(other)
+	if not watery and (holds_level(catalogue, layout, other) or not MapLayout.river_under(layout, other).is_empty() or layout.is_deck(other)
 			or layout.is_bridge(other)):
 		return layout.ground.room_floor(other) - own
 	if watery != ElevationRead.water_level(layout, other):
@@ -208,7 +211,7 @@ static func corner_height(catalogue: MapCatalogue, id: String, at_corner: Array[
 				grew = true
 	var held: float = NAN
 	for room: String in reached:
-		if ElevationRead.holds_level(layout, room) and not watery:
+		if holds_level(catalogue, layout, room) and not watery:
 			held = layout.ground.room_floor(room)
 			break
 	if is_nan(held):

@@ -15,6 +15,7 @@ from bake import house_pads, land_codecs, marsh, socket_bed, socket_fit, steps, 
 from bake.common import WATER_TERRAINS, UnionFind, log, write_deflated
 from bake.fine import natural_places, realised_over_cellars, water_of_the_land
 from bake.grid import sides_touch
+from bake.miniature_levels import on_ground
 from bake.rect_points import rect_of
 from bake.surface_paint import PAINT_MARGIN
 from bake.surface_recipe import CARVED_ROCK
@@ -142,6 +143,7 @@ def surface_inputs(rooms, specs, info, fixed, deathtraps, realised, coarse, wate
             "fixed": {i: dict(e) for i, e in fixed.items()}, "deathtraps": sorted(deathtraps), "realised": sorted(i for i, r in realised.items() if int(r[4]) == 0 and i not in water_land),
             "water_of_the_land": sorted(water_land, key=int),
             "realised_over_cellars": realised_over_cellars(realised),
+            "lifted": sorted((str(r) for r, e in ((extras.get("levels") or {}).get("rooms") or {}).items() if not on_ground(e)), key=int),
             "map": mp, "fine_old": fine, "deck_fronts": {i: r["deck_front"] for i, r in sorted(rooms.items()) if r.get("deck_front")}, **extras}
 
 
@@ -175,7 +177,7 @@ def write_surface(folder, result, box, texels):
             "paint": write_paint(folder, result.get("paint")),
             "water": ({"file": "water.json", "runs": "water.bin", "format": "deflated int32 little-endian runs [row, first column, length, reach id] of height_fine's points",
                        "reaches": len(water["document"]["reaches"]), "runs_count": int(len(water["runs"])), "steps": len(water["document"]["steps"])} if water is not None else None),
-            "document": "surface.json", "corridors": "corridors.bin", "timing": document["timing"], "plates": len(document["plates"]),
+            "document": "surface.json", "corridors": "corridors.bin", "tiles": len(result["tiles"]), "plates": len(document["plates"]),
             "corridor_count": document["corridors"]["count"], "steep_walks": document["corridors"]["steep"], "cuts_made": document["cuts"]}
 
 
@@ -203,7 +205,7 @@ def write_paint(folder, paint):
     if not paint:
         return {"file": "paint.bin", "written": False}
     world = as_folder(folder)
-    entry = {"written": False, "cells": paint["cells"], "seconds": paint["seconds"]}
+    entry = {"written": False, "cells": paint["cells"]}
     if paint.get("stats") is not None:
         entry["stats"] = paint["stats"]
     for key, name, array, per, fmt in (

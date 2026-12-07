@@ -238,11 +238,13 @@ if git rev-parse -q --verify FETCH_HEAD > /dev/null; then
       exit 5
     fi
     gate_status="$(python3 -c 'import json,sys; r = json.load(sys.stdin); print(r.get("status", "?"), "dirty" if r.get("dirty") else "clean", r.get("line", ""))' <<< "$record")"
-    if [[ "${gate_status%% *}" != 0 || "$(cut -d' ' -f2 <<< "$gate_status")" != clean ]]; then
+    if ! accepted="$(python3 tools/gate_results.py accept --head="$tip")"; then
       echo "land.sh: the gate record of $tip is not a pass on this commit: $gate_status" >&2
+      [[ -z "$accepted" ]] || sed 's/^/land.sh: /' <<< "$accepted" >&2
       echo "         fix it and run tools/quick_gate.sh again (or land with --gate)" >&2
       exit 5
     fi
+    [[ -z "$accepted" ]] || sed 's/^/land.sh: /' <<< "$accepted"
     echo "land.sh: gate record of ${tip:0:9}: passed ($(cut -d' ' -f3- <<< "$gate_status"))"
     gated_main="$(python3 -c 'import json,sys; print(json.load(sys.stdin).get("main", ""))' <<< "$record")"
     [[ -z "$gated_main" || "$gated_main" == "$(git rev-parse FETCH_HEAD)" ]] \
@@ -509,9 +511,20 @@ pick() {
   result="${result/picked tests/picked tests ($(tr ',' '\n' <<< "$picked" | grep -c .))}"
   [[ -z "$suggested" ]] || note "suggested, not run (map tier; name them with --tests= to run them): $suggested"
 }
+quick_gate() {
+  local since code said
+  since="$(date +%s)"
+  tools/quick_gate.sh "--base=$1" ${tests//,/ } 9>&-
+  code=$?
+  (( code == 1 )) || return "$code"
+  said="$(python3 tools/gate_results.py accept --head=HEAD "--since=$since")"
+  code=$?
+  while IFS= read -r line; do [[ -z "$line" ]] || note "$line"; done <<< "$said"
+  return "$code"
+}
 run_tests() {
   if (( full )); then tests/run_all.sh --tier=all --no-cache 9>&-
-  elif (( gate )); then tools/quick_gate.sh "--base=$1" ${tests//,/ } 9>&-
+  elif (( gate )); then quick_gate "$1"
   elif (( ! notests )); then
     if (( allfast )); then
       tests/run_all.sh --tier=fast 9>&- || return 1
@@ -607,7 +620,7 @@ for round in 1 2 3; do
     if (( ${gated_before_bake:-0} )); then GATE_PHASE=after run_tests "$base" || { note "the tests that read the baked world failed ($result); nothing pushed" >&2; exit 1; }
     else run_tests "$base" || { note "tests failed ($result); nothing pushed" >&2; exit 1; }; fi
   elif (( gate )); then
-    tools/quick_gate.sh "--base=$base" ${tests//,/ } 9>&- || { note "the quick gate failed after merging the moved main; nothing pushed" >&2; exit 1; }
+    quick_gate "$base" || { note "the quick gate failed after merging the moved main; nothing pushed" >&2; exit 1; }
   elif (( ! notests )); then
     if (( allfast )); then
       tests/run_all.sh --tier=fast 9>&- || { note "fast tier failed after merging the moved main; nothing pushed" >&2; exit 1; }

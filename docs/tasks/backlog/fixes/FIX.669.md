@@ -57,3 +57,8 @@ Read on the 2026-11-25 map with the shipped layers (a headless probe, each room 
 The four ids were map state (AGENTS.md principle 2). The test's pinned list, its window-of-its-own loop and the KNOWN
 FIX.669 branch are removed; the rule stays where it was always held, `lid_checks()`: every lid the towns' windows build
 sits on its walls and over its rooms. No code change.
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no room picture can show this: the ask is a test's pinned list (town_sides_smoke); with the body inside, the lids of 11905, 1983 and 1389 are taken off by design (all their pictures show the rooms open from above), and 2044 has no pictures
+Missing view: none: prove by tests/town_sides_smoke.gd on main
