@@ -5820,6 +5820,39 @@
    "drawn_check": "tests/view_modes_smoke.gd (a new profile played with New characters start in at First person shows the eyes' camera; a profile with its own view keeps it)",
    "ticket": "FEAT.442",
    "state": "settled"
+  },
+  {
+   "id": "floor.joined_side",
+   "sees": "how high the floors of two rooms beside each other stand where they meet at their side: halfway between the two floors, each room's ground sloping to it over its half of the cell; where one of the two holds its level whatever stands round it (MapElevation.holds_level(): a level floor on the land, a miniature's room drawn in the world, a room the cave shell draws, WayRules.shell_owns()), the other's ground comes up to that floor at their side, and the cave shell keeps its room's floor level to any side into a room it does not draw",
+   "stage": "shared rule",
+   "owner": "src/shared/map/height/map_elevation.gd:holds_level",
+   "record": "",
+   "readers": [
+    "src/shared/map/height/map_elevation.gd:side_height",
+    "src/shared/map/height/map_elevation.gd:corner_height",
+    "bake/cave_shell/mesh.py:heights"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\btoward_open\\b",
+     "paths": [
+      "bake/*.py",
+      "bake/*/*.py",
+      "tools/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.970 (the shell eased its floor to an open room's floor at their side while that room's relief ramped halfway to it)"
+    }
+   ],
+   "guards": [
+    "tests/sloping_runs_smoke.gd",
+    "tests/test_cave_shell.py"
+   ],
+   "drawn_check": "tests/sloping_runs_smoke.gd (the floors of two rooms joined by a slope meet at their side, where both are open floor)",
+   "ticket": "FIX.970",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

@@ -182,7 +182,7 @@ func check_shell_level() -> void:
 
 ## Round the rooms of a window that stand on another height than a room joined to them across a side.
 func survey(window: MapWindow, world: MapCatalogue) -> Dictionary:
-	var found: Dictionary = {"pairs": 0, "decks": 0, "floor_steps": 0, "floor_at": [], "open_sides": 0, "ceiling_gaps": 0, "ceiling_at": [],
+	var found: Dictionary = {"pairs": 0, "decks": 0, "floor_steps": 0, "in_rock": 0, "floor_at": [], "open_sides": 0, "ceiling_gaps": 0, "ceiling_at": [],
 		"pieces": 0, "posts_off": 0, "floating": 0, "floating_at": [], "walls": 0, "short": 0, "short_at": []}
 	var half: float = Grid.SIZE / 2.0
 	var sloping: Dictionary = {}
@@ -214,6 +214,9 @@ func survey(window: MapWindow, world: MapCatalogue) -> Dictionary:
 				var inside: Vector3 = normal * (half - 0.06) + tangent * along
 				var edge: Vector3 = view.global_transform * (normal * half + tangent * along)
 				var beyond: Vector3 = other.global_transform.affine_inverse() * (edge + normal * 0.06)
+				if CaveRoomField.in_rock(view, inside, 0.0) or CaveRoomField.in_rock(other, beyond, 0.0):
+					found["in_rock"] += 1
+					continue
 				var mine: float = view.global_position.y + GroundHeight.in_room(view, inside)
 				var theirs: float = other.global_position.y + GroundHeight.in_room(other, beyond)
 				if absf(mine - theirs) > 0.25:
