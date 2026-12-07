@@ -294,6 +294,38 @@ class TheReads(unittest.TestCase):
         self.assertFalse([token for token in found if str(token).startswith(reads.FACT)])
 
 
+DEN = "den"
+
+
+def way_in():
+    spec = {str(1 + x): room((x, 0, 0), name="A Path" if x == 0 else "A Den") for x in range(4)}
+    for x in range(8, 14):
+        spec[str(1 + x)] = room((x, 0, 0))
+    return linked(spec)
+
+
+def entering(inputs):
+    layout = copy.deepcopy(inputs.layout)
+    into = {"icon": "cave", "icon_by": "", "kind": "", "display": "", "has_model": False, "dark": False, "name": "", "storeys": 0, "inside": False,
+            "footprint_by": "", "seed": DEN, "members": ["2", "3", "4"], "front": {"room": "1", "to": "2", "dir": "east"}}
+    layout["1"]["portals"] = [{"dir": "east", "space": DEN, "look": "model", "icon": "", "model": "", "by": "front", "into": into}]
+    return inputs.edited(layout=layout)
+
+
+class AWayIn(AnEdit):
+    def test_a_room_of_the_space_entered_edited_wakes_the_way_in_only_when_what_it_tells_of_the_space_moved(self):
+        spec = way_in()
+        told = reads.fact_token("mm:1", "entered.0")
+        base, only, whole, _after = self.runs(spec, lambda s: s["4"].update(words="Bones lie in the corner."), shape=entering)
+        self.assertEqual(record_readers(base, told), {"mm:1:east|mm:2:west"})
+        self.assertIn("mm:4", fact(base, "1", "entered.0")[1])
+        self.assertEqual(fact(base, "1", "entered.0")[0]["own_names"], "A Den . A Den . A Den")
+        self.assertEqual(only.records, on_room(whole, "4"))
+        base, only, whole, _after = self.runs(spec, lambda s: s["4"].update(name="A Bear's Lair"), shape=entering)
+        self.assertEqual(said_moved(only), {told})
+        self.assertEqual(only.records, on_room(whole, "4") | {"mm:1:east|mm:2:west"})
+
+
 class OnlyIsWhole(AnEdit):
     def test_an_edit_that_moves_no_fact_decides_the_records_with_a_face_on_the_room(self):
         spec = town()
@@ -413,6 +445,14 @@ class OnlyIsWhole(AnEdit):
         self.assertNotEqual(whole.pieces[(edge_pieces.TABLE, "kit_table")], base.pieces[(edge_pieces.TABLE, "kit_table")])
         self.assertEqual(only.rooms, readers(base, token))
         self.assertLess(len(only.rooms), len(spec))
+
+    def test_a_record_that_no_longer_asks_the_land_leaves_no_land_piece(self):
+        spec = town()
+        pond = next(rid for rid, held in sorted(spec.items(), key=lambda kv: int(kv[0])) if held["terrain"] == "WATER" and held["cell"][0] > 10)
+        base, only, _whole, _after = self.runs(spec, lambda s: s[pond].update(terrain="INDOORS", name="A Stone Hall", words=""))
+        asked = {edge for kind, edge in base.pieces if kind == edge_pieces.LAND and edge in on_room(base, pond)}
+        self.assertTrue(asked, "no record of the pond asks the land: the town tests nothing")
+        self.assertTrue([edge for edge in asked if (edge_pieces.LAND, edge) not in only.pieces], "every record of the pond still asks the land when it is a hall")
 
     def test_a_door_taken_away_leaves_no_door_piece(self):
         spec = town()
@@ -550,16 +590,15 @@ class TheUnits(unittest.TestCase):
         self.assertIn("mm:" + spec[hall]["ways"]["south"], found[0])
 
     def test_a_record_made_is_not_the_record_decided(self):
-        step = tool.step_of(inputs_of(town()))
+        step = tool.step_of(inputs_of(edited(town(), lambda s: s["29"].update(words="A broken archway opens to the north."))))
         held = records.Records(step)
-        changed = 0
+        laid = 0
         for listed in held.paired():
             decided = copy.deepcopy(held.raw(listed))
             made = held.emitted(listed)
             self.assertEqual(held.raw(listed), decided, "making %s changed what was decided for it" % listed["key"])
-            self.assertIsNot(made, held.raw(listed))
-            changed += decided.get("door") != made.get("door") or decided.get("portal") != made.get("portal")
-        self.assertTrue(changed, "no record of the town gets a look when it is made: the town tests nothing")
+            laid += bool(made.get("arch")) and not decided["arch"]
+        self.assertTrue(laid, "no record of the town is laid an arch when it is made: the town tests nothing")
 
     def test_an_edit_checks_the_records_it_decided_and_the_rooms_that_changed(self):
         spec = town()
