@@ -11,7 +11,7 @@ import numpy as np
 from bake import socket_bed
 from bake.ctx import pt_of
 from bake.noise import value_noise
-from bake.grid import rects_meet, rects_overlap
+from bake.grid import FINE, UNIT, rects_meet, rects_overlap
 from bake.surface_math import ang_dir, detail_of, east_units, north_units
 from bake.surface_recipe import (BRIDGE_HALF, BRIDGE_REACH, CLASS_OF, G, HALF, MOB_RING, PORTAL_ROOM, R0, ROCK_NAMES, CARVED_ROCK, ROCK_STAND, R_MIN,
                                  SQUEEZE_SHARE, TILT_MAX, UNIT)
@@ -529,3 +529,14 @@ def terrace_steps(members, rooms, land, held, level):
 
 def plate_plane(p, dx, dy):
     return p["f"] + p["tilt"][0] * dx + p["tilt"][1] * dy
+
+
+def centre_held(plate, box):
+    """Whether the four fine points the land is read from at the plate's centre (bilinearly, as the game and the checks read it) all lie
+    inside the plate's flat (its least rim radius): only then does the land at its centre read its floor. A plate narrower than the fine grid
+    (a stepped terrace room of a miniature, ADR 0180) holds none of them: its centre reads its neighbours' steps."""
+    fx = (plate["c"][0] - box["west"] + 0.5) * FINE - 0.5
+    fy = (box["north"] + 0.5 - plate["c"][1]) * FINE - 0.5
+    i0, j0 = math.floor(fx), math.floor(fy)
+    reach = min(plate.get("rim") or [0.0])
+    return all(math.hypot((i - fx) * UNIT, (j - fy) * UNIT) <= reach for i in (i0, i0 + 1) for j in (j0, j0 + 1))

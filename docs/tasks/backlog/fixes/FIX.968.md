@@ -56,6 +56,13 @@ quick_gate.sh with each test named (map tier); one full map tier record on main 
   facts.json building.front_row), so a front whose box the game reads wet is not laid there. Guard:
   tests/test_building_fronts.py reads every laid box as the game does. rules_build_smoke now asks CaveMouth.at_water(). Rebakes in the
   one bake batch; the Bake reshaping session reviews.
+- Old red height_invariants (2026-12-07, arch worker; the Bake reshaping coordinator's call: A, not B, since ADR 0180 names the Fields
+  of Combe as a village that must step): six built plates of Combe's two stepped miniatures (fields-of-combe, dirt-road) read 0.06-0.26
+  off the land at their centre. Their rim is 0.98 units, the fine grid 2 units: none of the four points the centre is read from lies on
+  the plate, so the land there blends the neighbours' steps, and the stage contract re-floored only non-built plates. Fix (branch
+  fix/terrace-subgrid): surface_plates.centre_held() says whether those four points lie inside the plate; planes_faces_stage.contract()
+  re-floors a stepped terrace room whose centre is not held to the land read there and moves its step (surface.json terraces) alike.
+  On the 12-06 bake: 78 stepped rooms, 74 not held, every one of the 15 off by > 0.05 among them, none held and off.
 
 None yet. The eight reds already red at v0.0.1 (chasm, entrances, float, ground_edges, height_invariants,
 sloping_runs, terrain, ways_ends) are not part of this ticket.

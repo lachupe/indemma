@@ -32,7 +32,7 @@ import zlib
 # One thread for OpenMP before numpy loads it: a forked child's large sort would wait on its parent's OpenMP team (world_bake.py).
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import abrupt_face, closed_sides, house_solve, landform_field, marsh as marsh_rule, side_record, surface_bake as sb  # noqa: E402
+from bake import abrupt_face, closed_sides, house_solve, landform_field, marsh as marsh_rule, side_record, surface_bake as sb, surface_plates  # noqa: E402
 from bake.world_io import WorldFolder, as_folder  # noqa: E402
 from bake.common import env, is_deck  # noqa: E402
 
@@ -794,8 +794,13 @@ def contract(pf, world):
                 watered += 1
             plates[rid]["water"] = level_of[reach]
 
+    step_of = {}
+    for terrace in (surface.get("terraces") or {}).get("list") or ():
+        for rid in (terrace.get("steps") or {}):
+            step_of[rid] = terrace["steps"]
     for key, plate in plates.items():
-        if plate.get("kind") in ("bridge", "built"):
+        stepped = plate.get("kind") == "built" and key in step_of and not surface_plates.centre_held(plate, box)
+        if plate.get("kind") in ("bridge", "built") and not stepped:
             continue
         if "water" in plate or is_deck(plate):
             continue
@@ -808,6 +813,8 @@ def contract(pf, world):
         tx, ty = fx - i0, fy - j0
         value = (blk[0, 0] * (1 - tx) + blk[0, 1] * tx) * (1 - ty) + (blk[1, 0] * (1 - tx) + blk[1, 1] * tx) * ty
         if abs(value - plate["f"]) > 0.05:
+            if stepped:
+                step_of[key][key] = round(float(step_of[key][key]) + float(value) - float(plate["f"]), 4)
             plate["f"] = round(float(value), 4)
             refloored += 1
     house_solve.drop_plates(world, surface)     # FEAT.271: the last of the houses' rooms (bake/house_solve.py)

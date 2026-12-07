@@ -15,7 +15,8 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from bake.surface_plates import STEP_MOST, miniature_terraces  # noqa: E402
+from bake.grid import FINE, UNIT  # noqa: E402
+from bake.surface_plates import STEP_MOST, centre_held, miniature_terraces  # noqa: E402
 
 
 def room(i, west, south, floor, miniature=None):
@@ -93,6 +94,28 @@ class MiniatureTerraces(unittest.TestCase):
         self.assertEqual({plates["1"]["f"], plates["2"]["f"]}, {8.0})
         self.assertNotIn("steps", out[0])
         self.assertNotIn("step", plates["1"])
+
+
+
+class CentreHeld(unittest.TestCase):
+    """A stepped room's floor is what the land reads at its centre only where the four fine points read there lie inside its plate
+    (centre_held()); the stage contract re-floors one that holds none (planes_faces_stage.contract(), FIX.968 old reds: Combe's rooms)."""
+
+    BOX = {"west": 0, "north": 10}
+
+    def plate(self, x, y, rim):
+        return {"c": [x, y], "rim": [rim] * 32}
+
+    def test_a_plate_narrower_than_the_grid_holds_no_centre(self):
+        self.assertFalse(centre_held(self.plate(5.0625, 5.0625, 0.98), self.BOX))
+
+    def test_a_plate_wider_than_a_grid_square_holds_its_centre(self):
+        self.assertTrue(centre_held(self.plate(5.0625, 5.0625, UNIT * 1.5), self.BOX))
+
+    def test_on_a_point_the_four_read_are_that_point_and_its_neighbours(self):
+        on_point = 0.5 / FINE
+        self.assertFalse(centre_held(self.plate(on_point, 10.0 - on_point, UNIT * 0.9), self.BOX))
+        self.assertTrue(centre_held(self.plate(on_point, 10.0 - on_point, UNIT * 1.5), self.BOX))
 
 
 if __name__ == "__main__":
