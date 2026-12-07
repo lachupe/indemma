@@ -442,11 +442,15 @@ for name in "${names[@]}"; do
     if [[ "$(tier_of "$name")" == map ]]; then pooled_map+=("$name"); else pooled+=("$name"); fi
   else together+=("$name"); fi
 done
+# Those --first names, in its order, then the rest longest first.
+in_order() {
+  { tr ',' '\n' <<< "$first" | grep . | grep -x -F -f <(printf '%s\n' "$@"); by_length "$@"; } | awk '!seen[$0]++'
+}
 lists=()
 pack() {
   local prefix="$1" count="$2" name
   shift 2
-  for name in $(by_length "$@"); do
+  for name in $(in_order "$@"); do
     awk -v n="$name" '$1 == n { s = $2 } END { print (s == "" ? 5 : s), n }' "$durations" 2>/dev/null || echo "5 $name"
   done | awk -v k="$count" -v out="$out" -v prefix="$prefix" '{ best = 0; for (i = 1; i < k; i++) if (load[i] < load[best]) best = i
     load[best] += ($1 < 1 ? 1 : $1); print $2 > (out "/" prefix best ".txt") }'
@@ -487,10 +491,6 @@ if (( python )); then
     echo "python_unittests $code $(( $(date +%s) - started ))s" >> "$out/results.txt" ) &
   python_pid=$!
 fi
-# The tests of their own: those --first names, in its order, then the rest longest first.
-in_order() {
-  { tr ',' '\n' <<< "$first" | grep . | grep -x -F -f <(printf '%s\n' "$@"); by_length "$@"; } | awk '!seen[$0]++'
-}
 schedule_bad=0
 # The serial tests first, with nothing beside them (they were the tail of the run, after the pool; the pool's own time no longer
 # decides when they can start).
