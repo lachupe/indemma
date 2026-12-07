@@ -823,8 +823,8 @@ def _window(M, box, rooms, walks, kept, rivers, any_rivers, win, core, pit, nois
 
 
 def _merge(parts, report, any_rivers, terraced, river_order):
-    """The report's numbers from the blocks' parts (sums, maxima, the band's percentile over all its slopes)."""
-    report["clearance_seconds"] = round(sum(p["clearance_seconds"] for p in parts), 1)
+    """The report's numbers from the blocks' parts (sums, maxima, the band's percentile over all its slopes). What the run took
+    (the parts' seconds) is no number of the land: MountainField.build() says it in the log."""
     if terraced:
         report["terrace_points"] = sum(p["terrace_points"] for p in parts)
     report["gully_points"] = sum(p["gully_points"] for p in parts)
@@ -844,7 +844,6 @@ def _merge(parts, report, any_rivers, terraced, river_order):
     report["fall_deepest"] = round(max(p["fall_deepest"] for p in parts), 2)
     report["points_gap_shut"] = sum(p["points_gap_shut"] for p in parts)
     report["points_unpitted"] = sum(p["points_unpitted"] for p in parts)
-    report["unpit_seconds"] = round(sum(p["unpit_seconds"] for p in parts), 1)
     if any_rivers:
         report["bank_points_raised"] = sum(p["bank_points_raised"] for p in parts)
         report["bank_most"] = round(max(p["bank_most"] for p in parts), 2)
@@ -953,10 +952,12 @@ def _grown(core, halo, R_m, C_m):
 
 class MountainField:
     """The mountains' relief (units, added to the land) and share (0..1, the clearance round rooms in it) on the mid grid,
-    bilinearly at the fine points by block(). state() / from_state() carry it in the surface's inputs (the pickle)."""
+    bilinearly at the fine points by block(). state() / from_state() carry it in the surface's inputs (the pickle). `run`: what the
+    build that made it did and took (blocks made and read back, seconds), the run's and no part of the field or its report."""
 
-    def __init__(self, box, relief, share):
+    def __init__(self, box, relief, share, run=None):
         self.box = box
+        self.run = dict(run or {})
         self.relief = relief.astype(np.float32)
         self.share = share.astype(np.float32)
         from bake.surface_math import Upsampler
@@ -1003,9 +1004,9 @@ class MountainField:
         pieces: {"store": a bake store or None for the checkout's} (bake/tile_keep.py): the mid grid by block (BLOCK), each block a piece of
         the store read back where the hash of what its window reads is its piece's; block: the blocks' size without a store (a test, the
         proof). Neither: the whole window at once. The three give the same bytes.
-        Returns the field and a report."""
+        Returns the field and a report: the report holds what any run on these inputs gives, the field's `run` what this one did."""
         started = time.time()
-        report = {}
+        report, run = {}, {}
         S = _texel_stage(box, coarse, water, rooms, texels, forms, report)
         rows_t, cols_t = S["h"].shape
         f = MID // texels
@@ -1069,12 +1070,14 @@ class MountainField:
                     placed.append((core, parts))
                     if piece is not None and piece != kept_pieces.get(key):
                         d.put(KIND, key, piece)
-                report["blocks"] = {"made": len(todo), "read_back": read}
+                run["blocks"] = {"made": len(todo), "read_back": read}
             for (k0, k1, u0, u1), parts in placed:
                 relief[a * f + k0:a * f + k1, c * f + u0:c * f + u1] = parts["relief"]
                 share_m[a * f + k0:a * f + k1, c * f + u0:c * f + u1] = parts["share"]
             placed.sort(key=lambda row: row[0])
             _merge([parts for _, parts in placed], report, any_rivers, M["terraced"], {str(r[2]): k for k, r in enumerate(rivers)})
+            for name in ("clearance_seconds", "unpit_seconds"):
+                run[name] = round(sum(parts[name] for _, parts in placed), 1)
             report["window_texels"] = [a, b, c, e]
             report["ridge_mean"] = RIDGE_MEAN
         if d is not None:
@@ -1085,12 +1088,14 @@ class MountainField:
             say("  mountains: %d blocks changed, %d the same, %d removed in the store" % (counts["changed"], counts["same"], counts["removed"]))
         report["relief_most"] = round(float(relief.max()), 2)
         report["relief_least"] = round(float(relief.min()), 2)
-        report["seconds"] = round(time.time() - started, 1)
+        run["seconds"] = round(time.time() - started, 1)
         say("  mountains: %d texels of mountain, relief %.1f..%.1f, %d gully points (deepest %.1f), %d of %d mountain "
             "points beside the walks cleared, %d points fall (deepest %.1f), %d points unpitted%s, in %.1fs"
+            " (the blocks' clearance %.1fs, unpit %.1fs, as the runs that made them took)"
             % (report["texels_mountain"], report["relief_least"], report["relief_most"], report.get("gully_points", 0),
                report.get("gully_deepest", 0.0), report.get("points_mountain_cleared", 0),
                report.get("points_mountain_beside_walks", 0),
                report.get("fall_points", 0), report.get("fall_deepest", 0.0), report.get("points_unpitted", 0),
-               ", blocks %(made)d made, %(read_back)d read back" % report["blocks"] if "blocks" in report else "", report["seconds"]))
-        return cls(box, relief, share_m), report
+               ", blocks %(made)d made, %(read_back)d read back" % run["blocks"] if "blocks" in run else "", run["seconds"],
+               run.get("clearance_seconds", 0.0), run.get("unpit_seconds", 0.0)))
+        return cls(box, relief, share_m, run), report

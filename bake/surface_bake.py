@@ -733,7 +733,7 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
     if mode == "release":
         timing["cg_iterations_mean"] = round(sum(s.get("cg", 0) for s in stats) / max(len(stats), 1), 1)
         timing["cg_residual_max"] = max((s.get("residual", 0.0) for s in stats), default=0.0)
-    doc, corridors = surface_documents(C, mode, pairs, stats, rivers_report, timing)
+    doc, corridors = surface_documents(C, mode, pairs, stats, rivers_report)
     doc["lips"] = getattr(C, "lips", [])        # the ridge and cliff lips (bake/ridge_lips.py): side_pieces stands crags on them
     doc["borders"] = {"what": "FEAT.67: what borders each room side (n e s w), by the land: R ridge, S step, B bank, G gully, V stream bed; else X an exit (the gap), "
                               "W water, T a town, F a feature (a deathtrap, a bridge, a portal, a place of a space), P a place sharing its cell, N no room for it, - none",
@@ -765,8 +765,10 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
     for rid in water["document"].get("vessels", []):
         if rid in doc["plates"]:
             doc["plates"][rid]["afloat"] = True
-    say("  surface: %s solved in %.1fs (%d tiles)" % (mode, timing["total"], len(stats)))
-    # the parts as durations (seconds each took; FEAT.207 job 0), the tiles solved of the total beside them
+    say("  surface: %s solved in %.1fs (%d tiles, %d read back; the tiles' seconds summed %.1f%s)" % (
+        mode, timing["total"], len(stats), timing["tiles_cached"], timing["tile_seconds_sum"],
+        "; conjugate gradient %.1f iterations a tile, residual at most %g" % (timing["cg_iterations_mean"], timing["cg_residual_max"])
+        if mode == "release" else ""))
     solved_tiles = len(stats) - timing["tiles_cached"]
     shown = ("read_back",) if read_back else ("context", "plates", "features", "corridors", "cuts", "solve", "borders", "rivers", "water",
                                               "crags, unblade")

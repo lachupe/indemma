@@ -1118,7 +1118,7 @@ def write_stage(ctx):
     # FEAT.118: a realised room of a miniature whose rooms are land rooms is marked `land`: the client reads its floor from the bake (GroundHeight.baked_land_room())
     land_of = {i: e for i, e in (spaces_source.get("land_rooms") or {}).items() if int((spaces_source.get("realised") or {}).get(i, (0, 0, 0, 0, 1))[4]) == 0}
     with open(os.path.join(args.out, "heights.json"), "w") as handle:
-        document = {"schema": 1, "made": datetime.date.today().isoformat(), "tool": "tools/world_bake.py",
+        document = {"schema": 1, "tool": "tools/world_bake.py",
                    "what": "SPEC docs/tasks/archive/height-field/SPEC.md sections 3 and 4: per stamped room of the world frame on storey 0, "
                            "its floor, its four sides' kinds in the order n, e, s, w (F flat, S slope, T steep, C cliff), the points of "
                            "its flat core [i0, i1, j0, j1] (half open, of height_fine.bin) and the band widths [n, e, s, w]; "
@@ -1204,11 +1204,9 @@ def write_stage(ctx):
     }
     values = sorted(surface)
     mark("write")
-    # the stages' seconds are the run's, not the bake's (BAKE.3 step 3): said in the bake's log, kept out of the committed world.json
     log(stage_clocks.stages_line(stage_marks))
     world = {
         "schema": 1,
-        "made": datetime.date.today().isoformat(),
         "tool": "tools/world_bake.py",
         "recipe": "data/world/bake.json",
         "map": {"file": map_seed.file_name(args.map), "rooms": len(rooms), "sha1": sha1_of(args.map), "sha256": sha256_of(args.map),

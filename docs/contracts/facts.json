@@ -5820,6 +5820,29 @@
    "drawn_check": "tests/view_modes_smoke.gd (a new profile played with New characters start in at First person shows the eyes' camera; a profile with its own view keeps it)",
    "ticket": "FEAT.442",
    "state": "settled"
+  },
+  {
+   "id": "bake.run_timings",
+   "sees": "nothing in the game: what a bake run took and did (each part's seconds, the tiles and blocks read back from a cache or the store, the solver's iterations and residual, the day). The land's files (world.json, surface.json, heights.json and their twins) hold none of it, so two bakes of the same inputs write the same files and FoundLayer.land_stamp() is the same",
+   "stage": "3-4 bake",
+   "owner": "bake/common.py:durations_line",
+   "record": "the bake's log (its `clock ...` lines and each stage's own line); no shipped file",
+   "readers": [
+    "bake/stage_clocks.py",
+    "bake/surface_bake.py",
+    "bake/mountain.py",
+    "bake/paint_stage.py",
+    "tools/world_bake.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_land_files_same.py",
+    "tests/test_mountain_blocks.py"
+   ],
+   "drawn_check": "tests/test_land_files_same.py (what the surface stage and the mountains' field write and report, from a run that computes and a run that reads back on clocks of other rates: the same bytes)",
+   "ticket": "FIX.975",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

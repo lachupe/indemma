@@ -340,7 +340,7 @@ class TileCache(unittest.TestCase):
     @staticmethod
     def cached(out):
         import pickle
-        timing = out["document"]["timing"]
+        timing = out["timing"]
         return timing["tiles"], timing["tiles_cached"], pickle.dumps(out["fine"])
 
     def test_same_code_and_inputs_hit_with_the_same_bytes_and_a_change_misses(self):

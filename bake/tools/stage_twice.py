@@ -75,7 +75,7 @@ def ledge_report(world):
     blocks, all_blocks = blocks_met(mask, LAND_BLOCK_CELLS * FINE)
     cores, all_cores = blocks_met(mask, TILE_CELLS * FINE)
     windows = windows_met(mask, TILE_CELLS * FINE, OVERLAP_CELLS * FINE)
-    surface_tiles = ((meta.get("surface") or {}).get("timing") or {}).get("tiles")
+    surface_tiles = (meta.get("surface") or {}).get("tiles")
     lines = ["ledges shipped: %d (planned %s), %d lane stretches" % (len(ledges), (meta.get("ledges") or {}).get("planned"), len(rects)),
              "the notch's rectangles (an upper bound of the points a notch may lower): %d of %d fine points (%.4f %%)" % (
                  points, rows * columns, 100.0 * points / (rows * columns)),
@@ -99,10 +99,6 @@ def ledge_report(world):
         timing = planes.get("timing") or {}
         lines.append("  the planes stage that wrote this folder: %.1f s; %s" % (
             float(planes.get("seconds") or 0.0), ", ".join("%s %.1f" % kv for kv in sorted(timing.items(), key=lambda kv: -kv[1]))))
-    timing = (meta.get("surface") or {}).get("timing") or {}
-    if timing:
-        lines.append("  the surface that wrote this folder: %s" % ", ".join(
-            "%s %s" % (k, timing[k]) for k in ("read_back", "solve", "notch", "outputs", "paint", "total", "tiles", "tiles_cached") if k in timing))
     return lines
 
 
