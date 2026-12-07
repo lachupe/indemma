@@ -5745,19 +5745,26 @@
   },
   {
    "id": "wall.kit_table",
-   "sees": "which pieces, variants, door leaves and colour each wall kit has, which kit stands under a roof, how often a wall is varied, the gate leaves no kit owns (iron, timber), which wall look hangs one, the pack each family of walls (natural, worked) is laid of, the opening a look's built gate has and which looks' gate is a model, and the file each way piece (gate, open gate, rock gate) has in a pack",
+   "sees": "which pieces, variants, door leaves and colour each wall kit has, which kit stands under a roof, how often a wall is varied, the gate leaves no kit owns (iron, timber), which wall look hangs one, the pack each family of walls (natural, worked) is laid of, the opening a look's built gate has and which looks' gate is a model, the file each way piece (gate, open gate, rock gate) has in a pack, and the gate model a palisade ring has (a town's, the Dunlendings' and orcs', the bronze gate a place names) with its size",
    "stage": "shared data",
    "owner": "data/props/wall_kits.json",
    "record": "",
    "readers": [
     "src/shared/map/wall_kits.gd",
     "src/shared/map/doorway_openings.gd",
+    "src/shared/map/settle_read.gd",
+    "bake/sides/door_models.py",
     "bake/wall_kits.py"
    ],
    "mirrors": [
     {
      "file": "bake/wall_kits.py",
      "of": "src/shared/map/wall_kits.gd",
+     "parity": "tests/test_wall_kits_parity.py"
+    },
+    {
+     "file": "bake/sides/door_models.py",
+     "of": "src/shared/map/settle_read.gd",
      "parity": "tests/test_wall_kits_parity.py"
     }
    ],
@@ -5800,6 +5807,19 @@
      "allow": [],
      "known": [],
      "removed_by": "the edges port, slice 6: the opening a look's built gate has and the looks whose gate is a model were GDScript constants of DoorwayOpenings (LOOK_CLEAR_HALF, LOOK_CLEAR_TOP, LOOK_DEPTH, LOOK_MODELS), out of a Python port's reach; they are data/props/wall_kits.json `look_gates`, read through functions (DoorwayOpenings.look_clear_half() ..., bake/wall_kits.py look_gates())"
+    },
+    {
+     "pattern": "^\\s*(const|static\\s+var)\\s+RING_GATE(_DUNLAND|_BRONZE)?\\b|^RING_GATE\\w*\\s*=",
+     "paths": [
+      "src/*.gd",
+      "bake/*.gd",
+      "bake/*.py",
+      "tools/*.py",
+      "tools/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "the edges port, the frames slice: a palisade ring's gate models were three GDScript constants of SettleRead (RING_GATE, RING_GATE_DUNLAND, RING_GATE_BRONZE), out of a Python port's reach; they are data/props/wall_kits.json `ring_gates`, read through functions (SettleRead.ring_gates() / ring_gate_model(), bake/wall_kits.py ring_gates(), bake/sides/door_models.py ring_gate_model())"
     }
    ],
    "guards": [

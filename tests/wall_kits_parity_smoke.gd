@@ -28,6 +28,10 @@ func answer(ask: String, of: Array) -> Variant:
 			return DoorwayOpenings.drawn_file(of[0])
 		"look_gates":
 			return DoorwayOpenings.look_gates()
+		"ring_gates":
+			return SettleRead.ring_gates()
+		"ring_gate_model":
+			return SettleRead.ring_gate_model(of[0], of[1])
 		"packs":
 			return WallKits.packs()
 		"way_files":

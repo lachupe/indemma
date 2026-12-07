@@ -9,6 +9,10 @@
 	},
 	"look_leaves": {"timber": {"has": ["gate"], "plain": true, "leaf": "timber_gate"}},
 	"look_gates": {"clear_half": 1.35, "clear_top": 3.41, "depth": 1.12, "models": {"timber": "wallkits/timber/gate", "rough": "wallkits/rough/gate"}},
+	"ring_gates": {"plain": "town", "cultures": {"dunlending": "dunland", "orcish": "dunland"}, "named": {"bronze": "bronze"}, "models": {
+		"town": {"path": "res://assets/props/meshy-openings/Palisade_Gate_Tower.glb", "width": 5.6, "depth": 2.8, "height": 4.2, "name": "PalisadeGate"},
+		"dunland": {"path": "res://assets/props/meshy-next/Dunland_Palisade_Gate.glb", "width": 5.9, "depth": 1.36, "height": 3.2, "name": "PalisadeGateDunland", "opening": 2.8},
+		"bronze": {"path": "res://assets/props/meshy-p1/Dunland_Bronze_Gate.glb", "width": 5.9, "depth": 1.24, "height": 3.2, "name": "PalisadeGateBronze", "opening": 3.8}}},
 	"packs": {"natural": "cavekit", "worked": "dungeonkit"},
 	"way_files": {"gate": "gate", "gate_open": "gate-open", "gate_rock": "gate-rock"},
 	"kits": {

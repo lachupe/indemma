@@ -1,23 +1,18 @@
 class_name SettleRead
 extends RefCounted
 
-const RING_GATE: Dictionary = {"path": "res://assets/props/meshy-openings/Palisade_Gate_Tower.glb", "width": 5.6, "depth": 2.8,
-	"height": 4.2, "name": "PalisadeGate"}
-
-const RING_GATE_DUNLAND: Dictionary = {"path": "res://assets/props/meshy-next/Dunland_Palisade_Gate.glb", "width": 5.9, "depth": 1.36,
-	"height": 3.2, "name": "PalisadeGateDunland", "opening": 2.8}
-
-const RING_GATE_BRONZE: Dictionary = {"path": "res://assets/props/meshy-p1/Dunland_Bronze_Gate.glb", "width": 5.9, "depth": 1.24,
-	"height": 3.2, "name": "PalisadeGateBronze", "opening": 3.8}
+static func ring_gates() -> Dictionary:
+	return WallKits.table()["ring_gates"]
 
 static func ring_gate_model(culture: String, named: String = "") -> Dictionary:
-	if named == "bronze" and ResourceLoader.exists(str(RING_GATE_BRONZE["path"])):
-		return RING_GATE_BRONZE
-	return RING_GATE_DUNLAND if culture in [DUNLAND_CULTURE, ORC_CULTURE] else RING_GATE
+	var gates: Dictionary = ring_gates()
+	var models: Dictionary = gates["models"]
+	var named_gates: Dictionary = gates["named"]
+	if named_gates.has(named) and ResourceLoader.exists(str(models[named_gates[named]]["path"])):
+		return models[named_gates[named]]
+	return models[(gates["cultures"] as Dictionary).get(culture, gates["plain"])]
 
 const DUNLAND_CULTURE: String = "dunlending"
-
-const ORC_CULTURE: String = "orcish"
 
 static func palisade_footprint(laid: MapLayout, space: StringName) -> bool:
 	return laid != null and str(laid.space(space).get("display", "")) == "miniature"

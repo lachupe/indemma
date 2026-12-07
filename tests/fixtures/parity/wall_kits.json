@@ -18,6 +18,7 @@
              "timber_gate": {"file": "shared/timber-leaf", "size": [1.5, 3.0, 0.25], "pair": true}},
   "look_leaves": {"planked": {"has": ["gate"], "plain": true, "leaf": "shared_gate"}, "barred": {"has": ["grate"], "file": "hall/leaf-bars", "size": [1.0, 2.0, 0.125]}},
   "look_gates": {"clear_half": 1.25, "clear_top": 3.0, "depth": 0.5, "models": {"planked": "hall/gate-planked"}},
+  "ring_gates": {"plain": "post", "cultures": {"marsh": "reed"}, "named": {"gilded": "gilt", "lost": "gone"}, "models": {"post": {"path": "res://nowhere/post.glb", "width": 4.0, "depth": 2.0, "height": 3.0, "name": "Post"}, "reed": {"path": "res://nowhere/reed.glb", "width": 5.0, "depth": 1.5, "height": 2.5, "name": "Reed", "opening": 2.0}, "gilt": {"path": "res://tests/wall_kits_parity_smoke.gd", "width": 6.0, "depth": 1.0, "height": 3.5, "name": "Gilt"}, "gone": {"path": "res://nowhere/gone.glb", "width": 7.0, "depth": 1.0, "height": 3.5, "name": "Gone"}}},
   "packs": {"natural": "rockpack", "worked": "hallpack"},
   "way_files": {"gate": "arch", "gate_open": "arch-open", "gate_rock": "arch-rock"},
   "kits": {
@@ -41,6 +42,12 @@
   }
  },
  "rows": [
+  {"ask": "ring_gates", "of": [], "is": {"plain": "post", "cultures": {"marsh": "reed"}, "named": {"gilded": "gilt", "lost": "gone"}, "models": {"post": {"path": "res://nowhere/post.glb", "width": 4.0, "depth": 2.0, "height": 3.0, "name": "Post"}, "reed": {"path": "res://nowhere/reed.glb", "width": 5.0, "depth": 1.5, "height": 2.5, "name": "Reed", "opening": 2.0}, "gilt": {"path": "res://tests/wall_kits_parity_smoke.gd", "width": 6.0, "depth": 1.0, "height": 3.5, "name": "Gilt"}, "gone": {"path": "res://nowhere/gone.glb", "width": 7.0, "depth": 1.0, "height": 3.5, "name": "Gone"}}}},
+  {"ask": "ring_gate_model", "of": ["marsh", ""], "is": {"path": "res://nowhere/reed.glb", "width": 5.0, "depth": 1.5, "height": 2.5, "name": "Reed", "opening": 2.0}},
+  {"ask": "ring_gate_model", "of": ["hill", ""], "is": {"path": "res://nowhere/post.glb", "width": 4.0, "depth": 2.0, "height": 3.0, "name": "Post"}},
+  {"ask": "ring_gate_model", "of": ["marsh", "gilded"], "is": {"path": "res://tests/wall_kits_parity_smoke.gd", "width": 6.0, "depth": 1.0, "height": 3.5, "name": "Gilt"}},
+  {"ask": "ring_gate_model", "of": ["marsh", "lost"], "is": {"path": "res://nowhere/reed.glb", "width": 5.0, "depth": 1.5, "height": 2.5, "name": "Reed", "opening": 2.0}},
+  {"ask": "ring_gate_model", "of": ["hill", "other"], "is": {"path": "res://nowhere/post.glb", "width": 4.0, "depth": 2.0, "height": 3.0, "name": "Post"}},
   {"ask": "path_of", "of": ["hall", "gate"], "is": "res://assets/wallkits/hall/gate.glb"},
   {"ask": "path_of", "of": ["hall", "corner"], "is": ""},
   {"ask": "path_of", "of": ["nowhere", "wall"], "is": ""},

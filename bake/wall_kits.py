@@ -33,6 +33,10 @@ def look_gates():
     return table()["look_gates"]
 
 
+def ring_gates():
+    return table()["ring_gates"]
+
+
 def packs():
     return table()["packs"]
 

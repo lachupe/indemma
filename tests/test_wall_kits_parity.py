@@ -8,6 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake import wall_kits  # noqa: E402
 from bake.edges import doorway_openings, way_opening  # noqa: E402
+from bake.sides import door_models  # noqa: E402
 
 FIXTURE = os.path.join(ROOT, "tests", "fixtures", "parity", "wall_kits.json")
 
@@ -27,11 +28,12 @@ def fitted_leaf(kind, opening, owns):
 
 OPENINGS = {"opening_of": doorway_openings.of, "drawn_file": doorway_openings.drawn_file, "leaf_models": doorway_openings.leaves}
 FITTING = {"model_fits": way_opening.model_fits, "fitted_leaf": fitted_leaf}
+RINGS = {"ring_gate_model": door_models.ring_gate_model}
 HELPERS = {"table", "kits", "row", "leaf_from", "simplified", "snapped", "document", "model_name"}
 
 
 def reader(ask):
-    return OPENINGS.get(ask) or FITTING.get(ask) or getattr(wall_kits, ask)
+    return OPENINGS.get(ask) or FITTING.get(ask) or RINGS.get(ask) or getattr(wall_kits, ask)
 
 
 def lookups(module):

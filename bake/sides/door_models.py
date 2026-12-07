@@ -6,6 +6,7 @@ import functools
 import json
 import os
 
+from bake import wall_kits
 from bake.common import PROJECT
 from bake.model_pool import godot_hash
 from bake.room_facts import presentation as p, words
@@ -159,6 +160,14 @@ def palisaded(w, settlement):
     if front in c.rooms and palisade.search(p.text(w, front)):
         return True
     return any(n not in members and n in c.rooms and palisade.search(p.text(w, n)) for n in settlement.get("claimed") or [])
+
+
+def ring_gate_model(culture, named):
+    gates = wall_kits.ring_gates()
+    models = gates["models"]
+    if named in gates["named"] and exists(str(models[gates["named"][named]]["path"])):
+        return models[gates["named"][named]]
+    return models[gates["cultures"].get(culture, gates["plain"])]
 
 
 def settlement_culture(w, settlement):
