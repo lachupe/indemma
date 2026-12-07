@@ -46,8 +46,11 @@ tests/test_gate_results.py; tests/test_handover_check.py.
 ## Handoff / resume
 
 Updated: 2026-12-07
-Commit: none
-Implemented: none
-Validation: none
-Next action: record the failing CHECK lines in the gate record (quick_gate.sh), then compare them in accepted()
-Blockers / unverified: none
+Commit: fix/shared-reds-check-lines
+Implemented: tools/gate_results.py keeps each red's failing checks (checks_of(), from the test's log beside results.txt or in its
+tests/ and python/ folders) in main's result and the gate record; compare() shares a red only on the same checks and returns the
+changed ones; accepted() stops on a changed red naming both. ADR 0290 (amends 0285).
+Validation: tests/test_gate_results.py (same test, other check: not shared, stops naming both; same check with other numbers: shared;
+an old main record without checks: by name); on gate 510641's logs checks_of() reads float_smoke's and test_quick_gate's checks
+Next action: land; the next stored main result carries the checks
+Blockers / unverified: main's stored results before this landing carry no checks (compared by name until the next main-put)
