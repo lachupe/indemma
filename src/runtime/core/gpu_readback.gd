@@ -53,6 +53,27 @@ static func _counted(kind: int) -> void:
 ## model's mesh read back in an earlier run, from the disk (DISK_DIR); else read back from the GPU, kept on the mesh and
 ## on the disk, so that a model's mesh is read back once a model version, not once a run or once a call. Kept arrays
 ## whose vertex count is no longer the surface's (the mesh made again in place) are read again.
+static func surface_box(mesh: Mesh, surface: int) -> AABB:
+	if mesh is PrimitiveMesh or mesh.get_surface_count() <= 1 or surface >= mesh.get_surface_count():
+		return mesh.get_aabb()
+	var boxes: Array = mesh.get_meta(BOXES) if mesh.has_meta(BOXES) else []
+	if surface < boxes.size() and boxes[surface] is AABB:
+		return boxes[surface]
+	var points: PackedVector3Array = PackedVector3Array()
+	var read: Array = arrays(mesh, surface)
+	if read.size() > Mesh.ARRAY_VERTEX and read[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+		points = read[Mesh.ARRAY_VERTEX]
+	var box: AABB = mesh.get_aabb()
+	if not points.is_empty():
+		box = AABB(points[0], Vector3.ZERO)
+		for point: Vector3 in points:
+			box = box.expand(point)
+	if boxes.size() <= surface:
+		boxes.resize(surface + 1)
+	boxes[surface] = box
+	mesh.set_meta(BOXES, boxes)
+	return box
+
 static func arrays(mesh: Mesh, surface: int) -> Array:
 	# A primitive (a SphereMesh, a BoxMesh) makes its one surface's arrays on the CPU.
 	if mesh is PrimitiveMesh and surface == 0:
@@ -339,6 +360,7 @@ static func count() -> Dictionary:
 ## - any other ArrayMesh (an imported model's, a SurfaceTool's) is read back once (counted, copy_reads in count()), its
 ##   surfaces kept on it (SURFACES), and every later copy of it is made from those.
 ## Materials, metadata, the name and the custom bounds are the source's, as duplicate() gives them.
+const BOXES: StringName = &"gpu_readback_boxes"
 const WHOLE: StringName = &"gpu_readback_whole"
 const SURFACES: StringName = &"gpu_readback_surfaces"
 static func copy(mesh: Mesh) -> Mesh:

@@ -356,15 +356,7 @@ static func crowned(material: Material, mesh: Mesh, surface: int) -> Material:
 
 ## The bounds of one surface of `mesh`, in its own space (the renderer's own record; the whole mesh's where it has none).
 static func surface_box(mesh: Mesh, surface: int) -> AABB:
-	if mesh is PrimitiveMesh or not mesh.get_rid().is_valid():
-		return mesh.get_aabb()
-	var held: Dictionary = RenderingServer.mesh_get_surface(mesh.get_rid(), surface)
-	var box: Variant = held.get("aabb", null)
-	if box is AABB:
-		var found: AABB = box
-		if found.size != Vector3.ZERO:
-			return found
-	return mesh.get_aabb()
+	return GpuReadback.surface_box(mesh, surface)
 
 ## The twin of a palette material drawn from both faces (palette_both.gdshader): for a surface seen from
 ## either side, as a smial's front is from the lane and from inside. One per material, shared.
