@@ -11,10 +11,14 @@ static func bake(catalogue: MapCatalogue, overlay: MapOverlay) -> BakedRooms:
 		paths_drawn = catalogue.layout.paths_drawn
 		for key: Variant in catalogue.rooms:
 			layout[str(key)] = LAYOUT_ROOMS.room_of(catalogue, catalogue.layout, str(key))
+	var trees: Array[String] = []
+	for key: Variant in catalogue.rooms:
+		if RoomFacts.up_a_tree(catalogue, overlay, str(key)):
+			trees.append(str(key))
 	var given: String = OS.get_user_data_dir().path_join("room_fact_fixture_%d.json" % OS.get_process_id())
 	var made: String = given.get_basename() + "_facts.json"
 	var file := FileAccess.open(given, FileAccess.WRITE)
-	file.store_string(JSON.stringify({"rooms": catalogue.rooms, "overlay": overlay.data, "layout": layout, "paths_drawn": paths_drawn}))
+	file.store_string(JSON.stringify({"rooms": catalogue.rooms, "overlay": overlay.data, "layout": layout, "paths_drawn": paths_drawn, "found": {"facts": {"aloft": trees}}}))
 	file.close()
 	var printed: Array = []
 	var run: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake.room_facts import fixture; sys.exit(fixture.main(sys.argv[2:]))"

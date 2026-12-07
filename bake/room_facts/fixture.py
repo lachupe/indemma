@@ -1,5 +1,5 @@
-"""The room facts of a map a Godot test builds in memory (tools/lib/room_fact_fixture.gd): its rooms, overlay and layout pieces in, the
-facts table out, made by the same rules as the bake.
+"""The room facts of a map a Godot test builds in memory (tools/lib/room_fact_fixture.gd): its rooms, overlay, layout pieces and found
+facts (the tree rooms RoomFacts names) in, the facts table out, made by the same rules as the bake.
 
     python3 -m bake.room_facts.fixture --in=MAP.json --out=FACTS.json"""
 from __future__ import annotations
@@ -26,7 +26,7 @@ def table(given):
     data = overlay_mod.empty()
     overlay_mod.layer(data, given.get("overlay") or {})
     layout = Layout(given.get("layout") or {}, bool(given.get("paths_drawn", True)))
-    world = World(catalogue, overlay_mod.Overlay(data, {}), People({}), layout)
+    world = World(catalogue, overlay_mod.Overlay(data, given.get("found") or {}), People({}), layout)
     world.prepare()
     return {"schema": SCHEMA, "rooms": {rid: facts.room_of(world, rid) for rid in catalogue.rooms}}
 
