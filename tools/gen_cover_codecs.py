@@ -15,7 +15,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.dirname(HERE))
 from bake import cover_codecs as cc  # noqa: E402
 
-GD_PATH = os.path.join(ROOT, "src", "shared", "map", "cover_codecs.gd")
+GD_PATH = os.path.join(ROOT, "src", "runtime", "map", "cover_codecs.gd")
 INC_PATH = os.path.join(ROOT, "src", "runtime", "world", "shaders", "cover_codecs.gdshaderinc")
 BANNER = "tools/gen_cover_codecs.py from bake/cover_codecs.py (FEAT.288); do not edit"
 
