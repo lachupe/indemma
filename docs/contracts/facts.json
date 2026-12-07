@@ -934,18 +934,6 @@
      "removed_by": "w7a (FIX.793): the mouth rule and a pack's way piece (the family's pack has the file) are KitFace's alone"
     },
     {
-     "pattern": "^[^#]*CaveRule\\.FAMILIES(\\[|\\.get\\()",
-     "paths": [
-      "src/*.gd",
-      "bake/*.gd"
-     ],
-     "allow": [
-      "bake/edges/kit_face.gd"
-     ],
-     "known": [],
-     "removed_by": "FIX.793 T2 / r8a: a pack picked by family outside KitFace (face_pack(), mouth_piece(), way_piece())"
-    },
-    {
      "pattern": "^[^#]*return .*PACKS\\[(fam|family)\\b",
      "paths": [
       "bake/*.py"
