@@ -319,6 +319,14 @@ class TheArchOfARecord(unittest.TestCase):
         with mock.patch.object(doors.house_models, "building_model", lambda w, rid: "a model"):
             self.assertIn("arch", emitted(step)["1:east|2:west"])
 
+    def test_a_hobbits_hill_is_a_house_with_no_model_of_its_own(self):
+        step = world(OPEN_PAIR, PAIR, said={"1": "A stone archway leads east."})
+        piece(step, "2").update(stands=True, house=["2"])
+        with mock.patch.object(doors.p, "is_smial", lambda w, rooms: True):
+            self.assertNotIn("arch", emitted(step)["1:east|2:west"])
+            unstood = world(OPEN_PAIR, PAIR, said={"1": "A stone archway leads east."})
+            self.assertIn("arch", emitted(unstood)["1:east|2:west"])
+
     def test_a_house_the_layout_stands_with_no_model_keeps_the_arch(self):
         step = world(OPEN_PAIR, PAIR, said={"1": "A stone archway leads east."})
         piece(step, "1").update(stands=True, house=["1"])
