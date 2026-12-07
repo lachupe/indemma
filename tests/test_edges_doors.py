@@ -1,11 +1,12 @@
 import os
 import sys
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
-from bake import edges  # noqa: E402
-from bake.edges import doors, records  # noqa: E402
+from bake import edges, wall_kits  # noqa: E402
+from bake.edges import door_look, doors, records  # noqa: E402
 from bake.room_facts import overlay as overlay_mod  # noqa: E402
 from bake.room_facts.catalogue import Catalogue  # noqa: E402
 from bake.room_facts.layout import WORLD, Layout  # noqa: E402
@@ -45,7 +46,18 @@ def table(step):
     return made, {edge["key"]: edge for edge in made.sides()}
 
 
+def emitted(step):
+    made = records.Records(step)
+    return {edge["key"]: edges.emitted(made, edge) for edge in made.sides()}
+
+
+def piece(step, rid):
+    return dict.__getitem__(step.layout.rooms, rid)
+
+
 PAIR = [("1", "east", "2")]
+OPEN_PAIR = {"1": {"east": way(["2"])}, "2": {"west": way(["1"])}}
+ARCH = {"word": "arch"}
 
 
 class TheDoorOfARecord(unittest.TestCase):
@@ -246,6 +258,194 @@ class TheDoorsSection(unittest.TestCase):
         face = "1:east" if emitted["face"] == "a" else "2:west"
         self.assertEqual(emitted["leaf"], made.doors.section()[face]["leaf"])
         self.assertEqual(emitted["by"], made.doors.section()[face]["by"])
+
+
+class TheKindOfAnArch(unittest.TestCase):
+    def test_a_way_no_word_calls_an_arch_has_none(self):
+        self.assertEqual(door_look.arch_of({}, "elven", "elven", True), {})
+
+    def test_a_ruin_is_a_ruin_whoever_built_it_and_whatever_grows_there(self):
+        self.assertEqual(door_look.arch_of(dict(ARCH, ruin=True, wood=True), "elven", "elven", True)["kind"], "ruin")
+
+    def test_a_wooden_arch_is_the_timber_kits(self):
+        found = door_look.arch_of(dict(ARCH, wood=True), "elven", "", True)
+        self.assertEqual((found["kind"], found["kit"]), ("timber", "timber"))
+
+    def test_an_arch_in_a_barrier_of_growth_is_grown_of_it_unless_it_is_barred(self):
+        self.assertEqual(door_look.arch_of(ARCH, "", "", True)["kind"], "growth")
+        barred = door_look.arch_of(dict(ARCH, bars=True), "", "", True)
+        self.assertNotEqual(barred["kind"], "growth")
+        self.assertTrue(barred["bars"])
+
+    def test_the_elves_arch_stands_in_an_elven_room_or_an_elven_wall(self):
+        self.assertEqual(door_look.arch_of(ARCH, "elven", "", False)["kind"], "elven_open")
+        for kit in wall_kits.kits():
+            if kit.startswith("elven"):
+                self.assertEqual(door_look.arch_of(ARCH, "", kit, False)["kind"], "elven_open", kit)
+
+    def test_an_arch_takes_the_walls_kit_only_where_that_kit_is_worked_and_has_a_gate(self):
+        lent = 0
+        for kit in list(wall_kits.kits()) + ["", "no_such"]:
+            found = door_look.arch_of(ARCH, "", kit, False)
+            self.assertIn(found["kit"], ("", kit, "elven"), kit)
+            if found["kind"] == "kit" and found["kit"]:
+                lent += 1
+                self.assertTrue(wall_kits.has_piece(kit, "gate") and wall_kits.base(kit) == "worked", kit)
+        self.assertTrue(lent)
+
+
+class TheArchOfARecord(unittest.TestCase):
+    def test_words_naming_an_arch_on_the_side_lay_one_on_the_way(self):
+        arch = emitted(world(OPEN_PAIR, PAIR, said={"2": "A stone archway leads west."}))["1:east|2:west"]["arch"]
+        self.assertEqual((arch["kind"], arch["bars"]), ("kit", False))
+        self.assertIn(arch["face"], ("a", "b"))
+
+    def test_a_way_nobody_calls_an_arch_holds_none(self):
+        self.assertNotIn("arch", emitted(world(OPEN_PAIR, PAIR))["1:east|2:west"])
+
+    def test_a_door_in_the_way_leaves_no_arch(self):
+        rooms = {"1": {"east": door(["2"])}, "2": {"west": door(["1"])}}
+        self.assertNotIn("arch", emitted(world(rooms, PAIR, said={"1": "A stone archway leads east."}))["1:east|2:west"])
+
+    def test_a_house_standing_on_either_room_leaves_no_arch(self):
+        for housed in ("1", "2"):
+            step = world(OPEN_PAIR, PAIR, said={"1": "A stone archway leads east."})
+            piece(step, housed).update(stands=True, house=[housed])
+            with mock.patch.object(doors.house_models, "building_model", lambda w, rid: "a model"):
+                self.assertNotIn("arch", emitted(step)["1:east|2:west"], housed)
+
+    def test_a_room_the_layout_stands_no_house_on_keeps_its_arch(self):
+        step = world(OPEN_PAIR, PAIR, said={"1": "A stone archway leads east."})
+        with mock.patch.object(doors.house_models, "building_model", lambda w, rid: "a model"):
+            self.assertIn("arch", emitted(step)["1:east|2:west"])
+
+    def test_a_house_the_layout_stands_with_no_model_keeps_the_arch(self):
+        step = world(OPEN_PAIR, PAIR, said={"1": "A stone archway leads east."})
+        piece(step, "1").update(stands=True, house=["1"])
+        self.assertIn("arch", emitted(step)["1:east|2:west"])
+
+    def test_an_exit_that_leads_off_the_map_still_holds_its_arch(self):
+        found = emitted(world({"1": {"east": way(["9"])}}, said={"1": "A stone archway leads east."}))
+        self.assertEqual(found["1:east|"]["arch"]["face"], "a")
+
+    def test_an_archway_prop_makes_the_arch_where_no_words_do(self):
+        arch = emitted(world(OPEN_PAIR, PAIR, hand={"2": {"hand": ["archway:stone@west"]}}))["1:east|2:west"]["arch"]
+        self.assertEqual((arch["kind"], arch["bars"]), ("kit", False))
+
+    def test_a_ruined_prop_makes_a_ruined_arch_and_a_timber_one_a_timber_arch(self):
+        for stated, kind in (({"state": "ruined"}, "ruin"), ({"state": "broken"}, "ruin"), ({"material": "timber"}, "timber")):
+            hand = {"2": {"hand": [dict(stated, prop="archway:stone@west")]}}
+            self.assertEqual(emitted(world(OPEN_PAIR, PAIR, hand=hand))["1:east|2:west"]["arch"]["kind"], kind, stated)
+
+    def test_a_portcullis_on_either_face_bars_the_arch(self):
+        for room, side in (("1", "east"), ("2", "west")):
+            arch = emitted(world(OPEN_PAIR, PAIR, hand={room: {"hand": ["portcullis@" + side]}}))["1:east|2:west"]["arch"]
+            self.assertTrue(arch["bars"], room)
+
+    def test_the_arch_says_which_word_it_was_read_from(self):
+        arch = emitted(world(OPEN_PAIR, PAIR, said={"1": "The road passes under a gateway to the east."}))["1:east|2:west"]["arch"]
+        self.assertIn("gateway", arch["by"])
+
+
+class TheElvesOpenArch(unittest.TestCase):
+    def facts(self, kit, **changed):
+        said = {"kit": kit, "family": wall_kits.base(kit), "door": False, "mouth": False, "climbs": False, "wide": False, "city": True,
+                "exit_here": True, "rooms": [{"wet": False, "text": "A quiet lawn.", "side": "east"}, {"wet": False, "text": "", "side": "west"}]}
+        said.update(changed)
+        return said
+
+    def open_kits(self):
+        found = [kit for kit in wall_kits.kits() if wall_kits.has_piece(kit, "gate_open")]
+        self.assertTrue(found)
+        return found
+
+    def test_a_kit_with_an_open_gate_stands_it_on_an_open_way(self):
+        for kit in self.open_kits():
+            found = door_look.elven_open(self.facts(kit))
+            self.assertEqual((found["kind"], found["kit"], found["bars"]), ("elven_open", kit, False), kit)
+
+    def test_a_kit_with_no_open_gate_stands_none(self):
+        for kit in wall_kits.kits():
+            if not wall_kits.has_piece(kit, "gate_open"):
+                self.assertEqual(door_look.elven_open(self.facts(kit)), {}, kit)
+        self.assertEqual(door_look.elven_open(self.facts("")), {})
+
+    def test_a_door_a_mouth_a_climb_or_a_wide_open_side_takes_no_arch(self):
+        for kit in self.open_kits():
+            for fact in ("door", "mouth", "climbs", "wide"):
+                self.assertEqual(door_look.elven_open(self.facts(kit, **{fact: True})), {}, fact)
+
+    def test_a_side_of_another_family_than_the_kits_takes_no_arch(self):
+        for kit in self.open_kits():
+            self.assertEqual(door_look.elven_open(self.facts(kit, family="other")), {})
+
+    def test_water_on_either_side_takes_no_arch(self):
+        for kit in self.open_kits():
+            for wet in (0, 1):
+                rooms = [{"wet": at == wet, "text": "", "side": side} for at, side in enumerate(("east", "west"))]
+                self.assertEqual(door_look.elven_open(self.facts(kit, rooms=rooms)), {})
+
+    def test_words_that_leave_the_side_open_take_no_arch_and_words_of_another_side_do_not_matter(self):
+        for kit in self.open_kits():
+            railed = [{"wet": False, "text": "A railing runs along the east.", "side": "east"}]
+            other = [{"wet": False, "text": "A railing runs along the north.", "side": "east"}]
+            self.assertEqual(door_look.elven_open(self.facts(kit, rooms=railed)), {})
+            self.assertTrue(door_look.elven_open(self.facts(kit, rooms=other)))
+
+    def test_outside_a_city_only_an_exits_way_takes_the_arch(self):
+        for kit in self.open_kits():
+            self.assertEqual(door_look.elven_open(self.facts(kit, city=False, exit_here=False)), {})
+            self.assertTrue(door_look.elven_open(self.facts(kit, city=False, exit_here=True)))
+
+
+class TheWayOfALegendHome(unittest.TestCase):
+    def home(self, said=None, **layout):
+        step = world(OPEN_PAIR, PAIR, said=said)
+        piece(step, "2").update(space="space:home", frame="space:home", space_door_only=True, front_way={"room": "1", "to": "2", "dir": "east"},
+                                own_space={"space": "space:home"})
+        piece(step, "2").update(layout)
+        return step
+
+    def test_the_way_out_of_a_legend_home_is_marked_on_the_homes_face(self):
+        home = emitted(self.home())["1:east|2:west"]["home"]
+        self.assertEqual((home["face"], home["doorway"]), ("b", False))
+        self.assertNotIn("house", home)
+
+    def test_a_way_between_rooms_of_no_legend_home_has_no_home(self):
+        self.assertNotIn("home", emitted(world(OPEN_PAIR, PAIR))["1:east|2:west"])
+        step = self.home(space_door_only=False)
+        self.assertNotIn("home", emitted(step)["1:east|2:west"])
+
+    def test_words_that_name_an_opening_on_the_homes_side_make_its_way_a_doorway(self):
+        self.assertTrue(emitted(self.home(said={"2": "An open doorway leads west."}))["1:east|2:west"]["home"]["doorway"])
+
+    def test_words_that_name_an_opening_on_another_side_do_not(self):
+        self.assertFalse(emitted(self.home(said={"2": "An open doorway leads north."}))["1:east|2:west"]["home"]["doorway"])
+
+    def test_the_homes_house_is_a_model_only_where_the_layout_stands_a_legend_house_with_one(self):
+        with mock.patch.object(doors.house_models, "building_model", lambda w, rid: "a model"):
+            stood = self.home(stands=True, house=["2"], own_space={"space": "space:home", "legend_house": True})
+            self.assertEqual(emitted(stood)["1:east|2:west"]["home"]["house"], "model")
+            for lacking in ({"stands": False, "house": []}, {"own_space": {"space": "space:home", "legend_house": False}}):
+                step = self.home(stands=True, house=["2"], own_space={"space": "space:home", "legend_house": True})
+                piece(step, "2").update(lacking)
+                self.assertNotIn("house", emitted(step)["1:east|2:west"]["home"], lacking)
+        modelless = self.home(stands=True, house=["2"], own_space={"space": "space:home", "legend_house": True})
+        self.assertNotIn("house", emitted(modelless)["1:east|2:west"]["home"])
+
+
+class TheLeafAWallLookHangs(unittest.TestCase):
+    def test_a_look_with_a_leaf_of_its_own_hangs_it_on_a_plain_or_wooden_door_and_on_the_names_it_lists(self):
+        for look, row in wall_kits.table()["look_leaves"].items():
+            for word in row.get("has", ()):
+                self.assertTrue(door_look.look_leaf(look, "iron" + word), look)
+            if row.get("plain", False):
+                self.assertTrue(door_look.look_leaf(look, ""), look)
+                self.assertTrue(door_look.look_leaf(look, "wooden door"), look)
+
+    def test_a_look_no_row_names_hangs_no_leaf(self):
+        self.assertFalse(door_look.look_leaf("no_such", "gate"))
+        self.assertFalse(door_look.look_leaf("", ""))
 
 
 if __name__ == "__main__":
