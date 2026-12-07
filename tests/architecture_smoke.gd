@@ -77,7 +77,7 @@ const COUNTED_DIRS: Dictionary[String, Array] = {
 const TEST_KINDS: Array[String] = ["fake_link"]
 const HEIGHT_IMPL: Array = [
 	"res://src/shared/map/height/ground_height.gd", "res://bake/ground/terrain_facts.gd", "res://src/runtime/ground/room_relief.gd",
-	"res://src/runtime/ground/land_height.gd", "res://src/runtime/ground/near_window.gd", "res://src/shared/map/height/relief_height.gd",
+	"res://src/runtime/ground/land_height.gd", "res://src/runtime/map/near_window.gd", "res://src/shared/map/height/relief_height.gd",
 	"res://src/runtime/rooms/ground_field.gd", "res://bake/ground/map_elevation.gd", "res://bake/layout/space_elevation.gd",
 	"res://bake/ground/layout_land.gd", "res://src/runtime/ground/drawn_ground.gd",
 	"res://src/runtime/world/figure_walk.gd",

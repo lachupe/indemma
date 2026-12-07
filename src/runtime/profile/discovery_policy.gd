@@ -22,7 +22,6 @@ var portal_signs: bool = false
 var changes: Array[Array] = []
 var configured_at: int = 0
 var _exits: Dictionary = {}
-var hidden: Dictionary = {}
 
 var revision: int:
 	get:
@@ -132,12 +131,12 @@ func secret_found(id: String, direction: String) -> bool:
 func exit_said(map: MapCatalogue, id: String, direction: String) -> bool:
 	if not enabled or not found_doors_only or not map.rooms.has(id):
 		return true
-	return not TypedRead.dict(hidden, id).has(direction) or secret_found(id, direction)
+	return not BakedEdges.secret(map, id, direction) or secret_found(id, direction)
 
 func secret_unknown(map: MapCatalogue, id: String, direction: String) -> bool:
 	if not enabled or not map.rooms.has(id):
 		return false
-	return TypedRead.dict(hidden, id).has(direction) and not TypedRead.dict(secrets, id).has(direction)
+	return BakedEdges.secret(map, id, direction) and not TypedRead.dict(secrets, id).has(direction)
 
 func exits(map: MapCatalogue, id: String) -> Dictionary:
 	if not enabled:

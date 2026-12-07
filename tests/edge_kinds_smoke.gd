@@ -462,15 +462,15 @@ func run_closures() -> void:
 		for side: int in range(4):
 			for run: Dictionary in RoomFacts.side_runs_of(map.layout, id, side, map.layout.beside(id, side)):
 				for own_way: bool in [true, false]:
-					check_eq(baked.run_closure(id, side, run["rooms"], own_way).get("kind"),
+					check_eq(KnownExits.run_closure_on(map, id, side, run["rooms"], own_way).get("kind"),
 						MapPresentation.boundary(map, overlay, id, side, run["rooms"], own_way, map.layout).get("kind"),
 						"closures: %s %s %s (own way %s) is the bake's" % [id, Grid.SIDES[side], run["rooms"], own_way])
-	var found: Dictionary = baked.run_closure("200", 2, ["201"], true)
+	var found: Dictionary = KnownExits.run_closure_on(map, "200", 2, ["201"], true)
 	check(bool(found.get("door", false)), "closures: a secret door with Discovery off is a door: %s" % found)
 	map.discovery.enabled = true
 	for room: String in map.rooms:
 		map.discovery.visited[room] = true
-	var unfound: Dictionary = baked.run_closure("200", 2, ["201"], true)
+	var unfound: Dictionary = KnownExits.run_closure_on(map, "200", 2, ["201"], true)
 	check(not bool(unfound.get("door", false)) and not bool(unfound.get("opening", false)),
 		"closures: a secret door not found is no door nor opening: %s" % unfound)
 	check_eq(unfound, BakedEdges.OPEN_SIDE.merged(MapPresentation.boundary(map, overlay, "200", 2, ["201"], true, map.layout), true),
@@ -478,4 +478,4 @@ func run_closures() -> void:
 	map.discovery.secrets["200"] = {"east": true}
 	map.discovery.secrets["201"] = {"west": true}
 	map.discovery.map_revision += 1
-	check(bool(baked.run_closure("200", 2, ["201"], true).get("door", false)), "closures: found, the secret door is the bake's door again")
+	check(bool(KnownExits.run_closure_on(map, "200", 2, ["201"], true).get("door", false)), "closures: found, the secret door is the bake's door again")

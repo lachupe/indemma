@@ -210,7 +210,7 @@ static func sign_kinds(catalogue: MapCatalogue, id: String, direction: String, m
 	var flags: Array = entry.get("flags", [])
 	if manner.is_empty():
 		manner = str(BakedRooms.exit_value(catalogue, id, direction, "manner"))
-	var taken: String = BakedRooms.target(catalogue, id, direction)
+	var taken: String = KnownExits.target(catalogue, id, direction)
 	var onward: bool = not taken.is_empty() and not BakedRooms.deathtrap(catalogue, taken)
 	if manner.begins_with("climb") and Grid.SIDES.has(direction):
 		signs.append(SIGN_CLIMB)
@@ -367,7 +367,7 @@ static func hidden_down(view: MapRoomView, entry: Dictionary, direction: String)
 static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction: String, found_lid: Dictionary = {}) -> void:
 	if not "DOOR" in entry.get("flags", []) or WayShape.arrow_only(view.anchors.get("exit:" + direction, {})): return
 	var catalogue: MapCatalogue = view.room_build.catalogue if view.room_build != null else null
-	if direction == "up" and catalogue != null and catalogue.layout.is_bridge(BakedRooms.far_end(catalogue, view.id, "up")): return
+	if direction == "up" and catalogue != null and catalogue.layout.is_bridge(KnownExits.far_end(catalogue, view.id, "up")): return
 	var hidden: bool = found_lid.is_empty() and hidden_hatch(view, entry, direction)
 	if hidden and direction != "down": return
 	var anchor: Dictionary = view.anchors.get("exit:" + direction, {})

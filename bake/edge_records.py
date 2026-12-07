@@ -1,7 +1,7 @@
 """The rooms of one way record of data/world/edges.json.gz, for the bake's Python readers (fact `exit.record`, FIX.833).
 
 Every exit of the map is exactly one record: a mirrored pair names both rooms (`a`, `b`); a bent exit, a loop and an exit with
-several rooms are a one-face record of `a` alone with the room it leads to in `far` (src/shared/rooms/edge_way.gd far_of(),
+several rooms are a one-face record of `a` alone with the room it leads to in `far` (src/shared/map/edge_way.gd far_of(),
 which this mirrors). A reader that asks for a record's two rooms asks here, never `x['b']`: a one-face record has none.
 """
 from __future__ import annotations

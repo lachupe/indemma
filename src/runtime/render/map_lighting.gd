@@ -273,7 +273,7 @@ static func open_mouths(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 		return 0
 	var count: int = 0
 	for side: int in range(4):
-		var edge: Dictionary = BakedEdges.closure_on(catalogue, id, side)
+		var edge: Dictionary = KnownExits.closure_on(catalogue, id, side)
 		if bool(edge.get("mouth", false)) and not bool(edge["door"]):
 			count += 1
 	return count
@@ -350,7 +350,7 @@ var first_person: bool = false
 static func gloom_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> float:
 	if BakedRooms.look_sky(catalogue, id) != BakedRooms.OPEN:
 		return 0.0
-	return clampf(maxf(float(overlay.resolve(catalogue, id).get("gloom", 0.0)), BakedRooms.gloom(catalogue, id)), 0.0, 1.0)
+	return clampf(maxf(float(overlay.resolve(catalogue, id).get("gloom", 0.0)), Canopy.gloom_of(BakedRooms.canopy(catalogue, id), catalogue.field(id, "light", "") == "DARK")), 0.0, 1.0)
 
 static func through_mouth(open_now: Dictionary, share: float) -> Dictionary:
 	var rock: Dictionary = SKIES[BakedRooms.UNDERGROUND]

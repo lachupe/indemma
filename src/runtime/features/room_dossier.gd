@@ -371,7 +371,7 @@ static func exits(sources: Sources, id: String) -> Dictionary:
 		parts.append("→ " + (", ".join(names) if not names.is_empty() else "unknown"))
 		var flags: Array = entry.get("flags", [])
 		if "DOOR" in flags:
-			var door: String = BakedRooms.door_name(catalogue, id, direction)
+			var door: String = KnownExits.door_name(catalogue, id, direction)
 			var state: String = ""
 			if sources.door_state != null and id == sources.body_room:
 				state = ", open" if sources.door_state.is_open(DoorStateScript.key_of(catalogue, id), direction) else ", shut"
@@ -382,7 +382,7 @@ static func exits(sources: Sources, id: String) -> Dictionary:
 		if not words.is_empty():
 			parts.append(", ".join(words))
 		if sources.overlay != null:
-			var road: Dictionary = BakedRooms.road(catalogue, id, direction)
+			var road: Dictionary = KnownExits.road(catalogue, id, direction)
 			if not road.is_empty():
 				parts.append(str(road.get("classification", "road")))
 		whys.append("exit flags " + JSON.stringify(flags))
@@ -691,11 +691,11 @@ static func ways(sources: Sources, id: String) -> Dictionary:
 				add(found, "Arrow " + str(jump["direction"]), "to %s%s" % [str(jump["to"]), " (fall)" if bool(jump.get("fall", false)) else ""],
 					"ExitLines", "the rooms do not touch where the layout stands them, so the exit is drawn as an arrow")
 	if sources.overlay != null:
-		var roads: Dictionary = BakedRooms.roads(catalogue, id)
+		var roads: Dictionary = KnownExits.roads(catalogue, id)
 		for direction: Variant in roads:
 			add(found, "Road " + str(direction), roads[direction], "MapPresentation.roads")
 		for side: int in range(4):
-			var entry: Dictionary = BakedEdges.entry_on(catalogue, id, side)
+			var entry: Dictionary = KnownExits.entry_on(catalogue, id, side)
 			if not entry.is_empty():
 				var door: Dictionary = BakedEdges.door_on(catalogue, id, side)
 				var look: String = "%s %s" % [str(door.get("leaf", "unbaked")), str(door.get("material", ""))] if door.has("leaf") else "unbaked (no record: a plain plank)"

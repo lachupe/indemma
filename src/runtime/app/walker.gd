@@ -671,7 +671,7 @@ func come_out_of_way(figure: EntityView, id: String, direction: String, goal: Ve
 	var climb_anchor: Dictionary = anchor
 	var climb_direction: String = direction
 	if WayShape.arrow_only(anchor) and not anchor.has("ground_route"):
-		var far: String = BakedRooms.far_end(ports.map.catalogue(), id, direction)
+		var far: String = KnownExits.far_end(ports.map.catalogue(), id, direction)
 		var back: String = BakedRooms.opposite(direction)
 		var drawn: Dictionary = ports.map.window().places(far).get("exit:" + back, {}) if not far.is_empty() else {}
 		if drawn.has("way") and not WayShape.arrow_only(drawn) and not drawn.has("ground_route"):

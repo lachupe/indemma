@@ -24,7 +24,7 @@ func run() -> void:
 	var held: BakedRooms = RoomFactFixture.bake(map, overlay)
 	var meadow: MapRoomView = built(map, overlay, "1")
 	check(not meadow.indoor and meadow.sky == BakedRooms.OPEN, "A meadow the bake calls open is drawn open")
-	check(BakedEdges.secret(map, "1", "east") and BakedRooms.door_name(map, "1", "east") == "slab",
+	check(BakedEdges.secret(map, "1", "east") and KnownExits.door_name(map, "1", "east") == "slab",
 		"The bake writes the secret door and its name")
 	var told: Dictionary = (held.rooms["1"] as Dictionary).duplicate(true)
 	told["indoor"] = true
@@ -35,10 +35,10 @@ func run() -> void:
 	var cave: MapRoomView = built(map, overlay, "1")
 	check(cave.indoor and cave.sky == BakedRooms.UNDERGROUND, "The game draws what the bake says, not what the words say")
 	map.discovery.enabled = true
-	check(BakedRooms.door_name(map, "1", "east").is_empty() and BakedRooms.target(map, "1", "east").is_empty(),
+	check(KnownExits.door_name(map, "1", "east").is_empty() and KnownExits.target(map, "1", "east").is_empty(),
 		"Discovery hides the secret door not found")
 	map.discovery.secrets["1"] = {"east": true}
-	check(BakedRooms.target(map, "1", "east") == "2", "and shows it once found")
+	check(KnownExits.target(map, "1", "east") == "2", "and shows it once found")
 	held.rooms.erase("2")
 	check(BakedRooms.room(map, "2") == BakedRooms.PLAIN, "A room the bake never saw is plain")
 	print("Room facts drawn smoke: " + ("FAILED" if failed else "ok"))

@@ -63,7 +63,10 @@ static func attach(view: Node, field: CaveRoomField) -> void:
 		view.set_meta(META, field)
 
 static func of(room: Node) -> CaveRoomField:
-	return room.get_meta(META) as CaveRoomField if room != null and room.has_meta(META) else null
+	if room == null or not room.has_meta(META):
+		return null
+	var held: Object = room.get_meta(META)
+	return held as CaveRoomField
 
 static func in_rock(room: Node, point: Vector3, radius: float) -> bool:
 	var field: CaveRoomField = of(room)
@@ -92,15 +95,17 @@ static func takes_ceiling(room: Node) -> bool:
 		return false
 	var own: Variant = room.get("ceiling")
 	if own is Node3D:
-		(own as Node3D).visible = false
+		var node: Node3D = own
+		node.visible = false
 	return true
 
 static func in_shell(file: CaveShellFile, id: String) -> CaveRoomField:
 	if file == null or not file.frame_of.has(id):
 		return null
 	var frame: String = file.frame_of[id]
-	var held: Dictionary = file.fields_of(frame, read_fields.bind(file, file.frames[frame]["fields"] as Array))
-	return held.get(id) as CaveRoomField
+	var held: Dictionary = file.fields_of(frame, read_fields.bind(file, TypedRead.arr_of(file.frames[frame]["fields"])))
+	var found: Object = held.get(id)
+	return found as CaveRoomField
 
 static func read_fields(file: CaveShellFile, row: Array) -> Dictionary:
 	var out: Dictionary = {}

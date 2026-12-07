@@ -531,7 +531,7 @@ func update_openings() -> void:
 			var side: int = Grid.SIDES.find(direction)
 			if side < 0 or BakedRooms.visible(catalogue, local, direction):
 				continue
-			if bool(BakedEdges.closure_on(catalogue, local, side)["opening"]):
+			if bool(KnownExits.closure_on(catalogue, local, side)["opening"]):
 				continue
 			wanted[local + ":" + str(side)] = true
 			for other: String in catalogue.layout.beside(local, side):

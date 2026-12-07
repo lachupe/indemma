@@ -20,7 +20,7 @@ trapdoor-or-chute 41, portal-or-magic 20, far-jump 121, guarded-or-door 86, maze
 silent 274, bent-way 184, reverse-unmapped 152, into-deathtrap 36 (README §1.2). Every drawing step after this
 one reads that kind.
 
-- Add to `EdgeWay` (`src/shared/rooms/edge_way.gd`, `src/shared/rooms/edge_ways.gd`): `one_way_kind` (the study's kinds),
+- Add to `EdgeWay` (`src/shared/map/edge_way.gd`, `src/shared/rooms/edge_ways.gd`): `one_way_kind` (the study's kinds),
   `high_face` (a or b, the face the way leaves from), `cue` (the quote of the sentence that says why) and the
   evidence (flag, words, way back length). Port the order of tests from the study's `tools/oneways_census.py`
   `classify()`, reading words through RuleSettings patterns, not inline regex.

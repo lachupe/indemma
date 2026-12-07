@@ -158,7 +158,7 @@ static func road_leaves(catalogue: MapCatalogue, room_id: String, side: int, fac
 	var partner: String
 	var toward: Vector3
 	var lists: Array = []
-	var held: Dictionary = facts if not facts.is_empty() else BakedRooms.side_facts(catalogue, room_id)[side]
+	var held: Dictionary = facts if not facts.is_empty() else KnownExits.side_facts(catalogue, room_id)[side]
 	partner = held["partner"]
 	toward = held["toward"]
 	lists = held["lists"]

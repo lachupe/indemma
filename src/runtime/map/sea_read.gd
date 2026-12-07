@@ -10,8 +10,8 @@ static func water_drop_across(catalogue: MapCatalogue, id: String, side: int) ->
 	return NAN if lowest == INF else lowest - layout.ground.room_floor(id)
 
 static func sea_level(layout: MapLayout, space: StringName, storey: int) -> float:
-	var held: Variant = (layout.sea_levels.get(str(space), {}) as Dictionary).get(str(storey))
-	return float(held) if held != null else NAN
+	var held: Variant = TypedRead.dict(layout.sea_levels, str(space)).get(str(storey))
+	return TypedRead.num_of(held) if held != null else NAN
 
 static func of_room(layout: MapLayout, id: String) -> float:
 	var frame: StringName = layout.frame_of(id)

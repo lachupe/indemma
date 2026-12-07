@@ -13,10 +13,10 @@ func _held() -> Dictionary:
 func key_of(id: String) -> String:
 	if catalogue == null or not catalogue.drawn(id):
 		return ""
-	return str((_held().get("keys", {}) as Dictionary).get(id, ""))
+	return TypedRead.text(TypedRead.dict(_held(), "keys"), id)
 
 func building(key: String) -> Dictionary:
-	var held: Variant = (_held().get("clusters", {}) as Dictionary).get(key)
+	var held: Variant = TypedRead.dict(_held(), "clusters").get(key)
 	return held if held is Dictionary else {}
 
 func keys_among(ids: Array) -> Dictionary[String, bool]:
@@ -51,7 +51,7 @@ static func keeps_inside(map_data: MapCatalogue, id: String) -> bool:
 static func ways_out(roof: Dictionary, from: Array) -> Array[Array]:
 	var found: Array[Array] = []
 	for way: Variant in roof.get("ways", []):
-		if from.has((way as Array)[0]):
+		if from.has(TypedRead.arr_of(way)[0]):
 			found.append(way)
 	return found
 
@@ -114,7 +114,7 @@ static func main_footprint(cluster: Dictionary, layout: MapLayout) -> Dictionary
 		rooms.append(str(cluster["rooms"][i]))
 		cells.append(cluster["cells"][i])
 		eaves.append(all_eaves[i] if i < all_eaves.size() else [true, true, true, true])
-		capped.append(i < all_capped.size() and bool(all_capped[i]))
+		capped.append(i < all_capped.size() and TypedRead.flag_of(all_capped[i]))
 	var anchor: String = str(cluster["anchor"])
 	if not anchor in rooms:
 		anchor = rooms[0]
@@ -140,20 +140,20 @@ static func level_part(cluster: Dictionary, level: int, top: int) -> Dictionary:
 	var all_eaves: Array = cluster.get("eaves", [])
 	var all_capped: Array = cluster.get("capped", [])
 	var same_caps: bool = true
-	for i: int in range((cluster["cells"] as Array).size()):
+	for i: int in range(TypedRead.arr(cluster, "cells").size()):
 		var cell: Vector3i = cluster["cells"][i]
 		if cell.z != level:
 			continue
 		rooms.append(str(cluster["rooms"][i]))
 		cells.append(cell)
 		eaves.append(all_eaves[i] if i < all_eaves.size() else [true, true, true, true])
-		var was: bool = i < all_capped.size() and bool(all_capped[i])
+		var was: bool = i < all_capped.size() and TypedRead.flag_of(all_capped[i])
 		var drawn_over: bool = was and level + 1 <= top
 		capped.append(drawn_over)
 		same_caps = same_caps and drawn_over == was
 	if rooms.is_empty():
 		return {}
-	if rooms.size() == (cluster["rooms"] as Array).size():
+	if rooms.size() == TypedRead.arr(cluster, "rooms").size():
 		if same_caps:
 			return cluster
 		var uncovered: Dictionary = cluster.duplicate()

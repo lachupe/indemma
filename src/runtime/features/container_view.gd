@@ -361,7 +361,7 @@ func _boundary(side: int) -> Dictionary:
 	var overlay: MapOverlay = ctx.map.overlay() if ctx != null else null
 	if catalogue == null or overlay == null or not catalogue.rooms.has(shown_room):
 		return {"kind": "stone", "opening": false}
-	return BakedEdges.closure_on(catalogue, shown_room, side)
+	return KnownExits.closure_on(catalogue, shown_room, side)
 
 func stand_in(keyword: String, state: Dictionary, view: Node3D) -> Node3D:
 	var node := Node3D.new()

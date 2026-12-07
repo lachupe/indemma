@@ -385,7 +385,7 @@ func build_cap() -> void:
 			if not Vector2i(covered.x, covered.y) in cells:
 				cells.append(Vector2i(covered.x, covered.y))
 		for side: int in range(4):
-			var edge: Dictionary = BakedEdges.closure_on(catalogue, id, side)
+			var edge: Dictionary = KnownExits.closure_on(catalogue, id, side)
 			if bool(edge.get("mouth", false)):
 				mouths.append({"cell": flat, "side": side})
 			elif cap_door(id, side, edge):
@@ -938,7 +938,7 @@ func build_ground() -> void:
 				continue
 			widths[side] = painted[side]
 			for room: String in layout.rooms_at(parent, cell + Grid.OFFSETS[side]):
-				var road: Dictionary = BakedRooms.road(catalogue, room, Grid.SIDES[(side + 2) % 4], true)
+				var road: Dictionary = TypedRead.dict_of(BakedRooms.exit_value(catalogue, room, Grid.SIDES[(side + 2) % 4], "road"))
 				if not road.is_empty():
 					styles[side] = float(MapTerrain.STYLE_IDS[road["style"]])
 		var middle: Vector3 = RectIndex.units(cell)

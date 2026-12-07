@@ -413,7 +413,7 @@ static func gather(catalogue: MapCatalogue, overlay: MapOverlay, entries: Dictio
 			# The ways out by a side (to any room), for the trodden track.
 			var ways := PackedInt32Array()
 			for side: int in range(4):
-				if BakedRooms.shown(catalogue, id, Grid.SIDES[side]):
+				if KnownExits.shown(catalogue, id, Grid.SIDES[side]):
 					ways.append(side)
 			# The sides the room keeps its wall on (kept_side()), for the rock over them.
 			var kept := PackedInt32Array()
@@ -467,7 +467,7 @@ static func gather(catalogue: MapCatalogue, overlay: MapOverlay, entries: Dictio
 ## open floor. The rock over it
 ## (brows_of()) hides the wall's top in the dark. Main thread.
 static func kept_side(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, place: String) -> bool:
-	var boundary: Dictionary = BakedEdges.closure_on(catalogue, id, side)
+	var boundary: Dictionary = KnownExits.closure_on(catalogue, id, side)
 	if str(boundary.get("kind", "none")) == "none":
 		return false
 	if bool(boundary.get("door", false)):

@@ -180,7 +180,7 @@ static func band_site(view: MapRoomView, ctx: Dictionary, across: Dictionary) ->
 	var other: String = str(ctx.get("across_room", ""))
 	if view.room_build != null and not other.is_empty():
 		for direction: String in ["up", "down"]:
-			theirs = theirs and not BakedRooms.shown(view.room_build.catalogue, other, direction)
+			theirs = theirs and not KnownExits.shown(view.room_build.catalogue, other, direction)
 	elif other.is_empty():
 		theirs = false
 	ctx["hill_theirs"] = theirs
@@ -326,7 +326,7 @@ static func band_closed(view: MapRoomView, layout: MapLayout, frame: StringName,
 		var facing: int = side if not here.is_empty() else (side + 2) % 4
 		if not band_shore(view, room, [], kind) or BakedRooms.indoor(view.room_build.catalogue, room):
 			return false
-		var bound: Dictionary = BakedEdges.run_closure_on(view.room_build.catalogue, room, facing, [], true)
+		var bound: Dictionary = KnownExits.run_closure_on(view.room_build.catalogue, room, facing, [], true)
 		return str(bound["kind"]) == kind and not bool(bound["opening"]) and not bool(bound["door"])
 	if here.size() != 1 or there.size() != 1 or str(here[0]) == str(there[0]):
 		return false
@@ -338,7 +338,7 @@ static func band_closed(view: MapRoomView, layout: MapLayout, frame: StringName,
 			return false
 		if not MapLayout.unit_room(layout, room) and not band_clear_room(view, room):
 			return false
-		var bound: Dictionary = BakedEdges.run_closure_on(view.room_build.catalogue, room, int(pair[1]), [pair[2]], true)
+		var bound: Dictionary = KnownExits.run_closure_on(view.room_build.catalogue, room, int(pair[1]), [pair[2]], true)
 		if str(bound["kind"]) != kind or bool(bound["opening"]) or bool(bound["door"]):
 			return false
 	return true
@@ -367,7 +367,7 @@ static func band_line_setup(view: MapRoomView, ctx: Dictionary, into: float, bes
 	var other: String = str(ctx.get("across_room", ""))
 	if view.room_build != null and not other.is_empty():
 		for direction: String in ["up", "down"]:
-			theirs = theirs or BakedRooms.shown(view.room_build.catalogue, other, direction)
+			theirs = theirs or KnownExits.shown(view.room_build.catalogue, other, direction)
 	var plus_ok: bool = near_ok if into > 0.0 else far_ok
 	var minus_ok: bool = far_ok if into > 0.0 else near_ok
 	var plus_ways: bool = mine if into > 0.0 else theirs
@@ -464,7 +464,7 @@ static func band_clear_room(view: MapRoomView, room: String) -> bool:
 	if view.room_build == null:
 		return false
 	for direction: String in ["up", "down"]:
-		if BakedRooms.shown(view.room_build.catalogue, room, direction):
+		if KnownExits.shown(view.room_build.catalogue, room, direction):
 			return false
 	for facing: int in range(4):
 		if not SpaceRead.inner_footprint(view.room_build.layout, room, facing).is_empty():
@@ -537,7 +537,7 @@ static func band_foreign(view: MapRoomView, side: int, other: String, rects: Arr
 	var shift: Vector2 = Vector2(view.normals[side].x, view.normals[side].z) * Grid.SIZE
 	var ways: Array[String] = []
 	for direction: String in ["up", "down"]:
-		if BakedRooms.shown(view.room_build.catalogue, other, direction):
+		if KnownExits.shown(view.room_build.catalogue, other, direction):
 			ways.append(direction)
 	if not ways.is_empty():
 		var theirs: Dictionary = RoomAnchors.resolve(view.room_build.catalogue, view.room_build.overlay, other, ways)

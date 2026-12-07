@@ -94,9 +94,6 @@ static func kit(catalogue: MapCatalogue, id: String) -> Dictionary:
 static func visible(catalogue: MapCatalogue, id: String, direction: String) -> bool:
 	return TypedRead.flag(exit(catalogue, id, direction), "visible")
 
-static func shown(catalogue: MapCatalogue, id: String, direction: String) -> bool:
-	return visible(catalogue, id, direction) and not DiscoveryPolicy.of(catalogue).secret_unknown(catalogue, id, direction)
-
 static func opposite(direction: String) -> String:
 	return {"west": "east", "east": "west", "north": "south", "south": "north", "up": "down", "down": "up"}.get(direction, "")
 
@@ -128,34 +125,6 @@ static func on_side(catalogue: MapCatalogue, id: String, key: String, side: int)
 static func exit_value(catalogue: MapCatalogue, id: String, direction: String, key: String) -> Variant:
 	return exit(catalogue, id, direction).get(key, NO_EXIT[key])
 
-static func target(catalogue: MapCatalogue, id: String, direction: String) -> String:
-	if DiscoveryPolicy.of(catalogue).secret_unknown(catalogue, id, direction):
-		return ""
-	return str(exit_value(catalogue, id, direction, "target"))
-
-static func door_name(catalogue: MapCatalogue, id: String, direction: String) -> String:
-	if DiscoveryPolicy.of(catalogue).secret_unknown(catalogue, id, direction):
-		return ""
-	return str(exit_value(catalogue, id, direction, "door_name"))
-
-static func road(catalogue: MapCatalogue, id: String, direction: String, whole: bool = false) -> Dictionary:
-	if not whole and DiscoveryPolicy.of(catalogue).secret_unknown(catalogue, id, direction):
-		return {}
-	return TypedRead.dict_of(exit_value(catalogue, id, direction, "road"))
-
-static func roads(catalogue: MapCatalogue, id: String) -> Dictionary:
-	var out: Dictionary = {}
-	var held: Dictionary = record(catalogue, id, "roads")
-	for direction: Variant in held:
-		if not DiscoveryPolicy.of(catalogue).secret_unknown(catalogue, id, str(direction)):
-			out[direction] = held[direction]
-	return out
-
-static func far_end(catalogue: MapCatalogue, id: String, direction: String) -> String:
-	if DiscoveryPolicy.of(catalogue).secret_unknown(catalogue, id, direction):
-		return ""
-	return str(exit_value(catalogue, id, direction, "far_end"))
-
 static func sides(catalogue: MapCatalogue, id: String, key: String) -> Array[int]:
 	var out: Array[int] = []
 	for item: Variant in TypedRead.arr_of(value(catalogue, id, key)):
@@ -174,14 +143,6 @@ static func marks(catalogue: MapCatalogue, id: String) -> Dictionary[String, boo
 		out[other] = true
 	return out
 
-static func named(catalogue: MapCatalogue, id: String, direction: String, entry: Dictionary) -> Dictionary:
-	var name: String = door_name(catalogue, id, direction)
-	if entry.is_empty() or not str(entry.get("door_name", "")).is_empty() or name.is_empty():
-		return entry
-	var copy: Dictionary = entry.duplicate()
-	copy["door_name"] = name
-	return copy
-
 static func water_bank_shown(catalogue: MapCatalogue, water: String, water_open: bool, land: String, land_open: bool) -> bool:
 	return not water_open and land_open and flag(catalogue, water, "watery") and not flag(catalogue, land, "watery")
 
@@ -191,9 +152,6 @@ static func tint(catalogue: MapCatalogue, id: String, key: String) -> Color:
 
 static func canopy(catalogue: MapCatalogue, id: String) -> StringName:
 	return StringName(word(catalogue, id, "canopy"))
-
-static func gloom(catalogue: MapCatalogue, id: String) -> float:
-	return Canopy.gloom_of(canopy(catalogue, id), catalogue.field(id, "light", "") == "DARK")
 
 static func cave_masonry(catalogue: MapCatalogue, id: String, side: int, across: Variant = null) -> String:
 	var own: String = word(catalogue, id, "rock")
@@ -205,7 +163,11 @@ static func cave_masonry(catalogue: MapCatalogue, id: String, side: int, across:
 			return theirs
 	return ""
 
-static func side_facts(catalogue: MapCatalogue, id: String) -> Array[Dictionary]:
+static func side_secrets(catalogue: MapCatalogue, id: String, side: int) -> Array:
+	var held: Dictionary = record(catalogue, id, "sides")
+	return [] if held.is_empty() else TypedRead.arr_of(TypedRead.arr(held, "secrets")[side])
+
+static func side_facts(catalogue: MapCatalogue, id: String, known: Array[bool]) -> Array[Dictionary]:
 	var layout: MapLayout = catalogue.layout
 	var held: Dictionary = record(catalogue, id, "sides")
 	var lists: Array = []
@@ -215,11 +177,7 @@ static func side_facts(catalogue: MapCatalogue, id: String) -> Array[Dictionary]
 	for side: int in range(4):
 		var pick: Dictionary = {}
 		if not held.is_empty():
-			var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
-			var known: bool = TypedRead.arr_of(TypedRead.arr(held, "secrets")[side]).all(func(pair: Variant) -> bool:
-				var said: Array = TypedRead.arr_of(pair)
-				return policy == null or not policy.secret_unknown(catalogue, str(said[0]), str(said[1])))
-			pick = TypedRead.dict_of(TypedRead.arr(held, "found" if known else "hidden")[side])
+			pick = TypedRead.dict_of(TypedRead.arr(held, "found" if known[side] else "hidden")[side])
 		var targets: Array = TypedRead.arr(pick, "targets")
 		var span: Vector2 = RoomSpots.side_span(layout.rect_of(id), side)
 		var along: float = TypedRead.num(pick, "along", (span.x + span.y) * 0.5)

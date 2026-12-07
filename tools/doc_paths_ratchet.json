@@ -255,7 +255,7 @@
   "src/runtime/hud/zone_notice.gd": 1,
   "src/runtime/world/shaders/world_terrain.gdshader": 2,
   "src/shared/core/json_file.gd": 1,
-  "src/shared/rooms/edge_way.gd": 3,
+  "src/shared/map/edge_way.gd": 3,
   "tests/account_screen_smoke.gd": 1,
   "tests/clashes_smoke.gd": 1,
   "tests/equipment_doll_smoke.gd": 1,

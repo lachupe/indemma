@@ -71,7 +71,7 @@ func space_shown(space: StringName, everything: bool = false) -> bool:
 	return everything or _seed.discovery.space_drawn(_seed, space)
 
 func exit_shown(id: String, side: String) -> bool:
-	return has(id) and BakedRooms.shown(_seed, id, side)
+	return has(id) and KnownExits.shown(_seed, id, side)
 
 ## The exits of room `id` as the minimap draws them, by direction.
 func exits_of(id: String) -> Dictionary:
@@ -79,11 +79,10 @@ func exits_of(id: String) -> Dictionary:
 		return {}
 	return _seed.exits_of(id)
 
-## The room a step from `id` through `side` takes, "" for none (BakedRooms.target()).
 func step_target(id: String, side: String) -> String:
 	if not has(id):
 		return ""
-	return BakedRooms.target(_seed, id, side)
+	return KnownExits.target(_seed, id, side)
 
 ## Whether the exit of `id` across `side` to `target` is drawn one way (ExitSigns.says_one_way()).
 func one_way(id: String, side: String, target: String) -> bool:
@@ -110,7 +109,7 @@ func ground_colour(id: String, fallback: String) -> Color:
 
 ## Whether a road leaves room `id` across `side`.
 func road(id: String, side: String) -> bool:
-	return overlay != null and not BakedRooms.road(_seed, id, side).is_empty()
+	return overlay != null and not KnownExits.road(_seed, id, side).is_empty()
 
 ## The minimap's room for MUME's room id `mapid` (the group's members, the body), "" for one the map does not have.
 func room_of_server(mapid: int) -> String:

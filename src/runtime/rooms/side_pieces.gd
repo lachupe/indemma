@@ -149,7 +149,7 @@ static func drawer_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 		return "way_in"
 	if BakedRooms.flag(catalogue, id, "aloft"):
 		return "aloft"
-	var way: Dictionary = ways.closure(id, side)
+	var way: Dictionary = KnownExits.closure_on(catalogue, id, side)
 	var opening: bool = bool(way.get("opening", false)) or MapRoomView.listed_openings.has(id + ":" + str(side))
 	for other: String in catalogue.layout.beside(id, side):
 		opening = opening or ElevationRead.eased_between(catalogue.layout, id, other)

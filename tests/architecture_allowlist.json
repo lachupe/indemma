@@ -254,8 +254,7 @@
 			"res://src/shared/map/cave_shell_file.gd": 1,
 			"res://src/runtime/rooms/feature_layer.gd": 1,
 			"res://src/shared/map/overlay_io.gd": 3,
-			"res://src/shared/map/overlay_provenance.gd": 1,
-			"res://src/runtime/rooms/baked_edges.gd": 1
+			"res://src/shared/map/overlay_provenance.gd": 1
 		},
 		"json_write": {
 			"res://src/runtime/render/shader_warmup.gd": 2
@@ -457,11 +456,7 @@
 			"res://src/runtime/rooms/side_dressing.gd": 1,
 			"res://src/runtime/render/warm_materials.gd": 1,
 			"res://src/runtime/profile/profile_races.gd": 1,
-			"res://src/shared/map/map_catalogue.gd": 1,
-			"res://src/runtime/rooms/map_terrain.gd": 1,
-			"res://bake/rooms/map_presentation.gd": 1,
-			"res://bake/layout/room_layout.gd": 1,
-			"res://bake/ways/way_rules.gd": 1
+			"res://src/runtime/rooms/map_terrain.gd": 1
 		},
 		"mume_text": {
 			"res://src/runtime/hud/group_calls.gd": 2,
@@ -771,19 +766,14 @@
 			"res://src/shared/map/cave_shell_file.gd": "The bake's cave-shell file's JSON head.",
 			"res://src/runtime/rooms/feature_layer.gd": "A feature layer file (gz) of the bake or the hand.",
 			"res://src/shared/map/overlay_io.gd": "A layer file's text and its own patched text read back; a key of the layer's own lines.",
-			"res://src/shared/map/overlay_provenance.gd": "An object cut out of a layer file's own text.",
-			"res://src/runtime/rooms/baked_edges.gd": "The bake's edges.json.gz."
+			"res://src/shared/map/overlay_provenance.gd": "An object cut out of a layer file's own text."
 		},
 		"upward_edge": {
 			"res://src/runtime/rooms/side_dressing.gd": "SideFalloff (world): the one falloff of a soft side, ported from the land shader, read here for a wood's trees and the open room's spill (FEAT.306); it reads the cover map the world holds.",
 			"res://src/runtime/render/warm_materials.gd": "InstanceSurround (world): the start-up warm-up warms the surround's three shaders. Bake-side code must not name it, so it stays here, in a file the bake does not reach (ARCH.22).",
 			"res://src/runtime/profile/profile_races.gd": "EntityView.HEIGHT (bodies), the default height of a race. Cut by moving the figure height down (core or data) with EntityView aliasing it; src/runtime/bodies/entity_view.gd is claimed by RC: Combat looks (2026-10-02).",
-			"res://src/shared/map/map_catalogue.gd": "DiscoveryPolicy (profile): the catalogue holds the player's discovery policy. The policy reads ProfileKnowledge, so it cannot move down; an inversion means a map-layer base type for the field, through which its 181 uses in 42 files would have to go. Not cheap.",
-			"res://bake/rooms/map_presentation.gd": "EdgeWays (rooms): local_boundary() closes a side with a door by the edge's one look (EdgeWays.look_on(), FEAT.141 package 2: door_look() asked once per edge, T5). Cut by moving EdgeWay/EdgeWays down to world or map, which needs their reads of RoomDoors, BarrierOpening and RoomBorders inverted first (2026-10-29).",
 			"res://src/runtime/rooms/map_terrain.gd": "LocalSpaceRoot (world): GROUND_TUCK for a miniature's ground (less() moved to RectCut). Cut by moving it down (rooms or ground) with LocalSpaceRoot aliasing them; src/runtime/rooms/map_terrain.gd is claimed by RC: Indemma code review (2026-10-02).",
-			"res://src/runtime/rooms/room_ceiling.gd": "MapWindow (world): plan_for() reads the neighbour's built view from the window's views. Cut by a hook through MapRoomView.build() -> RoomCeiling.build() (src/runtime/rooms/map_room_view.gd is claimed by two RC: Indemma code review agents) or by a lower base class for MapWindow (claimed by reach stage 2) (2026-10-02).",
-			"res://bake/ways/way_rules.gd": "RoomGround (ground): the plate fit (fit_on_plate(), FIX.795) reads the plate the surface bake gives a room and RoomGround's one opening check, as RoomLayout.placed_own() did before the rules moved here; it runs in the bake alone (bake_ways.gd). Cut as room_layout.gd's.",
-			"res://bake/layout/room_layout.gd": "RoomGround (ground): resolve() clips the stand slots to the plate the surface bake gives a room it owns (R2). Cut by RoomGround moving to a layer the map may read, or by the plates arriving in the layout's own data; ground/ reads the layout, so it cannot sit below it."
+			"res://src/runtime/rooms/room_ceiling.gd": "MapWindow (world): plan_for() reads the neighbour's built view from the window's views. Cut by a hook through MapRoomView.build() -> RoomCeiling.build() (src/runtime/rooms/map_room_view.gd is claimed by two RC: Indemma code review agents) or by a lower base class for MapWindow (claimed by reach stage 2) (2026-10-02)."
 		},
 		"relief_height": {
 			"res://src/runtime/rooms/room_plans.gd": "The workers' warm-up sum (warm()), which runs every ground function once; places nothing.",

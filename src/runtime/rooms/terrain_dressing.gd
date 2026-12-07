@@ -83,7 +83,7 @@ static func build_cave_details(room: MapRoomView, catalogue: MapCatalogue) -> vo
 static func colonnade(room: MapRoomView, catalogue: MapCatalogue) -> Array[Transform3D]:
 	var ways: int = 0
 	for direction: String in Grid.SIDES:
-		if BakedRooms.shown(catalogue, room.id, direction):
+		if KnownExits.shown(catalogue, room.id, direction):
 			ways += 1
 	var placed: Array[Transform3D] = []
 	if ways < 3:
@@ -344,14 +344,14 @@ const LEAN_LEAST: float = 0.6
 static func open_sides_of(catalogue: MapCatalogue, id: String) -> Array:
 	var out: Array = []
 	for name: String in BakedRooms.SIDES:
-		out.append(catalogue != null and BakedRooms.shown(catalogue, id, name))
+		out.append(catalogue != null and KnownExits.shown(catalogue, id, name))
 	var layout: MapLayout = catalogue.layout if catalogue != null else null
 	if layout != null:
 		for direction: String in MapLayout.VERTICAL:
-			if not BakedRooms.shown(catalogue, id, direction):
+			if not KnownExits.shown(catalogue, id, direction):
 				continue
 			var side: int = layout.ground.ground_way_side(id, direction)
-			if side >= 0 and not BakedRooms.far_end(catalogue, id, direction).is_empty():
+			if side >= 0 and not KnownExits.far_end(catalogue, id, direction).is_empty():
 				out[side] = true
 	return out
 

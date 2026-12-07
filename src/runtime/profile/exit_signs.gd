@@ -32,7 +32,7 @@ static func warning(catalogue: MapCatalogue, id: String, direction: String) -> S
 	for target: String in targets(catalogue, id, direction):
 		if BakedRooms.deathtrap(catalogue, target) and (catalogue.mapped(target) or DiscoveryPolicy.of(catalogue).deathtrap_warned(id)):
 			return "DEATH"
-	var taken: String = BakedRooms.target(catalogue, id, direction)
+	var taken: String = KnownExits.target(catalogue, id, direction)
 	if not taken.is_empty() and says_one_way(catalogue, id, direction, taken):
 		return "ONE WAY"
 	if taken.is_empty() and BakedRooms.visible(catalogue, id, direction):
@@ -60,7 +60,7 @@ static func flag_words(catalogue: MapCatalogue, id: String, direction: String) -
 		if BakedRooms.deathtrap(catalogue, target):
 			words.append("deathtrap")
 			break
-	var taken: String = BakedRooms.target(catalogue, id, direction)
+	var taken: String = KnownExits.target(catalogue, id, direction)
 	if not taken.is_empty() and catalogue.mapped(taken) and not BakedRooms.deathtrap(catalogue, taken):
 		if says_one_way(catalogue, id, direction, taken):
 			words.append("oneway")

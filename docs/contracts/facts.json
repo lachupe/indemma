@@ -220,33 +220,33 @@
    "id": "hand.valid",
    "sees": "whether a hand row (a gem, an envelope) is taken or dropped",
    "stage": "1 hand",
-   "owner": "src/runtime/world/gem_schema.gd:gem_fault",
+   "owner": "src/runtime/map/gem_schema.gd:gem_fault",
    "record": "",
    "readers": [],
    "mirrors": [
     {
      "file": "bake/hand_layers.py:gem_fault",
-     "of": "src/runtime/world/gem_schema.gd",
+     "of": "src/runtime/map/gem_schema.gd",
      "parity": "tests/test_gems.py"
     },
     {
      "file": "bake/hand_layers.py:hedge_open_ok",
-     "of": "src/runtime/world/gem_schema.gd",
+     "of": "src/runtime/map/gem_schema.gd",
      "parity": "tests/test_hand_parity.py"
     },
     {
      "file": "bake/hand_layers.py:part_ok",
-     "of": "src/runtime/world/gem_schema.gd",
+     "of": "src/runtime/map/gem_schema.gd",
      "parity": "tests/test_hand_parity.py"
     },
     {
      "file": "bake/curtain_walls.py:fault",
-     "of": "src/runtime/world/gem_schema.gd",
+     "of": "src/runtime/map/gem_schema.gd",
      "parity": "tests/test_hand_parity.py"
     },
     {
      "file": "bake/socket_fit.py:ditch_fault",
-     "of": "src/runtime/world/gem_schema.gd",
+     "of": "src/runtime/map/gem_schema.gd",
      "parity": "tests/test_hand_parity.py"
     },
     {
@@ -368,7 +368,7 @@
    "id": "edges.baked_in_use",
    "sees": "whether the bake's edge table (edges.json.gz) answers EdgeWays' records and doors, and under which map state: the stamp (RoomDataCache.stamp_of(): layout versions, overlay, Discovery) taken when the table is adopted at the first EdgeWays.of() ask, as before PERF.54; the loader's thread only reads and parses the file (EdgeWays.read_ahead()), so a table read before commit() is never stamped with the loader's state and dropped for computed records (FIX.947)",
    "stage": "game runtime",
-   "owner": "src/runtime/rooms/baked_edges.gd:of",
+   "owner": "src/runtime/map/baked_edges.gd:of",
    "record": "",
    "readers": [
     "src/runtime/app/startup_watch.gd",
@@ -706,7 +706,7 @@
    "mirrors": [
     {
      "file": "bake/edge_records.py",
-     "of": "src/shared/rooms/edge_way.gd",
+     "of": "src/shared/map/edge_way.gd",
      "parity": "tests/test_edge_records.py"
     }
    ],
@@ -909,7 +909,7 @@
     "src/runtime/rooms/room_materials.gd",
     "src/runtime/rooms/way_openings.gd",
     "src/runtime/world/kit_warmer.gd",
-    "src/shared/rooms/edge_way.gd"
+    "src/shared/map/edge_way.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -4007,7 +4007,7 @@
    "owner": "src/runtime/rooms/prop_slots.gd:wall_slot",
    "record": "",
    "readers": [
-    "src/runtime/rooms/cave_room_field.gd",
+    "src/runtime/ground/cave_room_field.gd",
     "src/runtime/rooms/map_props.gd",
     "src/runtime/rooms/prop_amounts.gd"
    ],
@@ -4936,7 +4936,7 @@
       "bake/rooms/map_buildings.gd"
      ],
      "known": [
-      "src/runtime/world/building_index.gd"
+      "src/runtime/map/building_index.gd"
      ],
      "removed_by": "FIX.934 slice 2 (MapRoof.ways_out() and named_house_model() deleted: MapBuildings.ways_out(), house_plan(), DoorLook.house_record())"
     },
@@ -5848,7 +5848,7 @@
    "owner": "bake/rooms/map_buildings.gd:keeps_inside",
    "record": "data/world/layout.json buildings.clusters[key].roof.keeps_inside (MapBuildings.roof_facts)",
    "readers": [
-    "src/runtime/world/building_index.gd",
+    "src/runtime/map/building_index.gd",
     "src/runtime/rooms/map_roof.gd",
     "src/runtime/world/map_window.gd",
     "src/runtime/world/window_roofs.gd",
@@ -6097,8 +6097,9 @@
    "owner": "bake/room_facts/facts.py:room_of",
    "record": "data/world/rooms.json.gz (and its twin rooms.var)",
    "readers": [
-    "src/runtime/baked/baked_rooms.gd",
-    "src/runtime/baked/exit_signs.gd"
+    "src/runtime/map/baked_rooms.gd",
+    "src/runtime/profile/exit_signs.gd",
+    "src/runtime/profile/known_exits.gd"
    ],
    "mirrors": [],
    "forbid": [],
