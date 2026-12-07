@@ -6,6 +6,30 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-07 — The stored land and the stored height windows are made again after an upgrade of numpy, Pillow or Python (minor), not read back.
+
+## 2026-12-07 — Combe's stepped houses stand on the land under them.
+
+## 2026-12-07 — The little stepped houses of Combe stand exactly on their ground
+
+## 2026-12-07 — The little stepped houses of Combe stand exactly on their ground
+
+## 2026-12-07 — The stored land stage's tests also cover a bake with no surface areas and one with raised summits.
+
+## 2026-12-07 — A test proves that reading the land back leaves the piece store exactly as computing it again would.
+
+## 2026-12-07 — The stored land stage is guarded by a test that its computing changes nothing outside its result.
+
+## 2026-12-07 — The land stage keeps its result in the piece store and reads it back when nothing it reads has changed.
+
+## 2026-12-07 — The land stage logs a digest of everything it reads (one named part each); nothing is skipped on it yet.
+
+## 2026-12-07 — The land stage lays the rooms' heights with plain functions of one record (bake/land_lay.py) instead of closures kept in the bake's context; the land's bytes are unchanged.
+
+## 2026-12-07 — The story cache keeps no shifts of a pass that read height windows back from the store, as it keeps none of a pass that forked.
+
+## 2026-12-07 — A warm bake reads the solve's height windows back from the store: each of the three passes keeps its own.
+
 ## 2026-12-07 — Picture check of the first 14 tickets: all retaken, the missing views named in their records.
 
 ## 2026-12-07 — Test-only tickets proven and closed by their tests (23).
@@ -273,27 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-05 — internal, FIX.792 leftovers (no change to what is laid).
 
 ## 2026-12-05 — Cave ceilings, walls and floors now meet edge to edge, so the cave lid no longer tears open (118902 Lofty Cavern).
-
-## 2026-12-05 — Under rock the water's foam and the light through a water's surface go dark with the cave, every opening's dark takes its colours from the cave's own dark, and a closed room of an instance no longer shows a sky behind it.
-
-## 2026-12-05 — FIX.793 ticket: the S3-rest slice's measurements and hand-off
-
-## 2026-12-05 — From the river under Tharbad's bridges the bridge over you is seen through, as over any swimmer.
-
-## 2026-12-05 — Walls: two rooms side by side in one cell, or on lines a rounding apart, no longer lay two courses on one line; rock-cut kit faces no longer wear the dungeon kit
-
-## 2026-12-05 — A place a hand calls a village, or whose name says village or town, is drawn as a village, not a cottage; a one-level house no longer takes a two- or three-storey model.
-
-## 2026-12-05 — The vertical ways census now gates: its three classes and the unfitted plates are held to ceilings that only fall.
-
-## 2026-12-05 — The land under a room the hand moved half a cell or drew over two cells now follows where the room stands, not the cell it was authored on.
-
-## 2026-12-04 — From a river under a town's streets (Tharbad's Greyflood) the town, its bridges and banks are drawn, not the river alone in a bare plain.
-
-## 2026-12-04 — a door's wall, depth and seat are read only from the side stage's answer; the game refuses an unfinished bake's rows
-
-## 2026-12-04 — The data collection program now says what a bug ticket will send: the game's errors, versions and system information.
-
-## 2026-12-04 — a door's leaf hangs on the face whose wall the side stage laid (its seat); a kit door that cannot stand gets its course
-
-## 2026-12-04 — the registry names one owner for what stands on a way's faces (face.wall)
