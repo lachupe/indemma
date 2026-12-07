@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-07 — Test-only tickets proven and closed by their tests (23).
+
 ## 2026-12-07 — Houses and caves keep their front stairs on a plate the land around them can carry
 
 ## 2026-12-07 — The great eagle size test measures its drawn wingspan against the room
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-04 — the registry names one owner for what stands on a way's faces (face.wall)
 
 ## 2026-12-04 — a door's leaf hangs on the face whose wall the side stage laid (its seat), not on face a by default
-
-## 2026-12-04 — Rivers inside instances run as one body: Tharbad's Greyflood flows through its water gates and under its bridges with no dam of land or dry hole, between banks, and on past the town in a wandering course
