@@ -48,7 +48,7 @@ class Layout:
     def space_rooms(self, space):
         if self._spaces is None:
             self._spaces = {}
-            for rid in sorted(self.rooms, key=int):
+            for rid in sorted(self.rooms):
                 self._spaces.setdefault(dict.__getitem__(self.rooms, rid).get("space", WORLD), []).append(rid)
         return self._spaces.get(space, [])
 

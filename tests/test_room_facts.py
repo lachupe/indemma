@@ -216,6 +216,16 @@ class Rules(unittest.TestCase):
         self.assertEqual(first, again)
 
 
+class SpaceRooms(unittest.TestCase):
+    def test_a_space_lists_every_room_in_godots_string_order_whatever_its_ids(self):
+        rooms = {rid: {"space": "hall", "family": "house"} for rid in ("10", "C", "9", "B2", "100")}
+        rooms["7"] = {"space": Layout.WORLD}
+        layout = Layout(rooms)
+        self.assertEqual(layout.space_rooms("hall"), sorted(r for r in rooms if r != "7"))
+        self.assertEqual(layout.space_rooms(Layout.WORLD), ["7"])
+        self.assertEqual(layout.family_of("hall"), "house")
+
+
 class Step(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp(prefix="room_facts_step_")
