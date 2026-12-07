@@ -30,19 +30,7 @@ READS = "room_fact_reads"
 LAYOUT = "layout_room"
 SCHEMA = 1
 STEP = "rooms"
-DATA = ("data/vocab/room_words.json", "data/world/rule_settings.json", "data/props/rules.json", "data/world/map_lineage.json",
-        "data/props/ways.json", "data/props/imported_pieces.json")
 RUN = {"map": None}
-
-
-def code(project=PROJECT):
-    import hashlib
-    from bake import manifest
-    digest = hashlib.sha256(manifest.code_key("bake.transform_rooms", "bake.room_facts", "bake.sides", stop=manifest.CODE_STOP[NAME]).encode())
-    for rel in DATA:
-        with open(os.path.join(project, rel), "rb") as handle:
-            digest.update(rel.encode() + b"\0" + handle.read())
-    return digest.hexdigest()
 
 
 def all_calls(got):

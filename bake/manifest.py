@@ -182,6 +182,10 @@ STEP_CODE = {
     "people": StepCode(CODE["people"], CODE_STOP["people"]),
     "edges": StepCode(("bake.transform_edges",), CODE_STOP["edges"], godot=GODOT_CODE["edges"], skip_ingested=True),
     "edge_land": StepCode(("bake.transform_edge_land",), godot=("bake/steps/edge_land.gd",)),
+    "layout_rooms": StepCode(("bake.transform_layout_rooms",), CODE_STOP["rooms"], godot=GODOT_CODE["layout_rooms"]),
+    "rooms": StepCode(CODE["rooms"], CODE_STOP["rooms"], data=(
+        "data/vocab/room_words.json", "data/world/rule_settings.json", "data/props/rules.json", "data/world/map_lineage.json",
+        "data/props/ways.json", "data/props/imported_pieces.json")),
     "planes": StepCode(CODE["planes"], CODE_STOP["planes"]),
     "paint": StepCode(("bake.paint_stage",)),
     "land": StepCode(CODE["world"], CODE_STOP["world"]),
