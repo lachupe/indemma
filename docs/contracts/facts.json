@@ -5429,6 +5429,27 @@
    "state": "open"
   },
   {
+   "id": "layout.own_size",
+   "sees": "which rooms the layout gives a size of their own (RoomRects.sizes: a hand's or a rule's rectangle, even one of 1 x 1): only such a room's side is cut in stretches for its ways' windows (RectIndex.door_local()); a room without one, even standing across two cells on a half-cell centre, has its windows at its sides' middles",
+   "stage": "4 bake Godot steps",
+   "owner": "bake/steps/layout_rooms.gd:room_of",
+   "record": "the layout step's emit and its `layout_room` pieces (bake/transform_layout_rooms.py, schema 10): own_size true, absent where the room has none",
+   "readers": [
+    "bake/room_facts/layout.py",
+    "bake/sides/geometry.py",
+    "src/shared/map/rect_index.gd:door_local"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_door_local_parity.py",
+    "tests/door_local_parity_smoke.gd"
+   ],
+   "drawn_check": "tests/far_ways_smoke.gd (a far way's drawn doorway stands at RectIndex.door_local() of its side, which cuts stretches only for a room with a size of its own)",
+   "ticket": "the edges port, full-map cause C: the Python edge step cut an unsized half-cell room's side in two (182 rooms, 160 in space:moria); the layout step now says the fact, no inference from the size",
+   "state": "settled"
+  },
+  {
    "id": "way.window_at",
    "sees": "where on a room's side a way's window stands: the middle of the stretch of the side its exit leads across (a long side has a stretch a cell), else of the first stretch nobody else stands on, else of the middle stretch",
    "stage": "4 bake Godot steps",

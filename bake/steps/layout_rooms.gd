@@ -1,6 +1,6 @@
 extends SceneTree
 
-const SCHEMA: int = 9
+const SCHEMA: int = 10
 const SIDES: Array[String] = ["west", "north", "east", "south"]
 const DIRECTIONS: Array[String] = ["west", "north", "east", "south", "up", "down"]
 
@@ -168,7 +168,7 @@ static func room_of(catalogue: MapCatalogue, layout: MapLayout, id: String, buil
 	for south: int in range(-1, 2):
 		for east: int in range(-1, 2):
 			cell_rooms.append(id if east == 0 and south == 0 else GroundEdges.cell_room(layout, id, east, south))
-	return {"deck_over": LayoutLand.deck_over(layout, id), "under_bridge": LandRead.under_bridge(layout, id),
+	var view: Dictionary = {"deck_over": LayoutLand.deck_over(layout, id), "under_bridge": LandRead.under_bridge(layout, id),
 		"river_under": MapLayout.river_under(layout, id), "deck_banks": LandRead.deck_banks(layout, id), "flow": [flow.x, flow.y], "by_cell": ElevationRead.by_cell(layout, id), "cell_rooms": cell_rooms, "settlement": settlement,
 		"frame": str(frame), "space": str(space), "family": layout.family_of(space), "walls": str((layout.space(space).get("entry", {}) as Dictionary).get("walls", "")), "parents": parents, "group": str(layout.group_of(id)),
 		"cell": [cell.x, cell.y, cell.z], "centre": [layout.centre_of(id).x, layout.centre_of(id).y], "size": [layout.dims_of(id).x, layout.dims_of(id).y],
@@ -180,6 +180,9 @@ static func room_of(catalogue: MapCatalogue, layout: MapLayout, id: String, buil
 		"has_side_doors": layout.doors.has_side_doors(id), "own_space": space_record(layout, space), "space_door_only": SpaceSchema.door_only(layout.space(space)),
 		"front_way": {"room": str(front.get("room", "")), "to": str(front.get("to", "")), "dir": str(front.get("dir", ""))},
 		"world": [placed.origin.x, placed.origin.z, placed.basis.x.x, placed.basis.x.z, placed.basis.z.x, placed.basis.z.z]}
+	if layout.rects.sizes.has(id):
+		view["own_size"] = true
+	return view
 
 static func space_record(layout: MapLayout, space: StringName) -> Dictionary:
 	var record: Dictionary = layout.space(space)

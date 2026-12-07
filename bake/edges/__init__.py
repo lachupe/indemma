@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from bake.edges import accents, checks, doors as door_rules, exits, frames, houses, kinds, kit_face, land_ask, land_if, one_way, portal_look, portals as portal_rules, records, runs, way_sides
-from bake import wall_kits
+from bake import transform_layout_rooms, wall_kits
 from bake.room_facts import presentation as p, ways, words
 from bake.room_facts.catalogue import OPPOSITE, SIDES, Catalogue
 from bake.room_facts.layout import Layout
@@ -30,6 +30,9 @@ class Step(World):
 
     @classmethod
     def of_seed(cls, map_folder, layout):
+        if layout.get("schema") != transform_layout_rooms.SCHEMA:
+            raise ValueError("the edge step reads the layout step's emit of schema %d, not %r: remake it (bake/steps/layout_rooms.gd)"
+                             % (transform_layout_rooms.SCHEMA, layout.get("schema")))
         catalogue = Catalogue.read(map_folder)
         step = cls(catalogue, Overlay.load(catalogue), People.read(catalogue), Layout(layout["rooms"], bool(layout.get("paths_drawn", True)), bool(layout.get("has_elevation", False)),
                                                                                       layout.get("spaces")))

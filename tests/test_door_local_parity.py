@@ -21,6 +21,8 @@ def world_of(rooms):
                      "key": "mm:" + rid}
         pieces[rid] = {"frame": WORLD, "space": WORLD, "cell": list(given["cell"]), "centre": given.get("centre", given["cell"][:2]),
                        "size": given.get("size", [1.0, 1.0])}
+        if "size" in given:
+            pieces[rid]["own_size"] = True
     layout = Layout(pieces)
     at = {}
     for rid, given in rooms.items():
@@ -64,6 +66,25 @@ class DoorLocalParity(unittest.TestCase):
             if len(on_side) > 1 and row["is"] != [float(v) for v in (geometry.NORMALS[side][0] * 8.0, geometry.NORMALS[side][1] * 8.0)]:
                 seen.add("off the middle")
         self.assertEqual(seen, {"no room", "led to", "free", "middle", "off the middle"})
+
+
+class OwnSize(unittest.TestCase):
+    def half_cell_room(self, **given):
+        return world_of({"1": dict({"cell": [0, 0, 0], "centre": [0.5, 0.0], "exits": {"north": "2"}}, **given),
+                         "2": {"cell": [1, 1, 0], "exits": {"south": "1"}}})
+
+    def test_a_unit_room_on_a_half_cell_without_a_size_of_its_own_has_its_window_at_the_middle(self):
+        world = self.half_cell_room()
+        self.assertEqual(len(world.layout.edge_rooms("1", 1)), 2)
+        self.assertEqual(answer(world, "1", 1), [0.0, -8.0])
+
+    def test_the_same_room_with_a_size_of_its_own_has_it_in_the_stretch_its_exit_leads_across(self):
+        self.assertEqual(answer(self.half_cell_room(size=[1.0, 1.0]), "1", 1), [4.0, -8.0])
+
+    def test_the_layout_piece_says_own_size_and_nothing_else_tells_it(self):
+        world = self.half_cell_room()
+        self.assertFalse(world.layout.own_size("1"))
+        self.assertTrue(self.half_cell_room(size=[1.0, 1.0]).layout.own_size("1"))
 
 
 if __name__ == "__main__":

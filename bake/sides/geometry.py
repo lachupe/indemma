@@ -223,7 +223,7 @@ def way_stretch(w, rid, side):
 def door_local(w, rid, side):
     half = GRID_SIZE * F(0.5)
     x, z = F(NORMALS[side][0]) * half, F(NORMALS[side][1]) * half
-    if not w.layout.of(rid):
+    if not w.layout.own_size(rid):
         return (x, z)
     stretches = len(w.layout.edge_rooms(rid, side))
     along = ((way_stretch(w, rid, side) + 0.5) / stretches - 0.5) * float(GRID_SIZE)

@@ -1,7 +1,8 @@
 """The layout as the room rules read it: the `layout_room` pieces (bake/transform_layout_rooms.py), one a room, read back.
 
 A piece (schema 1): frame, space, family and walls (of the space: its family, the walls its entry states), parents (the space's frames out to the world), group, cell [x, y, storey],
-centre [x, y] and size [w, h] (the rect in its frame, in cells), scale, realised, floor (the floor's height over its storey), beside
+centre [x, y] and size [w, h] (the rect in its frame, in cells), own_size (true where the layout holds a size of the room's own, RoomRects.sizes;
+absent otherwise: RectIndex.door_local() cuts a side in stretches only then), scale, realised, floor (the floor's height over its storey), beside
 [4][rooms], around [8][rooms] (the cells round it in its frame, rows south to north, west to east, the room's own left out), side_door
 [4] and inner_footprint [4] (bool), door_only [4] and outer_portal [4] (a space id or ""), side_models [sides], incoming [rooms], steps
 {direction: {target: {adjacent, rise}}}, paths [{from, to, pivot, dir, kind, river, enter_side, crossings [[x, y, side, offset]]}],
@@ -69,6 +70,9 @@ class Layout:
 
     def storey_of(self, rid):
         return self.cell_of(rid)[2]
+
+    def own_size(self, rid):
+        return bool(self.of(rid).get("own_size", False))
 
     def scale_of(self, rid):
         return float(self.of(rid).get("scale", 1.0))
