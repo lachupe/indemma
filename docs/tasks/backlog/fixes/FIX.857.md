@@ -97,3 +97,8 @@ heading went with them. The start's rows moved too: with only Discovery beside t
 few pixels from its room at 1040 tall. A choice row's words take what its picker leaves and wrap in the narrow column.
 Point 6: settled by the user, no change. Check: profile_creation_smoke, the form needs no scroll at 1280x1040 and
 the Discovery section stands beside the stage. All 13 points done or settled. Next: the capture sets.
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no room picture can show this: the ask is 13 HUD and window points (Shop, Characters, Creation, sheet, Settings, Effects, Trophies). No pictures were taken.
+Missing view: UI capture sets of the 13 windows named in the table (after2/after4 views) at 1280x1040, each judged on the whole window

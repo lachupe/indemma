@@ -1,15 +1,15 @@
 ---
 id: "FIX.786"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "ff9454c51db5 2026-12-03"
-stage: "shots"
+stage: "fixing"
 branch: "fix/cave-lamp-116785"
-stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "verification 2026-12-07: failed, see the record"
 ---
 
 # FIX.786 — props_smoke red on main: a lamp hung in a cave room read against the flat grid, not the shell's floor it stands on (116785)
@@ -89,3 +89,17 @@ props_smoke: check_on_fixture() (a kitchen 96 with a table and a lantern `on` it
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): 116785 pictures: a tiny dark lamp is barely visible (close, top centre; south, below the character) in a very dark cave; the user's complaint was 'I do not see a lamp'
 Missing view: room 116785, close orbit toward the lamp at eye height ~1.5 m from inside, the lamp centred and lit enough to see
+
+## Verification 2026-12-07: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: from the player's camera no lamp can be seen in 116785 (116785-play-north; only a dark speck in 116785-play-south). Only the close orbit shows a tiny, unlit lantern hanging at the top edge of the north wall (116785-close, top centre), and it gives no light. The view the last verifier asked for (eye height, the lamp centred and lit) was not taken.
+
+Look at: room 116785, close orbit at eye height about 1.5 m from inside, facing the north wall, with the lamp centred and lit
+
+Pictures:
+- <storage>/ticket-shots/shots1207-r0/FIX.786/116785-play-north.png
+- <storage>/ticket-shots/shots1207-r0/FIX.786/116785-play-south.png
+- <storage>/ticket-shots/shots1207-r0/FIX.786/116785-overview.png
+- <storage>/ticket-shots/shots1207-r0/FIX.786/116785-close.png

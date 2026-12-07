@@ -1,15 +1,13 @@
 ---
 id: "FEAT.479"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "ce9091487bab 2026-12-04"
-stage: "shots"
-branch: "feat/stat-peek-479"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "2bf649aadea6 2026-12-07 peeks_smoke,stat_peek_smoke"
 ---
 
 # FEAT.479 — Stat peek: a held button sends stat and turns the lower-right corner into MUME's stat text with our effect icons

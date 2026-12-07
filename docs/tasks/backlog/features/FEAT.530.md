@@ -90,3 +90,8 @@ Slice 1 (Sound, 2026-12-06, feat/ambience-beds-530): the beds, built to the seco
 - Tests: tests/bed_player_smoke.gd (fast, 30 checks: fallback, room > Space > terrain > default, indoor and under rock,
   night and weather mixes, the file on the Ambience bus after the fade, the crossfade, ambience off pauses, silent
   plays nothing), tests/test_readings_sound.py; music_player_smoke follows LoopVoices.
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no: no picture (only ticket.md); ambience beds by room/subzone/biome with night and weather are sound, which no room picture can show
+Missing view: a listen: walk field -> forest -> town -> indoors -> cave, the bed changing with a few seconds' crossfade; the night loop at #hour 22; rain/storm over the bed outdoors and muffled indoors

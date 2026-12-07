@@ -7,9 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "1239ca067089 2026-12-04"
-stage: "shots"
+stage: "user"
 branch: "fix/cave-hand-ways-wide"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "verified by shots 2026-12-07: yes: the north side of On the Edge 8594 opens straight into the Outpost's cave, with no entrance model standing at the crack, only the cave's own rock mouth (85"
 ---
 
 # FIX.706 — Zaugurz crack 8594 north no longer a plain hand way (entrances_smoke: the way reads {} on main)
@@ -42,3 +42,11 @@ Implemented: Cause: no hand way was lost: MAPEDIT.1311 (the user, 2026-11-28, at
 Validation: entrances_smoke in the branch's quick_gate.
 Next action: land with the package; no bake needed.
 Blockers / unverified: none
+
+## Verification 2026-12-07: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.706/2026-12-07-8594-play-north.png
+- <keep>/finds/after-pictures/FIX.706/2026-12-07-8594-side-north.png
+- <keep>/finds/after-pictures/FIX.706/2026-12-07-8594-overview.png
+- <keep>/finds/after-pictures/FIX.706/2026-12-07-8594-close.png

@@ -9,7 +9,7 @@
   "planes": "0f607fe5dc00233c198fc5c823174657729b760b5fc4c7fd8aa3e580466a203a",
   "settle": "336201e87a34a9a9cca5de4db00e459473971545d391ff75a6fdb913ccad269a",
   "ways": "1faeb0f3d93dfff9fe5179f6fd744ea422019826927abac9284ba415db00fc23",
-  "world": "9fbda1ed622b60dbd0f6486a4df055b14c9af40ab9a78c6d2c3b8cbdd94ccb45"
+  "world": "aa778209af82fee1418368ae3883af74189b5f3004cf0cd5deefa78d049cdf77"
  },
  "code_files": {
   "census": {
@@ -2166,10 +2166,8 @@
    "bake/knowledge.py": "a8d62126e640cb7c7163ceb9b895e513abb9e548c5f8ce4af3af2218e8c6df9b",
    "bake/land_blend.py": "f3c198992577714b903d8559923dbbcf026b16063ed0a585f6b1498d74c74aae",
    "bake/land_codecs.py": "6c7f0e253c10a984418c2b74df8a75dacfd85a944f2f76f71390d7c046dc7502",
-   "bake/land_digest.py": "bec43ce24aea1007cfdb9aa319e0464cb111ca8d132e5994b81c80a6e12a03ac",
    "bake/land_lay.py": "bdd55f1ed2ebcb78b455726a4a02068748ffef02d68b56afd8baa61c4e041c73",
    "bake/land_pieces.py": "9687f27c2c5455542de15550d7f7957232c44efb05847358a8f0d2eb03ee6052",
-   "bake/land_result.py": "28bab10b4fe2a3ab21aae981dd4b109ce05fc77c695b2c5b1c17f4bd6d430b73",
    "bake/landform_facts.py": "505a417af364362a8f2c561ade4b5c65ebcbee662fb4bf786fd25ff7cdbedf32",
    "bake/landform_field.py": "59a3be30d34cc8cac465fb7166d62bd12cef5bcebc57b47689db78872c58e0c3",
    "bake/lexicon.py": "9043f3ee2835a48c7f34bc8af13a97029676374cea4a38136ffc21dc36f3c7e0",
@@ -2333,7 +2331,7 @@
    "tools/land_sides.py": "92b22227b0bc7f1d1c72c16edaca2d65527a5e6eefa71ce6d071501f69bedddf",
    "tools/land_trench.py": "62dce7bcdf3a23ba6bac2447363505f20b203d907c7a26282e7827ea76dc0d1f",
    "tools/land_world.py": "6edec43f71f3a1bbef5b26a7fabbf460138dc35bfb8470f86f2972f690bb7c77",
-   "tools/world_bake.py": "65f8399782a0531d5f1b3a9cb9cd57cf1bec9259e15a4d97b6afc0d245720411"
+   "tools/world_bake.py": "bf3c9e8f71039a7679a830ad142719ef18c9dbde8d61ab07b1d89d7075c1e0d0"
   }
  },
  "code_stages": {
@@ -2428,11 +2426,9 @@
   "bake/knowledge.py": "read",
   "bake/land_blend.py": "land",
   "bake/land_codecs.py": "read",
-  "bake/land_digest.py": "read",
   "bake/land_features.py": "planes",
   "bake/land_lay.py": "read",
   "bake/land_pieces.py": "solve",
-  "bake/land_result.py": "read",
   "bake/landform_facts.py": "planes",
   "bake/landform_field.py": "read",
   "bake/lexicon.py": "read",
@@ -2537,7 +2533,7 @@
   "bake/spaces.py": "read",
   "bake/stage_clocks.py": "read",
   "bake/steps.py": "read",
-  "bake/store.py": "read",
+  "bake/store.py": "solve",
   "bake/story.py": "read",
   "bake/story_cache.py": "read",
   "bake/story_sweeps.c": "solve",
@@ -2554,7 +2550,7 @@
   "bake/surface_math.py": "land",
   "bake/surface_outputs.py": "land",
   "bake/surface_paint.py": "read",
-  "bake/surface_pieces.py": "read",
+  "bake/surface_pieces.py": "land",
   "bake/surface_plates.py": "read",
   "bake/surface_recipe.py": "read",
   "bake/surface_resume.py": "read",
@@ -2690,7 +2686,7 @@
   "data/world/terrain_facts_hand.json": "1c27246f44134fb62cd51d29dd0e23168dc16f6b228d947ecd67d3ee0436788b",
   "data/world_overlay.json": "falls:9767137e9f1ab29c0c3f5860ccaa418298d9fbee09e29daef177063bc7f4b948"
  },
- "key": "345a1b3886a0375bc551b24118202b06c0eab37e41aa22a0fc660f0b5645115a",
+ "key": "ee38668edccc752afe66b893b163ab3cb63499e0b86aff49ded2a48b40cf209b",
  "knobs": {
   "PYTHONHASHSEED": "0"
  },
@@ -2829,8 +2825,8 @@
    "sha256": "660deb3da4f5257258c72555113207ec059974291eb36bc2ca492b2956060613"
   },
   "planes_faces.json": {
-   "bytes": 687101,
-   "sha256": "f158070423a7718797f96d92607a7f46923cba5ef5bb7294d2612d015112c9a5"
+   "bytes": 677735,
+   "sha256": "36d41abf66a91da1b8f52f1987fb3bb2faad5d08a47521ce85cd3d39755495e4"
   },
   "play_zones.json": {
    "bytes": 1098517,
@@ -2858,7 +2854,7 @@
   },
   "room_land.json.gz": {
    "bytes": 1248346,
-   "sha256": "b9ee93138f2e7b05464b4d0db3fd3379225d90c0d66d44ca83b92fff2582f321"
+   "sha256": "3594a743afe5641ae1d2b7228cb965dde1860624ee6b509638bd76f98c5863c6"
   },
   "sea_mask.bin": {
    "bytes": 10376,
@@ -2890,7 +2886,7 @@
   },
   "side_ways.json.gz": {
    "bytes": 440350,
-   "sha256": "72ded70cb93e9792943e94dd636ed7e47563e172235ff6688968d9257c51bb07"
+   "sha256": "8083cdc437a20b1179bf5640eab3ed97b0d1ef16c18957c05a022f424aaef4f1"
   },
   "sides.json": {
    "bytes": 11350339,
@@ -2938,7 +2934,7 @@
   },
   "ways.json.gz": {
    "bytes": 2999580,
-   "sha256": "1ffd0a94ebfd08b924c36084efe68fd82ffd66e1822ca8e9f154e16bb21bd86d"
+   "sha256": "de62cc8196e2fbacbcf221609dc1b48fcdd6b0410017389800b1ec55aaa2f72c"
   },
   "ways.var": {
    "bytes": 3941241,

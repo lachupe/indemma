@@ -1,14 +1,14 @@
 ---
 id: "FIX.615"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "5c5d8727619d 2026-12-04"
-stage: "shots"
-stage_note: "retake: dusk or night pictures (FIX.978); shoot again in daylight, the earlier fail rested on form alone"
+stage: "fixing"
+stage_note: "verification 2026-12-07: failed, see the record"
 ---
 
 # FIX.615 — 5245 south: a level step with a cut face in place of the walkable scree slope
@@ -58,3 +58,15 @@ Pictures:
 ## Retake 2026-12-07
 
 Missing view: the same views in daylight (hour 12.5). The 2026-12-07 pictures were taken at night or dusk (FIX.978), so the verifier judged form only; a fail on form alone is held as a retake until the daylight pictures exist.
+
+## Verification 2026-12-07: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: in clear daylight, 5245-side-south (eye height looking south) shows the hand rock line (big grey slabs) still closing the side and, beyond it, the land running on at about the same level as a gentle walkable slope to the tree line; no level step and no cut face. 5245-play-south and 5245-overview show the same: the rock pieces across the south side and open gentle land south of the road, no cut face along the side. 5245-close: the road and the rock line, no step
+
+Pictures:
+- <storage>/verify/shots-1207-arch/FIX.615/5245-play-south.png
+- <storage>/verify/shots-1207-arch/FIX.615/5245-side-south.png
+- <storage>/verify/shots-1207-arch/FIX.615/5245-overview.png
+- <storage>/verify/shots-1207-arch/FIX.615/5245-close.png

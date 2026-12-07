@@ -7,7 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "4948e2168624 2026-12-05"
-proven: "2bf649aadea6 2026-12-07 test_exit_rule.py"
+stage: "shots"
+prove_by: "test_exit_rule.py"
+stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.924 — One-sided edge record takes the far side's portal: Rivendell doorways on moor-to-moor sides (edge_ways _own_face/_portal, EdgeRules.portal_way)
