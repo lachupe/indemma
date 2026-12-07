@@ -52,3 +52,8 @@ Implemented: compress.py CHUNK 128 MiB raw, WINDOW_LOG 27, size label in chunk n
 Validation: python release tests pass (103); Godot smokes in the gate.
 Next action: the next release build uses it (the first build after this has new chunk names for every file).
 Blockers / unverified: none
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture at all, and none can show it: release chunk sizes and single upload of same-byte files
+Missing view: not a room picture: the next release's manifest and asset list: chunks near 100 MB (not 64 MiB), launcher.exe and indemma.exe naming one shared chunk uploaded once

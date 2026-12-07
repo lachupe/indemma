@@ -7,10 +7,10 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "4c38177487ae 2026-12-04"
-prove_by: "goto_smoke,mgoto_smoke"
+prove_by: "goto_smoke"
 stage: "shots"
 branch: "fix/lane1-small"
-stage_note: "record names mgoto_smoke, which does not exist in tests/: fix prove_by, then prove (2026-12-07)"
+stage_note: "prove_by is goto_smoke (the record named a test that never existed); goto_smoke needs the native core: prove on arch (2026-12-07)"
 ---
 
 # FIX.464 — mgoto view-only travel keeps the current room's panel and draws its people in the viewed room
@@ -21,7 +21,7 @@ the inn's lines (innkeeper, mule, scholar, board, fireplace) and the inn's peopl
 Crafts. Evidence: storage-notes/live-checks-2026-11-12/ (arch, the ThinkPad live checks with Idwar on main 223cde48a) 13-mgoto1.png, 14-look-after-mgoto.png.
 
 Owned: src/runtime/app/navigator.gd (body_observed(), show_observed(), take_room), session_controller.gd
-(show_body, update_body_look), map_explorer.gd (refresh_present), tests/mgoto_smoke.gd.
+(show_body, update_body_look), map_explorer.gd (refresh_present), tests/goto_smoke.gd.
 
 ## Acceptance
 
@@ -32,7 +32,7 @@ Owned: src/runtime/app/navigator.gd (body_observed(), show_observed(), take_room
 
 ## Validation
 
-tests/mgoto_smoke.gd (tier map) in-game part; live re-check: `mgoto 1` from the inn, then `look`.
+tests/goto_smoke.gd (tier map) in-game part; live re-check: `mgoto 1` from the inn, then `look`.
 
 ## Decisions and evidence
 
