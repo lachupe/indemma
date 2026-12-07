@@ -339,6 +339,7 @@ static func build_details(room: MapRoomView, catalogue: MapCatalogue, patch: Dic
 ## drawn after the room's own in each batch, their colours from a draw of their own so the room's own stay as they were.
 static func lay_groups(room: MapRoomView, catalogue: MapCatalogue, groups: Dictionary[String, Array], rng: RandomNumberGenerator,
 		deep: bool, ground_tint: Color, prefix: String, dial: bool = false) -> void:
+	FrameBudget.begin(&"dress.lay.keep")
 	var feature: bool = prefix != "Terrain_"
 	var extras: Dictionary[String, Array] = {}
 	var starts: Dictionary = {}
@@ -355,17 +356,21 @@ static func lay_groups(room: MapRoomView, catalogue: MapCatalogue, groups: Dicti
 	var extra_rng := RandomNumberGenerator.new()
 	extra_rng.seed = (OverlayKeys.stable_key(catalogue, room.id) + ":dial-colours").hash()
 	var kinds: Array = groups.keys() + extras.keys().filter(func(kind: String) -> bool: return not groups.has(kind))
+	FrameBudget.end(&"dress.lay.keep")
 	for kind: String in kinds:
 		var base: int = (groups.get(kind, []) as Array).size()
 		var placements: Array = (groups.get(kind, []) as Array) + (extras.get(kind, []) as Array)
 		var custom: Array[Color] = []
 		if dial: custom = PiecePlacer.customs_of(DistanceDial.numbers(catalogue), kind, placements, base, starts, feature, room.get_meta(DialRanks.FIXED, []), room.get_meta(DialRanks.COUNTED, []))
+		FrameBudget.begin(&"dress.lay.settle")
 		if not relief.is_empty() or room.has_meta(Placement.LAND):
 			settle_on_ground(placements, relief, kind, room.ground_facts.land_edge,
 				room.ground_facts.relief_scale, Placement.view_ground(room) if room.has_meta(Placement.LAND) else Callable())
 			# The groups keep their pieces settled: what is hung on them later (webs, a wood's roof) reads them.
 			for i: int in range(base):
 				groups[kind][i] = placements[i]
+		FrameBudget.end(&"dress.lay.settle")
+		FrameBudget.begin(&"dress.lay.mesh")
 		var mesh: Mesh = mesh_for(kind)
 		var toned: bool = mesh.get_surface_count() > 1 and not kind in GROUND_PIECES
 		var crown: bool = kind.begins_with("tree_")   # a dark wood's roof opens from above; any other wood's in front of the room
@@ -373,6 +378,8 @@ static func lay_groups(room: MapRoomView, catalogue: MapCatalogue, groups: Dicti
 		var material: Material = DressingLook.material_of(room, kind, mesh, toned, crown, deep, ground_tint)
 		var on: bool = dial and DialRanks.palette_drawn(shown, material)
 		if not on: placements.resize(base)   # (no extras where the shader would not hold them at nothing near)
+		FrameBudget.end(&"dress.lay.mesh")
+		FrameBudget.begin(&"dress.lay.fill")
 		var instances := MultiMesh.new()
 		instances.transform_format = MultiMesh.TRANSFORM_3D
 		instances.use_colors = true
@@ -411,6 +418,7 @@ static func lay_groups(room: MapRoomView, catalogue: MapCatalogue, groups: Dicti
 		if NatureKit.is_tree(kind):
 			DrawReach.tree(batch)
 		room.add_child(batch)
+		FrameBudget.end(&"dress.lay.fill")
 
 ## FEAT.67 point 3, made mild by FEAT.303: a room's growth and stones lean a little toward its closed sides (closed_lean()), so
 ## that a wood reads thicker where no way leads; the middle and the ways out are the active area's (RoomArea, fits()), not a
