@@ -7,7 +7,8 @@ them in each of its three story passes, and every bake makes them again: about 8
 
 - in this process (the story passes of one bake: world_bake.main() runs them in process), and
 - on disk under store_paths.cache("bake-arda") (MUME_CACHE moves it; MUME_BAKE_ARDA_CACHE=off keeps nothing, made every time),
-  the newest KEEP entries of each level.
+  the KEEP entries of each level made last. An entry is written once, when it is made, and never touched after: a read of it
+  (bake/reads.py) sees the same file for as long as it is kept.
 
 Two levels, each keyed by what it reads and nothing more:
 
@@ -140,7 +141,6 @@ def _fetch(level, key, folder, build):
         try:
             with open(path, "rb") as handle:
                 blob, source = handle.read(), "disk"
-            os.utime(path)
         except OSError:
             blob = None
     if blob is None:
@@ -179,7 +179,7 @@ def prepared(rooms, recipe, dem_path, gis_root, margin):
 
 
 def prune(folder, level="warp"):
-    """Only the newest KEEP[level] entries of the level stay."""
+    """Only the KEEP[level] entries of the level made last stay."""
     entries = glob.glob(os.path.join(folder, "pictures-*.pkl" if level == "pictures" else "*.pkl"))
     if level != "pictures":
         entries = [path for path in entries if not os.path.basename(path).startswith("pictures-")]

@@ -130,12 +130,11 @@ def run(folder, inputs_path, say=log, workers=None, store_step=None):
     if paint is None:
         say("paint after the planes: nothing owned, no paint")
         return {"plates_moved": len(moved), "corridors_new_ends": 0, "paint": None}
-    entry = write_paint(world, {"paint": paint["paint"], "ways": paint["ways"], "cells": paint["cells"], "seconds": paint["seconds"],
-                                "stats": paint["stats"]})
+    entry = write_paint(world, {"paint": paint["paint"], "ways": paint["ways"], "cells": paint["cells"], "stats": paint["stats"]})
     here = meta["surface"]["paint"]
     for key in ("points", "ways"):
         here[key] = entry[key]
-    here.update({"written": True, "file": "paint.bin", "cells": paint["cells"], "seconds": paint["seconds"], "stats": paint["stats"]})
+    here.update({"written": True, "file": "paint.bin", "cells": paint["cells"], "stats": paint["stats"]})
     world.dump("world.json", meta, indent="\t", ensure_ascii=False)
     clock.lap("write_paint")
     rows = corridor_rows(C)

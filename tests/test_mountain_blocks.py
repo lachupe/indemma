@@ -52,8 +52,7 @@ def build(coarse, water, rooms, walks, rivers, **extra):
 
 def same(a, b):
     (fa, ra), (fb, rb) = a, b
-    plain = lambda r: {k: v for k, v in r.items() if "seconds" not in k and k != "blocks"}     # noqa: E731
-    return (fa.relief.tobytes() == fb.relief.tobytes() and fa.share.tobytes() == fb.share.tobytes() and plain(ra) == plain(rb))
+    return fa.relief.tobytes() == fb.relief.tobytes() and fa.share.tobytes() == fb.share.tobytes() and ra == rb
 
 
 class Blocks(unittest.TestCase):
@@ -89,7 +88,7 @@ class Blocks(unittest.TestCase):
             self.assertTrue(same(first, self.whole))
             again = build(coarse, water, rooms, walks, rivers, pieces={"store": warm}, block=96)
             self.assertTrue(same(again, self.whole))
-            self.assertEqual(again[1]["blocks"]["made"], 0, again[1]["blocks"])
+            self.assertEqual(again[0].run["blocks"]["made"], 0, again[0].run["blocks"])
             inc = build(land, water, edited, walks, rivers, pieces={"store": warm}, block=96)
             empty = Store(os.path.join(folder, "cold.sqlite"))
             cold = build(land, water, edited, walks, rivers, pieces={"store": empty}, block=96)
@@ -97,8 +96,8 @@ class Blocks(unittest.TestCase):
             empty.close()
             self.assertTrue(same(inc, cold))
             self.assertTrue(same(inc, build(land, water, edited, walks, rivers)))
-            self.assertGreater(inc[1]["blocks"]["read_back"], 0, inc[1]["blocks"])
-            self.assertGreater(inc[1]["blocks"]["made"], 0, inc[1]["blocks"])
+            self.assertGreater(inc[0].run["blocks"]["read_back"], 0, inc[0].run["blocks"])
+            self.assertGreater(inc[0].run["blocks"]["made"], 0, inc[0].run["blocks"])
 
 
 if __name__ == "__main__":
