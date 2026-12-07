@@ -4,7 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 97, gate 24, package 0, baking 0, shots 37, live 0, user 28 (186 in flight).
+Counts: fixing 97, gate 24, package 0, baking 0, shots 36, live 0, user 28 (185 in flight).
 
 ## fixing (97) — a worker is on it
 
@@ -141,7 +141,7 @@ none
 
 none
 
-## shots (37) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (36) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
 - [FIX.818](../../docs/tasks/backlog/fixes/FIX.818.md) Crash (signal 11) in EquipmentDoll.place_cells on opening the invento… (needs-verification, P0) — fix/doll-crash-818 — prove red on 2bf649aade only on the exit LEAK count when run alone (checks pass); waits for FIX.986 (the exit walk stops before the script keeper)
 - [FEAT.475](../../docs/tasks/backlog/features/FEAT.475.md) UI foundations: UI scale, one highlight, tooltips that name, list row… (needs-verification, P1) — feat/ux-a-foundations — prove red on 2bf649aade only on the exit LEAK count when run alone (checks pass); waits for FIX.986 (the exit walk stops before the script keeper)
@@ -153,7 +153,6 @@ none
 - [FIX.905](../../docs/tasks/backlog/fixes/FIX.905.md) Cave shell cuts a way's opening off the game's spot in rooms larger t… (needs-verification, P1) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.914](../../docs/tasks/backlog/fixes/FIX.914.md) found.json carries an echo of the previous bake's land: levels offset… (needs-verification, P1) — no branch — landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.926](../../docs/tasks/backlog/fixes/FIX.926.md) Exits with several targets pair on the first target, not the one that… (needs-verification, P1) — no branch — landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
-- [FIX.947](../../docs/tasks/backlog/fixes/FIX.947.md) instance_cache_smoke red: side pieces judged on the loader's layout b… (needs-verification, P1) — fix/instance-cache-1205 — landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.975](../../docs/tasks/backlog/fixes/FIX.975.md) Identical bakes give different world.json and heights.json: run timin… (needs-verification, P1) — fix/warm-read-back — landed 2026-12-07; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.985](../../docs/tasks/backlog/fixes/FIX.985.md) A capture Godot outlives its slot: godot_slot's timeout stops headles… (needs-verification, P1) — no branch — landed 2026-12-07; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1356](../../docs/tasks/backlog/mapedits/MAPEDIT.1356.md) riding a horse does not work. i am riding this pack horse (needs-verification, P1) — no branch — needs a live ride (money or the user)
