@@ -125,7 +125,7 @@ func run_all() -> void:
 
 func check_queries(tool: RefCounted) -> void:
 	var room: Variant = through_json(tool.query_room("mume:5003"))
-	check(has_keys(room, ROOM_KEYS) and has_keys(room["ids"], ["mume", "map", "fp"]) and has_keys(room["elevation"], ["value", "origin"])
+	check(has_keys(room, ROOM_KEYS) and has_keys(room["ids"], ["mume", "map", "mm"]) and has_keys(room["elevation"], ["value", "origin"])
 		and has_keys(room["why"], ["placed_by", "evidence"]), "query room has every key of the design: %s" % [room.keys() if room is Dictionary else room])
 	check(room["key"] == "mume:5003" and room["ids"]["map"] == "3" and room["ids"]["mume"] == "5003" and room["name"] == "East End" and room["area"] == "the Shire"
 		and room["mmapper_cell"] == [2.0, 0.0, 0.0] and room["frame"] == "" and room["chain"] == [] and room["at"] == [2.0, 0.0, 0.0] and room["size"] == [1.0, 1.0]
