@@ -2,9 +2,6 @@ class_name CaveKit
 extends RefCounted
 
 
-const DEFAULT_FAMILY: String = WallKits.DEFAULT_FAMILY
-const ROOT: String = WallKits.CAVE_ROOT
-
 const PIECES: Dictionary = {
 	"wall": WallKits.WALL_FILE,
 	"wall_half": "template-wall-half",
@@ -34,10 +31,10 @@ const FILE_KEY: String = "file:"
 
 static func path_of(piece: String, family: String) -> String:
 	var file: String = str(PIECES.get(piece, ""))
-	var pack: String = str(WallKits.packs().get(family, WallKits.packs()[DEFAULT_FAMILY]))
-	return "" if file.is_empty() else ROOT % [pack, file]
+	var pack: String = str(WallKits.packs().get(family, WallKits.packs()[WallKits.DEFAULT_FAMILY]))
+	return "" if file.is_empty() else WallKits.CAVE_ROOT % [pack, file]
 
-static func mesh(piece: String, family: String = DEFAULT_FAMILY, kit: String = "", at: String = "") -> Mesh:
+static func mesh(piece: String, family: String = WallKits.DEFAULT_FAMILY, kit: String = "", at: String = "") -> Mesh:
 	if not at.is_empty() and not kit.is_empty() and WallKits.base(kit) == family:
 		var file: String = WallKits.variant(kit, piece, at)
 		if file == WallKits.PLAIN:
@@ -217,7 +214,7 @@ static func doorway_mesh(source: Dictionary) -> Mesh:
 	var kit: String = str(source.get("kit", ""))
 	var file: String = str(source.get("file", ""))
 	var piece: String = str(source.get("piece", ""))
-	var family: String = str(source.get("family", DEFAULT_FAMILY))
+	var family: String = str(source.get("family", WallKits.DEFAULT_FAMILY))
 	if kit.is_empty() or file.is_empty() or WallKits.base(kit) != family or "res://assets/%s.glb" % file == WallKits.path_of(kit, piece):
 		return mesh(piece, family, kit)
 	var varied: Mesh = loaded("%s/%s/%s" % [kit, piece, file.trim_prefix("wallkits/")], "res://assets/%s.glb" % file)

@@ -1133,7 +1133,7 @@ static func batch_of(batch: String, placed: Array, under: bool) -> MultiMeshInst
 		"rock":
 			mesh = NatureKit.mesh(ROCK_PIECE)
 		"rubble":
-			mesh = CaveKit.mesh("rubble", CaveKit.DEFAULT_FAMILY)
+			mesh = CaveKit.mesh("rubble", WallKits.DEFAULT_FAMILY)
 		_:
 			mesh = CaveFormations.or_stand_in(batch)
 	if mesh == null:

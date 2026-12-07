@@ -46,7 +46,7 @@ func run() -> void:
 	var rock: Mesh = CaveKit.mesh("wall")
 	if rock != null:
 		# Asked of the path, not of a counter: under load another run may have read the piece already.
-		check(KitLoad.used(CaveKit.path_of("wall", CaveKit.DEFAULT_FAMILY)), "CaveKit reads through KitLoad")
+		check(KitLoad.used(CaveKit.path_of("wall", WallKits.DEFAULT_FAMILY)), "CaveKit reads through KitLoad")
 	if TownKit.available():
 		var town_before: int = int(KitLoad.counts()["cold"]) + int(KitLoad.counts()["cached"])
 		check(TownKit.mesh("well") != null, "a town piece made")
