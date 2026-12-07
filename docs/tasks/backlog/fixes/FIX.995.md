@@ -38,7 +38,7 @@ Fact and owner: new: bake.height_window_key, owner bake/solve_regions.py:window_
 
 ## Validation
 
-tests/test_warm_read_back.py KeyedByValue (7 tests, on the fixture's made-up map baked warm through world_bake.main()); the six
+tests/test_warm_read_back.py KeyedByValue (8 tests, on the fixture's made-up map baked warm through world_bake.main()); the six
 non-control tests fail on origin/main's code (`git apply -R` of the code diff) and pass on the branch. The Python modules
 tools/pick_tests.py --python-modules names for the touched files. No bake run (workers do not bake): the measured case on the real
 map is the coordinator's trial.
@@ -67,6 +67,39 @@ What each path left out of a window's recorded reads gave the solve, and where i
   ["found"]: read by the stamp check (an exit, not a value) and by world.json's writer (a later stage); left out of the key
   (world_bake.SOURCE_PROVENANCE). No module cache filled from found.json before the fork is read by the solve (side_canopy.ALOFT and
   side_bodies.MODEL_SIDES are filled by the side stages only).
+
+What reaches a window's solve from the parent (mechanical: the real solve_stage for window (2,-2) of the real map, ctx wrapped in a
+recording subclass; module state of the repo's modules compared at import and at the fork; an audit hook on every open of
+readings.json and found.json from process start; `<storage>/tmp/height-window-key/ctx_reads_real.py` and its log). Classes: (a) in
+window_shared() by value, (b) in the per-room sha, (c) land rows/objects, (d) a path still in the recorded reads, (e) none.
+
+| reached by the window's solve | class | from readings.json / found.json? |
+|---|---|---|
+| ctx.arda, ctx.box, ctx.grid | (a) Arda's key (its inputs include ctx.spaces' stand cells) | found, by value |
+| ctx.args | (a) values; handed paths as None, their files (d); map, readings.json, --found left | no |
+| ctx.dem_path, ctx.gis_root | (a) None (handed) + (d) | no |
+| ctx.recipe, ctx.moved, ctx.shaped, ctx.paths, ctx.spaces | (a) | found (paths, spaces, moved, shaped), by value |
+| ctx.spaces_source | (a) without its header ("found") | found, by value; header not read by the solve |
+| ctx.rooms | (b) per room `r` (positions -> x, y, z, mmapper; rects -> rect) | found, by value |
+| ctx.story_shifts | (b) per room, and whether given in (a) | no |
+| ctx.mark, ctx.started | (e) the stage timer and start time: no value of the solve | no |
+| hand_layers._CACHE: sea_sides_hand.json, land_hand.json | (d) both files in the reads | no |
+| hand_layers._CACHE: readings.json (filled by solve_rooms() for the key) | (b) | readings, by value |
+| arda_cache._MEMORY | (a) under Arda's key | no |
+| manifest._KEYS/_PARSED | (a) the code key | no |
+| map_seed._CACHE, mapxml._PARSED (the map) | (b) per room; the map left | no |
+| paths._machine_cache, stage_clocks.CPU_AT, constants of modules imported on the way | (e) machine paths, clocks, constants | no |
+| landform files (OUT/landform_groups.json, room_land.json.gz) | (c) | found: land_compile reads it (sky.recorded() facts.sky, drawn_sides.read_drawn()) into these files only |
+
+No (e) depends on readings.json or found.json. Parent opens before the fork: readings.json none (beside solve_rooms() for the key);
+found.json only land_compile (into the landform files) and read_stage (client_spaces(), bake_paths()). The window opens readings.json
+once (hand_layers' cache serves the other two readers) and found.json never.
+
+When the other readings.json readers run in tools/world_bake.py: all after the windows' solve, none handed in. side_facts.facts_for_map()
+(the hand cliffs) through land_features in planes_region (planes stage); closed_sides through footprint_levels (side stages);
+mouth_water through building_fronts/mouth_land (fine field and side stages); room_floors.write() in write_stage; hand_receipts.write()
+in fine_field_stage and after planes (it reads the receipts the story made, not the file). side_facts is imported before the fork
+(constants only) and none of its readers is called there (no parent open of readings.json).
 
 ## Follow-ups (out of this slice)
 

@@ -296,6 +296,23 @@ class KeyedByValue(Fixture, unittest.TestCase):
         self.assert_solving(edited, self.holding(1, 2))
         self.assertEqual(edited["real"][1][self.holding(1)[0]]["falls"], [{"top": "1", "foot": "2", "side": "east"}])
 
+    def test_a_waterfall_foot_outside_a_window_solves_the_window_holding_its_top(self):
+        top = self.entry(38, waterfall={"origin": "hand", "role": "top", "side": "north"})
+        both = {"rooms": dict(top["rooms"], **self.entry(39, waterfall={"origin": "hand", "role": "foot"})["rooms"])}
+        self.addCleanup(self.with_readings, copy.deepcopy(type(self).readings))
+        self.with_readings(top)
+        window = self.holding(38)[0]
+        self.assertNotIn(window, self.holding(39))
+        edited = self.solving_after(readings=both)
+        for name in PASSES:
+            self.assertIn(window, edited[name][0].solving, name)
+        self.assertEqual(edited["real"][1][window]["falls"], [{"top": "38", "foot": "39", "side": "north"}])
+
+    def with_readings(self, readings):
+        type(self).readings = readings
+        write_json(os.path.join(self.overlays, "readings.json"), readings)
+        self.bake()
+
     def test_a_sea_cliff_solves_the_windows_holding_its_room(self):
         edited = self.solving_after(readings=self.entry(60, side_kinds={"north": {"kind": "sea_edge", "cliff": True}}))
         self.assert_solving(edited, self.holding(60))
