@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import copy
 
-from bake.edges import doors, portals
+from bake.edges import checks, doors, portals
 from bake.room_facts import presentation as p, reads
 from bake.room_facts.catalogue import DIRECTIONS, OPPOSITE, SIDES
 
@@ -47,6 +47,7 @@ class Records:
         self.by_face = {}
         self.closed = []
         self.questions = {}
+        self.clashes = []
         self.order = None
         self.of_room = {}
         self.place = {}
@@ -114,13 +115,15 @@ class Records:
 
     def entry(self, how, key, a, dir_a, b, dir_b, **more):
         self._made += 1
-        return dict({"n": self._made, "how": how, "key": key, "a": a, "dir_a": dir_a, "b": b, "dir_b": dir_b, "rank": None}, **more)
+        return dict({"n": self._made, "how": how, "key": key, "a": a, "dir_a": dir_a, "b": b, "dir_b": dir_b, "rank": None,
+                     "exit_a": False, "exit_b": False, "far": ""}, **more)
 
     def way_entry(self, faces):
         own = faces[4] if len(faces) > 4 else ""
+        leads = self.leads(faces[0], faces[1], faces[2])
         if own:
-            return self.entry(WAY, "%s:%s|" % faces[:2], faces[0], faces[1], "", "", faces=tuple(faces))
-        return self.entry(WAY, "%s:%s|%s:%s" % faces[:4], *faces[:4], faces=tuple(faces))
+            return self.entry(WAY, "%s:%s|" % faces[:2], faces[0], faces[1], "", "", faces=tuple(faces), exit_a=leads, far=faces[2])
+        return self.entry(WAY, "%s:%s|%s:%s" % faces[:4], *faces[:4], faces=tuple(faces), exit_a=leads, exit_b=self.leads(faces[2], faces[3], faces[0]))
 
     def pairing(self, rid, direction):
         face = (rid, direction)
@@ -131,6 +134,7 @@ class Records:
             return None
         made = self.way_entry(faces)
         a_face = (made["a"], made["dir_a"])
+        self.clashes.extend(checks.clash(self.held_across(made), made, rid, direction))
         first = self.by_face.get(a_face)
         if first is None:
             first = made
@@ -139,6 +143,11 @@ class Records:
                 self.by_face[(made["b"], made["dir_b"])] = made
         self.by_face.setdefault(face, first)
         return first
+
+    def held_across(self, made):
+        if not made["b"]:
+            return None
+        return self.by_face.get((made["a"], made["dir_a"])) or self.by_face.get((made["b"], made["dir_b"]))
 
     def has_face(self, rid, direction):
         held = self.pairing(rid, direction)
@@ -166,7 +175,7 @@ class Records:
             self.by_face[(made["b"], made["dir_b"])] = made
 
     def single_entry(self, rid, direction):
-        return self.entry(SINGLE, "%s:%s|" % (rid, direction), rid, direction, "", "", at=(rid, direction))
+        return self.entry(SINGLE, "%s:%s|" % (rid, direction), rid, direction, "", "", at=(rid, direction), exit_a=True)
 
     def pair_entry(self, rid, direction, other, beside):
         back = OPPOSITE[direction]

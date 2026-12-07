@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from bake.edges import accents, doors as door_rules, exits, frames, houses, kinds, kit_face, land_ask, land_if, one_way, portal_look, portals as portal_rules, records, runs, way_sides
+from bake.edges import accents, checks, doors as door_rules, exits, frames, houses, kinds, kit_face, land_ask, land_if, one_way, portal_look, portals as portal_rules, records, runs, way_sides
 from bake import wall_kits
 from bake.room_facts import presentation as p, reads, ways, words
 from bake.room_facts.catalogue import OPPOSITE, SIDES, Catalogue
@@ -219,6 +219,15 @@ def decided(step):
     return held, made, edges, side_rows(held)
 
 
-def table(map_folder, layout):
+def run(map_folder, layout):
+    return of_step(Step.of_seed(map_folder, layout))
+
+
+def of_step(step):
     from bake.edges import per_room
-    return per_room.table(Step.of_seed(map_folder, layout))
+    made = per_room.run(step)
+    return per_room.table_of(step, made.pieces), per_room.report(step, made.pieces)
+
+
+def table(map_folder, layout):
+    return run(map_folder, layout)[0]

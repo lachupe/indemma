@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from bake import edge_pieces, edges
-from bake.edges import exits, frames, houses, records, way_sides
+from bake.edges import checks, exits, frames, houses, records, way_sides
 from bake.room_facts import presentation as p, reads
 from bake.room_facts.catalogue import STREET
 from bake.room_facts.layout import SPACE, WORLD
@@ -219,6 +219,17 @@ def sums(step, held, pieces, kit_table):
     return out
 
 
+def checked(step, held, rooms, whole):
+    listed = [made for made in held.paired() if whole or made["a"] in rooms or made["b"] in rooms]
+    checks.stop(checks.found(step.catalogue, [held.raw(made) for made in listed], [held.emitted(made) for made in listed], held.clashes,
+                             None if whole else sorted(rooms, key=int)))
+
+
+def report(step, pieces):
+    order = pieces[(edge_pieces.TABLE, "order")]
+    return checks.report([dict(records.new_edge(), **pieces[("edge", key)]) for key in order], pieces[(edge_pieces.TABLE, "unplaced")])
+
+
 def run(step, before=None, changed=ALL):
     c = step.catalogue
     held = records.Records(step)
@@ -235,6 +246,7 @@ def run(step, before=None, changed=ALL):
     for rid in sorted(rooms, key=int):
         made.update(room_unit(held, rid))
     held_apart(step, before, made, rooms)
+    checked(step, held, rooms, whole)
     for frame in sorted(frames_woken):
         made.update(frame_unit(step, frame))
     pieces.update(made)
