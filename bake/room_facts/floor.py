@@ -17,8 +17,9 @@ BUILT_FAMILIES = ("house", "tower", "keep")
 
 
 class Floors:
-    def __init__(self, catalogue, overlay, layout):
+    def __init__(self, catalogue, overlay, layout, facts=None):
         self.catalogue, self.layout = catalogue, layout
+        self.facts = reads.Poured() if facts is None else facts
         rooms = overlay.rooms()
         self.rock_floors = {rid for rid, e in rooms.items() if isinstance(e, dict) and str(e.get("masonry", "")) == "natural"}
         self.open_skies = {rid for rid, e in rooms.items() if isinstance(e, dict) and str(e.get("sky", "")) == "open"}
@@ -29,10 +30,14 @@ class Floors:
             self._table = self.build()
         return self._table
 
-    def terrain_of(self, rid, fallback="FIELD"):
+    def terrain_of(self, rid):
+        return self.facts.of("floor_terrain", rid, lambda: self.floor_terrain(rid))
+
+    def floor_terrain(self, rid):
+        reads.touch(rid)
         if rid in self.rock_floors:
             return ROCK_FLOOR
-        own = self.catalogue.field(rid, "terrain", fallback)
+        own = self.catalogue.field(rid, "terrain", "FIELD")
         if own not in ("INDOORS", "SHALLOW"):
             return own
         natural = self.natural_terrain(rid)
@@ -60,6 +65,9 @@ class Floors:
         return found
 
     def natural_terrain(self, rid):
+        return self.facts.of("natural_terrain", rid, lambda: self.laid_as(rid))
+
+    def laid_as(self, rid):
         found = self.table_terrain(rid)
         if found and self.catalogue.field(rid, "terrain") == "INDOORS" and self.built_space(rid):
             return ""

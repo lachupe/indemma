@@ -17,6 +17,7 @@ from __future__ import annotations
 WORLD = ""
 GRID_SIZE = 16.0
 UNDER = "UNDER"
+SPACE = "space"
 CORNER_CLEAR = 0.5
 
 
@@ -30,6 +31,7 @@ class Layout:
         self.has_elevation = has_elevation
         self.spaces = spaces or {}
         self._spaces = None
+        self._frames = None
 
     def of(self, rid):
         return self.rooms.get(rid) or {}
@@ -42,20 +44,39 @@ class Layout:
 
     def family_of(self, space):
         for rid in self.space_rooms(space):
-            return self.of(rid).get("family", "")
+            return dict.__getitem__(self.rooms, rid).get("family", "")
         return ""
 
     def space_walls(self, rid):
         return str(self.of(rid).get("walls", ""))
 
     def space_rooms(self, space):
+        from bake.room_facts.reads import room_token, touch
         if self._spaces is None:
             self._spaces = {}
             for rid in sorted(self.rooms, key=int):
                 self._spaces.setdefault(dict.__getitem__(self.rooms, rid).get("space", WORLD), []).append(rid)
+        if space != WORLD:
+            touch(room_token(SPACE, space))
         return self._spaces.get(space, [])
 
+    def frame_rooms(self, frame):
+        from bake.room_facts.reads import room_token, touch
+        if self._frames is None:
+            self._frames = {}
+            for rid in sorted(self.rooms):
+                self._frames.setdefault(dict.__getitem__(self.rooms, rid).get("frame", WORLD), []).append(rid)
+        if frame != WORLD:
+            touch(room_token(SPACE, frame))
+        return self._frames.get(frame, [])
+
+    def frames(self):
+        self.frame_rooms(WORLD)
+        return [frame for frame in self._frames if frame != WORLD]
+
     def space(self, space):
+        from bake.room_facts.reads import room_token, touch
+        touch(room_token(SPACE, space))
         return self.spaces.get(space) or {}
 
     def authored_storey(self, rid):

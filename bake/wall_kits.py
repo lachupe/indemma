@@ -8,6 +8,7 @@ import re
 
 from bake.common import PROJECT
 from bake.model_pool import godot_hash
+from bake.room_facts import reads
 
 TABLE = "data/props/wall_kits.json"
 ROOT = "res://assets/wallkits/%s.glb"
@@ -21,31 +22,46 @@ def table(project=PROJECT):
         return json.load(handle)
 
 
+def part_token(name):
+    return "table:wall_kits:%s" % name
+
+
+def kit_token(kit):
+    return part_token("kits:%s" % kit)
+
+
+def part(name):
+    reads.touch(part_token(name))
+    return table()[name]
+
+
 def kits():
     return table()["kits"]
 
 
 def row(kit):
+    reads.touch(kit_token(kit))
     return kits().get(kit, {})
 
 
 def look_gates():
-    return table()["look_gates"]
+    return part("look_gates")
 
 
 def ring_gates():
-    return table()["ring_gates"]
+    return part("ring_gates")
 
 
 def packs():
-    return table()["packs"]
+    return part("packs")
 
 
 def way_files():
-    return table()["way_files"]
+    return part("way_files")
 
 
 def has(kit):
+    reads.touch(kit_token(kit))
     return kit in kits()
 
 
@@ -78,8 +94,8 @@ def variant(kit, piece, key):
         return ""
     if piece != "wall_detail":
         return str(files[mixed(key) % len(files)])
-    share = float(row(kit).get("detail_share", table()["varied_share"]))
-    if float(mixed(key + ":share") % 1000) >= 1000.0 * share / table()["varied_share"]:
+    share = float(row(kit).get("detail_share", part("varied_share")))
+    if float(mixed(key + ":share") % 1000) >= 1000.0 * share / part("varied_share"):
         return PLAIN
     cut = key.rfind(":")
     along = math.floor(leading_number(key[cut + 1:]) / 4.0) if cut >= 0 else 0
@@ -107,7 +123,7 @@ def outside_kit(kit):
 
 
 def under_roof(kit):
-    return str(table()["roofed"].get(kit, kit))
+    return str(part("roofed").get(kit, kit))
 
 
 def face_kit(own, across_roofed):
@@ -130,7 +146,7 @@ def leaf_from(entry):
     if not isinstance(entry, dict):
         return None
     if "leaf" in entry:
-        entry = table()["leaves"].get(str(entry["leaf"]), {})
+        entry = part("leaves").get(str(entry["leaf"]), {})
     size = entry.get("size")
     if not str(entry.get("file", "")) or not isinstance(size, list) or len(size) != 3 or min(size) <= 0.0:
         return None
@@ -142,7 +158,7 @@ def leaf_path(leaf):
 
 
 def look_row(look):
-    return table()["look_leaves"].get(look, {})
+    return part("look_leaves").get(look, {})
 
 
 def leaf_of(kit, name=""):

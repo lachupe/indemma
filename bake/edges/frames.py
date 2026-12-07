@@ -140,31 +140,33 @@ def pooled(step, rid):
     return step.layout.grounds_differ(rid) and water.pool_shape(step, rid) != NO_POOL
 
 
-def frames(step):
+def frame(step, frame):
     layout = step.layout
-    out = {}
-    for rid in sorted(step.catalogue.rooms):
-        frame = layout.frame_of(rid)
-        if frame == layout.WORLD:
-            continue
-        if frame not in out:
-            record = layout.space(frame)
-            out[frame] = {"kind": str(record.get("display", "")) if record.get("has_display") else NO_DISPLAY, "rooms": {}}
-            if str(record.get("icon", "")) == VESSEL_ICON:
-                out[frame]["vessel"] = True
-        out[frame]["rooms"][rid] = row_of(step, rid)
-    for frame, held in out.items():
-        held["models"] = models_of(step, held["rooms"])
-        rings = rings_of(step, frame, held["rooms"])
-        if rings:
-            held["rings"] = rings
-        for rid, row in held["rooms"].items():
-            if row[ROW_WATER] and pooled(step, rid):
-                row[ROW_WATER] = POOL
-        front = front_of(step, frame)
-        if front:
-            held["front"] = front
-    return out
+    rooms = [rid for rid in layout.frame_rooms(frame) if rid in step.catalogue.rooms]
+    if not rooms:
+        return {}
+    record = layout.space(frame)
+    held = {"kind": str(record.get("display", "")) if record.get("has_display") else NO_DISPLAY, "rooms": {}}
+    if str(record.get("icon", "")) == VESSEL_ICON:
+        held["vessel"] = True
+    for rid in rooms:
+        held["rooms"][rid] = row_of(step, rid)
+    held["models"] = models_of(step, held["rooms"])
+    rings = rings_of(step, frame, held["rooms"])
+    if rings:
+        held["rings"] = rings
+    for rid, row in held["rooms"].items():
+        if row[ROW_WATER] and pooled(step, rid):
+            row[ROW_WATER] = POOL
+    front = front_of(step, frame)
+    if front:
+        held["front"] = front
+    return held
+
+
+def frames(step):
+    found = {name: frame(step, name) for name in step.layout.frames()}
+    return {name: held for name, held in found.items() if held}
 
 
 def on_its_cell(rect, coord):
@@ -172,17 +174,19 @@ def on_its_cell(rect, coord):
     return all(geometry.is_equal_approx32(drawn, authored) for drawn, authored in zip(rect, cell))
 
 
-def world_moved(step):
+def moved(step, rid):
     layout = step.layout
-    out = {}
-    for rid in sorted(step.catalogue.rooms):
-        if layout.frame_of(rid) != layout.WORLD:
-            continue
-        rect = geometry.piece_rect(layout, rid)
-        storey = layout.storey_of(rid)
-        coord = step.catalogue.rooms[rid]["coord"]
-        scale = layout.scale_of(rid)
-        if storey == coord[2] and on_its_cell(rect, coord) and scale >= FULL_SCALE - RECT_EPSILON:
-            continue
-        out[rid] = [snapped(part) for part in rect] + [storey, snapped(min(scale, FULL_SCALE))]
-    return out
+    if layout.frame_of(rid) != layout.WORLD:
+        return None
+    rect = geometry.piece_rect(layout, rid)
+    storey = layout.storey_of(rid)
+    coord = step.catalogue.rooms[rid]["coord"]
+    scale = layout.scale_of(rid)
+    if storey == coord[2] and on_its_cell(rect, coord) and scale >= FULL_SCALE - RECT_EPSILON:
+        return None
+    return [snapped(part) for part in rect] + [storey, snapped(min(scale, FULL_SCALE))]
+
+
+def world_moved(step):
+    found = {rid: moved(step, rid) for rid in sorted(step.catalogue.rooms)}
+    return {rid: row for rid, row in found.items() if row is not None}

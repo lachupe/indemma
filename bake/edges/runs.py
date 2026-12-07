@@ -50,6 +50,10 @@ def ruin_words(w, rid):
 
 
 def in_ruins(w, rid):
+    return w.facts.of("in_ruins", rid, lambda: among_ruins(w, rid))
+
+
+def among_ruins(w, rid):
     if ruin_words(w, rid):
         return True
     near = sum(1 for side in range(4) if any(ruin_words(w, other) for other in w.layout.beside(rid, side)))

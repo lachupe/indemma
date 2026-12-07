@@ -7,7 +7,7 @@ import os
 from bake import exit_rule, vocab
 from bake.common import PROJECT
 from bake.room_facts import presentation as p
-from bake.room_facts import words
+from bake.room_facts import reads, words
 from bake.room_facts.catalogue import OPPOSITE, SIDES
 from bake.room_facts.world import kind_of, side_of
 from bake.sides import boundary, door_models as house_models
@@ -441,10 +441,10 @@ class Doors:
         leads = [to for to in own.get("outgoing", ()) if to != rid]
         if not p.visible_exit(own) or "DOOR" not in own.get("flags", ()) or leads:
             return {}
-        key = "%s:%s|" % (rid, direction)
-        if key not in self.held:
-            self.held[key] = self.make((rid, direction, "", ""))
-        return self.held[key]
+        return self.made("%s:%s|" % (rid, direction), (rid, direction, "", ""))
+
+    def made(self, key, faces):
+        return reads.memo(self.held, key, lambda: self.make(faces))
 
     def across(self, rid, direction, key):
         c = self.step.catalogue
@@ -466,9 +466,7 @@ class Doors:
         if not faces:
             return self.across(rid, direction, "") or self.unmapped(rid, direction)
         key = "%s:%s|%s:%s" % tuple(faces[:4])
-        if key not in self.held:
-            self.held[key] = self.make(faces)
-        return self.held[key] or self.across(rid, direction, key) or self.unmapped(rid, direction)
+        return self.made(key, faces) or self.across(rid, direction, key) or self.unmapped(rid, direction)
 
     def face_secret(self, rid, direction):
         hand = hand_face_secret(self.step, rid, SIDES.index(direction)) if direction in SIDES else 0
@@ -647,11 +645,16 @@ class Doors:
         door.pop("named", None)
         return door
 
+    def of_room(self, rid):
+        found = {}
+        for direction in FACE_DIRS:
+            door = self.door_of(rid, direction)
+            if door:
+                found["%s:%s" % (rid, direction)] = door
+        return found
+
     def section(self):
         found = {}
         for rid in sorted(self.step.catalogue.rooms, key=int):
-            for direction in FACE_DIRS:
-                door = self.door_of(rid, direction)
-                if door:
-                    found["%s:%s" % (rid, direction)] = door
+            found.update(self.of_room(rid))
         return found

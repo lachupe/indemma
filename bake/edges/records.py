@@ -1,13 +1,19 @@
 from __future__ import annotations
 
+import copy
+
 from bake.edges import checks, doors, portals
-from bake.room_facts import presentation as p
+from bake.room_facts import presentation as p, reads
 from bake.room_facts.catalogue import DIRECTIONS, OPPOSITE, SIDES
 
 VERTICAL = ("up", "down")
 BENT = "bent"
 LOOP = "loop"
 DROPPED = ("evidence", "loop", "unmapped", "also")
+WAY = "way"
+SINGLE = "single"
+PAIR = "pair"
+PAIRING = "pairing"
 
 
 def new_edge():
@@ -37,12 +43,16 @@ class Records:
         self.catalogue = step.catalogue
         self.layout = step.layout
         self.by_face = {}
-        self.way_keys = {}
         self.closed = []
-        self.made_from = {}
         self.questions = {}
         self.clashes = []
+        self.order = None
+        self.of_room = {}
+        self.place = {}
         self._into = None
+        self._made = 0
+        self._raw, self._emitted, self._rows, self._land = {}, {}, {}, {}
+        self._final, self._entry_of, self._now = {}, {}, []
         self.doors = doors.Doors(step, self)
         step.records = self
         self.portals = portals.Portals(step)
@@ -51,17 +61,23 @@ class Records:
         entry = self.catalogue.exits_of(rid).get(direction, {})
         return p.visible_exit(entry) and to in entry.get("outgoing", ())
 
+    def into(self):
+        index = {}
+        for room in self.catalogue.rooms:
+            for d, entry in self.catalogue.exits_of(room).items():
+                if not p.visible_exit(entry):
+                    continue
+                for target in entry.get("outgoing", ()):
+                    index.setdefault((str(target), OPPOSITE.get(d, ""), d), []).append(room)
+        return {at: sorted(rooms, key=int) for at, rooms in index.items()}
+
     def leaders(self, far, back, direction):
         if self._into is None:
-            index = {}
-            for room in self.catalogue.rooms:
-                for d, entry in self.catalogue.exits_of(room).items():
-                    if not p.visible_exit(entry):
-                        continue
-                    for target in entry.get("outgoing", ()):
-                        index.setdefault((str(target), OPPOSITE.get(d, ""), d), []).append(room)
-            self._into = {at: sorted(rooms, key=int) for at, rooms in index.items()}
-        return self._into.get((far, back, direction), [])
+            self._into = reads.unread(self.into)
+        found = self._into.get((far, back, direction), [])
+        reads.touch(far)
+        reads.touch_all(found)
+        return found
 
     def claimer(self, far, back, direction):
         if back in SIDES:
@@ -96,10 +112,158 @@ class Records:
             return (far, back, rid, direction)
         return (rid, direction, far, back)
 
-    def compute(self, rid, direction):
+    def entry(self, how, key, a, dir_a, b, dir_b, **more):
+        self._made += 1
+        return dict({"n": self._made, "how": how, "key": key, "a": a, "dir_a": dir_a, "b": b, "dir_b": dir_b, "rank": None,
+                     "exit_a": False, "exit_b": False, "far": ""}, **more)
+
+    def way_entry(self, faces):
+        own = faces[4] if len(faces) > 4 else ""
+        leads = self.leads(faces[0], faces[1], faces[2])
+        if own:
+            return self.entry(WAY, "%s:%s|" % faces[:2], faces[0], faces[1], "", "", faces=tuple(faces), exit_a=leads, far=faces[2])
+        return self.entry(WAY, "%s:%s|%s:%s" % faces[:4], *faces[:4], faces=tuple(faces), exit_a=leads, exit_b=self.leads(faces[2], faces[3], faces[0]))
+
+    def pairing(self, rid, direction):
+        face = (rid, direction)
+        if face in self.by_face:
+            return self.by_face[face]
         faces = self.faces(rid, direction)
         if not faces:
             return None
+        made = self.way_entry(faces)
+        a_face = (made["a"], made["dir_a"])
+        self.clashes.extend(checks.clash(self.held_across(made), made, rid, direction))
+        first = self.by_face.get(a_face)
+        if first is None:
+            first = made
+            self.by_face[a_face] = made
+            if made["b"]:
+                self.by_face[(made["b"], made["dir_b"])] = made
+        self.by_face.setdefault(face, first)
+        return first
+
+    def held_across(self, made):
+        if not made["b"]:
+            return None
+        return self.by_face.get((made["a"], made["dir_a"])) or self.by_face.get((made["b"], made["dir_b"]))
+
+    def has_face(self, rid, direction):
+        held = self.pairing(rid, direction)
+        return held is not None and ((held["a"], held["dir_a"]) == (rid, direction) or (held["b"], held["dir_b"]) == (rid, direction))
+
+    def ways(self):
+        seen, found = set(), []
+        for room in self.catalogue.rooms:
+            exits = self.catalogue.exits_of(room)
+            for direction in DIRECTIONS:
+                if direction not in exits or not p.visible_exit(exits[direction]):
+                    continue
+                made = self.pairing(room, direction)
+                if made is not None and made["key"] not in seen:
+                    seen.add(made["key"])
+                    made["rank"] = [0, room, DIRECTIONS.index(direction)]
+                    found.append(made)
+        return found
+
+    def keep(self, made, rid, direction):
+        made["rank"] = [1, rid, DIRECTIONS.index(direction)]
+        self.closed.append(made)
+        self.by_face[(made["a"], made["dir_a"])] = made
+        if made["b"]:
+            self.by_face[(made["b"], made["dir_b"])] = made
+
+    def single_entry(self, rid, direction):
+        return self.entry(SINGLE, "%s:%s|" % (rid, direction), rid, direction, "", "", at=(rid, direction), exit_a=True)
+
+    def pair_entry(self, rid, direction, other, beside):
+        back = OPPOSITE[direction]
+        if not other or before(rid, other):
+            a, dir_a, b, dir_b = rid, direction, other, back if other else ""
+        else:
+            a, dir_a, b, dir_b = other, back, rid, direction
+        key = "%s:%s|%s" % (a, dir_a, "%s:%s" % (b, dir_b) if b else "")
+        return self.entry(PAIR, key, a, dir_a, b, dir_b, at=(rid, direction), partner=other, beside=beside)
+
+    def make_closed(self):
+        for rid in sorted(self.catalogue.rooms, key=int):
+            exits = self.catalogue.exits_of(rid)
+            for direction in DIRECTIONS:
+                if self.has_face(rid, direction):
+                    continue
+                if p.visible_exit(exits.get(direction, {})):
+                    self.keep(self.single_entry(rid, direction), rid, direction)
+                    continue
+                if direction not in SIDES:
+                    continue
+                partner = touching = ""
+                for other in self.layout.beside(rid, SIDES.index(direction)):
+                    if other == rid or other not in self.catalogue.rooms:
+                        continue
+                    if not self.has_face(other, OPPOSITE[direction]):
+                        partner = other
+                        break
+                    touching = touching or other
+                self.keep(self.pair_entry(rid, direction, partner, "" if partner else touching), rid, direction)
+
+    def paired(self):
+        if self.order is None:
+            self.order = reads.unread(self.pair_all)
+        return self.order
+
+    def pair_all(self):
+        found = self.ways()
+        seen = {made["key"] for made in found}
+        self.make_closed()
+        order = found + [made for made in self.closed if made["key"] not in seen]
+        self.place = {room: at for at, room in enumerate(self.catalogue.rooms)}
+        for made in order:
+            made["listed"] = True
+            for room in dict.fromkeys((made["a"], made["b"])):
+                if room:
+                    self.of_room.setdefault(room, []).append(made)
+        return order
+
+    def of(self, rid):
+        self.paired()
+        reads.touch(reads.room_token(PAIRING, rid))
+        return self.of_room.get(rid, [])
+
+    def at(self, rid, direction):
+        self.paired()
+        reads.touch(reads.room_token(PAIRING, rid))
+        return self.by_face.get((rid, direction))
+
+    def fact(self, made):
+        return [made["key"], made["how"], list(made.get("faces", made.get("at", ()))), made.get("partner", ""), made.get("beside", ""),
+                made["rank"], bool(made.get("listed", False))]
+
+    def pairing_of(self, rid):
+        self.paired()
+        return {"records": [self.fact(made) for made in self.of_room.get(rid, [])],
+                "faces": {direction: self.fact(self.by_face[(rid, direction)]) for direction in DIRECTIONS if (rid, direction) in self.by_face}}
+
+    def earlier(self, one, other):
+        if not one.get("listed", False):
+            return False
+        return (one["rank"][0], self.place[one["rank"][1]], one["rank"][2]) < (other["rank"][0], self.place[other["rank"][1]], other["rank"][2])
+
+    def note(self, key, asked):
+        if not key or not asked:
+            return
+        self.questions[key] = sorted(set(self.questions.get(key, ())) | set(asked))
+
+    def alone(self, key, make):
+        land = self.step.land
+        with land.alone():
+            land.begin()
+            try:
+                made = make()
+            finally:
+                self.note(key, land.end())
+        return made
+
+    def way(self, faces):
         edge = new_edge()
         edge["a"], edge["dir_a"], edge["b"], edge["dir_b"] = faces[:4]
         edge["key"] = "%s:%s|%s:%s" % faces[:4]
@@ -114,79 +278,6 @@ class Records:
             edge["discovery"]["secret_b"] = False
             edge["key"] = "%s:%s|" % (edge["a"], edge["dir_a"])
         return edge
-
-    def record(self, rid, direction):
-        face = (rid, direction)
-        if face in self.by_face:
-            return self.by_face[face]
-        self.step.land.begin()
-        made = self.compute(rid, direction)
-        self.note(made["key"] if made is not None else "", self.step.land.end())
-        if made is None:
-            return None
-        a_face = (made["a"], made["dir_a"])
-        self.clashes.extend(checks.clash(self.held_across(made), made, rid, direction))
-        first = self.by_face.get(a_face)
-        if first is None:
-            first = made
-            self.by_face[a_face] = made
-            self.way_keys[a_face] = made["key"]
-            if made["b"]:
-                self.by_face[(made["b"], made["dir_b"])] = made
-                self.way_keys[(made["b"], made["dir_b"])] = made["key"]
-        self.by_face.setdefault(face, first)
-        self.way_keys.setdefault(face, first["key"])
-        return first
-
-    def held_across(self, made):
-        if not made["b"]:
-            return None
-        return self.by_face.get((made["a"], made["dir_a"])) or self.by_face.get((made["b"], made["dir_b"]))
-
-    def note(self, key, asked):
-        if not key or not asked:
-            return
-        self.questions[key] = sorted(set(self.questions.get(key, ())) | set(asked))
-
-    def noted(self, make):
-        self.step.land.begin()
-        edge = make()
-        self.note(edge["key"], self.step.land.end())
-        return edge
-
-    def remake(self, edge):
-        if edge["key"] not in self.made_from:
-            return self.compute(edge["a"], edge["dir_a"])
-        rid, direction = self.made_from[edge["key"]]
-        if not edge["b"] and edge["unmapped"]:
-            return self.single(rid, direction)
-        again = self.pair(rid, direction, edge["b"] if edge["a"] == rid else edge["a"])
-        again["beside"] = edge["beside"]
-        return again
-
-    def has_face(self, rid, direction):
-        held = self.record(rid, direction)
-        return held is not None and ((held["a"], held["dir_a"]) == (rid, direction) or (held["b"], held["dir_b"]) == (rid, direction))
-
-    def ways(self):
-        seen, found = set(), []
-        for room in self.catalogue.rooms:
-            exits = self.catalogue.exits_of(room)
-            for direction in DIRECTIONS:
-                if direction not in exits or not p.visible_exit(exits[direction]):
-                    continue
-                made = self.record(room, direction)
-                if made is not None and made["key"] not in seen:
-                    seen.add(made["key"])
-                    found.append(made)
-        return found
-
-    def keep(self, edge, rid, direction):
-        self.closed.append(edge)
-        self.made_from[edge["key"]] = (rid, direction)
-        self.by_face[(edge["a"], edge["dir_a"])] = edge
-        if edge["b"]:
-            self.by_face[(edge["b"], edge["dir_b"])] = edge
 
     def single(self, rid, direction):
         edge = new_edge()
@@ -207,32 +298,68 @@ class Records:
         self.step.decide_closed(edge)
         return edge
 
-    def make_closed(self):
-        for rid in sorted(self.catalogue.rooms, key=int):
-            exits = self.catalogue.exits_of(rid)
-            for direction in DIRECTIONS:
-                if self.has_face(rid, direction):
-                    continue
-                if p.visible_exit(exits.get(direction, {})):
-                    self.keep(self.noted(lambda: self.single(rid, direction)), rid, direction)
-                    continue
-                if direction not in SIDES:
-                    continue
-                partner = touching = ""
-                for other in self.layout.beside(rid, SIDES.index(direction)):
-                    if other == rid or other not in self.catalogue.rooms:
-                        continue
-                    if not self.has_face(other, OPPOSITE[direction]):
-                        partner = other
-                        break
-                    touching = touching or other
-                edge = self.noted(lambda: self.pair(rid, direction, partner))
-                if not partner:
-                    edge["beside"] = touching
-                self.keep(edge, rid, direction)
+    def decided(self, made):
+        if made["how"] == WAY:
+            return self.way(made["faces"])
+        if made["how"] == SINGLE:
+            return self.single(*made["at"])
+        edge = self.pair(made["at"][0], made["at"][1], made["partner"])
+        edge["beside"] = made["beside"]
+        return edge
+
+    def held(self, edge, made):
+        self._entry_of[id(edge)] = made
+        return edge
+
+    def raw(self, made):
+        return reads.memo(self._raw, made["n"], lambda: self.held(self.alone(made["key"], lambda: self.decided(made)), made))
+
+    def emitted(self, made):
+        return reads.memo(self._emitted, made["n"], lambda: self.alone(made["key"], lambda: self.emit(made)))
+
+    def emit(self, made):
+        from bake import edges
+        return edges.emitted(self, self.held(copy.deepcopy(self.raw(made)), made))
+
+    def emitting(self, edge):
+        return Emitting(self, edge)
+
+    def record(self, rid, direction):
+        made = self.at(rid, direction)
+        if made is None:
+            return None
+        for edge in reversed(self._now):
+            if self._entry_of.get(id(edge)) is made:
+                return edge
+        if not self._now or self.earlier(made, self._entry_of[id(self._now[-1])]):
+            if made.get("listed", False):
+                self.emitted(made)
+            if made["n"] in self._final:
+                return self._final[made["n"]]
+        return self.raw(made)
+
+    def remake(self, made):
+        if made["how"] == WAY:
+            faces = self.faces(made["a"], made["dir_a"])
+            return self.way(faces) if faces else None
+        return self.decided(made)
 
     def sides(self):
-        found = self.ways()
-        seen = {edge["key"] for edge in found}
-        self.make_closed()
-        return found + [edge for edge in self.closed if edge["key"] not in seen]
+        return [self.raw(made) for made in self.paired()]
+
+
+class Emitting:
+    def __init__(self, held, edge):
+        self.held, self.edge = held, edge
+        self.known = id(edge) in held._entry_of
+
+    def __enter__(self):
+        if self.known:
+            self.held._final.setdefault(self.held._entry_of[id(self.edge)]["n"], self.edge)
+            self.held._now.append(self.edge)
+        return self.edge
+
+    def __exit__(self, *failed):
+        if self.known:
+            self.held._now.pop()
+        return False

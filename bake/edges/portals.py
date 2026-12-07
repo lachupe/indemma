@@ -9,10 +9,22 @@ from bake.sides import boundary
 UNPLACED_TERRAIN = "FIELD"
 MOUTH_HIGH_TERRAINS = ("HILLS", "MOUNTAINS")
 ROW_KEYS = ("space", "look", "icon", "model", "by")
+ENTERED = "entered"
 
 
 def unmodelled(edge):
     return bool(edge["portal"]) and str(edge["portal"].get("look", "")) == "none" and edge["passage"] != "vertical"
+
+
+def told_of_entered(step, rid, at):
+    c = step.catalogue
+    ways = step.layout.portals(rid)
+    entered = (ways[at].get("into") or {}) if 0 <= at < len(ways) else {}
+    members = [str(member) for member in entered.get("members", ())]
+    evil = sum(1 for member in members if member in c.rooms and c.field(member, "align", "") == "EVIL")
+    return {"evil": bool(members) and evil * 3 >= len(members), "region": p.region_around(step, members) if members else "",
+            "own_names": " . ".join(str(c.name(member)) for member in members),
+            "hobbit_house": str(entered.get("icon", "")) in portal_look.HOUSE_ICONS and (p.is_smial(step, members) or p.is_home(step, members))}
 
 
 def faces_of(edge, paired):
@@ -46,6 +58,15 @@ class Portals:
             if str(found.get("dir", "")) == direction and str(found.get("space", "")) == space:
                 return found.get("into") or {}
         return {}
+
+    def entered_at(self, rid, direction, space):
+        for at, found in enumerate(self.step.layout.portals(rid)):
+            if str(found.get("dir", "")) == direction and str(found.get("space", "")) == space:
+                return at
+        return -1
+
+    def of_entered(self, rid, at):
+        return self.step.facts.of("%s.%d" % (ENTERED, at), rid, lambda: told_of_entered(self.step, rid, at))
 
     def name(self, rid):
         return str(self.step.catalogue.name(rid))
@@ -95,19 +116,17 @@ class Portals:
                 door = True
                 named = named or doors.door_name(step, face, way)
         into = inside if front_way else (edge["b"] if rid == edge["a"] else edge["a"])
-        members = [str(member) for member in entered.get("members", ())]
-        evil = sum(1 for member in members if member in c.rooms and c.field(member, "align", "") == "EVIL")
-        region = p.region_around(step, members) if members else ""
+        told = self.of_entered(rid, self.entered_at(rid, direction, space))
         way_out = outside if front_way else rid
         side_out = SIDES.index(str(front.get("dir", ""))) if str(front.get("dir", "")) in SIDES else -1
         facts = {"icon": icon, "kind": kind, "dark": bool(entered.get("dark", False)), "name": str(entered.get("name", "")),
-                 "evil": bool(members) and evil * 3 >= len(members), "front_way": front_way,
-                 "region": region or p.region_around(step, [rid]), "inside_name": self.name(into),
-                 "own_names": " . ".join(self.name(member) for member in members), "outside_name": self.name(rid),
+                 "evil": told["evil"], "front_way": front_way,
+                 "region": told["region"] or p.region_around(step, [rid]), "inside_name": self.name(into),
+                 "own_names": told["own_names"], "outside_name": self.name(rid),
                  "mine_words": self.told(into), "dark_keep": front_way and portal_look.dark_keep(entered),
                  "cave_door": front_way and portal_look.cave_door(c, entered, outside, inside),
                  "hand_icon": str(entered.get("icon_by", "")) == "hand", "city": c.city_street(way_out),
-                 "hobbit_house": icon in portal_look.HOUSE_ICONS and (p.is_smial(step, members) or p.is_home(step, members))}
+                 "hobbit_house": told["hobbit_house"]}
         facts.update(self.mouth_facts(rid, direction, inside if front_way else into))
         facts.update({"hand": portal_look.hand_mouth(space, rid, direction), "seed": str(entered.get("seed", space)),
                       "storeys": int(entered.get("storeys", 0)), "look": str(entry.get("look", "")), "by": str(entry.get("by", "")),

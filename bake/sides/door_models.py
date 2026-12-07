@@ -136,6 +136,10 @@ def in_place_rooms(w, rid, building):
     return sorted(found)
 
 
+def palisaded_round(w, rid):
+    return w.facts.of("palisaded", rid, lambda: palisaded(w, w.layout.settlement(rid)))
+
+
 def palisaded(w, settlement):
     members = settlement.get("members") or []
     if not members or len(members) > PALISADE_RING_MAX_ROOMS:
@@ -198,7 +202,7 @@ def dunland_hut(w, rid):
     if own and words.rx("settlements.DUNLAND_BUILDING").search(name):
         return True
     settlement = w.layout.settlement(rid)
-    return bool(settlement) and palisaded(w, settlement) and (own or settlement_culture(w, settlement) == DUNLAND_CULTURE)
+    return bool(settlement) and palisaded_round(w, rid) and (own or settlement_culture(w, settlement) == DUNLAND_CULTURE)
 
 
 def hut_model(w, rooms):

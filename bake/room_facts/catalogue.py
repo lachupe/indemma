@@ -3,13 +3,14 @@ Discovery (the bake knows every exit)."""
 from __future__ import annotations
 
 from bake import exit_rule, keys as keys_mod, map_seed
-from bake.room_facts.reads import Tracked, TrackedCells
+from bake.room_facts.reads import Tracked, TrackedCells, room_token, touch, unread
 
 SIDES = ("west", "north", "east", "south")
 DIRECTIONS = ("west", "north", "east", "south", "up", "down")
 OPPOSITE = {"west": "east", "east": "west", "north": "south", "south": "north", "up": "down", "down": "up"}
 OFFSETS = ((-1, 0, 0), (0, 1, 0), (1, 0, 0), (0, -1, 0))
 CITY_MIN = 30
+STREET = "street"
 SEED_EXIT_TAGS = ("door_kept",)
 
 
@@ -89,10 +90,14 @@ class Catalogue:
             return number if number in self.rooms else ""
         return key if key in self.rooms else ""
 
-    def city_street(self, rid):
+    def streets(self):
         if self._streets is None:
-            self._streets = self._make_streets()
-        return rid in self._streets
+            self._streets = unread(self._make_streets)
+        return self._streets
+
+    def city_street(self, rid):
+        touch(room_token(STREET, rid))
+        return rid in self.streets()
 
     def _make_streets(self):
         near = {}

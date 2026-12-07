@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from bake.edges import accents, checks, doors as door_rules, exits, frames, houses, kinds, kit_face, land_ask, land_if, one_way, portal_look, portals as portal_rules, records, runs, way_sides
 from bake import transform_layout_rooms, wall_kits
-from bake.room_facts import presentation as p, ways, words
+from bake.room_facts import presentation as p, reads, ways, words
 from bake.room_facts.catalogue import OPPOSITE, SIDES, Catalogue
 from bake.room_facts.layout import Layout
 from bake.room_facts.overlay import Overlay
@@ -15,7 +15,7 @@ SCHEMA = 1
 
 class Step(World):
     def __init__(self, catalogue, overlay, people, layout):
-        super().__init__(catalogue, overlay, people, layout)
+        super().__init__(catalogue, overlay, people, layout, reads.Valued())
         self.land = land_ask.Asked()
         self.records = None
         self._loose = {}
@@ -151,17 +151,18 @@ class Step(World):
 
 
 def emitted(held, edge):
-    held.portals.lay(edge)
-    held.doors.lay_looks(edge)
-    kept = records.compact(edge)
-    if edge["door"] and edge["passage"] != "vertical":
-        kept["door"] = held.doors.looked(edge)
-        held.portals.course(edge, str(kept["door"].get("leaf", "")))
-    kit_face.annotate(held.step, kept)
-    kept["runs_a"] = runs.segments(held.step, held.doors, edge["a"], edge["dir_a"])
-    if edge["b"]:
-        kept["runs_b"] = runs.segments(held.step, held.doors, edge["b"], edge["dir_b"])
-    return kept
+    with held.emitting(edge):
+        held.portals.lay(edge)
+        held.doors.lay_looks(edge)
+        kept = records.compact(edge)
+        if edge["door"] and edge["passage"] != "vertical":
+            kept["door"] = held.doors.looked(edge)
+            held.portals.course(edge, str(kept["door"].get("leaf", "")))
+        kit_face.annotate(held.step, kept)
+        kept["runs_a"] = runs.segments(held.step, held.doors, edge["a"], edge["dir_a"])
+        if edge["b"]:
+            kept["runs_b"] = runs.segments(held.step, held.doors, edge["b"], edge["dir_b"])
+        return kept
 
 
 def kit_table():
@@ -184,40 +185,51 @@ def counts(edges):
     return out
 
 
-def noted(held, key, make):
-    held.step.land.begin()
-    made = make()
-    held.note(key, held.step.land.end())
-    return made
+def row_of(held, made):
+    return reads.memo(held._rows, made["n"], lambda: held.alone(made["key"], lambda: way_sides.row(held.step, held.emitted(made))))
 
 
-def side_rows(held, edges):
-    rows = {}
-    for record in edges:
-        row = noted(held, record["key"], lambda: way_sides.row(held.step, record))
-        if row:
-            rows[str(record["key"])] = row
-    return {"schema": way_sides.SCHEMA, "rows": rows}
-
-
-def asked_land(held, made, edges, rows):
-    raw = {edge["key"]: edge for edge in made}
-
-    def remake(key):
-        again = held.remake(raw[key])
+def land_of(held, made):
+    def remake(_key):
+        again = held.remake(made)
         if again is None:
             return None
         record = emitted(held, again)
         return record, way_sides.row(held.step, record)
 
-    return land_if.section(held.step, held.questions, {record["key"]: record for record in edges}, rows, remake)
+    def asked():
+        record, row = held.emitted(made), row_of(held, made)
+        questions = held.questions.get(made["key"])
+        if not questions:
+            return None
+        return land_if.entry(held.step, made["key"], questions, record, row or {}, remake)
+
+    return reads.memo(held._land, made["n"], asked)
+
+
+def side_rows(held, edges=None):
+    rows = {}
+    for made in held.paired():
+        row = row_of(held, made)
+        if row:
+            rows[str(made["key"])] = row
+    return {"schema": way_sides.SCHEMA, "rows": rows}
+
+
+def asked_land(held, made=None, edges=None, rows=None):
+    out = {}
+    for listed in held.paired():
+        found = land_of(held, listed)
+        if found is not None:
+            out[listed["key"]] = found
+    return out
 
 
 def decided(step):
     held = records.Records(step)
     made = held.sides()
-    edges = [noted(held, edge["key"], lambda: emitted(held, edge)) for edge in made]
-    return held, made, edges, side_rows(held, edges)
+    edges = [held.emitted(listed) for listed in held.paired()]
+    return held, made, edges, side_rows(held)
 
 
 def run(map_folder, layout):
@@ -225,15 +237,9 @@ def run(map_folder, layout):
 
 
 def of_step(step):
-    held, made, edges, sides = decided(step)
-    stood = houses.records(step)
-    standing = houses.models(stood)
-    whole = {"schema": SCHEMA, "rooms": len(step.catalogue.rooms), "counts": counts(edges), "edges": edges,
-             "doors": held.doors.section(), "exit_doors": exits.exit_doors(step), "frames": frames.frames(step), "houses": stood, "kit_table": kit_table(),
-             "land_if": asked_land(held, made, edges, sides["rows"]), "models": standing, "models_inside": houses.models_inside(step, standing),
-             "sides": sides, "unplaced": exits.unplaced(step), "world": frames.world_moved(step)}
-    checks.stop(checks.found(step.catalogue, made, edges, held.clashes))
-    return whole, checks.report(made, whole["unplaced"])
+    from bake.edges import per_room
+    made = per_room.run(step)
+    return per_room.table_of(step, made.pieces), per_room.report(step, made.pieces)
 
 
 def table(map_folder, layout):
