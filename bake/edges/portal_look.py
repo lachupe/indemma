@@ -4,10 +4,10 @@ import functools
 import json
 import os
 
-from bake import model_pool
+from bake import model_pool, vocab
 from bake.common import PROJECT
 from bake.edges import door_look, doors
-from bake.room_facts import words
+from bake.room_facts import sky, words
 from bake.sides import boundary
 
 HOLLOW = r"\b(?:(?:hollow|hole|opening|cavity|knothole)s? (?:in|of|at the (?:foot|base) of) (?:a|an|the|its)? ?(?:\w+ ){0,3}(?:tree|trunk)s?|hollow (?:tree|trunk)s?|(?:inside|within|into) (?:a|an|the) (?:\w+ ){0,3}(?:tree|trunk))\b"
@@ -56,13 +56,11 @@ SHIRE_REGIONS = ("shire", "buckland")
 HOBBIT_HOUSE = "hobbit_house"
 TEMPLE = "temple"
 SHIRE_HOUSE_LOOKS = ("smial", "inn", "cabin")
-MOUTH_WATER = ("WATER", "SHALLOW", "RAPIDS")
 MOUTH_READING_CONFIDENT = 0.5
 MOUTH_READING_VALUES = {"rock_face": "rock_face", "outcrop": "outcrop", "arch": "outcrop", "hillside": "hump", "fissure": "fissure"}
 MOUTH_HAND_VALUES = ("outcrop", "rock_face", "hump", "fissure", "hole", "bank")
 MOUTH_SEATED = ("outcrop", "rock_face", "hump", "fissure", "bank")
 MOUTH_ROCK_SIDES = ("rock", "cliff")
-MOUTH_CLOSED_TERRAINS = ("INDOORS", "CITY", "CAVERN", "TUNNEL")
 HAND_SITES = "data/overlays/instances_hand.json"
 SHORT_SIDES = {"north": "n", "east": "e", "south": "s", "west": "w", "up": "u", "down": "d"}
 
@@ -240,15 +238,16 @@ def mouth_of(facts):
     inset = bool(facts.get("inset", False))
     terrain = str(facts.get("outside_terrain", ""))
     seated = (facts.get("cave", False) and facts.get("front_way", False)) or facts.get("side_cut", False) or inset
-    if not seated or facts.get("under", False) or terrain in MOUTH_CLOSED_TERRAINS:
+    if not seated or facts.get("under", False) or terrain in sky.INDOOR_TERRAIN or terrain == "CITY":
         return ""
+    watery = terrain in vocab.terrain("water")
     picked = str(facts.get("hand", ""))
     if picked in MOUTH_HAND_VALUES:
         return picked
     if inset:
-        return "bank" if terrain in MOUTH_WATER else "hump"
+        return "bank" if watery else "hump"
     if facts.get("down", False):
-        return "" if terrain in MOUTH_WATER else "hole"
+        return "" if watery else "hole"
     if facts.get("up_down", False):
         return ""
     told = str(facts.get("words_out", "")).lower()
@@ -257,7 +256,7 @@ def mouth_of(facts):
     confident = float(reading.get("conf", 0.0)) >= MOUTH_READING_CONFIDENT
     if confident and setting in MOUTH_READING_VALUES:
         return MOUTH_READING_VALUES[setting]
-    if terrain in MOUTH_WATER:
+    if watery:
         return "rock_face" if listed("cave_mouth.WATER_ROCK_WORDS", str(facts.get("words", "")).lower()) else "bank"
     if not (confident and setting == "built"):
         both = told + " " + str(facts.get("mouth_words", "")).lower()

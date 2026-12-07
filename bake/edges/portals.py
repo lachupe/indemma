@@ -2,13 +2,10 @@ from __future__ import annotations
 
 from bake import vocab
 from bake.edges import accents, doors, portal_look
-from bake.room_facts import presentation as p, words
+from bake.room_facts import presentation as p, sky, words
 from bake.room_facts.catalogue import SIDES
 from bake.sides import boundary
 
-BUILT_OR_DUG = ("CITY", "INDOORS", "TUNNEL", "CAVERN", "UNDERWATER")
-DUG = ("TUNNEL", "CAVERN")
-UNDER = ("INDOORS", "CAVERN", "TUNNEL")
 UNPLACED_TERRAIN = "FIELD"
 MOUTH_HIGH_TERRAINS = ("HILLS", "MOUNTAINS")
 ROW_KEYS = ("space", "look", "icon", "model", "by")
@@ -118,13 +115,13 @@ class Portals:
         facts.update(self.mouth_facts(rid, direction, inside if front_way else into))
         facts.update({"hand": portal_look.hand_mouth(space, rid, direction), "seed": str(entered.get("seed", space)),
                       "storeys": int(entered.get("storeys", 0)), "look": str(entry.get("look", "")), "by": str(entry.get("by", "")),
-                      "way_icon": str(entry.get("icon", "")), "dug": into in layout.rooms and self.terrain(into, UNPLACED_TERRAIN) in DUG,
+                      "way_icon": str(entry.get("icon", "")), "dug": into in layout.rooms and self.terrain(into, UNPLACED_TERRAIN) in boundary.DUG,
                       "underground": into in c.rooms and step.sky.sky(into) == "underground",
                       "outside_open": rid in c.rooms and step.sky.sky(rid) == "open",
                       "words": " . ".join(parts).lower(),
-                      "open": inside in layout.rooms and self.terrain(inside, UNPLACED_TERRAIN) not in BUILT_OR_DUG, "front": wants,
+                      "open": inside in layout.rooms and self.terrain(inside, UNPLACED_TERRAIN) not in vocab.terrain("enclosed_terrain"), "front": wants,
                       "door": door, "named": named, "family": boundary.door_family(named),
-                      "cave": kind in portal_look.MOUTH_KINDS and icon == "cave", "under": self.terrain(way_out) in UNDER,
+                      "cave": kind in portal_look.MOUTH_KINDS and icon == "cave", "under": self.terrain(way_out) in sky.INDOOR_TERRAIN,
                       "mouth_words": portal_look.mouth_words(c, outside, inside) if front_way else portal_look.mouth_words(c, rid, into),
                       "hand_look": str(boundary.stated_side(step, "door_looks", outside, side_out, inside if inside in c.rooms else "", ""))
                       if side_out >= 0 and outside in c.rooms else ""})
