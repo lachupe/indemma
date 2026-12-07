@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "arch worker"
 ---
 
 # FIX.966 — tests/test_quick_gate.py takes 301 s alone, at the gate's 300 s limit: make the test fast (the limit stays)
@@ -31,11 +31,17 @@ Measured 2026-12-06 by the variants session: 55 tests, 301.4 s alone, user 1m58s
 
 ## Handoff / resume
 
-Updated: 2026-12-06
-Commit: fix/quickgate-test-slow-1206
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: ticket only
-Validation: measurements above
-Next action: per-test timing of tests/test_quick_gate.py, then cut the slow part
-Blockers / unverified: none
+Updated: 2026-12-07 CET (arch worker)
+Commit: branch fix/quick-gate-test-fast
+Implemented: two causes, both waits, not the tests' work:
+- tools/verifier.sh run_part() looked for its tests' end every 2 s (`nap 2`), so every verifier pass of the module waited up
+  to 2 s after tests that end in 0.1 s (and every real pass lost up to 2 s a part). It now checks for the end every 0.2 s
+  and still reads the results about every 2 s.
+- test_the_serial_tests_wait_for_a_quiet_head_and_no_longer_than_the_third held every fake test 3 s (ENGINE_SLEEP) to land a
+  commit inside the map tier. The fake engine now holds only the map tier's test (ENGINE_HOLD_TEST) until the test
+  releases it after its commit (ENGINE_HOLD, a file it removes), so the window is exact and costs no idle time.
+Validation: arch, idle (load 1.0): module 84.3 s -> 47.2 s (54 tests, 6 skipped, same assertions); the serial test 30.8 s
+-> 3.2 s, three runs alike; the slowest test now 4.0 s; tests.test_detach and tests.test_test_cache_inputs pass.
+Laptop not measured (the 301 s was at load 4.6 there; the same 3.6x would give ~170 s).
+Next action: land; time it once on the laptop under load.
+Blockers / unverified: the laptop time.
