@@ -48,6 +48,14 @@ quick_gate.sh with each test named (map tier); one full map tier record on main 
   stage; 17751's marsh sheet, water.json body 2178, is painted later over its pad). It goes in the one bake batch (the user: "one big bake
   as before"), not in nb1206z's resume. So fix/entrances-abutment moves only entrances_smoke onto CaveMouth.at_water(); rules_build_smoke
   moves onto it with the item 4 fix (it would fail the resume on the islet otherwise). Root-cause advice: <storage>/bake-model/switch/HIDDEN-ISLET-ADVICE.md.
+- Item 4 cause and fix (2026-12-07, arch worker, adviser's call; branch fix/front-box-wet). The first reading above was wrong: no stage paints
+  over the pad. The bake judged a front's box dry from the fine points inside it, the game from 25 samples over the box, edges included,
+  each in its own classes.bin texel (ModelFooting.wet_points()). The 17751:east hut box ends 0.5 units into texel (505,1174), blue 255;
+  no fine point lies in that strip, 5 of the game's 25 samples do. The same miss stands under 7 small laid rows (1122 W, 118302 N,
+  118995 W, 12638 S, 17751 E, 3023 S, 877 W). building_fronts.box_wet() now reads the game's samples and texels (one rule, mirrored in
+  facts.json building.front_row), so a front whose box the game reads wet is not laid there. Guard:
+  tests/test_building_fronts.py reads every laid box as the game does. rules_build_smoke now asks CaveMouth.at_water(). Rebakes in the
+  one bake batch; the Bake reshaping session reviews.
 
 None yet. The eight reds already red at v0.0.1 (chasm, entrances, float, ground_edges, height_invariants,
 sloping_runs, terrain, ways_ends) are not part of this ticket.

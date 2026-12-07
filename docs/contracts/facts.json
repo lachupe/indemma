@@ -1739,7 +1739,13 @@
     "width",
     "with"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "bake/building_fronts.py",
+     "of": "src/runtime/world/model_footing.gd",
+     "parity": "tests/test_building_fronts.py"
+    }
+   ],
    "forbid": [],
    "guards": [
     "tests/test_building_fronts.py",
