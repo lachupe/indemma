@@ -8,6 +8,7 @@ room no building model stands over is nobody's building).
 
     python3 -m unittest tests.test_building_rooms
 """
+# reads: world
 import gzip
 import json
 import os

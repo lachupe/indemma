@@ -1,0 +1,51 @@
+---
+id: "FEAT.545"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "feature"
+renamed_from: []
+owner: "Spells and skills"
+---
+
+# FEAT.545 — Language core: #if, #math, #delay, #ticker, #class switch
+## Goal and scope
+
+The user (2026-12-06): "Srnd another fable agent to check yhe built in client and its connectivity with the game UI and engine.
+What can the user do, what can they redefine?
+Is it enough? How to fix?"
+
+From Fable's built-in client review, <storage>/ui/client-review-fable.md, section 5.4 row 2. Section 4 rows 1, 3 and 5 (no conditionals or arithmetic, no timers, no rule groups switched as one) and section 5.4 step 2. Builds the client verbs with tt++'s names and argument order (ADR 0214 item 6): `#if {cond} {then} {else}`, `#math {var} {expr}`, `#delay {seconds} {commands}` / `#undelay {name}`, `#ticker {name} {commands} {seconds}` / `#unticker`, `#class {name} {open|close|kill}`. One expression evaluator, used by `#if` and `#math` (comparisons on `$var` and `$gmcp.*`); no string functions and no lists in this step. Timers are owned by one `RuleTimers` node, stopped by SessionLifecycle.
+
+Deletes: the user's split on/off alias pairs become toggles (data, in the shipped and the user's files). Fable's decisions that bind it (review 5.2): 3 (the verbs and their names), 7 (bounds for automation: rules and timers run only while `game` is playing and this client drives; timers cleared on link down; a ticker's interval at least 1 s; one cap on rule sends per second for the whole engine; a rule's send echoed with its source and not counted as the player's own for the auto-command quiet), 9 (never Lua, never a second parser).
+
+Place in Fable's order (review 5.4): after FEAT.457 slice 3 (step 1); order 1, then 2 and 7, then 3, then 4, then 5 and 6; 8 and 9 any time after 1. The Coordinator routes the client-language plan, steps 1-8, to Spells and skills as one track.
+
+Fact and owner: new: client.rule_timers (owner the client language's engine, FEAT.457); the building branch adds the facts.json row with its drawn_check. Other owners: find with tools/facts.py who.
+
+## Acceptance
+
+- A rule whose `#if` condition is false sends nothing.
+- A timer never fires after the link goes down.
+- The send cap holds: one cap on rule sends per second for the whole engine.
+- `#math` and `#if` share one evaluator; no string functions, no lists.
+- Every new verb passes `TtLanguage.check_verb`.
+
+## Validation
+
+Rule tests (false condition, timer after link down, send cap), the check_verb run over the registry; quick_gate.
+
+## Decisions and evidence
+
+- Fable, 2026-12-06 (the user away): <storage>/ui/client-review-fable.md, sections 4, 5.1, 5.2, 5.4.
+- ADR 0213, ADR 0214, ADR 0272 item 1.
+- The plan was written without a live test; nothing here was run.
+
+## Handoff / resume
+
+Updated: 2026-12-06 CET
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: Read the review's 5.2 items 3 and 7 and write the evaluator and `RuleTimers` once FEAT.457 slice 3 has landed.
+Blockers / unverified: FEAT.457 slice 3 (step 1 of the plan: one argument reader, clashes settled).

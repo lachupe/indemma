@@ -147,7 +147,7 @@ static func settle(layout: MapLayout, catalogue: MapCatalogue, overlay: MapOverl
 		"deck_fronts": deck_fronts,
 		# FIX.731: how far a way down's plate must reach to hold the small kind's opening (WayRules.small_plate_reach(), the one owner
 		# of the sizes): the planes stage grows a flat core to it (bake/planes_region.py core_holding_opening())
-		"way_down_reach": WayRules.small_plate_reach()}
+		"way_down_reach": WayRules.small_plate_reach(), "way_hole_margin": PlateRim.HOLE_MARGIN}
 
 
 ## The natural places of the map as the client finds them (PlaceFloor, the one owner of the rule, BAKE.5): {map id: the terrain

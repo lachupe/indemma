@@ -97,3 +97,8 @@ old 0.048/0.235/0.467 ms per 5-line chunk, new 0.020/0.093/0.184 (2.5x cheaper).
 Next action: the coordinator lands it; the user's look (hold Alt over the Transcript and the Log; the tick box).
 Blockers / unverified: no picture taken (no captures); the times in the split's live part and in a line with newlines
 inside are drawn by the same code but only the main label and a short tab are tested.
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture at all: Transcript and Log showing times while Alt is held are not shown
+Missing view: not a room picture: UI capture of the Transcript and the Log with Alt held (time gutter visible, '21:04:17' form) and released (gutter gone), plus the 'Always show times' box in Log and Transcript settings

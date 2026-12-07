@@ -125,13 +125,13 @@ func anchor_of(id: String, direction: String) -> Dictionary:
 	var record: Variant = (rooms.get(id, {}) as Dictionary).get(direction)
 	if not record is Dictionary:
 		return {}
-	var anchor: Dictionary = decode(record)
+	var anchor: Dictionary = decode(record, direction)
 	_lock.lock()
 	_anchors[key] = anchor
 	_lock.unlock()
 	return anchor
 
-static func decode(record: Dictionary) -> Dictionary:
+static func decode(record: Dictionary, direction: String) -> Dictionary:
 	var native: Variant = JSON.to_native(record.get("place", {}))
 	var place: Dictionary = (native as Dictionary).duplicate() if native is Dictionary else {}
 	for field: String in PLAIN:
@@ -147,6 +147,10 @@ static func decode(record: Dictionary) -> Dictionary:
 	place["facing"] = float(place.get("facing", 0.0))
 	if bool(record.get("shell_cut", false)):
 		place["shell_cut"] = true
+	var off: Variant = record.get("arrow_off")
+	if off is Array and (off as Array).size() == 2 and place.has("way"):
+		var local: Vector3 = Basis(Vector3.UP, WayShape.exit_turn(direction, place)).inverse() * Vector3(float(off[0]), 0.0, -float(off[1]))
+		place[WayShape.MOUTH_AT] = [local.x, local.z]
 	return place
 
 static func encode(direction: String, place: Dictionary) -> Dictionary:

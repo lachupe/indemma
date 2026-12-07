@@ -857,6 +857,7 @@ func on_channel_text(payload: Dictionary) -> void:
 func remember_teller(named: String) -> void:
 	if not named.is_empty():
 		commands.engine.set_var(LastTeller.VAR_NAME, named)
+		commands.told_by(named)
 
 ## Stub. The rooms this character has seen for themselves, from Room.Known.List, .Add and
 ## .Updated. Counted by package in `relayed_unread`, and read no further. Discovery mode does not

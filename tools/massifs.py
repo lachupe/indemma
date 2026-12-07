@@ -114,7 +114,7 @@ def prepare(entries, inputs, box):
 
 
 def stash(states, res):
-    """After a tile (planes_faces.run_region()'s result): its own cells' stand areas, walks and water inside each massif's window,
+    """After a tile (planes_region.run()'s result): its own cells' stand areas, walks and water inside each massif's window,
     and the planes and rooms it solved."""
     j0, j1, i0, i1 = res["win"]
     ca, cb, cc, cd = res["core"]

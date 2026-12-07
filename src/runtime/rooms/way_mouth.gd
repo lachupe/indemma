@@ -12,8 +12,6 @@ extends RefCounted
 #     straight edge; a broken ring of 5-9 stones of mixed size on its rim, open toward the side one walks in from;
 #   - rough (rock cut by hand, the Blue Mountains: the user, "likely hewn, very straight lines") and finished (built): the straight well
 #     with its kerb (Mesher.lining(), stair_edge(), frame());
-#   - in a cave shell whose rock the bake cut (the record's shell_cut): the shell's own round lining is the well (Caves, Fable's
-#     recommendation); the game draws no second well, only the stones on its rim;
 #   - the thing one goes down by stands over the rim: a ladder's top, a rope from a spike (a natural hole or climb: a knotted rope,
 #     the kind stays "climb"); a way up the same piece coming down out of the roof, never a block;
 #   - an arrow on the floor at the record's arrow point (WayShape.mouth()), pointing at the opening.
@@ -83,7 +81,13 @@ static func finish_of(anchor: Dictionary) -> String:
 
 ## Whether the opening is round (the ring and its stones): in natural rooms, and wherever the cave shell cut it (its ring is round).
 static func round_opening(anchor: Dictionary) -> bool:
-	return finish_of(anchor) == NATURAL or RoomSpots.baked(anchor)
+	return finish_of(anchor) == NATURAL
+
+static func lays_piece(kind: String, anchor: Dictionary, hewn: bool) -> bool:
+	return not (WayShape.shell_cut(anchor) and kind == "slope" and not hewn)
+
+static func stand_in_lid(anchor: Dictionary) -> bool:
+	return not WayShape.shell_cut(anchor)
 
 ## The ring variant of room `id`'s way `direction`.
 static func seed_of(id: String, direction: String) -> int:
@@ -149,6 +153,8 @@ static func on_ground(anchor: Dictionary, direction: String, ground: Callable, f
 ## The opening of a way down and its rim, into `m`: the ring's well and stones (round_opening()), else the straight well and its kerb.
 ## `floored`: the well has a dark floor of its own (no stair model standing on its bottom).
 static func opening(m: RoomWaysBuilder.Mesher, kind: String, material: String, lining_stuff: String, anchor: Dictionary, floored: bool) -> void:
+	if WayShape.shell_cut(anchor):
+		return
 	var cut: Rect2 = WayShape.hole(anchor)
 	if not round_opening(anchor):
 		m.lining(cut, lining_stuff, kind == "hole", anchor.get("lining_tops", PackedFloat32Array()), floored)
@@ -159,9 +165,7 @@ static func opening(m: RoomWaysBuilder.Mesher, kind: String, material: String, l
 	if tops.size() != outline.size():
 		tops = PackedFloat32Array()
 		tops.resize(outline.size())
-	# The cave shell cut this opening and lined it round (its record's shell_cut): its lining is the well.
-	if not RoomSpots.baked(anchor):
-		well(m, cut, outline, tops, lining_stuff, floored)
+	well(m, cut, outline, tops, lining_stuff, floored)
 	for corners: Array[Vector3] in stones(outline, tops, cut.get_center(), int(anchor.get(SEED, 0))):
 		m.hexa(corners, "rock")
 	m.edges += 1

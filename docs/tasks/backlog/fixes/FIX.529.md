@@ -1,16 +1,13 @@
 ---
 id: "FIX.529"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "7a69e032b429 2026-12-04"
-stage: "shots"
-branch: "fix/lane1-small"
-stage_note: "test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FIX.529 on a main checkout with a Godot slot"
-prove_by: "shader_compile_smoke,test_tangent_free_shaders.py"
+proven: "8876c97b1b79 2026-12-07 shader_compile_smoke,test_tangent_free_shaders.py"
 ---
 
 # FIX.529 — palette_fade shader needs tangents; code-built meshes have none (render warning spam)

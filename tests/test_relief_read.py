@@ -8,6 +8,7 @@ peak, the hand's readings, the calibration, the ring at the seam.
 
     python3 -m unittest tests.test_relief_read
 """
+# reads: world
 import os
 import sys
 import unittest
@@ -913,3 +914,37 @@ class HandSides(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Restamp(unittest.TestCase):
+    def reading(self, folder, rooms, ring, with_=()):
+        import json
+        path = os.path.join(folder, "relief.json")
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump({"area": "a", "with": list(with_), "inputs": {"map": {"file": "old", "sha1": "0" * 40}},
+                       "rooms": {key: {"height": 1.0} for key in rooms}, "ring": [{"room": key, "height": 2.0} for key in ring]}, handle)
+        return path
+
+    def test_a_reading_of_this_maps_rooms_takes_the_digest_and_keeps_its_content(self):
+        import json
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            path = self.reading(folder, ["mm:1", "mume:2"], ["mm:3"])
+            self.assertIsNone(rr.restamp(path, "a", "map", "f" * 40, {"mm:1": 1, "mume:2": 2, "mm:3": 3}, []))
+            with open(path, encoding="utf-8") as handle:
+                data = json.load(handle)
+            self.assertEqual(data["inputs"]["map"], {"file": "map", "sha1": "f" * 40})
+            self.assertEqual(sorted(data["rooms"]), ["mm:1", "mume:2"])
+            self.assertEqual(data["ring"], [{"room": "mm:3", "height": 2.0}])
+
+    def test_a_reading_naming_a_room_this_map_has_not_or_read_with_other_areas_is_left(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            path = self.reading(folder, ["mm:1"], ["mm:9"])
+            with open(path, encoding="utf-8") as handle:
+                before = handle.read()
+            self.assertIn("names rooms this map has not", rr.restamp(path, "a", "map", "f" * 40, {"mm:1": 1}, []))
+            self.assertIn("relief_with", rr.restamp(path, "a", "map", "f" * 40, {"mm:1": 1, "mm:9": 9}, ["b"]))
+            self.assertIn("not of b", rr.restamp(path, "b", "map", "f" * 40, {"mm:1": 1, "mm:9": 9}, []))
+            with open(path, encoding="utf-8") as handle:
+                self.assertEqual(handle.read(), before)

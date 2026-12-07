@@ -66,3 +66,8 @@ Validation: tests/stat_peek_smoke.gd (lines, icons, the 3 s floor, release, the 
 restored); peeks_smoke covers the row through its registry loop.
 Next action: the user's look (Keypad Enter in play; the panel's width wraps MUME's long first line at the corner's width).
 Blockers / unverified: not seen live; a quiet `stat` hides the figures' click answer from the Transcript too (one sender).
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture at all: the lower-right corner turned into MUME's stat text with effect icons is not shown
+Missing view: not a room picture: HUD capture of the lower-right corner while the Stat button / Keypad Enter is held, showing the stat text with effect icons left of each effect line, and the corner back after release (min 3 s)

@@ -1,4 +1,4 @@
-"""Block B9: the materials census (tools/materials_census.py) on made-up rooms: stated against drawn, rules and not the map's numbers.
+"""Block B9: the materials census (bake/tools/materials_census.py) on made-up rooms: stated against drawn, rules and not the map's numbers.
 
     python3 -m unittest tests.test_materials_census
 """
@@ -8,8 +8,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-sys.path.insert(0, os.path.join(ROOT, "tools"))
-import materials_census as M  # noqa: E402
+from bake.tools import materials_census as M  # noqa: E402
 
 TABLES = {"FLOOR_KINDS": {"planks": 1, "cobbles": 4, "tiles": 5, "marble": 6}}
 

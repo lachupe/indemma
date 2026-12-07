@@ -181,19 +181,10 @@ static func clang(dir: CombatDirector, attacker: EntityView, defender: EntityVie
 		return
 	if not defender.actions.swinging():
 		defender.actions.hit_stop(EntityView.PARRY_STOP)
-	var at: Vector3 = hand_of(defender)
+	var at: Vector3 = defender.hand_point(EntityView.RIGHT)
 	if attacker != null:
-		at = at.lerp(hand_of(attacker), 0.5)
+		at = at.lerp(attacker.hand_point(EntityView.RIGHT), 0.5)
 	dir.fx.play("blow/clang", {"point": at})
-
-## Where a figure's right hand is, in the world: the weapon's end of the arm; its chest where it has no hand bone.
-static func hand_of(view: EntityView) -> Vector3:
-	var skeleton: Skeleton3D = view.skeleton
-	if skeleton != null and is_instance_valid(skeleton):
-		var bone: int = skeleton.find_bone("RightHand")
-		if bone >= 0:
-			return skeleton.global_transform * skeleton.get_bone_global_pose(bone).origin
-	return view.global_position + Vector3.UP * view.figure_height() * view.global_transform.basis.get_scale().y * 0.6
 
 ## The defender's answer to a blow at its impact, and the words: see on_blow().
 static func answer(dir: CombatDirector, event: Dictionary, attacker: EntityView, defender: EntityView, jolting: bool) -> void:
@@ -530,7 +521,7 @@ static func release(dir: CombatDirector, view: EntityView, spell: String = "", w
 		return
 	dir._released[key] = now
 	if view != null:
-		view.actions.act("cast_release")
+		view.actions.act("cast_break" if Spells.aim_of(spell) == Spells.SELF else "cast_release")
 	dir.fx.play("cast/release", {"caster": view, "who": who, "spell": spell, "yours": CombatFeed.is_you(who)})
 
 ## What floats beside the blow: MUME's own words for how hard it landed, "Extremely hard and

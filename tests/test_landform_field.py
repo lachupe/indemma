@@ -5,6 +5,7 @@ over STEP_MAX; two hills never chase each other up. Rules, not map state.
 
     python3 -m unittest tests.test_landform_field
 """
+# reads: world
 import os
 import sys
 import unittest

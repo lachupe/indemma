@@ -73,7 +73,7 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 	var key: String = "%s|%s|%s|%s|%s|%s|%s|%.2f,%.2f|%.2f|%s|%s" % [kind, direction, material, lining, family, kit, door, size.x, size.y,
 		WayShape.reach_of(anchor, direction), model, walled] \
 		+ ("|%s" % [anchor["lining_tops"]] if anchor.has("lining_tops") else "") \
-		+ "|%s|%d|%s|%s|%.2f" % [anchor[WayMouth.FINISH], anchor[WayMouth.SEED], RoomSpots.baked(anchor), anchor.get(WayMouth.TOPS, ""),
+		+ "|%s|%d|%s|%s|%.2f" % [anchor[WayMouth.FINISH], anchor[WayMouth.SEED], WayShape.shell_cut(anchor), anchor.get(WayMouth.TOPS, ""),
 			float(anchor.get(WayMouth.ARROW_Y, 0.0))]
 	if not _meshes.has(key):
 		var mesher := Mesher.new(kit, RoomCeiling.swatch(family) if kit else Vector2.ZERO)
@@ -469,6 +469,8 @@ static func shape(m: Mesher, kind: String, direction: String, size: Vector2, mat
 				m.steps += FLIGHT_STEPS
 		"slope":
 			var slope_model: String = str(anchor.get("way_model", ""))
+			if not WayMouth.lays_piece(kind, anchor, hewn(kind, material, lining)):
+				return
 			if hewn(kind, material, lining):
 				if slope_model.is_empty():
 					m.flight(up, size, material)

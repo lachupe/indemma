@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dao0pt4v6h5py"
-path="res://.godot/imported/paving.jpg-0ddcdfb4eec533592a9d3a8e8d155a5e.ctex"
+path.s3tc="res://.godot/imported/paving.jpg-0ddcdfb4eec533592a9d3a8e8d155a5e.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/elven_floors/paving.jpg"
-dest_files=["res://.godot/imported/paving.jpg-0ddcdfb4eec533592a9d3a8e8d155a5e.ctex"]
+dest_files=["res://.godot/imported/paving.jpg-0ddcdfb4eec533592a9d3a8e8d155a5e.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -1,7 +1,7 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-const CAST: PackedStringArray = ["Spell_Simple_Enter", "Spell_Simple_Idle", "Spell_Simple_Shoot", "Spell_Simple_Exit"]
+const CastStance = preload("res://tests/cast_stance_smoke.gd")
 const SHARE_SLACK: float = 0.01
 const DRIFT_SLACK: float = 0.002
 const STEPS: int = 8
@@ -58,9 +58,7 @@ func run() -> void:
 		tied_bodies += 1
 		skeleton.skeleton_updated.connect(on_updated.bind(skeleton))
 		var size: float = body_height(skeleton)
-		for clip: String in CAST:
-			if not rig.has_clip(clip):
-				continue
+		for clip: String in CastStance.cast_clips(rig.player):
 			var length: float = rig.player.get_animation(clip).length
 			for step: int in range(STEPS + 1):
 				await posed_at(rig, clip, length * float(step) / float(STEPS))

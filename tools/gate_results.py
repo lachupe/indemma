@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gate results kept outside the repo (docs/tasks/agent-efficiency/PLAN.md, F and B).
 
-    tools/gate_results.py main-put RESULTS.txt [--sha=REV] [--tier=map]   keep main's result (a run_all results.txt)
+    tools/gate_results.py main-put RESULTS.txt --sha=REV [--tier=map]   keep main's result (a run_all results.txt) for REV
     tools/gate_results.py main-get [--sha=REV]                              print main's stored result's path (exit 3: none)
     tools/gate_results.py compare RESULTS.txt [--sha=REV]                   reds new on the branch / shared with main
     tools/gate_results.py record --kind=K --status=N --line=TEXT [--results RESULTS.txt] [--main=SHA] [--dirty]
@@ -194,13 +194,13 @@ def main() -> int:
     parser.add_argument("--line", default="")
     parser.add_argument("--main")
     parser.add_argument("--dirty", action="store_true")
-    parser.add_argument("--needs-bake", default="")   # bake/stale.py's line when the branch's own bake is pending
+    parser.add_argument("--needs-bake", default="")
     parser.add_argument("--bake-reds", default="")    # the red checks that wait for that bake (quick_gate.sh, NEEDS BAKE)
     args = parser.parse_args()
     if args.command == "main-put":
-        if not args.results:
-            sys.exit("main-put needs RESULTS.txt")
-        sha = resolve(args.sha, "origin/main")
+        if not args.results or not args.sha:
+            sys.exit("main-put needs RESULTS.txt and --sha=REV, the commit the results were run at")
+        sha = resolve(args.sha, args.sha)
         path = put_main(sha, Path(args.results).read_text(), args.tier)
         print(path)
         main_red_alarm(sha, json.loads(path.read_text())["reds"], complete=True)

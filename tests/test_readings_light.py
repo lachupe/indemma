@@ -8,6 +8,7 @@ source's lamp kind, the DARK guard (a DARK room's lamp only where its own words 
 a tint's palette nudge never darker than the region's, no lift in a DARK room, the saturation stepped from the region's.
 Step 3: a DARK room's fixed light written (someone's campfire and DARK_NOT_LIT's rooms not), the cool tints, muted.
 """
+# reads: world
 import json
 import os
 import sys

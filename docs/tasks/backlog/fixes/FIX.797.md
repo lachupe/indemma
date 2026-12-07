@@ -222,6 +222,8 @@ Items of this folder:
 | REQ-58 | 21 | a stalagmite drawn as a hanging thing |
 | REQ-59 | 21 | the axes missing |
 | MAPEDIT.1272 | 15125 | one building over two rooms (needs the row; the long model is a model request) |
+| a51c8278ae4961a1ba3238662a068351 | 8344 | End of the Path: "this hunter hut does not scale at all when i zoom in and out" (picture keep/finds/request-pictures/a51c8278ae4961a1ba3238662a068351.webp) | near rule: a house scales with the view |
+| 6cdecec3b0e321114224e2cba2176dfe | 8344 | End of the Path: "Ground under the hunter hut to the west flickers" (picture keep/finds/request-pictures/6cdecec3b0e321114224e2cba2176dfe.webp) | ground under a house flickers (same hut) |
 
 Open map edits of the same kind in the backlog (titles shortened; rooms from their records; verify each when assigning):
 

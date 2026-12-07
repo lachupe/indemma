@@ -4,6 +4,7 @@ tests/fixtures/parity/exit_rule.json says; tests/exit_rule_smoke.gd holds ExitRu
 
     python3 -m unittest tests.test_exit_rule
 """
+# reads: world
 import gzip
 import json
 import os

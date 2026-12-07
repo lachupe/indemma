@@ -4,6 +4,7 @@ no fact of the Pandora map (it seeds positions only), slope cues, peak and river
 
     python3 -m unittest discover -s tests -p 'test_*.py'
 """
+# reads: world
 import contextlib
 import io
 import json

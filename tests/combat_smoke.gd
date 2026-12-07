@@ -1467,6 +1467,42 @@ func clear_words(director: CombatDirector) -> void:
 			child.queue_free()
 	await process_frame
 
+func until_acting(view: EntityView, action: String, seconds: float = 3.0) -> void:
+	var limit: int = Time.get_ticks_msec() + int(seconds * 1000.0)
+	while Time.get_ticks_msec() < limit and view.actions.acting != action:
+		await process_frame
+
+func cast_end_checks(feed: CombatFeed, actor: EntityView, man: EntityView) -> void:
+	check(Spells.aim_of("armour") == Spells.SELF and Spells.aim_of("fireball") == Spells.TARGET
+		and Spells.aim_of("earthquake") == Spells.AREA, "the spell table says what each spell is thrown at")
+	await create_timer(CombatBlows.RELEASE_WINDOW).timeout
+	feed.receive("MMapper.Combat.Event", {"kind": "cast", "phase": "started", "actor": "a tall man"})
+	await until_idle(man)
+	feed.receive("MMapper.Combat.Event", {"kind": "cast", "phase": "done", "actor": "a tall man", "detail": "armour"})
+	check(doing(man, "cast_break") and not doing(man, "cast_release"),
+		"a self spell is not thrown: the cast pose goes straight to the exit: %s" % man.actions.acting)
+	await until_idle(man)
+	feed.receive("MMapper.Combat.Event", {"kind": "cast", "phase": "started", "actor": "you"})
+	await until_idle(actor)
+	feed.receive("MMapper.Combat.Event", {"kind": "affect", "phase": "up", "actor": "you", "detail": "shield"})
+	check(doing(actor, "cast_break") and not doing(actor, "cast_release") and not actor.casting,
+		"the player's own self spell is let go at its effect, without a throw: %s" % actor.actions.acting)
+	await until_idle(actor)
+	feed.receive("MMapper.Combat.Event", {"kind": "cast", "phase": "started", "actor": "a tall man"})
+	await until_idle(man)
+	feed.receive("MMapper.Combat.Event", {"kind": "cast", "phase": "broken", "actor": "a tall man"})
+	check(doing(man, "cast_lost"), "lost concentration shakes the head: %s" % man.actions.acting)
+	await until_acting(man, "cast_break")
+	check(man.actions.acting == "cast_break", "then lets the cast go: %s" % man.actions.acting)
+	await until_idle(man)
+	feed.receive("MMapper.Combat.Event", {"kind": "cast", "phase": "started", "actor": "a tall man"})
+	await until_idle(man)
+	feed.receive("MMapper.Combat.Event", {"kind": "cast", "phase": "broken", "actor": "a tall man", "detail": "backfire"})
+	check(doing(man, "cast_struck"), "a backfire strikes the chest: %s" % man.actions.acting)
+	await until_acting(man, "cast_break")
+	check(man.actions.acting == "cast_break", "then lets the cast go: %s" % man.actions.acting)
+	await until_idle(man)
+
 func all_idle(views: Array) -> void:
 	for view: EntityView in views:
 		await until_idle(view)
@@ -1510,6 +1546,10 @@ func fix16_checks() -> void:
 		"burning hands is released too: %s" % man.actions.acting)
 	check(not doing(man, "attack") and not doing(man, "attack_unarmed"), "and not swung")
 	check("Burning hands" in words_of(director), "and named: %s" % str(words_of(director)))
+	await until_acting(man, "cast_break")
+	check(man.actions.acting == "cast_break", "the release ends in the cast's exit: %s" % man.actions.acting)
+	await all_idle(everyone)
+	cast_end_checks(feed, actor, man)
 	await all_idle(everyone)
 
 	# A tickle is a short flinch, in smaller words; a shatter a stagger, in larger ones, and short too.

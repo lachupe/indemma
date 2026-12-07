@@ -6,7 +6,7 @@ step's compute of those calls only; its outputs put read-on-write, the woken cal
 and the cursor; then the export, read inside the same transaction. Prints one line: rooms in, calls woken, computed, outputs changed.
 
 A transformer T (a module) declares:
-    NAME, INPUTS (piece kinds it reads), OUTPUT (its piece kind), code()          its code key (D8: manifest.code_key())
+    NAME, INPUTS (piece kinds it reads), OUTPUT (its piece kind)          its code key: manifest.step_code(NAME) (STEP_CODE's row)
     REACH                                PER_CALL (a run wakes the calls its wakes() names) or WHOLE_MAP (every run computes every call and
                                          puts per piece, read-on-write: the outputs that really changed are the only ones that move)
     all_calls(got)                       every call on the map now
@@ -17,7 +17,7 @@ A transformer T (a module) declares:
     makers(kind, key, value)             the calls that make an output (the outputs index lists it under each)
     export(tx, got, out)                 the file the bake reads, from the pieces
     SKIPPABLE                            optional, True: a WHOLE_MAP step none of whose INPUTS kinds changed since its cursor, with an equal code
-                                         key (code() must then name every data file the rules read), computes nothing and exports (step skip,
+                                         key (its STEP_CODE row must then name every data file the rules read), computes nothing and exports (step skip,
                                          FEAT.517 worker D).
 The edge step (bake/transform_edges.py) is no transformer of this driver: its Godot producer runs outside the lock on the rooms its
 dirty set wakes (bake/dirty.py).
@@ -43,7 +43,8 @@ def run(T, store, map_path, out, readings_dir=None, project=None, say=print, ing
     t0 = time.time()
     with store.tx() as tx:
         got = ingest_mod.ingest(tx, map_path, readings_dir, project, say=say, sync=ingest)
-        state, code = tx.step(T.NAME), T.code()
+        from bake import manifest
+        state, code = tx.step(T.NAME), manifest.step_code(T.NAME)
         if state["code"] == code and T.REACH == WHOLE_MAP and getattr(T, "SKIPPABLE", False) and not tx.changed(T.INPUTS, state["seen"]):
             calls, why = set(), "none (step skip: no input piece changed, code key equal)"
         elif state["code"] != code or T.REACH == WHOLE_MAP:

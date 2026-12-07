@@ -5,7 +5,7 @@ extends "res://tests/test_support.gd"
 # into the mountains") draws no spikes of water and its swimmers swim on it (FIX, the user, 2026-10-21: "the water spikes are still
 # there"; the stands were held at their reach's level over the water ramped round them, a pyramid 7 high at 8197). On the shipped
 # bake (data/world), no map, the sheet as the bake ships it (water_sheet.bin):
-#   - SPIKES: no two joined water points side by side in the flume differ by SPIKE_LEAST or more (tools/water_spikes.py counts them
+#   - SPIKES: no two joined water points side by side in the flume differ by SPIKE_LEAST or more (bake/tools/water_spikes.py counts them
 #     map-wide);
 #   - STAND: where each room's figure stands (its plate's middle), the water it stands on (WorldSurface.water_sheet_at(), what
 #     DrawnGround.swum_level() reads) is the sheet drawn round it: within SMOOTH of every water point of its sheet within a point (along each axis),
@@ -17,7 +17,7 @@ extends "res://tests/test_support.gd"
 
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const ROOMS: Array[String] = ["8196", "8197", "8198"]
-## tools/water_spikes.py SPIKE_LEAST.
+## bake/tools/water_spikes.py SPIKE_LEAST.
 const SPIKE_LEAST: float = 2.5
 ## How far the water a figure stands on may lie from the sheet's points round it (a ramp's step a point, SLOPE * UNIT * sqrt 2).
 const SMOOTH: float = 0.9

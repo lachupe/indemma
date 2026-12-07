@@ -702,7 +702,7 @@ def main() -> int:
             pick(test, "core: " + ", ".join(core))
     rule_code = sorted(rule_code_files() & set(changed))
     for test in RULE_TESTS:
-        if rule_code and test in mapped:
+        if rule_code and test in tests:
             picked.setdefault(test, set()).add("rule code: " + ", ".join(rule_code))
     merge_code = sorted(merge_code_files() & set(changed))
     for test in MERGE_TESTS:

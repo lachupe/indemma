@@ -131,7 +131,12 @@ static func opening(anchor: Dictionary) -> Vector3:
 	var middle: Vector3 = hatch(anchor, "down")["center"]
 	return Vector3(middle.x, 0.0, middle.z)
 
+const MOUTH_AT: String = "mouth_at"
+
 static func mouth(anchor: Dictionary) -> Vector3:
+	var at: Variant = anchor.get(MOUTH_AT)
+	if at is Array and (at as Array).size() == 2:
+		return Vector3(float(at[0]), 0.0, float(at[1]))
 	return Vector3(0.0, 0.0, -size_of(anchor).y / 2.0 - MOUTH)
 
 static func in_room(direction: String, anchor: Dictionary, local: Vector3) -> Vector3:
@@ -200,6 +205,9 @@ const LADDER_LEAN: float = 0.35
 static func reach(direction: String) -> float:
 	return Grid.LEVEL_HEIGHT - TOP_GAP if direction == "up" else Grid.LEVEL_HEIGHT
 
+static func shell_cut(anchor: Dictionary) -> bool:
+	return bool(anchor.get("shell_cut", false))
+
 static func hatch(anchor: Dictionary, direction: String) -> Dictionary:
 	if anchor.has("ground_way"):
 		return {"center": Vector3(0.0, 0.12, 0.0), "size": Vector2(1.6, 1.2)}
@@ -216,7 +224,7 @@ static func hatch(anchor: Dictionary, direction: String) -> Dictionary:
 			"tree":
 				return {"center": Vector3(0.0, top, -0.3), "size": Vector2(1.1, 0.9)}
 		return {"center": Vector3(0.0, top, back - 0.55), "size": Vector2(1.1, 0.9)}
-	var cut: Rect2 = hole(anchor)
+	var cut: Rect2 = hole(anchor).grow(OPENING_MARGIN) if shell_cut(anchor) else hole(anchor)
 	return {"center": Vector3(cut.get_center().x, -0.02, cut.get_center().y), "size": cut.size}
 
 const FINISH_NATURAL: String = "natural"

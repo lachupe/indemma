@@ -1366,13 +1366,17 @@ func check_mask_cells() -> void:
 				by_space[space] = []
 			(by_space[space] as Array).append(cell)
 	var uncut: Dictionary = {}
+	var taken: Dictionary = {}
 	for space: StringName in by_space:
 		if FootRead.land_owns_foot(layout, space, by_space[space]) or FootRead.under_land(layout, space, by_space[space]):
 			uncut[space] = true
+		for kept: Vector3i in LayoutLand.ground_cells(layout, space, by_space[space]):
+			taken[kept] = true
 	for cell: Vector3i in claims:
 		if cell.z != terrain.level or not surface.contains(cell.x, cell.y):
 			continue
-		if GroundEdges.stands_on_land(layout, StringName(str(claims[cell]))) or uncut.has(StringName(str(claims[cell]))):
+		if GroundEdges.stands_on_land(layout, StringName(str(claims[cell]))) or uncut.has(StringName(str(claims[cell]))) \
+				or (cell.z == 0 and not taken.has(cell)):
 			on_land[Vector2i(cell.x, cell.y)] = true
 			expected.erase(Vector2i(cell.x, cell.y))
 		else:

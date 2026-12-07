@@ -113,7 +113,7 @@ static func assemble(rooms: Array, ways: Dictionary, shapes: Array, rock: Color)
 			var shape: Array = shapes[pieces[at]]
 			var spot := Vector3(pieces.decode_s16(at + 2), pieces.decode_s16(at + 6), pieces.decode_s16(at + 4)) / CaveRoomField.FLOOR_STEPS
 			var size: float = pieces[at + 8] / CaveFormations.SCALE_STEPS
-			if stands_in(rects, Vector2(spot.x, spot.z), float(shape[3]) * size):
+			if not (shape.size() > 8 and bool(shape[8])) and stands_in(rects, Vector2(spot.x, spot.z), float(shape[3]) * size):
 				continue
 			var basis := Basis(Vector3.UP, pieces[at + 1] / CaveFormations.YAW_STEPS * TAU).scaled(Vector3(size, size * pieces[at + 9] / CaveFormations.SCALE_STEPS, size))
 			var pose := Transform3D(basis, Vector3(float(row[1]) + spot.x, float(row[3]) + spot.y, float(row[2]) + spot.z))

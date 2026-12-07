@@ -8,21 +8,34 @@ start clean, from clean inputs."
 StepPieces(step) is surface_pieces.Pieces' interface (kept, live_key, put, done) for any step, its kinds `<step>.<name>`:
   - the coarse land stage (world_bake.land_stage): step `land.<stage>.<pass>` (stage: --tile-pieces; pass `real`, or `trial-a` /
     `trial-b` for the story's trial passes without and with the shifts of one before, so the passes never take each other's pieces
-    away), kind `<step>.area`, key the relief area's name (relief_land.relief_land_kept()). The rest of the land stage is computed every
-    pass: its parts cost less than hashing their inputs (storage note R2-G.md).
+    away), kind `<step>.area`, key the relief area's name (relief_land.relief_land_kept()), and the stage's whole result as kind
+    `<step>.result` with the digest's parts beside it as `<step>.inputs` (bake/land_result.py).
   - water_verdict.sheet_beds(pieces=StepPieces(...)): its tiles as kind `<step>.sheet` (a step of its own, as the planes join's).
 """
 from __future__ import annotations
+
+import sys
+
+import numpy as np
+import PIL
+
+
+def libraries():
+    return {"python": "%d.%d" % tuple(sys.version_info[:2]), "numpy": np.__version__, "pillow": PIL.__version__}
+
+
+def pass_of(args):
+    """Which pass of a bake this is: `real`, or the story's trial pass without (`trial-a`) or with (`trial-b`) the shifts of one before.
+    Every step that runs once a pass names its pieces by it (step_of() here, solve_regions.step_of())."""
+    if getattr(args, "story_shifts_only", False):
+        return "trial-b" if getattr(args, "story_shifts", None) else "trial-a"
+    return "real"
 
 
 def step_of(args):
     """The coarse land stage's step for this pass, or None (no --tile-pieces: every part computed)."""
     stage = getattr(args, "tile_pieces", None)
-    if not stage:
-        return None
-    if getattr(args, "story_shifts_only", False):
-        return "land.%s.%s" % (stage, "trial-b" if getattr(args, "story_shifts", None) else "trial-a")
-    return "land.%s.real" % stage
+    return "land.%s.%s" % (stage, pass_of(args)) if stage else None
 
 
 class StepPieces:
@@ -32,7 +45,7 @@ class StepPieces:
         from bake.dirty import Dirty
         self.step = step
         self.d = Dirty(step, [], store=store)
-        self.read, self.live = {}, {}
+        self.read, self.live, self.asked = {}, {}, {}
         self.counts = {"read": 0, "made": 0}
 
     def kind(self, name):
@@ -57,6 +70,7 @@ class StepPieces:
         """The result's bytes of the piece `key` whose inputs hash is `digest`, else None (compute it, then put_result())."""
         from bake.surface_pieces import unwrap
         self.live_key(kind, key)
+        self.asked[(kind, key)] = digest
         got = unwrap(self.kept(kind).get(key), digest)
         self.counts["read" if got is not None else "made"] += 1
         return got

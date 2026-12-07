@@ -1,18 +1,9 @@
-# tier: map
+# tier: nightly idle
 extends "res://tests/local_spaces_base.gd"
 
-const SeedMaps = preload("res://tests/seed_maps.gd")
-
-
 const MapSource = preload("res://tests/map_source.gd")
+const LayoutRules = preload("res://tests/layout_rules.gd")
 const HAND: String = "res://data/fixtures/hobbiton_hand.json"
-const MapElevationScript = preload("res://bake/ground/map_elevation.gd")
-const Maps = preload("res://tests/local_spaces_maps.gd")
-const GeoTool = preload("res://tools/geo_tool.gd")
-
-var full: bool = OS.get_cmdline_user_args().has("--full")
-var perf: bool = OS.get_cmdline_user_args().has("--perf")
-
 const EDGE_STRIP: float = 2.0
 
 func run() -> void:
@@ -22,10 +13,6 @@ func run() -> void:
 		end_test(1)
 		return
 	await real_map(map_path)
-	check_tool_on_made_up_map()
-	lap("tools/spaces.gd on the made-up map")
-	for path: String in scratch:
-		DirAccess.remove_absolute(path)
 	print("Local spaces smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -37,7 +24,7 @@ func real_map(map_path: String) -> void:
 	if not world.error.is_empty(): return
 	var every: Array = world.rooms.keys()
 	lap("the map read")
-	var identity_ids: Array = every if full else range(0, every.size(), 10).map(func(index: int) -> String: return every[index])
+	var identity_ids: Array = every
 	identity(world, identity_ids, "the map")
 	var sampled: int = 0
 	for index: int in range(0, every.size(), 37):
@@ -66,15 +53,10 @@ func real_map(map_path: String) -> void:
 	check(app.overlay.sources == MapSource.layers(HAND), "over the shipped layers and the fixture: %s" % [app.overlay.sources])
 	lap("the explorer's load")
 	check(app.layout != null and app.layout == app.catalogue.layout, "The explorer's layout is its catalogue's")
-	check_real_layout(app.layout)
 	white_square(app.catalogue, app.overlay, app.layout)
-	lap("the layout, the white square, the hand's miniatures")
-	check_rules_real(app.layout, SpaceRulesLoad.derive(app.catalogue, app.overlay), app.catalogue, app.overlay)
+	lap("the white square")
+	check_rules_real(app.layout)
 	lap("the rules over the map")
-	var shipped := MapOverlay.new()
-	check(OverlayMerge.load_files(shipped, OverlayMerge.stack(""), app.catalogue, false), "The shipped layers load: " + shipped.error)
-	check_hand_places(shipped_layout(app.catalogue, shipped, app.layout), app.catalogue, shipped.spaces())
-	lap("the places a hand made")
 	for place: String in ["117063", "1191", "117078", "117651"]:
 		if not app.catalogue.rooms.has(place):
 			check(false, "Room %s is in the map" % place)
@@ -174,164 +156,6 @@ func real_map(map_path: String) -> void:
 	await perch_walked_in_place()
 	lap("the perch walked in place")
 
-func check_tool_on_made_up_map() -> void:
-	var xml_path: String = "user://local-spaces-tool-%d.xml" % OS.get_process_id()
-	var overlay_path: String = "user://local-spaces-tool-%d.json" % OS.get_process_id()
-	scratch.append_array([xml_path, overlay_path])
-	SeedMaps.write(xml_path, Maps.made_up_map())
-	var made_up: Dictionary = Maps.made_up_spaces()
-	check(int(made_up.get("schema", 0)) == OverlaySchema.SCHEMA, "The made-up layer is of schema 4")
-	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(made_up)) == OK, "The made-up overlay is written")
-	var map := MapCatalogue.new()
-	check(map.load_map(xml_path), map.error)
-	var overlay := MapOverlay.new()
-	check(OverlayMerge.load_files(overlay, OverlayMerge.stack(overlay_path), map), "The made-up overlay loads: " + overlay.error)
-	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
-	check_tool(map, overlay_path)
-
-func geo(tool: RefCounted, script: String) -> Dictionary:
-	tool.reload_overlay()
-	return tool.apply_script(script)
-
-func check_tool(map: MapCatalogue, overlay_path: String) -> void:
-	var journal: String = "user://local-spaces-journal-%d" % OS.get_process_id()
-	var tool := GeoTool.new()
-	tool.journal.dir = journal
-	var layers: Array[String] = OverlayMerge.stack(overlay_path)
-	tool.layers = layers
-	var held := MapOverlay.new()
-	check(OverlayMerge.load_files(held, layers, map), held.error)
-	check(OverlayIO.save_file(held, overlay_path) == OK, "The made-up overlay is saved as the game saves it")
-	var before: String = FileAccess.get_file_as_string(overlay_path)
-	tool.use_world(map, held, overlay_path)
-	var said: Dictionary = geo(tool, "space cottage:test\nsdraw instance")
-	check(bool(said.get("ok", false)), "Drawing the cottage as a portal is applied: %s" % [said])
-	var after: String = FileAccess.get_file_as_string(overlay_path)
-	check(differing_lines(before, after) == 1, "Setting a display writes one line: %d" % differing_lines(before, after))
-	var reread := MapOverlay.new()
-	check(OverlayMerge.load_files(reread, OverlayMerge.stack(overlay_path), map), reread.error)
-	LayoutSpaces.apply_spaces(map.layout, reread.spaces())
-	check(map.layout.space(&"cottage:test")["display"] == "portal" and map.layout.space(&"cottage:test")["display_by"] == "hand",
-		"and the cottage is a portal by hand")
-	said = geo(tool, "space cottage:test\nsdraw auto")
-	check(FileAccess.get_file_as_string(overlay_path) == before, "Taking it back leaves the file as it was: %s" % [said])
-	said = geo(tool, "space house:test\nssize 2 1")
-	after = FileAccess.get_file_as_string(overlay_path)
-	check(bool(said.get("ok", false)) and differing_lines(before, after) == 1 and '"size": [2.0, 1.0]' in after, "Sizing a footprint writes one line: %s" % [said])
-	OverlayMerge.load_files(reread, OverlayMerge.stack(overlay_path), map)
-	LayoutSpaces.apply_spaces(map.layout, reread.spaces())
-	check((LayoutPlacement.fit_in_units(map.layout.space(&"house:test"))["size"] as Vector2).is_equal_approx(Vector2(32.0, 16.0))
-		and map.layout.space(&"house:test")["footprint_by"] == "hand", "and the house stands as large as it was sized")
-	tool.reload_overlay()
-	said = tool.run(PackedStringArray(["undo"]), PackedStringArray())
-	check(FileAccess.get_file_as_string(overlay_path) == before, "and geo undo takes the line out again: %s" % [said])
-	said = geo(tool, "space closet:test\nsreject")
-	OverlayMerge.load_files(reread, OverlayMerge.stack(overlay_path), map)
-	LayoutSpaces.apply_spaces(map.layout, reread.spaces())
-	check(bool(said.get("ok", false)) and map.layout.space(&"closet:test").is_empty() and map.layout.frame_of("56") == &"tower:test",
-		"A rejected space is gone and its room back in the tower: %s" % [said])
-	tool.reload_overlay()
-	said = tool.run(PackedStringArray(["undo"]), PackedStringArray())
-	check(FileAccess.get_file_as_string(overlay_path) == before, "and geo undo takes it back, the file as it was: %s" % [said])
-	said = geo(tool, "space tower:test\nsmodel castle")
-	check(not bool(said.get("ok", false)) and FileAccess.get_file_as_string(overlay_path) == before, "A value the overlay does not know is refused, and nothing written")
-	said = geo(tool, "space nowhere:test\nsdraw instance")
-	check(not bool(said.get("ok", false)) and FileAccess.get_file_as_string(overlay_path) == before, "A space no layer names is refused")
-	var output: Array = []
-	var arguments: PackedStringArray = ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--script", "res://tools/spaces.gd",
-		"--", "--overlay=" + ProjectSettings.globalize_path(overlay_path), "icon", "tower:test", "cave"]
-	var code: int = OS.execute(OS.get_executable_path(), arguments, output, true)
-	check(code != 0 and FileAccess.get_file_as_string(overlay_path) == before and "geo.gd" in str(output), "tools/spaces.gd names the geo command and writes nothing: %d %s" % [code, output])
-	var dir := DirAccess.open(journal)
-	if dir != null:
-		for name: String in dir.get_files():
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(journal + "/" + name))
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(journal))
-	LayoutSpaces.apply_spaces(map.layout, {})
-
-func check_real_layout(layout: MapLayout) -> void:
-	check(layout.warnings.is_empty(), "The shipped spaces apply without warnings: %s" % [layout.warnings])
-	var tower: Dictionary = layout.space(space_holding(layout, "mume:6638479"))
-	var shop: Dictionary = layout.space(space_holding(layout, "mume:10977145"))
-	var pony: Dictionary = layout.space(space_holding(layout, "mume:11103264"))
-	var bree: Dictionary = layout.space(space_holding(layout, "mume:5449420"))
-	check(not tower.is_empty() and not shop.is_empty() and not pony.is_empty() and not bree.is_empty(), "The four spaces of phase 1")
-	if tower.is_empty() or shop.is_empty() or pony.is_empty() or bree.is_empty():
-		return
-	check((tower["members"] as Array).size() == 10 and tower["parent"] == MapLayout.WORLD and tower["display"] == "portal"
-		and tower["icon"] == "tower" and bool(tower["inside"]), "Elostirion: ten rooms, the model of a tower inside the base of it")
-	check(str(layout.front_way(space_holding(layout, "mume:6638479")).get("room", "")) == "1191"
-		and str(layout.front_way(space_holding(layout, "mume:6638479")).get("to", "")) == "1494" and int(tower["storeys"]) == 6, "entered from 1191 into 1494, six storeys")
-	var stacked: Array[String] = []
-	for pair: Array in [["1494", "113791", -1], ["1494", "114531", 1], ["114531", "114532", 1], ["114532", "114534", 1],
-			["114534", "114537", 1], ["1494", "113542", 0], ["114531", "114535", 0]]:
-		var expected: Vector3i = layout.cell_of(str(pair[0])) + Vector3i(0, 0, int(pair[2]))
-		if int(pair[2]) == 0:
-			expected = layout.cell_of(str(pair[0])) + Vector3i(0, 1, 0)
-		if layout.cell_of(str(pair[1])) != expected:
-			stacked.append(str(pair[1]))
-	check(stacked.is_empty(), "Elostirion's storeys stand over each other, their side rooms north of them: %s" % [stacked])
-	check((tower["fallbacks"] as Array).is_empty(), "and every storey stacked")
-	check(RectIndex.above(layout, "1494") == ["114531"] and RectIndex.below(layout, "1494") == ["113791"], "Over the tower's ground floor is its first floor")
-	var held: Dictionary[String, int] = {}
-	for id: Variant in bree["members"]:
-		held[str(id)] = held.get(str(id), 0) + 1
-	var nested_by_rule: bool = true
-	for id: StringName in RectIndex.spaces_in(layout, space_holding(layout, "mume:5449420")):
-		for room: Variant in layout.space(id)["claimed"]:
-			held[str(room)] = held.get(str(room), 0) + 1
-		nested_by_rule = nested_by_rule and (id in [space_holding(layout, "mume:11103264"), space_holding(layout, "mume:10977145")] or layout.family_of(id) in ["stack", "nook"]
-			or str(layout.space(id)["found"].get("rule", "")) in ["house", "keep", "cave", "tower"])
-	var claimed_by_bree: Dictionary[String, bool] = {}
-	for id: Variant in bree["claimed"]:
-		claimed_by_bree[str(id)] = true
-	var stray: Array[String] = []
-	for id: String in held:
-		if held[id] != 1 or not claimed_by_bree.has(id):
-			stray.append(id)
-	for id: String in claimed_by_bree:
-		if not held.has(id):
-			stray.append(id)
-	check(bree["display"] == "portal" and bree["icon"] == "town" and bree["parent"] == MapLayout.WORLD and nested_by_rule and stray.is_empty()
-		and claimed_by_bree.size() > (bree["members"] as Array).size(),
-		"Bree is a walled town portal of the world, each of its %d rooms its own (%d) or a nested building's, once (display %s, icon %s, parent %s, by rule %s, not so: %s)" % [
-			claimed_by_bree.size(), (bree["members"] as Array).size(), bree["display"], bree["icon"], bree["parent"], nested_by_rule, stray.slice(0, 10)])
-	var bree_land: float = layout.ground.at_cell(Vector3i(213, -78, 0))
-	check((bree["footprint_centre"] as Vector3).is_equal_approx(RectIndex.units(Vector3i(213, -78, 0)) + Vector3.UP * bree_land),
-		"Bree's gate stands in the empty cell west of the road, on the land there")
-	check(pony["parent"] == space_holding(layout, "mume:5449420") and shop["parent"] == space_holding(layout, "mume:5449420"), "The Pony and the Weapon Shop nest in Bree")
-	check(pony["display"] == "miniature" and absf(float(pony["scale"]) - 2.0 / 3.0) < 0.01, "The Pony is a miniature at two thirds: %s" % pony["scale"])
-	check(shop["display"] == "miniature" and float(shop["scale"]) >= RuleSettings.of(layout).miniature_floor,
-		"The Weapon Shop is a miniature: %s at %s" % [shop["display"], shop["scale"]])
-	check(layout.space_of("117079") == space_holding(layout, "mume:11103264") and layout.frame_of("117064") == space_holding(layout, "mume:5449420")
-		and layout.frame_of("117063") == MapLayout.WORLD and layout.space_of("117652") == space_holding(layout, "mume:10977145"), "The four places' rooms are in their spaces")
-	var pony_rooms: Array[String] = SpaceRead.members_of(layout, space_holding(layout, "mume:11103264"))
-	var pony_wrong: Array[String] = []
-	for id: String in pony_rooms:
-		if not layout.realised(id) or layout.frame_of(id) != space_holding(layout, "mume:5449420") or absf(layout.scale_of(id) - 2.0 / 3.0) > 0.01 \
-				or absf(layout.dims_of(id).y - 1.0) > 0.01:
-			pony_wrong.append(id)
-		for side: int in range(4):
-			for to: String in ExitRule.of_room(layout.rooms, id, RectIndex.side_name(side)):
-				if to in pony_rooms and not to in layout.beside(id, side):
-					pony_wrong.append("%s>%s" % [id, to])
-	check(pony_rooms.size() == 5 and pony_wrong.is_empty() and layout.miniature_space(space_holding(layout, "mume:11103264")),
-		"The Prancing Pony's five rooms are rectangles of Bree's frame at two thirds, beside each other as their exits say: %s" % [pony_wrong])
-	check(tower["display"] == "portal" and layout.frame_of("1494") == space_holding(layout, "mume:6638479") and not layout.miniature_space(space_holding(layout, "mume:6638479"))
-		and layout.frame_of("117647") == space_holding(layout, "mume:5449420")
-		and layout.rect_of("117647").get_center() == layout.rect_of("117644").get_center(),
-		"Elostirion is still an instance, its rooms in its own frame; the tower at Bree's East Gate stands in Bree, its top over its base")
-	var traces: Array[String] = []
-	for frame: StringName in [MapLayout.WORLD] + layout.frames.spaces.keys():
-		var left: Dictionary[Vector3i, bool] = {}
-		for room: String in layout.rooms:
-			if layout.frame_of(room) != frame:
-				left[layout.mmapper_cell(room)] = true
-		for cell: Vector3i in SpaceNesting.holes(layout, frame):
-			if not left.has(cell):
-				traces.append("%s %s" % [frame, cell])
-	check(traces.is_empty(), "Every hole of every frame is a cell a room drawn in another frame left: %s" % [traces.slice(0, 10)])
-
 func white_square(map: MapCatalogue, visuals: MapOverlay, beside: MapLayout) -> void:
 	var square: StringName = space_holding(beside, "mume:11173232")
 	var door: String = "2420"
@@ -368,23 +192,6 @@ func white_square(map: MapCatalogue, visuals: MapOverlay, beside: MapLayout) -> 
 			wrong.append("%+.2f: footprint %+.2f units, entrance %+.3f cells" % [moved, centres[k].x - centres[0].x, rooms[k].x - rooms[0].x])
 	check(wrong.is_empty(), "White Square's footprint and rooms follow its door room's rectangle, a quarter cell for a quarter cell: %s" % [wrong])
 
-func shipped_layout(map: MapCatalogue, shipped: MapOverlay, beside: MapLayout) -> MapLayout:
-	var layout := MapLayout.new(map)
-	layout.share_caches(beside)
-	if LandRead.land_sampler(beside).is_valid():
-		LayoutLand.use_land(layout, LandRead.land_sampler(beside))
-	LayoutSpaces.apply_spaces(layout, shipped.spaces(), SpaceRulesLoad.derive(map, shipped), OverlayPositions.room_positions(shipped))
-	LayoutLand.apply_elevation(layout, SpaceElevation.solve(map, shipped, layout))
-	return layout
-
-static func rules_entry_holding(layout: MapLayout, rules: SpaceRules, key: String) -> Dictionary:
-	var room: String = key if layout.rooms.has(key) else MapLayout.resolve_key(layout, key)
-	for id: StringName in rules.entries:
-		var entry: Dictionary = rules.entries[id]
-		if room in (entry.get("members", []) as Array) or key in (entry.get("members", []) as Array):
-			return entry
-	return {}
-
 static func why_not_laid_out(layout: MapLayout, id: StringName, spaces: Dictionary) -> String:
 	var entry: Variant = spaces.get(str(id))
 	if entry is Dictionary and str((entry as Dictionary).get("state", "")) == "rejected":
@@ -401,191 +208,20 @@ static func why_not_laid_out(layout: MapLayout, id: StringName, spaces: Dictiona
 		return "; ".join(said)
 	return "no layer names it" if entry == null else "the layout left it out without a warning"
 
-func check_hand_places(layout: MapLayout, map: MapCatalogue, spaces: Dictionary = {}) -> void:
-	var fields: Dictionary = layout.space(space_holding(layout, "mume:15337660"))
-	if fields.is_empty():
-		check(false, "Scary's fields are not laid out: %s" % why_not_laid_out(layout, space_holding(layout, "mume:15337660"), spaces))
-		return
-	check(fields["display"] == "miniature" and fields["footprint_by"] == "own cells"
-		and is_equal_approx(float(fields["scale"]), 1.0) and (fields["members"] as Array).size() == 9
-		and layout.space_of("2527") == space_holding(layout, "mume:15337660") and layout.space(&"house:2528").is_empty(),
-		"Scary's fields, the barn and the toolshed are one miniature at full size in their own cells: %s" % [
-			[fields.get("display"), fields.get("footprint_by"), fields.get("scale"), (fields.get("members", []) as Array).size()]])
-	var astray: Array[String] = []
-	for id: String in fields["members"]:
-		var at: Vector3 = RectIndex.room_transform(layout, id, MapLayout.WORLD, Vector3i.ZERO).origin
-		var own: Vector3 = RectIndex.units(layout.mmapper_cell(id))
-		if not Vector2(at.x, at.z).is_equal_approx(Vector2(own.x, own.z)):
-			astray.append(id)
-	check(astray.is_empty(), "each where the map has it: %s" % [astray])
-	var claimed: Dictionary = SpaceRead.footprints(layout, MapLayout.WORLD)
-	var taken: int = 0
-	for cell: Vector3i in claimed:
-		if claimed[cell] == space_holding(layout, "mume:15337660"):
-			taken += 1
-	check(taken == 9 and not claimed.has(Vector3i(176, -71, 0)) and not claimed.has(Vector3i(178, -71, 0)),
-		"It takes its nine cells, not the lane's or the village's: %d" % taken)
-	var scary: Vector3 = RectIndex.units(layout.cell_of("2541")) + Vector3.UP * layout.ground.at_cell(layout.cell_of("2541"))
-	check(not RectIndex.footprint_holds(fields, scary) and RectIndex.pick(layout, MapLayout.WORLD, scary + Vector3.UP * 0.01) == "2541",
-		"and Scary, inside the rectangle, is picked as Scary")
-	var tunnels: StringName = space_holding(layout, "mume:10760459")
-	if layout.space(tunnels).is_empty():
-		check(false, "The tunnels in the hills (%s) are not laid out: %s" % [tunnels, why_not_laid_out(layout, tunnels, spaces)])
-	check(layout.frame_of("2778") == tunnels and layout.frame_of("2727") == tunnels and layout.space(tunnels).get("display", "") == "portal",
-		"The Abandoned Hobbit Holes and the Side Tunnel are one instance")
-	var hole: Dictionary = layout.side_door("2773", 0)
-	check(hole.get("space", &"") == tunnels and bool(hole.get("inside", false)) and layout.side_door("2776", 0).get("space", &"") == tunnels,
-		"and Bridgefields' ways into the holes have theirs inside the rooms, the hills taking the cells across: %s" % [hole])
-	var main: int = SpaceSchema.front_side(layout.space(tunnels))
-	check(main >= 0 and layout.side_door("2718", main).is_empty() and SpaceNesting.outer_portal(layout, "2718", main) == tunnels,
-		"The anchor's way in keeps the space's own model")
-	var street: Dictionary = layout.space(space_holding(layout, "mume:8135276"))
-	var hill: Dictionary = layout.space(space_holding(layout, "mume:1424457"))
-	var bag_end: Dictionary = layout.space(space_holding(layout, "mume:4374302"))
-	var hill_front: Dictionary = layout.front_way(space_holding(layout, "mume:1424457"))
-	check(hill.get("display", "") == "portal" and hill_front.get("room", "") == "2434" and hill_front.get("to", "") == "2435"
-		and bag_end.get("display", "") == "portal" and layout.front_way(space_holding(layout, "mume:4374302")).get("room", "") == "2450" and layout.space_of("2448") == space_holding(layout, "mume:4374302")
-		and bag_end.get("parent", &"") == space_holding(layout, "mume:1424457"),
-		"The Hill is an instance behind the bridge, Bag End one off the Road around the Hill")
-	check(layout.space_of("2480") == space_holding(layout, "mume:3511474") and layout.space_of("2481") == space_holding(layout, "mume:3511474")
-		and layout.space_of("17722") == space_holding(layout, "mume:3511474") and layout.space_of("2482") == space_holding(layout, "mume:3511474"),
-		"the Green Dragon holds the Ivy Bush, its Reception and the Inn Stables")
-	check(layout.frame_of("2434") == MapLayout.WORLD and layout.cell_of("2434") == Vector3i(162, -75, 0) and MapLayout.river_under(layout, "2434") == "2466",
-		"The bridge stands in the world over Under the Bridge: %s" % [layout.cell_of("2434")])
-	check(street.get("display", "") == "miniature" and street.get("parent", &"") == space_holding(layout, "mume:4824327")
-		and layout.front_way(space_holding(layout, "mume:8135276")).get("room", "") == "2432" and layout.front_way(space_holding(layout, "mume:8135276")).get("to", "") == "2428"
-		and is_equal_approx(float(street.get("scale", 0.0)), 1.0 / 3.0) and layout.space_of("2426") == space_holding(layout, "mume:8135276"),
-		"and the small street a miniature inside the square: %s" % [street.get("parent")])
-	var picked: Dictionary = {}
-	for id: String in ["2426", "2480", "17722", "2479", "2462"]:
-		picked[id] = RectIndex.pick(layout, MapLayout.WORLD, RectIndex.room_transform(layout, id, MapLayout.WORLD, Vector3i.ZERO).origin, Vector3i.ZERO)
-	check(picked.keys().all(func(id: String) -> bool: return picked[id] == id),
-		"A point on a room of a miniature, nested or not, picks that room: %s" % [picked])
-	var street_ground: String = FootRead.ground_terrain(map, street, str(layout.front_way(StringName(str(street.get("id", "")))).get("room", ""))) \
-		if not street.is_empty() else "(no street)"
-	check(street_ground == "CITY", "A space that says nothing of its ground takes the room outside its main way's: %s" % street_ground)
-
-func check_rules_real(layout: MapLayout, rules: SpaceRules, map: MapCatalogue, visuals: MapOverlay) -> void:
+func check_rules_real(layout: MapLayout) -> void:
 	check(layout.rules_source == "found", "The explorer applied the rules' spaces from found.json: '%s'" % layout.rules_source)
-	var census: Dictionary = rules.census
-	var special: Dictionary = census.get("special", {})
-	var cut: Dictionary = census.get("cut", {})
-	check(int(special.get("components", 0)) == 35, "35 parts of the map no exit reaches: %s" % [special])
-	check(absi(int(cut.get("patches", 0)) - 174) <= 3, "About 174 patches of two rooms or more at the 10-cell cut: %s" % [cut])
-	var counts: Dictionary = {}
-	var holder: Dictionary[String, StringName] = {}
-	var twice: Array[String] = []
-	var doorless: Array[StringName] = []
-	var not_entered: Array[StringName] = []
-	var stairs: int = 0
-	var off_stair: Array[StringName] = []
-	for id: StringName in SpaceRead.space_ids(layout):
-		var record: Dictionary = layout.space(id)
-		var rule: String = str((record.get("found", {}) as Dictionary).get("rule", "hand"))
-		var key: String = "%s %s" % [rule, record["display"]]
-		counts[key] = int(counts.get(key, 0)) + 1
-		for room: String in SpaceRead.members_of(layout, id):
-			if holder.has(room) or layout.space_of(room) != id or (layout.frame_of(room) != id) != layout.miniature_space(id) \
-					or (layout.miniature_space(id) and layout.frame_of(room) != layout.drawn_frame(id)):
-				twice.append(room)
-			holder[room] = id
-		var front: Dictionary = layout.front_way(id)
-		if not str(front.get("to", "")) in record["members"]:
-			doorless.append(id)
-		if record["display"] != "hidden":
-			var entering: Dictionary = RectIndex.crossing(layout, str(front.get("room", "")), str(front.get("to", "")))
-			if layout.miniature_space(id):
-				if str(front.get("room", "")).is_empty() or not entering.is_empty() or not layout.realised(str(front.get("to", ""))):
-					not_entered.append(id)
-			elif str(front.get("room", "")).is_empty() or not bool(entering.get("entering", false)) or entering.get("space") != id:
-				not_entered.append(id)
-		var way: String = SpaceSchema.front_stair(record)
-		if way.is_empty() or str(record["display"]) == SpaceSchema.LEGEND_HOME or not BankMouth.way_of(map, id, record, layout.front_way(id)).is_empty():
-			continue
-		stairs += 1
-		var spot: Array = WayShape.EXITS[way]["at"]
-		var seated: bool = bool(record.get("seated", false))
-		var by_hand: bool = record["footprint_by"] == "hand"
-		var at_stairwell: bool = (record["footprint_by"] == "stairwell" or by_hand) and bool(record["inside"]) and SpaceSchema.front_side(record) == -1 \
-			and (by_hand or seated or (LayoutPlacement.fit_in_units(record)["at"] as Vector2).is_equal_approx(Vector2(float(spot[0]), float(spot[1])))) \
-			and (record["icon"] in ["stair", "shaft"] or record["icon_by"] == "hand"
-				or LocalSpaceRoot.stairwell_model_of(map, visuals, record) in ["stair", "shaft"])
-		if at_stairwell and record["display"] == "miniature":
-			var entrance: Vector3 = RectIndex.room_transform(layout, SpaceSchema.front_into(record), record["parent"]).origin
-			var centre: Vector3 = record["footprint_centre"]
-			var reach: Vector2 = (record.get("reach", Vector2.ZERO) as Vector2) * float(record["scale"]) if seated else Vector2.ZERO
-			var middle := Vector2(centre.x - reach.x, centre.z + reach.y)
-			at_stairwell = Vector2(entrance.x, entrance.z).is_equal_approx(middle) \
-				and is_equal_approx(entrance.y, centre.y + (1.0 if way == "up" else -1.0) * Grid.LEVEL_HEIGHT)
-		if not at_stairwell:
-			off_stair.append(id)
-	print("  %d spaces: %s" % [SpaceRead.space_ids(layout).size(), counts])
-	check(twice.is_empty(), "No room is in two frames: %s" % [twice.slice(0, 5)])
-	check(doorless.is_empty(), "Every space has its entrance among its own rooms: %s" % [doorless.slice(0, 5)])
-	check(not_entered.is_empty(), "Every space drawn is entered from its anchor into its entrance: %s" % [not_entered.slice(0, 5)])
-	check(stairs >= 150 and off_stair.is_empty(),
-		"The %d spaces entered by a way up or down stand at their anchor's stairwell as a stair head or a shaft: %s" % [stairs, off_stair.slice(0, 5)])
-	var moria: Dictionary = layout.space(space_holding(layout, "mume:14605767"))
-	var goblins: Dictionary = layout.space(space_holding(layout, "mume:7647268"))
-	check(moria.get("display", "") == "portal" and moria.get("icon", "") == "cave" and moria.get("name", "") == "Moria",
-		"Moria's gate is a cave mouth: %s %s" % [moria.get("display"), moria.get("icon")])
-	check(goblins.get("display", "") == "portal" and goblins.get("icon", "") == "cave" and goblins.get("name", "") == "Goblin-town",
-		"Goblin-town's gate is a cave mouth: %s %s" % [goblins.get("display"), goblins.get("icon")])
-	var tharbad: Dictionary = {}
-	for id: StringName in SpaceRead.space_ids(layout):
-		var record: Dictionary = layout.space(id)
-		if record["name"] == "Tharbad" and (tharbad.is_empty() or (record["members"] as Array).size() > (tharbad["members"] as Array).size()):
-			tharbad = record
-	var rivendell: Dictionary = layout.space(space_holding(layout, "mume:15593793"))
-	check(tharbad.get("display", "") == "portal" and tharbad.get("icon", "") == "town" and (tharbad.get("claimed", []) as Array).size() > 164
-		and str(tharbad.get("evidence", "")).contains("merged"),
-		"Tharbad, the town within its walls and the rooms outside them merged, is a walled town: %s %s, %d rooms" % [tharbad.get("display"),
-			tharbad.get("icon"), (tharbad.get("claimed", []) as Array).size()])
-	check(rivendell.get("display", "") == "portal" and rivendell.get("icon", "") == "gate" and rivendell.get("name", "") == "Rivendell",
-		"Rivendell keeps its gate, by hand: %s %s" % [rivendell.get("display"), rivendell.get("icon")])
-	var mine: Dictionary = layout.space(space_holding(layout, "mume:13186082"))
-	var mine_front: Dictionary = layout.front_way(space_holding(layout, "mume:13186082"))
-	check(str(mine_front.get("room", "")) == "8224" and SpaceSchema.front_stair(mine) == "down" and str(mine_front.get("to", "")) == "8132",
-		"The Misty mine is entered down from 8224 into 8132, not at 8210's one-way way out: %s %s %s" % [mine_front.get("room"),
-			SpaceSchema.front_stair(mine), mine_front.get("to")])
-	check(str(rules_entry_holding(layout, rules, "2422").get("icon", "")) == "village", "Bagshot Row, Hobbiton, is a village by the rules")
-	check(str(rules.entries.get(space_holding(layout, "mume:15854124"), {}).get("icon", "")) == "house"
-		and str(rules.entries.get(space_holding(layout, "mume:12552802"), {}).get("icon", "")) == "door",
-		"A Long Hallway is a house by the rules, The Tube keeps its door: %s %s" % [rules.entries.get(space_holding(layout, "mume:15854124"), {}).get("icon"),
-		rules.entries.get(space_holding(layout, "mume:12552802"), {}).get("icon")])
-	var icon_settings := RuleSettings.new()
-	check(SpaceKind.settlement_icon("Trail in the Camp", 34, true, icon_settings) == "gate" and SpaceKind.settlement_icon("Small Street", 70, true, icon_settings) == "town"
-		and SpaceKind.settlement_icon("Homestead Road", 16, true, icon_settings) == "village" and SpaceKind.settlement_icon("Hallway", 9, false, icon_settings) == "gate",
-		"A camp keeps its gate, a large place of streets is a town, a homestead a village, a hallway nothing of the kind")
-	for model: Array in [["town", TownModel.walled(16.0, 16.0, {}, "test")], ["village", TownModel.village(16.0, 16.0, {}, "test", true)]]:
-		var labels: PackedStringArray = []
-		for part: Array in model[1]:
-			labels.append(str(part[2]))
-		if model[0] == "town":
-			check("Wall" in labels and "Houses" in labels and labels.size() >= 5, "A walled town has its wall, its houses and their roofs: %s" % labels)
-		else:
-			var holes: bool = ("HillTurf" in labels and "HillDoor" in labels) or Array(labels).any(func(label: String) -> bool: return label.begins_with("HillModel_"))
-			check("Hedge" in labels and holes, "A Shire village has its hedge and its hobbit-holes: %s" % labels)
-	var ruin: Dictionary = layout.space(space_holding(layout, "mume:1676006"))
-	var low: Vector3i = (ruin.get("box", {}) as Dictionary).get("low", Vector3i.ZERO)
-	var high: Vector3i = (ruin.get("box", {}) as Dictionary).get("high", Vector3i.ZERO)
-	check(not ruin.is_empty() and low.x == high.x and low.y == high.y and high.z - low.z == 6 and (ruin["fallbacks"] as Array).is_empty()
-		and ruin["icon"] == "tower", "The ruined tower off the Old East Road stands stacked, seven storeys in one column: %s to %s" % [low, high])
-	var havens: Dictionary = layout.space(space_holding(layout, "mume:10673363"))
-	check(havens.get("display", "") == "portal" and space_holding(layout, "mume:11130152") == space_holding(layout, "mume:10673363"),
-		"Forlond is part of the Grey Havens' one instance, not a space of its own: the Havens %s" % [havens.get("display", "none")])
+	for failure: String in LayoutRules.failures(layout, app.catalogue, app.overlay):
+		check(false, failure)
 	var started: int = Time.get_ticks_usec()
 	var again: SpaceRules = SpaceRulesLoad.derive(app.catalogue, app.overlay)
 	var derived_ms: float = (Time.get_ticks_usec() - started) / 1000.0
-	var run_ms: float = float((census.get("ms", {}) as Dictionary).get("total", 0.0))
 	var busy: float = load_factor()
-	print("  the rules run in %.0f ms and were kept; taken again from %s in %.1f ms; the spaces laid out in %s ms; the machine %.2f times as busy as it has cores" % [
-		run_ms, again.source, derived_ms, layout.apply_ms, busy])
+	print("  the rules taken again from %s in %.1f ms; the spaces laid out in %s ms; the machine %.2f times as busy as it has cores" % [
+		again.source, derived_ms, layout.apply_ms, busy])
 	check(again.source in ["memory", "cache"], "The rules' result is taken again, not worked out: %s" % again.source)
-	if perf:
-		timing_check(derived_ms < 250.0 * busy, "The rules' result is taken again in %.1f ms, under %.0f" % [derived_ms, 250.0 * busy])
-		timing_check(float(layout.apply_ms.get("total", INF)) < 2500.0 * busy,
-			"Laying out every space costs well under the load: %s against %.0f ms" % [layout.apply_ms, 2500.0 * busy])
+	timing_check(derived_ms < 250.0 * busy, "The rules' result is taken again in %.1f ms, under %.0f" % [derived_ms, 250.0 * busy])
+	timing_check(float(layout.apply_ms.get("total", INF)) < 2500.0 * busy,
+		"Laying out every space costs well under the load: %s against %.0f ms" % [layout.apply_ms, 2500.0 * busy])
 
 static func load_factor() -> float:
 	var minute: float = machine_load()
@@ -814,8 +450,8 @@ func picks_agree(place: String) -> void:
 		camera.size = size
 		app.rig.update_camera()
 		await process_frame
-		var columns: int = 20 if full else 10
-		var rows: int = 12 if full else 6
+		var columns: int = 20
+		var rows: int = 12
 		for u: int in range(0, columns + 1):
 			for v: int in range(0, rows + 1):
 				var point := Vector2(screen.x * u / float(columns), screen.y * v / float(rows))

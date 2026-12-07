@@ -253,6 +253,7 @@ def surface_stage(solved, rooms, specs, info, fixed, deathtraps, realised, in_sp
     extras["land_rooms"] = solved.get("land_rooms") or {}
     extras["houses"] = edge_houses(solved.get("edges"))
     extras["way_down_reach"] = float(solved.get("way_down_reach") or 0.0)
+    extras["way_hole_margin"] = float(solved.get("way_hole_margin") or 0.0)
     from bake import hand_layers
     id_of = {"mume:%s" % room["server"]: i for i, room in rooms.items() if room.get("server")}
     extras["sockets"], extras["sockets_refused"] = socket_bed.resolve(hand_layers.gems(), id_of, socket_bed.gem_pieces())

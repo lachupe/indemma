@@ -2,6 +2,7 @@
 water_faults(): one body through water gates, every open room of water on its body, a body the world's water runs through not still, a
 bank past a river that opens on the world, no course on a cell line). The drawn check of the fact `frame.water_body`. Skipped where the
 file was made before the rules (its header has no `water_rules`: NEEDS BAKE); a rule, not map state: no room or count is held."""
+# reads: world
 import os
 import unittest
 

@@ -31,7 +31,6 @@ import struct
 import sys
 import zlib
 
-# Godot 4's Variant::Type numbers (core/variant/variant.h).
 NIL, BOOL, INT, FLOAT, STRING, DICTIONARY, ARRAY = 0, 1, 2, 3, 4, 27, 28
 ENCODE_FLAG_64 = 1 << 16
 MAGIC = b"GCPF"
@@ -40,16 +39,11 @@ BLOCK = 1 << 20
 LEVEL = 6
 SUFFIX = ".var"
 
-# The bake outputs the game reads, by the JSON's name: each gets a twin wherever it is finalised (bake/manifest.py OUTPUTS
-# lists the twins as outputs of the world pack). The order is no meaning.
 TWINNED = (
     "world.json", "heights.json", "ledges.json", "massifs.json", "sea_mask.json", "surface.json", "water.json",
     "edges.json.gz", "ways.json.gz", "people.json", "play_zones.json", "room_floors.json", "mouth_seats.json", "front_stairs.json",
     "rooms.json.gz", "layout.json",
 )
-# Not twinned: found_land.json (the found tool, a Godot step, writes it after the bake and a local found refresh writes it again: a
-# twin would go stale between; 0.2 MB). The hand's and the play's files beside the bake's (exits.json, features.json.gz,
-# room_notes.json.gz, map_lineage.json, rule_settings.json) are no bake outputs.
 
 
 def twin_name(name: str) -> str:
@@ -75,7 +69,6 @@ def _encode(value, out: list) -> None:
         out.append(struct.pack("<Ii", BOOL, 1 if value else 0))
     elif isinstance(value, (int, float)):
         number = float(value)
-        # As marshalls.cpp: 32 bits where float(d) == d, else ENCODE_FLAG_64 (a NaN or a number past float's range too).
         try:
             single = struct.unpack("<f", struct.pack("<f", number))[0]
         except OverflowError:
@@ -110,7 +103,7 @@ def encode(value) -> bytes:
 
 def compressed_file(payload: bytes) -> bytes:
     """FileAccess's compressed file (mode deflate) holding `payload`."""
-    count = len(payload) // BLOCK + 1    # as FileAccessCompressed: one block more than whole blocks, the last maybe empty
+    count = len(payload) // BLOCK + 1
     blocks = [zlib.compress(payload[i * BLOCK:(i + 1) * BLOCK], LEVEL) for i in range(count)]
     head = MAGIC + struct.pack("<III", MODE_DEFLATE, BLOCK, len(payload)) + b"".join(struct.pack("<I", len(b)) for b in blocks)
     return head + b"".join(blocks)
@@ -150,19 +143,6 @@ def twin_all(folder: str) -> list:
     return [write_twin(os.path.join(folder, name)) for name in TWINNED if os.path.exists(os.path.join(folder, name))]
 
 
-def write_missing(folder: str) -> list:
-    """The twins `folder` lacks, or holds older than their JSON, written; the twins written (tools/preview_bake.sh on its folder)."""
-    written = []
-    for name in TWINNED:
-        path = os.path.join(folder, name)
-        if not os.path.isfile(path):
-            continue
-        target = twin_path(path)
-        if not os.path.isfile(target) or os.path.getmtime(target) < os.path.getmtime(path):
-            written.append(write_twin(path))
-    return written
-
-
 def twin_holds(path: str) -> bool:
     target = twin_path(path)
     if not os.path.exists(target):
@@ -177,19 +157,12 @@ def main(argv=None) -> int:
     twin = sub.add_parser("twin")
     twin.add_argument("--all", action="store_true", help="the arguments are bake folders: twin every TWINNED file in each")
     twin.add_argument("paths", nargs="+")
-    missing = sub.add_parser("missing", help="write the twins FOLDER lacks or holds older than their JSON")
-    missing.add_argument("folders", nargs="+")
     check = sub.add_parser("check")
     check.add_argument("paths", nargs="+")
     args = parser.parse_args(argv)
     if args.verb == "twin":
         for path in args.paths:
             for written in (twin_all(path) if args.all else [write_twin(path)]):
-                print(written)
-        return 0
-    if args.verb == "missing":
-        for folder in args.folders:
-            for written in write_missing(folder):
                 print(written)
         return 0
     bad = [path for path in args.paths if not twin_holds(path)]

@@ -16,6 +16,9 @@ signal answered(text: String, command: String)
 
 var caption := HudStyle.label("", HudStyle.SMALL_SIZE, &"text_dim")
 var field := LineEdit.new()
+var whom := LineEdit.new()
+var whom_pick := MenuButton.new()
+var whom_row := HBoxContainer.new()
 ## The Command run with the answer.
 var command: String = ""
 ## Takes the answer in place of `answered` where set (an action bar cell's input or one of its variables, FEAT.60):
@@ -37,6 +40,22 @@ func _init() -> void:
 	row.add_theme_constant_override("separation", 6)
 	add_child(row)
 	row.add_child(caption)
+	whom_row.add_theme_constant_override("separation", 2)
+	whom_row.visible = false
+	whom.name = "Whom"
+	whom.placeholder_text = "name"
+	whom.custom_minimum_size.x = 110.0
+	whom.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	whom.keep_editing_on_text_submit = false
+	whom.text_submitted.connect(func(_t: String) -> void: field.grab_focus(); field.edit())
+	whom_row.add_child(whom)
+	whom_pick.name = "WhomPick"
+	whom_pick.text = "▾"
+	whom_pick.tooltip_text = "Who told you something, newest first"
+	whom_pick.focus_mode = Control.FOCUS_NONE
+	whom_pick.get_popup().id_pressed.connect(func(id: int) -> void: pick_whom(whom_pick.get_popup().get_item_text(id)))
+	whom_row.add_child(whom_pick)
+	row.add_child(whom_row)
 	field.custom_minimum_size.x = 260.0
 	field.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	field.keep_editing_on_text_submit = false
@@ -83,11 +102,31 @@ func ask_search() -> void:
 ## `taker`, where given, takes the answer (handler) instead of `run_command`.
 func ask(label: String, run_command: String, initial: String = "", taker: Callable = Callable()) -> void:
 	leave_search()
+	whom_row.visible = false
 	caption.text = label if label.ends_with(":") else label + ":"
 	command = run_command
 	handler = taker
 	field.text = initial
 	come_forward()
+	if is_inside_tree():
+		field.grab_focus()
+		field.edit()
+
+func ask_whom(label: String, run_command: String, named: String, recent: PackedStringArray) -> void:
+	ask(label, run_command)
+	whom_row.visible = true
+	whom.text = named
+	var popup: PopupMenu = whom_pick.get_popup()
+	popup.clear()
+	for person: String in recent:
+		popup.add_item(person)
+	whom_pick.disabled = recent.is_empty()
+	if is_inside_tree() and named.is_empty():
+		whom.grab_focus()
+		whom.edit()
+
+func pick_whom(person: String) -> void:
+	whom.text = person
 	if is_inside_tree():
 		field.grab_focus()
 		field.edit()
@@ -102,6 +141,13 @@ func come_forward() -> void:
 func submit(text: String) -> void:
 	if not visible:
 		return
+	if whom_row.visible:
+		if whom.text.strip_edges().is_empty():
+			if is_inside_tree():
+				whom.grab_focus()
+				whom.edit()
+			return
+		text = whom.text.strip_edges() + " " + text
 	visible = false
 	field.release_focus()
 	if handler.is_valid():
@@ -116,6 +162,7 @@ func cancel() -> void:
 	handler = Callable()
 	field.text = ""
 	field.release_focus()
+	whom.release_focus()
 	leave_search()
 
 ## Back from search mode to the binding's line; the search keeps what it found.

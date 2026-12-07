@@ -24,6 +24,9 @@ extends RefCounted
 # driver's --no-profile too (FEAT.237; decided by Fable, 2026-11-12, user asleep). The void (`game` "void", FEAT.195) is
 # in the game: the world stays drawn.
 
+const PROXY_MENU: String = "Proxy"
+const PROXY_WORDS: Dictionary[String, String] = {"websocket": "MMapper", "embedded": "Integrated MMapper core"}
+
 ## The explorer's ports (Contexts, ARCH.17): the HUD, the link and its life, the body's view, the profiles.
 var ports: Contexts
 ## The peers it calls, set by the explorer as it makes them (ExplorerRoot.wire_controllers()).
@@ -31,6 +34,7 @@ var session_controller: SessionController
 var profiles_controller: ProfilesController
 var editor: OverlayEditor
 var loading_panel: LoadingPanel
+var guide: Guide
 
 var screen: StartScreen
 ## Play offline: the stored profiles, listed as the account's characters are (step 4).
@@ -63,11 +67,12 @@ func setup() -> void:
 	_wired = true
 	ports.ui.hud.gate.attach(ports.ui.hud)
 	screen = StartScreen.new()
-	ports.ui.hud.add_popup(screen, true)
+	ports.ui.hud.add_popup(screen)
 	screen.log_in_pressed.connect(log_in)
 	screen.offline_pressed.connect(play_offline)
 	screen.try_again_pressed.connect(look_for_mmapper)
 	screen.cancel_pressed.connect(cancel)
+	screen.exit_pressed.connect(func() -> void: ports.ui.hud.menu.registry.run(&"game.quit"))
 	screen.link_chosen.connect(choose_link)
 	# The login window and the character select wait behind it while the choices stand.
 	screen.visibility_changed.connect(session_controller.update_account_hold)
@@ -75,7 +80,7 @@ func setup() -> void:
 	screen.visibility_changed.connect(hide_link_line)
 	# Play offline's list of the stored profiles (step 4).
 	offline_screen = OfflineScreen.new()
-	ports.ui.hud.add_popup(offline_screen, true)
+	ports.ui.hud.add_popup(offline_screen)
 	WindowPlace.lift(offline_screen, MapGate.CHARACTER_LIFT)
 	offline_screen.play_profile.connect(play_profile_offline)
 	offline_screen.new_profile_pressed.connect(new_profile_offline)
@@ -91,20 +96,39 @@ func setup() -> void:
 	ports.session.lifecycle.on_session_state(SessionLifecycle.Stage.WATCHERS, on_session_state)
 	log_off = LogOffController.new(ports)
 	log_off.setup()
+	register_proxy(ports.ui.hud.menu.registry)
+
+
+func register_proxy(registry: MenuRegistry) -> void:
+	registry.add_submenu("Game", PROXY_MENU, 25)
+	var order: int = 0
+	for kind: String in StartScreen.LINK_KINDS:
+		var chosen: String = kind
+		registry.add_radio(StringName("game.proxy." + chosen), "Game/" + PROXY_MENU, PROXY_WORDS[chosen],
+			func() -> void: choose_link(chosen),
+			func() -> bool: return LinkChoice.kind_of(ports.session.link_now().current_transport()) == chosen, order) \
+			.when(func() -> bool: return proxy_open(chosen), "Only before playing online, and where the built-in core is there.")
+		order += 1
+
+func proxy_open(kind: String) -> bool:
+	if phase != "choose" or ports.session.link.state != "disconnected" or ports.session.link is OfflineLink:
+		return false
+	if kind == "embedded":
+		if _core_missing == null:
+			_core_missing = LinkChoice.core_unavailable()
+		return str(_core_missing).is_empty()
+	return true
 
 func hide_link_line() -> void:
 	ports.ui.hud.link.visible = not blocking()
 
-## Whether the start window stands over the game, taking the keys the world would.
 func blocking() -> bool:
-	return (screen != null and screen.visible) or (offline_screen != null and offline_screen.visible)
+	return (screen != null and screen.visible) or (offline_screen != null and offline_screen.visible) \
+		or (guide != null and guide.walking())
 
-## The start window with its two choices, `why` under the status where it came back for a reason. A link already
-## open (--mmapper=, or one left from before) goes straight on to the connecting phase.
 func open_start(why: String = "") -> void:
 	setup()
 	set_in_game(false)
-	# Choosing needs the pointer, which looking out of the character's eyes has taken; the overlay editor's keys go too.
 	if ports.body.look.looking:
 		ports.body.look.set_looking(false)
 	if editor.enabled:
@@ -121,6 +145,18 @@ func open_start(why: String = "") -> void:
 	phase = "choose"
 	sync_map()
 	show_link()
+	if guide != null:
+		guide.beside = screen
+		guide.at_start(ports.ui.hud.gate.veil)
+	if guide != null and guide.walking():
+		look_for_mmapper()
+		hide_link_line()
+		guide.walk_ended.connect(func() -> void:
+			hide_link_line()
+			if phase == "choose" and not screen.visible:
+				screen.open(why)
+				look_for_mmapper(), CONNECT_ONE_SHOT)
+		return
 	screen.open(why)
 	look_for_mmapper()
 
@@ -258,8 +294,16 @@ func back_from_offline() -> void:
 
 ## The one state behind the map's drawing (MapGate.set_in_game()). Online and not yet in, the transcript may stand (MapGate.LOGIN_TRANSCRIPT).
 func set_in_game(on: bool) -> void:
+	var entering: bool = on and not in_game
 	in_game = on
 	sync_map()
+	if entering and session_controller != null and session_controller.console != null:
+		session_controller.console.write_notice(BUG_KEY_LINE)
+		if phase == "offline":
+			session_controller.console.write_notice(ONLINE_LINE)
+
+const BUG_KEY_LINE: String = "F11 reports a bug: say what went wrong and press Enter; it goes to the Indemma project with this room."
+const ONLINE_LINE: String = "You are offline. Game › Play online, or a click on the link mark at the top, connects to MUME through MMapper."
 
 ## Tells the HUD the state: online and not yet in (connecting, or logged in at MUME's login or account menu), the transcript stands.
 func sync_map() -> void:
@@ -281,7 +325,7 @@ func connecting_words() -> String:
 
 ## The link's state. While connecting, a link that failed brings the choices back with the reason. After logging in
 ## (phase "in"), the link closing -- MMapper gone, or the player dropping it -- brings the start window back (the
-## user's decision 4). A link opened by hand (Game > MMapper link) after Play offline counts as logged in.
+## user's decision 4). A link opened by hand (Game > Play online) after Play offline counts as logged in.
 func on_link_state(state: String) -> void:
 	if state == "connecting" and phase == "offline":
 		phase = "in"

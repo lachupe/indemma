@@ -3,6 +3,7 @@ space's seed over the installed pieces of its look), sizes it by the model's own
 
     python3 -m unittest tests/test_entrance_fronts.py
 """
+# reads: world
 import gzip
 import json
 import os

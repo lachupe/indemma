@@ -1,5 +1,5 @@
 # 0213 — One line engine: every MUME line is recognised, ruled and routed once, in indemma-libs
-Status: accepted (the user, 2026-12-02: "Otherwise - agree", with the answers below)
+Status: accepted (the user, 2026-12-02: "Otherwise - agree", with the answers below); the order of its steps amended by ADR 0277
 Date: 2026-12-02   Decided by: the user (the home, 2026-12-02); the rest proposed by the Release build session, for the user to accept
 Tags: log, ui, input, architecture, audio   Tickets: FEAT.456, PERF.49
 

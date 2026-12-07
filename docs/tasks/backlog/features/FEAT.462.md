@@ -88,3 +88,8 @@ Blockers / unverified: none
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): No pictures: a UI feature with no room; nothing shows the top-bar collector pill states or the Game menu with the mode choice and per-kind switches.
 Missing view: no room: live UI capture of the top bar pill in Developer, Careful, Shunned (minutes left) and Disabled, plus the Game menu open showing the mode choice and the switches exits, doors, mobs, items and objects
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture at all: the top-bar pill states and the menu's mode choice and per-kind switches are not shown
+Missing view: not a room picture: live UI capture of the top-bar pill in Developer, Careful, Shunned (minutes left) and Disabled, a click on it switching to Disabled and back, and the Game menu open with the mode choice and the switches exits, doors, mobs, items and objects

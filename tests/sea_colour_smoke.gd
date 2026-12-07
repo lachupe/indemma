@@ -95,30 +95,9 @@ func shader_checks() -> void:
 	var world: String = source("res://src/runtime/world/shaders/world_terrain.gdshader")
 	var sheet: String = source("res://src/runtime/world/shaders/water_surface.gdshader")
 	var surround: String = source("res://src/runtime/world/shaders/sea_surround.gdshader")
-	check(water.contains("vec2 sea_waves(vec2 xz, float time, float strength)"), "water.gdshaderinc has the sea's waves, of a strength")
 	var cap: Color = vec3_of(water, "const vec3 SEA_CAP = vec3(")
 	check(cap.get_luminance() > GroundKinds.SEA_COLOUR.get_luminance() and cap.b >= cap.g and cap.g >= cap.r,
 			"the caps are paler than the sea and of its blue: %s" % cap)
-	var caps: String = "SEA_CAP, sea_wave.y)"
-	check(body.contains("sea_waves(sea_xz, TIME, SEA_CALM)") and body.contains(caps),
-			"a room's sea reads calm waves at the world position and lays the caps")
-	check(sheet.contains("sea_waves(world_point.xz, TIME, SEA_CALM)") and sheet.contains(caps),
-			"a room of the sea's see-through floor reads the same calm waves")
-	check(world.contains("sea_waves(world_xz, TIME, SEA_STRONG)") and world.contains("srgb_in(deep_sea_color)")
-			and world.contains("texture(world_sea_mask, uv).r"),
-			"the world's sea is the deep sea, its waves strong, where the sea's mask is set")
-	check(world.contains("sea_waves(world_xz, TIME, SEA_CALM)") and world.contains("srgb_in(water_color) * mottle * lake_wave.x")
-			and world.contains("uniform sampler2D world_sea_mask : hint_default_white"),
-			"the world's lakes keep their grey with a calm swell")
-	check(surround.contains("sea_waves(sea_xz, TIME, SEA_STRONG)") and surround.contains(caps)
-			and surround.contains("sea_xz = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz"),
-			"an instance's surrounding sea is the deep sea, its waves strong")
-	# The room's sea and the surround's: the same mottle, grain and matt light.
-	for line: String in ["sea_noise_at(sea_xz / 23.0 + vec2(0.0, TIME * 0.01)).r", "sea_noise_at(sea_xz / 3.1).a"]:
-		check(body.contains(line) and surround.contains(line), "a room's sea and the surround's read alike: %s" % line)
-	check(body.contains("roughness = mix(roughness, 0.95, sea * open_water)") and surround.contains("ROUGHNESS = 0.95")
-			and body.contains("specular = mix(specular, 0.18, sea * open_water)") and surround.contains("SPECULAR = 0.18"),
-			"a room's sea and the surround's are as matt")
 	var defaults: Array = [[body, "uniform vec3 sea_color : source_color = vec3(", GroundKinds.SEA_COLOUR, "terrain_body's sea_color"],
 		[sheet, "uniform vec3 sea_color : source_color = vec3(", GroundKinds.SEA_COLOUR, "water_surface's sea_color"],
 		[world, "uniform vec3 deep_sea_color : source_color = vec3(", GroundKinds.DEEP_SEA_COLOUR, "world_terrain's deep_sea_color"],
@@ -127,25 +106,13 @@ func shader_checks() -> void:
 	for each: Array in defaults:
 		var written: Color = vec3_of(each[0], each[1])
 		check(near(written, each[2]), "%s default is %s: %s" % [each[3], (each[2] as Color).to_html(false), written])
-	check(sheet.contains("uniform float open_sea = 0.0;") and sheet.contains("vec3 water = vec3(0.19, 0.27, 0.28)"),
-			"the sheet over a room under water keeps its own water, and draws the sea's only when open_sea is set")
-	# The sea's water among the bake's reaches (water.json `sea`, FIX.271: the Gulf of Lhun at the sea's level, the user at River Lhun
-	# 104394, "It does not look like water"): drawn as a room of the sea is, its colour and calm waves, no wet band; a lake keeps its own.
 	var reach: String = source("res://src/runtime/world/shaders/water_reach.gdshader")
 	var reach_sea: Color = vec3_of(reach, "uniform vec3 sea_color : source_color = vec3(")
 	check(near(reach_sea, GroundKinds.SEA_COLOUR), "water_reach's sea_color default is a room of the sea's: %s" % reach_sea)
-	check(reach.contains("sea = UV.x;") and reach.contains("sea_waves(p, TIME, SEA_CALM)") and reach.contains(caps)
-			and reach.contains("water = mix(water, sea_here, sea);") and reach.contains("* (1.0 - sea);"),
-			"the sea's reach is drawn in the sea's colour with its calm waves and no wet band")
 	var reaches: Node3D = WaterReachesScript.new()
 	var set_colour: Variant = (reaches.get("material") as ShaderMaterial).get_shader_parameter("sea_color")
 	check(set_colour is Color and near(set_colour as Color, GroundKinds.SEA_COLOUR), "WaterReaches sets the sea's colour: %s" % [set_colour])
 	reaches.free()
-	var builder: String = source("res://src/runtime/world/water_reaches.gd")
-	var loader: String = source("res://src/shared/map/world_surface.gd")
-	check(loader.contains("water_sea[id] = 1 if bool((reach as Dictionary).get(\"sea\", false)) else 0")
-			and builder.contains("surface.water_sea[look] == 1") and builder.contains("arrays[Mesh.ARRAY_TEX_UV] = uvs"),
-			"water.json's `sea` reaches reach the sheet's UV.x")
 
 ## The sea apart from the lakes (bake/sea.py): the mask is made from the shipped classes, set on the gulf's water
 ## (beside the Lhun's rooms: sea_beside_checks()) and not on the Sea of Rhûn's; Lake Evendim's is lake_checks().

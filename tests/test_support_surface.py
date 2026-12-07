@@ -1,6 +1,6 @@
-# guards: bake/support.py, bake/side_stand.py, bake/side_checks.py, bake/side_pieces.py, tools/world_bake.py
+# guards: bake/support.py, bake/side_stand.py, bake/side_checks.py, bake/side_pieces.py, bake/tools/verify.py
 """One support surface (FIX.792, contract test 3 and step 5): nothing in bake/ stands a piece on a level as a free number, and the release verify
-(tools/world_bake.py --verify) holds every bake folder to "nothing hangs". A check that FORBIDS the old way across the tree (AGENTS.md principle 2),
+(bake/tools/verify.py) holds every bake folder to "nothing hangs". A check that FORBIDS the old way across the tree (AGENTS.md principle 2),
 ratchet at 0: Stood, stand(), lifted() and high_over() laid a course at the higher room's floor NUMBER and T1 checked it against that same
 number (45,000 side pieces hung in the shipped world while every land.log said "T1 failures: 0")."""
 import ast
@@ -14,11 +14,9 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-sys.path.insert(0, os.path.join(ROOT, "tools"))
-sys.path.insert(0, os.path.join(ROOT, "bake"))
 
 from bake import side_checks, side_pieces, side_stand  # noqa: E402
-import world_bake  # noqa: E402
+from bake.tools import verify  # noqa: E402
 
 BAKE = os.path.join(ROOT, "bake")
 LEVEL_NAMES = {"FLOOR", "floor", "floors", "level", "LEVEL"}
@@ -73,7 +71,7 @@ class NoLevelIsAGround(unittest.TestCase):
 
 
 class PackCheck(unittest.TestCase):
-    """world_bake.pieces_on_support(): the release verify's rule over side_pieces.bin (tools/pieces_hang.py), on made-up answers."""
+    """verify.pieces_on_support(): the release verify's rule over side_pieces.bin (tools/pieces_hang.py), on made-up answers."""
 
     def answer(self, air):
         air = np.asarray(air, float)
@@ -82,9 +80,9 @@ class PackCheck(unittest.TestCase):
 
     def check(self, air):
         from tools import pieces_hang
-        with mock.patch.object(world_bake.os.path, "exists", return_value=True), \
+        with mock.patch.object(verify.os.path, "exists", return_value=True), \
                 mock.patch.object(pieces_hang, "hanging", return_value=self.answer(air)), mock.patch("builtins.print"):
-            return world_bake.pieces_on_support("folder")
+            return verify.pieces_on_support("folder")
 
     def test_a_hanging_piece_fails_the_verify(self):
         row = self.check([0.0, 0.02, 3.5])
@@ -98,7 +96,7 @@ class PackCheck(unittest.TestCase):
 
     def test_a_folder_without_side_pieces_is_noted_not_failed(self):
         with mock.patch("builtins.print"):
-            row = world_bake.pieces_on_support(os.path.join(ROOT, "no-such-folder"))
+            row = verify.pieces_on_support(os.path.join(ROOT, "no-such-folder"))
         self.assertTrue(row["ok"])
         self.assertIsNone(row["count"])
 

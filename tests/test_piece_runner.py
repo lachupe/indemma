@@ -14,6 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake import piece_runner, store as store_mod  # noqa: E402
 from bake.dirty import Dirty  # noqa: E402
+from tests.step_codes import codes  # noqa: E402
 
 
 class _Unpicklable:
@@ -31,7 +32,8 @@ def _journal(path, workers):
     state = _Unpicklable(64)
     store = store_mod.Store(path)
     try:
-        d = Dirty("step", [], store=store, code="c")
+        with codes({"step": "c"}):
+            d = Dirty("step", [], store=store)
         fresh = piece_runner.compute("step", ["%02d" % i for i in range(64)], lambda k: state.rows[int(k)] * 2, workers=workers)
         for k in sorted(fresh):
             d.put("step:out", k, fresh[k])
@@ -89,6 +91,19 @@ class Runner(unittest.TestCase):
         got = piece_runner.compute("t", [1, 2, 3], fn, workers=2, isolate=True)
         self.assertEqual(touched, [])
         self.assertTrue(all(p != pid for p in got.values()))
+
+    def test_a_killed_worker_fails_the_run(self):
+        import signal
+        from concurrent.futures.process import BrokenProcessPool
+
+        def fn(k):
+            if k == 3:
+                os.kill(os.getpid(), signal.SIGKILL)
+            return k
+        with self.assertRaises(BrokenProcessPool):
+            piece_runner.compute("t", range(16), fn, workers=4)
+        with self.assertRaises(BrokenProcessPool):
+            list(piece_runner.imap(fn, range(16), 4))
 
     def test_workers_for_budget(self):
         with mock.patch.dict(os.environ, {piece_runner.ENV: ""}), mock.patch.object(piece_runner, "jobs", return_value=12), \

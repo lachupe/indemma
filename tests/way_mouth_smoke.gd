@@ -138,18 +138,20 @@ func up_checks(kind: String) -> void:
 	check(minf(piece.size.x, piece.size.z) < 0.7, "%s: the piece is a rope or a ladder, not a block: %s" % [said, piece])
 	arrow_checks(m, anchor, said, WayMouth.arrow_target(anchor, "up"))
 
-## The cave shell cut and lined the opening (the record's shell_cut): the game draws no second well, the stones still lie on the rim.
+## The cave shell cut the opening (the record's shell_cut): the shell is its one drawer, so the game lays no well, kerb or stone there, and a
+## natural slope no ramp; only what one goes down by.
 func shell_checks() -> void:
-	for kind: String in ["ladder", "hole", "stairs"]:
-		var anchor: Dictionary = anchor_of(kind, 3)
-		anchor["shell_cut"] = true
-		var m: RoomWaysBuilder.Mesher = built(kind, "down", anchor)
-		check(m.shaft_mesh() == null and m.dark_mesh() == null, "%s down in a shell: no second well" % kind)
-		check(m.edges > 0, "%s down in a shell: the stones on its rim" % kind)
-		# And in a finished room (rough or built) the shell's ring is the well too, never a square inside it.
-		var finished: Dictionary = anchor_of(kind, 3, WayMouth.FINISHED)
-		finished["shell_cut"] = true
-		check(built(kind, "down", finished).shaft_mesh() == null, "%s down in a finished shell room: no square well" % kind)
+	for kind: String in ["ladder", "hole", "stairs", "slope"]:
+		for finish: String in [WayMouth.NATURAL, WayMouth.FINISHED]:
+			var anchor: Dictionary = anchor_of(kind, 3, finish)
+			anchor["shell_cut"] = true
+			var m: RoomWaysBuilder.Mesher = built(kind, "down", anchor)
+			check(m.shaft_mesh() == null and m.dark_mesh() == null and m.edges == 0, "%s down in a %s shell room: no well, kerb or stones" % [kind, finish])
+		var natural: Dictionary = anchor_of(kind, 3)
+		natural["shell_cut"] = true
+		var piece: RoomWaysBuilder.Mesher = built(kind, "down", natural)
+		if kind == "slope":
+			check(piece.ramps == 0 and piece.bare == 0 and piece.steps == 0, "a natural slope down in a shell: no ramp, no wedge")
 	# A finished room keeps its straight well and kerb.
 	var built_stairs: RoomWaysBuilder.Mesher = built("stairs", "down", anchor_of("stairs", 0, WayMouth.FINISHED))
 	check(built_stairs.shaft_mesh() != null and built_stairs.edges > 0, "stairs down in a built room: its straight well and kerb")

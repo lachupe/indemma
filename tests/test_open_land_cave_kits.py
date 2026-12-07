@@ -4,6 +4,7 @@ by the Redhorn: "walls of kit all twisted on the western side"). No face of a ro
 
     python3 -m unittest tests.test_open_land_cave_kits
 """
+# reads: world
 import gzip
 import json
 import os

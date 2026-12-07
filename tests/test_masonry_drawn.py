@@ -4,6 +4,7 @@ drawn in the form the owner recorded for it (found.json `facts.masonry`, Masonry
 
     python3 -m unittest tests.test_masonry_drawn
 """
+# reads: world
 import json
 import os
 import sys

@@ -1,4 +1,4 @@
-"""bake/influence.py on fixture arrays: the rings, the reach at a tolerance, wet/dry points (FEAT.163 step 3).
+"""bake/tools/influence.py on fixture arrays: the rings, the reach at a tolerance, wet/dry points (FEAT.163 step 3).
 
     python3 -m unittest tests.test_bake_influence        (or tests/run_all.sh python_unittests)
 """
@@ -8,8 +8,8 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "bake"))
-import influence  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from bake.tools import influence  # noqa: E402
 
 
 class RingTable(unittest.TestCase):

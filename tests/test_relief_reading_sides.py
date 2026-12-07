@@ -11,6 +11,7 @@ past it) where the hand's is a measure, and two water rooms are left to the chan
 
     python3 -m unittest tests.test_relief_reading_sides
 """
+# reads: world
 import json
 import os
 import sys

@@ -74,6 +74,11 @@ func _ready() -> void:
 	_layout()
 
 
+func show_name(on: bool) -> void:
+	for part: Control in [title, tengwar, meaning]:
+		part.visible = on
+
+
 func set_progress(fraction: float) -> void:
 	bar.value = clampf(fraction, 0.0, 1.0)
 

@@ -42,8 +42,18 @@ func _ready() -> void:
 		window.size = WINDOW_SIZE
 	show_step()
 	if auto_start:
+		if run.start_from_app(handed_over(command_line())):
+			return
 		wipe_from_command_line(command_line())
 		run.check()
+
+
+static func handed_over(args: PackedStringArray) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for flag: String in [WIPE_FLAG, WIPE_GAME_FLAG]:
+		if flag in args:
+			out.append(flag)
+	return out
 
 
 static func command_line() -> PackedStringArray:

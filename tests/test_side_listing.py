@@ -4,6 +4,7 @@ against tests/open_sides_ratchet.json.
 
     python3 -m unittest tests.test_side_listing
 """
+# reads: world
 import sys
 import json
 import os

@@ -3,6 +3,7 @@ left in the sources. tests/vocab_parity_smoke.gd is the GDScript twin (MapElevat
 
     python3 -m unittest tests.test_vocab_parity
 """
+# reads: world
 import json
 import os
 import re

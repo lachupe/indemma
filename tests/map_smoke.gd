@@ -4,6 +4,7 @@ extends "res://tests/test_support.gd"
 const CaptureDir = preload("res://tests/capture_dir.gd")
 const MapSource = preload("res://tests/map_source.gd")
 const SeedMaps = preload("res://tests/seed_maps.gd")
+const LayoutRules = preload("res://tests/layout_rules.gd")
 var failed: bool = false
 var app: Node3D
 
@@ -116,10 +117,14 @@ func run() -> void:
 	while app.loading and Time.get_ticks_msec() < deadline:
 		await process_frame
 	check(not app.loading and app.catalogue != null, "Full map loaded asynchronously: " + app.contexts.ui.notice())
+	mem("world loaded")
 	if app.catalogue == null: end_test(1); return
 	check(not app.catalogue.rooms.is_empty() and not app.catalogue.server_ids.is_empty(), "Full catalogue indexed")
 	if app.catalogue.server_ids.is_empty(): end_test(1); return
 	check(app.catalogue.server_ids.size() <= app.catalogue.rooms.size(), "Remote IDs index a subset of rooms")
+	for failure: String in LayoutRules.failures(app.layout, app.catalogue, app.overlay):
+		check(false, failure)
+	mem("layout rules")
 	check(app.objects_view.pile in app.window.extra_tooltip_targets, "The pile on the floor keeps its tooltip in the window a load builds")
 	var loaded_rooms: int = app.catalogue.rooms.size()
 	var remote_id: String = app.catalogue.server_ids.keys()[0]

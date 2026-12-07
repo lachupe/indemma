@@ -8,16 +8,17 @@ show what changes." / "we expect the blast radius of changes to be rational and 
 
 One run (bake/dirty.py, worker D's contract): the inputs (room, exit, cell, entry, people pieces) changed since the step's cursor wake
 rooms (woken()): each changed room, the rooms on the cells around it (x, y, z +-1) and around every changed cell, its exits' targets and
-sources, and the rooms that share a record with it. The producer (bake/steps/bake_edges.gd, Godot, outside the store's lock) is run with
+sources, and the rooms that share a record with it; a changed entry, the rooms it named at the step's last run (a piece each, NAMED: the
+store keeps no earlier value of a piece) and the rooms it names now. The producer (bake/steps/bake_edges.gd, Godot, outside the store's lock) is run with
 `--only` those rooms: their records and doors exactly as the whole map decides them (EdgeWays.sides_of()), grown to the rooms whose closed
 pairing reaches them (the view file's `done`), with no land (no_land()); the whole-map sections (frames, world, models, kit_table, unplaced) every run, put per
-piece. A new store or a changed code key (code(): this module's Python, the producer's Godot reach, the data files it reads that no piece
+piece. A new store or a changed code key (manifest.step_code(): this module's Python, the producer's Godot reach, the data files it reads that no piece
 holds) runs the whole map. The producer's view of every room (the layout its records read: rectangle, storey, frame, rooms beside) is
 a piece too: a room whose view moved and that the run did not decide wakes a
 second run with it (at most TRIES, then the whole map). The table's order is the records' ranks (EdgeWays.rank_of(), a piece each).
 Checks every run, the step stops on any: the whole emit split and joined gives back its own bytes (NotTheEmit) and its ranks its order;
 no face in two records, every side of every decided room in one (FaceHole). Nothing is put before every check passed; the export is
-the pieces joined, byte-equal to the producer's own encoding of the whole map (tools/edges_proof.py proves it).
+the pieces joined, byte-equal to the producer's own encoding of the whole map (bake/tools/edges_proof.py proves it).
 """
 from __future__ import annotations
 
@@ -34,8 +35,8 @@ from bake.common import PROJECT
 
 NAME = "edges"
 INPUTS = ("room", "exit", "cell", "entry", "people")
-RANK, VIEW, STAIR = "edge_rank", "edge_view", "front_stair"
-KINDS = edge_pieces.KINDS + (RANK, VIEW, STAIR)
+RANK, VIEW, STAIR, NAMED = "edge_rank", "edge_view", "front_stair", "edge_named"
+KINDS = edge_pieces.KINDS + (RANK, VIEW, STAIR, NAMED)
 BY_ROOM = ("edge", "door", "exit_door", "side_row", edge_pieces.LAND, RANK)
 WHOLE = ("frame", "world_moved", "model", STAIR)
 TABLE_PARTS = ("kit_table", "models_inside", "houses", "unplaced", "meta")
@@ -62,21 +63,6 @@ class NotTheEmit(ValueError):
 
 class FaceHole(ValueError):
     """The joined records hold a face twice, or leave a side of a decided room in none: the woken rooms did not reach (the step stops)."""
-
-
-def ingested_files():
-    """The files the ingest holds entry by entry (bake/ingest.py LAYERS, every section): a change in one wakes rooms, not the code key."""
-    from bake import ingest
-    return {rel for rel, sections in ingest.LAYERS.items() if sections is None}
-
-
-def code(project=PROJECT):
-    """The step's code key: this module's Python (import graph) and the producer's Godot step (manifest.godot_sums()), less the files
-    the ingest puts as pieces (ingested_files())."""
-    from bake import manifest
-    parts = manifest.godot_sums(manifest.GODOT_CODE["edges"], skip=ingested_files(), project=project)
-    parts["python"] = manifest.code_key("bake.transform_edges", stop=manifest.CODE_STOP["edges"])
-    return manifest.key(parts)
 
 
 def scratch(name):
@@ -155,20 +141,42 @@ def _load(data):
     return None if data is None else load(data)
 
 
+def named(key, value, ids):
+    """The rooms of `ids` an entry names: in its key (the part after the layer and the section) or anywhere in its value (bake/named.py);
+    a removed entry (`value` None), in its key alone."""
+    from bake.named import rooms_named
+    return rooms_named([key.split("#", 2)[-1], value], ids)
+
+
+def names(d):
+    """The NAMED pieces of the entries held now {entry key: [room key]}: every entry that names a room (named()), by the rooms held now."""
+    ids = set(d.held("room"))
+    out = {}
+    for key, data in d.all_bytes("entry").items():
+        rooms = named(key, _load(data), ids)
+        if rooms:
+            out[key] = sorted(rooms)
+    return out
+
+
 def woken(d, edges):
     """The rooms the inputs changed since the cursor wake ({room key}), or None for the whole map (a new store, a changed code key, an
-    entry no room owns). `edges`: the edge piece keys held."""
+    entry that names no room now and named none before). A changed entry wakes the rooms it named when the step last ran (its NAMED
+    piece) and the rooms it names now (named()): a room it stopped naming is woken too. `edges`: the edge piece keys held."""
     from bake.dirty import ALL
     if d.all or any(d.keys(kind) is ALL for kind in INPUTS):
         return None
     rooms, cells = set(d.keys("room")) | set(d.keys("people")), set(d.keys("cell"))
     for key in d.keys("exit"):
         rooms.add(key.rsplit(":", 2)[0])
-    for key in d.keys("entry"):
-        parts = key.split("#")
-        if len(parts) != 3 or parts[1] != "rooms":
-            return None
-        rooms.add(parts[2])
+    entries = d.keys("entry")
+    if entries:
+        ids = set(d.held("room"))
+        for key in entries:
+            its = named(key, _load(d.get_bytes("entry", key)), ids) | set(_load(d.get_bytes(NAMED, key)) or ())
+            if not its:
+                return None
+            rooms |= its
     return around(d, rooms, cells, edges)
 
 
@@ -247,9 +255,10 @@ def run_step(store, map_path, out, options=None, readings=None, ingest=True, pro
     keys = {str(i): k for i, k in keys_mod.overlay_keys(room_reading.load(map_path)).items()}
     edge_pieces.one_room_a_key(keys)
     by_key = {k: i for i, k in keys.items()}
-    d = Dirty(NAME, INPUTS, store=store, code=code())
+    d = Dirty(NAME, INPUTS, store=store)
     raw = {kind: d.all_bytes(kind) for kind in KINDS}
-    held = {kind: {k: _load(v) for k, v in raw[kind].items()} for kind in KINDS if kind != VIEW}
+    held = {kind: {k: _load(v) for k, v in raw[kind].items()} for kind in KINDS if kind not in (VIEW, NAMED)}
+    entry_rooms = names(d)
     stairs = options.get("front_stairs") or os.path.join(os.path.dirname(os.path.abspath(out)), STAIRS)
     if d.skip and raw["edge"] and raw[RANK]:
         export(held, keys, out, stairs)
@@ -305,6 +314,7 @@ def run_step(store, map_path, out, options=None, readings=None, ingest=True, pro
     new[edge_pieces.TABLE] = dict({part: made[edge_pieces.TABLE][part] for part in TABLE_PARTS}, order=order)
     faces_checked(new["edge"], set(keys.values()) if done is None else done & set(keys.values()))
     new[VIEW] = views
+    new[NAMED] = entry_rooms
     changed = removed = 0
     for kind in KINDS:
         for key, value in new[kind].items():
