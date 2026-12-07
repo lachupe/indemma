@@ -9,7 +9,7 @@ owner: "unassigned"
 landed: "b14a664bf52d 2026-12-05"
 stage: "shots"
 branch: "perf/49-actions-once"
-stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "prove red on 2bf649aade only on the exit LEAK count when run alone (checks pass); waits for FIX.986 (the exit walk stops before the script keeper)"
 ---
 
 # PERF.49 — CommandEngine: gag_of() and hear() rebuild effective_actions() for every line

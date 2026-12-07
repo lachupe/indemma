@@ -9,7 +9,7 @@ owner: "unassigned"
 landed: "749bf731cf5f 2026-12-03"
 stage: "shots"
 branch: "feat/ux-a-foundations"
-stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "prove red on 2bf649aade only on the exit LEAK count when run alone (checks pass); waits for FIX.986 (the exit walk stops before the script keeper)"
 ---
 
 # FEAT.475 — UI foundations: UI scale, one highlight, tooltips that name, list rows, size classes (UX review slice A)

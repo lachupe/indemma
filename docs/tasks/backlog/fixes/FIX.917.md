@@ -1,14 +1,13 @@
 ---
 id: "FIX.917"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "52cf13dcab06 2026-12-06"
-stage: "shots"
-stage_note: "landed 2026-12-06; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "2bf649aadea6 2026-12-07 cast_stance_smoke,head_ties_smoke"
 ---
 
 # FIX.917 — Casting animation twists the dwarf body's lower face (jaw/beard)
@@ -32,6 +31,7 @@ Fact and owner: look up the animation retarget's fact in docs/contracts/facts.js
 
 ## Validation
 
+Proven by head_ties_smoke (52cf13dcab: every installed body the library animates, 305, through every cast clip of cast_stance_smoke; arch worker, 2026-12-07).
 quick_gate; one off-screen picture of a dwarf casting, before and after (a Light job, never during a package).
 
 ## Decisions and evidence
