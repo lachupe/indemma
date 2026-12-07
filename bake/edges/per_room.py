@@ -4,7 +4,7 @@ from bake import edge_pieces, edges
 from bake.edges import exits, frames, houses, records, way_sides
 from bake.room_facts import reads
 from bake.room_facts.catalogue import STREET
-from bake.room_facts.layout import SPACE
+from bake.room_facts.layout import SPACE, WORLD
 
 ROOM = "edge_room"
 READS = "edge_reads"
@@ -112,6 +112,7 @@ def frame_unit(step, frame):
 def kept_of(step, held, rid):
     c, layout = step.catalogue, step.layout
     return {"pairing": held.pairing_of(rid), "street": rid in c.streets(), "space": layout.space_of(rid), "frame": layout.frame_of(rid),
+            "family": str(layout.of(rid).get("family", "")),
             "ways": {direction: [list(entry.get("outgoing", ())), list(entry.get("flags", ())), list(entry.get("door_flags", ()))]
                      for direction, entry in c.exits_of(rid).items()}}
 
@@ -123,15 +124,15 @@ def led_to(fact):
 def moved_tokens(step, key, kept, fact):
     keys = step.catalogue.keys
     tokens = set()
-    none = {"pairing": None, "street": False, "space": None, "frame": None, "ways": {}}
+    none = {"pairing": None, "street": False, "space": None, "frame": None, "family": None, "ways": {}}
     kept, fact = kept or none, fact or none
     if kept["pairing"] != fact["pairing"]:
         tokens.add(reads.room_token(records.PAIRING, key))
     if kept["street"] != fact["street"]:
         tokens.add(reads.room_token(STREET, key))
     for part in ("space", "frame"):
-        if kept[part] != fact[part]:
-            tokens.update(reads.room_token(SPACE, space) for space in (kept[part], fact[part]) if space is not None)
+        if kept[part] != fact[part] or kept["family"] != fact["family"]:
+            tokens.update(reads.room_token(SPACE, space) for space in (kept[part], fact[part]) if space not in (None, WORLD))
     if kept["ways"] != fact["ways"]:
         tokens.update(keys[target] for target in led_to(kept) | led_to(fact) if target in keys)
     return tokens

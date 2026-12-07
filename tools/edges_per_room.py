@@ -105,8 +105,8 @@ def layer(inputs, rid, entry):
     return inputs.edited(overlay=dict(inputs.overlay, rooms=rooms))
 
 
-def only_and_whole(base, before, after):
-    only = per_room.run(step_of(after), base.pieces, changed(before, after))
+def only_and_whole(base, before, after, said=None):
+    only = per_room.run(step_of(after), base.pieces, changed(before, after) if said is None else said)
     step = step_of(after)
     whole = per_room.run(step)
     return only, whole, step

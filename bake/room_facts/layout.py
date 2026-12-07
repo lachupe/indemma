@@ -43,7 +43,7 @@ class Layout:
 
     def family_of(self, space):
         for rid in self.space_rooms(space):
-            return self.of(rid).get("family", "")
+            return dict.__getitem__(self.rooms, rid).get("family", "")
         return ""
 
     def space_walls(self, rid):
@@ -55,7 +55,8 @@ class Layout:
             self._spaces = {}
             for rid in sorted(self.rooms, key=int):
                 self._spaces.setdefault(dict.__getitem__(self.rooms, rid).get("space", WORLD), []).append(rid)
-        touch(room_token(SPACE, space))
+        if space != WORLD:
+            touch(room_token(SPACE, space))
         return self._spaces.get(space, [])
 
     def frame_rooms(self, frame):
@@ -64,7 +65,8 @@ class Layout:
             self._frames = {}
             for rid in sorted(self.rooms):
                 self._frames.setdefault(dict.__getitem__(self.rooms, rid).get("frame", WORLD), []).append(rid)
-        touch(room_token(SPACE, frame))
+        if frame != WORLD:
+            touch(room_token(SPACE, frame))
         return self._frames.get(frame, [])
 
     def frames(self):

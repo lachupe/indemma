@@ -1,0 +1,354 @@
+import copy
+import os
+import sys
+import unittest
+from unittest import mock
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
+import edges_per_room as tool  # noqa: E402
+from bake import edge_pieces, wall_kits  # noqa: E402
+from bake.edges import per_room, records  # noqa: E402
+from bake.room_facts import overlay as overlay_mod  # noqa: E402
+from bake.room_facts.catalogue import OFFSETS, OPPOSITE, SIDES  # noqa: E402
+from bake.room_facts.layout import WORLD  # noqa: E402
+
+CAVE = "cave"
+LONG = 30
+FAR = 6
+
+
+def street(length=LONG, wide=2):
+    spec = {}
+    for x in range(length):
+        for y in range(wide):
+            spec[str(1 + x * wide + y)] = {"cell": (x, y, 0), "terrain": "FIELD", "words": "", "name": "", "ways": {}, "doors": {}, "hand": {}, "people": ""}
+    linked(spec)
+    return spec
+
+
+def linked(spec, only=None):
+    at = {tuple(room["cell"]): rid for rid, room in spec.items()}
+    for rid, room in spec.items():
+        x, y, z = room["cell"]
+        for side, (dx, dy, _dz) in enumerate(OFFSETS):
+            other = at.get((x + dx, y + dy, z))
+            if other and only in (None, rid, other):
+                room["ways"][SIDES[side]] = other
+    return spec
+
+
+def town(length=LONG):
+    spec = street(length)
+    for rid, room in spec.items():
+        x, y, _z = room["cell"]
+        if y == 1 and x % 3 == 0:
+            room.update(terrain="INDOORS", name="A Stone Hall", words="The hall is built of dressed stone.", people="dwarven" if x % 6 == 0 else "mannish")
+            room["doors"]["south"] = "door"
+            for direction in ("west", "east"):
+                other = room["ways"].pop(direction, "")
+                if other:
+                    spec[other]["ways"].pop(OPPOSITE[direction], None)
+        if y == 0 and x % 5 == 2:
+            room.update(terrain="CITY", name="A Paved Lane")
+        if y == 1 and x % 7 == 5:
+            room.update(terrain="WATER", name="A Pond", words="A still pond lies here.")
+    return spec
+
+
+def inputs_of(spec, frames=None):
+    at = {tuple(room["cell"]): rid for rid, room in spec.items()}
+    rooms, pieces, people, hand = {}, {}, {}, {}
+    for rid, room in spec.items():
+        x, y, z = room["cell"]
+        exits = {}
+        for direction, to in room["ways"].items():
+            door = room["doors"].get(direction, "")
+            exits[direction] = {"outgoing": [to] if to else [], "flags": ["EXIT", "DOOR"] if door else ["EXIT"],
+                                "door_flags": list(room.get("door_flags", {}).get(direction, ())), "door_name": door}
+        rooms[rid] = {"room_id": rid, "server_id": "", "name": room["name"], "fields": {"terrain": [room["terrain"]], "description": [room["words"]]},
+                      "exits": exits, "coord": (x, y, z), "key": "mm:" + rid}
+        frame = (frames or {}).get(rid, WORLD)
+        beside = [[at[(x + dx, y + dy, z)]] if (x + dx, y + dy, z) in at else [] for dx, dy, _dz in OFFSETS]
+        pieces[rid] = {"frame": frame, "space": frame, "cell": [x, y, z], "centre": [x, y], "size": [1.0, 1.0], "beside": beside,
+                       "edge_rooms": [[list(rooms)] for rooms in beside]}
+        if room["people"]:
+            people[rid] = [room["people"], "room"]
+        if room["hand"]:
+            hand[rid] = room["hand"]
+    data = overlay_mod.empty()
+    data["rooms"] = hand
+    spaces = {frame: {"space": frame, "display": "instance", "has_display": True, "icon": "", "family": "enclosed",
+                      "members": sorted(rid for rid, held in (frames or {}).items() if held == frame), "front": "", "claimed": [], "has_claimed": False,
+                      "front_way": {"room": "", "to": "", "dir": ""}, "footprints": []} for frame in set((frames or {}).values())}
+    return tool.Inputs(rooms, data, {}, people, pieces, spaces)
+
+
+def room(cell, terrain="FIELD", **more):
+    return dict({"cell": cell, "terrain": terrain, "words": "", "name": "", "ways": {}, "doors": {}, "hand": {}, "people": ""}, **more)
+
+
+def edited(spec, change):
+    after = copy.deepcopy(spec)
+    change(after)
+    return after
+
+
+def steps_between(spec, one, other):
+    a, b = spec[one]["cell"], spec[other]["cell"]
+    return max(abs(a[0] - b[0]), abs(a[1] - b[1]))
+
+
+def readers(base, key):
+    return {reader[len("mm:"):] for (kind, reader), read in base.pieces.items()
+            if kind == per_room.READS and not reader.startswith(per_room.FRAME_READS) and key in read}
+
+
+class AnEdit(unittest.TestCase):
+    def runs(self, spec, change, frames=None, frames_after=None, shape=lambda inputs: inputs, said=None):
+        before = shape(inputs_of(spec, frames))
+        after_spec = edited(spec, change)
+        after = shape(inputs_of(after_spec, frames if frames_after is None else frames_after))
+        base = per_room.run(tool.step_of(before))
+        only, whole, step = tool.only_and_whole(base, before, after, said)
+        self.assertEqual(tool.differing(only, whole), [])
+        self.assertEqual(edge_pieces.text(per_room.table_of(step, only.pieces)), edge_pieces.text(per_room.table_of(step, whole.pieces)))
+        return base, only, whole, after_spec
+
+    def sleeps_far_from(self, spec, only, rooms):
+        for rid in spec:
+            if all(steps_between(spec, rid, near) > FAR for near in rooms if near in spec):
+                self.assertNotIn(rid, only.rooms, "room %s is %d steps or more from the edit and was decided" % (rid, FAR))
+        self.assertLess(len(only.rooms), len(spec))
+        self.assertLess(only.records, only.counts()["records_held"])
+
+    def woken_by_a_token(self, base, only, changed_rooms):
+        for rid in only.rooms:
+            read = base.pieces.get((per_room.READS, "mm:" + rid))
+            self.assertTrue(read is None or rid in changed_rooms or only.tokens.intersection(read), "room %s was decided and read no changed token" % rid)
+
+
+class OnlyIsWhole(AnEdit):
+    def test_a_rooms_words_changed_decides_the_rooms_that_read_it(self):
+        spec = town()
+        base, only, _whole, after = self.runs(spec, lambda s: s["31"].update(words="A broken archway opens to the north. Ruins lie all about."))
+        self.assertEqual(only.rooms, readers(base, "mm:31") | {"31"})
+        self.sleeps_far_from(after, only, ["31"])
+
+    def test_an_exit_removed_decides_its_two_rooms_and_the_rooms_that_read_them(self):
+        spec = town()
+        other = spec["29"]["ways"]["east"]
+        base, only, _whole, after = self.runs(spec, lambda s: s["29"]["ways"].pop("east"))
+        self.assertLessEqual({"29", other}, only.rooms)
+        self.woken_by_a_token(base, only, {"29"})
+        self.sleeps_far_from(after, only, ["29", other])
+
+    def test_an_exit_added_decides_its_two_rooms_and_the_rooms_that_read_them(self):
+        spec = town()
+        other = spec["29"]["ways"].pop("east")
+        spec[other]["ways"].pop("west")
+        base, only, _whole, after = self.runs(spec, lambda s: s["29"]["ways"].update(east=other))
+        self.assertLessEqual({"29", other}, only.rooms)
+        self.woken_by_a_token(base, only, {"29"})
+        self.sleeps_far_from(after, only, ["29", other])
+
+    def test_a_way_up_added_pairs_the_two_rooms(self):
+        spec = town()
+        spec["900"] = {"cell": (14, 0, 1), "terrain": "FIELD", "words": "", "name": "", "ways": {}, "doors": {}, "hand": {}, "people": ""}
+        below = next(rid for rid, room in spec.items() if room["cell"] == (14, 0, 0))
+        base, only, whole, after = self.runs(spec, lambda s: (s[below]["ways"].update(up="900"), s["900"]["ways"].update(down=below)))
+        self.assertIn(("edge", "mm:%s:up|mm:900:down" % below), whole.pieces)
+        self.assertLessEqual({below, "900"}, only.rooms)
+        self.sleeps_far_from(after, only, [below, "900"])
+
+    def test_a_door_flag_changed_decides_the_door_and_what_reads_it(self):
+        spec = town()
+        hall = next(rid for rid, room in sorted(spec.items(), key=lambda kv: int(kv[0])) if room["doors"] and room["cell"][0] > 10)
+        base, only, whole, after = self.runs(spec, lambda s: s[hall].update(door_flags={"south": ["HIDDEN"]}))
+        south = spec[hall]["ways"]["south"]
+        self.assertTrue(whole.pieces[("exit_door", "mm:%s:south" % hall)]["secret"])
+        self.assertLessEqual({hall, south}, only.rooms)
+        self.woken_by_a_token(base, only, {hall})
+        self.sleeps_far_from(after, only, [hall, south])
+
+    def test_a_hand_line_changed_decides_the_rooms_that_read_the_room(self):
+        spec = town()
+        base, only, _whole, after = self.runs(spec, lambda s: s["31"].update(hand={"boundaries": {"north": "stone"}, "masonry": "natural"}))
+        self.assertEqual(only.rooms, readers(base, "mm:31") | {"31"})
+        self.sleeps_far_from(after, only, ["31"])
+
+    def test_a_room_moved_decides_where_it_stood_and_where_it_stands(self):
+        spec = town()
+        last = str(LONG * 2)
+        beside = spec[last]["ways"]["west"]
+
+        def move(s):
+            for direction, other in list(s[last]["ways"].items()):
+                s[other]["ways"].pop(OPPOSITE[direction], None)
+            s[last]["ways"].clear()
+            s[last]["cell"] = (15, 2, 0)
+            linked(s, last)
+        base, only, whole, after = self.runs(spec, move)
+        under = next(rid for rid, room in after.items() if room["cell"] == (15, 1, 0))
+        self.assertLessEqual({last, beside, under}, only.rooms)
+        self.woken_by_a_token(base, only, set(tool.changed(inputs_of(spec), inputs_of(after))))
+        self.assertLess(len(only.rooms), len(spec))
+        for rid, room in after.items():
+            if room["cell"][0] < 15 - FAR:
+                self.assertNotIn(rid, only.rooms)
+
+    def test_a_room_added_and_a_room_removed(self):
+        spec = town()
+        gone = str(LONG * 2)
+
+        def change(s):
+            for direction, other in list(s[gone]["ways"].items()):
+                s[other]["ways"].pop(OPPOSITE[direction], None)
+            del s[gone]
+            s["901"] = {"cell": (-1, 0, 0), "terrain": "FIELD", "words": "", "name": "", "ways": {}, "doors": {}, "hand": {}, "people": ""}
+            linked(s, "901")
+        _base, only, whole, _after = self.runs(spec, change)
+        self.assertIn("901", only.rooms)
+        named = "mm:%s" % gone
+        self.assertFalse([key for _kind, key in only.pieces if key == named or key.startswith(named + ":") or ("|" + named + ":") in key])
+        self.assertLess(len(only.rooms), len(spec))
+
+    def test_a_table_row_changed_decides_the_rooms_that_read_the_row(self):
+        spec = town()
+        before = inputs_of(spec)
+        base = per_room.run(tool.step_of(before))
+        prefix = wall_kits.kit_token("")
+        read = sorted({token for (kind, _key), tokens in base.pieces.items() if kind == per_room.READS for token in tokens if token.startswith(prefix)})
+        self.assertTrue(read, "no room of the made-up town reads a wall kit")
+        token = next((found for found in read if wall_kits.has(found[len(prefix):]) and 0 < len(readers(base, found)) < len(spec)), "")
+        self.assertTrue(token, "every room reads every kit: the town tests nothing")
+        kit = token[len(prefix):]
+        table = copy.deepcopy(wall_kits.table())
+        table["kits"][kit]["own_colour"] = not table["kits"][kit].get("own_colour", False)
+        table["kits"][kit]["tint"] = [0.25, 0.5, 0.75]
+        table["kits"][kit]["bare_outside"] = not table["kits"][kit].get("bare_outside", False)
+        with mock.patch.object(wall_kits, "table", lambda project=None: table):
+            only = per_room.run(tool.step_of(before), base.pieces, {token})
+            step = tool.step_of(before)
+            whole = per_room.run(step)
+            self.assertEqual(tool.differing(only, whole), [])
+            self.assertEqual(edge_pieces.text(per_room.table_of(step, only.pieces)), edge_pieces.text(per_room.table_of(step, whole.pieces)))
+        self.assertNotEqual(whole.pieces[(edge_pieces.TABLE, "kit_table")], base.pieces[(edge_pieces.TABLE, "kit_table")])
+        self.assertEqual(only.rooms, readers(base, token))
+        self.assertLess(len(only.rooms), len(spec))
+
+    def test_a_door_taken_away_leaves_no_door_piece(self):
+        spec = town()
+        hall = next(rid for rid, held in sorted(spec.items(), key=lambda kv: int(kv[0])) if held["doors"] and held["cell"][0] > 10)
+        base, only, _whole, _after = self.runs(spec, lambda s: s[hall]["doors"].clear())
+        self.assertIn(("door", "mm:%s:south" % hall), base.pieces)
+        self.assertNotIn(("door", "mm:%s:south" % hall), only.pieces)
+
+    def test_a_room_whose_pair_across_changed_is_decided_though_nothing_it_read_changed(self):
+        spec = {"1": room((0, 5, 0)), "2": room((0, 0, 0)), "3": room((1, 0, 0)), "4": room((9, 9, 0))}
+
+        def beside_both(inputs):
+            layout = copy.deepcopy(inputs.layout)
+            layout["1"]["beside"][2] = ["3"]
+            layout["2"]["beside"][2] = ["3"]
+            layout["3"]["beside"][0] = ["1", "2"]
+            return inputs.edited(layout=layout)
+        base, only, whole, _after = self.runs(spec, lambda s: s["1"]["ways"].update(east=""), shape=beside_both)
+        self.assertIn(("edge", "mm:1:east|mm:3:west"), base.pieces)
+        self.assertIn(("edge", "mm:2:east|mm:3:west"), whole.pieces)
+        self.assertNotIn("mm:1", base.pieces[(per_room.READS, "mm:2")])
+        self.assertIn("2", only.rooms)
+        self.assertNotIn("4", only.rooms)
+
+    def test_a_way_up_into_a_tree_decides_the_rooms_that_read_the_room_above(self):
+        spec = {"1": room((0, 0, 0), "FOREST", name="Deep Forest"), "2": room((0, 0, 1), "FOREST", name="High in an Oak"),
+                "3": room((1, 0, 1), "FOREST", name="A Bough"), "4": room((9, 9, 0))}
+        linked(spec)
+        base, only, _whole, _after = self.runs(spec, lambda s: s["1"]["ways"].update(up="2"))
+        self.assertNotIn("mm:1", base.pieces[(per_room.READS, "mm:3")])
+        self.assertLessEqual({"1", "2", "3"}, only.rooms)
+        self.assertNotIn("4", only.rooms)
+
+    def test_a_room_of_a_frame_changed_decides_that_frame_and_no_other(self):
+        spec = town()
+        frames = {"7": CAVE, "8": CAVE, "47": "den", "48": "den"}
+        base, only, whole, _after = self.runs(spec, lambda s: s["7"].update(terrain="CAVERN", words="A dripping cave."), frames=frames)
+        self.assertEqual(only.frames, {CAVE})
+        self.assertNotEqual(whole.pieces[("frame", CAVE)], base.pieces[("frame", CAVE)])
+        self.assertEqual(whole.pieces[("frame", "den")], base.pieces[("frame", "den")])
+
+    def test_a_room_taken_into_a_frame_decides_the_frame_it_joins_and_the_one_it_leaves(self):
+        spec = town()
+        frames = {"7": CAVE, "8": CAVE, "47": "den", "48": "den", "21": "pit", "22": "pit"}
+        _base, only, whole, _after = self.runs(spec, lambda s: None, frames=frames, frames_after=dict(frames, **{"8": "den"}), said={"mm:8"})
+        self.assertEqual(only.frames, {CAVE, "den"})
+        self.assertIn("8", whole.pieces[("frame", "den")]["rooms"])
+
+    def test_no_edit_decides_nothing(self):
+        before = inputs_of(town())
+        base = per_room.run(tool.step_of(before))
+        again = per_room.run(tool.step_of(before), base.pieces, tool.changed(before, before))
+        self.assertEqual((again.rooms, again.frames, again.records), (set(), set(), 0))
+        self.assertEqual(again.pieces, base.pieces)
+
+    def test_a_layer_section_that_is_no_rooms_is_the_whole_map(self):
+        before = inputs_of(town())
+        after = before.edited(overlay=dict(before.overlay, regions={"shire": {"land": {}}}))
+        self.assertEqual(tool.changed(before, after), per_room.ALL)
+        base = per_room.run(tool.step_of(before))
+        self.assertEqual(len(per_room.run(tool.step_of(after), base.pieces, per_room.ALL).rooms), len(before.rooms))
+
+
+class TheUnits(unittest.TestCase):
+    def test_a_rooms_pieces_and_reads_do_not_depend_on_which_room_was_decided_first(self):
+        inputs = inputs_of(town()).edited(has_elevation=True)
+        made = []
+        for order in (lambda rooms: sorted(rooms, key=int), lambda rooms: sorted(rooms, key=int, reverse=True),
+                      lambda rooms: sorted(rooms, key=lambda rid: (int(rid) * 7919) % 61)):
+            step = tool.step_of(inputs)
+            held = records.Records(step)
+            found = {}
+            for rid in order(step.catalogue.rooms):
+                found.update(per_room.room_unit(held, rid))
+            made.append(found)
+        self.assertEqual(made[0], made[1])
+        self.assertEqual(made[0], made[2])
+        self.assertTrue([key for kind, key in made[0] if kind == edge_pieces.LAND], "no record of the town asks the land")
+
+    def test_the_whole_run_joined_is_the_table(self):
+        step = tool.step_of(inputs_of(town()))
+        table = per_room.table(step)
+        self.assertEqual(sorted(table), sorted(edge_pieces.SECTIONS))
+        self.assertEqual(table["rooms"], LONG * 2)
+        self.assertEqual(sum(table["counts"].values()), len(table["edges"]))
+
+    def test_every_side_of_every_room_is_a_face_of_one_record(self):
+        run = per_room.run(tool.step_of(inputs_of(town())))
+        faces = [face for kind, key in run.pieces if kind == "edge" for face in key.split("|") if face]
+        self.assertEqual(len(faces), len(set(faces)))
+        for rid in range(1, LONG * 2 + 1):
+            for side in SIDES:
+                self.assertIn("mm:%d:%s" % (rid, side), faces)
+
+    def test_a_record_that_changed_while_a_room_of_it_slept_stops_the_run(self):
+        spec = town()
+        before = inputs_of(spec)
+        base = per_room.run(tool.step_of(before))
+        other = spec["31"]["ways"]["east"]
+        blind = dict(base.pieces)
+        blind[(per_room.READS, "mm:" + other)] = []
+        after = inputs_of(edited(spec, lambda s: s["31"].update(terrain="WATER", name="A Pond")))
+        with self.assertRaises(per_room.ReadsHole):
+            per_room.run(tool.step_of(after), blind, tool.changed(before, after))
+
+    def test_a_record_is_decided_once_a_run(self):
+        step = tool.step_of(inputs_of(street(6)))
+        asked = []
+        decide = step.decide
+        with mock.patch.object(step, "decide", lambda edge, *more: (asked.append(edge["key"]), decide(edge, *more))[1]):
+            per_room.run(step)
+        self.assertEqual(len(asked), len(set(asked)))
+
+
+if __name__ == "__main__":
+    unittest.main()
