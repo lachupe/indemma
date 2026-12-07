@@ -173,6 +173,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 
 ## Places: entrances, instances, caves and doors
 
+- [0287 — A default front stair stands the footing margin inside its room's block](0287-a-default-front-stair-stands-the-footing-margin-inside-its-room-s-bloc.md) · accepted · bake, ways
 - [0185 — A way up in a cave opens the rock ceiling over its footprint](0185-a-way-up-in-a-cave-opens-the-rock-ceiling-over-its-footprint.md) · accepted · caves, bake, ways
 - [0171 — Rivendell is shaped from the lore: the trial valley model retired, a deep gorge with falls, parts first, the instance kept](0171-rivendell-valley-from-the-lore-parts-first-instance-kept.md) · accepted · cities, icons, water, land, instances, special-places
 - [0167 — Bree sits at the foot of a gentle Bree-hill with a steep back, ringed by its dike and hedge](0167-bree-on-its-hill-gentle-town-side-steep-back-dike-and-hedge.md) · accepted · cities, icons, land, instances
@@ -314,7 +315,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114
 - **assets**: 0024, 0152, 0153, 0181, 0208, 0254, 0274
 - **audio**: 0213, 0272, 0274, 0276
-- **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0273
+- **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0273, 0287
 - **blue-mountains**: 0087, 0089, 0104, 0157, 0166, 0218
 - **bridges**: 0228, 0249
 - **bugs**: 0019
@@ -425,4 +426,4 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **verify**: 0216, 0220, 0222
 - **walls**: 0007, 0056, 0086, 0104, 0127, 0134, 0135, 0136, 0147, 0155, 0166, 0218, 0229, 0234
 - **water**: 0033, 0050, 0099, 0108, 0171, 0249
-- **ways**: 0185, 0228, 0247
+- **ways**: 0185, 0228, 0247, 0287

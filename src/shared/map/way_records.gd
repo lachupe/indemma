@@ -259,6 +259,14 @@ static func encode(direction: String, place: Dictionary) -> Dictionary:
 		row["arrow_off"] = [snappedf(mouth.x - here.x, 0.01), snappedf(-mouth.z - here.y, 0.01)]
 	return row
 
+static func stand_box(record: Dictionary, direction: String, dims: Vector2, scale: float) -> Rect2:
+	var off: Array = record.get("opening_off" if direction == "down" else "footprint_off", [])
+	if off.size() < 4:
+		return Rect2()
+	var at: Array = record["at"]
+	var spot := Vector2(float(at[0]) * dims.x, float(at[1]) * dims.y)
+	return Rect2(spot + Vector2(float(off[0]), float(off[1])) * scale, Vector2(float(off[2]) - float(off[0]), float(off[3]) - float(off[1])) * scale)
+
 ## A rectangle of the room's frame (x east, y south) as [west, south, east, north] offsets from `here` (east, north).
 static func offsets(rect: Rect2, here: Vector2) -> Array:
 	return [snappedf(rect.position.x - here.x, 0.01), snappedf(-rect.end.y - here.y, 0.01), snappedf(rect.end.x - here.x, 0.01),

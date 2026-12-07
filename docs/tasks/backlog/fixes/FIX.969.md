@@ -44,9 +44,15 @@ The planes stage's report and log line ("rooms whose front stairs no core holds"
 
 ## Handoff / resume
 
-Updated: 2026-12-07 04:10 CET
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: break the 326 down by which bound refuses (block, other core, face, step) from the bake's planes report.
-Blockers / unverified: none
+Updated: 2026-12-07 Europe/Riga
+Commit: fix/front-stair-inside-block
+Implemented: the rule as given (ADR 0287): FrontStairs.inside_block() moves a front stair the rules placed (not a hand's) inward the
+least until its box (opening_off / footprint_off) plus RoomGround.HOLE_MARGIN lies inside its room's block (its rectangle, dims x
+Grid.SIZE); on the 2026-12-07 map 293 of 329 stairs move, 0.20 median, 1.18 at most (the block is the room's rectangle for 323 of the 329).
+Note b: cores_at_stairs() returns the cores that hold their stairs, moved or not, and ctx.stair_cores is that set, so
+canyon_planes._take() spares every one.
+Validation: tests/test_front_stair_plates.py; tests/front_stairs_smoke.gd (rule: a default spot plus the margin inside the block, made up
+and on the baked file); the census (bake/tools/stair_bounds_census.py) after the bake.
+Next action: bake coordinator's review, then a later batch's bake; re-run the census on it.
+Blockers / unverified: a climbed front stair's `support` point is not moved with its spot (a stair moved inward may part from a face it
+leaned on); none of the moved stairs checked for that yet.
