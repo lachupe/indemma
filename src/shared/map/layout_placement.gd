@@ -231,12 +231,10 @@ static func stand(layout: MapLayout, record: Dictionary, ground: Callable) -> vo
 	if level.is_empty():
 		return
 	var front_room: String = str(layout.front_way(record["id"]).get("room", ""))
-	# The ground it stands on is the bake's (heights.json `level` of its rooms, LayoutLand.space_level(), FIX.366): the front room's
-	# floor, the land under its cells. A space nested in a miniature stands on its parent's ground and adds nothing.
 	var land: float = 0.0
 	if record["parent"] == MapLayout.WORLD:
 		var baked: float = LayoutLand.space_level(layout.ground, record["id"])
-		land = baked if not is_nan(baked) else SpaceGround.unbaked(layout, record, front_room)
+		land = baked if not is_nan(baked) else 0.0
 	elif not layout.miniature_space(record["parent"]):
 		# Inside a town's frame (an instance) a building stands on the floor of the street its door opens onto: the
 		# front room's floor in that frame, hand or solved, not the frame's level.

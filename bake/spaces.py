@@ -128,7 +128,11 @@ def spaces_of(answer, rooms, source=None):
         source["levels"] = {str(k): {"space": str(v.get("space", "")), "lift": float(v.get("lift", 0.0)), "storey": int(v.get("storey") or 0)}
                             for k, v in (answer.get("levels") or {}).items()
                             if str(k) in rooms and isinstance(v, dict) and str(k) in (source.get("realised") or {})}
-        source["space_levels"] = {str(k): dict({"by": str(v.get("floor_by", "")), "front": str(v.get("front_room", ""))},
+        source["space_levels"] = {str(k): dict({"by": str(v.get("floor_by", "")), "front": str(v.get("front_room", "")),
+                                                "display": str(v.get("display", "")),
+                                                "footprint": [(int(c[0]), int(c[1])) for c in v.get("footprint") or () if int(c[2]) == 0],
+                                                "front_at": next((tuple(float(c) for c in p["at"][:2]) for p in v.get("portals") or ()
+                                                                  if p.get("front") and len(p.get("at") or ()) >= 2), None)},
                                                **({"relief_at": tuple(float(c) for c in v["relief_at"][:2])} if v.get("relief_at") else {}))
                                   for k, v in (answer.get("spaces") or {}).items() if isinstance(v, dict)}
     found = answer.get("spaces", {})

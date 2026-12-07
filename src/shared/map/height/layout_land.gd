@@ -646,15 +646,11 @@ static func baked_level(ground: GroundHeight, id: String) -> float:
 	var entry: Variant = ground.surface.room_heights.get(id)
 	return float((entry as Dictionary)["level"]) if entry is Dictionary and (entry as Dictionary).has("level") else NAN
 
-## The level the bake gave a space standing in the world, that of the first of its rooms that has one (LayoutPlacement.stand() stands it
-## there); NAN where it says none.
 static func space_level(ground: GroundHeight, space: StringName) -> float:
-	var map: MapLayout = ground.layout()
-	for member: Variant in map.space(space).get("members", []) if map != null else []:
-		var level: float = baked_level(ground, str(member))
-		if not is_nan(level):
-			return level
-	return NAN
+	if ground.surface == null or ground.source != GroundHeight.Source.FINE:
+		return NAN
+	var entry: Variant = ground.surface.space_heights.get(str(space))
+	return float((entry as Dictionary)["level"]) if entry is Dictionary and (entry as Dictionary).has("level") else NAN
 
 ## The floor the bake gave a realised room of a miniature, off its storey's level (GroundHeight.room_floor()); NAN where it says none (a
 ## land room has its own, GroundHeight.fine_floor()).
