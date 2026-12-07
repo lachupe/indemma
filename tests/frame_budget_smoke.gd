@@ -123,6 +123,7 @@ func check_stretch() -> void:
 		budget.unshare()
 		window.free()
 		await process_frame
+		budget.begin_frame(FrameBudget.Mode.REST)
 		check(not bool(budget.last_frame["over"]), "a stretch past what take() gave is forced, not over (%s)" % str(budget.last_frame))
 	check(caps == [0, 0, 0], "8 ms charged by the window leaves nothing of the 6 ms cap, named or not, nested or not (%s)" % str(caps))
 
