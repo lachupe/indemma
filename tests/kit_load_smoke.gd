@@ -206,7 +206,11 @@ func rooms_late_equal_early(reader: HeldReader) -> void:
 	check_eq(KitLoad.pending(), 0, "rooms: every replacement delivered")
 	check_eq(Array(ModelMeshes.under(window)), [], "rooms: nothing in the window is a stand-in once its files are in")
 	var late: Dictionary[String, Array] = signature(window)
-	check_eq(late.keys(), early.keys(), "rooms: the same rooms late as early")
+	var late_rooms: Array = late.keys()
+	var early_rooms: Array = early.keys()
+	late_rooms.sort()
+	early_rooms.sort()
+	check_eq(late_rooms, early_rooms, "rooms: the same rooms late as early (a room built again stands last in the window)")
 	for id: String in early:
 		if late.has(id):
 			check(late[id] == early[id], "room %s (%s): late equals early, every piece real with the same bounds (%d pieces early, %d late)" % [
