@@ -469,10 +469,11 @@ func take_chunk(chunk: Vector2i, posed: Dictionary, wanted: Dictionary) -> void:
 		capped[chunk] = left_out
 	chunk_builds += 1
 	_shadows_stale = true
-	KitLoad.when_in(ModelMeshes.under(node), _renew_chunk.bind(chunk, node))
+	KitLoad.when_in(ModelMeshes.under(node), _renew_chunk.bind(chunk, node.get_instance_id()))
 
-func _renew_chunk(chunk: Vector2i, node: Object) -> void:
-	if not is_instance_valid(node) or chunks.get(chunk) != node:
+func _renew_chunk(chunk: Vector2i, id: int) -> void:
+	var node: Node3D = chunks.get(chunk)
+	if node == null or node.get_instance_id() != id:
 		return
 	_renewing[chunk] = true
 	if threaded:
