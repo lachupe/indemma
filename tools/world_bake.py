@@ -239,7 +239,7 @@ def argument_parser():
     parser.add_argument("--edge-land", default=None, metavar="FILE", help="stage 2: the edge table answered by stage 1's land (bake/transform_edge_land.py), read from fine_field on and shipped in place of --edges")
     parser.add_argument("--people", default=os.path.join(PROJECT, "data", "world", "people.json"), metavar="FILE", help="what the release's people step "
                         "(`python3 -m bake.transform_people`, O1, ADR 0256) wrote: who built each room, shipped as OUT/people.json")
-    parser.add_argument("--front-stairs", default=None, metavar="FILE", help="what the edge step wrote with no land: the placed ways of every space's "
+    parser.add_argument("--front-stairs", default=None, metavar="FILE", help="what the layout step wrote with no land: the placed ways of every space's "
                         "front room and entrance entered up or down, shipped as OUT/front_stairs.json (default: beside --edges)")
     parser.add_argument("--rooms", default=None, metavar="FILE", help="what the rooms step (`python3 -m bake.transform_rooms`) wrote: every "
                         "room's facts, shipped as OUT/rooms.json.gz with its twin rooms.var")
@@ -372,7 +372,7 @@ def hold_rooms(args):
 
 
 def hold_front_stairs(args):
-    """The edge step's front stairs (FrontStairs, no land) copied into OUT as they are: every load with land there seats a space entered
+    """The layout step's front stairs (FrontStairs, no land) copied into OUT as they are: every load with land there seats a space entered
     up or down and draws its stair from them. None given: OUT holds none."""
     shipped = os.path.join(args.out, "front_stairs.json")
     if os.path.realpath(args.front_stairs) == os.path.realpath(shipped):

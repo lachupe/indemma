@@ -1,6 +1,6 @@
 extends SceneTree
 
-const SCHEMA: int = 8
+const SCHEMA: int = 9
 const SIDES: Array[String] = ["west", "north", "east", "south"]
 const DIRECTIONS: Array[String] = ["west", "north", "east", "south", "up", "down"]
 
@@ -24,28 +24,37 @@ func run() -> void:
 		push_error(laid.error)
 		quit(1)
 		return
-	var layout: MapLayout = laid.catalogue.layout
-	layout.build_incoming()
-	var buildings: MapBuildings = buildings_of(laid.catalogue, laid.overlay)
-	var rooms: Dictionary = {}
-	var spaces: Dictionary = {}
-	for key: Variant in laid.catalogue.rooms:
-		var id: String = str(key)
-		rooms[id] = room_of(laid.catalogue, layout, id, buildings)
-		var frame: StringName = layout.frame_of(id)
-		if frame != MapLayout.WORLD:
-			rooms[id]["grounds_differ"] = not GroundEdges.cell_grounds(laid.catalogue, laid.overlay, id).is_empty()
-			if not spaces.has(str(frame)):
-				spaces[str(frame)] = frame_space(layout, frame)
+	var made: Dictionary = emit_of(laid.catalogue, laid.overlay)
 	var file := FileAccess.open(out, FileAccess.WRITE)
 	if file == null:
 		push_error("layout_rooms: cannot write " + out)
 		quit(1)
 		return
-	file.store_string(JSON.stringify({"schema": SCHEMA, "paths_drawn": layout.paths_drawn, "has_elevation": layout.has_elevation(), "spaces": spaces, "rooms": rooms}))
+	file.store_string(JSON.stringify(made))
 	file.close()
-	print("layout_rooms: %d rooms -> %s" % [rooms.size(), out])
+	print("layout_rooms: %d rooms, the front stairs of %d -> %s" % [(made["rooms"] as Dictionary).size(), (made["front_stairs"]["rooms"] as Dictionary).size(), out])
 	quit(0)
+
+static func front_stairs_of(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
+	return FrontStairs.made(catalogue, overlay, PlateRim.HOLE_MARGIN)
+
+static func emit_of(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
+	var front_stairs: Dictionary = front_stairs_of(catalogue, overlay)
+	var layout: MapLayout = catalogue.layout
+	layout.build_incoming()
+	var buildings: MapBuildings = buildings_of(catalogue, overlay)
+	var rooms: Dictionary = {}
+	var spaces: Dictionary = {}
+	for key: Variant in catalogue.rooms:
+		var id: String = str(key)
+		rooms[id] = room_of(catalogue, layout, id, buildings)
+		var frame: StringName = layout.frame_of(id)
+		if frame != MapLayout.WORLD:
+			rooms[id]["grounds_differ"] = not GroundEdges.cell_grounds(catalogue, overlay, id).is_empty()
+			if not spaces.has(str(frame)):
+				spaces[str(frame)] = frame_space(layout, frame)
+	return {"schema": SCHEMA, "paths_drawn": layout.paths_drawn, "has_elevation": layout.has_elevation(), "spaces": spaces, "rooms": rooms,
+		"front_stairs": front_stairs}
 
 static func buildings_of(catalogue: MapCatalogue, overlay: MapOverlay) -> MapBuildings:
 	var buildings := MapBuildings.new()

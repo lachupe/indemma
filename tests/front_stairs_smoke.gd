@@ -2,11 +2,14 @@
 extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
+const SpaceFixture = preload("res://tests/space_fixture.gd")
+const LayoutRooms = preload("res://bake/steps/layout_rooms.gd")
 
 var failed: bool = false
 
 func run() -> void:
 	made_up_checks()
+	layout_step_checks()
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
 		return
@@ -56,6 +59,31 @@ func made_up_checks() -> void:
 	check(FrontStairs.inside_block(face, "up", Vector2.ONE, 1.0, PlateRim.HOLE_MARGIN)["at"] == face["at"], "A default stair at a face keeps its spot at the face")
 	var hand: Dictionary = WayRecords.encode("up", {"at": [5.6, 4.5], "facing": 0.0, "way": "stairs", "by_hand": true})
 	check(FrontStairs.inside_block(hand, "up", Vector2.ONE, 1.0, PlateRim.HOLE_MARGIN)["at"] == hand["at"], "A hand's spot is the hand's")
+
+func layout_step_checks() -> void:
+	var map: MapCatalogue = made_up_catalogue({
+		"1": {"cell": Vector3i(0, 0, 0), "terrain": "INDOORS", "exits": {"up": "10"}},
+		"10": {"cell": Vector3i(30, 0, 1), "terrain": "INDOORS", "exits": {"down": "1"}},
+		"2": {"cell": Vector3i(6, 0, 0), "terrain": "INDOORS", "exits": {"down": "20"}},
+		"20": {"cell": Vector3i(40, 4, -1), "terrain": "INDOORS", "exits": {"up": "2"}},
+		"3": {"cell": Vector3i(12, 0, 0), "exits": {"east": "30"}},
+		"30": {"cell": Vector3i(50, 0, 0), "terrain": "INDOORS", "exits": {"west": "3"}}})
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({
+		"tower": {"rooms": ["10"], "front": "1 up", "origin": "hand"},
+		"cellar": {"rooms": ["20"], "front": "2 down", "origin": "hand"},
+		"shed": {"rooms": ["30"], "front": "3 east", "origin": "hand"}}))
+	check(map.layout.warnings.is_empty(), "The made-up spaces apply without warnings: %s" % [map.layout.warnings])
+	var made: Dictionary = LayoutRooms.emit_of(map, MapOverlay.new())
+	var stairs: Dictionary = made.get("front_stairs", {})
+	var rooms: Dictionary = stairs.get("rooms", {})
+	check(int(stairs.get("schema", 0)) == FrontStairsRead.SCHEMA, "The layout step's emit holds the front stairs in the schema the readers take: %s" % [stairs.get("schema")])
+	for wanted: Array in [["1", "up"], ["10", "down"], ["2", "down"], ["20", "up"]]:
+		var record: Dictionary = (rooms.get(wanted[0], {}) as Dictionary).get(wanted[1], {})
+		check(not record.is_empty() and bool(record.get("keep_spot", false)) and str(record.get("room_name", "")) == str(map.rooms[wanted[0]].get("name", "")),
+			"The layout step writes the front stair of room %s, its way %s, kept at its spot under the room's name: %s" % [wanted[0], wanted[1], record])
+	check(not rooms.has("3") and not rooms.has("30"), "A space entered through a side has no front stair: %s" % [rooms.keys()])
+	check((made.get("rooms", {}) as Dictionary).size() == map.rooms.size(), "and the same emit holds every room's layout: %d of %d" % [
+		(made.get("rooms", {}) as Dictionary).size(), map.rooms.size()])
 
 func in_block(box: Rect2, dims: Vector2) -> bool:
 	var half: Vector2 = dims * Grid.SIZE * 0.5 + Vector2(0.001, 0.001)

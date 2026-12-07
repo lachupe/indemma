@@ -1,9 +1,11 @@
 """Transformer `layout_rooms`: the layout facts a room rule reads, one `layout_room` piece a room key (bake/room_facts/layout.py says the
-fields), one `layout_space` piece a frame's space (its record, as the frames rules read it) and the `layout_room` piece `meta` (what holds
-for the whole map). A frame's record that moves changes its own piece only. The format is the contract the Python ports read; the producer behind it is interim: one Godot layout writer
+fields), one `layout_space` piece a frame's space (its record, as the frames rules read it), the `layout_room` piece `meta` (what holds
+for the whole map) and one `layout_stair` piece a room with a front stair (fact way.front_stair: the placed ways of every space's front room
+and entrance entered up or down, decided on the producer's load), exported as front_stairs.json with its binary twin where
+--front-stairs names it. A frame's record that moves changes its own piece only. The format is the contract the Python ports read; the producer behind it is interim: one Godot layout writer
 (bake/steps/layout_rooms.gd), story off and no land, as the rooms step laid the map out before (the layout study decides the real one).
 
-    python3 -m bake.transform_layout_rooms --map=M [--store=P] [--readings=DIR] [--no-ingest]
+    python3 -m bake.transform_layout_rooms --map=M [--front-stairs=FILE] [--people=FILE] [--store=P] [--readings=DIR] [--no-ingest]
 
 The producer lays out the whole map every run; the pieces are put read-on-write, so only the rooms whose layout moved change, and the
 rooms step (bake/transform_rooms.py) wakes on those."""
@@ -14,6 +16,7 @@ import os
 import subprocess
 import sys
 
+from bake import godot_variant
 from bake.common import PROJECT
 from bake.transform import WHOLE_MAP
 
@@ -23,16 +26,22 @@ SKIPPABLE = True
 INPUTS = ("room", "exit", "cell", "entry", "people")
 OUTPUT = "layout_room"
 SPACE = "layout_space"
+STAIR = "layout_stair"
 PRODUCER = "bake/steps/layout_rooms.gd"
-SCHEMA = 8
+SCHEMA = 9
+STAIRS_SCHEMA = 1
 META = "meta"
-RUN = {"map": None, "overlay": None}
+RUN = {"map": None, "overlay": None, "people": None}
 
 
 class ProducerFailed(Exception):
     def __init__(self, code):
         super().__init__("the layout_rooms producer exited %d" % code)
         self.code = code
+
+
+class NotTheEmit(ValueError):
+    pass
 
 
 def _scratch(name):
@@ -49,8 +58,9 @@ def producer(map_path, emit):
         raise ProducerFailed(2)
     cmd = ["env", "MUME_WORLD_FINE=%s" % empty, "INDEMMA_HEIGHTS=off", "tools/godot_slot.sh", "./run.sh", "--headless", "--script", PRODUCER,
            "--", "--map=%s" % map_path, "--emit=%s" % emit]
-    if RUN.get("overlay"):
-        cmd.append("--overlay=%s" % RUN["overlay"])
+    for name in ("overlay", "people"):
+        if RUN.get(name):
+            cmd.append("--%s=%s" % (name, RUN[name]))
     return cmd
 
 
@@ -78,6 +88,11 @@ def pieces(made, keys):
     out[(OUTPUT, META)] = {"paths_drawn": bool(made.get("paths_drawn", True)), "has_elevation": bool(made.get("has_elevation", False))}
     for space, record in made.get("spaces", {}).items():
         out[(SPACE, space)] = record
+    stairs = made["front_stairs"]
+    if stairs["schema"] != STAIRS_SCHEMA:
+        raise NotTheEmit("layout_rooms: front stairs of schema %r, expected %d" % (stairs["schema"], STAIRS_SCHEMA))
+    for mm_id, ends in stairs["rooms"].items():
+        out[(STAIR, keys[mm_id])] = ends
     return out
 
 
@@ -96,13 +111,42 @@ def compute(calls, tx, got):
 
 
 def makers(kind, key, value):
-    return (META,) if kind == SPACE else (key,)
+    return (META,) if kind in (SPACE, STAIR) else (key,)
+
+
+def stairs_text(stairs, keys):
+    ids = {key: str(mm_id) for mm_id, key in keys.items()}
+    rooms = {ids[key]: ends for key, ends in stairs.items()}
+    return json.dumps({"schema": STAIRS_SCHEMA, "rooms": rooms}, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
+def write_stairs(data, out):
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    if os.path.islink(out):
+        os.unlink(out)
+    temporary = out + ".part"
+    with open(temporary, "wb") as handle:
+        handle.write(data)
+    os.replace(temporary, out)
+    godot_variant.write_twin(out)
 
 
 def export(tx, got, out, say=print):
-    count = len(tx.keys(OUTPUT)) + len(tx.keys(SPACE))
-    say("layout_rooms: %d pieces" % count)
+    stairs = dict(tx.all(STAIR))
+    count = len(tx.keys(OUTPUT)) + len(tx.keys(SPACE)) + len(stairs)
+    if out:
+        write_stairs(stairs_text(stairs, got.keys), out)
+    say("layout_rooms: %d pieces, the front stairs of %d rooms -> %s" % (count, len(stairs), out or "no file (no --front-stairs)"))
     return count
+
+
+def words(argv=None):
+    from bake import transform
+    parser = transform.arguments("The layout facts the room rules read, one layout_room piece a room.", "")
+    parser.add_argument("--overlay", default=None)
+    parser.add_argument("--people", default=None, help="the people step's record (default: the producer's, data/world/people.json)")
+    parser.add_argument("--front-stairs", default=None, help="where front_stairs.json and its twin are written (default: nowhere)")
+    return parser.parse_args(argv)
 
 
 def main(argv=None):
@@ -110,13 +154,11 @@ def main(argv=None):
     from bake.store import Store, store_path
     if argv is None and os.environ.get("PYTHONHASHSEED") != "0":
         os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], dict(os.environ, PYTHONHASHSEED="0"))
-    parser = transform.arguments("The layout facts the room rules read, one layout_room piece a room.", "")
-    parser.add_argument("--overlay", default=None)
-    a = parser.parse_args(argv)
-    RUN.update(map=a.map or paths.map_path(), overlay=a.overlay)
+    a = words(argv)
+    RUN.update(map=a.map or paths.map_path(), overlay=a.overlay, people=a.people)
     store = Store(a.store or store_path())
     try:
-        transform.run(sys.modules[__name__], store, RUN["map"], a.out, a.readings, ingest=not a.no_ingest)
+        transform.run(sys.modules[__name__], store, RUN["map"], a.front_stairs or "", a.readings, ingest=not a.no_ingest)
     finally:
         store.close()
     return 0

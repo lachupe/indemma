@@ -79,12 +79,7 @@ def cache_of(folder, reuse):
     return {"emits": cache, "emit_dir": folder}
 
 
-def stairs_of(out):
-    return out[:-len(".json.gz")] + "." + transform_edges.STAIRS
-
-
 def edges_run(store_path, map_path, out, options, label):
-    options = dict(options, front_stairs=stairs_of(out))
     store = Store(store_path)
     t0 = time.time()
     try:
@@ -120,8 +115,6 @@ def compare(name, a, b, what):
     """Equal on the decompressed bytes (the proof); the .gz compared and reported (D9: a container difference alone is a NOTE)."""
     da, db = edge_pieces.ungz(read(a)), edge_pieces.ungz(read(b))
     proof(name, da == db, "%s, %d bytes" % (what, len(da)))
-    if os.path.exists(stairs_of(a)) and os.path.exists(stairs_of(b)):
-        proof(name + " (front stairs)", read(stairs_of(a)) == read(stairs_of(b)), "%d bytes" % len(read(stairs_of(a))))
     if da == db and read(a) != read(b):
         say("NOTE %s: the .gz bytes differ, the JSON is equal (D9: the zlib build)" % name)
 

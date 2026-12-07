@@ -37,7 +37,7 @@ func run() -> void:
 		done(1)
 		return
 	if not FileAccess.file_exists(BakeFolder.named(FrontStairsRead.NAME)):
-		push_error("bake_ways: %s has no %s (the edge step's, copied in by the land bake)" % [BakeFolder.folder(), FrontStairsRead.NAME])
+		push_error("bake_ways: %s has no %s (the layout step's, copied in by the land bake)" % [BakeFolder.folder(), FrontStairsRead.NAME])
 		done(1)
 		return
 	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, not ledges.is_empty(), "", true)
