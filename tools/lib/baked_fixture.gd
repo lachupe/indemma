@@ -11,9 +11,9 @@ static func bake(map_path: String, edited_overlay: String, folder: String, layer
 	if not laid.error.is_empty():
 		return laid.error
 	DirAccess.make_dir_recursive_absolute(folder)
-	var text: String = JSON.stringify(BakedLayout.state_of(laid.catalogue), "", true, true)
-	if AtomicFile.write_text(BakedLayout.path_in(folder), text) != OK:
-		return "Could not write " + BakedLayout.path_in(folder)
+	var laid_out: String = BakedLayout.write(laid.catalogue, folder)
+	if not laid_out.is_empty():
+		return laid_out
 	var wrote: String = OverlayBake.write(laid.overlay, laid.catalogue, folder)
 	if not wrote.is_empty():
 		return wrote
