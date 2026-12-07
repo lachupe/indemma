@@ -3,6 +3,7 @@ facts read). Each function reads a World (world.py)."""
 from __future__ import annotations
 
 from bake import vocab
+from bake.grid import LEVEL_HEIGHT
 from bake.room_facts import look, sky as sky_mod, words
 from bake.room_facts.world import is_span, kind_of
 
@@ -29,7 +30,6 @@ WATCH_WORDS = ("outlook", "lookout", "look-out", "watchtower", "watch-tower", "w
 WATCH_TIMBER = ("timber", "timbers", "log", "logs", "plank", "planks", "wooden", "boards", "thatch", "thatched", "poles", "hides")
 WATCH_CLOSED = ("window", "windows", "crenellations", "crenellated", "battlement", "battlements", "stone walls", "walls of stone", "enclosed",
                 "tree", "branches", "leaves")
-LEVEL_HEIGHT = 3.0
 PLACE_STEPS = 6
 REGION_STEPS = 6
 SMIAL_REGIONS = ("shire",)
