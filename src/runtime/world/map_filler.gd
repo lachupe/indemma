@@ -507,8 +507,8 @@ func build_chunk(_window: MapWindow, chunk: Vector2i, wanted: Dictionary) -> voi
 	chunk_builds += 1
 	KitLoad.when_in(ModelMeshes.under(node), _renew_chunk.bind(chunk, node))
 
-func _renew_chunk(chunk: Vector2i, node: Node3D) -> void:
-	if chunks.get(chunk) != node:
+func _renew_chunk(chunk: Vector2i, node: Object) -> void:
+	if not is_instance_valid(node) or chunks.get(chunk) != node:
 		return
 	free_chunk(chunk)
 	build_chunk(null, chunk, detail_now())

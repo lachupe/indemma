@@ -389,8 +389,8 @@ func follow_discovery() -> void:
 				affected[tile] = true
 	rebuild_tiles(affected.keys())
 
-func _renew_tile(tile: Vector4i, node: Node3D) -> void:
-	if built.get(tile) == node:
+func _renew_tile(tile: Vector4i, node: Object) -> void:
+	if is_instance_valid(node) and built.get(tile) == node:
 		rebuild_tiles([tile])
 
 func rebuild_tiles(tiles: Array) -> void:
