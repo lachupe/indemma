@@ -93,10 +93,10 @@ def _ids_of(item):
 def window_keys(blocks_, rooms, body, land, shared):
     """{block: the sha256 of the values its window's solve is handed}: `shared` (what every window takes whole) and, per room drawn in the
     window, its record, whether the main body holds it, its landform row and the earlier pass's floor shift (`shared["story_shifts"]`;
-    whether the pass was handed shifts at all is shared), plus the landform objects naming one of those rooms. The files the solve reads
-    are not here: Regions keeps them (bake/reads.py)."""
+    whether the pass was handed shifts at all is shared), the libraries' versions (land_pieces.libraries()), plus the landform objects
+    naming one of those rooms. The files the solve reads are not here: Regions keeps them (bake/reads.py)."""
     shifts = shared.get("story_shifts") or {}
-    common = _sha(dict(shared, story_shifts=shared.get("story_shifts") is not None))
+    common = _sha(dict(shared, story_shifts=shared.get("story_shifts") is not None, libraries=land_pieces.libraries()))
     body = set(body)
     room_sha = {i: _sha([r, i in body, land.rows.get(i), shifts.get(i)]) for i, r in rooms.items()}
     objects = [(_ids_of(item), _sha(item)) for name in ("hills", "canyons", "crests", "saddles") for item in (getattr(land, name, None) or [])]

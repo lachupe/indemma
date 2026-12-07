@@ -6,8 +6,9 @@ import pickle
 import tempfile
 import types
 import unittest
+from unittest import mock
 
-from bake import reads, solve_regions as sr, story_cache
+from bake import land_pieces, reads, solve_regions as sr, story_cache
 from bake.store import Store
 from bake.landform_field import Land
 
@@ -91,6 +92,15 @@ class ReadsKeepTheWindows(unittest.TestCase):
         self.run_once()
         with self.store.tx() as tx:
             self.assertEqual(sorted(tx.keys(sr.kind_of(STEP))), [sr._name(b) for b in sr.blocks(self.rooms, self.body)])
+
+    def test_another_library_is_another_key_for_every_window(self):
+        blocks = sr.blocks(self.rooms, self.body)
+        running = land_pieces.libraries()
+        for name, value in running.items():
+            with mock.patch.object(land_pieces, "libraries", lambda: dict(running, **{name: value + "1"})):
+                other = sr.window_keys(blocks, self.rooms, self.body, Land([], {}), {"code": "c"})
+            self.assertEqual(set(other), set(self.keys))
+            self.assertFalse([block for block in blocks if other[block] == self.keys[block]], name)
 
     def test_an_unknown_value_cannot_be_keyed(self):
         with self.assertRaises(TypeError):

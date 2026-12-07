@@ -7,9 +7,8 @@ import os
 from typing import Any
 
 import numpy as np
-import PIL
 
-from bake import grid, land_lay, manifest, vocab
+from bake import grid, land_lay, land_pieces, manifest, vocab
 from bake.surface_pieces import Hasher
 
 VERSION = "land-inputs-1"
@@ -63,13 +62,13 @@ def _file_sha(name, path):
     return hasher.hexdigest()
 
 
-def parts(inputs, beside, code=None, knobs=None, files=None):
+def parts(inputs, beside, code=None, knobs=None, files=None, libraries=None):
     arda = beside.arda
     if inputs.grid is not arda["grid"] or getattr(inputs.small, "image", None) is not arda["small"]:
         raise NotArdas("the land's record holds a warp or a heightmap that is not this Arda's: Arda's key does not stand for them")
     out = {"code": _sha("code", manifest.step_code(STEP) if code is None else code),
            "knobs": _sha("knobs", manifest.knobs() if knobs is None else knobs),
-           "libraries": _sha("libraries", PIL.__version__)}
+           "libraries": _sha("libraries", land_pieces.libraries() if libraries is None else libraries)}
     for name, path in sorted((data_files() if files is None else files).items()):
         out["file " + name] = _file_sha("file " + name, path)
     for field in dataclasses.fields(land_lay.LandInputs):

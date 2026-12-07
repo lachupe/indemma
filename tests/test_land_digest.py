@@ -9,7 +9,10 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
+import numpy
+import PIL
 from PIL import Image
 
 from bake import land_digest, land_lay, snapshots
@@ -18,6 +21,9 @@ from tests import test_land_lay
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FILES = {"data/world/bake.json": b'{"heights": {"climb_max": 1.5}}', "data/vocab/terrain_kinds.json": b'{"water": ["WATER"]}'}
 CODE, KNOBS = "the land's code", {"PYTHONHASHSEED": "0"}
+LIBRARIES = {"python": "3.0", "numpy": "1.0", "pillow": "2.0"}
+RUNNING = {"python": (sys, "version_info", (sys.version_info[0], sys.version_info[1] + 1, 0, "final", 0)),
+           "numpy": (numpy, "__version__", numpy.__version__ + "1"), "pillow": (PIL, "__version__", PIL.__version__ + "1")}
 
 
 def made_up(seed):
@@ -106,7 +112,7 @@ class EveryValueIsInTheDigest(unittest.TestCase):
         self.files = files_in(self.folder.name)
 
     def parts(self, inputs, beside, **given):
-        return land_digest.parts(inputs, beside, **dict({"code": CODE, "knobs": KNOBS, "files": self.files}, **given))
+        return land_digest.parts(inputs, beside, **dict({"code": CODE, "knobs": KNOBS, "files": self.files, "libraries": LIBRARIES}, **given))
 
     def test_every_field_of_the_record_moves_its_part(self):
         inputs, beside = made_up(1)
@@ -152,6 +158,16 @@ class EveryValueIsInTheDigest(unittest.TestCase):
         base = self.parts(inputs, beside)
         self.assertEqual(differing(base, self.parts(inputs, beside, code=CODE + "x")), ["code"])
         self.assertEqual(differing(base, self.parts(inputs, beside, knobs=dict(KNOBS, PF_STEPS="1"))), ["knobs"])
+        for name in LIBRARIES:
+            other = self.parts(inputs, beside, libraries=dict(LIBRARIES, **{name: LIBRARIES[name] + "1"}))
+            self.assertEqual(differing(base, other), ["libraries"], name)
+        for name, (owner, attribute, value) in RUNNING.items():
+            with mock.patch.object(owner, attribute, value):
+                other = self.parts(inputs, beside, libraries=None)
+            self.assertEqual(differing(self.parts(inputs, beside, libraries=None), other), ["libraries"], name)
+        with mock.patch.object(sys, "version_info", tuple(sys.version_info[:2]) + (sys.version_info[2] + 1, "final", 0)):
+            patched = self.parts(inputs, beside, libraries=None)
+        self.assertEqual(patched, self.parts(inputs, beside, libraries=None))
         for name in FILES:
             with tempfile.TemporaryDirectory() as folder:
                 other = self.parts(inputs, beside, files=files_in(folder, dict(FILES, **{name: FILES[name] + b" "})))
