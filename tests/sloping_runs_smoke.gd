@@ -386,10 +386,11 @@ func survey_surround(window: MapWindow, world: MapCatalogue, visuals: MapOverlay
 					found["void_edges"] += 1
 					continue
 				field.sample(Vector2(edge.x, edge.z))
-				if field.s_shell:
+				var inside: Vector3 = normal * (half - 0.1) + tangent * along
+				if field.s_shell or CaveRoomField.in_rock(view, inside, 0.0):
 					found["shell_edges"] += 1
 					continue
-				var floor_there: float = view.global_position.y + GroundHeight.in_room(view, normal * (half - 0.1) + tangent * along)
+				var floor_there: float = view.global_position.y + GroundHeight.in_room(view, inside)
 				found["edges"] += 1
 				if absf(field.s_base - floor_there) > 0.45:
 					found["over_edges"] += 1
