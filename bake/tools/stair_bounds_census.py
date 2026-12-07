@@ -4,7 +4,8 @@
 For each room the planes stage left with its front stairs off its plate (planes_faces.json `front_stairs_unheld`), the stage's own search
 (planes_region.core_holding_stairs()) is run over every placement it tries, each bound of core_may_become() asked alone: the room's own
 block, a side that carries a face, another room's core, more than a step of land. A room no placement of any grown size holds the stairs
-of is counted apart. Read on a landed world: the land is the world's final land, not the land the stage read, so the land bound is near.
+of is counted apart. A room whose front stair leans on a support with a point of its own (a face, a frame front: front_stairs.json
+`support` `at`) is counted "at a face": its stair keeps its spot (ADR 0287) and its plate's hold is FIX.977's. Read on a landed world: the land is the world's final land, not the land the stage read, so the land bound is near.
 
     python3 bake/tools/stair_bounds_census.py data/world [--json OUT]
 """
@@ -118,6 +119,9 @@ def main(argv=None):
     plates = json.load(open(os.path.join(world, "surface.json")))["plates"]
     wbox = json.load(open(os.path.join(world, "world.json")))["box"]
     stairs_of = way_records.front_stair_boxes(world)
+    with open(os.path.join(world, way_records.FRONT_STAIRS), encoding="utf-8") as handle:
+        at_face = {k for k, own in (json.load(handle).get("rooms") or {}).items()
+                   if any(isinstance(end.get("support"), dict) and "at" in end["support"] for end in own.values())}
     fine = sc.load_fine(world)
     cores = {k: tuple(int(v) for v in e["core"]) for k, e in rooms.items() if e.get("core")}
     rows, table, outside = {}, collections.defaultdict(collections.Counter), collections.Counter()
@@ -127,6 +131,10 @@ def main(argv=None):
         terrain = terrain if terrain in TERRAINS else "other"
         if not entry or not entry.get("core") or not plate or "middle" not in plate or not stairs:
             table["not read"][terrain] += 1
+            continue
+        if rid in at_face:
+            table["at a face"][terrain] += 1
+            rows[rid] = {"terrain": terrain, "why": "at a face"}
             continue
         faces = frozenset(faced.get(rid) or ())
         why, tally = census_room(rid, entry, plate, stairs, cores, faces, fine, wbox, a.margin)

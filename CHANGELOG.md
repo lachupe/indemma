@@ -6,6 +6,20 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-07 — The map-tier memory and sharing report is written; PERF.57-59 filed.
+
+## 2026-12-07 — A cave or house footprint beside a cliff the bake closes now stands at the cliff's far end instead of the room's floor.
+
+## 2026-12-07 — The same bake twice now writes the same world.json and heights.json: run timings, cache counts and the date are in the bake's log, not in the land's files.
+
+## 2026-12-07 — A bake of unchanged inputs reads its height windows back instead of solving all of them again in every pass.
+
+## 2026-12-07 — Front stairs stand on their room's flat ground instead of reaching past its edge.
+
+## 2026-12-07 — Front stairs stand on their room's flat ground instead of reaching past its edge.
+
+## 2026-12-07 — Front stairs stand on their room's flat ground instead of reaching past its edge.
+
 ## 2026-12-07 — Proofs of the last bake batch written into FIX.970-972; FIX.981 filed: the landing rule should compare the failing check lines.
 
 ## 2026-12-07 — A miniature room lifted off its ground keeps its own floor inside a stepped village terrace.
@@ -283,17 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-05 — A new worktree shares the main checkout's imported models by hard links instead of a 3.5 GB copy
 
 ## 2026-12-05 — Test runs record how much memory each Godot really took, and the test machine's load and slot limits are its own settings, so tests wait less for a free slot
-
-## 2026-12-05 — A warm start lets you click Play as soon as the world is ready; the shader check goes on under the small progress line
-
-## 2026-12-05 — the town sides check counts a side a way is walked through (the side stage's corridor) as a way out, whoever walks it.
-
-## 2026-12-05 — kit doorways are the room's own kit's arch, never the dungeon kit's gate outside a stated dungeon
-
-## 2026-12-05 — No flat blue hole beside the Prancing Pony: where a building's rooms stand in a town's own frame off their cells, the ground round them now gives way only to their floors.
-
-## 2026-12-05 — kit doorways are the room's own kit's arch, never the dungeon kit's gate outside a stated dungeon
-
-## 2026-12-05 — A model made for a mob is now always the one drawn for it, and the release check fails on any shipped model nothing uses.
-
-## 2026-12-05 — A place a hand calls a village, or whose name says village or town, is drawn as a village, not a cottage; a one-level house no longer takes a two- or three-storey model.

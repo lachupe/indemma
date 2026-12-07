@@ -177,7 +177,7 @@ def write_surface(folder, result, box, texels):
             "paint": write_paint(folder, result.get("paint")),
             "water": ({"file": "water.json", "runs": "water.bin", "format": "deflated int32 little-endian runs [row, first column, length, reach id] of height_fine's points",
                        "reaches": len(water["document"]["reaches"]), "runs_count": int(len(water["runs"])), "steps": len(water["document"]["steps"])} if water is not None else None),
-            "document": "surface.json", "corridors": "corridors.bin", "timing": document["timing"], "plates": len(document["plates"]),
+            "document": "surface.json", "corridors": "corridors.bin", "tiles": len(result["tiles"]), "plates": len(document["plates"]),
             "corridor_count": document["corridors"]["count"], "steep_walks": document["corridors"]["steep"], "cuts_made": document["cuts"]}
 
 
@@ -205,7 +205,7 @@ def write_paint(folder, paint):
     if not paint:
         return {"file": "paint.bin", "written": False}
     world = as_folder(folder)
-    entry = {"written": False, "cells": paint["cells"], "seconds": paint["seconds"]}
+    entry = {"written": False, "cells": paint["cells"]}
     if paint.get("stats") is not None:
         entry["stats"] = paint["stats"]
     for key, name, array, per, fmt in (

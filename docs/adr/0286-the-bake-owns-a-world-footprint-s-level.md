@@ -1,5 +1,5 @@
 # 0286 — The bake owns a world footprint's level; it is read where rooms meet it, never a mean across a face
-Status: accepted
+Status: accepted; its order ("solved before closed_sides") superseded by 0288
 Date: 2026-12-07   Decided by: the Bake reshaping coordinator (option A of FIX.971, rules for the three open groups), the user away
 Tags: bake, land, spaces   Tickets: FIX.971
 
