@@ -77,17 +77,13 @@ func made_up_foot() -> void:
 	map.index_room({"room_id": "1", "server_id": "", "name": "A Field", "attributes": {}, "map_position_enu": [0, 0, 0],
 		"fields": {"terrain": ["FIELD"]}, "exits": {}})
 	var layout: MapLayout = map.layout
-	# The land is 5 under the field and `beside` under the cell the space stands in (north of it), which says how far
-	# the space's ground lies from the room's: its `land` (LayoutPlacement.stand()).
-	var beside: Array[float] = [6.5]
-	LayoutLand.set_land(layout, func(_x: int, y: int) -> float: return 5.0 if y <= 0 else beside[0])
+	LayoutLand.set_land(layout, func(_x: int, _y: int) -> float: return 5.0)
 	var overlay := MapOverlay.new()
-	# A space of one room north of the field, laid out as a real one is (apply_spaces() lists its Portals and front way).
 	map.index_room({"room_id": "2", "server_id": "", "name": "A Hut", "attributes": {}, "map_position_enu": [0, 1, 0],
 		"fields": {"terrain": ["BUILDING"]}, "exits": {"south": {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["1"]}}})
 	map.rooms["1"]["exits"]["north"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["2"]}
 	var id := &"space:made-up"
-	var instance: Dictionary = lay_made_up(map, overlay, "instance")
+	var instance: Dictionary = lay_made_up(map, overlay, "instance", 6.5)
 	check(str(layout.front_way(id).get("room", "")) == "1", "The made-up space has its front way, outside at room 1")
 	var floor_: float = layout.ground.room_floor("1")
 	check(is_equal_approx(floor_, 5.0) and is_equal_approx(GroundEdges.room_foot_gap(map, overlay, "1", id), 1.5)
@@ -100,17 +96,16 @@ func made_up_foot() -> void:
 		"... and stand apart across a side the bake closes (letter C), only that side")
 	check(not GroundEdges.room_meets_foot(map, overlay, "1", id, Vector2i(1, 1)), "... and at its corner")
 	story.data = {"rooms": {"1": {"sides": "SFFF"}}}
-	beside[0] = 5.0 + 2.5
-	lay_made_up(map, overlay, "instance")
+	lay_made_up(map, overlay, "instance", 7.5)
 	check(GroundEdges.room_foot_gap(map, overlay, "1", id) > 2.0 and GroundEdges.room_meets_foot(map, overlay, "1", id, Vector2i(0, 1)),
 		"... and meet as one ground across an open slope (letter S) %.1f apart" % GroundEdges.room_foot_gap(map, overlay, "1", id))
 	layout.story = null
-	lay_made_up(map, overlay, "miniature")
+	lay_made_up(map, overlay, "miniature", 5.0)
 	check(GroundEdges.room_foot_gap(map, overlay, "1", id) == INF, "A miniature's footprint never meets the land's ground, whatever the level")
 
 ## The made-up space, said as a hand's layer of schema 4 says it, loaded and laid out through the layout's own entry
 ## points (OverlayIO, apply_spaces()); returns its record.
-func lay_made_up(map: MapCatalogue, overlay: MapOverlay, display: String) -> Dictionary:
+func lay_made_up(map: MapCatalogue, overlay: MapOverlay, display: String, level: float) -> Dictionary:
 	var file: String = "user://ground-edges-%d.json" % OS.get_process_id()
 	AtomicFile.write_text(file, JSON.stringify({"schema": 4, "world": "mume", "spaces": {"space:made-up": {"name": "Made Up", "family": "house",
 		"rooms": ["2"], "front": "1 north", "display": display, "origin": "hand",
@@ -118,6 +113,7 @@ func lay_made_up(map: MapCatalogue, overlay: MapOverlay, display: String) -> Dic
 	check(OverlayIO.load_files(overlay, [file], map), "The made-up space loads: %s" % overlay.error)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
 	map.layout.apply_spaces(overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), overlay.room_positions())
+	map.layout.space(&"space:made-up")["land"] = level
 	return map.layout.space(&"space:made-up")
 
 func real_map() -> void:
