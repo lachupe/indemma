@@ -8,7 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "b1114585f423 2026-12-04"
 stage: "shots"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "Proof deferred: native core required; runs on the test machine. town_sides_smoke timed out at 900 s in the shots session; no completed proof. Record-only handoff; no rerun."
 ---
 
 # FIX.669 — town_sides_smoke: lids missing or wrong at 11905, 1983, 2044, 1389

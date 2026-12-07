@@ -10,7 +10,7 @@ landed: "27796cedc0d9 2026-12-03"
 prove_by: "equipment_doll_smoke,test_layout_signals_contract.py"
 stage: "shots"
 branch: "fix/doll-crash-818"
-stage_note: "prove red on 2bf649aade only on the exit LEAK count when run alone (checks pass); waits for FIX.986 (the exit walk stops before the script keeper)"
+stage_note: "Proof deferred: native core required; runs on the test machine. Recorded prove checks pass on 2bf649aade; standalone exit LEAK failure waits for FIX.986. Record-only handoff; no rerun."
 ---
 
 # FIX.818 — Crash (signal 11) in EquipmentDoll.place_cells on opening the inventory after looting

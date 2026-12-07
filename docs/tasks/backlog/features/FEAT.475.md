@@ -7,10 +7,10 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "749bf731cf5f 2026-12-03"
-stage: "shots"
 prove_by: "list_row_smoke,tooltips_smoke,window_fit_smoke,test_hud_style_contract.py"
+stage: "shots"
 branch: "feat/ux-a-foundations"
-stage_note: "prove red on 2bf649aade only on the exit LEAK count when run alone (checks pass); waits for FIX.986 (the exit walk stops before the script keeper)"
+stage_note: "Proof deferred: native core required; runs on the test machine. Recorded prove checks pass on 2bf649aade; standalone exit LEAK failure waits for FIX.986. Record-only handoff; no rerun."
 ---
 
 # FEAT.475 — UI foundations: UI scale, one highlight, tooltips that name, list rows, size classes (UX review slice A)
