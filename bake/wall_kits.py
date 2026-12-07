@@ -23,6 +23,10 @@ def row(kit):
     return kits().get(kit, {})
 
 
+def way_files():
+    return table()["way_files"]
+
+
 def has(kit):
     return kit in kits()
 

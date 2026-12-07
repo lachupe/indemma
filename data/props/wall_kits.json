@@ -8,6 +8,7 @@
 		"timber_gate": {"file": "timber/gate-leaf", "size": [1.43, 3.46, 0.2], "pair": true}
 	},
 	"look_leaves": {"timber": {"has": ["gate"], "plain": true, "leaf": "timber_gate"}},
+	"way_files": {"gate": "gate", "gate_open": "gate-open", "gate_rock": "gate-rock"},
 	"kits": {
 		"dwarven": {
 			"dir": "dwarven",

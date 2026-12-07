@@ -35,6 +35,9 @@ static func timber_gate_leaf() -> Leaf:
 static func look_row(look: String) -> Dictionary:
 	return (table()["look_leaves"] as Dictionary).get(look, {})
 
+static func way_files() -> Dictionary:
+	return table()["way_files"]
+
 static func has(kit: String) -> bool:
 	return kits().has(kit)
 

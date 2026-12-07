@@ -150,7 +150,7 @@ static func climb_doorway(record: Dictionary) -> Dictionary:
 	return doorway(record.merged({"kind": EdgeWay.OPENING, "narrows": true, "door": {}, "doorway_prop": {}}, true))
 
 static func mouth_piece(family: String) -> String:
-	return "gate_rock" if ResourceLoader.exists(CaveRule.ROOT % [str(WallKits.FAMILIES.get(family, WallKits.FAMILIES[WallKits.DEFAULT_FAMILY])), WAY_FILES["gate_rock"]]) else "gate"
+	return "gate_rock" if ResourceLoader.exists(CaveRule.ROOT % [str(WallKits.FAMILIES.get(family, WallKits.FAMILIES[WallKits.DEFAULT_FAMILY])), WallKits.way_files()["gate_rock"]]) else "gate"
 
 static func across_kit(face: Dictionary, other: Dictionary) -> String:
 	var theirs: String = str(other.get("kit", ""))
@@ -173,8 +173,6 @@ static func narrows(catalogue: MapCatalogue, record: Dictionary) -> bool:
 	return terrains == ["CAVERN", "TUNNEL"]
 
 const WALLED_KINDS: PackedStringArray = [EdgeWay.CLOSED, EdgeWay.VOID, EdgeWay.OPENING, EdgeWay.OPEN, EdgeWay.DRAWN]
-
-const WAY_FILES: Dictionary = {"gate": "gate", "gate_open": "gate-open", "gate_rock": "gate-rock"}
 
 static func doorway(record: Dictionary) -> Dictionary:
 	var faces: Array = [record.get("kit_a", {}), record.get("kit_b", {})]
@@ -256,15 +254,15 @@ static func way_piece(record: Dictionary, family: String, piece: String) -> Dict
 	if piece == "gate":
 		for face: Dictionary in by_cause(faces):
 			if not str(face.get("look", "")).is_empty():
-				return {"file": "look/%s/gate" % str(face["look"]), "kit": "", "own": false, "piece": piece}
+				return {"file": "look/%s/%s" % [str(face["look"]), piece], "kit": "", "own": false, "piece": piece}
 	var packs: Array[String] = [WallKits.FAMILIES["natural"] if family == "natural" else ""]
 	for face: Variant in faces:
 		packs.append(face_pack(face as Dictionary))
 	var pack: String = WallKits.FAMILIES["natural"] if WallKits.FAMILIES["natural"] in packs \
 		else WallKits.FAMILIES["worked"] if WallKits.FAMILIES["worked"] in packs else ""
-	if pack.is_empty() or not ResourceLoader.exists(CaveRule.ROOT % [pack, WAY_FILES[piece]]):
+	if pack.is_empty() or not ResourceLoader.exists(CaveRule.ROOT % [pack, WallKits.way_files()[piece]]):
 		return {"file": "", "kit": "", "own": false, "piece": piece}
-	return {"file": "%s/%s" % [pack, WAY_FILES[piece]], "kit": "", "own": false, "piece": piece}
+	return {"file": "%s/%s" % [pack, WallKits.way_files()[piece]], "kit": "", "own": false, "piece": piece}
 
 static func by_cause(faces: Array) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []

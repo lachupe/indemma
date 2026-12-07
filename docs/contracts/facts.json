@@ -5661,7 +5661,7 @@
   },
   {
    "id": "wall.kit_table",
-   "sees": "which pieces, variants, door leaves and colour each wall kit has, which kit stands under a roof, how often a wall is varied, the gate leaves no kit owns (iron, timber) and which wall look hangs one",
+   "sees": "which pieces, variants, door leaves and colour each wall kit has, which kit stands under a roof, how often a wall is varied, the gate leaves no kit owns (iron, timber), which wall look hangs one, and the file each way piece (gate, open gate, rock gate) has in a pack",
    "stage": "shared data",
    "owner": "data/props/wall_kits.json",
    "record": "",
@@ -5678,7 +5678,7 @@
    ],
    "forbid": [
     {
-     "pattern": "^\\s*(const|static\\s+var)\\s+(KITS|ROOFED_KITS|VARIED_SHARE|DESOLATION|IRON_GATE_LEAF|TIMBER_GATE_LEAF)\\b|^\\s*(const|static\\s+var)\\s+LOOK_LEAVES\\s*:\\s*Dictionary\\b|^(KIT_BASE|ROOFED_KITS|LOOK_LEAVES)\\s*=\\s*\\{",
+     "pattern": "^\\s*(const|static\\s+var)\\s+(KITS|ROOFED_KITS|VARIED_SHARE|DESOLATION|IRON_GATE_LEAF|TIMBER_GATE_LEAF|WAY_FILES)\\b|^\\s*(const|static\\s+var)\\s+LOOK_LEAVES\\s*:\\s*Dictionary\\b|^(KIT_BASE|ROOFED_KITS|LOOK_LEAVES|WAY_FILES)\\s*=\\s*\\{",
      "paths": [
       "src/*.gd",
       "bake/*.gd",
