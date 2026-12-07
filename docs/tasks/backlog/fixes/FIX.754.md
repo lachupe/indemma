@@ -1,15 +1,15 @@
 ---
 id: "FIX.754"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "b5d85a693a3c 2026-12-04"
-stage: "shots"
+stage: "fixing"
 branch: "fix/lane7-props-drawing"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "verification 2026-12-07: failed, see the record"
 ---
 
 # FIX.754 — Scattered bones, skulls and armour drawn as props do not change with zoom (the amount rule rises only for cover kinds on the dial)
@@ -69,3 +69,18 @@ Rooms from this record's own evidence, for tools/verify_tickets.py capture.
 
 Capture rooms: 17755 (A Scorched Trail: bones near and far)
 Capture views: far
+
+## Verification 2026-12-07: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: the same skulls, ribs and bones stand at the same spots at every zoom: close at 16 m (17755-close), play at 46 m (17755-play-north, cropped to the same area) and overview at 120 m (17755-overview, cropped). Zooming in adds no pieces. 17755-far is too far to count.
+
+Look at: room 17755 A Scorched Trail in daylight, one fixed framing on the trail at three zooms (16, 46 and 120 m), cropped to the same area so the skulls can be counted
+
+Pictures:
+- <storage>/ticket-shots/shots1207-r0/FIX.754/17755-play-north.png
+- <storage>/ticket-shots/shots1207-r0/FIX.754/17755-play-south.png
+- <storage>/ticket-shots/shots1207-r0/FIX.754/17755-overview.png
+- <storage>/ticket-shots/shots1207-r0/FIX.754/17755-close.png
+- <storage>/ticket-shots/shots1207-r0/FIX.754/17755-far.png

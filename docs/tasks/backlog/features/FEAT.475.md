@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "749bf731cf5f 2026-12-03"
 stage: "shots"
+prove_by: "list_row_smoke,tooltips_smoke,window_fit_smoke,test_hud_style_contract.py"
 branch: "feat/ux-a-foundations"
 stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---

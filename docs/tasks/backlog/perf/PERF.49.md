@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "b14a664bf52d 2026-12-05"
 stage: "shots"
+prove_by: "client_actions_smoke,command_engine_smoke,gag_engine_smoke"
 branch: "perf/49-actions-once"
 stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "896c3293e037 2026-12-05"
 stage: "shots"
+prove_by: "test_exit_rule.py,exit_rule_smoke"
 branch: "fix/exit-predicate-925"
 stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---

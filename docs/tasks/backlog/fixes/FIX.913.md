@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "dac59524029e 2026-12-05"
 stage: "shots"
+prove_by: "test_drawn_frames.py"
 branch: "fix/headless-load-hang"
 stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---

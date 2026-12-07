@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "ac450dc2068f 2026-12-06"
 stage: "shots"
+prove_by: "test_cave_shell_ways.py"
 branch: "wide12/caves-wayfloor"
 stage_note: "landed 2026-12-06; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---

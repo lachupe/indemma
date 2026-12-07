@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "1ae320bef47e 2026-12-06"
 stage: "shots"
+prove_by: "audio_command_smoke,test_audio_no_game_text.py"
 branch: "feat/audio-commands-535"
 stage_note: "landed 2026-12-06; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---

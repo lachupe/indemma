@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "f8a007b0c32c 2026-12-03"
 stage: "shots"
+prove_by: "account_select_smoke,account_screen_smoke"
 branch: "feat/ux-b-startup"
 stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---

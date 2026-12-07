@@ -1,15 +1,13 @@
 ---
 id: "FEAT.485"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "ui/console"
 renamed_from: []
 owner: "unassigned"
 landed: "a6d73232a219 2026-12-03"
-stage: "shots"
-branch: "feat/timestamps-485"
-stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "2bf649aadea6 2026-12-07 log_settings_smoke,peeks_smoke,settings_sections_smoke,time_gutter_smoke,transcript_filter_smoke"
 ---
 
 # FEAT.485 — Timestamps on a key in the Transcript and the Log
