@@ -994,7 +994,8 @@
     "tests/test_side_kit_t2.py",
     "tests/edge_kinds_smoke.gd",
     "tests/wall_kits_smoke.gd",
-    "tests/test_edges_kits.py"
+    "tests/test_edges_kits.py",
+    "tests/test_edges_doorways.py"
    ],
    "drawn_check": "bake/side_kits.py own_module(): T2, the side stage stops (NoKit) on any worked face it lays with no kit, no look and no stated dungeon",
    "ticket": "FIX.793",

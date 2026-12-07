@@ -4,7 +4,8 @@ import math
 
 import numpy as np
 
-from bake import wall_kits
+from bake import doorway_openings, wall_kits
+from bake.edges import doors
 from bake.room_facts import facts, look
 from bake.room_facts import presentation as p
 from bake.room_facts.catalogue import SIDES
@@ -14,8 +15,16 @@ from bake.sides import boundary, door_models
 PARAPET_LOW = 1.6
 CREST_LOW = 1.2
 NATURAL_FAMILIES = ("den", "perch")
-PACK_WALL = "res://assets/%s/template-wall.glb"
+PACK_FILE = "res://assets/%s/%s.glb"
+WALL_FILE = "template-wall"
 DEFAULT_FAMILY = "natural"
+ASSETS = "res://assets/"
+MODEL = ".glb"
+FAMILY_CAUSES = ("cave", "building", "stone")
+LOOK_CAUSES = ("cave", "building", "")
+WALL_DOORS = ("wall", "furniture", "cloth")
+LOOK_DOORS = ("cloth", "barred")
+CLOSURES = ("closure_a", "closure_b")
 TABLE_PIECES = ("wall", "wall_half", "wall_detail", "corner", "gate", "gate_open")
 WALLED_KINDS = ("closed", "void", "opening", "open", "drawn")
 WAY_KINDS = ("opening", "open", "drawn")
@@ -23,9 +32,26 @@ NARROW_KINDS = ("open", "opening")
 NARROW_TERRAINS = ["CAVERN", "TUNNEL"]
 
 
-def available(family):
+def pack_of(family):
     packs = wall_kits.packs()
-    return door_models.exists(PACK_WALL % packs.get(family, packs[DEFAULT_FAMILY]))
+    return str(packs.get(family, packs[DEFAULT_FAMILY]))
+
+
+def available(family):
+    return door_models.exists(PACK_FILE % (pack_of(family), WALL_FILE))
+
+
+def pack_has(pack, piece):
+    return door_models.exists(PACK_FILE % (pack, wall_kits.way_files()[piece]))
+
+
+def under_assets(path):
+    return path[len(ASSETS):] if path.startswith(ASSETS) else path
+
+
+def model_file(path):
+    file = under_assets(path)
+    return file[:-len(MODEL)] if file.endswith(MODEL) else file
 
 
 def written(value):
@@ -148,8 +174,112 @@ def face_pack(face):
     return ""
 
 
-def wear(step, record):
-    narrowing = narrows(step, record)
+def mouth_piece(family):
+    return "gate_rock" if pack_has(pack_of(family), "gate_rock") else "gate"
+
+
+def by_cause(faces):
+    out = []
+    for cause in LOOK_CAUSES:
+        for face in faces:
+            if face and face not in out and (not cause or str(face.get("cause", "")) == cause):
+                out.append(face)
+    return out
+
+
+def no_piece(piece):
+    return {"file": "", "kit": "", "own": False, "piece": piece}
+
+
+def way_piece(record, family, piece):
+    faces = [record.get("kit_a", {}), record.get("kit_b", {})]
+    kits = [str(record.get("side_kit", ""))] + [str(face.get("kit", "")) for face in faces]
+    for wanted in ((piece, "gate") if piece == "gate_rock" else (piece,)):
+        for kit in kits:
+            if kit and wall_kits.base(kit) == family and wall_kits.has_piece(kit, wanted):
+                return {"file": model_file(wall_kits.path_of(kit, wanted)), "kit": kit, "own": True, "piece": wanted}
+    if piece == "gate_open":
+        return no_piece(piece)
+    if piece == "gate":
+        for face in by_cause(faces):
+            if str(face.get("look", "")):
+                return {"file": "look/%s/%s" % (face["look"], piece), "kit": "", "own": False, "piece": piece}
+    packs = wall_kits.packs()
+    worn = [packs["natural"] if family == "natural" else ""] + [face_pack(face) for face in faces]
+    pack = packs["natural"] if packs["natural"] in worn else packs["worked"] if packs["worked"] in worn else ""
+    if not pack or not pack_has(pack, piece):
+        return no_piece(piece)
+    return {"file": "%s/%s" % (pack, wall_kits.way_files()[piece]), "kit": "", "own": False, "piece": piece}
+
+
+def prop_stands(record):
+    prop = record.get("doorway_prop", {})
+    return isinstance(prop, dict) and bool(prop) and not prop.get("dropped", False)
+
+
+def walled_door(door):
+    made = str(door.get("family", ""))
+    if not made and str(door.get("look", "")) in LOOK_DOORS:
+        made = str(door["look"])
+    return made in WALL_DOORS or (made == "rock" and doors.door_wall(str(door.get("named", "")))) \
+        or p.seamless_door({"door_flags": door.get("flags", [])})
+
+
+def piece_in(record, family, door, mouth, arch, open_arch):
+    if not door and prop_stands(record):
+        return ""
+    if mouth:
+        return mouth_piece(family)
+    if door and not walled_door(door):
+        return "gate"
+    if open_arch["own"]:
+        return "gate_open" if str(record.get("arch", {}).get("kind", "")) == "elven_open" else ""
+    if not door and arch["file"]:
+        kind = str(record.get("kind", ""))
+        stone = any(str(record.get(closure, {}).get("kind", "")) == "stone" for closure in CLOSURES)
+        if (arch["own"] and kind in WAY_KINDS) or (kind == "open" and stone):
+            return "gate"
+    return ""
+
+
+def doorway(record):
+    faces = [record.get("kit_a", {}), record.get("kit_b", {})]
+    family = ""
+    for cause in FAMILY_CAUSES:
+        for face in faces:
+            if not family and face and str(face.get("cause", "")) == cause:
+                family = str(face["family"])
+    door = record.get("door", {}) if isinstance(record.get("door", {}), dict) else {}
+    mouth = bool(record.get("narrows", False)) or any(bool(record.get(closure, {}).get("mouth", False)) for closure in CLOSURES)
+    arch = way_piece(record, family, "gate")
+    open_arch = way_piece(record, family, "gate_open")
+    piece = piece_in(record, family, door, mouth, arch, open_arch)
+    if not piece:
+        return {"piece": "", "file": "", "family": family, "kit": arch["kit"] or str(record.get("side_kit", "")), "arch": arch["file"]}
+    stands = way_piece(record, family, piece)
+    if not stands["file"]:
+        return {"piece": "", "file": "", "family": family, "kit": "", "arch": ""}
+    named = "client" if piece == "gate" and not mouth and open_arch["own"] and not wall_kits.hangs_leaf(open_arch["kit"]) else piece
+    file = stands["file"]
+    if stands["own"]:
+        varied = wall_kits.variant(stands["kit"], stands["piece"], str(record.get("key", "")))
+        if varied and varied != wall_kits.PLAIN:
+            file = model_file(wall_kits.ROOT % varied)
+    return {"piece": named, "file": file, "family": family, "kit": stands["kit"], "arch": arch["file"], "of": stands["piece"],
+            "opening": doorway_openings.of(file), "drawn": doorway_openings.drawn_file(file)}
+
+
+def void_way(record):
+    return record.get("kind", "") == "void" and not str(record.get("b", "")) and bool(record.get("exit_a", False))
+
+
+def climb_doorway(record):
+    if not record.get("kit_a", {}) and not record.get("kit_b", {}):
+        return {}
+    return doorway({**record, "kind": "opening", "narrows": True, "door": {}, "doorway_prop": {}})
+
+
+def wear(step, record, narrowing):
     c = step.catalogue
     a_id, b_id = str(record.get("a", "")), str(record.get("b", ""))
     if outdoors(step, a_id):
@@ -179,7 +309,17 @@ def wear(step, record):
     return True
 
 
+def stand(record, narrowing):
+    if record["kind"] not in ("closed", "void"):
+        record["doorway"] = doorway({**record, "narrows": narrowing})
+    elif void_way(record):
+        record["doorway"] = doorway({**record, "kind": "opening", "narrows": narrowing})
+    record["climb_doorway"] = climb_doorway(record)
+
+
 def annotate(step, record):
     if record.get("kind", "") not in WALLED_KINDS:
         return
-    wear(step, record)
+    narrowing = narrows(step, record)
+    if wear(step, record, narrowing):
+        stand(record, narrowing)
