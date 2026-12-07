@@ -1,15 +1,13 @@
 ---
 id: "FIX.917"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "52cf13dcab06 2026-12-06"
-stage: "shots"
-prove_by: "head_ties_smoke"
-stage_note: "landed 2026-12-06; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "f346b0811c88 2026-12-07 head_ties_smoke"
 ---
 
 # FIX.917 — Casting animation twists the dwarf body's lower face (jaw/beard)

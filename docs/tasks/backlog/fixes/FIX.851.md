@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "1a58faa9d5db 2026-12-04"
 stage: "shots"
+prove_by: "entrance_models_smoke"
 stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
