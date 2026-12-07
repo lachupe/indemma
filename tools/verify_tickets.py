@@ -555,7 +555,7 @@ def run_capture(out: Path, local: bool, timeout: int | None) -> int:
         host = ssh[-1]
         (out / "raw").mkdir(exist_ok=True)
         subprocess.run(["rsync", "-a", f"{host}:{rout}/raw/*.png", f"{out}/raw/"], capture_output=True)
-        subprocess.run(["rsync", "-a", f"{host}:{rout}/raw/run/godot.log", f"{out}/raw/"], capture_output=True)
+        subprocess.run(["rsync", "-a", f"{host}:{rout}/raw/run/godot*.log", f"{out}/raw/"], capture_output=True)
     (out / "capture.log").write_text(log)
     head = re.search(r"^VERIFY HEAD (\w+)", log, re.M)
     index["head"] = head[1] if head else None
