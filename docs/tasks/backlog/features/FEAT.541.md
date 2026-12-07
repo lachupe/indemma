@@ -1,0 +1,44 @@
+---
+id: "FEAT.541"
+kind: "feature"
+status: "open"
+priority: "P3"
+area: "feature"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FEAT.541 — Event rules (#event): a player's rule that wakes on a typed event or a GMCP package, in the client language after the line engine
+## Goal and scope
+
+ADR 0272 decision 2. A player's rule that wakes on a typed event (MMapper.* packages) or a MUME GMCP package
+(`Char.Vitals` and the rest), tt++'s `#event` form, on the one line engine's rule store (ADR 0213, 0214). A GMCP-only fact
+never becomes a line, so `#action` cannot react to it (sound review 3, C). Shipped behaviour does not move into such rules
+(ADR 0272 decision 1).
+
+Fact and owner: new: client.event_rules, owner the client language's rule store (FEAT.457)
+
+## Acceptance
+
+- `#event {Char.Vitals} {...}` runs when that package arrives; the names are one written list of event names.
+
+## Validation
+
+Rule tests on made events; quick_gate.
+
+## Decisions and evidence
+
+ADR 0272 (the user, 2026-12-06, on Fable's sound review 3, section E).
+
+## Handoff / resume
+
+Updated: 2026-12-06 CET
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: none until FEAT.456 and FEAT.457 are built
+Blockers / unverified: FEAT.456 (the line engine), the language's conditionals
+
+### 2026-12-06 (Fable client review)
+
+- Fable's client review (<storage>/ui/client-review-fable.md, 4, 5.2 item 2 and 5, 5.4 step 3): this ticket no longer waits for FEAT.456; the blocker line was a mistake of bundling. Blockers now: FEAT.457 slice 3 and the conditionals of step 2 (FEAT.545). Events come from `PackageRouter.on_every` and the client's own list, not from lines. Event names are the package names as written (`Char.Vitals`, `MMapper.Combat.Event`, the list in `src/runtime/session/protocol.gd`) plus `connected`, `disconnected`, `playing`, `left`, `room`, `target`; payload read as `$event.<field>`, sub-kinds tested with `#if`. Tests guard: a made package runs the rule once; an unknown name is a diagnostic; no shipped file holds `#event`.

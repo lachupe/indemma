@@ -57,9 +57,9 @@ static func args() -> Dictionary:
 static func require() -> String:
 	var selected: String = argument("map")
 	if selected.is_empty():
-		push_error("No map supplied. Add -- --map=/absolute/path/to/map.xml to the command.")
+		push_error("No map supplied. Add -- --map=<a map seed folder, data/map> to the command.")
 		return ""
-	if not FileAccess.file_exists(selected):
+	if not MapSeed.is_seed(selected):
 		push_error("Map not found: " + selected)
 		return ""
 	return selected

@@ -1,4 +1,4 @@
-# tier: map
+# tier: nightly
 extends "res://tests/test_support.gd"
 
 # The land's ground of level 0 kept in memory (docs/current/world-streaming.md, "Level 0 residency"; WorldTerrain
@@ -148,22 +148,6 @@ func compare_fresh(terrain: Node3D, what: String) -> void:
 		kept["mask"].left(8), kept_chain.left(8), kept["grounds"].left(8), kept["roads"].left(8), kept["offsets"].left(8),
 		"" if same else " -- DIFFERS"])
 
-## Step 8: the base's bytes for one input, frozen. The whole pass has one implementation (GroundRaster.build(), which
-## the worker's job and the main thread's fallback both run), so "worker == main" compares it with itself; what holds
-## the pass to what it made before are the md5s of the mask, the grounds, the roads and the offsets for one input,
-## whose md5 is the reference's "input" (input_digest(): the level's table, the surface's box, the footprints, the
-## load's offsets, the paths' rows where they are painted).
-##
-## Since 2026-10-04 (the user: "Yes, fixture") the digests are frozen on a fixed test map, no longer on adra.xml with
-## the shipped layers, which every data landing moved: tests/ground_model_fixture_smoke.gd (fast tier) holds the pass
-## to its FROZEN and FROZEN_PATHS on tests/fixtures/ground_map.xml, with tests/fixtures/ground_map.json as its only
-## layer and a made-up land, so that only a change of the ground's code moves them. On the map given here frozen() is
-## a report: it prints the input's and the base's digests and never fails on them (`strict` off, reference() empty).
-## The values frozen on adra.xml until then, and their history, are in this file's history.
-##
-## The fixture test sets `strict` and gives its references: there a differing input fails and says so, with the values
-## to freeze again (after checking that nothing but the input changed); --refreeze-ok (or INDEMMA_GROUND_REFREEZE=1)
-## makes that a warning.
 var strict: bool = false
 
 ## The frozen digests with the paths painted (`paths_on`) or not: none on the live map (a report); the fixture test's own.
@@ -307,6 +291,7 @@ func run() -> void:
 	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
 		return
+	mem("world loaded")
 	check(app.catalogue != null and app.world_terrain.surface != null and app.world_terrain.surface.loaded,
 		"the map and the land are loaded")
 	if app.catalogue == null or app.world_terrain.surface == null or not app.world_terrain.surface.loaded:
@@ -333,14 +318,19 @@ func run() -> void:
 		terrain.build_mask_base(catalogue, app.window, true)
 		await settle()
 	frozen(terrain, catalogue, "after the load")
+	mem("frozen")
 	if argument("paths", "on") != "off":
 		await paths_turned_on(terrain, catalogue)
-	# Only with --only=layout (step 5 alone): all of them otherwise.
+		mem("paths")
 	if not argument("only", "") == "layout":
 		await storeys_and_instance(terrain)
+		mem("storeys and instance")
 		await discovery(terrain, catalogue)
+		mem("discovery")
 		await sight(terrain, catalogue)
+		mem("sight")
 	await layout_edits(terrain, catalogue)
+	mem("layout edits")
 	end_test(1 if failed else 0)
 
 ## The trodden paths turned off and on again (MapLayout.paths_drawn, on by default since the switch; docs/current/ground-and-ways.md, "Trodden paths",

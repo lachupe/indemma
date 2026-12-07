@@ -36,6 +36,13 @@ class OffStoreyRows(unittest.TestCase):
         self.assertAlmostEqual(floors["10"], 8.0 + ml.STOREY)
         self.assertAlmostEqual(floors["11"], 8.0 + 4.6 + ml.STOREY)
 
+    def test_a_room_over_a_storey_zero_room_takes_the_land_not_that_rooms_floor(self):
+        realised = dict(self.realised, **{"14": (7.5, 5.5, 1, 1, 1)})
+        levels = dict(self.levels, **{"14": {"space": "s", "lift": 0}})
+        for under in (5.0, 20.0):
+            rows = ml.off_storey_rows(realised, levels, lambda east, north: 8.0, {"12": {"floor": under}})
+            self.assertEqual(rows["14"]["floor"], 8.0)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/local_spaces_base.gd"
 
+const SeedMaps = preload("res://tests/seed_maps.gd")
+
 # Local spaces, phases 1, 4 and 5 (docs/current/map-layout.md, "Frames and local spaces"), on made-up maps: no map is read. The half of
 # tests/local_spaces_smoke.gd that needs none, a test of its own in the fast tier since 2026-10-15 (FEAT.37, the user:
 # "I like moving the fast part of the test"); the real map's half is local_spaces_smoke.
@@ -16,7 +18,7 @@ extends "res://tests/local_spaces_base.gd"
 # drawn in a row on a long exit with a room nested in it, a cave of two rooms under a cap of rock,
 # and a cluster no exit reaches: the frames, the neighbours within them, the stacked storeys, the
 # fit check, the window, the miniatures and the model, picking, stepping in and out, and the distant
-# map (tools/spaces.gd writing and taking back its lines is local_spaces_smoke's). A storey whose ways up disagree about
+# map, and tools/geo_tool.gd writing and taking back a space's lines. A storey whose ways up disagree about
 # where it stands shows the local layout falling back to MMapper's offset.
 #
 # Then the rules (SpaceRules) on that map and on a second one: what each rule finds and how it is
@@ -221,12 +223,10 @@ func check_side_ways() -> void:
 	var xml_path: String = "user://local-spaces-side-%d.xml" % OS.get_process_id()
 	var overlay_path: String = "user://local-spaces-side-%d.json" % OS.get_process_id()
 	scratch.append_array([xml_path, overlay_path])
-	var file := FileAccess.open(xml_path, FileAccess.WRITE)
-	file.store_string(Maps.side_ways_map())
-	file.close()
+	SeedMaps.write(xml_path, Maps.side_ways_map())
 	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(Maps.side_ways_spaces())) == OK, "The nook's overlay is written")
 	var map := MapCatalogue.new()
-	check(map.load_xml(xml_path), map.error)
+	check(map.load_map(xml_path), map.error)
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, OverlayIO.stack(overlay_path), map), "The nook's overlay loads: " + overlay.error)
 	map.layout.apply_spaces(overlay.spaces())
@@ -361,14 +361,12 @@ func check_rules() -> void:
 	var rules_path: String = "user://local-spaces-rules2-%d.xml" % OS.get_process_id()
 	scratch.append_array([xml_path, rules_path])
 	for pair: Array in [[xml_path, Maps.made_up_map()], [rules_path, Maps.rules_map()]]:
-		var file := FileAccess.open(str(pair[0]), FileAccess.WRITE)
-		file.store_string(str(pair[1]))
-		file.close()
+		SeedMaps.write(str(pair[0]), str(pair[1]))
 	var overlay := MapOverlay.new()
 	OverlayIO.load_files(overlay, [], null, false)
 	# Phase 1's made-up map, the rules alone.
 	var map := MapCatalogue.new()
-	check(map.load_xml(xml_path), map.error)
+	check(map.load_map(xml_path), map.error)
 	var rules: SpaceRules = SpaceRulesLoad.derive(map, overlay, false)
 	map.layout.apply_spaces({}, rules)
 	var layout: MapLayout = map.layout
@@ -411,7 +409,7 @@ func check_rules() -> void:
 
 	# The rules map: ways up and down, a merge, a frame keeping its way in.
 	var second := MapCatalogue.new()
-	check(second.load_xml(rules_path), second.error)
+	check(second.load_map(rules_path), second.error)
 	var found: SpaceRules = SpaceRulesLoad.derive(second, overlay, false)
 	second.layout.apply_spaces({}, found)
 	layout = second.layout
@@ -614,12 +612,10 @@ func synthetic() -> void:
 	var xml_path: String = "user://local-spaces-test-%d.xml" % OS.get_process_id()
 	var overlay_path: String = "user://local-spaces-test-%d.json" % OS.get_process_id()
 	scratch.append_array([xml_path, overlay_path])
-	var file := FileAccess.open(xml_path, FileAccess.WRITE)
-	file.store_string(Maps.made_up_map())
-	file.close()
+	SeedMaps.write(xml_path, Maps.made_up_map())
 	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(Maps.made_up_spaces())) == OK, "The made-up overlay is written")
 	var map := MapCatalogue.new()
-	check(map.load_xml(xml_path), map.error)
+	check(map.load_map(xml_path), map.error)
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, OverlayIO.stack(overlay_path), map), "The made-up overlay loads: " + overlay.error)
 	var started: int = Time.get_ticks_usec()
@@ -629,8 +625,8 @@ func synthetic() -> void:
 	lap("the made-up map's frames")
 	await check_explorer(xml_path, overlay_path)
 	lap("the explorer on the made-up map")
-	# tools/spaces.gd's lines on this map (check_tool()) are tests/local_spaces_smoke.gd's: each change reads the shipped
-	# layers again, some 4 s, 40 s in all, too long for the fast tier.
+	check_tool(map, overlay_path)
+	lap("tools/geo_tool.gd on the made-up map")
 
 ## The layout of the made-up map's spaces, without the explorer.
 func check_frames(map: MapCatalogue, overlay: MapOverlay) -> void:
@@ -1066,3 +1062,58 @@ func check_explorer(xml_path: String, overlay_path: String) -> void:
 	app.queue_free()
 	await process_frame
 	app = null
+
+func geo(tool: RefCounted, script: String) -> Dictionary:
+	tool.reload_overlay()
+	return tool.apply_script(script)
+
+func check_tool(map: MapCatalogue, overlay_path: String) -> void:
+	var journal: String = "user://local-spaces-journal-%d" % OS.get_process_id()
+	var tool := GeoTool.new()
+	tool.journal.dir = journal
+	var layers: Array[String] = [overlay_path]
+	tool.layers = layers
+	var held := MapOverlay.new()
+	check(OverlayIO.load_files(held, layers, map), held.error)
+	check(OverlayIO.save_file(held, overlay_path) == OK, "The made-up overlay is saved as the game saves it")
+	var before: String = FileAccess.get_file_as_string(overlay_path)
+	tool.use_world(map, held, overlay_path)
+	var said: Dictionary = geo(tool, "space cottage:test\nsdraw instance")
+	check(bool(said.get("ok", false)), "Drawing the cottage as a portal is applied: %s" % [said])
+	var after: String = FileAccess.get_file_as_string(overlay_path)
+	check(differing_lines(before, after) == 1, "Setting a display writes one line: %d" % differing_lines(before, after))
+	var reread := MapOverlay.new()
+	check(OverlayIO.load_files(reread, layers, map), reread.error)
+	map.layout.apply_spaces(reread.spaces())
+	check(map.layout.space(&"cottage:test")["display"] == "portal" and map.layout.space(&"cottage:test")["display_by"] == "hand",
+		"and the cottage is a portal by hand")
+	said = geo(tool, "space cottage:test\nsdraw auto")
+	check(FileAccess.get_file_as_string(overlay_path) == before, "Taking it back leaves the file as it was: %s" % [said])
+	said = geo(tool, "space house:test\nssize 2 1")
+	after = FileAccess.get_file_as_string(overlay_path)
+	check(bool(said.get("ok", false)) and differing_lines(before, after) == 1 and '"size": [2.0, 1.0]' in after, "Sizing a footprint writes one line: %s" % [said])
+	OverlayIO.load_files(reread, layers, map)
+	map.layout.apply_spaces(reread.spaces())
+	check((LayoutPlacement.fit_in_units(map.layout.space(&"house:test"))["size"] as Vector2).is_equal_approx(Vector2(32.0, 16.0))
+		and map.layout.space(&"house:test")["footprint_by"] == "hand", "and the house stands as large as it was sized")
+	tool.reload_overlay()
+	said = tool.run(PackedStringArray(["undo"]), PackedStringArray())
+	check(FileAccess.get_file_as_string(overlay_path) == before, "and geo undo takes the line out again: %s" % [said])
+	said = geo(tool, "space closet:test\nsreject")
+	OverlayIO.load_files(reread, layers, map)
+	map.layout.apply_spaces(reread.spaces())
+	check(bool(said.get("ok", false)) and map.layout.space(&"closet:test").is_empty() and map.layout.frame_of("56") == &"tower:test",
+		"A rejected space is gone and its room back in the tower: %s" % [said])
+	tool.reload_overlay()
+	said = tool.run(PackedStringArray(["undo"]), PackedStringArray())
+	check(FileAccess.get_file_as_string(overlay_path) == before, "and geo undo takes it back, the file as it was: %s" % [said])
+	said = geo(tool, "space tower:test\nsmodel castle")
+	check(not bool(said.get("ok", false)) and FileAccess.get_file_as_string(overlay_path) == before, "A value the overlay does not know is refused, and nothing written")
+	said = geo(tool, "space nowhere:test\nsdraw instance")
+	check(not bool(said.get("ok", false)) and FileAccess.get_file_as_string(overlay_path) == before, "A space no layer names is refused")
+	var dir := DirAccess.open(journal)
+	if dir != null:
+		for name: String in dir.get_files():
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(journal + "/" + name))
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(journal))
+	map.layout.apply_spaces({})

@@ -4,7 +4,7 @@ A miniature is a found space the bake draws small, no cave: an IN-PLACE one (dis
 on the land at found's `realised` rects, drawn smaller than their cells) or a FRAME one (a table frame of kind `miniature` or `portal`: its
 rooms stand in the frame; on the land it is the model or icon on its found footprint). Its footprint is found's `footprint` (the cells it
 takes on the land, storey 0), the one footprint the client's ground (LayoutLand.ground_cells(), FIX.662), the bake's land cells
-(spaces.land_cells()) and the walls census (tools/place_walls_census.py --miniatures) read.
+(spaces.land_cells()) and the walls census (bake/tools/place_walls_census.py --miniatures) read.
 
 The rules, one function each, read by the side pass (bake/side_compose.py compose(), bake/side_pieces.run()) and the census alike:
   own_side()   an edge with a face that is a room of an in-place miniature is the miniature's own side: laid at the room's scale on its own
@@ -199,6 +199,7 @@ def touching(world, edges):
     if not cells:
         return {}
     rooms, out = world["rooms"], {}
+    grown = {(i + di, j + dj) for i, j in cells for di in (-1, 0, 1) for dj in (-1, 0, 1)}
     for e in edges:
         if e.get("kind") not in HELD_KINDS or e.get("dir_a") not in cb.SIDES or own_side(world, e) or course_gate(e):
             continue
@@ -208,6 +209,8 @@ def touching(world, edges):
         if st is None:
             continue
         pts = line_points(*st)
+        if not any((int(round(x / CELL)), int(round(y / CELL))) in grown for x, y in pts):
+            continue
         if touches(cells, pts):
             out[e["key"]] = owner_of(cells, pts)
     return out

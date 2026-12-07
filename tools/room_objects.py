@@ -46,14 +46,14 @@ in order, no other text."""
 
 
 def unique(map_path, out_path):
-    text = open(map_path, encoding='utf-8', errors='ignore').read()
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from bake import mapxml
     lines = collections.Counter()
     first = {}
-    for room in re.finditer(r'<room [^>]*?\bid="(\d+)"[^>]*>(.*?)</room>', text, re.S):
-        contents = re.search(r'<contents>(.*?)</contents>', room.group(2), re.S)
-        if not contents:
+    for room in mapxml.rooms_of(map_path):
+        if not room.contents:
             continue
-        for line in contents.group(1).split('\n'):
+        for line in room.contents.split('\n'):
             line = line.strip()
             if line:
                 lines[line] += 1

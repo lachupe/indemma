@@ -62,7 +62,7 @@ static func on_flee(dir: CombatDirector, event: Dictionary) -> void:
 static func hurry(dir: CombatDirector, view: EntityView) -> void:
 	if view == null:
 		return
-	dir._hurry_until = Time.get_ticks_msec() / 1000.0 + CombatDirector.HURRY_SECONDS
+	dir._hurry_until = CombatBlows.now_seconds(dir) + CombatDirector.HURRY_SECONDS
 	dir._hurry_stepped = false
 	for runner: EntityView in [view, RoomOccupants.mover(view)]:
 		runner.set_hurry(true)
@@ -324,27 +324,20 @@ static func spoken_name(name: String) -> String:
 		bare = bare.substr(1, bare.length() - 2).strip_edges()
 	return bare.substr(0, 1).to_upper() + bare.substr(1)
 
-## Somebody died: the transcript is told, and the figure lies dead with "Dead" over it, large.
 static func on_death(dir: CombatDirector, event: Dictionary) -> void:
 	var name: String = str(event.get("actor", ""))
-	# A death heard in the next room names nobody (MMapper: "You hear a death cry from the south.", the way in
-	# `detail`): it is said, and no figure here is touched.
 	if name.is_empty():
 		var way: String = str(event.get("detail", ""))
 		if not way.is_empty():
 			dir.notice.emit("A death cry from the %s." % ("above" if way == "up" else "below" if way == "down" else way))
 		return
-	# MUME takes the dead out of the room's list just before it says they died: the one of that name just taken out
-	# is the one that died, rather than a look-alike still standing (RoomOccupants.dying_departure(), TODO FIX.28).
 	var departed: EntityView = null
 	if dir.occupants != null and not CombatFeed.is_you(name):
 		departed = dir.occupants.dying_departure(name)
 	var view: EntityView = departed if departed != null else dir.figure(name)
 	if view != null:
-		# The blows on it still waiting land first: the death line comes after them.
 		CombatBlows.flush(dir, [view])
-	# The player's death jolts the view once (FIX.16.4): a second death line before the relocation
-	# does not.
+		dir.fx.slain(view, CombatBlows.now_seconds(dir))
 	if (CombatFeed.is_you(name) or (view != null and view == dir.actor)) and not dir._own_dead:
 		dir.jolt.emit(CombatDirector.JOLT)
 	if CombatFeed.is_you(name):
@@ -355,22 +348,18 @@ static func on_death(dir: CombatDirector, event: Dictionary) -> void:
 		return
 	CombatBlows.say(dir, view, "Dead", CombatDirector.INCOMING if view == dir.actor else CombatDirector.BYSTANDER, FloatingText.LARGE)
 	if view == dir.actor:
-		# The player: dead where they fell, until the relocation to the death hall (body_moved()).
 		dir._own_dead = true
-		dir._own_dead_at = Time.get_ticks_msec() / 1000.0
+		dir._own_dead_at = CombatBlows.now_seconds(dir)
 		dir._knocked_at = -1.0
 		dir._casts.erase(dir.actor.get_instance_id())
 		dir.actor.set_casting(false)
 		dir.actor.set_hurry(false)
 		dir._hurried.erase(dir.actor)
-		# And the player's corpse lies where they fell, as anyone's does: MUME lists it among the
-		# room's objects from here (RoomOccupants.note_own_corpse(), TODO FIX.138).
 		if dir.occupants != null:
 			dir.occupants.note_own_corpse()
 	var id: int = dir.figure_id(name) if departed == null else -1
 	if id >= 0:
 		dir.occupants.mark_dead(id)
-	# Nothing MUME said was on it lasts past death, nor any action it was concentrating on.
 	dir.end_ring(view, "fading")
 	view.marks.clear_affects()
 	view.set_engaged(false)
@@ -386,19 +375,16 @@ static func on_afflicted(dir: CombatDirector, who: String, state: String, _event
 	view.marks.set_affect(state, true)
 	CombatBlows.say(dir, view, str(HARM_WORDS.get(state, state.capitalize())), CombatDirector.INCOMING if view == dir.actor else CombatDirector.BYSTANDER)
 
-## A lasting effect took hold on somebody (a heal landing too), wore off, or was renewed. Up and
-## refresh wash the figure briefly in the effect's colour (AFFECT_COLOURS) and record it; down washes
-## it dim and fading and forgets it. A heal is only the wash: nothing lasts of it. A harmful state's
-## end (an affect down with its word) takes its tint, drips or hold away.
-##
-## Words float beside the figure only for a moment the place table calls critical (data/ui/message_places.json: a
-## protection lost, armour, shield, sanctuary); the wash says the rest (the user, 2026-12-04: "No need to write text
-## messages on affects, on most of them, i guess. May be armour, shield and sanctuary down, but for sure not thirsty
-## and hungry").
 static func on_affect(dir: CombatDirector, who: String, effect: String, phase: String, _event: Dictionary) -> void:
 	var view: EntityView = dir.figure(who)
-	if view == null or effect.is_empty():
+	if effect.is_empty():
 		return
+	if not effect in CombatFeed.HARMS and (phase == "up" or (phase == "refresh" and effect == "heal")):
+		dir.fx.play(FxPlayer.affect_cue(effect), {"target": view, "yours": CombatFeed.is_you(who)})
+	if view == null:
+		return
+	if phase != "down" and dir._casts.has(view.get_instance_id()) and Spells.aim_of(effect) == Spells.SELF:
+		CombatBlows.release(dir, view, effect, who)
 	var spoken: String = effect.substr(0, 1).to_upper() + effect.substr(1)
 	if effect in CombatFeed.HARMS:
 		view.marks.set_affect(effect, phase != "down")
@@ -422,12 +408,12 @@ static func on_self(dir: CombatDirector, event: Dictionary) -> void:
 		return
 	match str(event.get("phase", "")):
 		"stunned":
-			# Stunned is lying on the ground, dazed, in MUME, not a stagger.
 			dir.daze_actor()
 			CombatBlows.say(dir, dir.actor, "Stunned", CombatDirector.INCOMING)
 		"fell":
-			# "You fall, and hit yourself!" (an earthquake), "You lose your balance and fall!"
 			dir.fall_actor()
+			if str(event.get("detail", "")) == "earthquake":
+				dir.fx.play("self/fell", {"target": dir.actor})
 			CombatBlows.say(dir, dir.actor, "Fell", CombatDirector.INCOMING)
 		"sleepy":
 			CombatBlows.say(dir, dir.actor, "Sleepy…", CombatDirector.BYSTANDER)
@@ -435,6 +421,4 @@ static func on_self(dir: CombatDirector, event: Dictionary) -> void:
 			dir._knocked_at = -1.0
 			dir.actor.set_pose("standing")
 		"remounted":
-			# "You find and remount a pony, and begin to ride again." (after a ZBLAM): up, and back in the saddle of
-			# the mount Room.Chars pairs the player with (EntityView.saddle_wanted, RoomOccupants.seat_own()).
 			dir.remount_actor()

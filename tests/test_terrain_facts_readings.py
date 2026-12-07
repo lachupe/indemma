@@ -11,6 +11,7 @@ readings' heights as soft facts weighed by the reader's basis, `context` written
 
     python3 -m unittest tests.test_terrain_facts_readings
 """
+# reads: world
 import json
 import os
 import sys

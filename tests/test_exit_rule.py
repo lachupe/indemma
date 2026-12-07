@@ -1,9 +1,10 @@
 """FIX.925 (ADR 0212): what an exit of the map is, one rule in both languages. bake/exit_rule.py, through bake/mapxml.py's reading of
-the made-up map tests/fixtures/parity/exit_rule.xml (one exit for each flag MMapper writes), answers every exit as
+the made-up map tests/fixtures/parity/exit_rule/ (a map seed) (one exit for each flag MMapper writes), answers every exit as
 tests/fixtures/parity/exit_rule.json says; tests/exit_rule_smoke.gd holds ExitRule and MapCatalogue to the same rows.
 
     python3 -m unittest tests.test_exit_rule
 """
+# reads: world
 import gzip
 import json
 import os

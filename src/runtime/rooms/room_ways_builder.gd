@@ -111,15 +111,14 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 	var key: String = "%s|%s|%s|%s|%s|%s|%s|%.2f,%.2f|%.2f|%s|%s" % [kind, direction, material, lining, family, kit, door, size.x, size.y,
 		RoomWays.reach_of(anchor, direction), model, walled] \
 		+ ("|%s" % [anchor["lining_tops"]] if anchor.has("lining_tops") else "") \
-		+ "|%s|%d|%s|%s|%.2f" % [anchor[WayMouth.FINISH], anchor[WayMouth.SEED], RoomLayout.baked(anchor), anchor.get(WayMouth.TOPS, ""),
+		+ "|%s|%d|%s|%s|%.2f" % [anchor[WayMouth.FINISH], anchor[WayMouth.SEED], RoomWays.shell_cut(anchor), anchor.get(WayMouth.TOPS, ""),
 			float(anchor.get(WayMouth.ARROW_Y, 0.0))]
-	if not _meshes.has(key):
+	var meshes: Array = ModelMeshes.keep(_meshes, key, func() -> Array:
 		var mesher := Mesher.new(kit, RoomCeiling.swatch(family) if kit else Vector2.ZERO)
 		mesher.own_normals = walled
 		shape(mesher, kind, direction, size, material, lining, door, anchor)
-		_meshes[key] = [mesher.solid_mesh(), mesher.plain_mesh(), mesher.rough_mesh(), mesher.model, mesher.timber_mesh(), mesher.dark_mesh(), mesher.shaft_mesh(),
-			mesher.colour_of(mesher.shaft_stuff)]
-	var meshes: Array = _meshes[key]
+		return [mesher.solid_mesh(), mesher.plain_mesh(), mesher.rough_mesh(), mesher.model, mesher.timber_mesh(), mesher.dark_mesh(), mesher.shaft_mesh(),
+			mesher.colour_of(mesher.shaft_stuff)])
 	if meshes[2] != null:
 		# A ledge's rock, in the rock of the face it climbs (MapRoomView.build_face()), so that the two are one cliff.
 		var rock := MeshInstance3D.new()
@@ -476,9 +475,7 @@ static func way_model(piece: String, up: bool, h: float, size: Vector2) -> MeshI
 	# A turn about Y by φ takes atan2(z, x) down by φ: φ = start + 90 brings the first tread to -90. The mirror (z -> -z)
 	# comes first, so the turn is about the mirrored model: φ' = -φ in its own frame.
 	var key: String = "model|%s|%s" % [piece, up]
-	if not _meshes.has(key):
-		_meshes[key] = turned(NatureKit.mesh(piece), deg_to_rad(start + 90.0) * mirror)
-	node.mesh = _meshes[key]
+	node.mesh = ModelMeshes.keep(_meshes, key, func() -> Mesh: return turned(NatureKit.mesh(piece), deg_to_rad(start + 90.0) * mirror))
 	node.scale = Vector3(spread, tall, spread * mirror)
 	return node
 
@@ -615,20 +612,18 @@ static func shape(m: Mesher, kind: String, direction: String, size: Vector2, mat
 				m.steps += FLIGHT_STEPS
 		"slope":
 			var slope_model: String = str(anchor.get("way_model", ""))
+			if not WayMouth.lays_piece(kind, anchor, hewn(kind, material, lining)):
+				return
 			if hewn(kind, material, lining):
-				# A slope in a built place or on a road is cut as steps, not left a bare wedge (FIX.47, FIX.290): a stair model
-				# where one fits (model_kind()), else the built flight.
 				if slope_model.is_empty():
 					m.flight(up, size, material)
 				else:
 					m.model = slope_model
 					m.steps += FLIGHT_STEPS
 			elif not slope_model.is_empty():
-				# A natural slope is the way kit's ramp (the scree slope, textured, seated in the land; model_material()).
 				m.model = slope_model
 				m.ramps += 1
 			else:
-				# Only where the kit is not installed: the bare wedge (FIX.290 counts these: none with the kit).
 				m.slope(up, size, material)
 				m.bare += 1
 

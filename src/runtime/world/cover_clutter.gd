@@ -478,12 +478,17 @@ func build_chunk(window: MapWindow, chunk: Vector2i, until: int = 0) -> bool:
 	add_child(node)
 	chunks[chunk] = node
 	chunk_builds += 1
+	KitLoad.when_in(ModelMeshes.under(node), _renew_chunk.bind(chunk, node))
 	return true
 
-## A mesh's batch of `poses` ([Transform3D, custom]): the near ranks first, then the far ones by the t they start at (DialFollow draws
-## the first ones only), on the dial where its material takes it (the clumps' shader, a palette material), else all at their size.
+func _renew_chunk(chunk: Vector2i, node: Node3D) -> void:
+	if chunks.get(chunk) != node or attached == null or not _plans.has(chunk):
+		return
+	free_chunk(chunk)
+	build_chunk(attached, chunk)
+
 func batch_of(key: String, poses: Array) -> MultiMeshInstance3D:
-	var mesh: Mesh = _meshes[key]
+	var mesh: Mesh = model_mesh(key.trim_prefix("model|")) if key.begins_with("model|") else _meshes[key]
 	var on: bool = key.begins_with("clump|") or DialRanks.palette_drawn(mesh, null)
 	var kept: Array = poses.filter(func(e: Array) -> bool: return on or (e[1] as Color).r <= 0.0)
 	kept.sort_custom(func(a: Array, b: Array) -> bool: return (a[1] as Color).r < (b[1] as Color).r)
@@ -577,11 +582,10 @@ func look_of(piece: String, tint: Color, pick: float = 0.0) -> Array:
 		# one of the present models by the piece's own hash (its yaw): A, B, C of a kind side by side
 		var name: String = models[mini(int(pick * models.size()), models.size() - 1)]
 		var key: String = "model|" + name
-		if not _meshes.has(key):
-			var mesh: Mesh = NatureKit.mesh(name)
-			if mesh == null:
-				return []
-			_meshes[key] = toned(name, mesh)
+		var made: Mesh = model_mesh(name)
+		if made == null:
+			_meshes.erase(key)
+			return []
 		var own: bool = name.begins_with("lcplants_") or name.begins_with("desolation_models_")    # installed at their real size (FEAT.318)
 		var per: float = float(spec.get("size", 1.0)) / middle if own else NatureKit.scale_for(name, 1.0)
 		var sink: float = float(NatureKit.entry_of(name).get("sink", 0.0)) + NatureKit.base_of(name)
@@ -597,6 +601,11 @@ func look_of(piece: String, tint: Color, pick: float = 0.0) -> Array:
 		_meshes[ckey] = clump_mesh(clump_spec, tint, material(), variant)
 	# a stand-in clump for a big model (a vegetable bed) stands at its own size, not the model's
 	return [ckey, "clump", float(spec.get("stand_scale", 1.0)), 0.02]
+
+func model_mesh(name: String) -> Mesh:
+	return ModelMeshes.keep(_meshes, "model|" + name, func() -> Mesh:
+		var mesh: Mesh = NatureKit.mesh(name)
+		return toned(name, mesh) if mesh != null else null)
 
 ## True where `name` has an entry and its file loads (ResourceLoader.exists(): the imported resource is present).
 static func drawable(name: String) -> bool:

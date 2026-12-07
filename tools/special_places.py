@@ -41,6 +41,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake import room_reading as rr  # noqa: E402
+from bake import map_seed  # noqa: E402
 from bake import paths as store_paths  # noqa: E402
 
 ROOT = store_paths.ROOT
@@ -837,7 +838,7 @@ def main(argv=None):
     from bake import pandora_match as pm
     homes = sorted((keys[i], i, r['name'], rr.area_of(mm, i)) for i, r in mm.items()
                    if not rr.blank(r) and legend_home(r))
-    meta = {'map': {'file': os.path.basename(a.map), 'sha1': pm.file_hash(a.map, 'sha1')}, 'legend_homes': homes}
+    meta = {'map': {'file': map_seed.file_name(a.map), 'sha1': pm.file_hash(a.map, 'sha1')}, 'legend_homes': homes}
     doc = {'schema': 1, 'about': 'FEAT.29 phase 1: the special-places census, written by tools/special_places.py; '
                                  'see docs/special-places.md.',
            'map': meta['map'], 'thresholds': THRESHOLD,

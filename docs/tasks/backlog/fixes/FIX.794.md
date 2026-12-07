@@ -211,6 +211,9 @@ After the bake of step 2-3, one off-screen picture per room from the room named,
 | MAPEDIT.1120 | 97368 | archway with no walls | step 6; the wall: walls |
 | MAPEDIT.1242 | 3857 | arch north with no walls | step 6; the wall: walls |
 | REQ-77 | 13420 | no walls beside the cave entrance | step 6; the wall: walls |
+| 790399e5cc1651055158061546597860 | 3306 | Storage Tunnel: "The doors are well very plain and do not fit the opening" (picture keep/finds/request-pictures/790399e5cc1651055158061546597860.webp) | D1 doors fit their opening (bake: the dungeon door kit) |
+| b2c3627c9e6d80fa79032e129c7b2f78 | 16292 | A Rocky Path: "Moria east gate is broken again. It does not touch the wall behind it" (picture keep/finds/request-pictures/b2c3627c9e6d80fa79032e129c7b2f78.webp) | D1 gate meets its wall |
+| 93ae0373b8fafaa83a74bc5d49c12f70 | 15279 | Mountain Trail: "door to the east? Missing completely" (picture keep/finds/request-pictures/93ae0373b8fafaa83a74bc5d49c12f70.webp) | D1 a way the map has is drawn |
 
 Open backlog map edits of the same kind (titles read, rooms not traced; the coordinator checks each against the census of
 step 1 before assigning): MAPEDIT.1127 (13752, white rocks block the exit west), 1126 (101283, rocks block the way to the

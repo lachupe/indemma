@@ -128,7 +128,7 @@ static func of(laid: LayoutPipeline.LayoutResult, map_path: String) -> Dictionar
 		# FIX.662: a miniature's ground is owned per cell. `room_cells`, the cells of its footprint its rooms take on any storey
 		# (LayoutLand.ground_cells(), the client's one rule): the bake owns every other cell of the box as the land's
 		# (bake/surface_outputs.py owned_cells()); `own_ground`, whether it lays a ground of its own there (a cellar:
-		# GroundEdges.stands_on_land() false), which tools/place_walls_census.py reads for its plate cells.
+		# GroundEdges.stands_on_land() false), which bake/tools/place_walls_census.py reads for its plate cells.
 		if str(record.get("display", "")) == "miniature" and not (spaces[id]["footprint"] as Array).is_empty():
 			var foot: Array = []
 			for cell: Array in spaces[id]["footprint"]:

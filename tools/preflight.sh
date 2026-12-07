@@ -15,8 +15,9 @@
 #   4. the bake's input guards (python3 tools/input_guards.py, under a second): every stage's refusal of an input it cannot trust, run on
 #      the tree as the found step left it (Fable's exits3 review R4 (a): attempt 2 stopped 13 minutes into its bake on found.json
 #      without facts.masonry, which this says at once);
-#   5. the side rules T0-T10 with this tree's code on the kept release's world (tools/preflight.py sides, about two and a half minutes,
-#      beside the Python tier; R4 (b): attempt 1 stopped 33 minutes in on T10, which this says in the same words). A branch that changes
+#   5. when bake/needs.py says data/world is not the bake of this tree (a bake follows), the side rules T0-T10 with this tree's code
+#      on the kept release's world (tools/preflight.py sides, about two and a half minutes, beside the Python tier; a fresh world needs
+#      no bake, so the probe would only repeat the last one: the line says "sides: no bake needed"; R4 (b): attempt 1 stopped 33 minutes in on T10, which this says in the same words). A branch that changes
 #      the land itself can still fail only in the bake: the rest risk. Its line names the world it ran on (the release's key, or data/world
 #      as a failed bake left it). Where it cannot run (no copy of the bake-only files with the recorded bytes, <storage>/preflight-sides/ or
 #      a release keep), the last line says "SIDES PROBE NOT RUN (why)": the bake is unprobed. --sides-probe=warn (the coordinator's
@@ -48,7 +49,7 @@ if (( dry )); then
   if (( ${#specs[@]} )); then for s in "${specs[@]}"; do echo "preflight:   3. tools/place_by_hand.py check $s"; done
   else echo "preflight:   3. no spec applied: no place_by_hand check"; fi
   echo "preflight:   4. python3 tools/input_guards.py (the bake's input guards)"
-  echo "preflight:   5. tools/preflight.py sides (the side rules T0-T10 with this code on the kept release's world)$( (( sides_warn )) && echo "; red held as a WARN (--sides-probe=warn)")"
+  echo "preflight:   5. tools/preflight.py sides (the side rules T0-T10 with this code on the kept release's world) when bake/needs.py says a bake follows$( (( sides_warn )) && echo "; red held as a WARN (--sides-probe=warn)")"
   exit 0
 fi
 out="${out:-$TMPDIR/indemma-preflight-$$}"
@@ -56,8 +57,13 @@ mkdir -p "$out" || exit 5
 status=0
 tools/py_tests.sh "$out/python" "${modules[@]}" > "$out/python-runner.log" 2>&1 &
 python_pid=$!
-nice -n "$NICE" python3 tools/preflight.py sides ${map:+"--map=$map"} "--scratch=$out/sides" > "$out/sides.log" 2>&1 &
-sides_pid=$!
+sides_pid=""
+if python3 -m bake.needs ${map:+"--map=$map"} > "$out/needs.log" 2>&1; then
+  echo "preflight: sides: no bake needed, data/world is the bake of this tree (bake/needs.py): probe not run"
+else
+  nice -n "$NICE" python3 tools/preflight.py sides ${map:+"--map=$map"} "--scratch=$out/sides" > "$out/sides.log" 2>&1 &
+  sides_pid=$!
+fi
 if python3 tools/input_guards.py ${map:+"--map=$map"} > "$out/input-guards.log" 2>&1; then
   echo "preflight: $(tail -n 1 "$out/input-guards.log")"
 else
@@ -87,8 +93,10 @@ for s in "${specs[@]+"${specs[@]}"}"; do
     echo "preflight: spec $s: no stale, lost or clashing line; $meet exits that do not meet (noted)"
   fi
 done
-wait "$sides_pid"; sides_code=$? sides_not_run=""
-if (( sides_code == 0 )); then
+sides_code=0 sides_not_run=""
+[[ -z "$sides_pid" ]] || { wait "$sides_pid"; sides_code=$?; }
+if [[ -z "$sides_pid" ]]; then :
+elif (( sides_code == 0 )); then
   grep '^sides: ' "$out/sides.log" | tail -n 3 | sed 's/^/preflight: /'
 elif (( sides_code == 2 )); then
   sides_not_run="$(grep -m 1 '^sides: NOT RUN: ' "$out/sides.log" | sed 's/^sides: NOT RUN: //')"

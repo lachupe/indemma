@@ -14,9 +14,8 @@ static func load_library(library: String, native_class: StringName, env: String 
 	var named: bool = not named_by.is_empty()
 	if named:
 		library = named_by
-	# Built for Linux x86_64 (a checkout's and a release's) and Windows x86_64 (a release's, tools/release/native.sh).
-	if not ((OS.has_feature("linux") or OS.has_feature("windows")) and OS.has_feature("x86_64")) or OS.has_feature("web"):
-		return "the native library is built for Linux and Windows x86_64 only"
+	if not built_here():
+		return "the native library is built for Linux and Windows x86_64 and macOS only"
 	if not named and ClassDB.class_exists(native_class):
 		return ""
 	if not FileAccess.file_exists(library):
@@ -27,3 +26,9 @@ static func load_library(library: String, native_class: StringName, env: String 
 	if not ClassDB.class_exists(native_class):
 		return "%s loaded without %s" % [library, native_class]
 	return ""
+
+
+static func built_here() -> bool:
+	if OS.has_feature("web"):
+		return false
+	return OS.has_feature("macos") or ((OS.has_feature("linux") or OS.has_feature("windows")) and OS.has_feature("x86_64"))

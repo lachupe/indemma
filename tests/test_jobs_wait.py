@@ -174,5 +174,61 @@ class JobsWait(unittest.TestCase):
         self.assertEqual(found, [], "pgrep/pkill -f in tools: wait on a job record (tools/wait_for.sh) or a pid")
 
 
+class WhenFree(unittest.TestCase):
+    """FIX.967: `job.sh start --when-free` is the one queue for "start this when the machine is free": first come, first
+    served by the queue's records, never by a job's name (two hand-written loops over `job.sh list` each matched the other's
+    name and waited 91 and 64 minutes)."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="jobs-queue-test-"))
+        self.addCleanup(lambda: subprocess.run(["rm", "-rf", str(self.tmp)]))
+        (self.tmp / "slots").mkdir()
+        self.env = dict(os.environ, JOBS_DIR=str(self.tmp), JOB_QUEUE_POLL="0.1", GODOT_SLOT_DIR=str(self.tmp / "slots"),
+                        GODOT_SLOT_PRESSURE=str(self.tmp / "no-pressure-file"))
+
+    def job(self, *args):
+        done = subprocess.run([str(ROOT / "tools" / "job.sh"), *args], env=self.env, capture_output=True, text=True, timeout=30)
+        return done.returncode, done.stdout + done.stderr
+
+    def wait(self, name):
+        done = subprocess.run([str(ROOT / "tools" / "wait_for.sh"), name], env=self.env, capture_output=True, text=True,
+                              timeout=60)
+        return done.returncode
+
+    def marks(self, name):
+        stamp = self.tmp / "stamps"
+        return ["sh", "-c", f'echo "{name} start $(date +%s%N)" >> "{stamp}"; sleep 1; echo "{name} end $(date +%s%N)" >> "{stamp}"']
+
+    def test_two_gates_run_one_after_the_other_whatever_their_names(self):
+        self.assertEqual(self.job("start", "--when-free", "g47d", "--", *self.marks("g47d"))[0], 0)
+        self.assertEqual(self.job("start", "--when-free", "voices542-gate2", "--", *self.marks("voices542-gate2"))[0], 0)
+        time.sleep(0.3)
+        code, listed = self.job("list")
+        self.assertRegex(listed, r"voices542-gate2\s+WAITING 2/2", listed)
+        self.assertEqual(self.wait("g47d"), 0)
+        self.assertEqual(self.wait("voices542-gate2"), 0)
+        lines = [line.split() for line in (self.tmp / "stamps").read_text().splitlines()]
+        self.assertEqual([(n, w) for n, w, _ in lines],
+                         [("g47d", "start"), ("g47d", "end"), ("voices542-gate2", "start"), ("voices542-gate2", "end")])
+        self.assertEqual(list((self.tmp / "queue").iterdir()), [], "an ended job leaves the queue")
+
+    def test_a_holder_that_died_does_not_block_the_queue(self):
+        (self.tmp / "queue").mkdir()
+        gone = subprocess.Popen(["true"])
+        gone.wait()
+        (self.tmp / "queue" / "dead").write_text(f"1 {gone.pid} 12345 running\n")
+        began = time.time()
+        self.assertEqual(self.job("run", "--when-free", "after", "--", "true")[0], 0)
+        self.assertLess(time.time() - began, 10)
+        self.assertFalse((self.tmp / "queue" / "dead").exists())
+
+    def test_a_loop_over_the_job_list_is_refused(self):
+        code, said = self.job("start", "gate2", "--", "bash", "-c",
+                              "until ! tools/job.sh list | grep -q gate; do sleep 30; done; true")
+        self.assertEqual(code, 2, said)
+        self.assertIn("--when-free", said)
+        self.assertFalse((self.tmp / "gate2.job").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

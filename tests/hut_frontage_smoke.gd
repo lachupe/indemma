@@ -140,7 +140,7 @@ func hut_in(id: String) -> Node3D:
 ## readings' evidence.
 func check_real_map(map_path: String) -> void:
 	var catalogue := MapCatalogue.new()
-	if not catalogue.load_xml(map_path):
+	if not catalogue.load_map(map_path):
 		check(false, catalogue.error)
 		return
 	var overlay := MapOverlay.new()

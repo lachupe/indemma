@@ -155,7 +155,7 @@ class Room:
     overlays: dict = field(default_factory=dict)   # {overlay: 0..1} its words lay over its rock (tone.overlays_of_text(), FEAT.453)
     tint: tuple = (1.0, 1.0, 1.0)  # its surface's colour over the frame's rock, in linear light (tone.tint_of(); set by step.py)
     art_sides: tuple = ()        # the sides its wall art is on (data/props/murals.json): the shell prepares a flat face there (field.py)
-    sides: str = ""              # its frame row's side letters (SIDES order): KIT_LETTER where the kit stage walls that side (kit_walls())
+    sky: str = ""
     scale: float = 1.0           # its frame row's scale (MapLayout.scale_of()): what its contents, its ways' shapes, are drawn at
 
     @property
@@ -195,6 +195,11 @@ class Room:
     @property
     def shell(self):
         return self.owner != "built"
+
+    @property
+    def covered(self):
+        from bake import sky
+        return sky.covered(self.sky or sky.terrain_sky(self.terrain))
 
 
 @dataclass
@@ -238,7 +243,20 @@ class Place:
         return [r for r in self.rooms.values() if r.storey == storey and r.shell]
 
     def built_on(self, storey):
-        return [r for r in self.rooms.values() if r.storey == storey and not r.shell and r not in self.voids]
+        return [r for r in self.rooms.values() if r.storey == storey and not r.shell and r not in self.voids and r.covered]
+
+    def open_on(self, storey):
+        return [r for r in self.rooms.values() if r.storey == storey and not r.shell and r not in self.voids and not r.covered]
+
+
+ROOM_END, OPEN_END, OUT_END = "room", "open", "out"
+
+
+def end_of(place, k, other):
+    r, o = place.rooms[k], place.rooms.get(str(other))
+    if o is None or o.shell or o.storey != r.storey or o in place.voids or shared_side(r, o) is None:
+        return OUT_END
+    return ROOM_END if o.covered else OPEN_END
 
 
 def shared_side(a: Room, b: Room):
@@ -345,18 +363,32 @@ def side_leaf(table, edge, room, side) -> str:
     return str(door.get("leaf_said") or door.get("leaf") or "")
 
 
-def frame_rooms(table, rows, names, pilot, forms=None, chambers=None) -> dict:
+_INDEXED = [None, 0, None]   # [the edge table last indexed (held, so its id is not reused), its edge count then, edges_by_room() of it]
+
+
+def _edges_of(table, rows):
+    """The edges that touch a room of `rows`, in the table's order: the same list as filtering every edge, from edges_by_room()'s index
+    made once a table (602 frames over 100,000 edges filtered 90 million lookups: the shell's rooms step took 25 s of its 28)."""
+    edges = table["edges"]
+    if _INDEXED[0] is not edges or _INDEXED[1] != len(edges):
+        _INDEXED[:] = [edges, len(edges), edges_by_room(table)]
+    return edges_of_rows(table, _INDEXED[2], rows)
+
+
+def frame_rooms(table, rows, names, pilot, forms=None, chambers=None, mine=None) -> dict:
     """{room: Room} of one frame's rows with their kit and owner (who draws them): the owner's form (MasonryRule's, bake/masonry.py: `forms`
     a callable room id -> "natural" | "rough" | "finished" | "built", the store map's record unless given; `chambers` a callable room id ->
     whether it is hollowed as a chamber, MasonryRule.chamber()'s record), over it the pilot's finishes (a hand's), and the shell's own geometry: a built room holding a cave room's spot, hold_with_the_hall(), a fall's bottom room. The one rule the
-    shell (load()) and the frame's land (bake/frame_land.py shelled()) read."""
+    shell (load()) and the frame's land (bake/frame_land.py shelled()) read. `mine`: the table's edges of `rows` in its order, when the
+    caller has them (edges_of_rows())."""
     if forms is None or chambers is None:
         from bake import masonry
         forms = forms or masonry.forms()
         chambers = chambers or masonry.chambers()
     finish = {k: f for f in FINISHES for k in pilot.get("finish", {}).get(f, [])}
     shapes = pilot.get("shape", {})
-    mine = [e for e in table["edges"] if e.get("a") in rows or e.get("b") in rows]
+    if mine is None:      # the table's edges of these rows, in the table's order (edges_of_rows() with the caller's index, else ours)
+        mine = _edges_of(table, rows)
     kits = collections.defaultdict(collections.Counter)
     for e in mine:
         for s in "ab":
@@ -369,7 +401,7 @@ def frame_rooms(table, rows, names, pilot, forms=None, chambers=None) -> dict:
         name = names[k]["name"] if k in names else ""
         owner = finish.get(k) or forms(k)
         rooms[k] = Room(k, name, r[9], r[0], r[1], r[2], r[3], r[4], r[5], kit, owner, chambers(k), shapes.get(k, "rect"),
-                        sides=str(r[7]) if len(r) > 7 else "", scale=float(r[6]) if len(r) > 6 else 1.0)
+                        sky=str(r[8]) if len(r) > 8 else "", scale=float(r[6]) if len(r) > 6 else 1.0)
     for room in rooms.values():      # two rooms laid on one spot: a built one holds it, and the cave room is drawn with it
         if room.shell and any(o.owner == "built" and o.storey == room.storey and o.west < room.centre[0] / CELL < o.west + o.width
                               and o.south < room.centre[1] / CELL < o.south + o.height for o in rooms.values()):
@@ -383,21 +415,26 @@ def frame_rooms(table, rows, names, pilot, forms=None, chambers=None) -> dict:
     return rooms
 
 
+def edges_by_room(table):
+    """{room: [index into table["edges"]]} of every edge's faces: edges_of_rows()'s index, built once for many frames."""
+    out = collections.defaultdict(list)
+    for i, e in enumerate(table.get("edges") or ()):
+        for f in ("a", "b"):
+            if e.get(f) is not None:
+                out[e[f]].append(i)
+    return out
+
+
+def edges_of_rows(table, index, rows):
+    """The table's edges of `rows` in the table's order (frame_rooms()'s `mine`), from edges_by_room()'s `index`."""
+    return [table["edges"][i] for i in sorted({i for rid in rows for i in index.get(rid, ())})]
+
+
 SIDES = ("west", "north", "east", "south")     # Grid.SIDES: the order of a frame row's wall letters (frame_geometry.gd)
 KIT_LETTER = "k"           # a row's side letter for a side the kit stage walls (side_frames.COURSE)
 ACROSS = 0.05              # cells past a side a room across is looked for
 SURROUND_FACE = 0.25       # cells a face of the runtime surround's mesh spans (InstanceSurround.TILE 16 units, 4 faces a tile)
 CLOSE_STEP = SURROUND_FACE   # cells between the points along a side where closing_sides() decides
-
-
-def kit_walls(room, side) -> bool:
-    """Whether built room `room`'s kit stands a whole wall along its `side` ("west", ...): its frame row's letter there is KIT_LETTER and its kit
-    is not a ruined one (bake/side_kits.py RUINED_KITS: a ruined kit's wall has gaps the shell closes behind, closing_sides()). Where it does, the
-    kit's own wall (and its door) stands on the line and the shell stands no face of its own there (block B1: no double wall); anywhere else
-    along a side the shell's rock meets, the shell closes it (field.closing_rows()). One test for the bake and the census."""
-    from bake import side_kits
-    i = SIDES.index(side)
-    return len(room.sides) > i and room.sides[i] == KIT_LETTER and room.kit not in frozenset(side_kits.RUINED_KITS.values())
 
 
 def room_across(rooms, room, side, at):
@@ -460,7 +497,7 @@ def closing_sides(rooms, rows, edges, open_over=None) -> list:
     ways = ways_by_side(edges, rows)
     out = []
     for k, room in sorted(rooms.items()):
-        if room.shell or room.kit not in ruined or room.storey not in drawn:
+        if room.shell or room.kit not in ruined or room.storey not in drawn or not room.covered:
             continue
         letters = rows[k][7] if len(rows[k]) > 7 else ""
         shafts = open_over(room.storey) if open_over else []
@@ -506,7 +543,7 @@ def load(frame: str, edges_path="data/world/edges.json.gz", map_path=None, pilot
     with open(pilot_path) as handle:
         pilot = json.load(handle)
     rooms = frame_rooms(table, rows, names, pilot)
-    mine = [e for e in table["edges"] if e.get("a") in rows or e.get("b") in rows]
+    mine = _edges_of(table, rows)
     art = wall_art()
     for k, room in rooms.items():
         room.tone = pilot.get("tone", {}).get(k, tone.of_text(names[k].get("desc", "") if k in names else ""))

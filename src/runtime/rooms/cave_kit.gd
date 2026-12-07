@@ -58,7 +58,9 @@ static var _cache: Dictionary[String, Mesh] = {}
 ## new mesh), so that one file is one mesh under every key that names it: a kit that borrows a piece shares it (one resource, batched
 ## alike), and the kit's key tells what it is (FIX.587: from f3617a5c6 each key held its own copy, and the elven house's doorway was no
 ## longer the elven one). No piece's or owner's name: key_of() passes it by.
-const FILE_KEY: String = "file:"
+const FILE_KEY: String = "cave_file:"
+const OPEN_KEY: String = "cave_open:"
+const LEAF_KEY: String = "cave_leaf"
 
 static func path_of(piece: String, family: String) -> String:
 	var file: String = str(PIECES.get(piece, ""))
@@ -91,32 +93,31 @@ static func mesh(piece: String, family: String = DEFAULT_FAMILY, kit: String = "
 			return own
 	return loaded(family + "/" + piece, path_of(piece, family))
 
-## The first mesh of the scene at `path`, remembered under `key` ("<family or kit>/<piece>"), or null without the file.
 static func loaded(key: String, path: String) -> Mesh:
 	if _cache.has(key):
 		return _cache[key]
 	if path.is_empty() or not ResourceLoader.exists(path):
 		return null
-	var packed: PackedScene = KitLoad.scene(path)
-	if packed == null:
-		return null
-	var node: Node3D = packed.instantiate()
-	var found: Mesh = null
-	for child: Node in node.find_children("*", "MeshInstance3D", true, false):
-		found = (child as MeshInstance3D).mesh
-		break
-	node.queue_free()
+	var shared: bool = key.ends_with("/gate_open") and ModelMeshes.has(FILE_KEY + path)
+	var found: Mesh = ModelMeshes.of((OPEN_KEY if shared else FILE_KEY) + path, _file_mesh.bind(path, shared))
+	if found == null or ModelMeshes.is_stand_in(found):
+		return found
+	_cache[key] = found
+	return found
+
+static func _file_mesh(path: String, copied: bool) -> Mesh:
+	var found: Mesh = _first_mesh(path, "*")
 	if found == null:
 		return null
-	# A kit's doorway standing open may be the very file of its doorway (the elven archway, in which a door hangs the
-	# kit's leaves and an open way nothing): its own copy of the mesh, so that piece_of() tells the two apart.
-	if key.ends_with("/gate_open") and _cache.has(FILE_KEY + path):
-		found = FarLevels.with_levels(GpuReadback.copy(found))   # its far levels (FEAT.314)
-	else:
-		if not _cache.has(FILE_KEY + path):
-			_cache[FILE_KEY + path] = FarLevels.with_levels(found)
-		found = _cache[FILE_KEY + path]
-	_cache[key] = found
+	return FarLevels.with_levels(GpuReadback.copy(found) if copied else found)
+
+static func _first_mesh(path: String, named: String) -> Mesh:
+	var node: Node3D = KitLoad.scene(path).instantiate()
+	var found: Mesh = null
+	for child: Node in node.find_children(named, "MeshInstance3D", true, false):
+		found = (child as MeshInstance3D).mesh
+		break
+	node.free()
 	return found
 
 ## The semantic piece a mesh mesh() gave is ("wall", "gate" ...), or "" for any other mesh: what RoomMaterials asks of a
@@ -441,22 +442,5 @@ static func leaf_fit(door: Mesh, size: Vector2, thickness: float) -> Transform3D
 	var stretch := Vector3(size.x / maxf(bounds.size.x, 0.01), size.y / maxf(bounds.size.y, 0.01), thickness / maxf(bounds.size.z, 0.01))
 	return Transform3D(Basis.from_scale(stretch), Vector3(-bounds.get_center().x * stretch.x, -bounds.position.y * stretch.y, -bounds.position.z * stretch.z))
 
-## The door leaf mesh, or null without the worked-stone pack. There is one leaf for both
-## families: a cave has no door of its own in its kit, and a door in rock is still a thing
-## somebody hung there. A wall kit with a leaf of its own hangs that instead (kit_leaf()); this shared leaf, stretched
-## to every opening, is the fallback until every kit has one (TODO A.13).
 static func door_leaf() -> Mesh:
-	if _cache.has("leaf"):
-		return _cache["leaf"]
-	var packed: PackedScene = KitLoad.scene(LEAF_FILE)
-	if packed == null:
-		return null
-	var node: Node3D = packed.instantiate()
-	var found: Mesh = null
-	for child: Node in node.find_children("door", "MeshInstance3D", true, false):
-		found = (child as MeshInstance3D).mesh
-		break
-	node.free()
-	if found != null:
-		_cache["leaf"] = found
-	return found
+	return ModelMeshes.of(LEAF_KEY, _first_mesh.bind(LEAF_FILE, "door")) if ResourceLoader.exists(LEAF_FILE) else null

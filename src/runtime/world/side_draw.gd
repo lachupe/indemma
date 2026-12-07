@@ -70,7 +70,7 @@ const LEAFY: PackedStringArray = ["thicket"]
 ## distance dial keeps (the user at 11836, 2026-11-17: "Suddenly big trees disappear and you see very small ones").
 const TREES: Array[String] = ["tree_broadleaf", "tree_broadleaf_b", "tree_broadleaf_c", "tree_broadleaf_d",
 	"tree_broadleaf", "tree_broadleaf_b", "tree_broadleaf_c", "tree_broadleaf_d",
-	"tree_broadleaf", "tree_broadleaf_b", "tree_broadleaf_c", "tree_broadleaf_d", "tree_conifer", "tree_conifer_b", "tree_conifer_c", "tree_conifer"]
+	"tree_broadleaf", "tree_broadleaf_b", "tree_broadleaf_c", "tree_broadleaf_d", "tree_pine", "tree_pine_b", "tree_pine_c", "tree_pine"]
 ## Undergrowth (bramble, thicket, hedge, tussock) is drawn no darker than this value (HSV): the bake's dark leaf colours read black from above;
 ## and no more saturated than UNDERGROWTH_SATURATION, so the lift makes no bright lime of a dark green (trial 7, the user: muted Tolkien look).
 const UNDERGROWTH: PackedStringArray = ["tuft", "thicket"]
@@ -226,7 +226,7 @@ func _process(_delta: float) -> void:
 			FrameBudget.begin(&"side_draw.follow")
 			follow_discovery()
 			follow_body(window.current)
-			follow_inside(window.current)
+			follow_inside(window.inside_room())
 			FrameBudget.end(&"side_draw.follow")
 			build_near(Vector2(here.x + _origin.x * Grid.SIZE, -here.z + _origin.y * Grid.SIZE), TILES_PER_FRAME)
 			FrameBudget.begin(&"side_draw.fade")
@@ -397,6 +397,10 @@ func follow_discovery() -> void:
 			if built.has(tile):
 				affected[tile] = true
 	rebuild_tiles(affected.keys())
+
+func _renew_tile(tile: Vector4i, node: Node3D) -> void:
+	if built.get(tile) == node:
+		rebuild_tiles([tile])
 
 func rebuild_tiles(tiles: Array) -> void:
 	forget_asked()   # a tile posed by a worker for the sight before this one is not taken up
@@ -916,6 +920,7 @@ func take_tile(tile: Vector4i, posed: Dictionary) -> void:
 	add_child(node)
 	FrameBudget.end(&"side_draw.add")
 	built[tile] = node
+	KitLoad.when_in(ModelMeshes.under(node), _renew_tile.bind(tile, node))
 	_tiles_version += 1
 
 ## The earth bank records round tile `tile` that show (shows(), main thread): those of the tile and its eight neighbours, [Vector2i tile, record]
@@ -1010,8 +1015,9 @@ func canopy_material(shape: Mesh) -> Material:
 
 ## The mesh drawing the file's mesh `name`: a StandIns shape (seed 0) or a made-here box; null for an unknown name.
 func mesh_of(mesh_name: String) -> Mesh:
-	if _meshes.has(mesh_name):
-		return _meshes[mesh_name]
+	return ModelMeshes.keep(_meshes, mesh_name, _make_mesh.bind(mesh_name))
+
+func _make_mesh(mesh_name: String) -> Mesh:
 	var made: Mesh = null
 	if mesh_name == BankMesh.MESH:
 		made = null   # an earth bank is one mesh a tile (bank_of()), no stand-in
@@ -1034,7 +1040,6 @@ func mesh_of(mesh_name: String) -> Mesh:
 	elif KIND_OF.has(mesh_name):
 		var kind: String = KIND_OF[mesh_name]
 		made = StandIns.mesh(kind, 0) if not kind.is_empty() else box()
-	_meshes[mesh_name] = made
 	return made
 
 ## The holder of part `part` of tile node `node` ("Part_x_z", made the first time): what one part's layers stand under.
@@ -1072,7 +1077,7 @@ static func low_tone(drawn: String) -> Array:
 ## The scale that makes the file's footprint diameter and height of `mesh_name` fit `shape`: x for both ground axes, y for the height. A stand-in
 ## by its facts; any other mesh (a model, the box) by its bounds.
 static func fit_of(mesh_name: String, shape: Mesh) -> Vector2:
-	var facts: Dictionary = (shape as StandIns.Shape).facts if shape is StandIns.Shape else {}
+	var facts: Dictionary = (shape as StandInMesh.Shape).facts if shape is StandInMesh.Shape else {}
 	if facts.is_empty():
 		var box: AABB = shape.get_aabb() if shape != null else AABB(Vector3.ZERO, Vector3.ONE)
 		var long: float = box.size.x if mesh_name in LINEAR else maxf(box.size.x, box.size.z)

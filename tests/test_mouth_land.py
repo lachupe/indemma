@@ -2,7 +2,7 @@
 
 A flat room (floor 15) with a raising mouth on each side in turn: the land beyond the side reaches the rule's height (RISE over the floor
 in the middle of the cell beyond, the front at the room's edge at the floor), water and walks kept, another room's stand area held, the foot
-line wanders, rock cuts and a hump does not; bake/verify.py's rule (mouth_faults) agrees. On a slope already over the floor at the side,
+line wanders, rock cuts and a hump does not; the mouths' rule (bake/mouth_faults.py) agrees. On a slope already over the floor at the side,
 the terrace cuts a notch to the floor before the face (irregular, only inside it, never under a way or another room's floor). A bank mouth
 (a water room's shore rising before it) gets the same terrace at the water's level, its seat at the shore. Where the cell beyond holds
 another room (E12) the mouth is a lip on the side line, never on that room's land, and its footprint holds that closed side in the side bake.
@@ -24,7 +24,7 @@ from bake import mouth_land as ml  # noqa: E402
 from bake import vocab  # noqa: E402
 from bake.grid import FINE, east_cells, north_cells  # noqa: E402
 from bake.mouth_choice import HAND_DEEPEST  # noqa: E402
-from bake.verify import mouth_faults  # noqa: E402
+from bake.mouth_faults import mouth_faults  # noqa: E402
 
 BOX = {"west": 0, "north": 10}
 PLATE = {"c": [5.0, 5.0], "f": 15.0, "tilt": [0.0, 0.0], "part": [16.0, 16.0]}
@@ -409,7 +409,7 @@ class Rule(unittest.TestCase):
 
 class Hand(unittest.TestCase):
     def test_the_hand_file_only_falls_and_says_why(self):
-        from bake.verify import MOUTHS_HAND_MOST, PROJECT, mouths_excepted
+        from bake.tools.verify import MOUTHS_HAND_MOST, PROJECT, mouths_excepted
         rows = mouths_excepted(PROJECT)
         self.assertLessEqual(len(rows), MOUTHS_HAND_MOST)
         for named, why in rows.items():
@@ -910,11 +910,11 @@ class Clashes(unittest.TestCase):
         self.assertEqual(docs[ml.SEATS]["seats"], {"101:east": [0.0, 2.0, 4.3]})
 
     def test_verify_counts_the_unlaid_by_reason(self):
-        """bake/verify.py verify_mouth_land(): an unlaid mouth is no fault; each reason its own ratchet; a reason not in UNLAID is red."""
+        """bake/tools/verify.py verify_mouth_land(): an unlaid mouth is no fault; each reason its own ratchet; a reason not in UNLAID is red."""
         import gzip
         import json
         import tempfile
-        from bake import verify
+        from bake.tools import verify
         edge = {"key": "100:north|7:south", "a": "100", "b": "7", "dir_a": "north", "dir_b": "south", "way_kind": "portal",
                 "portal": {"face": "a", "mouth": "rock_face"}}
         for why, red in ((ml.UNLAID["walk"], set()), ("the moon", {"mouth_unlaid_unnamed"})):
@@ -1213,7 +1213,7 @@ class Held(unittest.TestCase):
         import gzip
         import json
         import tempfile
-        from bake import verify
+        from bake.tools import verify
         edge = {"key": "100:north|7:south", "a": "100", "b": "7", "dir_a": "north", "dir_b": "south", "way_kind": "portal",
                 "portal": {"face": "a", "mouth": "rock_face"}}
         land, _bits, row, _win, _keep, _m = lay("rock_face", "n")

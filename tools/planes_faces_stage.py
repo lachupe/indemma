@@ -32,7 +32,7 @@ import zlib
 # One thread for OpenMP before numpy loads it: a forked child's large sort would wait on its parent's OpenMP team (world_bake.py).
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import abrupt_face, closed_sides, house_solve, landform_field, marsh as marsh_rule, side_record, surface_bake as sb  # noqa: E402
+from bake import abrupt_face, closed_sides, footprint_levels, house_solve, landform_field, marsh as marsh_rule, side_record, surface_bake as sb, surface_plates  # noqa: E402
 from bake.world_io import WorldFolder, as_folder  # noqa: E402
 from bake.common import env, is_deck  # noqa: E402
 
@@ -156,7 +156,7 @@ def tiles_side_by_side(tiles, jobs, solve, commit, reach):
 
 
 def build_window(pf, inputs, cells):
-    """The surface's context (the one fork context) of today's bake for a tile's window, which the stage hands to pf.run_region()."""
+    """The surface's context (the one fork context) of today's bake for a tile's window, which the stage hands to planes_region.run()."""
     return sb.build_constraints(pf.sub_inputs(inputs, cells, pf.MARGIN + pf.SUB_EXTRA), 1, lambda m: None)
 
 
@@ -241,6 +241,46 @@ def write_sea_mask(world, cspec):
     return sm["sea_texels"]
 
 
+JOIN_ARGS_FILE = "join_args.pkl"
+JOIN_RUN_ARGS = ("store", "store_base")
+
+
+def join_args(waded, descs, rooms_seen, reaches_before, door_list, inputs, falls, map_path, held_faces, keep=None):
+    """What the stage gives planes_join.join_tiles() beside the modules and the held folder, by parameter name: the one definition, for
+    the call and for a join case (write_join_case()). JOIN_RUN_ARGS are this run's store, no part of a case."""
+    return {"waded": waded, "descs": descs, "rooms_seen": rooms_seen, "reaches_before": reaches_before, "door_list": door_list,
+            "inputs": inputs, "falls": falls, "map_path": map_path, "held_faces": held_faces,
+            "store": (keep or {}).get("store"), "store_base": (keep or {}).get("base")}
+
+
+def join_case_folder():
+    """The folder MUME_BAKE_JOIN_CASE names for this run's join case (None: no case asked). A folder that holds anything is refused,
+    here at the stage's start: a case is one run's files, never a mix of two."""
+    case = env("MUME_BAKE_JOIN_CASE")
+    if not case:
+        return None
+    if os.path.isdir(case) and os.listdir(case):
+        raise ValueError("MUME_BAKE_JOIN_CASE: %s holds files already; name a new or an empty folder" % case)
+    return case
+
+
+def write_join_case(case, folder, args):
+    """A join case in the folder `case` (the input of a join run outside a bake): the held world folder `folder` as the join is about to
+    find it, every file copied, and JOIN_ARGS_FILE, `args` (join_args()) without JOIN_RUN_ARGS. The held files are written to the disk
+    first (folder.flush()); the join then goes on in the same folder. Returns the names of the files written."""
+    import shutil
+    folder.flush()
+    os.makedirs(case, exist_ok=True)
+    names = sorted(name for name in os.listdir(folder.folder) if os.path.isfile(folder.path(name)))
+    if JOIN_ARGS_FILE in names:
+        raise ValueError("%s holds a %s of its own" % (folder.folder, JOIN_ARGS_FILE))
+    for name in names:
+        shutil.copyfile(folder.path(name), os.path.join(case, name))
+    with open(os.path.join(case, JOIN_ARGS_FILE), "wb") as handle:
+        pickle.dump({name: value for name, value in args.items() if name not in JOIN_RUN_ARGS}, handle)
+    return names + [JOIN_ARGS_FILE]
+
+
 def run(world, inputs_path, map_path, block=MISTY_BLOCK, size=35, say=print, readings=None, statements=None, keep=None, footprints=None):
     """The stage (run_in() below) with its scratch folder, in store_paths.scratch(), removed when it ends."""
     import shutil
@@ -263,6 +303,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     the hand's height statements (the bake's --statements FILE; None: the shipped layer, bake.hand_layers.path_of("heights"))."""
     from bake import hand_layers
     statements = statements or hand_layers.path_of("heights")
+    join_case = join_case_folder()
     os.environ["PYTHONHASHSEED"] = "0"
     from bake.common import CpuLaps
     parts, lapped = {}, [time.time()]           # the stage's own clock, by part (planes_faces.json `timing`, logged at the end)
@@ -275,7 +316,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         lapped[0] = now
     os.environ.setdefault("PF_OUT", scratch)
     sys.path[:0] = [os.path.dirname(HERE), HERE]  # the project (the package bake), then tools/
-    from bake import planes_faces as pf
+    from bake import planes_faces as pf, planes_region
     from bake.planes_context import PlanesContext, WorldKeep
     pc = PlanesContext(world, world, env("PF_OUT"), map_path, WorldKeep(world))     # (a stage that fails keeps nothing for the next: the keep is this one's)
     # the sea the tiles and the word cliffs keep off (planes_faces.load_sea()): this bake's own, from the classes it wrote, never a
@@ -283,6 +324,9 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     say("planes and faces: the sea before the tiles: %d texels" % write_sea_mask(world, json.load(open(os.path.join(world, "world.json")))["classes"]))
     pc.sea = pf.load_sea(pc.keep)                   # read once here, before the tiles fork, not in every tile's process
     pc.aprons = pf.load_aprons(pc.keep)
+    from bake import way_records
+    pc.front_stairs = way_records.front_stair_boxes(world)
+    say("planes and faces: the front stairs of %d rooms (%s): their plates are made where they stand" % (len(pc.front_stairs), way_records.FRONT_STAIRS))
     # the hand's height statements (the bake's --statements): their rooms keep the floors the bake's story gave them
     for row in hand_layers.statements(statements):
         pc.hold.update(str(r) for r in row.get("rooms", []))
@@ -354,7 +398,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         say("planes and faces: rock barrier masses on %d sides (%s)" % (mass_counts["terrain mass sides"], ", ".join(
             "%s %d" % (k[len("terrain mass "):], v) for k, v in sorted(mass_counts.items()) if k.startswith("terrain mass ") and k != "terrain mass sides")))
     feat.lap("terrain_facts")
-    descs = pf.load_descs(pc.out, pc.mapxml)
+    descs = pf.load_descs(pc.mapxml)
     feat.lap("load_descs")
     say("planes and faces:" + feat.line("land features and inputs (catalogue to load_descs)"))
     lap("inputs, features fitted")
@@ -371,9 +415,11 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     # (the rooms of water held at today's water level, as the tiles hold them: RegionContext.wl_today)
     wdoc_today = pf.load_today(pc.keep)[1]
     water_today = {str(rid): float(wdoc_today["reaches"][k - 1]["level"]) for rid, k in wdoc_today["rooms"].items()}
-    pc.global_planes.update(room_planes.solve(inputs, descs, pc.hold, pc.side_facts, say, water_levels=water_today,
-                                                 orders=room_planes.story_orders(map_path, readings),
-                                                 hill_faces=hill_faces, canyon_walls=canyon_walls))
+    from bake import join_pieces
+    pc.global_planes.update(join_pieces.solved_planes(room_planes, keep, inputs, descs, pc.hold,
+                                                      pc.side_facts, say, water_levels=water_today,
+                                                      orders=room_planes.story_orders(map_path, readings),
+                                                      hill_faces=hill_faces, canyon_walls=canyon_walls))
     planes_rep = room_planes.solve.report
     surface_now = json.load(open(os.path.join(world, "surface.json")))      # a `level: "way"` pad takes its way's solved floor (socket_fit.pads_follow_ways())
     followed = socket_fit.pads_follow_ways(inputs.get("sockets") or [], (surface_now.get("sockets") or {}).get("list") or [],
@@ -419,10 +465,15 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     pc.start_keep()
     for k, (cells, _n) in enumerate(tiles):
         pc.regions["T%03d" % k] = {"cells": cells}
-    from bake.planes_keep import Keep
-    kept = Keep((keep or {}).get("dir"), (keep or {}).get("from"), (keep or {}).get("touched"), [c for c, _n in tiles],
-                json.load(open(os.path.join(world, "world.json")))["box"], say, planes=pc.global_planes, cores=
-                {r: e["core"] for r, e in json.load(open(os.path.join(world, "heights.json")))["rooms"].items() if e.get("core")})
+    if (keep or {}).get("store"):
+        from bake.planes_keep import PieceKeep
+        kept = PieceKeep(keep["store"], keep.get("base"), scratch, [c for c, _n in tiles], json.load(open(os.path.join(world, "world.json")))["box"],
+                         say, pc, inputs, descs, world)
+    else:
+        from bake.planes_keep import NoKeep
+        kept = NoKeep()
+    from bake.planes_keep import TileInputs, TileReadError
+    tile_inputs = TileInputs(inputs)
 
     ahead = None                                    # WindowsAhead, when the tiles run side by side
     order = None                                    # bake/tile_order.CommitOrder, when the tiles commit as they come (BAKE.10b)
@@ -443,25 +494,45 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         r = pf.MARGIN + pf.SUB_EXTRA + 4
         i0, i1 = max((x0 - r - box["west"]) * pf.FINE, 0), max((x1 + r - box["west"] + 1) * pf.FINE, 0)
         j0, j1 = max((box["north"] - y1 - r) * pf.FINE, 0), max((box["north"] - y0 + r + 1) * pf.FINE, 0)
-        return hashlib.sha256(np.ascontiguousarray(fine[j0:j1, i0:i1]).tobytes()).hexdigest()
+        h = hashlib.sha256(np.ascontiguousarray(fine[j0:j1, i0:i1]).tobytes())
+        if getattr(kept, "rec", None) is not None:
+            # (the store's tiles: the water the tile reads too, by level, never by the reaches' ids, which the commit order moves)
+            wdoc = pf._live_json(pc.keep, "water.json")
+            levels = np.zeros(max([int(e["id"]) for e in wdoc["reaches"]] + [0]) + 1, np.float32)
+            for e in wdoc["reaches"]:
+                levels[int(e["id"])] = e["level"]
+            runs = np.frombuffer(pf.world_raw(pc.keep, "water.bin", "zlib"), "<i4").reshape(-1, 4)
+            R = pf.COURSE_READ
+            wet, lev = pf.water_window(runs, levels, j0 - R, j1 + R, i0 - R, i1 + R)
+            h.update(wet.tobytes())
+            h.update(np.nan_to_num(lev, nan=-1e30).tobytes())
+        return h.hexdigest()
 
     def solve(k):
         """Tile k's region solved on the world as it stands: ("solved", report, result, today) or ("failed", error, trace, None)."""
         try:
+            began = time.time()
             land = land_key(k)
             replayed = kept.replay(k, land)
             if replayed is not None:
                 return replayed
-            if k in kept.land_moved:
-                say("planes and faces: tile %d is outside the touched area but its land moved since it was kept: solved again" % k)
+            keyed = time.time()
             today = pf.load_today(pc.keep)
             C = ahead.take(k) if ahead is not None else False
-            if not C:
-                C = build_window(pf, inputs, tiles[k][0])
-            rep, res = pf.run_region(pc, C, "T%03d" % k, inputs, descs, today)
+            built = not C
+            if built:
+                C = build_window(pf, tile_inputs, tiles[k][0])
+            windowed = time.time()
+            rep, res = planes_region.run(pc, C, "T%03d" % k, tile_inputs, descs, today)
+            saving = time.time()
             kept.save(k, ("solved", rep, res), land)
+            if isinstance(rep.get("timing"), dict):
+                rep["timing"].update({"keep": round(keyed - began + time.time() - saving, 2),
+                                      "window_built" if built else "window_ahead": round(windowed - keyed, 2)})
             return "solved", rep, res, today
-        except Exception as e:                      # the tile keeps the land it had
+        except TileReadError:
+            raise
+        except Exception as e:
             import traceback
             return "failed", repr(e), traceback.format_exc()[-1500:], None
 
@@ -503,7 +574,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
                        "converged": bool((rep.get("solve") or {}).get("converged")),
                        "write": {q: wrep[q] for q in ("floors", "sides_changed", "cores", "reaches_added", "steps_added")},
                        "side_facts": rep.get("side_facts"), "door_openings": rep.get("door_openings", 0), "canyons": rep.get("canyons"), "crests": rep.get("crests"),
-                       "cores_narrowed": rep.get("cores_narrowed")}         # B7 step 4 (ADR 0168): the crest and canyon members' shrunk cores
+                       "front_stairs_unheld": rep.get("front_stairs_unheld") or [], "cores_narrowed": rep.get("cores_narrowed")}         # B7 step 4 (ADR 0168): the crest and canyon members' shrunk cores
             except Exception as e:                  # the tile keeps the land it had
                 import traceback
                 failed = (repr(e), traceback.format_exc()[-1500:])
@@ -521,7 +592,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         # walked the whole heap the bake built before the stage and copied every page they touched
         import gc
         gc.freeze()
-        ahead = WindowsAhead(pf, inputs, tiles, max(jobs - 1, 1), scratch, skip=kept.reuse)
+        ahead = WindowsAhead(pf, tile_inputs, tiles, max(jobs - 1, 1), scratch, skip=kept.reuse)
         from bake.tile_order import CommitOrder
         keyed = {"water rooms": lambda: pf._live_json(pc.keep, "water.json")["rooms"],
                  "heights fixed": lambda: pf._live_json(pc.keep, "heights.json").get("fixed"),
@@ -554,6 +625,8 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         for k in range(len(tiles)):
             t = time.time()
             commit(k, solve(k), t)
+    if hasattr(kept, "finish"):
+        kept.finish(rows)
     report["tiles"] = [rows[k] for k in sorted(rows)]
     report["abrupt_face_sides"] = abrupt_face.summary(abrupt_sides)
     report["canyons"] = abrupt_face.canyon_summary([row.get("canyons") for row in report["tiles"]])
@@ -606,8 +679,11 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     door_list = doors_of(inputs.get("entrances"), {s["id"]: s["rect"] for s in inputs["specs"]})
     from bake import gem_fronts
     gem_fronts.mark_doors(door_list, gem_fronts.hand_fronts(map_path))      # a gem's ways in: their thresholds stop at the side line
-    report["joined"] = planes_join.join_tiles(pf, sb, folder, pc.waded, descs, rooms_seen, reaches_before, door_list, inputs, falls=getattr(sb.ctx.fork_context(), "falls", None) or [], map_path=map_path,
-                                             held_faces=held_faces)
+    joining = join_args(pc.waded, descs, rooms_seen, reaches_before, door_list, inputs, getattr(sb.ctx.fork_context(), "falls", None) or [], map_path,
+                        held_faces, keep)
+    if join_case:
+        say("planes and faces: join case: %d files in %s" % (len(write_join_case(join_case, folder, joining)), join_case))
+    report["joined"] = planes_join.join_tiles(pf, sb, folder, **joining)
     report["mouth_land"] = report["joined"].pop("mouth_land", None)
     say("planes and faces: doors: %(doors)d portal doors, %(held)d thresholds held at their floors (%(points_moved)d points, the most "
         "%(most).2f)" % report["joined"]["doors"])
@@ -617,6 +693,9 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     from bake import fall_cliff, floor_cuts
     from bake.world_io import as_folder
     report["floor_cuts"] = floor_cuts.apply(as_folder(folder), say, skip=set(fall_cliff.falls_of(inputs or {})))
+    levelled = folder.load("heights.json")
+    room_planes.write_levels(levelled["rooms"])
+    folder.dump("heights.json", levelled)
     report["contract"] = contract(pf, folder)
     final = measure("contract")
     lap("contract")
@@ -635,7 +714,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         row = hdoc["rooms"].get(str(rid))
         if row is not None:
             row.setdefault("side_facts", {})[L] = [way, hgt, got]
-    closed_sides.keep_fact_words(hdoc["rooms"], pc.side_facts); room_planes.write_levels(hdoc["rooms"])      # the words' cliffs, held or not, for the last letter pass; FIX.366: the miniatures' levels
+    closed_sides.keep_fact_words(hdoc["rooms"], pc.side_facts)
     folder.dump("heights.json", hdoc)
     say("planes and faces: side facts met on the tiles %d, on the final land %d (lost %d, gained %d); by pass %s; the word cliffs' "
         "sides the stage left to the order: %d, the land holds %d" % (
@@ -659,6 +738,9 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     say("planes and faces: side facts met %(met)d, unmet %(unmet)d, skipped %(skipped)d" % report["side_facts"])
     # the portals' door openings the tiles kept clear of the side facts (planes_faces.door_openings(): "Doors beat side facts")
     report["door_openings"] = sum(int(r.get("door_openings") or 0) for r in report["tiles"])
+    report["front_stairs_unheld"] = sorted({rid for r in report["tiles"] for rid in r.get("front_stairs_unheld") or ()})
+    say("planes and faces: %d rooms whose front stairs no core holds (a defect: their stairs stand off the plate): %s"
+        % (len(report["front_stairs_unheld"]), report["front_stairs_unheld"][:20]))
     say("planes and faces: %d portal door openings kept clear" % report["door_openings"])
     lap("report")
     report["timing"] = parts
@@ -667,8 +749,14 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     # BAKE.5's verdicts on the final land, the last change to heights.json before the folder is written: each bridge's arch
     from bake.settle import arch_verdicts
     hdoc = folder.load("heights.json")
-    was_closed = {rid: r.get("sides") for rid, r in hdoc["rooms"].items()}; report["closed_sides"] = closed_sides.stage(hdoc["rooms"], folder, map_path, landform_field.canyon_rooms(land))   # BAKE.5 S3 step 2: every closed side, on the final land
-    report["exit_sides"] = side_record.apply_map(hdoc["rooms"], map_path); report["opened_sides"] = side_record.opened_since(was_closed, hdoc["rooms"])   # the exits rule: the last word on a side's letter; borders design §7: the sides C before closed_sides and not now
+    was_closed = {rid: r.get("sides") for rid, r in hdoc["rooms"].items()}
+
+    def settle_sides(rooms):
+        return closed_sides.stage(rooms, folder, map_path, landform_field.canyon_rooms(land)), side_record.apply_map(rooms, map_path)
+
+    hdoc["spaces"], (report["closed_sides"], report["exit_sides"]), report["footprint_levels"] = footprint_levels.stage(
+        hdoc["rooms"], inputs.get("levels") or {}, room_planes.space_levels(inputs.get("levels")), folder, map_path, settle_sides)
+    report["opened_sides"] = side_record.opened_since(was_closed, hdoc["rooms"])
     report["arches"] = arch_verdicts(hdoc, folder.load("water.json"))
     folder.dump("heights.json", hdoc)
     say("planes and faces: %d bridges arched over their rivers (heights.json fixed `arch`): %s; sides by the map's exits %s" % (len(report["arches"]), json.dumps(report["arches"], sort_keys=True), json.dumps(report["exit_sides"], sort_keys=True)))
@@ -690,7 +778,7 @@ def faced(side_facts):
 
 
 def contract(pf, world):
-    """The world's own contract after the tiles (world_bake.py --verify): every plate's floor is what the land reads at its middle (within
+    """The world's own contract after the tiles (bake/tools/verify.py): every plate's floor is what the land reads at its middle (within
     0.05); the changed files' sha256 and size in world.json (bake.json is the recipe, input only: BAKE.3 step 3). The paint and
     corridors.bin stand on the plates and the land as they end, so they are made after this stage (bake/paint_stage.py, BAKE.3 step 2b): no
     plate goes back to the bake's middle for a paint made before. `world`: a WorldFolder (the stage's, held) or its path."""
@@ -715,22 +803,31 @@ def contract(pf, world):
                 watered += 1
             plates[rid]["water"] = level_of[reach]
 
+    def read(c):
+        x = (c[0] - box["west"] + 0.5) * FINE - 0.5
+        y = (box["north"] + 0.5 - c[1]) * FINE - 0.5
+        i, j = int(np.floor(x)), int(np.floor(y))
+        cell = fine[j:j + 2, i:i + 2]
+        if cell.shape != (2, 2):
+            return None
+        tx, ty = x - i, y - j
+        return float((cell[0, 0] * (1 - tx) + cell[0, 1] * tx) * (1 - ty) + (cell[1, 0] * (1 - tx) + cell[1, 1] * tx) * ty)
+
     for key, plate in plates.items():
         if plate.get("kind") in ("bridge", "built"):
             continue
         if "water" in plate or is_deck(plate):
             continue
-        fx = (plate["c"][0] - box["west"] + 0.5) * FINE - 0.5
-        fy = (box["north"] + 0.5 - plate["c"][1]) * FINE - 0.5
-        i0, j0 = int(np.floor(fx)), int(np.floor(fy))
-        blk = fine[j0:j0 + 2, i0:i0 + 2]
-        if blk.shape != (2, 2):
+        value = read(plate["c"])
+        if value is None:
             continue
-        tx, ty = fx - i0, fy - j0
-        value = (blk[0, 0] * (1 - tx) + blk[0, 1] * tx) * (1 - ty) + (blk[1, 0] * (1 - tx) + blk[1, 1] * tx) * ty
-        if abs(value - plate["f"]) > 0.05:
+        if abs(value - plate["f"]) > surface_plates.FLOOR_READ:
             plate["f"] = round(float(value), 4)
             refloored += 1
+    hdoc = world.load("heights.json")
+    stepped = surface_plates.refloor_unheld_steps(plates, (surface.get("terraces") or {}).get("list") or (), hdoc["rooms"], read, box)
+    if stepped:
+        world.dump("heights.json", hdoc)
     house_solve.drop_plates(world, surface)     # FEAT.271: the last of the houses' rooms (bake/house_solve.py)
     world.dump("surface.json", surface, end="\n", separators=(",", ":"))
     # every room of water's bed lies under its water at its middle (height_invariants' floors: 98701 A Muddy Sinkhole stood 0.42 over its
@@ -754,12 +851,12 @@ def contract(pf, world):
         if not name or spec is None or not world.exists(name):
             continue
         data = world.read_bytes(name)
-        digest = hashlib.sha256(data).hexdigest()       # the file as stored (world_bake.verify_fine() reads it so)
+        digest = hashlib.sha256(data).hexdigest()       # the file as stored (verify.verify_fine() reads it so)
         spec["sha256"], spec["bytes"] = digest, len(data)
     # the sea's mask again (bake/sea.py, FEAT.54): classes.bin's water is the tiles' now
     write_sea_mask(world, meta["classes"])
     world.dump("world.json", meta, indent="\t", ensure_ascii=False)
-    return {"plates_refloored": refloored, "plates_of_water": watered,
+    return {"plates_refloored": refloored, "stepped_refloored": stepped, "plates_of_water": watered,
             "water_rooms_bed_over_their_water": sorted(dry_over, key=lambda row: -row[1])}
 
 
@@ -802,9 +899,9 @@ def main(argv):
     ap.add_argument("--readings", default=None, help="the reading facts whose orders the planes hold (the bake's --readings FILE)")
     ap.add_argument("--statements", default=None, help="the hand's height statements (the bake's --statements FILE; default the shipped layer)")
     ap.add_argument("--footprints", default=None, help="a JSON list of the spaces' footprint cells [x, y] (PlanesContext.footprint_cells)")
-    ap.add_argument("--tiles-keep", default=None, help="keep every solved tile's outcome in DIR (bake/planes_keep.py, FEAT.163 step 3)")
-    ap.add_argument("--tiles-from", default=None, help="the previous bake's kept outcomes, replayed for the tiles --touched does not meet")
-    ap.add_argument("--touched", default=None, help="the area a hand height edit touched (JSON {rects}, bake/touched.py)")
+    ap.add_argument("--tiles-store", default=None, metavar="STEP", help="the tiles' outcomes as pieces of STEP in the piece store (bake/planes_keep.py "
+                    "PieceKeep, FEAT.517): solved again where an input piece a tile reads changed")
+    ap.add_argument("--tiles-store-base", default=None, metavar="STEP", help="the step whose pieces stand for the last run where STEP has none (stage 2: planes.land)")
     ap.add_argument("--bake", action="store_true", help="the stage of a bake (in_a_process()): its log, its snapshot "
                     "run (MUME_BAKE_SNAPSHOT_RUN), exit 0 with failed tiles (the report lists them)")
     a = ap.parse_args(argv)
@@ -821,7 +918,7 @@ def main(argv):
         if env("MUME_BAKE_SNAPSHOT_RUN"):
             snapshots.ACTIVE = snapshots.Run.open(env("MUME_BAKE_SNAPSHOT_RUN"))
     rep = run(a.world, a.inputs, a.map, block, a.tile, say=say, readings=a.readings, statements=a.statements,
-              keep={"dir": a.tiles_keep, "from": a.tiles_from, "touched": a.touched} if a.tiles_keep else None, footprints=footprints)
+              keep={"store": a.tiles_store, "base": a.tiles_store_base} if a.tiles_store else None, footprints=footprints)
     return 0 if a.bake else 1 if rep["failed"] else 0
 
 

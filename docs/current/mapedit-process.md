@@ -83,7 +83,7 @@ tools/preview_bake.sh --then=capture:8260                     # a height stateme
 tools/preview_bake.sh --steps=edges,sides --then=side_draw_smoke   # a door or side kind only: the edge table and the sides, one smoke
 ```
 
-It picks the steps itself (`bake/stale.py`), never runs the found refresh, the store push, a census or a suite, and prints a
+It picks the steps itself (`bake/needs.py`), never runs the found refresh, the store push, a census or a suite, and prints a
 timing per step and `VERDICT: PASSED` or `FAILED`; the pictures land in `$SCRATCH/preview-<worktree>/capture/` (off screen).
 `--then=` takes one smoke by name or `capture[:ROOMS[:DIR]]`. An edit that moves land (a height statement, a moved room)
 takes 18-20 minutes (measured 2026-11-10: a height statement 1210 s on a fresh trial, 1053 s on the kept one; a moved room 1138 s),

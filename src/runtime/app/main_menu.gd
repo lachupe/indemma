@@ -138,7 +138,7 @@ func build_menu() -> void:
 	build_collector_entries(entries)
 	# HUD: one control each. The link mark toggles the link, the Account button opens the characters, the avatar the
 	# profile editor.
-	entries.add_check(&"game.link", "HUD", "MMapper link", session_controller.toggle_link, func() -> bool: return ports.session.link.state != "disconnected", 10)
+	entries.add_check(&"game.link", "HUD", "Play online", session_controller.toggle_link, func() -> bool: return ports.session.link.state != "disconnected", 10)
 	entries.add(&"game.characters", "HUD", "Characters…", func() -> void: ports.ui.account_screen().reopen(), 20)
 	entries.add(&"game.profile", "HUD", "Profile…", profiles_controller.open_profiles, 21)
 	# The report flag over the minimap (FEAT.463): what is wrong here, then `#createticket` (CommandRunner.ask_ticket()).
@@ -241,6 +241,7 @@ func build_discovery_entries(entries: MenuRegistry) -> void:
 
 ## The Interface tab's column of the words over the world in third person (FEAT.316).
 const LABELS_HEAD: String = "Labels in third person"
+const NEW_CHARACTERS_START_IN: String = "New characters start in"
 
 ## The collector's mode and switches (FEAT.462; the user, 2026-12-02: "the mode should be selectable: Disabled,
 ## Developer, Careful" and "Players should be able to turn it on and off each"): a submenu of the game menu, for every
@@ -261,6 +262,8 @@ func build_collector_entries(entries: MenuRegistry) -> void:
 			func() -> void: collector.set_kind(kind, not collector.kind_on(kind)), func() -> bool: return collector.kind_on(kind), 30 + index)
 	CollectorPill.attach(ports.ui.hud, collector)
 
+const SPELL_EFFECTS_MENU: String = "Spell effects"
+
 ## The Settings window's rows (SettingsWindow; FEAT.59 decision 2), and the entries that open its tabs. Lightning
 ## flashes and Ground mist (Comfort) are SkyPreview's, Spiders as ladybirds (Comfort) is here, Capture and the session logs (Data and logs) LiveCapture's, the
 ## Log and Transcript tab the Log & Transcript settings (SessionController).
@@ -272,6 +275,16 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 	entries.add(&"game.graphics", SettingsWindow.PATH, SettingsWindow.GRAPHICS, func() -> void: open_settings(SettingsWindow.GRAPHICS), 10)
 	entries.add(&"game.log_settings", SettingsWindow.PATH, SettingsWindow.LOG, func() -> void: open_settings(SettingsWindow.LOG), 40)
 	build_discovery_entries(entries)
+	var effects_menu: String = SettingsWindow.PATH + "/" + SettingsWindow.COMFORT + "/" + SPELL_EFFECTS_MENU
+	entries.add_submenu(SettingsWindow.PATH + "/" + SettingsWindow.COMFORT, SPELL_EFFECTS_MENU, 15)
+	for entry: Array in [["Spell effects", "full"], ["Reduced spell effects", "reduced"], ["No spell effects", "off"]]:
+		var label: String = entry[0]
+		var chosen: String = entry[1]
+		entries.add_radio(StringName("game.spell_effects." + chosen), effects_menu, label,
+			func() -> void:
+				if ports.ui.combat != null:
+					ports.ui.combat.fx.set_mode(chosen),
+			func() -> bool: return ports.ui.combat != null and ports.ui.combat.fx.mode == chosen)
 	# Spiders drawn as ladybirds, their webs as vines and mist (SpiderComfort, FEAT.10): each profile's own, off as shipped.
 	entries.add_check(&"game.spiders_as_ladybirds", SettingsWindow.PATH + "/" + SettingsWindow.COMFORT, SpiderComfort.LABEL,
 		profiles_controller.toggle_spiders_as_ladybirds, func() -> bool: return SpiderComfort.ladybirds, 30)
@@ -337,6 +350,13 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 	entries.add_check(&"view.third_person", interface, "Third person", camera_controller.third_person,
 		func() -> bool: return ports.body.view_mode() == CameraController.THIRD_PERSON, 51, "#view third")
 	entries.add_check(&"view.first_person", interface, "First person", camera_controller.first_person_view, func() -> bool: return ports.body.first_person(), 51, "#view first")
+	for start_mode: StringName in CameraController.ORDER:
+		var starts: StringName = start_mode
+		entries.add_radio(StringName("view.new_characters." + String(starts)), interface + "/" + NEW_CHARACTERS_START_IN,
+			CameraController.NAMES[starts], func() -> void:
+				profiles_controller.new_character_view = starts
+				ports.ui.remember_settings(),
+			func() -> bool: return profiles_controller.new_character_view == starts, 51)
 	# The walking letters in third person (FEAT.292): away from the camera, left, towards it, right; unticked, the compass.
 	entries.add_check(&"view.relative_keys", interface, "Letters follow the camera", func() -> void:
 		camera_controller.third_keys.on = not camera_controller.third_keys.on

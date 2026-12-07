@@ -1,15 +1,13 @@
 ---
 id: "FEAT.477"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "c051a6d5e483 2026-12-03"
-stage: "shots"
-branch: "feat/avatar-state"
-stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "2bf649aadea6 2026-12-07 avatar_state_smoke"
 ---
 
 # FEAT.477 — Avatar state first in each status row: standing, fighting (red), resting, sleeping, incap, dead
@@ -59,3 +57,8 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture at all: no status row with the avatar state first (standing, red fighting, resting, sleeping, incap, dead) is shown
+Missing view: not a room picture: HUD capture of the player's frame effects row and the group frames, each row led by its state, with one avatar in red 'fighting' beside the room info's fight highlight

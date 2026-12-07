@@ -1,15 +1,15 @@
 ---
 id: "FIX.707"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "d1adfe1fc6bb 2026-12-04"
-stage: "shots"
+stage: "fixing"
 branch: "fix/cave-hand-ways-wide"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "verification 2026-12-07: failed, see the record"
 ---
 
 # FIX.707 — Hand portals with no model: escape-passage 107213 east, jasper-s-tavern 11964 west (entrances_smoke on main)
@@ -41,3 +41,25 @@ Implemented: Cause: both ways are `with` rows of ADR 0163 one_house(). 107213 E 
 Validation: test_building_fronts (new test); entrances_smoke in the branch's quick_gate (11964 W NEEDS BAKE).
 Next action: land with the package; the land stage (building fronts) must run so 11964 W stands its stables.
 Blockers / unverified: 11964 W unverified until the bake; the stables' seat (along the tavern's land) not seen in a picture.
+
+## Verification 2026-12-07: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no for 107213 east: no model stands at the escape passage's way in. The east side of 107213 shows only giant tree trunks, a cobweb and the low stone wall (107213-side-east, 107213-close, 107213-play-east), and the flat brown square east of the wall is a ground patch, not a model. The only hut stands north-west of the room. 11964 west is right: the stables stand at the way in (11964-side-west).
+
+Look at: room 107213, the east side at eye height in daylight: a model must stand at the escape passage's way in
+
+Pictures:
+- <storage>/ticket-shots/shots1207-r0/FIX.707/107213-play-east.png
+- <storage>/ticket-shots/shots1207-r0/FIX.707/107213-play-west.png
+- <storage>/ticket-shots/shots1207-r0/FIX.707/107213-side-east.png
+- <storage>/ticket-shots/shots1207-r0/FIX.707/107213-side-west.png
+- <storage>/ticket-shots/shots1207-r0/FIX.707/107213-overview.png
+- <storage>/ticket-shots/shots1207-r0/FIX.707/107213-close.png
+- <storage>/ticket-shots/shots1207-r0/FIX.707/11964-play-east.png
+- <storage>/ticket-shots/shots1207-r0/FIX.707/11964-play-west.png
+- <storage>/ticket-shots/shots1207-r0/FIX.707/11964-side-east.png
+- <storage>/ticket-shots/shots1207-r0/FIX.707/11964-side-west.png
+- <storage>/ticket-shots/shots1207-r0/FIX.707/11964-overview.png
+- <storage>/ticket-shots/shots1207-r0/FIX.707/11964-close.png

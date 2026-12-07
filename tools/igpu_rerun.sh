@@ -8,7 +8,7 @@
 #
 #   tools/igpu_rerun.sh [--map=$(tools/store_paths.py map)] [--out=<storage>/perf/igpu-rerun-<date>] [--runs=3]
 #       [--variants=list] [--profile=balanced|performance|power-saver|keep] [--toggle-base=10d794d] [--hud]
-#       [--expect=Intel] [--gpu-args="--display=xvfb --vk-icd=..."] [--min-draws=200] [--round=2|3|4] [--probe-ref=bdfa13a]
+#       [--expect=Intel] [--gpu-args="--gpu=auto"] [--min-draws=200] [--round=2|3|4] [--probe-ref=bdfa13a]
 #
 # Variants, each in a detached worktree under .claude/worktrees/igpu-rerun-<variant> (made here, removed at the end):
 #   p1          b76cf65, Forward+ plumbing only (33 ms)
@@ -73,7 +73,7 @@ for a in "$@"; do
     *) echo "igpu_rerun: unknown option $a" >&2; exit 2 ;;
   esac
 done
-[[ -f "$map" ]] || { echo "igpu_rerun: no map at '$map' (pass --map=)" >&2; exit 2; }
+[[ -f "$map/map.txt" ]] || { echo "igpu_rerun: no map at '$map' (pass --map=)" >&2; exit 2; }
 [[ -x "$godot" ]] || { echo "igpu_rerun: no Godot at $godot (set GODOT=)" >&2; exit 2; }
 case "$round" in
   2) : "${variants:=p1,c350,c393,p3,main,t-gain1,t-noglow,t-split,t-nofog,t-noshadow}" ;;

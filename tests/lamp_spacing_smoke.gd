@@ -106,7 +106,7 @@ func measure(map: MapCatalogue, groups: Array, spacing: float, overlay: MapOverl
 
 func check_fornost(map_path: String, spacing: float) -> void:
 	var catalogue := MapCatalogue.new()
-	check(catalogue.load_xml(map_path), "The map loads: " + catalogue.error)
+	check(catalogue.load_map(map_path), "The map loads: " + catalogue.error)
 	var overlay := MapOverlay.new()
 	overlay.seeding = RoomSeeding.seeded_items
 	check(OverlayIO.load_files(overlay, MapOverlay.DEFAULTS, catalogue), "The shipped layers load: " + overlay.error)

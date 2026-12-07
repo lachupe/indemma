@@ -7,9 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "fd895d71ed7d 2026-12-04"
-stage: "shots"
+stage: "user"
 branch: "fix/lane7-figures"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "verified by shots 2026-12-07: yes: in The King's Armoury 3887 the Armourer stands inside the room at the west wall by his chest, clear of the only exit (the south doorway) and mid-frame, wel"
 ---
 
 # FIX.364 — A standing keeper blocks the room's only exit, at the doorway, behind the action bar
@@ -51,3 +51,11 @@ Slice 1 (2026-12-04, branch fix/lane7-figures, through FIX.806):
 Rooms from this record's own evidence, for tools/verify_tickets.py capture.
 
 Capture rooms: 3887 (The King's Armoury, one exit south: the keeper off the doorway)
+
+## Verification 2026-12-07: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.364/2026-12-07-3887-play-north.png
+- <keep>/finds/after-pictures/FIX.364/2026-12-07-3887-play-south.png
+- <keep>/finds/after-pictures/FIX.364/2026-12-07-3887-overview.png
+- <keep>/finds/after-pictures/FIX.364/2026-12-07-3887-close.png

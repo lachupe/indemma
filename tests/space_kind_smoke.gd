@@ -70,5 +70,20 @@ func run() -> void:
 	check(not SpaceKind.agrees("village", "house") and not SpaceKind.agrees("village", "hut") and SpaceKind.agrees("village", "village")
 		and SpaceKind.agrees("house", "cave") and SpaceKind.agrees("", "house") and SpaceKind.agrees("village", ""),
 		"a settlement family disagrees with a house or a hut icon only")
+	check(SpaceKind.settlement_icon("Trail in the Camp", 34, true, settings) == "gate" and SpaceKind.settlement_icon("Small Street", 70, true, settings) == "town"
+		and SpaceKind.settlement_icon("Homestead Road", 16, true, settings) == "village" and SpaceKind.settlement_icon("Hallway", 9, false, settings) == "gate",
+		"A camp keeps its gate, a large place of streets is a town, a homestead a village, a hallway nothing of the kind")
+	settlement_models()
 	end_test(1 if failed else 0)
+
+func settlement_models() -> void:
+	for model: Array in [["town", TownModel.walled(16.0, 16.0, {}, "test")], ["village", TownModel.village(16.0, 16.0, {}, "test", true)]]:
+		var labels: PackedStringArray = []
+		for part: Array in model[1]:
+			labels.append(str(part[2]))
+		if model[0] == "town":
+			check("Wall" in labels and "Houses" in labels and labels.size() >= 5, "A walled town has its wall, its houses and their roofs: %s" % labels)
+		else:
+			var holes: bool = ("HillTurf" in labels and "HillDoor" in labels) or Array(labels).any(func(label: String) -> bool: return label.begins_with("HillModel_"))
+			check("Hedge" in labels and holes, "A Shire village has its hedge and its hobbit-holes: %s" % labels)
 

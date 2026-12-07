@@ -1,16 +1,13 @@
 ---
 id: "FIX.815"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "d83d0bf61b9b 2026-12-04"
-stage: "shots"
-branch: "fix/lane1-small"
-stage_note: "test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FIX.815 on a main checkout with a Godot slot"
-prove_by: "collector_perf_smoke,collector_smoke"
+proven: "8876c97b1b79 2026-12-07 collector_perf_smoke,collector_smoke"
 ---
 
 # FIX.815 — collector_perf_smoke red on main: Collector.new() without a classifier calls noun() on null

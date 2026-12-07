@@ -2,6 +2,7 @@
 
     python3 -m unittest tests.test_map_rekey
 """
+# reads: world
 from __future__ import annotations
 
 import os

@@ -1,11 +1,15 @@
 ---
 id: "FEAT.530"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Sound"
+owner: "unassigned"
+landed: "c83ea1093ee5 2026-12-06"
+stage: "shots"
+branch: "feat/ambience-beds-530"
+stage_note: "landed 2026-12-06; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.530 — Ambience beds: the sound of the room, its small subzone or its biome, with night and weather
@@ -57,3 +61,37 @@ Implemented: nothing
 Validation: none
 Next action: after FEAT.529
 Blockers / unverified: none
+
+Slice 1 (Sound, 2026-12-06, feat/ambience-beds-530): the beds, built to the second review's S3 (no bake).
+- Table: tools/readings_sound.py reads data/world/readings (30,001 rooms, rr-6) and writes data/audio/room_sounds.json.gz
+  (136 KB): `rooms` (portable key -> bed, every read room), `terrain` (MMapper terrain -> bed, the biome), `default`,
+  and `inputs` (the readings' file count and sha256, rooms, keys read twice). Rerun it after the readings change. The
+  storage census (938 stale fp: keys) is replaced, not shipped. Nothing under bake/, src/shared/ or data/overlays/.
+- Deviation from S3.3: no `spaces` section. A Space's rooms are known only at load (MapLayout's frames), so BedChoice
+  takes the bed two thirds of the Space's read rooms share from the same `rooms` rows, once per Space and map.
+- Owner of fact sound.bed: BedChoice.bed_of() (src/runtime/audio/bed_choice.gd): the room's row, else its Space's
+  shared bed, else its terrain's, else the default; an `open_air` bed never in a room MapPresentation.is_indoor() calls
+  indoors (bed.indoors; under rock or cave terrain bed.cave).
+- Catalogue (data/audio/sound_catalogue.json): files, status chosen, source page and licence per bed; `fallback`
+  (followed until an id has files, else silence: inn -> indoors -> silence, town -> field, shore -> hills, mine ->
+  cave, elven forest -> forest, storm -> rain), `open_air`, `roofed`, `<bed>.night` (field's chosen; forest, hills,
+  marsh fall back to it). weather.wind dropped (no live source, S3.3).
+- Files: the new store pack `sounds` (assets/sounds, 25 files, 8.8 MB, whole in the release: no list), made by
+  tools/sound_loops.py from keep/audio-libraries (CC0, OpenGameArt): 12 Ogg loops, field recordings cut to 90 s with
+  the tail blended into the head; provenance row opengameart-cc0-ambience, assets/sounds/LICENSE.md per file.
+  Still wanted (the user's call to fetch): inn and town murmur, room tone (indoors), surf, thunder, crows, picks,
+  snow hush, a lighter elven wood, owls.
+- Player: LoopVoices (src/runtime/audio/loop_voices.gd) is the two-voice crossfade (MusicFade) taken out of MusicPlayer,
+  now used by the music and the beds alike. BedPlayer (made by SoundEngine.bind_contexts) has four layers: the bed, its
+  night loop (sin/cos of WorldClock.daylight(), the day half on beds that have a night), the weather on Ambience where
+  WeatherState.exposed, and on a roofed bed the weather on the new AmbienceMuffled bus (low-pass 900 Hz, -9 dB, sent to
+  Ambience). Fade: the catalogue's fade_s (5 s). Paused while ambience is off or muted; nothing while the engine is silent.
+- Not done (S3.3): the majority over the rooms one exit away against flapping at an edge; thunder's direction.
+- Tests: tests/bed_player_smoke.gd (fast, 30 checks: fallback, room > Space > terrain > default, indoor and under rock,
+  night and weather mixes, the file on the Ambience bus after the fade, the crossfade, ambience off pauses, silent
+  plays nothing), tests/test_readings_sound.py; music_player_smoke follows LoopVoices.
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no: no picture (only ticket.md); ambience beds by room/subzone/biome with night and weather are sound, which no room picture can show
+Missing view: a listen: walk field -> forest -> town -> indoors -> cave, the bed changing with a few seconds' crossfade; the night loop at #hour 22; rain/storm over the bed outdoors and muffled indoors

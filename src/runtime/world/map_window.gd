@@ -10,6 +10,7 @@ var resting_pool: RestingPool = RestingPool.new(self)
 var local_spaces: LocalSpaces = LocalSpaces.new(self)
 var roofing: WindowRoofs = WindowRoofs.new(self)
 var wall_fade: WallFade = WallFade.new(self)
+var stand_in_renew: StandInRenew = StandInRenew.new(self)
 ## Which rooms are the inside of one building, and the lid each of those buildings wears.
 ## The index belongs here rather than to a room: a room cannot see the others it is joined
 ## to, and the window is what knows which of them are resident.
@@ -83,16 +84,9 @@ const PLANS_ENV: String = "INDEMMA_ROOM_PLANS"
 var plans := RoomPlans.new()
 ## The closed edges' barriers, each built once (EdgeLayer, FEAT.91 package 11).
 var edges := EdgeLayer.new()
-## The kits' files read in the background ahead of the rooms that stand them (KitWarmer; fill-stalls, 2026-10-11): a
-## room other than the body's is built once they are in memory (warm_first_pending(), build_next_ahead()).
 var warmer := KitWarmer.new()
 ## The barriers' meshes made on a worker from the window's first frame, while the map loads (BarrierPreload, FEAT.91 package 3).
 var barrier_preload := BarrierPreload.new()
-## Whether the next room built ahead waits for its files this frame (build_next_ahead()): the loops building ahead stop.
-var _warm_held: bool = false
-## A room built ahead waits for its kits' files (ReachPreload.build_next_ahead()): nothing more is built ahead this frame.
-func hold_for_kits() -> void:
-	_warm_held = true
 var plans_enabled: bool = OS.get_environment(PLANS_ENV) != "off"
 
 # --- What outside code asks of the subsystems (ARCH.14): the window answers, so that no caller reaches two hops in ------
@@ -236,24 +230,29 @@ func _init() -> void:
 	add_child(surround)
 	for hook: WindowHook in [exit_lines, maze_mist, waterfalls, place_cover, place_particles, place_envelope, map_filler, chimney_shaft]:
 		hook.attach(self)
-	# The surround keeps what it gathered for the frames the cache keeps, and no longer for one it let go.
 	cache.released.connect(surround.forget)
-	# A frame let go of may have held rooms built ahead: the plan is made again.
 	cache.released.connect(reach_preload.on_cache_released)
 	tooltip.name = "PropTooltip"
 	add_child(tooltip)
-	add_child(exit_lines) # Exit lines hook.
-	add_child(maze_mist) # Maze mist hook.
-	add_child(waterfalls) # Waterfalls hook.
-	add_child(place_cover); add_child(place_particles) # Place cover hook (Y.12).
-	add_child(place_envelope) # The vast places' envelopes (FEAT.29).
-	add_child(map_filler); var sides := SideDraw.new(); sides.async = true; sides.attach(self); add_child(sides) # Forest band hook (2.13); the bake's side pieces (P1.6).
-	edges.name = "Edges"; add_child(edges) # One barrier per edge (FEAT.91 package 11).
-	for layer: String in ["cover", "grass"]: var cover: WindowHook = preload("res://src/runtime/world/cover_clutter.gd").new(); cover.set("layer", layer); cover.attach(self); add_child(cover) # The land cover's near pieces (FEAT.290: crops, plants, tufts) and the near grass (FEAT.298).
-	add_child(chimney_shaft) # Durin's Chimney hook (MAPEDIT.22). The Endless Stair is its rooms' own (SpiralStair, MAPEDIT.17).
-	# Where the nodes' _process begins and ends in a frame, for the long-frame log's phases (FrameBudget, FrameMarks).
-	for mark: FrameMarks in FrameMarks.pair(budget):
+	add_child(exit_lines)
+	add_child(maze_mist)
+	add_child(waterfalls)
+	add_child(place_cover); add_child(place_particles)
+	add_child(place_envelope)
+	add_child(map_filler); var sides := SideDraw.new(); sides.async = true; sides.attach(self); add_child(sides)
+	edges.name = "Edges"; add_child(edges)
+	for layer: String in ["cover", "grass"]: var cover: WindowHook = preload("res://src/runtime/world/cover_clutter.gd").new(); cover.set("layer", layer); cover.attach(self); add_child(cover)
+	add_child(chimney_shaft)
+	_marks = FrameMarks.pair(budget)
+	for mark: FrameMarks in _marks:
 		add_child(mark)
+
+var _marks: Array[FrameMarks] = []
+
+func take_budget(handed: FrameBudget) -> void:
+	budget = handed
+	for mark: FrameMarks in _marks:
+		mark.budget = handed
 
 ## Hands each subsystem the others it works with, once: they do not reach each other through the window (ARCH.14).
 func link_subsystems() -> void:
@@ -317,6 +316,18 @@ func places(id: String) -> Dictionary:
 ## miniature is one of them (MapLayout.realise()).
 func view_of(id: String) -> MapRoomView:
 	return views.get(id)
+
+func room_of(node: Node) -> String:
+	var at: Node = node
+	while at != null and at != self:
+		if at.has_meta(SoundMarks.ROOM):
+			return str(at.get_meta(SoundMarks.ROOM))
+		if at is MapRoomView:
+			return (at as MapRoomView).id
+		if at is EntityView:
+			return body_pin if not body_pin.is_empty() else current
+		at = at.get_parent()
+	return ""
 
 ## Every room drawn in detail, by id.
 func drawn_views() -> Dictionary[String, MapRoomView]:
@@ -656,7 +667,6 @@ func stream(delta: float) -> void:
 	var ways_cache: Dictionary = {}
 	var at: int = lap()
 	var left: int = 0
-	_warm_held = false
 	if not stepped and not layout_pending and catalogue != null and overlay != null:
 		budget.open(&"fill.warm")
 		warm_ahead()
@@ -691,7 +701,7 @@ func stream(delta: float) -> void:
 	_step_cost_high = maxi(_step_cost, _step_cost_high * 63 / 64)
 	# The rooms the body can be in within a second and those of the moves typed ahead, built out of sight ahead of
 	# everything (plan_ahead()'s critical rooms): whatever the budget says, one a frame.
-	while not stepped and not layout_pending and not _warm_held and reach_preload.critical_waiting() and room_due(built, GRADE_NOW, now_msec, true):
+	while not stepped and not layout_pending and reach_preload.critical_waiting() and room_due(built, GRADE_NOW, now_msec, true):
 		left = budget.take(FILL, PRIORITY_FILL)
 		if reach_preload.build_next_ahead(ways_cache):
 			built += 1
@@ -704,8 +714,6 @@ func stream(delta: float) -> void:
 	# the rooms at rest, and woken when its plan is laid (`waking`), so that no room is one long piece of a frame.
 	while not pending.is_empty() and not stepped \
 			and room_due(built, view_grade(pending[0], walking), now_msec, in_steps(pending[0])):
-		if not warm_first_pending():
-			break
 		left = budget.take(FILL, PRIORITY_FILL)
 		var id: String = pending.pop_front()
 		var stepwise: bool = in_steps(id)
@@ -740,6 +748,10 @@ func stream(delta: float) -> void:
 		if pending.is_empty():
 			local_spaces.build_waiting_spaces(func(done: int) -> bool: return done == 0, true)
 		at = charge_split(SPACES, at, left)
+	if stand_in_renew.waiting() > 0:
+		budget.open(&"fill.stand_ins")
+		stand_in_renew.step(Time.get_ticks_usec() + StandInRenew.SLICE_USEC)
+		budget.close(&"fill.stand_ins")
 	left = budget.take(FILL, PRIORITY_FILL)
 	var were_retiring: bool = not retiring.is_empty()
 	budget.open(&"fill.retire")
@@ -782,7 +794,7 @@ func stream(delta: float) -> void:
 		local_spaces.sweep_if_due()
 		# No further ahead of the worker than PLANS_WAITING_MOST rooms: one the window comes to before its plan is made
 		# is finished on the main thread (wake()).
-		while reach_preload.ahead_waiting() and not _warm_held and pending.is_empty() and not horizon.building \
+		while reach_preload.ahead_waiting() and pending.is_empty() and not horizon.building \
 				and plans.pending() < PLANS_WAITING_MOST and room_due(built, reach_preload.ahead_grade(walking, now_msec), now_msec, true):
 			left = budget.take(FILL, PRIORITY_FILL)
 			if reach_preload.build_next_ahead(ways_cache):
@@ -870,8 +882,7 @@ func _exit_tree() -> void:
 	# A quit that ends without the free (QuitExit) does not wait for the plans either.
 	# The barriers' worker is stopped whatever the quit: it may wait on the server's queue (BarrierPreload.drain()).
 	barrier_preload.drain()
-	# The kits' files still being read are waited for, so that none is left to the loader at exit (KitLoad.drain()).
-	KitLoad.drain()
+	KitLoad.settle(false)
 	if not QuitExit.planned():
 		plans.queue.drain(false)
 		QuitClock.mark("the window's plans drained")
@@ -954,9 +965,6 @@ func distant_made() -> void:
 	horizon.sync_details(views if details_shown else none)
 	horizon.sync_spaces(local_spaces.space_roots if details_shown else {})
 
-## How many of the rooms waiting in `pending` warm_first_pending() looks at, and of the rooms ahead past the next one
-## warm_ahead() reads for their files.
-const WARM_PENDING_LOOK: int = 8
 const WARM_SCAN_PENDING: int = 16
 
 ## The frame's part of the kits' reading (KitWarmer): the reads finished taken, the files of the rooms the window
@@ -969,18 +977,6 @@ func warm_ahead() -> void:
 	next.append_array(pending.slice(0, WARM_SCAN_PENDING))
 	next.append_array(reach_preload.upcoming(KitWarmer.LOOK_AHEAD))
 	warmer.scan(next)
-
-## Puts at the front of `pending` a room whose kits' files are in memory (KitWarmer.ready_for()), of its first
-## WARM_PENDING_LOOK, the order kept otherwise; the body's room is built whatever is read. Whether there is one.
-func warm_first_pending() -> bool:
-	for index: int in range(mini(WARM_PENDING_LOOK, pending.size())):
-		var id: String = pending[index]
-		if id == current or warmer.ready_for(id):
-			if index > 0:
-				pending.remove_at(index)
-				pending.push_front(id)
-			return true
-	return false
 
 ## Builds one room waiting in `pending`. Whether it was built. `stepwise` (in_steps()): begun, hidden among the rooms at
 ## rest with its plan left to a worker (RoomPlans), and woken when that is laid (`waking`, wake_some()).
@@ -1125,6 +1121,7 @@ func settle_now() -> void:
 				and horizon.prefetch(catalogue, overlay, origin, 0):
 			continue
 		local_spaces.apply_shells()
+		stand_in_renew.step(-1)
 		if settled():
 			return
 
@@ -2043,6 +2040,22 @@ func make_room(id: String, ways_cache: Dictionary, frame: StringName, shown: boo
 		view.phases = null
 	return view
 
+func renew_stand_ins(node: Node) -> void:
+	if node is MapRoof:
+		roofing.renew_roof(node as MapRoof)
+	elif node is LocalSpaceRoot:
+		local_spaces.renew_root(node as LocalSpaceRoot)
+	elif node is MapRoomView:
+		var view: MapRoomView = node as MapRoomView
+		if views.get(view.id) == view:
+			_stale[view.id] = true
+			if not view.id in pending:
+				pending.append(view.id)
+		elif resting_pool.resting.get(view.id) == view:
+			retire(view)
+			resting_pool.resting.erase(view.id)
+			reach_preload.replan_ahead()
+
 ## Builds these rooms again from the map and the overlay as they now stand, and leaves the
 ## rest of the window as it is. What an edit to one room's props costs, instead of the whole
 ## window that reload_visuals() takes down. A room that is not built in detail is skipped: it
@@ -2382,22 +2395,27 @@ func carries_roof(larger: String, smaller: String) -> bool:
 			return false
 	return true
 
-## Whether room `id` is under a standing hobbit-house model (MapRoof.build_turf_model()): its building's lid has one and
-## the body is not in the building, so its walls are not drawn round the model.
-func turf_walled(id: String) -> bool:
+func lid_of(id: String) -> MapRoof:
 	var key: String = buildings.key_of(id)
 	if not key.is_empty() and roofing.roofs.has(key):
 		var lid: MapRoof = roofing.roofs[key]
-		return is_instance_valid(lid) and lid.has_meta("turf_model") and (lid.house_inside or not lid.holds(current))
-	# A miniature's lids are its root's (LocalSpaceRoot): Maggot's Farm's hobbit house.
+		return lid if is_instance_valid(lid) else null
 	var root: LocalSpaceRoot = local_spaces.space_roots.get(catalogue.layout.space_of(id)) as LocalSpaceRoot if catalogue != null else null
 	if root == null or not is_instance_valid(root):
-		return false
+		return null
 	for lid_key: Variant in root.roofs:
 		var lid: MapRoof = root.roofs[lid_key]
 		if is_instance_valid(lid) and id in lid.rooms:
-			return lid.has_meta("turf_model") and (lid.house_inside or not lid.holds(current))
-	return false
+			return lid
+	return null
+
+func turf_walled(id: String) -> bool:
+	var lid: MapRoof = lid_of(id)
+	return lid != null and lid.has_meta("turf_model") and (lid.keeps_inside or not lid.holds(current))
+
+func inside_room() -> String:
+	var lid: MapRoof = lid_of(current)
+	return "" if lid != null and lid.has_meta("turf_model") and lid.keeps_inside else current
 
 ## What the rooms' edge rule reads of this window (EdgeLayer.owns_side()).
 func edge_context() -> EdgeContext:

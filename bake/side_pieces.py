@@ -24,6 +24,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import pickle
 import random
 import struct
 import sys
@@ -923,9 +924,10 @@ def prepare(world, edges, doc, ground, flat=(), bridges=()):
     interface = sc_city.interface_keys(world, edges) - {k for k, r in sides.items() if r.get("blocker") in (sk.KIT, cn.CANOPY)}
     gems = sc_city.gem_keys(world, edges) - own - interface
     gem_lines = {k for k in gems if by_key.get(k, {}).get("kind") in ("closed", "void")}
-    plots = dict({k: st.ICON for k in side_miniature.icon_keys(world, edges)}, **{k: GEM_HELD for k in gem_lines})
+    touching, framed_minis = side_miniature.touching(world, edges), world.get("mini_framed") or set()
+    plots = dict({k: st.ICON for k, sid in touching.items() if sid in framed_minis}, **{k: GEM_HELD for k in gem_lines})
     takers, taken, plot_spans = world.get("takers") or [], {}, {}
-    city = own | interface | (gems - gem_lines); seated = side_miniature.held_keys(world, edges); deck = sm.deck_sides(bridges, edges) - city
+    city = own | interface | (gems - gem_lines); seated = {k: sid for k, sid in touching.items() if sid not in framed_minis}; deck = sm.deck_sides(bridges, edges) - city
     made_fine, landed, held, why, lone, inside, unreached, laid_inside = set(), set(), {}, {}, {}, {}, set(), set()
     over = world.get("over") or sm.model_rooms(world, edges)
     buildings = world.get("buildings") or {}
@@ -1039,7 +1041,7 @@ def prepare(world, edges, doc, ground, flat=(), bridges=()):
     by_kind, by_role, bodies = Counter(), Counter(), {}
     to_outside, handed, joined = {}, {}, {}
     towered, tower_gate, gate_yield = {}, frozenset(), frozenset()
-    return types.SimpleNamespace(**{k: v for k, v in locals().items() if k not in ("e", "key", "rec", "body", "g", "spans", "dg", "g0", "reach", "model_taken", "covered", "shut", "hold", "wall", "w", "b")})
+    return types.SimpleNamespace(**{k: v for k, v in locals().items() if k not in ("e", "key", "rec", "body", "g", "spans", "dg", "g0", "reach", "model_taken", "covered", "shut", "hold", "wall", "w", "b", "touching", "framed_minis")})
 
 
 def candidates(c, key, given=()):
@@ -1236,6 +1238,7 @@ def owners_before(c, stones, recs, ringed=frozenset(), quiet=frozenset(), extras
     spared = {k: stretches.bare(rooms, eo[k], stones[k]) for k in stones if k in eo}
     planned = dict({k: c.sides.get(k) or {} for k in outside if k in eo}, **{k: recs[k] for k in stones if k in eo})
     c.joined = joined = stretches.one_lines(rooms, eo, stones)      # FIX.934 slice 1d: two lines one course stands on (a room thinner than its course) are one line
+    lines = stretches.Lines(rooms, eo, joined)      # every key's line read once (others(), covered())
     counts = c.counts; counts["thin_lines_joined"] += len(joined)
     rows = stretches.plan(rooms, eo, planned, built, spared, together, lambda k: (behind_instance(c, k), k in ringed, leaf_way(c.world, eo[k])), outside, joined)      # FIX.907: a leaf way's line is its seat's, after a miniature or instance and the ring
     given, whole, extras = {}, set(), extras or {}
@@ -1266,7 +1269,7 @@ def owners_before(c, stones, recs, ringed=frozenset(), quiet=frozenset(), extras
             c.wall_extra[key] = sorted(stretches.on_side(c.geos[key], rooms, e, spans) + list(extras.get(key) or ()))
             c.counts["stretch_sides_ceded"] += 1
             continue
-        all_of = sum(b - a for a, b in left) <= stretches.LEAST and stretches.covered(rooms, eo, stones, key, chk.COVER_MOST, c.ways, own(key), joined)      # nothing of its own, and the others' cover closes its line (the bar unproven_holds() proves it by)
+        all_of = sum(b - a for a, b in left) <= stretches.LEAST and stretches.covered(rooms, eo, stones, key, chk.COVER_MOST, c.ways, own(key), joined, lines)      # nothing of its own, and the others' cover closes its line (the bar unproven_holds() proves it by)
         if all_of and "entrance" not in rec and key not in ringed:
             whole.add(key); c.held[key] = stretches.HELD; c.counts["stretch_sides_held"] += 1
             c.wall_extra[key] = sorted(stretches.on_side(c.geos[key], rooms, e, spans) + list(extras.get(key) or ()))
@@ -1276,8 +1279,8 @@ def owners_before(c, stones, recs, ringed=frozenset(), quiet=frozenset(), extras
     for key in sorted(quiet - set(rows)):
         e = eo.get(key)
         ln = stretches.line_of(rooms, e, joined) if e else None
-        theirs = stretches.others(rooms, eo, stones, key, joined) if ln else []
-        if sum(b - a for a, b in stretches.spans_of(theirs)) > stretches.LEAST and "entrance" not in c.sides[key] and key not in ringed and stretches.covered(rooms, eo, stones, key, chk.COVER_MOST, c.ways, own(key), joined):
+        theirs = stretches.others(rooms, eo, stones, key, joined, lines) if ln else []
+        if sum(b - a for a, b in stretches.spans_of(theirs)) > stretches.LEAST and "entrance" not in c.sides[key] and key not in ringed and stretches.covered(rooms, eo, stones, key, chk.COVER_MOST, c.ways, own(key), joined, lines):
             whole.add(key); c.held[key] = stretches.HELD; c.counts["stretch_sides_held_bare"] += 1      # another key's course stands on its line: a hold names its drawer
             rows[key] = theirs; c.wall_extra[key] = sorted(stretches.on_side(c.geos[key], rooms, e, stretches.spans_of(theirs)) + list(extras.get(key) or ()))
     return {k: v for k, v in rows.items() if k in whole or k in given}, given, whole
@@ -1297,7 +1300,7 @@ def commit(c, key, out):
     c.made_fine.update(out["made_fine"]); c.bodies.update(out["bodies"]); c.bridge_sides.update(out["bridge"])
 
 
-def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=()):
+def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=None):
     """The whole pass. Returns a result dict: pieces (list of Piece with .edge), counts, failures (T0/T1/T3/T7/T8), and `sides`, the records laid.
     `flat`: edge keys closed_sides opened after the composition (opened_keys(): the final land shows no face there, and still no exit crosses):
     each is re-composed on the flat (side_compose.on_flat(): no face kind) and laid like any other, counted in counts["flat_recomposed"] (S4 B1).
@@ -1306,14 +1309,17 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=()):
     FIX.793 S4b, option (A) (ADR 0234): candidates, then owners. Every key's candidate stones first (candidates(): pure, seeded by its key, no
     stone written), the rings' too (city_ring.plan_ring(): its gate towers' footprints known before, tower_spans()); then where each ring
     stands (city_ring.place_rings()) and the owner of every stretch (owners_before(): side_stretches.plan() on the candidates' cover); then each
-    owner's stones are written (commit()), a key that cedes part of its line laid by candidates() round that part. Nothing laid is taken away."""
+    owner's stones are written (commit()), a key that cedes part of its line laid by candidates() round that part. Nothing laid is taken away.
+    `memo`: a bake.side_keys.Memo: each key's candidates from the piece store where nothing it reads changed (the same stones, computed once)."""
     c = prepare(world, edges, doc, ground, flat, bridges)
     P = sys.modules[__name__]
     edges, by_key, sides, geos, pieces, held, why, counts = c.edges, c.by_key, c.sides, c.geos, c.pieces, c.held, c.why, c.counts
     c.over_ways, c.small_gaps = {"over": {}, "twin": {}}, {}      # over_ways (FIX.532, side_kits.lay()): "over" {a wall with no exit: the ways the layout draws across it; T3 skips those pairs}, "twin" {one opened for a twin's way}; small_gaps: each small room's side's widest gap in its own units (side_small.lay())
     R = city_ring.plan_ring(P, world, edges, by_key, geos, ground, c.index, held, counts)      # the rings' candidates, before the queue
     c.towered = city_ring.tower_spans(R, geos); c.tower_gate = frozenset(R["gate_side"]); c.gate_yield = frozenset(R["gate_yield"])
-    first = {k: candidates(c, k) for k in sorted(geos)}
+    if memo is not None:
+        memo.view(c, P)
+    first = memo.first(c, P, sorted(geos)) if memo is not None else {k: candidates(c, k) for k in sorted(geos)}
     placed = city_ring.place_rings(P, R, lambda k: first[k]["stones"] if k in first else (), world, c.city, held, why, counts, c.wall_extra)
     own_ways = city_ring.own_ways(P, world, c.own, by_key, sides, R["rows"], ground, c.index, counts)      # FIX.933: the city lays its own leaf ways' seat course (no leaf in nothing)
     placed["pieces"].update(own_ways["pieces"]); placed["geos"].update(own_ways["geos"]); R["result"]["apart"].update(own_ways["apart"])
@@ -1323,10 +1329,11 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=()):
     extras = {k: list(o["wall_extra"]) + list(o["ways_on"]) + ([(0.0, o["g"].L)] if o["rec"].get("blocker") == cn.CANOPY else []) for k, o in first.items()}      # what its gap check counts closed or open floor; a canopy's line past its leaves: the drop closes it (cn.lay(), no gap check)
     rows, given, whole = owners_before(c, stones, {k: first[k]["rec"] for k in first}, ringed, quiet, extras)      # FIX.793 S4b: one owner a stretch, decided before laying; a key lays only what it owns
     ceded = {k: stretches.spans_of(v) for k, v in rows.items()}
+    laid = memo.laid(c, P, {k: given[k] for k in sorted(first) if k in given and k not in whole and k not in ringed}) if memo is not None else None
     for key in sorted(first):
         if key in whole or key in ringed:
             continue
-        commit(c, key, candidates(c, key, given[key]) if key in given else first[key])
+        commit(c, key, (laid[key] if laid is not None else candidates(c, key, given[key])) if key in given else first[key])
     for key in sorted(first):       # a way that lays nothing (its line ceded, or no stone stood): open ground, its proof the way (side_checks WAY), as a frame's way is (side_frames)
         if key not in whole and key not in ringed and not pieces.get(key) and key not in held and chk.is_way(by_key.get(key)):
             held[key] = chk.OPEN_HELD; why.pop(key, None); counts["ways_open_unlaid"] += 1
@@ -1349,8 +1356,39 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=()):
     own, interface, city, made_fine, landed = c.own, c.interface, c.city, c.made_fine, c.landed
     gate_cuts = {k: r["cut"] for k, r in (R.get("rows") or {}).items() if r.get("gate") and r.get("cut") and (k in ringed or k in (R["result"].get("apart") or {}))}      # FIX.922 slice 5: each laid ring gate's gap (city_ring.gate_cut())
     gate_cuts.update(own_ways["cuts"])      # FIX.933: a city's own leaf way's gap in the course the city laid (city_ring.own_ways())
-    return {"gate_cuts": gate_cuts, "past_stretch": past_stretch(pieces, geos, {k: sm.scale_of(world, by_key.get(k) or {"key": k}) for k in pieces}), "open_gaps": census.open_gaps(P, world, by_key, sides, geos, pieces, ground, c.index, c.wall_extra, held, c.small_gaps), "pieces": pieces, "ring": ring, "over_ways": c.over_ways["over"], "twin_ways": c.over_ways["twin"], "sides": sides, "geos": geos, "ways": c.ways, "index": c.index, "counts": counts, "failures": c.failures, "by_kind": c.by_kind, "by_role": c.by_role,
+    return {"gate_cuts": gate_cuts, "past_stretch": past_stretch(pieces, geos, {k: sm.scale_of(world, by_key.get(k) or {"key": k}) for k in pieces}), "open_gaps": open_gaps(c, ground, memo), "pieces": pieces, "ring": ring, "over_ways": c.over_ways["over"], "twin_ways": c.over_ways["twin"], "sides": sides, "geos": geos, "ways": c.ways, "index": c.index, "counts": counts, "failures": c.failures, "by_kind": c.by_kind, "by_role": c.by_role,
             "bodies": c.bodies, "materials": c.materials, "land": sorted({k for k, e in by_key.items() if k not in city and e.get("kind") in ("closed", "void") and str(e.get("coarse") or "").split(":")[0] in sb.LAND and k not in made_fine and why.get(k) != "foot_unlaid"} | landed), "held": {**held, **stretches.twin_holds(world, sides, by_key, city, pieces, c.lone, held, ceded)}, "ceded": ceded, "over_wall": c.over_wall, "ceded_to": c.ceded_to, "why": why, "city": sorted(own | sc_city.city_twins(sides, by_key, own) | {k for k, d in c.handed.items() if d in own}), "interface": sorted(k for k in interface if by_key.get(k, {}).get("kind") in ("closed", "void", "opening", "drawn")), "bridges": list(bridges), "wall_extra": c.wall_extra, "bridge_sides": c.bridge_sides, "entrances": sm.room_units(world, sb.entrances_of(dict(sides, **c.entered), pieces, world.get("models") or frozenset(), {k for k, e in by_key.items() if side_miniature.course_gate(e)})), "lone": c.lone, "inside": sm.seen_inside(world, sm.whole_buildings(c.inside, c.buildings), c.laid_inside), "model_unreached": sorted(c.unreached), "plot_spans": c.plot_spans, "unproven": c.unproven, "handed": c.handed, "joined": c.joined}
+
+
+def open_gaps(c, ground, memo=None):
+    """side_census.open_gaps() of the pass `c` (run()): with `memo`, each side's measure from the piece store where what it reads is the same
+    (census_view(): its frame, scale, pieces, ways near, extra spans and the land tiles under its band), else every side measured."""
+    P = sys.modules[__name__]
+    args = (P, c.world, c.by_key, c.sides)
+    rest = (c.pieces, ground, c.index, c.wall_extra, c.held, c.small_gaps)
+    if memo is None:
+        return census.open_gaps(*args, c.geos, *rest)
+    views = {k: census_view(c, k, g, ground, memo.land_sign) for k, g in c.geos.items()}
+
+    def measure(keys):
+        out = census.open_gaps(*args, {k: c.geos[k] for k in keys}, *rest)
+        return {k: out.get(k) for k in keys}
+    got = memo.by_view("side_census", views, compute_many=measure, common=memo.box_view(ground))
+    return {k: got[k] for k in c.geos if got[k] is not None}
+
+
+def census_view(c, key, g, ground, land_sign):
+    """What side_census.open_gaps() reads of side `key` (bytes): its edge's kind, its record's entrance and canopy, its hold and small gap, its
+    scale, frame, pieces (every field), the ways near its line, its extra spans and the digests of the land tiles under its band."""
+    from bake import side_keys
+    e, rec = c.by_key.get(key) or {}, c.sides.get(key) or {}
+    box = box_of(g)
+    reach = max(abs(g.lo), abs(g.hi)) + 1.0
+    tiles = sorted("%d,%d" % t for t in side_keys.land_tile_range(ground, box[0] - reach, box[1] - reach, box[2] + reach, box[3] + reach))
+    head = side_keys.canon({"kind": e.get("kind"), "entrance": "entrance" in rec, "canopy": rec.get("blocker") == cn.CANOPY, "held": key in c.held,
+                            "small": (c.small_gaps or {}).get(key), "k": sm.scale_of(c.world, e), "geo": vars(g),
+                            "ways": corridors_near(c.index, *box), "extra": c.wall_extra.get(key), "land": [[t, land_sign.get(t, b"").hex()] for t in tiles]})
+    return head + b"|" + pickle.dumps([tuple(getattr(p, f, None) for f in Piece.__slots__) for p in c.pieces.get(key) or ()], protocol=4)
 
 
 PAST_REACH = 2.0        # FIX.666: a piece may stand this far past its side's end, in its room's units, beyond its own half size (a kit's corner module, a tower)
@@ -1398,7 +1436,7 @@ def flat(result):
 
 def way_row(w, lets):
     """The row of a way T3 held (side_frames.ways_doc()'s `ways`, FIX.833 hole 2c): [cx, cy, ax, ay, hw, hl, h, [the keys T3 lets stand in it]],
-    exactly the corridor exit_way() gave and the pass cleared; the census of the drawn file (tools/place_walls_census.py across_ways()) runs
+    exactly the corridor exit_way() gave and the pass cleared; the census of the drawn file (bake/tools/place_walls_census.py across_ways()) runs
     side_checks.corridor_hits() on these and nothing else, so the census and T3 give one answer on one file."""
     return [round(float(w["cx"]), 4), round(float(w["cy"]), 4), round(float(w["ax"]), 6), round(float(w["ay"]), 6), round(float(w["hw"]), 4),
             round(float(w["hl"]), 4), round(float(w.get("h", chk.CLEAR_H)), 4), sorted(lets)]
@@ -1427,13 +1465,15 @@ def verify(result, world, edges, doc, ground):
     order = np.argsort(cell, kind="stable")
     sc_ = cell[order]
     checked = result["way_checks"] = {}
-    for key, w in result["ways"].items():
+    land_bad = ways_land_bad(ground, result["ways"])
+    codes = [(i * 100003 + j) for w in result["ways"].values() for i in range(int(math.floor(w["cx"] / CELL)) - 1, int(math.floor(w["cx"] / CELL)) + 2)
+             for j in range(int(math.floor(w["cy"] / CELL)) - 1, int(math.floor(w["cy"] / CELL)) + 2)]
+    los, his = (np.searchsorted(sc_, np.array(codes, np.int64), side).tolist() for side in ("left", "right")) if codes else ([], [])
+    for n_way, (key, w) in enumerate(result["ways"].items()):
         idx = []
-        for i in range(int(math.floor(w["cx"] / CELL)) - 1, int(math.floor(w["cx"] / CELL)) + 2):
-            for j in range(int(math.floor(w["cy"] / CELL)) - 1, int(math.floor(w["cy"] / CELL)) + 2):
-                k = i * 100003 + j
-                lo, hi = np.searchsorted(sc_, k, "left"), np.searchsorted(sc_, k, "right")
-                idx.extend(order[lo:hi])
+        for c9 in range(n_way * 9, n_way * 9 + 9):
+            if his[c9] > los[c9]:
+                idx.extend(order[los[c9]:his[c9]])
         lets = set()
         if idx:
             idx = np.array(idx)
@@ -1455,11 +1495,11 @@ def verify(result, world, edges, doc, ground):
             if hits:
                 fails["T3"].append((key, "piece:" + ps[hits[0]].mesh))
         checked[key] = way_row(w, lets)
-        if chk.way_land_bad(ground, w["cx"], w["cy"], w["ax"], w["ay"], w["hl"]):
+        if land_bad[key]:
             why = side_land.class_reason(edge_of.get(key) or {})          # P1.8: a swum join or a way into a plate is not the land's to walk
             warn["T3_land_steep" + ("_exempt_" + why if why else "")] += 1
     for b in result.get("bridges", ()):                                     # T9: nothing taller than 0.2 on a bridge's deck or in its way at either end
-        near_i = [i for i in range(len(ps)) if abs(c["x"][i] - b["cx"]) < b["hl"] + 4.0 and abs(c["y"][i] - b["cy"]) < b["hl"] + 4.0]
+        near_i = np.nonzero((np.abs(c["x"] - b["cx"]) < b["hl"] + 4.0) & (np.abs(c["y"] - b["cy"]) < b["hl"] + 4.0))[0].tolist() if len(ps) else []      # the pieces near the bridge (one array test, not a loop over every piece)
         if near_i:
             idx = np.array(near_i)
             hits = chk.corridor_hits(c["x"][idx], c["y"][idx], c["wr"][idx], c["h"][idx], c["z"][idx], ground.at, b["cx"], b["cy"], b["ax"], b["ay"], b["hw"],
@@ -1520,6 +1560,31 @@ def verify(result, world, edges, doc, ground):
     return result
 
 
+def ways_land_bad(ground, ways):
+    """{key: side_checks.way_land_bad()} of every way of `ways` in one reading of the land (the same points and the same arithmetic, point by
+    point: a step is only counted between two points of one way)."""
+    keys = list(ways)
+    if not keys:
+        return {}
+    Xs, Ys, last = [], [], []
+    for key in keys:
+        w = ways[key]
+        t = np.arange(-w["hl"], w["hl"] + 0.01, 0.5)
+        Xs.append(w["cx"] + w["ax"] * t)
+        Ys.append(w["cy"] + w["ay"] * t)
+    X, Y = np.concatenate(Xs), np.concatenate(Ys)
+    H = ground.at(X, Y)
+    if getattr(ground, "sheet", None) is not None:
+        H = np.fmax(H, side_land.Fine(ground.fine, ground.west, ground.north, ground.per, sheet=ground.sheet).level(X, Y))
+    step = np.abs(np.diff(H)) > chk.WALK_STEP
+    out, at = {}, 0
+    for key, xs in zip(keys, Xs):
+        n = len(xs)
+        out[key] = bool(step[at:at + n - 1].any()) if n > 1 else False
+        at += n
+    return out
+
+
 def unproven_holds(result, world, edges):
     """T0 of the holds (B5, side_checks.holder_stands(), the stage's own rule): [(key, why)] of every side `result` holds "model" or "twin" with
     no body in its rooms to see that drawer: a model taken off inside a built room (side_small.model_unseen()), a twin with no pieces or its
@@ -1528,6 +1593,7 @@ def unproven_holds(result, world, edges):
     sides, pieces, out = result.get("sides") or {}, result.get("pieces") or {}, []
     plot_spans = result.get("plot_spans") or {}
     edges_of = stretches.edges_of(by_key, dict(pieces, **{k: () for k in (result.get("held") or {})}))
+    lines = stretches.Lines(world.get("rooms") or {}, edges_of, result.get("joined"))      # every key's line read once (covered())
     handed = result.get("handed") or {}
     for key, why in sorted((result.get("held") or {}).items()):
         e = by_key.get(key)
@@ -1536,7 +1602,7 @@ def unproven_holds(result, world, edges):
         if why == stretches.HELD:       # T4: a line another key lays is held only where the other keys' pieces close it
             g, ek = (result.get("geos") or {}).get(key), edges_of.get(key)
             own = stretches.to_line(g, world.get("rooms") or {}, ek, (result.get("wall_extra") or {}).get(key) or ()) if g is not None and ek is not None else ()
-            if not stretches.covered(world.get("rooms") or {}, edges_of, pieces, key, chk.COVER_MOST, result.get("ways"), own, result.get("joined")):      # the bar plan() cedes a whole line by
+            if not stretches.covered(world.get("rooms") or {}, edges_of, pieces, key, chk.COVER_MOST, result.get("ways"), own, result.get("joined"), lines):      # the bar plan() cedes a whole line by
                 out.append((key, "held stretch, its line open"))
             continue
         if e is not None and why in chk.SPAN_HOLDERS:      # T4: a line a model on the land takes is held only where its spans close it
@@ -1764,7 +1830,13 @@ def cut_of(row, entrances, pieces, depth, gate_cuts=None):
     return None
 
 
-def stage(map_path, out_dir, overlays_dir, frames_to=None, book=None):
+def stage(map_path, out_dir, overlays_dir, frames_to=None, book=None, memo=None):
+    """The side stage over a world folder `out_dir` (sides.json, edges.json.gz, the final height_fine.bin): (result, framed, report). The ONE
+    path: the bake's extras() and the command line (main(), every trial) both run it, so a trial measures what the bake lays (exits3's release
+    bake, 2026-12-03: main() built its own world, no plates, way windows, miniatures or canyon dress, and 18 trials passed T10 that the bake
+    failed 90 times). `frames_to`: where the frames' land goes (frame_land.bin; `out_dir` unless given). `book`: the bake's hand receipt book
+    (bake/hand_receipts.py, world_bake's story `receipts`), where the hand lines' sides are answered (hand_lines()); a fresh one unless given.
+    `memo`: a bake.side_keys.Memo over a piece store (run()): the land pass's keys computed again only where what they read changed."""
     with open(os.path.join(out_dir, "heights.json"), encoding="utf-8") as handle:
         heights = json.load(handle)
     floors = drawn_floors(heights["rooms"], fixed=heights.get("fixed"))
@@ -1790,8 +1862,8 @@ def stage(map_path, out_dir, overlays_dir, frames_to=None, book=None):
     from bake import side_frames as sf
     sf.table_rooms(world, table, map_path, overlays_dir)
     world["open_world"] = True
-    result = verify(run(world, edges, doc, ground, flat, bridges_of(world, edges, fixed), sb.lips_of(out_dir), sb.steps_of(out_dir)), world, edges, doc, ground)
-    framed = sf.lay_all(map_path, table, overlays_dir, result, world, heights["rooms"], edges, (out_dir, frames_to or out_dir))
+    result = verify(run(world, edges, doc, ground, flat, bridges_of(world, edges, fixed), sb.lips_of(out_dir), sb.steps_of(out_dir), memo), world, edges, doc, ground)
+    framed = sf.lay_all(map_path, table, overlays_dir, result, world, heights["rooms"], edges, (out_dir, frames_to or out_dir), memo)
     result["way_through"] = through
     result["face_walls"], result["unseated"], unlaid = face_walls(result, framed, world["way_sides"], {e["key"]: e for e in table["edges"]}, through,
                                                                     model_doors.Faces(table), world.get("mini_rooms"))
@@ -1800,14 +1872,17 @@ def stage(map_path, out_dir, overlays_dir, frames_to=None, book=None):
     result["held"].update(sf.held_rows(result, framed, edges, dropped, sf.ringed_sides(table)))
     result["listing"] = sf.listing_of(result, framed, edges, doc, sf.ringed_sides(table))
     result["receipts"] = hand_lines(result, framed, overlays_dir, hand_receipts.new_book() if book is None else book)
+    if memo is not None:
+        memo.finish()
     return result, framed, whole_report(result, framed, table)
 
 
-def extras(map_path, out_dir, overlays_dir, book=None):
+def extras(map_path, out_dir, overlays_dir, book=None, memo=None):
     """The bake's call (world_bake.planes_stage, after the last land write): stage() over `out_dir`; writes side_pieces.bin there and returns
-    the report; the hand lines' sides are noted in `book` (stage()). Stops the bake (SystemExit) on a failure of T0, T1, T3, T7, T8, T9 or T10."""
+    the report; the hand lines' sides are noted in `book` (stage()). Stops the bake (SystemExit) on a failure of T0, T1, T3, T7, T8, T9 or T10.
+    `memo`: a bake.side_keys.Memo (stage()); after_planes() makes it under the piece store."""
     from bake import side_frames as sf
-    result, framed, text = stage(map_path, out_dir, overlays_dir, book=book)
+    result, framed, text = stage(map_path, out_dir, overlays_dir, book=book, memo=memo)
     if failed(result) or sf.failures(framed):
         sys.stderr.write(text)
         raise SystemExit("side pieces: %d rule failures (%s), %d in frames; see the report above" % (failed(result), "/".join(FAILURES), len(sf.failures(framed))))
@@ -1861,11 +1936,23 @@ def hand_report(book):
                                             "".join("\n  %s: %s %s" % row for row in sorted(rows) if row[1] != side_hand.TAKEN))
 
 
-def after_planes(map_path, out_dir, overlays_dir, log, book=None):
+def after_planes(map_path, out_dir, overlays_dir, log, book=None, pieces=False):
     """world_bake.planes_stage's call, after the last write of the land: the pieces when the folder has a plan (sides.json), else nothing.
-    `book`: the bake's hand receipt book, which world_bake writes after (hand_receipts.write())."""
-    if os.path.exists(os.path.join(out_dir, "sides.json")):
-        log("  side pieces: " + extras(map_path, out_dir, overlays_dir, book).splitlines()[2])
+    `book`: the bake's hand receipt book, which world_bake writes after (hand_receipts.write()). `pieces` (FEAT.517, world_bake
+    --tile-pieces, every release stage): each key from the piece store (bake/store.py store_path()) where nothing it reads changed."""
+    if not os.path.exists(os.path.join(out_dir, "sides.json")):
+        return
+    memo = None
+    if pieces:
+        from bake import side_keys
+        from bake.store import Store, store_path
+        memo = side_keys.Memo(Store(store_path()))
+    try:
+        text = extras(map_path, out_dir, overlays_dir, book, memo)
+    finally:
+        if memo is not None:
+            memo.store.close()
+    log("  side pieces: " + text.splitlines()[2] + ("" if memo is None else "\n  side pieces (pieces): " + memo.report_line()))
 
 
 def main(argv=None):
@@ -1879,6 +1966,8 @@ def main(argv=None):
     parser.add_argument("--world", default=os.path.join(here, "data", "world"))
     parser.add_argument("--overlays", default=os.path.join(here, "data", "overlays"))
     parser.add_argument("--out", default=None, help="write side_pieces.bin here, and the frames' land beside it (else the world folder keeps both)")
+    parser.add_argument("--store", default=None, help="a piece store (SQLite file): the land pass's keys from it where nothing they read "
+                        "changed, and put back (bake/side_keys.py); without it every key is computed")
     parser.add_argument("--stamp", action="store_true", help="and stamp the world folder's way rows as the bake does (way_records.stamp_walls(): "
                         "face walls, seats, cuts), on a clean run; never data/world")
     args = parser.parse_args(argv)
@@ -1886,8 +1975,16 @@ def main(argv=None):
         parser.error("--stamp writes the world folder's ways.json.gz: a copy only, never data/world")
     t0 = time.time()
     from bake import side_frames as sf
-    result, framed, text = stage(args.map, args.world, args.overlays, os.path.dirname(os.path.abspath(args.out)) if args.out else None)
+    memo = None
+    if args.store:
+        from bake import side_keys
+        from bake.store import Store
+        memo = side_keys.Memo(Store(args.store))
+    result, framed, text = stage(args.map, args.world, args.overlays, os.path.dirname(os.path.abspath(args.out)) if args.out else None, memo=memo)
     print(text)
+    if memo is not None:
+        print(memo.report_line())
+        memo.store.close()
     if args.out:
         data = sf.write(args.out, result, framed)
         print("wrote %s: %d bytes (and %s beside it)" % (args.out, len(data), sf.WAYS_FILE))
@@ -1898,4 +1995,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from bake import side_pieces as _module      # one module, never a second copy as __main__: its Piece and Geo are the ones side_frames
+    raise SystemExit(_module.main())             # reads and the piece store pickles (bake/side_keys.py)

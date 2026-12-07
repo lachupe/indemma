@@ -2,6 +2,7 @@
 knobs, and the code they really run. A key that misses a true input hands back stale shifts, so: an edit of a recorded code file or of an
 input tagged read..fine_field misses; an edit of code the passes do not run (the surface's, the planes'), of a later stage's input, of a
 docstring, or of where the output goes keeps the key; a value a recorded module reads from another module brings that module in."""
+# reads: world
 # guards: tools/world_bake.py
 import argparse
 import importlib
@@ -84,7 +85,7 @@ class Fixture(unittest.TestCase):
 class Record(Fixture):
     def test_the_files_run_and_the_values_read(self):
         record = self.record()
-        self.assertFalse(record.forked)
+        self.assertEqual(record.unseen, [])
         self.assertEqual(sorted(os.path.basename(p) for p in record.files), ["steps.py", "story.py"])
         code = [os.path.relpath(p, self.root) for p in story_cache.code_of(record.files, self.root)]
         mine = sorted(os.path.basename(p) for p in code if p.startswith(self.pkg))
@@ -95,11 +96,11 @@ class Record(Fixture):
         self.assertEqual(len(self.record().files), 2)
 
     def test_the_key_machinery_is_not_code(self):
-        files = story_cache.code_of([os.path.join(ROOT, "bake", "manifest.py"), os.path.join(ROOT, "bake", "verify.py")])
+        files = story_cache.code_of([os.path.join(ROOT, "bake", "manifest.py"), os.path.join(ROOT, "bake", "needs.py")])
         names = {story_cache._rel(p) for p in files}
         self.assertFalse(names & set(story_cache.KEY_MACHINERY))
         self.assertIn("bake/story_cache.py", names)
-        self.assertIn("bake/mountain.py", names)                       # a cache a pass may hit: its code counts
+        self.assertIn("bake/arda_cache.py", names)
         self.assertFalse({"surface_bake.py", "planes_faces_stage.py", "bake/surface_bake.py", "bake/water_bake.py", "bake/planes_faces.py"} & names)
 
 
@@ -173,13 +174,14 @@ class Passes(Fixture):
     """run_passes(): a miss runs the passes and keeps the last shifts; a hit runs none and hands the same bytes back; --story-check
     runs them and fails when the bytes differ."""
 
-    def run_with(self, folder, check=False, shifts=b'{"shifts":{"1":0.5}}'):
+    def run_with(self, folder, check=False, shifts=b'{"shifts":{"1":0.5}}', in_pass=lambda: None):
         import shutil
         calls = []
 
         def main(argv):
             calls.append(argv)
             self.story.run(1)
+            in_pass()
             with open(argv[argv.index("--story-shifts-out") + 1], "wb") as handle:
                 handle.write(shifts)
             return 0
@@ -205,6 +207,13 @@ class Passes(Fixture):
             self.assertTrue(any("read back from the story cache" in m for m in said))
             self.assertEqual(self.run_with(folder, check=True)[1:3], (0, 2))
             self.assertEqual(self.run_with(folder, check=True, shifts=b"{}")[1], 1)
+
+    def test_a_pass_whose_code_the_record_did_not_see_keeps_nothing(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for _ in range(2):
+                self.assertEqual(self.run_with(folder, in_pass=lambda: story_cache.unseen("read a kept result back"))[1:3], (0, 2))
+            self.assertEqual(self.run_with(folder)[1:3], (0, 2))
+            self.assertEqual(self.run_with(folder)[1:3], (0, 0))
 
 
 if __name__ == "__main__":

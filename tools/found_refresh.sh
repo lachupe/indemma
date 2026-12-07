@@ -28,7 +28,7 @@ for argument in "$@"; do
     *) echo "found_refresh.sh: unknown argument $argument" >&2; exit 2 ;;
   esac
 done
-[[ -n "$map" && -f "$map" ]] || { echo "found_refresh.sh: --map=<the MMapper XML map> is needed" >&2; exit 2; }
+[[ -n "$map" && -f "$map/map.txt" ]] || { echo "found_refresh.sh: --map=<the map seed> is needed" >&2; exit 2; }
 gitdir="$(git rev-parse --git-dir)"
 if [[ -e "$gitdir/MERGE_HEAD" ]] || git status --porcelain | grep -q '^\(UU\|AA\|DU\|UD\) '; then
   echo "found_refresh.sh: a merge is in progress here; finish it first (found.json is never hand-merged: take either side, then refresh)" >&2
@@ -73,5 +73,10 @@ echo "found_refresh.sh: started $(date +%H:%M:%S); the layers as of ${bases[0]:0
 ./run.sh --headless --no-header --script tools/found.gd -- --map="$map" --since="$since" "${dry[@]}" refresh
 code=$?
 echo "found_refresh.sh: ended $(date +%H:%M:%S), exit $code"
+if [[ $code -eq 0 && ${#dry[@]} -eq 0 ]]; then
+  ./run.sh --headless --no-header --script tests/found_equivalence_smoke.gd -- --map="$map"
+  code=$?
+  echo "found_refresh.sh: stored == computed (tests/found_equivalence_smoke.gd), exit $code"
+fi
 [[ $code -eq 0 ]] && ! git diff --quiet -- "$found" && echo "found_refresh.sh: $found changed; commit it by name with the change it follows (git add $found)"
 exit $code

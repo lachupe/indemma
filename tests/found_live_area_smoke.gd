@@ -1,4 +1,4 @@
-# tier: map
+# tier: map own
 extends "res://tests/test_support.gd"
 
 # The live area (docs/current/map-knowledge.md, "The found layer"): a hand's layer over the shipped ones that
@@ -23,7 +23,7 @@ func run() -> void:
 	if map_path.is_empty():
 		return
 	var catalogue := MapCatalogue.new()
-	check(catalogue.load_xml(map_path), "the map reads")
+	check(catalogue.load_map(map_path), "the map reads")
 	var shipped := MapOverlay.new()
 	check(OverlayIO.load_files(shipped, MapSource.layers(), catalogue, false), "the shipped layers read: " + shipped.error)
 	var stored: SpaceRules = SpaceRulesLoad.from_found(shipped.found, catalogue)

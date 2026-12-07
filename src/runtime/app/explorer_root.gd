@@ -56,6 +56,10 @@ static func add_features(explorer: MapExplorer) -> void:
 	share.listen_store("exits", explorer.collector.exits.learned, func() -> String: return explorer.collector.exits.base_version)
 	share.listen_store("mobs", explorer.mob_db.learned, func() -> String: return explorer.mob_db.base_version)
 	explorer.add_feature(share)
+	explorer.guide.question_answered = func() -> bool: return not share.should_offer()
+	explorer.guide.answer_question = share.answer_offer
+	explorer.guide.restarting = func() -> bool: return explorer.restarting
+	explorer.add_feature(explorer.guide)
 	explorer.add_feature(GroupAsks.new()) # the gtell button under the group, and "group" beside a player who raised a hand (FEAT.42)
 	var demo_entry: DemoEntryScript = DemoEntryScript.new()
 	demo_entry.app = explorer
@@ -74,9 +78,12 @@ static func register_settings(explorer: MapExplorer) -> void:
 		func(kept: Dictionary) -> void:
 			explorer.map_path = TypedRead.text(kept, "map", "")
 			explorer.overlay_path = TypedRead.text(kept, "overlay", OverlaySchema.GAME_OVERLAY))
-	# The view mode to start in; a file from before FEAT.291 says "first_person" (CameraController.mode_in()).
 	store.section(&"view", Settings.USER, explorer.view_settings,
-		func(kept: Dictionary) -> void: explorer.start_view_mode = CameraController.mode_in(kept), PackedStringArray(["first_person"]))
+		func(kept: Dictionary) -> void:
+			explorer.start_view_mode = CameraController.mode_in(kept)
+			explorer.profiles_controller.new_character_view = CameraController.mode_in({"view_mode": TypedRead.text(kept, "new_characters", "")}),
+		PackedStringArray(["first_person"]))
+	store.section(&"guide", Settings.USER, explorer.guide.settings, explorer.guide.restore_settings)
 	store.section(&"hud", Settings.USER, func() -> Dictionary: return explorer.hud.settings(),
 		func(kept: Dictionary) -> void: explorer.hud.restore_settings(kept), PackedStringArray(["quick_actions"]))
 	# View › Room descriptions in the transcript: left out unless the file says shown.
@@ -87,6 +94,8 @@ static func register_settings(explorer: MapExplorer) -> void:
 		func(kept: Dictionary) -> void: explorer.console.restore_settings(kept))
 	store.section(&"sky", Settings.USER, func() -> Dictionary: return explorer.lighting.settings(),
 		func(kept: Dictionary) -> void: explorer.lighting.restore_settings(kept))
+	store.section(&"fx", Settings.USER, func() -> Dictionary: return explorer.combat.fx.settings(),
+		func(kept: Dictionary) -> void: explorer.combat.fx.restore_settings(kept))
 	store.section(&"socials", Settings.USER, func() -> Dictionary: return {"socials": explorer.socials.mode},
 		func(kept: Dictionary) -> void: explorer.socials.set_mode(TypedRead.text(kept, "socials", "on")))
 	# The collector; a test run, which keeps no state, starts it disabled.
@@ -123,20 +132,18 @@ static func register_settings(explorer: MapExplorer) -> void:
 	store.section(&"profile_view", Settings.CHARACTER, explorer.profiles_controller.view_prefs,
 		explorer.profiles_controller.restore_view_prefs, PackedStringArray(["first_person"]))
 
-## The peers each controller moved onto its ports calls (ARCH.17, docs/current/architecture.md, "Controllers take ports"),
-## handed over typed once every one of them is made (MapExplorer._ready(), after the contexts are filled).
 static func wire_controllers(explorer: MapExplorer) -> void:
 	explorer.start_controller.session_controller = explorer.session_controller
 	explorer.start_controller.profiles_controller = explorer.profiles_controller
 	explorer.start_controller.editor = explorer.editor
 	explorer.start_controller.loading_panel = explorer.loading_panel
-	explorer.loading_panel.above_of = explorer.hud.fight_row # it stands above the action bar, never over it
+	explorer.start_controller.guide = explorer.guide
+	explorer.loading_panel.above_of = explorer.hud.fight_row
 	explorer.zones.camera = explorer.camera_controller
 	var cameras: CameraController = explorer.camera_controller
 	cameras.walker = explorer.walker
 	cameras.editor = explorer.editor
 	cameras.discovery = explorer.discovery
-	# What the camera controller writes of the explorer's body state, and the pace and framing it drives.
 	var body: Contexts.BodyContext = explorer.contexts.body
 	body.host_set_zoom_base = func(value: float) -> void: explorer.zoom_base = value
 	body.host_set_facing = func(value: Vector3) -> void: explorer.body_facing = value
@@ -158,7 +165,6 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	travel.walker = explorer.walker
 	travel.discovery = explorer.discovery
 	travel.camera_controller = explorer.camera_controller
-	# A place built over many frames says so under the exits, rather than leaving the player to wonder at an empty town.
 	explorer.window.building_place.connect(func(place: String, rooms: int) -> void:
 		explorer.flash("Building %s: %d rooms…" % [place, rooms]))
 	var session: Contexts.SessionContext = explorer.contexts.session
@@ -208,7 +214,6 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	link_session.discovery = explorer.discovery
 	link_session.camera_controller = explorer.camera_controller
 	link_session.profiles_controller = explorer.profiles_controller
-	# What the document, the load and the profiles write of the explorer's state (OverlayDocument, StartupWatch, ProfilesController).
 	var map: Contexts.MapContext = explorer.contexts.map
 	map.host_map_path = func() -> String: return explorer.map_path
 	map.host_overlay_path = func() -> String: return explorer.overlay_path
@@ -219,8 +224,9 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	map.host_set_catalogue = func(catalogue: MapCatalogue) -> void: explorer.catalogue = catalogue
 	map.host_world_surface = func() -> Variant: return explorer.world_surface
 	map.host_set_world_surface = func(surface: Variant) -> void: explorer.world_surface = surface
-	map.host_read_landmarks = explorer.read_landmarks
+	map.host_take_landmarks = explorer.take_landmarks
 	map.host_replace_window = func(fresh: MapWindow) -> void:
+		fresh.take_budget(explorer.window.budget)
 		explorer.remove_child(explorer.window)
 		explorer.window.queue_free()
 		explorer.window = fresh

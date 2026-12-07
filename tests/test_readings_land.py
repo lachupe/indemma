@@ -1,5 +1,6 @@
 """tools/readings_land.py: the checks of the land reading's answers (made-up rooms), the earlier-data fallback of merge,
 and a prepare -> answers -> check -> merge round on a run folder written by hand. Rules only, no map."""
+# reads: world
 import json
 import os
 import sys

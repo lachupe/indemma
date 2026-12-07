@@ -164,7 +164,7 @@ func _initialize() -> void:
 	out = HeadlessWorld.argument("out", out)
 	report = HeadlessWorld.argument("report", report)
 	dry = dry or HeadlessWorld.flag("dry")
-	if map_path.is_empty() or not FileAccess.file_exists(map_path):
+	if map_path.is_empty() or not MapSeed.is_seed(map_path):
 		printerr("room_mobs: --map=FILE is needed (MMapper's XML export)")
 		quit(1)
 		return
@@ -175,7 +175,7 @@ func _initialize() -> void:
 		return
 	print("room_mobs: reading %s ..." % map_path)
 	var catalogue := MapCatalogue.new()
-	if not catalogue.load_xml(map_path):
+	if not catalogue.load_map(map_path):
 		printerr("room_mobs: cannot read the map %s" % map_path)
 		quit(1)
 		return
@@ -478,7 +478,7 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, looks: CreatureCata
 				if evidence == line:
 					entry.erase("evidence")
 			entry["_model"] = str(appearance.get("model", ""))
-			entry["_borrowed"] = "silhouette" if appearance.has("silhouette") or str(entry["_model"]).contains("/silhouettes/") \
+			entry["_borrowed"] = "silhouette" if appearance.has("silhouette") or Silhouettes.is_path(str(entry["_model"])) \
 				else ("stand-in" if appearance.has("stand_in") else ("townsfolk" if kind.is_empty() else ""))
 			at[same] = entries.size()
 			entries.append(entry)

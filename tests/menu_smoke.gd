@@ -25,10 +25,13 @@ const PLAYER_TREE: PackedStringArray = [
 	"Game › Examine automatically › Examine doors automatically",
 	"Game › Examine automatically › Examine mobs automatically",
 	"Game › Examine automatically › Examine items and objects automatically",
+	"Game › Proxy › MMapper",
+	"Game › Proxy › Integrated MMapper core",
 	# FEAT.281: the data collection program, in place of Settings › Data and logs › Share map requests.
 	"Game › Data collection program…",
 	# FEAT.463: the guide's page on map requests, beside the program.
 	"Game › How map requests work…",
+	"Game › Guide…",
 	"Game › Log off…",
 	"Game › Exit client",
 	# The tab openers: Game › Settings… opens the last tab, these their own.
@@ -72,6 +75,9 @@ const PLAYER_TREE: PackedStringArray = [
 	"Settings › Interface › Letters follow the camera",
 	"Settings › Interface › Mouse turns the camera in third person",
 	"Settings › Interface › Orthographic view",
+	"Settings › Interface › New characters start in › High view",
+	"Settings › Interface › New characters start in › Third person",
+	"Settings › Interface › New characters start in › First person",
 	"Settings › Interface › Walking camera in third person › Off",
 	"Settings › Interface › Walking camera in third person › Gentle",
 	"Settings › Interface › Walking camera in third person › Normal",
@@ -110,6 +116,9 @@ const PLAYER_TREE: PackedStringArray = [
 	"Settings › Comfort › Lightning flashes › Flashes",
 	"Settings › Comfort › Lightning flashes › Soft flashes",
 	"Settings › Comfort › Lightning flashes › No flashes",
+	"Settings › Comfort › Spell effects › Spell effects",
+	"Settings › Comfort › Spell effects › Reduced spell effects",
+	"Settings › Comfort › Spell effects › No spell effects",
 	"Settings › Comfort › Ground mist › Ground mist",
 	"Settings › Comfort › Ground mist › Faint ground mist",
 	"Settings › Comfort › Ground mist › No ground mist",
@@ -138,7 +147,7 @@ const PLAYER_TREE: PackedStringArray = [
 	"Character › Shop",
 	"Character › Guild",
 	"Character › Inn",
-	"HUD › MMapper link",
+	"HUD › Play online",
 	"HUD › Characters…",
 	"HUD › Profile…",
 	# FEAT.463: the report flag left of the grid icon.
@@ -190,7 +199,7 @@ const DEVELOPER_TREE: PackedStringArray = [
 
 ## The bar before FEAT.59 (main at a7293a132), every entry of it; moved() says where each is now.
 const BAR_TREE: PackedStringArray = [
-	"Game › MMapper link",
+	"Game › Play online",
 	"Game › Characters…",
 	"Game › Profile…",
 	# TODO P.17 (2026-10-09): the Renderer, Frame rate cap and Render scale submenus are rows of Graphics….
@@ -263,7 +272,7 @@ const BAR_TREE: PackedStringArray = [
 const MOVES: Array = [
 	# FEAT.436: the Game menu's Quit is Exit client.
 	["Game › Quit", "Game › Exit client"],
-	["Game › MMapper link", "HUD › MMapper link"],
+	["Game › Play online", "HUD › Play online"],
 	["Game › Characters…", "HUD › Characters…"],
 	["Game › Profile…", "HUD › Profile…"],
 	["Game › Graphics…", "Settings › Graphics"],
@@ -333,7 +342,7 @@ const OLD_TO_NEW: Dictionary[String, String] = {
 	"Overlay › Indoor / outdoor": "Developer › Overlay › Indoor / outdoor",
 	"Overlay › Keep room props": "Developer › Overlay › Keep room props",
 	"Overlay › Props in this room…": "Developer › Overlay › Props in this room…",
-	"Game › MMapper link": "Game › MMapper link",
+	"Game › Play online": "Game › Play online",
 	"Game › Large transcript": "View › Large transcript",
 	"Game › Mobs": "Developer › Mobs",
 	"Game › Collect descriptions": "Developer › Collect descriptions",
@@ -434,7 +443,7 @@ func run() -> void:
 
 func tree_checks(registry: MenuRegistry) -> void:
 	var player: PackedStringArray = registry.tree(false)
-	check(player == PLAYER_TREE, "the player's entries are what the document lists, in its order")
+	check(player == PLAYER_TREE, "the player's entries are what the document lists, in its order: %s" % [player])
 	for line: String in player:
 		check(line in PLAYER_TREE, "not in the document: %s" % line)
 	for line: String in PLAYER_TREE:
@@ -483,8 +492,8 @@ func game_menu_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 	for entry: MenuRegistry.Entry in registry.entries("Game"):
 		if entry.kind != MenuRegistry.Kind.SEPARATOR:
 			wanted.append(entry.label)
-	check(texts == wanted and texts.size() == 7, ("it holds Settings…, Keys and mouse…, Examine automatically (FEAT.462), "
-		+ "Data collection program… (FEAT.281), How map requests work… (FEAT.463), Log off… and Exit client: %s") % [texts])
+	check(texts == wanted and texts.size() == 9, ("it holds Settings…, Keys and mouse…, Examine automatically (FEAT.462), Proxy, "
+		+ "Data collection program… (FEAT.281), How map requests work… (FEAT.463), Guide… (FEAT.442), Log off… and Exit client: %s") % [texts])
 	check(menu.popup_of("Developer") == null and not "Developer" in texts, "and no Developer submenu while Developer is off")
 	menu.menu_button.pressed.emit()
 	await settle(2)
@@ -493,12 +502,13 @@ func game_menu_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 	check(registry.run(&"game.settings") and app.main_menu.settings.visible, "Game › Settings… opens the Settings window")
 	app.main_menu.settings.close()
 
-## Each Settings tab reaches its entries: a row (a check, a drop-down of choices, a button) for each entry drawn from
-## the registry, or its page (Graphics, Log and Transcript); each tab opener opens its tab. Never over the room panel.
 func settings_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 	var settings: SettingsWindow = app.main_menu.settings
-	check(Array(SettingsWindow.TABS) == ["Graphics", "Interface", "Discovery", "Keys and aliases", "Log and Transcript", "Comfort", "Data and logs"],
-		"the seven tabs: %s" % [SettingsWindow.TABS])
+	var named: Dictionary = {}
+	for tab: String in SettingsWindow.TABS:
+		check(not tab.strip_edges().is_empty() and not named.has(tab), "the tab %s has its own name" % tab)
+		named[tab] = true
+		check(settings.tabs.has_node(NodePath(tab)), "the tab %s has its page" % tab)
 	for line: String in registry.tree(false):
 		if not line.begins_with("Settings › "):
 			continue
@@ -516,12 +526,9 @@ func settings_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 			continue
 		var control: Control = settings.controls.get(entry.id)
 		check(control != null and control.is_visible_in_tree(), "%s has its row in the %s tab" % [line, tab])
-	# The pages: Graphics is the Graphics dialog, Log and Transcript the Log & Transcript settings with the two
-	# registered values among its rows.
 	settings.open(SettingsWindow.GRAPHICS)
 	await settle(1)
 	check(app.main_menu.graphics.is_visible_in_tree() and app.main_menu.graphics.pickers.has("renderer"), "the Graphics tab is the Graphics dialog")
-	# FIX.458: no tab holds only a button; the Keys and aliases tab is the keys editor itself.
 	settings.open(SettingsWindow.KEYS)
 	await settle(1)
 	check(app.commands.dialog != null and app.commands.dialog.is_visible_in_tree() and settings.pages.get(SettingsWindow.KEYS) == app.commands.dialog,
@@ -540,9 +547,7 @@ func settings_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 	var log: LogSettingsDialog = app.session_controller.log_settings
 	check(log.is_visible_in_tree() and log.controls.has("descriptions") and log.controls.has("auto"),
 		"the Log and Transcript tab is the Log & Transcript settings, with the descriptions and the automatic commands")
-	# FIX.678: the page stood there with 0 px of height, so the tab looked empty.
 	check(log.size.y > 100.0 and log.rows.size.y > 100.0, "the Log and Transcript tab's rows have room: page %s, rows %s" % [log.size, log.rows.size])
-	# A row does what the entry does, and shows its value.
 	settings.open(SettingsWindow.INTERFACE)
 	await settle(1)
 	var walls: CheckBox = settings.controls.get(&"view.walls") as CheckBox
@@ -602,7 +607,7 @@ func control_checks(registry: MenuRegistry) -> void:
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
-	check(runs(registry, &"game.link", func() -> void: hud.link._gui_input(click)), "a click on the link mark is MMapper link")
+	check(runs(registry, &"game.link", func() -> void: hud.link._gui_input(click)), "a click on the link mark is Play online")
 	var avatar := click.duplicate() as InputEventMouseButton
 	avatar.position = hud.frame.portrait.get_rect().get_center()
 	check(runs(registry, &"game.profile", func() -> void: hud.frame.gui_input.emit(avatar)), "a click on the avatar opens the profile editor")

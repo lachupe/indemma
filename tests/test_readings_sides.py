@@ -5,6 +5,7 @@ hand layer's side, and a quoted rock row closing its side wherever it is (FEAT.2
 of Fornost as stone) and checked for what it may hold: the kinds drawn today, a note on every room, no stone from a
 natural word. With the map, it must be what the tool builds from the shipped inputs.
 """
+# reads: world
 import json
 import os
 import re
@@ -374,7 +375,6 @@ class Shipped(unittest.TestCase):
 
     def test_pinned_rooms(self):
         # Outside the Walls of Fornost (116671): "walls of Fornost dominate", west. Built, so not the land's to decide.
-        # (Barley Field and Grassy Field, whose rock follows the baked land, are pinned in OnTheShippedLand.)
         self.assertEqual(self.rooms['mume:3283327']['boundaries'], {'west': 'stone'})
 
     def test_hand_sides_left_out(self):
@@ -496,7 +496,7 @@ MAP = _default_map()
 
 
 @unittest.skipUnless(os.path.exists(MAP), 'no map at %s' % MAP)
-class OnTheShippedLand(unittest.TestCase):
+class OnTheShippedInputs(unittest.TestCase):
     """The shipped layer against the tool run on the shipped inputs (the readings, the hand layers, the map; not the land).
     Run tools/readings_sides.py after a change of them."""
 
@@ -510,12 +510,12 @@ class OnTheShippedLand(unittest.TestCase):
         keys, _ = rs.rr.by_key(cls.mm)
         cls.index = {k: i for i, k in keys.items()}
 
-    def test_the_shipped_layer_is_built_on_the_shipped_land(self):
+    def test_the_shipped_layer_is_what_the_tool_builds(self):
         added = sorted(set(self.built) - set(self.shipped))
         gone = sorted(set(self.shipped) - set(self.built))
         changed = sorted(k for k in set(self.built) & set(self.shipped) if self.built[k] != self.shipped[k])
         self.assertEqual((added, gone, changed), ([], [], []),
-                         'data/overlays/readings_sides.json is not what tools/readings_sides.py builds on this land '
+                         'data/overlays/readings_sides.json is not what tools/readings_sides.py builds from the shipped inputs '
                          '(added, gone, changed rooms); run the tool again')
 
 

@@ -7,7 +7,7 @@
 #   bake/baseline.sh run fast|full OUT    bake the frozen inputs into OUT/world (logs, wall time in OUT)
 #   bake/baseline.sh ref fast|full        run into $BASE/ref-<tier>-<sha8>/ (the reference; refuses to overwrite)
 #   bake/baseline.sh check fast|full      bake into a scratch dir, --verify it and
-#                                               compare it (bake/compare.py) with the reference
+#                                               compare it (bake/tools/compare.py) with the reference
 #
 # $BASE is MUME_BAKE_BASELINE, else storage/bake-baseline beside the main checkout. <sha8> is the commit the inputs
 # were frozen at, read from $BASE/CURRENT (written by freeze) unless MUME_BAKE_INPUTS=<sha8> names another; the
@@ -54,7 +54,7 @@ freeze() {
   if [[ -d "$dir" && $force == 0 ]]; then
     say "$dir exists (freeze --force to make it again)"; echo "$sha8" > "$base/CURRENT"; return 0
   fi
-  [[ -f "$map" ]] || { say "no map at $map (map.conf)" >&2; return 1; }
+  [[ -f "$map/map.txt" ]] || { say "no map at $map (map.conf)" >&2; return 1; }
   local arda
   arda="$(python3 tools/store_paths.py arda)"
   [[ -d "$arda/arda-dem" && -d "$arda/me-gis" ]] || { say "no Arda inputs at $arda" >&2; return 1; }
@@ -62,7 +62,7 @@ freeze() {
   rm -rf "$work"; mkdir -p "$work"
   began=$(date +%s)
   say "freezing the bake's inputs at $sha8 into $dir"
-  cp "$map" "$work/$(basename "$map")"
+  cp -r "$map" "$work/$(basename "$map")"
   # the inputs' commands are recipe.py's (BAKE.7), the logs named as before
   local -a logs=(reading_facts bake_facts edges) words
   local number=0 title line
@@ -135,9 +135,9 @@ case "$command" in
     mkdir -p "$base/scratch"
     scratch="$(mktemp -d "$base/scratch/$tier-XXXXXX")"
     bake "$tier" "$scratch" || exit $?
-    nice -n "$NICE" python3 tools/world_bake.py --verify "$scratch/world" > "$scratch/verify.log" 2>&1 && say "world_bake.py --verify ok" \
-      || { say "FAILED: world_bake.py --verify ($scratch/verify.log)"; status=1; }
-    python3 bake/compare.py --quiet "$ref/world" "$scratch/world" || status=1
+    nice -n "$NICE" python3 -m bake.tools.verify "$scratch/world" > "$scratch/verify.log" 2>&1 && say "bake.tools.verify ok" \
+      || { say "FAILED: bake.tools.verify ($scratch/verify.log)"; status=1; }
+    python3 -m bake.tools.compare --quiet "$ref/world" "$scratch/world" || status=1
     say "reference $(sed -n 's/^wall_seconds //p' "$ref/run.txt") s, this run $(sed -n 's/^wall_seconds //p' "$scratch/run.txt") s; scratch kept in $scratch"
     (( status == 0 )) && say "check $tier: EQUAL" || say "check $tier: FAILED"
     exit $status ;;

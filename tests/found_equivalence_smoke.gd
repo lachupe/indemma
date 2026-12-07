@@ -1,4 +1,4 @@
-# tier: map
+# tier: nightly
 extends "res://tests/test_support.gd"
 
 # The proof of R.4's landing 4 (docs/current/map-knowledge.md, "The found layer"): a load that reads the spaces from the shipped
@@ -58,10 +58,14 @@ func run() -> void:
 	if map_path.is_empty():
 		return
 	var shipped: LayoutPipeline.LayoutResult = compare(map_path, "the shipped layers", MapSource.layers(), "stored")
+	mem("compared shipped")
 	compare(map_path, "a hand's moved room over them", MapSource.layers(HAND), "live", true)
+	mem("compared hand")
 	if shipped != null:
 		guard(shipped)
+	mem("guard")
 	placements(map_path)
+	mem("placements")
 	print("Found equivalence smoke: %s (%d checks)" % ["FAILED" if failed else "ok", checks_run])
 	end_test(1 if failed else 0)
 
@@ -275,11 +279,6 @@ static func loaded(map_path: String, layers: Array[String], use_found: bool, pre
 	options.prepare_vertical = prepare
 	return LayoutPipeline.load(map_path, layers, options)
 
-## lay() for each of `calls` ([layers, use_found, prepare, live]) at once, each loaded on a worker thread and then
-## committed here in their order; null for one that failed. Through Workers.start() under one key (FIX.855): the key's
-## first load runs alone and the others start once it has finished, so that no two threads run the load's code for the
-## first time at once (godot#124010: two first parses side by side crashed this test with signal 11 in
-## MapCatalogue.read_nodes() now and then); the later calls of this test then run side by side, warm.
 const LOAD_KEY: String = "found_equivalence_smoke load"
 
 func lay_beside(calls: Array, map_path: String) -> Array:

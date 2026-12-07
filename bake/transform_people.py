@@ -15,21 +15,17 @@ import json
 import os
 import sys
 
-from bake import folk
+from bake import folk, godot_variant
 from bake.transform import PER_CALL
 
 NAME = "people"
 REACH = PER_CALL
+POOLED = True
 INPUTS = ("room.rr", "entry")
 OUTPUT = "people"
 ## the sections whose entries are keyed by the room they speak for
 PER_ROOM = tuple("%s#rooms#" % rel for rel in (folk.INPUTS[0], "data/overlays/readings_materials.json", folk.INPUTS[2],
                                                "data/overlays/place_culture.json"))
-
-
-def code():
-    from bake import manifest
-    return manifest.code_key("bake.transform_people", stop=manifest.CODE_STOP["people"])
 
 
 def all_calls(got):
@@ -87,6 +83,7 @@ def dump(document, path):
     with open(path, "w", encoding="utf-8") as handle:
         json.dump(document, handle, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
         handle.write("\n")
+    godot_variant.write_twin(path)      # people.var, the record the game and the Godot steps read (FEAT.519)
 
 
 def export(tx, got, out, say=print):

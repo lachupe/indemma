@@ -35,7 +35,7 @@ from bake.common import env  # noqa: E402
 from bake.grid import FINE  # noqa: E402,F401
 # the bake's lattice noise, same arithmetic as world_bake's (one copy, bake/noise.py)
 from bake.noise import _lattice, smoothstep, value_noise  # noqa: E402,F401
-from bake.surface_recipe import (BLADE_DROP, BLADE_WIDTH, BRIDGE_HALF, BRIDGE_REACH, CG_ITERATIONS, CLASS_OF, COVER_OVER_COR,  # noqa: E402,F401
+from bake.surface_recipe import (BLADE_DROP, BLADE_WIDTH, BRIDGE_HALF, BRIDGE_REACH, CG_ITERATIONS, CG_TOL, CLASS_OF, LAND_BLOCK_CELLS, COVER_OVER_COR,  # noqa: E402,F401
                                  COVER_RISE, COVER_RISE_COR, CUT_GRADE, CUT_OFF_LINE, EPS,
                                  FACE_DEEP, FACE_ICONS, FACE_SAMPLE, FACE_TOP, G, GORGE_DEPTH, GORGE_HALF, GORGE_REACH_CELLS,
                                  G_CLIMB, G_WALK, HALF, MARSH_WORDS, MOB_RING, OVERLAP_CELLS, PLATE_CLEAR,
@@ -48,9 +48,10 @@ from bake.grid import rects_meet, rects_overlap  # noqa: E402,F401
 from bake import ctx  # noqa: E402
 from bake.ridge_lips import lip_cuts, why_text as lip_why_text  # noqa: E402
 from bake import surface_resume  # noqa: E402
+from bake import piece_runner  # noqa: E402
 from bake.constraints_cache import constraints  # noqa: E402,F401  (the one way to take the whole map's constraints)
 from bake import open_sides as OS  # noqa: E402
-from bake.ctx import CORE, SurfaceContext, OVERLAP, _pool, point_cell, chunks, pmap, pt_of, tiles_of  # noqa: E402,F401
+from bake.ctx import CORE, SurfaceContext, OVERLAP, point_cell, chunks, pmap, pt_of, tiles_of  # noqa: E402,F401
 from bake.surface_plates import (BRIDGE_UNDER, FLOOR_OVER, PLATE_TERRAINS, RectIndex, TERRACE_WANDER, base_at, base_points,  # noqa: E402,F401
                                  bridge_plate, class_of, make_rooms, miniature_terraces, plate_plane, plate_rule, plate_sd,
                                  radius_at, rim_of, wet_at)
@@ -72,7 +73,10 @@ from bake.surface_blades import (BLADE_BANK, BLADE_PLATE_SKIRT, BLADE_WALK_SKIRT
                                  GLOBAL_BLADE_WIDTH, NOTCH_BACK, NOTCH_FLAT, NOTCH_OUT, NOTCH_SIDE, NOTCH_UNDER,
                                  NOTCH_WALL, WATER_FIN_DROP, _keep_job, blade_skirt, crag_all, held_points, notch_ledges, unblade,
                                  unblade_all)
-from bake.surface_tile import VERSION, tile_digest, tile_job  # noqa: E402,F401
+from bake.surface_tile import VERSION, encode_tile, tile_digest, tile_job, tile_key  # noqa: E402,F401
+from bake import surface_pieces  # noqa: E402
+from bake import constraint_pieces  # noqa: E402
+from bake.solver import GRID, on_grid  # noqa: E402  (the one owner of the height grid, ADR 0260)
 from bake.surface_rivers import _drain_bump, drain_flows, finish_rivers, held_skirt  # noqa: E402,F401
 from bake.surface_borders import (BORDER_BED, BORDER_CLEAR, BORDER_CODES, BORDER_HW_MAX, BORDER_HW_MIN, BORDER_KIND,  # noqa: E402,F401
                                   BORDER_OFF_LINE, BORDER_RAMP, BORDER_RANK, BORDER_WANDER, BORDER_WATER_BERTH, BORDER_WET,
@@ -119,10 +123,25 @@ def _corridor_chunk(items):
 
 def _cut_chunk(ids):
     C = ctx.fork_context()                  # a pool job: the context its forked process inherited
-    out = []
-    for i in ids:
-        out.extend(room_cuts(C, C.rooms[i], C.rooms, C.plate_by_id, C.index, C.all_index))
-    return out
+    return [room_cuts(C, C.rooms[i], C.rooms, C.plate_by_id, C.index, C.all_index) for i in ids]
+
+
+def by_piece(pieces, kind, keys, stamp_of, build, reach=None):
+    """[object a key] in the order of `keys`: an object whose stamp (constraint_pieces.Reach) equals its piece's is read back, the others are
+    built by `build(keys)` (a list in the same order) and put. Without pieces every object is built (the same objects)."""
+    if pieces is None:
+        return build(keys)
+    if reach is not None:
+        reach.begin()                       # (the plates as they stand now)
+    stamps = {k: stamp_of(k) for k in keys}
+    skey = {k: k if isinstance(k, str) else "/".join(k) for k in keys}
+    got = constraint_pieces.take(pieces, kind, {skey[k]: stamps[k] for k in keys})
+    todo = [k for k in keys if skey[k] not in got]
+    for k, obj in zip(todo, build(todo) if todo else []):
+        constraint_pieces.put(pieces, kind, skey[k], stamps[k], obj)
+        got[skey[k]] = obj
+    pieces.built[kind] = len(todo)
+    return [got[skey[k]] for k in keys]
 
 
 def setup_context(C, inputs):
@@ -176,8 +195,44 @@ def setup_context(C, inputs):
         C.rivers.append(rec)
 
 
-def fill_coarse(C, inputs, covers_rooms):
-    """The coarse land with the texels the old blocks mostly cover filled in from their surroundings (pull-push + Laplace): B under the rooms."""
+FILL_MARGIN = 6                 # texels of land round a hole its fill reads (3 cells): a hole's stated reach (fill_coarse())
+
+
+def coarse_holes(known):
+    """[(first texel (j, i), [(j, i) ...])] of the connected holes (4 ways) of `known`, in row order of their first texel."""
+    unknown = ~known
+    seen = np.zeros(known.shape, bool)
+    H, W = known.shape
+    out = []
+    for j0, i0 in zip(*np.nonzero(unknown)):
+        if seen[j0, i0]:
+            continue
+        seen[j0, i0] = True
+        stack, hole = [(int(j0), int(i0))], []
+        while stack:
+            j, i = stack.pop()
+            hole.append((j, i))
+            for dj, di in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                y, x = j + dj, i + di
+                if 0 <= y < H and 0 <= x < W and unknown[y, x] and not seen[y, x]:
+                    seen[y, x] = True
+                    stack.append((y, x))
+        out.append(((int(j0), int(i0)), sorted(hole)))
+    return out
+
+
+def hole_window(hole, shape):
+    js = [p[0] for p in hole]
+    is_ = [p[1] for p in hole]
+    return (max(min(js) - FILL_MARGIN, 0), min(max(js) + FILL_MARGIN + 1, shape[0]),
+            max(min(is_) - FILL_MARGIN, 0), min(max(is_) + FILL_MARGIN + 1, shape[1]))
+
+
+def fill_coarse(C, inputs, covers_rooms, pieces=None):
+    """The coarse land with the texels the old blocks mostly cover filled in from their surroundings (pull-push + Laplace): B under the rooms.
+    Each hole (the connected covered texels) is filled on its own window, the hole and FILL_MARGIN texels round it, from what is known
+    there (ADR 0261): a cover's edit changes the holes it meets and no other. With `pieces` each hole is a piece (kind surface_fill_hole,
+    key its first texel) stamped with its window's land and mask, read back when they are the same."""
     k = FINE // C.texels
     mask = np.zeros((C.rows, C.columns), np.uint8)
     for (i0, i1, j0, j1) in covers_rooms:
@@ -186,7 +241,28 @@ def fill_coarse(C, inputs, covers_rooms):
     del mask
     known = cov < 0.5
     coarse = inputs["coarse"].astype(np.float64)
-    filled = inpaint(coarse, known) if (~known).any() and known.any() else coarse
+    filled = coarse.copy()
+    holes = coarse_holes(known) if known.any() else []
+    stamps = {}
+    for first, hole in holes:
+        y0, y1, x0, x1 = hole_window(hole, known.shape)
+        sub_known = known[y0:y1, x0:x1]
+        key = "%d/%d" % first
+        stamps[key] = hashlib.sha256(repr((VERSION, "fill", FILL_MARGIN, (y0, y1, x0, x1))).encode() + sub_known.tobytes()
+                                     + np.where(sub_known, coarse[y0:y1, x0:x1], 0.0).tobytes()).hexdigest()
+    got = constraint_pieces.take(pieces, constraint_pieces.FILL, stamps)
+    for first, hole in holes:
+        key = "%d/%d" % first
+        hj = np.array([p[0] for p in hole])
+        hi = np.array([p[1] for p in hole])
+        if key in got:
+            filled[hj, hi] = got[key]
+            continue
+        y0, y1, x0, x1 = hole_window(hole, known.shape)
+        sub = inpaint(coarse[y0:y1, x0:x1], known[y0:y1, x0:x1])
+        vals = sub[hj - y0, hi - x0]
+        filled[hj, hi] = vals
+        constraint_pieces.put(pieces, constraint_pieces.FILL, key, stamps[key], vals)
     return filled.astype(np.float32), int((~known).sum())
 
 
@@ -216,11 +292,28 @@ def tile_lists():
     return {"plates": [], "corridors": [], "cuts": [], "areas": [], "summits": [], "covers": []}
 
 
-def build_constraints(inputs, workers, say, caller=None):
+def lip_memo(pieces, reach):
+    """ridge_lips.lip_cuts()'s memo: each lip line a piece keyed by its id ("ridge/room"); None without pieces."""
+    if pieces is None:
+        return None
+
+    def memo(lines, build):
+        by_id = {ln["id"]: ln for ln in lines}
+        if len(by_id) != len(lines):
+            return build(lines)
+        return by_piece(pieces, constraint_pieces.LIP, list(by_id), lambda k: reach.lip_stamp(by_id[k], reach.C.plate_by_id),
+                        lambda keys: build([by_id[k] for k in keys]), reach)
+    return memo
+
+
+def build_constraints(inputs, workers, say, caller=None, pieces=None):
+    """Everything vector: plates, corridors, cuts, areas, summits, rivers; indexed by tile. Fills the context. `caller` (surface, land_features,
+    room_planes, paint_stage): names the call in its one clock line (FEAT.223 J0: the stage runs this four times); None (a tile's window): no line."""
     timing = {}
     laps = CpuLaps()
     t = began = time.time()
     C = ctx.fork_context()
+    C.install({})                           # (a build starts from nothing: no state of an earlier build or pass is carried into this one)
     setup_context(C, inputs)
     rooms, traps, bridges = make_rooms(inputs)
     C.rooms, C.traps, C.bridges = rooms, traps, bridges
@@ -234,7 +327,7 @@ def build_constraints(inputs, workers, say, caller=None):
     C.covers = covers
     C.cover_floor = [float(inputs["info"][i]["floor"]) if i in rooms else -np.inf
                      for i in list(rooms) + list(traps) if i in inputs["info"] and inputs["info"][i].get("core")]
-    filled, n_unknown = fill_coarse(C, inputs, covers)
+    filled, n_unknown = fill_coarse(C, inputs, covers, pieces)
     C.up_land = Upsampler(C.box, filled, C.texels)
     C.up_water = Upsampler(C.box, inputs["water"].astype(np.float32), C.texels)
     from bake.mountain import MountainField
@@ -248,10 +341,11 @@ def build_constraints(inputs, workers, say, caller=None):
     say("  surface: %d rooms, %d deathtraps, %d bridges; %d texels filled under the old blocks (%.1fs)" % (len(rooms), len(traps), len(bridges), n_unknown, timing["context"]))
     t = time.time()
     ids = sorted(rooms, key=int)
-    plates_list = pmap(_plate_chunk, ids, workers)
+    reach = constraint_pieces.Reach(C, surface_pieces.code_of("bake.surface_bake")) if pieces is not None else None
+    plates_list = by_piece(pieces, constraint_pieces.PLATE, ids, lambda i: reach.plate_stamp(rooms[i]), lambda keys: pmap(_plate_chunk, keys, workers), reach)
     plate_by_id = dict(zip(ids, plates_list))
     C.plate_by_id = plate_by_id
-    C.terraces = miniature_terraces(rooms, plate_by_id, C.water_held)
+    C.terraces = miniature_terraces(rooms, plate_by_id, C.water_held, set(inputs.get("lifted") or ()))
     socket_undo = {}
     C.sockets = socket_bed.lay(rooms, plate_by_id, inputs.get("sockets") or [], [rv["points"] for rv in inputs.get("rivers") or []], socket_undo,
                                C.beds, pt_of)
@@ -278,7 +372,9 @@ def build_constraints(inputs, workers, say, caller=None):
             if key in pairs:
                 pairs[key]["ends"] = {row["bed"]: (pt_of(*w["at"]), (w["out"][0], -w["out"][1]))}
     items = sorted(pairs.items(), key=lambda kv: (int(kv[0][0]), int(kv[0][1])))
-    recs = [r for r in pmap(_corridor_chunk, items, workers) if r is not None]
+    info_of = dict(items)
+    recs = [r for r in by_piece(pieces, constraint_pieces.CORRIDOR, [k for k, _ in items], lambda k: reach.corridor_stamp(k, info_of[k], C.plate_by_id),
+                                lambda keys: pmap(_corridor_chunk, [(k, info_of[k]) for k in keys], workers), reach) if r is not None]
     recs = socket_fit.stairs(C.sockets, pairs, recs, lambda key, info: corridor(key, info, C.plate_by_id, None))
     back = socket_bed.unlay(C.sockets, rooms, plate_by_id, socket_undo, C.beds, pairs)
     recs = [r for r in recs if (r["a"], r["b"]) in pairs]
@@ -294,8 +390,8 @@ def build_constraints(inputs, workers, say, caller=None):
     timing["corridors"] = round(time.time() - t, 1)
     laps.lap("corridors")
     t = time.time()
-    side_cuts = pmap(_cut_chunk, ids, workers)
-    cuts = list(side_cuts)
+    side_cuts = by_piece(pieces, constraint_pieces.CUTS, ids, lambda i: reach.cuts_stamp(rooms[i], C.plate_by_id), lambda keys: pmap(_cut_chunk, keys, workers), reach)
+    cuts = [c for room in side_cuts for c in room]
     timing["cuts: side cuts"] = round(time.time() - t, 1)
     laps.lap("cuts: side cuts")
     keep, seen = [], {}
@@ -320,7 +416,8 @@ def build_constraints(inputs, workers, say, caller=None):
     laps.lap("cuts: cut_joins")
     t_part = time.time()
     lip_why = {}
-    lip_cuts_, C.lips = lip_cuts(C, inputs.get("ridges") or [], plate_by_id, lip_why, workers)
+    lip_cuts_, C.lips = lip_cuts(C, inputs.get("ridges") or [], plate_by_id, lip_why, workers,
+                                  memo=lip_memo(pieces, reach))       # FEAT.67: the step under a ridge's or cliff's crest (bake/ridge_lips.py)
     cuts = cuts + lip_cuts_
     say("  lips: %s" % lip_why_text(lip_why))
     say("  cuts (M1): %d top points left past their high plate, %d joins where two cuts' ends meet" % (covered, len(joins)))
@@ -381,11 +478,11 @@ def build_constraints(inputs, workers, say, caller=None):
     return C
 
 
-def solve_all(C, inputs, mode, workers, say, tiles=None):
-    """Runs the tiles and blends them; returns (h float32 rows x columns, cut bits uint8, stats)."""
+def solve_all(C, inputs, mode, workers, say, tiles=None, pieces=None):
+    """Runs the tiles and blends them; returns (h float32 rows x columns, cut bits uint8, stats). `pieces` (surface_pieces.Pieces, release):
+    a tile whose inputs hash is its piece's is read back, every other is solved and put (FEAT.517 B1)."""
     old = inputs["fine_old"]
-    acc = np.zeros((C.rows, C.columns), np.float32)
-    wsum = np.zeros((C.rows, C.columns), np.float32)
+    results = {}                            # {(ty, tx): (window, h, its inputs hash or None)}, in the jobs' order
     cutbits = np.zeros((C.rows, C.columns), np.uint8)
     jobs = []
     for (ty, tx) in (tiles if tiles is not None else C.active):
@@ -395,12 +492,19 @@ def solve_all(C, inputs, mode, workers, say, tiles=None):
     stats = []
     t = time.time()
     done = 0
-    with _pool(workers) as pool:
-        for ty, tx, win, h, ch, cv, st in pool.imap(tile_job, jobs, chunksize=1):
+    C.kept_tiles = pieces.kept(surface_pieces.TILE) if pieces is not None and mode == "release" else None    # (read before the pool forks)
+    C.tile_held = {}                        # {(ty, tx): its core's held points}: surface_blades.held_points() takes them
+    solved = 0
+    capped = []
+    with piece_runner.pooled(workers, "surface_tiles", isolate=True) as pool:
+        for ty, tx, win, h, ch, cv, st, held in pool.imap(tile_job, jobs, chunksize=1):
+            digest = st.pop("digest", None)
+            if C.kept_tiles is not None and digest is not None:
+                solved += 0 if st.get("cached") else 1
+                pieces.put(surface_pieces.TILE, tile_key(ty, tx), surface_pieces.wrap(digest, encode_tile(win, h, ch, cv, held)))
+            C.tile_held[(ty, tx)] = held
+            results[(ty, tx)] = (win, h, digest)
             y0, y1, x0, x1 = win
-            w = tile_weight(C, win, ty, tx).astype(np.float32)
-            acc[y0:y1, x0:x1] += w * h
-            wsum[y0:y1, x0:x1] += w
             cy0, cy1 = max(ty * ctx.CORE, y0), min((ty + 1) * ctx.CORE, y1)
             cx0, cx1 = max(tx * ctx.CORE, x0), min((tx + 1) * ctx.CORE, x1)
             sub = cutbits[cy0:cy1, cx0:cx1]
@@ -408,109 +512,138 @@ def solve_all(C, inputs, mode, workers, say, tiles=None):
             sub[:, :e.shape[1]] |= e.astype(np.uint8)
             e = cv[cy0 - y0:cy1 - y0, cx0 - x0:cx1 - x0]
             sub[:e.shape[0], :] |= e.astype(np.uint8) << 1
+            if st.get("cg", 0) >= CG_ITERATIONS:
+                capped.append((ty, tx, st.get("residual")))
             stats.append(st)
             done += 1
             if done % 200 == 0:
                 say("    %d of %d tiles (%.0fs)" % (done, len(jobs), time.time() - t))
-    # blend: where the weights make 1 the tiles' mean; where they fall short the old grid (bare land there) fills the rest
-    touched = wsum > 0
-    out = np.where(wsum >= 1.0 - 1e-6, acc / np.maximum(wsum, 1e-9), acc + (1.0 - wsum) * old.astype(np.float32))
-    out = np.where(touched, out, old.astype(np.float32))
+    for ty, tx, rel in capped:
+        say("  WARN surface: tile %d/%d met the solver's cap of %d iterations (residual %.2e, the stop is %.0e)" % (ty, tx, CG_ITERATIONS, rel or 0.0, CG_TOL))
+    out = blend_blocks(C, results, old, pieces if mode == "release" else None, say)
     cut_fractions(C, cutbits)
+    if C.kept_tiles is not None:
+        say("  surface: %d of %d tiles solved, %d read back as pieces" % (solved, len(jobs), len(jobs) - solved))
+    vars(C).pop("kept_tiles", None)         # (the run's pieces stay off the context: its snapshot and the next build are the run's own)
     return out.astype(np.float32), cutbits, stats
 
 
-def keep_tiles(C, inputs, keep, say):
-    """FEAT.163 step 3: `keep` = {"dir": where this bake's solved tiles are kept, "from": the previous bake's kept tiles (or None), "bake": the previous
-    bake folder (heights.json, water.json), "tolerance"}. Sets C.keep_dir, C.keep_from and C.keep_only: the tiles to solve (None: all) = those whose
-    window meets the area the hand's height edit touched (bake/touched.py); the others are read back from `from`."""
-    import json
-    C.keep_dir, C.keep_from, C.keep_only = keep["dir"], keep.get("from"), None
-    # the rooms as this surface reads them (floor, core: the room-heights solve's, before the planes stage moves them), kept for the next
-    # bake to tell the touched rooms by: like against like, never against the planes' final floors (heights.json)
-    now = {str(i): {"floor": e["floor"], "core": e["core"]} for i, e in inputs["info"].items()}
-    old = None
-    if keep.get("from") and keep.get("bake"):
-        try:
-            with open(os.path.join(keep["from"], "rooms.json")) as handle:
-                old = {"rooms": json.load(handle)}
-        except (OSError, ValueError):
-            say("  surface: the previous bake kept no rooms.json; every tile is solved")
-    os.makedirs(keep["dir"], exist_ok=True)
-    with open(os.path.join(keep["dir"], "rooms.json"), "w") as handle:
-        json.dump(now, handle)
-    if old is None:
-        return
-    from bake import touched
-    folder = keep["bake"]
-    try:
-        water = None
-        if os.path.exists(os.path.join(folder, "water.json")):
-            with open(os.path.join(folder, "water.json")) as handle:
-                water = json.load(handle)
-    except (OSError, ValueError):
-        say("  surface: no previous bake to read the touched area from; every tile is solved")
-        return
-    reach_rooms, reach_rects = touched.reach_extra(keep.get("reach"), C.box)      # bake-speed 4a: what a layout edit reaches (bake/reach.py)
-    rooms, rects = touched.touched_rects(old, {"rooms": now}, water, extra=reach_rooms)
-    rects = rects + reach_rects
-    only = touched.surface_tiles(rects, C.rows, C.columns)
-    have = sum(1 for (ty, tx) in C.active if os.path.exists(os.path.join(keep["from"], "tile_%d_%d.npz" % (ty, tx))))
-    if have < len(C.active):
-        say("  surface: %d of %d tiles kept by the previous bake; every tile is solved" % (have, len(C.active)))
-        return
-    C.keep_only = only
-    if keep.get("touched"):
-        # the area, for the planes stage of this bake and of stage 2 (world_bake.py --touched, bake/planes_keep.py)
-        with open(keep["touched"], "w") as handle:
-            json.dump({"rooms": sorted(rooms), "rects": [list(r) for r in rects]}, handle)
-    say("  surface: %d rooms moved by 1 mm or more or reached by the edit (%d reached); %d of %d tiles solved again, the rest read back from the "
-        "previous bake" % (len(rooms), len(reach_rooms), len(only & set(C.active)), len(C.active)))
+def land_block_key(by, bx):
+    return "%d/%d" % (by, bx)
 
 
-def reach_touched(C, inputs, keep, say):
-    """The touched area when the surface's state was read back (its inputs, the floors among them, the kept run's): only what the edit
-    reaches (bake/reach.py's rooms with their whole water reaches, its rectangles), written for the planes stage (bake-speed 4a)."""
-    import json
-    from bake import touched
-    reach_rooms, reach_rects = touched.reach_extra(keep.get("reach"), C.box)
-    water = None
-    path = os.path.join(keep.get("bake") or "", "water.json")
-    if os.path.exists(path):
-        with open(path) as handle:
-            water = json.load(handle)
-    now = {"rooms": {str(i): {"floor": e["floor"], "core": e["core"]} for i, e in inputs["info"].items()}}
-    rooms, rects = touched.touched_rects(now, now, water, extra=reach_rooms)
-    with open(keep["touched"], "w") as handle:
-        json.dump({"rooms": sorted(rooms), "rects": [list(r) for r in rects + reach_rects]}, handle)
-    say("  surface: %d rooms reached by the edit, %d rectangles: the touched area of the planes tiles" % (len(rooms), len(rects + reach_rects)))
+def encode_block(block):
+    """A land block's bytes: its shape, then its heights as int32 steps of the grid, little-endian, zlib-packed (the same land, the same bytes)."""
+    import zlib
+    steps = np.ascontiguousarray((block * np.float32(GRID)).astype("<i4"))     # (exact: the block is on the grid, a power of two scales it)
+    return zlib.compress(np.array(steps.shape, "<i4").tobytes() + steps.tobytes(), 1)
+
+
+def decode_block(data):
+    import zlib
+    raw = zlib.decompress(data)
+    H, W = (int(v) for v in np.frombuffer(raw, "<i4", 2))
+    return (np.frombuffer(raw, "<i4", H * W, 8).reshape(H, W) / np.float32(GRID)).astype(np.float32)
+
+
+def land_block_bounds(rows, columns):
+    """[(key, j0, j1, i0, i1)] of the land's blocks of LAND_BLOCK_CELLS x LAND_BLOCK_CELLS cells (the blocks at the box's far edges smaller)."""
+    n = LAND_BLOCK_CELLS * FINE
+    return [(land_block_key(j0 // n, i0 // n), j0, min(j0 + n, rows), i0, min(i0 + n, columns))
+            for j0 in range(0, rows, n) for i0 in range(0, columns, n)]
+
+
+def land_blocks(h):
+    """{key: encode_block()} of the land `h` (on the grid) by blocks."""
+    return {key: encode_block(h[j0:j1, i0:i1]) for key, j0, j1, i0, i1 in land_block_bounds(*h.shape)}
+
+
+def land_from_blocks(blocks, rows, columns):
+    """The land (float32) of land_blocks()'s pieces: their inverse, for the readers after the tiles and the tests."""
+    h = np.zeros((rows, columns), np.float32)
+    for key, j0, j1, i0, i1 in land_block_bounds(rows, columns):
+        if key in blocks:
+            h[j0:j1, i0:i1] = decode_block(blocks[key])
+    return h
+
+
+def blend_blocks(C, results, old, pieces, say):
+    """The tiles blended, block by block, on the grid (ADR 0261): in a block the tiles over it, weighted by tile_weight() (the one owner of
+    the weights), added in the jobs' order; where their weights make 1 their mean, where they fall short the old grid fills the rest, and
+    the old grid where no tile reaches. With `pieces` (release) each block is the one writer of a `land_block` piece stamped with the hash of
+    its tiles' inputs hashes and its old grid: a block whose stamp is its piece's is read back, not blended again; a block is put only when
+    its bytes change, so the readers after the tiles wake on the blocks whose land moved by a step of the grid."""
+    t = time.time()
+    out = np.empty((C.rows, C.columns), np.float32)
+    order = {k: n for n, k in enumerate(results)}
+    kept = pieces.kept(surface_pieces.LAND_BLOCK) if pieces is not None else {}
+    stamps = pieces.kept(surface_pieces.LAND_STAMP) if pieces is not None else {}
+    weights = {}
+    blended = changed = 0
+    for key, j0, j1, i0, i1 in land_block_bounds(C.rows, C.columns):
+        over = sorted((k for k in ((ty, tx) for ty in range(max(j0 - ctx.OVERLAP, 0) // ctx.CORE, (j1 - 1 + ctx.OVERLAP) // ctx.CORE + 1)
+                                   for tx in range(max(i0 - ctx.OVERLAP, 0) // ctx.CORE, (i1 - 1 + ctx.OVERLAP) // ctx.CORE + 1)) if k in results),
+                      key=order.get)
+        ob = old[j0:j1, i0:i1].astype(np.float32)
+        stamp = None
+        if pieces is not None:
+            stamp = hashlib.sha256(repr((VERSION, "land_block", ctx.CORE, ctx.OVERLAP, GRID, (j0, j1, i0, i1),
+                                         [(k, results[k][2]) for k in over])).encode() + ob.tobytes()).hexdigest()
+            if key in kept and stamps.get(key) == stamp.encode() and all(results[k][2] for k in over):
+                out[j0:j1, i0:i1] = decode_block(kept[key])
+                pieces.live_key(surface_pieces.LAND_BLOCK, key)
+                pieces.live_key(surface_pieces.LAND_STAMP, key)
+                continue
+        acc = np.zeros((j1 - j0, i1 - i0), np.float32)
+        wsum = np.zeros((j1 - j0, i1 - i0), np.float32)
+        for k in over:
+            (y0, y1, x0, x1), h, _ = results[k]
+            if k not in weights:
+                weights[k] = tile_weight(C, (y0, y1, x0, x1), *k).astype(np.float32)
+            a, b, c, d = max(j0, y0), min(j1, y1), max(i0, x0), min(i1, x1)
+            if a >= b or c >= d:
+                continue
+            w = weights[k][a - y0:b - y0, c - x0:d - x0]
+            acc[a - j0:b - j0, c - i0:d - i0] += w * h[a - y0:b - y0, c - x0:d - x0]
+            wsum[a - j0:b - j0, c - i0:d - i0] += w
+        blk = np.where(wsum >= 1.0 - 1e-6, acc / np.maximum(wsum, 1e-9), acc + (1.0 - wsum) * ob)
+        blk = on_grid(np.where(wsum > 0, blk, ob).astype(np.float32))
+        out[j0:j1, i0:i1] = blk
+        blended += 1
+        if pieces is not None:
+            data = encode_block(blk)
+            changed += kept.get(key) != data
+            pieces.put(surface_pieces.LAND_BLOCK, key, data)            # (the land alone: a reader wakes only when it moved)
+            pieces.put(surface_pieces.LAND_STAMP, key, stamp.encode())
+    if pieces is not None:
+        say("  surface: land blocks: %d blended again, %d of them changed, of %d (%.1fs)" % (blended, changed, len(land_block_bounds(C.rows, C.columns)),
+                                                                                          time.time() - t))
+    return out
 
 
 def before_notch(inputs, mode, workers, say, tiles, cache, keep=None):
     """build() up to the ledges' notch, which nothing before it reads: the state the rest of build() goes on from (FEAT.107)."""
-    C = constraints(inputs, workers, say, "surface")
+    # FEAT.517: `keep` {"store": path or None} (world_bake --tile-pieces, bake/tile_keep.py): each tile, border, band, course, network and
+    # land block a piece of the store, computed again where its inputs hash changed; without it every part is computed (a test names its store)
+    pieces = surface_pieces.Pieces(keep.get("store")) if keep and mode == "release" else None
+    C = constraints(inputs, workers, say, "surface", pieces)
     pairs = C.pairs
     C.cache_dir = cache
     laps = CpuLaps(getattr(C, "cpu", None))
-    t_keep = time.time()
-    if keep:
-        keep_tiles(C, inputs, keep, say)
     timing = dict(C.timing)
-    timing["keep_tiles"] = round(time.time() - t_keep, 1)
-    laps.lap("keep_tiles")
     t = time.time()
-    h, cutbits, stats = solve_all(C, inputs, mode, workers, say, tiles)
+    h, cutbits, stats = solve_all(C, inputs, mode, workers, say, tiles, pieces)
     timing["solve"] = round(time.time() - t, 1)
     laps.lap("solve")
     trace(say, "solve", h)
-    borders = border_relief(C, h, cutbits, pairs, workers, say)
+    borders = border_relief(C, h, cutbits, pairs, workers, say, pieces)
     trace(say, "borders", h)
     timing["borders"] = borders["seconds"]
     laps.lap("borders")
     t = time.time()
-    rivers_report = finish_rivers(C, h)
+    rivers_report = finish_rivers(C, h, pieces)
     trace(say, "rivers", h)
-    drained = drain_flows(C, h, say)
+    drained = drain_flows(C, h, say, pieces)
     trace(say, "drained", h)
     say("  surface: %d FLOW exits, %d cells let down so that no water rises downstream (residual %.2f)" % (drained["pairs"], drained["lowered_cells"], drained["residual"]))
     rivers_report.append({"id": "FLOW", **drained})
@@ -519,7 +652,8 @@ def before_notch(inputs, mode, workers, say, tiles, cache, keep=None):
     # The water (render step R4, the user's rule of 2026-10-18): flat reaches, their beds and banks, the steps between them (bake/water_bake.py).
     t = time.time()
     from bake import water_bake
-    water = water_bake.water_reaches(C, h, say)
+    # FEAT.517 water: its windows, line flags and reach records as pieces of the surface's store (bake/water_pieces.py)
+    water = water_bake.water_reaches(C, h, say, pieces=pieces)
     C.water_label = water.get("label")
     timing["water"] = round(time.time() - t, 1)
     laps.lap("water")
@@ -532,9 +666,11 @@ def before_notch(inputs, mode, workers, say, tiles, cache, keep=None):
         for r_ in doc_w.get("reaches", []):
             levels_arr[r_["id"]] = r_["level"]
     held = held_points(C, workers)
-    crag_all(C, h, water.get("label"), cutbits, held, say)
+    crag_all(C, h, water.get("label"), cutbits, held, say, pieces)
     trace(say, "crags", h)
-    unblade_all(C, h, water.get("label"), levels_arr, workers, say, keep=held)
+    unblade_all(C, h, water.get("label"), levels_arr, workers, say, keep=held, pieces=pieces)
+    if pieces is not None:
+        pieces.done(say)
     timing["crags, unblade"] = round(time.time() - t, 1)
     laps.lap("crags, unblade")
     return {"cpu": laps.cpu, "h": h, "cutbits": cutbits, "stats": stats, "pairs": pairs, "borders": borders, "rivers_report": rivers_report,
@@ -566,13 +702,11 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
         C.install(state.pop("C"))
         state["t"] = time.time()
         say("  surface: the state before the notch read back (%s, made by the same code from the same inputs but the ledges)" % key[:12])
-        if keep and keep.get("from") and keep.get("touched"):
-            reach_touched(C, inputs, keep, say)
     h, cutbits, stats, pairs, borders, rivers_report, timing, water, held, t = (state[k] for k in (
         "h", "cutbits", "stats", "pairs", "borders", "rivers_report", "timing", "water", "held", "t"))
     if read_back:           # the kept state's seconds are the run that made it: this run's line shows the read back and what follows only
         timing = dict(timing, read_back=round(time.time() - t0, 1))
-        for name in ("context", "plates", "features", "corridors", "cuts", "keep_tiles", "solve", "borders", "rivers", "water", "crags, unblade"):
+        for name in ("context", "plates", "features", "corridors", "cuts", "solve", "borders", "rivers", "water", "crags, unblade"):
             timing.pop(name, None)
     laps = CpuLaps({} if read_back else state.get("cpu"))
     t_notch = time.time()
@@ -599,7 +733,7 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
     if mode == "release":
         timing["cg_iterations_mean"] = round(sum(s.get("cg", 0) for s in stats) / max(len(stats), 1), 1)
         timing["cg_residual_max"] = max((s.get("residual", 0.0) for s in stats), default=0.0)
-    doc, corridors = surface_documents(C, mode, pairs, stats, rivers_report, timing)
+    doc, corridors = surface_documents(C, mode, pairs, stats, rivers_report)
     doc["lips"] = getattr(C, "lips", [])        # the ridge and cliff lips (bake/ridge_lips.py): side_pieces stands crags on them
     doc["borders"] = {"what": "FEAT.67: what borders each room side (n e s w), by the land: R ridge, S step, B bank, G gully, V stream bed; else X an exit (the gap), "
                               "W water, T a town, F a feature (a deathtrap, a bridge, a portal, a place of a space), P a place sharing its cell, N no room for it, - none",
@@ -631,11 +765,12 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
     for rid in water["document"].get("vessels", []):
         if rid in doc["plates"]:
             doc["plates"][rid]["afloat"] = True
-    say("  surface: %s solved in %.1fs (%d tiles)" % (mode, timing["total"], len(stats)))
-    # the parts as durations (seconds each took; FEAT.207 job 0), the tiles solved of the total beside them
-    only = getattr(C, "keep_only", None)
-    solved_tiles = len(stats) - timing["tiles_cached"] if only is None else len(only & set(C.active))
-    shown = ("read_back",) if read_back else ("context", "plates", "features", "corridors", "cuts", "keep_tiles", "solve", "borders", "rivers", "water",
+    say("  surface: %s solved in %.1fs (%d tiles, %d of them from the tile cache; the tiles' seconds summed %.1f%s)" % (
+        mode, timing["total"], len(stats), timing["tiles_cached"], timing["tile_seconds_sum"],
+        "; conjugate gradient %.1f iterations a tile, residual at most %g" % (timing["cg_iterations_mean"], timing["cg_residual_max"])
+        if mode == "release" else ""))
+    solved_tiles = len(stats) - timing["tiles_cached"]
+    shown = ("read_back",) if read_back else ("context", "plates", "features", "corridors", "cuts", "solve", "borders", "rivers", "water",
                                               "crags, unblade")
     say(durations_line("surface (%s; %s)" % (mode, "the state before the notch read back" if read_back else "%d of %d tiles solved" % (solved_tiles, len(C.active))), {
         k: timing.get(k) for k in shown + ("notch", "outputs", "paint")}, timing["total"], laps.cpu, None))
@@ -721,5 +856,6 @@ def build_with_window(inputs, mode, workers, cache=None):
     wanted = set(tiles_in(cells, inputs))
     tiles = [t for t in C.active if t in wanted]
     h, cutbits, stats = solve_all(C, inputs, mode, workers, log, tiles)
+    vars(C).pop("tile_held", None)          # (no held_points() here)
     plates = {p["id"]: {"f": p["f"], "c": [p["cx"], p["cy"]], "class": p["cls"], "rim": rim_of(p), "kind": p["kind"]} for p in C.plates}
     return {"fine": h.astype(np.float16), "cuts": cutbits, "stats": stats, "document": {"plates": plates}, "timing": C.timing}

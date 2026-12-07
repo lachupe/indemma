@@ -7,7 +7,7 @@ import math
 
 import numpy as np
 
-from bake.surface_recipe import CG_ITERATIONS, EPS, SOR_OMEGA, SOR_SWEEPS
+from bake.surface_recipe import CG_ITERATIONS, CG_TOL, EPS, SOR_OMEGA, SOR_SWEEPS
 
 
 # =============================================================================================================================
@@ -48,9 +48,9 @@ def quick_solve(fixed, fval, ch, cv, sweeps=SOR_SWEEPS, omega=SOR_OMEGA):
     return r
 
 
-def release_solve(hard, hv, sw, st, T, ch, cv, r0, iterations=CG_ITERATIONS, tol=1e-6):
+def release_solve(hard, hv, sw, st, T, ch, cv, r0, iterations=CG_ITERATIONS, tol=CG_TOL):
     """Minimise sum T c (dr)^2 + (1-T) (L_c r)^2 + sw (r - st)^2 + eps r^2 with r = hv on `hard`, by conjugate gradients from r0
-    (matrix free, float64, a fixed iteration cap). Returns (r, iterations used, final relative residual)."""
+    (matrix free, float64, stopped by the tolerance, the cap never met by a sound tile). Returns (r, iterations used, final relative residual)."""
     H, W = hard.shape
     wh = (~ch).astype(np.float64)
     wv = (~cv).astype(np.float64)

@@ -16,6 +16,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake import folk, ingest  # noqa: E402
 from bake.store import Store  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import map_import  # noqa: E402
 
 # The made-up map as written: (map id, server id, name, (x, y, z), text children [(tag, text)], exits [(dir, [to], [exitflag],
 # [doorflag], doorname)]). Server id "" is a room MUME gave none (keyed mm:<id>).
@@ -84,6 +86,7 @@ class Ingest(unittest.TestCase):
         self.map = os.path.join(self.tmp.name, "map.xml")
         with open(self.map, "w", encoding="utf-8") as handle:
             handle.write(xml())
+        self.seed = map_import.fresh_seed(self.map)
         self.project = os.path.join(self.tmp.name, "project")
         os.makedirs(os.path.join(self.project, "data", "overlays"))
         self.readings = os.path.join(self.tmp.name, "readings")
@@ -106,7 +109,7 @@ class Ingest(unittest.TestCase):
 
     def ingest(self):
         with self.store.tx() as tx:
-            got = ingest.ingest(tx, self.map, self.readings, self.project, say=lambda *_: None)
+            got = ingest.ingest(tx, self.seed, self.readings, self.project, say=lambda *_: None)
             pieces = {kind: tx.all(kind) for kind in ("room", "exit", "cell", "room.rr", "room.pm", "reading", "entry")}
         return got, pieces
 
@@ -139,6 +142,7 @@ class Ingest(unittest.TestCase):
         moved[2][3] = (2, 0, 0)
         with open(self.map, "w", encoding="utf-8") as handle:
             handle.write(xml([tuple(r) for r in moved]))
+        map_import.fresh_seed(self.map, self.seed)
         got, _ = self.ingest()
         self.assertEqual(sorted(got.changed), [("cell", "1,0,0"), ("cell", "2,0,0"), ("room", "mm:3"), ("room.pm", "mm:3"),
                                                ("room.rr", "mm:3")])

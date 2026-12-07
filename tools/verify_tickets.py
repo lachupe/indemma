@@ -353,7 +353,8 @@ def ticket_brief(row: dict, text: str) -> dict:
             "clauses": clauses_of(str(request.get("description") or "")),   # a FIX's prose is no list of asks
             "sides": sides_of(side_words) + [v for line in VIEWS_LINE.findall(text) for v in line.split() if v == "far"],
             "outcome": outcome, "earlier_failures": len(failed), "path": row["path"],
-            "request_picture": request_picture(text), "changed": room_changes.changed(row["id"]),
+            "request_picture": request_picture(text), "camera": (request.get("picture") or {}).get("camera") or {},
+            "changed": room_changes.changed(row["id"]),
             "retake": last_retake(text)}
 
 
@@ -372,11 +373,29 @@ def request_picture(text: str) -> str:
     return str(found) if found else ""
 
 
-def views_for(ident: str, room: str, sides: list[str]) -> list[tuple[str, str]]:
-    """(picture stem, #view spec) for one room: play view(s), eyes on each named side, overview, close."""
+def player_pose(camera: dict | None) -> str:
+    """The `pose` view fields (X:Y:Z:HEADING:DOWN) of the camera the client recorded with the player's request
+    (src/runtime/features/request_picture.gd camera_facts); '' when the request holds no complete one."""
+    if not isinstance(camera, dict):
+        return ""
+    position = camera.get("position")
+    try:
+        x, y, z = (float(v) for v in position)
+        heading, down = float(camera["heading_degrees"]), float(camera["looking_down_degrees"])
+    except (TypeError, ValueError, KeyError):
+        return ""
+    return f"{x:g}:{y:g}:{z:g}:{heading:g}:{down:g}"
+
+
+def views_for(ident: str, room: str, sides: list[str], camera: dict | None = None) -> list[tuple[str, str]]:
+    """(picture stem, #view spec) for one room: the player's own camera first when the request recorded one, play
+    view(s), eyes on each named side, overview, close."""
     flat = [s for s in sides if s in BEARINGS][:2]
     tag = ident.replace(".", "_")
     out = []
+    pose = player_pose(camera)
+    if pose:
+        out.append((f"{room}-player", f"{tag}__{room}-player:{room}:pose:{pose}"))
     for side in flat or ["north", "south"]:
         out.append((f"{room}-play-{side}", f"{tag}__{room}-play-{side}:{room}:orbit:{BEARINGS[side]}:0.7:46"))
     for side in flat:
@@ -406,7 +425,8 @@ SETUP_WORDS = [
     (re.compile(r"\b(night|midnight|dusk|dark sky)\b", re.I), "#hour 22"),
     (re.compile(r"\b(winter|snow(?:y|fall)?)\b", re.I), "#season winter"),
 ]
-RESETS = {"hud": "#hud hide", "open": "#close all", "mobs": "#mobs off", "hour": "#hour 12.5", "season": "#season default",
+NOON = "12.5"
+RESETS = {"hud": "#hud hide", "open": "#close all", "mobs": "#mobs off", "hour": f"#hour {NOON}", "season": "#season default",
           "weather": "#weather clear", "discovery": "#discovery off", "ground": "#ground off"}
 
 
@@ -460,9 +480,10 @@ def plan_capture(ids: list[str], stage: str | None, out: Path, root: Path = ROOT
             brief["rooms"] = [r for r in re.findall(r"\d{1,6}", named[-1])][:MAX_ROOMS]
         setups = setups_of(text, brief["words"])
         brief["setup"] = [line for setup in setups for line in setup]
-        views = [v for room in brief["rooms"] for v in views_for(row["id"], room, brief["sides"])]
+        views = [v for n, room in enumerate(brief["rooms"])
+                 for v in views_for(row["id"], room, brief["sides"], brief.get("camera") if n == 0 else None)]
         if MAX_VIEWS:  # --max-views: one of each kind first (a play view, the overview, the close view, ...), first room first, then the rest
-            kinds = ("-play-", "-overview", "-close", "-far", "-side-", "-up", "-down")
+            kinds = ("-player", "-play-", "-overview", "-close", "-far", "-side-", "-up", "-down")
             kind = lambda v: next((k for k in kinds if k in v[0]), "")
             first = [next(v for v in views if kind(v) == k) for k in kinds if any(kind(v) == k for v in views)]
             views = (first + [v for v in views if v not in first])[:MAX_VIEWS]
@@ -482,6 +503,7 @@ def plan_capture(ids: list[str], stage: str | None, out: Path, root: Path = ROOT
     if specs:  # the run's first picture comes out black (the world not drawn yet): a throwaway view goes first
         first = next(s for s in specs if not s.startswith("@")).split(":")[1]
         specs.insert(0, f"warmup:{first}:orbit:0:1.1:120")
+        specs.insert(0, f"@hour {NOON}")
     (out / "views.txt").write_text("".join(s + "\n" for s in specs))
     index = {"schema": 1, "created": time.strftime("%Y-%m-%d %H:%M"), "views": sum(len(t["pictures"]) for t in tickets),
              "head": None, "tickets": tickets}
@@ -508,14 +530,14 @@ def shown(path: Path) -> bool:
     return path.exists() and path.stat().st_size >= BLANK_BYTES
 
 
-def run_capture(out: Path, local: bool, timeout: int) -> int:
+def run_capture(out: Path, local: bool, timeout: int | None) -> int:
     """One Godot for every view in OUT/views.txt, here or on the test machine; the pictures end in OUT/<ID>/."""
     script = ROOT / "tools/verify_capture.sh"
     index = json.loads((out / "index.json").read_text())
     if not index["views"]:
         print("no views to take (no ticket with a room)")
         return 0
-    env = {**os.environ, "VERIFY_TIMEOUT": str(timeout)}
+    env = {**os.environ, **({"VERIFY_TIMEOUT": str(timeout)} if timeout else {})}
     if local:
         p = subprocess.run(["bash", str(script), str(out / "views.txt"), str(out / "raw"), str(ROOT)], env=env,
                            capture_output=True, text=True)
@@ -527,13 +549,13 @@ def run_capture(out: Path, local: bool, timeout: int) -> int:
         rout = f"{rdir}/../storage/ticket-shots/{out.name}"
         subprocess.run([*ssh, f"mkdir -p {rout}"], check=True)
         subprocess.run([*ssh, f"cat > {rout}/views.txt"], input=(out / "views.txt").read_text(), text=True, check=True)
-        p = subprocess.run([*ssh, f"VERIFY_TIMEOUT={timeout} bash -s -- {rout}/views.txt {rout}/raw {rdir}"],
+        p = subprocess.run([*ssh, f"{f'VERIFY_TIMEOUT={timeout} ' if timeout else ''}bash -s -- {rout}/views.txt {rout}/raw {rdir}"],
                            stdin=script.open(), capture_output=True, text=True)
         log = p.stdout + p.stderr
         host = ssh[-1]
         (out / "raw").mkdir(exist_ok=True)
         subprocess.run(["rsync", "-a", f"{host}:{rout}/raw/*.png", f"{out}/raw/"], capture_output=True)
-        subprocess.run(["rsync", "-a", f"{host}:{rout}/raw/run/godot.log", f"{out}/raw/"], capture_output=True)
+        subprocess.run(["rsync", "-a", f"{host}:{rout}/raw/run/godot*.log", f"{out}/raw/"], capture_output=True)
     (out / "capture.log").write_text(log)
     head = re.search(r"^VERIFY HEAD (\w+)", log, re.M)
     index["head"] = head[1] if head else None
@@ -817,7 +839,7 @@ def main() -> int:
     ap.add_argument("--stage", help="capture: every active ticket at this pipeline stage (shots)")
     ap.add_argument("--plan-only", action="store_true", help="capture: write the plan, take no pictures")
     ap.add_argument("--local", action="store_true", help="capture: run the Godot here, not on VERIFY_SSH")
-    ap.add_argument("--timeout", type=int, default=600, help="capture: seconds for the Godot run")
+    ap.add_argument("--timeout", type=int, default=None, help="capture: seconds for the Godot run (default: the machine's VERIFY_TIMEOUT)")
     ap.add_argument("--max-views", type=int, default=0, help="capture: at most this many pictures per ticket (0: all)")
     ap.add_argument("--python-tests", action="store_true")
     ap.add_argument("--run-smokes", action="store_true", help="run the machine-bucket records' named smokes through tests/run_all.sh")

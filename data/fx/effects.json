@@ -1,0 +1,48 @@
+{
+	"_about": [
+		"What an event looks like (FEAT.520; facts row fx.event_look, ADR 0212): cue -> effect. Read by the fx layer only (FxPlayer); CombatDirector and its helpers map events to cues and call FxPlayer.play() at the moments they compute.",
+		"look: the recipe drawn (FxShow.LOOKS). A cue naming a spell (spell/<word>, affect/<word>, area/<word>) takes its school (the colour, schools) and its level (the scale, FxPlayer.scale_of()) from data/spells/spells.json (facts row spell.identity, FEAT.536); this table holds no spell's school or level. tint: the school colour of a cue that names no spell (the cast's frame, a parry's sparks, a fall's dust).",
+		"undrawn: a spell of CombatDirector.SPELLS deliberately given no look, with the reason. A spell with no row here still has its moments (FxPlayer.sounded); only nothing is drawn. spell/earthquake is the debris that falls on one struck indoors (a blow with no caster); area/earthquake the wave on the floor round the caster; self/fell the dust where an earthquake throws the player. The shells of sanctuary, armour and shield while they last are BodyMarks' (shell_kind()); affect/<word> is only the moment one takes hold.",
+		"The user, 2026-12-05: muted, serious; short; noticeable in a fight; harm and fireball grander than chill touch and magic missile. Colours are kept desaturated, one hue per school (indemma-knowledge readings/spell-effects-2026-12-05/visual-design.md 3)."
+	],
+	"schools": {
+		"neutral": "#c9d4e4",
+		"fire": "#e0823c",
+		"lightning": "#c4d6f4",
+		"arcane": "#a47ccc",
+		"holy": "#e8d4a0",
+		"dark": "#6c4f8c",
+		"frost": "#b8dce4",
+		"steel": "#f0d690",
+		"earth": "#a08a68",
+		"sanctuary": "#eef0f4",
+		"ward": "#a8c4e4"
+	},
+	"undrawn": {},
+	"effects": {
+		"cast/gather": {"look": "gather", "tint": "neutral"},
+		"cast/release": {"look": "release", "tint": "neutral"},
+		"cast/fizzle": {"look": "fizzle", "tint": "neutral"},
+		"cast/backfire": {"look": "backfire", "tint": "dark"},
+		"spell/magic missile": {"look": "darts"},
+		"spell/fireball": {"look": "fireball"},
+		"spell/lightning bolt": {"look": "bolt"},
+		"spell/burning hands": {"look": "flame"},
+		"spell/shocking grasp": {"look": "grasp"},
+		"spell/harm": {"look": "harm"},
+		"spell/dispel evil": {"look": "dispel"},
+		"spell/colour spray": {"look": "spray"},
+		"spell/chill touch": {"look": "chill"},
+		"spell/smother": {"look": "smother"},
+		"spell/black breath": {"look": "breath"},
+		"spell/call lightning": {"look": "skybolt"},
+		"spell/earthquake": {"look": "debris"},
+		"area/earthquake": {"look": "quake"},
+		"self/fell": {"look": "dust", "tint": "earth"},
+		"affect/heal": {"look": "heal"},
+		"affect/sanctuary": {"look": "aura"},
+		"affect/armour": {"look": "ward"},
+		"affect/shield": {"look": "disc"},
+		"blow/clang": {"look": "sparks", "tint": "steel"}
+	}
+}

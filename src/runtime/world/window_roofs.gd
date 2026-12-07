@@ -44,6 +44,13 @@ func settle_stale_roofs() -> void:
 
 var roofs_dirty: Dictionary[String, bool] = {}
 
+func renew_roof(roof: MapRoof) -> void:
+	var key: Variant = roofs.find_key(roof)
+	if key == null:
+		return
+	stale_roofs[key] = true
+	roofs_dirty[key] = true
+
 ## Syncs the lids waiting (roofs_dirty, sync_roofs_near()), oldest first: one at least and more until the
 ## microsecond `until` (the lids' share of the frame's budget, _process()); all of them for `until` < 0. How many
 ## were synced.
@@ -487,4 +494,4 @@ static func show_ceilings(window: MapWindow, roof: MapRoof, inside: bool) -> voi
 	for id: String in roof.rooms:
 		var view: MapRoomView = window.views.get(id) as MapRoomView if window != null else null
 		if view != null:
-			view.set_ceiling(window.ceilings_shown() and inside and not roof.house_inside)     # the model is its ceiling (ADR 0093)
+			view.set_ceiling(window.ceilings_shown() and inside and not roof.keeps_inside)

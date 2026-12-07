@@ -300,7 +300,7 @@ func load_real_map() -> MapCatalogue:
 	if path.is_empty():
 		return null
 	var map := MapCatalogue.new()
-	if not map.load_xml(path):
+	if not map.load_map(path):
 		check(false, "The map reads: " + map.error)
 		end_test(1)
 		return null
@@ -399,7 +399,11 @@ func timing_check(condition: bool, message: String) -> void:
 
 ## Ends the test with `code`: quit(code) when it runs alone; under the shared runner, the end of this test only (the
 ## runner then calls _finalize()). As quit(), it does not stop the caller, which returns.
+func mem(stage: String) -> void:
+	ProcessMemory.ledger("test." + stage)
+
 func end_test(code: int = 0) -> void:
+	mem("end")
 	if Engine.has_meta(RUNNER_META):
 		(Engine.get_meta(RUNNER_META) as Object).call(&"test_finished", code)
 	else:
@@ -423,6 +427,18 @@ func skip(reason: String) -> void:
 	_skipped = true
 	print("skipped: " + reason)
 	end_test(0)
+
+## The binary twin (WorldPack, FEAT.519) of a world-pack JSON file a test wrote at `path` (NAME.json or NAME.json.gz): the file the
+## game's readers read in its place. The game's twins are bake/godot_variant.py's; a test's made-up file gets Godot's own encoding of
+## what the JSON parses to, which tests/world_pack_twins_smoke.gd holds to the same bytes. Returns the twin's path (beside `path`: a
+## test_path() folder removes it with the rest).
+static func write_twin(path: String) -> String:
+	var twin: String = WorldPack.twin_of(path)
+	var file := FileAccess.open_compressed(twin, FileAccess.WRITE, FileAccess.COMPRESSION_DEFLATE)
+	file.store_var(JsonFile.read(path))
+	file.close()
+	WorldPack.forget()
+	return twin
 
 ## A path under user:// that is this run's alone: "name.ext" becomes "user://name-<pid>.ext". Every test run shares
 ## one user:// (run.sh: ~/.local/share/indemma-tests), and several sessions run the suite at once, so a test that

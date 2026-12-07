@@ -1,8 +1,10 @@
-# tier: map
+# tier: map own
 extends "res://tests/test_support.gd"
 
 const CaptureDir = preload("res://tests/capture_dir.gd")
 const MapSource = preload("res://tests/map_source.gd")
+const SeedMaps = preload("res://tests/seed_maps.gd")
+const LayoutRules = preload("res://tests/layout_rules.gd")
 var failed: bool = false
 var app: Node3D
 
@@ -23,15 +25,18 @@ func settle_scene() -> void:
 	check(false, "Neighborhood did not settle")
 
 func run() -> void:
-	var fixture: String = "user://map-test-%d.xml" % OS.get_process_id()
-	var xml: String = '<map type="mmapper2xml" version="1.0.0"><room id="1" server_id="999" name="A &amp; B"><coord x="1" y="-2" z="0"/><terrain>FOREST</terrain><area>The Shire</area><description><![CDATA[Preserve <prose>]]></description><future>one</future><future>two</future><exit dir="east" doorname="gate"><to>2</to><to>3</to><exitflag>ROAD</exitflag><exitflag>DOOR</exitflag><doorflag>NO_PICK</doorflag></exit><exit dir="west"><exitflag>NO_EXIT</exitflag></exit><exit dir="north"/></room><room id="2"><coord x="2" y="-2" z="0"/></room><room id="3" server_id="888"><coord x="1" y="-2" z="1"/></room></map>'
-	write_file(fixture, xml)
+	var fixture: String = "user://map-test-%d" % OS.get_process_id()
+	var text: String = SeedMaps.join(["room mume:999\nid 1\nname A & B\ncoord 1 -2 0\nterrain FOREST\narea The Shire\n"
+		+ "description Preserve <prose>\nfuture one\nfuture two\nexit east\n  doorname gate\n  to 2\n  to 3\n  exitflag ROAD\n"
+		+ "  exitflag DOOR\n  doorflag NO_PICK\nexit west\n  exitflag NO_EXIT\nexit north\n",
+		"room mm:2\nid 2\ncoord 2 -2 0\n", "room mume:888\nid 3\ncoord 1 -2 1\n"])
+	SeedMaps.write(fixture, text)
 	var small := MapCatalogue.new()
-	check(small.load_xml(fixture), small.error)
+	check(small.load_map(fixture), small.error)
 	if not small.error.is_empty(): end_test(1); return
 	check(small.rooms.size() == 3 and small.server_ids.size() == 2, "Identity indices")
-	check(small.rooms["1"]["name"] == "A & B", "XML entity decoding")
-	check(small.field("1", "description") == "Preserve <prose>", "CDATA descriptions")
+	check(small.rooms["1"]["name"] == "A & B", "A name as written")
+	check(small.field("1", "description") == "Preserve <prose>", "A text field as written")
 	check(small.rooms["1"]["fields"]["future"] == ["one", "two"], "Repeated unknown fields")
 	check(ExitRule.of_room(small.rooms, "1", "east") == ["2", "3"], "Multiple destinations retained")
 	check(ExitRule.of_room(small.rooms, "2", "west").is_empty(), "No invented reverse exits")
@@ -39,13 +44,15 @@ func run() -> void:
 	check("EXIT" in small.rooms["1"]["exits"]["north"]["flags"], "Empty exit normalized")
 	check(small.rooms["1"]["exits"]["east"]["door_name"] == "gate" and small.rooms["1"]["exits"]["east"]["door_flags"] == ["NO_PICK"], "Door information preserved")
 	check(small.neighborhood("1") == ["1", "2"], "Neighborhood stays on selected level")
-	write_file(fixture, xml.replace('server_id="888"', 'server_id="999"'))
-	check(not MapCatalogue.new().load_xml(fixture), "Duplicate remote IDs rejected")
-	write_file(fixture, xml.trim_suffix('</map>'))
-	check(not MapCatalogue.new().load_xml(fixture), "Truncated XML rejected")
-	write_file(fixture, xml.replace('id="3" server_id', 'id="1" server_id'))
-	check(not MapCatalogue.new().load_xml(fixture), "Duplicate local IDs rejected")
-	write_file(fixture, xml)
+	SeedMaps.write(fixture, text.replace("room mume:888", "room mume:999"))
+	check(not MapCatalogue.new().load_map(fixture), "Duplicate remote IDs rejected")
+	SeedMaps.write(fixture, text.replace("coord 1 -2 1\n", ""))
+	check(not MapCatalogue.new().load_map(fixture), "A room without coordinates rejected")
+	SeedMaps.write(fixture, text.replace("id 3\n", "id 1\n"))
+	check(not MapCatalogue.new().load_map(fixture), "Duplicate local IDs rejected")
+	SeedMaps.write(fixture, text.replace("room mm:2\n", "room mm:5\n"))
+	check(not MapCatalogue.new().load_map(fixture), "A room keyed mm: by another id rejected")
+	SeedMaps.write(fixture, text)
 
 	var overlay_file: String = "user://map-test-overlay-%d.json" % OS.get_process_id()
 	var local_file: String = "user://map-test-local-%d.json" % OS.get_process_id()
@@ -80,11 +87,11 @@ func run() -> void:
 	# Reimporting renumbers map-file ids. Overrides are keyed by those ids, so the recorded
 	# server id is what reveals that an override has landed on a different room.
 	var reimport := MapCatalogue.new()
-	write_file(fixture, xml.replace('id="1" server_id="999"', 'id="1" server_id="777"'))
-	check(reimport.load_xml(fixture), "Reimport with a changed server id")
+	SeedMaps.write(fixture, text.replace("room mume:999", "room mume:777"))
+	check(reimport.load_map(fixture), "Reimport with a changed server id")
 	check(OverlayIO.load_files(visuals, [overlay_file], reimport), visuals.error)
 	check(visuals.warnings.size() == 1 and "777" in visuals.warnings[0], "Moved room is reported, not silently applied")
-	write_file(fixture, xml)
+	SeedMaps.write(fixture, text)
 
 	# Authored files are validated rather than partially applied.
 	write_file(local_file, '{"schema":2,"world":"mume","rooms":{"1":{"tree_scale":999}}}')
@@ -113,10 +120,14 @@ func run() -> void:
 	while app.loading and Time.get_ticks_msec() < deadline:
 		await process_frame
 	check(not app.loading and app.catalogue != null, "Full map loaded asynchronously: " + app.contexts.ui.notice())
+	mem("world loaded")
 	if app.catalogue == null: end_test(1); return
 	check(not app.catalogue.rooms.is_empty() and not app.catalogue.server_ids.is_empty(), "Full catalogue indexed")
 	if app.catalogue.server_ids.is_empty(): end_test(1); return
 	check(app.catalogue.server_ids.size() <= app.catalogue.rooms.size(), "Remote IDs index a subset of rooms")
+	for failure: String in LayoutRules.failures(app.layout, app.catalogue, app.overlay):
+		check(false, failure)
+	mem("layout rules")
 	check(app.objects_view.pile in app.window.extra_tooltip_targets, "The pile on the floor keeps its tooltip in the window a load builds")
 	var loaded_rooms: int = app.catalogue.rooms.size()
 	var remote_id: String = app.catalogue.server_ids.keys()[0]
@@ -178,8 +189,8 @@ func run() -> void:
 	var saved := MapOverlay.new()
 	check(OverlayIO.load_file(saved, overlay_file, app.catalogue) and saved.resolve(app.catalogue, "90").has("environment"), "UI overlay changes persist separately")
 	app.document.load_overlay(MapSource.OVERLAY)
-	# Laid out on a thread on the real map and taken up frames later (OverlayDocument.adopt_overlay(), D6).
 	await adopted()
+	mem("overlay laid out again")
 	check(app.window.views["90"].indoor == old_indoor, "Separate overlay can be replaced")
 	check(app.lighting.sky == old_sky, "and the light goes back with it: %s" % app.lighting.sky)
 	# An edit that leaves the room under the same sky leaves the light alone: a blend under way is
@@ -222,7 +233,8 @@ func run() -> void:
 		root.get_texture().get_image().save_png(CaptureDir.path("map-interior.png"))
 	print("Map load: %d ms; %d records; %d active scene rooms" % [app.catalogue.load_ms, app.catalogue.rooms.size(), app.window.views.size()])
 	print("PASS: XML/identity/overlay roundtrip, bounded reuse, 100/250 ms movement, teleport cancellation, terrain/roads, error recovery, overlay changes reach the light and the minimap, a bare floor has no tooltip, a fight on the move keeps the player's zoom and hand" if not failed else "FAIL: map checks")
-	for path: String in [fixture, overlay_file]: DirAccess.remove_absolute(path)
+	SeedMaps.remove(fixture)
+	for path: String in [overlay_file]: DirAccess.remove_absolute(path)
 	end_test(1 if failed else 0)
 
 ## A fight begun on the move. The pace has the camera out, the combat camera closes in on the fight

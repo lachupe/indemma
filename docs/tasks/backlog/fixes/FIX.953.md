@@ -18,7 +18,7 @@ Seen: 105224:orbit:0:0.4:14 and 105224:eyes:0 through the north arch: a plain br
 as a bare mass. Related: FIX.528 (a legend home drawn as a giant cell-sized house). Find the drawer of a legend home with no model and
 give it the building's look (a house model by its words, or the kit's walls and roof), never a bare box.
 
-Fact and owner: to look up first (tools/facts.py who); a new row if none" adds the row>
+Fact and owner: to look up first (tools/facts.py who); a new row if none
 
 ## Acceptance
 

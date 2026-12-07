@@ -7,9 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "bdc3e4337e0f 2026-12-04"
-stage: "shots"
-stage_note: "test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FIX.862 on a main checkout with a Godot slot"
 prove_by: "startup_in_game_smoke"
+stage: "shots"
+stage_note: "prove red on 2bf649aade only on the exit LEAK count when run alone (checks pass); waits for FIX.986 (the exit walk stops before the script keeper)"
 ---
 
 # FIX.862 — Logged in while the game still loads: the room card stays 'At the menu' with its line twice, though the character is in

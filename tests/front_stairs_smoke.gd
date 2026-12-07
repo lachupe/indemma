@@ -1,0 +1,104 @@
+# tier: map
+extends "res://tests/test_support.gd"
+
+const MapSource = preload("res://tests/map_source.gd")
+
+var failed: bool = false
+
+func run() -> void:
+	made_up_checks()
+	var map_path: String = real_map_path()
+	if map_path.is_empty():
+		return
+	map_checks(map_path)
+	end_test(1 if failed else 0)
+
+func made_up_checks() -> void:
+	var map: MapCatalogue = made_up_catalogue({"1": {"cell": Vector3i(0, 0, 0), "exits": {"up": "2"}},
+		"2": {"cell": Vector3i(0, 0, 1), "exits": {"down": "1"}}})
+	var overlay := MapOverlay.new()
+	var record: Dictionary = WayRecords.encode("up", {"at": [1.5, -2.25], "facing": 90.0, "way": "ladder", "placed_by": "described"})
+	record["room_name"] = "Room 1"
+	record["far"] = "2"
+	record["keep_spot"] = true
+	map.set_meta(FrontStairs.HELD, {"1": {"up": record}, "2": {"down": record.merged({"room_name": "Another room"}, true)}})
+	check(not FrontStairs.holds(map, "1"), "A catalogue not laid out as the game lays it reads no front stairs")
+	map.set_meta(WayRecords.LAID_MAP, true)
+	check(FrontStairs.holds(map, "1"), "A room of the file is held")
+	check(not FrontStairs.holds(map, "2"), "A room whose name is not the file's is not")
+	var placed: Dictionary = RoomLayout.placed_ways(map, overlay, "1")
+	check((placed.get("up", {}) as Dictionary).get("at", []) == [1.5, -2.25] and str((placed["up"] as Dictionary).get("way", "")) == "ladder",
+		"placed_ways() answers a held room from the file: %s" % [placed])
+	var places: Dictionary = RoomLayout.resolve(map, overlay, "1", ["up"])
+	check((places.get("exit:up", {}) as Dictionary).get("at", []) == [1.5, -2.25], "The room's place for its way up is the file's")
+	var below: MapCatalogue = made_up_catalogue({"1": {"cell": Vector3i(0, 0, 0), "exits": {"up": "2", "down": "3"}},
+		"2": {"cell": Vector3i(0, 0, 1), "exits": {"down": "1"}}, "3": {"cell": Vector3i(0, 0, -1), "exits": {"up": "1"}}})
+	below.set_meta(FrontStairs.HELD, {"1": {"up": record}})
+	below.set_meta(WayRecords.LAID_MAP, true)
+	var both: Dictionary = RoomLayout.placed_ways(below, overlay, "1")
+	check((both.get("up", {}) as Dictionary).get("at", []) == [1.5, -2.25] and both.has("down"),
+		"A held room's front way is the file's and its other way the rules': %s" % [both])
+	for case: Array in [["up", [5.6, 4.5], Vector2.ONE, 1.0], ["down", [-5.6, -4.5], Vector2.ONE, 1.0], ["up", [7.2, 4.5], Vector2(2.0, 1.0), 1.0],
+			["down", [-7.0, 6.5], Vector2(1.0, 2.0), 0.7]]:
+		var direction: String = case[0]
+		var dims: Vector2 = case[2]
+		var spot: Dictionary = WayRecords.encode(direction, {"at": case[1], "facing": 0.0 if direction == "up" else 180.0, "way": "stairs", "placed_by": "default"})
+		var moved: Dictionary = FrontStairs.inside_block(spot, direction, dims, float(case[3]), RoomGround.HOLE_MARGIN)
+		check(in_block(WayRecords.stand_box(moved, direction, dims, float(case[3])), dims),
+			"A default %s spot plus the footing margin lies inside its room's block: %s -> %s in %s" % [direction, case[1], moved["at"], dims])
+	var tree: Dictionary = WayRecords.encode("up", {"at": [5.6, 4.5], "facing": 0.0, "way": "ladder", "placed_by": "default",
+		"support": {"kind": "tree", "of": "the tree the room stands up in"}})
+	var climbed: Dictionary = FrontStairs.inside_block(tree, "up", Vector2.ONE, 1.0, RoomGround.HOLE_MARGIN)
+	check(in_block(WayRecords.stand_box(climbed, "up", Vector2.ONE, 1.0), Vector2.ONE) and climbed["support"] == tree["support"],
+		"A default stair leaning on a support placed from its spot ends inside the block with that support: %s -> %s" % [tree["at"], climbed["at"]])
+	var face: Dictionary = WayRecords.encode("up", {"at": [5.6, 4.5], "facing": 0.0, "way": "climb", "placed_by": "default",
+		"support": {"kind": "face", "at": [8.0, 4.5], "normal": [-1.0, 0.0], "side": 1}})
+	check(FrontStairs.inside_block(face, "up", Vector2.ONE, 1.0, RoomGround.HOLE_MARGIN)["at"] == face["at"], "A default stair at a face keeps its spot at the face")
+	var hand: Dictionary = WayRecords.encode("up", {"at": [5.6, 4.5], "facing": 0.0, "way": "stairs", "by_hand": true})
+	check(FrontStairs.inside_block(hand, "up", Vector2.ONE, 1.0, RoomGround.HOLE_MARGIN)["at"] == hand["at"], "A hand's spot is the hand's")
+
+func in_block(box: Rect2, dims: Vector2) -> bool:
+	var half: Vector2 = dims * Grid.SIZE * 0.5 + Vector2(0.001, 0.001)
+	return box.size != Vector2.ZERO and box.position.x - RoomGround.HOLE_MARGIN >= -half.x and box.end.x + RoomGround.HOLE_MARGIN <= half.x \
+		and box.position.y - RoomGround.HOLE_MARGIN >= -half.y and box.end.y + RoomGround.HOLE_MARGIN <= half.y
+
+func map_checks(map_path: String) -> void:
+	var held: Variant = JsonFile.read_if_exists(BakeFolder.named(FrontStairs.NAME))
+	if not held is Dictionary:
+		print("  %s holds no %s: no seat to check" % [BakeFolder.folder(), FrontStairs.NAME])
+		return
+	var options := LayoutPipeline.Options.new()
+	options.check_edits = false
+	LayoutPipeline.warm()
+	var laid: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, MapSource.stack([MapSource.OVERLAY]), options)
+	check(laid.error.is_empty(), "The map is laid out: " + laid.error)
+	if not laid.error.is_empty():
+		return
+	LayoutPipeline.commit(laid)
+	var catalogue: MapCatalogue = laid.catalogue
+	var rooms: Dictionary = (held as Dictionary).get("rooms", {})
+	var asked: Dictionary = FrontStairs.asked_of(catalogue.layout)
+	var seats: int = 0
+	for room: String in asked:
+		check(rooms.has(room), "%s, a front room or entrance of a space entered up or down, is in the file" % room)
+	for room: String in rooms:
+		var dims: Vector2 = catalogue.layout.rect_of(room).size
+		for way: String in (rooms[room] as Dictionary):
+			var record: Dictionary = (rooms[room] as Dictionary)[way]
+			var box: Rect2 = WayRecords.stand_box(record, way, dims, minf(catalogue.layout.scale_of(room), 1.0))
+			check(box.size == Vector2.ZERO or bool(record.get("hand", false)) or FrontStairs.at_a_face(record) or in_block(box, dims),
+				"%s's default way %s plus the footing margin lies inside the room's block: %s" % [room, way, box])
+			check(way in (asked.get(room, []) as Array),
+				"%s's way %s in the file is a way into a space entered up or down, never another way of the room, placed with no land" % [room, way])
+	for space: StringName in Storeys.vertical_seating(catalogue.layout):
+		var front: Dictionary = catalogue.layout.front_way(space)
+		var room: String = str(front.get("room", ""))
+		var way: String = str(front.get("dir", ""))
+		if not (rooms.get(room, {}) as Dictionary).has(way):
+			continue
+		var ways: Dictionary = Storeys.vertical_ways(catalogue, laid.overlay, catalogue.layout.space(space), {}, catalogue.layout)
+		var wanted: Dictionary = WayRecords.decode((rooms[room] as Dictionary)[way], way)
+		check((ways.get("outside", {}) as Dictionary).get("at", []) == wanted["at"],
+			"%s's seat stands at %s's way %s as the file says: %s vs %s" % [space, room, way, (ways.get("outside", {}) as Dictionary).get("at", []), wanted["at"]])
+		seats += 1
+	print("  %d seats read from %s (%d rooms)" % [seats, BakeFolder.named(FrontStairs.NAME), rooms.size()])

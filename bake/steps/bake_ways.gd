@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://bake/steps/bake_step.gd"
 
 # The way bake (FIX.795 step 1): where every way up and down stands, decided ONCE, by the rules (WayRules), on the map laid out as the
 # game lays it (BakeLoad, the shipped layers, the story on) over the land of BakeFolder (release.sh: the stage-1 land, beside the ledges;
@@ -8,6 +8,7 @@ extends SceneTree
 # plate and seat a cave's way in its hollow through bake/way_records.py, and the game reads the result.
 #
 #   ./run.sh --headless --script bake/steps/bake_ways.gd -- --map=MAP.xml --out=FILE.json.gz --edges=EDGES.json.gz [--shell-rooms=FILE.json]
+#        [--ledges=FILE.json]
 #
 # --edges: this bake's edge table (bake/steps/bake_edges.gd); the "sides" section (FIX.794: every way through a side, WaySides) is made
 # from it. Without it, BakeFolder's edges.json.gz; none there: exit 1 (a file without its sides would leave the game's doors undrawn).
@@ -18,6 +19,8 @@ extends SceneTree
 # Exit 0 written, 1 the map would not load or the file could not be written, 2 usage, 3 more ways down fit on no spot of their plate than
 # tests/way_plate_ratchet.json allows (FIX.795 step 5: the rooms are named).
 
+const LedgeInput = preload("res://bake/steps/ledge_input.gd")
+
 func _initialize() -> void:
 	call_deferred("run")
 
@@ -26,36 +29,39 @@ func run() -> void:
 	var out: String = BakeLoad.argument("out")
 	if map_path.is_empty() or out.is_empty():
 		push_error("bake_ways: --map= and --out= are needed")
-		quit(2)
+		done(2)
 		return
 	var started: int = Time.get_ticks_msec()
-	var shell: String = BakeLoad.argument("shell-rooms")
-	if not shell.is_empty():
-		var listed: Variant = JSON.parse_string(FileAccess.get_file_as_string(shell))
-		if not listed is Array:
-			push_error("bake_ways: %s is not a list of rooms" % shell)
-			quit(1)
-			return
-		WayRules.shell_given = true
-		for id: Variant in listed:
-			WayRules.shell_rooms[str(id)] = true
-	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, false, "", true)
+	var ledges: String = BakeLoad.argument("ledges")
+	if ledges.is_empty() and not give_shell():
+		done(1)
+		return
+	if not FileAccess.file_exists(BakeFolder.named(FrontStairs.NAME)):
+		push_error("bake_ways: %s has no %s (the edge step's, copied in by the land bake)" % [BakeFolder.folder(), FrontStairs.NAME])
+		done(1)
+		return
+	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, not ledges.is_empty(), "", true)
 	if not laid.error.is_empty():
 		push_error(laid.error)
-		quit(1)
+		done(1)
 		return
+	if not ledges.is_empty():
+		if not LedgeInput.write(laid.catalogue, laid.overlay, map_path, ledges) or not give_shell():
+			done(1)
+			return
+		laid.catalogue.layout.plan_ledges = false
 	var counts: Dictionary = {}
 	var ends: Dictionary = records(laid.catalogue, laid.overlay, counts)
 	var sides: Variant = _sides(counts)
 	if sides == null:
-		quit(1)
+		done(1)
 		return
 	var text: String = JSON.stringify({"schema": WayRecords.SCHEMA, "tool": "bake/steps/bake_ways.gd", "ends": ends, "sides": sides}, "", false)
 	DirAccess.make_dir_recursive_absolute(out.get_base_dir())
 	var written := FileAccess.open(out, FileAccess.WRITE)
 	if written == null:
 		push_error("bake_ways: cannot write %s" % out)
-		quit(1)
+		done(1)
 		return
 	written.store_buffer(text.to_utf8_buffer().compress(FileAccess.COMPRESSION_GZIP))   # a plain gzip file: Python's gzip reads it
 	written.close()
@@ -72,7 +78,7 @@ func run() -> void:
 	if nowhere.size() > most:
 		push_error("bake_ways: %d ways down fit on no spot of their plate, not even a trapdoor's opening, more than the %d of %s (grow the plate or move the way by hand)" % [
 			nowhere.size(), most, RATCHET])
-		quit(3)
+		done(3)
 		return
 	var keys: Array = counts.keys()
 	keys.sort()
@@ -82,7 +88,20 @@ func run() -> void:
 	var side_rows: int = ((sides as Dictionary)["rows"] as Dictionary).size()
 	print("bake_ways: %d rooms' ways, %d side ways (%s) -> %s (%.1f s)" % [ends.size(), side_rows, ", ".join(by), out,
 		(Time.get_ticks_msec() - started) / 1000.0])
-	quit(0)
+	done(0)
+
+static func give_shell() -> bool:
+	var shell: String = BakeLoad.argument("shell-rooms")
+	if shell.is_empty():
+		return true
+	var listed: Variant = JSON.parse_string(FileAccess.get_file_as_string(shell))
+	if not listed is Array:
+		push_error("bake_ways: %s is not a list of rooms" % shell)
+		return false
+	WayRules.shell_given = true
+	for id: Variant in listed:
+		WayRules.shell_rooms[str(id)] = true
+	return true
 
 ## The "sides" section (FIX.794): {"schema", "rows": {edge key: row}} of every way through a side, as the edge step decided it (WaySides' rows()
 ## in bake/steps/bake_edges.gd, edges.json.gz "sides") and carried here unchanged for the game (WayRecords.sides()); nothing is decided here.
@@ -126,26 +145,22 @@ static func unfitted(ends: Dictionary) -> PackedStringArray:
 				str((end as Dictionary).get("way", ""))])
 	return out
 
-## {room: {"up" | "down": record}} of every room with a way up or down: the ways its exits show, placed together as its view asks for
-## them, and each other way it has (a hidden one, a space's entrance asked for alone) as a caller asking for it alone gets it.
-## `counts` gets the ends by the rule that placed them.
 static func records(catalogue: MapCatalogue, overlay: MapOverlay, counts: Dictionary) -> Dictionary:
 	var cache: Dictionary = {}
 	var result: Dictionary = {}
-	# The way a space is entered by, asked of its front room as the layout seats the space (Storeys.vertical_ways()), whatever its exits show.
-	var fronts: Dictionary = {}
-	for space: StringName in Storeys.vertical_seating(catalogue.layout):
-		var front: Dictionary = catalogue.layout.front_way(space)
-		fronts["%s:%s" % [front.get("room", ""), front.get("dir", "")]] = true
 	var ids: Array = catalogue.rooms.keys()
 	ids.sort_custom(func(a: Variant, b: Variant) -> bool: return int(str(a)) < int(str(b)))
 	for key: Variant in ids:
 		var id: String = str(key)
+		var front: Dictionary = FrontStairs.records_of(catalogue, id)
+		var own: Dictionary = front.duplicate(true)
+		for direction: String in front:
+			var named: String = str((front[direction] as Dictionary).get("placed_by", ""))
+			counts[named] = int(counts.get(named, 0)) + 1
 		var exits: Dictionary = catalogue.exits_of(id)
-		var own: Dictionary = {}
 		var shown: Dictionary = WayRules.placed_ways(catalogue, overlay, id, [], cache)
 		for direction: String in ["up", "down"]:
-			if not exits.has(direction) and not fronts.has(id + ":" + direction):
+			if not exits.has(direction) or front.has(direction):
 				continue
 			var anchor: Dictionary = shown.get(direction, {})
 			if anchor.is_empty():
@@ -156,8 +171,6 @@ static func records(catalogue: MapCatalogue, overlay: MapOverlay, counts: Dictio
 			own[direction]["room_name"] = str(catalogue.rooms[id].get("name", ""))
 			var far: String = RoomWays.far_end(catalogue, id, direction)
 			own[direction]["far"] = far
-			# A way into a space a hand placed (its frame stands where the hand put it, so the two ends meet only where the rules put
-			# them): the cave shell does not seat it off that spot (bake/way_records.py shell_spots()).
 			if WayRules.into_hand_space(catalogue.layout, id, far):
 				own[direction]["keep_spot"] = true
 			var by: String = str(anchor.get("placed_by", ""))

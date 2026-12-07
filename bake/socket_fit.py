@@ -47,6 +47,7 @@ import math
 
 from bake import exit_rule
 from bake import bed_outline
+from bake import surface_plates
 from bake import grid
 from bake import vocab
 
@@ -348,7 +349,7 @@ STEP_OF = {"east": (1, 0), "west": (-1, 0), "north": (0, 1), "south": (0, -1)}
 
 
 def threshold_faults(row, floors):
-    """R14, the one walk check of a door's sill, for the stage (socket_bed.lay()) and the release verify (bake/verify.py): the row's `threshold`
+    """R14, the one walk check of a door's sill, for the stage (socket_bed.lay()) and the release verify (bake/tools/verify.py): the row's `threshold`
     (its bed's level + sill x scale) meets the floor of its `sill_way` (`floors` {room: floor}) within THRESHOLD_TOL. No sill, no check."""
     if not row.get("sill"):
         return []
@@ -765,18 +766,6 @@ RIM_STEP = 0.5           # units of the march outward from the outline
 RIM_STATION = 1.0        # units between two stations along a side (from RIM_STATION in from its corners)
 
 
-def _rim_radius(rim, bearing):
-    """The plate's rim (surface.json plates `rim`: radii at len(rim) bearings from east, counter clockwise) toward `bearing` (radians, an
-    array), eased linearly bearing to bearing as the client reads it (PlateRim.radius_toward())."""
-    import numpy as np
-    n = len(rim)
-    pos = (np.asarray(bearing) % (2.0 * math.pi)) / (2.0 * math.pi / n)
-    k0 = np.floor(pos).astype(int) % n
-    t = pos - np.floor(pos)
-    r = np.asarray(rim, float)
-    return r[k0] * (1.0 - t) + r[(k0 + 1) % n] * t
-
-
 def _bed_frame(row):
     """(centre x, y units, cos, sin of the turn, half extents east, north) of a laid socket row's bed: its plate's outline (socket_bed.
     socket_sd()), where the free land round it begins."""
@@ -831,7 +820,7 @@ def rim_sides(row, rows, plates, floors=None):
         f = float(floors.get(pid, p["f"]))
 
         def inside(x, y, px=px, py=py, rim=p["rim"]):
-            return np.hypot(x - px, y - py) <= _rim_radius(rim, np.arctan2(y - py, x - px))
+            return np.hypot(x - px, y - py) <= surface_plates.rim_radius(rim, np.arctan2(y - py, x - px))
         others.append((pid, inside, lambda x, y, px=px, py=py, f=f, tx=tx, ty=ty: f + tx * (x - px) + ty * (y - py)))
     out = []
     if not others:

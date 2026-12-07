@@ -214,9 +214,6 @@ func walls_checks(map_path: String, street: String) -> void:
 			standing += int(view.wall_shells[side].visible)
 		check(standing > 0, "Walked into %s, its walls stand again: %d" % [inside_room, standing])
 
-## One model over its house's rooms: TurfModel pieces and its turf apron and worn patch only (round 2: set into the land, no square
-## floor under it), the model over the cells of its top storey and their walls, taller than the walls, the apron past them; off whole
-## inside, back outside.
 func model_checks(roof: MapRoof, label: String) -> void:
 	var drawn := AABB()
 	var apron := AABB()
@@ -240,27 +237,25 @@ func model_checks(roof: MapRoof, label: String) -> void:
 			and drawn.size.y >= Smial.EDGE_HEIGHT, "%s: the model covers the rooms and stands over their walls: %s over %s"
 			% [label, drawn, rooms_box])
 	else:
-		# A hand's model (a room's `house_model`) is held to a kit house's height (SmialModel.house_scale()) and, where that leaves it
-		# smaller than its rooms, stands in their middle (MapRoof.build_turf_model(); FIX.401: A Comfortable Smial, 2431, MAPEDIT.323).
 		var off: Vector3 = drawn.get_center() - rooms_box.get_center()
 		check(Vector2(off.x, off.z).length() < 0.1 and drawn.size.y >= Smial.EDGE_HEIGHT,
 			"%s: the hand's model stands in the middle of its rooms, over their walls: %s over %s" % [label, drawn, rooms_box])
 	if roof.on_house_floor():
-		# A hand's model on a house floor stands on the land levelled under it (the bake's house pad, FIX.668): no turf apron round it
-		# (2217 The Mayor's Office, 2219 A Cupboard).
 		check(apron.size == Vector3.ZERO, "%s: a model on its house floor has no turf apron: %s" % [label, apron])
 	else:
 		check(apron.position.x < rooms_box.position.x and apron.end.x > rooms_box.end.x and apron.position.z < rooms_box.position.z
 			and apron.end.z > rooms_box.end.z, "%s: its turf apron reaches past the rooms' lines: %s over %s" % [label, apron, rooms_box])
+	var kept: bool = roof.keeps_inside
+	roof.keeps_inside = false
 	roof.take_off(true)
 	check(roof.pieces.all(func(piece: MeshInstance3D) -> bool: return not piece.is_visible_in_tree()),
 		"%s: inside, the model is put away" % label)
 	roof.take_off(false)
 	check(roof.pieces.all(func(piece: MeshInstance3D) -> bool: return piece.visible), "%s: outside, it stands again" % label)
-	# ADR 0093: a model that is its room's own interior (`house_inside`: Durin's Tower 38004) stays up inside, as the room's walls
-	roof.house_inside = true
+	roof.keeps_inside = true
 	roof.take_off(true)
-	check(roof.pieces.all(func(piece: MeshInstance3D) -> bool: return piece.is_visible_in_tree()), "%s: a house_inside model stays up inside" % label)
-	roof.house_inside = false
+	check(roof.pieces.all(func(piece: MeshInstance3D) -> bool: return piece.is_visible_in_tree()), "%s: a model that keeps its inside stays up inside" % label)
+	roof.keeps_inside = kept
+	roof.take_off(false)
 
 func _initialize() -> void: call_deferred("run")

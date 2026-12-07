@@ -2,7 +2,7 @@
 extends "res://tests/test_support.gd"
 
 # A way's piece keeps off the floor of another room drawn over its room's rectangle (FIX.930; MAPEDIT.1211 109518: the ladder of the
-# room north sticking through this room; the census class piece_into_neighbour, tools/vertical_ways_census.py). On a made-up map,
+# room north sticking through this room; the census class piece_into_neighbour, bake/tools/vertical_ways_census.py). On a made-up map,
 # room 1 with a way up and room 2, north of it, stretched south over the north edge of 1's rectangle (as a room drawn over another's):
 #   - the way's default place (RoomLayout.EXITS, the north half) crosses 2 (crossed_rooms(), the census's own measure);
 #   - WayRules.clear_of_rooms() steps it to a slot that crosses no room, fits 1 and keeps clear of 1's way down;

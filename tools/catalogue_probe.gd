@@ -8,7 +8,7 @@ extends SceneTree
 # Each archetype shows the model it draws for its own name and how many models it can choose
 # from. "stand-in" marks a declared substitute, which the archetype's own model replaces as
 # soon as a pack carrying it is extracted; "silhouette" means nothing is installed for it
-# and it is drawn as its kind's plain shape from assets/creatures/silhouettes; "townsfolk"
+# and it is drawn as its kind's plain shape (Silhouettes); "townsfolk"
 # means it borrows the neutral pool.
 
 func _initialize() -> void:

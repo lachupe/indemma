@@ -18,7 +18,7 @@ extends RefCounted
 # key inside a space's entry, a space's id or a frame, a found layer's room). It is kept in the file's header, and a map
 # reads the file only where every key binds the same there (holds()): a room moved or an edit elsewhere in the map
 # leaves the binding as it was; a key that resolves otherwise is a new compile. A tool or a bake step has no code key
-# and merges fresh: a bake's inputs stay bake/stale.py's and its manifest's.
+# and merges fresh: a bake's inputs stay its manifest's (bake/needs.py).
 #
 # The payload (pack(); storage/coordinator/PERF51-HANDOFF.md, "The compiled overlay's shape", for the per-room store
 # that will take it over): groups of entries, a room's under its stable key (the key the layers name it by, mume: before

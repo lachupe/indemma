@@ -1,12 +1,12 @@
 """The story passes' floor shifts, kept by what the passes read and the code they run (BAKE.10 step 3).
 
 `world_bake.py --story-passes N` (a release's stage 1: N = 3) first runs N-1 story passes, read..fine_field with the surface off, whose
-only output is the rooms' floor shifts (a JSON file, --story-shifts-out), then the bake proper allowing for them. The passes take
-about 190 s on one core on every trial, though an edit of the surface, the water, the planes, the paint, the manifest or verify cannot
-change the shifts. This module keeps the shifts file's bytes under store_paths.cache("bake-story") and hands them back when the key
+only output is the rooms' floor shifts (a JSON file, --story-shifts-out), then the bake proper allowing for them. A pass stops at the
+rooms' floors (bake/fine_stage.py fine_stamp() "floors_only": no mountains, no fine grid; about 55 s, the solve most of it). An edit of
+the surface, the water, the planes, the paint, the manifest or verify cannot change the shifts. This module keeps the shifts file's bytes under store_paths.cache("bake-story") and hands them back when the key
 matches: a hit skips both passes; `world_bake.py --story-check` runs them anyway and compares the bytes.
 
-The key (parts(), surface_resume.key_parts(), so a miss names the parts that changed, as the stamp's and the mountain field's):
+The key (parts(), surface_resume.key_parts(), so a miss names the parts that changed, as the stamp's):
 - `value arguments`: the bake's arguments but those naming an input file (hashed by content below) and those that only say where
   output, scratch, keeps or snapshots go, or how many workers run (NOT_SHAPING);
 - `value inputs`: the sums (bake/manifest.py input_sums()) of every input tagged read..fine_field (manifest.INPUTS and the arguments
@@ -18,8 +18,9 @@ The key (parts(), surface_resume.key_parts(), so a miss names the parts that cha
   constant or anything referenced at import time, counts too), with the C kernels beside bake/native.py and the code graphs of the
   caches a pass may hit (IN_PASS_CACHES: a hit runs less code than the miss it replays). The list is kept with each entry (its parts'
   names) and a lookup hashes those files as they are now: an edit that makes a pass run a new file is itself an edit of a recorded one.
-  Not the key's own machinery (KEY_MACHINERY: manifest.py, verify.py, stale.py, which shape no shift).
-A record made while a pass forked a worker is not kept (the worker's files are not seen)."""
+  Not the key's own machinery (KEY_MACHINERY: manifest.py, needs.py, which shape no shift).
+A record made while a pass ran code the record does not see is not kept (unseen()): a pass that forked a worker (the worker's files),
+a pass that read a height window back from the store (bake/solve_regions.py: the files of the solve that made it)."""
 from __future__ import annotations
 
 import ast
@@ -40,18 +41,17 @@ ROOTS = (TOOLS, PROJECT)    # manifest.ROOTS: the bake's commands (tools/) and i
 LABEL = "story shifts"
 KEEP = 4
 # arguments that shape no shift: where outputs, scratch, keeps and snapshots go, the worker count, the passes' own plumbing, and the
-# surface's keeps (a story pass solves no surface: tile_keep.tile_keep_of() and fine_field's `solved`). The arguments naming an input are
+# tiled steps' pieces (a story pass solves no surface and its first solve is cold: bake/tile_keep.py, world_bake.py). The arguments naming an input are
 # hashed by their content (manifest.ARGUMENT_INPUTS) instead of their path.
 NOT_SHAPING = ("out", "preview", "table", "census", "surface_dump", "surface_cache", "surface_resume", "surface_workers", "snapshots",
-               "snapshot_label", "snapshot_run", "from_stage", "force", "status", "verify", "manifest_only", "story_shifts",
-               "story_shifts_out", "story_shifts_only", "story_cache", "story_check", "surface_tiles", "surface_tiles_from",
-               "planes_tiles", "planes_tiles_from", "planes_tiles_of", "touched", "touched_reach", "incremental_from")
+               "snapshot_label", "snapshot_run", "from_stage", "force", "status", "manifest_only", "story_shifts",
+               "story_shifts_out", "story_shifts_only", "story_cache", "story_check", "tile_pieces")
 # the stages a story pass runs (snapshots.ORDER up to fine_field)
 PASS_STAGES = ("read", "fit", "solve", "land", "fine_field")
 # entry modules of the caches a pass may hit (a hit replays what their code made): their import graphs join the recorded code
-IN_PASS_CACHES = ("bake.mountain", "bake.arda", "bake.arda_cache", "bake.native_cache")
+IN_PASS_CACHES = ("bake.arda", "bake.arda_cache", "bake.native_cache")
 # the keys' machinery: run during a pass (the stamp's and the field's keys) but shapes no shift (PLAN slice C: not in any code key)
-KEY_MACHINERY = ("bake/manifest.py", "bake/verify.py", "bake/stale.py")
+KEY_MACHINERY = ("bake/manifest.py", "bake/needs.py")
 # this module is the cache's code
 OWN = ("bake/story_cache.py",)
 
@@ -88,11 +88,17 @@ def _path(name, root=ROOTS):
 # =============================================================================================================================
 # The record: which files the passes run
 # =============================================================================================================================
-_FORKED = [False]
+_UNSEEN = []
+
+
+def unseen(what):
+    """A pass did `what` (said after "a pass"): code shaped its result that no Recorder sees, so a record running now is not kept."""
+    if what not in _UNSEEN:
+        _UNSEEN.append(what)
 
 
 def _note_fork():
-    _FORKED[0] = True
+    unseen("forked a worker")
 
 
 if hasattr(os, "register_at_fork"):
@@ -101,18 +107,18 @@ if hasattr(os, "register_at_fork"):
 
 class Recorder:
     """The files under `root` whose code (a function, a method, a module body, a lambda, a comprehension) starts while recording:
-    sys.monitoring PY_START, each code object once (DISABLE after its first start, so a pass runs at full speed). `forked` says
-    whether the process forked meanwhile (a worker's files are not seen)."""
+    sys.monitoring PY_START, each code object once (DISABLE after its first start, so a pass runs at full speed). `unseen` lists
+    what happened meanwhile that it could not see (unseen(): a fork, a window read back)."""
 
     def __init__(self, root=ROOTS):
         self.root = tuple(os.path.realpath(base) + os.sep for base in _roots(root))
         self.files = set()
-        self.forked = False
+        self.unseen = []
         self.tool = None
 
     def __enter__(self):
         monitoring = sys.monitoring
-        for tool in range(5, 0, -1):            # a free tool id (0 debugger, 1 coverage, 2 profiler are the usual ones taken)
+        for tool in range(5, 0, -1):
             if monitoring.get_tool(tool) is None:
                 self.tool = tool
                 break
@@ -132,9 +138,9 @@ class Recorder:
             return disable
 
         monitoring.register_callback(self.tool, monitoring.events.PY_START, started)
-        monitoring.restart_events()             # code disabled by an earlier record in this process starts once more
+        monitoring.restart_events()
         monitoring.set_events(self.tool, monitoring.events.PY_START)
-        _FORKED[0] = False
+        _UNSEEN.clear()
         return self
 
     def __exit__(self, *exc):
@@ -142,7 +148,7 @@ class Recorder:
         monitoring.set_events(self.tool, 0)
         monitoring.register_callback(self.tool, monitoring.events.PY_START, None)
         monitoring.free_tool_id(self.tool)
-        self.forked = _FORKED[0]
+        self.unseen = list(_UNSEEN)
         return False
 
 
@@ -402,8 +408,8 @@ def run_passes(args, kept, made, main, arguments, log):
         same = shifts == found
         log("story cache check: the passes' shifts %s the kept ones (%s)" % ("are byte-identical to" if same else "DIFFER from", kept_key[:12]))
         return shifts_file, 0 if same else 1
-    if folder and record.forked:
-        log("  story cache: a pass forked a worker, whose code the record does not see: nothing kept")
+    if folder and record.unseen:
+        log("  story cache: a pass %s, whose code the record does not see: nothing kept" % " and ".join(record.unseen))
     elif folder:
         key, count = store(folder, base, record.files, shifts)
         log("  story cache: the shifts kept (%s, %d code files run by the passes)" % (key[:12], count))

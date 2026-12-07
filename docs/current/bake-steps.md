@@ -123,8 +123,8 @@ One `tools/world_bake.py` run. It runs its first stages three times: two story t
 - **How:**
   - coarse bodies: hills behind closed edges (6 s);
   - stamp: each room flat on the fine grid (16 s, per room);
-  - surface: plates, corridors and cuts become constraints; 283 tiles of 16 cells are solved in parallel
-    (12 processes); then borders, rivers and water (per river), crags and blades over the whole grid (100 s);
+  - surface: plates, corridors and cuts become constraints; about 890 tiles of 8 cells (4 of overlap, a smooth wandering blend: ADR 0261) are solved in parallel
+    (12 processes) and leave as land blocks of 8 x 8 cells on the 1/1024 grid; then borders, rivers and water (per river), crags and blades over the whole grid (100 s);
   - side compose: the plan of what stands on each closed edge (14 s, per side).
 - **Reach:** a tile reads its margin; water reads its whole river.
 - **Time:** 142 s. **Why:** the land the player walks on: smooth between rooms, flat on plates, cut at cliffs.
@@ -186,9 +186,8 @@ stage again (264 s). Then the steps only stage 2 runs:
 
 ## How a bake knows what to redo
 
-- `bake/stale.py` compares the kept bake's manifest with the tree and names the first stale stage.
-- A release keeps its snapshots and tiles in `<storage>/release-keep/`; the next one continues there.
-- The Godot steps always run and their outputs are compared by content: unchanged outputs make nothing stale.
+- `bake/needs.py` compares the bake's manifest with the tree and names the steps a change wakes (NEEDS BAKE).
+- Every step runs in every release and replays from the piece store what its inputs did not move; nothing is kept between releases.
 - `bake/reach.py` names the rooms a change reaches where the input is read room by room; `bake/touched.py` turns
   moved floors into the tiles to solve again. Code changes are not bounded.
 - Intended rule for every input of the bake: no number taken from a previous bake's land, so that a bake is a

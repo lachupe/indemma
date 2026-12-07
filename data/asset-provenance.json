@@ -31102,23 +31102,6 @@
 			]
 		},
 		{
-			"id": "own-silhouettes",
-			"name": "Creature silhouettes (scenes made in the project)",
-			"author": "the Indemma project (scenes of Godot primitives)",
-			"url": "",
-			"license": "Indemma: the user's own work",
-			"attribution_required": false,
-			"redistribution_allowed": true,
-			"imported": "assets/creatures/silhouettes",
-			"imported_formats": [
-				"tscn"
-			],
-			"added": "2026-12-04",
-			"notes": [
-				"Made in the project, no third-party art (recorded 2026-12-04)."
-			]
-		},
-		{
 			"id": "own-two-handed-grip",
 			"name": "Two-handed grip clips (a resource made in the project)",
 			"author": "the Indemma project (made by the project's tools)",
@@ -31173,6 +31156,46 @@
 			"notes": [
 				"Fetched 2026-12-05 from https://raw.githubusercontent.com/google/fonts/main/ofl/cormorantgaramond/CormorantGaramond-Italic%5Bwght%5D.ttf (google/fonts commit 4662aa00aa3cbe69de11428b65ead922c2ab9683; the variable italic, renamed without the axis tag), unchanged.",
 				"The logo screen's Quenya line (ADR 0209) and the boot splash. The OFL text beside it ships in CREDITS.md."
+			]
+		},
+		{
+			"id": "opengameart-cc0-ambience",
+			"name": "OpenGameArt CC0 ambience loops (the ambience beds)",
+			"version": "2026-12-01",
+			"author": "OpenGameArt contributors (each page in assets/sounds/LICENSE.md)",
+			"url": "https://opengameart.org (pages listed in assets/sounds/LICENSE.md and keep/audio-libraries/SOURCES.md)",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"attribution_offered": "Ambience: OpenGameArt contributors, CC0",
+			"redistribution_allowed": true,
+			"imported": "assets/sounds/beds",
+			"imported_formats": [
+				"ogg"
+			],
+			"notes": [
+				"FEAT.530, 2026-12-06: twelve beds made by tools/sound_loops.py from the CC0 downloads of 2026-12-01 (keep/audio-libraries):",
+				"long field recordings cut to 90 s seamless loops, made loops re-encoded; each page's licence field read as CC0 before the download."
+			]
+		},
+		{
+			"id": "cc0-room-word-sounds",
+			"name": "OpenGameArt and Kenney CC0 sounds (the room-word sounds)",
+			"version": "2026-12-01",
+			"author": "OpenGameArt contributors and Kenney (each page in assets/sounds/LICENSE.md)",
+			"url": "https://opengameart.org and https://kenney.nl (pages listed in assets/sounds/LICENSE.md and keep/audio-libraries/SOURCES.md)",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"attribution_offered": "Sounds: OpenGameArt contributors and Kenney, CC0",
+			"redistribution_allowed": true,
+			"imported": "assets/sounds/points",
+			"imported_formats": [
+				"ogg"
+			],
+			"notes": [
+				"FEAT.531, 2026-12-06: 23 mono files made by tools/sound_loops.py from the CC0 downloads of 2026-12-01 (keep/audio-libraries):",
+				"loops cut or re-encoded, forge, picks, creaking and far footsteps laid out from one-shots, all levelled (loudnorm -24 LUFS)."
 			]
 		}
 	],

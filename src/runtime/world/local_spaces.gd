@@ -171,6 +171,25 @@ func build_space(space: StringName, signature: int) -> LocalSpaceRoot:
 	space_roots[space] = root
 	return root
 
+func renew_root(root: LocalSpaceRoot) -> void:
+	var key: Variant = space_roots.find_key(root)
+	if key == null:
+		key = resting_spaces.find_key(root)
+		if key != null:
+			resting_spaces.erase(key)
+			window.remove_child(root)
+			root.queue_free()
+		return
+	space_roots.erase(key)
+	var door: String = side_door_room(key)
+	if door.is_empty():
+		build_space(key, root.drawn_signature).follow(window.current)
+	else:
+		build_side_door(key, door, int(str(key).get_slice("|", 2)), window.active_frame, true)
+	window.remove_child(root)
+	root.queue_free()
+	_shells_for = ""
+
 ## Takes a space's root back from rest (resting_spaces) into the roots the window stands for, as it was built.
 func wake_space(space: StringName) -> LocalSpaceRoot:
 	var root: LocalSpaceRoot = resting_spaces[space]

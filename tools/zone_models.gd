@@ -48,7 +48,7 @@ func _initialize() -> void:
 	mobs_path = HeadlessWorld.argument("mobs", mobs_path)
 	out = HeadlessWorld.argument("out", out)
 	dry = dry or HeadlessWorld.flag("dry")
-	if map_path.is_empty() or not FileAccess.file_exists(map_path):
+	if map_path.is_empty() or not MapSeed.is_seed(map_path):
 		printerr("zone_models: --map=FILE is needed (MMapper's XML export)")
 		quit(1)
 		return
@@ -59,7 +59,7 @@ func _initialize() -> void:
 		return
 	print("zone_models: reading %s ..." % map_path)
 	var catalogue := MapCatalogue.new()
-	if not catalogue.load_xml(map_path):
+	if not catalogue.load_map(map_path):
 		printerr("zone_models: cannot read the map %s" % map_path)
 		quit(1)
 		return
@@ -159,7 +159,7 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, resolve: Callable, 
 		if not models.has(cache):
 			models[cache] = str(resolve.call(name, line, room_key))
 		var model: String = models[cache]
-		if model.is_empty():
+		if model.is_empty() or Silhouettes.is_path(model):
 			return false
 		var zone: Dictionary = zones.get_or_add(area, {})
 		var record: Dictionary = zone.get_or_add(model, {"rooms": {}, "mobs": {}})

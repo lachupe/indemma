@@ -183,7 +183,6 @@ func rebuild() -> void:
 	_built = built_count(window)
 	build_count += 1
 
-## A room's dots: FireView's soft spot, its family's look, over the room's middle on its floor.
 func emitter_of(window: MapWindow, id: String, entry: Dictionary, share: float) -> CPUParticles3D:
 	var family: String = entry["family"]
 	var spec: Dictionary = FAMILIES[family]
@@ -196,6 +195,8 @@ func emitter_of(window: MapWindow, id: String, entry: Dictionary, share: float) 
 	var across: Vector3 = placed.basis * Vector3(half, 0.0, half)
 	var dots := CPUParticles3D.new()
 	dots.name = "Particles_" + family
+	if SoundMarks.PARTICLES.has(family):
+		SoundMarks.mark(dots, SoundMarks.PARTICLES[family], id)
 	dots.amount = mini(AMOUNT_MOST, maxi(2, int(roundf(float(spec["amount"]) * share))))
 	dots.lifetime = float(spec["life"])
 	dots.preprocess = float(spec["life"])

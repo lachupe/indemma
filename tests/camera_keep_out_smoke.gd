@@ -1,4 +1,4 @@
-# tier: map
+# tier: map own
 extends "res://tests/test_support.gd"
 
 # MAPEDIT.12 and FIX.80 (the user, 2026-10-05, The Redhorn Pass): "if you rotate the camera "inside" the mountain" the

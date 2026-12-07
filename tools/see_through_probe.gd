@@ -11,8 +11,7 @@ extends "res://tools/frame_cost_probe.gd"
 # the holes: a pixel whose ray meets the land within 600 units while the capture shows the key colour (sky through the land) or
 # a depth well beyond the hit (something seen through it).
 #
-#   tools/godot_slot.sh tools/headless_gpu_run.sh --out=DIR --method=forward_plus|gl_compatibility --display=xvfb \
-#       --vk-icd=/usr/share/vulkan/icd.d/nvidia_icd.json --egl-vendor=/usr/share/glvnd/egl_vendor.d/10_nvidia.json \
+#   tools/godot_slot.sh tools/headless_gpu_run.sh --out=DIR --method=forward_plus|gl_compatibility --gpu=auto \
 #       --size=960x540 --expect=NVIDIA --done='^FC done' -- --script res://tools/see_through_probe.gd -- \
 #       --map=$(tools/store_paths.py map) --rooms=8186,7625 --shot=OUT [--poses=all|quick] [--settle=3] [--pose-settle=0.4] [--pose=NAME,..] [--hide=class,..]
 #

@@ -459,6 +459,17 @@ func take_chunk(chunk: Vector2i, posed: Dictionary, wanted: Dictionary) -> void:
 		capped[chunk] = left_out
 	chunk_builds += 1
 	_shadows_stale = true
+	KitLoad.when_in(ModelMeshes.under(node), _renew_chunk.bind(chunk, node))
+
+func _renew_chunk(chunk: Vector2i, node: Node3D) -> void:
+	if chunks.get(chunk) != node:
+		return
+	FrameBudget.begin(&"map_filler.renew")
+	var wanted: Dictionary = detail_now()
+	var posed: Dictionary = pose_now(chunk, wanted)
+	free_chunk(chunk)
+	take_chunk(chunk, posed, wanted)
+	FrameBudget.end(&"map_filler.renew")
 
 func add_layer(node: Node3D, key: String, made: Array, on: bool) -> void:
 	var layer := make_layer(key, on)
@@ -512,8 +523,9 @@ func make_layer(key: String, dial: bool = false) -> MultiMeshInstance3D:
 	return layer
 
 func mesh_for(key: String) -> Mesh:
-	if _meshes.has(key):
-		return _meshes[key]
+	return ModelMeshes.keep(_meshes, key, _make_mesh.bind(key))
+
+func _make_mesh(key: String) -> Mesh:
 	var region: String = key.get_slice("|", 0)
 	var kind: String = key.get_slice("|", 1)
 	var source: Mesh = TerrainDressing.mesh_for(kind)
@@ -530,7 +542,6 @@ func mesh_for(key: String) -> Mesh:
 			copy.surface_set_material(surface, Palette.crowned(Palette.canopy(shaded), source, surface))
 		else:
 			copy.surface_set_material(surface, Palette.crowned(Palette.foliage(shaded), source, surface) if kind == "crown" or NatureKit.is_tree(kind) else shaded)
-	_meshes[key] = copy
 	return copy
 
 func lay_shadows(cells: int) -> void:

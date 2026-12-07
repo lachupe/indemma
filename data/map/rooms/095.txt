@@ -1,0 +1,2262 @@
+room mume:8270317
+id 95002
+name Roin's Scar
+fingerprint bced74cc61c5
+area Moria
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 107 -205 0
+exit north
+  to 104258
+exit south
+  to 34393
+description
+|Hopping from ledge to ledge, the roadway continues to run generally north-south
+|as it passes through more of the great fault. Here the road is built to be quite
+|wide and runs most of the time along the eastern wall of the cavern. The gaping
+|blackness of the chasm below is therefore mostly out of sight.
+|
+contents
+|A tiny warning sign is here.
+|An orkish warrior of the Durghash is here, with a cruel glint in his eye.
+|
+
+room mume:4843636
+id 95015
+name Choked Passage
+fingerprint e9e8c9605542
+area Moria
+light DARK
+ridable NOT_RIDABLE
+terrain TUNNEL
+coord 133 -174 0
+exit north
+  to 37466
+exit south
+  doorname blockage
+  to 37463
+  doorflag HIDDEN
+  doorflag NO_BLOCK
+  exitflag DOOR
+description
+|Stony rubble prevents any progress to the south. From the layers of dust coating
+|everything, this passage appears to have been unused for quite a long time. A
+|few dusty cobwebs hang from the ceiling, gently swaying as if caught in an
+|imperceptible breeze.
+|
+
+room mume:9026185
+id 95028
+name Dark Road
+fingerprint 0dafe6619346
+area Moria
+light DARK
+ridable RIDABLE
+sundeath NO_SUNDEATH
+terrain SHALLOW
+coord 98 -212 0
+exit north
+  to 95065
+exit south
+  to 95029
+description
+|The road abruptly becomes submerged here as it descends southward. The water is
+|shallow and calm here, but the pavement drops off quickly. Out of the darkness
+|to your south you hear the sound of splashing water.
+|
+
+room mume:9894734
+id 95029
+name Underground Stream
+fingerprint 6b5702f5501c
+area Moria
+light DARK
+sundeath NO_SUNDEATH
+terrain WATER
+coord 98 -213 0
+exit north
+  to 95028
+exit east
+  to 95030
+exit west
+  to 95034
+description
+|The current of the stream picks up pace here, as it tumbles eastward into the
+|darkness. However, here there is an opening to the north, where it is possible
+|to leave the waterway, and return, once more, to the security of solid ground.
+|
+contents
+|The water of the stream rushes swiftly over the rocks.
+|
+
+room mume:9685164
+id 95030
+name Meeting of Two Waterways
+fingerprint 25be0cf0bb19
+area Moria
+light DARK
+sundeath NO_SUNDEATH
+terrain WATER
+coord 99 -213 0
+exit south
+  to 95077
+exit east
+  to 37573
+exit west
+  to 95029
+description
+|Two waterways clash violently here, whirling and raging all about. The air is
+|filled with an icy cold spray, and the roar of falling water assails you from
+|the south, where this torrent gushes over a sharp rocky cliff, into a deep gully
+|beyond.
+|
+contents
+|The water of the stream rushes swiftly over the rocks.
+|
+
+room mume:3230311
+id 95034
+name Underground Stream
+fingerprint d942e1f95ec5
+area Moria
+light DARK
+sundeath NO_SUNDEATH
+terrain WATER
+coord 97 -213 0
+exit east
+  to 95029
+exit west
+  to 95051
+description
+|The water here is swirling eastward. Occasionally, you bump your head against
+|the roof of the cave when the water level rises. The stream seems to be
+|shallower to the east.
+|
+contents
+|The water of the stream rushes swiftly over the rocks.
+|
+
+room mume:2096133
+id 95051
+name Underground Stream
+fingerprint 3238dc6b5b14
+area Moria
+light DARK
+sundeath NO_SUNDEATH
+terrain WATER
+coord 94 -211 0
+exit north
+  to 95052
+exit east
+  to 95034
+description
+|The stream makes a sharp bend here, causing the path to bend likewise. The
+|water's speed at the bend is so high, that some water splashes against the rocks
+|and you notice some barnacles growing on the ceiling, suggesting that this
+|tunnel sometimes gets filled with water.
+|
+contents
+|The water of the stream rushes swiftly over the rocks.
+|
+
+room mume:2092139
+id 95052
+name Underground Stream
+fingerprint c3fa0c414d47
+area Moria
+light DARK
+sundeath NO_SUNDEATH
+terrain WATER
+coord 94 -210 0
+exit south
+  to 95051
+exit west
+  to 95053
+description
+|Twisting and turning, the underground stream continues its centuries-old task of
+|eroding the underlying rocks. The air is heavy with moisture from the spray of
+|the stream as it rushes onwards through the underground tunnel.
+|
+contents
+|The water of the stream rushes swiftly over the rocks.
+|
+
+room mume:916603
+id 95053
+name Underground Stream
+fingerprint 74ac0e65cce4
+area Moria
+light DARK
+sundeath NO_SUNDEATH
+terrain WATER
+coord 93 -210 0
+exit north
+  to 95054
+exit east
+  to 95052
+description
+|A small underground stream begins its journey from the cold, dark lake, twisting
+|and bending, and washing rapidly over rocks, slick with moss, and all manner of
+|other things, unseen beneath the water's surface.
+|
+contents
+|The water of the stream rushes swiftly over the rocks.
+|
+
+room mume:10343636
+id 95054
+name Underground Lake
+fingerprint aabf5901f266
+area Moria
+light DARK
+sundeath NO_SUNDEATH
+terrain WATER
+coord 93 -209 0
+exit south
+  to 95053
+exit west
+  to 95055
+exit unknown
+  exitflag UNMAPPED
+description
+|This is the eastern end of a deep underground lake. The dark mirror-like surface
+|is occasionally broken by some ripples of water of some creature swimming
+|beneath the surface. To the south, a small stream begins its journey into the
+|mountain.
+|
+contents
+|You hear the water of the lake lapping all around you.
+|
+
+room mume:5671969
+id 95055
+name Underground Lake
+fingerprint 90a4bb287c7a
+area Moria
+light DARK
+sundeath NO_SUNDEATH
+terrain WATER
+coord 92 -209 0
+mobflag AGGRESSIVE_MOB
+exit south
+  to 95056
+exit east
+  to 95054
+description
+|The icy cold waters of this underground lake surround you. They exude a strange,
+|unpleasant aroma, at once musky and fishy. The shore is unclimbable here.
+|
+contents
+|You hear the water of the lake lapping all around you.
+|The vast grey bulk of an orm is floating here.
+|
+
+room mume:9480042
+id 95056
+name Underground Lake
+fingerprint a22dc45295bf
+area Moria
+light DARK
+sundeath NO_SUNDEATH
+terrain WATER
+coord 92 -210 0
+exit north
+  to 95055
+exit south
+  to 34363
+description
+|An underground lake extends northward from here. Its dark, heavy, oily waters
+|lap at a rock wall to the west. Mounds of rubble stick up from the surface. All
+|is still. Whatever spring fills the lake works quietly, unobtrusively.
+|
+contents
+|You hear the water of the lake lapping all around you.
+|
+
+room mume:5997179
+id 95065
+name Underground Intersection
+fingerprint 4fb2f717186a
+area Moria
+light DARK
+ridable RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 98 -209 0
+exit north
+  to 34377
+exit south
+  to 95028
+exit east
+  to 34341
+exit west
+  to 34343
+description
+|You are at the intersection of two underground roads. One is a dark-surfaced
+|road, smooth but without much adornment, that leads north and south from here.
+|The east-west road which crosses it here must have been a major highway in its
+|time. Its walls are faced with marble, and lined with carvings and ornaments
+|which someone has done their best to destroy through the centuries.
+|Lamp-standards rise at the corners of the crossroad.
+|
+
+room mume:3381182
+id 95073
+name Down a Fissure
+fingerprint ecf81ba5c0cc
+area Moria
+light DARK
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 94 -209 0
+mobflag AGGRESSIVE_MOB
+exit up
+  to 34348
+  exitflag CLIMB
+exit down
+  to 95054
+exit unknown
+  exitflag UNMAPPED
+description
+|The fissure broadens into an underground chamber about twenty feet wide. North
+|and south, the chamber narrows to an impassable crevice. Overhead, the fissure
+|rises into a network of broad cracks and openings, none of which are reachable
+|at all from where you are. Nearly every surface is caked with pungent guano;
+|with every step, stinking dust rises up around you and chokes you.
+|
+contents
+|A large bat is here, hanging in the darkness.
+|A large bat is here, hanging in the darkness.
+|A large bat is here, hanging in the darkness.
+|A strange bat-like creature is flitting around.
+|A strange bat-like creature is flitting around.
+|A strange bat-like creature is flitting around.
+|A strange bat-like creature is flitting around.
+|A strange bat-like creature is flitting around.
+|A strange bat-like creature is flitting around.
+|A strange bat-like creature is flitting around.
+|
+
+room mume:12718401
+id 95077
+name Underground Torrent
+fingerprint fbd4b07e9a3e
+area Moria
+light DARK
+sundeath NO_SUNDEATH
+terrain WATER
+coord 99 -214 0
+exit north
+  to 95030
+exit east
+  to 95078
+description
+|Water from the north pitches over a deep descent into this gully, throwing great
+|sprays of droplets onto the rocky walls of the tunnel. The surface of the water
+|is white with foam as the torrent twists east and flows rapidly away.
+|
+contents
+|The water of the stream rushes swiftly over the rocks.
+|
+
+room mume:6988293
+id 95078
+name Underground Torrent
+fingerprint efa8e19f646c
+area Moria
+light DARK
+sundeath NO_SUNDEATH
+terrain WATER
+coord 100 -214 0
+exit south
+  to 95079
+exit west
+  to 95077
+description
+|The water rushes onwards, twisting this way and that as it descends along the
+|watercourse. The air is thick with the moisture and the sides of the tunnel are
+|constantly lapped by the turbulent waves on the surface of the current. The loud
+|roar of charged waters can be heard echoing from both directions.
+|
+contents
+|The water of the stream rushes swiftly over the rocks.
+|
+
+room mume:3150966
+id 95079
+name Underground Torrent
+fingerprint 296a4e97e468
+area Moria
+light DARK
+sundeath NO_SUNDEATH
+terrain WATER
+coord 100 -215 0
+exit north
+  to 95078
+exit east
+  to 95080
+description
+|As the path of the rock tunnel changes direction, the buffeting of the turbulent
+|currents creates great swells of water which oscillate from one wall to the
+|other as it sloshes along. The depths of the water cannot be seen due to the
+|spume, while the ceiling is all too close for comfort. Onwards races the strong
+|flow, heading east towards the loud sounds of gurgling.
+|
+contents
+|The water of the stream rushes swiftly over the rocks.
+|
+
+room mume:2687156
+id 95080
+name Roaring Torrent
+fingerprint d141f350f0fb
+area Moria
+light DARK
+sundeath NO_SUNDEATH
+terrain WATER
+coord 101 -215 0
+exit east
+  to 95081
+exit west
+  to 95079
+description
+|Racing faster and faster, the strong currents of the flow have you in their
+|grip. The waters start to pile up on the southern bank of the tunnel and the
+|choppy waves strike the ceiling of the tunnel with their foamy crests. You can
+|hear a great sucking and churning sound ahead.
+|
+
+room mume:11328163
+id 95081
+name Whirlpool
+fingerprint 55efbeaa0a24
+area Moria
+light DARK
+sundeath NO_SUNDEATH
+terrain WATER
+coord 102 -215 0
+exit east
+  to 41080
+  exitflag NO_MATCH
+exit west
+  to 95080
+exit down
+  exitflag NO_EXIT
+  exitflag SPECIAL
+description
+|Caught now in the grip of the watery maelstrom, you see what is causing the
+|deafening roar. The torrent from the low tunnel to the west is swirling
+|viciously around this oval chamber before spiralling down into the deeps. Dark
+|mosses live on the mist-laden walls, on which you can see openings high above.
+|Rotating faster and faster as you approach the centre of the whirlpool, you feel
+|the great eddying currents dragging you down below the surface of the waters.
+|
+
+room mume:6998748
+id 95082
+name Spiralling Tunnel
+fingerprint 1c01a733fc5e
+area Moria
+light DARK
+ridable NOT_RIDABLE
+terrain TUNNEL
+coord 88 -188 0
+loadflag FOOD
+exit south
+  to 38080
+exit east
+  to 38082
+description
+|Your eyes are now getting used to the amazing darkness of this tunnel, and
+|bending down you notice that the slick stone paving is wet and moist. Also, it
+|seems to be covered by some kind of fungus, although it has worn smooth in
+|places - perhaps this tunnel is used still today. The tunnel spirals downward
+|from the south to the east.
+|
+contents
+|Some tough lichen grows on the rocks.
+|A small black vicious rat squeaks at you for disturbing it.
+|
+
+room mume:11975354
+id 95121
+name A Pit
+fingerprint 6c935a3d429e
+area the Misty Mountains
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain HILLS
+coord 467 -59 -1
+mobflag AGGRESSIVE_MOB
+exit up
+  to 8429
+description
+|You have found a small pit between the rocks. It is a perfect shelter for those
+|who like such environment. The walls of the pit are rocky. On the bottom there
+|is some wet soil between the stones. A damp smell fills the air.
+|
+contents
+|A large dangerous looking green snake is coiled up here.
+|A large brown snake with black patches is coiled here.
+|A large dangerous looking green snake is coiled up here.
+|A large brown snake with black patches is coiled here.
+|A large brown snake with black patches is coiled here.
+|A large dangerous looking green snake is coiled up here.
+|
+
+room mume:15942915
+id 95139
+name Galadon's Sanctum
+fingerprint d0fdf5f01705
+area Rivendell
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 398 -12 0
+exit south
+  to 8053
+  exitflag DOOR
+description
+|The noises of the outside world are left outside the walls of this sanctum, save
+|for visitors and the occasional speech being made in the library on the other
+|side of the door. Throughout this peaceful place, however, a tangible
+|watchfulness lies heavy in the air. A soft yet distinct scent seems to spread
+|from one of the small boxes found in what seems to be this wizard's idea of
+|ordered chaos. A large window dominates the eastern wall. Below it stands a
+|chair and wooden table upon which lie several documents. A wooden bookshelf has
+|been placed beside the table, where it seems to have been left to gather dust
+|over time, even more dust than is seen on the dark wooden floor. Several
+|paintings hang on the western wall.
+|
+contents
+|A large bookshelf sits against the wall.
+|A humble man stands here, ready to help you with your things.
+|
+
+room mume:9771429
+id 95142
+name Alderik's Chamber
+fingerprint 6618a7fc6a6b
+area Rivendell
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 394 -15 0
+exit west
+  to 104123
+  exitflag DOOR
+description
+|This modest room has walls made of dark oaken wood and a high ceiling painted a
+|pale white. A long narrow bed has been placed alongside the wall opposite the
+|large oaken door in the western wall. A desk has been set beneath one of the
+|room's large windows. Some paintings of local wildlife, including one of a group
+|of rabbits, adorn the inner walls. From the doorway and the nearby windows one
+|has an excellent view of the enchanted valley of Rivendell.
+|
+contents
+|A humble man stands here, ready to help you with your things.
+|An elven guard is wandering here, keeping the peace.
+|
+
+room mume:10213067
+id 95144
+name Living Room
+fingerprint c02a3b0d17b9
+area Rivendell
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 403 -22 0
+exit south
+  to 8020
+  exitflag DOOR
+exit east
+  to 95145
+  exitflag GUARDED
+description
+|This small cottage is hedged by vines on all sides. Well-tended, they seem to be
+|carefully grown by local inhabitants. The cottage itself is made of wooden
+|beams, horizontally placed one on top of each other. The roof is constructed of
+|grey slates, supported by thick wooden pillars. A small window beside the door
+|allows one see into the southern vineyards. To the east a small gap provides
+|access to a snuggery.
+|
+contents
+|A doorkeep stands here ready to obey his master's wishes.
+|A tall and strong guard is here.
+|
+
+room mume:13771928
+id 95145
+name Snuggery
+fingerprint f2302d61ab8a
+area Rivendell
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 404 -22 0
+exit west
+  to 95144
+description
+|This small, secluded room is covered with furs of different animals, making it
+|look more humble than other elven dwellings. A couple of windows allow one to
+|take in the view of the surrounding lands. This room, completely separated from
+|the rest of the cottage, may only be accessed by a small gap in the western
+|wall.
+|
+contents
+|A humble man stands here, ready to help you with your things.
+|
+
+room mume:10730787
+id 95149
+name Carlton's Suite
+fingerprint d89c017b248a
+area Rivendell
+ridable NOT_RIDABLE
+terrain CITY
+coord 391 -24 0
+exit east
+  to 96845
+  exitflag DOOR
+description
+|This modest suite has walls crafted of oak matching the tall oak tree that grows
+|nearby. Giant arched windows have been carefully carved out of the oak wood. In
+|the mornings the sun flows through them illuminating the room. A grouping of
+|shelves are lined with jewels and ancient artefacts. On the ceiling there is a
+|beautiful, embellished carving of an Elven sorceress and her Knight, they seem
+|to stare down on the room with lifelike eyes.
+|
+contents
+|A humble man stands here, ready to help you with your things.
+|
+
+room mume:3900428
+id 95150
+name A Stone Hall
+fingerprint 1c6b664e8c5b
+area Fornost
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 223 0 0
+exit north
+  to 95151
+exit south
+  to 3892
+  exitflag DOOR
+description
+|The walls of this passage are made of large stone blocks placed one upon
+|another. The blocks are piled from the floor to the ceiling where they form a
+|dome. Inside the dome, bricks of dark and light marble create a intricate
+|pattern across the ceiling. Along the walls of stone, majestic statues carved in
+|the same marble seen in the ceiling contribute to the feeling of greatness the
+|owner must have intended when building this hall.
+|
+
+room mume:1012420
+id 95151
+name Astroc's Bedroom
+fingerprint 2ceb36bdefdd
+area Fornost
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 223 1 0
+exit south
+  to 95150
+description
+|As a strong contrast to the majestic hall of statues just south of here. This is
+|a cosy and small livingroom, which seems perfect for a dwarf in need of rest.
+|The ceiling if far lower than the hall and is made of oak instead of stone. The
+|rich wood gives the room a deep luxurious aura. The floor is covered with a
+|colourful rag carpet which looks a bit misplaced here, perhaps it was a gift
+|from a friend. A well-used oil lamp can be seen on a black bedside table and the
+|bed itself stands along a short side of the room.
+|
+contents
+|A humble man stands here, ready to help you with your things.
+|
+
+room mume:15774442
+id 95164
+name Foyer
+fingerprint e72113fb5c32
+area Fornost
+terrain CITY
+coord 218 -6 0
+exit north
+  to 95165
+  exitflag DOOR
+exit down
+  to 3914
+  exitflag DOOR
+description
+|After climbing through the secret entrance, you have come across a foyer. This
+|room is rather spartan and is devoid of anything of interest. The white door to
+|the north leads into another room, while you may leave via the grate.
+|
+contents
+|A doorkeep stands here ready to obey his master's wishes.
+|
+
+room mume:14588040
+id 95165
+name Study
+fingerprint fe7952944bdf
+area Fornost
+terrain CITY
+coord 218 -5 0
+exit south
+  to 95164
+  exitflag DOOR
+exit west
+  to 95166
+  exitflag DOOR
+description
+|Upon entering this room, subtle scent of mauve petals permeates the air. The
+|beautiful aroma originates from a bowl, which is half-full with mythical mauve
+|petals. The bowl lies on a large table made of cedar and next to it lies a bone
+|pipe. Rest of the table is covered with notes and manuscripts, which seem to be
+|of arcaic nature. Large bookcases line the northern wall and a very comfortable
+|looking armchair is placed, between the bookcases and the table, within easy
+|arm's reach from the petals and the books. There is an oakdoor to the west,
+|leading into the bedroom and passage to the south leads to the entrance of this
+|simple house.
+|
+contents
+|A heavy desk, made of solid oak, stands here.
+|A huge clock is standing here.
+|
+
+room mume:10724967
+id 95166
+name Bedroom
+fingerprint 48a076e3f9ed
+area Fornost
+terrain CITY
+coord 217 -5 0
+exit east
+  to 95165
+  exitflag DOOR
+description
+|This room is rather spartan, consisting of a mere bed and a chest at the foot of
+|it. It seems that the owner of this house is a man of simplistic pleasure.
+|
+contents
+|A humble man stands here, ready to help you with your things.
+|
+
+room mm:95177
+id 95177
+name On the Small Hill
+fingerprint c334c19156ad
+terrain HILLS
+coord 187 -114 0
+exit north
+  to 17411
+exit south
+  to 17469
+exit east
+  exitflag UNMAPPED
+exit west
+  to 95177
+description
+|You have finally reached this small hill, but it seems to look very much like
+|all other hills around. Thus you must continue, or stay here for the rest of
+|your life.
+|
+
+room mume:4631965
+id 95209
+name The Long Slope
+fingerprint 4ae829a3eb7f
+area the Barrow-downs
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 186 -136 0
+exit up
+  to 17518
+  to 95287
+exit down
+  to 95210
+description
+|The moist walls of this corridor are supported by large wooden pillars, upon
+|which lies wooden beams that holds up the ceiling. The corridor slopes downwards
+|in a straight north to south direction. A slight wiff in the air brings a foul
+|scent from the lower parts of the underground system. There is no natural
+|lightsource here.
+|
+contents
+|A war-weary wight-warrior is standing here.
+|A memlant is darting around here.
+|
+
+room mume:7356900
+id 95210
+name The Long Slope
+fingerprint d965cbf67d0b
+area the Barrow-downs
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 186 -137 0
+exit up
+  to 95209
+exit down
+  to 95211
+description
+|Pillars made of large solid pieces of wood supports the soft earthen walls of
+|this corridor. Upon each pair of pillar lies a wooden beam that secures the
+|roof. The corridor continues downwards in a straight north-south direction in
+|the darkness as no natural light can be found.
+|
+contents
+|A memlant is darting around here.
+|A memlant is darting around here.
+|A memlant is darting around here.
+|A memlant is darting around here.
+|A memlant is darting around here.
+|
+
+room mume:8737973
+id 95211
+name The Catacombs by the Huge Portal
+fingerprint 7b9dff558817
+area the Barrow-downs
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 186 -139 0
+exit north
+  to 123148
+  exitflag NO_MATCH
+exit south
+  to 17523
+  to 95233
+exit east
+  to 95212
+  to 123148
+exit west
+  to 95250
+  to 123147
+description
+|The corridor continues east to west, with a huge portal set in the south wall.
+|The portal is painted white and leads to a large hall filled with pillars. A
+|small draft brings a putrid odor from the south.
+|
+contents
+|A war-weary wight-warrior is standing here.
+|
+
+room mume:7406609
+id 95212
+name The Catacombs
+fingerprint 6e18798cf694
+area the Barrow-downs
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 187 -139 0
+exit north
+  to 95210
+  to 95286
+exit south
+  to 95286
+exit east
+  to 95250
+exit west
+  to 95211
+description
+|This is a four-way corridor intersection. All the corridors in this complex are
+|turning left and right, with stairs going up and down, with three and four-way
+|intersections everywhere. It is easy to lose any sense of direction. The walls
+|are supported by large wooden pillars, and the roof is held up by wooden beams
+|secured to the pillars.
+|
+
+room mume:7422441
+id 95233
+name The Underground Beach
+fingerprint 6a7bbf657a9c
+area the Barrow-downs
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain SHALLOW
+coord 191 -140 0
+exit north
+  to 95211
+exit east
+  to 17396
+description
+|The corridor ends abruptly as it is crossed by a swift stream. The stream is
+|strong and moving west upstreams is impossible, although it is shallow enough to
+|allow travel downstream without a boat. There is no dry land on either side of
+|the stream that has hollowed out the hill on its way east.
+|
+contents
+|Klaees (thedon), wielding a great warsword, is standing here.
+|Bulg (pukespy), wielding a great warsword, is standing here.
+|Drazud (freshmeat), wielding a great warsword, is standing here.
+|Gaakt, wielding a black runed dagger, is standing here.
+|
+
+room mume:3471340
+id 95250
+name The Catacombs
+fingerprint f994cf1de116
+area the Barrow-downs
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 188 -139 0
+exit north
+  to 95210
+  to 95211
+exit south
+  to 95211
+exit east
+  to 95212
+  to 123146
+  to 123148
+exit west
+  to 95212
+  to 95286
+  to 123148
+description
+|This is a four-way corridor intersection. All the corridors in this complex are
+|turning left and right, with stairs going up and down, with three and four-way
+|intersections everywhere. It is easy to lose any sense of direction. The walls
+|are supported by large wooden pillars, and the roof is held up by wooden beams
+|secured to the pillars.
+|
+
+room mume:7953219
+id 95286
+name The Catacombs by the Huge Portal
+fingerprint daca0f8cef95
+area the Barrow-downs
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 188 -138 0
+exit north
+  exitflag NO_MATCH
+  exitflag UNMAPPED
+exit south
+  to 17523
+exit east
+  exitflag UNMAPPED
+exit west
+  to 123146
+description
+|The corridor continues east to west, with a huge portal set in the south wall.
+|The portal is painted white and leads to a large hall filled with pillars. A
+|small draft brings a putrid odor from the south.
+|
+contents
+|A broadsword lies here.
+|A memlant is darting around here.
+|
+
+room mume:6528784
+id 95287
+name The Catacombs
+fingerprint ffab9229d610
+area the Barrow-downs
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 187 -138 0
+exit north
+  to 95233
+exit south
+  to 95211
+exit east
+  to 95211
+exit west
+  to 95210
+description
+|This is a four-way corridor intersection. All the corridors in this complex are
+|turning left and right, with stairs going up and down, with three and four-way
+|intersections everywhere. It is easy to lose any sense of direction. The walls
+|are supported by large wooden pillars, and the roof is held up by wooden beams
+|secured to the pillars.
+|
+contents
+|Drazud (freshmeat), wielding a great warsword, is standing here.
+|Ducaht (tooprettytodie), wielding a great warsword, is standing here.
+|Klaees (thedon), wielding a heavy morningstar, is standing here.
+|Bulg (pukespy), wielding a great warsword, is standing here.
+|
+
+room mume:12798787
+id 95355
+name The Catacombs
+fingerprint 87398f7918d5
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 186 -138 0
+exit north
+  to 95211
+exit south
+  exitflag UNMAPPED
+exit east
+  to 95212
+exit west
+  to 95250
+description
+|This is a four-way corridor intersection. All the corridors in this complex are
+|turning left and right, with stairs going up and down, with three and four-way
+|intersections everywhere. It is easy to lose any sense of direction. The walls
+|are supported by large wooden pillars, and the roof is held up by wooden beams
+|secured to the pillars.
+|
+contents
+|A memlant is darting around here.
+|A memlant is darting around here.
+|A memlant is darting around here.
+|
+
+room mume:8277789
+id 95600
+name Murky Cave beneath the Mountain
+fingerprint 5fc56f5370a9
+area Fangorn
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 351 -246 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 18577
+  exitflag DOOR
+description
+|Hot, humid air predominates inside this dark, gloomy cave. Coarse, rigid granite
+|comprises the cavern walls. Clumps of fur line the floor of the cave along the
+|southern wall, indicating that some creature makes this cavern its home. A small
+|fissure to the north leads out into verdant, green grassland.
+|
+contents
+|A cavebear is sleeping here.
+|
+
+room mume:5408792
+id 95601
+name Cave in the Mountainside
+fingerprint b10720113296
+area Isengard
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 333 -234 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 18463
+  exitflag DOOR
+description
+|A shallow depression in the ground, together with a wide crack in the mountain
+|wall, forms a small cave. Once beneath the low overhang, the roof is high enough
+|to stand up straight. All throughout the cave, several piles of bones lie
+|littered. In a few placed dark patches stains the rocky floor.
+|
+contents
+|The corpse of a cave-lion is lying here.
+|
+
+room mume:1576816
+id 95602
+name End of the Cave
+fingerprint 340c8458ab38
+area Rohan
+light DARK
+ridable NOT_RIDABLE
+terrain CAVERN
+coord 326 -242 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 18775
+  exitflag DOOR
+description
+|The tunnel reveals many signs of mining. Although a great amount of work must
+|have been needed to seek the wealth in the mountain, there is no obvious sign of
+|ore here. The walls are smooth and hard, and impenetrable except for the eastern
+|wall, which seems to have been blocked by some iron bars. The cavern comes to an
+|end here. The ground underfoot is smooth and is covered by dirt.
+|
+contents
+|A dark intangible shadow turns to face you.
+|A dark intangible shadow turns to face you.
+|
+
+room mm:95615
+id 95615
+name Below Decks
+fingerprint 1b1a52a2ed64
+terrain INDOORS
+coord 33 -86 0
+loadflag FOOD
+exit up
+  to 1840
+description
+|Several decks are built below, each open from fore to aft and smelling of spices
+|and fragrant foods. Partitions of embroidered cloth provide privacy to those who
+|want it, but generally the passengers prefer to experience the sea breezes
+|above. Dunnage provides good stowage for cargo during carriage, but otherwise,
+|the only major sights are the piercing timber shafts of the masts above.
+|
+contents
+|There are three lembas wafers here.
+|There are two large barrels here.
+|
+
+room mm:95624
+id 95624
+name Below Decks
+fingerprint 1b1a52a2ed64
+terrain INDOORS
+coord 28 -93 0
+loadflag FOOD
+exit up
+  to 1843
+description
+|Several decks are built below, each open from fore to aft and smelling of spices
+|and fragrant foods. Partitions of embroidered cloth provide privacy to those who
+|want it, but generally the passengers prefer to experience the sea breezes
+|above. Dunnage provides good stowage for cargo during carriage, but otherwise,
+|the only major sights are the piercing timber shafts of the masts above.
+|
+contents
+|There are three lembas wafers here.
+|There are two large barrels here.
+|
+
+room mume:7875875
+id 95626
+name Elven Archers' Flet
+fingerprint 332a3bf1df96
+area Lorien
+terrain FOREST
+coord 419 -153 0
+mobflag SCOUT_GUILD
+exit east
+  to 21944
+exit west
+  to 95627
+description
+|The floor of this flet is more narrow than wide and there is scarcely more than
+|crouching room left here for elf or man. Racks of arrows are secured to the
+|boles of the two mellyrn whose branches support this platform. Through the dense
+|canopy of the branches one can catch a glimpse of the shimmering waters of the
+|river below and the dusky gloom of the forest on the other side of it.
+|
+contents
+|An elven archer is here, honing his skills.
+|
+
+room mume:7359114
+id 95627
+name Observation Perch
+fingerprint 858f082fc779
+area Lorien
+terrain FOREST
+coord 418 -153 0
+loadflag WEAPON
+exit east
+  to 95626
+exit up
+  doorname branchtop
+  to 119756
+  doorflag HIDDEN
+  doorflag NO_BREAK
+  exitflag DOOR
+description
+|The lower branches of the tallest and mightiest mallorn tree around support this
+|flet. It is secured at about the third of the way up the trunk. The lower part
+|of the trunk is too bare to climb but bears enough young growth to conceal this
+|flet from the prying eyes below. The branches part slightly to the south,
+|providing a vantage point to observe traffic along Celebrant.
+|
+contents
+|An arrow rack stands upright in the corner.
+|Standing in the rack are three ash arrows.
+|
+
+room mume:3695638
+id 95679
+name The Alchemist's Workroom
+fingerprint a96f8f530ae8
+area Fornost
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CITY
+coord 219 -3 0
+mobflag PASSIVE_MOB
+exit north
+  to 3916
+  exitflag DOOR
+description
+|Strangely shaped bottles, flasks and containers fill the large workbench in the
+|centre of the room. Some contain boiling liquids in all different colours,
+|others are broken or empty. The room is filled with a smoke which, apart from
+|making you dizzy, also makes it hard to see anything more than a few feet away.
+|
+contents
+|The Alchemist is here, carrying out some dangerous-looking experiments
+|(glowing).
+|
+
+room mume:10422232
+id 95683
+name Vine-covered Arbour
+fingerprint 37e087dcac64
+area Lorien
+ridable NOT_RIDABLE
+terrain FOREST
+coord 442 -148 0
+mobflag QUEST_MOB
+exit west
+  to 21872
+exit down
+  to 95684
+  exitflag NO_MATCH
+description
+|Two arches crossing in the centre support the delicate latticework of this
+|arbour. Vines with glossy, dark green leaves and large, bell-like flowers cover
+|it, creating a gentle shade underneath. The flowers are blue and pink on the
+|sides of the arbour, but those at its ceiling are bright white, reminiscent of
+|lilies floating on the surface of the cool forest pools. The entrance to the
+|arbour is to the west, flanked by two slender mallorn trees. Their golden crowns
+|mingle at the level of the arches and expand westwards, extending the area of
+|cool green shade.
+|
+contents
+|A white-painted bench is here.
+|A finely crafted crystal lamp is hanging from a tree branch.
+|Anarwen is resting here on a bench.
+|
+
+room mm:95684
+id 95684
+name Among the Roots
+fingerprint b2f5d3d84aab
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 442 -143 0
+exit up
+  to 95683
+exit down
+  to 95685
+description
+|Leading down into the depths of earth is what appears to be at first a ladder,
+|then a chaotic entanglement of tree roots. The very first steps down the ladder
+|are smooth, grey roots of two mellyrn that become almost horizontal as they
+|stretch away from the base of the trees. Descending deeper and to the east,
+|however, one would have to rely for support on gnarled and twisted roots of
+|other, seemingly ancient trees. Hollows have formed between and around the roots
+|here and there, allowing passage into the deeps. A faint, eerie glow shines from
+|below, suggesting that this descent may lead into a large underground cavern.
+|
+
+room mm:95685
+id 95685
+name Dark Hollow
+fingerprint f197ac164df1
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 442 -144 0
+mobflag AGGRESSIVE_MOB
+exit up
+  to 95684
+description
+|This hollow under the roots of the trees was apparently washed out by an
+|underground stream that long since dried. Barely lit by phosphorescent fungi
+|that grow on the floor and on the overhanging roots, it has an eerie, timeless
+|look. Like a place where magic has warped the world, this cavern seems to lie
+|entirely outside of time and outside of remembered history, as if the Golden
+|Wood did not lie just above it and the sun and the stars did not light the sky
+|above. Yet no magic can be felt in this place that seems to lie like a dark void
+|below the roots of the enchanted wood.
+|
+contents
+|A white, oddly shaped cloud of mist lies here.
+|
+
+room mume:9612687
+id 95686
+name Inside a Large Beehive
+fingerprint b0917404e578
+area Lorien
+light LIT
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 437 -157 -1
+loadflag FOOD
+mobflag AGGRESSIVE_MOB
+exit up
+  to 21807
+  exitflag DOOR
+description
+|Here below the beehives kept by the elves a large colony of bees has created a
+|large hive for themselves where they can exist undisturbed. Not as orderly as
+|the hives above, this earthen dwelling still can contain a large amount of the
+|buzzing creatures and the golden treasure they create - honey!
+|
+contents
+|The corpse of a tall stag is lying here.
+|The corpse of a queen bee is lying here.
+|A sticky honeycomb lies on the ground.
+|A sticky honeycomb lies on the ground.
+|
+
+room mume:9838228
+id 95722
+name On an Unstable Stair
+fingerprint 7cf91b7f05a8
+area the Road to Tharbad
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 235 -186 0
+loadflag ATTENTION
+exit up
+  to 93647
+exit down
+  to 93646
+  exitflag FALL
+description
+|An iron staircase spirals away, above and below you. The wooden handrail is
+|completely rotten in places, and the superstructure and treads are covered with
+|rust and cobwebs. Though the stair might support the weight of one quite safely,
+|it looks as if it might perhaps give way under a greater load.
+|
+
+room mume:6202441
+id 95746
+name A Small Empty Chamber
+fingerprint 8601dd8154e1
+area the Road to Tharbad
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 234 -188 0
+exit south
+  to 11637
+exit east
+  to 11639
+description
+|This small round chamber is featureless save for two arched openings in the
+|perfectly curved wall. One of these appears to lead to another room, but the
+|other, tiny, and partly blocked with rough planks of wood, seems to let onto
+|little more than a cramped alcove. The flat ceiling of the chamber is about
+|twenty-five feet above the flagstone floor, and as the walls are perfectly
+|smooth there is no way to reach the square hole, which can be seen directly
+|above the larger archway.
+|
+contents
+|The corpse of a brown-skinned man is lying here.
+|The corpse of an assassin is lying here.
+|The corpse of a brown-skinned man is lying here.
+|
+
+room mume:2181386
+id 95760
+name Under the Causeway
+fingerprint 7f21517d8229
+area Eregion
+light DARK
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 277 -170 -1
+mobflag AGGRESSIVE_MOB
+exit north
+  to 12130
+exit south
+  to 99350
+exit east
+  to 12118
+exit west
+  to 95761
+description
+|This is a dark, moist corridor of columns under the old Smiths' Road which
+|curves overhead. Water stands about six inches deep on the deep, soft mud. Your
+|feet sink in deeply, and when you pull them out a bubble of foul-smelling air
+|comes up with them.
+|
+contents
+|A water moccasin slithers out of sight just below the surface of the water.
+|A fierce boar is here, making grunting noises.
+|
+
+room mume:15195059
+id 95761
+name Debris Pile
+fingerprint e3ed7512639c
+area Eregion
+light LIT
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 276 -170 -1
+exit north
+  to 119686
+  exitflag DAMAGE
+exit south
+  to 119686
+exit east
+  to 95760
+exit west
+  to 95762
+description
+|This is a precarious heap of debris under the main span of the old dwarven
+|causeway. Tree trunks carried down the Forglanduin from who knows where lie
+|here, tangled with brush and mud; two of the supporting columns have fallen down
+|here also and lie in sections, and some chunks of stone have collapsed from the
+|roadway above. Underneath this not-too-solid pile pours the water of the
+|Forglanduin, making a deep rumbling sound.
+|
+contents
+|A small termite is running around making strange sounds.
+|
+
+room mume:10428754
+id 95762
+name Under the Causeway
+fingerprint 6d73596073d7
+area Eregion
+light LIT
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 275 -170 -1
+exit north
+  to 12190
+exit south
+  to 99343
+exit east
+  to 95761
+description
+|Here, in the black shadows under the ancient causeway, the air is moist and
+|carries the scent of rotting vegetation and dead animals. Great stone columns
+|rise around you, fifty feet or more in height. The ground is quite muddy and
+|cluttered with wet brush and branches. Little things can be heard squirming and
+|splashing in the mud.
+|
+
+room mume:12047464
+id 95764
+name Upon the Lamplit Quay
+fingerprint 830bb6204acd
+area Valinor
+align NEUTRAL
+light LIT
+portable PORTABLE
+terrain CITY
+coord 24 -90 0
+loadflag FERRY
+exit south
+  to 95765
+description
+|Long ago did the Teleri make a home upon the strands of Eldamar, and chief of
+|their towns was Alqualonde, the Haven of the Swan-ships. Like a bason of quiet
+|waters is Swanhaven, save that towards the eastward and the seas the ring of
+|rocks that encloses it sinks somewhat, and there does the sea pierce through, so
+|that there is a mighty arch of living stone. By reason of the surrounding wall,
+|and that the light of the Two Trees never shone on the haven, the town was ever
+|lit by a ring of lamps of gold, and shines to this day. Moreover, upon the
+|quays, lanterns there are too of many colours tokening the wharves and landings
+|of the different houses. Very beautiful is this harbour to gaze upon, as the
+|waters of the harbour mirror the radiance of the lamps into rippling lights,
+|weaving strange patterns of many twinkling lines. Reflected also in this inner
+|sea are the many ships of the elves, more wondrous than any that have ever
+|sailed mortal lands, though they are a mere echo of those that were seized by
+|the Host of the Noldor in the dread events of the Kinslaying.
+|
+contents
+|The ferry is docked here, ready to be boarded.
+|A graceful sign can be seen at the beginning of the quay.
+|There is a lit street-lamp on the border of the street, illuminating the area.
+|
+
+room mume:13952641
+id 95765
+name Bottom of the Stairs
+fingerprint d143e440a152
+area Valinor
+terrain CITY
+coord 24 -91 0
+exit north
+  to 95764
+exit up
+  to 1799
+description
+|Under the shadow of the southern arm of the rocky cove, a steep stair carved of
+|the living rock climbs to the higher terraces of the Haven. Lengths of flaxen
+|cord, passing through the eyes of silver balusters, provide a flexible support
+|on the narrow steps. The ring of golden lights on the rocky wall of the cove
+|provide plenty of illumination.
+|
+contents
+|There is an old street-lamp on the border of the street.
+|
+
+room mume:9709941
+id 95766
+name Ferry at Avallone
+fingerprint f437f937b5ad
+area Valinor
+terrain INDOORS
+coord 25 -89 0
+description
+|Small but robust is this sailing boat of pale timbers and silver fittings.
+|Golden ropes reach up to the single fore-and-aft sail. The boom of the furled
+|sails is currently secured while the boat is drawn along steep steps that lead
+|up to the quays of Avallone. A small rudder of golden wood moves in to-and-fro
+|motions as the waves lap within the harbour.
+|
+contents
+|The captain of the ferry sings as he goes about his business on board.
+|
+
+room mume:803656
+id 95768
+name A Large Echoing Storeroom
+fingerprint c21c7aa47c62
+area the Road to Tharbad
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain INDOORS
+coord 235 -184 0
+loadflag WEAPON
+exit west
+  to 93648
+  exitflag DOOR
+description
+|This vast room is cold, damp and musty. Shelves line the walls to either side of
+|you, but the wall opposite the door is so damp that nothing appears to be stored
+|there any longer. A few meat hooks hang from the ceiling not far from the door,
+|but it is clear this chamber has to serve many purposes other than food storage,
+|for an odd collection of objects is scattered on the floor and shelves.
+|
+contents
+|The corpse of a great rat is lying here.
+|The corpse of a great rat is lying here.
+|The corpse of a great rat is lying here.
+|A small barrel made of aged oak and strong iron hoops stands here.
+|A water barrel has been left here.
+|A beer barrel has been left here.
+|On the ground, there are two sealed clay jars.
+|A coil of rope is lying here.
+|A large metal shield is on the ground.
+|A weapons rack stands against the wall.
+|In the rack are two shortswords and a longspear.
+|
+
+room mume:8952662
+id 95771
+name A Short Hall
+fingerprint 048f1dfdc292
+area Rivendell
+ridable NOT_RIDABLE
+terrain CITY
+coord 393 -28 0
+exit south
+  to 95772
+  exitflag DOOR
+exit east
+  to 7990
+exit west
+  to 114402
+  exitflag DOOR
+description
+|This small hall extends off the River House and serves as passage to some select
+|private quarters. The walls are made of oak and lined with white benches
+|ornately carved from aged birch trees. Large wooden planters filled with
+|fragrant flowers and herbs sit on either side of each bench.
+|
+contents
+|A sturdy pack horse is standing here.
+|
+
+room mume:3756334
+id 95772
+name Tryalno's Sanctuary
+fingerprint e295b255ebe8
+area Rivendell
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 393 -29 0
+exit north
+  to 95771
+  exitflag DOOR
+description
+|The natural wood architecture of this room conveys the peaceful aura of an elven
+|forest. A set of large carved windows in the southern wall open up to a stunning
+|view of the River Bruinen as it flows through the valley below. Looking
+|upstream, one can see a modest pier and turning one's head just a bit more the
+|patio of the River House is clearly visible.
+|
+contents
+|A humble man stands here, ready to help you with your things.
+|
+
+room mume:16564555
+id 95773
+name A Damp Dark Chamber
+fingerprint 93329913551f
+light DARK
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 395 -204 0
+exit east
+  to 22090
+description
+|A large, web-filled cavity has been burrowed out of the ground. Cocoons and
+|skeletal remains of various size are laden within the chamber, the bulk of which
+|appear to hold the remains of small animals. However, the odd one seems to be
+|almost human sized. The only discernable exit is back the way you came.
+|
+contents
+|A pair of ring mail sleeves are lying here.
+|The butchered corpse of a monstrous black spider is lying here.
+|A silky, spidery web is here, spun into a spiralling wheel-shape.
+|A skeleton of some humanoid lies in the dust.
+|
+
+room mume:9600064
+id 95812
+name The Long Hallway
+fingerprint 71156618c33c
+area Weathertop
+ridable NOT_RIDABLE
+terrain INDOORS
+coord 267 -63 0
+exit north
+  to 80015
+exit south
+  doorname gateway
+  to 80016
+  exitflag DOOR
+exit east
+  to 80006
+exit west
+  to 80013
+description
+|The long chamber serves as a display room for many pieces of fine crystal and
+|porcelain. Standing against the walls are several glass-fronted cabinets which
+|hold the antiques for a future admirer. Unlike the exit to the north and those
+|to hallways at either end, the southern way is barred by an intricate metal
+|gate, obscuring the chamber beyond. A low marble column stands beside it.
+|
+contents
+|The corpse of a brass hound is lying here.
+|The corpse of a brass hound is lying here.
+|Tordol the Dwarf (t), wielding a mighty dwarven axe, is standing here.
+|
+
+room mume:12865330
+id 95818
+name Devastation
+fingerprint cb4230a5488e
+area Moria
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 125 -249 0
+exit north
+  doorname gabbroblock
+  to 95842
+  doorflag HIDDEN
+  exitflag DOOR
+  exitflag NO_MATCH
+exit south
+  to 95818
+  exitflag NO_MATCH
+exit west
+  to 95818
+  exitflag NO_MATCH
+exit up
+  to 95897
+  exitflag NO_MATCH
+exit down
+  doorname boulder
+  to 37862
+  doorflag HIDDEN
+  exitflag DOOR
+  exitflag NO_MATCH
+description
+|This welter of gigantic stones seems to go on without end. Every irregular
+|junction looks different when seen from a slightly different angle. There is no
+|way to know whether you have been near this spot before, much less what
+|direction you are facing. All walls, all veins, all surfaces, all that could
+|give some some semblance of order to your travel has been broken, jumbled,
+|disordered. The air is warm, dry, and smells faintly foul; as you move, you stir
+|up a stinking dust with an acrid, animalistic scent.
+|
+
+room mume:721990
+id 95842
+name Devastation
+fingerprint a7d09af006bb
+area Moria
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 125 -248 0
+exit north
+  to 95843
+exit south
+  doorname chert
+  to 95818
+  doorflag HIDDEN
+  exitflag DOOR
+exit east
+  to 95843
+exit up
+  to 95850
+description
+|You are in a chaotic jumble of rock masses formed long ago in the almost
+|complete destruction of Khazad-dum's Fourth Deep. In a terrible series of
+|shudderings of the earth, almost the entire ceiling of the deep collapsed in a
+|single instant, smashing flat all the homes, storerooms, and cellars that were
+|therein. Into the cavity where the rock of the ceiling had been, more rock fell.
+|Now all is smashed up together here - natural stone and cut stone alike, in a
+|lifeless and patternless heap. Your sense of direction is useless here. Some
+|crevices may lead on - others will double back on themselves, and others will
+|come to an abrupt end.
+|
+
+room mume:11658912
+id 95843
+name Devastation
+fingerprint 53e3db822fdc
+area Moria
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 126 -248 0
+exit north
+  to 95842
+exit south
+  doorname fallenpillar
+  to 95936
+  doorflag HIDDEN
+  exitflag DOOR
+exit east
+  to 95843
+exit west
+  to 95842
+description
+|The jumble of great cracked stone chunks, masonry blocks, and piles of rubble
+|continues without end. You cannot see beyond the nearest bend in your miserable
+|cramped crawlway. Crevices stop short, passages diminish to crannies too narrow
+|for a rat to squeeze through, slopes become fatal plunges. Your sense of north
+|and south is completely confused; you can barely tell up from down in this
+|jumble. The air is warm and very stale, and you seem to smell death in it.
+|
+
+room mume:10781356
+id 95850
+name In a Crevice
+fingerprint 479ea0c4c1c1
+area Moria
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 125 -247 0
+exit east
+  to 95851
+exit down
+  to 95842
+description
+|This is a thin shell of space surrounding a mass of rock to the east. Unless one
+|is very short indeed, one must travel by spread-eagling oneself over the rock
+|and clambering up, down, back, or forth like a spider. The mass of the mountain
+|stretches above you with no support in sight; the blackness of the crevice
+|extends around you to the east, north, and south. The crevice also widens below
+|you, extending a little to the west, but mostly down.
+|
+
+room mume:10099007
+id 95851
+name In a Crevice
+fingerprint e45402dca77d
+area Moria
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 126 -247 0
+exit north
+  to 95852
+exit west
+  to 95850
+description
+|This is a very irregular and awkward space, created accidentally as part of the
+|interior of the mountain shifted southward and down, tearing away from the rock
+|above it and to the north. The cavity remaining is like a thin shell of
+|emptiness that follows the curving outline of the shifted mass. Nowhere it is as
+|thick as a man is tall; at its edges it thins and becomes an impassable crack;
+|and its slopes and dropoffs are unpredictable and dangerous. Here the cavity
+|slopes noticeably downward to the west and north.
+|
+
+room mume:13410797
+id 95852
+name Crystal Garden
+fingerprint b18b7fb007d3
+area Moria
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 126 -246 0
+exit south
+  to 95851
+exit west
+  to 95853
+description
+|This chamber is divided in two parts. The eastern part is little more than a
+|broad and very shallow natural opening between two horizontal sheets of rock.
+|Not even a dwarf could stand there. The space is not vacant, however - some
+|process has filled it with crystals of topaz and amethyst in golden and purple
+|profusion. The western part of the chamber has been expanded in order to allow a
+|Dwarven audience to enter and gaze upon the beauty of the stones. Lampstands
+|with brazen reflectors line the western wall.
+|
+
+room mume:4257202
+id 95853
+name Hall of Contemplation
+fingerprint d4c5f16a524a
+area Moria
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 125 -246 0
+exit east
+  to 95852
+exit west
+  to 95854
+exit up
+  to 95860
+description
+|This room has been carefully excavated in the form of a truncated ellipsoid. At
+|the southern end are ten long, curving benches of stone, arranged to make a sort
+|of amphitheatre facing northward. Behind the highest and longest bench is a row
+|of simply designed lampstands, and behind that is a walkway where three passages
+|enter the room. A person sitting in the amphitheatre is in a position to gaze
+|into the curved and polished surface of the wall of the north end of the
+|chamber, where, however, there is (at first glance) nothing to see.
+|
+
+room mume:13012206
+id 95854
+name Passage along a Fault
+fingerprint ca2dbe899d5e
+area Moria
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 124 -246 0
+exit east
+  to 95853
+exit west
+  to 95855
+description
+|This is a nearly unimproved passage, actually part of a natural fault in the
+|rock which has been somewhat widened. The fault actually slopes upward to the
+|south at a pitch of three to one, so that unless one is very short one cannot
+|actually stand upright here but must travel while leaning far over to the
+|southern side. The stone is dark and hard, but small crystalline intrusions
+|glisten in some of the cracks.
+|
+
+room mume:6064240
+id 95855
+name Exposed Vein
+fingerprint e13ddd7857be
+area Moria
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 123 -246 0
+exit north
+  to 95856
+exit south
+  to 95993
+exit east
+  to 95854
+description
+|A great dark cavern has been excavated here, through the middle of which, from
+|north to south, runs an outcropping of white crystalline stone. In fact, this is
+|a vein, a quartzite intrusion, from which the surrounding rock has been
+|completely removed, exposing its intricate and branching form. The sheets and
+|fingers of the stone are in places streaked with other colours - azure, crimson,
+|lavender. The vein seems to shimmer in the darkness and almost to float in
+|mid-air - some of the native stone, the minimum possible, has been left to hold
+|it in place. The walls of the cavern are smooth and unadorned, as if to focus
+|the undistracted attention of the visitor on the form of the vein.
+|
+
+room mume:9149588
+id 95856
+name Natural Chamber
+fingerprint 0dbae3eb9272
+area Moria
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 123 -245 0
+exit north
+  to 95857
+exit south
+  to 95855
+description
+|This rock chamber of roughly spherical form was the work neither of dwarves nor
+|of any other mortals; it has been formed in the heart of the mountain by the
+|forces of nature under the guidance of the Valar, perhaps of Mahal himself. Its
+|walls are white, rose, and golden; they are formed of tufts of crystalline
+|needles, thousands of thousands of them, each more delicate than the finest
+|thread. It seems as if the slightest breath of air would shatter them all the
+|way a gust of wind blows away the ripened seeds of a dandelion. And yet such was
+|the skill of the dwarves that they were able to build a footbridge through this
+|chamber, from north to south, apparently hanging in mid-air, without disturbing
+|the delicate beauty around them. The bridge is about three feet in width and has
+|no railing; at its centre it widens to a circular platform, which is about
+|twenty feet from the walls of the chamber in each direction.
+|
+
+room mume:7770110
+id 95857
+name Converted Mine Tunnel
+fingerprint 83e5e845a7f2
+area Moria
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 123 -244 0
+exit south
+  to 95856
+exit east
+  to 95858
+description
+|This at first glance the junction of two mine tunnels, the main working gallery
+|being the one that extends south from here. The floor is not tiled, and the
+|walls are evenly hewn but unpolished and unfaced. The native rock here is a hard
+|stone, very dark grey, and the tunnel follows a vein of white quartz. However,
+|some benches and tables have been installed here, which would seem out of place
+|in a working mine.
+|
+
+room mume:7188440
+id 95858
+name Sloping Passage
+fingerprint 0e7f9cbdb1b2
+area Moria
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 124 -244 0
+exit east
+  to 95859
+exit west
+  to 95857
+description
+|This tunnel, about ten feet in width and in height, ascends evenly toward the
+|east and descends toward the west. Some runes have been inscribed in the north
+|and south walls of the tunnel; nothing has marred them in the centuries since
+|this part of the city was sealed off by the massive earthquakes. All is black
+|and still; the air is dry and perhaps a little warm.
+|
+
+room mume:10378624
+id 95859
+name Silent Junction
+fingerprint 4234a5546ffb
+area Moria
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 125 -244 0
+exit south
+  to 95860
+exit east
+  to 95994
+exit west
+  to 95858
+description
+|Here a corridor apparently designed for foot traffic meets a sloping east-west
+|tunnel. The corridor leads southward and upward through an unobstructed doorway.
+|The tunnel, which resembles an ordinary mine tunnel except for its breadth,
+|rises gently to the east and descends noticeably to the west.
+|
+
+room mume:2087465
+id 95860
+name Stairway Junction
+fingerprint 5536922ebf6d
+area Moria
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 125 -245 0
+exit north
+  to 95859
+exit down
+  to 95853
+description
+|Here an unornamented corridor arriving from the north terminates at two
+|stairways leading south. The one on the right climbs upward a few steps and
+|terminates at a metal door which is secured by a wheel-like latch. The one on
+|the left descends into darkness through a small tunnel cut in the stone.
+|
+
+room mume:7672575
+id 95897
+name Devastation
+fingerprint 87b218d7d721
+area Moria
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 124 -249 0
+loadflag TREASURE
+exit down
+  to 95818
+  exitflag CLIMB
+description
+|This irregularly-shaped vacancy or crevice was left when some of the boulders
+|and rock slabs in this broken assemblage slipped downward and crashed into the
+|black void below - something which the rocks above you could do in their turn at
+|any moment. Which is the original stone of this area, and which is stone which
+|has fallen in from elsewhere, are impossible to discern.
+|
+
+room mume:13527932
+id 95936
+name Devastation
+fingerprint 34b1ba6d961b
+area Moria
+light DARK
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 126 -249 0
+mobflag AGGRESSIVE_MOB
+exit north
+  doorname column
+  to 95843
+  doorflag HIDDEN
+  exitflag DOOR
+exit south
+  to 95843
+exit west
+  doorname stonepile
+  to 95818
+  doorflag HIDDEN
+  exitflag DOOR
+exit down
+  to 95818
+description
+|The twists and bends of the crevices through which you clamber have no hint of
+|pattern or direction to them. Here you seem to be at a lower point; this flat
+|grey stone here may be the floor of the ill-fated Fourth Deep itself. But that
+|may be only an illusion. Buried here among the monumental fragments of stone are
+|scores of corpses, you are sure, maybe hundreds - fierce orc and captive dwarf
+|alike impersonally crushed and interred. Treasure house and hovel, armoury and
+|inn, all has been reduced to unrecognisable rubble. The dark gaps around you
+|seem to mock you; every one seems directionless, pointless, endless.
+|
+
+room mume:2656490
+id 95993
+name Rock Garden
+fingerprint f8438c79d8e6
+area Moria
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 123 -247 0
+exit north
+  to 95855
+description
+|This chamber has been excavated at the point where four rock masses meet. The
+|northern wall of the chamber is formed of a dark grey stone, and the chamber was
+|apparently formed mostly by removing stone of that type. The irregular floor
+|south of the room's centre is formed of a pink marble lined with greenish
+|striations. A black basaltic intrusion bulges into the room from the southeast,
+|while in the southwest is a greenish stone, a sort of olivine- rich granite
+|marked by intricate belts and folds of a darker rock. The effects of colour and
+|texture where the different types of rock adjoin must have been very interesting
+|to dwarves, because there are several rows of marble benches and stools (about a
+|foot high) where short persons could sit and contemplate the southern wall. A
+|row of lamp-holders lines the northern wall, low down, on either side of the
+|entrance.
+|
+
+room mume:14747215
+id 95994
+name Silent Road
+fingerprint 654b1649fb73
+area Moria
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 126 -244 0
+exit east
+  to 95995
+exit west
+  to 95859
+description
+|This simple tunnel, nearly unornamented, slopes noticeably upward to the east
+|and downward to the west. All around is a warm black stillness; it seems as if
+|no one has come this way before you in hundreds of years. No side passages open
+|onto the sloping tunnel in this stretch.
+|
+
+room mume:11073441
+id 95995
+name Silent Road
+fingerprint 6b199463b681
+area Moria
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 127 -244 0
+exit south
+  to 95996
+exit west
+  to 95994
+description
+|A tunnel, about ten feet wide and with a simple arched cross-section, slopes
+|downward to the west and disappears into the blackness. Its continuation to the
+|east has been blocked by a heavy stone door which has been dropped into place
+|from above. To lift it is beyond the strength of any mortal creature; there is,
+|or was, probably a mechanism which could do it, but if so it must be on the
+|other side of the door. The air is very stale here, and a light coating of dust
+|on the floor is completely undisturbed.
+|
+
+room mume:1292838
+id 95996
+name Ore Bins
+fingerprint 4ad9dbf909f5
+area Moria
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 127 -245 0
+exit north
+  to 95995
+exit south
+  to 95997
+description
+|This room houses several large wheeled bins. One contains a heavy brick-red
+|stone, which yields a reddish dust when scraped. Another contains a light,
+|black, lustrous stone: hard coal. A third contains white dolomite, which was
+|used in smelting the iron ore.
+|
+
+room mume:16392461
+id 95997
+name Ironworks
+fingerprint 9afc60907ece
+area Moria
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 127 -246 0
+exit north
+  to 95996
+exit south
+  to 95998
+description
+|The fragments of the clay chimney of what was once a tall and ingenious smelting
+|apparatus in the southeast corner of this room lie where they fell after the
+|quake hundreds of years ago. The ceiling of this ironworks, excavated from the
+|stone of the mountain, is high and shadowed, and may house a ventilation shaft
+|which once drew off the hot air. Iron tongs are bolted to the west wall.
+|
+
+room mume:3480285
+id 95998
+name Ruined Smithy
+fingerprint 89351bd5c2f1
+area Moria
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 127 -247 0
+exit north
+  to 95997
+exit west
+  doorname stoneblock
+  to 95999
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|While not entirely ruined, this workshop has certainly suffered from the great
+|earth tremors; the ceiling is riven by cracks, and boulders that have fallen
+|from it lie everywhere. A long forge lines the east wall, while a huge bellows
+|made of steel strips and ox-hide occupies the southeast corner, covered with a
+|layer of gravel. Shelves that contained pans, chains, and pails have been
+|crushed in the west side of the room.
+|
+
+room mume:7505000
+id 95999
+name Ruined Home
+fingerprint 4b62f7b9c36a
+area Moria
+light DARK
+ridable NOT_RIDABLE
+sundeath NO_SUNDEATH
+terrain TUNNEL
+coord 121 -246 0
+exit south
+  to 96000
+exit east
+  doorname fallenblock
+  to 95998
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|This was once the vestibule of the residence of a reasonably well-off dwarf. The
+|quakes that have wrecked so much of the Third Deep have not spared this home
+|either. All is destruction and darkness. A sculpture, a crystal lamp, an
+|ornamented runic panel - all the possessions acquired in a lifetime so long ago
+|are strewn here in shards under and among the fallen stone blocks.
+|

@@ -5,6 +5,12 @@
 #   tools/job.sh start NAME -- COMMAND...   start COMMAND detached (tools/lib/detach.sh: it outlives this shell and the ssh that
 #                                           started it; its output goes to <storage>/jobs/NAME.log) and return at once.
 #                                           Then: tools/wait_for.sh NAME
+#   tools/job.sh run|start --when-free NAME -- COMMAND...
+#                                           the same, but COMMAND waits in the machine's one job queue first: it starts when it
+#                                           is first of the live waiters (first come, first served by its queue record, never by
+#                                           a job's name), no package runs and memory pressure is low (FIX.967). The one way to
+#                                           say "start this when the machine is free"; job.sh refuses a COMMAND that loops over
+#                                           `job.sh list` instead (two such loops each waited for the other's name, 2026-12-06).
 #   tools/job.sh list                       every record: NAME, RUNNING pid / DONE code / DIED pid, minutes since it began
 #   tools/job.sh clean [--older=H]          drop the records of jobs that ended or died more than H hours ago (default 24)
 #   tools/job.sh waiters [--older=H] [--stop]
@@ -21,22 +27,27 @@ here="$(cd "$(dirname "$0")/.." && pwd)"
 source "$here/tools/lib/job.sh"
 source "$here/tools/lib/machine.sh"
 command="${1:-}"; (( $# )) && shift
-usage() { sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 older="" stop=0 name=""
 case "$command" in
   run|start)
+    when_free=""
+    [[ "${1:-}" == --when-free ]] && { when_free=1; shift; }
     name="${1:-}"; (( $# )) && shift
     [[ "${1:-}" == -- ]] && shift
     job_name_ok "$name" && (( $# )) || usage
     dir="$(job_dir)"; mkdir -p "$dir"
-    # The record keeps each argument whole and shows how (printf %q): `--session "Release train"` reads back as one
-    # argument, never as two words (FIX.856).
     what="$(printf '%q ' "$@")"; what="${what% }"
+    if [[ "$what" == *job.sh*list* && "$what" =~ (until|while) ]]; then
+      echo "job.sh: refused: $name loops over job.sh list to wait for a free machine; use tools/job.sh $command --when-free $name -- COMMAND (FIX.967)" >&2
+      exit 2
+    fi
     work_slice_prepare
     work_priority
     set -- "${work_wrap[@]}" "${work_prio[@]}" "$@"
     if [[ "$command" == run ]]; then
       job_record "$name" - "$what"
+      [[ -z "$when_free" ]] || job_queue_wait "$name" || exit 1
       "$@"
       exit $?
     fi
@@ -45,7 +56,9 @@ case "$command" in
     # the job is taken at once: the child is stopped too and the status says 143, not a late 0.
     for f in "$dir/$name.job" "$dir/$name.status"; do [[ ! -e "$f" ]] || mv -f "$f" "$f.old"; done
     # shellcheck disable=SC2016
-    JOBS_DIR="$dir" detach bash -c 'source "$1/tools/lib/job.sh"; name="$2"; log="$3"; what="$4"; shift 4; job_begin "$name" "$log" "$what" || exit 2
+    JOB_WHEN_FREE="$when_free" JOBS_DIR="$dir" detach bash -c 'source "$1/tools/lib/job.sh"; name="$2"; log="$3"; what="$4"; shift 4; job_begin "$name" "$log" "$what" || exit 2
+      trap "job_end 143; exit 143" TERM INT HUP
+      [[ -z "$JOB_WHEN_FREE" ]] || job_queue_wait "$name" || { job_end 1; exit 1; }
       "$@" & child=$!
       trap "kill -TERM $child 2>/dev/null; job_end 143; exit 143" TERM INT HUP
       wait "$child"; code=$?
@@ -76,6 +89,9 @@ if [[ "$command" == list || "$command" == clean ]]; then
     name="$(basename "$record" .job)"
     read -r _ _ began _ what < "$record"
     state="$(job_state "$name")"
+    if [[ "$state" == RUNNING* && -f "$dir/queue/$name" ]] && grep -q " waiting$" "$dir/queue/$name"; then
+      state="WAITING $(job_queue_live | awk -v n="$name" '{ seen[NR] = $2 } END { for (i = 1; i <= NR; i++) if (seen[i] == n) print i "/" NR }')"
+    fi
     age=$(( (now - ${began:-$now}) / 60 ))
     if [[ "$command" == list ]]; then
       printf '%-34s %-14s %5s min  %s\n' "$name" "$state" "$age" "${what:0:90}"

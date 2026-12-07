@@ -137,7 +137,7 @@ class Fronts(unittest.TestCase):
         self.assertTrue(np.allclose(new[bf.rect(out, along, 0.0, row["width"], row["depth"])], 15.0, atol=1e-3))
         self.assertGreater(row["face"], 36.0, "the row says the face it was cut into")
         # --verify holds the laid land to the same rule (verify.mouth_rims(), E21): green with the row's face, red without it
-        from bake import verify
+        from bake.tools import verify
         runs = " ".join("%d:%d-%d" % (j, i, i + 1) for j, i in zip(*np.nonzero(laid)))
         doc = {"laid": {"100:east": runs}, "buildings": {"100:east": {"piece": bf.ROCK_DOOR, "set_into": "cliff", "face": row["face"]}}}
         self.assertEqual(verify.mouth_rims([], doc, new, None), [])
@@ -734,6 +734,34 @@ class Outside(unittest.TestCase):
         if max(float(big.get("width", 0.0)), float(big.get("depth", 0.0))) > bf.CLASS_WET_LARGEST:
             self.assertNotIn(bf.WATER_UNDER, big.get("no_ground", ""))
         self.assertFalse(bf.class_wet(None, SHAPE).any())
+
+    def test_no_sample_the_game_reads_under_a_front_laid_outside_lies_in_a_water_texel(self):
+        """FIX.968 item 4 (17751 E's hut, Hidden Islet): the game reads 25 samples of the model's box, edges included, each in its own classes.bin
+        texel (ModelFooting.wet_points(), WorldSurface.uv_of()); a box whose edge enters a water texel past its last fine point stood on water.
+        Read here as the game reads it: each sample's cell position, its texel floor((cell - west + 0.5) * 2)."""
+        def game_wet(tex, row):
+            gap, at = float(row.get("gap", 0.0)), float(row.get("along", 0.0))
+            x0 = PLATE["c"][0] + PLATE["part"][0] / 32.0
+            wet = 0
+            for o in np.linspace(0.0, float(row["depth"]), 5):
+                for al in np.linspace(-float(row["width"]) / 2.0, float(row["width"]) / 2.0, 5):
+                    x, y = x0 + (gap + o) / 16.0, PLATE["c"][1] + (at + al) / 16.0
+                    c, r = int(np.floor((x - BOX["west"] + 0.5) * 2.0)), int(np.floor((BOX["north"] - y + 0.5) * 2.0))
+                    wet += int(tex[r, c, 2] > bf.CLASS_WATER)
+            return wet
+        rng = np.random.default_rng(968)
+        laid = 0
+        for _ in range(60):
+            tex = np.zeros((SHAPE[0] // bf.CLASS_K, SHAPE[1] // bf.CLASS_K, 4), np.uint8)
+            tex[:, :, 2] = np.where(rng.random(tex.shape[:2]) < 0.06, 255, 0)
+            tex[:, :12, 2] = 0
+            front = {"key": "100:e|2:x", "room": "100", "side": "e", "piece": "hut"}
+            row = self.lay_all([front], np.full(SHAPE, 15.0, np.float32), classes_wet=bf.class_wet(tex, SHAPE))[0]
+            if row.get("inside") or row.get("no_ground") or row.get("moved") or row.get("unlaid") or row.get("on_water"):
+                continue
+            laid += 1
+            self.assertEqual(game_wet(tex, row), 0, row)
+        self.assertGreater(laid, 20)
 
     def test_a_deck_rooms_front_stands_at_its_deck(self):
         # FIX.708: 118302 N, a house by a pier whose room the game stands at its deck (water.json `decks`), 0.5 over the plate's plane (the water)

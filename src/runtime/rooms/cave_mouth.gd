@@ -45,7 +45,7 @@ static func mouth_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionar
 	if not catalogue.rooms.has(outside):
 		return ""
 	var mouth: String = str(EdgeWays.portal_on(catalogue, overlay, outside, str(way.get("dir", "")), null, str(record.get("id", ""))).get("mouth", ""))
-	return laid_value(mouth, JsonFile.cached(BakeFolder.named(SEATS)), "%s:%s" % [outside, str(way.get("dir", ""))])
+	return laid_value(mouth, WorldPack.cached(BakeFolder.named(SEATS)), "%s:%s" % [outside, str(way.get("dir", ""))])
 
 ## The mouth `mouth` of the way "room:side" `key` as the land stage laid it (the SEATS file `seats`): a raising one in its `hill` list
 ## (bake/mouth_land.py lay_all(), MAPEDIT.574: a hillside cave on flat land laid into a small knoll) is a hump, its inset the knoll's
@@ -94,7 +94,7 @@ static func seat_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary
 	if catalogue == null:
 		return Vector2(NAN, NAN)
 	way = EntranceModels.way_of(catalogue, record, way)
-	var seats: Variant = JsonFile.cached(BakeFolder.named(SEATS))
+	var seats: Variant = WorldPack.cached(BakeFolder.named(SEATS))
 	if not seats is Dictionary:
 		return Vector2(NAN, NAN)
 	var seat: Variant = ((seats as Dictionary).get("seats", {}) as Dictionary).get("%s:%s" % [str(way.get("room", "")), str(way.get("dir", ""))], [])
@@ -134,7 +134,7 @@ const SETTLEMENTS: Array[String] = ["town", "village"]
 ## the reason of a `none`}; {} where the bake wrote none (a world baked before E3: rebake it).
 static func drawn_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary = {}) -> Dictionary:
 	way = EntranceModels.way_of(catalogue, record, way) if catalogue != null else way
-	var seats: Variant = JsonFile.cached(BakeFolder.named(SEATS))
+	var seats: Variant = WorldPack.cached(BakeFolder.named(SEATS))
 	var rows: Variant = (seats as Dictionary).get(DRAWN) if seats is Dictionary else null
 	var row: Variant = (rows as Dictionary).get("%s:%s" % [str(way.get("room", "")), str(way.get("dir", ""))]) if rows is Dictionary else null
 	return row if row is Dictionary else {}
@@ -296,7 +296,7 @@ static func crawl_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionar
 	if catalogue == null:
 		return false
 	way = EntranceModels.way_of(catalogue, record, way)
-	var seats: Variant = JsonFile.cached(BakeFolder.named(SEATS))
+	var seats: Variant = WorldPack.cached(BakeFolder.named(SEATS))
 	if not seats is Dictionary:
 		return false
 	return "%s:%s" % [str(way.get("room", "")), str(way.get("dir", ""))] in ((seats as Dictionary).get("crawl", []) as Array)
@@ -309,7 +309,7 @@ static func frame_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionar
 	if catalogue == null:
 		return {}
 	way = EntranceModels.way_of(catalogue, record, way)
-	var seats: Variant = JsonFile.cached(BakeFolder.named(SEATS))
+	var seats: Variant = WorldPack.cached(BakeFolder.named(SEATS))
 	if not seats is Dictionary:
 		return {}
 	var room: String = str(way.get("room", ""))
@@ -420,6 +420,11 @@ static func build_cave(icon: PortalIcon, record: Dictionary, across: float, deep
 			icon.build_inset(look, str(icon.get_meta(MOUTH)) != "hump", crawl_of(catalogue, record, way), hand_frame(icon, frame_of(catalogue, record, way)))
 	if not str(icon.get_meta(HAND_MOUTH, "")).is_empty() and not icon.has_meta("model"):
 		push_warning("CaveMouth: the mouth model %s a hand gave space %s is not drawn in its look %s" % [icon.get_meta(HAND_MOUTH), icon.space, mouth["look"]])
+
+
+static func at_water(icon: Node) -> bool:
+	return str(icon.get_meta(MOUTH, "")) == "bank" or str(icon.get_meta(LOOK, "")) in [BANK, ABUTMENT]
+
 
 ## The dark opening in a bridge's abutment (ABUTMENT, the bake's `abutment_opening`; the user, 2026-12-04, FIX.904: "Dark opening in the
 ## abutment", over the rock at the waterline): the abutment's face stands BridgeAbutment.DEPTH into the river's cell from its bank's side

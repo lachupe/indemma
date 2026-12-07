@@ -32,6 +32,43 @@ class Store(unittest.TestCase):
             journal = tx.db.execute("SELECT COUNT(*) FROM journal").fetchone()[0]
         self.assertEqual(journal, 1)
 
+    def test_one_owner_a_kind(self):
+        """FEAT.517: two steps cannot mutate the same pieces one after another; the second raises and its transaction rolls back."""
+        with self.store.tx() as tx:
+            tx.put("land", "r1", 1, "stage1")
+        with self.assertRaises(store_mod.WrongOwner) as caught:
+            with self.store.tx() as tx:
+                tx.put("land", "r2", 2, "stage2")
+        self.assertEqual((caught.exception.owner, caught.exception.by), ("stage1", "stage2"))
+        with self.store.tx() as tx:
+            self.assertIsNone(tx.get("land", "r2"), "rolled back")
+            with self.assertRaises(store_mod.WrongOwner):
+                tx.remove("land", "r1", "stage2")
+
+    def test_a_second_write_in_one_transaction(self):
+        with self.assertRaises(store_mod.SecondWrite) as caught:
+            with self.store.tx() as tx:
+                tx.put("k", "a", 1, "t")
+                tx.put("k", "a", 2, "t")
+        self.assertEqual((caught.exception.first_by, caught.exception.second_by), ("t", "t"))
+        with self.store.tx() as tx:
+            self.assertIsNone(tx.get("k", "a"), "rolled back")
+            tx.put("k", "a", 1, "t")
+            tx.put("k", "a", 1, "t")
+            self.assertEqual(tx.twice, 1, "the same bytes twice: counted, not a fault")
+        with self.assertRaises(store_mod.SecondWrite):
+            with self.store.tx() as tx:
+                tx.put("k", "b", 1, "t")
+                tx.remove("k", "b", "t")
+
+    def test_put_bytes_is_read_on_write(self):
+        with self.store.tx() as tx:
+            self.assertTrue(tx.put_bytes("bin", "@0", b"\x00\x01", "t"))
+        with self.store.tx() as tx:
+            self.assertFalse(tx.put_bytes("bin", "@0", b"\x00\x01", "t"))
+            self.assertEqual(tx.get_bytes("bin", "@0"), b"\x00\x01")
+            self.assertEqual(tx.all_bytes("bin"), {"@0": b"\x00\x01"})
+
     def test_a_change_and_a_removal_show_in_changed(self):
         with self.store.tx() as tx:
             tx.put("room", "a", 1, "t")

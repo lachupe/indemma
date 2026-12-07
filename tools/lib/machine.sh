@@ -33,8 +33,6 @@
 #                            instead (tests)
 #   work_priority            sets $work_prio, the words that lower a command while the user plays: `nice -n PLAYER_NICE
 #                            ionice -c 3` (never below NICE), else `nice -n NICE`
-#   free_slots GB            how many more Godots of GB each fit beside the player's reserve now: (MemAvailable -
-#                            PLAYER_RESERVE_GB) / GB (meminfo: GODOT_SLOT_MEMINFO, else /proc/meminfo)
 #   pressure_ok              fails while the memory pressure (`some avg10` of GODOT_SLOT_PRESSURE, else /proc/pressure/memory)
 #                            is over PRESSURE_MAX percent; no file or PRESSURE_MAX 0: no gate
 #   ready_or_stop FILE [WHO] in a worktree: the import cache, the packs and the native libraries must be there, else run
@@ -60,7 +58,7 @@ conf_get() {
     END { gsub(/^[ \t"\047]+|[ \t"\047]+$/, "", v); print v }' "$file"
 }
 
-machine_keys="GODOT_SLOTS GODOT_SLOT_GB HEADLESS_GB GODOT_SLOT_LOAD GODOT_SLOT_PACKAGE_RESERVE PLAYER_RESERVE_GB PRESSURE_MAX WORK_SLICE WORK_CPU_WEIGHT WORK_IO_WEIGHT PLAYER_NICE DISK_FLOOR_GB GATE_JOBS STAGGER PYTHON_JOBS NICE SCRATCH BAKE_WORKERS BAKE_JOBS DEV_MODE GODOT_BIN BLENDER_BIN SCREEN CAPTURES ROLE TEST_HOST"
+machine_keys="GODOT_SLOTS GODOT_SLOT_GB GODOT_SLOT_LOAD GODOT_SLOT_PACKAGE_RESERVE PLAYER_RESERVE_GB PRESSURE_MAX WORK_SLICE WORK_CPU_WEIGHT WORK_IO_WEIGHT PLAYER_NICE DISK_FLOOR_GB VERIFY_TIMEOUT GATE_JOBS STAGGER PYTHON_JOBS NICE SCRATCH BAKE_WORKERS BAKE_JOBS DEV_MODE GODOT_BIN BLENDER_BIN SCREEN CAPTURES ROLE TEST_HOST"
 machine_default() {
   case "$1" in
     GODOT_SLOTS) echo 2 ;;
@@ -77,6 +75,7 @@ machine_default() {
     WORK_CPU_WEIGHT|WORK_IO_WEIGHT) echo 20 ;;
     PLAYER_NICE) echo 15 ;;
     DISK_FLOOR_GB) echo 40 ;;
+    VERIFY_TIMEOUT) echo 600 ;;
     SCRATCH)
       # A caller's TMPDIR other than /tmp; else the storage beside the checkout, never /tmp (a RAM tmpfs).
       if [[ -n "${TMPDIR:-}" && "${TMPDIR%/}" != /tmp ]]; then echo "$TMPDIR"
@@ -100,10 +99,10 @@ machine_valid() {
     WORK_SLICE) [[ "$2" == 0 || "$2" == 1 ]] ;;
     WORK_CPU_WEIGHT|WORK_IO_WEIGHT) [[ "$2" =~ ^[1-9][0-9]*$ ]] && (( $2 <= 10000 )) ;;
     GODOT_SLOT_GB) [[ "$2" =~ ^[0-9]+(\.[0-9]+)?$ ]] ;;
-    HEADLESS_GB) [[ -z "$2" || "$2" =~ ^[0-9]+(\.[0-9]+)?$ ]] ;;
     GODOT_SLOT_LOAD) [[ "$2" =~ ^[0-9]+(\.[0-9]+)?$ ]] ;;
     GODOT_SLOT_PACKAGE_RESERVE) [[ "$2" =~ ^[0-9]+$ ]] ;;
     DISK_FLOOR_GB) [[ "$2" =~ ^[0-9]+$ ]] ;;
+    VERIFY_TIMEOUT) [[ "$2" =~ ^[1-9][0-9]*$ ]] ;;
     DEV_MODE) [[ "$2" == 0 || "$2" == 1 ]] ;;
     SCREEN|CAPTURES) [[ "$2" == ask || "$2" == ok ]] ;;
     ROLE) [[ "$2" == integrator || "$2" == worker ]] ;;
@@ -219,11 +218,6 @@ work_priority() {
   work_prio=(nice -n "$n")
   command -v ionice > /dev/null 2>&1 && work_prio+=(ionice -c 3)
   return 0
-}
-free_slots() {
-  machine_resolve PLAYER_RESERVE_GB
-  awk -v gb="$1" -v r="$machine_value" '/^MemAvailable:/ { if (gb > 0) { n = int(($2 - r * 1048576) / (gb * 1048576)); print (n < 0 ? 0 : n) } }' \
-    "${GODOT_SLOT_MEMINFO:-/proc/meminfo}" 2>/dev/null
 }
 pressure_ok() {
   machine_resolve PRESSURE_MAX

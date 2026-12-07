@@ -2788,6 +2788,24 @@ def take_readings(found, rooms, by_key):
     return kept, refused
 
 
+def restamp(path, area, file, sha, known, relief_with):
+    """The reading at `path` takes the map digest `sha` of `file`, where it is of `area`, was read with `relief_with` and names only
+    rooms of `known` (what knowledge.load_relief() asks of it); None when written, else why not."""
+    with open(path, encoding="utf-8") as handle:
+        data = json.load(handle)
+    if data.get("area") != area:
+        return "%s is the reading of %s, not of %s" % (path, data.get("area"), area)
+    if sorted(data.get("with") or []) != sorted(relief_with or []):
+        return "%s was read with %s, bake.json's relief_with says %s: read it again" % (path, sorted(data.get("with") or []), sorted(relief_with or []))
+    unknown = sorted(key for key in list(data.get("rooms", {})) + [row["room"] for row in data.get("ring", [])] if key not in known)
+    if unknown:
+        return "%s names rooms this map has not (%s ...): read it again" % (path, ", ".join(unknown[:4]))
+    data.setdefault("inputs", {})["map"] = {"file": file, "sha1": sha}
+    write_json(data, path)
+    log("%s: the map's digest %s, %d rooms and %d ring rooms of this map" % (path, sha[:12], len(data.get("rooms", {})), len(data.get("ring", []))))
+    return None
+
+
 def write_json(data, path):
     """Compact but readable: one line per room, exit, cue and climb."""
     def line(value):
@@ -2898,6 +2916,8 @@ def main(argv=None):
     parser.add_argument("--out", default=os.path.join(ROOT, "data", "world", "relief.json"))
     parser.add_argument("--sides", nargs="*", default=[], metavar="FILE",
                         help="more sides, generated (tools/relief_reading_sides.py: the room readings' stated rises), in the hand file's form under areas.<area>.sides; the hand's own side on the same two rooms wins")
+    parser.add_argument("--restamp", action="store_true",
+                        help="the map's digest only: --out's reading, checked to be of --area, read with bake.json's relief_with and to name only rooms of this map, takes this map's digest; nothing is read again")
     parser.add_argument("--world-with-area", action="store_true",
                         help="read although --world's land was baked WITH this area (its ring then comes out empty: a look only, never an output to bake)")
     parser.add_argument("--hand", default=os.path.join(ROOT, "data", "world", "relief_hand.json"),
@@ -2929,12 +2949,16 @@ def main(argv=None):
     key_of = pm.overlay_keys(rooms)
     with open(args.match) as handle:
         match = json.load(handle)
-    map_sha = sha1_file(map_path)
+    from bake import map_seed
+    map_sha = map_seed.file_digest(map_path, "sha1")
     if match["map"]["sha1"] != map_sha:
         sys.exit("%s was matched on another map" % args.match)
     if args.area not in match["areas"]:
         sys.exit("no area %s in %s" % (args.area, args.match))
     by_key = {k: i for i, k in key_of.items()}
+    if args.restamp:
+        relief_with = knowledge.layer_settings(json.load(open(args.recipe)), args.area)["relief_with"]
+        sys.exit(restamp(args.out, args.area, map_seed.file_name(map_path), map_sha, by_key, relief_with))
     # A draft area's reading and layers are dry runs; an area that is no draft ships them (the layers under
     # data/overlays, MapOverlay.DEFAULTS).
     draft = bool(match["areas"][args.area].get("draft", True))
@@ -2949,7 +2973,8 @@ def main(argv=None):
             if by_key[key] not in mask:
                 area_of[by_key[key]] = name
                 mask.add(by_key[key])
-    inputs = {"map": {"file": os.path.basename(map_path), "sha1": map_sha}, "match": {"sha1": sha1_file(args.match)}}
+    from bake import map_seed
+    inputs = {"map": {"file": map_seed.file_name(map_path), "sha1": map_sha}, "match": {"sha1": sha1_file(args.match)}}
     in_space, body = None, None
     if args.spaces:
         with open(args.spaces) as handle:

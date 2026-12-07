@@ -2,7 +2,7 @@
 # Lands the current worktree's branch on main: the landing protocol (docs/manual/landing.md) done by one script, compatible
 # with sessions that still land by hand, since both use the same lock, `.git/landing-lock` with its `owner` file.
 #
-#   tools/land.sh --session="RC: name" [--gate | --no-tests] [--bake | --bake-from=OUT] [--changelog-file=FILE | --changelog=TEXT] [--cleanup]
+#   tools/land.sh --session="RC: name" [--gate | --no-tests] [--bake] [--changelog-file=FILE | --changelog=TEXT] [--cleanup]
 #                 [--mmapper=BRANCH] [--wait=MIN] [--queue-wait=MIN] [--after-package=MIN] [--dry-run | --show-tests] [--allow-stale-tools]
 #   tools/land.sh --sha=SHA --name=NAME --session=... [the options above]     (from the shared checkout; FIX.789)
 #     waits first in the queue with NO worktree, checks the disk floor (DISK_FLOOR_GB), then makes <main>-NAME-landing on
@@ -13,15 +13,9 @@
 # for the branch tip (`<git common dir>/gate-results/<sha>.json`, which quick_gate.sh wrote): no record, a failed one
 # (status other than 0) or one made on a dirty tree refuses the landing (exit 5) and names what is wanted; a diff that is
 # only text (*.md, docs/, symlinks) needs none. Both modes wait in the landing queue and need a ready worktree.
-# THE BAKE: after the merge, bake/stale.py decides. A fresh data/world lands with the gate alone (minutes); a stale one needs
-# `--bake`, which runs the release bake, the props layer and one commit of their outputs before the gate (else exit 5).
-# THE TOPIC MODE (the user, 2026-11-18: "bake like once"): `--bake-from=OUT` lands on the preview bake the branch was checked with
-# (tools/preview_bake.sh --steps=land, then --verify, into OUT) instead of baking again. Where a bake is needed, tools/bake_from.py check
-# must accept OUT: a land bake at the branch tip on a clean tracked tree, its --verify passed, and OUT's manifest fresh against the merge
-# result (main moved no bake input); else exit 5 before the gate, nothing pushed (land with --bake then). Accepted, OUT's outputs are
-# copied into data/world (bake_from.py adopt), readings_sides.json is built again on them, and the --bake route goes on from its verify:
-# bake/release.sh --from=10 (world_bake.py --verify, the store push), the props layer when stale, one commit, the gate. `--bake-from-tip=SHA`
-# names the tip when HEAD is not it (tools/land_package.sh: the package's merge of one branch).
+# THE BAKE: after the merge, bake/needs.py decides. A fresh data/world lands with the gate alone (minutes); one that needs a bake
+# needs `--bake`, which runs the release bake and one commit of its outputs before the gate (else exit 5). The props layer is baked
+# before the bake's decision when stale (it is an input of the Godot steps).
 # WHILE A PACKAGE IS LIVE ONLY TEXT TAKES THE LANDING QUEUE (R2 of Fable's exits3 review, 2026-12-04; the starvation of 11-15,
 # 11-16, 11-29 and 12-04: a single gated landing held the queue while its tests crawled behind every worktree's gate, and the
 # package's own land.sh waited 49 min behind three of them). A landing that is not the package's own (tools/godot_slot.sh
@@ -37,7 +31,7 @@
 # are merged by tools/merge_allowlist.py, docs/adr/INDEX.md by tools/adr_index.py, docs/contracts/facts.json and its page by tools/facts.py merge; anything else stops with exit 3); brings what the merge changed into this checkout
 # (tools/sync_checkout.sh: store pull, native libraries, import); runs the gate or tests; takes the push lock (the last merge
 # check and the push only); if main moved meanwhile, merges again, with another round unless only text (*.md, docs/) or only
-# files this branch does not touch moved (and then, when not only text, bake/stale.py still says the merge result is fresh); writes the CHANGELOG.md entry (below) as one commit on top, so a failed landing
+# files this branch does not touch moved (and then, when not only text, bake/needs.py still says the merge result is fresh); writes the CHANGELOG.md entry (below) as one commit on top, so a failed landing
 # leaves none; moves the tickets the landed commits' `Fixes:` trailers name to the pipeline stage `shots` with `landed: <sha>
 # <day>` (tools/land_stages.py, one more commit, taken back with the entry; FIX.791: the trailer is the only source of "landed"); pushes fast-forward only; brings the shared checkout's main along with tools/sync_checkout.sh; with
 # `--cleanup` removes this worktree and branch when the branch reached main.
@@ -87,7 +81,7 @@ cd "$(dirname "$0")/.."
 source tools/machine.sh   # the machine's settings: NICE, SCRATCH (TMPDIR), GATE_JOBS (tools/machine.sh)
 
 session="" tests="" full=0 notests=0 allfast=0 gate=0 show=0 wait_min=20 queue_wait_min=120 dry=0
-changelog_text="" changelog_file="" cleanup=0 mmapper_flag="" bake=0 bake_from="" bake_tip="" allow_stale=0
+changelog_text="" changelog_file="" cleanup=0 mmapper_flag="" bake=0 allow_stale=0
 land_sha="" land_name="" passed=() checkout_behind="" after_package_min=""
 remote="${LAND_REMOTE:-origin}"
 for argument in "$@"; do
@@ -104,8 +98,6 @@ for argument in "$@"; do
     --all-fast) allfast=1 ;;
     --gate) gate=1 ;;
     --bake) bake=1 ;;
-    --bake-from=*) bake_from="${argument#--bake-from=}" bake=1 ;;
-    --bake-from-tip=*) bake_tip="${argument#--bake-from-tip=}" ;;
     --show-tests) show=1 ;;
     --wait=*) wait_min="${argument#--wait=}" ;;
     --queue-wait=*) queue_wait_min="${argument#--queue-wait=}" ;;
@@ -117,7 +109,7 @@ for argument in "$@"; do
     --mmapper=*) mmapper_flag="${argument#--mmapper=}" ;;
     --cleanup|--remove-worktree) cleanup=1 ;;
     # A value option written with a space (`--sha d8380d815`; FIX.856, land-847c) is named as such, not as "unknown".
-    --sha|--name|--session|--tests|--bake-from|--bake-from-tip|--wait|--queue-wait|--after-package|--changelog|--changelog-file|--mmapper)
+    --sha|--name|--session|--tests|--wait|--queue-wait|--after-package|--changelog|--changelog-file|--mmapper)
       echo "land.sh: $argument takes its value as $argument=VALUE (one word; quote the whole: \"$argument=two words\")" >&2; exit 5 ;;
     *) echo "land.sh: unknown argument $argument" >&2; exit 5 ;;
   esac
@@ -125,11 +117,6 @@ done
 [[ -n "$session" ]] || { echo "land.sh: --session=\"<your session's name>\" is required" >&2; exit 5; }
 [[ -z "$changelog_file" || -f "$changelog_file" ]] || { echo "land.sh: --changelog-file=$changelog_file: no such file" >&2; exit 5; }
 [[ -z "$changelog_file" ]] || changelog_file="$(realpath "$changelog_file")"
-if [[ -n "$bake_from" ]]; then
-  [[ -f "$bake_from/preview.stamp" ]] || { echo "land.sh: --bake-from=$bake_from: no preview.stamp there (tools/preview_bake.sh --steps=land --out=DIR)" >&2; exit 5; }
-  bake_from="$(realpath "$bake_from")"
-fi
-[[ -z "$bake_tip" || -n "$bake_from" ]] || { echo "land.sh: --bake-from-tip goes with --bake-from" >&2; exit 5; }
 if (( full + notests + allfast + gate > 1 || (${#tests} > 0 && full + notests > 0) )); then
   echo "land.sh: give at most one of --full, --all-fast, --gate, --no-tests (--tests=... goes with none, --gate or --all-fast)" >&2; exit 5
 fi
@@ -251,11 +238,13 @@ if git rev-parse -q --verify FETCH_HEAD > /dev/null; then
       exit 5
     fi
     gate_status="$(python3 -c 'import json,sys; r = json.load(sys.stdin); print(r.get("status", "?"), "dirty" if r.get("dirty") else "clean", r.get("line", ""))' <<< "$record")"
-    if [[ "${gate_status%% *}" != 0 || "$(cut -d' ' -f2 <<< "$gate_status")" != clean ]]; then
+    if ! accepted="$(python3 tools/gate_results.py accept --head="$tip")"; then
       echo "land.sh: the gate record of $tip is not a pass on this commit: $gate_status" >&2
+      [[ -z "$accepted" ]] || sed 's/^/land.sh: /' <<< "$accepted" >&2
       echo "         fix it and run tools/quick_gate.sh again (or land with --gate)" >&2
       exit 5
     fi
+    [[ -z "$accepted" ]] || sed 's/^/land.sh: /' <<< "$accepted"
     echo "land.sh: gate record of ${tip:0:9}: passed ($(cut -d' ' -f3- <<< "$gate_status"))"
     gated_main="$(python3 -c 'import json,sys; print(json.load(sys.stdin).get("main", ""))' <<< "$record")"
     [[ -z "$gated_main" || "$gated_main" == "$(git rev-parse FETCH_HEAD)" ]] \
@@ -522,9 +511,20 @@ pick() {
   result="${result/picked tests/picked tests ($(tr ',' '\n' <<< "$picked" | grep -c .))}"
   [[ -z "$suggested" ]] || note "suggested, not run (map tier; name them with --tests= to run them): $suggested"
 }
+quick_gate() {
+  local since code said
+  since="$(date +%s)"
+  tools/quick_gate.sh "--base=$1" ${tests//,/ } 9>&-
+  code=$?
+  (( code == 1 )) || return "$code"
+  said="$(python3 tools/gate_results.py accept --head=HEAD "--since=$since")"
+  code=$?
+  while IFS= read -r line; do [[ -z "$line" ]] || note "$line"; done <<< "$said"
+  return "$code"
+}
 run_tests() {
   if (( full )); then tests/run_all.sh --tier=all --no-cache 9>&-
-  elif (( gate )); then tools/quick_gate.sh "--base=$1" ${tests//,/ } 9>&-
+  elif (( gate )); then quick_gate "$1"
   elif (( ! notests )); then
     if (( allfast )); then
       tests/run_all.sh --tier=fast 9>&- || return 1
@@ -564,45 +564,33 @@ for round in 1 2 3; do
   if (( ${#touched[@]} )) && [[ -x tools/claim.sh ]] && ! tools/claim.sh --check "${touched[@]}"; then
     note "the files above are claimed by another session: make sure it knows (SendMessage) before this lands" >&2
   fi
-  # The bake, decided here (the user, 2026-11-07: "land.sh recognizes when baking is required and when not"). bake/stale.py
-  # on the merge result is the one answer: fresh (0) lands with the gate alone; stale (1) needs a bake; only the Godot code
-  # the bake runs changed (3): the probe says whether an output changed (a minute with a kept release, else a trial bake; a passed probe is remembered, FIX.574). A landing that needs a bake runs
-  # the release bake here with --bake (bake/release.sh --run --no-found, its own verify at the end, then the props layer and
-  # one commit of what the manifest lists); without --bake it stops and says so (exit 5), nothing pushed.
-  # Round 1 plans; a later round plans again only when main brought a bake input while the tests ran (replan, step 3 below).
-  if (( round == 1 || replan )) && [[ -f bake/stale.py ]]; then
-    # the map the release bakes from (the store's): held too, so an MMapper map change asks for a bake (review 2026-11-10 item 2)
-    stale_map=(); held_map="$(python3 tools/store_paths.py map 2>/dev/null)" && [[ -f "$held_map" ]] && stale_map=(--map "$held_map")
-    # with --bake-from no probe (its fallback is a trial bake): OUT's own freshness, checked below, decides; else stale.py --decide runs the
-    # probe where only the Godot code changed (and remembers a passed one, FIX.574): the one place that does (quick_gate.sh asks it too)
-    if [[ -n "$bake_from" ]]; then stale="$(python3 bake/stale.py "${stale_map[@]}" 2>&1)"; fresh=$?
-    else stale="$(python3 bake/stale.py --decide "${stale_map[@]}" 2>&1)"; fresh=$?; fi
-    # 4: the probe FAILED, a Godot step of the bake fails with this code: the bake would stop at the same step, so the landing stops here
-    if (( fresh == 4 )); then note "${stale%%$'\n'*}; nothing baked, nothing pushed" >&2; exit 1; fi
-    (( fresh == 3 )) && fresh=1   # unknown (no kept release, a package runs, or --bake-from): a bake answers it
-    # A fresh world must also be one a release verify stamped (FIX.686, FIX.900): world-pending 4 is one unpublished world no
-    # passed verify stamped, which never lands as fresh. The lander holds the invariant whoever calls it.
+  # The bake, decided here (the user, 2026-11-07: "land.sh recognizes when baking is required and when not"). bake/needs.py on
+  # the merge result is the one answer: fresh (0) lands with the gate alone; anything else needs a bake, which --bake runs here
+  # (bake/release.sh --run --no-found, its own verify at the end, then one commit of what the manifest lists); without --bake it
+  # stops and says so (exit 5), nothing pushed. Round 1 decides; a later round again only when main brought a bake input.
+  if (( round == 1 || replan )) && [[ -f bake/needs.py ]]; then
+    if [[ -f tests/test_props_layer_fresh.py ]] && ! python3 -m unittest tests.test_props_layer_fresh > "${TMPDIR:-/tmp}/land-props-fresh.$$.log" 2>&1; then
+      tools/props_bake.sh 9>&- || { note "the props bake failed; nothing pushed" >&2; exit 1; }
+      git add -- data/overlays/props.json.gz
+      git -c user.email=lachupe@gmail.com commit -q -m "Props layer for the landing of $branch" || note "the props bake changed nothing to commit"
+    fi
+    stale_map=(); held_map="$(python3 tools/store_paths.py map 2>/dev/null)" && [[ -e "$held_map/map.txt" ]] && stale_map=(--map "$held_map")
+    stale="$(python3 -m bake.needs "${stale_map[@]}" 2>&1)"; fresh=$?
     if (( fresh == 0 )) && [[ -f tools/store_check.py ]]; then
       pending_line="$(python3 tools/store_check.py world-pending 2>&1)"; pending=$?
-      # 4: no passed verify stamped this world; 0: verified but data/store.json does not record it yet (FIX.671): either way main
-      # would get the new world's tracked files beside the old pack's record, so neither lands as fresh (the Fable read of FIX.900).
-      if (( pending == 4 || pending == 0 )); then
+      if (( pending == 3 || pending == 4 )); then
+        fresh=1; stale="data/world is ${pending_line%%$'\n'*}"
+      elif (( pending == 0 )); then
         note "REFUSED: data/world is fresh against the merge result but ${pending_line%%$'\n'*}" >&2
-        note "a world that is not verified and published never lands as fresh: tools/publish_pending.sh NAME verifies it (release step 10, --no-keep) and publishes it, or land_package.sh --resume NAME; nothing pushed" >&2
+        note "a verified world the store does not record yet never lands as fresh: tools/publish_pending.sh NAME publishes it; nothing pushed" >&2
         exit 5
       fi
     fi
     if (( fresh == 0 )); then
-      note "no bake needed: data/world is fresh against the merge result${bake_from:+ ($bake_from not used)}"
+      note "no bake needed: data/world is fresh against the merge result"
     elif (( ! bake )); then
       note "this landing needs a bake: ${stale%%$'\n'*}; run it again with --bake (nothing pushed)" >&2; exit 5
     else
-      # --bake-from: OUT stands for the release only when tools/bake_from.py accepts it here, on the merge result (before the gate:
-      # a refusal costs nothing). The tip is the branch's own head before the merge, or the one land_package.sh names.
-      if [[ -n "$bake_from" ]]; then
-        python3 tools/bake_from.py check "$bake_from" "--tip=${bake_tip:-$before_merge}" ${stale_map[1]:+"--map=${stale_map[1]}"} \
-          || { note "--bake-from=$bake_from refused (above); land with --bake instead (nothing pushed)" >&2; exit 5; }
-      fi
       # The gate first, once (the user, 2026-11-08: a test that can fail before the bake runs before it, and not again after):
       # a red branch costs the gate's minutes, not a bake. The bake's own verify checks the world it makes.
       GATE_PHASE=before run_tests "$base" || { note "tests failed ($result) before the bake; nothing baked, nothing pushed" >&2; exit 1; }
@@ -611,31 +599,15 @@ for round in 1 2 3; do
       # Only the world pack: the other packs are pushed by their branches; pushing them all re-sent main's older ground
       # pack over a newer one a branch had pushed (m1115at, 2026-11-16).
       push_args="--take-mine --only=world"
-      if [[ -n "$bake_from" ]]; then
-        # what the release writes, taken from OUT; then the release from its verify on (step 10, and the store push, step 11)
-        note "a bake is needed (${stale%%$'\n'*}): taken from the preview bake in $bake_from, not baked again"
-        python3 tools/bake_from.py adopt "$bake_from" || { note "the outputs of $bake_from could not be taken (above); nothing pushed" >&2; exit 1; }
-        python3 tools/bake_from.py readings-sides || { note "readings_sides.json could not be built on the taken land; nothing pushed" >&2; exit 1; }
-        RELEASE_PUSH_ARGS="$push_args" bake/release.sh --run --no-found --no-keep --from=10 9>&- || { note "the release's verify or store push failed on the taken outputs (above); nothing pushed" >&2; exit 1; }
-        made_by="Release outputs of the preview bake (--bake-from) for the landing of $branch (world, props, store push)"
-      else
-        note "a bake is needed (${stale%%$'\n'*}): bake/release.sh --run --no-found"
-        source "$(dirname "${BASH_SOURCE[0]}")/lib/disk_floor.sh"
-        disk_floor_ok "$PWD" "the release bake for $branch" || exit 6
-        RELEASE_PUSH_ARGS="$push_args" bake/release.sh --run --no-found 9>&- || { note "the release bake failed (its verify, above); nothing pushed" >&2; exit 1; }
-        made_by="Release bake for the landing of $branch (world, props, store push)"
-      fi
-      # the props layer reads no baked file (tests/test_props_layer_fresh.py holds its inputs' digest): baked again only when stale
-      if python3 -m unittest tests.test_props_layer_fresh > "${TMPDIR:-/tmp}/land-props-fresh.$$.log" 2>&1; then
-        note "the props layer is fresh: not baked again"
-      else
-        tools/props_bake.sh 9>&- || { note "the props bake failed; nothing pushed" >&2; exit 1; }
-      fi
-      mapfile -t baked < <(python3 bake/manifest.py commits | tr ' ' '\n')   # it prints the paths on one line
-      # one path at a time: a single missing one made one `git add` of all of them add nothing (scripts-1107, 2026-11-08)
-      for f in "${baked[@]}" data/store.json data/overlays/props.json.gz; do [[ -e "$f" ]] && git add -- "$f"; done
+      note "a bake is needed (${stale%%$'\n'*}): bake/release.sh --run --no-found"
+      source "$(dirname "${BASH_SOURCE[0]}")/lib/disk_floor.sh"
+      disk_floor_ok "$PWD" "the release bake for $branch" || exit 6
+      RELEASE_PUSH_ARGS="$push_args" bake/release.sh --run --no-found 9>&- || { note "the release bake failed (its verify, above); nothing pushed" >&2; exit 1; }
+      made_by="Release bake for the landing of $branch (world, store push)"
+      mapfile -t baked < <(python3 bake/manifest.py commits | tr ' ' '\n')
+      for f in "${baked[@]}" data/store.json; do [[ -e "$f" ]] && git add -- "$f"; done
       git -c user.email=lachupe@gmail.com commit -q -m "$made_by" || note "the bake changed nothing to commit"
-      python3 bake/stale.py > /dev/null 2>&1 || { note "data/world is still stale after the bake (bake/stale.py); nothing pushed" >&2; exit 1; }
+      python3 -m bake.needs "${stale_map[@]}" > /dev/null 2>&1 || { note "data/world still needs a bake after the bake (bake/needs.py); nothing pushed" >&2; exit 1; }
     fi
   fi
 
@@ -648,7 +620,7 @@ for round in 1 2 3; do
     if (( ${gated_before_bake:-0} )); then GATE_PHASE=after run_tests "$base" || { note "the tests that read the baked world failed ($result); nothing pushed" >&2; exit 1; }
     else run_tests "$base" || { note "tests failed ($result); nothing pushed" >&2; exit 1; }; fi
   elif (( gate )); then
-    tools/quick_gate.sh "--base=$base" ${tests//,/ } 9>&- || { note "the quick gate failed after merging the moved main; nothing pushed" >&2; exit 1; }
+    quick_gate "$base" || { note "the quick gate failed after merging the moved main; nothing pushed" >&2; exit 1; }
   elif (( ! notests )); then
     if (( allfast )); then
       tests/run_all.sh --tier=fast 9>&- || { note "fast tier failed after merging the moved main; nothing pushed" >&2; exit 1; }
@@ -679,9 +651,9 @@ for round in 1 2 3; do
         rebuild_todo || { git reset -q --hard "$pre_moved_merge"; release; exit 1; }
         # Not text: what main brought may be a bake input this branch does not touch (the Codex review, 2026-11-28). The planner
         # answers on the actual merge result; stale there means the tested world is not this tree's: plan again next round.
-        if printf '%s\n' "${main_moved[@]}" | grep -q -v -E '(\.md$|^docs/)' && [[ -f bake/stale.py ]] \
-            && ! python3 bake/stale.py "${stale_map[@]}" > /dev/null 2>&1; then
-          note "main moved by a bake input while the tests ran (bake/stale.py on the merge result): planning again"
+        if printf '%s\n' "${main_moved[@]}" | grep -q -v -E '(\.md$|^docs/)' && [[ -f bake/needs.py ]] \
+            && ! python3 -m bake.needs "${stale_map[@]}" > /dev/null 2>&1; then
+          note "main moved by a bake input while the tests ran (bake/needs.py on the merge result): planning again"
           git reset -q --hard "$pre_moved_merge"; release; replan=1; continue
         fi
         if printf '%s\n' "${main_moved[@]}" | grep -q -v -E '(\.md$|^docs/)'; then result="$result, not retested after main moved by other files"; fi

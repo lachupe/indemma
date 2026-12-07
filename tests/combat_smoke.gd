@@ -1467,6 +1467,42 @@ func clear_words(director: CombatDirector) -> void:
 			child.queue_free()
 	await process_frame
 
+func until_acting(view: EntityView, action: String, seconds: float = 3.0) -> void:
+	var limit: int = Time.get_ticks_msec() + int(seconds * 1000.0)
+	while Time.get_ticks_msec() < limit and view.actions.acting != action:
+		await process_frame
+
+func cast_end_checks(feed: CombatFeed, actor: EntityView, man: EntityView) -> void:
+	check(Spells.aim_of("armour") == Spells.SELF and Spells.aim_of("fireball") == Spells.TARGET
+		and Spells.aim_of("earthquake") == Spells.AREA, "the spell table says what each spell is thrown at")
+	await create_timer(CombatBlows.RELEASE_WINDOW).timeout
+	feed.receive("MMapper.Combat.Event", {"kind": "cast", "phase": "started", "actor": "a tall man"})
+	await until_idle(man)
+	feed.receive("MMapper.Combat.Event", {"kind": "cast", "phase": "done", "actor": "a tall man", "detail": "armour"})
+	check(doing(man, "cast_break") and not doing(man, "cast_release"),
+		"a self spell is not thrown: the cast pose goes straight to the exit: %s" % man.actions.acting)
+	await until_idle(man)
+	feed.receive("MMapper.Combat.Event", {"kind": "cast", "phase": "started", "actor": "you"})
+	await until_idle(actor)
+	feed.receive("MMapper.Combat.Event", {"kind": "affect", "phase": "up", "actor": "you", "detail": "shield"})
+	check(doing(actor, "cast_break") and not doing(actor, "cast_release") and not actor.casting,
+		"the player's own self spell is let go at its effect, without a throw: %s" % actor.actions.acting)
+	await until_idle(actor)
+	feed.receive("MMapper.Combat.Event", {"kind": "cast", "phase": "started", "actor": "a tall man"})
+	await until_idle(man)
+	feed.receive("MMapper.Combat.Event", {"kind": "cast", "phase": "broken", "actor": "a tall man"})
+	check(doing(man, "cast_lost"), "lost concentration shakes the head: %s" % man.actions.acting)
+	await until_acting(man, "cast_break")
+	check(man.actions.acting == "cast_break", "then lets the cast go: %s" % man.actions.acting)
+	await until_idle(man)
+	feed.receive("MMapper.Combat.Event", {"kind": "cast", "phase": "started", "actor": "a tall man"})
+	await until_idle(man)
+	feed.receive("MMapper.Combat.Event", {"kind": "cast", "phase": "broken", "actor": "a tall man", "detail": "backfire"})
+	check(doing(man, "cast_struck"), "a backfire strikes the chest: %s" % man.actions.acting)
+	await until_acting(man, "cast_break")
+	check(man.actions.acting == "cast_break", "then lets the cast go: %s" % man.actions.acting)
+	await until_idle(man)
+
 func all_idle(views: Array) -> void:
 	for view: EntityView in views:
 		await until_idle(view)
@@ -1510,6 +1546,10 @@ func fix16_checks() -> void:
 		"burning hands is released too: %s" % man.actions.acting)
 	check(not doing(man, "attack") and not doing(man, "attack_unarmed"), "and not swung")
 	check("Burning hands" in words_of(director), "and named: %s" % str(words_of(director)))
+	await until_acting(man, "cast_break")
+	check(man.actions.acting == "cast_break", "the release ends in the cast's exit: %s" % man.actions.acting)
+	await all_idle(everyone)
+	cast_end_checks(feed, actor, man)
 	await all_idle(everyone)
 
 	# A tickle is a short flinch, in smaller words; a shatter a stagger, in larger ones, and short too.
@@ -1821,12 +1861,9 @@ func fix16_step2_checks() -> void:
 	check(actor.target() == "idle", "and gets up after a while: %s" % actor.target())
 	await all_idle(everyone)
 
-	# Affects: a wash in the effect's colour, kept on the figure; a heal only washes; down fades.
 	await clear_words(director)
 	feed.receive("MMapper.Combat.Event", {"kind": "affect", "phase": "up", "actor": "you", "detail": "armour"})
 	check(actor.has_affect("armour") and actor.marks.pulsing(), "armour is kept on the player and washes it")
-	# The user, 2026-12-04: "No need to write text messages on affects, on most of them, i guess. May be armour, shield
-	# and sanctuary down, but for sure not thirsty and hungry": the wash alone, no words, but for a protection lost.
 	check(words_of(director).is_empty(), "and not named: %s" % str(words_of(director)))
 	feed.receive("MMapper.Combat.Event", {"kind": "affect", "phase": "refresh", "actor": "a burly orc", "detail": "bless"})
 	check(orc.has_affect("bless") and orc.marks.pulsing() and words_of(director).is_empty(),
@@ -1840,7 +1877,8 @@ func fix16_step2_checks() -> void:
 	for effect: String in CombatFeed.AFFECTS:
 		check(CombatStates.affect_colour(effect).a <= 0.35, "%s is restrained" % effect)
 	await create_timer(0.7).timeout
-	check(not actor.marks.overlaid() and overlays_back(own_overlays), "the wash passes and leaves the body as it was")
+	check(actor.marks.overlaid() and actor.marks.layer() == actor.marks.shell_material(),
+		"the wash passes and leaves only armour's shell on the body")
 	feed.receive("MMapper.Combat.Event", {"kind": "affect", "phase": "down", "actor": "you", "detail": "armour"})
 	check(not actor.has_affect("armour") and actor.marks.pulsing() and "Armour fades" in words_of(director),
 		"armour wearing off is forgotten, and fades: %s" % str(words_of(director)))

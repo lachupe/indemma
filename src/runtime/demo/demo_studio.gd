@@ -29,8 +29,6 @@ static func ensure_overlay(path: String = OVERLAY) -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path.get_base_dir()))
 	AtomicFile.write_text(path, JsonFile.text(OverlaySchema.empty(), JsonFile.Style.TAB, false))
 
-## The load result finish_load() takes, as the map loader's thread gives it: the studio's map and its overlay,
-## stacked over the regions as any edited overlay is. An error result when the overlay cannot be read.
 static func load_result(path: String = OVERLAY) -> Dictionary:
 	ensure_overlay(path)
 	var map: MapCatalogue = DemoStage.catalogue()
@@ -38,7 +36,8 @@ static func load_result(path: String = OVERLAY) -> Dictionary:
 	overlay.seeding = RoomSeeding.seeded_items
 	if not OverlayIO.load_files(overlay, OverlayIO.stack(path), map):
 		return {"error": "The studio's overlay could not be read: " + overlay.error}
-	return {"catalogue": map, "overlay": overlay, "map_path": "", "overlay_path": path, "stale": {}}
+	return {"catalogue": map, "overlay": overlay, "map_path": "", "overlay_path": path, "stale": {},
+		"landmarks": LandmarkRegistry.read()}
 
 ## The smobs' proposed looks (`git show docs-archive-2026-10-21:docs/model-coverage.md` §3), in notables.json's form;
 ## demo-only, read by a NotableMobs of the studio's own, never the game's table.
@@ -209,9 +208,9 @@ func candidates(group: int, text: String) -> Array[Array]:
 	return found
 
 ## Every body the game draws a figure with, read from its own tables each time the list is shown, so it is never behind
-## them: the kinds' pools and the townsfolk (CreatureCatalogue), the named mobs' models (the game's NotableMobs table)
-## and the player bodies (data/races.json). Each body once, labelled by its file and up to three of its uses, and stood
-## up drawn with that very model, at the height of its first use.
+## them: the kinds' pools and the townsfolk (CreatureCatalogue), the named mobs' looks (the game's NotableMobs
+## look_of()), the models made for mobs (MadeFor) and the player bodies (data/races.json). Each body once, labelled by
+## its file and up to three of its uses, and stood up drawn with that very model, at the height of its first use.
 func game_bodies() -> Array[Array]:
 	var uses: Dictionary[String, Array] = {}
 	var heights: Dictionary[String, float] = {}
@@ -231,11 +230,13 @@ func game_bodies() -> Array[Array]:
 				note_use(uses, heights, path, "kind " + key + " stand-in", TypedRead.num(stand, "height", TypedRead.num(entry, "height")))
 	for path: String in catalogue.fallback_models:
 		note_use(uses, heights, path, "townsfolk", TypedRead.num(catalogue.neutral, "height"))
-	var table: Dictionary = notable_table()
-	for key: String in table:
-		var entry: Dictionary = table[key]
-		for path: Variant in entry.get("models", []):
-			note_use(uses, heights, str(path), "named " + key, TypedRead.num(entry, "height"))
+	var notables: NotableMobsScript = notable_feature()
+	if notables != null:
+		for key: String in notables.notables:
+			var look: Dictionary = notables.look_of(key)
+			note_use(uses, heights, str(look.get("model", "")), "named " + key, TypedRead.num(look, "height"))
+	for key: String in app.mob_db.made_for.by_mob:
+		note_use(uses, heights, str(app.mob_db.made_for.by_mob[key]), "made for " + key, 0.0)
 	var races: Variant = JsonFile.read(RACES)
 	if races is Dictionary:
 		var race_table: Dictionary = races
@@ -250,9 +251,8 @@ func game_bodies() -> Array[Array]:
 	var found: Array[Array] = []
 	for path: String in uses:
 		var used: Array = uses[path]
-		var stem: String = path.get_file().get_basename()
-		# A silhouette is the plain shape drawn where no body is installed, not a body: said so in its row.
-		var shape: String = "silhouette " if path.begins_with(CreatureCatalogue.SILHOUETTE_ROOT) else ""
+		var stem: String = Silhouettes.shape_of(path) if Silhouettes.is_path(path) else path.get_file().get_basename()
+		var shape: String = "silhouette " if Silhouettes.is_path(path) else ""
 		var label: String = "%s%s  (%s%s)" % [shape, stem, ", ".join(used.slice(0, 3)), ", ..." if used.size() > 3 else ""]
 		found.append([label, stem.replace("_", " "), "", {"model": path, "height": heights.get(path, 1.75)}])
 	return found
@@ -281,7 +281,7 @@ func specials() -> Array[Array]:
 		if not entry is Dictionary:
 			continue
 		var special: Dictionary = entry
-		if not ResourceLoader.exists(str(special.get("model", ""))):
+		if not BodyModel.exists(str(special.get("model", ""))):
 			continue
 		var look: Dictionary = {"model": str(special["model"]), "height": TypedRead.num(special, "height", 1.75)}
 		if special.has("archetype"):
@@ -290,12 +290,17 @@ func specials() -> Array[Array]:
 		found.append([title, title, "", look])
 	return found
 
-## The game's own notable table, from its NotableMobs feature.
-func notable_table() -> Dictionary:
+## The game's own NotableMobs feature, or null.
+func notable_feature() -> NotableMobsScript:
 	for feature: Node in app.features:
 		if feature.get_script() == NotableMobsScript and feature != proposals:
-			return feature.get("notables")
-	return {}
+			return feature
+	return null
+
+## The game's own notable table, from its NotableMobs feature.
+func notable_table() -> Dictionary:
+	var feature: NotableMobsScript = notable_feature()
+	return feature.notables if feature != null else {}
 
 func social_table() -> Array:
 	if _socials.is_empty():
