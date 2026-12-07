@@ -32,7 +32,7 @@ import zlib
 # One thread for OpenMP before numpy loads it: a forked child's large sort would wait on its parent's OpenMP team (world_bake.py).
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import abrupt_face, closed_sides, house_solve, landform_field, marsh as marsh_rule, side_record, surface_bake as sb, surface_plates  # noqa: E402
+from bake import abrupt_face, closed_sides, footprint_levels, house_solve, landform_field, marsh as marsh_rule, side_record, surface_bake as sb, surface_plates  # noqa: E402
 from bake.world_io import WorldFolder, as_folder  # noqa: E402
 from bake.common import env, is_deck  # noqa: E402
 
@@ -749,9 +749,13 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     # BAKE.5's verdicts on the final land, the last change to heights.json before the folder is written: each bridge's arch
     from bake.settle import arch_verdicts
     hdoc = folder.load("heights.json")
+    hdoc["spaces"], feet = footprint_levels.stage(hdoc["rooms"], inputs.get("levels") or {}, room_planes.space_levels(inputs.get("levels")), folder, map_path)
     was_closed = {rid: r.get("sides") for rid, r in hdoc["rooms"].items()}; report["closed_sides"] = closed_sides.stage(hdoc["rooms"], folder, map_path, landform_field.canyon_rooms(land))   # BAKE.5 S3 step 2: every closed side, on the final land
     report["exit_sides"] = side_record.apply_map(hdoc["rooms"], map_path); report["opened_sides"] = side_record.opened_since(was_closed, hdoc["rooms"])   # the exits rule: the last word on a side's letter; borders design §7: the sides C before closed_sides and not now
     report["arches"] = arch_verdicts(hdoc, folder.load("water.json"))
+    footprint_levels.lay_meets(hdoc["spaces"], hdoc["rooms"], feet)
+    report["footprint_levels"] = {"by": feet["by"], "unlevelled": feet["unlevelled"],
+                                  "left_off": footprint_levels.left_off(feet["spec"], hdoc["rooms"], feet["blocks"], feet["box"], feet["storeys"], hdoc["spaces"], feet["by"])}
     folder.dump("heights.json", hdoc)
     say("planes and faces: %d bridges arched over their rivers (heights.json fixed `arch`): %s; sides by the map's exits %s" % (len(report["arches"]), json.dumps(report["arches"], sort_keys=True), json.dumps(report["exit_sides"], sort_keys=True)))
     folder.dump("planes_faces.json", report, indent=1, default=str)

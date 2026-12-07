@@ -2106,6 +2106,62 @@
    "state": "open"
   },
   {
+   "id": "space.ground_level",
+   "sees": "how high a space standing in the world draws its ground and stands: a miniature on its FIX.366 level, a space by its front room on that room's floor, a footprint on the land where rooms meet it openly (the front room's floor where it is open toward it, else the open rooms' median where they agree within a step), never a mean of the land across a face",
+   "stage": "planes",
+   "owner": "bake/footprint_levels.py:levels",
+   "record": "heights.json `spaces` {space id: {\"level\"}}",
+   "readers": [
+    "src/shared/map/height/layout_land.gd:space_level",
+    "src/shared/map/world_surface.gd:load_fine"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "func unbaked\\(",
+     "paths": [
+      "src/shared/map/*.gd",
+      "src/shared/map/*/*.gd"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/test_footprint_levels.py",
+    "tests/miniature_lifts_smoke.gd"
+   ],
+   "drawn_check": "tests/ground_edges_smoke.gd (a room and a footprint beside it meet as one ground or with a seam)",
+   "ticket": "FIX.971",
+   "state": "settled"
+  },
+  {
+   "id": "space.meets_ground",
+   "sees": "whether a room and a world footprint beside it meet as one ground (the colours warp across) or keep a straight seam: the room's side toward the footprint is open (neither C nor L, after closed_sides and the exits rule) and its floor within a step of the footprint's level",
+   "stage": "planes",
+   "owner": "bake/footprint_levels.py:meets",
+   "record": "heights.json `spaces` {space id: {\"meets\": [room ids]}}",
+   "readers": [
+    "src/shared/map/height/layout_land.gd:space_meets",
+    "src/shared/map/layout_placement.gd:stand",
+    "src/shared/ground/ground_edges.gd:room_meets_foot"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "func open_toward\\(|func room_foot_gap\\(",
+     "paths": [
+      "src/shared/ground/*.gd"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/test_footprint_levels.py",
+    "tests/test_footprint_levels_baked.py"
+   ],
+   "drawn_check": "tests/ground_edges_smoke.gd (a room the bake says meets a footprint joins it as one ground where both blend)",
+   "ticket": "FIX.971",
+   "state": "settled"
+  },
+  {
    "id": "room.house_floor",
    "sees": "whether a room under a hand's building model stands on the land levelled under the model, in the land's own surface (no built square plate, no turf apron), on the world's land or in a miniature, when it is on its ground (room.on_ground)",
    "stage": "shared rule",
