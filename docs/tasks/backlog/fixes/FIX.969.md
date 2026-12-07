@@ -1,0 +1,52 @@
+---
+id: "FIX.969"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.969 — Front stairs off their plate: 326 rooms
+## Goal and scope
+
+A front stair (FrontStairs, front_stairs.json) never moves; the planes stage makes its room's flat core where its plate holds the
+stairs (bake/planes_region.py core_holding_stairs(), cores_at_stairs()), within the bounds every core keeps (core_may_become(): its
+own block, off other cores, no face side moved past, a step of land at most). The nb1207a bake (main 5639480934) names 326 rooms whose
+front stairs no core within those bounds holds: the stairs stand off their plate there (before the branch about 329; the bounds are
+right, the way-down rule's own; the plates part changed almost nothing on the map). Find why, by kind of room, and make the stairs stand
+on ground the game reads as the room's.
+
+Also (note b of the review): canyon_planes._take() spares ctx.stair_cores, now only the cores that MOVED (3 in that bake); the rule
+should be "a core that holds its front stairs", moved or not.
+
+Fact and owner: house.front / front stairs (src/shared/map/front_stairs.gd FrontStairs); the core: bake/planes_region.py.
+
+## Acceptance
+
+- planes_faces.json `front_stairs_unheld` empty (or each room left named with the reason the bounds give), and no front stair stands
+  off its plate in the game's footing check (surface_plates.box_on_plate()).
+- canyon_planes._take() spares every core that holds its stairs.
+
+## Validation
+
+The planes stage's report and log line ("rooms whose front stairs no core holds"); tests/test_front_stair_plates.py rule tests.
+
+## Decisions and evidence
+
+- 2026-12-07, the Bake reshaping coordinator: 326 is not the intended result but a follow-up, no regression against main.
+- The list: <storage>/bake-logs/20261207-012855-world (planes step log, first 20: 10037 10042 10067 10114 101445 101548 101636 101680
+  101764 101838 101960 101984 102010 103031 10306 103414 103480 103764 1043 104669); the whole list is planes_faces.json
+  `front_stairs_unheld` of that bake (data/world once the test machine's checkout is synced).
+- The review's census on main before the bounds: land rooms with a front stair their plate did not hold: field 159, forest 75,
+  hills 64, mountains 14, rock 11, city 6.
+
+## Handoff / resume
+
+Updated: 2026-12-07 04:10 CET
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: break the 326 down by which bound refuses (block, other core, face, step) from the bake's planes report.
+Blockers / unverified: none

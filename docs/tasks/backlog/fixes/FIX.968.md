@@ -56,13 +56,25 @@ quick_gate.sh with each test named (map tier); one full map tier record on main 
   facts.json building.front_row), so a front whose box the game reads wet is not laid there. Guard:
   tests/test_building_fronts.py reads every laid box as the game does. rules_build_smoke now asks CaveMouth.at_water(). Rebakes in the
   one bake batch; the Bake reshaping session reviews.
+- Old red height_invariants (2026-12-07, arch worker; the Bake reshaping coordinator's call: A, not B, since ADR 0180 names the Fields
+  of Combe as a village that must step): six built plates of Combe's two stepped miniatures (fields-of-combe, dirt-road) read 0.06-0.26
+  off the land at their centre. Their rim is 0.98 units, the fine grid 2 units: none of the four points the centre is read from lies on
+  the plate, so the land there blends the neighbours' steps, and the stage contract re-floored only non-built plates. Fix (branch
+  fix/terrace-subgrid): surface_plates.centre_held() says whether those four points lie inside the plate; refloor_unheld_steps(), called
+  by planes_faces_stage.contract() once the land is final, gives a stepped terrace room whose centre is not held the floor the land reads
+  there, its plate f, its terrace step and its heights.json floor alike; a room the hand states (the terrace row's `held`) keeps its
+  floor (ADR 0180). Fact row miniature.step_floor (owner terrace_steps(), the re-floor part of its rule).
+  On the 12-06 bake: 78 stepped rooms, 74 not held, every one of the 15 off by > 0.05 among them, none held and off.
 
 None yet. The eight reds already red at v0.0.1 (chasm, entrances, float, ground_edges, height_invariants,
 sloping_runs, terrain, ways_ends) are not part of this ticket.
 
 ## Handoff / resume
 
-Updated: 2026-12-06 21:50 CET
-Commit: none
-Implemented: nothing
-Validation: none
+Updated: 2026-12-07
+Commit: fix/terrace-heights 8ee4064f39, landed in 9c186b2af7 (package nb1207e): the stepped terrace's floors reach heights.json; a room
+lifted off its ground keeps its plane in a stepped terrace; a planes tile reads the lifted rooms as its own per-room input
+Validation on 9c186b2af7: height_invariants_smoke plates off 0 of 18592, floors off 0 of 20328, stepped floors off 0 of 74;
+stepped_refloored 15, plates_refloored 127
+Next action: check the six reds of the map tier one by one on 9c186b2af7 (only the terrace one is shown here)
+Blockers / unverified: the other five reds not checked on this bake

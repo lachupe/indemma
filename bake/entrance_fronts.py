@@ -209,12 +209,17 @@ def outside_none(found=None, hand=None):
     """{space id} a hand or the found layer says draw nothing outside (`outside`: "none", or `display` "hidden"; SpaceEntries): Avallone
     over the sea off the White Ship's deck."""
     out = set()
-    for path in (found or os.path.join(ROOT, "data", "overlays", "found.json"), hand or os.path.join(ROOT, "data", "overlays", "layout_hand.json")):
-        if os.path.exists(path):
-            with open(path, encoding="utf-8") as handle:
-                for id, entry in (json.load(handle).get("spaces") or {}).items():
-                    if isinstance(entry, dict) and (entry.get("outside") == "none" or entry.get("display") == "hidden"):
-                        out.add(id)
+    from bake.spaces import found_part
+    found = found or os.path.join(ROOT, "data", "overlays", "found.json")
+    hand = hand or os.path.join(ROOT, "data", "overlays", "layout_hand.json")
+    layers = [found_part(found)["spaces"] if os.path.exists(found) else {}]
+    if os.path.exists(hand):
+        with open(hand, encoding="utf-8") as handle:
+            layers.append(json.load(handle).get("spaces") or {})
+    for spaces in layers:
+        for id, entry in spaces.items():
+            if isinstance(entry, dict) and (entry.get("outside") == "none" or entry.get("display") == "hidden"):
+                out.add(id)
     return out
 
 

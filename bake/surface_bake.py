@@ -345,7 +345,7 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None):
     plates_list = by_piece(pieces, constraint_pieces.PLATE, ids, lambda i: reach.plate_stamp(rooms[i]), lambda keys: pmap(_plate_chunk, keys, workers), reach)
     plate_by_id = dict(zip(ids, plates_list))
     C.plate_by_id = plate_by_id
-    C.terraces = miniature_terraces(rooms, plate_by_id, C.water_held)
+    C.terraces = miniature_terraces(rooms, plate_by_id, C.water_held, set(inputs.get("lifted") or ()))
     socket_undo = {}
     C.sockets = socket_bed.lay(rooms, plate_by_id, inputs.get("sockets") or [], [rv["points"] for rv in inputs.get("rivers") or []], socket_undo,
                                C.beds, pt_of)

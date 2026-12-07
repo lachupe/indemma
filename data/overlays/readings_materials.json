@@ -5,10 +5,10 @@
  ],
  "areas": {},
  "inputs": {
-  "digest": "75375f2c421bed75b6d6f958b075d4e4746a7140d793c596e0eeb6652ae04cd7",
+  "digest": "de5b709e5b855b8fe1313c026e2a91c6515ac4f24d40d1ecd8152bfc4bd0eb73",
   "files": {
    "bake/room_reading.py": "3d0d15bad66455bda0c4e0d44b7c64bfab26797773dbebc9ac535538902b417b",
-   "bake/sky.py": "e6e3297849c73a523bb0802256ea5e28cfcc127991c02fb8dee3d3d6e10d02c6",
+   "bake/sky.py": "f2d12b0b308c72f7c30e48f13f5feeddab9e93a0f6c7d40e78629ea2974b2598",
    "data/overlays/readings_places.json": "1f980e6e80ba72d1d7358916af21ac5b971e4940f9bb0588ecc7f0979c2c64e4",
    "data/overlays/regions.json": "2549dc004806ae691b028c7d198f2d8379f7bb86e4222ad5598ed69b4238753d",
    "data/vocab/dwarven_floor_words.json": "a1abd36696fbb0b986bee2dd930e7e143a88c8163595f0bc7fc891d34f110e6f",

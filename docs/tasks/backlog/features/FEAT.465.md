@@ -70,3 +70,8 @@ Blockers / unverified: none
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): No pictures: a UI feature with no room; nothing shows the link mark beside capture on the top bar.
 Missing view: no room: live UI capture of the top bar with the built-in MMapper connected to MUME, the link mark reading 'Connected NNms and N%' and its tooltip open; also the 'MUME connecting' state
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture at all: the link mark beside capture ('Connected NNms and N%', 'MUME connecting', 'ping blocked') and its tooltip are not shown
+Missing view: not a room picture: live UI capture of the top bar with the built-in MMapper connected to MUME, the mark reading 'Connected NNms and N%' with its tooltip open; also 'MUME connecting' / 'MUME disconnected'

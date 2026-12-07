@@ -85,7 +85,7 @@ class Fixture(unittest.TestCase):
 class Record(Fixture):
     def test_the_files_run_and_the_values_read(self):
         record = self.record()
-        self.assertFalse(record.forked)
+        self.assertEqual(record.unseen, [])
         self.assertEqual(sorted(os.path.basename(p) for p in record.files), ["steps.py", "story.py"])
         code = [os.path.relpath(p, self.root) for p in story_cache.code_of(record.files, self.root)]
         mine = sorted(os.path.basename(p) for p in code if p.startswith(self.pkg))
@@ -174,13 +174,14 @@ class Passes(Fixture):
     """run_passes(): a miss runs the passes and keeps the last shifts; a hit runs none and hands the same bytes back; --story-check
     runs them and fails when the bytes differ."""
 
-    def run_with(self, folder, check=False, shifts=b'{"shifts":{"1":0.5}}'):
+    def run_with(self, folder, check=False, shifts=b'{"shifts":{"1":0.5}}', in_pass=lambda: None):
         import shutil
         calls = []
 
         def main(argv):
             calls.append(argv)
             self.story.run(1)
+            in_pass()
             with open(argv[argv.index("--story-shifts-out") + 1], "wb") as handle:
                 handle.write(shifts)
             return 0
@@ -206,6 +207,13 @@ class Passes(Fixture):
             self.assertTrue(any("read back from the story cache" in m for m in said))
             self.assertEqual(self.run_with(folder, check=True)[1:3], (0, 2))
             self.assertEqual(self.run_with(folder, check=True, shifts=b"{}")[1], 1)
+
+    def test_a_pass_whose_code_the_record_did_not_see_keeps_nothing(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for _ in range(2):
+                self.assertEqual(self.run_with(folder, in_pass=lambda: story_cache.unseen("read a kept result back"))[1:3], (0, 2))
+            self.assertEqual(self.run_with(folder)[1:3], (0, 2))
+            self.assertEqual(self.run_with(folder)[1:3], (0, 0))
 
 
 if __name__ == "__main__":

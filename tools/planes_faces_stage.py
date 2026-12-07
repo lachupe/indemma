@@ -32,7 +32,7 @@ import zlib
 # One thread for OpenMP before numpy loads it: a forked child's large sort would wait on its parent's OpenMP team (world_bake.py).
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import abrupt_face, closed_sides, house_solve, landform_field, marsh as marsh_rule, side_record, surface_bake as sb  # noqa: E402
+from bake import abrupt_face, closed_sides, footprint_levels, house_solve, landform_field, marsh as marsh_rule, side_record, surface_bake as sb, surface_plates  # noqa: E402
 from bake.world_io import WorldFolder, as_folder  # noqa: E402
 from bake.common import env, is_deck  # noqa: E402
 
@@ -693,6 +693,9 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     from bake import fall_cliff, floor_cuts
     from bake.world_io import as_folder
     report["floor_cuts"] = floor_cuts.apply(as_folder(folder), say, skip=set(fall_cliff.falls_of(inputs or {})))
+    levelled = folder.load("heights.json")
+    room_planes.write_levels(levelled["rooms"])
+    folder.dump("heights.json", levelled)
     report["contract"] = contract(pf, folder)
     final = measure("contract")
     lap("contract")
@@ -711,7 +714,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         row = hdoc["rooms"].get(str(rid))
         if row is not None:
             row.setdefault("side_facts", {})[L] = [way, hgt, got]
-    closed_sides.keep_fact_words(hdoc["rooms"], pc.side_facts); room_planes.write_levels(hdoc["rooms"])      # the words' cliffs, held or not, for the last letter pass; FIX.366: the miniatures' levels
+    closed_sides.keep_fact_words(hdoc["rooms"], pc.side_facts)
     folder.dump("heights.json", hdoc)
     say("planes and faces: side facts met on the tiles %d, on the final land %d (lost %d, gained %d); by pass %s; the word cliffs' "
         "sides the stage left to the order: %d, the land holds %d" % (
@@ -746,9 +749,13 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     # BAKE.5's verdicts on the final land, the last change to heights.json before the folder is written: each bridge's arch
     from bake.settle import arch_verdicts
     hdoc = folder.load("heights.json")
+    hdoc["spaces"], feet = footprint_levels.stage(hdoc["rooms"], inputs.get("levels") or {}, room_planes.space_levels(inputs.get("levels")), folder, map_path)
     was_closed = {rid: r.get("sides") for rid, r in hdoc["rooms"].items()}; report["closed_sides"] = closed_sides.stage(hdoc["rooms"], folder, map_path, landform_field.canyon_rooms(land))   # BAKE.5 S3 step 2: every closed side, on the final land
     report["exit_sides"] = side_record.apply_map(hdoc["rooms"], map_path); report["opened_sides"] = side_record.opened_since(was_closed, hdoc["rooms"])   # the exits rule: the last word on a side's letter; borders design §7: the sides C before closed_sides and not now
     report["arches"] = arch_verdicts(hdoc, folder.load("water.json"))
+    footprint_levels.lay_meets(hdoc["spaces"], hdoc["rooms"], feet)
+    report["footprint_levels"] = {"by": feet["by"], "unlevelled": feet["unlevelled"],
+                                  "left_off": footprint_levels.left_off(feet["spec"], hdoc["rooms"], feet["blocks"], feet["box"], feet["storeys"], hdoc["spaces"], feet["by"])}
     folder.dump("heights.json", hdoc)
     say("planes and faces: %d bridges arched over their rivers (heights.json fixed `arch`): %s; sides by the map's exits %s" % (len(report["arches"]), json.dumps(report["arches"], sort_keys=True), json.dumps(report["exit_sides"], sort_keys=True)))
     folder.dump("planes_faces.json", report, indent=1, default=str)
@@ -794,22 +801,31 @@ def contract(pf, world):
                 watered += 1
             plates[rid]["water"] = level_of[reach]
 
+    def read(c):
+        x = (c[0] - box["west"] + 0.5) * FINE - 0.5
+        y = (box["north"] + 0.5 - c[1]) * FINE - 0.5
+        i, j = int(np.floor(x)), int(np.floor(y))
+        cell = fine[j:j + 2, i:i + 2]
+        if cell.shape != (2, 2):
+            return None
+        tx, ty = x - i, y - j
+        return float((cell[0, 0] * (1 - tx) + cell[0, 1] * tx) * (1 - ty) + (cell[1, 0] * (1 - tx) + cell[1, 1] * tx) * ty)
+
     for key, plate in plates.items():
         if plate.get("kind") in ("bridge", "built"):
             continue
         if "water" in plate or is_deck(plate):
             continue
-        fx = (plate["c"][0] - box["west"] + 0.5) * FINE - 0.5
-        fy = (box["north"] + 0.5 - plate["c"][1]) * FINE - 0.5
-        i0, j0 = int(np.floor(fx)), int(np.floor(fy))
-        blk = fine[j0:j0 + 2, i0:i0 + 2]
-        if blk.shape != (2, 2):
+        value = read(plate["c"])
+        if value is None:
             continue
-        tx, ty = fx - i0, fy - j0
-        value = (blk[0, 0] * (1 - tx) + blk[0, 1] * tx) * (1 - ty) + (blk[1, 0] * (1 - tx) + blk[1, 1] * tx) * ty
-        if abs(value - plate["f"]) > 0.05:
+        if abs(value - plate["f"]) > surface_plates.FLOOR_READ:
             plate["f"] = round(float(value), 4)
             refloored += 1
+    hdoc = world.load("heights.json")
+    stepped = surface_plates.refloor_unheld_steps(plates, (surface.get("terraces") or {}).get("list") or (), hdoc["rooms"], read, box)
+    if stepped:
+        world.dump("heights.json", hdoc)
     house_solve.drop_plates(world, surface)     # FEAT.271: the last of the houses' rooms (bake/house_solve.py)
     world.dump("surface.json", surface, end="\n", separators=(",", ":"))
     # every room of water's bed lies under its water at its middle (height_invariants' floors: 98701 A Muddy Sinkhole stood 0.42 over its
@@ -838,7 +854,7 @@ def contract(pf, world):
     # the sea's mask again (bake/sea.py, FEAT.54): classes.bin's water is the tiles' now
     write_sea_mask(world, meta["classes"])
     world.dump("world.json", meta, indent="\t", ensure_ascii=False)
-    return {"plates_refloored": refloored, "plates_of_water": watered,
+    return {"plates_refloored": refloored, "stepped_refloored": stepped, "plates_of_water": watered,
             "water_rooms_bed_over_their_water": sorted(dry_over, key=lambda row: -row[1])}
 
 

@@ -11,7 +11,7 @@ import numpy as np
 from bake import socket_bed
 from bake.ctx import pt_of
 from bake.noise import value_noise
-from bake.grid import rects_meet, rects_overlap
+from bake.grid import FINE, UNIT, rects_meet, rects_overlap
 from bake.surface_math import ang_dir, detail_of, east_units, north_units
 from bake.surface_recipe import (BRIDGE_HALF, BRIDGE_REACH, CLASS_OF, G, HALF, MOB_RING, PORTAL_ROOM, R0, ROCK_NAMES, CARVED_ROCK, ROCK_STAND, R_MIN,
                                  SQUEEZE_SHARE, TILT_MAX, UNIT)
@@ -380,12 +380,14 @@ def eased_rim(r8):
     return [round(float(r8[a] + (r8[(a + 1) % 8] - r8[a]) * u), 3) for a, u in zip(k, t)]
 
 
-def miniature_terraces(rooms, plate_by_id, held=()):
+def miniature_terraces(rooms, plate_by_id, held=(), lifted=()):
     """Each miniature's footprint is one terrace (the coordinator's decision, 2026-10-18, the user: "Miniatures are bigger problems. We draw them
     flat"): its realised rooms side by side are one plate at one level (the median of their floors), no tilt, reaching over the sides they share,
     with the land's skirt round it as round any plate. A miniature on a slope steps (terrace_steps(), ADR 0180: the user, 2026-11-30, of Bree's
     villages at the foot of Bree-hill, "Step a village on a slope"): each of its rooms stands at the land's height under it, the plate of each
     flat at its own level, reaching only over the sides it shares with a room of its level; `held` (the hand's stated rooms) keep their floors.
+    A room `lifted` off its ground (miniature_levels.on_ground()) keeps its plane, as a held room keeps its floor, and has no step: the land
+    does not rise to it (room_planes.write_levels(), FIX.366), and ADR 0180 steps the rooms standing on the land under them.
     Sets the plates in place (a stepped room's plate carries `step`, its level less the terrace's, for miniature_levels()); returns
     [{"rooms", "level", "steps"?}] for surface.json."""
     built = sorted((i for i, p in plate_by_id.items() if p.get("kind") == "built"), key=int)
@@ -425,8 +427,10 @@ def miniature_terraces(rooms, plate_by_id, held=()):
     for root in sorted(groups, key=int):
         members = groups[root]
         level = float(np.float16(float(np.median([rooms[m]["f"] for m in members]))))
-        steps = terrace_steps(members, rooms, land, set(held), level)
-        at = {m: float(np.float16(level + steps.get(m, 0.0))) for m in members}
+        kept = set(lifted) & set(members)
+        steps = terrace_steps(members, rooms, land, set(held) | kept, level)
+        at = {m: float(np.float16(rooms[m]["f"] if steps and m in kept else level + steps.get(m, 0.0))) for m in members}
+        steps = {m: v for m, v in steps.items() if m not in kept}
         for m in members:
             p = plate_by_id[m]
             p["f"] = at[m]
@@ -446,7 +450,9 @@ def miniature_terraces(rooms, plate_by_id, held=()):
             p["terrace"] = root
         row = {"rooms": sorted(members, key=int), "level": level}
         if steps:
-            row["steps"] = {m: round(at[m] - level, 4) for m in sorted(members, key=int)}
+            row["steps"] = {m: round(at[m] - level, 4) for m in sorted(members, key=int) if m in steps}
+            if any(m in held for m in members):
+                row["held"] = sorted((m for m in members if m in held), key=int)
         out.append(row)
     return out
 
@@ -529,3 +535,47 @@ def terrace_steps(members, rooms, land, held, level):
 
 def plate_plane(p, dx, dy):
     return p["f"] + p["tilt"][0] * dx + p["tilt"][1] * dy
+
+
+FLOOR_READ = 0.05
+
+
+def centre_held(plate, box):
+    """Whether the four fine points the land is read from at the plate's centre (bilinearly, as the game and the checks read it) all lie
+    inside the plate's flat (its least rim radius): only then does the land at its centre read its floor. A plate narrower than the fine grid
+    (a stepped terrace room of a miniature, ADR 0180) holds none of them: its centre reads its neighbours' steps."""
+    fx = (plate["c"][0] - box["west"] + 0.5) * FINE - 0.5
+    fy = (box["north"] + 0.5 - plate["c"][1]) * FINE - 0.5
+    i0, j0 = math.floor(fx), math.floor(fy)
+    reach = min(plate.get("rim") or [0.0])
+    return all(math.hypot((i - fx) * UNIT, (j - fy) * UNIT) <= reach for i in (i0, i0 + 1) for j in (j0, j0 + 1))
+
+
+def refloor_unheld_steps(plates, terraces, floors, read, box):
+    """A stepped terrace room (`terraces`: surface.json's terraces list, its `steps`) whose centre the land cannot hold (centre_held()) takes
+    the floor the land reads there (`read(c)`: the land at a plate's centre, or None off the grid), once the land is final
+    (planes_faces_stage.contract()): its plate's `f`, its step in its terrace row and its room's floor (`floors`: heights.json rooms) move
+    together, so the game's floor, the plate and the land agree, and a stand it carries moves with it. No other room's row is read off its
+    floor (miniature_levels.off_storey_rows() reads the land under a room on another storey, and a room of water under the water): nothing
+    else moves. A room the hand states (the row's `held`) keeps its floor (ADR 0180). Returns the rooms moved."""
+    moved = []
+    for terrace in terraces:
+        steps = terrace.get("steps") or {}
+        held = set(terrace.get("held") or ())
+        for rid in sorted(steps, key=int):
+            plate = plates.get(rid)
+            if rid in held or plate is None or plate.get("kind") != "built" or centre_held(plate, box):
+                continue
+            value = read(plate["c"])
+            if value is None or abs(value - plate["f"]) <= FLOOR_READ:
+                continue
+            value = round(float(value), 4)
+            steps[rid] = round(float(steps[rid]) + value - float(plate["f"]), 4)
+            plate["f"] = value
+            row = floors.get(rid)
+            if row is not None and "floor" in row:
+                if "stand" in row:
+                    row["stand"] = round(float(row["stand"]) + value - float(row["floor"]), 4)
+                row["floor"] = value
+            moved.append(rid)
+    return moved

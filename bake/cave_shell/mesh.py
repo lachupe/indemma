@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from bake import side_checks
 from bake.cave_shell import aprons, field as fields, outline, rooms
 from bake.noise import value_noise
 
@@ -97,7 +98,15 @@ def own_height(place, r):
 
 
 def heights(f, px, py):
-    """(floor, ceiling) at plan points: the rooms' own, blended so no step stands at a seam."""
+    """(floor, ceiling) at plan points: the rooms' own, blended so no step stands at a seam, no steeper than the walk between two linked
+    rooms (graded()), ramped over the side passages (ramped())."""
+    fl, ce = blended(f, px, py)
+    fl, ce = graded(f, px, py, fl, ce)
+    return ramped(f, px, py, fl, ce)
+
+
+def blended(f, px, py):
+    """(floor, ceiling) at plan points: the rooms' own, each weighed by how near it lies, under any built room of a storey above."""
     total, fl, ce = np.zeros(px.shape), np.zeros(px.shape), np.zeros(px.shape)
     for r in f.members:
         (cx, cy), (hx, hy) = r.centre, r.half
@@ -107,24 +116,75 @@ def heights(f, px, py):
         fl += w * r.floor
         ce += w * (r.floor + room_height(f.place, r))
     fl, ce = fl / total, ce / total
-    for o in f.place.rooms.values():      # under a built room of a storey above, the blend of a tall neighbour's ceiling stops too
+    for o in f.place.rooms.values():
         if o.storey > f.storey and not o.shell and o not in f.place.voids:
             (cx, cy), (hx, hy) = o.centre, o.half
             under = (np.abs(px - cx) < hx + 0.5) & (np.abs(py - cy) < hy + 0.5)
             top = UNDER_ROOM if o.storey == f.storey + 1 else (o.storey - f.storey) * LEVEL - 0.3
             ce = np.where(under, np.minimum(ce, fl + top), ce)
-    fl, ce = toward_open(f, px, py, fl, ce)
-    return ramped(f, px, py, fl, ce)
-
-
-def toward_open(f, px, py, fl, ce):
-    for o in getattr(f, "open", []):
-        (cx, cy), (hx, hy) = o.centre, o.half
-        share = 1.0 - np.clip(past_box((cx - hx, cy - hy, cx + hx, cy + hy), px, py) / OPEN_LEVEL, 0.0, 1.0)
-        tall = ce - fl
-        fl = fl + (o.floor - fl) * share
-        ce = fl + tall
     return fl, ce
+
+
+WALK_APART = 0.5
+WALK_GRADE = side_checks.WALK_STEP / WALK_APART
+GRADE_SAMPLE = 0.25
+
+
+def path_points(path, apart=GRADE_SAMPLE):
+    """Points along a walking line, about `apart` apart, both ends included."""
+    pts = [np.asarray([path[0]], float)]
+    for (x0, y0), (x1, y1) in zip(path[:-1], path[1:]):
+        n = max(2, int(np.hypot(x1 - x0, y1 - y0) / apart) + 1)
+        t = np.linspace(0.0, 1.0, n)[1:]
+        pts.append(np.stack([x0 + (x1 - x0) * t, y0 + (y1 - y0) * t], 1))
+    return np.concatenate(pts)
+
+
+def grades(f):
+    """The ramps of the storey's linked rooms whose blended floor along their walking line is steeper than the walk (WALK_GRADE): each
+    (room, foot, head) two lines, from the lower room's floor to the shared side's mouth and on to the upper room's, each as long as the
+    rise at the walk's grade needs. Pairs that walk within the grade have none."""
+    if getattr(f, "grade_ramps", None) is not None:
+        return f.grade_ramps
+    ids = {r.id for r in f.members}
+    f.grade_ramps = []
+    for a, b, _way, path in getattr(f.place, "links", []):
+        if a not in ids or b not in ids or len(path) != 3:
+            continue
+        ra, rb = f.place.rooms[a], f.place.rooms[b]
+        pts = path_points(path)
+        fl, _ce = blended(f, pts[:, 0], pts[:, 1])
+        run = np.hypot(*np.diff(pts, axis=0).T)
+        if (np.abs(np.diff(fl)) <= WALK_GRADE * run + 1e-9).all():
+            continue
+        half = abs(rb.floor - ra.floor) / WALK_GRADE / 2.0
+        mouth = np.asarray(path[1], float)
+        middle = (ra.floor + rb.floor) / 2.0
+        for room, centre in ((ra, path[0]), (rb, path[2])):
+            toward = np.asarray(centre, float) - mouth
+            end = mouth + toward * min(1.0, half / max(np.hypot(*toward), 1e-9))
+            f.grade_ramps.append((room, (end[0], end[1], room.floor), (mouth[0], mouth[1], middle)))
+    return f.grade_ramps
+
+
+def graded(f, px, py, fl, ce):
+    """(floor, ceiling) with grades()' ramps laid over the blend like ramped()'s passages, the nearest ramp's line taking each point; the
+    roof keeps the height it had over it."""
+    ramps = grades(f)
+    if not ramps:
+        return fl, ce
+    best_off, best_ramp, best_reach = np.full(px.shape, np.inf), np.zeros(px.shape), np.zeros(px.shape)
+    for r, foot, head in ramps:
+        ramp, off = fields.passage_ramp(px, py, foot, head)
+        take = off < best_off
+        best_off = np.where(take, off, best_off)
+        best_ramp = np.where(take, ramp, best_ramp)
+        best_reach = np.where(take, fields.WAY_NARROW * r.size.way + fields.PASSAGE_PAST, best_reach)
+    t = np.clip((best_off - best_reach) / PASSAGE_FADE, 0.0, 1.0)
+    share = 1.0 - t * t * (3.0 - 2.0 * t)
+    tall = ce - fl
+    fl = fl + (best_ramp - fl) * share
+    return fl, fl + tall
 
 
 PASSAGE_FADE = 2.0     # units past a side passage's hollow over which its ramp eases out to the storey's own floor and roof
@@ -212,8 +272,8 @@ def normals(v, tri):
 def floor_field(f, X, Y, CF, seed):
     """The cave's ground. Flat on the walking lines, where figures stand and under every way up or down (stands_flat()), so nobody walks
     on a bump and a way reaches its storey; away from them it rolls, rises to
-    meet the wall, and past the rooms of a vast place it heaps into mounds. Never under the walked level. Level at a side a way crosses into
-    a built room (OPEN_LEVEL), whose floor it meets there, and at a way out's flat end."""
+    meet the wall, and past the rooms of a vast place it heaps into mounds. Never under the walked level. Level, at its own room's floor, at a side a way
+    crosses into a room it does not draw (OPEN_LEVEL), whose ground meets it there (MapElevation.holds_level()), and at a way out's flat end."""
     base, _ = heights(f, X, Y)
     share, own = way_floors(f, X, Y)
     base = base + share * (own - base)      # a way stands at its own room's floor, not at the blend of its neighbours' (FIX.931, 60833)

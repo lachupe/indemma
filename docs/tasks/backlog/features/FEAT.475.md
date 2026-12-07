@@ -84,3 +84,8 @@ Implemented: see Acceptance.
 Validation: tools/quick_gate.sh on the branch.
 Next action: slices B-F migrate their callers; lower the ceilings in tests/hud_style_ratchet.json as they land.
 Blockers / unverified: no picture taken (packages ran); the UI scale and the hover look are unseen on a screen.
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture at all: UI scale, the one highlight, naming tooltips, list rows and size classes are not shown on a screen
+Missing view: not a room picture: HUD/window captures at two UI scales, a hovered list row (the one highlight), an open tooltip, and a window at a small and a large size class
