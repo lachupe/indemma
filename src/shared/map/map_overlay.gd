@@ -172,7 +172,7 @@ func _owns_memo(what: String) -> bool:
 		var site: String = what
 		for frame: Variant in stack:
 			var at: Dictionary = frame
-			if str(at.get("function", "")) not in ["_owns_memo", "_resolve_body", "map_facts", "resolve"]:
+			if str(at.get("function", "")) not in ["_owns_memo", "remembered_look", "remembered_map_facts", "resolve_body", "map_facts", "resolve"]:
 				site = "%s:%s %s" % [at.get("source", "?"), at.get("line", 0), at.get("function", "?")]
 				break
 		_warned_lock.lock()
@@ -182,6 +182,44 @@ func _owns_memo(what: String) -> bool:
 		if fresh:
 			push_warning("MapOverlay.%s asked of the live overlay from a worker thread, at %s (ARCH.27: resolve a snapshot())" % [what, site])
 	return false
+
+func remembered_look(catalogue: MapCatalogue, key: String, patches: Array, make: Callable) -> Dictionary:
+	if not _owns_memo("resolve"):
+		return make.call()
+	if not is_same(catalogue, _resolved_catalogue):
+		_resolved.clear()
+		_resolved_catalogue = catalogue
+	var kept: Array = _resolved.get(key, [])
+	if _kept_for(kept, patches):
+		return (kept[patches.size()] as Dictionary).duplicate(true)
+	var result: Dictionary = make.call()
+	var entry: Array = patches.duplicate()
+	entry.append(result.duplicate(true))
+	_resolved[key] = entry
+	return result
+
+func _kept_for(kept: Array, patches: Array) -> bool:
+	if kept.size() != patches.size() + 1:
+		return false
+	for at: int in patches.size():
+		if not is_same(kept[at], patches[at]):
+			return false
+	return true
+
+func remembered_map_facts(catalogue: MapCatalogue, id: String, read: Callable) -> Array:
+	if not _owns_memo("map_facts"):
+		return read.call(catalogue, id)
+	var layout: MapLayout = catalogue.layout
+	var stamp := PackedInt64Array([catalogue.get_instance_id(), layout.get_instance_id() if layout != null else 0,
+		layout.version if layout != null else 0, layout.places.version if layout != null else 0])
+	if stamp != _map_facts_stamp:
+		_map_facts.clear()
+		_map_facts_stamp = stamp
+	var found: Array = _map_facts.get(id, [])
+	if found.is_empty():
+		found = read.call(catalogue, id)
+		_map_facts[id] = found
+	return found
 
 func forget_resolved() -> void:
 	_resolved.clear()

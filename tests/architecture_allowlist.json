@@ -317,7 +317,6 @@
 			"res://src/runtime/bodies/floating_text.gd": 1,
 			"res://src/runtime/world/ground_discovery.gd": 87,
 			"res://src/runtime/world/ground_textures.gd": 17,
-			"res://src/shared/map/map_overlay.gd": 1,
 			"res://src/runtime/rooms/map_props.gd": 8,
 			"res://src/runtime/rooms/map_terrain.gd": 4,
 			"res://src/runtime/world/room_occupants_bodies.gd": 13,
