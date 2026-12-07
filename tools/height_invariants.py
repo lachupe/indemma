@@ -41,6 +41,7 @@ from bake.socket_bed import lift_of  # noqa: E402
 FLOOR_TOL = 0.06
 STAND_RING = 3.0
 RING_TOL = 0.3
+STEP_FLOOR_TOL = 0.001
 AUDITS = {"misty": ["--block=430,470,-75,-40"], "redhorn": ["--area=the Redhorn Pass"]}
 AUDIT_ROW = re.compile(r"^\s*([\d.]+)\s+(\d+) .{20} +(-?[\d.]+) (\w+)\s+-> +(\d+) .{20} +(-?[\d.]+)\s+(said|UNSAID)\s*$")
 
@@ -103,11 +104,29 @@ def contract(census, world):
             worst = max(worst, abs(v - want))
         if worst > RING_TOL:
             ring_off.append([round(worst, 1), i, p.get("class", "")])
+    steps_off = stepped_floors_off(doc, heights)
     for rows in (plates_off, floors_off, ring_off):
         rows.sort(reverse=True)
-    return {"plates": {"checked": plates, "off": len(plates_off), "rows": plates_off},
+    return {"steps": {"checked": steps_off[0], "off": len(steps_off[1]), "rows": steps_off[1]},
+            "plates": {"checked": plates, "off": len(plates_off), "rows": plates_off},
             "floors": {"checked": floors, "off": len(floors_off), "rows": floors_off},
             "ring": {"checked": ring, "off": len(ring_off), "squeezed": len(squeezed), "rows": ring_off}}
+
+
+def stepped_floors_off(surface, heights):
+    """(checked, rows): each room of a stepped terrace (surface.json `terraces`, ADR 0180) whose floor in heights.json, where the game stands
+    it, is not its plate's floor."""
+    rows, checked = [], 0
+    for terrace in (surface.get("terraces") or {}).get("list") or ():
+        for rid in terrace.get("steps") or {}:
+            row, plate = heights["rooms"].get(rid), surface["plates"].get(rid)
+            if row is None or plate is None or "floor" not in row:
+                continue
+            checked += 1
+            gap = abs(float(row["floor"]) - float(plate["f"]))
+            if gap > STEP_FLOOR_TOL:
+                rows.append([round(gap, 3), rid])
+    return checked, sorted(rows, reverse=True)
 
 
 def audit(census_path, map_path):
@@ -152,8 +171,9 @@ def main():
         with open(options["json"], "w") as handle:
             handle.write(text)
     c = report["contract"]
-    print("height invariants (%s, %s): plates off %d of %d; floors off %d of %d; ring off %d of %d; compare %s; audit %s" % (
-        world, mode, c["plates"]["off"], c["plates"]["checked"], c["floors"]["off"], c["floors"]["checked"], c["ring"]["off"], c["ring"]["checked"],
+    print("height invariants (%s, %s): plates off %d of %d; floors off %d of %d; stepped floors off %d of %d; ring off %d of %d; compare %s; audit %s" % (
+        world, mode, c["plates"]["off"], c["plates"]["checked"], c["floors"]["off"], c["floors"]["checked"], c["steps"]["off"], c["steps"]["checked"],
+        c["ring"]["off"], c["ring"]["checked"],
         c.get("compare", {}).get("count", "-"), {k: "%d (%d unsaid)" % (v["over"], v["unsaid"]) for k, v in report["audit"].items()}))
 
 

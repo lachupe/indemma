@@ -63,6 +63,7 @@ from bake.surface_features import (drop_kind, open_sides_sets, open_water_areas,
                                    summit_features, water_areas)
 from bake import canyon_gorge  # noqa: E402
 from bake import house_pads, socket_bed, socket_fit  # noqa: E402
+from bake.miniature_levels import on_ground  # noqa: E402
 from bake.surface_window import (BAND_OFF_WALK, COVER_LOOK, JOIN_FLOORS, JOIN_REACH, bilinear_pts, cut_cover, cut_joins,  # noqa: E402,F401
                                  objects_for_window, raster_areas, raster_corridors, raster_cuts, raster_plates, raster_summits,
                                  river_distance, strip_coords, tension_window, tile_weight, window_B, window_of)
@@ -345,7 +346,8 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None):
     plates_list = by_piece(pieces, constraint_pieces.PLATE, ids, lambda i: reach.plate_stamp(rooms[i]), lambda keys: pmap(_plate_chunk, keys, workers), reach)
     plate_by_id = dict(zip(ids, plates_list))
     C.plate_by_id = plate_by_id
-    C.terraces = miniature_terraces(rooms, plate_by_id, C.water_held)
+    C.terraces = miniature_terraces(rooms, plate_by_id, C.water_held,
+                                    {str(r) for r, e in ((inputs.get("levels") or {}).get("rooms") or {}).items() if not on_ground(e)})
     socket_undo = {}
     C.sockets = socket_bed.lay(rooms, plate_by_id, inputs.get("sockets") or [], [rv["points"] for rv in inputs.get("rivers") or []], socket_undo,
                                C.beds, pt_of)

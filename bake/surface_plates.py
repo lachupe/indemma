@@ -380,12 +380,14 @@ def eased_rim(r8):
     return [round(float(r8[a] + (r8[(a + 1) % 8] - r8[a]) * u), 3) for a, u in zip(k, t)]
 
 
-def miniature_terraces(rooms, plate_by_id, held=()):
+def miniature_terraces(rooms, plate_by_id, held=(), lifted=()):
     """Each miniature's footprint is one terrace (the coordinator's decision, 2026-10-18, the user: "Miniatures are bigger problems. We draw them
     flat"): its realised rooms side by side are one plate at one level (the median of their floors), no tilt, reaching over the sides they share,
     with the land's skirt round it as round any plate. A miniature on a slope steps (terrace_steps(), ADR 0180: the user, 2026-11-30, of Bree's
     villages at the foot of Bree-hill, "Step a village on a slope"): each of its rooms stands at the land's height under it, the plate of each
     flat at its own level, reaching only over the sides it shares with a room of its level; `held` (the hand's stated rooms) keep their floors.
+    A room `lifted` off its ground (miniature_levels.on_ground()) keeps its plane, as a held room keeps its floor, and has no step: the land
+    does not rise to it (room_planes.write_levels(), FIX.366), and ADR 0180 steps the rooms standing on the land under them.
     Sets the plates in place (a stepped room's plate carries `step`, its level less the terrace's, for miniature_levels()); returns
     [{"rooms", "level", "steps"?}] for surface.json."""
     built = sorted((i for i, p in plate_by_id.items() if p.get("kind") == "built"), key=int)
@@ -425,8 +427,10 @@ def miniature_terraces(rooms, plate_by_id, held=()):
     for root in sorted(groups, key=int):
         members = groups[root]
         level = float(np.float16(float(np.median([rooms[m]["f"] for m in members]))))
-        steps = terrace_steps(members, rooms, land, set(held), level)
-        at = {m: float(np.float16(level + steps.get(m, 0.0))) for m in members}
+        kept = set(lifted) & set(members)
+        steps = terrace_steps(members, rooms, land, set(held) | kept, level)
+        at = {m: float(np.float16(rooms[m]["f"] if steps and m in kept else level + steps.get(m, 0.0))) for m in members}
+        steps = {m: v for m, v in steps.items() if m not in kept}
         for m in members:
             p = plate_by_id[m]
             p["f"] = at[m]
@@ -446,7 +450,7 @@ def miniature_terraces(rooms, plate_by_id, held=()):
             p["terrace"] = root
         row = {"rooms": sorted(members, key=int), "level": level}
         if steps:
-            row["steps"] = {m: round(at[m] - level, 4) for m in sorted(members, key=int)}
+            row["steps"] = {m: round(at[m] - level, 4) for m in sorted(members, key=int) if m in steps}
             if any(m in held for m in members):
                 row["held"] = sorted((m for m in members if m in held), key=int)
         out.append(row)

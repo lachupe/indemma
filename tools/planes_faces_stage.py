@@ -693,6 +693,9 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     from bake import fall_cliff, floor_cuts
     from bake.world_io import as_folder
     report["floor_cuts"] = floor_cuts.apply(as_folder(folder), say, skip=set(fall_cliff.falls_of(inputs or {})))
+    levelled = folder.load("heights.json")
+    room_planes.write_levels(levelled["rooms"])
+    folder.dump("heights.json", levelled)
     report["contract"] = contract(pf, folder)
     final = measure("contract")
     lap("contract")
@@ -711,7 +714,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         row = hdoc["rooms"].get(str(rid))
         if row is not None:
             row.setdefault("side_facts", {})[L] = [way, hgt, got]
-    closed_sides.keep_fact_words(hdoc["rooms"], pc.side_facts); room_planes.write_levels(hdoc["rooms"])      # the words' cliffs, held or not, for the last letter pass; FIX.366: the miniatures' levels
+    closed_sides.keep_fact_words(hdoc["rooms"], pc.side_facts)
     folder.dump("heights.json", hdoc)
     say("planes and faces: side facts met on the tiles %d, on the final land %d (lost %d, gained %d); by pass %s; the word cliffs' "
         "sides the stage left to the order: %d, the land holds %d" % (
