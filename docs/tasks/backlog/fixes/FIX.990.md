@@ -1,5 +1,5 @@
 ---
-id: "FIX.p-piece-store-drop-kinds-no-step-owns"
+id: "FIX.990"
 kind: "fix"
 status: "open"
 priority: "P3"
@@ -8,7 +8,7 @@ renamed_from: []
 owner: "unassigned"
 ---
 
-# FIX.p-piece-store-drop-kinds-no-step-owns — Piece store: drop kinds no step owns
+# FIX.990 — Piece store: drop kinds no step owns
 ## Goal and scope
 
 The user, 2026-12-07, requested a P3 ticket for "orphan store pieces" — "drop kinds no step owns".
@@ -33,7 +33,7 @@ On the test machine, exercise an existing store with an orphan kind and a curren
 
 Duplicate search: `task_index.py find` for "orphan", "orphaned", "orphan store", "step owns", "obsolete kind" and "no longer owned" found no record covering this scope. FEAT.517 covers ownership guards, not retirement cleanup.
 
-Filed provisionally because origin was unreachable. Reserve its numbered ID with `task_index.py assign` before landing; the provisional ID is not landable.
+Its numbered ID was reserved through origin.
 
 ## Handoff / resume
 
@@ -41,5 +41,5 @@ Updated: 2026-12-07
 Commit: ticket only
 Implemented: nothing; P3 intake only
 Validation: duplicate search only; no tests, bake or store mutation
-Next action: reserve the numbered ID when origin is reachable, then leave queued at P3
-Blockers / unverified: numbered ID reservation; no orphan count or runtime reproduction supplied
+Next action: leave queued at P3
+Blockers / unverified: no orphan count or runtime reproduction supplied
