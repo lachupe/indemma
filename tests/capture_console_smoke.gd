@@ -13,7 +13,7 @@ extends "res://tests/test_support.gd"
 const MapSource = preload("res://tests/map_source.gd")
 const COMMANDS: Array[String] = ["#echo hello", "#goto 4951", "#wait rooms_ready", "#cam orbit 0 0.8 40", "#hour 21",
 	"#bogus", "#shot smoke-shot", "#open settings graphics", "#feed FEED", "#open program", "#close all", "#mobs off",
-	"#doors open", "#cam prop no_such_kind", "#hide land,water", "#hide nowhere", "#dump near -5 -5 5 5", "#hide none"]
+	"#doors open", "#cam prop no_such_kind", "#hide land,water", "#hide nowhere", "#dump near -5 -5 5 5", "#hide none", "#cam pose 3481.07 14.26 1200.4 90 45.8", "#cam pose 1 2"]
 
 var failed: bool = false
 var app: MapExplorer
@@ -98,6 +98,10 @@ func run() -> void:
 		check(bool(replies[14]["ok"]) and not bool(replies[15]["ok"]) and "no layer" in str(replies[15].get("error", "")) and bool(replies[17]["ok"]),
 			"#hide takes layers and none, and refuses a layer it does not know: %s" % [replies[15].get("error", "")])
 		check(bool(replies[16]["ok"]) and replies[16].get("lines") is Array, "#dump near answers its lines: %s" % [replies[16].get("error", "")])
+		check(bool(replies[18]["ok"]) and not bool(replies[19]["ok"]) and "needs" in str(replies[19].get("error", "")),
+			"#cam pose takes the recorded position and angles and refuses a short line: %s" % [replies[19].get("error", "")])
+		check(is_equal_approx(rad_to_deg(app.rig.pitch), 45.8) and is_equal_approx(rad_to_deg(-app.rig.yaw), 90.0),
+			"#cam pose sets the orbit's heading and pitch as recorded")
 	var goto_at: int = events.find("goto_done")
 	var rooms_at: int = events.find("rooms_ready")
 	check(goto_at >= 0 and rooms_at > goto_at, "The goto's events in order, goto_done before rooms_ready: %s" % [events])

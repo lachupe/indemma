@@ -353,7 +353,8 @@ def ticket_brief(row: dict, text: str) -> dict:
             "clauses": clauses_of(str(request.get("description") or "")),   # a FIX's prose is no list of asks
             "sides": sides_of(side_words) + [v for line in VIEWS_LINE.findall(text) for v in line.split() if v == "far"],
             "outcome": outcome, "earlier_failures": len(failed), "path": row["path"],
-            "request_picture": request_picture(text), "changed": room_changes.changed(row["id"]),
+            "request_picture": request_picture(text), "camera": (request.get("picture") or {}).get("camera") or {},
+            "changed": room_changes.changed(row["id"]),
             "retake": last_retake(text)}
 
 
@@ -372,11 +373,29 @@ def request_picture(text: str) -> str:
     return str(found) if found else ""
 
 
-def views_for(ident: str, room: str, sides: list[str]) -> list[tuple[str, str]]:
-    """(picture stem, #view spec) for one room: play view(s), eyes on each named side, overview, close."""
+def player_pose(camera: dict | None) -> str:
+    """The `pose` view fields (X:Y:Z:HEADING:DOWN) of the camera the client recorded with the player's request
+    (src/runtime/features/request_picture.gd camera_facts); '' when the request holds no complete one."""
+    if not isinstance(camera, dict):
+        return ""
+    position = camera.get("position")
+    try:
+        x, y, z = (float(v) for v in position)
+        heading, down = float(camera["heading_degrees"]), float(camera["looking_down_degrees"])
+    except (TypeError, ValueError, KeyError):
+        return ""
+    return f"{x:g}:{y:g}:{z:g}:{heading:g}:{down:g}"
+
+
+def views_for(ident: str, room: str, sides: list[str], camera: dict | None = None) -> list[tuple[str, str]]:
+    """(picture stem, #view spec) for one room: the player's own camera first when the request recorded one, play
+    view(s), eyes on each named side, overview, close."""
     flat = [s for s in sides if s in BEARINGS][:2]
     tag = ident.replace(".", "_")
     out = []
+    pose = player_pose(camera)
+    if pose:
+        out.append((f"{room}-player", f"{tag}__{room}-player:{room}:pose:{pose}"))
     for side in flat or ["north", "south"]:
         out.append((f"{room}-play-{side}", f"{tag}__{room}-play-{side}:{room}:orbit:{BEARINGS[side]}:0.7:46"))
     for side in flat:
@@ -406,7 +425,8 @@ SETUP_WORDS = [
     (re.compile(r"\b(night|midnight|dusk|dark sky)\b", re.I), "#hour 22"),
     (re.compile(r"\b(winter|snow(?:y|fall)?)\b", re.I), "#season winter"),
 ]
-RESETS = {"hud": "#hud hide", "open": "#close all", "mobs": "#mobs off", "hour": "#hour 12.5", "season": "#season default",
+NOON = "12.5"
+RESETS = {"hud": "#hud hide", "open": "#close all", "mobs": "#mobs off", "hour": f"#hour {NOON}", "season": "#season default",
           "weather": "#weather clear", "discovery": "#discovery off", "ground": "#ground off"}
 
 
@@ -460,9 +480,10 @@ def plan_capture(ids: list[str], stage: str | None, out: Path, root: Path = ROOT
             brief["rooms"] = [r for r in re.findall(r"\d{1,6}", named[-1])][:MAX_ROOMS]
         setups = setups_of(text, brief["words"])
         brief["setup"] = [line for setup in setups for line in setup]
-        views = [v for room in brief["rooms"] for v in views_for(row["id"], room, brief["sides"])]
+        views = [v for n, room in enumerate(brief["rooms"])
+                 for v in views_for(row["id"], room, brief["sides"], brief.get("camera") if n == 0 else None)]
         if MAX_VIEWS:  # --max-views: one of each kind first (a play view, the overview, the close view, ...), first room first, then the rest
-            kinds = ("-play-", "-overview", "-close", "-far", "-side-", "-up", "-down")
+            kinds = ("-player", "-play-", "-overview", "-close", "-far", "-side-", "-up", "-down")
             kind = lambda v: next((k for k in kinds if k in v[0]), "")
             first = [next(v for v in views if kind(v) == k) for k in kinds if any(kind(v) == k for v in views)]
             views = (first + [v for v in views if v not in first])[:MAX_VIEWS]
@@ -482,6 +503,7 @@ def plan_capture(ids: list[str], stage: str | None, out: Path, root: Path = ROOT
     if specs:  # the run's first picture comes out black (the world not drawn yet): a throwaway view goes first
         first = next(s for s in specs if not s.startswith("@")).split(":")[1]
         specs.insert(0, f"warmup:{first}:orbit:0:1.1:120")
+        specs.insert(0, f"@hour {NOON}")
     (out / "views.txt").write_text("".join(s + "\n" for s in specs))
     index = {"schema": 1, "created": time.strftime("%Y-%m-%d %H:%M"), "views": sum(len(t["pictures"]) for t in tickets),
              "head": None, "tickets": tickets}
