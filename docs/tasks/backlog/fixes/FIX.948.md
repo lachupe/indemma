@@ -1,16 +1,13 @@
 ---
 id: "FIX.948"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "bd424d3c4cf1 2026-12-05"
-stage: "shots"
-prove_by: "body_scale_smoke,relief_scale_smoke"
-branch: "fix/pony-sampling-1205"
-stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "2bf649aadea6 2026-12-07 body_scale_smoke,relief_scale_smoke"
 ---
 
 # FIX.948 — body_scale and relief_scale step checks sampled per rendered frame: a long frame leaves no sample past the door

@@ -1,15 +1,13 @@
 ---
 id: "FIX.334"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "ground/props"
 renamed_from: []
 owner: "unassigned"
 landed: "c64ccb2d4e5f 2026-12-04"
-stage: "shots"
-prove_by: "terrain_smoke"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "2bf649aadea6 2026-12-07 terrain_smoke"
 ---
 
 # FIX.334 — terrain_smoke: a prop tree stands 0.27 sunk since release 2026-11-01a

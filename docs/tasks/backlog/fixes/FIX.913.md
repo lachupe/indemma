@@ -1,16 +1,13 @@
 ---
 id: "FIX.913"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "dac59524029e 2026-12-05"
-stage: "shots"
-prove_by: "test_drawn_frames.py"
-branch: "fix/headless-load-hang"
-stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "2bf649aadea6 2026-12-07 character_sheet_smoke,test_drawn_frames.py"
 ---
 
 # FIX.913 — A headless start never finishes loading (hud_capture --sheet after Built Bree; the macOS app check: no map within 600 s)

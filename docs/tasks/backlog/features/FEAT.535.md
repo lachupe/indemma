@@ -1,16 +1,13 @@
 ---
 id: "FEAT.535"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "1ae320bef47e 2026-12-06"
-stage: "shots"
-prove_by: "audio_command_smoke,test_audio_no_game_text.py"
-branch: "feat/audio-commands-535"
-stage_note: "landed 2026-12-06; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "2bf649aadea6 2026-12-07 audio_command_smoke"
 ---
 
 # FEAT.535 — Sound commands: #audio to play, loop, stop and list sounds and set each bus's volume and mute; sounds start from typed events only

@@ -1,16 +1,13 @@
 ---
 id: "FIX.817"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "f8a007b0c32c 2026-12-03"
-stage: "shots"
-prove_by: "account_select_smoke,account_screen_smoke"
-branch: "feat/ux-b-startup"
-stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "2bf649aadea6 2026-12-07 account_pager_smoke,account_profiles_smoke,account_screen_smoke,account_select_smoke,offline_start_smoke,startup_monitor_smoke"
 ---
 
 # FIX.817 — Character select: the loading panel covers it (wider, shorter); the window too narrow (last login, retired lost); the character's info to the right, not below
