@@ -139,6 +139,7 @@ var mode: Mode = Mode.REST
 var _frame: int = -1
 var _frame_started: int = 0
 var _spent: Dictionary[StringName, int] = {}
+var ran: Dictionary[StringName, int] = {}
 var _forced: Dictionary[StringName, int] = {}
 var _total: int = 0
 ## The tree watched (watch()), and when the frame `_drawn_frame` reached its drawing (frame_pre_draw).
@@ -191,6 +192,9 @@ var _mismatched: int = 0
 ## Everything attributed in this frame so far, spent or noted, each piece's own time: read by a caller that times a
 ## stretch itself (MapWindow.charge_split()) to leave out what scopes inside the stretch already took.
 var attributed: int = 0
+## Everything that has counted against a cap so far: read with `attributed` by a caller that times a stretch itself, so
+## that the stretch's noted scopes count against the cap once while their time stays their owners'.
+var charged: int = 0
 ## Scopes the frame's roll found open (a close() missing): counted, closed there.
 var _unclosed: int = 0
 ## When the nodes' _process began and ended in this frame (FrameMarks), 0 where not marked.
@@ -311,6 +315,8 @@ func close(owner: StringName = &"") -> int:
 	var closed: StringName = _closed_owner
 	var noted_so_far: int = _noted.get(closed, 0)
 	_noted[closed] = noted_so_far + own
+	var ran_so_far: int = ran.get(closed, 0)
+	ran[closed] = ran_so_far + own
 	attributed += own
 	if detail:
 		count_piece(closed, _closed_what, own)
@@ -325,6 +331,8 @@ func close_spent(forced: bool = false) -> int:
 	var closed: StringName = _closed_owner
 	var spent_so_far: int = _spent.get(closed, 0)
 	_spent[closed] = spent_so_far + own
+	var ran_so_far: int = ran.get(closed, 0)
+	ran[closed] = ran_so_far + own
 	if forced:
 		var forced_so_far: int = _forced.get(closed, 0)
 		_forced[closed] = forced_so_far + own
@@ -333,6 +341,7 @@ func close_spent(forced: bool = false) -> int:
 	if detail:
 		count_piece(closed, _closed_what, own)
 	_cap_used += _closed_uncapped
+	charged += _closed_uncapped
 	if forced:
 		_cap_forced += _closed_uncapped
 	return own
@@ -444,11 +453,39 @@ func spent(owner: StringName, usec: int, forced: bool = false) -> void:
 	if detail:
 		count_piece(owner, "", usec)
 	_cap_used += usec
+	charged += usec
 	if forced:
 		_cap_forced += usec
 	if not _scopes.is_empty():
 		_scope_inside[_scopes.size() - 1] += usec
 		_scope_capped[_scopes.size() - 1] += usec
+
+## Charges a stretch `owner` timed itself: `own` its owner's (the stretch less what was attributed inside it), `capped`
+## against the cap (the stretch less what had counted against it inside: noted scopes count here). What runs past `left`
+## is forced, as spent() has it.
+func stretch(owner: StringName, own: int, capped: int, left: int) -> void:
+	roll()
+	own = maxi(0, own)
+	capped = maxi(0, capped)
+	var over: int = maxi(0, capped - maxi(left, 0))
+	var spent_so_far: int = _spent.get(owner, 0)
+	_spent[owner] = spent_so_far + own
+	var ran_so_far: int = ran.get(owner, 0)
+	ran[owner] = ran_so_far + own
+	var forced_own: int = mini(own, over)
+	if forced_own > 0:
+		var forced_so_far: int = _forced.get(owner, 0)
+		_forced[owner] = forced_so_far + forced_own
+	_total += own
+	attributed += own
+	if detail:
+		count_piece(owner, "", own)
+	_cap_used += capped
+	charged += capped
+	_cap_forced += over
+	if not _scopes.is_empty():
+		_scope_inside[_scopes.size() - 1] += own
+		_scope_capped[_scopes.size() - 1] += capped
 
 ## This frame so far: owner -> microseconds spent.
 func report() -> Dictionary:

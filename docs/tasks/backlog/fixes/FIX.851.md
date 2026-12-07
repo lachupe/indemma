@@ -64,3 +64,8 @@ Next action: quick_gate when the Coordinator gives the turn; then PLEASE LAND.
 Rooms from this record's own evidence, for tools/verify_tickets.py capture.
 
 Capture rooms: 110974 6561 18170 (FINDINGS.md: the farmhouse, the Fortress, the dobac hold's front)
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): unclear: only 3 of the 12 named lines are pictured, all at dusk or night and from inside the room. The pictures that exist: the dobac hold front 18170 draws the Dunland round house inside its palisade with a gate (18170-play-north x770-1100 y315-530). The Fortress 6561 shows ruined, ivy-covered crenellated walls (6561-close) but no tower shell standing over the room. The farmhouse 110974 is an open wooden room with a dark gabled shape beside it to the west (110974-close x0-330), and I cannot tell whether that shape is House_Ruined. The other 4 census rooms and 6 hand places have no pictures.
+Missing view: Each of the 12 lines from outside at eye height in daylight (hour 12.5), player in a neighbour room: farmhouse 110974 (House_Ruined over the room), Fortress 6561 (Numenorean_Tower_Ruined_Shell), Watchtower 14112993, Old Tree 14160215, Decaying Building 591037, and the fronts of dunlending-hut, entrance-to-a-tunnel, in-a-small-encampment, savage-garden, dwarven-halls-of-the-blue-mountains and the-old-castle. Or prove with tests/entrance_models_smoke.gd drawn: 0

@@ -1,14 +1,14 @@
 ---
 id: "FIX.902"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "5d978f221a22 2026-12-04"
-stage: "shots"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage: "fixing"
+stage_note: "verification 2026-12-07: failed, see the record"
 ---
 
 # FIX.902 — Random exits: fog at the exit (the user: "open side, arrow and random exit fog for randoms")
@@ -46,3 +46,15 @@ Rooms from this record's own evidence, for tools/verify_tickets.py capture.
 
 Capture rooms: 17328 (the Old Forest: fog at a random exit)
 Capture set-up: #hour 12.5
+
+## Verification 2026-12-07: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: 17328's random sides are open and misty, but no arrow naming the far room is drawn. Its west way leads to 17325, which lies to the south (not across the west side), yet there is no way marker at any side in 17328-close, play-north or play-south. The only cyan is the player's own ring.
+
+Pictures:
+- <storage>/verify/shots-1207-arch/FIX.902/17328-play-north.png
+- <storage>/verify/shots-1207-arch/FIX.902/17328-play-south.png
+- <storage>/verify/shots-1207-arch/FIX.902/17328-overview.png
+- <storage>/verify/shots-1207-arch/FIX.902/17328-close.png

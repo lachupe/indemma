@@ -129,3 +129,8 @@ next step 1: P1, P2, P4, P3, P6 before the user's first listen.
 - Tests: point_sounds_smoke (heard rooms on made storeys and exits, hidden node silent, areas on made rectangles, one
   curve, players' attenuation off, call reach, fallback reach), sound_mix_smoke (effects/notify off), audio_command_smoke
   (mute effects|notify).
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no: no picture (only ticket.md); room-word sounds (water, fire, forge, bells, birds) placed at their source are sound, which no room picture can show
+Missing view: a listen in rooms whose words name a waterfall, a forge and bells: each heard from its place in the room (turn the camera, the side follows), faint from the next room, silenced by ambient off

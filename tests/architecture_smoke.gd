@@ -240,6 +240,7 @@ const OWNERS: Dictionary[String, String] = {
 	"auto_note": "res://src/runtime/session/command_sink.gd",
 	"kit_read": "res://src/runtime/render/kit_load.gd",
 	"model_read": "res://src/runtime/render/kit_load.gd",
+	"blocking_load": "res://src/runtime/render/kit_load.gd",
 	"window_internal": "res://src/runtime/world/map_window.gd",
 	"session_parse": "res://src/runtime/session/session_state.gd", "package_gate": "res://src/runtime/session/session_state.gd",
 	"fake_link": "res://src/runtime/session/offline_link.gd",
@@ -255,7 +256,7 @@ const OWNERS: Dictionary[String, String] = {
 const COUNTED_DIRS: Dictionary[String, Array] = {
 	"json_read": ["res://src/"], "json_parse_string": ["res://src/"], "json_write": ["res://src/"], "file_write": ["res://src/"],
 	"profile_write": ["res://src/"], "window_internal": ["res://src/"], "space_anchor": ["res://src/"],
-	"gpu_readback": ["res://src/"], "kit_read": ["res://src/"], "model_read": ["res://src/"], "session_parse": ["res://src/"], "package_gate": ["res://src/"],
+	"gpu_readback": ["res://src/"], "kit_read": ["res://src/"], "model_read": ["res://src/"], "blocking_load": ["res://src/"], "session_parse": ["res://src/"], "package_gate": ["res://src/"],
 	"room_id": ["res://src/"],
 	"audio_player": ["res://src/", "res://tools/"], "audio_server": ["res://src/", "res://tools/"],
 	"mmapper_map_identity": ["res://src/", "res://tools/"],
@@ -349,11 +350,12 @@ const KINDS: Dictionary[String, String] = {
 	"placement_y": "\\b(?:position|origin)\\.y\\s*(?:=|\\+=|-=)(?!=)",
 	"height_source": "\\b(?:(?:TerrainFacts|ReliefHeight|RoomRelief|MapElevation|MapTerrain|BridgeArch|LayoutLand|LandHeight|GroundField)\\.(?!inner_floors|see_through_floor)\\w*(?:height|lift|floor|elevation)\\w*\\(|(?:GroundField|LandHeight)\\.new\\(|\\.(?:floor_of|elevation_of|lift_of|same_lift|miniature_lift|surface_of|land_floor|frame_height|baked_heights|cell_mean|height_at)\\(|\\blifted\\.floors\\b)",
 	# FEAT.154 (2026-10-29): a read back from the GPU goes through GpuReadback, which keeps and counts it.
-	"gpu_readback": "\\.surface_get_arrays\\(|\\.get_image\\(\\)|\\.create_from\\(|\\bMeshDataTool\\b|\\b\\w*[Mm]esh\\)?\\.duplicate\\(|:\\s*(?:Array)?Mesh\\s*=\\s*[\\w.]+\\.duplicate\\(|\\.duplicate\\([^)]*\\)\\s+as\\s+(?:Array)?Mesh\\b|\\.get\\(&?\"_surfaces\"\\)",
+	"gpu_readback": "\\.surface_get_arrays\\(|\\bmesh_get_surface\\(|\\.get_image\\(\\)|\\.create_from\\(|\\bMeshDataTool\\b|\\b\\w*[Mm]esh\\)?\\.duplicate\\(|:\\s*(?:Array)?Mesh\\s*=\\s*[\\w.]+\\.duplicate\\(|\\.duplicate\\([^)]*\\)\\s+as\\s+(?:Array)?Mesh\\b|\\.get\\(&?\"_surfaces\"\\)",
 	# FEAT.154 (2026-10-29): the kits' files are read on the loader's threads by KitLoad alone.
 	"kit_read": "\\bResourceLoader\\.load_threaded_(?:request|get)\\(",
 	# PERF.11 (2026-12-04): every model file is read through KitLoad.scene() (in src/).
 	"model_read": "ModelTextures\\.load_scene\\(|(?:\\bResourceLoader\\.|[^_.A-Za-z0-9])load\\([^)]*\\)\\)?\\s*as\\s+PackedScene\\b",
+	"blocking_load": "\\bload_threaded_get\\(|(?:\\bResourceLoader\\.|[^_.A-Za-z0-9])load\\(|\\bOS\\.delay_(?:usec|msec)\\(|\\bforce_sync\\(|\\bKitLoad\\.settle\\(|\\bKitLoad\\.mode\\s*=(?!=)",
 	# ARCH.5 (2026-10-29): MMapper.Session.State is parsed once, by SessionState; a reader asks it, never the payload's `game`
 	# or `upstream`. The HUD does not subscribe to the router itself (hud_router): what it reads comes through the contexts.
 	"session_parse": "\\.get\\(\\s*\"(?:game|upstream)\"",

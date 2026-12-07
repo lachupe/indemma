@@ -55,6 +55,17 @@ class SharedSplit(unittest.TestCase):
         self.assertNotIn(".read_text(errors", source)
         self.assertNotIn("readlines()", source)
 
+    def test_the_resident_size_after_each_test_is_kept(self):
+        text = "@@shared begin a\n@@shared end a 0 1.0 5 0 0 3120\n@@shared begin b\n@@shared end b 0 1.0 5\n"
+        out = run(text, ["a", "b"], 0)
+        self.assertEqual((out / "rss.txt").read_text(), "a 3120\n")
+
+    def test_a_clean_stop_between_tests_leaves_the_rest_for_the_next_start(self):
+        text = "@@shared begin a\n@@shared end a 1 1.0 5 0 0 9500\n@@shared restart rss over 9000 MB after a\n"
+        out = run(text, ["a", "b", "c"], 0)
+        self.assertEqual((out / "results.txt").read_text(), "a 1 1s\n")
+        self.assertEqual((out / "list.txt").read_text(), "b\nc\n")
+
 
 if __name__ == "__main__":
     unittest.main()

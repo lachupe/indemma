@@ -711,10 +711,6 @@ static func drawn_through(piece: MeshInstance3D) -> bool:
 		return false
 	return CaveKit.family_of(piece.mesh) == "natural" and CaveKit.kit_of(piece.mesh).is_empty()
 
-## The mesh a course over a wall's piece is drawn with (raise_walls()): the kit's own piece for upper courses where it
-## has one (COURSE_PIECE); else the plain wall of the piece's kit or look (plain_of()), or the piece's own mesh, cut to
-## its plain part where its kit says which that is (PLAIN_SPAN, plain_slice()). Null where the piece's own mesh serves
-## whole.
 static func course_of(piece: MeshInstance3D) -> Mesh:
 	var plain: Mesh = plain_of(piece)
 	var kind: String = piece_kind(piece)
@@ -731,6 +727,8 @@ static func course_of(piece: MeshInstance3D) -> Mesh:
 	if not PLAIN_SPAN.has(kit):
 		return plain
 	var span: Vector2 = PLAIN_SPAN[kit]
+	if ModelMeshes.is_stand_in(source):
+		return ModelMeshes.derived(source, func() -> Mesh: return plain_slice(source, span))
 	return MaterialLibrary.shapes().built("wall_course|%d|%s" % [source.get_instance_id(), span],
 		func() -> Mesh: return plain_slice(source, span))
 

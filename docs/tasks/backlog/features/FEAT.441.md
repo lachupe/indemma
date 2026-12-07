@@ -116,3 +116,8 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture at all: the window title, launcher window and title, start screen/boot splash and the repo-wide rename are not shown anywhere
 Missing view: not a room picture: the game window's title bar ('Indemma'), the launcher's window and title, the boot splash and the logo screen ('Starting Indemma'); plus a text check: git grep -i mume3d outside the tool's stays list
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no: no picture at all (FEAT.441/ holds only ticket.md); the words ask for the player-facing name (window title, launcher, releases, about), which no room picture can show
+Missing view: not a room picture: the game window's title bar reading 'Indemma', the launcher's window and title, the boot splash and the logo screen ('Starting Indemma' / INDEMMA with the tengwar), the About page; plus the text check git grep -i mume3d outside the rename tool's stays list

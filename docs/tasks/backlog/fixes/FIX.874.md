@@ -7,8 +7,8 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "4b4316f8f65c 2026-12-04"
-stage: "shots"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage: "user"
+stage_note: "verified by shots 2026-12-07: yes: 3926-close.png. 3926 is the middle yard of the Crown of Arnor Inn, with ways north and east and no doors. Its Innkeeper stands against the west wall beside"
 ---
 
 # FIX.874 — A keeper's last fallback spot skips the floor rule and may stand in a doorway (RoomLayout.keeper_spot, after FIX.806)
@@ -52,3 +52,11 @@ look at 3926's right yard (an Innkeeper hard against its east wall, the lane 7 r
 Rooms from this record's own evidence, for tools/verify_tickets.py capture.
 
 Capture rooms: 3926 (the right yard: the Innkeeper off the east wall and the doorway)
+
+## Verification 2026-12-07: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.874/2026-12-07-3926-play-north.png
+- <keep>/finds/after-pictures/FIX.874/2026-12-07-3926-play-south.png
+- <keep>/finds/after-pictures/FIX.874/2026-12-07-3926-overview.png
+- <keep>/finds/after-pictures/FIX.874/2026-12-07-3926-close.png
