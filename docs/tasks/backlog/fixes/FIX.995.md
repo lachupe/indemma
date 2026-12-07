@@ -6,6 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "Bake reshaping"
+stage: "gate"
+branch: "fix/height-window-key"
 ---
 
 # FIX.995 — A hand reading that moves no height re-solves every height window
@@ -54,7 +56,7 @@ What each path left out of a window's recorded reads gave the solve, and where i
   plus the `waterfall` of each room its exits lead to (a top takes its foot among them). Map-wide: nothing else. Keys with no room of
   the map: the solve takes nothing from them (elevation "waiting", fall and cliff dropped). Readers proved: the forked solve run on
   the real map with the real found.json for the busiest window (block (2,-2), 4497 rooms) and on the test map, an audit hook on every
-  open: readings.json is opened only by the three readers (`<storage>/tmp/height-window-key/who_reads_real.py`, `who_reads.py`);
+  open: readings.json is opened only by the three readers (who_reads_real.py and who_reads.py in the scratch folder height-window-key under storage);
   the other modules that name readings.json (room_floors, mouth_water, side_facts.facts_for_map, closed_sides, folk,
   transform_people, readings_sides) run in later stages, not in solve_stage's window path.
 - data/overlays/found.json (`--found`, arg:found): the window's solve opens it nowhere (same audit). The parent reads it in
@@ -70,7 +72,7 @@ What each path left out of a window's recorded reads gave the solve, and where i
 
 What reaches a window's solve from the parent (mechanical: the real solve_stage for window (2,-2) of the real map, ctx wrapped in a
 recording subclass; module state of the repo's modules compared at import and at the fork; an audit hook on every open of
-readings.json and found.json from process start; `<storage>/tmp/height-window-key/ctx_reads_real.py` and its log). Classes: (a) in
+readings.json and found.json from process start; ctx_reads_real.py and its log in the same scratch folder). Classes: (a) in
 window_shared() by value, (b) in the per-room sha, (c) land rows/objects, (d) a path still in the recorded reads, (e) none.
 
 | reached by the window's solve | class | from readings.json / found.json? |
