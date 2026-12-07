@@ -107,6 +107,21 @@ class Layout:
     def fall_cell(self, rid):
         return bool(self.of(rid).get("fall_cell", False))
 
+    def stands(self, rid):
+        return bool(self.of(rid).get("stands", False))
+
+    def house(self, rid):
+        return list(self.of(rid).get("house", ()))
+
+    def space_door_only(self, rid):
+        return bool(self.of(rid).get("space_door_only", False))
+
+    def legend_house(self, rid):
+        return bool((self.of(rid).get("own_space") or {}).get("legend_house", False))
+
+    def front_way(self, rid):
+        return self.of(rid).get("front_way") or {}
+
     def model_portal_dirs(self, rid):
         return [str(found.get("dir", "")) for found in self.portals(rid)
                 if str(found.get("look", "")) == "model" and str(found.get("icon", "")) != "path"]

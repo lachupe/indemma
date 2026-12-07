@@ -69,12 +69,15 @@ class World:
         return reads.memo(self._looks, rid, lambda: look.resolve(self.catalogue, self.overlay, self.people, self.floors, rid))
 
     def room_props(self, rid):
+        return [name for name, _ in self.room_items(rid)]
+
+    def room_items(self, rid):
         patch = self.resolve(rid)
         items = []
         if "props" in patch:
-            items = [("list", entry_name(v), "listed", None) for v in patch["props"]]
+            items = [("list", entry_name(v), "listed", None, v) for v in patch["props"]]
         else:
-            items = [("baked", str(v["prop"]), str(v.get("origin", "") or ""), v) for v in patch.get("baked_props", [])]
+            items = [("baked", str(v["prop"]), str(v.get("origin", "") or ""), v, v) for v in patch.get("baked_props", [])]
         for added in patch.get("add", []):
             name = entry_name(added)
             kind = kind_of(name)
@@ -83,14 +86,14 @@ class World:
             note = str(patch.get("note", ""))
             if "evidence" not in evidence and note and not note.startswith("props: "):
                 evidence["evidence"] = note
-            items.append(("reading", name, str(evidence.get("origin", "reading")), evidence))
-        items.extend(("hand", entry_name(v), str(v.get("origin", "hand")) if isinstance(v, dict) else "hand", None) for v in patch.get("hand", []))
+            items.append(("reading", name, str(evidence.get("origin", "reading")), evidence, added))
+        items.extend(("hand", entry_name(v), str(v.get("origin", "hand")) if isinstance(v, dict) else "hand", None, v) for v in patch.get("hand", []))
         removed = patch.get("remove", [])
         suppressed = patch.get("suppress", [])
         prints = patch.get("fingerprints", {})
         counted = {}
-        names = []
-        for list_name, name, origin, entry in items:
+        shown = []
+        for list_name, name, origin, entry, value in items:
             ordinal = counted.get((list_name, name), 0)
             counted[(list_name, name)] = ordinal + 1
             item_id = "%s:%s#%d" % (list_name, name, ordinal)
@@ -100,8 +103,8 @@ class World:
             stale = item_id in prints and entry is not None and str(prints[item_id]) != fingerprint(name, entry, origin)
             if not hand and ((item_id in removed and not stale) or name in suppressed or kind_of(name) in suppressed):
                 continue
-            names.append(name)
-        return names
+            shown.append((name, value if isinstance(value, dict) else {}))
+        return shown
 
 
 def fingerprint(name, entry, origin):

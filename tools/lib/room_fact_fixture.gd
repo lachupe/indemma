@@ -11,8 +11,9 @@ static func bake(catalogue: MapCatalogue, overlay: MapOverlay) -> BakedRooms:
 		catalogue.layout.build_incoming()
 		paths_drawn = catalogue.layout.paths_drawn
 		has_elevation = catalogue.layout.has_elevation()
+		var buildings: MapBuildings = LAYOUT_ROOMS.buildings_of(catalogue, overlay)
 		for key: Variant in catalogue.rooms:
-			layout[str(key)] = LAYOUT_ROOMS.room_of(catalogue, catalogue.layout, str(key))
+			layout[str(key)] = LAYOUT_ROOMS.room_of(catalogue, catalogue.layout, str(key), buildings)
 	var given: String = OS.get_user_data_dir().path_join("room_fact_fixture_%d.json" % OS.get_process_id())
 	var made: String = given.get_basename() + "_facts.json"
 	var file := FileAccess.open(given, FileAccess.WRITE)

@@ -44,6 +44,7 @@ FURNITURE_PIECES = (
 LEAF_MATERIAL = {"thicket": "growth", "branches": "growth", "log": "growth", "growth": "growth", "boulder": "rock", "heap": "rock",
                  "plug": "rock", "inlay": "rock", "rockdoor": "rock", "burrow": "earth", "cloth": "cloth", "carpet": "cloth"}
 WAY_ONLY_NAMES = "^passage(?:way)?s?$"
+OPEN_SIDE_WORDS = ("open (?:to|onto|towards?|on|air|side|edge)", "rails?", "railings?", "balustrades?", "parapets?", "unwalled")
 
 
 def wooden_name(said):
@@ -432,6 +433,45 @@ def of(facts):
     by["named"] = "EdgeWays.door() named: the name the look is read from (DoorLook.door_named())"
     look["by"] = by
     return look
+
+
+def arch_of(reading, culture, side_kit, growth):
+    if not str(reading.get("word", "")):
+        return {}
+    bars = bool(reading.get("bars", False))
+    if reading.get("ruin", False):
+        return {"kind": "ruin", "kit": "", "bars": bars}
+    if reading.get("wood", False):
+        return {"kind": "timber", "kit": "timber", "bars": bars}
+    if growth and not bars:
+        return {"kind": "growth", "kit": "", "bars": False}
+    if culture == "elven" or side_kit.startswith("elven"):
+        return {"kind": "elven_open", "kit": "elven", "bars": bars}
+    kit = side_kit if wall_kits.has_piece(side_kit, "gate") and wall_kits.base(side_kit) == "worked" else ""
+    return {"kind": "kit", "kit": kit, "bars": bars}
+
+
+def elven_open(facts):
+    kit = str(facts.get("kit", ""))
+    if not kit or not wall_kits.has_piece(kit, "gate_open") or wall_kits.base(kit) != str(facts.get("family", "")):
+        return {}
+    if facts.get("door", False) or facts.get("mouth", False) or facts.get("climbs", False) or facts.get("wide", False):
+        return {}
+    open_rx = door_rules.any_of(OPEN_SIDE_WORDS)
+    for room in facts.get("rooms", ()):
+        if room.get("wet", False):
+            return {}
+        text = str(room.get("text", "")).replace("\n", " ").lower()
+        for found in open_rx.finditer(text):
+            named = boundary.clause_sides(text, found)
+            if len(named) == 1 and named[0] == str(room.get("side", "")):
+                return {}
+    city = bool(facts.get("city", False))
+    if not (city or facts.get("exit_here", False)):
+        return {}
+    return {"kind": "elven_open", "kit": kit, "bars": False,
+            "by": "the side's %s kit has an open archway; %s (DoorLook.elven_open())"
+                  % (kit, "in a city every open way" if city else "outside a city the way is an exit's")}
 
 
 def lid_name(name):

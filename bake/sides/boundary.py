@@ -157,11 +157,14 @@ def named_opening(w, rid, side, built=True, inside=False):
     return ""
 
 
-def is_doorway(w, rid, side):
+def doorway_into(w, rid, side, inner):
     if named_opening(w, rid, side, True, False):
         return True
-    inner = str(home_record(w, rid, side).get("front_to", ""))
     return bool(inner) and named_opening(w, inner, (side + 2) % 4, True, False) != ""
+
+
+def is_doorway(w, rid, side):
+    return doorway_into(w, rid, side, str(home_record(w, rid, side).get("front_to", "")))
 
 
 def is_door(w, rid, side):

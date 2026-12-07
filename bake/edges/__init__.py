@@ -119,6 +119,7 @@ class Step(World):
 
 
 def emitted(held, edge):
+    held.doors.lay_looks(edge)
     kept = records.compact(edge)
     if edge["door"] and edge["passage"] != "vertical":
         kept["door"] = held.doors.looked(edge)

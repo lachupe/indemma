@@ -4,13 +4,13 @@ import functools
 import json
 import os
 
-from bake import exit_rule
+from bake import exit_rule, vocab
 from bake.common import PROJECT
 from bake.room_facts import presentation as p
 from bake.room_facts import words
 from bake.room_facts.catalogue import OPPOSITE, SIDES
 from bake.room_facts.world import kind_of, side_of
-from bake.sides import boundary
+from bake.sides import boundary, door_models as house_models
 
 DOORWAY_KINDS = ("archway", "portcullis")
 DOOR_MODELS = "data/door_models.json"
@@ -20,6 +20,10 @@ ARCH_WORDS = ("archways?", "arched (?:[a-z-]+ ){0,2}(?:opening|doorway|entrance|
               "(?:an?|the) (?:[a-z-]+,? ){0,2}arch")
 RUIN_ARCH_WORDS = ("ruined", "ruins?", "broken", "crumbl\\w+", "collapsed", "fallen", "shattered", "tumbled")
 WOOD_ARCH_WORDS = ("wooden", "wood", "timber", "timbered", "oaken", "log")
+RUINED_STATES = ("ruined", "broken")
+WOODEN_MATERIALS = ("timber", "living_wood")
+GROWN_ACCENTS = ("hedge", "trees", "growth")
+WAY_KINDS = ("open", "opening")
 
 
 def any_of(listed):
@@ -208,10 +212,70 @@ def growth_look(step, rid, side, name):
 def prop_opening(step, rid, direction):
     if rid not in step.catalogue.rooms:
         return {}
-    for name in step.room_props(rid):
+    for name, entry in step.room_items(rid):
         if kind_of(name) in DOORWAY_KINDS and side_of(name) == direction:
-            return {"prop": name, "dropped": direction in step.layout.model_portal_dirs(rid)}
+            return dict(entry, prop=name, dropped=direction in step.layout.model_portal_dirs(rid))
     return {}
+
+
+def way_prop(step, rid, side):
+    c = step.catalogue
+    if side < 0 or side > 3 or rid not in c.rooms:
+        return {}
+    direction = SIDES[side]
+    found = prop_opening(step, rid, direction)
+    if found:
+        return found
+    far = p.far_end(step, rid, direction)
+    if not far or far == rid or far not in c.rooms:
+        return {}
+    return prop_opening(step, far, OPPOSITE[direction])
+
+
+def way_reading(step, rid, side):
+    said = arch_reading(step, rid, side)
+    prop = way_prop(step, rid, side)
+    if not prop:
+        return said
+    if not said:
+        said = {"word": "arch", "ruin": str(prop.get("state", "")) in RUINED_STATES, "wood": str(prop.get("material", "")) in WOODEN_MATERIALS}
+    else:
+        said = dict(said)
+    if boundary.portcullis_on(step, rid, side):
+        said["bars"] = True
+    return said
+
+
+def standing_model(step, rid):
+    for room in step.layout.house(rid):
+        model = house_models.building_model(step, room)
+        if model:
+            return model
+    return ""
+
+
+def house_stands(step, rooms):
+    stood = [rid for rid in rooms if step.layout.stands(rid)]
+    if not stood:
+        return False
+    if p.is_smial(step, rooms):
+        return True
+    return any(standing_model(step, rid) for rid in stood)
+
+
+def open_wide(step, rid, side, closure):
+    if closure.get("door", False) or closure.get("mouth", False) or closure.get("named", False):
+        return False
+    for room in [rid] + step.layout.beside(rid, side):
+        if room not in step.catalogue.rooms:
+            continue
+        if p.is_indoor(step, room) or step.sky.look_sky(room) != "open":
+            return False
+    return True
+
+
+def face_of(edge, rid):
+    return "a" if rid == edge["a"] else "b" if rid == edge["b"] else ""
 
 
 def appearance_of(name):
@@ -503,6 +567,69 @@ class Doors:
         door = dict(edge["door"])
         door.update(self.look_of_face(rid, edge["dir_a"] if rid == edge["a"] else edge["dir_b"]))
         return door
+
+    def home_way(self, edge, rid, side):
+        step = self.step
+        layout = step.layout
+        if not layout.space_of(rid) or not layout.space_door_only(rid):
+            return {}
+        home = {"face": face_of(edge, rid), "doorway": boundary.doorway_into(step, rid, side, str(layout.front_way(rid).get("to", ""))),
+                "by": "LegendHomeWay.is_doorway(): the home's words make its way an open doorway"}
+        if layout.legend_house(rid) and house_stands(step, [rid]):
+            home["house"] = "model"
+            home["house_by"] = "SpaceSchema.legend_house() and EdgeWays.house_stands(): the legend home's house is a hobbit's hill or a model"
+        return home
+
+    def arch_way(self, edge, rid, side, closure):
+        from bake.edges import door_look, kit_face
+        step = self.step
+        reading = way_reading(step, rid, side)
+        arch = door_look.arch_of(reading, step.people.kit_culture(rid), str(kit_face.of(step, rid, side).get("kit", "")),
+                                 str(closure.get("accent", "")) in GROWN_ACCENTS)
+        if not arch or house_stands(step, [room for room in (edge["a"], edge["b"]) if room]):
+            return {}
+        arch["face"] = face_of(edge, rid)
+        arch["by"] = "RoomFacts.way_reading() of %s: \"%s\"" % (rid, str(reading.get("word", "")))
+        return arch
+
+    def elven_open(self, edge):
+        from bake import wall_kits
+        from bake.edges import door_look, kit_face
+        step = self.step
+        c = step.catalogue
+        if edge["kind"] not in WAY_KINDS or not edge["b"] or edge["door"] or edge["portal"] or edge["passage"] != "level":
+            return {}
+        faces = ((edge["a"], edge["dir_a"], edge["closure_a"]), (edge["b"], edge["dir_b"], edge["closure_b"]))
+        kits = [kit_face.of(step, rid, SIDES.index(direction)) for rid, direction, _ in faces]
+        kit = wall_kits.side_kit(str(kits[0].get("kit", "")), bool(kits[0].get("roofed", False)),
+                                 str(kits[1].get("kit", "")), bool(kits[1].get("roofed", False)))
+        city = any(c.field(rid, "terrain", "") == "CITY" for rid, _, _ in faces)
+        rooms = [{"wet": c.field(rid, "terrain", "") in vocab.terrain("water_and_under"), "text": c.field(rid, "description", ""), "side": direction}
+                 for rid, direction, _ in faces]
+        for index, (rid, direction, closure) in enumerate(faces):
+            found = door_look.elven_open({"kit": kit, "family": str(kits[index].get("family", "")), "door": bool(closure.get("door", False)),
+                                          "mouth": bool(closure.get("mouth", False)), "climbs": False,
+                                          "wide": open_wide(step, rid, SIDES.index(direction), closure), "city": city,
+                                          "exit_here": edge["exit_a"] or edge["exit_b"], "rooms": rooms})
+            if found:
+                found["face"] = face_of(edge, rid)
+                return found
+        return {}
+
+    def lay_looks(self, edge):
+        if edge["dir_a"] not in SIDES:
+            return
+        for rid, direction, leads, closure in ((edge["a"], edge["dir_a"], edge["exit_a"], edge["closure_a"]),
+                                               (edge["b"], edge["dir_b"], edge["exit_b"], edge["closure_b"])):
+            if not rid or direction not in SIDES or not leads:
+                continue
+            side = SIDES.index(direction)
+            if not edge["home"]:
+                edge["home"] = self.home_way(edge, rid, side)
+            if not edge["arch"] and not edge["door"] and not edge["portal"] and edge["passage"] != "water" and not self.step.portal_way(rid, side):
+                edge["arch"] = self.arch_way(edge, rid, side, closure)
+        if not edge["arch"]:
+            edge["arch"] = self.elven_open(edge)
 
     def vertical(self, edge):
         from bake.edges import door_look
