@@ -329,6 +329,12 @@ func check_helpers(sphere: Array, box: Array) -> void:
 		"a mesh's triangles are kept: asked again, the same, nothing read back")
 	GpuReadback.keep(plain, 0, sphere)
 	check(GpuReadback.triangles(plain) != shape, "arrays kept anew drop the kept triangles")
+	var cube := BoxMesh.new()
+	var boxed: TriangleMesh = GpuReadback.triangles(cube)
+	check(GpuReadback.triangles(cube) == boxed, "a primitive's triangles are kept")
+	cube.size = Vector3(4.0, 1.0, 1.0)
+	var reshaped: TriangleMesh = GpuReadback.triangles(cube)
+	check(reshaped != boxed and reshaped.get_faces() == cube.get_faces(), "a primitive reshaped drops its kept triangles")
 
 func near(want: Variant, got: Variant, width: int) -> bool:
 	if want == null or got == null:

@@ -377,7 +377,7 @@ static func append(tool: SurfaceTool, mesh: Mesh, surface: int, place: Transform
 static func triangles(mesh: Mesh) -> TriangleMesh:
 	var at: int = Time.get_ticks_usec()
 	var sizes: PackedInt32Array = _sizes(mesh)
-	if not mesh is PrimitiveMesh and mesh.has_meta(TRIANGLES):
+	if mesh.has_meta(TRIANGLES):
 		var kept: Array = mesh.get_meta(TRIANGLES)
 		var kept_sizes: PackedInt32Array = kept[1]
 		if kept_sizes == sizes:
@@ -390,10 +390,16 @@ static func triangles(mesh: Mesh) -> TriangleMesh:
 		held.append(_cpu_arrays(mesh, surface))
 		primitives.append(_primitive(mesh, surface))
 	var found: TriangleMesh = CpuMesh.new(held, primitives).generate_triangle_mesh()
-	if not mesh is PrimitiveMesh:
-		mesh.set_meta(TRIANGLES, [found, sizes])
+	mesh.set_meta(TRIANGLES, [found, sizes])
+	if mesh is PrimitiveMesh and not mesh.changed.is_connected(_reshaped.bind(mesh.get_instance_id())):
+		mesh.changed.connect(_reshaped.bind(mesh.get_instance_id()), CONNECT_ONE_SHOT)
 	_timed(15, Time.get_ticks_usec() - at)
 	return found
+
+static func _reshaped(id: int) -> void:
+	var mesh: Mesh = instance_from_id(id) as Mesh
+	if mesh != null and mesh.has_meta(TRIANGLES):
+		mesh.remove_meta(TRIANGLES)
 
 static func _primitive(mesh: Mesh, surface: int) -> int:
 	if mesh is ArrayMesh:
