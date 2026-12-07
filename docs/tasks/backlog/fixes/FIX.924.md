@@ -1,7 +1,7 @@
 ---
 id: "FIX.924"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -32,6 +32,7 @@ Fix at the source: a side's portal and `into-space` come only from its own faces
 
 ## Validation
 
+Proven by test_exit_rule.py (its drawn check MapEdges.test_a_one_face_record_takes_no_portal_of_another_face runs on the baked edges since the bakes after c55264ec7; arch worker, 2026-12-07).
 The contract test; tools/quick_gate.sh; an edge bake compared with today's (only the named sides change).
 
 ## Decisions and evidence
