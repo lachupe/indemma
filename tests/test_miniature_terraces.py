@@ -33,14 +33,14 @@ def land(i, west, south, floor):
     return {"id": i, "rect": (west, south, 1.0, 1.0), "f": floor, "cx": west + 0.5, "cy": south + 0.5}
 
 
-def on_a_slope(held=(), houses=4):
+def on_a_slope(held=(), houses=4, lifted=()):
     """A village of `houses` touching rooms in a row across one cell (0..1), the land west at 12 and east at 4: a slope down to the east."""
     made = [room(str(k + 1), 0.05 + 0.22 * k, 0.3, 8.0, "space:v") for k in range(houses)]
     rooms = {r["id"]: dict(r, rect=(r["rect"][0], r["rect"][1], 0.22, 0.4)) for r in made}
     rooms.update({"90": land("90", -1.0, 0.0, 12.0), "91": land("91", 1.0, 0.0, 4.0)})
     plates = {i: {"kind": "built", "f": r["f"], "tilt": (0.0, 0.0)} for i, r in rooms.items() if i not in ("90", "91")}
     plates.update({"90": {"kind": "blob", "cls": "field", "f": 12.0}, "91": {"kind": "blob", "cls": "field", "f": 4.0}})
-    out = miniature_terraces(rooms, plates, held)
+    out = miniature_terraces(rooms, plates, held, lifted)
     return out, {i: plates[i]["f"] for i in plates if i not in ("90", "91")}
 
 
@@ -85,6 +85,16 @@ class MiniatureTerraces(unittest.TestCase):
         out, floors = on_a_slope(held={"2"})
         self.assertEqual(floors["2"], 8.0)
         self.assertEqual(out[0]["held"], ["2"])
+
+    def test_a_lifted_room_keeps_its_plane_and_has_no_step(self):
+        out, floors = on_a_slope(lifted={"2"})
+        self.assertEqual(floors["2"], 8.0)
+        self.assertIn("steps", out[0])
+        self.assertNotIn("2", out[0]["steps"])
+        levels = [floors[str(k + 1)] for k in range(4)]
+        self.assertTrue(all(abs(a - b) <= STEP_MOST + 1.0 / 64 for a, b in zip(levels, levels[1:])), "every step walkable: %s" % levels)
+        self.assertEqual(refloor_unheld_steps({"2": {"kind": "built", "c": [0.0, 0.0], "rim": [0.1] * 32, "f": 8.0}}, out, {},
+                                              lambda c: 3.0, {"west": 0, "north": 0}), [])
 
     def test_on_level_land_one_level(self):
         rooms = {r["id"]: r for r in (room("1", 0.0, 0.3, 8.0, "space:v"), room("2", 0.4, 0.3, 8.0, "space:v"))}
