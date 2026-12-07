@@ -22,7 +22,8 @@ from unittest import mock
 import numpy as np
 from PIL import Image
 
-PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+PROJECT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(PROJECT, "tools"))
 
 import world_bake  # noqa: E402
@@ -69,7 +70,7 @@ def modules_state():
     bound, held = {}, {}
     for name, module in sorted(sys.modules.items()):
         path = getattr(module, "__file__", None)
-        if not isinstance(module, types.ModuleType) or not path or not os.path.abspath(path).startswith(PROJECT + os.sep) or name.startswith("tests"):
+        if not isinstance(module, types.ModuleType) or not path or os.path.dirname(os.path.abspath(path)) == HERE or not os.path.abspath(path).startswith(PROJECT + os.sep):
             continue
         for key, value in vars(module).items():
             bound[(name, key)] = id(value)
@@ -425,6 +426,27 @@ class Staged(unittest.TestCase):
             self.assertEqual(self.piece(AREA_PIECE, "hills"), area)
             self.assertEqual(state(self.stage()), whole)
             self.assertEqual(self.calls, {})
+
+    def test_a_read_back_leaves_the_store_as_a_second_computing_would(self):
+        folder = os.path.dirname(self.store)
+        tables = {}
+        for second in ("read back", "computed"):
+            os.environ["MUME_BAKE_STORE"] = self.store = os.path.join(folder, second + ".sqlite")
+            for trial in (False, True):
+                self.stage(trial=trial)
+            self.put(AREA_PIECE, wrap("0" * 64, b"another land"), "plains")
+            with contextlib.ExitStack() as stack:
+                if second == "computed":
+                    stack.enter_context(mock.patch.object(land_result, "kept", lambda *arguments: None))
+                self.stage()
+            self.assertEqual(self.calls.get("coarse_land", 0), 1 if second == "computed" else 0)
+            store = Store(self.store)
+            self.addCleanup(store.close)
+            tables[second] = {table: sorted(store.db.execute("SELECT * FROM %s" % table)) for table in ("piece", "step", "journal", "made", "meta")}
+        self.assertTrue(tables["computed"]["journal"])
+        self.assertEqual({kind for kind, *_ in tables["computed"]["piece"] if kind.startswith("land.land.trial-a.")},
+                         {"land.land.trial-a.%s" % name for name in ("area", "inputs", "result")})
+        self.assertEqual(tables["read back"], tables["computed"])
 
     def test_a_pass_reads_only_its_own_result(self):
         real = state(self.stage())
