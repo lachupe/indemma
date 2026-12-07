@@ -62,3 +62,8 @@ sits on its walls and over its rooms. No code change.
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): no room picture can show this: the ask is a test's pinned list (town_sides_smoke); with the body inside, the lids of 11905, 1983 and 1389 are taken off by design (all their pictures show the rooms open from above), and 2044 has no pictures
 Missing view: none: prove by tests/town_sides_smoke.gd on main
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no room picture can show this: the ask is the test's pinned list in town_sides_smoke (lids measured for 11905, 1983, 2044, 1389). All 12 pictures are night shots with the body inside, so each room is open from above with its lid taken off by design (11905 gated yard by the Hoarwell, 1983 tree-house floor with a trapdoor, 1389 hay store with sacks). 2044 has no pictures.
+Missing view: none: prove with tests/town_sides_smoke.gd on main (lid_checks green, no pinned ids, no KNOWN FIX.669 branch)

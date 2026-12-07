@@ -1,15 +1,15 @@
 ---
 id: "FIX.833"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "6062bac68dcc 2026-12-04"
-stage: "shots"
+stage: "fixing"
 branch: "fix/exit-census-833c"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "verification 2026-12-07: failed, see the record"
 ---
 
 # FIX.833 — Every exit of the map is one way record naming its far room (649 exits with none of their own)
@@ -183,3 +183,25 @@ Rooms from this record's own evidence, for tools/verify_tickets.py capture.
 
 Capture rooms: 7049 7063 11701 (the Goal's walls over real exits: east, north, east)
 Capture set-up: #hour 12.5
+
+## Verification 2026-12-07: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: at 11701 (The Intersection) the east side is still a solid full-height wall with no opening, and the east exit arrow and its label ('-> The ...') point straight into it (11701-close x925-1100 y300-700; 11701-play-north x750-790 y360-470). That is the 'wall over a real exit (11701 E)' the user named. 7049 E is open ground with a tree (7049-close right). 7063 N ends at a bank above the river (7063-close y230-260), so I cannot tell from the pictures whether the north exit is kept. Daylight.
+
+Look at: 11701 east side at eye height, daylight
+
+Pictures:
+- <storage>/verify/shots-1207-arch/FIX.833/7049-play-north.png
+- <storage>/verify/shots-1207-arch/FIX.833/7049-play-south.png
+- <storage>/verify/shots-1207-arch/FIX.833/7049-overview.png
+- <storage>/verify/shots-1207-arch/FIX.833/7049-close.png
+- <storage>/verify/shots-1207-arch/FIX.833/7063-play-north.png
+- <storage>/verify/shots-1207-arch/FIX.833/7063-play-south.png
+- <storage>/verify/shots-1207-arch/FIX.833/7063-overview.png
+- <storage>/verify/shots-1207-arch/FIX.833/7063-close.png
+- <storage>/verify/shots-1207-arch/FIX.833/11701-play-north.png
+- <storage>/verify/shots-1207-arch/FIX.833/11701-play-south.png
+- <storage>/verify/shots-1207-arch/FIX.833/11701-overview.png
+- <storage>/verify/shots-1207-arch/FIX.833/11701-close.png

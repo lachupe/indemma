@@ -1,14 +1,14 @@
 ---
 id: "FIX.689"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "15cf0003580f 2026-12-04"
-stage: "shots"
-stage_note: "retake: dusk or night pictures (FIX.978); shoot again in daylight, the earlier fail rested on form alone"
+stage: "fixing"
+stage_note: "verification 2026-12-07: failed, see the record"
 ---
 
 # FIX.689 — Miniature buildings beside house fronts stand on a pale green 'built' city-ground plate (14379, 98914)
@@ -93,3 +93,21 @@ Pictures:
 ## Retake 2026-12-07
 
 Missing view: the same views in daylight (hour 12.5). The 2026-12-07 pictures were taken at night or dusk (FIX.978), so the verifier judged form only; a fail on form alone is held as a retake until the daylight pictures exist.
+
+## Verification 2026-12-07: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: near 14379 a miniature building still stands on a hard-edged square plate. The plate is now dark slate, not pale green, and is still not the land's own ground. It is north of the fence and the thatched hut in 14379-play-north (about x590-690 y208-260) and in 14379-play-south (bottom middle, x560-725 y670-800), and shows as the dark square in 14379-overview. The barn at 98914 stands on the land (98914-play-north, x830-890 y155-240). This is the same complaint as the 2026-12-07 fail. Daylight.
+
+Look at: 14379 north beyond the fence, daylight, play-north
+
+Pictures:
+- <storage>/verify/shots-1207-arch/FIX.689/14379-play-north.png
+- <storage>/verify/shots-1207-arch/FIX.689/14379-play-south.png
+- <storage>/verify/shots-1207-arch/FIX.689/14379-overview.png
+- <storage>/verify/shots-1207-arch/FIX.689/14379-close.png
+- <storage>/verify/shots-1207-arch/FIX.689/98914-play-north.png
+- <storage>/verify/shots-1207-arch/FIX.689/98914-play-south.png
+- <storage>/verify/shots-1207-arch/FIX.689/98914-overview.png
+- <storage>/verify/shots-1207-arch/FIX.689/98914-close.png
