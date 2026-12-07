@@ -20,7 +20,7 @@ job_dir() {
   echo "$(cd "$job_lib_root" && python3 tools/store_paths.py storage 2>/dev/null | head -n 1)/jobs"
 }
 job_name_ok() { [[ "$1" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; }
-job_current=""
+job_current="" job_queue_entry=""
 job_begin() {
   local name="$1" log="${2:--}" dir
   shift; (( $# )) && shift
@@ -34,6 +34,7 @@ job_begin() {
   job_current="$dir/$name"
 }
 job_end() {
+  [[ -z "$job_queue_entry" ]] || { rm -f "$job_queue_entry"; job_queue_entry=""; }
   [[ -n "$job_current" ]] || return 0
   echo "DONE ${1:-0} $(date +%s)" > "$job_current.status.$$" && mv -f "$job_current.status.$$" "$job_current.status"
   job_current=""
@@ -50,4 +51,33 @@ job_state() {
   if { read -r _ code _ < "$base.status"; } 2>/dev/null; then echo "DONE ${code:-1}"; return; fi
   { read -r pid at rest < "$base.job"; } 2>/dev/null || { echo NONE; return; }
   if [[ -n "$pid" && -n "$at" && "$(proc_start "$pid")" == "$at" ]]; then echo "RUNNING $pid"; else echo "DIED $pid"; fi
+}
+job_queue_live() {
+  local dir entry ticket pid at rest
+  dir="$(job_dir)/queue"
+  for entry in "$dir"/*; do
+    [[ -f "$entry" ]] || continue
+    { read -r ticket pid at rest < "$entry"; } 2>/dev/null || continue
+    if [[ -n "$pid" && -n "$at" && "$(proc_start "$pid")" == "$at" ]]; then echo "$ticket $(basename "$entry") $rest"; else rm -f "$entry"; fi
+  done | sort -n
+}
+job_queue_free() {
+  local place
+  place="$(job_queue_live | awk -v n="$1" '$2 == n { print NR; exit }')"
+  [[ "$place" == 1 ]] || { job_queue_why="place ${place:-?} of $(job_queue_live | wc -l) in the queue"; return 1; }
+  if "$job_lib_root/tools/godot_slot.sh" --package-status > /dev/null 2>&1; then job_queue_why="a package runs"; return 1; fi
+  pressure_ok || { job_queue_why="memory pressure is high"; return 1; }
+  job_queue_why=""
+}
+job_queue_wait() {
+  local name="$1" dir said=""
+  dir="$(job_dir)/queue"; mkdir -p "$dir" || return 1
+  echo "$(date +%s%N) $$ $(proc_start $$) waiting" > "$dir/$name.$$" && mv -f "$dir/$name.$$" "$dir/$name" || return 1
+  job_queue_entry="$dir/$name"
+  until job_queue_free "$name"; do
+    [[ "$said" == "$job_queue_why" ]] || { echo "job.sh: $name waits: $job_queue_why"; said="$job_queue_why"; }
+    sleep "${JOB_QUEUE_POLL:-5}"
+  done
+  sed -i 's/ waiting$/ running/' "$dir/$name"
+  echo "job.sh: $name starts (first in the queue, no package, memory pressure low)"
 }
