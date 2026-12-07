@@ -702,7 +702,6 @@ prop_variants_smoke fast
 kit_darken_smoke fast
 side_dressing_wood_smoke fast
 deck_one_walk_smoke fast
-kit_misses_smoke fast
 land_way_out_smoke fast
 arrival_spots_smoke fast
 gem_leaves_smoke fast

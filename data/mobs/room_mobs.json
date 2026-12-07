@@ -314,9 +314,9 @@
    "Wild_Sus_Tripo.glb": 178,
    "Wraith_Ghost_Hooded_Meshy.glb": 25,
    "Young_Stonehide_Tripo.glb": 152,
-   "cloud.tscn": 7,
-   "fowl.tscn": 32,
-   "mound.tscn": 20
+   "silhouette:cloud": 7,
+   "silhouette:fowl": 32,
+   "silhouette:mound": 20
   },
   "by_role": {
    "animal": 12196,
@@ -363,7 +363,7 @@
   "mobs_file": "data/mobs/mobs.json",
   "models_wanted": [
    {
-    "drawn_as": "silhouette fowl.tscn",
+    "drawn_as": "silhouette silhouette:fowl",
     "kind": "fowl",
     "mobs": 32,
     "names": [
@@ -376,7 +376,7 @@
     "rooms": 30
    },
    {
-    "drawn_as": "silhouette mound.tscn",
+    "drawn_as": "silhouette silhouette:mound",
     "kind": "beast",
     "mobs": 20,
     "names": [
@@ -390,7 +390,7 @@
     "rooms": 18
    },
    {
-    "drawn_as": "silhouette cloud.tscn",
+    "drawn_as": "silhouette silhouette:cloud",
     "kind": "vapour",
     "mobs": 7,
     "names": [

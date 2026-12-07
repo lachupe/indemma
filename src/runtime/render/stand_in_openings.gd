@@ -86,11 +86,11 @@ static func _arch_built(tris: PackedVector3Array, rng: RandomNumberGenerator) ->
 	var spring: float = 1.4
 	var ring: float = 1.1
 	for side: float in [-1.0, 1.0]:
-		StandIns._box(tris, rng, Vector3(side * ring, spring * 0.5, 0.0), Vector3(0.2, spring * 0.5, 0.3), 0.0, 0.04)
+		StandInMesh.box(tris, rng, Vector3(side * ring, spring * 0.5, 0.0), Vector3(0.2, spring * 0.5, 0.3), 0.0, 0.04)
 	var n: int = 9
 	for i: int in range(n):
 		var a: float = (float(i) + 0.5) / float(n) * PI
-		StandIns._box(tris, rng, Vector3(cos(a) * ring, spring + sin(a) * ring, 0.0), Vector3(0.2, 0.2, 0.3), 0.0, 0.05, a)
+		StandInMesh.box(tris, rng, Vector3(cos(a) * ring, spring + sin(a) * ring, 0.0), Vector3(0.2, 0.2, 0.3), 0.0, 0.05, a)
 	return _meta(0.0, 0.0, 1.4, 1.9)
 
 ## A bent rock: noise blobs along a half circle, a blob at each foot.
@@ -98,42 +98,42 @@ static func _arch_natural(tris: PackedVector3Array, rng: RandomNumberGenerator) 
 	var spring: float = 1.2
 	var ring: float = 1.3
 	for side: float in [-1.0, 1.0]:
-		StandIns._blob(tris, rng, Vector3(0.45, 0.6, 0.45), 0.18, 1, -0.8, Vector3(side * ring, 0.5, 0.0))
+		StandInMesh.blob(tris, rng, Vector3(0.45, 0.6, 0.45), 0.18, 1, -0.8, Vector3(side * ring, 0.5, 0.0))
 	for i: int in range(7):
 		var a: float = float(i) / 6.0 * PI
-		StandIns._blob(tris, rng, Vector3(0.42, 0.42, 0.4) * rng.randf_range(0.9, 1.1), 0.18, 1, -1.0,
+		StandInMesh.blob(tris, rng, Vector3(0.42, 0.42, 0.4) * rng.randf_range(0.9, 1.1), 0.18, 1, -1.0,
 			Vector3(cos(a) * ring, spring + sin(a) * ring, 0.0))
 	return _meta(0.0, 0.0, 1.4, 1.6)
 
 ## Two trunks leaning together, a leaf mound across their tops.
 static func _arch_grown(tris: PackedVector3Array, rng: RandomNumberGenerator) -> Dictionary:
 	for side: float in [-1.0, 1.0]:
-		StandIns._rod(tris, Vector3(side * 1.0, 0.0, 0.0), Vector3(side * (0.55 + rng.randf_range(0.0, 0.1)), 2.3, 0.0), 0.2, 0.15, 7)
-	StandIns._blob(tris, rng, Vector3(1.1, 0.45, 0.6), 0.25, 2, -1.0, Vector3(0.0, 2.45, 0.0))
+		StandInMesh.rod(tris, Vector3(side * 1.0, 0.0, 0.0), Vector3(side * (0.55 + rng.randf_range(0.0, 0.1)), 2.3, 0.0), 0.2, 0.15, 7)
+	StandInMesh.blob(tris, rng, Vector3(1.1, 0.45, 0.6), 0.25, 2, -1.0, Vector3(0.0, 2.45, 0.0))
 	return _meta(0.0, 0.0, 1.0, 1.8)
 
 ## Two posts and a lintel.
 static func _gate_frame(tris: PackedVector3Array, rng: RandomNumberGenerator) -> Dictionary:
 	for side: float in [-1.0, 1.0]:
-		StandIns._box(tris, rng, Vector3(side * 0.95, 1.05, 0.0), Vector3(0.1, 1.05, 0.1), 0.0, 0.04)
-	StandIns._box(tris, rng, Vector3(0.0, 2.15, 0.0), Vector3(1.15, 0.1, 0.1), 0.0, 0.04)
+		StandInMesh.box(tris, rng, Vector3(side * 0.95, 1.05, 0.0), Vector3(0.1, 1.05, 0.1), 0.0, 0.04)
+	StandInMesh.box(tris, rng, Vector3(0.0, 2.15, 0.0), Vector3(1.15, 0.1, 0.1), 0.0, 0.04)
 	return _meta(0.0, 0.0, 1.6, 1.9)
 
 ## A wall cap to step on and a low step each side, between two posts.
 static func _stile(tris: PackedVector3Array, rng: RandomNumberGenerator) -> Dictionary:
 	for side: float in [-1.0, 1.0]:
-		StandIns._box(tris, rng, Vector3(side * 0.6, 0.55, 0.0), Vector3(0.07, 0.55, 0.07), 0.0, 0.04)
-	StandIns._box(tris, rng, Vector3(0.0, 0.25, 0.0), Vector3(0.45, 0.25, 0.3), 0.0, 0.04)
+		StandInMesh.box(tris, rng, Vector3(side * 0.6, 0.55, 0.0), Vector3(0.07, 0.55, 0.07), 0.0, 0.04)
+	StandInMesh.box(tris, rng, Vector3(0.0, 0.25, 0.0), Vector3(0.45, 0.25, 0.3), 0.0, 0.04)
 	for side: float in [-1.0, 1.0]:
-		StandIns._box(tris, rng, Vector3(0.0, 0.1, side * 0.6), Vector3(0.4, 0.1, 0.22), 0.0, 0.05)
+		StandInMesh.box(tris, rng, Vector3(0.0, 0.1, side * 0.6), Vector3(0.4, 0.1, 0.22), 0.0, 0.05)
 	return _meta(0.0, 0.0, 0.9, 1.0)
 
 ## Two timber props with a lintel and slanted braces, a dark recess quad behind.
 static func _tunnel(tris: PackedVector3Array, rng: RandomNumberGenerator) -> Dictionary:
 	for side: float in [-1.0, 1.0]:
-		StandIns._box(tris, rng, Vector3(side * 1.0, 1.1, 0.0), Vector3(0.12, 1.1, 0.12), 0.0, 0.04)
-		StandIns._rod(tris, Vector3(side * 1.55, 0.2, -0.1), Vector3(side * 1.1, 1.9, 0.0), 0.08, 0.07, 5)
-	StandIns._box(tris, rng, Vector3(0.0, 2.3, 0.0), Vector3(1.25, 0.14, 0.14), 0.0, 0.03)
+		StandInMesh.box(tris, rng, Vector3(side * 1.0, 1.1, 0.0), Vector3(0.12, 1.1, 0.12), 0.0, 0.04)
+		StandInMesh.rod(tris, Vector3(side * 1.55, 0.2, -0.1), Vector3(side * 1.1, 1.9, 0.0), 0.08, 0.07, 5)
+	StandInMesh.box(tris, rng, Vector3(0.0, 2.3, 0.0), Vector3(1.25, 0.14, 0.14), 0.0, 0.03)
 	_sheet(tris, Vector3(-0.9, 0.0, -0.25), Vector3(0.9, 0.0, -0.25), Vector3(0.9, 2.1, -0.25), Vector3(-0.9, 2.1, -0.25))
 	return _meta(0.0, 0.0, 1.7, 2.1)
 
@@ -144,25 +144,25 @@ static func _cave(tris: PackedVector3Array, rng: RandomNumberGenerator, bucket: 
 	var b: float = size.y + 0.3
 	for i: int in range(9):
 		var t: float = float(i) / 8.0 * PI
-		StandIns._blob(tris, rng, Vector3(0.4, 0.4, 0.4) * rng.randf_range(0.85, 1.2), 0.2, 1, -1.0, Vector3(cos(t) * a, sin(t) * b, 0.0))
+		StandInMesh.blob(tris, rng, Vector3(0.4, 0.4, 0.4) * rng.randf_range(0.85, 1.2), 0.2, 1, -1.0, Vector3(cos(t) * a, sin(t) * b, 0.0))
 	for side: float in [-1.0, 1.0]:
-		StandIns._blob(tris, rng, Vector3(0.45, 0.35, 0.45), 0.2, 1, -0.8, Vector3(side * a, 0.2, 0.0))
+		StandInMesh.blob(tris, rng, Vector3(0.45, 0.35, 0.45), 0.2, 1, -0.8, Vector3(side * a, 0.2, 0.0))
 	_sheet(tris, Vector3(-size.x * 0.5, 0.0, -0.3), Vector3(size.x * 0.5, 0.0, -0.3), Vector3(size.x * 0.5, size.y, -0.3), Vector3(-size.x * 0.5, size.y, -0.3))
 	return _meta(0.0, 0.0, size.x, size.y)
 
 ## A face with a shallow recess, a frame and a leaf drawn on it, and a faint inlay outline round the lot.
 static func _portal(tris: PackedVector3Array, rng: RandomNumberGenerator) -> Dictionary:
 	for side: float in [-1.0, 1.0]:
-		StandIns._box(tris, rng, Vector3(side * 1.15, 1.5, 0.0), Vector3(0.55, 1.5, 0.15), 0.0, 0.01)
-	StandIns._box(tris, rng, Vector3(0.0, 2.65, 0.0), Vector3(0.6, 0.35, 0.15), 0.0, 0.01)
-	StandIns._box(tris, rng, Vector3(0.0, 1.15, -0.12), Vector3(0.6, 1.15, 0.02))
+		StandInMesh.box(tris, rng, Vector3(side * 1.15, 1.5, 0.0), Vector3(0.55, 1.5, 0.15), 0.0, 0.01)
+	StandInMesh.box(tris, rng, Vector3(0.0, 2.65, 0.0), Vector3(0.6, 0.35, 0.15), 0.0, 0.01)
+	StandInMesh.box(tris, rng, Vector3(0.0, 1.15, -0.12), Vector3(0.6, 1.15, 0.02))
 	for side: float in [-1.0, 1.0]:
-		StandIns._box(tris, rng, Vector3(side * 0.66, 1.2, 0.2), Vector3(0.07, 1.2, 0.05))
-	StandIns._box(tris, rng, Vector3(0.0, 2.42, 0.2), Vector3(0.76, 0.07, 0.05))
-	StandIns._box(tris, rng, Vector3(0.0, 1.05, -0.04), Vector3(0.5, 1.05, 0.04), 0.0, 0.02)
+		StandInMesh.box(tris, rng, Vector3(side * 0.66, 1.2, 0.2), Vector3(0.07, 1.2, 0.05))
+	StandInMesh.box(tris, rng, Vector3(0.0, 2.42, 0.2), Vector3(0.76, 0.07, 0.05))
+	StandInMesh.box(tris, rng, Vector3(0.0, 1.05, -0.04), Vector3(0.5, 1.05, 0.04), 0.0, 0.02)
 	for side: float in [-1.0, 1.0]:
-		StandIns._box(tris, rng, Vector3(side * 1.5, 1.4, 0.16), Vector3(0.02, 1.4, 0.01))
-	StandIns._box(tris, rng, Vector3(0.0, 2.8, 0.16), Vector3(1.5, 0.02, 0.01))
+		StandInMesh.box(tris, rng, Vector3(side * 1.5, 1.4, 0.16), Vector3(0.02, 1.4, 0.01))
+	StandInMesh.box(tris, rng, Vector3(0.0, 2.8, 0.16), Vector3(1.5, 0.02, 0.01))
 	return _meta(0.0, 0.0, 1.1, 2.2)
 
 # ---- leaves: drawn closed, hinge at the chosen side, standing on y 0; leaf_transform swings them ----
@@ -175,21 +175,21 @@ static func _leaf(kind: String, tris: PackedVector3Array, rng: RandomNumberGener
 	match kind:
 		"door_leaf_planks":
 			for i: int in range(5):
-				StandIns._box(tris, rng, Vector3(f * (-w * 0.5 + (float(i) + 0.5) * w / 5.0), h * 0.5, 0.0),
+				StandInMesh.box(tris, rng, Vector3(f * (-w * 0.5 + (float(i) + 0.5) * w / 5.0), h * 0.5, 0.0),
 					Vector3(w / 10.0, h * 0.5 - rng.randf_range(0.0, 0.04), 0.04), 0.0, 0.03)
 			for y: float in [0.35, 1.6]:
-				StandIns._box(tris, rng, Vector3(f * (-w * 0.5 + 0.38), y, 0.05), Vector3(0.38, 0.06, 0.02))
-			StandIns._box(tris, rng, Vector3(f * (w * 0.5 - 0.15), 1.0, 0.07), Vector3(0.06, 0.06, 0.03))
+				StandInMesh.box(tris, rng, Vector3(f * (-w * 0.5 + 0.38), y, 0.05), Vector3(0.38, 0.06, 0.02))
+			StandInMesh.box(tris, rng, Vector3(f * (w * 0.5 - 0.15), 1.0, 0.07), Vector3(0.06, 0.06, 0.03))
 		"door_leaf_slab":
-			StandIns._box(tris, rng, Vector3(0.0, h * 0.5, 0.0), Vector3(w * 0.5, h * 0.5, 0.1), 0.0, 0.02)
+			StandInMesh.box(tris, rng, Vector3(0.0, h * 0.5, 0.0), Vector3(w * 0.5, h * 0.5, 0.1), 0.0, 0.02)
 		"door_leaf_bars":
 			for i: int in range(6):
 				var x: float = f * (-w * 0.5 + 0.05 + float(i) * (w - 0.1) / 5.0)
-				StandIns._rod(tris, Vector3(x, 0.0, 0.0), Vector3(x, h, 0.0), 0.035, 0.035, 5)
+				StandInMesh.rod(tris, Vector3(x, 0.0, 0.0), Vector3(x, h, 0.0), 0.035, 0.035, 5)
 			for y: float in [0.3, 1.0, 1.7]:
-				StandIns._box(tris, rng, Vector3(0.0, y, 0.0), Vector3(w * 0.5, 0.03, 0.03))
+				StandInMesh.box(tris, rng, Vector3(0.0, y, 0.0), Vector3(w * 0.5, 0.03, 0.03))
 		"door_leaf_hide":
-			StandIns._rod(tris, Vector3(-w * 0.5 - 0.05, h, 0.0), Vector3(w * 0.5 + 0.05, h, 0.0), 0.04, 0.04, 5)
+			StandInMesh.rod(tris, Vector3(-w * 0.5 - 0.05, h, 0.0), Vector3(w * 0.5 + 0.05, h, 0.0), 0.04, 0.04, 5)
 			for i: int in range(4):
 				var x0: float = -w * 0.5 + float(i) * w / 4.0
 				var x1: float = x0 + w / 4.0
@@ -203,30 +203,30 @@ static func _leaf(kind: String, tris: PackedVector3Array, rng: RandomNumberGener
 ## Flat stones across a bed, a cobble strip of low boxes between them.
 static func _ford(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
 	for i: int in range(rng.randi_range(6, 8)):
-		StandIns._blob(tris, rng, Vector3(rng.randf_range(0.3, 0.5), 0.12, rng.randf_range(0.25, 0.4)), 0.15, 1, -0.3,
+		StandInMesh.blob(tris, rng, Vector3(rng.randf_range(0.3, 0.5), 0.12, rng.randf_range(0.25, 0.4)), 0.15, 1, -0.3,
 			Vector3(float(i) * 0.55 - 1.6 + rng.randf_range(-0.08, 0.08), 0.0, rng.randf_range(-0.2, 0.2)))
 	for i: int in range(14):
-		StandIns._box(tris, rng, Vector3(float(i) * 0.28 - 1.8, 0.04, rng.randf_range(-0.55, -0.35)),
+		StandInMesh.box(tris, rng, Vector3(float(i) * 0.28 - 1.8, 0.04, rng.randf_range(-0.55, -0.35)),
 			Vector3(0.1, 0.04, 0.09), rng.randf_range(0.0, PI), 0.15)
 
 ## A post with a base, a lantern box and a cap.
 static func _lantern(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
-	StandIns._box(tris, rng, Vector3(0.0, 0.1, 0.0), Vector3(0.2, 0.1, 0.2), 0.0, 0.03)
-	StandIns._rod(tris, Vector3(0.0, 0.1, 0.0), Vector3(0.0, 1.7, 0.0), 0.07, 0.06, 6)
-	StandIns._box(tris, rng, Vector3(0.0, 1.9, 0.0), Vector3(0.15, 0.2, 0.15))
-	StandIns._rod(tris, Vector3(0.0, 2.1, 0.0), Vector3(0.0, 2.35, 0.0), 0.22, 0.0, 6)
+	StandInMesh.box(tris, rng, Vector3(0.0, 0.1, 0.0), Vector3(0.2, 0.1, 0.2), 0.0, 0.03)
+	StandInMesh.rod(tris, Vector3(0.0, 0.1, 0.0), Vector3(0.0, 1.7, 0.0), 0.07, 0.06, 6)
+	StandInMesh.box(tris, rng, Vector3(0.0, 1.9, 0.0), Vector3(0.15, 0.2, 0.15))
+	StandInMesh.rod(tris, Vector3(0.0, 2.1, 0.0), Vector3(0.0, 2.35, 0.0), 0.22, 0.0, 6)
 
 ## A tapering post with carved bands and a blob head.
 static func _carved(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
-	StandIns._rod(tris, Vector3.ZERO, Vector3(0.0, 1.6, 0.0), 0.13, 0.1, 6)
+	StandInMesh.rod(tris, Vector3.ZERO, Vector3(0.0, 1.6, 0.0), 0.13, 0.1, 6)
 	for y: float in [0.4, 0.8, 1.2]:
-		StandIns._box(tris, rng, Vector3(0.0, y, 0.0), Vector3(0.16, 0.05, 0.16), rng.randf_range(0.0, PI), 0.05)
-	StandIns._blob(tris, rng, Vector3(0.17, 0.2, 0.17), 0.15, 1, -0.5, Vector3(0.0, 1.75, 0.0))
+		StandInMesh.box(tris, rng, Vector3(0.0, y, 0.0), Vector3(0.16, 0.05, 0.16), rng.randf_range(0.0, PI), 0.05)
+	StandInMesh.blob(tris, rng, Vector3(0.17, 0.2, 0.17), 0.15, 1, -0.5, Vector3(0.0, 1.75, 0.0))
 
 ## Four stacked, shrinking stones.
 static func _cairn(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
 	var y: float = 0.0
 	for r: float in [0.4, 0.3, 0.22, 0.14]:
-		StandIns._blob(tris, rng, Vector3(r, r * 0.6, r) * rng.randf_range(0.9, 1.1), 0.15, 1, -0.7,
+		StandInMesh.blob(tris, rng, Vector3(r, r * 0.6, r) * rng.randf_range(0.9, 1.1), 0.15, 1, -0.7,
 			Vector3(rng.randf_range(-0.04, 0.04), y + r * 0.42, rng.randf_range(-0.04, 0.04)))
 		y += r * 0.9

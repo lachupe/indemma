@@ -10,6 +10,7 @@ var resting_pool: RestingPool = RestingPool.new(self)
 var local_spaces: LocalSpaces = LocalSpaces.new(self)
 var roofing: WindowRoofs = WindowRoofs.new(self)
 var wall_fade: WallFade = WallFade.new(self)
+var stand_in_renew: StandInRenew = StandInRenew.new(self)
 ## Which rooms are the inside of one building, and the lid each of those buildings wears.
 ## The index belongs here rather than to a room: a room cannot see the others it is joined
 ## to, and the window is what knows which of them are resident.
@@ -83,16 +84,9 @@ const PLANS_ENV: String = "INDEMMA_ROOM_PLANS"
 var plans := RoomPlans.new()
 ## The closed edges' barriers, each built once (EdgeLayer, FEAT.91 package 11).
 var edges := EdgeLayer.new()
-## The kits' files read in the background ahead of the rooms that stand them (KitWarmer; fill-stalls, 2026-10-11): a
-## room other than the body's is built once they are in memory (warm_first_pending(), build_next_ahead()).
 var warmer := KitWarmer.new()
 ## The barriers' meshes made on a worker from the window's first frame, while the map loads (BarrierPreload, FEAT.91 package 3).
 var barrier_preload := BarrierPreload.new()
-## Whether the next room built ahead waits for its files this frame (build_next_ahead()): the loops building ahead stop.
-var _warm_held: bool = false
-## A room built ahead waits for its kits' files (ReachPreload.build_next_ahead()): nothing more is built ahead this frame.
-func hold_for_kits() -> void:
-	_warm_held = true
 var plans_enabled: bool = OS.get_environment(PLANS_ENV) != "off"
 
 # --- What outside code asks of the subsystems (ARCH.14): the window answers, so that no caller reaches two hops in ------
@@ -673,7 +667,6 @@ func stream(delta: float) -> void:
 	var ways_cache: Dictionary = {}
 	var at: int = lap()
 	var left: int = 0
-	_warm_held = false
 	if not stepped and not layout_pending and catalogue != null and overlay != null:
 		budget.open(&"fill.warm")
 		warm_ahead()
@@ -708,7 +701,7 @@ func stream(delta: float) -> void:
 	_step_cost_high = maxi(_step_cost, _step_cost_high * 63 / 64)
 	# The rooms the body can be in within a second and those of the moves typed ahead, built out of sight ahead of
 	# everything (plan_ahead()'s critical rooms): whatever the budget says, one a frame.
-	while not stepped and not layout_pending and not _warm_held and reach_preload.critical_waiting() and room_due(built, GRADE_NOW, now_msec, true):
+	while not stepped and not layout_pending and reach_preload.critical_waiting() and room_due(built, GRADE_NOW, now_msec, true):
 		left = budget.take(FILL, PRIORITY_FILL)
 		if reach_preload.build_next_ahead(ways_cache):
 			built += 1
@@ -721,8 +714,6 @@ func stream(delta: float) -> void:
 	# the rooms at rest, and woken when its plan is laid (`waking`), so that no room is one long piece of a frame.
 	while not pending.is_empty() and not stepped \
 			and room_due(built, view_grade(pending[0], walking), now_msec, in_steps(pending[0])):
-		if not warm_first_pending():
-			break
 		left = budget.take(FILL, PRIORITY_FILL)
 		var id: String = pending.pop_front()
 		var stepwise: bool = in_steps(id)
@@ -757,6 +748,10 @@ func stream(delta: float) -> void:
 		if pending.is_empty():
 			local_spaces.build_waiting_spaces(func(done: int) -> bool: return done == 0, true)
 		at = charge_split(SPACES, at, left)
+	if stand_in_renew.waiting() > 0:
+		budget.open(&"fill.stand_ins")
+		stand_in_renew.step(Time.get_ticks_usec() + StandInRenew.SLICE_USEC)
+		budget.close(&"fill.stand_ins")
 	left = budget.take(FILL, PRIORITY_FILL)
 	var were_retiring: bool = not retiring.is_empty()
 	budget.open(&"fill.retire")
@@ -799,7 +794,7 @@ func stream(delta: float) -> void:
 		local_spaces.sweep_if_due()
 		# No further ahead of the worker than PLANS_WAITING_MOST rooms: one the window comes to before its plan is made
 		# is finished on the main thread (wake()).
-		while reach_preload.ahead_waiting() and not _warm_held and pending.is_empty() and not horizon.building \
+		while reach_preload.ahead_waiting() and pending.is_empty() and not horizon.building \
 				and plans.pending() < PLANS_WAITING_MOST and room_due(built, reach_preload.ahead_grade(walking, now_msec), now_msec, true):
 			left = budget.take(FILL, PRIORITY_FILL)
 			if reach_preload.build_next_ahead(ways_cache):
@@ -887,8 +882,7 @@ func _exit_tree() -> void:
 	# A quit that ends without the free (QuitExit) does not wait for the plans either.
 	# The barriers' worker is stopped whatever the quit: it may wait on the server's queue (BarrierPreload.drain()).
 	barrier_preload.drain()
-	# The kits' files still being read are waited for, so that none is left to the loader at exit (KitLoad.drain()).
-	KitLoad.drain()
+	KitLoad.settle(false)
 	if not QuitExit.planned():
 		plans.queue.drain(false)
 		QuitClock.mark("the window's plans drained")
@@ -949,21 +943,20 @@ func make_distant() -> void:
 ## the next charge.
 func charge_split(owner: StringName, since: int, left: int) -> int:
 	var now: int = Time.get_ticks_usec()
-	# What a scope inside the stretch took is its owner's already (FrameBudget.attributed since lap()).
-	var spent: int = maxi(0, now - since - (budget.attributed - _lap_attributed))
-	var within: int = mini(spent, maxi(left, 0))
-	budget.spent(owner, within)
-	if spent > within:
-		budget.spent(owner, spent - within, true)
+	var elapsed: int = now - since
+	budget.stretch(owner, elapsed - (budget.attributed - _lap_attributed), elapsed - (budget.charged - _lap_charged), left)
 	_lap_attributed = budget.attributed
+	_lap_charged = budget.charged
 	return now
 
-## Starts a stretch charge_split() charges: now, with what the budget has attributed so far kept beside it.
+## Starts a stretch charge_split() charges: now, with what the budget has attributed and charged so far kept beside it.
 func lap() -> int:
 	_lap_attributed = budget.attributed
+	_lap_charged = budget.charged
 	return Time.get_ticks_usec()
 
 var _lap_attributed: int = 0
+var _lap_charged: int = 0
 
 ## The level drawn has its batch: the rooms and spaces built in detail are hidden in it, as update_boundaries() does.
 func distant_made() -> void:
@@ -971,9 +964,6 @@ func distant_made() -> void:
 	horizon.sync_details(views if details_shown else none)
 	horizon.sync_spaces(local_spaces.space_roots if details_shown else {})
 
-## How many of the rooms waiting in `pending` warm_first_pending() looks at, and of the rooms ahead past the next one
-## warm_ahead() reads for their files.
-const WARM_PENDING_LOOK: int = 8
 const WARM_SCAN_PENDING: int = 16
 
 ## The frame's part of the kits' reading (KitWarmer): the reads finished taken, the files of the rooms the window
@@ -986,18 +976,6 @@ func warm_ahead() -> void:
 	next.append_array(pending.slice(0, WARM_SCAN_PENDING))
 	next.append_array(reach_preload.upcoming(KitWarmer.LOOK_AHEAD))
 	warmer.scan(next)
-
-## Puts at the front of `pending` a room whose kits' files are in memory (KitWarmer.ready_for()), of its first
-## WARM_PENDING_LOOK, the order kept otherwise; the body's room is built whatever is read. Whether there is one.
-func warm_first_pending() -> bool:
-	for index: int in range(mini(WARM_PENDING_LOOK, pending.size())):
-		var id: String = pending[index]
-		if id == current or warmer.ready_for(id):
-			if index > 0:
-				pending.remove_at(index)
-				pending.push_front(id)
-			return true
-	return false
 
 ## Builds one room waiting in `pending`. Whether it was built. `stepwise` (in_steps()): begun, hidden among the rooms at
 ## rest with its plan left to a worker (RoomPlans), and woken when that is laid (`waking`, wake_some()).
@@ -1142,6 +1120,7 @@ func settle_now() -> void:
 				and horizon.prefetch(catalogue, overlay, origin, 0):
 			continue
 		local_spaces.apply_shells()
+		stand_in_renew.step(-1)
 		if settled():
 			return
 
@@ -2059,6 +2038,22 @@ func make_room(id: String, ways_cache: Dictionary, frame: StringName, shown: boo
 		timer.note(id)
 		view.phases = null
 	return view
+
+func renew_stand_ins(node: Node) -> void:
+	if node is MapRoof:
+		roofing.renew_roof(node as MapRoof)
+	elif node is LocalSpaceRoot:
+		local_spaces.renew_root(node as LocalSpaceRoot)
+	elif node is MapRoomView:
+		var view: MapRoomView = node as MapRoomView
+		if views.get(view.id) == view:
+			_stale[view.id] = true
+			if not view.id in pending:
+				pending.append(view.id)
+		elif resting_pool.resting.get(view.id) == view:
+			retire(view)
+			resting_pool.resting.erase(view.id)
+			reach_preload.replan_ahead()
 
 ## Builds these rooms again from the map and the overlay as they now stand, and leaves the
 ## rest of the window as it is. What an edit to one room's props costs, instead of the whole

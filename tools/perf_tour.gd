@@ -253,6 +253,16 @@ func merge_total(leg: Dictionary) -> void:
 		owners[owner] = float(owners.get(owner, 0.0)) + float(leg["owners"][owner])
 
 func print_leg(name: String, start: String, s: Dictionary) -> void:
+	print("STANDINS %s leg=%s %s" % [label, name, " ".join(PackedStringArray(KitLoad.stood_in(15)))])
+	var shared: FrameBudget = FrameBudget.shared()
+	if shared != null:
+		var owners_all: Array = shared.ran.keys()
+		owners_all.sort_custom(func(a: StringName, b: StringName) -> bool: return shared.ran[a] > shared.ran[b])
+		print("RAN %s leg=%s %s" % [label, name, " ".join(PackedStringArray(owners_all.slice(0, 30).map(
+			func(owner: StringName) -> String: return "%s:%.0f" % [owner, shared.ran[owner] / 1000.0])))])
+	var copied: Dictionary = GpuReadback.count()
+	print("COPIES %s leg=%s copies=%d copy_reads=%d toned=%d canopies=%d" % [label, name, int(copied["copies"]), int(copied["copy_reads"]),
+		TerrainDressing._toned.size(), TerrainDressing._canopies.size()])
 	var frames: Array = (s["walk"] as Array).duplicate()
 	frames.append_array(s["stay"])
 	var proc: Dictionary = proc_numbers()
