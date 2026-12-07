@@ -4,15 +4,18 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 91, gate 24, package 0, baking 0, shots 43, live 0, user 24 (182 in flight).
+Counts: fixing 94, gate 24, package 0, baking 0, shots 39, live 0, user 25 (182 in flight).
 
-## fixing (91) — a worker is on it
+## fixing (94) — a worker is on it
 
+- [FIX.833](../../docs/tasks/backlog/fixes/FIX.833.md) Every exit of the map is one way record naming its far room (649 exit… (open, P0) — fix/exit-census-833c — verification 2026-12-07: failed, see the record
 - [FIX.121](../../docs/tasks/backlog/fixes/FIX.121.md) Tall falls outdoors: a flat-topped table with sheer straight faces (open, P1) — no branch — verification 2026-12-01: failed, see the record
 - [FIX.308](../../docs/tasks/backlog/fixes/FIX.308.md) City icons stand on a bulky plinth strip and carry their own hill (Br… (blocked, P1) — feat/icons-rivendell-minhiriath-1130 — steps 1-3 in data, waits for the package bake and pictures
 - [FIX.432](../../docs/tasks/backlog/fixes/FIX.432.md) The exit out of 5532 is unrecognisable: only some rock on the ground (open, P1) — no branch — verification 2026-12-01: failed, see the record
 - [FIX.595](../../docs/tasks/backlog/fixes/FIX.595.md) Verifier red: Portal and entrance models: three portals with no model… (open, P1) — fix/595-portals@2fa5e46c1 — verification 2026-12-01: failed, see the record
 - [FIX.615](../../docs/tasks/backlog/fixes/FIX.615.md) 5245 south: a level step with a cut face in place of the walkable scr… (open, P1) — no branch — verification 2026-12-07: failed, see the record
+- [FIX.689](../../docs/tasks/backlog/fixes/FIX.689.md) Miniature buildings beside house fronts stand on a pale green 'built'… (open, P1) — no branch — verification 2026-12-07: failed, see the record
+- [FIX.703](../../docs/tasks/backlog/fixes/FIX.703.md) Houses: miniature houses near 118170 (Staddle, Combe, Village Trail)… (open, P1) — no branch — verification 2026-12-07: failed, see the record
 - [FIX.807](../../docs/tasks/backlog/fixes/FIX.807.md) A deck over water: the bake asks the room's reading, not a name regex (open, P1) — no branch — verification 2026-12-07: failed, see the record
 - [FIX.816](../../docs/tasks/backlog/fixes/FIX.816.md) Hewn rooms drawn as the owner says: straight lines, rough flat floor,… (open, P1) — fix/hewn-816-s3 — verification 2026-12-07: failed, see the record
 - [FIX.829](../../docs/tasks/backlog/fixes/FIX.829.md) Items lying in a room (loot, a corpse's contents) float above the gro… (open, P1) — no branch — verification 2026-12-07: failed, see the record
@@ -135,18 +138,14 @@ none
 
 none
 
-## shots (43) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (39) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
 - [FIX.818](../../docs/tasks/backlog/fixes/FIX.818.md) Crash (signal 11) in EquipmentDoll.place_cells on opening the invento… (needs-verification, P0) — fix/doll-crash-818 — prove on arch after the perf run: red on the laptop only because native/bin/libmumecore_godot.so is missing (2026-12-07)
-- [FIX.833](../../docs/tasks/backlog/fixes/FIX.833.md) Every exit of the map is one way record naming its far room (649 exit… (needs-verification, P0) — fix/exit-census-833c — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.475](../../docs/tasks/backlog/features/FEAT.475.md) UI foundations: UI scale, one highlight, tooltips that name, list row… (needs-verification, P1) — feat/ux-a-foundations — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.205](../../docs/tasks/backlog/fixes/FIX.205.md) Caves placed by rule on steep land stand under the land's surface (Da… (needs-verification, P1) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.366](../../docs/tasks/backlog/fixes/FIX.366.md) Miniature rooms stand off the land: five spaces over 0.25 (small-stre… (needs-verification, P1) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
-- [FIX.689](../../docs/tasks/backlog/fixes/FIX.689.md) Miniature buildings beside house fronts stand on a pale green 'built'… (needs-verification, P1) — no branch — retake: dusk or night pictures (FIX.978); shoot again in daylight, the earlier fail rested on form alone
-- [FIX.703](../../docs/tasks/backlog/fixes/FIX.703.md) Houses: miniature houses near 118170 (Staddle, Combe, Village Trail)… (needs-verification, P1) — no branch — retake: dusk or night pictures (FIX.978); shoot again in daylight, the earlier fail rested on form alone
 - [FIX.831](../../docs/tasks/backlog/fixes/FIX.831.md) Riding players are not drawn on their mounts: MUME says who rides onl… (needs-verification, P1) — fix/riding-players — needs a live ride (money or the user)
 - [FIX.851](../../docs/tasks/backlog/fixes/FIX.851.md) Model lines drawn nowhere: 5 census rooms and 7 hand places (entrance… (needs-verification, P1) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
-- [FIX.861](../../docs/tasks/backlog/fixes/FIX.861.md) Bree's West Gate towers gone: FenceDoors.build_gate_towers() was cut… (needs-verification, P1) — fix/gate-towers — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.872](../../docs/tasks/backlog/fixes/FIX.872.md) portal_icons_smoke red on main: new_hobbit_hole's smial ground and fo… (needs-verification, P1) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.902](../../docs/tasks/backlog/fixes/FIX.902.md) Random exits: fog at the exit (the user: "open side, arrow and random… (needs-verification, P1) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.904](../../docs/tasks/backlog/fixes/FIX.904.md) A mouth under a bridge or behind water: a dark opening in the abutmen… (needs-verification, P1) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -185,7 +184,7 @@ none
 
 none
 
-## user (24) — waiting for the user's own check
+## user (25) — waiting for the user's own check
 
 - [FEAT.348](../../docs/tasks/backlog/features/FEAT.348.md) Sockets step 2a: exit table, turn auto, gem draft tool (no bake chang… (open, P1) — no branch — no room to photograph; tests/code on main, nothing to look at: tick Done (shots-no-room-verdicts-1201)
 - [FEAT.360](../../docs/tasks/backlog/features/FEAT.360.md) Miniature wall detectors: four classes counted from the shipped world… (open, P1) — fix/batch-d@ed89f21c9 — verified by shots 2026-11-26: tool feature, needs no look: python3 tools/place_walls_census.py --miniatures --json runs on main a597fd4f1 and reports the four classes over 490 miniatures (la
@@ -197,6 +196,7 @@ none
 - [FIX.820](../../docs/tasks/backlog/fixes/FIX.820.md) Inventory: the character figure (equipment doll) must always be there… (needs-verification, P1) — fix/inventory-rework-820 — live shots pass (figure always there); drag by the user's hand
 - [FIX.822](../../docs/tasks/backlog/fixes/FIX.822.md) finds_share parses every Worker answer as JSON: a picture upload's em… (needs-verification, P1) — no branch — proven live 2026-12-03 (Worker answers; ADR 0222)
 - [FIX.828](../../docs/tasks/backlog/fixes/FIX.828.md) #prompt fields (the Report flag's, gtell/reply prompts, the room sear… (needs-verification, P1) — no branch — live shot passes (prompt over a window)
+- [FIX.861](../../docs/tasks/backlog/fixes/FIX.861.md) Bree's West Gate towers gone: FenceDoors.build_gate_towers() was cut… (needs-verification, P1) — fix/gate-towers — verified by shots 2026-12-07: yes: Bree's West Gate at 117094 west has its two towers again. Two wooden watchtowers flank the palisade gate, each standing on the ground: 117094-side-west at
 - [FIX.29](../../docs/tasks/backlog/fixes/FIX.29.md) Butchering the second corpse from the inventory (needs-verification, P2) — no branch — verified by shots 2026-11-22: Code on main: Inventory.ground_target() builds the numbered target (inventory.gd:664-690), Butcher is a corpse verb (subject_verbs.gd:78); inventory_smoke check
 - [FIX.145](../../docs/tasks/backlog/fixes/FIX.145.md) Character select does not come up after a rent (needs-verification, P2) — no branch — verified by shots 2026-11-22: Code on main: AccountScreen.MENU_WORDS = menu, rented, quit (account_screen.gd:79); account_screen_smoke pins rented and quit showing the window.
 - [FIX.219](../../docs/tasks/backlog/fixes/FIX.219.md) Info sheet loses sentences MUME wraps over two lines (needs-verification, P2) — no branch — verified by shots 2026-11-22: MMapper db/frontend-protocol-impl carries the join of wrapped lines (e5c546f6) with infoWrappedTest (TestCharLines.cpp:410) holding the user's two lines.
