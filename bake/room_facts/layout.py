@@ -119,6 +119,12 @@ class Layout:
     def legend_house(self, rid):
         return bool((self.of(rid).get("own_space") or {}).get("legend_house", False))
 
+    def house_model(self, rid):
+        return bool((self.of(rid).get("own_space") or {}).get("house_model", False))
+
+    def edge_rooms(self, rid, side):
+        return self.of(rid)["edge_rooms"][side]
+
     def front_way(self, rid):
         return self.of(rid).get("front_way") or {}
 

@@ -1,6 +1,6 @@
 extends SceneTree
 
-const SCHEMA: int = 5
+const SCHEMA: int = 6
 const SIDES: Array[String] = ["west", "north", "east", "south"]
 const DIRECTIONS: Array[String] = ["west", "north", "east", "south", "up", "down"]
 
@@ -163,7 +163,7 @@ static func space_record(layout: MapLayout, space: StringName) -> Dictionary:
 		"members": (record.get("members", []) as Array).map(func(m: Variant) -> String: return str(m)),
 		"front": str((record.get("front", {}) as Dictionary).get("room", "")),
 		"claimed": (record.get("claimed", []) as Array).map(func(m: Variant) -> String: return str(m)),
-		"has_claimed": record.has("claimed"), "origin": str(record.get("origin", "")), "legend_house": SpaceSchema.legend_house(record)}
+		"has_claimed": record.has("claimed"), "origin": str(record.get("origin", "")), "legend_house": SpaceSchema.legend_house(record), "house_model": SpaceRead.house_model(layout, space)}
 
 static func entered_space(layout: MapLayout, space: StringName) -> Dictionary:
 	var record: Dictionary = layout.space(space)
