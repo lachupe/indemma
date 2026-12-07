@@ -154,8 +154,8 @@ def recorded_streets(path=FOUND):
     (bake/steps/bake_answer.gd, MaterialRule.street_floor(), the one rule; "" its paving, here "flags"). {} where the record holds none
     yet (a found layer from before FIX.800 step 7: no street looks; the next refresh writes them)."""
     try:
-        with open(path, encoding="utf-8") as handle:
-            streets = (json.load(handle).get("bake") or {}).get("streets") or {}
+        from bake.spaces import found_part
+        streets = found_part(path)["bake"].get("streets") or {}
     except (OSError, ValueError):
         return {}
     return {str(k): (str(v) or "flags") for k, v in streets.items()}
