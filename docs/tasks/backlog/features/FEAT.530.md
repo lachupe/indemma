@@ -13,6 +13,17 @@ stage_note: "landed 2026-12-06; next: tools/verify_tickets.py capture --stage=sh
 ---
 
 # FEAT.530 — Ambience beds: the sound of the room, its small subzone or its biome, with night and weather
+
+## User acceptance draft 2026-12-07
+
+Prepared from the shots session's retake request; awaiting a listen, with no acceptance verdict recorded.
+
+- Walk field -> forest -> town -> indoors -> cave: listen for the bed changing over a few seconds. A catalogue fallback may supply the bed where the requested recording is still missing.
+- At night, check the night loop; during rain or storm, check weather over the outdoor bed and muffled weather indoors.
+- Change the Ambience slider and ambience on/off control: both act on the bed and weather. Mute silences them.
+
+Missing recordings and the unimplemented neighbour-majority rule and thunder direction remain listed in the implementation notes; this listening draft does not mark them complete.
+
 ## Goal and scope
 
 Parent: [FEAT.454](FEAT.454.md) (the concept, its catalogue data/audio/sound_catalogue.json and Fable's review of

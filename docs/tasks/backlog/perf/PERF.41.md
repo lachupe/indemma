@@ -13,6 +13,15 @@ stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=sh
 ---
 
 # PERF.41 — one rule for visibility ranges: by size, by preset, following the zoom (HLOD study, package 2)
+
+## User acceptance draft 2026-12-07
+
+- At one fixed daylight spot in Fangorn, use the Balanced preset and compare third-person zoom sizes 21, 35 and 52. Nearby geometry must not vanish as the camera draws back; nearby tree shadows must stay.
+- Repeat at Bree for props.
+- In Fangorn's first-person eye view, check that the forest band is drawn near and cut off far away.
+
+The shots session prepares and judges the comparison views. The user can then judge the look. The acceptance's primitives and draw-call measurements at Fangorn and Bree remain outstanding; this draft supplies no images, measurements or verdict.
+
 Depends on: PERF.40. Study: docs/perf/hlod-lod-study.md. Refines PERF.4.
 ## Goal and scope
 

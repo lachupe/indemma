@@ -13,6 +13,16 @@ stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=sh
 ---
 
 # PERF.53 — The GPU works nonstop even when idle (50-60 % of an RTX 5060 Ti at a 60 fps cap): measure the frame's GPU passes and stop drawing what does not change
+
+## User acceptance draft 2026-12-07
+
+On the user's Windows machine with the RTX 5060 Ti, keep the 60 fps cap and record the build, resolution, display scaling and graphics preset.
+
+- Compare GPU load for a still focused view, an unfocused window and a minimised window.
+- Repeat the unfocused check with Dim when unused set to 10 fps, 30 fps and Off. Check that drawing returns to its normal rate when the window is used again.
+
+These checks cover the landed idle/dimming slices. The full ticket also needs GPU time per pass for still town, outdoor and indoor views; that measurement remains open. A room picture's fps line is not evidence of GPU load, and this draft records no pass.
+
 ## Goal and scope
 
 The user, 2026-12-05, on v0.0.1 on their second Windows machine (RTX 5060 Ti 16 GB, Ryzen 5 5600X, 32 GB RAM):
