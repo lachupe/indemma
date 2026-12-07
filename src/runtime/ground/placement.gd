@@ -381,7 +381,8 @@ static func each_point(single: Callable) -> Callable:
 		var out := PackedFloat64Array()
 		out.resize(points.size())
 		for i: int in range(points.size()):
-			out[i] = float(single.call(points[i]))
+			var height: float = single.call(points[i])
+			out[i] = height
 		return out
 
 static func land_through(land: GroundHeight, origin: Vector3i, to_window: Transform3D) -> Callable:
