@@ -18,6 +18,7 @@ extends RefCounted
 ## The arrays a mesh was made from, one entry a surface (add_surface()), kept on the mesh.
 const KEPT: StringName = &"gpu_readback_arrays"
 const BOXES: StringName = &"gpu_readback_boxes"
+const TRIANGLES: StringName = &"gpu_readback_triangles"
 ## The read backs counted (count()), meshes' surfaces and pictures: static, under a lock, since BarrierPreload reads on a
 ## worker. Never reset: count() is read as a difference (the tests, the long-frame probe). (A RefCounted tally in
 ## Engine's meta crashed Godot on exit.)
@@ -74,7 +75,9 @@ static func surface_box(mesh: Mesh, surface: int) -> AABB:
 	mesh.set_meta(BOXES, boxes)
 	return box
 
-static func _forget_box(mesh: Mesh, surface: int) -> void:
+static func _forget(mesh: Mesh, surface: int) -> void:
+	if mesh.has_meta(TRIANGLES):
+		mesh.remove_meta(TRIANGLES)
 	if not mesh.has_meta(BOXES):
 		return
 	var boxes: Array = mesh.get_meta(BOXES)
@@ -184,7 +187,7 @@ static func _hold(mesh: ArrayMesh, surface: int, arrays: Array) -> void:
 		held.resize(surface + 1)
 	held[surface] = arrays
 	mesh.set_meta(HELD, held)
-	_forget_box(mesh, surface)
+	_forget(mesh, surface)
 
 ## Surface `surface` of a mesh made through made()/add_held(), as the renderer gives it back; kept (KEPT), the arrays
 ## held let go. Counted (count()["held"]). Empty when it was made otherwise or ImportedSource.held() does not follow it.
@@ -329,7 +332,7 @@ static func add_surface(mesh: ArrayMesh, primitive: Mesh.PrimitiveType, arrays: 
 	kept.resize(at + 1)
 	kept[at] = arrays.duplicate(true)
 	mesh.set_meta(KEPT, kept)
-	_forget_box(mesh, at)
+	_forget(mesh, at)
 	# The levels of detail too, for copy(); a surface added otherwise (no entry) leaves the mesh to be read back.
 	var levels: Array = mesh.get_meta(WHOLE) if mesh.has_meta(WHOLE) else []
 	if levels.size() == at:
@@ -343,7 +346,7 @@ static func keep(mesh: Mesh, surface: int, arrays: Array) -> void:
 		kept.resize(surface + 1)
 	kept[surface] = arrays.duplicate(true)
 	mesh.set_meta(KEPT, kept)
-	_forget_box(mesh, surface)
+	_forget(mesh, surface)
 
 ## Whether `mesh`'s surface `surface` reads without the GPU.
 static func kept(mesh: Mesh, surface: int = 0) -> bool:
@@ -365,26 +368,46 @@ static func count() -> Dictionary:
 	_lock.unlock()
 	return result
 
-## SurfaceTool.append_from(): the engine reads `mesh`'s surface back from the GPU on every call, a primitive's too
-## (FIX.994); counted with its time ("appends", "append_usec").
 static func append(tool: SurfaceTool, mesh: Mesh, surface: int, place: Transform3D) -> void:
 	var at: int = Time.get_ticks_usec()
-	tool.append_from(mesh, surface, place)
+	var held: Array[Array] = [_cpu_arrays(mesh, surface)]
+	tool.append_from(CpuMesh.holding(held, PackedInt32Array([mesh.surface_get_primitive_type(surface)])), 0, place)
 	_timed(13, Time.get_ticks_usec() - at)
 
-## Mesh.generate_triangle_mesh() (kept by the mesh after its first call, which reads every surface back from the GPU).
 static func triangles(mesh: Mesh) -> TriangleMesh:
 	var at: int = Time.get_ticks_usec()
-	var found: TriangleMesh = mesh.generate_triangle_mesh()
+	var sizes: PackedInt32Array = _sizes(mesh)
+	var kept: Variant = mesh.get_meta(TRIANGLES) if mesh.has_meta(TRIANGLES) else null
+	if kept is Array and (kept as Array)[1] == sizes and not mesh is PrimitiveMesh:
+		_timed(15, Time.get_ticks_usec() - at)
+		return (kept as Array)[0]
+	var held: Array[Array] = []
+	var primitives: PackedInt32Array = []
+	for surface: int in range(mesh.get_surface_count()):
+		held.append(_cpu_arrays(mesh, surface))
+		primitives.append(mesh.surface_get_primitive_type(surface))
+	var found: TriangleMesh = CpuMesh.holding(held, primitives).generate_triangle_mesh()
+	if not mesh is PrimitiveMesh:
+		mesh.set_meta(TRIANGLES, [found, sizes])
 	_timed(15, Time.get_ticks_usec() - at)
 	return found
 
-## Mesh.get_faces(): the triangles of generate_triangle_mesh() as a flat list.
-static func faces(mesh: Mesh) -> PackedVector3Array:
-	var at: int = Time.get_ticks_usec()
-	var found: PackedVector3Array = mesh.get_faces()
-	_timed(15, Time.get_ticks_usec() - at)
-	return found
+static func _sizes(mesh: Mesh) -> PackedInt32Array:
+	var sizes: PackedInt32Array = []
+	if mesh is ArrayMesh:
+		for surface: int in range(mesh.get_surface_count()):
+			sizes.append((mesh as ArrayMesh).surface_get_array_len(surface))
+	return sizes
+
+static func _cpu_arrays(mesh: Mesh, surface: int) -> Array:
+	if mesh is PrimitiveMesh and surface == 0:
+		return (mesh as PrimitiveMesh).get_mesh_arrays()
+	var held: Variant = mesh.get_meta(KEPT) if mesh.has_meta(KEPT) else null
+	if held is Array and surface < (held as Array).size() and (held as Array)[surface] is Array:
+		var mine: Array = (held as Array)[surface]
+		if _fits(mine, mesh, surface):
+			return mine
+	return arrays(mesh, surface)
 
 static func _timed(kind: int, usec: int) -> void:
 	_lock.lock()
