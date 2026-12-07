@@ -17,16 +17,14 @@ const STATE_KITS: Dictionary = {"defiled": {"dwarven": "dwarven_defiled"},
 static func whole_file(file: String) -> bool:
 	return file.begins_with(WallKits.DESOLATION)
 
-const LOOK_LEAVES: Dictionary = {"timber": {"has": ["gate"], "plain": true, "leaf": WallKits.TIMBER_GATE_LEAF}}
-
 static func look_leaf(look: String, name: String) -> WallKits.Leaf:
-	var row: Dictionary = LOOK_LEAVES.get(look, {})
+	var row: Dictionary = WallKits.look_row(look)
 	var said: String = name.to_lower()
 	for word: Variant in row.get("has", []):
 		if said.contains(str(word)):
-			return WallKits.leaf_from(row.get("leaf"))
+			return WallKits.leaf_from(row)
 	if bool(row.get("plain", false)) and (said.is_empty() or not MapPresentation.material_door(said) or wooden_name(said)):
-		return WallKits.leaf_from(row.get("leaf"))
+		return WallKits.leaf_from(row)
 	return null
 
 static func wooden_name(said: String) -> bool:

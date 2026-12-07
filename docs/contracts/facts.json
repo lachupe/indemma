@@ -5631,7 +5631,7 @@
   },
   {
    "id": "wall.kit_table",
-   "sees": "which pieces, variants, door leaves and colour each wall kit has, which kit stands under a roof and how often a wall is varied",
+   "sees": "which pieces, variants, door leaves and colour each wall kit has, which kit stands under a roof, how often a wall is varied, the gate leaves no kit owns (iron, timber) and which wall look hangs one",
    "stage": "shared data",
    "owner": "data/props/wall_kits.json",
    "record": "",
@@ -5648,7 +5648,7 @@
    ],
    "forbid": [
     {
-     "pattern": "^\\s*const\\s+(KITS|ROOFED_KITS)\\b|^(KIT_BASE|ROOFED_KITS)\\s*=\\s*\\{",
+     "pattern": "^\\s*const\\s+(KITS|ROOFED_KITS|IRON_GATE_LEAF|TIMBER_GATE_LEAF)\\b|^\\s*const\\s+LOOK_LEAVES\\s*:\\s*Dictionary\\b|^(KIT_BASE|ROOFED_KITS|LOOK_LEAVES)\\s*=\\s*\\{",
      "paths": [
       "src/*.gd",
       "bake/*.gd",
@@ -5658,7 +5658,7 @@
      ],
      "allow": [],
      "known": [],
-     "removed_by": "the edges port, slice 4b: the kit table was a GDScript constant (WallKits.KITS) with a Python copy of its bases and roofed kits (bake/room_facts/look.py); both read the one data file"
+     "removed_by": "the edges port, slices 4b and 4e: the kit table was a GDScript constant (WallKits.KITS) with a Python copy of its bases and roofed kits (bake/room_facts/look.py), the timber gate leaf a second constant (WallKits.TIMBER_GATE_LEAF) and the look's leaf row a third with a Python copy (WallKitRule.LOOK_LEAVES, bake/edges/door_look.py); all read the one data file"
     }
    ],
    "guards": [

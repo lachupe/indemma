@@ -13,6 +13,8 @@ static var ROOFED_KITS: Dictionary = _table["roofed"]
 static var VARIED_SHARE: float = float(_table["varied_share"])
 static var DESOLATION: String = str(_table["whole_files"])
 static var IRON_GATE_LEAF: Dictionary = (_table["leaves"] as Dictionary)["iron_gate"]
+static var TIMBER_GATE_LEAF: Dictionary = (_table["leaves"] as Dictionary)["timber_gate"]
+static var LOOK_LEAVES: Dictionary = _table["look_leaves"]
 
 static func read_table() -> Dictionary:
 	return table_of(JsonFile.read(TABLE))
@@ -21,6 +23,9 @@ static func table_of(parsed: Dictionary) -> Dictionary:
 	var leaves: Dictionary = parsed["leaves"]
 	for name: String in leaves.keys():
 		leaves[name] = leaf_entry(leaves[name], {})
+	var looks: Dictionary = parsed["look_leaves"]
+	for look: String in looks.keys():
+		looks[look] = leaf_entry(looks[look], leaves)
 	var kits: Dictionary = parsed["kits"]
 	for kit: String in kits:
 		var row: Dictionary = kits[kit]
@@ -44,7 +49,8 @@ static func leaf_entry(entry: Dictionary, leaves: Dictionary) -> Dictionary:
 		made["size"] = Vector3(size[0], size[1], size[2])
 	return made
 
-const TIMBER_GATE_LEAF: Dictionary = {"file": "timber/gate-leaf", "size": Vector3(1.43, 3.46, 0.2), "pair": true}
+static func look_row(look: String) -> Dictionary:
+	return LOOK_LEAVES.get(look, {})
 
 static func has(kit: String) -> bool:
 	return KITS.has(kit)

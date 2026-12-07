@@ -15,7 +15,11 @@ def leaf(entry):
     return None if entry is None else [str(entry["file"]), [float(part) for part in entry["size"]], bool(entry.get("pair", False))]
 
 
-SHAPED = {"leaf_of": leaf, "tint_of": list}
+def look_row(row):
+    return [list(row.get("has", [])), bool(row.get("plain", False)), leaf(wall_kits.leaf_from(row))]
+
+
+SHAPED = {"leaf_of": leaf, "tint_of": list, "look_row": look_row}
 
 
 class WallKitsParity(unittest.TestCase):

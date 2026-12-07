@@ -43,20 +43,25 @@ func answer(ask: String, of: Array) -> Variant:
 			return leaf(WallKits.leaf_of(of[0], of[1]))
 		"hangs_leaf":
 			return WallKits.hangs_leaf(of[0])
+		"look_row":
+			var row: Dictionary = WallKits.look_row(of[0])
+			return [row.get("has", []), bool(row.get("plain", false)), leaf(WallKits.leaf_from(row))]
 	return "no such lookup: " + ask
 
 func run() -> void:
 	var fixture: Dictionary = JsonFile.read(FIXTURE)
 	var rows: Array = fixture.get("rows", [])
 	check(not rows.is_empty(), "The fixture has rows")
-	var kept: Array = [WallKits.KITS, WallKits.ROOFED_KITS]
+	var kept: Array = [WallKits.KITS, WallKits.ROOFED_KITS, WallKits.LOOK_LEAVES]
 	var made: Dictionary = WallKits.table_of(fixture["table"])
 	WallKits.KITS = made["kits"]
 	WallKits.ROOFED_KITS = made["roofed"]
+	WallKits.LOOK_LEAVES = made["look_leaves"]
 	for row: Dictionary in rows:
 		var found: Variant = answer(str(row["ask"]), row["of"])
 		var wanted: Variant = row["is"]
 		check(typeof(found) == typeof(wanted) and found == wanted, "%s%s is %s, the shared row says %s" % [row["ask"], row["of"], found, wanted])
 	WallKits.KITS = kept[0]
 	WallKits.ROOFED_KITS = kept[1]
+	WallKits.LOOK_LEAVES = kept[2]
 	end_test()

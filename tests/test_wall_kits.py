@@ -22,6 +22,15 @@ class TheKitTable(unittest.TestCase):
                 if entry is not None:
                     self.assertIsNotNone(wall_kits.leaf_from(entry), "%s: %s" % (kit, entry))
 
+    def test_a_shared_leaf_and_the_leaf_a_wall_look_hangs_is_a_file_of_a_size(self):
+        for name, entry in wall_kits.table()["leaves"].items():
+            self.assertIsNotNone(wall_kits.leaf_from(entry), name)
+        for look in wall_kits.table()["look_leaves"]:
+            self.assertIsNotNone(wall_kits.leaf_from(wall_kits.look_row(look)), look)
+
+    def test_a_look_no_row_names_hangs_no_leaf(self):
+        self.assertIsNone(wall_kits.leaf_from(wall_kits.look_row("no_such")))
+
     def test_a_named_leaf_with_no_file_falls_to_the_kits_own_leaf(self):
         for kit, row in wall_kits.kits().items():
             for entry in row.get("named_leaves", []):

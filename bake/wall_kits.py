@@ -86,6 +86,10 @@ def leaf_from(entry):
     return entry
 
 
+def look_row(look):
+    return table()["look_leaves"].get(look, {})
+
+
 def leaf_of(kit, name=""):
     held = row(kit)
     said = name.lower()

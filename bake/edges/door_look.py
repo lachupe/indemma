@@ -30,7 +30,6 @@ OPEN_KINDS = ("door", "gate", "gate_in_fence", "wicket", "grate", "portcullis")
 CITY_PIECES = ("town", "village")
 PALISADE_RING_GATE = 3
 EARTH = "earth"
-LOOK_LEAVES = {"timber": {"has": ("gate",), "plain": True}}
 FURNITURE_PIECES = (
     {"words": "bookcase|bookshel|shel|cabinet|cupboard|wardrobe|closet|dresser|racks?$", "piece": "shelf", "width": 0.9, "height": 3.2, "depth": 0.4, "lie": 0},
     {"words": "barrel|cask|firkin|keg", "piece": "barrel_wood", "width": 0.8, "height": 0.0, "depth": 0.4, "lie": 1},
@@ -52,7 +51,9 @@ def wooden_name(said):
 
 
 def look_leaf(look, name):
-    row = LOOK_LEAVES.get(look, {})
+    row = wall_kits.look_row(look)
+    if wall_kits.leaf_from(row) is None:
+        return False
     said = name.lower()
     if any(word in said for word in row.get("has", ())):
         return True

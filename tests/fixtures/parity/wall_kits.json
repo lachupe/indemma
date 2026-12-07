@@ -5,6 +5,7 @@
   "varied_share": 0.5,
   "whole_files": "../whole/",
   "leaves": {"shared_gate": {"file": "shared/gate-leaf", "size": [1.5, 3.0, 0.25], "pair": true}},
+  "look_leaves": {"planked": {"has": ["gate"], "plain": true, "leaf": "shared_gate"}, "barred": {"has": ["grate"], "file": "hall/leaf-bars", "size": [1.0, 2.0, 0.125]}},
   "kits": {
    "hall": {
     "dir": "hall", "base": "worked", "own_colour": true, "leaf": "stone", "beside_roof": "hall_roofed",
@@ -74,6 +75,9 @@
   {"ask": "hangs_leaf", "of": ["hall_roofed"], "is": false},
   {"ask": "hangs_leaf", "of": ["burrow"], "is": true},
   {"ask": "hangs_leaf", "of": ["broken"], "is": false},
-  {"ask": "hangs_leaf", "of": ["nowhere"], "is": true}
+  {"ask": "hangs_leaf", "of": ["nowhere"], "is": true},
+  {"ask": "look_row", "of": ["planked"], "is": [["gate"], true, ["shared/gate-leaf", [1.5, 3.0, 0.25], true]]},
+  {"ask": "look_row", "of": ["barred"], "is": [["grate"], false, ["hall/leaf-bars", [1.0, 2.0, 0.125], false]]},
+  {"ask": "look_row", "of": ["nowhere"], "is": [[], false, null]}
  ]
 }

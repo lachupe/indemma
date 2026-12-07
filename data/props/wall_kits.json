@@ -3,7 +3,11 @@
 	"roofed": {"elven": "elven_house", "elven_ruined": "elven_house_ruined"},
 	"varied_share": 0.35,
 	"whole_files": "../props/meshy-desolation-models/",
-	"leaves": {"iron_gate": {"file": "mannish/gate-leaf-iron", "size": [1.32, 2.8, 0.12], "pair": true}},
+	"leaves": {
+		"iron_gate": {"file": "mannish/gate-leaf-iron", "size": [1.32, 2.8, 0.12], "pair": true},
+		"timber_gate": {"file": "timber/gate-leaf", "size": [1.43, 3.46, 0.2], "pair": true}
+	},
+	"look_leaves": {"timber": {"has": ["gate"], "plain": true, "leaf": "timber_gate"}},
 	"kits": {
 		"dwarven": {
 			"dir": "dwarven",
