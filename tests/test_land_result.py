@@ -1,6 +1,7 @@
 """bake/land_result.py: the land stage read back from the store leaves the context the computed stage leaves, to the byte; a kept result
 is taken only under its own digest and whole, and its bytes give back exactly the values packed."""
 import argparse
+import collections
 import contextlib
 import copy
 import dataclasses
@@ -13,6 +14,7 @@ import struct
 import sys
 import tempfile
 import time
+import types
 import unittest
 import zlib
 from unittest import mock
@@ -29,6 +31,57 @@ from bake.relief_land import AREA_PIECE  # noqa: E402
 from bake.store import Store  # noqa: E402
 from bake.surface_pieces import wrap  # noqa: E402
 from tests import test_land_lay  # noqa: E402
+
+LEAVING = ("os.remove", "os.rename", "os.mkdir", "os.rmdir", "os.truncate", "os.chmod", "os.symlink", "os.link", "os.utime", "os.putenv",
+           "os.unsetenv", "os.chdir", "os.fork", "os.forkpty", "os.posix_spawn", "os.exec", "os.system", "subprocess.Popen", "shutil.rmtree",
+           "shutil.copyfile", "shutil.copytree", "shutil.move", "sqlite3.connect", "socket.connect", "socket.bind")
+WRITING = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND
+TRACE = []
+
+
+def _traced(event, arguments):
+    if not TRACE:
+        return
+    if event == "open":
+        target, mode, flags = arguments
+        if (isinstance(flags, int) and flags & WRITING) or (isinstance(mode, str) and set(mode) & set("wax+")):
+            TRACE[-1].append((event, str(target)))
+    elif event in LEAVING:
+        TRACE[-1].append((event, str(arguments[0]) if arguments else ""))
+
+
+HOOKED = []
+
+
+@contextlib.contextmanager
+def traced():
+    if not HOOKED:
+        sys.addaudithook(_traced)
+        HOOKED.append(True)
+    TRACE.append([])
+    try:
+        yield TRACE[-1]
+    finally:
+        TRACE.pop()
+
+
+def modules_state():
+    bound, held = {}, {}
+    for name, module in sorted(sys.modules.items()):
+        path = getattr(module, "__file__", None)
+        if not isinstance(module, types.ModuleType) or not path or not os.path.abspath(path).startswith(PROJECT + os.sep) or name.startswith("tests"):
+            continue
+        for key, value in vars(module).items():
+            bound[(name, key)] = id(value)
+            if isinstance(value, np.ndarray):
+                held[(name, key)] = shown(value)
+            elif isinstance(value, (dict, list, set, bytearray, collections.deque)):
+                try:
+                    held[(name, key)] = pickle.dumps(value)
+                except Exception:
+                    held[(name, key)] = repr(value)
+    return bound, held
+
 
 COMPUTING = ((world_bake, "coarse_land"), (land_lay, "laid"), (land_lay, "blended"), (world_bake, "relief_land_kept"), (world_bake, "area_land"),
              (world_bake, "drop_land"), (world_bake, "raise_land"), (world_bake, "carve_rivers"), (world_bake, "carve_coast"),
@@ -56,6 +109,15 @@ def made_up(seed, relief=True, stage="land"):
                     drops=[{"room": ids[5], "side": "north", "depth": 2.0, "reach": 2}],
                     raises=[{"room": ids[6], "side": "east", "height": 3.0, "reach": 2}])
     at = inputs.rooms[ids[3]]
+    middle = (inputs.width // inputs.texels / 2.0, inputs.rows // inputs.texels / 2.0)
+    walked = min(ids, key=lambda i: (abs(inputs.rooms[i]["x"] - middle[0]) + abs(inputs.rooms[i]["y"] - middle[1]), i))
+    horn = {"id": "horn", "at": [middle[0] + 0.5, middle[1] + 0.5], "height": 90.0, "reach": 3.0, "face_angle": 66.0, "faces": {},
+            "aretes": [{"name": name, "ends_on": None,
+                        "points": [[middle[0] + 0.5, middle[1] + 0.5, 90.0], [middle[0] + 0.5 + east, middle[1] + 0.5 + north, 60.0],
+                                   [middle[0] + 0.5 + 2 * east, middle[1] + 0.5 + 2 * north, None]]}
+                       for name, east, north in (("e", 1.2, 0.1), ("nw", -0.8, 1.0), ("sw", -0.7, -1.1))],
+            "checks": [{"kind": "slope_over_walk", "room": walked, "side": "nw", "why": "too steep to climb"},
+                       {"kind": "land_at_least", "cell": [middle[0] + 1.0, middle[1] + 2.0], "height": 20.0, "why": "a rock face"}]}
     area = {"name": "hills", "mask": set(ids[:12]), "settings": settings,
             "relief": {"frame": {ids[0]: [1.0, 2.0]}, "cues": [{"at": [at["x"] + 1.0, at["y"] + 1.0], "height": 30.0, "kind": "top", "room_id": ids[3]}]}}
     beside = land_digest.LandBeside(
@@ -66,7 +128,7 @@ def made_up(seed, relief=True, stage="land"):
         first={ids[0]: 1.5, ids[4]: 2.25}, owner={i: "hills" for i in ids[:12]}, flows=[[ids[0], ids[1]], [ids[1], ids[2]]], flagged=[[ids[1], ids[2]]],
         step=world_bake.land_pieces.step_of(argparse.Namespace(tile_pieces=stage)), falls=[],
         hand_courses=[{"id": "course", "points": [(2.0, 3.0), (9.0, 12.5)], "width": 0.5}],
-        hand_summits=[{"id": "summit", "at": (15.0, 15.0), "height": 80.0, "radius": 1.5, "steep": None}], hand_horns=[])
+        hand_summits=[{"id": "summit", "at": (15.0, 15.0), "height": 80.0, "radius": 1.5, "steep": None}], hand_horns=[horn])
     return inputs, beside
 
 
@@ -221,6 +283,41 @@ class Staged(unittest.TestCase):
             for name in ("masks", "ground_mume", "key"):
                 self.assertEqual(shown(ctx.arda[name]), shown(beside.arda[name]), name)
 
+    def test_the_computing_leaves_nothing_but_its_result(self):
+        for relief in (True, False):
+            with self.subTest(relief=relief):
+                inputs, beside = made_up(4, relief, stage=None)
+                world_bake.coarse_land(inputs, beside, None, time.time())
+                environment, (bound, held) = dict(os.environ), modules_state()
+                with traced() as left:
+                    result = world_bake.coarse_land(inputs, beside, None, time.time())
+                self.assertEqual(left, [])
+                self.assertEqual(dict(os.environ), environment)
+                now_bound, now_held = modules_state()
+                self.assertEqual(sorted(key for key in set(bound) | set(now_bound) if bound.get(key) != now_bound.get(key)), [])
+                self.assertEqual(sorted(key for key in set(held) | set(now_held) if held.get(key) != now_held.get(key)), [])
+                self.assertTrue(result.height_rows["hand_horns"]["horn"]["moved"])
+
+    def test_the_trace_sees_what_a_stage_could_leave(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        target = os.path.join(folder.name, "left")
+        before = modules_state()
+        with traced() as left:
+            with open(target, "w") as handle:
+                handle.write("left")
+            os.close(os.open(target, os.O_WRONLY | os.O_APPEND))
+            with open(target) as handle:
+                handle.read()
+            os.remove(target)
+            world_bake.land_codecs.LEFT_BY_A_TEST = [1]
+            self.addCleanup(delattr, world_bake.land_codecs, "LEFT_BY_A_TEST")
+            between = modules_state()
+            world_bake.land_codecs.LEFT_BY_A_TEST.append(2)
+        self.assertEqual(left, [("open", target), ("open", target), ("os.remove", target)])
+        self.assertNotEqual(between[0], before[0])
+        self.assertNotEqual(modules_state()[1], between[1])
+
     def test_a_moved_part_computes_again_and_is_named(self):
         self.stage()
         room = sorted(made_up(1)[1].height)[0]
@@ -283,7 +380,12 @@ class Staged(unittest.TestCase):
                 self.assertEqual(self.piece("result"), kept)
                 self.stage()
                 self.assertEqual(self.calls, {})
-        for name, data in {"not JSON": b"{", "another shape": b'{"key": 1}', "none": None}.items():
+        noted = land_result.json.loads(self.piece("inputs"))
+        self.assertTrue(noted["relief"])
+        notes = {"not JSON": b"{", "not text": b"\xff\xfe", "another shape": b'{"key": 1}', "a list": b"[]", "none": None}
+        for part, other in (("key", 1), ("parts", []), ("parts", {"code": 1}), ("relief", "hills"), ("relief", {"hills": 1}), ("relief", {"hills": None})):
+            notes["%s as %r" % (part, other)] = land_result.canon(dict(noted, **{part: other}))
+        for name, data in notes.items():
             with self.subTest(note=name):
                 self.put("inputs", data)
                 again = self.stage()

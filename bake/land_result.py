@@ -103,9 +103,11 @@ def _noted(pieces):
     pieces.live_key(pieces.kind(INPUTS), NAME)
     try:
         note = json.loads(data)
-        return note if isinstance(note["key"], str) and isinstance(note["parts"], dict) and isinstance(note["relief"], dict) else None
-    except (TypeError, ValueError, KeyError):
+        key, parts, relief = note["key"], note["parts"], note["relief"]
+        sums = list(parts.values()) + list(relief.values())
+    except (TypeError, ValueError, KeyError, AttributeError):
         return None
+    return note if isinstance(key, str) and all(isinstance(value, str) for value in sums) else None
 
 
 def kept(pieces, key, parts, say):
