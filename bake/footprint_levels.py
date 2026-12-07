@@ -20,7 +20,8 @@ A footprint none of these reach has no level and is listed: a bake defect the ru
 Whether a room and a footprint meet as one ground is the bake's too, where it knows both numbers: heights.json `spaces` {id: {"level",
 "meets": [room ids]}} (meets()), the rooms of storey 0 beside the footprint whose side letter toward it, after closed_sides and the exits
 rule, is neither C nor L, and whose floor is within LAND_STEP of its level, never a realised room of a miniature (its row has a
-"level"). A miniature's footprint meets none. The game's
+"level") and never a room off its ground (the answer's `levels` `rooms` lift past LIFT_OFF_LAND: miniature_levels.on_ground(), the bake's
+mirror of the owner MapLayout.on_its_ground(), facts row room.on_ground). A miniature's footprint meets none. The game's
 GroundEdges.room_meets_foot() reads that list and nothing else.
 """
 from __future__ import annotations
@@ -28,7 +29,7 @@ from __future__ import annotations
 import math
 import statistics
 
-from bake import closed_sides
+from bake import closed_sides, miniature_levels
 from bake import side_record as sr
 from bake.grid import STEP_MAX as LAND_STEP
 
@@ -151,8 +152,10 @@ def left_off(spec, rooms, blocks, box, storeys, out, by):
     return found
 
 
-def meets(spec, rooms, blocks, box, storeys, out, by):
-    """{space id: [room ids]} for every space of `out`: the rooms that meet its footprint as one ground, by the final side letters."""
+def meets(spec, rooms, blocks, box, storeys, out, by, lifts=None):
+    """{space id: [room ids]} for every space of `out`: the rooms that meet its footprint as one ground, by the final side letters.
+    `lifts` the answer's `levels` `rooms` ({room: {"lift", ...}})."""
+    lifts = lifts or {}
     at = cells_of(blocks, box, storeys)
     found = {}
     for sid in sorted(out):
@@ -162,13 +165,14 @@ def meets(spec, rooms, blocks, box, storeys, out, by):
             continue
         open_, _shut = beside(footprint, rooms, at)
         level = out[sid]["level"]
-        found[sid] = sorted((rid for rid, floor in open_.items() if abs(floor - level) <= LAND_STEP and "level" not in rooms[rid]), key=int)
+        found[sid] = sorted((rid for rid, floor in open_.items() if abs(floor - level) <= LAND_STEP and "level" not in rooms[rid]
+                             and miniature_levels.on_ground(lifts.get(rid))), key=int)
     return found
 
 
 def lay_meets(spaces, rooms, feet):
     """Writes meets() into heights.json `spaces` (`spaces`, as stage() gave it) on the rooms' final side letters."""
-    for sid, ids in meets(feet["spec"], rooms, feet["blocks"], feet["box"], feet["storeys"], spaces, feet["by"]).items():
+    for sid, ids in meets(feet["spec"], rooms, feet["blocks"], feet["box"], feet["storeys"], spaces, feet["by"], feet["lifts"]).items():
         spaces[sid]["meets"] = ids
 
 
@@ -191,4 +195,5 @@ def stage(rooms, answer, miniatures, world, map_path):
 
     spec = (answer or {}).get("spaces") or {}
     out, by, unlevelled = levels(spec, rooms, blocks, box, storeys, miniatures, face_end, land_at)
-    return out, {"by": by, "unlevelled": unlevelled, "spec": spec, "blocks": blocks, "box": box, "storeys": storeys}
+    return out, {"by": by, "unlevelled": unlevelled, "spec": spec, "blocks": blocks, "box": box, "storeys": storeys,
+                 "lifts": (answer or {}).get("rooms") or {}}
