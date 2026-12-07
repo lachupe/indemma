@@ -5119,11 +5119,11 @@
   {
    "id": "way.window_at",
    "sees": "where on a room's side a way's window stands: the middle of the stretch of the side its exit leads across (a long side has a stretch a cell), else of the first stretch nobody else stands on, else of the middle stretch",
-   "stage": "shared rule (the layout, the edge step and the game read it alike)",
-   "owner": "src/shared/map/rect_index.gd:door_local",
+   "stage": "4 bake Godot steps",
+   "owner": "bake/edges/way_sides.gd:face_of",
    "record": "data/world/edges.json.gz#sides (rows[].faces.a|b.window.at, WaySides.face_of(); carried into data/world/ways.json.gz#sides)",
    "readers": [
-    "bake/edges/way_sides.gd",
+    "src/shared/map/rect_index.gd:door_local",
     "bake/edges/way_sides.py:face_of"
    ],
    "mirrors": [
@@ -5140,7 +5140,7 @@
     "tests/test_edges_sides.py"
    ],
    "drawn_check": "tests/far_ways_smoke.gd: a far way's drawn doorway stands at RectIndex.door_local() of its side",
-   "ticket": "the edges port (feat/edges-python, the sides slice): bake/sides/geometry.py door_local / way_stretch answer the shared rows of tests/fixtures/parity/door_local.json as RectIndex does, in single precision",
+   "ticket": "the edges port (feat/edges-python, the sides slice): bake/sides/geometry.py door_local / way_stretch answer the shared rows of tests/fixtures/parity/door_local.json as RectIndex does, in single precision; the rule the owner calls is RectIndex.door_local (src/shared), which the layout and the game also call: whether it belongs on the list of deciding left in shared is asked of the coordinator",
    "state": "settled"
   },
   {
