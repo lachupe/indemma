@@ -51,8 +51,9 @@ least until its box (opening_off / footprint_off) plus RoomGround.HOLE_MARGIN li
 Grid.SIZE); on the 2026-12-07 map 293 of 329 stairs move, 0.20 median, 1.18 at most (the block is the room's rectangle for 323 of the 329).
 Note b: cores_at_stairs() returns the cores that hold their stairs, moved or not, and ctx.stair_cores is that set, so
 canyon_planes._take() spares every one.
+A stair whose support has its own point (a face, a frame front) keeps its spot (FrontStairs.at_a_face()); the census names it "at a face";
+FIX.977 holds its plate. Supports placed from the spot (tree, hang, the way's model) carry no point and follow the spot.
 Validation: tests/test_front_stair_plates.py; tests/front_stairs_smoke.gd (rule: a default spot plus the margin inside the block, made up
 and on the baked file); the census (bake/tools/stair_bounds_census.py) after the bake.
 Next action: bake coordinator's review, then a later batch's bake; re-run the census on it.
-Blockers / unverified: a climbed front stair's `support` point is not moved with its spot (a stair moved inward may part from a face it
-leaned on); none of the moved stairs checked for that yet.
+Blockers / unverified: none

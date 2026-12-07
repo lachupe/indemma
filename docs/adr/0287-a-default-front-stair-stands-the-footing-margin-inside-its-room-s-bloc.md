@@ -21,6 +21,12 @@ chose (not a hand's) is moved inward, the least, until the stair's box (a way do
 `opening_off` / `footprint_off`, WayRecords.stand_box()) plus HOLE_MARGIN lies inside the room's block (its rectangle in the edge table's
 frame, `dims` x Grid.SIZE). "Held" and the core's bounds stay as they are.
 
+A default spot moves only together with what the stair leans on (the bake coordinator, 2026-12-07: "a default spot moves inward only
+together with what the stair leans on"). A support the rules place from the spot (a tree, a rope's opening it hangs from, the way's own
+model) carries no point of its own: it is decided from the spot, so it follows the moved spot. A support with a point of its own (a face
+of the land, a frame front: its `at`) does not move, so that stair keeps its spot at the face (FrontStairs.at_a_face()); the census names
+it "at a face" and FIX.977 holds its plate.
+
 ## Why
 The block is a bound the core cannot pass; the stair is the one thing that never moves. A stair the rules place past the block can never
 stand on its plate, so the rules' spot moves, once, where the spot is decided.

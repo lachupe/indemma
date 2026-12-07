@@ -57,7 +57,7 @@ static func room_records(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 
 static func inside_block(record: Dictionary, direction: String, dims: Vector2, scale: float) -> Dictionary:
 	var box: Rect2 = WayRecords.stand_box(record, direction, dims, scale)
-	if box.size == Vector2.ZERO or bool(record.get("hand", false)):
+	if box.size == Vector2.ZERO or bool(record.get("hand", false)) or at_a_face(record):
 		return record
 	var half: Vector2 = dims * Grid.SIZE * 0.5
 	var shift := Vector2(_shift(box.position.x - RoomGround.HOLE_MARGIN, box.end.x + RoomGround.HOLE_MARGIN, half.x),
@@ -68,6 +68,10 @@ static func inside_block(record: Dictionary, direction: String, dims: Vector2, s
 	var result: Dictionary = record.duplicate(true)
 	result["at"] = [_inward(float(at[0]) + shift.x / dims.x, shift.x), _inward(float(at[1]) + shift.y / dims.y, shift.y)] + at.slice(2)
 	return result
+
+static func at_a_face(record: Dictionary) -> bool:
+	var support: Variant = record.get("support")
+	return support is Dictionary and (support as Dictionary).has("at")
 
 static func _shift(low: float, high: float, half: float) -> float:
 	if high - low > 2.0 * half:

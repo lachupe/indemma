@@ -46,6 +46,14 @@ func made_up_checks() -> void:
 		var moved: Dictionary = FrontStairs.inside_block(spot, direction, dims, float(case[3]))
 		check(in_block(WayRecords.stand_box(moved, direction, dims, float(case[3])), dims),
 			"A default %s spot plus the footing margin lies inside its room's block: %s -> %s in %s" % [direction, case[1], moved["at"], dims])
+	var tree: Dictionary = WayRecords.encode("up", {"at": [5.6, 4.5], "facing": 0.0, "way": "ladder", "placed_by": "default",
+		"support": {"kind": "tree", "of": "the tree the room stands up in"}})
+	var climbed: Dictionary = FrontStairs.inside_block(tree, "up", Vector2.ONE, 1.0)
+	check(in_block(WayRecords.stand_box(climbed, "up", Vector2.ONE, 1.0), Vector2.ONE) and climbed["support"] == tree["support"],
+		"A default stair leaning on a support placed from its spot ends inside the block with that support: %s -> %s" % [tree["at"], climbed["at"]])
+	var face: Dictionary = WayRecords.encode("up", {"at": [5.6, 4.5], "facing": 0.0, "way": "climb", "placed_by": "default",
+		"support": {"kind": "face", "at": [8.0, 4.5], "normal": [-1.0, 0.0], "side": 1}})
+	check(FrontStairs.inside_block(face, "up", Vector2.ONE, 1.0)["at"] == face["at"], "A default stair at a face keeps its spot at the face")
 	var hand: Dictionary = WayRecords.encode("up", {"at": [5.6, 4.5], "facing": 0.0, "way": "stairs", "by_hand": true})
 	check(FrontStairs.inside_block(hand, "up", Vector2.ONE, 1.0)["at"] == hand["at"], "A hand's spot is the hand's")
 
@@ -78,7 +86,7 @@ func map_checks(map_path: String) -> void:
 		for way: String in (rooms[room] as Dictionary):
 			var record: Dictionary = (rooms[room] as Dictionary)[way]
 			var box: Rect2 = WayRecords.stand_box(record, way, dims, minf(catalogue.layout.scale_of(room), 1.0))
-			check(box.size == Vector2.ZERO or bool(record.get("hand", false)) or in_block(box, dims),
+			check(box.size == Vector2.ZERO or bool(record.get("hand", false)) or FrontStairs.at_a_face(record) or in_block(box, dims),
 				"%s's default way %s plus the footing margin lies inside the room's block: %s" % [room, way, box])
 			check(way in (asked.get(room, []) as Array),
 				"%s's way %s in the file is a way into a space entered up or down, never another way of the room, placed with no land" % [room, way])
