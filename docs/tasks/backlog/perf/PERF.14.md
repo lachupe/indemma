@@ -56,3 +56,15 @@ The user, 2026-12-04 ~19:50: "About the C++ engine, lets no push this right now.
 ### Fable's decision after the laptop run (2026-12-06; <storage>/advice-2026-12-06/perf-models-decisions.md, <storage>/perf/models-1206/laptop/SUMMARY.md)
 
 The laptop's road_crack_mirkwood leg is load-bound and belongs here, not to the model set: 89 of 91 steps late, worst about 15 s; slow frames owned by room.dressing 32.5 s, draw 7.0 s, room.props 4.4 s, room.build 2.3 s (kit_ms 207, swap 0). First: split room.dressing (Prof zones, tools/tracy_capture.sh) into plan, MultiMesh fills and node creation. Goal on the laptop preset, same tour: late steps at most 5 of 91, room.dressing no longer the first owner, held_over100 under PERF.50's ratchet. Judged by late steps and owner seconds, never the leg's median or fps.
+
+### 2026-12-07: confirmed causes and measurement limits
+
+[Rendering proof](../../../perf/rendering-proof-2026-12-07.md): FIX.991 records a repeated synchronous GPU readback in
+`Palette.crowned()` / `surface_box()`, before the material cache and outside readback accounting. FIX.992 records named
+construction work escaping the ordinary streaming budget. Controlled probes of main 151fe3ff5b reproduce both defects.
+No runtime fix is included in that study.
+
+The tour's owner seconds above assign the whole slow frame to its largest owner; they are not exclusive scope totals.
+`late_steps` is a failure to become quiet before the next step, not input-event latency. Use actual scopes and held tails
+alongside the route results; a timed-out settling interval does not establish a steady view. The whole-tour gain from
+removing the newly identified readback is still unmeasured.

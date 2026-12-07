@@ -1,0 +1,170 @@
+# Rendering and streaming: checking the 2026-12-07 diagnosis
+
+Studied code: main `151fe3ff5b`. User request: "Please, study the rendering code thoroughly and try to prove or disprove your readings."
+The saved tours are on `perf/tours-2026-12-07`. No game code was changed by this investigation.
+
+## Findings and strength of evidence
+
+| Claim | Verdict | Evidence |
+|---|---|---|
+| Streaming causes long main-thread holds | Confirmed | Saved thread clocks and named scopes; synchronous dressing and filler construction in code |
+| Foliage material preparation can synchronously wait for the GPU even with warm caches | Confirmed | Exact engine source and a controlled pending-work probe of the installed engine; FIX.991 |
+| Repeated geometry copies are the main explanation for the machine gap | Not established; a stronger cause found | Copies are cached by mesh and palette; the measured kept-geometry copy does not wait for the pending dispatch, while a cached foliage material request does |
+| The shared streaming budget accounts for the complete operation | Disproved for normal streaming | Named work is subtracted from the outer charge and does not itself consume the cap; controlled probe; FIX.992 |
+| The edit machine has a substantial rendering cost | Confirmed | Per-leg GPU measurements, including the clean second runs |
+| Full is limited only by the GPU | Unsupported | Main-thread holds coexist with high GPU times; settling reaches its timeout |
+| The existing model probes prove the GPU is triangle-bound | Unsupported | Resident triangle counts differ from drawn primitives; GPU times drift within the probes |
+| Swap alone explains the stalls | Disproved | Second runs still stall with zero process swap and almost no major faults |
+
+The two confirmed defects have mechanisms matching the tours. The proportion of each tour's time that a correction would
+recover has not been measured. No corrected full tour, Mobile comparison on this commit, or new edit-machine GPU run was taken.
+
+## 1. Uncounted readbacks before the foliage material cache (FIX.991)
+
+The ordinary kit-tree dressing path is:
+
+`MapWindow.make_room` → `MapRoomView.build_map_room` → `MapTerrain.build` → `TerrainDressing.build_details` →
+`TerrainDressing.lay_groups` → `DressingLook.material_of` → `Palette.crowned` → `Palette.surface_box` →
+`RenderingServer.mesh_get_surface`.
+
+`Palette.crowned()` calls `surface_box()` before looking up its cached crowned material. A cache hit therefore still
+reads the surface. `surface_box()` obtains a whole surface dictionary to use only its `aabb` field. It does not go through
+`GpuReadback`, open a `gpu.readback` scope, or increment a readback counter. The wait is included in its outer scope,
+often `dress.lay`.
+
+This is a full readback, not a cheap bounds query. In the installed engine's revision `ed1daf0bf`,
+[MeshStorage::mesh_get_surface](https://github.com/godotengine/godot/blob/ed1daf0bf/servers/rendering/renderer_rd/storage_rd/mesh_storage.cpp#L586)
+reads vertex, attribute, skin, index and LOD buffers when present, as well as returning the bounds.
+[RenderingDevice::buffer_get_data](https://github.com/godotengine/godot/blob/ed1daf0bf/servers/rendering/rendering_device.cpp#L1167)
+flushes and stalls for all frames before mapping the readback memory.
+
+Other callers of `Palette.crowned()` include `RoomTrees`, the cached mesh preparation of `MapFiller`, and `SideDraw`.
+Their call frequencies differ: it is not correct to say every one reads on every frame. `DressingLook.material_of()` is
+particularly relevant because it requests a crowned material for each ordinary kit-tree batch, independently of the
+geometry-copy caches.
+
+### Controlled experiment
+
+Two serial off-screen jobs on the test machine used its installed official Godot 4.7.2 (`ed1daf0bf`), Forward+, and a
+640×360 viewport. The scratch probe extends `tools/gpu_sync_probe.gd`, preserving its controlled compute dispatch and
+six discarded frames before nine timed calls of each kind. It creates one mesh with 8,514 vertices through
+`GpuReadback.add_surface()`, supplies a leaf material, and warms the material and canopy-mesh caches before measurement.
+No map, room streaming, file load, terrain or changing view is involved.
+
+| Call, median ms | No synthetic pending work | Pending dispatch (`--pending=200000`) |
+|---|---:|---:|
+| Control | 0.012 | 0.030 |
+| `GpuReadback.copy()` of kept geometry | 0.152 | 0.301 |
+| `Palette.surface_box()` | 1.195 | 26.357 |
+| `Palette.crowned()` with its result already cached | 1.199 | 26.384 |
+| Mesh's cached whole-mesh `get_aabb()` | 0.012 | 0.039 |
+| `TerrainDressing.canopy_mesh()` cache hit | 0.014 | 0.036 |
+| `DressingLook.material_of()` for a cached kit-tree material | 1.390 | 27.419 |
+| Bounds computed from kept CPU vertices | 0.116 | 0.243 |
+
+All readback counters remain zero for the slow bounds/material requests. The copy case counts nine copies and zero copy
+readbacks. The dressing-material case has one 100.656 ms outlier; its nine-call median is 27.419 ms. Neither these timings
+nor the synthetic dispatch estimate the size of the edit-machine tour improvement. They prove the synchronous mechanism
+and identify which of the tested calls incurs it.
+
+The whole-mesh bounds and CPU-vertex calculations are controls, not proposed replacements. A multi-surface tree needs the
+correct bounds of each leaf surface; using the whole mesh's bounds can change crown lighting. Fixing the source should
+provide those facts from kept CPU surface data and retain a single owner of renderer readback and its accounting.
+
+### Why the original copy hypothesis was too broad
+
+`TerrainDressing._toned` and `_canopies` share meshes across rooms with the same mesh/palette parameters. They do not copy
+geometry for every room. `GpuReadback.copy()` rebuilds meshes marked `WHOLE` from kept arrays and levels; other ArrayMeshes
+use stored/imported surface data or an explicitly counted fallback readback. Copies still allocate and upload geometry,
+but their repeated, dominant contribution to these tours has not been proved. A cached foliage material is already enough
+to reproduce a GPU-sized main-thread stall with no geometry copy at all.
+
+## 2. Normal streaming loses named work from its budget (FIX.992)
+
+`FrameBudget.close()` records exclusive scope time in `_noted` and increases `attributed`, but does not increase
+`_cap_used`. That is appropriate for attribution alone. `MapWindow.charge_split()` then computes its charge as elapsed
+time minus the increase in `budget.attributed`. Consequently, naming a part of ordinary streaming prevents that time
+from consuming the shared cap. This applies to measured `room.build`, `room.props`, dressing and nested work in the
+operation charged by `charge_split()`.
+
+The body's `close_spent(true)` is different: it charges its complete enclosing interval to the cap, including named
+children, while keeping attribution exclusive. The defect is not that every use of FrameBudget has stopped working.
+
+A scratch headless probe created a MapWindow and exercised the actual `lap()`, scope APIs and `charge_split()` in one
+frame, with a 20 ms delay standing in for expensive work:
+
+| Identical operation | Elapsed µs | Initial budget µs | Remaining budget µs | Charged to `fill` µs |
+|---|---:|---:|---:|---:|
+| Inside a named `room.dressing` scope | 20,103 | 6,000 | 5,977 | 23 |
+| Without that scope | 20,070 | 6,000 | 0 | 20,062 |
+
+Job `codex-budget-proof1207` exited 0 on the test machine. This proves an accounting defect independently of GPU speed.
+Tests asserting that attribution-only scopes do not spend a cap remain valid in isolation; a regression check needs to
+exercise their composition with the normal streaming charge.
+
+There are also work units too large for any non-preemptive budget. `TerrainDressing.lay_groups()` is synchronous, loops
+over its groups and instances, and has no yield or deadline. Deferred room plans move floors and band bodies onto workers;
+the initial `build_map_room()` still runs dressing before those plans are completed. `MapFiller._process()` performs
+`build_near(..., 1)` under an attribution scope, and `build_chunk()` synchronously poses and fills a complete chunk without
+asking the shared budget. One chunk per frame is a count limit, not a millisecond limit.
+
+Saved corroboration: edit-machine second Laptop-preset run, frame 5890, has work 1,320.47 ms, held 1,339.31 ms, own-thread
+run time 932.43 ms, blocked time 404.85 ms, `dress.lay` 465.247 ms, and budgeted owners only 81.79 ms. `over=false` excludes
+forced work by design and is not a claim that the frame met the responsiveness target. On the test machine, a 403 ms frame
+in the second Full run runs on the main thread for 318 ms, including 208 ms in `map_filler`.
+
+## 3. What the rendering code supports, and what remains unknown
+
+Full changes many things together: scale 0.7 → 1.0, light → full tree models, near → far small props and filler reach,
+no → all tree shadows, two → four cascades, low → high land detail, fine ground, plain → high water, and flat → volumetric
+clouds. Scale alone changes pixel count by about 2.04×. The Full/Laptop difference cannot be attributed to one of these.
+
+In today's clean second edit-machine runs, Mirkwood's GPU time is 37.68 ms on Laptop and 136.86 ms on Full. In Trollshaws,
+Laptop GPU time is 8.02 ms but walking is only 6.5 fps: slow rendering alone does not explain that walk. Full Mirkwood has
+a 388.5 ms stay median despite 136.86 ms measured viewport GPU time and reaches the 15 s settling limit. Calling it purely
+GPU-bound or fully settled is too strong.
+
+The rendering paths already have MultiMesh batching, FarLevels and spatial subdivision of filler layers (32-unit cells).
+Ordinary palette foliage uses opaque shaders with discard, rather than transparent alpha blending. That rules out a blanket
+"all leaves are sorted transparency" explanation, but does not establish that their fragment shading is cheap.
+Distance-dial shrinking happens in the vertex shader: a zero-size extra instance still submits its geometry unless its
+batch is also hidden. `MapFiller.cover_beyond()` already hides fully covered beyond-window layers, so it is also wrong to
+say that no CPU visibility saving exists. No timing here quantifies the remaining invisible-vertex work.
+
+The earlier model experiment at room 8778 changed resident triangles from 24.44 M to 18.24 M, but drawn primitives from
+1.444 M to 1.506 M, with 760 draws on both sides. Resident triangles are not the amount rendered. Its individual hide
+rows sometimes get slower after geometry is removed (for example 32.94 → 41.09 ms with room props hidden). Independent
+baseline and hide rows without adjacent control samples do not isolate shader, triangle, overdraw or clock effects.
+Use a settled same-view A–B–A measurement to assign steady rendering cost; do not derive it from a cross-preset tour.
+
+## 4. Reading the tour correctly
+
+- `owners` assigns a complete slow frame to its largest owner. The 66 s dressing figure is not a sum of dressing scopes.
+- `io_wait_s` is the change in machine-wide `/proc/pressure/io` time, not this process's measured disk blocking.
+- `until_quiet()` starts the stay after its timeout even if the app remains busy. `busy()` also does not explicitly check
+  every asynchronous producer, including the filler and land-bake queues. A stay label alone does not certify no work remains.
+- The walk uses absolute deadlines. Once it is behind, successive `go()` calls can run without an intervening sampled
+  frame. Zero step latencies can be catch-up artifacts; `late_steps` means the previous step had not become quiet before
+  the next, not measured input-event latency.
+- Total GPU/draw/primitive columns are medians over pooled stay-frame samples. A fast leg supplies more samples than a
+  slow leg; the total can hide a bad scene. Inspect each leg.
+- The Laptop preset does not select the Mobile renderer. The tour explicitly ran Forward+ and clears the FPS cap.
+  These results do not measure the automatically selected Mobile path of ordinary edit-machine play.
+
+## 5. Evidence and next discriminating measurement
+
+Raw scratch files on each machine: `<storage>/perf/render-proof-1207/`:
+
+- `palette_sync_probe.gd`, extending the unchanged `tools/gpu_sync_probe.gd`;
+- `idle-b/godot.log`, `pending/godot.log`, their `meta.txt` and GPU monitoring files;
+- `budget_probe.gd`, exercising the production budget APIs;
+- `budget-proof.log` and the selected saved tour frame records.
+
+Jobs: `codex-palette-idle1207b` (exit 0, 8 s), `codex-palette-pending1207` (exit 0, 12 s),
+`codex-budget-proof1207` (exit 0, 5 s). The first idle probe failed to parse under strict Variant warnings and was corrected
+before either reported run. No gate was run: this branch contains documentation and open findings only.
+
+The next causal whole-tour comparison should change only the shared surface-bounds/readback path, then run the same warm
+Laptop-preset tour, renderer and display on each side. Compare actual exclusive scope totals and main-thread held tails,
+with readback coverage including every fallback. Budget accounting is separately reproducible and should get an invariant
+test that naming a scope cannot create more available time. Neither task is implemented by this study.

@@ -85,3 +85,14 @@ Implemented: nothing
 Validation: none
 Next action: slice 1: the meter and the warn line (c, b first half), then the first PERF.14 slice; ask the user about (e).
 Blockers / unverified: the web facts marked "to be checked"; the user's word on (e).
+
+### 2026-12-07: confirmed budget and readback defects
+
+[Rendering proof](../../../perf/rendering-proof-2026-12-07.md): FIX.992 reproduces a normal streaming operation spending
+20.103 ms inside a named scope while leaving 5.977 ms of its initial 6 ms cap. `charge_split()` subtracts attributed scope
+time, but those scopes do not consume the cap. A fix must make complete-interval charging independent of attribution;
+this is distinct from slicing an indivisible room or filler chunk. The body's `close_spent()` is a working separate path.
+
+FIX.991 reproduces a cached foliage-material request waiting for pending GPU work through a surface-bounds lookup that
+bypasses readback accounting. Both findings have controlled probes on main 151fe3ff5b; neither is implemented by the study.
+The existing `over` flag excludes forced work and cannot stand in for the held-time target.
