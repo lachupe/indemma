@@ -1,6 +1,6 @@
 extends SceneTree
 
-const SCHEMA: int = 7
+const SCHEMA: int = 8
 const SIDES: Array[String] = ["west", "north", "east", "south"]
 const DIRECTIONS: Array[String] = ["west", "north", "east", "south", "up", "down"]
 
@@ -28,14 +28,21 @@ func run() -> void:
 	layout.build_incoming()
 	var buildings: MapBuildings = buildings_of(laid.catalogue, laid.overlay)
 	var rooms: Dictionary = {}
+	var spaces: Dictionary = {}
 	for key: Variant in laid.catalogue.rooms:
-		rooms[str(key)] = room_of(laid.catalogue, layout, str(key), buildings)
+		var id: String = str(key)
+		rooms[id] = room_of(laid.catalogue, layout, id, buildings)
+		var frame: StringName = layout.frame_of(id)
+		if frame != MapLayout.WORLD:
+			rooms[id]["grounds_differ"] = not GroundEdges.cell_grounds(laid.catalogue, laid.overlay, id).is_empty()
+			if not spaces.has(str(frame)):
+				spaces[str(frame)] = frame_space(layout, frame)
 	var file := FileAccess.open(out, FileAccess.WRITE)
 	if file == null:
 		push_error("layout_rooms: cannot write " + out)
 		quit(1)
 		return
-	file.store_string(JSON.stringify({"schema": SCHEMA, "paths_drawn": layout.paths_drawn, "has_elevation": layout.has_elevation(), "rooms": rooms}))
+	file.store_string(JSON.stringify({"schema": SCHEMA, "paths_drawn": layout.paths_drawn, "has_elevation": layout.has_elevation(), "spaces": spaces, "rooms": rooms}))
 	file.close()
 	print("layout_rooms: %d rooms -> %s" % [rooms.size(), out])
 	quit(0)
@@ -160,7 +167,7 @@ static func room_of(catalogue: MapCatalogue, layout: MapLayout, id: String, buil
 		"around": around, "side_door": side_doors, "door_only": door_only, "outer_portal": outer, "inner_footprint": inner,
 		"side_models": (layout.side_models_of(id).keys() as Array), "incoming": layout.frames.incoming.get(id, []), "steps": steps,
 		"paths": paths, "under": under, "level": level, "side_door_inside": door_inside, "homes": homes, "edge_rooms": edge_rooms,
-		"stacked": stacked, "footprint_beside": footprints, "raised_face": raised, "portals": portals, "eased": eased, "fall_cell": layout.fall_cell(id), "stands": buildings.stands(id), "house": house_of(plan), "house_front": house_front_of(plan), "house_key": buildings.key_of(id), "is_deck": layout.is_deck(id), "fronts_from": layout.frames.fronts_from.has(id),
+		"stacked": stacked, "footprint_beside": footprints, "raised_face": raised, "portals": portals, "eased": eased, "fall_cell": layout.fall_cell(id), "authored_storey": RectIndex.authored_cell(layout, id).z, "stands": buildings.stands(id), "house": house_of(plan), "house_front": house_front_of(plan), "house_key": buildings.key_of(id), "is_deck": layout.is_deck(id), "fronts_from": layout.frames.fronts_from.has(id),
 		"has_side_doors": layout.doors.has_side_doors(id), "own_space": space_record(layout, space), "space_door_only": SpaceSchema.door_only(layout.space(space)),
 		"front_way": {"room": str(front.get("room", "")), "to": str(front.get("to", "")), "dir": str(front.get("dir", ""))},
 		"world": [placed.origin.x, placed.origin.z, placed.basis.x.x, placed.basis.x.z, placed.basis.z.x, placed.basis.z.z]}
@@ -173,6 +180,19 @@ static func space_record(layout: MapLayout, space: StringName) -> Dictionary:
 		"front": str((record.get("front", {}) as Dictionary).get("room", "")),
 		"claimed": (record.get("claimed", []) as Array).map(func(m: Variant) -> String: return str(m)),
 		"has_claimed": record.has("claimed"), "origin": str(record.get("origin", "")), "legend_house": SpaceSchema.legend_house(record), "house_model": SpaceRead.house_model(layout, space)}
+
+static func frame_space(layout: MapLayout, frame: StringName) -> Dictionary:
+	var record: Dictionary = layout.space(frame)
+	var found: Dictionary = space_record(layout, frame)
+	var front: Dictionary = layout.front_way(frame) if layout.frames.spaces.has(frame) else {}
+	var footprints: Array = []
+	for cell: Vector3i in SpaceRead.footprints(layout, frame):
+		footprints.append([cell.x, cell.y, cell.z])
+	found["has_display"] = record.has("display")
+	found["icon"] = str(record.get("icon", ""))
+	found["front_way"] = {"room": str(front.get("room", "")), "to": str(front.get("to", "")), "dir": str(front.get("dir", ""))}
+	found["footprints"] = footprints
+	return found
 
 static func entered_space(layout: MapLayout, space: StringName) -> Dictionary:
 	var record: Dictionary = layout.space(space)

@@ -22,11 +22,12 @@ CORNER_CLEAR = 0.5
 class Layout:
     WORLD = WORLD
 
-    def __init__(self, rooms, paths_drawn=True, has_elevation=False):
+    def __init__(self, rooms, paths_drawn=True, has_elevation=False, spaces=None):
         from bake.room_facts.reads import Tracked
         self.rooms = Tracked(rooms)
         self.paths_drawn = paths_drawn
         self.has_elevation = has_elevation
+        self.spaces = spaces or {}
         self._spaces = None
 
     def of(self, rid):
@@ -52,6 +53,16 @@ class Layout:
             for rid in sorted(self.rooms, key=int):
                 self._spaces.setdefault(dict.__getitem__(self.rooms, rid).get("space", WORLD), []).append(rid)
         return self._spaces.get(space, [])
+
+    def space(self, space):
+        return self.spaces.get(space) or {}
+
+    def authored_storey(self, rid):
+        view = self.of(rid)
+        return int(view.get("authored_storey", self.cell_of(rid)[2]))
+
+    def grounds_differ(self, rid):
+        return bool(self.of(rid).get("grounds_differ", False))
 
     def cell_of(self, rid):
         return tuple(self.of(rid).get("cell", (0, 0, 0)))
