@@ -333,7 +333,7 @@ class Records:
             if self._entry_of.get(id(edge)) is made:
                 return edge
         if not self._now or self.earlier(made, self._entry_of[id(self._now[-1])]):
-            if made["n"] not in self._final and made.get("listed", False):
+            if made.get("listed", False):
                 self.emitted(made)
             if made["n"] in self._final:
                 return self._final[made["n"]]

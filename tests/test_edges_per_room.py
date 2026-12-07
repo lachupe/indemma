@@ -105,7 +105,20 @@ def steps_between(spec, one, other):
 
 def readers(base, key):
     return {reader[len("mm:"):] for (kind, reader), read in base.pieces.items()
-            if kind == per_room.READS and not reader.startswith(per_room.FRAME_READS) and key in read}
+            if kind == per_room.READS and not reader.startswith((per_room.FRAME_READS, per_room.RECORD_READS)) and key in read}
+
+
+def on_room(run, rid):
+    return {edge for kind, edge in run.pieces if kind == "edge" and "mm:" + rid in per_room.rooms_of_edge(edge)}
+
+
+def read_by(base, edge):
+    return base.pieces.get((per_room.READS, per_room.RECORD_READS + edge))
+
+
+def record_readers(base, token):
+    return {key[len(per_room.RECORD_READS):] for (kind, key), read in base.pieces.items()
+            if kind == per_room.READS and key.startswith(per_room.RECORD_READS) and token in read}
 
 
 class AnEdit(unittest.TestCase):
@@ -117,14 +130,27 @@ class AnEdit(unittest.TestCase):
         only, whole, step = tool.only_and_whole(base, before, after, said)
         self.assertEqual(tool.differing(only, whole), [])
         self.assertEqual(edge_pieces.text(per_room.table_of(step, only.pieces)), edge_pieces.text(per_room.table_of(step, whole.pieces)))
+        self.woken_for_a_reason(base, only, whole)
         return base, only, whole, after_spec
+
+    def woken_for_a_reason(self, base, only, whole):
+        still = facts_of(whole)
+        self.assertLessEqual(moved_facts(base, whole), said_moved(only), "a fact's value moved and its token did not")
+        self.assertFalse([token for token in said_moved(only) - moved_facts(base, whole) if token in still], "a fact whose value stayed was said to have moved")
+        rooms = {token for token in only.tokens if (per_room.KEPT, token) in whole.pieces or (per_room.KEPT, token) in base.pieces}
+        for edge in only.records:
+            read = read_by(base, edge)
+            self.assertTrue(read is None or rooms.intersection(per_room.rooms_of_edge(edge)) or only.tokens.intersection(read),
+                            "the record %s was decided and read no changed token" % edge)
+        for edge in {key for kind, key in whole.pieces if kind == "edge"} - only.records:
+            self.assertFalse(rooms.intersection(per_room.rooms_of_edge(edge)), "the record %s has a face on a changed room and slept" % edge)
 
     def sleeps_far_from(self, spec, only, rooms):
         for rid in spec:
             if all(steps_between(spec, rid, near) > FAR for near in rooms if near in spec):
                 self.assertNotIn(rid, only.rooms, "room %s is %d steps or more from the edit and was decided" % (rid, FAR))
         self.assertLess(len(only.rooms), len(spec))
-        self.assertLess(only.records, only.counts()["records_held"])
+        self.assertLess(len(only.records), only.counts()["records_held"])
 
     def woken_by_a_token(self, base, only, changed_rooms):
         for rid in only.rooms:
@@ -168,10 +194,11 @@ class ADerivedFact(AnEdit):
         base, only, whole, _after = self.runs(spec, lambda s: s["3"].update(words="Moss grows between the flagstones."))
         self.assertEqual(fact(base, "5", "sky")[0], "underground")
         self.assertIn("mm:3", fact(base, "5", "sky")[1], "the pocket's flood from room 5 did not read room 3: the map tests nothing")
-        self.assertIn(reads.fact_token("mm:5", "look_sky"), base.pieces[(per_room.READS, "mm:5")])
+        self.assertTrue(record_readers(base, reads.fact_token("mm:5", "look_sky")), "no record reads the sky over room 5: the map tests nothing")
         self.assertEqual(fact(whole, "5", "sky"), fact(base, "5", "sky"))
         self.assertFalse(moved_facts(base, whole))
         self.assertFalse(said_moved(only))
+        self.assertEqual(only.records, on_room(whole, "3"))
         self.assertLessEqual(only.rooms, across(base, "3"))
         self.assertNotIn("5", only.rooms)
 
@@ -184,10 +211,14 @@ class ADerivedFact(AnEdit):
         self.assertLessEqual(moved, said_moved(only))
         still = facts_of(whole)
         self.assertFalse([token for token in said_moved(only) - moved if token in still], "a fact whose value stayed was said to have moved")
-        self.assertNotIn("mm:6", base.pieces[(per_room.READS, "mm:2")], "room 2 reads room 6 itself: only its sky should reach it")
-        self.assertIn("2", only.rooms)
+        sky_of_2 = record_readers(base, reads.fact_token("mm:2", "look_sky"))
+        self.assertTrue(sky_of_2 - on_room(base, "6"), "no record away from room 6 reads the sky over room 2: the map tests nothing")
+        for edge in sky_of_2 - on_room(base, "6"):
+            self.assertNotIn("mm:6", read_by(base, edge), "%s reads room 6 itself: only the sky should reach it" % edge)
+        self.assertEqual(only.records, on_room(whole, "6") | {edge for token in said_moved(only) for edge in record_readers(base, token)})
+        self.assertLessEqual(sky_of_2, only.records)
         self.woken_by_a_token(base, only, {"6"})
-        self.assertFalse(only.rooms & {str(1 + x) for x in range(10, 20)})
+        self.assertFalse([edge for edge in only.records for x in range(10, 20) if "mm:%d" % (1 + x) in per_room.rooms_of_edge(edge)])
 
     def test_a_fact_is_decided_again_only_when_something_it_read_changed(self):
         spec = pocket()
@@ -264,6 +295,17 @@ class TheReads(unittest.TestCase):
 
 
 class OnlyIsWhole(AnEdit):
+    def test_an_edit_that_moves_no_fact_decides_the_records_with_a_face_on_the_room(self):
+        spec = town()
+        hall = next(rid for rid, held in sorted(spec.items(), key=lambda kv: int(kv[0])) if held["doors"] and held["cell"][0] > 10)
+        for rid, change in (("31", lambda s: s["31"].update(words="Moss grows between the stones.")),
+                            (hall, lambda s: s[hall].update(door_flags={"south": ["HIDDEN"]})),
+                            ("31", lambda s: s["31"].update(hand={"boundaries": {"north": "stone"}}))):
+            base, only, whole, _after = self.runs(spec, change)
+            self.assertFalse(said_moved(only))
+            self.assertEqual(only.records, on_room(whole, rid))
+            self.assertEqual(len(only.records), 4)
+
     def test_a_rooms_words_changed_decides_the_rooms_that_read_it(self):
         spec = town()
         base, only, _whole, after = self.runs(spec, lambda s: s["31"].update(words="A broken archway opens to the north. Ruins lie all about."))
@@ -395,6 +437,16 @@ class OnlyIsWhole(AnEdit):
         self.assertIn("2", only.rooms)
         self.assertNotIn("4", only.rooms)
 
+    def test_a_far_room_that_comes_to_lead_into_a_side_pairs_that_side_with_it(self):
+        spec = {"1": room((0, 0, 0)), "2": room((1, 0, 0)), "9": room((7, 7, 0)), "4": room((20, 20, 0))}
+        linked(spec)
+        base, only, whole, _after = self.runs(spec, lambda s: s["9"]["ways"].update(south="1"))
+        self.assertIn(("edge", "mm:1:north|"), base.pieces)
+        self.assertIn(("edge", "mm:1:north|mm:9:south"), whole.pieces)
+        self.assertNotIn("mm:9", read_by(base, "mm:1:north|"))
+        self.assertIn("mm:1:north|mm:9:south", only.records)
+        self.assertFalse(on_room(whole, "4") & only.records)
+
     def test_a_way_up_into_a_tree_decides_the_rooms_that_read_the_room_above(self):
         spec = {"1": room((0, 0, 0), "FOREST", name="Deep Forest"), "2": room((0, 0, 1), "FOREST", name="High in an Oak"),
                 "3": room((1, 0, 1), "FOREST", name="A Bough"), "4": room((9, 9, 0))}
@@ -423,7 +475,7 @@ class OnlyIsWhole(AnEdit):
         before = inputs_of(town())
         base = per_room.run(tool.step_of(before))
         again = per_room.run(tool.step_of(before), base.pieces, tool.changed(before, before))
-        self.assertEqual((again.rooms, again.frames, again.records), (set(), set(), 0))
+        self.assertEqual((again.rooms, again.frames, again.records, again.emitted), (set(), set(), set(), 0))
         self.assertEqual(again.pieces, base.pieces)
 
     def test_a_layer_section_that_is_no_rooms_is_the_whole_map(self):
@@ -445,6 +497,8 @@ class TheUnits(unittest.TestCase):
             found = {}
             for rid in order(step.catalogue.rooms):
                 found.update(per_room.room_unit(held, rid))
+                for listed in held.of(rid):
+                    found.update(per_room.record_unit(held, listed))
             made.append(found)
         self.assertEqual(made[0], made[1])
         self.assertEqual(made[0], made[2])
@@ -465,16 +519,64 @@ class TheUnits(unittest.TestCase):
             for side in SIDES:
                 self.assertIn("mm:%d:%s" % (rid, side), faces)
 
-    def test_a_record_that_changed_while_a_room_of_it_slept_stops_the_run(self):
+    def test_a_kept_record_that_is_not_what_the_run_makes_of_it_on_the_way_stops_the_run(self):
+        spec = town()
+        hall = next(rid for rid, held in sorted(spec.items(), key=lambda kv: int(kv[0])) if held["doors"] and held["cell"][0] > 10)
+        beside = str(int(hall) + 2)
+        door = "mm:%s:north|mm:%s:south" % (spec[hall]["ways"]["south"], hall)
+        before = inputs_of(spec)
+        base = per_room.run(tool.step_of(before))
+        after = inputs_of(edited(spec, lambda s: s[beside].update(words="Moss grows between the stones.")))
+        only = per_room.run(tool.step_of(after), base.pieces, tool.changed(before, after))
+        self.assertNotIn(door, only.records)
+        self.assertGreater(only.emitted, len(only.records), "no record is made on the way: the town tests nothing")
+        stale = dict(base.pieces)
+        stale[("edge", door)] = dict(base.pieces[("edge", door)], kind="closed")
+        with self.assertRaises(per_room.ReadsHole):
+            per_room.run(tool.step_of(after), stale, tool.changed(before, after))
+
+    def test_a_record_looked_up_gives_its_reads_whenever_it_was_made(self):
+        spec = town()
+        hall = next(rid for rid, held in sorted(spec.items(), key=lambda kv: int(kv[0])) if held["doors"] and held["cell"][0] > 10)
+        found = []
+        for first in (True, False):
+            step = tool.step_of(inputs_of(spec))
+            held = records.Records(step)
+            if first:
+                for listed in held.paired():
+                    held.emitted(listed)
+            found.append(per_room.room_unit(held, hall)[(per_room.READS, "mm:" + hall)])
+        self.assertEqual(found[0], found[1])
+        self.assertIn("mm:" + spec[hall]["ways"]["south"], found[0])
+
+    def test_a_record_made_is_not_the_record_decided(self):
+        step = tool.step_of(inputs_of(town()))
+        held = records.Records(step)
+        changed = 0
+        for listed in held.paired():
+            decided = copy.deepcopy(held.raw(listed))
+            made = held.emitted(listed)
+            self.assertEqual(held.raw(listed), decided, "making %s changed what was decided for it" % listed["key"])
+            self.assertIsNot(made, held.raw(listed))
+            changed += decided.get("door") != made.get("door") or decided.get("portal") != made.get("portal")
+        self.assertTrue(changed, "no record of the town gets a look when it is made: the town tests nothing")
+
+    def test_an_edit_checks_the_records_it_decided_and_the_rooms_that_changed(self):
         spec = town()
         before = inputs_of(spec)
         base = per_room.run(tool.step_of(before))
-        other = spec["31"]["ways"]["east"]
-        blind = dict(base.pieces)
-        blind[(per_room.READS, "mm:" + other)] = []
-        after = inputs_of(edited(spec, lambda s: s["31"].update(terrain="WATER", name="A Pond")))
-        with self.assertRaises(per_room.ReadsHole):
-            per_room.run(tool.step_of(after), blind, tool.changed(before, after))
+        after = inputs_of(edited(spec, lambda s: s["29"]["ways"].pop("east")))
+        seen = []
+        found = per_room.checks.found
+        with mock.patch.object(per_room.checks, "found", lambda catalogue, made, emitted, clashes, rooms=None: (
+                seen.append(({edge["key"] for edge in made}, len(emitted), rooms)), found(catalogue, made, emitted, clashes, rooms))[1]):
+            only = per_room.run(tool.step_of(after), base.pieces, tool.changed(before, after))
+        keys, count, rooms = seen[0]
+        self.assertEqual({"|".join("mm:" + face if face else "" for face in key.split("|")) for key in keys}, only.records)
+        self.assertEqual(count, len(only.records))
+        self.assertLessEqual({"29", spec["29"]["ways"]["east"]}, set(rooms))
+        for rid in rooms:
+            self.assertLessEqual(on_room(only, rid), only.records, "room %s is checked and a record of it was not decided" % rid)
 
     def test_a_record_is_decided_once_a_run(self):
         step = tool.step_of(inputs_of(street(6)))

@@ -17,6 +17,7 @@ BY_FACE = ("door", "exit_door")
 BY_ROOM = ("world_moved", ROOM, KEPT)
 FRAME = "frame"
 FRAME_READS = "frame:"
+RECORD_READS = "record:"
 UNKNOWN_ROOM = "room:"
 ROOM_TOKENS = (records.PAIRING, STREET)
 KIT_TABLE = "table:wall_kits"
@@ -49,11 +50,12 @@ class ReadsHole(ValueError):
 
 
 class Run:
-    def __init__(self, pieces, rooms, frames_made, records_made, tokens, facts_made):
+    def __init__(self, pieces, rooms, frames_made, records_made, tokens, facts_made, emitted):
         self.pieces, self.rooms, self.frames, self.records, self.tokens, self.facts = pieces, rooms, frames_made, records_made, tokens, facts_made
+        self.emitted = emitted
 
     def counts(self):
-        return {"rooms": len(self.rooms), "frames": len(self.frames), "records": self.records, "facts": self.facts,
+        return {"rooms": len(self.rooms), "frames": len(self.frames), "records": len(self.records), "emitted": self.emitted, "facts": self.facts,
                 "records_held": sum(1 for kind, _key in self.pieces if kind == "edge"),
                 "facts_held": sum(len(held) for (kind, _key), held in self.pieces.items() if kind == FACTS)}
 
@@ -151,21 +153,32 @@ def rooms_of_edge(key):
     return [face.rsplit(":", 1)[0] for face in key.split("|") if face]
 
 
+def record_unit(held, made):
+    step = held.step
+    key = edge_key(step, made)
+    out = {}
+    reads.begin()
+    try:
+        reads.touch_all(reads.room_token(records.PAIRING, room) for room in (made["a"], made["b"]) if room)
+        out[("edge", key)] = held.emitted(made)
+        row = edges.row_of(held, made)
+        if row:
+            out[("side_row", key)] = row
+        land = edges.land_of(held, made)
+        if land is not None:
+            out[(edge_pieces.LAND, key)] = land
+    finally:
+        found = reads.end()
+    out[(READS, RECORD_READS + key)] = read_of(step, found)
+    return out
+
+
 def room_unit(held, rid):
     step = held.step
     own = room_key(step, rid)
     out = {}
     reads.begin()
     try:
-        for made in held.of(rid):
-            key = edge_key(step, made)
-            out[("edge", key)] = held.emitted(made)
-            row = edges.row_of(held, made)
-            if row:
-                out[("side_row", key)] = row
-            land = edges.land_of(held, made)
-            if land is not None:
-                out[(edge_pieces.LAND, key)] = land
         for face, door in held.doors.of_room(rid).items():
             out[("door", face_key(step, face))] = door
         for face, facts in exits.exit_doors_of(step, rid).items():
@@ -236,12 +249,23 @@ def changed_tokens(step, facts, before, changed):
     return tokens
 
 
+def woken_records(step, held, before, tokens):
+    keys = step.catalogue.keys
+    found = {}
+    for made in held.paired():
+        key = edge_key(step, made)
+        read = before.get((READS, RECORD_READS + key))
+        if read is None or any(keys[room] in tokens for room in (made["a"], made["b"]) if room) or not tokens.isdisjoint(read):
+            found[key] = made
+    return found
+
+
 def woken(step, before, tokens):
     c = step.catalogue
     rooms, found = set(), set()
     for rid, key in c.keys.items():
         read = before.get((READS, key))
-        if read is None or key in tokens or tokens.intersection(read):
+        if read is None or key in tokens or not tokens.isdisjoint(read):
             rooms.add(rid)
     kept = {key[len(FRAME_READS):] for kind, key in before if kind == READS and key.startswith(FRAME_READS)}
     for frame in kept.union(step.layout.frames()):
@@ -251,10 +275,10 @@ def woken(step, before, tokens):
     return rooms, found
 
 
-def owner_gone(step, kind, key, rooms, frames_woken, listed):
+def owner_gone(step, kind, key, rooms, frames_woken, listed, made_again):
     ids = step.catalogue.ids
     if kind in BY_EDGE:
-        return key not in listed or any(ids.get(room) in rooms for room in rooms_of_edge(key))
+        return key not in listed or key in made_again
     if kind in BY_FACE:
         room = key.rsplit(":", 1)[0]
         return room not in ids or ids[room] in rooms
@@ -263,20 +287,19 @@ def owner_gone(step, kind, key, rooms, frames_woken, listed):
     if kind == READS:
         if key.startswith(FRAME_READS):
             return key[len(FRAME_READS):] in frames_woken
+        if key.startswith(RECORD_READS):
+            return key[len(RECORD_READS):] not in listed or key[len(RECORD_READS):] in made_again
         return key not in ids or ids[key] in rooms
     if kind == FRAME:
         return key in frames_woken
     return True
 
 
-def held_apart(step, before, made, rooms):
-    ids = step.catalogue.ids
-    for (kind, key), value in made.items():
-        if kind != "edge" or all(ids.get(room) in rooms for room in rooms_of_edge(key)):
-            continue
-        for part in BY_EDGE:
-            if before.get((part, key)) != made.get((part, key)):
-                raise ReadsHole("edges: %s %s changed, and a room of it was not woken: its reads do not hold what changed" % (part, key))
+def held_apart(step, held, pieces, made_again):
+    for made in held.paired():
+        key = edge_key(step, made)
+        if key not in made_again and made["n"] in held._emitted and pieces.get(("edge", key)) != held.emitted(made):
+            raise ReadsHole("edges: the record %s changed and was not woken: its reads do not hold what changed" % key)
 
 
 def kit_table_of(before, tokens, whole):
@@ -303,8 +326,13 @@ def sums(step, held, pieces, kit_table):
     return out
 
 
-def checked(step, held, rooms, whole):
-    listed = [made for made in held.paired() if whole or made["a"] in rooms or made["b"] in rooms]
+def rooms_to_check(step, before, tokens):
+    c = step.catalogue
+    return {rid for rid, key in c.keys.items() if (READS, key) not in before or key in tokens or reads.room_token(records.PAIRING, key) in tokens}
+
+
+def checked(step, held, made_again, rooms, whole):
+    listed = list(held.paired() if whole else made_again.values())
     checks.stop(checks.found(step.catalogue, [held.raw(made) for made in listed], [held.emitted(made) for made in listed], held.clashes,
                              None if whole else sorted(rooms, key=int)))
 
@@ -325,14 +353,17 @@ def run(step, before=None, changed=ALL):
     kept = kept_facts(before)
     again = decided_again(step, kept, tokens)
     rooms, frames_woken = woken(step, before, tokens)
+    made_again = woken_records(step, held, before, tokens)
     listed = {edge_key(step, made) for made in held.paired()}
     pieces = {piece: value for piece, value in before.items()
-              if piece[0] not in (edge_pieces.TABLE, "model") and not owner_gone(step, piece[0], piece[1], rooms, frames_woken, listed)}
+              if piece[0] not in (edge_pieces.TABLE, "model") and not owner_gone(step, piece[0], piece[1], rooms, frames_woken, listed, made_again)}
     made = {}
+    for found in made_again.values():
+        made.update(record_unit(held, found))
     for rid in sorted(rooms, key=int):
         made.update(room_unit(held, rid))
-    held_apart(step, before, made, rooms)
-    checked(step, held, rooms, whole)
+    held_apart(step, held, pieces, made_again)
+    checked(step, held, made_again, rooms_to_check(step, before, tokens), whole)
     for frame in sorted(frames_woken):
         made.update(frame_unit(step, frame))
     pieces.update(made)
@@ -340,7 +371,7 @@ def run(step, before=None, changed=ALL):
         pieces[(KEPT, c.keys[rid])] = fact
     pieces.update(facts_of(step, kept, again, pieces))
     pieces.update(sums(step, held, pieces, kit_table_of(before, tokens, whole)))
-    return Run(pieces, rooms, frames_woken, len(held._emitted), tokens, len(step.facts.held))
+    return Run(pieces, rooms, frames_woken, set(made_again), tokens, len(step.facts.held), len(held._emitted))
 
 
 def table_of(step, pieces):

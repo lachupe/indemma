@@ -97,8 +97,8 @@ class Traced:
     def __enter__(self):
         self.real = {name: getattr(reads, name) for name in PATCHED}
         self.imported = {name: getattr(catalogue_mod, name) for name in ("touch", "unread")}
-        self.unit = per_room.room_unit
-        self.by_room = {}
+        self.unit, self.record = per_room.room_unit, per_room.record_unit
+        self.by_room, self.by_record = {}, {}
         for name in PATCHED:
             setattr(reads, name, getattr(self, name))
         for name in self.imported:
@@ -108,7 +108,12 @@ class Traced:
             out = self.unit(held, rid)
             self.by_room[rid] = self.last
             return out
-        per_room.room_unit = room_unit
+
+        def record_unit(held, made):
+            out = self.record(held, made)
+            self.by_record[per_room.edge_key(held.step, made)] = self.last
+            return out
+        per_room.room_unit, per_room.record_unit = room_unit, record_unit
         return self
 
     def __exit__(self, *failed):
@@ -116,7 +121,7 @@ class Traced:
             setattr(reads, name, real)
         for name, real in self.imported.items():
             setattr(catalogue_mod, name, real)
-        per_room.room_unit = self.unit
+        per_room.room_unit, per_room.record_unit = self.unit, self.record
         return False
 
 
@@ -132,30 +137,34 @@ def cause(step, token, rules, edited):
     return "%s read by %s" % (kind, ", ".join(sorted(rules)))
 
 
+def hit(step, found, only, edited):
+    return {cause(step, per_room.token_of(step, token), rules, edited) for token, rules in found.items() if per_room.token_of(step, token) in only.tokens}
+
+
+def said(say, counted):
+    for line, count in sorted(counted.items(), key=lambda kv: (-kv[1], kv[0])):
+        say("    %3d  %s" % (count, line))
+
+
 def causes(map_folder, layout, say=print):
     inputs = tool.read(map_folder, layout)
     with Traced() as traced:
         step = tool.step_of(inputs)
         base = per_room.run(step)
-        read_by = dict(traced.by_room)
-    keys, ids = step.catalogue.keys, step.catalogue.ids
+        by_room, by_record = dict(traced.by_room), dict(traced.by_record)
+    keys = step.catalogue.keys
     held = base.counts()["records_held"]
     for name, rid, after in tool.edits_of(inputs):
         only = per_room.run(tool.step_of(after), base.pieces, tool.changed(inputs, after))
         own = records_of(base.pieces, keys[rid])
-        beside = {ids[room] for edge in own for room in per_room.rooms_of_edge(edge) if room in ids}
-        further = sorted(only.rooms - beside - {rid}, key=int)
-        rooms, edges = collections.Counter(), collections.Counter()
-        for room in further:
-            found = {cause(step, per_room.token_of(step, token), rules, rid) for token, rules in read_by.get(room, {}).items()
-                     if per_room.token_of(step, token) in only.tokens}
-            for line in found:
-                rooms[line] += 1
-                edges[line] += len(records_of(base.pieces, keys[room]) - own)
-        say("%-5s room %s: %d records of %d decided, %d with a face on the room; rooms decided %d = the room + %d across its records + %d further" % (
-            name, rid, only.records, held, len(own), len(only.rooms), len(only.rooms & beside - {rid}), len(further)))
-        for line, count in sorted(rooms.items(), key=lambda kv: (-kv[1], kv[0])):
-            say("    %3d rooms %4d records  %s" % (count, edges[line], line))
+        further = sorted(only.records - own)
+        rooms = sorted(only.rooms - {rid}, key=int)
+        say("%-5s room %s: %d records of %d decided = %d with a face on the room + %d further (%d made with those looked up); %d rooms beside it" % (
+            name, rid, len(only.records), held, len(only.records & own), len(further), only.emitted, len(rooms)))
+        say("  records further, by what woke them:")
+        said(say, collections.Counter(line for edge in further for line in hit(step, by_record.get(edge, {}), only, rid)))
+        say("  rooms (doors, exits, house, world), by what woke them:")
+        said(say, collections.Counter(line for room in rooms for line in hit(step, by_room.get(room, {}), only, rid)))
 
 
 def main(argv=None):

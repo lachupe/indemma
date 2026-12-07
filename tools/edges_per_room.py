@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT]
 from bake import edge_pieces, edges  # noqa: E402
-from bake.edges import per_room  # noqa: E402
+from bake.edges import per_room, records  # noqa: E402
 from bake.room_facts import overlay as overlay_mod  # noqa: E402
 from bake.room_facts.catalogue import SIDES, Catalogue  # noqa: E402
 from bake.room_facts.layout import Layout  # noqa: E402
@@ -150,12 +150,20 @@ def edits_of(inputs):
     return found
 
 
+def seconds(fn):
+    started = time.time()
+    found = fn()
+    return found, time.time() - started
+
+
 def measure(map_folder, layout, say=print):
     inputs = read(map_folder, layout)
-    started = time.time()
-    base = per_room.run(step_of(inputs))
+    base, whole = seconds(lambda: per_room.run(step_of(inputs)))
+    step, made = seconds(lambda: step_of(inputs))
+    _order, paired = seconds(lambda: records.Records(step).paired())
     counts = base.counts()
-    say("whole: %d rooms, %d records, %d frames, %.1f s" % (counts["rooms"], counts["records_held"], counts["frames"], time.time() - started))
+    say("whole: %d rooms, %d records, %d frames, %d facts, %.1f s (of every run: the step's own indexes %.1f s, the pairing %.1f s)" % (
+        counts["rooms"], counts["records_held"], counts["frames"], counts["facts_held"], whole, made, paired))
     equal = True
     for name, rid, after in edits_of(inputs):
         started = time.time()
@@ -166,9 +174,10 @@ def measure(map_folder, layout, say=print):
         ok = same(step, only, whole)
         equal = equal and ok
         made = only.counts()
-        say("%-5s room %s: %s  decided %d rooms, %d records of %d (%.2f%%), %d frames of %d, %.1f s" % (
-            name, rid, "only == whole" if ok else "DIFFERS", made["rooms"], made["records"], counts["records_held"],
-            100.0 * made["records"] / max(counts["records_held"], 1), made["frames"], counts["frames"], took))
+        say("%-5s room %s: %s  decided %d records of %d (%.2f%%; %d made with those looked up), %d rooms, %d frames of %d, %d facts of %d, %.1f s" % (
+            name, rid, "only == whole" if ok else "DIFFERS", made["records"], counts["records_held"],
+            100.0 * made["records"] / max(counts["records_held"], 1), made["emitted"], made["rooms"], made["frames"], counts["frames"],
+            made["facts"], counts["facts_held"], took))
         if not ok:
             for line in differing(only, whole)[:12]:
                 say("    " + line)
