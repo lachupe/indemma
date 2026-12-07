@@ -47,3 +47,8 @@ over its rope), at most 14.28 (117968, 3x3).
 Next action: the package bake (the coordinator); then 104839's opening over its rope.
 Blockers / unverified: no bake run (workers do not bake). WayRules itself lays shapes in the room's frame unstretched (side_support(), the
 against-the-wall spots): in a stretched room the rules' support spot and gaps are not plan distances (a rules-side class, not this ticket).
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): All four pictures look down on 104839 with the cave roof taken off. The rope rises at the up arrow, but no picture shows the ceiling opening, so it cannot be checked whether the hole is over the rope. The cave is also dark.
+Missing view: 104839 Underground Tunnel, lit: eyes at standing height beside the up arrow and rope in the room's east part, looking up at the ceiling, so the rope and the opening it goes through show in one picture. Add a second view from the room's west end at eye height.
