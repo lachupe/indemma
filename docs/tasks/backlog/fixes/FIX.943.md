@@ -69,9 +69,9 @@ Found by FEAT.518's probe (ADR 0260 work); the pre-grid run has the same nine pa
   (story.py: held "water"/"held"), and its guarantees (heights.json story.guarantees) carry the seven only as `kept_step` (within 2.4
   either way); no guarantee kind says "the lower end of a FLOW exit at or under its upper end", so bake/tools/verify.py's read-back cannot
   see a river rising. Several final floors sit on the fine grid's 1/1024 steps (12359 -2.36328125, 12354 0.3603515625, 21458
-  7.66796875): they are read back off the fine land after the solve, so the writer is the fine field or the planes stage. Part 2: add
-  a `flow` guarantee kind (upper over lower by at least 0) to story["guarantees"] so the read-back lists them, then find the step with a
-  bake's intermediates (the land stage's per-pass heights).
+  7.66796875): they are read back off the fine land after the solve, so the writer is the fine field or the planes stage. Part 2, step 1
+  (done on this branch): a `flow` guarantee kind (upper over lower by at least 0) in story["guarantees"], so bake/tools/verify.py's
+  read-back lists every river pair a later pass makes rise; step 2: after the bake, read that list and fix the step that writes them.
 
 ## Handoff / resume
 
