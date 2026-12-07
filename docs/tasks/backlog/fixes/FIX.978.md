@@ -1,11 +1,13 @@
 ---
 id: "FIX.978"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "3a1e0c92f741 2026-12-07"
+proven: "e26be87220b1 2026-12-07 test_verify_tickets.py"
 ---
 
 # FIX.978 — Ticket pictures taken on the laptop come out dim (dusk or night look) while the arch runner's are noon
