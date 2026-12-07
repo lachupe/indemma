@@ -26,24 +26,21 @@ static func bake(map_path: String, edited_overlay: String, folder: String, layer
 	return ""
 
 
-static var _before: Array[String] = []
-
-
-static func use(folder: String) -> void:
-	_before.append(OS.get_environment(BakeFolder.WORLD_FINE_ENV))
+static func use(folder: String) -> String:
+	var held: String = OS.get_environment(BakeFolder.WORLD_FINE_ENV)
 	OS.set_environment(BakeFolder.WORLD_FINE_ENV, folder)
+	return held
 
 
-static func leave() -> void:
-	var was: String = _before.pop_back() if not _before.is_empty() else ""
-	if was.is_empty():
+static func leave(held: String) -> void:
+	if held.is_empty():
 		OS.unset_environment(BakeFolder.WORLD_FINE_ENV)
 	else:
-		OS.set_environment(BakeFolder.WORLD_FINE_ENV, was)
+		OS.set_environment(BakeFolder.WORLD_FINE_ENV, held)
 
 
-static func forget(folder: String) -> void:
-	leave()
+static func forget(folder: String, held: String) -> void:
+	leave(held)
 	for name: String in DirAccess.get_files_at(folder):
 		DirAccess.remove_absolute(folder.path_join(name))
 	DirAccess.remove_absolute(folder)

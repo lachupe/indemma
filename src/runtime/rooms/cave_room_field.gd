@@ -95,22 +95,12 @@ static func takes_ceiling(room: Node) -> bool:
 		(own as Node3D).visible = false
 	return true
 
-const FIELDS: StringName = &"cave_fields"
-static var _fields_lock := Mutex.new()
-
 static func in_shell(file: CaveShellFile, id: String) -> CaveRoomField:
 	if file == null or not file.frame_of.has(id):
 		return null
 	var frame: String = file.frame_of[id]
-	_fields_lock.lock()
-	if not file.has_meta(FIELDS):
-		file.set_meta(FIELDS, {})
-	var held: Dictionary = file.get_meta(FIELDS)
-	if not held.has(frame):
-		held[frame] = read_fields(file, file.frames[frame]["fields"] as Array)
-	var field: CaveRoomField = (held[frame] as Dictionary).get(id) as CaveRoomField
-	_fields_lock.unlock()
-	return field
+	var held: Dictionary = file.fields_of(frame, read_fields.bind(file, file.frames[frame]["fields"] as Array))
+	return held.get(id) as CaveRoomField
 
 static func read_fields(file: CaveShellFile, row: Array) -> Dictionary:
 	var out: Dictionary = {}

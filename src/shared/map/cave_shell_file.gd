@@ -27,6 +27,8 @@ var point_bytes: int = POINT_BYTES
 var opened: FileAccess = null
 var _read_lock := Mutex.new()
 var _warned: Dictionary[String, bool] = {}
+var _fields_lock := Mutex.new()
+var _fields: Dictionary[String, Dictionary] = {}
 
 static func of(catalogue: Object) -> CaveShellFile:
 	if catalogue == null:
@@ -91,6 +93,14 @@ func fault(why: String) -> void:
 	_read_lock.unlock()
 	if first:
 		push_warning("CaveShellFile: %s in %s: that part of the shell is left out" % [why, path])
+
+func fields_of(frame: String, read: Callable) -> Dictionary:
+	_fields_lock.lock()
+	if not _fields.has(frame):
+		_fields[frame] = read.call()
+	var held: Dictionary = _fields[frame]
+	_fields_lock.unlock()
+	return held
 
 func section(row: Array) -> PackedByteArray:
 	if opened == null or row.size() < 3:
