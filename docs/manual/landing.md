@@ -45,8 +45,8 @@ tools/land.sh --session="RC: x" --gate --mmapper=db/foo    # MMapper branch db/f
 
 **Two modes.** `--gate` runs `quick_gate.sh` on the merge result. `--no-tests` lands what was gated: it reads
 `<git common dir>/gate-results/<tip sha>.json` (which `quick_gate.sh` left for the branch tip) and refuses (exit 5, naming
-the wanted record) when there is none, when its status is not 0 or when it was made on a dirty tree; a diff of text only
-(`*.md`, `docs/`, symlinks such as the `.agents/skills` links) needs none. Both modes keep the queue and the readiness check. Still working but to be deleted once the
+the wanted record) when there is none, when the gate did not pass or when it was made on a dirty tree; a diff of text only
+(`*.md`, `docs/`, symlinks such as the `.agents/skills` links) needs none. Both modes keep the queue and the readiness check. In both modes a gate red on tests alone, every one of them red in main's stored result too, passes and is named in the log, `ACCEPTED shared red: <test> (main <sha>)` (`tools/gate_results.py accept`, ADR 0285); a new red, a failed check other than the tests, or no stored result of main still stops it. Still working but to be deleted once the
 coordinator stops using "picked tests" (last used 2026-10-25): no mode (the tests `pick_tests.py` picks), `--tests=a,b`,
 `--full`, `--all-fast`. Also `--wait=MIN`, `--queue-wait=MIN`, `--after-package=MIN`.
 **Beside a live package only text lands** (R2, Fable's exits3 review 2026-12-04): a landing that is not the package's own and runs
