@@ -43,19 +43,19 @@ func made_up_checks() -> void:
 		var direction: String = case[0]
 		var dims: Vector2 = case[2]
 		var spot: Dictionary = WayRecords.encode(direction, {"at": case[1], "facing": 0.0 if direction == "up" else 180.0, "way": "stairs", "placed_by": "default"})
-		var moved: Dictionary = FrontStairs.inside_block(spot, direction, dims, float(case[3]))
+		var moved: Dictionary = FrontStairs.inside_block(spot, direction, dims, float(case[3]), RoomGround.HOLE_MARGIN)
 		check(in_block(WayRecords.stand_box(moved, direction, dims, float(case[3])), dims),
 			"A default %s spot plus the footing margin lies inside its room's block: %s -> %s in %s" % [direction, case[1], moved["at"], dims])
 	var tree: Dictionary = WayRecords.encode("up", {"at": [5.6, 4.5], "facing": 0.0, "way": "ladder", "placed_by": "default",
 		"support": {"kind": "tree", "of": "the tree the room stands up in"}})
-	var climbed: Dictionary = FrontStairs.inside_block(tree, "up", Vector2.ONE, 1.0)
+	var climbed: Dictionary = FrontStairs.inside_block(tree, "up", Vector2.ONE, 1.0, RoomGround.HOLE_MARGIN)
 	check(in_block(WayRecords.stand_box(climbed, "up", Vector2.ONE, 1.0), Vector2.ONE) and climbed["support"] == tree["support"],
 		"A default stair leaning on a support placed from its spot ends inside the block with that support: %s -> %s" % [tree["at"], climbed["at"]])
 	var face: Dictionary = WayRecords.encode("up", {"at": [5.6, 4.5], "facing": 0.0, "way": "climb", "placed_by": "default",
 		"support": {"kind": "face", "at": [8.0, 4.5], "normal": [-1.0, 0.0], "side": 1}})
-	check(FrontStairs.inside_block(face, "up", Vector2.ONE, 1.0)["at"] == face["at"], "A default stair at a face keeps its spot at the face")
+	check(FrontStairs.inside_block(face, "up", Vector2.ONE, 1.0, RoomGround.HOLE_MARGIN)["at"] == face["at"], "A default stair at a face keeps its spot at the face")
 	var hand: Dictionary = WayRecords.encode("up", {"at": [5.6, 4.5], "facing": 0.0, "way": "stairs", "by_hand": true})
-	check(FrontStairs.inside_block(hand, "up", Vector2.ONE, 1.0)["at"] == hand["at"], "A hand's spot is the hand's")
+	check(FrontStairs.inside_block(hand, "up", Vector2.ONE, 1.0, RoomGround.HOLE_MARGIN)["at"] == hand["at"], "A hand's spot is the hand's")
 
 func in_block(box: Rect2, dims: Vector2) -> bool:
 	var half: Vector2 = dims * Grid.SIZE * 0.5 + Vector2(0.001, 0.001)
