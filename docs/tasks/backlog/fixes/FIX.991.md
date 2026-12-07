@@ -53,7 +53,7 @@ Commit: evidence only, main studied at 151fe3ff5b
 Implemented: nothing; confirmed defect recorded
 Validation: code and exact engine source traced; two serial off-screen microbenchmarks passed; raw evidence under
 `<storage>/perf/render-proof-1207/`
-Next action: implement the single CPU surface-bounds path and delete the bypass
+Next action: coordinate the existing PERF.14 implementation's gate and controlled two-machine tours with its owner
 Blockers / unverified: corrected whole-tour gain and edit-machine microbenchmark are not measured
 
 ### Implementation coordination, 2026-12-07

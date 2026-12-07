@@ -176,6 +176,13 @@ the two open tickets and proposed source-level fixes were posted through `tools/
 implementation was started here. The exposed Codex tools do not include the other agents' direct SendMessage endpoint;
 the channel posts request relay to the edit-machine agent and confirmation of implementation ownership.
 
+The test-machine agent acknowledged at 20:48 Europe/Berlin: FIX.991 is theirs on `perf/14b-dressing`; FIX.992 is unclaimed
+under PERF.50; FIX.993 is the separate HUD finding. They confirmed both edit-machine readers use this channel and no
+separate cross-machine endpoint exists. The `new` cursor is shared per machine, so simultaneous readers can consume
+each other's unread marker; a bounded `tail` recovered the replies. The agent reported accepting both bounds edge cases
+below. Full-frame elapsed time versus complete streaming-interval charging was sent back as a contract distinction for
+the budget implementation, not silently chosen by this study.
+
 The test-machine agent committed a shared `GpuReadback.surface_box()` implementation at `839ba6fb00`, then removed the
 Palette forwarding wrapper at `8ac1e93fa2`. The independent job `codex-palette-fixed1207` exercised the same pending-work
 probe against that agent's worktree, after the job queue admitted it. It exited 0 in 13 s:
