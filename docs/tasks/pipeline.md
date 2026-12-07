@@ -4,7 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 83, gate 25, package 0, baking 0, shots 84, live 0, user 21 (213 in flight).
+Counts: fixing 83, gate 24, package 0, baking 0, shots 85, live 0, user 21 (213 in flight).
 
 ## fixing (83) — a worker is on it
 
@@ -92,7 +92,7 @@ Counts: fixing 83, gate 25, package 0, baking 0, shots 84, live 0, user 21 (213 
 - [MAPEDIT.1317](../../docs/tasks/backlog/mapedits/MAPEDIT.1317.md) why are this walls used in thie internals of this city? (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [FIX.726](../../docs/tasks/backlog/fixes/FIX.726.md) 113239 S: its closed side is keyed on 113238's line 3 cells away (a o… (open, P3) — no branch — verification 2026-12-01: failed, see the record
 
-## gate (25) — branch pushed, waiting for or in the quick gate
+## gate (24) — branch pushed, waiting for or in the quick gate
 
 - [FIX.794](../../docs/tasks/backlog/fixes/FIX.794.md) One way record and one drawer per exit: no baked piece closes a way;… (open, P1) — fix/way-object-794 — no note
 - [FIX.795](../../docs/tasks/backlog/fixes/FIX.795.md) One record per way up or down decided once in the bake; the game only… (open, P1) — fix/way-openings-795-ab — no note
@@ -102,7 +102,6 @@ Counts: fixing 83, gate 25, package 0, baking 0, shots 84, live 0, user 21 (213 
 - [FIX.898](../../docs/tasks/backlog/fixes/FIX.898.md) A hidden or covered game window must not block on present (1 fps for… (open, P1) — fix/898-hidden-present — no note
 - [FIX.908](../../docs/tasks/backlog/fixes/FIX.908.md) Tharbad's river in its instance: one body through the water gates, no… (open, P1) — wide5/cities — no note
 - [FIX.929](../../docs/tasks/backlog/fixes/FIX.929.md) A space's front that is only its way out draws nothing outside (7268… (open, P1) — wide6/caves — no note
-- [FIX.975](../../docs/tasks/backlog/fixes/FIX.975.md) Identical bakes give different world.json and heights.json: run timin… (open, P1) — fix/warm-read-back — no note
 - [PERF.2](../../docs/tasks/backlog/perf/PERF.2.md) the game fits the machine's memory and never swaps (room buffer from… (open, P1) — fix/821-start-round1 — no note
 - [PERF.18](../../docs/tasks/backlog/perf/PERF.18.md) shader compiles in play: close the warm-up's gaps (open, P1) — fix/821-start-round1 — no note
 - [FEAT.207](../../docs/tasks/backlog/features/FEAT.207.md) The land bake re-bakes only what an edit reaches: a hand edit's impac… (open, P2) — perf/bake-reach-1203 — no note
@@ -128,7 +127,7 @@ none
 
 none
 
-## shots (84) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (85) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
 - [FIX.818](../../docs/tasks/backlog/fixes/FIX.818.md) Crash (signal 11) in EquipmentDoll.place_cells on opening the invento… (needs-verification, P0) — fix/doll-crash-818 — prove on arch after the perf run: red on the laptop only because native/bin/libmumecore_godot.so is missing (2026-12-07)
 - [FIX.823](../../docs/tasks/backlog/fixes/FIX.823.md) ADR 0223 slice 1: native crash guards: a catch-all on every MumeCoreG… (needs-verification, P0) — fix/native-guards-823 — prove on arch after the perf run: red on the laptop only because native/bin/libmumecore_godot.so is missing (2026-12-07)
@@ -165,6 +164,7 @@ none
 - [FIX.933](../../docs/tasks/backlog/fixes/FIX.933.md) A city's own leaf way with nothing laid: the city lays no course, its… (needs-verification, P1) — no branch — landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.947](../../docs/tasks/backlog/fixes/FIX.947.md) instance_cache_smoke red: side pieces judged on the loader's layout b… (needs-verification, P1) — fix/instance-cache-1205 — landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.948](../../docs/tasks/backlog/fixes/FIX.948.md) body_scale and relief_scale step checks sampled per rendered frame: a… (needs-verification, P1) — fix/pony-sampling-1205 — landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.975](../../docs/tasks/backlog/fixes/FIX.975.md) Identical bakes give different world.json and heights.json: run timin… (needs-verification, P1) — fix/warm-read-back — landed 2026-12-07; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1356](../../docs/tasks/backlog/mapedits/MAPEDIT.1356.md) riding a horse does not work. i am riding this pack horse (needs-verification, P1) — no branch — needs a live ride (money or the user)
 - [PERF.52](../../docs/tasks/backlog/perf/PERF.52.md) Profile editor: shader compilation blocks the rendering on Windows (t… (needs-verification, P1) — perf/warm-figures-1205 — landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.53](../../docs/tasks/backlog/perf/PERF.53.md) The GPU works nonstop even when idle (50-60 % of an RTX 5060 Ti at a… (needs-verification, P1) — perf/dim-setting-1205 — landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
