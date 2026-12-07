@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-07 — FIX.996 names the cause on the AMD Mac: a GPU timeout in the land bake's first draw.
+
 ## 2026-12-07 — FIX.996 names the land shader as the cause on the AMD Mac: the Vulkan device is lost in the land bake and the AMD OpenGL driver aborts translating it.
 
 ## 2026-12-07 — FIX.996 records that the macOS warm-up stops at 79 percent, the land shader suspected.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-05 — Developer tests only: three Godot checks follow the shipped third-person mouse look, the one side drawer and the room keys again.
 
 ## 2026-12-05 — Arrows of ways up in caves no longer sink into the rolled cave floor
-
-## 2026-12-05 — Three town doorways whose city had no wall there (115146, 115198, 13228) now stand in a course of rock, hedge or fence with a gap the door fits.
