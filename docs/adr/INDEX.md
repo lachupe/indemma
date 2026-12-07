@@ -54,6 +54,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0273 — A release bakes into its own folder; NEEDS BAKE has one answer, and a Godot-code change always bakes](0273-a-release-bakes-into-its-own-folder-needs-bake-has-one-answer-and-a-go.md) · accepted · bake, landing, process
 - [0285 — A gate whose only reds are main's own passes a landing, and the landing names each one](0285-a-gate-whose-only-reds-are-main-s-own-passes-and-names-them.md) · accepted · landing, tests, process
 - [0289 — The land stage is computed in every pass and keeps no result in the store](0289-the-land-stage-is-computed-in-every-pass-and-keeps-no-result-in-the-st.md) · accepted · bake, store, caches
+- [0291 — A height window's key holds per room exactly the values its solve takes](0291-a-height-window-s-key-holds-per-room-exactly-the-values-its-solve-take.md) · accepted · bake, store, caches
 - [0253 — Every session hands self-contained work to fresh sub-sessions, by a full brief and checked on return](0253-every-session-hands-self-contained-work-to-fresh-sub-sessions.md) · proposed · process, agents, skills
 - [0290 — A shared red is the same failing checks, not only the same test](0290-a-shared-red-is-the-same-failing-checks-not-only-the-same-test.md) · accepted · landing, tests, process
 
@@ -320,11 +321,11 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114
 - **assets**: 0024, 0152, 0153, 0181, 0208, 0254, 0274
 - **audio**: 0213, 0272, 0274, 0276
-- **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0273, 0286, 0287, 0288, 0289
+- **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0273, 0286, 0287, 0288, 0289, 0291
 - **blue-mountains**: 0087, 0089, 0104, 0157, 0166, 0218
 - **bridges**: 0228, 0249
 - **bugs**: 0019
-- **caches**: 0289
+- **caches**: 0289, 0291
 - **camera**: 0068, 0069, 0092, 0113, 0114
 - **canyons**: 0054, 0168
 - **caves**: 0040, 0043, 0083, 0084, 0089, 0091, 0095, 0106, 0132, 0136, 0142, 0150, 0157, 0166, 0185, 0218, 0229, 0247, 0249
@@ -418,7 +419,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **special-places**: 0036, 0082, 0083, 0088, 0093, 0103, 0105, 0129, 0155, 0171
 - **spending**: 0026, 0058, 0111, 0112
 - **start-up**: 0209, 0242, 0243, 0269
-- **store**: 0024, 0028, 0153, 0181, 0193, 0196, 0197, 0198, 0254, 0256, 0257, 0260, 0261, 0262, 0265, 0289
+- **store**: 0024, 0028, 0153, 0181, 0193, 0196, 0197, 0198, 0254, 0256, 0257, 0260, 0261, 0262, 0265, 0289, 0291
 - **streaming**: 0244
 - **studies**: 0204
 - **surface**: 0261
