@@ -132,7 +132,7 @@ if (( record_main )); then
 fi
 echo "quick_gate: $(grep -c . "$out/changed.txt") files changed against $(git rev-parse --short "$base")"
 echo "quick_gate: $(python3 -m bake.needs 2>&1 | tail -n 1)"
-status=0
+status=0 checks_bad=0
 # GATE_PHASE (the user, 2026-11-08: "If some tests would fail BEFORE bake - just run them before bake and not anymore after.
 # If some tests would only fail after bake, run them only after bake."): `before` runs every check but those that read the
 # baked world, `after` only those, unset both. A test reads the baked world when it is a smoke of the map tier (it loads
@@ -197,7 +197,7 @@ while read -r path; do
     echo "quick_gate: FAILED: $path does not parse: $(tail -n 1 "$out/json.err")"
   fi
 done < "$checks"
-(( json_bad == 0 )) || status=1
+(( json_bad == 0 )) || { status=1; checks_bad=1; }
 echo "quick_gate: json: $json_count changed, $json_bad broken"
 
 # Cheap syntax checks also cover new tools with no selected test module. Python's
@@ -217,7 +217,7 @@ while IFS= read -r path; do
     tail -n 4 "$out/syntax.err" | sed 's/^/quick_gate:   /'
   fi
 done < "$checks"
-(( syntax_bad == 0 )) || status=1
+(( syntax_bad == 0 )) || { status=1; checks_bad=1; }
 echo "quick_gate: syntax: $syntax_count changed scripts, $syntax_bad broken"
 
 # gdlint on the changed GDScript files, no Godot (gdlintrc; tools/gdlint_check.py): only findings beyond
@@ -228,10 +228,10 @@ if [[ ! -f tools/gdlint_check.py ]]; then
   :   # a checkout without the lint (the gate's own tests run it in a bare repository)
 elif grep -qxE 'gdlintrc|tools/gdlint_(check\.py|baseline\.json)' "$checks"; then
   # The rules or the baseline changed: the whole tree against them (about a minute, still no Godot).
-  python3 tools/gdlint_check.py check > "$out/gdlint.txt" 2>&1 || status=1
+  python3 tools/gdlint_check.py check > "$out/gdlint.txt" 2>&1 || { status=1; checks_bad=1; }
   sed 's/^/quick_gate: /' "$out/gdlint.txt"
 elif [[ -s "$out/lint-files.txt" ]]; then
-  python3 tools/gdlint_check.py check "--files-from=$out/lint-files.txt" > "$out/gdlint.txt" 2>&1 || status=1
+  python3 tools/gdlint_check.py check "--files-from=$out/lint-files.txt" > "$out/gdlint.txt" 2>&1 || { status=1; checks_bad=1; }
   sed 's/^/quick_gate: /' "$out/gdlint.txt"
   python3 tools/gdlint_check.py format "--files-from=$out/lint-files.txt" 2>&1 | sed 's/^/quick_gate: /'
 else
@@ -244,7 +244,7 @@ fi
 if [[ "$phase" != after ]]; then
   mapfile -t need_uids < <(python3 tools/uid_check.py "--base=$base")
   if (( ${#need_uids[@]} )); then
-    status=1
+    status=1 checks_bad=1
     mapfile -t absent_uids < <(python3 tools/uid_check.py "--base=$base" --list-absent)
     if (( ${#absent_uids[@]} )); then
       echo "quick_gate: ${#absent_uids[@]} new script(s) have no .uid yet: importing once to generate it"
@@ -262,7 +262,7 @@ fi
 # (and no other .uid file is left untracked; ignored folders, the packs installed by script, are not looked into)
 uids=(); [[ "$phase" == after ]] || mapfile -t uids < <(git ls-files --others --exclude-standard -- '*.uid')
 if (( ${#uids[@]} )); then
-  status=1
+  status=1 checks_bad=1
   echo "quick_gate: FAILED: ${#uids[@]} untracked .uid file(s). Add them: a script's .uid is committed with it (git add <file>.uid)."
   printf '%s\n' "${uids[@]}" | head -n 20 | sed 's/^/quick_gate:   /'
   (( ${#uids[@]} <= 20 )) || echo "quick_gate:   ... and $(( ${#uids[@]} - 20 )) more (git ls-files --others --exclude-standard '*.uid')"
@@ -279,7 +279,7 @@ if [[ -s "$out/changed.txt" ]]; then
     kept=(); for m in "${modules[@]}"; do in_phase "$m" && kept+=("$m"); done; modules=("${kept[@]}")
     sed 's/^/quick_gate: /' "$out/python-pick.log"
   else
-    status=1
+    status=1 checks_bad=1
     echo "quick_gate: FAILED: the Python picker (tools/pick_tests.py --python-modules):"
     sed 's/^/quick_gate:   /' "$out/python-pick.log"
   fi
@@ -389,7 +389,7 @@ if [[ -n "$python_pid" ]]; then
     bake_reds+=("${python_bake[@]}")
     echo "quick_gate: python: ${#modules[@]} modules, ${#python_bake[@]} wait for the bake ($(tail -n 1 "$out/python-runner.log" | sed 's/^py_tests.sh: //'))"
   else
-    status=1
+    status=1 checks_bad=1
     echo "quick_gate: FAILED: python ($(sed 's/\.py$//' "$out/python/failed.txt" 2>/dev/null | paste -sd ' ')); the logs are in $out/python:"
     while read -r module; do
       tail -n 12 "$out/python/$module.log" 2>/dev/null | sed "s/^/quick_gate:   ${module%.py}: /"
@@ -423,5 +423,5 @@ python3 tools/gate_json.py gate "$out" --status="$status" --wall="$wall" --kind=
 cp "$out/tests/results.txt" "$out/results-all.txt" 2>/dev/null || : > "$out/results-all.txt"
 python3 tools/gate_results.py record "--kind=$plan_kind" \
   "--status=$status" "--line=${tests_line:+$tests_line; }$(tail -n 1 "$out/gate.line" 2>/dev/null | sed 's/^quick_gate: //; s/; logs in .*//')" --results "$out/results-all.txt" ${dirty[@]+"${dirty[@]}"} \
-  "--needs-bake=$needs_bake" "--bake-reds=${bake_reds[*]-}" > /dev/null 2> "$out/record.err" || true
+  "--needs-bake=$needs_bake" "--bake-reds=${bake_reds[*]-}" "--checks-failed=$checks_bad" > /dev/null 2> "$out/record.err" || true
 exit "$status"

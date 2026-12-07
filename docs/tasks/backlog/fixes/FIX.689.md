@@ -1,14 +1,14 @@
 ---
 id: "FIX.689"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "15cf0003580f 2026-12-04"
-stage: "shots"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage: "fixing"
+stage_note: "verification 2026-12-07: failed, see the record"
 ---
 
 # FIX.689 — Miniature buildings beside house fronts stand on a pale green 'built' city-ground plate (14379, 98914)
@@ -71,3 +71,21 @@ under a model with a built plate: must be none). NEEDS BAKE (surface paint). Pic
 - Tests: local_spaces_synthetic_smoke check_house_floor() (loft and cellar are no house floor; base_rooms() keeps the room on the
   ground; building()); smial_roofs_smoke now checks what is drawn: land_holds() under each house floor and the lid base against the
   ground rooms' floor (prints how many bases the old highest-room rule would have raised).
+
+## Verification 2026-12-07: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: near 14379 a small building still stands on a hard-edged square plate distinct from the land, north of the fence (14379-play-north, upper middle, about x520-610 y205-260)
+
+Look at: 14379 north beyond the fence, daylight, play-north
+
+Pictures:
+- <storage>/ticket-shots/shots1207-v1/FIX.689/14379-play-north.png
+- <storage>/ticket-shots/shots1207-v1/FIX.689/14379-play-south.png
+- <storage>/ticket-shots/shots1207-v1/FIX.689/14379-overview.png
+- <storage>/ticket-shots/shots1207-v1/FIX.689/14379-close.png
+- <storage>/ticket-shots/shots1207-v1/FIX.689/98914-play-north.png
+- <storage>/ticket-shots/shots1207-v1/FIX.689/98914-play-south.png
+- <storage>/ticket-shots/shots1207-v1/FIX.689/98914-overview.png
+- <storage>/ticket-shots/shots1207-v1/FIX.689/98914-close.png

@@ -159,7 +159,9 @@ def check_gate(root: Path) -> tuple[str | None, dict]:
     if record.get("dirty"):
         return "the gate for HEAD ran on a dirty tree: commit, then gate again", record
     if record.get("status") != 0:
-        return f"the gate for HEAD did not pass (status {record.get('status')}): {record.get('line')}", record
+        accept = run(sys.executable, str(ROOT / "tools/gate_results.py"), "accept", "--head=" + head, root=root)
+        if accept.returncode != 0:
+            return f"the gate for HEAD did not pass (status {record.get('status')}): {record.get('line')}; {accept.stdout.strip()}", record
     own = tests_new_to_main(root, record.get("reds", [])) if record.get("needs_bake") else []
     record["own_reds"] = own
     new_reds = [n for n in record.get("new_reds", []) if n not in own]
