@@ -348,9 +348,11 @@ static func ground_through(layout: MapLayout, origin: Vector3i, to_window: Trans
 
 static func land_through(land: GroundHeight, origin: Vector3i, to_window: Transform3D) -> Callable:
 	var back: Transform3D = to_window.affine_inverse()
+	var east: float = origin.x * Grid.SIZE
+	var south: float = origin.y * Grid.SIZE
 	return func(local: Vector3) -> float:
 		var at: Vector3 = to_window * Vector3(local.x, 0.0, local.z)
-		var h: float = land.at_local(Vector2(at.x, at.z), origin)
+		var h: float = land.land_at_point(at.x + east, at.z - south)
 		return (back * Vector3(at.x, h, at.z)).y
 
 ## Keeps on a room view the land is the ground of what view_ground() reads (LAND). Called where the view knows its layout.

@@ -900,11 +900,19 @@ static func over_an_edge(ground: Callable, at: Vector3, reach: float, most: floa
 ## `reach` out from `at`, and its box's corners (1.4142 of it, whatever its yaw).
 static func footprint(at: Vector3, reach: float) -> Array[Vector3]:
 	var out: Array[Vector3] = []
-	for k: int in range(8):
-		var way := Vector3(cos(k * TAU / 8.0), 0.0, sin(k * TAU / 8.0))
-		for share: float in [0.5, 0.8, 1.0, 1.4142]:
+	for way: Vector3 in _FOOT_WAYS:
+		for share: float in _FOOT_SHARES:
 			out.append(at + way * reach * share)
 	return out
+
+const _FOOT_SHARES: Array[float] = [0.5, 0.8, 1.0, 1.4142]
+static var _FOOT_WAYS: Array[Vector3] = _foot_ways()
+
+static func _foot_ways() -> Array[Vector3]:
+	var ways: Array[Vector3] = []
+	for k: int in range(8):
+		ways.append(Vector3(cos(k * TAU / 8.0), 0.0, sin(k * TAU / 8.0)))
+	return ways
 
 ## How much of a rock's height the ground under its footprint may rise over the ground at its middle, as steep as FACE_STEEP (rise over
 ## run), before a face runs through the rock (against_a_face()).
