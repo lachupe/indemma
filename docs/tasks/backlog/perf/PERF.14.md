@@ -74,3 +74,14 @@ perf3-14a-fix against main 28bf5e34e4-b: total walk 16.4 -> 17.3 fps, p99 246 ->
 worst 401 -> 175 ms, p99 348 -> 159 ms, walk 11.8 -> 14.7; Bree p99 143 -> 195 ms, worst 319 -> 399 ms (rooms built again when
 their models come: kit.mesh 1.5 -> 3.5 s), walk 19.7 -> 19.4.
 
+
+### 2026-12-07 ~22:05: the user's choice for room dressing (arch worker)
+
+Asked which way room dressing leaves the main thread, the user chose "Slices first, then worker (Recommended)": step 1, a room's
+dressing built over several frames, each step within the frame budget (rooms may show their trees over a few frames); step 2,
+the plan made on a worker from a snapshot of the room, the main thread only adding finished batches. The other options were
+worker only, the placements in the bake, or waiting for the laptop's tour. A Fable design review comes before the code (this
+ticket's rule): <storage>/perf/perf14c-fable/DESIGN-REVIEW.md. Branch perf/14c-dressing-worker.
+
+Measured before (arch, laptop preset, after FIX.991/992 on main 8390545124, RAN line): room.build 12.1 s, dress.lay.settle 5.6 s,
+dress.plan 5.0 s, cover_clutter 5.5 s, room.props 4.4 s, land 4.2 s, dress.lay.keep 2.0 s, dress.lay.mesh 1.6 s.
