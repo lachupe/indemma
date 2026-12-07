@@ -3,7 +3,7 @@
 was the keep folder this replaced).
 
 A release's planes stage (tools/planes_faces_stage.py) solves its tiles in order, each on the land the tiles before it left, and
-commits each outcome (planes_region.run_region()'s report and result) into the world. An outcome names its reaches and steps by its
+commits each outcome (planes_region.run()'s report and result) into the world. An outcome names its reaches and steps by its
 own numbers; the commit gives them their ids in water.json (planes_faces._write_world(): `base + n`), so an outcome committed again
 on a world whose earlier tiles added more or fewer reaches is numbered as it would be there. PieceKeep (under world_bake --tile-pieces)
 replays a tile whose input pieces are unchanged (bake/tile_pieces.py); NoKeep solves every tile. Everything after the tiles (the

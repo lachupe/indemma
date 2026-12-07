@@ -77,6 +77,16 @@ class Rows(unittest.TestCase):
             self.assertEqual([f for f in files if manifest.module_name(f).startswith(manifest.BAKE_TOOLS)], [], step)
 
 
+class Reach(unittest.TestCase):
+    def test_a_tile_s_region_steps_are_the_planes_step_s_code_only(self):
+        region = manifest.module_file("bake.planes_region")
+        self.assertIn(region, manifest.step_files("planes"))
+        self.assertEqual([step for step in manifest.STEP_CODE if step != "planes" and region in manifest.step_files(step)], [])
+
+    def test_the_planes_rules_do_not_import_the_region_s_steps(self):
+        self.assertNotIn(manifest.module_file("bake.planes_region"), manifest.code_files("bake.planes_faces", stop=manifest.STOP))
+
+
 def tracked(*patterns):
     out = subprocess.run(["git", "-C", ROOT, "ls-files", "-z", "--"] + list(patterns), check=True, capture_output=True).stdout
     return [p for p in out.decode().split("\0") if p]

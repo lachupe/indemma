@@ -1,5 +1,5 @@
 """The planes stage's world I/O (ARCH.11 S2): the paths, the kept world and the sea, built once by the stage (planes_faces_stage.run_in)
-before the first fork and passed down (run_region(pc, ...) -> RegionContext.pc, write_world(pc, ...)). The workers fork: nothing is pickled."""
+before the first fork and passed down (planes_region.run(pc, ...) -> RegionContext.pc, write_world(pc, ...)). The workers fork: nothing is pickled."""
 from __future__ import annotations
 
 import os
