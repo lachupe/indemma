@@ -65,6 +65,13 @@ Found by FEAT.518's probe (ADR 0260 work); the pre-grid run has the same nine pa
   the solve's nine: 12359 -> 12354 2.72, 105839 -> 105759 1.65, 21458 -> 22428 1.41, 105848 -> 105766 0.87, 105834 -> 110927 0.78,
   11856 -> 116451 0.13, 7431 -> 7457 0.11. Writers after the solve (the story, the planes) move them; the registry row stays open until
   the final floors hold the rule too (a baked rule test then).
+- Who moves them after the solve (arch worker, read on nb1207f's world): not the story. Its solve holds the water and channel rooms
+  (story.py: held "water"/"held"), and its guarantees (heights.json story.guarantees) carry the seven only as `kept_step` (within 2.4
+  either way); no guarantee kind says "the lower end of a FLOW exit at or under its upper end", so bake/tools/verify.py's read-back cannot
+  see a river rising. Several final floors sit on the fine grid's 1/1024 steps (12359 -2.36328125, 12354 0.3603515625, 21458
+  7.66796875): they are read back off the fine land after the solve, so the writer is the fine field or the planes stage. Part 2: add
+  a `flow` guarantee kind (upper over lower by at least 0) to story["guarantees"] so the read-back lists them, then find the step with a
+  bake's intermediates (the land stage's per-pass heights).
 
 ## Handoff / resume
 
