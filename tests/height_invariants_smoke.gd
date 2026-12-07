@@ -72,6 +72,8 @@ func run() -> void:
 		"every plate's floor reads exactly at its centre: %d off of %d %s" % [contract["plates"]["off"], contract["plates"]["checked"], (contract["plates"]["rows"] as Array).slice(0, 6)])
 	check(int(contract["floors"]["off"]) == 0 and int(contract["floors"]["checked"]) > 0,
 		"every room stood on the world's land reads its drawn floor on the grid: %d off of %d %s" % [contract["floors"]["off"], contract["floors"]["checked"], (contract["floors"]["rows"] as Array).slice(0, 6)])
+	check(int(contract["steps"]["off"]) == 0,
+		"every room of a stepped terrace stands at its plate's floor: %d off of %d %s" % [contract["steps"]["off"], contract["steps"]["checked"], (contract["steps"]["rows"] as Array).slice(0, 6)])
 	if contract.has("compare"):
 		check(int(contract["compare"]["count"]) == 0, "quick and release agree (plates exact in both, corridors within 0.1): %s" % contract["compare"])
 

@@ -48,3 +48,8 @@ verify's mouth_faults (1, []), rims whole, the water untouched; 4745 and 116348 
 tests/test_mouth_land.py UpBank, tests/test_wayin_drawn.py.
 Next action: after the landing bake, capture 12721 and 4745 play and eyes.
 Blockers / unverified: NEEDS BAKE; no footholds drawn from the water up to the inset's sill (the rock's BankMouth footholds are not drawn for the inset).
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows the bank's cliff face from the side: at night, 12721-close shows a door in a rock lobe on the east bank from above, at the water's edge, but not whether the mouth sits half way up the cliff or at its foot in the water; 12721-up shows the east face with no mouth in view
+Missing view: 12721, daylight, eye height from the river looking east at the bank's cliff face, showing the mouth's sill against the face and the water line

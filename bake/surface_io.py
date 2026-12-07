@@ -15,6 +15,7 @@ from bake import house_pads, land_codecs, marsh, socket_bed, socket_fit, steps, 
 from bake.common import WATER_TERRAINS, UnionFind, log, write_deflated
 from bake.fine import natural_places, realised_over_cellars, water_of_the_land
 from bake.grid import sides_touch
+from bake.miniature_levels import on_ground
 from bake.rect_points import rect_of
 from bake.surface_paint import PAINT_MARGIN
 from bake.surface_recipe import CARVED_ROCK
@@ -142,6 +143,7 @@ def surface_inputs(rooms, specs, info, fixed, deathtraps, realised, coarse, wate
             "fixed": {i: dict(e) for i, e in fixed.items()}, "deathtraps": sorted(deathtraps), "realised": sorted(i for i, r in realised.items() if int(r[4]) == 0 and i not in water_land),
             "water_of_the_land": sorted(water_land, key=int),
             "realised_over_cellars": realised_over_cellars(realised),
+            "lifted": sorted((str(r) for r, e in ((extras.get("levels") or {}).get("rooms") or {}).items() if not on_ground(e)), key=int),
             "map": mp, "fine_old": fine, "deck_fronts": {i: r["deck_front"] for i, r in sorted(rooms.items()) if r.get("deck_front")}, **extras}
 
 

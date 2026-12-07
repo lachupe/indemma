@@ -71,7 +71,10 @@ sloping_runs, terrain, ways_ends) are not part of this ticket.
 
 ## Handoff / resume
 
-Updated: 2026-12-06 21:50 CET
-Commit: none
-Implemented: nothing
-Validation: none
+Updated: 2026-12-07
+Commit: fix/terrace-heights 8ee4064f39, landed in 9c186b2af7 (package nb1207e): the stepped terrace's floors reach heights.json; a room
+lifted off its ground keeps its plane in a stepped terrace; a planes tile reads the lifted rooms as its own per-room input
+Validation on 9c186b2af7: height_invariants_smoke plates off 0 of 18592, floors off 0 of 20328, stepped floors off 0 of 74;
+stepped_refloored 15, plates_refloored 127
+Next action: check the six reds of the map tier one by one on 9c186b2af7 (only the terrace one is shown here)
+Blockers / unverified: the other five reds not checked on this bake

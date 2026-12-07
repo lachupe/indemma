@@ -80,7 +80,8 @@ class BakeAnswerContract(unittest.TestCase):
         self.assertEqual(rects, {"1": (-0.5, -0.5, 1.0, 1.0)})
         self.assertEqual(source["land_rooms"], {"2": {"space": "s", "lift": 0.0}})
         self.assertEqual(source["levels"], {"2": {"space": "s", "lift": 0.26, "storey": 0}})
-        self.assertEqual(source["space_levels"], {"s": {"by": "room", "front": "1", "relief_at": (0.0, 4.496)}})
+        self.assertEqual(source["space_levels"], {"s": {"by": "room", "front": "1", "display": "portal", "footprint": [(0, 1)], "front_at": (0.0, 0.5),
+                                                        "relief_at": (0.0, 4.496)}})
         loaded = spaces.json.load
         with tempfile.TemporaryDirectory() as folder:
             given = os.path.join(folder, "answer.json")
