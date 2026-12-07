@@ -1232,6 +1232,35 @@
    "state": "settled"
   },
   {
+   "id": "side.border",
+   "sees": "what borders a side of a room where nothing is built, for each run of the side (the rooms across it): the place (field, ruins, hills, mountains, forest, swamp, water, town), the accent each class of side takes (hedge, fence, wall, cairns, rocks, a lip at a drop, trees, reeds), a stated style, growth, a wall the words name, and the opening a way leaves through each barrier (gate, gateway, stile, cleft, gap, ford, door, arch, portal); the edge record's `runs_a` / `runs_b`",
+   "stage": "4 bake Godot steps",
+   "owner": "bake/edges/border_facts.gd:of",
+   "record": "data/world/edges.json.gz (a record's `runs_a` / `runs_b`: per run `side` {place, accent, lip, style, growth, named_wall, openings} and the run's closures `way`, `still`, the whole side's `hidden`)",
+   "readers": [
+    "bake/edges/edge_ways.gd",
+    "bake/edges/edge_table.gd",
+    "src/runtime/rooms/baked_edges.gd",
+    "src/runtime/rooms/room_bands.gd",
+    "src/runtime/rooms/room_borders.gd"
+   ],
+   "mirrors": [
+    {
+     "file": "bake/edges/runs.py",
+     "of": "bake/edges/border_facts.gd",
+     "parity": "tests/test_edges_runs.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_edges_runs.py",
+    "tests/borders_smoke.gd"
+   ],
+   "drawn_check": "tests/borders_smoke.gd (round the user's places every side with no exit is bordered and every side a way leaves by has its gap, read on the room views the window draws)",
+   "ticket": "the edges port, the runs slice (EdgeWays.segments + BorderFacts in Python: bake/edges/runs.py; tools/edges_parity.py holds the two equal on the proof maps until the Godot step goes at the switch)",
+   "state": "settled"
+  },
+  {
    "id": "way.side",
    "sees": "a way through a side: its window, leaf and state",
    "stage": "4 bake Godot steps",
