@@ -606,12 +606,6 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
     drop = settings.get("water_drop", 8.0)
     lowered, over_a_cliff = water_rules.let_down_water(height, banks, below, drop, channel=channel)
     lowered.sort()
-    # Last, the channel is cut down wherever it still rises downstream (the water let down under its banks room by
-    # room): from the springs down, no room stands over a room upstream of it. Nothing below moves a room of the
-    # channel, so no FLOW exit of the first solve rises.
-    before_the_cut = {i: height[i] for i in channel}
-    ring = water_rules.cut_channel(flows, height)
-    cut = sorted(before_the_cut[i] - height[i] for i in channel if before_the_cut[i] - height[i] > 1e-9)
     if reading_report is not None:
         reading_report["orders"]["after_the_water"] = order_states(reading_orders, height, members)
     lap("water")
@@ -623,8 +617,9 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
                 "without the flag that joins one run of them to the next (a gap) or carries a run on along a single "
                 "line of water rooms (below its end, above its head). In the solve they are "
                 "made level wherever they rose downstream, a fall too steep to walk is shared out along the river, "
-                "and the rooms round them are raised or let down with them; then they are let down under their banks, "
-                "and cut down last so that no room of the channel stands over a room upstream of it.",
+                "and the rooms round them are raised or let down with them; then they are let down under their banks; "
+                "after the area solves, the silent rooms and the canyons they are cut down last, so that no room of the "
+                "channel stands over a room upstream of it (FIX.943).",
         "flow_exits": len(flagged), "exits": len(flows), "rooms": len(channel),
         "joined": [{"kind": join["kind"], "rooms": join["rooms"], "from": rooms[join["rooms"][0]]["name"],
                     "to": rooms[join["rooms"][-1]]["name"]} for join in joins],
@@ -636,13 +631,7 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
                                "over_2": sum(1 for v in land_moved if v > 2.0), "max": round(land_moved[0], 2) if land_moved else 0},
         "stretches_moved_by_more_than_2": reach_rows,
         "steepest_fall_left_over_its_limit_in_the_solve": round(fall_left, 3),
-        "falls_over_their_limit": sum(1 for up, down in flows
-                                      if height[up] - height[down] > limit_of[(up, down) if up < down else (down, up)] + 0.01),
-        "left_over_a_bank_more_than_water_drop_below": [place(i) for i in sorted(over_a_cliff, key=int)],
-        "cut_down_last": {"rooms": len(cut), "median": round(cut[len(cut) // 2], 2) if cut else 0,
-                          "p90": round(cut[9 * len(cut) // 10], 2) if cut else 0, "max": round(cut[-1], 2) if cut else 0},
-        "in_a_ring_of_flow_exits": [place(i) for i in ring],
-        "rising_in_the_solve": sum(1 for up, down in flows if height[down] > height[up] + 1e-9)}
+        "left_over_a_bank_more_than_water_drop_below": [place(i) for i in sorted(over_a_cliff, key=int)]}
     lift_report = None
     if settings.get("lifts"):
         lift_report = [
@@ -675,6 +664,17 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
     lap("silent")
     canyons = landform_field.room_canyons(height, land, ids, {i: rooms[i]["terrain"] in WATERY for i in ids}, neighbours, limits, held, channel | set(raised_pair), lambda c: solver.clamp_steps(height, c, passes=CLAMP_PASSES), first)    # FEAT.227: last, after every re-solve (the Redhorn area stood 15252 back up)
     lap("canyons")
+    before_the_cut = {i: height[i] for i in channel}
+    ring = water_rules.cut_channel(flows, height)
+    cut = sorted(before_the_cut[i] - height[i] for i in channel if before_the_cut[i] - height[i] > 1e-9)
+    river_report.update({
+        "falls_over_their_limit": sum(1 for up, down in flows
+                                      if height[up] - height[down] > limit_of[(up, down) if up < down else (down, up)] + 0.01),
+        "cut_down_last": {"rooms": len(cut), "median": round(cut[len(cut) // 2], 2) if cut else 0,
+                          "p90": round(cut[9 * len(cut) // 10], 2) if cut else 0, "max": round(cut[-1], 2) if cut else 0},
+        "in_a_ring_of_flow_exits": [place(i) for i in ring],
+        "rising_in_the_solve": sum(1 for up, down in flows if height[down] > height[up] + 1e-9)})
+    lap("river cut")
     short = landform_field.faces_short(height, land, members=ids)     # a face a walk elsewhere pulled under a storey: counted, never hidden
     for i, room in rooms.items():
         if room["z"] == 0 and i not in members and i not in absent:

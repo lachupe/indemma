@@ -5953,6 +5953,24 @@
    "drawn_check": "tests/sloping_runs_smoke.gd (the floors of two rooms joined by a slope meet at their side)",
    "ticket": "FIX.970",
    "state": "settled"
+  },
+  {
+   "id": "river.falls_downstream",
+   "sees": "a river never runs uphill: the lower room of every FLOW exit stands at or under its upper room in the heights the solve leaves; where it would not, the lower room is cut down (never the upper raised)",
+   "stage": "3 bake Python",
+   "owner": "bake/water_rules.py:cut_channel",
+   "record": "the solve's room heights (room_heights(), report `rivers` cut_down_last, rising_in_the_solve)",
+   "readers": [
+    "bake/room_heights.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_world_bake.py"
+   ],
+   "drawn_check": "tests/test_world_bake.py (Rivers: no step after the cut leaves a river rising)",
+   "ticket": "FIX.943",
+   "state": "open"
   }
  ],
  "mirror_phrases": {

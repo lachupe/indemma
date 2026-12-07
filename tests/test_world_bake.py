@@ -11,6 +11,7 @@ import math
 import os
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))  # the project, for the package bake
@@ -130,6 +131,23 @@ class Rivers(unittest.TestCase):
 
     def solve(self, rooms, prior_of):
         return world_bake.room_heights(rooms, self.settings(), prior_of, set(rooms))
+
+    def test_no_step_after_the_cut_leaves_a_river_rising(self):
+        from bake import landform_field
+        rooms, prior_of, river = river_map(lambda x: 20 + 3 * (6 - abs(x - 6)))
+        canyons = landform_field.room_canyons
+
+        def raising(height, *args, **kwargs):
+            out = canyons(height, *args, **kwargs)
+            for up, down in zip(river, river[1:]):
+                height[down] = height[up] + 5.0
+            return out
+        with mock.patch.object(landform_field, "room_canyons", raising):
+            height, _, report, _ = self.solve(rooms, prior_of)
+        for up, down in zip(river, river[1:]):
+            self.assertLessEqual(height[down], height[up] + 1e-9, "the river rises from %s to %s" % (up, down))
+        self.assertEqual(report["rivers"]["rising_in_the_solve"], 0)
+        self.assertGreater(report["rivers"]["cut_down_last"]["rooms"], 0)
 
     def test_a_river_across_a_ridge_does_not_climb_it(self):
         # The heightmap rises 3 a cell to a ridge at x 6 and falls beyond: the river flows up it for six rooms.

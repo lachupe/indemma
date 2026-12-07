@@ -55,11 +55,22 @@ The solve-only probe of FEAT.518 (storage/bake-model/pc-grid/probe.py) on the ke
 
 Found by FEAT.518's probe (ADR 0260 work); the pre-grid run has the same nine pairs, so the grid did not cause them.
 
+- 2026-12-07, arch worker: the solve-stage part is an order fault, as Fable read it. room_heights cut the channel
+  (water_rules.cut_channel) before the knowledge layer's area solves, the silent rooms and the canyons, and its comment said "Nothing
+  below moves a room of the channel"; those three steps move channel rooms. On fix/river-cut-last the cut runs after the canyons, the
+  last writer of the solve's heights; it lowers the room downstream (never raises the upper). The river report's falls,
+  cut_down_last, ring and rising_in_the_solve are counted after it. Rule test: a step after the cut that raises every downstream room
+  (tests/test_world_bake.py Rivers) leaves no pair rising (fails on the old order). Facts row river.falls_downstream (open).
+- The FINAL floors (heights.json `rooms` floor, main 2bf649aade, nb1207f's world) still have 7 rising FLOW pairs, a different set from
+  the solve's nine: 12359 -> 12354 2.72, 105839 -> 105759 1.65, 21458 -> 22428 1.41, 105848 -> 105766 0.87, 105834 -> 110927 0.78,
+  11856 -> 116451 0.13, 7431 -> 7457 0.11. Writers after the solve (the story, the planes) move them; the registry row stays open until
+  the final floors hold the rule too (a baked rule test then).
+
 ## Handoff / resume
 
-Updated: 2026-12-05 (CET)
-Commit: filed on feat/pc-grid
-Implemented: nothing yet (filed only)
-Validation: none
-Next action: put the channel cut after the area solves and the canyons (or hold the channel in both), lowering the lower end.
-Blockers / unverified: whether the later stages (story, fine field, water stage) keep or undo the same rises is not measured.
+Updated: 2026-12-07
+Commit: fix/river-cut-last
+Implemented: the channel cut is the solve's last writer of the channel (after area solves, silent rooms, canyons); rule test; facts row
+Validation: tests/test_world_bake.py (Rivers); quick_gate
+Next action: a package bake; then count the rising FLOW pairs in the solve (rising_in_the_solve) and in the final floors
+Blockers / unverified: the final floors' 7 rising pairs (later writers) are not addressed here
