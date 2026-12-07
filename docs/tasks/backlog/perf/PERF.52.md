@@ -9,7 +9,7 @@ owner: "unassigned"
 landed: "08f3d3ace770 2026-12-05"
 stage: "shots"
 branch: "perf/warm-figures-1205"
-stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "acceptance question (needs the user's Windows machine, cold shader cache): does the profile editor still freeze while you pick options?"
 ---
 
 # PERF.52 — Profile editor: shader compilation blocks the rendering on Windows (the figure preview compiles on demand)

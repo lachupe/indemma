@@ -9,7 +9,7 @@ owner: "unassigned"
 landed: "c83ea1093ee5 2026-12-06"
 stage: "shots"
 branch: "feat/ambience-beds-530"
-stage_note: "landed 2026-12-06; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "acceptance question (sound; rule tests pass): does each room play a fitting ambience bed that changes with night and weather? Waits for the user's listen."
 ---
 
 # FEAT.530 — Ambience beds: the sound of the room, its small subzone or its biome, with night and weather
