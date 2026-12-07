@@ -1290,6 +1290,36 @@
    "state": "open"
   },
   {
+   "id": "world.rooms_moved",
+   "sees": "which rooms of the world's frame the game draws off their MMapper cell (a hand's or a rule's position, a rectangle of its own, another storey, a room drawn smaller, a miniature's room realised into the world) and where: the rectangle in cells, the storey and the scale its contents are drawn at; the edge table's `world`. A room with no row stands on its own cell at full size",
+   "stage": "4 bake Godot steps",
+   "owner": "bake/edges/frame_geometry.gd:world_moved",
+   "record": "data/world/edges.json.gz#world ({room: [west, south, width, height, storey, scale]})",
+   "readers": [
+    "bake/coarse_bodies.py",
+    "bake/side_compose.py",
+    "bake/side_frames.py",
+    "bake/side_portals.py",
+    "bake/side_city.py",
+    "bake/side_pieces.py",
+    "bake/city_ring.py"
+   ],
+   "mirrors": [
+    {
+     "file": "bake/edges/frames.py",
+     "of": "bake/edges/frame_geometry.gd",
+     "parity": "tests/test_edges_frames.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_edges_frames.py"
+   ],
+   "drawn_check": "tests/test_drawn_sides.py (a room the table draws elsewhere stands beside its new neighbours and its faces follow it)",
+   "ticket": "the edges port, the world slice (FrameGeometry.world_moved in Python: bake/edges/frames.py world_moved; the room's map position is the seed's coord)",
+   "state": "open"
+  },
+  {
    "id": "settlement.ring_inside",
    "sees": "the palisade ring that stands inside a palisaded settlement entered as an instance, one a storey: its rectangle round the storey's rooms and the cells nested spaces take, the side its gate is on (where the front way comes in) and the room it comes into, its key, and which gate model it has (the bronze gate its words name, else its people's)",
    "stage": "4 bake Godot steps",

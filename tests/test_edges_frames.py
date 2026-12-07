@@ -300,5 +300,86 @@ class TheLonePoolOfAFrame(unittest.TestCase):
             self.assertEqual(row(step)[10], "")
 
 
+def drawn(step, rid, centre=None, size=(1.0, 1.0), storey=None, scale=None):
+    x, y, z = step.catalogue.rooms[rid]["coord"]
+    held = piece(step, rid)
+    held.update(centre=list(centre if centre is not None else (x, y)), size=list(size), cell=[x, y, z if storey is None else storey])
+    if scale is not None:
+        held["scale"] = scale
+    return step
+
+
+def apart():
+    return drawn(drawn(world({"1": {}, "2": {}}), "1"), "2")
+
+
+class TheWorldsRoomsDrawnOffTheirCell(unittest.TestCase):
+    def test_a_room_drawn_on_its_cell_at_its_storey_and_full_size_has_no_row(self):
+        self.assertEqual(frames.world_moved(apart()), {})
+
+    def test_a_room_moved_to_another_place_is_written_where_it_is_drawn(self):
+        step = drawn(apart(), "2", centre=(7.0, 3.0))
+        self.assertEqual(frames.world_moved(step), {"2": [6.5, 2.5, 1.0, 1.0, 0, 1.0]})
+
+    def test_a_room_moved_along_one_axis_alone_has_a_row(self):
+        self.assertIn("2", frames.world_moved(drawn(apart(), "2", centre=(5.0, 1.0))))
+        self.assertIn("2", frames.world_moved(drawn(apart(), "2", centre=(6.0, 0.0))))
+
+    def test_a_room_drawn_on_another_storey_has_a_row_with_that_storey(self):
+        step = drawn(apart(), "2", storey=-1)
+        self.assertEqual(frames.world_moved(step), {"2": [4.5, -0.5, 1.0, 1.0, -1, 1.0]})
+
+    def test_a_room_drawn_smaller_on_its_cell_has_a_row_with_its_scale(self):
+        step = drawn(apart(), "2", scale=0.5)
+        self.assertEqual(frames.world_moved(step), {"2": [4.5, -0.5, 1.0, 1.0, 0, 0.5]})
+
+    def test_a_moved_room_drawn_smaller_holds_both(self):
+        step = drawn(apart(), "2", centre=(9.0, 0.0), scale=0.25)
+        self.assertEqual(frames.world_moved(step), {"2": [8.5, -0.5, 1.0, 1.0, 0, 0.25]})
+
+    def test_a_smaller_rectangle_is_written_with_its_own_size(self):
+        step = drawn(apart(), "2", centre=(5.0, 0.25), size=(1.0, 0.5), scale=0.707)
+        self.assertEqual(frames.world_moved(step), {"2": [4.5, 0.0, 1.0, 0.5, 0, 0.707]})
+
+    def test_a_larger_rectangle_round_its_cell_has_a_row(self):
+        step = drawn(apart(), "2", size=(3.0, 1.0))
+        self.assertEqual(frames.world_moved(step), {"2": [3.5, -0.5, 3.0, 1.0, 0, 1.0]})
+        self.assertIn("2", frames.world_moved(drawn(apart(), "2", size=(1.0, 3.0))))
+
+    def test_a_rectangle_that_keeps_its_cells_corner_and_grows_one_way_has_a_row(self):
+        self.assertEqual(frames.world_moved(drawn(apart(), "2", centre=(5.5, 0.0), size=(2.0, 1.0))), {"2": [4.5, -0.5, 2.0, 1.0, 0, 1.0]})
+        self.assertEqual(frames.world_moved(drawn(apart(), "2", centre=(5.0, 0.5), size=(1.0, 2.0))), {"2": [4.5, -0.5, 1.0, 2.0, 0, 1.0]})
+
+    def test_a_rectangle_narrow_one_way_and_long_the_other_is_written_as_drawn(self):
+        step = drawn(apart(), "2", centre=(8.0, -15.0), size=(0.5, 2.0), scale=0.5)
+        self.assertEqual(frames.world_moved(step), {"2": [7.75, -16.0, 0.5, 2.0, 0, 0.5]})
+
+    def test_a_scale_above_full_is_written_as_full_and_alone_makes_no_row(self):
+        self.assertEqual(frames.world_moved(drawn(apart(), "2", scale=1.5)), {})
+        step = drawn(apart(), "2", size=(2.0, 2.0), scale=1.5)
+        self.assertEqual(frames.world_moved(step)["2"][5], 1.0)
+
+    def test_a_scale_a_hair_under_full_is_full_and_one_past_the_slack_is_not(self):
+        self.assertEqual(frames.world_moved(drawn(apart(), "2", scale=0.9995)), {})
+        self.assertEqual(frames.world_moved(drawn(apart(), "2", scale=0.998))["2"][5], 0.998)
+
+    def test_a_rectangle_off_its_cell_by_rounding_alone_is_on_its_cell(self):
+        self.assertEqual(frames.world_moved(drawn(apart(), "2", centre=(5.000004, 0.0), size=(1.000004, 1.0))), {})
+        self.assertIn("2", frames.world_moved(drawn(apart(), "2", centre=(5.001, 0.0))))
+        self.assertIn("2", frames.world_moved(drawn(apart(), "2", size=(1.001, 1.0))))
+
+    def test_a_rows_numbers_are_rounded_to_a_thousandth(self):
+        step = drawn(apart(), "2", centre=(474.5004, -93.0002), size=(0.4384, 0.2188), scale=0.21875)
+        self.assertEqual(frames.world_moved(step)["2"], [474.281, -93.11, 0.438, 0.219, 0, 0.219])
+
+    def test_a_room_of_a_frame_has_no_row_however_it_is_drawn(self):
+        step = drawn(framed({"1": {}, "2": {}}, ["2"]), "2", centre=(9.0, 9.0), storey=2, scale=0.5)
+        self.assertEqual(frames.world_moved(drawn(step, "1")), {})
+
+    def test_every_room_off_its_cell_has_its_own_row(self):
+        step = drawn(drawn(apart(), "1", storey=1), "2", scale=0.5)
+        self.assertEqual(sorted(frames.world_moved(step)), ["1", "2"])
+
+
 if __name__ == "__main__":
     unittest.main()
