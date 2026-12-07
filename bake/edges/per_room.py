@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from bake import edge_pieces, edges
 from bake.edges import exits, frames, houses, records, way_sides
-from bake.room_facts import reads
+from bake.room_facts import presentation as p, reads
 from bake.room_facts.catalogue import STREET
 from bake.room_facts.layout import SPACE, WORLD
 
@@ -113,8 +113,7 @@ def kept_of(step, held, rid):
     c, layout = step.catalogue, step.layout
     return {"pairing": held.pairing_of(rid), "street": rid in c.streets(), "space": layout.space_of(rid), "frame": layout.frame_of(rid),
             "family": str(layout.of(rid).get("family", "")),
-            "ways": {direction: [list(entry.get("outgoing", ())), list(entry.get("flags", ())), list(entry.get("door_flags", ()))]
-                     for direction, entry in c.exits_of(rid).items()}}
+            "ways": {direction: [list(entry.get("outgoing", ())), p.visible_exit(entry)] for direction, entry in c.exits_of(rid).items()}}
 
 
 def led_to(fact):
