@@ -83,7 +83,7 @@ from bake.warp import (Coast, CoastWarp, DEM_EXTENT, DEM_LEFT, DEM_TOP, KERNEL_S
                        solve_dense)
 from bake.arda import arda_classes, arda_dem, arda_pictures, heights_of, rasterise, to_mume  # noqa: E402,F401
 from bake.land_blend import blend, carve_coast, clear_footprint_classes, wander  # noqa: E402,F401
-from bake import arda_cache, arda_rivers, land_codecs, land_lay, miniature_levels  # noqa: E402
+from bake import arda_cache, arda_rivers, land_codecs, land_digest, land_lay, miniature_levels  # noqa: E402
 from bake import course_joins, gem_fronts, gem_nodes, land_pieces, manifest, story_cache, tile_keep, valleys, water_falls  # noqa: E402
 from bake.rect_points import rect_of  # noqa: E402
 from bake.spaces import (FOUND_PATH, land_cells, apply_positions, apply_rects, mmapper_cells, bake_paths, client_spaces, found_bake, placed_cell,  # noqa: E402,F401
@@ -174,6 +174,7 @@ class BakeContext:
     width: Any = None
     rows: Any = None
     land_inputs: Any = None
+    land_digest: Any = None
     # land: the coarse land (a list, as float16 holds it), the ground and the classes
     area_reports: Any = None
     surface: Any = None
@@ -801,21 +802,46 @@ def fall_cells_of(args):
         return json.load(handle).get("fall_cells") or []
 
 
+def land_beside(ctx):
+    """What the land stage reads beside its record (land_digest.LandBeside): the hand's layers and the fall cells read here, once."""
+    solve = ctx.solve
+    return land_digest.LandBeside(
+        arda=ctx.arda, recipe=ctx.recipe, areas=ctx.layer["surface"], height=ctx.height, area_reports=solve["areas"], first=solve["first"],
+        owner=solve["owner"], flows=solve["flows"], flagged=solve["flagged"], step=land_pieces.step_of(ctx.args), falls=fall_cells_of(ctx.args),
+        hand_courses=read_hand_rivers(), hand_summits=read_hand_summits(), hand_horns=horns.read_hand_horns())
+
+
 def land_stage(ctx):
+    """The coarse land (coarse_land()) of the stage's inputs, their digest taken first (land_digest.parts())."""
+    if ctx.masks is not None:
+        raise ValueError("the land stage ran on this context before: it changes Arda's classes in place, so Arda's key no longer stands for them")
+    inputs, beside = ctx.land_inputs, land_beside(ctx)
+    parts = land_digest.parts(inputs, beside)
+    ctx.land_digest = {"key": land_digest.key(parts), "parts": parts}
+    log("  the land's inputs %s: %s" % (ctx.land_digest["key"][:12], land_digest.line(parts)))
+    made = coarse_land(inputs, beside, ctx.height_report, ctx.fit_report, ctx.started)
+    ctx.mark("land")
+    for name, value in made.items():
+        setattr(ctx, name, value)
+
+
+def coarse_land(inputs, rest, height_report, fit_report, started):
     """The coarse land: the areas' land, the ground and the classes, the rivers carved, the hand's summits, the coast, the seats
-    and the rivers let down."""
-    (started, recipe, gis_root, rooms, spaces, arda, fit_report, box, grid, heights, prior, shaping, body, left_out, layer,
-     height, height_report, solve, texels, width, rows, land_inputs, mark) = (
-        ctx.started, ctx.recipe, ctx.gis_root, ctx.rooms, ctx.spaces, ctx.arda, ctx.fit_report, ctx.box, ctx.grid, ctx.heights,
-        ctx.prior, ctx.shaping, ctx.body, ctx.left_out, ctx.layer, ctx.height, ctx.height_report, ctx.solve, ctx.texels, ctx.width,
-        ctx.rows, ctx.land_inputs, ctx.mark)
-    area_reports = dict(solve["areas"])
-    if not layer["surface"]:
+    and the rivers let down. Reads `inputs` (land_lay.LandInputs) and `rest` (land_digest.LandBeside) and nothing else; adds its rows
+    to `height_report` and `fit_report`, changes Arda's classes and the hand's courses in place, and returns the stage's fields by name."""
+    rooms, body, left_out, spaces, box, texels, width, rows, prior, shaping = (
+        inputs.rooms, inputs.body, inputs.left_out, inputs.spaces, inputs.box, inputs.texels, inputs.width, inputs.rows, inputs.prior,
+        inputs.shaping)
+    recipe, arda, areas, height, hand_courses, hand_summits, hand_horns = (
+        rest.recipe, rest.arda, rest.areas, rest.height, rest.hand_courses, rest.hand_summits, rest.hand_horns)
+    heights, land_inputs = recipe["heights"], inputs
+    area_reports = dict(rest.area_reports)
+    if not areas:
         rooms_height, corridor_water = land_lay.laid(land_inputs, height, height_report)
         surface = land_lay.blended(land_inputs, rooms_height)
     else:
         before = dict(height)
-        before.update(solve["first"])
+        before.update(rest.first)
         old_rooms, _ = land_lay.laid(land_inputs, before, {})
         surface = land_lay.blended(land_inputs, old_rooms)
         rooms_height, corridor_water = land_lay.laid(land_inputs, height, height_report)
@@ -824,16 +850,15 @@ def land_stage(ctx):
             fixed.setdefault(index, value)
         changed = {index for index in set(old_rooms) | set(rooms_height)
                    if index not in old_rooms or index not in rooms_height or abs(old_rooms[index] - rooms_height[index]) > CHANGED_TEXEL}
-        # Every changed texel to the area whose rooms moved it (changed_by_area()), not all to the first area.
         owned = {}
-        for room_id, name in sorted(solve["owner"].items(), key=lambda kv: int(kv[0])):
+        for room_id, name in sorted(rest.owner.items(), key=lambda kv: int(kv[0])):
             room = rooms[room_id]
             if room_id in height and room_id in body and room_id not in left_out:
                 for i, j in rect_texels(rect_of(room), box, texels):
                     owned.setdefault(j * width + i, name)
-        changed_of = changed_by_area(changed, owned, [area["name"] for area in layer["surface"]], width, rows)
-        pieces = land_pieces.of(ctx.args)
-        for number, area in enumerate(layer["surface"]):
+        changed_of = changed_by_area(changed, owned, [area["name"] for area in areas], width, rows)
+        pieces = land_pieces.StepPieces(rest.step) if rest.step else None
+        for area in areas:
             seeds = set(changed_of[area["name"]])
             for room_id in sorted(area["mask"], key=int):
                 room = rooms[room_id]
@@ -842,8 +867,6 @@ def land_stage(ctx):
             summits = None
             relief = area.get("relief") if area["settings"]["prior"] == "relief" else None
             if relief and area["settings"]["relief_land"]:
-                # Round 3: the heightmap's shape in the reading's frame, its summits sited where there is room for
-                # a mountain and joined into ridges (relief_land()). Only the rooms themselves are fixed.
                 frame = [(rooms[i]["x"], rooms[i]["y"], pair[0], pair[1]) for i, pair in sorted(relief["frame"].items(), key=lambda kv: int(kv[0]))
                          if i in height and i in body and i not in left_out]
                 water_cells = {(rooms[i]["x"], rooms[i]["y"]) for i in height if rooms[i]["terrain"] in WATERY} | set(corridor_water)
@@ -859,11 +882,9 @@ def land_stage(ctx):
                 area_reports.setdefault(area["name"], {})["drops"] = dropped
             if area["settings"].get("raises"):
                 surface, lifted = raise_land(surface, area["settings"]["raises"], rooms, height, rooms_height, box, texels, width, rows,
-                                             falls=fall_cells_of(ctx.args))
+                                             falls=rest.falls)
                 area_reports.setdefault(area["name"], {})["raises"] = lifted
             if relief and not area["settings"]["relief_land"]:
-                # The reading's summits beside rooms, in the heightmap's own shape. A room's texels are never
-                # moved; the texels right beside a room take half.
                 beside = {}
                 for index in rooms_height:
                     i, j = index % width, index // width
@@ -872,8 +893,6 @@ def land_stage(ctx):
                             beside[nj * width + ni] = 0.5
                 summits = raise_summits(surface, prior, rooms_height, beside, set(region), area["relief"]["cues"], box, width, rows,
                                         texels, area["settings"])
-            # What may differ from the land without the layer: the region, and a cell round it (the rivers'
-            # carving reads two texels round each texel).
             cells = set()
             for index in region:
                 x, y = box["west"] + (index % width) // texels, box["north"] - (index // width) // texels
@@ -884,18 +903,14 @@ def land_stage(ctx):
                 "rows": texel_runs(cells)}
             if summits is not None:
                 if "scarps" in summits:
-                    # Round 8: the land's scarps, counted beside the land's own numbers.
                     area_reports[area["name"]]["land"]["scarps"] = summits.pop("scarps")
                 area_reports[area["name"]]["land"]["summits"] = summits
             log("  the land of %s: %d texels in %d cells (%.0fs)" % (area["name"], len(region), len(cells), time.time() - started))
         if pieces is not None:
             pieces.done(log)
     per_room = box["ground_texels_per_room"]
-    # Beyond the ME-DEM grid lies the sea: the deep sea's colour (the DEM's corner, in its blanked frame), no forest, marsh or road, and water (its height is
-    # the DEM's 0, the sea's level). (made in fit_stage, bake/arda_cache.py: to_mume() of arda_pictures()'s ground and arda_classes()' masks)
     ground_mume, masks = arda["ground_mume"], arda["masks"]
-    ctx.far_blue = arda_rivers.far_blue(masks[2])      # (the far rivers' own blue, before the rooms' water: the planes tiles keep it, FIX.372)
-    # A gap between two water rooms is river.
+    far_blue = arda_rivers.far_blue(masks[2])
     river = masks[2].load()
     for x, y in corridor_water:
         i, j = (x - box["west"]) * per_room, (box["north"] - y) * per_room
@@ -904,24 +919,21 @@ def land_stage(ctx):
                 if 0 <= i + di < masks[2].size[0] and 0 <= j + dj < masks[2].size[1]:
                     river[i + di, j + dj] = max(river[i + di, j + dj], land_codecs.WATER_RIVER)
     height_report["footprint_classes_cleared"] = clear_footprint_classes(masks, spaces, rooms, box, per_room)
-    hand_courses = read_hand_rivers()       # the hand's courses, water with no room in it: an open end run on into its far river (bake/course_joins.py), painted as river, carved
-    height_report["course_joins"] = course_joins.join_ends(hand_courses, ctx.far_blue, horns.rooms_of(rooms), box, per_room)
+    height_report["course_joins"] = course_joins.join_ends(hand_courses, far_blue, horns.rooms_of(rooms), box, per_room)
     river_mask = masks[2].load()
     for i, j in [(i, j) for c in hand_courses for i, j, _ in course_texels(c, box, per_room) if 0 <= i < masks[2].size[0] and 0 <= j < masks[2].size[1]]:
         river_mask[i, j] = max(river_mask[i, j], land_codecs.WATER_RIVER)
-    if hand_courses:    # the ground's river colour at the courses' coverage: a smooth edge, not a block per texel
+    if hand_courses:
         ground_mume, masks[2] = arda_rivers.paint_hand(ground_mume, masks[2], hand_courses, box, per_room, recipe["palette"]["river"])
     classes = Image.merge("RGBA", masks)
     surface, carved = carve_rivers(surface, width, rows, masks[2], heights.get("river_below", 0.4), heights.get("river_deepest", 6.0))
-    height_report["river_texels_carved"], height_report["river_sides_let_down"] = carved, valleys.carve_sides(surface, width, rows, ctx.far_blue, horns.rooms_of(rooms), texels, box)  # (gentle banks: FIX.372)
+    height_report["river_texels_carved"], height_report["river_sides_let_down"] = carved, valleys.carve_sides(surface, width, rows, far_blue, horns.rooms_of(rooms), texels, box)
     if hand_courses:
         height_report["hand_rivers"] = {"courses": [c["id"] for c in hand_courses], "texels_let_down": level_hand_rivers(surface, hand_courses, box, texels, width, rows)}
-    # The hand's summits and horns (land_hand.json; bake/horns.py, FEAT.227 Ridges B: the horns stand over their own land): land with no room in it, laid in the coarse land before the rooms and their bands.
-    hand_horns, room_cells = horns.read_hand_horns(), horns.rooms_of(rooms, left_out)
-    if (hand_summits := read_hand_summits()):
+    room_cells = horns.rooms_of(rooms, left_out)
+    if hand_summits:
         height_report["hand_summits"] = {"summits": [c["id"] for c in hand_summits], "texels_raised": stamp_hand_summits(surface, hand_summits, box, texels, width, rows, room_cells)}
     height_report["hand_horns"] = horns.lay_flat(surface, rows, width, box, texels, hand_horns, height, room_cells, horns.places_of(rooms, left_out))
-    # The coast's hand layer (bake.json `coast.carve`): the sea brought to the rooms of the sea it does not reach.
     coast_spec = recipe.get("coast") or {}
     if coast_spec.get("carve"):
         if per_room != texels:
@@ -939,14 +951,6 @@ def land_stage(ctx):
         log("  the coast carved at %d rooms of the sea (%d texels)" % (
             sum(1 for row in fit_report["coast"]["carved"] if row.get("carved_texels")),
             sum(row.get("carved_texels", 0) for row in fit_report["coast"]["carved"])))
-    # The rivers on the land that ships. A room's land is the mean of its cell's texels, as float16, as the client
-    # reads it (WorldSurface.height_at()), and that is not always the solve's height: Arda's painted rivers are cut into the texels under
-    # MUME's own (carve_rivers(), 0.4 and more, a texel at a time), a river room drawn in its bridge's cell shares the cell with the bridge, a
-    # room built or dug stands flat with its group. So the last word is said on the land itself: from the springs down, a cell of the
-    # channel that stands over the cell upstream of it is let down to it, all its texels by as much.
-    # Hand seats (heights.seats; Above the Clouds 38006 beside the peak of Zirakzigil): a room of the world that the solve leaves out (a patch drawn away from the main body) but the client stands flat with its group at the land of
-    # its way in, the room `level_of` names: its cell is laid at that room's cell's land, so that the client finds the
-    # land under it where it stands and need not settle it. Listed rooms only, never a rule.
     seated = []
     for entry in heights.get("seats", []):
         room, other = rooms.get(str(entry.get("room"))), rooms.get(str(entry.get("level_of")))
@@ -954,8 +958,6 @@ def land_stage(ctx):
             seated.append({"room": str(entry.get("room")), "skipped": "no such room"})
             continue
         source = cell_texels_of(other["x"], other["y"], box, texels, width)
-        # As a float16 holds it: the client lays the group at the mean it reads and draws it truncated to the
-        # land's float16, so a level between two of them (0.125 apart up here) would be drawn off it.
         level = struct.unpack("<e", struct.pack("<e", sum(surface[index] for index in source) / len(source)))[0]
         for index in cell_texels_of(room["x"], room["y"], box, texels, width):
             surface[index] = level
@@ -968,9 +970,9 @@ def land_stage(ctx):
 
     texels_of, land_at = room_land(surface, box, texels, width)
 
-    order, _ = flow_order(solve["flows"])
+    order, _ = flow_order(rest.flows)
     upstream = collections.defaultdict(list)
-    for up, down in solve["flows"]:
+    for up, down in rest.flows:
         upstream[down].append(up)
     let_down = {}
     for i in order:
@@ -982,7 +984,7 @@ def land_stage(ctx):
                 cell = (rooms[i]["x"], rooms[i]["y"])
                 let_down[cell] = let_down.get(cell, 0.0) + rise
     rising = []
-    for up, down in solve["flagged"]:
+    for up, down in rest.flagged:
         rise = land_at(rooms[down]) - land_at(rooms[up])
         if rise > RIVER_TOLERANCE:
             rising.append({"from": up, "to": down, "names": [rooms[up]["name"], rooms[down]["name"]], "by": round(rise, 3),
@@ -993,14 +995,12 @@ def land_stage(ctx):
         "what": "MMapper's FLOW exits read on the land as shipped (the mean of each room's cell, float16), after the "
                 "cells of the channel that stood over the cell upstream of them were let down to it: how many exits "
                 "still lead to a room standing higher by more than the tolerance, each listed",
-        "flow_exits": len(solve["flagged"]), "tolerance": RIVER_TOLERANCE,
+        "flow_exits": len(rest.flagged), "tolerance": RIVER_TOLERANCE,
         "cells_let_down": {"cells": len(cuts), "over_0.3": sum(1 for v in cuts if v > 0.3), "over_1": sum(1 for v in cuts if v > 1.0),
                            "median": round(cuts[len(cuts) // 2], 3) if cuts else 0, "max": round(cuts[-1], 3) if cuts else 0},
         "rising": sorted(rising, key=lambda row: -row["by"])}
-    mark("land")
-    (ctx.area_reports, ctx.surface, ctx.rooms_height, ctx.ground_mume, ctx.masks, ctx.classes, ctx.hand_courses, ctx.hand_summits,
-     ctx.per_room) = (
-        area_reports, surface, rooms_height, ground_mume, masks, classes, hand_courses, hand_summits, per_room)
+    return {"area_reports": area_reports, "surface": surface, "rooms_height": rooms_height, "ground_mume": ground_mume, "masks": masks,
+            "classes": classes, "hand_courses": hand_courses, "hand_summits": hand_summits, "per_room": per_room, "far_blue": far_blue}
 
 
 def fine_field_stage(ctx):
