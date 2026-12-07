@@ -755,7 +755,7 @@ def hand_none(w, rid, side, neighbours):
 def encloses_frame(w, rid, outer, frame):
     if frame == WORLD:
         return False
-    return outer in w.layout.parents(rid)
+    return outer in w.layout.frame_parents(rid)
 
 
 def across_side(w, rid, side):

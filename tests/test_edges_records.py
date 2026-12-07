@@ -119,6 +119,22 @@ class WorldFrame(unittest.TestCase):
         self.assertTrue(boundary.edge_of_space(step, "1", 1))
 
 
+class AcrossAFrame(unittest.TestCase):
+    def step(self):
+        step = step_of({"1": {"north": way(["2"]), "east": way(["3"])}, "2": {"south": way(["1"])}, "3": {"west": way(["1"])}})
+        chains = {"1": ("space:cave", "space:swamp", ["space:swamp", "space:region", WORLD]), "2": ("space:swamp", "space:swamp", ["space:region", WORLD]),
+                  "3": ("space:region", "space:region", [WORLD])}
+        for rid, (space, frame, parents) in chains.items():
+            step.layout.rooms[rid].update({"space": space, "frame": frame, "parents": parents})
+        return step
+
+    def test_a_room_of_my_own_frame_is_not_across_my_side(self):
+        self.assertNotIn("2", boundary.across_side(self.step(), "1", SIDE["north"]))
+
+    def test_a_room_of_a_frame_enclosing_mine_is_across_my_side(self):
+        self.assertIn("3", boundary.across_side(self.step(), "1", SIDE["east"]))
+
+
 class RaisedFace(unittest.TestCase):
     def side(self, raised, has_elevation):
         step = step_of({"1": {}})

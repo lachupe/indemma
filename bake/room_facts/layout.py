@@ -184,8 +184,9 @@ class Layout:
     def settlement(self, rid):
         return self.of(rid).get("settlement") or {}
 
-    def parents(self, rid):
-        return list(self.of(rid).get("parents", ()))
+    def frame_parents(self, rid):
+        chain = [self.space_of(rid)] + list(self.of(rid).get("parents", ()))
+        return chain[chain.index(self.frame_of(rid)) + 1:]
 
     def offset_on(self, rid, side, crossing, width):
         cx, cy = self.of(rid).get("centre", (0.0, 0.0))
