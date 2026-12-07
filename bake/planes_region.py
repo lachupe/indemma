@@ -86,8 +86,9 @@ class RegionContext:
     kidx: list
     core_box: dict
     grown_for_way: dict              # FIX.731: {room: {from, to}}, the cores grown to hold a way down's opening (core_holding_opening())
-    at_stairs: dict                  # {room: {from, to}}, the cores made where their front stairs stand (core_holding_stairs(); to None: none holds them)
-    stair_cores: set                 # the rooms whose core holds their front stairs: their stand is theirs whole (core_claims.takes(wins), canyon_planes._take())
+    at_stairs: dict
+    stair_cores: set
+    stairs_unheld: list
     today_core: dict
     owner: np.ndarray
     pvalue: np.ndarray
@@ -417,23 +418,17 @@ def core_holding_opening(box, reach, level, within=None, faces=frozenset(), othe
             return (c0, c1, c2 - 1, c3), [(i, c2 - 1) for i in range(c0, c1)]
         return (c0, c1, c2, c3 + 1), [(i, c3) for i in range(c0, c1)]
 
-    def inside(b):
-        return within is None or (b[0] >= within[0] and b[1] <= within[1] and b[2] >= within[2] and b[3] <= within[3])
-
-    def free(points):
-        return not any(o[0] <= i < o[1] and o[2] <= j < o[3] for o in others for i, j in points)
-
     while min(pf.core_rim(*grown)) < reach:
         least = min(pf.core_rim(*grown))
         best = None
         for side in ("w", "e", "n", "s"):
-            if side in faces or rows[side] >= OPENING_GROW_MAX:
+            if rows[side] >= OPENING_GROW_MAX:
                 continue
             b, points = row_of(side, grown)
-            if not inside(b) or not free(points) or min(pf.core_rim(*b)) <= least:
+            if min(pf.core_rim(*b)) <= least:
                 continue
-            off = level(points)
-            if off is None or off > pf.STEP_MAX:
+            off = core_may_become(box, b, points, level, within, faces, others)
+            if off is None:
                 continue
             if best is None or off < best[0]:
                 best = (off, side, b)
@@ -444,7 +439,25 @@ def core_holding_opening(box, reach, level, within=None, faces=frozenset(), othe
     return tuple(grown)
 
 
-STAIR_GROW_MOST = 8      # points a core grows a side at most where no placement of its own size holds its front stairs
+def core_may_become(box, b, points, level, within=None, faces=frozenset(), others=()):
+    """How far off its floor the land under `points` lies (`level(points)`), where the core box `box` may become `b` by taking them; None
+    where it may not. One rule for every core that moves or grows (core_holding_opening(), core_holding_stairs()): `b` stays inside the
+    room's own block (`within`: shape_checks.block_of()), the points lie off every other room's core box (`others`), no side that carries a
+    face (`faces`: "n", "s", "e", "w"; a drop, water or a portal's door) moves past `box`'s, and the land under the points is within a step
+    of the floor (pf.STEP_MAX): the core is flattened to the floor, so it never cuts or fills more than a step."""
+    if within is not None and not (b[0] >= within[0] and b[1] <= within[1] and b[2] >= within[2] and b[3] <= within[3]):
+        return None
+    if ("w" in faces and b[0] < box[0]) or ("e" in faces and b[1] > box[1]) or ("n" in faces and b[2] < box[2]) or ("s" in faces and b[3] > box[3]):
+        return None
+    if any(o[0] <= i < o[1] and o[2] <= j < o[3] for o in others for i, j in points):
+        return None
+    if not points:
+        return 0.0
+    off = level(points)
+    return None if off is None or off > pf.STEP_MAX else off
+
+
+STAIR_GROW_MOST = 8
 
 
 def core_plate(box, ci, cj):
@@ -459,11 +472,12 @@ def core_holds(box, ci, cj, stairs, margin):
     return all(surface_plates.box_on_plate(rim, centre, s, margin) for s in stairs)
 
 
-def core_holding_stairs(box, ci, cj, stairs, margin):
+def core_holding_stairs(box, ci, cj, stairs, margin, level, within=None, faces=frozenset(), others=()):
     """The core box (c0, c1, c2, c3, points on the whole grid, end exclusive) whose plate holds every box of `stairs` (x0, y0, x1, y1: units east
     and north of the room's middle, the point (ci, cj); way_records.front_stair_boxes()) `margin` inside its rim (surface_plates.box_on_plate(),
     the game's footing check). A front stair never moves: its plate is made where it stands. Of the core's own size, the placement nearest
-    the core that holds them; where none does, a point wider and deeper, up to STAIR_GROW_MOST. None where no core holds them."""
+    the core that holds them; where none does, a point wider and deeper, up to STAIR_GROW_MOST. Every placement keeps the bounds of
+    core_may_become() (its block, its faces, the other cores, a step off the land at most). None where no core within them holds them."""
     box = tuple(int(v) for v in box)
     if core_holds(box, ci, cj, stairs, margin):
         return box
@@ -478,11 +492,37 @@ def core_holding_stairs(box, ci, cj, stairs, margin):
         for a in range(int(math.floor(x1)) - w + 1, int(math.ceil(x0)) + 1):
             for b in range(int(math.floor(y1)) - h + 1, int(math.ceil(y0)) + 1):
                 held = (a, a + w, b, b + h)
-                if core_holds(held, ci, cj, stairs, margin):
+                if not core_holds(held, ci, cj, stairs, margin):
+                    continue
+                points = [(i, j) for i in range(a, a + w) for j in range(b, b + h)
+                          if not (box[0] <= i < box[1] and box[2] <= j < box[3])]
+                if core_may_become(box, held, points, level, within, faces, others) is not None:
                     found.append(((a + w / 2.0 - mi) ** 2 + (b + h / 2.0 - mj) ** 2, a, b, held))
         if found:
             return min(found)[3]
     return None
+
+
+def cores_at_stairs(core_box, stairs_of, place):
+    """Every core made where its room's front stairs stand, in the rooms' order: `place(room, box, stairs, others)` is core_holding_stairs()
+    with the room's bounds, `others` the other rooms' core boxes as they stand then (one moved before counts where it moved). Changes
+    `core_box` in place; returns ({room: {from, to}}, the rooms whose core moved, the rooms whose stairs no core holds: a defect, to None)."""
+    at_stairs, moved, unheld = {}, set(), []
+    for i, before in sorted(core_box.items()):
+        stairs = stairs_of.get(i)
+        if not stairs:
+            continue
+        made = place(i, tuple(before), stairs, [b for o, b in core_box.items() if o != i])
+        if made is None:
+            at_stairs[i] = {"from": [int(v) for v in before], "to": None}
+            unheld.append(i)
+            continue
+        if tuple(made) == tuple(before):
+            continue
+        moved.add(i)
+        core_box[i] = tuple(made)
+        at_stairs[i] = {"from": [int(v) for v in before], "to": [int(v) for v in made]}
+    return at_stairs, moved, unheld
 
 
 def core_follows(p, box):
@@ -629,15 +669,9 @@ def stand_areas_step(ctx):
     # round 6 (FIX.731): a natural or cultivated room's way down holds the small kind's opening on its plate: the core grows toward it over
     # land already at its floor (core_holding_opening()), never cutting or filling more than a step, never past its block or over a face
     reach = float(inputs.get("way_down_reach") or 0.0)
-    grown_for_way = {}
-    for i, (c0, c1, c2, c3) in list(core_box.items()):
-        p = plates[i]
-        e = inputs["info"].get(i)
-        if (reach <= 0.0 or klass.get(i) not in ("natural", "cultivated") or "down" not in (p.get("stair") or ()) or not e
-                or ctx.rooms[i].get("land_room") or prim_rooms.get(i) in ("boulder", "rock", "stone", "crag", "pillar") or i in ctx.pc.front_stairs):
-            continue
 
-        def level(points, p=p):
+    def level_of(p):
+        def level(points):
             off = 0.0
             for gi, gj in points:
                 li, lj = gi - i0, gj - j0
@@ -646,7 +680,16 @@ def stand_areas_step(ctx):
                 floor = surface_plates.plate_plane(p, (gi - p["ci"]) * pf.UNIT, -(gj - p["cj"]) * pf.UNIT)
                 off = max(off, abs(float(ctx.fine_today[gj, gi]) - floor))
             return off
-        grown = core_holding_opening((c0, c1, c2, c3), reach, level, sc.block_of(e), frozenset(face_sides.get(i, set())),
+        return level
+
+    grown_for_way = {}
+    for i, (c0, c1, c2, c3) in list(core_box.items()):
+        p = plates[i]
+        e = inputs["info"].get(i)
+        if (reach <= 0.0 or klass.get(i) not in ("natural", "cultivated") or "down" not in (p.get("stair") or ()) or not e
+                or ctx.rooms[i].get("land_room") or prim_rooms.get(i) in ("boulder", "rock", "stone", "crag", "pillar") or i in ctx.pc.front_stairs):
+            continue
+        grown = core_holding_opening((c0, c1, c2, c3), reach, level_of(p), sc.block_of(e), frozenset(face_sides.get(i, set())),
                                      [b for o, b in core_box.items() if o != i])
         if grown == (c0, c1, c2, c3):
             continue
@@ -655,25 +698,19 @@ def stand_areas_step(ctx):
         core_follows(p, grown)
     ctx.grown_for_way = grown_for_way
     margin = float(inputs.get("way_hole_margin") or 0.0)
-    at_stairs, stair_cores = {}, set()
-    for i, before in sorted(core_box.items()):
-        stairs = ctx.pc.front_stairs.get(i)
-        if not stairs or klass.get(i) == "water":
-            continue
+    def place(i, before, stairs, others):
         p = plates[i]
-        made = core_holding_stairs(before, p["ci"], p["cj"], stairs, margin)
-        if made is None:
-            at_stairs[i] = {"from": [int(v) for v in before], "to": None}
-            continue
-        stair_cores.add(i)
-        if made == tuple(before):
-            continue
-        core_box[i] = made
+        e = inputs["info"].get(i)
+        return core_holding_stairs(before, p["ci"], p["cj"], stairs, margin, level_of(p), sc.block_of(e) if e else None,
+                                   frozenset(face_sides.get(i, set())), others)
+
+    stairs_of = {i: ctx.pc.front_stairs.get(i) for i in core_box if klass.get(i) != "water"}
+    at_stairs, stair_cores, stairs_unheld = cores_at_stairs(core_box, stairs_of, place)
+    for i in sorted(stair_cores):
         if klass.get(i) != "built":
-            held_box[i] = made
-        at_stairs[i] = {"from": [int(v) for v in before], "to": [int(v) for v in made]}
-        core_follows(p, made)
-    ctx.at_stairs, ctx.stair_cores = at_stairs, stair_cores
+            held_box[i] = core_box[i]
+        core_follows(plates[i], core_box[i])
+    ctx.at_stairs, ctx.stair_cores, ctx.stairs_unheld = at_stairs, stair_cores, stairs_unheld
     owner, pvalue, sdmin, near_v = surface_window.raster_plates(C, win, kidx, B, wet_up)
     core_all = np.zeros((H, W), bool)
     core_room = {}
@@ -698,8 +735,7 @@ def stand_areas_step(ctx):
         # (a core wins over a word-rock's disc, in m's box: 4c)
         free_or_own = core_claims.takes(m[a0:a1, b0:b1], core_claims.box_mask((H, W), (j0, i0), core_box[i])[a0:a1, b0:b1], owner[a0:a1, b0:b1], k,
                                         claimed[a0:a1, b0:b1], keep=decks,
-                                        give=[r_ for r_ in rock_ks if r_ != k] + [C.plate_index[o] for o in core_claims.yields_to(i, rects) if o in C.plate_index],
-                                        wins=i in stair_cores)
+                                        give=[r_ for r_ in rock_ks if r_ != k] + [C.plate_index[o] for o in core_claims.yields_to(i, rects) if o in C.plate_index])
         p = plates[i]
         Y, X = (v + o for v, o in zip(np.nonzero(free_or_own), (a0, b0)))
         owner[Y, X] = k
@@ -1522,6 +1558,7 @@ def outputs_step(ctx):
     rj, ri = np.nonzero(region)
     ctx.report["cores_grown_for_way"] = ctx.grown_for_way        # FIX.731: {room: {from, to}} (core_holding_opening())
     ctx.report["cores_at_front_stairs"] = ctx.at_stairs
+    ctx.report["front_stairs_unheld"] = sorted(ctx.stairs_unheld)
     (held_faces, ctx.report["canyons"]), ctx.report["crests"] = canyon_planes.result(ctx), ctx.crest_report    # FEAT.227: the held points the join keeps
     ctx.result = {"held_faces": held_faces, "win": win, "core": (int(rj.min()), int(rj.max()) + 1, int(ri.min()), int(ri.max()) + 1), "new": (h_nostyle, wet_new, lev_new), "newstyle": (h_style, wet_new, lev_new), "game": game,
                   "debug": {"side_w": side_w, "door": door_any, "core_near": pf.dilate(core_all, 1), "land_before": land_before, "side_t": side_t, "ledge_w": ledge_w, "walk_tube": walk_tube, "band_w": band_w, "owner": owner, "cor": cor, "region": region, "near": near_cells, "B": B, "today": today_land,

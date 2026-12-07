@@ -48,7 +48,7 @@ class PlanesContext:
     crests: list = field(default_factory=list)          # the crests (landform_field.Land.crests): bake/crest_planes.py sharpens their sides
     saddles: list = field(default_factory=list)         # the pass tops (landform_field.Land.saddles): one crest crossing each
     global_planes: dict = field(default_factory=dict)   # rid -> (f, gx, gy) of the whole map's plane solve (tools/room_planes.py)
-    front_stairs: dict = field(default_factory=dict)    # rid -> [(x0, y0, x1, y1)]: what its front stairs stand on (way_records.front_stair_boxes())
+    front_stairs: dict = field(default_factory=dict)
 
     def start_keep(self):
         assert self.world_out is not None and os.path.realpath(self.world_out) == os.path.realpath(self.world)

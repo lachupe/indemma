@@ -22,6 +22,10 @@ CI = CJ = 18.5
 HOLE = (-1.3, -1.3, 1.3, 1.3)
 
 
+def flat(points):
+    return 0.0
+
+
 def at(x, y, box=HOLE):
     return (x + box[0], y + box[1], x + box[2], y + box[3])
 
@@ -47,19 +51,19 @@ class Footing(unittest.TestCase):
 
 class PlateAtTheStair(unittest.TestCase):
     def test_a_stair_on_the_plate_leaves_the_core(self):
-        self.assertEqual(R.core_holding_stairs(CORE, CI, CJ, [at(0.0, 0.0)], MARGIN), CORE)
+        self.assertEqual(R.core_holding_stairs(CORE, CI, CJ, [at(0.0, 0.0)], MARGIN, flat), CORE)
 
     def test_a_stair_in_the_corner_takes_the_plate_there(self):
         stairs = [at(6.7, 6.7)]
         self.assertFalse(R.core_holds(CORE, CI, CJ, stairs, MARGIN))
-        made = R.core_holding_stairs(CORE, CI, CJ, stairs, MARGIN)
+        made = R.core_holding_stairs(CORE, CI, CJ, stairs, MARGIN, flat)
         self.assertTrue(R.core_holds(made, CI, CJ, stairs, MARGIN))
         centre, _rim = R.core_plate(made, CI, CJ)
         self.assertGreater(centre[0], 0.0)
         self.assertGreater(centre[1], 0.0)
 
     def test_the_nearest_placement_of_its_own_size_first(self):
-        made = R.core_holding_stairs(CORE, CI, CJ, [at(4.0, 0.0)], MARGIN)
+        made = R.core_holding_stairs(CORE, CI, CJ, [at(4.0, 0.0)], MARGIN, flat)
         self.assertEqual((made[1] - made[0], made[3] - made[2]), (CORE[1] - CORE[0], CORE[3] - CORE[2]))
         self.assertEqual((made[2], made[3]), (CORE[2], CORE[3]))
         for shift in range(1, made[0] - CORE[0]):
@@ -69,13 +73,13 @@ class PlateAtTheStair(unittest.TestCase):
     def test_a_small_core_grows_to_hold_two_stairs(self):
         small = (18, 20, 18, 20)
         stairs = [at(-3.0, 0.0), at(3.0, 0.0)]
-        made = R.core_holding_stairs(small, CI, CJ, stairs, MARGIN)
+        made = R.core_holding_stairs(small, CI, CJ, stairs, MARGIN, flat)
         self.assertGreater(made[1] - made[0], small[1] - small[0])
         self.assertTrue(R.core_holds(made, CI, CJ, stairs, MARGIN))
 
     def test_none_where_no_core_holds_them(self):
         far = [at(-20.0, 0.0), at(20.0, 0.0)]
-        self.assertIsNone(R.core_holding_stairs(CORE, CI, CJ, far, MARGIN))
+        self.assertIsNone(R.core_holding_stairs(CORE, CI, CJ, far, MARGIN, flat))
 
     def test_the_plate_of_a_core_is_the_moved_plates(self):
         centre, rim = R.core_plate(CORE, CI, CJ)
@@ -83,16 +87,60 @@ class PlateAtTheStair(unittest.TestCase):
         self.assertEqual(rim, pf.core_rim(*CORE))
 
 
-class Claims(unittest.TestCase):
-    def test_a_stair_core_holds_its_whole_stand_against_a_neighbours_core(self):
-        import numpy as np
-        from bake import core_claims
-        mask = np.ones((2, 2), bool)
-        box = np.ones((2, 2), bool)
-        owner = np.full((2, 2), 7)
-        counts = np.full((2, 2), 2, np.int16)
-        self.assertFalse(core_claims.takes(mask, box, owner, 3, counts).any())
-        self.assertTrue(core_claims.takes(mask, box, owner, 3, counts, wins=True).all())
+class Bounds(unittest.TestCase):
+    """A stair's core moves and grows within core_may_become()'s bounds, the same as a way down's (core_holding_opening())."""
+
+    CORNER = [at(6.7, 6.7)]
+
+    def test_it_never_leaves_the_rooms_block(self):
+        self.assertIsNone(R.core_holding_stairs(CORE, CI, CJ, self.CORNER, MARGIN, flat, within=CORE))
+
+    def test_it_never_takes_another_rooms_core(self):
+        made = R.core_holding_stairs(CORE, CI, CJ, self.CORNER, MARGIN, flat)
+        self.assertIsNone(R.core_holding_stairs(CORE, CI, CJ, self.CORNER, MARGIN, flat, others=[made]))
+
+    def test_it_never_moves_past_a_side_with_a_face(self):
+        made = R.core_holding_stairs(CORE, CI, CJ, self.CORNER, MARGIN, flat)
+        self.assertGreater(made[1], CORE[1])
+        self.assertIsNone(R.core_holding_stairs(CORE, CI, CJ, self.CORNER, MARGIN, flat, faces=frozenset("e")))
+
+    def test_it_never_cuts_or_fills_more_than_a_step(self):
+        def steep(points):
+            return pf.STEP_MAX + 0.1 if any(i >= CORE[1] for i, _j in points) else 0.0
+        self.assertIsNone(R.core_holding_stairs(CORE, CI, CJ, self.CORNER, MARGIN, steep))
+
+    def test_the_opening_and_the_stairs_ask_one_rule(self):
+        self.assertIsNone(R.core_may_become(CORE, (16, 21, 17, 21), [(16, j) for j in range(17, 21)], flat, faces=frozenset("w")))
+        self.assertEqual(R.core_may_become(CORE, (16, 21, 17, 21), [(16, j) for j in range(17, 21)], flat), 0.0)
+
+
+class InOrder(unittest.TestCase):
+    """cores_at_stairs(): only a core that moved is a stair core, a stair no core holds is named, a core moved first is where it moved."""
+
+    def place(self, i, before, stairs, others):
+        return R.core_holding_stairs(before, CI, CJ, stairs, MARGIN, flat, others=others)
+
+    def test_only_a_moved_core_counts_and_an_unheld_stair_is_named(self):
+        boxes = {"held": CORE, "moves": CORE, "lost": CORE, "none": CORE}
+        stairs = {"held": [at(0.0, 0.0)], "moves": [at(6.7, 6.7)], "lost": [at(-20.0, 0.0), at(20.0, 0.0)]}
+        at_stairs, moved, unheld = R.cores_at_stairs(boxes, stairs, lambda i, b, s, o: self.place(i, b, s, []))
+        self.assertEqual(moved, {"moves"})
+        self.assertEqual(unheld, ["lost"])
+        self.assertIsNone(at_stairs["lost"]["to"])
+        self.assertNotIn("held", at_stairs)
+        self.assertNotEqual(boxes["moves"], CORE)
+
+    def test_a_core_moved_first_is_another_cores_where_it_moved(self):
+        boxes = {"a": CORE, "b": (30, 34, 17, 21)}
+        stairs = {"a": [at(6.7, 6.7)], "b": [at(6.7 - 12.0 * pf.UNIT / 2.0, 6.7)]}
+        seen = {}
+
+        def place(i, before, s, others):
+            seen[i] = list(others)
+            return R.core_holding_stairs(before, CI, CJ, s, MARGIN, flat, others=others) if i == "a" else before
+        R.cores_at_stairs(boxes, stairs, place)
+        self.assertIn(boxes["a"], seen["b"])
+        self.assertNotEqual(boxes["a"], CORE)
 
 
 class Boxes(unittest.TestCase):

@@ -574,7 +574,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
                        "converged": bool((rep.get("solve") or {}).get("converged")),
                        "write": {q: wrep[q] for q in ("floors", "sides_changed", "cores", "reaches_added", "steps_added")},
                        "side_facts": rep.get("side_facts"), "door_openings": rep.get("door_openings", 0), "canyons": rep.get("canyons"), "crests": rep.get("crests"),
-                       "cores_narrowed": rep.get("cores_narrowed")}         # B7 step 4 (ADR 0168): the crest and canyon members' shrunk cores
+                       "front_stairs_unheld": rep.get("front_stairs_unheld") or [], "cores_narrowed": rep.get("cores_narrowed")}         # B7 step 4 (ADR 0168): the crest and canyon members' shrunk cores
             except Exception as e:                  # the tile keeps the land it had
                 import traceback
                 failed = (repr(e), traceback.format_exc()[-1500:])
@@ -735,6 +735,9 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     say("planes and faces: side facts met %(met)d, unmet %(unmet)d, skipped %(skipped)d" % report["side_facts"])
     # the portals' door openings the tiles kept clear of the side facts (planes_faces.door_openings(): "Doors beat side facts")
     report["door_openings"] = sum(int(r.get("door_openings") or 0) for r in report["tiles"])
+    report["front_stairs_unheld"] = sorted({rid for r in report["tiles"] for rid in r.get("front_stairs_unheld") or ()})
+    say("planes and faces: %d rooms whose front stairs no core holds (a defect: their stairs stand off the plate): %s"
+        % (len(report["front_stairs_unheld"]), report["front_stairs_unheld"][:20]))
     say("planes and faces: %d portal door openings kept clear" % report["door_openings"])
     lap("report")
     report["timing"] = parts

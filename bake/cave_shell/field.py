@@ -4,7 +4,7 @@
   finish   one dial a room: natural rock wanders and melts, rough-dug rock runs nearly straight, a finished room is square and clean.
            It blends by distance, so a natural cave tightens into a dug tunnel
   ways     along each walking line: a round tube in natural rock, a straight box in dug rock
-  stairs   a way whose spot is kept (way_records.shell_spots() `keep_spot`: a front stair) never moves: the hollow opens round where it stands (kept_seats())
+  stairs   a way whose anchor stays (way_records.shell_spots() `stays`: a front stair) never moves: the hollow opens round where it stands (kept_seats())
   blocks   four rooms joined all round are one cave: their middle is hollow, no rock island
   wander   the plan is read through the land's natural face line (bake/face_line.py) and a finer noise. It fades to nothing on the
            walking lines, so a way can never be bent into the rock
@@ -245,13 +245,13 @@ def way_end(room, direction):
 
 def kept_seats(place, storey):
     """[(x, y, half width, half depth)] in plan units: the footprint of each way of the storey's shell rooms whose spot is kept
-    (way_records.shell_spots() `keep_spot`: a front stair, a way into a hand's space), SEAT_CLEAR round it: the hollow opens there, where
+    (way_records.shell_spots() `stays`: a front stair, a way into a hand's space), SEAT_CLEAR round it: the hollow opens there, where
     the way stands, since ways.seat() never moves it into the hollow (it seats its arrow alone)."""
     from bake.cave_shell import ways
     out = []
     for (k, direction), anchor in sorted(getattr(place, "way_spots", {}).items()):
         room = place.rooms.get(k)
-        if not anchor.get("keep_spot") or room is None or room.storey != storey:
+        if not anchor.get("stays") or room is None or room.storey != storey:
             continue
         box = ways.piece_box(direction, anchor, room)
         if box is not None:

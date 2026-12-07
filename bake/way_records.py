@@ -354,8 +354,6 @@ def take_in(world_dir, given=None, say=print):
     return len(ends(doc))
 
 
-# --- the front stairs ---------------------------------------------------------------------------------------------------------------------
-
 FRONT_STAIRS = "front_stairs.json"
 
 
@@ -396,11 +394,12 @@ def shell_spots(doc, rooms, hidden):
     the ways whose spot is kept (`keep_spot`: a front stair, FrontStairs, whose plate is made where it stands, and a way into a
     hand's space, bake/steps/bake_ways.gd: the spot and its support never move, the opening is cut where it stands, the hollow opens
     round its footprint, field.kept_seats(), and its arrow alone is seated, ways.place_arrow()); and every other (`seat_only`:
-    seated in the hollow, nothing cut). `keep_spot` says the spot is the rules', nothing else: whether seat() has passed an end is
-    seat()'s own mark (`seated`), never set here. Each keeps rock off its footprint and its arrow; a way over the ground, an arrow
+    seated in the hollow, nothing cut). Two flags, two meanings: the record's `keep_spot` says the spot is the rules'; the anchor's
+    `stays` says the shell neither moves its spot nor writes it back (a kept spot, or a way down over a way up it does not seat).
+    Whether seat() has passed an end is seat()'s own mark (`seated`), never set here. Each keeps rock off its footprint and its arrow; a way over the ground, an arrow
     alone and a spiral's steps are not ways here. `hidden` the (room, direction) of hidden ways: their opening is not cut. A way down
     `linked` follows the way up it is seen from (follows_up()): where that way up is no shell room's, the shell does not seat it, so the
-    way down keeps its spot over it (`keep_spot`, its arrow alone seated) and its cut stays as the record says (`seat_only`)."""
+    way down stays over it (`stays`, its arrow alone seated) and its cut stays as the record says (`seat_only`)."""
     out = {}
     members = set(rooms)
     for k in rooms:
@@ -411,7 +410,7 @@ def shell_spots(doc, rooms, hidden):
             a["hidden"] = (k, d) in hidden
             a["linked"] = follows_up(end)
             a["seat_only"] = not (end.get("shell_rule") or end.get("keep_spot"))
-            a["keep_spot"] = bool(end.get("keep_spot")) or (d == "down" and a["linked"] and end.get("far", "") not in members)
+            a["stays"] = bool(end.get("keep_spot")) or (d == "down" and a["linked"] and end.get("far", "") not in members)
             a["far"] = end.get("far", "")
             if (end.get("support") or {}).get("normal"):
                 a["support"] = dict(end["support"])
@@ -444,14 +443,14 @@ SEATED_BY = "seated_by"
 def set_shell(doc, seated):
     """The cave shell's seated spots written into the records: {(room, direction): anchor} as shell_spots() gave them and the shell seated
     them; an end whose opening the shell cut is `shell_cut` (the game cuts none of its own there); every end the shell seats, and a linked way down
-    that follows its way up (follows_up()), carries SEATED_BY "shell": its arrow is the shell's, and its spot and support too unless its spot
-    is kept (`keep_spot`: those stay the rules' and the front stairs', never written here)."""
+    that follows its way up (follows_up()), carries SEATED_BY "shell": its arrow is the shell's, and its spot and support too unless the
+    anchor `stays` (shell_spots(): its spot is the record's, never written here)."""
     moved = {}
     for (k, d), a in seated.items():
         end = doc["ends"].get(k, {}).get(d)
         if end is None:
             continue
-        if not end.get("keep_spot"):
+        if not a.get("stays"):
             at = [round(float(a["at"][0]), 2), round(float(a["at"][1]), 2)]
             if d == "up" and at != [float(v) for v in end["at"][:2]]:
                 moved[k] = at

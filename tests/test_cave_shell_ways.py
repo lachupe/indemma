@@ -299,7 +299,7 @@ class Cut(unittest.TestCase):
         doc = {"schema": 1, "ends": {"1": {"up": record("up", "stairs", at=(7.0, 6.5), placed_by="default", keep_spot=True)}}}
         p.way_spots = way_records.shell_spots(doc, ["1"], set())
         a = p.way_spots[("1", "up")]
-        self.assertTrue(a["keep_spot"])
+        self.assertTrue(a["stays"])
         self.assertFalse(a["seat_only"])
         f = StoreyField(p, 0)
         step.storey_parts(f, p, 0)
@@ -319,15 +319,15 @@ class Cut(unittest.TestCase):
         return p, doc
 
     def test_a_kept_spot_stays_the_rules_its_opening_is_cut_there_and_its_arrow_alone_is_the_shells(self):
-        """The merged rule of shell_spots(): `keep_spot` (a front stair, a way into a hand's space: one flag in the record, all the shell
-        reads) pins the spot and its support, the opening is cut where the way stands, and the shell seats the arrow alone and says so."""
+        """The merged rule of shell_spots(): the record's `keep_spot` (a front stair, a way into a hand's space) makes the anchor `stays`: it pins
+        the spot and its support, the opening is cut where the way stands, and the shell seats the arrow alone and says so."""
         import copy
         from bake import way_records
         for direction in ("up", "down"):
             p, doc = self.kept_cave(direction)
             before = copy.deepcopy(doc["ends"]["1"][direction])
             a = p.way_spots[("1", direction)]
-            self.assertEqual((a["keep_spot"], a["seat_only"], a["linked"]), (True, False, False))
+            self.assertEqual((a["stays"], a["seat_only"], a["linked"]), (True, False, False))
             self.assertNotIn("seated", a, "shell_spots() never says a way is seated: seat() has not passed it")
             r = p.rooms["1"]
             mx, my = way_records.arrow_spot(a, r.way_frame)
@@ -391,7 +391,7 @@ class Cut(unittest.TestCase):
         R.spot_ways(p, doc, set())
         self.assertNotIn(("2", "up"), p.way_spots)
         a = p.way_spots[("1", "down")]
-        self.assertEqual((a["linked"], a["keep_spot"], a["seat_only"]), (True, True, True))
+        self.assertEqual((a["linked"], a["stays"], a["seat_only"]), (True, True, True))
         ways.seat({0: StoreyField(p, 0)}, p)
         self.assertEqual(tuple(a["at"]), (7.05, 5.65))
         way_records.set_shell(doc, ways.seated(p))
@@ -476,7 +476,7 @@ class WaysSeatedOnOpenFloor(unittest.TestCase):
                 p = cave(direction, kind, at=(0.0, 7.0), placed_by="default")
                 anchor = p.way_spots[("1", direction)]
                 anchor["arrow_off"] = list(off)
-                anchor["keep_spot"] = True
+                anchor["stays"] = True
                 r = p.rooms["1"]
                 mx, my = way_records.arrow_spot(anchor, r.way_frame)
                 self.assertLess(min(self.depth(p, mx, my), ways.in_own(r, mx, my)), 0.0, "the arrow starts in rock or past its room's side")

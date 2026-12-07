@@ -67,13 +67,11 @@ def claims(shape, origin, boxes):
     return n
 
 
-def takes(mask, box, owner, k, counts, keep=(), give=(), wins=False):
+def takes(mask, box, owner, k, counts, keep=(), give=()):
     """Bool (rows, cols): the points of `mask` (the room's stand: its core, a built room's rect cover) the room of plate index `k` holds.
     Free points and its own always; a point another plate owns when it lies in no other room's core box (`counts`: claims() over every
     room's core box, `box` this room's core box mask) and that plate is no `keep` (a bridge's deck); a `give` plate's (a word-rock's disc)
-    always. A room that `wins` (its core made where its front stairs stand: planes_region.core_holding_stairs()) holds its whole stand."""
-    if wins:
-        return mask.copy()
+    always."""
     other_core = (counts - box.astype(np.int16)) > 0
     free = (owner < 0) | (owner == k) | np.isin(owner, list(give))
     return mask & (free | (~other_core & ~np.isin(owner, list(keep))))
