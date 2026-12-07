@@ -1,11 +1,15 @@
 ---
 id: "FIX.967"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "arch worker"
+owner: "unassigned"
+landed: "ef01dc618970 2026-12-07"
+stage: "shots"
+stage_note: "landed 2026-12-07, test-only: python3 tools/verify_tickets.py prove FIX.967 (no pictures)"
+prove_by: "test_jobs_wait.py"
 ---
 
 # FIX.967 — Hand-written until/grep wait loops match each other's job names and deadlock two gates

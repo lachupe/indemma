@@ -1,11 +1,15 @@
 ---
 id: "FIX.966"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "arch worker"
+owner: "unassigned"
+landed: "f8388f1710ad 2026-12-07"
+stage: "shots"
+stage_note: "landed 2026-12-07, test-only: python3 tools/verify_tickets.py prove FIX.966 (no pictures)"
+prove_by: "test_quick_gate.py"
 ---
 
 # FIX.966 — tests/test_quick_gate.py takes 301 s alone, at the gate's 300 s limit: make the test fast (the limit stays)

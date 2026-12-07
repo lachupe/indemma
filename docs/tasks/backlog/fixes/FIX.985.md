@@ -1,11 +1,14 @@
 ---
 id: "FIX.985"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "arch worker"
+owner: "unassigned"
+landed: "154a38184547 2026-12-07"
+stage: "shots"
+stage_note: "landed 2026-12-07; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.985 — A capture Godot outlives its slot: godot_slot's timeout stops headless_gpu_run.sh, not the Godot it started in its own session
