@@ -906,13 +906,15 @@ static func footprint(at: Vector3, reach: float) -> Array[Vector3]:
 	return out
 
 const _FOOT_SHARES: Array[float] = [0.5, 0.8, 1.0, 1.4142]
-static var _FOOT_WAYS: Array[Vector3] = _foot_ways()
-
-static func _foot_ways() -> Array[Vector3]:
-	var ways: Array[Vector3] = []
-	for k: int in range(8):
-		ways.append(Vector3(cos(k * TAU / 8.0), 0.0, sin(k * TAU / 8.0)))
-	return ways
+const _FOOT_WAYS: Array[Vector3] = [
+	Vector3(1.0, 0.0, 0.0),
+	Vector3(0.7071067811865476, 0.0, 0.7071067811865475),
+	Vector3(6.123233995736766e-17, 0.0, 1.0),
+	Vector3(-0.7071067811865475, 0.0, 0.7071067811865476),
+	Vector3(-1.0, 0.0, 1.2246467991473532e-16),
+	Vector3(-0.7071067811865477, 0.0, -0.7071067811865475),
+	Vector3(-1.8369701987210297e-16, 0.0, -1.0),
+	Vector3(0.7071067811865474, 0.0, -0.7071067811865477)]
 
 ## How much of a rock's height the ground under its footprint may rise over the ground at its middle, as steep as FACE_STEEP (rise over
 ## run), before a face runs through the rock (against_a_face()).
