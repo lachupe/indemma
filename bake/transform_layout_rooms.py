@@ -22,7 +22,7 @@ SKIPPABLE = True
 INPUTS = ("room", "exit", "cell", "entry")
 OUTPUT = "layout_room"
 PRODUCER = "bake/steps/layout_rooms.gd"
-SCHEMA = 4
+SCHEMA = 5
 META = "meta"
 RUN = {"map": None, "overlay": None}
 

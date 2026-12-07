@@ -1,0 +1,337 @@
+import os
+import sys
+import unittest
+from unittest import mock
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [ROOT]
+from bake import model_pool  # noqa: E402
+from bake.edges import portal_look, portals  # noqa: E402
+from tests.test_edges_doors import PAIR, door, emitted, piece, table, way, world  # noqa: E402
+
+SPACE = "space:made-up"
+OPEN_WAY = {"1": {"east": way(["2"])}, "2": {"west": way(["1"])}}
+UP_WAY = {"1": {"up": way(["2"])}, "2": {"down": way(["1"])}}
+
+
+def entered(**said):
+    made = {"icon": "", "icon_by": "", "kind": "", "display": "", "has_model": False, "dark": False, "name": "", "storeys": 0,
+            "inside": False, "footprint_by": "", "seed": SPACE, "members": ["2"], "front": {"room": "1", "to": "2", "dir": "east"}}
+    made.update(said)
+    return made
+
+
+def row(direction="east", look="model", space=SPACE, icon="", by="front", **said):
+    return {"dir": direction, "space": space, "look": look, "icon": icon, "model": "", "by": by, "into": entered(**said)}
+
+
+def entered_world(rooms=None, rows=None, **more):
+    step = world(rooms or OPEN_WAY, PAIR, **more)
+    for rid, found in (rows or {"1": [row()]}).items():
+        piece(step, rid)["portals"] = found
+    return step
+
+
+class TheWayIntoASpace(unittest.TestCase):
+    def test_a_way_with_no_portal_in_the_layout_has_none(self):
+        _, found = table(world(OPEN_WAY, PAIR))
+        self.assertEqual(found["1:east|2:west"]["portal"], {})
+
+    def test_the_portal_is_read_from_the_face_whose_direction_it_leaves_by(self):
+        _, found = table(entered_world(rows={"2": [row("west"), row("north", space="space:other")]}))
+        portal = found["1:east|2:west"]["portal"]
+        self.assertEqual((portal["face"], portal["space"], portal["spaces"]), ("b", SPACE, []))
+
+    def test_a_second_portal_on_the_way_is_listed_only_where_it_enters_another_space(self):
+        same = entered_world(rows={"1": [row()], "2": [row("west")]})
+        other = entered_world(rows={"1": [row()], "2": [row("west", space="space:other")]})
+        self.assertEqual(table(same)[1]["1:east|2:west"]["portal"]["spaces"], [])
+        self.assertEqual([entry["space"] for entry in table(other)[1]["1:east|2:west"]["portal"]["spaces"]], ["space:other"])
+
+    def test_each_listed_space_has_its_own_look(self):
+        step = entered_world(rows={"1": [row(look="window")], "2": [row("west", look="door", space="space:other")]})
+        portal = emitted(step)["1:east|2:west"]["portal"]
+        self.assertEqual((portal["piece"], portal["by_space"]["space:other"]["piece"]), ("window", "door"))
+
+    def test_a_way_in_drawn_as_a_model_is_a_drawn_way(self):
+        _, found = table(entered_world())
+        self.assertEqual(found["1:east|2:west"]["kind"], "drawn")
+
+    def test_a_way_in_whose_model_is_off_is_an_ordinary_level_way(self):
+        _, found = table(entered_world(rows={"1": [row(look="none")]}))
+        edge = found["1:east|2:west"]
+        self.assertEqual((edge["passage"], edge["kind"], edge["way_kind"]), ("level", "open", "open"))
+        self.assertTrue(edge["class_pair"].endswith("/level"))
+        self.assertTrue(portals.unmodelled(edge))
+
+    def test_a_way_up_keeps_its_passage_whatever_its_portal_looks_like(self):
+        _, found = table(entered_world(UP_WAY, {"1": [row("up", look="none")]}))
+        edge = found["1:up|2:down"]
+        self.assertEqual(edge["passage"], "vertical")
+        self.assertFalse(portals.unmodelled(edge))
+
+    def test_a_portal_up_or_down_has_a_piece_and_an_in_piece_and_no_side_look(self):
+        portal = emitted(entered_world(UP_WAY, {"1": [row("up")]}))["1:up|2:down"]["portal"]
+        self.assertEqual((portal["piece"], portal["in_piece"]), ("stairwell", ""))
+        self.assertNotIn("mouth", portal)
+
+    def test_a_models_side_portal_into_the_same_space_is_the_in_piece_of_its_way_up(self):
+        step = entered_world({"1": {"up": way(["2"])}, "2": {"down": way(["1"])}}, {"1": [row("up", icon="tower"), row("north")]})
+        self.assertEqual(emitted(step)["1:up|2:down"]["portal"]["in_piece"], "1 north")
+
+    def test_a_field_gates_place_is_a_course_and_no_gate_model(self):
+        gate = {"piece": "gate", "by": "front", "entrance_model": ""}
+        self.assertTrue(portal_look.course_gate(gate, "", "field_gate"))
+        self.assertTrue(portal_look.course_gate(gate, "", "palisade_gate"))
+        for kept in ((gate, "keep", "field_gate"), (gate, "", "plank"), (dict(gate, by="hand"), "", "field_gate"),
+                     (dict(gate, entrance_model="fort_gate"), "", "field_gate"), (dict(gate, piece="hut"), "", "field_gate")):
+            self.assertFalse(portal_look.course_gate(*kept), kept)
+
+
+class ThePieceOfAPortal(unittest.TestCase):
+    def test_a_look_that_is_no_model_is_its_own_piece(self):
+        for look, piece_named in (("window", "window"), ("door", "door"), ("", "none"), ("none", "none")):
+            self.assertEqual(portal_look.piece_of({"look": look, "icon": "tower", "front_way": True}), piece_named)
+
+    def test_the_hand_names_the_piece_and_a_hands_cave_is_cut(self):
+        self.assertEqual(portal_look.piece_of({"by": "hand", "way_icon": "gate", "icon": "tower"}), "gate")
+        self.assertEqual(portal_look.piece_of({"by": "hand", "icon": "tower"}), "tower")
+        self.assertEqual(portal_look.piece_of({"by": "hand"}), "hut")
+        self.assertEqual(portal_look.piece_of({"by": "hand", "way_icon": "cave"}), "cut")
+
+    def test_the_front_of_a_cave_is_cut_into_the_ground(self):
+        self.assertEqual(portal_look.piece_of({"front_way": True, "icon": "cave"}), "cut")
+
+    def test_a_front_way_takes_its_spaces_icon(self):
+        self.assertEqual(portal_look.piece_of({"front_way": True, "icon": "tower"}), "tower")
+        self.assertEqual(portal_look.piece_of({"front_way": True}), "hut")
+
+    def test_a_way_into_dug_rooms_is_cut_and_into_other_underground_rooms_inset(self):
+        self.assertEqual(portal_look.piece_of({"dug": True}), "cut")
+        self.assertEqual(portal_look.piece_of({"underground": True, "kind": "mine"}), "cut")
+        self.assertEqual(portal_look.piece_of({"underground": True, "kind": "house"}), "inset")
+
+    def test_a_hand_mouth_seats_the_way_unless_it_is_cut(self):
+        self.assertEqual(portal_look.piece_of({"hand": "outcrop", "front_way": True, "icon": "house"}), "inset")
+        self.assertEqual(portal_look.piece_of({"hand": "outcrop", "dug": True}), "cut")
+        self.assertEqual(portal_look.piece_of({"hand": "hole", "front_way": True, "icon": "house"}), "house")
+
+    def test_a_side_way_is_a_waymark_a_forts_gate_or_a_hut(self):
+        self.assertEqual(portal_look.piece_of({"way_icon": "waymark"}), "waymark")
+        self.assertEqual(portal_look.piece_of({"entrance_model": "fort_gate"}), "gate")
+        self.assertEqual(portal_look.piece_of({}), "hut")
+
+    def test_a_way_up_into_a_space_with_no_icon_is_a_stairwell(self):
+        self.assertEqual(portal_look.vertical_piece({"look": "model"}), "stairwell")
+        self.assertEqual(portal_look.vertical_piece({"look": "model", "by": "hand"}), "stairwell")
+        self.assertEqual(portal_look.vertical_piece({"look": "model", "by": "hand", "way_icon": "tower"}), "tower")
+        self.assertEqual(portal_look.vertical_piece({"look": "model", "icon": "cave"}), "cut")
+        self.assertEqual(portal_look.vertical_piece({"look": "window", "icon": "cave"}), "window")
+
+    def test_a_hand_prop_that_is_a_building_is_the_in_piece_before_any_side_model(self):
+        self.assertEqual(portal_look.in_piece_of(["lamp", "hut:old"], ["7 north"]), "hand:hut:old")
+        self.assertEqual(portal_look.in_piece_of(["lamp"], ["7 north", "7 east"]), "7 north")
+        self.assertEqual(portal_look.in_piece_of([], []), "")
+
+
+class TheMouthOfACave(unittest.TestCase):
+    CAVE = {"cave": True, "front_way": True, "outside_terrain": "FOREST"}
+
+    def test_only_a_caves_front_a_side_cut_or_an_inset_way_has_a_mouth(self):
+        self.assertEqual(portal_look.mouth_of({"outside_terrain": "FOREST"}), "")
+        self.assertEqual(portal_look.mouth_of({"cave": True, "outside_terrain": "FOREST"}), "")
+        for seated in ({"cave": True, "front_way": True}, {"side_cut": True}, {"inset": True}):
+            self.assertEqual(portal_look.mouth_of(dict(seated, outside_terrain="FOREST")), "hump", seated)
+
+    def test_no_mouth_stands_under_a_roof_or_in_a_built_or_dug_room(self):
+        self.assertEqual(portal_look.mouth_of(dict(self.CAVE, under=True)), "")
+        for terrain in ("INDOORS", "CITY", "CAVERN", "TUNNEL"):
+            self.assertEqual(portal_look.mouth_of(dict(self.CAVE, outside_terrain=terrain)), "", terrain)
+
+    def test_the_hand_picks_the_mouth(self):
+        for picked in portal_look.MOUTH_HAND_VALUES:
+            self.assertEqual(portal_look.mouth_of(dict(self.CAVE, hand=picked)), picked)
+        self.assertEqual(portal_look.mouth_of(dict(self.CAVE, hand="no such mouth")), "hump")
+
+    def test_an_inset_way_is_a_hump_or_a_bank_by_water(self):
+        self.assertEqual(portal_look.mouth_of({"inset": True, "outside_terrain": "WATER", "down": True}), "bank")
+        self.assertEqual(portal_look.mouth_of({"inset": True, "outside_terrain": "HILLS", "down": True}), "hump")
+
+    def test_a_way_down_is_a_hole_and_a_way_up_has_no_mouth(self):
+        self.assertEqual(portal_look.mouth_of(dict(self.CAVE, down=True, up_down=True)), "hole")
+        self.assertEqual(portal_look.mouth_of(dict(self.CAVE, down=True, up_down=True, outside_terrain="SHALLOW")), "")
+        self.assertEqual(portal_look.mouth_of(dict(self.CAVE, up_down=True)), "")
+
+    def test_a_confident_reading_sets_the_mouth_before_the_words(self):
+        said = dict(self.CAVE, words_out="a cliff", reading={"setting": "hillside", "conf": 0.9})
+        self.assertEqual(portal_look.mouth_of(said), "hump")
+        self.assertEqual(portal_look.mouth_of(dict(said, reading={"setting": "hillside", "conf": 0.2})), "rock_face")
+
+    def test_by_water_the_mouth_is_a_bank_or_a_rock_face_where_rock_is_named(self):
+        self.assertEqual(portal_look.mouth_of(dict(self.CAVE, outside_terrain="RAPIDS", words="reeds")), "bank")
+        self.assertEqual(portal_look.mouth_of(dict(self.CAVE, outside_terrain="RAPIDS", words="A waterfall")), "rock_face")
+
+    def test_the_words_name_a_fissure_or_a_cliff_unless_the_reading_says_built(self):
+        self.assertEqual(portal_look.mouth_of(dict(self.CAVE, mouth_words="a crack")), "fissure")
+        self.assertEqual(portal_look.mouth_of(dict(self.CAVE, words_out="under a cliff")), "rock_face")
+        self.assertEqual(portal_look.mouth_of(dict(self.CAVE, words_out="under a cliff", reading={"setting": "built", "conf": 0.9})), "hump")
+
+    def test_rock_in_the_words_the_land_or_a_side_makes_an_outcrop(self):
+        for rocky in ({"words_out": "boulders lie here"}, {"outside_terrain": "MOUNTAINS"}, {"beside_terrains": ["FIELD", "MOUNTAINS"]},
+                      {"rock_side": True}):
+            self.assertEqual(portal_look.mouth_of(dict(self.CAVE, **rocky)), "outcrop", rocky)
+
+    def test_a_natural_mouth_is_a_cave_in_the_open_that_no_word_calls_worked(self):
+        self.assertTrue(portal_look.natural_mouth(True, False, "A Dark Cave"))
+        self.assertFalse(portal_look.natural_mouth(True, False, "The Old Mine"))
+        self.assertFalse(portal_look.natural_mouth(True, True, "A Dark Cave"))
+        self.assertFalse(portal_look.natural_mouth(False, False, "A Dark Cave"))
+
+    def test_a_side_of_rock_beside_the_way_out_makes_the_mouths_room_rocky(self):
+        step = entered_world(rows={"1": [row(icon="cave", kind="cave")]})
+        held = portals.Portals(step)
+        with mock.patch.object(portals.accents, "closure", lambda _step, _rid, side: {"kind": "cliff" if side == 1 else "none"}):
+            self.assertTrue(held.mouth_facts("1", "east", "2")["rock_side"])
+        with mock.patch.object(portals.accents, "closure", lambda _step, _rid, side: {"kind": "cliff" if side == 2 else "none"}):
+            self.assertFalse(held.mouth_facts("1", "east", "2")["rock_side"])
+
+
+class TheEntranceModel(unittest.TestCase):
+    def of(self, icon, kind="", dark=False, evil=False, region="", name="", told="", own=""):
+        return portal_look.entrance_model(icon, kind, dark, evil, region, name, told, own)
+
+    def test_a_cave_a_mine_and_a_barrow_keep_their_own_shape(self):
+        for kind in portal_look.OWN_SHAPE_KINDS:
+            self.assertEqual(self.of("door", kind, evil=True), "")
+
+    def test_a_chapel_is_a_chapel_whoever_holds_it(self):
+        self.assertEqual(self.of("chapel", evil=True), "chapel")
+
+    def test_an_evil_place_has_the_evil_way_in_only_at_a_door_or_a_gate(self):
+        self.assertEqual(self.of("gate", evil=True), "evil")
+        self.assertEqual(self.of("door", region="mordor"), "evil")
+        self.assertEqual(self.of("gate", kind="dark tower"), "evil")
+        self.assertEqual(self.of("tower", evil=True), "")
+        self.assertEqual(self.of("house", region="angmar"), "")
+
+    def test_the_shire_has_cottages_where_other_lands_have_towers(self):
+        self.assertEqual(self.of("tower", region="shire"), "cottage")
+        self.assertEqual(self.of("tower"), "tower")
+        self.assertEqual(self.of("tower", region="lindon"), "white_tower")
+        self.assertEqual(self.of("tower", dark=True), "")
+
+    def test_a_house_is_its_lands_house(self):
+        self.assertEqual(self.of("house", region="bree"), "cottage")
+        self.assertEqual(self.of("hut", region="dunland"), "dunland_house")
+        self.assertEqual(self.of("house", region="rivendell"), "elven_house")
+        self.assertEqual(self.of("house", region="shire"), "hobbit_house")
+        self.assertEqual(self.of("house"), "cabin")
+        self.assertEqual(self.of("house", kind="temple"), "temple")
+
+    def test_an_icon_that_is_no_building_has_no_model(self):
+        self.assertEqual(self.of("path"), "")
+        self.assertEqual(self.of(""), "")
+
+    def test_only_a_front_way_takes_the_places_own_model(self):
+        house = {"icon": "house", "region": "bree"}
+        self.assertEqual(portal_look.entrance_model_of(dict(house, front_way=True)), "cottage")
+        self.assertEqual(portal_look.entrance_model_of(house), "")
+
+    def test_a_city_draws_no_cottage_of_its_own_shape(self):
+        self.assertEqual(portal_look.entrance_model_of({"icon": "house", "region": "bree", "front_way": True, "city": True}), "")
+
+    def test_a_hobbits_house_has_no_entrance_model(self):
+        self.assertEqual(portal_look.entrance_model_of({"icon": "house", "region": "bree", "front_way": True, "hobbit_house": True}), "")
+
+    def test_a_dark_keep_and_a_caves_door_come_before_the_words(self):
+        self.assertEqual(portal_look.entrance_model_of({"front_way": True, "dark_keep": True, "cave_door": True}), "dark_keep")
+        self.assertEqual(portal_look.entrance_model_of({"front_way": True, "cave_door": True}), "cave_door")
+        self.assertEqual(portal_look.entrance_model_of({"dark_keep": True, "cave_door": True}), "")
+
+    def test_a_side_way_into_a_keep_by_its_named_door_is_a_forts_gate(self):
+        keep = {"icon": "tower", "kind": "keep", "inside_name": "The Fortress Gate"}
+        self.assertEqual(portal_look.entrance_model_of(keep), "fort_gate")
+        self.assertEqual(portal_look.entrance_model_of(dict(keep, evil=True)), "evil")
+        self.assertEqual(portal_look.entrance_model_of(dict(keep, icon="")), "")
+        self.assertEqual(portal_look.entrance_model_of(dict(keep, kind="cave")), "")
+
+    def test_a_dark_keep_is_a_dark_tower_with_a_footprint_wide_enough(self):
+        tower = {"icon": "dark_tower", "fit": [48.0, 40.0]}
+        self.assertTrue(portal_look.dark_keep(tower))
+        for lacking in ({"fit": [48.0, 39.0]}, {"icon": "tower"}, {"inside": True}, {"footprint_by": "none"}, {"footprint_by": "inside"}):
+            self.assertFalse(portal_look.dark_keep(dict(tower, **lacking)), lacking)
+        self.assertFalse(portal_look.dark_keep({"icon": "dark_tower"}))
+
+    def test_a_cave_has_a_door_only_where_an_exit_between_has_one_and_none_is_hidden(self):
+        cave = {"kind": "cave", "icon": "cave"}
+        shut = world({"1": {"east": door(["2"])}, "2": {"west": way(["1"])}}, PAIR)
+        hidden = world({"1": {"east": door(["2"], door_flags=("HIDDEN",))}, "2": {"west": door(["1"])}}, PAIR)
+        self.assertTrue(portal_look.cave_door(shut.catalogue, cave, "1", "2"))
+        self.assertFalse(portal_look.cave_door(hidden.catalogue, cave, "1", "2"))
+        self.assertFalse(portal_look.cave_door(world(OPEN_WAY, PAIR).catalogue, cave, "1", "2"))
+        self.assertFalse(portal_look.cave_door(shut.catalogue, {"kind": "mine", "icon": "cave"}, "1", "2"))
+
+    def test_a_seated_mouth_takes_the_caves_door_model_away_unless_the_hand_set_the_icon(self):
+        cave = {"front_way": True, "cave_door": True, "cave": True, "icon": "cave", "outside_terrain": "FOREST", "look": "model"}
+        with mock.patch.object(portal_look, "installed", lambda look: []):
+            self.assertEqual(portal_look.portal_of(cave)["entrance_model"], "")
+            self.assertEqual(portal_look.portal_of(dict(cave, hand_icon=True))["entrance_model"], "cave_door")
+            self.assertEqual(portal_look.portal_of(dict(cave, outside_terrain="CITY"))["entrance_model"], "cave_door")
+
+    def test_a_place_lower_than_every_piece_takes_the_lowest_and_says_so(self):
+        heights = {"low": {"entrance": {"storeys": 2}}, "high": {"entrance": {"storeys": 4}}}
+        with mock.patch.object(portal_look, "installed", lambda look: ["high", "low"] if look else []), \
+                mock.patch.object(model_pool, "records", lambda: heights):
+            said = {"front_way": True, "icon": "tower", "look": "model", "seed": "7"}
+            short = portal_look.portal_of(dict(said, storeys=1))
+            self.assertEqual((short["entrance_piece"], short["entrance_fallback"]), ("low", "no piece of tower stands 1 storey; the lowest taken"))
+            self.assertEqual(portal_look.portal_of(dict(said, storeys=2))["entrance_fallback"], "")
+            self.assertEqual(portal_look.portal_of(dict(said, storeys=0))["entrance_fallback"], "")
+            self.assertIn(portal_look.portal_of(dict(said, storeys=4))["entrance_piece"], ("low", "high"))
+
+
+class TheFrontAndTheLeaf(unittest.TestCase):
+    def test_a_hollow_tree_or_a_gap_in_a_hedge_is_the_front_whatever_stands_inside(self):
+        self.assertEqual(portal_look.front_of("a hollow in the old tree", False), "hollow")
+        self.assertEqual(portal_look.front_of("roots and a small hole", False), "hollow")
+        self.assertEqual(portal_look.front_of("a gap in the thick hedge", True), "gap")
+
+    def test_a_track_into_the_woods_is_no_front(self):
+        self.assertEqual(portal_look.front_of("a path into the dark forest by a tower", True), "")
+
+    def test_a_building_is_the_front_only_of_a_space_that_is_open_inside(self):
+        self.assertEqual(portal_look.front_of("a tall tower by the gate", True), "tower")
+        self.assertEqual(portal_look.front_of("a tall tower by the gate", False), "")
+
+    def test_only_a_miniature_spaces_own_front_way_looks_for_a_front(self):
+        told = {"1": "A tall tower stands here."}
+        wanted = entered_world(rows={"1": [row(look="window", display="miniature")]}, said=told)
+        self.assertEqual(emitted(wanted)["1:east|2:west"]["portal"]["front"], "tower")
+        for lacking in ({"display": ""}, {"icon_by": "hand"}, {"icon_by": "rule"}, {"kind": "path"}, {"has_model": True},
+                        {"front": {"room": "2", "to": "1", "dir": "west"}}):
+            step = entered_world(rows={"1": [row(look="window", **dict({"display": "miniature"}, **lacking))]}, said=told)
+            self.assertEqual(emitted(step)["1:east|2:west"]["portal"]["front"], "", lacking)
+
+    def test_a_way_with_no_door_has_no_leaf(self):
+        self.assertEqual(portal_look.portal_leaf(False, "irongate", ""), "")
+
+    def test_a_doors_leaf_is_stone_unless_its_name_or_family_says_other(self):
+        self.assertEqual(portal_look.portal_leaf(True, "", ""), "stone")
+        self.assertEqual(portal_look.portal_leaf(True, "", "growth"), "roots")
+        self.assertEqual(portal_look.portal_leaf(True, "oakdoor", ""), "timber")
+        self.assertEqual(portal_look.portal_leaf(True, "irondoor", ""), "iron")
+        self.assertEqual(portal_look.portal_leaf(True, "grate", ""), "iron")
+
+    def test_a_door_on_either_face_gives_the_portal_its_leaf(self):
+        step = entered_world({"1": {"east": way(["2"])}, "2": {"west": door(["1"], "grate")}})
+        self.assertEqual(emitted(step)["1:east|2:west"]["portal"]["leaf"], "iron")
+        self.assertEqual(emitted(entered_world())["1:east|2:west"]["portal"]["leaf"], "")
+
+    def test_crawling_down_into_a_place_is_a_ramp(self):
+        step = entered_world(said={"1": "You can squeeze down into a dark hole here."})
+        self.assertTrue(emitted(step)["1:east|2:west"]["portal"]["ramp"])
+        self.assertFalse(emitted(entered_world())["1:east|2:west"]["portal"]["ramp"])
+
+
+if __name__ == "__main__":
+    unittest.main()

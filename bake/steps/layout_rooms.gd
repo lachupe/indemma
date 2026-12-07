@@ -1,6 +1,6 @@
 extends SceneTree
 
-const SCHEMA: int = 4
+const SCHEMA: int = 5
 const SIDES: Array[String] = ["west", "north", "east", "south"]
 const DIRECTIONS: Array[String] = ["west", "north", "east", "south", "up", "down"]
 
@@ -118,7 +118,7 @@ static func room_of(catalogue: MapCatalogue, layout: MapLayout, id: String, buil
 	for found: Dictionary in layout.portals_from(id):
 		var portal: Dictionary = {"dir": str(found.get("dir", "")), "space": str(found.get("space", found.get("id", ""))),
 			"look": str(found.get("look", "")), "icon": str(found.get("icon", "")), "model": str(found.get("model", "")),
-			"by": str(found.get("by", ""))}
+			"by": str(found.get("by", "")), "into": entered_space(layout, StringName(str(found.get("space", found.get("id", "")))))}
 		if found.has("hand_front"):
 			portal["hand_front"] = found["hand_front"]
 		portals.append(portal)
@@ -164,6 +164,21 @@ static func space_record(layout: MapLayout, space: StringName) -> Dictionary:
 		"front": str((record.get("front", {}) as Dictionary).get("room", "")),
 		"claimed": (record.get("claimed", []) as Array).map(func(m: Variant) -> String: return str(m)),
 		"has_claimed": record.has("claimed"), "origin": str(record.get("origin", "")), "legend_house": SpaceSchema.legend_house(record)}
+
+static func entered_space(layout: MapLayout, space: StringName) -> Dictionary:
+	var record: Dictionary = layout.space(space)
+	var front: Dictionary = layout.front_way(space)
+	var entered: Dictionary = {"icon": str(record.get("icon", "")), "icon_by": str(record.get("icon_by", "")), "kind": str(record.get("kind", "")),
+		"display": str(record.get("display", "")), "has_model": record.has("model"), "dark": bool(record.get("dark", false)),
+		"name": str(record.get("name", "")), "storeys": int(record.get("storeys", 0)), "inside": bool(record.get("inside", false)),
+		"footprint_by": str(record.get("footprint_by", "")), "seed": SpaceSchema.seed_of(layout, str(space)),
+		"members": (record.get("members", []) as Array).map(func(m: Variant) -> String: return str(m)),
+		"front": {"room": str(front.get("room", "")), "to": str(front.get("to", "")), "dir": str(front.get("dir", ""))}}
+	var fit: Variant = record.get("front_fit")
+	if fit is Dictionary and (fit as Dictionary).has("size"):
+		var size: Vector2 = SpaceSchema.fit_units(record, Vector2.ZERO)
+		entered["fit"] = [size.x, size.y]
+	return entered
 
 static func stacked_rooms(layout: MapLayout, id: String, side: int) -> Array:
 	var rect: Rect2 = layout.rect_of(id)

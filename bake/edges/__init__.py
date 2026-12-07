@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from bake.edges import accents, doors as door_rules, exits, kinds, one_way, records
+from bake.edges import accents, doors as door_rules, exits, kinds, one_way, portals as portal_rules, records
 from bake.room_facts import presentation as p
 from bake.room_facts.catalogue import OPPOSITE, SIDES, Catalogue
 from bake.room_facts.layout import Layout
@@ -49,7 +49,7 @@ class Step(World):
                 return True
         return False
 
-    def decide(self, edge, own, doors):
+    def decide(self, edge, own, doors, portals):
         c = self.catalogue
         vertical = edge["dir_a"] not in SIDES
         if edge["one_way"]:
@@ -63,6 +63,7 @@ class Step(World):
             edge["door"] = doors.vertical(edge)
             if edge["door"]:
                 edge["way_kind"] = "door"
+            edge["portal"] = portals.of(edge, not own)
         else:
             side_a = SIDES.index(edge["dir_a"])
             edge["closure_a"] = accents.closure(self, edge["a"], side_a)
@@ -72,6 +73,10 @@ class Step(World):
             edge["passage"] = "into-space" if portal_a else "water" if water else "climb" if p.climb_side(self, edge["a"], side_a) else "level"
             edge["door"] = doors.door(edge["a"], edge["dir_a"])
             edge["doorway_prop"] = doors.doorway_prop(edge)
+            edge["portal"] = portals.of(edge, not own)
+            if portal_rules.unmodelled(edge):
+                portal_a = False
+                edge["passage"] = "water" if water else "climb" if p.climb_side(self, edge["a"], side_a) else "level"
             accent = str(edge["closure_a"].get("accent", "")) or str(edge["closure_b"].get("accent", ""))
             door_class = ("hidden" if str(edge["door"].get("cover", "")) else "door") if edge["door"] else ""
             doorway = bool(edge["doorway_prop"])
@@ -96,7 +101,7 @@ class Step(World):
             side_a = SIDES.index(edge["dir_a"])
             if boundary.hand_none(self, edge["a"], side_a, self.layout.beside(edge["a"], side_a)):
                 hand = "none"
-        edge["kind"], edge["kind_by"] = kinds.kind_from(hand=hand, vertical=vertical, drawn=edge["passage"] == "into-space" or bool(edge["portal"]),
+        edge["kind"], edge["kind_by"] = kinds.kind_from(hand=hand, vertical=vertical, drawn=(edge["passage"] == "into-space" or bool(edge["portal"])) and not portal_rules.unmodelled(edge),
                                                         through=edge["through"] and not barred,
                                                         opening=bool(edge["way_kind"]) and edge["way_kind"] != "open", exit=leads)
 
@@ -119,10 +124,12 @@ class Step(World):
 
 
 def emitted(held, edge):
+    held.portals.lay(edge)
     held.doors.lay_looks(edge)
     kept = records.compact(edge)
     if edge["door"] and edge["passage"] != "vertical":
         kept["door"] = held.doors.looked(edge)
+        held.portals.course(edge, str(kept["door"].get("leaf", "")))
     return kept
 
 
