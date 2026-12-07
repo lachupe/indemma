@@ -94,6 +94,13 @@ def is_equal_approx(a, b):
     return abs(a - b) < max(CMP_EPSILON * abs(a), CMP_EPSILON)
 
 
+def is_equal_approx32(a, b):
+    a, b = F(a), F(b)
+    if a == b:
+        return True
+    return abs(a - b) < max(F(CMP_EPSILON) * abs(a), F(CMP_EPSILON))
+
+
 def unit_room(layout, rid):
     rect = piece_rect(layout, rid)
     scale = min(max(layout.scale_of(rid), 0.01), 1.0)

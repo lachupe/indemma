@@ -21,6 +21,10 @@ MODEL_LOOK = "model"
 ASSETS = "res://assets/"
 MODEL_FILE = ".glb"
 NO_POOL = [0.0, 0.0, 0.0, 0.0]
+CELL_HALF = 0.5
+CELL_SIZE = 1.0
+FULL_SCALE = 1.0
+RECT_EPSILON = 0.001
 
 
 def snapped(value):
@@ -160,4 +164,25 @@ def frames(step):
         front = front_of(step, frame)
         if front:
             held["front"] = front
+    return out
+
+
+def on_its_cell(rect, coord):
+    cell = (coord[0] - CELL_HALF, coord[1] - CELL_HALF, CELL_SIZE, CELL_SIZE)
+    return all(geometry.is_equal_approx32(drawn, authored) for drawn, authored in zip(rect, cell))
+
+
+def world_moved(step):
+    layout = step.layout
+    out = {}
+    for rid in sorted(step.catalogue.rooms):
+        if layout.frame_of(rid) != layout.WORLD:
+            continue
+        rect = geometry.piece_rect(layout, rid)
+        storey = layout.storey_of(rid)
+        coord = step.catalogue.rooms[rid]["coord"]
+        scale = layout.scale_of(rid)
+        if storey == coord[2] and on_its_cell(rect, coord) and scale >= FULL_SCALE - RECT_EPSILON:
+            continue
+        out[rid] = [snapped(part) for part in rect] + [storey, snapped(min(scale, FULL_SCALE))]
     return out

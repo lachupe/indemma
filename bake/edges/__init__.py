@@ -176,4 +176,4 @@ def table(map_folder, layout):
     return {"schema": SCHEMA, "rooms": len(step.catalogue.rooms), "counts": counts(edges), "edges": edges,
             "doors": held.doors.section(), "exit_doors": exits.exit_doors(step), "frames": frames.frames(step), "houses": stood, "kit_table": kit_table(),
             "models": standing, "models_inside": houses.models_inside(step, standing),
-            "sides": way_sides.section(step, edges), "unplaced": exits.unplaced(step)}
+            "sides": way_sides.section(step, edges), "unplaced": exits.unplaced(step), "world": frames.world_moved(step)}
