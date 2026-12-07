@@ -55,15 +55,15 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func check_registry() -> void:
-	var single: WallKits.Leaf = WallKits.leaf_from({"file": "dwarven/door-leaf", "size": Vector3(1.38, 2.69, 0.25), "pair": false})
+	var single: WallKits.Leaf = WallKits.leaf_from({"file": "dwarven/door-leaf", "size": [1.38, 2.69, 0.25], "pair": false})
 	check(single != null and single.path == "res://assets/wallkits/dwarven/door-leaf.glb" and single.size == Vector3(1.38, 2.69, 0.25)
 		and not single.pair, "An own_leaf entry is a file, a native size and single")
-	var pair: WallKits.Leaf = WallKits.leaf_from({"file": "elven/door-leaf", "size": Vector3(0.82, 3.6, 0.12), "pair": true})
+	var pair: WallKits.Leaf = WallKits.leaf_from({"file": "elven/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true})
 	check(pair != null and pair.pair, "or a pair")
-	for broken: Variant in [null, {}, {"file": "x"}, {"size": Vector3.ONE}, {"file": "x", "size": Vector3(1, 0, 1)}, {"file": "x", "size": "1x2"}]:
+	for broken: Variant in [null, {}, {"file": "x"}, {"size": [1.0, 1.0, 1.0]}, {"file": "x", "size": [1.0, 0.0, 1.0]}, {"file": "x", "size": "1x2"}]:
 		check(WallKits.leaf_from(broken) == null, "An entry that is not whole is no leaf: %s" % [broken])
 	# Made 2026-10-08: every kit has its own leaf, the dwarven kits a second one for doors of iron-bound oak by name.
-	for kit: String in WallKits.KITS:
+	for kit: String in WallKits.kits():
 		var own: WallKits.Leaf = WallKits.leaf_of(kit)
 		# A kit with no doorway of its own (cut rock: walls only) hangs its family's leaf in its family's doorway.
 		if not WallKits.has_piece(kit, "gate"):
@@ -81,11 +81,9 @@ func check_registry() -> void:
 			"A dwarven door called \"%s\" is the iron-bound oak leaf" % name)
 	check(WallKits.leaf_of("elven", "door") == null or WallKits.leaf_of("elven", "door").path == WallKits.leaf_of("elven").path, "A kit with one leaf hangs it whatever the door is called")
 	check(WallKits.hangs_leaf(""), "The family's own doorway hangs the shared leaf, as before")
-	# Bree's two gates' leaves (2026-10-08): installed at the sizes their entries say, each one leaf of a pair that
-	# passes its opening; the mannish kit hangs the iron one for a door named for iron or bars, the plank door else.
-	for row: Array in [[WallKits.TIMBER_GATE_LEAF, 2.92, 3.52], [WallKits.IRON_GATE_LEAF, 2.70, 2.85]]:
-		var gate_leaf: WallKits.Leaf = WallKits.leaf_from(row[0])
-		check(gate_leaf != null and gate_leaf.pair and ResourceLoader.exists(gate_leaf.path), "%s is a pair's leaf, installed" % row[0]["file"])
+	for row: Array in [[WallKits.timber_gate_leaf(), 2.92, 3.52], [WallKits.iron_gate_leaf(), 2.70, 2.85]]:
+		var gate_leaf: WallKits.Leaf = row[0]
+		check(gate_leaf != null and gate_leaf.pair and ResourceLoader.exists(gate_leaf.path), "%s is a pair's leaf, installed" % ("no leaf" if gate_leaf == null else gate_leaf.path))
 		if gate_leaf != null and ResourceLoader.exists(gate_leaf.path):
 			var gate_mesh: Mesh = CaveKit.loaded("test/leaf/" + gate_leaf.path.get_file(), gate_leaf.path)
 			check(near(gate_mesh.get_aabb().size, gate_leaf.size, 0.02), "modelled at its entry's size: %s" % gate_mesh.get_aabb().size)
@@ -217,7 +215,7 @@ func check_leaves() -> void:
 
 	# A single leaf of the true dwarven size, a stand-in for the model to come.
 	unhang(way)
-	var dwarven := WallKits.leaf_from({"file": "dwarven/door-leaf", "size": Vector3(1.38, 2.69, 0.25), "pair": false})
+	var dwarven := WallKits.leaf_from({"file": "dwarven/door-leaf", "size": [1.38, 2.69, 0.25], "pair": false})
 	var box := BoxMesh.new()
 	box.size = Vector3(1.38, 2.69, 0.25)
 	WayLid.hang_own_leaf(hall, surface, turn, false, clear, dwarven, box)
@@ -234,7 +232,7 @@ func check_leaves() -> void:
 
 	# A pair of elven leaves, in an opening of the elven archway's measure (1.70 wide, apex 3.6).
 	unhang(way)
-	var elven := WallKits.leaf_from({"file": "elven/door-leaf", "size": Vector3(0.82, 3.6, 0.12), "pair": true})
+	var elven := WallKits.leaf_from({"file": "elven/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true})
 	var half := BoxMesh.new()
 	half.size = Vector3(0.82, 3.6, 0.12)
 	var archway := Vector3(0.85, 3.6, 0.7)

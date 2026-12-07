@@ -390,13 +390,15 @@ static func likely_sets() -> Array:
 	gather(RoomBorders.ACCENTS, accents, 0)
 	return [trees.keys(), ways, accents.keys(), FeatureDressing.warm_pieces()]
 
-## The files of wall kit `kit` (every file WallKits.KITS names for it: its pieces, their variants, a pillar's parts,
-## its courses and leaves) and of its roofed kit, and the pieces of the masonry `family` (CaveKit.PIECES).
 static func wall_files(kit: String, family: String) -> PackedStringArray:
 	var found := PackedStringArray()
 	for each: String in [kit, WallKits.under_roof(kit)] if not kit.is_empty() else []:
 		var files: Dictionary[String, bool] = {}
-		gather_files(WallKits.KITS.get(each, {}), files, 0)
+		gather_files(WallKits.row(each), files, 0)
+		for entry: Variant in WallKits.row(each).get("named_leaves", []):
+			var named: WallKits.Leaf = WallKits.leaf_from(entry)
+			if named != null and not named.path in found:
+				found.append(named.path)
 		for file: String in files:
 			var path: String = WallKits.ROOT % file
 			if not path in found:

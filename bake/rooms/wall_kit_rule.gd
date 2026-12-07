@@ -15,7 +15,7 @@ const STATE_KITS: Dictionary = {"defiled": {"dwarven": "dwarven_defiled"},
 
 
 static func whole_file(file: String) -> bool:
-	return file.begins_with(WallKits.DESOLATION)
+	return file.begins_with(WallKits.whole_files())
 
 static func look_leaf(look: String, name: String) -> WallKits.Leaf:
 	var row: Dictionary = WallKits.look_row(look)

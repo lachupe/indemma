@@ -52,16 +52,11 @@ func run() -> void:
 	var fixture: Dictionary = JsonFile.read(FIXTURE)
 	var rows: Array = fixture.get("rows", [])
 	check(not rows.is_empty(), "The fixture has rows")
-	var kept: Array = [WallKits.KITS, WallKits.ROOFED_KITS, WallKits.LOOK_LEAVES]
-	var made: Dictionary = WallKits.table_of(fixture["table"])
-	WallKits.KITS = made["kits"]
-	WallKits.ROOFED_KITS = made["roofed"]
-	WallKits.LOOK_LEAVES = made["look_leaves"]
+	JsonFile.forget()
+	JsonFile._kept["fixed:" + WallKits.TABLE] = [0, 0, fixture["table"]]
 	for row: Dictionary in rows:
 		var found: Variant = answer(str(row["ask"]), row["of"])
 		var wanted: Variant = row["is"]
 		check(typeof(found) == typeof(wanted) and found == wanted, "%s%s is %s, the shared row says %s" % [row["ask"], row["of"], found, wanted])
-	WallKits.KITS = kept[0]
-	WallKits.ROOFED_KITS = kept[1]
-	WallKits.LOOK_LEAVES = kept[2]
+	JsonFile.forget()
 	end_test()

@@ -23,9 +23,8 @@ const CLUMP_FILL := Vector2(1.35, 1.15)
 ## What the leaves of a door on a side are called: one, or two for a door of growth that parts.
 const LEAF_NAMES: Array[String] = ["DoorLeaf", "DoorLeafB"]
 
-## The barred leaf (WallKits.IRON_GATE_LEAF) a door of bars hangs in any doorway, or null where the model is not installed.
 static func bars_leaf() -> WallKits.Leaf:
-	var bars: WallKits.Leaf = WallKits.leaf_from(WallKits.IRON_GATE_LEAF)
+	var bars: WallKits.Leaf = WallKits.iron_gate_leaf()
 	return bars if bars != null and ResourceLoader.exists(bars.path) else null
 
 ## The lid of the way `direction` (up or down) of the room being built: the edge's door with its baked lid leaf, {} for none.

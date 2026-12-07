@@ -524,7 +524,7 @@ func check_doorway_pair(map: MapCatalogue, overlay: MapOverlay, lower: String, u
 
 func check_kits_hang_leaves() -> void:
 	var none: Array[String] = []
-	for kit: String in WallKits.KITS:
+	for kit: String in WallKits.kits():
 		if not WallKits.hangs_leaf(kit):
 			none.append(kit)
 	check(none.is_empty(), "every wall kit hangs a leaf a way's door can swing: %s" % [none])

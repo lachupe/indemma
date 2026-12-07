@@ -109,7 +109,7 @@ func run() -> void:
 	portal["portal"] = {"entrance_model": "res://x.glb", "space": "space:x", "leaf": "stone"}
 	check(WaySides.row(layout, portal)["drawer"] == "model:space:x", "An entrance model draws its way: one drawer")
 	# Caves, 2026-12-03: a kit doorway that carries its own doors (DoorArch's mesh swap: WallKits.hangs_leaf() false) is its model's to draw
-	for kit: Variant in WallKits.KITS:
+	for kit: Variant in WallKits.kits():
 		var walled: Dictionary = secret.duplicate(true)
 		walled["doorway"] = {"piece": "gate", "kit": str(kit), "file": "wallkits/%s/gate" % kit}
 		var drawn_by: String = str(WaySides.row(layout, walled)["drawer"])
@@ -175,9 +175,9 @@ func leaf_form(leaf: Dictionary) -> String:
 	var file: String = ""
 	match kind:
 		"timber_gate":
-			file = WayOpening.model_name(WallKits.leaf_from(WallKits.TIMBER_GATE_LEAF))
+			file = WayOpening.model_name(WallKits.timber_gate_leaf())
 		"iron_gate", "portcullis":
-			file = WayOpening.model_name(WallKits.leaf_from(WallKits.IRON_GATE_LEAF))
+			file = WayOpening.model_name(WallKits.iron_gate_leaf())
 		WayOpening.ARCHED_LEAF:
 			var seat: Dictionary = (leaf.get("per_face", {}) as Dictionary).get(str(leaf.get("hinge", "a")), {})
 			var model: Dictionary = seat.get("model", {}) if seat.get("model") is Dictionary else {}

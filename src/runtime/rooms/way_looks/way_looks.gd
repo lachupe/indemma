@@ -128,7 +128,7 @@ static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, tur
 			if own != null:
 				mesh = CaveKit.loaded("look/leaf/%s" % own.path.get_file(), own.path)
 		"timber_gate":
-			own = WallKits.leaf_from(WallKits.TIMBER_GATE_LEAF)
+			own = WallKits.timber_gate_leaf()
 			if own != null and ResourceLoader.exists(own.path):
 				mesh = CaveKit.loaded("look/leaf/%s" % own.path.get_file(), own.path)
 		_:

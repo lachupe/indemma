@@ -551,7 +551,6 @@ func leaf_node() -> Node3D:
 		piece.position = Vector3(board.x * 0.5, 0.0, size.z * 0.5)
 		node.add_child(piece)
 	elif kind in ["iron_gate", "portcullis"] and WayLid.bars_leaf() != null:
-		# Bars: the barred leaf's model (WallKits.IRON_GATE_LEAF), stretched to the leaf.
 		var bars: WallKits.Leaf = WayLid.bars_leaf()
 		var mesh_bars: Mesh = CaveKit.loaded("look/leaf/%s" % bars.path.get_file(), bars.path)
 		var box_bars: AABB = mesh_bars.get_aabb()

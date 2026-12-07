@@ -140,8 +140,8 @@ func check_rule() -> void:
 func check_registry() -> void:
 	for wanted: String in ["dwarven", "dwarven_ruined", "dwarven_defiled", "elven", "elven_house"]:
 		check(WallKits.has(wanted), "The kit %s is registered" % wanted)
-	for kit: String in WallKits.KITS:
-		var entry: Dictionary = WallKits.KITS[kit]
+	for kit: String in WallKits.kits():
+		var entry: Dictionary = WallKits.row(kit)
 		check(not WallKits.FAMILIES.has(kit) and not kit in OverlaySchema.MASONRY, "%s is a kit, not a masonry" % kit)
 		check(WallKits.FAMILIES.has(WallKits.base(kit)), "%s stands in for a family: %s" % [kit, WallKits.base(kit)])
 		check(DirAccess.dir_exists_absolute("res://assets/wallkits/" + str(entry.get("dir", ""))), "%s has its folder" % kit)
@@ -171,31 +171,31 @@ func check_registry() -> void:
 	check_variants()
 	check_mannish_kit()
 	# No folder holds a copy of the dungeon kit: only the kits' own files.
-	for kit: String in WallKits.KITS:
+	for kit: String in WallKits.kits():
 		var named: Dictionary = {}
-		for other: String in WallKits.KITS:
-			for piece: String in WallKits.KITS[other]["files"]:
-				named[str(WallKits.KITS[other]["files"][piece]) + ".glb"] = true
+		for other: String in WallKits.kits():
+			for piece: String in WallKits.row(other)["files"]:
+				named[str(WallKits.row(other)["files"][piece]) + ".glb"] = true
 			# A kit's own door leaf (WallKits.leaf_of()) is one of its models too.
 			var own_leaf: WallKits.Leaf = WallKits.leaf_of(other)
 			if own_leaf != null:
 				named[own_leaf.path.trim_prefix("res://assets/wallkits/")] = true
-			# So are its leaves by a door's name, the files of its pieces' variants, and what it keeps and does not draw.
-			for entry_leaf: Variant in (WallKits.KITS[other] as Dictionary).get("named_leaves", []):
-				if (entry_leaf as Dictionary).has("file"):
-					named[str(entry_leaf["file"]) + ".glb"] = true
-			for varied_piece: String in (WallKits.KITS[other] as Dictionary).get("variants", {}):
+			for entry_leaf: Variant in WallKits.row(other).get("named_leaves", []):
+				var named_leaf: WallKits.Leaf = WallKits.leaf_from(entry_leaf)
+				if named_leaf != null:
+					named[named_leaf.path.trim_prefix("res://assets/wallkits/")] = true
+			for varied_piece: String in WallKits.row(other).get("variants", {}):
 				for varied_file: Variant in WallKits.variants_of(other, varied_piece):
 					named[str(varied_file) + ".glb"] = true
 			# And its pillar in three parts, of each of its pillars where it has several.
-			for parts: Variant in [(WallKits.KITS[other] as Dictionary).get("pillar_parts", {})] + ((WallKits.KITS[other] as Dictionary).get("pillar_parts_of", {}) as Dictionary).values():
+			for parts: Variant in [WallKits.row(other).get("pillar_parts", {})] + (WallKits.row(other).get("pillar_parts_of", {}) as Dictionary).values():
 				for part: Variant in (parts as Dictionary).values():
 					named[str(part) + ".glb"] = true
-			for course: Variant in ((WallKits.KITS[other] as Dictionary).get("course", {}) as Dictionary).values():
+			for course: Variant in (WallKits.row(other).get("course", {}) as Dictionary).values():
 				named[str(course) + ".glb"] = true
-			for kept: Variant in (WallKits.KITS[other] as Dictionary).get("kept", []):
+			for kept: Variant in WallKits.row(other).get("kept", []):
 				named[str(kept) + ".glb"] = true
-		var folder: String = str(WallKits.KITS[kit]["dir"])
+		var folder: String = str(WallKits.row(kit)["dir"])
 		for file: String in DirAccess.get_files_at("res://assets/wallkits/" + folder):
 			if file.ends_with(".glb"):
 				check(named.has(folder + "/" + file), "Every model in a kit's folder is a piece a kit names: %s/%s" % [folder, file])
@@ -331,7 +331,7 @@ func check_outer_faces() -> void:
 ## fills the height exactly; under a ceiling lower than foot and head, the two squeezed and no shaft.
 func check_pillar_parts() -> void:
 	var with_parts: int = 0
-	for kit: String in WallKits.KITS:
+	for kit: String in WallKits.kits():
 		var paths: PackedStringArray = WallKits.pillar_parts(kit)
 		if paths.is_empty():
 			continue
@@ -340,7 +340,7 @@ func check_pillar_parts() -> void:
 		check(parts.size() == 3, "%s's pillar has its foot, shaft and head installed: %s" % [kit, paths])
 		if parts.size() != 3:
 			continue
-		check(CaveKit.kit_of(parts[0]) in WallKits.KITS and CaveKit.piece_of(parts[1]) == "pillar_shaft", "and they are told as the kit's")
+		check(CaveKit.kit_of(parts[0]) in WallKits.kits() and CaveKit.piece_of(parts[1]) == "pillar_shaft", "and they are told as the kit's")
 		var foot: float = parts[0].get_aabb().end.y
 		var head: float = parts[2].get_aabb().end.y
 		var shaft: float = parts[1].get_aabb().end.y
@@ -373,9 +373,9 @@ func check_pillar_parts() -> void:
 ## one's (`pillar_parts_of`), each look's.
 func check_shaft_joins() -> void:
 	var sets: Dictionary = {}
-	for kit: String in WallKits.KITS:
+	for kit: String in WallKits.kits():
 		sets[kit] = WallKits.pillar_parts(kit)
-		var varied: Dictionary = (WallKits.KITS[kit] as Dictionary).get("pillar_parts_of", {})
+		var varied: Dictionary = WallKits.row(kit).get("pillar_parts_of", {})
 		for name: String in varied:
 			sets[name] = WallKits.parts_from(varied[name])
 	for look: String in WallKits.LOOK_PILLARS:
@@ -439,7 +439,7 @@ func check_cut_rock() -> void:
 ## a wall raised with its ceiling is carried up in (RoomSides.plain_of()), whatever the piece under it.
 func check_courses() -> void:
 	var with_course: int = 0
-	for kit: String in WallKits.KITS:
+	for kit: String in WallKits.kits():
 		for piece: String in ["wall", "wall_half"]:
 			if WallKits.course_of(kit, piece).is_empty():
 				continue
@@ -521,7 +521,7 @@ func check_lookup() -> void:
 		"The defiled kit has its own wall and the dwarven doorway")
 	# The pieces are the base's module: a wall 4 wide and 4.15 high with its back on the boundary, a doorway 4.4 by 4.4.
 	var kit_box: AABB = wall.get_aabb()
-	for kit: String in WallKits.KITS:
+	for kit: String in WallKits.kits():
 		# Each kit in the family it stands in for (the orcs' hacked tunnel: natural rock); the module is the same.
 		var family: String = WallKits.base(kit)
 		for piece: String in ["wall", "wall_detail"]:
@@ -538,7 +538,7 @@ func check_lookup() -> void:
 			check(clear.x > 0.5 and clear.x <= gate.size.x * 0.5 - 0.3 and clear.y > 2.0 and clear.y <= gate.size.y, "%s's doorway has a clear opening: %s" % [kit, clear])
 		# Every file a kit may draw a piece with (WallKits.variants_of()) is that piece's module too, and is told as
 		# that piece of that kit.
-		for piece: String in (WallKits.KITS[kit] as Dictionary).get("variants", {}):
+		for piece: String in WallKits.row(kit).get("variants", {}):
 			var plain: AABB = CaveKit.mesh(piece, family, kit).get_aabb()
 			for file: Variant in WallKits.variants_of(kit, piece):
 				var varied: Mesh = CaveKit.loaded("%s/%s/%s" % [kit, piece, file], WallKits.ROOT % str(file))
@@ -560,7 +560,7 @@ func check_lookup() -> void:
 					"corner":
 						check(varied_box.size.y <= plain.size.y + 0.05 and varied_box.has_point(plain.get_center()),
 							"%s stands round the kit's own post's place: %s" % [file, varied_box])
-				check(CaveKit.piece_of(varied) == piece and (CaveKit.kit_of(varied) == kit or CaveKit.kit_of(varied) in WallKits.KITS), "and is told as a %s of a kit" % piece)
+				check(CaveKit.piece_of(varied) == piece and (CaveKit.kit_of(varied) == kit or CaveKit.kit_of(varied) in WallKits.kits()), "and is told as a %s of a kit" % piece)
 	for file: String in ["dungeonkit/gate", "cavekit/gate", "cavekit/gate-rock"]:
 		check(str(DoorwayOpenings.of(file).get("shape", "")) == DoorwayOpenings.ARCH, "The pack's %s is measured, arched: %s" % [file, DoorwayOpenings.of(file)])
 
@@ -571,9 +571,9 @@ func check_lookup() -> void:
 func check_variants() -> void:
 	check(WallKits.variant("elven", "wall_detail", "edge:+:2.0").is_empty() and WallKits.variant("dwarven", "wall_detail", "").is_empty()
 		and WallKits.variant("no_such_kit", "wall", "k").is_empty(), "A kit with one file for a piece, and no key, give no choice")
-	for kit: String in WallKits.KITS:
+	for kit: String in WallKits.kits():
 		var files: Array = WallKits.variants_of(kit, "wall_detail")
-		check(not str((WallKits.KITS[kit] as Dictionary)["files"]["wall"]) in files, "%s does not list its plain wall as a variant" % kit)
+		check(not str(WallKits.row(kit)["files"]["wall"]) in files, "%s does not list its plain wall as a variant" % kit)
 		if files.is_empty():
 			continue
 		var kept: int = 0
@@ -594,7 +594,7 @@ func check_variants() -> void:
 					if file == before and files.size() > 1:
 						beside += 1
 				before = file
-		var share: float = float((WallKits.KITS[kit] as Dictionary).get("detail_share", WallKits.VARIED_SHARE)) / WallKits.VARIED_SHARE
+		var share: float = float(WallKits.row(kit).get("detail_share", WallKits.varied_share())) / WallKits.varied_share()
 		check(absf(float(kept) / walls - share) < 0.06, "%s keeps %.2f of its varied walls as variants: %.2f" % [kit, share, float(kept) / walls])
 		check(seen.size() == files.size() and beside == 0, "every variant stands somewhere, and no two alike side by side: %s, %d" % [seen.keys(), beside])
 	# Other pieces: one of the list by the key, the same every time, each somewhere.

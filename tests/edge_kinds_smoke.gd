@@ -281,11 +281,11 @@ func outdoors_faces() -> void:
 
 func kit_doorways() -> void:
 	var rock_kits: Array[String] = [""]
-	for kit: String in WallKits.KITS:
+	for kit: String in WallKits.kits():
 		if WallKits.base(kit) == "natural":
 			rock_kits.append(kit)
 	var tried: int = 0
-	for kit: String in WallKits.KITS:
+	for kit: String in WallKits.kits():
 		if not WallKits.has_piece(kit, "gate"):
 			continue
 		var family: String = WallKits.base(kit)
@@ -351,7 +351,7 @@ func kit_doorways() -> void:
 	check_eq(KitFace.climb_doorway({"kind": EdgeWay.CLOSED}), {}, "r8a: a side with no kit facts has no climbing doorway")
 	check(KitFace.void_way({"kind": EdgeWay.VOID, "a": "1", "b": "", "exit_a": true}), "w7a: a void face with an exit is a way")
 	check(not KitFace.void_way({"kind": EdgeWay.VOID, "a": "1", "b": "", "exit_a": false}), "w7a: a void face with no exit is no way")
-	for kit: String in WallKits.KITS:
+	for kit: String in WallKits.kits():
 		if WallKits.has_piece(kit, "gate") and WallKits.base(kit) == "worked":
 			var face: Dictionary = {"cause": "building", "family": "worked", "kit": kit, "look": "", "roofed": true}
 			var void_door: Dictionary = KitFace.doorway({"kind": EdgeWay.OPENING, "kit_a": face, "side_kit": kit})
@@ -382,7 +382,7 @@ func doorway_owner() -> void:
 	stated["walls"] = "dungeon"
 	var walled: Dictionary = KitFace.doorway({"kind": EdgeWay.OPEN, "kit_a": stated, "kit_b": bare, "side_kit": "", "closure_a": {"kind": "stone"}})
 	check_eq([walled.get("piece"), walled.get("file")], ["gate", "dungeonkit/gate"], "r8a: an open way through stone is the side's arch")
-	for kit: String in WallKits.KITS:
+	for kit: String in WallKits.kits():
 		if WallKits.has_piece(kit, "gate_open") and not WallKits.hangs_leaf(kit) and WallKits.base(kit) == "worked":
 			var face: Dictionary = {"cause": "building", "family": "worked", "kit": kit, "look": "", "roofed": true}
 			var built: Dictionary = KitFace.doorway({"kind": EdgeWay.OPENING, "door": {"family": "", "flags": []}, "kit_a": face, "kit_b": face, "side_kit": kit})

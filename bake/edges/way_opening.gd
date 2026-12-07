@@ -49,7 +49,7 @@ static func fitted_leaf(kind: String, opening: Dictionary, owns: Array) -> Dicti
 	if kind in BARS:
 		return {"kind": kind, "own": false, "why": ""} if arch else {"kind": "plank", "own": false, "why": "arched bars in a %s opening: a plank (no square bars model)" % opening.get("shape", "cut")}
 	if kind == "timber_gate":
-		var gate: WallKits.Leaf = WallKits.leaf_from(WallKits.TIMBER_GATE_LEAF)
+		var gate: WallKits.Leaf = WallKits.timber_gate_leaf()
 		if arch:
 			return {"kind": ARCHED_LEAF, "own": own, "why": "a square gate in an arch: an arched leaf"}
 		if gate != null and not model_fits(model_name(gate), gate.pair, true, opening):

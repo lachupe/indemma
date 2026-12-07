@@ -286,8 +286,8 @@ static func face_pack(face: Dictionary) -> String:
 
 static func table() -> Dictionary:
 	var out: Dictionary = {}
-	for kit: String in WallKits.KITS:
-		var row: Dictionary = WallKits.KITS[kit]
+	for kit: String in WallKits.kits():
+		var row: Dictionary = WallKits.row(kit)
 		var files: Dictionary = {}
 		var variants: Dictionary = {}
 		for piece: String in ["wall", "wall_half", "wall_detail", "corner", "gate", "gate_open"]:
@@ -300,7 +300,7 @@ static func table() -> Dictionary:
 			if WallKitRule.whole_file(str(files[piece])):
 				whole.append(piece)
 		out[kit] = {"base": WallKits.base(kit), "files": files, "variants": variants, "whole": whole,
-			"share": float(row.get("detail_share", WallKits.VARIED_SHARE)) / WallKits.VARIED_SHARE,
+			"share": float(row.get("detail_share", WallKits.varied_share())) / WallKits.varied_share(),
 			"own": rgb(WallKits.tint_of(kit)) if WallKits.own_colour(kit) else null}
 	return out
 
