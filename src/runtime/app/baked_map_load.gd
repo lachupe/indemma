@@ -27,7 +27,7 @@ class Loaded:
 	var error: String = ""
 
 
-static func load(map_path: String, opts: Options = null) -> Loaded:
+static func open_map(map_path: String, opts: Options = null) -> Loaded:
 	if opts == null:
 		opts = Options.new()
 	var started: int = Time.get_ticks_usec()

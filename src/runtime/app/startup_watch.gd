@@ -63,7 +63,7 @@ func begin_load(path: String, visual_path: String = "") -> void:
 		return WorldTerrainScript.land_pictures(on_map, laid, on_overlay, on_surface)
 	ports.start.set_worker(Workers.thread(func() -> Dictionary:
 		Prof.begin("map_load")
-		var laid: BakedMapLoad.Loaded = BakedMapLoad.load(path, opts)
+		var laid: BakedMapLoad.Loaded = BakedMapLoad.open_map(path, opts)
 		Prof.end("map_load")
 		if not laid.error.is_empty():
 			return {"error": laid.error}

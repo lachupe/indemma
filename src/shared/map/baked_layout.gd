@@ -13,8 +13,28 @@ const FIELDS: Array[StringName] = [
 const METAS: Array[StringName] = [&"water_flow", &"water_pace"]
 const CATALOGUE_FIELDS: Array[StringName] = [&"open_skies", &"house_floors", &"rock_floors"]
 
-static var _classes: Dictionary = {}
-static var _classes_lock := Mutex.new()
+const _LAYOUTFRAMES = preload("res://src/shared/map/layout_frames.gd")
+const _SPACECLAIMS = preload("res://src/shared/map/space_claims.gd")
+const _ROOMPLACES = preload("res://src/shared/map/room_places.gd")
+const _ROOMLIFTS = preload("res://src/shared/map/room_lifts.gd")
+const _LANDSTATE = preload("res://src/shared/map/land_state.gd")
+const _ROOMRECTS = preload("res://src/shared/map/room_rects.gd")
+const _HEIGHTSTORY = preload("res://src/shared/map/height_story.gd")
+const _PATHRECORD = preload("res://src/shared/map/path_record.gd")
+const _SPACEDOORS = preload("res://src/shared/map/space_doors.gd")
+
+const CLASSES: Dictionary = {
+	"LayoutFrames": _LAYOUTFRAMES,
+	"SpaceClaims": _SPACECLAIMS,
+	"RoomPlaces": _ROOMPLACES,
+	"RoomLifts": _ROOMLIFTS,
+	"LandState": _LANDSTATE,
+	"RoomRects": _ROOMRECTS,
+	"HeightStory": _HEIGHTSTORY,
+	"PathRecord": _PATHRECORD,
+	"SpaceDoors": _SPACEDOORS,
+	"PathRecord.Crossing": _PATHRECORD.Crossing,
+}
 
 
 static func state_of(catalogue: MapCatalogue) -> Dictionary:
@@ -36,10 +56,6 @@ static func state_of(catalogue: MapCatalogue) -> Dictionary:
 
 static func path_in(folder: String) -> String:
 	return folder.path_join(FILE)
-
-
-static func exists(folder: String = "") -> bool:
-	return WorldPack.exists(path_in(folder if not folder.is_empty() else BakeFolder.folder()))
 
 
 static func read(folder: String = "") -> Dictionary:
@@ -324,38 +340,14 @@ static func _as(value: Variant, type: int) -> Variant:
 
 
 static func _class_name(script: Script) -> String:
-	var global: String = str(script.get_global_name())
-	if not global.is_empty():
-		return global
-	for outer: Dictionary in _global_scripts():
-		var owner: Script = _script_of(str(outer["class"]))
-		if owner == null:
-			continue
-		var inner: Dictionary = owner.get_script_constant_map()
-		for key: String in inner:
-			if inner[key] == script:
-				return "%s.%s" % [outer["class"], key]
+	for key: String in CLASSES:
+		if CLASSES[key] == script:
+			return key
 	return ""
 
 
 static func _script_of(name: String) -> Script:
-	_classes_lock.lock()
-	if _classes.is_empty():
-		for entry: Dictionary in ProjectSettings.get_global_class_list():
-			_classes[str(entry["class"])] = str(entry["path"])
-	var path: String = str(_classes.get(name.get_slice(".", 0), ""))
-	_classes_lock.unlock()
-	if path.is_empty():
-		return null
-	var script: Script = load(path)
-	if name.contains(".") and script != null:
-		var inner: Variant = script.get_script_constant_map().get(name.get_slice(".", 1))
-		return inner as Script
-	return script
-
-
-static func _global_scripts() -> Array[Dictionary]:
-	return ProjectSettings.get_global_class_list()
+	return CLASSES.get(name, null) as Script
 
 
 static func baked_room(catalogue: MapCatalogue, id: String) -> bool:
