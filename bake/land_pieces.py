@@ -8,8 +8,8 @@ start clean, from clean inputs."
 StepPieces(step) is surface_pieces.Pieces' interface (kept, live_key, put, done) for any step, its kinds `<step>.<name>`:
   - the coarse land stage (world_bake.land_stage): step `land.<stage>.<pass>` (stage: --tile-pieces; pass `real`, or `trial-a` /
     `trial-b` for the story's trial passes without and with the shifts of one before, so the passes never take each other's pieces
-    away), kind `<step>.area`, key the relief area's name (relief_land.relief_land_kept()), and the stage's whole result as kind
-    `<step>.result` with the digest's parts beside it as `<step>.inputs` (bake/land_result.py).
+    away), kind `<step>.area`, key the relief area's name (relief_land.relief_land_kept()). The stage itself is computed in every
+    pass and keeps no result (ADR 0289).
   - water_verdict.sheet_beds(pieces=StepPieces(...)): its tiles as kind `<step>.sheet` (a step of its own, as the planes join's).
 """
 from __future__ import annotations
