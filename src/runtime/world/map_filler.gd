@@ -505,10 +505,11 @@ func build_chunk(_window: MapWindow, chunk: Vector2i, wanted: Dictionary) -> voi
 	if left_out > 0:
 		capped[chunk] = left_out
 	chunk_builds += 1
-	KitLoad.when_in(ModelMeshes.under(node), _renew_chunk.bind(chunk, node))
+	KitLoad.when_in(ModelMeshes.under(node), _renew_chunk.bind(chunk, node.get_instance_id()))
 
-func _renew_chunk(chunk: Vector2i, node: Object) -> void:
-	if not is_instance_valid(node) or chunks.get(chunk) != node:
+func _renew_chunk(chunk: Vector2i, id: int) -> void:
+	var node: Node3D = chunks.get(chunk)
+	if node == null or node.get_instance_id() != id:
 		return
 	free_chunk(chunk)
 	build_chunk(null, chunk, detail_now())

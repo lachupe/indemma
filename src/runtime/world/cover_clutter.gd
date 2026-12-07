@@ -484,11 +484,12 @@ func build_chunk(window: MapWindow, chunk: Vector2i, until: int = 0) -> bool:
 	var stand_ins: PackedStringArray = ModelMeshes.under(node)
 	if not stand_ins.is_empty():
 		node.set_meta(POSES, by_mesh)
-		KitLoad.when_in(stand_ins, _renew_chunk.bind(chunk, node))
+		KitLoad.when_in(stand_ins, _renew_chunk.bind(chunk, node.get_instance_id()))
 	return true
 
-func _renew_chunk(chunk: Vector2i, node: Object) -> void:
-	if is_instance_valid(node) and chunks.get(chunk) == node:
+func _renew_chunk(chunk: Vector2i, id: int) -> void:
+	var node: Node3D = chunks.get(chunk)
+	if node != null and node.get_instance_id() == id:
 		_stale[chunk] = node
 
 func renew_stale(until: int) -> void:
