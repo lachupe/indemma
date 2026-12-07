@@ -154,7 +154,6 @@ xml_stream_smoke fast
 xp_floor_smoke fast
 session_live_smoke live
 layout_pipeline_smoke map
-room_data_cache_smoke map
 material_library_smoke fast
 elven_roof_smoke fast
 watch_platform_smoke fast
@@ -798,3 +797,4 @@ bed_player_smoke fast
 point_sounds_smoke fast
 audio_command_smoke fast
 cast_stance_smoke map
+side_run_facts_smoke fast
