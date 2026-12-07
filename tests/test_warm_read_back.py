@@ -137,7 +137,7 @@ class WarmReadBack(unittest.TestCase):
         write_json(spaces, {"spaces": {}, "positions": {}, "rects": {}})
         argv = ["--map", cls.map, "--arda", cls.arda, "--settle", settle, "--spaces", spaces, "--story-passes", str(len(PASSES)),
                 "--edges", os.path.join(work, "edges.json.gz"), "--front-stairs", stairs, "--people", people, "--tile-pieces", "land",
-                "--out", os.path.join(work, "land")]
+                "--story-cache", "off", "--out", os.path.join(work, "land")]
         arda_cache._MEMORY.clear()
         cls.seen = []
         process_reads = reads.start()

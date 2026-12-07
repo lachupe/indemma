@@ -7,7 +7,8 @@ equal and every file the solve read (bake/reads.py: the parent's reads before th
 A bake solves the windows once a pass (the story's trial passes, then the real one), each pass on other values, so each pass keeps its
 windows as pieces of its own step (step_of(): `solve_regions.<stage>.<pass>`, the pass named by land_pieces.pass_of(), kind
 `<step>.window`, key the block): a pass reads back what the same pass of the bake before left, never another pass's piece. A window
-read back ran no solve, so the story cache keeps no record of a pass that read one (story_cache.unseen()).
+keeps the code files its solve ran (a story_cache.Recorder around the solve, in the worker); read back, it hands them to the story
+cache's record by name (story_cache.ran()), so a pass that reads its windows back is a record of the code that made them.
 """
 from __future__ import annotations
 
@@ -109,13 +110,13 @@ def window_keys(blocks_, rooms, body, land, shared):
     return keys
 
 
-def _solve_block(solve_one, ctx, block):
-    with open(os.devnull, "w") as quiet, contextlib.redirect_stdout(quiet), reads.recording() as rec:
+def _solve_block(solve_one, ctx, block, code_root):
+    with open(os.devnull, "w") as quiet, contextlib.redirect_stdout(quiet), reads.recording() as rec, story_cache.Recorder(code_root) as code:
         mine = copy.copy(ctx)
         for name in ("rooms", "spaces", "spaces_source", "recipe"):
             setattr(mine, name, copy.deepcopy(getattr(ctx, name)))
         result = solve_one(mine, block)
-    return result, rec.reads
+    return result, rec.reads, None if code.unseen else code.names()
 
 
 class Regions:
@@ -123,9 +124,11 @@ class Regions:
     this pass's), `keys` ({block: key}) and `store`, a window whose piece of that step has the same key and whose recorded reads are
     unchanged is read back, not solved; without a step nothing is kept. `before` (a bake/reads.py Recording running since the process
     began): the reads the forked solve inherits. `leave`: the paths whose content reaches the solve as keyed values only (the map, the
-    landform rows). `names` ({path: name}): the files the run was handed by path."""
+    landform rows). `names` ({path: name}): the files the run was handed by path. `code_root`: where the solve's code lives
+    (a story_cache.Recorder's root)."""
 
-    def __init__(self, solve_one, ctx, rooms, body, step=None, keys=None, store=None, before=None, leave=(), names=None):
+    def __init__(self, solve_one, ctx, rooms, body, step=None, keys=None, store=None, before=None, leave=(), names=None,
+                 code_root=story_cache.ROOTS):
         from bake import piece_runner
         self.blocks = blocks(rooms, body)
         self.step, self.keys, self.store, self.reused = step, keys, store, {}
@@ -139,16 +142,18 @@ class Regions:
                     piece = pickle.loads(data) if data is not None else None
                     if piece is not None and piece.get("inputs") == keys[block] and reads.unchanged(piece.get("reads") or [["f", "", "?"]], paths):
                         self.reused[block] = piece["result"]
-        if self.reused:
-            story_cache.unseen("read a height window back")
+                        if piece.get("code") is None:
+                            story_cache.unseen("read back a height window kept without the code its solve ran")
+                        else:
+                            story_cache.ran(piece["code"])
         self.solving = [b for b in self.blocks if b not in self.reused]
-        self.pending = piece_runner.start(RUNNER, self.solving, lambda block: _solve_block(solve_one, ctx, block), isolate=True)
+        self.pending = piece_runner.start(RUNNER, self.solving, lambda block: _solve_block(solve_one, ctx, block, code_root), isolate=True)
 
     def take(self):
-        """{block: the window's result}, in block order; the solved ones put in the store with their reads."""
+        """{block: the window's result}, in block order; the solved ones put in the store with their reads and their code."""
         results = dict(self.reused)
         made = self.pending.take()
-        results.update((block, result) for block, (result, _) in made.items())
+        results.update((block, made[block][0]) for block in made)
         if self.step is not None:
             kind = kind_of(self.step)
             with self.store.tx() as tx:
@@ -156,7 +161,8 @@ class Regions:
                     rec = reads.Recording()
                     rec.merge(self.before)
                     rec.merge(made[block][1])
-                    piece = {"inputs": self.keys[block], "reads": rec.fingerprint(self.names, self.leave), "result": results[block]}
+                    piece = {"inputs": self.keys[block], "reads": rec.fingerprint(self.names, self.leave), "code": made[block][2],
+                             "result": results[block]}
                     tx.put_bytes(kind, _name(block), pickle.dumps(piece, protocol=5), self.step)
                 for name in set(tx.keys(kind)) - {_name(b) for b in self.blocks}:
                     tx.remove(kind, name, self.step)

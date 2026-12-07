@@ -182,9 +182,26 @@ class PassesKeepTheirOwnWindows(unittest.TestCase):
             self.assertEqual(sorted(regions.solving), holding, name)
             self.assertIn(("4", "MOUNTAINS"), results[sr.block_of(self.rooms["4"])][3], name)
 
-    def test_a_pass_that_reads_a_window_back_is_not_a_record_of_the_code_it_ran(self):
+    def test_a_window_keeps_the_code_its_solve_ran_and_hands_it_to_the_record_that_reads_it_back(self):
+        self.bake()
+        mine = os.path.realpath(__file__)
+        for name in PASSES:
+            with story_cache.Recorder(os.path.dirname(mine)) as record:
+                regions = sr.Regions(self.solve_as(name), types.SimpleNamespace(rooms=self.rooms, spaces={}, spaces_source={}, recipe={}), self.rooms,
+                                     self.body, step=sr.step_of(PASSES[name][0]), keys=self.keys(name), store=self.store)
+            self.assertEqual(regions.solving, [], name)
+            self.assertEqual(record.unseen, [], name)
+            self.assertIn(mine, record.files, name)
+
+    def test_a_window_kept_without_its_code_is_not_a_record_of_it(self):
         self.bake()
         for name in PASSES:
+            step = sr.step_of(PASSES[name][0])
+            with self.store.tx() as tx:
+                for key in tx.keys(sr.kind_of(step)):
+                    piece = pickle.loads(tx.get_bytes(sr.kind_of(step), key))
+                    del piece["code"]
+                    tx.put_bytes(sr.kind_of(step), key, pickle.dumps(piece, protocol=5), step)
             with story_cache.Recorder(self.tmp.name) as record:
                 regions, _ = self.run_pass(name)
             self.assertEqual(regions.solving, [], name)

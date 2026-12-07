@@ -1,7 +1,8 @@
 """The bake's one fork pool for the per-piece work inside a step: fn(key) over the keys on N forked workers, the values back in key order.
 
 Workers inherit the step's state by the fork (nothing pickled in); only fn's values come back and the parent alone writes the store. fn is
-a pure function of its key and the state at the fork. A worker that dies (killed for memory) fails the run with BrokenProcessPool.
+a pure function of its key and the state at the fork. A worker hands back with each part the code files it started (bake/story_cache.py
+worker_code()), for the records running at the fork. A worker that dies (killed for memory) fails the run with BrokenProcessPool.
 N: BAKE_PIECE_WORKERS, else machine.conf's BAKE_JOBS, capped by memory (STEP_MB a worker) and the keys; one worker, fewer than MIN_KEYS
 keys or a call inside a worker run in this process.
 """
@@ -11,6 +12,8 @@ import multiprocessing as mp
 from concurrent.futures import ProcessPoolExecutor
 import os
 import time
+
+from bake import story_cache
 
 STEP_MB = {
     "side_first": 400,
@@ -77,15 +80,24 @@ _IN_WORKER = False
 def _enter_worker(job):
     global _JOB, _IN_WORKER
     _JOB, _IN_WORKER = job, True
+    story_cache.worker_began()
 
 
 def _run_chunk(index):
     fn, chunks = _JOB
-    return [fn(k) for k in chunks[index]], _private_mb()
+    return [fn(k) for k in chunks[index]], _private_mb(), story_cache.worker_code()
 
 
 def _executor(workers, job):
     return ProcessPoolExecutor(max_workers=workers, mp_context=mp.get_context("fork"), initializer=_enter_worker, initargs=(job,))
+
+
+def _forked(workers, job, count):
+    """(pool, the futures of the job's `count` parts, what the workers owe the running records): the workers fork at the first submit."""
+    pool, owed = _executor(workers, job), story_cache.Owed()
+    with owed:
+        futures = [pool.submit(_run_chunk, index) for index in range(count)]
+    return pool, futures, owed
 
 
 def chunks_of(items, n):
@@ -114,13 +126,14 @@ def imap(fn, items, workers, step="pmap", chunk=None, isolate=False, min_items=M
         return
     chunks = [items[k:k + chunk] for k in range(0, len(items), chunk)] if chunk else chunks_of(items, workers)
     peak = 0
-    pool = _executor(max(1, min(workers, len(chunks))), (fn, chunks))
+    pool, futures, owed = _forked(max(1, min(workers, len(chunks))), (fn, chunks), len(chunks))
     try:
-        futures = [pool.submit(_run_chunk, index) for index in range(len(chunks))]
         for future in futures:
-            part, mb = future.result()
+            part, mb, code = future.result()
+            owed.take(code)
             peak = max(peak, mb)
             yield from part
+        owed.settle()
     finally:
         pool.shutdown(wait=True, cancel_futures=True)
     RUNS.append((step, len(items), workers, time.time() - t0, peak))
@@ -162,14 +175,13 @@ class Pending:
 
     def __init__(self, step, keys, fn, workers, isolate):
         self.step, self.keys, self.t0 = step, list(keys), time.time()
-        self.values, self.pool, self.futures, self.workers = None, None, None, workers
+        self.values, self.pool, self.futures, self.owed, self.workers = None, None, None, None, workers
         if not self.keys or in_worker() or (not isolate and (workers <= 1 or len(self.keys) < MIN_KEYS)):
             self.values = [fn(k) for k in self.keys]
             self.workers = 1
             return
         chunks = chunks_of(self.keys, workers)
-        self.pool = _executor(max(1, min(workers, len(chunks))), (fn, chunks))
-        self.futures = [self.pool.submit(_run_chunk, index) for index in range(len(chunks))]
+        self.pool, self.futures, self.owed = _forked(max(1, min(workers, len(chunks))), (fn, chunks), len(chunks))
 
     def take(self):
         """{key: fn(key)} in the keys' order."""
@@ -179,8 +191,11 @@ class Pending:
                 parts = [future.result() for future in self.futures]
             finally:
                 self.pool.shutdown(wait=True, cancel_futures=True)
-            self.values = [v for part, _ in parts for v in part]
-            peak = max((mb for _, mb in parts), default=0)
+            for _, _, code in parts:
+                self.owed.take(code)
+            self.owed.settle()
+            self.values = [v for part, _, _ in parts for v in part]
+            peak = max((mb for _, mb, _ in parts), default=0)
         RUNS.append((self.step, len(self.keys), self.workers, time.time() - self.t0, peak))
         return dict(zip(self.keys, self.values))
 

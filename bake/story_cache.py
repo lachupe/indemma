@@ -19,8 +19,11 @@ The key (parts(), surface_resume.key_parts(), so a miss names the parts that cha
   caches a pass may hit (IN_PASS_CACHES: a hit runs less code than the miss it replays). The list is kept with each entry (its parts'
   names) and a lookup hashes those files as they are now: an edit that makes a pass run a new file is itself an edit of a recorded one.
   Not the key's own machinery (KEY_MACHINERY: manifest.py, needs.py, which shape no shift).
-A record made while a pass ran code the record does not see is not kept (unseen()): a pass that forked a worker (the worker's files),
-a pass that read a height window back from the store (bake/solve_regions.py: the files of the solve that made it)."""
+Code a pass's result comes from without starting in this process reaches the record by name: a forked worker of the bake's pool
+(bake/piece_runner.py) goes on recording in its own process and hands the files it started back with each result (worker_began(),
+worker_code(), Owed); a height window read back from the store (bake/solve_regions.py) names the files its solve ran, kept with it
+(ran()). A record made while a pass ran code that reaches it neither way is not kept (unseen()): any other fork, a pool whose
+results were not all taken, a window kept without its code."""
 from __future__ import annotations
 
 import ast
@@ -88,32 +91,100 @@ def _path(name, root=ROOTS):
 # =============================================================================================================================
 # The record: which files the passes run
 # =============================================================================================================================
-_UNSEEN = []
+_RUNNING = []
+_INHERITED = []
+_HANDING = 0
 
 
 def unseen(what):
     """A pass did `what` (said after "a pass"): code shaped its result that no Recorder sees, so a record running now is not kept."""
-    if what not in _UNSEEN:
-        _UNSEEN.append(what)
+    for record in _RUNNING:
+        if what not in record.unseen:
+            record.unseen.append(what)
+
+
+def ran(names):
+    """A pass took a result made by the code files `names` (Recorder.names() of the run that made it) without running them: they
+    join every record running now, hashed as they are now like the files it saw start."""
+    for record in _RUNNING:
+        record.files.update(_path(name, record.bases) for name in names)
 
 
 def _note_fork():
-    unseen("forked a worker")
+    if not _HANDING:
+        unseen("forked a worker that hands no code back")
 
 
 if hasattr(os, "register_at_fork"):
     os.register_at_fork(before=_note_fork)
 
 
+class Owed:
+    """The code a pool's forked workers run, owed to the records running when the pool forks. The forks made inside `with owed:` do
+    not mark those records unseen; take() merges what a worker handed back with a result (worker_code()); settle() says every
+    result was taken. A record that ends while a pool still owes it is unseen."""
+
+    def __init__(self):
+        self.records = list(_RUNNING)
+        for record in self.records:
+            record.owed += 1
+
+    def __enter__(self):
+        global _HANDING
+        _HANDING += 1
+        return self
+
+    def __exit__(self, *exc):
+        global _HANDING
+        _HANDING -= 1
+        return False
+
+    def take(self, handed):
+        for record, (files, what) in zip(self.records, handed):
+            record.files.update(files)
+            record.unseen.extend(w for w in what if w not in record.unseen)
+
+    def settle(self):
+        for record in self.records:
+            record.owed -= 1
+        self.records = []
+
+
+def worker_began():
+    """In a pool's worker, as it starts: the records running at the fork go on recording here (the fork copied the hook), from
+    nothing, and their files go back with each result (worker_code())."""
+    global _HANDING
+    _HANDING = 0
+    _INHERITED[:] = _RUNNING
+    for record in _INHERITED:
+        record.files.clear()
+        record.unseen.clear()
+        record.owed = 0
+
+
+def worker_code():
+    """What a pool's worker hands back with a result, per record running at its fork: [(the files started here since the last
+    hand-back, closed by the import rule in this process, where their modules are loaded; what it could not see)]."""
+    handed = []
+    for record in _INHERITED:
+        handed.append((sorted(closed(record.files, record.bases)), list(record.unseen)))
+        record.files.clear()
+        record.unseen.clear()
+    return handed
+
+
 class Recorder:
     """The files under `root` whose code (a function, a method, a module body, a lambda, a comprehension) starts while recording:
-    sys.monitoring PY_START, each code object once (DISABLE after its first start, so a pass runs at full speed). `unseen` lists
-    what happened meanwhile that it could not see (unseen(): a fork, a window read back)."""
+    sys.monitoring PY_START, each code object once (DISABLE after its first start, so a pass runs at full speed), with the files
+    handed to it by name (Owed.take(), ran()). Records nest (a tool id each). `unseen` lists what happened meanwhile that it could
+    not see (unseen())."""
 
     def __init__(self, root=ROOTS):
-        self.root = tuple(os.path.realpath(base) + os.sep for base in _roots(root))
+        self.bases = tuple(os.path.realpath(base) for base in _roots(root))
+        self.root = tuple(base + os.sep for base in self.bases)
         self.files = set()
         self.unseen = []
+        self.owed = 0
         self.tool = None
 
     def __enter__(self):
@@ -140,7 +211,7 @@ class Recorder:
         monitoring.register_callback(self.tool, monitoring.events.PY_START, started)
         monitoring.restart_events()
         monitoring.set_events(self.tool, monitoring.events.PY_START)
-        _UNSEEN.clear()
+        _RUNNING.append(self)
         return self
 
     def __exit__(self, *exc):
@@ -148,8 +219,14 @@ class Recorder:
         monitoring.set_events(self.tool, 0)
         monitoring.register_callback(self.tool, monitoring.events.PY_START, None)
         monitoring.free_tool_id(self.tool)
-        self.unseen = list(_UNSEEN)
+        _RUNNING.remove(self)
+        if self.owed:
+            self.unseen.append("forked workers whose code was not all taken")
         return False
+
+    def names(self):
+        """The recorded files closed by the import rule in this process, as names under the record's root (ran() takes them)."""
+        return sorted(_rel(path, self.bases) for path in closed(self.files, self.bases))
 
 
 def _modules_by_file():
@@ -262,13 +339,20 @@ def imported_owners(path, module, modules=None):
     return owners
 
 
-def code_of(recorded, root=ROOTS):
-    """The key's code files (paths under `root`, sorted): `recorded` closed by the import rule, the C kernels beside bake/native.py,
-    the import graphs of IN_PASS_CACHES and this module, without KEY_MACHINERY."""
-    from bake import manifest
+_OWNERS = {}
+
+
+def closed(recorded, root=ROOTS):
+    """`recorded` (files) with the files under `root` the import rule adds (imported_owners()), as far as this process has their
+    modules loaded: a module loaded while a record runs is itself recorded, by its body's start. A file's owners are read once for
+    each set of loaded modules (a worker closes a record a window)."""
     root = tuple(os.path.realpath(base) for base in _roots(root))
     under = tuple(base + os.sep for base in root)
-    modules = _modules_by_file()
+    loaded = tuple(sys.modules)
+    if _OWNERS.get("loaded") != loaded:
+        _OWNERS.clear()
+        _OWNERS.update(loaded=loaded, modules=_modules_by_file())
+    modules = _OWNERS["modules"]
     files = {os.path.realpath(p) for p in recorded}
     queue = sorted(files)
     while queue:
@@ -276,13 +360,25 @@ def code_of(recorded, root=ROOTS):
         module = modules.get(path)
         if module is None or not path.endswith(".py"):
             continue
-        for owner in imported_owners(path, module, modules):
+        if path not in _OWNERS:
+            _OWNERS[path] = imported_owners(path, module, modules)
+        for owner in _OWNERS[path]:
             if owner.startswith(under) and owner not in files:
                 files.add(owner)
                 queue.append(owner)
+    return files
+
+
+def code_of(recorded, root=ROOTS):
+    """The key's code files (paths under `root`, sorted): `recorded` closed by the import rule (closed()), the C kernels beside
+    bake/native.py, the import graphs of IN_PASS_CACHES and this module, without KEY_MACHINERY."""
+    from bake import manifest
+    root = tuple(os.path.realpath(base) for base in _roots(root))
+    under = tuple(base + os.sep for base in root)
+    files = closed(recorded, root)
     files.update(os.path.realpath(p) for p in manifest.code_files(*IN_PASS_CACHES, root=root))
     files.update(_path(p, root) for p in OWN)
-    files.update(manifest._kernels(sorted(files)))      # the C and C++ kernels native.py compiles, the code keys' one rule
+    files.update(manifest._kernels(sorted(files)))
     machinery = {_path(p, root) for p in KEY_MACHINERY}
     return sorted(p for p in files if p.startswith(under) and p not in machinery)
 
@@ -372,16 +468,16 @@ def store(folder, base, recorded, shifts, root=ROOTS):
 # =============================================================================================================================
 # The passes
 # =============================================================================================================================
-def run_passes(args, kept, made, main, arguments, log):
+def run_passes(args, kept, made, main, arguments, log, root=ROOTS):
     """The N-1 story passes of world_bake.py --story-passes N (each `main` (world_bake.main()) in this process, `kept` its argv), or
     their shifts read back from the cache when the key matches (a hit skips them; --story-check runs them and compares the bytes).
     `arguments`: the input-naming arguments as the bake resolved them (world_bake.manifest_arguments()); `made`: the bake's scratch
-    folders, removed when it ends. Returns (the last pass's shifts file, an exit code or 0)."""
+    folders, removed when it ends; `root`: where the passes' code lives. Returns (the last pass's shifts file, an exit code or 0)."""
     from bake import paths as store_paths
     from bake import surface_resume
     folder = cache_dir(args.story_cache)
     base = base_parts(args, arguments) if folder else None
-    kept_key, found = lookup(folder, base) if folder else (None, None)
+    kept_key, found = lookup(folder, base, root) if folder else (None, None)
     if kept_key is not None and not args.story_check:
         made.append(store_paths.scratch_dir("bake-shifts-"))
         shifts_file = os.path.join(made[-1], "shifts.json")
@@ -393,7 +489,7 @@ def run_passes(args, kept, made, main, arguments, log):
     if folder and kept_key is None:
         log("  story cache: no shifts kept under this key; %s" % surface_resume.changed(folder, found))
     shifts_file = args.story_shifts
-    with Recorder() as record:
+    with Recorder(root) as record:
         for number in range(args.story_passes - 1):
             made.append(store_paths.scratch_dir("bake-shifts-"))
             trial = os.path.join(made[-1], "shifts.json")
@@ -411,6 +507,6 @@ def run_passes(args, kept, made, main, arguments, log):
     if folder and record.unseen:
         log("  story cache: a pass %s, whose code the record does not see: nothing kept" % " and ".join(record.unseen))
     elif folder:
-        key, count = store(folder, base, record.files, shifts)
+        key, count = store(folder, base, record.files, shifts, root)
         log("  story cache: the shifts kept (%s, %d code files run by the passes)" % (key[:12], count))
     return shifts_file, 0
