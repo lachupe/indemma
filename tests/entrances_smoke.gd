@@ -35,7 +35,7 @@ const FLOAT_KNOWN_TICKETS: Dictionary[String, String] = {
 }
 const BARE_KNOWN_TICKETS: Dictionary[String, String] = {
 }
-## The hand's exceptions to the cave-mouth rule (bake/verify.py MOUTHS_HAND): raising mouths the land stamp cannot hold, by "room:side"; their
+## The hand's exceptions to the cave-mouth rule (bake/tools/verify.py MOUTHS_HAND): raising mouths the land stamp cannot hold, by "room:side"; their
 ## doors are not asked (the one list the bake's verify reads too).
 const MOUTHS_HAND: String = "res://data/world/mouths_hand.json"
 ## A seated mouth (FEAT.224 E16: meta `inset`, the bake's pocket) is read at its threshold, OPEN_BEFORE before the inset's front (the

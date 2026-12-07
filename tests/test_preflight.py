@@ -3,6 +3,7 @@ the modules that check map-bound files; the map-bound check names a file made fr
 
     python3 -m unittest tests.test_preflight
 """
+# reads: world
 import json
 import os
 import re

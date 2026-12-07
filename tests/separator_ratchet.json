@@ -1,5 +1,5 @@
 {
- "what": "tools/separator_audit.py's shares of the sides of rooms that name a natural separator (name) or mention one only in their words (words): land may only rise, boulders and built only fall. Raise a floor or lower a ceiling when a bake improves it; never the other way. First numbers: P1.8 trial 8 (2026-11-07).",
+ "what": "bake/tools/separator_audit.py's shares of the sides of rooms that name a natural separator (name) or mention one only in their words (words): land may only rise, boulders and built only fall. Raise a floor or lower a ceiling when a bake improves it; never the other way. First numbers: P1.8 trial 8 (2026-11-07).",
  "name": {"land_min": 0.54, "boulders_max": 0.07, "built_max": 0.06},
  "words": {"land_min": 0.33, "boulders_max": 0.04, "built_max": 0.08}
 }

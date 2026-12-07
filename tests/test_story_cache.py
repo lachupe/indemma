@@ -2,6 +2,7 @@
 knobs, and the code they really run. A key that misses a true input hands back stale shifts, so: an edit of a recorded code file or of an
 input tagged read..fine_field misses; an edit of code the passes do not run (the surface's, the planes'), of a later stage's input, of a
 docstring, or of where the output goes keeps the key; a value a recorded module reads from another module brings that module in."""
+# reads: world
 # guards: tools/world_bake.py
 import argparse
 import importlib
@@ -95,7 +96,7 @@ class Record(Fixture):
         self.assertEqual(len(self.record().files), 2)
 
     def test_the_key_machinery_is_not_code(self):
-        files = story_cache.code_of([os.path.join(ROOT, "bake", "manifest.py"), os.path.join(ROOT, "bake", "verify.py")])
+        files = story_cache.code_of([os.path.join(ROOT, "bake", "manifest.py"), os.path.join(ROOT, "bake", "needs.py")])
         names = {story_cache._rel(p) for p in files}
         self.assertFalse(names & set(story_cache.KEY_MACHINERY))
         self.assertIn("bake/story_cache.py", names)

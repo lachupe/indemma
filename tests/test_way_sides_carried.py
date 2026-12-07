@@ -5,6 +5,7 @@ section; a world baked before FIX.793 S3 has none to compare.
 
     python3 -m unittest tests.test_way_sides_carried
 """
+# reads: world
 import gzip
 import json
 import os

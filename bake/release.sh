@@ -152,7 +152,7 @@ step 7 "world bake (stage 2, the ledges notched)" env "MUME_BAKE_RUNS=$work/runs
 step 8 "found land" env "MUME_WORLD_FINE=$(realpath -m "$release")" ./run.sh --headless --no-header --script tools/found.gd -- "--map=$map" land
 step 9 "manifest again" "${command[@]}" --manifest-only
 if (( verify )); then
-  step 10 "verify" python3 tools/world_bake.py --verify "$release" --ledges "$ledges"
+  step 10 "verify" python3 -m bake.tools.verify "$release" --ledges "$ledges"
   if (( run )); then python3 tools/store_check.py verified "$release" || { echo "release: the verify stamp was not written" >&2; exit 1; }; fi
 else skip 10 "verify" "--no-verify: tools/preview_bake.sh --verify runs it later"; fi
 step 11 "place the release into $target" python3 -m bake.place "$release" "$target"

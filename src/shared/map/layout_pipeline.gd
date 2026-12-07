@@ -342,6 +342,7 @@ static func commit(result: LayoutResult) -> void:
 		result.layout.data_cache.claim()
 	result.layout.seat_vertical(result.catalogue, result.overlay, result.vertical)
 	result.catalogue.maze.adopt(result.overlay)
+	ProcessMemory.ledger("load.commit")
 
 ## Makes, on the calling thread, the rule files that working out the ways (Options.prepare_vertical) would otherwise read on
 ## first use and then share with the main thread: RoomWays' and RoomProps'. Every word list is a RegEx made at class load
@@ -479,6 +480,7 @@ static func _lay_out(result: LayoutResult, opts: Options, ground: bool = false) 
 	at = Time.get_ticks_usec()
 	PathRules.find_all(layout, catalogue, overlay, result.surface)
 	result.timings["paths_ms"] = _ms_since(at)
+	ProcessMemory.ledger("load.paths")
 	# The ground's input (the roads' offsets of level 0), from the layout as laid out: nothing here moves a room of the
 	# world's level 0 after this, commit()'s seat_vertical() included (tests/road_facts_smoke.gd). It reads the layout,
 	# the catalogue and the overlay's data only (no lazily made table, no meta, no resolve()), as the water does; the
@@ -576,6 +578,7 @@ static func _begin(progress: StartupMonitor, id: String) -> int:
 static func _end(result: LayoutResult, progress: StartupMonitor, id: String, key: String, started: int, extra: Dictionary) -> void:
 	result.timings[key] = _ms_since(started)
 	Prof.end("load." + id)
+	ProcessMemory.ledger("load." + id)
 	if progress != null:
 		progress.end(id, extra)
 

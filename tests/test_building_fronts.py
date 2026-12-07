@@ -137,7 +137,7 @@ class Fronts(unittest.TestCase):
         self.assertTrue(np.allclose(new[bf.rect(out, along, 0.0, row["width"], row["depth"])], 15.0, atol=1e-3))
         self.assertGreater(row["face"], 36.0, "the row says the face it was cut into")
         # --verify holds the laid land to the same rule (verify.mouth_rims(), E21): green with the row's face, red without it
-        from bake import verify
+        from bake.tools import verify
         runs = " ".join("%d:%d-%d" % (j, i, i + 1) for j, i in zip(*np.nonzero(laid)))
         doc = {"laid": {"100:east": runs}, "buildings": {"100:east": {"piece": bf.ROCK_DOOR, "set_into": "cliff", "face": row["face"]}}}
         self.assertEqual(verify.mouth_rims([], doc, new, None), [])

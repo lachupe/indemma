@@ -186,7 +186,7 @@
       "tools/place_culture.py",
       "tools/props_flag_sets.py",
       "tools/room_notes.py",
-      "tools/separator_audit.py"
+      "bake/tools/separator_audit.py"
      ],
      "removed_by": "FIX.800 step 5"
     }
@@ -341,10 +341,10 @@
    "owner": "bake/side_pieces_file.py:read",
    "record": "data/world/side_pieces.bin",
    "readers": [
-    "tools/place_walls_census.py",
+    "bake/tools/place_walls_census.py",
     "tools/side_closers_census.py",
     "tools/asset_list.py",
-    "tools/doors_census.py"
+    "bake/tools/doors_census.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -498,7 +498,7 @@
    "sees": "how high a room's floor stands; the story decides a land room's (storey 0), its frame's land a frame room's, its seat a miniature's land room's, and every later pass keeps what an earlier one guaranteed",
    "stage": "3 bake Python",
    "owner": "bake/story.py",
-   "record": "data/world/heights.json rooms[].floor; story.guarantees (every bound the story gave, read back by bake/verify.py guarantee_faults())",
+   "record": "data/world/heights.json rooms[].floor; story.guarantees (every bound the story gave, read back by bake/tools/verify.py guarantee_faults())",
    "readers": [
     "bake/fine_stage.py",
     "bake/hand.py",
@@ -510,9 +510,9 @@
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "bake/verify.py"
+    "bake/tools/verify.py"
    ],
-   "drawn_check": "tests/test_floor_guarantees.py (the bake's story records its guarantees; bake/verify.py reads each back from the final floors and lists the broken ones by kind)",
+   "drawn_check": "tests/test_floor_guarantees.py (the bake's story records its guarantees; bake/tools/verify.py reads each back from the final floors and lists the broken ones by kind)",
    "ticket": "FIX.365 (the later passes that still write floors: keep_statements, the water's levels, the planes solve; FIX.533, FIX.607, FIX.618, FIX.366 are kinds of the read-back's list)",
    "state": "open"
   },
@@ -532,7 +532,7 @@
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "bake/verify.py"
+    "bake/tools/verify.py"
    ],
    "drawn_check": "tests/test_hand_face_lines.py",
    "ticket": "FIX.798 call C",
@@ -689,7 +689,7 @@
    "guards": [
     "tests/edge_kinds_smoke.gd"
    ],
-   "drawn_check": "tools/place_walls_census.py exit_windows() (tests/test_exit_windows.py, FIX.833 hole 2c): on side_pieces.bin, every corridor the side stage cleared and T3 held (side_ways.json.gz beside it, bake-only: side_frames.ways_doc(), side_pieces.way_row(): exit_way()'s rectangle and the keys T3 lets stand) is asked T3's own test (way_hits(), side_checks.corridor_hits(); across_ways(), the miniatures' closed_across_way too): no piece in it; every side with a flagged exit is counted windowed, over_wall (call A, reported) or with no window (reported). The records themselves: src/shared/rooms/edge_table.gd exit_problems() (T10), the edge bake stops on it",
+   "drawn_check": "bake/tools/place_walls_census.py exit_windows() (tests/test_exit_windows.py, FIX.833 hole 2c): on side_pieces.bin, every corridor the side stage cleared and T3 held (side_ways.json.gz beside it, bake-only: side_frames.ways_doc(), side_pieces.way_row(): exit_way()'s rectangle and the keys T3 lets stand) is asked T3's own test (way_hits(), side_checks.corridor_hits(); across_ways(), the miniatures' closed_across_way too): no piece in it; every side with a flagged exit is counted windowed, over_wall (call A, reported) or with no window (reported). The records themselves: src/shared/rooms/edge_table.gd exit_problems() (T10), the edge bake stops on it",
    "ticket": "FIX.833 (Fable's E1 and calls A, D, 2026-12-03)",
    "state": "open"
   },
@@ -702,7 +702,7 @@
    "readers": [
     "bake/city_ring.py",
     "bake/side_pieces.py",
-    "tools/place_walls_census.py"
+    "bake/tools/place_walls_census.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -752,7 +752,7 @@
     "bake/side_kits.py",
     "bake/side_pieces.py",
     "bake/side_compose.py",
-    "tools/place_walls_census.py"
+    "bake/tools/place_walls_census.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -802,7 +802,7 @@
     "tests/test_rooms_stacked.py",
     "tests/test_side_frames.py"
    ],
-   "drawn_check": "tools/place_walls_census.py --stretches (one_floor: two keys drawn apart by their floors whose laid pieces stand on one floor; double: two keys drawn together laying one line twice; both read the laid side_pieces.bin)",
+   "drawn_check": "bake/tools/place_walls_census.py --stretches (one_floor: two keys drawn apart by their floors whose laid pieces stand on one floor; double: two keys drawn together laying one line twice; both read the laid side_pieces.bin)",
    "ticket": "FIX.793 r8c (Fable review 2026-12-05 finding 7: four deciders of \"stacked\")",
    "state": "settled"
   },
@@ -1111,7 +1111,7 @@
     "tests/test_way_supports.py",
     "tests/way_openings_smoke.gd"
    ],
-   "drawn_check": "tools/vertical_ways_census.py (reads the records; the gate: ceilings in tests/way_plate_ratchet.json, tests/test_vertical_ways_census.py)",
+   "drawn_check": "bake/tools/vertical_ways_census.py (reads the records; the gate: ceilings in tests/way_plate_ratchet.json, tests/test_vertical_ways_census.py)",
    "ticket": "FIX.795: steps 1-2 here (the rules once, in WayRules, run by bake_ways.gd; game and Python read the records); step 3 the branch \"side passage\" (WayRules.side_passage(), GroundWays.passage(); the shell opens the record's passage); step 4 supports (WayRules.lean(), GroundWays.deck_ladder(), ADR 0228; the shell's seat keeps a climbed way against its rock, bake/cave_shell/ways.py lean_back()); step 5 a way down whose plate cannot hold its opening takes WayRules.small_kind() (`small_kind`; a way with a door the trapdoor with its leaf in any room, a natural hole only without a door), else a bake error naming the room (bake_ways.gd, tests/way_plate_ratchet.json); step 6 open",
    "state": "settled"
   },
@@ -1438,12 +1438,12 @@
    "owner": "bake/mouth_land.py:lay_all",
    "record": "data/world/mouth_seats.json#seats",
    "readers": [
-    "bake/verify.py:mouth_faults",
+    "bake/mouth_faults.py:mouth_faults",
     "bake/mouth_choice.py:drawn_table",
     "src/runtime/rooms/cave_mouth.gd:seat_of",
     "src/runtime/world/model_footing.gd:inset",
     "src/runtime/rooms/room_exits.gd:mouth_approaches",
-    "bake/seat_census.py:census",
+    "bake/tools/seat_census.py:census",
     "tools/entrance_report.py:census"
    ],
    "mirrors": [],
@@ -1490,7 +1490,7 @@
     "tests/test_support_surface.py",
     "tests/test_pieces_on_support.py"
    ],
-   "drawn_check": "tools/pieces_hang.py hanging() over the folder's side_pieces.bin (world_bake.py --verify, pieces_on_support())",
+   "drawn_check": "tools/pieces_hang.py hanging() over the folder's side_pieces.bin (bake/tools/verify.py, pieces_on_support())",
    "ticket": "FIX.792 (bake side settled: steps 1-5; the game's ground functions, way-in seats and frame land are steps 6-8)",
    "state": "open"
   },
@@ -1591,7 +1591,7 @@
     "tests/test_plate_holds_opening.py",
     "tests/way_openings_smoke.gd"
    ],
-   "drawn_check": "tools/vertical_ways_census.py (holds_nowhere: the plated ways whose plate holds no opening, read from the records)",
+   "drawn_check": "bake/tools/vertical_ways_census.py (holds_nowhere: the plated ways whose plate holds no opening, read from the records)",
    "ticket": "FIX.731: the small kind's reach is WayRules.small_plate_reach() (the one owner of way sizes), handed to the planes stage in the settle input (bake_facts.gd way_down_reach)",
    "state": "settled"
   },
@@ -1745,7 +1745,7 @@
     "tests/test_building_fronts.py",
     "tests/building_front_row_smoke.gd"
    ],
-   "drawn_check": "bake/verify.py house faults: a hand-modelled front the game draws nothing at fails unless KNOWN_NO_MODEL (house_faults.faults() no_model)",
+   "drawn_check": "bake/tools/verify.py house faults: a hand-modelled front the game draws nothing at fails unless KNOWN_NO_MODEL (house_faults.faults() no_model)",
    "ticket": "MAPEDIT.1122 (21446 E, the elven boathouse); FIX.785 slice 2",
    "state": "settled"
   },
@@ -2176,7 +2176,7 @@
      ],
      "allow": [],
      "known": [
-      "tools/place_walls_census.py"
+      "bake/tools/place_walls_census.py"
      ],
      "removed_by": "FIX.800 step 8 with FIX.798 step 4"
     }
@@ -2430,7 +2430,7 @@
       "tools/readings_land.py",
       "tools/readings_stats.py",
       "tools/rim_rocks_census.gd",
-      "tools/walk_depth.py"
+      "bake/tools/walk_depth.py"
      ],
      "removed_by": "FIX.800 step 5 widened to the water tuples; a set that differs on purpose gets a named set in terrain_kinds.json (afloat, banked, shores, no_cover)"
     }
@@ -2630,7 +2630,7 @@
     "bake/water_bake.py",
     "bake/dock_water.py",
     "bake/frame_land.py",
-    "tools/two_surfaces_census.py"
+    "bake/tools/two_surfaces_census.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -3876,7 +3876,7 @@
    "guards": [
     "tests/test_building_fronts.py"
    ],
-   "drawn_check": "tests/entrances_smoke.gd check_all(): a portal way standing no model is a door of one house only where the bake's row names (`with`) a front that stands one; bake/verify.py house faults `double` and `no_model`",
+   "drawn_check": "tests/entrances_smoke.gd check_all(): a portal way standing no model is a door of one house only where the bake's row names (`with`) a front that stands one; bake/tools/verify.py house faults `double` and `no_model`",
    "ticket": "FIX.707",
    "state": "settled"
   },
@@ -3919,7 +3919,7 @@
     "tests/moved_room_no_trace_smoke.gd",
     "tests/rules_build_smoke.gd"
    ],
-   "drawn_check": "tests/local_spaces_smoke.gd (every closed building the window stands in Bree's street is on a hole of its frame; every hole of every frame is a cell a room drawn in another frame left)",
+   "drawn_check": "tests/layout_rules.gd stray_holes(), held by tests/map_smoke.gd after every bake (every hole of every frame is a cell a room drawn in another frame left); tests/local_spaces_smoke.gd, nightly (every closed building the window stands in Bree's street is on a hole of its frame)",
    "ticket": "FIX.565 (ADR 0187 extended from the world to every frame)",
    "state": "settled"
   },
@@ -5126,7 +5126,7 @@
    "readers": [
     "bake/cave_shell/outline.py",
     "bake/cave_shell/step.py",
-    "tools/cave_shell_census.py"
+    "bake/tools/cave_shell_census.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -5160,7 +5160,7 @@
     "bake/cave_shell/field.py",
     "bake/cave_shell/mesh.py",
     "bake/cave_shell/step.py",
-    "tools/vertical_ways_census.py"
+    "bake/tools/vertical_ways_census.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -5191,7 +5191,7 @@
    "guards": [
     "tests/test_cave_shell_ways.py"
    ],
-   "drawn_check": "tools/vertical_ways_census.py arrow_buried over the baked world (tests/way_plate_ratchet.json): no way's arrow under the shell's ground, rim or cap",
+   "drawn_check": "bake/tools/vertical_ways_census.py arrow_buried over the baked world (tests/way_plate_ratchet.json): no way's arrow under the shell's ground, rim or cap",
    "ticket": "FIX.954 (addenda C, D)",
    "state": "settled"
   },
@@ -5204,7 +5204,7 @@
    "readers": [
     "bake/cave_shell/field.py",
     "bake/cave_shell/mesh.py",
-    "tools/cave_shell_census.py",
+    "bake/tools/cave_shell_census.py",
     "src/runtime/rooms/side_pieces.gd:shell_drawn"
    ],
    "mirrors": [],
@@ -5813,10 +5813,10 @@
    "bake/landform_field.py",
    "bake/mouth_setin.py",
    "bake/story.py",
-   "bake/verify.py",
+   "bake/tools/verify.py",
    "tools/arrow_census.py",
    "tools/blender/tripo_quadruped_retarget.py",
-   "tools/cave_shell_census.py",
+   "bake/tools/cave_shell_census.py",
    "tools/entrance_report.py",
    "tools/pandora_spaces.py",
    "tools/pandora_spaces_show.py",

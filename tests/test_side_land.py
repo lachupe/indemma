@@ -2,6 +2,7 @@
 
     python3 -m unittest tests.test_side_land
 """
+# reads: world
 import json
 import math
 import os
