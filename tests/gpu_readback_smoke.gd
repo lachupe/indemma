@@ -313,8 +313,10 @@ func check_helpers(sphere: Array, box: Array) -> void:
 		check(GpuReadback.count()["meshes"] == before["meshes"], "append() of a %s reads nothing back" % source.get_class())
 		var want: Array = engine.commit_to_arrays()
 		var got: Array = ours.commit_to_arrays()
-		for slot: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_INDEX]:
+		for slot: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_INDEX]:
 			check(want[slot] == got[slot], "append() of a %s gives the engine's arrays, slot %d" % [source.get_class(), slot])
+		check(near(want[Mesh.ARRAY_NORMAL], got[Mesh.ARRAY_NORMAL], 3) and near(want[Mesh.ARRAY_TANGENT], got[Mesh.ARRAY_TANGENT], 4),
+			"append() of a %s gives the engine's normals and tangents, within the GPU's packing of them" % source.get_class())
 	var plain := ArrayMesh.new()
 	plain.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, box)
 	plain.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sphere)
@@ -327,6 +329,28 @@ func check_helpers(sphere: Array, box: Array) -> void:
 		"a mesh's triangles are kept: asked again, the same, nothing read back")
 	GpuReadback.keep(plain, 0, sphere)
 	check(GpuReadback.triangles(plain) != shape, "arrays kept anew drop the kept triangles")
+
+func near(want: Variant, got: Variant, width: int) -> bool:
+	if want == null or got == null:
+		return want == got
+	var a: PackedFloat32Array = []
+	var b: PackedFloat32Array = []
+	if width == 3:
+		var wa: PackedVector3Array = want
+		var ga: PackedVector3Array = got
+		for v: Vector3 in wa:
+			a.append_array([v.x, v.y, v.z])
+		for v: Vector3 in ga:
+			b.append_array([v.x, v.y, v.z])
+	else:
+		a = want
+		b = got
+	if a.size() != b.size():
+		return false
+	for i: int in range(a.size()):
+		if absf(a[i] - b[i]) > 0.01:
+			return false
+	return true
 
 func _initialize() -> void:
 	call_deferred("run")

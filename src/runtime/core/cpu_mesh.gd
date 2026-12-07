@@ -4,11 +4,9 @@ extends Mesh
 var _surfaces: Array[Array] = []
 var _primitives: PackedInt32Array = []
 
-static func holding(surfaces: Array[Array], primitives: PackedInt32Array) -> CpuMesh:
-	var made := CpuMesh.new()
-	made._surfaces = surfaces
-	made._primitives = primitives
-	return made
+func _init(surfaces: Array[Array] = [], primitives: PackedInt32Array = []) -> void:
+	_surfaces = surfaces
+	_primitives = primitives
 
 func _get_surface_count() -> int:
 	return _surfaces.size()

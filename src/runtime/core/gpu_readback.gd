@@ -371,7 +371,7 @@ static func count() -> Dictionary:
 static func append(tool: SurfaceTool, mesh: Mesh, surface: int, place: Transform3D) -> void:
 	var at: int = Time.get_ticks_usec()
 	var held: Array[Array] = [_cpu_arrays(mesh, surface)]
-	tool.append_from(CpuMesh.holding(held, PackedInt32Array([_primitive(mesh, surface)])), 0, place)
+	tool.append_from(CpuMesh.new(held, PackedInt32Array([_primitive(mesh, surface)])), 0, place)
 	_timed(13, Time.get_ticks_usec() - at)
 
 static func triangles(mesh: Mesh) -> TriangleMesh:
@@ -389,7 +389,7 @@ static func triangles(mesh: Mesh) -> TriangleMesh:
 	for surface: int in range(mesh.get_surface_count()):
 		held.append(_cpu_arrays(mesh, surface))
 		primitives.append(_primitive(mesh, surface))
-	var found: TriangleMesh = CpuMesh.holding(held, primitives).generate_triangle_mesh()
+	var found: TriangleMesh = CpuMesh.new(held, primitives).generate_triangle_mesh()
 	if not mesh is PrimitiveMesh:
 		mesh.set_meta(TRIANGLES, [found, sizes])
 	_timed(15, Time.get_ticks_usec() - at)
