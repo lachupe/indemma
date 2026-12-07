@@ -4375,7 +4375,7 @@
     "tools/world_bake.py:hold_people",
     "bake/recipe.py:inputs",
     "bake/rooms/place_people.gd",
-    "src/shared/map/map_overlay.gd:_resolve_body",
+    "bake/rooms/room_look.gd:resolve_body",
     "bake/edges/kit_face.gd:room_kit",
     "bake/edges/edge_ways.gd",
     "bake/rooms/settlements.gd",
