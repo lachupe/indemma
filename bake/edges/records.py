@@ -22,9 +22,7 @@ def compact(edge):
     for field, value in edge.items():
         if field in DROPPED or (field == "passage" and value == "none"):
             continue
-        if field == "bent" and not edge["far"]:
-            continue
-        if field == "bent" or (value != "" and value != {} and value is not False):
+        if value != "" and value != {} and value is not False:
             kept[field] = value
     return kept
 
