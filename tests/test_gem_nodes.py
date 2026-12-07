@@ -11,6 +11,7 @@ story_enforce()) as world_bake.solve_stage() runs it:
 
     python3 -m unittest tests.test_gem_nodes
 """
+# reads: world
 import json
 import os
 import sys

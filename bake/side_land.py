@@ -651,7 +651,7 @@ def middles_mask(shape, box, plates):
 
 
 def cores_mask(shape, rooms):
-    """Bool: every room's core (heights.json rooms[].core [i0, i1, j0, j1], the fine points its floor stands on: bake/ground_census.py
+    """Bool: every room's core (heights.json rooms[].core [i0, i1, j0, j1], the fine points its floor stands on: bake/tools/ground_census.py
     floor_seams() reads a hollow there): a notch lets go a stand's rim, never a floor's core. 98046 Grassy Meadow (the doors package,
     2026-12-03): the climb east down to 98040 was notched 1.9 into the core's east column, a ground seam once the floor rose 0.4."""
     out = np.zeros(shape, bool)

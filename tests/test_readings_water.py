@@ -12,6 +12,7 @@ a foot); a room that says neither leaves the side to the drawn drop; a quote tha
 between storeys with no side place nothing; a hand's waterfall wins. Shipped: the Top of the Falls falls down its down
 exit, the Falls of Nimrodel over their FLOW side, and every entry carries its provenance.
 """
+# reads: world
 import json
 import os
 import sys

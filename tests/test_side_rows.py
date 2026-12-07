@@ -7,6 +7,7 @@ one nothing draws and nothing says why (the census's `no_record`): tests/side_ba
     python3 -m unittest tests.test_side_rows
     MUME_WORLD_FINE=<a preview bake's folder> python3 -m unittest tests.test_side_rows
 """
+# reads: world
 import gzip
 import json
 import os

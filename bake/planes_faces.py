@@ -444,9 +444,7 @@ def sub_inputs(inputs, cells, extra):
     x0, x1, y0, y1 = cells
     keep = [s for s in inputs["specs"] if x0 - extra - 0.5 <= s["rect"][0] + s["rect"][2] / 2 < x1 + extra + 0.5
             and y0 - extra - 0.5 <= s["rect"][1] + s["rect"][3] / 2 < y1 + extra + 0.5]
-    sub = dict(inputs)
-    sub["specs"] = keep
-    return sub
+    return inputs.replaced(specs=keep)
 
 
 # =================================================================================================================================

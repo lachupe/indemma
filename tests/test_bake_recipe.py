@@ -1,5 +1,6 @@
 """One recipe in code (BAKE.7): release.sh's dry run prints what bake/recipe.py returns, the baseline and the quick world
 take their commands from it, and the Arda inputs have one resolver (store_paths.arda())."""
+# reads: world
 import os
 import shlex
 import subprocess
@@ -90,7 +91,7 @@ class ReleaseDryRun(unittest.TestCase):
         for number, commands in self.every.items():
             for words in commands:
                 for script, flag in writers.items():
-                    if script not in words or "--verify" in words:
+                    if script not in words:
                         continue
                     named = [words[at + 1] for at, w in enumerate(words) if w == flag] if not flag.endswith("=") else \
                         [w.split("=", 1)[1] for w in words if w.startswith(flag)]

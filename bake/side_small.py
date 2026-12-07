@@ -571,7 +571,7 @@ def way_unseen(world, e, way):
     A cellar drawn on its house's rectangle (6169 under 6168, 9175 under 9174) is drawn alone, so the house's doors on the same line (6168's to
     6166, 9174's out to the land) are never walked through the cellar's wall: that wall stands whole, with no door-wide gap, as any closed side
     with no exit (B5 gaps, 2026-11-28). The one rule of side_kits.lay()'s twin gap (same_place()), a course's cleared ways (side_pieces.run()),
-    a small room's ways and T3 (in_way()); tools/closed_opened_census.py counts the gaps it leaves (gap_unseen_way)."""
+    a small room's ways and T3 (in_way()); bake/tools/closed_opened_census.py counts the gaps it leaves (gap_unseen_way)."""
     from bake import side_miniature
     storeys, mine = world.get("mini_storeys"), rooms_of(e)
     return bool(storeys) and any(not any(side_miniature.drawn_with(storeys, t, r) for r in mine) for t in rooms_of(way) - mine)

@@ -208,7 +208,7 @@ def interface_keys(world, edges):
     town's streets as anywhere else, so such a side gets what closes it (its stated closure, a building's wall, its course): 56 sides with
     no exit of towns and other places stood bare by this rule on main's bake.
     On the world's land the same holds by the rule (Hills before a Gate 120584 south: "exit south must be blocked"; 119 sides), but it is
-    closed too (LAND_HELD False since 2026-11-15): the land's course there is a low bank or a shore on 53 of them, which tools/doors_census.py
+    closed too (LAND_HELD False since 2026-11-15): the land's course there is a low bank or a shore on 53 of them, which bake/tools/doors_census.py
     counts `d_soft_closed`; the user raised that ceiling 5442 -> 5471 (tests/doors_census_ratchet.json). Measured: T0-T9 0, walkable sides 0.
     LAND_HELD True would hold the land back again."""
     closed = {e["key"] for e in edges if e.get("kind") in NO_EXIT} if world.get("framed") or not LAND_HELD else set()

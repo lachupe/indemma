@@ -1,4 +1,4 @@
-"""bake/verify.py wayin_unrecorded(): every two-way DRAWN edge has a way-in row in mouth_seats.json `drawn` (fact wayin.drawn).
+"""bake/tools/verify.py wayin_unrecorded(): every two-way DRAWN edge has a way-in row in mouth_seats.json `drawn` (fact wayin.drawn).
 
     python3 -m unittest tests.test_wayin_recorded
 """
@@ -10,7 +10,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from bake import verify  # noqa: E402
+from bake.tools import verify  # noqa: E402
 
 
 def world(folder, rows, drawn):

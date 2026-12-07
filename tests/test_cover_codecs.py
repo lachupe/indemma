@@ -3,6 +3,7 @@ numbers (parsed back from their text); the bytes pack and split back; the kinds 
 
     python3 -m unittest tests.test_cover_codecs
 """
+# reads: world
 import os
 import re
 import sys

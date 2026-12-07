@@ -18,7 +18,7 @@ The key (parts(), surface_resume.key_parts(), so a miss names the parts that cha
   constant or anything referenced at import time, counts too), with the C kernels beside bake/native.py and the code graphs of the
   caches a pass may hit (IN_PASS_CACHES: a hit runs less code than the miss it replays). The list is kept with each entry (its parts'
   names) and a lookup hashes those files as they are now: an edit that makes a pass run a new file is itself an edit of a recorded one.
-  Not the key's own machinery (KEY_MACHINERY: manifest.py, verify.py, needs.py, which shape no shift).
+  Not the key's own machinery (KEY_MACHINERY: manifest.py, needs.py, which shape no shift).
 A record made while a pass forked a worker is not kept (the worker's files are not seen)."""
 from __future__ import annotations
 
@@ -43,14 +43,14 @@ KEEP = 4
 # tiled steps' pieces (a story pass solves no surface and its first solve is cold: bake/tile_keep.py, world_bake.py). The arguments naming an input are
 # hashed by their content (manifest.ARGUMENT_INPUTS) instead of their path.
 NOT_SHAPING = ("out", "preview", "table", "census", "surface_dump", "surface_cache", "surface_resume", "surface_workers", "snapshots",
-               "snapshot_label", "snapshot_run", "from_stage", "force", "status", "verify", "manifest_only", "story_shifts",
+               "snapshot_label", "snapshot_run", "from_stage", "force", "status", "manifest_only", "story_shifts",
                "story_shifts_out", "story_shifts_only", "story_cache", "story_check", "tile_pieces")
 # the stages a story pass runs (snapshots.ORDER up to fine_field)
 PASS_STAGES = ("read", "fit", "solve", "land", "fine_field")
 # entry modules of the caches a pass may hit (a hit replays what their code made): their import graphs join the recorded code
 IN_PASS_CACHES = ("bake.arda", "bake.arda_cache", "bake.native_cache")
 # the keys' machinery: run during a pass (the stamp's and the field's keys) but shapes no shift (PLAN slice C: not in any code key)
-KEY_MACHINERY = ("bake/manifest.py", "bake/verify.py", "bake/needs.py")
+KEY_MACHINERY = ("bake/manifest.py", "bake/needs.py")
 # this module is the cache's code
 OWN = ("bake/story_cache.py",)
 
