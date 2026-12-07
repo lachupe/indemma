@@ -104,6 +104,7 @@ func run() -> void:
 	check_copies(sphere, box)
 	check_imported()
 	check_held(sphere, box)
+	check_helpers(sphere, box)
 
 	var piece: String = "tree_broadleaf"
 	var model: Mesh = NatureKit.mesh(piece)
@@ -293,6 +294,39 @@ func check_held(sphere: Array, box: Array) -> void:
 		"a picture kept with keep_image() reads without the GPU: %s" % str(counted))
 	check(got != null and got.get_data() == texture.get_image().get_data() and got.get_format() == texture.get_image().get_format(),
 		"and is the texture's")
+
+func check_helpers(sphere: Array, box: Array) -> void:
+	var place := Transform3D(Basis(Vector3.UP, 0.7).scaled(Vector3(2.0, 0.5, 1.5)), Vector3(3.0, 1.0, -2.0))
+	var kept := ArrayMesh.new()
+	GpuReadback.add_surface(kept, Mesh.PRIMITIVE_TRIANGLES, sphere)
+	var cube := BoxMesh.new()
+	for source: Mesh in [kept, cube]:
+		var engine := SurfaceTool.new()
+		engine.begin(Mesh.PRIMITIVE_TRIANGLES)
+		engine.append_from(source, 0, place)
+		engine.append_from(source, 0, Transform3D.IDENTITY)
+		var ours := SurfaceTool.new()
+		ours.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var before: Dictionary = GpuReadback.count()
+		GpuReadback.append(ours, source, 0, place)
+		GpuReadback.append(ours, source, 0, Transform3D.IDENTITY)
+		check(GpuReadback.count()["meshes"] == before["meshes"], "append() of a %s reads nothing back" % source.get_class())
+		var want: Array = engine.commit_to_arrays()
+		var got: Array = ours.commit_to_arrays()
+		for slot: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_INDEX]:
+			check(want[slot] == got[slot], "append() of a %s gives the engine's arrays, slot %d" % [source.get_class(), slot])
+	var plain := ArrayMesh.new()
+	plain.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, box)
+	plain.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sphere)
+	var before_tri: Dictionary = GpuReadback.count()
+	var shape: TriangleMesh = GpuReadback.triangles(plain)
+	check(GpuReadback.count()["meshes"] - before_tri["meshes"] <= 2, "a mesh's triangles read each surface back at most once")
+	check(shape.get_faces() == plain.get_faces(), "triangles() gives the engine's faces")
+	before_tri = GpuReadback.count()
+	check(GpuReadback.triangles(plain) == shape and GpuReadback.count()["meshes"] == before_tri["meshes"],
+		"a mesh's triangles are kept: asked again, the same, nothing read back")
+	GpuReadback.keep(plain, 0, sphere)
+	check(GpuReadback.triangles(plain) != shape, "arrays kept anew drop the kept triangles")
 
 func _initialize() -> void:
 	call_deferred("run")
