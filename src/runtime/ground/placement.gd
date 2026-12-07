@@ -346,6 +346,44 @@ const LAND: StringName = &"placement_land"
 static func ground_through(layout: MapLayout, origin: Vector3i, to_window: Transform3D) -> Callable:
 	return land_through(layout.ground, origin, to_window)
 
+static func land_heights(land: GroundHeight, origin: Vector3i, to_window: Transform3D) -> Callable:
+	var back: Transform3D = to_window.affine_inverse()
+	var east: float = origin.x * Grid.SIZE
+	var south: float = origin.y * Grid.SIZE
+	return func(points: PackedVector3Array) -> PackedFloat32Array:
+		var flat := PackedVector3Array()
+		flat.resize(points.size())
+		for i: int in range(points.size()):
+			flat[i] = Vector3(points[i].x, 0.0, points[i].z)
+		var world: PackedVector3Array = to_window * flat
+		for i: int in range(world.size()):
+			var at: Vector3 = world[i]
+			world[i] = Vector3(at.x, land.land_at_point(at.x + east, at.z - south), at.z)
+		var home: PackedVector3Array = back * world
+		var out := PackedFloat32Array()
+		out.resize(home.size())
+		for i: int in range(home.size()):
+			out[i] = home[i].y
+		return out
+
+static func view_heights(view: Node) -> Callable:
+	if view != null and view.get("surfaced") == true and view.has_meta(LAND):
+		var land: Dictionary = view.get_meta(LAND)
+		var kept_ground: GroundHeight = land["ground"]
+		var placed: Transform3D = land["placed"]
+		return land_heights(kept_ground, Vector3i.ZERO, placed)
+	return each_point(view_ground(view))
+
+static func each_point(single: Callable) -> Callable:
+	if not single.is_valid():
+		return Callable()
+	return func(points: PackedVector3Array) -> PackedFloat32Array:
+		var out := PackedFloat32Array()
+		out.resize(points.size())
+		for i: int in range(points.size()):
+			out[i] = float(single.call(points[i]))
+		return out
+
 static func land_through(land: GroundHeight, origin: Vector3i, to_window: Transform3D) -> Callable:
 	var back: Transform3D = to_window.affine_inverse()
 	var east: float = origin.x * Grid.SIZE
