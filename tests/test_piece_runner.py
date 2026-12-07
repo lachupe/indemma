@@ -14,6 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake import piece_runner, store as store_mod  # noqa: E402
 from bake.dirty import Dirty  # noqa: E402
+from tests.step_codes import codes  # noqa: E402
 
 
 class _Unpicklable:
@@ -31,7 +32,8 @@ def _journal(path, workers):
     state = _Unpicklable(64)
     store = store_mod.Store(path)
     try:
-        d = Dirty("step", [], store=store, code="c")
+        with codes({"step": "c"}):
+            d = Dirty("step", [], store=store)
         fresh = piece_runner.compute("step", ["%02d" % i for i in range(64)], lambda k: state.rows[int(k)] * 2, workers=workers)
         for k in sorted(fresh):
             d.put("step:out", k, fresh[k])

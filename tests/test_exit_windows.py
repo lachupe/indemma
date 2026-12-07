@@ -1,19 +1,19 @@
 """FIX.833 hole 2c, the drawn check of exit.record (docs/contracts/facts.json): no piece stands in a corridor the side stage wrote beside
 side_pieces.bin (side_ways.json.gz `ways`: side_pieces.exit_way()'s rectangle and the keys T3 lets stand in it), asked with T3's own test
-(tools/place_walls_census.py exit_windows(), across_ways(), way_hits()), on made pieces, then on the shipped bake (data/world/side_pieces.bin
+(bake/tools/place_walls_census.py exit_windows(), across_ways(), way_hits()), on made pieces, then on the shipped bake (data/world/side_pieces.bin
 and edges.json.gz). Every side with a flagged exit is counted by what the file holds for it: a corridor, a way drawn as another room's face's
 marker (`over_wall`, Fable's call A, reported) or none (a failure).
 
     python3 -m unittest tests.test_exit_windows
 """
+# reads: world
 import os
 import sys
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)
-import place_walls_census as census  # noqa: E402
+from bake.tools import place_walls_census as census  # noqa: E402
 
 WORLD = os.path.join(ROOT, "data", "world")
 FOUND = os.path.join(ROOT, "data", "overlays", "found.json")

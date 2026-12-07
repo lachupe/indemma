@@ -152,7 +152,7 @@ def map_bound(map_path, root=ROOT, tier=None):
 # minutes in, in the bake's side stage; the stage's own path (bake/side_pieces.stage(), the bake's extras() runs it) with the package's code on
 # the world data/world holds (the kept release's) says the same in about three minutes. A rule failure is a red before the bake. Rest risk:
 # a branch that changes the land itself (stage 1 and the planes) can still fail only in the bake, on land this probe has not got.
-# The release verify's other rules (bake/verify.py verify_fine()) are not run here: they read the check-only files (rock.bin, corridors.bin)
+# The release verify's other rules (bake/tools/verify.py verify_fine()) are not run here: they read the check-only files (rock.bin, corridors.bin)
 # that the planes stage rewrites and neither the store's pack nor the keep holds as the release's verify read them.
 
 

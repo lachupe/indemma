@@ -4,6 +4,7 @@ A bake output is a file the manifest's OUTPUTS names (bake/manifest.py). A commi
 of one, or that a hand-run tool makes from the shipped land, makes bake N+1 depend on bake N. The offenders of today are listed
 below with the ticket that removes each; the test fails on a NEW offender and on an exception that no longer applies, so the list
 only shrinks."""
+# reads: world
 import hashlib
 import json
 import os

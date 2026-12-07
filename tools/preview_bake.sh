@@ -22,7 +22,7 @@
 #   --then=SPEC   after the bake, ONE look: a smoke (NAME or NAME_smoke, tests/NAME.gd) on the output, or an off-screen capture
 #                 `capture[:ROOM,ROOM[:DIR]]` (tools/render_capture_set.sh; rooms default to the first four of --area, DIR
 #                 to OUT/capture; views CAPTURE_VIEWS, default play,wide). Off screen only; it is the request CAPTURES=ask waits for.
-#   --verify      the bake's checks and the bake test suite on the SAME output, no new bake: world_bake.py --verify where a land bake
+#   --verify      the bake's checks and the bake test suite on the SAME output, no new bake: bake/tools/verify.py where a land bake
 #                 stands there, then the map tier against it (what land.sh and the old quick_gate --auto ran after a bake) compared
 #                 with main's reds. Alone it bakes nothing; with --steps/--stale it bakes first. It refuses (exit 5) when the output
 #                 is older than the branch's head or the tracked files changed since (the stamp, OUT/preview.stamp).
@@ -173,7 +173,7 @@ if [[ -n "$capture" ]]; then
   cap_dir="$(realpath -m "${cap_dir:-$out/capture}")"
   cmd_capture=(tools/render_capture_set.sh "$cap_dir" forward_plus "$cap_room")
 fi
-cmd_worldverify=(python3 tools/world_bake.py --verify "$out")
+cmd_worldverify=(python3 -m bake.tools.verify "$out")
 cmd_maptier=(tests/run_all.sh --tier=map --jobs=JOBS "--out=$out/verify-map" "--map=$map" --no-cache)
 
 show() { printf '    MUME_WORLD_FINE=%q' "$out"; printf ' %q' "$@"; echo; }
@@ -360,7 +360,7 @@ if (( verify )); then
   if [[ -f "$out/world.json" && ! -L "$out/world.json" ]]; then
     run_step world_verify "${cmd_worldverify[@]}"
   else
-    echo "    world_bake.py --verify: left out (no land bake in this output; the side pass checked its own rules)"
+    echo "    bake.tools.verify: left out (no land bake in this output; the side pass checked its own rules)"
   fi
   jobs="$GATE_JOBS"
   if [[ ! "$jobs" =~ ^[1-9][0-9]*$ ]]; then jobs="$(tools/godot_slot.sh --limit 2>/dev/null)"; [[ "$jobs" =~ ^[1-9][0-9]*$ ]] || jobs=1; (( jobs > 6 )) && jobs=6; fi

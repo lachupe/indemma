@@ -1,7 +1,7 @@
-"""FEAT.287: a hand summit under a gem's laid bed is read at the bed's level (bake/verify.py under_bed()), since the bed owns its ground."""
+"""FEAT.287: a hand summit under a gem's laid bed is read at the bed's level (bake/tools/verify.py under_bed()), since the bed owns its ground."""
 import unittest
 
-from bake import verify
+from bake.tools import verify
 
 
 class SummitUnderBed(unittest.TestCase):

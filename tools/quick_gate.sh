@@ -136,19 +136,10 @@ status=0
 # GATE_PHASE (the user, 2026-11-08: "If some tests would fail BEFORE bake - just run them before bake and not anymore after.
 # If some tests would only fail after bake, run them only after bake."): `before` runs every check but those that read the
 # baked world, `after` only those, unset both. A test reads the baked world when it is a smoke of the map tier (it loads
-# data/world) or a Python module whose code names data/world/, props.json.gz or a readings_ layer. land.sh --bake runs
+# data/world) or a Python module whose header has the line `# reads: world` (tools/lib/gate_phase.sh). land.sh --bake runs
 # `before` ahead of the bake and `after` behind it, so each test runs once.
 phase="${GATE_PHASE:-}"; unset GATE_PHASE   # for this gate only, never for what it starts (test_quick_gate runs gates of its own)
-reads_world() {
-  local name="$1"
-  if [[ "$name" == tests.* ]]; then grep -qE 'data/world/|"data", "world"|props\.json\.gz|readings_' "tests/${name#tests.}.py" 2>/dev/null; return; fi
-  case "$name" in scripts_compile_smoke) return 1 ;; esac
-  ! awk -v n="$name" '$1 == n && $2 == "fast" { found = 1 } END { exit !found }' tests/tiers.txt
-}
-in_phase() {
-  [[ -z "$phase" ]] && return 0
-  if reads_world "$1"; then [[ "$phase" == after ]]; else [[ "$phase" == before ]]; fi
-}
+source tools/lib/gate_phase.sh
 
 # NEEDS BAKE (2026-11-15: branch gates were red on checks of the shipped world each time the branch itself needed the bake,
 # and each time someone decided by hand that "it's the bake"). When bake/needs.py says data/world is not this tree's bake

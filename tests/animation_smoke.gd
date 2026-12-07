@@ -153,10 +153,10 @@ func creature_checks() -> void:
 		check(str(warg.action_clips.get("attack", "")).ends_with("Attack") and str(warg.action_clips.get("die", "")).ends_with("Death")
 			and str(warg.action_clips.get("hit_head", "")).ends_with("Idle_HitReact1"), "bites, flinches and dies: %s" % str(warg.action_clips))
 		warg.free()
-	# The Tripo kraken, pinned by hand in mobs.json with its own clip names: Slam is its bash.
-	var mobs: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/mobs/mobs.json"))
-	var pin: Dictionary = ((mobs.get("mobs", mobs) as Dictionary).get("kraken", {}) as Dictionary).get("model", {})
-	check(str(pin.get("model", "")).ends_with("tripo/Fornost_Cephalopod_Tripo.glb"), "the kraken is pinned to the Tripo kraken: %s" % pin)
+	var database := MobDatabase.new()
+	check(database.load_file(), "the mob database loads")
+	var pin: Dictionary = database.assignment("kraken")
+	check(str(pin.get("model", "")).ends_with("tripo/Fornost_Cephalopod_Tripo.glb"), "the kraken is drawn as the Tripo kraken: %s" % pin)
 	var kraken_look: Dictionary = CreatureCatalogue.with_choice(catalogue.appearance_of("beast", ""), pin)
 	var kraken: EntityView = build(kraken_look)
 	await create_timer(0.2).timeout
@@ -176,7 +176,7 @@ func creature_checks() -> void:
 			"actions": {"attack": "Attack", "attack_heavy": "PoisonBite", "cast_release": "WebCast", "die": "Death"}},
 	}
 	for key: String in smobs:
-		var smob_pin: Dictionary = ((mobs.get("mobs", mobs) as Dictionary).get(key, {}) as Dictionary).get("model", {})
+		var smob_pin: Dictionary = database.assignment(key)
 		var look: Dictionary = CreatureCatalogue.with_choice(catalogue.appearance_of(str(smob_pin.get("archetype", "")), ""), smob_pin)
 		var body: EntityView = build(look)
 		await create_timer(0.2).timeout

@@ -6,6 +6,28 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-07 — Houses and caves keep their front stairs on a plate the land around them can carry
+
+## 2026-12-07 — The great eagle size test measures its drawn wingspan against the room
+
+## 2026-12-07 — The creature animation test draws each mob with the model made for it
+
+## 2026-12-07 — The sea colour test checks colours, not shader wording
+
+## 2026-12-07 — The map tool's room query is tested against today's room ids
+
+## 2026-12-07 — Huts and small houses by water no longer stand with a corner in the water (Hidden Islet)
+
+## 2026-12-07 — An edit of the planes stage's tile steps (bake/planes_region.py) now reruns the planes step only, not the land, surface, paint and side steps.
+
+## 2026-12-07 — Ways down from cave rooms to rooms below that are not caves stand over the way up again.
+
+## 2026-12-07 — none of its own; the entrance test fix above carries the entry.
+
+## 2026-12-07 — The entrance tests read a cave mouth at the water, as under a bridge, by one rule.
+
+## 2026-12-07 — Two bake tests know the bake tools now live in bake/tools/.
+
 ## 2026-12-06 — Requests of 2026-12-06 filed: five map edits (MAPEDIT.1365-1369) and six reports held by the doors, double-wall and house-scale fixes.
 
 ## 2026-12-06 — Two map tests (discovery, ground_build) hand finish_load the landmark registry again; FIX.968 lists six further map-tier reds.
@@ -275,25 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-04 — a door's leaf hangs on the face whose wall the side stage laid (its seat), not on face a by default
 
 ## 2026-12-04 — Rivers inside instances run as one body: Tharbad's Greyflood flows through its water gates and under its bridges with no dam of land or dry hole, between banks, and on past the town in a wandering course
-
-## 2026-12-04 — the side stage gets the one writer of what stands on a way's faces (face.wall), not yet called
-
-## 2026-12-04 — The layout pipeline smoke test is green again and checks that its reference loader marks the map the same way.
-
-## 2026-12-04 — The minimap draws the exits between rooms in the same yellow as the normal view.
-
-## 2026-12-04 — The minimap draws lines between rooms that are not a step apart, one-way arrowheads, stubs to other levels, and the map's own texts, lines and arrows as MMapper does
-
-## 2026-12-04 — Random exits keep their open side and arrow, with the magic mist at the exit (FIX.902); the mist is checked on ways to rooms not across their side.
-
-## 2026-12-04 — A cave entered from the river under a bridge now shows a dark opening in the bridge's stone abutment instead of a rock standing in the water (Tharbad's crack into A Dark Tunnel).
-
-## 2026-12-04 — Shire hobbit holes no longer wear a house's entrance, and the small turfed hobbit hole stands again, sunk into its hill.
-
-## 2026-12-04 — A way down from a room up in a tree is a ladder, never a slope or stairs taken from the words of the room below
-
-## 2026-12-04 — The cave shell cuts a way's opening where the game draws the way in rooms larger or smaller than one cell (104839's way up was cut 4.1 units off its rope).
-
-## 2026-12-04 — A way down from a room standing over a building (a tree's deck, a roof) is no longer covered by a pale slab under its floor.
-
-## 2026-12-04 — A keeper with no free spot in view no longer stands in a doorway.

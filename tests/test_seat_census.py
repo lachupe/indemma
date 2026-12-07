@@ -1,9 +1,9 @@
-"""bake/seat_census.py on small synthetic land: the measures of one way-in model (sill, size, footing, door, reuse)."""
+"""bake/tools/seat_census.py on small synthetic land: the measures of one way-in model (sill, size, footing, door, reuse)."""
 import unittest
 
 import numpy as np
 
-from bake import seat_census as sc
+from bake.tools import seat_census as sc
 
 
 def grid(fn, n=24):

@@ -763,8 +763,8 @@ def land_key(world_dir=WORLD):
             digest.update(b'missing')
         elif name == 'world.json':
             # the land world.json describes, not the run that wrote it: its timings and the folder's own path are not the land
-            # (bake/compare.py's normalise(), the one list of a bake's volatile keys), so two bakes of one land share the key
-            from bake.compare import canonical, normalise
+            # (bake/volatile.py normalise(), the one list of a bake's volatile keys), so two bakes of one land share the key
+            from bake.volatile import canonical, normalise
             with open(path, 'rb') as f:
                 raw = f.read()
             try:

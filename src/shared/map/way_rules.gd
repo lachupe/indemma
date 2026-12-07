@@ -341,8 +341,8 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 	return result
 
 ## Whether the way from `id` to `far` leads into (or out of) a space a hand placed, its two rooms in different frames: its two ends meet
-## only where the room's own rules put it, so neither the shell's rule places it (shell_placed()) nor the shell seats it (bake_ways.gd
-## `keep_spot`, bake/way_records.py shell_spots()).
+## only where the room's own rules put it, so neither the shell's rule places it (shell_placed()) nor the shell moves its spot (bake_ways.gd
+## `keep_spot`; bake/way_records.py shell_spots() `stays`: its arrow alone is seated).
 static func into_hand_space(layout: MapLayout, id: String, far: String) -> bool:
 	if layout == null or not layout.rooms.has(id) or not layout.rooms.has(far) or layout.frame_of(far) == layout.frame_of(id):
 		return false
@@ -1119,7 +1119,7 @@ static func arrange(ways: Dictionary, depths_of: Dictionary, doorways: Array[boo
 		moving["stepped"] = slot
 		return
 
-## How far a way's piece may cross another room's rectangle on both axes, in units (tools/vertical_ways_census.py PIECE_CROSS).
+## How far a way's piece may cross another room's rectangle on both axes, in units (bake/tools/vertical_ways_census.py PIECE_CROSS).
 const PIECE_CROSS: float = 0.3
 ## How far (cells) a room's rectangle may fall short of another's and still count as drawn inside it (crossed_rooms()).
 const ENCLOSE_SLACK: float = 0.01
@@ -1141,7 +1141,7 @@ static func piece_rect(layout: MapLayout, id: String, direction: String, anchor:
 ## The other rooms of the frame and storey whose rectangle the way's piece crosses by more than PIECE_CROSS on both axes: a room drawn
 ## over part of this room's rectangle (inside it, stretched or placed off its cell over it). A room whose rectangle holds this room's whole
 ## (this room drawn inside it: room.stand_points) is no neighbour: every piece of this room stands on it. The census's class
-## piece_into_neighbour (tools/vertical_ways_census.py, the same measure).
+## piece_into_neighbour (bake/tools/vertical_ways_census.py, the same measure).
 static func crossed_rooms(layout: MapLayout, id: String, direction: String, anchor: Dictionary) -> Array[String]:
 	var found: Array[String] = []
 	var piece: Rect2 = piece_rect(layout, id, direction, anchor)

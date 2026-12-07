@@ -2,10 +2,13 @@
 decided once by the edge step with no land (bake/steps/bake_edges.gd, FrontStairs.made()), exported by bake/transform_edges.py as
 front_stairs.json beside its table, read by the bake facts step (its folder holds them and no land), copied into each stage's folder by
 the land bake (tools/world_bake.py), and read by every load with land through RoomLayout.placed_ways(). The ways step writes those rooms'
-records as the file says: in a bake folder holding both files, every room of front_stairs.json has way records equal to its entry.
+records as the file says: in a bake folder holding both files, every room of front_stairs.json has way records equal to its entry. A
+front stair never moves (its spot is kept, bake/way_records.py shell_spots()): only its arrow may part from the file, and only where
+the cave shell seated it (`seated_by`).
 
     python3 -m unittest tests.test_front_stairs
 """
+# reads: world
 import gzip
 import json
 import os
@@ -91,7 +94,7 @@ def bake_folder():
     return os.environ.get("MUME_WORLD_FINE") or os.path.join(ROOT, "data", "world")
 
 
-SEATED = ("at", "support", "arrow_off")
+SEATED = ("arrow_off",)
 
 
 class OneAnswer(unittest.TestCase):
@@ -112,7 +115,7 @@ class OneAnswer(unittest.TestCase):
                     parted.append("%s:%s" % (room, direction))
                 elif any(record.get(field) != entry.get(field) for field in SEATED) and record.get("seated_by") != "shell":
                     parted.append("%s:%s" % (room, direction))
-        self.assertEqual(parted, [], "front stairs whose way records part from the file where the cave shell did not seat them")
+        self.assertEqual(parted, [], "front stairs whose way records part from the file in more than an arrow the cave shell seated")
 
 
 if __name__ == "__main__":

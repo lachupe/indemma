@@ -1,6 +1,7 @@
 """tools/readings_ceilings.py (TODO FEAT.18, step 1): the cloud room heights' proposals as the shipped layer
 data/overlays/readings_ceilings.json: a number is written as proposed with its provenance, a room without one is left
 out, and the shipped layer is what the tool writes from the proposals today."""
+# reads: world
 import json
 import os
 import sys

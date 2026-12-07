@@ -352,6 +352,26 @@ def rim_of(p):
     return [round(float(v), 2) for v in reach_at.min(axis=1)]
 
 
+def rim_radius(rim, bearing):
+    """The plate's rim (surface.json plates `rim`: radii at len(rim) bearings from east, counter clockwise) toward `bearing` (radians, an
+    array or a number), eased linearly bearing to bearing as the client reads it (PlateRim.radius_toward())."""
+    n = len(rim)
+    pos = (np.asarray(bearing, float) % (2.0 * math.pi)) / (2.0 * math.pi / n)
+    k0 = np.floor(pos).astype(int) % n
+    t = pos - np.floor(pos)
+    r = np.asarray(rim, float)
+    return r[k0] * (1.0 - t) + r[(k0 + 1) % n] * t
+
+
+def box_on_plate(rim, centre, box, margin):
+    """Whether the plan box (x0, y0, x1, y1) lies on the plate of `rim` round `centre` (east, north, the box's units) `margin` inside its rim:
+    its corners and the middles of its sides (RoomGround.opening_on(), the game's footing check of a way's opening)."""
+    x0, y0, x1, y1 = box
+    xs = np.array([x0, x1, x1, x0, (x0 + x1) / 2.0, x1, (x0 + x1) / 2.0, x0]) - centre[0]
+    ys = np.array([y0, y0, y1, y1, y0, (y0 + y1) / 2.0, y1, (y0 + y1) / 2.0]) - centre[1]
+    return bool(np.all(np.hypot(xs, ys) + margin <= rim_radius(rim, np.arctan2(ys, xs))))
+
+
 def eased_rim(r8):
     """The rim of a plate moved onto a core box (planes_faces.box_radii(): eight radii whose linear easing stays inside the box): those eight
     eased linearly to RIM_BEARINGS, as the client eases a rim, so its curve stays inside the box. Knots at every fourth bearing are the eight."""

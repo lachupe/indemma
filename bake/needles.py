@@ -2,7 +2,7 @@
 though"). A point of the land standing more than NEEDLE units over all the land within `reach` points round it is a needle; under all of
 it, a pit. A correct land has none: a smooth peak a grid can carry (its finest wave 8 points or more) stands well under a unit over its
 neighbours. The rule tests (tests/test_surface_blend.py NoNeedles, tests/test_constraint_pieces.py) and the ground census
-(bake/ground_census.py, two points round) read it here."""
+(bake/tools/ground_census.py, two points round) read it here."""
 from __future__ import annotations
 
 import numpy as np

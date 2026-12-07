@@ -8,6 +8,7 @@ origin, and the two pairs the user named (7051 under 7027, 6464 under 6465).
 
     python3 -m unittest tests/test_readings_climbs.py
 """
+# reads: world
 import json
 import os
 import sys
