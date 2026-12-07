@@ -734,34 +734,41 @@ SEAT_LIMIT = 4.6
 
 
 def flat_clusters(rooms, height, members, left_out):
-    """Groups of towns', buildings' and caves' rooms joined by exits, each with one height: the mean
-    of the land at its ways in from the open (the rooms outside it an exit joins), or of its own
-    rooms where it has none. MapLayout.settle_surface() lays them the same way, so that nothing
-    built or dug follows the land room by room."""
-    clusters = []
-    seen = set()
-    for start in members:
-        if start in seen or start in left_out or rooms[start]["terrain"] not in ENCLOSED_TERRAIN:
-            continue
-        group, queue = {start}, [start]
-        seen.add(start)
-        doors = []
-        while queue:
-            room = queue.pop()
-            for direction, targets, _ in rooms[room]["exits"]:
-                if direction not in COMPASS and direction not in ("up", "down"):
+    """Groups of towns', buildings' and caves' rooms joined by exits either way, each with one height: the mean of the land at its ways in
+    from the open (the rooms outside it an exit joins), or of its own rooms where it has none. A group is the same whatever order the rooms
+    come in (a one-way exit joins its two rooms as a two-way one does) and its level is an exact sum (FIX.984, FIX.365): no set's order,
+    which moves with Python's hash seed, reaches the land. The groups come in the order of their first room id, read as text."""
+    inside = sorted((r for r in members if r not in left_out and rooms[r]["terrain"] in ENCLOSED_TERRAIN), key=str)
+    parent = {r: r for r in inside}
+
+    def find(r):
+        while parent[r] != r:
+            parent[r] = parent[parent[r]]
+            r = parent[r]
+        return r
+
+    doors = collections.defaultdict(list)
+    for room in inside:
+        for direction, targets, _ in rooms[room]["exits"]:
+            if direction not in COMPASS and direction not in ("up", "down"):
+                continue
+            for other in targets:
+                if other not in rooms or other in left_out or other not in members:
                     continue
-                for other in targets:
-                    if other not in rooms or other in left_out or other not in members:
-                        continue
-                    if rooms[other]["terrain"] in ENCLOSED_TERRAIN:
-                        if other not in seen:
-                            seen.add(other)
-                            group.add(other)
-                            queue.append(other)
-                    elif rooms[other]["z"] == 0 and other in height:
-                        doors.append(height[other])
-        level = sum(doors) / len(doors) if doors else sum(height.get(r, 0.0) for r in group) / len(group)
+                if other in parent:
+                    a, b = find(room), find(other)
+                    if a != b:
+                        parent[max(a, b, key=str)] = min(a, b, key=str)
+                elif rooms[other]["z"] == 0 and other in height:
+                    doors[room].append(height[other])
+    groups = collections.defaultdict(set)
+    for room in inside:
+        groups[find(room)].add(room)
+    clusters = []
+    for root in sorted(groups, key=str):
+        group = groups[root]
+        ways_in = [value for room in group for value in doors[room]]
+        level = math.fsum(ways_in) / len(ways_in) if ways_in else math.fsum(height.get(r, 0.0) for r in group) / len(group)
         clusters.append((group, level))
     return clusters
 
@@ -773,12 +780,14 @@ def corridor_cells(rooms, height, members, flat, left_out, paths=()):
     """The empty cells an exit crosses between two rooms of the main body drawn apart on a line, 2 to 5
     cells, each with the height running from the one room to the other; and which of them lie between
     two water rooms. MUME's roads and rivers are often drawn with gaps: the land in the gaps kept the
-    mountain's height and stood up as a fin between two rooms of a river or a pass."""
-    # A cell a room of a local space stood in is empty in the world: the land is drawn there.
+    mountain's height and stood up as a fin between two rooms of a river or a pass. A cell a room of a local space stood in is empty in
+    the world: the land is drawn there. The client's trodden paths (bake_paths(), docs/current/ground-and-ways.md, "Trodden paths" P5): the
+    land along a course's free cells, bent ones too, runs from the one room's floor to the other's; a river's cells are water. The rooms
+    are read in the order of their ids as text, so the cells' order and each cell's sum are the same under any hash seed (FIX.984)."""
     taken = set((r["x"], r["y"]) for i, r in rooms.items() if r["z"] == 0 and i not in left_out)
     cells = collections.defaultdict(list)
     water = set()
-    for a in members:
+    for a in sorted(members, key=str):
         ra = rooms[a]
         if ra["z"] != 0 or a not in height:
             continue
@@ -804,8 +813,6 @@ def corridor_cells(rooms, height, members, flat, left_out, paths=()):
                     cells[cell].append(ha * (1.0 - t) + hb * t)
                     if both_water:
                         water.add(cell)
-    # The client's trodden paths (bake_paths(), docs/current/ground-and-ways.md, "Trodden paths" P5): the land along a course's free cells, bent ones
-    # too, runs from the one room's floor to the other's, step by step; a river's cells are water.
     for path in paths:
         a, b = path["from"], path["to"]
         ra, rb = rooms.get(a), rooms.get(b)

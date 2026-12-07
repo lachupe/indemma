@@ -41,11 +41,21 @@ tests/test_land_stage.py under tools/py_tests.sh (random seed), twice.
 - 2026-12-07, the Bake reshaping coordinator through the laptop coordinator: file as P2, bake reproducibility (the land-store-out
   worker's finding). The bake pins PYTHONHASHSEED=0 (tools/world_bake.py, bake/surface_bake.py, bake/transform.py).
 
+- 2026-12-07, arch worker: the leak is in bake/room_heights.py, not the fixture. flat_clusters() walked its members (a set of room id
+  strings) in set order; a one-way exit between two built rooms joined them only when the walk started at the room it leaves, so the
+  groups, their count and their levels moved with the seed (land_lay.laid's report flat_clusters differed). Its sums ran over sets too.
+  corridor_cells() read the members in set order, so the cells' order and a cell's sum moved. On the made-up land of
+  tests/test_land_stage.py (fix/land-store-out), rooms_height, surface and height_report differed under seeds 1 and 2; with the fix,
+  every field of the stage is equal under seeds 1, 2 and 3 for all four shapes. The real bake pins seed 0, so its land changes once
+  (groups joined by one-way exits become one group).
+
 ## Handoff / resume
 
 Updated: 2026-12-07
-Commit: none
-Implemented: none
-Validation: none
-Next action: run the fixture's land stage under seeds 1 and 2 and diff the outputs to the first set iteration that differs
-Blockers / unverified: whether the leak is in the fixture or the stage
+Commit: fix/flat-clusters-order
+Implemented: flat_clusters() groups rooms joined by exits either way (union-find, order free), sums with math.fsum, lists the groups by
+first id; corridor_cells() reads its members in id order; facts row room.built_group_level; tests/test_land_lay.py: the land laid is the
+same bytes under three hash seeds (subprocesses), a built group is the same in any order (both fail on the old code)
+Validation: tests/test_land_lay.py, tests/test_world_bake.py; the whole land stage on the made-up land equal under seeds 1, 2, 3
+Next action: a package bake (the land changes once where built rooms join by a one-way exit); then FIX.365's open part
+Blockers / unverified: the real map's count of groups the one-way exits joined is not measured before the bake

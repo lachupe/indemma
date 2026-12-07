@@ -3,10 +3,13 @@ nothing they do not read."""
 import copy
 import dataclasses
 import pickle
+import os
 import random
+import subprocess
+import sys
 import unittest
 
-from bake import land_lay
+from bake import land_lay, room_heights
 from bake.warp import DEM_LEFT, DEM_TOP
 
 TERRAINS = ("FIELD", "FIELD", "ROAD", "WATER", "CITY", "INDOORS", "MOUNTAINS")
@@ -138,6 +141,43 @@ class TheRecordIsAllTheyRead(unittest.TestCase):
         self.assertEqual(len(land), inputs.width * inputs.rows)
         for index, value in rooms_height.items():
             self.assertEqual(land[index], value)
+
+
+LAID_UNDER_A_SEED = """
+import hashlib, pickle, sys
+sys.path.insert(0, sys.argv[1])
+from bake import land_lay
+from tests import test_land_lay
+for seed in range(3):
+    inputs, height = test_land_lay.made_up(seed)
+    report = {}
+    rooms_height, water = land_lay.laid(inputs, height, report)
+    surface = land_lay.blended(inputs, rooms_height)
+    print(hashlib.sha256(pickle.dumps((list(rooms_height.items()), sorted(water), report, list(surface)))).hexdigest())
+"""
+
+
+def room(x, y, terrain, exits=()):
+    return {"x": x, "y": y, "z": 0, "terrain": terrain, "exits": [(d, [t], None) for d, t in exits]}
+
+
+class AnyHashSeedTheSameLand(unittest.TestCase):
+    def test_the_land_laid_is_the_same_bytes_under_any_hash_seed(self):
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        made = {subprocess.run([sys.executable, "-c", LAID_UNDER_A_SEED, root], capture_output=True, text=True, check=True,
+                               env=dict(os.environ, PYTHONHASHSEED=seed)).stdout for seed in ("1", "2", "3")}
+        self.assertEqual(len(made), 1, made)
+
+    def test_a_built_group_is_the_same_whatever_order_its_rooms_come_in(self):
+        rooms = {"10": room(0, 0, "CITY", [("east", "11")]), "11": room(1, 0, "CITY"), "12": room(2, 0, "INDOORS", [("west", "11")]),
+                 "20": room(0, 1, "FIELD", [("south", "10")]), "13": room(1, 1, "CITY", [("south", "11"), ("north", "21")]),
+                 "21": room(1, 2, "FIELD")}
+        height = {"10": 1.0, "11": 2.0, "12": 3.0, "13": 4.0, "20": 0.1, "21": 0.7}
+        made = set()
+        for order in (["10", "11", "12", "13", "20", "21"], ["21", "20", "13", "12", "11", "10"], ["12", "20", "10", "21", "13", "11"]):
+            clusters = room_heights.flat_clusters(rooms, height, order, set())
+            made.add(tuple((tuple(sorted(group)), level) for group, level in clusters))
+        self.assertEqual(made, {((("10", "11", "12", "13"), 0.7),)})
 
 
 if __name__ == "__main__":

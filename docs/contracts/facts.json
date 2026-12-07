@@ -5953,6 +5953,26 @@
    "drawn_check": "tests/sloping_runs_smoke.gd (the floors of two rooms joined by a slope meet at their side)",
    "ticket": "FIX.970",
    "state": "settled"
+  },
+  {
+   "id": "room.built_group_level",
+   "sees": "the one height a town's, building's or cave's rooms joined by exits (either way) stand at: the mean of the land at the group's ways in from the open, or of its own rooms with none; the same group and level under any room order or hash seed",
+   "stage": "3 bake Python",
+   "owner": "bake/room_heights.py:flat_clusters",
+   "record": "the coarse land under the group's rooms (bake/land_lay.py:laid, heights.json `report` flat_clusters); the story's `cluster_of` (rooms it holds)",
+   "readers": [
+    "bake/land_lay.py:laid",
+    "bake/story.py",
+    "tools/world_bake.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_land_lay.py"
+   ],
+   "drawn_check": "tests/test_land_lay.py (a group the same in any order; the land laid the same bytes under three hash seeds)",
+   "ticket": "FIX.984",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
