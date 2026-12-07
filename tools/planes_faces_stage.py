@@ -750,6 +750,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     was_closed = {rid: r.get("sides") for rid, r in hdoc["rooms"].items()}; report["closed_sides"] = closed_sides.stage(hdoc["rooms"], folder, map_path, landform_field.canyon_rooms(land))   # BAKE.5 S3 step 2: every closed side, on the final land
     report["exit_sides"] = side_record.apply_map(hdoc["rooms"], map_path); report["opened_sides"] = side_record.opened_since(was_closed, hdoc["rooms"])   # the exits rule: the last word on a side's letter; borders design §7: the sides C before closed_sides and not now
     report["arches"] = arch_verdicts(hdoc, folder.load("water.json"))
+    footprint_levels.lay_meets(hdoc["spaces"], hdoc["rooms"], feet)
     report["footprint_levels"] = {"by": feet["by"], "unlevelled": feet["unlevelled"],
                                   "left_off": footprint_levels.left_off(feet["spec"], hdoc["rooms"], feet["blocks"], feet["box"], feet["storeys"], hdoc["spaces"], feet["by"])}
     folder.dump("heights.json", hdoc)

@@ -652,6 +652,12 @@ static func space_level(ground: GroundHeight, space: StringName) -> float:
 	var entry: Variant = ground.surface.space_heights.get(str(space))
 	return float((entry as Dictionary)["level"]) if entry is Dictionary and (entry as Dictionary).has("level") else NAN
 
+static func space_meets(ground: GroundHeight, space: StringName) -> Array:
+	if ground.surface == null or ground.source != GroundHeight.Source.FINE:
+		return []
+	var entry: Variant = ground.surface.space_heights.get(str(space))
+	return (entry as Dictionary).get("meets", []) if entry is Dictionary and (entry as Dictionary).get("meets") is Array else []
+
 ## The floor the bake gave a realised room of a miniature, off its storey's level (GroundHeight.room_floor()); NAN where it says none (a
 ## land room has its own, GroundHeight.fine_floor()).
 static func baked_floor(ground: GroundHeight, id: String) -> float:

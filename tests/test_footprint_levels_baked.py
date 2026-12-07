@@ -17,6 +17,8 @@ class EveryWorldFootprintHasItsLevel(unittest.TestCase):
             spaces = json.load(handle).get("spaces")
         self.assertTrue(spaces, "heights.json holds no `spaces` levels")
         self.assertEqual(sorted(report["footprint_levels"]["by"]), sorted(spaces))
+        self.assertEqual([sid for sid, entry in sorted(spaces.items()) if not isinstance(entry.get("meets"), list)], [],
+                         "spaces with no `meets` list (bake/footprint_levels.py:meets)")
 
 
 if __name__ == "__main__":

@@ -428,11 +428,11 @@ static func _cell_grounds_body(catalogue: MapCatalogue, overlay: MapOverlay, id:
 				var there: Vector3i = layout.cell_of(id) + Vector3i(east, -south, 0)
 				var other: String = ground_room(layout, frame, there)
 				same = other == id
-				ground = (foot_across(catalogue, overlay, id, there, Vector2i(east, -south)) if frame == MapLayout.WORLD else []) if other.is_empty() \
+				ground = (foot_across(catalogue, overlay, id, there) if frame == MapLayout.WORLD else []) if other.is_empty() \
 					else own if other == id else blend_ground(catalogue, overlay, other)
 			elif east != 0 or south != 0:
 				var other: String = cell_room(layout, id, east, south)
-				ground = (foot_across(catalogue, overlay, id, layout.around_cell(id, east, -south), Vector2i(east, -south)) if frame == MapLayout.WORLD else []) \
+				ground = (foot_across(catalogue, overlay, id, layout.around_cell(id, east, -south)) if frame == MapLayout.WORLD else []) \
 					if other.is_empty() else blend_ground(catalogue, overlay, other)
 			# A street meets the ground beside it only across a side nothing is built along (paving_open()).
 			if not ground.is_empty() and not same and (int(own[0]) in STREET_KINDS or int(ground[0]) in STREET_KINDS) \
@@ -926,8 +926,8 @@ static func room_join(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 				return STRAIGHT
 			return GROUND
 		FOOT:
-			var step: Vector3i = Grid.OFFSETS[side]
-			return GROUND if room_meets_foot(catalogue, overlay, id, StringName(str(across[1])), Vector2i(step.x, step.y)) else STRAIGHT
+			var space := StringName(str(across[1]))
+			return GROUND if room_meets_foot(layout, id, space) and grounds_blend(catalogue, overlay, id, space) else STRAIGHT
 		OPEN:
 			var key: String = "spans|" + id
 			if not memo.has(key):
@@ -965,8 +965,7 @@ static func foot_join(catalogue: MapCatalogue, overlay: MapOverlay, space: Strin
 				memo["claimed"] = SpaceNesting.footprints(layout, MapLayout.WORLD)
 			return LAND if land_sides_of(layout, cell, memo["claimed"])[side] > 0.5 else STRAIGHT
 		ROOM:
-			var step: Vector3i = Grid.OFFSETS[side]
-			return GROUND if room_meets_foot(catalogue, overlay, str(across[1]), space, Vector2i(-step.x, -step.y)) else STRAIGHT
+			return GROUND if room_meets_foot(layout, str(across[1]), space) and grounds_blend(catalogue, overlay, str(across[1]), space) else STRAIGHT
 		FOOT:
 			var other := StringName(str(across[1]))
 			if other == space:
@@ -998,28 +997,11 @@ static func foot_ground(catalogue: MapCatalogue, overlay: MapOverlay, space: Str
 		else Color(str(overlay.resolve(catalogue, outside).get("ground_color", fallback)))
 	return [kind, colour, 0.0]
 
-static func room_meets_foot(catalogue: MapCatalogue, overlay: MapOverlay, id: String, space: StringName, toward: Vector2i) -> bool:
-	return room_foot_gap(catalogue, overlay, id, space) < INF and open_toward(catalogue.layout, id, toward)
+static func room_meets_foot(layout: MapLayout, id: String, space: StringName) -> bool:
+	return id in (layout.space(space).get("meets", []) as Array)
 
-static func open_toward(layout: MapLayout, id: String, toward: Vector2i) -> bool:
-	if layout.story == null:
-		return true
-	for side: int in range(4):
-		var step: Vector3i = Grid.OFFSETS[side]
-		if (step.x != 0 and step.x == toward.x) or (step.y != 0 and step.y == toward.y):
-			var found: Dictionary = layout.story.side(id, side)
-			if bool(found["closed"]) or bool(found["climb"]):
-				return false
-	return true
-
-static func room_foot_gap(catalogue: MapCatalogue, overlay: MapOverlay, id: String, space: StringName) -> float:
-	var layout: MapLayout = catalogue.layout
-	if id.is_empty() or layout.frame_of(id) != MapLayout.WORLD or layout.realised(id) \
-			or absf(layout.ground.raise_of(id)) > MapElevation.SAME or blend_kind(catalogue, overlay, id) < 0:
-		return INF
-	if foot_ground(catalogue, overlay, space).is_empty():
-		return INF
-	return absf(layout.ground.room_floor(id) - float(layout.space(space).get("land", 0.0)))
+static func grounds_blend(catalogue: MapCatalogue, overlay: MapOverlay, id: String, space: StringName) -> bool:
+	return blend_kind(catalogue, overlay, id) >= 0 and not foot_ground(catalogue, overlay, space).is_empty()
 
 ## Whether two footprints beside each other meet as one ground: both blend (foot_ground()), within JOIN_GAP.
 static func feet_meet(catalogue: MapCatalogue, overlay: MapOverlay, a: StringName, b: StringName) -> bool:
@@ -1030,12 +1012,12 @@ static func feet_meet(catalogue: MapCatalogue, overlay: MapOverlay, a: StringNam
 		return false
 	return absf(float(layout.space(a).get("land", 0.0)) - float(layout.space(b).get("land", 0.0))) <= JOIN_GAP
 
-static func foot_across(catalogue: MapCatalogue, overlay: MapOverlay, id: String, cell: Vector3i, toward: Vector2i) -> Array:
+static func foot_across(catalogue: MapCatalogue, overlay: MapOverlay, id: String, cell: Vector3i) -> Array:
 	var layout: MapLayout = catalogue.layout
 	var space: Variant = SpaceNesting.footprints(layout, MapLayout.WORLD).get(cell)
 	if space == null or not lays_ground(layout, StringName(str(space)), cell):
 		return []
-	if not room_meets_foot(catalogue, overlay, id, StringName(str(space)), toward):
+	if not room_meets_foot(layout, id, StringName(str(space))) or blend_kind(catalogue, overlay, id) < 0:
 		return []
 	return foot_ground(catalogue, overlay, StringName(str(space)))
 
@@ -1061,7 +1043,7 @@ static func foot_cell_grounds(catalogue: MapCatalogue, overlay: MapOverlay, spac
 						if feet_meet(catalogue, overlay, space, StringName(str(there[1]))):
 							ground = foot_ground(catalogue, overlay, StringName(str(there[1])))
 					ROOM:
-						if room_meets_foot(catalogue, overlay, str(there[1]), space, Vector2i(-east, south)):
+						if room_meets_foot(catalogue.layout, str(there[1]), space) and blend_kind(catalogue, overlay, str(there[1])) >= 0:
 							ground = blend_ground(catalogue, overlay, str(there[1]))
 			if ground.is_empty():
 				cells.append(Color(0.0, 0.0, 0.0, 0.0))

@@ -16,6 +16,12 @@ over the cliff (the tunnel under Trail End, 8657 N and 123123 N). The bake gives
     5. no room beside: the land at the front Portal's spot.
 A footprint none of these reach has no level and is listed: a bake defect the rule test counts. Each level's rule is in the bake's report
 (`by`), never in the game's file.
+
+Whether a room and a footprint meet as one ground is the bake's too, where it knows both numbers: heights.json `spaces` {id: {"level",
+"meets": [room ids]}} (meets()), the rooms of storey 0 beside the footprint whose side letter toward it, after closed_sides and the exits
+rule, is neither C nor L, and whose floor is within LAND_STEP of its level, never a realised room of a miniature (its row has a
+"level"). A miniature's footprint meets none. The game's
+GroundEdges.room_meets_foot() reads that list and nothing else.
 """
 from __future__ import annotations
 
@@ -143,6 +149,27 @@ def left_off(spec, rooms, blocks, box, storeys, out, by):
                            for side, (dx, dy) in TOWARD.items() if rid in at.get((x + dx, y + dy), ())}
                 found.setdefault(sid, {})[rid] = (round(floor - level, 2), "".join(sorted(letters)))
     return found
+
+
+def meets(spec, rooms, blocks, box, storeys, out, by):
+    """{space id: [room ids]} for every space of `out`: the rooms that meet its footprint as one ground, by the final side letters."""
+    at = cells_of(blocks, box, storeys)
+    found = {}
+    for sid in sorted(out):
+        footprint = (spec.get(sid) or {}).get("footprint")
+        if by.get(sid) == "miniature" or not footprint:
+            found[sid] = []
+            continue
+        open_, _shut = beside(footprint, rooms, at)
+        level = out[sid]["level"]
+        found[sid] = sorted((rid for rid, floor in open_.items() if abs(floor - level) <= LAND_STEP and "level" not in rooms[rid]), key=int)
+    return found
+
+
+def lay_meets(spaces, rooms, feet):
+    """Writes meets() into heights.json `spaces` (`spaces`, as stage() gave it) on the rooms' final side letters."""
+    for sid, ids in meets(feet["spec"], rooms, feet["blocks"], feet["box"], feet["storeys"], spaces, feet["by"]).items():
+        spaces[sid]["meets"] = ids
 
 
 def stage(rooms, answer, miniatures, world, map_path):

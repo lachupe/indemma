@@ -83,29 +83,18 @@ func made_up_foot() -> void:
 		"fields": {"terrain": ["BUILDING"]}, "exits": {"south": {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["1"]}}})
 	map.rooms["1"]["exits"]["north"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["2"]}
 	var id := &"space:made-up"
-	var instance: Dictionary = lay_made_up(map, overlay, "instance", 6.5)
+	var instance: Dictionary = lay_made_up(map, overlay, "instance", 6.5, ["1"])
 	check(str(layout.front_way(id).get("room", "")) == "1", "The made-up space has its front way, outside at room 1")
-	var floor_: float = layout.ground.room_floor("1")
-	check(is_equal_approx(floor_, 5.0) and is_equal_approx(GroundEdges.room_foot_gap(map, overlay, "1", id), 1.5)
-		and GroundEdges.room_meets_foot(map, overlay, "1", id, Vector2i(0, 1)),
-		"A room and a footprint 1.5 apart meet as one ground: floor %.2f, gap %.2f, land %s" % [floor_, GroundEdges.room_foot_gap(map, overlay, "1", id), instance.get("land")])
-	var story := HeightStory.new()
-	layout.story = story
-	story.data = {"rooms": {"1": {"sides": "CFFF"}}}
-	check(not GroundEdges.room_meets_foot(map, overlay, "1", id, Vector2i(0, 1)) and GroundEdges.room_meets_foot(map, overlay, "1", id, Vector2i(1, 0)),
-		"... and stand apart across a side the bake closes (letter C), only that side")
-	check(not GroundEdges.room_meets_foot(map, overlay, "1", id, Vector2i(1, 1)), "... and at its corner")
-	story.data = {"rooms": {"1": {"sides": "SFFF"}}}
-	lay_made_up(map, overlay, "instance", 7.5)
-	check(GroundEdges.room_foot_gap(map, overlay, "1", id) > 2.0 and GroundEdges.room_meets_foot(map, overlay, "1", id, Vector2i(0, 1)),
-		"... and meet as one ground across an open slope (letter S) %.1f apart" % GroundEdges.room_foot_gap(map, overlay, "1", id))
-	layout.story = null
-	lay_made_up(map, overlay, "miniature", 5.0)
-	check(GroundEdges.room_foot_gap(map, overlay, "1", id) == INF, "A miniature's footprint never meets the land's ground, whatever the level")
+	check(GroundEdges.room_meets_foot(layout, "1", id) and GroundEdges.grounds_blend(map, overlay, "1", id),
+		"A room the bake says meets a footprint meets it as one ground: land %s, meets %s" % [instance.get("land"), instance.get("meets")])
+	lay_made_up(map, overlay, "instance", 6.5, [])
+	check(not GroundEdges.room_meets_foot(layout, "1", id), "... and one it leaves out does not, whatever the levels")
+	lay_made_up(map, overlay, "miniature", 5.0, ["1"])
+	check(not GroundEdges.grounds_blend(map, overlay, "1", id), "A miniature's footprint never blends with the land's ground")
 
 ## The made-up space, said as a hand's layer of schema 4 says it, loaded and laid out through the layout's own entry
 ## points (OverlayIO, apply_spaces()); returns its record.
-func lay_made_up(map: MapCatalogue, overlay: MapOverlay, display: String, level: float) -> Dictionary:
+func lay_made_up(map: MapCatalogue, overlay: MapOverlay, display: String, level: float, meets: Array) -> Dictionary:
 	var file: String = "user://ground-edges-%d.json" % OS.get_process_id()
 	AtomicFile.write_text(file, JSON.stringify({"schema": 4, "world": "mume", "spaces": {"space:made-up": {"name": "Made Up", "family": "house",
 		"rooms": ["2"], "front": "1 north", "display": display, "origin": "hand",
@@ -114,6 +103,7 @@ func lay_made_up(map: MapCatalogue, overlay: MapOverlay, display: String, level:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
 	map.layout.apply_spaces(overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), overlay.room_positions())
 	map.layout.space(&"space:made-up")["land"] = level
+	map.layout.space(&"space:made-up")["meets"] = meets
 	return map.layout.space(&"space:made-up")
 
 func real_map() -> void:
@@ -158,7 +148,7 @@ func real_map() -> void:
 	var ledges: int = 0
 	var examples: Dictionary[String, Array] = {}
 	var edges: int = 0
-	var foot_straight: Dictionary[String, int] = {"closed by the bake": 0, "without": 0, "never meet": 0, "ledge": 0}
+	var foot_straight: Dictionary[String, int] = {"not met by the bake": 0, "without": 0, "no blend": 0, "ledge": 0}
 	var unfaced: Array[String] = []
 	for cell: Vector3i in cells:
 		for side: int in range(4):
@@ -184,18 +174,16 @@ func real_map() -> void:
 				var room: String = str((a if room_first else b)["who"])
 				var space := StringName(str((b if room_first else a)["who"]))
 				var room_side: int = side if room_first else (side + 2) % 4
-				var step: Vector3i = Grid.OFFSETS[room_side]
 				if here == GroundEdges.STRAIGHT or there == GroundEdges.STRAIGHT:
-					var gap: float = GroundEdges.room_foot_gap(catalogue, overlay, room, space)
 					if RoomFacts.climb_side(layout, room) == room_side:
 						foot_straight["ledge"] += 1
-					elif gap == INF:
-						foot_straight["never meet"] += 1
-					elif not GroundEdges.open_toward(layout, room, Vector2i(step.x, step.y)):
-						foot_straight["closed by the bake"] += 1
+					elif not GroundEdges.room_meets_foot(layout, room, space):
+						foot_straight["not met by the bake"] += 1
+					elif not GroundEdges.grounds_blend(catalogue, overlay, room, space):
+						foot_straight["no blend"] += 1
 					else:
 						foot_straight["without"] += 1
-						unfaced.append("%s %s (%s) | %s, %.2f apart" % [room, Grid.SIDES[room_side], layout.room_name(room), space, gap])
+						unfaced.append("%s %s (%s) | %s" % [room, Grid.SIDES[room_side], layout.room_name(room), space])
 			# A room of dry land under a bridge is ground only to the water on its course (GroundEdges.cell_room()), while
 			# the rooms beside it take its ground for theirs: the one disagreement the rules always had, under the deck.
 			var under_deck: bool = [a, b].any(func(g: Dictionary) -> bool:
@@ -247,9 +235,9 @@ func real_map() -> void:
 	for pair: String in seams:
 		check(false, "No seam between open grounds within %.1f: %s (%d)" % [SEAM_GAP, pair, seams[pair]])
 	print("  joins: %s" % [joins])
-	print("  rooms and footprints apart (straight): %s; across a side the bake leaves open: %s" % [foot_straight, unfaced.slice(0, 12)])
+	print("  rooms and footprints apart (straight): %s; met by the bake: %s" % [foot_straight, unfaced.slice(0, 12)])
 	check(int(joins.get("room|foot ground", 0)) > 0, "Rooms and footprints meet as one ground somewhere")
-	check(unfaced.is_empty(), "A room and a footprint stand apart only across a side the bake closes (its letter); these do not: %s" % [unfaced.slice(0, 12)])
+	check(unfaced.is_empty(), "A room and a footprint the bake says meet (heights.json spaces `meets`) join as one ground where both blend; these do not: %s" % [unfaced.slice(0, 12)])
 	print("  streets' paving meeting the ground beside it as one ground: %d edges" % street_blends)
 	check(street_blends > 0, "A street's paving blends with the ground beside it somewhere (L3b): %d" % street_blends)
 	await check_foot_roads(catalogue)

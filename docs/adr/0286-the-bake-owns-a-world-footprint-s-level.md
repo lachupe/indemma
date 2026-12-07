@@ -23,11 +23,17 @@ the front Portal's spot. Each level's rule is in the bake's report (planes_faces
 game's file; the open rooms rule 3 leaves more than a step off are listed with their side letters (`left_off`), the red to
 report.
 
+Whether a room and a footprint meet as one ground is the bake's too, decided where it knows both numbers: heights.json `spaces`
+{id: {"level", "meets": [room ids]}} (bake/footprint_levels.py:meets()), the storey-0 rooms beside the footprint whose side toward
+it is open after closed_sides and the exits rule (neither C nor L) and whose floor stands within a step of the level; never a
+realised room of a miniature, and a miniature's footprint meets none. The game's GroundEdges.room_meets_foot() reads that list and
+nothing else; it keeps no gap and reads no side letter of its own.
+
 ## Why
 The footprint's ground is a decision about the land, and the bake owns the land: the game's mean crossed faces the words state.
 The side letters stay what the words and the land say; a footprint takes its height from where it really meets the rooms.
 
 ## Consequences
 A world space's ground moves where the mean crossed a face (83 of 295 footprints by rules 1-2 more than 0.5; the largest,
-entrance-to-a-cave, 55.4 to 82.2). The client's room|footprint join reads the side letter (FIX.971's client half), with no gap
-of its own.
+entrance-to-a-cave, 55.4 to 82.2). The client's room|footprint join reads the bake's `meets` list, with no gap or letter of its own:
+an open room more than a step off its footprint keeps a seam until the footprint's level is laid into the land (follow-up ticket).

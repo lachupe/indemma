@@ -43,8 +43,11 @@ ground_edges_smoke on the map; quick_gate. Client only: rides a warm package unl
 ## Handoff / resume
 
 Updated: 2026-12-07 Europe/Riga
-Commit: none yet
-Implemented: nothing
-Validation: none
-Next action: build it after FIX.970 is handed over
+Commit: fix/ground-edges-letter
+Implemented: the bake owns every world space's level (heights.json `spaces` `level`, ADR 0286) and which rooms meet a footprint as one
+ground (`meets`: open side after closed_sides and the exits rule, floor within a step); GroundEdges.room_meets_foot() reads `meets` only;
+open_toward() and room_foot_gap() deleted; registry rows space.ground_level, space.meets_ground. Follow-up FIX.976 (lay the level into
+the land; room_planes' levels out of solve()).
+Validation: quick_gate on the branch head; ground_edges_smoke and test_footprint_levels_baked wait for the package's bake
+Next action: land with the next package
 Blockers / unverified: none

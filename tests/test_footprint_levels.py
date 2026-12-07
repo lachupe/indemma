@@ -95,6 +95,22 @@ class FootprintLevels(unittest.TestCase):
         out, by, _u = fl.levels(spec, w.rooms, w.blocks, BOX, w.storeys, {}, lambda r, s: 0.0, lambda e, n: 0.0)
         self.assertEqual(fl.left_off(spec, w.rooms, w.blocks, BOX, w.storeys, out, by), {"s": {"1": (-10.0, "F")}})
 
+    def meets(self, w, space, miniatures=None):
+        spec = {"s": dict({"by": "cells", "display": "portal", "front": "", "front_at": None}, **space)}
+        out, by, _u = fl.levels(spec, w.rooms, w.blocks, BOX, w.storeys, miniatures or {}, lambda r, s: w.ends.get(r, 0.0), lambda e, n: 0.0)
+        return fl.meets(spec, w.rooms, w.blocks, BOX, w.storeys, out, by).get("s")
+
+    def test_a_room_meets_a_footprint_only_open_toward_it_and_within_a_step_of_its_level(self):
+        w = World().room("1", 0, 0, 10.0).room("2", 1, 0, 20.0).room("3", 2, 1, 11.5).room("4", -1, 1, 10.5, sides="FCFF", end=0.0)
+        w.room("5", 1, 2, 9.0, sides="FFLF", end=0.0)
+        self.assertEqual(self.meets(w, {"footprint": FOOT, "front": "1"}), ["1", "3"])
+
+    def test_a_realised_room_and_a_miniatures_footprint_meet_nothing(self):
+        w = World().room("1", 0, 0, 10.0).room("2", 1, 0, 10.0)
+        w.rooms["2"]["level"] = 10.0
+        self.assertEqual(self.meets(w, {"footprint": FOOT, "front": "1"}), ["1"])
+        self.assertEqual(self.meets(w, {"footprint": FOOT}, miniatures={"s": 10.0}), [])
+
 
 if __name__ == "__main__":
     unittest.main()
