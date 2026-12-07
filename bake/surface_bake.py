@@ -765,7 +765,7 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
     for rid in water["document"].get("vessels", []):
         if rid in doc["plates"]:
             doc["plates"][rid]["afloat"] = True
-    say("  surface: %s solved in %.1fs (%d tiles, %d read back; the tiles' seconds summed %.1f%s)" % (
+    say("  surface: %s solved in %.1fs (%d tiles, %d of them from the tile cache; the tiles' seconds summed %.1f%s)" % (
         mode, timing["total"], len(stats), timing["tiles_cached"], timing["tile_seconds_sum"],
         "; conjugate gradient %.1f iterations a tile, residual at most %g" % (timing["cg_iterations_mean"], timing["cg_residual_max"])
         if mode == "release" else ""))
