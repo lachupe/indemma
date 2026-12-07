@@ -66,3 +66,11 @@ forest_filler_smoke worker_as_at_once (chunks posed on the worker equal those bu
 key, not by the engine's node name). Next: room.dressing split into plan, MultiMesh fills and node creation (Fable's first
 step for the load-bound Mirkwood leg).
 
+Tours (full, forward_plus, arch; rows in docs/perf/tour-results.md): perf14b-measure (the branch before the fixes) found
+PERF.3 S2's renewals rebuilding on the main thread: cover chunks planned again in one frame (7.3 s, 3.5 s, 2.2 s at Bree) and a
+filler chunk posed at once (561 ms). Fixed: a cover chunk keeps its poses and is batched again under its frame clock
+(CoverClutter.renew_stale), a filler chunk is posed again on the worker and swapped when taken, renewals bound to the node's id.
+perf3-14a-fix against main 28bf5e34e4-b: total walk 16.4 -> 17.3 fps, p99 246 -> 159 ms, held over 100 ms 54 -> 46; Mirkwood
+worst 401 -> 175 ms, p99 348 -> 159 ms, walk 11.8 -> 14.7; Bree p99 143 -> 195 ms, worst 319 -> 399 ms (rooms built again when
+their models come: kit.mesh 1.5 -> 3.5 s), walk 19.7 -> 19.4.
+
