@@ -27,9 +27,7 @@ import os
 import pickle
 import shutil
 import subprocess
-import sys
 import time
-import types
 
 import numpy as np
 
@@ -70,43 +68,13 @@ def stage_name(function):
     return function.__name__[:-len("_stage")] if function.__name__.endswith("_stage") else function.__name__
 
 
-# --- the context's pickle: the solve's closures (laid(), blended()) kept by their code's place and their cells' values
-
-def _local_code(module, qualname):
-    """The code object of the local function `qualname` (outer.<locals>.inner...) of `module`."""
-    parts = qualname.split(".<locals>.")
-    code = getattr(sys.modules[module], parts[0]).__code__
-    for name in parts[1:]:
-        code = next(c for c in code.co_consts if isinstance(c, types.CodeType) and c.co_name == name)
-    return code
-
-
-def _rebuild_local(module, qualname, cells, defaults, kwdefaults):
-    code = _local_code(module, qualname)
-    function = types.FunctionType(code, sys.modules[module].__dict__, code.co_name, defaults,
-                                  tuple(types.CellType(value) for value in cells))
-    function.__kwdefaults__ = kwdefaults
-    function.__qualname__ = qualname
-    return function
-
-
-class _Pickler(pickle.Pickler):
-    def reducer_override(self, obj):
-        if isinstance(obj, types.FunctionType) and "<locals>" in obj.__qualname__:
-            if obj.__name__ == "<lambda>":
-                raise pickle.PicklingError("a lambda in the bake's context (%s) cannot be kept; name it" % obj.__qualname__)
-            return _rebuild_local, (obj.__module__, obj.__qualname__, tuple(c.cell_contents for c in obj.__closure__ or ()),
-                                    obj.__defaults__, obj.__kwdefaults__)
-        return NotImplemented
-
-
 def save_ctx(ctx, path):
     fields = {name: getattr(ctx, name) for name in ctx.__dataclass_fields__ if name not in SKIP_FIELDS}
     base = fields["stage_marks"][0][1]
     fields["stage_marks"] = [(name, at - base) for name, at in fields["stage_marks"]]
     fields["started"] = time.time() - fields["started"]           # seconds since the bake began
     with open(path + ".part", "wb") as handle:
-        _Pickler(handle, protocol=5).dump(fields)
+        pickle.dump(fields, handle, protocol=5)
     os.replace(path + ".part", path)
 
 

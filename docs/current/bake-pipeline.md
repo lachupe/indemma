@@ -186,7 +186,7 @@ which check reads it.
 
 `bake/snapshots.py` (FEAT.94, agent-efficiency plan C). A trial bake with `--snapshots [--snapshot-label=TASK]` keeps, in
 `<storage>/bake-runs/<when>-<label>/` (`MUME_BAKE_RUNS` moves it: a release keeps its runs in its own scratch folder and removes them with it), after each stage: `summary.json` (stage, seconds, the fields it set, the height field's range),
-`height.npz` and `ctx.pkl` (the `BakeContext`, the solve's closures kept by their code and values); the `fine_field` snapshot keeps the
+`height.npz` and `ctx.pkl` (the `BakeContext`, a plain pickle: a local function in it is refused); the `fine_field` snapshot keeps the
 surface's inputs, the `write` one the written folder (`world/`). The points inside a stage (`fine_field.stamped`, `planes.*`) keep
 the height field only (`snapshots.probe()`). Nothing goes into the repo.
 
