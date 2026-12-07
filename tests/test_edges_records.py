@@ -230,5 +230,16 @@ class OneWay(unittest.TestCase):
                          ["A chute drops away to the east."])
 
 
+class TheCounts(unittest.TestCase):
+    def test_every_record_is_counted_once_under_its_kind(self):
+        made = [{"kind": "open"}, {"kind": "closed"}, {"kind": "open"}, {"kind": "void"}]
+        found = edges.counts(made)
+        self.assertEqual(found, {"open": 2, "closed": 1, "void": 1})
+        self.assertEqual(sum(found.values()), len(made))
+
+    def test_no_record_no_count(self):
+        self.assertEqual(edges.counts([]), {})
+
+
 if __name__ == "__main__":
     unittest.main()

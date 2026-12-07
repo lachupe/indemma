@@ -159,10 +159,17 @@ def kit_table():
     return out
 
 
+def counts(edges):
+    out = {}
+    for edge in edges:
+        out[edge["kind"]] = out.get(edge["kind"], 0) + 1
+    return out
+
+
 def table(map_folder, layout):
     step = Step.of_seed(map_folder, layout)
     held = records.Records(step)
-    made = held.sides()
-    return {"schema": SCHEMA, "rooms": len(step.catalogue.rooms), "edges": [emitted(held, edge) for edge in made],
+    edges = [emitted(held, edge) for edge in held.sides()]
+    return {"schema": SCHEMA, "rooms": len(step.catalogue.rooms), "counts": counts(edges), "edges": edges,
             "doors": held.doors.section(), "exit_doors": exits.exit_doors(step), "kit_table": kit_table(),
             "unplaced": exits.unplaced(step)}
