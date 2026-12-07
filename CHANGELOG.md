@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-08 — FIX.996 notes that the Mac input problem may be the held pointer, and the user's lowest bar for graphics hardware.
+
 ## 2026-12-08 — Three new fixes filed from the stair pictures: broken ground at room 113197, what an unfound secret way shows, a floating frame at room 10037.
 
 ## 2026-12-08 — FIX.996 and FEAT.556 now carry the Mac crash evidence, the commands and the next tests.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-05 — Every bake step and tool asks one exit rule whether a map exit is an exit
 
 ## 2026-12-05 — The bake reads a way the map flags NO_MATCH as an exit, as the game draws it: sides crossed by such a way are no longer cliffs
-
-## 2026-12-05 — The broken-looking barmaid townsfolk model is gone from the game.
