@@ -150,7 +150,7 @@ static func climb_doorway(record: Dictionary) -> Dictionary:
 	return doorway(record.merged({"kind": EdgeWay.OPENING, "narrows": true, "door": {}, "doorway_prop": {}}, true))
 
 static func mouth_piece(family: String) -> String:
-	return "gate_rock" if ResourceLoader.exists(CaveRule.ROOT % [str(WallKits.packs().get(family, WallKits.packs()[WallKits.DEFAULT_FAMILY])), WallKits.way_files()["gate_rock"]]) else "gate"
+	return "gate_rock" if ResourceLoader.exists(WallKits.CAVE_ROOT % [str(WallKits.packs().get(family, WallKits.packs()[WallKits.DEFAULT_FAMILY])), WallKits.way_files()["gate_rock"]]) else "gate"
 
 static func across_kit(face: Dictionary, other: Dictionary) -> String:
 	var theirs: String = str(other.get("kit", ""))
@@ -260,7 +260,7 @@ static func way_piece(record: Dictionary, family: String, piece: String) -> Dict
 		packs.append(face_pack(face as Dictionary))
 	var pack: String = WallKits.packs()["natural"] if WallKits.packs()["natural"] in packs \
 		else WallKits.packs()["worked"] if WallKits.packs()["worked"] in packs else ""
-	if pack.is_empty() or not ResourceLoader.exists(CaveRule.ROOT % [pack, WallKits.way_files()[piece]]):
+	if pack.is_empty() or not ResourceLoader.exists(WallKits.CAVE_ROOT % [pack, WallKits.way_files()[piece]]):
 		return {"file": "", "kit": "", "own": false, "piece": piece}
 	return {"file": "%s/%s" % [pack, WallKits.way_files()[piece]], "kit": "", "own": false, "piece": piece}
 

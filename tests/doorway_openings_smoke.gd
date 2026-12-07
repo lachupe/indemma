@@ -32,7 +32,7 @@ func doorway_files() -> Dictionary:
 	var files: Dictionary = {}
 	for family: String in WallKits.packs():
 		for piece: String in ["gate", "gate_rock"]:       # KitFace.way_piece(): a pack names no gate_open
-			var path: String = CaveRule.ROOT % [str(WallKits.packs()[family]), str(WallKits.way_files()[piece])]
+			var path: String = WallKits.CAVE_ROOT % [str(WallKits.packs()[family]), str(WallKits.way_files()[piece])]
 			if ResourceLoader.exists(path):
 				files["%s/%s" % [WallKits.packs()[family], WallKits.way_files()[piece]]] = path
 	for kit: String in WallKits.kits():

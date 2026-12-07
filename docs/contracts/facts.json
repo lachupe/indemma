@@ -922,7 +922,7 @@
      "removed_by": "FIX.793 T2 / w7a / r8a: a way piece's file made outside KitFace.way_piece() (a pack's gate, a look's gate chosen by the reader: side_kits.door_mesh())"
     },
     {
-     "pattern": "^[^#]*ResourceLoader\\.exists\\(CaveRule\\.ROOT",
+     "pattern": "^[^#]*ResourceLoader\\.exists\\(WallKits\\.CAVE_ROOT",
      "paths": [
       "src/*.gd",
       "bake/*.gd"

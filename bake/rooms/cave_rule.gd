@@ -2,8 +2,6 @@ class_name CaveRule
 extends RefCounted
 
 
-const ROOT: String = WallKits.CAVE_ROOT
-
 static func applies_to(terrain: String) -> bool:
 	return terrain in ["TUNNEL", "CAVERN"]
 
