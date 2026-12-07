@@ -85,7 +85,7 @@ def modules_state():
 
 
 COMPUTING = ((world_bake, "coarse_land"), (land_lay, "laid"), (land_lay, "blended"), (world_bake, "relief_land_kept"), (world_bake, "area_land"),
-             (world_bake, "drop_land"), (world_bake, "raise_land"), (world_bake, "carve_rivers"), (world_bake, "carve_coast"),
+             (world_bake, "drop_land"), (world_bake, "raise_land"), (world_bake, "raise_summits"), (world_bake, "carve_rivers"), (world_bake, "carve_coast"),
              (world_bake, "clear_footprint_classes"), (world_bake, "level_hand_rivers"), (world_bake, "stamp_hand_summits"),
              (valleys, "carve_sides"), (horns, "lay_flat"), (course_joins, "join_ends"), (world_bake.arda_rivers, "far_blue"),
              (world_bake.arda_rivers, "paint_hand"))
@@ -131,6 +131,18 @@ def made_up(seed, relief=True, stage="land"):
         hand_courses=[{"id": "course", "points": [(2.0, 3.0), (9.0, 12.5)], "width": 0.5}],
         hand_summits=[{"id": "summit", "at": (15.0, 15.0), "height": 80.0, "radius": 1.5, "steep": None}], hand_horns=[horn])
     return inputs, beside
+
+
+def without_areas(inputs, beside):
+    return inputs, dataclasses.replace(beside, areas=[])
+
+
+def with_summits_raised(inputs, beside):
+    area = beside.areas[0]
+    return inputs, dataclasses.replace(beside, areas=[dict(area, settings=dict(area["settings"], prior="relief", relief_land=False))])
+
+
+SHAPES = ((True, None), (False, None), (False, with_summits_raised), (True, without_areas))
 
 
 class Context:
@@ -244,15 +256,15 @@ class Staged(unittest.TestCase):
         return [line for line in self.said if text in line]
 
     def test_read_back_leaves_the_context_the_computed_stage_leaves(self):
-        for relief in (True, False):
+        for relief, change in SHAPES:
             for seed in (1, 2):
-                with self.subTest(relief=relief, seed=seed):
-                    plain = state(self.stage(seed, relief, stage=None))
+                with self.subTest(relief=relief, change=change, seed=seed):
+                    plain = state(self.stage(seed, relief, stage=None, change=change))
                     self.assertEqual(self.calls["coarse_land"], 1)
-                    computed = self.stage(seed, relief)
+                    computed = self.stage(seed, relief, change=change)
                     self.assertEqual(self.calls["coarse_land"], 1)
                     self.assertTrue(self.line("the land kept in the store"))
-                    read_back = self.stage(seed, relief)
+                    read_back = self.stage(seed, relief, change=change)
                     self.assertEqual(self.calls, {})
                     self.assertTrue(self.line("the land read back from the store"))
                     self.assertEqual(state(read_back), state(computed))
@@ -275,19 +287,19 @@ class Staged(unittest.TestCase):
         self.assertEqual(ctx.classes.tobytes(), Image.merge("RGBA", ctx.masks).tobytes())
 
     def test_the_stage_leaves_its_inputs_as_it_found_them(self):
-        for relief in (True, False):
-            inputs, beside = made_up(3, relief, stage=None)
+        for relief, change in SHAPES:
+            inputs, beside = (change or (lambda *records: records))(*made_up(3, relief, stage=None))
             before = shown((inputs, beside))
             world_bake.coarse_land(inputs, beside, None, time.time())
             self.assertEqual(shown((inputs, beside)), before)
-            ctx = self.stage(3, relief)
+            ctx = self.stage(3, relief, change=change)
             for name in ("masks", "ground_mume", "key"):
                 self.assertEqual(shown(ctx.arda[name]), shown(beside.arda[name]), name)
 
     def test_the_computing_leaves_nothing_but_its_result(self):
-        for relief in (True, False):
-            with self.subTest(relief=relief):
-                inputs, beside = made_up(4, relief, stage=None)
+        for relief, change in SHAPES:
+            with self.subTest(relief=relief, change=change):
+                inputs, beside = (change or (lambda *records: records))(*made_up(4, relief, stage=None))
                 world_bake.coarse_land(inputs, beside, None, time.time())
                 environment, (bound, held) = dict(os.environ), modules_state()
                 with traced() as left:
@@ -343,13 +355,22 @@ class Staged(unittest.TestCase):
     def test_a_read_back_runs_none_of_the_stages_computing(self):
         self.stage()
         ran = dict(self.calls)
-        self.assertEqual(sorted(ran), sorted(name for _, name in COMPUTING if name != "area_land"))
+        self.assertEqual(sorted(ran), sorted(name for _, name in COMPUTING if name not in ("area_land", "raise_summits")))
         self.stage()
         self.assertEqual(self.calls, {})
         self.assertEqual(story_cache._UNSEEN, ["read the land back"])
         self.stage(relief=False)
         self.assertIn("area_land", self.calls)
         self.assertNotIn("read the land back", story_cache._UNSEEN)
+        self.stage(relief=False, change=with_summits_raised)
+        self.assertIn("raise_summits", self.calls)
+        self.stage(change=without_areas)
+        self.assertEqual(self.calls["laid"], 1)
+        self.assertNotIn("relief_land_kept", self.calls)
+        for relief, change in SHAPES:
+            self.stage(relief=relief, change=change)
+            self.stage(relief=relief, change=change)
+            self.assertEqual(self.calls, {})
 
     def test_a_damaged_piece_is_a_miss(self):
         whole = state(self.stage())
