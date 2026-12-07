@@ -1,16 +1,13 @@
 ---
 id: "FIX.847"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "ui/reader"
 renamed_from: []
 owner: "unassigned"
 landed: "c030849298bc 2026-12-03"
-stage: "shots"
-branch: "fix/viewed-texts-847"
-stage_note: "test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FIX.847 on a main checkout with a Godot slot"
-prove_by: "viewed_texts_smoke"
+proven: "8876c97b1b79 2026-12-07 viewed_texts_smoke"
 ---
 
 # FIX.847 — Viewed texts vanish: MMapper.View.Text (view, help -v, books, mail) reaches the client and nothing shows it

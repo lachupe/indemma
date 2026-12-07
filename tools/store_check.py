@@ -1720,13 +1720,13 @@ def world_ready(root=ROOT):
 # stamp says that the candidate in the folder was verified: its manifest.json (every output by its sum), its world.json (git-kept,
 # not an output the manifest names) and the verifier's code, by the bake's own code key (bake/manifest.py code_key()).
 VERIFIED = 'verified.json'
-# The program step 10 runs (tools/world_bake.py --verify): its module and every module it imports (bake/verify.py among them).
-VERIFIER = 'world_bake'
+VERIFIER = 'verify'
 
 
 def verifier_key(root):
-    """The code key of VERIFIER as this checkout has it: each file it imports, recursively, by its syntax tree."""
-    return manifest.code_key(VERIFIER, root=(os.path.join(root, 'tools'), root))
+    """The code key of the check release step 10 runs (bake/tools/verify.py, its row VERIFIER of manifest.TOOL_CODE) as this checkout has
+    it: each file it imports, recursively, by its syntax tree."""
+    return manifest.tool_code(VERIFIER, root=(os.path.join(root, 'tools'), root), project=root)
 
 
 def verified_stamp(folder, root):
@@ -1755,7 +1755,7 @@ def unverified(folder, root=ROOT):
         return f'no {VERIFIED}'
     now = verified_stamp(folder, root)
     for field, what in (('manifest_sha256', 'another manifest.json'), ('world_json_sha256', 'another world.json'),
-                        ('verifier_key', 'another verifier (tools/world_bake.py or a module it imports)')):
+                        ('verifier_key', 'another verifier (bake/tools/verify.py or a module it imports)')):
         if stamp.get(field) != now[field]:
             return f'{VERIFIED} names {what}'
     return ''
@@ -1767,7 +1767,7 @@ def world_pending(root=ROOT):
     VERIFIED) that data/store.json does not record yet: publish it (push --only=world; where the world branch already holds it,
     the push only records it). 1: data/store.json records this world: nothing to publish (release step 11 pushes only after
     verify). 3: data/world is not one world (a stale grid, files of another bake, no manifest): nothing may be published;
-    bake/stale.py plans the recovery. 4: one world, unpublished, but no stamp of a passed verify on it (verify failed or was
+    a release bakes it again. 4: one world, unpublished, but no stamp of a passed verify on it (verify failed or was
     stopped after step 9 wrote the manifest, or the verifier changed): nothing may be published, nor landed as it is."""
     folder = os.path.join(root, 'data/world')
     record = store_paths.read_json(os.path.join(folder, 'manifest.json'), missing_ok=True)
@@ -1786,8 +1786,7 @@ def world_pending(root=ROOT):
         return 1, f'published: data/store.json records {pk.store_name}'
     why = unverified(folder, root)
     if why:
-        return 4, (f'not verified: {why}: no release verify passed on this world; run bake/release.sh --run --from=10 --no-push '
-                   f'(the verify, then its stamp) and --resume again, or run the package without --resume')
+        return 4, (f'not verified: {why}: no release verify passed on this world; a release bakes and verifies it again (land.sh --bake)')
     return 0, f'pending: data/world is {pk.store_name}, data/store.json records {entry.get("store", "none").split("/")[-1]}'
 
 

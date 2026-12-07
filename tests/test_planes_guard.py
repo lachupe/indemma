@@ -12,7 +12,7 @@ import unittest
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
 from bake import planes_guard  # noqa: E402
-from bake.verify import verify_planes_tiles  # noqa: E402
+from bake.tools.verify import verify_planes_tiles  # noqa: E402
 
 TRIAL = {"failed": ["T000", "T009"], "tiles": [
     {"key": "T000", "cells": [194, 228, -35, -1], "failed": "KeyError('b116934')", "trace": "..."},

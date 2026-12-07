@@ -5,6 +5,7 @@ copy, the size limit; the world branch (one commit, overwritten by each release)
 its restore, a push that records only the packs it sent, and a pull taking away the files a pack's new version
 dropped (FIX.769).
 """
+# reads: world
 # guards: tools/store_paths.py
 import contextlib
 import hashlib
@@ -394,14 +395,13 @@ class StoreRepo(unittest.TestCase):
 
     def test_a_verify_that_failed_after_the_manifest_is_refused(self):
         """FIX.686: release step 9 writes the manifest before step 10 verifies; a run that failed or stopped in verify left a
-        coherent, input-fresh world with no stamp of its manifest: world-pending refuses it and says to rerun the verify."""
+        coherent, input-fresh world with no stamp of its manifest: world-pending refuses it and says to bake it again."""
         self.pushed_then(b'GRID-TWO')
         os.remove(os.path.join(self.a.root, 'data/world', store_check.VERIFIED))
         code, line = self.a.call(store_check.world_pending)[0]
         self.assertEqual(code, 4, line)
         self.assertIn('not verified', line)
-        self.assertIn('--from=10', line)
-        self.assertIn('without --resume', line)
+        self.assertIn('land.sh --bake', line)
 
     def test_a_stamp_of_this_manifest_is_accepted(self):
         """FIX.686: verify passed on this manifest (its stamp): the world is pending publication."""
@@ -418,14 +418,14 @@ class StoreRepo(unittest.TestCase):
         self.assertIn('another manifest', line)
 
     def test_a_change_to_a_verifier_module_refuses_the_stamp(self):
-        """FIX.686: the stamp names this manifest, but a module the verifier imports (bake/verify.py, not world_bake.py itself)
+        """FIX.686: the stamp names this manifest, but a module the verifier imports (not bake/tools/verify.py itself)
         changed since (a fix merged on --resume): refused."""
-        self.a.write('indemma/tools/' + store_check.VERIFIER + '.py', b'from bake.verify import verify_fine\n')
-        self.a.write('indemma/bake/verify.py', b'def verify_fine():\n    return 1\n')
+        self.a.write('indemma/bake/tools/verify.py', b'from bake.doors import faults\n')
+        self.a.write('indemma/bake/doors.py', b'def faults():\n    return 1\n')
         self.pushed_then(b'GRID-TWO')
         store_check.mark_verified(os.path.join(self.a.root, 'data/world'), self.a.root)
         self.assertEqual(self.a.call(store_check.world_pending)[0][0], 0)
-        self.a.write('indemma/bake/verify.py', b'def verify_fine():\n    return 1 + 1\n')
+        self.a.write('indemma/bake/doors.py', b'def faults():\n    return 1 + 1\n')
         code, line = self.a.call(store_check.world_pending)[0]
         self.assertEqual(code, 4, line)
         self.assertIn('another verifier', line)

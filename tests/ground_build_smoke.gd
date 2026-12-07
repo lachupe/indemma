@@ -251,7 +251,7 @@ func check_map(map_path: String) -> void:
 	await process_frame
 	app.initial_reference = "local:" + argument("room", "4657")
 	app.startup_watch.finish_load({"catalogue": catalogue, "overlay": overlay, "map_path": map_path, "overlay_path": MapSource.OVERLAY,
-		"stale": {}, "dead_positions": [], "surface": laid.surface, "laid": laid})
+		"stale": {}, "dead_positions": [], "surface": laid.surface, "laid": laid, "landmarks": LandmarkRegistry.read()})
 	var horizon: MapHorizon = app.window.horizon
 	var terrain: Node3D = app.world_terrain
 	var layout: MapLayout = catalogue.layout

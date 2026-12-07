@@ -1,16 +1,13 @@
 ---
 id: "FIX.889"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "f5ba7603ee01 2026-12-04"
-stage: "shots"
-branch: "fix/fidget-walk-889"
-stage_note: "test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FIX.889 on a main checkout with a Godot slot"
-prove_by: "animation_people_smoke,spammed_moves_gait_smoke,stairs_smoke"
+proven: "8876c97b1b79 2026-12-07 animation_people_smoke,spammed_moves_gait_smoke,stairs_smoke"
 ---
 
 # FIX.889 — A fidget playing when a walk starts is not cut: after the walk, Walk loops on the spot until the fidget's timer ends

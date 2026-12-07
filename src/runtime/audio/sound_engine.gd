@@ -10,6 +10,8 @@ var silent: bool = false
 var listener: AudioListener3D = null
 var music: MusicPlayer = null
 var beds: BedPlayer = null
+var points: PointSounds = null
+var commands: CommandVoices = null
 var _body: Contexts.BodyContext = null
 var _view: BodyView = null
 
@@ -31,6 +33,12 @@ func bind_contexts(contexts: Contexts) -> void:
 	if beds == null:
 		beds = BedPlayer.new(self, contexts)
 		add_child(beds)
+	if points == null:
+		points = PointSounds.new(self, contexts)
+		add_child(points)
+	if commands == null:
+		commands = CommandVoices.new(self)
+		add_child(commands)
 	if contexts.ui.hud != null:
 		contexts.ui.hud.bind_sound(settings)
 
@@ -46,6 +54,15 @@ func _enter_tree() -> void:
 func stream_voice(bus: StringName) -> AudioStreamPlayer:
 	var voice := AudioStreamPlayer.new()
 	voice.bus = bus
+	return voice
+
+func spot_voice(bus: StringName) -> AudioStreamPlayer3D:
+	var voice := AudioStreamPlayer3D.new()
+	voice.bus = bus
+	voice.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED
+	voice.max_distance = 0.0
+	voice.max_db = 0.0
+	voice.attenuation_filter_cutoff_hz = SoundMix.CUTOFF_HZ
 	return voice
 
 static func make_buses() -> void:
@@ -103,3 +120,7 @@ static func ear(body: Contexts.BodyContext, peeking: bool = false) -> Transform3
 		at = figure.global_position + Vector3.UP * HEAD
 	var yaw: float = body.rig.yaw if body.rig != null else 0.0
 	return Transform3D(Basis(Vector3.UP, yaw), at)
+
+func forget() -> void:
+	if commands != null:
+		commands.stop_all()

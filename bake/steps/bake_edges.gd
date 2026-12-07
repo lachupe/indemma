@@ -152,7 +152,7 @@ static func write_view(path: String, owner: EdgeWays, catalogue: MapCatalogue, o
 		push_error("bake_edges: cannot write %s" % path)
 		return false
 	file.store_string(JSON.stringify({"rooms": rooms, "sorted": by_id, "ranks": ranks, "views": views, "done": done,
-		"front_stairs": FrontStairs.made(catalogue, overlay)}, "", true))
+		"front_stairs": FrontStairs.made(catalogue, overlay, RoomGround.HOLE_MARGIN)}, "", true))
 	file.close()
 	return true
 
@@ -173,6 +173,7 @@ static func land_if(owner: EdgeWays, laid: LayoutPipeline.LayoutResult, made: Ar
 		if questions.is_empty():
 			continue
 		var alternatives: Array = []
+		var bases: Array = []
 		while true:
 			var grown: Array = land_alternatives(owner, laid, edge, questions, records[edge.key], rows.get(edge.key, {}))
 			if grown.size() == 1:
@@ -183,9 +184,10 @@ static func land_if(owner: EdgeWays, laid: LayoutPipeline.LayoutResult, made: Ar
 				questions = grown[0]
 				continue
 			alternatives = grown[1]
+			bases = grown[2]
 			break
 		if not alternatives.is_empty():
-			out[edge.key] = {"questions": questions, "if": alternatives}
+			out[edge.key] = {"questions": questions, "if": alternatives, "base": bases}
 	LandAsk.asking({})
 	return out
 
@@ -201,6 +203,7 @@ static func land_alternatives(owner: EdgeWays, laid: LayoutPipeline.LayoutResult
 				grown.append(combo.merged({question: answer}))
 		combos = grown
 	var alternatives: Array = []
+	var bases: Array = []
 	for combo: Dictionary in combos:
 		var hypothesis: Dictionary = {}
 		for question: String in combo:
@@ -213,14 +216,16 @@ static func land_alternatives(owner: EdgeWays, laid: LayoutPipeline.LayoutResult
 		if not more.is_empty():
 			var all: Array = questions + more
 			all.sort()
-			return [all, null]
+			return [all, null, null]
 		if hypothesis.is_empty():
 			if again[0] != record or again[1] != row:
 				return ["%s made again under no land differs from the table's (EdgeWays.remake())" % edge.key]
 			continue
 		if again[0] != record or again[1] != row:
 			alternatives.append({"answers": hypothesis, "record": again[0], "row": again[1]})
-	return [null, alternatives]
+		else:
+			bases.append(hypothesis)
+	return [null, alternatives, bases]
 
 static func made_under(owner: EdgeWays, laid: LayoutPipeline.LayoutResult, edge: EdgeWay, hypothesis: Dictionary) -> Array:
 	LandAsk.asking(hypothesis)

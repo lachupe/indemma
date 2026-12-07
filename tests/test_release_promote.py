@@ -46,6 +46,15 @@ class Promote(unittest.TestCase):
         self.assertEqual(check(reds=["lava_smoke"], allowed=["lava_smoke"]), [])
 
 
+class Untested(unittest.TestCase):
+    def test_a_quick_fix_release_needs_no_map_tier_result(self):
+        self.assertEqual(check(reds=None, untested=True), [])
+
+    def test_it_keeps_every_other_rule(self):
+        self.assertTrue(any("not on origin/main" in p for p in check(reds=None, untested=True, is_ancestor=False)))
+        self.assertTrue(any("exists" in p for p in check(reds=None, untested=True, tag_exists=True)))
+
+
 class Nested(unittest.TestCase):
     def test_a_branch_under_release_is_named_before_anything_is_pushed(self):
         found = check(nested=["release/test-1204"])

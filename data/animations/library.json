@@ -41,7 +41,7 @@
 			"polearm": {"loop": ["kevin_melee:{s} CombatIdlePolearm01", "grips:Grip_2H_Idle"]},
 			"shield": {"loop": ["ual2:Idle_Shield"]},
 			"bow": {"loop": ["kevin_archer:{s} BowIdle01", "kaykit_bow:Ranged_Bow_Idle"]},
-			"spell": {"loop": ["kevin_spellcasting:{s} CastingIdle01", "ual1:Spell_Simple_Idle"]},
+			"spell": {"loop": ["kevin_spellcasting:{s} CastingIdle01", "ual1:Spell_Double_Idle"]},
 			"races": {"dwarf": {"armed": {"loop": ["kevin_dwarf_melee:{s} CombatIdle1H01"]}, "two_handed": {"loop": ["kevin_dwarf_melee:{s} CombatIdle2H01"]}}}
 		},
 		"attack": {
@@ -162,13 +162,13 @@
 			"kind": "process",
 			"trigger": "Combat.Event kind cast: started ('You start to concentrate...', quality quick for a stored spell), step (the spinner), done (inferred), broken (detail backfire or lost concentration), refused; the effect: a blow with detail <spell> (target; earthquake: area) or affect up/refresh (self or other). Others are seen only at done (the incantation)",
 			"spell": {
-				"start": ["ual1:Spell_Simple_Enter", "kevin_spellcasting:{s} CastingEnter01", {"clip": "kaykit_medium_combatranged:Ranged_Magic_Raise", "who": "mob"}],
-				"loop": ["ual1:Spell_Simple_Idle", "kevin_spellcasting:{s} CastingIdle01", {"clip": "kaykit_medium_combatranged:Ranged_Magic_Spellcasting", "who": "mob"}],
-				"finish_target": ["ual1:Spell_Simple_Shoot", "kevin_spellcasting:{s} MagicAttackDirect1H01_R - Cast", "kevin_spellcasting:{s} MagicAttackDirect2H01 - Cast"],
+				"start": ["ual1:Spell_Double_Enter", "kevin_spellcasting:{s} CastingEnter01", {"clip": "kaykit_medium_combatranged:Ranged_Magic_Raise", "who": "mob"}],
+				"loop": ["ual1:Spell_Double_Idle", "kevin_spellcasting:{s} CastingIdle01", {"clip": "kaykit_medium_combatranged:Ranged_Magic_Spellcasting", "who": "mob"}],
+				"finish_target": ["ual1:Spell_Double_Shoot", "kevin_spellcasting:{s} MagicAttackDirect1H01_R - Cast", "kevin_spellcasting:{s} MagicAttackDirect2H01 - Cast"],
 				"finish_self": ["m2m_human_addon:Power Up", "kevin_spellcasting:{s} CastingExit01"],
 				"finish_area": ["kevin_spellcasting:{s} MagicAttackOmni01 - Cast", "m2m_human_addon:Two-hand Blast", {"clip": "kaykit_medium_combatranged:Ranged_Magic_Summon", "who": "mob"}],
 				"finish_call": ["kevin_spellcasting:{s} MagicAttackCall1H01_L - Cast"],
-				"end": ["ual1:Spell_Simple_Exit", "kevin_spellcasting:{s} CastingExit01"],
+				"end": ["ual1:Spell_Double_Exit", "kevin_spellcasting:{s} CastingExit01"],
 				"fail": ["m2m_human_addon:Confused", "ual2:Idle_No", "m2m_human_addon:Dizzy"],
 				"backfire": ["kevin_spellcasting:{s} CastingDamage01", "ual2:Hit_Knockback"],
 				"interrupt": ["kevin_spellcasting:{s} CastingDamage01", "ual1:Hit_Chest"]

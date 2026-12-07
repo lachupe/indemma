@@ -182,6 +182,7 @@ does not span it, the room owns the rest of the stretch and closes it (a fence, 
 | MAPEDIT.1319 | a-stone-farmhouse/a-wooden-barn, the two large tents | overlapping miniatures (census counts rects, not cells) | S3 census; the two true overlaps stay map edits |
 | MAPEDIT.1150, 900, 972, 974, 840, 1242, 323 | (see records) | "no walls" in a cellar, a room, a miniature; "only an arch" | S3 by title: check each against the stretch table before assigning |
 | MAPEDIT.1217 | (see record) | "one column here has no proper texture" | S5 by title |
+| 2e3a7c805e1a6f95ff0fca86c96a06fe | 3926 | The Crown of Arnor Inn: "the double walls are still present" (picture keep/finds/request-pictures/2e3a7c805e1a6f95ff0fca86c96a06fe.webp) | S3 one course per stretch |
 
 The last three rows were found by title in the open backlog and not traced; the coordinator should confirm each on the table's output.
 

@@ -3,6 +3,7 @@ from stage 0-2 inputs only; its readers refuse a missing record.
 
     python3 -m unittest tests/test_folk_people.py
 """
+# reads: world
 import json
 import os
 import sys
@@ -11,7 +12,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import folk, manifest, stale  # noqa: E402
+from bake import folk, manifest, needs  # noqa: E402
 
 REGIONS = {"areas": {"the Shire": {"region": "shire"}, "Bree": {"region": "bree"}},
            "regions": {"bree": {"culture": "mannish"}}}
@@ -108,11 +109,9 @@ class Owner(unittest.TestCase):
 class Freshness(unittest.TestCase):
     def test_the_step_runs_before_godot_and_its_record_is_a_held_input(self):
         self.assertEqual(manifest.ARGUMENT_INPUTS["people"], "read")
-        self.assertEqual(stale.CODE_STAGE["people"], "facts")
-        self.assertEqual(stale.stage_of("arg:people"), "read")
         for rel in folk.INPUTS:
             self.assertIn(rel, manifest.INPUTS, rel)
-            self.assertEqual(stale.stage_of(rel), "read", rel)
+            self.assertIn("people", needs.readers(rel), rel)
 
     def test_a_reader_refuses_a_missing_record_and_the_record_carries_no_stamps(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -122,7 +121,7 @@ class Freshness(unittest.TestCase):
             with open(record, "w") as handle:
                 json.dump({"people": {"mume:1": "elven"}, "ids": {"1": "elven"}}, handle)
             self.assertEqual(folk.load_record(record)["people"], {"mume:1": "elven"})
-        self.assertFalse(hasattr(folk, "input_sums"), "people.json's freshness is bake/stale.py's one answer (D2)")
+        self.assertFalse(hasattr(folk, "input_sums"), "people.json's freshness is bake/needs.py's one answer (D2)")
 
 if __name__ == "__main__":
     unittest.main()

@@ -228,7 +228,7 @@ static func by_city(catalogue: MapCatalogue, overlay: MapOverlay, id: String, si
 var room_drawn := PackedStringArray()
 
 ## The names drawer_of() answers with.
-const DRAWERS: PackedStringArray = ["shell", "bake", "city", "open", "sea_cliff", "opening", "door", "aloft", "no_record", "no_bake"]
+const DRAWERS: PackedStringArray = ["shell", "bake", "city", "open", "way_in", "sea_cliff", "opening", "door", "aloft", "no_record", "no_bake"]
 
 ## Which drawer draws room `id`'s side `side` of the map `catalogue` and `overlay`, asked of the deciders RoomSides.build_side() asks
 ## (FEAT.67 P2.2: every closed side ends up drawn by one drawer). One of DRAWERS:
@@ -246,6 +246,7 @@ const DRAWERS: PackedStringArray = ["shell", "bake", "city", "open", "sea_cliff"
 ##   door       MapPresentation.boundary() says a door stands in the side, and the bake does not draw it;
 ##   aloft      the room is up a tree (RoomFacts.canopy_of(), as MapRoomView.aloft) and the bake has no canopy for the side (found.json bake.aloft
 ##              missing from the bake, or no record);
+##   way_in     the edge table's row is DRAWN: the way in (mouth_seats.json `drawn`, bake/mouth_choice.py) stands on the side; the room builds nothing;
 ##   no_record  the bake has no record for the side's edge; for a way a bake error: the game draws nothing guessed there (missing());
 ##   no_bake    side_pieces.bin or the baked edge table is not loaded.
 ## Not asked: what the view alone knows (RoomDoors.close_to_frame(), RoomSides.open_to_unclaimed(), open_to_footprint(), open_to_envelope()
@@ -267,7 +268,9 @@ static func drawer_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 		return "bake"   # a room up a tree too: its leaves and limb are the bake's canopy (S3.1), laid, or closed by the land (MAPEDIT.523)
 	var edge: EdgeWay = ways.baked_record(id, Grid.SIDES[side])
 	if edge != null and edge.kind == EdgeWay.OPEN:
-		return "open"   # open floor, not a side to close: the edge table's own row (a one-way floor, a passage, a fall's edge; a tree room's too)
+		return "open"
+	if edge != null and edge.kind == EdgeWay.DRAWN:
+		return "way_in"
 	if RoomFacts.canopy_of(catalogue, overlay, id) != RoomFacts.CANOPY_NONE:
 		return "aloft"   # CANOPY_BAKE: found.json bake.aloft or the bake behind the map; CANOPY_FRAME: a local frame's tree room
 	var way: Dictionary = MapPresentation.boundary(catalogue, overlay, id, side)

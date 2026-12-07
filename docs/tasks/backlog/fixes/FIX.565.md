@@ -7,8 +7,8 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "b1114585f423 2026-12-04"
-stage: "shots"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage: "user"
+stage_note: "verified by shots 2026-12-07: both places are clear"
 ---
 
 # FIX.565 — Empty cells inside a town space drawn as closed box houses (Tharbad 11545 west, 11602 east)
@@ -55,3 +55,19 @@ within it leaves no box, a nested instance keeps its building); `tests/local_spa
 frame is a cell a room drawn in another frame left; every closed building the window stands is on a hole). The pinned
 checks that the Pony's Game Room leaves a box in Bree went: the Game Room is realised in Bree's frame, so by the same
 rule its old cell is Bree's ground. No bake (client only). Left: pictures of 11545 west and 11602 east.
+
+## Verification 2026-12-07: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.565/2026-12-07-11545-play-west.png
+- <keep>/finds/after-pictures/FIX.565/2026-12-07-11545-play-east.png
+- <keep>/finds/after-pictures/FIX.565/2026-12-07-11545-side-west.png
+- <keep>/finds/after-pictures/FIX.565/2026-12-07-11545-side-east.png
+- <keep>/finds/after-pictures/FIX.565/2026-12-07-11545-overview.png
+- <keep>/finds/after-pictures/FIX.565/2026-12-07-11545-close.png
+- <keep>/finds/after-pictures/FIX.565/2026-12-07-11602-play-west.png
+- <keep>/finds/after-pictures/FIX.565/2026-12-07-11602-play-east.png
+- <keep>/finds/after-pictures/FIX.565/2026-12-07-11602-side-west.png
+- <keep>/finds/after-pictures/FIX.565/2026-12-07-11602-side-east.png
+- <keep>/finds/after-pictures/FIX.565/2026-12-07-11602-overview.png
+- <keep>/finds/after-pictures/FIX.565/2026-12-07-11602-close.png

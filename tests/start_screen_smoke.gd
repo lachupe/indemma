@@ -60,6 +60,10 @@ func run() -> void:
 	await settle()
 	var screen: StartScreen = start.screen
 	check(screen.visible and start.phase == "choose", "with no profile named the start window asks")
+	check(not app.hud.menu.visible and app.hud.sound_strip.visible, "before the game the corner holds the sound buttons alone, no game menu")
+	check(screen.get_parent() is Control and (screen.get_parent() as Control).mouse_filter == Control.MOUSE_FILTER_IGNORE,
+		"the start window takes no clicks outside itself: the corner's buttons and Details stay pressable")
+	check(screen.exit_button.visible and screen.exit_button.text == "Exit", "the start window has Exit")
 	check(screen.log_in_button.visible and screen.offline_button.visible and not screen.cancel_button.visible,
 		"Play online and Play offline stand, Cancel not")
 	# FEAT.436: two choices, each with its outcome; what Play online needs (the picker, the status) inside its own.
@@ -98,10 +102,10 @@ func run() -> void:
 	screen.log_in_button.pressed.emit()
 	await settle()
 	check(link.opened == 1 and start.phase == "connecting", "Log in opens the link")
-	check(screen.visible and screen.cancel_button.visible and not screen.log_in_button.visible, "the window says it connects, with Cancel")
+	check(screen.visible and screen.cancel_button.visible and not screen.log_in_button.visible and not screen.exit_button.visible, "the window says it connects, with Cancel")
 	screen.cancel_button.pressed.emit()
 	await settle()
-	check(link.closed_count >= 1 and start.phase == "choose" and screen.log_in_button.visible, "Cancel closes the link and the choices come back")
+	check(link.closed_count >= 1 and start.phase == "choose" and screen.log_in_button.visible and screen.exit_button.visible, "Cancel closes the link and the choices come back, with Exit")
 
 	# -- Log in while MMapper is not there yet: looks first --
 	probe.finish(false)

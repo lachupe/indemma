@@ -1436,7 +1436,7 @@ def flat(result):
 
 def way_row(w, lets):
     """The row of a way T3 held (side_frames.ways_doc()'s `ways`, FIX.833 hole 2c): [cx, cy, ax, ay, hw, hl, h, [the keys T3 lets stand in it]],
-    exactly the corridor exit_way() gave and the pass cleared; the census of the drawn file (tools/place_walls_census.py across_ways()) runs
+    exactly the corridor exit_way() gave and the pass cleared; the census of the drawn file (bake/tools/place_walls_census.py across_ways()) runs
     side_checks.corridor_hits() on these and nothing else, so the census and T3 give one answer on one file."""
     return [round(float(w["cx"]), 4), round(float(w["cy"]), 4), round(float(w["ax"]), 6), round(float(w["ay"]), 6), round(float(w["hw"]), 4),
             round(float(w["hl"]), 4), round(float(w.get("h", chk.CLEAR_H)), 4), sorted(lets)]

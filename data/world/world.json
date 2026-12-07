@@ -1,6 +1,5 @@
 {
 	"schema": 1,
-	"made": "2026-12-06",
 	"tool": "tools/world_bake.py",
 	"recipe": "data/world/bake.json",
 	"map": {
@@ -80,11 +79,11 @@
 		"units": "world units above the sea",
 		"min": -14.891,
 		"max": 314.75,
-		"sha256": "ba4ca4e44eb75605d7f17bf831bd085ca2af8490e770e874dcc9ecc8cf8598b0",
-		"bytes": 52329760
+		"sha256": "b357f3aca505c9d43ff620277263234ab5a9997100d8778925bf6a536292b3ea",
+		"bytes": 52329677
 	},
 	"doors": {
-		"what": "the portals' doors (bake/doors.py doors_of()): each threshold lies at its room's floor (doors.hold()), which world_bake.py --verify reads back (doors.faults())",
+		"what": "the portals' doors (bake/doors.py doors_of()): each threshold lies at its room's floor (doors.hold()), which bake/tools/verify.py reads back (doors.faults())",
 		"list": [
 			{
 				"space": "space:a-bear-s-cave-in-the-ridge",
@@ -7396,7 +7395,7 @@
 		"held": {
 			"doors": 508,
 			"held": 439,
-			"points_moved": 6676,
+			"points_moved": 6667,
 			"most": 43.87
 		}
 	},
@@ -7451,7 +7450,6 @@
 				607,
 				-14
 			],
-			"seconds": 10.8,
 			"classes": {
 				"file": "paint_classes.bin",
 				"width": 1160,
@@ -7469,8 +7467,8 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated: R the plate (the room's floor share), G the walked path's distance from its centre line over its half width / 4 (0.25 its edge, 1 four half widths and more), B the path's kind and wear (a trail 0..0.5, a road 0.65, cobbles 0.9), A wet ground",
-				"sha256": "48a278395e2754f95efba603d19a78f493a9bf66d23eb3b3e7783ba114ff31ac",
-				"bytes": 2739746
+				"sha256": "41bb6425c89837e908b78ab3d04ffcd07202ff58d7706a949985dd7230749cca",
+				"bytes": 2739798
 			},
 			"ways": {
 				"file": "paint_ways.bin",
@@ -7478,14 +7476,14 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated, the same points as paint.bin: RG the offset from the point to the nearest walked route's centre line in units (east, south; 128 + 16 a unit), B that route's half width (32 a unit), A 255 where a route is that near (0: none)",
-				"sha256": "5f66c3d96730d8aab87486af69b8dbf13cdc5a943acc2d248d0b2db63ab0de31",
-				"bytes": 4270617
+				"sha256": "1eca810bbf85cab0d162a75e1ad382aac7c924f3e8643d317e9223d2d7b1bace",
+				"bytes": 4270815
 			},
 			"stats": {
 				"plate_affinity": 0.221,
-				"plate_edges": 356633,
+				"plate_edges": 356625,
 				"path_affinity": 0.679,
-				"path_edges": 420647
+				"path_edges": 420660
 			}
 		},
 		"water": {
@@ -7498,29 +7496,12 @@
 		},
 		"document": "surface.json",
 		"corridors": "corridors.bin",
-		"timing": {
-			"cuts: side cuts": 1.5,
-			"cuts: cut_cover": 0.2,
-			"cuts: cut_joins": 0.1,
-			"cuts: lip_cuts": 1.4,
-			"tile_index": 0.1,
-			"read_back": 2.9,
-			"blades": 0.0,
-			"notch": 0.0,
-			"outputs": 0.6,
-			"paint": 1.0,
-			"total": 4.6,
-			"tiles": 889,
-			"tiles_cached": 889,
-			"tile_seconds_sum": 27.0,
-			"cg_iterations_mean": 0.0,
-			"cg_residual_max": 0.0
-		},
+		"tiles": 889,
 		"plates": 21051,
 		"corridor_count": 32098,
-		"steep_walks": 605,
+		"steep_walks": 606,
 		"cuts_made": {
-			"side": 2124,
+			"side": 2125,
 			"portal": 33,
 			"join": 472,
 			"lip": 153
@@ -7528,7 +7509,7 @@
 		"water_sheet": {
 			"file": "water_sheet.bin",
 			"runs_count": 35238,
-			"points": 146696,
+			"points": 146701,
 			"falls": 130,
 			"codec": "deflate",
 			"readers": [

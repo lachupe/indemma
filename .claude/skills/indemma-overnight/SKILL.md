@@ -46,8 +46,8 @@ Distilled from the nights of 11-03, 11-08, 11-10/11/12, 11-19/20, 11-22, 11-25, 
 - **Packages**: start each from a checkout at origin/main (land_package.sh refuses stale landing tools); resume with
   `tools/land_package.sh --resume NAME` (the flag first); no captures on the machine while a package runs.
 - **Failures, at any phase, the release verify included**: skill indemma-run-batch step 6. Prove the fix on the failed
-  bake's own `data/world` (landing worktree), push it, `--resume` the SAME package: bake/stale.py rebakes only the stale
-  stages, and a test, band or docs fix bakes nothing. A fresh package only to drop a branch whose data is already baked.
+  bake's own `data/world` (landing worktree), push it, `--resume` the SAME package: the release replays from the piece store
+  what did not move, and a test, band or docs fix bakes nothing (bake/needs.py). A fresh package only to drop a branch whose data is already baked.
   (The user, 2026-11-30: "batch and focus on fixing without rebaking and then actually landing things". On 11-30 a
   made-up "never resume after a verify failure" cost five full bakes.)
 - **Plans before code**: a session proposes its detector/rule plan in a few lines; approve with conditions (dry-run

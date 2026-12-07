@@ -1,16 +1,77 @@
-"""bake/planes_keep.py: every field of the planes context reaches a tile's records, and a record reaches every room it names."""
+"""bake/planes_keep.py: the planes tiles are keyed on what a tile reads (TILE_READS), and a tile reads its inputs through TileInputs.
+
+    python3 -m unittest tests.test_planes_keep
+"""
 import dataclasses
+import json
+import os
+import sys
+import tempfile
 import unittest
 
-from bake import planes_keep
-from bake.planes_context import PlanesContext
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from bake import planes_keep  # noqa: E402
+from bake import store as store_mod  # noqa: E402
+from bake.grid import FINE  # noqa: E402
+from bake.planes_context import PlanesContext, WorldKeep  # noqa: E402
+from bake.planes_keep import TileInputs, TileReadError  # noqa: E402
 
 
-class Keyed(unittest.TestCase):
-    def test_every_context_field_is_keyed_or_named_apart(self):
-        names = {f.name for f in dataclasses.fields(PlanesContext)}
-        self.assertEqual(set(planes_keep.KEYED_APART) - names, set(), "KEYED_APART names a field the context does not have")
-        self.assertTrue({"crests", "saddles", "canyons"} <= set(n for n in names if n not in planes_keep.KEYED_APART))
+class Table(unittest.TestCase):
+    def test_every_context_field_has_a_row(self):
+        names = {"pc." + f.name for f in dataclasses.fields(PlanesContext)}
+        rows = {n for n in planes_keep.TILE_READS if n.startswith("pc.")}
+        self.assertEqual(names - rows, set(), "a PlanesContext field with no TILE_READS row")
+        self.assertEqual(rows - names, set(), "a TILE_READS row for a field the context does not have")
+
+    def test_a_name_outside_the_table_raises(self):
+        got = planes_keep.Inputs({"1"}, (4, 4))
+        with self.assertRaises(TileReadError):
+            got.add("in.something_new", [1])
+        with self.assertRaises(TileReadError):
+            TileInputs({"something_new": 1}).get("something_new")
+
+    def test_a_tile_that_reads_a_not_read_name_raises(self):
+        view = TileInputs({"levels": {"rooms": {}, "spaces": {}}, "info": {}})
+        self.assertEqual(view["info"], {})
+        with self.assertRaises(TileReadError):
+            view.get("levels")
+        with self.assertRaises(TileReadError):
+            view["levels"]
+        self.assertEqual(view.read, {"info"})
+
+    def test_a_tiles_whole_build_reads_no_name_the_table_marks_not_read(self):
+        from bake import surface_bake as sb
+        box = {"west": 0, "east": 15, "south": 0, "north": 7}
+        rooms = [{"id": str(x), "x": x, "y": 3, "terrain": "FIELD", "f": 10.0, "exits": [], "sides": "FFFF", "name": "A Field"} for x in range(2, 6)]
+        made = sb.synthetic(box, rooms, land=10.0)
+        for name, row in planes_keep.TILE_READS.items():
+            if name.startswith("in.") and isinstance(row, tuple) and row[0] == planes_keep.NOT_READ:
+                made.setdefault(name[3:], {})
+        made["levels"] = {"rooms": {"3": {"space": "s", "lift": 3.0}}, "spaces": {}}
+        made["lifted"] = ["3"]
+        view = TileInputs(made)
+        sb.build_constraints(view, 1, lambda m: None)
+        self.assertIn("lifted", view.read)
+
+    def test_a_not_read_name_keys_no_tile(self):
+        with self.assertRaises(TileReadError):
+            planes_keep.Inputs({"1"}, (4, 4)).add("in.levels", {})
+
+    def test_a_replaced_view_reads_its_own_and_records_into_the_same_set(self):
+        view = TileInputs({"specs": [1, 2], "info": {}})
+        sub = view.replaced(specs=[1])
+        self.assertEqual(sub["specs"], [1])
+        self.assertEqual(view["specs"], [1, 2])
+        self.assertIs(sub.read, view.read)
+
+    def test_a_region_refuses_the_plain_dict(self):
+        from bake.planes_region import RegionContext
+        with self.assertRaises(TypeError):
+            RegionContext(None, None, "T000", {}, {}, None)
 
     def test_a_record_reaches_every_room_it_names_at_any_depth(self):
         got = planes_keep.Inputs({"1", "2", "3", "9"}, (4, 4))
@@ -21,6 +82,90 @@ class Keyed(unittest.TestCase):
         got = planes_keep.Inputs({"1"}, (4, 4))
         got.add("pc.crests", [{"line": ["77"], "rooms": {}}])
         self.assertIn("pc.crests", got.ctx)
+
+    def test_a_side_list_names_its_room(self):
+        got = planes_keep.Inputs({"1", "2"}, (4, 4))
+        got.add("in.sea_cliffs", [["1", "north"]])
+        self.assertEqual(set(got.fields["in.sea_cliffs"]), {"1"})
+        self.assertNotIn("in.sea_cliffs", got.ctx)
+
+
+TILES = [(0, 69, 0, 69), (70, 139, 0, 69), (140, 209, 0, 69)]
+BOX = {"west": 0, "north": 70, "east": 210, "south": 0}
+SHAPE = (71 * FINE, 211 * FINE)
+
+
+class Wakes(unittest.TestCase):
+    """Three tiles side by side; room 1 in the first, room 2 in the third (each grown by MARGIN_CELLS stays in its own tile)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        t = self.tmp.name
+        self.world = os.path.join(t, "world")
+        os.makedirs(self.world)
+        with open(os.path.join(self.world, "world.json"), "w") as handle:
+            json.dump({"height_fine": {"height": SHAPE[0], "width": SHAPE[1]}, "box": BOX}, handle)
+        with open(os.path.join(self.world, "heights.json"), "w") as handle:
+            json.dump({"rooms": {}}, handle)
+        with open(os.path.join(self.world, "water.json"), "w") as handle:
+            json.dump({"reaches": [], "rooms": {}}, handle)
+        self.store = store_mod.Store(os.path.join(t, "p.sqlite"))
+        self.n = 0
+
+    def tearDown(self):
+        self.store.close()
+        self.tmp.cleanup()
+
+    def inputs(self, **over):
+        base = {"map": {"1": {"rect": (10.5, 10.5, 1.0, 1.0)}, "2": {"rect": (180.5, 10.5, 1.0, 1.0)}},
+                "specs": [{"id": "1", "rect": (10.5, 10.5, 1.0, 1.0)}, {"id": "2", "rect": (180.5, 10.5, 1.0, 1.0)}],
+                "coarse": np.zeros((SHAPE[0] // 4, SHAPE[1] // 4), np.float32), "box": BOX,
+                "levels": {"rooms": {"1": {"lift": 0.0}}, "spaces": {}}}
+        base.update(over)
+        return base
+
+    def keep(self, inputs, planes=None):
+        self.n += 1
+        pc = PlanesContext(world=self.world, world_out=None, out=self.tmp.name, mapxml="", keep=WorldKeep(self.world))
+        pc.global_planes.update(planes or {"1": (1.0, 0.0, 0.0), "2": (2.0, 0.0, 0.0)})
+        return planes_keep.PieceKeep("planes.land", None, os.path.join(self.tmp.name, "s%d" % self.n), TILES, BOX, lambda m: None,
+                                     pc, inputs, {}, self.world, store=self.store)
+
+    def solve_all(self, kept):
+        for k in range(len(TILES)):
+            if kept.replay(k) is None:
+                kept.save(k, ("solved", {"k": k}, {"k": k}))
+        kept.finish({})
+
+    def dirty(self, inputs, planes=None):
+        kept = self.keep(inputs, planes)
+        out = set(range(len(TILES))) - kept.reuse
+        self.solve_all(kept)
+        return out
+
+    def test_idle_second_run_solves_no_tile(self):
+        self.assertEqual(self.dirty(self.inputs()), {0, 1, 2})
+        self.assertEqual(self.dirty(self.inputs()), set())
+
+    def test_a_levels_only_change_wakes_no_tile(self):
+        self.dirty(self.inputs())
+        self.assertEqual(self.dirty(self.inputs(levels={"rooms": {"1": {"lift": 3.0}}, "spaces": {"s": {}}})), set())
+
+    def test_a_moved_plane_wakes_its_rooms_tile_only(self):
+        self.dirty(self.inputs())
+        self.assertEqual(self.dirty(self.inputs(), planes={"1": (1.5, 0.0, 0.0), "2": (2.0, 0.0, 0.0)}), {0})
+
+    def test_one_rooms_input_wakes_the_tiles_its_rectangle_meets(self):
+        self.dirty(self.inputs())
+        moved = self.inputs()
+        moved["map"] = dict(moved["map"], **{"2": {"rect": (180.5, 10.5, 1.0, 1.0), "name": "moved"}})
+        self.assertEqual(self.dirty(moved), {2})
+
+    def test_a_grid_change_wakes_the_tiles_whose_window_holds_it(self):
+        self.dirty(self.inputs())
+        coarse = np.zeros((SHAPE[0] // 4, SHAPE[1] // 4), np.float32)
+        coarse[5, 2] = 1.0
+        self.assertEqual(self.dirty(self.inputs(coarse=coarse)), {0})
 
 
 if __name__ == "__main__":

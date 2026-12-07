@@ -1,0 +1,125 @@
+---
+id: "MAPEDIT.1367"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "e7346fae8624b35b653607ba2a50653f"
+requested_at: "2026-12-05T01:25:10Z"
+---
+
+# MAPEDIT.1367 — hanging rivendell bridge and huge cliffs around. The city is quite invisile from the outside. May be
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "7491",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "7491"
+  },
+  "created_at": "2026-12-05T01:25:10Z",
+  "description": "hanging rivendell bridge and huge cliffs around. The city is quite invisile from the outside. May be the river does not have to be that low?",
+  "kind": "change",
+  "map": {
+    "name": "map.xml",
+    "sha256": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
+    "source": "map.xml"
+  },
+  "picture": {
+    "bytes": 293926,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 83.3,
+      "looking_down_degrees": 17.3,
+      "position": [
+        5713.75,
+        21.83,
+        664.84
+      ]
+    },
+    "format": "webp",
+    "height": 939,
+    "width": 1669
+  },
+  "request_id": "e7346fae8624b35b653607ba2a50653f",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          387,
+          -78
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          387,
+          -78,
+          5.8695650100708
+        ]
+      },
+      "key": "mume:7711490",
+      "map_id": "7491",
+      "mmapper_cell": [
+        387,
+        -78,
+        0
+      ],
+      "name": "High Moors"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "10947ad3",
+    "client_version": "0.0.1",
+    "world_key": "",
+    "received_at": "2026-12-05T01:25:18.448Z"
+  }
+}
+```
+
+## What the picture shows
+
+**1. View:** The camera looks roughly east (heading 83.3°, i.e. north is up on the map and the view points almost due east), tilted down about 17° from a height of about 22 units. The captured room is High Moors (map id 7491), but the camera position (5713, 22, 665) does not match that room's display position (387, -78), so I cannot confirm which room the player stands in or looks at. The camera is likely far from 7491.
+
+**2. What is drawn:**
+- **Centre:** a stone arch bridge with pale, mortared blocks, spanning a deep gap from the left cliff to the middle distance. At its left end is a grey wooden or timber structure (a tower or scaffold) fixed to the cliff face.
+- **Left and right:** near-vertical grey rock walls, very steep and tall. The left wall has pale, feathery plants and tan rock outcrops at the top.
+- **Far centre:** a grey, translucent, flat slab or mist plane below and behind the bridge, with a faint "Rivendell" label on it.
+- **Water:** greenish-brown water in two pools at different heights. The far pool sits at mid-height behind the bridge; a larger near pool lies in the lower third of the picture, with white foam streaks.
+- **Foreground:** a flat grey ledge with tan and brown boulders, pebbles and small plants at bottom left and bottom centre.
+- **Figure:** a tiny red figure stands on the far pool's edge, near the top centre.
+- **Labels:** "Mirkwood" floats at the top right; "Rivendell" is faint at mid-centre.
+
+**3. What looks wrong against the request:**
+- The request says the city is hard to see from outside. The area behind the bridge is a flat grey plane and fog, with no buildings or city structures visible. This is the main mismatch.
+- The request asks whether the river is too low. The near water sits far below the bridge, roughly 60% of the picture height down, while the far pool is at a different level. The river looks deep and possibly stepped.
+- **Also seen:** the grey translucent plane behind the bridge looks like a placeholder or fog panel; the bridge's left support appears to hang on the cliff with no visible ground under it; foam streaks float over the water edge.
+
+**4. Likely target:** Rivendell (named in the picture, not a captured room id) is most likely the subject. The only captured room is High Moors, 7491, which is probably not the viewed area. Confidence in that link is low; I have no room ids for Rivendell or Mirkwood.
+
+_Read at intake on 2026-12-06 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1367.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

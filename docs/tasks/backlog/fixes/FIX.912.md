@@ -1,15 +1,13 @@
 ---
 id: "FIX.912"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "dac59524029e 2026-12-05"
-stage: "shots"
-branch: "fix/headless-load-hang"
-stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "2bf649aadea6 2026-12-07 key_presses_smoke,test_key_names.py"
 ---
 
 # FIX.912 — Shipped bindings refuse a bare Alt on macOS (Godot names it Option): the FEAT.478 peeks and the ghost's way home are lost
@@ -55,3 +53,6 @@ Implemented: the modifier table, the parser's three modifier readers on it, keys
 Validation: see the branch's gate
 Next action: none (the macOS app job's rerun shows no bindings warning)
 Blockers / unverified: the macOS run itself (the coordinator reruns the job)
+
+Note 2026-12-06: the macOS test app and the installed game start with no "is not a key" line on arm64 and x86_64
+(run 47669328362; appcheck.sh fails on any such line).

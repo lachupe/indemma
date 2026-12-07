@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# One off-screen Godot for the screenshot check (tools/verify_tickets.py capture, pipeline stage `shots`): every
+# Off-screen Godot runs for the screenshot check (tools/verify_tickets.py capture, pipeline stage `shots`): every
 # view in VIEWS (one `name:room:camera:...` spec a line, or an `@` set-up line) through the capture console
-# (tools/capture_console.gd: one boot for the list) into OUT, on this machine's GPU (headless_gpu_run.sh --gpu=auto), nothing on any
+# (tools/capture_console.gd) into OUT, in runs that each fit godot_slot.sh's light-job cap (GODOT_SLOT_TIMEOUT_MAX, 900 s:
+# 240 s boot and 45 s a view; each run replays the set-up lines before it and takes its own warm-up view; FIX.985; a
+# package's own job or GODOT_SLOT_UNCAPPED=1 has one run), on this machine's GPU (headless_gpu_run.sh --gpu=auto), nothing on any
 # screen. Self-contained, so verify_tickets.py can send it over ssh (`bash -s`) to a checkout that does not have it yet.
 #
 #   tools/verify_capture.sh VIEWS OUT [CHECKOUT]      CHECKOUT: the checkout whose world is drawn (default this one)
@@ -70,17 +72,36 @@ for s in "${specs[@]}"; do
   fi
 done
 gpu=(tools/headless_gpu_run.sh --out="$out/run" --method=forward_plus --gpu=auto --size="${CAPTURE_SIZE:-1280x800}")
-# The console waits for each view to settle (about 20-25 s a view on the full map, FEAT.355), so its limit grows with the
-# list: never below what the caller gave, at least 240 s for the boot and the first shaders and 45 s a view. A guard
-# against a hang, not a measure: the console's own watchdog names what still waits.
-timeout_s=$(( timeout_s > 240 + 45 * count ? timeout_s : 240 + 45 * count ))
-script="$out/capture-script.txt"
-{ echo "## verify_capture.sh, $(date +%F' '%H:%M), $count views"; for l in "${setup[@]}"; do echo "$l"; done
-  for s in "${specs[@]}"; do [[ "$s" == @* ]] && echo "#${s#@}" || echo "#view $s"; done; } > "$script"
-# The outer guard also covers the iGPU's longer boot, which headless_gpu_run adds to --timeout itself (--gpu=auto).
-STAGGER=0 timeout "$((timeout_s + 60 + ${CAPTURE_IGPU_BOOT_S:-660}))" tools/godot_slot.sh "${gpu[@]}" --timeout="$timeout_s" --done='^Capture console: done' -- \
-  --fixed-fps "${CAPTURE_FPS:-30}" --script res://tools/capture_console.gd -- --map="$MUME_MAP" --out="$out" --size="${CAPTURE_SIZE:-1280x800}" --capture-script="$script"
-code=$?
+cap="${GODOT_SLOT_TIMEOUT_MAX:-900}"
+if [[ -n "${GODOT_SLOT_PACKAGE:-}" || "${GODOT_SLOT_UNCAPPED:-}" == 1 || "$cap" == 0 ]]; then per_run="$count"
+else per_run=$(( (cap - 240) / 45 )); (( per_run >= 1 )) || per_run=1; fi
+runs=() run="" in_run=0 seen=()
+for s in "${specs[@]}"; do
+  if [[ "$s" == @* ]]; then seen+=("#${s#@}"); run+="#${s#@}"$'\n'; continue; fi
+  if (( in_run == per_run )); then
+    runs+=("$run"); run="" in_run=0
+    for l in "${seen[@]}"; do run+="$l"$'\n'; done
+    [[ "$s" == warmup:* ]] || run+="#view warmup:$(cut -d: -f2 <<< "$s"):orbit:0:1.1:120"$'\n'
+  fi
+  run+="#view $s"$'\n'
+  [[ "$s" == warmup:* ]] || in_run=$(( in_run + 1 ))
+done
+[[ -z "$run" ]] || runs+=("$run")
+code=0 n=0
+for run in "${runs[@]}"; do
+  n=$(( n + 1 ))
+  views_here="$(grep -c '^#view ' <<< "$run")"
+  limit=$(( timeout_s > 240 + 45 * views_here ? timeout_s : 240 + 45 * views_here ))
+  script="$out/capture-script.txt"
+  (( ${#runs[@]} == 1 )) || script="$out/capture-script.$n.txt"
+  { echo "## verify_capture.sh, $(date +%F' '%H:%M), run $n of ${#runs[@]}, $views_here views"; for l in "${setup[@]}"; do echo "$l"; done
+    printf '%s' "$run"; } > "$script"
+  STAGGER=0 timeout "$((limit + 60 + ${CAPTURE_IGPU_BOOT_S:-660}))" tools/godot_slot.sh "${gpu[@]}" --timeout="$limit" --done='^Capture console: done' -- \
+    --fixed-fps "${CAPTURE_FPS:-30}" --script res://tools/capture_console.gd -- --map="$MUME_MAP" --out="$out" --size="${CAPTURE_SIZE:-1280x800}" --capture-script="$script"
+  part=$?
+  (( ${#runs[@]} == 1 )) || [[ ! -f "$out/run/godot.log" ]] || mv -f "$out/run/godot.log" "$out/run/godot.$n.log"
+  (( code != 0 )) || code="$part"
+done
 taken="$(find "$out" -maxdepth 1 -name '*.png' | wc -l)"
 say "- ENDED Light job (verify_tickets capture, $(date +%H:%M)): rc=$code, $taken of $count pictures in $out"
 echo "verify_capture.sh: rc=$code, $taken of $count pictures in $out"

@@ -5,6 +5,7 @@ made-up map).
 
     python3 -m unittest tests.test_edge_kinds
 """
+# reads: world
 import gzip
 import json
 import os

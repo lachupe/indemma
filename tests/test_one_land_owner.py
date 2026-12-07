@@ -10,6 +10,7 @@ stage only reads it. This lint forbids the old ways coming back across bake/ and
 
     python3 -m unittest tests.test_one_land_owner
 """
+# reads: world
 import ast
 import glob
 import json

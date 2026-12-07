@@ -93,3 +93,18 @@ Slice 1 (Sound, 2026-12-06, feat/zone-music-529): the zone music, built to the s
 - Tests: tests/music_fade_smoke.gd (S2.4's rules), tests/music_player_smoke.gd (the drawn check of sound.area_track).
 - Credit (S2.5): the Zone card's credit line names the music (data/zones/zones.json, checked by tests/zones_smoke.gd).
 - Unverified: the user's listen (no sound is heard in tests: the dummy audio driver).
+
+### Licence 2026-12-06 (ADR 0274)
+The user, asked by the Coordinator before landing (verbatim): "Yes, use it / I am ok to take the risk, while alpha testing
+only." The CC BY-SA 4.0 tracks ship in the base release while the game is in alpha testing only; before any wider release
+the licence goes back to the user.
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture at all, and none can show it: each area's track and the slow crossfade are sound
+Missing view: not a room picture: a listen walking from one zone into another (crossfade of tens of seconds, back mid-fade turns back), plus Settings > Sound 'Music fade' row and the Zone card's music credit
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no: no picture (only ticket.md); zone music with slow crossfades is sound, which no room picture can show
+Missing view: a listen walking from one area into another (crossfade of several tens of seconds; turning back mid-fade turns back from where it is); a picture of Settings > Sound with the 'Music fade' row and of the Zone card's music credit

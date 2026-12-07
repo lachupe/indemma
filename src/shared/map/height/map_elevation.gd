@@ -240,7 +240,7 @@ static func squeezed(catalogue: MapCatalogue, id: String, other: String, on: Map
 	var layout: MapLayout = on if on != null else catalogue.layout
 	if other.is_empty() or not (ReliefScale.lone(layout, id) or ReliefScale.lone(layout, other)):
 		return false
-	if holds_level(layout, id) or holds_level(layout, other) or ledge_between(layout, id, other):
+	if holds_level(catalogue, layout, id) or holds_level(catalogue, layout, other) or ledge_between(layout, id, other):
 		return false
 	for direction: String in ["up", "down"]:
 		if other in ExitRule.of_room(catalogue.rooms, id, direction) or id in ExitRule.of_room(catalogue.rooms, other, direction):
@@ -286,9 +286,7 @@ static func controls(catalogue: MapCatalogue, id: String) -> PackedFloat32Array:
 	# (continuous()), so the land never makes a face.
 	var raised: float = layout.ground.raise_of(id)
 	var own: float = layout.ground.room_floor(id)
-	# A street, a hall or a tunnel keeps a level floor on the land (level_floor()), as a miniature's room
-	# does anywhere (holds_level()): the ground round it meets that floor at the edge instead.
-	if holds_level(layout, id):
+	if holds_level(catalogue, layout, id):
 		return PackedFloat32Array()
 	# Water lies flat: it runs on into the water beside it, sloping gently down its course, but never
 	# climbs its banks, which come down to meet it at the waterline instead.
@@ -400,14 +398,8 @@ static func side_height(catalogue: MapCatalogue, id: String, side: int, other: S
 		return 0.0
 	if not continuous(catalogue, id, side, other):
 		return 0.0
-	if not watery and (holds_level(layout, other) or not LayoutLand.river_under(layout, other).is_empty() or layout.is_deck(other)
+	if not watery and (holds_level(catalogue, layout, other) or not LayoutLand.river_under(layout, other).is_empty() or layout.is_deck(other)
 			or layout.is_bridge(other)):
-		# A bridge raised over the river run under it (the bake's BRIDGE_CLEARANCE, bake/settle.py), or standing at its banks
-		# over its own water (MapLayout.set_decks()), lays no ground to meet halfway: the bank comes up to its
-		# deck, as a street's floor is met at its edge. The water beside it, or beside a quay or a street,
-		# keeps its level (below). And so at any other bridge (MapLayout.is_bridge(), TODO FIX.84): met halfway, the
-		# deck of the Bridge in the Pass (15265) stood 2.2 over the trail at one end and 2.8 inside the slope at the
-		# other, and 18 more of the world's 39 bridges with no river under them stood a step off a bank.
 		return layout.ground.room_floor(other) - own
 	if watery != water_level(layout, other):
 		# Water and a bank meet at the water's level.
@@ -444,11 +436,9 @@ static func corner_height(catalogue: MapCatalogue, id: String, at_corner: Array[
 			if continuous(catalogue, from, side, to):
 				reached[to] = true
 				grew = true
-	# A level floor (holds_level()) at the corner holds it at its height; otherwise the corner is the mean of the floors
-	# round it.
 	var held: float = NAN
 	for room: String in reached:
-		if holds_level(layout, room) and not watery:
+		if holds_level(catalogue, layout, room) and not watery:
 			held = layout.ground.room_floor(room)
 			break
 	# Water at a corner holds it at the water's level, the mean where more than one water room meets.
@@ -698,13 +688,8 @@ static func level_floor(layout: MapLayout, id: String) -> bool:
 	return layout.has_land() and layout.frame_of(id) == MapLayout.WORLD and layout.built_or_dug(id) \
 		and absf(layout.ground.raise_of(id)) <= SAME and not layout.deathtrap(id)
 
-## Whether a room's floor stays level whatever stands round it, so that the ground beside meets it at its
-## edge rather than halfway: a level floor on the land (level_floor()), or a room of a miniature drawn in the
-## frame round it (MapLayout.realised()), whose floor MapTerrain never shapes. Met halfway, the raised Steep
-## Canyon (111861) stood 1.25 over the level floor of the Carved Hollow (111866), a hideout's room drawn
-## beside it in the Mirkwood Morass (FIX.29).
-static func holds_level(layout: MapLayout, id: String) -> bool:
-	return level_floor(layout, id) or layout.realised(id)
+static func holds_level(catalogue: MapCatalogue, layout: MapLayout, id: String) -> bool:
+	return level_floor(layout, id) or layout.realised(id) or WayRules.shell_owns(catalogue, id)
 
 ## How far the ground at `local` (east and south of the room's middle) stands off the room's floor,
 ## from the nine controls at `base` in `relief`: in each quarter of the room a bicubic Hermite patch through the

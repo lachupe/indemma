@@ -9,6 +9,7 @@ against today's map, the two variant layers against what the placer writes, and 
 
     python3 -m unittest tests/test_place_reading.py
 """
+# reads: world
 import copy
 import json
 import os

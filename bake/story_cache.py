@@ -18,8 +18,9 @@ The key (parts(), surface_resume.key_parts(), so a miss names the parts that cha
   constant or anything referenced at import time, counts too), with the C kernels beside bake/native.py and the code graphs of the
   caches a pass may hit (IN_PASS_CACHES: a hit runs less code than the miss it replays). The list is kept with each entry (its parts'
   names) and a lookup hashes those files as they are now: an edit that makes a pass run a new file is itself an edit of a recorded one.
-  Not the key's own machinery (KEY_MACHINERY: manifest.py, verify.py, stale.py, which shape no shift).
-A record made while a pass forked a worker is not kept (the worker's files are not seen)."""
+  Not the key's own machinery (KEY_MACHINERY: manifest.py, needs.py, which shape no shift).
+A record made while a pass ran code the record does not see is not kept (unseen()): a pass that forked a worker (the worker's files),
+a pass that read a height window back from the store (bake/solve_regions.py: the files of the solve that made it)."""
 from __future__ import annotations
 
 import ast
@@ -43,14 +44,14 @@ KEEP = 4
 # tiled steps' pieces (a story pass solves no surface and its first solve is cold: bake/tile_keep.py, world_bake.py). The arguments naming an input are
 # hashed by their content (manifest.ARGUMENT_INPUTS) instead of their path.
 NOT_SHAPING = ("out", "preview", "table", "census", "surface_dump", "surface_cache", "surface_resume", "surface_workers", "snapshots",
-               "snapshot_label", "snapshot_run", "from_stage", "force", "status", "verify", "manifest_only", "story_shifts",
+               "snapshot_label", "snapshot_run", "from_stage", "force", "status", "manifest_only", "story_shifts",
                "story_shifts_out", "story_shifts_only", "story_cache", "story_check", "tile_pieces")
 # the stages a story pass runs (snapshots.ORDER up to fine_field)
 PASS_STAGES = ("read", "fit", "solve", "land", "fine_field")
 # entry modules of the caches a pass may hit (a hit replays what their code made): their import graphs join the recorded code
 IN_PASS_CACHES = ("bake.arda", "bake.arda_cache", "bake.native_cache")
 # the keys' machinery: run during a pass (the stamp's and the field's keys) but shapes no shift (PLAN slice C: not in any code key)
-KEY_MACHINERY = ("bake/manifest.py", "bake/verify.py", "bake/stale.py")
+KEY_MACHINERY = ("bake/manifest.py", "bake/needs.py")
 # this module is the cache's code
 OWN = ("bake/story_cache.py",)
 
@@ -87,11 +88,17 @@ def _path(name, root=ROOTS):
 # =============================================================================================================================
 # The record: which files the passes run
 # =============================================================================================================================
-_FORKED = [False]
+_UNSEEN = []
+
+
+def unseen(what):
+    """A pass did `what` (said after "a pass"): code shaped its result that no Recorder sees, so a record running now is not kept."""
+    if what not in _UNSEEN:
+        _UNSEEN.append(what)
 
 
 def _note_fork():
-    _FORKED[0] = True
+    unseen("forked a worker")
 
 
 if hasattr(os, "register_at_fork"):
@@ -100,18 +107,18 @@ if hasattr(os, "register_at_fork"):
 
 class Recorder:
     """The files under `root` whose code (a function, a method, a module body, a lambda, a comprehension) starts while recording:
-    sys.monitoring PY_START, each code object once (DISABLE after its first start, so a pass runs at full speed). `forked` says
-    whether the process forked meanwhile (a worker's files are not seen)."""
+    sys.monitoring PY_START, each code object once (DISABLE after its first start, so a pass runs at full speed). `unseen` lists
+    what happened meanwhile that it could not see (unseen(): a fork, a window read back)."""
 
     def __init__(self, root=ROOTS):
         self.root = tuple(os.path.realpath(base) + os.sep for base in _roots(root))
         self.files = set()
-        self.forked = False
+        self.unseen = []
         self.tool = None
 
     def __enter__(self):
         monitoring = sys.monitoring
-        for tool in range(5, 0, -1):            # a free tool id (0 debugger, 1 coverage, 2 profiler are the usual ones taken)
+        for tool in range(5, 0, -1):
             if monitoring.get_tool(tool) is None:
                 self.tool = tool
                 break
@@ -131,9 +138,9 @@ class Recorder:
             return disable
 
         monitoring.register_callback(self.tool, monitoring.events.PY_START, started)
-        monitoring.restart_events()             # code disabled by an earlier record in this process starts once more
+        monitoring.restart_events()
         monitoring.set_events(self.tool, monitoring.events.PY_START)
-        _FORKED[0] = False
+        _UNSEEN.clear()
         return self
 
     def __exit__(self, *exc):
@@ -141,7 +148,7 @@ class Recorder:
         monitoring.set_events(self.tool, 0)
         monitoring.register_callback(self.tool, monitoring.events.PY_START, None)
         monitoring.free_tool_id(self.tool)
-        self.forked = _FORKED[0]
+        self.unseen = list(_UNSEEN)
         return False
 
 
@@ -401,8 +408,8 @@ def run_passes(args, kept, made, main, arguments, log):
         same = shifts == found
         log("story cache check: the passes' shifts %s the kept ones (%s)" % ("are byte-identical to" if same else "DIFFER from", kept_key[:12]))
         return shifts_file, 0 if same else 1
-    if folder and record.forked:
-        log("  story cache: a pass forked a worker, whose code the record does not see: nothing kept")
+    if folder and record.unseen:
+        log("  story cache: a pass %s, whose code the record does not see: nothing kept" % " and ".join(record.unseen))
     elif folder:
         key, count = store(folder, base, record.files, shifts)
         log("  story cache: the shifts kept (%s, %d code files run by the passes)" % (key[:12], count))

@@ -1,4 +1,4 @@
-"""Checks tools/water_spikes.py, the counts of spikes in the client's water sheet and of banks it stands over (FIX at 8197 River, the
+"""Checks bake/tools/water_spikes.py, the counts of spikes in the client's water sheet and of banks it stands over (FIX at 8197 River, the
 flume, 2026-10-21: "the water spikes are still there"), on the shipped bake (data/world):
 
   - the sheet (the bake's own, bake/water_verdict.py) has no spike in the flume round 8197's stand and none to speak of over the map;
@@ -6,6 +6,7 @@ flume, 2026-10-21: "the water spikes are still there"), on the shipped bake (dat
 
     python3 -m unittest tests.test_water_spikes
 """
+# reads: world
 import os
 import sys
 import unittest

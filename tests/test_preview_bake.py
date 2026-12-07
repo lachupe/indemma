@@ -3,6 +3,7 @@
 
     python3 -m unittest tests.test_preview_bake
 """
+# reads: world
 import os
 import subprocess
 import sys

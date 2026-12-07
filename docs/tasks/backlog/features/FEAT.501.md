@@ -33,3 +33,13 @@ minimap smoke; the user's look.
 ## Handoff / resume
 
 Updated: 2026-12-04 CET
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture at all: the minimap's exits between rooms in yellow are not shown (the batch's orbit captures carry no HUD)
+Missing view: HUD capture with the minimap open over a few connected rooms (a town crossing), the exit lines between rooms yellow, beside the normal view's exit lines in the same picture for the colour match
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no: no picture at all (FEAT.501/ holds only ticket.md; the '#hud show' capture needs a room and none was given), so the minimap's exit lines are not visible anywhere
+Missing view: HUD capture (#hud show) in daylight at a town crossing with several connected rooms (e.g. a Bree crossing), minimap open, its exit lines between rooms visibly yellow, and the normal view's yellow exit lines in the same picture for the colour match

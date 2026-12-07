@@ -1,15 +1,13 @@
 ---
 id: "FIX.844"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
 landed: "7e4f9d0368b5 2026-12-03"
-stage_note: "test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FIX.844 on a main checkout with a Godot slot"
-prove_by: "carried_light_smoke"
+proven: "8876c97b1b79 2026-12-07 carried_light_smoke"
 ---
 
 # FIX.844 — The player figure draws a lantern it does not carry in the real game

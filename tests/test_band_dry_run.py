@@ -1,4 +1,4 @@
-"""The band dry run (bake/band_dry_run.py): verify limits a package changed, judged on today's shipped world before its bake.
+"""The band dry run (bake/tools/band_dry_run.py): verify limits a package changed, judged on today's shipped world before its bake.
 
     python3 -m unittest tests/test_band_dry_run.py
 """
@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from bake import band_dry_run  # noqa: E402
+from bake.tools import band_dry_run  # noqa: E402
 
 ROW = {"base": 10, "basis": "landed", "side": "most", "warn": 0, "fail": 0, "why": "x"}
 

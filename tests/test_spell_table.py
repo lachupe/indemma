@@ -44,6 +44,7 @@ class SpellTable(unittest.TestCase):
             self.assertIn(row["class"], {"cleric", "mage", "shaman", "all"}, name)
             self.assertTrue(row["level"] is None or 1 <= row["level"] <= 50, name)
             self.assertTrue(row["help"].endswith(".txt"), name)
+            self.assertIn(row["aim"], {"self", "target", "area"}, name)
             for word in [name] + row["aliases"]:
                 self.assertNotIn(word, names, word)
                 names.add(word)

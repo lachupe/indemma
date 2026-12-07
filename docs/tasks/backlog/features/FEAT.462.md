@@ -1,14 +1,13 @@
 ---
 id: "FEAT.462"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "cfce085d5558 2026-12-03"
-stage: "shots"
-stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "2bf649aadea6 2026-12-07 collector_smoke,menu_smoke,mob_gatherer_smoke"
 ---
 
 # FEAT.462 — Collector modes Disabled, Developer, Careful (shunned after a fight), per-kind switches, its state on the top-bar pill
@@ -88,3 +87,8 @@ Blockers / unverified: none
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): No pictures: a UI feature with no room; nothing shows the top-bar collector pill states or the Game menu with the mode choice and per-kind switches.
 Missing view: no room: live UI capture of the top bar pill in Developer, Careful, Shunned (minutes left) and Disabled, plus the Game menu open showing the mode choice and the switches exits, doors, mobs, items and objects
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture at all: the top-bar pill states and the menu's mode choice and per-kind switches are not shown
+Missing view: not a room picture: live UI capture of the top-bar pill in Developer, Careful, Shunned (minutes left) and Disabled, a click on it switching to Disabled and back, and the Game menu open with the mode choice and the switches exits, doors, mobs, items and objects

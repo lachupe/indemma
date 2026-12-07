@@ -51,6 +51,7 @@ var fine: Image
 ## world.json's "height_fine" as read, and heights.json's "rooms" ({id: {"floor", "sides", "storey", ...}}) beside it.
 var fine_info: Dictionary = {}
 var room_heights: Dictionary = {}
+var space_heights: Dictionary = {}
 ## heights.json's "fixed" ({id: {"floor", "kind"}}: the floors of rooms the grid does not hold, a bridge's deck). A room of water has one
 ## level, its reach's (water_level_of()); heights.json has no second `water`.
 var room_fixed: Dictionary = {}
@@ -643,6 +644,7 @@ func load_fine(folder: String) -> bool:
 	fine = null
 	fine_info = {}
 	room_heights = {}
+	space_heights = {}
 	room_fixed = {}
 	fine_error = ""
 	heights_path = ""
@@ -660,6 +662,7 @@ func load_fine(folder: String) -> bool:
 		if parsed is Dictionary and parsed.get("rooms") is Dictionary:
 			room_heights = parsed["rooms"]
 			room_fixed = parsed["fixed"] if parsed.get("fixed") is Dictionary else {}
+			space_heights = parsed["spaces"] if parsed.get("spaces") is Dictionary else {}
 	return true
 
 ## The fine grid of `spec` ("height_fine" of world.json) in `folder` as an Image (FORMAT_RH), or null with `fine_error`.

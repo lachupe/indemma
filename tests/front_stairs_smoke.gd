@@ -38,6 +38,29 @@ func made_up_checks() -> void:
 	var both: Dictionary = RoomLayout.placed_ways(below, overlay, "1")
 	check((both.get("up", {}) as Dictionary).get("at", []) == [1.5, -2.25] and both.has("down"),
 		"A held room's front way is the file's and its other way the rules': %s" % [both])
+	for case: Array in [["up", [5.6, 4.5], Vector2.ONE, 1.0], ["down", [-5.6, -4.5], Vector2.ONE, 1.0], ["up", [7.2, 4.5], Vector2(2.0, 1.0), 1.0],
+			["down", [-7.0, 6.5], Vector2(1.0, 2.0), 0.7]]:
+		var direction: String = case[0]
+		var dims: Vector2 = case[2]
+		var spot: Dictionary = WayRecords.encode(direction, {"at": case[1], "facing": 0.0 if direction == "up" else 180.0, "way": "stairs", "placed_by": "default"})
+		var moved: Dictionary = FrontStairs.inside_block(spot, direction, dims, float(case[3]), RoomGround.HOLE_MARGIN)
+		check(in_block(WayRecords.stand_box(moved, direction, dims, float(case[3])), dims),
+			"A default %s spot plus the footing margin lies inside its room's block: %s -> %s in %s" % [direction, case[1], moved["at"], dims])
+	var tree: Dictionary = WayRecords.encode("up", {"at": [5.6, 4.5], "facing": 0.0, "way": "ladder", "placed_by": "default",
+		"support": {"kind": "tree", "of": "the tree the room stands up in"}})
+	var climbed: Dictionary = FrontStairs.inside_block(tree, "up", Vector2.ONE, 1.0, RoomGround.HOLE_MARGIN)
+	check(in_block(WayRecords.stand_box(climbed, "up", Vector2.ONE, 1.0), Vector2.ONE) and climbed["support"] == tree["support"],
+		"A default stair leaning on a support placed from its spot ends inside the block with that support: %s -> %s" % [tree["at"], climbed["at"]])
+	var face: Dictionary = WayRecords.encode("up", {"at": [5.6, 4.5], "facing": 0.0, "way": "climb", "placed_by": "default",
+		"support": {"kind": "face", "at": [8.0, 4.5], "normal": [-1.0, 0.0], "side": 1}})
+	check(FrontStairs.inside_block(face, "up", Vector2.ONE, 1.0, RoomGround.HOLE_MARGIN)["at"] == face["at"], "A default stair at a face keeps its spot at the face")
+	var hand: Dictionary = WayRecords.encode("up", {"at": [5.6, 4.5], "facing": 0.0, "way": "stairs", "by_hand": true})
+	check(FrontStairs.inside_block(hand, "up", Vector2.ONE, 1.0, RoomGround.HOLE_MARGIN)["at"] == hand["at"], "A hand's spot is the hand's")
+
+func in_block(box: Rect2, dims: Vector2) -> bool:
+	var half: Vector2 = dims * Grid.SIZE * 0.5 + Vector2(0.001, 0.001)
+	return box.size != Vector2.ZERO and box.position.x - RoomGround.HOLE_MARGIN >= -half.x and box.end.x + RoomGround.HOLE_MARGIN <= half.x \
+		and box.position.y - RoomGround.HOLE_MARGIN >= -half.y and box.end.y + RoomGround.HOLE_MARGIN <= half.y
 
 func map_checks(map_path: String) -> void:
 	var held: Variant = JsonFile.read_if_exists(BakeFolder.named(FrontStairs.NAME))
@@ -59,7 +82,12 @@ func map_checks(map_path: String) -> void:
 	for room: String in asked:
 		check(rooms.has(room), "%s, a front room or entrance of a space entered up or down, is in the file" % room)
 	for room: String in rooms:
+		var dims: Vector2 = catalogue.layout.rect_of(room).size
 		for way: String in (rooms[room] as Dictionary):
+			var record: Dictionary = (rooms[room] as Dictionary)[way]
+			var box: Rect2 = WayRecords.stand_box(record, way, dims, minf(catalogue.layout.scale_of(room), 1.0))
+			check(box.size == Vector2.ZERO or bool(record.get("hand", false)) or FrontStairs.at_a_face(record) or in_block(box, dims),
+				"%s's default way %s plus the footing margin lies inside the room's block: %s" % [room, way, box])
 			check(way in (asked.get(room, []) as Array),
 				"%s's way %s in the file is a way into a space entered up or down, never another way of the room, placed with no land" % [room, way])
 	for space: StringName in Storeys.vertical_seating(catalogue.layout):

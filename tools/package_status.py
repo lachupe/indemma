@@ -5,7 +5,7 @@ name, the evidence files that exist, and the next supported command. A fresh ses
     tools/package_status.py NAME [--json | --waits]
 
 It only reads <storage>/packages/NAME and the job record (<storage>/jobs, as tools/lib/job.sh job_state does): no fetch, no
-sync, no recovery, no cursor, no write. It says nothing about freshness: `python3 bake/stale.py` is the one planner for that.
+sync, no recovery, no cursor, no write. It says nothing about freshness: `python3 -m bake.needs` is the one answer for that.
 An attempt is LANDED only by a `LANDED` step after its own start; a live job record means RUNNING; an attempt that neither
 failed nor landed and has no live job was interrupted (killed, machine restarted). Interrupted needs proof: a pid that does not
 answer is dead only on the host and pid namespace that recorded it (jobs/NAME.host); seen from elsewhere the state is UNKNOWN
