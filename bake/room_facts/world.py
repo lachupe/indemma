@@ -10,6 +10,7 @@ from bake.common import PROJECT
 from bake.room_facts import floor, look, maze, overlay as overlay_mod, people as people_mod, sky as sky_mod
 
 PROP_RULES = "data/props/rules.json"
+FOUND_TREES = "aloft"
 
 
 @functools.lru_cache(maxsize=None)
@@ -39,19 +40,16 @@ class World:
         self._looks = {}
         self._trees = None
 
-    def climbed_into_tree(self, rid):
-        from bake.room_facts import words
+    def up_a_tree(self, rid):
         from bake.room_facts import reads
         if self._trees is None:
-            self._trees = Trees(self.catalogue)
+            self._trees = self._found_trees()
         reads.touch(rid)
-        reads.touch_all(self._trees.sources.get(rid, ()))
-        if rid not in self._trees.found:
-            return False
-        name = words.room_words(self.catalogue, rid)["name"]
-        if words.rx("room_facts.LAND_RISE_NAME").search(name) or words.rx("room_facts.NOT_UP_A_TREE").search(name):
-            return False
-        return words.rx("room_facts.FOREST_GROUND_NAME").search(name) is None or words.rx("room_facts.ALOFT_NAME").search(name) is not None
+        return rid in self._trees
+
+    def _found_trees(self):
+        keys = (self.overlay.found.get("facts") or {}).get(FOUND_TREES) or ()
+        return {self.catalogue.room_of_key(str(key)) for key in keys} - {""}
 
     def encloses(self, rid):
         stated = self.resolve(rid).get("building")
@@ -62,7 +60,7 @@ class World:
     def prepare(self):
         self.floors.table()
         self.sky.prepare()
-        self._trees = Trees(self.catalogue)
+        self._trees = self._found_trees()
 
     def resolve(self, rid):
         from bake.room_facts import reads
@@ -112,13 +110,3 @@ def fingerprint(name, entry, origin):
 
 def entry_name(value):
     return str(value["prop"]) if isinstance(value, dict) else str(value)
-
-
-class Trees:
-    def __init__(self, catalogue):
-        self.found, self.sources = set(), {}
-        for rid in catalogue.rooms:
-            for target in catalogue.targets(rid, "up"):
-                self.sources.setdefault(target, []).append(rid)
-                if catalogue.field(rid, "terrain") == "FOREST" and catalogue.field(target, "terrain") == "FOREST":
-                    self.found.add(target)
