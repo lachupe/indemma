@@ -116,3 +116,13 @@ Rules: architecture_smoke kind `blocking_load` (load(, ResourceLoader.load(, loa
 KitLoad.settle(, KitLoad.mode = in src/; KitLoad's and the kits' 0, the rest named per file: S3 bodies, S5 textures,
 own threads and the exit path); kit_load_smoke never_waits() and late_equals_early() with a reader that never finishes.
 Not landable alone: rooms keep the stand-in meshes they were built with until S2 swaps them in place.
+
+### 2026-12-07: S1 + S2 handed over (arch worker)
+
+Branch perf/3-standins-s1 (holds S0): main merged in; S2 compiled and tested. Main's new sounds (command_voices, loop_voices,
+point_sounds) and the guide's pictures now take their files through KitLoad.late() (they read them with take()/load() on the
+main thread); late() reads any resource when nothing is threaded. kit_load_smoke compares the late rooms by id (a room built
+again stands last in the window). Gate passed; named tests passed (sounds, guide, filler, side draw, local spaces, containers,
+ships, weapons, bridges, smials, portals, town sides, map). Red shared with main: local_spaces_smoke (117063 tree pick).
+Not done: S3 (figures), S5 (textures), the before/after tour.
+
