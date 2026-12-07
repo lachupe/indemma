@@ -26,7 +26,7 @@ def installed(path, project=None):
 
 def stood(step, rooms, key="", front=None):
     for rid in rooms:
-        piece(step, rid).update(stands=True, house=list(rooms), house_key=key, house_front=dict(front or {}))
+        piece(step, rid).update(house=list(rooms), house_key=key, house_front=dict(front or {}))
 
 
 def town(count, hand=None, said=None, names=None):
@@ -156,7 +156,7 @@ class WhichModelStands(Made):
                 self.assertEqual(self.house(step)[0]["model"], model, name)
 
     def test_a_tent_and_a_room_under_the_sky_are_no_hut(self):
-        for name, terrain in (("A Hide Tent", "INDOORS"), ("A Round Hut", "FIELD")):
+        for name, terrain in (("A Tent by the Hut", "INDOORS"), ("A Round Hut", "FIELD")):
             step = town(2, names={"1": name})
             step.catalogue.rooms["1"]["fields"]["terrain"] = [terrain]
             with mock.patch.object(door_models, "exists", lambda path, project=None: True), \

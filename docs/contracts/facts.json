@@ -3184,7 +3184,13 @@
     "bake/steps/bake_facts.gd",
     "bake/house_pads.py"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "bake/sides/door_models.py",
+     "of": "bake/edges/door_look.gd",
+     "parity": "tests/test_edges_houses.py"
+    }
+   ],
    "forbid": [
     {
      "pattern": "line\\[\"house_model\"\\]\\s*=",
@@ -3199,7 +3205,8 @@
    ],
    "guards": [
     "tests/test_house_model_owner.py",
-    "tests/entrance_models_smoke.gd"
+    "tests/entrance_models_smoke.gd",
+    "tests/test_edges_houses.py"
    ],
    "drawn_check": "tests/entrance_models_smoke.gd",
    "ticket": "FIX.797 step 3b",
@@ -4781,7 +4788,8 @@
     "src/runtime/rooms/map_roof.gd",
     "src/runtime/rooms/legend_house.gd",
     "bake/edges/door_look.gd",
-    "bake/edges/edge_ways.gd"
+    "bake/edges/edge_ways.gd",
+    "bake/edges/houses.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -4835,7 +4843,13 @@
     "bake/surface_bake.py",
     "bake/steps/bake_edges.gd"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "bake/edges/houses.py",
+     "of": "bake/edges/door_look.gd",
+     "parity": "tests/test_edges_houses.py"
+    }
+   ],
    "forbid": [
     {
      "pattern": "\\bdef house_front\\(|\\bUNSURE\\b|\"unsure\"",
@@ -4886,7 +4900,8 @@
     "tests/buildings_smoke.gd",
     "tests/test_building_rooms.py",
     "tests/test_side_small.py",
-    "tests/test_house_pads.py"
+    "tests/test_house_pads.py",
+    "tests/test_edges_houses.py"
    ],
    "drawn_check": "tools/model_door_check.gd (one leaf: a leaf way WayObject draws in a model's wall has none of the model's own leaves on it, from either face's room); tests/test_building_rooms.py Shipped (the baked header's inside_only lists read against the edge table's buildings: none reaches into another building)",
    "ticket": "FIX.934",

@@ -10,8 +10,6 @@ def by_id(rid):
 
 def record_of(step, rid):
     layout = step.layout
-    if not layout.stands(rid):
-        return {}
     rooms = layout.house(rid)
     for room in rooms:
         model = door_models.building_model(step, room)
