@@ -1137,6 +1137,39 @@
    "state": "settled"
   },
   {
+   "id": "way.ground",
+   "sees": "a way over the ground between two rooms of the land: whether it is a ledge up the face or a ladder (its notch lost), its lanes and its stages, standing on the land the game loads",
+   "stage": "4 bake Godot steps",
+   "owner": "bake/steps/bake_ways.gd:seat_ground",
+   "record": "data/world/ways.json.gz (the ends over the ground, seated on the final land after the world bake, bake/way_records.py seat_ground())",
+   "readers": [
+    "src/shared/map/way_records.gd:ends",
+    "bake/tools/verify.py:verify_ground_ways"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bGroundLedges\\.(seated_whole|ledge_whole)\\(",
+     "paths": [
+      "src/**/*.gd",
+      "tools/**/*.gd"
+     ],
+     "allow": [
+      "src/shared/map/height/ground_ways.gd",
+      "src/shared/map/height/ground_ledges.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.987 (the bake decides a ground way on the final land; the game reads the record)"
+    }
+   ],
+   "guards": [
+    "tests/test_way_records_contract.py"
+   ],
+   "drawn_check": "tests/float_smoke.gd",
+   "ticket": "FIX.987, FIX.533",
+   "state": "settled"
+  },
+  {
    "id": "way.lid",
    "sees": "where a way up or down's lid (hatch, trapdoor) lies: on the way's end, as the way's record stands it; a way down's over exactly its opening (way.opening; over the shell's hole where the shell cut it), shut or hidden (a hidden one's cover until found)",
    "stage": "6 game",

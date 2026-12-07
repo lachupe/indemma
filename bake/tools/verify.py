@@ -11,6 +11,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import sys
 import zlib
 
@@ -424,6 +425,7 @@ def _verify_fine(folder, ledges_file, pieces):
     run("planes_tiles", lambda: verify_planes_tiles(folder, expect))
     run("canyon_exits", lambda: verify_canyon_exits(folder, expect))
     run("ground", lambda: verify_ground(folder, expect))
+    run("ground_ways", lambda: verify_ground_ways(folder, w.fine(), w.world(), expect))
     run("seats", lambda: verify_seats(folder, expect))
     run("land_faces", lambda: verify_land_faces(folder, w.world(), expect))
     run("statements", statements)
@@ -782,6 +784,61 @@ def verify_held(folder, fine, expect, sheets=None):
         hod.PLATE_FAIL, len(a), hod.PLATE_DROP, [(r["room"], r["deepest"]) for r in bad_a[:6]]), "held_plates")
     expect(not bad_b, "rooms of water: none drawn %.0f or more under its level by another water body's sheet (%d over %.0f listed): %s" % (
         hod.SHEET_FAIL, len(b), hod.SHEET_UNDER, [(r["room"], r["under"]) for r in bad_b[:6]]), "held_sheets")
+
+
+def verify_ground_ways(folder, fine, world, expect):
+    from bake import shape_checks, way_records
+    from bake.grid import CELL_UNITS
+    path = way_records.path_in(folder)
+    if not os.path.exists(path):
+        return
+    with open(os.path.join(PROJECT, "src", "shared", "map", "height", "ground_ledges.gd"), encoding="utf-8") as handle:
+        over = float(re.search(r"const LEDGE_OVER: float = ([0-9.]+)", handle.read()).group(1))
+    courses = set()
+    if os.path.exists(os.path.join(folder, "ledges.json")):
+        with open(os.path.join(folder, "ledges.json"), encoding="utf-8") as handle:
+            courses = {"|".join(sorted(str(r) for r in row["rooms"])) for row in json.load(handle).get("ledges", [])}
+    cuts, box = shape_checks.load_cuts(folder), world["box"]
+
+    def ground(points):
+        arr = np.asarray(points, np.float64)
+        return shape_checks.sample_drawn_many(fine, cuts, box, arr[:, 0] / CELL_UNITS, -arr[:, 2] / CELL_UNITS)
+
+    seen, off, lost, drawn = set(), [], set(courses), 0
+    for _room, _direction, end in way_records.ends(way_records.read(path)):
+        way = way_records.ground_way(end)
+        if not way or not way.get("land"):
+            continue
+        key = "|".join(sorted((str(way.get("lo")), str(way.get("hi")))))
+        if key in seen:
+            continue
+        seen.add(key)
+        stages = way.get("stages") or []
+        points, lifts = [], []
+        for i, (a, b) in enumerate(stages):
+            if i == 0 or tuple(stages[i - 1][1]) != tuple(a):
+                points.append(a)
+                lifts.append(0.0)
+            if i == len(stages) - 1 or tuple(stages[i + 1][0]) != tuple(b):
+                points.append(b)
+                lifts.append(0.0)
+        if way.get("piece") == "ledge":
+            course = way.get("course") or []
+            points += course
+            lifts += [0.0 if i in (0, len(course) - 1) else over for i in range(len(course))]
+            lost.discard(key)
+            drawn += 1
+        elif key in courses and way.get("chosen_by") == "notch lost":
+            lost.discard(key)
+        if points:
+            dy = np.asarray([p[1] for p in points], np.float64) - ground(points) - np.asarray(lifts)
+            worst = float(np.max(np.abs(dy)))
+            if worst > 0.01:
+                off.append((round(worst, 3), key, way.get("piece")))
+    off.sort(reverse=True)
+    expect(not off and not lost, "ground ways on the shipped land: %d ways, %d ledges drawn of %d courses shipped; %d off the land by more than 0.01 %s; "
+           "%d courses neither a ledge nor a ladder whose notch was lost %s" % (len(seen), drawn, len(courses), len(off), off[:8], len(lost), sorted(lost)[:8]),
+           "ground_ways", len(off) + len(lost))
 
 
 def verify_ground(folder, expect):
