@@ -794,32 +794,27 @@ def contract(pf, world):
                 watered += 1
             plates[rid]["water"] = level_of[reach]
 
-    for key, plate in plates.items():
-        if plate.get("kind") in ("bridge", "built"):
-            continue
-        if "water" in plate or is_deck(plate):
-            continue
-        fx = (plate["c"][0] - box["west"] + 0.5) * FINE - 0.5
-        fy = (box["north"] + 0.5 - plate["c"][1]) * FINE - 0.5
-        i0, j0 = int(np.floor(fx)), int(np.floor(fy))
-        blk = fine[j0:j0 + 2, i0:i0 + 2]
-        if blk.shape != (2, 2):
-            continue
-        tx, ty = fx - i0, fy - j0
-        value = (blk[0, 0] * (1 - tx) + blk[0, 1] * tx) * (1 - ty) + (blk[1, 0] * (1 - tx) + blk[1, 1] * tx) * ty
-        if abs(value - plate["f"]) > 0.05:
-            plate["f"] = round(float(value), 4)
-            refloored += 1
-
     def read(c):
         x = (c[0] - box["west"] + 0.5) * FINE - 0.5
         y = (box["north"] + 0.5 - c[1]) * FINE - 0.5
         i, j = int(np.floor(x)), int(np.floor(y))
         cell = fine[j:j + 2, i:i + 2]
-        if i < 0 or j < 0 or cell.shape != (2, 2):
+        if cell.shape != (2, 2):
             return None
         tx, ty = x - i, y - j
         return float((cell[0, 0] * (1 - tx) + cell[0, 1] * tx) * (1 - ty) + (cell[1, 0] * (1 - tx) + cell[1, 1] * tx) * ty)
+
+    for key, plate in plates.items():
+        if plate.get("kind") in ("bridge", "built"):
+            continue
+        if "water" in plate or is_deck(plate):
+            continue
+        value = read(plate["c"])
+        if value is None:
+            continue
+        if abs(value - plate["f"]) > surface_plates.FLOOR_READ:
+            plate["f"] = round(float(value), 4)
+            refloored += 1
     hdoc = world.load("heights.json")
     stepped = surface_plates.refloor_unheld_steps(plates, (surface.get("terraces") or {}).get("list") or (), hdoc["rooms"], read, box)
     if stepped:

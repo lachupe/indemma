@@ -551,8 +551,9 @@ def refloor_unheld_steps(plates, terraces, floors, read, box):
     """A stepped terrace room (`terraces`: surface.json's terraces list, its `steps`) whose centre the land cannot hold (centre_held()) takes
     the floor the land reads there (`read(c)`: the land at a plate's centre, or None off the grid), once the land is final
     (planes_faces_stage.contract()): its plate's `f`, its step in its terrace row and its room's floor (`floors`: heights.json rooms) move
-    together, so the game's floor, the plate and the land agree. A room the hand states (the row's `held`) keeps its floor (ADR 0180).
-    Returns the rooms moved."""
+    together, so the game's floor, the plate and the land agree, and a stand it carries moves with it. No other room's row is read off its
+    floor (miniature_levels.off_storey_rows() reads the land under a room on another storey, and a room of water under the water): nothing
+    else moves. A room the hand states (the row's `held`) keeps its floor (ADR 0180). Returns the rooms moved."""
     moved = []
     for terrace in terraces:
         steps = terrace.get("steps") or {}
@@ -567,7 +568,10 @@ def refloor_unheld_steps(plates, terraces, floors, read, box):
             value = round(float(value), 4)
             steps[rid] = round(float(steps[rid]) + value - float(plate["f"]), 4)
             plate["f"] = value
-            if rid in floors and "floor" in floors[rid]:
-                floors[rid]["floor"] = value
+            row = floors.get(rid)
+            if row is not None and "floor" in row:
+                if "stand" in row:
+                    row["stand"] = round(float(row["stand"]) + value - float(row["floor"]), 4)
+                row["floor"] = value
             moved.append(rid)
     return moved

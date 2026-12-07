@@ -152,6 +152,7 @@ class Refloor(unittest.TestCase):
         terraces = [{"rooms": ["1", "2", "3", "6"], "level": 6.0, "steps": {"1": 0.5, "2": -0.3, "3": 0.5, "6": 0.5}, "held": ["6"]},
                     {"rooms": ["4"], "level": 6.5}]
         floors = {k: {"floor": p["f"]} for k, p in plates.items()}
+        floors["2"]["stand"] = floors["2"]["floor"] + 1.5
         return plates, terraces, floors
 
     def test_an_unheld_stepped_room_takes_the_lands_floor_in_all_three_records(self):
@@ -164,6 +165,7 @@ class Refloor(unittest.TestCase):
             self.assertAlmostEqual(plates[rid]["f"], land, places=3)
             self.assertAlmostEqual(floors[rid]["floor"], plates[rid]["f"], places=6)
             self.assertAlmostEqual(terraces[0]["level"] + terraces[0]["steps"][rid], plates[rid]["f"], places=3)
+        self.assertAlmostEqual(floors["2"]["stand"] - floors["2"]["floor"], 1.5, places=3)
 
     def test_a_held_centre_a_level_room_a_bridge_and_a_stated_room_are_untouched(self):
         fine = self.land()
