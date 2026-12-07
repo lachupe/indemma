@@ -153,7 +153,7 @@ call_lightning_smoke fast
 xml_stream_smoke fast
 xp_floor_smoke fast
 session_live_smoke live
-layout_pipeline_smoke map
+layout_pipeline_smoke map own
 room_data_cache_smoke map
 material_library_smoke fast
 elven_roof_smoke fast
@@ -190,7 +190,14 @@ long_frames_smoke nightly
 # moved 2026-10-21: timing/stress, the user's budget cut
 # the user, 2026-10-21: "keep, but make it a warning, sort of load test" (its checks print WARNING and do not fail)
 reach_preload_smoke nightly serial
-map_smoke map
+map_smoke map own
+# The real map's half since 2026-10-15 (FEAT.37): the made-up maps' is local_spaces_synthetic_smoke (fast). It was serial
+# from 2026-10-04 for its "rules' result taken again" budget (250 ms), which failed four times under load 11-14 beside
+# other tests (301-565 ms) while every other check passed: that budget and the layout's are held only by the nightly
+# variant (--perf), on an idle machine, with every room's identity and the whole grid of picks (--full).
+local_spaces_smoke nightly idle
+local_spaces_smoke@full nightly idle -- --full --perf
+map_smoke map own
 # The real map's explorer half, nightly since 2026-12-06 (FEAT.37 budgets, idle): its layout rules are tests/layout_rules.gd,
 # held after every bake by map_smoke; its named places were map state and are gone; the geo tool's lines on the made-up map
 # are local_spaces_synthetic_smoke's.
@@ -281,10 +288,12 @@ found_tool_smoke fast
 shader_warmup_smoke map
 tangents_smoke map
 found_stale_smoke fast
+found_equivalence_smoke nightly
+found_live_area_smoke map own
 # found_equivalence_smoke: the found writer's own check, run last by tools/found_refresh.sh and picked on rule code (pick_tests
 # RULE_TESTS); nightly for the rest since 2026-12-06.
 found_equivalence_smoke nightly
-found_live_area_smoke map
+found_live_area_smoke map own
 found_fresh_smoke map
 block_batch_smoke fast
 warmup_default_smoke fast
@@ -327,7 +336,7 @@ figures_ground_smoke map
 # The player is never sunk in water to the head (FIX.45): the real map.
 water_depth_smoke map
 walk_ground_smoke map
-camera_keep_out_smoke map
+camera_keep_out_smoke map own
 path_rules_smoke fast
 path_floors_smoke fast
 path_walk_smoke fast
@@ -413,7 +422,7 @@ ways_ends_smoke map
 # The faces check drew 18467 cut quads twice (untiled 110 s, tiled 465 s: TIMEOUT at 601 s on main, 2026-10-28, the map tier's
 # long pole); the map tier samples 1000 of them spread over the whole map (the seed picks which; --seed=N repeats a red), the
 # full run is the nightly variant.
-float_smoke map timeout=600 -- --quads=1000
+float_smoke map own timeout=600 -- --quads=1000
 float_smoke@full nightly timeout=1800
 ways_ends_smoke@quick nightly -- --bake=quick
 # Height field step 2b: the solve limited to the spaces' frames, the world's floors the ground's (rule checks; the recorded heights removed 2026-10-24).
@@ -430,7 +439,7 @@ inside_front_smoke fast
 opening_record_smoke fast
 # MAPEDIT.606: the floor before a cave mouth (and under a building stood inside a room) is a strip of the room kept clear.
 mouth_approach_smoke fast
-placement_contract_smoke map timeout=2400 -- --random=50
+placement_contract_smoke map own timeout=2400 -- --random=50
 # nightly variant, 2026-10-21 (the user's budget cut): the 300 random rooms
 placement_contract_smoke@full nightly timeout=2400 -- --random=300
 # FEAT.67: round the user's five places, every side without an exit bordered, every exit open, no accent on a cell line or off the ground.
@@ -501,13 +510,13 @@ place_floor_smoke fast
 # shared Godot. offline_avatar_smoke passes alone but aborts the shared runner's Godot at exit (134), so it is map.
 # The rest take the real map (MapSource or --map): map, which is what unlisted meant, now said.
 offline_avatar_smoke map
-adopt_overlay_smoke map
+adopt_overlay_smoke map own
 arrangement_size_smoke map
 big_places_smoke map
 building_fronts_smoke map
 body_scale_smoke map
-buildings_smoke map
-ceilings_smoke map
+buildings_smoke map own
+ceilings_smoke map own
 character_sheet_smoke map
 containers_smoke map
 context_menu_smoke map
@@ -528,6 +537,7 @@ ground_diff_smoke map
 ground_edges_smoke map
 ground_field_smoke map
 ground_height_smoke map
+ground_model_smoke nightly
 ground_model_smoke nightly
 hooks_smoke map
 horizon_smoke map
@@ -798,4 +808,4 @@ music_player_smoke fast
 bed_player_smoke fast
 point_sounds_smoke fast
 audio_command_smoke fast
-cast_stance_smoke map
+cast_stance_smoke map own

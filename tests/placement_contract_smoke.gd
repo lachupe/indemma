@@ -1,4 +1,4 @@
-# tier: map timeout=2400 -- --random=50
+# tier: map own timeout=2400 -- --random=50
 extends "res://tests/test_support.gd"
 
 # The placement contract (the refactor of 2026-10-17, part C; review 2026-10-18 root A): everything Placement.place() stood on the

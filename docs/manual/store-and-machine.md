@@ -202,6 +202,15 @@ Never bypass it, and never take another session's lock.
 Scripts and imports are killed after `INDEMMA_TIMEOUT` seconds (900, 0 for none; exit 124). A tool's log goes to
 `INDEMMA_TOOL_LOGS` (kept a week). Without `--headless`, `DISPLAY` stays set: a window can open.
 
+## Jobs: job.sh and wait_for.sh
+
+A long job is recorded (`tools/job.sh start NAME -- CMD`, its log `<storage>/jobs/NAME.log`) and waited for on its record
+(`tools/wait_for.sh NAME`). To start one when the machine is free, put it in the one queue:
+`tools/job.sh start --when-free NAME -- CMD`. It starts when it is the first live waiter (first come, first served by its
+queue record, not by its name), no package runs and memory pressure is low; `tools/job.sh list` shows a waiter as
+`WAITING place/total`, and a waiter whose process died drops out. A hand-written until/grep loop over `job.sh list` is
+refused (FIX.967: two such loops each counted the other's name as noise and waited 91 and 64 minutes).
+
 ## Probes
 
 Always headless or off screen (never the user's display), through `run.sh` so the slot helper applies. Output goes to

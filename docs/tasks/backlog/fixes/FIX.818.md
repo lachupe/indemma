@@ -10,7 +10,7 @@ landed: "27796cedc0d9 2026-12-03"
 prove_by: "equipment_doll_smoke,test_layout_signals_contract.py"
 stage: "shots"
 branch: "fix/doll-crash-818"
-stage_note: "prove on arch after the perf run: red on the laptop only because native/bin/libmumecore_godot.so is missing (2026-12-07)"
+stage_note: "prove red on 2bf649aade only on the exit LEAK count when run alone (checks pass); waits for FIX.986 (the exit walk stops before the script keeper)"
 ---
 
 # FIX.818 — Crash (signal 11) in EquipmentDoll.place_cells on opening the inventory after looting

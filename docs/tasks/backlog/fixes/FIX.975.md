@@ -66,3 +66,8 @@ Next action: the two preview bakes of Validation above; found_land.json `land` e
 Blockers / unverified: world.json and heights.json are put together inside world_bake.write_stage(), which no small test runs: that
 their `made` is gone and nothing else of the run is in them is by reading the code and the field diff above, to be shown by the two
 bakes. unstacked_ups.json and other files outside FoundLayer.LAND_FILES keep their `made`.
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture: the words are byte equality of world.json/heights.json and found_land.json 'land' across two identical bakes; no room and no picture
+Missing view: no room view answers it: prove by two bakes of one main (cold and warm) giving equal world.json, heights.json and found_land.json 'land'
