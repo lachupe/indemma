@@ -17,6 +17,7 @@ extends RefCounted
 
 ## The arrays a mesh was made from, one entry a surface (add_surface()), kept on the mesh.
 const KEPT: StringName = &"gpu_readback_arrays"
+const BOXES: StringName = &"gpu_readback_boxes"
 ## The read backs counted (count()), meshes' surfaces and pictures: static, under a lock, since BarrierPreload reads on a
 ## worker. Never reset: count() is read as a difference (the tests, the long-frame probe). (A RefCounted tally in
 ## Engine's meta crashed Godot on exit.)
@@ -48,17 +49,16 @@ static func _counted(kind: int) -> void:
 	_tally[kind] += 1
 	_lock.unlock()
 
-## Surface `surface` of `mesh`, as surface_get_arrays() gives it: the arrays kept on it (made with add_surface(), or
-## read back once before), a deep copy (a packed array is shared by reference, and callers write theirs); else, for a
-## model's mesh read back in an earlier run, from the disk (DISK_DIR); else read back from the GPU, kept on the mesh and
-## on the disk, so that a model's mesh is read back once a model version, not once a run or once a call. Kept arrays
-## whose vertex count is no longer the surface's (the mesh made again in place) are read again.
 static func surface_box(mesh: Mesh, surface: int) -> AABB:
-	if mesh is PrimitiveMesh or mesh.get_surface_count() <= 1 or surface >= mesh.get_surface_count():
+	if surface >= mesh.get_surface_count():
+		return mesh.get_aabb()
+	var custom: Variant = mesh.get("custom_aabb")
+	if (mesh is PrimitiveMesh or mesh.get_surface_count() == 1) and (not custom is AABB or custom == AABB()):
 		return mesh.get_aabb()
 	var boxes: Array = mesh.get_meta(BOXES) if mesh.has_meta(BOXES) else []
-	if surface < boxes.size() and boxes[surface] is AABB:
-		return boxes[surface]
+	var count: int = mesh.surface_get_array_len(surface)
+	if surface < boxes.size() and boxes[surface] is Array and boxes[surface][1] == count:
+		return boxes[surface][0]
 	var points: PackedVector3Array = PackedVector3Array()
 	var read: Array = arrays(mesh, surface)
 	if read.size() > Mesh.ARRAY_VERTEX and read[Mesh.ARRAY_VERTEX] is PackedVector3Array:
@@ -70,10 +70,23 @@ static func surface_box(mesh: Mesh, surface: int) -> AABB:
 			box = box.expand(point)
 	if boxes.size() <= surface:
 		boxes.resize(surface + 1)
-	boxes[surface] = box
+	boxes[surface] = [box, count]
 	mesh.set_meta(BOXES, boxes)
 	return box
 
+static func _forget_box(mesh: Mesh, surface: int) -> void:
+	if not mesh.has_meta(BOXES):
+		return
+	var boxes: Array = mesh.get_meta(BOXES)
+	if surface < boxes.size():
+		boxes[surface] = null
+		mesh.set_meta(BOXES, boxes)
+
+## Surface `surface` of `mesh`, as surface_get_arrays() gives it: the arrays kept on it (made with add_surface(), or
+## read back once before), a deep copy (a packed array is shared by reference, and callers write theirs); else, for a
+## model's mesh read back in an earlier run, from the disk (DISK_DIR); else read back from the GPU, kept on the mesh and
+## on the disk, so that a model's mesh is read back once a model version, not once a run or once a call. Kept arrays
+## whose vertex count is no longer the surface's (the mesh made again in place) are read again.
 static func arrays(mesh: Mesh, surface: int) -> Array:
 	# A primitive (a SphereMesh, a BoxMesh) makes its one surface's arrays on the CPU.
 	if mesh is PrimitiveMesh and surface == 0:
@@ -171,6 +184,7 @@ static func _hold(mesh: ArrayMesh, surface: int, arrays: Array) -> void:
 		held.resize(surface + 1)
 	held[surface] = arrays
 	mesh.set_meta(HELD, held)
+	_forget_box(mesh, surface)
 
 ## Surface `surface` of a mesh made through made()/add_held(), as the renderer gives it back; kept (KEPT), the arrays
 ## held let go. Counted (count()["held"]). Empty when it was made otherwise or ImportedSource.held() does not follow it.
@@ -315,6 +329,7 @@ static func add_surface(mesh: ArrayMesh, primitive: Mesh.PrimitiveType, arrays: 
 	kept.resize(at + 1)
 	kept[at] = arrays.duplicate(true)
 	mesh.set_meta(KEPT, kept)
+	_forget_box(mesh, at)
 	# The levels of detail too, for copy(); a surface added otherwise (no entry) leaves the mesh to be read back.
 	var levels: Array = mesh.get_meta(WHOLE) if mesh.has_meta(WHOLE) else []
 	if levels.size() == at:
@@ -328,6 +343,7 @@ static func keep(mesh: Mesh, surface: int, arrays: Array) -> void:
 		kept.resize(surface + 1)
 	kept[surface] = arrays.duplicate(true)
 	mesh.set_meta(KEPT, kept)
+	_forget_box(mesh, surface)
 
 ## Whether `mesh`'s surface `surface` reads without the GPU.
 static func kept(mesh: Mesh, surface: int = 0) -> bool:
@@ -360,7 +376,6 @@ static func count() -> Dictionary:
 ## - any other ArrayMesh (an imported model's, a SurfaceTool's) is read back once (counted, copy_reads in count()), its
 ##   surfaces kept on it (SURFACES), and every later copy of it is made from those.
 ## Materials, metadata, the name and the custom bounds are the source's, as duplicate() gives them.
-const BOXES: StringName = &"gpu_readback_boxes"
 const WHOLE: StringName = &"gpu_readback_whole"
 const SURFACES: StringName = &"gpu_readback_surfaces"
 static func copy(mesh: Mesh) -> Mesh:
