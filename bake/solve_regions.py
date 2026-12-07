@@ -6,7 +6,8 @@ equal and every file the solve read (bake/reads.py: the parent's reads before th
 
 A bake solves the windows once a pass (the story's trial passes, then the real one), each pass on other values, so each pass keeps its
 windows as pieces of its own step (step_of(): `solve_regions.<stage>.<pass>`, the pass named by land_pieces.pass_of(), kind
-`<step>.window`, key the block): a pass reads back what the same pass of the bake before left, never another pass's piece.
+`<step>.window`, key the block): a pass reads back what the same pass of the bake before left, never another pass's piece. A window
+read back ran no solve, so the story cache keeps no record of a pass that read one (story_cache.unseen()).
 """
 from __future__ import annotations
 
@@ -19,7 +20,7 @@ import math
 import os
 import pickle
 
-from bake import land_pieces, reads
+from bake import land_pieces, reads, story_cache
 from bake.rect_points import drawn_cell
 
 REGION_CELLS = 128
@@ -138,6 +139,8 @@ class Regions:
                     piece = pickle.loads(data) if data is not None else None
                     if piece is not None and piece.get("inputs") == keys[block] and reads.unchanged(piece.get("reads") or [["f", "", "?"]], paths):
                         self.reused[block] = piece["result"]
+        if self.reused:
+            story_cache.unseen("read a height window back")
         self.solving = [b for b in self.blocks if b not in self.reused]
         self.pending = piece_runner.start(RUNNER, self.solving, lambda block: _solve_block(solve_one, ctx, block), isolate=True)
 

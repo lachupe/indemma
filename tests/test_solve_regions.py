@@ -7,7 +7,7 @@ import tempfile
 import types
 import unittest
 
-from bake import reads, solve_regions as sr
+from bake import reads, solve_regions as sr, story_cache
 from bake.store import Store
 from bake.landform_field import Land
 
@@ -171,6 +171,14 @@ class PassesKeepTheirOwnWindows(unittest.TestCase):
         for name, (regions, results) in self.bake().items():
             self.assertEqual(sorted(regions.solving), holding, name)
             self.assertIn(("4", "MOUNTAINS"), results[sr.block_of(self.rooms["4"])][3], name)
+
+    def test_a_pass_that_reads_a_window_back_is_not_a_record_of_the_code_it_ran(self):
+        self.bake()
+        for name in PASSES:
+            with story_cache.Recorder(self.tmp.name) as record:
+                regions, _ = self.run_pass(name)
+            self.assertEqual(regions.solving, [], name)
+            self.assertTrue(record.unseen, name)
 
     def test_a_pass_without_a_step_keeps_nothing(self):
         ctx = types.SimpleNamespace(rooms=self.rooms, spaces={}, spaces_source={}, recipe={})
