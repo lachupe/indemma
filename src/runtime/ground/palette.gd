@@ -336,7 +336,7 @@ static func crowned(material: Material, mesh: Mesh, surface: int) -> Material:
 	var twin := material as ShaderMaterial
 	if twin == null or twin.shader != CANOPY_SHADER or mesh == null or not is_leaves(mesh, surface):
 		return material
-	var box: AABB = surface_box(mesh, surface)
+	var box: AABB = GpuReadback.surface_box(mesh, surface)
 	var middle: Vector3 = box.get_center()
 	# Kept on the twin it copies, by the crown's middle.
 	var key := StringName(("crowned_%d" % hash("%.3f|%.3f|%.3f" % [middle.x, middle.y, middle.z])).replace("-", "m"))
@@ -353,10 +353,6 @@ static func crowned(material: Material, mesh: Mesh, surface: int) -> Material:
 		copy.set_shader_parameter("crown_floor", Vector2(middle.y, box.position.y + box.size.y * 0.25))
 	twin.set_meta(key, copy)
 	return copy
-
-## The bounds of one surface of `mesh`, in its own space (the renderer's own record; the whole mesh's where it has none).
-static func surface_box(mesh: Mesh, surface: int) -> AABB:
-	return GpuReadback.surface_box(mesh, surface)
 
 ## The twin of a palette material drawn from both faces (palette_both.gdshader): for a surface seen from
 ## either side, as a smial's front is from the lane and from inside. One per material, shared.
