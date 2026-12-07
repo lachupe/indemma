@@ -229,12 +229,13 @@ class Declaration(unittest.TestCase):
 
     def test_a_found_rewrite_of_the_header_time_leaves_the_bake_fresh(self):
         """BAKE.16 step 1: found.json holds no land stamp and no placement answer (found_land.json is a bake output), so only the header's
-        time and the words the bake does not read may change under a fresh bake; a change of the `bake` section is stale."""
+        time and the facts the bake does not read (spaces.FOUND_FACTS) may change under a fresh bake; a change of the `bake` section, of
+        `spaces` or of a fact the bake reads is stale (FIX.972)."""
         import json
         from bake.spaces import found_read, found_bake
         found = {"found": {"made": "2026-10-29T01:19:36", "map": {"sha256": "m"}, "rules": "r",
                            "layers": {"layout_inputs": "L", "placements": "P", "bake": "L"}},
-                 "bake": {"layers": "L", "spaces": {"s": 1}}, "spaces": {"a": {"name": 1}}}
+                 "bake": {"layers": "L", "spaces": {"s": 1}}, "spaces": {"a": {"name": 1}}, "facts": {"sky": {"k": "OPEN"}, "unread": 1}}
         with tempfile.TemporaryDirectory() as project:
             for rel in manifest.INPUTS:
                 path = os.path.join(project, rel)
@@ -246,7 +247,7 @@ class Declaration(unittest.TestCase):
             manifest.write(out, {"map": None}, project=project)
             pass2 = json.loads(json.dumps(found))
             pass2["found"]["made"] = "2026-10-29T10:15:00"
-            pass2["spaces"]["a"]["name"] = 2
+            pass2["facts"]["unread"] = 2
             write(path, json.dumps(pass2))
             self.assertEqual(needs.needs_bake(project, out), [])
             self.assertEqual(found_read(found), found_read(pass2))
@@ -254,6 +255,12 @@ class Declaration(unittest.TestCase):
             bake["bake"]["spaces"]["s"] = 2
             write(path, json.dumps(bake))
             self.assertEqual(needs.needs_bake(project, out), [("world", "input data/overlays/found.json")])
+            for part, change in (("spaces", lambda d: d["spaces"]["a"].update(name=2)), ("facts", lambda d: d["facts"]["sky"].update(k="ROOFED"))):
+                read = json.loads(json.dumps(pass2))
+                change(read)
+                write(path, json.dumps(read))
+                self.assertEqual(needs.needs_bake(project, out), [("world", "input data/overlays/found.json")], part)
+            write(path, json.dumps(bake))
             # world.json's `found` (found_bake()'s record) carries no land stamp
             _bake, said = found_bake("map.xml", path)
             self.assertNotIn("land", said["layers"])

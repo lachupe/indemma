@@ -1,14 +1,14 @@
 ---
 id: "FIX.703"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "15cf0003580f 2026-12-04"
-stage: "fixing"
-stage_note: "verification 2026-12-07: failed, see the record"
+stage: "shots"
+stage_note: "retake: dusk or night pictures (FIX.978); shoot again in daylight, the earlier fail rested on form alone"
 ---
 
 # FIX.703 — Houses: miniature houses near 118170 (Staddle, Combe, Village Trail) stand on pale-green square turf aprons - FIX.668's no-plate rule covers world-land houses only
@@ -107,3 +107,7 @@ Pictures:
 - <storage>/ticket-shots/shots1207-v1/FIX.703/118170-play-south.png
 - <storage>/ticket-shots/shots1207-v1/FIX.703/118170-overview.png
 - <storage>/ticket-shots/shots1207-v1/FIX.703/118170-close.png
+
+## Retake 2026-12-07
+
+Missing view: the same views in daylight (hour 12.5). The 2026-12-07 pictures were taken at night or dusk (FIX.978), so the verifier judged form only; a fail on form alone is held as a retake until the daylight pictures exist.

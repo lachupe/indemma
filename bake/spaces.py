@@ -18,12 +18,13 @@ def bake_paths(given, found_path=None):
     of {"kind", "from", "to" (map ids), "cells" (the free cells in order, (x, y) tuples), "river", "steep"}, sorted
     by key. Empty where there are none (an older bake section): the bake is then what it was without them."""
     try:
-        with open(given or found_path or FOUND_PATH) as handle:
-            answer = json.load(handle)
+        if given:
+            with open(given) as handle:
+                answer = json.load(handle)
+        else:
+            answer = found_part(found_path)["bake"]
     except (OSError, ValueError):
         return []
-    if not given:
-        answer = answer.get("bake") or {}
     paths = []
     for _key, entry in sorted((answer.get("paths") or {}).items()):
         paths.append({"kind": str(entry.get("kind", "")), "from": str(entry.get("from", "")), "to": str(entry.get("to", "")),
@@ -33,6 +34,7 @@ def bake_paths(given, found_path=None):
 
 
 FOUND_PATH = os.path.join(PROJECT, "data", "overlays", "found.json")
+FOUND_FACTS = ("masonry", "chamber", "sky")
 # found.json holds nothing that depends on the baked land (BAKE.16 step 1): the placement answers, which do, are found_land.json,
 # a bake output the release writes after the bake (bake/steps/found_tool.gd `land`), so no part of found.json is left out of what the
 # bake reads (found_read()).
@@ -45,7 +47,15 @@ def found_read(found):
     words the bake does not read) is no change of the bake's input."""
     header = found.get("found") or {}
     layers = dict(header.get("layers") or {})
-    return {"bake": found.get("bake") or {}, "rules": header.get("rules", ""), "layers": layers}
+    facts = found.get("facts") or {}
+    return {"bake": found.get("bake") or {}, "rules": header.get("rules", ""), "layers": layers,
+            "facts": {k: facts[k] for k in FOUND_FACTS if k in facts}, "spaces": found.get("spaces") or {}}
+
+
+def found_part(found_path=None):
+    """found_read() of the found layer at `found_path` (default FOUND_PATH): the one way a bake stage reads found.json."""
+    with open(found_path or FOUND_PATH) as handle:
+        return found_read(json.load(handle))
 
 
 def found_bake(map_path, found_path=FOUND_PATH, allow_stale=False):
@@ -128,7 +138,11 @@ def spaces_of(answer, rooms, source=None):
         source["levels"] = {str(k): {"space": str(v.get("space", "")), "lift": float(v.get("lift", 0.0)), "storey": int(v.get("storey") or 0)}
                             for k, v in (answer.get("levels") or {}).items()
                             if str(k) in rooms and isinstance(v, dict) and str(k) in (source.get("realised") or {})}
-        source["space_levels"] = {str(k): dict({"by": str(v.get("floor_by", "")), "front": str(v.get("front_room", ""))},
+        source["space_levels"] = {str(k): dict({"by": str(v.get("floor_by", "")), "front": str(v.get("front_room", "")),
+                                                "display": str(v.get("display", "")),
+                                                "footprint": [(int(c[0]), int(c[1])) for c in v.get("footprint") or () if int(c[2]) == 0],
+                                                "front_at": next((tuple(float(c) for c in p["at"][:2]) for p in v.get("portals") or ()
+                                                                  if p.get("front") and len(p.get("at") or ()) >= 2), None)},
                                                **({"relief_at": tuple(float(c) for c in v["relief_at"][:2])} if v.get("relief_at") else {}))
                                   for k, v in (answer.get("spaces") or {}).items() if isinstance(v, dict)}
     found = answer.get("spaces", {})

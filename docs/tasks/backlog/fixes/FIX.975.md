@@ -1,13 +1,15 @@
 ---
 id: "FIX.975"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "3bd28e04d303 2026-12-07"
+stage: "shots"
 branch: "fix/warm-read-back"
+stage_note: "landed 2026-12-07; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.975 — Identical bakes give different world.json and heights.json: run timings in the land's own files
