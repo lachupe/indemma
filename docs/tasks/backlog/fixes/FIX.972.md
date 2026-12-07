@@ -1,0 +1,48 @@
+---
+id: "FIX.972"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "arch worker"
+---
+
+# FIX.972 — Possible stale-input hole: bake/mouth_water.py opens three data files no input key carries
+## Goal and scope
+
+From the Bake reshaping coordinator, 2026-12-07 (edges port findings), verbatim:
+
+"Possible stale-input hole on main: bake/mouth_water.py:31 opens three files itself: data/overlays/readings_water.json,
+data/overlays/readings.json, data/world_overlay.json ("later wins"). No other file under bake/, tools/world_bake.py or
+tools/planes_faces_stage.py names them, so no input list or piece key may carry their bytes: an edit to a water reading
+or to the overlay may not wake the stage that reads them (planes, by the port worker's reading) = "small map edit, wrong
+bake". YOURS after shell-joined-floor, Python only: show where mouth_water's result is keyed and whether those three
+files' bytes are in that key; if not, they become hashed inputs of the stage that reads them, with a rule test ("a stage
+whose code opens a data file lists it"). data/world_overlay.json has one designated writer, never written from a
+worktree: this is only about READING it into a key."
+
+Fact and owner: <to read: the stage that keys mouth_water's result>
+
+## Acceptance
+
+- Where mouth_water's result is keyed is shown, and whether the three files' bytes are in that key.
+- If not: they are hashed inputs of the stage that reads them; a rule test holds that a stage whose code opens a data
+  file lists it.
+
+## Validation
+
+Python tests; quick_gate.
+
+## Decisions and evidence
+
+- data/world_overlay.json is only READ into a key, never written from a worktree.
+
+## Handoff / resume
+
+Updated: 2026-12-07 Europe/Riga
+Commit: none yet
+Implemented: nothing
+Validation: none
+Next action: read the key after FIX.971
+Blockers / unverified: none
