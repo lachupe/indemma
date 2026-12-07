@@ -579,7 +579,7 @@ def local_boundary(w, rid, side, ignore_exit=False, land=NO_LAND):
     own = {}
     indoor = p.is_indoor(w, rid)
     if door:
-        made = door_look(w, rid, side)
+        made = w.look_on(rid, side)
         if made == "ground":
             made = "rock" if t in ("HILLS", "MOUNTAINS") else "growth"
         roofed = indoor and t not in DUG

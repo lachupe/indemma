@@ -53,6 +53,10 @@ class World:
             return False
         return words.rx("room_facts.FOREST_GROUND_NAME").search(name) is None or words.rx("room_facts.ALOFT_NAME").search(name) is not None
 
+    def look_on(self, rid, side):
+        from bake.sides import boundary
+        return boundary.door_look(self, rid, side)
+
     def encloses(self, rid):
         stated = self.resolve(rid).get("building")
         if isinstance(stated, bool):

@@ -46,6 +46,7 @@ class Records:
         self.clashes = []
         self._into = None
         self.doors = doors.Doors(step, self)
+        step.records = self
         self.portals = portals.Portals(step)
 
     def leads(self, rid, direction, to):
