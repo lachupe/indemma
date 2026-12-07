@@ -8,6 +8,7 @@ from bake.sides import boundary
 ACCENT_OF_STYLE = {"fence": "fence", "hedge": "hedge", "bank": "hedge", "brush": "hedge", "thorns": "hedge", "wood_edge": "trees",
                    "scree": "rocks", "crag": "lip", "cliff": "lip", "ruin_wall": "wall", "low_wall": "wall", "town_wall": "wall"}
 GROWTH_STYLES = ("brush", "thorns")
+STYLED_KINDS = ("rock", "hedge")
 PLACE_OF = {"CITY": "town", "MOUNTAINS": "mountains", "HILLS": "hills", "FOREST": "forest", "FIELD": "field", "BRUSH": "field",
             "ROAD": "field", "SHALLOW": "swamp", "WATER": "water", "RAPIDS": "water"}
 SIDE_WORDS = ("room_borders.SIDE_WEST", "room_borders.SIDE_NORTH", "room_borders.SIDE_EAST", "room_borders.SIDE_SOUTH")
@@ -94,10 +95,13 @@ def mountain_hills_of(w, rid):
     return any(w.catalogue.field(other, "terrain", "") == "MOUNTAINS" for side in range(4) for other in w.layout.beside(rid, side))
 
 
-def accent_at(w, rid, side, kind, place, drop, edge, beside):
-    style = str(boundary.side_style(w, rid, side, beside, kind).get("kind", "")) if kind in ("rock", "hedge") else ""
-    if style in ACCENT_OF_STYLE:
-        return ACCENT_OF_STYLE[style]
+def accent_of_style(kind, style):
+    return ACCENT_OF_STYLE.get(style, "") if kind in STYLED_KINDS else ""
+
+
+def accent_of_room_words(w, rid, side, place):
+    if rid not in w.catalogue.rooms:
+        return ""
     description = w.catalogue.field(rid, "description")
     if place in ("field", "ruins") and palisade_side(w, rid, description, side):
         return "palisade"
@@ -110,6 +114,12 @@ def accent_at(w, rid, side, kind, place, drop, edge, beside):
         return named
     if place == "ruins" and words.rx("room_borders.GROVE_WORDS").search(description):
         return "trees"
+    return ""
+
+
+def accent_of_place(w, rid, said, place, drop, edge):
+    if said:
+        return said
     hashed = godot_hash(edge + ":accent")
     if place == "mountains":
         return "lip" if drop else "rocks"
@@ -124,6 +134,11 @@ def accent_at(w, rid, side, kind, place, drop, edge, beside):
     if place == "ruins":
         return "cairns" if hashed % 3 == 0 else "wall"
     return {"forest": "trees", "swamp": "reeds", "water": "rocks"}.get(place, "")
+
+
+def accent_at(w, rid, side, kind, place, drop, edge, beside):
+    style = str(boundary.side_style(w, rid, side, beside, kind).get("kind", "")) if kind in STYLED_KINDS else ""
+    return accent_of_style(kind, style) or accent_of_place(w, rid, accent_of_room_words(w, rid, side, place), place, drop, edge)
 
 
 def edge_key(w, rid, side):

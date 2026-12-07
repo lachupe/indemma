@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from bake.edges import accents, doors as door_rules, exits, kinds, kit_face, one_way, portal_look, portals as portal_rules, records
+from bake.edges import accents, doors as door_rules, exits, kinds, kit_face, one_way, portal_look, portals as portal_rules, records, runs
 from bake import wall_kits
 from bake.room_facts import presentation as p, ways, words
 from bake.room_facts.catalogue import OPPOSITE, SIDES, Catalogue
@@ -140,6 +140,9 @@ def emitted(held, edge):
         kept["door"] = held.doors.looked(edge)
         held.portals.course(edge, str(kept["door"].get("leaf", "")))
     kit_face.annotate(held.step, kept)
+    kept["runs_a"] = runs.segments(held.step, held.doors, edge["a"], edge["dir_a"])
+    if edge["b"]:
+        kept["runs_b"] = runs.segments(held.step, held.doors, edge["b"], edge["dir_b"])
     return kept
 
 
