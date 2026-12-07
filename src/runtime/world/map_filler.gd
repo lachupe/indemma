@@ -52,6 +52,7 @@ var _meshes: Dictionary[String, Mesh] = {}
 var _facts: Dictionary = {}
 var _jobs := JobQueue.new()
 var _asked: Dictionary[Vector2i, bool] = {}
+var _renewing: Dictionary[Vector2i, bool] = {}
 var _shadows_stale: bool = true
 
 func _init() -> void:
@@ -307,8 +308,15 @@ func took(posed: Dictionary, chunk: Vector2i) -> void:
 		FrameBudget.begin(&"map_filler.learn")
 		learn(names)
 		FrameBudget.end(&"map_filler.learn")
-		if wanted_now(chunk):
+		if wanted_now(chunk) or _renewing.has(chunk):
 			ask_chunk(chunk, detail_now())
+		return
+	if _renewing.has(chunk):
+		_renewing.erase(chunk)
+		if not chunks.has(chunk):
+			return
+		free_chunk(chunk)
+		take_chunk(chunk, posed, detail_now())
 		return
 	if wanted_now(chunk):
 		take_chunk(chunk, posed, detail_now())
@@ -332,6 +340,7 @@ func take_posed() -> void:
 func forget_asked() -> void:
 	_jobs.bump(JOBS)
 	_asked.clear()
+	_renewing.clear()
 
 func forget_meshes() -> void:
 	_meshes.clear()
@@ -393,6 +402,7 @@ func learn(names: PackedStringArray) -> void:
 			_facts[fact] = {"palette": DialRanks.palette_drawn(mesh_for(fact), null)}
 
 func free_chunk(chunk: Vector2i) -> void:
+	_renewing.erase(chunk)
 	if not chunks.has(chunk):
 		return
 	var node: Node3D = chunks[chunk]
@@ -459,17 +469,18 @@ func take_chunk(chunk: Vector2i, posed: Dictionary, wanted: Dictionary) -> void:
 		capped[chunk] = left_out
 	chunk_builds += 1
 	_shadows_stale = true
-	KitLoad.when_in(ModelMeshes.under(node), _renew_chunk.bind(chunk, node))
+	KitLoad.when_in(ModelMeshes.under(node), _renew_chunk.bind(chunk, node.get_instance_id()))
 
-func _renew_chunk(chunk: Vector2i, node: Node3D) -> void:
-	if chunks.get(chunk) != node:
+func _renew_chunk(chunk: Vector2i, id: int) -> void:
+	var node: Node3D = chunks.get(chunk)
+	if node == null or node.get_instance_id() != id:
 		return
-	FrameBudget.begin(&"map_filler.renew")
+	_renewing[chunk] = true
+	if threaded:
+		ask_chunk(chunk, detail_now())
+		return
 	var wanted: Dictionary = detail_now()
-	var posed: Dictionary = pose_now(chunk, wanted)
-	free_chunk(chunk)
-	take_chunk(chunk, posed, wanted)
-	FrameBudget.end(&"map_filler.renew")
+	took(pose_now(chunk, wanted), chunk)
 
 func add_layer(node: Node3D, key: String, made: Array, on: bool) -> void:
 	var layer := make_layer(key, on)

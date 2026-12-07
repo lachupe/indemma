@@ -46,6 +46,7 @@ const CHUNKS: Dictionary = {"cover": 2, "grass": 1}
 ## How long a frame sets planned pieces on the ground (microseconds; the plans are made on workers), and plans at work at once. A
 ## chunk takes as many frames as it needs: the ThinkPad's frame is not held up (one chunk at once was 20-40 ms on the desktop).
 const SETTLE_USEC: int = 2500
+const POSES: StringName = &"cover_poses"
 const PLANS_AT_ONCE: int = 3
 ## How far past the reach a chunk is kept before it is freed (units), and how far the focus moves before the chunks are sought again.
 const KEEP_MARGIN: float = 24.0
@@ -88,6 +89,7 @@ var detail: String = ""
 var layer: String = "cover"
 ## The built chunks: chunk (world cells of its south-west cell / chunk size) -> node.
 var chunks: Dictionary[Vector2i, Node3D] = {}
+var _stale: Dictionary[Vector2i, Object] = {}
 var chunk_builds: int = 0
 
 var _surface: Object = null
@@ -173,6 +175,7 @@ func process_frame_work() -> void:
 			break
 		if _plans.has(chunk) and build_chunk(window, chunk, until):
 			_wanted.erase(chunk)
+	renew_stale(until)
 	_frames += 1
 	if _frames % COUNT_FRAMES == 0:
 		count_shown(window)
@@ -478,14 +481,39 @@ func build_chunk(window: MapWindow, chunk: Vector2i, until: int = 0) -> bool:
 	add_child(node)
 	chunks[chunk] = node
 	chunk_builds += 1
-	KitLoad.when_in(ModelMeshes.under(node), _renew_chunk.bind(chunk, node))
+	var stand_ins: PackedStringArray = ModelMeshes.under(node)
+	if not stand_ins.is_empty():
+		node.set_meta(POSES, by_mesh)
+		KitLoad.when_in(stand_ins, _renew_chunk.bind(chunk, node.get_instance_id()))
 	return true
 
-func _renew_chunk(chunk: Vector2i, node: Node3D) -> void:
-	if chunks.get(chunk) != node or attached == null or not _plans.has(chunk):
-		return
-	free_chunk(chunk)
-	build_chunk(attached, chunk)
+func _renew_chunk(chunk: Vector2i, id: int) -> void:
+	var node: Node3D = chunks.get(chunk)
+	if node != null and node.get_instance_id() == id:
+		_stale[chunk] = node
+
+func renew_stale(until: int) -> void:
+	for chunk: Vector2i in _stale.keys():
+		if Time.get_ticks_usec() >= until:
+			return
+		var node: Object = _stale[chunk]
+		_stale.erase(chunk)
+		if is_instance_valid(node) and chunks.get(chunk) == node:
+			rebatch(node as Node3D)
+
+func rebatch(node: Node3D) -> void:
+	var by_mesh: Dictionary = node.get_meta(POSES, {})
+	for child: Node in node.get_children():
+		var batch := child as MultiMeshInstance3D
+		if batch != null:
+			var key: String = batch.get_meta("key", "")
+			_totals[key] = maxi(0, int(_totals.get(key, 0)) - batch.multimesh.instance_count)
+			node.remove_child(batch)
+			batch.queue_free()
+	for key: String in by_mesh:
+		node.add_child(batch_of(key, by_mesh[key]))
+		_totals[key] = int(_totals.get(key, 0)) + (by_mesh[key] as Array).size()
+	node.remove_meta(POSES)
 
 func batch_of(key: String, poses: Array) -> MultiMeshInstance3D:
 	var mesh: Mesh = model_mesh(key.trim_prefix("model|")) if key.begins_with("model|") else _meshes[key]
