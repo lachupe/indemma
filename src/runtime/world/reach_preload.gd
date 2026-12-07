@@ -433,10 +433,6 @@ func wants_ahead(id: String) -> bool:
 func build_next_ahead(ways_cache: Dictionary) -> bool:
 	while _ahead_at < ahead.size():
 		var id: String = ahead[_ahead_at]
-		# Its kits' files not read yet (KitWarmer.ready_for()): it waits, and what is built ahead with it, this frame.
-		if wants_ahead(id) and not window.warmer.ready_for(id):
-			window.hold_for_kits()
-			return false
 		_ahead_at += 1
 		if build_ahead(id, ways_cache):
 			return true

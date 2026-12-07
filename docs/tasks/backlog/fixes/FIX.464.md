@@ -1,16 +1,13 @@
 ---
 id: "FIX.464"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "4c38177487ae 2026-12-04"
-prove_by: "goto_smoke"
-stage: "shots"
-branch: "fix/lane1-small"
-stage_note: "prove_by is goto_smoke (the record named a test that never existed); goto_smoke needs the native core: prove on arch (2026-12-07)"
+proven: "2bf649aadea6 2026-12-07 goto_smoke"
 ---
 
 # FIX.464 — mgoto view-only travel keeps the current room's panel and draws its people in the viewed room

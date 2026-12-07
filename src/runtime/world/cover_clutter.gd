@@ -8,6 +8,7 @@ const EAR_LENGTH: float = 0.16
 const EAR_WIDTH: float = 1.8
 const CHUNKS: Dictionary = {"cover": 2, "grass": 1}
 const SETTLE_USEC: int = 2500
+const POSES: StringName = &"cover_poses"
 const PLANS_AT_ONCE: int = 3
 const KEEP_MARGIN: float = 24.0
 const FOCUS_STEP: float = 4.0
@@ -34,6 +35,7 @@ var threaded: bool = true
 var detail: String = ""
 var layer: String = "cover"
 var chunks: Dictionary[Vector2i, Node3D] = {}
+var _stale: Dictionary[Vector2i, Object] = {}
 var chunk_builds: int = 0
 
 var _surface: Object = null
@@ -112,6 +114,7 @@ func process_frame_work() -> void:
 			break
 		if _plans.has(chunk) and build_chunk(window, chunk, until):
 			_wanted.erase(chunk)
+	renew_stale(until)
 	_frames += 1
 	if _frames % COUNT_FRAMES == 0:
 		count_shown(window)
@@ -391,10 +394,42 @@ func build_chunk(window: MapWindow, chunk: Vector2i, until: int = 0) -> bool:
 	add_child(node)
 	chunks[chunk] = node
 	chunk_builds += 1
+	var stand_ins: PackedStringArray = ModelMeshes.under(node)
+	if not stand_ins.is_empty():
+		node.set_meta(POSES, by_mesh)
+		KitLoad.when_in(stand_ins, _renew_chunk.bind(chunk, node.get_instance_id()))
 	return true
 
+func _renew_chunk(chunk: Vector2i, id: int) -> void:
+	var node: Node3D = chunks.get(chunk)
+	if node != null and node.get_instance_id() == id:
+		_stale[chunk] = node
+
+func renew_stale(until: int) -> void:
+	for chunk: Vector2i in _stale.keys():
+		if Time.get_ticks_usec() >= until:
+			return
+		var node: Object = _stale[chunk]
+		_stale.erase(chunk)
+		if is_instance_valid(node) and chunks.get(chunk) == node:
+			rebatch(node as Node3D)
+
+func rebatch(node: Node3D) -> void:
+	var by_mesh: Dictionary = node.get_meta(POSES, {})
+	for child: Node in node.get_children():
+		var batch := child as MultiMeshInstance3D
+		if batch != null:
+			var key: String = batch.get_meta("key", "")
+			_totals[key] = maxi(0, int(_totals.get(key, 0)) - batch.multimesh.instance_count)
+			node.remove_child(batch)
+			batch.queue_free()
+	for key: String in by_mesh:
+		node.add_child(batch_of(key, by_mesh[key]))
+		_totals[key] = int(_totals.get(key, 0)) + (by_mesh[key] as Array).size()
+	node.remove_meta(POSES)
+
 func batch_of(key: String, poses: Array) -> MultiMeshInstance3D:
-	var mesh: Mesh = _meshes[key]
+	var mesh: Mesh = model_mesh(key.trim_prefix("model|")) if key.begins_with("model|") else _meshes[key]
 	var on: bool = key.begins_with("clump|") or DialRanks.palette_drawn(mesh, null)
 	var kept: Array = poses.filter(func(e: Array) -> bool: return on or (e[1] as Color).r <= 0.0)
 	kept.sort_custom(func(a: Array, b: Array) -> bool: return (a[1] as Color).r < (b[1] as Color).r)
@@ -480,11 +515,10 @@ func look_of(piece: String, tint: Color, pick: float = 0.0) -> Array:
 	if not models.is_empty():
 		var name: String = models[mini(int(pick * models.size()), models.size() - 1)]
 		var key: String = "model|" + name
-		if not _meshes.has(key):
-			var mesh: Mesh = NatureKit.mesh(name)
-			if mesh == null:
-				return []
-			_meshes[key] = toned(name, mesh)
+		var made: Mesh = model_mesh(name)
+		if made == null:
+			_meshes.erase(key)
+			return []
 		var own: bool = name.begins_with("lcplants_") or name.begins_with("desolation_models_")
 		var per: float = float(spec.get("size", 1.0)) / middle if own else NatureKit.scale_for(name, 1.0)
 		var sink: float = float(NatureKit.entry_of(name).get("sink", 0.0)) + NatureKit.base_of(name)
@@ -499,6 +533,11 @@ func look_of(piece: String, tint: Color, pick: float = 0.0) -> Array:
 	if not _meshes.has(ckey):
 		_meshes[ckey] = clump_mesh(clump_spec, tint, material(), variant)
 	return [ckey, "clump", float(spec.get("stand_scale", 1.0)), 0.02]
+
+func model_mesh(name: String) -> Mesh:
+	return ModelMeshes.keep(_meshes, "model|" + name, func() -> Mesh:
+		var mesh: Mesh = NatureKit.mesh(name)
+		return toned(name, mesh) if mesh != null else null)
 
 static func drawable(name: String) -> bool:
 	return NatureKit.has(name) and ResourceLoader.exists(NatureKit.path_of(name))

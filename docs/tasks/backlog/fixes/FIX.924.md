@@ -1,14 +1,13 @@
 ---
 id: "FIX.924"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "4948e2168624 2026-12-05"
-stage: "shots"
-stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "f346b0811c88 2026-12-07 test_exit_rule.py"
 ---
 
 # FIX.924 — One-sided edge record takes the far side's portal: Rivendell doorways on moor-to-moor sides (edge_ways _own_face/_portal, EdgeRules.portal_way)
@@ -31,6 +30,7 @@ Fix at the source: a side's portal and `into-space` come only from its own faces
 
 ## Validation
 
+Proven by test_exit_rule.py (its drawn check MapEdges.test_a_one_face_record_takes_no_portal_of_another_face runs on the baked edges since the bakes after c55264ec7; arch worker, 2026-12-07).
 The contract test; tools/quick_gate.sh; an edge bake compared with today's (only the named sides change).
 
 ## Decisions and evidence

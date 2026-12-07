@@ -16,11 +16,11 @@ const ScriptKeeper = preload("res://src/runtime/core/script_keeper.gd")
 # Each test's output lies between two lines on stdout,
 #
 #   @@shared begin NAME
-#   @@shared end NAME CODE SECONDS OBJECTS ERRORS LATE
+#   @@shared end NAME CODE SECONDS OBJECTS ERRORS LATE RSS
 #
 # (OBJECTS: the objects alive after it, less those alive before it; ERRORS: the engine's plain ERROR lines from its
 # begin to its end, which fail nothing and are counted for the results line; LATE: the SCRIPT ERRORs logged after its
-# verdict, below), which tests/run_all.sh splits into the test's log and its results line.
+# verdict, below; RSS: the process's resident MB after it, and past SHARED_RSS_CAP_MB, or SHARED_TIME_CAP_S seconds since its start, the runner ends cleanly between two tests, for run_all.sh to start it again), which tests/run_all.sh splits into the test's log and its results line.
 #
 # A SCRIPT ERROR after the verdict fails the test (2026-10-08). The test's own count (tests/test_support.gd) stops at
 # its _finalize(); what it left behind then still runs while the root's children are freed and the timers run out
@@ -221,9 +221,28 @@ class Driver extends RefCounted:
 		if given.is_valid_float():
 			deadline = given.to_float()
 		var worst: int = 0
+		var cap_mb: int = 0
+		var cap_given: String = OS.get_environment("SHARED_RSS_CAP_MB")
+		if cap_given.is_valid_int():
+			cap_mb = cap_given.to_int()
+		var time_cap_s: float = 0.0
+		var time_given: String = OS.get_environment("SHARED_TIME_CAP_S")
+		if time_given.is_valid_float():
+			time_cap_s = time_given.to_float()
+		var began_msec: int = Time.get_ticks_msec()
+		var done: int = 0
 		for name: String in names:
 			var code: int = await run_one(name, deadline)
 			worst = maxi(worst, 1 if code != 0 else 0)
+			done += 1
+			if done < names.size() and cap_mb > 0 and int(ProcessMemory.read()["rss_mb"]) > cap_mb:
+				print("@@shared restart rss over %d MB after %s" % [cap_mb, name])
+				worst = 0
+				break
+			if done < names.size() and time_cap_s > 0.0 and (Time.get_ticks_msec() - began_msec) / 1000.0 > time_cap_s:
+				print("@@shared restart %d s passed after %s" % [int(time_cap_s), name])
+				worst = 0
+				break
 		Engine.remove_meta(META)
 		OS.remove_logger(errors)
 		# Every loaded script held until the engine's exit has cleared them all (FIX.165), here and not after each test,
@@ -286,8 +305,8 @@ class Driver extends RefCounted:
 				% [late, name])
 			if code == 0:
 				code = 1
-		print("@@shared end %s %d %.1f %d %d %d" % [name, code, (Time.get_ticks_msec() - started) / 1000.0, objects,
-			errors.plain_errors - plain_before, late])
+		print("@@shared end %s %d %.1f %d %d %d %d" % [name, code, (Time.get_ticks_msec() - started) / 1000.0, objects,
+			errors.plain_errors - plain_before, late, int(ProcessMemory.read()["rss_mb"])])
 		return code
 
 func _initialize() -> void:

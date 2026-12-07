@@ -7,8 +7,8 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "7364b2cfc82c 2026-12-05"
-stage: "shots"
-stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage: "user"
+stage_note: "verified by shots 2026-12-07: yes. With the swimmer in 11595, the bridge deck 11530 is seen through. 11595-close.png (night, lit by the player) and FIX.904's 11595-close.png (day): the deck'"
 ---
 
 # FIX.911 — The deck over the body seen through: a room of a storey drawn over the body's room (Tharbad's bridge over Under the Bridge)
@@ -61,3 +61,19 @@ Validation: bank_storey_smoke, under_bridge_smoke, horizon_smoke, storeys_below_
 Next action: after the landing bake, a picture from the water at 11595 (the laptop): the bridge seen through, the body
 seen under it.
 Blockers / unverified: the picture; the real-map rooms other than Tharbad by probe only.
+
+## Verification 2026-12-07: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.911/2026-12-07-11595-play-north.png
+- <keep>/finds/after-pictures/FIX.911/2026-12-07-11595-play-south.png
+- <keep>/finds/after-pictures/FIX.911/2026-12-07-11595-overview.png
+- <keep>/finds/after-pictures/FIX.911/2026-12-07-11595-close.png
+- <keep>/finds/after-pictures/FIX.911/2026-12-07-11530-play-north.png
+- <keep>/finds/after-pictures/FIX.911/2026-12-07-11530-play-south.png
+- <keep>/finds/after-pictures/FIX.911/2026-12-07-11530-overview.png
+- <keep>/finds/after-pictures/FIX.911/2026-12-07-11530-close.png
+- <keep>/finds/after-pictures/FIX.911/2026-12-07-11526-play-north.png
+- <keep>/finds/after-pictures/FIX.911/2026-12-07-11526-play-south.png
+- <keep>/finds/after-pictures/FIX.911/2026-12-07-11526-overview.png
+- <keep>/finds/after-pictures/FIX.911/2026-12-07-11526-close.png

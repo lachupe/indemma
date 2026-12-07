@@ -520,6 +520,8 @@ static func course_of(piece: MeshInstance3D) -> Mesh:
 	if not PLAIN_SPAN.has(kit):
 		return plain
 	var span: Vector2 = PLAIN_SPAN[kit]
+	if ModelMeshes.is_stand_in(source):
+		return ModelMeshes.derived(source, func() -> Mesh: return plain_slice(source, span))
 	return MaterialLibrary.shapes().built("wall_course|%d|%s" % [source.get_instance_id(), span],
 		func() -> Mesh: return plain_slice(source, span))
 

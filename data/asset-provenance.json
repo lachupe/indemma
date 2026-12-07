@@ -31102,23 +31102,6 @@
 			]
 		},
 		{
-			"id": "own-silhouettes",
-			"name": "Creature silhouettes (scenes made in the project)",
-			"author": "the Indemma project (scenes of Godot primitives)",
-			"url": "",
-			"license": "Indemma: the user's own work",
-			"attribution_required": false,
-			"redistribution_allowed": true,
-			"imported": "assets/creatures/silhouettes",
-			"imported_formats": [
-				"tscn"
-			],
-			"added": "2026-12-04",
-			"notes": [
-				"Made in the project, no third-party art (recorded 2026-12-04)."
-			]
-		},
-		{
 			"id": "own-two-handed-grip",
 			"name": "Two-handed grip clips (a resource made in the project)",
 			"author": "the Indemma project (made by the project's tools)",

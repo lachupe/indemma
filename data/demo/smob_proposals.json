@@ -305,7 +305,7 @@
 			"archetype": "dragon",
 			"models": [
 				"res://assets/creatures/tripo/Mithnaur_Tripo.glb",
-				"res://assets/creatures/silhouettes/dragon.tscn"
+				"silhouette:dragon"
 			],
 			"height": 5.0,
 			"stand_in": "Its body is Tripo's (assets/creatures/tripo/Mithnaur_Tripo.glb, 2026-10-06), with its own clips (sleep, rising, fire breath, tail sweep, wing buffet); the dragon silhouette stays as the fallback.",
@@ -473,8 +473,8 @@
 			"archetype": "beast",
 			"models": [
 				"res://assets/creatures/tripo/Scaly_Tripo.glb",
-				"res://assets/creatures/silhouettes/dragon.tscn",
-				"res://assets/creatures/silhouettes/mound.tscn"
+				"silhouette:dragon",
+				"silhouette:mound"
 			],
 			"height": 2.5,
 			"note": "Unsure.",

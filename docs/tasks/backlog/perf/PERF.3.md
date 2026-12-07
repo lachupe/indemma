@@ -73,3 +73,56 @@ by the Coordinator; the study found a null piece would be cached for good as a f
 WallPieces (MaterialLibrary.shapes().built()), RoomWaysBuilder and NatureKit.clump(), so it needs one cache guard
 (KitLoad.misses()) and a forbid check first: <storage>/houses-sides-1202/perf3/PLAN.md. Measurement: no tour run (arch's
 slots held by the landing package); before/after numbers still owed.
+
+### Slice S0 (2026-12-06, branch perf/3-standins-s0): the stand-in set and its two owners
+
+Design: Fable, <storage>/perf/fable-standins-1206/DESIGN.md (sections 1 and 4, row S0). PERF.12 (the always-loaded stand-in
+kit) is folded into PERF.3: its kit is this slice.
+Done: one shader and material for every stand-in (src/runtime/world/shaders/stand_in.gdshader, StandInMesh.material(): vertex
+colour times the instance's `tint`, matte, flat). World pieces: StandIns gains 13 kinds (broadleaf, conifer, bush,
+tuft, house, tower, tent, ship, deck, post, panel, item, block) and StandIns.SHAPES, the 20 loading shapes (fence, door_leaf
+and arch are the existing fence_post_rail, door_leaf_planks and arch_built); shape_mesh(). Figures: Silhouettes
+(src/runtime/bodies/silhouettes.gd), 24 shapes made in code (the design's table lists 24: man, elf, dwarf, hobbit, orc,
+troll, mount with its `saddle` point, quadruped, hound, bird, and the 14 old ones), model path `silhouette:<shape>`,
+BodyModel.load_scene()/exists() resolve it, EntityView paints the archetype's tint. The 14 silhouette .tscn and
+tools/make_silhouettes.gd are deleted (the .tscn retired from the release set, data/release/creatures.txt; they stay in the store's library). The shared mesh helpers and the one material moved to StandInMesh (src/runtime/render), below both owners.
+Facts rows figure.silhouette (every archetype and the townsfolk name one, 42 added; CreatureCatalogue.silhouette_of()) and
+model.stand_in (tools/model_stand_ins.gd writes data/render/model_stand_ins.json: 1,454 model files, path to shape, box
+min, box size, file hash; creatures, animations and texture variants are outside it: a figure's stand-in is its silhouette).
+The catalogue's `stand_in` keeps its meaning (a substitute real body).
+Rules: tests/stand_ins_smoke.gd _loading_shapes(), tests/creatures_smoke.gd (every archetype names a silhouette),
+tests/test_model_stand_ins.py (every model file has a row written from its current bytes).
+Behaviour now: a beast with no installed model and no silhouette before (wolf, spider, bear...) is drawn as its silhouette
+instead of nothing. Nothing else uses the set yet (S1-S3).
+Next action: the user's look at <storage>/perf/standins-s0/sheet.png (matte one colour, recommended; or half see-through),
+then S1 (KitLoad never waits).
+
+### Slice S1 (2026-12-06, branch perf/3-standins-s1 off perf/3-standins-s0): KitLoad never waits
+
+Design: Fable, <storage>/perf/fable-standins-1206/DESIGN.md (section 2, row S1); notes <storage>/perf/standins-s1/NOTES.md.
+Done: KitLoad has two modes, PLAY (a renderer; INDEMMA_KIT_WARM) and OFFLINE (headless tools and tests: a read at once).
+In PLAY scene() never waits and never reads in the frame: the real scene where it is in memory, else the file is asked
+for and the stand-in scene is handed (one mesh, the record's shape fitted to the real model's box, model.stand_in).
+late(path, call) calls back with the real scene (null where the read failed), instance(path, parent, dress) places the
+stand-in node and swaps the real one into its place, into(target, property, path) sets a placeholder texture first.
+poll() runs once a frame by itself and delivers under FrameBudget's `kit.swap` (2 ms, at least one file). The wait, the
+cold read, the counters waited/cold and the slow-read list are gone by construction. One memo, ModelMeshes: a mesh made
+of a stand-in is kept only until its file comes, then made again (pairs old -> new for the rooms' swap); NatureKit,
+TownKit, CaveKit, WallPieces and the containers' meshes moved onto it; owner caches (SideDraw, SideKitDraw, CoverClutter,
+MapFiller, RoomWaysBuilder) keep a stand-in-made mesh only until its file comes (ModelMeshes.keep()); ShapeLibrary.built()
+refuses one. BarrierPreload reads through late(); KitWarmer is a read-ahead order only; KitMisses, the hold of rooms ahead
+(warm_first_pending, hold_for_kits, ReachPreload's wait) and the likely sets are deleted (S4's deletes, done here).
+Rules: architecture_smoke kind `blocking_load` (load(, ResourceLoader.load(, load_threaded_get(, OS.delay_, force_sync(,
+KitLoad.settle(, KitLoad.mode = in src/; KitLoad's and the kits' 0, the rest named per file: S3 bodies, S5 textures,
+own threads and the exit path); kit_load_smoke never_waits() and late_equals_early() with a reader that never finishes.
+Not landable alone: rooms keep the stand-in meshes they were built with until S2 swaps them in place.
+
+### 2026-12-07: S1 + S2 handed over (arch worker)
+
+Branch perf/3-standins-s1 (holds S0): main merged in; S2 compiled and tested. Main's new sounds (command_voices, loop_voices,
+point_sounds) and the guide's pictures now take their files through KitLoad.late() (they read them with take()/load() on the
+main thread); late() reads any resource when nothing is threaded. kit_load_smoke compares the late rooms by id (a room built
+again stands last in the window). Gate passed; named tests passed (sounds, guide, filler, side draw, local spaces, containers,
+ships, weapons, bridges, smials, portals, town sides, map). Red shared with main: local_spaces_smoke (117063 tree pick).
+Not done: S3 (figures), S5 (textures), the before/after tour.
+

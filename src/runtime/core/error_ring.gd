@@ -30,6 +30,7 @@ const FRAMES: int = 4
 const KINDS: PackedStringArray = ["ERROR", "WARNING", "SCRIPT ERROR", "SHADER ERROR"]
 ## The folders whose next folder is a person's (blank_segment_after()).
 const HOME_MARKERS: PackedStringArray = ["/home/", "/Users/", "\\Users\\"]
+const PROFILE_MARKERS: PackedStringArray = ["user://profiles/.deleted/", "user://profiles\\.deleted\\", "user://profiles/", "user://profiles\\"]
 
 var _mutex: Mutex = Mutex.new()
 ## SIZE slots written round; `_next` is the slot the next entry takes.
@@ -201,13 +202,16 @@ static func redactions_from(project: String, user: String, homes: PackedStringAr
 ## `text` with every pair of `pairs` (redactions()) replaced in order, ignoring case (a Windows path is written in any
 ## case), each only where it ends at a boundary (a pair ending in a name's character never eats the start of a longer
 ## name: a home folder never eats the start of a longer name); then the folder after /home/, /Users/ or \Users\ is blanked whatever it is
-## (a short 8.3 home, JOHNSM~1, or a home no variable names). A user called src, core or data can blank a backtrace's
+## (a short 8.3 home, JOHNSM~1, or a home no variable names), and so is a profile's folder under user://profiles/ (named after
+## the character, FIX.910). A user called src, core or data can blank a backtrace's
 ## folder of that name too: acceptable, the file and line stay.
 static func redact(text: String, pairs: PackedStringArray) -> String:
 	var out: String = text
 	for i: int in range(0, pairs.size() - 1, 2):
 		out = ErrorRing.replace_at_boundary(out, pairs[i], pairs[i + 1])
 	for marker: String in HOME_MARKERS:
+		out = ErrorRing.blank_segment_after(out, marker)
+	for marker: String in PROFILE_MARKERS:
 		out = ErrorRing.blank_segment_after(out, marker)
 	return out
 

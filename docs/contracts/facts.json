@@ -1180,7 +1180,7 @@
       "src/runtime/rooms/*.gd"
      ],
      "allow": [
-      "src/runtime/rooms/stand_in_openings.gd"
+      "src/runtime/render/stand_in_openings.gd"
      ],
      "known": [],
      "removed_by": "FIX.795 round 3 (RoomExits.build_vertical_door()'s default lid place deleted: the lid reads WayShape.hatch() in the way's well)"
@@ -5987,6 +5987,78 @@
    ],
    "drawn_check": "tests/sloping_runs_smoke.gd (the floors of two rooms joined by a slope meet at their side)",
    "ticket": "FIX.970",
+   "state": "settled"
+  },
+  {
+   "id": "machine.job_start",
+   "sees": "when a recorded job may start on a machine: the one first-come job queue (no package, low memory pressure), never a loop over job names",
+   "stage": "machine tools",
+   "owner": "tools/lib/job.sh:job_queue_free",
+   "record": "",
+   "readers": [
+    "tools/job.sh"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_jobs_wait.py"
+   ],
+   "drawn_check": "tests/test_jobs_wait.py",
+   "ticket": "FIX.967",
+   "state": "settled"
+  },
+  {
+   "id": "figure.silhouette",
+   "sees": "the plain shape a figure is drawn as while its body loads, and what a beast with no installed model is drawn as (a man, an elf, a mount, a hound...: Silhouettes.SHAPES, made in code; PERF.3)",
+   "stage": "game runtime",
+   "owner": "data/creature_catalogue.json",
+   "record": "data/creature_catalogue.json archetypes[].silhouette, neutral.silhouette",
+   "readers": [
+    "src/runtime/data/creature_catalogue.gd:silhouette_of",
+    "src/runtime/bodies/silhouettes.gd",
+    "src/runtime/bodies/body_model.gd:load_scene"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "assets/creatures/silhouettes",
+     "paths": [
+      "src/**/*.gd",
+      "tools/**/*.gd",
+      "tools/**/*.py",
+      "bake/**/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.3 S0"
+    }
+   ],
+   "guards": [
+    "tests/creatures_smoke.gd",
+    "tests/stand_ins_smoke.gd"
+   ],
+   "drawn_check": "tests/creatures_smoke.gd (a thick mist drawn through its silhouette path stands at its archetype's height) and tests/stand_ins_smoke.gd _loading_shapes() (every shape's path builds the drawn body, one surface in the stand-in material)",
+   "ticket": "PERF.3",
+   "state": "settled"
+  },
+  {
+   "id": "model.stand_in",
+   "sees": "the plain shape a world piece is drawn as while its model file loads, and the box it fills (the real model's, so the piece stands where the model will)",
+   "stage": "game runtime",
+   "owner": "tools/model_stand_ins.gd:shape_of",
+   "record": "data/render/model_stand_ins.json models[path] = [shape, box min, box size, file hash]",
+   "readers": [
+    "src/runtime/render/stand_ins.gd:shape_mesh",
+    "src/runtime/render/kit_load.gd:stand_in"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_model_stand_ins.py",
+    "tests/stand_ins_smoke.gd"
+   ],
+   "drawn_check": "tests/stand_ins_smoke.gd _loading_shapes() (every world shape builds one surface in the stand-in material; every row of the record names one of them) and tests/test_model_stand_ins.py (every model file has a row written from its current bytes)",
+   "ticket": "PERF.3",
    "state": "settled"
   },
   {

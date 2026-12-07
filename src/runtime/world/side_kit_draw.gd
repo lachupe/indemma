@@ -31,8 +31,9 @@ static func is_kit(mesh_name: String) -> bool:
 
 ## The mesh of kit module `mesh_name` by its table row `facts`, or null where its file is not installed.
 func mesh_of(mesh_name: String, facts: Dictionary) -> Mesh:
-	if _meshes.has(mesh_name):
-		return _meshes[mesh_name]
+	return ModelMeshes.keep(_meshes, mesh_name, _make_mesh.bind(mesh_name, facts))
+
+func _make_mesh(mesh_name: String, facts: Dictionary) -> Mesh:
 	var base_name: String = mesh_name.trim_suffix(":m")
 	var base: Mesh
 	if bool(facts.get("box", false)) and facts.has("look"):
@@ -45,8 +46,7 @@ func mesh_of(mesh_name: String, facts: Dictionary) -> Mesh:
 		base = CaveKit.loaded(CaveKit.DRAWN_KEY + base_name.substr(4), str(facts.get("path", "")))
 	var made: Mesh = mirrored(base) if base != null and bool(facts.get("mirror", false)) else base
 	if made != null:
-		made = FarLevels.with_levels(made)   # its far levels (FEAT.314), the mirrored copy's and a look's built piece's too
-	_meshes[mesh_name] = made
+		made = FarLevels.with_levels(made)
 	return made
 
 ## A unit box, its foot at 0 and its middle over the origin, in the rock of kit file `file` (its ROCK_MATERIALS surface, as material_of() reads it):

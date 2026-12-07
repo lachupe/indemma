@@ -103,3 +103,8 @@ No headless numbers were taken (the probe never got a Godot slot); the verdict r
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows it: the four 406831 pictures (the worst cave, +12.44) are missing, and 8567/8437 were taken at hour 22, so dark that the land's surface against the cave floor cannot be read (8567-close, 8437-close show only a dark rock mound in a dip)
 Missing view: daylight (hour 12): room 406831 play north/south and close; and 8567, 8437 (plus 8565, 16243 as the fix note asks) side view at eye height from the cave mouth looking uphill, showing the land's surface against the cave's floor and rock
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no: unreadable and incomplete. All 8 pictures of 8567 and 8437 are night (the ticket's capture setup is '#hour 22', which overrode noon): uniform dark blue moonlight, no sun, land surface and cave floor/rock cannot be told apart. 406831 (worst miniature, +12.44) has no pictures (the key names no room). No side view at eye height from a cave mouth was taken, which the last retake asked for
+Missing view: daylight (hour 12.5, drop the '#hour 22' setup): for Dark Cave (cave:mume:8635837), Goblin-town cave (cave:mume:13034223, rooms 8567/8437) and Troll Cave (cave:mume:14549253): a side view at eye height from outside the cave mouth looking uphill, plus a cross-section side view along the slope, showing the land's surface against the cave's floor and its rock; resolve the room key for cave:mume:406831 and take the same views there

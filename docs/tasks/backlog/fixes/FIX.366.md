@@ -176,3 +176,8 @@ Acceptance item of FIX.365 (P0, room.floor, one owner): this is a kind of bake/v
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows the five spaces the words name (small-street, chieftain's lodge, east gate of Moria, log jam in the Anduin, below the cliff wall); the pictures are of 101581 (the damp chamber's front room) only, whose floor meets the hill land in 101581-down/close
 Missing view: each of space:small-street, space:chieftain-s-lodge, space:the-east-gate-of-moria, space:log-jam-in-the-anduin-river, space:below-the-cliff-wall: a side view at eye height along the edge of a held room, showing its floor against the land beside it
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no: the words name five spaces (small-street, chieftain's lodge, east gate of Moria, log jam in the Anduin, below the cliff wall) and no picture shows any of them; all 5 pictures are of 101581 (the damp chamber's front room, daylight). There 101581-side-east shows a flat straight-edged plate standing above the sloping land at the room's east edge (and 101581-close a square flat patch at the cliff top), but that is not one of the five named spaces
+Missing view: daylight, for each of space:small-street, space:chieftain-s-lodge, space:the-east-gate-of-moria, space:log-jam-in-the-anduin-river, space:below-the-cliff-wall: a side view at eye height along the edge of a held room, showing its floor against the land beside it (and for the log jam the logs against the river bed)

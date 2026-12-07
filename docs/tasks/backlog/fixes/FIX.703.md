@@ -1,14 +1,14 @@
 ---
 id: "FIX.703"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "15cf0003580f 2026-12-04"
-stage: "shots"
-stage_note: "retake: dusk or night pictures (FIX.978); shoot again in daylight, the earlier fail rested on form alone"
+stage: "fixing"
+stage_note: "verification 2026-12-07: failed, see the record"
 ---
 
 # FIX.703 — Houses: miniature houses near 118170 (Staddle, Combe, Village Trail) stand on pale-green square turf aprons - FIX.668's no-plate rule covers world-land houses only
@@ -111,3 +111,17 @@ Pictures:
 ## Retake 2026-12-07
 
 Missing view: the same views in daylight (hour 12.5). The 2026-12-07 pictures were taken at night or dusk (FIX.978), so the verifier judged form only; a fail on form alone is held as a retake until the daylight pictures exist.
+
+## Verification 2026-12-07: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: north-east of 118170 the miniature houses (Staddle/Combe group) still stand on a large grey-green square plate with hard straight edges, with dark slate squares under some houses (118170-play-north x745-940 y245-370; 118170-close top right). South-west, the houses in 118170-play-south (bottom left, x150-470 y690-800) stand on flat grey square plates. This is the same complaint as the 2026-12-07 fail. Daylight.
+
+Look at: 118170 north-east, daylight, play-north and an overview of Staddle/Combe/Village Trail
+
+Pictures:
+- <storage>/verify/shots-1207-arch/FIX.703/118170-play-north.png
+- <storage>/verify/shots-1207-arch/FIX.703/118170-play-south.png
+- <storage>/verify/shots-1207-arch/FIX.703/118170-overview.png
+- <storage>/verify/shots-1207-arch/FIX.703/118170-close.png

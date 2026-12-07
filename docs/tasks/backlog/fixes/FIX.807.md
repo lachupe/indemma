@@ -1,14 +1,14 @@
 ---
 id: "FIX.807"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "fe40a011620a 2026-12-04"
-stage: "shots"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage: "fixing"
+stage_note: "verification 2026-12-07: failed, see the record"
 ---
 
 # FIX.807 — A deck over water: the bake asks the room's reading, not a name regex
@@ -102,3 +102,25 @@ planks (MapRoomView.build_quay_edges(): a miniature's view returns before the pl
 WharfFloor, so something earlier stops it too). Not fixed this round; next: find what stops 110637's build_quay_edges().
 tests/waterfront_smoke.gd: "the four rooms of water have their deck" pinned a list of four and went red when 1732 became a deck by its
 reading; it now holds that the user's four keep theirs (a reading may add more).
+
+## Verification 2026-12-07: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no for 7989 Pier on the Bruinen: the plank deck lies on land between two stone walls and ends at the river bank. There is no water under or beside it, and a boat lies on the land inside the west wall (7989-close, 7989-play-north, brightened). 1731 Short Pier is right, a plank deck over the sea (1731-close). 9739 Abandoned Jetty lies mostly on the grass bank beside the river and is too dark to read (night, 9739-close).
+
+Look at: rooms 7989 and 9739 in daylight, eye-height orbit from the water side, showing whether water lies under the deck
+
+Pictures:
+- <storage>/ticket-shots/shots1207-r0/FIX.807/1731-play-north.png
+- <storage>/ticket-shots/shots1207-r0/FIX.807/1731-play-south.png
+- <storage>/ticket-shots/shots1207-r0/FIX.807/1731-overview.png
+- <storage>/ticket-shots/shots1207-r0/FIX.807/1731-close.png
+- <storage>/ticket-shots/shots1207-r0/FIX.807/7989-play-north.png
+- <storage>/ticket-shots/shots1207-r0/FIX.807/7989-play-south.png
+- <storage>/ticket-shots/shots1207-r0/FIX.807/7989-overview.png
+- <storage>/ticket-shots/shots1207-r0/FIX.807/7989-close.png
+- <storage>/ticket-shots/shots1207-r0/FIX.807/9739-play-north.png
+- <storage>/ticket-shots/shots1207-r0/FIX.807/9739-play-south.png
+- <storage>/ticket-shots/shots1207-r0/FIX.807/9739-overview.png
+- <storage>/ticket-shots/shots1207-r0/FIX.807/9739-close.png

@@ -75,13 +75,12 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		+ ("|%s" % [anchor["lining_tops"]] if anchor.has("lining_tops") else "") \
 		+ "|%s|%d|%s|%s|%.2f" % [anchor[WayMouth.FINISH], anchor[WayMouth.SEED], WayShape.shell_cut(anchor), anchor.get(WayMouth.TOPS, ""),
 			float(anchor.get(WayMouth.ARROW_Y, 0.0))]
-	if not _meshes.has(key):
+	var meshes: Array = ModelMeshes.keep(_meshes, key, func() -> Array:
 		var mesher := Mesher.new(kit, RoomCeiling.swatch(family) if kit else Vector2.ZERO)
 		mesher.own_normals = walled
 		shape(mesher, kind, direction, size, material, lining, door, anchor)
-		_meshes[key] = [mesher.solid_mesh(), mesher.plain_mesh(), mesher.rough_mesh(), mesher.model, mesher.timber_mesh(), mesher.dark_mesh(), mesher.shaft_mesh(),
-			mesher.colour_of(mesher.shaft_stuff)]
-	var meshes: Array = _meshes[key]
+		return [mesher.solid_mesh(), mesher.plain_mesh(), mesher.rough_mesh(), mesher.model, mesher.timber_mesh(), mesher.dark_mesh(), mesher.shaft_mesh(),
+			mesher.colour_of(mesher.shaft_stuff)])
 	if meshes[2] != null:
 		var rock := MeshInstance3D.new()
 		rock.name = "Rock"
@@ -350,9 +349,7 @@ static func way_model(piece: String, up: bool, h: float, size: Vector2) -> MeshI
 	var start: float = bottom if up else bottom + turn_by
 	var spread: float = 1.5 / (NatureKit.width_of(piece) * 0.5)
 	var key: String = "model|%s|%s" % [piece, up]
-	if not _meshes.has(key):
-		_meshes[key] = turned(NatureKit.mesh(piece), deg_to_rad(start + 90.0) * mirror)
-	node.mesh = _meshes[key]
+	node.mesh = ModelMeshes.keep(_meshes, key, func() -> Mesh: return turned(NatureKit.mesh(piece), deg_to_rad(start + 90.0) * mirror))
 	node.scale = Vector3(spread, tall, spread * mirror)
 	return node
 

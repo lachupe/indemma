@@ -103,3 +103,8 @@ the licence goes back to the user.
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture at all, and none can show it: each area's track and the slow crossfade are sound
 Missing view: not a room picture: a listen walking from one zone into another (crossfade of tens of seconds, back mid-fade turns back), plus Settings > Sound 'Music fade' row and the Zone card's music credit
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no: no picture (only ticket.md); zone music with slow crossfades is sound, which no room picture can show
+Missing view: a listen walking from one area into another (crossfade of several tens of seconds; turning back mid-fade turns back from where it is); a picture of Settings > Sound with the 'Music fade' row and of the Zone card's music credit

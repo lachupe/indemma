@@ -8,6 +8,9 @@ extends RefCounted
 #
 #   #goto ROOM [toward ROOM2 SHARE]       the body in the room (map id or key); a frame of a walk toward ROOM2
 #   #cam orbit BEARING PITCH SIZE         the orbit camera (bearing in degrees, 0 north, 90 east; pitch in radians)
+#   #cam pose X Y Z BEARING DOWN         the orbit camera as a player's request recorded it (position in the display frame,
+#                                         heading in degrees, looking down in degrees): the angles as recorded, the zoom from
+#                                         the eye's distance to what the camera follows
 #   #cam eyes BEARING [PITCH]             the character's eyes; #cam side DIR (facing a side, a little down)
 #   #cam outside DIR [DISTANCE [ASIDE]]   the eyes outside that side looking back at it; #cam overview
 #   #cam prop KIND / look DIRECTION       the eyes on the room's first prop of a kind (sign_trade) or on its way to
@@ -218,6 +221,19 @@ func _cam(args: PackedStringArray) -> String:
 			app.rig.yaw = -deg_to_rad(number.call(1, 0.0))
 			app.rig.pitch = number.call(2, 0.7)
 			app.rig.camera.size = number.call(3, 46.0)
+			app.rig.settle_keep()
+		"pose":
+			if args.size() < 6:
+				return "#cam pose needs X Y Z BEARING DOWN"
+			if app.first_person:
+				app.camera_controller.set_first_person(false)
+			var eye := Vector3(number.call(1, 0.0), number.call(2, 0.0), number.call(3, 0.0))
+			app.rig.yaw = -deg_to_rad(number.call(4, 0.0))
+			app.rig.pitch = deg_to_rad(number.call(5, 40.0))
+			var distance: float = eye.distance_to(app.rig.look_point())
+			var viewport_size: Vector2 = app.rig.get_viewport().get_visible_rect().size
+			var spread: float = maxf(1.0, 1.6 / (viewport_size.x / maxf(viewport_size.y, 1.0)))
+			app.rig.camera.size = distance * 2.0 * tan(deg_to_rad(app.rig.camera.fov) / 2.0) / spread
 			app.rig.settle_keep()
 		"eyes", "side":
 			var bearing: float = number.call(1, 0.0) if args[0] == "eyes" else 90.0 * SIDES.find(args[1] if args.size() > 1 else "")
@@ -507,6 +523,7 @@ func _view(args: PackedStringArray, reply: Dictionary) -> String:
 	var cam: PackedStringArray = [camera]
 	match camera:
 		"orbit": cam.append_array([parts[3] if parts.size() > 3 else "0", parts[4] if parts.size() > 4 else "0.6", parts[5] if parts.size() > 5 else "60"])
+		"pose": cam.append_array(parts.slice(3))
 		"eyes": cam.append(parts[3] if parts.size() > 3 else "0")
 		"up": cam = PackedStringArray(["eyes", parts[3] if parts.size() > 3 else "0", parts[4] if parts.size() > 4 else "0"])
 		"side": cam.append(parts[3] if parts.size() > 3 else "")

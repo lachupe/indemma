@@ -917,5 +917,9 @@
  "bake/landmarks.py": "bake/tools/landmarks.py",
  "bake/verify.py": "bake/tools/verify.py",
  "bake/ground_census.py": "bake/tools/ground_census.py",
- "bake/seat_census.py": "bake/tools/seat_census.py"
+ "bake/seat_census.py": "bake/tools/seat_census.py",
+ "tools/bake/stage_bisect.py": "bake/stage_bisect.py",
+ "tools/bake/stale.py": "bake/stale.py",
+ "src/runtime/rooms/stand_ins.gd": "src/runtime/render/stand_ins.gd",
+ "src/runtime/rooms/stand_in_openings.gd": "src/runtime/render/stand_in_openings.gd"
 }

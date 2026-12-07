@@ -1,7 +1,6 @@
 extends WindowHook
 
 
-
 const DETAIL: Dictionary = {
 	"near": {"band": 3, "share": 0.6, "reach": 150.0, "cap": 1500},
 	"normal": {"band": 5, "share": 1.0, "reach": 200.0, "cap": 2500},
@@ -9,7 +8,8 @@ const DETAIL: Dictionary = {
 }
 const SHADOW_CELLS: int = 2
 const CHUNK: int = 8
-const CHUNKS_PER_FRAME: int = 1
+const ASKED_AT_ONCE: int = 2
+const JOBS: StringName = &"filler_chunks"
 const BEYOND: StringName = &"beyond"
 const KEEP_MARGIN: float = 48.0
 
@@ -21,7 +21,6 @@ var band: ForestBand
 var chunks: Dictionary[Vector2i, Node3D] = {}
 var shadow_layers: Dictionary[String, MultiMeshInstance3D] = {}
 var capped: Dictionary[Vector2i, int] = {}
-var build_count: int = 0
 var chunk_builds: int = 0
 
 var _catalogue: MapCatalogue
@@ -39,6 +38,8 @@ var _looks: Dictionary = {}
 var _shadows: String = "off"
 var _origin := Vector3i.ZERO
 var _player := Vector2i(1 << 30, 1 << 30)
+var _here := Vector2(INF, INF)
+var _reach_cells: float = 0.0
 var _by_chunk: Dictionary[Vector2i, Array] = {}
 var _pieces: Dictionary[Vector2i, Array] = {}
 var _totals: Dictionary[String, int] = {}
@@ -47,6 +48,11 @@ var _dial: Dictionary = {}
 var _square_seen := Rect2()
 var _chunks_seen: int = -1
 var _meshes: Dictionary[String, Mesh] = {}
+var _facts: Dictionary = {}
+var _jobs := JobQueue.new()
+var _asked: Dictionary[Vector2i, bool] = {}
+var _renewing: Dictionary[Vector2i, bool] = {}
+var _shadows_stale: bool = true
 
 func _init() -> void:
 	name = "MapFiller"
@@ -55,6 +61,8 @@ func _exit_tree() -> void:
 	if _task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
+	forget_asked()
+	_jobs.drain(false)
 
 func _process(_delta: float) -> void:
 	FrameBudget.begin(&"map_filler")
@@ -71,7 +79,8 @@ func process_frame_work() -> void:
 		return
 	visible = shown and window.details_shown and window.active_frame == MapLayout.WORLD
 	if visible:
-		build_near(window, CHUNKS_PER_FRAME)
+		take_posed()
+		build_near(window, ASKED_AT_ONCE)
 		cover_beyond(window)
 
 func detail_now() -> Dictionary:
@@ -90,7 +99,7 @@ func refresh(window: MapWindow) -> void:
 		if is_same(_made_for[0], window.catalogue) and is_same(_made_for[1], window.overlay) and int(_made_for[2]) == layout.version \
 				and bool(_made_for[3]) == not policy.enabled:
 			band = _made
-			_meshes.clear()
+			forget_meshes()
 			install(policy)
 		else:
 			_version = -1
@@ -129,7 +138,7 @@ func refresh(window: MapWindow) -> void:
 			_trees_seen = trees
 			_looks = NatureKit.trial_looks()
 			_shadows = shadows_now()
-			_meshes.clear()
+			forget_meshes()
 		clear_chunks()
 		_pieces.clear()
 	if window.origin != _origin:
@@ -157,7 +166,7 @@ func prepare(policy: DiscoveryPolicy) -> void:
 	else:
 		work.call()
 		band = _made
-		_meshes.clear()
+		forget_meshes()
 		install(policy)
 
 func install(policy: DiscoveryPolicy) -> void:
@@ -217,6 +226,7 @@ func grown(touched: Dictionary[Vector2i, bool], ground: bool = true) -> void:
 			_by_chunk.erase(chunk)
 		else:
 			_by_chunk[chunk] = list
+	forget_asked()
 	for chunk: Vector2i in stale:
 		_pieces.erase(chunk)
 		free_chunk(chunk)
@@ -242,41 +252,156 @@ func player_cell(window: MapWindow) -> Vector2:
 	var here: Vector3 = window.center(window.current)
 	return Vector2(here.x / Grid.SIZE + _origin.x, -here.z / Grid.SIZE + _origin.y)
 
-func build_near(window: MapWindow, most: int) -> void:
+func build_near(window: MapWindow, most: int, now: bool = not threaded) -> void:
 	var wanted: Dictionary = detail_now()
 	var reach_cells: float = float(wanted["reach"]) / Grid.SIZE
 	var here: Vector2 = player_cell(window)
-	var half: float = CHUNK * 0.5
+	_here = here
+	_reach_cells = reach_cells
 	for chunk: Vector2i in chunks.keys():
-		var middle := Vector2(chunk.x * CHUNK + half - 0.5, chunk.y * CHUNK + half - 0.5)
-		if middle.distance_to(here) > reach_cells + half * 1.5 + KEEP_MARGIN / Grid.SIZE:
+		if middle_of(chunk).distance_to(here) > reach_cells + CHUNK * 0.75 + KEEP_MARGIN / Grid.SIZE:
 			free_chunk(chunk)
 	var missing: Array = []
 	for chunk: Vector2i in _by_chunk:
-		if chunks.has(chunk):
+		if chunks.has(chunk) or _asked.has(chunk):
 			continue
-		var middle := Vector2(chunk.x * CHUNK + half - 0.5, chunk.y * CHUNK + half - 0.5)
-		var far: float = middle.distance_to(here)
-		if far <= reach_cells + half * 1.5:
+		var far: float = middle_of(chunk).distance_to(here)
+		if far <= reach_cells + CHUNK * 0.75:
 			missing.append([far, chunk])
-	if not missing.is_empty():
-		missing.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
-		for k: int in range(mini(most, missing.size())):
-			build_chunk(window, missing[k][1], wanted)
-		build_count += 1
+	missing.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	var room: int = most if now else most - _asked.size()
+	for k: int in range(mini(maxi(room, 0), missing.size())):
+		if now:
+			take_chunk(missing[k][1], pose_now(missing[k][1], wanted), wanted)
+		else:
+			ask_chunk(missing[k][1], wanted)
 	var cell := Vector2i(roundi(here.x), roundi(here.y))
-	if cell != _player or not missing.is_empty():
+	if cell != _player or _shadows_stale:
 		_player = cell
+		_shadows_stale = false
 		lay_shadows(SHADOW_CELLS if _shadows == "near" else 0)
+
+func middle_of(chunk: Vector2i) -> Vector2:
+	return Vector2(chunk.x * CHUNK + CHUNK * 0.5 - 0.5, chunk.y * CHUNK + CHUNK * 0.5 - 0.5)
+
+func wanted_now(chunk: Vector2i) -> bool:
+	return not chunks.has(chunk) and _by_chunk.has(chunk) and middle_of(chunk).distance_to(_here) <= _reach_cells + CHUNK * 0.75
 
 func build_all(window: MapWindow) -> void:
 	refresh(window)
 	if band == null:
 		return
-	build_near(window, 1 << 20)
+	build_near(window, 1 << 20, true)
 	cover_beyond(window)
 
+func ask_chunk(chunk: Vector2i, wanted: Dictionary) -> void:
+	FrameBudget.begin(&"map_filler.ask")
+	_asked[chunk] = true
+	_jobs.run(JOBS, _jobs.stamp(JOBS), FillerPose.pose_chunk.bind(chunk_job(chunk, wanted, true)), took.bind(chunk))
+	FrameBudget.end(&"map_filler.ask")
+
+func took(posed: Dictionary, chunk: Vector2i) -> void:
+	_asked.erase(chunk)
+	var names: PackedStringArray = posed["missing"]
+	if not names.is_empty():
+		FrameBudget.begin(&"map_filler.learn")
+		learn(names)
+		FrameBudget.end(&"map_filler.learn")
+		if wanted_now(chunk) or _renewing.has(chunk):
+			ask_chunk(chunk, detail_now())
+		return
+	if _renewing.has(chunk):
+		_renewing.erase(chunk)
+		if not chunks.has(chunk):
+			return
+		free_chunk(chunk)
+		take_chunk(chunk, posed, detail_now())
+		return
+	if wanted_now(chunk):
+		take_chunk(chunk, posed, detail_now())
+
+func take_posed() -> void:
+	var budget: FrameBudget = FrameBudget.shared()
+	var taken: int = 0
+	while true:
+		var left: int = budget.take(&"map_filler.take", 1) if budget != null else 0
+		if taken > 0 and left <= 0:
+			return
+		if budget != null:
+			budget.open(&"map_filler.take")
+		var got: int = _jobs.poll(1)
+		if budget != null:
+			budget.close_spent(left <= 0)
+		if got == 0:
+			return
+		taken += 1
+
+func forget_asked() -> void:
+	_jobs.bump(JOBS)
+	_asked.clear()
+	_renewing.clear()
+
+func forget_meshes() -> void:
+	_meshes.clear()
+	_facts.clear()
+	forget_asked()
+
+func building() -> bool:
+	return not _asked.is_empty()
+
+func pose_now(chunk: Vector2i, wanted: Dictionary, cached: bool = true) -> Dictionary:
+	var job: Dictionary = chunk_job(chunk, wanted, cached)
+	var posed: Dictionary = FillerPose.pose_chunk(job)
+	for _again: int in range(2):
+		var names: PackedStringArray = posed["missing"]
+		if names.is_empty():
+			break
+		learn(names)
+		job["facts"] = _facts.duplicate(true)
+		posed = FillerPose.pose_chunk(job)
+	return posed
+
+func chunk_job(chunk: Vector2i, wanted: Dictionary, cached: bool) -> Dictionary:
+	var layout: MapLayout = _catalogue.layout
+	var settled := SettledLand.of(layout) if layout.has_land() else null
+	var ground: GroundHeight = null
+	var classes: Image = null
+	var box: Array = [0, 0, 1]
+	if settled != null and settled.surface.loaded:
+		ground = layout.ground.frozen()
+		classes = settled.surface.classes
+		box = [settled.surface.west, settled.surface.north, settled.surface.width]
+	var density: Dictionary = ForestStand.numbers()
+	var rows: Array = []
+	var cells: Array = (_by_chunk.get(chunk, []) as Array).duplicate()
+	cells.sort()
+	for value: Variant in cells:
+		var cell: Vector2i = value
+		var entry: Array = band.cells.get(cell, [])
+		var beyond: bool = entry.is_empty() and band.lit.has(cell)
+		if beyond:
+			entry = [0, band.seeds[cell][0], band.seeds[cell][1], cell, 1.0]
+		if entry.is_empty():
+			continue
+		var region: String = entry[1]
+		rows.append([cell, entry.duplicate(), beyond, (band.specs.get(region, {}) as Dictionary).duplicate(true),
+			FillerRanks.trees_of(density, region, seed_name(entry[3]))])
+	return {"chunk": chunk, "cells": rows, "tier": wanted.duplicate(), "dial": DistanceDial.numbers(_catalogue).duplicate(true),
+		"looks": _looks.duplicate(true), "word": _detail_word(), "ground": ground, "classes": classes, "surface": box,
+		"facts": _facts.duplicate(true), "pieces": _pieces.get(chunk) if cached else null}
+
+func learn(names: PackedStringArray) -> void:
+	for fact: String in names:
+		if _facts.has(fact):
+			continue
+		if fact.begins_with(FillerPose.FACT_KIND):
+			var kind: String = fact.trim_prefix(FillerPose.FACT_KIND)
+			_facts[fact] = {"height": NatureKit.height_of(kind), "radius": NatureKit.radius_of(kind) if NatureKit.has(kind) else 0.5}
+		else:
+			_facts[fact] = {"palette": DialRanks.palette_drawn(mesh_for(fact), null)}
+
 func free_chunk(chunk: Vector2i) -> void:
+	_renewing.erase(chunk)
 	if not chunks.has(chunk):
 		return
 	var node: Node3D = chunks[chunk]
@@ -293,6 +418,7 @@ func free_chunk(chunk: Vector2i) -> void:
 	node.queue_free()
 
 func clear_chunks() -> void:
+	forget_asked()
 	for chunk: Vector2i in chunks.keys():
 		free_chunk(chunk)
 	_totals.clear()
@@ -302,147 +428,70 @@ func clear_chunks() -> void:
 		layer.visible = false
 
 func pieces_of(chunk: Vector2i, wanted: Dictionary) -> Array:
-	var found: Array = []
-	var layout: MapLayout = _catalogue.layout
-	var settled := SettledLand.of(layout) if layout.has_land() else null
-	var land: Callable = Callable()
-	var classes: Callable = Callable()
-	if settled != null and settled.surface.loaded:
-		var kinds: Image = settled.surface.classes
-		land = func(p: Vector2) -> float: return layout.ground.at(p.x * Grid.SIZE, -p.y * Grid.SIZE)
-		if kinds != null:
-			classes = func(p: Vector2) -> Color: return sample(kinds, settled.surface, p, false)
-	var dial: Dictionary = DistanceDial.numbers(_catalogue)
-	var density: Dictionary = ForestStand.numbers()
-	var corner := Vector3(chunk.x * CHUNK, 0.0, chunk.y * CHUNK)
-	var cells: Array = _by_chunk.get(chunk, [])
-	cells.sort()
-	for value: Variant in cells:
-		var cell: Vector2i = value
-		var entry: Array = band.cells.get(cell, [])
-		var beyond: bool = entry.is_empty() and band.lit.has(cell)
-		if beyond:
-			entry = [0, band.seeds[cell][0], band.seeds[cell][1], cell, 1.0]
-		if entry.is_empty():
-			continue
-		var region: String = entry[1]
-		var spec: Dictionary = band.specs.get(region, {})
-		var canopy: bool = bool(spec.get("canopy", false))
-		var tier: Dictionary = wanted.duplicate()
-		tier["trees"] = FillerRanks.trees_of(density, region, seed_name(entry[3]))
-		var own: Array = ForestBand.cell_pieces(cell, entry, spec, tier, land, classes)
-		var foot_of: Callable = func(kind: String, tall: float) -> float: return PiecePlacer.footprint(kind, rise_of(kind, tall))
-		var pieces: Array = own + FillerRanks.extras(cell, own, dial, classes, land, foot_of, _detail_word())
-		for n: int in range(pieces.size()):
-			var piece: Array = pieces[n]
-			var kind: String = NatureKit.trial_swap(_looks, str(piece[0]), cell.x * 7919 + cell.y * 104729 + n)
-			var at: Vector3 = piece[1]
-			var local := Vector3((at.x - corner.x) * Grid.SIZE, at.y, -(at.z - corner.z) * Grid.SIZE)
-			var rise: float = rise_of(kind, float(piece[2]))
-			var spread: float = rise / (TerrainDressing.DEEP_STRETCH if canopy and not is_dead(kind) else 1.0)
-			var basis := Basis(Vector3.UP, float(piece[3])).scaled(Vector3(spread, rise, spread))
-			var start: float = float(piece[5]) if piece.size() > 5 else 0.0
-			var custom: Color = PiecePlacer.tree_custom(dial, start, DistanceDial.BEYOND if beyond else 0.0)
-			if beyond and custom.g < 0.5:
-				continue
-			found.append([region + "|" + kind, Transform3D(basis, local), cell, custom])
-	return found
+	return pose_now(chunk, wanted, false)["pieces"]
 
 static func rise_of(kind: String, tall: float) -> float:
-	return tall if is_dead(kind) else tall / maxf(NatureKit.height_of(kind), 0.001)
+	return FillerPose.rise_by(kind, tall, NatureKit.height_of(kind))
 
 static func is_dead(kind: String) -> bool:
-	return kind == "tree_dead"
+	return kind == FillerPose.DEAD
 
 func seed_name(seed: Vector2i) -> String:
 	var ids: Array = band.seed_ids(seed)
 	return str((_catalogue.rooms.get(str(ids[0]), {}) as Dictionary).get("name", "")) if not ids.is_empty() else ""
 
-static func sample(image: Image, land: Object, p: Vector2, smooth: bool) -> Color:
-	var per: float = float(image.get_width()) / maxf(float(land.get("width")), 1.0)
-	var u: float = (p.x - float(land.get("west")) + 0.5) * per - 0.5
-	var v: float = (float(land.get("north")) - p.y + 0.5) * per - 0.5
-	var w: int = image.get_width()
-	var h: int = image.get_height()
-	if not smooth:
-		return image.get_pixel(clampi(roundi(u), 0, w - 1), clampi(roundi(v), 0, h - 1))
-	var i: int = clampi(floori(u), 0, w - 2)
-	var j: int = clampi(floori(v), 0, h - 2)
-	var fu: float = clampf(u - i, 0.0, 1.0)
-	var fv: float = clampf(v - j, 0.0, 1.0)
-	var top: Color = image.get_pixel(i, j).lerp(image.get_pixel(i + 1, j), fu)
-	var bottom: Color = image.get_pixel(i, j + 1).lerp(image.get_pixel(i + 1, j + 1), fu)
-	return top.lerp(bottom, fv)
-
-func build_chunk(_window: MapWindow, chunk: Vector2i, wanted: Dictionary) -> void:
-	if not _pieces.has(chunk):
-		_pieces[chunk] = pieces_of(chunk, wanted)
-	var dial: Dictionary = DistanceDial.numbers(_catalogue)
-	var extra_cap: int = DistanceDial.filler_extra(dial, _detail_word())
-	var own_of: Dictionary[String, Array] = {}
-	var extra_of: Dictionary[String, Array] = {}
+func take_chunk(chunk: Vector2i, posed: Dictionary, wanted: Dictionary) -> void:
+	_pieces[chunk] = posed["pieces"]
+	var extra_cap: int = DistanceDial.filler_extra(DistanceDial.numbers(_catalogue), _detail_word())
 	var left_out: int = 0
-	for piece: Array in _pieces[chunk]:
-		var key: String = piece[0]
-		var custom: Color = piece[3]
-		var into: Dictionary[String, Array] = extra_of if custom.r > 0.0 or custom.a < 0.0 else own_of
-		if not into.has(key):
-			into[key] = []
-		into[key].append(piece)
 	var node := Node3D.new()
 	node.name = "Chunk_%d_%d" % [chunk.x, chunk.y]
 	node.position = chunk_origin(chunk)
-	for key: String in own_of.keys() + extra_of.keys().filter(func(k: String) -> bool: return not own_of.has(k)):
-		var on: bool = DistanceDial.on(dial) and DialRanks.palette_drawn(mesh_for(key), null)
-		var room_left: int = maxi(0, int(wanted["cap"]) - int(_totals.get(key, 0)))
-		var own: Array = own_of.get(key, [])
-		var kept: Array = own.slice(0, mini(own.size(), room_left))
-		left_out += own.size() - kept.size()
-		var extra: Array = extra_of.get(key, []) if on else []
-		extra.sort_custom(func(a: Array, b: Array) -> bool: return (a[3] as Color).r < (b[3] as Color).r)
+	for group: Dictionary in posed["groups"] as Array:
+		var key: String = group["key"]
+		var on: bool = group["on"]
+		var own: Array = group["own"]
+		var extra: Array = group["extra"]
+		var kept: int = mini(own.size(), maxi(0, int(wanted["cap"]) - int(_totals.get(key, 0))))
 		var extra_room: int = extra.size() if extra_cap < 0 else maxi(0, extra_cap - int(_extras.get(key, 0)))
-		left_out += extra.size() - mini(extra.size(), extra_room)
-		var extras: Array = extra.slice(0, mini(extra.size(), extra_room))
-		var band_extras: Array = extras.filter(func(p: Array) -> bool: return (p[3] as Color).a >= 0.0)
-		var beyond: Array = extras.filter(func(p: Array) -> bool: return (p[3] as Color).a < 0.0)
-		add_layer(node, key, kept + band_extras, kept.size(), on, false)
-		add_layer(node, key, beyond, 0, on, true)
-		_totals[key] = int(_totals.get(key, 0)) + kept.size()
-		_extras[key] = int(_extras.get(key, 0)) + extras.size()
+		var extras: int = mini(extra.size(), extra_room)
+		left_out += own.size() - kept + extra.size() - extras
+		var layers: Array = group["layers"] if kept == own.size() and extras == extra.size() \
+			else FillerPose.layers_of(own.slice(0, kept), extra.slice(0, extras), on)
+		for made: Array in layers:
+			add_layer(node, key, made, on)
+		_totals[key] = int(_totals.get(key, 0)) + kept
+		_extras[key] = int(_extras.get(key, 0)) + extras
 	add_child(node)
 	chunks[chunk] = node
 	if left_out > 0:
 		capped[chunk] = left_out
 	chunk_builds += 1
+	_shadows_stale = true
+	KitLoad.when_in(ModelMeshes.under(node), _renew_chunk.bind(chunk, node.get_instance_id()))
 
-const LAYER_CELL: float = 32.0
-
-func add_layer(node: Node3D, key: String, pieces: Array, base: int, on: bool, beyond: bool) -> void:
-	if pieces.is_empty():
+func _renew_chunk(chunk: Vector2i, id: int) -> void:
+	var node: Node3D = chunks.get(chunk)
+	if node == null or node.get_instance_id() != id:
 		return
-	var cells: Dictionary[Vector2i, Array] = FarLevels.cells_of(pieces.map(func(piece: Array) -> Vector3: return (piece[1] as Transform3D).origin), LAYER_CELL)
-	for cell: Vector2i in cells:
-		var chosen: Array = cells[cell]
-		var layer := make_layer(key, on)
-		layer.multimesh.instance_count = chosen.size()
-		var own: int = 0
-		var poses: Array = []
-		for n: int in range(chosen.size()):
-			var k: int = chosen[n]
-			layer.multimesh.set_instance_transform(n, pieces[k][1])
-			poses.append(pieces[k][1])
-			if k < base:
-				own += 1
-			if on:
-				layer.multimesh.set_instance_custom_data(n, pieces[k][3])
-				layer.multimesh.set_instance_color(n, Color.WHITE)
-		layer.set_meta(DialRanks.BASE, own)
-		layer.lod_bias = FarLevels.bias_of(poses)
-		BatchPoses.keep(layer, poses)
-		if beyond:
-			layer.name = "Beyond_" + key.get_slice("|", 1)
-			layer.set_meta(BEYOND, true)
-		node.add_child(layer)
+	_renewing[chunk] = true
+	if threaded:
+		ask_chunk(chunk, detail_now())
+		return
+	var wanted: Dictionary = detail_now()
+	took(pose_now(chunk, wanted), chunk)
+
+func add_layer(node: Node3D, key: String, made: Array, on: bool) -> void:
+	var layer := make_layer(key, on)
+	layer.multimesh.instance_count = int(made[1])
+	layer.multimesh.buffer = made[0]
+	layer.set_meta(DialRanks.BASE, int(made[2]))
+	layer.lod_bias = float(made[3])
+	BatchPoses.keep(layer, made[4])
+	if bool(made[5]):
+		layer.name = "Beyond_" + key.get_slice("|", 1)
+		layer.set_meta(BEYOND, true)
+	node.add_child(layer)
 
 func cover_beyond(window: MapWindow) -> void:
 	var square: Rect2 = DialFollow.window_square(window)
@@ -484,8 +533,9 @@ func make_layer(key: String, dial: bool = false) -> MultiMeshInstance3D:
 	return layer
 
 func mesh_for(key: String) -> Mesh:
-	if _meshes.has(key):
-		return _meshes[key]
+	return ModelMeshes.keep(_meshes, key, _make_mesh.bind(key))
+
+func _make_mesh(key: String) -> Mesh:
 	var region: String = key.get_slice("|", 0)
 	var kind: String = key.get_slice("|", 1)
 	var source: Mesh = TerrainDressing.mesh_for(kind)
@@ -502,7 +552,6 @@ func mesh_for(key: String) -> Mesh:
 			copy.surface_set_material(surface, Palette.crowned(Palette.canopy(shaded), source, surface))
 		else:
 			copy.surface_set_material(surface, Palette.crowned(Palette.foliage(shaded), source, surface) if kind == "crown" or NatureKit.is_tree(kind) else shaded)
-	_meshes[key] = copy
 	return copy
 
 func lay_shadows(cells: int) -> void:

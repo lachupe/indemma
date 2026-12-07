@@ -995,17 +995,18 @@ static func elven_piece(view: RoomObjectView, piece: String, at: Vector3, turn: 
 	var path: String = ELVEN_PIECE % piece
 	if not ResourceLoader.exists(path):
 		return false
-	var node: Node3D = KitLoad.scene(path).instantiate()
+	var node: Node3D = KitLoad.instance(path, view, ObjectBridges.elven_shade) as Node3D
 	node.name = "Elven" + piece
 	node.position = at
 	node.rotation.y = turn
 	node.scale = Vector3(stretch, 1.0, 1.0)
+	return true
+
+static func elven_shade(node: Node) -> void:
 	for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		for surface: int in range(mesh.mesh.get_surface_count()):
 			mesh.set_surface_override_material(surface, Palette.shade(mesh.mesh.surface_get_material(surface) as StandardMaterial3D,
 				WallKits.tint_of("elven"), 1.0))
-	view.add_child(node)
-	return true
 
 ## Sections of the elven piece `piece` along X over `length`, whole sections stretched to fit, centred at z `across`.
 static func elven_sections(view: RoomObjectView, piece: String, length: float, across: float, turn: float = 0.0) -> bool:

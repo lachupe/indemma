@@ -1,16 +1,13 @@
 ---
 id: "FIX.823"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "1b2807aedcd8 2026-12-04"
-prove_by: "core_guard_smoke,link_transports_smoke,mumecore_godot_smoke,position_sync_smoke,protocol_decoder_smoke,test_native_guards.py"
-stage: "shots"
-branch: "fix/native-guards-823"
-stage_note: "prove on arch after the perf run: red on the laptop only because native/bin/libmumecore_godot.so is missing (2026-12-07)"
+proven: "2bf649aadea6 2026-12-07 core_guard_smoke,link_transports_smoke,mumecore_godot_smoke,position_sync_smoke,protocol_decoder_smoke,test_native_guards.py"
 ---
 
 # FIX.823 — ADR 0223 slice 1: native crash guards: a catch-all on every MumeCoreGodot method, MCCP's throw and the TTABLE-IS abort made safe in the libs

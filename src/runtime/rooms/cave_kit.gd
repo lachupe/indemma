@@ -31,7 +31,9 @@ const STAIRS_DEPTH: float = 8.0
 const SEGMENT: float = 4.0
 
 static var _cache: Dictionary[String, Mesh] = {}
-const FILE_KEY: String = "file:"
+const FILE_KEY: String = "cave_file:"
+const OPEN_KEY: String = "cave_open:"
+const LEAF_KEY: String = "cave_leaf"
 
 static func path_of(piece: String, family: String) -> String:
 	var file: String = str(PIECES.get(piece, ""))
@@ -58,24 +60,26 @@ static func loaded(key: String, path: String) -> Mesh:
 		return _cache[key]
 	if path.is_empty() or not ResourceLoader.exists(path):
 		return null
-	var packed: PackedScene = KitLoad.scene(path)
-	if packed == null:
-		return null
-	var node: Node3D = packed.instantiate()
-	var found: Mesh = null
-	for child: Node in node.find_children("*", "MeshInstance3D", true, false):
-		found = (child as MeshInstance3D).mesh
-		break
-	node.queue_free()
+	var shared: bool = key.ends_with("/gate_open") and ModelMeshes.has(FILE_KEY + path)
+	var found: Mesh = ModelMeshes.of((OPEN_KEY if shared else FILE_KEY) + path, _file_mesh.bind(path, shared))
+	if found == null or ModelMeshes.is_stand_in(found):
+		return found
+	_cache[key] = found
+	return found
+
+static func _file_mesh(path: String, copied: bool) -> Mesh:
+	var found: Mesh = _first_mesh(path, "*")
 	if found == null:
 		return null
-	if key.ends_with("/gate_open") and _cache.has(FILE_KEY + path):
-		found = FarLevels.with_levels(GpuReadback.copy(found))
-	else:
-		if not _cache.has(FILE_KEY + path):
-			_cache[FILE_KEY + path] = FarLevels.with_levels(found)
-		found = _cache[FILE_KEY + path]
-	_cache[key] = found
+	return FarLevels.with_levels(GpuReadback.copy(found) if copied else found)
+
+static func _first_mesh(path: String, named: String) -> Mesh:
+	var node: Node3D = KitLoad.scene(path).instantiate()
+	var found: Mesh = null
+	for child: Node in node.find_children(named, "MeshInstance3D", true, false):
+		found = (child as MeshInstance3D).mesh
+		break
+	node.free()
 	return found
 
 static func piece_of(found: Mesh) -> String:
@@ -305,17 +309,4 @@ static func leaf_fit(door: Mesh, size: Vector2, thickness: float) -> Transform3D
 	return Transform3D(Basis.from_scale(stretch), Vector3(-bounds.get_center().x * stretch.x, -bounds.position.y * stretch.y, -bounds.position.z * stretch.z))
 
 static func door_leaf() -> Mesh:
-	if _cache.has("leaf"):
-		return _cache["leaf"]
-	var packed: PackedScene = KitLoad.scene(LEAF_FILE)
-	if packed == null:
-		return null
-	var node: Node3D = packed.instantiate()
-	var found: Mesh = null
-	for child: Node in node.find_children("door", "MeshInstance3D", true, false):
-		found = (child as MeshInstance3D).mesh
-		break
-	node.free()
-	if found != null:
-		_cache["leaf"] = found
-	return found
+	return ModelMeshes.of(LEAF_KEY, _first_mesh.bind(LEAF_FILE, "door")) if ResourceLoader.exists(LEAF_FILE) else null
