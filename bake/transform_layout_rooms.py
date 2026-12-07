@@ -1,5 +1,6 @@
 """Transformer `layout_rooms`: the layout facts a room rule reads, one `layout_room` piece a room key (bake/room_facts/layout.py says the
-fields). The format is the contract the Python ports read; the producer behind it is interim: one Godot layout writer
+fields), one `layout_space` piece a frame's space (its record, as the frames rules read it) and the `layout_room` piece `meta` (what holds
+for the whole map). A frame's record that moves changes its own piece only. The format is the contract the Python ports read; the producer behind it is interim: one Godot layout writer
 (bake/steps/layout_rooms.gd), story off and no land, as the rooms step laid the map out before (the layout study decides the real one).
 
     python3 -m bake.transform_layout_rooms --map=M [--store=P] [--readings=DIR] [--no-ingest]
@@ -21,6 +22,7 @@ REACH = WHOLE_MAP
 SKIPPABLE = True
 INPUTS = ("room", "exit", "cell", "entry", "people")
 OUTPUT = "layout_room"
+SPACE = "layout_space"
 PRODUCER = "bake/steps/layout_rooms.gd"
 SCHEMA = 8
 META = "meta"
@@ -80,9 +82,14 @@ def produce(map_path, project=PROJECT, say=print):
 
 def pieces(made, keys):
     out = {(OUTPUT, keys[mm_id]): view for mm_id, view in made["rooms"].items() if mm_id in keys}
-    out[(OUTPUT, META)] = {"paths_drawn": bool(made.get("paths_drawn", True)), "has_elevation": bool(made.get("has_elevation", False)),
-                           "spaces": made.get("spaces", {})}
+    out[(OUTPUT, META)] = {"paths_drawn": bool(made.get("paths_drawn", True)), "has_elevation": bool(made.get("has_elevation", False))}
+    for space, record in made.get("spaces", {}).items():
+        out[(SPACE, space)] = record
     return out
+
+
+def spaces_of(tx):
+    return dict(tx.all(SPACE))
 
 
 def all_calls(got):
@@ -92,15 +99,15 @@ def all_calls(got):
 def compute(calls, tx, got):
     made = produce(RUN["map"])
     keys = {str(i): k for i, k in got.keys.items()}
-    return {piece: value for piece, value in pieces(made, keys).items() if piece[1] in calls}
+    return {piece: value for piece, value in pieces(made, keys).items() if calls.intersection(makers(piece[0], piece[1], value))}
 
 
 def makers(kind, key, value):
-    return (key,)
+    return (META,) if kind == SPACE else (key,)
 
 
 def export(tx, got, out, say=print):
-    count = len(tx.keys(OUTPUT))
+    count = len(tx.keys(OUTPUT)) + len(tx.keys(SPACE))
     say("layout_rooms: %d pieces" % count)
     return count
 
