@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from bake.edges import accents, doors as door_rules, exits, kinds, one_way, portal_look, portals as portal_rules, records
+from bake.edges import accents, doors as door_rules, exits, kinds, kit_face, one_way, portal_look, portals as portal_rules, records
+from bake import wall_kits
 from bake.room_facts import presentation as p, ways, words
 from bake.room_facts.catalogue import OPPOSITE, SIDES, Catalogue
 from bake.room_facts.layout import Layout
@@ -138,12 +139,11 @@ def emitted(held, edge):
     if edge["door"] and edge["passage"] != "vertical":
         kept["door"] = held.doors.looked(edge)
         held.portals.course(edge, str(kept["door"].get("leaf", "")))
+    kit_face.annotate(held.step, kept)
     return kept
 
 
 def kit_table():
-    from bake import wall_kits
-    from bake.edges import kit_face
     out = {}
     whole_at = wall_kits.table()["whole_files"]
     for kit, row in wall_kits.kits().items():
