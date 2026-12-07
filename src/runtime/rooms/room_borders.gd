@@ -280,9 +280,6 @@ const ACCENTS: Dictionary = {
 static func border_place(view: MapRoomView, side: int) -> String:
 	return str(RoomBands.side_facts(view, side).get("place", ""))
 
-static func accent_of(view: MapRoomView, side: int, kind: String, drop: bool) -> String:
-	return BakedEdges.accent_of(RoomBands.side_facts(view, side), kind, drop)
-
 ## The accents along one side of a room the land holds (see ACCENTS); on a side a way leaves by (`opening`) only the pieces either side
 ## of its gap. Every piece is laid in the room's own frame (border_holder(): a side cut into pieces, build_segments(), draws each piece
 ## in a frame stretched along the side, and a turned piece in it was sheared: 8739 Broad Ridge's dry-stone wall stood in slabs across
@@ -315,7 +312,7 @@ static func build_land_border(view: MapRoomView, surface: Node3D, side: int, pla
 	var inside: float = float(ground.call(line - normal * 1.5))
 	var across: float = float(ground.call(line + normal * 2.5))
 	var drop: bool = inside - across > CliffSide.LAND_STEP and place in ["mountains", "hills"]
-	var accent: String = forced if not forced.is_empty() else accent_of(view, side, kind, drop)
+	var accent: String = forced if not forced.is_empty() else BakedEdges.accent_of(RoomBands.side_facts(view, side), kind, drop)
 	var key: String = view.edge_key(side) + ":border:" + accent
 	# The land closes the side itself (rim_rule()): its rim carries no line of rock, cairns or wall, at most a few stones off the line;
 	# where it closes part of the side, the run stands only on the stretches it leaves open.

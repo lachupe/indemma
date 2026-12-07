@@ -1236,28 +1236,22 @@ func key_storey(id: String) -> int:
 	return storey_key(frame, storey)
 
 func storey_key(frame: StringName, storey: int, depth: int = 0) -> int:
-	if depth < 16 and not bank_rooms(frame, storey).is_empty():
+	if depth < 16 and not StoreyRead.bank_rooms(catalogue.layout, frame, storey).is_empty():
 		return storey_key(frame, storey + 1, depth + 1)
-	return town_base(frame, storey)
-
-func town_base(frame: StringName, storey: int) -> int:
 	return StoreyRead.town_base(catalogue.layout, frame, storey)
-
-func bank_rooms(frame: StringName, storey: int) -> Dictionary:
-	return StoreyRead.bank_rooms(catalogue.layout, frame, storey)
 
 func shown_storey(id: String) -> int:
 	var layout: MapLayout = catalogue.layout
 	var storey: int = layout.storey_of(id)
 	var frame: StringName = layout.frame_of(id)
-	if frame == MapLayout.WORLD or not bank_rooms(frame, storey).has(id):
+	if frame == MapLayout.WORLD or not StoreyRead.bank_rooms(layout, frame, storey).has(id):
 		return storey
 	return storey + 1
 
 func floor_storey(id: String) -> int:
 	var storey: int = catalogue.layout.storey_of(id)
 	var frame: StringName = catalogue.layout.frame_of(id)
-	var base: int = key_storey(id) if frame == MapLayout.WORLD else town_base(frame, storey)
+	var base: int = key_storey(id) if frame == MapLayout.WORLD else StoreyRead.town_base(catalogue.layout, frame, storey)
 	if base == storey:
 		return storey
 	if StoreyRead.below_shown(catalogue.layout, catalogue.layout.frame_of(id)):

@@ -33,12 +33,17 @@ static func of(ground: GroundHeight) -> NearWindow:
 		held = NearWindow.new()
 		ground.set_meta(HELD, held)
 	var loaded: WorldSurfaceScript = ground.surface
-	if held._from != loaded:
-		held.reset()
-		held._from = loaded
+	if held.rebase(loaded):
 		if loaded != null and loaded.loaded and loaded.fine != null:
 			held.feed(loaded.fine, loaded.cuts, WorldSurfaceScript.FINE_PER_CELL, loaded.west, loaded.north, loaded.width, loaded.height)
 	return held
+
+func rebase(loaded: WorldSurfaceScript) -> bool:
+	if _from == loaded:
+		return false
+	reset()
+	_from = loaded
+	return true
 
 func feed(fine: Image, cuts: Image, per: int, west: int, north: int, wide: int, deep: int) -> void:
 	_fine = fine

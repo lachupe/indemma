@@ -21,17 +21,20 @@ static func of(catalogue: MapCatalogue) -> BakedEdges:
 		return null
 	if not catalogue.has_meta(HELD):
 		var made := BakedEdges.new()
-		made._catalogue = weakref(catalogue)
+		made.attach(catalogue)
 		made.read(BakeFolder.named(NAME))
 		catalogue.set_meta(HELD, made)
 	return catalogue.get_meta(HELD) as BakedEdges
 
 static func install(catalogue: MapCatalogue, table: Dictionary) -> BakedEdges:
 	var made := BakedEdges.new()
-	made._catalogue = weakref(catalogue)
+	made.attach(catalogue)
 	made.take(table)
 	catalogue.set_meta(HELD, made)
 	return made
+
+func attach(catalogue: MapCatalogue) -> void:
+	_catalogue = weakref(catalogue)
 
 func catalogue_of() -> MapCatalogue:
 	return _catalogue.get_ref() as MapCatalogue if _catalogue != null else null

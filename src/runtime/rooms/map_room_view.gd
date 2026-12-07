@@ -92,6 +92,10 @@ const FACE_HORN: float = 0.6
 func land_spans_of(catalogue: MapCatalogue, terrain_type: int) -> Array:
 	return catalogue.layout.ground.land_spans(id)
 
+func catalogue_of() -> MapCatalogue:
+	return _catalogue
+
+
 func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String,
 		index: BuildingIndex = null, ways_cache: Dictionary = {}) -> void:
 	id = room_id
