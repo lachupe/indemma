@@ -69,7 +69,7 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		anchor = anchor.duplicate()
 		anchor["way_model"] = model
 	var walled: bool = kit and view.in_rock()
-	var walls: String = view.masonry if CaveKit.FAMILIES.has(view.masonry) else family
+	var walls: String = view.masonry if WallKits.packs().has(view.masonry) else family
 	var key: String = "%s|%s|%s|%s|%s|%s|%s|%.2f,%.2f|%.2f|%s|%s" % [kind, direction, material, lining, family, kit, door, size.x, size.y,
 		WayShape.reach_of(anchor, direction), model, walled] \
 		+ ("|%s" % [anchor["lining_tops"]] if anchor.has("lining_tops") else "") \

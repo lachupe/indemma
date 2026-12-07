@@ -5661,7 +5661,7 @@
   },
   {
    "id": "wall.kit_table",
-   "sees": "which pieces, variants, door leaves and colour each wall kit has, which kit stands under a roof, how often a wall is varied, the gate leaves no kit owns (iron, timber), which wall look hangs one, and the file each way piece (gate, open gate, rock gate) has in a pack",
+   "sees": "which pieces, variants, door leaves and colour each wall kit has, which kit stands under a roof, how often a wall is varied, the gate leaves no kit owns (iron, timber), which wall look hangs one, the pack each family of walls (natural, worked) is laid of, and the file each way piece (gate, open gate, rock gate) has in a pack",
    "stage": "shared data",
    "owner": "data/props/wall_kits.json",
    "record": "",
@@ -5689,6 +5689,19 @@
      "allow": [],
      "known": [],
      "removed_by": "the edges port, slices 4b and 4e: the kit table was a GDScript constant (WallKits.KITS) with a Python copy of its bases and roofed kits (bake/room_facts/look.py), the timber gate leaf a second constant (WallKits.TIMBER_GATE_LEAF) and the look's leaf row a third with a Python copy (WallKitRule.LOOK_LEAVES, bake/edges/door_look.py); all read the one data file, through functions (JsonFile.fixed), never a static var filled from it"
+    },
+    {
+     "pattern": "^\\s*(const|static\\s+var)\\s+FAMILIES\\s*:\\s*Dictionary\\s*=\\s*(WallKits\\.|\\{\\s*\"natural\")|^PACKS\\s*=\\s*\\{\\s*\"natural\"|^(CAVE_PACK|DUNGEON_PACK)\\b",
+     "paths": [
+      "src/*.gd",
+      "bake/*.gd",
+      "bake/*.py",
+      "tools/*.py",
+      "tools/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "the edges port, slice 6: which pack a family of walls is laid of was a GDScript constant (WallKits.FAMILIES, forwarded as CaveKit.FAMILIES) with a Python copy (bake/side_kits.py PACKS); both sides read data/props/wall_kits.json `packs` (WallKits.packs(), bake/wall_kits.py packs())"
     }
    ],
    "guards": [

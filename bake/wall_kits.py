@@ -23,6 +23,10 @@ def row(kit):
     return kits().get(kit, {})
 
 
+def packs():
+    return table()["packs"]
+
+
 def way_files():
     return table()["way_files"]
 

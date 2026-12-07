@@ -14,6 +14,8 @@ func leaf(found: WallKits.Leaf) -> Variant:
 
 func answer(ask: String, of: Array) -> Variant:
 	match ask:
+		"packs":
+			return WallKits.packs()
 		"way_files":
 			return WallKits.way_files()
 		"has":

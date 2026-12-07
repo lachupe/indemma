@@ -906,7 +906,7 @@ static func kit_piece(piece: Dictionary, room: MapRoomView) -> MeshInstance3D:
 			var vary: float = float(piece.get("vary", 0.0)) * PropLooks.ACCENT_VARIATION
 			tint = tint.lerp(Color(str(piece["ground"])), clampf(float(accent["ground"]) + vary, 0.0, 1.0))
 			saturation *= clampf(float(accent["saturation"]) - vary, 0.0, 1.0)
-		var of_walls: bool = bool(piece.get("of_walls", false)) and room.in_rock() and CaveKit.FAMILIES.has(room.masonry) \
+		var of_walls: bool = bool(piece.get("of_walls", false)) and room.in_rock() and WallKits.packs().has(room.masonry) \
 			and CaveKit.mesh("wall", room.masonry, room.wall_kit) != null
 		for surface: int in range(mesh.get_surface_count()):
 			if of_walls:

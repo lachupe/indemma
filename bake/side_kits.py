@@ -53,6 +53,7 @@ from bake import desolation as dz
 from bake import side_compose as sc
 from bake import side_frame as fr
 from bake import side_stand as sstand
+from bake import wall_kits
 
 KIT = "kit_wall"
 WAY_KINDS = ("opening", "drawn", "open")      # a way through a kit wall (side_frames.KIT_WAY_KINDS): its doorway, gap or mouth
@@ -60,8 +61,6 @@ PLAIN = "kit_plain"             # a plain box of a kit's stone ("kit:<file>:box"
 ROLES = ("kit_wall", "kit_seam", "kit_post", "kit_door", "kit_mouth", PLAIN)
 BOX = "box"                     # the mesh name's suffix of a kit file drawn as a plain box in its stone (SideKitDraw: a unit box, foot at 0)
 WAY_ROLES = {"gate": "kit_door", "gate_open": "kit_door", "gate_rock": "kit_mouth"}       # the piece in a way through (KitFace.doorway())
-PACKS = {"natural": "cavekit", "worked": "dungeonkit"}       # CaveRule.FAMILIES: the packs' module sizes; no face's file by default (own_module())
-CAVE_PACK, DUNGEON_PACK = PACKS["natural"], PACKS["worked"]
 ROOT = "res://assets/%s.glb"                                 # a module's file under assets/ (CaveRule.ROOT, WallKitRule.ROOT)
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # The modules a cave wall is laid of, by file: (width along the side, height), in the module's own units. tests/side_draw_smoke.gd holds these to
@@ -195,7 +194,7 @@ def decide(world, e):
         return None
     if not on_land:
         return "client"
-    if not all(faces) or family_of(faces) not in PACKS:
+    if not all(faces) or family_of(faces) not in wall_kits.packs():
         from bake import side_pieces as sp
         return None if e.get("kind") in WAY_KINDS and sp.leaf_way(world, e) and not lone_face(world, e, way=True) else "client"
     return "lay"
@@ -271,7 +270,7 @@ def lone_face(world, e, way=False):
     k = faced[0]
     o = "b" if k == "a" else "a"
     f = e["kit_" + k]
-    if f.get("cause", "cave") == "stone" and grounded(world, e) or family_of([f]) not in PACKS or full[o] and e.get("kit_" + o):
+    if f.get("cause", "cave") == "stone" and grounded(world, e) or family_of([f]) not in wall_kits.packs() or full[o] and e.get("kit_" + o):
         return None
     if crossing_way and (not full[o] or not shared(rooms[e["a"]], e["dir_a"], rooms[e["b"]], e.get("dir_b") or sc.opposite(e["dir_a"]))):
         return None         # a way to a room of another storey or frame, or one whose side is not on this one's line (a long way): the rooms'
@@ -671,11 +670,11 @@ def own_module(family, module, face, key, side):
     piece": its base family's pack). A worked face with no kit, no look and no stated dungeon stops the bake: the old `PACKS[family]` default for
     it is gone."""
     if family == "natural":
-        return "%s/%s" % (CAVE_PACK, module)
+        return "%s/%s" % (wall_kits.packs()["natural"], module)
     if face.get("pack"):
         return "%s/%s" % (face["pack"], module)
     if face.get("kit"):
-        return "%s/%s" % (PACKS.get((TABLE.get(face["kit"]) or {}).get("base"), DUNGEON_PACK), module)
+        return "%s/%s" % (wall_kits.packs().get((TABLE.get(face["kit"]) or {}).get("base"), wall_kits.packs()["worked"]), module)
     raise NoKit("FIX.793 T2: the %s face of edge %s is worked with no kit, no look and no stated dungeon (KitFace.room_kit())" % (side, key))
 
 
@@ -700,7 +699,7 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset()):
         slots = [x for u, mod, w in slots for x in ([(u - w / 4.0, HALF, w / 2.0), (u + w / 4.0, HALF, w / 2.0)] if round(u, 3) in split else [(u, mod, w)])]
     for i, (u, slot, along) in enumerate(slots):
         lows = ground_sides(g, ground, u, SEGMENT / 2.0)
-        tiered = tiered or len(tiers(lows, MODULES["%s/%s" % (PACKS[fam], WALL)][1], built, two_rooms)) != 1 or tiers(lows, 4.0, built, two_rooms)[0][2]
+        tiered = tiered or len(tiers(lows, MODULES["%s/%s" % (wall_kits.packs()[fam], WALL)][1], built, two_rooms)) != 1 or tiers(lows, 4.0, built, two_rooms)[0][2]
         chosen = []
         for k, face in enumerate(("a", "b")):
             if faces[face].get("rock_behind"):
@@ -720,7 +719,7 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset()):
             lean = rng.uniform(-0.025, 0.025) if natural else 0.0
             shade = rng.randrange(SHADES) if natural else 1 + rng.randrange(3)
             for foot, tall, lifted in tiers(lows, height * rise, built, two_rooms):
-                tall = max(tall, MODULES["%s/%s" % (PACKS[fam], WALL)][1] * rise + TIER_SINK) if lifted else tall     # MAPEDIT.985: the upper floor's wall full height, a half module's too
+                tall = max(tall, MODULES["%s/%s" % (wall_kits.packs()[fam], WALL)][1] * rise + TIER_SINK) if lifted else tall
                 out.append(piece(P, g, mesh_name(file, mirror), "kit_wall", u, lifted_in(lows) if lifted else 0.0, width * stretch * fit, tall,
                                  face_yaw + k * math.pi + lean, looks[k], shade, foot, lifted))
     if door_mesh(rec, g.key):
@@ -840,7 +839,7 @@ def way_piece(P, g, rec, ground, looks, face_yaw):
 def seams(P, g, ground, looks, face_yaw, laid=("a", "b")):
     """A natural wall's spurs: at each join but the middle one's neighbours' (MapRoomView.soften_seams(): 4 units either side of the middle), now
     and then, on each face, a unit in, small and turned any way, on the ground at its foot."""
-    width, height = MODULES[PACKS["natural"] + "/" + SPUR]
+    width, height = MODULES[wall_kits.packs()["natural"] + "/" + SPUR]
     out = []
     for k, (face, sign) in enumerate((("a", -1.0), ("b", 1.0))):
         if face not in laid:        # FIX.816: no spur on a face that lays no wall (rock_behind)
@@ -854,7 +853,7 @@ def seams(P, g, ground, looks, face_yaw, laid=("a", "b")):
             x, y = g.xy(u, v)
             lx, ly = g.xy(u, 0.0)
             foot = float(min(ground.at([x, lx], [y, ly]))) - SEAM_SINK      # its foot a little under the ground, as Placement.settle() sinks it
-            out.append(piece(P, g, mesh_name(PACKS["natural"] + "/" + SPUR), "kit_seam", u, v, width * size, height * tall,
+            out.append(piece(P, g, mesh_name(wall_kits.packs()["natural"] + "/" + SPUR), "kit_seam", u, v, width * size, height * tall,
                              rng.uniform(0.0, 2.0 * math.pi), looks[k], rng.randrange(SHADES), foot, False))
     return out
 

@@ -5,12 +5,13 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
-from bake import side_kits, wall_kits  # noqa: E402
+from bake import wall_kits  # noqa: E402
 from bake.edges import kit_face  # noqa: E402
 from tests.test_edges_doors import PAIR, way, world  # noqa: E402
 
 KITS = {
     "schema": 1, "roofed": {"hall": "hall_roofed"}, "varied_share": 0.5, "whole_files": "../whole/", "leaves": {}, "look_leaves": {},
+    "packs": {"natural": "rockpack", "worked": "hallpack"},
     "kits": {
         "hall": {"base": "worked", "files": {"wall": "hall/wall", "gate": "hall/gate"}, "beside_roof": "hall_roofed"},
         "hall_roofed": {"base": "worked", "files": {"wall": "hall_roofed/wall"}},
@@ -104,15 +105,15 @@ class TheKitASideIsDrawnIn(MadeUpKits):
 class ThePackAFaceFallsTo(MadeUpKits):
     def test_natural_rock_falls_to_the_cave_pack(self):
         got = self.worn(side(), {"1": face(family="natural", cause="cave")})
-        self.assertEqual(got["kit_a"]["pack"], side_kits.PACKS["natural"])
+        self.assertEqual(got["kit_a"]["pack"], "rockpack")
 
     def test_a_kit_of_natural_rock_falls_to_the_cave_pack_whatever_the_family(self):
         got = self.worn(side(), {"1": face(kit="delve")})
-        self.assertEqual(got["kit_a"]["pack"], side_kits.PACKS["natural"])
+        self.assertEqual(got["kit_a"]["pack"], "rockpack")
 
     def test_a_stated_dungeon_falls_to_the_dungeon_pack(self):
         got = self.worn(side(), {"1": face(walls="dungeon")})
-        self.assertEqual(got["kit_a"]["pack"], side_kits.PACKS["worked"])
+        self.assertEqual(got["kit_a"]["pack"], "hallpack")
 
     def test_a_worked_face_with_nothing_stated_falls_to_no_pack(self):
         got = self.worn(side(), {"1": face(kit="hall")})

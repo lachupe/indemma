@@ -38,7 +38,7 @@ def room(x, y, terrain="FIELD", floor=10.0):
 def face(family="natural", plain=True, built=True, palette="afab98", hewn=False):
     """A face as the edge bake writes it; its `pack` KitFace.face_pack()'s (natural rock: the cave kit)."""
     return {"family": family, "plain": plain, "built": built, "palette": palette, "saturation": 0.2, "hewn": hewn,
-            "pack": sk.CAVE_PACK if family == "natural" else ""}
+            "pack": sk.wall_kits.packs()["natural"] if family == "natural" else ""}
 
 
 def closed(a, side, b="", dir_b="", **more):
@@ -65,7 +65,7 @@ def stone(cause="stone", kit="", look="", built=None, roofed=False):
             "face_kit": kit, "roofed": roofed, "look": look, "tint": [1.0, 1.0, 1.0], "palette": "", "saturation": -1.0, "hewn": False}
     if not kit and not look:
         face["walls"] = "dungeon"
-        face["pack"] = sk.DUNGEON_PACK      # KitFace.face_pack(): a stated dungeon's
+        face["pack"] = sk.wall_kits.packs()["worked"]      # KitFace.face_pack(): a stated dungeon's
     return face
 
 
@@ -250,7 +250,7 @@ class Laid(unittest.TestCase):
     def test_every_kit_row_names_a_look_or_a_file(self):
         """FIX.554: a parapet on a wall look (side_kits.parapet(), "kit:look/<look>/wall:box") is a box of the look's piece: its row carries the
         look and piece, never a .glb of the look (none exists: SideKitDraw drew nothing there); a kit file's box keeps its file."""
-        rows = sk.table(["kit:look/timber/wall:box", "kit:look/timber/wall", "kit:%s/%s:box" % (sk.PACKS["worked"], sk.WALL)])["meshes"]
+        rows = sk.table(["kit:look/timber/wall:box", "kit:look/timber/wall", "kit:%s/%s:box" % (sk.wall_kits.packs()["worked"], sk.WALL)])["meshes"]
         box = rows["kit:look/timber/wall:box"]
         self.assertEqual((box["path"], box.get("look"), box.get("piece"), box[sk.BOX]), ("", "timber", "wall", True))
         self.assertEqual(rows["kit:look/timber/wall"]["path"], "")
@@ -339,10 +339,10 @@ class NoFallbackKit(unittest.TestCase):
 
     def test_a_stated_dungeon_is_the_dungeon_kit_and_rock_the_cave_kit(self):
         # the face's pack as the edge bake writes it (KitFace.face_pack(), r8a)
-        self.assertTrue(sk.file_of("worked", sk.WALL, {"look": self.PLAIN, "kit": "", "walls": "dungeon", "pack": sk.DUNGEON_PACK}, "k", "a", 0).startswith(sk.DUNGEON_PACK + "/"))
-        self.assertTrue(sk.file_of("natural", sk.WALL, {"look": self.PLAIN, "kit": ""}, "k", "a", 0).startswith(sk.CAVE_PACK + "/"))
+        self.assertTrue(sk.file_of("worked", sk.WALL, {"look": self.PLAIN, "kit": "", "walls": "dungeon", "pack": sk.wall_kits.packs()["worked"]}, "k", "a", 0).startswith(sk.wall_kits.packs()["worked"] + "/"))
+        self.assertTrue(sk.file_of("natural", sk.WALL, {"look": self.PLAIN, "kit": ""}, "k", "a", 0).startswith(sk.wall_kits.packs()["natural"] + "/"))
         # a rock face on a side laid worked (a house cut into a cave) is its own rock, not the dungeon kit
-        self.assertTrue(sk.file_of("worked", sk.WALL, {"look": self.PLAIN, "kit": "", "family": "natural", "pack": sk.CAVE_PACK}, "k", "b", 0).startswith(sk.CAVE_PACK + "/"))
+        self.assertTrue(sk.file_of("worked", sk.WALL, {"look": self.PLAIN, "kit": "", "family": "natural", "pack": sk.wall_kits.packs()["natural"]}, "k", "b", 0).startswith(sk.wall_kits.packs()["natural"] + "/"))
 
     def test_a_look_only_walls_outer_face_wears_the_look_outside_too(self):
         world, edges = house_map(kit="", look="timber")

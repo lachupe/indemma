@@ -395,7 +395,7 @@ static func eave_height() -> float:
 	if _eave_height >= 0.0:
 		return _eave_height
 	var tallest: float = 0.0
-	for family: String in CaveKit.FAMILIES:
+	for family: String in WallKits.packs():
 		for piece: String in ["wall", "wall_half", "gate"]:
 			var mesh: Mesh = CaveKit.mesh(piece, family)
 			if mesh != null:
@@ -407,7 +407,7 @@ static func wall_height() -> float:
 	if _wall_height >= 0.0:
 		return _wall_height
 	_wall_height = 0.0
-	for family: String in CaveKit.FAMILIES:
+	for family: String in WallKits.packs():
 		for piece: String in ["wall", "wall_half"]:
 			var mesh: Mesh = CaveKit.mesh(piece, family)
 			if mesh != null:

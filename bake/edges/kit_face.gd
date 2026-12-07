@@ -150,7 +150,7 @@ static func climb_doorway(record: Dictionary) -> Dictionary:
 	return doorway(record.merged({"kind": EdgeWay.OPENING, "narrows": true, "door": {}, "doorway_prop": {}}, true))
 
 static func mouth_piece(family: String) -> String:
-	return "gate_rock" if ResourceLoader.exists(CaveRule.ROOT % [str(WallKits.FAMILIES.get(family, WallKits.FAMILIES[WallKits.DEFAULT_FAMILY])), WallKits.way_files()["gate_rock"]]) else "gate"
+	return "gate_rock" if ResourceLoader.exists(CaveRule.ROOT % [str(WallKits.packs().get(family, WallKits.packs()[WallKits.DEFAULT_FAMILY])), WallKits.way_files()["gate_rock"]]) else "gate"
 
 static func across_kit(face: Dictionary, other: Dictionary) -> String:
 	var theirs: String = str(other.get("kit", ""))
@@ -255,11 +255,11 @@ static func way_piece(record: Dictionary, family: String, piece: String) -> Dict
 		for face: Dictionary in by_cause(faces):
 			if not str(face.get("look", "")).is_empty():
 				return {"file": "look/%s/%s" % [str(face["look"]), piece], "kit": "", "own": false, "piece": piece}
-	var packs: Array[String] = [WallKits.FAMILIES["natural"] if family == "natural" else ""]
+	var packs: Array[String] = [WallKits.packs()["natural"] if family == "natural" else ""]
 	for face: Variant in faces:
 		packs.append(face_pack(face as Dictionary))
-	var pack: String = WallKits.FAMILIES["natural"] if WallKits.FAMILIES["natural"] in packs \
-		else WallKits.FAMILIES["worked"] if WallKits.FAMILIES["worked"] in packs else ""
+	var pack: String = WallKits.packs()["natural"] if WallKits.packs()["natural"] in packs \
+		else WallKits.packs()["worked"] if WallKits.packs()["worked"] in packs else ""
 	if pack.is_empty() or not ResourceLoader.exists(CaveRule.ROOT % [pack, WallKits.way_files()[piece]]):
 		return {"file": "", "kit": "", "own": false, "piece": piece}
 	return {"file": "%s/%s" % [pack, WallKits.way_files()[piece]], "kit": "", "own": false, "piece": piece}
@@ -277,9 +277,9 @@ static func face_pack(face: Dictionary) -> String:
 	if face.is_empty():
 		return ""
 	if str(face.get("family", "")) == "natural" or WallKits.base(str(face.get("kit", ""))) == "natural":
-		return str(WallKits.FAMILIES["natural"])
+		return str(WallKits.packs()["natural"])
 	if str(face.get("walls", "")) == "dungeon":
-		return str(WallKits.FAMILIES["worked"])
+		return str(WallKits.packs()["worked"])
 	return ""
 
 static func table() -> Dictionary:

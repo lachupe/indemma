@@ -142,8 +142,8 @@ func check_registry() -> void:
 		check(WallKits.has(wanted), "The kit %s is registered" % wanted)
 	for kit: String in WallKits.kits():
 		var entry: Dictionary = WallKits.row(kit)
-		check(not WallKits.FAMILIES.has(kit) and not kit in OverlaySchema.MASONRY, "%s is a kit, not a masonry" % kit)
-		check(WallKits.FAMILIES.has(WallKits.base(kit)), "%s stands in for a family: %s" % [kit, WallKits.base(kit)])
+		check(not WallKits.packs().has(kit) and not kit in OverlaySchema.MASONRY, "%s is a kit, not a masonry" % kit)
+		check(WallKits.packs().has(WallKits.base(kit)), "%s stands in for a family: %s" % [kit, WallKits.base(kit)])
 		check(DirAccess.dir_exists_absolute("res://assets/wallkits/" + str(entry.get("dir", ""))), "%s has its folder" % kit)
 		check(str(entry.get("leaf", "")) in ["base", "stone", "none"], "%s says what leaf hangs in its doorway" % kit)
 		# A set always has a way to show a door open: a leaf that swings, or the doorway standing open beside the shut one.
@@ -208,8 +208,8 @@ func check_schema() -> void:
 	check("defiled" in OverlaySchema.MATERIAL_STATES, "Defiled is a state of the readings")
 	# `hewn` is a layer's word for rock cut by hand; MapOverlay.resolve() gives the walls natural or worked, the two
 	# families the kits are built on (tests/readings_places_smoke.gd, check_hewn()).
-	check(OverlaySchema.MASONRY == (["natural", "worked", "hewn"] as Array[String]) and CaveKit.FAMILIES.keys() == ["natural", "worked"],
-		"Masonry is natural, worked or hewn, on two families of pieces: %s, %s" % [OverlaySchema.MASONRY, CaveKit.FAMILIES.keys()])
+	check(OverlaySchema.MASONRY == (["natural", "worked", "hewn"] as Array[String]) and WallKits.packs().keys() == ["natural", "worked"],
+		"Masonry is natural, worked or hewn, on two families of pieces: %s, %s" % [OverlaySchema.MASONRY, WallKits.packs().keys()])
 	var regions: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/overlays/regions.json"))
 	for region: String in regions["regions"]:
 		var said: String = str((regions["regions"][region] as Dictionary).get("culture", ""))

@@ -4,7 +4,7 @@ import math
 
 import numpy as np
 
-from bake import side_kits, wall_kits
+from bake import wall_kits
 from bake.room_facts import facts, look
 from bake.room_facts import presentation as p
 from bake.room_facts.catalogue import SIDES
@@ -15,6 +15,7 @@ PARAPET_LOW = 1.6
 CREST_LOW = 1.2
 NATURAL_FAMILIES = ("den", "perch")
 PACK_WALL = "res://assets/%s/template-wall.glb"
+DEFAULT_FAMILY = "natural"
 TABLE_PIECES = ("wall", "wall_half", "wall_detail", "corner", "gate", "gate_open")
 WALLED_KINDS = ("closed", "void", "opening", "open", "drawn")
 WAY_KINDS = ("opening", "open", "drawn")
@@ -23,7 +24,8 @@ NARROW_TERRAINS = ["CAVERN", "TUNNEL"]
 
 
 def available(family):
-    return door_models.exists(PACK_WALL % side_kits.PACKS.get(family, side_kits.PACKS["natural"]))
+    packs = wall_kits.packs()
+    return door_models.exists(PACK_WALL % packs.get(family, packs[DEFAULT_FAMILY]))
 
 
 def written(value):
@@ -140,9 +142,9 @@ def face_pack(face):
     if not face:
         return ""
     if face.get("family", "") == "natural" or wall_kits.base(str(face.get("kit", ""))) == "natural":
-        return side_kits.PACKS["natural"]
+        return str(wall_kits.packs()["natural"])
     if face.get("walls", "") == "dungeon":
-        return side_kits.PACKS["worked"]
+        return str(wall_kits.packs()["worked"])
     return ""
 
 

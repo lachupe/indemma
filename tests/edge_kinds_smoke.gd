@@ -389,9 +389,9 @@ func doorway_owner() -> void:
 			check(str(built.get("piece", "")) == "client" and not str(built.get("file", "")).is_empty() and not CaveKit.way_source(built).is_empty(),
 				"r8a: a doorway %s's room builds itself still names its file: %s" % [kit, built])
 			break
-	check_eq(KitFace.face_pack(orcs), str(WallKits.FAMILIES["natural"]), "r8a: a rock kit's face falls to the cave kit")
-	check_eq(KitFace.face_pack({"family": "natural", "kit": ""}), str(WallKits.FAMILIES["natural"]), "r8a: natural rock falls to the cave kit")
-	check_eq(KitFace.face_pack(stated), str(WallKits.FAMILIES["worked"]), "r8a: a face whose place states dungeon falls to the dungeon kit")
+	check_eq(KitFace.face_pack(orcs), str(WallKits.packs()["natural"]), "r8a: a rock kit's face falls to the cave kit")
+	check_eq(KitFace.face_pack({"family": "natural", "kit": ""}), str(WallKits.packs()["natural"]), "r8a: natural rock falls to the cave kit")
+	check_eq(KitFace.face_pack(stated), str(WallKits.packs()["worked"]), "r8a: a face whose place states dungeon falls to the dungeon kit")
 	check_eq(KitFace.face_pack(dwarven), "", "r8a: a worked kit's face falls to no pack")
 	check_eq(KitFace.face_pack(bare), "", "r8a: a worked face with no kit falls to no pack")
 

@@ -30,11 +30,11 @@ func covered(faces: PackedVector3Array, x: float, y: float) -> bool:
 ## look's: WallPieces draws it).
 func doorway_files() -> Dictionary:
 	var files: Dictionary = {}
-	for family: String in WallKits.FAMILIES:
+	for family: String in WallKits.packs():
 		for piece: String in ["gate", "gate_rock"]:       # KitFace.way_piece(): a pack names no gate_open
-			var path: String = CaveRule.ROOT % [str(WallKits.FAMILIES[family]), str(WallKits.way_files()[piece])]
+			var path: String = CaveRule.ROOT % [str(WallKits.packs()[family]), str(WallKits.way_files()[piece])]
 			if ResourceLoader.exists(path):
-				files["%s/%s" % [WallKits.FAMILIES[family], WallKits.way_files()[piece]]] = path
+				files["%s/%s" % [WallKits.packs()[family], WallKits.way_files()[piece]]] = path
 	for kit: String in WallKits.kits():
 		var paths: Array[String] = []
 		for piece: String in WallKits.way_files():

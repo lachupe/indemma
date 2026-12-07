@@ -2,7 +2,6 @@ class_name CaveKit
 extends RefCounted
 
 
-const FAMILIES: Dictionary = WallKits.FAMILIES
 const DEFAULT_FAMILY: String = WallKits.DEFAULT_FAMILY
 const ROOT: String = WallKits.CAVE_ROOT
 
@@ -35,7 +34,7 @@ const FILE_KEY: String = "file:"
 
 static func path_of(piece: String, family: String) -> String:
 	var file: String = str(PIECES.get(piece, ""))
-	var pack: String = str(FAMILIES.get(family, FAMILIES[DEFAULT_FAMILY]))
+	var pack: String = str(WallKits.packs().get(family, WallKits.packs()[DEFAULT_FAMILY]))
 	return "" if file.is_empty() else ROOT % [pack, file]
 
 static func mesh(piece: String, family: String = DEFAULT_FAMILY, kit: String = "", at: String = "") -> Mesh:
@@ -95,7 +94,7 @@ static func key_of(found: Mesh) -> String:
 		if _cache[key] != found or key.begins_with(DRAWN_KEY) or key.begins_with(FILE_KEY):
 			continue
 		var owner: String = key.get_slice("/", 0)
-		if key.contains("/") and (FAMILIES.has(owner) or (WallKits.has(owner) and (WallKits.has_piece(owner, key.get_slice("/", 1)) or key.get_slice("/", 1).begins_with("pillar_")))):
+		if key.contains("/") and (WallKits.packs().has(owner) or (WallKits.has(owner) and (WallKits.has_piece(owner, key.get_slice("/", 1)) or key.get_slice("/", 1).begins_with("pillar_")))):
 			return key
 		if other.is_empty():
 			other = key
@@ -234,8 +233,8 @@ static func way_source(doorway: Dictionary) -> Dictionary:
 		return {"piece": piece, "family": WallKits.base(kit), "kit": kit, "file": file}
 	if file.begins_with("look/"):
 		return {"piece": piece, "family": str(doorway.get("family", "")), "kit": ""}
-	for pack_family: String in FAMILIES:
-		if file.get_slice("/", 0) == str(FAMILIES[pack_family]):
+	for pack_family: String in WallKits.packs():
+		if file.get_slice("/", 0) == str(WallKits.packs()[pack_family]):
 			return {"piece": piece, "family": pack_family, "kit": ""}
 	return {}
 

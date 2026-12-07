@@ -200,7 +200,7 @@ func run() -> void:
 	check(roof.base >= MapRoof.BASE and absf(roof.base - MapRoof.eave_height()) < 0.01, "The lid sits at the eave height: %f" % roof.base)
 	check(absf(lid_box.position.y - roof.base) < 0.01, "The lid starts clear of the tops of the walls: %f" % lid_box.position.y)
 	check(absf(lid_box.end.y - (roof.base + roof.rise)) < 0.01, "and rises to one ridge")
-	for family: String in CaveKit.FAMILIES:
+	for family: String in WallKits.packs():
 		for piece: String in ["wall", "wall_half", "gate"]:
 			var mesh: Mesh = CaveKit.mesh(piece, family)
 			if mesh != null:

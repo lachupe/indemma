@@ -35,6 +35,9 @@ static func timber_gate_leaf() -> Leaf:
 static func look_row(look: String) -> Dictionary:
 	return (table()["look_leaves"] as Dictionary).get(look, {})
 
+static func packs() -> Dictionary:
+	return table()["packs"]
+
 static func way_files() -> Dictionary:
 	return table()["way_files"]
 
@@ -155,8 +158,6 @@ static func parts_from(entry: Variant) -> PackedStringArray:
 static func variants_of(kit: String, piece: String) -> Array:
 	return (row(kit).get("variants", {}) as Dictionary).get(piece, [])
 
-const FAMILIES: Dictionary = {"natural": "cavekit", "worked": "dungeonkit"}
-
 const DEFAULT_FAMILY: String = "natural"
 
 const WALL_FILE: String = "template-wall"
@@ -164,7 +165,7 @@ const WALL_FILE: String = "template-wall"
 const CAVE_ROOT: String = "res://assets/%s/%s.glb"
 
 static func available(family: String = DEFAULT_FAMILY) -> bool:
-	return ResourceLoader.exists(CAVE_ROOT % [str(FAMILIES.get(family, FAMILIES[DEFAULT_FAMILY])), WALL_FILE])
+	return ResourceLoader.exists(CAVE_ROOT % [str(packs().get(family, packs()[DEFAULT_FAMILY])), WALL_FILE])
 
 static func under_roof(kit: String) -> String:
 	return str((table()["roofed"] as Dictionary).get(kit, kit))

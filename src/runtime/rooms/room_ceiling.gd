@@ -694,7 +694,7 @@ static func matches(pattern: RegEx, text: String) -> bool:
 
 static func standard_edge() -> float:
 	var top: float = INF
-	for family: String in CaveKit.FAMILIES:
+	for family: String in WallKits.packs():
 		var mesh: Mesh = CaveKit.mesh("wall", family)
 		if mesh != null:
 			top = minf(top, mesh.get_aabb().end.y)

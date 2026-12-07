@@ -161,7 +161,7 @@ func run() -> void:
 	# Tucked just under the tops of the walls the room was built with, so no sky shows between: the kit's wall pieces, not the taller arch over a
 	# doorway.
 	var kit: Dictionary[Mesh, bool] = {}
-	for family: String in CaveKit.FAMILIES:
+	for family: String in WallKits.packs():
 		for piece: String in ["wall", "wall_half"]:
 			if CaveKit.mesh(piece, family) != null:
 				kit[CaveKit.mesh(piece, family)] = true
