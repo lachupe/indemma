@@ -1,9 +1,9 @@
 from __future__ import annotations
 
+from bake.model_pool import godot_hash
 from bake.room_facts import words
 from bake.room_facts.catalogue import OFFSETS
 from bake.sides import boundary
-from bake.sides.door_models import godot_hash
 
 ACCENT_OF_STYLE = {"fence": "fence", "hedge": "hedge", "bank": "hedge", "brush": "hedge", "thorns": "hedge", "wood_edge": "trees",
                    "scree": "rocks", "crag": "lip", "cliff": "lip", "ruin_wall": "wall", "low_wall": "wall", "town_wall": "wall"}

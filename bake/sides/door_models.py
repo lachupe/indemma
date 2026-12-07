@@ -7,6 +7,7 @@ import json
 import os
 
 from bake.common import PROJECT
+from bake.model_pool import godot_hash
 from bake.room_facts import presentation as p, words
 
 PIECES = "data/props/imported_pieces.json"
@@ -42,13 +43,6 @@ def exists(path, project=PROJECT):
 def pieces(project=PROJECT):
     with open(os.path.join(project, PIECES), encoding="utf-8") as handle:
         return json.load(handle).get("pieces", {})
-
-
-def godot_hash(text):
-    value = 5381
-    for ch in text:
-        value = (value * 33 + ord(ch)) & 0xFFFFFFFF
-    return value
 
 
 def said(key, text):
