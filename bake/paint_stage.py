@@ -123,8 +123,8 @@ def run(folder, inputs_path, say=log, workers=None, store_step=None):
     clock.lap("owned_cells, final_plates")
     pieces = None
     if store_step:          # FEAT.517 (worker B2): the paint tiles as pieces, painted again where a piece they read changed
-        from bake import manifest, paint_tiles
-        pieces = paint_tiles.PaintPieces(store_step, manifest.code_key("bake.paint_stage"), say)
+        from bake import paint_tiles
+        pieces = paint_tiles.PaintPieces(store_step, say)
     paint = surface_bake.paint_layers(C, workers, say, plates_of=plates_by_tile(C), pieces=pieces)
     clock.lap("paint_layers")
     if paint is None:

@@ -4,6 +4,7 @@ A room the hand layer moved (layout_hand.json) was measured at its old place by 
 place it is not drawn in (Edge of the Valley 2736 got a bank from its old neighbour along its new cliff). bake/drawn_rooms.load_drawn()
 stands each room at its drawn cell; these tests hold that rule and forbid the old way in the side stages.
 """
+# reads: world
 import os
 import re
 import sys

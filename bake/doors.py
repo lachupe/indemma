@@ -13,7 +13,7 @@ cave's mouth or a gate INTO_FACE at that floor, a tower or a hut LEVEL on the hi
 where the weight is whole. So no model's front is under the land (tests/entrances_smoke.gd, "buried") and no LEVEL model stands sunk
 below its room's floor. Other rooms' cores and the room's own stand are never touched, its core is only let down, water never raised. Applied as
 the last step that writes the land: world_bake.py's write stage, and the planes stage's join (tools/planes_faces_stage.py join_tiles());
-world.json `doors` lists them, which `world_bake.py --verify` reads back (faults())."""
+world.json `doors` lists them, which `bake/tools/verify.py` reads back (faults())."""
 from __future__ import annotations
 
 import math

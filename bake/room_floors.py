@@ -6,7 +6,7 @@ exists. Written by the bake as room_floors.json (one writer: this module, at the
 sites and the play zones); the game only reads it (src/shared/map/room_floors.gd) and lays the floor as the record says: it decides
 no floor of its own (the terrain-gated floor_kind / street gating of RoomMaterials is deleted; tests/test_room_floors.py forbids it).
 
-One reader of the words: stated_floor() below reads the readings' materials row (the census, tools/materials_census.py, and this
+One reader of the words: stated_floor() below reads the readings' materials row (the census, bake/tools/materials_census.py, and this
 step share it). One table of textures: data/floor_kinds.json, the game's and the bake's (game_tables(),
 plus flagstones, the paving every plate already lays): a stated floor with no texture there (carpet: a rug prop, not a floor) is
 listed under `no_texture` and keeps today's paint, never invented.
@@ -93,7 +93,7 @@ def decide(floor: str, terrain: str, owner: str, tables: dict, hand_streets: boo
     return "", ""
 
 
-# --- reading the map and the shell's owners (shared with tools/materials_census.py) ---------------------------------------------------
+# --- reading the map and the shell's owners (shared with bake/tools/materials_census.py) ---------------------------------------------------
 
 def readings_materials(map_path: str) -> tuple:
     """({room id: materials row}, {room id: reading key}) of the readings' materials layer through the overlay keys (bake/keys.py)."""

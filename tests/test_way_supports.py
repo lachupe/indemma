@@ -12,6 +12,7 @@ missing or predates step 4 (no end names a support: it needs the bake).
 
     python3 -m unittest tests.test_way_supports
 """
+# reads: world
 import math
 import os
 import sys

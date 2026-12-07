@@ -5,6 +5,7 @@ storey and a hidden way at a time in two processes writes the same bytes as the 
 
     python3 -m pytest tests/test_cave_shell_identity.py
 """
+# reads: world
 import json
 import os
 import struct

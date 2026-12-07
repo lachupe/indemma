@@ -1,5 +1,5 @@
-"""bake/snapshots.py on made-up cases (FEAT.94 C): the context's pickle keeps the solve's closures, and a run folder records its
-snapshots and links the ones a --from-stage run starts from."""
+"""bake/snapshots.py on made-up cases (FEAT.94 C): the context's pickle keeps plain values and refuses a local function, and a run
+folder records its snapshots and links the ones a --from-stage run starts from."""
 import dataclasses
 import os
 import sys
@@ -16,15 +16,10 @@ from bake import snapshots  # noqa: E402
 ORDER_UPTO_PLANES = list(snapshots.ORDER)
 
 
-def make_closures(scale):
-    table = {"a": 1.0}
-
-    def laid(value):
-        return value * scale + table["a"]
-
-    def blended(value):
-        return laid(value) + 1
-    return laid, blended
+def make_local(scale):
+    def scaled(value):
+        return value * scale
+    return scaled
 
 
 @dataclasses.dataclass
@@ -37,8 +32,7 @@ class Ctx:
     width: object = None
     prior: object = None
     surface: object = None
-    laid: object = None
-    blended: object = None
+    land_inputs: object = None
     fine: object = None
 
 
@@ -55,19 +49,18 @@ class Snapshots(unittest.TestCase):
         os.environ.pop("MUME_BAKE_RUNS", None)
         self.dir.cleanup()
 
-    def test_context_keeps_closures_and_fine(self):
+    def test_context_keeps_values_and_fine(self):
         ctx = Ctx(args=Args(), rows=2, width=3, prior=[0.0] * 6)
-        ctx.laid, ctx.blended = make_closures(2.0)
+        ctx.land_inputs = {"prior": ctx.prior, "texels": 2}
         ctx.fine = np.arange(12, dtype=np.float32).reshape(3, 4)
         ctx.stage_marks.append(("solve", ctx.stage_marks[0][1] + 5.0))
         run = snapshots.Run.new(["--out", "x"], "t")
         run.stage(ctx, "solve", 5.0)
         back = snapshots.load_ctx(Ctx, Args(), run.folder("solve"))
-        self.assertEqual(back.laid(3.0), 7.0)
-        self.assertEqual(back.blended(3.0), 8.0)
+        self.assertEqual(back.land_inputs, {"prior": [0.0] * 6, "texels": 2})
+        self.assertIs(back.land_inputs["prior"], back.prior)
         self.assertTrue(np.array_equal(back.fine, ctx.fine))
         self.assertEqual(back.fine.dtype, np.float32)
-        # the stages' own seconds survive the move of the clock
         self.assertAlmostEqual(back.stage_marks[1][1] - back.stage_marks[0][1], 5.0, places=3)
 
     def test_pixels_keep_their_image(self):
@@ -79,12 +72,13 @@ class Snapshots(unittest.TestCase):
         self.assertEqual(back[2, 1], 1.25)
         self.assertEqual(back[2, 1], image.load()[2, 1])
 
-    def test_lambda_refused(self):
-        ctx = Ctx(args=Args())
-        ctx.laid = lambda v: v
-        run = snapshots.Run.new([], "t")
-        with self.assertRaises(Exception):
-            run.stage(ctx, "solve", 0.0)
+    def test_local_function_refused(self):
+        for local in (lambda v: v, make_local(2.0)):
+            ctx = Ctx(args=Args())
+            ctx.land_inputs = {"made": local}
+            run = snapshots.Run.new([], "t")
+            with self.assertRaises(Exception):
+                run.stage(ctx, "solve", 0.0)
 
     def test_from_stage_links_parent(self):
         ctx = Ctx(args=Args(), rows=1, width=2, prior=[1.0, 2.0])

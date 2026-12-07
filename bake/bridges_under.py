@@ -4,7 +4,7 @@ the bridge"). The rule: a bridge spans water where rooms of water lie beside its
 BRIDGE_GAP off its sides), else a cut where its words name one (a gorge body under the deck, bake/canyon_gorge.py: a gorge, a crevice, a gully, a dip), the
 cut kept by the planes stage (planes_region: the gorge a soft area, the deck no dam over it).
 
-The check, on the final grid (bake/verify.py): under the middle of every such deck there is water (water.bin) or land at least
+The check, on the final grid (bake/tools/verify.py): under the middle of every such deck there is water (water.bin) or land at least
 CLEAR_LEAST under the deck. The bridges neither rule covers (a causeway over the flats, a rope bridge between flets: no water beside, no
 word of a cut) are listed apart, for the hand."""
 from __future__ import annotations

@@ -14,6 +14,7 @@ room's frame (bake/way_records.py RoomFrame, FIX.905).
 
     python3 -m unittest tests.test_way_records_contract
 """
+# reads: world
 import os
 import re
 import sys

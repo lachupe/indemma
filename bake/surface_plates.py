@@ -11,7 +11,7 @@ import numpy as np
 from bake import socket_bed
 from bake.ctx import pt_of
 from bake.noise import value_noise
-from bake.grid import rects_meet, rects_overlap
+from bake.grid import FINE, UNIT, rects_meet, rects_overlap
 from bake.surface_math import ang_dir, detail_of, east_units, north_units
 from bake.surface_recipe import (BRIDGE_HALF, BRIDGE_REACH, CLASS_OF, G, HALF, MOB_RING, PORTAL_ROOM, R0, ROCK_NAMES, CARVED_ROCK, ROCK_STAND, R_MIN,
                                  SQUEEZE_SHARE, TILT_MAX, UNIT)
@@ -352,6 +352,26 @@ def rim_of(p):
     return [round(float(v), 2) for v in reach_at.min(axis=1)]
 
 
+def rim_radius(rim, bearing):
+    """The plate's rim (surface.json plates `rim`: radii at len(rim) bearings from east, counter clockwise) toward `bearing` (radians, an
+    array or a number), eased linearly bearing to bearing as the client reads it (PlateRim.radius_toward())."""
+    n = len(rim)
+    pos = (np.asarray(bearing, float) % (2.0 * math.pi)) / (2.0 * math.pi / n)
+    k0 = np.floor(pos).astype(int) % n
+    t = pos - np.floor(pos)
+    r = np.asarray(rim, float)
+    return r[k0] * (1.0 - t) + r[(k0 + 1) % n] * t
+
+
+def box_on_plate(rim, centre, box, margin):
+    """Whether the plan box (x0, y0, x1, y1) lies on the plate of `rim` round `centre` (east, north, the box's units) `margin` inside its rim:
+    its corners and the middles of its sides (RoomGround.opening_on(), the game's footing check of a way's opening)."""
+    x0, y0, x1, y1 = box
+    xs = np.array([x0, x1, x1, x0, (x0 + x1) / 2.0, x1, (x0 + x1) / 2.0, x0]) - centre[0]
+    ys = np.array([y0, y0, y1, y1, y0, (y0 + y1) / 2.0, y1, (y0 + y1) / 2.0]) - centre[1]
+    return bool(np.all(np.hypot(xs, ys) + margin <= rim_radius(rim, np.arctan2(ys, xs))))
+
+
 def eased_rim(r8):
     """The rim of a plate moved onto a core box (planes_faces.box_radii(): eight radii whose linear easing stays inside the box): those eight
     eased linearly to RIM_BEARINGS, as the client eases a rim, so its curve stays inside the box. Knots at every fourth bearing are the eight."""
@@ -427,6 +447,8 @@ def miniature_terraces(rooms, plate_by_id, held=()):
         row = {"rooms": sorted(members, key=int), "level": level}
         if steps:
             row["steps"] = {m: round(at[m] - level, 4) for m in sorted(members, key=int)}
+            if any(m in held for m in members):
+                row["held"] = sorted((m for m in members if m in held), key=int)
         out.append(row)
     return out
 
@@ -509,3 +531,47 @@ def terrace_steps(members, rooms, land, held, level):
 
 def plate_plane(p, dx, dy):
     return p["f"] + p["tilt"][0] * dx + p["tilt"][1] * dy
+
+
+FLOOR_READ = 0.05
+
+
+def centre_held(plate, box):
+    """Whether the four fine points the land is read from at the plate's centre (bilinearly, as the game and the checks read it) all lie
+    inside the plate's flat (its least rim radius): only then does the land at its centre read its floor. A plate narrower than the fine grid
+    (a stepped terrace room of a miniature, ADR 0180) holds none of them: its centre reads its neighbours' steps."""
+    fx = (plate["c"][0] - box["west"] + 0.5) * FINE - 0.5
+    fy = (box["north"] + 0.5 - plate["c"][1]) * FINE - 0.5
+    i0, j0 = math.floor(fx), math.floor(fy)
+    reach = min(plate.get("rim") or [0.0])
+    return all(math.hypot((i - fx) * UNIT, (j - fy) * UNIT) <= reach for i in (i0, i0 + 1) for j in (j0, j0 + 1))
+
+
+def refloor_unheld_steps(plates, terraces, floors, read, box):
+    """A stepped terrace room (`terraces`: surface.json's terraces list, its `steps`) whose centre the land cannot hold (centre_held()) takes
+    the floor the land reads there (`read(c)`: the land at a plate's centre, or None off the grid), once the land is final
+    (planes_faces_stage.contract()): its plate's `f`, its step in its terrace row and its room's floor (`floors`: heights.json rooms) move
+    together, so the game's floor, the plate and the land agree, and a stand it carries moves with it. No other room's row is read off its
+    floor (miniature_levels.off_storey_rows() reads the land under a room on another storey, and a room of water under the water): nothing
+    else moves. A room the hand states (the row's `held`) keeps its floor (ADR 0180). Returns the rooms moved."""
+    moved = []
+    for terrace in terraces:
+        steps = terrace.get("steps") or {}
+        held = set(terrace.get("held") or ())
+        for rid in sorted(steps, key=int):
+            plate = plates.get(rid)
+            if rid in held or plate is None or plate.get("kind") != "built" or centre_held(plate, box):
+                continue
+            value = read(plate["c"])
+            if value is None or abs(value - plate["f"]) <= FLOOR_READ:
+                continue
+            value = round(float(value), 4)
+            steps[rid] = round(float(steps[rid]) + value - float(plate["f"]), 4)
+            plate["f"] = value
+            row = floors.get(rid)
+            if row is not None and "floor" in row:
+                if "stand" in row:
+                    row["stand"] = round(float(row["stand"]) + value - float(row["floor"]), 4)
+                row["floor"] = value
+            moved.append(rid)
+    return moved

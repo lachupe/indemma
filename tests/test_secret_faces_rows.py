@@ -3,6 +3,7 @@ face states in its entrance row (side_pieces.bin entrances[key][4].secret_faces,
 hidden face's cover from them (FaceCover). A way laid face by face (side_portals.split(): one_face()) has each face's own door, and
 the hidden face's own record holds its cover; a way whose faces only another row holds (a city's, the interface, `held`, a way-in model's
 pieces) has no doorway of the side passes. The census prints each kind; a door with no row of any kind is a bake miss."""
+# reads: world
 
 import gzip
 import json

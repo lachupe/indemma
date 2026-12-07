@@ -7,6 +7,7 @@ fixture tests/fixtures/sides_hand_example.json on a small map), and on the map: 
 kind, both copies of an edge the same, and the table a stage of the bake (BAKE.12): made on the land of the folder it is given,
 written there, never read from a committed file.
 """
+# reads: world
 import collections
 import json
 import os

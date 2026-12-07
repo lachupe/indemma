@@ -3,6 +3,7 @@ push keeps, and the census check that names a used file the set lacks. Rules on 
 
     python3 -m unittest tests.test_release_set
 """
+# reads: world
 # guards: tools/release_set.py tools/store_check.py tools/asset_census.py data/release/*
 import contextlib
 import io

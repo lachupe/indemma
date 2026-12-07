@@ -5,6 +5,7 @@ counted and never loose.
 
     python3 -m unittest tests.test_release_packer        (or tests/run_all.sh python_unittests)
 """
+# reads: world
 # guards: tools/release/packer.py
 import os
 import struct

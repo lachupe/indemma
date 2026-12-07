@@ -92,6 +92,14 @@ class Handover(unittest.TestCase):
                                     env={**self.env, "STORE_CODE": "1"}, capture_output=True, text=True).returncode, ""
         self.assertEqual(code, 1)
 
+    def test_a_gate_red_only_on_mains_reds_is_handed_over(self):
+        self.record(status=1, reds=["a_smoke"], shared_reds=["a_smoke"], checks_failed=False, recorded=1, main="b" * 40)
+        code, said = self.check()
+        self.assertEqual(code, 0, said)
+        self.assertIn("reds shared with main: a_smoke", said)
+        self.record(status=1, reds=["a_smoke"], shared_reds=["a_smoke"], checks_failed=True, recorded=1)
+        self.assertIn("did not pass", self.check()[1])
+
     def test_a_new_script_needs_its_uid_committed(self):
         (self.repo / "tools/new_tool.gd").write_text("extends Node\n")
         self.commit("script without .uid")

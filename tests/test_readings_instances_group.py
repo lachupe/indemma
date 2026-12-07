@@ -1,6 +1,7 @@
 """The instances group reading's rules (tools/readings_instances_group.py, FEAT.224 R1b): quotes are held to the named
 room's own words, the map's HIDDEN wins except on a nameless door the reader calls plain, a cave mouth never stands in
 open ground, and the geometry counts exits the grid cannot draw and rooms on other rooms' cells. A made-up place."""
+# reads: world
 import collections
 import sys
 import unittest

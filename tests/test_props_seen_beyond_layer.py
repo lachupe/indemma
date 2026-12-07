@@ -3,6 +3,7 @@
 (LANDMARK_PLACES, one a room) placed on a side whose way leads to a room that stands the same kind of its own, not placed back
 towards it. The layer is what MapProps draws, item by item. Waits while the layer is stale (tests/test_props_layer_fresh.py):
 the package bakes it again (tools/land_package.sh 5b)."""
+# reads: world
 import gzip
 import json
 import os

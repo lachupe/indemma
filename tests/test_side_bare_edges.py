@@ -3,6 +3,7 @@ city's interface holds it. A ratchet on the shipped file (tests/side_bare_ratche
 
     python3 -m unittest tests.test_side_bare_edges
 """
+# reads: world
 import sys
 import json
 import os
