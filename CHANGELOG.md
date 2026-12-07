@@ -6,6 +6,14 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-07 — Picture check of 10 more tickets: 1 passed to you, 1 sent back to fixing, 8 retakes.
+
+## 2026-12-07 — The land stage is computed in every bake pass again; the store no longer keeps or reads back its whole result.
+
+## 2026-12-07 — Ticket pictures start at noon and a map edit's first picture is taken from the player's own camera.
+
+## 2026-12-07 — 21 more tickets proven by their own tests and closed.
+
 ## 2026-12-07 — Two bake-speed tickets and FIX.984 filed (the land stage bytes move with the hash seed in tests).
 
 ## 2026-12-07 — The map-tier memory and sharing report is written; PERF.57-59 filed.
@@ -289,11 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-05 — Developer tests only: the profile and HUD checks read the transcript the current way again.
 
 ## 2026-12-05 — Closed doors and the rock covers of secret ways fade with their wall again when they stand between the camera and you
-
-## 2026-12-05 — Third person: the mouse turns the camera as shipped (Settings › Interface › "Mouse turns the camera in third person"; Escape frees the pointer).
-
-## 2026-12-05 — Hornets, queen bees, butterflies, merlins and every lion wear the bodies made for them; old superseded bodies no longer ship.
-
-## 2026-12-05 — Werewolves, lions, bees, toads, swarms, broomrape and two room-line wargs and uruks now wear the bodies made for them.
-
-## 2026-12-05 — A new worktree shares the main checkout's imported models by hard links instead of a 3.5 GB copy
