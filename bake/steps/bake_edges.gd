@@ -152,7 +152,7 @@ static func write_view(path: String, owner: EdgeWays, catalogue: MapCatalogue, o
 		push_error("bake_edges: cannot write %s" % path)
 		return false
 	file.store_string(JSON.stringify({"rooms": rooms, "sorted": by_id, "ranks": ranks, "views": views, "done": done,
-		"front_stairs": FrontStairs.made(catalogue, overlay)}, "", true))
+		"front_stairs": FrontStairs.made(catalogue, overlay, RoomGround.HOLE_MARGIN)}, "", true))
 	file.close()
 	return true
 
