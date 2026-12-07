@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-07 — FIX.987 facts and two P3 tickets filed.
+
 ## 2026-12-07 — docs: FIX.987 filed, the cause of float_smoke's red (ladder tops planned before the fine ground's last write)
 
 ## 2026-12-07 — A pooled map list starts the tests the verifier named first before the rest, as unpooled runs do.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-05 — Developer tests: a tour may not hold the game's main thread past 100 ms more often than today.
 
 ## 2026-12-05 — Developer tests: a tour may not hold the game's main thread past 100 ms more often than today.
-
-## 2026-12-05 — Tree shadows "Near" now stays round your character at every zoom (it vanished once you zoomed out a little), and small props and clutter no longer thin out round you when you zoom out; how far small pieces are drawn now follows their size.
