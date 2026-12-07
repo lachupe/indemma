@@ -36,3 +36,7 @@ Rule tests on the table and the adapter rule; the launcher's tests (stubbed star
 ## Decisions and evidence
 
 - Related: FIX.996 (the crash and the evidence), PERF.15 and PERF.38 (the cure at the source: a cheaper land shader and bake), FIX.994 (the readbacks).
+- Evidence and the commands to test: FIX.996, "Evidence kept, commands, next tests", and `<keep>/mac-crash-1208/`.
+- The planning session for old-GPU hardening (docs/plan/hardening-old-gpus-draft.md, branch docs/hardening-old-gpus; the user, 2026-12-08, "a little consillium") plans the whole old-GPU route; this preset is one step of it and follows its plan.
+- The existing Laptop preset (scale 0.7, cap 30, no shadows, land low, flat clouds) is a performance preset applied inside the game; it does not choose the renderer, the warm-up or land off, and it is not applied before a start that dies.
+
