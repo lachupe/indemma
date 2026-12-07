@@ -60,8 +60,37 @@ class MainResult(unittest.TestCase):
             path, how = gate_results.find_main(sha)
             self.assertIsNotNone(path)
             self.assertIn("by key", how)
-        known, new, shared, _how = gate_results.compare(z, "a_smoke 1 3\nc_smoke 1 4\n")
+        known, new, shared, _how, _changed = gate_results.compare(z, "a_smoke 1 3\nc_smoke 1 4\n")
         self.assertEqual((known, new, shared), (True, ["c_smoke"], ["a_smoke"]))
+
+    def logged(self, folder, logs, results):
+        folder.mkdir(parents=True, exist_ok=True)
+        for name, text in logs.items():
+            (folder / f"{name}.log").write_text(text)
+        path = folder / "results.txt"
+        path.write_text(results)
+        return path
+
+    def test_a_red_main_has_for_another_check_is_not_shared(self):
+        x = self.commit("src/a.gd", "1")
+        main_results = self.logged(Path(self.tmp.name) / "main", {"g_smoke": "FAILED CHECK: stand apart only across a closed side: 3 (x)\n"},
+                                   "g_smoke 1 3\n")
+        gate_results.put_main(x, main_results.read_text(), results=main_results)
+        here = self.logged(Path(self.tmp.name) / "here", {"g_smoke": "FAILED CHECK: No seam between open grounds within 2.0: room|foot (1)\n"},
+                           "g_smoke 1 3\n")
+        known, new, shared, _how, changed = gate_results.compare(x, here.read_text(), here)
+        self.assertEqual((known, new, shared), (True, [], []))
+        self.assertEqual(changed, {"g_smoke": {"main": ["stand apart only across a closed side"],
+                                               "here": ["No seam between open grounds within 2.0"]}})
+        same = self.logged(Path(self.tmp.name) / "same", {"g_smoke": "FAILED CHECK: stand apart only across a closed side: 5 (y)\n"},
+                           "g_smoke 1 3\n")
+        self.assertEqual(gate_results.compare(x, same.read_text(), same)[2:], (["g_smoke"], "", {}))
+
+    def test_a_main_record_without_check_lines_is_compared_by_name(self):
+        x = self.commit("src/a.gd", "1")
+        gate_results.put_main(x, "g_smoke 1 3\n")
+        here = self.logged(Path(self.tmp.name) / "here", {"g_smoke": "FAILED CHECK: anything: 1\n"}, "g_smoke 1 3\n")
+        self.assertEqual(gate_results.compare(x, here.read_text(), here)[2], ["g_smoke"])
 
     def test_a_code_change_takes_the_nearest_ancestor_and_says_so(self):
         x = self.commit("src/a.gd", "1")
@@ -157,6 +186,14 @@ class AGateOfMainsOwnRedsLands(unittest.TestCase):
         done = self.accept(made_record(reds=["a_smoke", "b_smoke"], shared_reds=["a_smoke"], new_reds=["b_smoke"]))
         self.assertEqual(done.returncode, 1)
         self.assertIn("b_smoke", done.stdout)
+        self.assertNotIn("ACCEPTED", done.stdout)
+
+    def test_a_red_main_has_for_other_checks_stops_naming_both(self):
+        done = self.accept(made_record(reds=["g_smoke"], shared_reds=[],
+                                       changed_reds={"g_smoke": {"main": ["stand apart"], "here": ["No seam between open grounds"]}}))
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("main: stand apart", done.stdout)
+        self.assertIn("here: No seam between open grounds", done.stdout)
         self.assertNotIn("ACCEPTED", done.stdout)
 
     def test_main_unknown_stops(self):
