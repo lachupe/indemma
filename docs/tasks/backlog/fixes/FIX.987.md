@@ -49,6 +49,28 @@ float_smoke on the bake's world; the probe below again shows stored = recomputed
   frame_land from the 976cdc6f73 merge).
 - For the Bake reshaping coordinator: an order decision (the ways after the last fine-ground writer, or a ways pass after
   step [7]), not a test change.
+- Three facts (arch worker, 2026-12-07 evening, main's world pack world-451cbdae; Python, no Godot). The sampler is
+  bake/shape_checks.py sample_drawn_many() with cuts.bin, which gives the Godot values at the two tops (109.6703, 22.6406):
+  1. Order, not a store fault: step [6] is a fresh Godot run with no store. 612 of 614 ground ways on the land match the shipped
+     ground within 0.004 (profile and stages); only the two below are off.
+  2. What moved the ground there: the ledge notch of step [7]. ledges.json holds a course for both pairs (8589|8590 starts at the
+     ladder's foot, 7128.159 101.938 744.842; 111427|111428 too).
+     The root: all 46 shipped ledges ship in ways.json.gz as ladders, chosen_by "no shipped ledge", and no world pack read back to
+     2026-12-05 holds a ledge piece. The chain:
+     - stage 1 runs without --ledges, so it writes an empty ledges.json (tools/world_bake.py ~1235-1244), which the game reads as
+       "shipped";
+     - bake/steps/bake_ways.gd:48-52 plans the courses (LedgeInput.write), then sets plan_ledges = false and records the ways on that
+       land;
+     - src/shared/map/height/ground_ways.gd:576-588 then finds no key, so the piece is a ladder.
+     Step [7] notches all 46 courses: 46 notches with a ladder in each, and no ledge drawn. Not established: why float_smoke turned
+     red only at 976cdc6f73 (a ladder end is off only where it falls inside its notch).
+  3. Size: 769 ground ways, 614 on the land, 511 with stages, 1104 stage ground points. Off by more than 0.01: 3 (8589 top +0.110,
+     111427 top -0.734, 111427 foot -0.039); profiles off: the same two ways only. No step-[7] reader uses a ground way's profile or
+     stages:
+     - way_records.take_in (ring gates), shell_spots (skips ground ends);
+     - the side stage reads the "sides" rows' windows (side_compose.py:197, side_pieces.py:528/1850);
+     - the planes stage reads front_stairs.json (planes_faces_stage.py:328); the notch reads --ledges (surface_bake.py:713).
+  Waits for the Bake reshaping coordinator's ruling: fix the ledge choice in step [6], seat the ways again after [7], or both.
 
 ## Handoff / resume
 
@@ -56,5 +78,5 @@ Updated: 2026-12-07 CET (arch worker)
 Commit: none (ticket only)
 Implemented: nothing; the measurement above.
 Validation: float_smoke red on d804d216cc (arch, the two lines above).
-Next action: the Bake reshaping coordinator decides where the ways step goes; then a bake and float_smoke.
+Next action: the Bake reshaping coordinator's ruling (the ledge choice in step [6] and/or seating again after [7]); then a bake and float_smoke.
 Blockers / unverified: which step-[7] writer moved the two tops.
