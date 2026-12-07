@@ -254,6 +254,9 @@ func merge_total(leg: Dictionary) -> void:
 
 func print_leg(name: String, start: String, s: Dictionary) -> void:
 	print("STANDINS %s leg=%s %s" % [label, name, " ".join(PackedStringArray(KitLoad.stood_in(15)))])
+	var copied: Dictionary = GpuReadback.count()
+	print("COPIES %s leg=%s copies=%d copy_reads=%d toned=%d canopies=%d" % [label, name, int(copied["copies"]), int(copied["copy_reads"]),
+		TerrainDressing._toned.size(), TerrainDressing._canopies.size()])
 	var frames: Array = (s["walk"] as Array).duplicate()
 	frames.append_array(s["stay"])
 	var proc: Dictionary = proc_numbers()
