@@ -113,6 +113,12 @@ class Layout:
     def house(self, rid):
         return list(self.of(rid).get("house", ()))
 
+    def house_key(self, rid):
+        return str(self.of(rid).get("house_key", ""))
+
+    def house_facing(self, rid):
+        return self.of(rid).get("house_front") or {}
+
     def space_door_only(self, rid):
         return bool(self.of(rid).get("space_door_only", False))
 

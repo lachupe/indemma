@@ -1,6 +1,6 @@
 extends SceneTree
 
-const SCHEMA: int = 6
+const SCHEMA: int = 7
 const SIDES: Array[String] = ["west", "north", "east", "south"]
 const DIRECTIONS: Array[String] = ["west", "north", "east", "south", "up", "down"]
 
@@ -45,12 +45,20 @@ static func buildings_of(catalogue: MapCatalogue, overlay: MapOverlay) -> MapBui
 	buildings.configure(catalogue, overlay)
 	return buildings
 
-static func house_of(catalogue: MapCatalogue, buildings: MapBuildings, id: String) -> Array:
+static func plan_of(catalogue: MapCatalogue, buildings: MapBuildings, id: String) -> Dictionary:
 	if not buildings.stands(id):
-		return []
+		return {}
 	var key: String = buildings.key_of(id)
-	var plan: Dictionary = buildings.building(key).get("house", {}) if not key.is_empty() else MapBuildings.house_plan(catalogue, [id], [Vector3i.ZERO])
+	return buildings.building(key).get("house", {}) if not key.is_empty() else MapBuildings.house_plan(catalogue, [id], [Vector3i.ZERO])
+
+static func house_of(plan: Dictionary) -> Array:
 	return (plan.get("rooms", []) as Array).map(func(room: Variant) -> String: return str(room))
+
+static func house_front_of(plan: Dictionary) -> Dictionary:
+	var front: Array = plan.get("front", [])
+	if front.is_empty():
+		return {}
+	return {"room": str(front[4]), "dir": SIDES[int(front[1])], "to": str(front[2]), "door": bool(front[3])}
 
 static func room_of(catalogue: MapCatalogue, layout: MapLayout, id: String, buildings: MapBuildings) -> Dictionary:
 	var frame: StringName = layout.frame_of(id)
@@ -139,6 +147,7 @@ static func room_of(catalogue: MapCatalogue, layout: MapLayout, id: String, buil
 	var placed: Transform3D = RectIndex.room_transform(layout, id, MapLayout.WORLD)
 	var front: Dictionary = layout.front_way(space)
 	var flow: Vector2 = WaterFlow.flow(catalogue, id)
+	var plan: Dictionary = plan_of(catalogue, buildings, id)
 	var cell_rooms: Array = []
 	for south: int in range(-1, 2):
 		for east: int in range(-1, 2):
@@ -151,7 +160,7 @@ static func room_of(catalogue: MapCatalogue, layout: MapLayout, id: String, buil
 		"around": around, "side_door": side_doors, "door_only": door_only, "outer_portal": outer, "inner_footprint": inner,
 		"side_models": (layout.side_models_of(id).keys() as Array), "incoming": layout.frames.incoming.get(id, []), "steps": steps,
 		"paths": paths, "under": under, "level": level, "side_door_inside": door_inside, "homes": homes, "edge_rooms": edge_rooms,
-		"stacked": stacked, "footprint_beside": footprints, "raised_face": raised, "portals": portals, "eased": eased, "fall_cell": layout.fall_cell(id), "stands": buildings.stands(id), "house": house_of(catalogue, buildings, id), "is_deck": layout.is_deck(id), "fronts_from": layout.frames.fronts_from.has(id),
+		"stacked": stacked, "footprint_beside": footprints, "raised_face": raised, "portals": portals, "eased": eased, "fall_cell": layout.fall_cell(id), "stands": buildings.stands(id), "house": house_of(plan), "house_front": house_front_of(plan), "house_key": buildings.key_of(id), "is_deck": layout.is_deck(id), "fronts_from": layout.frames.fronts_from.has(id),
 		"has_side_doors": layout.doors.has_side_doors(id), "own_space": space_record(layout, space), "space_door_only": SpaceSchema.door_only(layout.space(space)),
 		"front_way": {"room": str(front.get("room", "")), "to": str(front.get("to", "")), "dir": str(front.get("dir", ""))},
 		"world": [placed.origin.x, placed.origin.z, placed.basis.x.x, placed.basis.x.z, placed.basis.z.x, placed.basis.z.z]}
