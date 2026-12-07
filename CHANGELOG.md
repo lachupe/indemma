@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-07 — Picture check of 10 more tickets: 1 passed to you, 1 sent back to fixing, 8 retakes.
+
 ## 2026-12-07 — The land stage is computed in every bake pass again; the store no longer keeps or reads back its whole result.
 
 ## 2026-12-07 — Ticket pictures start at noon and a map edit's first picture is taken from the player's own camera.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-05 — Developer tests only: the profile and HUD checks read the transcript the current way again.
 
 ## 2026-12-05 — Closed doors and the rock covers of secret ways fade with their wall again when they stand between the camera and you
-
-## 2026-12-05 — Third person: the mouse turns the camera as shipped (Settings › Interface › "Mouse turns the camera in third person"; Escape frees the pointer).
