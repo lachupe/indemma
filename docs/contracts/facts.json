@@ -890,7 +890,13 @@
     "src/runtime/world/kit_warmer.gd",
     "src/shared/rooms/edge_way.gd"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "bake/edges/kit_face.py",
+     "of": "bake/edges/kit_face.gd",
+     "parity": "tests/test_edges_kits.py"
+    }
+   ],
    "forbid": [
     {
      "pattern": "^[^#]*\\b(KitFace|CaveKit)\\.(way_piece|doorway|mouth_piece)\\(",
@@ -987,7 +993,8 @@
     "tests/test_side_kits.py",
     "tests/test_side_kit_t2.py",
     "tests/edge_kinds_smoke.gd",
-    "tests/wall_kits_smoke.gd"
+    "tests/wall_kits_smoke.gd",
+    "tests/test_edges_kits.py"
    ],
    "drawn_check": "bake/side_kits.py own_module(): T2, the side stage stops (NoKit) on any worked face it lays with no kit, no look and no stated dungeon",
    "ticket": "FIX.793",
@@ -4924,7 +4931,13 @@
     "bake/edges/way_sides.gd",
     "tools/door_fit.py"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "bake/doorway_openings.py",
+     "of": "src/shared/map/doorway_openings.gd",
+     "parity": "tests/test_wall_kits_parity.py"
+    }
+   ],
    "forbid": [
     {
      "pattern": "^[^#]*\\bfitted_kind\\(",
@@ -5066,7 +5079,8 @@
     "tests/test_door_fit.py",
     "tests/way_sides_smoke.gd",
     "tests/test_side_kits.py",
-    "tests/doorway_openings_smoke.gd"
+    "tests/doorway_openings_smoke.gd",
+    "tests/wall_kits_parity_smoke.gd"
    ],
    "drawn_check": "tests/test_door_fit.py Ratchet: tools/door_fit.py misfits() on the shipped rows (each drawn leaf's size and shape against its edge's doorway.opening), under tests/door_fit_ratchet.json (only falls)",
    "ticket": "FIX.922 (slice 1: the owner, the doorway pieces; slice 2: a way with no piece, the side's cut; the named clear numbers and the header's leaf_size deleted)",

@@ -2,11 +2,17 @@ from __future__ import annotations
 
 import functools
 import json
+import math
 import os
+import re
 
 from bake.common import PROJECT
+from bake.model_pool import godot_hash
 
 TABLE = "data/props/wall_kits.json"
+ROOT = "res://assets/wallkits/%s.glb"
+PLAIN = "wall"
+LEADING_NUMBER = re.compile(r"\s*[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?")
 
 
 @functools.lru_cache(maxsize=None)
@@ -45,6 +51,35 @@ def base(kit):
 
 def has_piece(kit, piece):
     return piece in row(kit).get("files", {})
+
+
+def path_of(kit, piece):
+    file = str(row(kit).get("files", {}).get(piece, ""))
+    return ROOT % file if file else ""
+
+
+def mixed(text):
+    stirred = (godot_hash(text) * 2654435761) & 0xFFFFFFFF
+    return (stirred ^ (stirred >> 15)) & 0x7FFFFFFF
+
+
+def leading_number(text):
+    found = LEADING_NUMBER.match(text)
+    return float(found.group(0)) if found else 0.0
+
+
+def variant(kit, piece, key):
+    files = variants_of(kit, piece)
+    if not files or not key:
+        return ""
+    if piece != "wall_detail":
+        return str(files[mixed(key) % len(files)])
+    share = float(row(kit).get("detail_share", table()["varied_share"]))
+    if float(mixed(key + ":share") % 1000) >= 1000.0 * share / table()["varied_share"]:
+        return PLAIN
+    cut = key.rfind(":")
+    along = math.floor(leading_number(key[cut + 1:]) / 4.0) if cut >= 0 else 0
+    return str(files[(mixed(key[:max(cut, 0)]) + along) % len(files)])
 
 
 def variants_of(kit, piece):

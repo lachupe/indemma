@@ -14,6 +14,18 @@ func leaf(found: WallKits.Leaf) -> Variant:
 
 func answer(ask: String, of: Array) -> Variant:
 	match ask:
+		"path_of":
+			return WallKits.path_of(of[0], of[1])
+		"mixed":
+			return float(WallKits.mixed(of[0]))
+		"leading_number":
+			return float(str(of[0]))
+		"variant":
+			return WallKits.variant(of[0], of[1], of[2])
+		"opening_of":
+			return DoorwayOpenings.of(of[0])
+		"drawn_file":
+			return DoorwayOpenings.drawn_file(of[0])
 		"look_gates":
 			return DoorwayOpenings.look_gates()
 		"packs":
@@ -60,6 +72,7 @@ func run() -> void:
 	check(not rows.is_empty(), "The fixture has rows")
 	JsonFile.forget()
 	JsonFile._kept["fixed:" + WallKits.TABLE] = [0, 0, fixture["table"]]
+	JsonFile._kept["fixed:" + DoorwayOpenings.TABLE] = [0, 0, {"openings": fixture["openings"]}]
 	for row: Dictionary in rows:
 		var found: Variant = answer(str(row["ask"]), row["of"])
 		var wanted: Variant = row["is"]

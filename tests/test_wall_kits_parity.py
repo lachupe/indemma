@@ -6,7 +6,7 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import wall_kits  # noqa: E402
+from bake import doorway_openings, wall_kits  # noqa: E402
 
 FIXTURE = os.path.join(ROOT, "tests", "fixtures", "parity", "wall_kits.json")
 
@@ -19,7 +19,17 @@ def look_row(row):
     return [list(row.get("has", [])), bool(row.get("plain", False)), leaf(wall_kits.leaf_from(row))]
 
 
-SHAPED = {"leaf_of": leaf, "tint_of": list, "look_row": look_row}
+SHAPED = {"leaf_of": leaf, "tint_of": list, "look_row": look_row, "mixed": float}
+OPENINGS = {"opening_of": doorway_openings.of, "drawn_file": doorway_openings.drawn_file}
+HELPERS = {"table", "kits", "row", "leaf_from", "simplified", "snapped"}
+
+
+def reader(ask):
+    return OPENINGS.get(ask) or getattr(wall_kits, ask)
+
+
+def lookups(module):
+    return {name for name, held in vars(module).items() if callable(held) and getattr(held, "__module__", "") == module.__name__} - HELPERS
 
 
 class WallKitsParity(unittest.TestCase):
@@ -27,17 +37,18 @@ class WallKitsParity(unittest.TestCase):
         with open(FIXTURE, encoding="utf-8") as handle:
             fixture = json.load(handle)
         self.assertTrue(fixture["rows"])
-        with mock.patch.object(wall_kits, "table", lambda: fixture["table"]):
+        with mock.patch.object(wall_kits, "table", lambda: fixture["table"]), \
+                mock.patch.object(doorway_openings, "table", lambda: fixture["openings"]):
             for row in fixture["rows"]:
-                answer = getattr(wall_kits, row["ask"])(*row["of"])
+                answer = reader(row["ask"])(*row["of"])
                 self.assertEqual(SHAPED.get(row["ask"], lambda found: found)(answer), row["is"], "%s%s" % (row["ask"], row["of"]))
 
     def test_every_lookup_of_the_reader_has_a_row(self):
         with open(FIXTURE, encoding="utf-8") as handle:
             asked = {row["ask"] for row in json.load(handle)["rows"]}
-        lookups = {name for name, held in vars(wall_kits).items()
-                   if callable(held) and getattr(held, "__module__", "") == wall_kits.__name__} - {"table", "kits", "row", "leaf_from"}
-        self.assertEqual(sorted(lookups - asked), [])
+        named = lookups(wall_kits) | {ask for ask, held in OPENINGS.items() if held.__name__ in lookups(doorway_openings)}
+        self.assertEqual(sorted(named - asked), [])
+        self.assertEqual(len(OPENINGS), len(lookups(doorway_openings)))
 
 
 if __name__ == "__main__":
