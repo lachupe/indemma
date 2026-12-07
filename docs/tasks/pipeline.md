@@ -4,9 +4,9 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 82, gate 24, package 0, baking 0, shots 84, live 0, user 21 (211 in flight).
+Counts: fixing 83, gate 24, package 0, baking 0, shots 84, live 0, user 21 (212 in flight).
 
-## fixing (82) — a worker is on it
+## fixing (83) — a worker is on it
 
 - [FIX.121](../../docs/tasks/backlog/fixes/FIX.121.md) Tall falls outdoors: a flat-topped table with sheer straight faces (open, P1) — no branch — verification 2026-12-01: failed, see the record
 - [FIX.308](../../docs/tasks/backlog/fixes/FIX.308.md) City icons stand on a bulky plinth strip and carry their own hill (Br… (blocked, P1) — feat/icons-rivendell-minhiriath-1130 — steps 1-3 in data, waits for the package bake and pictures
@@ -40,6 +40,7 @@ Counts: fixing 82, gate 24, package 0, baking 0, shots 84, live 0, user 21 (211 
 - [FIX.729](../../docs/tasks/backlog/fixes/FIX.729.md) 118889: its side passage sits behind a rock overhang since the s1129q… (open, P2) — no branch — verification 2026-12-01: failed, see the record
 - [FIX.733](../../docs/tasks/backlog/fixes/FIX.733.md) Side land: a notch cuts a third room's stand its way's strip crosses… (open, P2) — no branch — verification 2026-12-01: failed, see the record
 - [FIX.755](../../docs/tasks/backlog/fixes/FIX.755.md) readings_light.json has no freshness guard: its tints went stale agai… (open, P2) — fix/readings-light-fresh — verification 2026-12-01: failed, see the record
+- [FIX.979](../../docs/tasks/backlog/fixes/FIX.979.md) 10991 A Dirty Cabin: the secret exit east to 10995 A Small Footpath s… (open, P2) — no branch — filed from the secret-doors picture check 2026-12-07; for a worker
 - [MAPEDIT.323](../../docs/tasks/backlog/mapedits/MAPEDIT.323.md) Small Street (Hobbiton 2426-2428): hobbit holes stand inside walled y… (open, P2) — no branch — verification 2026-12-01: failed, see the record
 - [MAPEDIT.324](../../docs/tasks/backlog/mapedits/MAPEDIT.324.md) Chieftain's lodge (13764): an instance, not a miniature; bridge over… (open, P2) — mapedit/pack-1119 — verification 2026-12-01: failed, see the record
 - [MAPEDIT.1000](../../docs/tasks/backlog/mapedits/MAPEDIT.1000.md) countless bones and skills, moaaar! (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
