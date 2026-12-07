@@ -22,17 +22,17 @@ import collections
 import os
 
 from bake import folk, paths
+from bake.room_facts import overlay
 from bake.common import PROJECT
 
 BY = "ingest"
 FOUND = "data/overlays/found.json"
 
 
-OVERLAY_SECTIONS = ("terrain", "regions", "areas", "rooms")
+OVERLAY_SECTIONS = overlay.GROUPS
 
 
 def _layers():
-    from bake.room_facts import overlay
     out = {rel: OVERLAY_SECTIONS for rel in overlay.DEFAULTS if rel != FOUND}
     out.update({rel: None for rel in folk.INPUTS})
     out[FOUND] = ("spaces", "facts")
@@ -44,7 +44,6 @@ LAYERS = _layers()
 
 def _read(rel, project):
     if rel.endswith(".gz"):
-        from bake.room_facts import overlay
         path = os.path.join(project, rel)
         return paths.read_json(path) if os.path.exists(path) else {}
     return folk._read(rel, project)

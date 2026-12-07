@@ -8,6 +8,7 @@ import os
 
 from bake import paths
 from bake.common import PROJECT
+from bake.spaces import found_read
 
 FOUND = "data/overlays/found.json"
 PROPS = "data/overlays/props.json.gz"
@@ -18,7 +19,8 @@ DEFAULTS = (FOUND, "data/overlays/regions.json", "data/overlays/pandora_seed.jso
             "data/overlays/place_culture.json", "data/overlays/readings_materials.json", "data/overlays/readings_ceilings.json",
             "data/overlays/places_envelopes.json", "data/overlays/readings_climbs.json", "data/overlays/readings.json",
             "data/overlays/house_census.json", "data/overlays/layout_hand.json", "data/overlays/readings_places_over.json")
-GROUPS = ("terrain", "regions", "areas", "rooms", "spaces")
+GROUPS = ("terrain", "regions", "areas", "rooms")
+SCHEMA_FIELDS = ("schema", "schema_version")
 KEYED_FIELDS = ("boundaries", "door_leaves", "door_looks", "door_sizes", "one_sided_doors", "side_kinds", "place", "fingerprints", "portals")
 SERVER_PREFIX = "mume:"
 SCHEMA = 4
@@ -82,11 +84,18 @@ def room_from_v3(entry):
     return out
 
 
+def layer_read(doc):
+    """What the rooms step reads of a shipped layer `doc` (the parsed file): its GROUPS and schema. One answer for read_layer() and
+    for the bake's input sum of a layer it is the part of (manifest PART_SUMS)."""
+    return {k: doc[k] for k in GROUPS + SCHEMA_FIELDS if k in doc}
+
+
 def read_layer(path):
-    candidate = paths.read_json(path)
+    raw = paths.read_json(path)
+    if "found" in raw:
+        return {"found": found_read(raw)}
+    candidate = layer_read(raw)
     schema = int(candidate.get("schema", candidate.get("schema_version", 0)) or 0)
-    if "found" in candidate:
-        return candidate
     if schema == 2:
         convert_v2(candidate)
         schema = 3
@@ -207,10 +216,10 @@ class Overlay:
         data, found = empty(), {}
         for rel in layers:
             candidate = read_layer(os.path.join(project, rel))
-            bind_rooms(candidate, catalogue)
             if "found" in candidate:
-                found = candidate
+                found = candidate["found"]
                 continue
+            bind_rooms(candidate, catalogue)
             layer(data, candidate)
         return cls(data, found)
 

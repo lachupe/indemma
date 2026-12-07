@@ -914,6 +914,19 @@ def _waterfall_sum(path):
     return "falls:" + key(waterfalls(doc))
 
 
+def _water_readings_sum(path):
+    """readings_water.json by what its readers read: the planes stage's falls (bake/mouth_water.py waterfalls()) and the rooms step's
+    layer (bake/room_facts/overlay.py layer_read())."""
+    from bake.mouth_water import waterfalls
+    from bake.room_facts.overlay import layer_read
+    try:
+        with open(path) as handle:
+            doc = json.load(handle)
+    except ValueError:
+        return _file_sha(path)
+    return "water:" + key({"falls": waterfalls(doc), "layer": layer_read(doc)})
+
+
 def _hand_sides_sum(project):
     """The hand sides the planes stage's side kinds read (tools/readings_sides.py build(): every overlay's rooms' `boundaries` but its
     own layer's), as one key: an overlay edit outside its rooms' boundaries is no change of the bake's input."""
@@ -930,7 +943,7 @@ def _hand_sides_sum(project):
 
 # input -> its sum where the bake reads only a part of the file (the default: the file's sha256); a pattern's sum takes the project
 PART_SUMS = {"data/overlays/found.json": _found_sum, "data/world_overlay.json": _waterfall_sum,
-             "data/overlays/readings_water.json": _waterfall_sum}
+             "data/overlays/readings_water.json": _water_readings_sum}
 PATTERN_SUMS = {"data/overlays/*.json": _hand_sides_sum}
 ARGUMENT_PART_SUMS = {"found": _found_sum}
 

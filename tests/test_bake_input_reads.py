@@ -186,18 +186,22 @@ class BakeInputReads(unittest.TestCase):
                     defs.append(((rel_module, statement.name), statement, used(statement, rel_module, local),
                                  named_paths(reached_statements(own, {statement.name: True})) & set(chosen)))
         through = {rel: set(names) for rel, names in chosen.items()}
+        opening = {name for name, statement, _uses, _files in defs if opens(statement)}
         grown = True
         while grown:
             grown = False
             for name, _statement, uses, _files in defs:
+                if name not in opening and uses & opening:
+                    opening.add(name)
+                    grown = True
                 for rel in chosen:
                     if name not in through[rel] and uses & through[rel]:
                         through[rel].add(name)
                         grown = True
         loose = []
-        for name, statement, _uses, files in defs:
+        for name, _statement, _uses, files in defs:
             for rel in sorted(files):
-                if opens(statement) and name not in through[rel]:
+                if name in opening and name not in through[rel]:
                     loose.append("%s in %s.%s, not through %s" % (rel, name[0], name[1], " or ".join(sorted(n for _m, n in chosen[rel]))))
         self.assertEqual(loose, [], "a part-summed file read past the part its key holds")
 
