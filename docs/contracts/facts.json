@@ -26,6 +26,15 @@
      "removed_by": "FIX.800 step 4"
     },
     {
+     "pattern": "^\\s*(const\\s+)?LEVEL_HEIGHT\\s*(:\\s*\\w+\\s*)?=",
+     "allow": [
+      "bake/grid.py",
+      "src/shared/core/grid.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.800 step 4 (a storey under its own name with any value: presentation.py's 3.0 escaped the 4.6 pattern)"
+    },
+    {
      "pattern": "^\\s*(const\\s+)?(CELL|UNITS|GRID|ROOM|CELL_UNITS|CELL_SIZE)\\s*(:\\s*\\w+\\s*)?=\\s*16(\\.0)?\\b",
      "allow": [
       "bake/grid.py"

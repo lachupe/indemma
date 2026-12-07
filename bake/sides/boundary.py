@@ -579,7 +579,7 @@ def local_boundary(w, rid, side, ignore_exit=False, land=NO_LAND):
     own = {}
     indoor = p.is_indoor(w, rid)
     if door:
-        made = door_look(w, rid, side)
+        made = w.look_on(rid, side)
         if made == "ground":
             made = "rock" if t in ("HILLS", "MOUNTAINS") else "growth"
         roofed = indoor and t not in DUG
@@ -755,7 +755,7 @@ def hand_none(w, rid, side, neighbours):
 def encloses_frame(w, rid, outer, frame):
     if frame == WORLD:
         return False
-    return outer in w.layout.parents(rid)
+    return outer in w.layout.frame_parents(rid)
 
 
 def across_side(w, rid, side):

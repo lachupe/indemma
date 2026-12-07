@@ -96,6 +96,18 @@ class Pairing(unittest.TestCase):
         self.assertNotIn("passage", kept)
         self.assertNotIn("bent", kept)
 
+    def test_a_loop_keeps_its_far_room_and_says_nothing_of_bent_and_a_bent_way_says_bent(self):
+        step = step_of({"1": {"east": way(["1"]), "north": way(["2"])}, "2": {"south": way(["3"])}, "3": {"north": way(["2"])}})
+        kept = {edge["key"]: records.compact(edge) for edge in records.Records(step).sides()}
+        self.assertEqual(kept["1:east|"]["far"], "1")
+        self.assertNotIn("bent", kept["1:east|"])
+        self.assertIs(kept["1:north|"]["bent"], True)
+
+    def test_no_kept_record_holds_a_false_flag(self):
+        step = step_of({"1": {"east": way(["1"]), "north": way(["2"])}, "2": {"south": way(["3"])}, "3": {"north": way(["2"])}})
+        for edge in records.Records(step).sides():
+            self.assertNotIn(False, [value for value in records.compact(edge).values() if isinstance(value, bool)], edge["key"])
+
 
 class WorldFrame(unittest.TestCase):
     def test_a_room_of_the_world_has_no_edge_of_a_space(self):
@@ -105,6 +117,22 @@ class WorldFrame(unittest.TestCase):
     def test_a_room_of_a_space_with_nothing_beside_is_at_its_edge(self):
         step = step_of({"1": {}}, spaces={"1": "space:hall"})
         self.assertTrue(boundary.edge_of_space(step, "1", 1))
+
+
+class AcrossAFrame(unittest.TestCase):
+    def step(self):
+        step = step_of({"1": {"north": way(["2"]), "east": way(["3"])}, "2": {"south": way(["1"])}, "3": {"west": way(["1"])}})
+        chains = {"1": ("space:cave", "space:swamp", ["space:swamp", "space:region", WORLD]), "2": ("space:swamp", "space:swamp", ["space:region", WORLD]),
+                  "3": ("space:region", "space:region", [WORLD])}
+        for rid, (space, frame, parents) in chains.items():
+            step.layout.rooms[rid].update({"space": space, "frame": frame, "parents": parents})
+        return step
+
+    def test_a_room_of_my_own_frame_is_not_across_my_side(self):
+        self.assertNotIn("2", boundary.across_side(self.step(), "1", SIDE["north"]))
+
+    def test_a_room_of_a_frame_enclosing_mine_is_across_my_side(self):
+        self.assertIn("3", boundary.across_side(self.step(), "1", SIDE["east"]))
 
 
 class RaisedFace(unittest.TestCase):
