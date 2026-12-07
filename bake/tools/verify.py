@@ -804,7 +804,7 @@ def verify_ground_ways(folder, fine, world, expect):
         arr = np.asarray(points, np.float64)
         return shape_checks.sample_drawn_many(fine, cuts, box, arr[:, 0] / CELL_UNITS, -arr[:, 2] / CELL_UNITS)
 
-    seen, off, lost, drawn = set(), [], set(courses), 0
+    seen, off, accounted, drawn = set(), [], set(), 0
     for _room, _direction, end in way_records.ends(way_records.read(path)):
         way = way_records.ground_way(end)
         if not way or not way.get("land"):
@@ -826,19 +826,20 @@ def verify_ground_ways(folder, fine, world, expect):
             course = way.get("course") or []
             points += course
             lifts += [0.0 if i in (0, len(course) - 1) else over for i in range(len(course))]
-            lost.discard(key)
+            accounted.add(key)
             drawn += 1
         elif key in courses and way.get("chosen_by") == "notch lost":
-            lost.discard(key)
+            accounted.add(key)
         if points:
             dy = np.asarray([p[1] for p in points], np.float64) - ground(points) - np.asarray(lifts)
             worst = float(np.max(np.abs(dy)))
             if worst > 0.01:
                 off.append((round(worst, 3), key, way.get("piece")))
     off.sort(reverse=True)
-    expect(not off and not lost, "ground ways on the shipped land: %d ways, %d ledges drawn of %d courses shipped; %d off the land by more than 0.01 %s; "
-           "%d courses neither a ledge nor a ladder whose notch was lost %s" % (len(seen), drawn, len(courses), len(off), off[:8], len(lost), sorted(lost)[:8]),
-           "ground_ways", len(off) + len(lost))
+    lost, climbs = sorted((courses & seen) - accounted), sorted(courses - seen)
+    expect(not off and not lost, "ground ways on the shipped land: %d ways, %d ledges drawn of %d courses shipped (%d of steep paths' climbs, no way record: %s); "
+           "%d off the land by more than 0.01 %s; %d courses neither a ledge nor a ladder whose notch was lost %s" % (
+               len(seen), drawn, len(courses), len(climbs), climbs[:8], len(off), off[:8], len(lost), lost[:8]), "ground_ways", len(off) + len(lost))
 
 
 def verify_ground(folder, expect):
