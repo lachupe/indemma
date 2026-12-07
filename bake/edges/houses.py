@@ -22,23 +22,43 @@ def record_of(step, rid):
     return {}
 
 
-def records(step):
+def part(step, rid):
+    key = step.layout.house_key(rid)
+    record = record_of(step, rid)
+    if not key and not record:
+        return {}
+    return {"key": key, "record": record, "inside": [room for room in record.get("rooms", ()) if p.house_inside(step, [room])]}
+
+
+def parts(step):
+    return {rid: found for rid, found in ((rid, part(step, rid)) for rid in step.catalogue.rooms) if found}
+
+
+def kept(parts):
     out, seen = [], set()
-    for rid in sorted(step.catalogue.rooms, key=by_id):
-        key = step.layout.house_key(rid)
-        if key:
-            if key in seen:
+    for rid in sorted(parts, key=by_id):
+        found = parts[rid]
+        if found["key"]:
+            if found["key"] in seen:
                 continue
-            seen.add(key)
-        record = record_of(step, rid)
-        if record:
-            out.append(record)
+            seen.add(found["key"])
+        if found["record"]:
+            out.append(found)
     return out
+
+
+def joined(parts):
+    return [found["record"] for found in kept(parts)]
+
+
+def records(step):
+    return joined(parts(step))
 
 
 def models(houses):
     return {room: house["model"] for house in houses for room in house["rooms"]}
 
 
-def models_inside(step, held):
-    return [room for room in held if p.house_inside(step, [room])]
+def models_inside(parts, held):
+    inside = {room for found in kept(parts) for room in found["inside"]}
+    return [room for room in held if room in inside]

@@ -251,8 +251,9 @@ class WhatARecordAsked(unittest.TestCase):
         self.assertEqual(held.questions["1:east|2:west"], ["sea|1|2|9,9"])
 
     def test_a_side_rows_making_is_noted_under_its_records_key(self):
-        step = made_up(ROAD)
-        held, _made, records, _sides = edges.decided(step)
+        held = records_mod.Records(made_up(ROAD))
+        for made in held.paired():
+            held.emitted(made)
         before = dict(held.questions)
         row = way_sides.row
 
@@ -260,7 +261,7 @@ class WhatARecordAsked(unittest.TestCase):
             on.land.sea_at(on, record["a"], 2, (9, 9, 0))
             return row(on, record)
         with mock.patch.object(way_sides, "row", asking):
-            edges.side_rows(held, records)
+            edges.side_rows(held)
         self.assertNotIn("sea|1|2|9,9", before.get("1:east|2:west", []))
         self.assertIn("sea|1|2|9,9", held.questions["1:east|2:west"])
 

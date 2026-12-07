@@ -181,11 +181,11 @@ class TheRoomsUnderAModel(Made):
         step = town(5, hand={"1": {"house_model": HALL}, "2": {"house_inside": True}, "4": {"house_model": BARN}, "5": {"house_inside": True}})
         stood(step, ["1", "2"], "1")
         stood(step, ["4"], "4")
-        self.assertEqual(houses.models_inside(step, houses.models(houses.records(step))), ["2"])
+        self.assertEqual(houses.models_inside(houses.parts(step), houses.models(houses.records(step))), ["2"])
 
     def test_no_house_no_rooms(self):
         self.assertEqual(houses.models([]), {})
-        self.assertEqual(houses.models_inside(town(2, hand={"1": {"house_inside": True}}), {}), [])
+        self.assertEqual(houses.models_inside(houses.parts(town(2, hand={"1": {"house_inside": True}})), {}), [])
 
 
 if __name__ == "__main__":

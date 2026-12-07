@@ -23,7 +23,8 @@ def no_land(question):
 
 class Asked:
     def __init__(self, answers=None):
-        self.supposed = dict(answers or {})
+        self.base = dict(answers or {})
+        self.supposed = self.base
         self.stack = []
 
     def begin(self):
@@ -43,6 +44,15 @@ class Asked:
             yield self
         finally:
             self.supposed = before
+
+    @contextmanager
+    def alone(self):
+        stack, supposed = self.stack, self.supposed
+        self.stack, self.supposed = [], self.base
+        try:
+            yield self
+        finally:
+            self.stack, self.supposed = stack, supposed
 
     def ask(self, question, otherwise):
         if self.stack:

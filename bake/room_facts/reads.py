@@ -27,6 +27,18 @@ def end():
     return found
 
 
+def unread(fn):
+    _STACK.append(set())
+    try:
+        return fn()
+    finally:
+        _STACK.pop()
+
+
+def room_token(kind, rid):
+    return "%s:%s" % (kind, rid)
+
+
 def memo(table, key, fn):
     kept = table.get(key)
     if kept is not None:

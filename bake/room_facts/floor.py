@@ -30,6 +30,7 @@ class Floors:
         return self._table
 
     def terrain_of(self, rid, fallback="FIELD"):
+        reads.touch(rid)
         if rid in self.rock_floors:
             return ROCK_FLOOR
         own = self.catalogue.field(rid, "terrain", fallback)
