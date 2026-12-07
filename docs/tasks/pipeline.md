@@ -4,17 +4,14 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 85, gate 24, package 0, baking 0, shots 81, live 0, user 21 (211 in flight).
+Counts: fixing 83, gate 24, package 0, baking 0, shots 84, live 0, user 21 (212 in flight).
 
-## fixing (85) — a worker is on it
+## fixing (83) — a worker is on it
 
 - [FIX.121](../../docs/tasks/backlog/fixes/FIX.121.md) Tall falls outdoors: a flat-topped table with sheer straight faces (open, P1) — no branch — verification 2026-12-01: failed, see the record
 - [FIX.308](../../docs/tasks/backlog/fixes/FIX.308.md) City icons stand on a bulky plinth strip and carry their own hill (Br… (blocked, P1) — feat/icons-rivendell-minhiriath-1130 — steps 1-3 in data, waits for the package bake and pictures
 - [FIX.432](../../docs/tasks/backlog/fixes/FIX.432.md) The exit out of 5532 is unrecognisable: only some rock on the ground (open, P1) — no branch — verification 2026-12-01: failed, see the record
 - [FIX.595](../../docs/tasks/backlog/fixes/FIX.595.md) Verifier red: Portal and entrance models: three portals with no model… (open, P1) — fix/595-portals@2fa5e46c1 — verification 2026-12-01: failed, see the record
-- [FIX.615](../../docs/tasks/backlog/fixes/FIX.615.md) 5245 south: a level step with a cut face in place of the walkable scr… (open, P1) — no branch — verification 2026-12-07: failed, see the record
-- [FIX.689](../../docs/tasks/backlog/fixes/FIX.689.md) Miniature buildings beside house fronts stand on a pale green 'built'… (open, P1) — no branch — verification 2026-12-07: failed, see the record
-- [FIX.703](../../docs/tasks/backlog/fixes/FIX.703.md) Houses: miniature houses near 118170 (Staddle, Combe, Village Trail)… (open, P1) — no branch — verification 2026-12-07: failed, see the record
 - [MAPEDIT.840](../../docs/tasks/backlog/mapedits/MAPEDIT.840.md) 21446 east: the miniature has no walls, make it an instance; its plac… (open, P1) — mapedit/pack-1119 — verification 2026-12-01: failed, see the record
 - [MAPEDIT.903](../../docs/tasks/backlog/mapedits/MAPEDIT.903.md) the icon to the east breaks terrain (open, P1) — feat/icons-rivendell-minhiriath-1130 — steps 1-3 in data, waits for the package bake and pictures
 - [MAPEDIT.1299](../../docs/tasks/backlog/mapedits/MAPEDIT.1299.md) well, this is an instance with two entrances, but right now it looks… (open, P1) — no branch — acceptance 2026-12-01: broken, see the record
@@ -43,6 +40,7 @@ Counts: fixing 85, gate 24, package 0, baking 0, shots 81, live 0, user 21 (211 
 - [FIX.729](../../docs/tasks/backlog/fixes/FIX.729.md) 118889: its side passage sits behind a rock overhang since the s1129q… (open, P2) — no branch — verification 2026-12-01: failed, see the record
 - [FIX.733](../../docs/tasks/backlog/fixes/FIX.733.md) Side land: a notch cuts a third room's stand its way's strip crosses… (open, P2) — no branch — verification 2026-12-01: failed, see the record
 - [FIX.755](../../docs/tasks/backlog/fixes/FIX.755.md) readings_light.json has no freshness guard: its tints went stale agai… (open, P2) — fix/readings-light-fresh — verification 2026-12-01: failed, see the record
+- [FIX.979](../../docs/tasks/backlog/fixes/FIX.979.md) 10991 A Dirty Cabin: the secret exit east to 10995 A Small Footpath s… (open, P2) — no branch — filed from the secret-doors picture check 2026-12-07; for a worker
 - [MAPEDIT.323](../../docs/tasks/backlog/mapedits/MAPEDIT.323.md) Small Street (Hobbiton 2426-2428): hobbit holes stand inside walled y… (open, P2) — no branch — verification 2026-12-01: failed, see the record
 - [MAPEDIT.324](../../docs/tasks/backlog/mapedits/MAPEDIT.324.md) Chieftain's lodge (13764): an instance, not a miniature; bridge over… (open, P2) — mapedit/pack-1119 — verification 2026-12-01: failed, see the record
 - [MAPEDIT.1000](../../docs/tasks/backlog/mapedits/MAPEDIT.1000.md) countless bones and skills, moaaar! (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
@@ -129,7 +127,7 @@ none
 
 none
 
-## shots (81) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (84) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
 - [FIX.818](../../docs/tasks/backlog/fixes/FIX.818.md) Crash (signal 11) in EquipmentDoll.place_cells on opening the invento… (needs-verification, P0) — fix/doll-crash-818 — prove on arch after the perf run: red on the laptop only because native/bin/libmumecore_godot.so is missing (2026-12-07)
 - [FIX.823](../../docs/tasks/backlog/fixes/FIX.823.md) ADR 0223 slice 1: native crash guards: a catch-all on every MumeCoreG… (needs-verification, P0) — fix/native-guards-823 — prove on arch after the perf run: red on the laptop only because native/bin/libmumecore_godot.so is missing (2026-12-07)
@@ -139,7 +137,10 @@ none
 - [FEAT.514](../../docs/tasks/backlog/features/FEAT.514.md) Piece store slice 1: SQLite results store, read-on-write ingest of th… (needs-verification, P1) — no branch — landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.205](../../docs/tasks/backlog/fixes/FIX.205.md) Caves placed by rule on steep land stand under the land's surface (Da… (needs-verification, P1) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.366](../../docs/tasks/backlog/fixes/FIX.366.md) Miniature rooms stand off the land: five spaces over 0.25 (small-stre… (needs-verification, P1) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.615](../../docs/tasks/backlog/fixes/FIX.615.md) 5245 south: a level step with a cut face in place of the walkable scr… (needs-verification, P1) — no branch — retake: dusk or night pictures (FIX.978); shoot again in daylight, the earlier fail rested on form alone
 - [FIX.645](../../docs/tasks/backlog/fixes/FIX.645.md) Cave entered up out of a river: cut its mouth seat into the bank's cl… (needs-verification, P1) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.689](../../docs/tasks/backlog/fixes/FIX.689.md) Miniature buildings beside house fronts stand on a pale green 'built'… (needs-verification, P1) — no branch — retake: dusk or night pictures (FIX.978); shoot again in daylight, the earlier fail rested on form alone
+- [FIX.703](../../docs/tasks/backlog/fixes/FIX.703.md) Houses: miniature houses near 118170 (Staddle, Combe, Village Trail)… (needs-verification, P1) — no branch — retake: dusk or night pictures (FIX.978); shoot again in daylight, the earlier fail rested on form alone
 - [FIX.807](../../docs/tasks/backlog/fixes/FIX.807.md) A deck over water: the bake asks the room's reading, not a name regex (needs-verification, P1) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.816](../../docs/tasks/backlog/fixes/FIX.816.md) Hewn rooms drawn as the owner says: straight lines, rough flat floor,… (needs-verification, P1) — fix/hewn-816-s3 — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.824](../../docs/tasks/backlog/fixes/FIX.824.md) ADR 0223 slice 3: a frame budget and size caps on the WebSocket and c… (needs-verification, P1) — fix/net-decoder-824-825 — prove on arch after the perf run: red on the laptop only because native/bin/libmumecore_godot.so is missing (2026-12-07)
