@@ -42,12 +42,15 @@ ground_edges_smoke on the map; quick_gate. Client only: rides a warm package unl
 
 ## Handoff / resume
 
-Updated: 2026-12-07 Europe/Riga
-Commit: fix/ground-edges-letter
-Implemented: the bake owns every world space's level (heights.json `spaces` `level`, ADR 0286) and which rooms meet a footprint as one
-ground (`meets`: open side after closed_sides and the exits rule, floor within a step); GroundEdges.room_meets_foot() reads `meets` only;
-open_toward() and room_foot_gap() deleted; registry rows space.ground_level, space.meets_ground. Follow-up FIX.976 (lay the level into
-the land; room_planes' levels out of solve()).
-Validation: quick_gate on the branch head; ground_edges_smoke and test_footprint_levels_baked wait for the package's bake
-Next action: land with the next package
+Updated: 2026-12-07
+Commit: fix/ground-edges-letter c53be741c4, landed in 9c186b2af7 (package nb1207e)
+Implemented: the bake owns every world space's level and its `meets` list (ADR 0286); the game reads only them
+Validation on 9c186b2af7: test_footprint_levels_baked passed (unlevelled none); 0 rooms of any `meets` are raised past
+MapElevation.SAME (Godot probe, 676 entries in 305 spaces); ground_edges_smoke RED: one room|foot seam, (446, -42, 0) north
+123122|space:the-tunnel-under-trail-end gap 0.01: an order fault, levels() read the side letters before closed_sides and the exits
+rule (123122 open north, rule "front open" 124.96, then a cliff). By rule: room 316, miniature 147, front open 293, open nearest the
+front floor 11, open agree 9, land at the front Portal 2, open nearest the front Portal 1, faces agree 1; left_off 10.
+Next action: fix/footprint-levels-final-letters: footprint_levels.stage() after closed_sides.stage() and side_record.apply_map(), levels
+and meets on the final letters (the Bake reshaping coordinator, 2026-12-07); expected after the bake: front open 279, faces 7 (tunnel
+about 132.0, cave-4 about 42.5), left_off 13, ground_edges_smoke green
 Blockers / unverified: none

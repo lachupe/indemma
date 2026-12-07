@@ -1,11 +1,11 @@
 ---
 id: "FIX.972"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "arch worker"
+owner: "unassigned"
 ---
 
 # FIX.972 — Possible stale-input hole: bake/mouth_water.py opens three data files no input key carries
@@ -40,9 +40,10 @@ Python tests; quick_gate.
 
 ## Handoff / resume
 
-Updated: 2026-12-07 Europe/Riga
-Commit: none yet
-Implemented: nothing
-Validation: none
-Next action: read the key after FIX.971
+Updated: 2026-12-07
+Commit: fix/bake-input-reads 33b1996a4b, landed in 9c186b2af7 (package nb1207e)
+Implemented: every data file a bake stage reads is an input of the bake's key; a part-summed file is read only through its key's
+selector; the readings' light and materials layers remade for bake/sky.py's read
+Validation: the branch gate (184 s); package nb1207e's preflight and bake on 9c186b2af7
+Next action: verify on the next package: a changed data file a stage reads wakes that stage
 Blockers / unverified: none

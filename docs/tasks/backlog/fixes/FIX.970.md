@@ -1,11 +1,11 @@
 ---
 id: "FIX.970"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "arch worker"
+owner: "unassigned"
 ---
 
 # FIX.970 — Two writers for the floor at a side a shell room shares with a room the shell does not draw (sloping_runs)
@@ -46,9 +46,10 @@ Fact and owner: new: floor.joined_side, owner src/shared/map/height/map_elevatio
 
 ## Handoff / resume
 
-Updated: 2026-12-07 Europe/Riga
-Commit: fix/shell-joined-floor
+Updated: 2026-12-07
+Commit: fix/shell-joined-floor 6fcc9bb3fc, landed in 9c186b2af7 (package nb1207e)
 Implemented: holds_level reads the shell's rooms; toward_open deleted; rule tests; facts row
-Validation: see the hand-over post
-Next action: hand over
+Validation: sloping_runs_smoke on 9c186b2af7: floor_steps 0 in all 6 rounds (pairs 138, ceiling_gaps 0, floating 0); red only on the
+three known rock-at-edge points (37221 side 0, 34322 side 1, 41092 side 3), not this ticket's
+Next action: verify in the game (a shell room beside a room it does not draw)
 Blockers / unverified: none

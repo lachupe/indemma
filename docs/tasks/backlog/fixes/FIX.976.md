@@ -39,6 +39,11 @@ tests/test_footprint_levels.py rule tests; tests/test_footprint_levels_baked.py 
 
 ## Decisions and evidence
 
+- Design question (the Bake reshaping coordinator, 2026-12-07): once the level is laid into the land, the level and the side letters
+  become circular: the level changes the land the letter is measured on, and footprint_levels decides the level from the final
+  letters ("the FINAL letter wins": a level is decided from what the finished stage says about the sides). The order is decided here,
+  before any code.
+
 Follow-up of FIX.971 review (Bake reshaping coordinator, 2026-12-07): the meets rule stays the bake's; the seam case is real until
 the level is in the land.
 
