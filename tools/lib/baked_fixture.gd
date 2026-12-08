@@ -157,7 +157,7 @@ static func edges(catalogue: MapCatalogue, overlay: MapOverlay = null) -> String
 	var table: Variant = WorldPack.read(path)
 	if not table is Dictionary:
 		return "the made-up map's edge table cannot be read: " + path
-	BakedEdges.install(catalogue, table as Dictionary)
+	BakedEdges.install(catalogue, table as Dictionary, folder)
 	return ""
 
 

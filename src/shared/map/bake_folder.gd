@@ -61,6 +61,9 @@ static func folder() -> String:
 static func named(file: String) -> String:
 	return folder().path_join(file)
 
+static func named_in(bake: String, file: String) -> String:
+	return bake.path_join(file)
+
 ## world.json in `in_folder` (folder() when "").
 static func world_path(in_folder: String = "") -> String:
 	return (in_folder if not in_folder.is_empty() else folder()).path_join(WORLD)

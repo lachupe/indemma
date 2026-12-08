@@ -14,6 +14,7 @@ var exit_doors: Dictionary = {}
 var models: Dictionary = {}
 var bake_pieces: Object = null
 var hung: Dictionary = {}
+var folder: String = ""
 var _catalogue: WeakRef = null
 
 static func of(catalogue: MapCatalogue) -> BakedEdges:
@@ -22,17 +23,22 @@ static func of(catalogue: MapCatalogue) -> BakedEdges:
 	if not catalogue.has_meta(HELD):
 		var made := BakedEdges.new()
 		made.attach(catalogue)
-		made.read(BakeFolder.named(NAME))
+		made.folder = BakeFolder.folder()
+		made.read(made.beside(NAME))
 		catalogue.set_meta(HELD, made)
 	var held: Object = catalogue.get_meta(HELD)
 	return held as BakedEdges
 
-static func install(catalogue: MapCatalogue, table: Dictionary) -> BakedEdges:
+static func install(catalogue: MapCatalogue, table: Dictionary, bake: String) -> BakedEdges:
 	var made := BakedEdges.new()
 	made.attach(catalogue)
+	made.folder = bake
 	made.take(table)
 	catalogue.set_meta(HELD, made)
 	return made
+
+func beside(file: String) -> String:
+	return BakeFolder.named_in(folder, file)
 
 func attach(catalogue: MapCatalogue) -> void:
 	_catalogue = weakref(catalogue)

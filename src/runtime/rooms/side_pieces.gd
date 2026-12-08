@@ -1,6 +1,7 @@
 class_name SidePieces
 extends RefCounted
 
+const FILE: String = "side_pieces.bin"
 const RECORD: int = 21
 const CLOSES_BIT: int = 0x80
 const ROLE_MASK: int = 0x7f
@@ -46,7 +47,7 @@ static func of(ways: BakedEdges, on_layout: MapLayout = null) -> SidePieces:
 	if ways == null or ways.bake_pieces != null:
 		return ways.bake_pieces as SidePieces if ways != null else null
 	var made := SidePieces.new()
-	if not made.read():
+	if not made.read(ways.beside(FILE)):
 		return null
 	var catalogue: MapCatalogue = ways.catalogue_of()
 	var laid: MapLayout = on_layout if on_layout != null else (catalogue.layout if catalogue != null else null)
@@ -252,7 +253,7 @@ func kit_way(ways: BakedEdges, id: String, side: int) -> String:
 func read(path: String = "") -> bool:
 	var began: int = Time.get_ticks_msec()
 	if path.is_empty():
-		path = BakeFolder.named("side_pieces.bin")
+		path = BakeFolder.named(FILE)
 	loaded = false
 	var packed: PackedByteArray = FileAccess.get_file_as_bytes(path)
 	if packed.size() < 9:
