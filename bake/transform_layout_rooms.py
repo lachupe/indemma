@@ -51,7 +51,7 @@ def _scratch(name):
     return os.path.join(folder, name)
 
 
-def producer(map_path, emit):
+def producer(map_path, emit, looks=None):
     empty = _scratch("no_land")
     os.makedirs(empty, exist_ok=True)
     if os.listdir(empty):
@@ -61,6 +61,8 @@ def producer(map_path, emit):
     for name in ("overlay", "people"):
         if RUN.get(name):
             cmd.append("--%s=%s" % (name, RUN[name]))
+    if looks:
+        cmd.append("--looks=%s" % looks)
     return cmd
 
 

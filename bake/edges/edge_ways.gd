@@ -14,7 +14,6 @@ var door_looks: int = 0
 var _records: Dictionary[String, EdgeWay] = {}
 var _doors: Dictionary[String, Dictionary] = {}
 var _loose_looks: Dictionary[String, String] = {}
-var _into: Dictionary = {}
 var clashes: PackedStringArray = []
 var _looks: Dictionary[String, Dictionary] = {}
 var _lock := Mutex.new()
@@ -158,7 +157,7 @@ func record(id: String, direction: String) -> EdgeWay:
 	_lock.unlock()
 	if held != null and held.key != made.key and held.far_of(id).is_empty() and not made.far_of(id).is_empty():
 		_lock.lock()
-		clashes.append("%s: record() found its face across held by %s, which _pairs() gave to this exit (FIX.833)" % [face, held.key])
+		clashes.append("%s: record() found its face across held by %s, which EdgeFaces.pairs() gave to this exit (FIX.833)" % [face, held.key])
 		_lock.unlock()
 	lay_looks(made)
 	_lock.lock()
@@ -283,75 +282,7 @@ func _door_across(id: String, direction: String, key: String) -> Dictionary:
 	return {}
 
 func _faces(id: String, direction: String) -> PackedStringArray:
-	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
-	if catalogue == null or not catalogue.rooms.has(id):
-		return []
-	var far: String = RoomWays.far_end(catalogue, id, direction)
-	if far.is_empty():
-		var back_to: String = MapPresentation.opposite(direction)
-		var claimer: String = _claimer(id, direction, back_to)
-		if not claimer.is_empty() and _pairs(claimer, back_to, id):
-			return _faces(claimer, back_to)
-		return []
-	var back: String = MapPresentation.opposite(direction)
-	if far == id:
-		return PackedStringArray([id, direction, id, back, LOOP])
-	if not _pairs(id, direction, far):
-		return PackedStringArray([id, direction, far, back, BENT])
-	if far.naturalnocasecmp_to(id) < 0:
-		return PackedStringArray([far, back, id, direction])
-	return PackedStringArray([id, direction, far, back])
-
-func _pairs(id: String, direction: String, far: String) -> bool:
-	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
-	var back: String = MapPresentation.opposite(direction)
-	var entry: Dictionary = catalogue.exits_of(far).get(back, {})
-	if MapPresentation.visible_exit(entry) and not RoomWays.far_end(catalogue, far, back).is_empty():
-		return RoomWays.far_end(catalogue, far, back) == id
-	return _claimer(far, back, direction) in ["", id]
-
-func _claimer(far: String, back: String, direction: String) -> String:
-	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
-	var layout: MapLayout = _layout.get_ref() as MapLayout
-	var side: int = SIDE_DIRS.find(back)
-	if side >= 0 and layout != null:
-		for neighbour: Variant in layout.beside(far, side):
-			var other: String = str(neighbour)
-			if other != far and catalogue.rooms.has(other) and _leads(other, direction, far):
-				return other
-	var leaders: PackedStringArray = _leaders(far, back, direction)
-	return leaders[0] if not leaders.is_empty() else ""
-
-func _leaders(far: String, back: String, direction: String) -> PackedStringArray:
-	_lock.lock()
-	var built: bool = not _into.is_empty()
-	_lock.unlock()
-	if not built:
-		var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
-		var index: Dictionary = {}
-		for room: Variant in catalogue.rooms.keys():
-			var exits: Dictionary = catalogue.exits_of(str(room))
-			for d: Variant in exits.keys():
-				var entry: Dictionary = exits[d]
-				if not MapPresentation.visible_exit(entry):
-					continue
-				for target: Variant in entry.get("outgoing", []):
-					var at: String = str(target) + ":" + MapPresentation.opposite(str(d)) + ":" + str(d)
-					var list: Array = index.get(at, [])
-					list.append(str(room))
-					index[at] = list
-		var sorted_index: Dictionary = {"": PackedStringArray()}
-		for at: Variant in index.keys():
-			var list: Array = index[at]
-			list.sort_custom(func(x: Variant, y: Variant) -> bool: return str(x).naturalnocasecmp_to(str(y)) < 0)
-			sorted_index[at] = PackedStringArray(list)
-		_lock.lock()
-		_into = sorted_index
-		_lock.unlock()
-	_lock.lock()
-	var found: PackedStringArray = _into.get(far + ":" + back + ":" + direction, PackedStringArray())
-	_lock.unlock()
-	return found
+	return EdgeFaces.of(_catalogue.get_ref() as MapCatalogue, _layout.get_ref() as MapLayout, id, direction)
 
 func loose_look(id: String, side: int) -> String:
 	var face: String = id + ":" + SIDE_DIRS[side]
@@ -412,7 +343,7 @@ func _compute(id: String, direction: String) -> EdgeWay:
 			edge.passage = "level"
 		edge.door = door(edge.a, edge.dir_a)
 		if not edge.door.is_empty():
-			evidence["door"] = "EdgeWays.door(): MapPresentation.door_entry() of face %s; EdgeRules.door_called(); MapPresentation.door_look() of the name \"%s\", once (DoorLook.door_named())" % [
+			evidence["door"] = "EdgeWays.door(): MapPresentation.door_entry() of face %s; DoorLook.door_called(); MapPresentation.door_look() of the name \"%s\", once (DoorLook.door_named())" % [
 				edge.door["face"], edge.door["named"]]
 		_doorway(edge, evidence)
 		_portal(edge, evidence, own.is_empty())
@@ -795,9 +726,7 @@ func _pair(id: String, direction: String, other: String) -> EdgeWay:
 	return edge
 
 func _leads(id: String, direction: String, to: String) -> bool:
-	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
-	var entry: Dictionary = catalogue.exits_of(id).get(direction, {})
-	return MapPresentation.visible_exit(entry) and to in entry.get("outgoing", [])
+	return EdgeFaces.leads(_catalogue.get_ref() as MapCatalogue, id, direction, to)
 
 func segments(id: String, side: int) -> Dictionary:
 	var overlay: MapOverlay = _overlay.get_ref() as MapOverlay
@@ -920,7 +849,7 @@ func _door(faces: PackedStringArray) -> Dictionary:
 		entry = _entry_between(faces[2], side, faces[0])
 	if entry.is_empty():
 		return {}
-	var called: String = EdgeRules.door_called(catalogue, overlay, face, side, entry)
+	var called: String = DoorLook.door_called(catalogue, overlay, face, side, entry)
 	var names: Array = [MapPresentation.door_name(catalogue, faces[0], faces[1]), MapPresentation.door_name(catalogue, faces[2], faces[3])]
 	var stated: String = MapPresentation.stated_leaf(catalogue, overlay, face, side, entry)
 	var named: String = DoorLook.door_named(called, names, not stated.is_empty())

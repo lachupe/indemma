@@ -261,7 +261,7 @@ func old_rule(catalogue: MapCatalogue, overlay: MapOverlay, edge: EdgeWay, id: S
 	var old_look: String = MapPresentation.door_look(catalogue, overlay, id, side, catalogue.layout)
 	var family: String = MapPresentation.door_family(MapPresentation.leaf_name(catalogue, overlay, id, side, entry))
 	var old_leaf: String = family if kind == "stone" else (old_look if old_look in LOOK_LEAVES else family)
-	var old_cover: String = EdgeRules.cover_of(old_look, EdgeRules.door_called(catalogue, overlay, id, side, entry)) \
+	var old_cover: String = EdgeRules.cover_of(old_look, DoorLook.door_called(catalogue, overlay, id, side, entry)) \
 		if "HIDDEN" in entry.get("flags_both", entry.get("door_flags", [])) else ""
 	var what: PackedStringArray = []
 	if old_look != look:

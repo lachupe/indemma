@@ -19,6 +19,9 @@ func run() -> void:
 		quit(2)
 		return
 	LandAsk.asking({})
+	var looks_out: String = BakeLoad.argument("looks")
+	if not looks_out.is_empty():
+		LandAsk.keep_looks()
 	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, false, false, BakeLoad.argument("overlay"))
 	if not laid.error.is_empty():
 		push_error(laid.error)
@@ -32,6 +35,14 @@ func run() -> void:
 		return
 	file.store_string(JSON.stringify(made))
 	file.close()
+	if not looks_out.is_empty():
+		var looks := FileAccess.open(looks_out, FileAccess.WRITE)
+		if looks == null:
+			push_error("layout_rooms: cannot write " + looks_out)
+			quit(1)
+			return
+		looks.store_string(JSON.stringify({"schema": 1, "looks": LandAsk.kept_looks()}))
+		looks.close()
 	print("layout_rooms: %d rooms, the front stairs of %d -> %s" % [(made["rooms"] as Dictionary).size(), (made["front_stairs"]["rooms"] as Dictionary).size(), out])
 	quit(0)
 

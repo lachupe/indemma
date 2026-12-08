@@ -69,6 +69,22 @@ class Parity(unittest.TestCase):
         self.assertEqual(edges_parity.compare(ours, REFERENCE)["rooms"]["state"], "DIFFERENT")
 
 
+class LayoutLooks(unittest.TestCase):
+    TABLE = {"doors": {"1:east": {"look": "growth"}, "2:west": {"look": "growth"}, "3:north": {"look": ""}}}
+
+    def test_every_answer_the_layout_got_matching_the_table_is_no_difference(self):
+        found = edges_parity.looks_census({"1:east": ["growth"], "3:north": [""]}, self.TABLE)
+        self.assertEqual((found["faces"], found["answers"], found["differ"]), (2, 2, []))
+
+    def test_an_answer_the_table_does_not_hold_differs(self):
+        found = edges_parity.looks_census({"1:east": ["growth", "rock"]}, self.TABLE)
+        self.assertEqual(found["differ"], [("1:east", "rock", "growth")])
+
+    def test_a_face_the_table_holds_no_door_on_wants_no_look(self):
+        found = edges_parity.looks_census({"9:south": ["wall"], "9:west": [""]}, self.TABLE)
+        self.assertEqual(found["differ"], [("9:south", "wall", "")])
+
+
 class Way:
     def __init__(self, to):
         self.to = [str(target) for target in to]

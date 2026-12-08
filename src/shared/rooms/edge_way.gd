@@ -9,7 +9,7 @@ extends RefCounted
 ## Read-only (package 1): no builder reads it yet. tools/edge_ways_census.gd lays it beside what each builder decides
 ## for its own face today, and the room dossier shows it ("Edges").
 ##
-## Faces: `a` is the room of the two that sorts first (naturalnocasecmp_to(), as EdgeRules.door_called() picks the
+## Faces: `a` is the room of the two that sorts first (naturalnocasecmp_to(), as DoorLook.door_called() picks the
 ## name), `b` the other; `dir_a` is a's direction to b, `dir_b` b's back to a. For a way up or down the faces have no
 ## closure (a hatch, a stair: RoomWays decides those; `way` holds its answer).
 
@@ -32,7 +32,7 @@ var passage: String = "none"
 ## stile, cleft, gap); "open" a way with no barrier and no door (shared floor, a town's open side), "" nothing passes.
 var way_kind: String = ""
 ## The door, or {}: flags (both faces, MapPresentation.side_door_flags()), names [a's, b's] (door_name()), called (the
-## one name both rooms hang, EdgeRules.door_called()), family (door_family() of it), look (MapPresentation.door_look(),
+## one name both rooms hang, DoorLook.door_called()), family (door_family() of it), look (MapPresentation.door_look(),
 ## asked ONCE here, of face a), secret (MapPresentation.secret_door()), cover (EdgeRules.cover_of() of the look and
 ## the name, for a hidden one).
 var door: Dictionary = {}

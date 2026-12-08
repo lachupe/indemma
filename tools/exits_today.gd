@@ -11,7 +11,7 @@ extends SceneTree
 #   frame, space, family, storey, realised, deathtrap
 #   sides:   per side (west north east south), MapPresentation.boundary(): kind, opening, door, mouth, named, bank, sea;
 #            climb_side(); the model standing at a portal's way in there (layout.side_door()), door_only()
-#   exits:   per exit: door name as the client derives it (EdgeRules.door_called() for a side, MapPresentation.door_name()
+#   exits:   per exit: door name as the client derives it (DoorLook.door_called() for a side, MapPresentation.door_name()
 #            otherwise), door_family(), secret_door(), EdgeRules.hidden_cover(); for up/down RoomWays.way_of()
 #            (kind, origin, material) and layout.way_door()
 #   props:   the room's props on a side (kind[:look]@side) of the doorway kinds and gate-like kinds
@@ -72,7 +72,7 @@ func _initialize() -> void:
 			var called: String = ""
 			var cover: String = ""
 			if side >= 0:
-				called = EdgeRules.door_called(catalogue, overlay, id, side, entry)
+				called = DoorLook.door_called(catalogue, overlay, id, side, entry)
 				cover = EdgeWays.hidden_cover(catalogue, overlay, id, side, entry)
 			else:
 				called = MapPresentation.door_name(catalogue, id, direction)

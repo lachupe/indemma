@@ -48,7 +48,7 @@ func _initialize() -> void:
 				var across: String = MapPresentation.outdoor_edge(catalogue, overlay, id, side)
 				var look: String = EdgeWays.look_on(catalogue, overlay, id, side)
 				if not across.is_empty() and look in ["growth", "rock", "log", "ground"] and id.naturalnocasecmp_to(across) < 0:
-					var name: String = EdgeRules.door_called(catalogue, overlay, id, side, entry)
+					var name: String = DoorLook.door_called(catalogue, overlay, id, side, entry)
 					var cover: String = EdgeRules.cover_of(look, name)
 					var bucket: String = "%s/%s" % [look, cover if not cover.is_empty() else "leaf"]
 					hidden[bucket] = int(hidden.get(bucket, 0)) + 1

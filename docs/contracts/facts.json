@@ -757,6 +757,11 @@
      "parity": "tools/edges_parity.py"
     },
     {
+     "file": "bake/edges/edge_faces.gd:of",
+     "of": "bake/edges/records.py:faces",
+     "parity": "tools/edges_parity.py"
+    },
+    {
      "file": "bake/edge_records.py",
      "of": "src/shared/rooms/edge_way.gd",
      "parity": "tests/test_edge_records.py"
@@ -1110,6 +1115,16 @@
     {
      "file": "bake/edges/door_look.gd",
      "of": "bake/edges/door_look.py",
+     "parity": "tools/edges_parity.py"
+    },
+    {
+     "file": "bake/rooms/map_presentation.gd:door_look",
+     "of": "bake/edges/door_look.py:of",
+     "parity": "tools/edges_parity.py"
+    },
+    {
+     "file": "bake/edges/land_ask.gd:edge_look",
+     "of": "bake/edges/doors.py:make",
      "parity": "tools/edges_parity.py"
     }
    ],

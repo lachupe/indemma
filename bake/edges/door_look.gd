@@ -469,6 +469,23 @@ static func found_of(facts: Dictionary, by: Dictionary) -> Dictionary:
 	return {"leaf": "rock", "material": "rock"}
 
 
+static func door_called(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, entry: Dictionary) -> String:
+	var stated: String = MapPresentation.stated_leaf(catalogue, overlay, id, side, entry)
+	if not stated.is_empty():
+		return stated
+	var own: String = str(entry.get("door_name", ""))
+	if catalogue == null or not catalogue.rooms.has(id):
+		return own
+	var direction: String = MapPresentation.SIDES[side]
+	var other: String = RoomWays.far_end(catalogue, id, direction)
+	if other.is_empty():
+		return own
+	var back: Dictionary = catalogue.exits_of(other).get(PathRules.OPPOSITE.get(direction, ""), {})
+	var theirs: String = str(back.get("door_name", "")) if id in back.get("outgoing", []) else ""
+	if own.is_empty() or theirs.is_empty():
+		return own + theirs
+	return own if id.naturalnocasecmp_to(other) < 0 else theirs
+
 static func door_named(called: String, names: Array, stated: bool) -> String:
 	if stated or MapPresentation.material_door(called):
 		return called
