@@ -50,6 +50,7 @@ var _cameras: Array[Camera3D] = []
 var _quads: Array[MeshInstance3D] = []
 var _bake_materials: Array[ShaderMaterial] = []
 var _flight: LandBakePlan.Plan = null
+var _flight_stale: bool = false
 var _measures: Array[LandBakePlan.Plan] = []
 var _drawn_at: PackedInt64Array = []
 var _read_frame: int = -1
@@ -60,7 +61,8 @@ var _reported: bool = true
 var stopped: bool = false
 var _format: RDTextureFormat
 var _unorm: int = -1
-var stats: Dictionary = {"chunks": 0, "passes": 0, "copied": 0, "changed": 0, "levels": [], "stopped": "",
+var stats: Dictionary = {"chunks": 0, "passes": 0, "copied": 0, "changed": 0, "changed_local": 0, "requeued": 0, "stale_chunks": 0,
+	"levels": [], "stopped": "",
 	"late_frames": 0, "late_worst": 0, "whole_frames": 0, "fill_from_frame": -1, "offset": -1, "relearned": 0,
 	"fill_from_msec": 0}
 var drawing: bool = false
@@ -224,7 +226,29 @@ func changed() -> void:
 	stats["changed"] += 1
 	for level: Level in levels:
 		for slot: Vector2i in level.held:
-			level.queue[level.held[slot]] = true
+			stale(level, level.held[slot])
+		stats["requeued"] += level.held.size()
+	_flight_stale = _flight != null
+
+func changed_in(region: Array[Rect2]) -> void:
+	stats["changed"] += 1
+	stats["changed_local"] += 1
+	for level: Level in levels:
+		if level.origin == Vector2(INF, INF):
+			continue
+		var held: Array[Vector2i] = []
+		held.assign(level.held.values())
+		for chunk: Vector2i in LandBakePlan.units_touched(first_chunk(level), level.chunks, level.chunk_units(), held,
+				region, LandBakePlan.CHANGE_REACH):
+			stale(level, chunk)
+			stats["requeued"] += 1
+	if _flight != null and LandBakePlan.tile_touched(_flight.origin, _flight.size, levels[_flight.level].chunk_units(),
+			region, LandBakePlan.CHANGE_REACH):
+		_flight_stale = true
+
+func stale(level: Level, chunk: Vector2i) -> void:
+	if not level.queue.has(chunk):
+		level.queue[chunk] = false
 
 func update(centre: Vector2) -> void:
 	if warm_stage < 2:
@@ -343,9 +367,11 @@ func draw_next(centre: Vector2) -> void:
 		var level: Level = levels[next.level]
 		for chunk: Vector2i in LandBakePlan.tile_chunks(next.origin, next.size):
 			level.queue.erase(chunk)
-		next.changed = int(stats["changed"])
+		_flight_stale = false
 		set_up_tile(next)
 		stats["chunks"] += 1
+		if not next.bare:
+			stats["stale_chunks"] += 1
 		if _reported:
 			stats["fill_from_frame"] = Engine.get_frames_drawn()
 			stats["fill_from_msec"] = Time.get_ticks_msec()
@@ -516,7 +542,8 @@ func copy_pending() -> void:
 	var sources: Array[RID] = []
 	for bake_pass: int in range(PASSES):
 		sources.append(RenderingServer.texture_get_rd_texture(_viewports[bake_pass].get_texture().get_rid()))
-	var stale: bool = tile.changed != int(stats["changed"])
+	var again: bool = _flight_stale
+	_flight_stale = false
 	var copied: bool = false
 	for chunk: Vector2i in LandBakePlan.tile_chunks(tile.origin, tile.size):
 		if chunk.x < first.x or chunk.y < first.y or chunk.x >= first.x + level.chunks or chunk.y >= first.y + level.chunks:
@@ -528,8 +555,8 @@ func copy_pending() -> void:
 				Vector3(slot.x * CHUNK, slot.y * CHUNK, 0), Vector3(CHUNK, CHUNK, 1), 0, 0, 0, 0)
 		level.held[slot] = chunk
 		level.valid.set_pixel(slot.x, slot.y, Color(1.0, 1.0, 1.0))
-		if stale:
-			level.queue[chunk] = true
+		if again:
+			stale(level, chunk)
 		copied = true
 		stats["copied"] += 1
 	if copied:

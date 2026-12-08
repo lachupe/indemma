@@ -22,7 +22,7 @@ extends "res://tools/long_frames_probe.gd"
 # STAMP lines at the start and end: CPU temperature and clock, AC power, load average (a throttled run is thrown away).
 
 const QUIET_RUN: int = 3
-const LAND_KEYS: Array[String] = ["changed", "changed_local", "requeued", "chunks", "passes", "copied"]
+const LAND_KEYS: Array[String] = ["changed", "changed_local", "requeued", "chunks", "stale_chunks", "passes", "copied"]
 
 var tour: Dictionary = {}
 var _leg: Dictionary = {}

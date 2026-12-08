@@ -41,6 +41,7 @@ var ways: SecretWays
 ## level 0, and what one of them cuts and paints.
 var adopt_chain: Callable = Callable()
 var bind_mask: Callable = Callable()
+var mask_changed: Callable = Callable()
 var hold_base: Callable = Callable()
 var spaces_index: Callable = Callable()
 var foot_of: Callable = Callable()
@@ -97,6 +98,8 @@ var _mask_chain := PackedByteArray()
 var _mask_ready: bool = false
 ## Whether the next job works the whole chain out: the base was worked out afresh.
 var _mask_whole: bool = false
+var _mip_whole: bool = false
+var _mip_cells := Rect2()
 
 ## Whether the grounds', roads' and offsets' textures are to go to the land whole (GroundRaster.GROUNDS, ROADS,
 ## OFFSETS), after a base worked out afresh or another map: the cells changed since are the base's to note
@@ -106,8 +109,6 @@ var _whole: Array[bool] = [false, false, false]
 ## take_mipmaps()), for stats["mask_frame_most_us"], the most any frame took.
 var _frame_work_us: int = 0
 
-## Asks a worker for the mask's chain of mipmaps where the base changed since the last (the tiles), or whole, unless a
-## job is at it: its take_up asks again for what changed meanwhile.
 func request_mipmaps() -> void:
 	var width: int = surface.width * MASK_TEXELS
 	var height: int = surface.height * MASK_TEXELS
@@ -121,18 +122,17 @@ func request_mipmaps() -> void:
 	if not whole:
 		tiles.assign(changed.keys())
 	changed.clear()
+	_mip_whole = _mask_whole or not _mask_ready
+	_mip_cells = base.touched
+	base.touched = Rect2()
 	_mask_whole = false
 	count("mip_jobs")
 	if whole:
 		count("mip_whole_jobs")
-	# What the job owns: a copy of the base (copied when the main thread next writes it, if the job still holds it) and
-	# the chain the land has, which the main thread never writes in place (take_mipmaps() puts another in its stead).
 	var work: Callable = GroundRaster.mipmap_work.bind(base.mask.duplicate(),
 		PackedByteArray() if whole else _mask_chain, width, height, tiles)
 	jobs.run(GROUND_JOBS, jobs.stamp(GROUND_JOBS), ground_jobs.guarded(work), take_mipmaps)
 
-## On the main thread (jobs.poll()): the chain a worker made (GroundRaster.mipmap_work()) into the mask's image, kept, and handed to the
-## land; and the next job asked for, if the base changed meanwhile.
 func take_mipmaps(result: Dictionary) -> void:
 	var started: int = Time.get_ticks_usec()
 	var width: int = result["width"]
@@ -142,6 +142,8 @@ func take_mipmaps(result: Dictionary) -> void:
 	adopt_chain.call(result["chain"], width, height)
 	count("mip_us", TypedRead.int_of(result, "us"))
 	bind_mask.call()
+	if mask_changed.is_valid():
+		mask_changed.call(_mip_whole, _mip_cells)
 	request_mipmaps()
 	var spent: int = Time.get_ticks_usec() - started
 	count("takeup_us", spent)
