@@ -17,7 +17,7 @@ From a shell, one argument per line (read with `mapfile -t`), and the input step
                                [--resume DIR] [--ledges L] [--desolation DIR] [--label NAME] [--snapshot-run RUN] [--from-stage S]
                                [--workers N] [--dump FILE]
   python3 bake/recipe.py inputs --map MAP --work DIR [--facts-out FILE]      (the people step writes DIR/people.json: people_file(); both steps on the piece store, ADR 0256)
-  python3 bake/recipe.py ledges --map MAP --land DIR --out FILE
+  python3 bake/recipe.py ledges --map MAP --land DIR --out FILE --edges EDGES
 """
 import argparse
 import os
@@ -109,8 +109,9 @@ def inputs(map, work, facts_out=None):
             ("bake facts: settle input and census (story off)", godot)]
 
 
-def ledges(map, land, out):
-    return ["env", "MUME_WORLD_FINE=%s" % land, "./run.sh", "--headless", "--script", "bake/steps/ledge_input.gd", "--", "--map=%s" % map, "--out=%s" % out]
+def ledges(map, land, out, edges):
+    return ["env", "MUME_WORLD_FINE=%s" % land, "./run.sh", "--headless", "--script", "bake/steps/ledge_input.gd", "--", "--map=%s" % map, "--out=%s" % out,
+            "--edges=%s" % edges]
 
 
 def ways(map, land, out, shell, edges, people=None, ledges=None):
@@ -130,7 +131,7 @@ def main(argv=None):
     for name in ("map", "work", "facts-out"):
         two.add_argument("--" + name)
     three = sub.add_parser("ledges")
-    for name in ("map", "land", "out"):
+    for name in ("map", "land", "out", "edges"):
         three.add_argument("--" + name)
     four = sub.add_parser("ways")
     for name in ("map", "land", "out", "shell", "edges", "people", "ledges"):
@@ -148,7 +149,7 @@ def main(argv=None):
     elif a.what == "ways":
         print("\n".join(ways(a.map, a.land, a.out, a.shell, a.edges, a.people, a.ledges)))
     else:
-        print("\n".join(ledges(a.map, a.land, a.out)))
+        print("\n".join(ledges(a.map, a.land, a.out, a.edges)))
     return 0
 
 

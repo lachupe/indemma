@@ -45,6 +45,11 @@ func run() -> void:
 		push_error(laid.error)
 		done(1)
 		return
+	var table: Dictionary = BakeLoad.edge_table()
+	if table.is_empty():
+		done(1)
+		return
+	EdgeDoors.install(laid.catalogue, table)
 	if not ledges.is_empty():
 		if not LedgeInput.write(laid.catalogue, laid.overlay, map_path, ledges) or not give_shell():
 			done(1)
@@ -52,10 +57,7 @@ func run() -> void:
 		laid.catalogue.layout.plan_ledges = false
 	var counts: Dictionary = {}
 	var ends: Dictionary = records(laid.catalogue, laid.overlay, counts)
-	var sides: Variant = _sides(counts)
-	if sides == null:
-		done(1)
-		return
+	var sides: Dictionary = _sides(table, counts)
 	var text: String = JSON.stringify({"schema": WayRecords.SCHEMA, "tool": "bake/steps/bake_ways.gd", "ends": ends, "sides": sides}, "", false)
 	DirAccess.make_dir_recursive_absolute(out.get_base_dir())
 	var written := FileAccess.open(out, FileAccess.WRITE)
@@ -85,7 +87,7 @@ func run() -> void:
 	var by: PackedStringArray = []
 	for key: Variant in keys:
 		by.append("%s %d" % [key, counts[key]])
-	var side_rows: int = ((sides as Dictionary)["rows"] as Dictionary).size()
+	var side_rows: int = (sides["rows"] as Dictionary).size()
 	print("bake_ways: %d rooms' ways, %d side ways (%s) -> %s (%.1f s)" % [ends.size(), side_rows, ", ".join(by), out,
 		(Time.get_ticks_msec() - started) / 1000.0])
 	done(0)
@@ -103,24 +105,8 @@ static func give_shell() -> bool:
 		WayRules.shell_rooms[str(id)] = true
 	return true
 
-## The "sides" section (FIX.794): {"schema", "rows": {edge key: row}} of every way through a side, as the edge step decided it (WaySides' rows()
-## in bake/steps/bake_edges.gd, edges.json.gz "sides") and carried here unchanged for the game (WayRecords.sides()); nothing is decided here.
-## The edge table --edges names (BakeFolder's when not given); null, said, where there is none or it has no sides. `counts` gets the rows by
-## kind ("side " first).
-static func _sides(counts: Dictionary) -> Variant:
-	var path: String = BakeLoad.argument("edges")
-	if path.is_empty():
-		path = BakeFolder.named("edges.json.gz")
-	if not FileAccess.file_exists(path):
-		push_error("bake_ways: no edge table at %s (--edges=)" % path)
-		return null
-	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(path)
-	var table: Variant = JSON.parse_string(bytes.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP).get_string_from_utf8() if path.ends_with(".gz") \
-			else bytes.get_string_from_utf8())
-	if not table is Dictionary or not (table as Dictionary).get("sides") is Dictionary:
-		push_error("bake_ways: %s has no sides section (an edge table older than FIX.793 S3: bake the edges again)" % path)
-		return null
-	var sides: Dictionary = ((table as Dictionary)["sides"] as Dictionary).duplicate()
+static func _sides(table: Dictionary, counts: Dictionary) -> Dictionary:
+	var sides: Dictionary = (table["sides"] as Dictionary).duplicate()
 	var rows: Dictionary = {}
 	for key: Variant in (sides.get("rows", {}) as Dictionary):
 		var row: Dictionary = (sides["rows"][key] as Dictionary).duplicate()

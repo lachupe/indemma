@@ -66,6 +66,9 @@ static func face(id: String, side: int, rule: Callable) -> bool:
 	return bool(_ask("%s|%s|%d|%d" % [FACE, id, side, 1 if none else 0], none))
 
 static func door_look(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, laid: MapLayout) -> String:
+	var decided: EdgeDoors = EdgeDoors.of(catalogue)
+	if decided != null:
+		return decided.look_at(id, side)
 	return str(SecretsHidden.known(catalogue, MapPresentation.door_look.bind(catalogue, overlay, id, side, laid)))
 
 static func land_bank(laid: MapLayout, id: String, side: int, neighbours: Array) -> String:

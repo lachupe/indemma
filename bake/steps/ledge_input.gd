@@ -7,7 +7,7 @@ extends "res://bake/steps/bake_step.gd"
 # plans it on the land of data/world. tools/world_bake.py --ledges FILE hands them to surface_bake.notch_ledges(). Headless; writes
 # only --out.
 #
-#   ./run.sh --headless --script bake/steps/ledge_input.gd -- --map=MAP.xml --out=FILE
+#   ./run.sh --headless --script bake/steps/ledge_input.gd -- --map=MAP.xml --out=FILE --edges=EDGES.json.gz
 #
 # The map is laid out by BakeLoad.load() with the ledges planned on the land (never the shipped ones read back), on the land of
 # BakeFolder (the trial bake MUME_WORLD_FINE names, release.sh's stage 1).
@@ -24,6 +24,11 @@ func _initialize() -> void:
 		push_error(laid.error)
 		done(1)
 		return
+	var table: Dictionary = BakeLoad.edge_table()
+	if table.is_empty():
+		done(1)
+		return
+	EdgeDoors.install(laid.catalogue, table)
 	done(0 if write(laid.catalogue, laid.overlay, map_path, out) else 1)
 
 static func write(catalogue: MapCatalogue, overlay: MapOverlay, map_path: String, out: String) -> bool:

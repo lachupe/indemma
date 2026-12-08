@@ -1102,7 +1102,10 @@
    "stage": "4 bake Godot steps",
    "owner": "bake/edges/door_look.py:of",
    "record": "data/world/edges.json.gz",
-   "readers": [],
+   "readers": [
+    "src/shared/rooms/edge_doors.gd:look_at",
+    "bake/edges/land_ask.gd:door_look"
+   ],
    "mirrors": [
     {
      "file": "bake/edges/door_look.gd",

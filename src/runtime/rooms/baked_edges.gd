@@ -9,7 +9,7 @@ const PIECE_COURSE: String = "course"
 const WHOLE_SIDE: String = "*"
 
 var records: Dictionary[String, EdgeWay] = {}
-var doors: Dictionary = {}
+var doors: EdgeDoors = EdgeDoors.new()
 var exit_doors: Dictionary = {}
 var models: Dictionary = {}
 var bake_pieces: Object = null
@@ -53,7 +53,7 @@ func take(table: Dictionary) -> void:
 		records[edge.a + ":" + edge.dir_a] = edge
 		if not edge.b.is_empty():
 			records[edge.b + ":" + edge.dir_b] = edge
-	doors = table.get("doors", {})
+	doors = EdgeDoors.of_table(table)
 	exit_doors = table.get("exit_doors", {})
 	var catalogue: MapCatalogue = catalogue_of()
 	if catalogue != null and catalogue.discovery != null:
@@ -102,9 +102,8 @@ func record_at(id: String, side: int) -> EdgeWay:
 	return record(id, SIDE_DIRS[side]) if side >= 0 and side < SIDE_DIRS.size() else null
 
 func door(id: String, direction: String) -> Dictionary:
-	var face: String = id + ":" + direction
-	if doors.has(face):
-		return doors[face]
+	if doors.has(id, direction):
+		return doors.door(id, direction)
 	if direction in VERTICAL:
 		var edge: EdgeWay = record(id, direction)
 		return edge.door if edge != null else {}

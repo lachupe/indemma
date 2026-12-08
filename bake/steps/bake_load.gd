@@ -51,3 +51,18 @@ static func load(map_path: String, story: bool, plan_ledges: bool, edited_overla
 	if laid.error.is_empty():
 		LayoutPipeline.commit(laid)
 	return laid
+
+static func edge_table() -> Dictionary:
+	var path: String = argument("edges")
+	if path.is_empty():
+		path = BakeFolder.named("edges.json.gz")
+	if not FileAccess.file_exists(path):
+		push_error("no edge table at %s (--edges=)" % path)
+		return {}
+	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(path)
+	var table: Variant = JSON.parse_string(bytes.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP).get_string_from_utf8() if path.ends_with(".gz") \
+			else bytes.get_string_from_utf8())
+	if not table is Dictionary or not (table as Dictionary).get("sides") is Dictionary or not (table as Dictionary).get(EdgeDoors.SECTION) is Dictionary:
+		push_error("%s has no sides or doors section (bake the edges again)" % path)
+		return {}
+	return table
