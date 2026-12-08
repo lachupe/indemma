@@ -482,8 +482,8 @@ func bake_land() -> void:
 func stamp_line(bake: Node) -> bool:
 	var rd: RenderingDevice = RenderingServer.get_rendering_device()
 	var ids: Array[String] = []
-	for viewport: SubViewport in bake._viewports:
-		ids.append(str(viewport.get_viewport_rid().get_id()))
+	for id: int in bake.pass_viewport_ids():
+		ids.append(str(id))
 	var names: PackedStringArray = []
 	for index: int in range(rd.get_captured_timestamps_count()):
 		var name: String = rd.get_captured_timestamp_name(index)
@@ -492,7 +492,7 @@ func stamp_line(bake: Node) -> bool:
 	if names.is_empty():
 		return false
 	print("FC stamps captured_frame=%d frames_drawn=%d pending_drawn_at=%s names=%s" % [
-		rd.get_captured_timestamps_frame(), Engine.get_frames_drawn(), bake._drawn_at, ",".join(names)])
+		rd.get_captured_timestamps_frame(), Engine.get_frames_drawn(), bake.outstanding_frames(), ",".join(names)])
 	return true
 
 ## Graphics > Land mesh at `cut` (WorldTerrain.ring0_cut_frame() applies it next frame), then the tiles and the bake made again.

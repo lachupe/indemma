@@ -60,7 +60,8 @@ var _reported: bool = true
 var stopped: bool = false
 var _format: RDTextureFormat
 var _unorm: int = -1
-var stats: Dictionary = {"chunks": 0, "passes": 0, "copied": 0, "changed": 0, "levels": [], "stopped": "", "late_frames": 0, "late_worst": 0, "whole_frames": 0, "fill_from_frame": -1, "offset": -1, "relearned": 0,
+var stats: Dictionary = {"chunks": 0, "passes": 0, "copied": 0, "changed": 0, "levels": [], "stopped": "",
+	"late_frames": 0, "late_worst": 0, "whole_frames": 0, "fill_from_frame": -1, "offset": -1, "relearned": 0,
 	"fill_from_msec": 0}
 var drawing: bool = false
 var held_live: bool = false
@@ -448,6 +449,15 @@ func take(captured: int, times: Dictionary[int, float]) -> void:
 	for k: int in done:
 		_measures.remove_at(k)
 		_drawn_at.remove_at(k)
+
+func pass_viewport_ids() -> Array[int]:
+	var ids: Array[int] = []
+	for viewport: SubViewport in _viewports:
+		ids.append(viewport.get_viewport_rid().get_id())
+	return ids
+
+func outstanding_frames() -> PackedInt64Array:
+	return _drawn_at.duplicate()
 
 func plan_levels(centre: Vector2) -> Array[LandBakePlan.LevelState]:
 	var inputs: Array[LandBakePlan.LevelState] = []
