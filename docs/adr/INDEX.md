@@ -56,6 +56,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0289 — The land stage is computed in every pass and keeps no result in the store](0289-the-land-stage-is-computed-in-every-pass-and-keeps-no-result-in-the-st.md) · accepted · bake, store, caches
 - [0253 — Every session hands self-contained work to fresh sub-sessions, by a full brief and checked on return](0253-every-session-hands-self-contained-work-to-fresh-sub-sessions.md) · proposed · process, agents, skills
 - [0290 — A shared red is the same failing checks, not only the same test](0290-a-shared-red-is-the-same-failing-checks-not-only-the-same-test.md) · accepted · landing, tests, process
+- [0294 — A landed ticket goes to the acceptance page without pictures only by the user's word, through `stage ID ask-user`](0294-a-ticket-no-picture-can-judge-goes-to-the-acceptance-page-by-the-user.md) · accepted · acceptance, verify, tickets, process
 
 ## Bake, data and map truth
 
@@ -316,7 +317,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 
 ## By tag
 
-- **acceptance**: 0029, 0063, 0064
+- **acceptance**: 0029, 0063, 0064, 0294
 - **agents**: 0160, 0206, 0253
 - **animation**: 0208
 - **architecture**: 0001, 0002, 0009, 0010, 0017, 0019, 0034, 0041, 0042, 0060, 0121, 0169, 0170, 0172, 0173, 0175, 0176, 0177, 0179, 0183, 0207, 0212, 0213, 0239, 0255, 0256, 0257, 0260, 0262, 0265, 0272, 0277
@@ -397,7 +398,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210
 - **privacy**: 0250
-- **process**: 0006, 0015, 0019, 0021, 0022, 0025, 0027, 0029, 0030, 0032, 0037, 0048, 0049, 0051, 0057, 0063, 0064, 0070, 0071, 0073, 0080, 0094, 0096, 0137, 0139, 0140, 0141, 0143, 0149, 0152, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0239, 0241, 0253, 0273, 0285, 0290
+- **process**: 0006, 0015, 0019, 0021, 0022, 0025, 0027, 0029, 0030, 0032, 0037, 0048, 0049, 0051, 0057, 0063, 0064, 0070, 0071, 0073, 0080, 0094, 0096, 0137, 0139, 0140, 0141, 0143, 0149, 0152, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0239, 0241, 0253, 0273, 0285, 0290, 0294
 - **project**: 0192
 - **props**: 0055, 0072, 0091, 0107, 0133, 0210
 - **protocol**: 0001, 0034, 0121, 0122, 0123, 0162, 0169, 0170, 0172, 0175, 0176, 0184, 0223
@@ -427,13 +428,13 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **studies**: 0204
 - **surface**: 0261
 - **tests**: 0015, 0020, 0021, 0025, 0032, 0037, 0048, 0049, 0063, 0070, 0080, 0118, 0132, 0137, 0149, 0173, 0212, 0218, 0223, 0285, 0290
-- **tickets**: 0222
+- **tickets**: 0222, 0294
 - **tooling**: 0022, 0143, 0173, 0177, 0178, 0182, 0189, 0193, 0196, 0197, 0198, 0217, 0278, 0282, 0284
 - **tools**: 0220
 - **tripo**: 0112
 - **ui**: 0011, 0016, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0194, 0195, 0209, 0213, 0214, 0224, 0225, 0226, 0227, 0235, 0236, 0238, 0250, 0276, 0277
 - **verifier**: 0025
-- **verify**: 0216, 0220, 0222
+- **verify**: 0216, 0220, 0222, 0294
 - **walls**: 0007, 0056, 0086, 0104, 0127, 0134, 0135, 0136, 0147, 0155, 0166, 0218, 0229, 0234
 - **water**: 0033, 0050, 0099, 0108, 0171, 0249
 - **ways**: 0185, 0228, 0247, 0287

@@ -6115,7 +6115,7 @@
   },
   {
    "id": "start.graphics",
-   "sees": "the settings that apply at a start and are written to the game's user renderer file before it (the renderer, render scale, frame cap, shader warm-up, land detail, the texture rows, and the Minimum, Laptop, Balanced and Full presets that set them), and the adapter rule that writes Minimum before the first start on a listed adapter (data/render/adapter_rules.json)",
+   "sees": "the settings that apply at a start and are written to the game's user renderer file before it (the renderer, render scale, frame cap, shader warm-up, land detail, the texture rows, and the Minimum, Laptop, Balanced and Full presets that set them), and the adapter rule that writes Minimum before the first start on a listed adapter (data/render/adapter_rules.json); the in-game Game > Graphics dialog and the launcher's Graphics panel read and write them through the same owners, never by a flag",
    "stage": "game runtime",
    "owner": "src/runtime/render/graphics_settings.gd:store_preset",
    "record": "data/render/adapter_rules.json",
@@ -6123,13 +6123,26 @@
     "src/runtime/render/renderer_choice.gd",
     "src/runtime/render/adapter_rule.gd",
     "src/runtime/hud/graphics_dialog.gd",
+    "src/runtime/launcher/launcher_graphics.gd",
     "tools/perf_tour.gd"
    ],
    "mirrors": [],
-   "forbid": [],
+   "forbid": [
+    {
+     "pattern": "renderer/rendering_method",
+     "paths": [
+      "src/runtime/launcher/*",
+      "src/runtime/hud/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.556"
+    }
+   ],
    "guards": [
     "tests/graphics_settings_smoke.gd",
-    "tests/adapter_rule_smoke.gd"
+    "tests/adapter_rule_smoke.gd",
+    "tests/launcher_graphics_smoke.gd"
    ],
    "drawn_check": "tests/adapter_rule_smoke.gd check_matching_adapter() (every row of the list at its cheapest, read back through the owners)",
    "ticket": "FEAT.556",

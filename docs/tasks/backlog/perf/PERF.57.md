@@ -1,7 +1,7 @@
 ---
 id: "PERF.57"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -33,9 +33,15 @@ Trial 2026-12-06: four layout map tests in one runner passed, peak 3.9 GB; four 
 
 ## Handoff / resume
 
-Updated: 2026-12-06
-Commit: ticket only
-Implemented: nothing yet
-Validation: none
-Next action: price to the coordinator, then the pooling rule
-Blockers / unverified: the coordinator's go on the price (PERF.57 first)
+Updated: 2026-12-07
+Landing: 4afaec237f, package nb1207j
+Implemented: map-tier pooling landed in nb1207j; the record's former "nothing yet" state was stale.
+Validation: the user instructed closure on 2026-12-07 and supplied the landing SHA and package. This text-only update ran no tests and adds no timing measurements.
+Next action: none for PERF.57; PERF.58 and PERF.59 remain separate work.
+Blockers / unverified: none for this closure.
+
+## Outcome 2026-12-07
+
+The user: "Close PERF.57. Mark it done, note the landing SHA 4afaec237f (package nb1207j), and check task_index.py and docs/tasks/pipeline.md agree."
+
+Status is done and the record has no pipeline stage. Rebuilding the generated views removes any active PERF.57 row; its absence from the pipeline agrees with the closed task record.

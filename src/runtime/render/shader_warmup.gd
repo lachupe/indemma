@@ -172,8 +172,8 @@ const PALETTE_FADE: String = "res://src/runtime/world/shaders/palette_fade.gdsha
 const SHADER_FOLDER: String = "res://src/runtime/world/shaders"
 ## The sentinel's files: PENDING stands while a pass that may hang the GPU runs and for SENTINEL_FRAMES after its view
 ## is shown; VERDICTS has the devices (device_key()) a start died on, and those the pass went through on (OK_MOST).
-const PENDING: String = "user://warm_up.pending"
-const VERDICTS: String = "user://warm_up.json"
+const PENDING: String = SafeStart.PENDING
+const VERDICTS: String = SafeStart.VERDICTS
 const SENTINEL_FRAMES: int = 120
 const STABLE_MS: int = 30000
 const STABLE_MOST_MS: int = 180000
@@ -509,19 +509,6 @@ func graphics_extra() -> Dictionary:
 static func device_key(method: String, vendor: String, adapter: String, driver: String) -> String:
 	return "%s|%s|%s|%s" % [method, vendor, adapter, driver]
 
-## VERDICTS as read: {ok: [device keys the pass went through on], failed: {device key: {flags, started, found}}}.
-static func read_verdicts(path: String) -> Dictionary:
-	var verdicts: Dictionary = {"ok": [], "failed": {}}
-	if not FileAccess.file_exists(path):
-		return verdicts
-	var parsed: Variant = JsonFile.read(path)
-	if parsed is Dictionary:
-		if (parsed as Dictionary).get("ok") is Array:
-			verdicts["ok"] = (parsed as Dictionary)["ok"]
-		if (parsed as Dictionary).get("failed") is Dictionary:
-			verdicts["failed"] = (parsed as Dictionary)["failed"]
-	return verdicts
-
 static func write_verdicts(path: String, verdicts: Dictionary) -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file != null:
@@ -549,7 +536,7 @@ static func deaths_of(failed: Dictionary, key: String) -> int:
 	return maxi(1, int((failed[key] as Dictionary).get("deaths", 1)))
 
 static func sentinel_start(pending: String, verdicts_file: String, key: String, forced_word: String, now: String) -> Dictionary:
-	var verdicts: Dictionary = read_verdicts(verdicts_file)
+	var verdicts: Dictionary = SafeStart.verdicts(verdicts_file)
 	var failed: Dictionary = verdicts["failed"]
 	var passed: Array = verdicts["ok"]
 	var found: Dictionary = {"allowed": true, "died": false, "deaths": 0, "recorded": false, "pending_wanted": false, "note": ""}
@@ -594,15 +581,6 @@ static func sentinel_start(pending: String, verdicts_file: String, key: String, 
 	found["pending_wanted"] = bool(found["allowed"]) and not key in passed
 	return found
 
-static func start_record(path: String = PENDING) -> Dictionary:
-	if not FileAccess.file_exists(path):
-		return {}
-	var parsed: Variant = JsonFile.read(path)
-	var left: Dictionary = parsed if parsed is Dictionary else {}
-	var key: String = str(left.get("key", ""))
-	return {"key": key, "method": str(left.get("method", key.get_slice("|", 0))), "step": int(left.get("safe_step", SafeStart.NONE)),
-		"pass": bool(left.get("pass", true))}
-
 static func ordinal(count: int) -> String:
 	return "first" if count == 1 else "second" if count == 2 else "third" if count == 3 else "%dth" % count
 
@@ -612,7 +590,7 @@ static func ordinal(count: int) -> String:
 ## from the caches leaves the count and the device not yet "gone through", since no start with warm caches ever hung.
 static func sentinel_passed(pending: String, verdicts_file: String, key: String, was_cold: bool = true) -> void:
 	remove_file(pending)
-	var verdicts: Dictionary = read_verdicts(verdicts_file)
+	var verdicts: Dictionary = SafeStart.verdicts(verdicts_file)
 	var passed: Array = verdicts["ok"]
 	var failed: Dictionary = verdicts["failed"]
 	if failed.has(key):
@@ -688,7 +666,7 @@ func start_clean() -> void:
 func _fold_record() -> void:
 	if _sentinel_looked:
 		return
-	var key: String = str(start_record(pending_path).get("key", ""))
+	var key: String = str(SafeStart.record(pending_path).get("key", ""))
 	if key.is_empty():
 		return
 	_sentinel_looked = true

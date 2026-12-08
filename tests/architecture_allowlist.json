@@ -459,6 +459,7 @@
 		"tests_from_tools": {},
 		"bake_read": {},
 		"upward_edge": {
+			"res://src/runtime/launcher/launcher_graphics.gd": 4,
 			"res://src/runtime/rooms/side_dressing.gd": 1,
 			"res://src/runtime/render/warm_materials.gd": 1,
 			"res://src/runtime/profile/profile_races.gd": 1,
@@ -783,6 +784,7 @@
 			"res://src/shared/rooms/edge_ways.gd": "The bake's edges.json.gz."
 		},
 		"upward_edge": {
+			"res://src/runtime/launcher/launcher_graphics.gd": "FEAT.556: the launcher's Graphics panel writes the start settings through the game's own owners (RendererChoice, GraphicsSettings, AdapterRule, SafeStart), never a second writer; the Launcher export lists their small closure.",
 			"res://src/runtime/rooms/side_dressing.gd": "SideFalloff (world): the one falloff of a soft side, ported from the land shader, read here for a wood's trees and the open room's spill (FEAT.306); it reads the cover map the world holds.",
 			"res://src/runtime/render/warm_materials.gd": "InstanceSurround (world): the start-up warm-up warms the surround's three shaders. Bake-side code must not name it, so it stays here, in a file the bake does not reach (ARCH.22).",
 			"res://src/runtime/profile/profile_races.gd": "EntityView.HEIGHT (bodies), the default height of a race. Cut by moving the figure height down (core or data) with EntityView aliasing it; src/runtime/bodies/entity_view.gd is claimed by RC: Combat looks (2026-10-02).",
