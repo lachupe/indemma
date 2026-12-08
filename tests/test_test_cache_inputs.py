@@ -1,5 +1,5 @@
 """Python harness cache invalidation; isolated repositories and no Godot."""
-from tests.test_quick_gate import Scratch, test_cache
+from tests.quick_gate_support import Scratch, test_cache
 
 
 class PythonInputs(Scratch):

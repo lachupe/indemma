@@ -86,7 +86,12 @@ func built(key: String, make: Callable) -> Mesh:
 	var found: Mesh = _found("built|" + key)
 	if found != null:
 		return found
+	KitLoad.open_scope()
 	var made: Mesh = make.call()
+	var handed: PackedStringArray = KitLoad.close_scope()
+	if not handed.is_empty():
+		push_error("ShapeLibrary.built(%s) was made of a stand-in (%s): a mesh made of a model file is ModelMeshes.of()'s" % [key, handed[0]])
+		return made
 	_meshes["built|" + key] = made
 	return made
 

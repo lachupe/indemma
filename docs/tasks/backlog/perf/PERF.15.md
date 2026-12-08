@@ -51,3 +51,122 @@ Implemented: nothing yet
 Validation: none
 Next action: refine, then measure with the tour
 Blockers / unverified: the tour (PERF.1)
+
+## Refined 2026-12-07: the ground's shaders small in play (the land and the floors, one plan)
+
+The user, 2026-12-07: "I think i expected the complexity of the shader and esp. its branching to be reduced drastically. I thought
+by preparing some of the combinations we should be able to simplify the online logic a lot." And: "the main and slowest shader in
+game may be reduced drastically".
+
+This section is the plan for PERF.15, PERF.33, PERF.38 and FEAT.198 together; it refines the design of 2026-12-06
+(`<storage>/bake-model/switch/FABLE-COVER-BAKE-DESIGN.md`), which lowered the cost a frame but left the shader's size alone.
+
+### What was counted (perf/38-far-rings-main @ f876a887ac, comments and switched-off blocks removed, only code a pixel can reach)
+
+| Shader on screen | Lines | Branches | Loops | Texture reads written | Texture inputs |
+|---|---|---|---|---|---|
+| Land, full (the outer rings today) | 3,215 | 311 | 45 | 148 | 25 |
+| Land, drawn from pre-drawn texels (ring 0 today; all rings after PERF.38) | 2,114 | 205 | 42 | 80 | 37 |
+| Land, the variant that draws those texels in play | 2,955 | 283 | 40 | 141 | 25 |
+| Floors (rooms' plates; three variants) | 1,683 to 1,789 | 187 to 195 | 38 to 40 | 2 | 1 |
+
+Counted by a script that follows the includes and the `#ifdef`s; the reads are call sites, not reads a pixel. To be confirmed by
+the measurement of slice 1.
+
+- The "cheap" land shader is the full body behind one define. It still reaches the whole cover decision (`cover_read()`, 771
+  lines of tables), the road stones with their parallax march, the mountain's rock and snow, the cut-outs' loops and the zone
+  votes. So a pixel that only needs a baked colour still compiles, and partly runs, two thirds of the full shader. This is why
+  the near land costs 6.3 of 13.6 ms though it is "sampled".
+- The floors are one shader for every kind of floor. Which kind a room is (land, road, river, shallows, sea, cliff side, quay)
+  is asked a pixel through uniforms (`terrain_type`, `river`, `land_sides`, `water_edges`, `road_widths`, `course`, `streams`),
+  about 190 branches, nearly all of it arithmetic and no texture. At Bree the plates are 62 % of the GPU frame.
+
+### Goal
+
+The shader that runs on a visible pixel of ground decides nothing. It reads what was decided ahead and adds only what changes
+with the play: weather cover, sight and zone tints, darkness, the cutaway, light. What lies at a point (grounds and shares,
+roads, rock, water's edge, a floor's kind and seams) is decided once: in the release bake where it depends on the world alone,
+once a patch in play where it depends on the rooms in view. Never a pixel.
+
+Ceilings to hold when done (a ratchet on the same script's count, lowered as slices land, never raised): land on screen under
+400 lines and 30 branches; a floor on screen the same; no function of `cover_ground` or `road_surface` reachable from either.
+
+### Slices, each landing on its own
+
+1. **The cost table (measurement, no committed code).** On the test machine: cut switches on a scratch branch, A-B-A, for the
+   sampled land and for the plates: flat colour; no discards; cut-outs off; noise reads off; weather cover off; near detail
+   off; vertices only. Rooms 8778, 117089, 2432 and a dwarven hall; Mobile and Forward+. Says which of the parts below pays.
+2. **The sampled land as its own small shader.** A new body, not the full one behind a define: the levels' reads, the tail,
+   the cut-outs. What the full body still does there moves into the texels drawn once a patch: the two heaviest layers and
+   their shares for the near detail (a fourth texture a near level), the marsh's share, the road's surface. The steep faces
+   (rock on a cut seen from the side, which a picture from above cannot hold) keep one small function. Runtime only, no bake.
+3. **Floors by kind, then from texels.** First the one floor shader becomes a few small ones chosen when the room's floor is
+   laid (the room's kind is known then: plain, road, river or stream, shore, cliff side), each compiled without the others'
+   branches: the user's "room shader-type-number". Then, where the land is hidden (towns, halls), the plates are drawn once
+   from above into the land's levels and a plate reads them (`floor_sampled`). Needs the user's look: streets soften on the
+   Laptop preset (16 texels a unit).
+4. **The bake decides what lies where (the ground field).** `bake/cover_field.py` writes grounds and shares a point; the
+   game's `cover_read()`, `cover_edge_pull()`, CoverPlan's and SideFalloff's ports and the test's twin are deleted. The
+   patch-drawing variant shrinks by that much. One release bake.
+5. **Far land from the release bake.** The far levels' texels are drawn by the bake machine's GPU and shipped; no far patch
+   is drawn in play, the flat stand-in colours go. Same bake as 4.
+
+PERF.38's branch (far rings from texels drawn in play) is the base slices 2 and 5 build on; its GPU proof is asked for.
+PERF.33's "one picture a combination" is answered by 3 for floors (kinds as small shaders, then texels) and by 4 for the land
+(shares a point into the 28-layer array we have, since the land's patterns cross rooms).
+
+### Order against the release (around 2026-12-22)
+
+Slices 1 and 2 are runtime only and can land before it if the far land's look passes. Slice 3's first half too. Slice 3's
+second half waits for the user's look at the streets. Slices 4 and 5 are bake changes and wait for the split
+(`feat/split-main`) to land.
+
+### Open for the user
+
+- Softer streets on the Laptop preset (slice 3, second half).
+
+## Refined 2026-12-08 (the land study)
+
+From the land study, `<storage>/bake-model/switch/LANDBAKE-STUDY.md` (sections 5.4 and 8), and its build plan
+`LANDBAKE-BUILD-PLAN.md` beside it. Nothing above is removed; this section changes the slices and records the user's answers.
+
+### Counted on main
+
+- The sampled land's fragment is 1,766 lines and 150 branches, of which the near detail is 927 lines and 89 branches (it
+  calls `cover_read()` a second time) and the live steep faces 379 lines and 19 branches. What a placed pixel needs is 460
+  lines and 42 branches.
+- The producer runs its whole fragment three times a chunk (the pass number only picks the output in the last statement)
+  and draws the coarsest level's chunk first: 66,049 vertices and 65,536 pixels a pass (FIX.996).
+
+### Changes to the slices
+
+- **A bounded patch draw comes before slice 2**: one pass a frame, the finest level first, a chunk's size from the measured
+  time of the last. It is built under FIX.996.
+- **Slice 2 packs the levels into arrays** and holds the 16-input ceiling (PERF.60).
+- **A new slice: `changed()` by region** for the near window and the room mask (PERF.61).
+- **The ceiling "400 lines and 30 branches" is the fragment's.** The vertex stage (432 lines, 64 branches, up to 199 reads a
+  vertex) gets its own row in the cost table (slice 1).
+- **Composed pictures** (PERF.33's "one picture a combination") are 37 (kind, variant), not 138. They are an optional last
+  slice after the cost table, and only if it shows the pictures' reads dominate a chunk.
+
+### The user's answers, 2026-12-08 (verbatim, from the study's section 8)
+
+- A GPU step in the release bake for the far land: "Yes". Decides: slice 5 may be built (the far levels drawn by the bake
+  machine's GPU and shipped).
+- Near detail taken from the patch instead of worked out on screen: "Yes". Decides: slice 2 as written; one look at the ground
+  near the figure is still owed.
+- The bounded patch draw before all other land work: "Yes". Decides: it goes first (FIX.996).
+- The 16-texture rule: "Yes, is implemented. Though, only for compatibility or mobile, right?", then "I think compatibility
+  or mobile too", then, asked whether to limit to 16 always: "Ok, lets do for 16 always". Decides: at most 16 texture inputs a
+  shader on every renderer; the land's variants stay exempt by name with ceilings that only fall, the off-screen producer last.
+  The rule's test is PERF.60.
+- Composed material pictures: "Not sure, up to you". Decided by Fable, 2026-12-08: after the cost table, not before the release.
+- The land's vertex stage: "mm ok". Read as the recommendation: measured first, in the cost table.
+
+### Still open
+
+- Steep faces: a small live rock function on screen (recommended) or faces drawn from a side view into the levels. The user
+  asked what it means (2026-12-08); it was explained and is not answered. Needed before the placer's body is written.
+- A prototype with no LandBake at all after the release (field and pictures read straight on screen). The user asked what it
+  means (2026-12-08); it was explained ("Land detail off" is the full shader on every pixel every frame, the opposite) and is
+  not answered.

@@ -159,7 +159,7 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, resolve: Callable, 
 		if not models.has(cache):
 			models[cache] = str(resolve.call(name, line, room_key))
 		var model: String = models[cache]
-		if model.is_empty():
+		if model.is_empty() or Silhouettes.is_path(model):
 			return false
 		var zone: Dictionary = zones.get_or_add(area, {})
 		var record: Dictionary = zone.get_or_add(model, {"rooms": {}, "mobs": {}})

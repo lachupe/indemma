@@ -90,15 +90,23 @@ def _ids_of(item):
     return out
 
 
-def window_keys(blocks_, rooms, body, land, shared):
+def hand_of(i, room, hand):
+    """What the solve takes from the hand's readings for room `i` (`hand`: {room id: hand_layers.solve_rows() row}): its own row and the
+    `waterfall` of each room its exits lead to (a hand waterfall's top takes its foot among them, water_falls.hand_falls())."""
+    near = sorted({str(j) for _, targets, _ in room.get("exits") or () for j in targets if str(j) != i and "waterfall" in hand.get(str(j), {})})
+    return [hand.get(i), [[j, hand[j]["waterfall"]] for j in near]]
+
+
+def window_keys(blocks_, rooms, body, land, shared, hand=None):
     """{block: the sha256 of the values its window's solve is handed}: `shared` (what every window takes whole) and, per room drawn in the
-    window, its record, whether the main body holds it, its landform row and the earlier pass's floor shift (`shared["story_shifts"]`;
-    whether the pass was handed shifts at all is shared), the libraries' versions (land_pieces.libraries()), plus the landform objects
-    naming one of those rooms. The files the solve reads are not here: Regions keeps them (bake/reads.py)."""
-    shifts = shared.get("story_shifts") or {}
+    window, its record, whether the main body holds it, its landform row, the earlier pass's floor shift (`shared["story_shifts"]`;
+    whether the pass was handed shifts at all is shared) and what it takes from the hand's readings (hand_of(); `hand`: {room id:
+    hand_layers.solve_rows() row}), the libraries' versions (land_pieces.libraries()), plus the landform objects naming one of those rooms.
+    The files the solve reads are not here: Regions keeps them (bake/reads.py)."""
+    shifts, hand = shared.get("story_shifts") or {}, hand or {}
     common = _sha(dict(shared, story_shifts=shared.get("story_shifts") is not None, libraries=land_pieces.libraries()))
     body = set(body)
-    room_sha = {i: _sha([r, i in body, land.rows.get(i), shifts.get(i)]) for i, r in rooms.items()}
+    room_sha = {i: _sha([r, i in body, land.rows.get(i), shifts.get(i), hand_of(i, r, hand)]) for i, r in rooms.items()}
     objects = [(_ids_of(item), _sha(item)) for name in ("hills", "canyons", "crests", "saddles") for item in (getattr(land, name, None) or [])]
     keys, cells = {}, {i: drawn_cell(r) for i, r in rooms.items()}
     for block in blocks_:

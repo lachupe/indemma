@@ -40,6 +40,9 @@ static func levels(settings: SoundSettings, silent: bool) -> Dictionary[StringNa
 	out[NOTIFY]["mute"] = not settings.on(SoundSettings.NOTIFY_ON)
 	return out
 
+static func ambience_off(settings: SoundSettings) -> bool:
+	return not settings.on(SoundSettings.AMBIENCE_ON) or settings.on(SoundSettings.MUTE)
+
 static func heard(unit: float, reach: float, distance: float) -> float:
 	if unit <= 0.0 or distance > reach:
 		return 0.0

@@ -44,9 +44,10 @@
     "name wins, because English puts the head noun last: a cattle egret is an egret. What",
     "follows 'of' only qualifies what comes before it: a horse of the Rohirrim is a horse.",
     "",
-    "'silhouette' names the plain shape under assets/creatures/silhouettes a beast is drawn",
-    "as when it has neither a model nor a stand-in (tools/make_silhouettes.gd builds them). It",
-    "may be an object with a 'shape' and the looks above, for a shape that must float.",
+    "'silhouette' names the plain shape (Silhouettes.SHAPES, made in code) every archetype and the",
+    "townsfolk have: what a figure is drawn as while its body loads, and what a beast is drawn as when",
+    "it has neither a model nor a stand-in. It may be an object with a 'shape' and the looks above,",
+    "for a shape that must float.",
     "'female_models' are tried first for a name carrying one of 'female_words'.",
     "",
     "'player_races' are the only archetypes a player's name is matched against: players choose",
@@ -77,6 +78,7 @@
   "neutral": {
     "_comment": "Plain Bree-land townsfolk (Meshy, 2026-10-09: Townsfolk_*_Meshy.glb; were Standout 7 until TODO A.18) for a name that matches no archetype, and for players shown by name. The bandits' Poacher and Scavenger are left to the brigands.",
     "models": ["townsfolk"],
+    "silhouette": "man",
     "height": 1.70,
     "tint": "#8c877a"
   },
@@ -89,6 +91,7 @@
       "models": ["townsfolk", "human", "man"],
       "female_models": ["woman", "townsfolk"],
       "exclude": ["child"],
+      "silhouette": "man",
       "height": 1.70, "tint": "#6a6252"
     },
     "civilian": {
@@ -108,6 +111,7 @@
       "models": ["townsfolk", "farmer"],
       "female_models": ["woman", "townsfolk"],
       "exclude": ["child"],
+      "silhouette": "man",
       "height": 1.70, "tint": "#6a6252"
     },
     "soldier": {
@@ -119,12 +123,14 @@
       "models": ["knight", "paladin", "soldier", "army"],
       "_exclude": "The army pack's Red bodies are red from helm to boot: Fornost's Rhudaurian guards stood as three red figures (2026-10-09).",
       "exclude": ["demon", "red", "elf", "spectre"],
+      "silhouette": "man",
       "height": 1.75, "tint": "#5d5a55"
     },
     "child": {
       "exclude": ["hobbit"],
       "weak_names": ["child", "children", "boy", "girl", "lad", "lass", "urchin", "toddler"],
       "models": ["child"],
+      "silhouette": "hobbit",
       "height": 1.20, "tint": "#6a6252"
     },
     "brigand": {
@@ -132,6 +138,7 @@
         "robber", "cutthroat", "cutpurse", "smuggler", "smugglers", "highwayman", "poacher", "outlaw",
         "thug", "raider", "raiders", "assassin", "assassins", "outcast"],
       "models": ["brigand", "thug", "poacher", "scavenger"],
+      "silhouette": "man",
       "height": 1.70, "tint": "#5e5446"
     },
     "wizard": {
@@ -139,6 +146,7 @@
       "weak_names": ["sorcerer", "sorceress", "warlock", "mage", "magician", "enchanter",
         "conjurer", "necromancer", "witch", "witches"],
       "models": ["wizard", "necromancer"],
+      "silhouette": "man",
       "height": 1.85, "tint": "#6c6a78"
     },
     "elf": {
@@ -146,18 +154,21 @@
         "noldo", "noldor", "noldorin", "silvan", "galadhrim", "teleri"],
       "models": ["elf", "elven"],
       "exclude": ["fire", "ice"],
+      "silhouette": "elf",
       "height": 1.80, "tint": "#7f8f76"
     },
     "half-elf": {
       "names": ["half-elf", "half-elves", "half-elven"],
       "models": ["elf", "hero"],
       "exclude": ["fire", "ice"],
+      "silhouette": "elf",
       "height": 1.75, "tint": "#75857e"
     },
     "dwarf": {
       "names": ["dwarf", "dwarves", "dwarven", "dwarvish", "naugrim",
         "longbeard", "longbeards", "firebeard", "firebeards", "broadbeam", "broadbeams"],
       "models": ["dwarf"],
+      "silhouette": "dwarf",
       "height": 1.25, "tint": "#8a6a4a"
     },
     "hobbit": {
@@ -170,6 +181,7 @@
         "models": ["townsfolk", "blacksmith"],
         "note": "Grown townsfolk at hobbit height, for when no hobbit body is installed, so a hobbit reads as a small adult rather than a child."
       },
+      "silhouette": "hobbit",
       "height": 1.10, "tint": "#8a7f5a"
     },
     "orc": {
@@ -179,12 +191,14 @@
       "models": ["orc", "ork", "goblin"],
       "exclude": ["/Orc_Warrior_Male_Tripo"],
       "_exclude": "Orc_Warrior_Male_Tripo is the players' orc warrior (data/races.json), not a common orc's.",
+      "silhouette": "orc",
       "height": 1.55, "tint": "#5a6b3f"
     },
     "goblin": {
       "side": "evil",
       "names": ["goblin", "goblins", "gobbo"],
       "models": ["goblin"],
+      "silhouette": "orc",
       "height": 1.25, "tint": "#5a6b3f"
     },
     "uruk": {
@@ -192,6 +206,7 @@
       "names": ["uruk", "uruks", "uruk-hai", "uruk-tarkhnarb"],
       "models": ["uruk", "orc"],
       "exclude": ["/Orc_Warrior_Male_Tripo"],
+      "silhouette": "orc",
       "height": 1.80, "tint": "#48533a"
     },
     "troll": {
@@ -204,23 +219,27 @@
         "girth": 1.3,
         "note": "Orc bodies at troll height, greyed and made broader, for when no troll body is installed."
       },
+      "silhouette": "troll",
       "height": 2.60, "tint": "#5e6157"
     },
     "numenorean": {
       "names": ["numenorean", "númenórean", "numenoreans", "númenóreans"],
       "models": ["numenorean", "knight", "paladin"],
       "exclude": ["demon", "spectre"],
+      "silhouette": "man",
       "height": 1.85, "tint": "#3f3d45"
     },
     "dunlending": {
       "names": ["dunlending", "dunlendings", "dunlendish"],
       "models": ["dunlending", "thug", "poacher", "scavenger"],
+      "silhouette": "man",
       "height": 1.70, "tint": "#6b5240"
     },
     "easterling": {
       "names": ["easterling", "easterlings", "variag", "variags", "haradrim", "southron",
         "southrons", "wainrider", "wainriders"],
       "models": ["easterling", "poacher", "scavenger", "thug"],
+      "silhouette": "man",
       "height": 1.70, "tint": "#75563c"
     },
     "wose": {
@@ -231,12 +250,14 @@
         "body_tint": "#b09a78",
         "note": "A farmer's and a ranger's body (Meshy), earthened. A squat Drúadan body is still wanted."
       },
+      "silhouette": "hobbit",
       "height": 1.45, "tint": "#6f6047"
     },
     "skeleton": {
       "side": "evil",
       "names": ["skeleton", "skeletons", "bones", "skeletal"],
       "models": ["skeleton"],
+      "silhouette": "man",
       "height": 1.70, "tint": "#b9b3a2"
     },
     "undead": {
@@ -246,6 +267,7 @@
       "models": ["ghoul", "zombie", "wight"],
       "clips": {"idle": "Zombie_Idle", "walk": "Zombie_Walk_Fwd", "run": "Zombie_Walk_Fwd",
         "attack": "Zombie_Scratch", "attack_unarmed": "Zombie_Scratch"},
+      "silhouette": "man",
       "height": 1.75, "tint": "#5c6470"
     },
     "wraith": {
@@ -260,6 +282,7 @@
         "body_tint": "#4a4a55",
         "note": "The robed necromancer (Meshy), darkened, for when no wraith or ghost body is installed."
       },
+      "silhouette": "elf",
       "height": 1.90, "tint": "#474c58"
     },
     "horse": {
@@ -271,6 +294,7 @@
         "attack": "Attack_Kick", "attack_unarmed": "Attack_Headbutt", "hit_head": "Idle_HitReact1",
         "hit_body": "Idle_HitReact2", "knockdown": "Idle_HitReact1",
         "dodge": "Jump_toIdle", "fidget": "Eating"},
+      "silhouette": "mount",
       "height": 2.00, "tint": "#6b5946"
     },
     "pony": {
@@ -281,6 +305,7 @@
         "attack": "Attack_Kick", "attack_unarmed": "Attack_Headbutt", "hit_head": "Idle_HitReact1",
         "hit_body": "Idle_HitReact2", "knockdown": "Idle_HitReact1",
         "dodge": "Jump_toIdle", "fidget": "Eating"},
+      "silhouette": "mount",
       "height": 1.50, "tint": "#6b5946"
     },
     "cattle": {
@@ -292,6 +317,7 @@
         "attack": "Attack_Headbutt", "attack_unarmed": "Attack_Kick", "hit_head": "Idle_HitReact1",
         "hit_body": "Idle_HitReact2", "knockdown": "Idle_HitReact1",
         "dodge": "Jump_toIdle", "fidget": "Eating"},
+      "silhouette": "quadruped",
       "height": 1.60, "tint": "#6b5a48"
     },
     "deer": {
@@ -304,6 +330,7 @@
         "attack": "Attack_Headbutt", "attack_unarmed": "Attack_Kick", "hit_head": "Idle_HitReact1",
         "hit_body": "Idle_HitReact2", "knockdown": "Idle_HitReact1",
         "dodge": "Jump_toIdle", "fidget": "Eating"},
+      "silhouette": "quadruped",
       "height": 1.50, "tint": "#7a6349"
     },
     "stag": {
@@ -316,6 +343,7 @@
         "attack": "Attack_Headbutt", "attack_unarmed": "Attack_Kick", "hit_head": "Idle_HitReact1",
         "hit_body": "Idle_HitReact2", "knockdown": "Idle_HitReact1",
         "dodge": "Jump_toIdle", "fidget": "Eating"},
+      "silhouette": "quadruped",
       "height": 1.90, "tint": "#7a6349"
     },
     "wolf": {
@@ -327,6 +355,7 @@
         "attack": "Attack", "attack_unarmed": "Attack", "hit_head": "Idle_HitReact1",
         "hit_body": "Idle_HitReact2", "knockdown": "Idle_HitReact1",
         "dodge": "Jump_ToIdle", "fidget": "Eating"},
+      "silhouette": "hound",
       "height": 0.95, "tint": "#57544e"
     },
     "warg": {
@@ -348,6 +377,7 @@
         "attack": "Attack", "attack_unarmed": "Attack", "hit_head": "Idle_HitReact1",
         "hit_body": "Idle_HitReact2", "knockdown": "Idle_HitReact1",
         "dodge": "Jump_ToIdle", "fidget": "Eating"},
+      "silhouette": "hound",
       "height": 1.35, "tint": "#48453f"
     },
     "dog": {
@@ -359,6 +389,7 @@
         "attack": "Attack", "attack_unarmed": "Attack", "hit_head": "Idle_HitReact1",
         "hit_body": "Idle_HitReact2", "knockdown": "Idle_HitReact1",
         "dodge": "Jump_ToIdle", "fidget": "Eating"},
+      "silhouette": "hound",
       "height": 0.80, "tint": "#6a6258"
     },
     "fox": {
@@ -371,6 +402,7 @@
         "attack": "Attack", "attack_unarmed": "Attack", "hit_head": "Idle_HitReact1",
         "hit_body": "Idle_HitReact2", "knockdown": "Idle_HitReact1",
         "dodge": "Jump_ToIdle", "fidget": "Eating"},
+      "silhouette": "hound",
       "height": 0.55, "tint": "#7a5a3e"
     },
     "bear": {
@@ -380,6 +412,7 @@
       "exclude": ["meshy"],
       "fallback": false,
       "clips": {"idle": "Idle", "walk": "Walk", "run": "Gallop", "die": "Death", "sit": "Idle_2_HeadLow", "attack": "Attack", "attack_unarmed": "Attack", "hit_head": "Idle_HitReact1", "hit_body": "Idle_HitReact2", "knockdown": "Idle_HitReact1", "dodge": "Jump_ToIdle", "fidget": "Eating"},
+      "silhouette": "quadruped",
       "height": 1.30, "tint": "#5a463a"
     },
     "boar": {
@@ -389,6 +422,7 @@
       "exclude": ["meshy"],
       "fallback": false,
       "clips": {"idle": "Idle", "walk": "Walk", "run": "Gallop", "die": "Death", "sit": "Idle_2_HeadLow", "attack": "Attack", "attack_unarmed": "Attack", "hit_head": "Idle_HitReact1", "hit_body": "Idle_HitReact2", "knockdown": "Idle_HitReact1", "dodge": "Jump_ToIdle", "fidget": "Eating"},
+      "silhouette": "quadruped",
       "height": 0.85, "tint": "#584b42"
     },
     "pig": {
@@ -398,6 +432,7 @@
       "names": ["pig", "pigs", "swine", "sow", "sows", "hog", "hogs", "piglet"],
       "models": ["pig"],
       "fallback": false,
+      "silhouette": "quadruped",
       "height": 0.80, "tint": "#7a6a60"
     },
     "bird": {
@@ -409,6 +444,7 @@
       "models": ["eagle", "hawk"],
       "fallback": false,
       "clips": {"idle": "Idle", "walk": "Walk", "run": "Fly", "fly": "Fly", "die": "Death"},
+      "silhouette": "bird",
       "height": 0.70, "tint": "#4e4c4a"
     },
     "falcon": {
@@ -419,6 +455,7 @@
       "clips": {"idle": "Fly", "walk": "Fly", "run": "Fly", "fly": "Fly", "die": "Death",
         "attack": "Fly", "attack_unarmed": "Fly"},
       "rise": 8.0,
+      "silhouette": "bird",
       "height": 0.30, "tint": "#4e4c4a"
     },
     "crow": {
@@ -435,6 +472,7 @@
         "turn": 180, "rise": 2.8,
         "note": "Quaternius's eagle, small and blackened. A corvid model is still wanted."
       },
+      "silhouette": "bird",
       "height": 0.38, "tint": "#3e3c3c"
     },
     "songbird": {
@@ -454,6 +492,7 @@
         "turn": 180, "rise": 2.8,
         "note": "Quaternius's eagle, tiny and browned. A small bird model is still wanted."
       },
+      "silhouette": "bird",
       "height": 0.16, "tint": "#5a5046"
     },
     "spider": {
@@ -464,6 +503,7 @@
       "clips": {"idle": "Idle", "walk": "Walk", "run": "Gallop", "die": "Death", "sit": "Idle",
         "attack": "Attack", "attack_unarmed": "PoisonBite", "hit_head": "HitReact", "hit_body": "HitReact",
         "knockdown": "HitReact", "dodge": "RearUp"},
+      "silhouette": "lowbeast",
       "height": 0.45, "tint": "#3e3a3d"
     },
     "snake": {
@@ -485,6 +525,7 @@
       "clips": {"idle": "Idle", "walk": "Walk", "run": "Gallop", "die": "Death", "sit": "Idle_2_HeadLow",
         "attack": "Attack", "attack_unarmed": "Attack", "hit_head": "Idle_HitReact1", "hit_body": "Idle_HitReact2",
         "knockdown": "Idle_HitReact1", "dodge": "Jump_ToIdle", "fidget": "Eating"},
+      "silhouette": "lowbeast",
       "height": 0.15, "tint": "#5f574c"
     },
     "mouse": {
@@ -501,6 +542,7 @@
           "sit": "Rat_Idle", "attack": "Rat_Attack", "attack_unarmed": "Rat_Attack", "dodge": "Rat_Jump"},
         "note": "Quaternius's rat at mouse size. A mouse model is still wanted."
       },
+      "silhouette": "lowbeast",
       "height": 0.04, "tint": "#5f574c"
     },
     "smallbeast": {
@@ -521,6 +563,7 @@
           "sit": "Rat_Idle", "attack": "Rat_Attack", "attack_unarmed": "Rat_Attack", "dodge": "Rat_Jump"},
         "note": "Quaternius's rat, larger and browned: no rabbit, badger, otter or wolverine is installed. The Low World Forest Animals Kit (paid) would cover several."
       },
+      "silhouette": "lowbeast",
       "height": 0.3, "tint": "#6a5c4a"
     },
     "cat": {
@@ -681,6 +724,7 @@
         "girth": 1.2,
         "note": "A brigand (Meshy) at giant height, broadened, for when no giant or ogre body is installed."
       },
+      "silhouette": "troll",
       "height": 3.20, "tint": "#6a5f50"
     },
     "dragon": {

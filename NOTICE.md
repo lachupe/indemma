@@ -1,6 +1,6 @@
 # Notice: what the licence covers
 
-Indemma. Copyright © 2026 Dmitrijs Barbarins (Idwar) and the Indemma contributors.
+Indemma. Copyright © 2026 Dmitrijs Barbarins (Azazello) and the Indemma contributors.
 
 ## Under the GPL-3.0 (LICENSE)
 

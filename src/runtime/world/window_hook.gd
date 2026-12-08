@@ -8,3 +8,6 @@ var attached: MapWindow
 
 func attach(to: MapWindow) -> void:
 	attached = to
+
+func building() -> bool:
+	return false

@@ -87,7 +87,7 @@ const PIECES: Dictionary = {
 	"cauldron": {"file": "EA_Items_House_cauldron_soup_01a", "width": 0.53, "depth": 0.47, "height": 0.43, "base": 0.00},
 }
 
-static var _cache: Dictionary[String, Mesh] = {}
+const MESH_KEY: String = "town|"
 static var _source: StandardMaterial3D = null
 
 ## True when the pack is installed. It is licensed for use but not for redistribution, so
@@ -133,26 +133,23 @@ static func facing(piece: String) -> float:
 		return deg_to_rad(float(entry["face"]))
 	return PI / 2.0 if bool(entry.get("turned", false)) else 0.0
 
-## The mesh for a semantic piece, at this kit's level of detail, or null without the pack.
 static func mesh(piece: String) -> Mesh:
-	if _cache.has(piece):
-		return _cache[piece]
+	var found: Mesh = ModelMeshes.found(MESH_KEY + piece)
+	if found != null:
+		return found
 	var path: String = path_of(piece)
 	if path.is_empty() or not ResourceLoader.exists(path):
 		return null
-	var packed: PackedScene = KitLoad.scene(path)
-	if packed == null:
-		return null
-	var node: Node3D = packed.instantiate()
+	return ModelMeshes.of(MESH_KEY + piece, _make_mesh.bind(piece, path))
+
+static func _make_mesh(piece: String, path: String) -> Mesh:
+	var node: Node3D = KitLoad.scene(path).instantiate()
 	var found: Mesh = null
-	# A piece of our own has one mesh and no levels of detail; the pack's carry three, by name.
 	var wanted: String = "*" if PIECES[piece].has("path") else "*_" + DETAIL
 	for child: Node in node.find_children(wanted, "MeshInstance3D", true, false):
 		found = (child as MeshInstance3D).mesh
 		break
-	node.queue_free()
-	if found != null:
-		_cache[piece] = found
+	node.free()
 	return found
 
 ## The material every piece is drawn from, before the room's palette is applied to it.
