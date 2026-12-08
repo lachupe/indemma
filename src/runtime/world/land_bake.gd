@@ -57,7 +57,8 @@ var _reported: bool = true
 var stopped: bool = false
 var _format: RDTextureFormat
 var _unorm: int = -1
-var stats: Dictionary = {"chunks": 0, "passes": 0, "copied": 0, "changed": 0, "levels": [], "stopped": "", "late_frames": 0, "late_worst": 0, "whole_frames": 0}
+var stats: Dictionary = {"chunks": 0, "passes": 0, "copied": 0, "changed": 0, "levels": [], "stopped": "", "late_frames": 0, "late_worst": 0, "whole_frames": 0, "fill_from_frame": -1,
+	"fill_from_msec": 0}
 var drawing: bool = false
 var held_live: bool = false
 var warm_stage: int = 0
@@ -234,8 +235,9 @@ func update(centre: Vector2) -> void:
 	if not _reported and _flight == null and _measures.is_empty() and levels.all(func(level: Level) -> bool:
 			return level.queue.is_empty()):
 		_reported = true
-		print("LandBake: all baked, %d tiles in %d passes; GPU ms a pass by level %s" % [stats["chunks"], stats["passes"],
-			cost_words()])
+		print("LandBake: all baked, %d tiles in %d passes, %d frames and %.1f s since the queue began; GPU ms a pass by level %s" % [
+			stats["chunks"], stats["passes"], Engine.get_frames_drawn() - int(stats["fill_from_frame"]),
+			(Time.get_ticks_msec() - int(stats["fill_from_msec"])) / 1000.0, cost_words()])
 
 func warm_step() -> void:
 	var now: int = Time.get_ticks_msec()
@@ -340,6 +342,9 @@ func draw_next(centre: Vector2) -> void:
 		next.changed = int(stats["changed"])
 		set_up_tile(next)
 		stats["chunks"] += 1
+		if _reported:
+			stats["fill_from_frame"] = Engine.get_frames_drawn()
+			stats["fill_from_msec"] = Time.get_ticks_msec()
 		_reported = false
 	draw_pass(next)
 	_flight = next
