@@ -6,6 +6,36 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-08 — frame_cost_probe reads the land bake's stamps through public calls (FIX.996)
+
+## 2026-12-08 — FIX.996's hand-off records the land bake's final proof run on the test laptop
+
+## 2026-12-08 — The land bake matches each GPU time to its own pass even when a time is lost (FIX.996)
+
+## 2026-12-08 — The land bake reads its GPU times once every drawn frame, so none is lost or given to the wrong pass (FIX.996)
+
+## 2026-12-08 — The land bake keeps baking at its smallest tile where the driver gives no GPU time, instead of turning itself off (FIX.996)
+
+## 2026-12-08 — FIX.996's hand-off records the land bake's measured GPU time a pass and fill time on the test laptop
+
+## 2026-12-08 — The land bake's all-baked line gives how long the fill took (FIX.996)
+
+## 2026-12-08 — The land bake's unit of work is 64 texels, its tiles 64, 128 or 256 texels chosen from the measured GPU time (FIX.996)
+
+## 2026-12-08 — frame_cost_probe no longer waits out its cap when the land bake stopped itself (FIX.996)
+
+## 2026-12-08 — The land bake matches each GPU time to the frame its pass was drawn in, and predicts a coarse level's cost from the vertices it draws (FIX.996)
+
+## 2026-12-08 — The land bake reads its GPU times from the engine's captured timestamps, which work for viewports drawn once (FIX.996)
+
+## 2026-12-08 — The land bake's log line says how many frames late its GPU times arrive (FIX.996)
+
+## 2026-12-08 — frame_cost_probe's FC bake line prints the land bake's GPU ms a pass by level (FIX.996)
+
+## 2026-12-08 — The land bake stops on a slow GPU only after two slow passes in a row (or one past 1 s), and draws a tile's three passes in one frame where they fit 4 ms (FIX.996)
+
+## 2026-12-08 — The land bake draws one pass a frame, starts with a small calibration tile, measures each pass's GPU time and turns itself off with a message past 250 ms (FIX.996, the Mac's GPU timeout)
+
 ## 2026-12-08 — After a start that crashed, the game now comes up on safer graphics settings the next time, one step at a time, and says so.
 
 ## 2026-12-08 — The game starts on the lowest settings on an AMD Radeon Pro 5300M Mac, and a Minimum preset joins Game > Graphics.
@@ -267,33 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-06 — The world is built by the new bake: the map is now kept as text in the project (data/map), and a small map edit rebuilds only what it touches. It is the same world, loaded from the bake's binary files (faster loads). Four wrong down exits are gone and the map's exit corrections are kept. Front stairs before spaces entered only up or down no longer depend on the land (FIX.927)
 
 ## 2026-12-06 — Spells now have one table (guild, level, school) and every cast, drawn or not, gives the sound engine its moments
-
-## 2026-12-06 — A fresh overlay compile with unplaced keys no longer stops on a script error.
-
-## 2026-12-06 — Spells now show their impact on the one struck: harm and dispel evil gather and burst round the target, colour spray, chill touch, smother, black breath and call lightning have their own looks, earthquakes shake dust from the floor and drop debris indoors, killing spells end bigger, and sanctuary, armour and shield glow faintly around whoever has them.
-
-## 2026-12-06 — Spells now land with a visible impact: a fireball bursts and engulfs its target in muted flames, lightning flashes and crackles over the body, each magic missile dart flares as it strikes, burning hands licks flames over the target's front and shocking grasp jolts with sparks; casters turn to their foe and a broken cast fizzles away in a soft puff.
-
-## 2026-12-06 — Spells now show restrained effects: light gathers in the caster's hand and the caster turns to its foe, a fireball flies as a glowing ball with a trailing tail and engulfs its target in muted flames, magic missile fires bright darts, burning hands throws a cone of fire onto the target, shocking grasp crackles at the touch, and broken casts fizzle or backfire.
-
-## 2026-12-06 — Spells now show restrained effects: light gathers in the caster's hand, a fireball flies as a burning orb and engulfs its target in flames, magic missile fires bright darts, burning hands and shocking grasp have their own fire and crackle, and broken casts fizzle or backfire.
-
-## 2026-12-06 — Spells now show effects: light gathering in the caster's hands, a burst when the spell goes off, a fizzle or backfire when it breaks, and their own looks for fireball, magic missile, lightning bolt, burning hands, shocking grasp and heal.
-
-## 2026-12-06 — A dwarf casting a spell keeps a whole face: the mouth, chin and beard now turn with the head instead of twisting under it, on every body.
-
-## 2026-12-06 — Settings has a Sound tab, and the row above the minimap has sound switches: mute, music, ambience and volume. Nothing plays yet; the area music comes next.
-
-## 2026-12-06 — Arrows of ways up and down in caves no longer sit inside the rock or under its rim.
-
-## 2026-12-06 — Ruined cottages, houses and cabins that were given a ruin model now show it instead of standing as bare floors.
-
-## 2026-12-06 — Doors into small buildings and ruins standing on the land now hang inside their own doorway instead of as a full-size door in the open field beside them.
-
-## 2026-12-05 — Choosing a body in the profile editor no longer freezes the window while shaders compile: the new figure appears once it is ready.
-
-## 2026-12-05 — The launcher and the boot splash show the Indemma logo screen: the name, its tengwar and what the Quenya means
-
-## 2026-12-05 — The launcher can reset to a fresh start (settings, profiles, caches; optionally the downloaded game)
-
-## 2026-12-05 — Graphics settings have a "Dim when unused" row: a game window out of use draws 10 frames a second by default, 30, or every frame (Off).
