@@ -6,6 +6,8 @@ priority: "P2"
 area: "perf"
 renamed_from: ["FEAT.343"]
 owner: "Bake reshaping"
+stage: "gate"
+branch: "perf/15-land-placer"
 ---
 
 # PERF.15 — the floor's shader on the GPU
@@ -47,18 +49,32 @@ layers of their own; or per room in play (LandBake's way). The floors (terrain_l
 
 Updated: 2026-12-08 (Europe/Berlin)
 Commit: `perf/15-land-placer` (cut from `perf/38-far-rings-merged-b` @ d80d80681; lands after it): 6e3529ef4 levels
-as two texture arrays, f8fd41cc0 near detail from the patch, 6701abeed PERF.62 filed; uncommitted: the forbid rule
-(`tests/test_land_placer_reach.py`, reachability in `tools/shader_inputs.py`) and the validity bits as a pure function
-under the planner's rule test.
-Implemented: study slice 3a and the arrays (brief steps 1 and 2): sampled inputs 42 -> 32 (rd), 35 -> 25
-(Compatibility); the sampled fragment no longer reaches `cover_read()` (1,896 -> 1,433 reachable lines, 150 -> 102
-`if`). Near levels draw five passes, far levels three.
-Validation: test machine: shader_compile_smoke drawn on Forward+, Mobile and Compatibility, ok; land_bake_plan_smoke
-17,567 checks ok. No gate, no probe, no picture yet.
-Next action: study slice 3b, the placer's own body (design in `<storage>/bake-model/switch/PLACER-STATE.md`), then the
-proofs of brief step 4 (frame_cost_probe rows, compile time, picture pairs, gate).
-Blockers / unverified: the patch time of the two new passes; the look near the figure; 16 inputs are not reached
-(about 20 after 3b; PERF.62 holds the merges; the coordinator's word: land at the tool's exact counts).
+as two texture arrays, f8fd41cc0 near detail from the patch, 6701abeed PERF.62 filed, 643b25820 validity bits; step 3,
+the placer's own body: 035b2e519 ground pictures apart from the cover, 9cffa5902 mountain rock apart from its scree,
+4a9ff8b23 land_vertex and land_finish, 8551323e4 world_terrain_sampled_body (no cover_ground, road_surface,
+road_wear, land_paint; tests/test_land_placer_reach.py forbids them), 81bb5c281 input ceilings 24 rd / 18
+Compatibility, e8662819c no local named as a global (the test machine's "Redefinition of 'reach'").
+Implemented: the placer decides nothing the patch decided; the full shader and the producer unchanged (every function
+the same preprocessed but fragment(), whose statements are the old ones renamed). Counts, the sampled rd fragment
+(reachable): d80d80681 1,896 lines, 150 if, 33 for, 89 reads -> 1,431, 102, 17, 71; vertex 466, 64, 10, 12 both;
+preprocessed source 4,298 -> 2,814 lines; inputs declared/used rd 42/35 -> 24/23, Compatibility 35/26 -> 18/16
+(16 not reached: PERF.62).
+Validation (test machine, Mobile and Forward+, Land detail Medium, frame_cost_probe, GPU ms, before d80d80681 ->
+after; Xvfb-capped, compare GPU not fps): 7014 baked_ring0 Mobile 20.1 -> 19.7, Forward+ 19.7 -> 18.6; fine_off
+19.9 -> 16.0, 18.8 -> 18.6; 104303 baked_ring0 16.1 -> 15.7, 18.3 -> 18.8 (noise about half a millisecond). The
+after run's first base row at 7014 (4.8 ms) is not trusted: its base_end is 16.0 / 18.6. The fill ("LandBake: all
+baked"): 7014 Mobile 2,331 passes, 47.8 s -> 9,060 passes, 96.0 s; Forward+ 53.7 s -> 98.0 s; 104303 Mobile 25.3 s
+-> 30.7 s, Forward+ 30.5 s -> 44.5 s (five passes a near level, and the planner's smaller tiles at level 0; the two
+are not separated here). Variants compiled (LandBake, cold): Mobile 12.0 s -> 12.1 s, Forward+ 14.6 s -> 13.0 s.
+shader_compile_smoke: 48 shaders parsed headless, and drawn under xvfb on Forward+, Mobile and Compatibility, ok, no
+SHADER ERROR. Pictures before/after (Mobile, baked ring 0) at 7014,
+104303, 489 (a 45-degree hill face) and 8187 (sheer faces), and zoomed out at 7014 and 104303: no difference seen;
+104303 and 8187 were captured at night. Runs and pictures: <storage>/tmp/placer-step3 on the test machine.
+Next action: gate and handover_check on the test machine, then PLEASE LAND after the delta-release candidate (the
+landing coordinator's word).
+Blockers / unverified: a daylight look at a steep
+lowland face (the scree's normal is no longer live on a face); the fill's doubling is a cost to judge (PERF.62 or a
+ticket of its own).
 
 ## Refined 2026-12-07: the ground's shaders small in play (the land and the floors, one plan)
 
