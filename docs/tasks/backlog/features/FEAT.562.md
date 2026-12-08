@@ -71,3 +71,9 @@ crazy. Maz be squeezing should be supported, no miniatures. They are kind of ins
 Read as: positions are MMapper's integer grid plus the overlay's hand positions on that same grid (no free floats);
 squeezing = a room drawn smaller than a cell so several fit where the grid is crowded (sizes and snaps of 1/2 and 1/4
 cell, the hand layer's size.cells 0.25-1); miniatures are not a separate mode: they are opened and edited as instances.
+
+Correction, the user, 2026-12-08: "Sorry, my bad. It shows rooms as mmapper + our existing layout overlay lay them"
+So the editor shows the rooms where the game's layout puts them (MMapper's grid with the overlay applied: hand
+positions, spaces and their frames, sizes), read from the game's own resolved layout (tools/space_dump.gd --all, one owner
+of the layout), and writes its changes as overlay lines in the frame of what is edited (the world grid, or an
+instance's own grid), snapped to that grid or its halves and quarters.
