@@ -5,6 +5,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CATALOGUE = os.path.join(ROOT, 'data', 'audio', 'sound_catalogue.json')
 WHEN = ('any', 'day', 'night')
+FIELDS = ('sound', 'every_s', 'gap_s', 'near', 'far', 'span_s')
 
 
 def playable(sounds, sid):
@@ -29,6 +30,8 @@ class BedStingers(unittest.TestCase):
             for index, row in enumerate(rows):
                 name = '%s stinger %d' % (bed, index)
                 with self.subTest(row=name):
+                    missing = [field for field in FIELDS if field not in row]
+                    self.assertFalse(missing, '%s: lacks %s' % (name, ', '.join(missing)))
                     sid = row['sound']
                     self.assertTrue(sid.startswith('pt.') and sid in sounds, name + ': a point sound of the catalogue')
                     heard = playable(sounds, sid)

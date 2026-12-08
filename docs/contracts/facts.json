@@ -5581,7 +5581,7 @@
   },
   {
    "id": "sound.points",
-   "sees": "what a room's words say sounds there and where it is heard from: a drawn fire, torch, lava, waterfall, drips, spray or falling leaves sounds from its drawn node (SoundMarks group, no call from the drawer), while the node is shown; a sound the words name but nothing draws (water by its current, forge, picks, bells, birds, voices, creaking...) is an area: it sounds from the point of its room's drawn rectangle (or the half or quarter the words' side gives, lifted above or below at the room's scale) nearest the listener, at the listener inside it, or round the listener as a call between its own unit_size and half its max_distance (twice for a loud reading); only rooms heard sound: the body's storey of its frame, or reached by exits within two rooms, never through a floor; six looped ids at most, each from its nearest source, the quietest at the listener dropped, and two calls; an id with no file plays its fallback's file at its own reach and gain; on the Ambience bus; silent in an agent's or a test's game run",
+   "sees": "what a room's words say sounds there and where it is heard from: a drawn fire, torch, lava, waterfall, drips, spray or falling leaves sounds from its drawn node (SoundMarks group, no call from the drawer), while the node is shown; a sound the words name but nothing draws (water by its current, forge, picks, bells, birds, voices, creaking...) is an area: it sounds from the point of its room's drawn rectangle (or the half or quarter the words' side gives, lifted above or below at the room's scale) nearest the listener, at the listener inside it, or round the listener as a call between its own unit_size and half its max_distance (twice for a loud reading); only rooms heard sound: the body's storey of its frame, or reached by exits within two rooms, never through a floor; six looped ids at most, each from its nearest source, the quietest at the listener dropped, and two calls; an id with no file plays its fallback's file at its own reach and gain, only a fallback of its own kind (looped or not, the same emitter), else nothing; on the Ambience bus; silent in an agent's or a test's game run",
    "stage": "game runtime",
    "owner": "src/runtime/audio/point_sounds.gd:chosen",
    "record": "data/audio/room_sounds.json.gz points (tools/readings_sound.py points_of from data/world/readings); data/audio/sound_catalogue.json pt.* (emitter, unit_size, max_distance, interval_s, files, fallback); assets/sounds/points (store pack sounds)",
@@ -5614,7 +5614,8 @@
    "guards": [
     "tests/point_sounds_smoke.gd",
     "tests/test_readings_sound.py",
-    "tests/test_audio_no_game_text.py"
+    "tests/test_audio_no_game_text.py",
+    "tests/test_sound_catalogue.py"
    ],
    "drawn_check": "tests/point_sounds_smoke.gd (made rooms, storeys and marked nodes under the dummy driver: the 3D voice stands at the heard marked node nearest the listener and moves to the next nearest as it walks; a hearth a storey up with no way there and a hidden node are silent though nearer; a room up a way and one on the body's storey are heard; a stream area's place follows the ear along a sized room and stays in its rectangle, a side word's half, a miniature's small rectangle; a call lies within its own reach; a fallback keeps the asked id's reach; a seventh id drops the quietest; a silent engine plays nothing)",
    "ticket": "FEAT.531",

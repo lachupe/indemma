@@ -17,6 +17,7 @@ var engine: SoundEngine
 var ports: Contexts
 var sounds: SoundCatalogue
 var choice: BedChoice
+var stinging: BedStingers
 var bed: LoopVoices
 var night: LoopVoices
 var weather: LoopVoices
@@ -32,6 +33,7 @@ func _init(owner_engine: SoundEngine, contexts: Contexts, catalogue: SoundCatalo
 	ports = contexts
 	sounds = catalogue if catalogue != null else SoundCatalogue.shipped()
 	choice = table if table != null else BedChoice.shipped(sounds)
+	stinging = BedStingers.new(sounds)
 	bed = layer(SoundMix.AMBIENCE, "Bed", day_part)
 	night = layer(SoundMix.AMBIENCE, "Night")
 	weather = layer(SoundMix.AMBIENCE, "Weather")
@@ -48,7 +50,6 @@ static func mix(catalogue: SoundCatalogue, wanted: String, daylight: float, sky:
 	out.night = catalogue.playable(catalogue.night_of(out.bed))
 	out.day_gain = sin(clampf(daylight, 0.0, 1.0) * PI * 0.5)
 	out.night_gain = sin(clampf(1.0 - daylight, 0.0, 1.0) * PI * 0.5)
-	out.stingers = BedStingers.of(catalogue, out.bed, daylight)
 	var falling: String = catalogue.playable(str(WEATHER.get(sky, "")))
 	if exposed:
 		out.weather = falling
@@ -73,8 +74,9 @@ func tick(delta: float) -> void:
 	var readers: SessionReaders = ports.session.readers
 	var clock: WorldClock = readers.world_clock
 	var sky: WeatherState = readers.weather
-	now = mix(sounds, chosen, clock.daylight() if clock != null else 1.0, sky.sky if sky != null else "",
-		sky.exposed if sky != null else true)
+	var daylight: float = clock.daylight() if clock != null else 1.0
+	now = mix(sounds, chosen, daylight, sky.sky if sky != null else "", sky.exposed if sky != null else true)
+	now.stingers = stinging.at(now.bed, daylight)
 	bed.fade.want(now.bed)
 	night.fade.want(now.night)
 	weather.fade.want(now.weather)

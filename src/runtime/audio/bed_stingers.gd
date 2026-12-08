@@ -5,6 +5,7 @@ const FIELD: String = "stingers"
 const DAY: String = "day"
 const NIGHT: String = "night"
 const DUSK: float = 0.5
+const SPAN: float = 4294967296.0
 
 class Stinger:
 	var key: String = ""
@@ -17,7 +18,23 @@ class Stinger:
 	var gain: float = 1.0
 
 	func wait(rng: RandomNumberGenerator) -> float:
-		return gap + (every - gap) * -log(1.0 - rng.randf())
+		return gap + (every - gap) * -log(BedStingers.open_unit(rng))
+
+var catalogue: SoundCatalogue
+var held_bed: String = ""
+var held_day: bool = true
+var held: Array[Stinger] = []
+
+func _init(sounds: SoundCatalogue) -> void:
+	catalogue = sounds
+
+func at(bed: String, daylight: float) -> Array[Stinger]:
+	var day: bool = daylight >= DUSK
+	if bed != held_bed or day != held_day:
+		held_bed = bed
+		held_day = day
+		held = BedStingers.of(catalogue, bed, daylight)
+	return held
 
 static func of(catalogue: SoundCatalogue, bed: String, daylight: float) -> Array[Stinger]:
 	var out: Array[Stinger] = []
@@ -39,6 +56,9 @@ static func of(catalogue: SoundCatalogue, bed: String, daylight: float) -> Array
 		made.gain = db_to_linear(TypedRead.num(row, "gain_db"))
 		out.append(made)
 	return out
+
+static func open_unit(rng: RandomNumberGenerator) -> float:
+	return (float(rng.randi()) + 1.0) / SPAN
 
 static func heard_at(when: String, daylight: float) -> bool:
 	match when:

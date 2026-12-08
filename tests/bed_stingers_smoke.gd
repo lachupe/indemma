@@ -79,10 +79,14 @@ func check_table() -> void:
 	check(BedStingers.of(sounds, "", 1.0).is_empty(), "no bed, no stingers")
 	check(day.size() == 1 and is_equal_approx(day[0].gain, db_to_linear(-3.0)) and is_equal_approx(day[0].span, 2.0)
 		and is_equal_approx(day[0].near, 3.0) and is_equal_approx(day[0].far, 9.0), "a row gives its level, span and reach")
-	var mine: BedPlayer.Mix = BedPlayer.mix(sounds, "bed.mine", 1.0, "", false)
-	check(mine.bed == "bed.cave" and mine.stingers.size() == 1 and mine.stingers[0].sound == "pt.drip",
+	var held := BedStingers.new(sounds)
+	var mine: String = BedPlayer.mix(sounds, "bed.mine", 1.0, "", false).bed
+	var kept: Array[BedStingers.Stinger] = held.at(mine, 1.0)
+	check(mine == "bed.cave" and kept.size() == 1 and kept[0].sound == "pt.drip",
 		"a bed that plays its fallback's file plays its fallback's stingers")
-	check(BedPlayer.mix(sounds, "bed.field", 1.0, "", true).stingers.is_empty(), "the bed that plays with none brings none")
+	check(is_same(held.at(mine, 0.9), kept), "the rows are read again only when the bed or day and night change")
+	check(held.at(mine, 0.1).size() == 2, "nightfall reads them again")
+	check(held.at(BedPlayer.mix(sounds, "bed.field", 1.0, "", true).bed, 0.1).is_empty(), "the bed that plays with none brings none")
 
 func check_wait() -> void:
 	var drip: BedStingers.Stinger = BedStingers.of(made_sounds(), "bed.cave", 1.0)[0]

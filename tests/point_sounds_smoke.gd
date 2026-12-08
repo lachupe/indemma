@@ -17,6 +17,9 @@ const SOUNDS: Dictionary = {
 	"pt.g": {"files": ["g.ogg"], "loop": true, "emitter": "nearest", "unit_size": 3.0, "max_distance": 40.0},
 	"pt.bells": {"files": ["points/bell_1.ogg", "points/bell_2.ogg"], "loop": false, "emitter": "calls",
 		"unit_size": 10.0, "max_distance": 60.0, "interval_s": [2.0, 5.0]},
+	"pt.loose": {"files": [], "loop": false, "emitter": "calls", "fallback": "pt.fire",
+		"unit_size": 3.0, "max_distance": 14.0, "interval_s": [2.0, 5.0]},
+	"pt.hum": {"files": [], "loop": true, "emitter": "nearest", "fallback": "pt.bells", "unit_size": 3.0, "max_distance": 14.0},
 	"pt.wolves": {"files": [], "loop": false, "emitter": "calls", "fallback": "pt.bells",
 		"unit_size": 4.0, "max_distance": 20.0, "interval_s": [2.0, 5.0]},
 }
@@ -155,6 +158,10 @@ func check_choice() -> void:
 	var kept: Array[PointSounds.Source] = points.chosen(many, ear)
 	check(kept.size() == PointSounds.LOOPED and not kept.any(func(s: PointSounds.Source) -> bool: return s.id == "pt.g"),
 		"a seventh id drops the quietest at the listener")
+	check(points.sounds.playable("pt.loose") == "" and points.sounds.playable("pt.hum") == "",
+		"a fallback of another kind is refused: a call never plays a looped file, a looped voice never a one-shot")
+	var hum: Array[PointSounds.Source] = [PointSounds.Source.new("pt.hum", Vector3(2.0, 0.0, 0.0))]
+	check(points.chosen(hum, ear).is_empty(), "a looped id whose fallback is a one-shot holds no voice")
 	var bells: Array[PointSounds.Source] = [PointSounds.Source.new("pt.bells", Vector3(2.0, 0.0, 0.0))]
 	check(points.chosen(bells, ear).is_empty(), "a call is never a looped voice")
 	points.engine.free()

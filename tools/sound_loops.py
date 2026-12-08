@@ -163,8 +163,12 @@ def main(argv=None):
             raw = os.path.join(scratch, 'raw.wav')
             subprocess.run(command(library, recipe, raw), check=True)
             staged = target + '.part'
-            measured, gain = level(raw, name, staged)
-            os.replace(staged, target)
+            try:
+                measured, gain = level(raw, name, staged)
+                os.replace(staged, target)
+            finally:
+                if os.path.exists(staged):
+                    os.remove(staged)
         print('%s: %.1f LUFS, %+.1f dB' % (name, measured, gain))
     return 0
 

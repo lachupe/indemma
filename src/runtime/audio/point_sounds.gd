@@ -85,6 +85,10 @@ var clock: float = 0.0
 var near: Array[Source] = []
 var callers: Dictionary[String, float] = {}
 var stingers: Array[BedStingers.Stinger] = []
+var wanted_calls: Dictionary[String, Call] = {}
+var built_callers: Dictionary[String, float] = {}
+var built_stingers: Array[BedStingers.Stinger] = []
+var no_calls: Dictionary[String, Call] = {}
 var streams: Dictionary[String, AudioStream] = {}
 var asked: Dictionary[String, bool] = {}
 
@@ -134,7 +138,7 @@ func chosen(sources: Array[Source], ear: Vector3) -> Array[Source]:
 	var best: Dictionary[String, Source] = {}
 	for source: Source in sources:
 		var playing: String = sounds.playable(source.id)
-		if playing.is_empty() or TypedRead.text(sounds.entry(source.id), "emitter") != NEAREST:
+		if playing.is_empty() or sounds.emitter_of(source.id) != NEAREST:
 			continue
 		if heard(source, ear) <= 0.0:
 			continue
@@ -211,7 +215,7 @@ func written(map: MapCatalogue, window: MapWindow, here: String, reached: Array[
 				continue
 			var id_of: String = str(line[0])
 			var scale: float = LOUD_REACH if str(line[2]) == LOUD else 1.0
-			if TypedRead.text(sounds.entry(id_of), "emitter") == CALLS:
+			if sounds.emitter_of(id_of) == CALLS:
 				if close.has(id):
 					callers[id_of] = maxf(scale, callers[id_of] if callers.has(id_of) else 0.0)
 				continue
@@ -292,10 +296,7 @@ func start(voice: Voice, source: Source, path: String, at: Vector3, faded: bool)
 	voice.moved = 1.0
 	voice.player.global_position = at
 	voice.player.stream = null
-	stream_of(path, looped_of(source.playing))
-
-func looped_of(id: String) -> bool:
-	return TypedRead.flag(sounds.entry(id), "loop")
+	stream_of(path, sounds.looped(source.playing))
 
 func stream_of(path: String, looped: bool) -> AudioStream:
 	if streams.has(path):
@@ -312,9 +313,7 @@ func arrived(got: Resource, path: String, looped: bool) -> void:
 	streams[path] = stream
 
 func call_round(ear: Vector3) -> void:
-	var wanted: Dictionary[String, Call] = {}
-	if not SoundMix.ambience_off(engine.settings):
-		wanted = calls_wanted()
+	var wanted: Dictionary[String, Call] = no_calls if SoundMix.ambience_off(engine.settings) else calls_wanted()
 	for key: String in due.keys():
 		if not wanted.has(key):
 			due.erase(key)
@@ -339,12 +338,16 @@ func call_round(ear: Vector3) -> void:
 		start(voice, source, file_of(playing), source.at, call.span > 0.0)
 
 func calls_wanted() -> Dictionary[String, Call]:
-	var out: Dictionary[String, Call] = {}
+	if is_same(built_callers, callers) and is_same(built_stingers, stingers):
+		return wanted_calls
+	built_callers = callers
+	built_stingers = stingers
+	wanted_calls = {}
 	for id: String in callers:
-		out[id] = caller(id, callers[id])
+		wanted_calls[id] = caller(id, callers[id])
 	for stinger: BedStingers.Stinger in stingers:
-		out[stinger.key] = stinging(stinger)
-	return out
+		wanted_calls[stinger.key] = stinging(stinger)
+	return wanted_calls
 
 func caller(id: String, scale: float) -> Call:
 	var call := Call.new()
@@ -415,7 +418,7 @@ func sound(voice: Voice, ear: Vector3) -> void:
 	voice.player.attenuation_filter_db = SoundMix.shelf_db(SoundMix.dull_db(close), volume)
 	if voice.player.stream != null:
 		return
-	var looped: bool = looped_of(voice.sound)
+	var looped: bool = sounds.looped(voice.sound)
 	var stream: AudioStream = stream_of(voice.path, looped)
 	if stream == null:
 		return
