@@ -1,14 +1,12 @@
 ---
 id: "FIX.565"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "b1114585f423 2026-12-04"
-stage: "user"
-stage_note: "verified by shots 2026-12-07: both places are clear"
 ---
 
 # FIX.565 — Empty cells inside a town space drawn as closed box houses (Tharbad 11545 west, 11602 east)

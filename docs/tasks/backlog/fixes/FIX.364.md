@@ -1,15 +1,12 @@
 ---
 id: "FIX.364"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "fd895d71ed7d 2026-12-04"
-stage: "user"
-branch: "fix/lane7-figures"
-stage_note: "verified by shots 2026-12-07: yes: in The King's Armoury 3887 the Armourer stands inside the room at the west wall by his chest, clear of the only exit (the south doorway) and mid-frame, wel"
 ---
 
 # FIX.364 — A standing keeper blocks the room's only exit, at the doorway, behind the action bar

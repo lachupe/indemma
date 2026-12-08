@@ -51,6 +51,11 @@ STAGE_FIELDS = ("stage", "branch", "stage_note")
 STATUSES = {"open", "needs-review", "needs-verification", "needs-decision", "blocked", "parked", *FINAL}
 
 
+def read_title(text: str) -> str:
+    heading = re.search(r"^# (.+)$", text, re.M)
+    return heading[1] if heading else ""
+
+
 def load(root: Path = ROOT) -> list[dict]:
     records = []
     seen = set()
@@ -62,7 +67,9 @@ def load(root: Path = ROOT) -> list[dict]:
         row = {k: json.loads(v) for k, v in (line.split(":", 1) for line in front.strip().splitlines())}
         row.setdefault("legacy_id", row["id"])  # new records name former IDs in `renamed_from` instead
         row["path"] = path.relative_to(root).as_posix()
-        row["title"] = re.search(r"^# (.+)$", text, re.M)[1]
+        row["title"] = read_title(text)
+        if not row["title"]:
+            raise ValueError(f"missing task title: {path}")
         if row["id"] in seen:
             raise ValueError(f"duplicate task ID: {row['id']}")
         if row["kind"] not in PREFIXES or row["status"] not in STATUSES:

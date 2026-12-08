@@ -584,12 +584,25 @@ func go(id: String, relocate: bool = false) -> void:
 	link.position_changed.emit({"serverId": int(server)} if not server.is_empty() else {"name": str(id)})
 	FrameBudget.end()
 
-## One step, then `pace` frames.
 func step(place: String, leg: String, id: String) -> void:
 	stats["steps"] = int(stats["steps"]) + 1
 	go(id)
 	for index: int in range(pace):
 		await frame(place, leg, id)
+	land_inputs(id)
+
+var _revision: int = -1
+var _near_version: int = -1
+func land_inputs(id: String) -> void:
+	var policy: DiscoveryPolicy = app.catalogue.discovery
+	if policy.enabled and policy.map_revision != _revision:
+		_revision = policy.map_revision
+		print("DISCOVERED %s room=%s cells=%s frame=%d" % [label, id, app.catalogue.layout.rect_of(id),
+			Engine.get_frames_drawn()])
+	var ground: GroundHeight = app.world_terrain.near_ground()
+	if ground != null and NearWindow.of(ground).version != _near_version:
+		_near_version = NearWindow.of(ground).version
+		print("NEAR %s rect=%s frame=%d" % [label, NearWindow.of(ground).rect(), Engine.get_frames_drawn()])
 
 ## --gpu (FIX.580): one line LAND a frame, long or not: its whole time, the GPU's time of the main view
 ## (RenderingServer's measure), and how the land draws: hidden or shown, ring 0 live or from its bake (LandBake), the

@@ -1,16 +1,14 @@
 ---
 id: "FIX.818"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "27796cedc0d9 2026-12-03"
 prove_by: "equipment_doll_smoke,test_layout_signals_contract.py"
-stage: "shots"
-branch: "fix/doll-crash-818"
-stage_note: "prove red on 2bf649aade only on the exit LEAK count when run alone (checks pass); waits for FIX.986 (the exit walk stops before the script keeper)"
+asked_user: "2026-12-08 27796cedc0d9 131b538c37501afc the user decided 2026-12-08 evening: \"I can refresh the page, no need to wait for pictures.\""
 ---
 
 # FIX.818 — Crash (signal 11) in EquipmentDoll.place_cells on opening the inventory after looting

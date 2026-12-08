@@ -1,15 +1,15 @@
 ---
 id: "FIX.667"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "bbbdc294121d 2026-12-04"
-stage: "user"
+stage: "fixing"
 branch: "fix/cave-hand-ways-wide"
-stage_note: "verified by shots 2026-12-07: yes: the lamps of 113517 Excavated Tunnel stand at the rock: one at the left rock face north of the character, one under the right rock ledge, one at the left r"
+stage_note: "acceptance 2026-12-08: broken, see the record"
 ---
 
 # FIX.667 — Wall lamps of shell room 113517 Excavated Tunnel hang off the rock (props_smoke)
@@ -57,3 +57,9 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/FIX.667/2026-12-07-113517-play-south.png
 - <keep>/finds/after-pictures/FIX.667/2026-12-07-113517-overview.png
 - <keep>/finds/after-pictures/FIX.667/2026-12-07-113517-close.png
+
+## Acceptance 2026-12-08: broken
+
+The user's words (tools/accept.py, 2026-12-08-2309.json):
+
+> Now its some city or even victorian city lamps

@@ -10,6 +10,7 @@ var stats: Dictionary = {}
 var ways: SecretWays
 var adopt_chain: Callable = Callable()
 var bind_mask: Callable = Callable()
+var mask_changed: Callable = Callable()
 var hold_base: Callable = Callable()
 var spaces_index: Callable = Callable()
 var foot_of: Callable = Callable()
@@ -41,9 +42,14 @@ const MIP_TILES_MOST: int = 16
 var _mask_chain := PackedByteArray()
 var _mask_ready: bool = false
 var _mask_whole: bool = false
+var _mip_whole: bool = false
+var _mip_cells := Rect2()
 
 var _whole: Array[bool] = [false, false, false]
 var _frame_work_us: int = 0
+
+func whole_pending() -> bool:
+	return _whole.has(true)
 
 func request_mipmaps() -> void:
 	var width: int = surface.width * MASK_TEXELS
@@ -58,6 +64,9 @@ func request_mipmaps() -> void:
 	if not whole:
 		tiles.assign(changed.keys())
 	changed.clear()
+	_mip_whole = _mask_whole or not _mask_ready
+	_mip_cells = base.touched
+	base.touched = Rect2()
 	_mask_whole = false
 	count("mip_jobs")
 	if whole:
@@ -75,6 +84,8 @@ func take_mipmaps(result: Dictionary) -> void:
 	adopt_chain.call(result["chain"], width, height)
 	count("mip_us", TypedRead.int_of(result, "us"))
 	bind_mask.call()
+	if mask_changed.is_valid():
+		mask_changed.call(_mip_whole, _mip_cells)
 	request_mipmaps()
 	var spent: int = Time.get_ticks_usec() - started
 	count("takeup_us", spent)

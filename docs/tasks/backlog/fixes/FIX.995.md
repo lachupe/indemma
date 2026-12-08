@@ -7,9 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "a46ea9b76794 2026-12-08"
-stage: "shots"
+asked_user: "2026-12-08 a46ea9b76794 057e062bcc6236c3 the user decided 2026-12-08 evening: \"I can refresh the page, no need to wait for pictures.\""
+stage: "user"
 branch: "fix/height-window-key"
-stage_note: "landed 2026-12-08; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.995 — A hand reading that moves no height re-solves every height window

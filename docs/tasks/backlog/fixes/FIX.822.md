@@ -1,13 +1,11 @@
 ---
 id: "FIX.822"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "user"
-stage_note: "proven live 2026-12-03 (Worker answers; ADR 0222)"
 landed: "f689d038703d 2026-12-03"
 ---
 

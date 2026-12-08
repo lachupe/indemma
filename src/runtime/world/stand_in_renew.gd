@@ -18,13 +18,17 @@ func waiting() -> int:
 	return _waiting.size()
 
 func step(until: int) -> void:
+	var unfinished: Array[int] = []
 	while not _waiting.is_empty():
 		var id: int = _waiting.pop_front()
 		var node: Node = instance_from_id(id) as Node
-		if node != null and node.is_inside_tree():
+		if node is MapRoomView and (node as MapRoomView).plan_pending:
+			unfinished.append(id)
+		elif node != null and node.is_inside_tree():
 			KitLoad.when_in(ModelMeshes.under(node), _arrived.bind(id))
 		if until >= 0 and Time.get_ticks_usec() >= until:
-			return
+			break
+	_waiting.append_array(unfinished)
 
 func _arrived(id: int) -> void:
 	var node: Node = instance_from_id(id) as Node

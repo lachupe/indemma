@@ -1,14 +1,13 @@
 ---
 id: "FIX.905"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "733d2ecc0fc2 2026-12-04"
 asked_user: "2026-12-08 733d2ecc0fc2 80fb321783071f93 the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
-stage: "user"
 ---
 
 # FIX.905 — Cave shell cuts a way's opening off the game's spot in rooms larger than one cell (104839: 4.1 apart; the record's at read unstretched)

@@ -3,6 +3,8 @@ extends "res://tests/test_support.gd"
 
 const LandBakePlan = preload("res://src/runtime/world/land_bake_plan.gd")
 const LandBakeScript = preload("res://src/runtime/world/land_bake.gd")
+const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
+const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const TARGET: float = 4.0
 const CEILING: float = 250.0
 const HARD: float = 1000.0
@@ -67,7 +69,228 @@ func cover_all(detail: String, levels: Array[LandBakePlan.LevelState]) -> void:
 	for index: int in range(levels.size()):
 		check(levels[index].queue.is_empty(), "%s: every chunk of level %d's square is covered by the tiles planned" % [detail, index])
 
+func reached(chunk: Vector2i, unit: float, region: Array[Rect2], margin: float) -> bool:
+	for rect: Rect2 in region:
+		var low := Vector2(chunk) * unit
+		var gap_x: float = maxf(rect.position.x - (low.x + unit), low.x - rect.end.x)
+		var gap_y: float = maxf(rect.position.y - (low.y + unit), low.y - rect.end.y)
+		if gap_x < margin and gap_y < margin:
+			return true
+	return false
+
+func square_units(first: Vector2i, across: int) -> Array[Vector2i]:
+	var made: Array[Vector2i] = []
+	for j: int in range(across):
+		for i: int in range(across):
+			made.append(first + Vector2i(i, j))
+	return made
+
+func same_units(got: Array[Vector2i], wanted: Array[Vector2i]) -> bool:
+	var a: Array[Vector2i] = got.duplicate()
+	var b: Array[Vector2i] = wanted.duplicate()
+	a.sort()
+	b.sort()
+	return a == b
+
+func region_rules() -> void:
+	var margin: float = LandBakePlan.CHANGE_REACH
+	var random := RandomNumberGenerator.new()
+	random.seed = 61
+	for detail: String in LandBakeScript.DETAIL_TEXELS:
+		var texels: int = LandBakeScript.DETAIL_TEXELS[detail]
+		for index: int in range(LandBakeScript.LEVEL_UNITS.size()):
+			var across: int = LandBakeScript.level_chunks(index, texels)
+			var unit: float = LandBakeScript.LEVEL_UNITS[index] * float(LandBakeScript.CHUNK) / float(LandBakeScript.level_texels(index, texels))
+			var first := Vector2i(-across / 3, 2)
+			var held: Array[Vector2i] = square_units(first, across)
+			var span: float = unit * float(across)
+			var exact: bool = true
+			for trial: int in range(40):
+				var corner := Vector2(first) * unit + Vector2(random.randf_range(-0.5, 1.2), random.randf_range(-0.5, 1.2)) * span
+				var rect := Rect2(corner, Vector2(random.randf_range(0.0, 0.4), random.randf_range(0.0, 0.4)) * span)
+				var region: Array[Rect2] = [rect]
+				var wanted: Array[Vector2i] = []
+				for chunk: Vector2i in held:
+					if reached(chunk, unit, region, margin):
+						wanted.append(chunk)
+				exact = exact and same_units(LandBakePlan.units_touched(first, across, unit, held, region, margin), wanted)
+			check(exact, "%s level %d: every unit within the reach of a changed rectangle is queued, and none further" % [detail, index])
+			var away: Array[Rect2] = [Rect2(Vector2(first) * unit + Vector2(span + margin + unit, 0.0), Vector2(unit, unit))]
+			check(LandBakePlan.units_touched(first, across, unit, held, away, margin).is_empty(),
+				"%s level %d: a rectangle beyond the level's square and its reach queues nothing there" % [detail, index])
+			var outside: Array[Vector2i] = [first - Vector2i(1, 1), first + Vector2i(across, 0)]
+			var whole: Array[Rect2] = [Rect2(Vector2(first - Vector2i(2, 2)) * unit, Vector2(span, span) + Vector2(4.0, 4.0) * unit)]
+			var mixed: Array[Vector2i] = held.duplicate()
+			mixed.append_array(outside)
+			check(same_units(LandBakePlan.units_touched(first, across, unit, mixed, whole, margin), held),
+				"%s level %d: a unit outside the level's square is never queued" % [detail, index])
+			var seam: int = first.x + posmod(-first.x, across)
+			var at_seam: Array[Rect2] = [Rect2(Vector2(float(seam) * unit - 1.0, float(first.y + 1) * unit), Vector2(2.0, 1.0))]
+			var wanted_seam: Array[Vector2i] = []
+			for chunk: Vector2i in held:
+				if reached(chunk, unit, at_seam, margin):
+					wanted_seam.append(chunk)
+			var got_seam: Array[Vector2i] = LandBakePlan.units_touched(first, across, unit, held, at_seam, margin)
+			check(same_units(got_seam, wanted_seam) and got_seam.has(Vector2i(seam - 1, first.y + 1)) and got_seam.has(Vector2i(seam, first.y + 1)),
+				"%s level %d: a rectangle across the seam where the slots wrap queues the units by world index on both sides" % [detail, index])
+	bake_rules()
+	near_rules()
+	order_rules()
+	conversion_rules()
+	far_near_rules()
+
+func square_round(centre: Vector2, units: float, unit: float) -> Vector2i:
+	return Vector2i(floori((centre.x - units / 2.0) / unit), floori((centre.y - units / 2.0) / unit))
+
+func unit_of(xz: Vector2, unit: float) -> Vector2i:
+	return Vector2i(floori(xz.x / unit), floori(xz.y / unit))
+
+func conversion_rules() -> void:
+	var surface := WorldSurfaceScript.new()
+	surface.west = -40
+	surface.north = 120
+	surface.width = 200
+	surface.height = 180
+	var size := Vector2(surface.width, surface.height)
+	for origin: Vector3i in [Vector3i(10, 50, 0), Vector3i(-3, -7, 2)]:
+		for texel: Vector2i in [Vector2i(3, 4), Vector2i(150, 170)]:
+			var cells: Rect2 = WorldTerrainScript.grounds_cells(Rect2i(texel, Vector2i.ONE), surface.west, surface.north)
+			var xz: Rect2 = WorldTerrainScript.cells_xz(cells, origin)
+			var middle: Vector2 = xz.get_center()
+			var back := Vector2i((surface.uv_of(middle, origin) * size).floor())
+			check(back == texel, "texel %s at origin %s: the middle of the rectangle it is given falls on that texel as the land reads it (%s)" % [texel, origin, back])
+			var cell := Vector2(surface.west + texel.x, surface.north - texel.y)
+			var shader_cell := Vector2(middle.x / Grid.SIZE + origin.x, -middle.y / Grid.SIZE + origin.y)
+			check(shader_cell.is_equal_approx(cell), "texel %s: its rectangle's middle is the cell's middle in the land's cell arithmetic" % texel)
+			for step: Vector2i in [Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2)]:
+				var away: Vector2 = middle + Vector2(step) * Grid.SIZE
+				var lands := Vector2i((surface.uv_of(away, origin) * size).floor())
+				check(lands == texel + step and not xz.has_point(away),
+					"texel %s at origin %s: the cell two texels %s away is outside the rectangle" % [texel, origin, step])
+			for index: int in range(LandBakeScript.LEVEL_UNITS.size()):
+				var units: float = LandBakeScript.LEVEL_UNITS[index]
+				var across: int = LandBakeScript.level_chunks(index, 1024)
+				var unit: float = units * float(LandBakeScript.CHUNK) / float(LandBakeScript.level_texels(index, 1024))
+				var first: Vector2i = square_round(middle + Vector2(units * 0.3, -units * 0.2), units, unit)
+				var held: Array[Vector2i] = square_units(first, across)
+				var region: Array[Rect2] = [xz]
+				var got: Array[Vector2i] = LandBakePlan.units_touched(first, across, unit, held, region, LandBakePlan.CHANGE_REACH)
+				check(got.has(unit_of(middle, unit)), "a level %.0f units across: the unit holding a changed room's middle is queued" % units)
+
+func far_near_rules() -> void:
+	var far: int = LandBakeScript.NEAR_LEVELS
+	var units: float = LandBakeScript.LEVEL_UNITS[far]
+	var across: int = LandBakeScript.level_chunks(far, 1024)
+	var unit: float = units * float(LandBakeScript.CHUNK) / float(LandBakeScript.level_texels(far, 1024))
+	var origin := Vector3i(30, 40, 0)
+	var before := Vector4(-18.0, 88.0, 96.0, 1.0)
+	var after := Vector4(7.0, 88.0, 96.0, 1.0)
+	var camera_cell := Vector2(after.x + 48.0, after.y - 48.0)
+	var camera := Vector2((camera_cell.x - origin.x) * Grid.SIZE, -(camera_cell.y - origin.y) * Grid.SIZE)
+	var first: Vector2i = square_round(camera, units, unit)
+	var held: Array[Vector2i] = square_units(first, across)
+	var region: Array[Rect2] = []
+	for cells: Rect2 in LandHeight.near_changed(before, after):
+		region.append(WorldTerrainScript.cells_xz(cells, origin))
+	var got: Array[Vector2i] = LandBakePlan.units_touched(first, across, unit, held, region, LandBakePlan.CHANGE_REACH)
+	var missed: int = 0
+	for j: int in range(200):
+		for i: int in range(200):
+			var cell := Vector2(camera_cell.x - 64.0 + float(i) * 0.64, camera_cell.y - 64.0 + float(j) * 0.64) + Vector2(0.07, 0.11)
+			if is_equal_approx(LandHeight.near_weight(before, cell), LandHeight.near_weight(after, cell)):
+				continue
+			var xz := Vector2((cell.x - origin.x) * Grid.SIZE, -(cell.y - origin.y) * Grid.SIZE)
+			var at: Vector2i = unit_of(xz, unit)
+			if Rect2i(first, Vector2i(across, across)).has_point(at) and not got.has(at):
+				missed += 1
+	check(missed == 0, "a level larger than the near window: every unit holding a point whose near weight changed is queued (%d missed)" % missed)
+	check(not got.is_empty() and got.size() < held.size(),
+		"a level larger than the near window: a re-centre queues the strips' units (%d), not the level (%d)" % [got.size(), held.size()])
+	check(not got.has(unit_of(camera, unit)), "the unit under the camera, deep inside both windows, is not queued")
+
+func measured_levels(queues: Array[Dictionary]) -> Array[LandBakePlan.LevelState]:
+	var made: Array[LandBakePlan.LevelState] = []
+	for index: int in range(LandBakeScript.LEVEL_UNITS.size()):
+		var queue: Dictionary = queues[index] if index < queues.size() else {}
+		var level := LandBakePlan.LevelState.new(queue, Vector2(8.0, 8.0), 16, LandBakeScript.CHUNK,
+			LandBakeScript.chunk_subdivisions(index, 1024) + 1, LandBakePlan.Cost.new())
+		LandBakePlan.measured(level, 1, 0.5)
+		LandBakePlan.measured(level, 1, 0.5)
+		made.append(level)
+	return made
+
+func order_rules() -> void:
+	var near := Vector2i(8, 8)
+	var far := Vector2i(1, 1)
+	var bare_coarse: Array[Dictionary] = [{far: false, near + Vector2i(1, 0): false}, {}, {Vector2i(14, 14): true}]
+	var made: LandBakePlan.Plan = plan(null, measured_levels(bare_coarse))
+	check(made != null and made.level == 2 and made.bare and made.origin == Vector2i(14, 14),
+		"a unit with nothing to show is drawn before any stale one, whatever its level")
+	var stale_only: Array[Dictionary] = [{far: false, near + Vector2i(1, 0): false}, {near: false}, {near: false}]
+	made = plan(null, measured_levels(stale_only))
+	check(made != null and made.level == 0 and not made.bare and made.origin == near + Vector2i(1, 0) and made.size == 1,
+		"stale units are drawn finest level first, nearest first, a tile of stale units only")
+	var coverage: Array[Dictionary] = [{far: true}, {}, {near: true}]
+	made = plan(null, measured_levels(coverage))
+	check(made != null and made.level == order()[0] and made.bare,
+		"units with nothing to show keep the coverage order (%d first)" % order()[0])
+	check(made.next_pass().bare == made.bare, "a tile's later passes keep what kind of unit it draws")
+
+func bake_rules() -> void:
+	var bake: Node = LandBakeScript.new()
+	var level := LandBakeScript.Level.new()
+	level.units = 64.0
+	level.texels = 1024
+	level.chunks = 16
+	level.origin = Vector2(-40.0, 12.0)
+	var first: Vector2i = bake.first_chunk(level)
+	var unit: float = level.chunk_units()
+	for chunk: Vector2i in square_units(first, level.chunks):
+		level.held[level.slot(chunk)] = chunk
+	bake.levels.append(level)
+	level.queue[first + Vector2i(level.chunks, 0)] = true
+	bake.changed()
+	check(level.queue.size() == level.chunks * level.chunks + 1, "a change with no rectangle queues every unit the level holds")
+	check(level.queue.values().count(true) == 1, "a change marks held units stale and leaves a unit with nothing to show as it was")
+	level.queue.clear()
+	level.queue.clear()
+	var rect := Rect2(Vector2(first) * unit + Vector2(unit * 0.5, unit * 0.5), Vector2(1.0, 1.0))
+	var region: Array[Rect2] = [rect]
+	bake.changed_in(region)
+	var wanted: Array[Vector2i] = []
+	for chunk: Vector2i in square_units(first, level.chunks):
+		if reached(chunk, unit, region, LandBakePlan.CHANGE_REACH):
+			wanted.append(chunk)
+	var got: Array[Vector2i] = []
+	got.assign(level.queue.keys())
+	check(same_units(got, wanted) and got.size() < level.chunks * level.chunks,
+		"a change in a rectangle queues the held units within its reach, not the level")
+	check(not LandBakePlan.tile_touched(first + Vector2i(12, 12), 2, unit, region, LandBakePlan.CHANGE_REACH),
+		"a tile in flight that the changed rectangle's reach misses is not drawn again")
+	check(LandBakePlan.tile_touched(first + Vector2i(1, 1), 2, unit, region, LandBakePlan.CHANGE_REACH),
+		"a tile in flight that the changed rectangle's reach overlaps is drawn again")
+	bake.free()
+
+func near_rules() -> void:
+	var before := Vector4(100.0, 300.0, 96.0, 1.0)
+	check(LandHeight.near_changed(before, before).is_empty(), "the near window that did not move changes nothing")
+	for after: Vector4 in [Vector4(125.0, 300.0, 96.0, 1.0), Vector4(76.0, 330.0, 96.0, 1.0), Vector4(300.0, 600.0, 96.0, 1.0)]:
+		var region: Array[Rect2] = LandHeight.near_changed(before, after)
+		var covered_all: bool = true
+		var nothing_else: bool = true
+		for j: int in range(300):
+			for i: int in range(240):
+				var cell := Vector2(50.0 + float(i) * 1.5, 180.0 + float(j) * 1.5) + Vector2(0.13, 0.29)
+				var differs: bool = not is_equal_approx(LandHeight.near_weight(before, cell), LandHeight.near_weight(after, cell))
+				var inside: bool = region.any(func(rect: Rect2) -> bool: return rect.has_point(cell))
+				covered_all = covered_all and (inside or not differs)
+				var deep: bool = LandHeight.near_weight(before, cell) >= 1.0 and LandHeight.near_weight(after, cell) >= 1.0
+				nothing_else = nothing_else and not (inside and deep)
+		check(covered_all, "every cell whose near weight differs between the windows %s and %s is in the changed region" % [before, after])
+		check(nothing_else, "no cell deep inside both windows %s and %s is in the changed region" % [before, after])
+
 func run() -> void:
+	region_rules()
 	var count: int = LandBakeScript.LEVEL_UNITS.size()
 	var smallest: int = LandBakePlan.TILE_CHUNKS[0]
 	for detail: String in LandBakeScript.DETAIL_TEXELS:

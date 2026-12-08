@@ -1,15 +1,14 @@
 ---
 id: "FIX.862"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "bdc3e4337e0f 2026-12-04"
 prove_by: "startup_in_game_smoke"
-stage: "shots"
-stage_note: "prove red on 2bf649aade only on the exit LEAK count when run alone (checks pass); waits for FIX.986 (the exit walk stops before the script keeper)"
+asked_user: "2026-12-08 bdc3e4337e0f 26bf98903efee4f9 the user decided 2026-12-08 evening: \"I can refresh the page, no need to wait for pictures.\""
 ---
 
 # FIX.862 — Logged in while the game still loads: the room card stays 'At the menu' with its line twice, though the character is in

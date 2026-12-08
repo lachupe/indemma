@@ -7,6 +7,7 @@ const VERTEX_COST: float = 12.0
 const BLIND_PASSES: int = 6
 const STOP_MEASURED: String = "measured"
 const STOP_PREDICTED: String = "predicted"
+const CHANGE_REACH: float = 32.0
 
 class Cost:
 	var last: float = 0.0
@@ -54,7 +55,7 @@ class Plan:
 	var size: int = 0
 	var pass_index: int = 0
 	var passes: int = 1
-	var changed: int = 0
+	var bare: bool = true
 	var stop: String = ""
 	var ms: float = 0.0
 
@@ -64,7 +65,7 @@ class Plan:
 		made.origin = origin
 		made.size = size
 		made.pass_index = pass_index + passes
-		made.changed = changed
+		made.bare = bare
 		return made
 
 	func last_pass() -> int:
@@ -157,6 +158,30 @@ static func tile_chunks(origin: Vector2i, size: int) -> Array[Vector2i]:
 			made.append(origin + Vector2i(i, j))
 	return made
 
+static func grown(region: Array[Rect2], margin: float) -> Array[Rect2]:
+	var made: Array[Rect2] = []
+	for rect: Rect2 in region:
+		made.append(rect.abs().grow(margin))
+	return made
+
+static func touches(chunk: Vector2i, unit: float, reach: Array[Rect2]) -> bool:
+	var square := Rect2(Vector2(chunk) * unit, Vector2(unit, unit))
+	return reach.any(func(rect: Rect2) -> bool: return rect.intersects(square))
+
+static func units_touched(first: Vector2i, across: int, unit: float, held: Array[Vector2i], region: Array[Rect2],
+		margin: float) -> Array[Vector2i]:
+	var reach: Array[Rect2] = grown(region, margin)
+	var made: Array[Vector2i] = []
+	var square := Rect2i(first, Vector2i(across, across))
+	for chunk: Vector2i in held:
+		if square.has_point(chunk) and touches(chunk, unit, reach):
+			made.append(chunk)
+	return made
+
+static func tile_touched(origin: Vector2i, size: int, unit: float, region: Array[Rect2], margin: float) -> bool:
+	var reach: Array[Rect2] = grown(region, margin)
+	return tile_chunks(origin, size).any(func(chunk: Vector2i) -> bool: return touches(chunk, unit, reach))
+
 static func nearest(queue: Dictionary, centre: Vector2) -> Vector2i:
 	var best := Vector2i.ZERO
 	var best_distance: float = INF
@@ -234,18 +259,31 @@ static func plan(flight: Plan, levels: Array[LevelState], order: Array[int], tar
 	for index: int in order:
 		if first_unmeasured < 0 or index < first_unmeasured:
 			tried.append(index)
-	for index: int in tried:
-		var level: LevelState = levels[index]
-		if level.queue.is_empty():
-			continue
-		var single: int = tile_size(levels, index, target_ms)
-		var whole: int = tile_size(levels, index, target_ms, PASSES)
-		var passes: int = passes_for(levels, index, whole, target_ms)
-		var made: Plan = pick_tile(level, whole if passes == PASSES and whole * whole * PASSES >= single * single else single)
-		made.level = index
-		made.passes = passes_for(levels, index, made.size, target_ms)
-		return made
+	var finest_first: Array[int] = tried.duplicate()
+	finest_first.sort()
+	for bare: bool in [true, false]:
+		for index: int in tried if bare else finest_first:
+			var level: LevelState = levels[index]
+			var units: Dictionary = units_of(level.queue, bare)
+			if units.is_empty():
+				continue
+			var single: int = tile_size(levels, index, target_ms)
+			var whole: int = tile_size(levels, index, target_ms, PASSES)
+			var passes: int = passes_for(levels, index, whole, target_ms)
+			var made: Plan = pick_tile(LevelState.new(units, level.centre, level.chunks, level.texels, level.segments, level.cost),
+				whole if passes == PASSES and whole * whole * PASSES >= single * single else single)
+			made.level = index
+			made.passes = passes_for(levels, index, made.size, target_ms)
+			made.bare = bare
+			return made
 	return null
+
+static func units_of(queue: Dictionary, bare: bool) -> Dictionary:
+	var made: Dictionary = {}
+	for chunk: Vector2i in queue:
+		if bool(queue[chunk]) == bare:
+			made[chunk] = true
+	return made
 
 static func match_stamps(passes: PackedInt32Array, drawn: PackedInt64Array, offset: int, captured: int,
 		times: Dictionary) -> Dictionary:

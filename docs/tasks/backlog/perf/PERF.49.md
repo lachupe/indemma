@@ -7,10 +7,10 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "b14a664bf52d 2026-12-05"
-stage: "shots"
 prove_by: "client_actions_smoke,command_engine_smoke,gag_engine_smoke"
+asked_user: "2026-12-08 b14a664bf52d fee050e149f6a486 the user decided 2026-12-08 evening: \"I can refresh the page, no need to wait for pictures.\""
+stage: "user"
 branch: "perf/49-actions-once"
-stage_note: "prove red on 2bf649aade only on the exit LEAK count when run alone (checks pass); waits for FIX.986 (the exit walk stops before the script keeper)"
 ---
 
 # PERF.49 — CommandEngine: gag_of() and hear() rebuild effective_actions() for every line

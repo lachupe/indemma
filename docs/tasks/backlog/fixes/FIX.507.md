@@ -1,14 +1,12 @@
 ---
 id: "FIX.507"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 landed: "1cc773b8e0fd 2026-12-04"
-stage: "user"
-stage_note: "verified by shots 2026-12-07: yes: the floor of 117114 Edge of the Brush is solid earth with no translucent water sheet over it, and the pool's water stops at the north bank below the room ("
 ---
 
 # FIX.507 — A land room moved onto a water reach is covered by the reach's translucent sheet (117114 Edge of the Brush after MAPEDIT.621): the floor reads transparent

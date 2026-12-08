@@ -31,6 +31,8 @@ var surface: WorldSurfaceScript:
 		takeup.surface = value
 var materials: Array[ShaderMaterial] = []
 var _near_bound: int = -1
+var _near_window: NearWindow = null
+var _said_local: Dictionary[String, bool] = {}
 var rings: Array[MeshInstance3D] = []
 var bound: Array[ShaderMaterial] = []
 var origin := Vector3i.ZERO
@@ -43,6 +45,7 @@ var focus_height: float = 0.0
 var noise_texture: ImageTexture
 var paint: LandPaintScript = LandPaintScript.new()
 var _mask_key: String = ""
+var _mask_whole_key: String = ""
 var _build_us: int = 0
 var _centre := Vector2.INF
 
@@ -84,6 +87,7 @@ func _init() -> void:
 	takeup.ways = ways
 	takeup.adopt_chain = textures.adopt_chain
 	takeup.bind_mask = textures.bind_mask
+	takeup.mask_changed = mask_taken
 	takeup.hold_base = hold_base
 	takeup.spaces_index = GroundDiscovery.spaces_index
 	takeup.foot_of = GroundDiscovery.foot_of
@@ -479,6 +483,34 @@ func land_changed() -> void:
 	if land_bake != null:
 		land_bake.changed()
 
+func land_changed_in(cells: Array[Rect2], source: String) -> void:
+	if land_bake == null:
+		return
+	var region: Array[Rect2] = []
+	for rect: Rect2 in cells:
+		region.append(cells_xz(rect, origin))
+	var before: int = int(land_bake.stats["requeued"])
+	land_bake.changed_in(region)
+	if not _said_local.has(source) and not cells.is_empty():
+		_said_local[source] = true
+		print("WorldTerrain: the first local land change from %s: cells %s, world xz %s, %d units queued" % [source, cells,
+			region, int(land_bake.stats["requeued"]) - before])
+
+static func cells_xz(cells: Rect2, at: Vector3i) -> Rect2:
+	var west: float = (cells.position.x - float(at.x)) * Grid.SIZE
+	var north: float = -(cells.end.y - float(at.y)) * Grid.SIZE
+	return Rect2(west, north, cells.size.x * Grid.SIZE, cells.size.y * Grid.SIZE)
+
+static func grounds_cells(texels: Rect2i, west: int, north: int) -> Rect2:
+	return Rect2(west + texels.position.x - 0.5, north - texels.end.y + 0.5, texels.size.x, texels.size.y)
+
+func mask_taken(whole: bool, cells: Rect2) -> void:
+	if whole:
+		land_changed()
+	elif cells.has_area():
+		var region: Array[Rect2] = [cells]
+		land_changed_in(region, "the room mask's arrival")
+
 func near_ground() -> GroundHeight:
 	if surface == null or not surface.loaded or _land_catalogue == null or _land_catalogue.layout == null:
 		return null
@@ -519,15 +551,23 @@ func follow_near(at: Vector2) -> void:
 	if ground == null:
 		return
 	var cell := Vector2(at.x / Grid.SIZE + origin.x, -at.y / Grid.SIZE + origin.y)
-	if NearWindow.of(ground).follow(cell) or _near_bound != NearWindow.of(ground).version:
-		_near_bound = NearWindow.of(ground).version
+	var near: NearWindow = NearWindow.of(ground)
+	var before: Vector4 = near.rect() if near == _near_window else Vector4.ZERO
+	if near.follow(cell) or _near_bound != near.version:
+		var moved: bool = before.w > 0.5 and _near_bound == near.version - 1
+		_near_bound = near.version
+		_near_window = near
 		for each: ShaderMaterial in materials:
-			NearWindow.of(ground).bind(each)
-		if water != null and water.material != null: NearWindow.of(ground).bind(water.material)
+			near.bind(each)
+		if water != null and water.material != null:
+			near.bind(water.material)
 		paint.follow(ground, surface)
 		for each: ShaderMaterial in materials:
 			paint.bind(each)
-		land_changed()
+		if moved:
+			land_changed_in(LandHeight.near_changed(before, near.rect()), "the near window")
+		else:
+			land_changed()
 
 func follow_point(at: Vector2) -> void:
 	_followed = at
@@ -747,14 +787,17 @@ func update_mask(catalogue: MapCatalogue, window: MapWindow) -> void:
 func update_mask_now(catalogue: MapCatalogue, window: MapWindow) -> void:
 	var ground: bool = level > 0 and window.horizon.ground_below.visible
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
-	var key: String = "%d|%d|%d|%d|%s|%s|%d" % [catalogue.get_instance_id(), catalogue.layout.get_instance_id(), level,
-		catalogue.layout.version, ground, window.horizon.kept_level(0).get("ground_version", "none"), policy.map_revision]
+	var whole_key: String = "%d|%d|%d|%d|%s|%s" % [catalogue.get_instance_id(), catalogue.layout.get_instance_id(), level,
+		catalogue.layout.version, ground, window.horizon.kept_level(0).get("ground_version", "none")]
+	var key: String = "%s|%d" % [whole_key, policy.map_revision]
 	if key == _mask_key:
 		textures.update_sight(catalogue)
 		return
 	var started: int = Time.get_ticks_msec()
 	var started_usec: int = Time.get_ticks_usec()
+	var same_frame: bool = whole_key == _mask_whole_key
 	_mask_key = key
+	_mask_whole_key = whole_key
 	_build_us = 0
 	show_owned(catalogue)
 	rooms_drawn = level == 0 or ground
@@ -763,6 +806,11 @@ func update_mask_now(catalogue: MapCatalogue, window: MapWindow) -> void:
 	count("base_us", Time.get_ticks_usec() - started_usec)
 	takeup.mask_texels = takeup.base.texels if rooms_drawn else 0
 	takeup.mask_cells = takeup.mask_texels / (MASK_TEXELS * MASK_TEXELS)
+	var local: bool = same_frame and not takeup.whole_pending()
+	var cells: Array[Rect2] = []
+	for rect: Rect2i in takeup.base.dirty:
+		if rect.has_area():
+			cells.append(grounds_cells(rect, surface.west, surface.north))
 	var handed: int = Time.get_ticks_usec()
 	textures.upload_grounds()
 	takeup.request_mipmaps()
@@ -773,7 +821,10 @@ func update_mask_now(catalogue: MapCatalogue, window: MapWindow) -> void:
 	count("mask_updates")
 	takeup._frame_work_us += Time.get_ticks_usec() - started_usec - _build_us
 	textures.update_sight(catalogue)
-	land_changed()
+	if local:
+		land_changed_in(cells, "the grounds")
+	else:
+		land_changed()
 
 func settle_ground() -> void:
 	textures.upload_grounds()

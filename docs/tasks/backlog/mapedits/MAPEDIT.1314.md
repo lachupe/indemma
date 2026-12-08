@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1314"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,9 +9,6 @@ owner: "unassigned"
 request_id: "b40f3a9e49dc3004fa357dfa079d9adb"
 requested_at: "2026-11-28T12:17:50Z"
 landed: "e235b1438112 2026-12-03"
-stage: "user"
-branch: "fix/tharbad-mouth-1314"
-stage_note: "verified by shots 2026-12-03: yes: 11595-side-north shows two rock slabs with a dark cave opening between them at the north bank, and the overview/close show them where the before picture ha"
 ---
 
 # MAPEDIT.1314 — north lacks an entrance, a cave

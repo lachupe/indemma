@@ -139,6 +139,34 @@ static func near_weight(rect: Vector4, cell: Vector2) -> float:
 	var inside: float = minf(minf(d.x, rect.z - d.x), minf(d.y, rect.z - d.y))
 	return smoothstep(0.0, BLEND_CELLS, inside)
 
+static func near_changed(before: Vector4, after: Vector4) -> Array[Rect2]:
+	var made: Array[Rect2] = []
+	if before == after:
+		return made
+	var old: Rect2 = near_cells(before)
+	var new: Rect2 = near_cells(after)
+	var kept: Rect2 = old.grow(-BLEND_CELLS).intersection(new.grow(-BLEND_CELLS))
+	made.append_array(outside(old, kept))
+	made.append_array(outside(new, kept))
+	return made
+
+static func near_cells(rect: Vector4) -> Rect2:
+	return Rect2(rect.x, rect.y - rect.z, rect.z, rect.z)
+
+static func outside(whole: Rect2, hole: Rect2) -> Array[Rect2]:
+	var made: Array[Rect2] = []
+	var inner: Rect2 = whole.intersection(hole)
+	if not inner.has_area():
+		made.append(whole)
+		return made
+	for strip: Rect2 in [Rect2(whole.position.x, whole.position.y, whole.size.x, inner.position.y - whole.position.y),
+			Rect2(whole.position.x, inner.end.y, whole.size.x, whole.end.y - inner.end.y),
+			Rect2(whole.position.x, inner.position.y, inner.position.x - whole.position.x, inner.size.y),
+			Rect2(inner.end.x, inner.position.y, whole.end.x - inner.end.x, inner.size.y)]:
+		if strip.has_area():
+			made.append(strip)
+	return made
+
 ## The near texture bilinear at the cell coordinates `cell` (the CPU copy of textureLod() on `world_near`), clamped at
 ## its edge. `image` is the near image, `rect` near_rect().
 static func near_height(image: Image, rect: Vector4, cell: Vector2) -> float:

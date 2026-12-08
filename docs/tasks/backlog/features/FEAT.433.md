@@ -52,15 +52,6 @@ The windows' smokes drive pending, refusal and partial results through the offli
 
 Review pages 4, 5, 8 ("Apply the same pending, error, empty and selected states across each flow").
 
-## Question for the user
-
-Taste calls the ticket left open, taken nearest the standing UI decisions:
-
-- Colours: done is `good`, a quote `accent`, partial `partial`, refused `warning`, pending `text_dim`. Keep, or done in plain `text` so that only trouble is coloured?
-- A pending action is given up after 20 s ("No answer seen from MUME; nothing was resent."). Longer or shorter?
-- The inventory's own status line still repeats MUME's line for a gift (other inventory actions use it); the gift's receipt stands in give mode's strip. Move every inventory action onto receipts (FEAT.434 onwards), or keep the line?
-- Loot without MUME's words: a take MUME refused says "Nothing was taken; MUME's answer is in the log." (the bare `get` gives no confirmed reply). Enough, or wait for MMapper to confirm `get` as it does item commands?
-
 ## Handoff / resume
 
 Updated: 2026-12-01 CET
@@ -89,3 +80,37 @@ Landed (see `landed:`); recorded 2026-12-02 by the Release build session from th
 - Loot, give, shop and inn: a receipt beside the button shows what happened; the buttons wait while one is pending.
 
 Still open: the guild, skills and trophies windows report on the status line only (FEAT.434).
+
+## Answer 2026-12-08
+
+The question: Colours: done is `good`, a quote `accent`, partial `partial`, refused `warning`, pending `text_dim`. Keep, or done in plain `text` so that only trouble is coloured?
+
+The user's words (tools/accept.py, 2026-12-08-2309.json):
+
+> I have no idea
+
+## Answer 2026-12-08
+
+The question: A pending action is given up after 20 s ("No answer seen from MUME; nothing was resent."). Longer or shorter?
+
+The user's words (tools/accept.py, 2026-12-08-2309.json):
+
+> 20 is too much for actions in mume, i think
+
+## Answer 2026-12-08
+
+The question: The inventory's own status line still repeats MUME's line for a gift (other inventory actions use it); the gift's receipt stands in give mode's strip. Move every inventory action onto receipts (FEAT.434 onwards), or keep the line?
+
+The user's words (tools/accept.py, 2026-12-08-2309.json):
+
+> Which receipts are you taslkin about?
+> inventory receipts are long gone, nevermind them
+
+## Answer 2026-12-08
+
+The question: Loot without MUME's words: a take MUME refused says "Nothing was taken; MUME's answer is in the log." (the bare `get` gives no confirmed reply). Enough, or wait for MMapper to confirm `get` as it does item commands?
+
+The user's words (tools/accept.py, 2026-12-08-2309.json):
+
+> I do not understand. get returns Ok. or some failure messages. 
+> Not sure what you mean.
