@@ -1,21 +1,9 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# Fast rooms on by default (FastRooms, 2026-10-10) where the native library is not there: the C++ band body falls back
-# to GDScript's quietly -- no warning, no error, one start line that says why -- and the rest of fast rooms (two plan
-# workers) stays on. The library is hidden through BandBodies' test hook (INDEMMA_NATIVE_LIBRARY
-# naming a .gdextension that is not there), which takes the same path as a checkout without the .so. Also the bundle's
-# switch: on with nothing said, off with INDEMMA_FAST_ROOMS=0, and a part's own switch winning over it. And where the
-# library does load, that Engine's meta lets the body go when the root leaves the tree, while the extension is still
-# loaded: kept there until Engine itself was deleted, it was unreferenced through freed code at exit, the release
-# build's "double free or corruption" (FIX.118). No map.
-#
-#   ./run.sh --headless --script tests/native_fallback_smoke.gd
-
 var failed: bool = false
 var _noise := NativeNoise.new()
 
-## Counts the warnings and errors that speak of the native library while it is hidden.
 class NativeNoise extends Logger:
 	var said: int = 0
 	func _log_error(_function: String, _file: String, _line: int, code: String, rationale: String,
@@ -51,6 +39,7 @@ func switches() -> void:
 	OS.set_environment(BandBodies.NATIVE_ENV, "1")
 	check(BandBodies.native_wanted(), "a part's own switch wins over the bundle's off")
 	OS.unset_environment(BandBodies.NATIVE_ENV)
+	OS.unset_environment(FastRooms.ENV)
 
 func hidden() -> void:
 	if FastRooms.has_flag(FastRooms.OFF_FLAG):
@@ -70,8 +59,6 @@ func hidden() -> void:
 	check(Engine.has_meta(FastRooms.SAID_META), "the start line was printed")
 	check(BandBodies.native() == null, "asked again, it does not try again")
 
-## FIX.118: the loaded body is let go when the root leaves the tree (after every node's _exit_tree, before the
-## extension is unloaded), not kept in Engine's meta until Engine is deleted. Skipped where the library is not built.
 func let_go_at_quit() -> void:
 	OS.unset_environment(BandBodies.LIBRARY_ENV)
 	BandBodies.forget_native()
