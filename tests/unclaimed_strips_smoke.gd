@@ -58,7 +58,6 @@ func partial_cell(side: int) -> void:
 	check((report["unclaimed_strips"] as Array).size() == 1 and report["unclaimed_strips"][0]["side"] == Grid.SIDES[side], "Report names the source room's side")
 	check("Unclaimed town strips (1)" in MapReportTool.as_text(report), "Text report includes the diagnostic")
 	check((MapMeasures.measure(map, map.layout, BakedFixture.baking(overlay), ["Elsewhere"])["unclaimed_strips"] as Array).is_empty(), "Area filter excludes unrelated strips")
-	# Put the neighbour back at full size; the incomplete-layout finding must disappear.
 	LayoutSpaces.apply_spaces(map.layout, {})
 	check(SideGaps.runs(map.layout, "1", side).is_empty(), "Full neighbouring cell clears the finding")
 	view.free()

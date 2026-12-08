@@ -779,12 +779,10 @@ func roof_snow() -> void:
 		"In summer it has little: %.2f" % ground.estimate("105").x)
 	clock.season = "winter"
 	ground.advance(GroundCover.REFRESH + 0.1)
-	# What MUME says of the ground round the character wins over the climate, a clear day included.
 	weather.receive("MMapper.Weather.Ground", {"snow": "none", "frost": "none", "ice": "none", "entered": true,
 		"room": {"serverId": 9005}})
 	ground.advance(0.0)
 	check(ground.estimate("105").x == 0.0, "A report of no snow in the cold region is believed: %.2f" % ground.estimate("105").x)
-	# Snow falling where the body stands lays some on the rooms round it that MUME said nothing of, roofs included.
 	weather.set_preview("snow")
 	lighting.sky = SkyRule.OPEN
 	lighting.mix["snow"] = 1.0

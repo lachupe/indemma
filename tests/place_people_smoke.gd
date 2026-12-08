@@ -33,7 +33,6 @@ func run() -> void:
 	overlay.data["areas"]["Havens"] = {"region": "havens", "culture": "elven"}
 	for id: String in ["1", "2", "3", "4"]:
 		LayoutOrder.add_room(map, id, Vector3i(int(id) * 2, 0, 0), "CITY", {}, {"area": "Havens"})
-	# A reading and a layer that say other builders than the record: the record wins.
 	overlay.set_room_entry("1", {"culture": "elven", "materials": {"culture": "elven"}})
 	overlay.set_room_entry("3", {"materials": {"culture": "orcish"}})
 	PlacePeople.use_record({"rooms": {"1": ["dwarven", "room reading"], "2": ["elven", "region"], "3": ["mannish", "spread"]}})

@@ -110,7 +110,6 @@ func check_drawn(lines: Array[Dictionary], terrain: String, bridge: bool) -> voi
 		"A wooden chest stands in the corner.\nA large bookshelf sits against the wall.\nA throne stands here.\nA torch burns on the wall.")
 	var overlay := MapOverlay.new()
 	var hand: Array = lines.duplicate(true)
-	# A legacy hand line on the floor item's own spot, and the words' props round it: a crowded room.
 	hand.append({"prop": "barrel", "at": [1.5, 4.5], "evidence": "test: a legacy line on the same spot"})
 	var ids: Array = []
 	var counted: Dictionary[String, int] = {}
@@ -163,7 +162,6 @@ func check_drawn(lines: Array[Dictionary], terrain: String, bridge: bool) -> voi
 		if line["anchor"] == "ceiling":
 			var ceiling: float = RoomCeiling.height_over(view, map, overlay, Vector3(at.x, 0.0, at.z))
 			check(absf(holder.position.y + tall - (ceiling - float(line["drop"]))) < 0.01, "%s: %s hangs its top %.2f under the ceiling" % [label, id, float(line["drop"])])
-	# The words' items of the suppressed kinds are gone, the hand's exact items are not.
 	for child: Node in group.get_children():
 		if not bool(child.get_meta("exact", false)) and str(child.get_meta("origin", "")) != "hand":
 			check(not str(child.get_meta("kind", "")) in ["throne", "torch", "chest"], "%s: the words' %s is suppressed" % [label, child.get_meta("kind", "")])

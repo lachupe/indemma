@@ -27,7 +27,6 @@ func run() -> void:
 	var map := MapCatalogue.new()
 	map.index_room({"room_id": "5", "server_id": "705", "name": "The Crown of Arnor Inn", "map_position_enu": [0, 0, 0],
 		"fields": {"terrain": ["CITY"], "mobflag": ["RENT"], "description": ["A large rectangular room."]}, "exits": {}})
-	# Its only way out, south (FIX.364: the armourer of the King's Armoury stood in the only doorway).
 	map.index_room({"room_id": "6", "server_id": "706", "name": "A Street", "map_position_enu": [0, -1, 0],
 		"fields": {"terrain": ["CITY"]}, "exits": {}})
 	map.rooms["5"]["exits"]["south"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["6"]}

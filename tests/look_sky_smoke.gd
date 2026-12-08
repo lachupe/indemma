@@ -24,14 +24,11 @@ func room(id: String, terrain: String, description: String = "", sundeath: Strin
 
 func run() -> void:
 	var catalogue := MapCatalogue.new()
-	# An open frame: fields in a row; "2" is the room a reading puts under rock.
 	catalogue.index_room(room("1", "FIELD", "A meadow under the sky.", "", [0, 0, 0]))
 	catalogue.index_room(room("2", "FIELD", "A low hollow under a hill.", "", [2, 0, 0]))
 	catalogue.index_room(room("3", "FIELD", "A meadow under the sky.", "", [4, 0, 0]))
-	# The sun flag's rooms: SUNDEATH given a look_sky under rock, NO_SUNDEATH given an open one.
 	catalogue.index_room(room("4", "FIELD", "A meadow under the sky.", "SUNDEATH", [6, 0, 0]))
 	catalogue.index_room(room("5", "INDOORS", "A counter and shelves of goods.", "NO_SUNDEATH", [8, 0, 0]))
-	# A shop a reading roofs over the street: "6" a city room, roofed for the look.
 	catalogue.index_room(room("6", "FIELD", "A stall under the sky.", "", [10, 0, 0]))
 	var overlay := MapOverlay.new()
 
@@ -48,23 +45,19 @@ func run() -> void:
 	SkyRule.forget(catalogue)
 	check_eq(BakedFixture.layout(catalogue, overlay), "", "the made-up map's layout is baked")
 
-	# Membership: what the space rules read is the same, and the room's sky for them is the open sky as before.
 	check(SpaceRulesLoad.fingerprint(overlay) == before, "A look_sky leaves what the space rules read unchanged")
 	if catalogue.layout != null:
 		check(str(catalogue.layout.frame_of("2")) == frame_before, "The room stays in its frame: %s" % frame_before)
 	check(SkyRule.on(catalogue, overlay).sky("2") == SkyRule.OPEN, "Its stated sky (the space rules' and the layout's) stays open")
-	# The look: under rock.
 	check(SkyRule.on(catalogue, overlay).look_sky("2") == SkyRule.UNDERGROUND, "It is drawn under rock")
 	check(SkyRule.on(catalogue, overlay).look_sky("1") == SkyRule.OPEN, "Its neighbours stay open")
 	var ceiling: String = RoomCeiling.ceiling_kind(catalogue, overlay, "2")
 	check(ceiling in [RoomCeiling.ROCK, RoomCeiling.HEWN, RoomCeiling.CUT], "It has a rock ceiling: '%s'" % ceiling)
 	check(RoomCeiling.ceiling_kind(catalogue, overlay, "1") == "", "Its open neighbour has none")
 	check(WallKitRule.roofed("FIELD", overlay.resolve(catalogue, "2")), "Its wall kit is the covered one")
-	# A roofed look: a building's roof and walls (MapBuildings.encloses()) and a ceiling.
 	check(SkyRule.on(catalogue, overlay).look_sky("6") == SkyRule.ROOFED and MapBuildings.encloses(catalogue, overlay, "6"),
 		"A look_sky roofed is drawn as a building")
 	check(RoomCeiling.ceiling_kind(catalogue, overlay, "6") != "", "and has a ceiling")
-	# The sun flag wins.
 	check(SkyRule.on(catalogue, overlay).look_sky("4") == SkyRule.OPEN, "A SUNDEATH room stays under the open sky")
 	check(catalogue.field("4", "sundeath", "") == "SUNDEATH", "and keeps its sun flag")
 	check(SkyRule.on(catalogue, overlay).look_sky("5") == SkyRule.ROOFED, "A NO_SUNDEATH room is never drawn open by a look_sky")

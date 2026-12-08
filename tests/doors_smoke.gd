@@ -33,8 +33,6 @@ func run() -> void:
 	var wording: String = check_wording()
 	var map := MapCatalogue.new()
 	var overlay := MapOverlay.new()
-	# Pairs of rooms joined by a door across the east side of the first: a cave, a hall and a field (a gate between fields
-	# is a timber gate in a fence, docs/current/room-rendering.md "Doors").
 	var pairs: Dictionary = {"natural": ["10", "11", "CAVERN"], "worked": ["20", "21", "INDOORS"], "field": ["30", "31", "FIELD"]}
 	var row: int = 0
 	for family: String in pairs:
@@ -42,22 +40,18 @@ func run() -> void:
 		add_room(map, pair[0], Vector3i(0, row, 0), pair[2])
 		add_room(map, pair[1], Vector3i(1, row, 0), pair[2])
 		row += 1
-	# A hidden nameless door is flush (door_words_smoke): the worked hall's kit doorway is measured on a plain one.
 	for at: int in [0, 1]: add_room(map, str(22 + at), Vector3i(3 + at, 1, 0), "INDOORS")
 	door(map, "22", "east", "23", "", false); door(map, "23", "west", "22", "", false)
 	pairs.erase("worked"); pairs["plain"] = ["22", "23", "INDOORS"]
-	# Named on the far side only, as 36 secret doors in adra.xml are.
 	door(map, "10", "east", "11", "", true)
 	door(map, "11", "west", "10", "boulder", true)
 	door(map, "20", "east", "21", "", true)
 	door(map, "21", "west", "20", "", true)
 	door(map, "30", "east", "31", "gate", false)
 	door(map, "31", "west", "30", "gate", false)
-	# A trapdoor up out of the field.
 	add_room(map, "32", Vector3i(0, 2, 1), "FIELD")
 	door(map, "30", "up", "32", "trapdoor", false)
 	door(map, "32", "down", "30", "trapdoor", false)
-	# Two caves with a way out east onto a field, open and through a door: each a wall of rock with a hole (CaveKit.segments()).
 	add_room(map, "40", Vector3i(0, 3, 0), "CAVERN")
 	add_room(map, "41", Vector3i(1, 3, 0), "FIELD")
 	map.rooms["40"]["exits"]["east"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["41"]}
@@ -66,13 +60,10 @@ func run() -> void:
 	add_room(map, "51", Vector3i(1, 4, 0), "FIELD")
 	door(map, "50", "east", "51", "", false)
 	door(map, "51", "west", "50", "", false)
-	# A secret door named bushes between two fields: made of growth (MapPresentation.door_family()).
 	add_room(map, "60", Vector3i(0, 5, 0), "FIELD")
 	add_room(map, "61", Vector3i(1, 5, 0), "FIELD")
 	door(map, "60", "east", "61", "bushes", true)
 	door(map, "61", "west", "60", "bushes", true)
-	# A gate on open ground to a room further off, with the field's way up in the middle of that side: the gate stands off
-	# the middle (MapRoomView.door_slot()), and people leaving by it walk to it (FIX.13).
 	add_room(map, "70", Vector3i(0, 6, 0), "FIELD")
 	add_room(map, "71", Vector3i(4, 6, 0), "FIELD")
 	add_room(map, "72", Vector3i(0, 6, 1), "FIELD")
@@ -93,14 +84,11 @@ func run() -> void:
 	check(str(map.rooms["10"]["exits"]["east"]["door_name"]).is_empty(), "without writing the name into the catalogue")
 	check(MapPresentation.door_name(map, "20", "east").is_empty(), "A door named on neither side has no name")
 
-	# The doors' ways as the bake's "sides" rows give them, made from the same door records (WayObject draws every side's leaf; no bake here).
 	WayFixture.inject(map, overlay)
-	# Full-map mode shows a secret door as found: the door is learned here, so its leaf stands (check_unfound_named() turns the mode on).
 	for id: String in map.rooms:
 		for direction: String in map.rooms[id]["exits"]:
 			if "HIDDEN" in (map.rooms[id]["exits"][direction] as Dictionary).get("door_flags", []):
 				DiscoveryPolicy.of(map).learn(id, direction)
-	# The gate of room 70 stands off the middle of its side, beside its way up (the row's window, as the bake lays it).
 	WayRecords.sides(map)["70:east|71:west"]["faces"]["a"]["window"]["at"] = [2.0, -3.0]
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	app = load("res://scenes/world.tscn").instantiate()
@@ -109,7 +97,6 @@ func run() -> void:
 	app.link = OfflineLink.new()
 	app.persist_settings = false
 	root.add_child(app)
-	# The exits' raw flags are a developer's since the room card (docs/current/hud-and-input.md, "Room card, thing card and examine dialog"): read with the Developer menu on.
 	app.hud.menu.registry.set_developer(true)
 	current_scene = app
 	app.catalogue = map
@@ -119,10 +106,8 @@ func run() -> void:
 	await await_frames_until(func() -> bool: return app.window.drawn_whole())
 	for frame: int in range(30): await process_frame
 	var fits: PackedStringArray = []
-	# The arch and walls round a doorway are the bake's (SideDraw, FEAT.67): a made-up map has no bake, so only the field's gate is asked here.
 	var gate_leaves: int = 0
 	for id: String in [pairs["field"][0], pairs["field"][1]]:
-		# The copy the window shows (MapWindow.shown_copy(); the other is freed, ARCH.15).
 		var copy: Array = app.window.shown_copy(id, 2 if id == pairs["field"][0] else 0)
 		var field: MapRoomView = copy[0]
 		var field_side: int = copy[1]
@@ -145,14 +130,10 @@ func run() -> void:
 		check(posts == 0 and clump.any(func(one: MeshInstance3D) -> bool: return str(one.get_meta("made", "")).begins_with("growth")),
 			"Its leaf is a clump of the hedge, with no posts or lintel of timber: %d pieces, %d not leaf" % [clump.size(), posts])
 
-	# A secret door's name stands over it with a ◇, from both sides when the map names it on one ("◇ name"
-	# over named secret doors, the user, 2026-09-30); one named on neither side has no words over it
-	# ("Why do we write 'secret exit' over some exits at all?", the user, 2026-09-30).
 	check(label_text(app.window.views["10"], 2) == "◇ boulder" and label_text(app.window.views["11"], 0) == "◇ boulder"
 		and label_text(app.window.views["20"], 2).is_empty(),
 		"A named secret door is labelled ◇ and its name from both sides, an unnamed one not at all: %s" % [[label_text(app.window.views["10"], 2),
 			label_text(app.window.views["11"], 0), label_text(app.window.views["20"], 2)]])
-	# On the copy the window shows (MapWindow.shown_copy(); the other is freed, ARCH.15).
 	var secret: Array = app.window.shown_copy("10", 2)
 	var plain: Array = app.window.shown_copy("20", 2)
 	check(way_leaf_pieces(secret[0], Grid.SIDES[secret[1]]) + way_leaf_pieces(app.window.views["11"], "west") > 0 \
@@ -163,8 +144,6 @@ func run() -> void:
 	check(label_text(app.window.views["30"], 2) == "gate", "An ordinary named door is labelled with its name alone")
 	app.navigator.confirm_room("10", true)
 	var panel: String = app.hud.info.exits_text()
-	# HUD v1 round 4 (the user, 2026-10-11): a known door, secret or not, is on the exits line, [east] shut and (east)
-	# open, named on the doors' line under it ("e: boulder"); the flags line is the Developer menu's.
 	check("[east]" in panel.get_slice("\n", 0) and "e: boulder" in panel, "With no session a secret door is shut: [east] on the exits line, named under it: " + panel)
 	app.navigator.confirm_room("20", true)
 	panel = app.hud.info.exits_text()

@@ -299,8 +299,6 @@ func exits_line() -> String:
 func check_panel() -> void:
 	var map := MapCatalogue.new()
 	var overlay := MapOverlay.new()
-	# The hall "1" (MUME's 501): a plain way north, a named door east, a locked door south, a named secret door west,
-	# an unnamed secret door up, an unnamed door down.
 	add_room(map, "1", Vector3i(0, 0, 0))
 	add_room(map, "2", Vector3i(0, 1, 0))
 	add_room(map, "3", Vector3i(1, 0, 0))
@@ -314,10 +312,8 @@ func check_panel() -> void:
 	join(map, "1", "west", "5", true, "panel", ["HIDDEN"])
 	join(map, "1", "up", "6", true, "", ["HIDDEN"])
 	join(map, "1", "down", "7", true)
-	# Two halls with no way between them, far off: MUME lists one.
 	add_room(map, "8", Vector3i(0, 6, 0))
 	add_room(map, "9", Vector3i(1, 6, 0))
-	# The gate's and the vault's ways as the bake's "sides" rows give them (FIX.794: WayObject draws every side's leaf; no bake here).
 	for way: Array in [["1", 2, "3"], ["1", 3, "4"]]:
 		var way_row: Dictionary = WayFixture.row_between(way[0], way[1], way[2], {"kind": "plank", "material": "timber"})
 		WayRecords.sides(map)[str(way_row["key"])] = way_row
@@ -327,7 +323,6 @@ func check_panel() -> void:
 	app.link = OfflineLink.new()
 	app.persist_settings = false
 	root.add_child(app)
-	# The exits' raw flags are a developer's since the room card (docs/current/hud-and-input.md, "Room card, thing card and examine dialog"): read with the Developer menu on.
 	app.hud.menu.registry.set_developer(true)
 	current_scene = app
 	app.catalogue = map
@@ -343,7 +338,6 @@ func check_panel() -> void:
 	var shut: String = "Exits: north, [east], [south], [west], [up], [down]\nw: panel, u: door\nFlags: hidden:w,u · needkey:s"
 	check(panel() == shut, "With no session every door is written shut, in square brackets, a secret one too (HUD v1 round 4), the secret ones by name (FEAT.27), and the flags:\n%s" % panel())
 	check(not app.discovery.discovery_door_open("1", "east") and not doors.is_open("501", "east"), "and none is open")
-	# The arrival: the gate open, the vault locked, the secrets not found, the door down shut.
 	app.link.feed([["Room.Info", {"id": 501, "name": "Room 1", "exits": {
 		"n": {"id": 502},
 		"e": {"id": 503, "name": "gate", "flags": ["door"]},
@@ -357,30 +351,23 @@ func check_panel() -> void:
 		"The explorer's own question (discovery_door_open) reads the same state")
 	var near: MapRoomView = app.window.views.get("1")
 	var far: MapRoomView = app.window.views.get("3")
-	# The gate is one edge: the window shows one copy of it and frees the other (ARCH.15); asked from either room, it answers for the copy
-	# shown (WayLid.edge_copy()), whose window is empty (WayObject: open, nothing stands in it).
 	var gate: Array = app.window.shown_copy("1", 2)
 	check(near != null and far != null and WayObject.open_at(near, "east") and WayObject.open_at(far, "west") and not WayObject.open_at(near, "south") and not WayObject.open_at(near, "down")
 		and not gate.is_empty() and shown_empty(gate[0], Grid.SIDES[gate[1]]) and not shown_empty(near, "south"),
 		"and the windows stand so: the gate open from both rooms and empty, the vault shut with its leaf in it, the door down shut")
-	# The vault unlocked and opened.
 	app.link.feed([["Room.UpdateExits", {"s": {"id": 504, "name": "vault", "flags": ["door"]}}]])
 	check(exits_line() == "Exits: north, (east), (south), [west], [up], [down]" and doors.swings == 1, "The vault unlocked and opened: " + exits_line())
-	# The secret door west found open, and shut again.
 	app.link.feed([["Room.UpdateExits", {"w": {"id": 505, "name": "panel", "flags": ["door", "hidden"]}}]])
 	check(exits_line() == "Exits: north, (east), (south), (west), [up], [down]" and doors.listed.has("west"), "The secret door west found open: " + exits_line())
 	app.link.feed([["Room.UpdateExits", {"w": false}]])
 	check(exits_line() == "Exits: north, (east), (south), [west], [up], [down]" and not doors.listed.has("west"),
 		"and gone from MUME's exits, shut again, at once though its leaf waits out its second: " + exits_line())
 	check(doors.waiting.has("west") and doors.shown["west"], "(the leaf waits: %s)" % [doors.waiting])
-	# The unnamed secret door up, and the unnamed door down.
 	app.link.feed([["Room.UpdateExits", {"u": {"id": 506, "flags": ["door", "hidden"]}, "d": {"id": 507, "flags": ["door"]}}]])
 	check(exits_line() == "Exits: north, (east), (south), [west], (up), (down)", "The unnamed secret door up and the door down opened in one message: " + exits_line())
-	# The same room restated with the vault locked again and nothing else listed but north and the gate.
 	app.link.feed([["Room.Info", {"id": 501, "name": "Room 1", "exits": {
 		"n": {"id": 502}, "e": {"id": 503, "name": "gate", "flags": ["door"]}, "s": {"id": 504, "name": "vault", "flags": ["door", "closed", "locked"]}}}]])
 	check(exits_line() == "Exits: north, (east), [south], [west], [up], [down]", "The room restated: what it no longer lists is shut: " + exits_line())
-	# The panel on another room than the body's: only the body's room is known.
 	app.navigator.confirm_room("3", true)
 	check(panel() == "Exits: [west]", "The room across the open gate, shown while the body is in the hall, writes the gate shut: only the body's room is known:\n" + panel())
 	app.link.feed([["Room.UpdateExits", {"e": {"id": 503, "name": "gate", "flags": ["door", "closed"]}}]])
@@ -389,7 +376,6 @@ func check_panel() -> void:
 	check(exits_line() == "Exits: north, [east], [south], [west], [up], [down]", "Back on the body's room the panel has the gate shut: " + exits_line())
 	app.link.feed([["Room.UpdateExits", {"e": {"id": 503, "name": "gate", "flags": ["door"]}}]])
 	check(exits_line() == "Exits: north, (east), [south], [west], [up], [down]", "and open again: " + exits_line())
-	# The body leaves through the gate while the panel shows the hall.
 	app.link.feed([["Room.Info", {"id": 503, "name": "Room 3", "exits": {"w": {"id": 501, "name": "gate", "flags": ["door"]}}}]])
 	check(panel() == shut, "The room left is written shut again:\n" + panel())
 	check(doors.room == "503" and doors.is_open("503", "west") and not doors.is_open("501", "east"), "and DoorState knows the new room alone")
@@ -398,16 +384,13 @@ func check_panel() -> void:
 	near = app.window.views.get("3")
 	var shown_gate: Array = app.window.shown_copy("3", 0)
 	check(near != null and WayObject.open_at(near, "west") and not shown_gate.is_empty() and shown_empty(shown_gate[0], Grid.SIDES[shown_gate[1]]), "and its window is empty, the door open")
-	# The session gone.
 	app.link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "disconnected"}]])
 	check(panel() == "Exits: [west]" and doors.room.is_empty(), "MUME gone: the gate is written shut:\n" + panel())
 	check(near != null and not WayObject.open_at(near, "west"), "and its door shut")
-	# The link gone (the explorer's forget hook).
 	app.link.feed([["Room.Info", {"id": 503, "name": "Room 3", "exits": {"w": {"id": 501, "name": "gate", "flags": ["door"]}}}]])
 	check(panel() == "Exits: (west)", "Open again on the next Room.Info")
 	app.session_controller.on_link_state("disconnected")
 	check(panel() == "Exits: [west]" and doors.room.is_empty() and doors.open.is_empty(), "The link gone: shut, and forgotten:\n" + panel())
-	# A way MUME lists where the map has a wall.
 	app.navigator.confirm_room("8", true)
 	for frame_index: int in range(6): await process_frame
 	check(panel() == "Exits: none mapped", "A hall the map gives no way out of: " + panel())

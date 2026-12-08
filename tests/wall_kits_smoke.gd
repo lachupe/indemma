@@ -286,8 +286,6 @@ func build_overlay() -> MapOverlay:
 	overlay.set_room_entry("14", {"materials": {"walls": "timber"}})
 	overlay.set_room_entry("15", {"props": ["lamp"]})
 	overlay.set_room_entry("22", {"props": ["lamp"]})
-	# Who built each room (the people step's record, made up as bake/folk.py would decide it from these layers): the region's people, a
-	# reading's, the elven area's; the town of Men and the valley name nobody.
 	var rooms: Dictionary = {"2": ["dwarven", "room reading"], "13": ["mannish", "room reading"], "40": ["elven", "area"]}
 	for id: String in ["1", "3", "4", "5"]:
 		rooms[id] = ["dwarven", "region"]
