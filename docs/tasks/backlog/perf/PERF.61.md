@@ -1,13 +1,15 @@
 ---
 id: "PERF.61"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "Land build"
-stage: "gate"
+owner: "unassigned"
+landed: "f7c7e674b028 2026-12-08"
+stage: "shots"
 branch: "claude/heuristic-tu-f45c9c"
+stage_note: "landed 2026-12-08; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.61 — A local change of the land requeues its own chunks
