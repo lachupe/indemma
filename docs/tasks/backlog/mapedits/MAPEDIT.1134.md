@@ -83,6 +83,11 @@ Outcome / batch / undo / visual acceptance: pending.
 
 Worker 2026-12-01 (branch mapedit/land-rest-1201): left open. No hand line touches 106087; the only one beside it is MAPEDIT.1059's swap (done, your own ask: 106086 in the north half of (531,-85), 123140 in the south half). (The question is under `## Question for the user`.)
 
-## Question for the user
+## Answer 2026-12-08
 
-Should that swap be undone so that 106086 stands in its whole cell again and the way east is straight?
+The question: Should that swap be undone so that 106086 stands in its whole cell again and the way east is straight?
+
+The user's words (tools/accept.py, 2026-12-08-2309.json):
+
+> No, the swap is correct. east leads into 106086, which is east and then in the norther part of the eatern room. 
+> however going east draws the following animation: the char goes south, then south east, lands south of the eastern room and then goes back north and in the northern part of the room. I can also see the "tracks" of this "fake road".

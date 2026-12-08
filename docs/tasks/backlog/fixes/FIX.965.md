@@ -42,9 +42,6 @@ The user's complaint came from the sound gallery made 2026-12-06 14:35, before t
 Left as designed, not compensation: bed.ruin -2 dB and bed.tomb -6 dB are quieter variants on purpose (ruin shares wind_bare with wasteland and forest_dead; a tomb is near silence).
 Not this ticket: forest_dark sounding busy ("packed with strange noise") at the same loudness is the choice of its source, a wind recording; FEAT.553 (a quiet bed plus occasional single sounds) is the fix.
 
-## Question for the user
-- Do forest-dark and mountain now sit right against the other beds (listen on https://claude.ai/artifact/LnLXxGXogD4Zoy62p16r2J or in the game)?
-
 ## Handoff / resume
 
 Updated: 2026-12-06 CET
@@ -55,3 +52,11 @@ Implemented: nothing
 Validation: none
 Next action: see Acceptance
 Blockers / unverified: none
+
+## Answer 2026-12-08
+
+The question: Do forest-dark and mountain now sit right against the other beds (listen on https://claude.ai/artifact/LnLXxGXogD4Zoy62p16r2J or in the game)?
+
+The user's words (tools/accept.py, 2026-12-08-2309.json):
+
+> They sounds read nice now

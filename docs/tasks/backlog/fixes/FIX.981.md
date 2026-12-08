@@ -1,7 +1,7 @@
 ---
 id: "FIX.981"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -9,7 +9,6 @@ owner: "unassigned"
 landed: "8ae58a572755 2026-12-07"
 prove_by: "float_smoke,ground_edges_smoke,test_gate_results.py,test_handover_check.py"
 asked_user: "2026-12-08 8ae58a572755 272d46959a627802 the user decided 2026-12-08 evening: \"I can refresh the page, no need to wait for pictures.\""
-stage: "user"
 ---
 
 # FIX.981 — The shared-reds rule compares the test name only: a red that changed its cause under the same name is accepted

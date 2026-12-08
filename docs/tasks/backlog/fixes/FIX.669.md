@@ -1,7 +1,7 @@
 ---
 id: "FIX.669"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -9,7 +9,6 @@ owner: "unassigned"
 landed: "b1114585f423 2026-12-04"
 prove_by: "town_sides_smoke"
 asked_user: "2026-12-08 b1114585f423 8f417523680feda1 the user decided 2026-12-08 evening: \"I can refresh the page, no need to wait for pictures.\""
-stage: "user"
 ---
 
 # FIX.669 — town_sides_smoke: lids missing or wrong at 11905, 1983, 2044, 1389

@@ -85,10 +85,10 @@ Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): not spec
 
 Map-edit worker, 2026-12-01 (branch mapedit/land-300-1201): left open. (The question is under `## Question for the user`.)
 
-## Question for the user
+## Answer 2026-12-08
 
-Which three rooms make the instance at Inside the Dark Well 7316 (the well, the damp passage and the foxhole?), and should it be one instance with the foxhole's space or a new one?
+The question: Which three rooms make the instance at Inside the Dark Well 7316 (the well, the damp passage and the foxhole?), and should it be one instance with the foxhole's space or a new one? Note 2026-12-03 (ways trial of FIX.795, fix795-trial5 cave-rope-up): 7316 Inside the Dark Well is still drawn as a room of the open snowy land, not inside a well. The well's rope there was drawn as a slab, fixed in FIX.795 (a rope hangs from its opening, WayRules.HANGING). This ticket's question to the user is still open.
 
-Note 2026-12-03 (ways trial of FIX.795, fix795-trial5 cave-rope-up): 7316 Inside the Dark Well is still drawn as a room of the open snowy land,
-not inside a well. The well's rope there was drawn as a slab, fixed in FIX.795 (a rope hangs from its opening, WayRules.HANGING). This
-ticket's question to the user is still open.
+The user's words (tools/accept.py, 2026-12-08-2309.json):
+
+> 7316, 7315, 7314

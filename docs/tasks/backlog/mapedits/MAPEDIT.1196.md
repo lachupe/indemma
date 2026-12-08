@@ -85,6 +85,10 @@ Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): tried (s
 
 Map-edit worker, 2026-12-01 (branch mapedit/land-300-1201): left open: needs layout work, not a line (see the 11-27 handoff: adding 6923 to space:entrance-to-a-dreadful-cave refits the space and drops Very Steep Passage 119854's way down). (The question is under `## Question for the user`.)
 
-## Question for the user
+## Answer 2026-12-08
 
-Is the western instance the Dreadful Cave's (space:entrance-to-a-dreadful-cave)?
+The question: Is the western instance the Dreadful Cave's (space:entrance-to-a-dreadful-cave)?
+
+The user's words (tools/accept.py, 2026-12-08-2309.json):
+
+> Yes, this is the instance, west is the door, north also leads into the same instance through fall room

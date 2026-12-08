@@ -1,14 +1,14 @@
 ---
 id: "FIX.645"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "379d3c013d64 2026-12-04"
-stage: "user"
-stage_note: "verified by shots 2026-12-07: yes: 12721-close (daylight, top-down over the River Glanduin) shows the cave mouth's dark arch set back into the east bank's cliff face, its sill slab inside th"
+stage: "fixing"
+stage_note: "acceptance 2026-12-08: broken, see the record"
 ---
 
 # FIX.645 — Cave entered up out of a river: cut its mouth seat into the bank's cliff face (12721)
@@ -62,3 +62,9 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/FIX.645/2026-12-07-12721-up.png
 - <keep>/finds/after-pictures/FIX.645/2026-12-07-12721-overview.png
 - <keep>/finds/after-pictures/FIX.645/2026-12-07-12721-close.png
+
+## Acceptance 2026-12-08: broken
+
+The user's words (tools/accept.py, 2026-12-08-2309.json):
+
+> Hmm, draw an arrow up though, towards the cave entrance

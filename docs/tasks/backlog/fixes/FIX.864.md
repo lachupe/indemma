@@ -1,7 +1,7 @@
 ---
 id: "FIX.864"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -9,7 +9,6 @@ owner: "unassigned"
 landed: "0caef9a93255 2026-12-04"
 prove_by: "startup_in_game_smoke"
 asked_user: "2026-12-08 0caef9a93255 3a776f79c589f6c8 the user decided 2026-12-08 evening: \"I can refresh the page, no need to wait for pictures.\""
-stage: "user"
 ---
 
 # FIX.864 — Before login the start windows stand right of the middle: the hidden player's frame still takes the left of the window area
