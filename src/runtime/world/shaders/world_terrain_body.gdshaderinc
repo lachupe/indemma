@@ -26,6 +26,7 @@ render_mode unshaded, cull_back, shadows_disabled;
 #include "res://src/runtime/world/shaders/water_level.gdshaderinc"
 #include "res://src/runtime/world/shaders/ground_cover.gdshaderinc"
 #include "res://src/runtime/world/shaders/land_codecs.gdshaderinc"
+#include "res://src/runtime/world/shaders/land_near_codec.gdshaderinc"
 
 // What the land is, two texels a cell: forest in red, marsh in green, water in blue (the sea and
 // lakes LAND_WATER_SEA, rivers LAND_WATER_RIVER), roads in alpha (land_codecs.gdshaderinc).
@@ -176,6 +177,42 @@ uniform float snow_line = 150.0;
 
 #ifdef LAND_BAKE
 uniform int bake_pass = 0;
+#endif
+#if defined(LAND_BAKE) && defined(GROUND_SURFACE)
+LandNear land_near_of(CoverMix cm, float wood_class, float road, float marsh) {
+	float wood = wood_class * (1.0 - cm.hold) * (1.0 - cm.open);
+	float rest = 1.0 - road;
+	int way_surface = cm.road_surface > 0 ? cm.road_surface : COVER_ROAD_DIRT;
+	int way_condition = cm.road_surface > 0 ? cm.road_condition : COVER_ROAD_WORN;
+	bool way_stones = road_stones_kind(way_surface, way_condition) != ROAD_STONES_NONE;
+	int ids[5] = int[5](cm.layers.x, cm.layers.y, GS_GRASS_SHORT, GS_LITTER,
+		way_stones ? ROAD_STONES_GRAIN_LAYER : int(road_row(way_surface, 0)));
+	float ws[5] = float[5](cm.weights.x * rest, cm.weights.y * rest, (1.0 - cm.hold) * (1.0 - wood) * rest, wood * rest, road);
+	int top0 = -1;
+	int top1 = -1;
+	for (int i = 0; i < 5; i++) {
+		if (ids[i] < 0 || ws[i] <= 0.01) {
+			continue;
+		}
+		if (top0 < 0 || ws[i] > ws[top0]) {
+			top1 = top0;
+			top0 = i;
+		} else if (top1 < 0 || ws[i] > ws[top1]) {
+			top1 = i;
+		}
+	}
+	LandNear n;
+	n.layers = ivec2(top0 >= 0 ? ids[top0] : -1, top1 >= 0 ? ids[top1] : -1);
+	n.weights = vec2(top0 >= 0 ? ws[top0] : 0.0, top1 >= 0 ? ws[top1] : 0.0);
+	n.way = bvec2(top0 == 4, top1 == 4);
+	n.road_surface = cm.road_surface;
+	n.road_condition = cm.road_condition;
+	n.road_surface_b = cm.road_surface_b;
+	n.road_condition_b = cm.road_condition_b;
+	n.road_b = cm.road_b;
+	n.marsh = marsh;
+	return n;
+}
 #endif
 #ifdef LAND_LIT
 // How much of the relief map's light the lit land keeps: 0 at the play zooms, where the sun shapes the slopes, 1 once the camera
@@ -1225,49 +1262,41 @@ float bake_texel_at(vec2 xz, float pixel) {
 	return mix(t, bake_rect[0].z / bake_rect[0].w, bake_use(0, xz, pixel));
 }
 
-// The detail the bake lost at `xz` (gs_near_detail()), from the grounds there as ground_point() and land_paint() lay them: the
-// cover's two heaviest layers, the land's own short grass where the cover says nothing, the forest floor (the classes' wood)
-// and the way's ground (`road`, the bake's road; its surface's layer), the heaviest two of them. `slope` what the relief adds to the normal.
-vec3 land_near_detail(vec2 xz, vec2 class_wander, float road, float eye_away, vec3 to_eye, float share, out vec3 slope) {
+bool land_near_at(vec2 xz, float pixel, out LandNear n) {
+	int slot = -1;
+	for (int k = 2; k >= 0; k--) {
+		if (bake_far[k] == 0 && bake_use(k, xz, pixel) >= 0.5) {
+			slot = k;
+		}
+	}
+	if (slot < 0) {
+		n = land_near_read(vec4(1.0), vec4(0.0));
+		return false;
+	}
+	vec4 rect = bake_rect[slot];
+	ivec2 texel = clamp(ivec2(floor(fract(xz / rect.z) * rect.w)), ivec2(0), ivec2(int(rect.w) - 1));
+	n = land_near_read(texelFetch(bake_near_levels, ivec3(texel, bake_layer[slot] + LAND_NEAR_GROUND_PASS), 0),
+		texelFetch(bake_near_levels, ivec3(texel, bake_layer[slot] + LAND_NEAR_ROAD_PASS), 0));
+	return true;
+}
+
+vec3 land_near_detail(vec2 xz, float road, float eye_away, vec3 to_eye, float share, out vec3 slope) {
 	vec2 dx = dFdx(xz);
 	vec2 dy = dFdy(xz);
 	float texel = bake_texel_at(xz, length(fwidth(xz)));
-	CoverMix cm = cover_read(xz, eye_away);
-	float wood = smoothstep(0.25, 0.6, texture(world_classes, world_uv(xz + class_wander)).r) * (1.0 - cm.hold) * (1.0 - cm.open);
-	float mountain = country_on ? smoothstep(0.3, 0.56, texture(world_country, world_uv(xz)).r) : 0.0;
-	share *= 1.0 - mountain;
-	float rest = 1.0 - road;
-	// the way's ground: its surface's layer, scale and turns as road_paint() laid it (a way the bake gave no surface: earth)
-	int way_surface = cm.road_surface > 0 ? cm.road_surface : COVER_ROAD_DIRT;
-	// (drawn stones' grain: road_paint_one() reads granite there, ROAD_STONES_GRAIN_*)
-	int way_condition = cm.road_surface > 0 ? cm.road_condition : COVER_ROAD_WORN;
-	bool way_stones = road_stones_kind(way_surface, way_condition) != ROAD_STONES_NONE;
-	int ids[5] = int[5](cm.layers.x, cm.layers.y, GS_GRASS_SHORT, GS_LITTER,
-		way_stones ? ROAD_STONES_GRAIN_LAYER : int(road_row(way_surface, 0)));
-	float ws[5] = float[5](cm.weights.x * rest, cm.weights.y * rest, (1.0 - cm.hold) * (1.0 - wood) * rest, wood * rest, road);
-	int top0 = -1;
-	int top1 = -1;
-	for (int i = 0; i < 5; i++) {
-		if (ids[i] < 0 || ws[i] <= 0.01) {
-			continue;
-		}
-		if (top0 < 0 || ws[i] > ws[top0]) {
-			top1 = top0;
-			top0 = i;
-		} else if (top1 < 0 || ws[i] > ws[top1]) {
-			top1 = i;
-		}
-	}
-	if (top0 < 0) {
+	LandNear cm;
+	if (!land_near_at(xz, length(fwidth(xz)), cm) || cm.layers.x < 0) {
 		slope = vec3(0.0);
 		return vec3(1.0);
 	}
-	ivec2 layers = ivec2(ids[top0], top1 >= 0 ? ids[top1] : -1);
-	vec2 weights = vec2(ws[top0], top1 >= 0 ? ws[top1] : 0.0);
-	// a way of drawn stones (road_stones()): its picture only their grain, the stones themselves taken back here, at the pixel's
-	// size over the texel's, by the way's share; other paving's joints are its picture's, taken back more (GS_PAVING_JOINTS)
+	float mountain = country_on ? smoothstep(0.3, 0.56, texture(world_country, world_uv(xz)).r) : 0.0;
+	share *= 1.0 - mountain;
+	int way_surface = cm.road_surface > 0 ? cm.road_surface : COVER_ROAD_DIRT;
+	int way_condition = cm.road_surface > 0 ? cm.road_condition : COVER_ROAD_WORN;
+	bool way_stones = road_stones_kind(way_surface, way_condition) != ROAD_STONES_NONE;
+	ivec2 layers = cm.layers;
+	vec2 weights = cm.weights;
 	int stones_kind = road_stones_kind(way_surface, way_condition);
-	// how much of the way there is drawn stones: where the cell beside has another road (cover.road_b), stone by stone as road_paint()
 	float t_b = road_stones_blend(xz, cm.road_surface, cm.road_condition, cm.road_surface_b, cm.road_condition_b, cm.road_b,
 		length(fwidth(xz)));
 	float stones_share = stones_kind != ROAD_STONES_NONE ? 1.0 - t_b : 0.0;
@@ -1278,7 +1307,7 @@ vec3 land_near_detail(vec2 xz, vec2 class_wander, float road, float eye_away, ve
 	}
 	bool paved = road_row(way_surface, 12) > 0.5;
 	float way_lost = way_stones ? ROAD_STONES_GRAIN : (paved ? GS_PAVING_JOINTS : 1.0);
-	vec3 factor = gs_near_detail(xz, dx, dy, texel, share, layers, weights, bvec2(top0 == 4, top1 == 4),
+	vec3 factor = gs_near_detail(xz, dx, dy, texel, share, layers, weights, cm.way,
 		way_stones ? ROAD_STONES_GRAIN_SCALE : road_row(way_surface, 7), paved, way_lost, slope);
 	if (stones_kind != ROAD_STONES_NONE && road * share * stones_share > 0.001) {
 		vec2 s_pixel = vec2(0.0);
@@ -1287,11 +1316,8 @@ vec3 land_near_detail(vec2 xz, vec2 class_wander, float road, float eye_away, ve
 		int stones_cond = own_stones ? cm.road_condition : cm.road_condition_b;
 		int stones_surface = own_stones ? cm.road_surface : cm.road_surface_b;
 		float pixel = length(fwidth(xz));
-		// parallax near (road_stones_parallax()): the joints sink and the stones stand up seen at a slant; fewer steps further off
 		int steps = road_stones_parallax_steps(eye_away);
 		vec2 seen = road_stones_parallax(xz, stones_kind, stones_surface, stones_cond, pixel, to_eye, steps);
-		// the stones at the pixel's size (where the parallax moved the point) and at the texel's, in ONE loop the GPU's compiler cannot
-		// unroll: two calls were two whole looks in the compiled shader (FIX.572)
 		vec3 at_pixel = vec3(1.0);
 		vec3 at_texel = vec3(1.0);
 		int looks = 2 + int(min(pixel, 0.0));
@@ -1530,9 +1556,13 @@ void fragment() {
 #ifdef MOUNTAIN_SURFACE
 	MountainPoint mp;
 #endif
-	// The marsh, for the land's sheen (FEAT.382 B): not in the bake's passes, one read of the classes here (the full shader's
-	// marsh_share, without the cover's hold).
 	float marsh_here = smoothstep(0.2, 0.6, texture(world_classes, world_uv(world_xz + class_wander)).g);
+#ifdef GROUND_SURFACE
+	LandNear marsh_near;
+	if (land_near_at(world_xz, length(fwidth(world_xz)), marsh_near)) {
+		marsh_here = marsh_near.marsh;
+	}
+#endif
 #else
 	vec3 normal = normalize(slope_normal);
 	float steep = 1.0 - normal.y;
@@ -1934,8 +1964,15 @@ void fragment() {
 	}
 #endif
 	vec3 pass_2 = vec3(hold_here, road_here, max(max(sea, river), room_share * room_wet));
+	vec3 near_ground = land_near_bytes(LAND_NEAR_NONE | (LAND_NEAR_NONE << 5));
+	vec3 near_road = land_near_bytes(0);
+#ifdef GROUND_SURFACE
+	LandNear near_here = land_near_of(cover, smoothstep(0.25, 0.6, kind.r), road_here, marsh_share);
+	near_ground = land_near_ground(near_here);
+	near_road = land_near_road(near_here);
+#endif
 	ALBEDO = to_output(bake_pass == 0 ? color : (bake_pass == 1 ? vec3(lit_bump.x * 0.5 + 0.5, lit_bump.z * 0.5 + 0.5, baked_water)
-		: pass_2));
+		: (bake_pass == 2 ? pass_2 : (bake_pass == LAND_NEAR_GROUND_PASS ? near_ground : near_road))));
 #endif
 #endif
 #ifndef LAND_BAKE
@@ -2034,7 +2071,7 @@ void fragment() {
 	float near_share = gs_detail_share(near_away) * (1.0 - max(max(sea, river), room_share * room_wet));
 	if (near_share > 0.001 || fwidth(near_share) > 0.0) {
 		vec3 near_slope;
-		color *= land_near_detail(world_xz, class_wander, road_here, near_away, normalize(CAMERA_POSITION_WORLD - world_at), near_share, near_slope);
+		color *= land_near_detail(world_xz, road_here, near_away, normalize(CAMERA_POSITION_WORLD - world_at), near_share, near_slope);
 		lit_bump = normalize(lit_bump + near_slope);
 	}
 #endif

@@ -1,7 +1,6 @@
 extends RefCounted
 
 const TILE_CHUNKS: Array[int] = [1, 2, 4]
-const PASSES: int = 3
 const PIXEL_COST: float = 1.0
 const VERTEX_COST: float = 12.0
 const BLIND_PASSES: int = 6
@@ -38,14 +37,17 @@ class LevelState:
 	var chunks: int = 1
 	var texels: int = 1
 	var segments: int = 1
+	var passes: int = 1
 	var cost: Cost
 
-	func _init(p_queue: Dictionary, p_centre: Vector2, p_chunks: int, p_texels: int, p_segments: int, p_cost: Cost) -> void:
+	func _init(p_queue: Dictionary, p_centre: Vector2, p_chunks: int, p_texels: int, p_segments: int, p_passes: int,
+			p_cost: Cost) -> void:
 		queue = p_queue
 		centre = p_centre
 		chunks = p_chunks
 		texels = p_texels
 		segments = p_segments
+		passes = p_passes
 		cost = p_cost
 
 class Plan:
@@ -143,8 +145,9 @@ static func tile_size(levels: Array[LevelState], index: int, target_ms: float, p
 	return chosen
 
 static func passes_for(levels: Array[LevelState], index: int, size: int, target_ms: float) -> int:
-	if levels[index].cost.measured() and predicted(levels, index, size) * float(PASSES) <= target_ms:
-		return PASSES
+	var level: LevelState = levels[index]
+	if level.cost.measured() and predicted(levels, index, size) * float(level.passes) <= target_ms:
+		return level.passes
 	return 1
 
 static func block(chunk: Vector2i, size: int) -> Vector2i:
@@ -225,7 +228,7 @@ static func plan(flight: Plan, levels: Array[LevelState], order: Array[int], tar
 	var stop: Plan = stop_reason(levels, ceiling_ms, hard_ms)
 	if stop != null:
 		return stop
-	if flight != null and flight.last_pass() < PASSES - 1:
+	if flight != null and flight.last_pass() < levels[flight.level].passes - 1:
 		return flight.next_pass()
 	var first_unmeasured: int = frontier(levels)
 	var tried: Array[int] = []
@@ -239,9 +242,10 @@ static func plan(flight: Plan, levels: Array[LevelState], order: Array[int], tar
 		if level.queue.is_empty():
 			continue
 		var single: int = tile_size(levels, index, target_ms)
-		var whole: int = tile_size(levels, index, target_ms, PASSES)
+		var whole: int = tile_size(levels, index, target_ms, level.passes)
 		var passes: int = passes_for(levels, index, whole, target_ms)
-		var made: Plan = pick_tile(level, whole if passes == PASSES and whole * whole * PASSES >= single * single else single)
+		var made: Plan = pick_tile(level, whole if passes == level.passes and whole * whole * level.passes >= single * single
+			else single)
 		made.level = index
 		made.passes = passes_for(levels, index, made.size, target_ms)
 		return made

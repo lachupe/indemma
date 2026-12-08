@@ -17,7 +17,8 @@ const SLOTS: int = 3
 const HELD_ROWS: int = 32
 const DETAIL_TEXELS: Dictionary[String, int] = {"low": 1024, "medium": 1536, "high": 2048}
 const CHUNK: int = 64
-const PASSES: int = LandBakePlan.PASSES
+const PASSES: int = 5
+const FAR_PASSES: int = 3
 const BUDGET_TARGET_MS: float = 4.0
 const BUDGET_CEILING_MS: float = 250.0
 const BUDGET_HARD_MS: float = 1000.0
@@ -103,8 +104,8 @@ static func variant(define: String, lit: bool = false) -> Shader:
 static func level_texels(index: int, detail_texels: int) -> int:
 	return detail_texels if index < NEAR_LEVELS else FAR_TEXELS
 
-static func level_passes(_index: int) -> int:
-	return PASSES
+static func level_passes(index: int) -> int:
+	return PASSES if index < NEAR_LEVELS else FAR_PASSES
 
 static func level_layer(index: int) -> int:
 	return (index if index < NEAR_LEVELS else index - NEAR_LEVELS) * level_passes(index)
@@ -284,7 +285,7 @@ func update(centre: Vector2) -> void:
 		return
 	if stopped:
 		return
-	if _flight != null and _flight.last_pass() == PASSES - 1:
+	if _flight != null and _flight.last_pass() == level_passes(_flight.level) - 1:
 		copy_pending()
 	for index: int in range(levels.size()):
 		follow(index, centre)
@@ -408,7 +409,7 @@ func draw_next(centre: Vector2) -> void:
 func plan_level(index: int, queue: Dictionary, centre: Vector2) -> LandBakePlan.LevelState:
 	var level: Level = levels[index]
 	return LandBakePlan.LevelState.new(queue, centre / level.chunk_units(), level.chunks, CHUNK,
-		chunk_subdivisions(index, texels) + 1, stats["levels"][index])
+		chunk_subdivisions(index, texels) + 1, level_passes(index), stats["levels"][index])
 
 func set_up_tile(tile: LandBakePlan.Plan) -> void:
 	var level: Level = levels[tile.level]
@@ -419,7 +420,7 @@ func set_up_tile(tile: LandBakePlan.Plan) -> void:
 	plane.subdivide_width = subdivisions
 	plane.subdivide_depth = subdivisions
 	var pixels := Vector2i(tile.size * CHUNK, tile.size * CHUNK)
-	for bake_pass: int in range(PASSES):
+	for bake_pass: int in range(level_passes(tile.level)):
 		var material: ShaderMaterial = _bake_materials[bake_pass]
 		for name: String in _names:
 			material.set_shader_parameter(name, live.get_shader_parameter(name))
@@ -436,7 +437,7 @@ func set_up_tile(tile: LandBakePlan.Plan) -> void:
 			_viewports[bake_pass].size = pixels
 
 func draw_pass(tile: LandBakePlan.Plan) -> void:
-	if tile.passes == PASSES:
+	if tile.passes == level_passes(tile.level):
 		stats["whole_frames"] += 1
 	for bake_pass: int in range(tile.pass_index, tile.last_pass() + 1):
 		_viewports[bake_pass].render_target_update_mode = SubViewport.UPDATE_ONCE
@@ -567,7 +568,7 @@ func copy_pending() -> void:
 		make_arrays()
 		bind()
 	var sources: Array[RID] = []
-	for bake_pass: int in range(PASSES):
+	for bake_pass: int in range(level_passes(index)):
 		sources.append(RenderingServer.texture_get_rd_texture(_viewports[bake_pass].get_texture().get_rid()))
 	var stale: bool = tile.changed != int(stats["changed"])
 	var copied: bool = false
