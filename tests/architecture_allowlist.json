@@ -784,6 +784,7 @@
 			"res://src/shared/rooms/edge_ways.gd": "The bake's edges.json.gz."
 		},
 		"upward_edge": {
+			"res://src/runtime/launcher/launcher_graphics.gd": "FEAT.556: the launcher's Graphics panel writes the start settings through the game's own owners (RendererChoice, GraphicsSettings, AdapterRule, SafeStart), never a second writer; the Launcher export lists their small closure.",
 			"res://src/runtime/rooms/side_dressing.gd": "SideFalloff (world): the one falloff of a soft side, ported from the land shader, read here for a wood's trees and the open room's spill (FEAT.306); it reads the cover map the world holds.",
 			"res://src/runtime/render/warm_materials.gd": "InstanceSurround (world): the start-up warm-up warms the surround's three shaders. Bake-side code must not name it, so it stays here, in a file the bake does not reach (ARCH.22).",
 			"res://src/runtime/profile/profile_races.gd": "EntityView.HEIGHT (bodies), the default height of a race. Cut by moving the figure height down (core or data) with EntityView aliasing it; src/runtime/bodies/entity_view.gd is claimed by RC: Combat looks (2026-10-02).",
@@ -953,7 +954,6 @@
 			"res://src/runtime/hud/item_tooltip.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/hud/paperdoll.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/hud/system_buttons.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
-			"res://src/runtime/launcher/launcher_graphics.gd": "FEAT.556: the launcher's Graphics panel writes the start settings through the game's own owners (RendererChoice, GraphicsSettings, AdapterRule, SafeStart), never a second writer; the Launcher export lists their small closure.",
 			"res://src/runtime/launcher/launcher_source.gd": "The launcher, before any world is drawn.",
 			"res://src/runtime/map/zone_book.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/profile/avatar_catalogue.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
