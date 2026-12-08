@@ -1,0 +1,96 @@
+# tier: fast
+import json
+import re
+from html.parser import HTMLParser
+from http.client import HTTPResponse
+from io import BytesIO
+from pathlib import Path
+from types import SimpleNamespace
+from urllib.parse import urljoin
+
+from tools.layout_editor.server import LayoutEditorHandler
+
+ASSETS = Path(__file__).resolve().parents[1] / "tools/layout_editor"
+IMPORT = re.compile(r"""(?:^|;)\s*import\s*(?:[\w*$,\s{}]+?\s+from\s*)?["']([^"']+)["']""", re.MULTILINE)
+
+
+class MemoryConnection:
+    def __init__(self, data):
+        self.data = data
+        self.output = bytearray()
+
+    def makefile(self, mode, *args):
+        assert mode == "rb"
+        return BytesIO(self.data)
+
+    def sendall(self, data):
+        self.output.extend(data)
+
+
+class PageFiles(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.modules = []
+        self.styles = []
+        self.imports = {}
+        self.in_import_map = False
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "link" and attrs.get("rel") == "stylesheet":
+            self.styles.append(attrs["href"])
+        if tag == "script":
+            self.in_import_map = attrs.get("type") == "importmap"
+            if attrs.get("type") == "module":
+                self.modules.append(attrs["src"])
+
+    def handle_endtag(self, tag):
+        if tag == "script":
+            self.in_import_map = False
+
+    def handle_data(self, data):
+        if self.in_import_map:
+            self.imports = json.loads(data)["imports"]
+
+
+def get_asset(route):
+    connection = MemoryConnection(f"GET {route} HTTP/1.1\r\nHost: localhost\r\n\r\n".encode())
+    LayoutEditorHandler(connection, ("127.0.0.1", 0), SimpleNamespace(assets=ASSETS))
+    response = HTTPResponse(MemoryConnection(connection.output))
+    response.begin()
+    assert response.status == 200, route
+    return response.headers.get_content_type(), response.read().decode("utf-8")
+
+
+def test_layout_editor_page_and_import_graph():
+    mime, html = get_asset("/")
+    assert mime == "text/html"
+    assert get_asset("/index.html") == (mime, html)
+    page = PageFiles()
+    page.feed(html)
+    assert page.modules == ["/editor.js"]
+    assert page.styles == ["/editor.css"]
+    assert get_asset(page.styles[0])[0] == "text/css"
+    assert page.imports == {
+        "three": "/vendor/three.module.min.js",
+        "three/addons/controls/OrbitControls.js": "/vendor/OrbitControls.js",
+    }
+
+    pending = page.modules.copy()
+    modules = {}
+    while pending:
+        route = pending.pop()
+        if route in modules:
+            continue
+        mime, source = get_asset(route)
+        assert mime in {"text/javascript", "application/javascript"}, route
+        modules[route] = IMPORT.findall(source)
+        for name in modules[route]:
+            if name in page.imports:
+                pending.append(page.imports[name])
+            else:
+                assert name.startswith(("./", "../", "/")), (route, name)
+                pending.append(urljoin(route, name))
+
+    assert set(page.imports.values()) <= modules.keys()
+    assert "three" in modules[page.imports["three/addons/controls/OrbitControls.js"]]

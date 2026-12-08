@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Indemma Layout Editor</title>
+  <link rel="stylesheet" href="/editor.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three.module.min.js",
+        "three/addons/controls/OrbitControls.js": "/vendor/OrbitControls.js"
+      }
+    }
+  </script>
+  <script type="module" src="/editor.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <form id="open-form">
+      <label for="open-name">Open</label>
+      <input id="open-name" name="name" type="text" placeholder="Space, area, or x1,y1,x2,y2" required autocomplete="off" spellcheck="false">
+    </form>
+    <div id="layout-summary" hidden>
+      <h1 id="layout-name"></h1>
+      <div id="layout-details"><span id="layout-frame"></span><span id="layout-counts"></span></div>
+    </div>
+    <button id="view-toggle" type="button" aria-pressed="false" aria-keyshortcuts="T">3D view <kbd>T</kbd></button>
+  </header>
+  <main id="map-view" aria-label="Layout map">
+    <canvas id="map" tabindex="-1" aria-label="Room layout"></canvas>
+    <div id="north" aria-label="North is up">↑ N</div>
+    <div id="status" role="status">Enter a place in Open to view its layout.</div>
+    <aside id="layers" aria-labelledby="layers-title" hidden>
+      <h2 id="layers-title">Storeys</h2>
+      <div id="layer-list"></div>
+    </aside>
+    <ul class="legend" id="legend" aria-label="Map legend" hidden>
+      <li><span class="swatch hand"></span>Hand layout</li>
+      <li><span class="swatch mapedit"></span>Map edit</li>
+      <li><span class="swatch broken"></span>Non-touching exit</li>
+    </ul>
+    <div id="room-label" role="tooltip" hidden>
+      <strong id="room-name"></strong>
+      <div id="room-where"></div>
+    </div>
+  </main>
+</body>
+</html>
