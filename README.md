@@ -184,6 +184,6 @@ The art, music, map and MUME-derived data each keep their own terms, and some ma
 - Item stats from the players of MUME: **Faine**'s lists and the MUME wiki's editors.
 - **Godot Engine** (MIT).
 - 3D models are generated with Meshy and Tripo from reference pictures; room readings are by Claude; code, bake,
-  docs and map edits are done by AI agents. The author, Idwar in MUME, writes the requests and makes the decisions.
+  docs and map edits are done by AI agents. The author, Azazello in MUME, writes the requests and makes the decisions.
 
 Every pack and its licence is in [data/asset-provenance.json](data/asset-provenance.json).

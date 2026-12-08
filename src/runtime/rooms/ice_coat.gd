@@ -114,14 +114,7 @@ static func coat(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	if amount <= 0.0:
 		return
 	view.set_meta(META, amount)
-	again(view)
-
-## Coats what was laid in a coated room since (RoomPlans.finish(): the bands and the skirt a worker made); the view no
-## longer holds its map then, so the amount is the one coat() kept.
-static func again(view: MapRoomView) -> void:
-	if view == null or not view.has_meta(META):
-		return
-	_coat_under(view, material(float(view.get_meta(META))))
+	_coat_under(view, material(amount))
 
 ## The holder of a room's mobs (RoomMobs.GROUP_NAME, of the world's layer above this one).
 const MOBS_GROUP: String = "Mobs"

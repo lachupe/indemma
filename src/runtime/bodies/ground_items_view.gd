@@ -87,7 +87,6 @@ class RowWords extends Node3D:
 				box = rect if not box.has_area() else box.merge(rect)
 		return box
 var _source: GroundItems = null
-var _herb_model: PackedScene = null
 var _room_scale: float = 1.0
 ## The factor the markers are drawn at (hold()); 0 until set_anchor() places them.
 var _held: float = 0.0
@@ -318,25 +317,22 @@ func build(named: PackedStringArray = items) -> void:
 
 ## The herb patch: the one plant model, a tuft more for each further herb up to three, HERB_HEIGHT high.
 func build_herbs(named: PackedStringArray) -> void:
-	if _herb_model == null:
-		_herb_model = KitLoad.scene(HERB_MODEL)
 	var extent := AABB(Vector3(-0.3, 0.0, -0.3), Vector3(0.6, HERB_HEIGHT, 0.6))
 	for index: int in range(mini(named.size(), 3)):
-		var plant: Node3D = _herb_model.instantiate() as Node3D if _herb_model != null else null
+		var plant: Node3D = KitLoad.instance(HERB_MODEL, herbs) as Node3D
 		if plant == null:
-			# No model on disk: a low green mound in its place.
 			var mesh := MeshInstance3D.new()
 			var mound := ShapeLibrary.make_sphere(0.16, 0.16)
 			mesh.mesh = mound
 			mesh.material_override = tinted(Color(0.36, 0.43, 0.28))
 			plant = mesh
+			herbs.add_child(plant)
 		var seed: int = absi(named[index].hash())
 		var tall: float = model_height(plant)
 		plant.scale = Vector3.ONE * (HERB_HEIGHT / tall if tall > 0.001 else 1.0) * (1.0 - 0.18 * float(index))
 		var angle: float = TAU * float(index) / 3.0 + float(seed % 16) * 0.05
 		plant.position = Vector3(sin(angle), 0.0, cos(angle)) * (0.0 if index == 0 else 0.18)
 		plant.rotation.y = float(seed % 360) * 0.0174533
-		herbs.add_child(plant)
 	herbs.set_meta("extent", extent)
 
 ## The height of a model as it comes, by its meshes' boxes.

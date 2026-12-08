@@ -1,6 +1,7 @@
 extends Node
 
 const SHADER: Shader = preload("res://src/runtime/world/shaders/world_terrain.gdshader")
+const LandBakePlan = preload("res://src/runtime/world/land_bake_plan.gd")
 const VARIANT_MATERIALS: Dictionary[String, String] = {
 	"": "res://src/runtime/world/land_materials/world_terrain.tres",
 	"LAND_LIT": "res://src/runtime/world/land_materials/world_terrain_lit.tres",
@@ -14,8 +15,12 @@ const NEAR_LEVELS: int = 3
 const FAR_TEXELS: int = 1024
 const SLOTS: int = 3
 const DETAIL_TEXELS: Dictionary[String, int] = {"low": 1024, "medium": 1536, "high": 2048}
-const CHUNK: int = 256
-const PASSES: int = 3
+const CHUNK: int = 64
+const PASSES: int = LandBakePlan.PASSES
+const BUDGET_TARGET_MS: float = 4.0
+const BUDGET_CEILING_MS: float = 250.0
+const BUDGET_HARD_MS: float = 1000.0
+const MEASURE_FRAMES: int = 12
 const GRID_STEP: float = 0.5
 const WARM_LEAST_MS: int = 300
 const BAKE_SET: Dictionary = {"split_on": false, "ring_half": 1.0e7, "skirt_depth": 0.0, "inner": Vector4.ZERO,
@@ -58,10 +63,20 @@ var _viewports: Array[SubViewport] = []
 var _cameras: Array[Camera3D] = []
 var _quads: Array[MeshInstance3D] = []
 var _bake_materials: Array[ShaderMaterial] = []
-var _pending: Array = []
+var _flight: LandBakePlan.Plan = null
+var _measures: Array[LandBakePlan.Plan] = []
+var _drawn_at: PackedInt64Array = []
+var _read_frame: int = -1
+var _said_over: Array[bool] = []
+var _said_blind: bool = false
+var measuring: bool = true
+var _reported: bool = true
+var stopped: bool = false
 var _format: RDTextureFormat
 var _unorm: int = -1
-var stats: Dictionary = {"chunks": 0, "copied": 0, "changed": 0}
+var stats: Dictionary = {"chunks": 0, "passes": 0, "copied": 0, "changed": 0, "levels": [], "stopped": "",
+	"late_frames": 0, "late_worst": 0, "whole_frames": 0, "fill_from_frame": -1, "offset": -1, "relearned": 0,
+	"fill_from_msec": 0}
 var drawing: bool = false
 var held_live: bool = false
 var warm_stage: int = 0
@@ -148,10 +163,7 @@ static func frame(terrain: Node3D, hidden: bool) -> void:
 	var detail: String = GraphicsSettings.live_land_detail() if available() else "off"
 	if detail != terrain.land_detail:
 		terrain.land_detail = detail
-		if terrain.land_bake != null:
-			terrain.land_bake.release()
-			terrain.land_bake.queue_free()
-			terrain.land_bake = null
+		drop(terrain)
 		if detail != "off":
 			var made: Node = (load("res://src/runtime/world/land_bake.gd") as GDScript).new()
 			made.name = "LandBake"
@@ -166,8 +178,18 @@ static func frame(terrain: Node3D, hidden: bool) -> void:
 	if hidden and terrain.way_out != Vector2.INF:
 		centre = terrain.way_out + Vector2(terrain.global_position.x, terrain.global_position.z)
 	bake.update(centre)
+	if bake.stopped:
+		drop(terrain)
+		return
 	if not bake.drawing and not bake.held_live and bake.warmed():
 		bake.draw_from_levels(true, true)
+
+static func drop(terrain: Node3D) -> void:
+	if terrain.land_bake == null:
+		return
+	terrain.land_bake.release()
+	terrain.land_bake.queue_free()
+	terrain.land_bake = null
 
 static func available() -> bool:
 	return RenderingServer.get_rendering_device() != null
@@ -193,6 +215,7 @@ func setup(ring_materials: Array[ShaderMaterial], detail_texels: int, ring_mesh:
 	_bake_shader.get_rid()
 	_sampled_shader.get_rid()
 	_clock = WorkerClock.new()
+	RenderingServer.frame_post_draw.connect(read_measures)
 	_warm_began_ms = Time.get_ticks_msec()
 	_warm_since_ms = _warm_began_ms
 	for uniform: Dictionary in SHADER.get_shader_uniform_list():
@@ -205,6 +228,8 @@ func setup(ring_materials: Array[ShaderMaterial], detail_texels: int, ring_mesh:
 		level.valid = Image.create_empty(level.chunks, level.chunks, false, Image.FORMAT_R8)
 		level.valid_texture = ImageTexture.create_from_image(level.valid)
 		levels.append(level)
+		(stats["levels"] as Array).append(LandBakePlan.Cost.new())
+		_said_over.append(false)
 	for bake_pass: int in range(PASSES):
 		var viewport := SubViewport.new()
 		viewport.size = Vector2i(CHUNK, CHUNK)
@@ -225,17 +250,18 @@ func setup(ring_materials: Array[ShaderMaterial], detail_texels: int, ring_mesh:
 		quad.material_override = material
 		viewport.add_child(quad)
 		add_child(viewport)
+		RenderingServer.viewport_set_measure_render_time(viewport.get_viewport_rid(), true)
 		_viewports.append(viewport)
 		_cameras.append(camera)
 		_quads.append(quad)
 		_bake_materials.append(material)
 
 func warmed() -> bool:
-	return warm_stage >= 2 and not levels.is_empty() and levels.all(func(level: Level) -> bool:
+	return not stopped and warm_stage >= 2 and not levels.is_empty() and levels.all(func(level: Level) -> bool:
 		return level.origin != Vector2(INF, INF))
 
 func idle() -> bool:
-	return warmed() and _pending.is_empty() and levels.all(func(level: Level) -> bool: return level.queue.is_empty())
+	return stopped or (warmed() and _flight == null and levels.all(func(level: Level) -> bool: return level.queue.is_empty()))
 
 func changed() -> void:
 	stats["changed"] += 1
@@ -247,11 +273,19 @@ func update(centre: Vector2) -> void:
 	if warm_stage < 2:
 		warm_step()
 		return
-	if not _pending.is_empty():
+	if stopped:
+		return
+	if _flight != null and _flight.last_pass() == PASSES - 1:
 		copy_pending()
 	for index: int in range(levels.size()):
 		follow(index, centre)
 	draw_next(centre)
+	if not _reported and _flight == null and _measures.is_empty() and levels.all(func(level: Level) -> bool:
+			return level.queue.is_empty()):
+		_reported = true
+		print("LandBake: all baked, %d tiles in %d passes, %d frames and %.1f s since the queue began; GPU ms a pass by level %s" % [
+			stats["chunks"], stats["passes"], Engine.get_frames_drawn() - int(stats["fill_from_frame"]),
+			(Time.get_ticks_msec() - int(stats["fill_from_msec"])) / 1000.0, cost_words()])
 
 func warm_step() -> void:
 	var now: int = Time.get_ticks_msec()
@@ -307,6 +341,8 @@ func _noop() -> void:
 	pass
 
 func _exit_tree() -> void:
+	if RenderingServer.frame_post_draw.is_connected(read_measures):
+		RenderingServer.frame_post_draw.disconnect(read_measures)
 	_finish_marker()
 
 func first_chunk(level: Level) -> Vector2i:
@@ -339,68 +375,209 @@ func follow(index: int, centre: Vector2) -> void:
 	bind_level(index)
 
 func draw_next(centre: Vector2) -> void:
-	for index: int in bake_order(levels.size()):
-		var level: Level = levels[index]
-		if level.queue.is_empty():
-			continue
-		var step: float = level.chunk_units()
-		var best := Vector2i.ZERO
-		var best_distance: float = INF
-		for chunk: Vector2i in level.queue:
-			var distance: float = ((Vector2(chunk) + Vector2(0.5, 0.5)) * step).distance_squared_to(centre)
-			if distance < best_distance:
-				best_distance = distance
-				best = chunk
-		level.queue.erase(best)
-		draw_chunk(index, best)
+	var next: LandBakePlan.Plan = LandBakePlan.plan(_flight, plan_levels(centre), bake_order(levels.size()), BUDGET_TARGET_MS,
+		BUDGET_CEILING_MS, BUDGET_HARD_MS)
+	if next == null:
 		return
+	if not next.stop.is_empty():
+		stop(next)
+		return
+	if next.pass_index == 0:
+		var level: Level = levels[next.level]
+		for chunk: Vector2i in LandBakePlan.tile_chunks(next.origin, next.size):
+			level.queue.erase(chunk)
+		next.changed = int(stats["changed"])
+		set_up_tile(next)
+		stats["chunks"] += 1
+		if _reported:
+			stats["fill_from_frame"] = Engine.get_frames_drawn()
+			stats["fill_from_msec"] = Time.get_ticks_msec()
+		_reported = false
+	draw_pass(next)
+	_flight = next
 
-func draw_chunk(index: int, chunk: Vector2i) -> void:
+func plan_level(index: int, queue: Dictionary, centre: Vector2) -> LandBakePlan.LevelState:
 	var level: Level = levels[index]
-	var step: float = level.chunk_units()
-	var middle := (Vector2(chunk) + Vector2(0.5, 0.5)) * step
+	return LandBakePlan.LevelState.new(queue, centre / level.chunk_units(), level.chunks, CHUNK,
+		chunk_subdivisions(index, texels) + 1, stats["levels"][index])
+
+func set_up_tile(tile: LandBakePlan.Plan) -> void:
+	var level: Level = levels[tile.level]
+	var step: float = level.chunk_units() * float(tile.size)
+	var middle := (Vector2(tile.origin) + Vector2(tile.size, tile.size) * 0.5) * level.chunk_units()
 	var plane := ShapeLibrary.make_plane(Vector2(step, step))
-	var subdivisions: int = chunk_subdivisions(index, texels)
+	var subdivisions: int = tile.size * (chunk_subdivisions(tile.level, texels) + 1) - 1
 	plane.subdivide_width = subdivisions
 	plane.subdivide_depth = subdivisions
+	var pixels := Vector2i(tile.size * CHUNK, tile.size * CHUNK)
 	for bake_pass: int in range(PASSES):
 		var material: ShaderMaterial = _bake_materials[bake_pass]
 		for name: String in _names:
 			material.set_shader_parameter(name, live.get_shader_parameter(name))
 		for name: String in BAKE_SET:
 			material.set_shader_parameter(name, BAKE_SET[name])
-		material.set_shader_parameter("spacing", level_spacing(index, texels))
+		material.set_shader_parameter("spacing", level_spacing(tile.level, texels))
 		material.set_shader_parameter("bake_pass", bake_pass)
 		_quads[bake_pass].mesh = plane
 		_quads[bake_pass].position = Vector3(middle.x, 0.0, middle.y)
 		_quads[bake_pass].custom_aabb = AABB(Vector3(-step, -1000.0, -step), Vector3(step * 2.0, 2000.0, step * 2.0))
 		_cameras[bake_pass].size = step
 		_cameras[bake_pass].position = Vector3(middle.x, 2000.0, middle.y)
+		if _viewports[bake_pass].size != pixels:
+			_viewports[bake_pass].size = pixels
+
+func draw_pass(tile: LandBakePlan.Plan) -> void:
+	if tile.passes == PASSES:
+		stats["whole_frames"] += 1
+	for bake_pass: int in range(tile.pass_index, tile.last_pass() + 1):
 		_viewports[bake_pass].render_target_update_mode = SubViewport.UPDATE_ONCE
-	_pending = [index, chunk]
-	stats["chunks"] += 1
+		var drawn := LandBakePlan.Plan.new()
+		drawn.level = tile.level
+		drawn.size = tile.size
+		drawn.pass_index = bake_pass
+		_measures.append(drawn)
+		_drawn_at.append(Engine.get_frames_drawn())
+		stats["passes"] += 1
+
+func read_measures() -> void:
+	if stopped or levels.is_empty():
+		return
+	var rd: RenderingDevice = RenderingServer.get_rendering_device()
+	if measuring and rd != null and rd.get_captured_timestamps_frame() != _read_frame:
+		_read_frame = rd.get_captured_timestamps_frame()
+		var stamps: Dictionary[String, int] = {}
+		for index: int in range(rd.get_captured_timestamps_count()):
+			var name: String = rd.get_captured_timestamp_name(index)
+			if name.begins_with("vp_"):
+				stamps[name] = rd.get_captured_timestamp_gpu_time(index)
+		var times: Dictionary[int, float] = {}
+		for bake_pass: int in range(_viewports.size()):
+			var id: int = _viewports[bake_pass].get_viewport_rid().get_id()
+			var begin: String = "vp_begin_%d" % id
+			var end: String = "vp_end_%d" % id
+			if stamps.has(begin) and stamps.has(end):
+				times[bake_pass] = float(stamps[end] - stamps[begin]) / 1000000.0
+		take(_read_frame, times)
+	var now: int = Engine.get_frames_drawn()
+	while not _measures.is_empty() and now - _drawn_at[0] > MEASURE_FRAMES:
+		var lost: LandBakePlan.Plan = _measures.pop_front()
+		_drawn_at.remove_at(0)
+		(stats["levels"][lost.level] as LandBakePlan.Cost).unmeasured += 1
+	if not _said_blind and LandBakePlan.blind(plan_levels(Vector2.ZERO)):
+		_said_blind = true
+		print("LandBake: no GPU time from this driver; the land bakes at its smallest tile, one pass a frame (%s)" % cost_words())
+
+func take(captured: int, times: Dictionary[int, float]) -> void:
+	var passes := PackedInt32Array()
+	for tile: LandBakePlan.Plan in _measures:
+		passes.append(tile.pass_index)
+	var found: Dictionary = LandBakePlan.match_stamps(passes, _drawn_at, int(stats["offset"]), captured, times)
+	stats["offset"] = found["offset"]
+	stats["relearned"] += int(found["relearned"])
+	var now: int = Engine.get_frames_drawn()
+	var done: Array[int] = []
+	var taken: Dictionary = found["taken"]
+	for k: int in taken:
+		var gpu: float = taken[k]
+		if gpu > 0.0:
+			var late: int = now - _drawn_at[k]
+			stats["late_frames"] += late
+			stats["late_worst"] = maxi(int(stats["late_worst"]), late)
+		record(_measures[k], gpu)
+		done.append(k)
+	for k: int in found["lost"]:
+		(stats["levels"][_measures[k].level] as LandBakePlan.Cost).unmeasured += 1
+		done.append(k)
+	done.sort()
+	done.reverse()
+	for k: int in done:
+		_measures.remove_at(k)
+		_drawn_at.remove_at(k)
+
+func pass_viewport_ids() -> Array[int]:
+	var ids: Array[int] = []
+	for viewport: SubViewport in _viewports:
+		ids.append(viewport.get_viewport_rid().get_id())
+	return ids
+
+func outstanding_frames() -> PackedInt64Array:
+	return _drawn_at.duplicate()
+
+func plan_levels(centre: Vector2) -> Array[LandBakePlan.LevelState]:
+	var inputs: Array[LandBakePlan.LevelState] = []
+	for index: int in range(levels.size()):
+		inputs.append(plan_level(index, levels[index].queue, centre))
+	return inputs
+
+func record(tile: LandBakePlan.Plan, gpu: float) -> void:
+	var index: int = tile.level
+	if gpu <= 0.0:
+		(stats["levels"][index] as LandBakePlan.Cost).unmeasured += 1
+		return
+	LandBakePlan.measured(plan_level(index, {}, Vector2.ZERO), tile.size, gpu)
+	if gpu > BUDGET_TARGET_MS and not _said_over[index]:
+		_said_over[index] = true
+		print("LandBake: a pass of level %d, a tile %d texels across, took %.2f GPU ms, over the target of %.1f ms (the first at this level; the rest are in the all-baked line)" % [index,
+			tile.size * CHUNK, gpu, BUDGET_TARGET_MS])
+
+func cost_words() -> String:
+	var words: PackedStringArray = []
+	for index: int in range(levels.size()):
+		var cost: LandBakePlan.Cost = stats["levels"][index]
+		words.append("L%d=%.2f/%.2f/%.2f@%d(n=%d,unmeasured=%d)" % [index, cost.last, cost.mean, cost.worst,
+			cost.size * CHUNK, cost.draws, cost.unmeasured])
+	var read: int = 0
+	for cost: LandBakePlan.Cost in stats["levels"]:
+		read += cost.draws
+	words.append("late_frames_mean=%.1f late_frames_worst=%d whole_tile_frames=%d stamp_offset=%d relearned=%d" % [
+		float(stats["late_frames"]) / float(maxi(read, 1)), stats["late_worst"], stats["whole_frames"], stats["offset"],
+		stats["relearned"]])
+	return " ".join(words)
+
+func stop(why: LandBakePlan.Plan) -> void:
+	stopped = true
+	stats["stopped"] = why.stop
+	_flight = null
+	_measures.clear()
+	_drawn_at.clear()
+	var verb: String = "is predicted to take %.1f GPU ms" % why.ms
+	if why.stop == LandBakePlan.STOP_MEASURED:
+		var cost: LandBakePlan.Cost = stats["levels"][why.level]
+		verb = "took %.1f GPU ms (the pass before %.1f ms; one alone stops past %.0f ms)" % [why.ms, cost.previous, BUDGET_HARD_MS]
+	print("LandBake: stopped: a pass of level %d, a tile %d texels across, %s, over the ceiling of %.0f ms; the land draws live (%s)" % [
+		why.level, why.size * CHUNK, verb, BUDGET_CEILING_MS, cost_words()])
 
 func copy_pending() -> void:
-	var index: int = _pending[0]
-	var chunk: Vector2i = _pending[1]
-	_pending = []
+	var tile: LandBakePlan.Plan = _flight
+	_flight = null
+	var index: int = tile.level
 	var level: Level = levels[index]
 	var first: Vector2i = first_chunk(level)
-	if chunk.x < first.x or chunk.y < first.y or chunk.x >= first.x + level.chunks or chunk.y >= first.y + level.chunks:
-		return
 	var rd: RenderingDevice = RenderingServer.get_rendering_device()
 	if level.textures.is_empty():
 		make_textures(level)
 		bind_level(index)
-	var slot: Vector2i = level.slot(chunk)
+	var sources: Array[RID] = []
 	for bake_pass: int in range(PASSES):
-		var source: RID = RenderingServer.texture_get_rd_texture(_viewports[bake_pass].get_texture().get_rid())
-		rd.texture_copy(source, level.rids[bake_pass], Vector3.ZERO, Vector3(slot.x * CHUNK, slot.y * CHUNK, 0),
-			Vector3(CHUNK, CHUNK, 1), 0, 0, 0, 0)
-	level.held[slot] = chunk
-	level.valid.set_pixel(slot.x, slot.y, Color(1.0, 1.0, 1.0))
-	level.valid_texture.update(level.valid)
-	stats["copied"] += 1
+		sources.append(RenderingServer.texture_get_rd_texture(_viewports[bake_pass].get_texture().get_rid()))
+	var stale: bool = tile.changed != int(stats["changed"])
+	var copied: bool = false
+	for chunk: Vector2i in LandBakePlan.tile_chunks(tile.origin, tile.size):
+		if chunk.x < first.x or chunk.y < first.y or chunk.x >= first.x + level.chunks or chunk.y >= first.y + level.chunks:
+			continue
+		var slot: Vector2i = level.slot(chunk)
+		var from: Vector2i = (chunk - tile.origin) * CHUNK
+		for bake_pass: int in range(PASSES):
+			rd.texture_copy(sources[bake_pass], level.rids[bake_pass], Vector3(from.x, from.y, 0),
+				Vector3(slot.x * CHUNK, slot.y * CHUNK, 0), Vector3(CHUNK, CHUNK, 1), 0, 0, 0, 0)
+		level.held[slot] = chunk
+		level.valid.set_pixel(slot.x, slot.y, Color(1.0, 1.0, 1.0))
+		if stale:
+			level.queue[chunk] = true
+		copied = true
+		stats["copied"] += 1
+	if copied:
+		level.valid_texture.update(level.valid)
 
 func make_textures(level: Level) -> void:
 	var rd: RenderingDevice = RenderingServer.get_rendering_device()

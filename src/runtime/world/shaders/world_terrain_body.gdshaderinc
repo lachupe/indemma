@@ -154,7 +154,7 @@ uniform float orthographic = 0.0;
 uniform float area_amount = 0.0;
 uniform vec3 area_tint : source_color = vec3(0.780, 0.640, 0.430);
 uniform vec3 area_line : source_color = vec3(0.914, 0.875, 0.780);
-// The Zones over that tint (FEAT.6 b-e, CONTEXT.md "Zone"): the Zone of each cell, one byte a cell of the surface's box
+// The Zones over that tint (FEAT.6 b-e): the Zone of each cell, one byte a cell of the surface's box
 // (ZoneMap: the nearest room's Zone as far as the tint reaches, 0 for none), and the Zone under the pointer (its
 // number, 0 for none). Off (zones_on) until a map is handed over; drawn only where area_amount is, so never at a play
 // distance. Every Zone gets a faint parchment border where it meets another, smooth along the land (zone_vote(): the
@@ -853,7 +853,7 @@ vec2 ring0_snap(vec2 v, out vec2 read, out vec2 cell, out ivec3 bits) {
 	return on;
 }
 
-// Far rock (docs/relief/cliff-second-route.md, sections 4 and 7, S5): where the surface falls a climb between rooms --
+// Far rock: where the surface falls a climb between rooms --
 // 16 or more across the 8-unit ramp the land draws between two texels a climb apart, the slope at which the finest
 // ring's steep reaches 0.55 -- the land is rock and a room the land draws keeps CLIFF_ROOM_SHARE of its colour there
 // (0.55 elsewhere on rock), so a cliff past the rooms built in detail reads as the rock its face is near, not as a

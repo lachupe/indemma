@@ -9,7 +9,7 @@ owner: "unassigned"
 landed: "a27833ebd048 2026-12-05"
 stage: "shots"
 branch: "feat/logo-screen"
-stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "acceptance question (tests cover the rename tool; the title, launcher, download and About page show only on a release build): do they all say Indemma, never mume3d?"
 ---
 
 # FEAT.441 — Indemma: the player-facing places that still say mume3d (window title, launcher, releases, about) (ADR 0192)

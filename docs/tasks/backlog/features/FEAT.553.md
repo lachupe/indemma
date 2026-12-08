@@ -6,6 +6,8 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "feat/bed-stingers-553"
 ---
 
 # FEAT.553 — Ambience stingers: a quiet steady bed per biome plus random single sounds by biome, time of day and season, placed in 3D
@@ -42,11 +44,26 @@ The user's design question of 2026-12-06 answered by the Sound track lead: one l
 
 ## Handoff / resume
 
-Updated: 2026-12-06 CET
-Commit: none
+Updated: 2026-12-08 CET
+Commit: branch feat/bed-stingers-553 (slice 1; the hand-over names the SHA)
 <!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
      (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: nothing
-Validation: none
-Next action: see Acceptance
-Blockers / unverified: none
+Implemented: slice 1. A `stingers` field on a bed's catalogue entry (sound, every_s, gap_s, near, far, span_s, when,
+gain_db); one owner, BedStingers.of() (src/runtime/audio/bed_stingers.gd), gives the rows of the bed that plays for the
+daylight, and Stinger.wait() draws the next wait (gap plus an exponential share of every_s minus gap, so the mean is
+every_s and no two come within the gap). BedPlayer.mix() puts them on its Mix; PointSounds plays them through its
+existing call round and two call voices (one due table, one placement, one pool): a stinger is a call placed at a
+random bearing near..far from the listener, faded in and out over its span for a looped file. No call starts while
+ambience or all sound is off (SoundMix.ambience_off(), shared with BedPlayer). Content: bed.cave drips every ~30 s
+(gap 12, 3-10 m, 5 s) and rockfall every ~180 s (gap 75, 14-24 m); bed.forest_dark creaking every ~70 s (gap 30,
+5-10 m, 4 s). bed.mine plays bed.cave's file by its catalogue fallback and so its stingers; bed.tomb has its own file
+and none. The forest_dark bed re-cut by measurement (windy_ambiance 54-148 s, lowpass 400; the commit message has the
+numbers). Fact row sound.stinger.
+Validation: tests/bed_stingers_smoke.gd (rate, gap, voices, mute, placement and left/right in third and first person,
+none while the bed fades out, none in a bed with no rows), tests/test_bed_stingers.py (every row can sound),
+point_sounds_smoke and bed_player_smoke still green; quick_gate on the branch.
+Next action: the user listens (cave, a dark forest). Slice 2: rustles and a few birds for the dark forest, bats or a
+far moan for tombs, night rows (owls) for forests, a weather column (WeatherState already says the sky; slice 1 has none);
+short trimmed one-shot files for the drips and creaks instead of spans cut from the loops.
+Blockers / unverified: not heard by anyone (no ear here); the season column stays unused (WorldClock.season exists from
+MMapper.Time.State, but no row uses it yet).

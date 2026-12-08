@@ -17,6 +17,7 @@
   "paint_plates": "a plate centre not painted as its floor is a defect",
   "floors": "a room's core not flat at its floor is a defect",
   "ledges": "the ledges shipped are those planned",
+  "ground_ways": "a way over the ground not standing on the shipped land, or a shipped course neither a ledge nor a ladder whose notch was lost, is a defect",
   "parity": "the map match: the bake's rects are the census's",
   "pits": "an unsaid closed hollow or ringed stand is a defect any map must avoid (s1126a, 14719)",
   "held_plates": "a built floor plate a storey over the land beside it is a defect",
