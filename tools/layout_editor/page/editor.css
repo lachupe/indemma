@@ -32,7 +32,7 @@ body {
 form { display: flex; align-items: center; gap: 10px; }
 label { font-weight: 650; }
 
-input, button {
+input, button, select {
   font: inherit;
   color: inherit;
   background: #10191c;
@@ -43,8 +43,9 @@ input, button {
 
 input { width: min(250px, 52vw); }
 input::placeholder { color: var(--muted); }
-button { cursor: pointer; }
-button:hover { border-color: var(--accent); }
+button, select { cursor: pointer; }
+button:disabled { cursor: default; opacity: 0.5; }
+button:not(:disabled):hover, select:hover { border-color: var(--accent); }
 button[aria-pressed="true"] { background: #a4d6c6; border-color: #a4d6c6; color: #122421; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
@@ -52,20 +53,25 @@ h1 { margin: 0; font-size: 15px; font-weight: 670; }
 #layout-details { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 12px; color: var(--muted); }
 #view-toggle { margin-left: auto; white-space: nowrap; }
 kbd { margin-left: 4px; padding: 0 4px; border: 1px solid currentColor; border-radius: 3px; font-size: 11px; }
+#edit-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
 #map-view { position: relative; min-width: 0; overflow: hidden; }
 #map { display: block; width: 100%; height: 100%; touch-action: none; }
 #map:focus-visible { outline-offset: -2px; }
+#selection-box { position: absolute; pointer-events: none; border: 1px solid #ffed32; background: #ffed3222; }
 
-#north, #status, #layers, .legend, #room-label {
+#north, #status, #check-status, #layers, .legend, #room-label {
   position: absolute;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--panel);
 }
 
-#north, #status, .legend, #room-label { pointer-events: none; }
+#north, #status, #check-status, .legend, #room-label { pointer-events: none; }
 #north { top: 16px; left: 16px; padding: 5px 8px; color: var(--accent); font-weight: 680; }
+#check-status { top: 56px; left: 16px; max-width: calc(100% - 130px); padding: 5px 8px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+#north[hidden] + #check-status { top: 16px; }
+#check-status.error { color: #ffc9ad; }
 
 #status {
   top: 50%;
@@ -111,7 +117,12 @@ h2 { margin: 0 4px 6px; color: var(--muted); font-size: 12px; font-weight: 650; 
 .swatch { display: inline-block; width: 11px; height: 11px; }
 .hand { border: 1px solid #fff; }
 .mapedit { border: 1px solid #ff65cd; }
-.broken { height: 0; width: 15px; border-top: 2px dashed #ff9a4f; }
+.selected { border: 1px solid #ffed32; }
+.overlap { background: #b32635; }
+.distant, .broken, .joined { height: 0; width: 15px; border-top: 2px solid; }
+.distant { border-top: 2px dashed #ff9a4f; }
+.broken { border-top: 2px dashed #ff4b55; }
+.joined { border-color: #68f7a5; }
 
 #room-label { max-width: min(90%, 27rem); padding: 7px 10px; overflow-wrap: anywhere; }
 #room-where { color: var(--muted); font: 12px ui-monospace, monospace; margin-top: 3px; }

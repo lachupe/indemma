@@ -26,10 +26,21 @@
       <div id="layout-details"><span id="layout-frame"></span><span id="layout-counts"></span></div>
     </div>
     <button id="view-toggle" type="button" aria-pressed="false" aria-keyshortcuts="T">3D view <kbd>T</kbd></button>
+    <div id="edit-tools" hidden>
+      <label for="snap">Snap</label>
+      <select id="snap" aria-keyshortcuts="1 2 4">
+        <option value="1">1 cell</option>
+        <option value="0.5">½ cell</option>
+        <option value="0.25">¼ cell</option>
+      </select>
+      <button id="reset" type="button" disabled>Reset</button>
+    </div>
   </header>
   <main id="map-view" aria-label="Layout map">
     <canvas id="map" tabindex="-1" aria-label="Room layout"></canvas>
+    <div id="selection-box" aria-hidden="true" hidden></div>
     <div id="north" aria-label="North is up">↑ N</div>
+    <div id="check-status" role="status" hidden></div>
     <div id="status" role="status">Enter a place in Open to view its layout.</div>
     <aside id="layers" aria-labelledby="layers-title" hidden>
       <h2 id="layers-title">Storeys</h2>
@@ -38,7 +49,11 @@
     <ul class="legend" id="legend" aria-label="Map legend" hidden>
       <li><span class="swatch hand"></span>Hand layout</li>
       <li><span class="swatch mapedit"></span>Map edit</li>
-      <li><span class="swatch broken"></span>Non-touching exit</li>
+      <li><span class="swatch selected"></span>Selected room</li>
+      <li><span class="swatch overlap"></span>Overlap</li>
+      <li><span class="swatch distant"></span>Non-touching exit</li>
+      <li><span class="swatch broken"></span>Broken exit</li>
+      <li><span class="swatch joined"></span>Joined exit</li>
     </ul>
     <div id="room-label" role="tooltip" hidden>
       <strong id="room-name"></strong>

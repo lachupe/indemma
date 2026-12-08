@@ -42,6 +42,25 @@
    "state": "settled"
   },
   {
+   "id": "layout_editor.moves",
+   "sees": "the browser layout editor's unsaved room placements in the opened frame: one move per changed room with its cell, storey and dimensions, removed when they match the opened layout again",
+   "stage": "layout editor draft",
+   "owner": "tools/layout_editor/page/moves.js:updateMoves",
+   "record": "",
+   "readers": [
+    "tools/layout_editor/page/editor.js",
+    "tools/layout_editor/server.py:check_moves"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_layout_editor_moves.py"
+   ],
+   "drawn_check": "tests/test_layout_editor_moves.py (the page's move state keeps only changed placements and undoes a multi-room edit together)",
+   "ticket": "FEAT.562",
+   "state": "settled"
+  },
+  {
    "id": "room.key",
    "sees": "which room a row, a door, a find or a hand line belongs to: the key a file names a room by (mume:<server id>, else mm:<MMapper id> within the map's lineage; FIX.915, ADR 0255: never the map file's hash nor the room's words)",
    "stage": "2 found layer",

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { MoveHistory, squeezeRoom, translateRoom, updateMoves } from './moves.js';
 
 const STOREY_SPACING = 2;
 const TILE_SCALE = 0.88;
@@ -10,6 +11,15 @@ const CLIP_DISTANCE = 100000;
 const WATER = 0x417cb0;
 const BUILDING = 0xb1916e;
 const CAVERN = 0x505962;
+const DRAG_THRESHOLD = 4;
+const EXIT_STYLES = {
+  touching: { color: 0xd9e6d9, order: 3 },
+  distant: { color: 0xff9a4f, order: 4, dashed: true },
+  joined: { color: 0x68f7a5, order: 5 },
+  broken: { color: 0xff4b55, order: 6, dashed: true },
+};
+const CARDINAL_OFFSETS = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] };
+const ARROW_OFFSETS = { ArrowUp: [0, 1], ArrowRight: [1, 0], ArrowDown: [0, -1], ArrowLeft: [-1, 0] };
 const terrainColors = new Map(Object.entries({
   FOREST: 0x4c8158, BRUSH: 0x4c8158, FIELD: 0x8eab65,
   HILLS: 0x986c53, MOUNTAINS: 0x7f888e,
@@ -24,14 +34,32 @@ const status = $('status');
 const roomLabel = $('room-label');
 const viewToggle = $('view-toggle');
 const layerList = $('layer-list');
+const snapSelect = $('snap');
+const resetButton = $('reset');
+const checkStatus = $('check-status');
+const selectionBox = $('selection-box');
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x10191c);
 const tileGeometry = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 const raycaster = new THREE.Raycaster();
+const storeyPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0));
 const orbitDirection = new THREE.Vector3(0.65, 1, 0.9).normalize();
 const floors = new Map();
+const selectionDrawing = new THREE.Group();
+scene.add(selectionDrawing);
 let storeys = [];
-let activeIndex = -1;
+let activeStorey;
+let view;
+let originals;
+let roomsByKey;
+let neighbors;
+let moves;
+let history;
+let selection = new Set();
+let gesture;
+let report;
+let checkTimer;
+let checkRequest;
 let renderer;
 let camera;
 let controls;
@@ -118,7 +146,8 @@ function setView(top, target, height) {
     controls.mouseButtons.LEFT = THREE.MOUSE.PAN;
     controls.touches.ONE = THREE.TOUCH.PAN;
   } else {
-    controls.maxPolarAngle = Math.PI / 2 - 0.08;
+    controls.mouseButtons.MIDDLE = THREE.MOUSE.ROTATE;
+    controls.maxPolarAngle = Math.PI / 3;
   }
   controls.addEventListener('change', redraw);
   positionCamera(target, height);
@@ -127,6 +156,7 @@ function setView(top, target, height) {
 }
 
 function toggleView() {
+  finishGesture(false);
   const target = controls.target.clone();
   const distance = camera.position.distanceTo(target);
   if (!isTopView) orbitDirection.subVectors(camera.position, target).normalize();
@@ -143,7 +173,7 @@ function fitView(rooms) {
   }
   const size = bounds.getSize(new THREE.Vector3());
   const target = bounds.getCenter(point);
-  const storey = storeys[activeIndex];
+  const storey = activeStorey;
   target.y = storey * STOREY_SPACING;
   const aspect = aspectRatio();
   const hasGhost = floors.has(storey + 1) || floors.has(storey - 1);
@@ -184,7 +214,7 @@ function addLines(group, positions, color, order, dashed = false) {
   group.add(lines);
 }
 
-function buildTiles(floor) {
+function buildTiles(floor, overlapping) {
   const { group, rooms } = floor;
   const tiles = new THREE.InstancedMesh(tileGeometry, new THREE.MeshBasicMaterial(), rooms.length);
   const outlines = [];
@@ -192,12 +222,13 @@ function buildTiles(floor) {
   const mapeditRings = [];
   const transform = new THREE.Matrix4();
   const color = new THREE.Color();
-  rooms.forEach(({ x, y, w, h, terrain, hand, mapedits }, index) => {
+  rooms.forEach(({ key, x, y, w, h, terrain, hand, mapedits }, index) => {
     const width = w * TILE_SCALE;
     const depth = h * TILE_SCALE;
     transform.makeScale(width, 1, depth).setPosition(x, 0, -y);
     tiles.setMatrixAt(index, transform);
-    tiles.setColorAt(index, color.setHex(terrainColors.get(terrain) ?? 0x6e7c78));
+    const fill = overlapping.has(key) ? 0xb32635 : terrainColors.get(terrain) ?? 0x6e7c78;
+    tiles.setColorAt(index, color.setHex(fill));
     rectangleSegments(outlines, x, -y, width, depth, 0.002);
     if (hand) rectangleSegments(handRings, x, -y, width * 0.76, depth * 0.76, 0.004);
     if (mapedits?.length) rectangleSegments(mapeditRings, x, -y, width * 0.92, depth * 0.92, 0.006);
@@ -209,33 +240,48 @@ function buildTiles(floor) {
   addLines(group, mapeditRings, 0xff65cd, 2);
 }
 
-function addExit(room, key, end, touching) {
+function addExit(room, key, end, style) {
   const exits = floors.get(room.storey).exits;
-  if (!exits.has(key) || !touching) {
-    exits.set(key, { touching, points: [room.x, EXIT_LIFT, -room.y, ...end] });
+  const segment = style === 'joined' ? `${key}:joined` : key;
+  if (!exits.has(segment) || EXIT_STYLES[style].order > EXIT_STYLES[exits.get(segment).style].order) {
+    exits.set(segment, { style, points: [room.x, EXIT_LIFT, -room.y, ...end] });
   }
 }
 
-function buildExits(exits, byKey) {
-  for (const way of exits) {
-    const from = byKey.get(way.from);
-    const to = byKey.get(way.to);
+function exitKey({ from, to, dir }) {
+  return JSON.stringify([from, to, dir]);
+}
+
+function buildExits() {
+  const changes = new Map();
+  for (const style of ['broken', 'joined']) {
+    for (const way of report?.[style] ?? []) changes.set(exitKey(way), style);
+  }
+  for (const way of view.exits) {
+    const from = roomsByKey.get(way.from);
+    const to = roomsByKey.get(way.to);
+    const style = changes.get(exitKey(way)) ?? (way.touching ? 'touching' : 'distant');
     if (way.ud || from.storey !== to.storey) {
       const direction = way.ud ? (way.dir === 'u' ? 1 : -1) : Math.sign(to.storey - from.storey);
       for (const [room, sign] of [[from, direction], [to, -direction]]) {
         addExit(room, JSON.stringify([room.key, sign]),
-          [room.x, EXIT_LIFT + sign * STOREY_SPACING * 0.42, -room.y], way.touching);
+          [room.x, EXIT_LIFT + sign * STOREY_SPACING * 0.42, -room.y - sign * room.h * 0.36], style);
       }
     } else {
-      addExit(from, JSON.stringify([from.key, to.key].sort()), [to.x, EXIT_LIFT, -to.y], way.touching);
+      let end = [to.x, EXIT_LIFT, -to.y];
+      if (from.x === to.x && from.y === to.y) {
+        const [dx, dz] = CARDINAL_OFFSETS[way.dir];
+        end = [from.x + dx * from.w / 2, EXIT_LIFT, -from.y + dz * from.h / 2];
+      }
+      addExit(from, JSON.stringify([from.key, to.key].sort()), end, style);
     }
   }
   for (const { group, exits: segments } of floors.values()) {
-    const solid = [];
-    const broken = [];
-    for (const { points, touching } of segments.values()) (touching ? solid : broken).push(...points);
-    addLines(group, solid, 0xd9e6d9, 3);
-    addLines(group, broken, 0xff9a4f, 4, true);
+    const positions = { touching: [], distant: [], broken: [], joined: [] };
+    for (const { points, style } of segments.values()) positions[style].push(...points);
+    for (const [style, { color, order, dashed }] of Object.entries(EXIT_STYLES)) {
+      addLines(group, positions[style], color, order, dashed);
+    }
     segments.clear();
   }
 }
@@ -252,12 +298,32 @@ function clearFloors() {
   floors.clear();
 }
 
-function setActiveStorey(index) {
-  if (index < 0 || index >= storeys.length || index === activeIndex) return;
-  activeIndex = index;
-  const active = storeys[index];
-  for (const [storey, { group, button }] of floors) {
-    const offset = storey - active;
+function drawSelection() {
+  for (const line of [...selectionDrawing.children]) {
+    selectionDrawing.remove(line);
+    line.geometry.dispose();
+    line.material.dispose();
+  }
+  const outlines = [];
+  for (const key of selection) {
+    const { x, y, w, h } = roomsByKey.get(key);
+    rectangleSegments(outlines, x, -y, w * TILE_SCALE, h * TILE_SCALE, 0.012);
+  }
+  if (outlines.length) {
+    selectionDrawing.position.y = activeStorey * STOREY_SPACING;
+    addLines(selectionDrawing, outlines, 0xffed32, 7);
+  }
+  redraw();
+}
+
+function selectRooms(keys) {
+  selection = new Set([...keys].filter((key) => roomsByKey.get(key).storey === activeStorey));
+  drawSelection();
+}
+
+function updateFloorVisibility() {
+  for (const [storey, { group }] of floors) {
+    const offset = storey - activeStorey;
     const opacity = offset === 0 ? 1 : offset === 1 ? 0.08 : offset === -1 ? 0.2 : 0;
     group.visible = opacity > 0;
     group.renderOrder = offset === 1 ? 1 : 0;
@@ -270,56 +336,143 @@ function setActiveStorey(index) {
       material.opacity = opacity;
       material.depthWrite = !transparent;
     }
-    button.setAttribute('aria-pressed', String(offset === 0));
   }
-  const height = active * STOREY_SPACING;
+  for (const button of layerList.children) {
+    button.setAttribute('aria-pressed', String(Number(button.value) === activeStorey));
+  }
+}
+
+function setActiveStorey(storey) {
+  if (!floors.has(storey) || storey === activeStorey) return;
+  finishGesture(false);
+  activeStorey = storey;
+  updateFloorVisibility();
+  selectRooms(selection);
+  followStorey();
+}
+
+function followStorey() {
+  const height = activeStorey * STOREY_SPACING;
   camera.position.y += height - controls.target.y;
   controls.target.y = height;
   controls.update();
   redraw();
 }
 
-function showLayout(view) {
-  clearFloors();
-  storeys = view.storeys;
-  activeIndex = -1;
+function updateLayers() {
   layerList.replaceChildren();
-  for (let index = storeys.length - 1; index >= 0; index--) {
-    const storey = storeys[index];
-    const group = new THREE.Group();
-    group.position.y = storey * STOREY_SPACING;
-    scene.add(group);
+  for (const storey of [...storeys].reverse()) {
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = storey;
+    button.value = storey;
     button.setAttribute('aria-label', `Storey ${storey}`);
-    button.addEventListener('click', () => setActiveStorey(index));
+    button.addEventListener('click', () => setActiveStorey(storey));
     layerList.append(button);
-    floors.set(storey, { group, button, rooms: [], exits: new Map() });
   }
+  $('layout-counts').textContent = `${view.rooms.length} rooms · ${view.exits.length} exits · ${storeys.length} storeys`;
+}
 
-  const byKey = new Map();
-  for (const room of view.rooms) {
-    byKey.set(room.key, room);
-    floors.get(room.storey).rooms.push(room);
+function drawMap() {
+  clearFloors();
+  for (const storey of storeys) {
+    const group = new THREE.Group();
+    group.position.y = storey * STOREY_SPACING;
+    scene.add(group);
+    floors.set(storey, { group, rooms: [], exits: new Map() });
   }
-  for (const floor of floors.values()) buildTiles(floor);
-  buildExits(view.exits, byKey);
+  for (const room of roomsByKey.values()) floors.get(room.storey).rooms.push(room);
+  const overlapping = new Set(report?.overlaps.flat());
+  for (const floor of floors.values()) buildTiles(floor, overlapping);
+  buildExits();
+  updateFloorVisibility();
+  drawSelection();
+}
+
+function applyMoves(next, followSelection = false) {
+  if (moves === next) return;
+  moves = next;
+  roomsByKey = new Map(originals);
+  for (const [key, move] of moves) roomsByKey.set(key, { ...originals.get(key), ...move });
+  const levels = new Set(view.storeys);
+  for (const move of moves.values()) levels.add(move.storey);
+  const nextStoreys = [...levels].sort((a, b) => a - b);
+  if (!storeys || nextStoreys.length !== storeys.length || nextStoreys.some((level, index) => level !== storeys[index])) {
+    storeys = nextStoreys;
+    updateLayers();
+  }
+  if (followSelection && selection.size) {
+    const selectedLevels = new Set([...selection].map((key) => roomsByKey.get(key).storey));
+    if (selectedLevels.size === 1) [activeStorey] = selectedLevels;
+  }
+  if (!levels.has(activeStorey)) {
+    const origin = activeStorey ?? 0;
+    activeStorey = storeys.reduce((nearest, level) =>
+      Math.abs(level - origin) < Math.abs(nearest - origin) ? level : nearest, storeys[0]);
+  }
+  selection = new Set([...selection].filter((key) => roomsByKey.get(key).storey === activeStorey));
+  if (activeStorey !== undefined) followStorey();
+  resetButton.disabled = moves.size === 0;
+  scheduleCheck();
+  drawMap();
+}
+
+function showLayout(opened) {
+  finishGesture(false);
+  view = opened;
+  originals = new Map(view.rooms.map((room) => [room.key, room]));
+  neighbors = new Map(view.rooms.map(({ key }) => [key, []]));
+  for (const { from, to, ud } of view.exits) {
+    if (ud) continue;
+    neighbors.get(from).push(to);
+    neighbors.get(to).push(from);
+  }
+  history = new MoveHistory();
+  selection.clear();
+  activeStorey = undefined;
+  storeys = null;
+  applyMoves(history.current);
 
   const { open, frame } = view;
   $('layout-name').textContent = open.name ?? open.id ?? `Box ${open.box.join(', ')}`;
   $('layout-frame').textContent = frame.kind === 'world' ? 'World frame' : `Frame ${frame.id}`;
-  $('layout-counts').textContent = `${view.rooms.length} rooms · ${view.exits.length} exits · ${storeys.length} storeys`;
   $('layout-summary').hidden = false;
-  $('layers').hidden = $('legend').hidden = !storeys.length;
+  $('layers').hidden = $('legend').hidden = $('edit-tools').hidden = checkStatus.hidden = !storeys.length;
   showStatus(storeys.length ? '' : 'This layout contains no rooms.');
-  if (storeys.length) {
-    const initial = storeys.reduce((nearest, level, index) =>
-      Math.abs(level) < Math.abs(storeys[nearest]) ? index : nearest, 0);
-    setActiveStorey(initial);
-    fitView(view.rooms);
-  }
-  redraw();
+  fitView(view.rooms);
+}
+
+function showCheckStatus(message, error = false) {
+  checkStatus.textContent = `${moves.size} moved, ${message}`;
+  checkStatus.classList.toggle('error', error);
+}
+
+function scheduleCheck() {
+  clearTimeout(checkTimer);
+  checkRequest?.abort();
+  report = undefined;
+  if (!storeys.length) return;
+  const request = new AbortController();
+  checkRequest = request;
+  showCheckStatus('checking…');
+  checkTimer = setTimeout(async () => {
+    try {
+      const response = await fetch('/api/check', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ open: view.open.requested, moves: [...moves.values()] }),
+        signal: request.signal,
+      });
+      const result = await response.json();
+      if (request.signal.aborted) return;
+      if (!response.ok) throw new Error(result.error || 'Unable to check the layout.');
+      report = result;
+      showCheckStatus(`${report.overlaps.length} overlaps, ${report.broken.length} broken, ${report.joined.length} joined`);
+      drawMap();
+    } catch (error) {
+      if (!request.signal.aborted) showCheckStatus(`check failed (${error.message})`, true);
+    }
+  }, 250);
 }
 
 async function openLayout(event) {
@@ -346,33 +499,199 @@ async function openLayout(event) {
   }
 }
 
-function updateHover() {
-  const floor = floors.get(storeys[activeIndex]);
+function canvasPoint(event) {
   const bounds = canvas.getBoundingClientRect();
-  const x = pointer ? pointer.clientX - bounds.left : -1;
-  const y = pointer ? pointer.clientY - bounds.top : -1;
-  if (!floor || x < 0 || y < 0 || x >= bounds.width || y >= bounds.height) {
+  return { x: event.clientX - bounds.left, y: event.clientY - bounds.top, width: bounds.width, height: bounds.height };
+}
+
+function aimRay({ x, y, width, height }) {
+  camera.updateMatrixWorld();
+  raycaster.setFromCamera({ x: x / width * 2 - 1, y: 1 - y / height * 2 }, camera);
+}
+
+function roomAt(point) {
+  const floor = floors.get(activeStorey);
+  if (!floor?.rooms.length || point.x < 0 || point.y < 0 || point.x >= point.width || point.y >= point.height) return;
+  aimRay(point);
+  floor.tiles.updateWorldMatrix(true, false);
+  const hit = raycaster.intersectObject(floor.tiles)[0];
+  if (hit) return floor.rooms[hit.instanceId];
+}
+
+function pointOnStorey(point) {
+  aimRay(point);
+  storeyPlane.constant = -activeStorey * STOREY_SPACING;
+  return raycaster.ray.intersectPlane(storeyPlane, new THREE.Vector3());
+}
+
+function updateHover() {
+  if (!pointer || gesture) {
     roomLabel.hidden = true;
     return;
   }
-  raycaster.setFromCamera({ x: x / bounds.width * 2 - 1, y: 1 - y / bounds.height * 2 }, camera);
-  const hit = raycaster.intersectObject(floor.tiles)[0];
-  roomLabel.hidden = !hit;
-  if (!hit) return;
-  const room = floor.rooms[hit.instanceId];
+  const point = canvasPoint(pointer);
+  const room = roomAt(point);
+  roomLabel.hidden = !room;
+  if (!room) return;
+  const { x, y, width, height } = point;
   $('room-name').textContent = room.name || 'Unnamed room';
-  $('room-where').textContent = `${room.key} · x ${room.x}, y ${room.y} · storey ${room.storey}`;
-  roomLabel.style.left = `${Math.max(4, Math.min(x + 14, bounds.width - roomLabel.offsetWidth - 4))}px`;
-  roomLabel.style.top = `${Math.max(4, Math.min(y + 14, bounds.height - roomLabel.offsetHeight - 4))}px`;
+  $('room-where').textContent = `${room.key} · x ${room.x}, y ${room.y} · storey ${room.storey} · ${room.w} × ${room.h}`;
+  roomLabel.style.left = `${Math.max(4, Math.min(x + 14, width - roomLabel.offsetWidth - 4))}px`;
+  roomLabel.style.top = `${Math.max(4, Math.min(y + 14, height - roomLabel.offsetHeight - 4))}px`;
+}
+
+function snapStep() {
+  return view.frame.grid * Number(snapSelect.value);
+}
+
+function editSelection(change) {
+  const changed = [...selection].map((key) => change(roomsByKey.get(key)));
+  applyMoves(history.commit(updateMoves(originals, moves, changed)), true);
+}
+
+function selectRun() {
+  const keys = new Set(selection);
+  for (const key of keys) {
+    for (const neighbor of neighbors.get(key)) {
+      if (roomsByKey.get(neighbor).storey === activeStorey) keys.add(neighbor);
+    }
+  }
+  selectRooms(keys);
+}
+
+function beginGesture(event) {
+  if (gesture) {
+    event.stopImmediatePropagation();
+    return;
+  }
+  if (!floors.has(activeStorey) || event.button !== 0 || !event.isPrimary) return;
+  event.stopImmediatePropagation();
+  event.preventDefault();
+  canvas.focus({ preventScroll: true });
+  canvas.setPointerCapture(event.pointerId);
+  controls.enabled = false;
+  roomLabel.hidden = true;
+  const start = canvasPoint(event);
+  const room = roomAt(start);
+  const canMove = room && (!event.shiftKey || selection.has(room.key));
+  const anchor = canMove ? pointOnStorey(start) : null;
+  gesture = { id: event.pointerId, start, room, anchor, shift: event.shiftKey, dragged: false };
+}
+
+function boxBounds(start, end) {
+  return {
+    left: Math.min(start.x, end.x), right: Math.max(start.x, end.x),
+    top: Math.min(start.y, end.y), bottom: Math.max(start.y, end.y),
+  };
+}
+
+function extendGesture(event) {
+  const end = canvasPoint(event);
+  end.x = Math.min(end.width, Math.max(0, end.x));
+  end.y = Math.min(end.height, Math.max(0, end.y));
+  const { start, room, anchor } = gesture;
+  if (!gesture.dragged) {
+    if (Math.hypot(end.x - start.x, end.y - start.y) < DRAG_THRESHOLD) return;
+    gesture.dragged = true;
+    if (anchor) {
+      if (!selection.has(room.key)) selectRooms([room.key]);
+      gesture.rooms = [...selection].map((key) => roomsByKey.get(key));
+    }
+  }
+  if (gesture.rooms) {
+    const target = pointOnStorey(end);
+    if (!target) return;
+    const dx = target.x - anchor.x;
+    const dy = anchor.z - target.z;
+    const step = snapStep();
+    const changed = dx || dy ? gesture.rooms.map((item) => translateRoom(item, dx, dy, step)) : gesture.rooms;
+    applyMoves(updateMoves(originals, moves, changed));
+  } else if (!room) {
+    const { left, right, top, bottom } = boxBounds(start, end);
+    Object.assign(selectionBox.style, {
+      left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px`,
+    });
+    selectionBox.hidden = false;
+    gesture.end = end;
+  }
+}
+
+function selectBox(start, end) {
+  const { left, right, top, bottom } = boxBounds(start, end);
+  const point = new THREE.Vector3();
+  const keys = [];
+  camera.updateMatrixWorld();
+  for (const room of floors.get(activeStorey).rooms) {
+    point.set(room.x, activeStorey * STOREY_SPACING, -room.y).project(camera);
+    const x = (point.x + 1) * end.width / 2;
+    const y = (1 - point.y) * end.height / 2;
+    if (point.z >= -1 && point.z <= 1 && x >= left && x <= right && y >= top && y <= bottom) keys.push(room.key);
+  }
+  selectRooms(keys);
+}
+
+function finishGesture(commit) {
+  if (!gesture) return;
+  const { id, room, rooms, start, end, shift, dragged } = gesture;
+  gesture = undefined;
+  controls.enabled = true;
+  selectionBox.hidden = true;
+  if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+  if (!commit) {
+    applyMoves(history.current);
+  } else if (rooms) {
+    applyMoves(history.commit(moves));
+  } else if (end) {
+    selectBox(start, end);
+  } else if (!dragged && room && shift) {
+    if (!selection.delete(room.key)) selection.add(room.key);
+    drawSelection();
+  } else if (!dragged) {
+    selectRooms(room ? [room.key] : []);
+  }
+  scheduleFrame();
 }
 
 function useShortcuts(event) {
-  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey ||
+  if (event.defaultPrevented || event.altKey ||
       event.target.closest?.('input, textarea, select, [contenteditable]')) return;
-  if (event.key.toLowerCase() === 't') {
+  const key = event.key.toLowerCase();
+  const modified = event.ctrlKey || event.metaKey;
+  if (!modified && key === 't') {
     if (!event.repeat) toggleView();
-  } else if (activeIndex >= 0 && (event.key === 'PageUp' || event.key === 'PageDown')) {
-    setActiveStorey(activeIndex + (event.key === 'PageUp' ? 1 : -1));
+  } else if (activeStorey === undefined) {
+    return;
+  } else if (modified && key === 'z') {
+    finishGesture(false);
+    applyMoves(event.shiftKey ? history.redo() : history.undo(), true);
+  } else if (key === 'pageup' || key === 'pagedown') {
+    const direction = key === 'pageup' ? 1 : -1;
+    if (event.ctrlKey) {
+      finishGesture(false);
+      editSelection((room) => ({ ...room, storey: room.storey + direction }));
+    } else if (!modified) {
+      setActiveStorey(storeys[storeys.indexOf(activeStorey) + direction]);
+    } else return;
+  } else if (modified) {
+    return;
+  } else if (key === 'escape') {
+    finishGesture(false);
+    selectRooms([]);
+  } else if (key === 'r') {
+    finishGesture(false);
+    selectRun();
+  } else if (key === '[' || key === ']') {
+    finishGesture(false);
+    editSelection((room) => squeezeRoom(room, key === '[' ? -1 : 1));
+  } else if (key === '1' || key === '2' || key === '4') {
+    finishGesture(false);
+    snapSelect.value = String(1 / Number(key));
+  } else if (Object.hasOwn(ARROW_OFFSETS, event.key)) {
+    finishGesture(false);
+    const [x, y] = ARROW_OFFSETS[event.key];
+    const snap = snapStep();
+    const step = event.shiftKey ? view.frame.grid : snap;
+    editSelection((room) => translateRoom(room, x * step, y * step, snap));
   } else {
     return;
   }
@@ -398,10 +717,31 @@ if (renderer) {
   new ResizeObserver(resize).observe(viewport);
   $('open-form').addEventListener('submit', openLayout);
   viewToggle.addEventListener('click', toggleView);
+  snapSelect.addEventListener('change', () => canvas.focus({ preventScroll: true }));
+  resetButton.addEventListener('click', () => {
+    finishGesture(false);
+    applyMoves(history.commit(new Map()), true);
+    canvas.focus({ preventScroll: true });
+  });
   document.addEventListener('keydown', useShortcuts);
+  canvas.addEventListener('pointerdown', beginGesture, { capture: true });
   canvas.addEventListener('pointermove', (event) => {
     pointer = event;
+    if (gesture?.id === event.pointerId) extendGesture(event);
     scheduleFrame();
+  });
+  canvas.addEventListener('pointerup', (event) => {
+    if (gesture?.id !== event.pointerId) return;
+    extendGesture(event);
+    finishGesture(true);
+  });
+  canvas.addEventListener('pointercancel', (event) => {
+    if (gesture?.id !== event.pointerId) return;
+    event.stopImmediatePropagation();
+    finishGesture(false);
+  }, { capture: true });
+  canvas.addEventListener('lostpointercapture', (event) => {
+    if (gesture?.id === event.pointerId) finishGesture(false);
   });
   canvas.addEventListener('pointerleave', () => {
     pointer = undefined;

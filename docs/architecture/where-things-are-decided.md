@@ -44,6 +44,7 @@ with no row has no owner: add the row in the same branch as the code that decide
 | Fact the player sees | Stage | Owner | Copies left | State |
 |---|---|---|---|---|
 | how high a storey is and how wide a cell is (`grid.numbers`) | shared numbers | `src/shared/core/grid.gd:LEVEL_HEIGHT` | none | settled (FIX.800) |
+| the browser layout editor's unsaved room placements in the opened frame: one move per changed room with its cell, storey and dimensions, removed when they match the opened layout again (`layout_editor.moves`) | layout editor draft | `tools/layout_editor/page/moves.js:updateMoves` | none | settled (FEAT.562) |
 | which room a row, a door, a find or a hand line belongs to: the key a file names a room by (mume:<server id>, else mm:<MMapper id> within the map's lineage; FIX.915, ADR 0255: never the map file's hash nor the room's words) (`room.key`) | 2 found layer | `src/shared/map/map_catalogue.gd:stable_key` | none | settled (FIX.915) |
 | the words a room's text is read by (`words.vocab`) | 1-2 hand and found layer | `bake/vocab.py` | none | settled |
 | the sky over a room: open, roofed or underground (walls, lid, backdrop, props follow it) (`room.sky`) | 2 found layer | `src/shared/map/room_sky.gd:sky_of` | 25 | open (FIX.800 step 5 (5a: bake/sky.py reads found.json facts.sky; 5b: readings_sides, side_bodies, land_trench, readings_light, readings_materials; cave_shell/rooms.py left for a call; triage <storage>/sky-800/TRIAGE.md)) |
