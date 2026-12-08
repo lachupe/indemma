@@ -1,11 +1,14 @@
 ---
 id: "FIX.987"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "a24ec728928f 2026-12-08"
+stage: "shots"
+stage_note: "landed 2026-12-08; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.987 — Ladders' tops stored on an older ground: the bake plans the ways' stages before the world bake rewrites the fine ground (float_smoke red since 976cdc6f73)
@@ -72,11 +75,33 @@ float_smoke on the bake's world; the probe below again shows stored = recomputed
      - the planes stage reads front_stairs.json (planes_faces_stage.py:328); the notch reads --ledges (surface_bake.py:713).
   Waits for the Bake reshaping coordinator's ruling: fix the ledge choice in step [6], seat the ways again after [7], or both.
 
+- Ruled 2026-12-07 (the Bake reshaping coordinator, FIX.987 with FIX.533): one owner on the land the game loads. The bake decides
+  every ground way, ledge or ladder, and where each stage stands, after the last ground write, with the functions that decide it
+  today; the game reads the record. Cost accepted: one more whole-map Godot load. No trial bake: the package's bake is the measure.
+- Regression: landing 8e3eb478ae (2026-12-02 21:38, land/w4, fix/way-records-795) was the first world pack with ways.json.gz. From it
+  every pack has 0 ledges and 109-111 "no shipped ledge"; before it the game decided at load from ledges.json (54-55 courses).
+- Built (fix/ground-ways-seated):
+  - tools/world_bake.py: without --ledges no ledges.json and no twin (absent = not decided).
+  - bake/steps/bake_ways.gd --seat=ground: records() again on the world folder after the notch.
+  - bake/way_records.py seat_ground() puts its ground ends and the twin in place.
+  - bake/release.sh and bake/recipe.py: step 8, before found land.
+  - bake/tools/verify.py ground_ways (data/count_bands.json); docs/contracts/facts.json way.ground.
+- Dry run (arch worker, 2026-12-07, on a copy of main's world-451cbdae, no bake): the pass took 45 s (24 s inside the Godot run).
+  - It seated 1415 ground ends: ladder 962, rope_ladder 36, slope 111, stairs 306.
+  - Ledges drawn 10 (543|744, 5001|5002, 6416|6458, 7065|7505, 16490|16491, 98696|98712, 104637|104656, 110946|110997, 111907|111925,
+    121032|121196); 36 ladders "notch lost".
+  - 0 stage or lane points off the land by more than 0.01 (8589|8590, 111427|111428 and 15237|15242 are ladders on the ground).
+  - verify ground_ways: ok there, FAIL on main's world as shipped.
+- Left outside this slice: the 47th course, 8695|8749, is a steep path's climb (a compass exit). PathClimbPieces plans it at load through
+  GroundWays.between() on the land the game loads: drawn right, but decided by the client. Moving the path climbs into a record is
+  its own slice.
+
 ## Handoff / resume
 
 Updated: 2026-12-07 CET (arch worker)
-Commit: none (ticket only)
-Implemented: nothing; the measurement above.
-Validation: float_smoke red on d804d216cc (arch, the two lines above).
-Next action: the Bake reshaping coordinator's ruling (the ledge choice in step [6] and/or seating again after [7]); then a bake and float_smoke.
-Blockers / unverified: which step-[7] writer moved the two tops.
+Commit: fix/ground-ways-seated
+Implemented: as above.
+Validation: the dry run above; tests/test_way_records_contract.py; float_smoke on the seated copy (see the hand-over).
+Next action: ride the next package; its bake, verify ground_ways and float_smoke are the measure; then pictures (three returned ledges,
+8589|8590 and 15237|15242 as ladders) and the read-only sizing of the 36 ladders for FIX.533.
+Blockers / unverified: the path climbs' client-side decision (8695|8749), above.

@@ -66,7 +66,7 @@ func run() -> void:
 		for i: int in range(120):
 			var at := Vector3(rng.randf_range(20.0, 100.0), 0.0, rng.randf_range(-100.0, -20.0))
 			placements.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * rng.randf_range(0.6, 2.7)), at))
-		TerrainDressing.settle_on_ground(placements, PackedFloat32Array(), kind, PackedFloat32Array(), 1.0, ground)
+		TerrainDressing.settle_on_ground(placements, PackedFloat32Array(), kind, PackedFloat32Array(), 1.0, Placement.each_point(ground))
 		for pose: Transform3D in placements:
 			var box: AABB = pose * mesh.get_aabb()
 			if box.size.y < 0.3:
@@ -80,4 +80,24 @@ func run() -> void:
 				hanging.append("%s at (%.1f, %.1f) %.2f" % [kind, pose.origin.x, pose.origin.z, least])
 	check(seated > 0 and hanging.is_empty(), "Every rock seated on the steep land stands within %.1f of the land drawn under it (%d rocks): %s" % [
 		PassProbe.HANGING, seated, hanging])
+	check_batched()
 	end_test(1 if failed else 0)
+
+func check_batched() -> void:
+	var ground := GroundHeight.new()
+	ground.attach_sampler(func(i: int, j: int) -> float: return 3.0 * sin(i * 0.7) + 2.0 * cos(j * 1.3) + 0.5 * i)
+	var placed := Transform3D(Basis(Vector3.UP, 0.6), Vector3(37.0, 4.0, -21.0))
+	var origin := Vector3i(2, -3, 0)
+	var single: Callable = Placement.land_through(ground, origin, placed)
+	var batched: Callable = Placement.land_heights(ground, origin, placed)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var points := PackedVector3Array()
+	for i: int in range(200):
+		points.append(Vector3(rng.randf_range(-40.0, 40.0), rng.randf_range(-5.0, 5.0), rng.randf_range(-40.0, 40.0)))
+	var got: PackedFloat64Array = batched.call(points)
+	var same: int = 0
+	for i: int in range(points.size()):
+		if got[i] == float(single.call(points[i])):
+			same += 1
+	check(same == points.size(), "the land read in one batch is the land read point by point (%d of %d equal)" % [same, points.size()])

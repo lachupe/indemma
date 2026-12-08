@@ -364,7 +364,7 @@ static func slab_mesh(family: String, width: float, kit: String = "", height: fl
 		var tall: float = 1.0 if is_nan(height) else height / maxf(wall.get_aabb().end.y, 0.01)
 		var stretch := Basis.from_scale(Vector3(width / CaveKit.SEGMENT, tall, CaveKit.FACE_DEPTH))
 		for yaw: float in [0.0, PI]:
-			tool.append_from(wall, 0, Transform3D(Basis(Vector3.UP, yaw) * stretch, Vector3.ZERO))
+			GpuReadback.append(tool, wall, 0, Transform3D(Basis(Vector3.UP, yaw) * stretch, Vector3.ZERO))
 		var mesh: ArrayMesh = tool.commit()
 		mesh.surface_set_material(0, wall.surface_get_material(0))
 		return mesh

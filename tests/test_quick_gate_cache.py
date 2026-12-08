@@ -1,0 +1,376 @@
+"""The runner's verdicts, the result cache and the fine key without Godot (split from test_quick_gate): the real tests/run_all.sh, tools/test_cache.py and tools/pick_tests.py in a scratch repository (tests/quick_gate_support.py).
+
+    python3 -m unittest tests.test_quick_gate_cache
+"""
+# reads: world
+import os
+import shutil
+import sys
+import unittest
+from pathlib import Path
+
+from tests.quick_gate_support import TIERS, MANIFEST, Scratch, pick_tests, test_cache
+
+
+class Runner(Scratch):
+    """Every requested test needs exactly one verdict before a run can succeed or cache passes."""
+
+    def test_invalid_options_are_rejected_before_scheduling(self):
+        for argument in ("--jobs=invalid", "--jobs=0", "--jobs=-1", "--tier=unknown", "--out=", "--typo",
+                         "missing_smoke", "alpha_smoke@unknown"):
+            with self.subTest(argument=argument):
+                done = self.run_in("tests/run_all.sh", argument, "alpha_smoke")
+                self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+                self.assertEqual(self.engine_ran(), [])
+        done = self.run_in("tests/run_all.sh", "alpha_smoke", SHARED_GROUPS="0")
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+
+    def test_shared_python_serial_and_cached_verdicts_are_complete(self):
+        names = ("alpha_smoke", "beta_smoke", "gamma_smoke", "timed_smoke", "python_unittests")
+        done, results = self.run_all(*names, "alpha_smoke.gd", "python_unittests")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(set(results), set(names))
+        self.assertIn("5 of 5 passed", done.stdout)
+        self.assertEqual(self.engine_ran(), sorted(names[:-1]))
+        done, results = self.run_all(*names)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(self.engine_ran(), ["timed_smoke"])
+        self.assertTrue(all("CACHED" in results[n] for n in names if n != "timed_smoke"))
+        self.assertIn("5 of 5 passed", done.stdout)
+
+    def splitter(self, rows, code=0):
+        (self.repo / "tests/shared_split.py").write_text(
+            "import sys\nfrom pathlib import Path\n"
+            f"with (Path(sys.argv[4]) / 'results.txt').open('a') as out: out.write({rows!r})\n"
+            "Path(sys.argv[2]).write_text('')\n"
+            f"sys.exit({code})\n")
+
+    def assert_incomplete(self, done):
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn("INCOMPLETE", done.stderr)
+        self.assertFalse(list((self.repo / ".git/test-results").glob("*")), "an incomplete run caches no passes")
+        self.assertIn("incomplete=1", (self.repo / ".git/test-runs.log").read_text().splitlines()[-1])
+
+    def test_missing_duplicate_unexpected_and_malformed_rows_fail_without_caching(self):
+        cases = (
+            ("alpha_smoke 0 1s\n", "missing result for beta_smoke"),
+            ("alpha_smoke 0 1s\nalpha_smoke 0 1s\nbeta_smoke 0 1s\n", "duplicate result for alpha_smoke"),
+            ("alpha_smoke 0 1s\nbeta_smoke 0 1s\ngamma_smoke 0 1s\n", "unexpected result for gamma_smoke"),
+            ("alpha_smoke 0 invalid\nbeta_smoke 0 1s\n", "malformed result"),
+        )
+        for rows, message in cases:
+            with self.subTest(message=message):
+                self.splitter(rows)
+                done, _ = self.run_all("alpha_smoke", "beta_smoke")
+                self.assert_incomplete(done)
+                self.assertIn(message, done.stderr)
+
+    def test_worker_failure_fails_even_with_all_passing_rows(self):
+        self.splitter("alpha_smoke 0 1s\nbeta_smoke 0 1s\n", code=1)
+        done, _ = self.run_all("alpha_smoke", "beta_smoke")
+        self.assert_incomplete(done)
+        self.assertIn("scheduling or worker failed", done.stderr)
+
+    def test_scheduler_failure_and_a_splitter_that_makes_no_progress_fail(self):
+        fake = self.tmp / "bin/xargs"
+        fake.write_text("#!/bin/sh\nexit 123\n")
+        fake.chmod(0o755)
+        done, _ = self.run_all("gamma_smoke")
+        self.assert_incomplete(done)
+        self.assertEqual(self.engine_ran(), [])
+        fake.unlink()
+        (self.repo / "tests/shared_split.py").write_text("# splitter returned without consuming any tests\n")
+        done, _ = self.run_all("alpha_smoke", "beta_smoke")
+        self.assert_incomplete(done)
+        self.assertIn("made no progress", done.stderr)
+
+    def test_no_slot_remains_exit_75_and_test_failure_remains_exit_1(self):
+        slot = self.repo / "tools/godot_slot.sh"
+        real = slot.read_text()
+        slot.write_text("#!/bin/sh\nexit 75\n")
+        done, results = self.run_all("gamma_smoke")
+        self.assertEqual(done.returncode, 75, done.stdout + done.stderr)
+        self.assertIn("NOSLOT", results["gamma_smoke"])
+        self.assertNotIn("INCOMPLETE", done.stderr)
+        slot.write_text(real)
+        (self.repo / "tests/gamma_smoke.gd").write_text("# FAIL\n")
+        done, results = self.run_all("gamma_smoke")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertTrue(results["gamma_smoke"].startswith("1 "))
+        self.assertNotIn("INCOMPLETE", done.stderr)
+
+
+
+class Cache(Scratch):
+    def test_second_run_is_cached_and_an_input_runs_it_again(self):
+        done, results = self.run_all("alpha_smoke", "gamma_smoke")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(self.engine_ran(), ["alpha_smoke", "gamma_smoke"])
+        done, results = self.run_all("alpha_smoke", "gamma_smoke")
+        self.assertEqual(done.returncode, 0)
+        self.assertEqual(results, {"alpha_smoke": "0 0s CACHED", "gamma_smoke": "0 0s CACHED"})
+        self.assertEqual(self.engine_ran(), [])
+        self.assertIn("2 of 2 passed", done.stdout)
+        self.assertIn("2 of them CACHED", done.stdout)
+        # The times of the tests are those of the runs, not 0 from the cached lines.
+        common = self.repo / ".git"
+        self.assertIn("cached=2", (common / "test-runs.log").read_text().splitlines()[-1])
+        # --no-cache runs them.
+        done, results = self.run_all("--no-cache", "alpha_smoke")
+        self.assertEqual(self.engine_ran(), ["alpha_smoke"])
+        self.assertNotIn("CACHED", results["alpha_smoke"])
+        # An input touched (uncommitted): it runs, and then that tree is cached too.
+        (self.repo / "src/thing.gd").write_text("# a script, changed\n")
+        done, results = self.run_all("alpha_smoke")
+        self.assertEqual(self.engine_ran(), ["alpha_smoke"])
+        done, results = self.run_all("alpha_smoke")
+        self.assertEqual(self.engine_ran(), [])
+        # The map's time is an input.
+        os.utime(self.tmp / "map.xml", (1, 1))
+        done, results = self.run_all("alpha_smoke")
+        self.assertEqual(self.engine_ran(), ["alpha_smoke"])
+        # Text outside the hashed folders is not.
+        (self.repo / "TODO.md").write_text("later\n")
+        done, results = self.run_all("alpha_smoke")
+        self.assertEqual(self.engine_ran(), [])
+
+    def test_a_failure_and_a_serial_test_are_never_stored(self):
+        (self.repo / "tests/beta_smoke.gd").write_text("# FAIL\n")
+        for _ in range(2):
+            done, results = self.run_all("beta_smoke", "timed_smoke")
+            self.assertEqual(done.returncode, 1)
+            self.assertTrue(results["beta_smoke"].startswith("1 "))
+            self.assertTrue(results["timed_smoke"].startswith("0 "))
+            self.assertNotIn("CACHED", results["timed_smoke"])
+            self.assertEqual(self.engine_ran(), ["beta_smoke", "timed_smoke"])
+        self.assertEqual(list((self.repo / ".git/test-results").glob("*")), [])
+
+    def test_the_nightly_tier_runs_only_when_asked_and_is_never_cached(self):
+        (self.repo / "tests/perf_smoke.gd").write_text("# perf_smoke\n")
+        with (self.repo / "tests/tiers.txt").open("a") as file:
+            file.write("perf_smoke nightly idle\ngamma_smoke@full nightly -- --full\n")
+        self.commit("a nightly tier")
+        for tier in ("--tier=all", "--tier=map", "--tier=fast"):
+            with self.subTest(tier=tier):
+                done, results = self.run_all(tier)
+                self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+                self.assertFalse({"perf_smoke", "gamma_smoke@full"} & set(results), results)
+                self.engine_ran()
+        for _ in range(2):
+            out = self.tmp / f"out-{len(list(self.tmp.glob('out-*')))}"
+            done = self.run_in("tests/run_all.sh", "--jobs=1", f"--out={out}", "--tier=nightly", TEST_IDLE_WAIT="0")
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+            results = {line.split()[0]: line for line in (out / "results.txt").read_text().splitlines()}
+            self.assertEqual(set(results), {"perf_smoke", "gamma_smoke@full"})
+            self.assertFalse(any("CACHED" in line for line in results.values()), results)
+            self.assertEqual(self.engine_ran(), ["gamma_smoke", "perf_smoke"])
+            self.assertIn("perf_smoke@idle", (out / "waits.txt").read_text())
+
+    def test_the_shared_runner_and_another_worktree(self):
+        done, results = self.run_all("alpha_smoke", "beta_smoke")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(self.engine_ran(), ["alpha_smoke", "beta_smoke"])
+        other = self.tmp / "other"
+        self.git("worktree", "add", "-q", "--detach", str(other), "HEAD")
+        out = self.tmp / "other-out"
+        done = self.run_in("tests/run_all.sh", "--jobs=1", f"--out={out}", "alpha_smoke", "beta_smoke", cwd=other)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(self.engine_ran(), [])
+        self.assertEqual((out / "results.txt").read_text().count("CACHED"), 2)
+
+    def test_keys(self):
+        keys = test_cache.Keys(self.repo, str(self.tmp / "map.xml"))
+        self.assertEqual(keys.key("timed_smoke"), "-")
+        self.assertEqual(keys.key("missing_smoke"), "-")
+        self.assertEqual(keys.key("alpha_smoke@variant"), "-")
+        self.assertFalse(keys.dirty)
+        first = keys.key("alpha_smoke")
+        self.assertNotEqual(first, keys.key("beta_smoke"))
+        self.assertEqual(first, test_cache.Keys(self.repo, str(self.tmp / "map.xml")).key("alpha_smoke"))
+        # A tiers.txt line is the test's own input only; a process script is nobody's.
+        (self.repo / "tests/tiers.txt").write_text(TIERS.replace("beta_smoke fast", "beta_smoke fast own"))
+        (self.repo / "tools/land.sh").write_text("# changed\n")
+        (self.repo / "assets/model.glb.import").write_text("rewritten by the importer\n")
+        again = test_cache.Keys(self.repo, str(self.tmp / "map.xml"))
+        self.assertEqual(again.key("alpha_smoke"), first)
+        self.assertNotEqual(again.key("beta_smoke"), keys.key("beta_smoke"))
+        # An untracked file under a hashed folder, a deleted one and a committed change each give a new key.
+        (self.repo / "data/new.json").write_text("{}\n")
+        untracked = test_cache.Keys(self.repo, str(self.tmp / "map.xml"))
+        self.assertTrue(untracked.dirty)
+        self.assertNotEqual(untracked.key("alpha_smoke"), first)
+        (self.repo / "data/new.json").unlink()
+        (self.repo / "data/thing.json").unlink()
+        self.assertNotIn(test_cache.Keys(self.repo, "").key("alpha_smoke"), (first, untracked.key("alpha_smoke")))
+        self.git("checkout", "-q", "--", "data/thing.json", "tests/tiers.txt")
+        (self.repo / "tools/land.sh").unlink()
+        (self.repo / "assets/model.glb.import").unlink()
+        self.assertEqual(test_cache.Keys(self.repo, str(self.tmp / "map.xml")).key("alpha_smoke"), first)
+
+    def test_the_budget_takes_the_nearest_and_then_the_shortest(self):
+        steps = {"own_smoke": -1, "near_long": 1, "near_short": 1, "far_short": 2, "far_long": 2, "named": 3}
+        seconds = {"own_smoke": 5000, "near_long": 700, "near_short": 100, "far_short": 50, "far_long": 400, "named": 20}
+        kept, left = pick_tests.within_budget(steps, 900, seconds)
+        self.assertEqual(kept, ["own_smoke"], "a changed test is kept whatever it costs, and its seconds count")
+        kept, left = pick_tests.within_budget({k: v for k, v in steps.items() if k != "own_smoke"}, 900, seconds)
+        self.assertEqual(kept, ["near_short", "near_long", "far_short", "named"])
+        self.assertEqual(left, ["far_long"])
+
+    def test_python_modules_of_a_change(self):
+        (self.repo / "tools/maker.py").write_text("import helper\n")
+        (self.repo / "tools/helper.py").write_text("# helper\n")
+        (self.repo / "tests/test_maker.py").write_text("import maker\n")
+        (self.repo / "tests/test_other.py").write_text("open('data/thing.json')\n")
+        pick = lambda *files: pick_tests.python_modules(list(files), self.repo)  # noqa: E731
+        self.assertEqual(pick("tools/helper.py"), ["tests.test_maker"])
+        self.assertEqual(pick("tests/test_other.py", "docs/x.md"), ["tests.test_other"])
+        self.assertEqual(pick("data/thing.json"), ["tests.test_other"])
+        self.assertEqual(pick("src/thing.gd"), [])
+        (self.repo / "tests/test_guard.py").write_text("# guards: data/*.json\n")
+        self.assertEqual(pick("data/props/kits/new.json"), ["tests.test_guard"], "a folder's guard, by its line")
+        self.assertEqual(pick("data/thing.json"), ["tests.test_guard", "tests.test_other"])
+        self.assertEqual(pick("data/thing.bin", "src/data/x.json"), [])
+
+
+
+@unittest.skipUnless(shutil.which("strace"), "strace is not installed")
+class Fine(Scratch):
+    """The fine key: a test keyed on the list of what it touched when last recorded."""
+
+    def setUp(self):
+        super().setUp()
+        (self.repo / "tests/alpha_smoke.gd").write_text(MANIFEST)
+        (self.repo / "data/folder").mkdir()
+        (self.repo / "data/folder/one.json").write_text("{}\n")
+        self.commit("alpha reads, lists and asks")
+
+    def kind(self, name="alpha_smoke", **env):
+        said = self.run_in(sys.executable, "tools/test_cache.py", "kinds", f"--map={self.tmp / 'map.xml'}", name, **env).stdout
+        return said.split()[1], said
+
+    def record(self, *names):
+        done, results = self.run_all("--record-deps", *(names or ("alpha_smoke",)))
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.engine_ran()
+
+    def ran(self, *args):
+        done, results = self.run_all(*args, "alpha_smoke")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        return self.engine_ran() == ["alpha_smoke"]
+
+    def test_inside_the_list_runs_and_outside_it_stays_cached(self):
+        kind, why = self.kind()
+        self.assertEqual(kind, "coarse")
+        self.assertIn("no recorded list", why)
+        self.record()
+        kind, why = self.kind()
+        self.assertEqual(kind, "fine", why)
+        sealed = list((self.repo / ".git/test-deps/sealed/alpha_smoke").glob("*.txt"))
+        self.assertEqual(len(sealed), 1)
+        entries = sealed[0].read_text().splitlines()
+        self.assertEqual(entries[0], "# deps 2 test=alpha_smoke")
+        for line in ("f data/thing.json", "d data/folder", "e data/maybe.json", "f tests/alpha_smoke.gd"):
+            self.assertIn(line, entries)
+        self.assertFalse([e for e in entries if "src/" in e or ".git/" in e], "run.sh's own reads must not be in the list")
+        # The record run stored its pass: nothing runs now.
+        self.assertFalse(self.ran())
+        # Changes outside the list: a script it never opened, a new file in a folder it never listed, a commit.
+        (self.repo / "src/thing.gd").write_text("# changed\n")
+        (self.repo / "src/new.gd").write_text("# new\n")
+        (self.repo / "tests/beta_smoke.gd").write_text("# another test changed\n")
+        self.assertFalse(self.ran(), "a change outside the list must stay CACHED")
+        self.commit("outside the list")
+        self.assertFalse(self.ran())
+        # The old key would have run it, and --coarse still does.
+        self.assertTrue(self.ran("--coarse"))
+        self.assertEqual(self.kind(TEST_CACHE_COARSE="1")[0], "coarse")
+        # A file in the list.
+        (self.repo / "data/thing.json").write_text('{"a": 2}\n')
+        self.assertTrue(self.ran(), "a change to a listed file must run")
+        kind, why = self.kind()
+        self.assertEqual(kind, "coarse", "a list whose input changed is stale and must be refused")
+        self.assertIn("changed since it was recorded", why)
+        self.assertFalse(self.ran(), "cached under the coarse key meanwhile")
+        (self.repo / "src/thing.gd").write_text("# changed again\n")
+        self.assertTrue(self.ran(), "with a stale list every change counts again")
+
+    def test_a_new_file_in_a_listed_folder_and_a_path_asked_about(self):
+        self.record()
+        (self.repo / "data/folder/two.json").write_text("{}\n")
+        self.assertTrue(self.ran(), "a new file in a listed folder must run")
+        self.record()
+        self.assertEqual(self.kind()[0], "fine")
+        self.assertFalse(self.ran())
+        (self.repo / "data/folder/one.json").write_text('{"changed": 1}\n')
+        self.assertFalse(self.ran(), "a listed folder's file that was never opened is only a name")
+        (self.repo / "data/maybe.json").write_text("{}\n")
+        self.assertTrue(self.ran(), "a path it asked about, now there, must run")
+        self.record()
+        # The test's own file and the files that frame every test are always in the key.
+        (self.repo / "run.sh").write_text((self.repo / "run.sh").read_text() + "\n# changed\n")
+        self.assertEqual(self.kind()[0], "coarse")
+        self.assertTrue(self.ran())
+
+    def test_lists_that_are_not_trusted(self):
+        deps = self.repo / ".git/test-deps"
+        deps.mkdir(parents=True)
+        (deps / "alpha_smoke.txt").write_text("data/thing.json\nproject.godot\n")
+        kind, why = self.kind()
+        self.assertEqual(kind, "coarse")
+        self.assertIn("made before 2026-10-07", why)
+        self.record()
+        folder = deps / "sealed/alpha_smoke"
+        (sealed,) = folder.glob("*.txt")
+        text = sealed.read_text()
+        # Another version of list, a list with an entry taken out, a list under another name: none is taken.
+        sealed.write_text(text.replace("# deps 2", "# deps 1"))
+        self.assertEqual(self.kind()[0], "coarse")
+        sealed.write_text(text.replace("f data/thing.json\n", ""))
+        self.assertEqual(self.kind()[0], "coarse")
+        sealed.write_text(text)
+        self.assertEqual(self.kind()[0], "fine")
+        # A trace that did not see the test's own file is not sealed at all.
+        (deps / "beta_smoke.txt").write_text("# deps 2\nf data/thing.json\n")
+        keys = test_cache.Keys(self.repo, str(self.tmp / "map.xml"))
+        self.assertEqual(test_cache.seal(keys, "beta_smoke", deps / "beta_smoke.txt"), "-")
+        self.assertEqual(self.kind("timed_smoke")[0], "never")
+
+    def test_each_tree_keeps_its_list(self):
+        self.record()
+        first = self.git("rev-parse", "HEAD")
+        (self.repo / "data/thing.json").write_text('{"a": 3}\n')
+        self.commit("the data changed")
+        self.record()
+        self.assertEqual(len(list((self.repo / ".git/test-deps/sealed/alpha_smoke").glob("*.txt"))), 2)
+        self.assertFalse(self.ran())
+        self.git("checkout", "-q", "--detach", first)
+        self.assertEqual(self.kind()[0], "fine", "the earlier tree's list is still there for it")
+        self.assertFalse(self.ran())
+
+    def test_what_a_trace_touched(self):
+        root = Path("/repo")
+        trace = """
+1 execve("/usr/bin/godot", ["godot"], 0x7ff /* 3 vars */) = 0
+1 openat(AT_FDCWD, "/repo/src/a.gd", O_RDONLY|O_CLOEXEC) = 5
+1 openat(AT_FDCWD, "/repo/src/missing.gd", O_RDONLY) = -1 ENOENT (No such file or directory)
+2 openat(AT_FDCWD, "/repo/data/folder", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 6
+2 newfstatat(AT_FDCWD, "/repo/data/folder", {st_mode=S_IFDIR|0755, st_size=4096, ...}, 0) = 0
+2 access("/repo/assets/pack", F_OK) = -1 ENOENT (No such file or directory)
+[pid 7] statx(AT_FDCWD, "/repo/src/a.gd", AT_STATX_SYNC_AS_STAT, STATX_ALL, {...}) = 0
+1 openat(AT_FDCWD, "/repo/assets/tree.glb.import", O_RDONLY) = 7
+1 openat(AT_FDCWD, "/repo/.godot/imported/tree.glb-0123.scn", O_RDONLY) = 8
+1 openat(AT_FDCWD, "/repo/.git/HEAD", O_RDONLY) = 8
+1 openat(AT_FDCWD, "relative/file.json", O_RDONLY <unfinished ...>
+1 openat(9, "inside/an/open/folder", O_RDONLY) = 3
+1 openat(AT_FDCWD, "/etc/passwd", O_RDONLY) = 3
+1 unlink("/repo/data/removed.json") = 0
+1 openat(AT_FDCWD, "/repo/data/../data/thing.json", O_RDONLY) = 3
+"""
+        self.assertEqual(pick_tests.touched(trace, root), [
+            ("d", "data/folder"), ("e", "assets/pack"), ("f", "assets/tree.glb"), ("f", "assets/tree.glb.import"),
+            ("f", "data/thing.json"), ("f", "relative/file.json"), ("f", "src/a.gd"), ("f", "src/missing.gd")])
+
+
+
+if __name__ == "__main__":
+    unittest.main()

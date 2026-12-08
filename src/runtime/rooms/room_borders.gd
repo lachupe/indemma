@@ -833,11 +833,21 @@ static func over_an_edge(ground: Callable, at: Vector3, reach: float, most: floa
 ## `reach` out from `at`, and its box's corners (1.4142 of it, whatever its yaw).
 static func footprint(at: Vector3, reach: float) -> Array[Vector3]:
 	var out: Array[Vector3] = []
-	for k: int in range(8):
-		var way := Vector3(cos(k * TAU / 8.0), 0.0, sin(k * TAU / 8.0))
-		for share: float in [0.5, 0.8, 1.0, 1.4142]:
+	for way: Vector3 in _FOOT_WAYS:
+		for share: float in _FOOT_SHARES:
 			out.append(at + way * reach * share)
 	return out
+
+const _FOOT_SHARES: Array[float] = [0.5, 0.8, 1.0, 1.4142]
+const _FOOT_WAYS: Array[Vector3] = [
+	Vector3(1.0, 0.0, 0.0),
+	Vector3(0.7071067811865476, 0.0, 0.7071067811865475),
+	Vector3(6.123233995736766e-17, 0.0, 1.0),
+	Vector3(-0.7071067811865475, 0.0, 0.7071067811865476),
+	Vector3(-1.0, 0.0, 1.2246467991473532e-16),
+	Vector3(-0.7071067811865477, 0.0, -0.7071067811865475),
+	Vector3(-1.8369701987210297e-16, 0.0, -1.0),
+	Vector3(0.7071067811865474, 0.0, -0.7071067811865477)]
 
 ## How much of a rock's height the ground under its footprint may rise over the ground at its middle, as steep as FACE_STEEP (rise over
 ## run), before a face runs through the rock (against_a_face()).
@@ -1349,11 +1359,11 @@ static func fence_mesh(view: MapRoomView, holder: Node3D, turn: Transform3D, pos
 		var tall: float = height + rng.randf_range(-0.08, 0.1) + 0.25
 		var thick: float = 0.2 if palisade else 0.14
 		var lean := Basis(Vector3.BACK, rng.randf_range(-0.04, 0.04)) * Basis(Vector3.RIGHT, rng.randf_range(-0.04, 0.04))
-		tool.append_from(bar, 0, Transform3D(lean * Basis.from_scale(Vector3(thick, tall, thick)),
+		GpuReadback.append(tool, bar, 0, Transform3D(lean * Basis.from_scale(Vector3(thick, tall, thick)),
 			Vector3(posts[i], feet[i] - 0.25 + tall * 0.5, 0.0)))
 		if palisade:
 			# The stake's point: a box turned on its edge over the top.
-			tool.append_from(bar, 0, Transform3D(lean * Basis(Vector3.BACK, PI / 4.0) * Basis.from_scale(Vector3(thick * 0.7, thick * 0.7, thick)),
+			GpuReadback.append(tool, bar, 0, Transform3D(lean * Basis(Vector3.BACK, PI / 4.0) * Basis.from_scale(Vector3(thick * 0.7, thick * 0.7, thick)),
 				Vector3(posts[i], feet[i] - 0.25 + tall, 0.0)))
 	var levels: Array[float] = [height * 0.45, height * 0.88]
 	if palisade:
@@ -1364,6 +1374,6 @@ static func fence_mesh(view: MapRoomView, holder: Node3D, turn: Transform3D, pos
 			var b := Vector3(posts[i + 1], feet[i + 1] + level, a.z)
 			var span: Vector3 = b - a
 			var turned := Basis(Vector3.BACK, atan2(span.y, span.x))
-			tool.append_from(bar, 0, Transform3D(turned * Basis.from_scale(Vector3(span.length() + 0.1, 0.1, 0.07)), (a + b) * 0.5))
+			GpuReadback.append(tool, bar, 0, Transform3D(turned * Basis.from_scale(Vector3(span.length() + 0.1, 0.1, 0.07)), (a + b) * 0.5))
 	tool.generate_normals()
 	return tool.commit()

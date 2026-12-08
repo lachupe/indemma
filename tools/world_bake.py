@@ -119,7 +119,7 @@ from bake.hand import (carve_rivers, course_texels,  # noqa: E402,F401
                        flows_let_down, hand_floors, hold_summits, keep_statements, level_hand_rivers,
                        planned_ledges, read_at_statements, read_hand_rivers, read_hand_summits, read_land_extras, read_ledges,
                        relist_rising, rivers_rising, stamp_hand_summits, water_floors)
-from bake.story import (DIP_LIMIT, DIP_TARGET, DIP_TERRAIN, DIP_WORDS, READINGS_PATH, SET_IN_SIDES, STEP_DRIFT,  # noqa: E402,F401
+from bake.story import (DIP_LIMIT, DIP_TARGET, DIP_TERRAIN, DIP_WORDS, SET_IN_SIDES, STEP_DRIFT,  # noqa: E402,F401
                         STEP_ROUNDS, STORY_CAP, STORY_INDOOR, STORY_LEVEL_TOLERANCE,
                         STORY_NEAR, STORY_SLACK, STORY_STEPS, STORY_STEP_DEFAULT, STORY_STOREY, STORY_TOLERANCE,
                         STORY_UPDOWN_GIVE, STORY_UPDOWN_LEAST, STORY_WEIGHT, STORY_WORDS, WALK_FLOOR_RULES,
@@ -531,6 +531,7 @@ def fit_stage(ctx):
 
 WINDOW_BY_ARDA = ("arda", "fit_report", "box", "grid")
 NOT_INPUTS = ("started", "stage_marks", "planes_dump", "reads", "rooms")
+SOURCE_PROVENANCE = ("found",)
 
 
 def _handed(value):
@@ -545,15 +546,21 @@ def handed_paths(ctx):
 
 
 def window_leave(args):
-    """The files whose content a window is handed as keyed values only: the map and the landform objects, per room, and Arda's cache
-    (bake/arda_cache.py), whose entry every window takes from the context under its key (window_shared())."""
+    """The files whose content a window is handed as keyed values only: the map and the landform objects, per room; Arda's cache
+    (bake/arda_cache.py), whose entry every window takes from the context under its key (window_shared()); readings.json, whose
+    every value the solve takes is a room's hand_layers.solve_rows() row, per room in the key (solve_regions.window_keys()); and the
+    found layer (--found), whose values reach the solve only through the context read_stage() fills: the rooms' positions and
+    rectangles in their records, per room, its spaces, paths and realised rooms whole in window_shared(), its header (provenance) in
+    none (SOURCE_PROVENANCE)."""
     arda = arda_cache.cache_dir()
-    return [args.map] + [os.path.join(args.out, name) for name in (landform_field.GROUPS, landform_field.ROOMS)] + ([arda] if arda else [])
+    return ([args.map] + [os.path.join(args.out, name) for name in (landform_field.GROUPS, landform_field.ROOMS)] + ([arda] if arda else [])
+            + [hand_layers.path_of("readings")] + ([args.found] if args.found else []))
 
 
 def window_shared(ctx):
     """What every window of the solve is handed whole: every field the stages before it set (Arda's by its key, the rooms per room in
-    window_keys(), the paths by what is read through them), the arguments' values, the environment's knobs and the code key."""
+    window_keys(), the paths by what is read through them, the spaces' source without its provenance: SOURCE_PROVENANCE, found.json's
+    header, which the solve never reads), the arguments' values, the environment's knobs and the code key."""
     out = {"code": manifest.code_key(*manifest.CODE["world"], stop=manifest.CODE_STOP["world"]), "knobs": manifest.knobs()}
     for field in dataclasses.fields(ctx):
         name, value = field.name, getattr(ctx, field.name)
@@ -563,6 +570,8 @@ def window_shared(ctx):
             out[name] = ctx.arda["key"]
         elif name == "args":
             out[name] = {k: (None if _handed(v) else v) for k, v in sorted(vars(value).items())}
+        elif name == "spaces_source":
+            out[name] = {k: v for k, v in value.items() if k not in SOURCE_PROVENANCE}
         else:
             out[name] = None if _handed(value) else value
     return out
@@ -576,7 +585,8 @@ def window_regions(ctx, rooms, body):
     if step:
         from bake.store import Store, store_path
         kept = {"step": step, "store": Store(store_path()), "keys": solve_regions.window_keys(
-            solve_regions.blocks(rooms, body), rooms, body, landform_field.load(args.out), window_shared(ctx))}
+            solve_regions.blocks(rooms, body), rooms, body, landform_field.load(args.out), window_shared(ctx),
+            hand_layers.solve_rooms(overlay_ids(rooms, args.map)))}
     return solve_regions.Regions(solve_stage, ctx, rooms, body, before=ctx.reads, leave=window_leave(args), names=handed_paths(ctx), **kept)
 
 
@@ -646,7 +656,7 @@ def solve_stage(ctx, region=None):
         if args.settle:
             with open(args.settle) as handle:
                 settle_doc = json.load(handle)
-        story = story_begin(rooms, solve_body, solve_out, args.statements, os.path.join(PROJECT, "data", "overlays"), id_of_key,
+        story = story_begin(rooms, solve_body, solve_out, args.statements, hand_layers.OVERLAYS, id_of_key,
                             heights.get("storey_keep") or [], heights.get("storey_zero") or [], settle_doc.get("fall_cells") or [], [(f["top"], f["foot"], f["drop"], f["basis"]) for f in water_falls.bake_water_falls(rooms, id_of_key)], [t["members"] for t in landform_field.load(args.out).canyons], stand_in=stand_in, way_in=way_in,
                             under_rivers={str(row[0]) for row in settle_doc.get("under") or []})
         if args.settle:
@@ -1243,21 +1253,21 @@ def write_stage(ctx):
         "anchors": [{"room": ids[0], "name": rooms[ids[0]]["name"], "x": rooms[ids[0]]["x"], "y": rooms[ids[0]]["y"]}
                     for ids in (mume_rooms(rooms, entry["mume"]) for entry in recipe["named"]) if ids],
     }
-    # The ledges the notch was cut for, shipped beside the grid (fix10 round 4): the client draws exactly these and plans none
-    # (WorldSurface.ledges, GroundWays.between()); a bake without --ledges ships none, and the client then draws a ladder up those faces.
-    # `planned` (null without --ledges) and `left_to_ladders` say why `count` may be short of what the planner found: the verify holds
-    # count + left_to_ladders == planned and no planned ledges shipping none (bake/tools/verify.py ledge_faults()).
-    shipped = read_ledges(args.ledges)
-    planned = len(planned_ledges(args.ledges)) if args.ledges else None
-    world["ledges"] = {"file": "ledges.json", "count": len(shipped), "planned": planned,
-                       "left_to_ladders": (planned - len(shipped)) if planned is not None else 0,
-                       "why_left": "a stretch between two lane points steeper than a lane (bake/hand.py read_ledges())",
-                       "from": "bake/steps/ledge_input.gd on the land before the notch (two-stage release)" if args.ledges else
-                               "no --ledges: none planned, the client draws a ladder up those faces"}
-    with open(os.path.join(args.out, "ledges.json"), "w") as handle:
-        json.dump({"schema": 1, "tool": "tools/world_bake.py", "what": "the ledges' courses (world units: x east, y up, z south) the bake notched "
-                   "under their lanes; the client draws these", "ledges": shipped}, handle, ensure_ascii=False)
-        handle.write("\n")
+    ledges_path = os.path.join(args.out, "ledges.json")
+    if args.ledges:
+        shipped = read_ledges(args.ledges)
+        planned = len(planned_ledges(args.ledges))
+        world["ledges"] = {"file": "ledges.json", "count": len(shipped), "planned": planned, "left_to_ladders": planned - len(shipped),
+                           "why_left": "a stretch between two lane points steeper than a lane (bake/hand.py read_ledges())",
+                           "from": "bake/steps/ledge_input.gd on the land before the notch (two-stage release)"}
+        with open(ledges_path, "w") as handle:
+            json.dump({"schema": 1, "tool": "tools/world_bake.py", "what": "the ledges' courses (world units: x east, y up, z south) the bake notched "
+                       "under their lanes; the client draws these", "ledges": shipped}, handle, ensure_ascii=False)
+            handle.write("\n")
+    else:
+        for stale in (ledges_path, godot_variant.twin_path(ledges_path)):
+            if os.path.exists(stale):
+                os.remove(stale)
     with open(os.path.join(args.out, "world.json"), "w") as handle:
         json.dump(world, handle, indent="\t", ensure_ascii=False)
         handle.write("\n")

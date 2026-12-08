@@ -287,7 +287,7 @@ static func stand(view: MapRoomView, surface: Node3D, side: int, plane: Vector3,
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 		for entry: Array in blocks:
 			var shape := ShapeLibrary.make_box(entry[1])
-			tool.append_from(shape, 0, Transform3D(Basis.IDENTITY, entry[0]))
+			GpuReadback.append(tool, shape, 0, Transform3D(Basis.IDENTITY, entry[0]))
 		var backing := MeshInstance3D.new()
 		backing.name = "WayBacking"
 		backing.mesh = tool.commit()

@@ -1143,6 +1143,39 @@
    "state": "settled"
   },
   {
+   "id": "way.ground",
+   "sees": "a way over the ground between two rooms of the land: whether it is a ledge up the face or a ladder (its notch lost), its lanes and its stages, standing on the land the game loads",
+   "stage": "4 bake Godot steps",
+   "owner": "bake/steps/bake_ways.gd:seat_ground",
+   "record": "data/world/ways.json.gz (the ends over the ground, seated on the final land after the world bake, bake/way_records.py seat_ground())",
+   "readers": [
+    "src/shared/map/way_records.gd:ends",
+    "bake/tools/verify.py:verify_ground_ways"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bGroundLedges\\.(seated_whole|ledge_whole)\\(",
+     "paths": [
+      "src/**/*.gd",
+      "tools/**/*.gd"
+     ],
+     "allow": [
+      "bake/ground/ground_ways.gd",
+      "bake/ground/ground_ledges.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.987 (the bake decides a ground way on the final land; the game reads the record)"
+    }
+   ],
+   "guards": [
+    "tests/test_way_records_contract.py"
+   ],
+   "drawn_check": "tests/float_smoke.gd",
+   "ticket": "FIX.987, FIX.533",
+   "state": "settled"
+  },
+  {
    "id": "way.front_stair",
    "sees": "where the way into a space entered up or down stands (its front room's way into it, and its entrance's way back): the rules' placement on the map with no land, decided once before stage 1, so the seat (the space's display and fit) and the drawn stair are one answer in every load and the ways step; the front room's other ways are the rules' on the land, like any room's (FIX.960); a spot the rules chose stands with the stair's box the footing margin inside its room's block (FrontStairs.inside_block(), ADR 0287), a hand's spot as the hand set it",
    "stage": "4 bake Godot steps",
@@ -5938,6 +5971,29 @@
    "state": "settled"
   },
   {
+   "id": "bake.height_window_key",
+   "sees": "nothing in the game directly: whether a bake reads a height window's solve back from the store or solves it again. A window's key holds, per room drawn in it, exactly the values its solve takes (the room's record, its landform row, its floor shift, its hand readings' elevation, waterfall and side_kinds and the waterfalls of the rooms its exits lead to), plus what every window takes whole; no whole file and no provenance (ADR 0291). A height read back under a key that misses a value is a stale floor in the game",
+   "stage": "3-4 bake",
+   "owner": "bake/solve_regions.py:window_keys",
+   "record": "the bake store's pieces of kind solve_regions.<stage>.<pass>.window; no shipped file",
+   "readers": [
+    "tools/world_bake.py",
+    "bake/hand_layers.py",
+    "bake/story.py",
+    "bake/water_falls.py",
+    "bake/side_hand.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_warm_read_back.py",
+    "tests/test_solve_regions.py"
+   ],
+   "drawn_check": "tests/test_warm_read_back.py KeyedByValue (on a made-up map baked warm: a readings.json `materials` entry and a found.json header change read every window back; an `elevation`, a hand `waterfall`, a sea cliff's `side_kinds` and a room moved in found.json's `bake` solve the windows holding that room and no other)",
+   "ticket": "FIX.995",
+   "state": "open"
+  },
+  {
    "id": "floor.joined_side",
    "sees": "how high the floors of two rooms beside each other stand where they meet at their side: halfway between the two floors, each room's ground sloping to it over its half of the cell; where one of the two holds its level whatever stands round it (MapElevation.holds_level(): a level floor on the land, a miniature's room drawn in the world, a room the cave shell draws, WayRules.shell_owns()), the other's ground comes up to that floor at their side, and the cave shell keeps its room's floor level to any side into a room it does not draw",
    "stage": "shared rule",
@@ -6059,6 +6115,47 @@
    ],
    "drawn_check": "tests/stand_ins_smoke.gd _loading_shapes() (every world shape builds one surface in the stand-in material; every row of the record names one of them) and tests/test_model_stand_ins.py (every model file has a row written from its current bytes)",
    "ticket": "PERF.3",
+   "state": "settled"
+  },
+  {
+   "id": "start.graphics",
+   "sees": "the settings that apply at a start and are written to the game's user renderer file before it (the renderer, render scale, frame cap, shader warm-up, land detail, the texture rows, and the Minimum, Laptop, Balanced and Full presets that set them), and the adapter rule that writes Minimum before the first start on a listed adapter (data/render/adapter_rules.json)",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/graphics_settings.gd:store_preset",
+   "record": "data/render/adapter_rules.json",
+   "readers": [
+    "src/runtime/render/renderer_choice.gd",
+    "src/runtime/render/adapter_rule.gd",
+    "src/runtime/hud/graphics_dialog.gd",
+    "tools/perf_tour.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/graphics_settings_smoke.gd",
+    "tests/adapter_rule_smoke.gd"
+   ],
+   "drawn_check": "tests/adapter_rule_smoke.gd check_matching_adapter() (every row of the list at its cheapest, read back through the owners)",
+   "ticket": "FEAT.556",
+   "state": "settled"
+  },
+  {
+   "id": "start.safe_step",
+   "sees": "the safer settings a start comes up on after a start that died before it settled: one step down per death, the Minimum preset on the same renderer, then Mobile, then Compatibility (the last), with one line saying why; [indemma] safe_start = \"off\" in the renderer file turns it off",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/safe_start.gd:next_step",
+   "record": "",
+   "readers": [
+    "src/runtime/render/renderer_choice.gd",
+    "src/runtime/render/shader_warmup.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/safe_start_smoke.gd"
+   ],
+   "drawn_check": "tests/safe_start_smoke.gd check_rows_written() (every step's rows read back through RendererChoice and GraphicsSettings)",
+   "ticket": "FEAT.556",
    "state": "settled"
   },
   {

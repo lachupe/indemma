@@ -40,3 +40,7 @@ Implemented: nothing yet
 Validation: none
 Next action: read where hud.action_buttons and hud.target_bar open their scopes and what they rebuild per frame
 Blockers / unverified: whether the time is the HUD's own or a slow frame charged to it (the laptop notes owners= can charge whole frames)
+
+### 2026-12-08: handed back (arch worker winds down)
+
+Filed only, nothing worked on. Unowned; next action as its Goal says, measured on a tour's RAN line.

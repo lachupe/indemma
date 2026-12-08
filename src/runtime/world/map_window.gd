@@ -93,7 +93,10 @@ func resync_local_spaces() -> void:
 	local_spaces.resync_spaces()
 
 func hidden_view(id: String) -> MapRoomView:
-	return resting_pool.kept_view(id)
+	var view: MapRoomView = resting_pool.kept_view(id)
+	if view != null and view.plan_pending:
+		plans.finish(view)
+	return view
 
 func waking_count() -> int:
 	return resting_pool.waking.size()
@@ -1144,6 +1147,8 @@ func show_frame(entry: FrameCache.Entry, wanted: Dictionary[String, bool]) -> bo
 			resting_pool.resting[id] = view
 			_shown_retired.append(id)
 			continue
+		if view.plan_pending:
+			plans.finish(view)
 		view.visible = details_shown and not local_spaces.under_shell(id)
 		if view.ceiling != null:
 			view.set_ceiling(roofing.ceilings)
@@ -1416,14 +1421,20 @@ func make_room(id: String, ways_cache: Dictionary, frame: StringName, shown: boo
 	shaped.shaped_changed()
 	if timer != null: timer.lap(RoomPhases.NODE)
 	if stepwise:
-		plans.begin(view, urgent)
 		view.soil_near = resting_pool.soil_shared()
-	FrameBudget.begin(&"room.build", id)
-	view.build_map_room(catalogue, overlay, id, buildings, ways_cache)
-	FrameBudget.end(&"room.build")
-	view.soil_near = null
-	if stepwise:
-		plans.end(view)
+	var body: Callable = func() -> void:
+		FrameBudget.begin(&"room.build", id)
+		view.build_map_room(catalogue, overlay, id, buildings, ways_cache)
+		FrameBudget.end(&"room.build")
+		view.soil_near = null
+	if RoomPlans.build(plans if stepwise else null, view, urgent, body, finish_room.bind(view, id, ceiling)) and timer != null:
+		timer.note(id)
+		view.phases = null
+	return view
+
+func finish_room(view: MapRoomView, id: String, ceiling: bool) -> void:
+	var layout: MapLayout = catalogue.layout
+	var timer: RoomPhases = view.phases
 	RoomMaterials.dress(view, catalogue, overlay)
 	RoomSides.raise_walls(view, catalogue, overlay, buildings)
 	view.build_vault_fill(catalogue, overlay)
@@ -1451,7 +1462,6 @@ func make_room(id: String, ways_cache: Dictionary, frame: StringName, shown: boo
 		timer.lap(RoomPhases.KEEP)
 		timer.note(id)
 		view.phases = null
-	return view
 
 func renew_stand_ins(node: Node) -> void:
 	if node is MapRoof:

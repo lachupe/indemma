@@ -80,12 +80,7 @@ static func coat(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	if amount <= 0.0:
 		return
 	view.set_meta(META, amount)
-	again(view)
-
-static func again(view: MapRoomView) -> void:
-	if view == null or not view.has_meta(META):
-		return
-	_coat_under(view, material(float(view.get_meta(META))))
+	_coat_under(view, material(amount))
 
 const MOBS_GROUP: String = "Mobs"
 

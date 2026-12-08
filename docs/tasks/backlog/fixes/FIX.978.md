@@ -44,6 +44,8 @@ tests/test_verify_tickets.py (the planned list starts `@hour 12.5`, already on c
 
 ## Decisions and evidence
 
+- Retake batch rt1 (laptop, 2026-12-08, `@hour 12.5` first): 3185 and 8567 come out daylight, but 121320, 2429 and 2430 come out dusk-dim (mean brightness about 40 against about 100 for noon pictures in the same run). So the dimness depends on the room (its own lighting, an interior, or its time of day), not only on the machine: compare 2429 on both machines first.
+
 - The `@hour 12.5` first line stays (it removes the clock as a cause); it does not fix the laptop's dimness.
 - FIX.615, FIX.689 and FIX.703 were retaken as dusk or night; the arch daylight pictures settled FIX.615 (fail).
 
