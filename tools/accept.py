@@ -8,7 +8,9 @@
     python3 tools/accept.py apply RESULTS.json    # the coordinator, on a branch: hand the results to the records
 
 Only `user` tickets reach the page (AGENTS.md: no ticket reaches the user unchecked): a ticket gets there through
-tools/verify_tickets.py apply (a verifier passed its off-screen pictures). Naming a ticket at another stage is refused,
+tools/verify_tickets.py apply (a verifier passed its off-screen pictures), or on the user's own word through
+`task_index.py stage ID ask-user --why=...` (ADR 0294): such a row shows the why, the question (its stage note) and the
+line "no picture, decided by the user's word DAY", never a picture. Naming a ticket at another stage is refused,
 with the counts printed (verified, landed not pictured, open); there is no switch to force it (FIX.791: on 2026-12-01
 `--unchecked` put 365 unverified tickets on the page, 32 of them never changed by anything). A ticket whose record has
 a `## Cases to check` table is the exception: its cases
@@ -65,7 +67,7 @@ PAGE_STAGE = "user"
 NO_ROOM_BEFORE = r"(?<![\w.#/:-])"
 ROOM_WORD = re.compile(NO_ROOM_BEFORE + r"(?:rooms? (\d{3,6})\b|(\d{3,6}) ((?:[A-Z][\w',-]*)(?: (?:of|the|in|on|near|under|by|a|an|"
                        r"and|[A-Z][\w',-]*))*))")
-GROUPS = {"mapedit": "Map edits", "fix": "Fixes", "feature": "Features"}
+GROUPS = {"mapedit": "Map edits", "fix": "Fixes", "feature": "Features", "perf": "Performance"}
 
 
 # --- Rows --------------------------------------------------------------------------------------------------------
@@ -295,12 +297,16 @@ def build_rows(ids: list[str], stage: str | None, root: Path = task_index.ROOT) 
         room, name = room_of(request)
         if not room:
             room, name = sample_room(text)
-        kept = kept_pictures(text)
+        asked = task_index.asked_user_why(record) if record.get("stage") == PAGE_STAGE else None
+        kept = {"request": None, "after": []} if asked else kept_pictures(text)
         rows.append({"id": record["id"], "group": GROUPS.get(record["kind"], record["kind"]),
                      "request_picture": str(kept["request"] or ""), "after_pictures": [str(p) for p in kept["after"]],
                      "title": task_index.short_title(record, 160), "status": record["status"],
                      "stage": record.get("stage", ""), "room": room, "room_name": name,
                      "request": str(request.get("description", "")).strip(),
+                     "asked": {"day": asked[0], "why": asked[1], "question": str(record.get("stage_note", "")),
+                               "no_picture": "no picture, decided by the user's word "
+                                             + re.search(r"\d{4}-\d\d-\d\d", asked[1])[0]} if asked else None,
                      "cases": [{"id": f"{record['id']}#{n}", **case} for n, case in enumerate(cases_of(text), 1)]})
     order = list(GROUPS.values())
     return sorted(rows, key=lambda r: order.index(r["group"]) if r["group"] in order else len(order))

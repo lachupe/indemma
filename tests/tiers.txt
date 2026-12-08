@@ -731,6 +731,7 @@ window_escape_smoke fast
 launcher_install_smoke fast
 action_receipt_smoke fast
 launcher_run_smoke fast
+launcher_graphics_smoke fast
 launcher_http_smoke fast
 user_data_migration_smoke fast
 shell_open_smoke fast
@@ -805,6 +806,8 @@ music_player_smoke fast
 bed_player_smoke fast
 wall_kits_parity_smoke fast
 door_local_parity_smoke fast
+land_bake_levels_smoke fast
+land_rings_smoke fast
 point_sounds_smoke fast
 audio_command_smoke fast
 cast_stance_smoke map own
@@ -817,3 +820,4 @@ adapter_rule_smoke fast
 system_report_smoke fast
 safe_start_smoke fast
 land_bake_plan_smoke fast
+bed_stingers_smoke fast

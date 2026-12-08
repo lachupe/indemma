@@ -164,6 +164,11 @@ func _enter_tree() -> void:
 		OS.add_logger(error_ring)
 		_error_ring_added = true
 
+func _gpu_usec() -> int:
+	var budget: FrameBudget = FrameBudget.shared()
+	return budget.gpu_usec() if budget != null else -1
+
+
 func _ready() -> void:
 	if get_tree().current_scene == self:
 		var migrated: String = UserDataMigration.at_start(GraphicsSettings.SECTION)
@@ -172,6 +177,7 @@ func _ready() -> void:
 		var io: IoQueue = IoQueue.install(get_tree().root)
 		io.quiet_source = func() -> bool:
 			return not link.is_open() or vitals.position() in ["resting", "sleeping"]
+	render_scale.gpu_source = _gpu_usec
 	render_scale.watch(get_tree(), func() -> bool: return not contexts.map.starting())
 	render_scale.set_dynamic(RenderScale.dynamic_for_run(OS.get_cmdline_user_args()))
 	var session: Contexts.SessionContext = contexts.session

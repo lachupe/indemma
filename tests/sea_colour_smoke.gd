@@ -92,7 +92,7 @@ func colour_checks() -> void:
 func shader_checks() -> void:
 	var water: String = source("res://src/runtime/world/shaders/water.gdshaderinc")
 	var body: String = source("res://src/runtime/world/shaders/terrain_body.gdshaderinc")
-	var world: String = source("res://src/runtime/world/shaders/world_terrain.gdshader")
+	var world: String = source("res://src/runtime/world/shaders/world_terrain_body.gdshaderinc")
 	var sheet: String = source("res://src/runtime/world/shaders/water_surface.gdshader")
 	var surround: String = source("res://src/runtime/world/shaders/sea_surround.gdshader")
 	var cap: Color = vec3_of(water, "const vec3 SEA_CAP = vec3(")

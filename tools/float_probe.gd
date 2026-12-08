@@ -18,6 +18,7 @@ const MapReportTool = preload("res://tools/map_report.gd")
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const FiguresProbe = preload("res://tools/figures_ground_probe.gd")
 const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
+const LandRingsScript = preload("res://src/runtime/world/land_rings.gd")
 const TOLERANCE: float = 0.1
 
 var app: MapExplorer
@@ -189,12 +190,12 @@ static func quad_cut(ground: GroundHeight, x: float, z: float) -> bool:
 ## at the ground of its lattice quad, the small quad cut along its lattice quad's diagonal; the shader's ring0_height() is at() at a
 ## vertex), without the land's `base` and footprint drop: what the land's faces are between their vertices.
 static func ring0_mesh(ground: GroundHeight, x: float, z: float) -> float:
-	var step: float = WorldTerrainScript.FINEST / float(WorldTerrainScript.RING0_SUB)
-	var q := Vector2((x - WorldTerrainScript.LATTICE) / step, (z - WorldTerrainScript.LATTICE) / step)
+	var step: float = LandRingsScript.FINEST / float(WorldTerrainScript.RING0_SUB)
+	var q := Vector2((x - LandRingsScript.LATTICE) / step, (z - LandRingsScript.LATTICE) / step)
 	var c: Vector2 = q.floor()
 	var f: Vector2 = q - c
-	var x0: float = WorldTerrainScript.LATTICE + c.x * step
-	var z0: float = WorldTerrainScript.LATTICE + c.y * step
+	var x0: float = LandRingsScript.LATTICE + c.x * step
+	var z0: float = LandRingsScript.LATTICE + c.y * step
 	# The lattice quad's parity, as GroundHeight reads it: the texel index of its north-west corner.
 	var mid := Vector2(x0 + step * 0.5, z0 + step * 0.5)
 	var east: float = mid.x / Grid.SIZE

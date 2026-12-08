@@ -42,9 +42,10 @@ Study 2026-11-04 (ThinkPad): storage/edge-continuity/STUDY.md beside the checkou
 
 ## Handoff / resume
 
-Updated: 2026-11-04 CET
-Commit: none (record only)
-Implemented: none
-Validation: none
-Next action: a design note first (Opus, about 1 h), then build (Sonnet, about 4-6 h)
-Blockers / unverified: the laptop's own numbers before the change
+Updated: 2026-12-06
+Commit: none here
+Implemented: folded into PERF.38 (Fable's design review, 2026-12-06): rings 1-7 draw through LAND_SAMPLED from far bake
+levels; close this as done by PERF.38 when PERF.38 lands. Do not build it separately.
+Validation: see PERF.38
+Next action: none (PERF.38)
+Blockers / unverified: PERF.38's

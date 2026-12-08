@@ -213,6 +213,19 @@ static func store(key: String, value: Variant, path: String = CFG) -> bool:
 		ProjectSettings.set_setting("%s/%s" % [SECTION, key], value)
 	return stored(key, null, path) == value
 
+const START_KEYS: Array[String] = [WARM_KEY, SHADOWS_KEY, PROPS_KEY, TREES_KEY, TREE_SHADOWS_KEY, CASCADES_KEY, LAND_DETAIL_KEY,
+	WATER_KEY, GROUND_FINE_KEY, SKY_CLOUDS_KEY, LAND_LIGHT_KEY, TEXTURES_KEY, CHARACTER_TEXTURES_KEY, BARRIER_DETAIL_KEY,
+	FULL_TEXTURES_KEY]
+
+static func forget(key: String, path: String = CFG) -> void:
+	RendererChoice._forget_keys(path, [[SECTION, key]])
+
+static func forget_start_rows(path: String = CFG) -> void:
+	RendererChoice.forget_scale(path)
+	RendererChoice.forget_fps(path)
+	for key: String in START_KEYS:
+		forget(key, path)
+
 ## The running game's value of `key`: what the start read from CFG, or what a write since set.
 static func live(key: String, otherwise: Variant) -> Variant:
 	return ProjectSettings.get_setting("%s/%s" % [SECTION, key], otherwise)

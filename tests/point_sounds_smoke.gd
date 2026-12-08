@@ -17,6 +17,9 @@ const SOUNDS: Dictionary = {
 	"pt.g": {"files": ["g.ogg"], "loop": true, "emitter": "nearest", "unit_size": 3.0, "max_distance": 40.0},
 	"pt.bells": {"files": ["points/bell_1.ogg", "points/bell_2.ogg"], "loop": false, "emitter": "calls",
 		"unit_size": 10.0, "max_distance": 60.0, "interval_s": [2.0, 5.0]},
+	"pt.loose": {"files": [], "loop": false, "emitter": "calls", "fallback": "pt.fire",
+		"unit_size": 3.0, "max_distance": 14.0, "interval_s": [2.0, 5.0]},
+	"pt.hum": {"files": [], "loop": true, "emitter": "nearest", "fallback": "pt.bells", "unit_size": 3.0, "max_distance": 14.0},
 	"pt.wolves": {"files": [], "loop": false, "emitter": "calls", "fallback": "pt.bells",
 		"unit_size": 4.0, "max_distance": 20.0, "interval_s": [2.0, 5.0]},
 }
@@ -155,6 +158,10 @@ func check_choice() -> void:
 	var kept: Array[PointSounds.Source] = points.chosen(many, ear)
 	check(kept.size() == PointSounds.LOOPED and not kept.any(func(s: PointSounds.Source) -> bool: return s.id == "pt.g"),
 		"a seventh id drops the quietest at the listener")
+	check(points.sounds.playable("pt.loose") == "" and points.sounds.playable("pt.hum") == "",
+		"a fallback of another kind is refused: a call never plays a looped file, a looped voice never a one-shot")
+	var hum: Array[PointSounds.Source] = [PointSounds.Source.new("pt.hum", Vector3(2.0, 0.0, 0.0))]
+	check(points.chosen(hum, ear).is_empty(), "a looped id whose fallback is a one-shot holds no voice")
 	var bells: Array[PointSounds.Source] = [PointSounds.Source.new("pt.bells", Vector3(2.0, 0.0, 0.0))]
 	check(points.chosen(bells, ear).is_empty(), "a call is never a looped voice")
 	points.engine.free()
@@ -168,16 +175,13 @@ func check_calls() -> void:
 	var louder: bool = true
 	var fallen: bool = true
 	for count: int in 50:
-		var bells := PointSounds.Source.new("pt.bells", ear)
-		var at: Vector3 = points.call_place(ear, bells)
+		var at: Vector3 = points.call_place(ear, points.caller("pt.bells", 1.0))
 		var flat: float = Vector2(at.x - ear.x, at.z - ear.z).length()
 		within = within and flat >= 10.0 - 0.001 and flat <= 30.0 + 0.001 and is_equal_approx(at.y, ear.y)
-		var loud := PointSounds.Source.new("pt.bells", ear, PointSounds.LOUD_REACH)
-		at = points.call_place(ear, loud)
+		at = points.call_place(ear, points.caller("pt.bells", PointSounds.LOUD_REACH))
 		flat = Vector2(at.x - ear.x, at.z - ear.z).length()
 		louder = louder and flat >= 20.0 - 0.001 and flat <= 60.0 + 0.001
-		var wolves := PointSounds.Source.new("pt.wolves", ear)
-		at = points.call_place(ear, wolves)
+		at = points.call_place(ear, points.caller("pt.wolves", 1.0))
 		flat = Vector2(at.x - ear.x, at.z - ear.z).length()
 		fallen = fallen and flat >= 4.0 - 0.001 and flat <= 10.0 + 0.001
 		var wait: float = points.wait_of("pt.bells")
