@@ -7,7 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 stage: "gate"
-branch: "claude/feat-556-launcher-graphics-a19577"
+branch: "claude/youthful-napier-987721"
 ---
 
 # FEAT.556 — A Minimum graphics preset, applied before the first start on fragile adapters (the Mac with a Radeon Pro first)

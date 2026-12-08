@@ -459,6 +459,7 @@
 		"tests_from_tools": {},
 		"bake_read": {},
 		"upward_edge": {
+			"res://src/runtime/launcher/launcher_graphics.gd": 4,
 			"res://src/runtime/rooms/side_dressing.gd": 1,
 			"res://src/runtime/render/warm_materials.gd": 1,
 			"res://src/runtime/profile/profile_races.gd": 1,
@@ -952,6 +953,7 @@
 			"res://src/runtime/hud/item_tooltip.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/hud/paperdoll.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/hud/system_buttons.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
+			"res://src/runtime/launcher/launcher_graphics.gd": "FEAT.556: the launcher's Graphics panel writes the start settings through the game's own owners (RendererChoice, GraphicsSettings, AdapterRule, SafeStart), never a second writer; the Launcher export lists their small closure.",
 			"res://src/runtime/launcher/launcher_source.gd": "The launcher, before any world is drawn.",
 			"res://src/runtime/map/zone_book.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/profile/avatar_catalogue.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",

@@ -26,12 +26,20 @@ var reset_button: Button = null
 var reset_dialog: ConfirmationDialog = null
 var reset_list: Label = null
 var reset_game_box: CheckBox = null
+var graphics_button: Button = null
+var graphics_dialog: AcceptDialog = null
+var graphics_why: Label = null
+var graphics_pickers: Dictionary[String, OptionButton] = {}
+var graphics_shown: bool = false
 
 
 func _ready() -> void:
 	if run == null:
 		run = LauncherRun.new(LauncherInstaller.install_root())
 	run.quit = func() -> void: get_tree().quit()
+	if run.graphics == null:
+		run.graphics = LauncherGraphics.load_state(run.root.path_join(LauncherRun.SETTINGS),
+			RenderingServer.get_video_adapter_name())
 	run.changed.connect(show_step)
 	_build()
 	if not DisplayServer.get_name() == "headless":
@@ -99,6 +107,10 @@ func show_step() -> void:
 	back_button.visible = not previous.is_empty()
 	back_button.text = "Go back to %s" % previous
 	reset_button.visible = run.step in [LauncherRun.Step.READY, LauncherRun.Step.AVAILABLE, LauncherRun.Step.FAILED]
+	graphics_button.visible = play_button.visible
+	if graphics_button.visible and not graphics_shown and run.graphics.open and DisplayServer.get_name() != "headless":
+		graphics_shown = true
+		open_graphics()
 
 
 func progress() -> float:
@@ -184,6 +196,7 @@ func _build() -> void:
 	offline_button = _button(buttons, "Offline start", run.play)
 	retry_button = _button(buttons, "Retry", run.check)
 	update_button = _button(buttons, "Update", run.update)
+	graphics_button = _button(buttons, "Graphics…", open_graphics)
 	play_button = _button(buttons, "Play", run.play)
 	reset_button = Button.new()
 	reset_button.text = "Reset to a fresh start…"
@@ -194,6 +207,7 @@ func _build() -> void:
 	reset_button.pressed.connect(ask_reset)
 	add_child(reset_button)
 	_build_reset_dialog()
+	_build_graphics_dialog()
 
 
 func _button(row: HBoxContainer, text: String, action: Callable) -> Button:
@@ -224,6 +238,64 @@ func _build_reset_dialog() -> void:
 	scroll.add_child(reset_list)
 	reset_dialog.confirmed.connect(reset)
 	add_child(reset_dialog)
+
+
+func _build_graphics_dialog() -> void:
+	graphics_dialog = AcceptDialog.new()
+	graphics_dialog.title = "Graphics"
+	graphics_dialog.ok_button_text = "Done"
+	var box := VBoxContainer.new()
+	graphics_dialog.add_child(box)
+	graphics_why = Label.new()
+	graphics_why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	graphics_why.custom_minimum_size = Vector2(480, 0)
+	box.add_child(graphics_why)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	box.add_child(grid)
+	var keys: Array[String] = ["preset"]
+	keys.append_array(LauncherGraphics.ROW_KEYS)
+	for key: String in keys:
+		var label := Label.new()
+		label.text = LauncherGraphics.ROW_LABELS[key]
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_child(label)
+		var picker := OptionButton.new()
+		picker.custom_minimum_size = Vector2(200, 0)
+		for choice: Variant in LauncherGraphics.choices_of(key):
+			picker.add_item(LauncherGraphics.word_of(key, choice))
+		picker.item_selected.connect(_on_graphics_row.bind(key))
+		grid.add_child(picker)
+		graphics_pickers[key] = picker
+	graphics_pickers["preset"].set_item_disabled(LauncherGraphics.PRESET_CHOICES.find("custom"), true)
+	add_child(graphics_dialog)
+
+
+func open_graphics() -> void:
+	fill_graphics()
+	graphics_dialog.popup_centered()
+
+
+func fill_graphics() -> void:
+	graphics_why.text = run.graphics.why
+	graphics_why.visible = not run.graphics.why.is_empty()
+	for key: String in graphics_pickers:
+		var value: Variant = run.graphics.selection[key]
+		var choices: Array = LauncherGraphics.choices_of(key)
+		var index: int = -1
+		for at: int in range(choices.size()):
+			if typeof(choices[at]) == typeof(value) and (choices[at] == value or (value is float and is_equal_approx(TypedRead.num_of(value), TypedRead.num_of(choices[at])))):
+				index = at
+		graphics_pickers[key].select(index)
+
+
+func _on_graphics_row(index: int, key: String) -> void:
+	var value: Variant = LauncherGraphics.choices_of(key)[index]
+	if key == "preset":
+		run.graphics.choose_preset(str(value))
+	else:
+		run.graphics.choose(key, value)
+	fill_graphics()
 
 
 func ask_reset() -> void:
