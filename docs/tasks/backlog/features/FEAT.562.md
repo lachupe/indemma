@@ -1,0 +1,64 @@
+---
+id: "FEAT.562"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "feature"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FEAT.562 — 3D layout editor for the map overlay: layers, select and move rooms on the grid, drafts, mapedits highlighted, store a change for the bake
+## Goal and scope
+
+The user, 2026-12-08 (exact words): "Crazy and late idea. Why dont we have an easy layout editor, in 3d? For complicated
+places, something similar to the layout picker? Wishes - layers, possibility to switch between layers, while still
+seeing the one above a veeeery bit. Can select rooms in 3d, move this rooms around, sticky to grid, The drawing may be as
+you did zmud style or pandora style - squares with line between them. I want to be able to tell you to open some zone or
+instance or map area. I want to highlight mapedits here I want to be able to prepare some layout change and store it,
+for bake I want to be able to store drafts and be able to return to them. This is for now just about the overlay on top
+of mmapper, just coordinates."
+
+Scope: room positions only (the layout overlay over MMapper's grid): no geometry, no props, no land.
+- Draw: rooms as squares with lines for exits (zMUD / Pandora style), in 3D; one layer per storey; the active layer full,
+  the one above (and below) faintly visible; switch layers.
+- Edit: select rooms (one, a box, a connected run), move them, snap to the grid; ways that break (rooms no longer
+  touching, overlaps) shown at once.
+- Open by name: a zone, an instance (space id) or a map area (box), on the user's word ("open the Troll Caves").
+- Mapedits: rooms that MAPEDIT tickets name, and hand lines already in layout_hand, highlighted with their ticket.
+- Drafts: save, list, reopen; a finished draft becomes a place_by_hand file (each line with evidence and the user's
+  words), which the bake reads like every hand layout.
+- Prior art (the user: "emyn layout picker it was"): the Emyn study's canyon fitter (indemma-knowledge proposals/emyn-heart-2026-11-22/emyn-canyon-fitter.html).
+
+## Acceptance
+
+- Open the Troll Caves and the Emyn heart by name; three storeys, the one above faint.
+- Move a block of rooms, save a draft, reopen it; export it as a place_by_hand file the bake accepts (layout check:
+  no two rooms on one cell and storey, exits still touch or are listed as lines).
+- Rooms named by open MAPEDIT tickets show highlighted with their ids.
+
+## Acceptance
+
+- <Behavior or invariant distinguishing success.>
+- <Compatibility requirement when relevant.>
+
+## Validation
+
+<Named development check; quick-gate invocation; broader verifier/visual/live
+follow-up if required. NO SLOT is incomplete, never a pass.>
+
+## Decisions and evidence
+
+<Conclusions needed to continue; links to research/logs, not pasted transcripts.
+Preserve existing FIX/MAPEDIT/FEAT IDs when migrating from TODO.>
+
+## Handoff / resume
+
+Updated: <date and timezone>
+Commit: <SHA, or dirty paths>
+<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
+     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
+Implemented: <brief>
+Validation: <verdict, tested SHA/input, log path, omissions>
+Next action: <one action, or none>
+Blockers / unverified: <explicit, or none>
