@@ -1,13 +1,13 @@
 ---
 id: "PERF.60"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "perf/shader-texture-inputs"
+landed: "f337bc74b7a9 2026-12-08"
+proven: "65ce7a779dea 2026-12-08 test_shader_inputs.py"
 ---
 
 # PERF.60 — A rule test over every shader: texture inputs, with the land's counts as a falling ceiling
