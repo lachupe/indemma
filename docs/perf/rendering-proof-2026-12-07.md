@@ -307,3 +307,110 @@ LOD index levels do not unload full geometry or textures; they primarily reduce 
 reduce construction, nodes and memory only if it replaces the detailed representation and its lifetime. Far shadows
 also deserve their own measurement: Full draws all tree shadows across four cascades, whereas Laptop disables them.
 The earlier study's large shadow primitive shares are useful motivation, not a fresh GPU-time attribution for this main.
+
+## 10. Offline ground combinations: the user's proposal is sound
+
+The user's follow-up clarified that the bake means preparation before runtime: precompute texture combinations, give
+a room a type number, and keep the corner blending. This is already the first option in PERF.33, paired with PERF.15.
+It is not supplied by the existing 28-layer array. That array contains source pictures; it does not contain the finished
+material recipes. An objection based solely on already having an array confuses ingredients with their composites.
+This finding checks feasibility and the earlier intent; it does not approve an implementation or change ticket ownership.
+
+### What the current code actually repeats
+
+- `cover_ground.gdshaderinc:403`, `cover_read()`: fetch neighbouring base/region records, compute patch and region weights,
+  accumulate up to 16 candidate kinds, merge equal entries with nested loops, rank the top three, decode their state and
+  collect accents. These are pixel calculations, not a CPU decision made once for a room.
+- `ground_surface.gdshaderinc:225`, `gs_layer()`: three albedo/height samples per hex layer, plus three normal samples
+  when bump is requested. `gs_ground():253` can add a second, broader set of three albedo samples. This is up to nine
+  explicit texture sampling operations for one layer when both scales and bump are active, before the surrounding
+  cover/noise work. `ground_point():276` can evaluate multiple layers and height-mix their results. Hardware filtering
+  can fetch more texels than this source-level sampling count; not every branch/layer runs for every pixel.
+- `cover_state():702` and `cover_accents():715` apply more look-specific transforms, masks and noise.
+- `land_paint.gdshaderinc:201` calls road painting, pools and kerbs. Road appearance and the room's ground appearance
+  are separable from the particular route and width through that room.
+- `terrain_body.gdshaderinc`, used by `terrain_land.gdshader`, is a separate procedural room-floor renderer. Changing
+  only the continuous world's ground will not simplify that floor shader. Their shared replacement should own the
+  material appearance without replacing either renderer's geometry or adjacency rules.
+
+There is already a runtime cache, but it does not implement the proposal. `land_bake.gd:115` builds LAND_BAKE and
+LAND_SAMPLED variants of the large shader; nearby chunks are rendered into three passes per level as the camera moves.
+The sampled fragment path (`world_terrain.gdshader:1501`) avoids much of the main material graph, but keeps weather,
+lighting, live steep faces and optionally `land_near_detail():1250`, which calls `cover_read()` again. Outer rings use
+the live path on the studied main. An offline recipe library could simplify these consumers and remove the need to
+evaluate the replaced graph in play, including in the runtime cache's producer. Keeping that producer unchanged would
+retain its compilation and chunk-render cost. PERF.38 separately owns the outer-ring experiment.
+
+### Size and conditionals matter too
+
+The proposed benefit is both fewer pixel operations and a smaller compiled program. Godot's
+[preprocessor documentation](https://docs.godotengine.org/en/latest/tutorials/shaders/shader_reference/shader_preprocessor.html#if-preprocessor-versus-if-statement-performance-caveats)
+explains that runtime branches are still compiled, and their register use can matter even when a branch is not taken.
+Uniform branches can be efficient; source length and the number of `if` statements alone do not identify the bottleneck.
+The current graph also contains data-dependent loops, texture reads and material calculations. The source supports
+removing that graph, but gives no quantitative compile-time or GPU-time saving for the replacement.
+
+A room's type number should index texture data in one shared small shader, not select one new shader per recipe or
+enter a large switch that reimplements all recipes. To achieve the compile benefit, remove the replaced graph from the
+runtime program, or exclude it before compilation; merely giving it an off uniform keeps its compilation burden.
+Export-time SPIR-V baking (ADR 0269) is a separate optimization: it does not replace the per-pixel material computation.
+
+### Feasible structure and the limits of an exact match
+
+Offline, evaluate each shared material recipe into tileable colour, normal/height and required surface data, with
+mipmaps. Runtime reads the cell's recipe ID, samples its finished material, combines neighbouring finished materials
+using lightweight edge/corner weights, then applies lighting and the genuinely changing weather/visibility effects.
+Normals need corresponding transforms when tiles rotate or mirror. Bake outputs must remain unlit so lighting can change.
+
+The corner rules must retain world alignment, winding edges, sharp-side barriers and continuous normals. However, the
+existing graph mixes ingredients before several nonlinear operations, including height blending and top-three
+selection. Mixing finished recipe colours is not mathematically identical. Preserve the intended seamless look and
+validate junctions; exact equivalence may require auxiliary height/mask data or offline transition tiles for the pairs
+and junctions that actually occur. Reusing the whole old cover decoder just for corners would retain much of the bulk.
+
+Roads can use independently baked surface recipes, with the current route/width field selecting and blending them.
+This avoids multiplying every ground recipe by every route shape. If exact room/path/region placement is baked instead,
+offline spatial pages or tiles are another valid representation, with greater storage and invalidation needs; this
+does not imply baking in play. Multi-scale noise, crop direction and position-seeded accent placement must be retained
+as recipe variants, cheap independent masks, or spatial baked data rather than silently discarded. Changing reports
+such as snow/wetness remain small live layers, or explicitly selected prepared states.
+
+### Fresh input census, not an all-combinations assumption
+
+A read-only census of the test machine's current `data/world/cover.json`, dated 2026-12-06, found 19,067 cover records.
+Its SHA-256 is `cf7448120d7dbcf8ed3c5ff30d8101e1f038ccc7b978311852e25c1b37e5f985`. These are current input-key counts,
+not completed texture requirements; position seeds, road shape, slope and neighbouring cells are not included.
+
+| Key retained | Distinct keys | Keys covering 95% of records |
+|---|---:|---:|
+| Dominant base kind + state | 122 | 46 |
+| Dominant base kind + state + variant | 138 | 48 |
+| Exact base mixture + state + variant | 4,652 | 3,699 |
+| Exact base + accents + state + variant + patch + desolation | 9,919 | 8,966 |
+| Above plus region mixture | 17,007 | 16,054 |
+
+Thus a small common library is plausible, but a single type number does not make all distinct exact appearances a small
+library. Factor shared material recipes from spatial masks; count the selected representation rather than enumerate
+every theoretical combination. The earlier PERF.33 count of 138 is historical; the fresh dominant-base-only count is
+122, or 138 when the variant field is included. These definitions are explicit so equal-looking totals are not confused.
+
+Memory estimates must include all shipped channels and mipmaps, not compressed download bytes alone. Illustratively,
+138 recipes with two 8-bit-per-pixel block-compressed maps and a full mip chain occupy about 23 MiB at 256 square,
+92 MiB at 512, or 368 MiB at 1024. Two uncompressed RGBA8 maps at 256 occupy about 92 MiB. These are format assumptions,
+not measured imported sizes. Resolution is a real quality choice: a 256-square image over a whole 16-unit room gives
+6.25 cm per texel, while a repeatable small-scale material tile can retain finer grain. The current fine-ground pass
+exists to recover detail lost by a low-resolution spatial bake; the replacement must demonstrate close-view quality.
+
+### What would prove the gain
+
+Compare identical settled views with the old graph and the offline recipe consumer, keeping resolution, lighting,
+weather and other geometry fixed. Include a room centre, four-way mixed corner, road junction, forest edge and steep
+face; inspect close and distant views. Separately measure cold compile/pipeline time, warm land GPU time, actual imported
+texture residency, load time and streaming holds. For an offline-only claim, verify the runtime no longer compiles or
+evaluates the replaced recipe producer and does not quietly use a full live fallback in outer rings or room floors.
+No replacement shader or trial bake was run by this study, so compile-time and frame-time improvements remain unmeasured.
+
+Raw census script and output: `<storage>/perf/render-proof-1207/land_recipe_census.py` and `land-recipe-census.json`.
+
+Follow-up diagrams and the pass/resource-budget analysis are in
+[Land rendering: what runs where](land-shader-map-2026-12-08.md), including the reported Radeon Pro 5300M Mac failure.
