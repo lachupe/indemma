@@ -165,4 +165,42 @@ func run() -> void:
 		check(silent.all(func(level: LandBakePlan.LevelState) -> bool: return level.queue.is_empty()),
 			"%s: with no GPU time the levels still fill" % detail)
 		check(LandBakePlan.blind(silent), "%s: a bake that never got a reading is known as blind" % detail)
+	for offset: int in [0, 1, 2, 3]:
+		for lost_frame: int in [-1, 13, 20]:
+			var passes := PackedInt32Array()
+			var drawn := PackedInt64Array()
+			var learned: int = -1
+			var readings: Dictionary[int, float] = {}
+			var losses: Array[int] = []
+			for frame: int in range(10, 40):
+				if frame < 34:
+					passes.append(frame % LandBakePlan.PASSES)
+					drawn.append(frame)
+				var captured: int = frame
+				var source: int = captured - offset
+				var times: Dictionary[int, float] = {}
+				if source >= 10 and source < 34 and source != lost_frame:
+					times[source % LandBakePlan.PASSES] = float(source)
+				var found: Dictionary = LandBakePlan.match_stamps(passes, drawn, learned, captured, times)
+				learned = int(found["offset"])
+				var done: Array[int] = []
+				for k: int in (found["taken"] as Dictionary):
+					readings[int(drawn[k])] = float(found["taken"][k])
+					done.append(k)
+				for k: int in (found["lost"] as Array):
+					losses.append(int(drawn[k]))
+					done.append(k)
+				done.sort()
+				done.reverse()
+				for k: int in done:
+					passes.remove_at(k)
+					drawn.remove_at(k)
+			check(learned == offset, "stamps %d frames late: the offset is learnt from the exact case (%d)" % [offset, learned])
+			var own: bool = true
+			for frame: int in readings:
+				own = own and is_equal_approx(readings[frame], float(frame))
+			check(own, "stamps %d frames late, the stamp of frame %d lost: every reading goes to the draw it came from" % [offset, lost_frame])
+			var expected_readings: int = 24 - (1 if lost_frame >= 10 else 0)
+			check(readings.size() == expected_readings, "stamps %d frames late, frame %d lost: every other draw has its reading (%d of %d)" % [offset, lost_frame, readings.size(), expected_readings])
+			check(lost_frame < 10 or losses == [lost_frame], "stamps %d frames late: the draw whose stamp was lost is counted unmeasured, and only it: %s" % [offset, losses])
 	end_test(0)

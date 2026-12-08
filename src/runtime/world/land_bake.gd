@@ -60,7 +60,7 @@ var _reported: bool = true
 var stopped: bool = false
 var _format: RDTextureFormat
 var _unorm: int = -1
-var stats: Dictionary = {"chunks": 0, "passes": 0, "copied": 0, "changed": 0, "levels": [], "stopped": "", "late_frames": 0, "late_worst": 0, "whole_frames": 0, "fill_from_frame": -1,
+var stats: Dictionary = {"chunks": 0, "passes": 0, "copied": 0, "changed": 0, "levels": [], "stopped": "", "late_frames": 0, "late_worst": 0, "whole_frames": 0, "fill_from_frame": -1, "offset": -1, "relearned": 0,
 	"fill_from_msec": 0}
 var drawing: bool = false
 var held_live: bool = false
@@ -405,12 +405,14 @@ func read_measures() -> void:
 			var name: String = rd.get_captured_timestamp_name(index)
 			if name.begins_with("vp_"):
 				stamps[name] = rd.get_captured_timestamp_gpu_time(index)
+		var times: Dictionary[int, float] = {}
 		for bake_pass: int in range(_viewports.size()):
 			var id: int = _viewports[bake_pass].get_viewport_rid().get_id()
 			var begin: String = "vp_begin_%d" % id
 			var end: String = "vp_end_%d" % id
 			if stamps.has(begin) and stamps.has(end):
-				take(bake_pass, float(stamps[end] - stamps[begin]) / 1000000.0)
+				times[bake_pass] = float(stamps[end] - stamps[begin]) / 1000000.0
+		take(_read_frame, times)
 	var now: int = Engine.get_frames_drawn()
 	while not _measures.is_empty() and now - _drawn_at[0] > MEASURE_FRAMES:
 		var lost: LandBakePlan.Plan = _measures.pop_front()
@@ -420,20 +422,32 @@ func read_measures() -> void:
 		_said_blind = true
 		print("LandBake: no GPU time from this driver; the land bakes at its smallest tile, one pass a frame (%s)" % cost_words())
 
-func take(bake_pass: int, gpu: float) -> void:
+func take(captured: int, times: Dictionary[int, float]) -> void:
+	var passes := PackedInt32Array()
+	for tile: LandBakePlan.Plan in _measures:
+		passes.append(tile.pass_index)
+	var found: Dictionary = LandBakePlan.match_stamps(passes, _drawn_at, int(stats["offset"]), captured, times)
+	stats["offset"] = found["offset"]
+	stats["relearned"] += int(found["relearned"])
 	var now: int = Engine.get_frames_drawn()
-	for k: int in range(_measures.size()):
-		if _measures[k].pass_index != bake_pass or _drawn_at[k] >= now:
-			continue
-		var tile: LandBakePlan.Plan = _measures[k]
+	var done: Array[int] = []
+	var taken: Dictionary = found["taken"]
+	for k: int in taken:
+		var gpu: float = taken[k]
 		if gpu > 0.0:
 			var late: int = now - _drawn_at[k]
 			stats["late_frames"] += late
 			stats["late_worst"] = maxi(int(stats["late_worst"]), late)
+		record(_measures[k], gpu)
+		done.append(k)
+	for k: int in found["lost"]:
+		(stats["levels"][_measures[k].level] as LandBakePlan.Cost).unmeasured += 1
+		done.append(k)
+	done.sort()
+	done.reverse()
+	for k: int in done:
 		_measures.remove_at(k)
 		_drawn_at.remove_at(k)
-		record(tile, gpu)
-		return
 
 func plan_levels(centre: Vector2) -> Array[LandBakePlan.LevelState]:
 	var inputs: Array[LandBakePlan.LevelState] = []
@@ -461,8 +475,9 @@ func cost_words() -> String:
 	var read: int = 0
 	for cost: LandBakePlan.Cost in stats["levels"]:
 		read += cost.draws
-	words.append("late_frames_mean=%.1f late_frames_worst=%d whole_tile_frames=%d" % [
-		float(stats["late_frames"]) / float(maxi(read, 1)), stats["late_worst"], stats["whole_frames"]])
+	words.append("late_frames_mean=%.1f late_frames_worst=%d whole_tile_frames=%d stamp_offset=%d relearned=%d" % [
+		float(stats["late_frames"]) / float(maxi(read, 1)), stats["late_worst"], stats["whole_frames"], stats["offset"],
+		stats["relearned"]])
 	return " ".join(words)
 
 func stop(why: LandBakePlan.Plan) -> void:

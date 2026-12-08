@@ -246,3 +246,37 @@ static func plan(flight: Plan, levels: Array[LevelState], order: Array[int], tar
 		made.passes = passes_for(levels, index, made.size, target_ms)
 		return made
 	return null
+
+static func match_stamps(passes: PackedInt32Array, drawn: PackedInt64Array, offset: int, captured: int,
+		times: Dictionary) -> Dictionary:
+	var taken: Dictionary[int, float] = {}
+	var learned: int = offset
+	var relearned: int = 0
+	for bake_pass: int in times:
+		var mine: Array[int] = []
+		for k: int in range(passes.size()):
+			if passes[k] == bake_pass and drawn[k] <= captured:
+				mine.append(k)
+		if mine.is_empty():
+			continue
+		if learned < 0:
+			var oldest: int = mine[0]
+			for k: int in mine:
+				if drawn[k] < drawn[oldest]:
+					oldest = k
+			learned = captured - drawn[oldest]
+		elif mine.size() == 1 and captured - drawn[mine[0]] != learned:
+			relearned += 1
+			learned = captured - drawn[mine[0]]
+	for bake_pass: int in times:
+		if learned < 0:
+			break
+		for k: int in range(passes.size()):
+			if passes[k] == bake_pass and drawn[k] == captured - learned:
+				taken[k] = float(times[bake_pass])
+	var lost: Array[int] = []
+	if learned >= 0:
+		for k: int in range(passes.size()):
+			if not taken.has(k) and drawn[k] < captured - learned:
+				lost.append(k)
+	return {"taken": taken, "lost": lost, "offset": learned, "relearned": relearned}
