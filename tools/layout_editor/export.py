@@ -4,18 +4,23 @@ import math
 import re
 import sys
 from collections import defaultdict
+from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from bake import exit_rule, map_seed, paths, vocab
+from bake import exit_rule, map_seed, overlay_layer, paths, vocab
 from bake.drawn_sides import EPS, DrawnLayout
 from tools.accept import request_block, rooms_in_text
+from tools.hand_room_lines import HAND_PATH, OWNER, room_lines, room_size, tag_of
 from tools.task_index import read_title
 
 WORLD = ""
+DRAFT_NAME = re.compile(r"[A-Za-z0-9_-]+")
+MOVE_FIELDS = ("x", "y", "storey", "w", "h")
+EDITOR_AUTHOR = " (FEAT.562 layout editor)"
 DISPLAY_MODES = {"group", "hidden", "instance", "legendhome", "miniature", "portal"}
 DIRECTIONS = vocab.letters()
 ROOM_KEY = r"(?<![\w.:/-])(?:map|mm|mume):[0-9]+(?![\w:/-]|\.\d)"
@@ -49,7 +54,8 @@ def hand_references(layer):
         yield from rooms
     else:
         for line in rooms:
-            yield line["room"]
+            if "room" in line:
+                yield line["room"]
     for space in layer.get("spaces", {}).values():
         for field in ("rooms", "members", "add", "remove"):
             yield from space.get(field, ())
@@ -194,6 +200,8 @@ def footprints_overlap(first, second):
 
 
 def exit_touches(drawn, room_id, target, direction):
+    if drawn.frame(room_id) != drawn.frame(target):
+        return False
     if direction not in "ud":
         return target in drawn.beside(room_id, direction)
     if drawn.cell(target)[2] - drawn.cell(room_id)[2] != (1 if direction == "u" else -1):
@@ -204,11 +212,12 @@ def exit_touches(drawn, room_id, target, direction):
 def drawn_layout(rooms):
     cells = {room_id: (room["x"], room["y"], room["storey"]) for room_id, room in rooms.items()}
     rects = {room_id: (r["x"] - r["w"] / 2, r["y"] - r["h"] / 2, r["w"], r["h"]) for room_id, r in rooms.items()}
-    return DrawnLayout(cells, rects)
+    return DrawnLayout(cells, rects, {key: room.get("frame", WORLD) for key, room in rooms.items()})
 
 
-def selected_exits(rooms, map_rooms):
-    drawn = drawn_layout(rooms)
+def selected_exits(rooms, map_rooms, affected=None, *, drawn=None):
+    if drawn is None:
+        drawn = drawn_layout(rooms)
     for room_id, room in rooms.items():
         for way in map_rooms[room_id].exits:
             direction = DIRECTIONS.get(way.dir)
@@ -216,9 +225,42 @@ def selected_exits(rooms, map_rooms):
                 continue
             targets = exit_rule.targets(way.flags, (int(target) for target in way.to), rooms)
             for target in dict.fromkeys(targets):
-                if target != room_id:
+                if target != room_id and (affected is None or room_id in affected or target in affected):
                     yield {"from": room["key"], "to": rooms[target]["key"], "dir": direction,
                            "ud": direction in "ud", "touching": exit_touches(drawn, room_id, target, direction)}
+
+
+def overlap_groups(drawn):
+    by_floor = defaultdict(list)
+    for key in drawn.ids():
+        by_floor[drawn.frame(key), drawn.cell(key)[2]].append(key)
+
+    neighbors = defaultdict(set)
+    for keys in by_floor.values():
+        active = []
+        for key in sorted(keys, key=lambda key: drawn.rect(key)[0]):
+            rect = drawn.rect(key)
+            west, _, width, _ = rect
+            active = [(east, other) for east, other in active if east - west > EPS]
+            for _, other_key in active:
+                if footprints_overlap(rect, drawn.rect(other_key)):
+                    neighbors[key].add(other_key)
+                    neighbors[other_key].add(key)
+            active.append((west + width, key))
+
+    groups = []
+    remaining = set(neighbors)
+    while remaining:
+        pending = [remaining.pop()]
+        group = []
+        while pending:
+            key = pending.pop()
+            group.append(key)
+            unseen = neighbors[key] & remaining
+            remaining.difference_update(unseen)
+            pending.extend(unseen)
+        groups.append(sorted(group))
+    return sorted(groups)
 
 
 def export_layout(layout_path, request, map_path=None, *, root=Path(paths.ROOT)):
@@ -226,7 +268,7 @@ def export_layout(layout_path, request, map_path=None, *, root=Path(paths.ROOT))
     seed = map_seed.read_cached(map_path if map_path is not None else paths.map_path())
     map_rooms = seed.by_id()
     rooms_by_key = seed.by_key()
-    hand = paths.read_json(root / "data/overlays/layout_hand.json", missing_ok=True, default={})
+    hand = paths.read_json(root / HAND_PATH, missing_ok=True, default={})
     opened = resolve_open(request, layout["spaces"], map_rooms, hand, root)
     is_space = opened["kind"] == "space"
     frame_id = opened["id"] if is_space else WORLD
@@ -243,7 +285,298 @@ def export_layout(layout_path, request, map_path=None, *, root=Path(paths.ROOT))
             "storeys": sorted({r["storey"] for r in rooms.values()}), "mapedit_titles": mapedit_titles}
 
 
+def text_field(document, field):
+    value = document.get(field)
+    if not isinstance(value, str):
+        raise ValueError(f"{field} must be a string")
+    return value
+
+
+def read_moves(document):
+    moves = document.get("moves")
+    if not isinstance(moves, list):
+        raise ValueError("moves must be a list")
+    by_key = {}
+    for move in moves:
+        if not isinstance(move, dict):
+            raise ValueError("each move must be an object")
+        key = text_field(move, "key")
+        if not key or key in by_key:
+            raise ValueError("move keys must be nonempty and unique")
+        fields = {}
+        for field in MOVE_FIELDS:
+            value = move.get(field)
+            if type(value) not in (int, float) or not math.isfinite(value):
+                raise ValueError(f"move {key!r} needs a finite {field}")
+            fields[field] = value
+        if fields["storey"] % 1 or fields["w"] <= 0 or fields["h"] <= 0:
+            raise ValueError(f"move {key!r} needs an integer storey and positive dimensions")
+        by_key[key] = fields
+    return by_key
+
+
+def draft_frame(draft):
+    frame = draft.get("frame")
+    if not isinstance(frame, dict):
+        raise ValueError("frame must be an object")
+    frame_id = text_field(frame, "id")
+    if frame_id.strip() != frame_id or frame.get("kind") != ("space" if frame_id else "world"):
+        raise ValueError("draft frame must name the world or a space")
+    return frame_id
+
+
+def moved_ids(moves, seed):
+    by_key = seed.by_key()
+    by_id = seed.by_id()
+    ids = {}
+    for key in moves:
+        room_id = room_reference(key, by_id, by_key)
+        if room_id is None:
+            raise ValueError(f"room {key!r} is missing from the map seed")
+        if room_id in ids:
+            raise ValueError(f"room {key!r} appears more than once in the draft")
+        ids[room_id] = key
+    return ids
+
+
+def hand_sources(root, ids, seed):
+    by_id, by_key = seed.by_id(), seed.by_key()
+    by_name = {}
+    by_room = defaultdict(set)
+    folder = root / "tools/place_by_hand"
+    for path in sorted(folder.glob("*.json")):
+        spec = paths.read_json(path)
+        if not isinstance(spec.get("rooms"), list) or not isinstance(spec.get("name"), str):
+            continue
+        source = path.relative_to(root).as_posix()
+        by_name[spec["name"]] = source
+        for line in spec["rooms"]:
+            room_id = room_reference(line.get("room", ""), by_id, by_key)
+            if room_id in ids and ("at" in line or "size" in line):
+                by_room[room_id].add(source)
+    return by_name, by_room
+
+
+def previous_lines(held, fields, sources, fallback, spec):
+    taken = {}
+    files = set()
+    tag = tag_of(spec)
+    for field in fields:
+        line = held.get(field)
+        if not isinstance(line, dict):
+            continue
+        evidence = str(line.get("evidence", ""))
+        if evidence.endswith(tag):
+            continue
+        taken[field] = line
+        owner = OWNER.search(evidence)
+        files.add(sources.get(owner.group(1), fallback) if owner else fallback)
+    return taken, sorted(files)
+
+
+def ensure_editor_output(path, owned):
+    if path.is_symlink():
+        raise PermissionError(f"refusing to overwrite {path}")
+    if path.exists():
+        try:
+            existing = paths.read_json(path)
+        except (ValueError, OSError):
+            existing = None
+        if not isinstance(existing, dict) or not owned(existing):
+            raise PermissionError(f"refusing to overwrite {path}")
+        return True
+    return False
+
+
+def write_draft_outputs(out, spec, preview_path, preview, name):
+    replace_spec = ensure_editor_output(
+        out, lambda data: data.get("name") == spec["name"] and str(data.get("who", "")).endswith(EDITOR_AUTHOR))
+    replace_preview = ensure_editor_output(preview_path, lambda data: data.get("_layout_editor_draft") == name)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=out.parent, prefix=".layout-export-") as directory:
+        staged_spec = Path(directory) / "spec"
+        staged_preview = Path(directory) / "preview"
+        staged_spec.write_text(overlay_layer.text(spec), encoding="utf-8")
+        staged_preview.write_text(overlay_layer.text(preview), encoding="utf-8")
+        previous_preview = Path(directory) / "previous"
+        if replace_preview:
+            previous_preview.hardlink_to(preview_path)
+            staged_preview.replace(preview_path)
+        else:
+            preview_path.hardlink_to(staged_preview)
+        try:
+            if replace_spec:
+                staged_spec.replace(out)
+            else:
+                out.hardlink_to(staged_spec)
+        except OSError:
+            if replace_preview:
+                previous_preview.replace(preview_path)
+            else:
+                preview_path.unlink()
+            raise
+
+
+def export_draft(draft_path, out, map_path=None, *, root=Path(paths.ROOT), layout_path=None):
+    draft = paths.read_json(draft_path)
+    name = text_field(draft, "name")
+    if not DRAFT_NAME.fullmatch(name):
+        raise ValueError("draft names may contain only letters, digits, dashes and underscores")
+    frame = draft_frame(draft)
+    moves = read_moves(draft)
+    if not moves:
+        raise ValueError("the draft has no moves")
+    note, words = text_field(draft, "note"), text_field(draft, "words")
+    seed = map_seed.read_cached(map_path or paths.map_path())
+    map_rooms = seed.by_id()
+    ids = moved_ids(moves, seed)
+    layout = paths.read_json(layout_path)["rooms"] if layout_path is not None else None
+    sized_rooms = set(draft.get("sized_rooms", ()))
+    hand = paths.read_json(root / HAND_PATH, missing_ok=True, default={}).get("rooms", {})
+    sources, archived = hand_sources(root, ids, seed)
+    who = f"the user, {datetime.now(timezone.utc).date()}{EDITOR_AUTHOR}"
+    spec = {"name": f"layout_editor_{name}", "who": who, "rooms": [], "spaces": {}}
+    tag = tag_of(spec)
+    preview = overlay_layer.layer(None, schema=4, _layout_editor_draft=name)
+    previous = {}
+    for room_id, key in ids.items():
+        room = map_rooms[room_id]
+        move = moves[key]
+        at = [move["x"], move["y"], int(move["storey"])]
+        if abs(at[0]) > 100000 or abs(at[1]) > 100000 or abs(at[2]) > 64:
+            raise ValueError(f"room {key!r} lies outside the overlay's coordinate range")
+        size = [move["w"], move["h"]]
+        if not all(0.25 <= side <= 6 for side in size):
+            raise ValueError(f"room {key!r} needs a size from 0.25 to 6 cells on each axis")
+        row = layout.get(str(room_id)) if layout is not None else None
+        if layout is not None and (row is None or row[0] != frame or row[5]):
+            raise ValueError(f"room {key!r} is missing from its draft frame or drawn in another space's frame")
+        position = "local" if frame else "position"
+        held = hand.get(room.key, {})
+        held_size = held.get("size", {})
+        size_frame = held.get("local", {}).get("space") if held_size.get("in") == "local" else WORLD
+        previously_sized = vector_pair(row[4]) != (1, 1) if row is not None else key in sized_rooms
+        reset_size = previously_sized or (size_frame == frame and held_size.get("cells", [1, 1]) != [1, 1])
+        sized = size != [1, 1] or reset_size
+        fields = [position, "size"] if sized else [position]
+        taken, files = previous_lines(held, fields, sources, HAND_PATH.as_posix(), spec)
+        replacing_own = any(str(held.get(field, {}).get("evidence", "")).endswith(tag) for field in fields)
+        if not files and not replacing_own:
+            files = sorted(archived[room_id] - {sources.get(spec["name"])})
+        evidence = f"FEAT.562 layout editor draft {name}\n{note}\n{words}\nUndo: drop this line"
+        if files:
+            previous[room.key] = files
+            evidence += "\nPrevious hand lines in " + ", ".join(files)
+        line = {"room": f"map:{room_id}", "frame": frame, "at": at, "evidence": evidence}
+        if taken:
+            line["supersedes"] = taken
+        for flag in ("over", "afloat"):
+            if held.get(position, {}).get(flag):
+                line[flag] = True
+        entry = preview["rooms"][room.key] = {}
+        room_lines(entry, line, frame, at, None, evidence)
+        if sized:
+            line["size"] = size
+            room_size(entry, size, frame, evidence)
+        spec["rooms"].append(line)
+
+    out = Path(out)
+    preview_path = out.with_suffix(".overlay.json")
+    write_draft_outputs(out, spec, preview_path, preview, name)
+    return {"path": str(out), "overlay": str(preview_path), "lines": spec["rooms"], "previous": previous}
+
+
+def dump_placements(layout, ids, map_rooms):
+    rows = layout["rooms"]
+    frames = {rows[str(room_id)][0] for room_id in ids if str(room_id) in rows}
+    rooms = {}
+    for key, (frame, _space, centre, storey, size, _realised) in rows.items():
+        if frame not in frames:
+            continue
+        room_id = int(key)
+        x, y = vector_pair(centre)
+        w, h = vector_pair(size)
+        rooms[room_id] = {"key": map_rooms[room_id].key, "frame": frame, "x": x, "y": y, "storey": storey, "w": w, "h": h}
+    return rooms
+
+
+def draft_baseline(layout, moves, seed):
+    ids = moved_ids(moves, seed)
+    map_rooms = seed.by_id()
+    rooms = dump_placements(layout, ids, map_rooms)
+    return {
+        "touching_exits": [way for way in selected_exits(rooms, map_rooms, ids) if way["touching"]],
+        "sized_rooms": [key for room_id, key in ids.items() if room_id in rooms and (rooms[room_id]["w"], rooms[room_id]["h"]) != (1, 1)],
+    }
+
+
+def check_after(draft_path, after_path, map_path=None, *, before_path=None):
+    draft = paths.read_json(draft_path)
+    frame = draft_frame(draft)
+    moves = read_moves(draft)
+    seed = map_seed.read_cached(map_path or paths.map_path())
+    ids = moved_ids(moves, seed)
+    map_rooms = seed.by_id()
+    rooms = dump_placements(paths.read_json(after_path), ids, map_rooms)
+    placements = []
+    for room_id, key in ids.items():
+        asked = {"frame": frame, **moves[key]}
+        actual = rooms.get(room_id)
+        difference = {}
+        if actual is None:
+            difference["room"] = "missing from the after dump"
+        else:
+            actual = {field: actual[field] for field in asked}
+            if actual["frame"] != frame:
+                difference["frame"] = actual["frame"]
+            else:
+                for field in MOVE_FIELDS:
+                    delta = actual[field] - asked[field]
+                    if abs(delta) > EPS:
+                        difference[field] = delta
+        placements.append({"room": key, "asked": asked, "actual": actual, "difference": difference, "equal": not difference})
+
+    drawn = drawn_layout(rooms)
+    overlaps = [[rooms[room_id]["key"] for room_id in group] for group in overlap_groups(drawn)
+                if ids.keys() & set(group)]
+    ways = list(selected_exits(rooms, map_rooms, ids, drawn=drawn))
+    baseline = draft_baseline(paths.read_json(before_path), moves, seed) if before_path is not None else draft
+    before = baseline.get("touching_exits")
+    report = {"placements": placements, "overlaps": overlaps, "broken": []}
+    if before is None:
+        report["non_touching"] = [way for way in ways if not way["touching"]]
+        report["baseline_available"] = False
+    else:
+        touching = {(way["from"], way["to"], way["dir"]) for way in ways if way["touching"]}
+        report["broken"] = [{**way, "touching": False} for way in before if (way["from"], way["to"], way["dir"]) not in touching]
+        report["baseline_available"] = True
+    return report
+
+
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] in ("export-draft", "check-after"):
+        command = argv[0]
+        parser = argparse.ArgumentParser(prog=f"{Path(__file__).name} {command}")
+        parser.add_argument("draft", type=Path)
+        parser.add_argument("--map", dest="map_path")
+        if command == "export-draft":
+            parser.add_argument("--out", type=Path, required=True)
+            parser.add_argument("--layout", type=Path)
+        else:
+            parser.add_argument("after", type=Path)
+            parser.add_argument("--before", type=Path)
+        args = parser.parse_args(argv[1:])
+        try:
+            if command == "export-draft":
+                result = export_draft(args.draft, args.out, args.map_path, layout_path=args.layout)
+            else:
+                result = check_after(args.draft, args.after, args.map_path, before_path=args.before)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return int(command == "check-after" and any(not row["equal"] for row in result["placements"]))
+        except (OSError, ValueError, KeyError, TypeError, OverflowError) as error:
+            parser.exit(1, f"{parser.prog}: {error}\n")
+
     parser = argparse.ArgumentParser(description="Export a frame of the game's resolved layout for the layout editor")
     parser.add_argument("--layout", required=True, type=Path)
     parser.add_argument("--open", required=True, dest="request")
@@ -265,4 +598,4 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

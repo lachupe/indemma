@@ -10,6 +10,7 @@ import pytest
 from bake import map_seed
 from test_layout_editor_export import make_room, write_json, write_ticket
 from test_layout_editor_page import MemoryConnection
+from tools.layout_editor.export import check_after, export_draft
 from tools.layout_editor.server import LayoutEditorHandler, LayoutEditorServer
 
 SPACE = "space:glass"
@@ -106,7 +107,9 @@ def test_save_list_and_load_drafts(editor):
     status, first = request(editor, "PUT", "/api/drafts/first-draft_1", document)
     assert status == 200
     assert datetime.fromisoformat(first["saved"]).utcoffset().total_seconds() == 0
-    assert first == {**document, "name": "first-draft_1", "saved": first["saved"]}
+    assert first == {**document, "name": "first-draft_1", "saved": first["saved"],
+                     "touching_exits": [{"from": WEST, "to": EAST, "dir": "e", "ud": False, "touching": True}],
+                     "sized_rooms": []}
     assert request(editor, "GET", "/api/drafts/first-draft_1") == (200, first)
 
     status, second = request(editor, "PUT", "/api/drafts/second", {**document, "moves": []})
@@ -154,3 +157,46 @@ def test_check_uses_footprints_and_exported_exits(editor):
     status, error = request(editor, "POST", "/api/check", {"open": DISPLAY, "moves": [move("mm:999", 0)]})
     assert status == 400
     assert "outside the opened layout" in error["error"]
+
+
+def test_export_writes_a_saved_draft_and_its_overlay(editor):
+    document = {"open": DISPLAY, "frame": open_layout(editor)["frame"], "note": "Try a squeeze",
+                "words": "  Keep it reachable.\n", "moves": [move(EAST, 0.75)]}
+    route = "/api/export/ledge"
+    assert request(editor, "POST", route)[0] == 404
+    assert request(editor, "PUT", "/api/drafts/ledge", document)[0] == 200
+    status, result = request(editor, "POST", route)
+    assert status == 200
+    assert result["path"] == "tools/place_by_hand/layout_editor_ledge.json"
+    assert result["overlay"] == "tools/place_by_hand/layout_editor_ledge.overlay.json"
+    spec = editor.root / result["path"]
+    assert json.loads(spec.read_text())["rooms"] == result["lines"]
+    assert json.loads((editor.root / result["overlay"]).read_text())["rooms"][EAST]["local"]["space"] == SPACE
+    assert request(editor, "POST", route) == (200, result)
+
+    unrelated = '{"name": "another-tool", "who": "the user"}\n'
+    spec.write_text(unrelated, encoding="utf-8")
+    assert request(editor, "POST", route)[0] == 403
+    assert spec.read_text() == unrelated
+    assert request(editor, "POST", "/api/export/%2e%2e%2Fledge")[0] == 400
+
+
+def test_saved_draft_carries_the_before_layout_for_the_cli(editor):
+    document = {"open": DISPLAY, "frame": open_layout(editor)["frame"], "note": "", "words": "",
+                "moves": [move(EAST, 0.25), move(FAR, 2, w=1, h=1)]}
+    status, saved = request(editor, "PUT", "/api/drafts/ledge", document)
+    assert status == 200
+    assert saved["sized_rooms"] == [FAR]
+    source = editor.drafts / "ledge.json"
+    result = export_draft(source, editor.root / "ledge.json", editor.map_path, root=editor.root)
+    assert result["lines"][1]["size"] == [1, 1]
+
+    layout = json.loads(editor.layout_path.read_text())
+    layout["rooms"]["102"][2:5] = ["(0.25, 0)", 0, "(0.5, 0.5)"]
+    layout["rooms"]["103"][4] = "(1, 1)"
+    after = editor.root / "after.json"
+    write_json(after, layout)
+    report = check_after(source, after, editor.map_path)
+    assert all(placement["equal"] for placement in report["placements"])
+    assert report["baseline_available"]
+    assert report["broken"] == [{"from": WEST, "to": EAST, "dir": "e", "ud": False, "touching": False}]

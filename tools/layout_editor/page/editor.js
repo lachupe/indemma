@@ -638,7 +638,9 @@ function renderDrafts() {
     const description = document.createElement('div');
     const heading = document.createElement('strong');
     const details = document.createElement('span');
+    const actions = document.createElement('div');
     const button = document.createElement('button');
+    const exportButton = document.createElement('button');
     item.className = 'draft-row';
     heading.textContent = draft.name;
     details.className = 'row-details';
@@ -649,9 +651,36 @@ function renderDrafts() {
     button.addEventListener('click', async () => {
       if (await openPlace(undefined, draft.name)) canvas.focus();
     });
+    actions.className = 'draft-actions';
+    exportButton.type = 'button';
+    exportButton.textContent = 'Export for bake';
+    exportButton.setAttribute('aria-label', `Export draft ${draft.name} for bake`);
+    exportButton.disabled = draft.moves === 0;
+    exportButton.addEventListener('click', () => exportSavedDraft(draft.name, exportButton));
     description.append(heading, details);
-    item.append(description, button);
+    actions.append(button, exportButton);
+    item.append(description, actions);
     draftList.append(item);
+  }
+}
+
+async function exportSavedDraft(name, button) {
+  const message = $('draft-export-status');
+  const details = $('draft-export-details');
+  button.disabled = true;
+  message.textContent = `Exporting ${name}…`;
+  message.classList.remove('error');
+  details.hidden = true;
+  try {
+    const result = await requestJson(`/api/export/${encodeURIComponent(name)}`, { method: 'POST' }, 'Unable to export the draft.');
+    message.textContent = `Exported ${countLabel(result.lines.length, 'room')} to ${result.path}. Preview overlay at ${result.overlay}.`;
+    details.querySelector('pre').textContent = JSON.stringify(result.lines, null, 2);
+    details.hidden = false;
+  } catch (error) {
+    message.textContent = error.message;
+    message.classList.add('error');
+  } finally {
+    button.disabled = false;
   }
 }
 

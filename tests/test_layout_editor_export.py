@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from bake import map_seed
-from tools.layout_editor.export import export_layout
+from tools.layout_editor.export import check_after, export_draft, export_layout
 
 SPACE = "space:fixture-gap"
 NESTED = "space:silt-vault"
@@ -99,6 +99,126 @@ def opened(inputs, request):
 
 def rooms_by_id(view):
     return {int(room["id"]): room for room in view["rooms"]}
+
+
+def draft(name, frame, key, *, x, y, storey, w=1, h=1):
+    return {
+        "name": name,
+        "open": frame or AREA,
+        "frame": {"kind": "space" if frame else "world", "id": frame, "grid": 1},
+        "note": "Try the higher ledge.",
+        "words": "  Keep café and map:999999 together.\n  Move this room.\n",
+        "moves": [{"key": key, "x": x, "y": y, "storey": storey, "w": w, "h": h}],
+    }
+
+
+def test_export_world_draft_cli(inputs):
+    _layout, seed, root = inputs
+    source = root / "draft.json"
+    data = draft("ridge", "", f"mm:{OTHER_AREA}", x=11.25, y=-9.5, storey=2)
+    write_json(source, data)
+    output = root / "layout_editor_ridge.json"
+    tool = Path(__file__).resolve().parents[1] / "tools/layout_editor/export.py"
+    run = subprocess.run([sys.executable, str(tool), "export-draft", str(source), f"--out={output}", f"--map={seed}"],
+                         capture_output=True, text=True, check=True)
+    result = json.loads(run.stdout)
+    spec = json.loads(output.read_text())
+    assert spec["name"] == "layout_editor_ridge"
+    assert spec["who"].startswith("the user, ")
+    assert spec["spaces"] == {}
+    line, = spec["rooms"]
+    assert result["lines"] == [line]
+    assert line == {
+        "room": f"map:{OTHER_AREA}", "frame": "", "at": [11.25, -9.5, 2],
+        "evidence": f"FEAT.562 layout editor draft ridge\n{data['note']}\n{data['words']}\nUndo: drop this line",
+    }
+    overlay = json.loads(Path(result["overlay"]).read_text())
+    assert (overlay["schema"], overlay["world"], overlay["spaces"]) == (4, "mume", {})
+    assert overlay["rooms"] == {f"mm:{OTHER_AREA}": {"position": {
+        "at": line["at"], "origin": "hand", "evidence": line["evidence"],
+    }}}
+
+
+def test_export_space_draft_identifies_and_replaces_the_held_line(inputs):
+    layout, seed, root = inputs
+    source = root / "draft.json"
+    output = root / "tools/place_by_hand/layout_editor_shelf.json"
+    key = "mume:81010"
+    old = {"space": SPACE, "at": [10.25, -9.75, -2], "over": True,
+           "evidence": "Earlier edit (tools/place_by_hand.py, earlier)"}
+    old_spec = root / "tools/place_by_hand/older_shelf.json"
+    old_layer = root / "data/overlays/layout_hand.json"
+    write_json(old_spec, {"name": "earlier", "rooms": [{"room": f"map:{WEST}", "frame": SPACE, "at": old["at"]}]})
+    write_json(old_layer, {"rooms": {key: {"local": old}}})
+    write_json(source, draft("shelf", SPACE, key, x=10.5, y=-9.25, storey=-3, w=0.25, h=0.5))
+    result = export_draft(source, output, seed, root=root, layout_path=layout)
+    assert result["previous"] == {key: ["tools/place_by_hand/older_shelf.json"]}
+    line, = result["lines"]
+    assert line["room"] == f"map:{WEST}"
+    assert line["frame"] == SPACE
+    assert line["at"] == [10.5, -9.25, -3]
+    assert line["size"] == [0.25, 0.5]
+    assert line["supersedes"] == {"local": old}
+    assert "tools/place_by_hand/older_shelf.json" in line["evidence"]
+    assert json.loads(old_layer.read_text()) == {"rooms": {key: {"local": old}}}
+    assert json.loads(old_spec.read_text())["rooms"][0]["at"] == old["at"]
+    overlay_room = json.loads(Path(result["overlay"]).read_text())["rooms"][key]
+    assert overlay_room["local"] == {"space": SPACE, "at": line["at"], "origin": "hand",
+                                     "over": True, "evidence": line["evidence"]}
+    assert overlay_room["size"] == {"cells": [0.25, 0.5], "in": "local", "origin": "hand", "evidence": line["evidence"]}
+
+    write_json(source, draft("shelf", SPACE, key, x=10.5, y=-9.25, storey=-3))
+    reset = export_draft(source, output, seed, root=root, layout_path=layout)
+    assert reset["lines"][0]["size"] == [1, 1]
+
+
+def test_export_names_an_older_spec_even_before_it_reaches_the_layer(inputs):
+    _layout, seed, root = inputs
+    source = root / "draft.json"
+    key = f"mm:{EAST}"
+    write_json(source, draft("shelf", SPACE, key, x=10.5, y=-9.25, storey=-3))
+    write_json(root / "tools/place_by_hand/first_shelf.json", {
+        "name": "first-shelf", "who": "the user, 2026-11-22",
+        "rooms": [{"room": f"map:{EAST}", "frame": SPACE, "at": [10, -9, -3]}],
+    })
+    result = export_draft(source, root / "layout_editor_shelf.json", seed, root=root)
+    assert result["previous"] == {key: ["tools/place_by_hand/first_shelf.json"]}
+    assert "supersedes" not in result["lines"][0]
+
+
+def test_check_after_reports_differences_overlap_and_newly_broken_exits(inputs):
+    before, seed, root = inputs
+    source = root / "draft.json"
+    after = root / "after.json"
+    key = f"mm:{EAST}"
+    data = draft("crossing", SPACE, key, x=10.5, y=-9.75, storey=-2, w=0.5, h=0.5)
+    write_json(source, data)
+    layout = json.loads(before.read_text())
+    layout["rooms"][str(EAST)][2] = "(10.5, -9.75)"
+    write_json(after, layout)
+    report = check_after(source, after, seed, before_path=before)
+    asked = {**{field: value for field, value in data["moves"][0].items() if field != "key"}, "frame": SPACE}
+    assert report["placements"] == [{"room": key, "asked": asked, "actual": asked, "difference": {}, "equal": True}]
+    assert report["overlaps"] == [["mume:81010", key]]
+    assert {(way["from"], way["to"]) for way in report["broken"]} == {("mume:81010", key), (key, "mume:81010")}
+    assert all(not way["touching"] for way in report["broken"])
+
+    tool = Path(__file__).resolve().parents[1] / "tools/layout_editor/export.py"
+    command = [sys.executable, str(tool), "check-after", str(source), str(after), f"--before={before}", f"--map={seed}"]
+    assert subprocess.run(command, capture_output=True, text=True).returncode == 0
+    layout["rooms"][str(EAST)][2] = "(10.75, -9.75)"
+    write_json(after, layout)
+    mismatch = subprocess.run(command, capture_output=True, text=True)
+    assert mismatch.returncode == 1
+    report = json.loads(mismatch.stdout)
+    assert report["placements"][0]["difference"] == {"x": 0.25}
+    assert report["overlaps"] == report["broken"] == []
+
+    del layout["rooms"][str(EAST)]
+    write_json(after, layout)
+    missing = check_after(source, after, seed, before_path=before)["placements"][0]
+    assert missing["actual"] is None
+    assert not missing["equal"]
 
 
 def test_space_coordinates_and_exits(inputs):

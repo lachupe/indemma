@@ -1,10 +1,7 @@
 import argparse
 import json
-import math
 import mimetypes
-import re
 import sys
-from collections import defaultdict
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -15,20 +12,12 @@ from urllib.parse import parse_qs, unquote
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from bake import paths
-from bake.drawn_sides import EPS
-from tools.layout_editor.export import drawn_layout, exit_touches, export_layout, footprints_overlap
+from bake import map_seed, paths
+from tools.layout_editor.export import (
+    DRAFT_NAME, draft_baseline, drawn_layout, exit_touches, export_draft, export_layout, overlap_groups, read_moves, text_field,
+)
 
-DRAFT_NAME = re.compile(r"[A-Za-z0-9_-]+")
-MOVE_FIELDS = ("x", "y", "storey", "w", "h")
 EXPORT_LOCK = Lock()
-
-
-def text_field(document, field):
-    value = document.get(field)
-    if not isinstance(value, str):
-        raise ValueError(f"{field} must be a string")
-    return value
 
 
 def draft_path(directory, name):
@@ -40,41 +29,23 @@ def draft_path(directory, name):
     return path
 
 
-def read_moves(document):
-    moves = document.get("moves")
-    if not isinstance(moves, list):
-        raise ValueError("moves must be a list")
-    by_key = {}
-    for move in moves:
-        if not isinstance(move, dict):
-            raise ValueError("each move must be an object")
-        key = text_field(move, "key")
-        if not key or key in by_key:
-            raise ValueError("move keys must be nonempty and unique")
-        fields = {}
-        for field in MOVE_FIELDS:
-            value = move.get(field)
-            if type(value) not in (int, float) or not math.isfinite(value):
-                raise ValueError(f"move {key!r} needs a finite {field}")
-            fields[field] = value
-        if fields["storey"] % 1 or fields["w"] <= 0 or fields["h"] <= 0:
-            raise ValueError(f"move {key!r} needs an integer storey and positive dimensions")
-        by_key[key] = fields
-    return by_key
-
-
-def save_draft(path, document):
+def save_draft(path, document, layout_path, map_path):
     frame = document.get("frame")
     if not isinstance(frame, dict):
         raise ValueError("frame must be an object")
+    moves = read_moves(document)
+    baseline = draft_baseline(paths.read_json(layout_path), moves, map_seed.read_cached(map_path)) if moves else {
+        "touching_exits": [], "sized_rooms": [],
+    }
     draft = {
         "name": path.stem,
         "open": text_field(document, "open"),
         "frame": frame,
         "note": text_field(document, "note"),
         "words": text_field(document, "words"),
-        "moves": [{"key": key, **move} for key, move in read_moves(document).items()],
+        "moves": [{"key": key, **move} for key, move in moves.items()],
         "saved": datetime.now(timezone.utc).isoformat(timespec="microseconds"),
+        **baseline,
     }
     data = json.dumps(draft, allow_nan=False, indent=2) + "\n"
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -100,39 +71,6 @@ def list_drafts(directory):
     return sorted(drafts, key=lambda draft: (draft["saved"], draft["name"]), reverse=True)
 
 
-def overlap_groups(drawn):
-    by_storey = defaultdict(list)
-    for key in drawn.ids():
-        by_storey[drawn.cell(key)[2]].append(key)
-
-    neighbors = defaultdict(set)
-    for keys in by_storey.values():
-        active = []
-        for key in sorted(keys, key=lambda key: drawn.rect(key)[0]):
-            rect = drawn.rect(key)
-            west, _, width, _ = rect
-            active = [(east, other) for east, other in active if east - west > EPS]
-            for _, other_key in active:
-                if footprints_overlap(rect, drawn.rect(other_key)):
-                    neighbors[key].add(other_key)
-                    neighbors[other_key].add(key)
-            active.append((west + width, key))
-
-    groups = []
-    remaining = set(neighbors)
-    while remaining:
-        pending = [remaining.pop()]
-        group = []
-        while pending:
-            key = pending.pop()
-            group.append(key)
-            unseen = neighbors[key] & remaining
-            remaining.difference_update(unseen)
-            pending.extend(unseen)
-        groups.append(sorted(group))
-    return sorted(groups)
-
-
 def check_moves(view, moves):
     rooms = {room["key"]: room for room in view["rooms"]}
     for key, move in moves.items():
@@ -154,7 +92,7 @@ class LayoutEditorServer(ThreadingHTTPServer):
                  map_path=None, root=Path(paths.ROOT)):
         self.layout_path = layout_path
         self.drafts = Path(drafts) if drafts is not None else Path(paths.storage()) / "layout-drafts"
-        self.map_path = map_path
+        self.map_path = map_path if map_path is not None else paths.map_path()
         self.root = Path(root)
         self.assets = self.root / "tools/layout_editor"
         super().__init__((bind, port), LayoutEditorHandler)
@@ -164,6 +102,13 @@ class LayoutEditorServer(ThreadingHTTPServer):
             raise ValueError("an open name is required")
         with EXPORT_LOCK:
             return export_layout(self.layout_path, name, self.map_path, root=self.root)
+
+    def export_draft(self, name):
+        source = draft_path(self.drafts, name)
+        out = self.root / "tools/place_by_hand" / f"layout_editor_{name}.json"
+        with EXPORT_LOCK:
+            result = export_draft(source, out, self.map_path, root=self.root, layout_path=self.layout_path)
+        return {**result, **{field: Path(result[field]).relative_to(self.root).as_posix() for field in ("path", "overlay")}}
 
 
 class LayoutEditorHandler(BaseHTTPRequestHandler):
@@ -219,8 +164,15 @@ class LayoutEditorHandler(BaseHTTPRequestHandler):
             self.send_json(list_drafts(self.server.drafts))
         elif route.startswith("/api/drafts/") and method in ("GET", "PUT"):
             path = draft_path(self.server.drafts, route.removeprefix("/api/drafts/"))
-            draft = paths.read_json(path) if method == "GET" else save_draft(path, self.read_document())
+            if method == "GET":
+                draft = paths.read_json(path)
+            else:
+                document = self.read_document()
+                with EXPORT_LOCK:
+                    draft = save_draft(path, document, self.server.layout_path, self.server.map_path)
             self.send_json(draft)
+        elif method == "POST" and route.startswith("/api/export/"):
+            self.send_json(self.server.export_draft(route.removeprefix("/api/export/")))
         elif method == "POST" and route == "/api/check":
             document = self.read_document()
             view = self.server.open_layout(text_field(document, "open"))

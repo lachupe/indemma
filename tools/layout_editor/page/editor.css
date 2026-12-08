@@ -68,6 +68,8 @@ kbd { margin-left: 4px; padding: 0 4px; border: 1px solid currentColor; border-r
 .panel-list:not(:empty) { margin-top: 8px; }
 .draft-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px; }
 .draft-row strong, .mapedit-button strong { display: block; overflow-wrap: anywhere; }
+#draft-export-status { overflow-wrap: anywhere; }
+#draft-export-details pre { max-height: 12rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 .row-details { display: block; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .mapedit-button { display: block; width: 100%; text-align: left; }
 .mapedit-button[aria-pressed="true"] { background: #522045; border-color: #ff65cd; color: #ffe3f7; }
