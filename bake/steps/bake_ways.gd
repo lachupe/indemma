@@ -63,14 +63,12 @@ func run() -> void:
 		done(seat_ground(laid.catalogue, laid.overlay, out, started))
 		return
 	var counts: Dictionary = {}
-	var ends: Dictionary = records(laid.catalogue, laid.overlay, counts)
-	var sides: Dictionary = _sides(table, counts)
-	if not write_gzip(out, {"schema": WayRecords.SCHEMA, "tool": "bake/steps/bake_ways.gd", "ends": ends, "sides": sides}):
+	var doc: Dictionary = file_of(laid.catalogue, laid.overlay, table, counts)
+	var ends: Dictionary = doc["ends"]
+	var sides: Dictionary = doc["sides"]
+	if not write_gzip(out, doc):
 		done(1)
 		return
-	# FIX.795 step 5: a way down whose plate holds no opening, not even the small kind's (WayRules.fit_on_plate()), is a bake error with
-	# its room named, never a spot at the plate's middle (the file is written first, for the rooms to be looked at).
-	# Each is named; past the ceiling (RATCHET, only falls: FIX.731 grows those plates) the bake stops.
 	var nowhere: PackedStringArray = unfitted(ends)
 	var most: int = unfit_ceiling()
 	for line: String in nowhere:
@@ -92,6 +90,9 @@ func run() -> void:
 	print("bake_ways: %d rooms' ways, %d side ways (%s) -> %s (%.1f s)" % [ends.size(), side_rows, ", ".join(by), out,
 		(Time.get_ticks_msec() - started) / 1000.0])
 	done(0)
+
+static func file_of(catalogue: MapCatalogue, overlay: MapOverlay, table: Dictionary, counts: Dictionary) -> Dictionary:
+	return {"schema": WayRecords.SCHEMA, "tool": "bake/steps/bake_ways.gd", "ends": records(catalogue, overlay, counts), "sides": _sides(table, counts)}
 
 static func write_gzip(out: String, doc: Dictionary) -> bool:
 	DirAccess.make_dir_recursive_absolute(out.get_base_dir())

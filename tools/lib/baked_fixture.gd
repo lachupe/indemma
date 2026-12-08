@@ -2,9 +2,11 @@ class_name BakedFixture
 extends RefCounted
 
 const LAYOUT_ROOMS = preload("res://bake/steps/layout_rooms.gd")
+const BAKE_WAYS = preload("res://bake/steps/bake_ways.gd")
 const ROOMS_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake.room_facts import fixture; sys.exit(fixture.main(sys.argv[2:]))"
 const TWIN_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake import godot_variant; sys.exit(godot_variant.main(sys.argv[2:]))"
 const STEP_CODE: Array[String] = ["res://bake"]
+const WAYS_CODE: Array[String] = ["res://bake", "res://src"]
 const STEP_DATA: Array[String] = ["res://data/vocab", "res://data/props/rules.json", "res://data/world/bake.json", "res://data/world/rule_settings.json"]
 const CACHE: String = "baked-fixture-cache"
 
@@ -30,8 +32,15 @@ static func bake(map_path: String, edited_overlay: String, folder: String, layer
 	if not refused.is_empty():
 		return refused
 	_write_edges(_edge_map(laid.catalogue, laid.overlay), folder)
+	var edge_table: Variant = WorldPack.read(folder.path_join(BakedEdges.NAME))
+	if not edge_table is Dictionary:
+		return "the made-up map's edge table cannot be read: " + folder
+	var rules: bool = WayRules.rules_on()
+	var ways_laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, false, edited_overlay, true, layers, edge_table)
+	var wrote_ways: String = ways_laid.error if not ways_laid.error.is_empty() else _write_ways(ways_laid.catalogue, ways_laid.overlay, edge_table, folder)
+	WayRules.use_rules(rules)
 	WorldPack.forget()
-	return ""
+	return wrote_ways
 
 
 static func twin(path: String) -> String:
@@ -67,10 +76,7 @@ static func layout(catalogue: MapCatalogue, overlay: MapOverlay = null) -> Strin
 		if not wrote.is_empty():
 			return wrote
 		twin(BakedLayout.path_in(making))
-		if DirAccess.rename_absolute(making, folder) != OK:
-			for name: String in DirAccess.get_files_at(making):
-				DirAccess.remove_absolute(making.path_join(name))
-			DirAccess.remove_absolute(making)
+		_settle(making, folder)
 	catalogue.layout.ground = GroundHeight.new(catalogue.layout).hold(catalogue.layout.ground.land if catalogue.layout.ground != null else null)
 	var why: String = BakedLayout.fill(catalogue, BakedLayout.read(folder))
 	if not why.is_empty():
@@ -140,25 +146,78 @@ static func edges(catalogue: MapCatalogue, overlay: MapOverlay = null) -> String
 	var refused: String = _edges_refused(catalogue)
 	if not refused.is_empty():
 		return refused
-	var given: String = _edge_map(catalogue, overlay)
+	var folder: String = _edge_folder(_edge_map(catalogue, overlay))
+	var table: Variant = WorldPack.read(folder.path_join(BakedEdges.NAME))
+	if not table is Dictionary:
+		return "the made-up map's edge table cannot be read: " + folder
+	BakedEdges.install(catalogue, table as Dictionary, folder)
+	return ""
+
+
+static func ways(catalogue: MapCatalogue, overlay: MapOverlay = null) -> String:
+	var refused: String = _edges_refused(catalogue)
+	if not refused.is_empty():
+		return refused
+	var bake_overlay: MapOverlay = baking(overlay if overlay != null else MapOverlay.new())
+	var edge_folder: String = _edge_folder(_edge_map(catalogue, bake_overlay))
+	var table: Variant = WorldPack.read(edge_folder.path_join(BakedEdges.NAME))
+	if not table is Dictionary:
+		return "the made-up map's edge table cannot be read: " + edge_folder
+	BakedEdges.install(catalogue, table as Dictionary, edge_folder)
+	var hashing := HashingContext.new()
+	hashing.start(HashingContext.HASH_SHA256)
+	hashing.update((code_key() + "\n" + ways_key() + "\n" + edge_folder.get_file()).to_utf8_buffer())
+	var folder: String = OS.get_user_data_dir().path_join(CACHE).path_join("ways-" + hashing.finish().hex_encode())
+	var path: String = folder.path_join(WayRecords.NAME)
+	if not FileAccess.file_exists(WorldPack.twin_of(path)):
+		var making: String = folder + "-%d" % OS.get_process_id()
+		DirAccess.make_dir_recursive_absolute(making)
+		for name: String in DirAccess.get_files_at(edge_folder):
+			DirAccess.copy_absolute(edge_folder.path_join(name), making.path_join(name))
+		var wrote: String = _write_ways(catalogue, bake_overlay, table as Dictionary, making)
+		if not wrote.is_empty():
+			return wrote
+		_settle(making, folder)
+	WorldPack.forget()
+	BakedEdges.install(catalogue, table as Dictionary, folder)
+	WayRecords.forget(catalogue)
+	if catalogue.has_meta(WayRecords.OURS):
+		catalogue.remove_meta(WayRecords.OURS)
+	catalogue.set_meta(&"way_records", WayRecords.read(path))
+	return ""
+
+
+static func _write_ways(catalogue: MapCatalogue, overlay: MapOverlay, table: Dictionary, folder: String) -> String:
+	var rules: bool = WayRules.rules_on()
+	WayRules.use_rules(true)
+	var doc: Dictionary = BAKE_WAYS.file_of(catalogue, overlay, table, {})
+	WayRules.use_rules(rules)
+	var path: String = folder.path_join(WayRecords.NAME)
+	if not BAKE_WAYS.write_gzip(path, doc):
+		return "the made-up map's ways cannot be written: " + path
+	_python(ROOMS_STEP, ["--ways=" + ProjectSettings.globalize_path(folder)])
+	WorldPack.forget()
+	return ""
+
+
+static func _edge_folder(given: String) -> String:
 	var hashing := HashingContext.new()
 	hashing.start(HashingContext.HASH_SHA256)
 	hashing.update((code_key() + "\n" + given).to_utf8_buffer())
 	var folder: String = OS.get_user_data_dir().path_join(CACHE).path_join("edges-" + hashing.finish().hex_encode())
-	var path: String = folder.path_join(BakedEdges.NAME)
-	if not FileAccess.file_exists(WorldPack.twin_of(path)):
+	if not FileAccess.file_exists(WorldPack.twin_of(folder.path_join(BakedEdges.NAME))):
 		var making: String = folder + "-%d" % OS.get_process_id()
 		_write_edges(given, making)
-		if DirAccess.rename_absolute(making, folder) != OK:
-			for name: String in DirAccess.get_files_at(making):
-				DirAccess.remove_absolute(making.path_join(name))
-			DirAccess.remove_absolute(making)
+		_settle(making, folder)
 	WorldPack.forget()
-	var table: Variant = WorldPack.read(path)
-	if not table is Dictionary:
-		return "the made-up map's edge table cannot be read: " + path
-	BakedEdges.install(catalogue, table as Dictionary, folder)
-	return ""
+	return folder
+
+
+static func _settle(making: String, folder: String) -> void:
+	if DirAccess.rename_absolute(making, folder) != OK:
+		for name: String in DirAccess.get_files_at(making):
+			DirAccess.remove_absolute(making.path_join(name))
+		DirAccess.remove_absolute(making)
 
 
 static func _edges_refused(catalogue: MapCatalogue) -> String:
@@ -198,6 +257,17 @@ static func code_key() -> String:
 			_gather(path, "", files)
 		else:
 			files.append(path)
+	return _key_of(files)
+
+
+static func ways_key() -> String:
+	var files: Array[String] = []
+	for root: String in WAYS_CODE:
+		_gather(root, ".gd", files)
+	return _key_of(files)
+
+
+static func _key_of(files: Array[String]) -> String:
 	files.sort()
 	var stamps := HashingContext.new()
 	stamps.start(HashingContext.HASH_SHA256)

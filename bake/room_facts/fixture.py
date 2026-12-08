@@ -6,14 +6,17 @@ on a catalogue read as Catalogue.read() reads a seed.
     python3 -m bake.room_facts.fixture --table=FACTS.json --folder=DIR    the table as the bake writes it in DIR, with DIR's binary twins
     python3 -m bake.room_facts.fixture --in=MAP.json --edges=DIR          the edge table (BakedFixture.edges) made by the edge step's own
                                                                           per-room run (bake/edges/per_room.py) on the map and its layout
-                                                                          step emit, written as the step writes it: DIR/edges.json.gz + twin"""
+                                                                          step emit, written as the step writes it: DIR/edges.json.gz + twin
+    python3 -m bake.room_facts.fixture --ways=DIR                         the ways step's DIR/ways.json.gz (BakedFixture.ways) finished as the
+                                                                          world bake finishes it: take_in(), then the face walls the side stage
+                                                                          answers for a map it laid no piece on (no land), and the twin"""
 from __future__ import annotations
 
 import argparse
 import json
 import os
 
-from bake import edge_pieces, edges, exit_rule, godot_variant, transform_edges, transform_rooms
+from bake import coarse_bodies, edge_pieces, edges, exit_rule, godot_variant, side_pieces, transform_edges, transform_rooms, way_records
 from bake.edges import per_room
 from bake.room_facts import overlay as overlay_mod
 from bake.room_facts.catalogue import Catalogue
@@ -66,6 +69,15 @@ def write_edges(given, folder):
     return out
 
 
+def finish_ways(folder):
+    way_records.take_in(folder, say=lambda _m: None)
+    doc = way_records.read(way_records.path_in(folder))
+    table = coarse_bodies.read_edges(os.path.join(folder, os.path.basename(transform_edges.OUT)))
+    answers, _unseated, _unlaid = side_pieces.face_walls({}, [], way_records.sides(doc), {e["key"]: e for e in table["edges"]})
+    way_records.stamp_walls(folder, answers, say=lambda _m: None)
+    return godot_variant.write_twin(way_records.path_in(folder))
+
+
 def write_folder(table_path, folder):
     with open(table_path, encoding="utf-8") as handle:
         doc = json.load(handle)
@@ -80,7 +92,11 @@ def main(argv=None):
     parser.add_argument("--table")
     parser.add_argument("--folder")
     parser.add_argument("--edges")
+    parser.add_argument("--ways")
     a = parser.parse_args(argv)
+    if a.ways:
+        finish_ways(a.ways)
+        return 0
     if a.edges:
         with open(a.source, encoding="utf-8") as handle:
             write_edges(json.load(handle), a.edges)

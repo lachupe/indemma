@@ -62,23 +62,6 @@ static func row_door(room_id: String, side: int, other: String, door: Dictionary
 		row["faces"]["b"]["cover"] = cover
 	return row
 
-static func inject(catalogue: MapCatalogue) -> void:
-	var baked: BakedEdges = BakedEdges.of(catalogue)
-	for id: String in catalogue.rooms:
-		var exits: Dictionary = catalogue.rooms[id].get("exits", {})
-		for side: int in range(4):
-			var direction: String = Grid.SIDES[side]
-			if not exits.has(direction) or not "DOOR" in (exits[direction] as Dictionary).get("flags", []):
-				continue
-			var outgoing: Array = (exits[direction] as Dictionary).get("outgoing", [])
-			var door: Dictionary = baked.door_at(id, side)
-			if outgoing.is_empty() or door.is_empty() or not catalogue.rooms.has(str(outgoing[0])):
-				continue
-			var row: Dictionary = row_door(id, side, str(outgoing[0]), door, 1.4, 2.4, catalogue)
-			var back: String = "%s:%s|%s:%s" % [outgoing[0], Grid.SIDES[(side + 2) % 4], id, direction]
-			if not WayRecords.sides(catalogue).has(back):
-				WayRecords.sides(catalogue)[str(row["key"])] = row
-
 ## Hangs face a of `row` under `view` as hang_all() does (holder, ground, label, follow) and returns it. The look reads the row alone.
 static func hang(view: MapRoomView, catalogue: MapCatalogue, doors: Node, row: Dictionary, _overlay: MapOverlay = null) -> WayObject:
 	var way: WayObject = WayObject.make(row, "a")

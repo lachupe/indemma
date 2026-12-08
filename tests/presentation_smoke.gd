@@ -130,7 +130,7 @@ func run() -> void:
 	check(MapPresentation.climb_way(map, "10", "down") == "down", "A way down goes down")
 	LayoutLand.apply_elevation(map.layout, {})
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
-	check_eq(BakedFixture.edges(map, overlay), "", "the made-up map's edges are baked")
+	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges and ways are baked")
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
