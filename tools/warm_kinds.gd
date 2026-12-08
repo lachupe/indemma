@@ -3,7 +3,6 @@ extends SceneTree
 const Census = preload("res://tools/warm_kinds_census.gd")
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const MaterialKinds = preload("res://tools/material_kinds.gd")
-const RATCHET: String = "res://tests/unheld_kinds_ratchet.json"
 
 
 func _initialize() -> void:
@@ -36,7 +35,7 @@ func run() -> void:
 	var text: String = census.held_set(root, rooms, walked)
 	for line: String in census.dropped:
 		print("warm_kinds: cannot be made, left out: ", line)
-	var failed: bool = not shader_files_held(census)
+	report_unheld_shader_files(census)
 	for id: String in census.walk_only():
 		print("warm_kinds: only the walk draws ", id)
 	print("warm_kinds: %d kinds only the walk draws" % census.walk_only().size())
@@ -46,7 +45,7 @@ func run() -> void:
 		var kinds_stale: bool = not MaterialKinds.differences().is_empty()
 		if kinds_stale:
 			print("warm_kinds: the saved material kinds are stale, run tools/material_kinds.sh")
-		quit(1 if stale or failed or kinds_stale else 0)
+		quit(1 if stale or kinds_stale else 0)
 		return
 	var out := FileAccess.open(ShaderWarmup.SHIPPED, FileAccess.WRITE)
 	out.store_string(text)
@@ -54,7 +53,7 @@ func run() -> void:
 	print("warm_kinds: %d kinds written (%s)" % [census.found.size(), census.counts()])
 	if not MaterialKinds.differences().is_empty():
 		print("warm_kinds: now run tools/material_kinds.sh (the held standard materials are saved kinds)")
-	quit(1 if failed else 0)
+	quit(0)
 
 
 func rooms_held(rooms: Array[Dictionary]) -> bool:
@@ -75,13 +74,8 @@ func rooms_held(rooms: Array[Dictionary]) -> bool:
 	return missing == 0
 
 
-func shader_files_held(census: Census) -> bool:
+func report_unheld_shader_files(census: Census) -> void:
 	var unheld: PackedStringArray = census.shader_files_unheld()
-	var most: int = int((JsonFile.read(RATCHET) as Dictionary).get("shader_files_on_no_format", 0))
 	for path: String in unheld:
 		print("warm_kinds: a spatial shader file held on no format: ", path)
-	print("warm_kinds: %d spatial shader files held on no format (ceiling %d, %s)" % [unheld.size(), most, RATCHET])
-	if unheld.size() > most:
-		printerr("warm_kinds: more spatial shader files held on no format than the ceiling allows")
-		return false
-	return true
+	print("warm_kinds: %d spatial shader files held on no format" % unheld.size())

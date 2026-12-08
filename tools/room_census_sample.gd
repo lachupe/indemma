@@ -41,7 +41,7 @@ func run() -> void:
 			print("ROOMS %d of %d mean_ms=%.1f rss_mb=%.0f peak_mb=%.0f kinds=%d" % [times.size(), ids.size(),
 				(Time.get_ticks_usec() - began) / 1000.0 / times.size(), float(memory["rss_mb"]), float(memory["peak_mb"]), found.size()])
 	warm.free()
-	report(app, ids, times, memory_before, (Time.get_ticks_usec() - began) / 1000000.0)
+	report(app, times, memory_before, (Time.get_ticks_usec() - began) / 1000000.0)
 	quit(0)
 
 func spread(catalogue: MapCatalogue, most: int) -> Array[String]:
@@ -74,7 +74,7 @@ func spread(catalogue: MapCatalogue, most: int) -> Array[String]:
 		round_number += 1
 	return picked
 
-func report(app: MapExplorer, ids: Array[String], times: Array[float], memory_before: Dictionary, seconds: float) -> void:
+func report(app: MapExplorer, times: Array[float], memory_before: Dictionary, seconds: float) -> void:
 	var sorted: Array[float] = times.duplicate()
 	sorted.sort()
 	var memory: Dictionary = ProcessMemory.read()

@@ -19,7 +19,8 @@ func run() -> void:
 		await check_queued(wait, count, true, false)
 	await check_queued(wait, wait.threads() * 2, true, true)
 	check(not wait.overrun(), "no more pool threads were seen than the pool has")
-	check(CompileWait.shared() == CompileWait.shared(), "one shared proof")
+	var shared: CompileWait = CompileWait.shared()
+	check(shared == CompileWait.shared(), "one shared proof")
 	check_no_pool()
 	end_test(1 if failed else 0)
 
@@ -42,8 +43,7 @@ func _note_thread() -> void:
 
 
 func check_no_pool() -> void:
-	var wait := CompileWait.new()
-	wait._threads = 0
+	var wait := CompileWait.new(0)
 	var wanted: int = wait.ticket()
 	check(wait.through(wanted), "with no pool threads a ticket is proven when asked")
 	check(wait.ticket() > wanted, "with no pool threads the next ticket is a new one")

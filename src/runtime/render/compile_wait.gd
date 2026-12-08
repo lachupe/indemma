@@ -36,8 +36,8 @@ static func pipelines_asked() -> int:
 		+ RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW)
 
 
-func _init() -> void:
-	_threads = pool_threads()
+func _init(pool: int = -1) -> void:
+	_threads = pool if pool >= 0 else pool_threads()
 
 
 func threads() -> int:
