@@ -938,9 +938,6 @@ func make_distant() -> void:
 			horizon.prefetch(catalogue, overlay, origin, 0)
 		charge_split(PREFETCH, now, left)
 
-## Charges the time since `since` to `owner`: what was within `left` (what take() gave) as budgeted, the rest -- the
-## piece that had to be built whole, or the chunk MapHorizon finishes past its deadline -- as forced. Returns now, for
-## the next charge.
 func charge_split(owner: StringName, since: int, left: int) -> int:
 	var now: int = Time.get_ticks_usec()
 	var elapsed: int = now - since
@@ -949,7 +946,6 @@ func charge_split(owner: StringName, since: int, left: int) -> int:
 	_lap_charged = budget.charged
 	return now
 
-## Starts a stretch charge_split() charges: now, with what the budget has attributed and charged so far kept beside it.
 func lap() -> int:
 	_lap_attributed = budget.attributed
 	_lap_charged = budget.charged

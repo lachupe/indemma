@@ -89,9 +89,6 @@ func check_forced() -> void:
 	budget.begin_frame(FrameBudget.Mode.REST)
 	check(bool(budget.last_frame["over"]), "budgeted work past the cap makes the frame over")
 
-## FIX.992: a stretch the window charges itself (MapWindow.lap()/charge_split()) uses up the same cap whether the work
-## in it was noted in a scope or not; the scope's time stays its own owner's, a nested scope counts once, and work past
-## what take() gave is forced.
 func check_stretch() -> void:
 	var caps: Array[int] = []
 	for named: int in range(3):
