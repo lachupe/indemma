@@ -762,9 +762,9 @@
      "parity": "tests/test_edge_records.py"
     },
     {
-     "file": "bake/edges/edge_table.gd",
-     "of": "bake/edges/checks.py",
-     "parity": "tools/edges_parity.py"
+     "file": "bake/edges/checks.py",
+     "of": "bake/edges/edge_table.gd",
+     "parity": "tests/test_edges_checks.py"
     }
    ],
    "forbid": [],
