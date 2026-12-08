@@ -99,9 +99,16 @@ tools/room_fingerprint.gd --out on main and --against on the branch (no room dif
   for jobs laid after the tail are deleted (order-3 mark_rock/IceCoat.again, SkirtJob.lay's, IceCoat.again); a pending room
   of a cached frame shown again, or handed to doors by hidden_view(), is finished first; finish_ready() lays a further room
   only where the recent lay cost (lay_usec) is left of the frame.
-- Still to check for S1+S2: the fingerprints, reach_preload_smoke, the tour's dress.lay.settle and long frames against main.
+- Checked 2026-12-08 on arch: tools/room_fingerprint.gd on main 2175cf4e88 against the branch, 0 of 3490 rooms differ built at
+  once and 0 of 3490 built in steps (--steps: 915 rooms to the worker, 1005 laid from its plan); quick_gate with reach_preload_smoke,
+  land_hang_measure_smoke, ice_coat_smoke, terrain_smoke, ground_canopy_smoke, architecture_smoke passed. Not measured: a tour's
+  dress.lay.settle and long-frame count against main.
 - S3 for a fresh worker: TerrainDressing._dressing_room (read by dressing_roads/dressing_area), DialRanks.COUNTED and
   BORDER_OPEN on the room's meta, SideDressing._edge/_wood (read by keeps, in_gap, band, lining, closed_sides, spilled,
   edge_band, spill; called from terrain_dressing, forest_stand, canopy_wood, dial_ranks, side_dressing_wood_smoke) become
   one DressSite made in build_details and passed down. Fingerprints equal; a tree-wide check forbids room state in the
   dressing files' static vars (ratchet 0).
+
+### 2026-12-08: S1 + S2 handed over; S3-S6 handed back (arch worker winds down)
+
+S1 and S2 go to landing on perf/14c-dressing-worker. S3-S6 are unowned from now (the user: the arch worker takes no new tickets).
