@@ -171,6 +171,7 @@ func setup(ring_material: ShaderMaterial, detail_texels: int, ring_mesh: Mesh) -
 	_bake_shader.get_rid()
 	_sampled_shader.get_rid()
 	_clock = WorkerClock.new()
+	RenderingServer.frame_post_draw.connect(read_measures)
 	_warm_began_ms = Time.get_ticks_msec()
 	_warm_since_ms = _warm_began_ms
 	for uniform: Dictionary in SHADER.get_shader_uniform_list():
@@ -230,7 +231,6 @@ func update(centre: Vector2) -> void:
 		return
 	if stopped:
 		return
-	read_measures()
 	if _flight != null and _flight.last_pass() == PASSES - 1:
 		copy_pending()
 	for index: int in range(levels.size()):
@@ -297,6 +297,8 @@ func _noop() -> void:
 	pass
 
 func _exit_tree() -> void:
+	if RenderingServer.frame_post_draw.is_connected(read_measures):
+		RenderingServer.frame_post_draw.disconnect(read_measures)
 	_finish_marker()
 
 func first_chunk(level: Level) -> Vector2i:
@@ -393,6 +395,8 @@ func draw_pass(tile: LandBakePlan.Plan) -> void:
 		stats["passes"] += 1
 
 func read_measures() -> void:
+	if stopped or levels.is_empty():
+		return
 	var rd: RenderingDevice = RenderingServer.get_rendering_device()
 	if measuring and rd != null and rd.get_captured_timestamps_frame() != _read_frame:
 		_read_frame = rd.get_captured_timestamps_frame()
