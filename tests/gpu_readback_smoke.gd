@@ -335,6 +335,17 @@ func check_helpers(sphere: Array, box: Array) -> void:
 	block.size = Vector3(4.0, 1.0, 1.0)
 	var reshaped: TriangleMesh = GpuReadback.triangles(block)
 	check(reshaped != boxed and reshaped.get_faces() == block.get_faces(), "a primitive reshaped drops its kept triangles")
+	var lines := ArrayMesh.new()
+	var line_arrays: Array = []
+	line_arrays.resize(Mesh.ARRAY_MAX)
+	line_arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3.UP])
+	lines.add_surface_from_arrays(Mesh.PRIMITIVE_LINES, line_arrays)
+	for faceless: Mesh in [ArrayMesh.new(), lines]:
+		var none: TriangleMesh = GpuReadback.triangles(faceless)
+		check(none != null and none.get_faces().is_empty() and none.intersect_ray(Vector3(0.0, 5.0, 0.0), Vector3.DOWN).is_empty(),
+			"a mesh without triangles gives an empty TriangleMesh, never null (%d surfaces)" % faceless.get_surface_count())
+	check(FloorClear.tops(lines).is_empty() and FloorClear.turned_tops(lines, Transform3D.IDENTITY).is_empty(),
+		"a floor read of a mesh without triangles finds no tops")
 
 func near(want: Variant, got: Variant, width: int) -> bool:
 	if want == null or got == null:

@@ -77,8 +77,6 @@ func _crossed(entry: Array, a: Vector3, b: Vector3) -> Vector3:
 		if mesh == null or mesh.get_surface_count() == 0:
 			return Vector3.INF
 		entry[3] = GpuReadback.triangles(mesh)
-		if entry[3] == null:
-			return Vector3.INF
 	var triangles: TriangleMesh = entry[3]
 	var hit: Dictionary = triangles.intersect_segment(a, b)
 	if hit.is_empty():

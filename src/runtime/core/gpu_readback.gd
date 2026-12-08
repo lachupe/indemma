@@ -390,6 +390,8 @@ static func triangles(mesh: Mesh) -> TriangleMesh:
 		held.append(_cpu_arrays(mesh, surface))
 		primitives.append(_primitive(mesh, surface))
 	var found: TriangleMesh = CpuMesh.new(held, primitives).generate_triangle_mesh()
+	if found == null:
+		found = TriangleMesh.new()
 	mesh.set_meta(TRIANGLES, [found, sizes])
 	if mesh is PrimitiveMesh and not mesh.changed.is_connected(_reshaped.bind(mesh.get_instance_id())):
 		mesh.changed.connect(_reshaped.bind(mesh.get_instance_id()), CONNECT_ONE_SHOT)
