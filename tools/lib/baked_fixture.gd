@@ -8,8 +8,6 @@ const STEP_CODE: Array[String] = ["res://bake"]
 const STEP_DATA: Array[String] = ["res://data/vocab", "res://data/props/rules.json", "res://data/world/bake.json", "res://data/world/rule_settings.json"]
 const CACHE: String = "baked-fixture-cache"
 
-static var _code_key: String = ""
-
 
 static func folder_for(name: String) -> String:
 	return OS.get_user_data_dir().path_join("baked-fixture-%s-%d" % [name, OS.get_process_id()])
@@ -123,22 +121,35 @@ static func _table(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 
 
 static func code_key() -> String:
-	if _code_key.is_empty():
-		var files: Array[String] = []
-		for root: String in STEP_CODE:
-			_gather(root, ".py", files)
-		for path: String in STEP_DATA:
-			if DirAccess.dir_exists_absolute(path):
-				_gather(path, "", files)
-			else:
-				files.append(path)
-		files.sort()
-		var hashing := HashingContext.new()
-		hashing.start(HashingContext.HASH_SHA256)
-		for path: String in files:
-			hashing.update(("%s %s\n" % [path, FileAccess.get_sha256(path)]).to_utf8_buffer())
-		_code_key = hashing.finish().hex_encode()
-	return _code_key
+	var files: Array[String] = []
+	for root: String in STEP_CODE:
+		_gather(root, ".py", files)
+	for path: String in STEP_DATA:
+		if DirAccess.dir_exists_absolute(path):
+			_gather(path, "", files)
+		else:
+			files.append(path)
+	files.sort()
+	var stamps := HashingContext.new()
+	stamps.start(HashingContext.HASH_SHA256)
+	for path: String in files:
+		stamps.update(("%s %d\n" % [path, FileAccess.get_modified_time(path)]).to_utf8_buffer())
+	var folder: String = OS.get_user_data_dir().path_join(CACHE)
+	var memo: String = folder.path_join("code-" + stamps.finish().hex_encode() + ".key")
+	if FileAccess.file_exists(memo):
+		return FileAccess.get_file_as_string(memo)
+	var hashing := HashingContext.new()
+	hashing.start(HashingContext.HASH_SHA256)
+	for path: String in files:
+		hashing.update(("%s %s\n" % [path, FileAccess.get_sha256(path)]).to_utf8_buffer())
+	var key: String = hashing.finish().hex_encode()
+	DirAccess.make_dir_recursive_absolute(folder)
+	var making: String = memo + "-%d" % OS.get_process_id()
+	var file := FileAccess.open(making, FileAccess.WRITE)
+	file.store_string(key)
+	file.close()
+	DirAccess.rename_absolute(making, memo)
+	return key
 
 
 static func _gather(folder: String, suffix: String, into: Array[String]) -> void:

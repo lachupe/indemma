@@ -45,14 +45,16 @@ func attach_sampler(sampler: Callable) -> void:
 		_sampler = sampler
 
 func land_from(other: GroundHeight) -> GroundHeight:
-	if other == null:
-		return self
-	match other.source:
-		Source.FINE:
-			attach(other.surface)
-		Source.SAMPLER:
-			attach_sampler(other._sampler)
+	if other != null:
+		other.lend_land(self)
 	return self
+
+func lend_land(to: GroundHeight) -> void:
+	match source:
+		Source.FINE:
+			to.attach(surface)
+		Source.SAMPLER:
+			to.attach_sampler(_sampler)
 
 func _forget() -> void:
 	_land_rooms_of = null
