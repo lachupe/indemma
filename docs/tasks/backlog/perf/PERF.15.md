@@ -85,8 +85,10 @@ drop the near levels to one-chunk tiles (L0 87 tiles -> 573, L1 87 -> 486, L2 28
 times, not 5/3. At three passes the tiles and passes come back near the old ones (915 / 2,745; the rest of the
 difference to 777 / 2,331 and the seconds is within this load). Per-pass GPU ms for passes 3 and 4 on their own: not
 in the log (LandBake measures a level's mean pass, L0-L2 above).
-Next action: gate and handover_check on the test machine, then PLEASE LAND after the delta-release candidate (the
-landing coordinator's word).
+Next action (2026-12-08 evening): 54b13f57d makes the planner pick the whole or single tile by throughput()
+(chunks a predicted GPU ms, every pass counted) instead of area x passes; owed: the 7014 Mobile fill on it (target
+near 45 s and the 3-pass tile counts), merge main with PERF.61, gate and handover_check; state on the test
+machine: its scratch folder placer-step3, STATE.md.
 Blockers / unverified: a daylight look at a steep
 lowland face (the scree's normal is no longer live on a face); the fill's doubling is a cost to judge (PERF.62 or a
 ticket of its own).
