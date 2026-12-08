@@ -22,8 +22,22 @@ What the picture shows: underground, the near floor is dark with torch light, wh
 stand bright white, as if lit by daylight; a round light pool lies on untiled ground at the lower left. Far rooms in a
 dungeon should be dark (or not drawn), never lit white. Find which landing brought it (a regression) and fix that cause.
 
+## Second case, 2026-12-08 evening (the user: "Another adjacent issue, i think, just reported")
+
+Request ea6cd2a9f57f8979baa390e7435c8216, room Outside the South Gate of Tharbad (11602), verbatim: "the city wall and i
+think walls kits are too bright white and flaky". Full request in [MAPEDIT.1371](../mapedits/MAPEDIT.1371.md); picture
+<keep>/finds/request-pictures/MAPEDIT.1371.webp. The city wall and the kit walls are drawn pure white with only the
+relief shading (the colour texture missing), the houses' walls and the far walls too; stone pieces near the gate look
+see-through. With the halls case this reads as one cause: kit and wall materials lose their colour texture.
+
+The user's settings at the time (user renderer.cfg): forward_plus on an RTX 3060 Ti, full_textures=false,
+light_sdfgi=true, light_ssil=true, light_ssao=true, light_ambient_fill=1.0. Landings since 12-07 that touch materials or
+textures: PERF.60 (shader texture inputs), S10 warm-up (warm_kinds), FEAT.556 (Minimum preset, launcher Graphics panel),
+the far rings (perf/38), PERF.14 dressing. Check main without each, starting with PERF.60.
+
 ## Acceptance
 
+- Kit and city walls show their stone colour (Tharbad's south gate), never plain white.
 - In the Blue Mountains halls, rooms away from the player are not lit brighter than the player's room; no white walls
   in the dark.
 - The objects the user asks to remove are named with the user before anything is removed.
