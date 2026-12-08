@@ -19,16 +19,15 @@ func _initialize() -> void:
 		push_error("ledge_input: --map= and --out= are needed")
 		done(2)
 		return
-	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, true)
-	if not laid.error.is_empty():
-		push_error(laid.error)
-		done(1)
-		return
 	var table: Dictionary = BakeLoad.edge_table()
 	if table.is_empty():
 		done(1)
 		return
-	EdgeDoors.install(laid.catalogue, table)
+	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, true, "", false, [], table)
+	if not laid.error.is_empty():
+		push_error(laid.error)
+		done(1)
+		return
 	done(0 if write(laid.catalogue, laid.overlay, map_path, out) else 1)
 
 static func write(catalogue: MapCatalogue, overlay: MapOverlay, map_path: String, out: String) -> bool:

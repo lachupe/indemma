@@ -40,16 +40,15 @@ func run() -> void:
 		push_error("bake_ways: %s has no %s (the layout step's, copied in by the land bake)" % [BakeFolder.folder(), FrontStairsRead.NAME])
 		done(1)
 		return
-	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, not ledges.is_empty(), "", true)
-	if not laid.error.is_empty():
-		push_error(laid.error)
-		done(1)
-		return
 	var table: Dictionary = BakeLoad.edge_table()
 	if table.is_empty():
 		done(1)
 		return
-	EdgeDoors.install(laid.catalogue, table)
+	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, not ledges.is_empty(), "", true, [], table)
+	if not laid.error.is_empty():
+		push_error(laid.error)
+		done(1)
+		return
 	if not ledges.is_empty():
 		if not LedgeInput.write(laid.catalogue, laid.overlay, map_path, ledges) or not give_shell():
 			done(1)

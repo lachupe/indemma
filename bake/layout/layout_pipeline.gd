@@ -24,6 +24,7 @@ class Options:
 	var parallel: bool = true
 	var prepare_vertical: bool = false
 	var seeding: Callable
+	var edge_table: Dictionary = {}
 
 class LayoutResult:
 	extends RefCounted
@@ -55,6 +56,8 @@ static func load(map_path: String, overlay_paths: Array[String], opts: Options =
 	result.overlay.space_ids = opts.space_ids
 	var catalogue: MapCatalogue = result.catalogue
 	var overlay: MapOverlay = result.overlay
+	if not opts.edge_table.is_empty():
+		EdgeDoors.install(catalogue, opts.edge_table)
 	var parallel: bool = opts.parallel and FanOut.may_fan_out()
 	var reading_land: int = -1
 	var land: Dictionary = {}
