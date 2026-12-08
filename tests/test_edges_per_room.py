@@ -716,5 +716,36 @@ class TheNewReads(AnEdit):
         self.assertIn(reads.fact_token("5", "look_sky"), found[0])
 
 
+def tunnel_doors():
+    spec = street(10, 1)
+    for room in spec.values():
+        room["terrain"] = "TUNNEL"
+    spec["4"]["doors"]["east"] = "stone"
+    spec["5"]["doors"]["west"] = "stone"
+    return spec
+
+
+def secret(spec, flags):
+    spec["4"]["door_flags"] = {"east": list(flags)}
+    spec["5"]["door_flags"] = {"west": list(flags)}
+
+
+class TheUnfoundClosure(AnEdit):
+    def unfound(self, run):
+        return run.pieces[("edge", "mm:4:east|mm:5:west")]["runs_a"]["*"].get("hidden")
+
+    def test_a_door_made_secret_decides_its_record_again_and_gives_it_an_unfound_closure_with_the_side_shut(self):
+        base, only, whole, _after = self.runs(tunnel_doors(), lambda s: secret(s, ["HIDDEN"]))
+        self.assertIsNone(self.unfound(base))
+        self.assertFalse(self.unfound(whole)["opening"] or self.unfound(whole)["door"])
+        self.assertIn("mm:4:east|mm:5:west", only.records)
+
+    def test_a_secret_door_made_plain_decides_its_record_again_and_takes_its_unfound_closure_away(self):
+        base, only, whole, _after = self.runs(edited(tunnel_doors(), lambda s: secret(s, ["HIDDEN"])), lambda s: secret(s, []))
+        self.assertFalse(self.unfound(base)["opening"])
+        self.assertIsNone(self.unfound(whole))
+        self.assertIn("mm:4:east|mm:5:west", only.records)
+
+
 if __name__ == "__main__":
     unittest.main()

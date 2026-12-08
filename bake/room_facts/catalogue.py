@@ -47,6 +47,7 @@ class Catalogue:
         self.ids = {r["key"]: i for i, r in rooms.items()}
         self._streets = None
         self._lineage = None
+        self.discovery = None
 
     @classmethod
     def read(cls, folder):
@@ -60,7 +61,9 @@ class Catalogue:
         return self.rooms[rid]["name"] if rid in self.rooms else ""
 
     def exits_of(self, rid):
-        return self.rooms[rid]["exits"] if rid in self.rooms else {}
+        if rid not in self.rooms:
+            return {}
+        return self.rooms[rid]["exits"] if self.discovery is None else self.discovery.exits(self, rid)
 
     def targets(self, rid, direction):
         entry = self.rooms[rid]["exits"].get(direction, {})

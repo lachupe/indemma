@@ -819,18 +819,22 @@ func segments(id: String, side: int) -> Dictionary:
 			entry["still"] = still
 		out[",".join(rooms)] = entry
 	if _secret_on(catalogue, id, side, beside):
-		MapPresentation.hide_secrets = true
-		for rooms: Array in sets:
-			var entry: Dictionary = out[",".join(rooms)]
-			var hidden: Dictionary = MapPresentation.boundary(catalogue, overlay, id, side, rooms, true, layout)
-			var hidden_still: Dictionary = MapPresentation.boundary(catalogue, overlay, id, side, rooms, false, layout)
-			if hidden != entry["way"]:
-				entry["hidden"] = hidden
-			if hidden_still != entry.get("still", entry["way"]):
-				entry["hidden_still"] = hidden_still
-		out[WHOLE_SIDE]["hidden"] = MapPresentation.boundary(catalogue, overlay, id, side, beside, true, layout)
-		MapPresentation.hide_secrets = false
+		SecretsHidden.asking(catalogue, _unfound.bind(out, id, side, sets, beside))
 	return out
+
+func _unfound(out: Dictionary, id: String, side: int, sets: Array, beside: Array) -> void:
+	var overlay: MapOverlay = _overlay.get_ref() as MapOverlay
+	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
+	var layout: MapLayout = _layout.get_ref() as MapLayout
+	for rooms: Array in sets:
+		var entry: Dictionary = out[",".join(rooms)]
+		var hidden: Dictionary = MapPresentation.boundary(catalogue, overlay, id, side, rooms, true, layout)
+		var hidden_still: Dictionary = MapPresentation.boundary(catalogue, overlay, id, side, rooms, false, layout)
+		if hidden != entry["way"]:
+			entry["hidden"] = hidden
+		if hidden_still != entry.get("still", entry["way"]):
+			entry["hidden_still"] = hidden_still
+	out[WHOLE_SIDE]["hidden"] = MapPresentation.boundary(catalogue, overlay, id, side, beside, true, layout)
 
 func _side_facts(made: Dictionary, id: String, side: int, rooms: Array, key: String, door_class: String) -> Dictionary:
 	var names := PackedStringArray()

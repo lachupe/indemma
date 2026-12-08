@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from bake.edges import accents, doors, kinds
 from bake.room_facts import presentation as p, words
+from bake.room_facts.secrets_hidden import SecretsHidden
 from bake.sides import boundary, geometry
 
 SIDES = ("west", "north", "east", "south")
@@ -167,7 +168,8 @@ def segments(w, held, rid, direction):
         return made[name]
 
     out = {WHOLE_SIDE: {"side": facts(beside)}}
-    for rooms in run_sets(w, rid, side, beside):
+    sets = run_sets(w, rid, side, beside)
+    for rooms in sets:
         way = boundary.boundary(w, rid, side, w.land, across=rooms, own_way=True)
         still = boundary.boundary(w, rid, side, w.land, across=rooms, own_way=False)
         entry = {"way": way, "side": facts(rooms)}
@@ -175,5 +177,17 @@ def segments(w, held, rid, direction):
             entry["still"] = still
         out[",".join(rooms)] = entry
     if secret_on(w, rid, side, beside):
-        out[WHOLE_SIDE]["hidden"] = boundary.boundary(w, rid, side, w.land, across=beside, own_way=True)
+        SecretsHidden.asking(w.catalogue, lambda: unfound(w, out, rid, side, sets, beside))
     return out
+
+
+def unfound(w, out, rid, side, sets, beside):
+    for rooms in sets:
+        entry = out[",".join(rooms)]
+        hidden = boundary.boundary(w, rid, side, w.land, across=rooms, own_way=True)
+        hidden_still = boundary.boundary(w, rid, side, w.land, across=rooms, own_way=False)
+        if hidden != entry["way"]:
+            entry["hidden"] = hidden
+        if hidden_still != entry.get("still", entry["way"]):
+            entry["hidden_still"] = hidden_still
+    out[WHOLE_SIDE]["hidden"] = boundary.boundary(w, rid, side, w.land, across=beside, own_way=True)

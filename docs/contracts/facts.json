@@ -1286,7 +1286,7 @@
    "sees": "what borders a side of a room where nothing is built, for each run of the side (the rooms across it): the place (field, ruins, hills, mountains, forest, swamp, water, town), the accent each class of side takes (hedge, fence, wall, cairns, rocks, a lip at a drop, trees, reeds), a stated style, growth, a wall the words name, and the opening a way leaves through each barrier (gate, gateway, stile, cleft, gap, ford, door, arch, portal); the edge record's `runs_a` / `runs_b`",
    "stage": "4 bake Godot steps",
    "owner": "bake/edges/border_facts.gd:of",
-   "record": "data/world/edges.json.gz (a record's `runs_a` / `runs_b`: per run `side` {place, accent, lip, style, growth, named_wall, openings} and the run's closures `way`, `still`, the whole side's `hidden`)",
+   "record": "data/world/edges.json.gz (a record's `runs_a` / `runs_b`: per run `side` {place, accent, lip, style, growth, named_wall, openings} and the run's closures `way`, `still`; the closures while a secret is not found are side.unfound)",
    "readers": [
     "bake/edges/edge_ways.gd",
     "bake/edges/edge_table.gd",
@@ -1308,6 +1308,31 @@
    ],
    "drawn_check": "tests/borders_smoke.gd (round the user's places every side with no exit is bordered and every side a way leaves by has its gap, read on the room views the window draws)",
    "ticket": "the edges port, the runs slice (EdgeWays.segments + BorderFacts in Python: bake/edges/runs.py; tools/edges_parity.py holds the two equal on the proof maps until the Godot step goes at the switch)",
+   "state": "settled"
+  },
+  {
+   "id": "side.unfound",
+   "sees": "how a side with a secret door on it is closed while the secret is not found: the side's closure asked with every secret door of the room and of the rooms across it taken out of their exits (SecretsHidden as the catalogue's discovery: exits_of, door_entry, roads, path arms and the step's target as main's Discovery mode had them), so an unfound secret door is a plain wall, hedge or rock and its found closure the door; written only on a side with a secret, per run where it differs from the found one",
+   "stage": "4 bake Godot steps",
+   "owner": "bake/edges/edge_ways.gd:segments",
+   "record": "data/world/edges.json.gz (a record's `runs_a` / `runs_b`: the whole side's `hidden`, a run's `hidden` and `hidden_still`)",
+   "readers": [
+    "src/runtime/rooms/baked_edges.gd"
+   ],
+   "mirrors": [
+    {
+     "file": "bake/edges/runs.py",
+     "of": "bake/edges/edge_ways.gd",
+     "parity": "tests/test_edges_unfound_closure.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_edges_unfound_closure.py",
+    "tests/test_edges_per_room.py"
+   ],
+   "drawn_check": "tests/edge_kinds_smoke.gd (run_closures: a secret door not found is no door nor opening, found it is the bake's door; the smoke is red on the split for its baked looks)",
+   "ticket": "the edges port, the unfound closure (EDGES-PYTHON.md, the pictures of main: 11497, 109768, 10236, 11448)",
    "state": "settled"
   },
   {

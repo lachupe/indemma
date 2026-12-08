@@ -844,13 +844,8 @@ static func path_rooms(layout: MapLayout, id: String) -> Array[String]:
 static func is_deathtrap(catalogue: MapCatalogue, id: String) -> bool:
 	return catalogue.deathtrap(id)
 
-static var hide_secrets: bool = false
-
 static func secret_unknown(catalogue: MapCatalogue, id: String, direction: String) -> bool:
-	if not hide_secrets or not catalogue.rooms.has(id):
-		return false
-	var entry: Variant = (catalogue.rooms[id].get("exits", {}) as Dictionary).get(direction)
-	return entry is Dictionary and secret_door(entry)
+	return catalogue.discovery != null and catalogue.discovery.secret_unknown(catalogue, id, direction)
 
 static func secret_door(entry: Dictionary) -> bool:
 	if not BuildClock.on:

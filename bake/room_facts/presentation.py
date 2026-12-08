@@ -64,6 +64,10 @@ def visible_exit(entry):
     return "EXIT" in (entry or {}).get("flags", ())
 
 
+def secret_unknown(catalogue, rid, direction):
+    return catalogue.discovery is not None and catalogue.discovery.secret_unknown(catalogue, rid, direction)
+
+
 def secret_door(entry):
     return "DOOR" in entry.get("flags", ()) and "HIDDEN" in entry.get("door_flags", ())
 
@@ -430,8 +434,10 @@ def path_arms(w, rid):
         crossings = record["crossings"]
         if record["river"] or record["kind"] == "UNDER" or not crossings:
             continue
-        if rid == record["from"]:
+        if rid == record["from"] and not secret_unknown(w.catalogue, rid, record["dir"]):
             add_path_arm(w, arms, rid, crossings[0][2], crossings[0], record, True)
+        if secret_unknown(w.catalogue, record["from"], record["dir"]):
+            continue
         if rid == record["to"]:
             back = next((r for r in w.layout.paths_touching(rid) if r["from"] == rid and r["dir"] == SIDES[record["enter_side"]]), None) \
                 if 0 <= record["enter_side"] < 4 else None
@@ -465,6 +471,8 @@ def roads(w, rid):
     c = w.catalogue
     for side in range(4):
         direction = SIDES[side]
+        if secret_unknown(c, rid, direction):
+            continue
         own = road(w, rid, direction)
         entry = c.exits_of(rid).get(direction, {})
         back = SIDES[(side + 2) % 4]
@@ -769,7 +777,7 @@ def step_tied(w, rid, direction):
 def climb_way(w, rid, direction):
     if direction in ("up", "down"):
         return direction
-    ranked = ranked_targets(w, rid, direction)
+    ranked = [] if secret_unknown(w.catalogue, rid, direction) else ranked_targets(w, rid, direction)
     if not ranked:
         return ""
     rise = float(w.layout.step(rid, direction, ranked[0]).get("rise", 0.0))
