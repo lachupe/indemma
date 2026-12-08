@@ -50,5 +50,4 @@ static func load(map_path: String, story: bool, plan_ledges: bool, edited_overla
 	var laid: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, stack, options)
 	if laid.error.is_empty():
 		LayoutPipeline.commit(laid)
-		EdgeWays.owner_for(laid.catalogue, laid.overlay)
 	return laid
