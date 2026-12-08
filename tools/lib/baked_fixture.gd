@@ -26,6 +26,10 @@ static func bake(map_path: String, edited_overlay: String, folder: String, layer
 		return wrote
 	var table: String = _table(laid.catalogue, laid.overlay)
 	_python(ROOMS_STEP, ["--table=" + table, "--folder=" + ProjectSettings.globalize_path(folder)])
+	var refused: String = _edges_refused(laid.catalogue)
+	if not refused.is_empty():
+		return refused
+	_write_edges(_edge_map(laid.catalogue, laid.overlay), folder)
 	WorldPack.forget()
 	return ""
 
@@ -101,16 +105,7 @@ static func _table(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 		for key: Variant in catalogue.rooms:
 			layout[str(key)] = LAYOUT_ROOMS.room_of(catalogue, catalogue.layout, str(key), buildings)
 		catalogue.layout.ground = held
-	var trees: Array[String] = []
-	var people: Dictionary = {}
-	for key: Variant in catalogue.rooms:
-		if RoomFacts.up_a_tree(catalogue, overlay, str(key)):
-			trees.append(str(key))
-		var folk: String = PlacePeople.of(catalogue, str(key))
-		if not folk.is_empty():
-			people[str(key)] = [folk, PlacePeople.by(catalogue, str(key))]
-	var given: String = JSON.stringify({"rooms": catalogue.rooms, "overlay": overlay.data, "layout": layout, "paths_drawn": paths_drawn,
-		"has_elevation": has_elevation, "found": {"facts": {"aloft": trees}}, "people": people})
+	var given: String = JSON.stringify(_map_of(catalogue, overlay).merged({"layout": layout, "paths_drawn": paths_drawn, "has_elevation": has_elevation}))
 	var hashing := HashingContext.new()
 	hashing.start(HashingContext.HASH_SHA256)
 	hashing.update((code_key() + "\n" + given).to_utf8_buffer())
@@ -127,6 +122,71 @@ static func _table(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 		DirAccess.remove_absolute(input)
 		DirAccess.rename_absolute(output, made)
 	return made
+
+
+static func _map_of(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
+	var trees: Array[String] = []
+	var people: Dictionary = {}
+	for key: Variant in catalogue.rooms:
+		if RoomFacts.up_a_tree(catalogue, overlay, str(key)):
+			trees.append(str(key))
+		var folk: String = PlacePeople.of(catalogue, str(key))
+		if not folk.is_empty():
+			people[str(key)] = [folk, PlacePeople.by(catalogue, str(key))]
+	return {"rooms": catalogue.rooms, "overlay": overlay.data, "found": {"facts": {"aloft": trees}}, "people": people}
+
+
+static func edges(catalogue: MapCatalogue, overlay: MapOverlay = null) -> String:
+	var refused: String = _edges_refused(catalogue)
+	if not refused.is_empty():
+		return refused
+	var given: String = _edge_map(catalogue, overlay)
+	var hashing := HashingContext.new()
+	hashing.start(HashingContext.HASH_SHA256)
+	hashing.update((code_key() + "\n" + given).to_utf8_buffer())
+	var folder: String = OS.get_user_data_dir().path_join(CACHE).path_join("edges-" + hashing.finish().hex_encode())
+	var path: String = folder.path_join(BakedEdges.NAME)
+	if not FileAccess.file_exists(WorldPack.twin_of(path)):
+		var making: String = folder + "-%d" % OS.get_process_id()
+		_write_edges(given, making)
+		if DirAccess.rename_absolute(making, folder) != OK:
+			for name: String in DirAccess.get_files_at(making):
+				DirAccess.remove_absolute(making.path_join(name))
+			DirAccess.remove_absolute(making)
+	WorldPack.forget()
+	var table: Variant = WorldPack.read(path)
+	if not table is Dictionary:
+		return "the made-up map's edge table cannot be read: " + path
+	BakedEdges.install(catalogue, table as Dictionary)
+	return ""
+
+
+static func _edges_refused(catalogue: MapCatalogue) -> String:
+	if catalogue.layout == null:
+		return "the made-up map has no layout to bake its edges on"
+	var named: Array = catalogue.rooms.keys().filter(func(id: Variant) -> bool: return not str(id).is_valid_int())
+	if not named.is_empty():
+		return "the edge step reads MMapper's integer room ids, not %s" % str(named.slice(0, 5))
+	return ""
+
+
+static func _edge_map(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
+	var bake_overlay: MapOverlay = baking(overlay if overlay != null else MapOverlay.new())
+	var held: GroundHeight = catalogue.layout.ground
+	var emit: Dictionary = LAYOUT_ROOMS.emit_of(catalogue, bake_overlay)
+	catalogue.layout.ground = held
+	return JSON.stringify(_map_of(catalogue, bake_overlay).merged({"layout": emit["rooms"], "spaces": emit["spaces"],
+		"paths_drawn": emit["paths_drawn"], "has_elevation": emit["has_elevation"]}))
+
+
+static func _write_edges(given: String, folder: String) -> void:
+	DirAccess.make_dir_recursive_absolute(folder)
+	var input: String = folder.path_join("edge_map.json")
+	var file := FileAccess.open(input, FileAccess.WRITE)
+	file.store_string(given)
+	file.close()
+	_python(ROOMS_STEP, ["--in=" + ProjectSettings.globalize_path(input), "--edges=" + ProjectSettings.globalize_path(folder)])
+	DirAccess.remove_absolute(input)
 
 
 static func code_key() -> String:

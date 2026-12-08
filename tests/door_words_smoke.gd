@@ -74,6 +74,7 @@ func run() -> void:
 		map.rooms[id]["server_id"] = id
 		map.rooms[str(int(id) + 1)]["server_id"] = str(int(id) + 1)
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	check_eq(BakedFixture.edges(map, overlay), "", "the made-up map's edges are baked")
 	check(EdgeWays.look_on(map, BakedFixture.baking(overlay), curtain, EAST) == "cloth", "A curtain in the words: cloth look, got '%s'" % EdgeWays.look_on(map, BakedFixture.baking(overlay), curtain, EAST))
 	var view: MapRoomView = built(map, overlay, curtain)
 	var way: WayObject = hung(map, overlay, view, curtain, doors)

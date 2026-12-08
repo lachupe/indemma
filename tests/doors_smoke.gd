@@ -84,13 +84,14 @@ func run() -> void:
 	check(str(map.rooms["10"]["exits"]["east"]["door_name"]).is_empty(), "without writing the name into the catalogue")
 	check(MapPresentation.door_name(map, "20", "east").is_empty(), "A door named on neither side has no name")
 
-	WayFixture.inject(map, overlay)
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout and edges are baked")
+	check_eq(BakedFixture.edges(map, overlay), "", "the made-up map's edges are baked")
+	WayFixture.inject(map)
 	for id: String in map.rooms:
 		for direction: String in map.rooms[id]["exits"]:
 			if "HIDDEN" in (map.rooms[id]["exits"][direction] as Dictionary).get("door_flags", []):
 				DiscoveryPolicy.of(map).learn(id, direction)
 	WayRecords.sides(map)["70:east|71:west"]["faces"]["a"]["window"]["at"] = [2.0, -3.0]
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.link.free()

@@ -69,6 +69,7 @@ func made_up_map(overlay: MapOverlay) -> MapCatalogue:
 	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"cave": {"rooms": at.keys(), "front": "4 east",
 		"origin": "hand", "display": "instance", "name": "The Cave"}}), null, positions)
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	check_eq(BakedFixture.edges(map, overlay), "", "the made-up map's edges are baked")
 	return map
 
 func marker_of(window: MapWindow, id: String, direction: String) -> Node3D:

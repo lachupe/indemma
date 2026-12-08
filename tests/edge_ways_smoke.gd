@@ -187,6 +187,7 @@ func run() -> void:
 		and EdgeWays.owner_for(map, overlay).door("31", "west") == stony, "D1: one door for both faces, its look by \"rocks\" over \"secret\": %s" % stony)
 	check(stony.is_read_only(), "the door handed to both faces cannot be changed by either")
 
+	check_eq(BakedFixture.edges(map, overlay), "", "the made-up map's edges are baked")
 	var sources := RoomDossier.Sources.new()
 	sources.catalogue = map
 	sources.overlay = overlay
@@ -209,6 +210,7 @@ func builders_once() -> void:
 	var made: Array = make_map()
 	var map: MapCatalogue = made[0]
 	var overlay: MapOverlay = made[1]
+	check_eq(BakedFixture.edges(map, overlay), "", "the made-up map's edges are baked for the builders")
 	var door_edges: Dictionary[String, bool] = {}
 	var owner: EdgeWays = EdgeWays.owner_for(map, overlay)
 	var leaves: Dictionary[String, Array] = {}

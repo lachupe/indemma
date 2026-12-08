@@ -54,6 +54,7 @@ func run() -> void:
 	app.profile = {"name": "Seeker", "character": "Seeker", "slug": "found-doors-test-%d" % OS.get_process_id(), "mode": "explorer"}
 	var overlay := MapOverlay.new()
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	check_eq(BakedFixture.edges(map, overlay), "", "the made-up map's edges are baked")
 	app.startup_watch.finish_load({"catalogue": map, "overlay": overlay, "map_path": "synthetic.xml", "overlay_path": "", "stale": {}, "landmarks": LandmarkRegistry.read()})
 	await settle(4)
 	app.vitals.character = "Seeker"
@@ -90,16 +91,19 @@ func run() -> void:
 	check_eq(app.input_controller.door_word(), "slab", "the keys' door word is the found hidden door")
 	check("slab" in app.main_menu.completion_words(), "Tab offers the found hidden door too")
 	add_exit(map, "2", "north", "1", ["EXIT", "DOOR"], [], "gate")
-	policy._exits.clear() # the map changed under the policy: what it kept of the room's exits is stale
+	check_eq(BakedFixture.edges(map, overlay), "", "the changed map's edges are baked again")
+	policy._exits.clear()
 	app.session_controller.update_facts()
 	app.hud.doors.refresh()
 	check(str(app.hud.doors.door().get("dir", "")) == "north" and app.input_controller.door_word() == "gate"
 		and app.hud.orders.door_word() == "gate", "$door is the door row's current door, by its name: '%s'" % app.input_controller.door_word())
 	(map.rooms["2"]["exits"] as Dictionary).erase("north")
+	check_eq(BakedFixture.edges(map, overlay), "", "the changed map's edges are baked again")
 	policy._exits.clear()
 	app.session_controller.update_facts()
 	app.hud.doors.refresh()
 	add_exit(map, "2", "down", "1", ["EXIT", "DOOR"], ["HIDDEN"], "trapdoor")
+	check_eq(BakedFixture.edges(map, overlay), "", "the changed map's edges are baked again")
 	policy._exits.clear()
 	link.package_received.emit("Room.Info", {"id": 102, "exits": {"w": {"id": 101}, "d": {"id": 101, "name": "trapdoor", "flags": ["closed"]}}})
 	await settle(4)

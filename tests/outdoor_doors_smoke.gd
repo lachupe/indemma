@@ -151,6 +151,7 @@ func run() -> void:
 		and MapPresentation.built_look("gate", "", ["FIELD", "FIELD"]) == "fence", "A gate of stone is never a timber gate in a fence")
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	check_eq(BakedFixture.edges(map, overlay), "", "the made-up map's edges are baked")
 	for id: String in map.rooms:
 		for side: int in [0, 2]:
 			if map.rooms[id]["exits"].has(Grid.SIDES[side]):
