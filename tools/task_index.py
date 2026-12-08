@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import hashlib
 import json
 import os
 import re
@@ -545,7 +546,6 @@ ASK_USER = "ask-user"
 
 
 def asked_user_seal(ident: str, day: str, landed: str, why: str) -> str:
-    import hashlib  # noqa: PLC0415
     return hashlib.sha256(f"{ASKED_FIELD}\n{ident}\n{day}\n{landed}\n{why}".encode()).hexdigest()[:16]
 
 
