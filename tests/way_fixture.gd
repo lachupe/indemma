@@ -39,15 +39,9 @@ static func row_between(room_id: String, side: int, other: String, leaf: Diction
 			"b": {"room": other, "frame": "world", "dir": Grid.SIDES[back], "exit": true, "secret": secret and both, "cover": cover if both else null, "wall": "kit",
 				"window": {"at": [-out.x * 2.0, out.z * 2.0], "width": width, "height": height, "depth": depth}}}}
 
-## The row of the door record `door` (EdgeWays.door_on(), the record the bake's rows come from) on `side` of `view`: its leaf word and
-## material (and a secret's found leaf and cover), sized by `width` x `height`.
 static func row_of_door(view: MapRoomView, side: int, other: String, door: Dictionary, width: float = 1.4, height: float = 2.4,
 		catalogue: MapCatalogue = null) -> Dictionary:
-	return row_door(view.id, side, other, door, width, height, catalogue)
-
-## The same for room `room_id`, no view needed; both faces secret where the record's way is.
-static func row_door(room_id: String, side: int, other: String, door: Dictionary, width: float = 1.4, height: float = 2.4,
-		catalogue: MapCatalogue = null) -> Dictionary:
+	var room_id: String = view.id
 	var leaf: Dictionary = {"kind": str(door.get("leaf", "plank")), "material": str(door.get("material", "timber")),
 			"found_leaf": str(door.get("found_leaf", "")), "found_material": str(door.get("found_material", "")), "cover": str(door.get("cover", "")),
 			"hinge": "a", "size": [width, height]}
@@ -75,6 +69,13 @@ static func hang(view: MapRoomView, catalogue: MapCatalogue, doors: Node, row: D
 	way.labelled(view)
 	way.follow(catalogue, doors, DiscoveryPolicy.of(catalogue))
 	return way
+
+static func way_on(view: MapRoomView, side: int, doors: Node) -> WayObject:
+	WayObject.follow_doors(view, doors)
+	for way: WayObject in WayObject.of_view(view):
+		if way.direction() == Grid.SIDES[side]:
+			return way
+	return null
 
 ## The pieces a way's leaf (or cover) draws: the meshes under WayLeaf (WayCover), the look's own children, not the plain board.
 static func pieces(way: WayObject, node_name: String = WayObject.LEAF_NODE) -> Array[MeshInstance3D]:
