@@ -43,6 +43,7 @@ Each joins the root-cause ticket that removes its cause; a topic closes when its
 | World scale | a landscape scale outdoors, scale classes underground (the user asked 2026-12-03: "World scale in general?") | FEAT.104 | to plan |
 | Exits and secrets | every exit and secret drawn where the map has it, covers that go when discovered, no closed side over a through-way (the user asked 2026-12-03: "Exits and secrets in general?") | FIX.794, FEAT.155, FIX.663 | Cities, Caves |
 | Players' finds | apply the gathered examines, looks and exits | FEAT.406 | later |
+| Old GPUs | the release starts on the lowest bar (Intel MacBook Pro, Radeon Pro 5300M, ADR 0292): the crash pieces landed (start log, Minimum by adapter, safe start, bounded land bake, no GPU readbacks, launcher Graphics panel, warm-up only what a start needs); open: proof on the tester's Mac, symbols per release build, the start ladder, crash reporting, a plain land for Minimum and Compatibility; hand-over `<storage>/old-gpu/HANDOVER-1209.md` | FIX.996, FEAT.556, FEAT.472, FEAT.473, FEAT.504 | to plan |
 
 ## Important fixes
 
