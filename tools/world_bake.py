@@ -1238,21 +1238,21 @@ def write_stage(ctx):
         "anchors": [{"room": ids[0], "name": rooms[ids[0]]["name"], "x": rooms[ids[0]]["x"], "y": rooms[ids[0]]["y"]}
                     for ids in (mume_rooms(rooms, entry["mume"]) for entry in recipe["named"]) if ids],
     }
-    # The ledges the notch was cut for, shipped beside the grid (fix10 round 4): the client draws exactly these and plans none
-    # (WorldSurface.ledges, GroundWays.between()); a bake without --ledges ships none, and the client then draws a ladder up those faces.
-    # `planned` (null without --ledges) and `left_to_ladders` say why `count` may be short of what the planner found: the verify holds
-    # count + left_to_ladders == planned and no planned ledges shipping none (bake/tools/verify.py ledge_faults()).
-    shipped = read_ledges(args.ledges)
-    planned = len(planned_ledges(args.ledges)) if args.ledges else None
-    world["ledges"] = {"file": "ledges.json", "count": len(shipped), "planned": planned,
-                       "left_to_ladders": (planned - len(shipped)) if planned is not None else 0,
-                       "why_left": "a stretch between two lane points steeper than a lane (bake/hand.py read_ledges())",
-                       "from": "bake/steps/ledge_input.gd on the land before the notch (two-stage release)" if args.ledges else
-                               "no --ledges: none planned, the client draws a ladder up those faces"}
-    with open(os.path.join(args.out, "ledges.json"), "w") as handle:
-        json.dump({"schema": 1, "tool": "tools/world_bake.py", "what": "the ledges' courses (world units: x east, y up, z south) the bake notched "
-                   "under their lanes; the client draws these", "ledges": shipped}, handle, ensure_ascii=False)
-        handle.write("\n")
+    ledges_path = os.path.join(args.out, "ledges.json")
+    if args.ledges:
+        shipped = read_ledges(args.ledges)
+        planned = len(planned_ledges(args.ledges))
+        world["ledges"] = {"file": "ledges.json", "count": len(shipped), "planned": planned, "left_to_ladders": planned - len(shipped),
+                           "why_left": "a stretch between two lane points steeper than a lane (bake/hand.py read_ledges())",
+                           "from": "bake/steps/ledge_input.gd on the land before the notch (two-stage release)"}
+        with open(ledges_path, "w") as handle:
+            json.dump({"schema": 1, "tool": "tools/world_bake.py", "what": "the ledges' courses (world units: x east, y up, z south) the bake notched "
+                       "under their lanes; the client draws these", "ledges": shipped}, handle, ensure_ascii=False)
+            handle.write("\n")
+    else:
+        for stale in (ledges_path, godot_variant.twin_path(ledges_path)):
+            if os.path.exists(stale):
+                os.remove(stale)
     with open(os.path.join(args.out, "world.json"), "w") as handle:
         json.dump(world, handle, indent="\t", ensure_ascii=False)
         handle.write("\n")
