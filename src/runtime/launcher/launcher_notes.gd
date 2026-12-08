@@ -26,7 +26,9 @@ static func _line(line: String) -> String:
 
 
 static func _inline(text: String) -> String:
-	var escaped: String = text.replace("[", "[lb]").replace("]", "[rb]")
+	var escaped: String = ""
+	for character: String in text:
+		escaped += "[lb]" if character == "[" else "[rb]" if character == "]" else character
 	var parts: PackedStringArray = escaped.split("**")
 	if parts.size() < 3 or parts.size() % 2 == 0:
 		return escaped
