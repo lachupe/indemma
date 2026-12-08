@@ -36,10 +36,7 @@ func samples() -> Array[Dictionary]:
 func lay_order() -> int:
 	return 3
 
-func lay(view: MapRoomView, _shift: int) -> int:
+func lay(_view: MapRoomView, _shift: int) -> int:
 	SoilSkirt.attach(holder, state["ctx"], samples(), at)
-	# As make_room() left the rest of the room: under rock on the rock's layer, its material kept.
-	view.mark_rock()
-	IceCoat.again(view)
 	MaterialLibrary.keep_under(holder)
 	return 0

@@ -11,9 +11,8 @@ hand_falls() came from story.py, hand_fall_levels(), HAND_FALL and HAND_RISE fro
 from __future__ import annotations
 
 import collections
-import os
 
-from bake import paths as store_paths
+from bake import hand_layers
 from bake.common import f16, f16_down
 
 ## A fall's drop where it gives none (every hand waterfall reading, the one rule: the user, 2026-10-29), and how far the top's water may
@@ -26,13 +25,10 @@ def hand_falls(rooms, id_of_key, path=None):
     """The hand's waterfalls across a side (readings.json `waterfall`, origin hand, partner across, role top): [{"top", "foot", "side"}],
     the foot the room across the top's side (by its exit that way, a hand's foot first; else a hand's foot any exit leads to). The water bake keeps
     them two reaches with a fall between (HAND_FALL; the Glanduin, 12354 to 12353, MAPEDIT.25)."""
-    if path is None:
-        from bake.story import READINGS_PATH as path
-    entries = (store_paths.read_json(path).get("rooms") or {}) if os.path.exists(path) else {}
     feet = set()
     tops = []
-    for key, entry in sorted(entries.items()):
-        fall = entry.get("waterfall") if isinstance(entry, dict) else None
+    for key, entry in hand_layers.solve_rows(path or "readings").items():
+        fall = entry.get("waterfall")
         room = id_of_key.get(key)
         if not isinstance(fall, dict) or room is None or fall.get("origin") != "hand" or fall.get("partner", "across") != "across" or fall.get("corner"):
             continue
@@ -77,7 +73,6 @@ def water_falls_of(hand, facts, rooms, default_drop=HAND_FALL):
 def fall_facts(path=None):
     """The registry's `fall` facts, whatever the entry's status (FEAT.137 P3: the bake keeps every one, as it keeps a hand statement): [{"top",
     "foot", "drop", "basis" (the landmark's id)}]. world_bake.py merges them with the hand's waterfall readings (story.water_falls_of())."""
-    from bake import hand_layers
     out = []
     for entry in hand_layers.landmarks(path):
         for fact in entry.get("facts") or []:

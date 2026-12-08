@@ -59,7 +59,7 @@ extends SceneTree
 # over the walk>). INDEMMA_READBACK_LOG=1 also prints each read back, each copy read back, and a DRESS line a room
 # dressed (its ms, GPU MB made, copies). KITLOAD: the walk's frames that read a kit's file on the main thread (kit.load):
 # frames=<with any> over50=<with 50 ms or more of it> worst_ms sum_ms reads=<KitLoad.counts() since the start: how
-# its reads came, held/cached/waited/cold>; and a KITSLOW line a read of 10 ms or more (walk or start, path, ms, how). Exit 0 always: a probe, not a test (tests/long_frames_smoke.gd holds the bounds).
+# its reads came: real, stand_ins, swapped, pending, late_ms>. Exit 0 always: a probe, not a test (tests/long_frames_smoke.gd holds the bounds).
 #
 # Headless Godot draws nothing: the times are the scripts' alone.
 
@@ -769,9 +769,6 @@ func summary() -> void:
 	var reads: Dictionary = KitLoad.counts()
 	print("KITLOAD %s frames=%d over50=%d worst_ms=%.1f sum_ms=%.0f reads=%s" % [label, _kit_load_walk[0], _kit_load_walk[1],
 		_kit_load_walk[2] / 1000.0, _kit_load_walk[3] / 1000.0, str(reads).replace(" ", "")])
-	for each: Array in KitLoad.slow():
-		print("KITSLOW %s %s %s ms=%.1f how=%s asked_ms=%d at_ms=%d" % [label, "walk" if int(each[3]) >= _walk_msec else "start", each[0], each[1],
-			each[2], each[4], each[3]])
 	var timer: RoomPhases = app.window.room_phases
 	if timer != null:
 		var words: Array[String] = []

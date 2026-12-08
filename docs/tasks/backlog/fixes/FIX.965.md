@@ -1,7 +1,7 @@
 ---
 id: "FIX.965"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -34,6 +34,16 @@ tools/sound_loops.py run on the sources (the CC0 downloads in keep/); the loudne
 ## Decisions and evidence
 
 Decided by the Sound track lead, 2026-12-06, at the user's word "fix the level fitting"; the target number is to be chosen against the music and notice files.
+
+## Answer 2026-12-08 (Sound track lead)
+
+The root cause was removed by 0bde49127 ("Sounds: every bed and point sound levelled to its folder's loudness by one gain", landed with feat/room-sounds-531 in nb1206v): tools/sound_loops.py measures every rendered file (EBU R128 integrated, true peak) and brings it to its folder's loudness (beds -32 LUFS, points -24, never past -1 dBTP); the per-recipe volume trims are gone; tests/test_sound_levels.py checks every shipped sound. Measured on the test machine 2026-12-08: forest_dark -32.0, mountain -32.1, forest -32.1, field_day -32.2, cave -32.0 LUFS (before: mountain -10.8, forest_dark -16.3, forest -46.3).
+The user's complaint came from the sound gallery made 2026-12-06 14:35, before the levelling (18:48): it played the unlevelled files. A page with the shipped beds as they are now: https://claude.ai/artifact/LnLXxGXogD4Zoy62p16r2J.
+Left as designed, not compensation: bed.ruin -2 dB and bed.tomb -6 dB are quieter variants on purpose (ruin shares wind_bare with wasteland and forest_dead; a tomb is near silence).
+Not this ticket: forest_dark sounding busy ("packed with strange noise") at the same loudness is the choice of its source, a wind recording; FEAT.553 (a quiet bed plus occasional single sounds) is the fix.
+
+## Question for the user
+- Do forest-dark and mountain now sit right against the other beds (listen on https://claude.ai/artifact/LnLXxGXogD4Zoy62p16r2J or in the game)?
 
 ## Handoff / resume
 

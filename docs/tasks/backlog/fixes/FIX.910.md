@@ -1,14 +1,13 @@
 ---
 id: "FIX.910"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "a38f607ee450 2026-12-07"
-stage: "shots"
-stage_note: "landed 2026-12-07; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "44a01ac9fc07 2026-12-07 error_ring_smoke"
 ---
 
 # FIX.910 — Engine errors in a bug ticket keep unquoted user:// paths that name a character (IoQueue 'could not write %s')

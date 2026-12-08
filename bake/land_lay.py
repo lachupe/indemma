@@ -68,7 +68,7 @@ def laid(inputs, height, height_report):
     flat = {room_id: level for group, level in clusters for room_id in group}
     height_report["flat_clusters"] = len(clusters)
     by_texel = collections.defaultdict(list)
-    for room_id, value in height.items():
+    for room_id, value in sorted(height.items(), key=lambda row: str(row[0])):
         room = rooms[room_id]
         if room_id not in body or room["terrain"] not in shaping or room_id in solve_out:
             continue
@@ -129,7 +129,7 @@ def laid(inputs, height, height_report):
     height_report["vacated_cells_laid"] = lay_vacated(by_texel, vacated_cells(rooms, solve_spaces, spaces_source.get("realised", {})), room_cells,
                                                       lambda c: cell_texels(c[0], c[1], box, texels), lambda t: land_without[texel_index(t)], SEAT_LIMIT)
     rooms_height = {}
-    for (i, j), values in by_texel.items():
+    for (i, j), values in sorted(by_texel.items()):
         rooms_height[j * width + i] = sum(values) / len(values)
     return rooms_height, corridor_water
 

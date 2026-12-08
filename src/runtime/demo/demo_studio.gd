@@ -251,9 +251,8 @@ func game_bodies() -> Array[Array]:
 	var found: Array[Array] = []
 	for path: String in uses:
 		var used: Array = uses[path]
-		var stem: String = path.get_file().get_basename()
-		# A silhouette is the plain shape drawn where no body is installed, not a body: said so in its row.
-		var shape: String = "silhouette " if path.begins_with(CreatureCatalogue.SILHOUETTE_ROOT) else ""
+		var stem: String = Silhouettes.shape_of(path) if Silhouettes.is_path(path) else path.get_file().get_basename()
+		var shape: String = "silhouette " if Silhouettes.is_path(path) else ""
 		var label: String = "%s%s  (%s%s)" % [shape, stem, ", ".join(used.slice(0, 3)), ", ..." if used.size() > 3 else ""]
 		found.append([label, stem.replace("_", " "), "", {"model": path, "height": heights.get(path, 1.75)}])
 	return found
@@ -282,7 +281,7 @@ func specials() -> Array[Array]:
 		if not entry is Dictionary:
 			continue
 		var special: Dictionary = entry
-		if not ResourceLoader.exists(str(special.get("model", ""))):
+		if not BodyModel.exists(str(special.get("model", ""))):
 			continue
 		var look: Dictionary = {"model": str(special["model"]), "height": TypedRead.num(special, "height", 1.75)}
 		if special.has("archetype"):

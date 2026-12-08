@@ -35,6 +35,8 @@ var _paused: bool = false
 var _menu_ground: LogoScreen = null
 var _backdrop: LogoScreen = null
 var _textures: Dictionary[String, Texture2D] = {}
+var _asked: Dictionary[String, bool] = {}
+var _building: bool = false
 
 
 func _init() -> void:
@@ -262,8 +264,15 @@ func _seat(backdrop: Control, compact: bool) -> void:
 
 func show_at_page(fade: bool = false) -> void:
 	var id: String = current()
-	var row: Dictionary = book.page(id)
 	seen[id] = int(seen.get(id, 0)) + 1
+	_read_ahead()
+	_show(fade)
+
+
+func _show(fade: bool) -> void:
+	var id: String = current()
+	var row: Dictionary = book.page(id)
+	_building = true
 	var model: Dictionary = {
 		"id": id,
 		"chapter_line": book.chapter_line(id, order),
@@ -289,6 +298,7 @@ func show_at_page(fade: bool = false) -> void:
 		model["where"] = CHANGE_WORDS % " and ".join(places) if not places.is_empty() else ""
 	else:
 		model["settings"] = settings
+	_building = false
 	view.show_page(model, fade)
 
 
@@ -309,9 +319,23 @@ func _dots(id: String) -> Array[Dictionary]:
 func _texture(path: String) -> Texture2D:
 	if path.is_empty():
 		return null
-	if not _textures.has(path):
-		_textures[path] = load(path) as Texture2D if ResourceLoader.exists(path) else null
-	return _textures[path]
+	if not _asked.has(path):
+		_asked[path] = true
+		KitLoad.late(path, _picture_in.bind(path))
+	return _textures.get(path)
+
+
+func _picture_in(got: Resource, path: String) -> void:
+	_textures[path] = got as Texture2D
+	if _building or order.is_empty() or view.page_id != current():
+		return
+	if TypedRead.text(book.page(current()), "picture", "") == path:
+		_show(false)
+
+
+func _read_ahead() -> void:
+	for id: String in order:
+		_texture(TypedRead.text(book.page(id), "picture", ""))
 
 
 func _process(delta: float) -> void:
