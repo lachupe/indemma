@@ -6103,6 +6103,25 @@
    "drawn_check": "tests/adapter_rule_smoke.gd check_matching_adapter() (every row of the list at its cheapest, read back through the owners)",
    "ticket": "FEAT.556",
    "state": "settled"
+  },
+  {
+   "id": "start.safe_step",
+   "sees": "the safer settings a start comes up on after a start that died before it settled: one step down per death, the Minimum preset on the same renderer, then Mobile, then Compatibility (the last), with one line saying why; [indemma] safe_start = \"off\" in the renderer file turns it off",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/safe_start.gd:next_step",
+   "record": "",
+   "readers": [
+    "src/runtime/render/renderer_choice.gd",
+    "src/runtime/render/shader_warmup.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/safe_start_smoke.gd"
+   ],
+   "drawn_check": "tests/safe_start_smoke.gd check_rows_written() (every step's rows read back through RendererChoice and GraphicsSettings)",
+   "ticket": "FEAT.556",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

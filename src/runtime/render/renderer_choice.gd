@@ -406,6 +406,11 @@ static func check_at_start(host: Node, settings: Variant) -> bool:
 		return false
 	choice = AdapterRule.settle(choice, RenderingServer.get_video_adapter_name(), OS.get_name(),
 		wanted("auto", RenderingServer.get_video_adapter_type()))
+	var safe: Dictionary = SafeStart.settle(choice, ShaderWarmup.start_record())
+	choice = str(safe["choice"])
+	var safe_words: String = str(safe["note"])
+	if not safe_words.is_empty():
+		print(safe_words)
 	print(adapter_line(choice))
 	if not pinned_fps():
 		Engine.max_fps = settle_fps(RenderingServer.get_video_adapter_type())
@@ -415,6 +420,8 @@ static func check_at_start(host: Node, settings: Variant) -> bool:
 	if method.is_empty():
 		if restarted():
 			print(started_again_notice(RenderingServer.get_current_rendering_method()))
+		if not safe_words.is_empty():
+			host.call("flash", safe_words)
 		return false
 	var words: String = restart_notice(method, adapter_words())
 	print(words)
