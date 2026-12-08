@@ -6,6 +6,8 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "claude/feat-release-notes-ec44a5"
 ---
 
 # FEAT.558 — Release notes (What's new) shown by the launcher while it updates
