@@ -172,7 +172,9 @@ func check_place() -> void:
 	var mode: Array[StringName] = [&"third"]
 	contexts.body.host_view_mode = func() -> StringName: return mode[0]
 	contexts.body.fps = fps
-	engine._body = contexts.body
+	engine.bind_contexts(contexts)
+	for node: Node in [engine.music, engine.beds, engine.points, engine.commands]:
+		node.set_process(false)
 	var drip: PointSounds.Call = points.stinging(points.stingers[0])
 	for view: StringName in [&"third", &"first"]:
 		mode[0] = view
