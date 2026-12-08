@@ -24,12 +24,6 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 
-func check(condition: bool, message: String) -> void:
-	super(condition, message)
-	if not condition:
-		failed = true
-
-
 func fresh() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
