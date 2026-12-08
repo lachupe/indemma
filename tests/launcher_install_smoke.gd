@@ -102,9 +102,12 @@ func release_notes() -> void:
 	var silent: ReleaseManifest = manifest([entry("props", "props-3", "packs/props.pck")], "r3", "r1")
 	check_eq(LauncherPlan.make(installed, base, silent, PLATFORM, false, all_there).release_notes, "",
 		"a delta with none offers none, not the base's")
-	check_eq(LauncherNotes.to_bbcode("# Title\n\n## More\n- one **bold** [x]\nplain"),
-		"[font_size=22][b]Title[/b][/font_size]\n\n\n[font_size=18][b]More[/b][/font_size]\n  •  one [b]bold[/b] [lb]x[rb]\nplain",
+	check_eq(LauncherNotes.to_bbcode("# Title\n\n## More\n- one **bold** [x]\n\nplain"),
+		"[font_size=22][b]Title[/b][/font_size]\n\n\n[font_size=18][b]More[/b][/font_size]\n  •  one [b]bold[/b] [lb]x[rb]\n\nplain",
 		"headings, bullets, bold and a literal bracket become BBCode")
+	check_eq(LauncherNotes.to_bbcode("### Part\nwords that wrap\nonto a **second\nline**\n\n- a bullet that\n  wraps\n- next"),
+		"[b]Part[/b]\nwords that wrap onto a [b]second line[/b]\n\n  •  a bullet that wraps\n  •  next",
+		"a paragraph or bullet wrapped over several lines shows as one, as in Markdown")
 	check_eq(LauncherNotes.to_bbcode("a **b"), "a **b", "an unpaired bold marker stays as typed")
 
 
