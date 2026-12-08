@@ -1,15 +1,16 @@
 # tier: fast
 import json
 from datetime import datetime
-from http.client import HTTPConnection
-from threading import Thread
+from http.client import HTTPResponse
+from http.server import ThreadingHTTPServer
 from urllib.parse import urlencode
 
 import pytest
 
 from bake import map_seed
-from test_layout_editor_export import make_room, write_json
-from tools.layout_editor.server import LayoutEditorServer
+from test_layout_editor_export import make_room, write_json, write_ticket
+from test_layout_editor_page import MemoryConnection
+from tools.layout_editor.server import LayoutEditorHandler, LayoutEditorServer
 
 SPACE = "space:glass"
 DISPLAY = "The Glass Caves"
@@ -47,29 +48,24 @@ def editor(tmp_path, monkeypatch):
     vendor.mkdir()
     (vendor / "three.js").write_text("export {};", encoding="utf-8")
     (page / "outside.json").symlink_to(layout)
+    write_ticket(tmp_path, 31, "open", f"Widen {WEST} and {ABOVE}.", title="Widen the ledges — both storeys")
     monkeypatch.setenv("MUME_STORAGE", str(tmp_path / "storage"))
-    with LayoutEditorServer(layout, port=0, root=tmp_path, map_path=seed_path) as server:
-        thread = Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01})
-        thread.start()
-        try:
-            yield server.server_port, tmp_path / "storage/layout-drafts"
-        finally:
-            server.shutdown()
-            thread.join()
+    monkeypatch.setattr(ThreadingHTTPServer, "__init__", lambda self, address, handler: None)
+    return LayoutEditorServer(layout, root=tmp_path, map_path=seed_path)
 
 
 def request(editor, method, route, document=None):
-    connection = HTTPConnection("127.0.0.1", editor[0], timeout=5)
-    try:
-        body = json.dumps(document) if document is not None else None
-        connection.request(method, route, body, {"Content-Type": "application/json"})
-        response = connection.getresponse()
-        data = response.read()
-        if response.getheader("Content-Type") == "application/json":
-            data = json.loads(data)
-        return response.status, data
-    finally:
-        connection.close()
+    body = json.dumps(document).encode("utf-8") if document is not None else b""
+    headers = (f"{method} {route} HTTP/1.1\r\nHost: localhost\r\n"
+               f"Content-Type: application/json\r\nContent-Length: {len(body)}\r\n\r\n")
+    connection = MemoryConnection(headers.encode() + body)
+    LayoutEditorHandler(connection, ("127.0.0.1", 0), editor)
+    response = HTTPResponse(MemoryConnection(connection.output))
+    response.begin()
+    data = response.read()
+    if response.getheader("Content-Type") == "application/json":
+        data = json.loads(data)
+    return response.status, data
 
 
 def open_layout(editor):
@@ -88,6 +84,8 @@ def test_open_and_serve_static_files(editor):
     assert view["frame"] == {"id": SPACE, "kind": "space", "grid": 1.0}
     assert view["storeys"] == [0, 1]
     assert [room["key"] for room in view["rooms"]] == [WEST, EAST, FAR, ABOVE]
+    assert view["mapedit_titles"] == {"MAPEDIT.31": "Widen the ledges — both storeys"}
+    assert [room["key"] for room in view["rooms"] if "MAPEDIT.31" in room["mapedits"]] == [WEST, ABOVE]
     assert request(editor, "GET", "/") == (200, b"<p>Layout editor</p>")
     assert request(editor, "GET", "/editor.js?v=1") == (200, b"export {};")
     assert request(editor, "GET", "/vendor/three.js") == (200, b"export {};")
@@ -117,7 +115,7 @@ def test_save_list_and_load_drafts(editor):
         {"name": "second", "open": DISPLAY, "saved": second["saved"], "moves": 0},
         {"name": "first-draft_1", "open": DISPLAY, "saved": first["saved"], "moves": 1},
     ])
-    _, drafts = editor
+    drafts = editor.drafts
     assert sorted(path.name for path in drafts.iterdir()) == ["first-draft_1.json", "second.json"]
     assert json.loads((drafts / "first-draft_1.json").read_text(encoding="utf-8")) == first
 

@@ -61,6 +61,45 @@
    "state": "settled"
   },
   {
+   "id": "layout_editor.saved_draft",
+   "sees": "the saved place, frame, placements, note and user's words that a draft reopens",
+   "stage": "layout editor draft",
+   "owner": "tools/layout_editor/server.py:save_draft",
+   "record": "<storage>/layout-drafts/<name>.json",
+   "readers": [
+    "tools/layout_editor/server.py:list_drafts",
+    "tools/layout_editor/page/editor.js"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_layout_editor_server.py",
+    "tests/test_layout_editor_moves.py"
+   ],
+   "drawn_check": "tests/test_layout_editor_moves.py (reopening applies only the placements that can be drawn in the current layout and reports missing room keys)",
+   "ticket": "FEAT.562",
+   "state": "settled"
+  },
+  {
+   "id": "layout_editor.mapedits",
+   "sees": "which open MAPEDIT records name rooms in the opened layout and the titles of those records",
+   "stage": "layout editor open",
+   "owner": "tools/layout_editor/export.py:room_mapedits",
+   "record": "docs/tasks/backlog/mapedits/MAPEDIT.*.md",
+   "readers": [
+    "tools/layout_editor/page/editor.js"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_layout_editor_export.py",
+    "tests/test_layout_editor_server.py"
+   ],
+   "drawn_check": "tests/test_layout_editor_server.py (the map's open payload provides one title and names each affected room)",
+   "ticket": "FEAT.562",
+   "state": "settled"
+  },
+  {
    "id": "room.key",
    "sees": "which room a row, a door, a find or a hand line belongs to: the key a file names a room by (mume:<server id>, else mm:<MMapper id> within the map's lineage; FIX.915, ADR 0255: never the map file's hash nor the room's words)",
    "stage": "2 found layer",

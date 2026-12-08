@@ -13,6 +13,7 @@ if not __package__:
 from bake import exit_rule, map_seed, paths, vocab
 from bake.drawn_sides import EPS, DrawnLayout
 from tools.accept import request_block, rooms_in_text
+from tools.task_index import read_title
 
 WORLD = ""
 DISPLAY_MODES = {"group", "hidden", "instance", "legendhome", "miniature", "portal"}
@@ -83,6 +84,7 @@ def ticket_references(body, room_names):
 
 def room_mapedits(root, selected, map_rooms, rooms_by_key):
     by_room = defaultdict(set)
+    titles = {}
     names = {str(room_id): map_rooms[room_id].first("name", "") for room_id in selected}
     for record in (root / "docs/tasks/backlog/mapedits").glob("MAPEDIT.*.md"):
         start, _, rest = record.read_text(encoding="utf-8").partition("\n")
@@ -92,11 +94,15 @@ def room_mapedits(root, selected, map_rooms, rooms_by_key):
         status = re.search(r'^status:\s*"?([a-z-]+)"?[ \t]*$', front, re.MULTILINE)
         if not end or not status or status[1] in {"done", "superseded"}:
             continue
-        for ref in ticket_references(body, names):
-            room_id = room_reference(ref, map_rooms, rooms_by_key)
-            if room_id in selected:
+        affected = {room_reference(ref, map_rooms, rooms_by_key) for ref in ticket_references(body, names)}
+        affected.intersection_update(selected)
+        if affected:
+            title = read_title(body).removeprefix(f"{record.stem} — ").strip()
+            if title:
+                titles[record.stem] = title
+            for room_id in affected:
                 by_room[room_id].add(record.stem)
-    return by_room
+    return by_room, titles
 
 
 def space_names(spaces, hand, root):
@@ -225,15 +231,16 @@ def export_layout(layout_path, request, map_path=None, *, root=Path(paths.ROOT))
     is_space = opened["kind"] == "space"
     frame_id = opened["id"] if is_space else WORLD
     rooms = selected_rooms(layout["rooms"], opened, frame_id, map_rooms)
+    mapedit_titles = {}
     if rooms:
         hand_ids = hand_rooms(root, hand, map_rooms, rooms_by_key)
-        mapedits = room_mapedits(root, rooms, map_rooms, rooms_by_key)
+        mapedits, mapedit_titles = room_mapedits(root, rooms, map_rooms, rooms_by_key)
         for room_id, room in rooms.items():
             room["hand"] = room_id in hand_ids
             room["mapedits"] = sorted(mapedits[room_id], key=lambda ticket: int(ticket.split(".")[1]))
     return {"open": opened, "frame": {"id": frame_id, "kind": "space" if is_space else "world", "grid": 1.0},
             "rooms": list(rooms.values()), "exits": list(selected_exits(rooms, map_rooms)),
-            "storeys": sorted({r["storey"] for r in rooms.values()})}
+            "storeys": sorted({r["storey"] for r in rooms.values()}), "mapedit_titles": mapedit_titles}
 
 
 def main(argv=None):

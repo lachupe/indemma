@@ -153,24 +153,29 @@ def test_world_area_and_box_use_resolved_frame(inputs):
         opened(inputs, REALISED)
 
 
-def write_ticket(root, number, status, body):
+def write_ticket(root, number, status, body, title=None):
     path = root / "docs/tasks/backlog/mapedits" / f"MAPEDIT.{number}.md"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(f'---\nid: "MAPEDIT.{number}"\nstatus: "{status}"\n---\n{body}\n', encoding="utf-8")
+    heading = f"# MAPEDIT.{number} — {title}\n\n" if title else ""
+    path.write_text(f'---\nid: "MAPEDIT.{number}"\nstatus: "{status}"\n---\n{heading}{body}\n', encoding="utf-8")
 
 
 def test_mapedit_references_are_explicit_and_open(inputs):
     root = inputs[2]
-    write_ticket(root, 12, "open", f"Move map:{WEST} and room {EAST}. Check 2-{FAR} and MAPEDIT.{FAR}.")
+    write_ticket(root, 12, "open", f"Move map:{WEST} and room {EAST}. Check 2-{FAR} and MAPEDIT.{FAR}.",
+                 title="Widen both ledges")
     write_ticket(root, 2, "needs-verification", f"Move `mume:{WEST}` and MMapper #{EAST}.")
     write_ticket(root, 3, "open", f"Move `mm:{EAST}` and {WEST} Western Ledge.\nRooms / stable keys: {CORNER}")
-    write_ticket(root, 4, "open", f"Version {FAR}, {FAR} points, (1,{FAR},-2), map:{FAR}0, space:mm:{FAR}, mm:{WEST}.")
-    write_ticket(root, 5, "done", f"Move room {FAR}.")
+    write_ticket(root, 4, "open", f"Version {FAR}, {FAR} points, (1,{FAR},-2), map:{FAR}0, space:mm:{FAR}, mm:{WEST}.",
+                 title="A ticket outside the layout")
+    write_ticket(root, 5, "done", f"Move room {FAR}.", title="A closed ticket")
     write_ticket(root, 6, "superseded", f"Move room {FAR}.")
     capture = {"context": {"viewed_room": str(EAST)}, "rooms": [{"map_id": str(WEST)}, {"key": f"mume:{WEST}"}],
                "picture": {"bytes": FAR}}
     write_ticket(root, 7, "open", f"```json\n{json.dumps(capture)}\n```")
-    rooms = rooms_by_id(opened(inputs, SPACE))
+    view = opened(inputs, SPACE)
+    assert view["mapedit_titles"] == {"MAPEDIT.12": "Widen both ledges"}
+    rooms = rooms_by_id(view)
     assert rooms[WEST]["mapedits"] == ["MAPEDIT.3", "MAPEDIT.7", "MAPEDIT.12"]
     assert rooms[EAST]["mapedits"] == ["MAPEDIT.2", "MAPEDIT.3", "MAPEDIT.7", "MAPEDIT.12"]
     assert rooms[ABOVE]["mapedits"] == ["MAPEDIT.2", "MAPEDIT.7"]

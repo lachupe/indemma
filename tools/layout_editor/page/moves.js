@@ -18,6 +18,11 @@ function samePlacement(first, second) {
   return placementFields.every((field) => first[field] === second[field]);
 }
 
+export function sameMoves(first, second) {
+  return first === second || (first.size === second.size &&
+    [...first].every(([key, move]) => second.has(key) && samePlacement(move, second.get(key))));
+}
+
 export function updateMoves(originals, moves, rooms) {
   let next = moves;
   for (const { key, x, y, storey, w, h } of rooms) {
@@ -31,20 +36,32 @@ export function updateMoves(originals, moves, rooms) {
   return next;
 }
 
+export function applyDraftMoves(originals, savedMoves) {
+  const present = [];
+  const missing = [];
+  for (const move of savedMoves) {
+    if (originals.has(move.key)) present.push(move);
+    else missing.push(move.key);
+  }
+  return { moves: updateMoves(originals, new Map(), present), missing };
+}
+
 export class MoveHistory {
   #past = [];
   #future = [];
-  #current = new Map();
+  #current;
+
+  constructor(initial = new Map()) {
+    this.#current = initial;
+  }
 
   get current() {
     return this.#current;
   }
 
   commit(moves) {
-    const current = this.#current;
-    if (moves.size === current.size && [...moves].every(([key, move]) =>
-      current.has(key) && samePlacement(move, current.get(key)))) return current;
-    this.#past.push(current);
+    if (sameMoves(moves, this.#current)) return this.#current;
+    this.#past.push(this.#current);
     this.#current = moves;
     this.#future.length = 0;
     return moves;

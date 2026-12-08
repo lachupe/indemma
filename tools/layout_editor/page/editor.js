@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { MoveHistory, squeezeRoom, translateRoom, updateMoves } from './moves.js';
+import { MoveHistory, applyDraftMoves, sameMoves, squeezeRoom, translateRoom, updateMoves } from './moves.js';
 
 const STOREY_SPACING = 2;
 const TILE_SCALE = 0.88;
@@ -12,6 +12,7 @@ const WATER = 0x417cb0;
 const BUILDING = 0xb1916e;
 const CAVERN = 0x505962;
 const DRAG_THRESHOLD = 4;
+const MAPEDIT_FILL = 0xff36c9;
 const EXIT_STYLES = {
   touching: { color: 0xd9e6d9, order: 3 },
   distant: { color: 0xff9a4f, order: 4, dashed: true },
@@ -37,6 +38,15 @@ const layerList = $('layer-list');
 const snapSelect = $('snap');
 const resetButton = $('reset');
 const checkStatus = $('check-status');
+const checkResult = $('check-result');
+const draftState = $('draft-state');
+const draftMissing = $('draft-missing');
+const saveDraftButton = $('save-draft');
+const draftDialog = $('draft-dialog');
+const draftForm = $('draft-form');
+const draftList = $('draft-list');
+const mapeditList = $('mapedit-list');
+const pageTitle = document.title;
 const selectionBox = $('selection-box');
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x10191c);
@@ -68,11 +78,51 @@ let pointer;
 let framePending = false;
 let renderPending = false;
 let openRequest;
+let draftListRequest;
+let drafts = [];
+let savedDraft;
+let savedMoves = new Map();
+let missingDraftKeys = [];
+let activeMapedit;
 
 function showStatus(message, error = false) {
   status.textContent = message;
   status.hidden = !message;
   status.classList.toggle('error', error);
+}
+
+async function requestJson(url, options, fallback) {
+  const response = await fetch(url, options);
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || fallback);
+  return result;
+}
+
+function hasUnsavedMoves() {
+  return moves && !sameMoves(moves, savedMoves);
+}
+
+function warnBeforeUnload(event) {
+  event.preventDefault();
+  event.returnValue = true;
+}
+
+function updateDraftState() {
+  const unsaved = hasUnsavedMoves();
+  const label = [savedDraft?.name, unsaved && 'unsaved'].filter(Boolean).join(' · ');
+  if (draftState.textContent !== label) draftState.textContent = label;
+  draftState.hidden = !label;
+  checkStatus.hidden = !label && !storeys?.length;
+  const title = label ? `${label} — ${pageTitle}` : pageTitle;
+  if (document.title !== title) document.title = title;
+  if (unsaved) window.addEventListener('beforeunload', warnBeforeUnload);
+  else window.removeEventListener('beforeunload', warnBeforeUnload);
+}
+
+function showMissingDraftKeys(keys) {
+  missingDraftKeys = keys;
+  draftMissing.textContent = keys.length ? `Could not apply moves for rooms outside this layout: ${keys.join(', ')}` : '';
+  draftMissing.hidden = !keys.length;
 }
 
 function frame() {
@@ -220,6 +270,7 @@ function buildTiles(floor, overlapping) {
   const outlines = [];
   const handRings = [];
   const mapeditRings = [];
+  const overlapRings = [];
   const transform = new THREE.Matrix4();
   const color = new THREE.Color();
   rooms.forEach(({ key, x, y, w, h, terrain, hand, mapedits }, index) => {
@@ -227,17 +278,21 @@ function buildTiles(floor, overlapping) {
     const depth = h * TILE_SCALE;
     transform.makeScale(width, 1, depth).setPosition(x, 0, -y);
     tiles.setMatrixAt(index, transform);
-    const fill = overlapping.has(key) ? 0xb32635 : terrainColors.get(terrain) ?? 0x6e7c78;
+    const highlighted = activeMapedit && mapedits?.includes(activeMapedit);
+    const overlap = overlapping.has(key);
+    const fill = highlighted ? MAPEDIT_FILL : overlap ? 0xb32635 : terrainColors.get(terrain) ?? 0x6e7c78;
     tiles.setColorAt(index, color.setHex(fill));
     rectangleSegments(outlines, x, -y, width, depth, 0.002);
     if (hand) rectangleSegments(handRings, x, -y, width * 0.76, depth * 0.76, 0.004);
     if (mapedits?.length) rectangleSegments(mapeditRings, x, -y, width * 0.92, depth * 0.92, 0.006);
+    if (highlighted && overlap) rectangleSegments(overlapRings, x, -y, width, depth, 0.009);
   });
   group.add(tiles);
   floor.tiles = tiles;
   addLines(group, outlines, 0x273337, 1);
   addLines(group, handRings, 0xffffff, 2);
   addLines(group, mapeditRings, 0xff65cd, 2);
+  addLines(group, overlapRings, 0xff4b55, 2);
 }
 
 function addExit(room, key, end, style) {
@@ -413,11 +468,62 @@ function applyMoves(next, followSelection = false) {
   selection = new Set([...selection].filter((key) => roomsByKey.get(key).storey === activeStorey));
   if (activeStorey !== undefined) followStorey();
   resetButton.disabled = moves.size === 0;
+  updateDraftState();
   scheduleCheck();
   drawMap();
 }
 
-function showLayout(opened) {
+function countLabel(count, noun) {
+  return `${count} ${noun}${count === 1 ? '' : 's'}`;
+}
+
+function renderMapedits() {
+  const tickets = new Map();
+  for (const { key, mapedits } of view.rooms) {
+    for (const ticket of mapedits ?? []) {
+      if (!tickets.has(ticket)) tickets.set(ticket, new Set());
+      tickets.get(ticket).add(key);
+    }
+  }
+  const rows = [...tickets].sort(([first], [second]) => first.localeCompare(second, undefined, { numeric: true }));
+  mapeditList.replaceChildren();
+  for (const [ticket, keys] of rows) {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    const heading = document.createElement('strong');
+    const details = document.createElement('span');
+    const title = view.mapedit_titles?.[ticket];
+    button.type = 'button';
+    button.className = 'mapedit-button';
+    button.value = ticket;
+    button.setAttribute('aria-pressed', 'false');
+    heading.textContent = ticket;
+    details.className = 'row-details';
+    details.textContent = title ? `${title} · ${countLabel(keys.size, 'room')}` : countLabel(keys.size, 'room');
+    button.append(heading, details);
+    button.addEventListener('click', () => highlightMapedit(ticket, keys));
+    item.append(button);
+    mapeditList.append(item);
+  }
+  $('mapedit-list-status').hidden = rows.length > 0;
+  $('mapedits').hidden = false;
+}
+
+function highlightMapedit(ticket, keys) {
+  finishGesture(false);
+  activeMapedit = activeMapedit === ticket ? undefined : ticket;
+  for (const button of mapeditList.querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', String(button.value === activeMapedit));
+  }
+  if (activeMapedit) {
+    const rooms = [...keys].map((key) => roomsByKey.get(key));
+    setActiveStorey(rooms[0].storey);
+    fitView(rooms.filter((room) => room.storey === activeStorey));
+  }
+  drawMap();
+}
+
+function showLayout(opened, draft) {
   finishGesture(false);
   view = opened;
   originals = new Map(view.rooms.map((room) => [room.key, room]));
@@ -427,7 +533,12 @@ function showLayout(opened) {
     neighbors.get(from).push(to);
     neighbors.get(to).push(from);
   }
-  history = new MoveHistory();
+  const restored = applyDraftMoves(originals, draft?.moves ?? []);
+  savedDraft = draft;
+  savedMoves = restored.moves;
+  showMissingDraftKeys(restored.missing);
+  history = new MoveHistory(savedMoves);
+  activeMapedit = undefined;
   selection.clear();
   activeStorey = undefined;
   storeys = null;
@@ -437,35 +548,37 @@ function showLayout(opened) {
   $('layout-name').textContent = open.name ?? open.id ?? `Box ${open.box.join(', ')}`;
   $('layout-frame').textContent = frame.kind === 'world' ? 'World frame' : `Frame ${frame.id}`;
   $('layout-summary').hidden = false;
-  $('layers').hidden = $('legend').hidden = $('edit-tools').hidden = checkStatus.hidden = !storeys.length;
+  $('layers').hidden = $('legend').hidden = $('edit-tools').hidden = !storeys.length;
+  renderMapedits();
   showStatus(storeys.length ? '' : 'This layout contains no rooms.');
-  fitView(view.rooms);
+  fitView([...roomsByKey.values()]);
 }
 
 function showCheckStatus(message, error = false) {
-  checkStatus.textContent = `${moves.size} moved, ${message}`;
-  checkStatus.classList.toggle('error', error);
+  checkResult.textContent = message ? `${moves.size} moved, ${message}` : '';
+  checkResult.classList.toggle('error', error);
 }
 
 function scheduleCheck() {
   clearTimeout(checkTimer);
   checkRequest?.abort();
   report = undefined;
-  if (!storeys.length) return;
+  if (!storeys.length && !savedDraft) {
+    showCheckStatus('');
+    return;
+  }
   const request = new AbortController();
   checkRequest = request;
   showCheckStatus('checking…');
   checkTimer = setTimeout(async () => {
     try {
-      const response = await fetch('/api/check', {
+      const result = await requestJson('/api/check', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ open: view.open.requested, moves: [...moves.values()] }),
         signal: request.signal,
-      });
-      const result = await response.json();
+      }, 'Unable to check the layout.');
       if (request.signal.aborted) return;
-      if (!response.ok) throw new Error(result.error || 'Unable to check the layout.');
       report = result;
       showCheckStatus(`${report.overlaps.length} overlaps, ${report.broken.length} broken, ${report.joined.length} joined`);
       drawMap();
@@ -483,19 +596,130 @@ async function openLayout(event) {
     showStatus('Enter a space, area, or box to open.', true);
     return;
   }
+  if (await openPlace(name) && document.activeElement === field && field.value.trim() === name) canvas.focus();
+}
+
+async function openPlace(place, draftName) {
   openRequest?.abort();
   const request = new AbortController();
   openRequest = request;
-  showStatus(`Opening ${name}…`);
+  saveDraftButton.disabled = true;
+  showStatus(`Opening ${draftName ?? place}…`);
   try {
-    const response = await fetch(`/api/open?${new URLSearchParams({ name })}`, { signal: request.signal });
-    const view = await response.json();
-    if (!response.ok) throw new Error(view.error || 'Unable to open the layout.');
-    if (request.signal.aborted) return;
-    showLayout(view);
-    if (document.activeElement === field && field.value.trim() === name) canvas.focus();
+    const options = { signal: request.signal };
+    const draft = draftName ? await requestJson(
+      `/api/drafts/${encodeURIComponent(draftName)}`, options, 'Unable to open the draft.') : undefined;
+    const name = draft?.open ?? place;
+    const opened = await requestJson(`/api/open?${new URLSearchParams({ name })}`, options, 'Unable to open the layout.');
+    if (request.signal.aborted) return false;
+    finishGesture(false);
+    if (hasUnsavedMoves() && !window.confirm('Discard unsaved moves and open another layout?')) {
+      showStatus('');
+      return false;
+    }
+    showLayout(opened, draft);
+    if (draft) $('open-name').value = draft.open;
+    return true;
   } catch (error) {
     if (!request.signal.aborted) showStatus(error.message, true);
+    return false;
+  } finally {
+    if (openRequest === request) {
+      openRequest = undefined;
+      saveDraftButton.disabled = !view;
+    }
+  }
+}
+
+function renderDrafts() {
+  draftList.replaceChildren();
+  for (const draft of drafts) {
+    const item = document.createElement('li');
+    const description = document.createElement('div');
+    const heading = document.createElement('strong');
+    const details = document.createElement('span');
+    const button = document.createElement('button');
+    item.className = 'draft-row';
+    heading.textContent = draft.name;
+    details.className = 'row-details';
+    details.textContent = `${draft.open} · ${countLabel(draft.moves, 'move')}`;
+    button.type = 'button';
+    button.textContent = 'Open';
+    button.setAttribute('aria-label', `Open draft ${draft.name}`);
+    button.addEventListener('click', async () => {
+      if (await openPlace(undefined, draft.name)) canvas.focus();
+    });
+    description.append(heading, details);
+    item.append(description, button);
+    draftList.append(item);
+  }
+}
+
+async function refreshDrafts() {
+  draftListRequest?.abort();
+  const request = new AbortController();
+  draftListRequest = request;
+  const message = $('draft-list-status');
+  message.textContent = 'Loading drafts…';
+  message.classList.remove('error');
+  try {
+    const saved = await requestJson('/api/drafts', { signal: request.signal }, 'Unable to list drafts.');
+    if (request.signal.aborted) return;
+    drafts = saved;
+    renderDrafts();
+    message.textContent = drafts.length ? '' : 'No saved drafts.';
+  } catch (error) {
+    if (request.signal.aborted) return;
+    message.textContent = error.message;
+    message.classList.add('error');
+  }
+}
+
+function openSaveDraft() {
+  finishGesture(false);
+  $('draft-name').value = savedDraft?.name ?? '';
+  $('draft-note').value = savedDraft?.note ?? '';
+  $('draft-words').value = savedDraft?.words ?? '';
+  $('draft-save-status').hidden = true;
+  draftDialog.showModal();
+  $('draft-name').focus();
+}
+
+async function saveDraft(event) {
+  event.preventDefault();
+  const name = $('draft-name').value;
+  if (name !== savedDraft?.name && drafts.some((draft) => draft.name === name) &&
+      !window.confirm(`Replace the saved draft "${name}"?`)) return;
+  if (name === savedDraft?.name && missingDraftKeys.length &&
+      !window.confirm(`Save "${name}" without the moves for the missing rooms?`)) return;
+  const message = $('draft-save-status');
+  message.textContent = 'Saving…';
+  message.classList.remove('error');
+  message.hidden = false;
+  const snapshot = moves;
+  for (const field of draftForm.elements) field.disabled = true;
+  try {
+    savedDraft = await requestJson(`/api/drafts/${encodeURIComponent(name)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        open: view.open.requested,
+        frame: view.frame,
+        note: $('draft-note').value,
+        words: $('draft-words').value,
+        moves: [...snapshot.values()],
+      }),
+    }, 'Unable to save the draft.');
+    savedMoves = snapshot;
+    showMissingDraftKeys([]);
+    updateDraftState();
+    draftDialog.close();
+    refreshDrafts();
+  } catch (error) {
+    message.textContent = error.message;
+    message.classList.add('error');
+  } finally {
+    for (const field of draftForm.elements) field.disabled = false;
   }
 }
 
@@ -536,6 +760,9 @@ function updateHover() {
   const { x, y, width, height } = point;
   $('room-name').textContent = room.name || 'Unnamed room';
   $('room-where').textContent = `${room.key} · x ${room.x}, y ${room.y} · storey ${room.storey} · ${room.w} × ${room.h}`;
+  const tickets = $('room-mapedits');
+  tickets.textContent = room.mapedits?.join(', ') ?? '';
+  tickets.hidden = !tickets.textContent;
   roomLabel.style.left = `${Math.max(4, Math.min(x + 14, width - roomLabel.offsetWidth - 4))}px`;
   roomLabel.style.top = `${Math.max(4, Math.min(y + 14, height - roomLabel.offsetHeight - 4))}px`;
 }
@@ -653,7 +880,7 @@ function finishGesture(commit) {
 }
 
 function useShortcuts(event) {
-  if (event.defaultPrevented || event.altKey ||
+  if (event.defaultPrevented || event.altKey || draftDialog.open ||
       event.target.closest?.('input, textarea, select, [contenteditable]')) return;
   const key = event.key.toLowerCase();
   const modified = event.ctrlKey || event.metaKey;
@@ -708,7 +935,7 @@ try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 } catch {
   showStatus('WebGL is required to draw the layout.', true);
-  $('open-name').disabled = viewToggle.disabled = true;
+  $('open-name').disabled = viewToggle.disabled = $('refresh-drafts').disabled = true;
 }
 
 if (renderer) {
@@ -716,6 +943,14 @@ if (renderer) {
   setView(true, new THREE.Vector3(), 12);
   new ResizeObserver(resize).observe(viewport);
   $('open-form').addEventListener('submit', openLayout);
+  $('refresh-drafts').addEventListener('click', refreshDrafts);
+  saveDraftButton.addEventListener('click', openSaveDraft);
+  draftForm.addEventListener('submit', saveDraft);
+  $('draft-cancel').addEventListener('click', () => draftDialog.close());
+  draftDialog.addEventListener('cancel', (event) => {
+    if ($('draft-submit').disabled) event.preventDefault();
+  });
+  refreshDrafts();
   viewToggle.addEventListener('click', toggleView);
   snapSelect.addEventListener('change', () => canvas.focus({ preventScroll: true }));
   resetButton.addEventListener('click', () => {

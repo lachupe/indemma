@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { MoveHistory, snap, squeezeRoom, translateRoom, updateMoves } from '../tools/layout_editor/page/moves.js';
+import { MoveHistory, applyDraftMoves, sameMoves, snap, squeezeRoom, translateRoom, updateMoves } from '../tools/layout_editor/page/moves.js';
 
 const west = Object.freeze({ key: 'west', x: -1, y: 0.5, storey: 0, w: 1, h: 0.5, name: 'West' });
 const east = Object.freeze({ key: 'east', x: 0, y: 0.5, storey: 0, w: 1, h: 1 });
@@ -59,4 +59,29 @@ test('one multi-room edit is one undo step and an unchanged edit preserves redo'
   history.commit(new Map());
   assert.equal(history.undo(), squeezed);
   assert.equal(history.redo().size, 0);
+});
+
+test('opening a draft applies known changed placements and reports every missing room key', () => {
+  const savedWest = { key: west.key, x: -1.25, y: 1.5, storey: -1, w: 0.75, h: 0.5 };
+  const savedMoves = [
+    { ...savedWest, key: 'missing:1' },
+    savedWest,
+    east,
+    { ...savedWest, key: 'missing:2' },
+  ];
+  const restored = applyDraftMoves(originals, savedMoves);
+  assert.deepEqual(restored.missing, ['missing:1', 'missing:2']);
+  assert.deepEqual([...restored.moves.values()], [savedWest]);
+  assert.deepEqual(applyDraftMoves(new Map(), savedMoves), {
+    missing: savedMoves.map(({ key }) => key),
+    moves: new Map(),
+  });
+  assert.equal(originals.get(west.key), west);
+
+  const history = new MoveHistory(restored.moves);
+  assert.equal(history.undo(), restored.moves);
+  const revised = updateMoves(originals, history.current, [west]);
+  assert.equal(sameMoves(history.commit(revised), restored.moves), false);
+  assert.equal(sameMoves(history.undo(), restored.moves), true);
+  assert.equal(sameMoves(new Map([[west.key, { ...savedWest }]]), restored.moves), true);
 });

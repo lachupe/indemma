@@ -36,29 +36,75 @@
       <button id="reset" type="button" disabled>Reset</button>
     </div>
   </header>
-  <main id="map-view" aria-label="Layout map">
-    <canvas id="map" tabindex="-1" aria-label="Room layout"></canvas>
-    <div id="selection-box" aria-hidden="true" hidden></div>
-    <div id="north" aria-label="North is up">↑ N</div>
-    <div id="check-status" role="status" hidden></div>
-    <div id="status" role="status">Enter a place in Open to view its layout.</div>
-    <aside id="layers" aria-labelledby="layers-title" hidden>
-      <h2 id="layers-title">Storeys</h2>
-      <div id="layer-list"></div>
+  <div id="workspace">
+    <aside id="sidebar" aria-label="Layout tools">
+      <details open>
+        <summary>Drafts</summary>
+        <div class="panel-content">
+          <div class="draft-actions">
+            <button id="save-draft" type="button" disabled>Save draft</button>
+            <button id="refresh-drafts" type="button">Refresh</button>
+          </div>
+          <p id="draft-list-status" class="panel-status" role="status"></p>
+          <ul id="draft-list" class="panel-list"></ul>
+        </div>
+      </details>
+      <details id="mapedits" open hidden>
+        <summary>Mapedits</summary>
+        <div class="panel-content">
+          <p id="mapedit-list-status" class="panel-status">No mapedits in this layout.</p>
+          <ul id="mapedit-list" class="panel-list"></ul>
+        </div>
+      </details>
     </aside>
-    <ul class="legend" id="legend" aria-label="Map legend" hidden>
-      <li><span class="swatch hand"></span>Hand layout</li>
-      <li><span class="swatch mapedit"></span>Map edit</li>
-      <li><span class="swatch selected"></span>Selected room</li>
-      <li><span class="swatch overlap"></span>Overlap</li>
-      <li><span class="swatch distant"></span>Non-touching exit</li>
-      <li><span class="swatch broken"></span>Broken exit</li>
-      <li><span class="swatch joined"></span>Joined exit</li>
-    </ul>
-    <div id="room-label" role="tooltip" hidden>
-      <strong id="room-name"></strong>
-      <div id="room-where"></div>
-    </div>
-  </main>
+    <main id="map-view" aria-label="Layout map">
+      <canvas id="map" tabindex="-1" aria-label="Room layout"></canvas>
+      <div id="selection-box" aria-hidden="true" hidden></div>
+      <div id="map-status">
+        <div id="north" aria-label="North is up">↑ N</div>
+        <div id="check-status" role="status" hidden>
+          <span id="draft-state" hidden></span><span id="check-result"></span>
+        </div>
+        <p id="draft-missing" role="status" hidden></p>
+      </div>
+      <div id="status" role="status">Enter a place in Open to view its layout.</div>
+      <aside id="layers" aria-labelledby="layers-title" hidden>
+        <h2 id="layers-title">Storeys</h2>
+        <div id="layer-list"></div>
+      </aside>
+      <ul class="legend" id="legend" aria-label="Map legend" hidden>
+        <li><span class="swatch hand"></span>Hand layout</li>
+        <li><span class="swatch mapedit"></span>Mapedit room</li>
+        <li><span class="swatch mapedit-highlight"></span>Highlighted mapedit</li>
+        <li><span class="swatch selected"></span>Selected room</li>
+        <li><span class="swatch overlap"></span>Overlap</li>
+        <li><span class="swatch distant"></span>Non-touching exit</li>
+        <li><span class="swatch broken"></span>Broken exit</li>
+        <li><span class="swatch joined"></span>Joined exit</li>
+      </ul>
+      <div id="room-label" role="tooltip" hidden>
+        <strong id="room-name"></strong>
+        <div id="room-where"></div>
+        <div id="room-mapedits" hidden></div>
+      </div>
+    </main>
+  </div>
+  <dialog id="draft-dialog" aria-labelledby="draft-dialog-title">
+    <form id="draft-form">
+      <h2 id="draft-dialog-title">Save draft</h2>
+      <label for="draft-name">Name</label>
+      <input id="draft-name" type="text" required pattern="[A-Za-z0-9_\-]+" aria-describedby="draft-name-help" autocomplete="off" spellcheck="false">
+      <small id="draft-name-help">Use letters, digits, dashes, or underscores.</small>
+      <label for="draft-note">Note</label>
+      <textarea id="draft-note" rows="3"></textarea>
+      <label for="draft-words">The user's words</label>
+      <textarea id="draft-words" rows="4"></textarea>
+      <p id="draft-save-status" class="panel-status" role="status" hidden></p>
+      <div class="draft-actions">
+        <button id="draft-submit" type="submit">Save</button>
+        <button id="draft-cancel" type="button">Cancel</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>
