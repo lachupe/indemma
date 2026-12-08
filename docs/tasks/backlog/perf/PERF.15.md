@@ -70,6 +70,21 @@ shader_compile_smoke: 48 shaders parsed headless, and drawn under xvfb on Forwar
 SHADER ERROR. Pictures before/after (Mobile, baked ring 0) at 7014,
 104303, 489 (a 45-degree hill face) and 8187 (sheer faces), and zoomed out at 7014 and 104303: no difference seen;
 104303 and 8187 were captured at night. Runs and pictures: the test machine's scratch folder, placer-step3.
+The fill's doubling split (the study's runs, 7014, Mobile, Land detail Medium, the same probe; an uncommitted tally of
+the tiles in the test machine's scratch worktrees; tiles by level as size-in-chunks x count; the seconds are noisy:
+mean load1 3.5, 4.9 and 9.0 in these three runs, 1.8 and 1.3 in the quiet pair above, 47.8 s -> 96.0 s):
+
+| Run | Tiles | Passes | Frames | Fill s | Worst pass ms | Near levels' tiles (L0 / L1 / L2) |
+|---|---|---|---|---|---|---|
+| before d80d80681, 3 passes | 777 | 2,331 | 1,056 | 45.3 | 4.97 (L2) | 1x12 2x53 4x22 / 1x12 2x53 4x22 / 1x232 2x46 4x10 |
+| after 4a86f33b2, 5 passes a near level | 1,965 | 9,159 | 2,802 | 143.1 | 2.48 (L3) | 1x572 2x1 / 1x456 2x30 / 1x572 2x1 |
+| after, near levels at 3 passes (scratch) | 915 | 2,745 | 1,522 | 69.7 | 6.37 (L1) | 1x12 2x73 4x17 / 1x12 2x97 4x11 / 1x280 2x58 4x4 |
+
+The two causes are one: the planner sizes a tile by its passes (tile_size(..., passes)), so five passes a near level
+drop the near levels to one-chunk tiles (L0 87 tiles -> 573, L1 87 -> 486, L2 288 -> 573) and the passes rise 3.9
+times, not 5/3. At three passes the tiles and passes come back near the old ones (915 / 2,745; the rest of the
+difference to 777 / 2,331 and the seconds is within this load). Per-pass GPU ms for passes 3 and 4 on their own: not
+in the log (LandBake measures a level's mean pass, L0-L2 above).
 Next action: gate and handover_check on the test machine, then PLEASE LAND after the delta-release candidate (the
 landing coordinator's word).
 Blockers / unverified: a daylight look at a steep
