@@ -145,6 +145,7 @@ class Base:
 	var tracking: bool = false
 	var dirty: Array[Rect2i] = [Rect2i(), Rect2i(), Rect2i()]
 	var tiles: Dictionary[Vector2i, bool] = {}
+	var touched := Rect2()
 	## While a layout is taken up, the cells being painted again (clear_cells(), by index into the grounds): paint()
 	## and paint_offsets() paint no other, so a room reaching into cells not touched leaves them as they are.
 	var clipping: bool = false
@@ -185,11 +186,11 @@ class Base:
 		offsets.fill(OFFSET_ZERO)
 		ground_owner.resize(cells)
 
-	## What changed since it was handed on, forgotten: everything goes whole next (a map taken up).
 	func forget_changes() -> void:
 		for which: int in range(dirty.size()):
 			dirty[which] = Rect2i()
 		tiles.clear()
+		touched = Rect2()
 
 	## The rank a footprint paints its cells by: over every room's.
 	func foot_priority() -> int:
@@ -466,9 +467,6 @@ class Base:
 		var rect: Rect2i = dirty[which]
 		dirty[which] = Rect2i(i, j, 1, 1) if not rect.has_area() else rect.merge(Rect2i(i, j, 1, 1))
 
-	## The texels of level 0 of the mask the rectangle of the world `rect` may change (the bounds add_room_rect() and
-	## add_footprint_rect() go over), their tiles noted for the mipmaps to be worked out again, while what changes is
-	## noted (`tracking`).
 	func touch(rect: Rect2) -> void:
 		if not tracking:
 			return
@@ -483,6 +481,7 @@ class Base:
 		for ty: int in range(first_j / MIP_TILE, (end_j - 1) / MIP_TILE + 1):
 			for tx: int in range(first_i / MIP_TILE, (end_i - 1) / MIP_TILE + 1):
 				tiles[Vector2i(tx, ty)] = true
+		touched = rect.abs() if not touched.has_area() else touched.merge(rect.abs())
 
 	# --- A layout taken up a room at a time (step 5) ----------------------------------------------------------------
 
