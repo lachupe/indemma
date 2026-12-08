@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-08 — The white-walls regression ticket has its second place, Tharbad's south gate.
+
 ## 2026-12-08 — Two tickets: far walls lit white in the Blue Mountains halls, and the profile list's Role column.
 
 ## 2026-12-08 — Fourteen landed fixes wait for the user's acceptance without pictures.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-06 — Two map tests (discovery, ground_build) hand finish_load the landmark registry again; FIX.968 lists six further map-tier reds.
 
 ## 2026-12-06 — A main test result is now filed under the commit it tested, not under whatever main is when the run ends.
-
-## 2026-12-06 — A release is built once for all three platforms: the game's packs are made once and each platform adds only its program files.
