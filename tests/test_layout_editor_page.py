@@ -1,6 +1,7 @@
 # tier: fast
 import json
 import re
+import unittest
 from html.parser import HTMLParser
 from http.client import HTTPResponse
 from io import BytesIO
@@ -53,44 +54,44 @@ class PageFiles(HTMLParser):
             self.imports = json.loads(data)["imports"]
 
 
-def get_asset(route):
-    connection = MemoryConnection(f"GET {route} HTTP/1.1\r\nHost: localhost\r\n\r\n".encode())
-    LayoutEditorHandler(connection, ("127.0.0.1", 0), SimpleNamespace(assets=ASSETS))
-    response = HTTPResponse(MemoryConnection(connection.output))
-    response.begin()
-    assert response.status == 200, route
-    return response.headers.get_content_type(), response.read().decode("utf-8")
+class LayoutEditorPage(unittest.TestCase):
+    def get_asset(self, route):
+        connection = MemoryConnection(f"GET {route} HTTP/1.1\r\nHost: localhost\r\n\r\n".encode())
+        LayoutEditorHandler(connection, ("127.0.0.1", 0), SimpleNamespace(assets=ASSETS))
+        response = HTTPResponse(MemoryConnection(connection.output))
+        response.begin()
+        self.assertEqual(response.status, 200, route)
+        return response.headers.get_content_type(), response.read().decode("utf-8")
 
+    def test_layout_editor_page_and_import_graph(self):
+        mime, html = self.get_asset("/")
+        self.assertEqual(mime, "text/html")
+        self.assertEqual(self.get_asset("/index.html"), (mime, html))
+        page = PageFiles()
+        page.feed(html)
+        self.assertEqual(page.modules, ["/editor.js"])
+        self.assertEqual(page.styles, ["/editor.css"])
+        self.assertEqual(self.get_asset(page.styles[0])[0], "text/css")
+        self.assertEqual(page.imports, {
+            "three": "/vendor/three.module.min.js",
+            "three/addons/controls/OrbitControls.js": "/vendor/OrbitControls.js",
+        })
 
-def test_layout_editor_page_and_import_graph():
-    mime, html = get_asset("/")
-    assert mime == "text/html"
-    assert get_asset("/index.html") == (mime, html)
-    page = PageFiles()
-    page.feed(html)
-    assert page.modules == ["/editor.js"]
-    assert page.styles == ["/editor.css"]
-    assert get_asset(page.styles[0])[0] == "text/css"
-    assert page.imports == {
-        "three": "/vendor/three.module.min.js",
-        "three/addons/controls/OrbitControls.js": "/vendor/OrbitControls.js",
-    }
+        pending = page.modules.copy()
+        modules = {}
+        while pending:
+            route = pending.pop()
+            if route in modules:
+                continue
+            mime, source = self.get_asset(route)
+            self.assertIn(mime, {"text/javascript", "application/javascript"}, route)
+            modules[route] = IMPORT.findall(source)
+            for name in modules[route]:
+                if name in page.imports:
+                    pending.append(page.imports[name])
+                else:
+                    self.assertTrue(name.startswith(("./", "../", "/")), (route, name))
+                    pending.append(urljoin(route, name))
 
-    pending = page.modules.copy()
-    modules = {}
-    while pending:
-        route = pending.pop()
-        if route in modules:
-            continue
-        mime, source = get_asset(route)
-        assert mime in {"text/javascript", "application/javascript"}, route
-        modules[route] = IMPORT.findall(source)
-        for name in modules[route]:
-            if name in page.imports:
-                pending.append(page.imports[name])
-            else:
-                assert name.startswith(("./", "../", "/")), (route, name)
-                pending.append(urljoin(route, name))
-
-    assert set(page.imports.values()) <= modules.keys()
-    assert "three" in modules[page.imports["three/addons/controls/OrbitControls.js"]]
+        self.assertLessEqual(set(page.imports.values()), modules.keys())
+        self.assertIn("three", modules[page.imports["three/addons/controls/OrbitControls.js"]])
