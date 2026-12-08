@@ -6,6 +6,9 @@ priority: "P2"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
+landed: "89032af98410 2026-12-08"
+stage: "shots"
+stage_note: "landed 2026-12-08; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.984 — The land stage's bytes move with the hash seed on a made-up land: a set or dict order leaks
