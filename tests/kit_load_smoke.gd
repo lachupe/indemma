@@ -87,7 +87,7 @@ func never_waits(pieces: Array[String], reader: HeldReader) -> void:
 		check(mesh != null, "%s: a mesh while its file is being read" % piece)
 		check(not ResourceLoader.has_cached(ModelTextures.resolve(NatureKit.path_of(piece))) or not ModelMeshes.is_stand_in(mesh),
 			"%s: a stand-in only for a file not in" % piece)
-	for family: String in CaveKit.FAMILIES:
+	for family: String in WallKits.packs():
 		for piece: String in CaveKit.PIECES:
 			var path: String = CaveKit.path_of(piece, family)
 			if not path.is_empty() and ResourceLoader.exists(path):
