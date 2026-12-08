@@ -46,13 +46,18 @@ var provenance_index: Dictionary = {}
 var provenance_paths: Array[String] = []
 var _resolved: Dictionary[String, Array] = {}
 var forgotten: int = 0
-var _resolved_catalogue: MapCatalogue
+var _resolved_for: int = 0
 var _memo_owner: int = Threads.id()
 var _warned_sites: Dictionary = {}
 var _warned_lock := Mutex.new()
 var _map_facts: Dictionary[String, Array] = {}
 var _map_facts_stamp := PackedInt64Array()
-var bound_to: MapCatalogue
+var _bound: WeakRef = null
+var bound_to: MapCatalogue:
+	get:
+		return _bound.get_ref() if _bound != null else null
+	set(value):
+		_bound = weakref(value) if value != null else null
 var seeding: Callable
 var _warned_unseeded: bool = false
 var said: Dictionary = {}
@@ -186,9 +191,9 @@ func _owns_memo(what: String) -> bool:
 func remembered_look(catalogue: MapCatalogue, key: String, patches: Array, make: Callable) -> Dictionary:
 	if not _owns_memo("resolve"):
 		return make.call()
-	if not is_same(catalogue, _resolved_catalogue):
+	if catalogue.get_instance_id() != _resolved_for:
 		_resolved.clear()
-		_resolved_catalogue = catalogue
+		_resolved_for = catalogue.get_instance_id()
 	var kept: Array = _resolved.get(key, [])
 	if _kept_for(kept, patches):
 		return (kept[patches.size()] as Dictionary).duplicate(true)
