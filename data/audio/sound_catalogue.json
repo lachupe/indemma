@@ -17,7 +17,29 @@
    "source": "https://opengameart.org/content/loopable-dungeon-ambience",
    "licence": "CC0",
    "open_air": false,
-   "roofed": false
+   "roofed": false,
+   "stingers": [
+    {
+     "sound": "pt.drips",
+     "every_s": 30.0,
+     "gap_s": 12.0,
+     "near": 3.0,
+     "far": 10.0,
+     "span_s": 5.0,
+     "when": "any",
+     "gain_db": 0.0
+    },
+    {
+     "sound": "pt.rockfall",
+     "every_s": 180.0,
+     "gap_s": 75.0,
+     "near": 14.0,
+     "far": 24.0,
+     "span_s": 0.0,
+     "when": "any",
+     "gain_db": 0.0
+    }
+   ]
   },
   "bed.field": {
    "what": "open grass: soft wind, grass insects, distant birds; night: crickets, an owl",
@@ -85,7 +107,7 @@
    "fallback": "bed.field.night"
   },
   "bed.forest_dark": {
-   "what": "creaking trunks, few birds, low wind, odd rustles; uneasy",
+   "what": "low steady wind under the trees; creaks come as stingers",
    "loop": true,
    "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
    "status": "chosen",
@@ -101,7 +123,19 @@
    "licence": "CC0",
    "open_air": true,
    "roofed": false,
-   "gap": "creaks and odd rustles wanted over the low wind"
+   "gap": "odd rustles and a few birds wanted as stingers",
+   "stingers": [
+    {
+     "sound": "pt.creaking",
+     "every_s": 70.0,
+     "gap_s": 30.0,
+     "near": 5.0,
+     "far": 10.0,
+     "span_s": 4.0,
+     "when": "any",
+     "gain_db": 0.0
+    }
+   ]
   },
   "bed.forest_dead": {
    "what": "wind through bare branches, crows, no small birds",
@@ -1906,6 +1940,6 @@
    "gain_db": 0.0
   }
  },
- "_beds": "FEAT.530: a bed's files are under assets/sounds (the sounds pack, tools/sound_loops.py makes them from keep's CC0 downloads); an id with no files plays its `fallback` (followed until one has files, else silence); `open_air` beds never play in a room indoors or under rock (bed.indoors, under rock bed.cave instead); `roofed` beds hear the weather muffled; `<bed>.night` is mixed in by the dark (WorldClock.daylight()). Which room plays which bed: data/audio/room_sounds.json.gz (tools/readings_sound.py), BedChoice.",
+ "_beds": "FEAT.530: a bed's files are under assets/sounds (the sounds pack, tools/sound_loops.py makes them from keep's CC0 downloads); an id with no files plays its `fallback` (followed until one has files, else silence); `open_air` beds never play in a room indoors or under rock (bed.indoors, under rock bed.cave instead); `roofed` beds hear the weather muffled; `<bed>.night` is mixed in by the dark (WorldClock.daylight()). Which room plays which bed: data/audio/room_sounds.json.gz (tools/readings_sound.py), BedChoice. `stingers` (FEAT.553, BedStingers): the occasional single sounds of the bed that plays, each row a pt.* `sound` heard about every `every_s` seconds and never within `gap_s` of the last, at a random bearing `near` to `far` metres from the listener, `span_s` seconds of a looped file faded in and out (0: the whole one-shot), `when` any, day or night, `gain_db` on top of the sound's own; played as PointSounds calls on the Ambience bus; a bed that falls back plays its fallback's stingers.",
  "_points": "FEAT.531: a pt.* id sounds from a place: `emitter` nearest (a loop, one voice per id at the source nearest the listener, six at most, the quietest at the listener dropped) or calls (one-shots at a random bearing 6 to 14 from the listener every `interval_s` [min, max] seconds while the body's room or a next room has the row, two at once); `unit_size` and `max_distance` in world units, both doubled for a row the words call loud. Drawn sources (fire, torch, lava, waterfall, drips, spray, leaves) sound where their node is (SoundMarks); the rest from data/audio/room_sounds.json.gz `points` (tools/readings_sound.py), placed by the reading's side. All on the Ambience bus: the ambience toggle and slider act on them (Fable, S4)."
 }

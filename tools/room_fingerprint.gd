@@ -80,17 +80,13 @@ func run() -> void:
 		view.miniature = layout.realised(id)
 		view.plans = plans
 		root.add_child(view)
-		if steps:
-			plans.begin(view)
-		view.build_map_room(catalogue, overlay, id, buildings)
-		if steps:
-			plans.end(view)
-		RoomMaterials.dress(view, catalogue, overlay)
-		MapProps.build(view, catalogue, overlay)
-		BridgeAbutment.build(view, catalogue, overlay)
-		view.mark_rock()
+		RoomPlans.build(plans if steps else null, view, false, view.build_map_room.bind(catalogue, overlay, id, buildings),
+			func() -> void:
+				RoomMaterials.dress(view, catalogue, overlay)
+				MapProps.build(view, catalogue, overlay)
+				BridgeAbutment.build(view, catalogue, overlay)
+				view.mark_rock())
 		main_usec += Time.get_ticks_usec() - from
-		# Until the worker's plan is laid: a band that lacked a piece of the kit goes back to it (RoomPlans.finish()).
 		var rounds: int = 0
 		while steps and view.plan_pending and rounds < 8:
 			rounds += 1

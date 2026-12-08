@@ -129,7 +129,11 @@ func round_crowns() -> void:
 	check(crown.w > 0.0 and crown.w < 1.0, "Leaves lean out from the crown's middle, short of wholly (%.2f)" % crown.w)
 	check(crowned.shader == CANOPY_SHADER and crowned.get_shader_parameter("from_above") == false,
 		"A round crown keeps the leaves' sight rule (the canopy shader, never opened from above)")
+	check(Vector3(crown.x, crown.y, crown.z).is_equal_approx(Vector3(0.0, 2.0, 0.0)),
+		"The crown leans from the leaves' own bounds, not the whole mesh's (%s)" % Vector3(crown.x, crown.y, crown.z))
+	var before: Dictionary = GpuReadback.count()
 	check(Palette.crowned(leaves, mesh, 1) == crowned, "Round crowns of one mesh share one material")
+	check(GpuReadback.count() == before, "A crown asked again reads nothing back from the GPU (its surface's bounds kept on the mesh)")
 	var plain: ShaderMaterial = Palette.shade(null, Color.WHITE, 1.0, 0.0, Palette.DETAIL_NONE)
 	check(Palette.crowned(plain, mesh, 1) == plain, "A material that is no leaves' twin is left as it is")
 

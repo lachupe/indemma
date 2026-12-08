@@ -19,8 +19,8 @@ static func covers(pieces: Array, from: Vector3, feet: Vector3) -> bool:
 		var view := piece as MeshInstance3D
 		if view == null or view.mesh == null or view.mesh.get_surface_count() == 0:
 			continue
-		var shape: TriangleMesh = view.mesh.generate_triangle_mesh()
+		var shape: TriangleMesh = GpuReadback.triangles(view.mesh)
 		var local: Transform3D = view.global_transform.affine_inverse()
-		if shape != null and not shape.intersect_segment(local * from, local * aim).is_empty():
+		if not shape.intersect_segment(local * from, local * aim).is_empty():
 			return true
 	return false

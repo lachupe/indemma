@@ -33,6 +33,11 @@ func run() -> void:
 		return
 	var started: int = Time.get_ticks_msec()
 	var ledges: String = BakeLoad.argument("ledges")
+	var seat: bool = BakeLoad.argument("seat") == "ground"
+	if seat and not ledges.is_empty():
+		push_error("bake_ways: --seat=ground reads the folder's shipped ledges; --ledges plans them, not both")
+		done(2)
+		return
 	if ledges.is_empty() and not give_shell():
 		done(1)
 		return
@@ -50,21 +55,18 @@ func run() -> void:
 			done(1)
 			return
 		laid.catalogue.layout.plan_ledges = false
+	if seat:
+		done(seat_ground(laid.catalogue, laid.overlay, out, started))
+		return
 	var counts: Dictionary = {}
 	var ends: Dictionary = records(laid.catalogue, laid.overlay, counts)
 	var sides: Variant = _sides(counts)
 	if sides == null:
 		done(1)
 		return
-	var text: String = JSON.stringify({"schema": WayRecords.SCHEMA, "tool": "bake/steps/bake_ways.gd", "ends": ends, "sides": sides}, "", false)
-	DirAccess.make_dir_recursive_absolute(out.get_base_dir())
-	var written := FileAccess.open(out, FileAccess.WRITE)
-	if written == null:
-		push_error("bake_ways: cannot write %s" % out)
+	if not write_gzip(out, {"schema": WayRecords.SCHEMA, "tool": "bake/steps/bake_ways.gd", "ends": ends, "sides": sides}):
 		done(1)
 		return
-	written.store_buffer(text.to_utf8_buffer().compress(FileAccess.COMPRESSION_GZIP))   # a plain gzip file: Python's gzip reads it
-	written.close()
 	# FIX.795 step 5: a way down whose plate holds no opening, not even the small kind's (WayRules.fit_on_plate()), is a bake error with
 	# its room named, never a spot at the plate's middle (the file is written first, for the rooms to be looked at).
 	# Each is named; past the ceiling (RATCHET, only falls: FIX.731 grows those plates) the bake stops.
@@ -89,6 +91,44 @@ func run() -> void:
 	print("bake_ways: %d rooms' ways, %d side ways (%s) -> %s (%.1f s)" % [ends.size(), side_rows, ", ".join(by), out,
 		(Time.get_ticks_msec() - started) / 1000.0])
 	done(0)
+
+static func write_gzip(out: String, doc: Dictionary) -> bool:
+	DirAccess.make_dir_recursive_absolute(out.get_base_dir())
+	var written := FileAccess.open(out, FileAccess.WRITE)
+	if written == null:
+		push_error("bake_ways: cannot write %s" % out)
+		return false
+	written.store_buffer(JSON.stringify(doc, "", false).to_utf8_buffer().compress(FileAccess.COMPRESSION_GZIP))
+	written.close()
+	return true
+
+static func seat_ground(catalogue: MapCatalogue, overlay: MapOverlay, out: String, started: int) -> int:
+	var surface: GroundHeight.WorldSurfaceScript = catalogue.layout.ground.surface
+	if surface == null or not surface.ledges_shipped:
+		push_error("bake_ways: --seat=ground needs the folder's ledges.json, the world bake's after the notch: %s" % BakeFolder.folder())
+		return 1
+	var ground: Dictionary = {}
+	var ways: Dictionary = {}
+	var ends: Dictionary = records(catalogue, overlay, {})
+	for id: String in ends:
+		for direction: String in ends[id]:
+			var row: Dictionary = ends[id][direction]
+			if not bool(row.get("ground", false)):
+				continue
+			if not ground.has(id):
+				ground[id] = {}
+			ground[id][direction] = row
+			ways[str(row.get("way", ""))] = int(ways.get(str(row.get("way", "")), 0)) + 1
+	if not write_gzip(out, {"schema": WayRecords.SCHEMA, "tool": "bake/steps/bake_ways.gd --seat=ground", "ends": ground}):
+		return 1
+	var keys: Array = ways.keys()
+	keys.sort()
+	var by: PackedStringArray = []
+	for key: Variant in keys:
+		by.append("%s %d" % [key, ways[key]])
+	print("bake_ways: the ground ways seated on %s: %d rooms' ends over the ground (%s), %d courses shipped -> %s (%.1f s)" % [
+		BakeFolder.folder(), ground.size(), ", ".join(by), surface.ledges.size(), out, (Time.get_ticks_msec() - started) / 1000.0])
+	return 0
 
 static func give_shell() -> bool:
 	var shell: String = BakeLoad.argument("shell-rooms")

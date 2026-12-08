@@ -1137,6 +1137,39 @@
    "state": "settled"
   },
   {
+   "id": "way.ground",
+   "sees": "a way over the ground between two rooms of the land: whether it is a ledge up the face or a ladder (its notch lost), its lanes and its stages, standing on the land the game loads",
+   "stage": "4 bake Godot steps",
+   "owner": "bake/steps/bake_ways.gd:seat_ground",
+   "record": "data/world/ways.json.gz (the ends over the ground, seated on the final land after the world bake, bake/way_records.py seat_ground())",
+   "readers": [
+    "src/shared/map/way_records.gd:ends",
+    "bake/tools/verify.py:verify_ground_ways"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bGroundLedges\\.(seated_whole|ledge_whole)\\(",
+     "paths": [
+      "src/**/*.gd",
+      "tools/**/*.gd"
+     ],
+     "allow": [
+      "src/shared/map/height/ground_ways.gd",
+      "src/shared/map/height/ground_ledges.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.987 (the bake decides a ground way on the final land; the game reads the record)"
+    }
+   ],
+   "guards": [
+    "tests/test_way_records_contract.py"
+   ],
+   "drawn_check": "tests/float_smoke.gd",
+   "ticket": "FIX.987, FIX.533",
+   "state": "settled"
+  },
+  {
    "id": "way.lid",
    "sees": "where a way up or down's lid (hatch, trapdoor) lies: on the way's end, as the way's record stands it; a way down's over exactly its opening (way.opening; over the shell's hole where the shell cut it), shut or hidden (a hidden one's cover until found)",
    "stage": "6 game",
@@ -1153,7 +1186,7 @@
       "src/runtime/rooms/*.gd"
      ],
      "allow": [
-      "src/runtime/rooms/stand_in_openings.gd"
+      "src/runtime/render/stand_in_openings.gd"
      ],
      "known": [],
      "removed_by": "FIX.795 round 3 (RoomExits.build_vertical_door()'s default lid place deleted: the lid reads RoomWays.hatch() in the way's well)"
@@ -5581,7 +5614,7 @@
   },
   {
    "id": "sound.points",
-   "sees": "what a room's words say sounds there and where it is heard from: a drawn fire, torch, lava, waterfall, drips, spray or falling leaves sounds from its drawn node (SoundMarks group, no call from the drawer), while the node is shown; a sound the words name but nothing draws (water by its current, forge, picks, bells, birds, voices, creaking...) is an area: it sounds from the point of its room's drawn rectangle (or the half or quarter the words' side gives, lifted above or below at the room's scale) nearest the listener, at the listener inside it, or round the listener as a call between its own unit_size and half its max_distance (twice for a loud reading); only rooms heard sound: the body's storey of its frame, or reached by exits within two rooms, never through a floor; six looped ids at most, each from its nearest source, the quietest at the listener dropped, and two calls; an id with no file plays its fallback's file at its own reach and gain; on the Ambience bus; silent in an agent's or a test's game run",
+   "sees": "what a room's words say sounds there and where it is heard from: a drawn fire, torch, lava, waterfall, drips, spray or falling leaves sounds from its drawn node (SoundMarks group, no call from the drawer), while the node is shown; a sound the words name but nothing draws (water by its current, forge, picks, bells, birds, voices, creaking...) is an area: it sounds from the point of its room's drawn rectangle (or the half or quarter the words' side gives, lifted above or below at the room's scale) nearest the listener, at the listener inside it, or round the listener as a call between its own unit_size and half its max_distance (twice for a loud reading); only rooms heard sound: the body's storey of its frame, or reached by exits within two rooms, never through a floor; six looped ids at most, each from its nearest source, the quietest at the listener dropped, and two calls; an id with no file plays its fallback's file at its own reach and gain, only a fallback of its own kind (looped or not, the same emitter), else nothing; on the Ambience bus; silent in an agent's or a test's game run",
    "stage": "game runtime",
    "owner": "src/runtime/audio/point_sounds.gd:chosen",
    "record": "data/audio/room_sounds.json.gz points (tools/readings_sound.py points_of from data/world/readings); data/audio/sound_catalogue.json pt.* (emitter, unit_size, max_distance, interval_s, files, fallback); assets/sounds/points (store pack sounds)",
@@ -5614,7 +5647,8 @@
    "guards": [
     "tests/point_sounds_smoke.gd",
     "tests/test_readings_sound.py",
-    "tests/test_audio_no_game_text.py"
+    "tests/test_audio_no_game_text.py",
+    "tests/test_sound_catalogue.py"
    ],
    "drawn_check": "tests/point_sounds_smoke.gd (made rooms, storeys and marked nodes under the dummy driver: the 3D voice stands at the heard marked node nearest the listener and moves to the next nearest as it walks; a hearth a storey up with no way there and a hidden node are silent though nearer; a room up a way and one on the body's storey are heard; a stream area's place follows the ear along a sized room and stays in its rectangle, a side word's half, a miniature's small rectangle; a call lies within its own reach; a fallback keeps the asked id's reach; a seventh id drops the quietest; a silent engine plays nothing)",
    "ticket": "FEAT.531",
@@ -5649,6 +5683,36 @@
    ],
    "drawn_check": "tests/point_sounds_smoke.gd check_curve() and check_marked() (the spot voices' own attenuation off, max_db 0; the gain whole within unit_size, falling, nothing at max_distance; the effective shelf equals the distance's dulling for any fade and gain_db; a playing voice's volume_db is the curve at its distance)",
    "ticket": "FEAT.531",
+   "state": "settled"
+  },
+  {
+   "id": "sound.stinger",
+   "sees": "which occasional single sounds the ambience bed brings and when one sounds: the rows of the bed that plays (its catalogue fallback's when it plays that file), those for the time of day (any, by day, at night by the daylight), each heard about every every_s seconds and never within its gap_s of the last, at a random bearing between its near and far metres from the listener, held there as the listener turns, for its span_s of a looped file faded in and out or the whole one-shot, at its gain_db over the sound's own; none starts once its bed is no longer the one that plays (while it fades out), none while ambience or all sound is off; played as calls of the room sounds' voices (two at once) on the Ambience bus; silent in an agent's or a test's game run",
+   "stage": "game runtime",
+   "owner": "src/runtime/audio/bed_stingers.gd:of",
+   "record": "data/audio/sound_catalogue.json bed.* stingers (sound, every_s, gap_s, near, far, span_s, when, gain_db); assets/sounds/points (store pack sounds)",
+   "readers": [
+    "src/runtime/audio/bed_player.gd",
+    "src/runtime/audio/point_sounds.gd",
+    "src/runtime/audio/sound_catalogue.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "[\"']stingers[\"']",
+     "allow": [
+      "src/runtime/audio/bed_stingers.gd"
+     ],
+     "known": [],
+     "removed_by": ""
+    }
+   ],
+   "guards": [
+    "tests/bed_stingers_smoke.gd",
+    "tests/test_bed_stingers.py"
+   ],
+   "drawn_check": "tests/bed_stingers_smoke.gd (a made catalogue, seeded random source and a stepped clock under the dummy driver: over an hour each row sounds near its rate and never twice within its gap; the call voice stands at the placed point, near to far from the listener, bearings all round; facing north a stinger east of the listener is heard on the right and facing south on the left, in third and in first person; walking out of the cave no stinger starts while its bed fades out and the field with none plays none; ambience off or all muted, none sounds)",
+   "ticket": "FEAT.553",
    "state": "settled"
   },
   {
@@ -5903,6 +5967,29 @@
    "state": "settled"
   },
   {
+   "id": "bake.height_window_key",
+   "sees": "nothing in the game directly: whether a bake reads a height window's solve back from the store or solves it again. A window's key holds, per room drawn in it, exactly the values its solve takes (the room's record, its landform row, its floor shift, its hand readings' elevation, waterfall and side_kinds and the waterfalls of the rooms its exits lead to), plus what every window takes whole; no whole file and no provenance (ADR 0291). A height read back under a key that misses a value is a stale floor in the game",
+   "stage": "3-4 bake",
+   "owner": "bake/solve_regions.py:window_keys",
+   "record": "the bake store's pieces of kind solve_regions.<stage>.<pass>.window; no shipped file",
+   "readers": [
+    "tools/world_bake.py",
+    "bake/hand_layers.py",
+    "bake/story.py",
+    "bake/water_falls.py",
+    "bake/side_hand.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_warm_read_back.py",
+    "tests/test_solve_regions.py"
+   ],
+   "drawn_check": "tests/test_warm_read_back.py KeyedByValue (on a made-up map baked warm: a readings.json `materials` entry and a found.json header change read every window back; an `elevation`, a hand `waterfall`, a sea cliff's `side_kinds` and a room moved in found.json's `bake` solve the windows holding that room and no other)",
+   "ticket": "FIX.995",
+   "state": "open"
+  },
+  {
    "id": "floor.joined_side",
    "sees": "how high the floors of two rooms beside each other stand where they meet at their side: halfway between the two floors, each room's ground sloping to it over its half of the cell; where one of the two holds its level whatever stands round it (MapElevation.holds_level(): a level floor on the land, a miniature's room drawn in the world, a room the cave shell draws, WayRules.shell_owns()), the other's ground comes up to that floor at their side, and the cave shell keeps its room's floor level to any side into a room it does not draw",
    "stage": "shared rule",
@@ -5970,6 +6057,101 @@
    ],
    "drawn_check": "tests/test_jobs_wait.py",
    "ticket": "FIX.967",
+   "state": "settled"
+  },
+  {
+   "id": "figure.silhouette",
+   "sees": "the plain shape a figure is drawn as while its body loads, and what a beast with no installed model is drawn as (a man, an elf, a mount, a hound...: Silhouettes.SHAPES, made in code; PERF.3)",
+   "stage": "game runtime",
+   "owner": "data/creature_catalogue.json",
+   "record": "data/creature_catalogue.json archetypes[].silhouette, neutral.silhouette",
+   "readers": [
+    "src/runtime/data/creature_catalogue.gd:silhouette_of",
+    "src/runtime/bodies/silhouettes.gd",
+    "src/runtime/bodies/body_model.gd:load_scene"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "assets/creatures/silhouettes",
+     "paths": [
+      "src/**/*.gd",
+      "tools/**/*.gd",
+      "tools/**/*.py",
+      "bake/**/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.3 S0"
+    }
+   ],
+   "guards": [
+    "tests/creatures_smoke.gd",
+    "tests/stand_ins_smoke.gd"
+   ],
+   "drawn_check": "tests/creatures_smoke.gd (a thick mist drawn through its silhouette path stands at its archetype's height) and tests/stand_ins_smoke.gd _loading_shapes() (every shape's path builds the drawn body, one surface in the stand-in material)",
+   "ticket": "PERF.3",
+   "state": "settled"
+  },
+  {
+   "id": "model.stand_in",
+   "sees": "the plain shape a world piece is drawn as while its model file loads, and the box it fills (the real model's, so the piece stands where the model will)",
+   "stage": "game runtime",
+   "owner": "tools/model_stand_ins.gd:shape_of",
+   "record": "data/render/model_stand_ins.json models[path] = [shape, box min, box size, file hash]",
+   "readers": [
+    "src/runtime/render/stand_ins.gd:shape_mesh",
+    "src/runtime/render/kit_load.gd:stand_in"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_model_stand_ins.py",
+    "tests/stand_ins_smoke.gd"
+   ],
+   "drawn_check": "tests/stand_ins_smoke.gd _loading_shapes() (every world shape builds one surface in the stand-in material; every row of the record names one of them) and tests/test_model_stand_ins.py (every model file has a row written from its current bytes)",
+   "ticket": "PERF.3",
+   "state": "settled"
+  },
+  {
+   "id": "start.graphics",
+   "sees": "the settings that apply at a start and are written to the game's user renderer file before it (the renderer, render scale, frame cap, shader warm-up, land detail, the texture rows, and the Minimum, Laptop, Balanced and Full presets that set them), and the adapter rule that writes Minimum before the first start on a listed adapter (data/render/adapter_rules.json)",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/graphics_settings.gd:store_preset",
+   "record": "data/render/adapter_rules.json",
+   "readers": [
+    "src/runtime/render/renderer_choice.gd",
+    "src/runtime/render/adapter_rule.gd",
+    "src/runtime/hud/graphics_dialog.gd",
+    "tools/perf_tour.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/graphics_settings_smoke.gd",
+    "tests/adapter_rule_smoke.gd"
+   ],
+   "drawn_check": "tests/adapter_rule_smoke.gd check_matching_adapter() (every row of the list at its cheapest, read back through the owners)",
+   "ticket": "FEAT.556",
+   "state": "settled"
+  },
+  {
+   "id": "start.safe_step",
+   "sees": "the safer settings a start comes up on after a start that died before it settled: one step down per death, the Minimum preset on the same renderer, then Mobile, then Compatibility (the last), with one line saying why; [indemma] safe_start = \"off\" in the renderer file turns it off",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/safe_start.gd:next_step",
+   "record": "",
+   "readers": [
+    "src/runtime/render/renderer_choice.gd",
+    "src/runtime/render/shader_warmup.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/safe_start_smoke.gd"
+   ],
+   "drawn_check": "tests/safe_start_smoke.gd check_rows_written() (every step's rows read back through RendererChoice and GraphicsSettings)",
+   "ticket": "FEAT.556",
    "state": "settled"
   }
  ],

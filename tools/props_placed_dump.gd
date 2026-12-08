@@ -209,8 +209,9 @@ static func wall_of(at: Vector3) -> Dictionary:
 ## The catalogue keys a holder drew: each mesh found among NatureKit's loaded pieces by identity, a built shape by its kind.
 static func pieces_of(holder: Node) -> Array[String]:
 	var names: Dictionary = {}
-	for name: String in NatureKit._cache:
-		names[NatureKit._cache[name].get_instance_id()] = name
+	var nature: Dictionary[String, Mesh] = ModelMeshes.made(NatureKit.MESH_KEY)
+	for name: String in nature:
+		names[nature[name].get_instance_id()] = name
 	var out: Array[String] = []
 	for node: Node in holder.find_children("*", "", true, false):
 		if node is RoomObjectView:
