@@ -78,7 +78,7 @@ func run() -> void:
 		and MapPresentation.door_family("boulder") == "rock" and MapPresentation.door_family("crack") == "rock"
 		and MapPresentation.door_family("trapdoor").is_empty() and MapPresentation.door_family("").is_empty(),
 		"A door is growth, rock or built by its name")
-	check(MapPresentation.boundary(map, overlay, "60", 2)["kind"] == "hedge", "and a door of growth between fields stands in hedge, not in a wall")
+	check(MapPresentation.boundary(map, BakedFixture.baking(overlay), "60", 2)["kind"] == "hedge", "and a door of growth between fields stands in hedge, not in a wall")
 	check(MapPresentation.door_name(map, "10", "east") == "boulder", "A door unnamed on this side takes the far side's name")
 	check(str(MapPresentation.door_entry(map, "10", 2).get("door_name", "")) == "boulder", "and so does the entry the room builds from")
 	check(str(map.rooms["10"]["exits"]["east"]["door_name"]).is_empty(), "without writing the name into the catalogue")
@@ -167,7 +167,6 @@ func check_walk_out() -> String:
 	check(view != null and WayObject.middle_of(view, 2) != Vector3.INF, "Room 70 is built with its gate")
 	if view == null or WayObject.middle_of(view, 2) == Vector3.INF:
 		return "walk out: room 70 not built"
-	# The doorway's middle, in the world, from the way's window.
 	var gate: Vector3 = view.global_transform * WayObject.middle_of(view, 2)
 	var doors: Dictionary = app.walker.doors_of("70")
 	var centre: Vector3 = app.window.center("70")
@@ -191,16 +190,12 @@ func check_live_doors() -> String:
 	if doors == null:
 		return "no door state"
 	var near: MapRoomView = app.window.views["30"]
-	# The gate as 31 has it is the copy the window shows of its west side: 30's own where 30's is shown, the other copy being freed
-	# (MapWindow.shown_copy(), ARCH.15).
 	var far_copy: Array = app.window.shown_copy("31", 0)
 	var far: MapRoomView = far_copy[0]
 	var far_way: String = Grid.SIDES[far_copy[1]]
 	app.navigator.confirm_room("30", true)
 	check(not door_open(near, "east") and not door_open(far, far_way) and not door_open(near, "up"), "Every door starts shut")
-	# An ordinary door is named nowhere but on the exits line (FEAT.27, 2026-10-15: the doors' line lists secret doors only).
 	check("[east]" in app.hud.info.exits_text() and not "e: gate" in app.hud.info.exits_text(), "and the panel writes it in square brackets: " + app.hud.info.exits_text())
-	# Arriving: the doors are put as MUME says at once, with no swing.
 	app.link.feed([["Room.Info", {"id": 530, "name": "Room 30", "exits": {
 		"e": {"id": 531, "name": "gate", "flags": ["closed"]}, "u": {"id": 532, "name": "trapdoor"}}}]])
 	check(not door_open(near, "east") and not door_open(far, far_way), "Room.Info's closed flag keeps a door shut")
@@ -208,7 +203,6 @@ func check_live_doors() -> String:
 		"and a door it names without the flag is open, put there at once on arrival")
 	check("[east]" in app.hud.info.exits_text() and "(up)" in app.hud.info.exits_text() and not "u: trapdoor" in app.hud.info.exits_text(),
 		"The panel writes a shut door in brackets and an open one in parentheses: " + app.hud.info.exits_text())
-	# The same room again, the gate now open: it swings.
 	var before: int = doors.swings
 	app.link.feed([["Room.Info", {"id": 530, "name": "Room 30", "exits": {
 		"e": {"id": 531, "name": "gate"}, "u": {"id": 532, "name": "trapdoor"}}}]])
@@ -218,21 +212,18 @@ func check_live_doors() -> String:
 	await create_timer(Door.SWING_SECONDS + 0.15).timeout
 	check(is_equal_approx(leaf_angle(near, "east"), WayLid.DOOR_SWING) and is_equal_approx(leaf_angle(far, far_way), WayLid.DOOR_SWING),
 		"The swing ends with the leaf open: %.2f" % leaf_angle(near, "east"))
-	# A room built again while a door of the body's room is open is given it as it stands.
 	app.window.rebuild_rooms([far.id] as Array[String])
 	await process_frame
 	far = app.window.shown_copy("31", 0)[0]
 	near = app.window.views["30"]
 	check(door_open(far, far_way) and is_equal_approx(leaf_angle(far, far_way), WayLid.DOOR_SWING),
 		"A neighbour built again shows the open door at once")
-	# Room.UpdateExits shuts it, but not before a second has passed since it swung open.
 	app.link.feed([["Room.UpdateExits", {"e": {"id": 531, "name": "gate", "flags": ["closed"]}}]])
 	check("[east]" in app.hud.info.exits_text(), "Room.UpdateExits shutting the gate shows in the panel at once")
 	await create_timer(0.6 + Door.SWING_SECONDS).timeout
 	check(not door_open(near, "east") and is_zero_approx(leaf_angle(near, "east")), "and then swings shut")
 	app.link.feed([["Room.UpdateExits", {"u": false}]])
 	check(not door_open(near, "up"), "An exit Room.UpdateExits takes away is a door shut")
-	# A fight's open and close: eight within two seconds.
 	await create_timer(1.05).timeout
 	before = doors.swings
 	var opened: bool = false
@@ -253,7 +244,6 @@ func check_live_doors() -> String:
 	var short: int = doors.swings - before
 	check(short <= 2 and door_open(near, "east") and is_equal_approx(leaf_angle(near, "east"), WayLid.DOOR_SWING),
 		"Three quick ones end open, in at most two swings: %d" % short)
-	# Leaving: the room's doors settle shut where they are, with no swing, and are forgotten.
 	app.link.feed([["Room.UpdateExits", {"e": {"id": 531, "name": "gate", "flags": ["closed"]}}]])
 	await create_timer(1.05).timeout
 	app.link.feed([["Room.UpdateExits", {"e": {"id": 531, "name": "gate"}}]])
@@ -262,12 +252,10 @@ func check_live_doors() -> String:
 		"settles shut at once when the body leaves the room")
 	check(not doors.is_open("530", "east"), "and nothing is kept of the room left")
 	check("[east]" in app.hud.info.exits_text(), "The room left is written shut again: " + app.hud.info.exits_text())
-	# A secret door the body has opened.
 	app.link.feed([["Room.Info", {"id": 510, "name": "Room 10", "exits": {"e": {"id": 511, "name": "boulder", "flags": ["hidden"]}}}]])
 	app.navigator.confirm_room("10", true)
 	check("(east)" in app.hud.info.exits_text() and "e: boulder" in app.hud.info.exits_text(), "An open secret door is written, open: " + app.hud.info.exits_text())
 	var secret_open: bool = door_open(app.window.views["10"], "east")
-	# The link going: everything shut.
 	app.session_controller.on_link_state("disconnected")
 	check(not door_open(app.window.views["10"], "east") and "[east]" in app.hud.info.exits_text().get_slice("\n", 0)
 		and "e: boulder" in app.hud.info.exits_text(),
@@ -284,7 +272,6 @@ func angle_of(leaf: Node) -> float:
 func leaf_angle(view: MapRoomView, direction: String) -> float:
 	for leaf: MeshInstance3D in WayLid.door_leaves(view, direction):
 		return Door.of(leaf).angle
-	# A way WayObject draws has no leaf to swing: open, its window is empty (all the way open), shut it holds the leaf.
 	for way: WayObject in WayObject.of_view(view):
 		if way.direction() == direction:
 			return WayLid.DOOR_SWING if WayObject.open_at(view, direction) else 0.0
@@ -317,9 +304,9 @@ func check_wording() -> String:
 ## A cave's mouth onto a field: a wall of rock across the side (its rock with a hole in it is the bake's, SideDraw).
 func check_mouths(map: MapCatalogue, overlay: MapOverlay) -> String:
 	for pair: Array in [["40", 2], ["41", 0], ["50", 2], ["51", 0]]:
-		var edge: Dictionary = MapPresentation.boundary(map, overlay, pair[0], pair[1])
+		var edge: Dictionary = MapPresentation.boundary(map, BakedFixture.baking(overlay), pair[0], pair[1])
 		check(bool(edge.get("mouth", false)) and bool(edge["opening"]), "The way between a cave and a field is the cave's mouth (%s)" % pair[0])
-	check(MapPresentation.boundary(map, overlay, "40", 2)["kind"] == "rock", "and a mouth with no door is a wall of rock")
+	check(MapPresentation.boundary(map, BakedFixture.baking(overlay), "40", 2)["kind"] == "rock", "and a mouth with no door is a wall of rock")
 	return "a cave's mouth, a wall of rock (the bake lays its rock and hole)"
 
 ## A box doorway's leaf hung in a gap of the side record's size (the plain door of tests/fixtures/way_sides_rows.json: its leaf.size, the
@@ -498,7 +485,7 @@ func check_named_doors(map: MapCatalogue, overlay: MapOverlay) -> String:
 		and MapPresentation.door_faces(map, "100", 2, "bookcase") == 3,
 		"A tapestry hangs on the face of the room whose words speak of it, a bookcase nobody names on both")
 	for id: String in ["80", "90", "100"]:
-		check(MapPresentation.boundary(map, overlay, id, 2)["kind"] == "stone", "A door by name between halls stands in a wall (%s)" % id)
+		check(MapPresentation.boundary(map, BakedFixture.baking(overlay), id, 2)["kind"] == "stone", "A door by name between halls stands in a wall (%s)" % id)
 	var said: PackedStringArray = []
 	said.append(await check_wall_door())
 	said.append(check_box_slab())
@@ -640,7 +627,7 @@ func check_unfound_named(map: MapCatalogue, overlay: MapOverlay) -> String:
 	for id: String in ["80", "81", "100", "101"]:
 		DiscoveryPolicy.of(map).visit(id)
 	for id: String in ["80", "100"]:
-		var edge: Dictionary = MapPresentation.boundary(map, overlay, id, 2)
+		var edge: Dictionary = MapPresentation.boundary(map, BakedFixture.baking(overlay), id, 2)
 		check(not bool(edge["opening"]) and not bool(edge["door"]) and MapPresentation.door_entry(map, id, 2).is_empty(),
 			"An unfound secret door by name opens nothing in its wall (%s): %s" % [id, edge])
 	app.navigator.confirm_room("80", true)
@@ -655,7 +642,7 @@ func check_unfound_named(map: MapCatalogue, overlay: MapOverlay) -> String:
 			"and the hall draws no leaf and no frame there, the cover only")
 		gap = "no leaf, no frame"   # its wall whole is the bake's (SideDraw); a made-up map has none
 	DiscoveryPolicy.of(map).learn("80", "east")
-	check(bool(MapPresentation.boundary(map, overlay, "80", 2)["opening"]), "Found, the door by name opens its wall again")
+	check(bool(MapPresentation.boundary(map, BakedFixture.baking(overlay), "80", 2)["opening"]), "Found, the door by name opens its wall again")
 	DiscoveryPolicy.of(map).configure(map, {}, false)
 	app.window.rebuild_rooms(["80", "100"] as Array[String])
 	await await_frames_until(func() -> bool: return app.window.drawn_whole())
@@ -688,10 +675,8 @@ func add_flagged_doors(map: MapCatalogue) -> void:
 	flagged(map, "151", "west", "150", "door", ["DOOR"], [])
 	flagged(map, "160", "east", "161", "", ["DOOR", "NO_MATCH"], ["HIDDEN"])
 	flagged(map, "161", "west", "160", "door", ["DOOR"], [])
-	# The statuary door of A Great Hall (34276 south, to the Small Alcove): hidden and named from 180, unnamed back.
 	flagged(map, "180", "east", "181", "statuary", ["DOOR", "NO_MATCH"], ["HIDDEN"])
 	flagged(map, "181", "west", "180", "", ["DOOR"], [])
-	# A door the map hides from both rooms (no NO_MATCH), which a hand's `one_sided_doors` makes a secret from 190 only (MAPEDIT.600).
 	flagged(map, "190", "east", "191", "", ["DOOR"], ["HIDDEN"])
 	flagged(map, "191", "west", "190", "", ["DOOR"], ["HIDDEN"])
 
@@ -706,15 +691,15 @@ func check_flagged_doors(map: MapCatalogue, overlay: MapOverlay) -> String:
 	check(MapPresentation.one_sided_face(map, "160", 2) == 2 and MapPresentation.one_sided_face(map, "161", 0) == 1
 		and MapPresentation.one_sided_face(map, "150", 2) == 0 and MapPresentation.one_sided_face(map, "10", 2) == 0,
 		"A hidden door on an unmatched exit, an ordinary door back, is a door on the far room's face only")
-	# FIX.775: the hand's word is read once (MapPresentation.hand_face_secret()), by the client's face and by the edge bake's per-face secret.
 	overlay.set_room_entry("190", {"one_sided_doors": {"east": "test: a secret from 190 only"}})
-	var ways := EdgeWays.new(map, overlay)
-	check(MapPresentation.hand_face_secret(map, overlay, "190", 2) == 1 and MapPresentation.hand_face_secret(map, overlay, "191", 0) == -1
-		and MapPresentation.one_sided_face(map, "190", 2, overlay) == 2 and MapPresentation.one_sided_face(map, "191", 0, overlay) == 1
+	var rules: MapOverlay = BakedFixture.baking(overlay)
+	var ways := EdgeWays.new(map, rules)
+	check(MapPresentation.hand_face_secret(map, rules, "190", 2) == 1 and MapPresentation.hand_face_secret(map, rules, "191", 0) == -1
+		and MapPresentation.one_sided_face(map, "190", 2, rules) == 2 and MapPresentation.one_sided_face(map, "191", 0, rules) == 1
 		and ways.face_secret("190", "east") and not ways.face_secret("191", "west"),
 		"A door the map hides from both rooms and a hand's one_sided_doors names from one is a secret from that face only, for the client and the edge bake")
 	overlay.set_room_entry("190", {})
-	check(str(MapPresentation.boundary(map, overlay, "130", 2)["kind"]) == "none", "A climb between hills stands in no wall")
+	check(str(MapPresentation.boundary(map, BakedFixture.baking(overlay), "130", 2)["kind"]) == "none", "A climb between hills stands in no wall")
 	said.append(await check_scramble("130", "rock"))
 	said.append(await check_scramble("132", "roots"))
 	said.append(await check_seamless())
@@ -728,7 +713,6 @@ func check_scramble(id: String, kind: String) -> String:
 	if not NatureKit.available():
 		return "climb: no nature pack"
 	app.navigator.confirm_room(id, true)
-	# The rooms round the room relocated to, by the clock: they are built in steps (MapWindow.drawn_whole()).
 	await await_frames_until(func() -> bool: return app.window.drawn_whole())
 	for frame: int in range(8): await process_frame
 	var view: MapRoomView = app.window.views.get(id)
@@ -738,7 +722,6 @@ func check_scramble(id: String, kind: String) -> String:
 		return "climb: not built"
 	var mine: Array = scramble_of(view, 2)
 	var theirs: Array = scramble_of(other, 0)
-	# The copy the window does not show is freed (RoomSides.free_side(), ARCH.15): alike is asked of two copies that both stand.
 	var both: bool = not view.freed_sides.has(2) and not other.freed_sides.has(0)
 	if not both:
 		var shown: Array = app.window.shown_copy(id, 2)
@@ -774,13 +757,11 @@ func scramble_of(view: MapRoomView, side: int) -> Array:
 ## A door nobody can block, break or pick is a piece of the wall, flush, with no frame, from both rooms.
 func check_seamless() -> String:
 	app.navigator.confirm_room("140", true)
-	# The rooms round the room relocated to, by the clock: they are built in steps (MapWindow.drawn_whole()).
 	await await_frames_until(func() -> bool: return app.window.drawn_whole())
 	for frame: int in range(8): await process_frame
 	var said: PackedStringArray = []
 	for pair: Array in [["140", 2], ["141", 0]]:
 		var view: MapRoomView = app.window.views.get(pair[0])
-		# A copy the window does not show is freed (RoomSides.free_side(), ARCH.15): the copy shown is the other pair's.
 		if view != null and view.freed_sides.has(pair[1]):
 			continue
 		var leaf: MeshInstance3D = way_piece(view, Grid.SIDES[pair[1]], "made") if view != null else null
@@ -794,13 +775,11 @@ func check_seamless() -> String:
 ## is an ordinary door from, and no words over it.
 func check_one_sided() -> String:
 	app.navigator.confirm_room("160", true)
-	# The rooms round the room relocated to, by the clock: they are built in steps (MapWindow.drawn_whole()).
 	await await_frames_until(func() -> bool: return app.window.drawn_whole())
 	for frame: int in range(8): await process_frame
 	var faces: PackedStringArray = []
 	for pair: Array in [["160", 2, 2], ["161", 0, 1]]:
 		var view: MapRoomView = app.window.views.get(pair[0])
-		# A copy the window does not show is freed (RoomSides.free_side(), ARCH.15): the copy shown is the other pair's.
 		if view != null and view.freed_sides.has(pair[1]):
 			continue
 		var leaf: MeshInstance3D = way_piece(view, Grid.SIDES[pair[1]], "made") if view != null else null
@@ -829,7 +808,6 @@ func check_door_model() -> String:
 	var carved: PackedStringArray = []
 	for pair: Array in [["180", 2, 1], ["181", 0, 2]]:
 		var view: MapRoomView = app.window.views.get(pair[0])
-		# A copy the window does not show is freed (RoomSides.free_side(), ARCH.15): the copy shown is the other pair's.
 		if view != null and view.freed_sides.has(pair[1]):
 			continue
 		var leaf: MeshInstance3D = way_piece(view, Grid.SIDES[pair[1]], "made") if view != null else null
@@ -860,7 +838,6 @@ func check_swing_away() -> String:
 	for frame: int in range(6): await process_frame
 	var near: MapRoomView = app.window.views["150"]
 	var far: MapRoomView = app.window.views["151"]
-	# 151's copy is freed where the window shows 150's (RoomSides.free_side(), ARCH.15): then its way is asked of 150's.
 	var far_stands: bool = not far.freed_sides.has(0)
 	check(not door_open(near, "east"), "A shut door stands shut")
 	app.link.feed([["Room.Info", {"id": 650, "name": "Room 150", "exits": {"e": {"id": 651, "name": "door"}}}]])
@@ -901,8 +878,6 @@ func check_hatch_rebuilt() -> String:
 	app.navigator.confirm_room("30", true)
 	await await_frames_until(func() -> bool: return app.window.drawn_whole())
 	for frame: int in range(4): await process_frame
-	# The window builds the body's storey: the room above is not built when MUME speaks. Built after, as it would be
-	# in a space drawn with its storeys, it is given the open hatch at once (DoorState.dress_view()).
 	check(not app.window.views.has("32"), "The room above the hatch is not built from the storey below")
 	app.link.feed([["Room.Info", {"id": 530, "name": "Room 30", "exits": {"u": {"id": 532, "name": "trapdoor"}}}]])
 	check(door_open(app.window.views["30"], "up"), "The hatch opens from below")

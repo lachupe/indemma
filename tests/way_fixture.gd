@@ -51,7 +51,6 @@ static func row_door(room_id: String, side: int, other: String, door: Dictionary
 	var leaf: Dictionary = {"kind": str(door.get("leaf", "plank")), "material": str(door.get("material", "timber")),
 			"found_leaf": str(door.get("found_leaf", "")), "found_material": str(door.get("found_material", "")), "cover": str(door.get("cover", "")),
 			"hinge": "a", "size": [width, height]}
-	# The leaf's look details from the one owner the bake's rows use (WaySides.leaf_details()): the edge here is made up, its wall wear the door's own.
 	var edge: Dictionary = {"a": room_id, "dir_a": Grid.SIDES[side], "kit_a": {"kit": str(door.get("kit", "")), "family": str(door.get("family", ""))}}
 	WaySides.leaf_details(leaf, door, edge, catalogue, {})
 	var secret: bool = bool(door.get("secret", false))
@@ -63,9 +62,8 @@ static func row_door(room_id: String, side: int, other: String, door: Dictionary
 		row["faces"]["b"]["cover"] = cover
 	return row
 
-## Puts a row into `catalogue`'s "sides" for every door of its horizontal exits, made from the door records the rooms' words give (what the
-## bake does for the real map; a made-up map has none), so a built room draws its doors as WayObject does. Call before the rooms are built.
 static func inject(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var rules: MapOverlay = BakedFixture.baking(overlay)
 	for id: String in catalogue.rooms:
 		var exits: Dictionary = catalogue.rooms[id].get("exits", {})
 		for side: int in range(4):
@@ -73,7 +71,7 @@ static func inject(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			if not exits.has(direction) or not "DOOR" in (exits[direction] as Dictionary).get("flags", []):
 				continue
 			var outgoing: Array = (exits[direction] as Dictionary).get("outgoing", [])
-			var door: Dictionary = EdgeWays.door_on(catalogue, overlay, id, side)
+			var door: Dictionary = EdgeWays.door_on(catalogue, rules, id, side)
 			if outgoing.is_empty() or door.is_empty() or not catalogue.rooms.has(str(outgoing[0])):
 				continue
 			var row: Dictionary = row_door(id, side, str(outgoing[0]), door, 1.4, 2.4, catalogue)
