@@ -850,8 +850,10 @@ func plain_relief(id: String) -> PackedFloat32Array:
 
 func _floats(id: String, key: String) -> PackedFloat32Array:
 	var found: Variant = _record(id).get(key)
-	if found is PackedFloat32Array or found is PackedFloat64Array or found is Array:
-		return PackedFloat32Array(found)
+	if found is PackedFloat32Array:
+		return found
+	if found is PackedFloat64Array or found is Array:
+		return PackedFloat32Array(Array(found))
 	return PackedFloat32Array()
 
 func land_cell(id: String) -> bool:
