@@ -1,5 +1,5 @@
 {
- "_what": "tests/test_shader_inputs.py and tools/shader_inputs.py. The rule (proposed, not decided): no shader variant declares more than 16 texture inputs on either renderer family. 'variants' names the defines code puts in front of a shader (LandBake.variant()); a new variant made in code is named here. 'ceilings' exempts the variants over the limit by name (shader::variant::renderer) with their present declared count; a ceiling only falls, in the change that lowers the count, and rises only by the user's word. PERF.15 lowers them. Shaders under the limit are not recorded.",
+ "_what": "tests/test_shader_inputs.py and tools/shader_inputs.py. The rule (ADR 0293, decided by the user 2026-12-08): no shader variant declares more than 16 texture inputs on any renderer. 'variants' names the defines code puts in front of a shader (LandBake.variant()); a new variant made in code is named here. 'ceilings' exempts the variants over the limit by name (shader::variant::renderer) with their present declared count; a ceiling only falls, in the change that lowers the count, and rises only by the user's word. PERF.15 lowers them. Shaders under the limit are not recorded.",
  "limit": 16,
  "variants": {
   "src/runtime/world/shaders/world_terrain.gdshader": [

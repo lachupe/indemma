@@ -17,7 +17,7 @@ Source: draft ticket T2 and piece S6 of the hardening plan (`docs/plan/hardening
 
 The counting script behind PERF.15's table lives under `tools/` (`tools/shader_inputs.py`), follows includes and defines, knows the variants made in code (`LandBake.variant()`; named in `tests/shader_inputs_ratchet.json`), and a test (`tests/test_shader_inputs.py`) runs it over every shader for both renderer families. Rule: no variant declares more than 16 texture inputs. The land's variants are exempt by name with their present counts as ceilings that may only fall; the exemption list must be empty when PERF.15 slice 2 and plan ticket T3 have landed. **PERF.15 lowers the ceilings**, in the change that lowers each count.
 
-The rule is proposed, not yet decided by the user (decision 5 in the plan); no ADR until they decide. The manual says so (`docs/manual/tests-and-gates.md`, "shader_inputs.py").
+The rule is decided: ADR 0293 (the user, 2026-12-08: "Ok, lets do for 16 always"), on the lowest-bar decision of ADR 0292. The manual says so (`docs/manual/tests-and-gates.md`, "shader_inputs.py").
 
 Fact and owner: none (a rule over the tree, not a fact the player sees).
 
@@ -44,4 +44,4 @@ Commit: the branch named by the stage
 Implemented: tool, data file, test, manual lines.
 Validation: unit tests green; gate record on the hand-over.
 Next action: land; PERF.15 lowers the ceilings.
-Blockers / unverified: the 16-texture rule awaits the user (plan decision 5).
+Blockers / unverified: none.

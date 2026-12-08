@@ -1,5 +1,5 @@
 # tier: fast
-"""No shader variant declares more than 16 texture inputs on either renderer family (proposed rule, PERF.15 / hardening plan S6:
+"""No shader variant declares more than 16 texture inputs on any renderer (ADR 0293, PERF.60; hardening plan S6:
 macOS OpenGL lets a fragment shader read 16 textures on every Mac). tools/shader_inputs.py counts every `.gdshader` under src/
 with its includes and defines, as Forward+ and as Compatibility, and for the variants code makes (tests/shader_inputs_ratchet.json
 "variants", LandBake.variant()). The shaders over the rule today are exempt by name with their present count as a ceiling that may
