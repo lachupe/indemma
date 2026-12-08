@@ -148,11 +148,12 @@ static func tile_size(levels: Array[LevelState], index: int, target_ms: float, p
 			chosen = size
 	return chosen
 
-static func passes_for(levels: Array[LevelState], index: int, size: int, target_ms: float) -> int:
-	var level: LevelState = levels[index]
-	if level.cost.measured() and predicted(levels, index, size) * float(level.passes) <= target_ms:
-		return level.passes
-	return 1
+static func passes_for(levels: Array[LevelState], index: int, size: int, target_ms: float, left: int) -> int:
+	if not levels[index].cost.measured():
+		return 1
+	var ms: float = predicted(levels, index, size)
+	var fit: int = left if ms <= 0.0 else int(floor(target_ms / ms))
+	return clampi(fit, 1, left)
 
 static func block(chunk: Vector2i, size: int) -> Vector2i:
 	return Vector2i(floori(float(chunk.x) / float(size)) * size, floori(float(chunk.y) / float(size)) * size)
@@ -233,7 +234,9 @@ static func plan(flight: Plan, levels: Array[LevelState], order: Array[int], tar
 	if stop != null:
 		return stop
 	if flight != null and flight.last_pass() < levels[flight.level].passes - 1:
-		return flight.next_pass()
+		var next: Plan = flight.next_pass()
+		next.passes = passes_for(levels, next.level, next.size, target_ms, levels[next.level].passes - next.pass_index)
+		return next
 	var first_unmeasured: int = frontier(levels)
 	var tried: Array[int] = []
 	if first_unmeasured >= 0 and admitted(levels, first_unmeasured, ceiling_ms):
@@ -247,11 +250,11 @@ static func plan(flight: Plan, levels: Array[LevelState], order: Array[int], tar
 			continue
 		var single: int = tile_size(levels, index, target_ms)
 		var whole: int = tile_size(levels, index, target_ms, level.passes)
-		var passes: int = passes_for(levels, index, whole, target_ms)
+		var passes: int = passes_for(levels, index, whole, target_ms, level.passes)
 		var whole_first: bool = passes == level.passes and throughput(levels, index, whole) >= throughput(levels, index, single)
 		var made: Plan = pick_tile(level, whole if whole_first else single)
 		made.level = index
-		made.passes = passes_for(levels, index, made.size, target_ms)
+		made.passes = passes_for(levels, index, made.size, target_ms, level.passes)
 		return made
 	return null
 

@@ -92,6 +92,15 @@ func held_bits_are_one_a_chunk() -> void:
 		check(fits, "%s: a level's bits lie in its own rows of the held array, 32 to a row" % detail)
 		check(wraps, "%s: a chunk a window away takes the same bit (the level wraps)" % detail)
 
+func frame_holds_the_passes_that_fit(case: String, levels: Array[LandBakePlan.LevelState], made: LandBakePlan.Plan) -> void:
+	var one: float = LandBakePlan.predicted(levels, made.level, made.size)
+	var left: int = levels[made.level].passes - made.pass_index
+	check(made.passes >= 1 and made.passes <= left, "%s: a frame plans between one pass and the passes left (%d of %d)" % [case, made.passes, left])
+	check(made.passes == 1 or one * float(made.passes) <= TARGET,
+		"%s: a frame's passes fit the target unless it is the single pass of the floor (%d at %.2f ms)" % [case, made.passes, one])
+	check(made.passes == left or one * float(made.passes + 1) > TARGET,
+		"%s: a frame takes as many of the tile's passes as fit the target (%d of %d at %.2f ms)" % [case, made.passes, left, one])
+
 func chosen_tile_finishes_the_most_chunks_a_millisecond() -> void:
 	for detail: String in LandBakeScript.DETAIL_TEXELS:
 		var texels: int = LandBakeScript.DETAIL_TEXELS[detail]
@@ -107,8 +116,17 @@ func chosen_tile_finishes_the_most_chunks_a_millisecond() -> void:
 							continue
 						var options: Array[int] = [LandBakePlan.tile_size(levels, index, TARGET)]
 						var whole: int = LandBakePlan.tile_size(levels, index, TARGET, passes)
-						if LandBakePlan.passes_for(levels, index, whole, TARGET) == passes:
+						if LandBakePlan.passes_for(levels, index, whole, TARGET, passes) == passes:
 							options.append(whole)
+						var case: String = "%s: level %d at %d passes, a %d-chunk pass of %.2f ms" % [detail, index, passes, size, ms]
+						frame_holds_the_passes_that_fit(case, levels, made)
+						if made.last_pass() < passes - 1:
+							var started := LandBakePlan.Plan.new()
+							started.level = made.level
+							started.origin = made.origin
+							started.size = made.size
+							frame_holds_the_passes_that_fit(case + ", the next frame of a tile begun with one pass", levels,
+								plan(started, levels))
 						var finished: float = LandBakePlan.throughput(levels, index, made.size)
 						for option: int in options:
 							check(finished >= LandBakePlan.throughput(levels, index, option),
