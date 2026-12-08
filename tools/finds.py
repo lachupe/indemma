@@ -181,6 +181,12 @@ def as_mrequest(record: dict) -> dict:
     request = dict(record["payload"])
     if isinstance(request.get("context"), dict) and isinstance(request["context"].get("overlay_path"), str):
         request["context"] = {**request["context"], "overlay_path": mapedit_inbox.repo_path(request["context"]["overlay_path"])}
+    if "credit_name" in request:
+        name = mapedit_inbox.credit_name(request["credit_name"])
+        if name:
+            request["credit_name"] = name
+        else:
+            del request["credit_name"]
     request["remote"] = {"install": record["install_id"][:8], "client_version": record.get("client_version", ""),
                          "world_key": record.get("world_key", ""), "received_at": record.get("received_at", "")}
     return request

@@ -22,7 +22,7 @@ Current state, every load test and every change: [perf/progress.md](../perf/prog
 | `src/runtime/world/ring0_tiles.gd` | `Ring0Tiles`: ring 0 as world-fixed tiles, 4x4 only in the lattice quads a cut crosses and the ring round them (`GroundHeight.quad_refined()`) (`tile_arrays()`, `folded()`) |
 | `src/shared/map/height/ground_height.gd` | `drawn_ring0()`, `drawn_tiled()`: the surface ring 0 draws, where figures stand (`ring0_at()`) |
 | `src/runtime/render/graphics_settings.gd`, `src/runtime/hud/graphics_dialog.gd` | Graphics > Land detail (off, low, medium, high) and Land mesh (4, adaptive, 2, 1); the presets |
-| `src/runtime/render/shader_warmup.gd`, `src/runtime/app/startup_watch.gd` | the start's shader warm-up; the bake's variants warmed with it (`LandBake.warm_materials()`) |
+| `src/runtime/render/shader_warmup.gd`, `src/runtime/app/startup_watch.gd` | the start's shader warm-up: only the kinds the settings, the start's place and the adapter's record call for (`ShaderWarmup.pick()`, the `needs` of `data/render/warm_kinds.json`); the land bake's variants are LandBake's own (`LandBake.warm_step()`) |
 | `src/runtime/core/frame_budget.gd`, `src/runtime/render/worker_clock.gd` | the long-frame log and its owners; the worker threads' run time |
 | `tools/frame_cost_probe.gd` | GPU and CPU ms of one view, row by row, each row between two base samples (A-B-A) |
 | `tools/long_frames_probe.gd` | a walk through places, every frame over a limit named by its owners |
