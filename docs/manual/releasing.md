@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-06
+checked: 2026-12-08
 ---
 # Releasing Indemma: base releases, updates, bug fixes, rollback
 
@@ -173,6 +173,22 @@ fetches that pack alone, and the installed game loads its map headless, natively
 Contents/Frameworks) and starts it headless.
 
 Testers open the unsigned app once through System Settings › Privacy & Security › "Open Anyway" (README).
+
+## The release notes ("What's new")
+
+Every named release has a text for players, `data/release-notes/X.Y.Z.md` (ADR 0296, FEAT.558), shown by the launcher while
+it offers, downloads and has installed the release. It rides in the signed manifest (`notes`; a delta carries the new
+release's), so it is built in, never a separate download.
+
+1. `python3 tools/release/notes.py draft X.Y.Z [--since vA.B.C]` writes the skeleton: the CHANGELOG lines and the tickets
+   closed since the last tag, as comments, with the three sections to fill.
+2. A person rewrites it once, in plain words for players of any background: the main changes (a short list ending in
+   "and some small changes and bug fixes"), In more detail (a paragraph per topic, then everything that was fixed), Thank
+   you (the map edits and reports closed, the people who reported them, the main contributors). Ticket numbers stay in
+   `<!-- comments -->`, which are cut. A reporter is named only through the ticket's `credit_name` (the player's own
+   choice, FEAT.559), else "a player"; never a character name or install id.
+3. Delete the `<!-- DRAFT -->` line. `python3 tools/release/notes.py check X.Y.Z` must pass: `build.sh --release=X.Y.Z`
+   (so `update.sh`) runs it first and stops on a missing file, the marker, a TODO, a missing section or a ticket number.
 
 ## The six cases
 
