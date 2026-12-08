@@ -28,6 +28,8 @@ class Source:
 	var across: Vector3 = Vector3.ZERO
 	var along: Vector3 = Vector3.ZERO
 	var scale: float = 1.0
+	var gain: float = 1.0
+	var span: float = 0.0
 
 	func _init(sound: String, place: Vector3, reach: float = 1.0, half_across: Vector3 = Vector3.ZERO,
 			half_along: Vector3 = Vector3.ZERO) -> void:
@@ -58,6 +60,16 @@ class Voice:
 	var from: Vector3 = Vector3.ZERO
 	var to: Vector3 = Vector3.ZERO
 	var moved: float = 1.0
+	var held: float = 0.0
+
+class Call:
+	var id: String = ""
+	var scale: float = 1.0
+	var near: float = 0.0
+	var far: float = 0.0
+	var span: float = 0.0
+	var gain: float = 1.0
+	var wait: Callable
 
 var engine: SoundEngine
 var ports: Contexts
@@ -72,6 +84,11 @@ var due: Dictionary[String, float] = {}
 var clock: float = 0.0
 var near: Array[Source] = []
 var callers: Dictionary[String, float] = {}
+var stingers: Array[BedStingers.Stinger] = []
+var wanted_calls: Dictionary[String, Call] = {}
+var built_callers: Dictionary[String, float] = {}
+var built_stingers: Array[BedStingers.Stinger] = []
+var no_calls: Dictionary[String, Call] = {}
 var streams: Dictionary[String, AudioStream] = {}
 var asked: Dictionary[String, bool] = {}
 
@@ -115,13 +132,13 @@ func closeness(source: Source, distance: float) -> float:
 	return SoundMix.heard(near_of(source.id) * source.scale, reach_of(source.id) * source.scale, distance)
 
 func heard(source: Source, ear: Vector3) -> float:
-	return sounds.gain_of(source.id) * closeness(source, source.nearest(ear).distance_to(ear))
+	return sounds.gain_of(source.id) * source.gain * closeness(source, source.nearest(ear).distance_to(ear))
 
 func chosen(sources: Array[Source], ear: Vector3) -> Array[Source]:
 	var best: Dictionary[String, Source] = {}
 	for source: Source in sources:
 		var playing: String = sounds.playable(source.id)
-		if playing.is_empty() or TypedRead.text(sounds.entry(source.id), "emitter") != NEAREST:
+		if playing.is_empty() or sounds.emitter_of(source.id) != NEAREST:
 			continue
 		if heard(source, ear) <= 0.0:
 			continue
@@ -198,7 +215,7 @@ func written(map: MapCatalogue, window: MapWindow, here: String, reached: Array[
 				continue
 			var id_of: String = str(line[0])
 			var scale: float = LOUD_REACH if str(line[2]) == LOUD else 1.0
-			if TypedRead.text(sounds.entry(id_of), "emitter") == CALLS:
+			if sounds.emitter_of(id_of) == CALLS:
 				if close.has(id):
 					callers[id_of] = maxf(scale, callers[id_of] if callers.has(id_of) else 0.0)
 				continue
@@ -215,6 +232,8 @@ func tick(delta: float) -> void:
 		return
 	clock += delta
 	since += delta
+	if engine.beds != null:
+		stingers = engine.beds.now.stingers
 	var ear: Vector3 = engine.listener.global_position
 	var here: String = ports.body_view.body_room
 	if here != room or since >= PICK_EVERY:
@@ -265,18 +284,19 @@ func free_voice(pool: Array[Voice]) -> Voice:
 			return voice
 	return null
 
-func start(voice: Voice, source: Source, path: String, at: Vector3, looped: bool) -> void:
+func start(voice: Voice, source: Source, path: String, at: Vector3, faded: bool) -> void:
 	voice.source = source
 	voice.sound = source.playing
 	voice.path = path
-	voice.gain = 0.0 if looped else 1.0
+	voice.gain = 0.0 if faded else 1.0
 	voice.want = 1.0
+	voice.held = 0.0
 	voice.from = at
 	voice.to = at
 	voice.moved = 1.0
 	voice.player.global_position = at
 	voice.player.stream = null
-	stream_of(path, looped)
+	stream_of(path, sounds.looped(source.playing))
 
 func stream_of(path: String, looped: bool) -> AudioStream:
 	if streams.has(path):
@@ -293,26 +313,60 @@ func arrived(got: Resource, path: String, looped: bool) -> void:
 	streams[path] = stream
 
 func call_round(ear: Vector3) -> void:
-	for id: String in due.keys():
-		if not callers.has(id):
-			due.erase(id)
-	for id: String in callers:
-		var playing: String = sounds.playable(id)
+	var wanted: Dictionary[String, Call] = no_calls if SoundMix.ambience_off(engine.settings) else calls_wanted()
+	for key: String in due.keys():
+		if not wanted.has(key):
+			due.erase(key)
+	for key: String in wanted:
+		var call: Call = wanted[key]
+		var playing: String = sounds.playable(call.id)
 		if playing.is_empty():
 			continue
-		if not due.has(id):
-			due[id] = clock + wait_of(playing)
+		if not due.has(key):
+			due[key] = clock + TypedRead.num_of(call.wait.call())
 			continue
-		if clock < float(due[id]):
+		if clock < float(due[key]):
 			continue
 		var voice: Voice = free_voice(calls)
 		if voice == null:
 			continue
-		due[id] = clock + wait_of(playing)
-		var source := Source.new(id, Vector3.ZERO, callers[id])
+		due[key] = clock + TypedRead.num_of(call.wait.call())
+		var source := Source.new(call.id, call_place(ear, call), call.scale)
 		source.playing = playing
-		source.at = call_place(ear, source)
-		start(voice, source, file_of(playing), source.at, false)
+		source.gain = call.gain
+		source.span = call.span
+		start(voice, source, file_of(playing), source.at, call.span > 0.0)
+
+func calls_wanted() -> Dictionary[String, Call]:
+	if is_same(built_callers, callers) and is_same(built_stingers, stingers):
+		return wanted_calls
+	built_callers = callers
+	built_stingers = stingers
+	wanted_calls = {}
+	for id: String in callers:
+		wanted_calls[id] = caller(id, callers[id])
+	for stinger: BedStingers.Stinger in stingers:
+		wanted_calls[stinger.key] = stinging(stinger)
+	return wanted_calls
+
+func caller(id: String, scale: float) -> Call:
+	var call := Call.new()
+	call.id = id
+	call.scale = scale
+	call.near = near_of(id) * scale
+	call.far = reach_of(id) * scale * 0.5
+	call.wait = wait_of.bind(sounds.playable(id))
+	return call
+
+func stinging(stinger: BedStingers.Stinger) -> Call:
+	var call := Call.new()
+	call.id = stinger.sound
+	call.near = stinger.near
+	call.far = stinger.far
+	call.span = stinger.span
+	call.gain = stinger.gain
+	call.wait = stinger.wait.bind(rng)
+	return call
 
 func wait_of(id: String) -> float:
 	var span: Array = TypedRead.arr(sounds.entry(id), "interval_s")
@@ -322,9 +376,9 @@ func file_of(id: String) -> String:
 	var held: PackedStringArray = sounds.files(id)
 	return sounds.folder.path_join(held[rng.randi_range(0, held.size() - 1)]) if not held.is_empty() else ""
 
-func call_place(ear: Vector3, source: Source) -> Vector3:
+func call_place(ear: Vector3, call: Call) -> Vector3:
 	var bearing: float = rng.randf_range(0.0, TAU)
-	var distance: float = rng.randf_range(near_of(source.id) * source.scale, reach_of(source.id) * source.scale * 0.5)
+	var distance: float = rng.randf_range(call.near, call.far)
 	return ear + Vector3(sin(bearing), 0.0, cos(bearing)) * distance
 
 func glide(delta: float, ear: Vector3) -> void:
@@ -342,22 +396,29 @@ func glide(delta: float, ear: Vector3) -> void:
 		if voice.gain <= 0.0 and voice.want <= 0.0:
 			silence(voice)
 			continue
-		sound(voice, ear, true)
+		sound(voice, ear)
 	for voice: Voice in calls:
 		if voice.sound.is_empty():
 			continue
+		if voice.player.playing:
+			voice.held += delta
+		if voice.source.span > 0.0 and voice.held >= voice.source.span:
+			voice.want = 0.0
+		voice.gain = move_toward(voice.gain, voice.want, delta / FADE)
 		var was: bool = voice.player.stream != null
-		sound(voice, ear, false)
-		if was and not voice.player.playing:
+		if (was and not voice.player.playing) or (voice.gain <= 0.0 and voice.want <= 0.0):
 			silence(voice)
+			continue
+		sound(voice, ear)
 
-func sound(voice: Voice, ear: Vector3, looped: bool) -> void:
+func sound(voice: Voice, ear: Vector3) -> void:
 	var close: float = closeness(voice.source, voice.player.global_position.distance_to(ear))
-	var volume: float = voice.gain * sounds.gain_of(voice.source.id) * close
+	var volume: float = voice.gain * sounds.gain_of(voice.source.id) * voice.source.gain * close
 	voice.player.volume_db = linear_to_db(maxf(volume, 0.0001))
 	voice.player.attenuation_filter_db = SoundMix.shelf_db(SoundMix.dull_db(close), volume)
 	if voice.player.stream != null:
 		return
+	var looped: bool = sounds.looped(voice.sound)
 	var stream: AudioStream = stream_of(voice.path, looped)
 	if stream == null:
 		return
@@ -372,3 +433,4 @@ func silence(voice: Voice) -> void:
 	voice.path = ""
 	voice.gain = 0.0
 	voice.want = 0.0
+	voice.held = 0.0

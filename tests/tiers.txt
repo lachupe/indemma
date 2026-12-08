@@ -812,3 +812,4 @@ adapter_rule_smoke fast
 system_report_smoke fast
 safe_start_smoke fast
 land_bake_plan_smoke fast
+bed_stingers_smoke fast

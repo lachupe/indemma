@@ -5,6 +5,7 @@
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
 Counts: fixing 97, gate 26, package 0, baking 0, shots 33, live 0, user 28 (184 in flight).
+Counts: fixing 97, gate 25, package 0, baking 0, shots 30, live 0, user 28 (180 in flight).
 
 ## fixing (97) — a worker is on it
 
@@ -107,6 +108,7 @@ Counts: fixing 97, gate 26, package 0, baking 0, shots 33, live 0, user 28 (184 
 - [FIX.726](../../docs/tasks/backlog/fixes/FIX.726.md) 113239 S: its closed side is keyed on 113238's line 3 cells away (a o… (open, P3) — no branch — verification 2026-12-01: failed, see the record
 
 ## gate (26) — branch pushed, waiting for or in the quick gate
+## gate (25) — branch pushed, waiting for or in the quick gate
 
 - [FIX.996](../../docs/tasks/backlog/fixes/FIX.996.md) macOS Intel release crashes at start-up in the shader warm-up (SIGILL… (open, P0) — claude/fix-996-patch-draw-bounded-09038f — no note
 - [FEAT.556](../../docs/tasks/backlog/features/FEAT.556.md) A Minimum graphics preset, applied before the first start on fragile… (open, P1) — claude/feat-556-launcher-graphics-a19577 — no note
@@ -128,6 +130,7 @@ Counts: fixing 97, gate 26, package 0, baking 0, shots 33, live 0, user 28 (184 
 - [FEAT.512](../../docs/tasks/backlog/features/FEAT.512.md) Wimpy from the HP bar: a click on the bar sets wimpy to that level; a… (open, P2) — feat/512-wimpy — no note
 - [FEAT.520](../../docs/tasks/backlog/features/FEAT.520.md) The fx seam and the first spell looks (client only) (open, P2) — feat/fx-520 — no note
 - [FEAT.521](../../docs/tasks/backlog/features/FEAT.521.md) The rest of the spell effects that already arrive (client only) (open, P2) — feat/fx-521 — no note
+- [FEAT.553](../../docs/tasks/backlog/features/FEAT.553.md) Ambience stingers: a quiet steady bed per biome plus random single so… (open, P2) — feat/bed-stingers-553 — no note
 - [FIX.509](../../docs/tasks/backlog/fixes/FIX.509.md) Walked rooms still deeper than wading depth after FIX.497 (open, P2) — fix/walk-depth-rest — no note
 - [FIX.571](../../docs/tasks/backlog/fixes/FIX.571.md) Props flush with the floor fight it: flower beds, fountain and pool,… (open, P2) — fix/lane7-props-drawing — no note
 - [FIX.731](../../docs/tasks/backlog/fixes/FIX.731.md) B10a follow-up: a plate grows to hold its way-down opening only where… (open, P2) — fix/plate-holds-opening-731 — no note
