@@ -44,7 +44,7 @@ static func in_rock(catalogue: MapCatalogue, overlay: MapOverlay, id: String) ->
 	return entry is Dictionary and (str((entry as Dictionary).get("masonry", "")) in ["natural", "hewn"] or catalogue.field(id, "terrain", "") == "INDOORS" and (entry as Dictionary).get("materials") is Dictionary and str(((entry as Dictionary)["materials"] as Dictionary).get("family", "")) == "natural")
 
 static func local_boundary(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, ignore_exit: bool = false,
-		layout: MapLayout = null) -> Dictionary:
+		layout: MapLayout = null, looked: bool = true) -> Dictionary:
 	var laid: MapLayout = on(catalogue, layout)
 	var patch: Dictionary = overlay.resolve(catalogue, id)
 	var entry: Dictionary = {} if ignore_exit else catalogue.exits_of(id).get(SIDES[side], {})
@@ -73,7 +73,7 @@ static func local_boundary(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 	var unstated: bool = false
 	var own: Dictionary = {}
 	if door:
-		var made: String = LandAsk.door_look(catalogue, overlay, id, side, laid)
+		var made: String = LandAsk.door_look(catalogue, overlay, id, side, laid) if looked else ""
 		if made == "ground":
 			made = "rock" if terrain in ["HILLS", "MOUNTAINS"] else "growth"
 		var roofed: bool = is_indoor(catalogue, overlay, id, laid) and not terrain in ["TUNNEL", "CAVERN"]
@@ -201,19 +201,27 @@ static func rocky_bank(catalogue: MapCatalogue, id: String) -> bool:
 
 static func boundary(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, across: Variant = null,
 		own_way: bool = true, layout: MapLayout = null) -> Dictionary:
+	return _boundary_clocked(catalogue, overlay, id, side, across, own_way, layout, true)
+
+static func boundary_closed(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, across: Variant = null,
+		own_way: bool = true, layout: MapLayout = null) -> bool:
+	return str(_boundary_clocked(catalogue, overlay, id, side, across, own_way, layout, false).get("kind", "none")) != "none"
+
+static func _boundary_clocked(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, across: Variant,
+		own_way: bool, layout: MapLayout, looked: bool) -> Dictionary:
 	if not BuildClock.on:
-		return _boundary_body(catalogue, overlay, id, side, across, own_way, layout)
+		return _boundary_body(catalogue, overlay, id, side, across, own_way, layout, looked)
 	var clock_at: int = BuildClock.enter()
-	var result: Dictionary = _boundary_body(catalogue, overlay, id, side, across, own_way, layout)
+	var result: Dictionary = _boundary_body(catalogue, overlay, id, side, across, own_way, layout, looked)
 	BuildClock.leave(&"MapPresentation.boundary", clock_at)
 	return result
 
 static func _boundary_body(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, across: Variant = null,
-		own_way: bool = true, layout: MapLayout = null) -> Dictionary:
+		own_way: bool = true, layout: MapLayout = null, looked: bool = true) -> Dictionary:
 	var laid: MapLayout = on(catalogue, layout)
 	var neighbours: Array = across if across is Array else laid.beside(id, side)
 	var result: Dictionary = local_boundary(catalogue, overlay, id, side,
-		not own_way or stray_way(catalogue, overlay, id, side, neighbours, laid), laid)
+		not own_way or stray_way(catalogue, overlay, id, side, neighbours, laid), laid, looked)
 	var doorless: String = ""
 	var sea_across: bool = false
 	for neighbor: String in neighbours:
@@ -223,7 +231,7 @@ static func _boundary_body(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 			continue
 		var back: int = (side + 2) % 4
 		var other: Dictionary = local_boundary(catalogue, overlay, neighbor, back,
-			RoomFacts.elsewhere_way(catalogue, neighbor, back, id, laid) or stray_way(catalogue, overlay, neighbor, back, laid.beside(neighbor, back), laid), laid)
+			RoomFacts.elsewhere_way(catalogue, neighbor, back, id, laid) or stray_way(catalogue, overlay, neighbor, back, laid.beside(neighbor, back), laid), laid, looked)
 		var reverse: Dictionary = catalogue.exits_of(neighbor).get(SIDES[(side + 2) % 4], {})
 		var connects: bool = id in reverse.get("outgoing", []) and visible_exit(reverse) \
 			and not (not bool(result["opening"]) and water_one_way(catalogue, id, neighbor))

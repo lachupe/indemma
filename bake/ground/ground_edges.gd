@@ -130,12 +130,12 @@ static func paving_open(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 	if south != 0:
 		sides.append(3 if south > 0 else 1)
 	for side: int in sides:
-		if str(MapPresentation.boundary(catalogue, overlay, id, side).get("kind", "none")) != "none":
+		if MapPresentation.boundary_closed(catalogue, overlay, id, side):
 			return false
 	var other: String = str(across) if across != null else cell_room(catalogue.layout, id, east, south)
 	if not other.is_empty() and other != id:
 		for side: int in sides:
-			if str(MapPresentation.boundary(catalogue, overlay, other, (side + 2) % 4).get("kind", "none")) != "none":
+			if MapPresentation.boundary_closed(catalogue, overlay, other, (side + 2) % 4):
 				return false
 	return true
 

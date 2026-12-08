@@ -699,9 +699,11 @@ static func face_sides(catalogue: MapCatalogue, overlay: MapOverlay, layout: Map
 	var faces: Array[bool] = []
 	var rock: bool = shell_owns(catalogue, id)
 	for side: int in range(4):
-		var open: bool = side < doorways.size() and doorways[side]
+		if side < doorways.size() and doorways[side]:
+			faces.append(false)
+			continue
 		var kind: String = str(MapPresentation.boundary(catalogue, overlay, id, side, null, true, layout)["kind"])
-		faces.append(not open and (kind in FACE_KINDS or (rock and kind != "none")))
+		faces.append(kind in FACE_KINDS or (rock and kind != "none"))
 	return faces
 
 static func face_order(layout: MapLayout, id: String, far: String, faces: Array[bool], doorways: Array[bool]) -> Array[int]:
