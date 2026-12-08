@@ -5423,6 +5423,48 @@
    "state": "settled"
   },
   {
+   "id": "release.notes",
+   "sees": "the \"What's new\" text of a release, shown by the launcher while it offers, downloads and has installed the update: its sections (the main changes, in more detail, thank you), its plain words and the rule that no ticket number or unasked name stands in it",
+   "stage": "launcher",
+   "owner": "tools/release/notes.py:problems",
+   "record": "data/release-notes/X.Y.Z.md, baked into the signed manifest's notes field",
+   "readers": [
+    "src/runtime/core/release_manifest.gd:parse",
+    "src/runtime/launcher/launcher_plan.gd:make",
+    "src/runtime/launcher/launcher_notes.gd:to_bbcode",
+    "src/runtime/launcher/launcher_window.gd:show_step"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_release_notes.py",
+    "tests/launcher_install_smoke.gd"
+   ],
+   "drawn_check": "tests/test_release_notes.py (a draft never passes; ticket numbers only in comments; the baked text carries no comment); tests/launcher_install_smoke.gd (the delta's notes win over the base's)",
+   "ticket": "FEAT.558",
+   "state": "settled"
+  },
+  {
+   "id": "ticket.credit_name",
+   "sees": "the name a reporter is thanked by in the release notes: the optional credit name the player chose, else \"a player\"",
+   "stage": "launcher",
+   "owner": "tools/mapedit_inbox.py:credit_name",
+   "record": "the ticket's credit_name front matter field",
+   "readers": [
+    "tools/release/notes.py:credit",
+    "tools/finds.py:as_mrequest"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_finds_pull.py",
+    "tests/test_release_notes.py"
+   ],
+   "drawn_check": "tests/test_finds_pull.py (a valid name is filed, a bad one dropped)",
+   "ticket": "FEAT.559",
+   "state": "open"
+  },
+  {
    "id": "start.logo_screen",
    "sees": "the logo screen's look (ADR 0209 decision 1): INDEMMA in Cinzel Decorative, the tengwar under it and smaller, the one Quenya line in italic Cormorant Garamond, the short start-up bar, on the warm vignette; the launcher's window backdrop and the boot splash's picture",
    "stage": "game runtime",

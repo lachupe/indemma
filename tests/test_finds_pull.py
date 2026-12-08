@@ -65,6 +65,17 @@ class Queue(unittest.TestCase):
     def run_main(self, *args):
         return finds.main(["--out", str(self.out), *args], worker=self.worker, root=self.root)
 
+    def test_a_credit_name_the_player_chose_goes_into_the_ticket_and_a_bad_one_is_dropped(self):
+        for seq, name in ((5, "Frodo of the Shire"), (6, "<b>x</b>"), (7, "x" * 41), (8, 12)):
+            self.fake.records.append(record(seq, credit_name=name))
+        self.assertEqual(self.run_main("accept", ",".join(f"{n:032x}" for n in (5, 6, 7, 8)), "--write"), 0)
+        rows = {row["request_id"]: row for row in task_index.load(self.root)}
+        self.assertEqual(rows[f"{5:032x}"]["credit_name"], "Frodo of the Shire")
+        for seq in (6, 7, 8):
+            self.assertNotIn("credit_name", rows[f"{seq:032x}"])
+            self.assertNotIn("credit_name", (self.root / rows[f"{seq:032x}"]["path"]).read_text())
+        self.assertNotIn("credit_name", rows.get(f"{1:032x}", {}))
+
     def test_pull_stores_finds_deletes_them_and_leaves_requests_waiting(self):
         summary = finds.pull(self.worker, self.out, self.root)
         self.assertEqual(summary["finds"], {"examine": 1, "look": 1})

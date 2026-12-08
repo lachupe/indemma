@@ -72,6 +72,9 @@ var serial: int = 0
 ## An installed manifest's: the highest serial this install ever took. The launcher never installs a release below it,
 ## so an older signed release served again (a replay) is not installed (FEAT.424 rollback protection). Go back keeps it.
 var newest: int = 0
+## The release's "What's new" text for players (simple markdown, written once by a person: tools/release/notes.py);
+## signed with the manifest. "" when the release has none.
+var notes: String = ""
 var entries: Array[Entry] = []
 var problems: PackedStringArray = []
 
@@ -104,6 +107,7 @@ static func parse(text: String, where: String = "manifest") -> ReleaseManifest:
 	manifest.kind = str(data.get("kind", ""))
 	manifest.serial = _whole(data.get("serial", 0))
 	manifest.newest = _whole(data.get("newest", 0))
+	manifest.notes = str(data.get("notes", ""))
 	var packs: Variant = data.get("packs", [])
 	if not packs is Array:
 		manifest.problems.append("%s: packs is not a list" % where)

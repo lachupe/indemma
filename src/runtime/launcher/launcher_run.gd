@@ -81,6 +81,9 @@ var automatic: bool = true
 ## What AVAILABLE offers: the release and its download size.
 var available_release: String = ""
 var available_bytes: int = 0
+## The "What's new" text of the release on offer, being installed, or just installed (simple markdown); "" when the
+## release carries none or nothing was fetched.
+var notes: String = ""
 var graphics: LauncherGraphics = null
 ## The running check installs because "Update automatically" is on (not because Update was clicked).
 var _automatic_run: bool = false
@@ -164,6 +167,8 @@ func _check(fetch_files: bool, clicked: bool) -> void:
 		await _wait(retry_after_s)
 		result = await installer.install(config.base_source(), config.delta_source(), platform, windows, fetch_files,
 			can_start_offline())
+	var fetched: bool = result.plan != null and (result.pending or not result.plan.fetches.is_empty())
+	notes = result.plan.release_notes if fetched else ""
 	if result.pending:
 		available_release = str(result.plan.manifest.get("release", ""))
 		available_bytes = result.plan.download_bytes()
@@ -363,6 +368,7 @@ func _on_fetching(index: int, fetch: LauncherPlan.Fetch, part: String) -> void:
 	fetch_index = index
 	fetch_count = installer.current_plan.fetches.size()
 	bytes_total = installer.current_plan.download_bytes()
+	notes = installer.current_plan.release_notes
 	_go(Step.FETCHING)
 
 

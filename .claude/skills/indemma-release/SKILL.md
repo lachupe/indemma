@@ -24,7 +24,9 @@ The model, the six cases (first release, update, another update, bug fix, rollba
 3. **Promote** (the integrator only): `python3 tools/release/promote.py SHA vX.Y.Z [--allow-reds=..]` dry run, then
    `--apply`. The tag starts the GitHub workflow (native libraries into a draft). A quick-fix release with no map-tier
    run: `--untested` (the tag says so; run the map tier on the commit afterwards).
-4. **Build** every platform on the test machine in one run, between landing packages (one export Godot; check
+4. **Notes first**: `data/release-notes/X.Y.Z.md` is written for players and `python3 tools/release/notes.py check X.Y.Z`
+   passes (`draft` makes the skeleton; manual, "The release notes"); build.sh refuses the release without it.
+   **Build** every platform on the test machine in one run, between landing packages (one export Godot; check
    `tools/coordinator_status.sh`): `tools/release/build.sh <storage>/releases/vX.Y.Z --release=X.Y.Z`, with
    `--previous=<storage>/releases/<base>` for a delta: one export, the packs once, an engine per platform, one signed
    manifest. Keep the folder: it is the next release's `--previous`. For an update, this and the delta in one:
