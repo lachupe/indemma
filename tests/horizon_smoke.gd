@@ -34,7 +34,7 @@ func run() -> void:
 		return
 	var catalogue: MapCatalogue = app.catalogue
 	var overlay: MapOverlay = app.overlay
-	data.resolve(catalogue, overlay)
+	data.resolve(catalogue)
 	check_evidence(data, catalogue)
 	check_ridge(data, catalogue)
 	check_inferred(data, catalogue)
