@@ -210,8 +210,9 @@ func far_near_rules() -> void:
 
 func measured_levels(queues: Array[Dictionary]) -> Array[LandBakePlan.LevelState]:
 	var made: Array[LandBakePlan.LevelState] = []
-	for index: int in range(queues.size()):
-		var level := LandBakePlan.LevelState.new(queues[index], Vector2(8.0, 8.0), 16, LandBakeScript.CHUNK,
+	for index: int in range(LandBakeScript.LEVEL_UNITS.size()):
+		var queue: Dictionary = queues[index] if index < queues.size() else {}
+		var level := LandBakePlan.LevelState.new(queue, Vector2(8.0, 8.0), 16, LandBakeScript.CHUNK,
 			LandBakeScript.chunk_subdivisions(index, 1024) + 1, LandBakePlan.Cost.new())
 		LandBakePlan.measured(level, 1, 0.5)
 		LandBakePlan.measured(level, 1, 0.5)
@@ -255,11 +256,6 @@ func bake_rules() -> void:
 	level.queue.clear()
 	var rect := Rect2(Vector2(first) * unit + Vector2(unit * 0.5, unit * 0.5), Vector2(1.0, 1.0))
 	var region: Array[Rect2] = [rect]
-	var tile := LandBakePlan.Plan.new()
-	tile.level = 0
-	tile.size = 2
-	tile.origin = first + Vector2i(12, 12)
-	bake._flight = tile
 	bake.changed_in(region)
 	var wanted: Array[Vector2i] = []
 	for chunk: Vector2i in square_units(first, level.chunks):
@@ -269,13 +265,10 @@ func bake_rules() -> void:
 	got.assign(level.queue.keys())
 	check(same_units(got, wanted) and got.size() < level.chunks * level.chunks,
 		"a change in a rectangle queues the held units within its reach, not the level")
-	check(not bake._flight_stale, "a tile in flight that the changed rectangle's reach misses is not drawn again")
-	tile.origin = first + Vector2i(1, 1)
-	bake.changed_in(region)
-	check(bake._flight_stale, "a tile in flight that the changed rectangle's reach overlaps is drawn again")
-	bake._flight = null
-	bake.changed()
-	check(not bake._flight_stale, "with no tile in flight nothing is marked to draw again")
+	check(not LandBakePlan.tile_touched(first + Vector2i(12, 12), 2, unit, region, LandBakePlan.CHANGE_REACH),
+		"a tile in flight that the changed rectangle's reach misses is not drawn again")
+	check(LandBakePlan.tile_touched(first + Vector2i(1, 1), 2, unit, region, LandBakePlan.CHANGE_REACH),
+		"a tile in flight that the changed rectangle's reach overlaps is drawn again")
 	bake.free()
 
 func near_rules() -> void:

@@ -109,6 +109,9 @@ var _whole: Array[bool] = [false, false, false]
 ## take_mipmaps()), for stats["mask_frame_most_us"], the most any frame took.
 var _frame_work_us: int = 0
 
+func whole_pending() -> bool:
+	return _whole.has(true)
+
 func request_mipmaps() -> void:
 	var width: int = surface.width * MASK_TEXELS
 	var height: int = surface.height * MASK_TEXELS

@@ -994,7 +994,7 @@ func update_mask_now(catalogue: MapCatalogue, window: MapWindow) -> void:
 	count("base_us", Time.get_ticks_usec() - started_usec)
 	takeup.mask_texels = takeup.base.texels if rooms_drawn else 0
 	takeup.mask_cells = takeup.mask_texels / (MASK_TEXELS * MASK_TEXELS)
-	var local: bool = same_frame and not takeup._whole.has(true)
+	var local: bool = same_frame and not takeup.whole_pending()
 	var cells: Array[Rect2] = []
 	for rect: Rect2i in takeup.base.dirty:
 		if rect.has_area():
