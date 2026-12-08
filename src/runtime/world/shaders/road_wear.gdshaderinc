@@ -126,18 +126,6 @@ vec3 road_pools_lay(vec3 c, vec2 pools, float ref) {
 	return mix(c, water, pools.x);
 }
 
-// The sky a pool shows, by the angle it is seen at (view-dependent, so live, after the bake): a pale grey-blue, more at a low angle.
-// `pool` its share, `to_eye` the unit way to the camera.
-const vec3 ROAD_POOL_SKY = vec3(0.6, 0.67, 0.76);
-vec3 road_pool_sheen(vec3 c, float pool, vec3 to_eye) {
-	if (pool <= 0.001) {
-		return c;
-	}
-	float facing = clamp(to_eye.y, 0.0, 1.0);
-	float fresnel = mix(0.5, 0.95, pow(1.0 - facing, 3.0));
-	return mix(c, ROAD_POOL_SKY, pool * fresnel);
-}
-
 // The unit way across a road at a point (out from its middle line): the field `d`'s gradient over the ground, from the pixel's derivatives.
 vec2 road_across(float d, vec2 xz) {
 	vec2 dx = dFdx(xz);
