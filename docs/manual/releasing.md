@@ -176,7 +176,7 @@ Testers open the unsigned app once through System Settings › Privacy & Securit
 
 ## The release notes ("What's new")
 
-Every named release has a text for players, `data/release-notes/X.Y.Z.md` (ADR 0296, FEAT.558), shown by the launcher while
+Every named release has a text for players, one markdown file named by its version in `data/release-notes/` (ADR 0296, FEAT.558), shown by the launcher while
 it offers, downloads and has installed the release. It rides in the signed manifest (`notes`; a delta carries the new
 release's), so it is built in, never a separate download.
 
