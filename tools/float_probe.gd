@@ -179,8 +179,8 @@ static func census(catalogue: MapCatalogue, overlay: MapOverlay, named: PackedSt
 static func quad_cut(ground: GroundHeight, x: float, z: float) -> bool:
 	var east: float = x / Grid.SIZE
 	var north: float = -z / Grid.SIZE
-	var per: float = float(ground._per)
-	var p := Vector2((east - (ground._west - 0.5)) * per - 0.5, ((ground._north + 0.5) - north) * per - 0.5).floor()
+	var per: float = float(ground.land.per)
+	var p := Vector2((east - (ground.land.west - 0.5)) * per - 0.5, ((ground.land.north + 0.5) - north) * per - 0.5).floor()
 	var i: int = int(p.x)
 	var j: int = int(p.y)
 	return (ground.cut_bits(i, j) & 3) != 0 or (ground.cut_bits(i + 1, j) & 2) != 0 or (ground.cut_bits(i, j + 1) & 1) != 0
@@ -199,8 +199,8 @@ static func ring0_mesh(ground: GroundHeight, x: float, z: float) -> float:
 	var mid := Vector2(x0 + step * 0.5, z0 + step * 0.5)
 	var east: float = mid.x / Grid.SIZE
 	var north: float = -mid.y / Grid.SIZE
-	var per: float = float(ground._per)
-	var p := Vector2((east - (ground._west - 0.5)) * per - 0.5, ((ground._north + 0.5) - north) * per - 0.5).floor()
+	var per: float = float(ground.land.per)
+	var p := Vector2((east - (ground.land.west - 0.5)) * per - 0.5, ((ground.land.north + 0.5) - north) * per - 0.5).floor()
 	var even: bool = ((int(p.x) + int(p.y)) & 1) == 0
 	return GroundHeight.triangle_height(ground.at(x0, z0), ground.at(x0 + step, z0), ground.at(x0, z0 + step), ground.at(x0 + step, z0 + step), f, even)
 

@@ -6,7 +6,7 @@ const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 static func of(map: MapLayout) -> GroundChoice:
 	if not map.ground is GroundChoice:
-		map.ground = GroundChoice.new(map).land_from(map.ground)
+		map.ground = GroundChoice.new(map).hold(map.ground.land if map.ground != null else null)
 	return map.ground as GroundChoice
 
 var overlay: MapOverlay = null

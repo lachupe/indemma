@@ -19,9 +19,9 @@ static func radius_toward(rim: PackedFloat32Array, angle: float) -> float:
 
 static func plate_of(layout: MapLayout, id: String) -> Dictionary:
 	var ground: GroundHeight = layout.ground
-	if ground == null or not ground.owns_any() or ground.surface == null:
+	if ground == null or not ground.owns_any() or ground.land.surface == null:
 		return {}
-	var entry: Variant = ground.surface.plates.get(id)
+	var entry: Variant = ground.land.surface.plates.get(id)
 	return plate_from(entry if entry is Dictionary else {}, layout.centre_of(id))
 
 static func plate_from(entry: Dictionary, centre: Vector2) -> Dictionary:

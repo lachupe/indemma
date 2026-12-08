@@ -477,7 +477,7 @@ func lighthouses(map: MapCatalogue) -> void:
 			"and at %s it stands as the model, %s tall" % [tower_from, icon.extent.size.y if icon != null else -1.0])
 
 func place_models(map: MapCatalogue) -> void:
-	var surface: GroundHeight.WorldSurfaceScript = map.layout.ground.surface if map.layout.ground != null else null
+	var surface: GroundHeight.WorldSurfaceScript = map.layout.ground.land.surface if map.layout.ground != null else null
 	for room: String in ["mume:5449420", "mume:15593793", "mume:9580728", "mume:11981661", "mume:1817127", "mume:10673363"]:
 		var id: StringName = space_holding(map.layout, room)
 		var record: Dictionary = map.layout.space(id)

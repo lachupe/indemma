@@ -23,7 +23,7 @@ func run() -> void:
 		done(1)
 		return
 	var layout: MapLayout = laid.catalogue.layout
-	if not layout.has_land() or layout.ground == null or layout.ground.surface == null:
+	if not layout.has_land() or layout.ground == null or layout.ground.land.surface == null:
 		push_error("edge_land: no land in %s (MUME_WORLD_FINE): the answers would be the edge step's own" % BakeFolder.folder())
 		done(1)
 		return

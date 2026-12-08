@@ -433,7 +433,7 @@ func is_deck(id: String) -> bool:
 	return land.decks.has(id) and river_under(self, id).is_empty()
 
 func deck_water(id: String) -> float:
-	if not is_deck(id) and not (ground.surface != null and ground.surface.water_decks.has(id)):
+	if not is_deck(id) and not (ground.land.surface != null and ground.land.surface.water_decks.has(id)):
 		return NAN
 	var level: float = ground.deck_water_of(id)
 	return level if not is_nan(level) else ground.land_under(id)

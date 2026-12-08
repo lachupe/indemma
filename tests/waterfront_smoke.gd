@@ -213,7 +213,7 @@ func check_dock(map: MapCatalogue) -> void:
 		check(is_equal_approx(MapTerrain.waterfront_drop(map, "709"), want),
 			"Its water lies at the water beside it (%.2f, want %.2f)" % [MapTerrain.waterfront_drop(map, "709"), want])
 	var ground: GroundHeight = map.layout.ground
-	var decks: Dictionary = ground.surface.water_decks if ground.surface != null else {}
+	var decks: Dictionary = ground.land.surface.water_decks if ground.land.surface != null else {}
 	check(not decks.is_empty(), "The bake decks its docks over their water (water.json decks)")
 	var wet: PackedStringArray = []
 	for id: String in decks:

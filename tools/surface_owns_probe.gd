@@ -41,7 +41,7 @@ func run() -> void:
 	var catalogue: MapCatalogue = app.catalogue
 	var layout: MapLayout = catalogue.layout
 	var ground: GroundHeight = layout.ground
-	print("OWNS source=", ground.surface.owned_source if ground != null and ground.surface != null else "-", " cells=", ground.surface.owned_cells if ground != null and ground.surface != null else 0)
+	print("OWNS source=", ground.land.surface.owned_source if ground != null and ground.land.surface != null else "-", " cells=", ground.land.surface.owned_cells if ground != null and ground.land.surface != null else 0)
 	for id: String in places.split(","):
 		print("OWNS room ", id, " ", catalogue.field(id, "terrain", "?"), ": ", why(catalogue, id))
 	var dump: String = ""

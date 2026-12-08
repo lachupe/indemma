@@ -8,93 +8,41 @@ enum Source { NONE, SAMPLER, FINE }
 
 const DECK_WATER_REACH: float = 4.0
 
-var source: Source = Source.NONE
-var surface: WorldSurfaceScript = null
-var _sampler: Callable = Callable()
+var land: GroundLand = GroundLand.new()
 var _layout: WeakRef = null
-var _image: Image = null
-var _per: int = 1
-var _west: int = 0
-var _north: int = 0
-var _wide: int = 0
-var _deep: int = 0
-var _cuts: Image = null
 var ring0_tiled: bool = false
 
 func _init(layout: MapLayout = null) -> void:
 	_layout = weakref(layout) if layout != null else null
 
 func attach(loaded: WorldSurfaceScript) -> void:
-	_forget()
-	surface = loaded
-	if loaded == null or not loaded.loaded or loaded.fine == null:
-		return
-	_west = loaded.west
-	_north = loaded.north
-	source = Source.FINE
-	_image = loaded.fine
-	_per = WorldSurfaceScript.FINE_PER_CELL
-	_cuts = loaded.cuts
-	_wide = loaded.width
-	_deep = loaded.height
+	hold(GroundLand.of_surface(loaded))
 
 func attach_sampler(sampler: Callable) -> void:
-	_forget()
-	if sampler.is_valid():
-		source = Source.SAMPLER
-		_sampler = sampler
+	hold(GroundLand.of_sampler(sampler))
 
-func land_from(other: GroundHeight) -> GroundHeight:
-	if other != null:
-		other.lend_land(self)
-	return self
-
-func lend_land(to: GroundHeight) -> void:
-	to._forget()
-	to.source = source
-	to.surface = surface
-	to._sampler = _sampler
-	to._image = _image
-	to._cuts = _cuts
-	to._per = _per
-	to._west = _west
-	to._north = _north
-	to._wide = _wide
-	to._deep = _deep
-
-func _forget() -> void:
+func hold(held: GroundLand) -> GroundHeight:
+	land = held if held != null else GroundLand.new()
 	_land_rooms_of = null
-	source = Source.NONE
-	surface = null
-	_sampler = Callable()
-	_image = null
-	_cuts = null
+	return self
 
 func frozen() -> GroundHeight:
 	var copy := GroundHeight.new()
-	copy.source = source
-	copy._sampler = _sampler
-	copy._image = _image
-	copy._cuts = _cuts
-	copy._per = _per
-	copy._west = _west
-	copy._north = _north
-	copy._wide = _wide
-	copy._deep = _deep
+	copy.hold(land)
 	copy._land_rooms = land_room_ids()
 	return copy
 
 func has_land() -> bool:
-	return source != Source.NONE
+	return land.source != Source.NONE
 
 func has_fine() -> bool:
-	return source == Source.FINE
+	return land.source == Source.FINE
 
 func owns(cell: Vector2i) -> bool:
-	return source == Source.FINE and surface != null and surface.owns(cell)
+	return land.source == Source.FINE and land.surface != null and land.surface.owns(cell)
 
 func massif_style(room_id: String) -> String:
-	return str(surface.massif_rooms.get(room_id, "")) if surface != null else ""
+	return str(land.surface.massif_rooms.get(room_id, "")) if land.surface != null else ""
 
 const PLATE_TERRAINS: Array[String] = ["INDOORS", "TUNNEL", "CAVERN", "UNDERWATER"]
 
@@ -119,23 +67,23 @@ func off_land(id: String) -> bool:
 	return bool(_record(id).get("x", false))
 
 func baked_land_room(id: String) -> bool:
-	if surface == null or source != Source.FINE:
+	if land.surface == null or land.source != Source.FINE:
 		return _land_rooms.has(id)
-	var entry: Variant = surface.room_heights.get(id)
+	var entry: Variant = land.surface.room_heights.get(id)
 	return entry is Dictionary and bool((entry as Dictionary).get("land", false))
 
 var _land_rooms: Dictionary = {}
 var _land_rooms_of: Object = null
 func land_room_ids() -> Dictionary:
-	if surface == null or source != Source.FINE:
+	if land.surface == null or land.source != Source.FINE:
 		return _land_rooms
-	if _land_rooms_of != surface:
+	if _land_rooms_of != land.surface:
 		_land_rooms = {}
-		for id: Variant in surface.room_heights:
-			var entry: Variant = surface.room_heights[id]
+		for id: Variant in land.surface.room_heights:
+			var entry: Variant = land.surface.room_heights[id]
 			if entry is Dictionary and bool((entry as Dictionary).get("land", false)):
 				_land_rooms[str(id)] = true
-		_land_rooms_of = surface
+		_land_rooms_of = land.surface
 	return _land_rooms
 
 func land_under_lift(id: String) -> bool:
@@ -180,7 +128,7 @@ func plate_rects(frame: StringName = MapLayout.WORLD, storey: int = 0) -> Dictio
 	return result
 
 func owns_any() -> bool:
-	return source == Source.FINE and surface != null and surface.owned_cells > 0
+	return land.source == Source.FINE and land.surface != null and land.surface.owned_cells > 0
 
 var _surface_mutex := Mutex.new()
 var _surface_known: Dictionary = {}
@@ -203,7 +151,7 @@ func surface_answer(version: int, key: String, compute: Callable) -> bool:
 	return answer
 
 func has_grid() -> bool:
-	return source == Source.FINE
+	return land.source == Source.FINE
 
 func layout() -> MapLayout:
 	return _layout.get_ref() as MapLayout if _layout != null else null
@@ -248,7 +196,7 @@ static func triangle_height(h00: float, h10: float, h01: float, h11: float, f: V
 	return h11 + (1.0 - f.x) * (h01 - h11) + (1.0 - f.y) * (h10 - h11)
 
 func land_at_point(x: float, z: float) -> float:
-	match source:
+	match land.source:
 		Source.NONE:
 			return 0.0
 		Source.SAMPLER:
@@ -259,35 +207,35 @@ func land_at_point(x: float, z: float) -> float:
 			var fx: float = cell_x - i0
 			var fy: float = cell_y - j0
 			if fx < 0.0001 and fy < 0.0001:
-				return float(_sampler.call(i0, j0))
+				return float(land.sampler.call(i0, j0))
 			if fx > 0.9999 and fy > 0.9999:
-				return float(_sampler.call(i0 + 1, j0 + 1))
-			var low: float = lerpf(float(_sampler.call(i0, j0)), float(_sampler.call(i0 + 1, j0)), fx)
-			var high: float = lerpf(float(_sampler.call(i0, j0 + 1)), float(_sampler.call(i0 + 1, j0 + 1)), fx)
+				return float(land.sampler.call(i0 + 1, j0 + 1))
+			var low: float = lerpf(float(land.sampler.call(i0, j0)), float(land.sampler.call(i0 + 1, j0)), fx)
+			var high: float = lerpf(float(land.sampler.call(i0, j0 + 1)), float(land.sampler.call(i0 + 1, j0 + 1)), fx)
 			return lerpf(low, high, fy)
 	var east: float = x / Grid.SIZE
 	var north: float = -z / Grid.SIZE
 	var half: float = 0.5
-	if east < _west - half or east > _west + _wide - half or north > _north + half or north < _north - _deep + 1 - half:
+	if east < land.west - half or east > land.west + land.wide - half or north > land.north + half or north < land.north - land.deep + 1 - half:
 		return 0.0
-	var per: float = float(_per)
-	var p := Vector2((east - (_west - half)) * per - 0.5, ((_north + half) - north) * per - 0.5)
+	var per: float = float(land.per)
+	var p := Vector2((east - (land.west - half)) * per - 0.5, ((land.north + half) - north) * per - 0.5)
 	var corner: Vector2 = p.floor()
 	var f: Vector2 = p - corner
-	var x0: int = clampi(int(corner.x), 0, _wide * _per - 1)
-	var y0: int = clampi(int(corner.y), 0, _deep * _per - 1)
-	var x1: int = clampi(int(corner.x) + 1, 0, _wide * _per - 1)
-	var y1: int = clampi(int(corner.y) + 1, 0, _deep * _per - 1)
-	var h := PackedFloat32Array([_image.get_pixel(x0, y0).r, _image.get_pixel(x1, y0).r, _image.get_pixel(x0, y1).r, _image.get_pixel(x1, y1).r])
+	var x0: int = clampi(int(corner.x), 0, land.wide * land.per - 1)
+	var y0: int = clampi(int(corner.y), 0, land.deep * land.per - 1)
+	var x1: int = clampi(int(corner.x) + 1, 0, land.wide * land.per - 1)
+	var y1: int = clampi(int(corner.y) + 1, 0, land.deep * land.per - 1)
+	var h := PackedFloat32Array([land.image.get_pixel(x0, y0).r, land.image.get_pixel(x1, y0).r, land.image.get_pixel(x0, y1).r, land.image.get_pixel(x1, y1).r])
 	var even: bool = ((int(corner.x) + int(corner.y)) & 1) == 0
-	if _cuts != null:
+	if land.cuts != null:
 		return split_height(h, cut_bits(x0, y0), cut_bits(x1, y0), cut_bits(x0, y1), f, even)
 	return triangle_height(h[0], h[1], h[2], h[3], f, even)
 
 func cut_bits(i: int, j: int) -> int:
-	if _cuts == null or i < 0 or j < 0 or i >= _cuts.get_width() or j >= _cuts.get_height():
+	if land.cuts == null or i < 0 or j < 0 or i >= land.cuts.get_width() or j >= land.cuts.get_height():
 		return 0
-	return int(roundf(_cuts.get_pixel(i, j).r * 255.0))
+	return int(roundf(land.cuts.get_pixel(i, j).r * 255.0))
 
 static func split_height(h: PackedFloat32Array, b00: int, b10: int, b01: int, f: Vector2, even: bool) -> float:
 	var top: bool = (b00 & LandCodecs.CUT_EAST) != 0
@@ -359,12 +307,12 @@ const RING0_REACH: float = 0.7072
 const SIDE_READ: float = 0.005
 
 func quad_index(x: float, z: float) -> Vector2:
-	var per: float = float(_per)
-	return Vector2((x / Grid.SIZE - (_west - 0.5)) * per - 0.5, ((_north + 0.5) + z / Grid.SIZE) * per - 0.5)
+	var per: float = float(land.per)
+	return Vector2((x / Grid.SIZE - (land.west - 0.5)) * per - 0.5, ((land.north + 0.5) + z / Grid.SIZE) * per - 0.5)
 
 func texel_xz(i: int, j: int) -> Vector2:
-	var per: float = float(_per)
-	return Vector2(((i + 0.5) / per + _west - 0.5) * Grid.SIZE, -((_north + 0.5) - (j + 0.5) / per) * Grid.SIZE)
+	var per: float = float(land.per)
+	return Vector2(((i + 0.5) / per + land.west - 0.5) * Grid.SIZE, -((land.north + 0.5) - (j + 0.5) / per) * Grid.SIZE)
 
 func quad_cut_lines(i: int, j: int) -> Array:
 	var b00: int = cut_bits(i, j)
@@ -387,13 +335,13 @@ func quad_cut_lines(i: int, j: int) -> Array:
 	if right and bottom: lines.append([cr, cb])
 	if lines.is_empty() and top and bottom: lines.append([ct, cb])
 	if lines.is_empty() and left and right: lines.append([cl, cr])
-	var w: int = _image.get_width()
-	var d: int = _image.get_height()
-	var h := PackedFloat32Array([_image.get_pixel(clampi(i, 0, w - 1), clampi(j, 0, d - 1)).r, _image.get_pixel(clampi(i + 1, 0, w - 1), clampi(j, 0, d - 1)).r,
-		_image.get_pixel(clampi(i, 0, w - 1), clampi(j + 1, 0, d - 1)).r, _image.get_pixel(clampi(i + 1, 0, w - 1), clampi(j + 1, 0, d - 1)).r])
+	var w: int = land.image.get_width()
+	var d: int = land.image.get_height()
+	var h := PackedFloat32Array([land.image.get_pixel(clampi(i, 0, w - 1), clampi(j, 0, d - 1)).r, land.image.get_pixel(clampi(i + 1, 0, w - 1), clampi(j, 0, d - 1)).r,
+		land.image.get_pixel(clampi(i, 0, w - 1), clampi(j + 1, 0, d - 1)).r, land.image.get_pixel(clampi(i + 1, 0, w - 1), clampi(j + 1, 0, d - 1)).r])
 	var even: bool = ((i + j) & 1) == 0
 	var corner: Vector2 = texel_xz(i, j)
-	var size: float = Grid.SIZE / float(_per)
+	var size: float = Grid.SIZE / float(land.per)
 	var result: Array = []
 	for line: Array in lines:
 		var a: Vector2 = line[0]
@@ -417,7 +365,7 @@ func ring0_vertex(x: float, z: float, snap: bool = true) -> Vector3:
 	if absf(q.y - roundf(q.y)) < 1e-4:
 		zs.append(zs[0] - 1)
 	var v := Vector2(x, z)
-	var size: float = Grid.SIZE / float(_per)
+	var size: float = Grid.SIZE / float(land.per)
 	var count: int = 0
 	var ends: Array[Vector2] = []
 	var keep: Array[bool] = [true, true]
@@ -510,7 +458,7 @@ func quad_refined(i: int, j: int) -> bool:
 func drawn_tiled(x: float, z: float, snap: bool = true) -> float:
 	var best: float = NAN
 	var target: float = land_at_point(x, z)
-	var size: float = Grid.SIZE / float(_per)
+	var size: float = Grid.SIZE / float(land.per)
 	var step: float = size / 4.0
 	var here: Vector2 = quad_index(x, z).floor()
 	var cache: Dictionary = {}
@@ -574,7 +522,7 @@ static func _tile_folded(si: int, sj: int, even: bool, open: Array) -> Vector2i:
 	return Vector2i(4, 0) if open[3] else Vector2i(si, sj)
 
 func ring0_at(x: float, z: float) -> float:
-	if _cuts != null:
+	if land.cuts != null:
 		var reach: float = RING0_STEP + RING0_REACH
 		var low: Vector2 = quad_index(x - reach, z - reach).floor()
 		var high: Vector2 = quad_index(x + reach, z + reach).floor()
@@ -601,14 +549,14 @@ static func _in_triangle(a: Vector3, b: Vector3, c: Vector3, at: Vector2) -> flo
 func lattice(origin: Vector2, step: float, count: int) -> PackedFloat32Array:
 	var result := PackedFloat32Array()
 	result.resize(count * count)
-	if source != Source.FINE:
+	if land.source != Source.FINE:
 		for j: int in range(count):
 			for i: int in range(count):
 				result[j * count + i] = land_at_point(origin.x + i * step, origin.y + j * step)
 		return result
-	var per: float = float(_per)
-	var last_x: int = _wide * _per - 1
-	var last_y: int = _deep * _per - 1
+	var per: float = float(land.per)
+	var last_x: int = land.wide * land.per - 1
+	var last_y: int = land.deep * land.per - 1
 	var cx0 := PackedInt32Array()
 	var cxf := PackedFloat32Array()
 	var ry0 := PackedInt32Array()
@@ -617,15 +565,15 @@ func lattice(origin: Vector2, step: float, count: int) -> PackedFloat32Array:
 	var inside_y := PackedByteArray()
 	for k: int in range(count):
 		var east: float = (origin.x + k * step) / Grid.SIZE
-		var px: float = (east - (_west - 0.5)) * per - 0.5
+		var px: float = (east - (land.west - 0.5)) * per - 0.5
 		cx0.append(floori(px))
 		cxf.append(px - floorf(px))
-		inside_x.append(1 if east >= _west - 0.5 and east <= _west + _wide - 0.5 else 0)
+		inside_x.append(1 if east >= land.west - 0.5 and east <= land.west + land.wide - 0.5 else 0)
 		var north: float = -(origin.y + k * step) / Grid.SIZE
-		var py: float = ((_north + 0.5) - north) * per - 0.5
+		var py: float = ((land.north + 0.5) - north) * per - 0.5
 		ry0.append(floori(py))
 		ryf.append(py - floorf(py))
-		inside_y.append(1 if north <= _north + 0.5 and north >= _north - _deep + 0.5 else 0)
+		inside_y.append(1 if north <= land.north + 0.5 and north >= land.north - land.deep + 0.5 else 0)
 	var min_x: int = clampi(cx0[0], 0, last_x)
 	var max_x: int = clampi(cx0[count - 1] + 1, 0, last_x)
 	var min_y: int = clampi(ry0[0], 0, last_y)
@@ -635,7 +583,7 @@ func lattice(origin: Vector2, step: float, count: int) -> PackedFloat32Array:
 	patch.resize(patch_w * (max_y - min_y + 1))
 	for y: int in range(min_y, max_y + 1):
 		for x: int in range(min_x, max_x + 1):
-			patch[(y - min_y) * patch_w + (x - min_x)] = _image.get_pixel(x, y).r
+			patch[(y - min_y) * patch_w + (x - min_x)] = land.image.get_pixel(x, y).r
 	for j: int in range(count):
 		var y0: int = clampi(ry0[j], 0, last_y) - min_y
 		var y1: int = clampi(ry0[j] + 1, 0, last_y) - min_y
@@ -647,7 +595,7 @@ func lattice(origin: Vector2, step: float, count: int) -> PackedFloat32Array:
 			var x1: int = clampi(cx0[i] + 1, 0, last_x) - min_x
 			var q := PackedFloat32Array([patch[y0 * patch_w + x0], patch[y0 * patch_w + x1], patch[y1 * patch_w + x0], patch[y1 * patch_w + x1]])
 			var even_q: bool = ((cx0[i] + ry0[j]) & 1) == 0
-			if _cuts != null:
+			if land.cuts != null:
 				var gx: int = x0 + min_x
 				var gy: int = y0 + min_y
 				result[j * count + i] = split_height(q, cut_bits(gx, gy), cut_bits(x1 + min_x, gy), cut_bits(gx, y1 + min_y), Vector2(cxf[i], ryf[j]), even_q)
@@ -667,44 +615,44 @@ func _floor_at(x: float, z: float, frame: StringName, storey: int) -> float:
 
 
 func baked_floor(id: String) -> float:
-	if source != Source.FINE:
+	if land.source != Source.FINE:
 		return NAN
 	var map: MapLayout = layout()
 	if map == null or map.frame_of(id) != MapLayout.WORLD:
 		return NAN
-	var fixed: Variant = surface.room_fixed.get(id) if surface != null else null
+	var fixed: Variant = land.surface.room_fixed.get(id) if land.surface != null else null
 	if fixed is Dictionary and (fixed as Dictionary).has("floor"):
 		return float((fixed as Dictionary)["floor"])
-	if surface != null and not is_nan(surface.atop_floor(id)):
-		return surface.atop_floor(id)
-	if surface != null and surface.water_decks.has(id):
-		return float(surface.water_decks[id])
+	if land.surface != null and not is_nan(land.surface.atop_floor(id)):
+		return land.surface.atop_floor(id)
+	if land.surface != null and land.surface.water_decks.has(id):
+		return float(land.surface.water_decks[id])
 	if map.storey_of(id) == 0:
 		var level: float = reach_level(id)
 		if not is_nan(level):
 			return level
 		var middle: Vector2 = map.rect_of(id).get_center()
 		return at(middle.x * Grid.SIZE, -middle.y * Grid.SIZE)
-	var entry: Variant = surface.room_heights.get(id) if surface != null else null
+	var entry: Variant = land.surface.room_heights.get(id) if land.surface != null else null
 	if entry is Dictionary and (entry as Dictionary).has("floor") and int((entry as Dictionary).get("storey", 0)) == map.storey_of(id):
 		return float((entry as Dictionary)["floor"])
 	return NAN
 
 func waded(id: String) -> bool:
-	return surface != null and source == Source.FINE and surface.water_waded.has(id)
+	return land.surface != null and land.source == Source.FINE and land.surface.water_waded.has(id)
 
 func reach_level(id: String) -> float:
-	if surface == null or source != Source.FINE:
+	if land.surface == null or land.source != Source.FINE:
 		return NAN
-	return surface.water_level_of(id)
+	return land.surface.water_level_of(id)
 
 func reach_of(id: String) -> int:
-	if surface == null or source != Source.FINE:
+	if land.surface == null or land.source != Source.FINE:
 		return 0
-	return int(surface.water_rooms.get(id, 0))
+	return int(land.surface.water_rooms.get(id, 0))
 
 func fine_floor(id: String) -> float:
-	if source != Source.FINE:
+	if land.source != Source.FINE:
 		return NAN
 	var map: MapLayout = layout()
 	if map == null or (map.realised(id) and not baked_land_room(id)):
@@ -797,10 +745,10 @@ func edge_point(id: String, side: int, target: String = "") -> Vector3:
 	if absf(heading.y) > 0.0001:
 		reach = minf(reach, rect.size.y * 0.5 / absf(heading.y))
 	reach *= Grid.SIZE
-	var land: bool = land_holds(id)
+	var on_land: bool = land_holds(id)
 	var from: Vector2 = middle * Grid.SIZE
-	if land:
-		var plate: Variant = surface.plates.get(id) if surface != null else null
+	if on_land:
+		var plate: Variant = land.surface.plates.get(id) if land.surface != null else null
 		if plate is Dictionary and (plate as Dictionary).has("rim") and (plate as Dictionary).has("c") and ((plate as Dictionary)["rim"] as Array).size() == PlateRim.BEARINGS:
 			var radii: Array = (plate as Dictionary)["rim"]
 			var centre: Array = (plate as Dictionary)["c"]
@@ -814,23 +762,23 @@ func edge_point(id: String, side: int, target: String = "") -> Vector3:
 	var point: Vector2 = from + heading * maxf(reach, 0.0)
 	var x: float = point.x
 	var z: float = -point.y
-	return Vector3(x, at(x, z) if land else stand_height(id), z)
+	return Vector3(x, at(x, z) if on_land else stand_height(id), z)
 
 func is_fixed(id: String) -> bool:
-	return surface != null and surface.room_fixed.has(id)
+	return land.surface != null and land.surface.room_fixed.has(id)
 
 func deck_arch(id: String) -> float:
-	var fixed: Variant = surface.room_fixed.get(id) if surface != null else null
+	var fixed: Variant = land.surface.room_fixed.get(id) if land.surface != null else null
 	return float((fixed as Dictionary).get("arch", 0.0)) if fixed is Dictionary else 0.0
 
 func water_near(x: float, z: float, reach: float) -> float:
-	if surface == null or source != Source.FINE or surface.water_chunks.is_empty():
+	if land.surface == null or land.source != Source.FINE or land.surface.water_chunks.is_empty():
 		return NAN
-	var per: float = float(_per)
-	var ci: int = roundi((x / Grid.SIZE - (_west - 0.5)) * per - 0.5)
-	var cj: int = roundi(((_north + 0.5) + z / Grid.SIZE) * per - 0.5)
+	var per: float = float(land.per)
+	var ci: int = roundi((x / Grid.SIZE - (land.west - 0.5)) * per - 0.5)
+	var cj: int = roundi(((land.north + 0.5) + z / Grid.SIZE) * per - 0.5)
 	var r: int = ceili(reach / (Grid.SIZE / per))
-	return surface.water_level_in(ci - r, ci + r, cj - r, cj + r)
+	return land.surface.water_level_in(ci - r, ci + r, cj - r, cj + r)
 
 func deck_water_of(id: String) -> float:
 	var map: MapLayout = layout()
@@ -845,7 +793,7 @@ func water_sheet(x: float, z: float, id: String) -> float:
 	if reach <= 0:
 		return NAN
 	var at: Vector2 = quad_index(x, z)
-	return surface.water_sheet_at(at.x, at.y, reach)
+	return land.surface.water_sheet_at(at.x, at.y, reach)
 
 func relief_scale(id: String) -> float:
 	return float(_record(id).get("s", 1.0))

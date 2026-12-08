@@ -106,9 +106,9 @@ static func gate_doors(catalogue: MapCatalogue, row: Dictionary, id: String) -> 
 
 static func holds_door(catalogue: MapCatalogue, id: String, direction: String) -> bool:
 	var layout: MapLayout = catalogue.layout if catalogue != null else null
-	if layout == null or layout.ground == null or layout.ground.surface == null:
+	if layout == null or layout.ground == null or layout.ground.land.surface == null:
 		return false
-	var row: Dictionary = layout.ground.surface.socket_of(id)
+	var row: Dictionary = layout.ground.land.surface.socket_of(id)
 	if row.is_empty():
 		return false
 	if GemLeaves.holds(row, id, direction):

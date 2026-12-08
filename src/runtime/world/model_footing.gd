@@ -232,7 +232,7 @@ static func may_drop(root: LocalSpaceRoot) -> bool:
 ## How many of the 5 x 5 points under `box` (the icon's frame, as it stands under `to_window`) lie on water: the classes' water
 ## share (b) over half. The baked classes carry the rivers and lakes, the hand's river courses included.
 static func wet_points(layout: MapLayout, box: AABB, to_window: Transform3D, origin: Vector3i) -> int:
-	var surface: WorldSurfaceScript = layout.ground.surface
+	var surface: WorldSurfaceScript = layout.ground.land.surface
 	if surface == null or surface.classes == null or surface.width <= 0 or surface.height <= 0:
 		return 0
 	var wet: int = 0
@@ -245,7 +245,7 @@ static func wet_points(layout: MapLayout, box: AABB, to_window: Transform3D, ori
 
 ## Whether the point `at` (the window's frame) lies on water in the baked classes; false off the surface or without it.
 static func wet_at(layout: MapLayout, at: Vector3, origin: Vector3i) -> bool:
-	var surface: WorldSurfaceScript = layout.ground.surface
+	var surface: WorldSurfaceScript = layout.ground.land.surface
 	if surface == null or surface.classes == null or surface.width <= 0 or surface.height <= 0:
 		return false
 	var image: Image = surface.classes

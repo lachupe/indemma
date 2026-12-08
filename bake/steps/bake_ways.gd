@@ -104,7 +104,7 @@ static func write_gzip(out: String, doc: Dictionary) -> bool:
 	return true
 
 static func seat_ground(catalogue: MapCatalogue, overlay: MapOverlay, out: String, started: int) -> int:
-	var surface: GroundHeight.WorldSurfaceScript = catalogue.layout.ground.surface
+	var surface: GroundHeight.WorldSurfaceScript = catalogue.layout.ground.land.surface
 	if surface == null or not surface.ledges_shipped:
 		push_error("bake_ways: --seat=ground needs the folder's ledges.json, the world bake's after the notch: %s" % BakeFolder.folder())
 		return 1

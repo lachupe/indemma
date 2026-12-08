@@ -352,11 +352,11 @@ func measure(window: MapWindow, field: GroundField, id: String, other: String, s
 	var reach_out := Vector3.ZERO
 	if (views.get(id) as MapRoomView).surfaced and (unseen or (views.get(other) as MapRoomView).surfaced) \
 			and is_water(window.catalogue, id) and is_water(window.catalogue, other) \
-			and (unseen or reaches_step(window.catalogue.layout.ground.surface, id, other)):
+			and (unseen or reaches_step(window.catalogue.layout.ground.land.surface, id, other)):
 		if not opening:
 			return {"why": "a step of the reaches"}
 		reaches = true
-		var surface: WorldSurfaceScript = window.catalogue.layout.ground.surface
+		var surface: WorldSurfaceScript = window.catalogue.layout.ground.land.surface
 		var lip: Array = lip_of(surface, step_between(surface, id, other), window.origin) if not unseen else []
 		if not lip.is_empty():
 			reach_lip = window.to_local(lip[0] as Vector3)

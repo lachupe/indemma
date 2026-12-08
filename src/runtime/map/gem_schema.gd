@@ -163,9 +163,9 @@ static func exits_fault(exits: Variant) -> String:
 
 
 static func replaces_props(layout: MapLayout, id: String) -> bool:
-	if layout == null or layout.ground == null or layout.ground.surface == null:
+	if layout == null or layout.ground == null or layout.ground.land.surface == null:
 		return false
-	var row: Dictionary = layout.ground.surface.socket_of(id)
+	var row: Dictionary = layout.ground.land.surface.socket_of(id)
 	return not row.is_empty() and str(TypedRead.dict_of(row.get("rooms", {})).get(id, "")) in ["on", "atop"] and "props" in row.get("replaces", [])
 
 static func hedge_open_ok(open: Variant) -> bool:

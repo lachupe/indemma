@@ -67,7 +67,7 @@ static func layout(catalogue: MapCatalogue, overlay: MapOverlay = null) -> Strin
 			for name: String in DirAccess.get_files_at(making):
 				DirAccess.remove_absolute(making.path_join(name))
 			DirAccess.remove_absolute(making)
-	catalogue.layout.ground = GroundHeight.new(catalogue.layout).land_from(catalogue.layout.ground)
+	catalogue.layout.ground = GroundHeight.new(catalogue.layout).hold(catalogue.layout.ground.land if catalogue.layout.ground != null else null)
 	var why: String = BakedLayout.fill(catalogue, BakedLayout.read(folder))
 	if not why.is_empty():
 		return why

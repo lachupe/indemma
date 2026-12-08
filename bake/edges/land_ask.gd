@@ -151,9 +151,9 @@ static func kept_looks() -> Dictionary:
 	return out
 
 static func land_bank(laid: MapLayout, id: String, side: int, neighbours: Array) -> String:
-	if laid == null or laid.ground == null or laid.ground.surface == null:
+	if laid == null or laid.ground == null or laid.ground.land.surface == null:
 		return ""
-	var banks: Dictionary = laid.ground.surface.banks
+	var banks: Dictionary = laid.ground.land.surface.banks
 	if banks.is_empty():
 		return ""
 	var own: Variant = (banks.get(id, {}) as Dictionary).get(MapPresentation.SIDES[side].substr(0, 1))

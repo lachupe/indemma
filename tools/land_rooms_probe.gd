@@ -44,7 +44,7 @@ func run() -> void:
 			var land: float = ground.at(middle.x * Grid.SIZE, -middle.y * Grid.SIZE)
 			var floor_h: float = ground.room_floor(room)
 			# heights.json's own floor for the room: what the planes stage solved (baked_floor() reads the land at the middle, so it cannot disagree with it)
-			var entry: Variant = ground.surface.room_heights.get(room) if ground.surface != null else null
+			var entry: Variant = ground.land.surface.room_heights.get(room) if ground.land.surface != null else null
 			var solved: float = float((entry as Dictionary).get("floor", NAN)) if entry is Dictionary else NAN
 			var baked: bool = ground.baked_land_room(room)
 			var is_built: bool = GroundHeight.built_floor(layout, room)

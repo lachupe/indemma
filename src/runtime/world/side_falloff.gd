@@ -102,7 +102,7 @@ static func keep(p: float, kind: int = CoverCodecs.EDGE_OPEN, tree: bool = true)
 static func room_of(catalogue: MapCatalogue, id: String) -> Room:
 	if catalogue == null or catalogue.layout == null or catalogue.layout.ground == null:
 		return null
-	var surface: Variant = catalogue.layout.ground.surface
+	var surface: Variant = catalogue.layout.ground.land.surface
 	if surface == null or surface.get("cover_image") == null:
 		return null
 	var image: Image = surface.get("cover_image")

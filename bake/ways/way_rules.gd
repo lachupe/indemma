@@ -1003,9 +1003,9 @@ const HOLE_STEP: float = 0.1
 
 static func fit_on_plate(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout, id: String, placed: Dictionary) -> Dictionary:
 	var ground: GroundHeight = layout.ground
-	if ground == null or not ground.owns_any() or ground.surface == null or not placed.has("at"):
+	if ground == null or not ground.owns_any() or ground.land.surface == null or not placed.has("at"):
 		return placed
-	var entry: Variant = ground.surface.plates.get(id)
+	var entry: Variant = ground.land.surface.plates.get(id)
 	if not entry is Dictionary or ((entry as Dictionary).get("rim", []) as Array).size() != PlateRim.BEARINGS:
 		return placed
 	var plate: Dictionary = PlateRim.plate_from(entry, layout.centre_of(id))

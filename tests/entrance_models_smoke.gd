@@ -530,7 +530,7 @@ func drawn_checks() -> void:
 				not_on_land += 1
 				continue
 			if GemStand.fronts(layout, id):
-				var gem: Dictionary = layout.ground.surface.socket_of_space(id)
+				var gem: Dictionary = layout.ground.land.surface.socket_of_space(id)
 				var view := MapRoomView.new()
 				holder.add_child(view)
 				view.build_map_room(catalogue, laid.overlay, GemStand.carrier(gem))

@@ -379,28 +379,28 @@ static func land_rooms_by_rule(layout: MapLayout, space: StringName) -> bool:
 	return not rects.is_empty()
 
 static func baked_level(ground: GroundHeight, id: String) -> float:
-	if ground.surface == null or ground.source != GroundHeight.Source.FINE:
+	if ground.land.surface == null or ground.land.source != GroundHeight.Source.FINE:
 		return NAN
-	var entry: Variant = ground.surface.room_heights.get(id)
+	var entry: Variant = ground.land.surface.room_heights.get(id)
 	return float((entry as Dictionary)["level"]) if entry is Dictionary and (entry as Dictionary).has("level") else NAN
 
 static func space_level(ground: GroundHeight, space: StringName) -> float:
-	if ground.surface == null or ground.source != GroundHeight.Source.FINE:
+	if ground.land.surface == null or ground.land.source != GroundHeight.Source.FINE:
 		return NAN
-	var entry: Variant = ground.surface.space_heights.get(str(space))
+	var entry: Variant = ground.land.surface.space_heights.get(str(space))
 	return float((entry as Dictionary)["level"]) if entry is Dictionary and (entry as Dictionary).has("level") else NAN
 
 static func space_meets(ground: GroundHeight, space: StringName) -> Array:
-	if ground.surface == null or ground.source != GroundHeight.Source.FINE:
+	if ground.land.surface == null or ground.land.source != GroundHeight.Source.FINE:
 		return []
-	var entry: Variant = ground.surface.space_heights.get(str(space))
+	var entry: Variant = ground.land.surface.space_heights.get(str(space))
 	return (entry as Dictionary).get("meets", []) if entry is Dictionary and (entry as Dictionary).get("meets") is Array else []
 
 static func baked_floor(ground: GroundHeight, id: String) -> float:
 	var map: MapLayout = ground.layout()
 	if map == null or not map.realised(id) or is_nan(baked_level(ground, id)):
 		return NAN
-	var entry: Dictionary = ground.surface.room_heights[id]
+	var entry: Dictionary = ground.land.surface.room_heights[id]
 	return float(entry.get("stand", entry["floor"]))
 
 static func miniature_ground(layout: MapLayout, record: Dictionary) -> String:

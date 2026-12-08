@@ -948,11 +948,11 @@ const GEM_WALL_STEP: Dictionary = {"north": Vector2i(0, 1), "south": Vector2i(0,
 
 static func walled_across(catalogue: MapCatalogue, id: String, kind: String, side: String) -> bool:
 	var layout: MapLayout = catalogue.layout if catalogue != null else null
-	if not kind in GEM_WALL_KINDS or not GEM_WALL_STEP.has(side) or layout == null or layout.ground == null or layout.ground.surface == null:
+	if not kind in GEM_WALL_KINDS or not GEM_WALL_STEP.has(side) or layout == null or layout.ground == null or layout.ground.land.surface == null:
 		return false
 	var cell: Vector3i = layout.cell_of(id)
 	var step: Vector2i = GEM_WALL_STEP[side]
-	for row: Dictionary in layout.ground.surface.sockets:
+	for row: Dictionary in layout.ground.land.surface.sockets:
 		if row.get("piece") is String and "sides" in (row.get("replaces", []) as Array):
 			for at: Variant in row.get("cells", []):
 				if int((at as Array)[0]) == cell.x + step.x and int((at as Array)[1]) == cell.y + step.y:

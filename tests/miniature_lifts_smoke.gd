@@ -107,8 +107,8 @@ func run() -> void:
 		# a room lifted off the ground keeps the ground's plane as its `floor` (the land does not rise to it) and says where it `stand`s
 		var lift: float = layout.ground.band_lift(id)
 		baked[id] = {"floor": under if absf(lift) > GroundHeight.LIFT_OFF_LAND else under + lift, "stand": under + lift, "level": under, "sides": "FFFF", "core": [0, 0, 0, 0], "inset": [0, 0, 0, 0]}
-	layout.ground.surface.room_heights = baked
-	layout.ground.surface.space_heights = {str(yard): {"level": under}}
+	layout.ground.land.surface.room_heights = baked
+	layout.ground.land.surface.space_heights = {str(yard): {"level": under}}
 	LayoutLand.apply_elevation(layout, {})
 	check(absf(LayoutLand.space_level(layout.ground, yard) - under) < 0.001 and absf(float(layout.space(yard)["land"]) - under) < 0.001
 		and absf(layout.ground.room_floor("10") - under) < 0.001 and absf(layout.ground.room_floor("12") - under) < 0.001,

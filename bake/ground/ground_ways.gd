@@ -425,7 +425,7 @@ static func between(layout: MapLayout, a: Vector3, b: Vector3, land: bool, hand:
 	result["piece"] = "model" if laid else "rope" if decked else choose(result, hand, words, wide)
 	if str(result["piece"]) == "ledge":
 		result["faces"] = [result["face"]]
-		var surface: GroundHeight.WorldSurfaceScript = ground.surface if ground != null else null
+		var surface: GroundHeight.WorldSurfaceScript = ground.land.surface if ground != null else null
 		if layout.plan_ledges or surface == null or not surface.ledges_shipped:
 			result["course"] = GroundLedges.ledge_course(layout, result)
 		else:

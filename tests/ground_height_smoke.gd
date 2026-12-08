@@ -135,7 +135,7 @@ func part_a() -> void:
 		"a missing height_fine.bin leaves no grid")
 	var ground := GroundHeight.new()
 	ground.attach(surface)
-	check(ground.source == GroundHeight.Source.FINE and ground.has_fine(), "a surface with a fine grid is read FINE")
+	check(ground.land.source == GroundHeight.Source.FINE and ground.has_fine(), "a surface with a fine grid is read FINE")
 	# A point's own place: texel (i, j) stands at east = west - 0.5 + (i + 0.5) / 8, north = north + 0.5 - (j + 0.5) / 8.
 	var worst: float = 0.0
 	for pair: Array in [[0, 0], [3, 5], [159, 119], [80, 60], [17, 101], [159, 0], [0, 119]]:
@@ -274,7 +274,7 @@ func part_b_coarse() -> void:
 	surface.fine = null
 	var ground := GroundHeight.new()
 	ground.attach(surface)
-	check(ground.source == GroundHeight.Source.NONE and not ground.has_grid() and not ground.has_land(),
+	check(ground.land.source == GroundHeight.Source.NONE and not ground.has_grid() and not ground.has_land(),
 		"a surface with no fine grid is no land to the ground (no coarse reading)")
 	check(not NearWindow.of(ground).follow(Vector2(60.0, 60.0)) and NearWindow.of(ground).texture == null and ground.at_cell(Vector3i(60, 60, 0)) == 0.0,
 		"no near texture is cut and the ground is the sea's level")
@@ -460,7 +460,7 @@ func part_d() -> void:
 	check(not surface.load_fine(temp), "a world.json without height_fine reads no fine grid")
 	var sampled := GroundHeight.new()
 	sampled.attach_sampler(func(x: int, y: int) -> float: return x * 10.0 + y)
-	check(sampled.source == GroundHeight.Source.SAMPLER and sampled.at_cell(Vector3i(3, 4, 0)) == 34.0 and sampled.at(3 * 16.0, -4 * 16.0) == 34.0
+	check(sampled.land.source == GroundHeight.Source.SAMPLER and sampled.at_cell(Vector3i(3, 4, 0)) == 34.0 and sampled.at(3 * 16.0, -4 * 16.0) == 34.0
 		and absf(sampled.at(3 * 16.0 + 2.0, -4 * 16.0 - 3.0) - (10.0 * 3.125 + 4.1875)) < 0.0001,
 		"a made-up land is exact at a cell's middle and bilinear between the middles (x * 10 + y is linear: 35.4375 at 2 and 3 off)")
 	check(GroundHeight.new().at(5.0, 5.0) == 0.0, "no land is the sea's level")

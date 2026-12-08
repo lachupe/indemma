@@ -347,7 +347,7 @@ static func mark_color(kind: String) -> Color:
 static func in_piece(catalogue: MapCatalogue, overlay: MapOverlay, id: String, direction: String) -> bool:
 	if not direction in MapLayout.VERTICAL:
 		return false
-	if catalogue.layout.ground != null and catalogue.layout.ground.surface != null and catalogue.layout.ground.surface.floor_gem_is_way(id, direction):
+	if catalogue.layout.ground != null and catalogue.layout.ground.land.surface != null and catalogue.layout.ground.land.surface.floor_gem_is_way(id, direction):
 		return true
 	var portal: Dictionary = BakedEdges.portal_on(catalogue, id, direction)
 	return not str(portal.get("in_piece", "")).is_empty() and str(catalogue.layout.space_of(id)) != str(portal.get("space", ""))
