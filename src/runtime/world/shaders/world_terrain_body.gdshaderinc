@@ -1341,15 +1341,6 @@ vec3 land_near_detail(vec2 xz, float road, float eye_away, vec3 to_eye, float sh
 #endif
 #endif
 
-#ifdef MOUNTAIN_SURFACE
-// How much of the reported snow holds at a point of the mountain surface: on flats and gentle slopes, the steep rock and
-// the ridges bare, the rock's own height choosing which parts first (no white sheet down a face).
-float cover_hold(vec3 normal, MountainPoint m) {
-	float cover_slope = length(normal.xz) / max(normal.y, 0.001);
-	return 1.0 - smoothstep(0.5, 0.95, cover_slope + (m.rock_height - 0.45) * 0.6 * m.rock + m.ridge * 0.2 - m.gully * 0.2);
-}
-#endif
-
 void vertex() {
 	vec3 at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec2 made = at.xz;
