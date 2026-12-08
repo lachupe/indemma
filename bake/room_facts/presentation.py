@@ -92,8 +92,10 @@ def delayed_door(entry):
 def named_door(w, rid, direction, entry):
     if not entry or str(entry.get("door_name", "")):
         return entry
-    name = door_name(w, rid, direction)
-    return dict(entry, door_name=name) if name else entry
+    source = name_from(w, rid, direction)
+    if not source:
+        return entry
+    return dict(entry, door_name=str(w.catalogue.exits_of(source[0])[source[1]]["door_name"]), name_from=source)
 
 
 def door_label(entry):
@@ -422,19 +424,18 @@ def road(w, rid, direction):
 
 
 def path_arms(w, rid):
-    arms = {}
+    arms = []
     for record in w.layout.paths_touching(rid):
         crossings = record["crossings"]
         if record["river"] or record["kind"] == "UNDER" or not crossings:
             continue
-        if rid == record["from"] and not secret_unknown(w.catalogue, rid, record["dir"]):
-            add_path_arm(w, arms, rid, crossings[0][2], crossings[0], record, True)
-        if secret_unknown(w.catalogue, record["from"], record["dir"]):
-            continue
+        course = {"from": record["from"], "to": record["to"], "dir": record["dir"]}
+        if rid == record["from"]:
+            add_path_arm(w, arms, rid, crossings[0][2], crossings[0], record, True, course, True)
         if rid == record["to"]:
             back = next((r for r in w.layout.paths_touching(rid) if r["from"] == rid and r["dir"] == SIDES[record["enter_side"]]), None) \
                 if 0 <= record["enter_side"] < 4 else None
-            add_path_arm(w, arms, rid, record["enter_side"], crossings[-1], record, back is record)
+            add_path_arm(w, arms, rid, record["enter_side"], crossings[-1], record, back is record, course, False)
         if rid == record["pivot"]:
             at = w.layout.cell_of(rid)
             for index in range(1, len(crossings)):
@@ -442,13 +443,13 @@ def path_arms(w, rid):
                 if (crossing[0], crossing[1]) != (at[0], at[1]):
                     continue
                 before = crossings[index - 1]
-                add_path_arm(w, arms, rid, (before[2] + 2) % 4, before, record, False)
-                add_path_arm(w, arms, rid, crossing[2], crossing, record, False)
+                add_path_arm(w, arms, rid, (before[2] + 2) % 4, before, record, False, course, False)
+                add_path_arm(w, arms, rid, crossing[2], crossing, record, False, course, False)
     return arms
 
 
-def add_path_arm(w, arms, rid, side, crossing, record, own):
-    if side < 0 or SIDES[side] in arms:
+def add_path_arm(w, arms, rid, side, crossing, record, own, course, leaving):
+    if side < 0:
         return
     arm = dict(TRAIL)
     arm["edge_width"] = arm["width"]
@@ -456,7 +457,7 @@ def add_path_arm(w, arms, rid, side, crossing, record, own):
     arm["offset"] = w.layout.offset_on(rid, side, crossing, float(arm["width"]))
     arm["path"] = record["kind"]
     arm["own"] = own
-    arms[SIDES[side]] = arm
+    arms.append({"dir": SIDES[side], "arm": arm, "course": course, "leaving": leaving})
 
 
 def roads(w, rid):
@@ -483,11 +484,6 @@ def roads(w, rid):
             own.setdefault("edge_width", own["width"])
             own.setdefault("partner_style", own["style"])
             result[direction] = own
-    for direction, arm in path_arms(w, rid).items():
-        if direction not in result:
-            result[direction] = arm
-        elif arm["own"]:
-            result[direction]["offset"] = arm["offset"]
     return result
 
 
@@ -712,19 +708,25 @@ def exit_manner(entry):
 
 
 
-def door_name(w, rid, direction):
+def name_from(w, rid, direction):
     entry = w.catalogue.exits_of(rid).get(direction, {})
-    own = str(entry.get("door_name", ""))
-    if own:
-        return own
+    if str(entry.get("door_name", "")):
+        return []
     back = OPPOSITE[direction]
     for target in entry.get("outgoing", ()):
         if target not in w.catalogue.rooms:
             continue
         reverse = w.catalogue.exits_of(target).get(back, {})
         if rid in reverse.get("outgoing", ()) and str(reverse.get("door_name", "")):
-            return str(reverse["door_name"])
-    return ""
+            return [target, back]
+    return []
+
+
+def door_name(w, rid, direction):
+    source = name_from(w, rid, direction)
+    if source:
+        return str(w.catalogue.exits_of(source[0])[source[1]]["door_name"])
+    return str(w.catalogue.exits_of(rid).get(direction, {}).get("door_name", ""))
 
 
 

@@ -137,7 +137,7 @@ def door_entry(step, rid, side):
         for other in step.layout.beside(rid, side):
             across = c.exits_of(other).get(back, {})
             if p.visible_exit(across) and rid in across.get("outgoing", ()) and "DOOR" in across.get("flags", ()):
-                found = p.named_door(step, other, back, across)
+                found = dict(p.named_door(step, other, back, across), said_by=[other, back])
                 break
     if not found:
         return {}

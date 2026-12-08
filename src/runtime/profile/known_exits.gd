@@ -10,8 +10,23 @@ static func shown(catalogue: MapCatalogue, id: String, direction: String) -> boo
 static func target(catalogue: MapCatalogue, id: String, direction: String) -> String:
 	return "" if _unknown(catalogue, id, direction) else str(BakedRooms.exit_value(catalogue, id, direction, "target"))
 
+static func _told(catalogue: MapCatalogue, said: Variant) -> bool:
+	var pair: Array = TypedRead.arr_of(said)
+	return pair.size() != 2 or not _unknown(catalogue, str(pair[0]), str(pair[1]))
+
 static func door_name(catalogue: MapCatalogue, id: String, direction: String) -> String:
-	return "" if _unknown(catalogue, id, direction) else str(BakedRooms.exit_value(catalogue, id, direction, "door_name"))
+	if _unknown(catalogue, id, direction) or not _told(catalogue, BakedRooms.exit_value(catalogue, id, direction, "name_from")):
+		return ""
+	return str(BakedRooms.exit_value(catalogue, id, direction, "door_name"))
+
+static func label(catalogue: MapCatalogue, id: String, direction: String) -> String:
+	var door: Dictionary = BakedEdges.exit_door(catalogue, id, direction)
+	if _unknown(catalogue, id, direction) or not _told(catalogue, door.get("name_from", [])):
+		return ""
+	return str(door["label"])
+
+static func course_shown(catalogue: MapCatalogue, from: String, to: String, direction: String) -> bool:
+	return DiscoveryPolicy.of(catalogue).way_shown(catalogue, from, to, direction)
 
 static func far_end(catalogue: MapCatalogue, id: String, direction: String) -> String:
 	return "" if _unknown(catalogue, id, direction) else str(BakedRooms.exit_value(catalogue, id, direction, "far_end"))
@@ -24,8 +39,25 @@ static func roads(catalogue: MapCatalogue, id: String) -> Dictionary:
 	var held: Dictionary = BakedRooms.record(catalogue, id, "roads")
 	for direction: Variant in held:
 		if not _unknown(catalogue, id, str(direction)):
-			out[direction] = held[direction]
+			out[direction] = TypedRead.dict_of(held[direction]).duplicate()
+	var armed: Dictionary = {}
+	for raw: Variant in TypedRead.arr_of(BakedRooms.value(catalogue, id, "path_arms")):
+		var said: Dictionary = TypedRead.dict_of(raw)
+		var direction: String = str(said["dir"])
+		if armed.has(direction) or not _arm_shown(catalogue, TypedRead.dict(said, "course"), TypedRead.flag(said, "leaving")):
+			continue
+		armed[direction] = true
+		var arm: Dictionary = TypedRead.dict(said, "arm")
+		if not out.has(direction):
+			out[direction] = arm.duplicate()
+		elif TypedRead.flag(arm, "own"):
+			(out[direction] as Dictionary)["offset"] = arm["offset"]
 	return out
+
+static func _arm_shown(catalogue: MapCatalogue, course: Dictionary, leaving: bool) -> bool:
+	var from: String = str(course["from"])
+	var direction: String = str(course["dir"])
+	return (not _unknown(catalogue, from, direction)) if leaving else course_shown(catalogue, from, str(course["to"]), direction)
 
 static func named(catalogue: MapCatalogue, id: String, direction: String, entry: Dictionary) -> Dictionary:
 	var name: String = door_name(catalogue, id, direction)
@@ -49,7 +81,16 @@ static func secret_known(catalogue: MapCatalogue, id: String, direction: String)
 
 static func entry_on(catalogue: MapCatalogue, id: String, side: int) -> Dictionary:
 	var entry: Dictionary = BakedEdges.entry_on(catalogue, id, side)
-	return {} if not entry.is_empty() and _unknown(catalogue, id, BakedEdges.SIDE_DIRS[side]) else entry
+	if entry.is_empty():
+		return entry
+	if _unknown(catalogue, id, BakedEdges.SIDE_DIRS[side]) or not _told(catalogue, entry.get("said_by", [])):
+		return {}
+	if _told(catalogue, entry.get("name_from", [])):
+		return entry
+	var unnamed: Dictionary = entry.duplicate()
+	unnamed["door_name"] = ""
+	unnamed["label"] = ""
+	return unnamed
 
 static func closure_on(catalogue: MapCatalogue, id: String, side: int) -> Dictionary:
 	var ways: BakedEdges = BakedEdges.of(catalogue)

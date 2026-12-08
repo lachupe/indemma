@@ -509,7 +509,7 @@ func shown_jumps(id: String) -> Array:
 	if not policy.visited.has(id):
 		return []
 	return jumps_of(id).filter(func(way: Dictionary) -> bool:
-		return policy.visited.has(str(way["to"])) and not policy.secret_unknown(_catalogue, id, str(way["direction"])))
+		return policy.way_shown(_catalogue, id, str(way["to"]), str(way["direction"])))
 
 func plain_way(from: String, direction: String, to: String) -> bool:
 	var entry: Dictionary = _catalogue.rooms[from]["exits"].get(direction, {})

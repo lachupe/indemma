@@ -986,7 +986,8 @@ static func door_entry(catalogue: MapCatalogue, id: String, side: int, overlay: 
 		for neighbor: String in catalogue.layout.beside(id, side):
 			var other: Dictionary = catalogue.exits_of(neighbor).get(SIDES[(side + 2) % 4], {})
 			if visible_exit(other) and id in other.get("outgoing", []) and "DOOR" in other.get("flags", []):
-				found = named_door(catalogue, neighbor, SIDES[(side + 2) % 4], other)
+				found = named_door(catalogue, neighbor, SIDES[(side + 2) % 4], other).duplicate()
+				found["said_by"] = [neighbor, SIDES[(side + 2) % 4]]
 				break
 	if found.is_empty():
 		return found
@@ -1070,19 +1071,24 @@ static func climb_side(catalogue: MapCatalogue, id: String, side: int) -> bool:
 			return true
 	return false
 
-static func door_name(catalogue: MapCatalogue, id: String, direction: String) -> String:
+static func name_from(catalogue: MapCatalogue, id: String, direction: String) -> Array:
 	var entry: Dictionary = catalogue.exits_of(id).get(direction, {})
-	var own: String = str(entry.get("door_name", ""))
-	if not own.is_empty():
-		return own
+	if not str(entry.get("door_name", "")).is_empty():
+		return []
 	var back: String = opposite(direction)
 	for target: String in entry.get("outgoing", []):
 		if not catalogue.rooms.has(target):
 			continue
 		var reverse: Dictionary = catalogue.exits_of(target).get(back, {})
 		if id in reverse.get("outgoing", []) and not str(reverse.get("door_name", "")).is_empty():
-			return str(reverse["door_name"])
-	return ""
+			return [target, back]
+	return []
+
+static func door_name(catalogue: MapCatalogue, id: String, direction: String) -> String:
+	var source: Array = name_from(catalogue, id, direction)
+	if not source.is_empty():
+		return str(catalogue.exits_of(str(source[0]))[source[1]]["door_name"])
+	return str(catalogue.exits_of(id).get(direction, {}).get("door_name", ""))
 
 static func door_family(name: String) -> String:
 	if not BuildClock.on:
@@ -1276,11 +1282,12 @@ static func door_faces(catalogue: MapCatalogue, id: String, side: int, name: Str
 static func named_door(catalogue: MapCatalogue, id: String, direction: String, entry: Dictionary) -> Dictionary:
 	if entry.is_empty() or not str(entry.get("door_name", "")).is_empty():
 		return entry
-	var name: String = door_name(catalogue, id, direction)
-	if name.is_empty():
+	var source: Array = name_from(catalogue, id, direction)
+	if source.is_empty():
 		return entry
 	var copy: Dictionary = entry.duplicate()
-	copy["door_name"] = name
+	copy["door_name"] = str(catalogue.exits_of(str(source[0]))[source[1]]["door_name"])
+	copy["name_from"] = source
 	return copy
 
 static func door_label(entry: Dictionary) -> String:

@@ -377,7 +377,7 @@ static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction:
 	view.add_child(hatch)
 	var place: Dictionary = WayShape.hatch(anchor, direction)
 	if anchor.has("border"):
-		var text: String = BakedEdges.label(view.room_build.catalogue, view.id, direction) if direction == "up" else ""
+		var text: String = KnownExits.label(view.room_build.catalogue, view.id, direction) if direction == "up" else ""
 		if not text.is_empty():
 			var top: Vector3 = WayShape.in_room(direction, anchor, WayShape.mouth(anchor)) \
 				+ Vector3.UP * (maxf(float(anchor.get("rise", 0.0)), 0.0) + 0.9)
@@ -412,7 +412,7 @@ static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction:
 			Transform3D(Basis(), Vector3(-opening.x / 2.0, 0.05, 0.0)), HATCH_SWING)
 	if BakedEdges.delayed(view.room_build.catalogue, view.id, direction):
 		WayLid.slow_leaves([hatch])
-	var text: String = BakedEdges.label(view.room_build.catalogue, view.id, direction)
+	var text: String = KnownExits.label(view.room_build.catalogue, view.id, direction)
 	if not text.is_empty():
 		marker_label(view, text, center + Vector3.UP * 0.6, Color("aad6d5") if secret else Color("d0c9ae"), hatch)
 

@@ -30,6 +30,7 @@ def exit_of(w, rid, direction, entry):
     return {
         "visible": p.visible_exit(entry),
         "door_name": p.door_name(w, rid, direction),
+        "name_from": p.name_from(w, rid, direction),
         "target": target,
         "tied": p.step_tied(w, rid, direction),
         "manner": p.exit_manner(entry),
@@ -137,6 +138,7 @@ def room_of(w, rid):
         "mark_rooms": p.mark_rooms(w, rid),
         "path_rooms": p.path_rooms(w, rid),
         "roads": p.roads(w, rid),
+        "path_arms": p.path_arms(w, rid),
         "course_kinds": water.course_kinds(w, rid),
         "waded": water.waded(w, rid),
         "pool": water.pool_shape(w, rid),

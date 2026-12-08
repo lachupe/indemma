@@ -145,6 +145,9 @@ func secret_unknown(map: MapCatalogue, id: String, direction: String) -> bool:
 		return false
 	return BakedEdges.secret(map, id, direction) and not TypedRead.dict(secrets, id).has(direction)
 
+func way_shown(map: MapCatalogue, from: String, to: String, direction: String) -> bool:
+	return not enabled or (visited.has(from) and visited.has(to) and not secret_unknown(map, from, direction))
+
 func exits(map: MapCatalogue, id: String) -> Dictionary:
 	if not enabled:
 		return map.rooms[id]["exits"]

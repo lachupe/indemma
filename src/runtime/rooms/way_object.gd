@@ -424,16 +424,13 @@ func wall_family(view: MapRoomView) -> String:
 		family = view.masonry if WallKits.available(view.masonry) else ""
 	return family
 
-## Hangs the door's name over the window, as the room's door entry on that side gives it (MapPresentation.door_label()), at the
-## window's height: none where the room's words show the door from one face only (`shown_face`), nor over a secret's cover (draw_state()).
 func labelled(view: MapRoomView) -> void:
 	var side: int = Grid.SIDES.find(direction())
 	if side < 0 or side >= view.door_entries.size():
 		return
 	var entry: Dictionary = view.door_entries[side]
 	if entry.is_empty() and _catalogue != null and is_found():
-		# A secret the room was built without (unfound: no entry then) and the finder has found since: the map's entry for it now.
-		entry = BakedEdges.entry_on(_catalogue, str((row["faces"][face] as Dictionary).get("room", "")), side)
+		entry = KnownExits.entry_on(_catalogue, str((row["faces"][face] as Dictionary).get("room", "")), side)
 	if entry.is_empty() or int(entry.get("shown_face", 0)) != 0:
 		return
 	var text: String = str(entry.get("label", ""))

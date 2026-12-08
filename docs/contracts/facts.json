@@ -6675,6 +6675,41 @@
    "drawn_check": "tests/wall_kits_smoke.gd",
    "ticket": "",
    "state": "settled"
+  },
+  {
+   "id": "discovery.known_exits",
+   "sees": "what the player is shown of the baked exits, doors and trodden paths under Discovery mode: the baked rows stay the whole map, and the game takes out what the player has not earned: an exit, its target, far end, road and door entry through a secret not found; a door's name the bake read from the far room's way back (`name_from`) while that way back is a secret not found; a door entry the room across gives (`said_by`) while its way is a secret not found; a trodden path's leaving arm through a secret not found, and its far end's and pivot's arms until both its rooms were entered (DiscoveryPolicy.way_shown()); the bake writes no player state",
+   "stage": "game runtime",
+   "owner": "src/runtime/profile/known_exits.gd",
+   "record": "data/world/rooms.json.gz (an exit's `name_from`, a room's `path_arms`: {dir, arm, course {from, to, dir}, leaving}); data/world/edges.json.gz (`exit_doors` and a door's `entry`: `name_from`, `said_by`)",
+   "readers": [
+    "src/runtime/rooms/way_object.gd",
+    "src/runtime/rooms/room_exits.gd",
+    "src/runtime/rooms/map_room_view.gd",
+    "src/runtime/rooms/room_sides.gd",
+    "src/runtime/features/far_ways.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "BakedEdges\\.(label|entry_on)\\(|BakedRooms\\.record\\([^)]*\"roads\"|BakedRooms\\.value\\([^)]*\"path_arms\"|BakedRooms\\.exit_value\\([^)]*\"door_name\"",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/profile/known_exits.gd"
+     ],
+     "known": [],
+     "removed_by": "C3 of the split (Discovery over baked rows, one reader)"
+    }
+   ],
+   "guards": [
+    "tests/path_floors_smoke.gd",
+    "tests/outdoor_doors_smoke.gd"
+   ],
+   "drawn_check": "tests/outdoor_doors_smoke.gd (check_burrow: a found secret's name that only the unvisited far room gives stands over no leaf); tests/path_floors_smoke.gd (Discovery: no arm on a path's far end or pivot before both rooms were entered)",
+   "ticket": "the split's fast tier, C3 (storage bake-model/switch/SPLIT-FAST-TIER.md)",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

@@ -39,8 +39,6 @@ static func build_of(owner: EdgeWays, catalogue: MapCatalogue, made: Array[EdgeW
 	return {"schema": SCHEMA, "rooms": catalogue.rooms.size(), "counts": counts, "edges": edges, "doors": doors,
 		"exit_doors": exit_doors(catalogue, ids), "unplaced": unplaced(catalogue)}
 
-## The door facts of every room's own exits (the one writer: the rooms step does not write them): {"room:direction": {secret,
-## seamless, delayed, label}}, only the exits where one of them is set.
 static func exit_doors(catalogue: MapCatalogue, ids: Array) -> Dictionary:
 	var out: Dictionary = {}
 	for id: Variant in ids:
@@ -49,9 +47,11 @@ static func exit_doors(catalogue: MapCatalogue, ids: Array) -> Dictionary:
 			if not own.has(direction):
 				continue
 			var entry: Dictionary = own[direction]
+			var named: Dictionary = MapPresentation.named_door(catalogue, str(id), direction, entry)
 			var facts: Dictionary = {"secret": MapPresentation.secret_door(entry), "seamless": MapPresentation.seamless_door(entry),
-				"delayed": MapPresentation.delayed_door(entry),
-				"label": MapPresentation.door_label(MapPresentation.named_door(catalogue, str(id), direction, entry))}
+				"delayed": MapPresentation.delayed_door(entry), "label": MapPresentation.door_label(named)}
+			if named.has("name_from"):
+				facts["name_from"] = named["name_from"]
 			if bool(facts["secret"]) or bool(facts["seamless"]) or bool(facts["delayed"]) or not str(facts["label"]).is_empty():
 				out["%s:%s" % [id, direction]] = facts
 	return out

@@ -108,8 +108,7 @@ static func ways_of(catalogue: MapCatalogue, id: String) -> Array[Dictionary]:
 	return found
 
 static func words(catalogue: MapCatalogue, from: String, direction: String, to: String) -> String:
-	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
-	if policy.enabled and (not policy.visited.has(from) or not policy.visited.has(to) or policy.secret_unknown(catalogue, from, direction)):
+	if not KnownExits.course_shown(catalogue, from, to, direction):
 		return ""
 	if BakedRooms.deathtrap(catalogue, to):
 		return ""

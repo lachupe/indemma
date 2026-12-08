@@ -17,8 +17,11 @@ def exit_doors_of(step, rid):
         if direction not in own:
             continue
         entry = own[direction]
-        label = p.door_label(p.named_door(step, rid, direction, entry))
+        named = p.named_door(step, rid, direction, entry)
+        label = p.door_label(named)
         facts = {"secret": p.secret_door(entry), "seamless": p.seamless_door(entry), "delayed": p.delayed_door(entry), "label": label}
+        if named.get("name_from"):
+            facts["name_from"] = named["name_from"]
         if facts["secret"] or facts["seamless"] or facts["delayed"] or label:
             out["%s:%s" % (rid, direction)] = facts
     return out
