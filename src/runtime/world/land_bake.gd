@@ -153,15 +153,6 @@ static func drop(terrain: Node3D) -> void:
 static func available() -> bool:
 	return RenderingServer.get_rendering_device() != null
 
-static func warm_materials() -> Array[ShaderMaterial]:
-	var made: Array[ShaderMaterial] = []
-	var natural: bool = GraphicsSettings.live_land_light() == "natural"
-	for define: String in ["LAND_BAKE", "LAND_SAMPLED"]:
-		var material := ShaderMaterial.new()
-		material.shader = variant(define, natural and define == "LAND_SAMPLED")
-		made.append(material)
-	return made
-
 func setup(ring_material: ShaderMaterial, detail_texels: int, ring_mesh: Mesh) -> void:
 	live = ring_material
 	texels = detail_texels
