@@ -6,6 +6,16 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-08 — The game starts on the lowest settings on an AMD Radeon Pro 5300M Mac, and a Minimum preset joins Game > Graphics.
+
+## 2026-12-08 — An edit to a room's hand readings that does not change any height, such as a floor material, no longer makes the bake solve every region's room heights again.
+
+## 2026-12-08 — FIX.987: the dry run on main's world (10 ledges drawn again, every ground ladder on the land) recorded
+
+## 2026-12-08 — Ledges up cliff faces are drawn again where their notch survives on the final land (10 today); every other ground ladder stands on the ground (FIX.987, FIX.533)
+
+## 2026-12-08 — The land's built groups (towns, caves) and room heights no longer depend on Python's hash order (FIX.984)
+
 ## 2026-12-08 — The rule that no shader declares more than 16 texture inputs is now decided (ADR 0293).
 
 ## 2026-12-08 — test_quick_gate is split into three Python modules that run in parallel in the gate (the slowest 116 s, was 225-280 s), so it stops timing out at 300 s under load.
@@ -287,13 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-05 — Graphics settings have a "Dim when unused" row: a game window out of use draws 10 frames a second by default, 30, or every frame (Off).
 
 ## 2026-12-05 — Doors inside miniatures (towns and buildings drawn at a smaller scale) now show their leaves and secret covers instead of empty arches.
-
-## 2026-12-05 — A moor side whose exit is one-way no longer shows the neighbouring room's way into Rivendell (7487 east, 7488 south; 43 such sides).
-
-## 2026-12-05 — An exit to several rooms is drawn to the room whose way leads back (Sinister-looking Cave 6919 up to 119854; 12 such exits).
-
-## 2026-12-05 — Arrows of ways up and down in caves stand in the cave's hollow, not in the rock past it.
-
-## 2026-12-05 — A way up in a cave is never seated past its own room's wall; the storey under it meets it.
-
-## 2026-12-05 — A house model now faces the same way in the game and the bake, so a house no longer shows two doors on one way (118096).
