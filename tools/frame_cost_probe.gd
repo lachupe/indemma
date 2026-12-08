@@ -27,7 +27,8 @@ extends SceneTree
 # --alt-repeat=N: that row N times, for a median of the pairs when the clock moves.
 # --alt-land=res://x.gdshader: the same for the land's rings (world_terrain.gdshader), in the row `alt_shader`.
 # --bake: the game's own land bake at --bake-detail=low|medium|high (Graphics > Land detail; without --bake the probe sets
-# it off), the rows live_ring0 (ring 0 held live) and baked_ring0 (from the bake) alternating, --bake-repeat=N pairs.
+# it off), the rows live_ring0 (ring 0 held live, rings 1-7 baked), baked_ring0, live_far (rings 1-7 held live, ring 0
+# baked) and baked_far (all from the bake) alternating, --bake-repeat=N times.
 # surf_mountain_off, surf_ground_off, surf_both_off: the land's picture surfaces off (land_surfaces()), every run.
 # fine_off: Graphics > Fine ground off for the row (fine_ground()), --fine-repeat=N times; with --shot also DIR/<room>-fine_off.png.
 # The shots are taken with the HUD hidden.
@@ -506,9 +507,9 @@ func land_mesh(cut: String) -> void:
 	print("FC land_mesh %s" % cut)
 
 ## Ring 0 from the bake (true) or held live (false, for the rows beside it: base_pair), until the next call.
-func baked_ring0(on: bool) -> void:
-	app.world_terrain.land_bake.held_live = not on
-	app.world_terrain.land_bake.draw_from_levels(on)
+func baked_rings(near: bool, far: bool) -> void:
+	app.world_terrain.land_bake.held_live = not (near and far)
+	app.world_terrain.land_bake.draw_from_levels(near, far)
 
 ## Graphics > Fine ground, as the dialog sets it (WorldTerrain hands it to the rings each frame).
 func fine_ground(on: bool) -> void:
@@ -636,8 +637,10 @@ func measure_room() -> void:
 	if HeadlessWorld.flag("bake"):
 		await bake_land()
 		for repeat: int in range(int(HeadlessWorld.argument("bake-repeat", "1"))):
-			rows.append(["live_ring0", baked_ring0.bind(false), baked_ring0.bind(true)])
+			rows.append(["live_ring0", baked_rings.bind(false, true), baked_rings.bind(true, true)])
 			rows.append(["baked_ring0", func() -> void: pass, func() -> void: pass])
+			rows.append(["live_far", baked_rings.bind(true, false), baked_rings.bind(true, true)])
+			rows.append(["baked_far", func() -> void: pass, func() -> void: pass])
 	rows.append(["rings_outer_hidden", land_rings.bind(false, false), land_rings.bind(false, true)])
 	rows.append(["hud_hidden", func() -> void: set_canvas(false), func() -> void: set_canvas(true)])
 	rows.append(["all_geometry_hidden", func() -> void:
@@ -691,10 +694,10 @@ func measure_room() -> void:
 		fine_ground(true)
 		await wait(1.0)
 		if app.world_terrain.land_bake != null:
-			baked_ring0(true)
+			baked_rings(true, true)
 			await wait(1.0)
 			await shot("baked")
-			baked_ring0(false)
+			baked_rings(false, false)
 			await wait(1.0)
 	for row: Array in rows:
 		var label: String = row[0]

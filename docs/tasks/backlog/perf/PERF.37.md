@@ -6,6 +6,8 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "Bake reshaping"
+stage: "gate"
+branch: "perf/38-far-rings-merged"
 ---
 
 # PERF.37 — Land rings as hollow squares: no coarser ring rasterised and discarded under the finer one (Terrain3D's ring meshes)
@@ -44,11 +46,30 @@ Assigned 2026-12-06 to Bake reshaping, with a Fable advisory review before imple
 [Terrain3D study](../../../reviews/terrain3d-study-2026-11-27.md), item 2. Rings 1-7 cost ~3 ms at play zoom
 ([performance](../../../current/performance.md#the-lands-cost)); the gain is likelier zoomed out (FEAT.198).
 
+## Decisions and evidence (2026-12-06)
+
+Fable's design review (<storage>/bake-model/switch/FABLE-PERF-37-38-15-DESIGN.md, section 1), decided by Fable: no
+Terrain3D tile assembly; one mesh function that leaves out the quads the finer ring always covers, shrunk by one guard
+quad, so every left-out triangle lies strictly inside the `inner` discard at every snap offset: the same pixels by
+construction. The `inner` discard, band, skirts, Ring0Tiles and LandBake are untouched; no shader change.
+
 ## Handoff / resume
 
-Updated: 2026-11-27
-Commit: ticket only
-Implemented: nothing
-Validation: none
-Next action: measure the coarse rings' fragment share zoomed out on the tour, then build ring 1 hollow
-Blockers / unverified: the gain is unmeasured
+Updated: 2026-12-08
+Commit: branch perf/38-far-rings-merged (carries PERF.37's hollow rings with PERF.38, origin/main b7ac87b6e merged in)
+Implemented: as below; unchanged by the merge (`land_rings.gd` merged clean).
+Validation: tests/land_rings_smoke.gd green on the merged branch (57 checks).
+Next action: lands with PERF.38's branch once the coordinating session has reviewed the merge.
+Blockers / unverified: the gain alone (no A-B of the holes apart from the far bake).
+
+Earlier state (2026-12-06):
+Updated: 2026-12-06
+Commit: branch perf/37-hollow-rings (from feat/split)
+Implemented: `src/runtime/world/land_rings.gd` (LandRings: spacing, grid, coarse, centre, half, square, period, hole,
+arrays) owns the ring geometry; `world_terrain.gd` loses ring_spacing/ring_grid/ring_coarse/ring_arrays and the ring
+constants, `follow_point()`/`build_rings()`/`ring0_cut_frame()` ask LandRings. Holes: ring 1 44 x 44 quads (both forms
+of ring 0), rings 2-7 45 x 45 (22 % of each ring's triangles).
+Validation: tests/land_rings_smoke.gd green (every snap offset, both ring 0 forms, mesh rules; fails with no guard quad).
+Next action: once feat/split runs on a current store: the probe A-B (frame_cost_probe at play zoom and --zoom=1500, two
+commits), the tour for the record, one pair of off-screen pictures as a zero diff; quick gate.
+Blockers / unverified: the gain; map tests on the branch (feat/split's store record names a world pack gone from the store).

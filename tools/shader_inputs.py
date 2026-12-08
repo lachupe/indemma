@@ -12,8 +12,8 @@ RENDERER_COMPATIBILITY and its siblings), once as a RenderingDevice renderer (`r
 its size); "used" is those whose name is read in code reachable from `vertex`, `fragment`, `light` or `sky`. The engine's own
 textures (shadow atlases, lightmaps) come on top of both and are not counted.
 
-Variants made in code, such as LandBake.variant()'s defines in front of the land shader, are listed in
-tests/shader_inputs_ratchet.json ("variants"): one place to name a new one. The base variant (no defines) is always counted.
+Variants made in code by defines in front of a shader are listed in tests/shader_inputs_ratchet.json ("variants"):
+one place to name a new one; the land's variants are shader files of their own (src/runtime/world/land_materials). The base variant (no defines) is always counted.
 """
 import argparse
 import json
