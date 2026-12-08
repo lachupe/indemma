@@ -88,7 +88,7 @@ var surface: WorldSurfaceScript:
 var materials: Array[ShaderMaterial] = []
 var _near_bound: int = -1
 var _near_window: NearWindow = null
-var _said_local: bool = false
+var _said_local: Dictionary[String, bool] = {}
 var rings: Array[MeshInstance3D] = []
 ## Every material that stands on the surface: the rings' and the distant map's and the horizon's.
 var bound: Array[ShaderMaterial] = []
@@ -699,7 +699,7 @@ func land_changed() -> void:
 	if land_bake != null:
 		land_bake.changed()
 
-func land_changed_in(cells: Array[Rect2]) -> void:
+func land_changed_in(cells: Array[Rect2], source: String) -> void:
 	if land_bake == null:
 		return
 	var region: Array[Rect2] = []
@@ -707,10 +707,10 @@ func land_changed_in(cells: Array[Rect2]) -> void:
 		region.append(cells_xz(rect, origin))
 	var before: int = int(land_bake.stats["requeued"])
 	land_bake.changed_in(region)
-	if not _said_local and not cells.is_empty():
-		_said_local = true
-		print("WorldTerrain: the first local land change: cells %s, world xz %s, %d units queued" % [cells, region,
-			int(land_bake.stats["requeued"]) - before])
+	if not _said_local.has(source) and not cells.is_empty():
+		_said_local[source] = true
+		print("WorldTerrain: the first local land change from %s: cells %s, world xz %s, %d units queued" % [source, cells,
+			region, int(land_bake.stats["requeued"]) - before])
 
 static func cells_xz(cells: Rect2, at: Vector3i) -> Rect2:
 	var west: float = (cells.position.x - float(at.x)) * Grid.SIZE
@@ -725,7 +725,7 @@ func mask_taken(whole: bool, cells: Rect2) -> void:
 		land_changed()
 	elif cells.has_area():
 		var region: Array[Rect2] = [cells]
-		land_changed_in(region)
+		land_changed_in(region, "the room mask's arrival")
 
 ## The layout's GroundHeight where it reads a grid, the fine one or today's coarse heights (the near texture is cut from
 ## it), else null.
@@ -788,7 +788,7 @@ func follow_near(at: Vector2) -> void:
 		for each: ShaderMaterial in materials:
 			paint.bind(each)
 		if moved:
-			land_changed_in(LandHeight.near_changed(before, ground.near.rect()))
+			land_changed_in(LandHeight.near_changed(before, ground.near.rect()), "the near window")
 		else:
 			land_changed()
 
@@ -1108,7 +1108,7 @@ func update_mask_now(catalogue: MapCatalogue, window: MapWindow) -> void:
 	takeup._frame_work_us += Time.get_ticks_usec() - started_usec - _build_us
 	textures.update_sight(catalogue)
 	if local:
-		land_changed_in(cells)
+		land_changed_in(cells, "the grounds")
 	else:
 		land_changed()
 
