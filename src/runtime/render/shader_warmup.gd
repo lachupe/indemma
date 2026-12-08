@@ -833,6 +833,17 @@ func read_kinds() -> void:
 			recorded_count += 1
 			recorded.append(kind)
 
+func take_twins() -> Array:
+	var made: Array[Dictionary] = []
+	for kind: Dictionary in twins():
+		if _take(kind):
+			made.append(kind)
+	var drawable: Array[Dictionary] = []
+	for kind: Dictionary in kinds:
+		if int(kind["f"]) != ANY_FORMAT or str(kind["m"]).begins_with(NODE):
+			drawable.append(kind)
+	return [drawable, made]
+
 ## Takes a kind into the set if it is new: whether it was.
 func _take(kind: Dictionary) -> bool:
 	var id: String = kind_id(kind)
@@ -1151,12 +1162,9 @@ func begin(force: bool = false) -> void:
 	if settings == null:
 		settings = live_settings(needs)
 	proven = not sentinel_key.is_empty() and sentinel_key in SafeStart.verdicts(verdicts_path)["ok"]
-	var made: Array[Dictionary] = []
-	for kind: Dictionary in twins():
-		if _take(kind):
-			made.append(kind)
-	var drawable: Array[Dictionary] = kinds.filter(func(kind: Dictionary) -> bool:
-		return int(kind["f"]) != ANY_FORMAT or str(kind["m"]).begins_with(NODE))
+	var taken: Array = take_twins()
+	var drawable: Array[Dictionary] = taken[0]
+	var made: Array[Dictionary] = taken[1]
 	var parts: Array = pick(drawable, recorded, made, twins_after and pass_mode == Pass.BACKGROUND, needs, settings, place,
 		proven)
 	_queue = parts[0]

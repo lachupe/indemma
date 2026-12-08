@@ -34,17 +34,10 @@ func shipped_set() -> Dictionary:
 	var warmup := ShaderWarmup.new()
 	warmup.record_path = ""
 	warmup.read_kinds()
-	var made: Array[Dictionary] = []
-	for each: Dictionary in warmup.twins():
-		if warmup._take(each):
-			made.append(each)
-	var drawable: Array[Dictionary] = []
-	for each: Dictionary in warmup.kinds:
-		if int(each["f"]) != ShaderWarmup.ANY_FORMAT or str(each["m"]).begins_with(ShaderWarmup.NODE):
-			drawable.append(each)
+	var taken: Array = warmup.take_twins()
 	warmup.free()
 	var none: Array[Dictionary] = []
-	return {"drawable": drawable, "twins": made, "record": none, "needs": ShaderWarmup.read_needs(ShaderWarmup.SHIPPED)}
+	return {"drawable": taken[0], "twins": taken[1], "record": none, "needs": ShaderWarmup.read_needs(ShaderWarmup.SHIPPED)}
 
 
 func pick(shipped: Dictionary, settings: Dictionary, place: String, proven: bool, table: Variant = null) -> Array:
