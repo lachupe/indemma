@@ -21,7 +21,10 @@ import os
 import re
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from bake import paths as store_paths  # noqa: E402
+
+ROOT = store_paths.ROOT
 DATA = os.path.join(ROOT, 'tests', 'shader_inputs_ratchet.json')
 FAMILIES = ('rd', 'compatibility')
 ENTRY_POINTS = ('vertex', 'fragment', 'light', 'sky')
