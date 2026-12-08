@@ -2,7 +2,7 @@
 """No shader variant declares more than 16 texture inputs on any renderer (ADR 0293, PERF.60; hardening plan S6:
 macOS OpenGL lets a fragment shader read 16 textures on every Mac). tools/shader_inputs.py counts every `.gdshader` under src/
 with its includes and defines, as Forward+ and as Compatibility, and for the variants code makes (tests/shader_inputs_ratchet.json
-"variants", LandBake.variant()). The shaders over the rule today are exempt by name with their present count as a ceiling that may
+"variants"); the land's variants are shader files of their own, each drawn through a material in src/runtime/world/land_materials. The shaders over the rule today are exempt by name with their present count as a ceiling that may
 only fall: the test fails when one rises, when an unlisted variant goes over, and when a ceiling stands above the present count.
 Shaders under the limit are not recorded.
 
@@ -77,16 +77,17 @@ class TheTree(unittest.TestCase):
         problems = si.check(si.count_all(data), data)
         self.assertEqual(problems, [], '\n'.join(problems))
 
-    def test_every_variant_the_land_code_makes_is_named(self):
-        data = si.load_data()
-        named = {tuple(sorted(v['defines'])) for v in data['variants']['src/runtime/world/shaders/world_terrain.gdshader']}
-        made = set()
-        with open(os.path.join(ROOT, 'src', 'runtime', 'world', 'land_bake.gd'), encoding='utf-8') as handle:
-            for define in re.findall(r'variant\("(LAND_\w+)"', handle.read()):
-                made.add(define)
-        for define in sorted(made):
-            self.assertIn((define,), named, '%s is made by LandBake.variant(); name it in tests/shader_inputs_ratchet.json' % define)
-
+    def test_every_land_variant_material_draws_a_counted_shader(self):
+        counted = {row['shader'] for row in si.count_all(si.load_data())}
+        folder = os.path.join(ROOT, 'src', 'runtime', 'world', 'land_materials')
+        drawn = set()
+        for name in sorted(os.listdir(folder)):
+            if name.endswith('.tres'):
+                with open(os.path.join(folder, name), encoding='utf-8') as handle:
+                    drawn.update(re.findall(r'path="res://([^"]+\.gdshader)"', handle.read()))
+        self.assertTrue(drawn)
+        for shader in sorted(drawn):
+            self.assertIn(shader, counted, '%s is a land variant; tools/shader_inputs.py must count it' % shader)
 
 if __name__ == '__main__':
     unittest.main()

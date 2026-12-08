@@ -100,8 +100,8 @@ tests/NAME.gd -- --map=...` runs one test and prints only the verdict lines and 
 ## shader_inputs.py (texture inputs per shader)
 
 **For**: count the texture inputs every `.gdshader` under `src/` declares, as Forward+ and as Compatibility, with its
-includes and defines followed and the variants code makes (`LandBake.variant()`'s defines in front of the land shader,
-named in `tests/shader_inputs_ratchet.json`). **The rule is decided** (ADR 0293; the user, 2026-12-08: "Ok, lets do for 16 always"): no shader variant
+includes and defines followed and any variant code makes by defines in front of a shader (named in
+`tests/shader_inputs_ratchet.json`; the land's five variants are shader files of their own, each with a saved material). **The rule is decided** (ADR 0293; the user, 2026-12-08: "Ok, lets do for 16 always"): no shader variant
 declares more than 16 texture inputs on any renderer (macOS OpenGL, the lowest bar's run, gives a fragment shader 16; `rd` is Forward+ and Mobile, one source).
 `tests/test_shader_inputs.py` (fast tier) holds the tree to it. The land variants over 16 are exempt by name, each with its
 present count as a ceiling that may only fall: the test fails when one rises, when an unlisted variant goes over, and when a

@@ -2,7 +2,18 @@ extends Node
 
 const SHADER: Shader = preload("res://src/runtime/world/shaders/world_terrain.gdshader")
 const LandBakePlan = preload("res://src/runtime/world/land_bake_plan.gd")
-const LEVEL_UNITS: Array[float] = [64.0, 192.0, 512.0]
+const VARIANT_MATERIALS: Dictionary[String, ShaderMaterial] = {
+	"": preload("res://src/runtime/world/land_materials/world_terrain.tres"),
+	"LAND_LIT": preload("res://src/runtime/world/land_materials/world_terrain_lit.tres"),
+	"LAND_BAKE": preload("res://src/runtime/world/land_materials/world_terrain_bake.tres"),
+	"LAND_SAMPLED": preload("res://src/runtime/world/land_materials/world_terrain_sampled.tres"),
+	"LAND_SAMPLED LAND_LIT": preload("res://src/runtime/world/land_materials/world_terrain_sampled_lit.tres"),
+}
+const LandRingsScript = preload("res://src/runtime/world/land_rings.gd")
+const LEVEL_UNITS: Array[float] = [64.0, 192.0, 512.0, 2048.0, 8192.0, 32768.0]
+const NEAR_LEVELS: int = 3
+const FAR_TEXELS: int = 1024
+const SLOTS: int = 3
 const DETAIL_TEXELS: Dictionary[String, int] = {"low": 1024, "medium": 1536, "high": 2048}
 const CHUNK: int = 64
 const PASSES: int = LandBakePlan.PASSES
@@ -39,6 +50,9 @@ class Level:
 
 var texels: int = 0
 var live: ShaderMaterial
+var materials: Array[ShaderMaterial] = []
+var _slots: Array[PackedInt32Array] = []
+var _sampled: Array[bool] = []
 var levels: Array[Level] = []
 var _bake_shader: Shader
 var _sampled_shader: Shader
@@ -75,26 +89,53 @@ var _marker: int = -1
 var _marker_low: int = -1
 var _marked: bool = false
 
-static func variant(define: String, lit: bool = false) -> Shader:
-	var shader := Shader.new()
-	var defines: String = "#define %s" % define + ("\n#define LAND_LIT" if lit else "")
-	shader.code = SHADER.code.replace("shader_type spatial;", "shader_type spatial;\n" + defines)
-	return shader
+static func variant_material(define: String, lit: bool = false) -> ShaderMaterial:
+	var defines := PackedStringArray()
+	if not define.is_empty():
+		defines.append(define)
+	if lit:
+		defines.append("LAND_LIT")
+	return VARIANT_MATERIALS[" ".join(defines)]
 
-static func level_texels(_index: int, detail_texels: int) -> int:
-	return detail_texels
+static func variant(define: String, lit: bool = false) -> Shader:
+	return variant_material(define, lit).shader
+
+static func level_texels(index: int, detail_texels: int) -> int:
+	return detail_texels if index < NEAR_LEVELS else FAR_TEXELS
 
 static func level_chunks(index: int, detail_texels: int) -> int:
 	return level_texels(index, detail_texels) / CHUNK
 
+static func level_texel(index: int, detail_texels: int) -> float:
+	return LEVEL_UNITS[index] / float(level_texels(index, detail_texels))
+
+static func level_spacing(index: int, detail_texels: int) -> float:
+	var texel: float = level_texel(index, detail_texels)
+	for ring: int in range(LandRingsScript.LEVELS):
+		if LandRingsScript.spacing(ring) >= texel:
+			return LandRingsScript.spacing(ring)
+	return LandRingsScript.spacing(LandRingsScript.LEVELS - 1)
+
 static func chunk_subdivisions(index: int, detail_texels: int) -> int:
 	var units: float = LEVEL_UNITS[index] * float(CHUNK) / float(level_texels(index, detail_texels))
-	return maxi(1, int(ceil(units / GRID_STEP)) - 1)
+	return maxi(1, int(ceil(units / maxf(GRID_STEP, level_texel(index, detail_texels)))) - 1)
+
+static func slots_for(inner_half: float) -> PackedInt32Array:
+	var first: int = LEVEL_UNITS.size() - 1
+	for index: int in range(LEVEL_UNITS.size()):
+		if LEVEL_UNITS[index] * 0.5 > inner_half:
+			first = index
+			break
+	var slots := PackedInt32Array()
+	for slot: int in range(SLOTS):
+		slots.append(mini(first + slot, LEVEL_UNITS.size() - 1))
+	return slots
 
 static func bake_order(count: int) -> Array[int]:
-	var order: Array[int] = [count - 1]
-	for index: int in range(count - 1):
-		order.append(index)
+	var order: Array[int] = [mini(NEAR_LEVELS, count) - 1]
+	for index: int in range(count):
+		if index != order[0]:
+			order.append(index)
 	return order
 
 static func way_out(catalogue: MapCatalogue, id: String, most: int = 4000) -> String:
@@ -127,7 +168,7 @@ static func frame(terrain: Node3D, hidden: bool) -> void:
 			var made: Node = (load("res://src/runtime/world/land_bake.gd") as GDScript).new()
 			made.name = "LandBake"
 			terrain.add_child(made)
-			made.setup(terrain.materials[0], int(DETAIL_TEXELS[detail]), terrain.rings[0].mesh)
+			made.setup(terrain.materials, int(DETAIL_TEXELS[detail]), terrain.rings[0].mesh)
 			terrain.land_bake = made
 	var bake: Node = terrain.land_bake
 	if bake == null:
@@ -141,7 +182,7 @@ static func frame(terrain: Node3D, hidden: bool) -> void:
 		drop(terrain)
 		return
 	if not bake.drawing and not bake.held_live and bake.warmed():
-		bake.draw_from_levels(true)
+		bake.draw_from_levels(true, true)
 
 static func drop(terrain: Node3D) -> void:
 	if terrain.land_bake == null:
@@ -157,14 +198,16 @@ static func warm_materials() -> Array[ShaderMaterial]:
 	var made: Array[ShaderMaterial] = []
 	var natural: bool = GraphicsSettings.live_land_light() == "natural"
 	for define: String in ["LAND_BAKE", "LAND_SAMPLED"]:
-		var material := ShaderMaterial.new()
-		material.shader = variant(define, natural and define == "LAND_SAMPLED")
-		made.append(material)
+		made.append(variant_material(define, natural and define == "LAND_SAMPLED"))
 	return made
 
-func setup(ring_material: ShaderMaterial, detail_texels: int, ring_mesh: Mesh) -> void:
-	live = ring_material
+func setup(ring_materials: Array[ShaderMaterial], detail_texels: int, ring_mesh: Mesh) -> void:
+	materials = ring_materials
+	live = materials[0]
 	texels = detail_texels
+	for index: int in range(materials.size()):
+		_slots.append(slots_for(LandRingsScript.inner_half(index)))
+		_sampled.append(false)
 	_ring_mesh = ring_mesh
 	_bake_shader = variant("LAND_BAKE")
 	_lit = GraphicsSettings.live_land_light() == "natural"
@@ -373,6 +416,7 @@ func set_up_tile(tile: LandBakePlan.Plan) -> void:
 			material.set_shader_parameter(name, live.get_shader_parameter(name))
 		for name: String in BAKE_SET:
 			material.set_shader_parameter(name, BAKE_SET[name])
+		material.set_shader_parameter("spacing", level_spacing(tile.level, texels))
 		material.set_shader_parameter("bake_pass", bake_pass)
 		_quads[bake_pass].mesh = plane
 		_quads[bake_pass].position = Vector3(middle.x, 0.0, middle.y)
@@ -567,31 +611,42 @@ func bind_level(index: int) -> void:
 	var level: Level = levels[index]
 	if live == null or level.origin == Vector2(INF, INF):
 		return
-	if not level.textures.is_empty():
-		live.set_shader_parameter("bake_colour_%d" % index, level.textures[0])
-		live.set_shader_parameter("bake_bump_%d" % index, level.textures[1])
-		live.set_shader_parameter("bake_cover_%d" % index, level.textures[2])
-	live.set_shader_parameter("bake_valid_%d" % index, level.valid_texture)
-	live.set_shader_parameter("bake_rect_%d" % index, Vector4(level.origin.x, level.origin.y, level.units, level.texels))
+	for ring: int in range(materials.size()):
+		for slot: int in range(SLOTS):
+			if _slots[ring][slot] != index:
+				continue
+			var material: ShaderMaterial = materials[ring]
+			if not level.textures.is_empty():
+				material.set_shader_parameter("bake_colour_%d" % slot, level.textures[0])
+				material.set_shader_parameter("bake_bump_%d" % slot, level.textures[1])
+				material.set_shader_parameter("bake_cover_%d" % slot, level.textures[2])
+			material.set_shader_parameter("bake_valid_%d" % slot, level.valid_texture)
+			material.set_shader_parameter("bake_rect_%d" % slot, Vector4(level.origin.x, level.origin.y, level.units, level.texels))
 
 func set_lit(on: bool, full: Shader) -> void:
 	_full_shader = full
 	if on != _lit:
 		_lit = on
 		_sampled_shader = variant("LAND_SAMPLED", on)
-	if live != null:
-		live.shader = _sampled_shader if drawing else _full_shader
+	_show()
 
-func draw_from_levels(on: bool) -> void:
-	drawing = on
-	live.shader = _sampled_shader if on else _full_shader
-	if on:
+func draw_from_levels(near: bool, far: bool) -> void:
+	for ring: int in range(materials.size()):
+		_sampled[ring] = near if ring == 0 else far
+	drawing = near or far
+	_show()
+	if drawing:
 		for index: int in range(levels.size()):
 			bind_level(index)
 
+func _show() -> void:
+	for ring: int in range(materials.size()):
+		materials[ring].shader = _sampled_shader if _sampled[ring] else _full_shader
+
 func release() -> void:
-	if live != null:
-		live.shader = _full_shader
+	for ring: int in range(materials.size()):
+		_sampled[ring] = false
+	_show()
 	drawing = false
 	var rd: RenderingDevice = RenderingServer.get_rendering_device()
 	for level: Level in levels:
