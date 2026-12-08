@@ -4,7 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); on the user's own word a landed ticket no picture judges goes to `user` by `task_index.py stage ID ask-user --why=...` (ADR 0294); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 97, gate 30, package 0, baking 0, shots 13, live 0, user 48 (188 in flight).
+Counts: fixing 97, gate 29, package 0, baking 0, shots 14, live 0, user 48 (188 in flight).
 
 ## fixing (97) — a worker is on it
 
@@ -106,7 +106,7 @@ Counts: fixing 97, gate 30, package 0, baking 0, shots 13, live 0, user 48 (188 
 - [MAPEDIT.1317](../../docs/tasks/backlog/mapedits/MAPEDIT.1317.md) why are this walls used in thie internals of this city? (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [FIX.726](../../docs/tasks/backlog/fixes/FIX.726.md) 113239 S: its closed side is keyed on 113238's line 3 cells away (a o… (open, P3) — no branch — verification 2026-12-01: failed, see the record
 
-## gate (30) — branch pushed, waiting for or in the quick gate
+## gate (29) — branch pushed, waiting for or in the quick gate
 
 - [FIX.996](../../docs/tasks/backlog/fixes/FIX.996.md) macOS Intel release crashes at start-up in the shader warm-up (SIGILL… (open, P0) — claude/fix-996-patch-draw-bounded-09038f — no note
 - [FEAT.556](../../docs/tasks/backlog/features/FEAT.556.md) A Minimum graphics preset, applied before the first start on fragile… (open, P1) — claude/youthful-napier-987721 — no note
@@ -129,7 +129,6 @@ Counts: fixing 97, gate 30, package 0, baking 0, shots 13, live 0, user 48 (188 
 - [FEAT.520](../../docs/tasks/backlog/features/FEAT.520.md) The fx seam and the first spell looks (client only) (open, P2) — feat/fx-520 — no note
 - [FEAT.521](../../docs/tasks/backlog/features/FEAT.521.md) The rest of the spell effects that already arrive (client only) (open, P2) — feat/fx-521 — no note
 - [FEAT.553](../../docs/tasks/backlog/features/FEAT.553.md) Ambience stingers: a quiet steady bed per biome plus random single so… (open, P2) — feat/bed-stingers-553 — no note
-- [FEAT.558](../../docs/tasks/backlog/features/FEAT.558.md) Release notes (What's new) shown by the launcher while it updates (needs-verification, P2) — claude/feat-release-notes-ec44a5 — no note
 - [FIX.509](../../docs/tasks/backlog/fixes/FIX.509.md) Walked rooms still deeper than wading depth after FIX.497 (open, P2) — fix/walk-depth-rest — no note
 - [FIX.571](../../docs/tasks/backlog/fixes/FIX.571.md) Props flush with the floor fight it: flower beds, fountain and pool,… (open, P2) — fix/lane7-props-drawing — no note
 - [FIX.731](../../docs/tasks/backlog/fixes/FIX.731.md) B10a follow-up: a plate grows to hold its way-down opening only where… (open, P2) — fix/plate-holds-opening-731 — no note
@@ -147,12 +146,13 @@ none
 
 none
 
-## shots (13) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (14) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
 - [FIX.818](../../docs/tasks/backlog/fixes/FIX.818.md) Crash (signal 11) in EquipmentDoll.place_cells on opening the invento… (needs-verification, P0) — fix/doll-crash-818 — prove red on 2bf649aade only on the exit LEAK count when run alone (checks pass); waits for FIX.986 (the exit walk stops before the script keeper)
 - [FEAT.475](../../docs/tasks/backlog/features/FEAT.475.md) UI foundations: UI scale, one highlight, tooltips that name, list row… (needs-verification, P1) — feat/ux-a-foundations — prove red on 2bf649aade only on the exit LEAK count when run alone (checks pass); waits for FIX.986 (the exit walk stops before the script keeper)
 - [FIX.914](../../docs/tasks/backlog/fixes/FIX.914.md) found.json carries an echo of the previous bake's land: levels offset… (needs-verification, P1) — no branch — landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.975](../../docs/tasks/backlog/fixes/FIX.975.md) Identical bakes give different world.json and heights.json: run timin… (needs-verification, P1) — fix/warm-read-back — landed 2026-12-07; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FEAT.558](../../docs/tasks/backlog/features/FEAT.558.md) Release notes (What's new) shown by the launcher while it updates (needs-verification, P2) — claude/feat-release-notes-ec44a5 — landed 2026-12-08; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.669](../../docs/tasks/backlog/fixes/FIX.669.md) town_sides_smoke: lids missing or wrong at 11905, 1983, 2044, 1389 (needs-verification, P2) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.862](../../docs/tasks/backlog/fixes/FIX.862.md) Logged in while the game still loads: the room card stays 'At the men… (needs-verification, P2) — no branch — prove red on 2bf649aade only on the exit LEAK count when run alone (checks pass); waits for FIX.986 (the exit walk stops before the script keeper)
 - [FIX.864](../../docs/tasks/backlog/fixes/FIX.864.md) Before login the start windows stand right of the middle: the hidden… (needs-verification, P2) — no branch — prove red on 2bf649aade only on the exit LEAK count when run alone (checks pass); waits for FIX.986 (the exit walk stops before the script keeper)

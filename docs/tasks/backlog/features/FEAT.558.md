@@ -6,8 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "7ff9459868f2 2026-12-08"
+stage: "shots"
 branch: "claude/feat-release-notes-ec44a5"
+stage_note: "landed 2026-12-08; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.558 — Release notes (What's new) shown by the launcher while it updates
