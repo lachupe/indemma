@@ -14,7 +14,8 @@ if not __package__:
 
 from bake import map_seed, paths
 from tools.layout_editor.export import (
-    DRAFT_NAME, draft_baseline, drawn_layout, exit_touches, export_draft, export_layout, overlap_groups, read_moves, text_field,
+    DRAFT_NAME, draft_baseline, drawn_layout, exit_touches, export_draft, export_layout, overlap_groups, read_moves,
+    room_details, text_field,
 )
 
 EXPORT_LOCK = Lock()
@@ -103,6 +104,10 @@ class LayoutEditorServer(ThreadingHTTPServer):
         with EXPORT_LOCK:
             return export_layout(self.layout_path, name, self.map_path, root=self.root)
 
+    def room_details(self, key):
+        with EXPORT_LOCK:
+            return room_details(key, self.map_path, root=self.root)
+
     def export_draft(self, name):
         source = draft_path(self.drafts, name)
         out = self.root / "tools/place_by_hand" / f"layout_editor_{name}.json"
@@ -160,6 +165,11 @@ class LayoutEditorHandler(BaseHTTPRequestHandler):
             if len(names) != 1:
                 raise ValueError("provide one name to open")
             self.send_json(self.server.open_layout(names[0]))
+        elif method == "GET" and route == "/api/room":
+            keys = parse_qs(query, keep_blank_values=True).get("key", [])
+            if len(keys) != 1 or not keys[0].strip():
+                raise ValueError("provide one room key")
+            self.send_json(self.server.room_details(keys[0]))
         elif method == "GET" and route == "/api/drafts":
             self.send_json(list_drafts(self.server.drafts))
         elif route.startswith("/api/drafts/") and method in ("GET", "PUT"):

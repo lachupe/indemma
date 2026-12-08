@@ -30,8 +30,10 @@ def write_json(path, data):
     path.write_text(json.dumps(data), encoding="utf-8")
 
 
-def make_room(number, key, name, exits=(), area=AREA):
+def make_room(number, key, name, exits=(), area=AREA, description=""):
     items = [("id", str(number)), ("name", name), ("terrain", "CAVERN"), ("area", area), ("coord", "100 200 30")]
+    if description:
+        items.append(("description", description))
     for direction, targets, flags in exits:
         items.append(("exit", map_seed.Exit(direction, [("to", str(target)) for target in targets] +
                                             [("exitflag", flag) for flag in flags])))
@@ -278,6 +280,54 @@ class LayoutEditorExport(unittest.TestCase):
         self.assertEqual(set(rooms_by_id(lower_level)), {OUTSIDE, GALLERY})
         with self.assertRaisesRegex(ValueError, "realised in another frame"):
             self.open_layout(REALISED)
+
+    def test_world_opens_every_room_drawn_in_the_world_frame(self):
+        view = self.open_layout(" wOrLd ")
+        self.assertEqual(view["open"], {"requested": " wOrLd ", "kind": "world", "name": "World"})
+        self.assertEqual(view["frame"], {"id": "", "kind": "world", "grid": 1.0})
+        self.assertEqual(set(rooms_by_id(view)), {OUTSIDE, GALLERY, OTHER_AREA})
+        self.assertEqual(view["storeys"], [0, 1])
+
+    def test_entrances_follow_the_outside_rooms_and_attach_inside(self):
+        layout = json.loads(self.layout_path.read_text())
+        layout["spaces"][SPACE].update(front_room=str(OUTSIDE), front_side=2, front_into=str(WEST), door=0)
+        layout["spaces"][NESTED].update(front_room=str(EAST), front_side=2, front_into=str(VAULT), door=0)
+        layout["spaces"][REALISED].update(front_room=str(OUTSIDE), front_side=2, front_into=str(GALLERY), door=0)
+        layout["portals"] = {
+            SPACE: [
+                [f"{OUTSIDE} east", "door", "(10.4, -9.75)", "(1, 1)", 270, 0],
+                [f"{OTHER_AREA} down", "stairwell", "(10.25, -9.75)", "(0, 0)", 0, 1],
+            ],
+            NESTED: [
+                [f"{EAST} east", "door", "(11, -9.75)", "(1, 1)", 270, -2],
+                [f"{GALLERY} down", "stairwell", "(500, 300)", "(0, 0)", 0, -8],
+            ],
+        }
+        write_json(self.layout_path, layout)
+        main = {"space": SPACE, "name": "The Glass Caves", "x": 10.4, "y": -9.75, "storey": 0,
+                "facing": 270, "look": "door", "front_room": f"mm:{OUTSIDE}"}
+        fallback = {"space": REALISED, "name": "Open gallery", "x": 10.5, "y": -9.75, "storey": 0,
+                    "facing": 270, "look": "front", "front_room": f"mm:{OUTSIDE}"}
+        projected = {"space": NESTED, "name": "Silt Vault", "x": 10.75, "y": -9.75, "storey": 0,
+                     "facing": 0, "look": "stairwell", "front_room": f"mm:{EAST}"}
+        self.assertCountEqual(self.open_layout("world")["entrances"], [
+            main, {**main, "x": 10.25, "storey": 1, "facing": 0, "look": "stairwell"}, fallback, projected,
+        ])
+        self.assertCountEqual(self.open_layout(AREA)["entrances"], [main, fallback, projected])
+        self.assertEqual(self.open_layout("10.35,-10,10.45,-9.5,0,0")["entrances"], [main])
+        space = self.open_layout(SPACE)
+        self.assertEqual(space["attach"], {"front_room": f"mm:{OUTSIDE}", "front_side": 2, "front_into": "mume:81010",
+                                          "inside_side": 0, "front_stair": ""})
+        self.assertEqual(space["entrances"], [
+            {"space": NESTED, "name": "Silt Vault", "x": 11, "y": -9.75, "storey": -2, "facing": 270,
+             "look": "door", "front_room": f"mm:{EAST}"},
+        ])
+        miniature = self.open_layout(REALISED)
+        self.assertTrue(miniature["read_only"])
+        self.assertEqual(miniature["frame"]["id"], "")
+        self.assertEqual(set(rooms_by_id(miniature)), {GALLERY})
+        self.assertEqual(miniature["attach"]["front_into"], f"mm:{GALLERY}")
+        self.assertEqual(miniature["entrances"], [projected])
 
     def test_mapedit_references_are_explicit_and_open(self):
         root = self.root

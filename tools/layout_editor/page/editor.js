@@ -1,10 +1,12 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { descriptionExcerpt } from './details.js';
 import { MoveHistory, applyDraftMoves, sameMoves, squeezeRoom, translateRoom, updateMoves } from './moves.js';
 
 const STOREY_SPACING = 2;
 const TILE_SCALE = 0.88;
 const EXIT_LIFT = 0.008;
+const ENTRANCE_LIFT = 0.025;
 const VIEW_FOV = 45;
 const VIEW_SLOPE = Math.tan(THREE.MathUtils.degToRad(VIEW_FOV / 2));
 const CLIP_DISTANCE = 100000;
@@ -13,6 +15,8 @@ const BUILDING = 0xb1916e;
 const CAVERN = 0x505962;
 const DRAG_THRESHOLD = 4;
 const MAPEDIT_FILL = 0xff36c9;
+const ENTRANCE_COLOR = 0xffc96b;
+const ENTRANCE_SIZE = 13;
 const EXIT_STYLES = {
   touching: { color: 0xd9e6d9, order: 3 },
   distant: { color: 0xff9a4f, order: 4, dashed: true },
@@ -20,6 +24,8 @@ const EXIT_STYLES = {
   broken: { color: 0xff4b55, order: 6, dashed: true },
 };
 const CARDINAL_OFFSETS = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] };
+const FRONT_SIDES = ['west', 'north', 'east', 'south'];
+const EXIT_NAMES = { w: 'West', n: 'North', e: 'East', s: 'South', u: 'Up', d: 'Down' };
 const ARROW_OFFSETS = { ArrowUp: [0, 1], ArrowRight: [1, 0], ArrowDown: [0, -1], ArrowLeft: [-1, 0] };
 const terrainColors = new Map(Object.entries({
   FOREST: 0x4c8158, BRUSH: 0x4c8158, FIELD: 0x8eab65,
@@ -33,6 +39,9 @@ const canvas = $('map');
 const viewport = $('map-view');
 const status = $('status');
 const roomLabel = $('room-label');
+const detailsPanel = $('room-details');
+const entrancesToggle = $('entrances-toggle');
+const entranceDialog = $('entrance-dialog');
 const viewToggle = $('view-toggle');
 const layerList = $('layer-list');
 const snapSelect = $('snap');
@@ -55,6 +64,7 @@ const raycaster = new THREE.Raycaster();
 const storeyPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0));
 const orbitDirection = new THREE.Vector3(0.65, 1, 0.9).normalize();
 const floors = new Map();
+const roomDetails = new Map();
 const selectionDrawing = new THREE.Group();
 scene.add(selectionDrawing);
 let storeys = [];
@@ -84,6 +94,10 @@ let savedDraft;
 let savedMoves = new Map();
 let missingDraftKeys = [];
 let activeMapedit;
+let entranceTexture;
+let showEntrances = true;
+let hoveredRoom;
+let detailsKey;
 
 function showStatus(message, error = false) {
   status.textContent = message;
@@ -96,6 +110,68 @@ async function requestJson(url, options, fallback) {
   const result = await response.json();
   if (!response.ok) throw new Error(result.error || fallback);
   return result;
+}
+
+function getRoomDetails(key) {
+  if (!roomDetails.has(key)) {
+    const entry = {};
+    entry.promise = requestJson(`/api/room?${new URLSearchParams({ key })}`, undefined, 'Unable to load room details.')
+      .then((details) => {
+        entry.details = details;
+        if (hoveredRoom === key) scheduleFrame();
+      }, (error) => {
+        entry.error = error.message;
+      });
+    roomDetails.set(key, entry);
+  }
+  return roomDetails.get(key);
+}
+
+function hideRoomDetails() {
+  if (detailsPanel.contains(document.activeElement)) canvas.focus({ preventScroll: true });
+  detailsKey = undefined;
+  detailsPanel.hidden = true;
+}
+
+async function showRoomDetails(room) {
+  detailsKey = room.key;
+  const content = $('room-details-content');
+  const message = $('room-details-status');
+  $('room-details-name').textContent = room.name || 'Unnamed room';
+  $('room-details-key').textContent = room.key;
+  content.hidden = true;
+  message.textContent = 'Loading room details…';
+  message.classList.remove('error');
+  detailsPanel.hidden = false;
+  detailsPanel.scrollTop = 0;
+  const entry = getRoomDetails(room.key);
+  await entry.promise;
+  if (detailsKey !== room.key) return;
+  if (entry.error) {
+    message.textContent = entry.error;
+    message.classList.add('error');
+    return;
+  }
+  const details = entry.details;
+  message.textContent = '';
+  $('room-details-terrain').textContent = details.terrain || 'Unknown';
+  $('room-details-area').textContent = details.area || 'Unknown';
+  $('room-details-description').textContent = details.description || 'No description in the map.';
+  $('room-details-mapedits').textContent = details.mapedits.join(', ') || 'None';
+  $('room-details-hand').textContent = details.hand ? 'Yes' : 'No';
+  const exits = details.exits.map(({ dir, to, to_name }) => {
+    const item = document.createElement('li');
+    const target = to_name ? `${to_name} (${to})` : to ?? 'Unmapped';
+    item.textContent = `${EXIT_NAMES[dir]} · ${target}`;
+    return item;
+  });
+  if (exits.length === 0) {
+    const item = document.createElement('li');
+    item.textContent = 'No exits';
+    exits.push(item);
+  }
+  $('room-details-exits').replaceChildren(...exits);
+  content.hidden = false;
 }
 
 function hasUnsavedMoves() {
@@ -217,7 +293,7 @@ function fitView(rooms) {
   if (!rooms.length) return;
   const bounds = new THREE.Box3();
   const point = new THREE.Vector3();
-  for (const { x, y, w, h } of rooms) {
+  for (const { x, y, w = 0, h = 0 } of rooms) {
     bounds.expandByPoint(point.set(x - w / 2, 0, -y - h / 2));
     bounds.expandByPoint(point.set(x + w / 2, 0, -y + h / 2));
   }
@@ -271,6 +347,7 @@ function buildTiles(floor, overlapping) {
   const handRings = [];
   const mapeditRings = [];
   const overlapRings = [];
+  const frontRings = [];
   const transform = new THREE.Matrix4();
   const color = new THREE.Color();
   rooms.forEach(({ key, x, y, w, h, terrain, hand, mapedits }, index) => {
@@ -286,6 +363,18 @@ function buildTiles(floor, overlapping) {
     if (hand) rectangleSegments(handRings, x, -y, width * 0.76, depth * 0.76, 0.004);
     if (mapedits?.length) rectangleSegments(mapeditRings, x, -y, width * 0.92, depth * 0.92, 0.006);
     if (highlighted && overlap) rectangleSegments(overlapRings, x, -y, width, depth, 0.009);
+    if (key === view.attach?.front_into) {
+      rectangleSegments(frontRings, x, -y, w * 0.99, h * 0.99, 0.014);
+      rectangleSegments(frontRings, x, -y, w * 0.94, h * 0.94, 0.014);
+      const side = FRONT_SIDES[view.attach.inside_side];
+      if (side) {
+        const [dx, dz] = CARDINAL_OFFSETS[side[0]];
+        const edgeX = x + dx * w / 2;
+        const edgeZ = -y + dz * h / 2;
+        frontRings.push(edgeX - dz * w / 4, 0.016, edgeZ - dx * h / 4,
+          edgeX + dz * w / 4, 0.016, edgeZ + dx * h / 4);
+      }
+    }
   });
   group.add(tiles);
   floor.tiles = tiles;
@@ -293,6 +382,46 @@ function buildTiles(floor, overlapping) {
   addLines(group, handRings, 0xffffff, 2);
   addLines(group, mapeditRings, 0xff65cd, 2);
   addLines(group, overlapRings, 0xff4b55, 2);
+  addLines(group, frontRings, ENTRANCE_COLOR, 8);
+}
+
+function makeEntranceTexture() {
+  const icon = document.createElement('canvas');
+  icon.width = icon.height = 32;
+  const context = icon.getContext('2d');
+  context.beginPath();
+  context.arc(16, 16, 11, 0, 2 * Math.PI);
+  context.lineWidth = 9;
+  context.strokeStyle = '#14191c';
+  context.stroke();
+  context.lineWidth = 5;
+  context.strokeStyle = '#fff';
+  context.stroke();
+  return new THREE.CanvasTexture(icon);
+}
+
+function buildEntrances(floor) {
+  if (!floor.entrances.length) return;
+  const sites = new Map();
+  for (const entrance of floor.entrances) {
+    const { x, y, space } = entrance;
+    const key = `${x},${y}`;
+    if (!sites.has(key)) sites.set(key, { x, y, entries: new Map() });
+    sites.get(key).entries.set(space, entrance);
+  }
+  floor.entranceSites = [...sites.values()];
+  entranceTexture ??= makeEntranceTexture();
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(
+    floor.entranceSites.flatMap(({ x, y }) => [x, ENTRANCE_LIFT, -y]), 3));
+  const material = new THREE.PointsMaterial({
+    map: entranceTexture, size: ENTRANCE_SIZE, sizeAttenuation: false, color: ENTRANCE_COLOR,
+    transparent: true, depthTest: false, depthWrite: false,
+  });
+  floor.markers = new THREE.Points(geometry, material);
+  floor.markers.renderOrder = 9;
+  floor.markers.frustumCulled = false;
+  floor.group.add(floor.markers);
 }
 
 function addExit(room, key, end, style) {
@@ -377,12 +506,15 @@ function selectRooms(keys) {
 }
 
 function updateFloorVisibility() {
-  for (const [storey, { group }] of floors) {
+  for (const [storey, { group, markers }] of floors) {
     const offset = storey - activeStorey;
     const opacity = offset === 0 ? 1 : offset === 1 ? 0.08 : offset === -1 ? 0.2 : 0;
     group.visible = opacity > 0;
     group.renderOrder = offset === 1 ? 1 : 0;
-    for (const { material } of group.children) {
+    if (markers) markers.visible = showEntrances && offset === 0;
+    for (const object of group.children) {
+      if (object === markers) continue;
+      const { material } = object;
       const transparent = opacity < 1;
       if (material.transparent !== transparent) {
         material.transparent = transparent;
@@ -395,6 +527,14 @@ function updateFloorVisibility() {
   for (const button of layerList.children) {
     button.setAttribute('aria-pressed', String(Number(button.value) === activeStorey));
   }
+}
+
+function toggleEntrances() {
+  showEntrances = !showEntrances;
+  entrancesToggle.setAttribute('aria-pressed', String(showEntrances));
+  $('entrance-legend').hidden = !showEntrances || !view?.entrances.length;
+  updateFloorVisibility();
+  redraw();
 }
 
 function setActiveStorey(storey) {
@@ -434,11 +574,15 @@ function drawMap() {
     const group = new THREE.Group();
     group.position.y = storey * STOREY_SPACING;
     scene.add(group);
-    floors.set(storey, { group, rooms: [], exits: new Map() });
+    floors.set(storey, { group, rooms: [], exits: new Map(), entrances: [] });
   }
   for (const room of roomsByKey.values()) floors.get(room.storey).rooms.push(room);
+  for (const entrance of view.entrances) floors.get(entrance.storey).entrances.push(entrance);
   const overlapping = new Set(report?.overlaps.flat());
-  for (const floor of floors.values()) buildTiles(floor, overlapping);
+  for (const floor of floors.values()) {
+    buildTiles(floor, overlapping);
+    buildEntrances(floor);
+  }
   buildExits();
   updateFloorVisibility();
   drawSelection();
@@ -525,6 +669,8 @@ function highlightMapedit(ticket, keys) {
 
 function showLayout(opened, draft) {
   finishGesture(false);
+  hideRoomDetails();
+  if (entranceDialog.open) entranceDialog.close();
   view = opened;
   originals = new Map(view.rooms.map((room) => [room.key, room]));
   neighbors = new Map(view.rooms.map(({ key }) => [key, []]));
@@ -533,7 +679,7 @@ function showLayout(opened, draft) {
     neighbors.get(from).push(to);
     neighbors.get(to).push(from);
   }
-  const restored = applyDraftMoves(originals, draft?.moves ?? []);
+  const restored = applyDraftMoves(originals, view.read_only ? [] : draft?.moves ?? []);
   savedDraft = draft;
   savedMoves = restored.moves;
   showMissingDraftKeys(restored.missing);
@@ -544,14 +690,23 @@ function showLayout(opened, draft) {
   storeys = null;
   applyMoves(history.current);
 
-  const { open, frame } = view;
+  const { open, frame, attach, entrances } = view;
   $('layout-name').textContent = open.name ?? open.id ?? `Box ${open.box.join(', ')}`;
-  $('layout-frame').textContent = frame.kind === 'world' ? 'World frame' : `Frame ${frame.id}`;
+  const frameLabel = frame.kind === 'world' ? 'World frame' : `Frame ${frame.id}`;
+  $('layout-frame').textContent = view.read_only ? `${frameLabel} · Read only` : frameLabel;
+  const attachment = $('layout-attach');
+  const direction = FRONT_SIDES[attach?.front_side] ?? attach?.front_stair;
+  attachment.textContent = attach?.front_room ?
+    `Entrance from ${attach.front_room}${direction ? ` via its ${direction} exit` : ''}` : '';
+  attachment.hidden = !attachment.textContent;
   $('layout-summary').hidden = false;
-  $('layers').hidden = $('legend').hidden = $('edit-tools').hidden = !storeys.length;
+  $('layers').hidden = $('legend').hidden = !storeys.length;
+  $('edit-tools').hidden = !storeys.length || !!view.read_only;
+  entrancesToggle.disabled = !entrances.length;
+  $('entrance-legend').hidden = !showEntrances || !entrances.length;
   renderMapedits();
   showStatus(storeys.length ? '' : 'This layout contains no rooms.');
-  fitView([...roomsByKey.values()]);
+  fitView([...roomsByKey.values(), ...entrances]);
 }
 
 function showCheckStatus(message, error = false) {
@@ -593,10 +748,34 @@ async function openLayout(event) {
   const field = $('open-name');
   const name = field.value.trim();
   if (!name) {
-    showStatus('Enter a space, area, or box to open.', true);
+    showStatus('Enter world, a space, an area, or a box to open.', true);
     return;
   }
   if (await openPlace(name) && document.activeElement === field && field.value.trim() === name) canvas.focus();
+}
+
+function openEntrance(site) {
+  const entries = [...site.entries.values()];
+  const enter = async (space) => {
+    if (entranceDialog.open) entranceDialog.close();
+    if (await openPlace(space)) $('open-name').value = space;
+  };
+  if (entries.length === 1) {
+    enter(entries[0].space);
+    return;
+  }
+  const names = entries.map(({ space, name }) => {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = name;
+    button.title = space;
+    button.addEventListener('click', () => enter(space));
+    item.append(button);
+    return item;
+  });
+  $('entrance-list').replaceChildren(...names);
+  entranceDialog.showModal();
 }
 
 async function openPlace(place, draftName) {
@@ -626,7 +805,7 @@ async function openPlace(place, draftName) {
   } finally {
     if (openRequest === request) {
       openRequest = undefined;
-      saveDraftButton.disabled = !view;
+      saveDraftButton.disabled = !view || !!view.read_only;
     }
   }
 }
@@ -762,6 +941,25 @@ function aimRay({ x, y, width, height }) {
   raycaster.setFromCamera({ x: x / width * 2 - 1, y: 1 - y / height * 2 }, camera);
 }
 
+function entranceAt({ x, y, width, height }) {
+  const floor = floors.get(activeStorey);
+  if (!floor?.markers?.visible || x < 0 || y < 0 || x >= width || y >= height) return;
+  const projected = new THREE.Vector3();
+  let closest;
+  let distance = ENTRANCE_SIZE / 2 + 2;
+  camera.updateMatrixWorld();
+  for (const site of floor.entranceSites) {
+    projected.set(site.x, activeStorey * STOREY_SPACING + ENTRANCE_LIFT, -site.y).project(camera);
+    if (projected.z < -1 || projected.z > 1) continue;
+    const gap = Math.hypot((projected.x + 1) * width / 2 - x, (1 - projected.y) * height / 2 - y);
+    if (gap < distance) {
+      closest = site;
+      distance = gap;
+    }
+  }
+  return closest;
+}
+
 function roomAt(point) {
   const floor = floors.get(activeStorey);
   if (!floor?.rooms.length || point.x < 0 || point.y < 0 || point.x >= point.width || point.y >= point.height) return;
@@ -778,19 +976,34 @@ function pointOnStorey(point) {
 }
 
 function updateHover() {
+  hoveredRoom = undefined;
   if (!pointer || gesture) {
+    canvas.style.cursor = '';
     roomLabel.hidden = true;
     return;
   }
   const point = canvasPoint(pointer);
-  const room = roomAt(point);
-  roomLabel.hidden = !room;
-  if (!room) return;
+  const entrance = entranceAt(point);
+  const room = entrance ? undefined : roomAt(point);
+  canvas.style.cursor = entrance ? 'pointer' : '';
+  roomLabel.hidden = !entrance && !room;
+  if (roomLabel.hidden) return;
   const { x, y, width, height } = point;
-  $('room-name').textContent = room.name || 'Unnamed room';
-  $('room-where').textContent = `${room.key} · x ${room.x}, y ${room.y} · storey ${room.storey} · ${room.w} × ${room.h}`;
+  const excerpt = $('room-excerpt');
+  if (room) {
+    hoveredRoom = room.key;
+    const entry = getRoomDetails(room.key);
+    excerpt.textContent = entry.details ? descriptionExcerpt(entry.details.description) : '';
+    $('room-name').textContent = room.name || 'Unnamed room';
+    $('room-where').textContent = `${room.key} · x ${room.x}, y ${room.y} · storey ${room.storey} · ${room.w} × ${room.h}`;
+  } else {
+    excerpt.textContent = '';
+    $('room-name').textContent = [...entrance.entries.values()].map(({ name }) => name).join(', ');
+    $('room-where').textContent = entrance.entries.size === 1 ? 'Entrance' : `${entrance.entries.size} entrances`;
+  }
+  excerpt.hidden = !excerpt.textContent;
   const tickets = $('room-mapedits');
-  tickets.textContent = room.mapedits?.join(', ') ?? '';
+  tickets.textContent = room?.mapedits?.join(', ') ?? '';
   tickets.hidden = !tickets.textContent;
   roomLabel.style.left = `${Math.max(4, Math.min(x + 14, width - roomLabel.offsetWidth - 4))}px`;
   roomLabel.style.top = `${Math.max(4, Math.min(y + 14, height - roomLabel.offsetHeight - 4))}px`;
@@ -801,6 +1014,7 @@ function snapStep() {
 }
 
 function editSelection(change) {
+  if (view.read_only) return;
   const changed = [...selection].map((key) => change(roomsByKey.get(key)));
   applyMoves(history.commit(updateMoves(originals, moves, changed)), true);
 }
@@ -828,10 +1042,11 @@ function beginGesture(event) {
   controls.enabled = false;
   roomLabel.hidden = true;
   const start = canvasPoint(event);
+  const entrance = entranceAt(start);
   const room = roomAt(start);
-  const canMove = room && (!event.shiftKey || selection.has(room.key));
+  const canMove = !view.read_only && room && (!event.shiftKey || selection.has(room.key));
   const anchor = canMove ? pointOnStorey(start) : null;
-  gesture = { id: event.pointerId, start, room, anchor, shift: event.shiftKey, dragged: false };
+  gesture = { id: event.pointerId, start, room, entrance, anchor, shift: event.shiftKey, dragged: false };
 }
 
 function boxBounds(start, end) {
@@ -888,7 +1103,7 @@ function selectBox(start, end) {
 
 function finishGesture(commit) {
   if (!gesture) return;
-  const { id, room, rooms, start, end, shift, dragged } = gesture;
+  const { id, room, rooms, entrance, start, end, shift, dragged } = gesture;
   gesture = undefined;
   controls.enabled = true;
   selectionBox.hidden = true;
@@ -899,22 +1114,32 @@ function finishGesture(commit) {
     applyMoves(history.commit(moves));
   } else if (end) {
     selectBox(start, end);
-  } else if (!dragged && room && shift) {
-    if (!selection.delete(room.key)) selection.add(room.key);
-    drawSelection();
   } else if (!dragged) {
-    selectRooms(room ? [room.key] : []);
+    if (entrance) {
+      openEntrance(entrance);
+    } else {
+      if (room && shift) {
+        if (!selection.delete(room.key)) selection.add(room.key);
+        drawSelection();
+      } else {
+        selectRooms(room ? [room.key] : []);
+      }
+      if (room) showRoomDetails(room);
+    }
   }
   scheduleFrame();
 }
 
 function useShortcuts(event) {
-  if (event.defaultPrevented || event.altKey || draftDialog.open ||
-      event.target.closest?.('input, textarea, select, [contenteditable]')) return;
+  if (event.defaultPrevented || event.altKey || draftDialog.open || entranceDialog.open) return;
   const key = event.key.toLowerCase();
   const modified = event.ctrlKey || event.metaKey;
+  if (!modified && key === 'escape' && !detailsPanel.hidden) hideRoomDetails();
+  if (event.target.closest?.('input, textarea, select, [contenteditable]')) return;
   if (!modified && key === 't') {
     if (!event.repeat) toggleView();
+  } else if (!modified && key === 'e' && view) {
+    if (!event.repeat) toggleEntrances();
   } else if (activeStorey === undefined) {
     return;
   } else if (modified && key === 'z') {
@@ -976,11 +1201,14 @@ if (renderer) {
   saveDraftButton.addEventListener('click', openSaveDraft);
   draftForm.addEventListener('submit', saveDraft);
   $('draft-cancel').addEventListener('click', () => draftDialog.close());
+  $('entrance-cancel').addEventListener('click', () => entranceDialog.close());
   draftDialog.addEventListener('cancel', (event) => {
     if ($('draft-submit').disabled) event.preventDefault();
   });
   refreshDrafts();
   viewToggle.addEventListener('click', toggleView);
+  entrancesToggle.addEventListener('click', toggleEntrances);
+  $('room-details-close').addEventListener('click', hideRoomDetails);
   snapSelect.addEventListener('change', () => canvas.focus({ preventScroll: true }));
   resetButton.addEventListener('click', () => {
     finishGesture(false);
@@ -1009,6 +1237,6 @@ if (renderer) {
   });
   canvas.addEventListener('pointerleave', () => {
     pointer = undefined;
-    roomLabel.hidden = true;
+    updateHover();
   });
 }

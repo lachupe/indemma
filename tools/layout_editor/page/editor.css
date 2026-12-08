@@ -51,11 +51,14 @@ button[aria-pressed="true"] { background: #a4d6c6; border-color: #a4d6c6; color:
 
 h1 { margin: 0; font-size: 15px; font-weight: 670; }
 #layout-details { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 12px; color: var(--muted); }
-#view-toggle { margin-left: auto; white-space: nowrap; }
+#layout-attach { color: #ffc96b; font-size: 12px; margin-top: 3px; }
+#entrances-toggle { margin-left: auto; }
+#entrances-toggle, #view-toggle { white-space: nowrap; }
 kbd { margin-left: 4px; padding: 0 4px; border: 1px solid currentColor; border-radius: 3px; font-size: 11px; }
 #edit-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
 #workspace { display: grid; grid-template-columns: minmax(12rem, 17rem) minmax(0, 1fr); min-height: 0; }
+#workspace:has(#room-details:not([hidden])) { grid-template-columns: minmax(12rem, 17rem) minmax(0, 1fr) clamp(14rem, 26vw, 23rem); }
 #sidebar { overflow: auto; background: var(--panel); border-right: 1px solid var(--border); }
 #sidebar details { border-bottom: 1px solid var(--border); }
 #sidebar summary { padding: 11px 12px; font-weight: 650; cursor: pointer; }
@@ -74,7 +77,7 @@ kbd { margin-left: 4px; padding: 0 4px; border: 1px solid currentColor; border-r
 .mapedit-button { display: block; width: 100%; text-align: left; }
 .mapedit-button[aria-pressed="true"] { background: #522045; border-color: #ff65cd; color: #ffe3f7; }
 
-#draft-dialog {
+#draft-dialog, #entrance-dialog {
   width: min(28rem, calc(100vw - 24px));
   color: inherit;
   background: var(--panel);
@@ -83,7 +86,11 @@ kbd { margin-left: 4px; padding: 0 4px; border: 1px solid currentColor; border-r
   padding: 16px;
 }
 
-#draft-dialog::backdrop { background: #10191cbb; }
+#draft-dialog::backdrop, #entrance-dialog::backdrop { background: #10191cbb; }
+#entrance-dialog h2 { font-size: 15px; color: inherit; margin: 0 0 10px; }
+#entrance-list { max-height: 45dvh; overflow-y: auto; }
+#entrance-list button { width: 100%; text-align: left; }
+#entrance-cancel { margin-top: 10px; }
 #draft-form { display: grid; gap: 7px; }
 #draft-form h2 { margin: 0 0 6px; color: inherit; font-size: 16px; }
 #draft-form input, #draft-form textarea { width: 100%; }
@@ -177,6 +184,7 @@ h2 { margin: 0 4px 6px; color: var(--muted); font-size: 12px; font-weight: 650; 
 .mapedit { border: 1px solid #ff65cd; }
 .mapedit-highlight { background: #ff36c9; }
 .selected { border: 1px solid #ffed32; }
+.entrance { border: 2px solid #ffc96b; border-radius: 50%; }
 .overlap { background: #b32635; }
 .distant, .broken, .joined { height: 0; width: 15px; border-top: 2px solid; }
 .distant { border-top: 2px dashed #ff9a4f; }
@@ -185,9 +193,27 @@ h2 { margin: 0 4px 6px; color: var(--muted); font-size: 12px; font-weight: 650; 
 
 #room-label { max-width: min(90%, 27rem); padding: 7px 10px; overflow-wrap: anywhere; }
 #room-where { color: var(--muted); font: 12px ui-monospace, monospace; margin-top: 3px; }
+#room-excerpt { margin-top: 5px; }
 #room-mapedits { color: #ff9add; font-size: 12px; margin-top: 3px; }
 
+#room-details { min-width: 0; overflow: auto; overflow-wrap: anywhere; padding: 12px 14px; background: var(--panel); border-left: 1px solid var(--border); }
+.room-details-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.room-details-header h2 { margin: 0; font-size: 14px; }
+#room-details-name { margin: 14px 0 0; font-size: 17px; }
+#room-details-key { color: var(--muted); margin: 4px 0 12px; font: 12px ui-monospace, monospace; }
+#room-details dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 12px; font-size: 12px; }
+#room-details dt { color: var(--muted); }
+#room-details dd { margin: 0; }
+#room-details-description { white-space: pre-wrap; line-height: 1.5; }
+#room-details h4 { margin: 14px 0 6px; }
+#room-details-exits { display: grid; gap: 5px; list-style: none; padding: 0; margin: 0; }
+
+@media (max-width: 850px) {
+  #workspace:has(#room-details:not([hidden])) { grid-template-columns: minmax(12rem, 17rem) minmax(0, 1fr); }
+  #room-details { position: absolute; z-index: 1; bottom: 0; right: 0; width: min(23rem, 85vw); max-height: 55dvh; border-top: 1px solid var(--border); }
+}
+
 @media (max-width: 620px) {
-  #workspace { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  #workspace, #workspace:has(#room-details:not([hidden])) { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   #sidebar { max-height: 25dvh; border-right: 0; border-bottom: 1px solid var(--border); }
 }

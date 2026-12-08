@@ -100,6 +100,62 @@
    "state": "settled"
   },
   {
+   "id": "layout_editor.world_scope",
+   "sees": "the rooms opened by World: every room whose drawn frame in the resolved layout dump is empty",
+   "stage": "layout editor open",
+   "owner": "tools/layout_editor/export.py:selected_rooms",
+   "record": "tools/space_dump.gd:dump_all",
+   "readers": [
+    "tools/layout_editor/page/editor.js"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_layout_editor_export.py"
+   ],
+   "drawn_check": "tests/test_layout_editor_export.py (World includes realised rooms in the world frame and excludes rooms drawn in instances)",
+   "ticket": "FEAT.562",
+   "state": "settled"
+  },
+  {
+   "id": "layout_editor.entrances",
+   "sees": "which instance entrances appear in the opened view and where: the dumped portals in the outside rooms' frames, with markers at the drawn room's edge for projected outside rooms or a front with no visible portal",
+   "stage": "layout editor open",
+   "owner": "tools/layout_editor/export.py:selected_entrances",
+   "record": "tools/space_dump.gd:dump_all",
+   "readers": [
+    "tools/layout_editor/page/editor.js"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_layout_editor_export.py"
+   ],
+   "drawn_check": "tests/test_layout_editor_export.py (portals follow their outside room frames and the attachment identifies the room reached inside)",
+   "ticket": "FEAT.562",
+   "state": "settled"
+  },
+  {
+   "id": "layout_editor.room_details",
+   "sees": "the room name, description, terrain, area, exits and annotations shown on demand from the map seed and the editor's shared MAPEDIT and hand readers",
+   "stage": "layout editor room details",
+   "owner": "tools/layout_editor/export.py:room_details",
+   "record": "data/map/rooms",
+   "readers": [
+    "tools/layout_editor/server.py",
+    "tools/layout_editor/page/editor.js"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_layout_editor_server.py",
+    "tests/test_layout_editor_page.py"
+   ],
+   "drawn_check": "tests/test_layout_editor_server.py (the details endpoint returns the full room text and resolves exits to stable room keys)",
+   "ticket": "FEAT.562",
+   "state": "settled"
+  },
+  {
    "id": "room.key",
    "sees": "which room a row, a door, a find or a hand line belongs to: the key a file names a room by (mume:<server id>, else mm:<MMapper id> within the map's lineage; FIX.915, ADR 0255: never the map file's hash nor the room's words)",
    "stage": "2 found layer",

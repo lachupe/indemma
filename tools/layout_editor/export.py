@@ -23,6 +23,8 @@ MOVE_FIELDS = ("x", "y", "storey", "w", "h")
 EDITOR_AUTHOR = " (FEAT.562 layout editor)"
 DISPLAY_MODES = {"group", "hidden", "instance", "legendhome", "miniature", "portal"}
 DIRECTIONS = vocab.letters()
+FRONT_SIDES = ("west", "north", "east", "south")
+SIDE_OFFSETS = {"west": (-1, 0), "north": (0, 1), "east": (1, 0), "south": (0, -1)}
 ROOM_KEY = r"(?<![\w.:/-])(?:map|mm|mume):[0-9]+(?![\w:/-]|\.\d)"
 ROOM_IDS = re.compile(
     r"\b(?:rooms?(?:\s+ids?|\s*/\s*stable\s+keys)?|mmapper)(?:\s*[:=]\s*|\s+)\[?\s*"
@@ -133,13 +135,15 @@ def box_bounds(query):
     return [min(x1, x2), min(y1, y2), max(x1, x2), max(y1, y2), *sorted(levels)]
 
 
-def resolve_open(request, spaces, map_rooms, hand, root):
+def resolve_open(request, spaces, map_rooms, names):
     query = request.strip()
     folded = query.casefold()
+    if folded == "world":
+        return {"requested": request, "kind": "world", "name": "World"}
     if query in spaces:
         return {"requested": request, "kind": "space", "id": query}
 
-    matches = [(space_id, name) for space_id, name in space_names(spaces, hand, root) if name and name.casefold() == folded]
+    matches = [(space_id, name) for space_id, name in names.items() if name and name.casefold() == folded]
     if len(matches) > 1:
         choices = ", ".join(sorted(space_id for space_id, _ in matches))
         raise ValueError(f"multiple spaces named {query!r}. Choose a space id from {choices}")
@@ -160,7 +164,7 @@ def resolve_open(request, spaces, map_rooms, hand, root):
     box = box_bounds(query)
     if box is not None:
         return {"requested": request, "kind": "box", "box": box}
-    raise ValueError(f"unknown space or area {query!r}. Use a space id, name, or box")
+    raise ValueError(f"unknown space or area {query!r}. Use world, a space id, name, or box")
 
 
 def in_box(box, x, y, storey):
@@ -168,11 +172,13 @@ def in_box(box, x, y, storey):
     return x1 <= x <= x2 and y1 <= y <= y2 and (not levels or levels[0] <= storey <= levels[1])
 
 
-def selected_rooms(layout_rooms, opened, frame_id, map_rooms):
+def selected_rooms(layout_rooms, opened, frame_id, map_rooms, realised_space=None):
     selected = {}
     realised_outside = False
     for room_id in sorted(layout_rooms, key=int):
         frame, space, centre, storey, size, realised = layout_rooms[room_id]
+        if realised_space is not None and space != realised_space:
+            continue
         if frame != frame_id:
             realised_outside |= realised and space == frame_id
             continue
@@ -191,6 +197,67 @@ def selected_rooms(layout_rooms, opened, frame_id, map_rooms):
     if not selected and realised_outside:
         raise ValueError(f"space {frame_id!r} is realised in another frame. The dump only has its drawn positions")
     return selected
+
+
+def layout_room_key(room_id, map_rooms):
+    room = map_rooms.get(int(room_id)) if room_id else None
+    return room.key if room is not None else ""
+
+
+def space_attachment(record, map_rooms):
+    front_room = layout_room_key(record.get("front_room"), map_rooms)
+    front_into = layout_room_key(record.get("front_into"), map_rooms)
+    if not front_room and not front_into:
+        return None
+    return {"front_room": front_room, "front_side": record.get("front_side", -1), "front_into": front_into,
+            "inside_side": record.get("door", -1), "front_stair": record.get("front_stair", "")}
+
+
+def entrance_position(outside, direction):
+    _, _, centre, storey, size, _ = outside
+    x, y = vector_pair(centre)
+    width, height = vector_pair(size)
+    dx, dy = SIDE_OFFSETS.get(direction, (0, 0))
+    return x + dx * width / 2, y + dy * height / 2, storey
+
+
+def selected_entrances(layout, opened, frame_id, rooms, map_rooms, names, realised_space):
+    layout_rooms = layout["rooms"]
+    selected_ids = {room["id"] for room in rooms.values()}
+    restrict_to_rooms = realised_space is not None or opened["kind"] == "area"
+    box = opened.get("box")
+
+    def visible(source, outside_frame, at):
+        return (outside_frame == frame_id and (not restrict_to_rooms or source in selected_ids)
+                and (box is None or in_box(box, *at)))
+
+    for space_id, record in layout["spaces"].items():
+        if space_id == opened.get("id") or record.get("display") == "group":
+            continue
+        front = str(record.get("front_room") or "")
+        side = record.get("front_side", -1)
+        front_dir = FRONT_SIDES[side] if 0 <= side < len(FRONT_SIDES) else record.get("front_stair", "")
+        name = names[space_id] or space_id.removeprefix("space:").replace("-", " ").capitalize()
+        common = {"space": space_id, "name": name, "front_room": layout_room_key(front, map_rooms)}
+        main_visible = False
+        for key, look, centre, _, facing, storey in layout.get("portals", {}).get(space_id, ()):
+            source, separator, direction = key.partition(" ")
+            if not separator:
+                source, direction = front, front_dir
+            outside = layout_rooms.get(source)
+            outside_frame = outside[0] if outside else record.get("parent", WORLD)
+            at = entrance_position(outside, direction) if outside and outside[5] else (*vector_pair(centre), storey)
+            if visible(source, outside_frame, at):
+                x, y, storey = at
+                yield {**common, "x": x, "y": y, "storey": storey, "facing": facing, "look": look}
+                main_visible |= source == front and (not front_dir or direction == front_dir)
+        if not main_visible and front in layout_rooms:
+            outside = layout_rooms[front]
+            at = entrance_position(outside, front_dir)
+            if visible(front, outside[0], at):
+                x, y, storey = at
+                facing = record.get("front_fit", {}).get("facing", (side + 1) * 90 % 360)
+                yield {**common, "x": x, "y": y, "storey": storey, "facing": facing, "look": "front"}
 
 
 def footprints_overlap(first, second):
@@ -215,16 +282,20 @@ def drawn_layout(rooms):
     return DrawnLayout(cells, rects, {key: room.get("frame", WORLD) for key, room in rooms.items()})
 
 
+def room_ways(room, target_rooms):
+    for way in room.exits:
+        direction = DIRECTIONS.get(way.dir)
+        if direction is not None and exit_rule.is_exit(way.flags):
+            targets = exit_rule.targets(way.flags, (int(target) for target in way.to), target_rooms)
+            yield direction, dict.fromkeys(targets)
+
+
 def selected_exits(rooms, map_rooms, affected=None, *, drawn=None):
     if drawn is None:
         drawn = drawn_layout(rooms)
     for room_id, room in rooms.items():
-        for way in map_rooms[room_id].exits:
-            direction = DIRECTIONS.get(way.dir)
-            if direction is None:
-                continue
-            targets = exit_rule.targets(way.flags, (int(target) for target in way.to), rooms)
-            for target in dict.fromkeys(targets):
+        for direction, targets in room_ways(map_rooms[room_id], rooms):
+            for target in targets:
                 if target != room_id and (affected is None or room_id in affected or target in affected):
                     yield {"from": room["key"], "to": rooms[target]["key"], "dir": direction,
                            "ud": direction in "ud", "touching": exit_touches(drawn, room_id, target, direction)}
@@ -263,26 +334,67 @@ def overlap_groups(drawn):
     return sorted(groups)
 
 
+def editor_map(map_path):
+    seed = map_seed.read_cached(map_path if map_path is not None else paths.map_path())
+    return seed.by_id(), seed.by_key()
+
+
+def room_annotations(root, hand, selected, map_rooms, rooms_by_key):
+    hand_ids = hand_rooms(root, hand, map_rooms, rooms_by_key)
+    mapedits, titles = room_mapedits(root, selected, map_rooms, rooms_by_key)
+    return {room_id: {"hand": room_id in hand_ids,
+                      "mapedits": sorted(mapedits[room_id], key=lambda ticket: int(ticket.split(".")[1]))}
+            for room_id in selected}, titles
+
+
+def room_details(key, map_path=None, *, root=Path(paths.ROOT)):
+    map_rooms, rooms_by_key = editor_map(map_path)
+    room_id = room_reference(key, map_rooms, rooms_by_key)
+    if room_id is None:
+        raise FileNotFoundError(f"room {key!r} is missing from the map seed")
+    room = map_rooms[room_id]
+    hand = paths.read_json(root / HAND_PATH, missing_ok=True, default={})
+    annotations, _ = room_annotations(root, hand, {room_id}, map_rooms, rooms_by_key)
+    exits = []
+    for direction, targets in room_ways(room, map_rooms):
+        if targets:
+            exits.extend({"dir": direction, "to": map_rooms[target].key, "to_name": map_rooms[target].first("name", "")}
+                         for target in targets)
+        else:
+            exits.append({"dir": direction, "to": None, "to_name": ""})
+    return {"key": room.key, **{field: room.first(field, "") for field in ("name", "description", "terrain", "area")},
+            "exits": exits, **annotations[room_id]}
+
+
 def export_layout(layout_path, request, map_path=None, *, root=Path(paths.ROOT)):
     layout = paths.read_json(layout_path)
-    seed = map_seed.read_cached(map_path if map_path is not None else paths.map_path())
-    map_rooms = seed.by_id()
-    rooms_by_key = seed.by_key()
+    map_rooms, rooms_by_key = editor_map(map_path)
     hand = paths.read_json(root / HAND_PATH, missing_ok=True, default={})
-    opened = resolve_open(request, layout["spaces"], map_rooms, hand, root)
+    names = dict(space_names(layout["spaces"], hand, root))
+    opened = resolve_open(request, layout["spaces"], map_rooms, names)
     is_space = opened["kind"] == "space"
     frame_id = opened["id"] if is_space else WORLD
-    rooms = selected_rooms(layout["rooms"], opened, frame_id, map_rooms)
+    record = layout["spaces"].get(frame_id, {})
+    inside = layout["rooms"].get(str(record.get("front_into", "")))
+    realised_space = None
+    if inside and inside[5] and inside[1] == frame_id and inside[0] != frame_id:
+        realised_space, frame_id = frame_id, inside[0]
+    rooms = selected_rooms(layout["rooms"], opened, frame_id, map_rooms, realised_space)
     mapedit_titles = {}
     if rooms:
-        hand_ids = hand_rooms(root, hand, map_rooms, rooms_by_key)
-        mapedits, mapedit_titles = room_mapedits(root, rooms, map_rooms, rooms_by_key)
+        annotations, mapedit_titles = room_annotations(root, hand, rooms, map_rooms, rooms_by_key)
         for room_id, room in rooms.items():
-            room["hand"] = room_id in hand_ids
-            room["mapedits"] = sorted(mapedits[room_id], key=lambda ticket: int(ticket.split(".")[1]))
-    return {"open": opened, "frame": {"id": frame_id, "kind": "space" if is_space else "world", "grid": 1.0},
-            "rooms": list(rooms.values()), "exits": list(selected_exits(rooms, map_rooms)),
-            "storeys": sorted({r["storey"] for r in rooms.values()}), "mapedit_titles": mapedit_titles}
+            room.update(annotations[room_id])
+    entrances = list(selected_entrances(layout, opened, frame_id, rooms, map_rooms, names, realised_space))
+    result = {"open": opened, "frame": {"id": frame_id, "kind": "space" if frame_id else "world", "grid": 1.0},
+              "rooms": list(rooms.values()), "exits": list(selected_exits(rooms, map_rooms)),
+              "storeys": sorted({r["storey"] for r in rooms.values()} | {entry["storey"] for entry in entrances}),
+              "mapedit_titles": mapedit_titles, "entrances": entrances}
+    if is_space:
+        result["attach"] = space_attachment(record, map_rooms)
+    if realised_space is not None:
+        result["read_only"] = True
+    return result
 
 
 def text_field(document, field):

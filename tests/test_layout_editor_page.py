@@ -1,6 +1,7 @@
 # tier: fast
 import json
 import re
+import subprocess
 import unittest
 from html.parser import HTMLParser
 from http.client import HTTPResponse
@@ -55,6 +56,12 @@ class PageFiles(HTMLParser):
 
 
 class LayoutEditorPage(unittest.TestCase):
+    def test_page_javascript_syntax_and_description_excerpt(self):
+        for path in sorted((ASSETS / "page").glob("*.js")):
+            with self.subTest(path=path.name):
+                subprocess.run(["node", "--check", str(path)], check=True)
+        subprocess.run(["node", "tests/layout_editor_details.test.mjs"], cwd=ASSETS.parents[1], check=True)
+
     def get_asset(self, route):
         connection = MemoryConnection(f"GET {route} HTTP/1.1\r\nHost: localhost\r\n\r\n".encode())
         LayoutEditorHandler(connection, ("127.0.0.1", 0), SimpleNamespace(assets=ASSETS))

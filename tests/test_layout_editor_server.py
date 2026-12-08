@@ -35,7 +35,10 @@ class LayoutEditorServerTests(unittest.TestCase):
         root = Path(directory.name)
         seed_path = root / "seed"
         map_seed.write(seed_path, map_seed.Seed([], [
-            make_room(101, WEST, "Western Ledge", [("east", [102, 103], ["EXIT"]), ("up", [104], ["EXIT"])]),
+            make_room(101, WEST, "Western Ledge", [
+                ("east", [102, 103, 102], ["EXIT"]), ("up", [104], ["EXIT"]),
+                ("north", [103], ["NO_EXIT"]), ("down", [], ["EXIT"]),
+            ], description="A narrow ledge.\nThe cavern opens below."),
             make_room(102, EAST, "Eastern Ledge"),
             make_room(103, FAR, "Far Landing"),
             make_room(104, ABOVE, "Upper Landing"),
@@ -60,6 +63,7 @@ class LayoutEditorServerTests(unittest.TestCase):
         (vendor / "three.js").write_text("export {};", encoding="utf-8")
         (page / "outside.json").symlink_to(layout)
         write_ticket(root, 31, "open", f"Widen {WEST} and {ABOVE}.", title="Widen the ledges — both storeys")
+        write_json(root / "data/overlays/layout_hand.json", {"rooms": {WEST: {"local": {"space": SPACE}}}})
         with (
             mock.patch.dict(os.environ, {"MUME_STORAGE": str(root / "storage")}),
             mock.patch.object(ThreadingHTTPServer, "__init__", return_value=None),
@@ -134,6 +138,33 @@ class LayoutEditorServerTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertNotEqual(updated["saved"], first["saved"])
         self.assertEqual(self.request("GET", "/api/drafts/first-draft_1"), (200, updated))
+
+    def test_room_details_read_the_map_seed_and_shared_annotations(self):
+        status, details = self.request("GET", "/api/room?" + urlencode({"key": WEST}))
+        self.assertEqual(status, 200)
+        self.assertEqual(details, {
+            "key": WEST,
+            "name": "Western Ledge",
+            "description": "A narrow ledge.\nThe cavern opens below.",
+            "terrain": "CAVERN",
+            "area": "the Glass Valley",
+            "exits": [
+                {"dir": "e", "to": EAST, "to_name": "Eastern Ledge"},
+                {"dir": "e", "to": FAR, "to_name": "Far Landing"},
+                {"dir": "u", "to": ABOVE, "to_name": "Upper Landing"},
+                {"dir": "d", "to": None, "to_name": ""},
+            ],
+            "mapedits": ["MAPEDIT.31"],
+            "hand": True,
+        })
+        self.assertEqual(self.request("GET", "/api/room?key=map%3A101"), (200, details))
+        status, details = self.request("GET", "/api/room?" + urlencode({"key": EAST}))
+        self.assertEqual(status, 200)
+        self.assertEqual((details["description"], details["exits"], details["mapedits"], details["hand"]), ("", [], [], False))
+        for route in ("/api/room", "/api/room?key=", "/api/room?key=mm%3A102&key=mm%3A103"):
+            with self.subTest(route=route):
+                self.assertEqual(self.request("GET", route)[0], 400)
+        self.assertEqual(self.request("GET", "/api/room?key=mm%3A999")[0], 404)
 
     def assert_json_error(self, method, route, expected):
         status, error = self.request(method, route)
