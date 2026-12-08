@@ -2,12 +2,12 @@ extends Node
 
 const SHADER: Shader = preload("res://src/runtime/world/shaders/world_terrain.gdshader")
 const LandBakePlan = preload("res://src/runtime/world/land_bake_plan.gd")
-const VARIANT_MATERIALS: Dictionary[String, String] = {
-	"": "res://src/runtime/world/land_materials/world_terrain.tres",
-	"LAND_LIT": "res://src/runtime/world/land_materials/world_terrain_lit.tres",
-	"LAND_BAKE": "res://src/runtime/world/land_materials/world_terrain_bake.tres",
-	"LAND_SAMPLED": "res://src/runtime/world/land_materials/world_terrain_sampled.tres",
-	"LAND_SAMPLED LAND_LIT": "res://src/runtime/world/land_materials/world_terrain_sampled_lit.tres",
+const VARIANT_MATERIALS: Dictionary[String, ShaderMaterial] = {
+	"": preload("res://src/runtime/world/land_materials/world_terrain.tres"),
+	"LAND_LIT": preload("res://src/runtime/world/land_materials/world_terrain_lit.tres"),
+	"LAND_BAKE": preload("res://src/runtime/world/land_materials/world_terrain_bake.tres"),
+	"LAND_SAMPLED": preload("res://src/runtime/world/land_materials/world_terrain_sampled.tres"),
+	"LAND_SAMPLED LAND_LIT": preload("res://src/runtime/world/land_materials/world_terrain_sampled_lit.tres"),
 }
 const LandRingsScript = preload("res://src/runtime/world/land_rings.gd")
 const LEVEL_UNITS: Array[float] = [64.0, 192.0, 512.0, 2048.0, 8192.0, 32768.0]
@@ -95,7 +95,7 @@ static func variant_material(define: String, lit: bool = false) -> ShaderMateria
 		defines.append(define)
 	if lit:
 		defines.append("LAND_LIT")
-	return load(VARIANT_MATERIALS[" ".join(defines)]) as ShaderMaterial
+	return VARIANT_MATERIALS[" ".join(defines)]
 
 static func variant(define: String, lit: bool = false) -> Shader:
 	return variant_material(define, lit).shader
