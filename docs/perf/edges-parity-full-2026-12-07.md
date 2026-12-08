@@ -1,5 +1,5 @@
 ---
-status: evidence
+status: history
 checked: 2026-12-07
 ---
 # Full edges parity comparison
