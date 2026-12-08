@@ -21,7 +21,8 @@ from bake.room_facts.reads import cell_token, room_token  # noqa: E402
 
 WORDS = " A low wall of grey stone runs along the northern side, broken by an archway to the north."
 HAND_FAMILIES = ("natural", "stone")
-EDITS = ("words", "door", "layer")
+EDITS = ("words", "door", "layer", "look", "size")
+GROWTH_NAME = "hedge"
 
 
 class Inputs:
@@ -120,6 +121,32 @@ def differing(only, whole):
     return sorted("%s %s" % piece for piece in set(only.pieces) | set(whole.pieces) if only.pieces.get(piece) != whole.pieces.get(piece))
 
 
+def door_name(inputs, rid, direction, name=GROWTH_NAME):
+    def change(room):
+        room["exits"][direction]["door_name"] = name
+    return with_room(inputs, rid, change)
+
+
+def own_size(inputs, rid):
+    layout = copy.deepcopy(inputs.layout)
+    layout[rid]["own_size"] = not layout[rid].get("own_size", False)
+    return inputs.edited(layout=layout)
+
+
+def door_side(inputs, rid):
+    for direction in SIDES:
+        way = inputs.rooms[rid]["exits"].get(direction)
+        if way and "DOOR" in way["flags"] and way.get("door_name", "") != GROWTH_NAME:
+            return direction
+    return ""
+
+
+def stretched(inputs, rid):
+    piece = inputs.layout.get(rid) or {}
+    return any(len(piece.get("edge_rooms", [[]] * 4)[side]) > 1 and "DOOR" in (inputs.rooms[rid]["exits"].get(direction) or {}).get("flags", ())
+               for side, direction in enumerate(SIDES))
+
+
 def side_way(inputs, rid):
     for direction in SIDES:
         way = inputs.rooms[rid]["exits"].get(direction)
@@ -147,6 +174,12 @@ def edits_of(inputs):
     rid = picked(inputs, 0.75)
     stated = str((inputs.overlay["rooms"].get(rid) or {}).get("masonry", ""))
     found.append(("layer", rid, layer(inputs, rid, {"masonry": HAND_FAMILIES[1] if stated == HAND_FAMILIES[0] else HAND_FAMILIES[0]})))
+    rid = picked(inputs, 0.4, lambda room: bool(door_side(inputs, room)))
+    if rid:
+        found.append(("look", rid, door_name(inputs, rid, door_side(inputs, rid))))
+    rid = picked(inputs, 0.6, lambda room: stretched(inputs, room))
+    if rid:
+        found.append(("size", rid, own_size(inputs, rid)))
     return found
 
 
@@ -174,9 +207,10 @@ def measure(map_folder, layout, say=print):
         ok = same(step, only, whole)
         equal = equal and ok
         made = only.counts()
-        say("%-5s room %s: %s  decided %d records of %d (%.2f%%; %d made with those looked up), %d rooms, %d frames of %d, %d facts of %d, %.1f s" % (
+        moved = len({key for kind, key in set(base.pieces) | set(whole.pieces) if kind in per_room.BY_EDGE and base.pieces.get((kind, key)) != whole.pieces.get((kind, key))})
+        say("%-5s room %s: %s  decided %d records of %d (%.2f%%; %d moved; %d made with those looked up), %d rooms, %d frames of %d, %d facts of %d, %.1f s" % (
             name, rid, "only == whole" if ok else "DIFFERS", made["records"], counts["records_held"],
-            100.0 * made["records"] / max(counts["records_held"], 1), made["emitted"], made["rooms"], made["frames"], counts["frames"],
+            100.0 * made["records"] / max(counts["records_held"], 1), moved, made["emitted"], made["rooms"], made["frames"], counts["frames"],
             made["facts"], counts["facts_held"], took))
         if not ok:
             for line in differing(only, whole)[:12]:
