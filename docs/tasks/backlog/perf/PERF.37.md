@@ -6,6 +6,8 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "Bake reshaping"
+stage: "gate"
+branch: "perf/38-far-rings-merged"
 ---
 
 # PERF.37 — Land rings as hollow squares: no coarser ring rasterised and discarded under the finer one (Terrain3D's ring meshes)
@@ -53,6 +55,14 @@ construction. The `inner` discard, band, skirts, Ring0Tiles and LandBake are unt
 
 ## Handoff / resume
 
+Updated: 2026-12-08
+Commit: branch perf/38-far-rings-merged (carries PERF.37's hollow rings with PERF.38, origin/main b7ac87b6e merged in)
+Implemented: as below; unchanged by the merge (`land_rings.gd` merged clean).
+Validation: tests/land_rings_smoke.gd green on the merged branch (57 checks).
+Next action: lands with PERF.38's branch once the coordinating session has reviewed the merge.
+Blockers / unverified: the gain alone (no A-B of the holes apart from the far bake).
+
+Earlier state (2026-12-06):
 Updated: 2026-12-06
 Commit: branch perf/37-hollow-rings (from feat/split)
 Implemented: `src/runtime/world/land_rings.gd` (LandRings: spacing, grid, coarse, centre, half, square, period, hole,
