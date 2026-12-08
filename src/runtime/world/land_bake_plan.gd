@@ -2,8 +2,8 @@ extends RefCounted
 
 const TILE_CHUNKS: Array[int] = [1]
 const PASSES: int = 3
-const PIXEL_COST: float = 300.0
-const VERTEX_COST: float = 214.0
+const PIXEL_COST: float = 1.0
+const VERTEX_COST: float = 12.0
 const UNMEASURED_LIMIT: int = 6
 const STOP_MEASURED: String = "measured"
 const STOP_PREDICTED: String = "predicted"

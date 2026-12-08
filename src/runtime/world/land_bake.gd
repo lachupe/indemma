@@ -53,7 +53,6 @@ var _flight: LandBakePlan.Plan = null
 var _measures: Array[LandBakePlan.Plan] = []
 var _drawn_at: PackedInt64Array = []
 var _read_frame: int = -1
-var _frame: int = 0
 var _reported: bool = true
 var stopped: bool = false
 var _format: RDTextureFormat
@@ -226,7 +225,6 @@ func update(centre: Vector2) -> void:
 		return
 	if stopped:
 		return
-	_frame += 1
 	read_measures()
 	if _flight != null and _flight.last_pass() == PASSES - 1:
 		copy_pending()
@@ -385,8 +383,14 @@ func draw_pass(tile: LandBakePlan.Plan) -> void:
 		drawn.size = tile.size
 		drawn.pass_index = bake_pass
 		_measures.append(drawn)
-		_drawn_at.append(_frame)
+		_drawn_at.append(Engine.get_frames_drawn())
 		stats["passes"] += 1
+
+static func frames_in_flight() -> int:
+	return maxi(2, int(ProjectSettings.get_setting("rendering/rendering_device/vsync/frame_queue_size", 2)))
+
+static func captured_draw_frame(captured_index: int) -> int:
+	return captured_index - frames_in_flight() + 1
 
 func read_measures() -> void:
 	var rd: RenderingDevice = RenderingServer.get_rendering_device()
@@ -397,29 +401,33 @@ func read_measures() -> void:
 			var name: String = rd.get_captured_timestamp_name(index)
 			if name.begins_with("vp_"):
 				stamps[name] = rd.get_captured_timestamp_gpu_time(index)
-		for bake_pass: int in range(_viewports.size()):
-			var id: int = _viewports[bake_pass].get_viewport_rid().get_id()
-			var begin: String = "vp_begin_%d" % id
-			var end: String = "vp_end_%d" % id
-			if stamps.has(begin) and stamps.has(end):
-				take(bake_pass, float(stamps[end] - stamps[begin]) / 1000000.0)
-	while not _measures.is_empty() and _frame - _drawn_at[0] > MEASURE_FRAMES:
+		take(captured_draw_frame(_read_frame), stamps)
+	var now: int = Engine.get_frames_drawn()
+	while not _measures.is_empty() and now - _drawn_at[0] > MEASURE_FRAMES:
 		var lost: LandBakePlan.Plan = _measures.pop_front()
 		_drawn_at.remove_at(0)
 		(stats["levels"][lost.level] as LandBakePlan.Cost).unmeasured += 1
 
-func take(bake_pass: int, gpu: float) -> void:
-	for k: int in range(_measures.size()):
-		if _measures[k].pass_index == bake_pass and _drawn_at[k] < _frame:
-			var tile: LandBakePlan.Plan = _measures[k]
-			if gpu > 0.0:
-				var late: int = _frame - _drawn_at[k]
-				stats["late_frames"] += late
-				stats["late_worst"] = maxi(int(stats["late_worst"]), late)
-			_measures.remove_at(k)
-			_drawn_at.remove_at(k)
-			record(tile, gpu)
-			return
+func take(drawn_frame: int, stamps: Dictionary[String, int]) -> void:
+	var k: int = 0
+	while k < _measures.size():
+		if _drawn_at[k] != drawn_frame:
+			k += 1
+			continue
+		var tile: LandBakePlan.Plan = _measures[k]
+		var id: int = _viewports[tile.pass_index].get_viewport_rid().get_id()
+		var begin: String = "vp_begin_%d" % id
+		var end: String = "vp_end_%d" % id
+		var gpu: float = 0.0
+		if stamps.has(begin) and stamps.has(end):
+			gpu = float(stamps[end] - stamps[begin]) / 1000000.0
+		if gpu > 0.0:
+			var late: int = Engine.get_frames_drawn() - drawn_frame
+			stats["late_frames"] += late
+			stats["late_worst"] = maxi(int(stats["late_worst"]), late)
+		_measures.remove_at(k)
+		_drawn_at.remove_at(k)
+		record(tile, gpu)
 
 func record(tile: LandBakePlan.Plan, gpu: float) -> void:
 	var index: int = tile.level

@@ -453,11 +453,14 @@ func bake_land() -> void:
 	var seen: bool = false
 	var words: String = "-"
 	var counts: Array[int] = [0, 0]
+	var stamped: bool = false
 	while frames < 12000:
 		var bake: Node = app.world_terrain.land_bake
 		if bake != null:
 			seen = true
 			words = bake.cost_words()
+			if not stamped:
+				stamped = stamp_line(bake)
 			counts = [int(bake.stats["chunks"]), int(bake.stats["passes"])]
 			if bake.drawing and bake.idle():
 				break
@@ -469,6 +472,23 @@ func bake_land() -> void:
 	print("FC bake ms=%d frames=%d tiles=%d passes=%d drawing=%s stopped=%s gpu_ms_last_mean_worst_at_texels %s" % [
 		Time.get_ticks_msec() - started, frames, counts[0], counts[1], left != null and left.drawing, seen and left == null,
 		words])
+
+func stamp_line(bake: Node) -> bool:
+	var rd: RenderingDevice = RenderingServer.get_rendering_device()
+	var ids: Array[String] = []
+	for viewport: SubViewport in bake._viewports:
+		ids.append(str(viewport.get_viewport_rid().get_id()))
+	var names: PackedStringArray = []
+	for index: int in range(rd.get_captured_timestamps_count()):
+		var name: String = rd.get_captured_timestamp_name(index)
+		if name.begins_with("vp_") and ids.has(name.get_slice("_", 2)):
+			names.append(name)
+	if names.is_empty():
+		return false
+	print("FC stamps captured_frame=%d frames_drawn=%d frames_in_flight=%d read_as_drawn_at=%d pending_drawn_at=%s names=%s" % [
+		rd.get_captured_timestamps_frame(), Engine.get_frames_drawn(), bake.frames_in_flight(),
+		bake.captured_draw_frame(rd.get_captured_timestamps_frame()), bake._drawn_at, ",".join(names)])
+	return true
 
 ## Graphics > Land mesh at `cut` (WorldTerrain.ring0_cut_frame() applies it next frame), then the tiles and the bake made again.
 func land_mesh(cut: String) -> void:
