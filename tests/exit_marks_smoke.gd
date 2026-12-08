@@ -198,6 +198,7 @@ func run() -> void:
 	var rocky_bake: MapOverlay = BakedFixture.baking(rocky)
 	rule.adopt(rocky_bake)
 	check(rule.kept() == 0, "Another overlay forgets it all: %d" % rule.kept())
+	BakedFixture.rooms(map, rocky)
 	check(mazes_of(map, "W").is_empty() and ExitSigns.warning(map, "W0", "north") == "ONE WAY",
 		"and the rule reads the new one: the heart under rock, the wilderness is no maze: %s" % mazes_of(map, "W"))
 	rule.adopt(null)

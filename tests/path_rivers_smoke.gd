@@ -31,7 +31,6 @@ func run() -> void:
 	LayoutLand.set_land(layout, func(_x: int, _y: int) -> float: return 0.0)
 	LayoutSpaces.apply_spaces(layout, {}, null, {})
 	PathRules.find_all(layout, map, BakedFixture.baking(overlay), null)
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	var record: PathRecord = layout.path_of("10", "east")
 	check(record != null and record.kind == PathRecord.W and record.river and record.cells == [Vector2i(1, 0)],
 		"A east to B is a W-river over the free cell: %s" % record)
@@ -39,12 +38,14 @@ func run() -> void:
 	var free := Vector3i(1, 0, 0)
 	var east_bit: int = 1 << 5
 	layout.paths_drawn = false
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked with the paths off")
 	check(MapLayout.river_cell(layout, free).is_empty(), "Off, the free cell is no river's")
 	check(layout.ground.cell_room("10", 1, 0).is_empty(), "Off, A has no room's ground east")
 	var a_off: Vector4 = MapTerrain.course_sides(map, overlay, "10")
 	check(a_off[2] != 1.0, "Off, A's channel does not run on east: %s" % a_off)
 	check(MapTerrain.land_cells(map, "10") & east_bit != 0, "Off, the cell east of A is land its shore turns round")
 	layout.paths_drawn = true
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked with the paths on")
 	check(MapLayout.river_cell(layout, free) == "10", "On, the free cell is A's river: '%s'" % MapLayout.river_cell(layout, free))
 	check(layout.ground.cell_room("10", 1, 0) == "10" and layout.ground.cell_room("12", -1, 0) == "10",
 		"On, A's ground east and B's west are the river's")
