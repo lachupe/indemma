@@ -178,3 +178,19 @@ plan and backups for this run live outside git in `storage/model-quality-audit/a
 The earlier 49 player models were rebuilt from their original rigs with smooth normals using
 `tools/blender/player_texture_variants.py`; its special fists model retains its hand-bending recipe.
 The general texture pass preserves that work and the individual finishing recipes used by other packs.
+
+## The adapter rule (FEAT.556, FIX.996)
+
+Before the first start on a listed adapter the game writes the Minimum preset and the rule's renderer into
+`user://renderer.cfg`, through `RendererChoice` and `GraphicsSettings` (`AdapterRule.settle()`, called from
+`RendererChoice.check_at_start()`), then restarts once for the renderer as for any renderer choice. The list is a data
+table, `data/render/adapter_rules.json`: one row per adapter name (a substring, case ignored) and OS name
+(`OS.get_name()`), with the preset and the renderer. First row: AMD Radeon Pro 5300M on macOS, Minimum on Mobile.
+
+- Written once, then marked: `[indemma] adapter_rule = "<rule id>"`. A later start holds the rule's renderer while the
+  file still names it, and writes nothing.
+- Never over a player's choice: nothing is written when Game > Renderer holds a fixed renderer, when the file names a
+  renderer other than what Auto would give, or holds a row of the presets or a frame cap or render scale the game did
+  not write itself.
+- To turn it off (a tester): put `adapter_rule = "off"` under `[indemma]` in `user://renderer.cfg`; the rule then does
+  nothing on that machine.

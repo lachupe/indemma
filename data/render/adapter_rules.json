@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "radeon-pro-5300m-macos",
+      "adapter": "AMD Radeon Pro 5300M",
+      "os": "macOS",
+      "preset": "minimum",
+      "renderer": "mobile",
+      "ticket": "FIX.996"
+    }
+  ]
+}

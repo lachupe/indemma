@@ -391,6 +391,8 @@ static func check_at_start(host: Node, settings: Variant) -> bool:
 		RenderScale.choose(host.get_viewport(), flagged)
 	if not bool(host.get("persist_settings")) or DisplayServer.get_name() == "headless" or OS.has_feature("web"):
 		return false
+	choice = AdapterRule.settle(choice, RenderingServer.get_video_adapter_name(), OS.get_name(),
+		wanted("auto", RenderingServer.get_video_adapter_type()))
 	if not pinned_fps():
 		Engine.max_fps = settle_fps(RenderingServer.get_video_adapter_type())
 	if flagged <= 0.0:
