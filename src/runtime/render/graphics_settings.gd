@@ -180,6 +180,10 @@ const PROJECT_SIZE := Vector2i(1280, 800)
 ## rows: FIX.591), frame cap (0 none), the sun's shadow, small-prop detail, trees (the models' level: light or full) and
 ## tree shadows.
 const PRESETS: Dictionary[String, Dictionary] = {
+	"minimum": {"scale": 0.5, "fps": 30, "shadows": false, "props": "near", "trees": "light", "tree_shadows": "off",
+		"land": "off", "fine": false, "water": "plain", "clouds": "flat", "cascades": 2, "warm_up": "off",
+		"model_textures": "low", "character_textures": "low", "full_textures": false, "land_light": "map",
+		"barrier": "light"},
 	"laptop": {"scale": 0.7, "fps": 30, "shadows": false, "props": "near", "trees": "light", "tree_shadows": "off",
 		"land": "low", "fine": false, "water": "plain", "clouds": "flat", "cascades": 2},
 	"balanced": {"scale": 0.75, "fps": 60, "shadows": true, "props": "normal", "trees": "full", "tree_shadows": "near",
@@ -187,7 +191,9 @@ const PRESETS: Dictionary[String, Dictionary] = {
 	"full": {"scale": 1.0, "fps": 0, "shadows": true, "props": "far", "trees": "full", "tree_shadows": "all", "land": "high",
 		"fine": true, "water": "high", "clouds": "volumetric", "cascades": 4},
 }
-const PRESET_NAMES: Dictionary[String, String] = {"laptop": "Laptop", "balanced": "Balanced", "full": "Full",
+const PRESET_START_ROWS: Array[String] = ["warm_up", "model_textures", "character_textures", "full_textures", "land_light",
+	"barrier"]
+const PRESET_NAMES: Dictionary[String, String] = {"minimum": "Minimum", "laptop": "Laptop", "balanced": "Balanced", "full": "Full",
 	"custom": "Custom"}
 
 # --- Reading and writing ---------------------------------------------------------------------------------------------
@@ -647,7 +653,10 @@ static func preset_rows(path: String = CFG) -> Dictionary:
 		"tree_shadows": tree_shadows_in(path), "land": str(stored(LAND_DETAIL_KEY, "", path)),
 		"fine": stored(GROUND_FINE_KEY, "", path), "water": str(stored(WATER_KEY, "", path)),
 		"clouds": str(stored(SKY_CLOUDS_KEY, "", path)),
-		"cascades": cascades_in(path) if not str(stored(CASCADES_KEY, "", path)).is_empty() else ""}
+		"cascades": cascades_in(path) if not str(stored(CASCADES_KEY, "", path)).is_empty() else "",
+		"warm_up": warm_up_in(path), "model_textures": model_textures_in(path),
+		"character_textures": character_textures_in(path), "full_textures": full_textures_in(path),
+		"land_light": land_light_in(path), "barrier": barrier_detail_in(path)}
 
 ## The preset `rows` (preset_rows()) match, "custom" where none.
 static func preset_of(rows: Dictionary) -> String:
@@ -660,7 +669,8 @@ static func preset_of(rows: Dictionary) -> String:
 				and (rows.get("fine", "") is String or rows.get("fine") == preset["fine"]) \
 				and str(rows.get("water", "")) in ["", preset["water"]] \
 				and str(rows.get("clouds", "")) in ["", preset["clouds"]] \
-				and (rows.get("cascades", "") is String or rows.get("cascades") == preset["cascades"]):
+				and (rows.get("cascades", "") is String or rows.get("cascades") == preset["cascades"]) \
+				and PRESET_START_ROWS.all(func(row: String) -> bool: return not preset.has(row) or rows.get(row) == preset[row]):
 			return name
 	return "custom"
 
@@ -681,4 +691,11 @@ static func store_preset(name: String, path: String = CFG) -> bool:
 	held = write_sky_clouds(str(preset["clouds"]), path) and held
 	held = write_water(str(preset["water"]), path) and held
 	held = write_cascades(int(preset["cascades"]), path) and held
+	if preset.has("warm_up"):
+		held = write_warm_up(str(preset["warm_up"]), path) and held
+		held = write_model_textures(str(preset["model_textures"]), path) and held
+		held = write_character_textures(str(preset["character_textures"]), path) and held
+		held = write_full_textures(bool(preset["full_textures"]), path) and held
+		held = write_land_light(str(preset["land_light"]), path) and held
+		held = write_barrier_detail(str(preset["barrier"]), path) and held
 	return write_tree_kit(str(preset["trees"]), path) and held

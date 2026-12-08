@@ -808,4 +808,5 @@ bed_player_smoke fast
 point_sounds_smoke fast
 audio_command_smoke fast
 cast_stance_smoke map own
+adapter_rule_smoke fast
 system_report_smoke fast

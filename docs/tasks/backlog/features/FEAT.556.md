@@ -6,6 +6,8 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "claude/feat-556-launcher-graphics-a19577"
 ---
 
 # FEAT.556 — A Minimum graphics preset, applied before the first start on fragile adapters (the Mac with a Radeon Pro first)
@@ -39,4 +41,4 @@ Rule tests on the table and the adapter rule; the launcher's tests (stubbed star
 - Evidence and the commands to test: FIX.996, "Evidence kept, commands, next tests", and `<keep>/mac-crash-1208/`.
 - The planning session for old-GPU hardening (docs/plan/hardening-old-gpus-draft.md, branch docs/hardening-old-gpus; the user, 2026-12-08, "a little consillium") plans the whole old-GPU route; this preset is one step of it and follows its plan.
 - The existing Laptop preset (scale 0.7, cap 30, no shadows, land low, flat clouds) is a performance preset applied inside the game; it does not choose the renderer, the warm-up or land off, and it is not applied before a start that dies.
-
+- Piece 1 (2026-12-08, for the delta release; the user's coordinator asked for it before the launcher panel): the Minimum preset (also land light Map and barrier detail Light, with the warm-up and the texture rows) and the adapter rule, `AdapterRule` and `data/render/adapter_rules.json`, written through `RendererChoice` and `GraphicsSettings` before the first start; first row AMD Radeon Pro 5300M on macOS, Minimum on Mobile. Decisions: the table is keyed by adapter name (substring) and OS; the rule writes once and marks `[indemma] adapter_rule`; it never writes over a player's choice (a fixed renderer in Game > Renderer, a renderer the file names other than Auto's, a preset row, a frame cap or render scale not written by the game itself); the tester's off switch is `adapter_rule = "off"` under `[indemma]` in `user://renderer.cfg` (documented in docs/renderer-choice.md). The saved Game > Renderer setting stays Auto: a later start holds the rule's renderer while the file still names it. Tests: tests/adapter_rule_smoke.gd, tests/graphics_settings_smoke.gd. The launcher panel is piece 2 (branch wip/feat-556-launcher-panel, untested).
