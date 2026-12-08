@@ -41,10 +41,15 @@ func run() -> void:
 	KitLoad.reader = reader
 	KitLoad.mode = KitLoad.Mode.PLAY
 	never_waits(pieces, reader)
+	var side_kits := SideKitDraw.new()
+	var side_walls: Dictionary[String, Dictionary] = side_kit_walls()
+	side_kit_materials(side_kits, side_walls, true)
 	late_equals_early(pieces, reader, early)
+	side_kit_materials(side_kits, side_walls, false)
 	KitLoad.settle(false)
 	KitLoad.mode = KitLoad.Mode.OFFLINE
 	rooms_late_equal_early(reader)
+	whole_rooms_watched(reader)
 	KitLoad.settle(false)
 	KitLoad.mode = KitLoad.Mode.OFFLINE
 	KitLoad.reader = was
@@ -134,6 +139,34 @@ func late_equals_early(pieces: Array[String], reader: HeldReader, early: Diction
 	check(swapped != null and swapped != holder.get_meta(&"placed"), "instance(): the stand-in node replaced by the real one")
 	holder.free()
 
+func side_kit_walls() -> Dictionary[String, Dictionary]:
+	var found: Dictionary[String, Dictionary] = {}
+	for family: String in CaveKit.FAMILIES:
+		var path: String = CaveKit.path_of("wall", family)
+		if not path.is_empty() and ResourceLoader.exists(path):
+			found["kit:%s/wall" % family] = {"path": path}
+	return found
+
+func side_kit_materials(kits: SideKitDraw, walls: Dictionary[String, Dictionary], early: bool) -> void:
+	for mesh_name: String in walls:
+		var shape: Mesh = kits.mesh_of(mesh_name, walls[mesh_name])
+		var drawn: ShaderMaterial = kits.material_of(shape, mesh_name, [], 1, walls[mesh_name]) if shape != null else null
+		if early:
+			check(drawn != null, "side kit %s: a material while its file is being read" % mesh_name)
+			continue
+		check(shape != null and not ModelMeshes.is_stand_in(shape), "side kit %s: the real mesh after its file came" % mesh_name)
+		if shape == null or drawn == null:
+			continue
+		var rock := shape.surface_get_material(0) as StandardMaterial3D
+		for surface: int in range(shape.get_surface_count()):
+			var candidate := shape.surface_get_material(surface) as StandardMaterial3D
+			if candidate != null and candidate.resource_name in Palette.ROCK_MATERIALS:
+				rock = candidate
+				break
+		var own: Texture2D = rock.albedo_texture if rock != null else null
+		check(drawn.get_shader_parameter("source_texture") == own,
+			"side kit %s: drawn in its file's own stone once the file is in (%s), not the stand-in's" % [mesh_name, own.resource_path if own != null else "none"])
+
 const TERRAINS: Array[String] = ["FOREST", "FIELD", "HILLS", "MOUNTAINS", "BRUSH", "CITY", "INDOORS", "CAVERN", "TUNNEL", "SHALLOW", "ROAD"]
 const RENEW_ROUNDS: int = 6
 
@@ -173,10 +206,22 @@ func signature(window: MapWindow) -> Dictionary[String, Array]:
 				continue
 			var at: Vector3 = (node as Node3D).global_transform.origin.snappedf(0.01)
 			var box: AABB = mesh.get_aabb()
-			rows.append("%s %s %s %s %d %d" % [node.get_class(), at, box.position.snappedf(0.01), box.size.snappedf(0.01), mesh.get_surface_count(), count])
+			rows.append("%s %s %s %s %d %d %s" % [node.get_class(), at, box.position.snappedf(0.01), box.size.snappedf(0.01), mesh.get_surface_count(), count,
+				drawn_in((node as GeometryInstance3D).material_override)])
 		rows.sort()
 		found[id] = rows
 	return found
+
+func drawn_in(material: Material) -> String:
+	var shaded := material as ShaderMaterial
+	if shaded != null:
+		var picture: Variant = shaded.get_shader_parameter("source_texture")
+		return "%s:%s" % [shaded.shader.resource_path.get_file() if shaded.shader != null else "-",
+			(picture as Texture2D).resource_path.get_file() if picture is Texture2D else "-"]
+	var plain := material as BaseMaterial3D
+	if plain != null:
+		return "plain:%s" % (plain.albedo_texture.resource_path.get_file() if plain.albedo_texture != null else "-")
+	return "own"
 
 func rooms_late_equal_early(reader: HeldReader) -> void:
 	var map: MapCatalogue = room_map()
@@ -213,6 +258,48 @@ func rooms_late_equal_early(reader: HeldReader) -> void:
 	check_eq(late_rooms, early_rooms, "rooms: the same rooms late as early (a room built again stands last in the window)")
 	for id: String in early:
 		if late.has(id):
-			check(late[id] == early[id], "room %s (%s): late equals early, every piece real with the same bounds (%d pieces early, %d late)" % [
-				id, TERRAINS[int(id)], (early[id] as Array).size(), (late[id] as Array).size()])
+			var only_early: Array = (early[id] as Array).filter(func(row: String) -> bool: return not row in late[id])
+			var only_late: Array = (late[id] as Array).filter(func(row: String) -> bool: return not row in early[id])
+			check(late[id] == early[id], "room %s (%s): late equals early, every piece real with the same bounds and drawn in the same materials (%d pieces early, %d late; early only %s; late only %s)" % [
+				id, TERRAINS[int(id)], (early[id] as Array).size(), (late[id] as Array).size(), only_early.slice(0, 3), only_late.slice(0, 3)])
+	window.free()
+
+func unread_model() -> String:
+	var read: Variant = JsonFile.read(KitLoad.RECORD)
+	var models: Dictionary = (read as Dictionary).get("models", {}) if read is Dictionary else {}
+	for path: Variant in models:
+		if ResourceLoader.exists(str(path)) and not KitLoad.has(str(path)):
+			return str(path)
+	return ""
+
+func whole_rooms_watched(reader: HeldReader) -> void:
+	reader.done = false
+	KitLoad.reader = reader
+	KitLoad.mode = KitLoad.Mode.PLAY
+	var path: String = unread_model()
+	if path.is_empty():
+		skip("every model with a stand-in is in already")
+		return
+	var window: MapWindow = built_window(room_map())
+	var view := MapRoomView.new()
+	view.id = "whole"
+	view.plan_pending = true
+	window.add_child(view)
+	window.stand_in_renew.step(-1)
+	KitLoad.ask(path)
+	var piece := MeshInstance3D.new()
+	piece.mesh = KitLoad.stand_in_mesh(path)
+	view.add_child(piece)
+	view.plan_pending = false
+	var before: int = KitLoad.pending()
+	window.stand_in_renew.step(-1)
+	check(KitLoad.pending() > before, "a room built in steps: the stand-ins its finish laid are waited on once it is whole (%s)" % path)
+	window.views[view.id] = view
+	reader.done = true
+	var polls: int = 0
+	while (KitLoad.pending() > 0 or KitLoad.in_flight() > 0) and polls < POLLS_MOST:
+		KitLoad.poll()
+		polls += 1
+	check(view.id in window.pending, "a room built in steps is built again once the files of its stand-ins are in")
+	window.views.erase(view.id)
 	window.free()
