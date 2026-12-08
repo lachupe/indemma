@@ -127,6 +127,8 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0265 — The map is our own text seed in git; MMapper's export is an import into it](0265-the-map-is-our-own-text-seed-in-git-mmapper-s-export-is-an-import-into.md) · accepted · map, mmapper, bake, architecture, store
 - [0262 — World pack files the game reads are Godot binary twins](0262-world-pack-files-the-game-reads-are-godot-binary-twins.md) · accepted · bake, release, store, perf, architecture
 - [0278 — The macOS release runs the shared packs on an unbundled universal engine; the CI Mac signs the launcher app ad hoc](0278-the-macos-release-runs-the-shared-packs-on-an-unbundled-universal-engi.md) · accepted · release, launcher, native, tooling
+- [0292 — The lowest hardware the release stands behind is the Intel MacBook Pro with a Radeon Pro 5300M](0292-the-lowest-hardware-the-release-stands-behind-is-the-intel-macbook-pro.md) · accepted · release, render, perf, start-up
+- [0293 — No shader over 16 texture inputs on any renderer](0293-no-shader-over-16-texture-inputs-on-any-renderer.md) · accepted · shaders, perf, release
 
 ## Land, layout and sides
 
@@ -389,7 +391,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **openings**: 0038
 - **overlays**: 0010, 0020, 0130, 0232, 0255
 - **pandora**: 0004, 0005, 0008, 0020, 0118, 0119
-- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270
+- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0292, 0293
 - **performance**: 0031, 0078
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210
@@ -401,8 +403,8 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **ratchets**: 0032
 - **readings**: 0008, 0047, 0052, 0055, 0060, 0061, 0065, 0103, 0107, 0118, 0119, 0120, 0130, 0131, 0202, 0211
 - **references**: 0075, 0124
-- **release**: 0177, 0178, 0179, 0181, 0182, 0183, 0189, 0193, 0196, 0197, 0198, 0199, 0207, 0209, 0217, 0220, 0221, 0254, 0256, 0262, 0269, 0274, 0278, 0282, 0283, 0284
-- **render**: 0242, 0243, 0269
+- **release**: 0177, 0178, 0179, 0181, 0182, 0183, 0189, 0193, 0196, 0197, 0198, 0199, 0207, 0209, 0217, 0220, 0221, 0254, 0256, 0262, 0269, 0274, 0278, 0282, 0283, 0284, 0292, 0293
+- **render**: 0242, 0243, 0269, 0292
 - **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270
 - **repositories**: 0096, 0141, 0188
 - **roads**: 0076
@@ -411,13 +413,14 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **scale**: 0069, 0089, 0091, 0157
 - **secrets**: 0039, 0145
 - **security**: 0207
+- **shaders**: 0293
 - **sides**: 0003, 0035, 0036, 0041, 0050, 0052, 0061, 0102, 0105, 0127, 0130, 0135, 0234
 - **skills**: 0160, 0161, 0253
 - **solver**: 0260
 - **spaces**: 0002, 0110, 0138, 0144, 0147, 0286, 0288
 - **special-places**: 0036, 0082, 0083, 0088, 0093, 0103, 0105, 0129, 0155, 0171
 - **spending**: 0026, 0058, 0111, 0112
-- **start-up**: 0209, 0242, 0243, 0269
+- **start-up**: 0209, 0242, 0243, 0269, 0292
 - **store**: 0024, 0028, 0153, 0181, 0193, 0196, 0197, 0198, 0254, 0256, 0257, 0260, 0261, 0262, 0265, 0289
 - **streaming**: 0244
 - **studies**: 0204

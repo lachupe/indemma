@@ -6,6 +6,16 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-08 — The rule that no shader declares more than 16 texture inputs is now decided (ADR 0293).
+
+## 2026-12-08 — test_quick_gate is split into three Python modules that run in parallel in the gate (the slowest 116 s, was 225-280 s), so it stops timing out at 300 s under load.
+
+## 2026-12-08 — The game now logs, once at start, which graphics adapter the engine opened, its driver and limits, and which adapter the renderer choice judged.
+
+## 2026-12-08 — A gate test counts every shader's texture inputs and keeps each under 16 on both renderer families, except the land's, whose counts may only fall.
+
+## 2026-12-08 — Two decisions recorded: the lowest supported machine is the Intel MacBook Pro with a Radeon Pro 5300M (ADR 0292), and no shader declares more than 16 texture inputs on any renderer (ADR 0293).
+
 ## 2026-12-08 — Filed FEAT.557 (an ask-user route for sound and performance tickets) and recorded the user's answers on secret covers and the sound curve.
 
 ## 2026-12-08 — FIX.996 notes that the Mac input problem may be the held pointer, and the user's lowest bar for graphics hardware.
@@ -287,13 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-05 — A way up in a cave is never seated past its own room's wall; the storey under it meets it.
 
 ## 2026-12-05 — A house model now faces the same way in the game and the bake, so a house no longer shows two doors on one way (118096).
-
-## 2026-12-05 — A fresh overlay compile with unplaced keys no longer stops on a script error.
-
-## 2026-12-05 — The first view of the world opens faster: the land's pictures of the mountains and their rock are made while the game loads.
-
-## 2026-12-05 — One exit rule, ExitRule, decides what a map exit is in the game and in the bake
-
-## 2026-12-05 — FIX.925's record carries the first slice's hand-off
-
-## 2026-12-05 — Every bake step and tool asks one exit rule whether a map exit is an exit

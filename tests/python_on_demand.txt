@@ -8,7 +8,9 @@ test_pandora_place.py
 test_cloud_moria_ways.py
 test_cloud_place_parts.py
 test_place_reading.py
-test_quick_gate.py
+test_quick_gate_cache.py
+test_quick_gate_gate.py
+test_quick_gate_verifier.py
 test_godot_slot.py
 test_place_by_hand.py
 test_pick_tests.py
