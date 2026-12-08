@@ -115,7 +115,8 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0251 — Smoothness is judged by how long a frame holds the main thread, under about 15 ms; the C++ client engine waits](0251-smoothness-is-judged-by-how-long-a-frame-holds-the-main-thread-under-a.md) · accepted · perf, input
 - [0255 — A room is keyed by its server id, else its MMapper id; never by the map file's hash or the room's words](0255-a-room-is-keyed-by-its-server-id-else-its-mmapper-id-never-by-the-map-hash.md) · accepted · overlays, keys, mmapper, architecture
 - [0256 — Bake results live in a local piece store; inputs stay text in git](0256-bake-results-live-in-a-local-piece-store-inputs-stay-text-in-git.md) · accepted · bake, architecture, store, release
-- [0257 — Edges are pieces of the store; edges.json.gz has one writer, a Python exporter; the rooms mode and its merge are deleted](0257-edges-are-pieces-of-the-store-edges-json-gz-has-one-writer-a-python-ex.md) · accepted · bake, architecture, store, edges
+- [0257 — Edges are pieces of the store; edges.json.gz has one writer, a Python exporter; the rooms mode and its merge are deleted](0257-edges-are-pieces-of-the-store-edges-json-gz-has-one-writer-a-python-ex.md) · accepted (superseded in part by 0295) · bake, architecture, store, edges
+- [0295 — The edge step is Python; the Godot edge producer is deleted](0295-the-edge-step-is-python-the-godot-edge-producer-is-deleted.md) · accepted · bake, architecture, edges
 - [0260 — A height leaves its solve on a 1/1024 grid, and an edit stops spreading where its change falls under that threshold](0260-a-height-leaves-its-solve-on-a-1-1024-grid-and-an-edit-stops-spreading.md) · accepted · bake, heights, solver, store, architecture
 - [0261 — Land tiles are 8 cells with 4 of overlap, blended by smooth wandering weights; the land leaves them as blocks on the 1/1024 grid](0261-land-tiles-are-8-cells-with-4-of-overlap-blended-by-smooth-wandering-w.md) · accepted · bake, land, surface, store
 - [0265 — The map is our own text seed in git; MMapper's export is an import into it](0265-the-map-is-our-own-text-seed-in-git-mmapper-s-export-is-an-import-into.md) · accepted · map, mmapper, bake, architecture, store
@@ -315,11 +316,11 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **acceptance**: 0029, 0063, 0064
 - **agents**: 0160, 0206, 0253
 - **animation**: 0208
-- **architecture**: 0001, 0002, 0009, 0010, 0017, 0019, 0034, 0041, 0042, 0060, 0121, 0169, 0170, 0172, 0173, 0175, 0176, 0177, 0179, 0183, 0207, 0212, 0213, 0239, 0255, 0256, 0257, 0260, 0262, 0265, 0266, 0272, 0277
+- **architecture**: 0001, 0002, 0009, 0010, 0017, 0019, 0034, 0041, 0042, 0060, 0121, 0169, 0170, 0172, 0173, 0175, 0176, 0177, 0179, 0183, 0207, 0212, 0213, 0239, 0255, 0256, 0257, 0260, 0262, 0265, 0266, 0272, 0277, 0295
 - **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114
 - **assets**: 0024, 0152, 0153, 0181, 0208, 0254, 0274
 - **audio**: 0213, 0272, 0274, 0276
-- **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288
+- **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288, 0295
 - **blue-mountains**: 0087, 0089, 0104, 0157, 0166, 0218
 - **bridges**: 0228, 0249
 - **bugs**: 0019
@@ -344,7 +345,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **doors**: 0038, 0039, 0042, 0079, 0082, 0083, 0129, 0131, 0145, 0162, 0164
 - **dwarven**: 0186, 0190
 - **dwarves**: 0074, 0150
-- **edges**: 0257
+- **edges**: 0257, 0295
 - **effects**: 0264, 0268
 - **elven**: 0174
 - **entrances**: 0038, 0040, 0043, 0046, 0050, 0059, 0082, 0099, 0100, 0101, 0131, 0132, 0147, 0154, 0155, 0158, 0249

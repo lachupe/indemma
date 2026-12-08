@@ -1,5 +1,5 @@
 # 0257 — Edges are pieces of the store; edges.json.gz has one writer, a Python exporter; the rooms mode and its merge are deleted
-Status: accepted
+Status: accepted; superseded in part by [0295](0295-the-edge-step-is-python-the-godot-edge-producer-is-deleted.md) (the Godot producer: D1, D3, D4, D10)
 Date: 2026-12-05   Decided by: the user (Fable's decisions D1-D11 while the user slept); amends 0256
 Tags: bake, architecture, store, edges   Tickets: FEAT.516
 
