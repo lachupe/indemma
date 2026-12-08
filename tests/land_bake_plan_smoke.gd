@@ -5,6 +5,7 @@ const LandBakePlan = preload("res://src/runtime/world/land_bake_plan.gd")
 const LandBakeScript = preload("res://src/runtime/world/land_bake.gd")
 const TARGET: float = 4.0
 const CEILING: float = 250.0
+const HARD: float = 1000.0
 const FIRST := Vector2i(-5, 3)
 
 func levels_at(detail_texels: int) -> Array[LandBakePlan.LevelState]:
@@ -23,7 +24,7 @@ func order() -> Array[int]:
 	return LandBakeScript.bake_order(LandBakeScript.LEVEL_UNITS.size())
 
 func plan(flight: LandBakePlan.Plan, levels: Array[LandBakePlan.LevelState]) -> LandBakePlan.Plan:
-	return LandBakePlan.plan(flight, levels, order(), TARGET, CEILING)
+	return LandBakePlan.plan(flight, levels, order(), TARGET, CEILING, HARD)
 
 func stop_of(made: LandBakePlan.Plan) -> String:
 	return "" if made == null else made.stop
@@ -40,11 +41,14 @@ func cover_all(detail: String, levels: Array[LandBakePlan.LevelState]) -> void:
 		if not next.stop.is_empty():
 			check(false, "%s: cheap passes never stop the bake: %s" % [detail, next.stop])
 			break
-		check(next.level >= 0 and next.size > 0 and next.pass_index >= 0 and next.pass_index < LandBakePlan.PASSES,
-			"%s: a plan names one pass of one tile" % detail)
-		if flight != null and flight.pass_index < LandBakePlan.PASSES - 1:
-			check(next.pass_index == flight.pass_index + 1 and next.origin == flight.origin and next.size == flight.size
-				and next.level == flight.level, "%s: a tile's passes follow one a plan, the next only after the last" % detail)
+		check(next.level >= 0 and next.size > 0 and next.pass_index >= 0 and next.last_pass() < LandBakePlan.PASSES,
+			"%s: a plan names passes of one tile" % detail)
+		var sum: float = LandBakePlan.predicted(levels, next.level, next.size) * float(next.passes)
+		check(next.passes == 1 or (levels[next.level].cost.measured() and sum <= TARGET),
+			"%s: the passes planned for one frame are one, unless the level is measured and their predicted sum is within the target (%d passes, %.2f ms)" % [detail, next.passes, sum])
+		if flight != null and flight.last_pass() < LandBakePlan.PASSES - 1:
+			check(next.pass_index == flight.last_pass() + 1 and next.origin == flight.origin and next.size == flight.size
+				and next.level == flight.level, "%s: a tile's passes follow on, the next tile only after the last" % detail)
 		else:
 			check(next.pass_index == 0, "%s: a new tile starts at its first pass" % detail)
 			if not started.has(next.level):
@@ -92,11 +96,20 @@ func run() -> void:
 					"%s: level %d's tile grows at most to twice the size measured" % [detail, index])
 			check(LandBakePlan.tile_size(levels_at(texels), index, TARGET) == smallest,
 				"%s: level %d with no measured pass draws the smallest tile" % [detail, index])
+			var spike: Array[LandBakePlan.LevelState] = levels_at(texels)
+			LandBakePlan.measured(spike[index], smallest, CEILING * 1.5)
+			check(stop_of(plan(null, spike)) == "", "%s: one reading of level %d over the ceiling alone does not stop the bake" % [detail, index])
+			LandBakePlan.measured(spike[index], smallest, 1.0)
+			check(stop_of(plan(null, spike)) == "", "%s: a spike then a normal reading of level %d: no stop" % [detail, index])
+			var far: Array[LandBakePlan.LevelState] = levels_at(texels)
+			LandBakePlan.measured(far[index], smallest, HARD * 1.01)
+			check(stop_of(plan(null, far)) == LandBakePlan.STOP_MEASURED, "%s: one reading of level %d past the hard limit stops the bake" % [detail, index])
 			var slow: Array[LandBakePlan.LevelState] = levels_at(texels)
+			LandBakePlan.measured(slow[index], smallest, CEILING * 1.01)
 			LandBakePlan.measured(slow[index], smallest, CEILING * 1.01)
 			var stopped: LandBakePlan.Plan = plan(null, slow)
 			check(stop_of(stopped) == LandBakePlan.STOP_MEASURED and stopped.level == index and stopped.ms > CEILING,
-				"%s: a pass of level %d's smallest tile over the ceiling stops the bake, naming the level and the ms" % [detail, index])
+				"%s: two passes in a row of level %d's smallest tile over the ceiling stop the bake, naming the level and the ms" % [detail, index])
 			var halfway := LandBakePlan.Plan.new()
 			halfway.level = index
 			halfway.size = smallest
@@ -109,11 +122,27 @@ func run() -> void:
 		var coarsest: int = count - 1
 		var ratio: float = LandBakePlan.work(guarded[coarsest], smallest) / LandBakePlan.work(guarded[0], smallest)
 		LandBakePlan.measured(guarded[0], smallest, CEILING / ratio * 1.01)
+		LandBakePlan.measured(guarded[0], smallest, CEILING / ratio * 1.02)
 		for index: int in range(1, coarsest):
 			guarded[index].queue.clear()
 		var refused: LandBakePlan.Plan = plan(null, guarded)
 		check(stop_of(refused) == LandBakePlan.STOP_PREDICTED and refused.level == coarsest and refused.ms > CEILING,
 			"%s: a level whose first pass is predicted over the ceiling is never drawn: the bake stops" % detail)
+	var spiked: Array[LandBakePlan.LevelState] = levels_at(1024)
+	var heavy: float = LandBakePlan.work(spiked[count - 1], smallest) / LandBakePlan.work(spiked[0], smallest)
+	LandBakePlan.measured(spiked[0], smallest, 0.1)
+	LandBakePlan.measured(spiked[0], smallest, CEILING / heavy * 1.5)
+	for index: int in range(1, count - 1):
+		spiked[index].queue.clear()
+	check(stop_of(plan(null, spiked)) == "",
+		"a level's first pass is predicted for a stop from the lower of the last two readings: one spike does not stop it")
+	var cheap: Array[LandBakePlan.LevelState] = levels_at(1024)
+	LandBakePlan.measured(cheap[0], smallest, TARGET / float(LandBakePlan.PASSES) * 0.5)
+	for index: int in range(1, count):
+		cheap[index].queue.clear()
+	var whole: LandBakePlan.Plan = plan(null, cheap)
+	check(whole != null and whole.passes == LandBakePlan.PASSES,
+		"a measured level whose three passes fit the target draws a tile's three passes in one frame, as before")
 	var silent: Array[LandBakePlan.LevelState] = levels_at(1024)
 	silent[0].cost.unmeasured = LandBakePlan.UNMEASURED_LIMIT
 	check(stop_of(plan(null, silent)) == LandBakePlan.STOP_NO_GPU_TIME,

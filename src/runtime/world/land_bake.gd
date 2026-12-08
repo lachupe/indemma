@@ -8,6 +8,7 @@ const CHUNK: int = 256
 const PASSES: int = LandBakePlan.PASSES
 const BUDGET_TARGET_MS: float = 4.0
 const BUDGET_CEILING_MS: float = 250.0
+const BUDGET_HARD_MS: float = 1000.0
 const MEASURE_FRAMES: int = 12
 const GRID_STEP: float = 0.5
 const WARM_LEAST_MS: int = 300
@@ -228,7 +229,7 @@ func update(centre: Vector2) -> void:
 		return
 	_frame += 1
 	read_measures()
-	if _flight != null and _flight.pass_index == PASSES - 1:
+	if _flight != null and _flight.last_pass() == PASSES - 1:
 		copy_pending()
 	for index: int in range(levels.size()):
 		follow(index, centre)
@@ -329,7 +330,7 @@ func draw_next(centre: Vector2) -> void:
 	for index: int in range(levels.size()):
 		inputs.append(plan_level(index, levels[index].queue, centre))
 	var next: LandBakePlan.Plan = LandBakePlan.plan(_flight, inputs, bake_order(levels.size()), BUDGET_TARGET_MS,
-		BUDGET_CEILING_MS)
+		BUDGET_CEILING_MS, BUDGET_HARD_MS)
 	if next == null:
 		return
 	if not next.stop.is_empty():
@@ -376,10 +377,15 @@ func set_up_tile(tile: LandBakePlan.Plan) -> void:
 			_viewports[bake_pass].size = pixels
 
 func draw_pass(tile: LandBakePlan.Plan) -> void:
-	_viewports[tile.pass_index].render_target_update_mode = SubViewport.UPDATE_ONCE
-	_measures.append(tile)
-	_drawn_at.append(_frame)
-	stats["passes"] += 1
+	for bake_pass: int in range(tile.pass_index, tile.last_pass() + 1):
+		_viewports[bake_pass].render_target_update_mode = SubViewport.UPDATE_ONCE
+		var drawn := LandBakePlan.Plan.new()
+		drawn.level = tile.level
+		drawn.size = tile.size
+		drawn.pass_index = bake_pass
+		_measures.append(drawn)
+		_drawn_at.append(_frame)
+		stats["passes"] += 1
 
 func read_measures() -> void:
 	for bake_pass: int in range(_viewports.size()):
@@ -426,9 +432,12 @@ func stop(why: LandBakePlan.Plan) -> void:
 	if why.stop == LandBakePlan.STOP_NO_GPU_TIME:
 		print("LandBake: stopped: no GPU time from this driver; the land draws live (%s)" % cost_words())
 		return
-	var verb: String = "took" if why.stop == LandBakePlan.STOP_MEASURED else "is predicted to take"
-	print("LandBake: stopped: a pass of level %d, a tile %d texels across, %s %.1f GPU ms, over the ceiling of %.0f ms; the land draws live (%s)" % [
-		why.level, why.size * CHUNK, verb, why.ms, BUDGET_CEILING_MS, cost_words()])
+	var verb: String = "is predicted to take %.1f GPU ms" % why.ms
+	if why.stop == LandBakePlan.STOP_MEASURED:
+		var cost: LandBakePlan.Cost = stats["levels"][why.level]
+		verb = "took %.1f GPU ms (the pass before %.1f ms; one alone stops past %.0f ms)" % [why.ms, cost.previous, BUDGET_HARD_MS]
+	print("LandBake: stopped: a pass of level %d, a tile %d texels across, %s, over the ceiling of %.0f ms; the land draws live (%s)" % [
+		why.level, why.size * CHUNK, verb, BUDGET_CEILING_MS, cost_words()])
 
 func copy_pending() -> void:
 	var tile: LandBakePlan.Plan = _flight
