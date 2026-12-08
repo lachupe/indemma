@@ -65,3 +65,8 @@ the whole map's peel count read from the bake's planes report (plates_on_shared_
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): unclear: the close view shows one flat floor but grass tufts show inside the west half and the play views are too dark to read
 Missing view: 121320 in daylight: close and play views over the floor, to see that no grass or ground shows through inside the Decaying Building and the trapdoor sits on one flat floor
+
+## Retake 2026-12-08
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): too dark to read, not daylight: all four 121320 pictures came out dusk-dim (mean brightness about 40 against about 100 for the noon pictures of 3185 in the same run, although '#hour 12.5' was sent). Only brightened does 121320-close read: one floor inside the four walls with the trapdoor (orange square) by the player, but grass blades and mottled field ground still show inside the west half and along the south wall, the place the last verifier named; at this light it cannot be told whether that is the field's land through the floor or grass on the plate. If a lit picture shows it again it is a fail
+Missing view: 121320 Inside a Decaying Building, really lit (check the picture is noon-bright; this room rendered dusk-dim at '#hour 12.5'): close view steep from above over the whole floor inside the walls, plus an eye-height view inside from the east wall looking west across the west half and the trapdoor, to see whether grass or field ground shows inside the west and south parts and whether the trapdoor sits on one flat floor

@@ -6,6 +6,32 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-08 — Filed FEAT.557 (an ask-user route for sound and performance tickets) and recorded the user's answers on secret covers and the sound curve.
+
+## 2026-12-08 — FIX.996 notes that the Mac input problem may be the held pointer, and the user's lowest bar for graphics hardware.
+
+## 2026-12-08 — Three new fixes filed from the stair pictures: broken ground at room 113197, what an unfound secret way shows, a floating frame at room 10037.
+
+## 2026-12-08 — FIX.996 and FEAT.556 now carry the Mac crash evidence, the commands and the next tests.
+
+## 2026-12-08 — FEAT.556 filed: a Minimum graphics preset for old and fragile GPUs, applied before the first start.
+
+## 2026-12-08 — FIX.996 records the macOS settings that ran (Mobile, warm-up off, land detail off) and corrects earlier findings.
+
+## 2026-12-07 — FIX.969 records why no stair showed in the pictures: hidden ways down with a cover, one possibly buried by the land.
+
+## 2026-12-07 — FIX.996 names the cause on the AMD Mac: a GPU timeout in the land bake's first draw.
+
+## 2026-12-07 — FIX.996 names the land shader as the cause on the AMD Mac: the Vulkan device is lost in the land bake and the AMD OpenGL driver aborts translating it.
+
+## 2026-12-07 — FIX.996 records that the macOS warm-up stops at 79 percent, the land shader suspected.
+
+## 2026-12-07 — FIX.996 notes memory exhaustion as the likelier cause of the macOS start-up crash.
+
+## 2026-12-07 — FIX.996 filed: the macOS release crash on a two-adapter Intel MacBook Pro.
+
+## 2026-12-07 — The notice and the readme name the author as Azazello.
+
 ## 2026-12-07 — PERF.15 now holds one plan for making the land's and the floors' shaders small in play.
 
 ## 2026-12-07 — FIX.987 facts and two P3 tickets filed.
@@ -271,29 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-05 — FIX.925's record carries the first slice's hand-off
 
 ## 2026-12-05 — Every bake step and tool asks one exit rule whether a map exit is an exit
-
-## 2026-12-05 — The bake reads a way the map flags NO_MATCH as an exit, as the game draws it: sides crossed by such a way are no longer cliffs
-
-## 2026-12-05 — The broken-looking barmaid townsfolk model is gone from the game.
-
-## 2026-12-05 — Seven tickets for spell, skill and command effects (study in indemma-knowledge)
-
-## 2026-12-05 — Headless probes stop after 200 script errors instead of filling the disk with the same error.
-
-## 2026-12-05 — The vertical-ways census holds buried cave arrows at 44 rooms, down from 92.
-
-## 2026-12-05 — Developer tests only: three Godot checks follow the shipped third-person mouse look, the one side drawer and the room keys again.
-
-## 2026-12-05 — Arrows of ways up in caves no longer sink into the rolled cave floor
-
-## 2026-12-05 — Three town doorways whose city had no wall there (115146, 115198, 13228) now stand in a course of rock, hedge or fence with a gap the door fits.
-
-## 2026-12-05 — The ways census's ceilings fall to the landed world's counts
-
-## 2026-12-05 — A way at the side of a sloping cave stands on its own room's floor, its arrow no longer under the ground
-
-## 2026-12-05 — The game no longer freezes for several seconds when the first rooms around your character appear: the walls and doors table is read while the game loads.
-
-## 2026-12-05 — Game > Graphics has a Shadow cascades row: 2 draws the sun's shadows faster, 4 keeps them sharpest near you; Laptop and Balanced use 2, Full 4.
-
-## 2026-12-05 — Developer tests: a tour may not hold the game's main thread past 100 ms more often than today.

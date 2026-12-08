@@ -1,15 +1,13 @@
 ---
 id: "FIX.851"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "1a58faa9d5db 2026-12-04"
-stage: "shots"
-prove_by: "entrance_models_smoke"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "f346b0811c88 2026-12-07 catacomb_entrance_smoke,cave_mouths_smoke,entrance_models_smoke,portal_icons_smoke,smial_roofs_smoke,space_model_smoke"
 ---
 
 # FIX.851 — Model lines drawn nowhere: 5 census rooms and 7 hand places (entrance_models_smoke drawn check, FIX.797 H1)
