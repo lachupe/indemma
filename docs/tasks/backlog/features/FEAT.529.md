@@ -108,3 +108,8 @@ Missing view: not a room picture: a listen walking from one zone into another (c
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): no: no picture (only ticket.md); zone music with slow crossfades is sound, which no room picture can show
 Missing view: a listen walking from one area into another (crossfade of several tens of seconds; turning back mid-fade turns back from where it is); a picture of Settings > Sound with the 'Music fade' row and of the Zone card's music credit
+
+## The user's answer on the open choices (2026-12-08)
+
+Distance curve: logarithmic, based on distance, though "distance" is tricky indoors, outdoors and in miniatures (to settle with the sound owner). The -9 dB dulling at reach: keep it for now. Not yet built.
+

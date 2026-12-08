@@ -33,3 +33,8 @@ Pictures from the shots session (the marked-spot top view and a low view), with 
 ## Question for the user
 
 An unfound secret way down: show nothing, or a readable hint at its spot (a worn slab, a trodden patch)?
+
+## The user's answer (2026-12-08)
+
+"Not sure. Cover it with some patch or similar texture?" Taken as the direction until the user judges a picture: an unfound secret way's cover is drawn as a patch of ground or texture that is similar to the land around it (readable on a close look, not a bright marker), at the way's spot and never buried by the land (the cover's top lies above the land there). The cover's look is the user's to judge on pictures after it is built; the choice "nothing at all" is dropped for now. Needs an ADR when built (what an unfound secret shows).
+
