@@ -12,7 +12,6 @@ class Options:
 	var ground_prep: Callable
 	var edges_read: Callable
 	var land_prep: Callable
-	var layout_folder: String = ""
 
 
 class Loaded:
@@ -48,7 +47,7 @@ static func open_map(map_path: String, opts: Options = null) -> Loaded:
 	loaded.layout = catalogue.layout
 	_end(loaded, progress, "map", "parse_ms", at, {"done": catalogue.rooms.size()})
 	at = _begin(progress, "overlay")
-	var baked_overlay: String = OverlayCompiled.fill(loaded.overlay, catalogue, OverlayCompiled.read(opts.layout_folder))
+	var baked_overlay: String = OverlayCompiled.fill(loaded.overlay, catalogue, OverlayCompiled.read(catalogue.bake_folder))
 	if not baked_overlay.is_empty():
 		return _failed(loaded, progress, "overlay", baked_overlay)
 	_end(loaded, progress, "overlay", "overlay_ms", at, {"done": loaded.overlay.sources.size(), "warnings": loaded.overlay.warnings.size()})
@@ -66,7 +65,7 @@ static func open_map(map_path: String, opts: Options = null) -> Loaded:
 	if surface.loaded and surface.fits(catalogue):
 		LandRead.take_land(loaded.layout, surface.height_at)
 		SettledLand.settle(loaded.layout, surface)
-	var why: String = BakedLayout.fill(catalogue, BakedLayout.read(opts.layout_folder))
+	var why: String = BakedLayout.fill(catalogue, BakedLayout.read(catalogue.bake_folder))
 	BakedRooms.of(catalogue)
 	BakedEdges.of(catalogue)
 	loaded.overlay.looks = BakedRooms.looks(catalogue)

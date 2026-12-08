@@ -41,7 +41,7 @@ static func argument(name: String) -> String:
 ## The ways up and down stand where the bake folder's records say (WayRecords, as the game reads them); `rules` (bake_ways.gd, which
 ## writes those records), or a folder with none yet, lays the map out with the rules themselves (WayRules.use_rules()).
 static func load(map_path: String, story: bool, plan_ledges: bool, edited_overlay: String = "", rules: bool = false, layers: Array[String] = [], edges: Dictionary = {}) -> LayoutPipeline.LayoutResult:
-	WayRules.use_rules(rules or not WayRecords.present())
+	WayRules.use_rules(rules or not WayRecords.present(BakeFolder.folder()))
 	var options := LayoutPipeline.Options.new()
 	options.check_edits = false
 	options.apply_story = story
@@ -56,7 +56,7 @@ static func load(map_path: String, story: bool, plan_ledges: bool, edited_overla
 static func edge_table() -> Dictionary:
 	var path: String = argument("edges")
 	if path.is_empty():
-		path = BakeFolder.named("edges.json.gz")
+		path = BakeFolder.baking(BakeFolder.EDGES)
 	if not FileAccess.file_exists(path):
 		push_error("no edge table at %s (--edges=)" % path)
 		return {}

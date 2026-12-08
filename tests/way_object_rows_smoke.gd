@@ -21,7 +21,7 @@ class FakeDoors extends Node:
 func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
-	var records: WayRecords = WayRecords.read()
+	var records: WayRecords = WayRecords.read(BakeFolder.folder().path_join(BakeFolder.WAYS))
 	if records.side_rows.is_empty():
 		skip("data/world/ways.json.gz has no \"sides\" rows (a bake before FIX.794)")
 		return

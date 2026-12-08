@@ -8,8 +8,7 @@ extends RefCounted
 ## given: no footprint of the layout's, no centring in a cell, no move off water, no foot raised just for it (the user, 2026-11-12, at End
 ## of the Worn Trail 87: "the tower is exactly this room's east exit, so its entrance must stand at the room's east side line").
 
-## The land stage's file (bake/mouth_land.py SEATS); the fronts are its `buildings`.
-const SEATS: String = "mouth_seats.json"
+const SEATS: String = CaveMouth.SEATS
 ## The icon's meta that says it stands where the bake put it (ModelFooting.seat() reads it).
 const META: StringName = &"front_stand"
 
@@ -21,8 +20,8 @@ const META: StringName = &"front_stand"
 const ROW_KEYS: Array[String] = ["along", "back", "depth", "gap", "gate", "inside", "laid", "model", "no_ground", "on_water", "piece", "tall",
 	"width", "with"]
 
-static func of(way: Dictionary) -> Dictionary:
-	var seats: Variant = WorldPack.cached(BakeFolder.named(SEATS))
+static func of(catalogue: MapCatalogue, way: Dictionary) -> Dictionary:
+	var seats: Variant = CaveMouth.seats_of(catalogue)
 	if not seats is Dictionary:
 		return {}
 	var found: Variant = ((seats as Dictionary).get("buildings", {}) as Dictionary).get("%s:%s" % [str(way.get("room", "")), str(way.get("dir", ""))])
@@ -45,17 +44,17 @@ static func shown_of(shown: Dictionary, front: Dictionary) -> Dictionary:
 
 ## The piece the bake picked for the way `way` ({"room", "dir"}) from its look (the seats file's `entrances`, bake/entrance_fronts.py table(): a
 ## row or none, a cave's door, a small room's), "" where it picked none or the file is absent.
-static func entrance_of(way: Dictionary) -> String:
-	var seats: Variant = WorldPack.cached(BakeFolder.named(SEATS))
+static func entrance_of(catalogue: MapCatalogue, way: Dictionary) -> String:
+	var seats: Variant = CaveMouth.seats_of(catalogue)
 	if not seats is Dictionary:
 		return ""
 	return str(((seats as Dictionary).get("entrances", {}) as Dictionary).get("%s:%s" % [str(way.get("room", "")), str(way.get("dir", ""))], ""))
 
 ## `shown` with the way's piece (`entrance`, PortalIcon.build_entrance() draws it) where a hand gave the place no model and it is no stair's head.
-static func with_entrance(shown: Dictionary, way: Dictionary) -> Dictionary:
+static func with_entrance(catalogue: MapCatalogue, shown: Dictionary, way: Dictionary) -> Dictionary:
 	if shown.has("model") or shown.has("stairwell") or shown.has(PortalIcon.ENTRANCE_PIECE):
 		return shown
-	var piece: String = entrance_of(way)
+	var piece: String = entrance_of(catalogue, way)
 	if piece.is_empty() or not ResourceLoader.exists(NatureKit.path_of(piece)):
 		return shown
 	var out: Dictionary = shown.duplicate()
@@ -163,7 +162,7 @@ static func add_gate(root: LocalSpaceRoot, front: Dictionary, origin: Vector3i) 
 ## front (`with`, ADR 0163).
 static func stand_front(root: LocalSpaceRoot, shown: Dictionary, origin: Vector3i, ground_too: bool) -> bool:
 	var scaled: bool = root.catalogue.layout.scale_of(root.outside_room()) < 0.999 if not root.outside_room().is_empty() else false
-	var front: Dictionary = {} if shown.has("stairwell") or scaled else of(root.entry)
+	var front: Dictionary = {} if shown.has("stairwell") or scaled else of(root.catalogue, root.entry)
 	if front.is_empty():
 		return false
 	if not CaveMouth.front_no_ground(front).is_empty():

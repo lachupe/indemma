@@ -2,27 +2,27 @@ class_name FeatureLayer
 extends RefCounted
 
 
-const PATH: String = "res://data/world/features.json.gz"
+const FILE: String = BakeFolder.FEATURES
 const ENV: String = "INDEMMA_FEATURES"
 
 var rooms: Dictionary = {}
 var path: String = ""
 var loaded: bool = false
 
-static func source_path() -> String:
+static func source_path(catalogue: MapCatalogue) -> String:
 	var other: String = OS.get_environment(ENV)
-	return other if not other.is_empty() else PATH
+	return other if not other.is_empty() else BakeFolder.in_map(catalogue, FILE)
 
 const HELD: StringName = &"feature_layer"
 
-static func of(overlay: MapOverlay) -> FeatureLayer:
-	if not overlay.has_meta(HELD):
-		overlay.set_meta(HELD, read())
-	return overlay.get_meta(HELD) as FeatureLayer
+static func of(catalogue: MapCatalogue) -> FeatureLayer:
+	if not catalogue.has_meta(HELD):
+		catalogue.set_meta(HELD, read(source_path(catalogue)))
+	return catalogue.get_meta(HELD) as FeatureLayer
 
-static func read(from: String = "") -> FeatureLayer:
+static func read(from: String) -> FeatureLayer:
 	var layer := FeatureLayer.new()
-	layer.path = from if not from.is_empty() else source_path()
+	layer.path = from
 	if not FileAccess.file_exists(layer.path):
 		return layer
 	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(layer.path)

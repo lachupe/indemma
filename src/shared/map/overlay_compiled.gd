@@ -2,15 +2,15 @@ class_name OverlayCompiled
 extends RefCounted
 
 
-const FILE: String = "overlay.var"
+const FILE: String = BakeFolder.OVERLAY
 const VERSION: int = 4
 
 
-static func path_in(folder: String = "") -> String:
-	return (folder if not folder.is_empty() else BakeFolder.folder()).path_join(FILE)
+static func path_in(folder: String) -> String:
+	return folder.path_join(FILE)
 
 
-static func read(folder: String = "") -> Dictionary:
+static func read(folder: String) -> Dictionary:
 	var path: String = path_in(folder)
 	if not FileAccess.file_exists(path):
 		return {}

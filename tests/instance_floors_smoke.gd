@@ -63,7 +63,7 @@ func run() -> void:
 ## room's rectangle under its floor. The census prints how many rooms the land would cover without them (the cut at the storey shown laid
 ## the land of a higher storey over an underground room under it: 116948 Beneath the Ruins). Over the bake loaded, never a stored list.
 func check_land_under_floors(layout: MapLayout) -> void:
-	var land: FrameLandFile = FrameLandFile.shared()
+	var land: FrameLandFile = FrameLandFile.of(layout.catalogue())
 	if not land.loaded:
 		print("instance_floors_smoke: no frame_land.bin (%s), the land census skipped" % land.reason)
 		return
@@ -125,7 +125,7 @@ func highest_in(heights: PackedFloat32Array, kinds: PackedByteArray, e: Dictiona
 ## (any body at the room's middle) left with neither: the land has one body a column, the lowest room's, and a flooded room under a
 ## pool or a river over a lower one lost its floor and water to it (13377 Flooded Channel, 21972 Fountain Stream). Over the bake loaded.
 func check_water_rooms(catalogue: MapCatalogue, layout: MapLayout) -> void:
-	var land: FrameLandFile = FrameLandFile.shared()
+	var land: FrameLandFile = FrameLandFile.of(catalogue)
 	if not land.loaded:
 		return
 	var water_rooms: int = 0

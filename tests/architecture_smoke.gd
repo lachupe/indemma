@@ -34,6 +34,7 @@ const OWNERS: Dictionary[String, String] = {
 	"file_write": "res://src/shared/core/atomic_file.gd",
 	"profile_write": "res://src/runtime/profile/profile_store.gd",
 	"bake_read": "res://src/shared/map/bake_folder.gd",
+	"map_bake_read": "res://src/shared/map/bake_folder.gd",
 	"link_subscribe": "res://src/runtime/session/package_router.gd",
 	"command_sink": "res://src/runtime/session/command_sink.gd",
 	"link_driving": "res://src/runtime/session/command_sink.gd",
@@ -65,6 +66,7 @@ const COUNTED_DIRS: Dictionary[String, Array] = {
 	"hud_director": ["res://src/runtime/hud/"],
 	"word_const": ["res://src/"], "terrain_literal": ["res://src/"], "regex_inline": ["res://src/"], "regex_new": ["res://src/"],
 	"room_text": ["res://src/"],
+	"map_bake_baking": ["res://src/", "res://tools/"],
 	"retired_ring_plank": ["res://src/runtime/"], "retired_side_blobs": ["res://src/runtime/rooms/room_sides.gd"], "gem_seat": ["res://src/runtime/world/gem_stand.gd"], "retired_gem_prop": ["res://src/"],
 	"retired_side_deciders": ["res://src/"],
 	"surround_shell": ["res://src/runtime/world/instance_surround.gd", "res://src/runtime/world/surround_"],
@@ -170,6 +172,8 @@ const KINDS: Dictionary[String, String] = {
 	"props_old_layer": "readings_props",
 	"props_derived": "\\b\\w*overlay\\w*\\.derived\\(",
 	"bake_read": "",
+	"map_bake_read": "",
+	"map_bake_baking": "\\bBakeFolder\\.baking\\(",
 	"hud_colour_literal": "\\bColor\\.(?:html|from_hsv|from_string|hex)\\(|\\bColor8?\\(\\s*(?:[-+]?\\.?[0-9]|\"#?[0-9A-Fa-f]{3,8}\")|\\bColor\\.[A-Z][A-Z_]*\\b|#[0-9A-Fa-f]{6}(?:[0-9A-Fa-f]{2})?\\b",
 	"discovery_reach": "(?<!\\bapp)(?<!\\bexplorer)(?<!\\bedge)\\.discovery\\b(?!\\s*=[^=])|\\.discovery\\s*=\\s*DiscoveryPolicy\\b",
 	"hud_colour_const": "\\bHudStyle\\.(?:GROUND|DENSE|EDGE|TEXT|DIM|TITLE|WARNING|DANGER|ACCENT|SOFT|FAINT)\\b",
@@ -190,6 +194,7 @@ func _initialize() -> void: call_deferred("run")
 func run() -> void:
 	var counts: Dictionary = count_all()
 	check_bake_read()
+	check_map_bake_read()
 	check_typing()
 	var layers_read: bool = count_upward(counts)
 	count_forwarders(counts)
@@ -528,7 +533,7 @@ func count_forwarders(counts: Dictionary) -> void:
 func count_all() -> Dictionary:
 	var patterns: Dictionary[String, RegEx] = {}
 	for kind: String in KINDS:
-		patterns[kind] = RegEx.create_from_string(KINDS[kind] if kind != "bake_read" else bake_read_pattern())
+		patterns[kind] = RegEx.create_from_string(bake_read_pattern() if kind == "bake_read" else map_bake_read_pattern() if kind == "map_bake_read" else KINDS[kind])
 	var counts: Dictionary = {}
 	for kind: String in KINDS:
 		counts[kind] = {}
@@ -564,6 +569,21 @@ static func bake_read_pattern(world: Variant = null) -> String:
 		names.append(ArchText.regex_escape(name))
 	var any: String = "|".join(names)
 	return "path_join\\(\\s*\"(?:%s)\"\\s*\\)|\"res://data/world(?:/(?:%s))?\"|get_environment\\(\\s*\"(?!MUME_MAP\")(?:MUME_\\w*|INDEMMA_HEIGHTS)\"\\s*\\)" % [any, any]
+
+static func map_bake_read_pattern() -> String:
+	var names: PackedStringArray = []
+	for name: String in BakeFolder.MAP_FILES:
+		names.append(ArchText.regex_escape(name))
+	return "\"(?:[^\"]*/)?(?:%s)\"" % "|".join(names)
+
+func check_map_bake_read() -> void:
+	var rx := RegEx.create_from_string(map_bake_read_pattern())
+	for line: String in ['const NAME: String = "cave_shell.bin"', 'WorldPack.cached(BakeFolder.folder().path_join("mouth_seats.json"))',
+			'"res://data/world/people.json"', 'JsonFile.read_quiet("res://data/world/room_notes.json.gz")', 'folder.path_join("edges.json.gz")']:
+		check(rx.search(line) != null, "map_bake_read counts %s" % line)
+	for line: String in ['const NAME: String = BakeFolder.CAVE_SHELL', 'BakeFolder.in_map(catalogue, BakeFolder.PEOPLE)', '"res://data/world/exits.json"',
+			'"res://data/world/world.json"', '"my_people.json"']:
+		check(rx.search(line) == null, "map_bake_read leaves %s alone" % line)
 
 func check_bake_read() -> void:
 	var rx := RegEx.create_from_string(bake_read_pattern())

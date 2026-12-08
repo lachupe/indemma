@@ -559,7 +559,7 @@ static func keep_clear_of_spaces(view: MapRoomView, catalogue: MapCatalogue) -> 
 
 static func inside_fronts(layout: MapLayout, room: String) -> Array[Rect2]:
 	var found: Array[Rect2] = []
-	var seats: Variant = WorldPack.cached(BakeFolder.named(CaveMouth.SEATS))
+	var seats: Variant = CaveMouth.seats_of(layout.catalogue())
 	if not seats is Dictionary:
 		return found
 	for side: int in range(4):
@@ -575,7 +575,7 @@ const MOUTH_APPROACH: float = 4.0
 
 static func mouth_approaches(layout: MapLayout, room: String) -> Array[Rect2]:
 	var found: Array[Rect2] = []
-	var seats: Variant = WorldPack.cached(BakeFolder.named(CaveMouth.SEATS))
+	var seats: Variant = CaveMouth.seats_of(layout.catalogue())
 	if not seats is Dictionary:
 		return found
 	for side: int in range(4):

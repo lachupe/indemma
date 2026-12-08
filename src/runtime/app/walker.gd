@@ -544,7 +544,7 @@ func on_drawn_ground(point: Vector3, room: String = "") -> Vector3:
 func spot_in_room(id: String, came_from: String) -> Vector3:
 	var anchor: Dictionary = ports.map.window().places(id).get("spot:player", {})
 	if came_from.is_empty() or TypedRead.flag(anchor, "by_hand"):
-		return ports.map.window().in_room(id, PlayZone.stand_of(PlayZone.of(id))) if PlayZone.has(id) else ports.map.window().spot(id, "player")
+		return ports.map.window().in_room(id, PlayZone.stand_of(PlayZone.of(ports.map.catalogue(), id))) if PlayZone.has(ports.map.catalogue(), id) else ports.map.window().spot(id, "player")
 	var from_side: int = Grid.SIDES.find(came_from)
 	if from_side >= 0 and ports.map.catalogue() != null:
 		var inner: Dictionary = SpaceRead.inner_footprint(ports.map.catalogue().layout, id, from_side)
@@ -1041,7 +1041,7 @@ func fit_to_room(delta: float) -> void:
 		drop_door(ports.body.ghost.get_instance_id())
 		stand_at_size(ports.body.ghost, ports.body.actor.scale.x)
 	var followed: EntityView = ports.body.ghost if ports.body_view.peeking else ports.body.actor
-	room_scale = eased(room_scale, followed.scale.x, delta, PlayScale.ease_seconds(self, ports.body_view.current if ports.body_view.peeking else ports.body_view.body_room, ROOM_SCALE_SECONDS))
+	room_scale = eased(room_scale, followed.scale.x, delta, PlayScale.ease_seconds(ports.map.catalogue(), self, ports.body_view.current if ports.body_view.peeking else ports.body_view.body_room, ROOM_SCALE_SECONDS))
 	ports.body.rig.room_scale = room_scale
 
 func fit_figure(figure: EntityView, id: String) -> void:

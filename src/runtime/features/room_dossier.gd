@@ -160,7 +160,7 @@ static func build(sources: Sources, id: String) -> Dictionary:
 		sections.append(nature(sources, id))
 		sections.append(features(sources, id))
 		sections.append(exits(sources, id))
-		sections.append(RoomNotesLines.section(RoomNotes.of(str(result["key"]))))
+		sections.append(RoomNotesLines.section(RoomNotes.of(catalogue, str(result["key"]))))
 		sections.append(text_section("Note", "Note", catalogue.field(id, "note"), "MMapper"))
 		sections.append(text_section("Description", "Text", catalogue.field(id, "description"), "MMapper"))
 		sections.append(text_section("Contents", "Saved", catalogue.field(id, "contents"), "MMapper"))

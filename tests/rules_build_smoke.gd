@@ -63,7 +63,7 @@ func run() -> void:
 ## plane with points not the shell's), every storey: surround vertices on SHELL points = 0, no skirt; and the bake's plane reaches past the
 ## surround's body (header shell_reach).
 func check_shell_surrounds(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) -> void:
-	var file: FrameLandFile = FrameLandFile.shared()
+	var file: FrameLandFile = FrameLandFile.of(catalogue)
 	var reach: float = float(file.header.get("shell_reach", 0)) * Grid.SIZE
 	check(reach >= InstanceSurround.MARGIN + InstanceSurround.TILE, "frame_land.bin's shell plane reaches past the surround's body (shell_reach %.0f units, MARGIN + TILE %.0f)" % [reach, InstanceSurround.MARGIN + InstanceSurround.TILE])
 	var window: MapWindow = app.window
@@ -198,7 +198,7 @@ func check_portals(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayo
 			root_node.configure_portal(catalogue, overlay, layout.side_portal(entry[2], entry[3]), window.buildings, Vector3i.ZERO, MapLayout.WORLD)
 		var icon: PortalIcon = root_node.icon
 		# The one rule of a front with no ground (bake/building_fronts.py ground_of(), FIX.659): the bake's row says why, no model stands there.
-		var no_ground: String = CaveMouth.front_no_ground(BuildingFront.of(root_node.entry)) if entry[0] == "space" else ""
+		var no_ground: String = CaveMouth.front_no_ground(BuildingFront.of(catalogue, root_node.entry)) if entry[0] == "space" else ""
 		if not no_ground.is_empty():
 			bare += 1
 			if icon != null and not icon.pieces.is_empty():
@@ -314,7 +314,7 @@ func check_back_door(catalogue: MapCatalogue, _overlay: MapOverlay, layout: MapL
 	check(not cave.is_empty() and str(cave.get("display", "")) == "portal", "The Inner Caves are an instance (portal): %s" % cave.get("display", ""))
 	check(SpaceSchema.front_room(cave) == "8107" and SpaceSchema.front_side(cave) == MapLayout.HORIZONTAL.find("north") and SpaceSchema.front_into(cave) == "8130",
 		"Its portal stands at 8107's north door into 8130: anchor %s side %s entrance %s" % [SpaceSchema.front_room(cave), SpaceSchema.front_side(cave), SpaceSchema.front_into(cave)])
-	var model: String = BuildingFront.entrance_of(EntranceModels.way_of(catalogue, cave, {}))   # the bake's pick (mouth_seats.json)
+	var model: String = BuildingFront.entrance_of(catalogue, EntranceModels.way_of(catalogue, cave, {}))   # the bake's pick (mouth_seats.json)
 	check(model == "entrance_cave_door", "It is drawn with the cave-door model: '%s'" % model)
 	check(layout.frame_of("8130") == space_holding(layout, "mume:14491814") and layout.frame_of("8115") == space_holding(layout, "mume:14491814"), "8130 and 8115 are rooms of the instance")
 	check(layout.frame_of("8130") != space_holding(layout, "mume:2425971") and layout.space(space_holding(layout, "mume:2425971")).get("display", "") == "miniature",

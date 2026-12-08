@@ -175,7 +175,7 @@ func _init(holes: Array[Dictionary], look: Dictionary, noise_seed: int) -> void:
 	level_floor = total / maxi(cut_count, 1)
 	var land: Dictionary = look.get("land_cap", {})
 	if not land.is_empty():
-		var said: Dictionary = FrameLandFile.shared().cap_of(StringName(str(land["frame"])))
+		var said: Dictionary = (land["file"] as FrameLandFile).cap_of(StringName(str(land["frame"])))
 		var box: Rect2i = said.get("box", Rect2i())
 		if box.has_area():
 			var origin: Vector3i = land["origin"]
@@ -190,8 +190,7 @@ func _init(holes: Array[Dictionary], look: Dictionary, noise_seed: int) -> void:
 			has_cap = true
 	var shell: Dictionary = look.get("shell_plane", {})
 	if not shell.is_empty():
-		# (the bake folder's file, or the one the look names: a test's own)
-		var file: FrameLandFile = shell["file"] if shell.get("file") is FrameLandFile else FrameLandFile.shared()
+		var file: FrameLandFile = shell["file"]
 		var plane: Dictionary = file.shell_plane(StringName(str(shell["frame"])))
 		if not plane.is_empty():
 			var origin: Vector3i = shell["origin"]

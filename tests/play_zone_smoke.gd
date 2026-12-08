@@ -32,6 +32,7 @@ func run() -> void:
 	record.store_string(JSON.stringify({"rooms": {"200": {"scale": 0.4, "zone": strip, "stand": [0.0, 0.0]}, "202": {"scale": 0.1, "zone": strip, "stand": [0.0, 0.0], "dressing": PlayZone.BARE}}}))
 	record.close()
 	BakedFixture.twin(folder.path_join(PlayZone.FILE))
+	map.bake_folder = folder
 	await BakedFixture.within(folder, zoned.bind(map))
 	DirAccess.remove_absolute(folder.path_join(PlayZone.FILE))
 	DirAccess.remove_absolute(WorldPack.twin_of(folder.path_join(PlayZone.FILE)))
@@ -39,9 +40,9 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func zoned(map: MapCatalogue) -> void:
-	check(is_equal_approx(PlayZone.scale_of("200"), 0.4) and is_equal_approx(PlayZone.scale_of("201"), 1.0),
+	check(is_equal_approx(PlayZone.scale_of(map, "200"), 0.4) and is_equal_approx(PlayZone.scale_of(map, "201"), 1.0),
 		"the zoned room's scale is its record's, another's 1")
-	check(is_equal_approx(PlayZone.scale_of("202"), PlayZone.SMALLEST), "no figure is drawn under %.1f" % PlayZone.SMALLEST)
+	check(is_equal_approx(PlayZone.scale_of(map, "202"), PlayZone.SMALLEST), "no figure is drawn under %.1f" % PlayZone.SMALLEST)
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	BakedFixture.rooms(map, overlay)
 	var view := MapRoomView.new()
@@ -78,8 +79,8 @@ func zoned(map: MapCatalogue) -> void:
 	for marker: Node3D in [items.pile, items.herbs]:
 		check(area.holds(view.to_local(marker.global_position)), "the loot lies in the zone: %s" % view.to_local(marker.global_position))
 	var holder := Node.new()
-	check(is_equal_approx(PlayScale.ease_seconds(holder, "201", 0.35), 0.35), "elsewhere the camera changes as before")
-	check(is_equal_approx(PlayScale.ease_seconds(holder, "200", 0.35), PlayZone.CHANGE_SECONDS) and is_equal_approx(PlayScale.ease_seconds(holder, "201", 0.35), PlayZone.CHANGE_SECONDS),
+	check(is_equal_approx(PlayScale.ease_seconds(map, holder, "201", 0.35), 0.35), "elsewhere the camera changes as before")
+	check(is_equal_approx(PlayScale.ease_seconds(map, holder, "200", 0.35), PlayZone.CHANGE_SECONDS) and is_equal_approx(PlayScale.ease_seconds(map, holder, "201", 0.35), PlayZone.CHANGE_SECONDS),
 		"into a zone and just out of it the camera changes over %.1f s" % PlayZone.CHANGE_SECONDS)
 	var size: float = 1.0
 	for frame: int in range(30):
@@ -101,12 +102,12 @@ func check_dressing(view: MapRoomView, plain: MapRoomView) -> void:
 	check(laid.holds(Vector3(2.0 / 0.4, 0, 0.2 / 0.4)) and not laid.holds(Vector3(0, 0, 1.0 / 0.4 + 0.1)) and laid.ways.size() == area.ways.size(),
 		"the dressing keeps off the zone drawn out to full size, a way to each exit")
 	check(RoomArea.dressing_of(plain) == RoomArea.of(plain), "a room with no record lays its dressing round its own area")
-	check(ZoneDressing.dressed("200") and ZoneDressing.dressed("201") and not ZoneDressing.dressed("202"), "only a bare zone has no dressing")
+	check(ZoneDressing.dressed(view.room_build.catalogue, "200") and ZoneDressing.dressed(view.room_build.catalogue, "201") and not ZoneDressing.dressed(view.room_build.catalogue, "202"), "only a bare zone has no dressing")
 	var items: Array[Dictionary] = [{"id": "a", "prop": "bridge"}, {"id": "b", "prop": "barrel"}]
 	var fates: Dictionary = {}
-	var left: Array[Dictionary] = ZoneDressing.kept("202", items, fates)
+	var left: Array[Dictionary] = ZoneDressing.kept(view.room_build.catalogue, "202", items, fates)
 	check(left.size() == 1 and str(left[0]["prop"]) == "bridge" and fates.has("b"), "a bare zone keeps its deck alone: %s" % [left])
-	check(ZoneDressing.kept("200", items, {}).size() == 2, "a scaled zone keeps all its props")
+	check(ZoneDressing.kept(view.room_build.catalogue, "200", items, {}).size() == 2, "a scaled zone keeps all its props")
 	var ground: Callable = Placement.view_ground(view)
 	var props := Node3D.new()
 	props.name = "Props"

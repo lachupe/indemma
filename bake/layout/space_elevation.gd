@@ -1120,6 +1120,7 @@ class Solver:
 				_ground_map.rooms = catalogue.rooms
 				_ground_map.cells = catalogue.cells
 				_ground_map.server_ids = catalogue.server_ids
+				_ground_map.bake_folder = catalogue.bake_folder
 				_ground_map.layout = layout
 			map = _ground_map
 		if layout.ground.has_land() and TerrainFacts.grid_floor(layout, room):

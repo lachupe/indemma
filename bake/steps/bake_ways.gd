@@ -41,7 +41,7 @@ func run() -> void:
 	if ledges.is_empty() and not give_shell():
 		done(1)
 		return
-	if not FileAccess.file_exists(BakeFolder.named(FrontStairsRead.NAME)):
+	if not FileAccess.file_exists(BakeFolder.baking(FrontStairsRead.NAME)):
 		push_error("bake_ways: %s has no %s (the layout step's, copied in by the land bake)" % [BakeFolder.folder(), FrontStairsRead.NAME])
 		done(1)
 		return

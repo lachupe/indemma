@@ -5,6 +5,7 @@ var rooms: Dictionary[String, Dictionary] = {}
 var server_ids: Dictionary[String, String] = {}
 var cells: Dictionary[Vector3i, Array] = {}
 var source_path: String = ""
+var bake_folder: String = ""
 var source_hash: String = ""
 var xml_version: String = ""
 var error: String = ""
@@ -158,6 +159,7 @@ func sibling() -> MapCatalogue:
 	var other := MapCatalogue.new()
 	for field: String in SHARED_WITH_SIBLING:
 		other.set(field, get(field))
+	other.bake_folder = BakeFolder.folder()
 	other.layout = MapLayout.new(other)
 	return other
 
@@ -166,6 +168,7 @@ const COUNT_EVERY: int = 500
 func load_map(path: String, counter: Callable = Callable(), parallel: bool = true) -> bool:
 	var started: int = Time.get_ticks_msec()
 	source_path = path
+	bake_folder = BakeFolder.folder()
 	if not MapSeed.is_seed(path):
 		return fail("Cannot open map: " + path)
 	var head: MapSeed.Parsed = MapSeed.parse_items(FileAccess.get_file_as_string(path.path_join(MapSeed.MAP_FILE)), MapSeed.MAP_FILE)

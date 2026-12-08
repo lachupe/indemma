@@ -2,7 +2,7 @@ class_name BakedLayout
 extends RefCounted
 
 
-const FILE: String = "layout.json"
+const FILE: String = BakeFolder.LAYOUT
 const TAG: String = "#"
 const FIELDS: Array[StringName] = [
 	&"_world_cells", &"frames", &"claimed", &"places", &"lifted", &"land", &"rects", &"derived", &"rules_census", &"rules_dropped",
@@ -83,8 +83,8 @@ static func path_in(folder: String) -> String:
 	return folder.path_join(FILE)
 
 
-static func read(folder: String = "") -> Dictionary:
-	var value: Variant = WorldPack.read(path_in(folder if not folder.is_empty() else BakeFolder.folder()))
+static func read(folder: String) -> Dictionary:
+	var value: Variant = WorldPack.read(path_in(folder))
 	return value if value is Dictionary else {}
 
 

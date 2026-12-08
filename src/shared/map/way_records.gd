@@ -2,7 +2,7 @@ class_name WayRecords
 extends RefCounted
 
 
-const NAME: String = "ways.json.gz"
+const NAME: String = BakeFolder.WAYS
 const SCHEMA: int = 1
 
 const PLAIN: Array[String] = ["at", "facing", "size", "way", "placed_by"]
@@ -56,7 +56,7 @@ static func of(catalogue: Object) -> WayRecords:
 	if catalogue == null:
 		return WayRecords.new()
 	if not catalogue.has_meta(&"way_records"):
-		catalogue.set_meta(&"way_records", read())
+		catalogue.set_meta(&"way_records", read(BakeFolder.in_map(catalogue, NAME)))
 	return catalogue.get_meta(&"way_records") as WayRecords
 
 static func sides(catalogue: Object) -> Dictionary:
@@ -69,10 +69,8 @@ static func forget(catalogue: Object) -> void:
 	if catalogue != null and catalogue.has_meta(&"way_records"):
 		catalogue.remove_meta(&"way_records")
 
-static func read(named: String = "") -> WayRecords:
+static func read(named: String) -> WayRecords:
 	var file := WayRecords.new()
-	if named.is_empty():
-		named = BakeFolder.named(NAME)
 	file.path = named
 	if not WorldPack.exists(named):
 		return file
@@ -86,8 +84,8 @@ static func read(named: String = "") -> WayRecords:
 	file.found = true
 	return file
 
-static func present() -> bool:
-	return WorldPack.exists(BakeFolder.named(NAME))
+static func present(bake: String) -> bool:
+	return WorldPack.exists(bake.path_join(NAME))
 
 var path: String = ""
 var found: bool = false

@@ -217,7 +217,7 @@ func entrances(map: MapCatalogue) -> void:
 			continue
 		var icon: String = str(record.get("icon", ""))
 		var smial: bool = Settlements.hobbit_house(map, overlay, icon, SpaceRead.members_of(layout, id))
-		var piece: String = BuildingFront.entrance_of(EntranceModels.way_of(map, record, {}))
+		var piece: String = BuildingFront.entrance_of(map, EntranceModels.way_of(map, record, {}))
 		if piece.is_empty():
 			continue
 		var look: String = EntranceModels.look_of_piece(piece)

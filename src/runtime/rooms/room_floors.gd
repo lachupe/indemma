@@ -6,14 +6,12 @@ extends RefCounted
 ## game only reads the record and lays what it says (RoomMaterials.dress_floor()); it decides no floor of its own. A room with no
 ## record keeps its terrain's ground (and a street its area's, MaterialRule.street_floor()).
 
-const FILE: String = "room_floors.json"
+const FILE: String = BakeFolder.ROOM_FLOORS
 
-## The records ({room id: floor name}) of the bake's folder ({} without the file): WorldPack.cached() keeps the twin read while the file is unchanged.
-static func rooms() -> Dictionary:
-	var parsed: Variant = WorldPack.cached(BakeFolder.named(FILE))
+static func rooms(catalogue: MapCatalogue) -> Dictionary:
+	var parsed: Variant = WorldPack.cached(BakeFolder.in_map(catalogue, FILE))
 	return (parsed as Dictionary).get("rooms", {}) if parsed is Dictionary else {}
 
-## Room `id`'s floor name ("" without a record).
-static func of(id: String) -> String:
-	return str(rooms().get(id, ""))
+static func of(catalogue: MapCatalogue, id: String) -> String:
+	return str(rooms(catalogue).get(id, ""))
 

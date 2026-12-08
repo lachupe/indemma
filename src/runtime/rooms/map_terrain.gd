@@ -89,7 +89,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 	lay_floor(room, catalogue, tint, catalogue.layout.ground.ground_type(room.id), 0.0, true, plans)
 	if room.terrain == "UNDERWATER":
 		build_water_over(room, catalogue)
-	if not ZoneDressing.dressed(room.id): return
+	if not ZoneDressing.dressed(catalogue, room.id): return
 	if room.cave and WallKits.available(room.masonry):
 		FrameBudget.begin(&"room.dressing", room.id)
 		var cave_bytes: int = GpuReadback.gpu_bytes()
@@ -725,7 +725,7 @@ static func sea_look(catalogue: MapCatalogue, id: String, overlay: MapOverlay, s
 		return false
 	var layout: MapLayout = catalogue.layout
 	if layout.frame_of(id) != MapLayout.WORLD:
-		return FrameLandFile.sea_room(layout, id) if FrameLandFile.has(layout.frame_of(id)) else BakedRooms.flag(catalogue, id, "open_water")
+		return FrameLandFile.sea_room(layout, id) if FrameLandFile.has(catalogue, layout.frame_of(id)) else BakedRooms.flag(catalogue, id, "open_water")
 	if (sky if not sky.is_empty() else BakedRooms.sky(catalogue, id)) != BakedRooms.OPEN:
 		return false
 	if LandClasses.is_sea(LandRead.land_kind(layout, layout.cell_of(id))) \

@@ -99,7 +99,7 @@ static func side_kit(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 ## (terrain_type 3) with the floor's kind, on any terrain the bake recorded it for; a room's bottom under water (terrain_type 7)
 ## keeps its water and takes the kind. The game decides nothing here: no record, no floor. Whether one was laid.
 static func dress_floor(view: MapRoomView) -> bool:
-	var floor: String = RoomFloors.of(view.id)
+	var floor: String = RoomFloors.of(view.room_build.catalogue, view.id)
 	if floor.is_empty():
 		return false
 	var surface: MeshInstance3D = view.get_node_or_null(FLOOR_NODE) as MeshInstance3D

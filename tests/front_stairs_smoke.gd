@@ -91,7 +91,7 @@ func in_block(box: Rect2, dims: Vector2) -> bool:
 		and box.position.y - PlateRim.HOLE_MARGIN >= -half.y and box.end.y + PlateRim.HOLE_MARGIN <= half.y
 
 func map_checks(map_path: String) -> void:
-	var held: Variant = JsonFile.read_if_exists(BakeFolder.named(FrontStairsRead.NAME))
+	var held: Variant = JsonFile.read_if_exists(BakeFolder.folder().path_join(FrontStairsRead.NAME))
 	if not held is Dictionary:
 		print("  %s holds no %s: no seat to check" % [BakeFolder.folder(), FrontStairsRead.NAME])
 		return
@@ -129,4 +129,4 @@ func map_checks(map_path: String) -> void:
 		check((ways.get("outside", {}) as Dictionary).get("at", []) == wanted["at"],
 			"%s's seat stands at %s's way %s as the file says: %s vs %s" % [space, room, way, (ways.get("outside", {}) as Dictionary).get("at", []), wanted["at"]])
 		seats += 1
-	print("  %d seats read from %s (%d rooms)" % [seats, BakeFolder.named(FrontStairsRead.NAME), rooms.size()])
+	print("  %d seats read from %s (%d rooms)" % [seats, BakeFolder.in_map(catalogue, FrontStairsRead.NAME), rooms.size()])

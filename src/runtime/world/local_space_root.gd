@@ -154,7 +154,7 @@ func stand_model(shown: Dictionary, origin: Vector3i, ground_too: bool = false) 
 func add_icon(shown: Dictionary) -> void:
 	icon = PortalIcon.new()
 	add_child(icon)
-	icon.build(BuildingFront.with_entrance(shown, EntranceModels.way_of(catalogue, record, entry)), look())
+	icon.build(BuildingFront.with_entrance(catalogue, shown, EntranceModels.way_of(catalogue, record, entry)), look())
 
 func free_door_as_hut(origin: Vector3i) -> void:
 	if icon == null or icon.kind != "door" or str(record.get("kind", "")) == "barrow" or str(record.get("model", "")) != "" \
@@ -877,7 +877,7 @@ static func lays_footprint_ground(record: Dictionary, shown_as: String = "portal
 
 func build_ground() -> void:
 	if not lays_footprint_ground(record, display) or bool(record.get("inside", true)) or outside_room().is_empty() or not DiscoveryPolicy.of(catalogue).space_drawn(catalogue, space) \
-			or (StringName(record["parent"]) != MapLayout.WORLD and FrameLandFile.has(StringName(record["parent"]))):
+			or (StringName(record["parent"]) != MapLayout.WORLD and FrameLandFile.has(catalogue, StringName(record["parent"]))):
 		return
 	var layout: MapLayout = catalogue.layout
 	var outside: String = outside_room()

@@ -1,23 +1,23 @@
 class_name PlayZone
 extends RefCounted
 
-const FILE: String = "play_zones.json"
+const FILE: String = BakeFolder.PLAY_ZONES
 const SMALLEST: float = 0.3
 const CHANGE_SECONDS: float = 0.5
 
-static func rooms() -> Dictionary:
-	var parsed: Variant = WorldPack.cached(BakeFolder.named(FILE))
+static func rooms(catalogue: MapCatalogue) -> Dictionary:
+	var parsed: Variant = WorldPack.cached(BakeFolder.in_map(catalogue, FILE))
 	return TypedRead.dict(TypedRead.dict_of(parsed), "rooms")
 
-static func of(id: String) -> Dictionary:
-	var found: Variant = rooms().get(id)
+static func of(catalogue: MapCatalogue, id: String) -> Dictionary:
+	var found: Variant = rooms(catalogue).get(id)
 	return found if found is Dictionary else {}
 
-static func has(id: String) -> bool:
-	return not of(id).is_empty()
+static func has(catalogue: MapCatalogue, id: String) -> bool:
+	return not of(catalogue, id).is_empty()
 
-static func scale_of(id: String) -> float:
-	var record: Dictionary = of(id)
+static func scale_of(catalogue: MapCatalogue, id: String) -> float:
+	var record: Dictionary = of(catalogue, id)
 	return clampf(TypedRead.num(record, "scale", 1.0), SMALLEST, 1.0) if not record.is_empty() else 1.0
 
 static func outline_of(record: Dictionary) -> PackedVector2Array:
@@ -33,5 +33,5 @@ static func stand_of(record: Dictionary) -> Vector3:
 
 const SCALED: String = "scaled"
 const BARE: String = "none"
-static func dressing_of(id: String) -> String:
-	return str(of(id).get("dressing", SCALED))
+static func dressing_of(catalogue: MapCatalogue, id: String) -> String:
+	return str(of(catalogue, id).get("dressing", SCALED))

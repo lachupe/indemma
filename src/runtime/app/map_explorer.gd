@@ -542,7 +542,7 @@ func update_room_details(away_first: bool = false) -> void:
 	var place_space: String = place[4]
 	hud.info.show_place(place_kind, place_mmapper, place_ours, place_inside, place_space)
 	hud.info.show_flags(room_flags(body_view.current))
-	hud.info.show_exits(exits, RoomNotes.of(OverlayKeys.stable_key(catalogue, body_view.current)), navigator.free_travel())
+	hud.info.show_exits(exits, RoomNotes.of(catalogue, OverlayKeys.stable_key(catalogue, body_view.current)), navigator.free_travel())
 	main_menu.exit_entries = entries
 	refresh_present()
 	update_status()

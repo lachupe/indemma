@@ -1,7 +1,7 @@
 class_name FrontStairsRead
 extends RefCounted
 
-const NAME: String = "front_stairs.json"
+const NAME: String = BakeFolder.FRONT_STAIRS
 
 const SCHEMA: int = 1
 
@@ -11,7 +11,7 @@ static func held(catalogue: Object) -> Dictionary:
 	if catalogue == null:
 		return {}
 	if not catalogue.has_meta(HELD):
-		var parsed: Variant = WorldPack.cached(BakeFolder.named(NAME))
+		var parsed: Variant = WorldPack.cached(BakeFolder.in_map(catalogue, NAME))
 		var rooms: Dictionary = {}
 		if parsed is Dictionary and int((parsed as Dictionary).get("schema", 0)) == SCHEMA and (parsed as Dictionary).get("rooms") is Dictionary:
 			rooms = (parsed as Dictionary)["rooms"]

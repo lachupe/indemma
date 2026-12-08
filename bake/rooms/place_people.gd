@@ -2,47 +2,45 @@ class_name PlacePeople
 extends RefCounted
 
 
-const PATH: String = "res://data/world/people.json"
+const FILE: String = BakeFolder.PEOPLE
+const HELD: StringName = &"place_people"
 const KIT_CULTURES: Dictionary = {"mannish": "mannish", "dunland": "dunlending", "hobbit": "hobbit", "dwarven": "dwarven", "orc": "orcish",
 	"elven": "elven", "dunedain": "numenorean", "troll": "trollish", "silvan": "silvan", "rohan": "mannish", "beorning": "mannish", "ent": ""}
 const PLACE_LEVELS: Array[String] = ["area", "region", "shire"]
 
 static var _lock: Mutex = Mutex.new()
-static var _record: Dictionary = {}
-static var _read: bool = false
+static var _given: Variant = null
 static var _index: Dictionary = {}
 static var _index_of: Array = []
 
-static func path() -> String:
+static func path(catalogue: MapCatalogue) -> String:
 	var given: String = BakeLoad.argument("people")
-	return PATH if given.is_empty() else given
+	return BakeFolder.in_map(catalogue, FILE) if given.is_empty() else given
 
 static func use_record(record: Dictionary) -> void:
 	_lock.lock()
-	_record = record.duplicate(true)
-	_read = true
+	_given = record.duplicate(true)
 	_index_of = []
 	_lock.unlock()
 
 static func reset() -> void:
 	_lock.lock()
-	_record = {}
-	_read = false
+	_given = null
 	_index_of = []
 	_lock.unlock()
 
-static func record() -> Dictionary:
+static func record(catalogue: MapCatalogue) -> Dictionary:
 	_lock.lock()
-	if not _read:
-		_read = true
-		var file: String = path()
-		var parsed: Variant = WorldPack.read(file)
+	var found: Dictionary = {}
+	if _given is Dictionary:
+		found = _given as Dictionary
+	elif catalogue.has_meta(HELD):
+		found = catalogue.get_meta(HELD) as Dictionary
+	else:
+		var parsed: Variant = WorldPack.read(path(catalogue))
 		if parsed is Dictionary and (parsed as Dictionary).get("people") is Dictionary and (parsed as Dictionary).get("by") is Dictionary:
-			_record = parsed
-		else:
-			_record = {}
-			push_error("PlacePeople: no people record at %s (run `python3 -m bake.folk write`, the release's people step): no room has builders" % file)
-	var found: Dictionary = _record
+			found = parsed
+		catalogue.set_meta(HELD, found)
 	_lock.unlock()
 	return found
 
@@ -54,7 +52,7 @@ static func _rooms(catalogue: MapCatalogue) -> Dictionary:
 	_lock.unlock()
 	if kept:
 		return index
-	var doc: Dictionary = record()
+	var doc: Dictionary = record(catalogue)
 	if doc.get("rooms") is Dictionary:
 		return doc["rooms"]
 	var people: Dictionary = TypedRead.dict(doc, "people")

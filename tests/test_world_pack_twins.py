@@ -67,12 +67,18 @@ def offenders(root: str = ROOT) -> list:
     through WorldPack."""
     sources = _sources(root)
     tokens = []
-    for code in sources.values():
-        whole = "\n".join(code)
-        names = CLASS.findall(whole)
-        for match in map(CONST.match, code):
-            if match and _names_twinned(match.group(2)):
-                tokens += ["%s.%s" % (cls, match.group(1)) for cls in names]
+    grown = True
+    while grown:
+        grown = False
+        for code in sources.values():
+            whole = "\n".join(code)
+            names = CLASS.findall(whole)
+            for match in map(CONST.match, code):
+                if match and _names_twinned(match.group(2), tokens):
+                    for token in ["%s.%s" % (cls, match.group(1)) for cls in names]:
+                        if token not in tokens:
+                            tokens.append(token)
+                            grown = True
     found = []
     for rel, code in sorted(sources.items()):
         whole = "\n".join(code)

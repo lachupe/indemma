@@ -14,7 +14,7 @@ func run() -> void:
 		push_error("layout_rooms: --map=SEED and --emit=FILE are required (bake/transform_layout_rooms.py)")
 		quit(2)
 		return
-	if BakeFolder.story_on() or FileAccess.file_exists(BakeFolder.named(BakeFolder.WORLD)) or BakeFolder.trial().is_empty():
+	if BakeFolder.story_on() or FileAccess.file_exists(BakeFolder.world_path()) or BakeFolder.trial().is_empty():
 		push_error("layout_rooms: reads no land: run it with MUME_WORLD_FINE=<an empty folder> INDEMMA_HEIGHTS=off (bake/transform_layout_rooms.py)")
 		quit(2)
 		return

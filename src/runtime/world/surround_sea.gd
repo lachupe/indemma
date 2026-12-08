@@ -103,8 +103,8 @@ func sea_at_world(x: float, z: float) -> Dictionary:
 ## off the land. The window's point to the frame's lattice is FrameLand.window_x()/window_z() turned round; a body's level is in the frame's
 ## units, the window's origin storey under it (FIX.596: a hull moored at the Grey Havens read no water under it).
 func land_water_at(x: float, z: float) -> Dictionary:
-	var file: FrameLandFile = FrameLandFile.shared()
 	var window: MapWindow = surround.map_window
+	var file: FrameLandFile = FrameLandFile.of(window.catalogue if window != null else null)
 	if surround.frame == &"" or window == null or not file.has_frame(surround.frame) or surround.body == null:
 		return {}
 	var local: Vector3 = surround.body.global_transform.affine_inverse() * Vector3(x, 0.0, z)

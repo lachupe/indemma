@@ -67,7 +67,7 @@ func begin_load(path: String, visual_path: String = "") -> void:
 		Prof.end("map_load")
 		if not laid.error.is_empty():
 			return {"error": laid.error}
-		FeatureLayer.of(laid.overlay)
+		FeatureLayer.of(laid.catalogue)
 		return {"catalogue": laid.catalogue, "overlay": laid.overlay, "map_path": path, "overlay_path": visual_path,
 			"surface": laid.surface, "ground": laid.ground, "land_pictures": laid.land_pictures,
 			"landmarks": LandmarkRegistry.read()}

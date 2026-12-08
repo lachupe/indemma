@@ -107,7 +107,8 @@ func run() -> void:
 ## SideDraw.poses_of() over a made-up land under the file's densest tile of the world's land: each piece's class by SideDial.
 func check_tile() -> void:
 	var pieces := SidePieces.new()
-	if not FileAccess.file_exists(BakeFolder.named("side_pieces.bin")) or not pieces.read():
+	var path: String = BakeFolder.folder().path_join(BakeFolder.SIDE_PIECES)
+	if not FileAccess.file_exists(path) or not pieces.read(path):
 		print("Side dial: no side_pieces.bin, the tile check is left out")
 		return
 	var best := Vector2i.ZERO

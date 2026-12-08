@@ -1,7 +1,7 @@
 class_name BakedEdges
 extends RefCounted
 
-const NAME: String = "edges.json.gz"
+const NAME: String = BakeFolder.EDGES
 const HELD: StringName = &"baked_edges"
 const SIDE_DIRS: Array[String] = ["west", "north", "east", "south"]
 const VERTICAL: Array[String] = ["up", "down"]
@@ -14,7 +14,6 @@ var exit_doors: Dictionary = {}
 var models: Dictionary = {}
 var bake_pieces: Object = null
 var hung: Dictionary = {}
-var folder: String = ""
 var _catalogue: WeakRef = null
 
 static func of(catalogue: MapCatalogue) -> BakedEdges:
@@ -23,22 +22,17 @@ static func of(catalogue: MapCatalogue) -> BakedEdges:
 	if not catalogue.has_meta(HELD):
 		var made := BakedEdges.new()
 		made.attach(catalogue)
-		made.folder = BakeFolder.folder()
-		made.read(made.beside(NAME))
+		made.read(BakeFolder.in_map(catalogue, NAME))
 		catalogue.set_meta(HELD, made)
 	var held: Object = catalogue.get_meta(HELD)
 	return held as BakedEdges
 
-static func install(catalogue: MapCatalogue, table: Dictionary, bake: String) -> BakedEdges:
+static func install(catalogue: MapCatalogue, table: Dictionary) -> BakedEdges:
 	var made := BakedEdges.new()
 	made.attach(catalogue)
-	made.folder = bake
 	made.take(table)
 	catalogue.set_meta(HELD, made)
 	return made
-
-func beside(file: String) -> String:
-	return BakeFolder.named_in(folder, file)
 
 func attach(catalogue: MapCatalogue) -> void:
 	_catalogue = weakref(catalogue)

@@ -1,7 +1,7 @@
 class_name CaveShellFile
 extends RefCounted
 
-const NAME: String = "cave_shell.bin"
+const NAME: String = BakeFolder.CAVE_SHELL
 const HEADER: int = 8
 const MAGIC: String = "CSH7"
 const MAGIC_OLD: String = "CSH5"
@@ -34,13 +34,11 @@ static func of(catalogue: Object) -> CaveShellFile:
 	if catalogue == null:
 		return CaveShellFile.new()
 	if not catalogue.has_meta(&"cave_shells"):
-		catalogue.set_meta(&"cave_shells", read())
+		catalogue.set_meta(&"cave_shells", read(BakeFolder.in_map(catalogue, NAME)))
 	return catalogue.get_meta(&"cave_shells") as CaveShellFile
 
-static func read(named: String = "") -> CaveShellFile:
+static func read(named: String) -> CaveShellFile:
 	var file := CaveShellFile.new()
-	if named.is_empty():
-		named = BakeFolder.named(NAME)
 	if not FileAccess.file_exists(named):
 		return file
 	var handle: FileAccess = FileAccess.open(named, FileAccess.READ)

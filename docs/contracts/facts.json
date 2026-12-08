@@ -5913,6 +5913,38 @@
    "state": "settled"
   },
   {
+   "id": "map.bake_folder",
+   "sees": "everything drawn from a map's own baked records (cave shells, ways, front stairs, mouth seats, room floors, frame lands, people, edges and side pieces, rooms, play zones, features, room notes, layout, compiled overlay): read from the bake of the map that is loaded, never the shipped bake under a made-up or other map",
+   "stage": "shared map",
+   "owner": "src/shared/map/bake_folder.gd:in_map",
+   "record": "MapCatalogue.bake_folder: BakeFolder.folder() when the map is read from its file (MapCatalogue.load_map), the folder BakedFixture baked a made-up map into, \"\" for a map with no bake (its readers read nothing)",
+   "readers": [
+    "src/shared/map/cave_shell_file.gd",
+    "src/shared/map/way_records.gd",
+    "src/shared/map/front_stairs_read.gd",
+    "src/runtime/rooms/cave_mouth.gd",
+    "src/runtime/rooms/room_floors.gd",
+    "src/runtime/rooms/frame_land_file.gd",
+    "bake/rooms/place_people.gd",
+    "src/runtime/map/baked_edges.gd",
+    "src/runtime/rooms/side_pieces.gd",
+    "src/runtime/map/baked_rooms.gd",
+    "src/runtime/map/play_zone.gd",
+    "src/runtime/rooms/feature_layer.gd",
+    "src/runtime/features/room_notes.gd",
+    "src/runtime/app/baked_map_load.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/architecture_smoke.gd",
+    "tests/baked_fixture_smoke.gd"
+   ],
+   "drawn_check": "tests/arches_smoke.gd (a made-up map's arch draws its own baked edge record and side pieces, not the shipped bake's timber gate for rooms of the same ids)",
+   "ticket": "SPLIT-FAST-TIER C4 (per-map bake readers)",
+   "state": "settled"
+  },
+  {
    "id": "figure.skin_ties",
    "sees": "which bone moves a figure's face and beard: on every body the library animates that has a Head bone, the skin in front of the neck above the neck joint (face, mouth, chin, the beard's root) is the head's own, fading to the body's own weights at the shoulders' line, so the mouth and the beard turn with the face (FIX.917)",
    "stage": "game runtime",

@@ -224,6 +224,7 @@ func check_streets() -> void:
 		"47": ["earth", MaterialRule.STREET_COLOURS["earth"], "dirt", 2]}
 	var blends: Dictionary = {"40": GroundKinds.BARE_EARTH, "41": GroundKinds.PAVING, "42": GroundKinds.PAVING, "43": GroundKinds.PAVING,
 		"44": GroundKinds.BARE_SAND, "46": GroundKinds.PAVING, "47": GroundKinds.BARE_EARTH}
+	map.bake_folder = floors
 	await BakedFixture.within(floors, streets_drawn.bind(map, overlay, paving, wanted, blends))
 	var shipped: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/overlays/regions.json"))
 	check(shipped is Dictionary and str(((shipped as Dictionary)["areas"]["Bree"] as Dictionary).get("streets", "")) == "earth",
@@ -332,6 +333,7 @@ func check_rooms() -> void:
 		views[id] = view
 	var before: Array = wall_state(views["9"])
 	var floors: String = seed_floors("rooms", {"1": "rushes", "3": "planks", "4": "earth", "41": "planks"})
+	map.bake_folder = floors
 	await BakedFixture.within(floors, rooms_dressed.bind(map, overlay, views))
 	check(wall_state(views["9"]) == before, "The unlisted room stands exactly as built")
 	check(culture_floor(views["40"]) and not culture_floor(views["41"]) and not culture_floor(views["9"]) and not culture_floor(views["1"]),

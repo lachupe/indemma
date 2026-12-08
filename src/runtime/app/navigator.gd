@@ -327,7 +327,7 @@ func place_people(id: String) -> void:
 	# And on the drawn ground under their own feet, by the same surface query (R.3 P1).
 	ports.session.occupants.ground = walker.ground_field()
 	# In a play zone (FEAT.268) the crowd gathers round the zone's stand point, wherever the room's own spot is.
-	ports.session.occupants.set_anchor(ports.map.window().in_room(id, PlayZone.stand_of(PlayZone.of(id))) if PlayZone.has(id) else ports.map.window().spot(id, "mobs"))
+	ports.session.occupants.set_anchor(ports.map.window().in_room(id, PlayZone.stand_of(PlayZone.of(ports.map.catalogue(), id))) if PlayZone.has(ports.map.catalogue(), id) else ports.map.window().spot(id, "mobs"))
 	ports.session.occupants.set_spots(ports.map.window().role_spots(id), ports.map.window().spot(id, "group"), TypedRead.flag(TypedRead.dict(ports.map.window().places(id), "spot:group"), "by_hand"))
 	ports.session.occupants.set_water(walker.room_water(id))
 	# Everyone in a small room -- a miniature's, or a play zone's (FEAT.268) -- stands at its scale, and so do their rings and rows.

@@ -66,7 +66,7 @@ func run() -> void:
 	for id: String in HeadlessWorld.argument("rooms", "").split(",", false):
 		if not layout.rooms.has(id):
 			continue
-		var line: String = "plate_cut_check: ROOM %s frame %s (frame land %s) storey %d rect %s land_draws %s plate %s:" % [id, layout.frame_of(id), FrameLandFile.has(layout.frame_of(id)),
+		var line: String = "plate_cut_check: ROOM %s frame %s (frame land %s) storey %d rect %s land_draws %s plate %s:" % [id, layout.frame_of(id), FrameLandFile.has(layout.catalogue(), layout.frame_of(id)),
 			layout.storey_of(id), layout.rect_of(id), layout.ground.land_draws(id), plates.get(id, Rect2())]
 		for cell: Vector3i in RectIndex.rect_cells(layout.rect_of(id), 0):
 			line += " %d,%d owned %s cut %s holes %d;" % [cell.x, cell.y, layout.ground.owns(Vector2i(cell.x, cell.y)),
@@ -80,8 +80,8 @@ func run() -> void:
 				line += " footprint %s at %d,%d (display %s, inside %s);" % [claims[cell], cell.x, cell.y, record.get("display", ""),
 					record.get("inside", "")]
 		# The frame land's kind (0 open, 1 room, 2 rock, 3 water, 4 shell) along the room's middle row, from its west edge to a cell past its east.
-		if FrameLandFile.has(frame):
-			var file: FrameLandFile = FrameLandFile.shared()
+		if FrameLandFile.has(layout.catalogue(), frame):
+			var file: FrameLandFile = FrameLandFile.of(layout.catalogue())
 			var rect: Rect2 = layout.rect_of(id)
 			line += " frame land kinds:"
 			var x: float = rect.position.x - 0.25
@@ -130,7 +130,7 @@ static func frame_holes(layout: MapLayout) -> bool:
 	var holed: Array[String] = []
 	var points: int = 0
 	for frame: StringName in SpaceRead.space_ids(layout):
-		if not FrameLandFile.has(frame):
+		if not FrameLandFile.has(layout.catalogue(), frame):
 			continue
 		frames += 1
 		var claims: Dictionary = SpaceRead.footprints(layout, frame)

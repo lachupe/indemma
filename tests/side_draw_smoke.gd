@@ -24,10 +24,11 @@ var failed: bool = false
 
 func run() -> void:
 	var pieces := SidePieces.new()
-	if not FileAccess.file_exists(BakeFolder.named("side_pieces.bin")):
+	var path: String = BakeFolder.folder().path_join(BakeFolder.SIDE_PIECES)
+	if not FileAccess.file_exists(path):
 		skip("data/world/side_pieces.bin is not in this checkout")
 		return
-	check(pieces.read(), "the file reads: " + pieces.reason)
+	check(pieces.read(path), "the file reads: " + pieces.reason)
 	if not pieces.loaded:
 		end_test(1)
 		return

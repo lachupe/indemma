@@ -244,16 +244,10 @@ func check_rock_cap(land: FrameLandFile) -> void:
 	var cap: Dictionary = land.cap_of(&"f")
 	check(not cap.is_empty() and (cap["box"] as Rect2i).has_area(), "the frame's land has a ceiling for the rock")
 	check(is_equal_approx(float((cap["cap"] as PackedFloat32Array)[2]), -1.5), "widened past the body by CAP_REACH points")
-	var kept: FrameLandFile = FrameLandFile._shared
-	var kept_path: String = FrameLandFile._shared_path
-	FrameLandFile._shared = land
-	FrameLandFile._shared_path = BakeFolder.named("frame_land.bin")
 	var holes: Array[Dictionary] = [{"rect": Rect2(24.0, -8.0, 16.0, 16.0), "floor": 4.6, "sky": InstanceSurround.UNDERGROUND}]
-	var field := SurroundField.new(holes, {"land_cap": {"frame": "f", "origin": Vector3i.ZERO}}, 1)
+	var field := SurroundField.new(holes, {"land_cap": {"file": land, "frame": "f", "origin": Vector3i.ZERO}}, 1)
 	check(field.has_cap, "the surround reads the frame's ceiling")
 	field.sample(Vector2(-4.0, 0.0))
 	check(field.s_height <= -1.5 - InstanceSurround.FOOT + 0.001, "over the lower storey's water the rock keeps under its bed: %.2f" % field.s_height)
 	field.sample(Vector2(64.0, 0.0))
 	check(field.s_height > 4.6 + 2.0, "away from the land the rock rises as before: %.2f" % field.s_height)
-	FrameLandFile._shared = kept
-	FrameLandFile._shared_path = kept_path

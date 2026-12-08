@@ -1,7 +1,7 @@
 class_name BakedRooms
 extends RefCounted
 
-const NAME: String = "rooms.json.gz"
+const NAME: String = BakeFolder.ROOMS
 const HELD: StringName = &"baked_rooms"
 const SIDES: Array[String] = ["west", "north", "east", "south"]
 const OFFSETS: Array[Vector3i] = [Vector3i(-1, 0, 0), Vector3i(0, 1, 0), Vector3i(1, 0, 0), Vector3i(0, -1, 0)]
@@ -40,7 +40,7 @@ static func of(catalogue: MapCatalogue) -> BakedRooms:
 		return null
 	if not catalogue.has_meta(HELD):
 		var made := BakedRooms.new()
-		var parsed: Variant = WorldPack.cached(BakeFolder.named(NAME))
+		var parsed: Variant = WorldPack.cached(BakeFolder.in_map(catalogue, NAME))
 		if parsed is Dictionary:
 			made.rooms = TypedRead.dict(TypedRead.dict_of(parsed), "rooms")
 		hold(catalogue, made)

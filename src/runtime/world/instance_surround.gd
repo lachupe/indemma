@@ -364,7 +364,7 @@ static func gather_begin(catalogue: MapCatalogue, overlay: MapOverlay, window: M
 	var wedges: Array[Dictionary] = []
 	return {"key": name, "catalogue": catalogue, "overlay": overlay, "window": window, "space": space, "storey": storey,
 		"origin": window.origin, "rooms": SpaceRead.members_at(catalogue.layout, space, storey), "at": 0, "holes": holes,
-		"under": under, "wedges": wedges, "kinds": {}, "counts": {}, "looking_out": {}, "seeds": [], "has_sea": false, "land": FrameLandFile.has(space)}
+		"under": under, "wedges": wedges, "kinds": {}, "counts": {}, "looking_out": {}, "seeds": [], "has_sea": false, "land": FrameLandFile.has(catalogue, space)}
 
 static func gather_some(state: Dictionary, until: int) -> bool:
 	var catalogue: MapCatalogue = state["catalogue"]
@@ -499,8 +499,9 @@ static func gather_end(state: Dictionary) -> Dictionary:
 	var works: Dictionary = SurroundMesh.earthworks_of(catalogue, space, storey, origin)
 	if not works.is_empty():
 		look["earthworks"] = works
-	if bool(state["land"]) and not FrameLandFile.shared().cap_of(space).is_empty(): look["land_cap"] = {"frame": str(space), "origin": origin}
-	if not FrameLandFile.shared().shell_plane(space).is_empty(): look["shell_plane"] = {"frame": str(space), "origin": origin}
+	var frame_land: FrameLandFile = FrameLandFile.of(catalogue)
+	if bool(state["land"]) and not frame_land.cap_of(space).is_empty(): look["land_cap"] = {"file": frame_land, "frame": str(space), "origin": origin}
+	if not frame_land.shell_plane(space).is_empty(): look["shell_plane"] = {"file": frame_land, "frame": str(space), "origin": origin}
 	if bool(state["has_sea"]) and not bool(state["land"]):
 		var level: float = SeaRead.sea_level(catalogue.layout, space, storey)
 		if not is_nan(level):
@@ -524,7 +525,7 @@ static func gather_end(state: Dictionary) -> Dictionary:
 				bounds = hole["rect"] if bounds.size == Vector2.ZERO else bounds.merge(hole["rect"])
 			job["under_sea"] = {"y": level - RectIndex.units(origin).y, "rect": bounds}
 		job["cache"] = "%d|%s|%s" % [seed, look, holes.hash()]
-	var land_values: Dictionary = SurroundMesh.land_values(space, origin, land["grounds"], storey, job["floors"]) if bool(state["land"]) else {}
+	var land_values: Dictionary = SurroundMesh.land_values(catalogue, space, origin, land["grounds"], storey, job["floors"]) if bool(state["land"]) else {}
 	job["cache"] += "|land %s" % [land_values.get("key", "")]
 	return {"job": job, "frame": space, "level": storey, "kinds": state["kinds"], "counts": state["counts"], "land": land_values,
 		"looking_out": (state["looking_out"] as Dictionary).duplicate(true), "ground": land["grounds"][0], "rock": rock,
@@ -877,7 +878,7 @@ func take(made: Dictionary, job: Dictionary) -> void:
 		rock.layers = RenderLayers.ROCK_LAYER
 		body.add_child(rock)
 	if bool(job.get("frame_land", false)):
-		FrameLand.add_to(body, kept.get("land", {}), FrameLandFile.shared(), frame, looks["ground"])
+		FrameLand.add_to(body, kept.get("land", {}), FrameLandFile.of(_catalogue), frame, looks["ground"])
 	elif kept["ground"] != null:
 		ground = MeshInstance3D.new()
 		ground.name = "Ground"

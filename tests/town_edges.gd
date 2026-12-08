@@ -213,7 +213,7 @@ static var _walked: Dictionary = {}
 static func walked(id: String, side: int) -> bool:
 	if _walked.is_empty():
 		_walked[""] = false
-		var path: String = BakeFolder.named("side_ways.json.gz")
+		var path: String = BakeFolder.folder().path_join(BakeFolder.SIDE_WAYS)
 		if FileAccess.file_exists(path):
 			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_bytes(path).decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP).get_string_from_utf8())
 			for row: Variant in (parsed as Dictionary).get("ways", []) if parsed is Dictionary else []:

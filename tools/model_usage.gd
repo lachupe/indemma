@@ -132,7 +132,7 @@ func run() -> void:
 				"anchor": SpaceSchema.front_room(record), "size": [size.x, size.y], "model": own,
 				"by": str(record.get("by", record.get("origin", "")))})
 		var smial: bool = icon in ["house", "hut"] and (Settlements.is_smial(catalogue, overlay, members) or Settlements.is_home(catalogue, overlay, members))
-		var piece: String = BuildingFront.entrance_of(EntranceModels.way_of(catalogue, record, {}))
+		var piece: String = BuildingFront.entrance_of(catalogue, EntranceModels.way_of(catalogue, record, {}))
 		if piece.is_empty():
 			continue
 		if not entrances.has(piece):

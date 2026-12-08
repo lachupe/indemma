@@ -339,8 +339,8 @@ func check_map(map_path: String) -> void:
 		return
 	# The Grey Havens stand on two storeys: their ground and water are the bake's land (FrameLand, FEAT.231), its sea a body of the
 	# sea's kind, never the surround's sea of the words.
-	check(FrameLandFile.has(havens), "The Grey Havens have a land of the bake's (frame_land.bin)")
-	var e: Dictionary = FrameLandFile.shared().entry(havens)
+	check(FrameLandFile.has(layout.catalogue(), havens), "The Grey Havens have a land of the bake's (frame_land.bin)")
+	var e: Dictionary = FrameLandFile.of(layout.catalogue()).entry(havens)
 	var sea_bodies: Array[Dictionary] = []
 	for body: Variant in e.get("bodies", []):
 		if str((body as Dictionary).get("kind", "")) == "sea":

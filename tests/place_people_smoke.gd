@@ -55,8 +55,11 @@ func run() -> void:
 		"The elven roofs follow the record, not the region")
 
 	PlacePeople.reset()
-	check(PlacePeople.path() == PlacePeople.PATH, "Without --people the game reads the shipped record")
-	var shipped: Dictionary = PlacePeople.record()
+	var shipped_map := MapCatalogue.new()
+	shipped_map.bake_folder = BakeFolder.DATA
+	check(PlacePeople.path(shipped_map) == BakeFolder.DATA.path_join(PlacePeople.FILE), "Without --people the game reads the record of the map's bake")
+	check(PlacePeople.record(map).is_empty(), "A made-up map with no bake has no record of the shipped world's")
+	var shipped: Dictionary = PlacePeople.record(shipped_map)
 	check(not TypedRead.dict(shipped, "people").is_empty() and TypedRead.dict(shipped, "people").size() == TypedRead.dict(shipped, "by").size(),
 		"The shipped record names people and the level that named each")
 	end_test(0)

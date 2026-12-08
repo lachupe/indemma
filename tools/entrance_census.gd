@@ -78,7 +78,7 @@ static func make(catalogue: MapCatalogue, _overlay: MapOverlay, map_path: String
 					drawn.erase("model")
 					if not str(portal.get("model", "")).is_empty():
 						drawn["model"] = portal["model"]
-				entry["piece"] = BuildingFront.entrance_of({"room": outside, "dir": direction})   # the bake's pick (mouth_seats.json)
+				entry["piece"] = BuildingFront.entrance_of(catalogue, {"room": outside, "dir": direction})   # the bake's pick (mouth_seats.json)
 			portals.append(entry)
 	return {"map": map_path.get_file(), "spaces": ids.size(), "portals": portals}
 

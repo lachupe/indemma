@@ -150,7 +150,8 @@ static func edges(catalogue: MapCatalogue, overlay: MapOverlay = null) -> String
 	var table: Variant = WorldPack.read(folder.path_join(BakedEdges.NAME))
 	if not table is Dictionary:
 		return "the made-up map's edge table cannot be read: " + folder
-	BakedEdges.install(catalogue, table as Dictionary, folder)
+	catalogue.bake_folder = folder
+	BakedEdges.install(catalogue, table as Dictionary)
 	return ""
 
 
@@ -163,7 +164,8 @@ static func ways(catalogue: MapCatalogue, overlay: MapOverlay = null) -> String:
 	var table: Variant = WorldPack.read(edge_folder.path_join(BakedEdges.NAME))
 	if not table is Dictionary:
 		return "the made-up map's edge table cannot be read: " + edge_folder
-	BakedEdges.install(catalogue, table as Dictionary, edge_folder)
+	catalogue.bake_folder = edge_folder
+	BakedEdges.install(catalogue, table as Dictionary)
 	var hashing := HashingContext.new()
 	hashing.start(HashingContext.HASH_SHA256)
 	hashing.update((code_key() + "\n" + ways_key() + "\n" + edge_folder.get_file()).to_utf8_buffer())
@@ -179,11 +181,11 @@ static func ways(catalogue: MapCatalogue, overlay: MapOverlay = null) -> String:
 			return wrote
 		_settle(making, folder)
 	WorldPack.forget()
-	BakedEdges.install(catalogue, table as Dictionary, folder)
+	catalogue.bake_folder = folder
+	BakedEdges.install(catalogue, table as Dictionary)
 	WayRecords.forget(catalogue)
 	if catalogue.has_meta(WayRecords.OURS):
 		catalogue.remove_meta(WayRecords.OURS)
-	catalogue.set_meta(&"way_records", WayRecords.read(path))
 	return ""
 
 
