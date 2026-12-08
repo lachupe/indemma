@@ -139,9 +139,6 @@ class RealGraph(unittest.TestCase):
         "recipe.py": "a command-line tool",
         "count_bands.py": "the counting checks' bands (data/count_bands.json), read by bake/tools/verify.py and tools/side_closers_census.py: shapes no byte",
         "needles.py": "the word needle's one owner (FEAT.517 tiles): read by bake/tools/ground_census.py and the rule tests, shapes no byte",
-        "transform_edges.py": "the edge step's Python half (FEAT.516): a Godot step, keyed by file in manifest.GODOT_CODE['edges']",
-        "transform_rooms.py": "the rooms step's Python half: a Godot step, keyed by file in manifest.GODOT_CODE['rooms']",
-        "edge_pieces.py": "the edge table's layout in the store (FEAT.516): keyed by file in manifest.GODOT_CODE['edges']",
         "transform_edge_land.py": "the edges on the land (FEAT.517), between the land stages: keyed by file in manifest.GODOT_CODE['edge_land']",
         "bake_store_driver.py": "the bake's ingest and change log in the store, and the two-bake compare: shapes no byte",
     }

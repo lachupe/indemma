@@ -22,7 +22,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT, HERE, os.path.join(ROOT, "tools"), os.path.join(ROOT, "bake")]
 import test_transform_edges as edges_test  # noqa: E402
-from test_transform_rules import write_inputs  # noqa: E402
 from bake import manifest, recipe, transform_edges, transform_layout_rooms  # noqa: E402
 from bake.store import Store  # noqa: E402
 
@@ -44,8 +43,7 @@ def read(path):
 
 class EdgesWriteNone(unittest.TestCase):
     def run_edges(self, tmp, store):
-        inputs = write_inputs(os.path.join(tmp, "inputs"), edges_test.rooms_map(), {}, {})
-        edges_test.run(store, inputs, edges_test.Producer(tmp, edges_test.full_table()), os.path.join(tmp, "out", "edges.json.gz"))
+        edges_test.run(store, edges_test.inputs(os.path.join(tmp, "inputs")), os.path.join(tmp, "out", "edges.json.gz"))
 
     def kinds(self, store_path):
         store = Store(store_path)
@@ -85,7 +83,7 @@ class StepKeys(unittest.TestCase):
 
     def test_an_edit_of_the_writer_wakes_the_layout_step_and_not_the_edge_step(self):
         self.assertTrue(self.holds(manifest.GODOT_CODE["layout_rooms"]), "the layout step's key holds no %s" % self.WRITER)
-        self.assertFalse(self.holds(manifest.GODOT_CODE["edges"]), "the edge step's key holds %s" % self.WRITER)
+        self.assertEqual(manifest.STEP_CODE["edges"].godot, (), "the edge step's key holds Godot scripts")
 
     def test_the_layout_steps_store_key_holds_the_writer(self):
         self.assertTrue(self.holds(manifest.STEP_CODE["layout_rooms"].godot), "the layout step's store key holds no %s" % self.WRITER)

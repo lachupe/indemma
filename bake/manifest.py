@@ -151,6 +151,7 @@ CODE = {
     "world": ("world_bake",),
     "planes": ("planes_faces_stage",),
     "rooms": ("bake.transform_rooms", "bake.room_facts", "bake.sides"),
+    "edges": ("bake.transform_edges",),
 }
 NO_BYTES = ("bake.manifest",)
 CODE_STOP = {"world": ("planes_faces_stage", "bake.needs") + NO_BYTES, "facts": ("bake.needs",) + NO_BYTES,
@@ -161,11 +162,6 @@ GODOT_CODE = {
     "settle": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
     "census": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
     "ledges": ("bake/steps/ledge_input.gd", "bake/steps/bake_ways.gd", "bake/ground/ground_ledges.gd", "bake/ground/ground_ways.gd"),
-    # the edge step (tools/edges_bake.sh, borders P1.1; FEAT.516, ADR 0257): EdgeWays run headless on the map (the producer), its table split
-    # into pieces of the store and data/world/edges.json.gz exported by bake/transform_edges.py from them (edge_pieces.py the layout, store.py
-    # the pieces' bytes); + every way through a side (FIX.793 S3)
-    "edges": ("bake/steps/bake_edges.gd", "bake/edges/way_sides.gd", "src/shared/core/folk_size.gd",
-              "bake/transform_edges.py", "bake/edge_pieces.py", "bake/store.py", "bake/dirty.py"),
     "edge_land": ("bake/steps/edge_land.gd", "bake/transform_edge_land.py", "bake/edge_pieces.py", "bake/store.py", "bake/dirty.py"),
     # the way bake (FIX.795): every way up or down placed by the rules on stage 1's land; stage 2 fits and seats them (--ways); FIX.794:
     # every way through a side (WaySides) of the edge table
@@ -190,7 +186,9 @@ _SIDES = StepCode(("bake.side_pieces",))
 STEP_CODE = {
     "facts": StepCode(CODE["facts"], CODE_STOP["facts"], data=("data/vocab/directions.json", "data/vocab/terrain_kinds.json", "data/world/bake.json")),
     "people": StepCode(CODE["people"], CODE_STOP["people"]),
-    "edges": StepCode(("bake.transform_edges",), CODE_STOP["edges"], godot=GODOT_CODE["edges"], skip_ingested=True),
+    "edges": StepCode(CODE["edges"], CODE_STOP["edges"], data=(
+        "data/props/wall_kits.json", "data/door_models.json", "data/door_reads.json", "data/doorway_openings.json", "data/props/ways.json",
+        "data/props/rules.json", "data/props/imported_pieces.json", "data/vocab/room_words.json", "data/world/rule_settings.json", "data/folk_sizes.json")),
     "edge_land": StepCode(("bake.transform_edge_land",), godot=("bake/steps/edge_land.gd",)),
     "layout_rooms": StepCode(("bake.transform_layout_rooms",), CODE_STOP["rooms"], godot=GODOT_CODE["layout_rooms"]),
     "rooms": StepCode(CODE["rooms"], CODE_STOP["rooms"], data=(

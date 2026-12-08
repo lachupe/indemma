@@ -1398,18 +1398,13 @@
    "id": "edge.land_if",
    "sees": "what a side or way becomes once the land is known: the edge step reads no land, so for each record whose rules asked the land (a river's bank at the side, land beside a water room's free side, the sea at a shore, a raised face) it lists the questions, every set of answers under which the record or its side row is another (`if`: the answers, the record, the row) and every set under which it stays the table's (`base`); after stage 1 the land's own answers pick one, and a set nobody listed stops the bake",
    "stage": "4 bake Godot steps",
-   "owner": "bake/steps/bake_edges.gd:land_if",
+   "owner": "bake/edges/land_if.py:entry",
    "record": "the edge step's table `land_if` ({edge key: {questions, if [{answers, record, row}], base [answers]}}; pieces of kind edge_land, bake/edge_pieces.py); answered and dropped by bake/transform_edge_land.py before data/world/edges.json.gz ships",
    "readers": [
     "bake/transform_edge_land.py",
     "bake/edge_pieces.py"
    ],
    "mirrors": [
-    {
-     "file": "bake/edges/land_if.py",
-     "of": "bake/steps/bake_edges.gd",
-     "parity": "tests/test_edges_land_if.py"
-    },
     {
      "file": "bake/edges/land_ask.py",
      "of": "bake/edges/land_ask.gd",
@@ -5156,8 +5151,7 @@
     "src/runtime/rooms/inside_only.gd",
     "bake/house_pads.py",
     "bake/surface_io.py",
-    "bake/surface_bake.py",
-    "bake/steps/bake_edges.gd"
+    "bake/surface_bake.py"
    ],
    "mirrors": [
     {
@@ -5272,7 +5266,6 @@
     "bake/side_city.py",
     "bake/side_kits.py",
     "bake/side_pieces.py",
-    "bake/steps/bake_edges.gd",
     "bake/way_records.py",
     "src/runtime/rooms/cave_kit.gd",
     "src/runtime/rooms/door_arch.gd",

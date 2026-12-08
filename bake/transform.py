@@ -19,8 +19,8 @@ A transformer T (a module) declares:
     SKIPPABLE                            optional, True: a WHOLE_MAP step none of whose INPUTS kinds changed since its cursor, with an equal code
                                          key (its STEP_CODE row must then name every data file the rules read), computes nothing and exports (step skip,
                                          FEAT.517 worker D).
-The edge step (bake/transform_edges.py) is no transformer of this driver: its Godot producer runs outside the lock on the rooms its
-dirty set wakes (bake/dirty.py).
+    KINDS, RETIRED                       optional (WHOLE_MAP only): every live piece of these kinds that a computing run does not make again
+                                         is removed (the step's own kinds, and the kinds it wrote once and writes no more).
 """
 from __future__ import annotations
 
@@ -58,6 +58,9 @@ def run(T, store, map_path, out, readings_dir=None, project=None, say=print, ing
         old = set()
         for call in calls:
             old.update(tx.made(T.NAME, call))
+        if calls and T.REACH == WHOLE_MAP:
+            for kind in tuple(getattr(T, "KINDS", ())) + tuple(getattr(T, "RETIRED", ())):
+                old.update((kind, key) for key in tx.keys(kind))
         for (kind, key), value in sorted(produced.items()):
             tx.put(kind, key, value, T.NAME)
             for call in T.makers(kind, key, value):

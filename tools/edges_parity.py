@@ -14,7 +14,6 @@ sys.path[:0] = [ROOT]
 from bake import edge_pieces, edges, map_seed, paths, transform_layout_rooms  # noqa: E402
 from bake.edges import checks  # noqa: E402
 
-PRODUCER = "bake/steps/bake_edges.gd"
 KEYED_LISTS = {"edges": "key"}
 SAMPLES = 5
 REPORT_FIRST = re.compile(r"^edges: \d+$")
@@ -29,30 +28,8 @@ def folder_of(name):
     return folder
 
 
-def empty_folder(name):
-    folder = os.path.join(folder_of(name), "no_land")
-    os.makedirs(folder, exist_ok=True)
-    if os.listdir(folder):
-        raise SystemExit("edges_parity: %s is not empty" % folder)
-    return folder
-
-
 def reference_path(name):
     return os.path.join(folder_of(name), "godot.json.gz")
-
-
-def make_reference(map_folder, name):
-    out = reference_path(name)
-    if os.path.exists(out):
-        os.remove(out)
-    log = log_path(name)
-    cmd = ["env", "MUME_WORLD_FINE=%s" % empty_folder(name), "INDEMMA_HEIGHTS=off", "tools/godot_slot.sh", "./run.sh", "--headless",
-           "--script", PRODUCER, "--", "--map=%s" % os.path.abspath(map_folder), "--emit=%s" % out]
-    with open(log, "wb") as handle:
-        status = subprocess.call(cmd, cwd=ROOT, stdout=handle, stderr=subprocess.STDOUT)
-    if status != 0 or not os.path.isfile(out):
-        raise SystemExit("edges_parity: the producer exited %d (%s)" % (status, log))
-    return out
 
 
 def layout_path(name):
@@ -74,7 +51,7 @@ def make_layout(map_folder, name):
 def read_layout(name):
     path = layout_path(name)
     if not os.path.isfile(path):
-        raise SystemExit("edges_parity: no layout for %s: run `ref` first" % name)
+        raise SystemExit("edges_parity: no layout for %s: run `layout` first" % name)
     with open(path, encoding="utf-8") as handle:
         return json.load(handle)
 
@@ -82,7 +59,7 @@ def read_layout(name):
 def read_reference(name):
     path = reference_path(name)
     if not os.path.isfile(path):
-        raise SystemExit("edges_parity: no reference for %s: run `ref` first" % name)
+        raise SystemExit("edges_parity: no stored Godot reference for %s" % name)
     with open(path, "rb") as handle:
         return json.loads(edge_pieces.ungz(handle.read()))
 
@@ -102,7 +79,7 @@ def said_by_godot(lines):
 def read_said(name):
     path = log_path(name)
     if not os.path.isfile(path):
-        raise SystemExit("edges_parity: no producer log for %s: run `ref` first" % name)
+        raise SystemExit("edges_parity: no stored Godot log for %s" % name)
     with open(path, encoding="utf-8", errors="replace") as handle:
         return said_by_godot(handle.read().splitlines())
 
@@ -239,7 +216,7 @@ def say(report):
 
 def main(argv=None):
     parser = argparse.ArgumentParser()
-    parser.add_argument("what", choices=("ref", "layout", "compare", "cut"))
+    parser.add_argument("what", choices=("layout", "compare", "cut"))
     parser.add_argument("map")
     parser.add_argument("--name", default=None)
     parser.add_argument("--whole", action="store_true")
@@ -251,10 +228,6 @@ def main(argv=None):
         if a.room is None or not a.name:
             raise SystemExit("edges_parity: cut needs --room=ID and --name=NAME")
         print("%s (%d rooms)" % cut(a.map, a.room, a.steps, name))
-        return 0
-    if a.what == "ref":
-        print(make_reference(a.map, name))
-        print(make_layout(a.map, name))
         return 0
     if a.what == "layout":
         print(make_layout(a.map, name))

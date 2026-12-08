@@ -109,7 +109,7 @@ class ReleaseDryRun(unittest.TestCase):
         self.assertEqual(by["people"][:3], ["python3", "-m", "bake.transform_people"])
         self.assertEqual(by["reading facts"][:2], ["python3", "tools/transform_facts.py"])
         self.assertIn("--out=%s" % recipe.people_file(inputs), by["people"])
-        self.assertIn("--people=%s" % recipe.people_file(inputs), by["edges"])
+        self.assertNotIn("--people=%s" % recipe.people_file(inputs), by["edges"])
         self.assertIn("--people=%s" % recipe.people_file(inputs), by["bake facts"])
         self.assertEqual(by["rooms layout"][:3], ["python3", "-m", "bake.transform_layout_rooms"])
         self.assertEqual(by["rooms"][:3], ["python3", "-m", "bake.transform_rooms"])
