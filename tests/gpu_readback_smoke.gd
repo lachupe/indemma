@@ -104,6 +104,7 @@ func run() -> void:
 	check_copies(sphere, box)
 	check_imported()
 	check_held(sphere, box)
+	check_helpers(sphere, box)
 
 	var piece: String = "tree_broadleaf"
 	var model: Mesh = NatureKit.mesh(piece)
@@ -293,6 +294,80 @@ func check_held(sphere: Array, box: Array) -> void:
 		"a picture kept with keep_image() reads without the GPU: %s" % str(counted))
 	check(got != null and got.get_data() == texture.get_image().get_data() and got.get_format() == texture.get_image().get_format(),
 		"and is the texture's")
+
+func check_helpers(sphere: Array, box: Array) -> void:
+	var place := Transform3D(Basis(Vector3.UP, 0.7).scaled(Vector3(2.0, 0.5, 1.5)), Vector3(3.0, 1.0, -2.0))
+	var kept := ArrayMesh.new()
+	GpuReadback.add_surface(kept, Mesh.PRIMITIVE_TRIANGLES, sphere)
+	var cube := BoxMesh.new()
+	for source: Mesh in [kept, cube]:
+		var engine := SurfaceTool.new()
+		engine.begin(Mesh.PRIMITIVE_TRIANGLES)
+		engine.append_from(source, 0, place)
+		engine.append_from(source, 0, Transform3D.IDENTITY)
+		var ours := SurfaceTool.new()
+		ours.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var before: Dictionary = GpuReadback.count()
+		GpuReadback.append(ours, source, 0, place)
+		GpuReadback.append(ours, source, 0, Transform3D.IDENTITY)
+		check(GpuReadback.count()["meshes"] == before["meshes"], "append() of a %s reads nothing back" % source.get_class())
+		var want: Array = engine.commit_to_arrays()
+		var got: Array = ours.commit_to_arrays()
+		for slot: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_INDEX]:
+			check(want[slot] == got[slot], "append() of a %s gives the engine's arrays, slot %d" % [source.get_class(), slot])
+		check(near(want[Mesh.ARRAY_NORMAL], got[Mesh.ARRAY_NORMAL], 3) and near(want[Mesh.ARRAY_TANGENT], got[Mesh.ARRAY_TANGENT], 4),
+			"append() of a %s gives the engine's normals and tangents, within the GPU's packing of them" % source.get_class())
+	var plain := ArrayMesh.new()
+	plain.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, box)
+	plain.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sphere)
+	var before_tri: Dictionary = GpuReadback.count()
+	var shape: TriangleMesh = GpuReadback.triangles(plain)
+	check(GpuReadback.count()["meshes"] - before_tri["meshes"] <= 2, "a mesh's triangles read each surface back at most once")
+	check(shape.get_faces() == plain.get_faces(), "triangles() gives the engine's faces")
+	before_tri = GpuReadback.count()
+	check(GpuReadback.triangles(plain) == shape and GpuReadback.count()["meshes"] == before_tri["meshes"],
+		"a mesh's triangles are kept: asked again, the same, nothing read back")
+	GpuReadback.keep(plain, 0, sphere)
+	check(GpuReadback.triangles(plain) != shape, "arrays kept anew drop the kept triangles")
+	var block := BoxMesh.new()
+	var boxed: TriangleMesh = GpuReadback.triangles(block)
+	check(GpuReadback.triangles(block) == boxed, "a primitive's triangles are kept")
+	block.size = Vector3(4.0, 1.0, 1.0)
+	var reshaped: TriangleMesh = GpuReadback.triangles(block)
+	check(reshaped != boxed and reshaped.get_faces() == block.get_faces(), "a primitive reshaped drops its kept triangles")
+	var lines := ArrayMesh.new()
+	var line_arrays: Array = []
+	line_arrays.resize(Mesh.ARRAY_MAX)
+	line_arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3.UP])
+	lines.add_surface_from_arrays(Mesh.PRIMITIVE_LINES, line_arrays)
+	for faceless: Mesh in [ArrayMesh.new(), lines]:
+		var none: TriangleMesh = GpuReadback.triangles(faceless)
+		check(none != null and none.get_faces().is_empty() and none.intersect_ray(Vector3(0.0, 5.0, 0.0), Vector3.DOWN).is_empty(),
+			"a mesh without triangles gives an empty TriangleMesh, never null (%d surfaces)" % faceless.get_surface_count())
+	check(FloorClear.tops(lines).is_empty() and FloorClear.turned_tops(lines, Transform3D.IDENTITY).is_empty(),
+		"a floor read of a mesh without triangles finds no tops")
+
+func near(want: Variant, got: Variant, width: int) -> bool:
+	if want == null or got == null:
+		return want == got
+	var a: PackedFloat32Array = []
+	var b: PackedFloat32Array = []
+	if width == 3:
+		var wa: PackedVector3Array = want
+		var ga: PackedVector3Array = got
+		for v: Vector3 in wa:
+			a.append_array([v.x, v.y, v.z])
+		for v: Vector3 in ga:
+			b.append_array([v.x, v.y, v.z])
+	else:
+		a = want
+		b = got
+	if a.size() != b.size():
+		return false
+	for i: int in range(a.size()):
+		if absf(a[i] - b[i]) > 0.01:
+			return false
+	return true
 
 func _initialize() -> void:
 	call_deferred("run")

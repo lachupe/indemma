@@ -60,6 +60,8 @@ So the crash is macOS's GPU watchdog: one command buffer, the land bake's first 
 
 - Fix direction: the bake's unit of GPU work must stay far under a watchdog: smaller chunks or a split of one chunk over frames, measured per adapter (a first chunk timed, the size cut when it is slow), and the bake never first-drawn with a large chunk; where a chunk cannot be made short the land draws live (`land_detail` off). Never a trap on a lost device: report it and restart the renderer on a safe setting.
 - Test for the tester: `land_detail="off"` under `[indemma]` in `renderer.cfg`, then `low`.
+- The land study (2026-12-08, `<storage>/bake-model/switch/LANDBAKE-STUDY.md` section 2.4) found that the first patch drawn is always the coarsest level's chunk: 66,049 vertices and 65,536 pixels a pass, three passes in one frame (`land_bake.gd:363-365` and `:391-403`), the largest single submission the game makes.
+- The bounded patch draw (one pass a frame, the finest level first, a chunk's size from the measured time of the last) is being built on a worker branch as piece 1 of the study's build plan (PERF.15, "Refined 2026-12-08"). It removes the largest single GPU submission, which is the confirmed cause of the device loss on Vulkan. It does not explain or address the about 15 GB every Vulkan run held on that Mac, which still needs the start-up memory by kind from it, and nothing on our machines can prove the fix on the Mac.
 
 ## What runs on the tester's Mac, and corrections (tester and his assistant, 2026-12-08)
 

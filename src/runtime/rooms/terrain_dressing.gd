@@ -700,7 +700,7 @@ static func limb(surface: SurfaceTool, from: Vector3, to: Vector3, wide: float, 
 	piece.cap_top = false
 	var up: Vector3 = (to - from).normalized()
 	var turn := Basis(Quaternion(Vector3.UP, up)) if absf(up.dot(Vector3.UP)) < 0.9999 else Basis()
-	surface.append_from(piece, 0, Transform3D(turn, (from + to) * 0.5))
+	GpuReadback.append(surface, piece, 0, Transform3D(turn, (from + to) * 0.5))
 
 ## The roof of a dark wood over the ways through it: clumps of leaves hung among the crowns, over the
 ## active area and its ways, where no trunk may stand -- the trees' own crowns reach only partway over it, and in

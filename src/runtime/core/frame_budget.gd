@@ -192,8 +192,6 @@ var _mismatched: int = 0
 ## Everything attributed in this frame so far, spent or noted, each piece's own time: read by a caller that times a
 ## stretch itself (MapWindow.charge_split()) to leave out what scopes inside the stretch already took.
 var attributed: int = 0
-## Everything that has counted against a cap so far: read with `attributed` by a caller that times a stretch itself, so
-## that the stretch's noted scopes count against the cap once while their time stays their owners'.
 var charged: int = 0
 ## Scopes the frame's roll found open (a close() missing): counted, closed there.
 var _unclosed: int = 0
@@ -460,9 +458,6 @@ func spent(owner: StringName, usec: int, forced: bool = false) -> void:
 		_scope_inside[_scopes.size() - 1] += usec
 		_scope_capped[_scopes.size() - 1] += usec
 
-## Charges a stretch `owner` timed itself: `own` its owner's (the stretch less what was attributed inside it), `capped`
-## against the cap (the stretch less what had counted against it inside: noted scopes count here). What runs past `left`
-## is forced, as spent() has it.
 func stretch(owner: StringName, own: int, capped: int, left: int) -> void:
 	roll()
 	own = maxi(0, own)

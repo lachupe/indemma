@@ -1426,11 +1426,11 @@ static func fence_mesh(view: MapRoomView, holder: Node3D, turn: Transform3D, pos
 		var tall: float = height + rng.randf_range(-0.08, 0.1) + 0.25
 		var thick: float = 0.2 if palisade else 0.14
 		var lean := Basis(Vector3.BACK, rng.randf_range(-0.04, 0.04)) * Basis(Vector3.RIGHT, rng.randf_range(-0.04, 0.04))
-		tool.append_from(bar, 0, Transform3D(lean * Basis.from_scale(Vector3(thick, tall, thick)),
+		GpuReadback.append(tool, bar, 0, Transform3D(lean * Basis.from_scale(Vector3(thick, tall, thick)),
 			Vector3(posts[i], feet[i] - 0.25 + tall * 0.5, 0.0)))
 		if palisade:
 			# The stake's point: a box turned on its edge over the top.
-			tool.append_from(bar, 0, Transform3D(lean * Basis(Vector3.BACK, PI / 4.0) * Basis.from_scale(Vector3(thick * 0.7, thick * 0.7, thick)),
+			GpuReadback.append(tool, bar, 0, Transform3D(lean * Basis(Vector3.BACK, PI / 4.0) * Basis.from_scale(Vector3(thick * 0.7, thick * 0.7, thick)),
 				Vector3(posts[i], feet[i] - 0.25 + tall, 0.0)))
 	var levels: Array[float] = [height * 0.45, height * 0.88]
 	if palisade:
@@ -1441,6 +1441,6 @@ static func fence_mesh(view: MapRoomView, holder: Node3D, turn: Transform3D, pos
 			var b := Vector3(posts[i + 1], feet[i + 1] + level, a.z)
 			var span: Vector3 = b - a
 			var turned := Basis(Vector3.BACK, atan2(span.y, span.x))
-			tool.append_from(bar, 0, Transform3D(turned * Basis.from_scale(Vector3(span.length() + 0.1, 0.1, 0.07)), (a + b) * 0.5))
+			GpuReadback.append(tool, bar, 0, Transform3D(turned * Basis.from_scale(Vector3(span.length() + 0.1, 0.1, 0.07)), (a + b) * 0.5))
 	tool.generate_normals()
 	return tool.commit()

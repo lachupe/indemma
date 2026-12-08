@@ -1,23 +1,6 @@
 class_name SightLand
 extends RefCounted
 
-# The rock that stands as land and is in no height query (MAPEDIT.12, FIX.80; the user, 2026-10-05: "Keep camera
-# out"): the cliff faces between two rooms' grounds and the masses and lips at their corners (MapRoomView), the rock a
-# cave stands in (RockMass), the ground of a local space's footprint (LocalSpaceRoot.ground_piece()) and a ledge's rock
-# (RoomWaysBuilder). Each is a mesh of its own, drawn over what GroundField.surface() says there: at The Redhorn Pass
-# (15261) the map camera's line to the character, clear of the land's heights, ran through the rock of the cave beside
-# the pass, the face under it and the cave's footprint, and the picture was a rock surface.
-#
-# Their builders mark them (mark(): the group GROUP), and the camera asks first() where such rock first stands on a
-# line: the meshes' own triangles (Mesh.generate_triangle_mesh(), the engine's own search tree, kept by the mesh),
-# so what is asked is what is drawn. A batch of rock (a side's border rocks, BarrierBatch, FEAT.91 package 2) is asked
-# piece by piece, from the placements and the box kept beside it (parts_of(), box_of()). Built things (walls, roofs, a portal's model) are not marked: they fade.
-#
-# What it costs: the marked meshes' boxes are kept (read again every REFRESH_FRAMES frames), those near a line are
-# chosen once for the lines of one reading (the same body in the same frame), and a line is tried only against the
-# triangles of a mesh whose box it crosses. A mesh's triangles are fetched the first time a line crosses its box
-# (measured 2026-10-08 on Forward+, RTX 3060 Ti: 0.34 ms a mesh on average over 91 faces, the first 5.6 ms).
-
 const GROUP: StringName = &"sight_land"
 ## After how many frames the marked meshes' boxes are read again (rooms are built and re-placed).
 const REFRESH_FRAMES: int = 30
@@ -93,9 +76,7 @@ func _crossed(entry: Array, a: Vector3, b: Vector3) -> Vector3:
 		var mesh: Mesh = entry[4]
 		if mesh == null or mesh.get_surface_count() == 0:
 			return Vector3.INF
-		entry[3] = mesh.generate_triangle_mesh()
-		if entry[3] == null:
-			return Vector3.INF
+		entry[3] = GpuReadback.triangles(mesh)
 	var triangles: TriangleMesh = entry[3]
 	var hit: Dictionary = triangles.intersect_segment(a, b)
 	if hit.is_empty():
