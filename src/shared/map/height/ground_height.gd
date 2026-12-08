@@ -50,11 +50,17 @@ func land_from(other: GroundHeight) -> GroundHeight:
 	return self
 
 func lend_land(to: GroundHeight) -> void:
-	match source:
-		Source.FINE:
-			to.attach(surface)
-		Source.SAMPLER:
-			to.attach_sampler(_sampler)
+	to._forget()
+	to.source = source
+	to.surface = surface
+	to._sampler = _sampler
+	to._image = _image
+	to._cuts = _cuts
+	to._per = _per
+	to._west = _west
+	to._north = _north
+	to._wide = _wide
+	to._deep = _deep
 
 func _forget() -> void:
 	_land_rooms_of = null
