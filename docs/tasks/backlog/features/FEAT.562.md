@@ -77,3 +77,17 @@ So the editor shows the rooms where the game's layout puts them (MMapper's grid 
 positions, spaces and their frames, sizes), read from the game's own resolved layout (tools/space_dump.gd --all, one owner
 of the layout), and writes its changes as overlay lines in the frame of what is edited (the world grid, or an
 instance's own grid), snapped to that grid or its halves and quarters.
+
+## Plan (the user, 2026-12-08: "Can you split the editor into smaller tasks and let local codex agent implement them? Can you run it and control the execution?")
+
+One branch feat/layout-editor-562; each slice a `codex exec` run in this worktree (sandbox workspace-write), briefed,
+reviewed and tested by the arch Release train session before the next; one gated hand-over at the end.
+- S1 tools/layout_editor/export.py: open a zone, instance or box; rooms, exits, storeys and frames from the game's own
+  layout dump (tools/space_dump.gd --all, made by the session), hand lines and MAPEDIT rooms marked.
+- S2 tools/layout_editor/server.py (standard library): page, open, drafts list/save/load, check, export.
+- S3 the page: three.js (vendored with its licence), squares and exit lines, one layer per storey, the one above and
+  below faint, top and 3D view.
+- S4 editing: click, box and connected-run selection; drag snapped to 1, 1/2, 1/4 of the edited frame's grid; overlaps
+  and broken exits red.
+- S5 drafts and mapedit highlights in the page.
+- S6 export to a tools/place_by_hand/ file; the check re-runs the layout dump with the draft (the session runs it).
