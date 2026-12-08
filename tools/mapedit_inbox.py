@@ -67,6 +67,18 @@ def validate(value: object) -> dict:
     return value
 
 
+CREDIT_NAME_LIMIT = 40
+
+
+def credit_name(value: object) -> str:
+    if not isinstance(value, str):
+        return ""
+    name = " ".join(value.split())
+    if not name or len(name) > CREDIT_NAME_LIMIT or any(not c.isprintable() for c in name) or any(c in name for c in "<>[]`"):
+        return ""
+    return name
+
+
 def repo_path(path: str) -> str:
     """A path as the project names it, never one machine's (tickets are committed): data/... from wherever a checkout or
     data root held it, user://... as it is, else the file's name. The client writes them so since 2026-11-07
@@ -85,6 +97,8 @@ def markdown(request: dict, ident: str, picture: str = "") -> str:
     metadata = {"id": ident, "kind": "mapedit", "status": "open", "priority": "P1",
                 "area": "geometry/presentation", "renamed_from": [], "owner": "unassigned",
                 "request_id": request["request_id"], "requested_at": request["created_at"]}
+    if credit_name(request.get("credit_name")):
+        metadata["credit_name"] = credit_name(request["credit_name"])
     header = "---\n" + "".join(f"{k}: {json.dumps(v, ensure_ascii=False)}\n" for k, v in metadata.items()) + "---\n"
     # Store the original text and context as data, so Markdown in a description cannot alter metadata.
     return header + f"\n# {ident} — {title}\n\n## Request and captured context\n\n" + \

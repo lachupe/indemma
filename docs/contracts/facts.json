@@ -155,7 +155,8 @@
     "tools/readings_cloud/find_candidates.py",
     "tools/readings_instances_group.py",
     "tools/readings_light.py",
-    "tools/readings_materials.py"
+    "tools/readings_materials.py",
+    "src/runtime/app/startup_watch.gd"
    ],
    "mirrors": [
     {
@@ -4563,20 +4564,34 @@
   },
   {
    "id": "start.held_kinds",
-   "sees": "which shader kinds a first start waits for (the shipped ones) and which compile after the view (the twins, this machine's record newest first)",
+   "sees": "which shader kinds a start compiles and when: a kind whose Graphics feature is off never; the load's hold only what the first view needs (no kind bound to a place, no heavy kind on an adapter with no clean start on record), light before heavy, heavy ones alone; the tail the rest, the start room's place first (the twins, this machine's record newest first, the project's other shaders' sources last)",
    "stage": "game runtime",
-   "owner": "src/runtime/render/shader_warmup.gd:held_and_later",
-   "record": "user://warm_kinds.json (the record; no shader made in code, unmakeable kinds forgotten)",
+   "owner": "src/runtime/render/shader_warmup.gd:pick",
+   "record": "data/render/warm_kinds.json#needs (place, heavy, setting by material); user://warm_kinds.json (the record; no shader made in code, unmakeable kinds forgotten)",
    "readers": [
-    "src/runtime/render/shader_warmup.gd"
+    "src/runtime/render/shader_warmup.gd",
+    "src/runtime/app/startup_watch.gd"
    ],
    "mirrors": [],
-   "forbid": [],
+   "forbid": [
+    {
+     "pattern": "LandBake(Script)?\\.warm_materials",
+     "paths": [
+      "src/*.gd",
+      "tools/*.gd",
+      "tests/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.996 S10 (LandBake compiles its own variants in warm_step(); the warm-up made them a second time)"
+    }
+   ],
    "guards": [
+    "tests/warm_pick_smoke.gd",
     "tests/shader_warmup_smoke.gd"
    ],
-   "drawn_check": "tests/shader_warmup_smoke.gd (no recorded kind in the held part; twins then the record newest first in the tail; all held without the tail)",
-   "ticket": "PERF.18",
+   "drawn_check": "tests/warm_pick_smoke.gd (an off feature's kinds never picked; underground holds no land, sea or horizon kind; no heavy kind held on an unproven adapter; every shipped kind with its feature on compiled once, in the hold or the tail)",
+   "ticket": "PERF.18; FIX.996 S10",
    "state": "settled"
   },
   {
@@ -5842,6 +5857,48 @@
    "drawn_check": "tests/launcher_wipe_smoke.gd (a fake install and user folder: settings, caches, hidden files and links gone; the downloaded packs kept; with the game, the packs gone and the launcher's program kept; nothing outside the folders touched, links not followed; a running game refuses)",
    "ticket": "FEAT.510",
    "state": "settled"
+  },
+  {
+   "id": "release.notes",
+   "sees": "the \"What's new\" text of a release, shown by the launcher while it offers, downloads and has installed the update: its sections (the main changes, in more detail, thank you), its plain words and the rule that no ticket number or unasked name stands in it",
+   "stage": "launcher",
+   "owner": "tools/release/notes.py:problems",
+   "record": "data/release-notes/X.Y.Z.md, baked into the signed manifest's notes field",
+   "readers": [
+    "src/runtime/core/release_manifest.gd:parse",
+    "src/runtime/launcher/launcher_plan.gd:make",
+    "src/runtime/launcher/launcher_notes.gd:to_bbcode",
+    "src/runtime/launcher/launcher_window.gd:show_step"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_release_notes.py",
+    "tests/launcher_install_smoke.gd"
+   ],
+   "drawn_check": "tests/test_release_notes.py (a draft never passes; ticket numbers only in comments; the baked text carries no comment); tests/launcher_install_smoke.gd (the delta's notes win over the base's)",
+   "ticket": "FEAT.558",
+   "state": "settled"
+  },
+  {
+   "id": "ticket.credit_name",
+   "sees": "the name a reporter is thanked by in the release notes: the optional credit name the player chose, else \"a player\"",
+   "stage": "launcher",
+   "owner": "tools/mapedit_inbox.py:credit_name",
+   "record": "the ticket's credit_name front matter field",
+   "readers": [
+    "tools/release/notes.py:credit",
+    "tools/finds.py:as_mrequest"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_finds_pull.py",
+    "tests/test_release_notes.py"
+   ],
+   "drawn_check": "tests/test_finds_pull.py (a valid name is filed, a bad one dropped)",
+   "ticket": "FEAT.559",
+   "state": "open"
   },
   {
    "id": "start.logo_screen",

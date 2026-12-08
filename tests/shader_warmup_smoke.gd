@@ -253,7 +253,7 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 		made.hold = ShaderWarmup.Hold.NONE
 		made.pipeline_cache_folder = pipes
 		made.cache_files = func() -> int: return files[0]
-		made.materials_provider = WarmMaterials.all
+		made.materials_provider = WarmMaterials.of
 		root.add_child(made)
 		return made
 	await stamp_across_scales(make)
@@ -341,7 +341,7 @@ func pass_spreads() -> void:
 	var warmup := ShaderWarmup.new()
 	warmup.shipped_path = list
 	warmup.record_path = folder + "/record.json"
-	warmup.materials_provider = WarmMaterials.all
+	warmup.materials_provider = WarmMaterials.of
 	root.add_child(warmup)
 	check(not warmup.holding_load() and not warmup.progress()["active"], "before it begins nothing is held")
 	warmup.begin(true)
@@ -405,7 +405,7 @@ func pass_spreads() -> void:
 	held.shipped_path = list
 	held.record_path = ""
 	held.twins_after = false
-	held.materials_provider = WarmMaterials.all
+	held.materials_provider = WarmMaterials.of
 	root.add_child(held)
 	held.begin(true)
 	frames = 0
@@ -419,7 +419,7 @@ func pass_spreads() -> void:
 	var cold := ShaderWarmup.new()
 	cold.shipped_path = list
 	cold.record_path = ""
-	cold.materials_provider = WarmMaterials.all
+	cold.materials_provider = WarmMaterials.of
 	root.add_child(cold)
 	cold.begin(true)
 	frames = 0
@@ -449,7 +449,7 @@ func made(list: String) -> ShaderWarmup:
 	var warmup := ShaderWarmup.new()
 	warmup.shipped_path = list
 	warmup.record_path = ""
-	warmup.materials_provider = WarmMaterials.all
+	warmup.materials_provider = WarmMaterials.of
 	root.add_child(warmup)
 	return warmup
 

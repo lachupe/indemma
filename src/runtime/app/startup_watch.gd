@@ -79,16 +79,9 @@ func begin_load(path: String, visual_path: String = "") -> void:
 		startup.fail("map", ports.ui.notice())
 		warmup.view_opening(null)
 
-func warm_materials() -> Array[Material]:
-	var found: Array[Material] = WarmMaterials.all()
-	if GraphicsSettings.live_land_detail() != "off":
-		for made: ShaderMaterial in LandBakeScript.warm_materials():
-			found.append(made)
-	return found
-
 func begin_warmup() -> void:
 	if warmup.get_parent() == null:
-		warmup.materials_provider = warm_materials
+		warmup.materials_provider = WarmMaterials.of
 		ports.ui.add_node(warmup)
 	warmup.adopt_device()
 	warmup.raise_chunk()
@@ -143,6 +136,8 @@ func finish_load(result: Dictionary) -> void:
 	if first.is_empty(): first = live
 	if first.is_empty(): first = discovery.latest_discovered()
 	if first.is_empty(): first = "1" if ports.map.catalogue().rooms.has("1") else ports.map.catalogue().rooms.keys()[0]
+	warmup.start_place(ShaderWarmup.UNDERGROUND if BakedRooms.look_sky(ports.map.catalogue(), first) == BakedRooms.UNDERGROUND
+		else ShaderWarmup.OUTDOORS)
 	var ground_held: Object = result.get("ground")
 	var ground_input: GroundInput = ground_held as GroundInput
 	ports.map.window().horizon.take_ground(ground_input)

@@ -1,5 +1,15 @@
 {
 	"version": 1,
+	"needs": {
+		"res://src/runtime/world/shaders/world_terrain.gdshader": {"place":"outdoors","heavy":true},
+		"res://src/runtime/world/shaders/terrain_land.gdshader": {"place":"outdoors","heavy":true},
+		"res://src/runtime/world/shaders/terrain.gdshader": {"heavy":true},
+		"res://src/runtime/world/shaders/horizon.gdshader": {"place":"outdoors"},
+		"res://src/runtime/world/shaders/horizon_relief.gdshader": {"place":"outdoors"},
+		"res://src/runtime/world/shaders/sea_surround.gdshader": {"place":"outdoors"},
+		"res://src/runtime/world/shaders/cave_shell_top.gdshader": {"place":"underground"},
+		"res://src/runtime/world/shaders/cave_formation.gdshader": {"place":"underground"}
+	},
 	"kinds": [
 		{"m":"res://src/runtime/world/shaders/horizon.gdshader","f":23,"p":3,"i":false},
 		{"m":"res://src/runtime/world/shaders/terrain_land.gdshader","f":7,"p":3,"i":false},
