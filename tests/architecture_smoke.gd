@@ -14,6 +14,8 @@ const MISFILED := "misfiled"
 const FORWARDER := "forwarder"
 const MUME_TEXT := "mume_text"
 const REACH := "private_reach"
+const SPLIT := "split_edge"
+const SPLIT_SIDES: Array[Array] = [["res://src/", "res://bake/"], ["res://bake/", "res://src/runtime/"]]
 const PROXY := "^\\s*get:\\s*return\\s+[A-Za-z_]\\w*(?:\\.\\w+)+\\s*(?:#.*)?$"
 const CONTAINER_VERBS: Array[String] = ["has", "is_empty", "clear", "size"]
 
@@ -178,6 +180,10 @@ var layer_of: Dictionary[String, String] = {}
 var upward_report: Dictionary[String, PackedStringArray] = {}
 var unmapped: PackedStringArray = []
 var where: Dictionary = {}
+var code_comment_rx: RegEx = RegEx.create_from_string("(\"(?:[^\"\\\\]|\\\\.)*\")|#.*$")
+var code_string_rx: RegEx = RegEx.create_from_string("\"(?:[^\"\\\\]|\\\\.)*\"")
+var code_word_rx: RegEx = RegEx.create_from_string("\\w+")
+var code_preload_rx: RegEx = RegEx.create_from_string("preload\\(\"(res://[^\"]+\\.gd)\"\\)")
 
 func _initialize() -> void: call_deferred("run")
 
@@ -188,6 +194,8 @@ func run() -> void:
 	var layers_read: bool = count_upward(counts)
 	count_forwarders(counts)
 	count_mume_text(counts)
+	check_split_words()
+	count_split(counts)
 	for argument: String in OS.get_cmdline_user_args():
 		if argument == "--freeze" or argument.begins_with("--freeze="):
 			check(freeze(counts, argument.trim_prefix("--freeze").trim_prefix("=")), "froze %s" % ALLOWLIST)
@@ -370,7 +378,56 @@ func kinds() -> Array[String]:
 	all.append(MISFILED)
 	all.append(FORWARDER)
 	all.append(MUME_TEXT)
+	all.append(SPLIT)
 	return all
+
+func code_of(line: String) -> String:
+	var code := ""
+	var at := 0
+	for found: RegExMatch in code_comment_rx.search_all(line):
+		code += line.substr(at, found.get_start() - at) + found.get_string(1)
+		at = found.get_end()
+	return code + line.substr(at)
+
+func code_names(line: String) -> PackedStringArray:
+	var code: String = code_of(line)
+	var names: PackedStringArray = []
+	for found: RegExMatch in code_preload_rx.search_all(code):
+		names.append(found.get_string(1))
+	for found: RegExMatch in code_word_rx.search_all(code_string_rx.sub(code, "", true)):
+		names.append(found.get_string())
+	return names
+
+func check_split_words() -> void:
+	check(code_names("var rule: SkyRule = SkyRule.of(map)").has("SkyRule"), "split_edge counts a class named in code")
+	check(code_names('const Rule = preload("res://bake/rooms/sky_rule.gd")').has("res://bake/rooms/sky_rule.gd"), "split_edge counts a preload")
+	for line: String in ['add(found, "Sky", word, "SkyRule")', "# SkyRule decides it", 'holder.name = "SkyRule"  # SkyRule']:
+		check(not code_names(line).has("SkyRule"), "split_edge leaves %s alone" % line)
+
+func count_split(counts: Dictionary) -> void:
+	counts[SPLIT] = {}
+	var class_rx := RegEx.create_from_string("(?m)^class_name\\s+(\\w+)")
+	var owner_of: Dictionary[String, String] = {}
+	var all: PackedStringArray = scripts()
+	for path: String in all:
+		var named: RegExMatch = class_rx.search(FileAccess.get_file_as_string(path))
+		if named != null:
+			owner_of[named.get_string(1)] = path
+	for path: String in all:
+		var owners: Array[String] = []
+		for side: Array in SPLIT_SIDES:
+			if path.begins_with(str(side[0])):
+				owners.append(str(side[1]))
+		if owners.is_empty():
+			continue
+		var lines: PackedStringArray = FileAccess.get_file_as_string(path).split("\n")
+		for index: int in range(lines.size()):
+			for name: String in code_names(lines[index]):
+				var owner: String = name if name.begins_with("res://") else owner_of.get(name, "")
+				if owner.is_empty() or owner == path or not owners.any(func(side: String) -> bool: return owner.begins_with(side)):
+					continue
+				counts[SPLIT][path] = int(counts[SPLIT].get(path, 0)) + 1
+				note_where(SPLIT, path, index + 1, "%s (%s)  |  %s" % [name, owner.trim_prefix("res://"), lines[index].strip_edges()])
 
 const MUME_TEXT_HANDLERS: Array[String] = ["output_received", "heard", "hear_text",
 	"on_terminal_output", "on_output", "take_line", "match_line"]
