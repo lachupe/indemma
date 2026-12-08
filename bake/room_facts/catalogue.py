@@ -12,7 +12,7 @@ OFFSETS = ((-1, 0, 0), (0, 1, 0), (1, 0, 0), (0, -1, 0))
 CITY_MIN = 30
 
 
-def _exit_flags(flags):
+def exit_flags(flags):
     return list(flags) + ["EXIT"] if exit_rule.is_exit(flags) else [f for f in flags if f != exit_rule.NO_EXIT]
 
 
@@ -23,7 +23,7 @@ def room_of(room):
     exits = {}
     for e in room.exits:
         exits[e.dir] = {"outgoing": [t.strip() for t in e.to], "door_name": e.door_name or "",
-                        "flags": _exit_flags([f.strip() for f in e.flags]), "door_flags": [f.strip() for f in e.door_flags]}
+                        "flags": exit_flags([f.strip() for f in e.flags]), "door_flags": [f.strip() for f in e.door_flags]}
     return {"room_id": str(room.id), "server_id": room.server, "name": room.first("name", "") or "", "fields": fields, "exits": exits,
             "coord": room.coord(), "key": room.key}
 

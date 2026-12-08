@@ -59,7 +59,7 @@ func made_up_map() -> MapCatalogue:
 		add_room(map, p + "P", Vector3i(1, y - 1, 0), {}, {}, "", [], place[3])
 		add_room(map, p + "Q", Vector3i(2, y - 1, 0), {"north": p + "2"}, {}, "", [], place[3])
 		add_room(map, p + "D", Vector3i(2, y + 1, 0), {}, {}, "", ["DEATHTRAP"], place[3])
-	RoomFactFixture.bake(map, MapOverlay.new())
+	BakedFixture.rooms(map, MapOverlay.new())
 	return map
 
 func warnings_of(map: MapCatalogue, p: String) -> String:

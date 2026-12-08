@@ -24,10 +24,11 @@ func _initialize() -> void:
 
 func room() -> MapCatalogue:
 	var map := MapCatalogue.new()
-	map.rooms["1"] = {"exits": {
+	map.index_room({"room_id": "1", "server_id": "", "name": "Room 1", "map_position_enu": [0, 0, 0], "fields": {"terrain": ["FIELD"]}, "exits": {
 		"west": {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "thornyshrubs", "outgoing": []},
 		"north": {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "panel", "outgoing": []},
-		"east": {"flags": ["EXIT"], "door_flags": [], "outgoing": []}}}
+		"east": {"flags": ["EXIT"], "door_flags": [], "outgoing": []}}})
+	BakedFixture.rooms(map)
 	return map
 
 ## The word for each way, west north east, under one setting.

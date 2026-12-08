@@ -55,7 +55,7 @@ func small_map() -> MapCatalogue:
 	add_exit(map, "7", "east", "1")
 	add_exit(map, "4", "north", "8")
 	add_exit(map, "8", "south", "4")
-	RoomFactFixture.bake(map, MapOverlay.new())
+	BakedFixture.rooms(map, MapOverlay.new())
 	return map
 
 func visit(knowledge: ProfileKnowledge, map: MapCatalogue, ids: Array) -> void:

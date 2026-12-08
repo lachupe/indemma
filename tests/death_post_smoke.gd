@@ -68,7 +68,7 @@ func made_up_map() -> MapCatalogue:
 		positions[id] = {"local": {"space": "cave", "at": at[id], "origin": "hand"}}
 	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"cave": {"rooms": at.keys(), "front": "4 east",
 		"origin": "hand", "display": "instance", "name": "The Cave"}}), null, positions)
-	RoomFactFixture.bake(map, MapOverlay.new())
+	BakedFixture.rooms(map, MapOverlay.new())
 	return map
 
 func marker_of(window: MapWindow, id: String, direction: String) -> Node3D:

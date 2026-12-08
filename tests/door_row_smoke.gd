@@ -68,7 +68,8 @@ func say(package: String, payload: Variant) -> void:
 func map_doors() -> Array:
 	# Discovery on, door names "found", nothing found: a hidden door is no door (MapDoorWord).
 	var map := MapCatalogue.new()
-	map.rooms["here"] = {"exits": exits}
+	map.index_room({"room_id": "here", "server_id": "", "name": "Here", "map_position_enu": [0, 0, 0], "fields": {"terrain": ["FIELD"]}, "exits": exits})
+	BakedFixture.rooms(map)
 	DiscoveryPolicy.of(map).enabled = true
 	var found: Array = []
 	for direction: String in MapDoorWord.offered_ways(map, "here", DiscoveryOptions.DOOR_NAMES_FOUND):
