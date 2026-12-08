@@ -1433,7 +1433,7 @@
     "tests/test_edges_per_room.py"
    ],
    "drawn_check": "tests/edge_kinds_smoke.gd (run_closures: a secret door not found is no door nor opening, found it is the bake's door; the smoke is red on the split for its baked looks)",
-   "ticket": "the edges port, the unfound closure (EDGES-PYTHON.md, the pictures of main: 11497, 109768, 10236, 11448)",
+   "ticket": "the edges port, the unfound closure (ADR 0295, the pictures of main: 11497, 109768, 10236, 11448)",
    "state": "settled"
   },
   {

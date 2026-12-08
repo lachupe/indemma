@@ -313,7 +313,7 @@ one-line property proxies) per file in `tests/architecture_allowlist.json`, whic
 `MapLayout`'s groups live in `src/shared/map/` and `src/runtime/map/` (`rect_index`, `room_positions`, `space_nesting`, `space_entries`,
 `layout_placement`, `storeys`) and `bake/ground/layout_land.gd`. `MapOverlay`'s live in `src/map/overlay_{io,keys,schema}.gd`
 and `src/runtime/rooms/room_seeding.gd`. `SpaceRules`' live in `src/map/space_rules_{map,frames,finds}.gd`, and
-`GeometryOps`' in `src/features/edit/ops_*.gd`. The room view's builders live in `src/shared/rooms/` and `src/runtime/rooms/` and the terrain's
+`GeometryOps`' in `src/features/edit/ops_*.gd`. The room view's builders live in `bake/rooms/` and `src/runtime/rooms/` and the terrain's
 helpers in `bake/ground/` and `src/runtime/ground/`, `src/shared/map/height/` and `src/world/ground_*.gd`. File sizes are reported by `tools/project_audit.py`; they are
 not a gate.
 

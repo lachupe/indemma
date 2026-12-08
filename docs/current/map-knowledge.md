@@ -224,7 +224,7 @@ fitted thresholds. A changed value changes `digest()`, which re-runs the space r
 | L-1..L-17 | Layout: land fit, bridges and rivers under them, detached groups, hand positions, space entries, storeys, footprints, miniature or portal, ways up and down, roads off a side's middle | `src/shared/map/map_layout.gd`, `src/map/layout_*.gd`, `room_positions.gd`, `storeys.gd` |
 | K-1..K-4 | Sky: open, roofed or under rock; city walled by rock; sealed pockets; sunless water | `bake/rooms/sky_rule.gd` |
 | E-1..E-15 | Elevation: steps of the ground, their kind and height from words, a group's solve, the bake's rules, Pandora, terrain facts, hill relief, up a tree | `bake/ground/map_elevation.gd`, the bake, `tools/terrain_facts.py` |
-| G-1..G-19 | Ground and what stands on it | `bake/ground/` and `src/runtime/ground/`, `src/shared/rooms/` and `src/runtime/rooms/` (ground-and-ways.md, room-rendering.md) |
+| G-1..G-19 | Ground and what stands on it | `bake/ground/` and `src/runtime/ground/`, `bake/rooms/` and `src/runtime/rooms/` (ground-and-ways.md, room-rendering.md) |
 | P-1..P-10 | Props, services, exits, keys | `data/props/rules.json`, `src/runtime/rooms/prop_arrangement.gd`, `src/runtime/rooms/prop_detail.gd`, `src/runtime/ground/placement.gd` (props-and-figures.md) |
 
 ## Contracts
