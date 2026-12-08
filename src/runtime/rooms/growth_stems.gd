@@ -72,7 +72,7 @@ static func _segment(tool: SurfaceTool, from: Vector3, dir: Vector3, length: flo
 	piece.cap_top = false
 	piece.cap_bottom = false
 	var aim: Vector3 = dir.normalized()
-	tool.append_from(piece, 0, frame * Transform3D(Basis(Quaternion(Vector3.UP, aim)), from + aim * length * 0.5))
+	GpuReadback.append(tool, piece, 0, frame * Transform3D(Basis(Quaternion(Vector3.UP, aim)), from + aim * length * 0.5))
 
 ## A bent line of segments from `from` along `dir`, bending by `bend` a joint, tapering `bottom` to `top`, in `frame`; its end.
 static func _bough(tool: SurfaceTool, rng: RandomNumberGenerator, from: Vector3, dir: Vector3, length: float, bottom: float, top: float,

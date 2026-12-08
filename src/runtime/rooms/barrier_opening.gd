@@ -188,9 +188,9 @@ static func made_mesh(piece: String, width: float = 2.8) -> Mesh:
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 		tool.set_material(MaterialLibrary.standard(TIMBER))
 		if piece == "post":
-			tool.append_from(BoxMesh.new(), 0, Transform3D(Basis.from_scale(Vector3(0.26, 1.0, 0.26)), Vector3(0.0, 0.5, 0.0)))
+			GpuReadback.append(tool, BoxMesh.new(), 0, Transform3D(Basis.from_scale(Vector3(0.26, 1.0, 0.26)), Vector3(0.0, 0.5, 0.0)))
 		else:
-			tool.append_from(WayObject.gate_mesh(width, 1.2), 0, Transform3D.IDENTITY)
+			GpuReadback.append(tool, WayObject.gate_mesh(width, 1.2), 0, Transform3D.IDENTITY)
 		tool.generate_normals()
 		return tool.commit())
 

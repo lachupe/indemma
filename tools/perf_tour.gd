@@ -261,8 +261,10 @@ func print_leg(name: String, start: String, s: Dictionary) -> void:
 		print("RAN %s leg=%s %s" % [label, name, " ".join(PackedStringArray(owners_all.slice(0, 30).map(
 			func(owner: StringName) -> String: return "%s:%.0f" % [owner, shared.ran[owner] / 1000.0])))])
 	var copied: Dictionary = GpuReadback.count()
-	print("COPIES %s leg=%s copies=%d copy_reads=%d toned=%d canopies=%d" % [label, name, int(copied["copies"]), int(copied["copy_reads"]),
-		TerrainDressing._toned.size(), TerrainDressing._canopies.size()])
+	print("COPIES %s leg=%s copies=%d copy_reads=%d toned=%d canopies=%d meshes=%d appends=%d append_ms=%.0f triangles=%d triangles_ms=%.0f" % [
+		label, name, int(copied["copies"]), int(copied["copy_reads"]), TerrainDressing._toned.size(), TerrainDressing._canopies.size(),
+		int(copied["meshes"]), int(copied["appends"]), int(copied["append_usec"]) / 1000.0, int(copied["triangles"]),
+		int(copied["triangles_usec"]) / 1000.0])
 	var frames: Array = (s["walk"] as Array).duplicate()
 	frames.append_array(s["stay"])
 	var proc: Dictionary = proc_numbers()

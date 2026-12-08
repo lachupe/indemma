@@ -9,7 +9,7 @@ owner: "unassigned"
 landed: "3ee6c8501ab8 2026-12-06"
 stage: "shots"
 branch: "feat/room-sounds-531"
-stage_note: "landed 2026-12-06; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "acceptance question (sound; rule tests pass): does a waterfall, forge or bell sound from where it stands and pan as you walk past? Open choices: the distance curve's shape and the -9 dB dulling at reach. Waits for the user's listen."
 ---
 
 # FEAT.531 — Room-word sounds: what a room's description names sounds from where it is (water, fire, forge, bells, birds)
@@ -134,3 +134,8 @@ next step 1: P1, P2, P4, P3, P6 before the user's first listen.
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): no: no picture (only ticket.md); room-word sounds (water, fire, forge, bells, birds) placed at their source are sound, which no room picture can show
 Missing view: a listen in rooms whose words name a waterfall, a forge and bells: each heard from its place in the room (turn the camera, the side follows), faint from the next room, silenced by ambient off
+
+## The user's answer on the open choices (2026-12-08)
+
+Distance curve: logarithmic, based on distance, though "distance" is tricky indoors, outdoors and in miniatures (to settle with the sound owner). The -9 dB dulling at reach: keep it for now. Not yet built.
+

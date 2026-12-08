@@ -372,7 +372,7 @@ static func opening(mesh: Mesh) -> Dictionary:
 	if mesh.has_meta(OPENING_META):
 		return mesh.get_meta(OPENING_META)
 	var box: AABB = mesh.get_aabb()
-	var shape: TriangleMesh = mesh.generate_triangle_mesh()
+	var shape: TriangleMesh = GpuReadback.triangles(mesh)
 	var columns: int = maxi(1, ceili(box.size.x / OPENING_STEP))
 	var rows: int = maxi(1, ceili(box.size.y / OPENING_STEP))
 	var open: Dictionary[Vector2i, bool] = {}

@@ -765,6 +765,6 @@ static func gate_mesh(width: float, height: float) -> Mesh:
 	parts.append(Transform3D(Basis(Vector3.BACK, -atan2(rise, span)) * Basis.from_scale(Vector3(long, 0.1, 0.06)),
 		Vector3(-width * 0.5, 0.18 + rise * 0.5 - 0.06, 0.0)))
 	for part: Transform3D in parts:
-		tool.append_from(bar, 0, part)
+		GpuReadback.append(tool, bar, 0, part)
 	tool.generate_normals()
 	return tool.commit()

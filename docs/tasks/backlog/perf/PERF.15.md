@@ -124,4 +124,49 @@ second half waits for the user's look at the streets. Slices 4 and 5 are bake ch
 ### Open for the user
 
 - Softer streets on the Laptop preset (slice 3, second half).
-- A GPU step in the release bake (slice 5).
+
+## Refined 2026-12-08 (the land study)
+
+From the land study, `<storage>/bake-model/switch/LANDBAKE-STUDY.md` (sections 5.4 and 8), and its build plan
+`LANDBAKE-BUILD-PLAN.md` beside it. Nothing above is removed; this section changes the slices and records the user's answers.
+
+### Counted on main
+
+- The sampled land's fragment is 1,766 lines and 150 branches, of which the near detail is 927 lines and 89 branches (it
+  calls `cover_read()` a second time) and the live steep faces 379 lines and 19 branches. What a placed pixel needs is 460
+  lines and 42 branches.
+- The producer runs its whole fragment three times a chunk (the pass number only picks the output in the last statement)
+  and draws the coarsest level's chunk first: 66,049 vertices and 65,536 pixels a pass (FIX.996).
+
+### Changes to the slices
+
+- **A bounded patch draw comes before slice 2**: one pass a frame, the finest level first, a chunk's size from the measured
+  time of the last. It is built under FIX.996.
+- **Slice 2 packs the levels into arrays** and holds the 16-input ceiling (PERF.60).
+- **A new slice: `changed()` by region** for the near window and the room mask (PERF.61).
+- **The ceiling "400 lines and 30 branches" is the fragment's.** The vertex stage (432 lines, 64 branches, up to 199 reads a
+  vertex) gets its own row in the cost table (slice 1).
+- **Composed pictures** (PERF.33's "one picture a combination") are 37 (kind, variant), not 138. They are an optional last
+  slice after the cost table, and only if it shows the pictures' reads dominate a chunk.
+
+### The user's answers, 2026-12-08 (verbatim, from the study's section 8)
+
+- A GPU step in the release bake for the far land: "Yes". Decides: slice 5 may be built (the far levels drawn by the bake
+  machine's GPU and shipped).
+- Near detail taken from the patch instead of worked out on screen: "Yes". Decides: slice 2 as written; one look at the ground
+  near the figure is still owed.
+- The bounded patch draw before all other land work: "Yes". Decides: it goes first (FIX.996).
+- The 16-texture rule: "Yes, is implemented. Though, only for compatibility or mobile, right?", then "I think compatibility
+  or mobile too", then, asked whether to limit to 16 always: "Ok, lets do for 16 always". Decides: at most 16 texture inputs a
+  shader on every renderer; the land's variants stay exempt by name with ceilings that only fall, the off-screen producer last.
+  The rule's test is PERF.60.
+- Composed material pictures: "Not sure, up to you". Decided by Fable, 2026-12-08: after the cost table, not before the release.
+- The land's vertex stage: "mm ok". Read as the recommendation: measured first, in the cost table.
+
+### Still open
+
+- Steep faces: a small live rock function on screen (recommended) or faces drawn from a side view into the levels. The user
+  asked what it means (2026-12-08); it was explained and is not answered. Needed before the placer's body is written.
+- A prototype with no LandBake at all after the release (field and pictures read straight on screen). The user asked what it
+  means (2026-12-08); it was explained ("Land detail off" is the full shader on every pixel every frame, the opposite) and is
+  not answered.
