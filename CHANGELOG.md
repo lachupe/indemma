@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-08 — Walls, towers and city walls no longer come out plain white when their models finish loading after the place is drawn.
+
+## 2026-12-08 — Walking and discovering rooms no longer redraws the whole land round the camera: only the part a change reaches is drawn again, nearest first.
+
 ## 2026-12-08 — The acceptance round's verdicts are applied, and 44 new reports are packed for debugging.
 
 ## 2026-12-08 — A ticket for gates that fail only because the test machine is busy.
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-07 — none of its own; the entrance test fix above carries the entry.
 
 ## 2026-12-07 — The entrance tests read a cave mouth at the water, as under a bridge, by one rule.
-
-## 2026-12-07 — Two bake tests know the bake tools now live in bake/tools/.
-
-## 2026-12-06 — Requests of 2026-12-06 filed: five map edits (MAPEDIT.1365-1369) and six reports held by the doors, double-wall and house-scale fixes.
