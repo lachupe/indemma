@@ -117,6 +117,7 @@ func run() -> void:
 	check(lines.jumps_of("520").is_empty(), "a sideways climb draws no line either way")
 	lines.free()
 
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked with the paths off")
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
@@ -132,6 +133,9 @@ func run() -> void:
 		"off: no path walked, the climb is a way down as before, no piece built")
 
 	layout.paths_drawn = true
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked with the paths on")
+	steep = layout.path_of("500", "east")
+	sideways = layout.path_of("520", "down")
 	check(MapPresentation.roads(map, overlay, "500").has("east") and MapPresentation.roads(map, overlay, "501").has("west"),
 		"on: the steep W's arms: %s %s" % [MapPresentation.roads(map, overlay, "500"), MapPresentation.roads(map, overlay, "501")])
 	check(MapPresentation.roads(map, overlay, "520").has("east") and MapPresentation.roads(map, overlay, "521").has("west"),

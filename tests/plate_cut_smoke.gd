@@ -38,9 +38,10 @@ func run() -> void:
 	surface.owned.resize(surface.width * surface.height)
 	surface.owned.fill(1)
 	surface.owned_cells = surface.owned.size()
+	surface.fine = Image.create_empty(surface.width * WorldSurfaceScript.FINE_PER_CELL, surface.height * WorldSurfaceScript.FINE_PER_CELL, false, Image.FORMAT_RF)
+	surface.loaded = true
 	var ground := GroundHeight.new(layout)
-	ground.surface = surface
-	ground.source = GroundHeight.Source.FINE
+	ground.attach(surface)
 	layout.ground = ground
 	check_eq(BakedFixture.layout(map), "", "the made-up map's layout is baked")
 	ground = layout.ground
