@@ -104,5 +104,19 @@ class TheUnfoundClosureAndTheMemos(unittest.TestCase):
                 self.assertEqual(said[0], said[1], (terrain, mine, theirs))
 
 
+class TheFaceIndexAndTheDiscovery(unittest.TestCase):
+    def test_a_face_held_by_a_far_secret_door_is_found_outside_and_unfound_inside_whatever_was_asked_first(self):
+        rooms = {"1": {}, "2": {}, "3": {"east": door(["2"], "stone", ["HIDDEN"])}}
+        for inside_first in (True, False):
+            step = world(rooms, {"1": "TUNNEL", "2": "TUNNEL", "3": "TUNNEL"})
+            held = records.Records(step)
+            said = {}
+            for inside in (inside_first, not inside_first):
+                ask = lambda: held.faces("2", "west")
+                said[inside] = SecretsHidden.asking(step.catalogue, ask) if inside else ask()
+            self.assertEqual(said[False], ("2", "west", "3", "east"), inside_first)
+            self.assertEqual(said[True], (), inside_first)
+
+
 if __name__ == "__main__":
     unittest.main()

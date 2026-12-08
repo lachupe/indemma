@@ -49,12 +49,16 @@ static func leaders(catalogue: MapCatalogue, far: String, back: String, directio
 	var into: Variant = catalogue.derived_get(INTO, "")
 	if into == null:
 		into = catalogue.derived_keep(INTO, "", _index(catalogue))
-	return (into as Dictionary).get(far + ":" + back + ":" + direction, PackedStringArray())
+	var found: PackedStringArray = []
+	for room: String in (into as Dictionary).get(far + ":" + back + ":" + direction, PackedStringArray()):
+		if leads(catalogue, room, direction, far):
+			found.append(room)
+	return found
 
 static func _index(catalogue: MapCatalogue) -> Dictionary:
 	var index: Dictionary = {}
 	for room: Variant in catalogue.rooms.keys():
-		var exits: Dictionary = catalogue.exits_of(str(room))
+		var exits: Dictionary = catalogue.rooms[room]["exits"]
 		for d: Variant in exits.keys():
 			var entry: Dictionary = exits[d]
 			if not MapPresentation.visible_exit(entry):

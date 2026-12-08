@@ -65,7 +65,7 @@ class Records:
     def into(self):
         index = {}
         for room in self.catalogue.rooms:
-            for d, entry in self.catalogue.exits_of(room).items():
+            for d, entry in self.catalogue.rooms[room]["exits"].items():
                 if not p.visible_exit(entry):
                     continue
                 for target in entry.get("outgoing", ()):
@@ -75,10 +75,10 @@ class Records:
     def leaders(self, far, back, direction):
         if self._into is None:
             self._into = reads.unread(self.into)
-        found = self._into.get((far, back, direction), [])
+        raw = self._into.get((far, back, direction), [])
         reads.touch(far)
-        reads.touch_all(found)
-        return found
+        reads.touch_all(raw)
+        return [room for room in raw if self.leads(room, direction, far)]
 
     def claimer(self, far, back, direction):
         if back in SIDES:
