@@ -226,7 +226,7 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 				var under: float = layout.ground.at(front.x, front.z)
 				if over > FLOAT_LIMIT and not ModelFloat.named(str(id), over):
 					floating.append("%s over %.2f" % [label, over])
-				var seated: bool = made.icon.has_meta("inset") and CaveMouth.mouth_of(catalogue, made.record, way, overlay) in CaveMouth.SEATED
+				var seated: bool = made.icon.has_meta("inset") and CaveMouth.mouth_of(catalogue, made.record, way) in CaveMouth.SEATED
 				if seated:
 					# A seated mouth: open before its front, a face behind its pocket (E16); never the old read inside the recess.
 					var door: Vector3 = placed * Vector3(0.0, 0.0, -OPEN_BEFORE)

@@ -8,7 +8,7 @@ const RIDGE: float = 5.5
 const POST_INSET: float = 0.55
 const OVERHANG: float = 0.45
 
-static func build(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> bool:
+static func build(view: MapRoomView, catalogue: MapCatalogue) -> bool:
 	if not MapLayout.unit_room(catalogue.layout, view.id) or not BakedRooms.flag(catalogue, view.id, "watch_platform"):
 		return false
 	var platform := RoomObjectView.new()

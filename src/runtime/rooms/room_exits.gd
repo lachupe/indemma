@@ -96,7 +96,7 @@ static func build_guide(view: MapRoomView, side: int) -> MeshInstance3D:
 	view.add_child(mesh)
 	return mesh
 
-static func marker_label(view: MapRoomView, text: String, point: Vector3, color: Color, parent: Node3D) -> Label3D:
+static func marker_label(text: String, point: Vector3, color: Color, parent: Node3D) -> Label3D:
 	var label := SteadyLabel.make(text, point, color, 15.0)
 	DrawReach.camera_end(label, 65.0)
 	parent.add_child(label)
@@ -106,7 +106,7 @@ const WAY_MARKER_COLOR: Color = Color("d0c9ae")
 
 static func way_marker(view: MapRoomView, catalogue: MapCatalogue, far: String, point: Vector3, parent: Node3D) -> Label3D:
 	var named: String = str((catalogue.rooms[far] as Dictionary).get("name", far)) if catalogue != null and catalogue.rooms.has(far) else far
-	var label: Label3D = marker_label(view, "\u2192 " + (named if not named.is_empty() else "?"), point, WAY_MARKER_COLOR, parent)
+	var label: Label3D = marker_label("\u2192 " + (named if not named.is_empty() else "?"), point, WAY_MARKER_COLOR, parent)
 	if view != null:
 		view.exit_labels.append(label)
 	return label
@@ -146,7 +146,7 @@ static func build_exit_marker(view: MapRoomView, catalogue: MapCatalogue, direct
 	if side < 0 and way.is_empty() and not text.is_empty():
 		text += " " + ("↑" if direction == "up" else "↓")
 	if not text.is_empty():
-		view.exit_labels.append(marker_label(view, text, point + Vector3.UP * 0.55, color, marker))
+		view.exit_labels.append(marker_label(text, point + Vector3.UP * 0.55, color, marker))
 	var deathly: bool = warning == "DEATH"
 	if deathly:
 		stand_death_post(view, marker, direction, point)
@@ -344,7 +344,7 @@ const MARK_COLORS: Dictionary = {
 static func mark_color(kind: String) -> Color:
 	return MARK_COLORS.get(kind, MARK_COLORS["NOT MAPPED"])
 
-static func in_piece(catalogue: MapCatalogue, overlay: MapOverlay, id: String, direction: String) -> bool:
+static func in_piece(catalogue: MapCatalogue, id: String, direction: String) -> bool:
 	if not direction in MapLayout.VERTICAL:
 		return false
 	if catalogue.layout.ground != null and catalogue.layout.ground.land.surface != null and catalogue.layout.ground.land.surface.floor_gem_is_way(id, direction):
@@ -352,7 +352,7 @@ static func in_piece(catalogue: MapCatalogue, overlay: MapOverlay, id: String, d
 	var portal: Dictionary = BakedEdges.portal_on(catalogue, id, direction)
 	return not str(portal.get("in_piece", "")).is_empty() and str(catalogue.layout.space_of(id)) != str(portal.get("space", ""))
 
-static func hidden_hatch(view: MapRoomView, entry: Dictionary, direction: String) -> bool:
+static func hidden_hatch(view: MapRoomView, direction: String) -> bool:
 	var catalogue: MapCatalogue = view.room_build.catalogue if view.room_build != null else null
 	if catalogue == null or not BakedEdges.secret(catalogue, view.id, direction):
 		return false
@@ -362,13 +362,13 @@ static func hidden_hatch(view: MapRoomView, entry: Dictionary, direction: String
 	return owner == null or not owner.described(view.id, direction)
 
 static func hidden_down(view: MapRoomView, entry: Dictionary, direction: String) -> bool:
-	return direction == "down" and "DOOR" in entry.get("flags", []) and hidden_hatch(view, entry, direction)
+	return direction == "down" and "DOOR" in entry.get("flags", []) and hidden_hatch(view, direction)
 
 static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction: String, found_lid: Dictionary = {}) -> void:
 	if not "DOOR" in entry.get("flags", []) or WayShape.arrow_only(view.anchors.get("exit:" + direction, {})): return
 	var catalogue: MapCatalogue = view.room_build.catalogue if view.room_build != null else null
 	if direction == "up" and catalogue != null and catalogue.layout.is_bridge(KnownExits.far_end(catalogue, view.id, "up")): return
-	var hidden: bool = found_lid.is_empty() and hidden_hatch(view, entry, direction)
+	var hidden: bool = found_lid.is_empty() and hidden_hatch(view, direction)
 	if hidden and direction != "down": return
 	var anchor: Dictionary = view.anchors.get("exit:" + direction, {})
 	if not anchor.has("border") and not anchor.has("ground_way") and not view.stair_frames.has(direction): return
@@ -381,7 +381,7 @@ static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction:
 		if not text.is_empty():
 			var top: Vector3 = WayShape.in_room(direction, anchor, WayShape.mouth(anchor)) \
 				+ Vector3.UP * (maxf(float(anchor.get("rise", 0.0)), 0.0) + 0.9)
-			marker_label(view, text, top, Color("aad6d5") if BakedEdges.secret(view.room_build.catalogue, view.id, direction) else Color("d0c9ae"), hatch)
+			marker_label(text, top, Color("aad6d5") if BakedEdges.secret(view.room_build.catalogue, view.id, direction) else Color("d0c9ae"), hatch)
 		return
 	if anchor.has("ground_way"):
 		hatch.transform = RoomGroundFrame.ground_node(view).transform * Transform3D(Basis(Vector3.UP, WayShape.exit_turn(direction, anchor)), WayShape.point(anchor))
@@ -414,7 +414,7 @@ static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction:
 		WayLid.slow_leaves([hatch])
 	var text: String = KnownExits.label(view.room_build.catalogue, view.id, direction)
 	if not text.is_empty():
-		marker_label(view, text, center + Vector3.UP * 0.6, Color("aad6d5") if secret else Color("d0c9ae"), hatch)
+		marker_label(text, center + Vector3.UP * 0.6, Color("aad6d5") if secret else Color("d0c9ae"), hatch)
 
 const COVER_NODE: String = "WayCover"
 

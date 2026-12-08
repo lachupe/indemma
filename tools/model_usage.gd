@@ -61,7 +61,7 @@ func run() -> void:
 		view.build_map_room(catalogue, overlay, id, buildings)
 		RoomMaterials.dress(view, catalogue, overlay)
 		MapProps.build(view, catalogue, overlay)
-		BridgeAbutment.build(view, catalogue, overlay)
+		BridgeAbutment.build(view, catalogue)
 		built += 1
 		var nature: Dictionary[String, Mesh] = ModelMeshes.made(NatureKit.MESH_KEY)
 		if nature.size() != known_nature or CaveKit._cache.size() != known_cave:

@@ -111,12 +111,12 @@ static func rooms_of(key: String) -> PackedStringArray:
 	var halves: PackedStringArray = way_key(key).split("|")
 	return PackedStringArray([halves[0].get_slice(":", 0), halves[1].get_slice(":", 0) if halves.size() > 1 else ""])
 
-static func drawn_in(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> bool:
+static func drawn_in(catalogue: MapCatalogue, id: String, side: int) -> bool:
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	return pieces != null and pieces.drawn_side(ways, id, side)
 
-static func by_city(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> bool:
+static func by_city(catalogue: MapCatalogue, id: String, side: int) -> bool:
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	if pieces == null or side < 0 or side >= Grid.SIDES.size():
@@ -128,7 +128,7 @@ var room_drawn := PackedStringArray()
 
 const DRAWERS: PackedStringArray = ["shell", "bake", "city", "open", "way_in", "sea_cliff", "opening", "door", "aloft", "no_record", "no_bake"]
 
-static func drawer_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> String:
+static func drawer_of(catalogue: MapCatalogue, id: String, side: int) -> String:
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	if pieces == null or side < 0 or side >= Grid.SIDES.size():
@@ -167,9 +167,9 @@ static func missing(catalogue: MapCatalogue, overlay: MapOverlay, id: String, si
 		return false
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
-	return pieces != null and not pieces.edge_index.has(pieces.key_of(ways, id, side)) and drawer_of(catalogue, overlay, id, side) == "no_record"
+	return pieces != null and not pieces.edge_index.has(pieces.key_of(ways, id, side)) and drawer_of(catalogue, id, side) == "no_record"
 
-static func city_draws(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> bool:
+static func city_draws(catalogue: MapCatalogue, id: String, side: int) -> bool:
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	if pieces == null or side < 0 or side >= Grid.SIDES.size():
@@ -217,7 +217,7 @@ func shell_edge(shells: CaveShellFile, edge: int, frame: String) -> bool:
 	var own: String = edges[edge].get_slice(":", 0)
 	return frame in [str(shells.frame_of.get(room_a[edge], "")), str(shells.frame_of.get(room_b[edge], "")), str(shells.frame_of.get(own, ""))]
 
-static func shell_drawn(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> bool:
+static func shell_drawn(catalogue: MapCatalogue, id: String, side: int) -> bool:
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	if pieces == null or side < 0 or side >= Grid.SIDES.size():

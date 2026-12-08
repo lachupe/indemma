@@ -115,7 +115,7 @@ static func census(catalogue: MapCatalogue, overlay: MapOverlay, listed: bool = 
 		var exits: Dictionary = catalogue.exits_of(id)
 		var place: String = ""
 		for side: int in range(Grid.SIDES.size()):
-			var leftover: String = "city" if SidePieces.city_draws(catalogue, overlay, id, side) else ""
+			var leftover: String = "city" if SidePieces.city_draws(catalogue, id, side) else ""
 			if not leftover.is_empty():
 				old[leftover] = int(old.get(leftover, 0)) + 1
 				if listed:
@@ -123,12 +123,12 @@ static func census(catalogue: MapCatalogue, overlay: MapOverlay, listed: bool = 
 					old_rows.append(PackedStringArray([id, Grid.SIDES[side], leftover, SidePieces.place_of(catalogue, id), str(catalogue.layout.frame_of(id)),
 						at.key if at != null else "", "0" if exits.has(Grid.SIDES[side]) else "1"]))
 			if exits.has(Grid.SIDES[side]):
-				var way: String = SidePieces.drawer_of(catalogue, overlay, id, side)
+				var way: String = SidePieces.drawer_of(catalogue, id, side)
 				ways[way] = int(ways.get(way, 0)) + 1
 				continue
 			if place.is_empty():
 				place = SidePieces.place_of(catalogue, id)
-			var drawer: String = SidePieces.drawer_of(catalogue, overlay, id, side)
+			var drawer: String = SidePieces.drawer_of(catalogue, id, side)
 			var row: Dictionary = report[drawer]
 			if listed and not drawer in OWNED:
 				var record: EdgeWay = edges.baked_record(id, Grid.SIDES[side]) if edges.baked_loaded() else null

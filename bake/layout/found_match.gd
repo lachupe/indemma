@@ -33,7 +33,7 @@ static func match_ids(finds: Dictionary, stored: Dictionary, reserved: Array = [
 		var best: String = ""
 		var best_share: float = -1.0
 		for s: Variant in by_front.get(FoundLayer.front_way(finds[n]), []):
-			if used.has(str(s)) or not same_family(finds[n], str(s), spaces[s]):
+			if used.has(str(s)) or not same_family(finds[n], spaces[s]):
 				continue
 			var share: float = FoundLayer.jaccard(new_sets[n], old_sets[str(s)])
 			if (share >= SpaceIds.KEEP_SHARE or FoundLayer.inside(old_sets[str(s)], new_sets[n]) >= FoundLayer.PART_SHARE) and share > best_share:
@@ -146,7 +146,7 @@ static func match_ids(finds: Dictionary, stored: Dictionary, reserved: Array = [
 			families[ids[n]] = FoundFamily.refine(stored_family(spaces[ids[n]]), str((finds[n] as Dictionary).get("family_read", "")))
 	return {"ids": ids, "how": how, "gone": gone, "into": into, "from": from, "parents": parents, "families": families}
 
-static func same_family(find: Dictionary, id: String, space: Dictionary) -> bool:
+static func same_family(find: Dictionary, space: Dictionary) -> bool:
 	if not find.has("family"):
 		return true
 	var said: String = str(find.get("family_read", ""))

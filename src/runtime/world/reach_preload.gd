@@ -431,18 +431,18 @@ func wants_ahead(id: String) -> bool:
 	return int(reach.depth.get(id, CROSS_STEPS + 1)) <= CROSS_STEPS or _entry_rooms.has(id) or id in _line
 
 ## Builds the next room of `ahead` that still wants building. Whether one was built.
-func build_next_ahead(ways_cache: Dictionary) -> bool:
+func build_next_ahead() -> bool:
 	while _ahead_at < ahead.size():
 		var id: String = ahead[_ahead_at]
 		_ahead_at += 1
-		if build_ahead(id, ways_cache):
+		if build_ahead(id):
 			return true
 	return false
 
 ## Builds a room out of sight: of the frame and storey drawn, into the rooms at rest; of another, into the cache's
 ## entry for its frame and storey, which is made for it where none is kept and there is room for one. Whether it was
 ## built.
-func build_ahead(id: String, ways_cache: Dictionary = {}) -> bool:
+func build_ahead(id: String) -> bool:
 	if not wants_ahead(id):
 		return false
 	var layout: MapLayout = window.catalogue.layout
@@ -455,7 +455,7 @@ func build_ahead(id: String, ways_cache: Dictionary = {}) -> bool:
 		if resting_pool.resting.size() >= resting_pool.resting_most() and not resting_pool.retire_lingering():
 			_ahead_passed = true
 			return false
-		resting_pool.resting[id] = window.make_room(id, ways_cache, frame, false, false, window.plans_enabled)
+		resting_pool.resting[id] = window.make_room(id, frame, false, false, window.plans_enabled)
 		ahead_count += 1
 		window.cache.reserved_rooms += 1
 		local_spaces.note_spaces_ahead(id, frame, storey)
@@ -488,7 +488,7 @@ func build_ahead(id: String, ways_cache: Dictionary = {}) -> bool:
 		entry.speculative = true
 		if window.cache.peek(frame, storey) != entry:
 			return false
-	var view: MapRoomView = window.make_room(id, ways_cache, frame, false, false, window.plans_enabled)
+	var view: MapRoomView = window.make_room(id, frame, false, false, window.plans_enabled)
 	if not window.cache.add_room(entry, id, view):
 		window.retire(view)
 		return false
@@ -518,8 +518,7 @@ func settle_reach_now() -> void:
 	follow_reach()
 	reach.advance()
 	plan_ahead()
-	var ways_cache: Dictionary = {}
-	while build_next_ahead(ways_cache):
+	while build_next_ahead():
 		pass
 	window.plans.finish_all()
 	while local_spaces.build_space_ahead():

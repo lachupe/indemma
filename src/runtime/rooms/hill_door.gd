@@ -14,8 +14,7 @@ const DOOR_SHARE := Vector2(0.5, 0.75)
 const DARK_IN: float = 0.3
 const BANK_SINK: float = 0.4
 
-static func bank_shell(made: PortalIcon, path: String, across: float, deep: float, catalogue: MapCatalogue, overlay: MapOverlay,
-		outside: String, saturation: float) -> void:
+static func bank_shell(made: PortalIcon, path: String, across: float, deep: float, catalogue: MapCatalogue, outside: String, saturation: float) -> void:
 	made.refresh_extent()
 	if not earthen(path) or not catalogue.rooms.has(outside):
 		return

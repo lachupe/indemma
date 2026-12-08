@@ -75,9 +75,9 @@ func check_map(map_path: String) -> void:
 			3:
 				for door: Array in doors:
 					policy.learn(door[0], door[1])
-		compare(catalogue, overlay, rooms, input, states[state], state == 0)
+		compare(catalogue, rooms, input, states[state], state == 0)
 
-func compare(catalogue: MapCatalogue, overlay: MapOverlay, rooms: PackedStringArray, input: GroundInput,
+func compare(catalogue: MapCatalogue, rooms: PackedStringArray, input: GroundInput,
 		what: String, timed: bool) -> void:
 	var layout: MapLayout = catalogue.layout
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)

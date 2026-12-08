@@ -441,7 +441,6 @@ func stream(delta: float) -> void:
 	budget.begin_frame(frame_mode(stepped))
 	var built: int = 0
 	var changed: Array[String] = []
-	var ways_cache: Dictionary = {}
 	var at: int = lap()
 	var left: int = 0
 	if not stepped and not layout_pending and catalogue != null and overlay != null:
@@ -474,7 +473,7 @@ func stream(delta: float) -> void:
 	_step_cost_high = maxi(_step_cost, _step_cost_high * 63 / 64)
 	while not stepped and not layout_pending and reach_preload.critical_waiting() and room_due(built, GRADE_NOW, now_msec, true):
 		left = budget.take(FILL, PRIORITY_FILL)
-		if reach_preload.build_next_ahead(ways_cache):
+		if reach_preload.build_next_ahead():
 			built += 1
 			note_room_cost(Time.get_ticks_usec() - at, true)
 		at = charge_split(FILL, at, left)
@@ -483,7 +482,7 @@ func stream(delta: float) -> void:
 		left = budget.take(FILL, PRIORITY_FILL)
 		var id: String = pending.pop_front()
 		var stepwise: bool = in_steps(id)
-		if build_pending_room(id, ways_cache, stepwise):
+		if build_pending_room(id, stepwise):
 			if not stepwise:
 				changed.append(id)
 			built += 1
@@ -549,7 +548,7 @@ func stream(delta: float) -> void:
 		while reach_preload.ahead_waiting() and pending.is_empty() and not horizon.building \
 				and plans.pending() < PLANS_WAITING_MOST and room_due(built, reach_preload.ahead_grade(walking, now_msec), now_msec, true):
 			left = budget.take(FILL, PRIORITY_FILL)
-			if reach_preload.build_next_ahead(ways_cache):
+			if reach_preload.build_next_ahead():
 				built += 1
 				note_room_cost(Time.get_ticks_usec() - at, true)
 			at = charge_split(FILL, at, left)
@@ -690,7 +689,7 @@ func warm_ahead() -> void:
 	next.append_array(reach_preload.upcoming(KitWarmer.LOOK_AHEAD))
 	warmer.scan(next)
 
-func build_pending_room(id: String, ways_cache: Dictionary = {}, stepwise: bool = false) -> bool:
+func build_pending_room(id: String, stepwise: bool = false) -> bool:
 	if catalogue == null or not catalogue.drawn(id) or (views.has(id) and not _stale.has(id)):
 		return false
 	if _side_stale.has(id):
@@ -704,12 +703,12 @@ func build_pending_room(id: String, ways_cache: Dictionary = {}, stepwise: bool 
 	if stepwise:
 		if resting_pool.resting.has(id):
 			return false
-		resting_pool.resting[id] = make_room(id, ways_cache, active_frame, false, false, true, true)
+		resting_pool.resting[id] = make_room(id, active_frame, false, false, true, true)
 		created_count += 1
 		if not id in resting_pool.waking:
 			resting_pool.waking.append(id)
 		return true
-	renew(id, ways_cache)
+	renew(id)
 	return true
 
 func in_steps(id: String) -> bool:
@@ -729,13 +728,13 @@ func stale_without_view() -> Array[String]:
 			orphans.append(id)
 	return orphans
 
-func renew(id: String, ways_cache: Dictionary = {}) -> void:
+func renew(id: String) -> void:
 	if _stale.has(id) and views.has(id):
 		retire(views[id])
 		erase_view(id)
 		if _welcomed == id:
 			_welcomed = ""
-		create_room(id, ways_cache)
+		create_room(id)
 		if id == current:
 			welcome_body()
 		for root: LocalSpaceRoot in local_spaces.space_roots.values():
@@ -743,7 +742,7 @@ func renew(id: String, ways_cache: Dictionary = {}) -> void:
 				local_spaces.settle_spaces()
 				break
 		return
-	create_room(id, ways_cache)
+	create_room(id)
 
 func flush_stale() -> void:
 	drop_stale_rooms()
@@ -768,9 +767,8 @@ func build_all_pending() -> void:
 	var woken: Array[String] = resting_pool.wake_some(resting_pool.waking.size(), true)
 	if not woken.is_empty():
 		update_boundaries_near(woken)
-	var ways_cache: Dictionary = {}
 	while not pending.is_empty():
-		build_pending_room(pending.pop_front(), ways_cache)
+		build_pending_room(pending.pop_front())
 	_filling = false
 	roofing.settle_stale_roofs()
 	local_spaces.build_waiting_spaces(func(_done: int) -> bool: return true, true)
@@ -785,10 +783,9 @@ func settle_now() -> void:
 		var built: Array[String] = resting_pool.wake_some(resting_pool.waking.size(), true)
 		sync_boundaries()
 		roofing.build_waiting_ceilings(-1)
-		var ways_cache: Dictionary = {}
 		while not pending.is_empty():
 			var id: String = pending.pop_front()
-			if build_pending_room(id, ways_cache):
+			if build_pending_room(id):
 				built.append(id)
 		_filling = false
 		roofing.settle_stale_roofs()
@@ -1393,17 +1390,17 @@ func free_retiring(count: int) -> void:
 			old.queue_free()
 		freed += 1
 
-func create_room(id: String, ways_cache: Dictionary = {}) -> void:
+func create_room(id: String) -> void:
 	if not catalogue.drawn(id):
 		return
 	if resting_pool.resting.has(id):
 		retire(resting_pool.resting[id])
 		resting_pool.resting.erase(id)
-	views[id] = make_room(id, ways_cache, active_frame, details_shown, roofing.ceilings)
+	views[id] = make_room(id, active_frame, details_shown, roofing.ceilings)
 	wall_fade.look_again(id)
 	created_count += 1
 
-func make_room(id: String, ways_cache: Dictionary, frame: StringName, shown: bool, ceiling: bool, stepwise: bool = false,
+func make_room(id: String, frame: StringName, shown: bool, ceiling: bool, stepwise: bool = false,
 		urgent: bool = false) -> MapRoomView:
 	var layout: MapLayout = catalogue.layout
 	var timer: RoomPhases = room_phases
@@ -1424,7 +1421,7 @@ func make_room(id: String, ways_cache: Dictionary, frame: StringName, shown: boo
 		view.soil_near = resting_pool.soil_shared()
 	var body: Callable = func() -> void:
 		FrameBudget.begin(&"room.build", id)
-		view.build_map_room(catalogue, overlay, id, buildings, ways_cache)
+		view.build_map_room(catalogue, overlay, id, buildings)
 		FrameBudget.end(&"room.build")
 		view.soil_near = null
 	if RoomPlans.build(plans if stepwise else null, view, urgent, body, finish_room.bind(view, id, ceiling)) and timer != null:
@@ -1443,7 +1440,7 @@ func finish_room(view: MapRoomView, id: String, ceiling: bool) -> void:
 	GemStand.stand(view, catalogue); ZoneDressing.lay(view)
 	FrameBudget.end(&"room.props")
 	if timer != null: timer.lap(RoomPhases.PROPS)
-	BridgeAbutment.build(view, catalogue, overlay)
+	BridgeAbutment.build(view, catalogue)
 	if mobs != null:
 		mobs.build(view, catalogue)
 	LocalSpaceRoot.unstretch_by(view, layout.dims_of(id), drawn_scale(id))
@@ -1482,7 +1479,6 @@ func renew_stand_ins(node: Node) -> void:
 func rebuild_rooms(ids: Array[String]) -> void:
 	resting_pool.soil_near = {}
 	var rebuilt: bool = false
-	var ways_cache: Dictionary = {}
 	var hidden: Array[String] = []
 	for id: String in ids:
 		if resting_pool.resting.has(id):
@@ -1498,7 +1494,7 @@ func rebuild_rooms(ids: Array[String]) -> void:
 		erase_view(id)
 		if _welcomed == id:
 			_welcomed = ""
-		create_room(id, ways_cache)
+		create_room(id)
 		rebuilt = true
 	if not hidden.is_empty():
 		cache.mark_rooms(hidden)

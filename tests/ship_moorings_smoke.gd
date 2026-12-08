@@ -79,7 +79,7 @@ func check_map(map_path: String) -> void:
 		check(hull_box.position.z + deep * 0.5 <= ShipModel.ALONGSIDE + 0.05 and hull_box.position.z + deep * 0.5 >= 0.0,
 			"%s: the hull lies alongside its anchor's quay, %.2f off the footprint's front (want %.2f at most; deep %.1f)"
 				% [id, hull_box.position.z + deep * 0.5, ShipModel.ALONGSIDE, deep])
-		var seat: float = LocalSpaceRoot.ship_seat(catalogue, app.overlay, id)
+		var seat: float = LocalSpaceRoot.ship_seat(catalogue, id)
 		check(absf(holder.icon.position.y - seat) < 0.001, "%s: the hull is seated at the sea: %.2f" % [id, holder.icon.position.y])
 		var hull: Vector3 = holder.icon.global_position
 		var surround: InstanceSurround = window.surround

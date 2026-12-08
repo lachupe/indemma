@@ -311,7 +311,7 @@ func real_map() -> void:
 		var record: Dictionary = layout.space(id)
 		if str(record.get("display", "")) != "portal" or str(record.get("icon", "")) != "cave" or str(record.get("kind", "")) != "cave":
 			continue
-		var mouth: String = CaveMouth.mouth_of(map, record, {}, laid.overlay)
+		var mouth: String = CaveMouth.mouth_of(map, record, {})
 		counts[mouth] = int(counts.get(mouth, 0)) + 1
 		var front := LocalSpaceRoot.new()
 		holder.add_child(front)
@@ -418,7 +418,7 @@ func waterline(map: MapCatalogue, overlay: MapOverlay, holder: Node3D) -> void:
 			var record: Dictionary = layout.space(StringName(str(way["space"])))
 			if str(record.get("icon", "")) != "cave":
 				continue
-			var look: String = str(CaveMouth.look_of(map, record, way, overlay)["look"])
+			var look: String = str(CaveMouth.look_of(map, record, way)["look"])
 			if falls_side(overlay, id) == str(way["dir"]):
 				# A place hidden behind a waterfall: the falling water is its way in, never the free rock (16444 W).
 				falls += 1
@@ -478,14 +478,14 @@ func every_cave_way_draws_a_mouth(map: MapCatalogue, overlay: MapOverlay, holder
 			if str(record.get("icon", "")) != "cave":
 				continue
 			var key: String = "%s:%s" % [id, way["dir"]]
-			var look: String = str(CaveMouth.look_of(map, record, way, overlay)["look"])
+			var look: String = str(CaveMouth.look_of(map, record, way)["look"])
 			looks[look] = int(looks.get(look, 0)) + 1
 			if not look in CaveMouth.LOOKS:
 				bad.append("%s: no look (%s)" % [key, look])
 				continue
 			if look == CaveMouth.NONE:
 				# nothing stands only with the bake's reason (bake/mouth_choice.py WHY_NONE; tests/test_wayin_drawn.py holds the list)
-				if str(CaveMouth.look_of(map, record, way, overlay)["why"]).is_empty():
+				if str(CaveMouth.look_of(map, record, way)["why"]).is_empty():
 					bad.append("%s: none with no reason" % key)
 				continue
 			if look == CaveMouth.FALLS:

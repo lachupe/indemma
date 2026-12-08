@@ -36,7 +36,6 @@ func run() -> void:
 		end_test(1)
 		return
 	var catalogue: MapCatalogue = app.catalogue
-	var overlay: MapOverlay = app.overlay
 	var layout: MapLayout = catalogue.layout
 	var started: int = Time.get_ticks_msec()
 	var edges: int = 0
@@ -61,19 +60,19 @@ func run() -> void:
 			if not their_across.has(id):
 				continue
 			edges += 1
-			var mine: CliffSide = CliffSide.of(catalogue, overlay, id, side)
-			var theirs: CliffSide = CliffSide.of(catalogue, overlay, other, back)
+			var mine: CliffSide = CliffSide.of(catalogue, id, side)
+			var theirs: CliffSide = CliffSide.of(catalogue, other, back)
 			var label: String = "%s %s | %s %s" % [id, Grid.SIDES[side], other, Grid.SIDES[back]]
 			if mine.kind != theirs.mirrored().kind or mine.reason != theirs.reason:
 				disagree.append("%s: %s %s vs %s %s" % [label, CliffSide.Kind.keys()[mine.kind], mine.reason,
 					CliffSide.Kind.keys()[theirs.kind], theirs.reason])
-			if CliffSide.owner_of(catalogue, overlay, id, side) != CliffSide.owner_of(catalogue, overlay, other, back):
+			if CliffSide.owner_of(catalogue, id, side) != CliffSide.owner_of(catalogue, other, back):
 				owners.append(label)
-			if mine.cliff() != baked_closed(layout, CliffSide.owner_of(catalogue, overlay, id, side)):
+			if mine.cliff() != baked_closed(layout, CliffSide.owner_of(catalogue, id, side)):
 				unread.append("%s: %s %s" % [label, CliffSide.Kind.keys()[mine.kind], mine.reason])
 			if SideRuntime.answer(catalogue, id, side) != SideRuntime.Answer.BAKED:
 				unread.append("%s: the runtime layer changes the bake's answer" % label)
-			var again: CliffSide = CliffSide.of(catalogue, overlay, id, side)
+			var again: CliffSide = CliffSide.of(catalogue, id, side)
 			if again.kind != mine.kind or again.reason != mine.reason:
 				impure.append(label)
 			var key: String = "%s %s" % [CliffSide.Kind.keys()[mine.kind], mine.reason]

@@ -443,10 +443,10 @@ func lid_fit_checks(map_path: String) -> void:
 	# Office's platform on the city wall (1750 over 1751, Forlond) has one, and so do the other open rooms on buildings.
 	var terraces: int = 0
 	for id: String in laid.catalogue.rooms:
-		if laid.catalogue.drawn(id) and RoomPlinths.terrace_gap(laid.catalogue, laid.overlay, id) > 0.0:
+		if laid.catalogue.drawn(id) and RoomPlinths.terrace_gap(laid.catalogue, id) > 0.0:
 			terraces += 1
 	var under: Array[String] = []
-	var post: float = RoomPlinths.terrace_gap(laid.catalogue, laid.overlay, "1750", under)
+	var post: float = RoomPlinths.terrace_gap(laid.catalogue, "1750", under)
 	print("Terraces: %d open rooms stand on a slab over a building; the Post Office's platform's is %.2f over %s" % [terraces, post, under])
 	check(post > 0.0 and under == ["1751"], "The platform over the Post Office stands on a slab over it: %.2f, %s" % [post, under])
 	check(terraces >= 20, "Open rooms over buildings have slabs: %d" % terraces)
@@ -649,7 +649,7 @@ func smial_checks(world: MapCatalogue, visuals: MapOverlay, index: MapBuildings)
 		turf_model_checks(roof, hole)
 	else:
 		hill_checks(roof, hole, world)
-	farm_checks(world, index, holder)
+	farm_checks(index, holder)
 	holder.queue_free()
 	await process_frame
 
@@ -721,7 +721,7 @@ func hill_checks(roof: MapRoof, hole: Dictionary, world: MapCatalogue) -> void:
 		"What decides whether it is in the way is the house, not the banks: %s" % str(roof.extent.size))
 
 ## A hole's other ways out (smial_checks()).
-func farm_checks(world: MapCatalogue, index: MapBuildings, holder: Node3D) -> void:
+func farm_checks(index: MapBuildings, holder: Node3D) -> void:
 	# A hole's other ways out stay open under the turf: Small Hobbit Farm's farmyards, INDOORS in the map
 	# and so rooms of the house, keep their ways to the East Road and the fields, the Kitchen's door the
 	# front with the round door. No bank runs down over them; a course of fieldstone closes the turf's edge.

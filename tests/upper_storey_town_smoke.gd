@@ -299,7 +299,7 @@ func wall_top_checks() -> void:
 	check(not MapPresentation.wall_top(catalogue, overlay, STREET), "Rampart Road under the walk is no wall top")
 	low_sides_check(tops, PARAPET_TOP, "parapet")
 	var under: Array[String] = []
-	var gap: float = RoomPlinths.terrace_gap(catalogue, overlay, WALL, under)
+	var gap: float = RoomPlinths.terrace_gap(catalogue, WALL, under)
 	check(absf(gap - Grid.LEVEL_HEIGHT) < 0.05 and under == [WALL],
 		"Atop the City Wall stands on the wall's masonry a storey tall down to Rampart Road, in its own stone: %.2f %s" % [gap, under])
 	for side: int in range(4):
@@ -313,8 +313,8 @@ func wall_top_checks() -> void:
 		check(view != null, "%s is built" % id)
 		if view == null:
 			continue
-		check(view.find_children("Terrace", "MeshInstance3D", true, false).size() == 1 and RoomPlinths.terrace_gap(catalogue, overlay, id) > 0.0,
-			"%s stands on a slab of masonry (%.2f)" % [id, RoomPlinths.terrace_gap(catalogue, overlay, id)])
+		check(view.find_children("Terrace", "MeshInstance3D", true, false).size() == 1 and RoomPlinths.terrace_gap(catalogue, id) > 0.0,
+			"%s stands on a slab of masonry (%.2f)" % [id, RoomPlinths.terrace_gap(catalogue, id)])
 
 ## The height rule of FIX.71 on the bake's own sides (SidePieces.wall_top(), what the shipped side_pieces.bin draws): a closed side of a wall top
 ## `rooms` stands under `limit` over the floor, never a room-high wall. Any room MapPresentation finds, not a list.
@@ -348,7 +348,7 @@ func earth_wall_checks() -> void:
 	for id: String in tops:
 		check(not MapPresentation.wall_top(catalogue, overlay, id), "%s is no battlement of stone" % id)
 		var under: Array[String] = []
-		var gap: float = RoomPlinths.terrace_gap(catalogue, overlay, id, under)
+		var gap: float = RoomPlinths.terrace_gap(catalogue, id, under)
 		if id in EARTH_SLABS:
 			check(absf(gap - Grid.LEVEL_HEIGHT) < 0.05 and under == [id], "%s stands on a storey of green earth: %.2f %s" % [id, gap, under])
 		else:
@@ -372,7 +372,7 @@ func earth_wall_checks() -> void:
 			check(not (window.buildings.describe(lower, [lower])["capped"] as Array).has(true), "%s, a building, keeps its lid" % lower)
 	for id: String in tops:
 		var under: Array[String] = []
-		if RoomPlinths.terrace_gap(catalogue, overlay, id, under) <= 0.0 or under != [id]:
+		if RoomPlinths.terrace_gap(catalogue, id, under) <= 0.0 or under != [id]:
 			continue
 		var slab: Rect2 = RoomPlinths.earth_slab_rect(layout, id)
 		var buried: Array[String] = []

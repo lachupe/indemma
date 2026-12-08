@@ -35,7 +35,7 @@ const SIDES: Array[String] = ["west", "north", "east", "south"]
 ## a raising mouth the land stage laid as a small hill is a hump (laid_value()); a way up out of a river at its bank side (BankMouth.way_of():
 ## the bake's `banks` row, no edge on that side) a bank where the land stage seated its pocket in the bank (bake/mouth_land.py
 ## up_bank_mouths(), FIX.645), else none (the rock at the water, BankMouth.build()).
-static func mouth_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary = {}, overlay: MapOverlay = null) -> String:
+static func mouth_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary = {}) -> String:
 	if catalogue == null:
 		return ""
 	way = EntranceModels.way_of(catalogue, record, way)
@@ -62,7 +62,7 @@ const SET_IN_PIECES: Array[String] = ["cut", "inset"]
 ## What the front way of the place `record` shows: the record, or where the bake's piece there is set into the land (SET_IN_PIECES) the
 ## inset in the face it raised, in the icon's own shape, never the place's model or town standing before the face (MAPEDIT.162/330:
 ## the Dwarven Halls' hold model stood as a slab over the gate at Marble Staircase 86 W).
-static func front_shown(map: MapCatalogue, visuals: MapOverlay, record: Dictionary) -> Dictionary:
+static func front_shown(map: MapCatalogue, record: Dictionary) -> Dictionary:
 	var front: Dictionary = map.layout.front_way(StringName(str(record.get("id", ""))))
 	# a model the place's line names stands as itself, set in or not (never dropped: FIX.851, the Blue Mountains hold at 86 W)
 	if front.is_empty() or str(record.get("icon", "")) == "cave" or not PortalIcon.named_model(record).is_empty():
@@ -148,7 +148,7 @@ static func drawn_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionar
 ## (104383 S into the Grey Havens: town_across(), a placement input)}. A way the bake wrote no word for (a made-up map's; a world without
 ## the table is rebaked, tests/test_wayin_drawn.py holds every way of the world to its word) is said and drawn as the plain inset.
 ## The leaf or the cover of the way is never the mouth's: WayObject draws it (way.side_drawn).
-static func look_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary = {}, overlay: MapOverlay = null) -> Dictionary:
+static func look_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary = {}) -> Dictionary:
 	way = EntranceModels.way_of(catalogue, record, way) if catalogue != null else way
 	var row: Dictionary = drawn_of(catalogue, record, way)
 	var word: String = str(row.get("drawn", ""))
@@ -159,7 +159,7 @@ static func look_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary
 	elif not LOOK_OF_WORD.has(word):
 		push_error("CaveMouth: %s:%s has the word %s, no cave mouth's (bake/mouth_choice.py MOUTHS): drawn as the inset"
 			% [way.get("room"), way.get("dir"), word])
-	if look == INSET and mouth_of(catalogue, record, way, overlay) == "hole":
+	if look == INSET and mouth_of(catalogue, record, way) == "hole":
 		look = HOLE
 	var found: Dictionary = {"look": look, "why": str(row.get("why", "")), "sill": float(way.get(BankMouth.SILL, 0.0)),
 		"whole": word == "free_rock", "clear": false}
@@ -400,8 +400,8 @@ static func build_hole(icon: PortalIcon, across: float, deep: float, look: Dicti
 static func build_cave(icon: PortalIcon, record: Dictionary, across: float, deep: float, look: Dictionary, aside: float) -> void:
 	var catalogue: MapCatalogue = icon.catalogue_of()
 	var way: Dictionary = icon.way_in()
-	var mouth: Dictionary = look_of(catalogue, record, way, icon.overlay_of())
-	icon.set_meta(MOUTH, mouth_of(catalogue, record, way, icon.overlay_of()))
+	var mouth: Dictionary = look_of(catalogue, record, way)
+	icon.set_meta(MOUTH, mouth_of(catalogue, record, way))
 	icon.set_meta(LOOK, str(mouth["look"]))
 	if bool(mouth["clear"]):
 		icon.set_meta(CLEAR, true)

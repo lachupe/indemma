@@ -1,7 +1,7 @@
 extends RefCounted
 
 
-static func failures(layout: MapLayout, map: MapCatalogue, visuals: MapOverlay) -> Array[String]:
+static func failures(layout: MapLayout, map: MapCatalogue) -> Array[String]:
 	var said: Array[String] = []
 	if not layout.warnings.is_empty():
 		said.append("The spaces apply without warnings: %s" % [layout.warnings.slice(0, 5)])
@@ -27,7 +27,7 @@ static func failures(layout: MapLayout, map: MapCatalogue, visuals: MapOverlay) 
 					not_entered.append(id)
 			elif str(front.get("room", "")).is_empty() or not bool(entering.get("entering", false)) or entering.get("space") != id:
 				not_entered.append(id)
-		if not at_stairwell(layout, map, visuals, id, record):
+		if not at_stairwell(layout, map, id, record):
 			off_stair.append(id)
 	if not twice.is_empty():
 		said.append("No room is in two frames: %s" % [twice.slice(0, 5)])
@@ -43,7 +43,7 @@ static func failures(layout: MapLayout, map: MapCatalogue, visuals: MapOverlay) 
 	return said
 
 
-static func at_stairwell(layout: MapLayout, map: MapCatalogue, visuals: MapOverlay, id: StringName, record: Dictionary) -> bool:
+static func at_stairwell(layout: MapLayout, map: MapCatalogue, id: StringName, record: Dictionary) -> bool:
 	var way: String = SpaceSchema.front_stair(record)
 	if way.is_empty() or str(record["display"]) == SpaceSchema.LEGEND_HOME or not BankMouth.way_of(map, id, record, layout.front_way(id)).is_empty():
 		return true
@@ -53,7 +53,7 @@ static func at_stairwell(layout: MapLayout, map: MapCatalogue, visuals: MapOverl
 	var standing: bool = (record["footprint_by"] == "stairwell" or by_hand) and bool(record["inside"]) and SpaceSchema.front_side(record) == -1 \
 		and (by_hand or seated or (LayoutPlacement.fit_in_units(record)["at"] as Vector2).is_equal_approx(Vector2(float(spot[0]), float(spot[1])))) \
 		and (record["icon"] in ["stair", "shaft"] or record["icon_by"] == "hand"
-			or LocalSpaceRoot.stairwell_model_of(map, visuals, record) in ["stair", "shaft"])
+			or LocalSpaceRoot.stairwell_model_of(map, record) in ["stair", "shaft"])
 	if standing and record["display"] == "miniature":
 		var entrance: Vector3 = RectIndex.room_transform(layout, SpaceSchema.front_into(record), record["parent"]).origin
 		var centre: Vector3 = record["footprint_centre"]

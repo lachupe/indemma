@@ -84,7 +84,7 @@ func run() -> void:
 			func() -> void:
 				RoomMaterials.dress(view, catalogue, overlay)
 				MapProps.build(view, catalogue, overlay)
-				BridgeAbutment.build(view, catalogue, overlay)
+				BridgeAbutment.build(view, catalogue)
 				view.mark_rock())
 		main_usec += Time.get_ticks_usec() - from
 		var rounds: int = 0

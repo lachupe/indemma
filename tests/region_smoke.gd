@@ -300,10 +300,10 @@ func rooms_build_side(app: Node3D, catalogue: MapCatalogue) -> Array:
 		if shell.owns(id):
 			continue
 		for side: int in range(4):
-			if not SidePieces.city_draws(app.catalogue, app.overlay, id, side):
+			if not SidePieces.city_draws(app.catalogue, id, side):
 				continue
 			for across: Variant in app.catalogue.layout.beside(id, side):
-				if not shell.owns(str(across)) and SidePieces.city_draws(app.catalogue, app.overlay, str(across), (side + 2) % 4):
+				if not shell.owns(str(across)) and SidePieces.city_draws(app.catalogue, str(across), (side + 2) % 4):
 					return [id, side, str(across)]
 	return []
 

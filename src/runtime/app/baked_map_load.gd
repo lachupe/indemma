@@ -92,7 +92,7 @@ static func open_map(map_path: String, opts: Options = null) -> Loaded:
 	return loaded
 
 
-static func commit(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+static func commit(overlay: MapOverlay) -> void:
 	assert(Threads.main(), "BakedMapLoad.commit() runs on the main thread")
 	overlay.claim()
 	overlay.forget_resolved()

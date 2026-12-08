@@ -193,7 +193,7 @@ func show() -> void:
 		var point: Vector3 = points[way]
 		# Over the exit's own words where it has some, else low over the floor at the exit.
 		var lift: float = 1.15 if worded(view, way) else (0.35 if Grid.SIDES.has(way) else 0.6)
-		var label: Label3D = RoomExits.marker_label(view, str(shown[way]), point + Vector3.UP * lift, LETTER_COLOR, _shown)
+		var label: Label3D = RoomExits.marker_label(str(shown[way]), point + Vector3.UP * lift, LETTER_COLOR, _shown)
 		(label as SteadyLabel).target_pixels = LETTER_PIXELS
 		(label as SteadyLabel).kind = LabelKinds.LETTERS
 		DrawReach.no_end(label)

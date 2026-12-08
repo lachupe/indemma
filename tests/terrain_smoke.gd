@@ -505,7 +505,7 @@ func check_course_fixture() -> void:
 	}
 	var wrong: Array[String] = []
 	for id: String in expected:
-		var found: Vector4 = MapTerrain.course_sides(map, overlay, id)
+		var found: Vector4 = MapTerrain.course_sides(map, id)
 		if not found.is_equal_approx(expected[id]):
 			wrong.append("%s %s, not %s" % [id, str(found), str(expected[id])])
 	check(wrong.is_empty(), "A river's course is told from a pond on a map of its own: %s" % str(wrong))
@@ -619,7 +619,7 @@ func course_mirror(map: MapCatalogue, overlay: MapOverlay, ids: Array) -> Array[
 	var found: Dictionary[String, Vector4] = {}
 	for id: Variant in ids:
 		if map.layout.ground.ground_type(str(id)) in GroundKinds.WATER_TYPES and ElevationRead.by_cell(map.layout, str(id)):
-			found[str(id)] = MapTerrain.course_sides(map, overlay, str(id))
+			found[str(id)] = MapTerrain.course_sides(map, str(id))
 	var broken: Array[String] = []
 	for id: String in found:
 		for side: int in range(4):
@@ -639,7 +639,7 @@ func check_courses() -> void:
 	for id: String in catalogue.rooms:
 		if layout.frame_of(id) == MapLayout.WORLD and catalogue.layout.ground.ground_type(id) in GroundKinds.WATER_TYPES:
 			ids.append(id)
-			if MapTerrain.course_sides(catalogue, app.overlay, id) != Vector4.ZERO:
+			if MapTerrain.course_sides(catalogue, id) != Vector4.ZERO:
 				courses += 1
 	var took: float = (Time.get_ticks_usec() - started) / 1000.0
 	check(courses > 800 and courses < ids.size() - 200, "Most of the map's open water is on a river's course, not all: %d of %d" % [courses, ids.size()])
@@ -648,7 +648,7 @@ func check_courses() -> void:
 	var spots: Dictionary = {"5375": Vector4(0, 1, 0, 2), "6283": Vector4(0, 1, 0, 2), "12153": Vector4.ZERO, "104376": Vector4.ZERO}
 	for id: String in spots:
 		if catalogue.rooms.has(id):
-			var found: Vector4 = MapTerrain.course_sides(catalogue, app.overlay, id)
+			var found: Vector4 = MapTerrain.course_sides(catalogue, id)
 			check(found.is_equal_approx(spots[id]), "%s's course is %s, not %s" % [id, str(found), str(spots[id])])
 	if catalogue.rooms.has("5375") and catalogue.rooms.has("5002"):
 		app.navigator.confirm_room("5375", true)
@@ -1015,7 +1015,7 @@ func check_up_a_tree() -> void:
 	var own: int = 0
 	for piece: Node in view.wall_groups[2].get_children():
 		own += 1 if piece is MeshInstance3D and TreeLeaves.is_crown((piece as MeshInstance3D).mesh) else 0
-	var drawer: String = SidePieces.drawer_of(app.catalogue, app.overlay, "17221", 2)
+	var drawer: String = SidePieces.drawer_of(app.catalogue, "17221", 2)
 	check((own == 0) == (drawer == "bake") and drawer in ["bake", "aloft"], "and its east side builds leaves only where no one else draws them: %d clumps, %s" % [own, drawer])
 	check_tree_drawn(view, 0.0, "Lethorien's Tree House")
 	await check_raised_tree()

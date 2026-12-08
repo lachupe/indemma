@@ -56,7 +56,7 @@ static func natural_room(catalogue: MapCatalogue, id: String) -> bool:
 ## The looks of the ways over the ground the map draws (FEAT.103; tools/ways_census.gd --looks, tests/way_looks_smoke.gd): one row
 ## per pair drawn, {"pair", "area", "mountain" (either end MOUNTAINS or HILLS), "piece", "look" (as drawn: drawn_look()), "look_by",
 ## "planned" (GroundWays.look_of()'s)}. `cache` as RoomLayout.placed_ways() takes it.
-static func looks(catalogue: MapCatalogue, overlay: MapOverlay, cache: Dictionary = {}) -> Array[Dictionary]:
+static func looks(catalogue: MapCatalogue) -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	var ids: Array = catalogue.rooms.keys()
 	ids.sort()

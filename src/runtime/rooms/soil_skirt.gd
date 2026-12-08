@@ -99,7 +99,7 @@ static func context(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOver
 		"relief": view.ground_facts.relief, "edge": view.ground_facts.land_edge,
 		"heights": {}, "spans": spans, "land_any": land_any, "cliff": cliff, "closed": closed,
 		"roads": view.ground_facts.road_lines if by_cell else {},
-		"tint": skirt_tint(view, catalogue, overlay),
+		"tint": skirt_tint(view, catalogue),
 		"land": layout.has_land() and layout.frame_of(id) == MapLayout.WORLD and (layout.storey_of(id) == 0 or view.miniature),
 		"near": {},
 	}
@@ -121,7 +121,7 @@ static func context(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOver
 	ctx["near_ids"] = near
 	return ctx
 
-static func skirt_tint(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> Color:
+static func skirt_tint(view: MapRoomView, catalogue: MapCatalogue) -> Color:
 	if view.terrain in Vocab.terrain("water_and_under") or view.sky == BakedRooms.UNDERGROUND:
 		return EARTH
 	return catalogue.layout.ground.ground_colour(view.id)
@@ -449,7 +449,7 @@ static func skirt_mesh(ctx: Dictionary, samples: Array[Dictionary]) -> SkirtMesh
 		var q: Vector2 = column[0]
 		var top: float = column[1]
 		var foot: float = column[2]
-		var normal: Vector3 = column_normal(columns, keys, k, total)
+		var normal: Vector3 = column_normal(columns, keys, k)
 		firsts[k] = vertices.size()
 		for depth: float in column_depths(top - foot):
 			vertices.append(Vector3(q.x, top - depth, q.y))
@@ -458,7 +458,7 @@ static func skirt_mesh(ctx: Dictionary, samples: Array[Dictionary]) -> SkirtMesh
 	for n: int in range(keys.size()):
 		var k: int = keys[n]
 		var next: int = keys[(n + 1) % keys.size()]
-		if keys.size() < 2 or (next - k + total) % total != gap_of(samples, kept, k, next, total):
+		if keys.size() < 2 or (next - k + total) % total != gap_of(samples, k, next, total):
 			continue
 		if not (over[k] or over[next] or over_between(over, k, next, total)):
 			continue
@@ -516,7 +516,7 @@ static func simplify(samples: Array[Dictionary], kept: Array[bool], columns: Dic
 		kept[k] = false
 		samples[k]["dropped"] = true
 
-static func gap_of(samples: Array[Dictionary], kept: Array[bool], k: int, next: int, total: int) -> int:
+static func gap_of(samples: Array[Dictionary], k: int, next: int, total: int) -> int:
 	var n: int = 1
 	var at: int = (k + 1) % total
 	while at != next and bool(samples[at].get("dropped", false)):
@@ -546,7 +546,7 @@ static func depth_colour(tint: Color, depth: float) -> Color:
 		return tint.lerp(EARTH, depth / TINT_DEPTH)
 	return EARTH.lerp(ROCK, clampf((depth - TINT_DEPTH) / (ROCK_DEPTH - TINT_DEPTH), 0.0, 1.0))
 
-static func column_normal(columns: Dictionary, keys: Array, k: int, total: int) -> Vector3:
+static func column_normal(columns: Dictionary, keys: Array, k: int) -> Vector3:
 	var at: int = keys.find(k)
 	var here: Vector2 = (columns[k] as Array)[0]
 	var before: Vector2 = (columns[keys[(at + keys.size() - 1) % keys.size()]] as Array)[0]

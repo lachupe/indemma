@@ -437,7 +437,7 @@ func labelled(view: MapRoomView) -> void:
 	if text.is_empty():
 		return
 	var secret: bool = bool((row["faces"][face] as Dictionary).get("secret", false))
-	label = RoomExits.marker_label(view, text, Vector3.UP * (window_size().y + 0.45), Color("aad6d5") if secret else Color("d0c9ae"), self)
+	label = RoomExits.marker_label(text, Vector3.UP * (window_size().y + 0.45), Color("aad6d5") if secret else Color("d0c9ae"), self)
 	label.name = "WayLabel"
 
 func faces() -> Array:

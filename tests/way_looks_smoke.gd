@@ -110,9 +110,8 @@ func run() -> void:
 	while app.loading:
 		await process_frame
 	var catalogue: MapCatalogue = app.catalogue
-	var overlay: MapOverlay = app.overlay
 	var layout: MapLayout = catalogue.layout
-	var rows: Array[Dictionary] = GroundWayBuilder.looks(catalogue, overlay)
+	var rows: Array[Dictionary] = GroundWayBuilder.looks(catalogue)
 	check(rows.size() > 300, "the map draws ways over the ground: %d" % rows.size())
 	var wrong_kind: Array[String] = []
 	var unasked: Array[String] = []

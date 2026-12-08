@@ -491,7 +491,7 @@ static func gather_end(state: Dictionary) -> Dictionary:
 	holes.append_array(ChimneyLevels.holes_for(catalogue, space, storey, origin))
 	if holes.is_empty():
 		return {}
-	var way: Dictionary = way_out(catalogue, overlay, window, space, storey, holes)
+	var way: Dictionary = way_out(catalogue, window, space, storey, holes)
 	if not way.is_empty():
 		holes.append(way)
 	var rock: Color = rock_of(catalogue, overlay, state["under"])
@@ -552,7 +552,7 @@ func restore(known: Dictionary, catalogue: MapCatalogue, window: MapWindow) -> v
 	job["gathered"] = 0.0
 	take({}, job)
 
-static func way_out(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, space: StringName, storey: int,
+static func way_out(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int,
 		holes: Array[Dictionary]) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
 	var front: Dictionary = layout.front_way(space)

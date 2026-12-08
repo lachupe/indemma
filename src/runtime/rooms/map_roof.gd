@@ -152,7 +152,7 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 	if framed and catalogue != null and overlay != null:
 		for i: int in range(mini(cells.size(), rooms.size())):
 			if catalogue.rooms.has(rooms[i]) and catalogue.layout.realised(rooms[i]):
-				eaves[cells[i]] = drawn_eaves(catalogue, overlay, rooms[i], cells[i], present)
+				eaves[cells[i]] = drawn_eaves(catalogue, rooms[i], cells[i], present)
 	if covering == "turf":
 		build_turf(covered, present, eaves, anchor, look, catalogue)
 	elif lid_kit().is_empty() or not build_kit_roof(covered, present, eaves, anchor, ridge_x, look, lid_kit()):
@@ -167,7 +167,7 @@ func lid_kit() -> String:
 		return elven_look if LID_KITS.has(elven_look) else ""
 	return "town" if COVERINGS.has(covering) else ""
 
-func drawn_eaves(catalogue: MapCatalogue, overlay: MapOverlay, room: String, cell: Vector3i,
+func drawn_eaves(catalogue: MapCatalogue, room: String, cell: Vector3i,
 		present: Dictionary[Vector3i, bool]) -> Array:
 	var reach: Array = []
 	for side: int in range(4):

@@ -446,11 +446,11 @@ func mouth_checks(lighting: MapLighting) -> void:
 	catalogue.index_room(linked("m3", "CAVERN", "A cave.", "", [-2, 40, 0], {"east": "m2"}))
 	var overlay := MapOverlay.new()
 	check(bool(MapPresentation.boundary(catalogue, overlay, "m1", 2)["mouth"]), "light: the way from a cave to a field is its mouth")
-	check(is_equal_approx(MapLighting.mouth_share(catalogue, overlay, "m1"), MapLighting.MOUTH_SHARE),
+	check(is_equal_approx(MapLighting.mouth_share(catalogue, "m1"), MapLighting.MOUTH_SHARE),
 		"light: the room at a cave's mouth takes a share of the open sky")
-	check(is_equal_approx(MapLighting.mouth_share(catalogue, overlay, "m2"), MapLighting.NEAR_MOUTH_SHARE),
+	check(is_equal_approx(MapLighting.mouth_share(catalogue, "m2"), MapLighting.NEAR_MOUTH_SHARE),
 		"light: the room behind it a smaller one")
-	check(is_zero_approx(MapLighting.mouth_share(catalogue, overlay, "m3")), "light: and the room behind that none")
+	check(is_zero_approx(MapLighting.mouth_share(catalogue, "m3")), "light: and the room behind that none")
 	var rock: Dictionary = MapLighting.SKIES[SkyRule.UNDERGROUND]
 	var day: Dictionary = MapLighting.through_mouth(MapLighting.SKIES[SkyRule.OPEN], MapLighting.MOUTH_SHARE)
 	check(float(day["ambient"]) > float(rock["ambient"]) + 0.05 and float(day["darkness"]) < 0.5 and float(day["sun"]) == 0.0,
@@ -781,12 +781,12 @@ func dark_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOve
 		"dark: the light's share is whole under the open sky at noon")
 	var rock_share: float = CaveLight.light_share(float(under["sun"]), under["sun_color"], float(under["ambient"]), under["ambient_color"], open)
 	check(rock_share > 0.0 and rock_share < 0.3, "dark: and a small share under rock: %.2f" % rock_share)
-	check(not MapLighting.sees_outside(SkyRule.UNDERGROUND, 0.0, false, catalogue, overlay, "4"), "dark: deep under rock the outside is not seen")
-	check(MapLighting.sees_outside(SkyRule.UNDERGROUND, MapLighting.MOUTH_SHARE, false, catalogue, overlay, "4"), "dark: at a cave's mouth it is")
-	check(not MapLighting.sees_outside(SkyRule.ROOFED, 0.0, false, catalogue, overlay, "3"), "dark: nor from a shop with no way out to the open sky")
+	check(not MapLighting.sees_outside(SkyRule.UNDERGROUND, 0.0, false, catalogue, "4"), "dark: deep under rock the outside is not seen")
+	check(MapLighting.sees_outside(SkyRule.UNDERGROUND, MapLighting.MOUTH_SHARE, false, catalogue, "4"), "dark: at a cave's mouth it is")
+	check(not MapLighting.sees_outside(SkyRule.ROOFED, 0.0, false, catalogue, "3"), "dark: nor from a shop with no way out to the open sky")
 	catalogue.index_room(linked("20", "INDOORS", "A counter and shelves of goods.", "NO_SUNDEATH", [40, 0, 0], {"east": "21"}))
 	catalogue.index_room(room("21", "FIELD", "A meadow under the sky.", "SUNDEATH", [42, 0, 0]))
-	check(MapLighting.sees_outside(SkyRule.ROOFED, 0.0, false, catalogue, overlay, "20"), "dark: but from a house with a door out to it")
+	check(MapLighting.sees_outside(SkyRule.ROOFED, 0.0, false, catalogue, "20"), "dark: but from a house with a door out to it")
 	lighting.in_instance = false
 
 func dark_sight_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:

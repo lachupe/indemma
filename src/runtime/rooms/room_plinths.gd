@@ -18,7 +18,7 @@ const TERRACE_TOP: float = -0.02
 ## floor is no higher than those walls). `under` receives the room below, or for a wall top over open ground the wall
 ## top itself, whose stone the slab is (MapPresentation.wall_top()), or for the top of a green earth wall with nothing
 ## under it the room itself (MapPresentation.earth_wall_top()).
-static func terrace_gap(catalogue: MapCatalogue, overlay: MapOverlay, id: String, under: Array[String] = []) -> float:
+static func terrace_gap(catalogue: MapCatalogue, id: String, under: Array[String] = []) -> float:
 	var layout: MapLayout = catalogue.layout
 	if layout == null or BakedRooms.flag(catalogue, id, "encloses"):
 		return 0.0
@@ -77,7 +77,7 @@ static func build_terrace(view: MapRoomView, catalogue: MapCatalogue, overlay: M
 	if view.surfaced:
 		return
 	var under: Array[String] = []
-	var gap: float = terrace_gap(catalogue, overlay, view.id, under)
+	var gap: float = terrace_gap(catalogue, view.id, under)
 	if gap <= 0.0:
 		return
 	var slab: MeshInstance3D

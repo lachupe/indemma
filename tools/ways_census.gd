@@ -122,7 +122,7 @@ func run() -> void:
 	var layout: MapLayout = catalogue.layout
 	var cache: Dictionary = {}
 	if looking:
-		look_census(GroundWayBuilder.looks(catalogue, overlay, cache))
+		look_census(GroundWayBuilder.looks(catalogue))
 	var twice: Array[String] = []
 	var none: Array[String] = []
 	var pairs: int = 0

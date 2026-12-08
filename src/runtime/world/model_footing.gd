@@ -522,7 +522,7 @@ static func inset(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> b
 		return false
 	# E21 rule 4: a mouth the bake laid a pocket for is the inset in that pocket whatever the icon (2212 S's hobbit-hole hill and its turf
 	# slab over the cut: the land is the hill); any other model only where it is a cave's or a door's and not an earthen mound.
-	var pocketed: bool = CaveMouth.mouth_of(root.catalogue, record, EntranceModels.way_of(root.catalogue, record, icon.way_in()), root.overlay) \
+	var pocketed: bool = CaveMouth.mouth_of(root.catalogue, record, EntranceModels.way_of(root.catalogue, record, icon.way_in())) \
 		in CaveMouth.SEATED and not is_nan(CaveMouth.seat_of(root.catalogue, record, icon.way_in(), root.overlay).x)
 	# A hand's model of the place keeps its own seat, but where the bake sets this way into the land (CaveMouth.SET_IN_PIECES) and laid its pocket:
 	# the record still names the model the way does not show (the Dwarven Halls' hold; their gate stood on a tower of foot rock, MAPEDIT.330).
@@ -557,7 +557,7 @@ static func inset(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> b
 	var start: float = minf(front, (placed.affine_inverse() * Vector3(edge.x - origin.x * Grid.SIZE, 0.0, edge.z + origin.y * Grid.SIZE)).z)
 	var dressed: bool = icon.has_meta("mouth_front")
 	var side: int = CaveMouth.SIDES.find(str(way.get("dir", "")))
-	var mouth: String = CaveMouth.mouth_of(root.catalogue, record, way, root.overlay)
+	var mouth: String = CaveMouth.mouth_of(root.catalogue, record, way)
 	# A mouth the bake raised rock or a knoll for, or cut into a water room's bank, stands where the bake says (its seat, the land stage's
 	# mouth_seats.json, CaveMouth.seat_of(): the opening's front at the foot of the face, across the side's middle; a bank's at the shore, its floor the
 	# water's level); nothing is searched for in the land (FEAT.224 D1, 1c). One notion of the room's edge: the side line.

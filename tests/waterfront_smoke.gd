@@ -39,7 +39,7 @@ func run() -> void:
 	await check_dock(map)
 	await check_quay(map, overlay)
 	await check_wharves(map, overlay)
-	await check_water_decks(map, overlay)
+	await check_water_decks(map)
 	await check_inside_landings(map, overlay)
 	end_test(1 if failed else 0)
 
@@ -178,7 +178,7 @@ func check_pier(map: MapCatalogue, overlay: MapOverlay) -> void:
 	var frame: StringName = map.layout.frame_of("1618")
 	var level: float = SeaLevel.sea_level(map, frame, RectIndex.authored_cell(map.layout, "1618").z, overlay)
 	var deck_y: float = SpaceRead.floor_in_frame(map.layout, "1618", frame)
-	var drop: float = MapTerrain.waterfront_drop(map, "1618", overlay)
+	var drop: float = MapTerrain.waterfront_drop(map, "1618")
 	check(not is_nan(level) and is_equal_approx(drop, minf(level - deck_y, -MapTerrain.BRIDGE_SHEET)) and drop <= -MapTerrain.BRIDGE_SHEET,
 		"Its water lies at the frame's sea, %.2f under the deck (the sea %.2f, the deck %.2f)" % [-drop, level, deck_y])
 	var crag: MapRoomView = app.window.view_of("1619")
@@ -276,7 +276,7 @@ func check_wharves(map: MapCatalogue, overlay: MapOverlay) -> void:
 			check(view.get_node_or_null("WharfEdge_" + Grid.SIDES[side]) == null and view.get_node_or_null("QuayEdge_" + Grid.SIDES[side]) == null,
 				"and no edge %s" % Grid.SIDES[side])
 
-func check_water_decks(map: MapCatalogue, overlay: MapOverlay) -> void:
+func check_water_decks(map: MapCatalogue) -> void:
 	check(PropLooks.deck_look({"deck": "planks"}) == "pier" and PropLooks.deck_look({"deck": "stone"}) == "jetty"
 		and PropLooks.deck_look({"deck": "logs", "ruined": true}) == "pier_log_ruined"
 		and PropLooks.deck_look({"deck": "planks", "ruined": true}) == "pier_ruined", "A deck's look follows its deck and ruin")
@@ -297,7 +297,7 @@ func check_water_decks(map: MapCatalogue, overlay: MapOverlay) -> void:
 			"%s is a deck, %s (%s)" % [id, pin[1], deck.get_meta("appearance", "") if deck != null else "none"])
 		if map.field(id, "terrain", "") in MapPresentation.WATERY:
 			check(app.walker.room_water(id) == "", "%s's deck is walked, not waded or swum (%s)" % [id, app.walker.room_water(id)])
-			var drop: float = MapTerrain.waterfront_drop(map, id, overlay)
+			var drop: float = MapTerrain.waterfront_drop(map, id)
 			check(drop <= -MapTerrain.BRIDGE_SHEET, "%s's water lies under its deck (%.2f)" % [id, drop])
 			var props: Node = view.get_node_or_null("Props")
 			if props != null:

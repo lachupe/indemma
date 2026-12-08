@@ -157,12 +157,12 @@ static func build_side(view: MapRoomView, side: int, opening: bool, door: bool, 
 	if not baked and SeaCliffs.applies(view, side, door):
 		SeaCliffs.build(view, surface, side)
 	clock = BuildClock.lap(&"side.seacliff", clock)
-	if not baked and view.room_build != null and SidePieces.drawer_of(view.room_build.catalogue, view.room_build.overlay, view.id, side) == "way_in": return
+	if not baked and view.room_build != null and SidePieces.drawer_of(view.room_build.catalogue, view.id, side) == "way_in": return
 	if not baked and view.room_build != null and SidePieces.missing(view.room_build.catalogue, view.room_build.overlay, view.id, side): push_error("Bake miss: room %s side %s is a way the bake has no record for; nothing is drawn there; a bake error, the ratchet smoke holds 0, nothing guessed." % [view.id, Grid.SIDES[side]]); return
 	var stood_down: bool = baked
 	var framed: Vector2 = Vector2(NAN, 0.0) if door and view.room_build != null and (view.room_build.under_tower(view.id, side) or PalisadeRing.holds_door(view.room_build.catalogue, view.id, Grid.SIDES[side])) else view.room_build.entrance_of(view.id, side) if baked and (opening or door) else Vector2(NAN, NAN)
 	var builds: bool = not baked and view.room_build != null \
-		and SidePieces.city_draws(view.room_build.catalogue, view.room_build.overlay, view.id, side)
+		and SidePieces.city_draws(view.room_build.catalogue, view.id, side)
 	var family: String = view.cave_sides[side]
 	var free_door: bool = builds and lone_door(view, side, opening, door, kind, face)
 	var slot: float = framed.x if not is_nan(framed.x) else RoomDoors.door_slot(view, side) if free_door else 0.0

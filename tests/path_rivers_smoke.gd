@@ -41,7 +41,7 @@ func run() -> void:
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked with the paths off")
 	check(MapLayout.river_cell(layout, free).is_empty(), "Off, the free cell is no river's")
 	check(layout.ground.cell_room("10", 1, 0).is_empty(), "Off, A has no room's ground east")
-	var a_off: Vector4 = MapTerrain.course_sides(map, overlay, "10")
+	var a_off: Vector4 = MapTerrain.course_sides(map, "10")
 	check(a_off[2] != 1.0, "Off, A's channel does not run on east: %s" % a_off)
 	check(MapTerrain.land_cells(map, "10") & east_bit != 0, "Off, the cell east of A is land its shore turns round")
 	layout.paths_drawn = true
@@ -49,8 +49,8 @@ func run() -> void:
 	check(MapLayout.river_cell(layout, free) == "10", "On, the free cell is A's river: '%s'" % MapLayout.river_cell(layout, free))
 	check(layout.ground.cell_room("10", 1, 0) == "10" and layout.ground.cell_room("12", -1, 0) == "10",
 		"On, A's ground east and B's west are the river's")
-	var a_on: Vector4 = MapTerrain.course_sides(map, overlay, "10")
-	var b_on: Vector4 = MapTerrain.course_sides(map, overlay, "12")
+	var a_on: Vector4 = MapTerrain.course_sides(map, "10")
+	var b_on: Vector4 = MapTerrain.course_sides(map, "12")
 	check(a_on[2] == 1.0 and b_on[0] == 1.0, "On, A's and B's channels open towards the free cell: %s %s" % [a_on, b_on])
 	check(MapTerrain.land_cells(map, "10") & east_bit == 0, "On, the cell east of A is no land")
 	var land_cells: int = 0

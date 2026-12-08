@@ -292,7 +292,7 @@ const WIDTH: float = 1.6
 
 const MODEL_WIDEST: float = 9.0
 
-static func local_faces(layout: MapLayout, id: String, way: Dictionary) -> Array:
+static func local_faces(id: String, way: Dictionary) -> Array:
 	var faces: Array = way.get("faces", [])
 	if str(way["lo"]) == id:
 		return faces

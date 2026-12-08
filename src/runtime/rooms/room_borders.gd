@@ -623,7 +623,7 @@ static func named_wall(view: MapRoomView, side: int, kind: String) -> bool:
 static func cliff_side(view: MapRoomView, side: int, catalogue: MapCatalogue = null, overlay: MapOverlay = null) -> bool:
 	catalogue = catalogue if catalogue != null else view.room_build.catalogue if view.room_build != null else null
 	overlay = overlay if overlay != null else view.room_build.overlay if view.room_build != null else null
-	return catalogue != null and view.surfaced and CliffSide.of(catalogue, overlay, view.id, side).cliff()
+	return catalogue != null and view.surfaced and CliffSide.of(catalogue, view.id, side).cliff()
 
 ## The node a side's accents stand under: `surface` where it is the room's own frame, else a child of it holding the room's frame
 ## (BorderAccents), so a piece stands, turns and keeps its proportions in the room's frame whatever the side's piece is drawn in.

@@ -82,7 +82,7 @@ static func t3(app: Node, fade: bool) -> Dictionary:
 			continue
 		if not fade and relief.size() > ReliefMaths.LAND_AT:
 			relief[ReliefMaths.LAND_AT] = 0.0
-		var spans: Array = view.land_spans_of(catalogue, catalogue.layout.ground.ground_type(id))
+		var spans: Array = view.land_spans_of(catalogue)
 		view.free()
 		var cell: Vector3i = layout.cell_of(id)
 		var floor_height: float = layout.ground.room_floor(id)
@@ -652,7 +652,7 @@ static func audit_edges(audit: Audit, catalogue: MapCatalogue, index: Dictionary
 	var rect: Rect2 = floor[1]
 	var spans: Array = [[], [], [], []]
 	if layout.frame_of(view.id) == MapLayout.WORLD and MapLayout.unit_room(layout, view.id):
-		spans = view.ground_facts.land_spans if view.ground_facts.has_land_spans() else view.land_spans_of(catalogue, catalogue.layout.ground.ground_type(view.id))
+		spans = view.ground_facts.land_spans if view.ground_facts.has_land_spans() else view.land_spans_of(catalogue)
 	var land_any: bool = false
 	for stretches: Array in spans:
 		land_any = land_any or not stretches.is_empty()

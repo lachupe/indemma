@@ -210,7 +210,7 @@ static func why_not_laid_out(layout: MapLayout, id: StringName, spaces: Dictiona
 
 func check_rules_real(layout: MapLayout) -> void:
 	check(layout.rules_source == "found", "The explorer applied the rules' spaces from found.json: '%s'" % layout.rules_source)
-	for failure: String in LayoutRules.failures(layout, app.catalogue, app.overlay):
+	for failure: String in LayoutRules.failures(layout, app.catalogue):
 		check(false, failure)
 	var started: int = Time.get_ticks_usec()
 	var again: SpaceRules = SpaceRulesLoad.derive(app.catalogue, app.overlay)

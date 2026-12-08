@@ -121,7 +121,7 @@ func finish_load(result: Dictionary) -> void:
 	ports.map.set_map_path(loaded_map_path)
 	ports.map.set_overlay_path(loaded_overlay_path)
 	FrameBudget.begin(&"view.commit")
-	BakedMapLoad.commit(ports.map.catalogue(), ports.map.overlay())
+	BakedMapLoad.commit(ports.map.overlay())
 	FrameBudget.end(&"view.commit")
 	FrameBudget.begin(&"view.link")
 	ports.session.link_now().use_map(ports.map.catalogue())
@@ -151,7 +151,7 @@ func finish_load(result: Dictionary) -> void:
 	FrameBudget.end(&"view.configure")
 	ports.map.window().maze_mist.lighting = ports.ui.lighting
 	FrameBudget.begin(&"view.horizon")
-	ports.map.horizon_view.build(ports.map.catalogue(), ports.map.overlay())
+	ports.map.horizon_view.build(ports.map.catalogue())
 	FrameBudget.end(&"view.horizon")
 	var loaded_surface: WorldSurfaceScript = result.get("surface")
 	ports.map.set_world_surface(loaded_surface)

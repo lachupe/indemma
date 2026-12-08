@@ -115,7 +115,7 @@ func take_ground(input: GroundInput) -> void:
 	_ranks = table.rank_of
 	_ranks_of = table.catalogue
 
-func table_for(catalogue: MapCatalogue, overlay: MapOverlay, in_frame: StringName, in_level: int) -> GroundTable:
+func table_for(catalogue: MapCatalogue, in_frame: StringName, in_level: int) -> GroundTable:
 	if _table == null or in_frame != MapLayout.WORLD or in_level != 0:
 		return null
 	if not is_same(_table.catalogue, catalogue) or not is_same(_table.layout, catalogue.layout) \
@@ -307,7 +307,7 @@ func finish_making() -> bool:
 	return make_some(-1)
 
 func start_level(catalogue: MapCatalogue, overlay: MapOverlay, origin: Vector3i, in_frame: StringName, in_level: int) -> Dictionary:
-	var table: GroundTable = table_for(catalogue, overlay, in_frame, in_level)
+	var table: GroundTable = table_for(catalogue, in_frame, in_level)
 	if table != null:
 		return start_batch(catalogue, overlay, origin, table)
 	var ids: PackedStringArray = rooms_on(catalogue, in_level) if in_frame == MapLayout.WORLD \

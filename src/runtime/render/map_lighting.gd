@@ -235,9 +235,9 @@ func enter(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool 
 	stepped()
 	var wanted: String = BakedRooms.OPEN if BuildingIndex.keeps_inside(catalogue, id) else BakedRooms.look_sky(catalogue, id)
 	in_instance = catalogue.layout != null and catalogue.rooms.has(id) and catalogue.layout.frame_of(id) != MapLayout.WORLD
-	mouth = mouth_share(catalogue, overlay, id) if wanted == BakedRooms.UNDERGROUND else 0.0
+	mouth = mouth_share(catalogue, id) if wanted == BakedRooms.UNDERGROUND else 0.0
 	looking_out = in_instance and overlay != null and overlay.resolve(catalogue, id).get("looks_out", null) is Dictionary
-	outside_seen = sees_outside(wanted, mouth, looking_out, catalogue, overlay, id)
+	outside_seen = sees_outside(wanted, mouth, looking_out, catalogue, id)
 	over_void = in_instance and (StoreyRead.below_shown(catalogue.layout, catalogue.layout.frame_of(id))
 		or not ChimneyLevels.on_storey(catalogue, catalogue.layout.frame_of(id), catalogue.layout.storey_of(id)).is_empty())
 	void_floor = catalogue.layout.ground.stand_height(id) if over_void else 0.0
@@ -247,17 +247,17 @@ func enter(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool 
 		return
 	sky = wanted
 
-static func mouth_share(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> float:
-	var own: int = open_mouths(catalogue, overlay, id)
+static func mouth_share(catalogue: MapCatalogue, id: String) -> float:
+	var own: int = open_mouths(catalogue, id)
 	if own > 0:
 		return minf(MOUTH_SHARE + (own - 1) * 0.1, 0.6)
 	for direction: String in _WAYS:
 		for other: String in ExitRule.of_room(catalogue.rooms, id, direction):
-			if catalogue.rooms.has(other) and other != id and open_mouths(catalogue, overlay, other) > 0:
+			if catalogue.rooms.has(other) and other != id and open_mouths(catalogue, other) > 0:
 				return NEAR_MOUTH_SHARE
 	return 0.0
 
-static func sees_outside(wanted: String, share: float, looks_out: bool, catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
+static func sees_outside(wanted: String, share: float, looks_out: bool, catalogue: MapCatalogue, id: String) -> bool:
 	if wanted == BakedRooms.OPEN or share > 0.0 or looks_out:
 		return true
 	if wanted != BakedRooms.ROOFED or catalogue == null or not catalogue.rooms.has(id):
@@ -268,7 +268,7 @@ static func sees_outside(wanted: String, share: float, looks_out: bool, catalogu
 				return true
 	return false
 
-static func open_mouths(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> int:
+static func open_mouths(catalogue: MapCatalogue, id: String) -> int:
 	if not BakedRooms.flag(catalogue, id, "cave"):
 		return 0
 	var count: int = 0

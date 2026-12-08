@@ -43,7 +43,7 @@ static func kit_walls(catalogue: MapCatalogue, overlay: MapOverlay, report: Dict
 		for side: int in range(Grid.SIDES.size()):
 			var label: String = "%s:%s" % [id, Grid.SIDES[side]]
 			var has_exit: bool = exits.has(Grid.SIDES[side])
-			var drawer: String = SidePieces.drawer_of(catalogue, overlay, id, side)
+			var drawer: String = SidePieces.drawer_of(catalogue, id, side)
 			var cause: String = FrameGeometry.cause_of(catalogue, overlay, id, side)
 			if has_exit:
 				if not cause.is_empty() and not drawer in ["bake", "city", "open"]:

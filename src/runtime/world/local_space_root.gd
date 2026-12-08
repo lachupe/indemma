@@ -39,7 +39,7 @@ static func vertical_of(way: Dictionary) -> String:
 	var direction: String = str(way.get("dir", ""))
 	return direction if direction in MapLayout.VERTICAL else ""
 
-static func stairwell_model_of(map: MapCatalogue, visuals: MapOverlay, record: Dictionary) -> String:
+static func stairwell_model_of(map: MapCatalogue, record: Dictionary) -> String:
 	var front: Dictionary = map.layout.front_way(StringName(str(record.get("id", ""))))
 	var way: String = vertical_of(front)
 	var room: String = str(front.get("room", ""))
@@ -100,7 +100,7 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 			shown["front_fit"] = SpaceSchema.spot_fit(Vector2.ZERO, Vector2(maxf(well.x, STAIRWELL_LEAST), maxf(well.y, STAIRWELL_LEAST)) * STAIRWELL_ROOM, 0.0)
 		if not way_leads_in(map, record):
 			return
-		if RoomExits.in_piece(map, visuals, outside_room(), way):
+		if RoomExits.in_piece(map, outside_room(), way):
 			return
 		if map.layout.water_down(outside_room(), way):
 			return
@@ -118,7 +118,7 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 		if not natural and not delving:
 			build_masses()
 		build_shell()
-		PalisadeRing.stand(self, map, visuals, id)
+		PalisadeRing.stand(self, map, id)
 		if (natural or delving or under_rock()) and shell == null and not cap_refused():
 			build_cap()
 	else:
@@ -130,10 +130,10 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 			return
 		if str(record.get("icon", "")) == "ship":
 			add_icon(record)
-			icon.position.y = ship_seat(map, visuals, id)
+			icon.position.y = ship_seat(map, id)
 			return
-		stand_model(CaveMouth.front_shown(map, visuals, record), origin, true)
-		PalisadeRing.stand(self, map, visuals, id)
+		stand_model(CaveMouth.front_shown(map, record), origin, true)
+		PalisadeRing.stand(self, map, id)
 		return
 	build_ground()
 	ModelFooting.seat(self, origin, look())
@@ -169,7 +169,7 @@ func free_door_as_hut(origin: Vector3i) -> void:
 	add_child(icon)
 	icon.build(shown, look())
 
-static func ship_seat(map: MapCatalogue, visuals: MapOverlay, id: StringName) -> float:
+static func ship_seat(map: MapCatalogue, id: StringName) -> float:
 	var layout: MapLayout = map.layout
 	var record: Dictionary = layout.space(id)
 	if ShipModel.is_wreck(record):
@@ -801,7 +801,7 @@ func build_shell() -> void:
 		remove_child(made)
 		made.free()
 		return
-	HillDoor.bank_shell(made, path, (size.y if quarter else size.x) * grown, deep * grown, catalogue, overlay, outside_room(), float(look()["saturation"]))
+	HillDoor.bank_shell(made, path, (size.y if quarter else size.x) * grown, deep * grown, catalogue, outside_room(), float(look()["saturation"]))
 	var shift := Vector3(0.0, 0.0, -deep * 0.5 - made.extent.position.z)
 	made.position += made.transform.basis * shift
 	var moved: Vector2 = record.get("model_shift", Vector2.ZERO)

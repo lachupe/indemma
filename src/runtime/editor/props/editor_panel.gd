@@ -384,7 +384,7 @@ func refresh() -> void:
 	var built: bool = ctx.window().views.has(room)
 	room_state.text = ("" if built else "Not built in detail from here. Go there to see and move its props.\n") \
 		+ ("Its overlay entry has changes of the file's own." if ctx.overlay().edits_room(room) else "Nothing about it in the file being edited.")
-	space_label.text = space_line(ctx.layout(), room, ctx.catalogue(), ctx.overlay())
+	space_label.text = space_line(ctx.layout(), room, ctx.catalogue())
 	go_button.disabled = room == ctx.current()
 	pin_all_button.disabled = not built
 	reset_button.disabled = not ctx.overlay().edits_room(room)
@@ -422,7 +422,7 @@ func hide_empty() -> void:
 	for label: Label in [room_state, space_label, stale_label, origin_label, warning]:
 		label.visible = not label.text.is_empty()
 
-static func space_line(layout: MapLayout, room: String, map: MapCatalogue = null, visuals: MapOverlay = null) -> String:
+static func space_line(layout: MapLayout, room: String, map: MapCatalogue = null) -> String:
 	if layout == null:
 		return ""
 	var lines: PackedStringArray = []
@@ -446,7 +446,7 @@ static func space_line(layout: MapLayout, room: String, map: MapCatalogue = null
 		var way: String = SpaceSchema.front_stair(record)
 		lines.append("%s is entered from here, %s: %s." % [record["name"],
 			"by the way %s" % way if not way.is_empty() else "to the %s" % RectIndex.side_name(SpaceSchema.front_side(record)),
-			drawn_as(record, LocalSpaceRoot.stairwell_model_of(map, visuals, record) if map != null else "")])
+			drawn_as(record, LocalSpaceRoot.stairwell_model_of(map, record) if map != null else "")])
 	for way: Dictionary in layout.portals_from(room):
 		if not bool(way["front"]):
 			lines.append("%s is entered from here too: %s." % [layout.space(way["space"]).get("name", way["space"]), entrance_words(layout, way)])

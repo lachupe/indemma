@@ -130,7 +130,7 @@ func run() -> void:
 					styled.append(b)
 			# A side the bake placed a closed course on is drawn by SideDraw (FEAT.67 P1.6): the old builders stand down, so it holds
 			# no border piece here and is judged by the bake's own contract (tests/side_draw_smoke.gd, tools of the bake).
-			if styled.is_empty() and SidePieces.drawn_in(app.catalogue, app.overlay, id, side):
+			if styled.is_empty() and SidePieces.drawn_in(app.catalogue, id, side):
 				print("  %s %s %s: drawn by the bake (SideDraw), not by the old builders" % [kind, id, pair[1]])
 				drawn += 1
 				continue
@@ -278,9 +278,9 @@ func gate_checks() -> void:
 			fence = fence or BarrierFacts.accent_of(b) == "fence"
 		var pieces: int = batches.size()
 		# A side SideDraw draws (FEAT.67 P2.2 S2): its fence is the bake's run on the edge (FIX.403), the room builds none.
-		if SidePieces.drawer_of(app.catalogue, app.overlay, str(pair[0]), int(pair[1])) == "bake":
+		if SidePieces.drawer_of(app.catalogue, str(pair[0]), int(pair[1])) == "bake":
 			check(batches.is_empty(), "%s %s: the bake draws the side; the room builds no border of its own (%d)" % [pair[0], direction, batches.size()])
-			var baked: Array[Dictionary] = BakedSide.pieces_of(app.catalogue, app.overlay, str(pair[0]), int(pair[1]))
+			var baked: Array[Dictionary] = BakedSide.pieces_of(app.catalogue, str(pair[0]), int(pair[1]))
 			pieces = baked.size()
 			fence = baked.any(func(one: Dictionary) -> bool: return str(one["mesh"]) == "fence")
 		check(fence, "%s %s: the gate stands in a fence border (%d pieces)" % [pair[0], direction, pieces])

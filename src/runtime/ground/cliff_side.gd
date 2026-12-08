@@ -31,10 +31,10 @@ func cliff() -> bool:
 func mirrored() -> CliffSide:
 	return CliffSide.new(Kind.LOWER if kind == Kind.UPPER else Kind.UPPER if kind == Kind.LOWER else Kind.NONE, reason)
 
-static func of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> CliffSide:
+static func of(catalogue: MapCatalogue, id: String, side: int) -> CliffSide:
 	if catalogue == null or catalogue.layout == null or catalogue.layout.ground == null or not catalogue.layout.ground.has_land():
 		return CliffSide.new(Kind.NONE, &"no_land")
-	var owner: Array = owner_of(catalogue, overlay, id, side)
+	var owner: Array = owner_of(catalogue, id, side)
 	if owner.is_empty():
 		return CliffSide.new(Kind.NONE, &"no_land")
 	var owner_id: String = owner[0]
@@ -43,7 +43,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: i
 	read = SideRuntime.apply(catalogue, owner_id, owner_side, read)
 	return read if owner_id == id else read.mirrored()
 
-static func owner_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> Array:
+static func owner_of(catalogue: MapCatalogue, id: String, side: int) -> Array:
 	var layout: MapLayout = catalogue.layout
 	var opposite: int = (side + 2) % 4
 	var across: Array = layout.beside(id, side)

@@ -57,16 +57,14 @@ func _initialize() -> void:
 		return
 	LayoutPipeline.commit(result)
 	var map: MapCatalogue = result.catalogue
-	var overlay: MapOverlay = result.overlay
 	var rules: SpaceRules = result.rules
 	var loaded_ms: int = int(result.timings.get("parse_ms", 0)) + int(result.timings.get("overlay_ms", 0))
-	for line: String in lines(map, rules, rules_only, with_census, loaded_ms, overlay):
+	for line: String in lines(map, rules, rules_only, with_census, loaded_ms):
 		print(line)
 	quit(0)
 
 ## Everything find_spaces prints, in order.
-static func lines(map: MapCatalogue, rules: SpaceRules, rules_only: bool, with_census: bool, loaded_ms: int = 0,
-		overlay: MapOverlay = null) -> PackedStringArray:
+static func lines(map: MapCatalogue, rules: SpaceRules, rules_only: bool, with_census: bool, loaded_ms: int = 0) -> PackedStringArray:
 	var layout: MapLayout = map.layout
 	var out: PackedStringArray = []
 	out.append("# %d spaces on %s (%s); the map read in %d ms, the rules %s in %.0f ms (a run takes %.0f ms), laid out in %.0f ms" % [
@@ -101,17 +99,17 @@ static func lines(map: MapCatalogue, rules: SpaceRules, rules_only: bool, with_c
 	for warning: String in layout.warnings:
 		out.append("# warning: %s" % warning)
 	for id: StringName in SpaceRead.space_ids(layout):
-		out.append(line_of(layout, id, map, overlay))
+		out.append(line_of(layout, id, map))
 	return out
 
 ## One space as a line. With the map and the overlay, the model of a space entered by a way up or
 ## down is the one drawn at its anchor's stairwell, which follows that room's way
 ## (LocalSpaceRoot.stairwell_model()).
-static func line_of(layout: MapLayout, id: StringName, map: MapCatalogue = null, overlay: MapOverlay = null) -> String:
+static func line_of(layout: MapLayout, id: StringName, map: MapCatalogue = null) -> String:
 	var record: Dictionary = layout.space(id)
 	var anchor: String = SpaceSchema.front_room(record)
 	var found: Dictionary = record.get("found", {})
-	var model: String = LocalSpaceRoot.stairwell_model_of(map, overlay, record) if map != null else str(record["icon"])
+	var model: String = LocalSpaceRoot.stairwell_model_of(map, record) if map != null else str(record["icon"])
 	var fields: PackedStringArray = [str(id), SpaceNesting.record_rule(record), str(record["origin"]), drawn_as(record),
 		"%s (%s)" % [model, record.get("kind", record["icon"])],
 		"rooms %d/%d" % [(record["members"] as Array).size(), (record["claimed"] as Array).size()],

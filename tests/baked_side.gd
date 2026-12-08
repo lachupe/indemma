@@ -4,7 +4,7 @@ extends RefCounted
 ## reads it, so a smoke checks the pieces the player sees, not a builder's nodes.
 
 ## Every piece of the edge on room `id`'s side `side`, as SidePieces.piece() gives it; empty where the bake has no record for the side.
-static func pieces_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> Array[Dictionary]:
+static func pieces_of(catalogue: MapCatalogue, id: String, side: int) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null

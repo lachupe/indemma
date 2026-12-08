@@ -90,7 +90,7 @@ const FACE_LEAVES := Color(0.33, 0.39, 0.29)
 const FACE_NOTCH: float = 1.3
 const FACE_HORN: float = 0.6
 
-func land_spans_of(catalogue: MapCatalogue, terrain_type: int) -> Array:
+func land_spans_of(catalogue: MapCatalogue) -> Array:
 	return catalogue.layout.ground.land_spans(id)
 
 func catalogue_of() -> MapCatalogue:
@@ -98,7 +98,7 @@ func catalogue_of() -> MapCatalogue:
 
 
 func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String,
-		index: BuildingIndex = null, ways_cache: Dictionary = {}) -> void:
+		index: BuildingIndex = null) -> void:
 	id = room_id
 	name = "MapRoom_" + id
 	_catalogue = catalogue
@@ -177,7 +177,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	if aloft:
 		RoomTrees.build_deck(self)
 	side_steps.assign(steps_across(catalogue, overlay))
-	RoomTrees.mark_tree_steps(self, catalogue, overlay)
+	RoomTrees.mark_tree_steps(self, catalogue)
 	if aloft:
 		RoomTrees.build_tree(self, catalogue)
 	var whole: bool = MapLayout.unit_room(catalogue.layout, id)
@@ -242,8 +242,8 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	SoilSkirt.build(self, catalogue, overlay)
 	FrameBudget.end(&"room.soil")
 	RoomTown.build_town(self)
-	build_quay_edges(catalogue, overlay)
-	WatchPlatform.build(self, catalogue, overlay)
+	build_quay_edges(catalogue)
+	WatchPlatform.build(self, catalogue)
 	build_vessel_rails(catalogue)
 	build_lamp()
 	if not miniature:
@@ -251,7 +251,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	FrameBudget.end(&"room.tail")
 	if phases != null: phases.lap(RoomPhases.TAIL)
 	for direction: String in vertical_exits:
-		if spiral_share.is_empty() and not RoomExits.in_piece(catalogue, overlay, id, direction):
+		if spiral_share.is_empty() and not RoomExits.in_piece(catalogue, id, direction):
 			var entry: Dictionary = KnownExits.named(catalogue, id, direction, exits.get(direction, {}))
 			build_vertical_exit(direction, RoomExits.hidden_down(self, entry, direction))
 			RoomExits.build_vertical_door(self, entry, direction)
@@ -261,7 +261,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 			RoomGroundFrame.ground_node(self).add_child(arrow)
 		RoomExits.build_exit_marker(self, catalogue, direction, WayShape.point(anchors["exit:" + direction]) + Vector3.UP)
 	build_way_fills()
-	PathClimbs.build(self, catalogue, overlay)
+	PathClimbs.build(self, catalogue)
 	if phases != null: phases.lap(RoomPhases.WAYS)
 	WayObject.hang_all(self, id, catalogue, overlay)
 	sides_known = []
@@ -278,10 +278,10 @@ const LAMPS: Dictionary = {
 	BakedRooms.UNDERGROUND: {"energy": 0.0, "color": Color(0.86, 0.84, 0.78)},
 }
 
-func build_quay_edges(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+func build_quay_edges(catalogue: MapCatalogue) -> void:
 	if not MapLayout.unit_room(catalogue.layout, id):
 		return
-	build_inside_landing(catalogue, overlay)
+	build_inside_landing(catalogue)
 	if miniature:
 		return
 	var timber: bool = BakedRooms.flag(catalogue, id, "wharf")
@@ -339,7 +339,7 @@ func side_record(side: int) -> Dictionary:
 func side_doorway(side: int) -> Dictionary:
 	return side_record(side).get("doorway", {})
 
-func build_inside_landing(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+func build_inside_landing(catalogue: MapCatalogue) -> void:
 	var landing: Dictionary = BakedRooms.record(catalogue, id, "inside_landing")
 	if not landing.is_empty():
 		var side: int = int(landing["side"])

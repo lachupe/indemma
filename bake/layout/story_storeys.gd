@@ -9,7 +9,7 @@ static func apply_storeys(story: HeightStory, layout: MapLayout) -> int:
 		if entry is Dictionary:
 			if on_rock(layout, str(entry["room"]), int(entry["was"])):
 				continue
-			moved += set_storey(story, layout, str(entry["room"]), 0, int(entry["was"]), "no reason for storey %d (heights.json storeys_dropped)" % int(entry["was"]))
+			moved += set_storey(layout, str(entry["room"]), 0, int(entry["was"]), "no reason for storey %d (heights.json storeys_dropped)" % int(entry["was"]))
 	# A room put on storey 0 onto a cell another room holds is squeezed with it into halves (heights.json `squeezed`, round 3): the rooms
 	# keep their cell, the half is their size and centre. Only where both rooms still hold the whole cell the bake saw.
 	var halves: Array = []
@@ -17,13 +17,13 @@ static func apply_storeys(story: HeightStory, layout: MapLayout) -> int:
 		if entry is Dictionary:
 			halves.append(entry)
 	for entry: Dictionary in halves:
-		moved += squeeze(story, layout, str(entry["room"]), entry["rect"])
+		moved += squeeze(layout, str(entry["room"]), entry["rect"])
 	var rooms: Variant = story.data.get("rooms", {})
 	if rooms is Dictionary:
 		for id: Variant in rooms:
 			var baked_room: Variant = rooms[id]
 			if baked_room is Dictionary and str((baked_room as Dictionary).get("origin", "")) == "hand" and (baked_room as Dictionary).has("was"):
-				moved += set_storey(story, layout, str(id), int(baked_room["storey"]), int(baked_room["was"]), "%s (heights.json)" % str(baked_room.get("reason", "a hand statement")))
+				moved += set_storey(layout, str(id), int(baked_room["storey"]), int(baked_room["was"]), "%s (heights.json)" % str(baked_room.get("reason", "a hand statement")))
 	return moved
 
 static func settle_storeys(story: HeightStory, layout: MapLayout) -> int:
@@ -47,7 +47,7 @@ static func on_rock(layout: MapLayout, id: String, was: int) -> bool:
 				return true
 	return false
 
-static func squeeze(story: HeightStory, layout: MapLayout, id: String, rect: Array) -> int:
+static func squeeze(layout: MapLayout, id: String, rect: Array) -> int:
 	if not layout.rooms.has(id) or layout.frame_of(id) != MapLayout.WORLD or layout.realised(id) or rect.size() < 4:
 		return 0
 	var size := Vector2(float(rect[2]), float(rect[3]))
@@ -63,7 +63,7 @@ static func squeeze(story: HeightStory, layout: MapLayout, id: String, rect: Arr
 	RectIndex.enter(cells, id, now)
 	return 1
 
-static func set_storey(story: HeightStory, layout: MapLayout, id: String, storey: int, was: int, evidence: String) -> int:
+static func set_storey(layout: MapLayout, id: String, storey: int, was: int, evidence: String) -> int:
 	if not layout.rooms.has(id) or layout.frame_of(id) != MapLayout.WORLD or layout.realised(id):
 		return 0
 	var cell: Vector3i = layout.cell_of(id)

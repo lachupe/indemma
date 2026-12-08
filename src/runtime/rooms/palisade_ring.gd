@@ -7,7 +7,7 @@ const CORNER: Dictionary = {"path": "res://assets/props/meshy-next/Palisade_Ring
 const INSET: float = 0.3
 const SINK: float = 0.25
 
-static func stand(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, space: StringName) -> void:
+static func stand(root: Node3D, catalogue: MapCatalogue, space: StringName) -> void:
 	var layout: MapLayout = catalogue.layout
 	if not SettleRead.ring_on_footprint(layout, space) or not SettleRead.palisaded(layout, space):
 		return

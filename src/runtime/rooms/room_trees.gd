@@ -62,7 +62,7 @@ static func planks_source() -> StandardMaterial3D:
 
 const TREE_BARK := Color(0.42, 0.33, 0.24)
 
-static func mark_tree_steps(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+static func mark_tree_steps(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	for step: Dictionary in view.side_steps:
 		if step.is_empty() or not bool(step.get("face", false)):
 			continue

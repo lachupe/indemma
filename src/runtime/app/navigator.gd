@@ -281,7 +281,7 @@ func view_room(id: String, relocate: bool) -> void:
 	# On a perch the horizon and the land centre on its foot, whose cell the miniature stands in.
 	var ground: String = id
 	FrameBudget.begin(&"step.horizon_view")
-	ports.map.horizon_view.follow(ports.map.catalogue(), ports.map.overlay(), ports.map.window(), ground) # horizon: what is seen from here
+	ports.map.horizon_view.follow(ports.map.catalogue(), ports.map.window(), ground)
 	FrameBudget.end()
 	FrameBudget.begin(&"step.land")
 	ports.map.terrain.follow(ports.map.catalogue(), ports.map.window(), ground)

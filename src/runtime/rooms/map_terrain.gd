@@ -29,7 +29,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 		if not is_nan(level):
 			drop = level - deck_floor
 		elif not room.deck_front.is_empty():
-			drop = waterfront_drop(catalogue, room.id, overlay)
+			drop = waterfront_drop(catalogue, room.id)
 		elif water:
 			drop = minf(beside - deck_floor, -BRIDGE_SHEET) if not is_nan(beside) else -BRIDGE_SHEET
 		var waters: Array = MapLayout.waters_under(catalogue.layout, room.id) if water and overlay != null else []
@@ -45,7 +45,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 			for side: int in range(4):
 				var other: String = catalogue.layout.ground.cell_room(room.id, [-1, 0, 1, 0][side], [0, -1, 0, 1][side])
 				if other in waters:
-					course[side] = 1.0 if not course_wet(catalogue, overlay, other).is_empty() else 2.0
+					course[side] = 1.0 if not course_wet(catalogue, other).is_empty() else 2.0
 			room.ground_across = grounds
 			room.set_meta("course", course)
 			var roads: Dictionary = room.road_data
@@ -77,7 +77,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 	if not by_rect.is_empty():
 		room.set_meta("ground_rects", by_rect)
 	if catalogue.layout.ground.ground_type(room.id) in GroundKinds.WATER_TYPES and overlay != null and not room.ground_across.is_empty():
-		room.set_meta("course", course_sides(catalogue, overlay, room.id))
+		room.set_meta("course", course_sides(catalogue, room.id))
 	else:
 		room.remove_meta("course")
 	var pool: Vector4 = BakedRooms.vector(catalogue, room.id, "pool") if overlay != null and not room.ground_across.is_empty() else Vector4.ZERO
@@ -116,7 +116,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 const WATERFRONT_DROP: float = GroundKinds.SEA_DROP
 const DECK_WATER: Color = Color("425154")
 
-static func waterfront_drop(catalogue: MapCatalogue, id: String, overlay: MapOverlay = null) -> float:
+static func waterfront_drop(catalogue: MapCatalogue, id: String) -> float:
 	var layout: MapLayout = catalogue.layout
 	var frame: StringName = layout.frame_of(id)
 	if frame == MapLayout.WORLD:
@@ -409,7 +409,7 @@ static func lay_floor(room: MapRoomView, catalogue: MapCatalogue, tint: Color, t
 		material.set_shader_parameter("map_origin", Vector2(coordinate.x, -coordinate.y) * Grid.SIZE + Vector2(middle.x, middle.z))
 		material.set_shader_parameter("road_offsets", offsets)
 	if height == 0.0 and roads:
-		var spans: Array = room.land_spans_of(catalogue, terrain_type)
+		var spans: Array = room.land_spans_of(catalogue)
 		room.ground_facts.set_land_spans(spans)
 		var sides := Vector4.ZERO
 		for side: int in range(4):
@@ -603,7 +603,7 @@ static func course_through(kinds: PackedInt32Array) -> Array[int]:
 			return wet
 	return wet
 
-static func course_wet(catalogue: MapCatalogue, overlay: MapOverlay, id: String, kinds: PackedInt32Array = PackedInt32Array()) -> Array[int]:
+static func course_wet(catalogue: MapCatalogue, id: String, kinds: PackedInt32Array = PackedInt32Array()) -> Array[int]:
 	if kinds.is_empty():
 		kinds = BakedRooms.kinds(catalogue, id, "course_kinds")
 	var wet: Array[int] = course_through(kinds)
@@ -629,14 +629,14 @@ static func course_wet(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 
 const MARSH_STREAM: float = 0.6
 
-static func course_sides(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Vector4:
+static func course_sides(catalogue: MapCatalogue, id: String) -> Vector4:
 	var result := Vector4.ZERO
 	var kinds: PackedInt32Array = BakedRooms.kinds(catalogue, id, "course_kinds")
-	for side: int in course_wet(catalogue, overlay, id, kinds):
+	for side: int in course_wet(catalogue, id, kinds):
 		result[side] = 2.0
 		if kinds[[3, 1, 5, 7][side]] in GroundKinds.WATER_TYPES:
 			var other: String = catalogue.layout.ground.cell_room(id, [-1, 0, 1, 0][side], [0, -1, 0, 1][side])
-			if not course_wet(catalogue, overlay, other).is_empty():
+			if not course_wet(catalogue, other).is_empty():
 				result[side] = 1.0
 	return result
 

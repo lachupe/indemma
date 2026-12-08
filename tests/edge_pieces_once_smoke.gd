@@ -112,7 +112,7 @@ func run() -> void:
 					# (RoomBorders.shared_edges()); a full room against a small one keeps its copy, and the window shows one of the two.
 					if map.layout.scale_of(id) < 1.0 - MapLayout.RECT_EPSILON and map.layout.scale_of(other) < 1.0 - MapLayout.RECT_EPSILON:
 						continue
-					if SidePieces.drawn_in(map, window.overlay, id, side) or SidePieces.drawn_in(map, window.overlay, other, (side + 2) % 4):
+					if SidePieces.drawn_in(map, id, side) or SidePieces.drawn_in(map, other, (side + 2) % 4):
 						continue
 					var across: MapRoomView = window.views[other]
 					var back: int = (side + 2) % 4

@@ -514,7 +514,7 @@ func in_steps() -> void:
 			differing.append(id + " (waits)")
 			continue
 		var theirs: Array[String] = Fingerprint.fingerprint(kept)
-		var fresh: MapRoomView = window.make_room(id, {}, layout.frame_of(id), false, false)
+		var fresh: MapRoomView = window.make_room(id, layout.frame_of(id), false, false)
 		var mine: Array[String] = Fingerprint.fingerprint(fresh)
 		window.remove_child(fresh)
 		fresh.free()

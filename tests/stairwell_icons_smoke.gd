@@ -52,7 +52,7 @@ func map_checks(map_path: String) -> void:
 		if LocalSpaceRoot.vertical_of(catalogue.layout.front_way(id)).is_empty() or SpaceSchema.door_only(record):
 			continue
 		vertical += 1
-		var model: String = LocalSpaceRoot.stairwell_model_of(catalogue, overlay, record)
+		var model: String = LocalSpaceRoot.stairwell_model_of(catalogue, record)
 		var front: Dictionary = catalogue.layout.front_way(id)
 		var bank: bool = model == "cave" and not BankMouth.way_of(catalogue, id, record, front).is_empty()
 		banks += int(bank)

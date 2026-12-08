@@ -48,7 +48,7 @@ func _initialize() -> void:
 				if rule == "T11" and (was or not MapBuildings.built_inside(map, overlay, room, map.layout) \
 						or not MapBuildings.built_inside(map, overlay, other, map.layout)):
 					continue   # walled before this change, or a building and the open ground (walled before)
-				var drawers: String = "%s/%s" % [SidePieces.drawer_of(map, overlay, room, side), SidePieces.drawer_of(map, overlay, other, back)]
+				var drawers: String = "%s/%s" % [SidePieces.drawer_of(map, room, side), SidePieces.drawer_of(map, other, back)]
 				var baked: bool = drawers.contains("bake") or drawers.contains("city")
 				var label: String = "%s %s" % [rule, "bake-drawn" if baked else "client-drawn"]
 				counts[label] = int(counts.get(label, 0)) + 1

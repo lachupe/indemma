@@ -122,7 +122,7 @@ func run() -> void:
 	check(not app.catalogue.rooms.is_empty() and not app.catalogue.server_ids.is_empty(), "Full catalogue indexed")
 	if app.catalogue.server_ids.is_empty(): end_test(1); return
 	check(app.catalogue.server_ids.size() <= app.catalogue.rooms.size(), "Remote IDs index a subset of rooms")
-	for failure: String in LayoutRules.failures(app.layout, app.catalogue, app.overlay):
+	for failure: String in LayoutRules.failures(app.layout, app.catalogue):
 		check(false, failure)
 	mem("layout rules")
 	check(app.objects_view.pile in app.window.extra_tooltip_targets, "The pile on the floor keeps its tooltip in the window a load builds")

@@ -15,7 +15,7 @@ extends RefCounted
 # does (MapPresentation.path_shown()).
 
 ## Builds into `view` the pieces of the steep paths whose climb stands in its room (PathRecord.climb's "room").
-static func build(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var layout: MapLayout = catalogue.layout
 	for piece: Dictionary in layout.ground.path_climbs(view.id):
 		if not KnownExits.course_shown(catalogue, str(piece["from"]), str(piece["to"]), str(piece["dir"])):

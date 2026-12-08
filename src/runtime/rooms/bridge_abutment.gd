@@ -11,7 +11,7 @@ const LEAST_DROP: float = 1.0
 const STEP: float = 0.4
 const NODE_NAME: String = "Abutments"
 
-static func build(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var layout: MapLayout = catalogue.layout
 	var id: String = view.id
 	var river: String = MapLayout.river_under(layout, id)
@@ -38,7 +38,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		var bank: String = bank_across(catalogue, id, side)
 		if bank.is_empty():
 			continue
-		var tops: PackedFloat32Array = bank_edge(catalogue, overlay, id, side, bank)
+		var tops: PackedFloat32Array = bank_edge(catalogue, id, side, bank)
 		if natural:
 			add_leg(tool, side, tops, -drop - FOOT)
 		else:
@@ -70,7 +70,7 @@ static func bank_across(catalogue: MapCatalogue, id: String, side: int) -> Strin
 			return bank
 	return ""
 
-static func bank_edge(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, bank: String) -> PackedFloat32Array:
+static func bank_edge(catalogue: MapCatalogue, id: String, side: int, bank: String) -> PackedFloat32Array:
 	var layout: MapLayout = catalogue.layout
 	var indoor: bool = BakedRooms.indoor(catalogue, bank)
 	var relief: PackedFloat32Array = catalogue.layout.ground.relief(bank)

@@ -310,16 +310,16 @@ func run() -> void:
 			for side: int in range(Grid.SIDES.size()):
 				if not old_seen.has(id + ":" + str(side)) and not view.freed_sides.has(side):
 					old_seen[id + ":" + str(side)] = true
-					var city_side: bool = SidePieces.city_draws(map, window.overlay, id, side)
+					var city_side: bool = SidePieces.city_draws(map, id, side)
 					by_old["city" if city_side else "none"] = by_old.get("city" if city_side else "none", 0) + 1
-					if not city_side and SidePieces.drawer_of(map, window.overlay, id, side) != "bake":
+					if not city_side and SidePieces.drawer_of(map, id, side) != "bake":
 						var stands: PackedStringArray = old_course(view, side)
 						var own: Array = wall_nodes(view, side).filter(func(n: Node) -> bool: return not under_named(n, view, "SeaCliff"))   # (the sea cliff's face, as (g))
 						if not exits.has(Grid.SIDES[side]) and on_cell_edge(map, id, side) and not own.is_empty():
 							stands.append("%d nodes" % own.size())
 						if not stands.is_empty():
 							old_decides.append("%s:%s (%s) %s" % [id, Grid.SIDES[side], map.rooms[id].get("name", ""), ", ".join(stands)])
-				if exits.has(Grid.SIDES[side]) and SidePieces.drawer_of(map, window.overlay, id, side) == "shell" \
+				if exits.has(Grid.SIDES[side]) and SidePieces.drawer_of(map, id, side) == "shell" \
 						and not ways_seen.has(id + ":" + str(side)):
 					ways_seen[id + ":" + str(side)] = true
 					shell_count += 1
@@ -327,7 +327,7 @@ func run() -> void:
 					if not on_shell.is_empty() or not wall_nodes(view, side).is_empty():
 						shell_shown.append("%s:%s (%s) %s" % [id, Grid.SIDES[side], map.rooms[id].get("name", ""), "+".join(on_shell)])
 				if exits.has(Grid.SIDES[side]) and not ways_seen.has(id + ":" + str(side)) \
-						and SidePieces.drawer_of(map, window.overlay, id, side) == "bake":
+						and SidePieces.drawer_of(map, id, side) == "bake":
 					ways_seen[id + ":" + str(side)] = true
 					ways_baked += 1
 					var old: PackedStringArray = old_course(view, side)
@@ -344,7 +344,7 @@ func run() -> void:
 				if exits.has(Grid.SIDES[side]) or counted.has(id + ":" + str(side)):
 					continue
 				counted[id + ":" + str(side)] = true
-				var category: String = SidePieces.drawer_of(map, window.overlay, id, side)
+				var category: String = SidePieces.drawer_of(map, id, side)
 				var shown: PackedStringArray = drawers_of(window, view, id, side, present)
 				by_category[category] = by_category.get(category, 0) + 1
 				var word: String = "+".join(shown) if not shown.is_empty() else "none"
@@ -408,7 +408,7 @@ func run() -> void:
 			if drawn_record == null or drawn_record.kind != EdgeWay.DRAWN:
 				continue
 			drawn_sides += 1
-			var drawer: String = SidePieces.drawer_of(map, window.overlay, room, side)
+			var drawer: String = SidePieces.drawer_of(map, room, side)
 			if drawer in ["no_record", "opening", "door"]:
 				drawn_wrong.append("%s %s: %s" % [room, Grid.SIDES[side], drawer])
 	check(drawn_wrong.is_empty(), "A side whose baked edge is DRAWN is the way in's or the bake's, never the room's own guess (%d of %d are): %s" % [

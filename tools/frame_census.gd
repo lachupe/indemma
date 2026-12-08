@@ -57,7 +57,7 @@ static func frames(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 		for side: int in range(Grid.SIDES.size()):
 			var label: String = "%s:%s" % [id, Grid.SIDES[side]]
 			var has_exit: bool = exits.has(Grid.SIDES[side])
-			var drawer: String = SidePieces.drawer_of(catalogue, overlay, id, side)
+			var drawer: String = SidePieces.drawer_of(catalogue, id, side)
 			var cause: String = FrameGeometry.cause_of(catalogue, overlay, id, side)
 			var klass: String = FrameGeometry.wall_of(catalogue, overlay, id, side)
 			var key: String = "%s|%s|%s|%s|%s" % [place, kind, drawer, klass, terrain]

@@ -219,7 +219,7 @@ static func collect(catalogue: MapCatalogue, overlay: MapOverlay, ids: Array[Str
 		wanted[id] = true
 	var lines: PackedStringArray = []
 	for id: String in ids:
-		var row: Dictionary = land_fields(catalogue, overlay, id)
+		var row: Dictionary = land_fields(catalogue, id)
 		row.merge(built_fields(catalogue, overlay, id, buildings, tree) if wanted.has(id) else not_built())
 		row["id"] = id
 		row["name"] = str((catalogue.rooms[id] as Dictionary).get("name", "")).replace("\t", " ").replace("\n", " ")
@@ -232,7 +232,7 @@ static func collect(catalogue: MapCatalogue, overlay: MapOverlay, ids: Array[Str
 	return lines
 
 ## What the land decides for a room without a view (LAND_FIELDS).
-static func land_fields(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Dictionary:
+static func land_fields(catalogue: MapCatalogue, id: String) -> Dictionary:
 	var cell: Vector3i = catalogue.layout.cell_of(id)
 	var edge: PackedFloat32Array = TerrainFacts.land_edge(catalogue, id)
 	var numbers: PackedStringArray = []

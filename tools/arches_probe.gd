@@ -46,7 +46,7 @@ func _initialize() -> void:
 				if record == null or not record.way_kind in ["arch", "gateway"] or not record.doorway_prop.is_empty() \
 						or RoomFacts.arch_word(map, room, side).is_empty():
 					continue
-				var drawers: String = "%s/%s" % [SidePieces.drawer_of(map, overlay, room, side), SidePieces.drawer_of(map, overlay, other, back)]
+				var drawers: String = "%s/%s" % [SidePieces.drawer_of(map, room, side), SidePieces.drawer_of(map, other, back)]
 				var baked: bool = drawers.contains("bake") or drawers.contains("city")
 				var label: String = "%s %s" % [record.way_kind, "bake-drawn" if baked else "client-drawn"]
 				counts[label] = int(counts.get(label, 0)) + 1

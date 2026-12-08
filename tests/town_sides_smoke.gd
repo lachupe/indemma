@@ -79,7 +79,7 @@ func run() -> void:
 		var step: Dictionary = view.side_steps[side] if side < view.side_steps.size() else {}
 		check(not RoomSides.lone_door(view, side, true, door, view.boundary_styles[side], bool(step.get("face", false))),
 			"%s is no free door in a short piece of wall" % label)
-		if SidePieces.drawer_of(map, overlay, id, side) == "bake":
+		if SidePieces.drawer_of(map, id, side) == "bake":
 			print("%s: the bake's side, its wall and doorway held by side_one_drawer_smoke" % label)
 			continue
 		var copy: Array = app.window.shown_copy(id, side)
