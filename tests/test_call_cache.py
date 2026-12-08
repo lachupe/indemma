@@ -139,5 +139,77 @@ class CallCacheTest(unittest.TestCase):
         self.assertEqual(self.calls, 2)
 
 
+class TaskStorePortableTest(unittest.TestCase):
+    """A TaskStore entry is proven by content, never by the folder it was made in: saved in one worktree it reads back in another whose files
+    read the same, and misses there when a file the task read, or the code, differs."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.held = call_cache.CHECKOUT
+        self.store_dir = os.path.join(self.tmp.name, "store")
+        self.outside = os.path.join(self.tmp.name, "outside.txt")
+        self.write(self.outside, "far")
+        for tree in ("a", "b"):
+            self.write(os.path.join(self.tmp.name, tree, "data", "named.json"), "{}")
+            self.write(os.path.join(self.tmp.name, tree, "data", "read.json"), "one")
+
+    def tearDown(self):
+        call_cache.CHECKOUT = self.held
+        self.tmp.cleanup()
+
+    @staticmethod
+    def write(path, text):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w") as handle:
+            handle.write(text)
+
+    def tree(self, name):
+        call_cache.CHECKOUT = os.path.join(self.tmp.name, name)
+        return call_cache.CHECKOUT
+
+    def store(self, code=("bake.call_cache",)):
+        return call_cache.TaskStore(self.store_dir, code, [os.path.join(call_cache.CHECKOUT, "data", "named.json")])
+
+    def task(self):
+        with open(os.path.join(call_cache.CHECKOUT, "data", "read.json")) as handle, open(self.outside) as far:
+            return handle.read() + far.read()
+
+    def save_in_a(self):
+        self.tree("a")
+        store = self.store()
+        key = store.key("task", [b"args"])
+        value, files = call_cache.recorded(self.task)
+        store.save(key, value, files)
+        return key
+
+    def test_an_entry_from_another_worktree_hits_on_equal_bytes(self):
+        key = self.save_in_a()
+        self.tree("b")
+        store = self.store()
+        self.assertEqual(store.key("task", [b"args"]), key)
+        self.assertEqual(store.load(key), "onefar")
+
+    def test_a_read_file_that_differs_misses(self):
+        key = self.save_in_a()
+        self.write(os.path.join(self.tree("b"), "data", "read.json"), "two")
+        self.assertIs(self.store().load(key), call_cache.MISS)
+
+    def test_a_file_outside_the_checkout_is_proven_by_its_own_path(self):
+        key = self.save_in_a()
+        self.tree("b")
+        self.write(self.outside, "near")
+        self.assertIs(self.store().load(key), call_cache.MISS)
+
+    def test_a_named_file_that_differs_misses(self):
+        key = self.save_in_a()
+        self.write(os.path.join(self.tree("b"), "data", "named.json"), "[]")
+        self.assertNotEqual(self.store().key("task", [b"args"]), key)
+
+    def test_other_code_misses(self):
+        key = self.save_in_a()
+        self.tree("b")
+        self.assertNotEqual(self.store(("bake.common",)).key("task", [b"args"]), key)
+
+
 if __name__ == "__main__":
     unittest.main()

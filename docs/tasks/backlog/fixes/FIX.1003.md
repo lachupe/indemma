@@ -1,0 +1,56 @@
+---
+id: "FIX.1003"
+kind: "fix"
+status: "open"
+priority: "P1"
+area: "fix"
+renamed_from: []
+owner: "Bake reshaping"
+stage: "gate"
+branch: "fix/task-store-portable"
+---
+
+# FIX.1003 — The bake's task cache is keyed by the checkout folder: every new worktree rebuilds the cave shell
+## Goal and scope
+
+The cave shell keeps each storey's task results in a shared store (`bake/call_cache.py` TaskStore, opened by
+`bake/cave_shell/step.py` open_store()), so a bake that changes no cave bakes none again. Its key held the checkout's
+folder, and the files a task read were recorded by their full path. Every package, preview and proof bakes in its own
+worktree, so each one missed every entry: the shell rebuilt all 3,111 tasks (about 200 s a bake, plus the wait in
+side_pieces.after_planes) and the store folder held 13 identical sets, one per worktree. The folder adds nothing: a
+task's inputs are already proven by content (the named files by sha, every opened file by sha).
+
+Owned path: `bake/call_cache.py` TaskStore. Diagnosis: `<storage>/bake-model/switch/CAVE-SHELL-COLD.md`.
+
+Fact and owner: none (a cache of results; it decides no fact of the world).
+
+## Acceptance
+
+- A bake in a second worktree on the same bytes reads back the cave shell's tasks ("3111 tasks read back from the
+  store, 0 baked" in step7.log) from the entries a bake in another worktree wrote.
+- An entry still misses when any file a task read, a named file or the code differs (tests/test_call_cache.py
+  TaskStorePortableTest).
+
+## Validation
+
+`python3 -m unittest tests.test_call_cache` and the test_cave_shell* modules; quick gate. The cross-worktree read back
+in a real bake is the coordinator's.
+
+## Decisions and evidence
+
+- TaskStore key: the checkout folder dropped; the named files keyed by their path relative to the checkout plus sha;
+  opened files recorded relative to the checkout when under it (absolute otherwise) and resolved against the asking
+  checkout in load(). The code key, Python, numpy and pickle versions stay.
+- `call_cache.kept` (side and coarse plans) keeps the checkout in its key: its calls read data files at import or
+  through per-process caches that the open() record cannot see (bake/grid.py:71-72 bake.json at import,
+  bake/common.py:22 terrain_kinds.json at import, bake/lexicon.py:26-29 landform_words.json in an lru_cache). Making
+  it portable needs those named first, as the cave shell's IMPORT_READS does; not in this fix.
+
+## Handoff / resume
+
+Updated: 2026-12-08 CET
+Commit: fix/task-store-portable
+Implemented: TaskStore keyed by content and checkout-relative paths; contract test.
+Validation: see the commit.
+Next action: a bake in a second worktree to confirm the read back.
+Blockers / unverified: the real bake across worktrees.

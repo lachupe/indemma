@@ -44,7 +44,7 @@ def files_under(folder):
     return [p for p in sorted(glob.glob(os.path.join(folder, "**", "*"), recursive=True)) if os.path.isfile(p)]
 
 
-CHECKOUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))      # this checkout (worktree): every entry is scoped to it
+CHECKOUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def _base_key(code, args):
@@ -125,7 +125,7 @@ def kept(label, code, args, named, outputs, call):
     return value
 
 
-MISS = object()        # TaskStore.load(): no entry
+MISS = object()
 
 
 def recorded(call):
@@ -135,12 +135,24 @@ def recorded(call):
     return value, sorted((p, file_sha(p)) for p in record.paths if os.path.isfile(p))
 
 
+def in_checkout(path):
+    """`path` relative to CHECKOUT when it lies under it, else absolute: how TaskStore names a file, so an entry reads alike in every worktree."""
+    path, root = os.path.realpath(path), os.path.realpath(CHECKOUT)
+    return os.path.relpath(path, root) if path.startswith(root + os.sep) else path
+
+
+def from_checkout(name):
+    """The file in_checkout() named, in this CHECKOUT."""
+    return name if os.path.isabs(name) else os.path.join(CHECKOUT, name)
+
+
 class TaskStore:
     """The results of a step's tasks kept by what they read (bake-speed 2026-12-03: the cave shell's storeys, bake/cave_shell/step.py). A task is a
     pure function of its arguments, handed over as bytes (a pickle: exact), run by `code` (entry modules: their import graph, bake/manifest.py
-    code_key()); the key holds the code, the Python, numpy and pickle versions, the checkout, the bytes of the files `named` (what the code reads when
-    it is imported: no task can record those), the task's name and its arguments. An entry also holds the files the task opened while it ran
-    (recorded()), and hits only while each still reads the same. So a hit is the value the task would return: nothing is assumed untouched.
+    code_key()); the key holds the code, the Python, numpy and pickle versions, the files `named` (what the code reads when it is imported: no task
+    can record those) by their path in the checkout and their bytes, the task's name and its arguments. An entry also holds the files the task
+    opened while it ran (recorded()), a file of the checkout by its path in it, and hits only while each, in the checkout that asks, still reads
+    the same. So a hit is the value the task would return, in whichever worktree it was made: nothing is assumed untouched.
     Under store_paths.cache("bake-tasks/<label>"); MUME_BAKE_CALL_CACHE=off: no store (open() returns None). prune() keeps the entries a run used
     and, of the others, the newest within KEEP_BYTES."""
     KEEP_BYTES = 1 << 30
@@ -158,12 +170,11 @@ class TaskStore:
         from bake import manifest
         os.makedirs(folder, exist_ok=True)
         self.folder, self.used = folder, set()
-        digest = hashlib.sha256(VERSION + b"tasks 1\0")
-        digest.update(os.path.realpath(CHECKOUT).encode() + b"\0")
+        digest = hashlib.sha256(VERSION + b"tasks 2\0")
         digest.update(manifest.code_key(*code, stop=manifest.NO_BYTES).encode())
         digest.update(("%s %s %s" % (sys.version, numpy.__version__, pickle.format_version)).encode())
         for path in named:
-            digest.update(b"\0" + os.path.abspath(path).encode() + b"\0" + file_sha(path).encode())
+            digest.update(b"\0" + in_checkout(path).encode() + b"\0" + file_sha(path).encode())
         self.base = digest.digest()
 
     def key(self, name, chunks):
@@ -186,7 +197,7 @@ class TaskStore:
                 entry = pickle.load(handle)
         except (OSError, pickle.UnpicklingError, EOFError, AttributeError, ValueError):
             return MISS
-        if any(file_sha(p) != sha for p, sha in entry["files"]):
+        if any(file_sha(from_checkout(p)) != sha for p, sha in entry["files"]):
             return MISS
         self.used.add(key)
         return entry["value"]
@@ -196,7 +207,7 @@ class TaskStore:
         try:
             partial = "%s.%d.part" % (path, os.getpid())
             with open(partial, "wb") as handle:
-                pickle.dump({"files": list(files), "value": value}, handle, protocol=pickle.HIGHEST_PROTOCOL)
+                pickle.dump({"files": [(in_checkout(p), sha) for p, sha in files], "value": value}, handle, protocol=pickle.HIGHEST_PROTOCOL)
             os.replace(partial, path)
             self.used.add(key)
         except OSError as error:
