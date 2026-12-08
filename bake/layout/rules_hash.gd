@@ -8,7 +8,7 @@ const SOURCES: Array[String] = ["res://bake/layout/space_rules.gd", "res://bake/
 	"res://bake/rooms/found_family.gd", "res://bake/rooms/space_kind.gd"]
 
 const RULE_READS: Dictionary[String, String] = {"MapCatalogue": "input", "MapOverlay": "input", "MapLayout": "input",
-	"RuleSettings": "input", "Grid": "value", "WordLists": "value", "Vocab": "value"}
+	"RuleSettings": "input", "Grid": "value", "WordLists": "value", "Vocab": "value", "SpaceSchema": "value"}
 
 const RULE_WORDS: Array[String] = ["space_rules_map.DEATH_FIRE", "space_rules_map.DEATH_WATER", "space_rules_map.DEATH_FALL",
 	"found_family.PERCH_WORDS", "found_family.CAVE_WORDS", "found_family.DEN_WORDS", "found_family.PATCH_WORDS", "found_family.BUILDING_WORDS",
@@ -42,4 +42,4 @@ static func rules_constants(settings: RuleSettings = null) -> String:
 	if settings == null:
 		settings = RuleSettings.new()
 	return "|".join(PackedStringArray([settings.digest(), str(SkyRule.POCKET_ROOMS), str(SkyRule.WATER_ROOMS),
-		str(Grid.OFFSETS), RoomKey.SERVER_PREFIX, "|".join(PackedStringArray(RULE_WORDS.map(WordLists.pattern))), str(Vocab.terrain("water"))]))
+		str(Grid.OFFSETS), RoomKey.SERVER_PREFIX, "|".join(PackedStringArray(RULE_WORDS.map(WordLists.pattern))), str(Vocab.terrain("water")), SpaceSchema.LEGEND_DOOR]))
