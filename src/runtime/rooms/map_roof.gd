@@ -749,7 +749,7 @@ func build_kit_roof(cells: Array, present: Dictionary[Vector3i, bool],
 		if not surfaces.has(drawn_as):
 			surfaces[drawn_as] = SurfaceTool.new()
 			surfaces[drawn_as].begin(Mesh.PRIMITIVE_TRIANGLES)
-		surfaces[drawn_as].append_from(meshes[piece], 0, placement)
+		GpuReadback.append(surfaces[drawn_as], meshes[piece], 0, placement)
 	for piece: String in surfaces:
 		var built: ArrayMesh = surfaces[piece].commit()
 		if built == null or built.get_surface_count() == 0:
@@ -964,8 +964,8 @@ func add_chimney(covered: Array, anchor: Vector3i, ridge_x: bool, eaves: Diction
 	var cap := ShapeLibrary.make_box(Vector3(WIDTH + 0.2, 0.14, WIDTH + 0.2))
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	surface.append_from(stack, 0, Transform3D(Basis(), Vector3(0.0, (top - bottom) * 0.5, 0.0)))
-	surface.append_from(cap, 0, Transform3D(Basis(), Vector3(0.0, top - bottom, 0.0)))
+	GpuReadback.append(surface, stack, 0, Transform3D(Basis(), Vector3(0.0, (top - bottom) * 0.5, 0.0)))
+	GpuReadback.append(surface, cap, 0, Transform3D(Basis(), Vector3(0.0, top - bottom, 0.0)))
 	var mesh: ArrayMesh = surface.commit()
 	var centre: Vector2 = footprint.get_center()
 	var place := Vector3(centre.x, 0.0, centre.y) + (Vector3(along, 0.0, across) if ridge_x else Vector3(across, 0.0, along))

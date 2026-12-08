@@ -90,7 +90,7 @@ static func build_cave_details(room: MapRoomView, catalogue: MapCatalogue) -> vo
 			placed = [] as Array[Transform3D] if CaveRoomField.of(room) != null else stalagmites(rng, RoomArea.dressing_of(room))   # a shell room: CaveFormationDraw
 		if not relief.is_empty() or room.has_meta(CaveRoomField.META):
 			settle_on_ground(placed, relief, "pillar", room.ground_facts.land_edge,
-				room.ground_facts.relief_scale, CaveRoomField.ground_of(room))
+				room.ground_facts.relief_scale, Placement.each_point(CaveRoomField.ground_of(room)))
 		batch(room, "CavePillars", CaveFormations.or_pillar(pillars, room), placed)
 
 	# The floor-detail piece is a full four-unit tile. Scattered at random it tiles the room
@@ -339,6 +339,7 @@ static func build_details(room: MapRoomView, catalogue: MapCatalogue, patch: Dic
 ## drawn after the room's own in each batch, their colours from a draw of their own so the room's own stay as they were.
 static func lay_groups(room: MapRoomView, catalogue: MapCatalogue, groups: Dictionary[String, Array], rng: RandomNumberGenerator,
 		deep: bool, ground_tint: Color, prefix: String, dial: bool = false) -> void:
+	FrameBudget.begin(&"dress.lay.keep")
 	var feature: bool = prefix != "Terrain_"
 	var extras: Dictionary[String, Array] = {}
 	var starts: Dictionary = {}
@@ -355,17 +356,21 @@ static func lay_groups(room: MapRoomView, catalogue: MapCatalogue, groups: Dicti
 	var extra_rng := RandomNumberGenerator.new()
 	extra_rng.seed = (OverlayKeys.stable_key(catalogue, room.id) + ":dial-colours").hash()
 	var kinds: Array = groups.keys() + extras.keys().filter(func(kind: String) -> bool: return not groups.has(kind))
+	FrameBudget.end(&"dress.lay.keep")
 	for kind: String in kinds:
 		var base: int = (groups.get(kind, []) as Array).size()
 		var placements: Array = (groups.get(kind, []) as Array) + (extras.get(kind, []) as Array)
 		var custom: Array[Color] = []
 		if dial: custom = PiecePlacer.customs_of(DistanceDial.numbers(catalogue), kind, placements, base, starts, feature, room.get_meta(DialRanks.FIXED, []), room.get_meta(DialRanks.COUNTED, []))
+		FrameBudget.begin(&"dress.lay.settle")
 		if not relief.is_empty() or room.has_meta(Placement.LAND):
 			settle_on_ground(placements, relief, kind, room.ground_facts.land_edge,
-				room.ground_facts.relief_scale, Placement.view_ground(room) if room.has_meta(Placement.LAND) else Callable())
+				room.ground_facts.relief_scale, Placement.view_heights(room) if room.has_meta(Placement.LAND) else Callable())
 			# The groups keep their pieces settled: what is hung on them later (webs, a wood's roof) reads them.
 			for i: int in range(base):
 				groups[kind][i] = placements[i]
+		FrameBudget.end(&"dress.lay.settle")
+		FrameBudget.begin(&"dress.lay.mesh")
 		var mesh: Mesh = mesh_for(kind)
 		var toned: bool = mesh.get_surface_count() > 1 and not kind in GROUND_PIECES
 		var crown: bool = kind.begins_with("tree_")   # a dark wood's roof opens from above; any other wood's in front of the room
@@ -373,6 +378,8 @@ static func lay_groups(room: MapRoomView, catalogue: MapCatalogue, groups: Dicti
 		var material: Material = DressingLook.material_of(room, kind, mesh, toned, crown, deep, ground_tint)
 		var on: bool = dial and DialRanks.palette_drawn(shown, material)
 		if not on: placements.resize(base)   # (no extras where the shader would not hold them at nothing near)
+		FrameBudget.end(&"dress.lay.mesh")
+		FrameBudget.begin(&"dress.lay.fill")
 		var instances := MultiMesh.new()
 		instances.transform_format = MultiMesh.TRANSFORM_3D
 		instances.use_colors = true
@@ -411,6 +418,7 @@ static func lay_groups(room: MapRoomView, catalogue: MapCatalogue, groups: Dicti
 		if NatureKit.is_tree(kind):
 			DrawReach.tree(batch)
 		room.add_child(batch)
+		FrameBudget.end(&"dress.lay.fill")
 
 ## FEAT.67 point 3, made mild by FEAT.303: a room's growth and stones lean a little toward its closed sides (closed_lean()), so
 ## that a wood reads thicker where no way leads; the middle and the ways out are the active area's (RoomArea, fits()), not a
@@ -692,7 +700,7 @@ static func limb(surface: SurfaceTool, from: Vector3, to: Vector3, wide: float, 
 	piece.cap_top = false
 	var up: Vector3 = (to - from).normalized()
 	var turn := Basis(Quaternion(Vector3.UP, up)) if absf(up.dot(Vector3.UP)) < 0.9999 else Basis()
-	surface.append_from(piece, 0, Transform3D(turn, (from + to) * 0.5))
+	GpuReadback.append(surface, piece, 0, Transform3D(turn, (from + to) * 0.5))
 
 ## The roof of a dark wood over the ways through it: clumps of leaves hung among the crowns, over the
 ## active area and its ways, where no trunk may stand -- the trees' own crowns reach only partway over it, and in
@@ -919,18 +927,19 @@ static func watch_eyes(room: MapRoomView, rng: RandomNumberGenerator, chance: fl
 	room.add_child(batch)
 
 static var _canopies: Dictionary[String, Mesh] = {}
-## A tree's mesh with its materials the crowns' twins (Palette.canopy(); not `from_above`, the leaves', Palette.foliage()), toned
-## for the room's palette as toned_mesh() does: see-through from above (leaves: in front of the room), solid in first person.
 static func canopy_mesh(room: MapRoomView, mesh: Mesh, from_above: bool = true) -> Mesh:
+	var make: Callable = func() -> Mesh:
+		var copy: Mesh = GpuReadback.copy(mesh)
+		for surface: int in range(copy.get_surface_count()):
+			var own: ShaderMaterial = room.kit_surface_material(mesh, surface)
+			copy.surface_set_material(surface, Palette.crowned(Palette.canopy(own) if from_above else Palette.foliage(own), mesh, surface))
+		return copy
+	if ModelMeshes.is_stand_in(mesh):
+		return ModelMeshes.derived(mesh, make)
 	var key: String = "%d|%s|%.3f|%s" % [mesh.get_instance_id(), room.kit_tint.to_html(), room.kit_saturation, from_above]
-	if _canopies.has(key):
-		return _canopies[key]
-	var copy: Mesh = GpuReadback.copy(mesh)
-	for surface: int in range(copy.get_surface_count()):
-		var own: ShaderMaterial = room.kit_surface_material(mesh, surface)
-		copy.surface_set_material(surface, Palette.crowned(Palette.canopy(own) if from_above else Palette.foliage(own), mesh, surface))
-	_canopies[key] = copy
-	return copy
+	if not _canopies.has(key):
+		_canopies[key] = make.call()
+	return _canopies[key]
 
 ## Open grassland: tufts everywhere, thickest in drifts along the edges, a bush or two where
 ## the plough never reached, flowers in a meadow and stones in stony ground.
@@ -1147,38 +1156,47 @@ static func scatter(groups: Dictionary[String, Array], room: MapRoomView, rng: R
 ## `land`, where given (Placement.view_ground() of a room the land holds), is the ground instead: GroundHeight.at() under each piece, so
 ## scatter in a room of the land stands on the land and not on the room's flat relief (review 2026-10-18 point 7, rocks levitating).
 static func settle_on_ground(placements: Array, relief: PackedFloat32Array, kind: String,
-		edge: PackedFloat32Array = PackedFloat32Array(), ground_scale: float = 1.0, land: Callable = Callable()) -> void:
+		edge: PackedFloat32Array = PackedFloat32Array(), ground_scale: float = 1.0, heights: Callable = Callable()) -> void:
 	var stone: bool = NatureKit.is_rock(kind)
+	var known: bool = NatureKit.has(kind)
+	var per: int = 0
+	var points := PackedVector3Array()
+	for pose: Transform3D in placements:
+		var at := Vector3(pose.origin.x, 0.0, pose.origin.z)
+		var reach: float = maxf(NatureKit.radius_of(kind) * pose.basis.get_scale().x, 0.2) if known else 0.5
+		var foot: Array[Vector3] = RoomBorders.footprint(at, reach)
+		per = foot.size() + 1
+		points.append(at)
+		points.append_array(PackedVector3Array(foot))
+	var ground_at := PackedFloat64Array()
+	if heights.is_valid():
+		ground_at = heights.call(points)
+	else:
+		ground_at.resize(points.size())
+		for i: int in range(points.size()):
+			ground_at[i] = GroundHeight.room_ground_at(relief, edge, Vector2(points[i].x, points[i].z) * ground_scale)
 	for i: int in range(placements.size()):
 		var pose: Transform3D = placements[i]
-		var at := Vector2(pose.origin.x, pose.origin.z)
-		var reach: float = maxf(NatureKit.radius_of(kind) * pose.basis.get_scale().x, 0.2) if NatureKit.has(kind) else 0.5
-		var ground: float = float(land.call(Vector3(at.x, 0.0, at.y))) if land.is_valid() \
-			else GroundHeight.room_ground_at(relief, edge, at * ground_scale)
+		var ground: float = ground_at[i * per]
 		var lowest: float = ground
-		# Every piece reads its whole footprint (RoomBorders.footprint(), the rock runs' rule, to its box's corners): on four points a stone
-		# of 15258 hung 0.97 over 15248's west drop (the trial landing of 2026-10-26), a tuft of 15164's grass 0.42 over its south drop (release h).
-		for point: Vector3 in RoomBorders.footprint(Vector3(at.x, 0.0, at.y), reach):
-			lowest = minf(lowest, float(land.call(point)) if land.is_valid()
-				else GroundHeight.room_ground_at(relief, edge, Vector2(point.x, point.z) * ground_scale))
+		for k: int in range(1, per):
+			lowest = minf(lowest, ground_at[i * per + k])
 		var sink: float = (ground - lowest) + (NatureKit.height_of(kind) * pose.basis.get_scale().y * 0.25 if stone else 0.0)
-		# SLOPE (Placement): on the ground, let down by the slope under its reach, a stone a little further.
 		placements[i] = Placement.lay_pose(pose, ground, pose.origin.y - sink)
 
-## A copy of a multi-coloured pack mesh with each of its surfaces drawn through the room's
-## palette, for a batch: a MultiMesh has no per-surface overrides, and one material over a
-## whole Nature Kit tree painted its trunk the colour of its leaves. Shared between rooms that
-## ask for the same palette, as the materials are.
 static var _toned: Dictionary[String, Mesh] = {}
 static func toned_mesh(room: MapRoomView, mesh: Mesh) -> Mesh:
+	var make: Callable = func() -> Mesh:
+		var copy: Mesh = GpuReadback.copy(mesh)
+		for surface: int in range(copy.get_surface_count()):
+			copy.surface_set_material(surface, room.kit_surface_material(mesh, surface))
+		return copy
+	if ModelMeshes.is_stand_in(mesh):
+		return ModelMeshes.derived(mesh, make)
 	var key: String = "%d|%s|%.3f" % [mesh.get_instance_id(), room.kit_tint.to_html(), room.kit_saturation]
-	if _toned.has(key):
-		return _toned[key]
-	var copy: Mesh = GpuReadback.copy(mesh)
-	for surface: int in range(copy.get_surface_count()):
-		copy.surface_set_material(surface, room.kit_surface_material(mesh, surface))
-	_toned[key] = copy
-	return copy
+	if not _toned.has(key):
+		_toned[key] = make.call()
+	return _toned[key]
 
 ## True when an object of this footprint at this point may stand: off the room's active area and its ways (`area`,
 ## ActiveArea.allows(): a piece no taller than ActiveArea.LOW, `height`, may stand on them, thinned) and off `roads` (a
@@ -1295,13 +1313,9 @@ static func mesh_for(kind: String) -> Mesh:
 	if shared_meshes.has(kind): return shared_meshes[kind]
 	if kind == "tree_dead":
 		return dead_tree_mesh()
-	# Every kind the scatter places is a semantic name from the pack. The sphere below is
-	# the fallback for a checkout without the assets, and for anything a future terrain adds
-	# before it has a piece of its own.
 	if NatureKit.has(kind):
 		var supplied: Mesh = NatureKit.mesh(kind)
 		if supplied != null:
-			shared_meshes[kind] = supplied
 			return supplied
 	var sphere := ShapeLibrary.make_sphere(1.0, 1.5, 7, 3)
 	var material := StandardMaterial3D.new()

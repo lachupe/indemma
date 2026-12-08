@@ -7,12 +7,22 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "6c8db6de4303 2026-12-06"
-stage: "shots"
+asked_user: "2026-12-08 6c8db6de4303 df0fc0743ba2f85b the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
+stage: "user"
 branch: "feat/zone-music-529"
-stage_note: "landed 2026-12-06; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "acceptance question (no test or picture can judge sound; rule tests pass): walking from one zone into another, does the music crossfade slowly (tens of seconds) and does Settings > Sound Music fade act on it? Open choices: the distance curve's shape and the -9 dB dulling at reach. Waits for the user's listen."
 ---
 
 # FEAT.529 — Zone music: each area's track with slow crossfades
+
+## User acceptance draft 2026-12-07
+
+Prepared from the shots session's retake requests; awaiting a listen, with no acceptance verdict recorded.
+
+- Walk from one area into another: the old track fades out and the new track fades in over several tens of seconds. Turn back during the fade: it turns back from its current levels.
+- Change the Music slider and music on/off control: both act on the track. Mute silences it.
+- Check the Music fade row in Settings > Sound and the music credit on the Zone card.
+
 ## Goal and scope
 
 Parent: [FEAT.454](FEAT.454.md) (the concept, its catalogue data/audio/sound_catalogue.json and Fable's review of
@@ -108,3 +118,8 @@ Missing view: not a room picture: a listen walking from one zone into another (c
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): no: no picture (only ticket.md); zone music with slow crossfades is sound, which no room picture can show
 Missing view: a listen walking from one area into another (crossfade of several tens of seconds; turning back mid-fade turns back from where it is); a picture of Settings > Sound with the 'Music fade' row and of the Zone card's music credit
+
+## The user's answer on the open choices (2026-12-08)
+
+Distance curve: logarithmic, based on distance, though "distance" is tricky indoors, outdoors and in miniatures (to settle with the sound owner). The -9 dB dulling at reach: keep it for now. Not yet built.
+

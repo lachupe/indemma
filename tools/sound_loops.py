@@ -37,8 +37,8 @@ RECIPES = {
     'beds/field_night.ogg': {'from': OGA + 'crickets-ambient-noise-loopable/crickets-oneloop.mp3', 'whole': True},
     'beds/forest.ogg': {'from': OGA + 'forest-ambience/Forest_Ambience.mp3', 'start': 0.0, 'length': 41.0,
                         'blend': 3.5},
-    'beds/forest_dark.ogg': {'from': OGA + 'windy-ambient-noise/windy_ambiance.ogg', 'start': 60.0, 'length': 90.0,
-                             'blend': 4.0, 'filter': 'lowpass=f=700'},
+    'beds/forest_dark.ogg': {'from': OGA + 'windy-ambient-noise/windy_ambiance.ogg', 'start': 54.0, 'length': 90.0,
+                             'blend': 4.0, 'filter': 'lowpass=f=400'},
     'beds/hills.ogg': {'from': OGA + 'park-ambiences/park_ambience_wind.wav', 'start': 20.0, 'length': 90.0,
                        'blend': 4.0},
     'beds/mountain.ogg': {'from': OGA + 'windy-ambient-noise/windy_ambiance.ogg', 'start': 0.0, 'length': 90.0,
@@ -136,7 +136,7 @@ def level(raw, name, target):
     measured, peak = loudness(raw)
     gain = min(LOUDNESS[name.split('/')[0]] - measured, PEAK - peak)
     subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', raw, '-af', 'volume=%.2fdB' % gain,
-                    '-c:a', 'libvorbis', '-q:a', QUALITY, '-map_metadata', '-1', target], check=True)
+                    '-c:a', 'libvorbis', '-q:a', QUALITY, '-map_metadata', '-1', '-f', 'ogg', target], check=True)
     return measured, gain
 
 
@@ -162,7 +162,13 @@ def main(argv=None):
         with tempfile.TemporaryDirectory() as scratch:
             raw = os.path.join(scratch, 'raw.wav')
             subprocess.run(command(library, recipe, raw), check=True)
-            measured, gain = level(raw, name, target)
+            staged = target + '.part'
+            try:
+                measured, gain = level(raw, name, staged)
+                os.replace(staged, target)
+            finally:
+                if os.path.exists(staged):
+                    os.remove(staged)
         print('%s: %.1f LUFS, %+.1f dB' % (name, measured, gain))
     return 0
 

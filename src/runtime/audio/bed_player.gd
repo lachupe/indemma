@@ -11,11 +11,13 @@ class Mix:
 	var muffled: String = ""
 	var day_gain: float = 1.0
 	var night_gain: float = 0.0
+	var stingers: Array[BedStingers.Stinger] = []
 
 var engine: SoundEngine
 var ports: Contexts
 var sounds: SoundCatalogue
 var choice: BedChoice
+var stinging: BedStingers
 var bed: LoopVoices
 var night: LoopVoices
 var weather: LoopVoices
@@ -31,6 +33,7 @@ func _init(owner_engine: SoundEngine, contexts: Contexts, catalogue: SoundCatalo
 	ports = contexts
 	sounds = catalogue if catalogue != null else SoundCatalogue.shipped()
 	choice = table if table != null else BedChoice.shipped(sounds)
+	stinging = BedStingers.new(sounds)
 	bed = layer(SoundMix.AMBIENCE, "Bed", day_part)
 	night = layer(SoundMix.AMBIENCE, "Night")
 	weather = layer(SoundMix.AMBIENCE, "Weather")
@@ -71,13 +74,14 @@ func tick(delta: float) -> void:
 	var readers: SessionReaders = ports.session.readers
 	var clock: WorldClock = readers.world_clock
 	var sky: WeatherState = readers.weather
-	now = mix(sounds, chosen, clock.daylight() if clock != null else 1.0, sky.sky if sky != null else "",
-		sky.exposed if sky != null else true)
+	var daylight: float = clock.daylight() if clock != null else 1.0
+	now = mix(sounds, chosen, daylight, sky.sky if sky != null else "", sky.exposed if sky != null else true)
+	now.stingers = stinging.at(now.bed, daylight)
 	bed.fade.want(now.bed)
 	night.fade.want(now.night)
 	weather.fade.want(now.weather)
 	muffled.fade.want(now.muffled)
-	var off: bool = not engine.settings.on(SoundSettings.AMBIENCE_ON) or engine.settings.on(SoundSettings.MUTE)
+	var off: bool = SoundMix.ambience_off(engine.settings)
 	bed.tick(delta, fade_of(now.bed), 1.0, off)
 	night.tick(delta, fade_of(now.night), now.night_gain, off)
 	weather.tick(delta, fade_of(now.weather), 1.0, off)

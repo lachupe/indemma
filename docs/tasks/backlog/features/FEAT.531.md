@@ -7,12 +7,24 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "3ee6c8501ab8 2026-12-06"
-stage: "shots"
+asked_user: "2026-12-08 3ee6c8501ab8 f418d20bc9097296 the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
+stage: "user"
 branch: "feat/room-sounds-531"
-stage_note: "landed 2026-12-06; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "acceptance question (sound; rule tests pass): does a waterfall, forge or bell sound from where it stands and pan as you walk past? Open choices: the distance curve's shape and the -9 dB dulling at reach. Waits for the user's listen."
 ---
 
 # FEAT.531 — Room-word sounds: what a room's description names sounds from where it is (water, fire, forge, bells, birds)
+
+## User acceptance draft 2026-12-07
+
+Prepared from the shots session's retake request; awaiting a listen, with no acceptance verdict recorded.
+
+- Visit rooms whose words name a waterfall, a forge and bells: each sound comes from its source's place in the room.
+- Turn the camera: the sound's side follows its source. From the next room, listen for it more faintly, within its reach.
+- Switch ambience off: room sounds stop; switch it on again and adjust the Ambience slider to check their level.
+
+The missing recordings and unfinished sound behaviour in the implementation notes remain open; the examples above use the sounds the record lists as supplied.
+
 ## Goal and scope
 
 Parent: [FEAT.454](FEAT.454.md) (the concept, its catalogue data/audio/sound_catalogue.json and Fable's review of
@@ -134,3 +146,8 @@ next step 1: P1, P2, P4, P3, P6 before the user's first listen.
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): no: no picture (only ticket.md); room-word sounds (water, fire, forge, bells, birds) placed at their source are sound, which no room picture can show
 Missing view: a listen in rooms whose words name a waterfall, a forge and bells: each heard from its place in the room (turn the camera, the side follows), faint from the next room, silenced by ambient off
+
+## The user's answer on the open choices (2026-12-08)
+
+Distance curve: logarithmic, based on distance, though "distance" is tricky indoors, outdoors and in miniatures (to settle with the sound owner). The -9 dB dulling at reach: keep it for now. Not yet built.
+
