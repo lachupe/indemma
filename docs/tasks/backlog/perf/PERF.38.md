@@ -6,6 +6,8 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "Bake reshaping"
+stage: "gate"
+branch: "perf/38-far-rings-merged"
 ---
 
 # PERF.38 — A light land-shader variant for the live outer rings: one-tap de-tiling, normals per pixel from the heights, no bump (Terrain3D's lightweight shader)
@@ -68,16 +70,24 @@ the shared CompileWait) waits on PERF.18's CompileWait API.
 
 ## Handoff / resume
 
-Updated: 2026-12-06
-Commit: branch perf/38-far-rings-baked (from perf/37-hollow-rings)
-Implemented: LandBake levels 64/192/512 (Land detail's texels) + 2048/8192/32768 (1024 texels, +38 MB); every ring's
-material draws from them (`slots_for()`, `draw_from_levels(near, far)`, `set_lit()`, `release()`); far levels bake their
-grid at their texel (`chunk_subdivisions()`) and read slope at a ring spacing no finer (`level_spacing()`);
-`bake_order()` bakes ring 0's levels first; `changed()` requeues all (156 chunks at Medium). `set_land_lit()` lost its
-special case. frame_cost_probe rows live_ring0, baked_ring0, live_far, baked_far.
-Validation: tests/land_bake_levels_smoke.gd green; shader_compile_smoke (language) green.
-Next action: on a current store: probe A-B (live_far vs baked_far) at play zoom, 500, 1500, Forward+ and Mobile; the
-bake's own cost on the tour (LandBake.stats); warm-up record shows no land pipeline compiled in play; captures of a
-mountain, a forest edge and a road at play zoom towards the horizon, 500 and 1500, before and after, for the user's look.
-Blockers / unverified: everything on a GPU (feat/split's store record names a world pack gone from the store); the far
-look (the user's eye); a smoke that every ring's material holds valid levels once warmed() needs a RenderingDevice.
+Updated: 2026-12-08
+Commit: branch perf/38-far-rings-merged (perf/38-far-rings-main with origin/main b7ac87b6e merged by hand: FIX.996's planner)
+Implemented: the six levels (64/192/512 at Land detail's texels, 2048/8192/32768 at 1024) on FIX.996's bounded bake:
+CHUNK 64, tiles of 1, 2 or 4 units picked by LandBakePlan, one pass a frame under the 4 ms target, GPU time from the
+RenderingDevice's timestamps; a far level is 16 units a side; `chunk_subdivisions()` is one 64-texel unit's segments
+minus one, a far grid still capped at one vertex a texel; `set_up_tile()` sets the far `spacing` a tile; a stop goes
+through `drop()` -> `release()`, which puts every ring back on the full shader. ADR 0293's ratchet names the five
+variant files (same counts); the two citations in `world_terrain_body.gdshaderinc` are gone (test_project_audit).
+Order against the branch as proven: each level's first 64-texel tile is drawn as soon as the planner admits it (finest
+first, each after the finer one is measured), then coverage follows `bake_order()` [2,0,1,3,4,5]: the far levels still
+fill after all near levels, but in planner tiles (all at 64 texels on the laptop, every pass over the target at a
+bigger tile) and one pass a frame, not 256-texel chunks with three passes in one frame.
+Validation: land_bake_plan_smoke passes unedited with six levels; land_bake_levels_smoke, land_rings_smoke,
+test_shader_inputs, test_project_audit green. Proof (laptop Intel ARL, Mobile, warm fix996-gpu caches, room 7014, Low,
+run folder perf38-merged-fc1 in the storage scratch): "LandBake: all baked, 1536 tiles in 4608 passes, 4609 frames and
+362.5 s since the queue began"; GPU ms a pass last/mean/worst at 64 texels: L0 1.86/2.67/8.90, L1 3.62/4.02/8.72,
+L2 9.03/12.86/30.33, L3 6.15/6.75/17.92, L4 6.47/6.39/15.39, L5 6.45/6.36/14.36; unmeasured 0, no stop, stamp offset 1,
+never relearned. Rows: live_far gpu 47.90 ms, baked_far 45.13 ms (the far rings draw from the levels).
+Next action: the coordinating session reviews the merge; then the quick gate's record stands for landing.
+Blockers / unverified: the far look at 500 and 1500 (the user's eye); Forward+ and the desktop's GPU; the 2-3 ms gain at
+play zoom only (the far rings are small there).
