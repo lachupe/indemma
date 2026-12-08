@@ -71,7 +71,7 @@ float road_dsmooth(float a, float b, float x) {
 // or meets another), `away` the unit way out from its middle line (0: no tilt to the core), `surface` and `condition` the bake's (0: none:
 // `fallback`'s look), `gp` the ground surface's point, `pixel` a pixel's size (units). `bump` what it adds to the land's normal (x east,
 // z south, world).
-vec4 road_paint_one(vec3 ground, vec2 xz, float d, float track_d, float hw, float ruts_on, vec2 away, int surface, int condition,
+vec4 road_paint_one(vec3 ground_colour, vec2 xz, float d, float track_d, float hw, float ruts_on, vec2 away, int surface, int condition,
 		int fallback, GroundPoint gp, RoadLand land, float pixel, out vec3 bump) {
 	bump = vec3(0.0);
 	int s = surface > 0 ? surface : fallback;
@@ -79,7 +79,7 @@ vec4 road_paint_one(vec3 ground, vec2 xz, float d, float track_d, float hw, floa
 	float half_width = max(hw, 0.3);
 	float u = d / half_width;
 	if (u > COVER_ROAD_BANDS[2] + 0.5) {
-		return vec4(ground, 0.0);
+		return vec4(ground_colour, 0.0);
 	}
 	int layer = int(road_row(s, 0));
 	vec3 tint = vec3(road_row(s, 1), road_row(s, 2), road_row(s, 3));
@@ -188,7 +188,7 @@ vec4 road_paint_one(vec3 ground, vec2 xz, float d, float track_d, float hw, floa
 			g = mix(g, g_stone, 1.0 - smoothstep(0.05, 0.15, pixel));
 		}
 		float gap = smoothstep(1.0 - gap_share - 0.06, 1.0 - gap_share + 0.06, g);
-		vec3 weeds = mix(earth * vec3(0.95, 0.92, 0.88) * mix(0.9, 1.1, nC.a), ground, smoothstep(0.4, 0.7, nC.g));
+		vec3 weeds = mix(earth * vec3(0.95, 0.92, 0.88) * mix(0.9, 1.1, nC.a), ground_colour, smoothstep(0.4, 0.7, nC.g));
 		c = mix(c, weeds, gap);
 	}
 	// Grass: up the middle (a grassy way's crown, an overgrown one's), beyond a grassy way's tracks, and in from the edges.
@@ -208,12 +208,12 @@ vec4 road_paint_one(vec3 ground, vec2 xz, float d, float track_d, float hw, floa
 	}
 	// Far off (a pixel past about a fifth of a unit) the grass gives way to the earth, so a track still reads as a way from the orbit camera.
 	grass *= 1.0 - 0.6 * smoothstep(0.12, 0.5, pixel);
-	c = mix(c, ground * vec3(0.97, 1.0, 0.95), grass);
+	c = mix(c, ground_colour * vec3(0.97, 1.0, 0.95), grass);
 	// Outside the edge: a soft trodden verge into the grass beside an unpaved way, a worn way's bare shoulder, the stones a gravel or
 	// stony way spills.
 	float out_u = max(ue - 1.0, 0.0);
-	vec3 trodden = mix(ground, earth, 0.5) * mix(0.94, 1.04, nC.a);
-	vec3 outside = mix(ground, trodden, (1.0 - smoothstep(0.0, paved ? 0.15 : 0.35, out_u)) * (paved ? 0.35 : 0.3));
+	vec3 trodden = mix(ground_colour, earth, 0.5) * mix(0.94, 1.04, nC.a);
+	vec3 outside = mix(ground_colour, trodden, (1.0 - smoothstep(0.0, paved ? 0.15 : 0.35, out_u)) * (paved ? 0.35 : 0.3));
 	if (shoulder > 0.0 && crown <= 0.0) {
 		float bare = (1.0 - smoothstep(shoulder * 0.6, shoulder, out_u + (nC.r - 0.5) * 0.2)) * smoothstep(0.25, 0.5, nC.g * 0.5 + nB.g * 0.5);
 		outside = mix(outside, trodden, bare);
@@ -257,16 +257,16 @@ vec4 road_paint_one(vec3 ground, vec2 xz, float d, float track_d, float hw, floa
 
 // A road at a point as road_paint_one() draws it, by the cover's surface and condition there (`cover`); where the cell beside carries
 // another road (cover.road_b) that one's look is blended in, so a paved stretch turns to earth over a few units on a wandering line.
-vec4 road_paint(vec3 ground, vec2 xz, float d, float track_d, float hw, float ruts_on, vec2 away, CoverMix cover, int fallback,
+vec4 road_paint(vec3 ground_colour, vec2 xz, float d, float track_d, float hw, float ruts_on, vec2 away, CoverMix cover, int fallback,
 		GroundPoint gp, RoadLand land, float pixel, out vec3 bump) {
 	// The road here and the one beside in ONE loop the GPU's compiler cannot unroll (its count is not known when it compiles): two calls
 	// were two whole copies of road_paint_one() and its stones in the compiled shader (FIX.572: a smaller shader compiles sooner).
-	vec4 here = vec4(ground, 0.0);
+	vec4 here = vec4(ground_colour, 0.0);
 	bump = vec3(0.0);
 	int sides = (cover.road_b > 0.001 ? 2 : 1) + int(min(pixel, 0.0));
 	for (int i = 0; i < sides; i++) {
 		vec3 bump_one;
-		vec4 one = road_paint_one(ground, xz, d, track_d, hw, ruts_on, away, i == 0 ? cover.road_surface : cover.road_surface_b,
+		vec4 one = road_paint_one(ground_colour, xz, d, track_d, hw, ruts_on, away, i == 0 ? cover.road_surface : cover.road_surface_b,
 			i == 0 ? cover.road_condition : cover.road_condition_b, fallback, gp, land, pixel, bump_one);
 		if (i == 0) {
 			here = one;
