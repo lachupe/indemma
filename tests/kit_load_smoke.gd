@@ -141,7 +141,7 @@ func late_equals_early(pieces: Array[String], reader: HeldReader, early: Diction
 
 func side_kit_walls() -> Dictionary[String, Dictionary]:
 	var found: Dictionary[String, Dictionary] = {}
-	for family: String in CaveKit.FAMILIES:
+	for family: String in WallKits.packs():
 		var path: String = CaveKit.path_of("wall", family)
 		if not path.is_empty() and ResourceLoader.exists(path):
 			found["kit:%s/wall" % family] = {"path": path}
