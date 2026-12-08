@@ -120,7 +120,7 @@ const KIT_FIELDS: PackedStringArray = ["outdoors_a", "eased", "kit_a", "kit_b", 
 ## The record as plain data: for the census, the dossier and the tests' comparisons.
 func to_dict() -> Dictionary:
 	return {"key": key, "a": a, "b": b, "dir_a": dir_a, "dir_b": dir_b, "exit_a": exit_a, "exit_b": exit_b,
-		"closure_a": closure_a, "closure_b": closure_b, "passage": passage, "way_kind": way_kind, "door": door,
+		"closure_a": closure_a, "closure_b": closure_b, "runs_a": runs_a, "runs_b": runs_b, "passage": passage, "way_kind": way_kind, "door": door,
 		"doorway_prop": doorway_prop, "portal": portal, "arch": arch, "home": home, "way": way, "discovery": discovery, "one_way": one_way,
 		"one_way_kind": one_way_kind, "high_face": high_face, "cue": cue, "class_pair": class_pair,
 		"kind": kind, "kind_by": kind_by, "through": through}.merged({"beside": beside} if not beside.is_empty() else {}) \
