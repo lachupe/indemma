@@ -7,9 +7,9 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "7ff9459868f2 2026-12-08"
-stage: "shots"
+asked_user: "2026-12-08 7ff9459868f2 e3d724cb79c0866d the user decided 2026-12-08 evening: \"I can refresh the page, no need to wait for pictures.\""
+stage: "user"
 branch: "claude/feat-release-notes-ec44a5"
-stage_note: "landed 2026-12-08; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.558 — Release notes (What's new) shown by the launcher while it updates

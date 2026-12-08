@@ -7,10 +7,10 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "749bf731cf5f 2026-12-03"
-stage: "shots"
 prove_by: "list_row_smoke,tooltips_smoke,window_fit_smoke,test_hud_style_contract.py"
+asked_user: "2026-12-08 749bf731cf5f 1924eaa6a49b5d4a the user decided 2026-12-08 evening: \"I can refresh the page, no need to wait for pictures.\""
+stage: "user"
 branch: "feat/ux-a-foundations"
-stage_note: "prove red on 2bf649aade only on the exit LEAK count when run alone (checks pass); waits for FIX.986 (the exit walk stops before the script keeper)"
 ---
 
 # FEAT.475 — UI foundations: UI scale, one highlight, tooltips that name, list rows, size classes (UX review slice A)

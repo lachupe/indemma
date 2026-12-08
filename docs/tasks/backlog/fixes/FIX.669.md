@@ -7,9 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "b1114585f423 2026-12-04"
-stage: "shots"
 prove_by: "town_sides_smoke"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-08 b1114585f423 8f417523680feda1 the user decided 2026-12-08 evening: \"I can refresh the page, no need to wait for pictures.\""
+stage: "user"
 ---
 
 # FIX.669 — town_sides_smoke: lids missing or wrong at 11905, 1983, 2044, 1389

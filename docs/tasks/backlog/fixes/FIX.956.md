@@ -7,8 +7,8 @@ area: "tools"
 renamed_from: []
 owner: "unassigned"
 landed: "24e67960c8c4 2026-12-06"
-stage: "shots"
-stage_note: "landed 2026-12-06; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-08 24e67960c8c4 b1d6ece875091cbd the user decided 2026-12-08 evening: \"I can refresh the page, no need to wait for pictures.\""
+stage: "user"
 ---
 
 # FIX.956 — headless_gpu_run: cage's headless output paces at 60 Hz, so off-screen frame times floor at 16 ms
