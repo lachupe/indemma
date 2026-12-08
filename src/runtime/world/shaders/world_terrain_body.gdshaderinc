@@ -183,25 +183,14 @@ uniform int bake_pass = 0;
 uniform float relief_share = 0.0;
 #endif
 #ifdef LAND_SAMPLED
-// The bake's three levels (LandBake): squares round the camera that wrap (a world point's texel is its position over the
-// level's size, mod 1: `repeat_enable`), no mipmaps; colour (rgb), the normal's x, z and the flat water, the reported
-// snow's hold, the road and the open water; `bake_valid_N` which of a level's chunks hold theirs (nearest, wraps alike);
-// `bake_rect_N` (x0, z0 of the square, size in units, texels across). Level 0 the finest, near; level 2 round ring 0.
-uniform sampler2D bake_colour_0 : filter_linear, repeat_enable;
-uniform sampler2D bake_bump_0 : filter_linear, repeat_enable;
-uniform sampler2D bake_cover_0 : filter_linear, repeat_enable;
-uniform sampler2D bake_valid_0 : filter_nearest, repeat_enable;
-uniform sampler2D bake_colour_1 : filter_linear, repeat_enable;
-uniform sampler2D bake_bump_1 : filter_linear, repeat_enable;
-uniform sampler2D bake_cover_1 : filter_linear, repeat_enable;
-uniform sampler2D bake_valid_1 : filter_nearest, repeat_enable;
-uniform sampler2D bake_colour_2 : filter_linear, repeat_enable;
-uniform sampler2D bake_bump_2 : filter_linear, repeat_enable;
-uniform sampler2D bake_cover_2 : filter_linear, repeat_enable;
-uniform sampler2D bake_valid_2 : filter_nearest, repeat_enable;
-uniform vec4 bake_rect_0 = vec4(0.0, 0.0, 1.0, 1.0);
-uniform vec4 bake_rect_1 = vec4(0.0, 0.0, 1.0, 1.0);
-uniform vec4 bake_rect_2 = vec4(0.0, 0.0, 1.0, 1.0);
+uniform sampler2DArray bake_near_levels : filter_linear, repeat_enable;
+uniform sampler2DArray bake_far_levels : filter_linear, repeat_enable;
+uniform vec4 bake_rect[3];
+uniform int bake_far[3];
+uniform int bake_layer[3];
+uniform int bake_row[3];
+uniform int bake_chunks[3];
+uniform int bake_held[192];
 #endif
 // The land's cuts (WorldTerrain.set_cuts(), the one owner; ADR 0247): rectangles in the world (min x, min z, max x, max z), the
 // land discarded inside. `land_cut_round` per cut: 0 a sharp rectangle (a room's plate drawn off its cells), else the share of
@@ -1182,18 +1171,24 @@ float footprint_sunk(vec2 xz) {
 }
 
 #ifdef LAND_SAMPLED
-// How much of level `rect` stands at `xz` (seen by a pixel `pixel` units wide): inside its square, its chunk there held
-// (`valid`), and its texels not much finer than the pixel (no mipmaps: a coarser level takes the distance).
-float bake_use(vec4 rect, sampler2D valid, vec2 xz, float pixel) {
-	vec2 inside = (xz - rect.xy) / rect.z;
-	vec2 edge = min(inside, 1.0 - inside);
-	float held = texture(valid, xz / rect.z).r;
-	return smoothstep(0.0, 0.04, min(edge.x, edge.y)) * step(0.5, held) * (1.0 - smoothstep(1.5, 3.0, pixel * rect.w / rect.z));
+vec4 bake_read(int slot, int pass_index, vec2 xz) {
+	vec3 at = vec3(xz / bake_rect[slot].z, float(bake_layer[slot] + pass_index));
+	if (bake_far[slot] > 0) {
+		return texture(bake_far_levels, at);
+	}
+	return texture(bake_near_levels, at);
 }
 
-// The stand-in where no level holds the point yet (FIX.580: right after a jump, the way out of an instance, the levels
-// baking round a new place): the classes' flat colours, as the bake's textures hold them (colour, the bump's texel of a
-// flat normal and the flat water, the cover's), a few reads; the bake's texels take over chunk by chunk.
+float bake_use(int slot, vec2 xz, float pixel) {
+	vec4 rect = bake_rect[slot];
+	vec2 inside = (xz - rect.xy) / rect.z;
+	vec2 edge = min(inside, 1.0 - inside);
+	int chunks = max(bake_chunks[slot], 1);
+	ivec2 chunk = clamp(ivec2(floor(fract(xz / rect.z) * float(chunks))), ivec2(0), ivec2(chunks - 1));
+	float held = float((bake_held[bake_row[slot] + chunk.y] >> chunk.x) & 1);
+	return smoothstep(0.0, 0.04, min(edge.x, edge.y)) * held * (1.0 - smoothstep(1.5, 3.0, pixel * rect.w / rect.z));
+}
+
 void land_stand_in(vec2 xz, out vec3 colour, out vec3 b, out vec3 cover) {
 	vec2 uv = world_uv(xz);
 	vec4 kind = texture(world_classes, uv);
@@ -1208,39 +1203,26 @@ void land_stand_in(vec2 xz, out vec3 colour, out vec3 b, out vec3 cover) {
 	cover = vec3(1.0, 0.0, water);
 }
 
-// The baked colour, normal and flat water at `xz`, and what the cover reads (`cover`): each finer level over the coarser
-// where it stands, the coarsest over the stand-in (land_stand_in()) where it holds the point (every level read always,
-// for their derivatives).
 void land_baked(vec2 xz, out vec3 colour, out vec3 bump, out float water, out vec3 cover) {
 	float pixel = length(fwidth(xz));
-	vec2 uv0 = xz / bake_rect_0.z;
-	vec2 uv1 = xz / bake_rect_1.z;
-	vec2 uv2 = xz / bake_rect_2.z;
 	vec3 b;
 	land_stand_in(xz, colour, b, cover);
-	float use2 = bake_use(bake_rect_2, bake_valid_2, xz, 0.0);
-	colour = mix(colour, texture(bake_colour_2, uv2).rgb, use2);
-	b = mix(b, texture(bake_bump_2, uv2).rgb, use2);
-	cover = mix(cover, texture(bake_cover_2, uv2).rgb, use2);
-	float use1 = bake_use(bake_rect_1, bake_valid_1, xz, pixel);
-	colour = mix(colour, texture(bake_colour_1, uv1).rgb, use1);
-	b = mix(b, texture(bake_bump_1, uv1).rgb, use1);
-	cover = mix(cover, texture(bake_cover_1, uv1).rgb, use1);
-	float use0 = bake_use(bake_rect_0, bake_valid_0, xz, pixel);
-	colour = mix(colour, texture(bake_colour_0, uv0).rgb, use0);
-	b = mix(b, texture(bake_bump_0, uv0).rgb, use0);
-	cover = mix(cover, texture(bake_cover_0, uv0).rgb, use0);
+	for (int slot = 2; slot >= 0; slot--) {
+		float use = bake_use(slot, xz, slot == 2 ? 0.0 : pixel);
+		colour = mix(colour, bake_read(slot, 0, xz).rgb, use);
+		b = mix(b, bake_read(slot, 1, xz).rgb, use);
+		cover = mix(cover, bake_read(slot, 2, xz).rgb, use);
+	}
 	vec2 n = b.rg * 2.0 - 1.0;
 	bump = vec3(n.x, sqrt(max(1.0 - dot(n, n), 0.0)), n.y);
 	water = b.b;
 }
 
 #ifdef GROUND_SURFACE
-// The bake's texel (units) where it is read at `xz` by a pixel `pixel` units wide: the finest level that stands there.
 float bake_texel_at(vec2 xz, float pixel) {
-	float t = bake_rect_2.z / bake_rect_2.w;
-	t = mix(t, bake_rect_1.z / bake_rect_1.w, bake_use(bake_rect_1, bake_valid_1, xz, pixel));
-	return mix(t, bake_rect_0.z / bake_rect_0.w, bake_use(bake_rect_0, bake_valid_0, xz, pixel));
+	float t = bake_rect[2].z / bake_rect[2].w;
+	t = mix(t, bake_rect[1].z / bake_rect[1].w, bake_use(1, xz, pixel));
+	return mix(t, bake_rect[0].z / bake_rect[0].w, bake_use(0, xz, pixel));
 }
 
 // The detail the bake lost at `xz` (gs_near_detail()), from the grounds there as ground_point() and land_paint() lay them: the

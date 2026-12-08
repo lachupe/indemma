@@ -14,6 +14,7 @@ const LEVEL_UNITS: Array[float] = [64.0, 192.0, 512.0, 2048.0, 8192.0, 32768.0]
 const NEAR_LEVELS: int = 3
 const FAR_TEXELS: int = 1024
 const SLOTS: int = 3
+const HELD_ROWS: int = 32
 const DETAIL_TEXELS: Dictionary[String, int] = {"low": 1024, "medium": 1536, "high": 2048}
 const CHUNK: int = 64
 const PASSES: int = LandBakePlan.PASSES
@@ -31,11 +32,7 @@ class Level:
 	var texels: int
 	var chunks: int
 	var origin := Vector2(INF, INF)
-	var textures: Array[Texture2DRD] = []
-	var rids: Array[RID] = []
 	var held: Dictionary[Vector2i, Vector2i] = {}
-	var valid: Image
-	var valid_texture: ImageTexture
 	var queue: Dictionary[Vector2i, bool] = {}
 
 	func chunk_units() -> float:
@@ -74,6 +71,9 @@ var _reported: bool = true
 var stopped: bool = false
 var _format: RDTextureFormat
 var _unorm: int = -1
+var _arrays: Array[Texture2DArrayRD] = []
+var _array_rids: Array[RID] = []
+var _held := PackedInt32Array()
 var stats: Dictionary = {"chunks": 0, "passes": 0, "copied": 0, "changed": 0, "levels": [], "stopped": "",
 	"late_frames": 0, "late_worst": 0, "whole_frames": 0, "fill_from_frame": -1, "offset": -1, "relearned": 0,
 	"fill_from_msec": 0}
@@ -102,6 +102,15 @@ static func variant(define: String, lit: bool = false) -> Shader:
 
 static func level_texels(index: int, detail_texels: int) -> int:
 	return detail_texels if index < NEAR_LEVELS else FAR_TEXELS
+
+static func level_passes(_index: int) -> int:
+	return PASSES
+
+static func level_layer(index: int) -> int:
+	return (index if index < NEAR_LEVELS else index - NEAR_LEVELS) * level_passes(index)
+
+static func level_array(index: int) -> int:
+	return 0 if index < NEAR_LEVELS else 1
 
 static func level_chunks(index: int, detail_texels: int) -> int:
 	return level_texels(index, detail_texels) / CHUNK
@@ -215,6 +224,8 @@ func setup(ring_materials: Array[ShaderMaterial], detail_texels: int, ring_mesh:
 	_bake_shader.get_rid()
 	_sampled_shader.get_rid()
 	_clock = WorkerClock.new()
+	_held.resize(LEVEL_UNITS.size() * HELD_ROWS)
+	_held.fill(0)
 	RenderingServer.frame_post_draw.connect(read_measures)
 	_warm_began_ms = Time.get_ticks_msec()
 	_warm_since_ms = _warm_began_ms
@@ -225,8 +236,6 @@ func setup(ring_materials: Array[ShaderMaterial], detail_texels: int, ring_mesh:
 		level.units = LEVEL_UNITS[index]
 		level.texels = level_texels(index, texels)
 		level.chunks = level_chunks(index, texels)
-		level.valid = Image.create_empty(level.chunks, level.chunks, false, Image.FORMAT_R8)
-		level.valid_texture = ImageTexture.create_from_image(level.valid)
 		levels.append(level)
 		(stats["levels"] as Array).append(LandBakePlan.Cost.new())
 		_said_over.append(false)
@@ -364,15 +373,15 @@ func follow(index: int, centre: Vector2) -> void:
 			if not level.holds(chunk):
 				var slot: Vector2i = level.slot(chunk)
 				level.held.erase(slot)
-				level.valid.set_pixel(slot.x, slot.y, Color(0.0, 0.0, 0.0))
+				hold(index, slot, false)
 				level.queue[chunk] = true
 				dirty = true
 	for chunk: Vector2i in level.queue.keys():
 		if chunk.x < first.x or chunk.y < first.y or chunk.x >= first.x + level.chunks or chunk.y >= first.y + level.chunks:
 			level.queue.erase(chunk)
 	if dirty:
-		level.valid_texture.update(level.valid)
-	bind_level(index)
+		push_held()
+	bind()
 
 func draw_next(centre: Vector2) -> void:
 	var next: LandBakePlan.Plan = LandBakePlan.plan(_flight, plan_levels(centre), bake_order(levels.size()), BUDGET_TARGET_MS,
@@ -554,9 +563,9 @@ func copy_pending() -> void:
 	var level: Level = levels[index]
 	var first: Vector2i = first_chunk(level)
 	var rd: RenderingDevice = RenderingServer.get_rendering_device()
-	if level.textures.is_empty():
-		make_textures(level)
-		bind_level(index)
+	if _arrays.is_empty():
+		make_arrays()
+		bind()
 	var sources: Array[RID] = []
 	for bake_pass: int in range(PASSES):
 		sources.append(RenderingServer.texture_get_rd_texture(_viewports[bake_pass].get_texture().get_rid()))
@@ -567,19 +576,28 @@ func copy_pending() -> void:
 			continue
 		var slot: Vector2i = level.slot(chunk)
 		var from: Vector2i = (chunk - tile.origin) * CHUNK
-		for bake_pass: int in range(PASSES):
-			rd.texture_copy(sources[bake_pass], level.rids[bake_pass], Vector3(from.x, from.y, 0),
-				Vector3(slot.x * CHUNK, slot.y * CHUNK, 0), Vector3(CHUNK, CHUNK, 1), 0, 0, 0, 0)
+		for bake_pass: int in range(level_passes(index)):
+			rd.texture_copy(sources[bake_pass], _array_rids[level_array(index)], Vector3(from.x, from.y, 0),
+				Vector3(slot.x * CHUNK, slot.y * CHUNK, 0), Vector3(CHUNK, CHUNK, 1), 0, 0, 0, level_layer(index) + bake_pass)
 		level.held[slot] = chunk
-		level.valid.set_pixel(slot.x, slot.y, Color(1.0, 1.0, 1.0))
+		hold(index, slot, true)
 		if stale:
 			level.queue[chunk] = true
 		copied = true
 		stats["copied"] += 1
 	if copied:
-		level.valid_texture.update(level.valid)
+		push_held()
 
-func make_textures(level: Level) -> void:
+func hold(index: int, slot: Vector2i, on: bool) -> void:
+	var at: int = index * HELD_ROWS + slot.y
+	var bit: int = 1 << slot.x
+	_held[at] = (_held[at] | bit) if on else (_held[at] & ~bit)
+
+func push_held() -> void:
+	for material: ShaderMaterial in materials:
+		material.set_shader_parameter("bake_held", _held)
+
+func make_arrays() -> void:
 	var rd: RenderingDevice = RenderingServer.get_rendering_device()
 	if _format == null:
 		var source: RID = RenderingServer.texture_get_rd_texture(_viewports[0].get_texture().get_rid())
@@ -587,10 +605,16 @@ func make_textures(level: Level) -> void:
 		_unorm = RenderingDevice.DATA_FORMAT_R8G8B8A8_UNORM if _format.format == RenderingDevice.DATA_FORMAT_R8G8B8A8_SRGB else -1
 		print("LandBake: the viewports' format %d (%s)" % [_format.format,
 			"sRGB, read through a UNORM view" if _unorm >= 0 else "read as it is"])
-	for bake_pass: int in range(PASSES):
+	var sizes: Array[int] = [level_texels(0, texels), FAR_TEXELS]
+	var layers: Array[int] = [0, 0]
+	for index: int in range(levels.size()):
+		layers[level_array(index)] = maxi(layers[level_array(index)], level_layer(index) + level_passes(index))
+	for array: int in range(2):
 		var format := RDTextureFormat.new()
-		format.width = level.texels
-		format.height = level.texels
+		format.texture_type = RenderingDevice.TEXTURE_TYPE_2D_ARRAY
+		format.width = sizes[array]
+		format.height = sizes[array]
+		format.array_layers = maxi(layers[array], 1)
 		format.format = _format.format
 		format.usage_bits = RenderingDevice.TEXTURE_USAGE_SAMPLING_BIT | RenderingDevice.TEXTURE_USAGE_CAN_COPY_TO_BIT \
 			| RenderingDevice.TEXTURE_USAGE_CAN_UPDATE_BIT
@@ -602,26 +626,39 @@ func make_textures(level: Level) -> void:
 			var view := RDTextureView.new()
 			view.format_override = _unorm
 			read = rd.texture_create_shared(view, rid)
-		level.rids.append(rid)
-		var texture := Texture2DRD.new()
+		_array_rids.append(rid)
+		var texture := Texture2DArrayRD.new()
 		texture.texture_rd_rid = read
-		level.textures.append(texture)
+		_arrays.append(texture)
 
-func bind_level(index: int) -> void:
-	var level: Level = levels[index]
-	if live == null or level.origin == Vector2(INF, INF):
+func bind() -> void:
+	if live == null:
 		return
 	for ring: int in range(materials.size()):
+		var rects := PackedVector4Array()
+		var far := PackedInt32Array()
+		var layer := PackedInt32Array()
+		var row := PackedInt32Array()
+		var chunks := PackedInt32Array()
 		for slot: int in range(SLOTS):
-			if _slots[ring][slot] != index:
-				continue
-			var material: ShaderMaterial = materials[ring]
-			if not level.textures.is_empty():
-				material.set_shader_parameter("bake_colour_%d" % slot, level.textures[0])
-				material.set_shader_parameter("bake_bump_%d" % slot, level.textures[1])
-				material.set_shader_parameter("bake_cover_%d" % slot, level.textures[2])
-			material.set_shader_parameter("bake_valid_%d" % slot, level.valid_texture)
-			material.set_shader_parameter("bake_rect_%d" % slot, Vector4(level.origin.x, level.origin.y, level.units, level.texels))
+			var index: int = _slots[ring][slot]
+			var level: Level = levels[index]
+			var origin: Vector2 = level.origin if level.origin != Vector2(INF, INF) else Vector2.ZERO
+			rects.append(Vector4(origin.x, origin.y, level.units, level.texels))
+			far.append(level_array(index))
+			layer.append(level_layer(index))
+			row.append(index * HELD_ROWS)
+			chunks.append(level.chunks)
+		var material: ShaderMaterial = materials[ring]
+		if not _arrays.is_empty():
+			material.set_shader_parameter("bake_near_levels", _arrays[0])
+			material.set_shader_parameter("bake_far_levels", _arrays[1])
+		material.set_shader_parameter("bake_rect", rects)
+		material.set_shader_parameter("bake_far", far)
+		material.set_shader_parameter("bake_layer", layer)
+		material.set_shader_parameter("bake_row", row)
+		material.set_shader_parameter("bake_chunks", chunks)
+		material.set_shader_parameter("bake_held", _held)
 
 func set_lit(on: bool, full: Shader) -> void:
 	_full_shader = full
@@ -636,8 +673,7 @@ func draw_from_levels(near: bool, far: bool) -> void:
 	drawing = near or far
 	_show()
 	if drawing:
-		for index: int in range(levels.size()):
-			bind_level(index)
+		bind()
 
 func _show() -> void:
 	for ring: int in range(materials.size()):
@@ -649,10 +685,11 @@ func release() -> void:
 	_show()
 	drawing = false
 	var rd: RenderingDevice = RenderingServer.get_rendering_device()
-	for level: Level in levels:
-		for texture: Texture2DRD in level.textures:
-			texture.texture_rd_rid = RID()
-		for rid: RID in level.rids:
-			if rd != null and rid.is_valid():
-				rd.free_rid(rid)
+	for texture: Texture2DArrayRD in _arrays:
+		texture.texture_rd_rid = RID()
+	_arrays.clear()
+	for rid: RID in _array_rids:
+		if rd != null and rid.is_valid():
+			rd.free_rid(rid)
+	_array_rids.clear()
 	levels.clear()
