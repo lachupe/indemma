@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-08 — The 0.2.0 notes no longer promise more for older Macs than was tested.
+
 ## 2026-12-08 — Old GPUs is listed among the unfinished topics, with its hand-over.
 
 ## 2026-12-08 — The 0.2.0 thank-you says what really happened.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-06 — Planned for v0.2.0: the launcher updates itself first, then installs the rest with its new code.
 
 ## 2026-12-06 — v0.1.0 is a full release for Linux, Windows and now macOS.
-
-## 2026-12-06 — The update build makes one launcher for both platforms again.
