@@ -60,16 +60,16 @@ func run() -> void:
 func modes() -> void:
 	for arguments: PackedStringArray in [PackedStringArray(), PackedStringArray(["--map=x", "--warm-up=on", "--warm-trace"])]:
 		var plain: Dictionary = ShaderWarmup.modes_by(arguments)
-		check(plain["hold"] == ShaderWarmup.Hold.BLIND and plain["pass"] == ShaderWarmup.Pass.BACKGROUND and is_zero_approx(plain["scale"])
+		check(plain["hold"] == ShaderWarmup.Hold.BLIND and plain["pass"] == ShaderWarmup.Pass.BACKGROUND
 			and not plain["free_early"] and plain["chunk_mb"] < 0.0 and (plain["said"] as PackedStringArray).is_empty(),
-			"nothing said: the blind hold, the background pass, no scale, the view freed late, the project's chunk")
+			"nothing said: the blind hold, the background pass, the view freed late, the project's chunk")
 	var warmup := ShaderWarmup.new()
 	check(warmup.modes_default() and warmup.hold == ShaderWarmup.Hold.BLIND and warmup.pass_mode == ShaderWarmup.Pass.BACKGROUND
 		and warmup.graphics_extra().is_empty(), "a warm-up made with no flag has the defaults and adds nothing to the log's line")
 	check(warmup.flags() == "warm-up=default hold=blind pass=background", "its modes in words: %s" % warmup.flags())
-	var all: Dictionary = ShaderWarmup.modes_by(PackedStringArray(["--warm-hold=hidden", "--warm-scale=0.25", "--warm-free-view=early",
+	var all: Dictionary = ShaderWarmup.modes_by(PackedStringArray(["--warm-hold=hidden", "--warm-free-view=early",
 		"--pipeline-cache-chunk=64", "--warm-pass=background"]))
-	check(all["hold"] == ShaderWarmup.Hold.HIDDEN and all["pass"] == ShaderWarmup.Pass.BACKGROUND and is_equal_approx(all["scale"], 0.25)
+	check(all["hold"] == ShaderWarmup.Hold.HIDDEN and all["pass"] == ShaderWarmup.Pass.BACKGROUND
 		and all["free_early"] and is_equal_approx(all["chunk_mb"], 64.0) and (all["said"] as PackedStringArray).is_empty(),
 		"each flag sets its mode")
 	check(ShaderWarmup.modes_by(PackedStringArray(["--warm-hold=none"]))["hold"] == ShaderWarmup.Hold.NONE
@@ -83,13 +83,12 @@ func modes() -> void:
 		and (plain_pass["said"] as PackedStringArray).is_empty(), "the plain pass has no hold")
 	var both: Dictionary = ShaderWarmup.modes_by(PackedStringArray(["--warm-pass=plain", "--warm-hold=hidden"]))
 	check(both["hold"] == ShaderWarmup.Hold.NONE and (both["said"] as PackedStringArray).size() == 1, "and says so where one was asked for")
-	var bad: Dictionary = ShaderWarmup.modes_by(PackedStringArray(["--warm-hold=dark", "--warm-pass=fast", "--warm-scale=7",
+	var bad: Dictionary = ShaderWarmup.modes_by(PackedStringArray(["--warm-hold=dark", "--warm-pass=fast",
 		"--warm-free-view=never", "--pipeline-cache-chunk=lots"]))
-	check(bad["hold"] == ShaderWarmup.Hold.BLIND and bad["pass"] == ShaderWarmup.Pass.BACKGROUND and is_zero_approx(bad["scale"])
+	check(bad["hold"] == ShaderWarmup.Hold.BLIND and bad["pass"] == ShaderWarmup.Pass.BACKGROUND
 		and not bad["free_early"] and bad["chunk_mb"] < 0.0, "a value that is none of a flag's leaves its default")
-	check((bad["said"] as PackedStringArray).size() == 5, "and each is said: %s" % [bad["said"]])
-	check(is_zero_approx(ShaderWarmup.modes_by(PackedStringArray(["--warm-scale=0"]))["scale"])
-		and ShaderWarmup.modes_by(PackedStringArray(["--pipeline-cache-chunk=-1"]))["chunk_mb"] < 0.0, "nor a scale of 0 or a chunk under 0")
+	check((bad["said"] as PackedStringArray).size() == 4, "and each is said: %s" % [bad["said"]])
+	check(ShaderWarmup.modes_by(PackedStringArray(["--pipeline-cache-chunk=-1"]))["chunk_mb"] < 0.0, "nor a chunk under 0")
 	# The adapter's defaults under the flags (adopt(), which StartupWatch calls for this machine's): on Intel the
 	# hidden hold and the chunk of 64 MB are the default, said by neither the log's line nor the summary; each flag
 	# still overrides its own.
