@@ -442,10 +442,16 @@ func tiles_ready() -> void:
 ## waited for until ring 0 draws from it, and the row baked_ring0 drawing ring 0 from it; without --bake the probe sets
 ## Land detail off, so its other rows time the land drawn live.
 func land_detail_setting() -> void:
+	if HeadlessWorld.flag("bake-blind"):
+		process_frame.connect(blind_bake)
 	ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.LAND_DETAIL_KEY],
 		HeadlessWorld.argument("bake-detail", "high") if HeadlessWorld.flag("bake") else "off")
 	# --land-mesh=4|adaptive|2|1: ring 0's cut (Graphics > Land mesh), the game's default where not given.
 	ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.LAND_MESH_KEY], HeadlessWorld.argument("land-mesh", GraphicsSettings.LAND_MESH_DEFAULT))
+
+func blind_bake() -> void:
+	if app != null and app.world_terrain != null and app.world_terrain.land_bake != null:
+		app.world_terrain.land_bake.measuring = false
 
 func bake_land() -> void:
 	var started: int = Time.get_ticks_msec()
@@ -485,9 +491,8 @@ func stamp_line(bake: Node) -> bool:
 			names.append(name)
 	if names.is_empty():
 		return false
-	print("FC stamps captured_frame=%d frames_drawn=%d frames_in_flight=%d read_as_drawn_at=%d pending_drawn_at=%s names=%s" % [
-		rd.get_captured_timestamps_frame(), Engine.get_frames_drawn(), bake.frames_in_flight(),
-		bake.captured_draw_frame(rd.get_captured_timestamps_frame()), bake._drawn_at, ",".join(names)])
+	print("FC stamps captured_frame=%d frames_drawn=%d pending_drawn_at=%s names=%s" % [
+		rd.get_captured_timestamps_frame(), Engine.get_frames_drawn(), bake._drawn_at, ",".join(names)])
 	return true
 
 ## Graphics > Land mesh at `cut` (WorldTerrain.ring0_cut_frame() applies it next frame), then the tiles and the bake made again.

@@ -53,6 +53,9 @@ var _flight: LandBakePlan.Plan = null
 var _measures: Array[LandBakePlan.Plan] = []
 var _drawn_at: PackedInt64Array = []
 var _read_frame: int = -1
+var _said_over: Array[bool] = []
+var _said_blind: bool = false
+var measuring: bool = true
 var _reported: bool = true
 var stopped: bool = false
 var _format: RDTextureFormat
@@ -181,6 +184,7 @@ func setup(ring_material: ShaderMaterial, detail_texels: int, ring_mesh: Mesh) -
 		level.valid_texture = ImageTexture.create_from_image(level.valid)
 		levels.append(level)
 		(stats["levels"] as Array).append(LandBakePlan.Cost.new())
+		_said_over.append(false)
 	for bake_pass: int in range(PASSES):
 		var viewport := SubViewport.new()
 		viewport.size = Vector2i(CHUNK, CHUNK)
@@ -325,10 +329,7 @@ func follow(index: int, centre: Vector2) -> void:
 	bind_level(index)
 
 func draw_next(centre: Vector2) -> void:
-	var inputs: Array[LandBakePlan.LevelState] = []
-	for index: int in range(levels.size()):
-		inputs.append(plan_level(index, levels[index].queue, centre))
-	var next: LandBakePlan.Plan = LandBakePlan.plan(_flight, inputs, bake_order(levels.size()), BUDGET_TARGET_MS,
+	var next: LandBakePlan.Plan = LandBakePlan.plan(_flight, plan_levels(centre), bake_order(levels.size()), BUDGET_TARGET_MS,
 		BUDGET_CEILING_MS, BUDGET_HARD_MS)
 	if next == null:
 		return
@@ -391,48 +392,50 @@ func draw_pass(tile: LandBakePlan.Plan) -> void:
 		_drawn_at.append(Engine.get_frames_drawn())
 		stats["passes"] += 1
 
-static func frames_in_flight() -> int:
-	return maxi(2, int(ProjectSettings.get_setting("rendering/rendering_device/vsync/frame_queue_size", 2)))
-
-static func captured_draw_frame(captured_index: int) -> int:
-	return captured_index - frames_in_flight() + 1
-
 func read_measures() -> void:
 	var rd: RenderingDevice = RenderingServer.get_rendering_device()
-	if rd != null and rd.get_captured_timestamps_frame() != _read_frame:
+	if measuring and rd != null and rd.get_captured_timestamps_frame() != _read_frame:
 		_read_frame = rd.get_captured_timestamps_frame()
 		var stamps: Dictionary[String, int] = {}
 		for index: int in range(rd.get_captured_timestamps_count()):
 			var name: String = rd.get_captured_timestamp_name(index)
 			if name.begins_with("vp_"):
 				stamps[name] = rd.get_captured_timestamp_gpu_time(index)
-		take(captured_draw_frame(_read_frame), stamps)
+		for bake_pass: int in range(_viewports.size()):
+			var id: int = _viewports[bake_pass].get_viewport_rid().get_id()
+			var begin: String = "vp_begin_%d" % id
+			var end: String = "vp_end_%d" % id
+			if stamps.has(begin) and stamps.has(end):
+				take(bake_pass, float(stamps[end] - stamps[begin]) / 1000000.0)
 	var now: int = Engine.get_frames_drawn()
 	while not _measures.is_empty() and now - _drawn_at[0] > MEASURE_FRAMES:
 		var lost: LandBakePlan.Plan = _measures.pop_front()
 		_drawn_at.remove_at(0)
 		(stats["levels"][lost.level] as LandBakePlan.Cost).unmeasured += 1
+	if not _said_blind and LandBakePlan.blind(plan_levels(Vector2.ZERO)):
+		_said_blind = true
+		print("LandBake: no GPU time from this driver; the land bakes at its smallest tile, one pass a frame (%s)" % cost_words())
 
-func take(drawn_frame: int, stamps: Dictionary[String, int]) -> void:
-	var k: int = 0
-	while k < _measures.size():
-		if _drawn_at[k] != drawn_frame:
-			k += 1
+func take(bake_pass: int, gpu: float) -> void:
+	var now: int = Engine.get_frames_drawn()
+	for k: int in range(_measures.size()):
+		if _measures[k].pass_index != bake_pass or _drawn_at[k] >= now:
 			continue
 		var tile: LandBakePlan.Plan = _measures[k]
-		var id: int = _viewports[tile.pass_index].get_viewport_rid().get_id()
-		var begin: String = "vp_begin_%d" % id
-		var end: String = "vp_end_%d" % id
-		var gpu: float = 0.0
-		if stamps.has(begin) and stamps.has(end):
-			gpu = float(stamps[end] - stamps[begin]) / 1000000.0
 		if gpu > 0.0:
-			var late: int = Engine.get_frames_drawn() - drawn_frame
+			var late: int = now - _drawn_at[k]
 			stats["late_frames"] += late
 			stats["late_worst"] = maxi(int(stats["late_worst"]), late)
 		_measures.remove_at(k)
 		_drawn_at.remove_at(k)
 		record(tile, gpu)
+		return
+
+func plan_levels(centre: Vector2) -> Array[LandBakePlan.LevelState]:
+	var inputs: Array[LandBakePlan.LevelState] = []
+	for index: int in range(levels.size()):
+		inputs.append(plan_level(index, levels[index].queue, centre))
+	return inputs
 
 func record(tile: LandBakePlan.Plan, gpu: float) -> void:
 	var index: int = tile.level
@@ -440,8 +443,9 @@ func record(tile: LandBakePlan.Plan, gpu: float) -> void:
 		(stats["levels"][index] as LandBakePlan.Cost).unmeasured += 1
 		return
 	LandBakePlan.measured(plan_level(index, {}, Vector2.ZERO), tile.size, gpu)
-	if gpu > BUDGET_TARGET_MS:
-		print("LandBake: a pass of level %d, a tile %d texels across, took %.2f GPU ms (target %.1f ms)" % [index,
+	if gpu > BUDGET_TARGET_MS and not _said_over[index]:
+		_said_over[index] = true
+		print("LandBake: a pass of level %d, a tile %d texels across, took %.2f GPU ms, over the target of %.1f ms (the first at this level; the rest are in the all-baked line)" % [index,
 			tile.size * CHUNK, gpu, BUDGET_TARGET_MS])
 
 func cost_words() -> String:
@@ -463,9 +467,6 @@ func stop(why: LandBakePlan.Plan) -> void:
 	_flight = null
 	_measures.clear()
 	_drawn_at.clear()
-	if why.stop == LandBakePlan.STOP_NO_GPU_TIME:
-		print("LandBake: stopped: no GPU time from this driver; the land draws live (%s)" % cost_words())
-		return
 	var verb: String = "is predicted to take %.1f GPU ms" % why.ms
 	if why.stop == LandBakePlan.STOP_MEASURED:
 		var cost: LandBakePlan.Cost = stats["levels"][why.level]

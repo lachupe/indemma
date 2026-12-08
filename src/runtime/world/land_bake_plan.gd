@@ -4,10 +4,9 @@ const TILE_CHUNKS: Array[int] = [1, 2, 4]
 const PASSES: int = 3
 const PIXEL_COST: float = 1.0
 const VERTEX_COST: float = 12.0
-const UNMEASURED_LIMIT: int = 6
+const BLIND_PASSES: int = 6
 const STOP_MEASURED: String = "measured"
 const STOP_PREDICTED: String = "predicted"
-const STOP_NO_GPU_TIME: String = "no_gpu_time"
 
 class Cost:
 	var last: float = 0.0
@@ -23,6 +22,9 @@ class Cost:
 
 	func measured() -> bool:
 		return size > 0
+
+	func blind() -> bool:
+		return not measured() and unmeasured >= BLIND_PASSES
 
 	func steady() -> bool:
 		return previous_size > 0
@@ -103,11 +105,20 @@ static func predicted(levels: Array[LevelState], index: int, size: int, steady: 
 	var rate: float = rate_of(levels, index, steady)
 	return INF if rate < 0.0 else rate * work(levels[index], size)
 
+static func known(level: LevelState) -> bool:
+	return level.cost.measured() or level.cost.blind() or level.queue.is_empty()
+
+static func any_measured(levels: Array[LevelState]) -> bool:
+	return levels.any(func(level: LevelState) -> bool: return level.cost.measured())
+
+static func blind(levels: Array[LevelState]) -> bool:
+	return not any_measured(levels) and levels.any(func(level: LevelState) -> bool: return level.cost.blind())
+
 static func admitted(levels: Array[LevelState], index: int, ceiling_ms: float) -> bool:
 	if levels[index].cost.measured():
 		return true
-	if not levels.any(func(level: LevelState) -> bool: return level.cost.measured()):
-		return index == 0
+	if not any_measured(levels):
+		return levels.slice(0, index).all(func(level: LevelState) -> bool: return known(level))
 	return predicted(levels, index, TILE_CHUNKS[0]) <= ceiling_ms
 
 static func can_learn(levels: Array[LevelState]) -> bool:
@@ -187,17 +198,12 @@ static func over_ceiling(cost: Cost, ceiling_ms: float, hard_ms: float) -> bool:
 	return cost.last > ceiling_ms and cost.previous_size == TILE_CHUNKS[0] and cost.previous > ceiling_ms
 
 static func stop_reason(levels: Array[LevelState], ceiling_ms: float, hard_ms: float) -> Plan:
-	var any_measured: bool = false
-	var unmeasured: int = 0
 	for index: int in range(levels.size()):
 		var cost: Cost = levels[index].cost
-		unmeasured += cost.unmeasured
-		if cost.measured():
-			any_measured = true
-			if over_ceiling(cost, ceiling_ms, hard_ms):
-				return stopping(STOP_MEASURED, index, cost.last)
-	if not any_measured:
-		return stopping(STOP_NO_GPU_TIME, 0, 0.0) if unmeasured >= UNMEASURED_LIMIT else null
+		if cost.measured() and over_ceiling(cost, ceiling_ms, hard_ms):
+			return stopping(STOP_MEASURED, index, cost.last)
+	if not any_measured(levels):
+		return null
 	for index: int in range(levels.size()):
 		if levels[index].queue.is_empty() or admitted(levels, index, ceiling_ms):
 			continue
@@ -210,7 +216,7 @@ static func stop_reason(levels: Array[LevelState], ceiling_ms: float, hard_ms: f
 
 static func frontier(levels: Array[LevelState]) -> int:
 	for index: int in range(levels.size()):
-		if not levels[index].cost.measured() and not levels[index].queue.is_empty():
+		if not known(levels[index]):
 			return index
 	return -1
 

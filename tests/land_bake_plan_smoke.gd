@@ -143,8 +143,26 @@ func run() -> void:
 	var whole: LandBakePlan.Plan = plan(null, cheap)
 	check(whole != null and whole.passes == LandBakePlan.PASSES,
 		"a measured level whose three passes fit the target draws a tile's three passes in one frame, as before")
-	var silent: Array[LandBakePlan.LevelState] = levels_at(1024)
-	silent[0].cost.unmeasured = LandBakePlan.UNMEASURED_LIMIT
-	check(stop_of(plan(null, silent)) == LandBakePlan.STOP_NO_GPU_TIME,
-		"a driver that gives no GPU time stops the bake rather than drawing blind, a reason of its own")
+	for detail: String in LandBakeScript.DETAIL_TEXELS:
+		var silent: Array[LandBakePlan.LevelState] = levels_at(LandBakeScript.DETAIL_TEXELS[detail])
+		var flight: LandBakePlan.Plan = null
+		var plans: int = 0
+		var blind_ok: bool = true
+		while plans < 100000:
+			var next: LandBakePlan.Plan = plan(flight, silent)
+			if next == null:
+				break
+			plans += 1
+			if not next.stop.is_empty() or next.size != smallest or next.passes != 1:
+				blind_ok = false
+				break
+			if next.pass_index == 0:
+				for chunk: Vector2i in LandBakePlan.tile_chunks(next.origin, next.size):
+					silent[next.level].queue.erase(chunk)
+			silent[next.level].cost.unmeasured += 1
+			flight = next
+		check(blind_ok, "%s: with no GPU time every plan is one pass of the smallest tile and the bake never stops" % detail)
+		check(silent.all(func(level: LandBakePlan.LevelState) -> bool: return level.queue.is_empty()),
+			"%s: with no GPU time the levels still fill" % detail)
+		check(LandBakePlan.blind(silent), "%s: a bake that never got a reading is known as blind" % detail)
 	end_test(0)
