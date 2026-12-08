@@ -272,10 +272,11 @@ func check_gates(map: MapCatalogue, overlay: MapOverlay) -> String:
 		var side: int = Grid.SIDES.find(way.direction())
 		check(view.boundary_styles[side] == "fence" and view.wall_groups[side].get_node_or_null("DoorArch") == null,
 			"The side of the gate in %s is a fence, no stone: %s" % [id, view.boundary_styles[side]])
-		check(way.shown == WayObject.LEAF and not WayFixture.pieces(way).is_empty(), "and the gate stands shut in %s" % id)
+		var seat: WayObject = seat_of(map, overlay, way)
+		check(seat.shown == WayObject.LEAF and not WayFixture.pieces(seat).is_empty(), "and the gate stands shut in %s" % id)
 		if id == "90":
 			check(label_text(way) == "◇ gate", "and \"◇ gate\" over the secret one: %s" % label_text(way))
-		check_state(map, way, id)
+		check_state(map, seat, id)
 		free_view(way)
 	var castle: WayObject = way_of(map, overlay, "80")
 	check(view_of(castle).boundary_styles[2] == "stone" and castle.shown == WayObject.LEAF, "The gate in the castle wall stays in dressed stone")
