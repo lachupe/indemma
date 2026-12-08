@@ -181,20 +181,28 @@ def selected_rooms(layout_rooms, opened, frame_id, map_rooms):
     return selected
 
 
+def footprints_overlap(first, second):
+    x, y, w, h = first
+    tx, ty, tw, th = second
+    return min(x + w, tx + tw) - max(x, tx) > EPS and min(y + h, ty + th) - max(y, ty) > EPS
+
+
 def exit_touches(drawn, room_id, target, direction):
     if direction not in "ud":
         return target in drawn.beside(room_id, direction)
     if drawn.cell(target)[2] - drawn.cell(room_id)[2] != (1 if direction == "u" else -1):
         return False
-    x, y, w, h = drawn.rect(room_id)
-    tx, ty, tw, th = drawn.rect(target)
-    return min(x + w, tx + tw) - max(x, tx) > EPS and min(y + h, ty + th) - max(y, ty) > EPS
+    return footprints_overlap(drawn.rect(room_id), drawn.rect(target))
+
+
+def drawn_layout(rooms):
+    cells = {room_id: (room["x"], room["y"], room["storey"]) for room_id, room in rooms.items()}
+    rects = {room_id: (r["x"] - r["w"] / 2, r["y"] - r["h"] / 2, r["w"], r["h"]) for room_id, r in rooms.items()}
+    return DrawnLayout(cells, rects)
 
 
 def selected_exits(rooms, map_rooms):
-    cells = {room_id: (room["x"], room["y"], room["storey"]) for room_id, room in rooms.items()}
-    rects = {room_id: (r["x"] - r["w"] / 2, r["y"] - r["h"] / 2, r["w"], r["h"]) for room_id, r in rooms.items()}
-    drawn = DrawnLayout(cells, rects)
+    drawn = drawn_layout(rooms)
     for room_id, room in rooms.items():
         for way in map_rooms[room_id].exits:
             direction = DIRECTIONS.get(way.dir)

@@ -1,0 +1,158 @@
+# tier: fast
+import json
+from datetime import datetime
+from http.client import HTTPConnection
+from threading import Thread
+from urllib.parse import urlencode
+
+import pytest
+
+from bake import map_seed
+from test_layout_editor_export import make_room, write_json
+from tools.layout_editor.server import LayoutEditorServer
+
+SPACE = "space:glass"
+DISPLAY = "The Glass Caves"
+WEST = "mume:81010"
+EAST = "mm:102"
+FAR = "mm:103"
+ABOVE = "mm:104"
+
+
+@pytest.fixture
+def editor(tmp_path, monkeypatch):
+    seed_path = tmp_path / "seed"
+    map_seed.write(seed_path, map_seed.Seed([], [
+        make_room(101, WEST, "Western Ledge", [("east", [102, 103], ["EXIT"]), ("up", [104], ["EXIT"])]),
+        make_room(102, EAST, "Eastern Ledge"),
+        make_room(103, FAR, "Far Landing"),
+        make_room(104, ABOVE, "Upper Landing"),
+    ], []))
+    layout = tmp_path / "layout.json"
+    write_json(layout, {
+        "spaces": {SPACE: {"display": DISPLAY}},
+        "rooms": {
+            101: [SPACE, SPACE, "(0, 0)", 0, "(1, 1)", False],
+            102: [SPACE, SPACE, "(1, 0)", 0, "(1, 1)", False],
+            103: [SPACE, SPACE, "(2, 0)", 0, "(0.5, 0.5)", False],
+            104: [SPACE, SPACE, "(0, 0)", 1, "(1, 1)", False],
+        },
+    })
+    assets = tmp_path / "tools/layout_editor"
+    page = assets / "page"
+    page.mkdir(parents=True)
+    (page / "index.html").write_text("<p>Layout editor</p>", encoding="utf-8")
+    (page / "editor.js").write_text("export {};", encoding="utf-8")
+    vendor = assets / "vendor"
+    vendor.mkdir()
+    (vendor / "three.js").write_text("export {};", encoding="utf-8")
+    (page / "outside.json").symlink_to(layout)
+    monkeypatch.setenv("MUME_STORAGE", str(tmp_path / "storage"))
+    with LayoutEditorServer(layout, port=0, root=tmp_path, map_path=seed_path) as server:
+        thread = Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01})
+        thread.start()
+        try:
+            yield server.server_port, tmp_path / "storage/layout-drafts"
+        finally:
+            server.shutdown()
+            thread.join()
+
+
+def request(editor, method, route, document=None):
+    connection = HTTPConnection("127.0.0.1", editor[0], timeout=5)
+    try:
+        body = json.dumps(document) if document is not None else None
+        connection.request(method, route, body, {"Content-Type": "application/json"})
+        response = connection.getresponse()
+        data = response.read()
+        if response.getheader("Content-Type") == "application/json":
+            data = json.loads(data)
+        return response.status, data
+    finally:
+        connection.close()
+
+
+def open_layout(editor):
+    status, data = request(editor, "GET", "/api/open?" + urlencode({"name": DISPLAY}))
+    assert status == 200
+    return data
+
+
+def move(key, x, y=0, storey=0, w=0.5, h=0.5):
+    return {"key": key, "x": x, "y": y, "storey": storey, "w": w, "h": h}
+
+
+def test_open_and_serve_static_files(editor):
+    view = open_layout(editor)
+    assert view["open"] == {"requested": DISPLAY, "kind": "space", "id": SPACE, "name": DISPLAY}
+    assert view["frame"] == {"id": SPACE, "kind": "space", "grid": 1.0}
+    assert view["storeys"] == [0, 1]
+    assert [room["key"] for room in view["rooms"]] == [WEST, EAST, FAR, ABOVE]
+    assert request(editor, "GET", "/") == (200, b"<p>Layout editor</p>")
+    assert request(editor, "GET", "/editor.js?v=1") == (200, b"export {};")
+    assert request(editor, "GET", "/vendor/three.js") == (200, b"export {};")
+    status, error = request(editor, "GET", "/api/open?name=missing")
+    assert status == 400
+    assert "unknown space or area" in error["error"]
+
+
+def test_save_list_and_load_drafts(editor):
+    assert request(editor, "GET", "/api/drafts") == (200, [])
+    document = {
+        "open": DISPLAY,
+        "frame": open_layout(editor)["frame"],
+        "note": "Try a narrower ledge",
+        "words": "  Squeeze the ledge.\nKeep the stairs, please. é\n",
+        "moves": [move(EAST, 0.25)],
+    }
+    status, first = request(editor, "PUT", "/api/drafts/first-draft_1", document)
+    assert status == 200
+    assert datetime.fromisoformat(first["saved"]).utcoffset().total_seconds() == 0
+    assert first == {**document, "name": "first-draft_1", "saved": first["saved"]}
+    assert request(editor, "GET", "/api/drafts/first-draft_1") == (200, first)
+
+    status, second = request(editor, "PUT", "/api/drafts/second", {**document, "moves": []})
+    assert status == 200
+    assert request(editor, "GET", "/api/drafts") == (200, [
+        {"name": "second", "open": DISPLAY, "saved": second["saved"], "moves": 0},
+        {"name": "first-draft_1", "open": DISPLAY, "saved": first["saved"], "moves": 1},
+    ])
+    _, drafts = editor
+    assert sorted(path.name for path in drafts.iterdir()) == ["first-draft_1.json", "second.json"]
+    assert json.loads((drafts / "first-draft_1.json").read_text(encoding="utf-8")) == first
+
+    status, updated = request(editor, "PUT", "/api/drafts/first-draft_1", {**first, "note": "Revised"})
+    assert status == 200
+    assert updated["saved"] != first["saved"]
+    assert request(editor, "GET", "/api/drafts/first-draft_1") == (200, updated)
+
+
+@pytest.mark.parametrize(("method", "route", "expected"), [
+    ("PUT", "/api/drafts/bad%20name", 400),
+    ("GET", "/api/drafts/%2e%2e%2Flayout", 400),
+    ("GET", "/api/drafts/missing", 404),
+    ("GET", "/%2e%2e/vendor/three.js", 403),
+    ("GET", "/vendor/%2e%2e/page/index.html", 403),
+    ("GET", "/outside.json", 403),
+])
+def test_errors_are_json(editor, method, route, expected):
+    status, error = request(editor, method, route)
+    assert status == expected
+    assert isinstance(error["error"], str)
+
+
+def test_check_uses_footprints_and_exported_exits(editor):
+    assert request(editor, "POST", "/api/check", {"open": DISPLAY, "moves": []}) == (
+        200, {"overlaps": [], "broken": [], "joined": []},
+    )
+    document = {"open": DISPLAY, "moves": [move(EAST, 0.25), move(FAR, 0.75)]}
+    assert request(editor, "POST", "/api/check", document) == (200, {
+        "overlaps": [[EAST, WEST]],
+        "broken": [{"from": WEST, "to": EAST, "dir": "e", "ud": False, "touching": False}],
+        "joined": [{"from": WEST, "to": FAR, "dir": "e", "ud": False, "touching": True}],
+    })
+    view = open_layout(editor)
+    assert next(room for room in view["rooms"] if room["key"] == EAST)["x"] == 1
+    status, error = request(editor, "POST", "/api/check", {"open": DISPLAY, "moves": [move("mm:999", 0)]})
+    assert status == 400
+    assert "outside the opened layout" in error["error"]
