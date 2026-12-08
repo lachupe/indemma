@@ -97,11 +97,15 @@ static func _table(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 		for key: Variant in catalogue.rooms:
 			layout[str(key)] = LAYOUT_ROOMS.room_of(catalogue, catalogue.layout, str(key))
 	var trees: Array[String] = []
+	var people: Dictionary = {}
 	for key: Variant in catalogue.rooms:
 		if RoomFacts.up_a_tree(catalogue, overlay, str(key)):
 			trees.append(str(key))
+		var folk: String = PlacePeople.of(catalogue, str(key))
+		if not folk.is_empty():
+			people[str(key)] = [folk, PlacePeople.by(catalogue, str(key))]
 	var given: String = JSON.stringify({"rooms": catalogue.rooms, "overlay": overlay.data, "layout": layout, "paths_drawn": paths_drawn,
-		"found": {"facts": {"aloft": trees}}})
+		"found": {"facts": {"aloft": trees}}, "people": people})
 	var hashing := HashingContext.new()
 	hashing.start(HashingContext.HASH_SHA256)
 	hashing.update((code_key() + "\n" + given).to_utf8_buffer())
