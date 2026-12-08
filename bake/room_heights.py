@@ -740,7 +740,7 @@ def flat_clusters(rooms, height, members, left_out):
     built or dug follows the land room by room."""
     clusters = []
     seen = set()
-    for start in members:
+    for start in sorted(members):
         if start in seen or start in left_out or rooms[start]["terrain"] not in ENCLOSED_TERRAIN:
             continue
         group, queue = {start}, [start]

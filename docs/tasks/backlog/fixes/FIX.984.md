@@ -1,7 +1,7 @@
 ---
 id: "FIX.984"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "bake"
 renamed_from: []
@@ -41,11 +41,20 @@ tests/test_land_stage.py under tools/py_tests.sh (random seed), twice.
 - 2026-12-07, the Bake reshaping coordinator through the laptop coordinator: file as P2, bake reproducibility (the land-store-out
   worker's finding). The bake pins PYTHONHASHSEED=0 (tools/world_bake.py, bake/surface_bake.py, bake/transform.py).
 
+- Found (arch worker, 2026-12-07): two walks in set or dict order, both in the land code, not the fixture.
+  - bake/room_heights.py flat_clusters() walked `members` (the body, a set). With one-way exits, the room a walk starts from decides the
+    groups, so the cluster count (31 vs 30) and the levels moved with the seed: 56 room heights off by up to 2.6, and the surface by up to 5.1.
+  - bake/land_lay.py laid() walked `height` in its dict order, so rooms_height's keys and each texel's sum came in that order. Now it walks
+    `height` sorted and writes the texels sorted.
+  With both sorted, all 76 compared fields of the stage (four shapes) are equal under seeds 1, 2, 3 and 7.
+- The real bake pins seed 0, so its bytes may move once (the clusters now start from the sorted body): the change rides a package's bake.
+
 ## Handoff / resume
 
-Updated: 2026-12-07
-Commit: none
-Implemented: none
-Validation: none
-Next action: run the fixture's land stage under seeds 1 and 2 and diff the outputs to the first set iteration that differs
-Blockers / unverified: whether the leak is in the fixture or the stage
+Updated: 2026-12-07 CET (arch worker)
+Commit: fix/land-seed-order
+Implemented: flat_clusters() walks the body sorted; laid() walks the heights sorted and writes rooms_height in texel order;
+tests/test_land_stage.py test_the_same_land_under_any_hash_seed (two subprocesses, seeds 1 and 2; fails on the old code).
+Validation: tests/test_land_stage.py, test_land_lay.py, test_room_heights.py, test_story_*.py pass.
+Next action: land with a package's bake (the land's bytes may move); then FIX.365's unpinned bake.
+Blockers / unverified: the bake under a seed other than 0 (FIX.365's step).

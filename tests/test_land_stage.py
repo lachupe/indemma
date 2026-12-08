@@ -7,6 +7,7 @@ import dataclasses
 import os
 import random
 import struct
+import subprocess
 import sys
 import tempfile
 import time
@@ -241,6 +242,25 @@ class TheLandStage(unittest.TestCase):
         self.stage(stage=None)
         self.assertFalse(os.path.exists(self.store))
         self.assertFalse([line for line in self.said if "pieces of" in line])
+
+    def test_the_same_land_under_any_hash_seed(self):
+        digests = [subprocess.run([sys.executable, "-c", SEED_RUN], cwd=PROJECT, env=dict(os.environ, PYTHONHASHSEED=seed), check=True,
+                                  capture_output=True, text=True).stdout for seed in ("1", "2")]
+        self.assertEqual(digests[0], digests[1])
+        self.assertTrue(digests[0].strip())
+
+
+SEED_RUN = """
+import hashlib, os, sys
+sys.path.insert(0, os.getcwd())
+from tests import test_land_stage as T
+case = T.TheLandStage("test_no_store_no_pieces")
+case.setUp()
+os.environ.pop("MUME_BAKE_STORE", None)
+for relief, change in T.SHAPES[:2]:
+    print(hashlib.sha1(repr(T.state(case.stage(1, relief, stage=None, change=change))).encode()).hexdigest())
+case.doCleanups()
+"""
 
 
 if __name__ == "__main__":
