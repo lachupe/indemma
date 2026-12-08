@@ -69,7 +69,31 @@ func cover_all(detail: String, levels: Array[LandBakePlan.LevelState]) -> void:
 	for index: int in range(levels.size()):
 		check(levels[index].queue.is_empty(), "%s: every chunk of level %d's square is covered by the tiles planned" % [detail, index])
 
+func held_bits_are_one_a_chunk() -> void:
+	for detail: String in LandBakeScript.DETAIL_TEXELS:
+		var texels: int = LandBakeScript.DETAIL_TEXELS[detail]
+		var seen: Dictionary[Vector2i, Vector2i] = {}
+		var own: bool = true
+		var wraps: bool = true
+		var fits: bool = true
+		for index: int in range(LandBakeScript.LEVEL_UNITS.size()):
+			var chunks: int = LandBakeScript.level_chunks(index, texels)
+			fits = fits and chunks <= LandBakeScript.HELD_ROWS and chunks <= 32
+			for j: int in range(chunks):
+				for i: int in range(chunks):
+					var chunk := FIRST + Vector2i(i, j)
+					var at: Vector2i = LandBakeScript.held_bit(index, chunks, chunk)
+					own = own and not seen.has(at)
+					seen[at] = chunk
+					fits = fits and at.y >= 0 and at.y < 32 and at.x >= index * LandBakeScript.HELD_ROWS \
+						and at.x < (index + 1) * LandBakeScript.HELD_ROWS
+					wraps = wraps and LandBakeScript.held_bit(index, chunks, chunk + Vector2i(chunks, -chunks)) == at
+		check(own, "%s: every chunk of a level's window has its own bit, apart from every other level's" % detail)
+		check(fits, "%s: a level's bits lie in its own rows of the held array, 32 to a row" % detail)
+		check(wraps, "%s: a chunk a window away takes the same bit (the level wraps)" % detail)
+
 func run() -> void:
+	held_bits_are_one_a_chunk()
 	var count: int = LandBakeScript.LEVEL_UNITS.size()
 	var smallest: int = LandBakePlan.TILE_CHUNKS[0]
 	for detail: String in LandBakeScript.DETAIL_TEXELS:

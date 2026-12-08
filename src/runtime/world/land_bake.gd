@@ -589,10 +589,14 @@ func copy_pending() -> void:
 	if copied:
 		push_held()
 
+static func held_bit(index: int, chunks: int, chunk: Vector2i) -> Vector2i:
+	var slot := Vector2i(posmod(chunk.x, chunks), posmod(chunk.y, chunks))
+	return Vector2i(index * HELD_ROWS + slot.y, slot.x)
+
 func hold(index: int, slot: Vector2i, on: bool) -> void:
-	var at: int = index * HELD_ROWS + slot.y
-	var bit: int = 1 << slot.x
-	_held[at] = (_held[at] | bit) if on else (_held[at] & ~bit)
+	var at: Vector2i = held_bit(index, levels[index].chunks, slot)
+	var bit: int = 1 << at.y
+	_held[at.x] = (_held[at.x] | bit) if on else (_held[at.x] & ~bit)
 
 func push_held() -> void:
 	for material: ShaderMaterial in materials:
@@ -648,7 +652,7 @@ func bind() -> void:
 			rects.append(Vector4(origin.x, origin.y, level.units, level.texels))
 			far.append(level_array(index))
 			layer.append(level_layer(index))
-			row.append(index * HELD_ROWS)
+			row.append(held_bit(index, level.chunks, Vector2i.ZERO).x)
 			chunks.append(level.chunks)
 		var material: ShaderMaterial = materials[ring]
 		if not _arrays.is_empty():
