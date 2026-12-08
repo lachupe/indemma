@@ -4,8 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 97, gate 26, package 0, baking 0, shots 33, live 0, user 28 (184 in flight).
-Counts: fixing 97, gate 25, package 0, baking 0, shots 30, live 0, user 28 (180 in flight).
+Counts: fixing 97, gate 27, package 0, baking 0, shots 33, live 0, user 28 (185 in flight).
 
 ## fixing (97) — a worker is on it
 
@@ -107,8 +106,7 @@ Counts: fixing 97, gate 25, package 0, baking 0, shots 30, live 0, user 28 (180 
 - [MAPEDIT.1317](../../docs/tasks/backlog/mapedits/MAPEDIT.1317.md) why are this walls used in thie internals of this city? (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [FIX.726](../../docs/tasks/backlog/fixes/FIX.726.md) 113239 S: its closed side is keyed on 113238's line 3 cells away (a o… (open, P3) — no branch — verification 2026-12-01: failed, see the record
 
-## gate (26) — branch pushed, waiting for or in the quick gate
-## gate (25) — branch pushed, waiting for or in the quick gate
+## gate (27) — branch pushed, waiting for or in the quick gate
 
 - [FIX.996](../../docs/tasks/backlog/fixes/FIX.996.md) macOS Intel release crashes at start-up in the shader warm-up (SIGILL… (open, P0) — claude/fix-996-patch-draw-bounded-09038f — no note
 - [FEAT.556](../../docs/tasks/backlog/features/FEAT.556.md) A Minimum graphics preset, applied before the first start on fragile… (open, P1) — claude/feat-556-launcher-graphics-a19577 — no note
