@@ -10,7 +10,7 @@
 # The land step is bake/release.sh --out (a trial: every step replays from the piece store what did not move). It runs the found
 # refresh only when the branch changed a hand layer (below), never the store push, a census or a suite; the full checks stay with the landing package (or --verify, below).
 #
-#   --steps=LIST  what to bake: edges (tools/edges_bake.sh: the edge table, a Godot start, 2-4 minutes), sides (the python side
+#   --steps=LIST  what to bake: edges (the people and rooms layout steps, then the edge step, in the order bake/recipe.py inputs gives), sides (the python side
 #                 pass on it: sides.json and side_pieces.bin, about a minute), land (the whole trial bake, bake/release.sh --out
 #                 --no-verify, which includes edges and sides), play (the play zones alone, bake/play_zones.py: play_zones.json from
 #                 the hand's rows and the cave hook, a second; FEAT.268; land includes it). props is not previewable (it writes data/overlays): refused.
@@ -161,7 +161,15 @@ esac
 # --- the commands ----------------------------------------------------------------------------------------------------------
 logs="$out/logs"
 cmd_land=(bake/release.sh --run "--out=$out" "--map=$map" --no-verify)
-cmd_edges=(tools/edges_bake.sh "--map=$map" "--out=$out/edges.json.gz")
+cmd_people=() cmd_layout=() cmd_edges=()
+while IFS=$'\t' read -r title line; do
+  eval "words=($line)"
+  case "$title" in
+    people*) cmd_people=("${words[@]}") ;;
+    "rooms layout"*) cmd_layout=("${words[@]}") ;;
+    edges*) cmd_edges=("${words[@]}") ;;
+  esac
+done < <(python3 bake/recipe.py inputs "--map=$map" "--work=$out/inputs")
 cmd_edge_land=(python3 -m bake.transform_edge_land "--map=$map" "--land=$root/data/world" "--out=$out/edges.json.gz")
 # the shipped land's coarse-body marks onto the edge step's table (the land is not baked again: its bodies stand as shipped)
 cmd_edge_marks=(python3 -m bake.coarse_bodies carry "$root/data/world/edges.json.gz" "$out/edges.json.gz" "$out/edges.json.gz")
@@ -188,7 +196,7 @@ else echo "preview_bake: bake: ${plan:-nothing} ($reason)"; fi
 if (( dry )); then
   echo "preview_bake: dry run, planned commands (nothing is written):"
   if (( land )); then plain "${cmd_land[@]}"; fi
-  if (( edges )); then plain "${cmd_edges[@]}"; plain "${cmd_edge_land[@]}"; plain "${cmd_edge_marks[@]}"; fi
+  if (( edges )); then plain "${cmd_people[@]}"; plain "${cmd_layout[@]}"; plain "${cmd_edges[@]}"; plain "${cmd_edge_land[@]}"; plain "${cmd_edge_marks[@]}"; fi
   if (( sides )); then plain "${cmd_compose[@]}"; plain "${cmd_pieces[@]}"; fi
   [[ -n "$smoke_name" ]] && show "${cmd_smoke[@]}"
   [[ -n "$capture" ]] && { printf '    CAPTURE_VIEWS=%q MUME_WORLD_FINE=%q' "${CAPTURE_VIEWS:-play,wide}" "$out"; printf ' %q' "${cmd_capture[@]}"; echo; }
@@ -296,7 +304,10 @@ if (( land || edges || sides || play )); then
     link_world
   else
     link_world
-    if (( edges )); then unlink_output edges.json.gz; run_step edges "${cmd_edges[@]}"; run_step edge_land "${cmd_edge_land[@]}"; run_step edge_marks "${cmd_edge_marks[@]}"; fi
+    if (( edges )); then
+      mkdir -p "$out/inputs/no_land"
+      run_step people "${cmd_people[@]}"; run_step layout "${cmd_layout[@]}"
+      unlink_output edges.json.gz; run_step edges "${cmd_edges[@]}"; run_step edge_land "${cmd_edge_land[@]}"; run_step edge_marks "${cmd_edge_marks[@]}"; fi
     if (( sides )); then
       [[ -f "$out/edges.json.gz" && ! -L "$out/edges.json.gz" ]] || echo "preview_bake: sides on the shipped edge table (no edge step in this output)"
       unlink_output sides.json side_pieces.bin side_ways.json.gz frame_land.bin
