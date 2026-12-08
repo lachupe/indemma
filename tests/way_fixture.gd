@@ -39,23 +39,6 @@ static func row_between(room_id: String, side: int, other: String, leaf: Diction
 			"b": {"room": other, "frame": "world", "dir": Grid.SIDES[back], "exit": true, "secret": secret and both, "cover": cover if both else null, "wall": "kit",
 				"window": {"at": [-out.x * 2.0, out.z * 2.0], "width": width, "height": height, "depth": depth}}}}
 
-static func row_of_door(view: MapRoomView, side: int, other: String, door: Dictionary, width: float = 1.4, height: float = 2.4,
-		catalogue: MapCatalogue = null) -> Dictionary:
-	var room_id: String = view.id
-	var leaf: Dictionary = {"kind": str(door.get("leaf", "plank")), "material": str(door.get("material", "timber")),
-			"found_leaf": str(door.get("found_leaf", "")), "found_material": str(door.get("found_material", "")), "cover": str(door.get("cover", "")),
-			"hinge": "a", "size": [width, height]}
-	var edge: Dictionary = {"a": room_id, "dir_a": Grid.SIDES[side], "kit_a": {"kit": str(door.get("kit", "")), "family": str(door.get("family", ""))}}
-	WaySides.leaf_details(leaf, door, edge, catalogue, {})
-	var secret: bool = bool(door.get("secret", false))
-	var row: Dictionary = row_between(room_id, side, other, leaf, secret, width, height, 0.6, true)
-	if secret:
-		var cover: Dictionary = {"of": "leaf" if str(door.get("leaf", "")) in ["growth", "thicket", "boulder", "rock", "branches", "burrow", "heap"] else "wall",
-				"kit": "", "look": "", "family": "", "walls": ""}
-		row["faces"]["a"]["cover"] = cover
-		row["faces"]["b"]["cover"] = cover
-	return row
-
 ## Hangs face a of `row` under `view` as hang_all() does (holder, ground, label, follow) and returns it. The look reads the row alone.
 static func hang(view: MapRoomView, catalogue: MapCatalogue, doors: Node, row: Dictionary, _overlay: MapOverlay = null) -> WayObject:
 	var way: WayObject = WayObject.make(row, "a")

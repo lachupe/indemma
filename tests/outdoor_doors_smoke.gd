@@ -40,9 +40,7 @@ const WayFixture = preload("res://tests/way_fixture.gd")
 
 var failed: bool = false
 var doors: WayFixture.FakeDoors
-## The door records the rooms give with Discovery mode off, by room (the rows the bake writes come from the same records): with it on, an
-## unfound secret has no record to read.
-var records: Dictionary = {}
+var spare: Array[MapRoomView] = []
 
 func _initialize() -> void: call_deferred("run")
 
@@ -151,11 +149,7 @@ func run() -> void:
 		and MapPresentation.built_look("gate", "", ["FIELD", "FIELD"]) == "fence", "A gate of stone is never a timber gate in a fence")
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
-	check_eq(BakedFixture.edges(map, overlay), "", "the made-up map's edges are baked")
-	for id: String in map.rooms:
-		for side: int in [0, 2]:
-			if map.rooms[id]["exits"].has(Grid.SIDES[side]):
-				records[id] = EdgeWays.door_on(map, BakedFixture.baking(overlay), id, side)
+	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges and ways are baked")
 	doors = WayFixture.FakeDoors.new()
 	root.add_child(doors)
 	var said: PackedStringArray = []
@@ -171,23 +165,35 @@ func run() -> void:
 	PlacePeople.reset()
 	end_test(1 if failed else 0)
 
-## The room `id` built and its east (or, for an odd id, west) way hung as WayObject draws it from the door record.
 func way_of(map: MapCatalogue, overlay: MapOverlay, id: String) -> WayObject:
 	var side: int = 2 if int(id) % 2 == 0 else 0
 	var view := MapRoomView.new()
 	root.add_child(view)
 	view.build_map_room(map, overlay, id)
 	RoomMaterials.dress(view, map, overlay)
-	var other: String = str(int(id) + (1 if side == 2 else -1))
-	return WayFixture.hang(view, map, doors, WayFixture.row_of_door(view, side, other, records.get(id, {}), 1.4, 2.4, map), overlay)
+	return WayFixture.way_on(view, side, doors)
+
+func seat_of(map: MapCatalogue, overlay: MapOverlay, way: WayObject) -> WayObject:
+	var hinge: String = WayObject.hinge_of(way.row)
+	if hinge == way.face:
+		return way
+	var seat_room: String = str((way.row["faces"][hinge] as Dictionary).get("room", ""))
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.build_map_room(map, overlay, seat_room)
+	RoomMaterials.dress(view, map, overlay)
+	spare.append(view)
+	return WayFixture.way_on(view, Grid.SIDES.find(str((way.row["faces"][hinge] as Dictionary).get("dir", ""))), doors)
 
 func view_of(way: WayObject) -> MapRoomView:
 	return way.get_parent().get_parent() as MapRoomView
 
 func free_view(way: WayObject) -> void:
 	view_of(way).free()
+	for view: MapRoomView in spare:
+		view.free()
+	spare.clear()
 
-## The names of the pieces a way's leaf holds, trailing digits off.
 func piece_names(way: WayObject, node_name: String = WayObject.LEAF_NODE) -> PackedStringArray:
 	var names: PackedStringArray = []
 	var node: Node = way.get_node_or_null(node_name)
@@ -199,10 +205,9 @@ func piece_names(way: WayObject, node_name: String = WayObject.LEAF_NODE) -> Pac
 func label_text(way: WayObject) -> String:
 	return way.label.text if way.label != null else ""
 
-## Open (from either room) a way's window holds nothing; shut it holds its leaf again: the one rule of a door's state.
 func check_state(map: MapCatalogue, way: WayObject, id: String) -> void:
-	var face: Dictionary = way.row["faces"]["a"]
-	var key: String = doors.key_of(map, id)
+	var face: Dictionary = way.row["faces"][way.face]
+	var key: String = doors.key_of(map, str(face["room"]))
 	doors.open(key, str(face["dir"]), true)
 	check(way.shown == WayObject.NOTHING and WayFixture.pieces(way).is_empty(), "Open, the window of %s holds nothing" % id)
 	doors.open(key, str(face["dir"]), false)
@@ -227,8 +232,9 @@ func check_burrow(map: MapCatalogue, overlay: MapOverlay) -> String:
 			"and the mouth is an opening's dark (OpeningDark, FIX.715) in %s" % id)
 		check(way.label == null or not way.label.visible, "and no words stand over the unfound one in %s" % id)
 		DiscoveryPolicy.of(map).learn(id, "east" if int(id) % 2 == 0 else "west")
-		check(way.shown == WayObject.LEAF and way.find_child(WayObject.COVER_NODE, true, false) == null and not WayFixture.pieces(way).is_empty(),
-			"Found, the cover is gone and the leaf stands in %s: %s" % [id, way.shown])
+		var seat: WayObject = seat_of(map, overlay, way)
+		check(seat.shown == WayObject.LEAF and seat.find_child(WayObject.COVER_NODE, true, false) == null and not WayFixture.pieces(seat).is_empty(),
+			"Found, the cover is gone and the leaf stands in %s: %s" % [id, seat.shown])
 		if id != "100":
 			var side: int = 2 if int(id) % 2 == 0 else 0
 			var entry: Dictionary = MapPresentation.door_entry(map, id, side, overlay)
@@ -236,7 +242,7 @@ func check_burrow(map: MapCatalogue, overlay: MapOverlay) -> String:
 			var words: String = "" if one_face else MapPresentation.door_label(entry)
 			check(label_text(way) == words and (words.is_empty() or (words.begins_with("◇ ") and way.label.visible)),
 				"and the map's name stands over it with a ◇ unless the words show one face only, in %s: %s" % [id, label_text(way)])
-		check_state(map, way, id)
+		check_state(map, seat, id)
 		free_view(way)
 	DiscoveryPolicy.of(map).configure(map, {}, false)
 	return "burrow"
@@ -248,11 +254,12 @@ func check_boulder(map: MapCatalogue, overlay: MapOverlay) -> String:
 	for id: String in ["70", "71"]:
 		var way: WayObject = way_of(map, overlay, id)
 		DiscoveryPolicy.of(map).learn(id, "east" if id == "70" else "west")
-		check(way.shown == WayObject.LEAF and WayFixture.looked(way), "The hidden boulder door draws its look of rocks in %s: %s" % [id, piece_names(way)])
-		check(WayFixture.pieces(way).all(func(leaf: MeshInstance3D) -> bool: return leaf.get_meta("made", "") == "rock" or leaf.get_meta("made", "") == ""),
+		var seat: WayObject = seat_of(map, overlay, way)
+		check(seat.shown == WayObject.LEAF and WayFixture.looked(seat), "The hidden boulder door draws its look of rocks in %s: %s" % [id, piece_names(seat)])
+		check(WayFixture.pieces(seat).all(func(leaf: MeshInstance3D) -> bool: return leaf.get_meta("made", "") == "rock" or leaf.get_meta("made", "") == ""),
 			"and nothing else but rock in %s" % id)
 		check(label_text(way) == "◇ boulder", "and \"◇ boulder\" over it in %s: %s" % [id, label_text(way)])
-		check_state(map, way, id)
+		check_state(map, seat, id)
 		free_view(way)
 	return "boulder"
 
