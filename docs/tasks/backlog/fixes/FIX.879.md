@@ -7,8 +7,8 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "91a2d3c27842 2026-12-05"
-stage: "shots"
-stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-08 91a2d3c27842 baa0a5a3894d43eb the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
+stage: "user"
 ---
 
 # FIX.879 — Ways trial 6 weak views: pale square on a deck (pair-down), eyes inside the hill (land-hole-up), no clear opening in dark shell holes

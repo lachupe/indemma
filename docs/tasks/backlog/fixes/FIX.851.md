@@ -1,17 +1,40 @@
 ---
 id: "FIX.851"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "1a58faa9d5db 2026-12-04"
-stage: "shots"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "f346b0811c88 2026-12-07 catacomb_entrance_smoke,cave_mouths_smoke,entrance_models_smoke,portal_icons_smoke,smial_roofs_smoke,space_model_smoke"
 ---
 
 # FIX.851 — Model lines drawn nowhere: 5 census rooms and 7 hand places (entrance_models_smoke drawn check, FIX.797 H1)
+
+## Shots proof handoff 2026-12-07
+
+Proof route: `entrance_models_smoke` on landed main, with the drawn-nowhere result at 0. The shots session names this in `prove_by` in commit `381d5580d`; the coordinator should retain that field when integrating these notes.
+
+For visual verification, prepare all twelve lines below from outside at eye height in daylight (hour 12.5), with the player in a neighbour room. The shots session judges the pictures.
+
+| Line | Model named by the record |
+|---|---|
+| Farmhouse, room 110974 / mume:13532070 | House_Ruined |
+| Watchtower, mume:14112993 | Tower_Small_Mannish |
+| Old Tree, mume:14160215 | Single_Tree_Hollow_Old |
+| Fortress, room 6561 / mume:1999421 | Numenorean_Tower_Ruined_Shell |
+| Decaying Building, mume:591037 | Ruined_Stone_Cottage |
+| space:dunlending-hut | Dunland_Round_House |
+| space:inside-a-dobac-hold, front room 18170 | Dunland_Round_House |
+| space:entrance-to-a-tunnel | Rock_Entrance_Free_Dark |
+| space:in-a-small-encampment | Dunland_Palisade_Gate |
+| space:savage-garden | Castle_Ruined_Broken_Road |
+| space:the-dwarven-halls-of-the-blue-mountains | Blue_Mountains_Hold |
+| space:the-old-castle | Overgrown_Watchtower |
+
+For a gem-fronted place, use the gem/fallback decision already recorded below when judging what should stand. The old castle's question about its model remains unresolved by this list. The earlier three-room capture does not cover these twelve lines.
+
 ## Goal and scope
 
 The first drawn check of the model lines (tests/entrance_models_smoke.gd drawn_checks(), FIX.797 H1) finds 12 lines whose model stands nowhere: 5 census room lines whose building MapRoof stands no model over (build_turf_model() adds nothing: mume:13532070 An Old Decaying Farmhouse House_Ruined, mume:14112993 Watchtower Tower_Small_Mannish, mume:14160215 Inside the Belly of an Old Tree Single_Tree_Hollow_Old, mume:1999421 Fortress Numenorean_Tower_Ruined_Shell, mume:591037 Decaying Building Ruined_Stone_Cottage) and 7 hand place lines whose world front draws no node with their file (space:dunlending-hut and space:inside-a-dobac-hold Dunland_Round_House, space:entrance-to-a-tunnel Rock_Entrance_Free_Dark, space:in-a-small-encampment Dunland_Palisade_Gate, space:savage-garden Castle_Ruined_Broken_Road, space:the-dwarven-halls-of-the-blue-mountains Blue_Mountains_Hold (drawn as a cave mouth with a frame), space:the-old-castle Overgrown_Watchtower; dunlending-hut and the-old-castle build no icon at all). The same before and after the census move.

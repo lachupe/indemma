@@ -27,6 +27,7 @@ GDScript, once (tests/test_way_records_contract.py).
 """
 from __future__ import annotations
 
+import collections
 import gzip
 import json
 import math
@@ -354,6 +355,55 @@ def take_in(world_dir, given=None, say=print):
     return len(ends(doc))
 
 
+def native(value):
+    """A value of Godot's JSON.from_native() (WayRecords.encode()'s `place`) as plain Python: Vector3 a tuple, PackedVector3Array a list of
+    tuples, a Dictionary a dict, "s:"/"f:"/"i:" strings their values."""
+    if isinstance(value, dict) and "type" in value and "args" in value:
+        kind, args = value["type"], value["args"]
+        if kind in ("Vector2", "Vector3"):
+            return tuple(float(native(a)) for a in args)
+        if kind in ("PackedVector3Array", "PackedVector2Array"):
+            step = 3 if kind == "PackedVector3Array" else 2
+            flat = [float(native(a)) for a in args]
+            return [tuple(flat[i:i + step]) for i in range(0, len(flat), step)]
+        if kind == "Dictionary":
+            return {native(args[i]): native(args[i + 1]) for i in range(0, len(args) - 1, 2)}
+        return [native(a) for a in args]
+    if isinstance(value, list):
+        return [native(a) for a in value]
+    if isinstance(value, str) and value[:2] in ("s:", "f:", "i:"):
+        return value[2:] if value[0] == "s" else (float(value[2:]) if value[0] == "f" else int(value[2:]))
+    return value
+
+
+def ground_way(end):
+    """The way over the ground an end records (GroundWays.plan()'s dict: piece, chosen_by, profile, stages, course, lo, hi), or None."""
+    if not end.get("ground"):
+        return None
+    place = native(end.get("place") or {})
+    return place.get("ground_way") if isinstance(place, dict) else None
+
+
+def seat_ground(world_dir, seated_path, say=print):
+    """The ends over the ground of `seated_path` (bake/steps/bake_ways.gd --seat=ground on `world_dir`) put in place of those of the
+    folder's records; every other end and the sides rows stay as the stages left them. A way over the ground on one land and not the
+    other is a ValueError naming it. The number of ends replaced."""
+    path = path_in(world_dir)
+    doc, seated = read(path), read(seated_path)["ends"]
+    old = {(k, d) for k, d, e in ends(doc) if e.get("ground")}
+    new = {(k, d) for k, room in seated.items() for d, e in room.items() if e.get("ground")}
+    if old != new:
+        raise ValueError("way records: over the ground on one land only: %s" % sorted(old ^ new)[:20])
+    for k, d in sorted(new):
+        doc["ends"][k][d] = seated[k][d]
+    write(path, doc)
+    from bake import godot_variant
+    godot_variant.write_twin(path)
+    kinds = collections.Counter(seated[k][d].get("way", "") for k, d in new)
+    say("way records: %d ends over the ground seated on the final land (%s)" % (len(new), ", ".join("%s %d" % kv for kv in sorted(kinds.items()))))
+    return len(new)
+
+
 FRONT_STAIRS = "front_stairs.json"
 
 
@@ -498,7 +548,13 @@ if __name__ == "__main__":
     shell.add_argument("--edges", required=True)
     shell.add_argument("--map", default=None)
     shell.add_argument("--out", required=True)
+    seat = sub.add_parser("seat-ground", help="put the ground ways seated on the final land into the world folder's records")
+    seat.add_argument("--world", required=True)
+    seat.add_argument("--seated", required=True)
     args = ap.parse_args()
+    if args.command == "seat-ground":
+        seat_ground(args.world, args.seated)
+        raise SystemExit(0)
     members = shell_members(args.edges, args.map)
     with open(args.out, "w", encoding="utf-8") as handle:
         json.dump(members, handle)

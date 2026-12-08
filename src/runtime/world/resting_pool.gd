@@ -104,7 +104,6 @@ func wake(id: String) -> void:
 	var view: MapRoomView = resting[id]
 	resting.erase(id)
 	window.views[id] = view
-	# A room built in steps whose plan has not come yet is finished here: it is drawn whole or not at all.
 	if view.plan_pending:
 		window.plans.finish(view)
 	view.visible = window.details_shown and not local_spaces.under_shell(view.id)

@@ -226,18 +226,6 @@
       "a mother eagle"
      ]
     },
-    "res://assets/creatures/silhouettes/cloud.tscn": {
-     "count": 3,
-     "mobs": [
-      "a grey cloud of mist"
-     ]
-    },
-    "res://assets/creatures/silhouettes/mound.tscn": {
-     "count": 1,
-     "mobs": [
-      "a tentacled beast"
-     ]
-    },
     "res://assets/creatures/tripo/Bat_Tripo.glb": {
      "count": 8,
      "mobs": [
@@ -3539,18 +3527,6 @@
       "a brutish forest troll"
      ]
     },
-    "res://assets/creatures/silhouettes/cloud.tscn": {
-     "count": 2,
-     "mobs": [
-      "a grey cloud of mist"
-     ]
-    },
-    "res://assets/creatures/silhouettes/mound.tscn": {
-     "count": 2,
-     "mobs": [
-      "a tentacled beast"
-     ]
-    },
     "res://assets/creatures/tripo/Bat_Tripo.glb": {
      "count": 15,
      "mobs": [
@@ -3971,12 +3947,6 @@
      "count": 1,
      "mobs": [
       "a middle-aged woman"
-     ]
-    },
-    "res://assets/creatures/silhouettes/fowl.tscn": {
-     "count": 2,
-     "mobs": [
-      "a seagull"
      ]
     },
     "res://assets/creatures/tripo/Bison_Sire_Tripo.glb": {
@@ -4982,12 +4952,6 @@
       "the ugly troll mother"
      ]
     },
-    "res://assets/creatures/silhouettes/cloud.tscn": {
-     "count": 2,
-     "mobs": [
-      "a grey cloud of mist"
-     ]
-    },
     "res://assets/creatures/tripo/Bison_Sire_Tripo.glb": {
      "count": 3,
      "mobs": [
@@ -5730,12 +5694,6 @@
       "a brutish forest troll"
      ]
     },
-    "res://assets/creatures/silhouettes/fowl.tscn": {
-     "count": 9,
-     "mobs": [
-      "a whimbrel"
-     ]
-    },
     "res://assets/creatures/tripo/Black_Ursus_Tripo.glb": {
      "count": 1,
      "mobs": [
@@ -6069,12 +6027,6 @@
      "count": 2,
      "mobs": [
       "the elven lieutenant"
-     ]
-    },
-    "res://assets/creatures/silhouettes/fowl.tscn": {
-     "count": 5,
-     "mobs": [
-      "a seagull"
      ]
     },
     "res://assets/creatures/tripo/Bat_Tripo.glb": {
@@ -7823,12 +7775,6 @@
      "count": 1,
      "mobs": [
       "a brutish forest troll"
-     ]
-    },
-    "res://assets/creatures/silhouettes/fowl.tscn": {
-     "count": 2,
-     "mobs": [
-      "a whimbrel"
      ]
     },
     "res://assets/creatures/tripo/Bat_Great_Tripo.glb": {
@@ -10001,12 +9947,6 @@
      "count": 1,
      "mobs": [
       "a tall and strong hunter"
-     ]
-    },
-    "res://assets/creatures/silhouettes/fowl.tscn": {
-     "count": 1,
-     "mobs": [
-      "a seagull"
      ]
     },
     "res://assets/creatures/tripo/Bear_Tripo.glb": {

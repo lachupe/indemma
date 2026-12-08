@@ -109,6 +109,11 @@ def ways(map, land, out, shell, edges, people=None, ledges=None):
             "--shell-rooms=%s" % shell, "--edges=%s" % edges] + (["--people=%s" % people] if people else []) + (["--ledges=%s" % ledges] if ledges else [])
 
 
+def seat(map, world, out, shell, edges, people=None):
+    return ["env", "MUME_WORLD_FINE=%s" % world, "./run.sh", "--headless", "--script", "bake/steps/bake_ways.gd", "--", "--map=%s" % map, "--out=%s" % out,
+            "--shell-rooms=%s" % shell, "--edges=%s" % edges, "--seat=ground"] + (["--people=%s" % people] if people else [])
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="what", required=True)
@@ -126,6 +131,9 @@ def main(argv=None):
     four = sub.add_parser("ways")
     for name in ("map", "land", "out", "shell", "edges", "people", "ledges"):
         four.add_argument("--" + name)
+    five = sub.add_parser("seat")
+    for name in ("map", "world", "out", "shell", "edges", "people"):
+        five.add_argument("--" + name)
     a = parser.parse_args(argv)
     if a.what == "command":
         lines = command(a.tier, a.map, a.out, arda=a.arda, settle=a.settle, census=a.census, edges=a.edges, readings=a.readings, resume=a.resume,
@@ -138,6 +146,8 @@ def main(argv=None):
             print("%s\t%s" % (name, " ".join(shlex.quote(word) for word in line)))
     elif a.what == "ways":
         print("\n".join(ways(a.map, a.land, a.out, a.shell, a.edges, a.people, a.ledges)))
+    elif a.what == "seat":
+        print("\n".join(seat(a.map, a.world, a.out, a.shell, a.edges, a.people)))
     else:
         print("\n".join(ledges(a.map, a.land, a.out)))
     return 0

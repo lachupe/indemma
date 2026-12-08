@@ -6,10 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "fix/riding-players"
-stage_note: "needs a live ride (money or the user)"
 landed: "6892878c8527 2026-12-03"
+asked_user: "2026-12-08 6892878c8527 58cff244bf470027 the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
+stage: "user"
+branch: "fix/riding-players"
 ---
 
 # FIX.831 — Riding players are not drawn on their mounts: MUME says who rides only in the room line ("ridden by you"), never a riding field
