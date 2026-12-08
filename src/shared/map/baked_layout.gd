@@ -39,16 +39,17 @@ const CLASSES: Dictionary = {
 
 static func state_of(catalogue: MapCatalogue, refused: Array[String]) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
+	var seen: Dictionary = {}
 	var fields: Dictionary = {}
 	for name: StringName in FIELDS:
-		fields[str(name)] = _encode_field(layout.get(name), name, refused)
+		fields[str(name)] = _encode_field(layout.get(name), name, refused, seen)
 	var metas: Dictionary = {}
 	for name: StringName in METAS:
 		if layout.has_meta(name):
-			metas[str(name)] = _encode_field(layout.get_meta(name), name, refused)
+			metas[str(name)] = _encode_field(layout.get_meta(name), name, refused, seen)
 	var held: Dictionary = {}
 	for name: StringName in CATALOGUE_FIELDS:
-		held[str(name)] = _encode_field(catalogue.get(name), name, refused)
+		held[str(name)] = _encode_field(catalogue.get(name), name, refused, seen)
 	var ids: Array = catalogue.rooms.keys()
 	ids.sort()
 	return {"rooms": catalogue.rooms.size(), "room_ids": ids, "layout": fields, "meta": metas, "catalogue": held}
@@ -64,9 +65,9 @@ static func write(catalogue: MapCatalogue, folder: String) -> String:
 	return ""
 
 
-static func _encode_field(value: Variant, name: StringName, refused: Array[String]) -> Variant:
+static func _encode_field(value: Variant, name: StringName, refused: Array[String], seen: Dictionary) -> Variant:
 	var before: int = refused.size()
-	var kept: Variant = encode(value, refused)
+	var kept: Variant = encode(value, refused, false, seen)
 	for at: int in range(before, refused.size()):
 		refused[at] = "%s: %s" % [name, refused[at]]
 	return kept
@@ -96,22 +97,23 @@ static func fill(catalogue: MapCatalogue, state: Dictionary) -> String:
 		return "the baked layout (%s) was not made for this map (%d of its %d rooms here): run the bake" % [FILE, known, ids.size()]
 	var layout: MapLayout = catalogue.layout
 	var refused: Array[String] = []
+	var made: Dictionary = {}
 	var fields: Dictionary = state.get("layout", {})
 	for name: StringName in FIELDS:
 		if fields.has(str(name)):
-			_take(layout, name, fields[str(name)], refused)
+			_take(layout, name, fields[str(name)], refused, made)
 	var metas: Dictionary = state.get("meta", {})
 	for name: StringName in METAS:
 		if metas.has(str(name)):
-			layout.set_meta(name, decode(metas[str(name)], refused))
+			layout.set_meta(name, decode(metas[str(name)], refused, made))
 	var held: Dictionary = state.get("catalogue", {})
 	for name: StringName in CATALOGUE_FIELDS:
 		if held.has(str(name)):
-			_put(catalogue, name, decode(held[str(name)], refused))
+			_put(catalogue, name, decode(held[str(name)], refused, made))
 	return _refuse("the baked layout cannot be read", refused) if not refused.is_empty() else ""
 
 
-static func encode(value: Variant, refused: Array[String], typed: bool = false) -> Variant:
+static func encode(value: Variant, refused: Array[String], typed: bool = false, seen: Dictionary = {}) -> Variant:
 	match typeof(value):
 		TYPE_NIL, TYPE_BOOL, TYPE_STRING:
 			return value
@@ -170,7 +172,7 @@ static func encode(value: Variant, refused: Array[String], typed: bool = false) 
 			var element_typed: bool = array.is_typed()
 			var items: Array = []
 			for item: Variant in array:
-				items.append(encode(item, refused, element_typed))
+				items.append(encode(item, refused, element_typed, seen))
 			return items
 		TYPE_DICTIONARY:
 			var dictionary: Dictionary = value
@@ -184,25 +186,25 @@ static func encode(value: Variant, refused: Array[String], typed: bool = false) 
 			if plain:
 				var out: Dictionary = {}
 				for key: Variant in dictionary:
-					out[str(key)] = encode(dictionary[key], refused, values_typed)
+					out[str(key)] = encode(dictionary[key], refused, values_typed, seen)
 				return out
 			var keys: Array = []
 			var values: Array = []
 			for key: Variant in dictionary:
-				keys.append(encode(key, refused, keys_typed))
-				values.append(encode(dictionary[key], refused, values_typed))
+				keys.append(encode(key, refused, keys_typed, seen))
+				values.append(encode(dictionary[key], refused, values_typed, seen))
 			return {TAG: "d", "k": keys, "v": values}
 		TYPE_OBJECT:
-			return _encode_object(value, refused)
+			return _encode_object(value, refused, seen)
 	refused.append("a value of type %s" % type_string(typeof(value)))
 	return null
 
 
-static func decode(value: Variant, refused: Array[String]) -> Variant:
+static func decode(value: Variant, refused: Array[String], made: Dictionary = {}) -> Variant:
 	if value is Array:
 		var items: Array = []
 		for item: Variant in value:
-			items.append(decode(item, refused))
+			items.append(decode(item, refused, made))
 		return items
 	if not value is Dictionary:
 		return value
@@ -211,7 +213,7 @@ static func decode(value: Variant, refused: Array[String]) -> Variant:
 	if tag == null:
 		var out: Dictionary = {}
 		for key: Variant in dictionary:
-			out[key] = decode(dictionary[key], refused)
+			out[key] = decode(dictionary[key], refused, made)
 		return out
 	var v: Variant = dictionary.get("v")
 	match str(tag):
@@ -267,10 +269,10 @@ static func decode(value: Variant, refused: Array[String]) -> Variant:
 			var out: Dictionary = {}
 			var keys: Array = dictionary["k"]
 			for i: int in keys.size():
-				out[decode(keys[i], refused)] = decode(dictionary["v"][i], refused)
+				out[decode(keys[i], refused, made)] = decode(dictionary["v"][i], refused, made)
 			return out
 		"o":
-			return _decode_object(dictionary, refused)
+			return _decode_object(dictionary, refused, made)
 	refused.append("a stored value tagged %s" % str(tag))
 	return null
 
@@ -290,7 +292,7 @@ static func _finite_or(item: Variant) -> float:
 	return float(item)
 
 
-static func _encode_object(value: Object, refused: Array[String]) -> Variant:
+static func _encode_object(value: Object, refused: Array[String], seen: Dictionary) -> Variant:
 	if value == null:
 		return null
 	var script: Script = value.get_script()
@@ -305,8 +307,10 @@ static func _encode_object(value: Object, refused: Array[String]) -> Variant:
 		var field: Variant = value.get(property["name"])
 		if runtime_handle(property, field):
 			continue
-		fields[str(property["name"])] = encode(field, refused)
-	return {TAG: "o", "c": name, "v": fields}
+		fields[str(property["name"])] = encode(field, refused, false, seen)
+	if not seen.has(value.get_instance_id()):
+		seen[value.get_instance_id()] = seen.size()
+	return {TAG: "o", "c": name, "id": seen[value.get_instance_id()], "v": fields}
 
 
 static func runtime_handle(property: Dictionary, field: Variant) -> bool:
@@ -326,26 +330,30 @@ static func _named(value: Object) -> String:
 	return script.resource_path if not script.resource_path.is_empty() else "%s with an unnamed script" % value.get_class()
 
 
-static func _decode_object(record: Dictionary, refused: Array[String]) -> Variant:
+static func _decode_object(record: Dictionary, refused: Array[String], made_before: Dictionary) -> Variant:
+	if record.has("id") and made_before.has(int(record["id"])):
+		return made_before[int(record["id"])]
 	var script: Script = _script_of(str(record["c"]))
 	if script == null:
 		refused.append("a stored object of class %s, not in BakedLayout.CLASSES" % str(record["c"]))
 		return null
 	var made: Object = script.new()
+	if record.has("id"):
+		made_before[int(record["id"])] = made
 	var fields: Dictionary = record.get("v", {})
 	for name: Variant in fields:
-		_put(made, StringName(str(name)), decode(fields[name], refused))
+		_put(made, StringName(str(name)), decode(fields[name], refused, made_before))
 	return made
 
 
-static func _take(target: Object, name: StringName, encoded: Variant, refused: Array[String]) -> void:
+static func _take(target: Object, name: StringName, encoded: Variant, refused: Array[String], made: Dictionary) -> void:
 	var held: Variant = target.get(name)
 	if held is Object and held != null and encoded is Dictionary and str((encoded as Dictionary).get(TAG, "")) == "o":
 		var fields: Dictionary = (encoded as Dictionary).get("v", {})
 		for field: Variant in fields:
-			_take(held, StringName(str(field)), fields[field], refused)
+			_take(held, StringName(str(field)), fields[field], refused, made)
 		return
-	_put(target, name, decode(encoded, refused))
+	_put(target, name, decode(encoded, refused, made))
 
 
 static func _put(target: Object, name: StringName, value: Variant) -> void:
