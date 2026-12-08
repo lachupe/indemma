@@ -14,6 +14,17 @@ stage_note: "acceptance question (sound; rule tests pass): does a waterfall, for
 ---
 
 # FEAT.531 — Room-word sounds: what a room's description names sounds from where it is (water, fire, forge, bells, birds)
+
+## User acceptance draft 2026-12-07
+
+Prepared from the shots session's retake request; awaiting a listen, with no acceptance verdict recorded.
+
+- Visit rooms whose words name a waterfall, a forge and bells: each sound comes from its source's place in the room.
+- Turn the camera: the sound's side follows its source. From the next room, listen for it more faintly, within its reach.
+- Switch ambience off: room sounds stop; switch it on again and adjust the Ambience slider to check their level.
+
+The missing recordings and unfinished sound behaviour in the implementation notes remain open; the examples above use the sounds the record lists as supplied.
+
 ## Goal and scope
 
 Parent: [FEAT.454](FEAT.454.md) (the concept, its catalogue data/audio/sound_catalogue.json and Fable's review of

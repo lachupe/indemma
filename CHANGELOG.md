@@ -6,6 +6,14 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-08 — Prepared the remaining model and entrance proof lists and noted the existing instance-cache proof.
+
+## 2026-12-08 — Drafted the listening and performance acceptance checks in their six ticket records.
+
+## 2026-12-08 — Recorded the full edges parity comparison and its timing limits.
+
+## 2026-12-08 — Closed the stale PERF.57 map-tier pooling record after package nb1207j.
+
 ## 2026-12-08 — Tickets no picture can judge (sound, performance, feel) reach the acceptance page on the user's word, with their question and no pictures (FEAT.557)
 
 ## 2026-12-08 — Caves now drip and, now and then, rocks fall in the distance, and dark forests creak, each from its own direction over a quieter, steadier background.
@@ -289,11 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-06 — Floors, mountain rock, ice and snow, weather and some kit rocks and leaves now load compressed for the graphics card: about 29 MB less video memory, with the mountain's maps in the high-quality format.
 
 ## 2026-12-06 — A newcomer guide on the start-up screen: on the first start it walks through 26 illustrated pages (what Indemma is, how the world is drawn, the controls, the built-in client) with the game's own settings on them and the data collection question asked once; later starts show the pages as a slide show beside the start window, and Game › Guide… opens them any time.
-
-## 2026-12-06 — Casters face their target squarely with both hands raised (Spell_Double clips); self spells no longer throw; the spell glow sits between the hands
-
-## 2026-12-06 — The world has a sound of its own: fields, woods, hills, mountains, marshes, caves and tombs each play their ambience, with crickets at night and rain over them, crossfading as you walk.
-
-## 2026-12-06 — Each area now has its own music (Lewis Buckingham's), fading slowly from one area's track into the next; Settings > Sound sets the fade length.
-
-## 2026-12-06 — Release builds ship with their shaders compiled ahead: a first start is a few seconds shorter, and later starts no longer stall on shader loads (worst frame 958 → 175 ms); the download grows by about 80 MB (PERF.39)
