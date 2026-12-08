@@ -62,3 +62,12 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## The user, 2026-12-08, on the frame (exact words)
+
+"This editor should be mmapper grid editor, or rather overlay on top of mmaper editor. The coordinate should not go
+crazy. Maz be squeezing should be supported, no miniatures. They are kind of instances"
+
+Read as: positions are MMapper's integer grid plus the overlay's hand positions on that same grid (no free floats);
+squeezing = a room drawn smaller than a cell so several fit where the grid is crowded (sizes and snaps of 1/2 and 1/4
+cell, the hand layer's size.cells 0.25-1); miniatures are not a separate mode: they are opened and edited as instances.
