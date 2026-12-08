@@ -5,7 +5,6 @@ const LandBakePlan = preload("res://src/runtime/world/land_bake_plan.gd")
 const LandBakeScript = preload("res://src/runtime/world/land_bake.gd")
 const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
-const FAR_UNITS: float = 2048.0
 const TARGET: float = 4.0
 const CEILING: float = 250.0
 const HARD: float = 1000.0
@@ -101,7 +100,7 @@ func region_rules() -> void:
 		var texels: int = LandBakeScript.DETAIL_TEXELS[detail]
 		for index: int in range(LandBakeScript.LEVEL_UNITS.size()):
 			var across: int = LandBakeScript.level_chunks(index, texels)
-			var unit: float = LandBakeScript.LEVEL_UNITS[index] * float(LandBakeScript.CHUNK) / float(texels)
+			var unit: float = LandBakeScript.LEVEL_UNITS[index] * float(LandBakeScript.CHUNK) / float(LandBakeScript.level_texels(index, texels))
 			var first := Vector2i(-across / 3, 2)
 			var held: Array[Vector2i] = square_units(first, across)
 			var span: float = unit * float(across)
@@ -168,10 +167,10 @@ func conversion_rules() -> void:
 				var lands := Vector2i((surface.uv_of(away, origin) * size).floor())
 				check(lands == texel + step and not xz.has_point(away),
 					"texel %s at origin %s: the cell two texels %s away is outside the rectangle" % [texel, origin, step])
-			for index: int in range(LandBakeScript.LEVEL_UNITS.size() + 1):
-				var units: float = LandBakeScript.LEVEL_UNITS[index] if index < LandBakeScript.LEVEL_UNITS.size() else FAR_UNITS
-				var across: int = LandBakeScript.level_chunks(0, 1024)
-				var unit: float = units * float(LandBakeScript.CHUNK) / 1024.0
+			for index: int in range(LandBakeScript.LEVEL_UNITS.size()):
+				var units: float = LandBakeScript.LEVEL_UNITS[index]
+				var across: int = LandBakeScript.level_chunks(index, 1024)
+				var unit: float = units * float(LandBakeScript.CHUNK) / float(LandBakeScript.level_texels(index, 1024))
 				var first: Vector2i = square_round(middle + Vector2(units * 0.3, -units * 0.2), units, unit)
 				var held: Array[Vector2i] = square_units(first, across)
 				var region: Array[Rect2] = [xz]
@@ -179,9 +178,10 @@ func conversion_rules() -> void:
 				check(got.has(unit_of(middle, unit)), "a level %.0f units across: the unit holding a changed room's middle is queued" % units)
 
 func far_near_rules() -> void:
-	var units: float = FAR_UNITS
-	var across: int = LandBakeScript.level_chunks(0, 1024)
-	var unit: float = units * float(LandBakeScript.CHUNK) / 1024.0
+	var far: int = LandBakeScript.NEAR_LEVELS
+	var units: float = LandBakeScript.LEVEL_UNITS[far]
+	var across: int = LandBakeScript.level_chunks(far, 1024)
+	var unit: float = units * float(LandBakeScript.CHUNK) / float(LandBakeScript.level_texels(far, 1024))
 	var origin := Vector3i(30, 40, 0)
 	var before := Vector4(-18.0, 88.0, 96.0, 1.0)
 	var after := Vector4(7.0, 88.0, 96.0, 1.0)
