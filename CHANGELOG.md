@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-08 — The 0.2.0 release has its What's new text for players.
+
 ## 2026-12-08 — Each release can now carry a plain-words "What's new" that the launcher shows while it updates (FEAT.558)
 
 ## 2026-12-08 — The shader warm-up at start compiles only the shaders the first view needs; the rest follow while you play.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-06 — The start window has Exit; before you enter the game its corner holds only the sound buttons, and they and Details respond.
 
 ## 2026-12-06 — Alt+T opens a tell with a box for the name and one for the words; Alt+R fills in whoever told you last, with a list of the others to pick from.
-
-## 2026-12-06 — Offline play can go online from Game › Play online (also a click on the link mark); the guide's door, tell and palette pages say what the game really does.
