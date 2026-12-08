@@ -365,10 +365,23 @@ static func name_of(method: String) -> String:
 ## The adapter, as the StartupMonitor's row says it.
 static func adapter_words() -> String:
 	var adapter_name: String = RenderingServer.get_video_adapter_name()
-	var kind: String = {RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU: "integrated GPU",
-		RenderingDevice.DEVICE_TYPE_DISCRETE_GPU: "discrete GPU", RenderingDevice.DEVICE_TYPE_VIRTUAL_GPU: "virtual GPU",
-		RenderingDevice.DEVICE_TYPE_CPU: "CPU"}.get(RenderingServer.get_video_adapter_type(), "type unknown")
+	var kind: String = SystemReport.adapter_kind()
 	return "%s, %s" % [adapter_name if not adapter_name.is_empty() else "no adapter", kind]
+
+static func adapter_line(choice: String) -> String:
+	var graphics: Dictionary = SystemReport.collect({}).get("graphics", {})
+	var all: Dictionary = graphics.get("limits", {})
+	var limits: PackedStringArray = []
+	for key: String in SystemReport.SHADER_LIMITS:
+		limits.append("%s=%s" % [key, all.get(key, SystemReport.UNKNOWN)])
+	limits.append("%d limits in all, in the bug report" % all.size())
+	var wanted_method: String = wanted(choice, RenderingServer.get_video_adapter_type())
+	return "Indemma graphics: adapter \"%s\" (vendor \"%s\", %s), driver %s %s, API %s, %s/%s, video memory used %s MB; %s; judged by RendererChoice on: %s, choice %s wants %s." % [
+		graphics.get("adapter", ""), graphics.get("vendor", ""), graphics.get("adapter_type", ""),
+		graphics.get("driver", ""), graphics.get("driver_version", ""), graphics.get("api_version", ""),
+		graphics.get("rendering_driver", ""), graphics.get("rendering_method", ""),
+		graphics.get("video_mem_used_mb", SystemReport.UNKNOWN), ", ".join(limits), adapter_words(), choice,
+		wanted_method if not wanted_method.is_empty() else "nothing"]
 
 ## The StartupMonitor's renderer row: {label, note}.
 static func summary() -> Dictionary:
@@ -391,6 +404,7 @@ static func check_at_start(host: Node, settings: Variant) -> bool:
 		RenderScale.choose(host.get_viewport(), flagged)
 	if not bool(host.get("persist_settings")) or DisplayServer.get_name() == "headless" or OS.has_feature("web"):
 		return false
+	print(adapter_line(choice))
 	if not pinned_fps():
 		Engine.max_fps = settle_fps(RenderingServer.get_video_adapter_type())
 	if flagged <= 0.0:
