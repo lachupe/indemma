@@ -6,6 +6,8 @@ priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "claude/fix-996-patch-draw-bounded-09038f"
 ---
 
 # FIX.996 — macOS Intel release crashes at start-up in the shader warm-up (SIGILL, MoltenVK pipeline compile), MacBook Pro Radeon Pro 5300M
@@ -84,3 +86,10 @@ So the crash is macOS's GPU watchdog: one command buffer, the land bake's first 
 - **The Mac booted:** the user's screenshot of the run that played shows Kizdin Crafts, first person, about 10 fps (104 ms a frame). The settings of that run are not known to me; the run the tester's assistant verified was Mobile with `--warm-up=off` and `renderer.cfg` `land_detail="off"`, likely the same run (unconfirmed).
 - **The lowest bar (the user, 2026-12-08):** "We need to set the lowest bar, i think this radeon is fine to be it." Recorded as ADR 0292 on the planning session's branch. That Mac's limits (plan section 2.0): macOS OpenGL 4.1 allows 16 textures a fragment shader on every Mac; the live land on Compatibility uses 21, so the Compatibility land cannot be bound correctly on any Mac whatever else is fixed; MoltenVK on that card: 128 textures and 16 sampler states a stage, 4 GB graphics memory.
 
+
+## Handoff / resume
+
+Branch `claude/fix-996-patch-draw-bounded-09038f` (piece 1 of `<storage>/bake-model/switch/LANDBAKE-BUILD-PLAN.md`, the hardening plan's S5), built in cuttable steps:
+
+- **Step 1 (bounded draw, measured):** LandBake submits one pass viewport a frame (was all three in one frame, and all viewports of a frame share one command buffer: Godot's `RenderingDevice._execute_frame` submits once a frame). The choice of the next pass is the pure planner `src/runtime/world/land_bake_plan.gd`, tested by `tests/land_bake_plan_smoke.gd` (fast). The first submission is one pass of the finest level's smallest tile (a calibration); only finest tiles are drawn until a GPU time is in; each coarser level is first drawn only after every finer level is measured, and only when its first pass is predicted under the ceiling (prediction: the worst measured cost per unit of work, work = pixels x 300 + vertices x 214, weights that over-predict the vertex-heavy coarse tiles; estimates until measured). GPU time is the viewport's measured render time (`RenderingServer.viewport_set_measure_render_time`), read when the value changes (it arrives a few frames late) and kept per level in `stats["levels"]` (last, mean, worst, draws, unmeasured). One line a pass over `BUDGET_TARGET_MS` (4 ms), one when the queue empties. A pass over `BUDGET_CEILING_MS` (250 ms) at the smallest tile, a level predicted over it, or six passes with no GPU time at all stop the bake through the same teardown as Land detail off (`LandBake.drop()`: ring 0 on the full shader, the levels freed), with one line; nothing is kept across starts.
+- **Unverified:** the Mac. Whether MoltenVK gives viewport GPU times at all (if not, the bake turns itself off after six passes: "no GPU time from this driver"), and the cost of the first pass there.

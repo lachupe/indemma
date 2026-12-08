@@ -808,3 +808,4 @@ bed_player_smoke fast
 point_sounds_smoke fast
 audio_command_smoke fast
 cast_stance_smoke map own
+land_bake_plan_smoke fast
