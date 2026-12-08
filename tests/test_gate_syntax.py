@@ -1,5 +1,5 @@
 """New/uncovered changed tools receive syntax checks without launching Godot."""
-from tests.test_quick_gate import Scratch
+from tests.quick_gate_support import Scratch
 
 
 class Syntax(Scratch):
