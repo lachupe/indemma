@@ -295,14 +295,6 @@ func skip(reason: String) -> void:
 	print("skipped: " + reason)
 	end_test(0)
 
-static func write_twin(path: String) -> String:
-	var twin: String = WorldPack.twin_of(path)
-	var file := FileAccess.open_compressed(twin, FileAccess.WRITE, FileAccess.COMPRESSION_DEFLATE)
-	file.store_var(JsonFile.read(path))
-	file.close()
-	WorldPack.forget()
-	return twin
-
 func test_path(name: String) -> String:
 	var extension: String = name.get_extension()
 	var path: String = "user://%s-%d%s" % [name.get_basename() if not extension.is_empty() else name, OS.get_process_id(),

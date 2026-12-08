@@ -31,8 +31,10 @@ func run() -> void:
 	var record := FileAccess.open(folder.path_join(PlayZone.FILE), FileAccess.WRITE)
 	record.store_string(JSON.stringify({"rooms": {"200": {"scale": 0.4, "zone": strip, "stand": [0.0, 0.0]}, "202": {"scale": 0.1, "zone": strip, "stand": [0.0, 0.0], "dressing": PlayZone.BARE}}}))
 	record.close()
+	BakedFixture.twin(folder.path_join(PlayZone.FILE))
 	await BakedFixture.within(folder, zoned.bind(map))
 	DirAccess.remove_absolute(folder.path_join(PlayZone.FILE))
+	DirAccess.remove_absolute(WorldPack.twin_of(folder.path_join(PlayZone.FILE)))
 	print("Play zone smoke: %s" % ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
 
@@ -41,6 +43,7 @@ func zoned(map: MapCatalogue) -> void:
 		"the zoned room's scale is its record's, another's 1")
 	check(is_equal_approx(PlayZone.scale_of("202"), PlayZone.SMALLEST), "no figure is drawn under %.1f" % PlayZone.SMALLEST)
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
+	BakedFixture.rooms(map, overlay)
 	var view := MapRoomView.new()
 	root.add_child(view)
 	view.build_map_room(map, overlay, "200")

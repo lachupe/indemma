@@ -3,6 +3,7 @@ extends RefCounted
 
 const LAYOUT_ROOMS = preload("res://bake/steps/layout_rooms.gd")
 const ROOMS_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake.room_facts import fixture; sys.exit(fixture.main(sys.argv[2:]))"
+const TWIN_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake import godot_variant; sys.exit(godot_variant.main(sys.argv[2:]))"
 const STEP_CODE: Array[String] = ["res://bake"]
 const STEP_DATA: Array[String] = ["res://data/vocab", "res://data/props/rules.json", "res://data/world/bake.json", "res://data/world/rule_settings.json"]
 const CACHE: String = "baked-fixture-cache"
@@ -25,16 +26,29 @@ static func bake(map_path: String, edited_overlay: String, folder: String, layer
 	var wrote: String = OverlayBake.write(laid.overlay, laid.catalogue, folder)
 	if not wrote.is_empty():
 		return wrote
-	var baked: BakedRooms = rooms(laid.catalogue, laid.overlay)
-	var file := FileAccess.open_compressed(folder.path_join(BakedRooms.NAME), FileAccess.WRITE, FileAccess.COMPRESSION_GZIP)
-	if file == null:
-		return "Could not write " + folder.path_join(BakedRooms.NAME)
-	file.store_string(JSON.stringify({"rooms": baked.rooms}))
-	file.close()
+	var table: String = _table(laid.catalogue, laid.overlay)
+	_python(ROOMS_STEP, ["--table=" + table, "--folder=" + ProjectSettings.globalize_path(folder)])
+	WorldPack.forget()
 	return ""
 
 
+static func twin(path: String) -> String:
+	_python(TWIN_STEP, ["twin", ProjectSettings.globalize_path(path)])
+	WorldPack.forget()
+	return WorldPack.twin_of(path)
+
+
+static func _python(step: String, arguments: Array[String]) -> void:
+	var printed: Array = []
+	var code: int = OS.execute("python3", ["-c", step, ProjectSettings.globalize_path("res://")] + arguments, printed, true)
+	assert(code == 0, "%s failed: %s" % [" ".join(arguments), "".join(printed)])
+
+
 static func rooms(catalogue: MapCatalogue, overlay: MapOverlay = null) -> BakedRooms:
+	return BakedRooms.install(catalogue, JSON.parse_string(FileAccess.get_file_as_string(_table(catalogue, overlay))) as Dictionary)
+
+
+static func _table(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 	if overlay == null:
 		overlay = MapOverlay.new()
 	var layout: Dictionary = {}
@@ -62,12 +76,10 @@ static func rooms(catalogue: MapCatalogue, overlay: MapOverlay = null) -> BakedR
 		var file := FileAccess.open(input, FileAccess.WRITE)
 		file.store_string(given)
 		file.close()
-		var printed: Array = []
-		var code: int = OS.execute("python3", ["-c", ROOMS_STEP, ProjectSettings.globalize_path("res://"), "--in=" + input, "--out=" + output], printed, true)
+		_python(ROOMS_STEP, ["--in=" + input, "--out=" + output])
 		DirAccess.remove_absolute(input)
-		assert(code == 0, "bake.room_facts.fixture failed: %s" % "".join(printed))
 		DirAccess.rename_absolute(output, made)
-	return BakedRooms.install(catalogue, JSON.parse_string(FileAccess.get_file_as_string(made)) as Dictionary)
+	return made
 
 
 static func code_key() -> String:

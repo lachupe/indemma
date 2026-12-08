@@ -65,7 +65,7 @@ func run() -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_string(JSON.stringify(baked))
 	file.close()
-	var twin: String = write_twin(path)
+	var twin: String = BakedFixture.twin(path)
 	story = HeightStory.read(path)
 	sources.story = story
 	check(story.loaded, "the file is read")
