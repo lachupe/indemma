@@ -117,7 +117,7 @@ class Recipe(unittest.TestCase):
             self.assertFalse(any(word.startswith(("MUME_WORLD_FINE=", "--front-stairs")) for word in words), words)
 
     def test_the_layout_step_takes_the_recipes_words(self):
-        argv = recipe.inputs(MAP, "/w")[3][1]
+        argv = [a for t, a in recipe.inputs(MAP, "/w") if t.startswith("rooms layout")][0]
         self.assertEqual(argv[:3], ["python3", "-m", "bake.transform_layout_rooms"])
         taken = transform_layout_rooms.words(argv[3:])
         self.assertEqual((taken.front_stairs, taken.people, taken.map), (recipe.front_stairs_file("/w"), recipe.people_file("/w"), MAP))

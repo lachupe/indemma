@@ -104,7 +104,7 @@ def inputs(map, work, facts_out=None):
                     "--front-stairs=%s" % front_stairs_file(work)]
     rooms = [PYTHON, "-m", "bake.transform_rooms", "--map=%s" % map, "--out=%s" % rooms_file(work)]
     return [("reading facts", facts), ("people: who built each room (bake/folk.py)", people),
-            ("edges: every side one edge with its kind", edges), ("rooms layout: the layout the room facts read (bake/transform_layout_rooms.py)", layout_rooms),
+            ("rooms layout: the layout the room facts read (bake/transform_layout_rooms.py)", layout_rooms), ("edges: every side one edge with its kind", edges),
             ("rooms: every room's facts (bake/transform_rooms.py)", rooms),
             ("bake facts: settle input and census (story off)", godot)]
 
