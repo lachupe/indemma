@@ -96,29 +96,13 @@ func begin_load(path: String, visual_path: String = "") -> void:
 		startup.fail("map", ports.ui.notice())
 		warmup.view_opening(null)
 
-## Starts the shader warm-up with the first load (ShaderWarmup.begin(): where it is wanted, once per run), beside the
-## loader thread. On Forward+ and Mobile this is the only pass: MapLighting's own, which draws each piece in the frame
-## it makes it, is the Compatibility renderer's and never queues there (MapLighting.warm_wanted()).
-## What the warm-up compiles beside the shaders of the project's files: MapLighting's (the shaders made in code) and,
-## where Graphics > Land detail bakes, the land bake's two variants of the land's shader (LandBake.warm_materials()).
-func warm_materials() -> Array[Material]:
-	var found: Array[Material] = WarmMaterials.all()
-	if GraphicsSettings.live_land_detail() != "off":
-		for made: ShaderMaterial in LandBakeScript.warm_materials():
-			found.append(made)
-	return found
-
 func begin_warmup() -> void:
 	if warmup.get_parent() == null:
-		warmup.materials_provider = warm_materials
+		warmup.materials_provider = WarmMaterials.of
 		ports.ui.add_node(warmup)
-	# The hold and the chunk this adapter has by default (an Intel one: the hidden hold, a larger chunk), under the flags.
 	warmup.adopt_device()
-	# The pipeline cache's save chunk for the start (the adapter's, or `--pipeline-cache-chunk`), with the warm-up or
-	# without it.
 	warmup.raise_chunk()
 	warmup.begin()
-	# The modes asked for and what the sentinel found of the last start, for the log's graphics line.
 	startup.graphics_extra = warmup.graphics_extra()
 
 func finish_load(result: Dictionary) -> void:
@@ -175,6 +159,8 @@ func finish_load(result: Dictionary) -> void:
 	if first.is_empty(): first = live
 	if first.is_empty(): first = discovery.latest_discovered()
 	if first.is_empty(): first = "1" if ports.map.catalogue().rooms.has("1") else ports.map.catalogue().rooms.keys()[0]
+	warmup.start_place(ShaderWarmup.UNDERGROUND if RoomSky.look_sky_of(ports.map.catalogue(), ports.map.overlay(), first) == RoomSky.UNDERGROUND
+		else ShaderWarmup.OUTDOORS)
 	var ground_input := laid.ground as GroundModel.GroundInput
 	ports.map.window().horizon.take_ground(ground_input)
 	FrameBudget.begin(&"view.configure")

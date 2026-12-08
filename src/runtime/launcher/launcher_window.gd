@@ -5,6 +5,7 @@ extends Control
 const WINDOW_SIZE := Vector2i(1024, 640)
 const LOGO_SHARE: float = 0.72
 const LOG_LINES: int = 3
+const NOTES_HEIGHT: float = 190.0
 const WIPE_FLAG: String = "--wipe-settings"
 const WIPE_GAME_FLAG: String = "--wipe-game"
 
@@ -15,6 +16,8 @@ var status: Label = null
 var logo: LogoScreen = null
 var bar: ProgressBar = null
 var details: Label = null
+var notes_view: RichTextLabel = null
+var notes_source: String = ""
 var play_button: Button = null
 var retry_button: Button = null
 var check_again_button: LinkButton = null
@@ -96,6 +99,11 @@ func show_step() -> void:
 	var lines: PackedStringArray = run.installer.said.slice(-LOG_LINES)
 	details.text = run.problem if run.step in [LauncherRun.Step.FAILED, LauncherRun.Step.RETRYING] \
 		else "\n".join(lines)
+	if run.notes != notes_source:
+		notes_source = run.notes
+		notes_view.text = LauncherNotes.to_bbcode(notes_source)
+		notes_view.scroll_to_line(0)
+	notes_view.visible = not notes_source.is_empty() and run.step != LauncherRun.Step.FAILED
 	play_button.visible = run.step == LauncherRun.Step.READY \
 		or (run.step == LauncherRun.Step.AVAILABLE and run.can_start_offline())
 	update_button.visible = run.step == LauncherRun.Step.AVAILABLE
@@ -176,6 +184,15 @@ func _build() -> void:
 	check_again_button.text = "Check again"
 	check_again_button.pressed.connect(func() -> void: run.check())
 	line.add_child(check_again_button)
+	notes_view = RichTextLabel.new()
+	notes_view.bbcode_enabled = true
+	notes_view.scroll_active = true
+	notes_view.selection_enabled = true
+	notes_view.focus_mode = Control.FOCUS_CLICK
+	notes_view.custom_minimum_size = Vector2(0, NOTES_HEIGHT)
+	notes_view.add_theme_color_override("default_color", LogoScreen.TEXT_COLOUR)
+	notes_view.visible = false
+	column.add_child(notes_view)
 	details = Label.new()
 	details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	details.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

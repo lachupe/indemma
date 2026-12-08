@@ -29,6 +29,12 @@ if [[ -n "$exported" ]]; then
   [[ -s "$exported/full.pck" && -s "$exported/launcher.pck" ]] \
     || { echo "build.sh: $exported holds no full.pck and launcher.pck" >&2; exit 2; }
 fi
+notes_file="" full=""
+trap 'rm -rf "$full" "$notes_file"' EXIT
+if [[ -n "$release_name" ]]; then
+  notes_file="$(mktemp "${SCRATCH:-/tmp}/release-notes.XXXXXX")"
+  python3 tools/release/notes.py bake "$release_name" "$notes_file" || { rm -f "$notes_file"; exit 2; }
+fi
 if [[ -e "$out" && -n "$(ls -A "$out" 2>/dev/null)" ]]; then
   echo "build.sh: $out is not empty; name a new folder" >&2; exit 2
 fi
@@ -40,7 +46,6 @@ case "$out/" in "$PWD"/*) echo "build.sh: $out is inside the project" >&2; rmdir
 map="$(python3 tools/store_paths.py map)"
 [[ -f "$map/map.txt" ]] || { echo "build.sh: no map at $map" >&2; exit 1; }
 full="$(mktemp -d "${SCRATCH:-/tmp}/release-export.XXXXXX")"
-trap 'rm -rf "$full"' EXIT
 templates="$(python3 tools/release/macapp/launcher_app.py templates)"
 if [[ -n "$exported" ]]; then
   cp "$exported/full.pck" "$full/indemma.pck"
@@ -115,7 +120,7 @@ for platform in "${wanted[@]}"; do
   for name in override.cfg CREDITS.md LICENSE.txt; do engine_args+=(--engine "$target=$name"); done
 done
 python3 tools/release/packer.py --pck "$full/indemma.pck" --out "$out" --map "$map" "${engine_args[@]}" \
-  --launcher launcher.pck ${previous:+--previous "$previous/packs/manifest.json"} ${release_name:+--release "$release_name"} \
+  --launcher launcher.pck ${previous:+--previous "$previous/packs/manifest.json"} ${release_name:+--release "$release_name"} ${notes_file:+--notes "$notes_file"} \
   ${exported:+--whole}
 nice -n "$NICE" python3 tools/release/compress.py "$out" ${previous:+--previous "$previous"}
 python3 tools/release/sign.py sign "$out/packs/manifest.json" --key "$signing_key" >&2
