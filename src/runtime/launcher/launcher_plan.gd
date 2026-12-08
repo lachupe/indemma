@@ -85,6 +85,8 @@ var manifest: Dictionary = {}
 var held: bool = false
 ## The remote release's serial is below the newest this install took: not installed (rollback protection).
 var older: bool = false
+## The remote release's "What's new" text (the delta's when one is laid over the base, else the base's).
+var release_notes: String = ""
 
 
 ## The plan to bring the install (`installed`, null when there is none) to the remote release. `size_of(file)` gives an
@@ -180,6 +182,7 @@ static func make(installed: ReleaseManifest, base: ReleaseManifest, delta: Relea
 			for part: ReleaseManifest.Part in entry.parts:
 				if not named.has(part.file) and part.file not in plan.removed and safe_path(part.file):
 					plan.removed.append(part.file)
+	plan.release_notes = laid_over.notes if laid_over != null else base.notes
 	var release: String = laid_over.release if laid_over != null else base.release
 	var serial: int = laid_over.serial if laid_over != null else base.serial
 	var floor: int = maxi(installed.newest, installed.serial) if installed != null else 0

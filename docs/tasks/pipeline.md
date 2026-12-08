@@ -4,7 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); on the user's own word a landed ticket no picture judges goes to `user` by `task_index.py stage ID ask-user --why=...` (ADR 0294); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 97, gate 29, package 0, baking 0, shots 13, live 0, user 48 (187 in flight).
+Counts: fixing 97, gate 29, package 0, baking 0, shots 14, live 0, user 48 (188 in flight).
 
 ## fixing (97) — a worker is on it
 
@@ -146,12 +146,13 @@ none
 
 none
 
-## shots (13) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (14) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
 - [FIX.818](../../docs/tasks/backlog/fixes/FIX.818.md) Crash (signal 11) in EquipmentDoll.place_cells on opening the invento… (needs-verification, P0) — fix/doll-crash-818 — prove red on 2bf649aade only on the exit LEAK count when run alone (checks pass); waits for FIX.986 (the exit walk stops before the script keeper)
 - [FEAT.475](../../docs/tasks/backlog/features/FEAT.475.md) UI foundations: UI scale, one highlight, tooltips that name, list row… (needs-verification, P1) — feat/ux-a-foundations — prove red on 2bf649aade only on the exit LEAK count when run alone (checks pass); waits for FIX.986 (the exit walk stops before the script keeper)
 - [FIX.914](../../docs/tasks/backlog/fixes/FIX.914.md) found.json carries an echo of the previous bake's land: levels offset… (needs-verification, P1) — no branch — landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.975](../../docs/tasks/backlog/fixes/FIX.975.md) Identical bakes give different world.json and heights.json: run timin… (needs-verification, P1) — fix/warm-read-back — landed 2026-12-07; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FEAT.558](../../docs/tasks/backlog/features/FEAT.558.md) Release notes (What's new) shown by the launcher while it updates (needs-verification, P2) — claude/feat-release-notes-ec44a5 — landed 2026-12-08; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.669](../../docs/tasks/backlog/fixes/FIX.669.md) town_sides_smoke: lids missing or wrong at 11905, 1983, 2044, 1389 (needs-verification, P2) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.862](../../docs/tasks/backlog/fixes/FIX.862.md) Logged in while the game still loads: the room card stays 'At the men… (needs-verification, P2) — no branch — prove red on 2bf649aade only on the exit LEAK count when run alone (checks pass); waits for FIX.986 (the exit walk stops before the script keeper)
 - [FIX.864](../../docs/tasks/backlog/fixes/FIX.864.md) Before login the start windows stand right of the middle: the hidden… (needs-verification, P2) — no branch — prove red on 2bf649aade only on the exit LEAK count when run alone (checks pass); waits for FIX.986 (the exit walk stops before the script keeper)

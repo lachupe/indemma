@@ -32,6 +32,7 @@ func run() -> void:
 	key = Crypto.new().generate_rsa(2048)
 	spare = Crypto.new().generate_rsa(2048)
 	plans()
+	release_notes()
 	reads_urls()
 	await installs_end_to_end()
 	await refuses_what_is_not_signed()
@@ -74,6 +75,40 @@ func base_release() -> ReleaseManifest:
 
 func fetched(plan: LauncherPlan) -> Array:
 	return plan.fetches.map(func(f: LauncherPlan.Fetch) -> String: return f.file)
+
+
+func with_notes(release: ReleaseManifest, text: String, base: String = "") -> ReleaseManifest:
+	var data: Dictionary = JSON.parse_string(JSON.stringify({"schema": 1, "release": release.release,
+		"platform": PLATFORM, "notes": text, "packs": release.entries.map(func(e: ReleaseManifest.Entry) -> Dictionary:
+			return e.raw)}))
+	if not base.is_empty():
+		data["base"] = base
+	return ReleaseManifest.parse(JSON.stringify(data))
+
+
+func release_notes() -> void:
+	var nothing: Callable = func(_file: String) -> int: return -1
+	var all_there: Callable = func(_file: String) -> int: return 4
+	var base: ReleaseManifest = with_notes(base_release(), "# Base words")
+	check_eq(base.notes, "# Base words", "a manifest's notes are read")
+	check_eq(base_release().notes, "", "a manifest with none has none")
+	var fresh: LauncherPlan = LauncherPlan.make(null, base, null, PLATFORM, false, nothing)
+	check_eq(fresh.release_notes, "# Base words", "a base alone offers its own notes")
+	var delta: ReleaseManifest = with_notes(manifest([entry("props", "props-2", "packs/props.pck")], "r2", "r1"),
+		"# Delta words", "r1")
+	var installed := ReleaseManifest.parse(JSON.stringify(fresh.manifest))
+	var update: LauncherPlan = LauncherPlan.make(installed, base, delta, PLATFORM, false, all_there)
+	check_eq(update.release_notes, "# Delta words", "a delta laid over the base offers the delta's notes")
+	var silent: ReleaseManifest = manifest([entry("props", "props-3", "packs/props.pck")], "r3", "r1")
+	check_eq(LauncherPlan.make(installed, base, silent, PLATFORM, false, all_there).release_notes, "",
+		"a delta with none offers none, not the base's")
+	check_eq(LauncherNotes.to_bbcode("# Title\n\n## More\n- one **bold** [x]\n\nplain"),
+		"[font_size=22][b]Title[/b][/font_size]\n\n\n[font_size=18][b]More[/b][/font_size]\n  •  one [b]bold[/b] [lb]x[rb]\n\nplain",
+		"headings, bullets, bold and a literal bracket become BBCode")
+	check_eq(LauncherNotes.to_bbcode("### Part\nwords that wrap\nonto a **second\nline**\n\n- a bullet that\n  wraps\n- next"),
+		"[b]Part[/b]\nwords that wrap onto a [b]second line[/b]\n\n  •  a bullet that wraps\n  •  next",
+		"a paragraph or bullet wrapped over several lines shows as one, as in Markdown")
+	check_eq(LauncherNotes.to_bbcode("a **b"), "a **b", "an unpaired bold marker stays as typed")
 
 
 func plans() -> void:

@@ -91,8 +91,11 @@ def plan(base, new, expect_base=None):
     clashes = packer.flat_clashes(changed)
     if clashes:
         raise Refused(f"delta.py: refused: files of one flat name with different bytes: {', '.join(clashes)}")
-    return {"schema": new.get("schema", 1), "release": new["release"], "kind": "delta", "base": base["release"],
+    made = {"schema": new.get("schema", 1), "release": new["release"], "kind": "delta", "base": base["release"],
             "serial": int(new["serial"]), "platform": new.get("platform", ""), "packs": changed}
+    if new.get("notes"):
+        made["notes"] = new["notes"]
+    return made
 
 
 def sha256_file(path):
