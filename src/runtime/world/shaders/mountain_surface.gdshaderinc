@@ -37,9 +37,10 @@ void mountain_scree(inout MountainPoint m, vec2 xz, float h, vec4 near, vec4 far
 }
 
 MountainPoint mountain_point(vec2 xz, float h, vec3 normal, float country, float face_hint, vec4 near, vec4 far, vec3 eye) {
-	MountainPoint m;
+	bool pictured;
 	vec3 rock_normal;
-	if (mountain_rock_point(xz, h, normal, country, face_hint, near, far, eye, m, rock_normal)) {
+	MountainPoint m = mountain_rock_point(xz, h, normal, country, face_hint, near, far, eye, pictured, rock_normal);
+	if (pictured) {
 		mountain_scree(m, xz, h, near, far, rock_normal);
 	}
 	return m;

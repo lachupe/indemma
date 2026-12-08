@@ -168,8 +168,9 @@ vec3 ms_rock_colour(vec3 picture, vec2 xz, float h, float slope, float ridge) {
 	return c * ms_strata(xz, h, slope, ridge, own.a);
 }
 
-bool mountain_rock_point(vec2 xz, float h, vec3 normal, float country, float face_hint, vec4 near, vec4 far, vec3 eye,
-		out MountainPoint m, out vec3 rock_normal) {
+MountainPoint mountain_rock_point(vec2 xz, float h, vec3 normal, float country, float face_hint, vec4 near, vec4 far, vec3 eye,
+		out bool pictured, out vec3 rock_normal) {
+	MountainPoint m;
 	m.land = mountain_land(country, h, near, far);
 	vec3 p = vec3(xz.x, h, xz.y);
 	m.facing = ms_facing(normal, m.face);
@@ -191,7 +192,8 @@ bool mountain_rock_point(vec2 xz, float h, vec3 normal, float country, float fac
 		m.scree_colour = srgb_in(scree_color);
 		m.bumped = n;
 		rock_normal = n;
-		return false;
+		pictured = false;
+		return m;
 	}
 	float k = ms_curvature(xz, h);
 	m.ridge = smoothstep(0.08, 0.5, -k);
@@ -236,7 +238,8 @@ bool mountain_rock_point(vec2 xz, float h, vec3 normal, float country, float fac
 	m.scree = 0.0;
 	m.scree_colour = srgb_in(scree_color);
 	m.bumped = normalize(mix(n, rock_normal, m.rock));
-	return true;
+	pictured = true;
+	return m;
 }
 
 float ms_valley_floor(vec2 xz) {
