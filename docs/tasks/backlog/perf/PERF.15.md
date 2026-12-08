@@ -69,7 +69,7 @@ are not separated here). Variants compiled (LandBake, cold): Mobile 12.0 s -> 12
 shader_compile_smoke: 48 shaders parsed headless, and drawn under xvfb on Forward+, Mobile and Compatibility, ok, no
 SHADER ERROR. Pictures before/after (Mobile, baked ring 0) at 7014,
 104303, 489 (a 45-degree hill face) and 8187 (sheer faces), and zoomed out at 7014 and 104303: no difference seen;
-104303 and 8187 were captured at night. Runs and pictures: <storage>/tmp/placer-step3 on the test machine.
+104303 and 8187 were captured at night. Runs and pictures: the test machine's scratch folder, placer-step3.
 Next action: gate and handover_check on the test machine, then PLEASE LAND after the delta-release candidate (the
 landing coordinator's word).
 Blockers / unverified: a daylight look at a steep
