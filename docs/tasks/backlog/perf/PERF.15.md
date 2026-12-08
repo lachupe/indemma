@@ -85,10 +85,13 @@ drop the near levels to one-chunk tiles (L0 87 tiles -> 573, L1 87 -> 486, L2 28
 times, not 5/3. At three passes the tiles and passes come back near the old ones (915 / 2,745; the rest of the
 difference to 777 / 2,331 and the seconds is within this load). Per-pass GPU ms for passes 3 and 4 on their own: not
 in the log (LandBake measures a level's mean pass, L0-L2 above).
-Next action (2026-12-08 evening): 54b13f57d makes the planner pick the whole or single tile by throughput()
-(chunks a predicted GPU ms, every pass counted) instead of area x passes; owed: the 7014 Mobile fill on it (target
-near 45 s and the 3-pass tile counts), merge main with PERF.61, gate and handover_check; state on the test
-machine: its scratch folder placer-step3, STATE.md.
+Next action (2026-12-08 evening, waits for the next update): the planner picks tiles by throughput() (54b13f57d) and
+a frame takes as many of a tile's passes as fit the target (10c9449d1). 7014 Mobile Medium fill (tiles / passes /
+frames / s / load1): before d80d80681 777 / 2,331 / 1,056 / 45.3 / 3.5; five passes, old planner 1,965 / 9,159 / 2,802
+/ 143.1 / 4.9; throughput 720 / 3,042 / 1,911 / 92.7 / 2.9; passes that fit 810 / 3,234 / 1,518 / 105.6 / 4.2. Not
+in the 55-65 s the study expected: frames fell a fifth but ran about 70 ms each under this load (43 ms in the
+baseline), so the seconds are not settled; a fill on a quiet machine and a look at what else a bake frame costs come
+first. Not landed tonight (the study's condition). State on the test machine: scratch folder placer-step3, STATE.md.
 Blockers / unverified: a daylight look at a steep
 lowland face (the scree's normal is no longer live on a face); the fill's doubling is a cost to judge (PERF.62 or a
 ticket of its own).
