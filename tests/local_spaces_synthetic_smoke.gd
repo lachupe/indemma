@@ -641,10 +641,10 @@ func check_frames(map: MapCatalogue, overlay: MapOverlay) -> void:
 	var on_tower: Vector3 = (tower["footprint_centre"] as Vector3) - RectIndex.units(origin)
 	check(RectIndex.pick(layout, MapLayout.WORLD, on_tower, origin) == "50", "A point on the tower picks its entrance")
 	check(RectIndex.pick(layout, MapLayout.WORLD, RectIndex.room_transform(layout, "21", MapLayout.WORLD, origin).origin, origin) == "21", "and a field is a field")
-	var towards_tower: Dictionary = MapPresentation.boundary(map, overlay, "7", 1)
+	var towards_tower: Dictionary = MapPresentation.boundary(map, BakedFixture.baking(overlay), "7", 1)
 	check(not bool(towards_tower["opening"]), "The street room with the tower inside keeps a wall on its north side")
-	check(bool(MapPresentation.boundary(map, overlay, "3", 1)["opening"]), "but the house's door is open towards the house")
-	check(not bool(MapPresentation.boundary(map, overlay, "21", 0)["opening"]) and MapPresentation.boundary(map, overlay, "21", 0)["kind"] != "none",
+	check(bool(MapPresentation.boundary(map, BakedFixture.baking(overlay), "3", 1)["opening"]), "but the house's door is open towards the house")
+	check(not bool(MapPresentation.boundary(map, BakedFixture.baking(overlay), "21", 0)["opening"]) and MapPresentation.boundary(map, BakedFixture.baking(overlay), "21", 0)["kind"] != "none",
 		"and a field beside a footprint builds its side towards it")
 	check(OverlayEditorPanel.space_line(layout, "3").contains("house:test") or OverlayEditorPanel.space_line(layout, "3").contains("Front Room")
 		or OverlayEditorPanel.space_line(layout, "3").contains("miniature at 1.00"), "The editor says what is entered from a room: " + OverlayEditorPanel.space_line(layout, "3"))

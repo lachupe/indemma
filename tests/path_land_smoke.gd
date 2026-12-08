@@ -106,7 +106,8 @@ func run() -> void:
 	var overlay := MapOverlay.new()
 	var layout: MapLayout = map.layout
 	LayoutLand.set_land(layout, func(x: int, y: int) -> float: return 20.0 if x == 322 and y == 0 else 0.0)
-	PathRules.find_all(layout, map, overlay, surface())
+	var baking: MapOverlay = BakedFixture.baking(overlay)
+	PathRules.find_all(layout, map, baking, surface())
 	var x: PathRecord = layout.path_of("100", "east")
 	var w: PathRecord = layout.path_of("140", "east")
 	var secret: PathRecord = layout.path_of("170", "east")
@@ -120,7 +121,7 @@ func run() -> void:
 	if x == null or w == null or secret == null or river == null or steep == null:
 		end_test(1)
 		return
-	LayoutFacts.fill(map, overlay)
+	LayoutFacts.fill(map, baking)
 	var table: GroundTable = GroundTable.of(map)
 	check(not table.stats.has("error") and table.ids.size() == 10, "the table holds the ten rooms of level 0: %s" % [table.stats])
 	var rows: Array[GroundPath] = GroundPath.rows(map, layout)

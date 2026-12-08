@@ -94,8 +94,10 @@ static func _table(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 	if catalogue.layout != null:
 		catalogue.layout.build_incoming()
 		paths_drawn = catalogue.layout.paths_drawn
+		var held: GroundHeight = catalogue.layout.ground
 		for key: Variant in catalogue.rooms:
 			layout[str(key)] = LAYOUT_ROOMS.room_of(catalogue, catalogue.layout, str(key))
+		catalogue.layout.ground = held
 	var trees: Array[String] = []
 	var people: Dictionary = {}
 	for key: Variant in catalogue.rooms:

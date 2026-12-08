@@ -47,7 +47,7 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, exits: Dictionary =
 ## with a way west back to 3 that hurts and is no way to flee by, and a way south to N, where no horse is ridden, the
 ## sun kills a troll and no portal reaches; and a cave east of 4 -- 10, 11 -- with a crevice north of 10 (D3), which a
 ## hand stood inside the cave.
-func made_up_map() -> MapCatalogue:
+func made_up_map(overlay: MapOverlay) -> MapCatalogue:
 	var map := MapCatalogue.new()
 	add_room(map, "1", Vector3i(0, 0, 0), {"north": "D1", "east": "2", "down": "D2"})
 	add_room(map, "D1", Vector3i(0, 1, 0), {}, "FIELD", true)
@@ -68,7 +68,7 @@ func made_up_map() -> MapCatalogue:
 		positions[id] = {"local": {"space": "cave", "at": at[id], "origin": "hand"}}
 	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"cave": {"rooms": at.keys(), "front": "4 east",
 		"origin": "hand", "display": "instance", "name": "The Cave"}}), null, positions)
-	BakedFixture.rooms(map, MapOverlay.new())
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	return map
 
 func marker_of(window: MapWindow, id: String, direction: String) -> Node3D:
@@ -219,10 +219,10 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
-	var map: MapCatalogue = made_up_map()
+	var drawn := MapOverlay.new()
+	var map: MapCatalogue = made_up_map(drawn)
 	var layout: MapLayout = map.layout
 
-	# --- The ground: no red, no tile.
 	for id: String in ["D1", "D2", "D3"]:
 		var ground: Array = map.layout.ground.tile_ground(id)
 		var terrain: String = map.field(id, "terrain", "FIELD")
@@ -237,10 +237,9 @@ func run() -> void:
 	check("D3" in members and not "D3" in listed and "10" in listed and "11" in listed and listed.size() == members.size() - 1,
 		"The cave's storey holds it, and the level made of the storey does not: %s of %s" % [listed, members])
 
-	# --- In the open: the room with the way to death.
 	var window := MapWindow.new()
 	root.add_child(window)
-	window.configure(map, MapOverlay.new(), "1")
+	window.configure(map, drawn, "1")
 	window.settle_now()
 	check(window.views.has("1") and window.views.has("2") and not window.views.has("D1") and not window.views.has("D2")
 		and not window.resting_pool.resting.has("D1") and not window.resting_pool.resting.has("D2"), "The window builds no deathtrap: no floor, no walls")
@@ -265,10 +264,7 @@ func run() -> void:
 			RoomExits.POST_INSET, RoomExits.POST_ASIDE, flat, wanted])
 		check(absf(flat.dot(along) - way.dot(along)) > 0.9, "beside the way, not in it")
 		check(absf(post.position.y - DrawnGround.in_room(view, flat)) < 0.01, "on the ground: %.3f" % post.position.y)
-		# Its skull faces the room: the post's front (+Z) turned from the side.
 		check((post.basis.z).dot(-normal) > 0.99, "its front to the room")
-		# What it is made of: the warnings' diamond with a skull on it, on a taller and darker post, driven in; no words, no
-		# light, no glow.
 		var high: float = 0.0
 		var low: float = INF
 		for piece: Node in post.find_children("*", "MeshInstance3D", true, false):
@@ -289,14 +285,12 @@ func run() -> void:
 			and post.find_children("*", "Light3D", true, false).is_empty() and post.find_children("*", "RoomObjectView", true, false).size() == 1
 			and str(post.find_children("*", "RoomObjectView", true, false)[0].get_meta("warning", "")) == SignKit.DEATH,
 			"sober, the skull painted: shaded, no glow, no words, no light; SignKit's death sign")
-	# The same place every time: built again, it stands where it stood.
 	var first: Transform3D = post.transform if post != null else Transform3D.IDENTITY
 	window.rebuild_rooms(["1"])
 	window.settle_now()
 	post = post_of(window, "1", "north")
 	check(post != null and post.transform.is_equal_approx(first), "Built again it stands as it stood")
 
-	# --- A way down to death: the post beside its mouth.
 	var down: Node3D = marker_of(window, "1", "down")
 	var pit: Node3D = post_of(window, "1", "down")
 	check(down != null and str(down.get_meta("warning")) == "DEATH" and words_of(down) == "⚠ DEATH ↓",
@@ -309,7 +303,6 @@ func run() -> void:
 			"beside the way's mouth, %.1f from it: %s" % [RoomExits.POST_FROM_MOUTH, apart])
 		check(absf(pit.position.x) <= Grid.SIZE * 0.5 and absf(pit.position.z) <= Grid.SIZE * 0.5, "inside the room")
 
-	# --- The other warnings as they were.
 	var out: Node3D = marker_of(window, "2", "south")
 	var back: Node3D = marker_of(window, "S", "north")
 	check(out != null and str(out.get_meta("warning")) == "ONE WAY" and not out.has_node("Marks/" + RoomExits.SIGN_PREFIX + "one_way")
@@ -320,10 +313,8 @@ func run() -> void:
 		and back.get_node("Marks").get_child_count() == 1 and not back.has_node("Marks/" + RoomExits.POST_NAME),
 		"No return is the red cross alone, with no post")
 
-	# --- The warning signs (FEAT.11): one silhouette, beside the way, near the body only.
 	check_signs(window)
 
-	# --- Seen from afar: the post shows wherever its room is drawn, the signs only near the body.
 	window.refresh("4")
 	window.settle_now()
 	if window.views.has("1"):
@@ -336,7 +327,6 @@ func run() -> void:
 	var ride: Node3D = sign_of(window, "4", "south", RoomExits.SIGN_NO_RIDE)
 	check(ride != null and ride.is_visible_in_tree(), "The no-ride sign in the body's room shows")
 
-	# --- In the cave: the crevice a hand stood inside it.
 	window.refresh("10")
 	window.settle_now()
 	check(window.active_frame == &"cave" and window.views.has("10") and window.views.has("11"), "The window draws the cave: %s" % window.active_frame)
@@ -349,9 +339,8 @@ func run() -> void:
 	window.queue_free()
 	await process_frame
 
-	# --- Discovery mode (FEAT.11, decision 1, with FEAT.9's options): "Show deathtraps anyway" on (the default), the
-	# post stands at a deadly exit of a room entered before the deathtrap is known; off, only once it is known.
-	var hidden: MapCatalogue = made_up_map()
+	var hidden_overlay := MapOverlay.new()
+	var hidden: MapCatalogue = made_up_map(hidden_overlay)
 	var knowledge := ProfileKnowledge.new()
 	knowledge.persist = false
 	for id: String in ["1", "2", "3", "4"]:
@@ -361,7 +350,7 @@ func run() -> void:
 	check(ExitSigns.warning(hidden, "1", "north") == "DEATH", "Deathtraps anyway: a deadly exit of a room entered is warned of")
 	var fogged := MapWindow.new()
 	root.add_child(fogged)
-	fogged.configure(hidden, MapOverlay.new(), "1")
+	fogged.configure(hidden, hidden_overlay, "1")
 	fogged.settle_now()
 	check(post_of(fogged, "1", "north") != null and post_of(fogged, "1", "down") != null, "and its posts stand, the deathtraps not entered")
 	DiscoveryPolicy.of(hidden).deathtraps_anyway = false
@@ -378,7 +367,6 @@ func run() -> void:
 	check(ExitSigns.warning(hidden, "1", "north") == "DEATH" and post_of(fogged, "1", "north") != null
 		and post_of(fogged, "1", "down") == null, "Known as deathly, the way has its post; the other, not known, has none")
 
-	# The road signs once that way was used, or at once with "Exit signs before learning" on.
 	fogged.refresh("3")
 	fogged.settle_now()
 	check(sign_of(fogged, "2", "south", RoomExits.SIGN_FALL) == null and sign_of(fogged, "3", "north", RoomExits.SIGN_CLIMB) == null
@@ -392,8 +380,6 @@ func run() -> void:
 	fogged.settle_now()
 	check(sign_of(fogged, "3", "north", RoomExits.SIGN_CLIMB) != null and sign_of(fogged, "4", "south", RoomExits.SIGN_NO_RIDE) == null,
 		"The climb used has its sign; the no-ride not used has none")
-	# Read again from the knowledge, as a profile opened again: the way stays learned; and a secret found later at the
-	# same way keeps it.
 	DiscoveryPolicy.of(hidden).configure(hidden, knowledge.data, true)
 	check(DiscoveryPolicy.of(hidden).signs_shown("3", "north") and not DiscoveryPolicy.of(hidden).signs_shown("4", "south"), "Learned ways are read again from the knowledge")
 	DiscoveryPolicy.of(hidden).signs_early = true

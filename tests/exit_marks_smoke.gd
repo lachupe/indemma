@@ -195,7 +195,8 @@ func run() -> void:
 	check(rule.kept() == before, "The same overlay again forgets nothing")
 	var rocky := MapOverlay.new()
 	rocky.set_room_entry("W0", {"sky": SkyRule.UNDERGROUND})
-	rule.adopt(rocky)
+	var rocky_bake: MapOverlay = BakedFixture.baking(rocky)
+	rule.adopt(rocky_bake)
 	check(rule.kept() == 0, "Another overlay forgets it all: %d" % rule.kept())
 	check(mazes_of(map, "W").is_empty() and ExitSigns.warning(map, "W0", "north") == "ONE WAY",
 		"and the rule reads the new one: the heart under rock, the wilderness is no maze: %s" % mazes_of(map, "W"))
@@ -214,9 +215,11 @@ func run() -> void:
 	names.sort()
 	check(names == ["1", "2", "3", "5", "6", "B", "s2"], "The rooms round room 2: itself, where its ways lead, beside it, with a way into it: %s" % [names])
 
+	var drawn := MapOverlay.new()
+	check_eq(BakedFixture.layout(map, drawn), "", "the made-up map's layout is baked")
 	var window := MapWindow.new()
 	root.add_child(window)
-	window.configure(map, MapOverlay.new(), "2")
+	window.configure(map, drawn, "2")
 	check(window.views.has("2") and not window.views.has("3") and not window.views.has("0"), "Only the body's room is built in the step itself")
 	check(RoomExits.exit_marks_visible(window.views["2"]), "and its marks show at once")
 	window.settle_now()
