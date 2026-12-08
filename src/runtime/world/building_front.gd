@@ -232,7 +232,7 @@ static func dial_class_of(root: LocalSpaceRoot) -> int:
 		return DistanceDial.OFF
 	var outside: String = root.outside_room()
 	var scaled: bool = not outside.is_empty() and root.catalogue.layout.scale_of(outside) < 0.999
-	var front: Dictionary = of(root.entry)
+	var front: Dictionary = of(root.catalogue, root.entry)
 	return dial_class(str(front.get("piece", "")), SpaceRead.house_model(root.catalogue.layout, root.space), root.icon.earthen, scaled)
 
 ## Puts `root`'s model on the dial where dial_class_of() says it is a STRUCTURE: its transform as stood and its door's foot, the middle
