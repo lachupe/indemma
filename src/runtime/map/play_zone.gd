@@ -17,7 +17,9 @@ static func has(catalogue: MapCatalogue, id: String) -> bool:
 	return not of(catalogue, id).is_empty()
 
 static func scale_of(catalogue: MapCatalogue, id: String) -> float:
-	var record: Dictionary = of(catalogue, id)
+	return scale_in(of(catalogue, id))
+
+static func scale_in(record: Dictionary) -> float:
 	return clampf(TypedRead.num(record, "scale", 1.0), SMALLEST, 1.0) if not record.is_empty() else 1.0
 
 static func outline_of(record: Dictionary) -> PackedVector2Array:
@@ -34,4 +36,7 @@ static func stand_of(record: Dictionary) -> Vector3:
 const SCALED: String = "scaled"
 const BARE: String = "none"
 static func dressing_of(catalogue: MapCatalogue, id: String) -> String:
-	return str(of(catalogue, id).get("dressing", SCALED))
+	return dressing_in(of(catalogue, id))
+
+static func dressing_in(record: Dictionary) -> String:
+	return str(record.get("dressing", SCALED))

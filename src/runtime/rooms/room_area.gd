@@ -40,9 +40,9 @@ static func plain() -> ActiveArea:
 
 static func make(view: MapRoomView) -> ActiveArea:
 	var doors: Array[Vector3] = doors_of(view)
-	var zone: Dictionary = PlayZone.of(view.room_build.catalogue, view.id)
+	var zone: Dictionary = view.play_zone
 	if not zone.is_empty():
-		return ActiveArea.zoned(PlayZone.outline_of(zone), PlayZone.stand_of(zone), PlayZone.scale_of(view.room_build.catalogue, view.id), doors)
+		return ActiveArea.zoned(PlayZone.outline_of(zone), PlayZone.stand_of(zone), PlayZone.scale_in(zone), doors)
 	if built_interior(view):
 		var half: float = Grid.SIZE * 0.5
 		return ActiveArea.inside(Rect2(-half, -half, Grid.SIZE, Grid.SIZE), doors)

@@ -39,11 +39,10 @@ static func kept(catalogue: MapCatalogue, id: String, items: Array[Dictionary], 
 
 ## Draws `view`'s dressing at its play zone's scale (nothing in a room with none, or BARE). Once, after MapProps.build().
 static func lay(view: MapRoomView) -> void:
-	var catalogue: MapCatalogue = view.room_build.catalogue
-	var record: Dictionary = PlayZone.of(catalogue, view.id)
-	if record.is_empty() or not dressed(catalogue, view.id):
+	var record: Dictionary = view.play_zone
+	if record.is_empty() or PlayZone.dressing_in(record) == PlayZone.BARE:
 		return
-	var s: float = PlayZone.scale_of(catalogue, view.id)
+	var s: float = PlayZone.scale_in(record)
 	if s >= 1.0:
 		return
 	var stand: Vector3 = PlayZone.stand_of(record)

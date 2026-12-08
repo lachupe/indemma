@@ -5,6 +5,7 @@ const SIZE: float = Grid.SIZE
 
 const COLORS: Dictionary = {"FIELD": "6a7357", "FOREST": "485c45", "BRUSH": "646c55", "HILLS": "717466", "MOUNTAINS": "80827e", "ROAD": "656c5f", "CITY": "807d78", "INDOORS": "7b7368", "TUNNEL": "5e5e5d", "CAVERN": "696870", "WATER": "425154", "SHALLOW": "556361", "UNDERWATER": "303c40", "RAPIDS": "5f6d6b"}
 var id: String = ""
+var play_zone: Dictionary = {}
 var edge_layer: EdgeLayer = null
 var drawn_view_of: Callable
 var model_walled: Callable
@@ -101,6 +102,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	id = room_id
 	name = "MapRoom_" + id
 	_catalogue = catalogue
+	play_zone = PlayZone.of(catalogue, id)
 	_side_records.clear()
 	room_build = RoomBuild.begin(self, catalogue, overlay)
 	open_over = catalogue != null and catalogue.rooms.has(id) and StoreyRead.open_above(catalogue.layout, id)

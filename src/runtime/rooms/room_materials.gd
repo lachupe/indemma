@@ -37,7 +37,7 @@ static func dress(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		own = own.duplicate()
 		own[WEARS] = view.wall_kit
 		own[ROOFED] = view.walls_roofed
-	if not dress_floor(view):
+	if not dress_floor(view, catalogue):
 		dress_street(view, str(overlay.resolve(catalogue, view.id).get("street_floor", "")))
 	dress_culture_floor(view, catalogue, str(own.get("floor_look", "")))
 	dress_walls(view, catalogue, overlay, own)
@@ -98,8 +98,8 @@ static func side_kit(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 ## The floor the bake decided from the room's words (RoomFloors, bake/room_floors.py), laid on the terrain shader: as paving
 ## (terrain_type 3) with the floor's kind, on any terrain the bake recorded it for; a room's bottom under water (terrain_type 7)
 ## keeps its water and takes the kind. The game decides nothing here: no record, no floor. Whether one was laid.
-static func dress_floor(view: MapRoomView) -> bool:
-	var floor: String = RoomFloors.of(view.room_build.catalogue, view.id)
+static func dress_floor(view: MapRoomView, catalogue: MapCatalogue) -> bool:
+	var floor: String = RoomFloors.of(catalogue, view.id)
 	if floor.is_empty():
 		return false
 	var surface: MeshInstance3D = view.get_node_or_null(FLOOR_NODE) as MeshInstance3D

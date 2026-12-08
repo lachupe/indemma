@@ -154,7 +154,7 @@ func stand(group: Node3D) -> void:
 		at.y = DrawnGround.in_room(view, at)
 		holder.position = at
 		# In a play zone (FEAT.268) the mobs are drawn at its scale, for every viewer (PlayZone).
-		holder.basis = (back * Basis(Vector3.UP, float(spot["yaw"]))).scaled(Vector3.ONE * PlayZone.scale_of(view.room_build.catalogue, view.id))
+		holder.basis = (back * Basis(Vector3.UP, float(spot["yaw"]))).scaled(Vector3.ONE * PlayZone.scale_in(view.play_zone))
 		var mob: Dictionary = {"name": str(entry.get("name", "")), "desc": str(entry.get("line", "")), "type": "npc"}
 		if entry.has("kind_from"):
 			# The kind the layer found where the name says none (the mob's race, the area's people): appearance_of().
@@ -358,7 +358,7 @@ static func plan(view: MapRoomView, entries: Array, taken: Array[Vector3], ancho
 	var half: float = Grid.SIZE / 2
 	var lattice: Array[Vector3] = []
 	# A play zone's mobs (FEAT.268) are `small` the size, on a lattice as much finer.
-	var small: float = PlayZone.scale_of(view.room_build.catalogue, view.id) if view != null else 1.0
+	var small: float = PlayZone.scale_in(view.play_zone) if view != null else 1.0
 	var steps: int = int(floor((half - RoomOccupants.WALL_MARGIN) / (PITCH * small)))
 	for ix: int in range(-steps, steps + 1):
 		for iz: int in range(-steps, steps + 1):

@@ -81,7 +81,7 @@ static func baked_along(catalogue: MapCatalogue, room: String, dir: String) -> f
 	return float(row.get("along", 0.0)) if bool(row.get("laid", false)) else 0.0
 
 ## Builds the slab and its lines on `side` in `holder`, in the side's frame `turn`; returns the height a label stands at.
-static func build(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, door_scale: float = 1.0, pictured: bool = true) -> float:
+static func build(view: MapRoomView, catalogue: MapCatalogue, holder: Node3D, turn: Transform3D, side: int, door_scale: float = 1.0, pictured: bool = true) -> float:
 	var size: float = door_scale
 	var opening: Vector2 = OPENING * size
 	var ground: float = RoomDoors.ground_at(view, holder, turn, Vector3.ZERO)
@@ -98,10 +98,10 @@ static func build(view: MapRoomView, holder: Node3D, turn: Transform3D, side: in
 	# the side it found free; the face stands at the back of that cut. The game searches no cliff of its own: a door the bake did not lay
 	# stands on the side (the land draws the way).
 	var set_back: float = NAN
-	var cut: float = baked_cut(view.room_build.catalogue, view.id, BakedRooms.SIDES[side])
+	var cut: float = baked_cut(catalogue, view.id, BakedRooms.SIDES[side])
 	if cut > 0.0:
 		set_back = cut + INTO_CLIFF
-		turn = turn * Transform3D(Basis(), Vector3(baked_along(view.room_build.catalogue, view.id, BakedRooms.SIDES[side]), 0.0, 0.0))
+		turn = turn * Transform3D(Basis(), Vector3(baked_along(catalogue, view.id, BakedRooms.SIDES[side]), 0.0, 0.0))
 	if not is_nan(set_back) and set_back > INTO_CLIFF:
 		turn = turn * Transform3D(Basis(), Vector3(0.0, 0.0, -room_way * (set_back - INTO_CLIFF)))
 		ground = RoomDoors.ground_at(view, holder, turn, Vector3.ZERO)

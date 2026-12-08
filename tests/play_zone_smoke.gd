@@ -89,25 +89,25 @@ func zoned(map: MapCatalogue) -> void:
 	for frame: int in range(30):
 		size = load("res://src/runtime/app/walker.gd").eased(size, 0.4, 1.0 / 60.0, PlayZone.CHANGE_SECONDS)
 	check(absf(size - 0.4) < 0.04, "after %.1f s it is there: %.3f" % [PlayZone.CHANGE_SECONDS, size])
-	check_dressing(view, plain)
+	check_dressing(map, view, plain)
 	holder.free()
 	items.free()
 	view.free()
 	plain.free()
 
 ## The dressing at the zone's scale (ZoneDressing): `view` the zoned room (0.4, the strip), `plain` one with no record.
-func check_dressing(view: MapRoomView, plain: MapRoomView) -> void:
+func check_dressing(map: MapCatalogue, view: MapRoomView, plain: MapRoomView) -> void:
 	var area: ActiveArea = RoomArea.of(view)
 	var laid: ActiveArea = RoomArea.dressing_of(view)
 	check(laid.holds(Vector3(2.0 / 0.4, 0, 0.2 / 0.4)) and not laid.holds(Vector3(0, 0, 1.0 / 0.4 + 0.1)) and laid.ways.size() == area.ways.size(),
 		"the dressing keeps off the zone drawn out to full size, a way to each exit")
 	check(RoomArea.dressing_of(plain) == RoomArea.of(plain), "a room with no record lays its dressing round its own area")
-	check(ZoneDressing.dressed(view.room_build.catalogue, "200") and ZoneDressing.dressed(view.room_build.catalogue, "201") and not ZoneDressing.dressed(view.room_build.catalogue, "202"), "only a bare zone has no dressing")
+	check(ZoneDressing.dressed(map, "200") and ZoneDressing.dressed(map, "201") and not ZoneDressing.dressed(map, "202"), "only a bare zone has no dressing")
 	var items: Array[Dictionary] = [{"id": "a", "prop": "bridge"}, {"id": "b", "prop": "barrel"}]
 	var fates: Dictionary = {}
-	var left: Array[Dictionary] = ZoneDressing.kept(view.room_build.catalogue, "202", items, fates)
+	var left: Array[Dictionary] = ZoneDressing.kept(map, "202", items, fates)
 	check(left.size() == 1 and str(left[0]["prop"]) == "bridge" and fates.has("b"), "a bare zone keeps its deck alone: %s" % [left])
-	check(ZoneDressing.kept(view.room_build.catalogue, "200", items, {}).size() == 2, "a scaled zone keeps all its props")
+	check(ZoneDressing.kept(map, "200", items, {}).size() == 2, "a scaled zone keeps all its props")
 	var ground: Callable = Placement.view_ground(view)
 	var props := Node3D.new()
 	props.name = "Props"
