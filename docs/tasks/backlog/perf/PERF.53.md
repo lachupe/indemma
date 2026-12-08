@@ -7,7 +7,8 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "84edf4d3dfb2 2026-12-05"
-stage: "shots"
+asked_user: "2026-12-08 84edf4d3dfb2 6f63551fce1eb4d3 the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
+stage: "user"
 branch: "perf/dim-setting-1205"
 stage_note: "acceptance question (needs the user's Windows GPU load; 5060 is the GPU): is the GPU load low when the window is idle or unfocused (Dim when unused 10/30/Off)?"
 ---

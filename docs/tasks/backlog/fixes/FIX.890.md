@@ -7,8 +7,8 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "efe9e36dbfdb 2026-12-04"
-stage: "shots"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-08 efe9e36dbfdb 0dabd841fbd08592 the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
+stage: "user"
 ---
 
 # FIX.890 — Quarter-cell town rooms share a core point with their neighbour, so their plates still peel (Hobbiton holes, Combe: 2-point cores cut to 1)

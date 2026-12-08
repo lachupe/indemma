@@ -7,7 +7,8 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "3ee6c8501ab8 2026-12-06"
-stage: "shots"
+asked_user: "2026-12-08 3ee6c8501ab8 f418d20bc9097296 the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
+stage: "user"
 branch: "feat/room-sounds-531"
 stage_note: "acceptance question (sound; rule tests pass): does a waterfall, forge or bell sound from where it stands and pan as you walk past? Open choices: the distance curve's shape and the -9 dB dulling at reach. Waits for the user's listen."
 ---

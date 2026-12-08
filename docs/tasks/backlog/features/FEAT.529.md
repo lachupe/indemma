@@ -7,7 +7,8 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "6c8db6de4303 2026-12-06"
-stage: "shots"
+asked_user: "2026-12-08 6c8db6de4303 df0fc0743ba2f85b the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
+stage: "user"
 branch: "feat/zone-music-529"
 stage_note: "acceptance question (no test or picture can judge sound; rule tests pass): walking from one zone into another, does the music crossfade slowly (tens of seconds) and does Settings > Sound Music fade act on it? Open choices: the distance curve's shape and the -9 dB dulling at reach. Waits for the user's listen."
 ---

@@ -12,6 +12,7 @@
     python3 tools/task_index.py set FIX.12 needs-verification   # status; clears the owner of a finished record
     python3 tools/task_index.py stage FIX.12 gate --branch=fix/x@abc1234 --note="waits for a slot"   # pipeline stage
     python3 tools/task_index.py stage FIX.1 FIX.2 shots    # several IDs at once; `stage ID none` clears it
+    python3 tools/task_index.py stage FIX.1 ask-user --why="the user decided 2026-12-08 ..." [--question="..."]   # ADR 0294
     python3 tools/task_index.py rebuild
     python3 tools/task_index.py check [--strict] [--landing]
 
@@ -260,7 +261,8 @@ def pipeline_view(rows: list[dict]) -> str:
              "commits' `Fixes:` trailers name and, by the tied feed, every active ticket \"Covered by\" a root its branches name "
              "(`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed "
              "(tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake "
-             "(stays at `shots`, the missing view named); a test- or tool-only ticket is proven from its gate or by "
+             "(stays at `shots`, the missing view named); on the user's own word a landed ticket no picture judges goes "
+             "to `user` by `task_index.py stage ID ask-user --why=...` (ADR 0294); a test- or tool-only ticket is proven from its gate or by "
              "`verify_tickets.py prove` and closes without the page (ADR 0222).\n\n")
     text += "Counts: " + ", ".join(f"{name} {sum(1 for r in staged if r['stage'] == name)}" for name in STAGES) + \
             f" ({len(staged)} in flight).\n\n"
@@ -373,9 +375,12 @@ def problems(rows: list[dict], root: Path = ROOT) -> list[tuple[str, str]]:
         found += [(r["path"], f"{r['id']}: {what}") for what in mmapper_problems(body)]
         if "stage" in r and r["stage"] not in STAGES:
             found.append((r["path"], f"{r['id']} has the unknown stage {r['stage']!r}; one of {', '.join(STAGES)}"))
-        for field in ("branch", "stage_note", "landed", "proven", "verified_before"):
+        for field in ("branch", "stage_note", "landed", "proven", "verified_before", ASKED_FIELD):
             if field in r and not isinstance(r[field], str):
                 found.append((r["path"], f"{r['id']}: `{field}` must be a string"))
+        if ASKED_FIELD in r and isinstance(r[ASKED_FIELD], str) and not asked_user_sealed(r):
+            found.append((r["path"], f"{r['id']}: `{ASKED_FIELD}: {r[ASKED_FIELD][:60]}` is not the one task_index.py stage"
+                                     " ask-user wrote (`<day> <landed sha> <seal> <why>`; a hand edit breaks the seal, ADR 0294)"))
     return found
 
 
@@ -400,7 +405,7 @@ def evidence_problems(rows: list[dict], root: Path = ROOT) -> list[tuple[str, st
 def stage_moved(root: Path, paths: set[str], base: str = "origin/main") -> set[str]:
     """Of `paths`, the records whose pipeline fields (stage, stage_note, landed) differ from `base`'s: the ones this
     branch MOVED, so the evidence rule binds them and not a record it only appended an outcome to."""
-    fields = (*STAGE_FIELDS, "landed")
+    fields = (*STAGE_FIELDS, "landed", ASKED_FIELD)
 
     def pipeline(text: str) -> list[str]:
         front = text.split("---", 2)[1] if text.startswith("---\n") else ""
@@ -525,10 +530,63 @@ def stage_refusal(root: Path, row: dict, stage: str, note: str | None, pictures:
         problem = landed_problem(root, row)
         if problem:
             return f"stage {stage} {problem}"
-    if stage == "user" and not pictures and not proven(root, row):
-        return ("stage user only from tools/verify_tickets.py apply (a pass verdict with its pictures) or, for a ticket"
-                " that is no map edit, prove (its named tests pass on main)")
+    if stage == "user" and not pictures and not proven(root, row) and not asked_user(row):
+        return ("stage user only from tools/verify_tickets.py apply (a pass verdict with its pictures), for a ticket"
+                " that is no map edit prove (its named tests pass on main), or task_index.py stage ID ask-user --why=..."
+                " (the user's word, ADR 0294)")
     return None
+
+
+ASKED_FIELD = "asked_user"
+ASKED_VALUE = re.compile(r"^(\d{4}-\d\d-\d\d) ([0-9a-f]{7,40}) ([0-9a-f]{16}) (.+)$")
+ASK_WHY = re.compile(r"(?=.*\buser\b)(?=.*\b\d{4}-\d\d-\d\d\b)", re.I | re.S)
+ASK_FROM = ("shots", "live")
+ASK_USER = "ask-user"
+
+
+def asked_user_seal(ident: str, day: str, landed: str, why: str) -> str:
+    import hashlib  # noqa: PLC0415
+    return hashlib.sha256(f"{ASKED_FIELD}\n{ident}\n{day}\n{landed}\n{why}".encode()).hexdigest()[:16]
+
+
+def asked_user_sealed(row: dict) -> bool:
+    match = ASKED_VALUE.match(str(row.get(ASKED_FIELD, "")))
+    return bool(match) and ASK_WHY.match(match[4]) is not None and \
+        match[3] == asked_user_seal(row["id"], match[1], match[2], match[4])
+
+
+def asked_user(row: dict) -> bool:
+    """The record carries the ask-user verb's field for its current landing: it stands for the pictures at stage user."""
+    landed = LANDED_FIELD.match(str(row.get("landed", "")))
+    return asked_user_sealed(row) and bool(landed) and ASKED_VALUE.match(row[ASKED_FIELD])[2] == landed[1]
+
+
+def asked_user_why(row: dict) -> tuple[str, str] | None:
+    """(day, why) of a record's ask-user field when it stands for its current landing, else None."""
+    return ASKED_VALUE.match(row[ASKED_FIELD]).group(1, 4) if asked_user(row) else None
+
+
+def ask_user(root: Path, row: dict, why: str, question: str | None, day: str) -> None:
+    """ADR 0294: a landed ticket waiting for pictures goes to the user's acceptance page on the user's word, without
+    pictures: `asked_user: "<day> <landed sha> <seal> <why>"` and stage user, the question (if any) as its stage note.
+    StageRefused (nothing written) without a why naming the user and the day of the word, off stage shots or live, or
+    when the guard refuses stage user for any other reason."""
+    why = " ".join((why or "").split())
+    if not ASK_WHY.match(why):
+        raise StageRefused(f"{row['id']}: ask-user needs --why quoting the user's decision (it names the user and the day)")
+    if row.get("stage") not in ASK_FROM:
+        raise StageRefused(f"{row['id']}: ask-user takes a landed ticket waiting for pictures (stage "
+                           f"{' or '.join(ASK_FROM)}), not stage {row.get('stage') or 'none'}")
+    landed = LANDED_FIELD.match(str(row.get("landed", "")))
+    if not landed:
+        raise StageRefused(f"{row['id']}: ask-user needs the landing's `landed:` (tools/land_stages.py)")
+    value = f"{day} {landed[1]} {asked_user_seal(row['id'], day, landed[1], why)} {why}"
+    note = " ".join(question.split()) if question and question.strip() else None
+    refusal = stage_refusal(root, {**row, ASKED_FIELD: value}, "user", note, None)
+    if refusal:
+        raise StageRefused(f"{row['id']}: {refusal}")
+    set_field(root, row, ASKED_FIELD, value)
+    set_stage(root, next(r for r in load(root) if r["id"] == row["id"]), "user", note=note)
 
 
 def set_stage(root: Path, row: dict, stage: str, branch: str | None = None, note: str | None = None,
@@ -667,7 +725,10 @@ def main() -> None:
     parser.add_argument("more", nargs="*", help="stage: further IDs, then the stage as the last word")
     parser.add_argument("--branch", help="stage: name@sha of the branch carrying the work")
     parser.add_argument("--note", help="stage: one line, why or what it waits on")
-    parser.add_argument("--question", help="block: the question for the user (written under `## Question for the user`)")
+    parser.add_argument("--question", help="block: the question for the user (written under `## Question for the user`);"
+                                           f" {ASK_USER}: the question the page shows (the stage note)")
+    parser.add_argument("--why", help=f"stage ... {ASK_USER}: why no picture or test judges it, quoting the user's decision"
+                                      " (names the user and the day; ADR 0294)")
     parser.add_argument("--kind", choices=tuple(PREFIXES))
     parser.add_argument("--status", choices=sorted(STATUSES))
     parser.add_argument("--priority", choices=("P0", "P1", "P2", "P3"))
@@ -741,11 +802,19 @@ def main() -> None:
         words = [w for w in (args.id, args.value, *args.more) if w]
         ids, stage = words[:-1], (words[-1] if words else "")
         by_id = {r["id"]: r for r in rows}
-        if not ids or (stage != "none" and stage not in STAGES) or any(i not in by_id for i in ids):
-            parser.error("stage ID [ID...] VALUE: existing IDs, then one of " + ", ".join(STAGES) + " or none")
+        if not ids or (stage not in ("none", ASK_USER) and stage not in STAGES) or any(i not in by_id for i in ids):
+            parser.error("stage ID [ID...] VALUE: existing IDs, then one of " + ", ".join(STAGES) + ", none or "
+                         f"{ASK_USER} --why=TEXT [--question=TEXT]")
+        if stage == ASK_USER and (args.note or args.branch):
+            parser.error(f"{ASK_USER} takes --why and --question, not --note or --branch")
         refused = []
+        day = time.strftime("%Y-%m-%d")
         for ident in ids:
             try:
+                if stage == ASK_USER:
+                    ask_user(ROOT, by_id[ident], args.why, args.question, day)
+                    print(f"{ident}: stage user (asked the user, no pictures)")
+                    continue
                 set_stage(ROOT, by_id[ident], stage, args.branch, args.note)
                 print(f"{ident}: stage {stage}")
             except StageRefused as error:
