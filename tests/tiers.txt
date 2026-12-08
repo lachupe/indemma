@@ -800,3 +800,5 @@ door_local_parity_smoke fast
 point_sounds_smoke fast
 audio_command_smoke fast
 cast_stance_smoke map
+edge_faces_discovery_smoke fast
+side_run_facts_smoke fast
