@@ -73,7 +73,7 @@ func records(with_overlay: MapOverlay) -> Dictionary:
 		var climbs: Array = []
 		for piece: Dictionary in PathClimbPieces.pieces(map.catalogue(), with_overlay, id):
 			var path: PathRecord = piece["record"]
-			climbs.append({"side": piece["side"], "direction": piece["direction"], "way": piece["way"], "from": path.from, "dir": path.dir})
+			climbs.append({"side": piece["side"], "direction": piece["direction"], "way": piece["way"], "from": path.from, "to": path.to, "dir": path.dir})
 		if not climbs.is_empty():
 			record["pc"] = climbs
 		var deck: String = LayoutLand.deck_over(map, id)

@@ -164,5 +164,16 @@ func run() -> void:
 	check(walker.step_way("520", "521") == "down" and walker.path_record("520", "521") == sideways and walker.path_record("521", "520") == sideways,
 		"the sideways climb's step walks its course both ways")
 
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
+	policy.enabled = true
+	policy.visited = {"500": true}
+	app.window.rebuild_rooms(["500", "501"] as Array[String])
+	await settle_scene()
+	check(built_pieces("500").is_empty(), "Discovery: a climb between an entered and an unentered room is not drawn: %s" % [built_pieces("500")])
+	policy.visited["501"] = true
+	app.window.rebuild_rooms(["500", "501"] as Array[String])
+	await settle_scene()
+	check(built_pieces("500") == [str((pieces[0]["way"] as Dictionary)["piece"])], "Discovery: drawn once both rooms are entered: %s" % [built_pieces("500")])
+
 	print("Path climbs smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
