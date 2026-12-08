@@ -450,13 +450,25 @@ func land_detail_setting() -> void:
 func bake_land() -> void:
 	var started: int = Time.get_ticks_msec()
 	var frames: int = 0
-	while frames < 4000 and (app.world_terrain.land_bake == null or not app.world_terrain.land_bake.drawing
-			or not all_baked()):
+	var seen: bool = false
+	var words: String = "-"
+	var counts: Array[int] = [0, 0]
+	while frames < 12000:
+		var bake: Node = app.world_terrain.land_bake
+		if bake != null:
+			seen = true
+			words = bake.cost_words()
+			counts = [int(bake.stats["chunks"]), int(bake.stats["passes"])]
+			if bake.drawing and bake.idle():
+				break
+		elif seen:
+			break
 		await process_frame
 		frames += 1
-	var bake: Node = app.world_terrain.land_bake
-	print("FC bake ms=%d frames=%d chunks=%d drawing=%s" % [Time.get_ticks_msec() - started, frames,
-		bake.stats["chunks"] if bake != null else 0, bake != null and bake.drawing])
+	var left: Node = app.world_terrain.land_bake
+	print("FC bake ms=%d frames=%d tiles=%d passes=%d drawing=%s stopped=%s gpu_ms_last_mean_worst_at_texels %s" % [
+		Time.get_ticks_msec() - started, frames, counts[0], counts[1], left != null and left.drawing, seen and left == null,
+		words])
 
 ## Graphics > Land mesh at `cut` (WorldTerrain.ring0_cut_frame() applies it next frame), then the tiles and the bake made again.
 func land_mesh(cut: String) -> void:
@@ -467,12 +479,6 @@ func land_mesh(cut: String) -> void:
 	if HeadlessWorld.flag("bake"):
 		await bake_land()
 	print("FC land_mesh %s" % cut)
-
-func all_baked() -> bool:
-	for level: Object in app.world_terrain.land_bake.levels:
-		if not (level.get("queue") as Dictionary).is_empty():
-			return false
-	return true
 
 ## Ring 0 from the bake (true) or held live (false, for the rows beside it: base_pair), until the next call.
 func baked_ring0(on: bool) -> void:
