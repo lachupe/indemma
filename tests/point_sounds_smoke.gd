@@ -168,16 +168,13 @@ func check_calls() -> void:
 	var louder: bool = true
 	var fallen: bool = true
 	for count: int in 50:
-		var bells := PointSounds.Source.new("pt.bells", ear)
-		var at: Vector3 = points.call_place(ear, bells)
+		var at: Vector3 = points.call_place(ear, points.caller("pt.bells", 1.0))
 		var flat: float = Vector2(at.x - ear.x, at.z - ear.z).length()
 		within = within and flat >= 10.0 - 0.001 and flat <= 30.0 + 0.001 and is_equal_approx(at.y, ear.y)
-		var loud := PointSounds.Source.new("pt.bells", ear, PointSounds.LOUD_REACH)
-		at = points.call_place(ear, loud)
+		at = points.call_place(ear, points.caller("pt.bells", PointSounds.LOUD_REACH))
 		flat = Vector2(at.x - ear.x, at.z - ear.z).length()
 		louder = louder and flat >= 20.0 - 0.001 and flat <= 60.0 + 0.001
-		var wolves := PointSounds.Source.new("pt.wolves", ear)
-		at = points.call_place(ear, wolves)
+		at = points.call_place(ear, points.caller("pt.wolves", 1.0))
 		flat = Vector2(at.x - ear.x, at.z - ear.z).length()
 		fallen = fallen and flat >= 4.0 - 0.001 and flat <= 10.0 + 0.001
 		var wait: float = points.wait_of("pt.bells")

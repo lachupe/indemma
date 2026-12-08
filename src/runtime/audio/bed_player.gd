@@ -11,6 +11,7 @@ class Mix:
 	var muffled: String = ""
 	var day_gain: float = 1.0
 	var night_gain: float = 0.0
+	var stingers: Array[BedStingers.Stinger] = []
 
 var engine: SoundEngine
 var ports: Contexts
@@ -47,6 +48,7 @@ static func mix(catalogue: SoundCatalogue, wanted: String, daylight: float, sky:
 	out.night = catalogue.playable(catalogue.night_of(out.bed))
 	out.day_gain = sin(clampf(daylight, 0.0, 1.0) * PI * 0.5)
 	out.night_gain = sin(clampf(1.0 - daylight, 0.0, 1.0) * PI * 0.5)
+	out.stingers = BedStingers.of(catalogue, out.bed, daylight)
 	var falling: String = catalogue.playable(str(WEATHER.get(sky, "")))
 	if exposed:
 		out.weather = falling
@@ -77,7 +79,7 @@ func tick(delta: float) -> void:
 	night.fade.want(now.night)
 	weather.fade.want(now.weather)
 	muffled.fade.want(now.muffled)
-	var off: bool = not engine.settings.on(SoundSettings.AMBIENCE_ON) or engine.settings.on(SoundSettings.MUTE)
+	var off: bool = SoundMix.ambience_off(engine.settings)
 	bed.tick(delta, fade_of(now.bed), 1.0, off)
 	night.tick(delta, fade_of(now.night), now.night_gain, off)
 	weather.tick(delta, fade_of(now.weather), 1.0, off)
