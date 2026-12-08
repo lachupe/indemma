@@ -327,8 +327,8 @@ func watch_startup() -> void:
 				startup.end("horizon", {"note": "" if ports.map.horizon_view.built else "not built"})
 			startup.settle_if_done()
 	if not startup.is_active():
-		# The start has settled (or failed): the project's own chunk again.
 		warmup.restore_chunk()
+		warmup.start_clean()
 	startup.poll()
 
 ## Why the land's mask was not worked out ahead after this load, in the panel's words.

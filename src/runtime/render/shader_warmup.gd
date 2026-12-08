@@ -368,6 +368,8 @@ var _released_frames: int = -1
 var _released_ms: int = 0
 var _counted: Dictionary[String, int] = {}
 var _pending_written: bool = false
+var _start_watched: bool = false
+var _start_open: bool = false
 var _sentinel_looked: bool = false
 ## The project's own chunk while `--pipeline-cache-chunk` holds another.
 var _chunk_raised: bool = false
@@ -543,20 +545,6 @@ static func deaths_of(failed: Dictionary, key: String) -> int:
 		return 0
 	return maxi(1, int((failed[key] as Dictionary).get("deaths", 1)))
 
-## What a start makes of what the last ones left, on the device `key`, with the command line's `forced_word` ("on",
-## "off", ""): {allowed: whether the pass may run where it is wanted, died: PENDING was found, deaths: how many starts
-## in a row died on this device, recorded: that is DEATHS_MOST or more, pending_wanted: PENDING is to be written as
-## the pass begins, note: a line for the log}.
-##   - PENDING found: the last start died in or right after the pass (or was killed there, or something else crashed
-##     meanwhile: the file cannot tell). Its device's count in VERDICTS goes up by one, with its modes; PENDING is
-##     removed.
-##   - Fewer than DEATHS_MOST on this device: the pass runs again. A cold pass gone through clears the count
-##     (sentinel_passed()); one from the caches leaves it, since only cold starts ever hung.
-##   - DEATHS_MOST or more: without the pass, until the renderer, the adapter or the driver changes, or RETRY_HOURS
-##     have gone by since the last death was found (`now` and the entry's `found`, both dates; then one try).
-##   - `--warm-up=on` runs the pass all the same, and writes PENDING again.
-##   - PENDING is written as the pass begins where VERDICTS does not have the device as gone through (a first start,
-##     a new driver, a start after a death); otherwise only once a pass is found cold (_end_set()).
 static func sentinel_start(pending: String, verdicts_file: String, key: String, forced_word: String, now: String) -> Dictionary:
 	var verdicts: Dictionary = read_verdicts(verdicts_file)
 	var failed: Dictionary = verdicts["failed"]
@@ -566,14 +554,17 @@ static func sentinel_start(pending: String, verdicts_file: String, key: String, 
 	if FileAccess.file_exists(pending):
 		var parsed: Variant = JsonFile.read(pending)
 		var left: Dictionary = parsed if parsed is Dictionary else {}
-		dead = str(left.get("key", key))
-		failed[dead] = {"flags": str(left.get("flags", "")), "started": str(left.get("time", "")), "found": now,
-			"deaths": deaths_of(failed, dead) + 1}
-		passed.erase(dead)
-		write_verdicts(verdicts_file, verdicts)
+		if bool(left.get("pass", true)):
+			dead = str(left.get("key", key))
+			failed[dead] = {"flags": str(left.get("flags", "")), "started": str(left.get("time", "")), "found": now,
+				"deaths": deaths_of(failed, dead) + 1}
+			passed.erase(dead)
+			write_verdicts(verdicts_file, verdicts)
+			found["died"] = true
+			found["note"] = "the last start (%s, %s) died in or right after the pass" % [str(left.get("time", "?")), str(left.get("flags", "?"))]
+		else:
+			found["note"] = "the last start (%s, %s) died before it settled, outside the pass" % [str(left.get("time", "?")), str(left.get("flags", "?"))]
 		remove_file(pending)
-		found["died"] = true
-		found["note"] = "the last start (%s, %s) died in or right after the pass" % [str(left.get("time", "?")), str(left.get("flags", "?"))]
 	var deaths: int = deaths_of(failed, key)
 	found["deaths"] = deaths
 	found["recorded"] = deaths >= DEATHS_MOST
@@ -581,7 +572,7 @@ static func sentinel_start(pending: String, verdicts_file: String, key: String, 
 		if bool(found["died"]) and dead == key:
 			found["note"] += ", the %s in a row on this adapter and driver" % ordinal(deaths)
 		else:
-			found["note"] += ("; " if bool(found["died"]) else "") + "%d starts in a row (the last %s, %s) died in or right after the pass on this adapter and driver" % [
+			found["note"] += ("; " if not str(found["note"]).is_empty() else "") + "%d starts in a row (the last %s, %s) died in or right after the pass on this adapter and driver" % [
 				deaths, str((failed[key] as Dictionary).get("started", "?")), str((failed[key] as Dictionary).get("flags", "?"))]
 		var last: int = int(Time.get_unix_time_from_datetime_string(str((failed[key] as Dictionary).get("found", ""))))
 		var at: int = int(Time.get_unix_time_from_datetime_string(now))
@@ -599,6 +590,15 @@ static func sentinel_start(pending: String, verdicts_file: String, key: String, 
 			found["note"] += ", on another adapter or driver; it runs on this one"
 	found["pending_wanted"] = bool(found["allowed"]) and not key in passed
 	return found
+
+static func start_record(path: String = PENDING) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var parsed: Variant = JsonFile.read(path)
+	var left: Dictionary = parsed if parsed is Dictionary else {}
+	var key: String = str(left.get("key", ""))
+	return {"key": key, "method": str(left.get("method", key.get_slice("|", 0))), "step": int(left.get("safe_step", SafeStart.NONE)),
+		"pass": bool(left.get("pass", true))}
 
 static func ordinal(count: int) -> String:
 	return "first" if count == 1 else "second" if count == 2 else "third" if count == 3 else "%dth" % count
@@ -646,12 +646,46 @@ func _write_pending() -> void:
 	if _pending_written or sentinel_key.is_empty():
 		return
 	_pending_written = true
-	write_pending(pending_path, sentinel_key, device_facts, flags(), Time.get_datetime_string_from_system())
+	write_pending(pending_path, sentinel_key, _pending_facts(true), flags(), Time.get_datetime_string_from_system())
 
-## PENDING of this run's own goes: the run ends by itself, which is not dying.
+func _pending_facts(in_pass: bool) -> Dictionary:
+	var facts: Dictionary = device_facts.duplicate()
+	facts["pass"] = in_pass
+	facts["safe_step"] = SafeStart.held_step()
+	return facts
+
+func _watch_start() -> void:
+	if _start_watched or sentinel_key.is_empty():
+		return
+	_start_watched = true
+	_start_open = true
+	_write_start_pending()
+
+func _write_start_pending() -> void:
+	write_pending(pending_path, sentinel_key, _pending_facts(false), flags(), Time.get_datetime_string_from_system())
+
+func start_clean() -> void:
+	if not _start_open:
+		return
+	_start_open = false
+	if not _pending_written:
+		remove_file(pending_path)
+
+func _fold_record() -> void:
+	if _sentinel_looked:
+		return
+	var key: String = str(start_record(pending_path).get("key", ""))
+	if key.is_empty():
+		return
+	_sentinel_looked = true
+	sentinel = sentinel_start(pending_path, verdicts_path, key, forced, Time.get_datetime_string_from_system())
+	if not str(sentinel["note"]).is_empty():
+		print("Shader warm-up: %s." % sentinel["note"])
+
 func _remove_pending() -> void:
-	if _pending_written:
+	if _pending_written or _start_open:
 		_pending_written = false
+		_start_open = false
 		remove_file(pending_path)
 
 # --- The pipeline cache's chunk -----------------------------------------------------------------------------------
@@ -1090,18 +1124,19 @@ func save_record() -> void:
 
 # --- The pass -----------------------------------------------------------------------------------------------------
 
-## Starts the pass (see the header): once per run. `force` runs it where it is not wanted (the tests, headless).
 func begin(force: bool = false) -> void:
 	if begun or not is_inside_tree():
 		return
 	if not force:
-		# Nothing to warm and no device to watch headless or on Compatibility (wanted()).
-		if DisplayServer.get_name() == "headless" or RenderPath.srgb_output():
+		if DisplayServer.get_name() == "headless":
+			return
+		if RenderPath.srgb_output():
+			_fold_record()
 			return
 		if sentinel_key.is_empty():
 			_read_device()
-	# What the last starts left is looked at whether or not the pass is wanted: a start forced on that died is recorded.
 	_look_at_sentinel()
+	_watch_start()
 	if not force and not (wanted() and bool(sentinel.get("allowed", true))):
 		return
 	begun = true
@@ -1360,6 +1395,8 @@ func _after_release(frame_ms: float) -> void:
 		if _pending_written:
 			_pending_written = false
 			sentinel_passed(pending_path, verdicts_path, sentinel_key, cold)
+			if _start_open:
+				_write_start_pending()
 
 ## A line that must be in the log before what follows it hangs the GPU and takes the program along: print() where the
 ## project flushes every line (application/run/flush_stdout_on_print: debug builds do), else the error stream, which

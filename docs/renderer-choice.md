@@ -194,3 +194,27 @@ table, `data/render/adapter_rules.json`: one row per adapter name (a substring, 
   not write itself.
 - To turn it off (a tester): put `adapter_rule = "off"` under `[indemma]` in `user://renderer.cfg`; the rule then does
   nothing on that machine.
+
+## The safe start after a start that died (FEAT.556, FIX.996)
+
+A start that dies before it settled comes up one step safer next time (`SafeStart`, called from
+`RendererChoice.check_at_start()` after the adapter rule). The death record is the shader warm-up sentinel's file,
+`user://warm_up.pending`: since FEAT.556 it stands over the whole start, from the first load until the start-up
+monitor settled (`ShaderWarmup.start_clean()`), not only over the pass. It names the renderer the start ran on and the
+step in force (`safe_step`); `pass: false` marks a death outside the pass, which the warm-up does not count against
+itself. `renderer.cfg.failed` is not read: only `run.sh` writes it, players' starts never do.
+
+| The start that died ran | The next start comes up on |
+| --- | --- |
+| at full settings, on any renderer | the Minimum preset, same renderer (step 1) |
+| at Minimum, on Forward+ | Mobile (step 2) |
+| at Minimum or the Mobile step, on Mobile | Compatibility (step 3) |
+| on Compatibility, or at step 3 | nothing changes: the last step |
+
+- One step per death, never back up by itself: a clean start only clears the record. The step is kept as
+  `[indemma] safe_start_step`; while the file still names the step's renderer, later starts hold it.
+- Rows are written only when a death was recorded, and only the step's own rows (step 1 the Minimum preset, steps 2 and 3
+  the renderer); a row or renderer the player sets afterwards stays.
+- The start that took a step says why in one line, in the log and as a flash on screen.
+- To turn it off: `safe_start = "off"` under `[indemma]` in `user://renderer.cfg` (default `auto`).
+- Compatibility has no warm-up sentinel, so a death there is not recorded; it is the last step anyway.
