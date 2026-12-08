@@ -84,6 +84,7 @@ var available_bytes: int = 0
 ## The "What's new" text of the release on offer, being installed, or just installed (simple markdown); "" when the
 ## release carries none or nothing was fetched.
 var notes: String = ""
+var graphics: LauncherGraphics = null
 ## The running check installs because "Update automatically" is on (not because Update was clicked).
 var _automatic_run: bool = false
 
@@ -288,6 +289,10 @@ func _installed(program: String, pack: String) -> bool:
 ## Starts the installed game and ends the launcher. False (and FAILED) when it cannot be started.
 func play() -> bool:
 	OS.unset_environment(RESTARTED_ENV)
+	if graphics != null:
+		var unwritten: PackedStringArray = graphics.apply()
+		if not unwritten.is_empty():
+			installer.said.append("graphics settings not written: " + ", ".join(unwritten))
 	if not _start(game_command(), Step.STARTING, "the game"):
 		return false
 	quit.call()

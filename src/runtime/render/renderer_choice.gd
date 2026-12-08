@@ -68,11 +68,21 @@ static func configured_in(path: String = CFG) -> String:
 ## Takes the override away (Auto on a machine whose adapter this start cannot see): the project's own method next.
 ## The frame cap in the same file stays; a file left with nothing in it goes.
 static func forget(path: String = CFG) -> void:
+	_forget_keys(path, [["rendering", "renderer/rendering_method"]])
+
+static func forget_scale(path: String = CFG) -> void:
+	_forget_keys(path, [[SCALE_SECTION, SCALE_KEY], [AUTO_SECTION, AUTO_SCALE_KEY]])
+
+static func forget_fps(path: String = CFG) -> void:
+	_forget_keys(path, [[FPS_SECTION, FPS_KEY], [AUTO_SECTION, AUTO_KEY]])
+
+static func _forget_keys(path: String, keys: Array) -> void:
 	if not FileAccess.file_exists(path):
 		return
 	var file: ConfigFile = _open(path)
-	if file.has_section_key("rendering", "renderer/rendering_method"):
-		file.erase_section_key("rendering", "renderer/rendering_method")
+	for key: Array in keys:
+		if file.has_section_key(key[0], key[1]):
+			file.erase_section_key(key[0], key[1])
 	if file.get_sections().is_empty():
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	else:
@@ -406,7 +416,7 @@ static func check_at_start(host: Node, settings: Variant) -> bool:
 		return false
 	choice = AdapterRule.settle(choice, RenderingServer.get_video_adapter_name(), OS.get_name(),
 		wanted("auto", RenderingServer.get_video_adapter_type()))
-	var safe: Dictionary = SafeStart.settle(choice, ShaderWarmup.start_record())
+	var safe: Dictionary = SafeStart.settle(choice, SafeStart.record())
 	choice = str(safe["choice"])
 	var safe_words: String = str(safe["note"])
 	if not safe_words.is_empty():

@@ -6,6 +6,30 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-08 — The launcher has a Graphics panel: pick the preset and the start settings before Play; it is pre-selected for your graphics card and opens by itself after a start that did not finish.
+
+## 2026-12-08 — The launcher has a Graphics panel: pick the preset and the start settings before Play; it is pre-selected for your graphics card and opens by itself after a start that did not finish.
+
+## 2026-12-08 — The launcher has a Graphics panel: pick the preset and the start settings before Play; it is pre-selected for your graphics card and opens by itself after a start that did not finish.
+
+## 2026-12-08 — The launcher has a Graphics panel: pick the preset and the start settings before Play; it is pre-selected for your graphics card and opens by itself after a start that did not finish.
+
+## 2026-12-08 — The far land is now drawn from the same pre-drawn textures as the land near the character, built a little at a time so no frame waits on it.
+
+## 2026-12-08 — The launcher has a Graphics panel: pick the preset and the start settings before Play; it is pre-selected for your graphics card and opens by itself after a start that did not finish.
+
+## 2026-12-08 — Assigned the orphan piece-store cleanup ticket its backlog number.
+
+## 2026-12-08 — Filed a P3 follow-up to drop piece-store kinds no current step owns.
+
+## 2026-12-08 — Prepared the remaining model and entrance proof lists and noted the existing instance-cache proof.
+
+## 2026-12-08 — Drafted the listening and performance acceptance checks in their six ticket records.
+
+## 2026-12-08 — Recorded the full edges parity comparison and its timing limits.
+
+## 2026-12-08 — Closed the stale PERF.57 map-tier pooling record after package nb1207j.
+
 ## 2026-12-08 — Tickets no picture can judge (sound, performance, feel) reach the acceptance page on the user's word, with their question and no pictures (FEAT.557)
 
 ## 2026-12-08 — Caves now drip and, now and then, rocks fall in the distance, and dark forests creak, each from its own direction over a quieter, steadier background.
@@ -273,27 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-06 — Ambient sounds no longer blare: mountains, snow and dark forest were up to 20 dB louder than the rest; every bed now plays at one loudness.
 
 ## 2026-12-06 — F11 opens a small prompt to report a bug to the Indemma project; the guide and the Log say so.
-
-## 2026-12-06 — Indemma now has a macOS build for Intel and Apple Silicon Macs, for testers: it is unsigned, so the first time open it from System Settings > Privacy & Security > Open Anyway.
-
-## 2026-12-06 — Room sounds no longer pass through floors, rivers sound as one steady sound along their rooms, one distance curve sets loudness and dullness, and effects and notifications can be switched off
-
-## 2026-12-06 — Rooms now sound of what their words describe, from where it is: streams, rapids and waterfalls, dripping water, forges, mines, creaking wood, bells and falling stones, louder as you walk up to them.
-
-## 2026-12-06 — #audio {play|loop|stop|list|volume|mute|unmute}: start and control sounds from the command line, keys and #action bodies
-
-## 2026-12-06 — A new report lists models nothing draws and the sides that draw one model nearly everywhere; fixes follow.
-
-## 2026-12-06 — The newcomer guide is complete: 26 illustrated pages, each picture drawn in a traveller's-notebook style from the game itself, walk you through what Indemma is, how the world is drawn (instances, miniatures), the views, walking, the interface, the room card, the Log and Transcript, the built-in client, the stat panel's mode letters, palettes, doors, skills, inventory, shops, the maps, quick tells and MMapper; the views page sets a new Settings › Interface › New characters start in (high view, third person or first person) and the third-person mouse; later starts show the pages as a larger, easier-to-read slide show beside the start window.
-
-## 2026-12-06 — Floors, mountain rock, ice and snow, weather and some kit rocks and leaves now load compressed for the graphics card: about 29 MB less video memory, with the mountain's maps in the high-quality format.
-
-## 2026-12-06 — A newcomer guide on the start-up screen: on the first start it walks through 26 illustrated pages (what Indemma is, how the world is drawn, the controls, the built-in client) with the game's own settings on them and the data collection question asked once; later starts show the pages as a slide show beside the start window, and Game › Guide… opens them any time.
-
-## 2026-12-06 — Casters face their target squarely with both hands raised (Spell_Double clips); self spells no longer throw; the spell glow sits between the hands
-
-## 2026-12-06 — The world has a sound of its own: fields, woods, hills, mountains, marshes, caves and tombs each play their ambience, with crickets at night and rain over them, crossfading as you walk.
-
-## 2026-12-06 — Each area now has its own music (Lewis Buckingham's), fading slowly from one area's track into the next; Settings > Sound sets the fade length.
-
-## 2026-12-06 — Release builds ship with their shaders compiled ahead: a first start is a few seconds shorter, and later starts no longer stall on shader loads (worst frame 958 → 175 ms); the download grows by about 80 MB (PERF.39)

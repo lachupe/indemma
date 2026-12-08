@@ -1,6 +1,8 @@
 class_name SafeStart
 extends RefCounted
 
+const PENDING: String = "user://warm_up.pending"
+const VERDICTS: String = "user://warm_up.json"
 const KEY: String = "safe_start"
 const AUTO: String = "auto"
 const OFF: String = "off"
@@ -13,6 +15,30 @@ const PRESET: String = "minimum"
 const STEP_METHODS: Dictionary[int, String] = {MOBILE: "mobile", COMPATIBILITY: "gl_compatibility"}
 const STEP_WORDS: Dictionary[int, String] = {MINIMUM: "the Minimum graphics preset", MOBILE: "the Mobile renderer",
 	COMPATIBILITY: "the Compatibility renderer"}
+
+
+
+static func verdicts(path: String = VERDICTS) -> Dictionary:
+	var found: Dictionary = {"ok": [], "failed": {}}
+	if not FileAccess.file_exists(path):
+		return found
+	var parsed: Variant = JsonFile.read(path)
+	if parsed is Dictionary:
+		if (parsed as Dictionary).get("ok") is Array:
+			found["ok"] = (parsed as Dictionary)["ok"]
+		if (parsed as Dictionary).get("failed") is Dictionary:
+			found["failed"] = (parsed as Dictionary)["failed"]
+	return found
+
+
+static func record(path: String = PENDING) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var parsed: Variant = JsonFile.read(path)
+	var left: Dictionary = parsed if parsed is Dictionary else {}
+	var key: String = str(left.get("key", ""))
+	return {"key": key, "method": str(left.get("method", key.get_slice("|", 0))), "step": int(left.get("safe_step", NONE)),
+		"pass": bool(left.get("pass", true))}
 
 
 static func mode_in(path: String = RendererChoice.CFG) -> String:

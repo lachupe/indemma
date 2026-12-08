@@ -14,6 +14,16 @@ stage_note: "acceptance question (needs the user's Windows machine, cold shader 
 ---
 
 # PERF.52 — Profile editor: shader compilation blocks the rendering on Windows (the figure preview compiles on demand)
+
+## User acceptance draft 2026-12-07
+
+On the user's Windows machine with a cold shader cache:
+
+- Open the profile editor and pick through bodies, hair, clothes and gear. Check for any frozen frame while the preview changes.
+- Record the build and any pick that still stalls. If frame timings are collected, compare them with PERF.50's blocked-frame limit.
+
+A still picture cannot answer this check. The implementation notes still leave a first-body cold-cache frame of 67 ms, model-load time and gear swapped onto an already shown figure unverified on Windows. This is a draft check list, not a pass or closure.
+
 ## Goal and scope
 
 The user, 2026-12-05, on the published v0.0.1 on their Windows machine: "On the windows machine shader compilation
